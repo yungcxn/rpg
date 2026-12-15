@@ -8,7 +8,7 @@ const Windows = @This();
 
 pub const Id = enum { bag, menu, skilltree, cards };
 
-/// the window on top, null in the world (kb/design/dev.txt Game windows)
+/// the window on top, null in the world (kb/design/code.txt the hub)
 top: ?Id = null,
 /// the pause menu waits under the skill tree or the binder opened from it
 menu_under: bool = false,

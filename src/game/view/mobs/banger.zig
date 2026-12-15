@@ -5,7 +5,10 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const art_mobs_crab = @import("../../art/mobs/crab.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
+const Seen = @import("Seen.zig");
+
+pub const eye = [3]f32{ 16, 29, 22 };
+pub const tiles = [2]usize{ art_mobs_crab.w, 2 };
 
 pub const snow_ticks = 20;
 pub const snow_color = 0xd8e8ff;
@@ -28,7 +31,9 @@ pub const on_feet = timings.feet_cells(
     },
 );
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const timer = mobs.timer[i];
     const braced = @backingInt(art_mobs_banger.Hiss.braced);

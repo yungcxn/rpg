@@ -1,4 +1,4 @@
-review: visual choices for the user (kb/design/dev.txt 2026-12-02): a local page to look at,
+review: visual choices for the user (rules.txt art): a local page to look at,
 the answers in chat. Never a text only page (the user 2026-12-13: "your reviews should never be
 only text based, either visual or with sound"): concepts and ideas get mockups first (in game
 shots with the idea drawn in, animated), a few text lines beside them at most. Saber concepts

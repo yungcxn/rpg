@@ -1,0 +1,103 @@
+design code: the user's code rules, general for any zig game project; this project's names and
+mapping are in kb/design/dev.txt, the lints (layers, style, textlint) check what they can.
+Decided 2026-12-02 to 2026-12-15.
+
+- layout: never a flat tree. Folders are layers in one fixed rank order, base to top: the art
+  and data leaves; the parts, each owning its own state, in a fixed order; the systems beside
+  the run's hub (what works on the whole run at once, a subfolder per part they act on); view
+  (drawing only) and dev on top. A file imports only its own rank or below; a part never imports
+  the hub, the systems or the view. A thing owned by a part lives in that part (the inventory is
+  the player's). A type with parts is x.zig with an x/ folder beside it; never x/x.zig. Shared
+  leaves (constants, small types) sit at the bottom of their branch.
+- engine: the reusable base for any game of the genre holds no content or rule of this game;
+  the game hands it tables and hooks, never the reverse. Each engine file is its own module,
+  named by its path, imported by that name everywhere (one file, one module), with no root
+  re-exporting it; each with tests is its own test root. Rejected: one root module (loses the
+  compiler's wall between engine and game). Tick seeded rolls hash (tick, salt), a salt each.
+- cycles: in each folder its files and subfolders are its children, x.zig and its x/ one child.
+  Inside one branch cycles are fine: files of one folder may loop, a file anywhere under x/ may
+  import x.zig. Between two branches (two children of one folder, at any level) imports run one
+  way; a back edge is cut by moving the type down, never allow-listed. No generic or anytype
+  parameter to hide a dependency the lint would see.
+- the hub: the run's state type is imported by nothing below it; what lower code reads from it
+  moves to its owner, what it writes back is an explicit output. Systems acting on many pieces
+  take one tick context (pointers to the pieces plus the tick's outputs: sounds, shake, hits)
+  the hub builds, and their own run state; small ones take plain pointers. The hub calls each
+  system hook by name (direct calls). A death or similar end is a flag the hub applies at the
+  tick's end. The state nests by concern (vitals, progress, windows); per tick outputs stay
+  flat. A cleanup never changes behaviour: a change that would keeps it and names why.
+- parameters: a function takes the state it needs, never a container much wider than it uses;
+  a type's own methods take self. Where several kinds share one signature (kind rosters), one
+  narrow context holds the union of what they read: the only wider input.
+- imports: every import is named by its path: the stem plus every folder below the folder the
+  importer and the file share, TitleCase joined for a TitleCase file, snake_case otherwise; a
+  module keeps its name, a module root names its own folder's files from inside. No top level
+  alias (const x = y.z) and no pub re-export outside a module root, no method re-export: a
+  function in a split file is a free call on its file. A file of one type function is imported
+  at its use. An import used once may sit inline at its use. Test files are imported only from
+  test blocks; test imports are no dependency.
+- files and names: one name per thing everywhere (code, tests, assets, tools). A file with top
+  level fields is that struct, TitleCase; a namespace of functions is lowercase; a function
+  returning a type is TitleCase. A file whose main content is one struct is that struct, its
+  side decls become members or go to their owner. No stutter (a.A, x/x.zig). An enum naming
+  each single thing of a set is <set>.Id, a category enum is Kind (in a file not named kind);
+  plural file names so locals never shadow the import. Full descriptive local names, single
+  letters only in short loops and math; snake_case functions. The game's own vocabulary is a
+  glossary (kb/design/dev.txt): code, files, tests and comments use it; player visible text may
+  keep lore words. Folders say what they hold in the genre's common word (systems, entities,
+  overworld), never an ambiguous one.
+- kind rosters (scatter, 2026-12-15: "mimic popular code bases, no performance cost, zig's
+  comptime at its best"): a family of kinds keeps one file per kind in each layer folder it
+  reaches and one roster per such folder, the only place naming the kinds. Where the kind files
+  import nothing from another branch, the lowest roster is a struct of their imports and the
+  enum derives from it (std.meta.DeclEnum, @Enum for a fixed tag type; roster order is enum
+  order); otherwise the enum stays written beside its vocabulary. Every other roster is
+  std.enums.EnumArray(Kind, type).init(.{...}): a missing or extra kind fails to compile. Hubs
+  derive tables from each file's typed decls and dispatch by switch inline else (a direct call,
+  no function pointer). A kind file's contract is required decls of fixed type and signature;
+  no @hasDecl default (a typo would fall back silently, why std moved root options to a typed
+  struct); a default is a struct field default or named by the kind file. A roster is no
+  re-export: it serves only loops over every kind; code naming one kind imports its file. Why:
+  @import takes a literal path, so one line a layer is the floor. A uniform context gives every
+  kind the union of what any reads: the known cost, taken over injecting arguments by type.
+- switches (the user 2026-12-15, a rule for good): a switch over an enum names every tag, a
+  shared prong lists its tags; never else, never inline else as a fallback, so a new tag fails
+  to compile wherever it must be decided. inline else only as roster dispatch. else stays for
+  integers, ranges and error sets.
+- readability: an enum literal spells its type where the reader cannot see it (a call's bare
+  argument), not in a switch prong, a compare with a typed value or a typed field. An if-else
+  value of 3+ branches is a switch when one value is matched (ranges for unsigned thresholds),
+  else a labeled block of plain ifs, one branch a line. A condition of 3+ and/or terms is a
+  named const holding the whole chain in its order. Blank lines between a function's steps
+  where they help, no fixed count. Casts split only where a line grows tangled. A function
+  exists for several callers or a responsibility of its own; one whose whole body is one test
+  stays whole. Comptime reflection where it removes code ("zig is really advanced wrt that").
+- refactor proof (2026-12-14, measured as ReleaseFast .text against HEAD): a rename or style
+  pass is byte identical or smaller; a hoist out of a guard moves only what the guard never
+  protects; a flipped float compare is NaN unsafe, keep its sense; a returned struct stays a
+  literal in the return. A hot path loss from a rule (an exhaustive switch over a return
+  chain) is measured and reported, never fixed by bending the rule.
+- comments: none unless a why the code cannot show; lower case, no full stop, one line; every
+  file opens with one //! line; a stopgap says // shortcut: <the limit>, <when to upgrade>.
+- data: handles and indices over stored pointers, struct of arrays for hot data, a niche of a
+  few entries its own small table, fields only some kinds use in a nested niche struct with
+  defaults; vectors as @Vector(2, f32) with no type name, the math ops with logic in one file,
+  one line @reduce forms inline. Constraints are performance (the user 2026-12-02): pack to the
+  constraint (palette indices, ramps, small synth state, integer samples), never a loose 8 bits.
+- tests: units in the file they test; tests driving the hub through its internals beside the
+  part they drive (test_<topic>.zig, names unique game wide); tests/ holds only what the
+  headless api reaches, a folder per runner; a walk over every state runs optimized only.
+- tools: one file per build step; one lib the bakes, tools and tests share; agent tools std only,
+  one exit in main (helpers return errors or counts), usage from one const on bad args.
+- state dump: one by reflection for the dump keys and hot reload, never a file format: fields
+  match by name, a new one takes its default, a gone one drops, a retyped one defaults with a
+  log line; the build fails on a field no value dump fits (pointer, slice, untagged union,
+  allocator) until its type names a rule (handle, rebuilt, skipped with a reason); the state
+  holds handles, never pointers. The platform (window, gpu, sockets) is rebuilt, not dumped.
+- dev mode: one build option compiles every dev feature (dumps, debug view, control socket,
+  recording, hot reload) in or out; the release has none. Start contents are runtime options,
+  never build options. A hot reload swaps the game library keeping the state; a change to the
+  exe side or a type crossing the boundary is refused: restart.
+- strings: one zig file per language holds every player string by id, grouped by system; a
+  missing or extra string, or one too wide for its drawn box in any language, fails the build;
+  plurals and ordinals are entries, not code.

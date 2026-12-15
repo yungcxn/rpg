@@ -5,6 +5,7 @@ const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 const Roll = @import("Roll.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const Mobs = @import("../Mobs.zig");
 
 pub const push_fade = 0.82;
 pub const home_margin = 6;
@@ -12,7 +13,7 @@ pub const stray_dot_ticks = 3;
 
 pub const Ring = struct { center: @Vector(2, f32), radius: f32 };
 
-pub fn lawn(mobs: anytype, i: usize) Ring {
+pub fn lawn(mobs: *const Mobs, i: usize) Ring {
     const lawn_rules = mobs.row(i).lawn.?;
     const lead = mobs.herd.leader(mobs, i) orelse return .{
         .center = home_middle(mobs, i),
@@ -21,31 +22,31 @@ pub fn lawn(mobs: anytype, i: usize) Ring {
     return .{ .center = home_middle(mobs, lead), .radius = lawn_rules.herd_px };
 }
 
-pub fn home_middle(mobs: anytype, i: usize) @Vector(2, f32) {
+pub fn home_middle(mobs: *const Mobs, i: usize) @Vector(2, f32) {
     const half = mobs.row(i).size / 2;
     return .{ mobs.home[i][0] + half, mobs.home[i][1] + half };
 }
 
-pub fn outside(mobs: anytype, i: usize) bool {
+pub fn outside(mobs: *const Mobs, i: usize) bool {
     const ring = lawn(mobs, i);
     return engine_vecmath.distance(mobs.middle(i), ring.center) > ring.radius;
 }
 
-pub fn lawn_blocks(mobs: anytype, i: usize, step: @Vector(2, f32)) bool {
+pub fn lawn_blocks(mobs: *const Mobs, i: usize, step: @Vector(2, f32)) bool {
     const ring = lawn(mobs, i);
     const mid = mobs.middle(i);
     const next = engine_vecmath.distance(mid + step, ring.center);
     return next > ring.radius and next > engine_vecmath.distance(mid, ring.center);
 }
 
-pub fn brake(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) types.Event {
+pub fn brake(mobs: *Mobs, i: usize, lawn_rules: kinds.Lawn) types.Event {
     mobs.state[i] = .open;
     mobs.timer[i] = lawn_rules.brake;
     mobs.aim[i] = .{ 0, 0 };
     return .brake;
 }
 
-pub fn knocked_out(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) ?types.Event {
+pub fn knocked_out(mobs: *Mobs, i: usize, lawn_rules: kinds.Lawn) ?types.Event {
     if (!outside(mobs, i)) return null;
     mobs.state[i] = .blind;
     mobs.timer[i] = lawn_rules.blind;
@@ -54,7 +55,7 @@ pub fn knocked_out(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) ?types.Event
 }
 
 pub fn blind(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     lawn_rules: kinds.Lawn,
     solid: *const world_grid.Tiles.Solid,
@@ -67,11 +68,11 @@ pub fn blind(
     if (mobs.timer[i] == 0) mobs.state[i] = .patrol;
 }
 
-pub fn homecoming(mobs: anytype, i: usize) void {
+pub fn homecoming(mobs: *Mobs, i: usize) void {
     if (mobs.herd.is_stray(i) and !outside(mobs, i)) mobs.herd.set_stray(i, false);
 }
 
-pub fn fetch_start(mobs: anytype, i: usize, shed: kinds.Shed, stray: usize) types.Event {
+pub fn fetch_start(mobs: *Mobs, i: usize, shed: kinds.Shed, stray: usize) types.Event {
     mobs.herd.release_others(i, stray);
     mobs.state[i] = .fetch;
     mobs.timer[i] = shed.ticks;
@@ -80,7 +81,7 @@ pub fn fetch_start(mobs: anytype, i: usize, shed: kinds.Shed, stray: usize) type
 }
 
 pub fn fetching(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     shed: kinds.Shed,
     solid: *const world_grid.Tiles.Solid,
@@ -123,7 +124,7 @@ pub fn fetching(
 }
 
 pub fn gap_ahead(
-    mobs: anytype,
+    mobs: *const Mobs,
     i: usize,
     axis: usize,
     sign: f32,
@@ -140,7 +141,7 @@ pub fn gap_ahead(
     return 0;
 }
 
-pub fn roll_start(mobs: anytype, i: usize, freewheel: kinds.Freewheel, away: @Vector(2, f32)) void {
+pub fn roll_start(mobs: *Mobs, i: usize, freewheel: kinds.Freewheel, away: @Vector(2, f32)) void {
     const axis: usize = if (@abs(away[0]) >= @abs(away[1])) 0 else 1;
     const ahead: [2]f32 = away;
     var dir = [2]f32{ 0, 0 };
@@ -151,7 +152,7 @@ pub fn roll_start(mobs: anytype, i: usize, freewheel: kinds.Freewheel, away: @Ve
 }
 
 pub fn rolling(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     freewheel: kinds.Freewheel,
     recover: u16,
@@ -183,7 +184,7 @@ pub fn rolling(
 }
 
 fn stop(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     freewheel: kinds.Freewheel,
     mid: @Vector(2, f32),
@@ -199,7 +200,7 @@ fn stop(
     return event;
 }
 
-pub fn rolled_into(mobs: anytype, i: usize, recover: u16) void {
+pub fn rolled_into(mobs: *Mobs, i: usize, recover: u16) void {
     mobs.state[i] = .recover;
     mobs.timer[i] = recover;
     mobs.aim[i] = .{ 0, 0 };
@@ -210,7 +211,7 @@ pub fn side_of(away: @Vector(2, f32), face: @Vector(2, f32), limit: f32) bool {
 }
 
 pub fn turnabout(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     turn_rules: kinds.Turnabout,
     blast: kinds.Blast,
@@ -231,7 +232,7 @@ pub fn turnabout(
 }
 
 pub fn footing(
-    mobs: anytype,
+    mobs: *Mobs,
     i: usize,
     foot_rules: kinds.Footing,
     kind: *const kinds.KindRow,
@@ -253,7 +254,7 @@ pub fn footing(
     return .toppled;
 }
 
-pub fn tick_legs(mobs: anytype, i: usize) void {
+pub fn tick_legs(mobs: *Mobs, i: usize) void {
     const row = mobs.tripods.at(i);
     if (row.leg_clock == 0) return;
     row.leg_clock -= 1;

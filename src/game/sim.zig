@@ -1,22 +1,12 @@
 //! the headless part of the game: simulation, world and control, no window or gpu
-// what tests and tools reach, a block a folder in rank order (kb/design/dev.txt game folders)
+// what tests and tools reach, a block a folder in rank order (kb/design/code.txt layout)
 
 const std = @import("std");
 
 pub const art_base_sheet = @import("art/base/sheet.zig");
 pub const art_menu_cards = @import("art/menu/cards.zig");
 pub const art_mobs = @import("art/mobs.zig");
-pub const art_player = @import("art/player.zig");
-pub const art_mobs_crab = @import("art/mobs/crab.zig");
-pub const art_mobs_collie = @import("art/mobs/collie.zig");
-pub const art_mobs_banger = @import("art/mobs/banger.zig");
-pub const art_mobs_pigeonhole = @import("art/mobs/pigeonhole.zig");
-pub const art_mobs_tripod = @import("art/mobs/tripod.zig");
-pub const art_mobs_kite = @import("art/mobs/kite.zig");
-pub const art_forms_wolf = @import("art/forms/wolf.zig");
-pub const art_forms_cyborg = @import("art/forms/cyborg.zig");
-pub const art_forms_vampire = @import("art/forms/vampire.zig");
-pub const art_forms_leopard = @import("art/forms/leopard.zig");
+pub const art_catalog = @import("art/catalog.zig");
 
 pub const Player = @import("Player.zig");
 pub const items = @import("items.zig");

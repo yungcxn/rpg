@@ -149,15 +149,7 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     if (memo) |cached| return cached;
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
-    const files = .{
-        .{ "mob", sim.art_mobs },                   .{ "crab", sim.art_mobs_crab },
-        .{ "collie", sim.art_mobs_collie },         .{ "banger", sim.art_mobs_banger },
-        .{ "pigeonhole", sim.art_mobs_pigeonhole }, .{ "tripod", sim.art_mobs_tripod },
-        .{ "kite", sim.art_mobs_kite },             .{ "player", sim.art_player },
-        .{ "wolf", sim.art_forms_wolf },            .{ "cyborg", sim.art_forms_cyborg },
-        .{ "vampire", sim.art_forms_vampire },      .{ "leopard", sim.art_forms_leopard },
-    };
-    inline for (files) |file| try walk(gpa, &out, file[1], "art." ++ file[0]);
+    inline for (sim.art_catalog.sprites) |file| try walk(gpa, &out, file[1], "art." ++ file[0]);
     for (mob_shots) |shot| {
         const path = try std.fmt.allocPrint(gpa, "art.mob.{s}", .{shot.name});
         try out.append(gpa, try entry(gpa, path, shot.strip));

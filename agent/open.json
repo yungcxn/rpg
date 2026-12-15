@@ -189,12 +189,57 @@
           ]
         },
         {
-          "id": "scatter",
-          "title": "scatter: derive far more at comptime: enums, tables, dispatch from one source per thing",
+          "id": "no-parent-cycles",
+          "title": "parent cycles: x.zig and x/ one node, cross-branch cycles fail, anytype typed",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-15: zero allow-listed cycles (kb/design/dev.txt structure)",
+            "Mobs.zig to entities/mobs/Table.zig first; the other names asked when built"
+          ]
+        },
+        {
+          "id": "scatter-mobs",
+          "title": "scatter mobs: kind files per layer, rosters, Kind derived, hubs derive tables and dispatch",
+          "state": "running",
+          "notes": [
+            "built: kind files, rosters (types, view/mobs, art/catalog), Seen; cues, tops derived",
+            "after: a new plain mob = its 4 files + 8 one-liners (rosters, map, walks, debug prong)",
+            "left: cold review vs HEAD (fresh session); .text of view.scene.sprites vs HEAD"
+          ]
+        },
+        {
+          "id": "scatter-weapons",
+          "title": "scatter weapons: blade, scroll, arm classes by rosters keyed by combat.Weapon",
           "state": "ready",
           "notes": [
-            "the user 2026-12-15: fix the scatter by comptime derivation, not by merging files",
-            "measure: files touched per new mob, before and after"
+            "Weapon stays in combat.zig (weapon files import it); hubs: classes, branches, particles",
+            "before: wellchain 19 files (~14 hubs)",
+            "picks leave recipes: each weapon file names its sounds (q and a 2026-12-15)"
+          ]
+        },
+        {
+          "id": "scatter-forms",
+          "title": "scatter forms: the forms by roster (nodes.Form, art, view, player Form)",
+          "state": "ready",
+          "notes": [
+            "before: leopard 28 files, cyborg 45"
+          ]
+        },
+        {
+          "id": "kind-capabilities",
+          "title": "kind == .tripod and the like to row capabilities (row.beam != null) where code is touched",
+          "state": "idea",
+          "notes": [
+            "hits, mob_turn, view/scene, lights, mob_turn kite and collie checks (2026-12-15)"
+          ]
+        },
+        {
+          "id": "exhaustive-switches",
+          "title": "audit the else prongs over enums (118 in src and tests), then a ratcheted lint",
+          "state": "ready",
+          "notes": [
+            "rule: rules.txt style, kb/design/dev.txt readability (the user 2026-12-15)",
+            "a lint has no types: ratchet else prongs per file, a new one asks for the enum check"
           ]
         },
         {
@@ -1353,6 +1398,14 @@
           "notes": [
             "sfx-adpcm-1: corner histories plus linearity, argued next to the test",
             "verify.txt: unbounded input wants lean"
+          ]
+        },
+        {
+          "id": "target-type",
+          "title": "one Target type over interactables and objects (kb dev.txt names: never built)",
+          "state": "idea",
+          "notes": [
+            "found in the dev.txt scan 2026-12-15"
           ]
         }
       ]

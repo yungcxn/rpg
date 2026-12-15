@@ -1,5 +1,5 @@
 //! checks the mechanical readability rules: self only for its own type, no 3+ branch if value
-// kb/design/dev.txt readability; the rest of the style is the reviewer's eye
+// kb/design/code.txt readability; the rest of the style is the reviewer's eye
 
 const std = @import("std");
 const Ast = std.zig.Ast;
@@ -67,7 +67,7 @@ fn container_names(gpa: std.mem.Allocator, tree: *const Ast) ![]?[]const u8 {
     return names;
 }
 
-// kb/design/dev.txt readability: a parameter named self has its container's type
+// kb/design/code.txt readability: a parameter named self has its container's type
 fn self_types(
     out: *std.Io.Writer,
     path: []const u8,
@@ -149,7 +149,7 @@ fn is_this(tree: *const Ast, node: Ast.Node.Index) bool {
     return std.mem.eql(u8, tree.tokenSlice(tree.nodeMainToken(node)), "@This");
 }
 
-// kb/design/dev.txt readability: an if-else that yields a value over 3+ branches is a switch or
+// kb/design/code.txt readability: an if-else that yields a value over 3+ branches is a switch or
 // named locals; an if chain standing as a statement is plain control flow
 fn if_values(
     gpa: std.mem.Allocator,

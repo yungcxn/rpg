@@ -8,27 +8,23 @@ const fx_particles = @import("../fx/particles.zig");
 const EntitiesMobs = @import("../entities/Mobs.zig");
 const audio_sfx = @import("../audio/sfx.zig");
 const recipes = @import("recipes");
-const mobs_tripod = @import("mobs/tripod.zig");
 const palette = @import("palette");
 const entities_mobs_cues = @import("../entities/mobs/cues.zig");
+const entities_mobs_crab = @import("../entities/mobs/crab.zig");
+const entities_mobs_collie = @import("../entities/mobs/collie.zig");
 const timings = @import("timings.zig");
-const mobs_grazer = @import("mobs/grazer.zig");
 const mobs_crab = @import("mobs/crab.zig");
 const mobs_collie = @import("mobs/collie.zig");
 const mobs_banger = @import("mobs/banger.zig");
-const mobs_kite = @import("mobs/kite.zig");
-const mobs_pigeonhole = @import("mobs/pigeonhole.zig");
 const mobs_lamp = @import("mobs/lamp.zig");
 const Sorted = @import("Sorted.zig");
+const MobsSeen = @import("mobs/Seen.zig");
 const art_mobs_banger = @import("../art/mobs/banger.zig");
 const art_mobs_collie = @import("../art/mobs/collie.zig");
 const art_mobs_crab = @import("../art/mobs/crab.zig");
 const art_base_ink = @import("../art/base/ink.zig");
-const art_mobs_kite = @import("../art/mobs/kite.zig");
 const art_mobs = @import("../art/mobs.zig");
-const art_mobs_pigeonhole = @import("../art/mobs/pigeonhole.zig");
 const art_base_sheet = @import("../art/base/sheet.zig");
-const art_mobs_tripod = @import("../art/mobs/tripod.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -43,38 +39,32 @@ pub const eye_color = 0xff7040;
 
 pub const snow_color = 0xd8ecff;
 
-pub const eye = std.EnumArray(entities_mobs_types.Kind, [3]f32).init(.{
-    .grazer = .{ 8, 15, 8 },
-    .crab = .{ 16, 25, 15 },
-    .collie = .{ 16, 25, 8 },
-    .banger = .{ 16, 29, 22 },
-    .tripod = .{ 24, 42, 33 },
-    .kite = .{ 16, 16, 9 },
-    .pigeonhole = .{ 16, 28, 33 },
+// the kinds' sprite files: each names its lamp's eye (x, y, height), its size in tiles, the
+// cells it stands on (its top ink row) and its sprite from Seen
+const kind_files = std.EnumArray(entities_mobs_types.Kind, type).init(.{
+    .grazer = @import("mobs/grazer.zig"),
+    .crab = @import("mobs/crab.zig"),
+    .collie = @import("mobs/collie.zig"),
+    .banger = @import("mobs/banger.zig"),
+    .tripod = @import("mobs/tripod.zig"),
+    .kite = @import("mobs/kite.zig"),
+    .pigeonhole = @import("mobs/pigeonhole.zig"),
 });
 
-pub const tops = std.EnumArray(entities_mobs_types.Kind, f32).init(.{
-    .grazer = top_of(.grazer, &(art_mobs.walk ++ [_]u32{
-        art_mobs.alert,   art_mobs.windup[0], art_mobs.windup[1],
-        art_mobs.recover, art_mobs.stagger,
-    }), art_mobs.w, 1),
-    .crab = top_of(.crab, &mobs_crab.on_feet, art_mobs_crab.w, 2),
-    .collie = top_of(.collie, &mobs_collie.on_feet, art_mobs_crab.w, 2),
-    .banger = top_of(.banger, &mobs_banger.on_feet, art_mobs_crab.w, 2),
-    .tripod = top_of(
-        .tripod,
-        &timings.feet_cells(&.{}, &.{art_mobs_tripod.head}),
-        art_mobs_tripod.w,
-        3,
-    ),
-    .kite = top_of(.kite, &mobs_kite.on_feet, art_mobs_kite.w, 2),
-    .pigeonhole = top_of(
-        .pigeonhole,
-        &mobs_pigeonhole.on_feet,
-        art_mobs_pigeonhole.w,
-        art_mobs_pigeonhole.h,
-    ),
-});
+pub const eye = eye: {
+    var out: std.enums.EnumArray(entities_mobs_types.Kind, [3]f32) = .initUndefined();
+    for (std.enums.values(entities_mobs_types.Kind)) |kind| out.set(kind, kind_files.get(kind).eye);
+    break :eye out;
+};
+
+pub const tops = tops: {
+    var out: std.enums.EnumArray(entities_mobs_types.Kind, f32) = .initUndefined();
+    for (std.enums.values(entities_mobs_types.Kind)) |kind| {
+        const file = kind_files.get(kind);
+        out.set(kind, top_of(kind, &file.on_feet, file.tiles[0], file.tiles[1]));
+    }
+    break :tops out;
+};
 
 fn top_of(
     comptime kind: entities_mobs_types.Kind,
@@ -101,14 +91,15 @@ pub const bar_dy = 2;
 pub const fade_ticks = 16;
 
 pub fn sprite(game: *const Game, i: usize) engine_shaders_layout.Sprite {
-    const mobs = &game.mobs;
-    if (mobs.kind[i] == .crab) return mobs_crab.sprite(mobs, game.tick, i);
-    if (mobs.kind[i] == .collie) return mobs_collie.sprite(mobs, game.tick, i);
-    if (mobs.kind[i] == .banger) return mobs_banger.sprite(mobs, game.tick, i);
-    if (mobs.kind[i] == .pigeonhole) return mobs_pigeonhole.sprite(mobs, game.tick, game.grip, i);
-    if (mobs.kind[i] == .tripod) return mobs_tripod.drawn(mobs, game.tick, i).legs;
-    if (mobs.kind[i] == .kite) return mobs_kite.sprite(mobs, game.tick, i);
-    return mobs_grazer.sprite(mobs, &game.player, game.tick, i);
+    const seen: MobsSeen = .{
+        .mobs = &game.mobs,
+        .tick = game.tick,
+        .player = &game.player,
+        .grip = game.grip,
+    };
+    return switch (game.mobs.kind[i]) {
+        inline else => |kind| kind_files.get(kind).sprite(seen, i),
+    };
 }
 
 pub fn poise_bar(sorted: *Sorted, mobs: *const EntitiesMobs, i: usize, key: f32) void {
@@ -200,7 +191,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     const mobs = &game.mobs;
     try t.expectEqual(@as(?usize, 0), mobs.herd.leader(mobs, 1));
     mobs.state[0] = .windup;
-    mobs.pick[0] = @backingInt(entities_mobs_kinds.CollieMove.drive);
+    mobs.pick[0] = @backingInt(entities_mobs_collie.Move.drive);
     mobs.face[0] = .{ 1, 0.2 };
     const drawn = sprite(&game, 0);
     const wind = art_mobs_collie.drive.get(.right).cell(@backingInt(art_mobs_collie.Drive.wind));
@@ -291,13 +282,17 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     try t.expectEqual(0, bar_dots(list, row, .ink));
 }
 
-fn crab_heard(mobs: *EntitiesMobs, at: [2]f32, until: entities_mobs_types.State) [200]?recipes.Id {
+fn crab_heard(
+    mobs: *EntitiesMobs,
+    at: [2]f32,
+    until: entities_mobs_types.State,
+) [200]?recipes.Id {
     var out: [200]?recipes.Id = @splat(null);
     for (&out, 0..) |*slot, tick_index| {
         if (tick_index > 0 and mobs.state[0] == until) break;
         const tick: u32 = @intCast(tick_index);
         const event = mobs.update(0, at, tick, &overworld.baked.solid, &overworld.baked.cover);
-        slot.* = entities_mobs_cues.crab_sound(mobs, 0, event, tick);
+        slot.* = if (entities_mobs_crab.sound(mobs, 0, event, tick)) |heard| heard.sound else null;
     }
     return out;
 }
@@ -386,34 +381,20 @@ pub fn eye_light(
 }
 
 test "the mob tops from the ink blob match a scan of every frame's pixels" {
-    const Row = struct { kind: entities_mobs_types.Kind, frames: []const u32, w: usize, h: usize };
-    const rows = comptime [_]Row{
-        .{ .kind = .grazer, .frames = &(art_mobs.walk ++ [_]u32{
-            art_mobs.alert,   art_mobs.windup[0], art_mobs.windup[1],
-            art_mobs.recover, art_mobs.stagger,
-        }), .w = art_mobs.w, .h = 1 },
-        .{ .kind = .crab, .frames = &mobs_crab.on_feet, .w = art_mobs_crab.w, .h = 2 },
-        .{ .kind = .collie, .frames = &mobs_collie.on_feet, .w = art_mobs_crab.w, .h = 2 },
-        .{ .kind = .banger, .frames = &mobs_banger.on_feet, .w = art_mobs_crab.w, .h = 2 },
-        .{
-            .kind = .tripod,
-            .frames = &timings.feet_cells(&.{}, &.{art_mobs_tripod.head}),
-            .w = art_mobs_tripod.w,
-            .h = 3,
-        },
-    };
-    for (rows) |entry| {
-        const size: usize = @intFromFloat(entities_mobs_kinds.table.get(entry.kind).size);
-        var top: usize = entry.h * engine_shaders_layout.tile_px;
-        for (entry.frames) |frame| {
+    const tile_px = engine_shaders_layout.tile_px;
+    inline for (comptime std.enums.values(entities_mobs_types.Kind)) |kind| {
+        const file = kind_files.get(kind);
+        const w, const h = file.tiles;
+        const size: usize = @intFromFloat(entities_mobs_kinds.table.get(kind).size);
+        var top: usize = h * tile_px;
+        for (file.on_feet) |frame| {
             const cell: engine_shaders_layout.Cell = @bitCast(frame);
-            const cell_left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
-            const left = cell_left + (entry.w * engine_shaders_layout.tile_px - size) / 2;
-            const cell_top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
-            for (0..entry.h * engine_shaders_layout.tile_px) |y| for (0..size) |x| {
+            const left = @as(usize, cell.tx) * tile_px + (w * tile_px - size) / 2;
+            const cell_top = @as(usize, cell.ty) * tile_px;
+            for (0..h * tile_px) |y| for (0..size) |x| {
                 if (art_base_sheet.pixel(left + x, cell_top + y) != 0) top = @min(top, y);
             };
         }
-        try std.testing.expectEqual(@as(f32, @floatFromInt(top)), tops.get(entry.kind));
+        try std.testing.expectEqual(@as(f32, @floatFromInt(top)), tops.get(kind));
     }
 }

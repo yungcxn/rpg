@@ -5,6 +5,7 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const art = @import("art");
 const base_sheet = @import("base/sheet.zig");
+const catalog = @import("catalog.zig");
 const onlooker = @import("onlooker.zig");
 const dummy = @import("dummy.zig");
 const ground = @import("ground.zig");
@@ -12,26 +13,7 @@ const props = @import("props.zig");
 
 const sheet_rows: u8 = @intCast(base_sheet.colors.h / engine_shaders_layout.tile_px);
 
-const files = .{
-    .{ "player", @import("player.zig") },
-    .{ "ground", @import("ground.zig") },
-    .{ "props", @import("props.zig") },
-    .{ "hud", @import("hud.zig") },
-    .{ "fx", @import("fx.zig") },
-    .{ "onlooker", @import("onlooker.zig") },
-    .{ "dummy", @import("dummy.zig") },
-    .{ "mobs", @import("mobs.zig") },
-    .{ "crab", @import("mobs/crab.zig") },
-    .{ "collie", @import("mobs/collie.zig") },
-    .{ "banger", @import("mobs/banger.zig") },
-    .{ "pigeonhole", @import("mobs/pigeonhole.zig") },
-    .{ "tripod", @import("mobs/tripod.zig") },
-    .{ "kite", @import("mobs/kite.zig") },
-    .{ "wolf", @import("forms/wolf.zig") },
-    .{ "cyborg", @import("forms/cyborg.zig") },
-    .{ "vampire", @import("forms/vampire.zig") },
-    .{ "leopard", @import("forms/leopard.zig") },
-};
+const files = catalog.sprites ++ catalog.scenery;
 
 fn check_strip(path: []const u8, strip: EngineSheetStrip) !void {
     for (0..strip.frames) |f| {

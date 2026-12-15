@@ -2,7 +2,7 @@
 // src/game: imports at or below their rank, systems and parts never import Game nor take *Game;
 // src/game and src/engine: no import cycle through a folder at any level; src: no unused top
 // level alias, no x/x.zig, no shipped import of a test file; every root: import names by path,
-// file case; the newer rules (Kind) ratchet against allow_path (kb/design/dev.txt structure)
+// file case; the newer rules (Kind) ratchet against allow_path (kb/design/code.txt)
 
 const std = @import("std");
 
@@ -23,7 +23,7 @@ const allow_path = "agent/tools/layers/allow.txt";
 const usage = "usage: zig run agent/tools/layers.zig [-- --lower]\n" ++
     "--lower: writes the allow-list counts down to the hits left (never up)\n";
 
-// kb/design/dev.txt game folders: a file imports only its own rank or below; the parts keep
+// kb/design/code.txt layout: a file imports only its own rank or below; the parts keep
 // one order, fight and fx first, ui last (q and a 2026-12-14, 3c)
 const ranks = [_]struct { []const u8, u8 }{
     .{ "art", 0 },
@@ -159,7 +159,7 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
             arena,
             path,
             line_number,
-            "takes *Game: take the state it needs (kb/design/dev.txt structure)",
+            "takes *Game: take the state it needs (kb/design/code.txt)",
         ));
         if (try misnamed(arena, path, code)) |message|
             try scan.hit(.name, path, try line_text(arena, path, line_number, message));
@@ -174,21 +174,21 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
             if (shipped and in_game and std.mem.startsWith(u8, target, game)) {
                 const to_rank = rank_of(target[game.len..]);
                 if (to_rank != null and to_rank.? > from_rank.?) {
-                    try out.print("{s}:{d}: imports {s} above its rank (kb/design/dev.txt " ++
-                        "game folders)\n", .{ path, line_number, target });
+                    try out.print("{s}:{d}: imports {s} above its rank (kb/design/code.txt " ++
+                        "layout)\n", .{ path, line_number, target });
                     rank_hits += 1;
                 }
             }
             if (!shipped) continue;
             if (is_test_file(target) and std.mem.startsWith(u8, path, root)) {
                 try scan.hit(.@"test", path, try std.fmt.allocPrint(arena, "{s}:{d}: imports " ++
-                    "the test file {s} outside a test block (kb/design/dev.txt structure)", .{
+                    "the test file {s} outside a test block (kb/design/code.txt)", .{
                     path, line_number, target,
                 }));
             }
             if (below_game and std.mem.eql(u8, target, game ++ "Game.zig")) {
                 try scan.hit(.game, path, try line_text(arena, path, line_number, "imports " ++
-                    "Game.zig: systems and parts never import Game (kb/design/dev.txt structure)"));
+                    "Game.zig: systems and parts never import Game (kb/design/code.txt)"));
             }
             try edge(scan, path, line_number, target);
         }
@@ -221,7 +221,7 @@ fn takes_game(code: []const u8) bool {
     return false;
 }
 
-// kb/design/dev.txt imports: `const name = @import("x.zig");` (any indent, pub or not) is named
+// kb/design/code.txt imports: `const name = @import("x.zig");` (any indent, pub or not) is named
 // by the path below the folder the importer and the file share; the message when it is not
 fn misnamed(arena: std.mem.Allocator, path: []const u8, code: []const u8) !?[]const u8 {
     const trimmed = std.mem.trimStart(u8, code, " ");
@@ -247,7 +247,7 @@ fn misnamed(arena: std.mem.Allocator, path: []const u8, code: []const u8) !?[]co
     if (std.mem.startsWith(u8, imported, engine_prefix) and !in_engine) importer = root ++ "/x.zig";
     const want = try path_name(arena, importer, target);
     if (std.mem.eql(u8, name, want)) return null;
-    return try std.fmt.allocPrint(arena, "{s} imports {s}: name it {s} (kb/design/dev.txt " ++
+    return try std.fmt.allocPrint(arena, "{s} imports {s}: name it {s} (kb/design/code.txt " ++
         "imports)", .{ name, target, want });
 }
 
@@ -305,8 +305,8 @@ fn edge(scan: *Scan, path: []const u8, line_number: usize, target: []const u8) !
     }
     const from_end = std.mem.indexOfScalarPos(u8, path, shared, '/');
     const to_end = std.mem.indexOfScalarPos(u8, target, shared, '/');
-    const from = path[shared .. from_end orelse path.len];
-    const to = target[shared .. to_end orelse target.len];
+    const from = try unit(scan.arena, path[shared .. from_end orelse path.len]);
+    const to = try unit(scan.arena, target[shared .. to_end orelse target.len]);
     if (std.mem.eql(u8, from, to)) return;
 
     const key = try std.fmt.allocPrint(scan.arena, "{s} {s} {s}", .{
@@ -321,13 +321,20 @@ fn edge(scan: *Scan, path: []const u8, line_number: usize, target: []const u8) !
     try scan.imports.append(scan.arena, .{
         .key = key,
         .text = try std.fmt.allocPrint(scan.arena, "{s}:{d}: imports {s}: cycle through a " ++
-            "folder in {s} (kb/design/dev.txt structure)", .{
+            "folder in {s} (kb/design/code.txt)", .{
             path, line_number, target, path[0 .. shared - 1],
         }),
     });
 }
 
-// kb/design/dev.txt structure: an edge touching a subfolder fails when its target reaches back
+// x.zig and the x/ beside it are one node (kb/design/code.txt cycles: a file under x/ may
+// import x.zig): the name lower case, without .zig
+fn unit(arena: std.mem.Allocator, child: []const u8) ![]const u8 {
+    const stem = if (std.mem.endsWith(u8, child, ".zig")) child[0 .. child.len - 4] else child;
+    return std.ascii.allocLowerString(arena, stem);
+}
+
+// kb/design/code.txt cycles: an edge touching a subfolder fails when its target reaches back
 fn cycles(scan: *Scan) !void {
     const keys = scan.edges.keys();
     const edges = scan.edges.values();
@@ -453,7 +460,7 @@ fn write_lowered(
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = allow_path, .data = text.items });
 }
 
-// kb/design/dev.txt game folders: x.zig sits beside x/, never inside it (a module's root folder
+// kb/design/code.txt layout: x.zig sits beside x/, never inside it (a module's root folder
 // aside: game/Game.zig)
 fn nested(out: *std.Io.Writer, path: []const u8) !usize {
     if (!is_nested(path[root.len + 1 ..])) return 0;
@@ -645,7 +652,7 @@ test "test files: a shipped import of a test file is hit, one inside a test bloc
     try std.testing.expectEqual(1, count_kind(scanned, .@"test"));
 }
 
-test "cycles: one through a folder at any level is hit, files of one folder may loop" {
+test "cycles: one through a folder is hit; one folder's files and x.zig with its x/ may loop" {
     var state: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer state.deinit();
     const scanned = (try test_scan(state.allocator(), &.{
@@ -653,6 +660,8 @@ test "cycles: one through a folder at any level is hit, files of one folder may 
         .{ "src/game/systems/laps.zig", "const Game = @import(\"../Game.zig\");" },
         .{ "src/game/entities/Mobs.zig", "const mobs_kinds = @import(\"mobs/kinds.zig\");" },
         .{ "src/game/entities/mobs/kinds.zig", "const Mobs = @import(\"../Mobs.zig\");" },
+        .{ "src/game/entities/mobs/act.zig", "const world_a = @import(\"../../world/a.zig\");" },
+        .{ "src/game/world/a.zig", "const EntitiesMobs = @import(\"../entities/Mobs.zig\");" },
         .{ "src/game/entities/Dummy.zig", "const Onlooker = @import(\"Onlooker.zig\");" },
         .{ "src/game/entities/Onlooker.zig", "const Dummy = @import(\"Dummy.zig\");" },
         .{ "src/game/view/mobs.zig", "const art_mobs_crab = @import(\"../art/mobs/crab.zig\");" },

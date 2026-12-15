@@ -21,8 +21,8 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
-- src/engine/: the reusable base for any 2d top down game (kb/design/dev.txt engine), a module
-  per file, engine:<path> (tools/engine.zig, kb/design/dev.txt structure): Platform.zig (the glfw
+- src/engine/: the reusable base for any 2d top down game (kb/design/code.txt engine), a module
+  per file, engine:<path> (tools/engine.zig, kb/design/dev.txt engine here): Platform.zig (the glfw
   window, keys, pad, clock), the vulkan Renderer (Renderer/), shaders/ (the gpu code and its layout;
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), frame.zig and input.zig (what the game
@@ -41,7 +41,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   Options.zig (the command line), sim.zig, the Game.zig hub and the x.zig of a top folder
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
   root's folder); never x/x.zig (layers checks); every file
-  lives in its layer's folder (kb/design/dev.txt game folders): art at the bottom (sheet cells,
+  lives in its layer's folder (kb/design/code.txt layout): art at the bottom (sheet cells,
   palette, Dir), then the parts in their order (agent/tools/layers.zig ranks): fight fx, world
   (terrain), entities, overworld (the map), audio, skilltree, items, player, cards, input, ui;
   systems/ beside the Game.zig hub (what works on the whole run; its folders mirror the parts),
@@ -106,7 +106,7 @@ input), a walk (tests/walks/) or comptime only for finite logic walked whole.
 
 play: zig build run is a debug build (vulkan validation layers on, safety checks); the user
 always plays zig build run -Doptimize=ReleaseFast (kb/perf.txt build time decisions). Both are
-dev builds (-Ddev, on by default; kb/design/dev.txt dev mode): F1/F2 dump, F3, ctl, --record, and
+dev builds (-Ddev, on by default; kb/design/code.txt dev mode): F1/F2 dump, F3, ctl, --record, and
 the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare starts as a player,
 -- --give apple=9,haki adds more. -Ddev=false is the player release: no dev code, a bare start.
 -Dlang=<code> picks the language shown (src/game/ui/text/<code>.zig; en by default).
@@ -136,7 +136,7 @@ gates (all green before done): zig run agent/tools/gate.zig
   --launch and the gate never race its cache; both write ./rpg and ./librpg.so: a script's
   game runs --no-watch and keeps its library, but a script launched after a watcher install
   takes the new ./rpg, so stop the watcher for a gate), ./rpg in the other: it swaps in each rebuilt
-  library keeping the running state (hot reload, kb/design/dev.txt dev mode; an exe side
+  library keeping the running state (hot reload, kb/design/code.txt dev mode; an exe side
   engine change is refused: restart). A game compile of many minutes is a regression:
   time it alone with -fno-emit-bin.
 - --gpu after render changes: also the gpu live tests: look, day_fx, motion, light_fx,
@@ -157,7 +157,7 @@ Stop sends the agent back while a review page in agent/pages has no open.json en
 2026-12-05, pages were forgotten); no gate check there (the user 2026-12-13: the session runs
 the gate itself when work finishes, rules.txt every task 7).
 
-tools (kb/design/dev.txt agent/tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
+tools (kb/design/code.txt tools): the dev loop at the top (zig run agent/tools/<tool>.zig --
 ..., test: zig test agent/tools/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,
 the json files' load and print, the libs they share), the art in px/ (zig build px -- <cmd>),
 sound/ (refsound zig run, loud zig build loud).
@@ -183,12 +183,13 @@ sound/ (refsound zig run, loud zig build loud).
 - textlint: lines over 100 cols, markdown in agent docs (top, kb, playbooks, plans), merge
   markers, the //! line of every .zig file; exit 1 on hits.
 - layers [--lower]: src/game imports run one way by folder rank, no file in src keeps an unused
-  top level import or alias, file case; ratcheted (kb/design/dev.txt structure, counts per file
+  top level import or alias, file case; ratcheted (kb/design/code.txt, counts per file
   or folder edge in agent/tools/layers/allow.txt, only down; --lower writes them down to the hits
   left): import names by path, no Game import or *Game below Game, no shipped import of a test
-  file, no import cycle through a folder in src/game and src/engine. A gate step, exit 1 on any.
+  file, no import cycle between two branches (two children of one folder, x.zig and x/ one).
+  A gate step, exit 1 on any.
 - style: a self parameter of a type not its container's, an if-else value of 3+ branches
-  (kb/design/dev.txt readability); a gate step, exit 1 on either.
+  (kb/design/code.txt readability); a gate step, exit 1 on either.
 - ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
   [--offscreen] [--size WxH] [--no-build] [--stay] [--sound file] [--arg x] builds (zig build
   install; --no-build when the caller built, as gate and perf), starts the game paused, checks
@@ -255,11 +256,11 @@ playbooks: next (the self-planning loop), art (every visual and sound, the criti
 guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify (walks, lean, fuzz),
 ctl (driving the live game), review (pages).
 
-kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: dev game sound
-combat weapons forms world ui): art (the user's rules, craft, grading, critic lessons, mocap, 3d
-to pixel, tools), sound (checks, the mix, the land, character sound lessons, chip references,
-reference recordings), references (picks per asset from agent/reference, its catalog.txt per
-sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view, lean, pad (glfw
-gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
+kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: code (the general
+code rules) dev game sound combat weapons forms world ui): art (the user's rules, craft, grading,
+critic lessons, mocap, 3d to pixel, tools), sound (checks, the mix, the land, character sound
+lessons, chip references, reference recordings), references (picks per asset from agent/reference,
+its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
+lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
 plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas,
   advanced-refactor.

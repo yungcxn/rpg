@@ -4,11 +4,69 @@ const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const recipes = @import("recipes");
 
+const fight_status = @import("../../fight/status.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const cues = @import("cues.zig");
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
-pub const row = kinds.table.get(.tripod);
+
+pub const row = kinds.kind_row(.{
+    // three long jointed legs: the mist stiffens them, the grime clogs every knee
+    .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak }),
+    .heft = .big,
+    .shies_light = false,
+    .sound_falls_off = true,
+    .hp = 80,
+    .poise = 5,
+    .back = 2,
+    .senses = .{ .spot = 128, .give_up = 224 },
+    .size = 48,
+    .body = .{ 16, 6, 16, 38 },
+    .base = .{ 17, 39, 14, 6 },
+    .feet_dy = 17,
+    .attacks = &[_]kinds.Attack{kick},
+    .flip = 75,
+    .death = 45,
+    .wreck_sound = .tripod_death,
+    .run = 0.6,
+    .beam = kinds.Beam{
+        .range = 144,
+        .near = 48,
+        .prefer = 96,
+        .view = .{ 152, 82 },
+        .lens = 36,
+        .plant = 8,
+        .count = 150,
+        .focus = 90,
+        .snow = 126,
+        .blink = 136,
+        .blink_ticks = 2,
+        .grace = 8,
+        .follow = 2.0,
+        .active = 6,
+        .cool = 90,
+        .length = 160,
+        .harm = 30,
+        .soft = 2,
+        .plan = 12,
+        .lead = 30,
+        .lead_most = 48,
+        .wake = 32,
+    },
+    .footing = kinds.Footing{ .legs = 2, .window = 90 },
+});
 pub const beam = row.beam.?;
+
+const kick: kinds.Attack = .{
+    .reach = 24,
+    .windup = 16,
+    .lock = 10,
+    .active = 5,
+    .recover = 24,
+    .speed = 0.6,
+    .harm = 10,
+    .claw = 10,
+};
 
 comptime {
     const tick = 1.0 / 60.0;
@@ -48,8 +106,7 @@ pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
     return mobs.pos[i] + core;
 }
 
-pub const Heard = struct { sound: recipes.Id, pitch: i8 = 0 };
-pub fn sound(mobs: *const Mobs, i: usize, event: ?types.Event, tick: u32) ?Heard {
+pub fn sound(mobs: *const Mobs, i: usize, event: ?types.Event, tick: u32) ?cues.Heard {
     if (event) |happened| return .{
         .sound = switch (happened) {
             .alert => .tripod_spot,

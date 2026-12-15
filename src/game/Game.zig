@@ -212,7 +212,7 @@ pub fn pad_context(self: *const Game) input_pad.Context {
     };
 }
 
-/// a dev run's start (kb/design/dev.txt dev mode): every weapon, upgrade, ring, scroll, the
+/// a dev run's start (kb/design/code.txt dev mode): every weapon, upgrade, ring, scroll, the
 /// lantern and a hand of cards, no consumables; init_plain starts as a player does
 pub fn init() Game {
     var game = init_with(.dev());

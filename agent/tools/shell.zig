@@ -4,7 +4,7 @@ const std = @import("std");
 
 pub const Ran = struct { ok: bool, out: []const u8 };
 
-/// a tool's end, called by its main alone (kb/design/dev.txt agent/tools style): error.Help
+/// a tool's end, called by its main alone (kb/design/code.txt tools): error.Help
 /// prints `usage`, error.Usage prints it and exits 2, error.Failed (a check whose lines are
 /// printed) exits 1; any other error goes on to zig's trace
 pub fn end(err: anyerror, usage: []const u8) anyerror!void {

@@ -4,19 +4,22 @@ const lamp = @import("lamp.zig");
 const art_mobs = @import("../../art/mobs.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
-const Player = @import("../../Player.zig");
+const Seen = @import("Seen.zig");
 
 const grazer_center = 8;
 
-pub fn sprite(
-    mobs: *const EntitiesMobs,
-    player: *const Player,
-    tick: u32,
-    i: usize,
-) engine_shaders_layout.Sprite {
+pub const eye = [3]f32{ 8, 15, 8 };
+pub const tiles = [2]usize{ art_mobs.w, 1 };
+pub const on_feet = art_mobs.walk ++ [_]u32{
+    art_mobs.alert,   art_mobs.windup[0], art_mobs.windup[1],
+    art_mobs.recover, art_mobs.stagger,
+};
+
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const pos = mobs.pos[i];
-    const feet = player.feet();
+    const feet = seen.player.feet();
     const lunge_left = mobs.aim[i][0] < 0;
     const turning = tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;
     const left = switch (mobs.state[i]) {

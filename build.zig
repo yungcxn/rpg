@@ -109,7 +109,7 @@ const Libs = struct {
     blade_pack: *std.Build.Module,
     // the art libs (tools/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
-    // -Ddev (kb/design/dev.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
+    // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
     // ctl, the dev start; off is the player release, one exe with no dev code
     dev: bool,
     dev_options: *std.Build.Module,

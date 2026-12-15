@@ -294,10 +294,10 @@ fn kind_view(
         .grazer => grazer_view(canvas, mobs, mob, more),
         .crab => crab_view(canvas, mobs, mob, more),
         .collie => collie_view(canvas, mobs, mob, more),
-        .banger => {},
         .tripod => tripod_view(canvas, mobs, solid, heard_at, mob, more),
         .kite => kite_view(mobs, mob, more),
         .pigeonhole => pigeonhole_view(canvas, mobs, mob, more),
+        .banger => {},
     }
 }
 

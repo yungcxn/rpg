@@ -99,6 +99,8 @@ mocap (pose guides only)
   edge-ons the cape into a spike: counter turn the cape bone.
 
 tools
+- previews palette only (the user 2026-12-12: "i want the change to palette only, ever"): px film,
+  pair and diff draw palette colors, an onion skin on a checker of its own colors.
 - used: blender 5.2 + export.py + px raster (3d to pixel, deterministic, no gpu; the practitioners'
   2025-26 consensus: toon ramps, low res render, outlines from depth and normals); px shape for
   props and buildings from specs (ramps from the user's art; shade by facing); px patch for hand

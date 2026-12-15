@@ -1,4 +1,4 @@
-# hot reload (kb/design/dev.txt dev mode): `reload` swaps in the library file as if rebuilt;
+# hot reload (kb/design/code.txt dev mode): `reload` swaps in the library file as if rebuilt;
 # the running state comes back whole, and the F1 slot (dump) outlives the swap. dev builds;
 # the gate runs it headless
 pause

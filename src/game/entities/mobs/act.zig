@@ -365,7 +365,12 @@ pub fn circle(
     mobs.move(i, engine_vecmath.scale(heading, @min(speed, left)), solid);
 }
 
-pub fn lie(mobs: *Mobs, i: usize, bed: @Vector(2, f32), solid: *const world_grid.Tiles.Solid) void {
+pub fn lie(
+    mobs: *Mobs,
+    i: usize,
+    bed: @Vector(2, f32),
+    solid: *const world_grid.Tiles.Solid,
+) void {
     step_toward(mobs, i, bed, patrol_speed, solid);
     if (!mobs.walked[i] and mobs.row(i).herd == .leader) mobs.face[i] = Herd.watch;
 }

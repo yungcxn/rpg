@@ -63,7 +63,7 @@ pub const Table = struct {
     // engine:<path> for every file but the shader entries
     imports: []const std.Build.Module.Import,
     // the modules of the files with a test block: each roots its own test binary, as a test
-    // binary runs only its root module's tests (kb/design/dev.txt structure Engine)
+    // binary runs only its root module's tests (kb/design/code.txt engine)
     tested: []const *std.Build.Module,
 
     pub fn get(made: Table, path: []const u8) std.Build.Module.Import {
@@ -109,7 +109,7 @@ pub fn table(b: *std.Build, files: []const File, options: Options) Table {
 }
 
 // adds what the file's @import and @embedFile names ask for; a relative import of a .zig file
-// fails the build (one file in two modules: kb/design/dev.txt structure Engine)
+// fails the build (one file in two modules: kb/design/code.txt engine)
 pub fn link(module: *std.Build.Module, file: File, made: Table, options: Options) void {
     var rest = file.code;
     while (std.mem.indexOfScalar(u8, rest, '@')) |at| {

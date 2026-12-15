@@ -2,21 +2,22 @@
 
 const std = @import("std");
 const timings = @import("../timings.zig");
-const entities_mobs_cues = @import("../../entities/mobs/cues.zig");
+const entities_mobs_crab = @import("../../entities/mobs/crab.zig");
 const art_mobs_crab = @import("../../art/mobs/crab.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
+const Seen = @import("Seen.zig");
 
 const idle_ticks = 30;
 const spin_ticks = 2;
 const sway_ticks = 15;
 pub const kick_ticks = 8;
+pub const eye = [3]f32{ 16, 25, 15 };
+pub const tiles = [2]usize{ art_mobs_crab.w, 2 };
 
 comptime {
-    const row = entities_mobs_kinds.table.get(.crab);
+    const row = entities_mobs_crab.row;
     const attacks = row.attacks;
     const clamp_then_jab = attacks.len == 2 and attacks[0].again != 0 and attacks[1].again == 0;
     if (!clamp_then_jab or row.guard.?.then.parry) {
@@ -39,13 +40,15 @@ pub const on_feet = timings.feet_cells(&.{art_mobs_crab.spin}, &.{
     art_mobs_crab.hurt,
 });
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const dir = EngineSheetStrip.facing(mobs.face[i]);
-    const move: entities_mobs_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
+    const move: entities_mobs_crab.Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timings.shiver_ticks % 2;
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => .{ art_mobs_crab.walk.get(dir), tick / timings.walk_ticks },
-        .chase => .{ art_mobs_crab.walk.get(dir), tick / entities_mobs_cues.crab_chase_ticks },
+        .chase => .{ art_mobs_crab.walk.get(dir), tick / entities_mobs_crab.chase_ticks },
         .alert => .{ art_mobs_crab.idle.get(dir), tick / idle_ticks },
         .windup => switch (move) {
             .clamp => .{ art_mobs_crab.clamp.get(dir), @backingInt(art_mobs_crab.Clamp.wind) },

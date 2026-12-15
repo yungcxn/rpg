@@ -1,11 +1,3 @@
-cycle src/game Player.zig player 4
-cycle src/game player Player.zig 2
-cycle src/game/audio recipes recipes.zig 1
-cycle src/game/audio recipes.zig recipes 36
-cycle src/game/dev Control Control.zig 5
-cycle src/game/dev Control.zig Control 5
-cycle src/game/entities Mobs.zig mobs 9
-cycle src/game/entities mobs Mobs.zig 3
 name src/game/view/scene.zig 1
 test src/game/Game.zig 1
 test src/game/dev/debug.zig 1

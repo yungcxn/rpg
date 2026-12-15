@@ -1,4 +1,4 @@
-//! every player string in English, the default language (Strings.zig; kb/design/dev.txt)
+//! every player string in English, the default language (Strings.zig; kb/design/code.txt strings)
 
 const Strings = @import("Strings.zig");
 

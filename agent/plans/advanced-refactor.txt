@@ -1,19 +1,11 @@
 plan advanced-refactor: the user's brief (2026-12-14), the subjobs of open.json advanced-refactor in
-order. The rules (part 1) are in kb/design/dev.txt structure and imports, rules.txt design and
+order. The rules (part 1) are in kb/design/code.txt and dev.txt, rules.txt design and
 style; the lints (part 2) in agent/tools/layers.zig, its ratchet layers/allow.txt (baseline
 2026-12-14: 127 cycle edges of 464 imports, 39 files with Game, 1112 names, 22 test imports).
 This file keeps the plan until each part is done, then its lines go.
 
-3 apply until every lint is green, one substep at a time
-3a game-one-way: built (Scene, runs, hurt.zig, menus.Context); left the tests-out step
-- 14 weapon and scroll files keep a Game import for test helpers: their tests move to
-  test_<x>.zig beside them, private decls they reach become pub
-- done when no systems/ file imports Game.zig and the *Game lint is green
-3b params-elsewhere: the parameter rule outside systems, wherever a function takes a huge parent
-  container it does not need
-3c folder-cycles: break the rest, or justified same-rank edges on the allow-list after the
-  user's OK
-3d import-names: the sweep over all imports until the naming lint is green
+3 scatter (the design: kb/design/code.txt kind rosters): mobs, weapons, forms by roster, then
+the enum switch audit (exhaustive-switches) and kind capabilities where code is touched
 
 4 tools in agent/tools
 - import-graph (no zls): an svg and a js file in agent/pages/, not committed; collapse folders,

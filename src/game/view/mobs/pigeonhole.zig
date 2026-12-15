@@ -7,11 +7,13 @@ const art_mobs_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const EntitiesMobs = @import("../../entities/Mobs.zig");
+const Seen = @import("Seen.zig");
 
 const catch_ticks = 6;
 const shake_ticks = 2;
 
+pub const eye = [3]f32{ 16, 28, 33 };
+pub const tiles = [2]usize{ art_mobs_pigeonhole.w, art_mobs_pigeonhole.h };
 pub const on_feet = timings.feet_cells(
     &.{art_mobs_pigeonhole.shut},
     &.{
@@ -34,12 +36,9 @@ fn body_rows(strips: EngineSheetStrip.Strips) EngineSheetStrip.Strips {
     return out;
 }
 
-pub fn sprite(
-    mobs: *const EntitiesMobs,
-    tick: u32,
-    grip: ?PlayerGrip,
-    i: usize,
-) engine_shaders_layout.Sprite {
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const timer = mobs.timer[i];
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
@@ -49,7 +48,7 @@ pub fn sprite(
         },
         .windup => .{ art_mobs_pigeonhole.spread.get(dir), 0 },
         .lunge => .{ art_mobs_pigeonhole.catch_.get(dir), 0 },
-        .recover => gripping(grip, i, dir),
+        .recover => gripping(seen.grip, i, dir),
         .file => filing(mobs.row(i).decoy.?.file, timer, dir),
         .open, .stagger => .{ art_mobs_pigeonhole.jam.get(dir), 0 },
         .down => .{ art_mobs_pigeonhole.shut, 0 },

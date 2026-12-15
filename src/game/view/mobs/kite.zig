@@ -9,7 +9,11 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const EntitiesMobsReel = @import("../../entities/mobs/Reel.zig");
+const Seen = @import("Seen.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
+
+pub const eye = [3]f32{ 16, 16, 9 };
+pub const tiles = [2]usize{ art_mobs_kite.w, 2 };
 
 pub const wind_ticks = 6;
 
@@ -18,7 +22,9 @@ pub const on_feet = timings.feet_cells(
     &.{ art_mobs_kite.crawl, art_mobs_kite.wind, art_mobs_kite.haul, art_mobs_kite.stall },
 );
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .windup, .lunge, .recover => .{ art_mobs_kite.wind.get(dir), tick / wind_ticks },

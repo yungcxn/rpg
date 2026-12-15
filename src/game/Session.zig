@@ -32,7 +32,7 @@ var block_buf: [overworld_terrain.max_blocks]engine_shaders_layout.Sprite = unde
 // the mix thread's mixer, copied out between two blocks to dump it, and back in to load
 var mixer_copy: EngineAudioMixer = .{};
 
-/// what F1, ctl dump and a reload keep (kb/design/dev.txt state dump)
+/// what F1, ctl dump and a reload keep (kb/design/code.txt state dump)
 const Live =
     struct { game: *sim.Game, look: *View, remote: *sim.DevControl, mixer: *EngineAudioMixer };
 

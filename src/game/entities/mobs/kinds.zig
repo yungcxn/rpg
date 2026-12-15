@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fight_status = @import("../../fight/status.zig");
+const recipes = @import("recipes");
 const types = @import("types.zig");
 const world_grid = @import("../../world/grid.zig");
 
@@ -114,9 +115,6 @@ pub const Decoy = struct {
 
 pub const Heft = enum { small, big };
 
-pub const CrabMove = enum(u8) { clamp, jab, spin };
-pub const CollieMove = enum(u8) { nip, drive };
-
 pub const KindRow = struct {
     hp: u16,
     poise: u8,
@@ -140,6 +138,7 @@ pub const KindRow = struct {
     guard: ?Guard = null,
     flip: u16 = 0,
     death: u16 = 0,
+    wreck_sound: recipes.Id = .scrap,
     run: f32 = 0.7,
     herd: types.Role = .none,
     blast: ?Blast = null,
@@ -158,7 +157,8 @@ pub const KindRow = struct {
     }
 };
 
-pub const grazer: KindRow = .{
+// the row every kind starts from: kind_row lays a kind's own fields over it
+pub const base: KindRow = .{
     .shies_light = true,
     .sound_falls_off = false,
     .hp = 40,
@@ -178,300 +178,14 @@ pub const grazer: KindRow = .{
     }},
 };
 
-const crab_clamp: Attack = .{
-    .reach = 20,
-    .windup = 20,
-    .lock = 14,
-    .active = 4,
-    .gap = 22,
-    .again = 6,
-    .recover = 30,
-    .speed = 0.5,
-    .harm = 20,
-    .claw = 10,
-};
-
-const crab_jab: Attack = .{
-    .reach = 32,
-    .windup = 18,
-    .lock = 12,
-    .active = 6,
-    .recover = 24,
-    .speed = 1,
-    .harm = 20,
-    .claw = 14,
-};
-
-const crab_spin: Attack = .{
-    .reach = 0,
-    .windup = 14,
-    .lock = 10,
-    .active = 16,
-    .recover = 24,
-    .speed = 1.5,
-    .harm = 20,
-    .claw = 4,
-    .parry = false,
-};
-
-const collie_nip: Attack = .{
-    .reach = 46,
-    .windup = 18,
-    .lock = 10,
-    .active = 6,
-    .recover = 20,
-    .speed = 4,
-    .harm = 10,
-    .claw = 4,
-};
-
-const collie_drive: Attack = .{
-    .reach = 66,
-    .windup = 24,
-    .lock = 16,
-    .active = 20,
-    .recover = 30,
-    .speed = 2.6,
-    .harm = 20,
-    .claw = 4,
-    .parry = false,
-    .curve = 0.7,
-};
-
-pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
-    .grazer = kind_row(.{
-        .senses = .{ .nose = true },
-        .herd = .member,
-        .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
-    }),
-    .crab = kind_row(.{
-        .resist = fight_status.resist(.{
-            // many little sprung legs: the cold mist stiffens the springs
-            .slow = .weak,
-            // the shell seals the cuts: the poison never gets in
-            .poison = .immune,
-            // one whole metal shell: the charge runs all over it
-            .charge = .weak,
-        }),
-        .heft = .big,
-        .hp = 100,
-        .poise = 6,
-        .back = 2,
-        .size = 32,
-        .body = .{ 6, 12, 20, 14 },
-        .base = .{ 7, 19, 18, 8 },
-        .attacks = &[_]Attack{ crab_clamp, crab_jab },
-        .guard = Guard{ .ticks = 40, .holds = 4, .then = crab_spin },
-        .flip = 75,
-        .death = 30,
-        .freewheel = Freewheel{
-            .speed = 2,
-            .ticks = 120,
-            .side = 0.7,
-            .slam_harm = 20,
-            .slam_poise = 2,
-            .hit_harm = 30,
-            .stun = 30,
-        },
-    }),
-    .collie = kind_row(.{
-        // a lean runner: its lines run hot and carry the poison fast
-        .resist = fight_status.resist(.{ .poison = .weak }),
-        .sound_falls_off = true,
-        .hp = 60,
-        .poise = 3,
-        .senses = .{ .spot = 88, .give_up = 160, .nose = true },
-        .size = 32,
-        .body = .{ 6, 12, 20, 14 },
-        .base = .{ 8, 20, 16, 6 },
-        .attacks = &[_]Attack{ collie_nip, collie_drive },
-        .death = 30,
-        .run = 1.2,
-        .back = 2,
-        .herd = .leader,
-        .shed = Shed{
-            .speed = 1.9,
-            .reach = 18,
-            .ticks = 240,
-            .stray_harm = 10,
-            .self_harm = 10,
-            .recover = 30,
-        },
-    }),
-    .banger = kind_row(.{
-        // a boiler built to hold fire inside it
-        .resist = fight_status.resist(.{ .burn = .immune }),
-        .heft = .big,
-        .shies_light = false,
-        .sound_falls_off = true,
-        .hp = 100,
-        .poise = 8,
-        .size = 32,
-        .body = .{ 10, 8, 12, 20 },
-        .base = .{ 9, 25, 14, 6 },
-        .attacks = &[_]Attack{banger_shove},
-        .flip = 60,
-        .death = 60,
-        .blast = banger_blast,
-        .turnabout = Turnabout{ .side = 0.7 },
-    }),
-    .tripod = kind_row(.{
-        // three long jointed legs: the mist stiffens them, the grime clogs every knee
-        .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak }),
-        .heft = .big,
-        .shies_light = false,
-        .sound_falls_off = true,
-        .hp = 80,
-        .poise = 5,
-        .back = 2,
-        .senses = .{ .spot = 128, .give_up = 224 },
-        .size = 48,
-        .body = .{ 16, 6, 16, 38 },
-        .base = .{ 17, 39, 14, 6 },
-        .feet_dy = 17,
-        .attacks = &[_]Attack{tripod_kick},
-        .flip = 75,
-        .death = 45,
-        .run = 0.6,
-        .beam = tripod_beam,
-        .footing = Footing{ .legs = 2, .window = 90 },
-    }),
-    .kite = kind_row(.{
-        // it rides the wind on its reel line: the mist sinks below it, no joints to foul, a cloth
-        // sail catches fire at once, the line runs the charge to the ground
-        .resist = fight_status.resist(.{
-            .slow = .immune,
-            .gunk = .immune,
-            .burn = .weak,
-            .charge = .immune,
-        }),
-        .shies_light = false,
-        .sound_falls_off = true,
-        .hp = 60,
-        .poise = 3,
-        .senses = .{ .spot = 96, .give_up = 160 },
-        .size = 32,
-        .body = .{ 9, 9, 14, 18 },
-        .base = .{ 9, 23, 14, 6 },
-        .attacks = &[_]Attack{kite_sweep},
-        .run = 0.4,
-        .winding = true,
-    }),
-    .pigeonhole = kind_row(.{
-        .heft = .big,
-        .shies_light = false,
-        .sound_falls_off = true,
-        .hp = 90,
-        .poise = 4,
-        .back = 2,
-        .senses = .{ .spot = 80, .give_up = 160 },
-        .size = 32,
-        .body = .{ 5, 2, 22, 26 },
-        .base = .{ 7, 22, 18, 8 },
-        .attacks = &[_]Attack{pigeon_post},
-        .death = 30,
-        .run = 0.5,
-        .decoy = Decoy{
-            .mouth_px = 18,
-            .mouth_out = 14,
-            .file = 40,
-            .weak = 2,
-            .jam = 40,
-            .knocked = 0.8,
-        },
-    }),
-});
-
-// the wire sweeps the facing's wedge (Reel.sweeps); the reel only leans into it
-const kite_sweep: Attack = .{
-    .reach = 48,
-    .windup = 20,
-    .lock = 12,
-    .active = 10,
-    .recover = 24,
-    .speed = 0.1,
-    .harm = 20,
-};
-
-const pigeon_post: Attack = .{
-    .reach = 32,
-    .windup = 28,
-    .lock = 18,
-    .active = 8,
-    .recover = 30,
-    .speed = 0.5,
-    .harm = 20,
-    // body 11 + lunge 4 fall 12 short of a player's feet at reach; 6 spare (test_pigeonhole)
-    .claw = 18,
-    .parry = false,
-};
-
-const tripod_kick: Attack = .{
-    .reach = 24,
-    .windup = 16,
-    .lock = 10,
-    .active = 5,
-    .recover = 24,
-    .speed = 0.6,
-    .harm = 10,
-    .claw = 10,
-};
-
-const tripod_beam: Beam = .{
-    .range = 144,
-    .near = 48,
-    .prefer = 96,
-    .view = .{ 152, 82 },
-    .lens = 36,
-    .plant = 8,
-    .count = 150,
-    .focus = 90,
-    .snow = 126,
-    .blink = 136,
-    .blink_ticks = 2,
-    .grace = 8,
-    .follow = 2.0,
-    .active = 6,
-    .cool = 90,
-    .length = 160,
-    .harm = 30,
-    .soft = 2,
-    .plan = 12,
-    .lead = 30,
-    .lead_most = 48,
-    .wake = 32,
-};
-
-const banger_shove: Attack = .{
-    .reach = 22,
-    .windup = 16,
-    .lock = 10,
-    .active = 5,
-    .recover = 22,
-    .speed = 0.5,
-    .harm = 10,
-    .claw = 6,
-};
-
-const banger_blast: Blast = .{
-    .wait = 174,
-    .jitter = 60,
-    .hiss = 60,
-    .active = 6,
-    .vent = 40,
-    .turn = 20,
-    .cone = 90,
-    .depth = 72,
-    .harm = 20,
-    .soft = 4,
-    .hush_px = 160,
-    .hush_ticks = 1200,
-    .ring = 48,
-    .ring_harm = 10,
+pub const table = table: {
+    var out: std.enums.EnumArray(types.Kind, KindRow) = .initUndefined();
+    for (std.enums.values(types.Kind)) |kind| out.set(kind, types.kind_file(kind).row);
+    break :table out;
 };
 
 pub fn kind_row(comptime deltas: anytype) KindRow {
-    const kind = over(KindRow, grazer, deltas);
+    const kind = over(KindRow, base, deltas);
     if (kind.hp == 0) @compileError("born down: hp 0");
     if (kind.poise == 0 or kind.rest == 0) @compileError("a poise bar or a rest of 0");
     if (kind.back == 0) @compileError("a back that takes no poise");

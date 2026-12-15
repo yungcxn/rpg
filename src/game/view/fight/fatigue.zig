@@ -32,7 +32,13 @@ pub const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + EntitiesMobsFatigue.crazed_at * chips_per_pip;
 
-pub fn add(sorted: *Sorted, mob_table: *const EntitiesMobs, i: usize, key: f32, tick: u32) void {
+pub fn add(
+    sorted: *Sorted,
+    mob_table: *const EntitiesMobs,
+    i: usize,
+    key: f32,
+    tick: u32,
+) void {
     if (!mob_table.alive(i)) return;
     const fatigue = mob_table.fatigue[i];
     const mid = [2]f32{

@@ -59,7 +59,7 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
     return hits;
 }
 
-// sentence words a comment may not open with: comments are lower case (kb/design/dev.txt);
+// sentence words a comment may not open with: comments are lower case (kb/design/code.txt);
 // names (Glowy, Player) keep their capital
 const sentence_openers = [_][]const u8{
     "The",   "A",     "An",   "This", "That", "These", "It",     "Its",  "One",     "Each",

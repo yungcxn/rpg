@@ -137,7 +137,11 @@ const most_step = 7;
 const swing_steps = 4;
 
 /// Wrecking ball: the reeled catch the round carries, when the perk is owned
-fn swinging(self: *const Wellchain, mobs: *const EntitiesMobs, skilltree: *const Skilltree) ?u8 {
+fn swinging(
+    self: *const Wellchain,
+    mobs: *const EntitiesMobs,
+    skilltree: *const Skilltree,
+) ?u8 {
     if (!self.set or !skilltree.has_class_art(.wellchain)) return null;
     const hold = self.target orelse return null;
     const i = switch (hold) {

@@ -10,7 +10,7 @@ const build_options = @import("build_options");
 
 pub const layout = engine_text.Layout(@This());
 
-// every language file (kb/design/dev.txt string table): its code and its strings
+// every language file (kb/design/code.txt strings): its code and its strings
 const files = .{@import("text/en.zig")};
 
 /// every language's strings, the fit checks hold over all of them

@@ -429,7 +429,7 @@ comptime {
     }
     var hearts: usize = 3;
     while (hearts <= max_hearts) : (hearts += 1) {
-        var vessel: u16 = player_health.start_vessel;
+        var vessel: u16 = Skilltree.start_vessel;
         while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
             const minis_x = minis_x_for(hearts, vessel);
             const hearts_end = hud_margin + (hearts - 1) * heart_pitch + heart_w;
@@ -538,7 +538,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
 test "a bar per px: whole pieces, then the last one cut" {
     const t = std.testing;
     const stamina = art_hud.stamina;
-    const vessel = player_health.start_vessel;
+    const vessel = Skilltree.start_vessel;
     const pieces = bar_pieces(vessel);
     const total = player_health.bar_fill_total(vessel);
     var buf: [bar_pieces(Skilltree.vessel_cap)]engine_shaders_layout.Sprite = undefined;
@@ -557,7 +557,7 @@ test "a bar per px: whole pieces, then the last one cut" {
 
 test "stamina px: every vessel, whole bar at full, monotone, never past the bar" {
     const t = std.testing;
-    var vessel: u16 = player_health.start_vessel;
+    var vessel: u16 = Skilltree.start_vessel;
     while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
         const total = player_health.bar_fill_total(vessel);
         try t.expectEqual(total, player_health.bar_fill(@floatFromInt(vessel), vessel));
@@ -575,9 +575,9 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
 test "the hud at every max: hearts, bar pieces, trail, red box and flash at each length" {
     const t = std.testing;
     var buf: [256]engine_shaders_layout.Sprite = undefined;
-    var health_max: u16 = player_health.start_health;
+    var health_max: u16 = Skilltree.start_health;
     while (health_max <= Skilltree.heart_cap) : (health_max += fight_hp.heart) {
-        var vessel: u16 = player_health.start_vessel;
+        var vessel: u16 = Skilltree.start_vessel;
         while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
             var game = Game.init_plain();
             game.skilltree.max_health = health_max;
@@ -626,7 +626,7 @@ test "the weapon sign only in a form that holds the right hand: human yes, wolf 
 test "the card minis: three worn stay right of the hearts and hands at every heart count" {
     const t = std.testing;
     var buf: [256]engine_shaders_layout.Sprite = undefined;
-    var health_max: u16 = player_health.start_health;
+    var health_max: u16 = Skilltree.start_health;
     while (health_max <= Skilltree.heart_cap) : (health_max += fight_hp.heart) {
         var game = Game.init_plain();
         game.skilltree.max_health = health_max;

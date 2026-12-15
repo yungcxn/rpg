@@ -15,6 +15,11 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const Seen = @import("Seen.zig");
+
+pub const eye = [3]f32{ 24, 42, 33 };
+pub const tiles = [2]usize{ art_mobs_tripod.w, 3 };
+pub const on_feet = timings.feet_cells(&.{}, &.{art_mobs_tripod.head});
 
 const pan_ticks = 90;
 const kick_ticks = 8;
@@ -42,6 +47,10 @@ pub const Drawn = struct {
     head: ?engine_shaders_layout.Sprite,
     lens: ?engine_shaders_layout.Sprite,
 };
+
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    return drawn(seen.mobs, seen.tick, i).legs;
+}
 
 pub fn drawn(mobs: *const EntitiesMobs, tick: u32, i: usize) Drawn {
     const dir = EngineSheetStrip.facing(mobs.face[i]);
@@ -125,8 +134,8 @@ pub fn drawn(mobs: *const EntitiesMobs, tick: u32, i: usize) Drawn {
 }
 
 fn cell_at(at: [2]f32, cell: u32) engine_shaders_layout.Sprite {
-    const sprite = engine_sheet_cell.sprite(at[0], at[1], cell, art_mobs_tripod.w, 3);
-    return engine_sheet_cell.feet_up(sprite, art_mobs_tripod.feet_up);
+    const placed = engine_sheet_cell.sprite(at[0], at[1], cell, art_mobs_tripod.w, 3);
+    return engine_sheet_cell.feet_up(placed, art_mobs_tripod.feet_up);
 }
 
 fn lens_color(mobs: *const EntitiesMobs, i: usize) palette.Color {

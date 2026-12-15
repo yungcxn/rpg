@@ -1,7 +1,7 @@
 //! the game exe: window, renderer, sound, ctl; the game behind EngineHost.Api (librpg.so in dev)
 
 // a release calls the game in place; a dev build loads librpg.so and swaps it when a build
-// rewrites it (kb/design/dev.txt dev mode)
+// rewrites it (kb/design/code.txt dev mode)
 
 const std = @import("std");
 const EngineAudio = @import("engine:Audio.zig");

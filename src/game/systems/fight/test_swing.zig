@@ -7,13 +7,14 @@ const Player = @import("../../Player.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const Game = @import("../../Game.zig");
-const start_vessel: f32 = player_health.start_vessel;
+const start_vessel: f32 = Skilltree.start_vessel;
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine_input = @import("engine:input.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const PlayerForm = @import("../../player/Form.zig");
 const input_controls = @import("../../input/controls.zig");
+const Skilltree = @import("../../Skilltree.zig");
 
 test "a sword swing: wind up, the blade out for its middle ticks, then back to idle" {
     const t = std.testing;
@@ -184,10 +185,10 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     game.step(.empty);
     game.step(test_util.press(.attack));
     game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
-    const left = player_health.start_health - fight_hp.half_heart;
+    const left = Skilltree.start_health - fight_hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
     try t.expect(game.player.mode == .attack and !game.player.flinching());
-    game.hurt(player_health.start_health, .{ 0, 0 });
+    game.hurt(Skilltree.start_health, .{ 0, 0 });
     try t.expectEqual(fight_combat.Weapon.bridgebreaker, game.player.weapon);
 }
 

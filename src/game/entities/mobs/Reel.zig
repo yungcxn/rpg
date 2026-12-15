@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const types = @import("types.zig");
+const Mobs = @import("../Mobs.zig");
 
 const Reel = @This();
 
@@ -118,7 +119,7 @@ pub fn swept(self: Reel, from: @Vector(2, f32), start: f32, end: f32, at: @Vecto
 }
 
 /// the mob's wire phase and how far through it: the attack's timers drive the sweep
-pub fn phase_of(mobs: anytype, i: usize) struct { Phase, f32 } {
+pub fn phase_of(mobs: *const Mobs, i: usize) struct { Phase, f32 } {
     const attack = mobs.strike(i);
     const left: f32 = @floatFromInt(mobs.timer[i]);
     return switch (mobs.state[i]) {
@@ -129,13 +130,13 @@ pub fn phase_of(mobs: anytype, i: usize) struct { Phase, f32 } {
     };
 }
 
-pub fn face_angle(mobs: anytype, i: usize) f32 {
+pub fn face_angle(mobs: *const Mobs, i: usize) f32 {
     return std.math.atan2(mobs.face[i][1], mobs.face[i][0]);
 }
 
 /// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
 /// so the timer's order in the tick never lets it skip a body)
-pub fn sweeps(mobs: anytype, i: usize, at: @Vector(2, f32)) bool {
+pub fn sweeps(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
     if (mobs.state[i] != .lunge or mobs.reels[i].hold != .free) return false;
     const face = face_angle(mobs, i);
     const active: f32 = @floatFromInt(mobs.strike(i).active);
@@ -147,7 +148,7 @@ pub fn sweeps(mobs: anytype, i: usize, at: @Vector(2, f32)) bool {
 
 /// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
 /// a crack or a haul opens the reel for its hold
-pub fn wind(mobs: anytype, i: usize, behind: bool) ?types.Hit {
+pub fn wind(mobs: *Mobs, i: usize, behind: bool) ?types.Hit {
     const outcome = mobs.reels[i].hit(if (behind) .crank else .far);
     if (outcome == .stuck) return null;
     if (outcome != .cracked and outcome != .hauled) return .wound;
@@ -297,7 +298,6 @@ test "two turns of direction crack and stall the drum, one way peens it after th
 }
 
 test "a reel mob winds from behind, pays out from the front, opens on a crack" {
-    const Mobs = @import("../Mobs.zig");
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     mobs.face[0] = .{ 1, 0 };
     const mid = mobs.middle(0);
@@ -335,7 +335,6 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
 }
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
-    const Mobs = @import("../Mobs.zig");
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     mobs.face[0] = .{ 1, 0 };
     mobs.state[0] = .lunge;

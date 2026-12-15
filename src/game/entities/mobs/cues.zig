@@ -2,13 +2,9 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const tripod = @import("tripod.zig");
 const recipes = @import("recipes");
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
-
-pub const crab_chase_ticks = 6;
-pub const collie_run_ticks = 4;
 
 pub const mob_sounds = std.EnumArray(types.Event, recipes.Id).init(.{
     .alert = .mob_beep,
@@ -35,92 +31,23 @@ pub const mob_sounds = std.EnumArray(types.Event, recipes.Id).init(.{
 });
 
 pub fn wreck_sound(kind: types.Kind) recipes.Id {
-    return switch (kind) {
-        .crab => .crab_ring,
-        .tripod => .tripod_death,
-        .grazer, .collie, .banger, .kite, .pigeonhole => .scrap,
-    };
+    return kinds.table.get(kind).wreck_sound;
 }
 
-pub fn crab_sound(
-    mobs: *const Mobs,
-    i: usize,
-    happened: ?types.Event,
-    tick: u32,
-) ?recipes.Id {
-    const move: kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
-    const event = happened orelse {
-        if (mobs.state[i] != .chase or tick % crab_chase_ticks != 0) return null;
-        return if (tick / crab_chase_ticks % 2 == 0) .crab_skitter else .crab_skitter_b;
-    };
+/// a mob's sound and the pitch it plays at
+pub const Heard = struct { sound: recipes.Id, pitch: i8 = 0 };
 
-    return switch (event) {
-        .alert => mob_sounds.get(.alert),
-        .windup => if (move == .spin) .crab_whirr else mob_sounds.get(.windup),
-        .lunge => switch (move) {
-            .clamp => if (mobs.state[i] == .again) .crab_clack_b else .crab_clack,
-            .jab => mob_sounds.get(.lunge),
-            .spin => null,
-        },
-        .slam, .bump => .slam,
-        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .fetch, .caught, .jammed, .scent => unreachable,
-    };
+pub fn heard(sound: ?recipes.Id) ?Heard {
+    return .{ .sound = sound orelse return null };
 }
 
-pub fn collie_sound(
-    mobs: *const Mobs,
-    i: usize,
-    happened: ?types.Event,
-    tick: u32,
-) ?recipes.Id {
-    const move: kinds.CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
-    const foot_ticks = 2 * collie_run_ticks;
-    const event = happened orelse {
-        if (mobs.state[i] != .chase or tick % foot_ticks != 0) return null;
-        return if (tick / foot_ticks % 2 == 0) .collie_trot else .collie_trot_b;
-    };
-
-    return switch (event) {
-        .alert => .collie_whistle,
-        .windup => if (move == .nip) .collie_tell else .collie_gather,
-        .lunge => if (move == .nip) .collie_snap else .collie_gallop,
-        .fetch => .collie_gallop,
-        .bump => .collie_bump,
-        .hiss, .bang, .vent, .ring, .plant, .burst, .lost, .cool, .fold, .wake => unreachable,
-        .brake, .blind, .slam, .caught, .jammed, .scent => unreachable,
-    };
+/// the sound of each event and none between them, for a kind with no sounds of its own
+pub fn plain(_: *const Mobs, _: usize, event: ?types.Event, _: u32) ?Heard {
+    return .{ .sound = mob_sounds.get(event orelse return null) };
 }
 
-pub fn banger_sound(happened: ?types.Event) ?recipes.Id {
-    const event = happened orelse return null;
-    return switch (event) {
-        .windup => .banger_kick,
-        .lunge => .banger_stomp,
-        else => mob_sounds.get(event),
+pub fn mob_sound(mobs: *const Mobs, i: usize, event: ?types.Event, tick: u32) ?Heard {
+    return switch (mobs.kind[i]) {
+        inline else => |kind| types.kind_file(kind).sound(mobs, i, event, tick),
     };
-}
-
-// the filing shuffle sounds halfway through the filing, when the thing goes into its slot
-pub fn pigeon_sound(mobs: *const Mobs, i: usize, event: ?types.Event) ?recipes.Id {
-    if (event) |happened| return mob_sounds.get(happened);
-    const filed_at = mobs.row(i).decoy.?.file / 2;
-    return if (mobs.state[i] == .file and mobs.timer[i] == filed_at) .pigeon_file else null;
-}
-
-pub fn mob_sound(
-    mobs: *const Mobs,
-    i: usize,
-    event: ?types.Event,
-    tick: u32,
-) ?tripod.Heard {
-    const sound = switch (mobs.kind[i]) {
-        .tripod => return tripod.sound(mobs, i, event, tick),
-        .crab => crab_sound(mobs, i, event, tick),
-        .collie => collie_sound(mobs, i, event, tick),
-        .banger => banger_sound(event),
-        .grazer, .kite => if (event) |happened| mob_sounds.get(happened) else null,
-        .pigeonhole => pigeon_sound(mobs, i, event),
-    } orelse return null;
-    return .{ .sound = sound };
 }

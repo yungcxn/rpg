@@ -11,11 +11,12 @@ pub const Owned = std.EnumSet(skilltree_nodes.Id);
 /// the dev start (zig build -Ddev-start, on by default)
 const art_base_sheet = @import("art/base/sheet.zig");
 const fight_combat = @import("fight/combat.zig");
-const player_health = @import("player/health.zig");
 const fight_hp = @import("fight/hp.zig");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * fight_hp.heart;
+pub const start_health = 3 * fight_hp.heart;
+pub const start_vessel = 25;
 pub const vessel_cap = 145;
 pub const vessel_step = 10;
 
@@ -26,12 +27,12 @@ tools: std.EnumSet(skilltree_nodes.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 strains: std.EnumSet(skilltree_nodes.Form) = .empty,
 enhancers: u16 = 0,
-max_health: u16 = player_health.start_health,
+max_health: u16 = start_health,
 heart_pieces: u8 = 0,
-vessel: u16 = player_health.start_vessel,
+vessel: u16 = start_vessel,
 vessel_pieces: u8 = 0,
 
-/// a dev run's start (kb/design/dev.txt dev mode): every weapon and upgrade
+/// a dev run's start (kb/design/code.txt dev mode): every weapon and upgrade
 pub fn dev() Skilltree {
     var skilltree: Skilltree = .{};
     skilltree.dev_items();
@@ -42,7 +43,7 @@ fn dev_items(self: *Skilltree) void {
     self.enhancers = world_enhancers;
     self.heart_pieces = 0;
     for (0..20) |_| self.add_heart_piece();
-    const vessels = (vessel_cap - player_health.start_vessel) / vessel_step;
+    const vessels = (vessel_cap - start_vessel) / vessel_step;
     for (0..vessels * pieces_per) |_| self.add_vessel_piece();
     self.tools = .initMany(std.enums.values(skilltree_nodes.Tool));
     self.strains = .full;
@@ -222,16 +223,16 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
     for (0..3) |_| skilltree.add_heart_piece();
-    try t.expectEqual(player_health.start_health, skilltree.max_health);
+    try t.expectEqual(start_health, skilltree.max_health);
     skilltree.add_heart_piece();
-    try t.expectEqual(player_health.start_health + fight_hp.heart, skilltree.max_health);
+    try t.expectEqual(start_health + fight_hp.heart, skilltree.max_health);
     try t.expectEqual(@as(u8, 0), skilltree.heart_pieces);
     for (0..40) |_| skilltree.add_heart_piece();
     try t.expectEqual(heart_cap, skilltree.max_health);
     for (0..3) |_| skilltree.add_vessel_piece();
-    try t.expectEqual(@as(u16, player_health.start_vessel), skilltree.vessel);
+    try t.expectEqual(@as(u16, start_vessel), skilltree.vessel);
     skilltree.add_vessel_piece();
-    try t.expectEqual(@as(u16, player_health.start_vessel + vessel_step), skilltree.vessel);
+    try t.expectEqual(@as(u16, start_vessel + vessel_step), skilltree.vessel);
     for (0..60) |_| skilltree.add_vessel_piece();
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
 }

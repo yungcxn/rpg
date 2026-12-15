@@ -1,19 +1,22 @@
 //! the collie as a sprite: its frames by what it does
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
-const entities_mobs_cues = @import("../../entities/mobs/cues.zig");
+const entities_mobs_collie = @import("../../entities/mobs/collie.zig");
 const art_mobs_collie = @import("../../art/mobs/collie.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesMobsHerd = @import("../../entities/mobs/Herd.zig");
 const art_mobs_crab = @import("../../art/mobs/crab.zig");
+const Seen = @import("Seen.zig");
+
+pub const eye = [3]f32{ 16, 25, 8 };
+pub const tiles = [2]usize{ art_mobs_crab.w, 2 };
 
 const gallop_ticks = 3;
 
 comptime {
-    const attacks = entities_mobs_kinds.table.get(.collie).attacks;
+    const attacks = entities_mobs_collie.row.attacks;
     const nip_then_drive = attacks.len == 2 and attacks[0].parry and !attacks[1].parry;
     if (!nip_then_drive) @compileError("Move no longer matches the collie row's attacks");
 }
@@ -31,9 +34,11 @@ pub fn lamp_open(mobs: *const EntitiesMobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+pub fn sprite(seen: Seen, i: usize) engine_shaders_layout.Sprite {
+    const mobs = seen.mobs;
+    const tick = seen.tick;
     const dir = EngineSheetStrip.facing(mobs.face[i]);
-    const move: entities_mobs_kinds.CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
+    const move: entities_mobs_collie.Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const blink = (EntitiesMobsHerd.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
@@ -41,7 +46,7 @@ pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_lay
             .{ art_mobs_collie.crouch.get(dir), 0 }
         else
             .{ art_mobs_collie.trot.get(dir), tick / timings.walk_ticks },
-        .chase => .{ art_mobs_collie.trot.get(dir), tick / entities_mobs_cues.collie_run_ticks },
+        .chase => .{ art_mobs_collie.trot.get(dir), tick / entities_mobs_collie.run_ticks },
         .alert => .{
             art_mobs_collie.whistle.get(dir),
             @backingInt(art_mobs_collie.Whistle.lit) + blink,

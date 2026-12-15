@@ -18,7 +18,7 @@ bare: bool = false,
 give: []const u8 = "",
 // the sound goes into this file (raw s16 stereo), never to the device: ctl's test games
 sound_file: []const u8 = "",
-// the game library a dev build runs and reloads (kb/design/dev.txt dev mode)
+// the game library a dev build runs and reloads (kb/design/code.txt dev mode)
 game: []const u8 = "./librpg.so",
 // a rewrite of the library never swaps it, only ctl reload: ctl's scripted games, whose run a
 // build beside them must not change halfway

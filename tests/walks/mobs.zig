@@ -253,7 +253,12 @@ fn mob_sees(mobs: sim.EntitiesMobs, at: [2]f32) bool {
     return next.sees(0, at, &walks.empty);
 }
 
-fn mob_event(mobs: sim.EntitiesMobs, at: [2]f32, event: MobEvent, blow: Blow) sim.EntitiesMobs {
+fn mob_event(
+    mobs: sim.EntitiesMobs,
+    at: [2]f32,
+    event: MobEvent,
+    blow: Blow,
+) sim.EntitiesMobs {
     var next = mobs;
     last_hit = .none;
     switch (event) {
