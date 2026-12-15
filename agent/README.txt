@@ -27,7 +27,8 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), draw.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
-  daylight.zig, vecmath.zig, ease.zig, Bresenham.zig and Rng.zig,
+  pace.zig (real seconds into fixed ticks, the frame time), daylight.zig, vecmath.zig, ease.zig,
+  Bresenham.zig and Rng.zig,
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
   (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, Bank.zig
@@ -116,8 +117,8 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 
 gates (all green before done): zig run agent/tool/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
-  check: install does the same analysis) when compiled files changed, zig fmt --check,
-  textlint, work lint, layer, style, the tests of changed agent tools, lake build only on
+  check: install does the same analysis) and release when compiled files changed, zig fmt
+  --check, textlint, work lint, layer, style, the tests of changed agent tools, lake build only on
   proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors check,
   the headless golden run and its replay when src, assets or tests changed.
 - every test in the full gate, gate --gpu --full (zig build test: test-quick plus test/walk.zig in
@@ -167,6 +168,9 @@ sound/ (refsound zig run, loud zig build loud).
 - decl: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
   after the parallel steps: beside them it measured their load).
+- release: the player release (zig build install -Ddev=false, debug: nothing inlined away)
+  builds into .zig-cache/release and holds no symbol of src/game/dev/, src/engine/dev/ or the
+  dump; a gate step, exit 1 with the symbols found.
 - perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
   test/perf scenes (ctl perf), compares to test/perf/baseline.txt; gate --perf runs it.
 - gate: above. debt: <secs> <cmd>, notes a slow run by hand.

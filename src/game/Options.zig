@@ -34,6 +34,9 @@ pub fn dev_only(self: Options) ?[]const u8 {
     if (build_options.dev) return null;
     if (self.ctl.len > 0) return "--ctl";
     if (self.record.len > 0) return "--record";
+    if (self.bless) return "--bless";
+    if (self.capture) return "--capture";
+    if (self.paused) return "--paused";
     if (self.bare) return "--bare";
     if (self.give.len > 0) return "--give";
     if (self.sound_file.len > 0) return "--sound-file";

@@ -2,11 +2,13 @@
 
 const std = @import("std");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineCtl = @import("engine:Ctl.zig");
 const EngineHost = @import("engine:Host.zig");
 const engine_dev_capture = @import("engine:dev/capture.zig");
 const engine_dev_golden = @import("engine:dev/golden.zig");
 const engine_dump = @import("engine:dump.zig");
 const engine_draw = @import("engine:draw.zig");
+const engine_pace = @import("engine:pace.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const build_options = @import("build_options");
 const sim = @import("sim.zig");
@@ -42,14 +44,14 @@ remote: sim.DevControl,
 pad_reader: sim.input_pad.Reader = .{},
 recording: ?sim.DevRecorder.ToFile = null,
 blocks: []const engine_shader_layout.Sprite,
-assets: engine_dev_capture.Assets,
+assets: if (build_options.dev) engine_dev_capture.Assets else void,
 headless: bool,
 write: engine_dev_golden.Write,
 last: f64,
 pending: f64 = 0,
 debug_key_was: bool = false,
 dump_keys_was: [2]bool = .{ false, false },
-frame_clock: sim.dev_debug.Clock = .{},
+frame_time: engine_pace.FrameTime = .{},
 frame_last: ?f64 = null,
 reply_buf: [1024]u8 = undefined,
 
@@ -74,12 +76,11 @@ pub const mixer_tables = world_ambience_table.played;
 /// a game started as the options say, in place (the recorder's writer points into it)
 pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!void {
     const dev_start = build_options.dev and !options.bare;
-    const fresh_atlases = atlases();
     self.* = .{
         .game = if (dev_start) sim.Game.init() else sim.Game.init_plain(),
         .remote = .{ .paused = options.paused },
         .blocks = overworld_terrain.terrain_blocks(&sim.overworld.baked, &block_buf),
-        .assets = engine_dev_capture.assets(&fresh_atlases),
+        .assets = if (build_options.dev) engine_dev_capture.assets(&atlases()) else {},
         .headless = options.headless,
         .write = write: {
             if (options.bless) break :write .bless;
@@ -106,7 +107,7 @@ pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!vo
 
 /// the recording closed with the game's end state
 pub fn finish(self: *Session) void {
-    if (self.recording) |*r| r.finish(&self.game.player, self.game.tick);
+    if (build_options.dev) if (self.recording) |*r| r.finish(&self.game.player, self.game.tick);
     self.recording = null;
 }
 
@@ -169,6 +170,28 @@ fn slot_put_back(self: *Session, host: *EngineHost) []const u8 {
     }) catch &self.reply_buf;
 }
 
+// a release has no ctl socket, so no ctl command compiles in (kb/design/code.txt dev mode)
+inline fn dev_ctl(host: *const EngineHost) ?*EngineCtl {
+    return if (build_options.dev) host.ctl else null;
+}
+
+fn golden(self: *const Session, view: [2]f32) engine_dev_golden.Setup {
+    return .{ .view = view, .assets = self.assets, .dirs = golden_dirs };
+}
+
+// ticks to run now; a paused windowless run (headless, offscreen) runs a step's ticks at once:
+// nothing watches the wall clock there; otherwise real time decides
+fn due_ticks(self: *Session, elapsed: f64, windowless: bool) u32 {
+    if (build_options.dev and windowless) {
+        if (self.remote.perf_left > 0) return 1;
+        if (self.remote.paused) {
+            self.pending = 0;
+            return self.remote.steps_left;
+        }
+    }
+    return engine_pace.due_ticks(&self.pending, elapsed);
+}
+
 fn remote_view(self: *const Session, view: [2]f32) sim.DevControl.View {
     return .{
         .cam = sim.overworld.camera(sim.view_camera.focus(&self.game.player, self.look), view),
@@ -181,17 +204,12 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     const platform = host.platform;
     const renderer = host.renderer;
     const view = renderer.view();
-    const golden: engine_dev_golden.Setup = .{
-        .view = view,
-        .assets = self.assets,
-        .dirs = golden_dirs,
-    };
-    self.dev_keys(host);
-    if (host.ctl) |ctl| while (!self.remote.busy()) {
+    if (build_options.dev) self.dev_keys(host);
+    if (dev_ctl(host)) |ctl| while (!self.remote.busy()) {
         const line = ctl.next() orelse break;
         if (std.mem.eql(u8, line, "replay")) {
             ctl.reply(if (self.headless)
-                engine_dev_golden.replay(host.io, renderer, golden, &self.reply_buf)
+                engine_dev_golden.replay(host.io, renderer, self.golden(view), &self.reply_buf)
             else
                 "ok replay skipped: golden frames are checked headless only");
             continue;
@@ -216,29 +234,29 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     };
 
     const now = platform.seconds();
-    const measuring = self.remote.perf_left > 0;
-    sim.system_lap.set_on(self.remote.debug.on or self.remote.perf_on);
+    const measuring = build_options.dev and self.remote.perf_left > 0;
+    sim.system_lap.set_on(build_options.dev and (self.remote.debug.on or self.remote.perf_on));
     sim.system_lap.laps.begin();
-    const due = if (measuring and platform.windowless())
-        1
-    else
-        self.remote.due_ticks(&self.pending, now - self.last, platform.windowless());
+    const due = self.due_ticks(now - self.last, platform.windowless());
     self.last = now;
     for (0..due) |_| {
-        if (!measuring and !self.remote.may_tick()) {
+        if (build_options.dev and !measuring and !self.remote.may_tick()) {
             self.pending = 0;
             break;
         }
         const keys = sim.input_control.sample(platform);
         const context = self.game.pad_context();
-        const pads = self.pad_reader.sample(self.remote.pad orelse platform.pad(), context, keys);
+        const remote_pad = if (build_options.dev) self.remote.pad else null;
+        const pads = self.pad_reader.sample(remote_pad orelse platform.pad(), context, keys);
         self.look.pad_glyphs = self.pad_reader.device == .pad;
-        const actions = keys.unionWith(pads).unionWith(self.remote.actions());
-        if (self.recording) |*recording| recording.tick(actions);
+        const no_actions: sim.input_control.Actions = .empty;
+        const remote_actions = if (build_options.dev) self.remote.actions() else no_actions;
+        const actions = keys.unionWith(pads).unionWith(remote_actions);
+        if (build_options.dev) if (self.recording) |*recording| recording.tick(actions);
         self.game.step(actions);
         self.game.hear(host.audio);
         sim.system_lap.lap(.ambience);
-        if (self.remote.ticked()) if (host.ctl) |ctl| {
+        if (build_options.dev and self.remote.ticked()) if (dev_ctl(host)) |ctl| {
             const control_view = self.remote_view(view);
             ctl.reply(sim.DevControl.state_line(
                 &self.game,
@@ -252,22 +270,21 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     self.look.draw_t = if (self.remote.paused)
         1
     else
-        @floatCast(self.pending / sim.DevControl.tick_seconds);
+        @floatCast(self.pending / engine_pace.tick_seconds);
     self.look.world_t = if (self.game.worn.rewind.holding()) 0 else self.look.draw_t;
-    if (self.frame_last) |previous| self.frame_clock.follow(@floatCast((now - previous) * 1000));
+    if (self.frame_last) |previous| self.frame_time.follow(@floatCast((now - previous) * 1000));
     self.frame_last = now;
-    const frame_ms = self.frame_clock.frame_ms orelse 0;
+    const frame_ms = self.frame_time.ms orelse 0;
     const shows_rate = !self.remote.paused and !platform.windowless() and frame_ms > 0;
     self.look.fps = if (shows_rate) 1000 / frame_ms else null;
     if (self.headless and self.remote.probe == null and !measuring) {
         if (due == 0) host.io.sleep(.fromMilliseconds(idle_ms), .awake) catch {};
         return;
     }
-    try self.draw(host, view, golden, measuring);
+    try self.draw(host, view, measuring);
 }
 
 fn dev_keys(self: *Session, host: *EngineHost) void {
-    if (!build_options.dev) return;
     const platform = host.platform;
     const debug_key = platform.key_down(sim.input_control.debug_key);
     if (debug_key and !self.debug_key_was) {
@@ -287,13 +304,15 @@ fn draw(
     self: *Session,
     host: *EngineHost,
     view: [2]f32,
-    golden: engine_dev_golden.Setup,
     measuring: bool,
 ) error{RenderFailed}!void {
     const renderer = host.renderer;
-    if (self.remote.probe != null) renderer.request_probe();
+    if (build_options.dev and self.remote.probe != null) renderer.request_probe();
     const cam = sim.view_scene.frame_cam(&self.game.player, &self.game.juice, self.look, view);
-    const load = dev_stress.sprites(&stress_buf, self.remote.stress_load.sprites, cam, view);
+    const load = if (build_options.dev)
+        dev_stress.sprites(&stress_buf, self.remote.stress_load.sprites, cam, view)
+    else
+        &.{};
     var sprites = sim.view_scene.sprites(
         &sprite_buf,
         &self.game,
@@ -303,10 +322,10 @@ fn draw(
         self.blocks,
         load,
     );
-    if (self.remote.debug.on) {
+    if (build_options.dev and self.remote.debug.on) {
         sim.system_lap.lap(.scene);
-        const paused: sim.dev_debug.Clock = .{ .frame_ms = null };
-        const clock = if (self.remote.paused) paused else self.frame_clock;
+        const paused: engine_pace.FrameTime = .{ .ms = null };
+        const frame_time = if (self.remote.paused) paused else self.frame_time;
         const over = sprite_buf[sprites.len..];
         const layer = self.remote.debug.layer;
         const overlay_len = sim.dev_debug.overlay(
@@ -316,13 +335,16 @@ fn draw(
             cam,
             view,
             layer,
-            clock,
+            frame_time,
         );
         sprites = sprite_buf[0 .. sprites.len + overlay_len];
         sim.system_lap.lap(.overlay);
     }
     const own = view_world_light.lights(&light_buf, &self.game, self.look, cam, view);
-    const more = dev_stress.lights(light_buf[own.len..], self.remote.stress_load.lights, cam, view);
+    const more = if (build_options.dev)
+        dev_stress.lights(light_buf[own.len..], self.remote.stress_load.lights, cam, view)
+    else
+        0;
     const lit = light_buf[0 .. own.len + more];
     const frame_out = sim.view_scene.frame(&self.game, cam, sprites, lit, self.remote.fx);
     sim.system_lap.lap(.scene);
@@ -332,7 +354,7 @@ fn draw(
     };
     sim.system_lap.lap(.submit);
     sim.system_lap.end_frame(renderer.gpu_frame_ms(), host.audio.take_mixed_ns());
-    const ctl = host.ctl orelse return;
+    const ctl = dev_ctl(host) orelse return;
     if (measuring) {
         self.remote.perf_left -= 1;
         if (self.remote.perf_left == 0) ctl.reply(sim.system_lap.line(&self.reply_buf));
@@ -356,7 +378,7 @@ fn draw(
                 probe.arg(),
                 renderer.last_frame(),
                 frame_out,
-                golden,
+                self.golden(view),
                 self.write,
                 &self.reply_buf,
             )),

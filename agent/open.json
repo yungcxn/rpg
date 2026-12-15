@@ -336,10 +336,11 @@
         {
           "id": "release-dev-code",
           "title": "the -Ddev=false exe still holds dev.Control (35 syms: cmd_mob, cmd_kind): strip it",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "code.txt dev mode: the release has none; Session.remote and host.ctl compile in",
-            "seen 2026-12-15 with nm on a ReleaseFast -Ddev=false build (scatter-mobs proof)"
+            "built: 115 dev syms (2.7 MB, dump the most) to 0; release .text -2.8 MB; gate runs",
+            "engine pace.zig: fixed ticks and frame time out of dev/; --bless --capture --paused dev",
+            "agent/tool/release.zig: -Ddev=false debug build, elf symtab, fails on dev file syms"
           ]
         },
         {

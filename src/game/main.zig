@@ -37,7 +37,7 @@ const Running = struct {
     api: EngineHost.Api,
     lib: if (build_options.dev) EngineDevReload else void,
     session: []align(64) u8,
-    assets: engine_dev_capture.Assets,
+    assets: if (build_options.dev) engine_dev_capture.Assets else void,
     serial: u32 = 0,
 };
 
@@ -95,7 +95,7 @@ pub fn main(init: std.process.Init) !void {
         .api = api,
         .lib = lib,
         .session = gpa.alignedAlloc(u8, session_align, api.session_size()) catch |err| crash(err),
-        .assets = engine_dev_capture.assets(&config.atlases),
+        .assets = if (build_options.dev) engine_dev_capture.assets(&config.atlases) else {},
     };
     if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
 

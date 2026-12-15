@@ -5,6 +5,7 @@ const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineHost = @import("engine:Host.zig");
 const engine_dump = @import("engine:dump.zig");
 const engine_draw = @import("engine:draw.zig");
+const build_options = @import("build_options");
 const Session = @import("Session.zig");
 const Options = @import("Options.zig");
 
@@ -68,6 +69,7 @@ pub export fn rpg_keep(
     host_ptr: *anyopaque,
     bytes: *anyopaque,
 ) callconv(.c) bool {
+    if (!build_options.dev) return false; // a release never reloads, so no dump compiles in
     const out: *EngineHost.Bytes = @ptrCast(@alignCast(bytes));
     session(session_ptr).keep(host(host_ptr), out) catch return false;
     return true;
@@ -79,6 +81,7 @@ pub export fn rpg_put_back(
     bytes: *const anyopaque,
     report: *anyopaque,
 ) callconv(.c) bool {
+    if (!build_options.dev) return false; // a release never reloads, so no dump compiles in
     const in: *const EngineHost.Bytes = @ptrCast(@alignCast(bytes));
     const out: *engine_dump.Report = @ptrCast(@alignCast(report));
     out.* = session(session_ptr).put_back(host(host_ptr), in) catch |err| {

@@ -35,9 +35,6 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-pub const tick_seconds = 1.0 / @as(f64, engine_shader_layout.ticks_per_second);
-pub const max_catchup_ticks = 5;
-
 paused: bool = false,
 steps_left: u32 = 0,
 held: input_control.Actions = .empty,
@@ -96,19 +93,6 @@ pub const Probe = struct {
 
 pub fn may_tick(self: *const Control) bool {
     return !self.paused or self.steps_left > 0;
-}
-
-// ticks to run now; a paused windowless run (headless, offscreen) runs a step's ticks at once:
-// nothing watches the wall clock there; otherwise real time (`pending`, capped) decides
-pub fn due_ticks(self: *const Control, pending: *f64, elapsed: f64, windowless: bool) u32 {
-    if (windowless and self.paused) {
-        pending.* = 0;
-        return self.steps_left;
-    }
-    pending.* = @min(pending.* + elapsed, max_catchup_ticks * tick_seconds);
-    var due: u32 = 0;
-    while (pending.* >= tick_seconds) : (pending.* -= tick_seconds) due += 1;
-    return due;
 }
 
 // a step or probe command is running, its reply is pending
@@ -599,25 +583,6 @@ test "every tap queue state is walked: presses never lost, never two in a row on
             if (next != depth) return error.PressLost;
         }
     }
-}
-
-test "a windowless paused step runs its ticks at once, no wall clock needed" {
-    const t = std.testing;
-    var control: Control = .{ .paused = true, .steps_left = 1000 };
-    var pending: f64 = 0;
-    try t.expectEqual(@as(u32, 1000), control.due_ticks(&pending, 0, true));
-    control.steps_left = 0;
-    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, true));
-}
-
-test "a window keeps real time: ticks follow the elapsed seconds, capped" {
-    const t = std.testing;
-    var control: Control = .{ .paused = true, .steps_left = 1000 };
-    var pending: f64 = 0;
-    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, false));
-    try t.expectEqual(@as(u32, max_catchup_ticks), control.due_ticks(&pending, 10, false));
-    control.paused = false;
-    try t.expectEqual(@as(u32, 0), control.due_ticks(&pending, 0, true));
 }
 
 pub const Args = std.mem.TokenIterator(u8, .scalar);

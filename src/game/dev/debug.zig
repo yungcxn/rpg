@@ -54,7 +54,6 @@ const aim_px = 20;
 const body_pad = 1;
 const body_top = 4;
 const margin = 3;
-const ms_follow = 0.1;
 
 pub const Layer = enum { all, actors, world };
 
@@ -75,15 +74,6 @@ pub const Toggle = struct {
     }
 };
 
-pub const Clock = struct {
-    frame_ms: ?f32 = 0,
-
-    pub fn follow(self: *Clock, ms: f32) void {
-        const was = self.frame_ms orelse 0;
-        self.frame_ms = if (was == 0) ms else was + (ms - was) * ms_follow;
-    }
-};
-
 pub fn overlay(
     out: []engine_shader_layout.Sprite,
     game: *const Game,
@@ -91,7 +81,7 @@ pub fn overlay(
     cam: [2]f32,
     view: [2]f32,
     layer: Layer,
-    clock: Clock,
+    frame_time: engine_pace.FrameTime,
 ) usize {
     var canvas: Canvas = .{ .out = out, .cam = cam, .view = view };
     if (layer != .actors) the_world(&canvas, game);
@@ -101,7 +91,7 @@ pub fn overlay(
         for (0..game.mobs.n) |i| mob_boxes(&canvas, game, i);
         the_player(&canvas, &game.player, look);
     }
-    corner(&canvas, game, layer, clock);
+    corner(&canvas, game, layer, frame_time);
     return canvas.n;
 }
 
@@ -496,15 +486,20 @@ fn the_player(canvas: *Canvas, player: *const Player, look: View) void {
     canvas.label(.{ feet[0] + feet[2] / 2, top - 1 }, &.{line catch mode});
 }
 
-fn corner(canvas: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
+fn corner(
+    canvas: *Canvas,
+    game: *const Game,
+    layer: Layer,
+    frame_time: engine_pace.FrameTime,
+) void {
     var awake: usize = 0;
     for (0..game.mobs.n) |i| awake += @intFromBool(game.mobs.alive(i));
     const heard = ear(&game.player);
     const gust = engine_shader_wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
-    const ms = clock.frame_ms orelse 0;
+    const ms = frame_time.ms orelse 0;
     const rate: []const u8 = rate: {
-        if (clock.frame_ms == null) break :rate "paused";
+        if (frame_time.ms == null) break :rate "paused";
         if (ms == 0) break :rate "fps -";
         const fps = 1000 / ms;
         break :rate std.fmt.bufPrint(&rate_buf, "fps {d:.0} {d:.1} ms", .{ fps, ms }) catch "";
@@ -727,6 +722,7 @@ fn tile_of(pos: [2]f32) [2]usize {
 const input_control = @import("../input/control.zig");
 const art_font = @import("../art/font.zig");
 const art_base_sheet = @import("../art/base/sheet.zig");
+const engine_pace = @import("engine:pace.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_shader_wind = @import("engine:shader/wind.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -756,11 +752,6 @@ test "the key turns it on and off, shift cycles the layers only while it is on" 
     }
     toggle.press(false);
     try t.expect(!toggle.on);
-    var clock: Clock = .{ .frame_ms = 0 };
-    clock.follow(20);
-    try t.expectEqual(@as(?f32, 20), clock.frame_ms);
-    clock.follow(10);
-    try t.expectEqual(@as(?f32, 20 - 10 * ms_follow), clock.frame_ms);
 }
 
 fn covered(list: []const engine_shader_layout.Sprite, color: palette.Color) [64][64]bool {
@@ -848,7 +839,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
         plain.step(fight(k));
         const cam = overworld.camera(view_camera.focus(&drawn.player, .{}), view);
         for (std.enums.values(Layer)) |layer| {
-            most = @max(most, overlay(&buf, &drawn, .{}, cam, view, layer, .{ .frame_ms = 16 }));
+            most = @max(most, overlay(&buf, &drawn, .{}, cam, view, layer, .{ .ms = 16 }));
         }
         for (0..drawn.mobs.n) |i| lunges += @intFromBool(drawn.mobs.lunging(i));
     }

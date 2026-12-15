@@ -115,9 +115,10 @@ Decided 2026-12-02 to 2026-12-15.
   allocator) until its type names a rule (handle, rebuilt, skipped with a reason); the state
   holds handles, never pointers. The platform (window, gpu, sockets) is rebuilt, not dumped.
 - dev mode: one build option compiles every dev feature (dumps, debug view, control socket,
-  recording, hot reload) in or out; the release has none. Start contents are runtime options,
-  never build options. A hot reload swaps the game library keeping the state; a change to the
-  exe side or a type crossing the boundary is refused: restart.
+  recording, hot reload) in or out; the release has none (agent/tool/release.zig checks).
+  Start contents are runtime options, never build options. A hot reload swaps the game library
+  keeping the state; a change to the exe side or a type crossing the boundary is refused:
+  restart.
 - strings: one zig file per language holds every player string by id, grouped by system; a
   missing or extra string, or one too wide for its drawn box in any language, fails the build;
   plurals and ordinals are entries, not code.
