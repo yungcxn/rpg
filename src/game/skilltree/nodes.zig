@@ -4,7 +4,6 @@ const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf };
 
-pub const Form = enum(u2) { cyborg, vampire, wolf, leopard };
 pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };
 
 pub const Track = enum(u4) {
@@ -20,7 +19,7 @@ pub const Track = enum(u4) {
     drain,
 };
 
-pub const Needs = union(enum) { none, form: Form, any_form, tool: Tool };
+pub const Needs = union(enum) { none, any_form, tool: Tool };
 
 pub const Unlock = union(enum) {
     rule,
@@ -170,13 +169,12 @@ pub const table = blk: {
         .needs = .any_form,
     });
 
-    const cyb: Needs = .{ .form = .cyborg };
     const punch: Needs = .{ .tool = .overdrive_punch };
     const saber: Needs = .{ .tool = .beam_saber };
-    by_node.set(.cannon_2, level(.cannon, 2, .cyborg, null, 1, cyb));
-    by_node.set(.cannon_3, level(.cannon, 3, .cyborg, .cannon_2, 2, cyb));
-    by_node.set(.cannon_4, level(.cannon, 4, .cyborg, .cannon_3, 2, cyb));
-    by_node.set(.cannon_5, level(.cannon, 5, .cyborg, .cannon_4, 3, cyb));
+    by_node.set(.cannon_2, level(.cannon, 2, .cyborg, null, 1, .none));
+    by_node.set(.cannon_3, level(.cannon, 3, .cyborg, .cannon_2, 2, .none));
+    by_node.set(.cannon_4, level(.cannon, 4, .cyborg, .cannon_3, 2, .none));
+    by_node.set(.cannon_5, level(.cannon, 5, .cyborg, .cannon_4, 3, .none));
     by_node.set(.punch_2, level(.punch, 2, .cyborg, null, 1, punch));
     by_node.set(.punch_3, level(.punch, 3, .cyborg, .punch_2, 2, punch));
     by_node.set(.punch_4, level(.punch, 4, .cyborg, .punch_3, 2, punch));
@@ -184,19 +182,18 @@ pub const table = blk: {
     by_node.set(.saber_2, level(.saber, 2, .cyborg, null, 1, saber));
     by_node.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
 
-    by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .{ .form = .vampire }));
+    by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .none));
     by_node.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
     by_node.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
-    by_node.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .{ .form = .vampire }));
+    by_node.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .none));
 
-    const wolf: Needs = .{ .form = .wolf };
     const howl: Needs = .{ .tool = .howl };
-    by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, wolf));
-    by_node.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, wolf));
+    by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, .none));
+    by_node.set(.scariness_3, level(.scariness, 3, .wolf, .scariness_2, 3, .none));
     by_node.set(.howl_2, level(.howl, 2, .wolf, null, 1, howl));
     by_node.set(.howl_3, level(.howl, 3, .wolf, .howl_2, 3, howl));
-    by_node.set(.claws_1, level(.claws, 1, .wolf, null, 1, wolf));
-    by_node.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, wolf));
+    by_node.set(.claws_1, level(.claws, 1, .wolf, null, 1, .none));
+    by_node.set(.claws_2, level(.claws, 2, .wolf, .claws_1, 3, .none));
     break :blk by_node;
 };
 

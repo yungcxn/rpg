@@ -65,14 +65,14 @@ pub fn stats(game: *const sim.Game) Error!void {
     const ok = game.vitals.health <= game.skilltree.max_health and
         in(game.vitals.stamina, @floatFromInt(game.skilltree.vessel)) and
         in(game.vitals.mana, @floatFromInt(game.skilltree.vessel)) and
-        in(game.vitals.wolf_time, sim.player_health.wolf_max);
+        in(game.vitals.form_time, sim.player_health.form_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
             game.tick,
             game.vitals.health,
             game.vitals.stamina,
             game.vitals.mana,
-            game.vitals.wolf_time,
+            game.vitals.form_time,
         });
         return error.OutOfRange;
     }

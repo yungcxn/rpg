@@ -9,7 +9,6 @@ const PlayerInventory = @import("../player/Inventory.zig");
 const CardsBinder = @import("../cards/Binder.zig");
 const ui_motion = @import("../ui/motion.zig");
 const WorldAmbienceHeard = @import("../world/ambience/Heard.zig");
-const skilltree_nodes = @import("../skilltree/nodes.zig");
 const world_interact = @import("world/interact.zig");
 const recipes = @import("recipes");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
@@ -19,6 +18,7 @@ const player_health = @import("../player/health.zig");
 const items = @import("../items.zig");
 const UiBag = @import("../ui/Bag.zig");
 const fight_combat = @import("../fight/combat.zig");
+const fight_forms = @import("../fight/forms.zig");
 
 /// what the menus act on: the windows and their motion, the keys of the last tick, what the
 /// skill tree, the binder and the bag change, and the sound out
@@ -193,7 +193,7 @@ pub fn ui(context: Context) void {
     screen.hud.hearts(context.vitals.health);
     screen.hud.wield(context.player.weapon);
     context.hint_t.* +|= 1;
-    sync_strains(context.skilltree, context.inventory);
+    sync_forms(context.skilltree, context.inventory);
     for (std.enums.values(items.Id)) |item| screen.hud.stock(
         item,
         context.inventory.count_of(item),
@@ -223,8 +223,8 @@ pub fn eat(context: Context, slot: u8) void {
 }
 
 // the skill tree opens a form's branch once its ring is owned
-pub fn sync_strains(skilltree: *Skilltree, inventory: *const PlayerInventory) void {
-    for (std.enums.values(skilltree_nodes.Form)) |strain| {
-        skilltree.strains.setPresent(strain, inventory.has(items_catalog.ring_of(strain)));
+pub fn sync_forms(skilltree: *Skilltree, inventory: *const PlayerInventory) void {
+    for (fight_forms.non_human) |form| {
+        skilltree.owned_forms.setPresent(form, inventory.has(items_catalog.ring_of(form).?));
     }
 }

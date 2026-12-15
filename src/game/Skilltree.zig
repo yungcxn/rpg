@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const skilltree_nodes = @import("skilltree/nodes.zig");
+const fight_forms = @import("fight/forms.zig");
 const skilltree_spots = @import("skilltree/spots.zig");
 
 const Skilltree = @This();
@@ -25,7 +26,7 @@ pub const Buy = enum { bought, owned, locked, too_dear };
 owned: Owned = .empty,
 tools: std.EnumSet(skilltree_nodes.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
-strains: std.EnumSet(skilltree_nodes.Form) = .empty,
+owned_forms: std.EnumSet(fight_forms.Id) = .empty,
 enhancers: u16 = 0,
 max_health: u16 = start_health,
 heart_pieces: u8 = 0,
@@ -46,25 +47,24 @@ fn dev_items(self: *Skilltree) void {
     const vessels = (vessel_cap - start_vessel) / vessel_step;
     for (0..vessels * pieces_per) |_| self.add_vessel_piece();
     self.tools = .initMany(std.enums.values(skilltree_nodes.Tool));
-    self.strains = .full;
+    self.owned_forms = .initMany(fight_forms.non_human);
 }
 
 // a branch of a form stays blacked out (no name, no nodes) until its ring is owned
 pub fn branch_open(self: *const Skilltree, branch: skilltree_nodes.Branch) bool {
-    const strain: skilltree_nodes.Form = switch (branch) {
+    const form: fight_forms.Id = switch (branch) {
         .cyborg => .cyborg,
         .vampire => .vampire,
         .wolf => .wolf,
-        else => return true,
+        .blade, .body, .signal, .hands, .forms => return true,
     };
-    return self.strains.contains(strain);
+    return self.owned_forms.contains(form);
 }
 
 pub fn needs_met(self: *const Skilltree, needs: skilltree_nodes.Needs) bool {
     return switch (needs) {
-        .form => |f| self.strains.contains(f),
-        .any_form => self.strains.count() > 0,
-        else => true,
+        .any_form => self.owned_forms.count() > 0,
+        .none, .tool => true,
     };
 }
 

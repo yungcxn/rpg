@@ -1,4 +1,4 @@
-//! the player as sprites: body, vampire eyes, sword overlay, held lantern, carried thing, wading
+//! the player as sprites: body, its form's own, sword overlay, held lantern, carried thing, wading
 
 const std = @import("std");
 const overworld = @import("../overworld.zig");
@@ -14,8 +14,7 @@ const fight_blade = @import("fight/blade.zig");
 const systems_world_lantern = @import("../systems/world/lantern.zig");
 const player_carry = @import("player/carry.zig");
 const fight_rewind = @import("fight/rewind.zig");
-const player_vampire = @import("player/vampire.zig");
-const art_forms_cyborg = @import("../art/forms/cyborg.zig");
+const forms = @import("forms.zig");
 const art_props = @import("../art/props.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -32,30 +31,6 @@ fn stance(player: *const Player, look: View) Stance {
     var figure = on_ground;
     figure.y -= player.hop_lift();
     return .{ .figure = figure, .feet_key = engine_cull.bottom(on_ground) };
-}
-
-const behind_player = 0.01;
-
-// the dash's afterimages as picked: tinted silhouettes of the lean where the body was, drawn
-// between ticks like the body; the dither that thins the older ones is baked in their cells
-fn add_afterimages(sorted: *EngineSorted, player: *const Player, draw_t: f32, feet_key: f32) void {
-    if (player.form != .cyborg) return;
-    var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
-    const width = art_forms_cyborg.afterimage_w;
-    const centered = @as(f32, @floatFromInt(width - 1)) * engine_shaders_layout.tile_px / 2;
-    for (player.afterimages(&found, draw_t), 0..) |was, i| {
-        const cell = art_forms_cyborg.afterimage(player.dir, i);
-        const ghost = engine_sheet_cell.sprite(
-            was[0] - centered,
-            was[1] - engine_shaders_layout.tile_px,
-            cell,
-            width,
-            width,
-        );
-        const age: f32 = @floatFromInt(i + 1);
-        const key = feet_key + was[1] - player.pos[1] - behind_player * age;
-        sorted.add_keyed(ghost, key);
-    }
 }
 
 pub fn add(sorted: *EngineSorted, game: *const Game, look: View, seen: FightSeen) world_flora.Wade {
@@ -84,14 +59,13 @@ pub fn add(sorted: *EngineSorted, game: *const Game, look: View, seen: FightSeen
     if (game.worn.soul.shown()) |soul| sorted.add_keyed(soul, engine_cull.bottom(soul));
     fight_rewind.add(sorted, &game.worn.rewind, look.draw_t);
     if (shown) {
-        add_afterimages(sorted, &game.player, look.draw_t, feet_key);
         const body = player_carry.body(
             &game.player,
             &game.carry,
             figure,
         ) orelse player_look.drawn(&game.player, figure);
         sorted.add_keyed(body, feet_key);
-        player_vampire.add(sorted, game, body, feet_key);
+        forms.add(sorted, game, look.draw_t, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
         const side = dir == .left or dir == .right;
         const wound = game.player.swing_phase() == 0;

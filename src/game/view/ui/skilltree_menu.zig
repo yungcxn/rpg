@@ -378,8 +378,8 @@ pub fn refusal(
             .tool => |tool| std.fmt.bufPrint(buf, menu_words.find_tool, .{
                 menu_words.tools.get(tool),
             }) catch unreachable,
-            .form, .any_form => menu_words.find_a_ring,
-            else => menu_words.not_yet,
+            .any_form => menu_words.find_a_ring,
+            .none => menu_words.not_yet,
         },
         .too_dear => blk: {
             const short = info.cost - @min(info.cost, skilltree.enhancers);

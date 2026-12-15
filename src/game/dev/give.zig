@@ -36,7 +36,7 @@ pub fn give(game: *Game, list: []const u8) Error!void {
             game.cards.owned.insert(card);
         } else return error.UnknownName;
     }
-    systems_menus.sync_strains(&game.skilltree, &game.inventory);
+    systems_menus.sync_forms(&game.skilltree, &game.inventory);
 }
 
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {

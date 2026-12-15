@@ -1,17 +1,17 @@
 //! tests: the cyborg form: its cells, dash, saber, lance, cannon and punch, arm swaps
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
-const Player = @import("../Player.zig");
-const art_forms_cyborg = @import("../art/forms/cyborg.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const Player = @import("../../Player.zig");
+const art_forms_cyborg = @import("../../art/forms/cyborg.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const Form = @import("Form.zig");
-const fight_forms = @import("../fight/forms.zig");
-const fight_forms_cyborg = @import("../fight/forms/cyborg.zig");
-const look = @import("look.zig");
-const world_grid = @import("../world/grid.zig");
-const overworld = &@import("../overworld.zig").baked;
+const Form = @import("../Form.zig");
+const fight_forms = @import("../../fight/forms.zig");
+const fight_forms_cyborg = @import("../../fight/forms/cyborg.zig");
+const look = @import("../look.zig");
+const world_grid = @import("../../world/grid.zig");
+const overworld = &@import("../../overworld.zig").baked;
 const empty: world_grid.Tiles.Solid = @splat(false);
 
 fn run(player: *Player, input: Player.Input, n: usize) void {

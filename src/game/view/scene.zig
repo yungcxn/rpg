@@ -19,7 +19,7 @@ const fight_thunder = @import("fight/thunder.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("key_bias.zig");
 const camera = @import("camera.zig");
-const player_vampire = @import("player/vampire.zig");
+const forms_vampire = @import("forms/vampire.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
 const fight_rewind = @import("fight/rewind.zig");
 const entities_mobs_types = @import("../entities/mobs/types.zig");
@@ -55,7 +55,7 @@ pub const max_ui = 980;
 // over a kite's wire
 const most_sorted = 192 + fx_particles.max + entities_mobs_types.max * (2 * mobs.bar_w + 2) +
     entities_mobs_types.max * fight_fatigue.sprites_most + mobs_tripod.max_sprites +
-    player_vampire.max_sprites + fight_zaps.max_sprites + fight_wellchain.max_sprites;
+    forms_vampire.max_sprites + fight_zaps.max_sprites + fight_wellchain.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites;
 
 comptime {
@@ -374,7 +374,7 @@ test {
     _ = ui_binder;
     _ = mobs;
     _ = fight_fatigue;
-    _ = @import("player/vampire.zig");
+    _ = @import("forms.zig");
     _ = fight;
     _ = world_lights;
 }

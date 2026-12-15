@@ -41,8 +41,7 @@ const systems_player_sounds = @import("systems/player/sounds.zig");
 const systems_world_listener = @import("systems/world/listener.zig");
 const systems_menus = @import("systems/menus.zig");
 const systems_weapons = @import("systems/weapons.zig");
-const systems_forms_vampire_change = @import("systems/forms/vampire_change.zig");
-const systems_forms_leopard = @import("systems/forms/leopard.zig");
+const systems_forms = @import("systems/forms.zig");
 const systems_forms_cyborg = @import("systems/forms/cyborg.zig");
 const systems_fight_hits = @import("systems/fight/hits.zig");
 const SystemsScene = @import("systems/Scene.zig");
@@ -232,7 +231,7 @@ fn dev_items(self: *Game) void {
     };
     for (all) |item| _ = self.inventory.add(item, 1);
     for (fight_classes.all_blades) |weapon| self.inventory.own(weapon);
-    systems_menus.sync_strains(&self.skilltree, &self.inventory);
+    systems_menus.sync_forms(&self.skilltree, &self.inventory);
     for (all) |item| self.ui.hud.counts.set(item, 1);
 }
 
@@ -256,7 +255,7 @@ pub fn respawn(self: *Game) void {
     self.player.weapon = weapon;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = @floatFromInt(self.skilltree.vessel);
-    self.vitals.wolf_time = player_health.wolf_max;
+    self.vitals.form_time = player_health.form_max;
     self.statuses.clear(.player);
     systems_weapons.reset(self.make_scene(), &self.runs);
     self.sounds.insert(.respawn);
@@ -438,12 +437,12 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const scene = self.make_scene();
     var input = given;
     const changed = self.player.form != .human;
-    const too_tired = self.vitals.wolf_time < player_health.wolf_min;
+    const too_tired = self.vitals.form_time < player_health.form_min;
     if (input.morph and !changed and input.ring != null and too_tired) {
         input.morph = false;
         scene.cue(.tired, scene.kit().tired, 0);
     }
-    const forced = changed and self.vitals.wolf_time <= 0 and self.player.mode != .morph;
+    const forced = changed and self.vitals.form_time <= 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
     input.wade = overworld.baked.shallow[self.tile_under_feet()];
     input.carry = systems_world_clouds.mist_carry(scene);
@@ -466,10 +465,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.arms.levels = systems_forms_cyborg.levels(&self.skilltree);
     systems_cards_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
-    systems_forms_cyborg.landing_ring(scene, rolling);
     systems_cards_worn.moved(scene);
-    systems_forms_vampire_change.step(scene);
-    systems_forms_leopard.step(scene);
+    systems_forms.step(scene, rolling);
     systems_laps.lap(.player);
     const kit = scene.kit();
     if (self.player.mode == .roll) systems_fight_carry.cut_bush_ahead(scene);
@@ -496,7 +493,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const behind = systems_fx_particles.behind_roll(&self.player);
         systems_fx_particles.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.5, 1);
     }
-    if (self.player.events.morphing and !systems_forms_vampire_change.active(&self.player)) {
+    if (self.player.events.morphing and !systems_forms.own_change(&self.player)) {
         const change: recipes.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) kit.torn else null) orelse change);
         const sprite = player_look.sprite(&self.player);
@@ -515,8 +512,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
-        const left = self.vitals.wolf_time - drain;
-        self.vitals.wolf_time = std.math.clamp(left, 0, player_health.wolf_max);
+        const left = self.vitals.form_time - drain;
+        self.vitals.form_time = std.math.clamp(left, 0, player_health.form_max);
     }
     if (self.player.events.denied) scene.cue(.tired, kit.tired, 0);
     if (self.player.events.no_ring) {
@@ -526,7 +523,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |move| {
         const spec = self.player.spec();
-        const own = systems_forms_cyborg.release_sound(self.player.fighter(), move);
+        const own = systems_forms.release_sound(self.player.fighter(), move);
         const swing = own orelse systems_fight_hits.swing_of(self.player.fighter(), spec.motion);
         const again = striding == move;
         if (move != .parry and spec.cast == .none and !again) {
@@ -582,7 +579,7 @@ fn step_weapons(self: *Game) void {
     self.blade_was_out = blade != null;
     systems_player_sounds.charge_growl(scene);
     systems_player_sounds.charge_ready(scene);
-    systems_forms_cyborg.hold(scene);
+    systems_forms.hold(scene);
     const cast = self.player.cast_now();
     if (cast != .none) {
         const price = fight_combat.mana_price(self.player.spec(), self.runs.fire.on);

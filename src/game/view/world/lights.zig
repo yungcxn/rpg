@@ -6,8 +6,8 @@ const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const systems_world_lantern = @import("../../systems/world/lantern.zig");
-const systems_forms_vampire_change = @import("../../systems/forms/vampire_change.zig");
-const systems_forms_leopard = @import("../../systems/forms/leopard.zig");
+const forms = @import("../forms.zig");
+const fight_forms = @import("../../fight/forms.zig");
 const systems_fx_particles = @import("../../systems/fx/particles.zig");
 const fight_zaps = @import("../fight/zaps.zig");
 const world_lighting = @import("../../world/lighting.zig");
@@ -166,12 +166,9 @@ pub fn lights(
         });
     }
     for (game.runs.thunder.zaps.arcs.items) |arc| if (fight_zaps.light(arc)) |light| lit.add(light);
-    if (systems_forms_vampire_change.light(
-        &game.player,
-        game.hour(),
-        figure,
-    )) |light| lit.add(light);
-    if (systems_forms_leopard.light(&game.player, game.hour(), figure)) |light| lit.add(light);
+    inline for (comptime std.enums.values(fight_forms.Id)) |form| {
+        if (forms.light(form, &game.player, game.hour(), figure)) |light| lit.add(light);
+    }
 
     const flying = SystemsWeaponsGlowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {

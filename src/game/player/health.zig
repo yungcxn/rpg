@@ -10,22 +10,22 @@ const Skilltree = @import("../Skilltree.zig");
 // stamina and mana share the vessel: their max, raised by vessel pieces (Skilltree)
 
 pub const hurt_ticks = 60;
-pub const wolf_max = 40.0 * 60.0;
-pub const wolf_min = wolf_max / 4.0;
+pub const form_max = 40.0 * 60.0;
+pub const form_min = form_max / 4.0;
 pub const wet_ground = 0.3;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 0.3;
 const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine_shaders_layout.ticks_per_second;
 pub const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
 
-/// the player's bars in a run: health and its hurt cool down, stamina, mana, wolf time, wetness
+/// the player's bars in a run: health and its hurt cool down, stamina, mana, form time, wetness
 pub const Vitals = struct {
     health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,
     stamina: f32 = Skilltree.start_vessel,
     stamina_rest: u32 = 0,
     mana: f32 = Skilltree.start_vessel,
-    wolf_time: f32 = wolf_max,
+    form_time: f32 = form_max,
     wetness: f32 = 0,
     winded: u16 = 0,
 

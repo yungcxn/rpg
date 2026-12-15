@@ -288,8 +288,9 @@
           "title": "singular folder and file names, roots too (system/, mob/, weapon/, item.zig + item/)",
           "state": "ready",
           "notes": [
-            "the user 2026-12-15 (kb/design/code.txt files and names); clashing locals per case",
-            "after the scatter subjobs: one sweep, names listed for a veto before the rename"
+            "rules and veto: code.txt files and names (2026-12-15); clashing locals per case",
+            "map: agent/scratch/singular-names.txt (374 paths; drop the kept plurals and terms)",
+            "layers pairs x.zig with x/ by lower stem: Mobs.zig + mob/ needs a rule; player/form/ done"
           ]
         },
         {
@@ -309,7 +310,7 @@
         {
           "id": "scatter-forms",
           "title": "scatter forms: the forms by roster (nodes.Form, art, view, player Form)",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "before: leopard 28 files, cyborg 45",
             "audio/kit.zig wolf, cyborg, leopard kits into the form files (bystanders rule)"
@@ -551,7 +552,7 @@
           "state": "idea",
           "notes": [
             "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-            "the red_eyes glow (view/player/vampire.zig) has no light: page b's spill not picked"
+            "the red_eyes glow (view/forms/vampire.zig) has no light: page b's spill not picked"
           ]
         },
         {
@@ -1693,7 +1694,7 @@
           "title": "plans/forms.txt: plans vs the built cyborg, vampire, leopard kits",
           "state": "idea",
           "notes": [
-            "the plans (2026-12-04) predate the built kits (audio/kit.zig, forms/vampire_change.zig)",
+            "the plans (2026-12-04) predate the built kits (player/form/, systems/forms/vampire.zig)",
             "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
           ]
         },

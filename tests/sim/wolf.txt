@@ -1,7 +1,7 @@
 # werewolf mode: with the moon-ring in the left hand t / u changes into the wolf (40 ticks,
 # untouchable), its own moves (heavy howls, in a run it pounces), wolf time drains, t / u changes back
 pause
-expect wolf=0 wolf_time=2400
+expect form=human form_time=2400
 tap morph
 step 1
 expect mode=idle
@@ -11,7 +11,7 @@ tap morph
 step 1
 expect mode=morph
 step 40
-expect wolf=1 mode=idle
+expect form=wolf mode=idle
 tap attack
 step 1
 expect move=light1 stamina=22.0
@@ -22,4 +22,4 @@ expect move=howl
 step 60
 tap morph
 step 31
-expect wolf=0 mode=idle
+expect form=human mode=idle

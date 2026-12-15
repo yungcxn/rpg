@@ -10,6 +10,8 @@ const world_ambience_calls = @import("../../world/ambience/calls.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const audio_kit = @import("../../audio/kit.zig");
+const player_form_human = @import("../../player/form/human.zig");
+const player_form_wolf = @import("../../player/form/wolf.zig");
 const Game = @import("../../Game.zig");
 const player_sounds = @import("../player/sounds.zig");
 const fight_hits = @import("../fight/hits.zig");
@@ -25,27 +27,27 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     const t = std.testing;
     var game = Game.init_plain();
     _ = game.inventory.add(.moon_ring, 1);
-    game.vitals.wolf_time = player_health.wolf_min - 1;
+    game.vitals.form_time = player_health.form_min - 1;
     game.step(test_util.press(.morph));
     try t.expect(game.player.mode != .morph and game.sounds.contains(.tired));
-    game.vitals.wolf_time = player_health.wolf_max;
+    game.vitals.form_time = player_health.form_max;
     game.step(.empty);
     game.step(test_util.press(.morph));
     try t.expect(game.player.mode == .morph and game.sounds.contains(.morph_in));
     for (0..Player.morph_in_ticks) |_| game.step(.empty);
     try t.expect(game.player.form == .wolf);
-    const before = game.vitals.wolf_time;
+    const before = game.vitals.form_time;
     for (0..60) |_| game.step(.empty);
-    try t.expectEqual(before - 60, game.vitals.wolf_time);
-    game.vitals.wolf_time = 1;
+    try t.expectEqual(before - 60, game.vitals.form_time);
+    game.vitals.form_time = 1;
     game.step(.empty);
     game.step(.empty);
     try t.expect(game.player.mode == .morph and game.player.morph_to == .human);
     for (0..Player.morph_out_ticks + 1) |_| game.step(.empty);
     try t.expect(game.player.form == .human);
-    const low = game.vitals.wolf_time;
+    const low = game.vitals.form_time;
     game.step(.empty);
-    try t.expect(game.vitals.wolf_time > low);
+    try t.expect(game.vitals.form_time > low);
 }
 
 test "the wolf's kit: two paws a lope on its contact frames, each over the step pitched down" {
@@ -57,18 +59,18 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
     for (0..4 * 32) |_| {
         game.step(test_util.press(.right));
         const ground, const foot = for (std.enums.values(audio_kit.Ground)) |ground| {
-            const pair = audio_kit.steps.get(ground);
+            const pair = player_form_human.steps.get(ground);
             if (game.sounds.contains(pair[0])) break .{ ground, pair[0] };
             if (game.sounds.contains(pair[1])) break .{ ground, pair[1] };
         } else continue;
         steps += 1;
-        const paw = audio_kit.wolf.step.get(ground);
+        const paw = player_form_wolf.kit.step.get(ground);
         try t.expect(game.sounds.contains(paw.layer.?));
         try t.expect(@abs(game.sounds.of(foot).?.pitch - paw.pitch) <=
             player_sounds.step_wander);
         try t.expect(PlayerForm.forms.get(.wolf).look.steps[0] == player_look.frame(&game.player) or
             PlayerForm.forms.get(.wolf).look.steps[1] == player_look.frame(&game.player));
-        if (foot == audio_kit.steps.get(ground)[0]) cycles += 1;
+        if (foot == player_form_human.steps.get(ground)[0]) cycles += 1;
     }
     try t.expect(steps >= 7);
     try t.expect(steps <= 8);
@@ -177,7 +179,7 @@ test "the forced change back is torn, a chosen one is not" {
     const t = std.testing;
     var game = Game.init_plain();
     game.player.form = .wolf;
-    game.vitals.wolf_time = 1;
+    game.vitals.form_time = 1;
     game.step(.empty);
     game.step(.empty);
     try t.expect(game.player.mode == .morph and game.sounds.contains(.wolf_torn));
@@ -237,11 +239,11 @@ test "the howl breaks a grazer's bar around and costs wolf time; claws rake" {
     game.player.weapon = .glowy;
     game.player.mode = .attack;
     game.player.move = .howl;
-    const before = game.vitals.wolf_time;
+    const before = game.vitals.form_time;
     weapons.cast(game.make_scene(), &game.runs, .howl);
     try t.expect(game.mobs.open(0));
     try t.expectEqual(test_util.grazer.hp, game.mobs.hp[0]);
-    try t.expect(game.vitals.wolf_time < before);
+    try t.expect(game.vitals.form_time < before);
     try t.expect(game.sounds.contains(.howl));
     try t.expect(game.ring.kind == .howl);
     var second = Game.init_plain();

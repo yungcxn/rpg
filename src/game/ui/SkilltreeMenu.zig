@@ -5,6 +5,7 @@ const engine_ease = @import("engine:ease.zig");
 const skilltree_nodes = @import("../skilltree/nodes.zig");
 const skilltree_spots = @import("../skilltree/spots.zig");
 const Skilltree = @import("../Skilltree.zig");
+const fight_forms = @import("../fight/forms.zig");
 
 const Menu = @This();
 
@@ -337,7 +338,7 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expectEqual(Status.no_tool, status(&skilltree, .change_fast));
     try t.expectEqual(Status.buyable, status(&skilltree, .blade_root));
-    skilltree.strains.insert(.wolf);
+    skilltree.owned_forms.insert(.wolf);
     try t.expectEqual(Status.buyable, status(&skilltree, .claws_1));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expect(status(&skilltree, .change_fast) != .no_tool);
@@ -352,7 +353,7 @@ test "refusals name what is missing, once per press, for every node and state" {
         var skilltree: Skilltree = .{
             .enhancers = 0,
             .tools = .initMany(std.enums.values(skilltree_nodes.Tool)),
-            .strains = .full,
+            .owned_forms = .initMany(fight_forms.non_human),
         };
         var menu: Menu = .{ .node = node };
         const state = status(&skilltree, node);
@@ -371,7 +372,7 @@ test "status: every node in every reachable state of its chain" {
     var skilltree: Skilltree = .{
         .enhancers = 200,
         .tools = .initMany(std.enums.values(skilltree_nodes.Tool)),
-        .strains = .full,
+        .owned_forms = .initMany(fight_forms.non_human),
     };
     for (std.enums.values(skilltree_nodes.Id)) |node| {
         const before = status(&skilltree, node);
@@ -389,7 +390,7 @@ test "status: every node in every reachable state of its chain" {
     try t.expectEqual(Status.buyable, status(&poor, .hedgecutter_rule));
     poor.tools = .empty;
     try t.expectEqual(Status.dark, status(&poor, .punch_2));
-    poor.strains.insert(.cyborg);
+    poor.owned_forms.insert(.cyborg);
     try t.expectEqual(Status.no_tool, status(&poor, .punch_2));
     poor.tools.insert(.overdrive_punch);
     try t.expectEqual(Status.buyable, status(&poor, .punch_2));

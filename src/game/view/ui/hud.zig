@@ -171,11 +171,11 @@ pub fn draw(
     const vessel = game.skilltree.vessel;
     n += stamina_bar(out[n..], bars_x, row_y, &game.ui.hud, &game.vitals, vessel);
     n += mana_bar(out[n..], bars_x, row_y + bar_pitch, &game.ui.hud, &game.vitals, vessel);
-    const wolf_share = game.vitals.wolf_time / player_health.wolf_max;
-    const wolf_y = row_y + 2 * bar_pitch;
-    const wolf_box = art_hud.stamina.wolf_box;
-    const wolf_fill = art_hud.stamina.wolf_fill;
-    n += gauge_in(out[n..], bars_x, wolf_y, bar_pieces(vessel), wolf_share, wolf_box, wolf_fill);
+    const form_share = game.vitals.form_time / player_health.form_max;
+    const form_y = row_y + 2 * bar_pitch;
+    const form_box = art_hud.stamina.form_box;
+    const form_fill = art_hud.stamina.form_fill;
+    n += gauge_in(out[n..], bars_x, form_y, bar_pieces(vessel), form_share, form_box, form_fill);
 
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint, game.hint_t, left_x);

@@ -121,12 +121,12 @@ pub const stamina = struct {
         engine_sheet_cell.at(12, 42),
         engine_sheet_cell.at(13, 42),
     };
-    pub const wolf_box = [3]u32{
+    pub const form_box = [3]u32{
         engine_sheet_cell.at(18, 42),
         engine_sheet_cell.at(19, 42),
         engine_sheet_cell.at(20, 42),
     };
-    pub const wolf_fill = [3]u32{
+    pub const form_fill = [3]u32{
         engine_sheet_cell.at(21, 42),
         engine_sheet_cell.at(22, 42),
         engine_sheet_cell.at(23, 42),

@@ -1,15 +1,15 @@
 //! tests: the leopard form: its strike chain, the two bound roll and the turn, its strips
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
-const Player = @import("../Player.zig");
-const bound = @import("bound.zig");
-const art_forms_leopard = @import("../art/forms/leopard.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const Player = @import("../../Player.zig");
+const bound = @import("../bound.zig");
+const art_forms_leopard = @import("../../art/forms/leopard.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const fight_forms = @import("../fight/forms.zig");
-const look = @import("look.zig");
+const fight_forms = @import("../../fight/forms.zig");
+const look = @import("../look.zig");
 
-const overworld = &@import("../overworld.zig").baked;
+const overworld = &@import("../../overworld.zig").baked;
 
 fn leopard() Player {
     var player = Player.init(overworld.spawn);

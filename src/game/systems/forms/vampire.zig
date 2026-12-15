@@ -1,12 +1,11 @@
-//! the vampire's change in and back on the world: its cues on their ticks, mist, red, light, shake
+//! the vampire's change in and back on the world: its cues on their ticks, mist, red, shake
 
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
-const world_lighting = @import("../../world/lighting.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const art_forms_vampire = @import("../../art/forms/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
-const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const recipes = @import("recipes");
 const player_look = @import("../../player/look.zig");
 
@@ -39,17 +38,13 @@ const flare_shake = 3;
 const flare_blood = 12;
 const flare_mist = 14;
 const flash_mist = 6;
-const chest_up = 20;
+pub const chest_up = 20;
 const mist_up = 2;
 // the mist sorts by its ground row: below the sprite's bottom row it is drawn over the coat
 const mist_front = 3;
-const eyes_up = 33;
-const flash_radius = 56;
-const flash_color = 0xd8e4ff;
-const eyes_radius = 12;
-const eyes_color = 0xc01828;
 
-pub fn active(player: *const Player) bool {
+/// true through a change into the vampire or back out of it
+pub fn own_change(player: *const Player) bool {
     if (player.mode != .morph) return false;
     return player.morph_to == .vampire or (player.form == .vampire and player.morph_to == .human);
 }
@@ -59,18 +54,14 @@ fn tick(player: *const Player) u32 {
     return player.mode_ticks -| 1;
 }
 
-fn frame(player: *const Player) art_forms_vampire.Frame {
+pub fn frame(player: *const Player) art_forms_vampire.Frame {
     const beats = player.change_beats().?;
     return @fromBackingInt(@intCast(beats[EngineSheetStrip.beat_at(beats, tick(player))].frame));
 }
 
-fn flashing(shown: art_forms_vampire.Frame) bool {
-    return shown == .deep_flash or shown == .risen_flash or shown == .flare_flash;
-}
-
 // after the player's update, every tick of a vampire change
-pub fn step(scene: Scene) void {
-    if (!active(scene.player)) return;
+pub fn step(scene: Scene, _: bool) void {
+    if (!own_change(scene.player)) return;
     const into = scene.player.morph_to == .vampire;
     const now = tick(scene.player);
     for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) scene.sounds.insert(cue.sfx);
@@ -92,34 +83,9 @@ pub fn step(scene: Scene) void {
     if (sink_flash) scene.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
 }
 
-// the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(
-    player: *const Player,
-    hour: f32,
-    sprite: engine_shaders_layout.Sprite,
-) ?engine_shaders_layout.Light {
-    if (!active(player)) return null;
-    const ground = @Vector(2, f32){
-        sprite.x + engine_shaders_layout.tile_px / 2,
-        engine_cull.bottom(sprite) - 1,
-    };
-    const shown = frame(player);
-    if (flashing(shown)) return .{
-        .x = ground[0],
-        .y = ground[1],
-        .radius = flash_radius,
-        .color = flash_color,
-        .height = chest_up,
-    };
-    const lit = shown == .flare or shown == .billow or shown == .settle or shown == .stand;
-    if (!lit or player.morph_to != .vampire) return null;
-    return .{
-        .x = ground[0],
-        .y = ground[1],
-        .radius = eyes_radius,
-        .color = world_lighting.by_night(eyes_color, hour),
-        .height = eyes_up,
-    };
+pub fn hold(_: Scene) void {}
+pub fn release_sound(_: fight_combat.Weapon, _: fight_combat.Move) ?recipes.Id {
+    return null;
 }
 
 // the cues sit inside their change, each sound plays once, the flare's on its frame's first tick

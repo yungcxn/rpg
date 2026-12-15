@@ -45,8 +45,10 @@ Decided 2026-12-02 to 2026-12-15.
   side decls become members or go to their owner. No stutter (a.A, x/x.zig). An enum naming
   each single thing of a set is <set>.Id, a category enum is Kind (in a file not named kind);
   folder and file names singular, roots too (the user 2026-12-15: imports read WeaponGlowy, not
-  WeaponsGlowy): system/, entity/, mob/, weapon/, item.zig + item/; a local that would shadow
-  an import is renamed for what it holds. Full descriptive local names, single
+  WeaponsGlowy): system/, entity/, mob/, weapon/, item.zig + item/, test/, tool/,
+  agent/tool/ (agent doc folders stay); a struct holding many of one thing stays plural (Mobs,
+  Shots, Windows), as do args, frame_stats, normals and names (Shears); a local that would
+  shadow an import is renamed for what it holds. Full descriptive local names, single
   letters only in short loops and math; snake_case functions. The game's own vocabulary is a
   glossary (kb/design/dev.txt): code, files, tests and comments use it; player visible text may
   keep lore words. Folders say what they hold in the genre's common word (system, entity,

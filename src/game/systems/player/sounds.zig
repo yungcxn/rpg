@@ -6,6 +6,7 @@ const fx_particles = @import("../fx/particles.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const audio_kit = @import("../../audio/kit.zig");
+const player_form_human = @import("../../player/form/human.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -62,7 +63,7 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     const pitch: i8 = @intCast(std.math.clamp(cue.pitch + off, -127, 127));
     const gain: u8 = @intCast(@as(u16, cue.gain) * scale / EngineAudioMixer.full);
     if (gain > 0) {
-        const sound = cue.own orelse audio_kit.steps.get(ground)[foot];
+        const sound = cue.own orelse player_form_human.steps.get(ground)[foot];
         scene.put(sound, gain, pan, pitch);
     }
     const low = @as(i16, foot) * foot_b_pitch;

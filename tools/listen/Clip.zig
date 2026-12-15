@@ -28,7 +28,7 @@ form: sim.fight_forms.Id = .wolf,
 at: Place = .{ .ground = .grass },
 hour: f32 = 12,
 script: []const u8,
-gauge: f32 = sim.player_health.wolf_max,
+gauge: f32 = sim.player_health.form_max,
 stamina: ?f32 = null,
 health: ?u16 = null,
 human: bool = false,
@@ -101,7 +101,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
         game.tick += 1;
     };
     game.mobs.n = 0;
-    game.vitals.wolf_time = clip.gauge;
+    game.vitals.form_time = clip.gauge;
     if (clip.stamina) |stamina| game.vitals.stamina = stamina;
     if (clip.health) |health| game.vitals.health = health;
     if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = 1;

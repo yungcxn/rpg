@@ -3,7 +3,8 @@
 const std = @import("std");
 const t = std.testing;
 const Game = @import("../../Game.zig");
-const vampire_change = @import("vampire_change.zig");
+const vampire = @import("vampire.zig");
+const view_forms_vampire = @import("../../view/forms/vampire.zig");
 const test_util = @import("../test_util.zig");
 const art_forms_vampire = @import("../../art/forms/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -29,7 +30,7 @@ fn watch(game: *Game) Seen {
         seen.ticks += 1;
         for (game.sounds.entries[0..game.sounds.len]) |entry| seen.sounds.insert(entry.sound);
         seen.frames.set(player_look.frame(&game.player));
-        if (vampire_change.light(
+        if (view_forms_vampire.light(
             &game.player,
             game.hour(),
             player_look.sprite(&game.player),
@@ -57,7 +58,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     const into = watch(&game);
     try t.expectEqual(fight_forms.Id.vampire, game.player.form);
     try t.expectEqual(EngineSheetStrip.ticks_of(&art_forms_vampire.change_in) - 1, into.ticks);
-    for (vampire_change.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
+    for (vampire.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
     try t.expect(!into.sounds.contains(.morph_in) and !into.sounds.contains(.vamp_out_heart));
     try t.expect(into.flash_lit);
     try t.expect(into.eyes_lit);
@@ -71,7 +72,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     const out = watch(&game);
     try t.expectEqual(fight_forms.Id.human, game.player.form);
     try t.expect(out.ticks < into.ticks);
-    for (vampire_change.out_cues) |cue| try t.expect(out.sounds.contains(cue.sfx));
+    for (vampire.out_cues) |cue| try t.expect(out.sounds.contains(cue.sfx));
     try t.expect(!out.sounds.contains(.morph_out) and !out.sounds.contains(.vamp_in_flare));
     try t.expect(out.flash_lit);
     try t.expect(!out.eyes_lit);
@@ -88,10 +89,10 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     _ = with_ring.inventory.add(.moon_ring, 1);
     with_ring.step(test_util.press(.morph));
     try t.expect(
-        with_ring.sounds.contains(.morph_in) and !vampire_change.active(&with_ring.player),
+        with_ring.sounds.contains(.morph_in) and !vampire.own_change(&with_ring.player),
     );
     try t.expect(
-        vampire_change.light(
+        view_forms_vampire.light(
             &with_ring.player,
             with_ring.hour(),
             player_look.sprite(&with_ring.player),

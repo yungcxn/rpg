@@ -3,6 +3,9 @@
 const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../../Game.zig");
+const Player = @import("../../Player.zig");
+const systems_forms_vampire = @import("../../systems/forms/vampire.zig");
+const engine_cull = @import("engine:cull.zig");
 const world_lighting = @import("../../world/lighting.zig");
 const fx_particles = @import("../../fx/particles.zig");
 const EngineSorted = @import("engine:Sorted.zig");
@@ -216,6 +219,7 @@ fn put(out: []Placed, n: usize, placed: Placed) usize {
 pub fn add(
     sorted: *EngineSorted,
     game: *const Game,
+    _: f32,
     body: engine_shaders_layout.Sprite,
     feet_key: f32,
 ) void {
@@ -228,6 +232,47 @@ pub fn add(
         const key = feet_key + if (placed.over) face_over else glow_behind;
         sorted.add_keyed(dot(body, placed.at, placed.color), key);
     }
+}
+
+// the change's light on the world
+const eyes_up = 33;
+const flash_radius = 56;
+const flash_color = 0xd8e4ff;
+const eyes_radius = 12;
+const eyes_color = 0xc01828;
+
+fn flashing(shown: art_forms_vampire.Frame) bool {
+    return shown == .deep_flash or shown == .risen_flash or shown == .flare_flash;
+}
+
+// the change's light: white on the flashes, the eyes' red from the flare on (into the form)
+pub fn light(
+    player: *const Player,
+    hour: f32,
+    sprite: engine_shaders_layout.Sprite,
+) ?engine_shaders_layout.Light {
+    if (!systems_forms_vampire.own_change(player)) return null;
+    const ground = @Vector(2, f32){
+        sprite.x + engine_shaders_layout.tile_px / 2,
+        engine_cull.bottom(sprite) - 1,
+    };
+    const shown = systems_forms_vampire.frame(player);
+    if (flashing(shown)) return .{
+        .x = ground[0],
+        .y = ground[1],
+        .radius = flash_radius,
+        .color = flash_color,
+        .height = systems_forms_vampire.chest_up,
+    };
+    const lit = shown == .flare or shown == .billow or shown == .settle or shown == .stand;
+    if (!lit or player.morph_to != .vampire) return null;
+    return .{
+        .x = ground[0],
+        .y = ground[1],
+        .radius = eyes_radius,
+        .color = world_lighting.by_night(eyes_color, hour),
+        .height = eyes_up,
+    };
 }
 
 fn count_unlit(sorted: *const EngineSorted) usize {
@@ -256,7 +301,7 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
                 var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
                 var sorted = buffers.sorted();
                 const figure = player_look.sprite_at(&game.player, 0);
-                add(&sorted, &game, player_look.drawn(&game.player, figure), 0);
+                add(&sorted, &game, 0, player_look.drawn(&game.player, figure), 0);
                 count.* = count_unlit(&sorted);
             }
             if (form != .vampire) {

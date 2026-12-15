@@ -11,7 +11,7 @@ const WeaponsBlow = @import("weapons/Blow.zig");
 const WeaponsThunder = @import("weapons/Thunder.zig");
 const WeaponsFire = @import("weapons/Fire.zig");
 const weapons_plain = @import("weapons/plain.zig");
-const forms_howl = @import("forms/howl.zig");
+const forms_wolf = @import("forms/wolf.zig");
 const fx_particles = @import("fx/particles.zig");
 const world_clouds = @import("world/clouds.zig");
 const fight_classes = @import("../fight/classes.zig");
@@ -194,6 +194,6 @@ pub fn cast(scene: Scene, runs: *Runs, spell: fight_combat.Cast) void {
         .twin_balls => WeaponsFire.twin(scene),
         .fire_circle => runs.fire.toggle(scene),
         .inferno => WeaponsFire.throw(scene),
-        .howl => forms_howl.cast(scene),
+        .howl => forms_wolf.howl(scene),
     }
 }

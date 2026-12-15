@@ -69,7 +69,7 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
     game.step(test_util.press(.morph));
     try t.expectEqual(fight_forms.Id.cyborg, game.player.morph_to);
     while (game.player.mode == .morph) game.step(.empty);
-    try t.expect(game.player.form == .cyborg and game.vitals.wolf_time < player_health.wolf_max);
+    try t.expect(game.player.form == .cyborg and game.vitals.form_time < player_health.form_max);
     game.step(test_util.press(.morph));
     try t.expectEqual(fight_forms.Id.human, game.player.morph_to);
 }

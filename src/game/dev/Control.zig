@@ -178,7 +178,7 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         sprite.y + engine_shaders_layout.tile_px * 1.5,
     };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
-        "move={t} weapon={t} mana={d:.1} wolf={d} wolf_time={d:.0} " ++
+        "move={t} weapon={t} mana={d:.1} form={t} form_time={d:.0} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
         "hand={s} bag={d} hp={d} stamina={d:.1}", .{
         game.tick,
@@ -192,8 +192,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         player.move,
         player.weapon,
         game.vitals.mana,
-        @intFromBool(player.form == .wolf),
-        game.vitals.wolf_time,
+        player.form,
+        game.vitals.form_time,
         player_look.frame(player),
         view.cam[0],
         view.cam[1],

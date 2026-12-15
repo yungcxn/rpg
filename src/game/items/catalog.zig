@@ -1,9 +1,8 @@
-//! what each item is: a comptime table, the ring of each strain, the scroll of each weapon
+//! what each item is: a comptime table, the ring of each form, the scroll of each weapon
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
 const fight_classes = @import("../fight/classes.zig");
-const skilltree_nodes = @import("../skilltree/nodes.zig");
 
 const items = @import("../items.zig");
 const art_props = @import("../art/props.zig");
@@ -17,7 +16,7 @@ pub const Hand = enum { none, left, right };
 
 // a ring worn in the active left quickslot: the skill tree branch it opens and the form it allows
 // (none: the form does not exist in play yet, the morph key says so)
-pub const Ring = struct { strain: skilltree_nodes.Form, form: ?fight_forms.Id };
+pub const Ring = struct { form: fight_forms.Id };
 
 pub const Light = struct { radius: f32, color: u32 };
 
@@ -62,20 +61,19 @@ pub const table = std.enums.EnumArray(items.Id, Info).init(.{
         .heals = 10,
     },
     .moon_ring = ring(art_props.items.moon_ring, .{
-        .strain = .wolf,
         .form = .wolf,
     }),
     .plated_ring = ring(
         art_props.items.plated_ring,
-        .{ .strain = .cyborg, .form = .cyborg },
+        .{ .form = .cyborg },
     ),
     .blood_ring = ring(
         art_props.items.blood_ring,
-        .{ .strain = .vampire, .form = .vampire },
+        .{ .form = .vampire },
     ),
     .animal_ring = ring(
         art_props.items.animal_ring,
-        .{ .strain = .leopard, .form = .leopard },
+        .{ .form = .leopard },
     ),
     .thunder_scroll = scroll(
         .thunder,
@@ -118,23 +116,23 @@ fn scroll(weapon: fight_combat.Weapon) Info {
     };
 }
 
-// the ring item of a tree strain
-/// the ring of each strain, from the items' table (every strain has one: the build fails
-/// otherwise)
-pub fn ring_of(strain: skilltree_nodes.Form) items.Id {
-    return rings.get(strain);
+/// the ring of each form, from the items' table (every form but the human has one: the build
+/// fails otherwise)
+pub fn ring_of(form: fight_forms.Id) ?items.Id {
+    return rings.get(form);
 }
 
 const rings = blk: {
-    var by_strain: std.EnumArray(skilltree_nodes.Form, items.Id) = .initUndefined();
-    var seen: std.EnumSet(skilltree_nodes.Form) = .empty;
+    var by_form: std.EnumArray(fight_forms.Id, ?items.Id) = .initFill(null);
     for (std.enums.values(items.Id)) |item| if (table.get(item).ring) |ring_info| {
-        by_strain.set(ring_info.strain, item);
-        seen.insert(ring_info.strain);
+        by_form.set(ring_info.form, item);
     };
-    const strains = std.enums.values(skilltree_nodes.Form).len;
-    if (seen.count() != strains) @compileError("a strain without a ring");
-    break :blk by_strain;
+    for (std.enums.values(fight_forms.Id)) |form| {
+        if ((by_form.get(form) != null) != (form != .human)) {
+            @compileError(@tagName(form) ++ ": only the human has no ring");
+        }
+    }
+    break :blk by_form;
 };
 
 /// the scroll item of a scroll weapon, null for every other weapon

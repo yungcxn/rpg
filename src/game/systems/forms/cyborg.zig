@@ -1,8 +1,9 @@
-//! the cyborg's arms in the game: their skill tree levels, the hold's sound, each release's
+//! the cyborg in the game: its arms' tree levels, the hold's and releases' sounds, the dash ring
 
 const std = @import("std");
 const fight_combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
+const Player = @import("../../Player.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipes = @import("recipes");
 const fight_forms_cyborg = @import("../../fight/forms/cyborg.zig");
@@ -75,7 +76,7 @@ const ground_squash = 0.5;
 
 /// after the player's update (`was_rolling` the mode before it): the cyborg's dash lands in a
 /// ring of light on the ground
-pub fn landing_ring(scene: Scene, was_rolling: bool) void {
+pub fn step(scene: Scene, was_rolling: bool) void {
     const player = scene.player;
     const landed = was_rolling and (player.mode != .roll or player.events.rolled);
     if (player.form != .cyborg or !landed) return;
@@ -89,4 +90,8 @@ pub fn landing_ring(scene: Scene, was_rolling: bool) void {
         };
         scene.parts.emit(.trail, at, 0, vel);
     }
+}
+
+pub fn own_change(_: *const Player) bool {
+    return false;
 }

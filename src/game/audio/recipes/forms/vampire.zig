@@ -1,4 +1,4 @@
-//! the vampire's change in and back as layered cues (systems/forms/vampire_change.zig plays them)
+//! the vampire's change in and back as layered cues (systems/forms/vampire.zig plays them)
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_audio_segments = @import("engine:audio/segments.zig");

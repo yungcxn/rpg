@@ -950,9 +950,9 @@ pub fn place(self: *Player, pos: @Vector(2, f32)) void {
 
 test {
     _ = @import("player/test_player.zig");
-    _ = @import("player/test_cyborg_form.zig");
+    _ = @import("player/form/test_cyborg.zig");
     _ = @import("player/test_morph.zig");
     _ = @import("player/test_look.zig");
-    _ = @import("player/test_leopard_form.zig");
+    _ = @import("player/form/test_leopard.zig");
     _ = player_bound;
 }
