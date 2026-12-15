@@ -23,7 +23,7 @@ test "the text layout's Pen and Rows match the proven lean model on every vector
 }
 
 fn replay(cases: []const u8) !usize {
-    const text = sim.text;
+    const text = sim.ui_text;
     var lines = std.mem.splitScalar(u8, cases, '\n');
     const header = lines.next().?;
     var limit: u16 = 0;
@@ -87,8 +87,8 @@ fn replay(cases: []const u8) !usize {
 
 fn table_header(buf: []u8) ![]const u8 {
     var len = (try std.fmt.bufPrint(buf, "# table", .{})).len;
-    for (std.enums.values(sim.nodes.Id)) |node| {
-        const i = sim.nodes.info(node);
+    for (std.enums.values(sim.skilltree_nodes.Id)) |node| {
+        const i = sim.skilltree_nodes.info(node);
         const parent: i32 = if (i.parent) |parent_id| @intCast(@backingInt(parent_id)) else -1;
         const alt: i32 = if (i.alt) |alt_id| @intCast(@backingInt(alt_id)) else -1;
         len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
@@ -123,7 +123,7 @@ test "skilltree.buy matches the proven lean model: codes, enhancers and owned se
             var nodes = std.mem.splitScalar(u8, buys, ',');
             while (nodes.next()) |token| {
                 const index = try std.fmt.parseInt(u8, token, 10);
-                const node: sim.nodes.Id = @fromBackingInt(@intCast(index));
+                const node: sim.skilltree_nodes.Id = @fromBackingInt(@intCast(index));
                 const result = skilltree.buy(node);
                 const step = steps.next().?;
                 try std.testing.expectEqual(step[0], buy_code(result));
@@ -254,7 +254,7 @@ fn parse_ints(comptime count: usize, text: []const u8) ![count]i32 {
 }
 
 test "fit placement: x_at, y_at, across and the row stack match the proven lean model" {
-    const layout = sim.text.layout;
+    const layout = sim.ui_text.layout;
     var lines = std.mem.splitScalar(u8, fit_cases, '\n');
     _ = lines.next().?;
     var counts: [4]usize = @splat(0);
@@ -380,7 +380,7 @@ test "measure.runs_around matches the proven lean walks on every grid" {
         const seed_x = try std.fmt.parseInt(usize, head.next().?, 10);
         const seed_y = try std.fmt.parseInt(usize, head.next().?, 10);
         const grid: Grid = .{ .cols = cols, .rows = rows, .cells = cells[0..len] };
-        const got = sim.measure.runs_around(grid, seed_x, seed_y);
+        const got = sim.art_base_measure.runs_around(grid, seed_x, seed_y);
         const want = try parse_ints(4, line[arrow + 4 ..]);
         try std.testing.expectEqual(want[0], got.x);
         try std.testing.expectEqual(want[1], got.y);
@@ -392,7 +392,7 @@ test "measure.runs_around matches the proven lean walks on every grid" {
 }
 
 test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.Roll;
+    const knock = sim.EntitiesMobsRoll;
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

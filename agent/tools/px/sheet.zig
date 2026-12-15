@@ -8,7 +8,7 @@ const Command = @import("Command.zig");
 const args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
-const render = @import("raster/render.zig");
+const raster_render = @import("raster/render.zig");
 
 const max_free_listed = 20;
 
@@ -33,7 +33,7 @@ pub fn write_relief(
     x0: usize,
     y0: usize,
     w: usize,
-    relief: []const render.Relief,
+    relief: []const raster_render.Relief,
 ) !void {
     const elevation, const normal_map = maps;
     const h = relief.len / w;
@@ -54,7 +54,10 @@ test "relief: lifts into the elevation map, normals at full height, the rest cle
     var e: [3 * 4]u8 = @splat(9);
     var m: [3 * 4]u8 = @splat(9);
     const maps = [2]png.Rgba{ .{ .w = 3, .h = 1, .px = &e }, .{ .w = 3, .h = 1, .px = &m } };
-    const lifts = [_]render.Relief{ .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } }, .{} };
+    const lifts = [_]raster_render.Relief{
+        .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } },
+        .{},
+    };
     try write_relief(maps, 1, 0, 2, &lifts);
     try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 7, 0, 0, 255, 0, 0, 0, 0 }, &e);
     try std.testing.expectEqualSlices(u8, &.{ 9, 9, 9, 9, 128, 255, 128, 255, 0, 0, 0, 0 }, &m);
@@ -118,14 +121,19 @@ pub fn get_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !v
     const rect = try args.rect(words);
     try out.print("# get {s} {s} {s} {s}\n", .{ words[0], words[1], words[2], words[3] });
     try print_legend(out);
-    try art.Grid.print(out, try read(arena, try ctx.sheet(), rect));
+    try art.Grid.print(out, try read(arena, try ctx.read_sheet(), rect));
 }
 
 pub fn put_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 3) return error.Usage;
     const grid = try ctx.grid_file(words[2]);
     const x = try art.cli.number(usize, words[0]) * art.Grid.tile_px;
-    try write(try ctx.sheet(), x, try art.cli.number(usize, words[1]) * art.Grid.tile_px, grid);
+    try write(
+        try ctx.read_sheet(),
+        x,
+        try art.cli.number(usize, words[1]) * art.Grid.tile_px,
+        grid,
+    );
     try ctx.save_sheet();
     try out.print("put {d}x{d} px at tile {s},{s}\n", .{ grid.w, grid.h, words[0], words[1] });
 }
@@ -133,7 +141,7 @@ pub fn put_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !v
 pub fn free_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     if (words.len != 2) return error.Usage;
-    const sheet = try ctx.sheet();
+    const sheet = try ctx.read_sheet();
     const tiles_w = sheet.w / art.Grid.tile_px;
     const tiles_h = sheet.h / art.Grid.tile_px;
     const clear = try tile_clear(arena, sheet);

@@ -2,18 +2,18 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const lighting = @import("../../world/lighting.zig");
+const world_lighting = @import("../../world/lighting.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
     var game = Game.init_plain();
     const ledge_index = std.mem.indexOfScalar(bool, &overworld.baked.ledge, true).?;
-    const lx: f32 = @floatFromInt(ledge_index % grid.w * engine_shaders_layout.tile_px);
-    const ly: f32 = @floatFromInt(ledge_index / grid.w * engine_shaders_layout.tile_px);
+    const lx: f32 = @floatFromInt(ledge_index % world_grid.w * engine_shaders_layout.tile_px);
+    const ly: f32 = @floatFromInt(ledge_index / world_grid.w * engine_shaders_layout.tile_px);
     game.player.place(.{ lx + 16, ly - 32 });
     var hopped = false;
     for (0..40) |_| {
@@ -29,8 +29,8 @@ test "shallow water slows the player down" {
     const t = std.testing;
     var game = Game.init_plain();
     const shallow_index = std.mem.indexOfScalar(bool, &overworld.baked.shallow, true).?;
-    const sx: f32 = @floatFromInt(shallow_index % grid.w * engine_shaders_layout.tile_px);
-    const sy: f32 = @floatFromInt(shallow_index / grid.w * engine_shaders_layout.tile_px);
+    const sx: f32 = @floatFromInt(shallow_index % world_grid.w * engine_shaders_layout.tile_px);
+    const sy: f32 = @floatFromInt(shallow_index / world_grid.w * engine_shaders_layout.tile_px);
     game.player.place(.{ sx + 16, sy + 16 - 28 });
     const start_x = game.player.pos[0];
     for (0..10) |_| game.step(test_util.press(.right));
@@ -48,8 +48,8 @@ test "the ground soaks up in rain and dries slowly after" {
     for (0..700) |_| game.step(.empty);
     try t.expect(game.vitals.wetness > 0.95);
     game.weather_forced = .{};
-    for (0..lighting.ticks_per_hour) |_| game.step(.empty);
+    for (0..world_lighting.ticks_per_hour) |_| game.step(.empty);
     try t.expect(game.vitals.wetness > 0.3 and game.vitals.wetness < 0.7);
-    for (0..2 * lighting.ticks_per_hour) |_| game.step(.empty);
+    for (0..2 * world_lighting.ticks_per_hour) |_| game.step(.empty);
     try t.expectEqual(@as(f32, 0), game.vitals.wetness);
 }

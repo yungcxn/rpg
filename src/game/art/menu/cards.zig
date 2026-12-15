@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const sheet = @import("../base/sheet.zig");
+const base_sheet = @import("../base/sheet.zig");
 const skilltree = @import("skilltree.zig");
 const card_rows = @import("card_rows.zig");
 
@@ -58,7 +58,7 @@ pub fn mini_empty(x: f32, y: f32) engine_shaders_layout.Sprite {
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet.menu_tile_empty(tx, card_rows.first_ty + ty);
+    return base_sheet.menu_tile_empty(tx, card_rows.first_ty + ty);
 }
 
 fn area_filled(place: card_rows.Place) bool {
@@ -77,7 +77,7 @@ fn area_any(place: card_rows.Place) bool {
 
 test "the atlas holds every card piece where the layout says, and is as tall as it should be" {
     const t = std.testing;
-    const img = sheet.menu;
+    const img = base_sheet.menu;
     try t.expectEqual(@as(u32, (card_rows.first_ty + card_rows.rows) * 16), img.h);
     try t.expect(card_rows.first_ty >= skilltree.base_ty + 12);
     try t.expect(area_filled(card_rows.folio));

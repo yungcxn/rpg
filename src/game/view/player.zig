@@ -5,41 +5,41 @@ const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const View = @import("../View.zig");
 const Player = @import("../Player.zig");
-const flora = @import("../world/flora.zig");
+const world_flora = @import("../world/flora.zig");
 const Sorted = @import("Sorted.zig");
-const lantern = @import("../systems/world/lantern.zig");
-const carry = @import("player/carry.zig");
-const rewind = @import("fight/rewind.zig");
-const vampire = @import("player/vampire.zig");
-const particles = @import("../fx/particles.zig");
+const systems_world_lantern = @import("../systems/world/lantern.zig");
+const player_carry = @import("player/carry.zig");
+const fight_rewind = @import("fight/rewind.zig");
+const player_vampire = @import("player/vampire.zig");
+const fx_particles = @import("../fx/particles.zig");
 const fx_particles_kinds = @import("../fx/particles/kinds.zig");
-const combat = @import("../fight/combat.zig");
-const wellchain = @import("fight/wellchain.zig");
-const art_blade_pack = @import("../art/base/blade_pack.zig");
-const art_cyborg = @import("../art/forms/cyborg.zig");
-const art_ink = @import("../art/base/ink.zig");
+const fight_combat = @import("../fight/combat.zig");
+const fight_wellchain = @import("fight/wellchain.zig");
+const art_base_blade_pack = @import("../art/base/blade_pack.zig");
+const art_forms_cyborg = @import("../art/forms/cyborg.zig");
+const art_base_ink = @import("../art/base/ink.zig");
 const art_player = @import("../art/player.zig");
-const art_sheet = @import("../art/base/sheet.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
 const blade_room = @import("blade_room");
 const art_props = @import("../art/props.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const Glowy = @import("../systems/weapons/Glowy.zig");
-const Wellchain = @import("../systems/weapons/Wellchain.zig");
+const SystemsWeaponsGlowy = @import("../systems/weapons/Glowy.zig");
+const SystemsWeaponsWellchain = @import("../systems/weapons/Wellchain.zig");
 const CardsWorn = @import("../cards/Worn.zig");
-const grid = @import("../world/grid.zig");
+const world_grid = @import("../world/grid.zig");
 const player_look = @import("../player/look.zig");
 
 // the body's 48 px frame in the overlay: its corner from the body cell
 const frame_offset = [2]f32{ -engine_shaders_layout.tile_px, -engine_shaders_layout.tile_px / 2 };
 
 comptime {
-    if (art_blade_pack.FeetX != @FieldType(engine_shaders_layout.Size, "feet_x")) {
+    if (art_base_blade_pack.FeetX != @FieldType(engine_shaders_layout.Size, "feet_x")) {
         @compileError("pack feet x: Size's");
     }
-    if (art_blade_pack.FeetUp != @FieldType(engine_shaders_layout.Size, "feet_up")) {
+    if (art_base_blade_pack.FeetUp != @FieldType(engine_shaders_layout.Size, "feet_up")) {
         @compileError("pack feet up: Size's");
     }
 }
@@ -111,7 +111,7 @@ fn blade_at(
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
     const sprite = engine_sheet_cell.sprite(x, y, @bitCast(cell), shown.w, shown.h);
     const feet = box_feet(shown);
-    const feet_x: art_blade_pack.FeetX = @intCast(if (cell.flip) -feet[0] else feet[0]);
+    const feet_x: art_base_blade_pack.FeetX = @intCast(if (cell.flip) -feet[0] else feet[0]);
     return engine_sheet_cell.feet_x(engine_sheet_cell.feet_up(sprite, @intCast(feet[1])), feet_x);
 }
 
@@ -138,10 +138,10 @@ fn charge_glint(
     const cell_w = blade_room.cell_px[0];
     const tip_x = if (dir == .left) cell_w - 1 - shown.tip[0] else shown.tip[0];
     const corner = cell_corner(player, figure);
-    const cell = particles.shape_cell(glint_steps[step], .snow, true);
+    const cell = fx_particles.shape_cell(glint_steps[step], .snow, true);
     return engine_sheet_cell.sprite(
-        corner[0] + @as(f32, @floatFromInt(tip_x)) - particles.origin[0],
-        corner[1] + @as(f32, @floatFromInt(shown.tip[1])) - particles.origin[1],
+        corner[0] + @as(f32, @floatFromInt(tip_x)) - fx_particles.origin[0],
+        corner[1] + @as(f32, @floatFromInt(shown.tip[1])) - fx_particles.origin[1],
         cell,
         1,
         1,
@@ -198,7 +198,7 @@ test "the sword overlay stands on the player's feet (its shadow and light count 
 
 test "every packed blade frame's feet fit the sprite's feet fields, either facing" {
     const facings = [_]EngineSheetStrip.Dir{ .right, .down, .up };
-    const sources = art_blade_pack.names.len;
+    const sources = art_base_blade_pack.names.len;
     for (0..sources) |source| for (0..blade_room.looks) |look_index| for (facings) |dir| {
         for (0..art_player.sword.frames) |frame| {
             const look: art_player.sword.BladeLook = @intCast(look_index);
@@ -211,10 +211,10 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
             ) orelse
                 continue;
             const feet = box_feet(shown);
-            const x_most = std.math.maxInt(art_blade_pack.FeetX);
+            const x_most = std.math.maxInt(art_base_blade_pack.FeetX);
             try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
-            try std.testing.expect(feet[1] >= std.math.minInt(art_blade_pack.FeetUp));
-            try std.testing.expect(feet[1] <= std.math.maxInt(art_blade_pack.FeetUp));
+            try std.testing.expect(feet[1] >= std.math.minInt(art_base_blade_pack.FeetUp));
+            try std.testing.expect(feet[1] <= std.math.maxInt(art_base_blade_pack.FeetUp));
         }
     };
 }
@@ -226,26 +226,32 @@ test "a charge come full glints on its blade's tip in every facing, then stops" 
     player.mode = .attack;
     player.move = .charge;
     player.charge_from = .light1;
-    for ([_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy, .moon, .wellchain }) |weapon| {
+    for ([_]fight_combat.Weapon{
+        .hedgecutter,
+        .bridgebreaker,
+        .glowy,
+        .moon,
+        .wellchain,
+    }) |weapon| {
         player.weapon = weapon;
         for ([_]EngineSheetStrip.Dir{ .right, .left, .down, .up }) |dir| {
             player.dir = dir;
-            player.mode_ticks = combat.charge_full - 1;
+            player.mode_ticks = fight_combat.charge_full - 1;
             const figure = player_look.sprite_at(player, 0);
             try std.testing.expectEqual(no_glint, charge_glint(player, 0, figure));
-            player.mode_ticks = combat.charge_full + 2 * glint_step_ticks;
+            player.mode_ticks = fight_combat.charge_full + 2 * glint_step_ticks;
             const glint = charge_glint(player, 0, figure).?;
             const blade = sword_sprite(player, 0, figure).?;
             const cell: engine_shaders_layout.Cell = @bitCast(blade.cell);
             const size: engine_shaders_layout.Size = @bitCast(blade.size);
             const box_w = @as(usize, size.w) * engine_shaders_layout.tile_px;
-            const in_x: usize = @intFromFloat(glint.x + particles.origin[0] - blade.x);
-            const in_y: usize = @intFromFloat(glint.y + particles.origin[1] - blade.y);
+            const in_x: usize = @intFromFloat(glint.x + fx_particles.origin[0] - blade.x);
+            const in_y: usize = @intFromFloat(glint.y + fx_particles.origin[1] - blade.y);
             const sheet_x = @as(usize, cell.tx) * engine_shaders_layout.tile_px +
                 if (cell.flip) box_w - 1 - in_x else in_x;
             const sheet_y = @as(usize, cell.ty) * engine_shaders_layout.tile_px + in_y;
-            try std.testing.expect(art_sheet.pixel(sheet_x, sheet_y) != 0);
-            player.mode_ticks = combat.charge_full + glint_steps.len * glint_step_ticks;
+            try std.testing.expect(art_base_sheet.pixel(sheet_x, sheet_y) != 0);
+            player.mode_ticks = fight_combat.charge_full + glint_steps.len * glint_step_ticks;
             try std.testing.expectEqual(no_glint, charge_glint(player, 0, figure));
         }
     }
@@ -259,7 +265,7 @@ fn ink_bottom(shown: art_player.sword.Shown) ?u32 {
         row -= 1;
         var lowest: ?u32 = null;
         for (0..shown.w) |col| {
-            const ink = art_ink.tile(cell.tx + col, cell.ty + row);
+            const ink = art_base_ink.tile(cell.tx + col, cell.ty + row);
             if (ink.y1 > ink.y0) lowest = @max(lowest orelse 0, ink.y1);
         }
         if (lowest) |y| return row * engine_shaders_layout.tile_px + y;
@@ -268,7 +274,7 @@ fn ink_bottom(shown: art_player.sword.Shown) ?u32 {
 }
 
 test "facing up no blade reaches below the feet: behind the body it reads as through it" {
-    const sources = art_blade_pack.names.len;
+    const sources = art_base_blade_pack.names.len;
     const frames = art_player.sword.frames;
     for (0..sources) |source| for (0..blade_room.looks) |look_index| for (0..frames) |frame| {
         const look: art_player.sword.BladeLook = @intCast(look_index);
@@ -282,7 +288,7 @@ test "facing up no blade reaches below the feet: behind the body it reads as thr
         const bottom = ink_bottom(shown) orelse continue;
         const under = @as(i32, @intCast(shown.at[1] + bottom)) - blade_room.feet[1];
         if (under > 0) std.debug.print("{s} look {d} frame {d}: {d} px under\n", .{
-            art_blade_pack.names[source], look_index, frame, under,
+            art_base_blade_pack.names[source], look_index, frame, under,
         });
         try std.testing.expect(under <= 0);
     };
@@ -336,10 +342,10 @@ const behind_player = 0.01;
 fn add_afterimages(sorted: *Sorted, player: *const Player, draw_t: f32, feet_key: f32) void {
     if (player.form != .cyborg) return;
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
-    const width = art_cyborg.afterimage_w;
+    const width = art_forms_cyborg.afterimage_w;
     const centered = @as(f32, @floatFromInt(width - 1)) * engine_shaders_layout.tile_px / 2;
     for (player.afterimages(&found, draw_t), 0..) |was, i| {
-        const cell = art_cyborg.afterimage(player.dir, i);
+        const cell = art_forms_cyborg.afterimage(player.dir, i);
         const ghost = engine_sheet_cell.sprite(
             was[0] - centered,
             was[1] - engine_shaders_layout.tile_px,
@@ -353,7 +359,7 @@ fn add_afterimages(sorted: *Sorted, player: *const Player, draw_t: f32, feet_key
     }
 }
 
-pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
+pub fn add(sorted: *Sorted, game: *const Game, look: View) world_flora.Wade {
     const bias = Sorted.key_bias;
     const here = stance(&game.player, look);
     const figure = here.figure;
@@ -364,7 +370,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
     const wade = CardsWorn.wade(&game.player);
 
     if (wade.kind != .none) {
-        sorted.add_keyed(flora.parted(wade), feet_key + bias.wade_back);
+        sorted.add_keyed(world_flora.parted(wade), feet_key + bias.wade_back);
         const body: engine_shaders_layout.Size = @bitCast(figure.size);
         const player = &game.player;
         const stepping = player.mode == .walk or player.mode == .run;
@@ -372,22 +378,22 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
         const rustle: u1 = if (stepping) @intCast(half_steps) else 0;
         if (shown) for (0..body.w) |object| {
             const x = figure.x + @as(f32, @floatFromInt(object * engine_shaders_layout.tile_px));
-            const front = flora.front(wade, x, feet_key, rustle);
+            const front = world_flora.front(wade, x, feet_key, rustle);
             sorted.add_keyed(front, feet_key + bias.wade_front);
         };
     }
 
     if (game.worn.soul.shown()) |soul| sorted.add_keyed(soul, engine_cull.bottom(soul));
-    rewind.add(sorted, &game.worn.rewind, look.draw_t);
+    fight_rewind.add(sorted, &game.worn.rewind, look.draw_t);
     if (shown) {
         add_afterimages(sorted, &game.player, look.draw_t, feet_key);
-        const body = carry.body(
+        const body = player_carry.body(
             &game.player,
             &game.carry,
             figure,
         ) orelse player_look.drawn(&game.player, figure);
         sorted.add_keyed(body, feet_key);
-        vampire.add(sorted, game, body, feet_key);
+        player_vampire.add(sorted, game, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
         const side = dir == .left or dir == .right;
         const wound = game.player.swing_phase() == 0;
@@ -399,7 +405,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
         const blade_key = feet_key + if (behind) bias.sword_behind else bias.sword_front;
         if (game.player.fighter() == .wellchain and game.player.mode == .attack) {
             add_chain(sorted, game, figure, blade_key);
-        } else if (Glowy.thrown(&game.shots) != null and
+        } else if (SystemsWeaponsGlowy.thrown(&game.shots) != null and
             player_look.pose(&game.player).arc != .glowy_throw)
         {
             // the blade flies (view/fight/effects.zig add_thrown): the hand is bare; the throw's
@@ -416,8 +422,12 @@ pub fn add(sorted: *Sorted, game: *const Game, look: View) flora.Wade {
             const far = game.player.dir != .down;
             sorted.add_keyed(blade, feet_key + if (far) bias.sword_behind else bias.sword_front);
         }
-        if (lantern.held(&game.player, &game.inventory, figure)) |lamp| sorted.add(lamp);
-        if (game.carry.held) |object| carry.add_object(
+        if (systems_world_lantern.held(
+            &game.player,
+            &game.inventory,
+            figure,
+        )) |lamp| sorted.add(lamp);
+        if (game.carry.held) |object| player_carry.add_object(
             sorted,
             &game.player,
             &game.carry,
@@ -454,7 +464,7 @@ fn add_chain(
     var sag = slack[@min(phase, slack.len - 1)];
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
-    if (Wellchain.head(
+    if (SystemsWeaponsWellchain.head(
         &game.runs.well,
         &game.player,
         &game.mobs,
@@ -469,7 +479,7 @@ fn add_chain(
         const drawn = (grip_at(player, figure, contact_phase) orelse return).head;
         shift = .{ head[0] - drawn[0], head[1] - drawn[1] };
     }
-    wellchain.add(sorted, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
+    fight_wellchain.add(sorted, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
     const blade = blade_at(
         player,
         player_look.blade_block(player),
@@ -495,7 +505,7 @@ fn grip_at(
         .up => 2,
     };
     const block = player_look.blade_block(player);
-    const grip = art_blade_pack.grip(block, facing, frame) orelse return null;
+    const grip = art_base_blade_pack.grip(block, facing, frame) orelse return null;
     const flip = player.dir == .left;
     const corner = cell_corner(player, figure);
     const cell_x = @as(f32, @floatFromInt(@as(i32, blade_room.room.left) + grip.x)) + 0.5;
@@ -517,13 +527,13 @@ pub fn add_ripple(sorted: *Sorted, player: *const Player, look: View) void {
     const bias = Sorted.key_bias;
     const figure = stance(player, look).figure;
     const feet_box = player.feet();
-    const max_tile = [2]f32{ grid.w - 1, grid.h - 1 };
+    const max_tile = [2]f32{ world_grid.w - 1, world_grid.h - 1 };
     const middle = [2]f32{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
     const feet_tile = [2]usize{
         @intFromFloat(std.math.clamp(middle[0] / engine_shaders_layout.tile_px, 0, max_tile[0])),
         @intFromFloat(std.math.clamp(middle[1] / engine_shaders_layout.tile_px, 0, max_tile[1])),
     };
-    const wading = overworld.baked.shallow[feet_tile[1] * grid.w + feet_tile[0]];
+    const wading = overworld.baked.shallow[feet_tile[1] * world_grid.w + feet_tile[0]];
 
     if (wading and player.ledge_hop == null) {
         const ripple = engine_sheet_cell.sprite(
@@ -538,13 +548,13 @@ pub fn add_ripple(sorted: *Sorted, player: *const Player, look: View) void {
 }
 
 test {
-    _ = rewind;
+    _ = fight_rewind;
 }
 
 test "a scroll is read aloud: no blade overlay through any phase of a cast" {
     var game = Game.init();
     game.player.mode = .attack;
-    for ([_]combat.Weapon{ .fire, .thunder }) |weapon| {
+    for ([_]fight_combat.Weapon{ .fire, .thunder }) |weapon| {
         game.player.weapon = weapon;
         game.player.move = .light1;
         for (0..game.player.spec().total()) |tick| {

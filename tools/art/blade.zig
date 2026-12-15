@@ -4,10 +4,10 @@ const std = @import("std");
 const cli = @import("cli.zig");
 const Grid = @import("Grid.zig");
 const palette = @import("palette");
-const looks = @import("blade/looks.zig");
-const paint = @import("blade/paint.zig");
-const saber = @import("blade/saber.zig");
-const overlay = @import("blade/overlay.zig");
+const blade_looks = @import("blade/looks.zig");
+const blade_paint = @import("blade/paint.zig");
+const blade_saber = @import("blade/saber.zig");
+const blade_overlay = @import("blade/overlay.zig");
 const blade_room = @import("blade_room");
 
 // a frame line's parts, drawn when the line ends: smear, thrust band, blade, in that order;
@@ -24,11 +24,11 @@ pub const Parts = struct {
     fists: [2]?[2]f64 = .{ null, null },
 };
 
-// a spec's blade: a weapon's level look, or a cyborg beam (`saber.blade`)
-const Style = union(enum) { weapon: looks.Weapon, beam: saber.Style };
+// a spec's blade: a weapon's level look, or a cyborg beam (`blade_saber.blade`)
+const Style = union(enum) { weapon: blade_looks.Weapon, beam: blade_saber.Style };
 
 // a claw rake or a glint, drawn in line order before the frame's parts
-pub const Mark = union(enum) { rake: paint.Rake, glint: [2]f64 };
+pub const Mark = union(enum) { rake: blade_paint.Rake, glint: [2]f64 };
 
 pub const Frame = struct { marks: []const Mark, parts: Parts };
 
@@ -37,8 +37,8 @@ pub const Frame = struct { marks: []const Mark, parts: Parts };
 pub const Spec = struct { w: usize, h: usize, frames: []const Frame, edge: f32 };
 
 fn parse_style(name: []const u8) !Style {
-    if (std.meta.stringToEnum(looks.Weapon, name)) |weapon| return .{ .weapon = weapon };
-    return .{ .beam = std.meta.stringToEnum(saber.Style, name) orelse return error.Usage };
+    if (std.meta.stringToEnum(blade_looks.Weapon, name)) |weapon| return .{ .weapon = weapon };
+    return .{ .beam = std.meta.stringToEnum(blade_saber.Style, name) orelse return error.Usage };
 }
 
 fn next_float(words: anytype) !f64 {
@@ -167,7 +167,7 @@ pub fn draw(
     spec: Spec,
     room: blade_room.Room,
     level: blade_room.Look,
-    as: ?looks.Weapon,
+    as: ?blade_looks.Weapon,
 ) !Grid {
     const w = spec.w + room.left + room.right;
     const h = spec.h + room.up + room.down;
@@ -183,9 +183,9 @@ pub fn draw(
                 var moved = rake;
                 moved.cx += left;
                 moved.cy += up;
-                paint.rake(grid, moved);
+                blade_paint.rake(grid, moved);
             },
-            .glint => |at| paint.glint(grid, .{ at[0] + left, at[1] + up }),
+            .glint => |at| blade_paint.glint(grid, .{ at[0] + left, at[1] + up }),
         };
         var parts = frame.parts;
         if (parts.hand) |at| parts.hand = .{ at[0] + left, at[1] + up };
@@ -235,18 +235,23 @@ fn draw_parts(
             const hand = parts.hand orelse return;
             const len = parts.len orelse beam_len;
             const deg = parts.deg orelse 0;
-            const spec: saber.Blade = .{ .hand = hand, .deg = deg, .len = len, .style = beam };
-            return saber.blade(grid, spec);
+            const spec: blade_saber.Blade = .{
+                .hand = hand,
+                .deg = deg,
+                .len = len,
+                .style = beam,
+            };
+            return blade_saber.blade(grid, spec);
         },
         .weapon => |weapon| weapon,
     };
-    const look = looks.look(weapon, level);
-    const arcs = looks.arcs.get(weapon);
+    const look = blade_looks.look(weapon, level);
+    const arcs = blade_looks.arcs.get(weapon);
     const full: f32 = @floatFromInt(arcs.len);
     const scale = @as(f32, @floatFromInt(parts.len orelse arcs.len)) / full;
-    const reach = (paint.tip(look) - look.start) * scale + look.start;
+    const reach = (blade_paint.tip(look) - look.start) * scale + look.start;
     if (parts.smear) |p| {
-        try paint.smear(gpa, grid, look, .{
+        try blade_paint.smear(gpa, grid, look, .{
             .center = .{ p[0], p[1] },
             .tail = p[3],
             .head = p[4],
@@ -255,7 +260,7 @@ fn draw_parts(
         });
     }
     const hand = parts.hand orelse return;
-    const pose: paint.Pose = .{
+    const pose: blade_paint.Pose = .{
         .hand = hand,
         .deg = parts.deg orelse 0,
         .scale = scale,
@@ -264,33 +269,33 @@ fn draw_parts(
         .hone = frame == recover_frame,
         .from = parts.from,
     };
-    if (parts.streak) try paint.thrust(gpa, grid, look, pose);
-    try paint.blade(gpa, grid, look, pose);
+    if (parts.streak) try blade_paint.thrust(gpa, grid, look, pose);
+    try blade_paint.blade(gpa, grid, look, pose);
     for (parts.fists) |fist| {
         const at = fist orelse continue;
-        paint.fist(grid, .{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
+        blade_paint.fist(grid, .{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
     }
 }
 
 // a weapon's farthest ink from the hand over its levels at a spec length: the point plus its
 // outline, or a stab band's lead past it
-pub fn reach_at(weapon: looks.Weapon, len: usize) f32 {
-    const full: f32 = @floatFromInt(looks.arcs.get(weapon).len);
+pub fn reach_at(weapon: blade_looks.Weapon, len: usize) f32 {
+    const full: f32 = @floatFromInt(blade_looks.arcs.get(weapon).len);
     const scale = @as(f32, @floatFromInt(len)) / full;
     var most: f32 = 0;
     for (0..blade_room.looks) |level| {
-        const look = looks.look(weapon, @intCast(level));
-        const point = look.start + (paint.tip(look) - look.start) * scale;
+        const look = blade_looks.look(weapon, @intCast(level));
+        const point = look.start + (blade_paint.tip(look) - look.start) * scale;
         most = @max(most, point + @max(1, look.lead));
     }
     return most;
 }
 
 // a weapon's shortest hilt over its levels: how far a stab's hand may slide back
-pub fn hilt(weapon: looks.Weapon) f32 {
+pub fn hilt(weapon: blade_looks.Weapon) f32 {
     var least = std.math.floatMax(f32);
     for (0..blade_room.looks) |level| {
-        least = @min(least, looks.look(weapon, @intCast(level)).start);
+        least = @min(least, blade_looks.look(weapon, @intCast(level)).start);
     }
     return least;
 }
@@ -345,9 +350,9 @@ test "the cell's room only adds px: cropped to the frame, every frame draws as w
     const room = blade_room.room;
     const roomy = try blades(arena, spec, room, 0);
     const frame_w = roomy.w / 4;
-    for (0..4) |f| for (0..overlay.px) |y| for (0..overlay.px) |x| {
+    for (0..4) |f| for (0..blade_overlay.px) |y| for (0..blade_overlay.px) |x| {
         const at = roomy.at(f * frame_w + room.left + x, room.up + y);
-        try std.testing.expectEqual(plain.at(f * overlay.px + x, y), at);
+        try std.testing.expectEqual(plain.at(f * blade_overlay.px + x, y), at);
     };
 }
 

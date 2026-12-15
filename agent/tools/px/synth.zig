@@ -134,7 +134,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     while (at < words.len) : (at += group_words) {
         try sources.append(
             arena,
-            try sheet.read(arena, try ctx.sheet(), try args.rect(words[at..])),
+            try sheet.read(arena, try ctx.read_sheet(), try args.rect(words[at..])),
         );
     }
     try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));

@@ -5,19 +5,19 @@
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
-const Mobs = @import("../../entities/Mobs.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 const Scene = @import("../Scene.zig");
-const Dummy = @import("../../entities/Dummy.zig");
-const hits = @import("../fight/hits.zig");
-const Status = @import("../../entities/Status.zig");
+const EntitiesDummy = @import("../../entities/Dummy.zig");
+const fight_hits = @import("../fight/hits.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const Zaps = @import("Zaps.zig");
 const Player = @import("../../Player.zig");
 const world_weather = @import("../../world/weather.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const overworld = @import("../../overworld.zig");
 const EngineRng = @import("engine:Rng.zig");
-const thunder = @import("../../fight/weapons/thunder.zig");
+const fight_weapons_thunder = @import("../../fight/weapons/thunder.zig");
 
 const echo_salt = 0x200;
 
@@ -29,8 +29,8 @@ const fork_px = 72;
 const fork_cone = 0.55;
 // with nobody ahead it crackles into the ground this far out
 const fizzle_px = 40;
-// the strike: how far ahead and how wide, from a tap to a full hold (`combat.charge_full`, where
-// the charged strike is ready)
+// the strike: how far ahead and how wide, from a tap to a full hold
+// (`fight_combat.charge_full`, where the charged strike is ready)
 pub const reach_least = 24;
 pub const reach_most = 88;
 pub const radius_least = 12;
@@ -106,12 +106,12 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     scene.play_at(.fork_crackle, to[0]);
     switch (target) {
         .mob => |i| {
-            _ = hits.hit_mob(scene, i, .light, spec.damage, spec.poise, from, .bolt_hit);
+            _ = fight_hits.hit_mob(scene, i, .light, spec.damage, spec.poise, from, .bolt_hit);
             charge(scene, i, 1);
             jump(scene, zaps, i, jumps, spec.damage);
         },
         .dummy => {
-            hits.hit_dummy(scene, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
+            fight_hits.hit_dummy(scene, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
             scene.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
         },
         .object => unreachable,
@@ -119,12 +119,12 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
 }
 
 // the nearest living mob in the fork's cone and reach, or the dummy when it stands nearer
-fn ahead(scene: Scene) ?hits.Target {
+fn ahead(scene: Scene) ?fight_hits.Target {
     const way = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
-    var best: ?hits.Target = null;
+    var best: ?fight_hits.Target = null;
     var best_px: f32 = fork_px;
-    if (in_cone(feet, way, Dummy.feet(overworld.baked.dummy), best_px)) |distance| {
+    if (in_cone(feet, way, EntitiesDummy.feet(overworld.baked.dummy), best_px)) |distance| {
         best = .dummy;
         best_px = distance;
     }
@@ -151,7 +151,7 @@ fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), rea
 /// struck by it: an arc, the fork's damage, another charge stack
 pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void {
     const mobs = scene.mobs;
-    var struck: Mobs.Set = .empty;
+    var struck: EntitiesMobs.Set = .empty;
     struck.set(from);
     var at = from;
     for (0..jumps) |_| {
@@ -159,19 +159,27 @@ pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void
         struck.set(to);
         const origin = mobs.middle(at);
         zaps.arc(scene, origin, mobs.middle(to), false);
-        _ = hits.hit_mob(scene, to, .graze, damage, thunder.bolt_poise, origin, .charge_zap);
+        _ = fight_hits.hit_mob(
+            scene,
+            to,
+            .graze,
+            damage,
+            fight_weapons_thunder.bolt_poise,
+            origin,
+            .charge_zap,
+        );
         charge(scene, to, 1);
         at = to;
     }
 }
 
-fn nearest_charged(scene: Scene, from: usize, struck: Mobs.Set) ?usize {
-    const Seen = struct { scene: Scene, struck: Mobs.Set };
+fn nearest_charged(scene: Scene, from: usize, struck: EntitiesMobs.Set) ?usize {
+    const Seen = struct { scene: Scene, struck: EntitiesMobs.Set };
     const seen: Seen = .{ .scene = scene, .struck = struck };
     return scene.mobs.nearest(scene.mobs.middle(from), jump_px, seen, struct {
         fn passed(context: Seen, j: usize) bool {
             if (context.struck.isSet(j)) return true;
-            return context.scene.statuses.stacks(Status.Carrier.mob(j), .charge) == 0;
+            return context.scene.statuses.stacks(EntitiesStatus.Carrier.mob(j), .charge) == 0;
         }
     }.passed);
 }
@@ -179,9 +187,14 @@ fn nearest_charged(scene: Scene, from: usize, struck: Mobs.Set) ?usize {
 /// `stacks` charge stacks on mob i (none on an immune one)
 pub fn charge(scene: Scene, i: usize, stacks: u3) void {
     if (!scene.mobs.alive(i)) return;
-    const most = Status.max_for(scene.mobs.kind[i], .charge);
-    const carrier = Status.Carrier.mob(i);
-    for (0..stacks) |_| scene.statuses.add(carrier, .charge, Status.rules.get(.charge).ticks, most);
+    const most = EntitiesStatus.max_for(scene.mobs.kind[i], .charge);
+    const carrier = EntitiesStatus.Carrier.mob(i);
+    for (0..stacks) |_| scene.statuses.add(
+        carrier,
+        .charge,
+        EntitiesStatus.rules.get(.charge).ticks,
+        most,
+    );
 }
 
 fn lerp(a: f32, b: f32, f: f32) f32 {
@@ -254,11 +267,17 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     scene.play_at(.lightning_strike, strike.at[0]);
     const jolt: u8 = if (big) FxJuice.leap_shake_charged else FxJuice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);
-    scene.juice.impact = hits.impact_ticks;
+    scene.juice.impact = fight_hits.impact_ticks;
     const hold: u8 = if (big) freeze_big else freeze;
     scene.juice.hit_stop = @max(scene.juice.hit_stop, hold);
     self.echoes_of(scene, strike);
-    const standing = hits.burst_at(scene, strike.at, burst_radius, strike.damage, strike.poise);
+    const standing = fight_hits.burst_at(
+        scene,
+        strike.at,
+        burst_radius,
+        strike.damage,
+        strike.poise,
+    );
     const stacks: u3 = if (big) 2 else 1;
     for (0..scene.mobs.n) |i| {
         if (standing.isSet(i)) charge(scene, i, stacks);
@@ -291,7 +310,7 @@ fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, at: @Vector(2, f32)) void {
 fn charge_of(ticks: u32) f32 {
     const wind = fight_classes.spec(.thunder, .heavy).windup;
     if (ticks <= wind) return 0;
-    const share = @as(f32, @floatFromInt(ticks - wind)) / (combat.charge_full - wind);
+    const share = @as(f32, @floatFromInt(ticks - wind)) / (fight_combat.charge_full - wind);
     return @min(share, 1);
 }
 
@@ -302,7 +321,7 @@ fn marking(self: *Thunder, scene: Scene) void {
     if (!charging) return;
     self.held = charge_of(player.mode_ticks);
     const at = mark(scene.player, self.held);
-    if (player.mode_ticks == combat.charge_full) {
+    if (player.mode_ticks == fight_combat.charge_full) {
         scene.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
         scene.play_at(.thunder_ready, at[0]);
     } else if (player.mode_ticks % mark_every == 0) {

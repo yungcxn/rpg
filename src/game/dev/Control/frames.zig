@@ -3,7 +3,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const debug = @import("../debug.zig");
-const laps = @import("../../systems/laps.zig");
+const systems_laps = @import("../../systems/laps.zig");
 
 const Control = @import("../Control.zig");
 
@@ -59,7 +59,7 @@ pub fn cmd_perf(
     _ = game;
     _ = view;
     _ = buf;
-    const word = args.next() orelse return laps.line(&control.perf_buf);
+    const word = args.next() orelse return systems_laps.line(&control.perf_buf);
     if (Control.eql(word, "off")) {
         control.perf_on = false;
         return "ok";
@@ -67,7 +67,7 @@ pub fn cmd_perf(
     control.perf_left = std.fmt.parseInt(u32, word, 10) catch return "err perf frames|off";
     if (control.perf_left == 0) return "err perf frames|off";
     control.perf_on = true;
-    laps.laps.reset();
+    systems_laps.laps.reset();
     return null;
 }
 

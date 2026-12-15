@@ -4,7 +4,7 @@ const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speakers = @import("../speakers.zig");
 const text = @import("../text.zig");
-const Strings = @import("../text/Strings.zig");
+const TextStrings = @import("../text/Strings.zig");
 const items = @import("../../items.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
@@ -46,7 +46,7 @@ const voicing = std.enums.EnumArray(EntitiesOnlooker.Person, Voicing).init(.{
 });
 
 fn said(
-    comptime strings: *const Strings,
+    comptime strings: *const TextStrings,
     comptime who: EntitiesOnlooker.Person,
     comptime form: fight_forms.Id,
 ) dialogue.Speech {
@@ -57,7 +57,7 @@ fn said(
 }
 
 /// every words cell of a language as a speech, for fit checks
-pub fn replies_of(comptime strings: *const Strings) []const dialogue.Speech {
+pub fn replies_of(comptime strings: *const TextStrings) []const dialogue.Speech {
     var out: []const dialogue.Speech = &.{};
     const people = std.enums.values(EntitiesOnlooker.Person);
     for (people) |who| for (std.enums.values(fight_forms.Id)) |form| {
@@ -68,7 +68,7 @@ pub fn replies_of(comptime strings: *const Strings) []const dialogue.Speech {
 
 /// the table in a language: who says what is the same in every one, only the words differ
 pub fn table_of(
-    comptime strings: *const Strings,
+    comptime strings: *const TextStrings,
 ) std.enums.EnumArray(EntitiesOnlooker.Person, Row) {
     return .init(.{
         .princess = .init(.{
@@ -143,7 +143,7 @@ fn changes_nothing(answer: Reaction, human: Reaction) bool {
 // the walk over every person and form: the human column knows the player, every other cell
 // is a deliberate same or a reaction that changes something, a mistake says what it takes the
 // player for, a bodiless speaker never moves, and a speaker keeps its own name and voice
-fn check(comptime strings: *const Strings, comptime who: EntitiesOnlooker.Person) void {
+fn check(comptime strings: *const TextStrings, comptime who: EntitiesOnlooker.Person) void {
     const row = table_of(strings).get(who);
     const human = switch (row.get(.human)) {
         .knows => |answer| answer,

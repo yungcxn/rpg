@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const Herd = @import("Herd.zig");
 const collie_drive = @import("collie_drive.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 
 const t = std.testing;
-const open_field: grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = @splat(false);
 const far = @Vector(2, f32){ 2000, 2000 };
 const drive = kinds.table.get(.collie).attacks[1];
 const home = @Vector(2, f32){ 300, 300 };

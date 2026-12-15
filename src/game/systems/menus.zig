@@ -13,19 +13,19 @@ const skilltree_nodes = @import("../skilltree/nodes.zig");
 const world_interact = @import("world/interact.zig");
 const recipes = @import("recipes");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
-const controls = @import("../input/controls.zig");
-const catalog = @import("../items/catalog.zig");
+const input_controls = @import("../input/controls.zig");
+const items_catalog = @import("../items/catalog.zig");
 const player_health = @import("../player/health.zig");
 const items = @import("../items.zig");
-const Bag = @import("../ui/Bag.zig");
-const combat = @import("../fight/combat.zig");
+const UiBag = @import("../ui/Bag.zig");
+const fight_combat = @import("../fight/combat.zig");
 
 /// what the menus act on: the windows and their motion, the keys of the last tick, what the
 /// skill tree, the binder and the bag change, and the sound out
 pub const Context = struct {
     windows: *UiWindows,
     ui: *ui_motion.State,
-    prev: *controls.Actions,
+    prev: *input_controls.Actions,
     skilltree: *Skilltree,
     cards: *CardsBinder,
     inventory: *PlayerInventory,
@@ -49,7 +49,7 @@ fn close_over(windows: *UiWindows) void {
 }
 
 // in a window the arrows browse, as the d-pad does; in the world up and down do nothing yet
-pub fn arrows(windows: *const UiWindows, raw: controls.Actions) controls.Actions {
+pub fn arrows(windows: *const UiWindows, raw: input_controls.Actions) input_controls.Actions {
     if (windows.top == null) return raw;
     var out = raw;
     if (raw.contains(.left_hand)) out.insert(.left);
@@ -69,10 +69,14 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
         context.sounds.insert(.bag_open);
         return;
     }
-    const was = Bag.px_of(context.windows.bag.at);
+    const was = UiBag.px_of(context.windows.bag.at);
     const right = context.inventory.right;
-    const held_at = std.mem.indexOfScalar(?combat.Weapon, &right.slots, context.player.weapon);
-    const ev: Bag.Event = ev: {
+    const held_at = std.mem.indexOfScalar(
+        ?fight_combat.Weapon,
+        &right.slots,
+        context.player.weapon,
+    );
+    const ev: UiBag.Event = ev: {
         if (key or esc) break :ev context.windows.bag.back();
         if (nav[0] != 0 or nav[1] != 0) break :ev context.windows.bag.nav(nav);
         if (use) break :ev context.windows.bag.press(context.inventory);
@@ -81,7 +85,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
     switch (ev) {
         .none => {},
         .moved => {
-            const now = Bag.px_of(context.windows.bag.at);
+            const now = UiBag.px_of(context.windows.bag.at);
             context.ui.cursor.glide(.{ now[0] - was[0], now[1] - was[1] });
         },
         .lifted, .dropped, .put_back => {
@@ -93,7 +97,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
             if (!right.holds(player.weapon)) player.weapon = there orelse right.next(player.weapon);
         },
         .refused => context.sounds.insert(.clunk),
-        .use => eat(context, Bag.food_index(context.inventory, context.windows.bag.at).?),
+        .use => eat(context, UiBag.food_index(context.inventory, context.windows.bag.at).?),
         .close => {
             context.windows.top = null;
             context.sounds.insert(.bag_close);
@@ -101,7 +105,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
     }
 }
 
-pub fn step(context: Context, actions: controls.Actions) bool {
+pub fn step(context: Context, actions: input_controls.Actions) bool {
     const toggle = actions.contains(.menu) and !context.prev.contains(.menu);
     const quit = actions.contains(.quit) and !context.prev.contains(.quit);
     // in the bag Esc / options is its back key
@@ -138,7 +142,7 @@ pub fn step(context: Context, actions: controls.Actions) bool {
     return context.windows.open(.menu) or toggle;
 }
 
-fn step_skilltree(context: Context, actions: controls.Actions, leave: bool) void {
+fn step_skilltree(context: Context, actions: input_controls.Actions, leave: bool) void {
     if (leave) {
         close_over(context.windows);
         context.sounds.insert(.bag_close);
@@ -155,7 +159,7 @@ fn step_skilltree(context: Context, actions: controls.Actions, leave: bool) void
     if (event.bought != null) context.sounds.insert(.level_up);
 }
 
-fn step_cards(context: Context, actions: controls.Actions, leave: bool) void {
+fn step_cards(context: Context, actions: input_controls.Actions, leave: bool) void {
     const picking = context.windows.cards.picking != null;
     if (leave and !picking) {
         close_over(context.windows);
@@ -196,16 +200,16 @@ pub fn ui(context: Context) void {
     );
 }
 
-fn arrows_moved(prev: controls.Actions, actions: controls.Actions) [2]i8 {
-    const across = controls.axis(actions, prev, .left, .right);
-    return .{ across, controls.axis(actions, prev, .up, .down) };
+fn arrows_moved(prev: input_controls.Actions, actions: input_controls.Actions) [2]i8 {
+    const across = input_controls.axis(actions, prev, .left, .right);
+    return .{ across, input_controls.axis(actions, prev, .up, .down) };
 }
 
 // E on a food slot of the bag: eat one when it heals and health is not full
 pub fn eat(context: Context, slot: u8) void {
     if (slot >= context.inventory.len) return;
     const item = context.inventory.item[slot];
-    const info = catalog.table.get(item);
+    const info = items_catalog.table.get(item);
     const full = context.vitals.health >= context.skilltree.max_health;
     const refused = info.heals == 0 or full or !context.inventory.take(item);
     if (refused) return;
@@ -221,6 +225,6 @@ pub fn eat(context: Context, slot: u8) void {
 // the skill tree opens a form's branch once its ring is owned
 pub fn sync_strains(skilltree: *Skilltree, inventory: *const PlayerInventory) void {
     for (std.enums.values(skilltree_nodes.Form)) |strain| {
-        skilltree.strains.setPresent(strain, inventory.has(catalog.ring_of(strain)));
+        skilltree.strains.setPresent(strain, inventory.has(items_catalog.ring_of(strain)));
     }
 }

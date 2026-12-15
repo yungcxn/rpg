@@ -2,7 +2,7 @@
 // blade art of the move, the sprite between two ticks (the rules: Player.zig)
 
 const std = @import("std");
-const combat = @import("../fight/combat.zig");
+const fight_combat = @import("../fight/combat.zig");
 const fight_classes = @import("../fight/classes.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
@@ -72,8 +72,8 @@ pub fn blade_class(player: *const Player) u8 {
 
 // each class's blade art row: its own by name, a scroll the hedgecutter's, the rest the claws'
 const blade_rows = blk: {
-    var rows: std.EnumArray(combat.Weapon, u8) = .initFill(art_player.sword.claws);
-    for (std.enums.values(combat.Weapon)) |weapon| {
+    var rows: std.EnumArray(fight_combat.Weapon, u8) = .initFill(art_player.sword.claws);
+    for (std.enums.values(fight_combat.Weapon)) |weapon| {
         const name = if (fight_classes.is_scroll(weapon)) "hedgecutter" else @tagName(weapon);
         for (art_player.sword.weapons, 0..) |row, i| {
             if (std.mem.eql(u8, row, name)) rows.set(weapon, i);
@@ -108,7 +108,7 @@ pub fn frame(player: *const Player) u32 {
         .attack => {
             const move_pose = pose(player);
             if (!move_pose.strides) {
-                return move_pose.frames[combat.phase(player.spec(), player.mode_ticks)];
+                return move_pose.frames[fight_combat.phase(player.spec(), player.mode_ticks)];
             }
             if (player.niche.running == 0) return 0;
             const stride_frames = strip(player).frames - 1;

@@ -9,12 +9,12 @@ const art = @import("art");
 const image = @import("image");
 
 comptime {
-    std.debug.assert(pack.weapons == std.enums.values(art.looks.Weapon).len);
+    std.debug.assert(pack.weapons == std.enums.values(art.blade_looks.Weapon).len);
 }
 
 const cell_px = [2]usize{
-    art.overlay.px + blade_room.room.left + blade_room.room.right,
-    art.overlay.px + blade_room.room.up + blade_room.room.down,
+    art.blade_overlay.px + blade_room.room.left + blade_room.room.right,
+    art.blade_overlay.px + blade_room.room.up + blade_room.room.down,
 };
 const cell_tiles = [2]usize{ cell_px[0] / art.Grid.tile_px, cell_px[1] / art.Grid.tile_px };
 // tile coordinates are u8: the pack ends at row 255
@@ -75,7 +75,7 @@ pub fn pack_blades(
         const spec = specs[name_index * pack.facings.len + facing];
         const borrowed = pack.specs[name_index].as;
         const borrowed_weapon = if (borrowed) |name| std.meta.stringToEnum(
-            art.looks.Weapon,
+            art.blade_looks.Weapon,
             name,
         ) else null;
         var first: art.Grid = undefined;
@@ -115,7 +115,12 @@ pub fn pack_blades(
     for (0..pack.weapons) |weapon| for (0..blade_room.looks) |look| {
         for (0..blade_room.hit_frames) |frame| {
             const grid = try art.Grid.init(arena, hit_px, hit_px);
-            art.looks.hit(grid, @fromBackingInt(@intCast(weapon)), @intCast(look), @intCast(frame));
+            art.blade_looks.hit(
+                grid,
+                @fromBackingInt(@intCast(weapon)),
+                @intCast(look),
+                @intCast(frame),
+            );
             const cell = [2]usize{ hit_tiles, hit_tiles };
             const tiles = inked_tiles(grid, 0, cell) orelse return error.EmptyHit;
             const of: Of = .{ .hit = .{ weapon, look, frame } };

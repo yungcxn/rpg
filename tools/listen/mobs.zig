@@ -14,19 +14,19 @@ const wav = @import("wav.zig");
 const Blow = struct { tick: u32, damage: u16, poise: u8 };
 
 const Move = struct {
-    kind: sim.mob_types.Kind,
+    kind: sim.entities_mobs_types.Kind,
     name: []const u8,
     // the player's middle this far right of the mob's
     dx: f32,
-    state: sim.mob_types.State,
+    state: sim.entities_mobs_types.State,
     // ticks left in that state
     timer: u16 = 0,
     ticks: u32,
     blows: []const Blow = &.{},
 };
 
-const crab_hp = sim.mob_kinds.table.get(.crab).hp;
-const banger_hp = sim.mob_kinds.table.get(.banger).hp;
+const crab_hp = sim.entities_mobs_kinds.table.get(.crab).hp;
+const banger_hp = sim.entities_mobs_kinds.table.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -85,7 +85,7 @@ const moves = [_]Move{
 
 // what played before each kind had its own: the mobs' shared three, the banger's borrowed
 // hiss, thunder and nova, no vent
-fn stand_in(event: sim.mob_types.Event) ?sim.recipes.Id {
+fn stand_in(event: sim.entities_mobs_types.Event) ?sim.recipes.Id {
     return switch (event) {
         .alert => .mob_beep,
         .windup => .mob_whine,
@@ -129,11 +129,11 @@ const Result = struct {
 };
 
 // a mob heard alone sees through everything: no map cover
-const no_cover: sim.grid.Tiles.Solid = @splat(false);
+const no_cover: sim.world_grid.Tiles.Solid = @splat(false);
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.baked;
-    var mobs: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
+    var mobs: sim.EntitiesMobs = .init(world.mob_homes[0..1], &.{move.kind});
     mobs.state[0] = move.state;
     mobs.timer[0] = move.timer;
     const middle = mobs.middle(0);
@@ -156,7 +156,8 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                     .down => {
                         heard.insert(.mob_down);
                         heard.insert(
-                            if (side == .new) sim.mob_cues.wreck_sound(move.kind) else .scrap,
+                            if (side ==
+                                .new) sim.entities_mobs_cues.wreck_sound(move.kind) else .scrap,
                         );
                     },
                     .chip, .broke => heard.insert(.clank),
@@ -165,7 +166,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const event = mobs.update(0, at, tick, &world.solid, &no_cover);
             const sound = switch (side) {
-                .new => if (sim.mob_cues.mob_sound(&mobs, 0, event, tick + 1)) |cue|
+                .new => if (sim.entities_mobs_cues.mob_sound(&mobs, 0, event, tick + 1)) |cue|
                     cue.sound
                 else
                     null,
@@ -173,7 +174,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             if (sound) |id| heard.insert(id);
         }
-        const pan = sim.sfx.pan_of(mobs.middle(0)[0] - at[0]);
+        const pan = sim.audio_sfx.pan_of(mobs.middle(0)[0] - at[0]);
         played.setUnion(heard);
         var sounds = heard.iterator();
         while (sounds.next()) |sound| mixer.play(@backingInt(sound), EngineAudioMixer.full, pan, 0);

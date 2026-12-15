@@ -16,7 +16,7 @@ pub const Ground = enum { grass, path, sand, wood, wet, shallow };
 // out of her reach to her right, facing her
 pub const Place = union(enum) {
     ground: Ground,
-    thing: sim.objects.Object,
+    thing: sim.entities_objects.Object,
     dummy,
     hazard,
     mob: f32,
@@ -88,7 +88,8 @@ const Dry = struct {
     pub fn set_levels(_: Dry, _: anytype) void {}
     pub fn set_room(_: Dry, _: anytype) void {}
     pub fn play_call(self: Dry, call: anytype) void {
-        if (std.mem.eql(u8, sim.ambience.call_name(call.call), "fox")) self.mixer.play_call(call);
+        const fox = std.mem.eql(u8, sim.audio_ambience.call_name(call.call), "fox");
+        if (fox) self.mixer.play_call(call);
     }
 };
 
@@ -96,7 +97,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     var game = sim.Game.init();
     game.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
-    if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
+    if (clip.answered) while (sim.audio_ambience.fox_answer(game.tick + howl_in) == null) {
         game.tick += 1;
     };
     game.mobs.n = 0;
@@ -105,7 +106,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     if (clip.health) |health| game.vitals.health = health;
     if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = 1;
     place(&game, clip.at);
-    var ctl: sim.Control = .{};
+    var ctl: sim.DevControl = .{};
     var buf: [512]u8 = undefined;
     var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
@@ -114,8 +115,8 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     for ([_][]const u8{ clip.script, "release\nstep " ++ tail }) |part| {
         var lines = std.mem.splitScalar(u8, part, '\n');
         while (lines.next()) |raw| {
-            const line = sim.Control.script_command(raw) orelse continue;
-            const v: sim.Control.View = .{
+            const line = sim.DevControl.script_command(raw) orelse continue;
+            const v: sim.DevControl.View = .{
                 .cam = sim.overworld.camera(sim.view_camera.focus(&game.player, .{}), view),
                 .size = view,
             };
@@ -149,8 +150,10 @@ fn log(game: *const sim.Game, writer: *std.Io.Writer) !void {
     while (entries.next()) |entry| try writer.print("{d} {t} gain={d} pitch={d} pan={d}\n", .{
         game.tick, entry.sound, entry.gain, entry.pitch, entry.pan,
     });
-    for (game.calls.slice()) |call| if (std.mem.eql(u8, sim.ambience.call_name(call.call), "fox"))
+    for (game.calls.slice()) |call| {
+        if (!std.mem.eql(u8, sim.audio_ambience.call_name(call.call), "fox")) continue;
         try writer.print("{d} fox far={d}\n", .{ game.tick, call.far });
+    }
 }
 
 const howl_in = 10;
@@ -174,7 +177,7 @@ fn place(game: *sim.Game, at: Place) void {
             if (thing_kind != kind) continue;
             const tx: usize = @intFromFloat(pos[0] / engine_shaders_layout.tile_px);
             const ty: usize = @intFromFloat(pos[1] / engine_shaders_layout.tile_px);
-            if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
+            if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
@@ -205,7 +208,7 @@ fn place(game: *sim.Game, at: Place) void {
         .hazard => for (world.hazards) |box| {
             const tx: usize = @intFromFloat((box[0] + box[2] / 2) / engine_shaders_layout.tile_px);
             const ty: usize = @intFromFloat((box[1] + box[3] / 2) / engine_shaders_layout.tile_px);
-            if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
+            if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
     }
@@ -214,10 +217,10 @@ fn place(game: *sim.Game, at: Place) void {
 fn stretch(game: *const sim.Game, ground: Ground) [2]usize {
     const world = &sim.overworld.baked;
     var best = [3]usize{ 0, 0, 0 };
-    for (0..sim.grid.h) |ty| {
+    for (0..sim.world_grid.h) |ty| {
         var run: usize = 0;
-        for (0..sim.grid.w) |tx| {
-            const i = ty * sim.grid.w + tx;
+        for (0..sim.world_grid.w) |tx| {
+            const i = ty * sim.world_grid.w + tx;
             const shallow = world.shallow[i];
             const ok = !game.solid[i] and switch (ground) {
                 .shallow => shallow,

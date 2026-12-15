@@ -5,7 +5,7 @@ const synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 pub const voices = 12;
-const audio_pan = @import("engine:audio/pan.zig");
+const panning = @import("engine:audio/panning.zig");
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
 const release_bits = 7;
@@ -211,12 +211,12 @@ pub const Voice = struct {
         v.lp = 0;
 
         const volume: i32 = @intCast(@as(u32, level) * note.level / 255 * v.gain / 255);
-        const shares = audio_pan.sides(v.pan);
+        const shares = panning.sides(v.pan);
         for (&v.dry, shares) |*dry, share| {
-            dry.* = @divTrunc(volume * share * v.dry_share, audio_pan.side);
+            dry.* = @divTrunc(volume * share * v.dry_share, panning.side);
         }
         const wet = volume * (shares[0] + shares[1]) * (256 - v.dry_share);
-        v.send = @divTrunc(wet, 2 * audio_pan.side);
+        v.send = @divTrunc(wet, 2 * panning.side);
     }
 
     // the next note or silence; false when the call and its answers are over
@@ -255,10 +255,10 @@ pub const Voice = struct {
         if (v.answers == 0) return false;
         v.answers -= 1;
         v.mate_turn = !v.mate_turn and specs[v.call].mate != null;
-        const spread: i32 = audio_pan.side / 4;
+        const spread: i32 = panning.side / 4;
         const jitter = @as(i32, @intCast(v.rng.next() % (2 * spread + 1))) - spread;
         const mirrored = -@as(i32, v.pan) + jitter;
-        v.pan = @intCast(std.math.clamp(mirrored, -audio_pan.side, audio_pan.side));
+        v.pan = @intCast(std.math.clamp(mirrored, -panning.side, panning.side));
         v.gap = samples_of(answer_ms[0] + v.rng.next() % (answer_ms[1] - answer_ms[0]));
         v.begin(specs);
         return true;
@@ -385,7 +385,7 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
 
 test "a far call plays duller and wetter" {
     const t = std.testing;
-    const Meter = @import("engine:dev/Meter.zig");
+    const DevMeter = @import("engine:dev/Meter.zig");
     var dry_n: [2 * synth.rate]i32 = @splat(0);
     var send_n: [synth.rate]i32 = @splat(0);
     var dry_f: [2 * synth.rate]i32 = @splat(0);
@@ -404,10 +404,10 @@ test "a far call plays duller and wetter" {
     for ([_][]const i16{ &near, &far }, &brightness) |x, *bright| {
         var root: f64 = 0;
         var f: f64 = 700;
-        while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, synth.rate));
+        while (f < 1400) : (f += 10) root = @max(root, DevMeter.tone_power(x, f, synth.rate));
         var top: f64 = 0;
         f = 3500;
-        while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, synth.rate));
+        while (f < 7000) : (f += 10) top = @max(top, DevMeter.tone_power(x, f, synth.rate));
         bright.* = top / root;
     }
     const near_bright, const far_bright = brightness;
@@ -430,7 +430,7 @@ test "a far call plays duller and wetter" {
 
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
-    const Meter = @import("engine:dev/Meter.zig");
+    const DevMeter = @import("engine:dev/Meter.zig");
     const mate: Call = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
@@ -464,14 +464,18 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
         var m: [synth.rate / 10]i16 = undefined;
         mono(dry[2 * answer_at ..], &m);
         try t.expect(
-            Meter.tone_power(&m, 900, synth.rate) > 10 * Meter.tone_power(&m, 1500, synth.rate),
+            DevMeter.tone_power(
+                &m,
+                900,
+                synth.rate,
+            ) > 10 * DevMeter.tone_power(&m, 1500, synth.rate),
         );
     }
 }
 
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
-    const Meter = @import("engine:dev/Meter.zig");
+    const DevMeter = @import("engine:dev/Meter.zig");
     const bubble: Call = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,
@@ -491,9 +495,17 @@ test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     mono(dry[0..], &early);
     mono(dry[2 * 2 * third ..], &late);
     try t.expect(
-        Meter.tone_power(&early, 6200, synth.rate) > 4 * Meter.tone_power(&early, 8200, synth.rate),
+        DevMeter.tone_power(
+            &early,
+            6200,
+            synth.rate,
+        ) > 4 * DevMeter.tone_power(&early, 8200, synth.rate),
     );
     try t.expect(
-        Meter.tone_power(&late, 8200, synth.rate) > 4 * Meter.tone_power(&late, 6200, synth.rate),
+        DevMeter.tone_power(
+            &late,
+            8200,
+            synth.rate,
+        ) > 4 * DevMeter.tone_power(&late, 6200, synth.rate),
     );
 }

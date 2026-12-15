@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const weather = @import("../../world/weather.zig");
-const Clouds = @import("../../world/Clouds.zig");
+const world_weather = @import("../../world/weather.zig");
+const WorldClouds = @import("../../world/Clouds.zig");
 
 const Control = @import("../Control.zig");
-const scene = @import("../../view/scene.zig");
+const view_scene = @import("../../view/scene.zig");
 const overworld = @import("../../overworld.zig");
 
 pub fn cmd_tp(
@@ -61,7 +61,7 @@ pub fn cmd_weather(
         game.weather_forced = null;
         return "ok";
     }
-    const kind = std.meta.stringToEnum(weather.Kind, name) orelse
+    const kind = std.meta.stringToEnum(world_weather.Kind, name) orelse
         return "err weather clear rain storm fog windy auto";
     const strength = std.fmt.parseFloat(f32, args.next() orelse "1") catch
         return "err bad strength";
@@ -81,7 +81,7 @@ pub fn cmd_cloud(
     _ = command_name;
     _ = view;
     _ = buf;
-    const kind = std.meta.stringToEnum(Clouds.Kind, args.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(WorldClouds.Kind, args.next() orelse "") orelse
         return "err bad cloud kind";
     const tile_x = std.fmt.parseInt(i32, args.next() orelse "", 10) catch return "err bad tx";
     const tile_y = std.fmt.parseInt(i32, args.next() orelse "", 10) catch return "err bad ty";
@@ -108,7 +108,7 @@ pub fn cmd_stress(
         return "err bad sprite count";
     const lights = std.fmt.parseInt(u32, args.next() orelse "0", 10) catch
         return "err bad light count";
-    control.stress = .{ .sprites = sprites, .lights = lights };
+    control.stress_load = .{ .sprites = sprites, .lights = lights };
     return "ok";
 }
 
@@ -128,7 +128,7 @@ pub fn cmd_fx(
     const state_word = args.next() orelse "";
     const on = Control.eql(state_word, "on");
     if (!on and !Control.eql(state_word, "off")) return "err fx needs on or off";
-    inline for (comptime std.meta.fieldNames(scene.Fx)) |name| if (Control.eql(what, name)) {
+    inline for (comptime std.meta.fieldNames(view_scene.Fx)) |name| if (Control.eql(what, name)) {
         @field(control.fx, name) = on;
         return "ok";
     };

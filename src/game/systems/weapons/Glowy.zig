@@ -4,13 +4,13 @@
 const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
 const input_controls = @import("../../input/controls.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const Scene = @import("../Scene.zig");
-const Shots = @import("../../entities/Shots.zig");
+const EntitiesShots = @import("../../entities/Shots.zig");
 const Player = @import("../../Player.zig");
-const particles = @import("../fx/particles.zig");
-const particle_kinds = @import("../../fx/particles/kinds.zig");
+const fx_particles = @import("../fx/particles.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
@@ -62,7 +62,7 @@ cut: Cut = .open,
 flown: f32 = 0,
 
 /// the blade in flight, null while it is in the hand
-pub fn thrown(shots: *const Shots) ?usize {
+pub fn thrown(shots: *const EntitiesShots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
         if (kind == .glowy) break i;
     } else null;
@@ -71,7 +71,7 @@ pub fn thrown(shots: *const Shots) ?usize {
 /// the hand the blade flies home to, in the air as the shot's middle
 pub fn hand(player: *const Player) @Vector(2, f32) {
     const feet = player.feet_middle();
-    return .{ feet[0], feet[1] - Shots.specs.get(.glowy).up };
+    return .{ feet[0], feet[1] - EntitiesShots.specs.get(.glowy).up };
 }
 
 /// the charged heavy throws the blade as its blade would come out; it strikes nothing itself
@@ -86,7 +86,10 @@ pub fn blade(self: *Glowy, scene: Scene, box: ?[4]f32) ?[4]f32 {
     if (lets_go) {
         const ahead = player.dir.ahead();
         const lead: @Vector(2, f32) = @splat(throw_lead);
-        const damage = combat.leveled(player.spec().damage, scene.skilltree.blade_gain(.glowy));
+        const damage = fight_combat.leveled(
+            player.spec().damage,
+            scene.skilltree.blade_gain(.glowy),
+        );
         fight_shots.shoot(scene, .glowy, .player, hand(scene.player) + ahead * lead, ahead, damage);
         self.* = .{};
     }
@@ -95,7 +98,7 @@ pub fn blade(self: *Glowy, scene: Scene, box: ?[4]f32) ?[4]f32 {
 
 /// while the blade flies the hands are bare: a light calls it home, or close to the hand arms
 /// the catch's cut; the heavy, the parry and the spell do nothing, the roll goes on
-pub fn bare(self: *Glowy, scene: Scene, press: combat.Press) combat.Press {
+pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.Press {
     const i = thrown(scene.shots) orelse return press;
     switch (press) {
         .none, .roll => return press,
@@ -126,7 +129,7 @@ pub fn step(self: *Glowy, scene: Scene, blade_box: ?[4]f32) void {
     }
     const to = hand(scene.player) - shots.pos[i];
     const left = std.math.hypot(to[0], to[1]);
-    const next_speed = Shots.speed_at(Shots.specs.get(.glowy), shots.age[i] +| 1);
+    const next_speed = EntitiesShots.speed_at(EntitiesShots.specs.get(.glowy), shots.age[i] +| 1);
     if (left <= next_speed) return self.catch_it(scene, i);
 
     const home = to / @as(@Vector(2, f32), @splat(left));
@@ -179,7 +182,7 @@ fn shed(scene: Scene, box: [4]f32) void {
         const edge = out * @as(@Vector(2, f32), @splat(along));
         const at = [2]f32{ feet[0] + edge[0], feet[1] + edge[1] };
         const height = parts.range(blade_z[0], blade_z[1]);
-        const kind: particle_kinds.Id = kind: {
+        const kind: fx_particles_kinds.Id = kind: {
             if (k < each.glints) break :kind .glint;
             if (k < each.glints + each.flames) break :kind .flame;
             break :kind .ember;
@@ -192,7 +195,7 @@ fn shed(scene: Scene, box: [4]f32) void {
 // the blade turns as it flies; each half turn at speed whooshes past, higher and louder the faster
 fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const shots = scene.shots;
-    const spec = Shots.specs.get(.glowy);
+    const spec = EntitiesShots.specs.get(.glowy);
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
     if (resting and shots.struck[i].count() > 0) return;
     if (scene.skilltree.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
@@ -201,7 +204,7 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
         scene.parts.emit(.flame, ground, spec.up, .{ 0, 0, rise });
     }
 
-    const speed = Shots.speed_at(spec, shots.age[i]);
+    const speed = EntitiesShots.speed_at(spec, shots.age[i]);
     const before = @floor(self.flown / whoosh_px);
     self.flown += speed + idle_px;
     if (speed < whoosh_from or @floor(self.flown / whoosh_px) == before) return;
@@ -247,7 +250,7 @@ fn near_hand(scene: Scene, i: usize) bool {
     var age = shots.age[i];
     for (0..cut_window) |_| {
         age +|= 1;
-        left -= Shots.speed_at(Shots.specs.get(.glowy), age);
+        left -= EntitiesShots.speed_at(EntitiesShots.specs.get(.glowy), age);
         if (left <= 0) return true;
     }
     return false;
@@ -264,7 +267,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     const busy = player.mode == .morph or player.ledge_hop != null or scene.grip.* != null;
     const cuts = cut and player.fighter() == .glowy and !busy;
     scene.play_at(if (cuts) .glowy_catch_cut else .glowy_catch, at);
-    particles.burst_off(
+    fx_particles.burst_off(
         scene.parts,
         .glint,
         hand(scene.player),
@@ -282,7 +285,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
 }
 
 // the player's move begins here, out of the hand's catch: the cut's blade comes out at once
-fn start(scene: Scene, move: combat.Move) void {
+fn start(scene: Scene, move: fight_combat.Move) void {
     const player = scene.player;
     player.set_mode(.attack);
     player.move = move;

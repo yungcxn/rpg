@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 
 const kinds = @import("kinds.zig");
@@ -10,7 +10,7 @@ const types = @import("types.zig");
 const Herd = @import("Herd.zig");
 const grazer = kinds.table.get(.grazer);
 
-const open_field: grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = @splat(false);
 const lawn = kinds.table.get(.grazer).attacks[0];
 
 test "a mob spots the player, beeps, chases, winds up, lunges, then stands open" {

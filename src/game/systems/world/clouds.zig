@@ -1,7 +1,7 @@
 //! the clouds' turn: what breathes, smokes and steams into the air, the wind, what bodies feel
 
 const std = @import("std");
-const Clouds = @import("../../world/Clouds.zig");
+const WorldClouds = @import("../../world/Clouds.zig");
 const Scene = @import("../Scene.zig");
 const engine_particles = @import("engine:particles.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -30,13 +30,13 @@ pub fn step(scene: Scene) void {
     const cover = &overworld.baked.cover;
     const player_at = scene.player.feet_middle();
     const beat = scene.tick % engine_shaders_wind.wind_ticks == 0;
-    var bodies: Clouds.Bodies = .empty;
-    if (Clouds.tile_at(player_at)) |tile| bodies.set(tile);
+    var bodies: WorldClouds.Bodies = .empty;
+    if (WorldClouds.tile_at(player_at)) |tile| bodies.set(tile);
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const feet = mobs.feet(i);
-        if (Clouds.tile_at(feet)) |tile| bodies.set(tile);
+        if (WorldClouds.tile_at(feet)) |tile| bodies.set(tile);
         if (beat and mobs.row(i).senses.nose) clouds.add(cover, .musk, feet, breath);
     }
     if (beat) clouds.add(cover, .scent, player_at, breath);
@@ -88,7 +88,7 @@ pub fn cut(scene: Scene, box: [4]f32) void {
         var x = @floor(box[0] / tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
-            const t = Clouds.tile_at(mid) orelse continue;
+            const t = WorldClouds.tile_at(mid) orelse continue;
             if (overworld.baked.tall[t] == .none) continue;
             scene.clouds.add(&overworld.baked.cover, .chaff, mid, chaff_cut);
             cut_any = true;
@@ -109,7 +109,7 @@ pub fn bang(scene: Scene, i: usize) void {
         while (x <= middle[0] + rule.depth) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
             if (!mobs.in_blast(i, mid)) continue;
-            if (Clouds.tile_at(mid)) |cell| scene.clouds.clear_tile(cell);
+            if (WorldClouds.tile_at(mid)) |cell| scene.clouds.clear_tile(cell);
         }
     }
     const cone = mobs.blasters.cone(i);
@@ -127,6 +127,11 @@ pub fn bang(scene: Scene, i: usize) void {
     }
 }
 
-pub fn puff(cloud_cover: *Clouds, kind: Clouds.Kind, at: @Vector(2, f32), amount: u4) void {
+pub fn puff(
+    cloud_cover: *WorldClouds,
+    kind: WorldClouds.Kind,
+    at: @Vector(2, f32),
+    amount: u4,
+) void {
     cloud_cover.add(&overworld.baked.cover, kind, at, amount);
 }

@@ -3,17 +3,17 @@
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
-const Mobs = @import("../../entities/Mobs.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 const half_tile = engine_shaders_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
-const hits = @import("../fight/hits.zig");
+const fight_hits = @import("../fight/hits.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_tiles_grid = @import("engine:tiles/grid.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 
 const Hedge = @This();
 
@@ -39,7 +39,7 @@ pub const Wall = struct {
     // the wall's age as each bramble rose
     rose: [tiles]u16 = @splat(0),
     age: u16 = ticks,
-    snagged: Mobs.Set = .empty,
+    snagged: EntitiesMobs.Set = .empty,
 
     pub fn stands(self: Wall) bool {
         return self.age < ticks;
@@ -60,7 +60,7 @@ pub fn holding(self: *const Hedge) bool {
 }
 
 /// `solid` with every holding bramble tile set
-pub fn fence(self: *const Hedge, solid: *grid.Tiles.Solid) void {
+pub fn fence(self: *const Hedge, solid: *world_grid.Tiles.Solid) void {
     for (self.walls.items) |wall| {
         if (!wall.holds()) continue;
         var up_tiles = wall.up.iterator(.{});
@@ -71,9 +71,9 @@ pub fn fence(self: *const Hedge, solid: *grid.Tiles.Solid) void {
 /// `solid` as the mobs meet it: while a wall holds, a copy in `out` with its brambles set
 pub fn fenced(
     self: *const Hedge,
-    solid: *const grid.Tiles.Solid,
-    out: *grid.Tiles.Solid,
-) *const grid.Tiles.Solid {
+    solid: *const world_grid.Tiles.Solid,
+    out: *world_grid.Tiles.Solid,
+) *const world_grid.Tiles.Solid {
     if (!self.holding()) return solid;
     out.* = solid.*;
     self.fence(out);
@@ -93,8 +93,8 @@ pub fn raise(self: *Hedge, scene: Scene, box: [4]f32) void {
     for (0..tiles) |k| {
         const side: i32 = @as(i32, @intCast(k)) - 1;
         const tile = [2]i32{ center[0] + across[0] * side, center[1] + across[1] * side };
-        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < grid.w and
-            tile[1] < grid.h;
+        const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < world_grid.w and
+            tile[1] < world_grid.h;
         if (!inside) continue;
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
@@ -152,7 +152,7 @@ fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
     const foot = scene.mobs.foot_y(i);
     scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
-    if (scene.mobs.drain(i, thorn_hp)) return hits.wreck(scene, i);
+    if (scene.mobs.drain(i, thorn_hp)) return fight_hits.wreck(scene, i);
     _ = scene.mobs.stagger(i, from);
 }
 
@@ -194,5 +194,5 @@ fn grown(box: [4]f32) [4]f32 {
 }
 
 fn tile_index(at: [2]u8) usize {
-    return @as(usize, at[1]) * grid.w + at[0];
+    return @as(usize, at[1]) * world_grid.w + at[0];
 }

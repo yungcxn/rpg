@@ -1,18 +1,18 @@
 //! what the air carries near the player: leaves, seed fluff and motes, picked each tick
 
 const std = @import("std");
-const particles = @import("../fx/particles.zig");
+const fx_particles = @import("../fx/particles.zig");
 const weather = @import("weather.zig");
 const engine_particles = @import("engine:particles.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const particle_kinds = @import("../fx/particles/kinds.zig");
+const fx_particles_kinds = @import("../fx/particles/kinds.zig");
 const ground = @import("ground.zig");
 const grid = @import("grid.zig");
 
 // the air leaves this much of the pool to what steps and hits throw
-const room = particles.max - 64;
+const room = fx_particles.max - 64;
 // half the view around the player, and a crown's width more for leaves drifting in
 const view_half = [2]f32{ 160, 90 };
 const crown_reach = [2]f32{ 192, 140 };
@@ -30,7 +30,7 @@ const leaf_sway = 0.05;
 // a crown's middle from its top left: the trunk's column, the trunk's foot row
 const crown_middle = [2]f32{ engine_shaders_layout.tile_px, 3 * engine_shaders_layout.tile_px };
 // leaf colors, late summer going on autumn: lime and sand the most, orange and rust
-const leaf_kinds = [_]particle_kinds.Id{
+const leaf_kinds = [_]fx_particles_kinds.Id{
     .leaf_lime, .leaf_lime,   .leaf_lime,   .leaf_sand, .leaf_sand,
     .leaf_sand, .leaf_orange, .leaf_orange, .leaf_rust, .leaf_rust,
 };
@@ -97,7 +97,7 @@ pub const Land = struct {
     fireflies: []const [2]f32,
 };
 
-pub fn spawn(pool: *particles.Pool, land: Land, now: Now) Crowns {
+pub fn spawn(pool: *fx_particles.Pool, land: Land, now: Now) Crowns {
     const strength = now.weather.gusts();
     pool.gusts = strength;
     const heard = crowns(pool, land, now, strength);
@@ -137,7 +137,7 @@ fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
 const map =
     [2]f32{ grid.w * engine_shaders_layout.tile_px, grid.h * engine_shaders_layout.tile_px };
 
-fn crown_leaf(kind: particle_kinds.Id) bool {
+fn crown_leaf(kind: fx_particles_kinds.Id) bool {
     return switch (kind) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
         else => false,
@@ -147,7 +147,7 @@ fn crown_leaf(kind: particle_kinds.Id) bool {
 // the crowns in reach: heard every tick; on a change of the wind the ones it tips, which
 // shed leaves while the pool has room for them
 fn crowns(
-    pool: *particles.Pool,
+    pool: *fx_particles.Pool,
     land: Land,
     now: Now,
     strength: f32,
@@ -182,7 +182,13 @@ const Walk = struct { now: Now, strength: f32, step: bool, sheds: bool };
 
 // a crown with its top left at `top_left`: heard by how close it is; when the wind tips it,
 // it lets go of a leaf or two
-fn crown(pool: *particles.Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, shape: Crown) void {
+fn crown(
+    pool: *fx_particles.Pool,
+    heard: *Crowns,
+    walk: Walk,
+    top_left: [2]f32,
+    shape: Crown,
+) void {
     const middle = [2]f32{ top_left[0] + crown_middle[0], top_left[1] + crown_middle[1] };
     if (!close_by(middle, walk.now.at, crown_reach)) return;
 
@@ -199,7 +205,7 @@ fn crown(pool: *particles.Pool, heard: *Crowns, walk: Walk, top_left: [2]f32, sh
     if (walk.sheds) shed(pool, walk.now, walk.strength, top_left, shape);
 }
 
-fn shed(pool: *particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape: Crown) void {
+fn shed(pool: *fx_particles.Pool, now: Now, strength: f32, top_left: [2]f32, shape: Crown) void {
     const count: u32 = @intFromFloat(pool.range(shed_least, shed_most * strength));
     for (0..count) |_| {
         const dx = pool.range(shape.x[0], shape.x[1]);
@@ -223,13 +229,13 @@ fn open(land: Land, at: [2]f32) bool {
         land.near[index][@backingInt(ground.Place.forest)] >= open_tiles;
 }
 
-fn in_view(pool: *particles.Pool, center: [2]f32, half: [2]f32) [2]f32 {
+fn in_view(pool: *fx_particles.Pool, center: [2]f32, half: [2]f32) [2]f32 {
     const dx = pool.range(-half[0], half[0]);
     return .{ center[0] + dx, center[1] + pool.range(-half[1], half[1]) };
 }
 
 fn fluff(
-    pool: *particles.Pool,
+    pool: *fx_particles.Pool,
     land: Land,
     now: Now,
     strength: f32,
@@ -246,7 +252,7 @@ fn fluff(
 }
 
 fn specks(
-    pool: *particles.Pool,
+    pool: *fx_particles.Pool,
     land: Land,
     now: Now,
     strength: f32,
@@ -261,7 +267,7 @@ fn specks(
 }
 
 fn streams(
-    pool: *particles.Pool,
+    pool: *fx_particles.Pool,
     land: Land,
     now: Now,
     strength: f32,
@@ -296,7 +302,7 @@ fn streams(
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
 fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {
-    var pool: particles.Pool = .{};
+    var pool: fx_particles.Pool = .{};
     var out: Seen = .{};
     const at =
         [2]f32{ tile[0] * engine_shaders_layout.tile_px, tile[1] * engine_shaders_layout.tile_px };

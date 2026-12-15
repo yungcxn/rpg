@@ -1,17 +1,17 @@
 //! ctl commands that set the player: items, upgrades, cards, hits, statuses, class and form
 
 const std = @import("std");
-const nodes = @import("../../skilltree/nodes.zig");
+const skilltree_nodes = @import("../../skilltree/nodes.zig");
 const Game = @import("../../Game.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
 const Control = @import("../Control.zig");
 const items = @import("../../items.zig");
-const Status = @import("../../entities/Status.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const fight_forms = @import("../../fight/forms.zig");
-const status = @import("../../fight/status.zig");
+const fight_status = @import("../../fight/status.zig");
 
 pub fn cmd_give(
     control: *Control,
@@ -64,7 +64,7 @@ pub fn cmd_node(
     _ = command_name;
     _ = view;
     _ = buf;
-    const node = std.meta.stringToEnum(nodes.Id, args.next() orelse "") orelse
+    const node = std.meta.stringToEnum(skilltree_nodes.Id, args.next() orelse "") orelse
         return "err no such node";
     const off = std.mem.eql(u8, args.next() orelse "", "off");
     game.skilltree.owned.setPresent(node, !off);
@@ -135,12 +135,12 @@ pub fn cmd_status(
     _ = buf;
     const mob = std.fmt.parseInt(usize, args.next() orelse "", 10) catch return "err bad mob";
     if (mob >= game.mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(status.Kind, args.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(fight_status.Kind, args.next() orelse "") orelse
         return "err no such status";
     const count = std.fmt.parseInt(u8, args.next() orelse "1", 10) catch return "err bad count";
-    const carrier = Status.Carrier.mob(mob);
-    const max = Status.max_for(game.mobs.kind[mob], kind);
-    for (0..count) |_| game.statuses.add(carrier, kind, Status.rules.get(kind).ticks, max);
+    const carrier = EntitiesStatus.Carrier.mob(mob);
+    const max = EntitiesStatus.max_for(game.mobs.kind[mob], kind);
+    for (0..count) |_| game.statuses.add(carrier, kind, EntitiesStatus.rules.get(kind).ticks, max);
     return "ok";
 }
 
@@ -156,7 +156,7 @@ pub fn cmd_level(
     _ = command_name;
     _ = view;
     _ = buf;
-    const class = std.meta.stringToEnum(combat.Weapon, args.next() orelse "") orelse
+    const class = std.meta.stringToEnum(fight_combat.Weapon, args.next() orelse "") orelse
         return "err no such class";
     if (Skilltree.twigs.get(class) == null) return "err no levels";
     const level = std.fmt.parseInt(u2, args.next() orelse "", 10) catch return "err bad level";
@@ -177,14 +177,18 @@ pub fn cmd_weapon(
     _ = command_name;
     _ = view;
     _ = buf;
-    const weapon = std.meta.stringToEnum(combat.Weapon, args.next() orelse "") orelse
+    const weapon = std.meta.stringToEnum(fight_combat.Weapon, args.next() orelse "") orelse
         return "err no such class";
     // a class the bag holds comes into the right hand, in the slot of the one in hand
     const inventory = &game.inventory;
     if (@backingInt(weapon) < fight_classes.in_hand) {
         inventory.own(weapon);
         const slots = &inventory.right.slots;
-        const slot = std.mem.indexOfScalar(?combat.Weapon, slots, game.player.weapon) orelse 0;
+        const slot = std.mem.indexOfScalar(
+            ?fight_combat.Weapon,
+            slots,
+            game.player.weapon,
+        ) orelse 0;
         if (!inventory.right.holds(weapon)) inventory.put_right_at(weapon, @intCast(slot));
     }
     game.player.weapon = weapon;

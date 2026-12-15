@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art_ground = @import("../art/ground.zig");
-const art_sheet = @import("../art/base/sheet.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
@@ -153,7 +153,7 @@ test "every placed plant maps back to its tile, nudged at most 2 px" {
 // the lowest tile of a sprite cell `tiles_high` tiles high shows art
 fn drawn(cell_bits: u32, tiles_high: u8) bool {
     const cell: engine_shaders_layout.Cell = @bitCast(cell_bits);
-    return !art_sheet.tile_empty(cell.tx, cell.ty + tiles_high - 1);
+    return !art_base_sheet.tile_empty(cell.tx, cell.ty + tiles_high - 1);
 }
 
 test "every flora cell shows art" {

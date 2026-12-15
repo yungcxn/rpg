@@ -5,17 +5,17 @@
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
-const FightScene = @import("../Scene.zig");
+const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
-const hits = @import("../fight/hits.zig");
+const fight_hits = @import("../fight/hits.zig");
 const fight_burn = @import("../fight/burn.zig");
-const Shots = @import("../../entities/Shots.zig");
-const combat = @import("../../fight/combat.zig");
+const EntitiesShots = @import("../../entities/Shots.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const Dummy = @import("../../entities/Dummy.zig");
+const EntitiesDummy = @import("../../entities/Dummy.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const overworld = @import("../../overworld.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
 
 const bomb_out = 8;
 const gather_every = 4;
@@ -38,15 +38,15 @@ const circle_again = 40;
 pub const Circle = struct {
     on: bool = false,
     turn: u16 = 0,
-    caught: [mob_types.max]u32 = @splat(0),
+    caught: [entities_mobs_types.max]u32 = @splat(0),
     dummy_caught: u32 = 0,
 };
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
-pub fn twin(scene: FightScene) void {
+pub fn twin(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
-    const up = Shots.specs.get(.fire_ball).up;
+    const up = EntitiesShots.specs.get(.fire_ball).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     const angle = std.math.atan2(way[1], way[0]);
     for ([_]f32{ -1, 1 }) |side| {
@@ -61,16 +61,16 @@ pub fn twin(scene: FightScene) void {
 }
 
 /// held past a full charge and let go: the inferno bomb leaves the hands the way they face
-pub fn throw(scene: FightScene) void {
+pub fn throw(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
-    const up = Shots.specs.get(.inferno).up;
+    const up = EntitiesShots.specs.get(.inferno).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     fight_shots.shoot(scene, .inferno, .player, at, way, scene.player.spec().damage);
 }
 
 /// the heavy: the fire circle lit, or put out
-pub fn toggle(circle: *Circle, scene: FightScene) void {
+pub fn toggle(circle: *Circle, scene: Scene) void {
     circle.on = !circle.on;
     const mid = scene.player.feet_middle();
     scene.play_at(if (circle.on) .circle_on else .circle_off, mid[0]);
@@ -100,7 +100,7 @@ fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 /// each tick: the held charge draws embers into the hands and snaps ready when full; the lit
 /// circle turns, draws its mana (out when the scroll leaves the hand or the mana runs dry),
 /// sheds flames and catches what it passes; the bomb in flight burns
-pub fn step(circle: *Circle, scene: FightScene) void {
+pub fn step(circle: *Circle, scene: Scene) void {
     charging(scene);
     trail(scene);
     bounces(scene);
@@ -123,52 +123,52 @@ pub fn step(circle: *Circle, scene: FightScene) void {
         if (!scene.mobs.alive(i) or scene.tick < circle.caught[i]) continue;
         if (!in_ring(mid, scene.mobs.feet(i))) continue;
         circle.caught[i] = scene.tick + circle_again;
-        _ = hits.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
+        _ = fight_hits.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
         fight_burn.ignite(scene, i, 1);
     }
-    const dummy = Dummy.feet(overworld.baked.dummy);
+    const dummy = EntitiesDummy.feet(overworld.baked.dummy);
     if (scene.tick < circle.dummy_caught or !in_ring(mid, dummy)) return;
     circle.dummy_caught = scene.tick + circle_again;
-    hits.hit_dummy(scene, if (dummy[0] < mid[0]) -1 else 1, spec.damage, .graze);
+    fight_hits.hit_dummy(scene, if (dummy[0] < mid[0]) -1 else 1, spec.damage, .graze);
     scene.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
 }
 
 // the fireballs hop along the ground, a puff of embers where they land
-fn bounces(scene: FightScene) void {
+fn bounces(scene: Scene) void {
     const shots = scene.shots;
     for (0..shots.n) |i| {
-        if (shots.kind[i] != .fire_ball or shots.age[i] % Shots.hop_ticks != 0) continue;
+        if (shots.kind[i] != .fire_ball or shots.age[i] % EntitiesShots.hop_ticks != 0) continue;
         const ground: @Vector(2, f32) = .{
             shots.pos[i][0],
-            shots.pos[i][1] + Shots.specs.get(.fire_ball).up,
+            shots.pos[i][1] + EntitiesShots.specs.get(.fire_ball).up,
         };
         scene.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
     }
 }
 
-fn charging(scene: FightScene) void {
+fn charging(scene: Scene) void {
     const player = scene.player;
     const gathering = player.fighter() == .fire and player.mode == .attack and
         player.move == .charge;
     if (!gathering) return;
     const hands = player.hands_ground();
-    if (player.mode_ticks == combat.charge_full) {
+    if (player.mode_ticks == fight_combat.charge_full) {
         scene.parts.burst(.flame, hands, Player.hands_up, 12, 1.4, 1.8);
         scene.play_at(.inferno_ready, hands[0]);
     } else if (player.mode_ticks % gather_every == 0) {
-        const embers: usize = if (player.mode_ticks > combat.charge_full) 3 else 1;
+        const embers: usize = if (player.mode_ticks > fight_combat.charge_full) 3 else 1;
         scene.parts.burst(.ember, hands, Player.hands_up, embers, 0.5, 0.6);
     }
 }
 
 // the bomb burns as it flies: flames licking up off it every tick
-fn trail(scene: FightScene) void {
+fn trail(scene: Scene) void {
     const shots = scene.shots;
     if (scene.tick % 2 == 1) return;
     for (0..shots.n) |i| {
         if (shots.kind[i] != .inferno) continue;
-        const spec = Shots.specs.get(.inferno);
-        const height = spec.up + Shots.lob(shots.age[i], spec.speeds.len);
+        const spec = EntitiesShots.specs.get(.inferno);
+        const height = spec.up + EntitiesShots.lob(shots.age[i], spec.speeds.len);
         const velocity = [3]f32{ scene.parts.range(-0.1, 0.1), 0, scene.parts.range(0.2, 0.5) };
         scene.parts.emit(.flame, .{ shots.pos[i][0], shots.pos[i][1] + spec.up }, height, velocity);
     }

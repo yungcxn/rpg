@@ -3,14 +3,14 @@
 const std = @import("std");
 const text = @import("text.zig");
 const speakers = @import("speakers.zig");
-const Strings = @import("text/Strings.zig");
+const TextStrings = @import("text/Strings.zig");
 
 pub const width = 298;
 pub const rows = 3;
 pub const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
-const interactables = @import("../entities/interactables.zig");
+const entities_interactables = @import("../entities/interactables.zig");
 
 pub const Speech = struct {
     who: []const u8,
@@ -28,7 +28,7 @@ pub const vending_empty = signs_and_people(text.lang).vending;
 pub const signs = signs_of(text.lang);
 
 // whose voice each of the world's texts is read in
-const sign_speakers = std.EnumArray(interactables.Text, *const speakers.Row).init(.{
+const sign_speakers = std.EnumArray(entities_interactables.Text, *const speakers.Row).init(.{
     .east_road = &speakers.sign,
     .live_cable = &speakers.sign,
     .thorns = &speakers.sign,
@@ -37,16 +37,22 @@ const sign_speakers = std.EnumArray(interactables.Text, *const speakers.Row).ini
     .well = &speakers.sign,
 });
 
-/// what each of the world's texts says in a language (interactables.Text names them)
-pub fn signs_of(comptime strings: *const Strings) std.EnumArray(interactables.Text, Speech) {
-    var out: std.EnumArray(interactables.Text, Speech) = undefined;
-    for (std.enums.values(interactables.Text)) |sign| {
+/// what each of the world's texts says in a language (entities_interactables.Text names them)
+pub fn signs_of(comptime strings: *const TextStrings) std.EnumArray(
+    entities_interactables.Text,
+    Speech,
+) {
+    var out: std.EnumArray(entities_interactables.Text, Speech) = undefined;
+    for (std.enums.values(entities_interactables.Text)) |sign| {
         out.set(sign, speech(strings.signs.get(sign), .machine, sign_speakers.get(sign)));
     }
     return out;
 }
 
-fn signs_and_people(comptime strings: *const Strings) struct { princess: Speech, vending: Speech } {
+fn signs_and_people(comptime strings: *const TextStrings) struct {
+    princess: Speech,
+    vending: Speech,
+} {
     return .{
         .princess = speech(strings.replies.get(.princess).get(.human).?, .person, &speakers.person),
         .vending = speech(strings.replies.get(.vending).get(.human).?, .machine, &speakers.machine),
@@ -85,7 +91,7 @@ pub fn type_ticks(page: []const u8, pace: speakers.Pace) u16 {
     return total;
 }
 
-pub fn speech(comptime words: Strings.Said, ink: Voice, speaker: *const speakers.Row) Speech {
+pub fn speech(comptime words: TextStrings.Said, ink: Voice, speaker: *const speakers.Row) Speech {
     const who = words.who;
     const said = words.said;
     @setEvalBranchQuota(1_000_000);

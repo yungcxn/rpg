@@ -6,16 +6,16 @@ const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../Game.zig");
 const overworld = @import("../overworld.zig");
-const Mobs = @import("../entities/Mobs.zig");
-const particles = @import("../fx/particles.zig");
+const EntitiesMobs = @import("../entities/Mobs.zig");
+const fx_particles = @import("../fx/particles.zig");
 const view_camera = @import("../view/camera.zig");
-const text = @import("../ui/text.zig");
-const laps = @import("../systems/laps.zig");
-const collie_drive = @import("../entities/mobs/collie_drive.zig");
-const mob_specials = @import("../entities/mobs/specials.zig");
-const decoy = @import("../entities/mobs/decoy.zig");
-const Reel = @import("../entities/mobs/Reel.zig");
-const Clouds = @import("../world/Clouds.zig");
+const ui_text = @import("../ui/text.zig");
+const systems_laps = @import("../systems/laps.zig");
+const entities_mobs_collie_drive = @import("../entities/mobs/collie_drive.zig");
+const entities_mobs_specials = @import("../entities/mobs/specials.zig");
+const entities_mobs_decoy = @import("../entities/mobs/decoy.zig");
+const EntitiesMobsReel = @import("../entities/mobs/Reel.zig");
+const WorldClouds = @import("../world/Clouds.zig");
 const Player = @import("../Player.zig");
 
 const Box = [4]f32;
@@ -96,7 +96,7 @@ pub fn overlay(
     var canvas: Canvas = .{ .out = out, .cam = cam, .view = view };
     if (layer != .actors) the_world(&canvas, game);
     if (layer != .world) {
-        canvas.rect(Dummy.body(overworld.baked.dummy), hurt);
+        canvas.rect(EntitiesDummy.body(overworld.baked.dummy), hurt);
         for (0..game.shots.n) |i| canvas.bold(game.shots.box(i), striking);
         for (0..game.mobs.n) |i| mob_boxes(&canvas, game, i);
         the_player(&canvas, &game.player, look);
@@ -108,7 +108,7 @@ pub fn overlay(
 fn the_world(canvas: *Canvas, game: *const Game) void {
     const world = &overworld.baked;
     canvas.edges(&game.solid, wall);
-    var under: grid.Tiles.Solid = undefined;
+    var under: world_grid.Tiles.Solid = undefined;
     for (&under, game.solid, world.cover) |*low_tile, solid, cover| low_tile.* = solid and !cover;
     canvas.edges(&under, low);
     canvas.edges(&world.shallow, water);
@@ -117,7 +117,7 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     clouds(canvas, &game.clouds);
     hedges(canvas, &game.runs.hedge);
     for (world.interactable_pos, world.interactable_kind) |pos, kind| {
-        canvas.rect(interactables.foot(kind, pos), reach);
+        canvas.rect(entities_interactables.foot(kind, pos), reach);
     }
     for (world.pickup_pos, 0..) |pos, i| {
         if (!game.progress.taken.isSet(i)) canvas.rect(tile(pos), reach);
@@ -130,21 +130,21 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
 
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
 // in sand, the ticks the wall still stands over its middle
-fn hedges(canvas: *Canvas, hedge: *const Hedge) void {
+fn hedges(canvas: *Canvas, hedge: *const SystemsWeaponsHedge) void {
     for (hedge.walls.items) |hedge_wall| {
         if (!hedge_wall.stands()) continue;
         var up = hedge_wall.up.iterator(.{});
         while (up.next()) |tile_index| {
-            const box = Hedge.tile_box(hedge_wall.at[tile_index]);
+            const box = SystemsWeaponsHedge.tile_box(hedge_wall.at[tile_index]);
             if (hedge_wall.holds()) canvas.bold(box, hazard) else canvas.rect(box, hazard);
         }
         var waiting = hedge_wall.waiting.iterator(.{});
         while (waiting.next()) |tile_index| {
-            canvas.rect(Hedge.tile_box(hedge_wall.at[tile_index]), spots);
+            canvas.rect(SystemsWeaponsHedge.tile_box(hedge_wall.at[tile_index]), spots);
         }
-        const box = Hedge.tile_box(hedge_wall.at[Hedge.tiles / 2]);
+        const box = SystemsWeaponsHedge.tile_box(hedge_wall.at[SystemsWeaponsHedge.tiles / 2]);
         var row: [16]u8 = undefined;
-        const left = Hedge.ticks - hedge_wall.age;
+        const left = SystemsWeaponsHedge.ticks - hedge_wall.age;
         const words = std.fmt.bufPrint(&row, "hedge {d}", .{left}) catch "hedge";
         canvas.label(.{ box[0] + box[2] / 2, box[1] - 2 }, &.{words});
     }
@@ -153,21 +153,24 @@ fn hedges(canvas: *Canvas, hedge: *const Hedge) void {
 // every clouded tile in the color of its thickest kind, scent too (nobody sees it): a plus
 // where the air does something to a body, a dot where it is thinner (the overlay shares the
 // sprite budget: a plus on every tile pushed the corner's lines out)
-fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
+fn clouds(canvas: *Canvas, cloud_field: *const WorldClouds) void {
     for (cloud_field.cells, 0..) |cell, tile_index| {
         if (cell == 0) continue;
-        var thickest: Clouds.Kind = .smoke;
-        for (std.enums.values(Clouds.Kind)) |kind| {
-            if (Clouds.density(cell, kind) > Clouds.density(cell, thickest)) thickest = kind;
+        var thickest: WorldClouds.Kind = .smoke;
+        for (std.enums.values(WorldClouds.Kind)) |kind| {
+            if (WorldClouds.density(
+                cell,
+                kind,
+            ) > WorldClouds.density(cell, thickest)) thickest = kind;
         }
         const mid = [2]f32{
-            @as(f32, @floatFromInt(tile_index % grid.w)) * engine_shaders_layout.tile_px +
+            @as(f32, @floatFromInt(tile_index % world_grid.w)) * engine_shaders_layout.tile_px +
                 engine_shaders_layout.tile_px / 2,
-            @as(f32, @floatFromInt(tile_index / grid.w)) * engine_shaders_layout.tile_px +
+            @as(f32, @floatFromInt(tile_index / world_grid.w)) * engine_shaders_layout.tile_px +
                 engine_shaders_layout.tile_px / 2,
         };
         const color = cloud_colors.get(thickest);
-        const felt = Clouds.density(cell, thickest) >= felt_at.get(thickest);
+        const felt = WorldClouds.density(cell, thickest) >= felt_at.get(thickest);
         if (felt) canvas.plus(mid, color) else canvas.dot(mid, color);
     }
 }
@@ -176,15 +179,15 @@ fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
 // mob's stacks and the share of a hp burning off
 fn scrolls_view(
     canvas: *Canvas,
-    mobs: *const Mobs,
-    statuses: *const Status,
+    mobs: *const EntitiesMobs,
+    statuses: *const EntitiesStatus,
     mob: usize,
     more: *Extra,
 ) void {
-    const carrier = Status.Carrier.mob(mob);
+    const carrier = EntitiesStatus.Carrier.mob(mob);
     const burn = statuses.stacks(carrier, .burn);
     const charge = statuses.stacks(carrier, .charge);
-    if (charge > 0) canvas.circle(mobs.middle(mob), status_charge.reach[charge], zap_ring);
+    if (charge > 0) canvas.circle(mobs.middle(mob), EntitiesStatusCharge.reach[charge], zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,
@@ -194,16 +197,16 @@ fn scrolls_view(
     });
 }
 
-const felt_at = std.EnumArray(Clouds.Kind, u4).init(.{
-    .smoke = Clouds.smoked_at,
-    .dust = Clouds.smoked_at,
-    .mist = Clouds.smoked_at,
-    .chaff = Clouds.chaffed_at,
-    .scent = Clouds.tracked_at,
-    .musk = Clouds.tracked_at,
+const felt_at = std.EnumArray(WorldClouds.Kind, u4).init(.{
+    .smoke = WorldClouds.smoked_at,
+    .dust = WorldClouds.smoked_at,
+    .mist = WorldClouds.smoked_at,
+    .chaff = WorldClouds.chaffed_at,
+    .scent = WorldClouds.tracked_at,
+    .musk = WorldClouds.tracked_at,
 });
 
-const cloud_colors = std.EnumArray(Clouds.Kind, palette.Color).init(.{
+const cloud_colors = std.EnumArray(WorldClouds.Kind, palette.Color).init(.{
     .smoke = .snow,
     .dust = .sand,
     .mist = .sky,
@@ -279,8 +282,8 @@ const Extra = struct {
 // (kb/debug-view.txt, F3 coverage)
 fn kind_view(
     canvas: *Canvas,
-    mobs: *const Mobs,
-    solid: *const grid.Tiles.Solid,
+    mobs: *const EntitiesMobs,
+    solid: *const world_grid.Tiles.Solid,
     heard_at: [2]f32,
     mob: usize,
     more: *Extra,
@@ -298,8 +301,8 @@ fn kind_view(
     }
 }
 
-fn grazer_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
-    const ring = mob_specials.lawn(mobs, mob);
+fn grazer_view(canvas: *Canvas, mobs: *const EntitiesMobs, mob: usize, more: *Extra) void {
+    const ring = entities_mobs_specials.lawn(mobs, mob);
     canvas.circle(ring.center, ring.radius, lawn_ring);
     const herd = &mobs.herd;
     more.add("call {d} scatter {d} {s}", .{
@@ -309,7 +312,7 @@ fn grazer_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) voi
     });
 }
 
-fn crab_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+fn crab_view(canvas: *Canvas, mobs: *const EntitiesMobs, mob: usize, more: *Extra) void {
     const mid = mobs.middle(mob);
     switch (mobs.state[mob]) {
         .roll => {
@@ -326,7 +329,7 @@ fn crab_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void 
     }
 }
 
-fn collie_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+fn collie_view(canvas: *Canvas, mobs: *const EntitiesMobs, mob: usize, more: *Extra) void {
     var members: usize = 0;
     var strays: usize = 0;
     for (mobs.herd.slots.used()) |row| {
@@ -343,8 +346,8 @@ fn collie_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) voi
 
 fn tripod_view(
     canvas: *Canvas,
-    mobs: *const Mobs,
-    solid: *const grid.Tiles.Solid,
+    mobs: *const EntitiesMobs,
+    solid: *const world_grid.Tiles.Solid,
     heard_at: [2]f32,
     mob: usize,
     more: *Extra,
@@ -356,11 +359,11 @@ fn tripod_view(
     more.add("legs {d}", .{tripod.legs});
 }
 
-fn kite_view(mobs: *const Mobs, mob: usize, more: *Extra) void {
+fn kite_view(mobs: *const EntitiesMobs, mob: usize, more: *Extra) void {
     const reel = mobs.reels[mob];
     more.add("reel {d} of {d} {s}", .{
         reel.notch,
-        Reel.notches,
+        EntitiesMobsReel.notches,
         if (reel.in_reach()) "low" else "high",
     });
     more.add("{s} {d} run {d} swaps {d}", .{
@@ -371,11 +374,11 @@ fn kite_view(mobs: *const Mobs, mob: usize, more: *Extra) void {
     });
 }
 
-fn pigeonhole_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+fn pigeonhole_view(canvas: *Canvas, mobs: *const EntitiesMobs, mob: usize, more: *Extra) void {
     const spec = mobs.row(mob).decoy.?;
     const open = mobs.state[mob] == .windup;
     canvas.circle(
-        decoy.mouth(mobs, mob, spec),
+        entities_mobs_decoy.mouth(mobs, mob, spec),
         spec.mouth_px,
         if (open) open_mouth else shut_mouth,
     );
@@ -387,7 +390,12 @@ fn pigeonhole_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra)
     more.add("V {s}", .{mouth});
 }
 
-fn blast_area(canvas: *Canvas, mobs: *const Mobs, mob: usize, blast: mob_kinds.Blast) void {
+fn blast_area(
+    canvas: *Canvas,
+    mobs: *const EntitiesMobs,
+    mob: usize,
+    blast: entities_mobs_kinds.Blast,
+) void {
     const mid = mobs.middle(mob);
     const color: palette.Color = switch (mobs.state[mob]) {
         .down => return if (blast.ring_harm > 0 and mobs.timer[mob] > 0)
@@ -400,13 +408,13 @@ fn blast_area(canvas: *Canvas, mobs: *const Mobs, mob: usize, blast: mob_kinds.B
     const half = std.math.degreesToRadians(blast.cone / 2);
     const dir = mobs.blasters.cone(mob);
     for ([2]f32{ -half, half }) |angle| {
-        const ray = collie_drive.turn(dir, angle);
+        const ray = entities_mobs_collie_drive.turn(dir, angle);
         canvas.line(mid, .{ mid[0] + ray[0] * blast.depth, mid[1] + ray[1] * blast.depth }, color);
     }
     const n = @max(2, @round(2 * half * blast.depth / circle_gap));
     var k: f32 = 0;
     while (k <= n) : (k += 1) {
-        const ray = collie_drive.turn(dir, -half + 2 * half * k / n);
+        const ray = entities_mobs_collie_drive.turn(dir, -half + 2 * half * k / n);
         canvas.dot(.{
             @floor(mid[0] + ray[0] * blast.depth),
             @floor(mid[1] + ray[1] * blast.depth),
@@ -416,17 +424,17 @@ fn blast_area(canvas: *Canvas, mobs: *const Mobs, mob: usize, blast: mob_kinds.B
 
 fn beam_kind(
     canvas: *Canvas,
-    mobs: *const Mobs,
-    solid: *const grid.Tiles.Solid,
+    mobs: *const EntitiesMobs,
+    solid: *const world_grid.Tiles.Solid,
     heard_at: [2]f32,
     mob: usize,
-    beam: mob_kinds.Beam,
+    beam: entities_mobs_kinds.Beam,
 ) void {
     const feet = mobs.feet(mob);
     const target = heard_at;
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
     if (@reduce(.Add, delta * delta) <= beam.range * beam.range) {
-        if (grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
+        if (world_grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
             const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
             canvas.line(feet, at, blocked);
             const len = @max(engine_vecmath.len(delta), 1);
@@ -437,18 +445,22 @@ fn beam_kind(
     switch (mobs.state[mob]) {
         .count, .burst => canvas.plus(mobs.tripods.of(mob).beam, beam_end),
         .chase => {
-            var rated: grid.Sight.Scores = .{};
+            var rated: world_grid.Sight.Scores = .{};
             _ = mobs.plan(mob, target, solid, &overworld.baked.cover, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
-                if (score <= Mobs.Lookout.closing / 2) continue;
-                const middle = Mobs.tile_mid(rated_tile);
+                if (score <= EntitiesMobs.Lookout.closing / 2) continue;
+                const middle = EntitiesMobs.tile_mid(rated_tile);
                 canvas.dot(
                     middle,
-                    if (grid.Sight.clear(&overworld.baked.cover, middle, target)) sees else spots,
+                    if (world_grid.Sight.clear(
+                        &overworld.baked.cover,
+                        middle,
+                        target,
+                    )) sees else spots,
                 );
             }
-            const goal_tile = Mobs.tile_xy(mobs.tripods.of(mob).goal);
-            canvas.rect(tile_around(Mobs.tile_mid(goal_tile)), goal);
+            const goal_tile = EntitiesMobs.tile_xy(mobs.tripods.of(mob).goal);
+            canvas.rect(tile_around(EntitiesMobs.tile_mid(goal_tile)), goal);
             canvas.plus(mobs.lookout(mob, target, &overworld.baked.cover).ahead, ahead);
         },
         else => {},
@@ -513,9 +525,9 @@ fn corner(canvas: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var cost_0: [80]u8 = undefined;
     var cost_1: [80]u8 = undefined;
     var cost_2: [80]u8 = undefined;
-    const costs = laps.rows(&cost_0, &cost_1, &cost_2);
+    const costs = systems_laps.rows(&cost_0, &cost_1, &cost_2);
     for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, line_index| {
-        const width: f32 = @floatFromInt(text.layout.line_px(row));
+        const width: f32 = @floatFromInt(ui_text.layout.line_px(row));
         const y: f32 = @floatFromInt(margin + line_index * art_font.line);
         canvas.write(row, canvas.view[0] - margin - width, y);
     }
@@ -563,8 +575,8 @@ const Canvas = struct {
         const x = at[0] - self.cam[0];
         const y = at[1] - self.cam[1];
         if (!self.shows(x, y, 1, 1)) return;
-        const origin = particles.origin;
-        self.put(x - origin[0], y - origin[1], particles.shape_cell(.dot, color, false));
+        const origin = fx_particles.origin;
+        self.put(x - origin[0], y - origin[1], fx_particles.shape_cell(.dot, color, false));
     }
 
     fn run(self: *Canvas, at: [2]f32, len: f32, down: bool, color: palette.Color) void {
@@ -645,8 +657,12 @@ const Canvas = struct {
         }
     }
 
-    fn edges(self: *Canvas, mask: *const [grid.w * grid.h]bool, color: palette.Color) void {
-        const columns = grid.w;
+    fn edges(
+        self: *Canvas,
+        mask: *const [world_grid.w * world_grid.h]bool,
+        color: palette.Color,
+    ) void {
+        const columns = world_grid.w;
         const first = tile_of(self.cam);
         const last = tile_of(.{ self.cam[0] + self.view[0] - 1, self.cam[1] + self.view[1] - 1 });
         for (first[1]..last[1] + 1) |ty| for (first[0]..last[0] + 1) |tx| {
@@ -660,7 +676,7 @@ const Canvas = struct {
                 false,
                 color,
             );
-            if (ty + 1 < grid.h and !mask[(ty + 1) * columns + tx]) {
+            if (ty + 1 < world_grid.h and !mask[(ty + 1) * columns + tx]) {
                 self.run(.{ x, y + edge }, engine_shaders_layout.tile_px, false, color);
             }
             if (tx > 0 and !mask[ty * columns + tx - 1]) self.run(
@@ -682,7 +698,7 @@ const Canvas = struct {
         const line_h: f32 = art_font.line;
         var y = @round(at[1] - self.cam[1]) - line_h * @as(f32, @floatFromInt(rows.len));
         for (rows) |row| {
-            const width: f32 = @floatFromInt(text.layout.line_px(row));
+            const width: f32 = @floatFromInt(ui_text.layout.line_px(row));
             self.write(row, @round(at[0] - self.cam[0] - width / 2), y);
             y += line_h;
         }
@@ -690,15 +706,15 @@ const Canvas = struct {
 
     fn write(self: *Canvas, words: []const u8, x: f32, y: f32) void {
         if (self.out.len - self.n < words.len) return;
-        const width: f32 = @floatFromInt(text.layout.line_px(words));
+        const width: f32 = @floatFromInt(ui_text.layout.line_px(words));
         if (!self.shows(x, y, width, art_font.line)) return;
-        self.n += lettering.text_at(self.out[self.n..], words, x, y, .{});
+        self.n += view_ui_lettering.text_at(self.out[self.n..], words, x, y, .{});
     }
 };
 
 fn tile_of(pos: [2]f32) [2]usize {
     var out: [2]usize = undefined;
-    const size = [2]f32{ grid.w, grid.h };
+    const size = [2]f32{ world_grid.w, world_grid.h };
     inline for (0..2) |i| {
         out[i] = @intFromFloat(
             std.math.clamp(@floor(pos[i] / engine_shaders_layout.tile_px), 0, size[i] - 1),
@@ -707,26 +723,26 @@ fn tile_of(pos: [2]f32) [2]usize {
     return out;
 }
 
-const controls = @import("../input/controls.zig");
+const input_controls = @import("../input/controls.zig");
 const art_font = @import("../art/font.zig");
-const art_sheet = @import("../art/base/sheet.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const mob_kinds = @import("../entities/mobs/kinds.zig");
-const grid = @import("../world/grid.zig");
+const entities_mobs_kinds = @import("../entities/mobs/kinds.zig");
+const world_grid = @import("../world/grid.zig");
 const View = @import("../View.zig");
-const Dummy = @import("../entities/Dummy.zig");
-const interactables = @import("../entities/interactables.zig");
-const Hedge = @import("../systems/weapons/Hedge.zig");
-const Status = @import("../entities/Status.zig");
-const lettering = @import("../view/ui/lettering.zig");
-const mob_types = @import("../entities/mobs/types.zig");
-const status = @import("../fight/status.zig");
+const EntitiesDummy = @import("../entities/Dummy.zig");
+const entities_interactables = @import("../entities/interactables.zig");
+const SystemsWeaponsHedge = @import("../systems/weapons/Hedge.zig");
+const EntitiesStatus = @import("../entities/Status.zig");
+const view_ui_lettering = @import("../view/ui/lettering.zig");
+const entities_mobs_types = @import("../entities/mobs/types.zig");
+const fight_status = @import("../fight/status.zig");
 const player_look = @import("../player/look.zig");
-const status_charge = @import("../entities/Status/Charge.zig");
-const test_util = @import("../systems/test_util.zig");
+const EntitiesStatusCharge = @import("../entities/Status/Charge.zig");
+const systems_test_util = @import("../systems/test_util.zig");
 
 test "the key turns it on and off, shift cycles the layers only while it is on" {
     const t = std.testing;
@@ -748,12 +764,12 @@ test "the key turns it on and off, shift cycles the layers only while it is on" 
 
 fn covered(list: []const engine_shaders_layout.Sprite, color: palette.Color) [64][64]bool {
     var px: [64][64]bool = @splat(@splat(false));
-    const origin = particles.origin;
+    const origin = fx_particles.origin;
     for (list) |sprite| {
         const x: i32 = @intFromFloat(sprite.x);
         const y: i32 = @intFromFloat(sprite.y);
         const down = sprite.cell == debug_line(color, true);
-        if (sprite.cell == particles.shape_cell(.dot, color, false)) {
+        if (sprite.cell == fx_particles.shape_cell(.dot, color, false)) {
             const origin_x: i32 = @intFromFloat(origin[0]);
             const origin_y: i32 = @intFromFloat(origin[1]);
             mark(&px, x + origin_x, y + origin_y);
@@ -801,8 +817,8 @@ test "culled to the view: nothing drawn that does not show, a full buffer stops 
     try std.testing.expectEqual(buf.len, canvas.n);
 }
 
-fn fight(tick: usize) controls.Actions {
-    var actions: controls.Actions = .empty;
+fn fight(tick: usize) input_controls.Actions {
+    var actions: input_controls.Actions = .empty;
     if (tick % 37 == 0) actions.insert(.attack);
     if (tick % 70 == 20) actions.insert(.parry);
     if (tick % 90 == 60) actions.insert(.roll);
@@ -814,7 +830,10 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     const t = std.testing;
     var drawn = Game.init();
     drawn.teleport(21, 23);
-    var hedge: Hedge.Wall = .{ .age = 0, .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } } };
+    var hedge: SystemsWeaponsHedge.Wall = .{
+        .age = 0,
+        .at = .{ .{ 23, 22 }, .{ 23, 23 }, .{ 23, 24 } },
+    };
     hedge.up.set(0);
     hedge.waiting.set(2);
     drawn.runs.hedge.walls.items[0] = hedge;
@@ -844,7 +863,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
     const view = [2]f32{ 320, 180 };
     const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
     const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
-    const bodies = [_]u32{particles.shape_cell(.dot, hurt, false)};
+    const bodies = [_]u32{fx_particles.shape_cell(.dot, hurt, false)};
     for (std.enums.values(Layer)) |layer| {
         const list = buf[0..overlay(&buf, &game, .{}, cam, view, layer, .{})];
         var seen = [2]bool{ false, false };
@@ -864,20 +883,20 @@ test "the corner lines fit the narrowest view at their longest" {
         "bots 8 of 8, parts 160, wind -2.00",
     };
     for (longest) |line| {
-        try std.testing.expect(text.layout.line_px(line) + 2 * margin <= view_camera.min_view_w);
+        try std.testing.expect(ui_text.layout.line_px(line) + 2 * margin <= view_camera.min_view_w);
     }
 }
 
 test "the cost rows fit the narrowest view and use only glyphs the font has" {
-    laps.laps.avg = @splat(99.9);
-    laps.laps.peak = @splat(99.9);
-    laps.gpu_ms = 99.9;
-    defer laps.laps.reset();
+    systems_laps.laps.avg = @splat(99.9);
+    systems_laps.laps.peak = @splat(99.9);
+    systems_laps.gpu_ms = 99.9;
+    defer systems_laps.laps.reset();
     var cost_0: [80]u8 = undefined;
     var cost_1: [80]u8 = undefined;
     var cost_2: [80]u8 = undefined;
-    for (laps.rows(&cost_0, &cost_1, &cost_2)) |row| {
-        try std.testing.expect(text.layout.line_px(row) + 2 * margin <= view_camera.min_view_w);
+    for (systems_laps.rows(&cost_0, &cost_1, &cost_2)) |row| {
+        try std.testing.expect(ui_text.layout.line_px(row) + 2 * margin <= view_camera.min_view_w);
         for (row) |char| try std.testing.expect(char == ' ' or
             std.mem.indexOfScalar(u8, art_font.chars, char) != null);
     }
@@ -887,16 +906,16 @@ test "every kind in every state, burning and charged, draws its view and changes
     const t = std.testing;
     var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    for (std.enums.values(mob_types.Kind)) |kind| {
+    for (std.enums.values(entities_mobs_types.Kind)) |kind| {
         var game = Game.init_plain();
-        test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
+        systems_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
         const middle = game.mobs.middle(0);
         game.player.place(.{ middle[0] - 8, middle[1] + 24 });
         const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
-        for ([_]status.Kind{ .burn, .charge }) |status_kind| {
-            game.statuses.add(Status.Carrier.mob(0), status_kind, 600, 3);
+        for ([_]fight_status.Kind{ .burn, .charge }) |status_kind| {
+            game.statuses.add(EntitiesStatus.Carrier.mob(0), status_kind, 600, 3);
         }
-        for (std.enums.values(mob_types.State)) |state| {
+        for (std.enums.values(entities_mobs_types.State)) |state| {
             game.mobs.state[0] = state;
             game.mobs.timer[0] = 5;
             const twin = game;
@@ -911,12 +930,12 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
-    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
+    systems_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     game.player.place(game.mobs.middle(0));
     const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
-    const open_dot = particles.shape_cell(.dot, open_mouth, false);
+    const open_dot = fx_particles.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
-    for ([2]mob_types.State{ .patrol, .windup }, &seen) |state, *count| {
+    for ([2]entities_mobs_types.State{ .patrol, .windup }, &seen) |state, *count| {
         game.mobs.state[0] = state;
         count.* = 0;
         for (buf[0..overlay(&buf, &game, .{}, cam, view, .actors, .{})]) |sprite| {
@@ -941,7 +960,10 @@ test "the debug lines: 16 px of one color along the cell's top or left, the rest
             const on = if (down) x == 0 else y == 0;
             const tile_x = @as(usize, at.tx) * engine_shaders_layout.tile_px;
             const px =
-                art_sheet.pixel(tile_x + x, @as(usize, at.ty) * engine_shaders_layout.tile_px + y);
+                art_base_sheet.pixel(
+                    tile_x + x,
+                    @as(usize, at.ty) * engine_shaders_layout.tile_px + y,
+                );
             try std.testing.expectEqual(if (on) color else 0, px);
         };
     };

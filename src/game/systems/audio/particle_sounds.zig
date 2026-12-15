@@ -7,9 +7,9 @@ const EngineRng = @import("engine:Rng.zig");
 const engine_particles = @import("engine:particles.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const Scene = @import("../Scene.zig");
-const kinds = @import("../../fx/particles/kinds.zig");
-const particles = @import("../../fx/particles.zig");
-const sfx = @import("../../audio/sfx.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
+const fx_particles = @import("../../fx/particles.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
 
 const Group = enum { leaf, drip, drop, spark };
@@ -28,7 +28,7 @@ const heard = std.EnumArray(Group, Heard).init(.{
     .spark = .{ .sound = .spark_land, .gain = EngineAudioMixer.full, .odds = 2 },
 });
 
-fn group_of(kind: kinds.Id) ?Group {
+fn group_of(kind: fx_particles_kinds.Id) ?Group {
     return switch (kind) {
         .leaf, .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => .leaf,
         .drip => .drip,
@@ -38,7 +38,7 @@ fn group_of(kind: kinds.Id) ?Group {
     };
 }
 
-pub fn hear(scene: Scene, touches: []const particles.Pool.Touch) void {
+pub fn hear(scene: Scene, touches: []const fx_particles.Pool.Touch) void {
     const ear = scene.player.feet_middle();
     const far: @Vector(2, f32) = @splat(std.math.inf(f32));
     var count = std.EnumArray(Group, u8).initFill(0);
@@ -58,10 +58,10 @@ pub fn hear(scene: Scene, touches: []const particles.Pool.Touch) void {
         const roll = EngineRng.hash(scene.tick, salt + @as(u32, @backingInt(group)));
         if (touched == 0 or roll % group_sound.odds >= touched) continue;
         const offset = nearest.get(group);
-        const near_gain: u16 = sfx.gain_of(engine_vecmath.len(offset));
+        const near_gain: u16 = audio_sfx.gain_of(engine_vecmath.len(offset));
         const gain = near_gain * group_sound.gain / EngineAudioMixer.full;
         if (gain == 0) continue;
         const pitch: i8 = @intCast(@as(i32, @intCast((roll >> 8) % (2 * wander + 1))) - wander);
-        scene.put(group_sound.sound, @intCast(gain), sfx.pan_of(offset[0]), pitch);
+        scene.put(group_sound.sound, @intCast(gain), audio_sfx.pan_of(offset[0]), pitch);
     }
 }

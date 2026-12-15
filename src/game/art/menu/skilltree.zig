@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const sheet = @import("../base/sheet.zig");
+const base_sheet = @import("../base/sheet.zig");
 const atlas = @import("atlas.zig");
 
 pub const base_ty = atlas.tree_rows + atlas.branches * atlas.node_rows;
@@ -84,12 +84,12 @@ pub fn tag_piece(x: f32, y: f32, tile: u8, tiles: u8) engine_shaders_layout.Spri
 }
 
 fn tile_empty(tx: usize, ty: usize) bool {
-    return sheet.menu_tile_empty(tx, ty);
+    return base_sheet.menu_tile_empty(tx, ty);
 }
 
 test "the atlas holds every piece where the layout says" {
     const t = std.testing;
-    const img = sheet.menu;
+    const img = base_sheet.menu;
     try t.expectEqual(@as(u32, 120), img.w);
     try t.expect(img.h >= (base_ty + 12) * 16);
     for (0..atlas.branches) |b| {

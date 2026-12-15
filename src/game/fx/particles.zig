@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const kinds = @import("particles/kinds.zig");
+const particles_kinds = @import("particles/kinds.zig");
 const art_player = @import("../art/player.zig");
 const art_fx = @import("../art/fx.zig");
-const art_sheet = @import("../art/base/sheet.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
 const engine_particles = @import("engine:particles.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -17,7 +17,7 @@ const first_row = 6;
 pub const origin = [2]f32{ 2, 13 };
 
 // shapes 8.. sit right of the first eight, in the same four rows
-pub fn shape_cell(shape: kinds.Shape, color: palette.Color, glow: bool) u32 {
+pub fn shape_cell(shape: particles_kinds.Shape, color: palette.Color, glow: bool) u32 {
     const index: u8 = @backingInt(shape);
     const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
     const cell = engine_sheet_cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
@@ -50,7 +50,7 @@ const aim_far = 5;
 // how a leaf in the air shows through its swing, an eighth of it a pose: a rocking one
 // tilts with the swing, edge on at the turns and mirrored on the way back; a tumbling one
 // turns over twice a swing, its paler back catching the sun half the time
-const Pose = struct { shape: kinds.Shape, flip: bool = false, back: bool = false };
+const Pose = struct { shape: particles_kinds.Shape, flip: bool = false, back: bool = false };
 const rocking = [8]Pose{
     .{ .shape = .leaf },               .{ .shape = .tilt },
     .{ .shape = .edge },               .{ .shape = .tilt, .flip = true },
@@ -77,11 +77,11 @@ fn pose(age: u8, vary: u8) Pose {
     return rocking[(phase +% pose_round) >> pose_bits];
 }
 
-pub const Pool = engine_particles.Pool(kinds.Id, kinds.specs, max);
+pub const Pool = engine_particles.Pool(particles_kinds.Id, particles_kinds.specs, max);
 
 // particle i as a flat sprite on whole art px (its key: the ground y)
 pub fn sprite(pool: *const Pool, i: usize) engine_shaders_layout.Sprite {
-    const spec = kinds.specs.get(pool.kind[i]);
+    const spec = particles_kinds.specs.get(pool.kind[i]);
     const age: f32 = @floatFromInt(pool.age[i]);
     const phase: f32 = @floatFromInt(pool.vary[i]);
     const wobble = if (spec.sway > 0) @sin(age * sway_rate + phase) * spec.sway else 0;
@@ -186,7 +186,7 @@ fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine_shaders_layout.
 }
 
 // the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
-fn streak(velocity: [3]i32) ?kinds.Shape {
+fn streak(velocity: [3]i32) ?particles_kinds.Shape {
     const screen_x = velocity[0];
     const screen_y = velocity[1] - velocity[2];
     const fast: i32 = @round(streak_speed * engine_particles.vel_one);
@@ -260,7 +260,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expect(@as(engine_shaders_layout.Size, @bitCast(shown.size)).flat);
     // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
     // its look (Pool.blade_hit, tested in systems/fx/test_particles.zig)
-    for (std.enums.values(kinds.Id)) |kind| {
+    for (std.enums.values(particles_kinds.Id)) |kind| {
         if (kind == .blade_hit) continue;
         var each: Pool = .{};
         each.emit(kind, .{ 40, 40 }, 2, .{ 1, 1, 1 });
@@ -272,10 +272,10 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
         }
     }
     // a fast spark streaks along its motion
-    try t.expectEqual(kinds.Shape.wide, streak(.{ 512, 0, 0 }).?);
-    try t.expectEqual(kinds.Shape.tall, streak(.{ 0, 0, 512 }).?);
-    try t.expectEqual(kinds.Shape.lash, streak(.{ 384, 0, 384 }).?);
-    try t.expectEqual(@as(?kinds.Shape, null), streak(.{ 50, 0, 50 }));
+    try t.expectEqual(particles_kinds.Shape.wide, streak(.{ 512, 0, 0 }).?);
+    try t.expectEqual(particles_kinds.Shape.tall, streak(.{ 0, 0, 512 }).?);
+    try t.expectEqual(particles_kinds.Shape.lash, streak(.{ 384, 0, 384 }).?);
+    try t.expectEqual(@as(?particles_kinds.Shape, null), streak(.{ 50, 0, 50 }));
 }
 
 test "a poison drop streaks the way it flies on screen, round when slow, mirrored going left" {
@@ -308,7 +308,7 @@ test "a poison drop streaks the way it flies on screen, round when slow, mirrore
 
 test "every shape cell holds its shape, every color in the palette's place" {
     @setEvalBranchQuota(100_000);
-    const pixels = std.enums.EnumArray(kinds.Shape, u8).init(.{
+    const pixels = std.enums.EnumArray(particles_kinds.Shape, u8).init(.{
         .dot = 1,
         .wide = 2,
         .tall = 2,
@@ -322,7 +322,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         .edge = 3,
         .star = 9,
     });
-    for (std.enums.values(kinds.Shape)) |shape| for (1..16) |color_index| {
+    for (std.enums.values(particles_kinds.Shape)) |shape| for (1..16) |color_index| {
         const color: palette.Color = @fromBackingInt(@intCast(color_index));
         const cell: engine_shaders_layout.Cell = @bitCast(shape_cell(shape, color, false));
         const left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
@@ -335,7 +335,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         };
         var count: u8 = 0;
         for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
-            const pixel = art_sheet.pixel(left + x, top + y);
+            const pixel = art_base_sheet.pixel(left + x, top + y);
             if (pixel == 0) continue;
             if (pixel != color_index) try std.testing.expectEqual(second, pixel);
             count += 1;
@@ -343,7 +343,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
         try std.testing.expectEqual(pixels.get(shape), count);
         const ox: usize = @intFromFloat(origin[0]);
         const oy: usize = @intFromFloat(origin[1]);
-        const origin_pixel = art_sheet.pixel(left + ox, top + oy);
+        const origin_pixel = art_base_sheet.pixel(left + ox, top + oy);
         if (shape != .slash) try std.testing.expectEqual(color_index, origin_pixel);
     };
 }

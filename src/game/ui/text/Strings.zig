@@ -1,23 +1,23 @@
 //! every player string of one language; a language file is one value: a missing string fails
 
 const std = @import("std");
-const game_items = @import("../../items.zig");
-const game_cards = @import("../../cards.zig");
-const nodes = @import("../../skilltree/nodes.zig");
-const interactables = @import("../../entities/interactables.zig");
+const items = @import("../../items.zig");
+const cards = @import("../../cards.zig");
+const skilltree_nodes = @import("../../skilltree/nodes.zig");
+const entities_interactables = @import("../../entities/interactables.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const input_controls = @import("../../input/controls.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const hint = @import("../hint.zig");
 
-items: std.EnumArray(game_items.Id, Named),
+item_texts: std.EnumArray(items.Id, Named),
 bag: Bag,
-cards: std.EnumArray(game_cards.Id, Card),
+card_texts: std.EnumArray(cards.Id, Card),
 binder: Binder,
-tree: std.EnumArray(nodes.Id, Named),
+tree: std.EnumArray(skilltree_nodes.Id, Named),
 tree_menu: TreeMenu,
-signs: std.EnumArray(interactables.Text, Said),
+signs: std.EnumArray(entities_interactables.Text, Said),
 // each person's words to the player in a form; null where the human column's words stand
 replies: std.EnumArray(EntitiesOnlooker.Person, std.EnumArray(fight_forms.Id, ?Said)),
 controls: Controls,
@@ -59,16 +59,16 @@ pub const Binder = struct {
     worn: []const u8,
     pocket: []const u8,
     // a card's kind line: the kind capitalised and inside a gold line, then where it holds
-    kinds: std.EnumArray(game_cards.Kind, [2][]const u8),
+    kinds: std.EnumArray(cards.Kind, [2][]const u8),
     gold: []const u8,
-    fields: std.EnumArray(game_cards.Field, []const u8),
-    bounds: std.EnumArray(game_cards.Bound, []const u8),
+    fields: std.EnumArray(cards.Field, []const u8),
+    bounds: std.EnumArray(cards.Bound, []const u8),
     rule_join: []const u8,
 };
 
 pub const TreeMenu = struct {
-    branches: std.EnumArray(nodes.Branch, []const u8),
-    tools: std.EnumArray(nodes.Tool, []const u8),
+    branches: std.EnumArray(skilltree_nodes.Branch, []const u8),
+    tools: std.EnumArray(skilltree_nodes.Tool, []const u8),
     unknown: []const u8,
     // formats: a branch's name, owned and all nodes; the enhancers held
     count: []const u8,

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const art = @import("art");
-const raster_botany = @import("botany.zig");
+const botany = @import("botany.zig");
 const Shot = @import("Shot.zig");
 const materials = @import("materials.zig");
 
@@ -13,7 +13,7 @@ pub const no_part = std.math.maxInt(u16);
 pub const render_stick = 5;
 
 pub const Problem = struct {
-    kind: raster_botany.Kind,
+    kind: botany.Kind,
     frame: usize,
     box: [4]usize,
     px: usize,
@@ -197,7 +197,7 @@ pub fn islands(
     }
 }
 
-pub fn botany(
+pub fn plants(
     gpa: std.mem.Allocator,
     tris: []const Shot.Tri,
     pad: f32,
@@ -209,7 +209,7 @@ pub fn botany(
     const w = seen.w;
     var part_count: usize = 0;
     for (tris) |tri| part_count = @max(part_count, @as(usize, tri.part) + 1);
-    const class_of = try gpa.alloc(raster_botany.Class, part_count);
+    const class_of = try gpa.alloc(botany.Class, part_count);
     defer gpa.free(class_of);
     @memset(class_of, .other);
     var wood_tris: std.ArrayList(Shot.Tri) = .empty;
@@ -225,7 +225,7 @@ pub fn botany(
     }
     if (wood_tris.items.len == 0) return;
 
-    const classes = try gpa.alloc(raster_botany.Class, w * h);
+    const classes = try gpa.alloc(botany.Class, w * h);
     defer gpa.free(classes);
     for (classes, seen.part) |*class, part| {
         class.* = if (part == no_part or part >= part_count) .sky else class_of[part];
@@ -240,10 +240,10 @@ pub fn botany(
         if (classes[at] != .wood) hidden[at] = true;
     }
 
-    var found: std.ArrayList(raster_botany.Found) = .empty;
+    var found: std.ArrayList(botany.Found) = .empty;
     defer found.deinit(gpa);
-    const options: raster_botany.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
-    try raster_botany.check(gpa, classes, w, h, options, &found);
+    const options: botany.Options = .{ .max_stick = render_stick, .hidden_wood = hidden };
+    try botany.check(gpa, classes, w, h, options, &found);
     for (found.items) |problem| {
         try problems.append(gpa, .{
             .kind = problem.kind,

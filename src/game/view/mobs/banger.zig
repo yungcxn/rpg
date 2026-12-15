@@ -1,10 +1,10 @@
 //! the banger as a sprite: its frames by what it does, its lamp and flash
 const timings = @import("../timings.zig");
-const art_banger = @import("../../art/mobs/banger.zig");
+const art_mobs_banger = @import("../../art/mobs/banger.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const art_crab = @import("../../art/mobs/crab.zig");
+const art_mobs_crab = @import("../../art/mobs/crab.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 pub const snow_ticks = 20;
@@ -18,38 +18,44 @@ const kick_ticks = 8;
 const flicker_ticks = 4;
 
 pub const on_feet = timings.feet_cells(
-    &.{ art_banger.turn_down_right, art_banger.turn_right_up },
-    &.{ art_banger.walk, art_banger.hiss, art_banger.bang, art_banger.shove, art_banger.hurt },
+    &.{ art_mobs_banger.turn_down_right, art_mobs_banger.turn_right_up },
+    &.{
+        art_mobs_banger.walk,
+        art_mobs_banger.hiss,
+        art_mobs_banger.bang,
+        art_mobs_banger.shove,
+        art_mobs_banger.hurt,
+    },
 );
 
 pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const timer = mobs.timer[i];
-    const braced = @backingInt(art_banger.Hiss.braced);
-    const vent = @backingInt(art_banger.Bang.vent);
+    const braced = @backingInt(art_mobs_banger.Hiss.braced);
+    const vent = @backingInt(art_mobs_banger.Bang.vent);
     const hissing = mobs.state[i] == .hiss;
     const snow = hissing and timer <= snow_ticks;
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
-        .patrol, .alert, .chase => .{ art_banger.walk.get(dir), tick / timings.walk_ticks },
+        .patrol, .alert, .chase => .{ art_mobs_banger.walk.get(dir), tick / timings.walk_ticks },
         .brace => if (mobs.quiet)
-            .{ art_banger.bang.get(dir), vent }
+            .{ art_mobs_banger.bang.get(dir), vent }
         else
-            .{ art_banger.hiss.get(dir), braced },
+            .{ art_mobs_banger.hiss.get(dir), braced },
         .hiss => .{
-            art_banger.hiss.get(dir),
-            if (snow) @backingInt(art_banger.Hiss.snow) else braced,
+            art_mobs_banger.hiss.get(dir),
+            if (snow) @backingInt(art_mobs_banger.Hiss.snow) else braced,
         },
-        .bang => .{ art_banger.bang.get(dir), @backingInt(art_banger.Bang.bang) },
-        .vent => .{ art_banger.bang.get(dir), vent },
+        .bang => .{ art_mobs_banger.bang.get(dir), @backingInt(art_mobs_banger.Bang.bang) },
+        .vent => .{ art_mobs_banger.bang.get(dir), vent },
         .turn => turn(mobs.row(i).blast.?.turn, timer, dir),
-        .windup => .{ art_banger.shove.get(dir), @backingInt(art_banger.Shove.cock) },
-        .lunge => .{ art_banger.shove.get(dir), @backingInt(art_banger.Shove.kick) },
-        .recover => .{ art_banger.hiss.get(dir), braced },
-        .stagger => .{ art_banger.hurt.get(dir), 0 },
-        .open, .flipped => .{ timings.mirrored(art_banger.topple, dir), tick / kick_ticks },
+        .windup => .{ art_mobs_banger.shove.get(dir), @backingInt(art_mobs_banger.Shove.cock) },
+        .lunge => .{ art_mobs_banger.shove.get(dir), @backingInt(art_mobs_banger.Shove.kick) },
+        .recover => .{ art_mobs_banger.hiss.get(dir), braced },
+        .stagger => .{ art_mobs_banger.hurt.get(dir), 0 },
+        .open, .flipped => .{ timings.mirrored(art_mobs_banger.topple, dir), tick / kick_ticks },
         .down => .{
-            timings.mirrored(art_banger.death, dir),
-            if (timer > 0) tick / flicker_ticks % 2 else art_banger.death.frames - 1,
+            timings.mirrored(art_mobs_banger.death, dir),
+            if (timer > 0) tick / flicker_ticks % 2 else art_mobs_banger.death.frames - 1,
         },
         .gap, .again, .guard, .plant, .count, .burst, .cool, .fold => unreachable,
         .blind, .roll, .fetch, .file => unreachable,
@@ -59,23 +65,26 @@ pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_lay
     const shiver = hissing and !snow and tick / shiver_ticks % 2 == 1;
     const nudge: f32 = if (shiver) 1 else 0;
     const x =
-        pos[0] + mobs.row(i).size / 2 - art_crab.w * engine_shaders_layout.tile_px / 2 + nudge;
+        pos[0] + mobs.row(i).size / 2 - art_mobs_crab.w * engine_shaders_layout.tile_px / 2 + nudge;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
-        engine_sheet_cell.sprite(x, pos[1], cell, art_crab.w, 2),
-        art_banger.feet_up,
+        engine_sheet_cell.sprite(x, pos[1], cell, art_mobs_crab.w, 2),
+        art_mobs_banger.feet_up,
     );
 }
 
 fn turn(ticks: u16, timer: u16, dir: EngineSheetStrip.Dir) struct { EngineSheetStrip, u32 } {
     const step = @min(turn_frames, @as(u32, ticks - timer) * (turn_frames + 1) / ticks);
-    if (step == 0) return .{ art_banger.hiss.get(dir), @backingInt(art_banger.Hiss.braced) };
+    if (step == 0) return .{
+        art_mobs_banger.hiss.get(dir),
+        @backingInt(art_mobs_banger.Hiss.braced),
+    };
     const frame = step - 1;
     return switch (dir) {
-        .down => .{ timings.mirrored(art_banger.turn_down_right, .left), frame },
-        .left => .{ timings.mirrored(art_banger.turn_right_up, .left), frame },
-        .up => .{ art_banger.turn_right_up, turn_frames - 1 - frame },
-        .right => .{ art_banger.turn_down_right, turn_frames - 1 - frame },
+        .down => .{ timings.mirrored(art_mobs_banger.turn_down_right, .left), frame },
+        .left => .{ timings.mirrored(art_mobs_banger.turn_right_up, .left), frame },
+        .up => .{ art_mobs_banger.turn_right_up, turn_frames - 1 - frame },
+        .right => .{ art_mobs_banger.turn_down_right, turn_frames - 1 - frame },
     };
 }
 

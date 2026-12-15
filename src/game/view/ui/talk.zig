@@ -1,7 +1,7 @@
 //! the talk box: a speaker's page typed out on its plate, the arrow when it waits
-const Talk = @import("../../ui/dialogue/Talk.zig");
-const dialogue = @import("../../ui/dialogue.zig");
-const motion = @import("../../ui/motion.zig");
+const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
+const ui_dialogue = @import("../../ui/dialogue.zig");
+const ui_motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const windows = @import("windows.zig");
@@ -13,8 +13,8 @@ const arrow_dx = 6;
 
 pub fn talk_box(
     out: []engine_shaders_layout.Sprite,
-    talk_now: ?Talk,
-    window: *const motion.Window,
+    talk_now: ?UiDialogueTalk,
+    window: *const ui_motion.Window,
     tick: u32,
     view: [2]f32,
 ) usize {
@@ -26,11 +26,11 @@ pub fn talk_box(
 }
 
 /// a talk with its speech given apart, so a test can type out a speech the game has not
-pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
+pub const Shown = struct { talk: UiDialogueTalk, speech: *const ui_dialogue.Speech };
 
 pub fn box(
     out: []engine_shaders_layout.Sprite,
-    window: *const motion.Window,
+    window: *const ui_motion.Window,
     tick: u32,
     view: [2]f32,
     shown: ?Shown,
@@ -48,13 +48,13 @@ pub fn box(
     const text_y = at.y + windows.talk_text_dy;
     if (talk.turning()) |turn_tick| {
         const old = speech.pages[talk.page - 1];
-        const scroll: u8 = if (turn_tick < motion.dip_ticks)
+        const scroll: u8 = if (turn_tick < ui_motion.dip_ticks)
             0
         else
-            (turn_tick - motion.dip_ticks + 1) * motion.scroll_px;
+            (turn_tick - ui_motion.dip_ticks + 1) * ui_motion.scroll_px;
         const style: lettering.Ink = .{ .tick = tick, .scroll = scroll };
         n += lettering.text_at(out[n..], old, text_x, text_y, style);
-        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < motion.dip_ticks));
+        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < ui_motion.dip_ticks));
         return n;
     }
 

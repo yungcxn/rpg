@@ -6,7 +6,7 @@ const Command = @import("Command.zig");
 const art = @import("art");
 const engine_vecmath = @import("engine:vecmath.zig");
 const palette = @import("palette");
-const Shot = @import("raster/Shot.zig");
+const RasterShot = @import("raster/Shot.zig");
 
 const rake_thick = 4;
 
@@ -93,7 +93,11 @@ test "rakespec toward: from the claw tips to the target, bowed toward the middle
     try std.testing.expectApproxEqAbs(@as(f32, 24), arc.glint[1], 1e-4);
 }
 
-fn overlay_mark(frame_marks: []const Shot.Mark, key: []const u8, at: [2]f32) !Shot.Mark {
+fn overlay_mark(
+    frame_marks: []const RasterShot.Mark,
+    key: []const u8,
+    at: [2]f32,
+) !RasterShot.Mark {
     for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, key))
         return .{ .key = key, .x = mark.x + at[0], .y = mark.y + at[1], .ang = mark.ang };
     return error.NoMark;
@@ -153,7 +157,7 @@ fn rake_spec(gpa: std.mem.Allocator, arcs: []const RakeArc) !art.blade.Spec {
         .{ .marks = fade, .parts = .{} },
         .{ .marks = &.{}, .parts = .{} },
     });
-    return .{ .w = art.overlay.px, .h = art.overlay.px, .frames = frames, .edge = 1 };
+    return .{ .w = art.blade_overlay.px, .h = art.blade_overlay.px, .frames = frames, .edge = 1 };
 }
 
 test "rakespec text: the strike's head, the full rakes and glints, the fade" {
@@ -202,7 +206,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const cwd = std.Io.Dir.cwd();
     if (words.len < 5) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    const shot = try Shot.parse(arena, text, words[1]);
+    const shot = try RasterShot.parse(arena, text, words[1]);
     if (shot.marks.len < 3) return error.NeedThreeFrames;
     const len: f32 = @floatCast(try art.cli.float(f64, words[2]));
     const flat: f32 = @floatCast(try art.cli.float(f64, words[3]));
@@ -210,8 +214,8 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const line = lunge or (words.len > 6 and std.mem.eql(u8, words[4], "along"));
     const target: f32 = if (line) @floatCast(try art.cli.float(f64, words[5])) else 0;
     const paws = words[if (line) 6 else 4..];
-    const ox = (@as(f32, art.overlay.px) - @as(f32, @floatFromInt(shot.w))) / 2;
-    const oy = @as(f32, art.overlay.feet) - @as(f32, @floatFromInt(shot.h));
+    const ox = (@as(f32, art.blade_overlay.px) - @as(f32, @floatFromInt(shot.w))) / 2;
+    const oy = @as(f32, art.blade_overlay.feet) - @as(f32, @floatFromInt(shot.h));
     const arcs = try arena.alloc(RakeArc, paws.len);
     for (paws, arcs) |paw_name, *arc| {
         if (!std.mem.startsWith(u8, paw_name, "paw")) return error.Usage;
@@ -225,7 +229,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             .next = .{ next_mark.x, next_mark.y },
             .shoulder = .{ shoulder_mark.x, shoulder_mark.y },
         };
-        const mid: f32 = art.overlay.px / 2;
+        const mid: f32 = art.blade_overlay.px / 2;
         const aim = if (wrist_mark.x > mid) 180 - target else target;
         arc.* = if (line) paw_line(paw, aim, lunge, len, flat, mid) else paw_rake(paw, len, flat);
     }

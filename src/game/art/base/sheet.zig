@@ -5,7 +5,7 @@ const engine_frame = @import("engine:frame.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const blob = @import("blob");
 const palette = @import("palette");
-const art_ink = @import("ink.zig");
+const ink = @import("ink.zig");
 
 const sheet_blob align(@alignOf(u32)) = @embedFile("sheet").*;
 const material_blob align(@alignOf(u32)) = @embedFile("material").*;
@@ -153,9 +153,9 @@ test "the blob reads match the texels views: every menu pixel, every elevation" 
 test "the art_ink blob matches a pixel scan: every tile's box and width, every column top" {
     const tiles_w = colors.w * pixels_per_word / engine_shaders_layout.tile_px;
     const tiles_h = colors.h / engine_shaders_layout.tile_px;
-    comptime std.debug.assert(art_ink.tile_px == engine_shaders_layout.tile_px);
+    comptime std.debug.assert(ink.tile_px == engine_shaders_layout.tile_px);
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
-        var want: art_ink.Tile = .{
+        var want: ink.Tile = .{
             .x0 = engine_shaders_layout.tile_px,
             .x1 = 0,
             .y0 = engine_shaders_layout.tile_px,
@@ -176,13 +176,13 @@ test "the art_ink blob matches a pixel scan: every tile's box and width, every c
             want.y0 = @min(want.y0, yb);
             want.y1 = @max(want.y1, yb + 1);
         };
-        try std.testing.expectEqual(want, art_ink.tile(tx, ty));
+        try std.testing.expectEqual(want, ink.tile(tx, ty));
         for (0..engine_shaders_layout.tile_px) |x| {
             const col = tx * engine_shaders_layout.tile_px + x;
             const top: u8 = for (0..engine_shaders_layout.tile_px) |y| {
                 if (pixel(col, ty * engine_shaders_layout.tile_px + y) != 0) break @intCast(y);
-            } else art_ink.none;
-            try std.testing.expectEqual(top, art_ink.column_top(col, ty));
+            } else ink.none;
+            try std.testing.expectEqual(top, ink.column_top(col, ty));
         }
     };
 }

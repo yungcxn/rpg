@@ -4,9 +4,9 @@ const std = @import("std");
 const fight_shots = @import("../fight/shots.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const Scene = @import("../Scene.zig");
-const Shots = @import("../../entities/Shots.zig");
-const combat = @import("../../fight/combat.zig");
-const particles = @import("../fx/particles.zig");
+const EntitiesShots = @import("../../entities/Shots.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fx_particles = @import("../fx/particles.zig");
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
 /// each crescent in flight sheds its wake
@@ -26,12 +26,12 @@ pub fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
-        const level_y = scene.player.feet_middle()[1] - Shots.specs.get(.moon).up;
+        const level_y = scene.player.feet_middle()[1] - EntitiesShots.specs.get(.moon).up;
         const from: @Vector(2, f32) = .{
             reach[0] + reach[2] / 2,
             if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
         };
-        const damage = combat.leveled(
+        const damage = fight_combat.leveled(
             scene.player.spec().damage,
             scene.skilltree.blade_gain(.moon),
         );
@@ -39,8 +39,9 @@ pub fn leave_mist(scene: Scene, reach: [4]f32) void {
         return;
     }
 
-    const kind: Shots.Kind = if (scene.skilltree.blade_gain(.moon) == 0) .mist_thin else .mist;
-    const up = Shots.specs.get(kind).up;
+    const kind: EntitiesShots.Kind =
+        if (scene.skilltree.blade_gain(.moon) == 0) .mist_thin else .mist;
+    const up = EntitiesShots.specs.get(kind).up;
     const at = @Vector(2, f32){
         reach[0] + reach[2] / 2 + dir[0] * mist_out,
         reach[1] + reach[3] / 2 - up + dir[1] * mist_out,
@@ -48,7 +49,7 @@ pub fn leave_mist(scene: Scene, reach: [4]f32) void {
     scene.shots.spawn(kind, .player, at, dir, 0);
 }
 
-// the late heavy (a chain's finisher) shoots no crescent: not combat.is_heavy
+// the late heavy (a chain's finisher) shoots no crescent: not fight_combat.is_heavy
 fn shoots_crescent(scene: Scene) bool {
     const heavy = switch (scene.player.move) {
         .heavy, .heavy2, .charged => true,
@@ -65,7 +66,7 @@ fn shed_wakes(scene: Scene) void {
     for (0..before) |i| {
         if (shots.kind[i] != .moon or shots.age[i] % wake_every != 0) continue;
         const dir = shots.dir[i];
-        const half_wake: @Vector(2, f32) = @splat(Shots.specs.get(.wake).along / 2);
+        const half_wake: @Vector(2, f32) = @splat(EntitiesShots.specs.get(.wake).along / 2);
         const at = shots.pos[i] - dir * half_wake;
         const struck = shots.struck[i];
         shots.spawn(.wake, .player, at, dir, 0);
@@ -78,7 +79,7 @@ pub fn slam(scene: Scene, reach: [4]f32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();
     const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
-    particles.kick_up_ground(
+    fx_particles.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         at,

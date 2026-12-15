@@ -4,7 +4,7 @@ const std = @import("std");
 const sim = @import("sim");
 
 const all_cards = std.enums.values(sim.cards.Id);
-const slot_inputs = sim.Binder.slots + 1;
+const slot_inputs = sim.CardsBinder.slots + 1;
 const wear_inputs = all_cards.len * slot_inputs * 2;
 const take_inputs = slot_inputs * 2;
 const input_total = wear_inputs + take_inputs + 2 * all_cards.len;
@@ -33,18 +33,18 @@ fn input_at(i: usize) Input {
     return .{ .ready = all_cards[k - all_cards.len] };
 }
 
-fn fail(comptime what: []const u8, was: sim.Binder, input: Input, now: sim.Binder) Fail {
+fn fail(comptime what: []const u8, was: sim.CardsBinder, input: Input, now: sim.CardsBinder) Fail {
     const fmt = "cards invariant: " ++ what ++ "\n  from {any}\n  input {any}\n  to {any}\n";
     std.debug.print(fmt, .{ was.worn, input, now.worn });
     return error.Invariant;
 }
 
-fn worn_at(binder: sim.Binder, card: sim.cards.Id) bool {
+fn worn_at(binder: sim.CardsBinder, card: sim.cards.Id) bool {
     for (binder.worn) |worn_card| if (worn_card == card) return true;
     return false;
 }
 
-fn gold_count(binder: sim.Binder) usize {
+fn gold_count(binder: sim.CardsBinder) usize {
     var n: usize = 0;
     for (binder.worn) |worn_card| if (worn_card) |card| {
         n += @intFromBool(sim.cards.info(card).gold);
@@ -52,7 +52,7 @@ fn gold_count(binder: sim.Binder) usize {
     return n;
 }
 
-fn check_state(was: sim.Binder, input: Input, now: sim.Binder) Fail!void {
+fn check_state(was: sim.CardsBinder, input: Input, now: sim.CardsBinder) Fail!void {
     for (now.worn, 0..) |worn_card, i| if (worn_card) |card| {
         if (!now.owned.contains(card)) return fail("a worn card not owned", was, input, now);
         for (now.worn[i + 1 ..]) |other| {
@@ -67,8 +67,8 @@ fn check_state(was: sim.Binder, input: Input, now: sim.Binder) Fail!void {
     };
 }
 
-fn spec_wear(was: sim.Binder, card: sim.cards.Id, slot: u8, may: bool) sim.Binder.Wear {
-    if (slot >= sim.Binder.slots) return .no_slot;
+fn spec_wear(was: sim.CardsBinder, card: sim.cards.Id, slot: u8, may: bool) sim.CardsBinder.Wear {
+    if (slot >= sim.CardsBinder.slots) return .no_slot;
     if (!was.owned.contains(card)) return .not_owned;
     if (!may) return .not_here;
     if (worn_at(was, card)) return .already;
@@ -78,7 +78,12 @@ fn spec_wear(was: sim.Binder, card: sim.cards.Id, slot: u8, may: bool) sim.Binde
     return .worn;
 }
 
-fn check_step(was: sim.Binder, input: Input, now: sim.Binder, got: ?sim.Binder.Wear) Fail!void {
+fn check_step(
+    was: sim.CardsBinder,
+    input: Input,
+    now: sim.CardsBinder,
+    got: ?sim.CardsBinder.Wear,
+) Fail!void {
     try check_state(was, input, now);
     switch (input) {
         .wear => |wear| {
@@ -94,8 +99,8 @@ fn check_step(was: sim.Binder, input: Input, now: sim.Binder, got: ?sim.Binder.W
         },
         .take_off => |t| {
             var next = was;
-            var want: sim.Binder.Wear = .worn;
-            if (t.slot >= sim.Binder.slots) {
+            var want: sim.CardsBinder.Wear = .worn;
+            if (t.slot >= sim.CardsBinder.slots) {
                 want = .no_slot;
             } else if (!t.may) {
                 want = .not_here;
@@ -119,9 +124,9 @@ fn check_step(was: sim.Binder, input: Input, now: sim.Binder, got: ?sim.Binder.W
     }
 }
 
-fn apply(was: sim.Binder, input: Input) struct { sim.Binder, ?sim.Binder.Wear } {
+fn apply(was: sim.CardsBinder, input: Input) struct { sim.CardsBinder, ?sim.CardsBinder.Wear } {
     var now = was;
-    const got: ?sim.Binder.Wear = switch (input) {
+    const got: ?sim.CardsBinder.Wear = switch (input) {
         .wear => |wear| now.wear(wear.card, wear.slot, wear.may),
         .take_off => |t| now.take_off(t.slot, t.may),
         .fire => |card| blk: {
@@ -136,15 +141,15 @@ fn apply(was: sim.Binder, input: Input) struct { sim.Binder, ?sim.Binder.Wear } 
     return .{ now, got };
 }
 
-const flag_names = @typeInfo(sim.Binder.Context).@"struct".field_names;
+const flag_names = @typeInfo(sim.CardsBinder.Context).@"struct".field_names;
 
 const contexts = blk: {
-    var list: [2 + flag_names.len]sim.Binder.Context = undefined;
+    var list: [2 + flag_names.len]sim.CardsBinder.Context = undefined;
     list[0] = .{};
-    var all: sim.Binder.Context = .{};
+    var all: sim.CardsBinder.Context = .{};
     for (flag_names, 0..) |name, i| {
         @field(all, name) = true;
-        var one: sim.Binder.Context = .{};
+        var one: sim.CardsBinder.Context = .{};
         @field(one, name) = true;
         list[2 + i] = one;
     }
@@ -152,13 +157,13 @@ const contexts = blk: {
     break :blk list;
 };
 
-fn check_minis(binder: sim.Binder) Fail!void {
-    for (contexts) |ctx| for (0..sim.Binder.slots) |slot| {
+fn check_minis(binder: sim.CardsBinder) Fail!void {
+    for (contexts) |ctx| for (0..sim.CardsBinder.slots) |slot| {
         const got = binder.mini_of(@intCast(slot), ctx);
-        const want: sim.Binder.Mini = want: {
+        const want: sim.CardsBinder.Mini = want: {
             const card = binder.worn[slot] orelse break :want .empty;
             if (binder.down.contains(card)) break :want .down;
-            if (sim.Binder.live(card, ctx)) break :want .lit;
+            if (sim.CardsBinder.live(card, ctx)) break :want .lit;
             break :want .dim;
         };
         if (got != want) {
@@ -169,12 +174,12 @@ fn check_minis(binder: sim.Binder) Fail!void {
 
 const Walked = struct { states: usize, transitions: usize, golds: usize, downs: usize };
 
-fn walk(gpa: std.mem.Allocator, owned: sim.Binder.Set) !Walked {
-    var seen: std.AutoHashMapUnmanaged(sim.Binder, void) = .empty;
+fn walk(gpa: std.mem.Allocator, owned: sim.CardsBinder.Set) !Walked {
+    var seen: std.AutoHashMapUnmanaged(sim.CardsBinder, void) = .empty;
     defer seen.deinit(gpa);
-    var queue: std.ArrayList(sim.Binder) = .empty;
+    var queue: std.ArrayList(sim.CardsBinder) = .empty;
     defer queue.deinit(gpa);
-    const start: sim.Binder = .{ .owned = owned };
+    const start: sim.CardsBinder = .{ .owned = owned };
     try seen.put(gpa, start, {});
     try queue.append(gpa, start);
     var out: Walked = .{ .states = 0, .transitions = 0, .golds = 0, .downs = 0 };
@@ -197,15 +202,15 @@ fn walk(gpa: std.mem.Allocator, owned: sim.Binder.Set) !Walked {
     return out;
 }
 
-fn owned_sets() [5]sim.Binder.Set {
-    var even: sim.Binder.Set = .empty;
-    var odd: sim.Binder.Set = .empty;
-    var golds: sim.Binder.Set = .empty;
+fn owned_sets() [5]sim.CardsBinder.Set {
+    var even: sim.CardsBinder.Set = .empty;
+    var odd: sim.CardsBinder.Set = .empty;
+    var golds: sim.CardsBinder.Set = .empty;
     for (all_cards, 0..) |card, i| {
         if (i % 2 == 0) even.insert(card) else odd.insert(card);
         if (sim.cards.info(card).gold) golds.insert(card);
     }
-    return .{ sim.Binder.full(), even, odd, golds, .empty };
+    return .{ sim.CardsBinder.full(), even, odd, golds, .empty };
 }
 
 test "card binder: every reachable state keeps the rules, every step matches the spec" {
@@ -226,7 +231,7 @@ test "card binder: every reachable state keeps the rules, every step matches the
 test "live: every card in all 128 world contexts reads exactly its own flag" {
     var ctx_bits: u7 = 0;
     while (true) : (ctx_bits += 1) {
-        var ctx: sim.Binder.Context = .{};
+        var ctx: sim.CardsBinder.Context = .{};
         inline for (flag_names, 0..) |name, i| {
             @field(ctx, name) = (ctx_bits >> i) & 1 == 1;
         }
@@ -240,18 +245,18 @@ test "live: every card in all 128 world contexts reads exactly its own flag" {
                     inline else => |tag| @field(ctx, @tagName(tag)),
                 },
             };
-            try std.testing.expectEqual(want, sim.Binder.live(card, ctx));
+            try std.testing.expectEqual(want, sim.CardsBinder.live(card, ctx));
         }
         if (ctx_bits == std.math.maxInt(u7)) break;
     }
 }
 
 const MenuKey = struct {
-    cards: sim.Binder,
+    cards: sim.CardsBinder,
     pocket: u8,
     picking: ?sim.cards.Id,
     slot: u8,
-    anim: ?sim.CardsMenu.Anim,
+    anim: ?sim.UiCardsMenu.Anim,
 };
 
 const MenuInput = struct {
@@ -261,7 +266,7 @@ const MenuInput = struct {
     may: bool,
 };
 
-const menu_actions = [_]sim.CardsMenu.Input{
+const menu_actions = [_]sim.UiCardsMenu.Input{
     .{},
     .{ .dir = .{ -1, 0 } },
     .{ .dir = .{ 1, 0 } },
@@ -271,11 +276,11 @@ const menu_actions = [_]sim.CardsMenu.Input{
     .{ .back = true },
 };
 
-fn menu_of(key: MenuKey) sim.CardsMenu {
+fn menu_of(key: MenuKey) sim.UiCardsMenu {
     return .{ .pocket = key.pocket, .picking = key.picking, .slot = key.slot, .anim = key.anim };
 }
 
-fn key_of(cards: sim.Binder, menu: sim.CardsMenu) MenuKey {
+fn key_of(cards: sim.CardsBinder, menu: sim.UiCardsMenu) MenuKey {
     return .{
         .cards = cards,
         .pocket = menu.pocket,
@@ -292,11 +297,11 @@ fn menu_fail(comptime what: []const u8, was: MenuKey, now: MenuKey, may: bool) F
     return error.Invariant;
 }
 
-fn in_the_air(anim: sim.CardsMenu.Anim) bool {
+fn in_the_air(anim: sim.UiCardsMenu.Anim) bool {
     return switch (anim.way) {
-        .wear => anim.t < sim.CardsMenu.lift_ticks + sim.CardsMenu.turn_ticks +
-            sim.CardsMenu.slide_ticks,
-        .off => anim.t < sim.CardsMenu.off_ticks,
+        .wear => anim.t < sim.UiCardsMenu.lift_ticks + sim.UiCardsMenu.turn_ticks +
+            sim.UiCardsMenu.slide_ticks,
+        .off => anim.t < sim.UiCardsMenu.off_ticks,
     };
 }
 
@@ -319,12 +324,12 @@ fn check_places(k: MenuKey) Fail!void {
     }
 }
 
-fn free_slot_of(binder: sim.Binder) ?u8 {
+fn free_slot_of(binder: sim.CardsBinder) ?u8 {
     for (binder.worn, 0..) |worn_card, i| if (worn_card == null) return @intCast(i);
     return null;
 }
 
-fn gold_slot_of(binder: sim.Binder) ?u8 {
+fn gold_slot_of(binder: sim.CardsBinder) ?u8 {
     for (binder.worn, 0..) |worn_card, i| if (worn_card) |card| {
         if (sim.cards.info(card).gold) return @intCast(i);
     };
@@ -354,7 +359,7 @@ fn check_put_on(was: MenuKey, card: sim.cards.Id, now: MenuKey) Fail!void {
     }
 }
 
-fn check_menu_step(was: MenuKey, input: sim.CardsMenu.Input, may: bool, now: MenuKey) Fail!void {
+fn check_menu_step(was: MenuKey, input: sim.UiCardsMenu.Input, may: bool, now: MenuKey) Fail!void {
     try check_places(now);
     try check_state(was.cards, .{ .ready = all_cards[0] }, now.cards);
     if (was.anim) |anim| {
@@ -370,8 +375,8 @@ fn check_menu_step(was: MenuKey, input: sim.CardsMenu.Input, may: bool, now: Men
             return menu_fail("a flight off its timeline", was, now, may);
         }
         var want = was.cards;
-        const landing = sim.CardsMenu.lift_ticks + sim.CardsMenu.turn_ticks +
-            sim.CardsMenu.slide_ticks;
+        const landing = sim.UiCardsMenu.lift_ticks + sim.UiCardsMenu.turn_ticks +
+            sim.UiCardsMenu.slide_ticks;
         if (anim.way == .wear and next == landing) {
             if (want.worn[anim.slot]) |old| want.down.remove(old);
             want.worn[anim.slot] = anim.card;
@@ -383,7 +388,7 @@ fn check_menu_step(was: MenuKey, input: sim.CardsMenu.Input, may: bool, now: Men
     }
     const off_start = blk: {
         if (was.picking != null or !input.confirm) break :blk false;
-        const card = sim.CardsMenu.card_at(was.pocket) orelse break :blk false;
+        const card = sim.UiCardsMenu.card_at(was.pocket) orelse break :blk false;
         break :blk was.cards.owned.contains(card) and worn_at(was.cards, card) and may;
     };
     if (!off_start and !std.meta.eql(was.cards, now.cards)) {
@@ -393,7 +398,7 @@ fn check_menu_step(was: MenuKey, input: sim.CardsMenu.Input, may: bool, now: Men
         return menu_fail("a flight without a confirm", was, now, may);
     }
     if (was.picking == null and input.confirm) {
-        const card = sim.CardsMenu.card_at(was.pocket);
+        const card = sim.UiCardsMenu.card_at(was.pocket);
         const owned = card != null and was.cards.owned.contains(card.?);
         if (owned and worn_at(was.cards, card.?) and may) {
             const slot = was.cards.slot_of(card.?).?;
@@ -434,7 +439,7 @@ fn check_menu_step(was: MenuKey, input: sim.CardsMenu.Input, may: bool, now: Men
 
 const MenuWalked = struct { states: usize, offs: usize, golds_opened: usize };
 
-fn walk_menu(gpa: std.mem.Allocator, owned: sim.Binder.Set) !MenuWalked {
+fn walk_menu(gpa: std.mem.Allocator, owned: sim.CardsBinder.Set) !MenuWalked {
     var seen: std.AutoHashMapUnmanaged(MenuKey, void) = .empty;
     defer seen.deinit(gpa);
     var queue: std.ArrayList(MenuKey) = .empty;
@@ -466,10 +471,10 @@ fn walk_menu(gpa: std.mem.Allocator, owned: sim.Binder.Set) !MenuWalked {
 
 test "card menu: a card is never in two places or lost, belt and binder agree at every tick" {
     const gpa = std.testing.allocator;
-    const sets = [_]sim.Binder.Set{
+    const sets = [_]sim.CardsBinder.Set{
         .initMany(&.{ .slow_soul, .homesick, .short_fuse, .haki }),
         .initMany(&.{ .homesick, .dont_stop, .short_fuse, .slow_soul }),
-        sim.Binder.dev().owned,
+        sim.CardsBinder.dev().owned,
     };
     for (sets, 0..) |owned, which| {
         const walked = try walk_menu(gpa, owned);

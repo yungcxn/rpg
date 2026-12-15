@@ -3,10 +3,10 @@
 const std = @import("std");
 const Scene = @import("../Scene.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const Uses = @import("../../items/Uses.zig");
+const ItemsUses = @import("../../items/Uses.zig");
 const world_uses = @import("../world/uses.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
 
 const Annoy = @This();
 
@@ -14,7 +14,7 @@ const Annoy = @This();
 /// or an annoying mob
 pub const Aim = union(enum) { player, away: @Vector(2, f32), bait, mob: usize };
 
-const max_sources = mob_types.max + 1;
+const max_sources = entities_mobs_types.max + 1;
 const bait_source = std.math.maxInt(u8);
 
 // the sources this tick: where each is, how far it reaches, which mob (or the bait)
@@ -32,7 +32,7 @@ pub fn gather(scene: Scene) Annoy {
         const stacks = scene.statuses.stacks(EntitiesStatus.Carrier.mob(i), .annoying);
         if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
-    const bait = Uses.bait_stacks(scene.uses);
+    const bait = ItemsUses.bait_stacks(scene.uses);
     if (bait > 0) sources.put(scene.uses.bait.at, bait, bait_source);
     return sources;
 }
@@ -105,11 +105,12 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
         const count = rand.uintAtMost(usize, max_sources);
         for (0..count) |k| {
             const at = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
-            const who: u8 = if (rand.boolean()) bait_source else @intCast(k % mob_types.max);
+            const who: u8 =
+                if (rand.boolean()) bait_source else @intCast(k % entities_mobs_types.max);
             sources.put(at, rand.intRangeAtMost(u3, 1, 3), who);
         }
         const from = @Vector(2, f32){ rand.float(f32) * 200, rand.float(f32) * 200 };
-        const asker = rand.uintLessThan(usize, mob_types.max);
+        const asker = rand.uintLessThan(usize, entities_mobs_types.max);
         const got = sources.nearest(from, asker);
         for (0..sources.n) |k| {
             const distance = engine_vecmath.distance(sources.at[k], from);

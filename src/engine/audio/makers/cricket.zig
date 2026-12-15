@@ -4,7 +4,7 @@ const std = @import("std");
 const synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
-const audio_pan = @import("engine:audio/pan.zig");
+const panning = @import("engine:audio/panning.zig");
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -83,7 +83,7 @@ pub const State = struct {
                 if (st.until > 0) continue;
 
                 const volume: i32 = @as(i32, spec.level) * gain;
-                st.gain = audio_pan.gains(volume, pan);
+                st.gain = panning.gains(volume, pan);
                 st.sounding = true;
                 st.syllable = 0;
                 st.at = 0;
@@ -162,9 +162,9 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
 }
 
 test "a cricket chorus is click free, its pace drifts" {
-    const Meter = @import("engine:dev/Meter.zig");
+    const DevMeter = @import("engine:dev/Meter.zig");
     var st: State = .init(7);
-    var meter: Meter = .init(synth.rate, 2);
+    var meter: DevMeter = .init(synth.rate, 2);
     var dry: [2 * synth.block_frames]i32 = undefined;
     var out: [2 * synth.block_frames]i16 = undefined;
     var periods: std.AutoHashMapUnmanaged(i16, void) = .empty;

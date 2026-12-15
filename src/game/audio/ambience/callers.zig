@@ -4,7 +4,7 @@ const std = @import("std");
 const calls = @import("calls.zig");
 const EngineRng = @import("engine:Rng.zig");
 const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
-const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
@@ -145,8 +145,8 @@ pub fn side_of(habitat: Habitat, where: Where, bits: u32) i8 {
     return @intCast(
         std.math.clamp(
             @as(i32, where.forest_pan) + pan_off,
-            -engine_audio_pan.side,
-            engine_audio_pan.side,
+            -engine_audio_panning.side,
+            engine_audio_panning.side,
         ),
     );
 }

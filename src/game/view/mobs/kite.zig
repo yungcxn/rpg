@@ -1,40 +1,40 @@
 //! the kite and its reel: the reel crawling, winding, hauled or stalled; the kite in its gust
 
 const std = @import("std");
-const particles = @import("../../fx/particles.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
-const art_kite = @import("../../art/mobs/kite.zig");
+const art_mobs_kite = @import("../../art/mobs/kite.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const Reel = @import("../../entities/mobs/Reel.zig");
+const EntitiesMobsReel = @import("../../entities/mobs/Reel.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 pub const wind_ticks = 6;
 
 pub const on_feet = timings.feet_cells(
     &.{},
-    &.{ art_kite.crawl, art_kite.wind, art_kite.haul, art_kite.stall },
+    &.{ art_mobs_kite.crawl, art_mobs_kite.wind, art_mobs_kite.haul, art_mobs_kite.stall },
 );
 
 pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
-        .windup, .lunge, .recover => .{ art_kite.wind.get(dir), tick / wind_ticks },
+        .windup, .lunge, .recover => .{ art_mobs_kite.wind.get(dir), tick / wind_ticks },
         .open, .stagger => if (mobs.reels[i].hold == .tangled)
-            .{ art_kite.haul.get(dir), 0 }
+            .{ art_mobs_kite.haul.get(dir), 0 }
         else
-            .{ art_kite.stall.get(dir), 0 },
-        .down => .{ art_kite.stall.get(dir), 0 },
-        else => .{ art_kite.crawl.get(dir), tick / timings.walk_ticks },
+            .{ art_mobs_kite.stall.get(dir), 0 },
+        .down => .{ art_mobs_kite.stall.get(dir), 0 },
+        else => .{ art_mobs_kite.crawl.get(dir), tick / timings.walk_ticks },
     };
     const pos = mobs.pos[i];
-    const x = pos[0] + mobs.row(i).size / 2 - art_kite.w * engine_shaders_layout.tile_px / 2;
+    const x = pos[0] + mobs.row(i).size / 2 - art_mobs_kite.w * engine_shaders_layout.tile_px / 2;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
-        engine_sheet_cell.sprite(x, pos[1], cell, art_kite.w, 2),
-        art_kite.feet_up,
+        engine_sheet_cell.sprite(x, pos[1], cell, art_mobs_kite.w, 2),
+        art_mobs_kite.feet_up,
     );
 }
 
@@ -51,21 +51,24 @@ pub const max_wire_dots = 48;
 pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usize) void {
     const reel = mobs.reels[i];
     if (!mobs.alive(i) or reel.hold == .tangled) return;
-    const phase, const progress = Reel.phase_of(mobs, i);
+    const phase, const progress = EntitiesMobsReel.phase_of(mobs, i);
     const from = mobs.middle(i);
-    const flight = reel.flight(from, Reel.wire_angle(Reel.face_angle(mobs, i), phase, progress));
+    const flight = reel.flight(
+        from,
+        EntitiesMobsReel.wire_angle(EntitiesMobsReel.face_angle(mobs, i), phase, progress),
+    );
     const time: f32 = @floatFromInt(tick);
     const still = reel.hold == .stalled;
     const height = flight.z + if (still) 0 else @sin(time * gust_rate) * gust_bob;
     const frame = if (still) 0 else tick / gust_frame_ticks;
-    const cell = art_kite.gust.cell(frame);
+    const cell = art_mobs_kite.gust.cell(frame);
     const shadow = flight.shadow;
     const top = [2]f32{ shadow[0] - kite_root[0], shadow[1] - height - kite_root[1] };
     const kite = engine_sheet_cell.sprite(top[0], top[1], cell, 2, 2);
     sorted.add_keyed(kite, shadow[1] + height);
 
-    const origin = particles.origin;
-    const shade = particles.shape_cell(.blob, .ink, false);
+    const origin = fx_particles.origin;
+    const shade = fx_particles.shape_cell(.blob, .ink, false);
     const on_ground =
         engine_sheet_cell.sprite(shadow[0] - origin[0], shadow[1] - origin[1], shade, 1, 1);
     sorted.add_ground(engine_sheet_cell.flat(on_ground));
@@ -74,7 +77,7 @@ pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usiz
     const wire = [2]f32{ shadow[0] - wire_from[0], shadow[1] - height - wire_from[1] };
     const len = @sqrt(wire[0] * wire[0] + wire[1] * wire[1]);
     const dots: usize = @min(@as(usize, @intFromFloat(len / wire_gap)), max_wire_dots);
-    const taut = particles.shape_cell(.dot, .snow, false);
+    const taut = fx_particles.shape_cell(.dot, .snow, false);
     for (1..dots) |dot| {
         const share = @as(f32, @floatFromInt(dot)) / @as(f32, @floatFromInt(dots));
         const x = wire_from[0] + wire[0] * share - origin[0];
@@ -84,5 +87,5 @@ pub fn add_flight(sorted: *Sorted, mobs: *const EntitiesMobs, tick: u32, i: usiz
 }
 
 comptime {
-    std.debug.assert(Reel.spread < std.math.pi);
+    std.debug.assert(EntitiesMobsReel.spread < std.math.pi);
 }

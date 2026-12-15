@@ -4,19 +4,19 @@
 // it fades
 const std = @import("std");
 const palette = @import("palette");
-const particles = @import("../../fx/particles.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const Zaps = @import("../../systems/scrolls/Zaps.zig");
+const SystemsScrollsZaps = @import("../../systems/scrolls/Zaps.zig");
 
 pub const most_dots = 300;
-pub const max_sprites = Zaps.max * most_dots;
+pub const max_sprites = SystemsScrollsZaps.max * most_dots;
 // px between the arc's joints, and how far a joint strays off the straight line
 const joint_px = 6;
 const stray = 3;
 const most_joints = 16;
-const lit = [Zaps.ticks]bool{ true, true, false, true, true, false, true, false };
+const lit = [SystemsScrollsZaps.ticks]bool{ true, true, false, true, true, false, true, false };
 const fresh_ticks = 3;
 // drawn over the bodies it joins
 const over_px = 12;
@@ -24,14 +24,14 @@ const branch_px = 4;
 const light_radius = 28;
 const light_color = 0xa8d8ff;
 
-pub fn add(sorted: *Sorted, zaps: *const Zaps) void {
+pub fn add(sorted: *Sorted, zaps: *const SystemsScrollsZaps) void {
     for (zaps.arcs.items) |arc| {
         if (!arc.live() or !lit[arc.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
         const segments = path(arc, &joints);
         const fresh = arc.age < fresh_ticks or (arc.bold and arc.age < 2 * fresh_ticks);
         const color: palette.Color = if (fresh) .snow else .sky;
-        const cell = particles.shape_cell(.dot, color, true);
+        const cell = fx_particles.shape_cell(.dot, color, true);
         const key = @max(arc.from[1], arc.to[1]) + over_px;
         var dots: usize = 0;
         for (joints[0..segments], joints[1 .. segments + 1], 0..) |from, to, segment| {
@@ -62,15 +62,15 @@ fn line(sorted: *Sorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *u
     for (0..steps) |step| {
         if (dots.* == most_dots) return;
         const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
-        const x = @round(from[0] + (to[0] - from[0]) * share) - particles.origin[0];
-        const y = @round(from[1] + (to[1] - from[1]) * share) - particles.origin[1];
+        const x = @round(from[0] + (to[0] - from[0]) * share) - fx_particles.origin[0];
+        const y = @round(from[1] + (to[1] - from[1]) * share) - fx_particles.origin[1];
         sorted.add_keyed(engine_sheet_cell.sprite(x, y, cell, 1, 1), key);
         dots.* += 1;
     }
 }
 
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
-fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
+fn branch(arc: SystemsScrollsZaps.Arc, from: [2]f32) [2]f32 {
     const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
     const len = @max(std.math.hypot(along[0], along[1]), 1);
     const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
@@ -82,14 +82,14 @@ fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(arc: Zaps.Arc) ?engine_shaders_layout.Light {
+pub fn light(arc: SystemsScrollsZaps.Arc) ?engine_shaders_layout.Light {
     if (!arc.live() or arc.age >= fresh_ticks) return null;
     return .{ .x = arc.to[0], .y = arc.to[1], .radius = light_radius, .color = light_color };
 }
 
 // the arc's joints, its ends fixed, the ones between strayed off the line by a hash of its seed
 // and age (a new fork every other tick); the joint count
-fn path(arc: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
+fn path(arc: SystemsScrollsZaps.Arc, out: *[most_joints + 1][2]f32) usize {
     const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
     const len = @max(std.math.hypot(along[0], along[1]), 1);
     const across = [2]f32{ -along[1] / len, along[0] / len };
@@ -113,7 +113,12 @@ fn path(arc: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
 test "an arc's ends sit on the two mobs, its joints stray at most 3 px, it re-forks as it ages" {
     const t = std.testing;
     var joints: [most_joints + 1][2]f32 = undefined;
-    const arc: Zaps.Arc = .{ .from = .{ 100, 100 }, .to = .{ 160, 100 }, .age = 0, .seed = 77 };
+    const arc: SystemsScrollsZaps.Arc = .{
+        .from = .{ 100, 100 },
+        .to = .{ 160, 100 },
+        .age = 0,
+        .seed = 77,
+    };
     const segments = path(arc, &joints);
     try t.expectEqual(@as(usize, 10), segments);
     try t.expectEqual(arc.from, joints[0]);

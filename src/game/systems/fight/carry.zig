@@ -2,10 +2,10 @@
 
 const Scene = @import("../Scene.zig");
 const overworld = @import("../../overworld.zig");
-const interact = @import("../world/interact.zig");
-const particles = @import("../fx/particles.zig");
+const world_interact = @import("../world/interact.zig");
+const fx_particles = @import("../fx/particles.zig");
 const grip = @import("grip.zig");
-const decoy = @import("../../entities/mobs/decoy.zig");
+const entities_mobs_decoy = @import("../../entities/mobs/decoy.zig");
 const recipes = @import("recipes");
 const PlayerCarry = @import("../../player/Carry.zig");
 const items = @import("../../items.zig");
@@ -35,10 +35,10 @@ pub fn step(scene: Scene) void {
 }
 
 pub fn object_in_reach(scene: Scene) ?usize {
-    const ahead = interact.feet_and_reach(scene.player)[1];
+    const ahead = world_interact.feet_and_reach(scene.player)[1];
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
         if (scene.progress.gone.isSet(i) or !kind.liftable()) continue;
-        if (interact.in_tile(ahead, spot)) return i;
+        if (world_interact.in_tile(ahead, spot)) return i;
     }
     return null;
 }
@@ -53,10 +53,10 @@ pub fn throw(scene: Scene) void {
     const i = scene.carrying.held.?;
     scene.carrying.held = null;
     scene.carrying.hold = .{ .throw = PlayerCarry.throw_ticks };
-    const at = interact.feet_and_reach(scene.player);
+    const at = world_interact.feet_and_reach(scene.player);
     const dir = @Vector(2, f32){
-        (at[1][0] - at[0][0]) / interact.talk_reach_px,
-        (at[1][1] - at[0][1]) / interact.talk_reach_px,
+        (at[1][0] - at[0][0]) / world_interact.talk_reach_px,
+        (at[1][1] - at[0][1]) / world_interact.talk_reach_px,
     };
     scene.carrying.shot = .{
         .obj = i,
@@ -87,7 +87,12 @@ fn step_shot(scene: Scene) void {
     shot.z += shot.vz;
     shot.vz -= throw_gravity;
     const from = scene.player.feet_middle();
-    for (0..scene.mobs.n) |mob| if (decoy.catches(scene.mobs, mob, shot.pos, from) != null) {
+    for (0..scene.mobs.n) |mob| if (entities_mobs_decoy.catches(
+        scene.mobs,
+        mob,
+        shot.pos,
+        from,
+    ) != null) {
         scene.play_at(.pigeon_catch, shot.pos[0]);
         scene.carrying.shot = null;
         return;
@@ -111,16 +116,16 @@ pub fn spawn_drop(scene: Scene, at: @Vector(2, f32), item: items.Id) void {
 pub fn cut_bush(scene: Scene, i: usize) void {
     const spot = overworld.baked.obj_pos[i];
     remove_object(scene, i);
-    particles.bush_bits(scene.parts, spot);
+    fx_particles.bush_bits(scene.parts, spot);
     scene.hit_cue(.rustle, scene.kit().hit.get(.bush), 0);
     if (i % apple_every_bush == 0) spawn_drop(scene, spot, .apple);
 }
 
 pub fn cut_bush_ahead(scene: Scene) void {
-    const ahead = interact.feet_and_reach(scene.player)[1];
+    const ahead = world_interact.feet_and_reach(scene.player)[1];
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
         const passed = kind != .bush or scene.progress.gone.isSet(i) or
-            !interact.in_tile(ahead, spot);
+            !world_interact.in_tile(ahead, spot);
         if (passed) continue;
         cut_bush(scene, i);
     }

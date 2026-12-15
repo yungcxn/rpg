@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const reactions = @import("../../ui/dialogue/reactions.zig");
+const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
 const onlooker = @import("onlooker.zig");
@@ -24,7 +24,10 @@ test "talk: the princess says the table's line for the form, the apple comes onc
         game.player.form = form;
         try t.expect(interact.can_talk(&game.player));
         game.step(test_util.press(.interact));
-        try t.expectEqual(&reactions.reaction(.princess, form).says, game.talk.?.speech());
+        try t.expectEqual(
+            &ui_dialogue_reactions.reaction(.princess, form).says,
+            game.talk.?.speech(),
+        );
         game.talk = null;
         game.step(.empty);
     }
@@ -45,7 +48,7 @@ test "stance: near in the form she steps back, startles and turns as the table s
         try t.expectEqual(@as(u8, 0), game.princess.back);
         beside_princess(&game);
         game.step(.empty);
-        const stance = reactions.stance(.princess, form);
+        const stance = ui_dialogue_reactions.stance(.princess, form);
         try t.expectEqual(stance.flinch, game.princess.flinch > 0);
         for (0..20) |_| game.step(.empty);
         try t.expectEqual(stance.back_px, game.princess.back);
@@ -63,7 +66,7 @@ test "sounds: a gasp on her startle, the swish and a foot on her step back, a fo
     try t.expectEqual(.grass, overworld.baked.surface[feet_tile]);
     for (std.enums.values(fight_forms.Id)) |form| {
         game.player.form = form;
-        const stance = reactions.stance(.princess, form);
+        const stance = ui_dialogue_reactions.stance(.princess, form);
         const far = .{ overworld.baked.princess[0] + 6 * 16, overworld.baked.princess[1] };
         game.player.pos = far;
         for (0..30) |_| game.step(.empty);

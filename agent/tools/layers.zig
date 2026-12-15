@@ -12,6 +12,13 @@ const roots = [_][]const u8{ root, "tools", "tests", "agent/tools" };
 const engine_dir = "src/engine/";
 const engine_prefix = "engine:";
 const cycle_roots = [_][]const u8{ game, engine_dir };
+// build.zig's module roots beside their folder: they name its files from inside it (art.Grid)
+const folder_roots = [_][]const u8{
+    "tools/art.zig",
+    "tools/image.zig",
+    "tools/listen.zig",
+    "src/game/audio/recipes.zig",
+};
 const allow_path = "agent/tools/layers/allow.txt";
 const usage = "usage: zig run agent/tools/layers.zig [-- --lower]\n" ++
     "--lower: writes the allow-list counts down to the hits left (never up)\n";
@@ -230,10 +237,14 @@ fn misnamed(arena: std.mem.Allocator, path: []const u8, code: []const u8) !?[]co
     const target = (try import_target(arena, dir, imported)).?;
     // outside the engine an engine file is named from src: engine_sheet_cell
     const in_engine = std.mem.startsWith(u8, path, engine_dir);
-    const importer = if (std.mem.startsWith(u8, imported, engine_prefix) and !in_engine)
-        root ++ "/x.zig"
-    else
-        path;
+    const folder_root = for (folder_roots) |module_root| {
+        if (std.mem.eql(u8, path, module_root)) break true;
+    } else false;
+    var importer = path;
+    if (folder_root) {
+        importer = try std.mem.concat(arena, u8, &.{ path[0 .. path.len - ".zig".len], "/x.zig" });
+    }
+    if (std.mem.startsWith(u8, imported, engine_prefix) and !in_engine) importer = root ++ "/x.zig";
     const want = try path_name(arena, importer, target);
     if (std.mem.eql(u8, name, want)) return null;
     return try std.fmt.allocPrint(arena, "{s} imports {s}: name it {s} (kb/design/dev.txt " ++
@@ -670,6 +681,9 @@ test "import names: the path below the folder importer and file share" {
     const game_import = "    pub const Game = @import(\"Game.zig\");";
     try std.testing.expect(try misnamed(arena, "src/game/view/mobs.zig", crab) != null);
     try std.testing.expect(try misnamed(arena, "src/game/x.zig", game_import) == null);
+    const grid = "pub const Grid = @import(\"art/Grid.zig\");";
+    try std.testing.expect(try misnamed(arena, "tools/art.zig", grid) == null);
+    try std.testing.expect(try misnamed(arena, "tools/derive.zig", grid) != null);
 }
 
 test "ratchet: over the list fails with its hits, under it asks to lower, lower never raises" {

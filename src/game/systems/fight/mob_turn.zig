@@ -1,31 +1,31 @@
 //! the mobs' turn: their sounds, steam, bangs and tripod beams over the game state
 
 const std = @import("std");
-const sfx = @import("../../audio/sfx.zig");
-const Mobs = @import("../../entities/Mobs.zig");
-const mob_cues = @import("../../entities/mobs/cues.zig");
-const tripod = @import("../../entities/mobs/tripod.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
+const entities_mobs_cues = @import("../../entities/mobs/cues.zig");
+const entities_mobs_tripod = @import("../../entities/mobs/tripod.zig");
 const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
-const particles = @import("../fx/particles.zig");
+const fx_particles = @import("../fx/particles.zig");
 const grip = @import("grip.zig");
 const cards_worn = @import("../cards/worn.zig");
-const mob_specials = @import("../../entities/mobs/specials.zig");
+const entities_mobs_specials = @import("../../entities/mobs/specials.zig");
 const hits = @import("hits.zig");
 const Annoy = @import("Annoy.zig");
-const Uses = @import("../../items/Uses.zig");
+const ItemsUses = @import("../../items/Uses.zig");
 const world_uses = @import("../world/uses.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const grid = @import("../../world/grid.zig");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
+const world_grid = @import("../../world/grid.zig");
+const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
-const Reel = @import("../../entities/mobs/Reel.zig");
-const clouds = @import("../world/clouds.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
+const EntitiesMobsReel = @import("../../entities/mobs/Reel.zig");
+const world_clouds = @import("../world/clouds.zig");
 const recipes = @import("recipes");
 
 // the tick rolls' salts, a mob or a step apart below the next
@@ -38,7 +38,7 @@ pub const banger_mouth_z: f32 = 20;
 pub const banger_dust_speed: f32 = 4.5;
 const banger_front_rings = 3;
 const banger_front_rays = 5;
-pub const banger_blast = mob_kinds.table.get(.banger).blast.?;
+pub const banger_blast = entities_mobs_kinds.table.get(.banger).blast.?;
 const tripod_dust_px = 16;
 const tripod_chest = 12;
 const roll_dust_ticks = 3;
@@ -46,18 +46,22 @@ const roll_glint_ticks = 6;
 const blind_spark_ticks = 12;
 pub const lamp_z: f32 = 10;
 const stray_dots = 12;
-const crab_roll = mob_kinds.table.get(.crab).freewheel.?;
+const crab_roll = entities_mobs_kinds.table.get(.crab).freewheel.?;
 
 /// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land;
 /// `solid` the walls as the mobs meet them (weapons/Hedge.zig fenced)
-pub fn step(scene: Scene, solid: *const grid.Tiles.Solid) void {
+pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
     scene.mobs.track(player_at);
     const view =
         @Vector(2, f32){ engine_shaders_layout.max_view[0], engine_shaders_layout.max_view[1] };
-    scene.mobs.band = .of_view(overworld.camera(player_at, view), view, mob_types.band_padding_px);
+    scene.mobs.band = .of_view(
+        overworld.camera(player_at, view),
+        view,
+        entities_mobs_types.band_padding_px,
+    );
     const cover = &overworld.baked.cover;
     const annoy = Annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
@@ -90,14 +94,20 @@ pub fn step(scene: Scene, solid: *const grid.Tiles.Solid) void {
 }
 
 // mob i's sound this tick, fading with distance unless its kind rings at full; a bang's blast
-fn voice(scene: Scene, i: usize, event: ?mob_types.Event, player_at: @Vector(2, f32)) void {
-    if (mob_cues.mob_sound(scene.mobs, i, event, scene.tick + 1)) |heard| {
+fn voice(
+    scene: Scene,
+    i: usize,
+    event: ?entities_mobs_types.Event,
+    player_at: @Vector(2, f32),
+) void {
+    if (entities_mobs_cues.mob_sound(scene.mobs, i, event, scene.tick + 1)) |heard| {
         const middle = scene.mobs.middle(i);
         const offset = middle - player_at;
         const falls = scene.mobs.row(i).sound_falls_off;
-        const gain = if (falls) sfx.gain_of(engine_vecmath.len(offset)) else EngineAudioMixer.full;
+        const gain =
+            if (falls) audio_sfx.gain_of(engine_vecmath.len(offset)) else EngineAudioMixer.full;
         if (gain > 0) {
-            scene.sounds.put(heard.sound, gain, sfx.pan_of(offset[0]), heard.pitch);
+            scene.sounds.put(heard.sound, gain, audio_sfx.pan_of(offset[0]), heard.pitch);
         }
         if (event) |fired| if (fired == .bang or fired == .ring) blast(scene, i, fired == .ring);
     }
@@ -110,7 +120,7 @@ fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, f32)) bool {
         if (!hurt.open(scene)) return true;
         hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i));
         const recover = scene.mobs.row(i).guard.?.then.recover;
-        mob_specials.rolled_into(scene.mobs, i, recover);
+        entities_mobs_specials.rolled_into(scene.mobs, i, recover);
         return true;
     }
     if (scene.mobs.state[i] == .bang and scene.mobs.in_blast(i, player_at)) {
@@ -135,7 +145,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         },
         .bait => {
             const uses = scene.uses;
-            if (!meets(scene, i, uses.bait.at, Uses.bait_box(uses))) return;
+            if (!meets(scene, i, uses.bait.at, ItemsUses.bait_box(uses))) return;
             world_uses.swatted(scene);
             scene.mobs.landed(i);
             return;
@@ -196,7 +206,7 @@ const huff_over = 2;
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
 fn meets(scene: Scene, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
-    if (scene.mobs.kind[i] == .kite) return Reel.sweeps(scene.mobs, i, at);
+    if (scene.mobs.kind[i] == .kite) return EntitiesMobsReel.sweeps(scene.mobs, i, at);
     return engine_vecmath.overlaps(scene.mobs.strike_box(i), box);
 }
 
@@ -245,7 +255,7 @@ fn burn(scene: Scene) void {
 
 const crackle_every = 12;
 
-pub fn special_effects(scene: Scene, i: usize, event: ?mob_types.Event) void {
+pub fn special_effects(scene: Scene, i: usize, event: ?entities_mobs_types.Event) void {
     const mobs = scene.mobs;
     const middle = mobs.middle(i);
     const foot = mobs.foot_y(i);
@@ -267,11 +277,12 @@ pub fn special_effects(scene: Scene, i: usize, event: ?mob_types.Event) void {
             parts.emit(.glint, .{ middle[0], foot }, 8, .{ 0, 0, 0 });
         }
     }
-    if (mobs.kind[i] == .collie and scene.tick % mob_specials.stray_dot_ticks == 0) {
+    if (mobs.kind[i] == .collie and scene.tick % entities_mobs_specials.stray_dot_ticks == 0) {
         if (mobs.herd.nearest_stray(mobs, i) == null) return;
-        const ring = mob_kinds.table.get(.grazer).lawn.?.herd_px;
-        const home = mob_specials.home_middle(mobs, i);
-        const dot: f32 = @floatFromInt(scene.tick / mob_specials.stray_dot_ticks % stray_dots);
+        const ring = entities_mobs_kinds.table.get(.grazer).lawn.?.herd_px;
+        const home = entities_mobs_specials.home_middle(mobs, i);
+        const dot: f32 =
+            @floatFromInt(scene.tick / entities_mobs_specials.stray_dot_ticks % stray_dots);
         const angle = dot * std.math.tau / stray_dots;
         const at = @Vector(2, f32){ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
         parts.emit(.speck, at, 1, .{ 0, 0, 0 });
@@ -282,17 +293,17 @@ pub fn bumped(scene: Scene, i: usize, partner: bool) void {
     const mobs = scene.mobs;
     const middle = mobs.middle(i);
     const foot = mobs.foot_y(i);
-    particles.spark_off(scene.parts, middle, foot, middle, 6);
+    fx_particles.spark_off(scene.parts, middle, foot, middle, 6);
     scene.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, 6, 1.0, 0.3);
     scene.juice.shake = hits.shake_ticks;
-    if (mobs.state[i] == .down) particles.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
-    if (!partner or mobs.bump[i] == Mobs.no_bump) return;
+    if (mobs.state[i] == .down) fx_particles.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
+    if (!partner or mobs.bump[i] == EntitiesMobs.no_bump) return;
     const j = mobs.bump[i];
     const at = mobs.middle(j);
     const at_foot = mobs.foot_y(j);
-    particles.spark_off(scene.parts, at, at_foot, middle, 6);
+    fx_particles.spark_off(scene.parts, at, at_foot, middle, 6);
     if (mobs.state[j] == .down) {
-        particles.burst_off(scene.parts, .scrap, at, at_foot, 8, 1.4);
+        fx_particles.burst_off(scene.parts, .scrap, at, at_foot, 8, 1.4);
         scene.play_at(.mob_down, at[0]);
     }
 }
@@ -336,28 +347,29 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
     scene.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, half_cone_angle * 0.5, 2.4, 0.6);
     scene.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
     scene.hush.start(middle);
-    clouds.bang(scene, i);
+    world_clouds.bang(scene, i);
 }
 
-pub fn tripod_tick(scene: Scene, i: usize, event: ?mob_types.Event) void {
+pub fn tripod_tick(scene: Scene, i: usize, event: ?entities_mobs_types.Event) void {
     const mobs = scene.mobs;
     const feet = mobs.feet(i);
     const parts = scene.parts;
-    if (event == .plant) for (tripod.feet_px) |offset| {
+    if (event == .plant) for (entities_mobs_tripod.feet_px) |offset| {
         parts.burst(.dust, feet + offset, 1, 2, 0.35, 0.15);
     };
-    if (tripod.stepped(mobs, i, scene.tick + 1)) |leg| {
-        const offset = tripod.feet_px[leg];
+    if (entities_mobs_tripod.stepped(mobs, i, scene.tick + 1)) |leg| {
+        const offset = entities_mobs_tripod.feet_px[leg];
         parts.burst(.dust, feet + offset, 1, 1, 0.3, 0.1);
     }
-    const lens = tripod.lens_at(mobs, i);
+    const lens = entities_mobs_tripod.lens_at(mobs, i);
     const height = feet[1] - lens[1];
-    const smoking = mobs.state[i] == .cool and mobs.timer[i] > tripod.beam.cool / 3 and
+    const smoking =
+        mobs.state[i] == .cool and mobs.timer[i] > entities_mobs_tripod.beam.cool / 3 and
         scene.tick % 5 == 0;
     if (smoking) {
         const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.3) };
         parts.emit(.dust, .{ lens[0] + parts.range(-3, 3), feet[1] }, height + 4, velocity);
-        clouds.puff(scene.clouds, .smoke, .{ lens[0], feet[1] }, clouds.lens_smoke);
+        world_clouds.puff(scene.clouds, .smoke, .{ lens[0], feet[1] }, world_clouds.lens_smoke);
     }
     if (mobs.state[i] != .burst) return;
     if (!mobs.tripods.of(i).spent) tripod_hit(scene, i);
@@ -386,7 +398,7 @@ pub fn tripod_hit(scene: Scene, i: usize) void {
     var struck: ?usize = null;
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        const entry = grid.Sight.enters(line[0], line[1], mobs.body_of(j)) orelse continue;
+        const entry = world_grid.Sight.enters(line[0], line[1], mobs.body_of(j)) orelse continue;
         if (entry >= first) continue;
         first = entry;
         struck = j;
@@ -394,7 +406,7 @@ pub fn tripod_hit(scene: Scene, i: usize) void {
     const feet = scene.player.feet();
     const open = hurt.open(scene);
     const grown = [4]f32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
-    const on_player = if (open) grid.Sight.enters(line[0], line[1], grown) else null;
+    const on_player = if (open) world_grid.Sight.enters(line[0], line[1], grown) else null;
     const hits_player = if (on_player) |entry| entry < first else false;
     if (!hits_player and struck == null) return;
     const delta = line[1] - line[0];
@@ -412,10 +424,10 @@ pub fn tripod_hit(scene: Scene, i: usize) void {
             player_at[0] - delta[0] * unit_scale,
             player_at[1] - delta[1] * unit_scale,
         };
-        hurt.by_mob(scene, tripod.beam.harm, from);
+        hurt.by_mob(scene, entities_mobs_tripod.beam.harm, from);
         return;
     }
-    hits.mob_blow(scene, struck.?, tripod.beam.harm, mob_feet, beam_sparks);
+    hits.mob_blow(scene, struck.?, entities_mobs_tripod.beam.harm, mob_feet, beam_sparks);
 }
 
 const beam_sparks = 8;
@@ -440,7 +452,7 @@ test "a landed parry rings each of its three sounds within a few parries" {
 
 fn parry_sound(scene: Scene, x: f32) void {
     const pick = parry_rings[parry_ring(scene.tick)];
-    const pan = sfx.pan_of(x - scene.player.feet_middle()[0]);
+    const pan = audio_sfx.pan_of(x - scene.player.feet_middle()[0]);
     const pitch = scene.wander(Scene.hit_wander);
     for (pick) |sound| scene.put(sound, EngineAudioMixer.full, pan, pitch);
 }
@@ -470,5 +482,5 @@ pub fn steam(scene: Scene, i: usize) void {
         parts.range(0.1, 0.3),
     };
     parts.emit(.dust, at, banger_mouth_z, velocity);
-    clouds.puff(scene.clouds, .mist, at, clouds.steam_puff);
+    world_clouds.puff(scene.clouds, .mist, at, world_clouds.steam_puff);
 }

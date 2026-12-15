@@ -1,7 +1,7 @@
 //! Hedgecutter, the plain sword: the moves every class starts from
 
 const combat = @import("../combat.zig");
-const wolf = @import("../forms/wolf.zig");
+const forms_wolf = @import("../forms/wolf.zig");
 const dreck = @import("dreck.zig");
 const branch_moves = @import("../branch_moves.zig");
 
@@ -165,7 +165,7 @@ pub const moves = combat.Table.init(.{
         .step = 0,
         .stamina = 4,
     },
-    .howl = wolf.howl,
+    .howl = forms_wolf.howl,
     .flurry = .{
         .windup = 1,
         .active = 3,

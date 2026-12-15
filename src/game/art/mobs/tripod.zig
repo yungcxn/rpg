@@ -4,8 +4,8 @@ const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const chunk = @import("../base/chunk.zig");
-const art_sheet = @import("../base/sheet.zig");
+const base_chunk = @import("../base/chunk.zig");
+const base_sheet = @import("../base/sheet.zig");
 
 pub const w = 3;
 pub const feet_up = 4;
@@ -42,8 +42,8 @@ pub fn strips(places: [3][2]u8, frames: u8, width: u8) EngineSheetStrip.Strips {
 
 pub fn chunk_cell(color_row: usize, rise: u32, steep: bool, flip: bool) u32 {
     const cell = engine_sheet_cell.at(
-        @intCast(chunk.tx + rise),
-        @intCast(chunk.ty + 2 * color_row + @intFromBool(steep)),
+        @intCast(base_chunk.tx + rise),
+        @intCast(base_chunk.ty + 2 * color_row + @intFromBool(steep)),
     );
     var out: engine_shaders_layout.Cell = @bitCast(engine_sheet_cell.glowing(cell));
     out.flip = flip;
@@ -51,15 +51,15 @@ pub fn chunk_cell(color_row: usize, rise: u32, steep: bool, flip: bool) u32 {
 }
 
 test "the beam chunks: px k of a chunk rising r at its offset, the rest clear" {
-    for (chunk.colors, 0..) |c, row| for ([_]bool{ false, true }) |steep| {
-        for (0..chunk.rises) |r| {
+    for (base_chunk.colors, 0..) |c, row| for ([_]bool{ false, true }) |steep| {
+        for (0..base_chunk.rises) |r| {
             const at: engine_shaders_layout.Cell =
                 @bitCast(chunk_cell(row, @intCast(r), steep, false));
             for (0..engine_shaders_layout.tile_px) |major| {
                 for (0..engine_shaders_layout.tile_px) |minor| {
-                    const o = chunk.offset(@intCast(major), @intCast(r));
+                    const o = base_chunk.offset(@intCast(major), @intCast(r));
                     const x, const y = if (steep) .{ minor, major } else .{ major, minor };
-                    const p = art_sheet.pixel(
+                    const p = base_sheet.pixel(
                         @as(usize, at.tx) * engine_shaders_layout.tile_px + x,
                         @as(usize, at.ty) * engine_shaders_layout.tile_px + y,
                     );

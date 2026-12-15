@@ -1,11 +1,11 @@
 //! the things lying in the world: objects, loose drops, interactables, pickups, laid items,
 // heart pieces and the dummy
 const overworld = @import("../../overworld.zig");
-const catalog = @import("../../items/catalog.zig");
+const items_catalog = @import("../../items/catalog.zig");
 const Sorted = @import("../Sorted.zig");
 const timings = @import("../timings.zig");
 const art_dummy = @import("../../art/dummy.zig");
-const particles = @import("../../fx/particles.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
 const engine_cull = @import("engine:cull.zig");
@@ -46,18 +46,18 @@ pub fn add_objects(
 
 pub fn add_loose(
     sorted: *Sorted,
-    parts: *const particles.Pool,
+    parts: *const fx_particles.Pool,
     carry: *const PlayerCarry,
     cam: [2]f32,
     view: [2]f32,
 ) void {
     for (0..parts.n) |i| {
-        const sprite = particles.sprite(parts, i);
+        const sprite = fx_particles.sprite(parts, i);
         if (engine_cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, parts.ground(i)[1]);
     }
 
     for (carry.drops.items) |dropped| if (dropped.alive) {
-        const icon = catalog.table.get(dropped.item).icon;
+        const icon = items_catalog.table.get(dropped.item).icon;
         sorted.add(engine_sheet_cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
 }
@@ -92,7 +92,13 @@ pub fn add_pickups(
 ) void {
     for (overworld.baked.pickup_pos, overworld.baked.pickup_item, 0..) |pos, item, i| {
         if (progress.taken.isSet(i)) continue;
-        const sprite = engine_sheet_cell.sprite(pos[0], pos[1], catalog.table.get(item).icon, 1, 1);
+        const sprite = engine_sheet_cell.sprite(
+            pos[0],
+            pos[1],
+            items_catalog.table.get(item).icon,
+            1,
+            1,
+        );
         if (!engine_cull.casts_in(sprite, cam, view)) continue;
         sorted.add(sprite);
     }

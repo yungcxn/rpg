@@ -2,8 +2,8 @@
 
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
-const lighting = @import("../../world/lighting.zig");
-const art_vampire = @import("../../art/forms/vampire.zig");
+const world_lighting = @import("../../world/lighting.zig");
+const art_forms_vampire = @import("../../art/forms/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -15,8 +15,8 @@ const Cue = struct { tick: u32, sfx: recipes.Id };
 const flare_tick = 40;
 const sink_flash_tick = 14;
 
-// on the beats of art_vampire.change_in: heart and breath from the first curl, the creak in the
-// deep one, the shimmer on the first white, the coat's snap and swell at the flare
+// on the beats of art_forms_vampire.change_in: heart and breath from the first curl, the creak
+// in the deep one, the shimmer on the first white, the coat's snap and swell at the flare
 pub const in_cues = [_]Cue{
     .{ .tick = 0, .sfx = .vamp_in_heart },
     .{ .tick = 12, .sfx = .vamp_in_creak },
@@ -59,12 +59,12 @@ fn tick(player: *const Player) u32 {
     return player.mode_ticks -| 1;
 }
 
-fn frame(player: *const Player) art_vampire.Frame {
+fn frame(player: *const Player) art_forms_vampire.Frame {
     const beats = player.change_beats().?;
     return @fromBackingInt(@intCast(beats[EngineSheetStrip.beat_at(beats, tick(player))].frame));
 }
 
-fn flashing(shown: art_vampire.Frame) bool {
+fn flashing(shown: art_forms_vampire.Frame) bool {
     return shown == .deep_flash or shown == .risen_flash or shown == .flare_flash;
 }
 
@@ -117,15 +117,15 @@ pub fn light(
         .x = ground[0],
         .y = ground[1],
         .radius = eyes_radius,
-        .color = lighting.by_night(eyes_color, hour),
+        .color = world_lighting.by_night(eyes_color, hour),
         .height = eyes_up,
     };
 }
 
 // the cues sit inside their change, each sound plays once, the flare's on its frame's first tick
 comptime {
-    const in_len = EngineSheetStrip.ticks_of(&art_vampire.change_in);
-    const out_len = EngineSheetStrip.ticks_of(&art_vampire.change_out);
+    const in_len = EngineSheetStrip.ticks_of(&art_forms_vampire.change_in);
+    const out_len = EngineSheetStrip.ticks_of(&art_forms_vampire.change_out);
     for (in_cues) |cue| {
         if (cue.tick >= in_len) @compileError(@tagName(cue.sfx) ++ ": past the change");
     }
@@ -136,9 +136,9 @@ comptime {
     for (all, 0..) |first, i| for (all[i + 1 ..]) |second| {
         if (first.sfx == second.sfx) @compileError(@tagName(first.sfx) ++ ": cued twice");
     };
-    const beats = &art_vampire.change_in;
+    const beats = &art_forms_vampire.change_in;
     const at = EngineSheetStrip.beat_at(beats, flare_tick);
-    const missed = art_vampire.frame_of(beats[at]) != .flare or
+    const missed = art_forms_vampire.frame_of(beats[at]) != .flare or
         EngineSheetStrip.start_of(beats, at) != flare_tick;
     if (missed) @compileError("the flare's cues miss the flare frame's first tick");
 }

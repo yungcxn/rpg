@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const font = @import("font.zig");
-const px_sheet = @import("sheet.zig");
+const sheet = @import("sheet.zig");
 const args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
@@ -14,21 +14,21 @@ io: std.Io,
 arena: std.mem.Allocator,
 environ: *const std.process.Environ.Map,
 img: ?png.Rgba = null,
-sheet_path: []const u8 = px_sheet.sheet_path,
+sheet_path: []const u8 = sheet.sheet_path,
 
-pub fn sheet(ctx: *Ctx) !png.Rgba {
+pub fn read_sheet(ctx: *Ctx) !png.Rgba {
     if (ctx.img == null) ctx.img = try image.file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
     return ctx.img.?;
 }
 
 pub fn save_sheet(ctx: *Ctx) !void {
-    try image.file.write_png(ctx.io, ctx.arena, ctx.sheet_path, try ctx.sheet());
+    try image.file.write_png(ctx.io, ctx.arena, ctx.sheet_path, try ctx.read_sheet());
 }
 
 pub const Argv = struct { sheet_path: ?[]const u8, rest: []const []const u8 };
 
 /// the sheet a command works on: `--sheet <png>` right after px, else RPG_SHEET, else null
-/// (the root's assets/sheet.png), so a scratch try never writes the real sheet
+/// (the root's assets/px_sheet.png), so a scratch try never writes the real sheet
 pub fn split_sheet(argv: []const []const u8, env: ?[]const u8) !Argv {
     if (argv.len > 1 and std.mem.eql(u8, argv[1], "--sheet")) {
         if (argv.len < 3) return error.Usage;
@@ -90,5 +90,5 @@ pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !ar
         return ctx.grid_file(words[0]);
     };
     rest.* = words[@min(4, words.len)..];
-    return px_sheet.read(ctx.arena, try ctx.sheet(), try args.rect(words));
+    return sheet.read(ctx.arena, try ctx.read_sheet(), try args.rect(words));
 }

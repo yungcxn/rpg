@@ -4,7 +4,7 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 const mem = @import("engine:Renderer/mem.zig");
-const layout = @import("engine:shaders/layout.zig");
+const shaders_layout = @import("engine:shaders/layout.zig");
 const Base = @import("engine:Renderer/Base.zig");
 const Command = @import("engine:Renderer/Command.zig");
 const frame = @import("engine:frame.zig");
@@ -36,10 +36,10 @@ const atlas_formats = std.EnumArray(frame.Atlas, c.VkFormat).init(.{
     .menu = c.VK_FORMAT_R32_UINT,
 });
 const atlas_bindings = std.EnumArray(frame.Atlas, u32).init(.{
-    .sheet = layout.binding_sheet,
-    .material = layout.binding_material,
-    .map = layout.binding_map,
-    .menu = layout.binding_menu,
+    .sheet = shaders_layout.binding_sheet,
+    .material = shaders_layout.binding_material,
+    .map = shaders_layout.binding_map,
+    .menu = shaders_layout.binding_menu,
 });
 
 fn binding(
@@ -54,10 +54,10 @@ const bindings = blk: {
     var list: [atlas_bindings.values.len]c.VkDescriptorSetLayoutBinding = undefined;
     for (&list, atlas_bindings.values) |*b, slot| b.* = binding(slot, sampled, fragment);
     break :blk list ++ [_]c.VkDescriptorSetLayoutBinding{
-        binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
-        binding(layout.binding_lights, dynamic_ubo, fragment),
-        binding(layout.binding_gbuf, sampled, fragment),
-        binding(layout.binding_shadow_map, sampled, fragment),
+        binding(shaders_layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
+        binding(shaders_layout.binding_lights, dynamic_ubo, fragment),
+        binding(shaders_layout.binding_gbuf, sampled, fragment),
+        binding(shaders_layout.binding_shadow_map, sampled, fragment),
     };
 };
 
@@ -103,16 +103,16 @@ pub fn init(
     const gbuf = try init_gbuf(device, phys, extent);
     errdefer gbuf.deinit(device);
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
-    const shadow_w = layout.shadow_w;
-    const shadow_h = layout.shadow_h;
+    const shadow_w = shaders_layout.shadow_w;
+    const shadow_h = shaders_layout.shadow_h;
     const shadow_map =
         try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
     errdefer shadow_map.deinit(device);
 
     const frames = Command.max_flightframes;
-    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Sprites), frames);
+    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(shaders_layout.Sprites), frames);
     errdefer sprites.deinit(device);
-    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Lights), frames);
+    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(shaders_layout.Lights), frames);
     errdefer lights.deinit(device);
 
     const layout_info = c.VkDescriptorSetLayoutCreateInfo{
@@ -129,7 +129,7 @@ pub fn init(
     const push_range = c.VkPushConstantRange{
         .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
         .offset = 0,
-        .size = @sizeOf(layout.Push),
+        .size = @sizeOf(shaders_layout.Push),
     };
     const pipeline_layout_info = c.VkPipelineLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
@@ -232,8 +232,8 @@ fn write_set(self: @This()) void {
         img,
     | entry.* = .{ slot, img.view };
     images[atlas_bindings.values.len..].* = .{
-        .{ layout.binding_gbuf, self.gbuf.view },
-        .{ layout.binding_shadow_map, self.shadow_map.view },
+        .{ shaders_layout.binding_gbuf, self.gbuf.view },
+        .{ shaders_layout.binding_shadow_map, self.shadow_map.view },
     };
 
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
@@ -252,10 +252,16 @@ fn write_set(self: @This()) void {
         .buffer = self.lights.buf.buf,
         .range = self.lights.size,
     };
-    writes[images.len] = write(self.set, layout.binding_sprites, dynamic_ubo, null, &sprites_info);
+    writes[images.len] = write(
+        self.set,
+        shaders_layout.binding_sprites,
+        dynamic_ubo,
+        null,
+        &sprites_info,
+    );
     writes[images.len + 1] = write(
         self.set,
-        layout.binding_lights,
+        shaders_layout.binding_lights,
         dynamic_ubo,
         null,
         &lights_info,

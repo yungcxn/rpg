@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Rng = @import("engine:Rng.zig");
-const wind = @import("engine:shaders/wind.zig");
+const shaders_wind = @import("engine:shaders/wind.zig");
 
 // fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
 // (u16 holds a 2048 x 2048 px map), speeds in 1/256 px a tick (i16, up to 128 px)
@@ -45,10 +45,10 @@ const fleck_up = 0.6;
 const seed_salt = 0x5eed;
 const rand_salt = 0x2545;
 
-// the speed the wind (`wind.blow`: what the grass and crowns sway in) blows light things at
+// the speed the wind (`shaders_wind.blow`: what the grass and crowns sway in) blows light things at
 // a world spot at the weather's strength, px a tick (+ right)
 pub fn blown(tick: u32, at: [2]f32, strength: f32) f32 {
-    return wind.blow(tick, at[0], at[1], strength) * wind_px;
+    return shaders_wind.blow(tick, at[0], at[1], strength) * wind_px;
 }
 
 // where a leaf is in its swing, a 1/256 turn: 0 the middle going right, 64 the right end

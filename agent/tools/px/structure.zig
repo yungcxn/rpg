@@ -1,7 +1,7 @@
 //! px structure: islands on a final image, botany checks with wood colors named
 
 const std = @import("std");
-const botany = @import("raster/botany.zig");
+const raster_botany = @import("raster/botany.zig");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const art = @import("art");
@@ -117,17 +117,20 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         });
     }
 
-    var problems: std.ArrayList(botany.Found) = .empty;
+    var problems: std.ArrayList(raster_botany.Found) = .empty;
     if (masks[1] != 0) {
-        const classes = try ctx.arena.alloc(botany.Class, w * h);
+        const classes = try ctx.arena.alloc(raster_botany.Class, w * h);
         for (classes, px) |*class, color| {
             const bit = @as(u16, 1) << @intCast(color);
-            class.* = for (masks[1..], [_]botany.Class{ .wood, .leaf, .edge }) |mask, named| {
+            class.* = for (
+                masks[1..],
+                [_]raster_botany.Class{ .wood, .leaf, .edge },
+            ) |mask, named| {
                 if (mask & bit != 0) break named;
             } else if (masks[0] & bit != 0) .sky else .other;
         }
         try sky_specks_are_other(ctx.arena, classes, w, h);
-        try botany.check(ctx.arena, classes, w, h, .{ .max_stick = png_stick }, &problems);
+        try raster_botany.check(ctx.arena, classes, w, h, .{ .max_stick = png_stick }, &problems);
     }
     for (problems.items) |problem| {
         try out.print("{s} at {d},{d} to {d},{d} ({d} px)\n", .{
@@ -146,7 +149,12 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
 const png_stick = 5;
 const max_speck = 16;
 
-fn sky_specks_are_other(gpa: std.mem.Allocator, classes: []botany.Class, w: usize, h: usize) !void {
+fn sky_specks_are_other(
+    gpa: std.mem.Allocator,
+    classes: []raster_botany.Class,
+    w: usize,
+    h: usize,
+) !void {
     const open = try gpa.alloc(bool, w * h);
     defer gpa.free(open);
     @memset(open, false);
@@ -170,7 +178,7 @@ fn sky_specks_are_other(gpa: std.mem.Allocator, classes: []botany.Class, w: usiz
 
 // a sky px not yet reached
 const Sky = struct {
-    classes: []const botany.Class,
+    classes: []const raster_botany.Class,
     open: []bool,
 
     pub fn joins(self: Sky, at: usize) bool {
@@ -201,7 +209,7 @@ test "structure: a body with a hole is whole, a detached blob is an island" {
 test "structure: sky specks inside a part are not sky, a hole of sky is" {
     const gpa = std.testing.allocator;
     const w = 12;
-    var classes: [w * 10]botany.Class = @splat(.sky);
+    var classes: [w * 10]raster_botany.Class = @splat(.sky);
     for (1..9) |y| for (1..11) |x| {
         classes[y * w + x] = .wood;
     };
@@ -210,9 +218,9 @@ test "structure: sky specks inside a part are not sky, a hole of sky is" {
         classes[y * w + x] = .sky;
     };
     try sky_specks_are_other(gpa, &classes, w, 10);
-    try std.testing.expectEqual(botany.Class.other, classes[2 * w + 2]);
-    try std.testing.expectEqual(botany.Class.sky, classes[5 * w + 5]);
-    try std.testing.expectEqual(botany.Class.sky, classes[0]);
+    try std.testing.expectEqual(raster_botany.Class.other, classes[2 * w + 2]);
+    try std.testing.expectEqual(raster_botany.Class.sky, classes[5 * w + 5]);
+    try std.testing.expectEqual(raster_botany.Class.sky, classes[0]);
 }
 
 pub const commands = [_]Command{

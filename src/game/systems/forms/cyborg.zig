@@ -1,40 +1,40 @@
 //! the cyborg's arms in the game: their skill tree levels, the hold's sound, each release's
 
 const std = @import("std");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipes = @import("recipes");
-const cyborg = @import("../../fight/forms/cyborg.zig");
+const fight_forms_cyborg = @import("../../fight/forms/cyborg.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 // the arms whose moves are drawn (own body, effect and sound as accepted); the rest stay out
 // of the hand until their art lands, never fighting with a borrowed body
 // (cyborg-phase-2-moves: the saber, then the cannon, then the punch)
-pub const drawn: std.EnumSet(cyborg.Arm) = .empty;
+pub const drawn: std.EnumSet(fight_forms_cyborg.Arm) = .empty;
 
 // the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
-pub fn levels(tree: *const Skilltree) cyborg.Levels {
-    var out: cyborg.Levels = .init(.{
+pub fn levels(tree: *const Skilltree) fight_forms_cyborg.Levels {
+    var out: fight_forms_cyborg.Levels = .init(.{
         .saber = if (tree.tools.contains(.beam_saber)) tree.level(.saber) else 0,
         .cannon = tree.level(.cannon),
         .punch = if (tree.tools.contains(.overdrive_punch)) tree.level(.punch) else 0,
     });
-    for (std.enums.values(cyborg.Arm)) |arm| if (!drawn.contains(arm)) out.set(arm, 0);
+    for (std.enums.values(fight_forms_cyborg.Arm)) |arm| if (!drawn.contains(arm)) out.set(arm, 0);
     return out;
 }
 
-const cannon_sounds = [cyborg.charge_levels]recipes.Id{
+const cannon_sounds = [fight_forms_cyborg.charge_levels]recipes.Id{
     .cyborg_cannon_1, .cyborg_cannon_2, .cyborg_cannon_3, .cyborg_cannon_4, .cyborg_cannon_5,
 };
-const punch_sounds = [cyborg.charge_levels]recipes.Id{
+const punch_sounds = [fight_forms_cyborg.charge_levels]recipes.Id{
     .cyborg_punch_1, .cyborg_punch_2, .cyborg_punch_3, .cyborg_punch_4, .cyborg_punch_5,
 };
 
 // a release's own sound by its level (the user 2026-12-07: each punch level its own event)
-pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipes.Id {
-    const level = cyborg.level_of_move(move) orelse return null;
+pub fn release_sound(weapon: fight_combat.Weapon, move: fight_combat.Move) ?recipes.Id {
+    const level = fight_forms_cyborg.level_of_move(move) orelse return null;
     return switch (weapon) {
         .cannon => cannon_sounds[level - 1],
         .punch => punch_sounds[level - 1],
@@ -50,16 +50,16 @@ const level_step = 31;
 pub fn hold(scene: Scene) void {
     const player = scene.player;
     const level = player.charge_level();
-    if (level < 2 or player.arms.charge != cyborg.charge_at[level - 1]) return;
+    if (level < 2 or player.arms.charge != fight_forms_cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
     scene.put(.cyborg_charge, EngineAudioMixer.full, 0, pitch);
 }
 
 test "every release has its level's own sound, cannon and punch apart" {
     var seen: std.EnumSet(recipes.Id) = .empty;
-    for (1..cyborg.charge_levels + 1) |k| {
-        const move = cyborg.release(@intCast(k));
-        for ([_]combat.Weapon{ .cannon, .punch }) |weapon| {
+    for (1..fight_forms_cyborg.charge_levels + 1) |k| {
+        const move = fight_forms_cyborg.release(@intCast(k));
+        for ([_]fight_combat.Weapon{ .cannon, .punch }) |weapon| {
             const sound = release_sound(weapon, move).?;
             try std.testing.expect(!seen.contains(sound));
             seen.insert(sound);

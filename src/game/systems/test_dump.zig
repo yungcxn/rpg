@@ -4,7 +4,7 @@ const std = @import("std");
 const engine_dump = @import("engine:dump.zig");
 const Game = @import("../Game.zig");
 const test_util = @import("test_util.zig");
-const controls = @import("../input/controls.zig");
+const input_controls = @import("../input/controls.zig");
 
 const Root = struct { game: *Game };
 const cut = test_util.night_walk_ticks / 2;
@@ -41,7 +41,7 @@ test "dump: restored halfway, the run goes on tick for tick as the uninterrupted
 }
 
 // a sign read half way, closed, then the bag opened and walked: talk, toast and window state
-fn gui_input(i: usize) controls.Actions {
+fn gui_input(i: usize) input_controls.Actions {
     return switch (i) {
         40, 120, 124, 128 => test_util.press(.interact),
         150 => test_util.press(.bag),

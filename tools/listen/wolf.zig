@@ -62,7 +62,7 @@ const solos = [_]sim.recipes.Id{
 
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     for (solos) |s| {
-        const mono = sim.sfx.decoded(s);
+        const mono = sim.audio_sfx.decoded(s);
         const data = try gpa.alloc(i16, mono.len * EngineAudioMixer.channels);
         defer gpa.free(data);
         for (mono, 0..) |v, i| @memset(

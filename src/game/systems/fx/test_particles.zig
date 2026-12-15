@@ -2,23 +2,23 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const lighting = @import("../../world/lighting.zig");
-const ambience = @import("../../audio/ambience.zig");
-const combat = @import("../../fight/combat.zig");
-const particles = @import("../../fx/particles.zig");
+const world_lighting = @import("../../world/lighting.zig");
+const audio_ambience = @import("../../audio/ambience.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
-const systems_particles = @import("particles.zig");
+const particles = @import("particles.zig");
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const particle_kinds = @import("../../fx/particles/kinds.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 
 // open tiles of one ground a run test needs ahead of it
 const run_tiles = 4;
 
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
-    const Case = struct { ground: test_util.Ground, kind: particle_kinds.Id };
+    const Case = struct { ground: test_util.Ground, kind: fx_particles_kinds.Id };
     for ([_]Case{
         .{ .ground = .{ .surface = .path }, .kind = .dust },
         .{ .ground = .{ .surface = .sand }, .kind = .grain },
@@ -80,12 +80,12 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     cable_game.weather_forced = .{};
     test_util.feet_at(&cable_game, overworld.baked.buzz[0]);
     cable_game.mobs.n = 0;
-    while (!ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
+    while (!audio_ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
     cable_game.step(.empty);
     try t.expect(cable_game.sounds.contains(.spark));
     try t.expectEqual(@as(usize, 1), cable_game.parts.count(.arc));
     const zaps = cable_game.parts.count(.zap);
-    try t.expect(zaps >= 4 and zaps <= 4 + systems_particles.zap_extra);
+    try t.expect(zaps >= 4 and zaps <= 4 + particles.zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
@@ -104,7 +104,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     }
     try t.expect(drips > 0);
     game.vitals.wetness = 0;
-    game.day_tick = 23 * lighting.ticks_per_hour;
+    game.day_tick = 23 * world_lighting.ticks_per_hour;
     for (0..60) |_| game.step(.empty);
     try t.expectEqual(@as(usize, 0), game.parts.count(.ember));
     _ = game.inventory.add(.lantern, 1);
@@ -118,7 +118,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     var morning = Game.init();
     morning.weather_forced = .{};
     test_util.feet_at(&morning, overworld.baked.fireflies[0]);
-    morning.day_tick = 9 * lighting.ticks_per_hour;
+    morning.day_tick = 9 * world_lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
     try t.expect(morning.parts.count(.mote) >= 3);
     morning.weather_forced = .{ .kind = .rain, .strength = 1 };
@@ -133,13 +133,13 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .glowy_rule, .glowy_art },
     };
-    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
+    const blades = [_]fight_combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
     for (blades, twigs) |w, twig| for (0..3) |level| {
         var game = Game.init_plain();
         game.player.weapon = w;
         game.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| game.skilltree.owned.insert(node);
-        systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+        particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
@@ -148,33 +148,36 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         for (&cells, 0..) |*cell_slot, frame| {
             game.parts.age[i] = @intCast(frame * game.parts.life[i] / art_player.sword.hit_frames);
             const cell: engine_shaders_layout.Cell =
-                @bitCast(particles.sprite(&game.parts, i).cell);
+                @bitCast(fx_particles.sprite(&game.parts, i).cell);
             try t.expectEqual(level == 1, cell.flip);
-            cell_slot.* = particles.sprite(&game.parts, i).cell;
+            cell_slot.* = fx_particles.sprite(&game.parts, i).cell;
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
     var game = Game.init_plain();
     game.player.weapon = .fire;
-    systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+    particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
 }
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
     for (0..art_player.sword.looks) |level| for (
-        [_]combat.Move{ .light1, .heavy, .heavy2 },
+        [_]fight_combat.Move{ .light1, .heavy, .heavy2 },
     ) |move| {
         var game = Game.init_plain();
         game.player.weapon = .reach;
         game.player.move = move;
         game.player.dir = .right;
         game.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        systems_particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+        particles.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (game.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: engine_shaders_layout.Cell = @bitCast(particles.sprite(&game.parts, i).cell);
+        const shown: engine_shaders_layout.Cell = @bitCast(fx_particles.sprite(
+            &game.parts,
+            i,
+        ).cell);
         const drawn: engine_shaders_layout.Cell = @bitCast(
             art_player.sword.hit(art_player.sword.reach, want, 0).cell,
         );

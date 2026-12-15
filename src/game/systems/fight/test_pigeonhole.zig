@@ -5,14 +5,14 @@ const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const PlayerGrip = @import("../../player/Grip.zig");
 const grip = @import("grip.zig");
-const mob_decoy = @import("../../entities/mobs/decoy.zig");
+const entities_mobs_decoy = @import("../../entities/mobs/decoy.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
-const grid = @import("../../world/grid.zig");
+const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
+const world_grid = @import("../../world/grid.zig");
 const test_util = @import("../test_util.zig");
-const decoy = mob_kinds.table.get(.pigeonhole).decoy.?;
-const post = mob_kinds.table.get(.pigeonhole).attacks[0];
+const decoy = entities_mobs_kinds.table.get(.pigeonhole).decoy.?;
+const post = entities_mobs_kinds.table.get(.pigeonhole).attacks[0];
 
 fn winding(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
@@ -39,17 +39,20 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     const t = std.testing;
     var game = Game.init_plain();
     winding(&game);
-    throw_at(&game, mob_decoy.mouth(&game.mobs, 0, decoy));
+    throw_at(&game, entities_mobs_decoy.mouth(&game.mobs, 0, decoy));
     for (0..12) |_| {
         game.step(.empty);
         if (game.mobs.state[0] == .file) break;
     }
-    try t.expectEqual(mob_types.State.file, game.mobs.state[0]);
+    try t.expectEqual(entities_mobs_types.State.file, game.mobs.state[0]);
     try t.expect(game.carry.shot == null);
     try t.expect(game.mobs.face[0][1] < 0);
-    const full = mob_kinds.table.get(.pigeonhole).poise;
+    const full = entities_mobs_kinds.table.get(.pigeonhole).poise;
     try t.expectEqual(full, 1 * 2 * decoy.weak);
-    try t.expectEqual(mob_types.Hit.broke, game.mobs.hit(0, game.player.feet_middle(), 0, 1));
+    try t.expectEqual(
+        entities_mobs_types.Hit.broke,
+        game.mobs.hit(0, game.player.feet_middle(), 0, 1),
+    );
     for (0..decoy.file) |_| game.step(.empty);
     try t.expect(game.mobs.state[0] != .file);
 }
@@ -59,7 +62,7 @@ fn posting(game: *Game) void {
     game.solid = @splat(false);
     game.mobs.state[0] = .lunge;
     game.mobs.timer[0] = post.active;
-    test_util.feet_at(game, mob_decoy.mouth(&game.mobs, 0, decoy));
+    test_util.feet_at(game, entities_mobs_decoy.mouth(&game.mobs, 0, decoy));
 }
 
 test "the post grips the player, shakes it for its harm once, throws it 64 px, lands untouchable" {
@@ -137,11 +140,11 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
     var cases: u32 = 0;
     while (cases < 200) {
         var game = Game.init_plain();
-        const wall = rand.uintLessThan(usize, grid.w * grid.h);
+        const wall = rand.uintLessThan(usize, world_grid.w * world_grid.h);
         if (!game.solid[wall]) continue;
         const wall_at = @Vector(2, f32){
-            @as(f32, @floatFromInt(wall % grid.w)) * tile + tile / 2,
-            @as(f32, @floatFromInt(wall / grid.w)) * tile + tile / 2,
+            @as(f32, @floatFromInt(wall % world_grid.w)) * tile + tile / 2,
+            @as(f32, @floatFromInt(wall / world_grid.w)) * tile + tile / 2,
         };
         const turn = rand.float(f32) * 2 * std.math.pi;
         const near = tile * (0.6 + rand.float(f32) * 1.5);
@@ -150,7 +153,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
             wall_at[1] - @sin(turn) * near,
         };
         test_util.feet_at(&game, feet);
-        if (grid.Tiles.first_solid_in(&game.solid, game.player.feet()) != null) continue;
+        if (world_grid.Tiles.first_solid_in(&game.solid, game.player.feet()) != null) continue;
         cases += 1;
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
         const face = @Vector(2, f32){ @cos(turn), @sin(turn) };
@@ -161,7 +164,10 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         grip.grab(game.make_scene(), 0);
         while (game.grip != null) {
             game.step(.empty);
-            try t.expectEqual(null, grid.Tiles.first_solid_in(&game.solid, game.player.feet()));
+            try t.expectEqual(
+                null,
+                world_grid.Tiles.first_solid_in(&game.solid, game.player.feet()),
+            );
         }
     }
 }

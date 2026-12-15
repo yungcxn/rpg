@@ -2,22 +2,22 @@
 
 const std = @import("std");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const objects = @import("../entities/objects.zig");
-const interactables = @import("../entities/interactables.zig");
-const grid = @import("../world/grid.zig");
+const entities_objects = @import("../entities/objects.zig");
+const entities_interactables = @import("../entities/interactables.zig");
+const world_grid = @import("../world/grid.zig");
 const overworld = @import("../overworld.zig");
 const world_ground = @import("../world/ground.zig");
-const controls = @import("../input/controls.zig");
-const lighting = @import("../world/lighting.zig");
+const input_controls = @import("../input/controls.zig");
+const world_lighting = @import("../world/lighting.zig");
 const recipes = @import("recipes");
 const fight_classes = @import("../fight/classes.zig");
 const Game = @import("../Game.zig");
-const mob_kinds = @import("../entities/mobs/kinds.zig");
-const mob_types = @import("../entities/mobs/types.zig");
+const entities_mobs_kinds = @import("../entities/mobs/kinds.zig");
+const entities_mobs_types = @import("../entities/mobs/types.zig");
 const items = @import("../items.zig");
 
-pub fn press(action: controls.Action) controls.Actions {
-    var acts: controls.Actions = .empty;
+pub fn press(action: input_controls.Action) input_controls.Actions {
+    var acts: input_controls.Actions = .empty;
     acts.insert(action);
     return acts;
 }
@@ -42,7 +42,7 @@ pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
 }
 
 // mobs of `kinds` on `homes` behind the game's own cover: the world every hand made test stands in
-pub fn arena(game: *Game, homes: []const [2]f32, kinds: []const mob_types.Kind) void {
+pub fn arena(game: *Game, homes: []const [2]f32, kinds: []const entities_mobs_types.Kind) void {
     game.mobs = .init(homes, kinds);
 }
 
@@ -68,12 +68,12 @@ pub fn until_lunge(game: *Game) void {
     }
 }
 
-pub const grazer = mob_kinds.table.get(.grazer);
+pub const grazer = entities_mobs_kinds.table.get(.grazer);
 
 pub const light1 = fight_classes.spec(.hedgecutter, .light1);
 
-pub fn first_object(kind: objects.Object) usize {
-    return std.mem.indexOfScalar(objects.Object, overworld.baked.obj_kind, kind).?;
+pub fn first_object(kind: entities_objects.Object) usize {
+    return std.mem.indexOfScalar(entities_objects.Object, overworld.baked.obj_kind, kind).?;
 }
 
 // the player a tile below `p`, facing up at it
@@ -83,7 +83,7 @@ pub fn face_from_below(game: *Game, spot: @Vector(2, f32)) void {
 }
 
 // `a` pressed for a tick, then released
-pub fn tap(game: *Game, action: controls.Action) void {
+pub fn tap(game: *Game, action: input_controls.Action) void {
     game.step(.initOne(action));
     game.step(.empty);
 }
@@ -94,8 +94,8 @@ pub const Ground = union(enum) { surface: world_ground.Surface, shallow };
 // find their ground, so a map edit moves them and never breaks them
 pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, f32) {
     const baked = &overworld.baked;
-    for (0..grid.h) |y| for (0..grid.w - len) |x| {
-        const row = y * grid.w + x;
+    for (0..world_grid.h) |y| for (0..world_grid.w - len) |x| {
+        const row = y * world_grid.w + x;
         const fits = for (row..row + len) |i| {
             if (game.solid[i]) break false;
             const ok = switch (ground) {
@@ -115,15 +115,15 @@ pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, f32)
 // the feet middle just below the well's foot, in its reach
 pub fn by_well() @Vector(2, f32) {
     const kinds = overworld.baked.interactable_kind;
-    const at = std.mem.indexOfScalar(interactables.Interactable, kinds, .well).?;
-    const well_foot = interactables.foot(.well, overworld.baked.interactable_pos[at]);
+    const at = std.mem.indexOfScalar(entities_interactables.Interactable, kinds, .well).?;
+    const well_foot = entities_interactables.foot(.well, overworld.baked.interactable_pos[at]);
     return .{ well_foot[0] + well_foot[2] / 2, well_foot[1] + well_foot[3] + 4 };
 }
 
 pub const Heard = std.enums.EnumArray(recipes.Id, u32);
 
 // how many ticks each sound played over `ticks` of `a`
-pub fn heard_over(game: *Game, actions: controls.Actions, ticks: usize) Heard {
+pub fn heard_over(game: *Game, actions: input_controls.Actions, ticks: usize) Heard {
     var counts: Heard = .initFill(0);
     for (0..ticks) |_| {
         game.step(actions);
@@ -147,16 +147,16 @@ pub const night_walk_ticks = 300;
 pub fn night_walk() Game {
     var game = Game.init();
     game.teleport(26, 30);
-    game.day_tick = 22 * lighting.ticks_per_hour;
+    game.day_tick = 22 * world_lighting.ticks_per_hour;
     hold(&game, .lantern);
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
     return game;
 }
 
-pub fn night_walk_input(i: usize) controls.Actions {
+pub fn night_walk_input(i: usize) input_controls.Actions {
     var run = press(.right);
     run.insert(.run);
-    var in: controls.Actions = if (i < night_walk_ticks / 2) run else .empty;
+    var in: input_controls.Actions = if (i < night_walk_ticks / 2) run else .empty;
     if (i % 11 < 3) in.insert(.up);
     if (i % 50 == 10) in = press(.roll);
     if (i % 70 == 30) in = press(.attack);

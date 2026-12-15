@@ -1,11 +1,11 @@
 //! sound out through alsa loaded at run time, or into a file: a mix thread fed lock free
 
 const std = @import("std");
-const Mixer = @import("engine:audio/Mixer.zig");
-const call = @import("engine:audio/makers/call.zig");
+const AudioMixer = @import("engine:audio/Mixer.zig");
+const audio_makers_call = @import("engine:audio/makers/call.zig");
 const perf = @import("engine:perf.zig");
 const audio_synth = @import("engine:audio/synth.zig");
-const bed = @import("engine:audio/makers/bed.zig");
+const audio_makers_bed = @import("engine:audio/makers/bed.zig");
 
 const Audio = @This();
 
@@ -37,12 +37,12 @@ pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
 played: Ring(Played, queue_len) = .{},
-calls: Ring(call.Event, call_queue_len) = .{},
-bed_level: [bed.max]std.atomic.Value(u32) = @splat(.init(0)),
+calls: Ring(audio_makers_call.Event, call_queue_len) = .{},
+bed_level: [audio_makers_bed.max]std.atomic.Value(u32) = @splat(.init(0)),
 room: std.atomic.Value(u32) = .init(pack_room(.{})),
-mixer: Mixer = .{},
+mixer: AudioMixer = .{},
 trade: std.atomic.Value(Trade) = .init(.none),
-trade_slot: ?*Mixer = null,
+trade_slot: ?*AudioMixer = null,
 // the mix thread runs: false once it returns (stopped, or the device lost)
 mixing: std.atomic.Value(bool) = .init(false),
 // the mix thread's time since a frame last took it (the frame's audio lap)
@@ -54,7 +54,7 @@ sink: ?Sink = null,
 const Sink = struct { io: std.Io, file: std.Io.File, started_ns: u64, frames: u64 = 0 };
 
 /// sound_file: the mix goes there instead of the device ("" plays it)
-pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const u8) void {
+pub fn start(self: *Audio, tables: AudioMixer.Tables, io: std.Io, sound_file: []const u8) void {
     self.* = .{ .mixer = .init(tables) };
     if (sound_file.len > 0) return self.start_sink(io, sound_file);
     var lib = std.DynLib.open("libasound.so.2") catch {
@@ -72,7 +72,7 @@ pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const
     }
     const fmt = format_s16_le;
     const access = access_rw_interleaved;
-    const stereo = Mixer.channels;
+    const stereo = AudioMixer.channels;
     if (self.api.set_params(pcm.?, fmt, access, stereo, audio_synth.rate, 1, latency_us) < 0) {
         std.log.info(
             "audio: device refused 16 bit stereo at {d} hz, sound off",
@@ -132,17 +132,17 @@ pub fn play(self: *Audio, sound: u16, gain: u8, pan: i8, pitch: i8) void {
 }
 
 /// the mixer as it plays now into `out`, copied between two blocks (a state dump)
-pub fn snapshot(self: *Audio, out: *Mixer) void {
+pub fn snapshot(self: *Audio, out: *AudioMixer) void {
     self.trade_with(out, .copy_out);
 }
 
 /// the mix goes on from `in` at the next block (a state load)
-pub fn adopt(self: *Audio, in: *Mixer) void {
+pub fn adopt(self: *Audio, in: *AudioMixer) void {
     self.trade_with(in, .take_in);
 }
 
 // waits at most a block for the mix thread; with none running the copy is direct
-fn trade_with(self: *Audio, slot: *Mixer, ask: Trade) void {
+fn trade_with(self: *Audio, slot: *AudioMixer, ask: Trade) void {
     if (self.mixing.load(.acquire)) {
         self.trade_slot = slot;
         self.trade.store(ask, .release);
@@ -159,20 +159,20 @@ fn trade_with(self: *Audio, slot: *Mixer, ask: Trade) void {
     }
 }
 
-pub fn play_call(self: *Audio, e: call.Event) void {
+pub fn play_call(self: *Audio, e: audio_makers_call.Event) void {
     if (self.thread == null) return;
     self.calls.push(e);
 }
 
-pub fn set_levels(self: *Audio, levels: *const [bed.max]Mixer.Level) void {
+pub fn set_levels(self: *Audio, levels: *const [audio_makers_bed.max]AudioMixer.Level) void {
     for (levels, &self.bed_level) |l, *a| a.store(pack_level(l), .monotonic);
 }
 
-fn pack_level(l: Mixer.Level) u32 {
+fn pack_level(l: AudioMixer.Level) u32 {
     return @as(u32, l.gain) | @as(u32, @as(u8, @bitCast(l.pan))) << 8 | @as(u32, l.drive) << 16;
 }
 
-pub fn set_room(self: *Audio, r: Mixer.Room) void {
+pub fn set_room(self: *Audio, r: AudioMixer.Room) void {
     self.room.store(pack_room(r), .monotonic);
 }
 
@@ -184,12 +184,12 @@ fn share_of(packed_byte: u32) f32 {
     return @as(f32, @floatFromInt(packed_byte & 0xff)) / 255;
 }
 
-fn pack_room(r: Mixer.Room) u32 {
+fn pack_room(r: AudioMixer.Room) u32 {
     const delay: u32 = @intFromFloat(@round(std.math.clamp(r.delay_ms / delay_step_ms, 0, 255)));
     return delay | byte(r.feedback) << 8 | byte(r.wet) << 16 | byte(r.damp) << 24;
 }
 
-fn unpack_room(v: u32) Mixer.Room {
+fn unpack_room(v: u32) AudioMixer.Room {
     return .{
         .delay_ms = @floatFromInt((v & 0xff) * delay_step_ms),
         .feedback = share_of(v >> 8),
@@ -204,7 +204,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
         std.log.info("audio: sound file lost, sound off", .{});
         return false;
     };
-    s.frames += buf.len / Mixer.channels;
+    s.frames += buf.len / AudioMixer.channels;
     const due = s.started_ns + s.frames * std.time.ns_per_s / audio_synth.rate;
     const now = perf.now();
     if (due > now) s.io.sleep(.fromNanoseconds(due - now), .awake) catch {};
@@ -213,7 +213,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
 
 fn run(self: *Audio) void {
     defer self.mixing.store(false, .release);
-    var buf: [audio_synth.block_frames * Mixer.channels]i16 = undefined;
+    var buf: [audio_synth.block_frames * AudioMixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
         const ask = self.trade.load(.acquire);
         switch (ask) {
@@ -251,14 +251,14 @@ fn run(self: *Audio) void {
 
 test "a silent audio drops sounds without blocking" {
     var a: Audio = .{};
-    for (0..100) |_| a.play(0, Mixer.full, 0, 0);
+    for (0..100) |_| a.play(0, AudioMixer.full, 0, 0);
     a.stop();
 }
 
 test "with no mix thread a snapshot and an adopt copy the mixer directly" {
     var a: Audio = .{};
     a.mixer.volume = 0.25;
-    var copy: Mixer = .{};
+    var copy: AudioMixer = .{};
     a.snapshot(&copy);
     try std.testing.expectEqual(@as(f32, 0.25), copy.volume);
     copy.volume = 0.5;
@@ -268,7 +268,7 @@ test "with no mix thread a snapshot and an adopt copy the mixer directly" {
 
 test "the room survives its packing within a step" {
     const t = std.testing;
-    const r: Mixer.Room = .{ .delay_ms = 170, .feedback = 0.5, .wet = 0.35, .damp = 0.3 };
+    const r: AudioMixer.Room = .{ .delay_ms = 170, .feedback = 0.5, .wet = 0.35, .damp = 0.3 };
     const back = unpack_room(pack_room(r));
     try t.expectApproxEqAbs(r.delay_ms, back.delay_ms, delay_step_ms);
     try t.expectApproxEqAbs(r.feedback, back.feedback, 0.01);

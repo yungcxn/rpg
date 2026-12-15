@@ -1,9 +1,9 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
-const status = @import("../../fight/status.zig");
+const fight_status = @import("../../fight/status.zig");
 const types = @import("types.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 
 pub const roll_only_told = 20;
 
@@ -135,7 +135,7 @@ pub const KindRow = struct {
     // its sounds fade with distance; grazer and crab ring at full
     sound_falls_off: bool = true,
     // how it stands against each status: weak takes a stack more, immune none
-    resist: status.Resist = status.resist(.{}),
+    resist: fight_status.Resist = fight_status.resist(.{}),
     attacks: []const Attack,
     guard: ?Guard = null,
     flip: u16 = 0,
@@ -245,7 +245,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
         .lawn = Lawn{ .lone_px = 56, .herd_px = 96, .brake = 30, .blind = 60, .turn_ticks = 12 },
     }),
     .crab = kind_row(.{
-        .resist = status.resist(.{
+        .resist = fight_status.resist(.{
             // many little sprung legs: the cold mist stiffens the springs
             .slow = .weak,
             // the shell seals the cuts: the poison never gets in
@@ -276,7 +276,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
     }),
     .collie = kind_row(.{
         // a lean runner: its lines run hot and carry the poison fast
-        .resist = status.resist(.{ .poison = .weak }),
+        .resist = fight_status.resist(.{ .poison = .weak }),
         .sound_falls_off = true,
         .hp = 60,
         .poise = 3,
@@ -300,7 +300,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
     }),
     .banger = kind_row(.{
         // a boiler built to hold fire inside it
-        .resist = status.resist(.{ .burn = .immune }),
+        .resist = fight_status.resist(.{ .burn = .immune }),
         .heft = .big,
         .shies_light = false,
         .sound_falls_off = true,
@@ -317,7 +317,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
     }),
     .tripod = kind_row(.{
         // three long jointed legs: the mist stiffens them, the grime clogs every knee
-        .resist = status.resist(.{ .slow = .weak, .gunk = .weak }),
+        .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak }),
         .heft = .big,
         .shies_light = false,
         .sound_falls_off = true,
@@ -339,7 +339,7 @@ pub const table = std.enums.EnumArray(types.Kind, KindRow).init(.{
     .kite = kind_row(.{
         // it rides the wind on its reel line: the mist sinks below it, no joints to foul, a cloth
         // sail catches fire at once, the line runs the charge to the ground
-        .resist = status.resist(.{
+        .resist = fight_status.resist(.{
             .slow = .immune,
             .gunk = .immune,
             .burn = .weak,
@@ -584,7 +584,8 @@ fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
     const seen_in_range = beam.range <= kind.senses.give_up and kind.senses.spot <= beam.range;
     if (!(kick_first and ranges_ordered and seen_in_range))
         @compileError("beam ranges out of order: kick < near < prefer < range");
-    if (beam.range > grid.Sight.reach * 16 + 16) @compileError("a lock past what the search sees");
+    if (beam.range > world_grid.Sight.reach * 16 +
+        16) @compileError("a lock past what the search sees");
     const fires = beam.active > 0 and beam.cool > 0 and beam.harm > 0;
     const plans = beam.plan > 0 and beam.plant > 0;
     if (!fires or !plans) @compileError("a beam that never plants, bursts, hurts, cools or plans");

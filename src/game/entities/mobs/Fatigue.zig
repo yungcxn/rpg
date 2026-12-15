@@ -1,7 +1,7 @@
 //! metal fatigue on a mob: per face a reversal cracks, the same way hardens, a heavy snaps
 
 const std = @import("std");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 
 const Fatigue = @This();
 
@@ -122,7 +122,7 @@ pub fn face_of(away: @Vector(2, f32), facing: @Vector(2, f32)) Face {
 /// the blow a player's move strikes: its body motion sets the way, chains of one motion swap
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
 // every motion names its way: a new one fails the build until it is listed
-pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
+pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
         .back, .back_cut, .boulderhead_back, .wellchain_back, .turn => .right,
@@ -182,7 +182,7 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .left => .right,
         else => base,
     } else base;
-    return .{ .way = way, .heavy = combat.is_heavy(move) or move == .riposte };
+    return .{ .way = way, .heavy = fight_combat.is_heavy(move) or move == .riposte };
 }
 
 const ways = std.enums.values(Way);

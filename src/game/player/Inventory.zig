@@ -1,9 +1,9 @@
 //! the player's items: owned keys and classes, the three left and three right slots, the bag
 
 const std = @import("std");
-const combat = @import("../fight/combat.zig");
+const fight_combat = @import("../fight/combat.zig");
 const fight_classes = @import("../fight/classes.zig");
-const catalog = @import("../items/catalog.zig");
+const items_catalog = @import("../items/catalog.zig");
 const items = @import("../items.zig");
 
 const Inventory = @This();
@@ -16,21 +16,21 @@ left_at: u8 = 0,
 // it; no_place: the first free place)
 shelf: std.EnumArray(items.Id, u8) = .initFill(no_place),
 // the classes owned: a player start the first six blades, a scroll once found
-owned: combat.Arms = start_arms,
+owned: fight_combat.Arms = start_arms,
 // the right hand: three slots of owned classes, swap goes round the filled ones
-right: combat.Cycle = .{},
+right: fight_combat.Cycle = .{},
 // the grid place an owned class outside the right hand was set down at (no_place: the first
 // free place)
-rack: std.EnumArray(combat.Weapon, u8) = .initFill(no_place),
+rack: std.EnumArray(fight_combat.Weapon, u8) = .initFill(no_place),
 // consumables: slot s holds count[s] of item[s], slots 0..len are used
 item: [bag_slots]items.Id = undefined,
 count: [bag_slots]u8 = @splat(0),
 len: u8 = 0,
 
 /// what a bag place holds: an item or a class of the right hand
-pub const Thing = union(enum) { item: items.Id, weapon: combat.Weapon };
+pub const Thing = union(enum) { item: items.Id, weapon: fight_combat.Weapon };
 
-const start_arms: combat.Arms = .initMany(&.{
+const start_arms: fight_combat.Arms = .initMany(&.{
     .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck,
 });
 
@@ -38,7 +38,7 @@ const start_arms: combat.Arms = .initMany(&.{
 const things = blk: {
     var out: []const Thing = &.{};
     for (std.enums.values(items.Id)) |it| out = out ++ .{Thing{ .item = it }};
-    for (std.enums.values(combat.Weapon)[0..fight_classes.in_hand]) |w| {
+    for (std.enums.values(fight_combat.Weapon)[0..fight_classes.in_hand]) |w| {
         out = out ++ .{Thing{ .weapon = w }};
     }
     break :blk out;
@@ -48,7 +48,7 @@ const things = blk: {
 /// right hand
 fn kept(self: *const Inventory, thing: Thing) bool {
     return switch (thing) {
-        .item => |it| catalog.table.get(it).hand == .left and self.keys.contains(it) and
+        .item => |it| items_catalog.table.get(it).hand == .left and self.keys.contains(it) and
             !self.slotted(it),
         .weapon => |w| self.owned.contains(w) and !self.right.holds(w),
     };
@@ -97,16 +97,16 @@ pub fn set_place(self: *Inventory, thing: Thing, place: u8) void {
 }
 
 /// a class owned from now on, into the first free right slot
-pub fn own(self: *Inventory, weapon: combat.Weapon) void {
+pub fn own(self: *Inventory, weapon: fight_combat.Weapon) void {
     if (self.owned.contains(weapon)) return;
     self.owned.insert(weapon);
-    const free = std.mem.indexOfScalar(?combat.Weapon, &self.right.slots, null) orelse return;
+    const free = std.mem.indexOfScalar(?fight_combat.Weapon, &self.right.slots, null) orelse return;
     self.right.slots[free] = weapon;
 }
 
 // all or nothing: false (and no change) when the bag has no room for all of amount
 pub fn add(self: *Inventory, item: items.Id, amount: u8) bool {
-    const about = catalog.table.get(item);
+    const about = items_catalog.table.get(item);
     if (about.kind == .key) {
         const new = !self.keys.contains(item);
         self.keys.insert(item);
@@ -179,7 +179,7 @@ fn take_one(self: *Inventory, item: items.Id) bool {
 
 // how many of an item: a key item 1 when owned, a consumable over all its stacks
 pub fn count_of(self: *const Inventory, item: items.Id) u8 {
-    if (catalog.table.get(item).kind == .key) return @intFromBool(self.keys.contains(item));
+    if (items_catalog.table.get(item).kind == .key) return @intFromBool(self.keys.contains(item));
     var total: u8 = 0;
     for (self.item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
         total += if (slot_item == item) slot_count else 0;
@@ -197,7 +197,7 @@ pub fn sound(self: *const Inventory) bool {
             if (count != 0) return false;
             continue;
         }
-        const stack = catalog.table.get(self.item[i]).stack;
+        const stack = items_catalog.table.get(self.item[i]).stack;
         if (count == 0 or count > stack) return false;
     }
     for (self.left, 0..) |slot, k| if (slot) |item| {
@@ -208,13 +208,17 @@ pub fn sound(self: *const Inventory) bool {
     if (self.right.filled() == 0) return false;
     for (right, 0..) |slot, k| if (slot) |weapon| {
         if (!self.owned.contains(weapon)) return false;
-        if (std.mem.indexOfScalar(?combat.Weapon, right[k + 1 ..], weapon) != null) return false;
+        if (std.mem.indexOfScalar(
+            ?fight_combat.Weapon,
+            right[k + 1 ..],
+            weapon,
+        ) != null) return false;
     };
     return true;
 }
 
 pub fn has(self: *const Inventory, item: items.Id) bool {
-    if (catalog.table.get(item).kind == .key) return self.keys.contains(item);
+    if (items_catalog.table.get(item).kind == .key) return self.keys.contains(item);
     return std.mem.indexOfScalar(items.Id, self.item[0..self.len], item) != null;
 }
 
@@ -231,7 +235,7 @@ pub fn cycle_held(self: *Inventory) void {
 // an owned left item into quickslot k: out of the slot it was in, k's old item back to
 // the bag
 pub fn put_left_at(self: *Inventory, item: items.Id, k: u8) void {
-    if (catalog.table.get(item).hand != .left or !self.has(item)) return;
+    if (items_catalog.table.get(item).hand != .left or !self.has(item)) return;
     if (std.mem.indexOfScalar(?items.Id, &self.left, item)) |was| self.left[was] = null;
     self.left[k] = item;
 }
@@ -247,10 +251,10 @@ pub fn unslot(self: *Inventory, k: u8) void {
 
 // an owned class into right slot k: from another right slot the two change places, else k's
 // old class goes back to the bag
-pub fn put_right_at(self: *Inventory, weapon: combat.Weapon, k: u8) void {
+pub fn put_right_at(self: *Inventory, weapon: fight_combat.Weapon, k: u8) void {
     if (!self.owned.contains(weapon)) return;
     const slots = &self.right.slots;
-    if (std.mem.indexOfScalar(?combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
+    if (std.mem.indexOfScalar(?fight_combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
     slots[k] = weapon;
 }
 
@@ -264,15 +268,15 @@ pub fn slotted(self: *const Inventory, item: items.Id) bool {
 }
 
 // the light of the held item, if it gives one
-pub fn light(self: *const Inventory) ?catalog.Light {
+pub fn light(self: *const Inventory) ?items_catalog.Light {
     const item = self.held() orelse return null;
-    return catalog.table.get(item).light;
+    return items_catalog.table.get(item).light;
 }
 
 // the ring in the active quickslot
-pub fn ring(self: *const Inventory) ?catalog.Ring {
+pub fn ring(self: *const Inventory) ?items_catalog.Ring {
     const item = self.held() orelse return null;
-    return catalog.table.get(item).ring;
+    return items_catalog.table.get(item).ring;
 }
 
 pub const quickslots = 3;
@@ -284,7 +288,7 @@ pub const bag_slots = 24;
 pub const kept_n = blk: {
     var n: comptime_int = 0;
     for (std.enums.values(items.Id)) |it| {
-        const about = catalog.table.get(it);
+        const about = items_catalog.table.get(it);
         n += @intFromBool(about.hand == .left and about.kind == .key);
     }
     break :blk n;
@@ -331,7 +335,7 @@ test "a fourth left item waits in the bag; put_left_at sets a slot, its old item
 test "the right hand: a player start owns the first six blades, holds two; a scroll joins" {
     const t = std.testing;
     var inv: Inventory = .{};
-    const W = combat.Weapon;
+    const W = fight_combat.Weapon;
     try t.expectEqual(@as(usize, 6), inv.owned.count());
     try t.expect(!inv.owned.contains(.reach) and !inv.owned.contains(.fire));
     try t.expectEqual([3]?W{ .hedgecutter, .moon, null }, inv.right.slots);
@@ -429,7 +433,7 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
         for (0..4000) |_| {
             const item = consumables[random.uintLessThan(usize, consumables.len)];
             const before = inv.count_of(item);
-            const stack = catalog.table.get(item).stack;
+            const stack = items_catalog.table.get(item).stack;
             if (random.uintLessThan(u8, 4) == 0) {
                 inv.put_left_at(item, random.uintLessThan(u8, Inventory.quickslots));
                 try std.testing.expectEqual(before, inv.count_of(item));

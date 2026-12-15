@@ -1,8 +1,8 @@
 //! Dreck, the never washed knife (kb/design/weapons.txt Dreck): gunk on its cuts, the stuck twist
 
 const Scene = @import("../Scene.zig");
-const Status = @import("../../entities/Status.zig");
-const combat = @import("../../fight/combat.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const EngineRng = @import("engine:Rng.zig");
 
 const gunk_salt = 0x400;
@@ -14,7 +14,7 @@ const stab_percent = 20;
 const rip_back_percent = 35;
 const smear_percent = 50;
 
-fn percent_of(move: combat.Move) u32 {
+fn percent_of(move: fight_combat.Move) u32 {
     return switch (move) {
         .light4 => rip_back_percent,
         .heavy2 => smear_percent,
@@ -27,7 +27,7 @@ fn percent_of(move: combat.Move) u32 {
 pub fn cut(scene: Scene, i: usize) void {
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
-    const most = Status.max_of(scene.mobs.kind[i], .gunk, level);
+    const most = EntitiesStatus.max_of(scene.mobs.kind[i], .gunk, level);
     if (most == 0) return;
     const move = scene.player.move;
     const rolls: u32 = switch (move) {

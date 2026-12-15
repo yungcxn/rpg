@@ -2,10 +2,10 @@
 // kb/design/weapons.txt Fallow
 
 const Scene = @import("../Scene.zig");
-const Status = @import("../../entities/Status.zig");
-const combat = @import("../../fight/combat.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const particles = @import("../fx/particles.zig");
+const fx_particles = @import("../fx/particles.zig");
 
 // px the hook drags a struck mob toward the player
 pub const hook_px = 10;
@@ -17,8 +17,8 @@ const turn_gain = EngineAudioMixer.full * 4 / 5;
 /// to the level (one more on a weak mob, none on an immune one); the hook also drags it in
 pub fn cut(scene: Scene, i: usize, from: @Vector(2, f32)) void {
     const gain = scene.skilltree.blade_gain(.fallow);
-    const most = Status.max_of(scene.mobs.kind[i], .poison, 1 + @as(u3, gain));
-    if (most > 0) particles.poison_spurts(scene.parts, scene.mobs, i, from, gain);
+    const most = EntitiesStatus.max_of(scene.mobs.kind[i], .poison, 1 + @as(u3, gain));
+    if (most > 0) fx_particles.poison_spurts(scene.parts, scene.mobs, i, from, gain);
     if (!scene.mobs.alive(i)) return;
     if (scene.statuses.inflict(i, .poison, most, 1)) {
         scene.play_at(.poison_hiss, scene.mobs.middle(i)[0]);
@@ -35,7 +35,7 @@ pub fn step(scene: Scene) void {
     const spinning = player.mode == .attack and player.move == .charged;
     if (!spinning) player.niche.more_turns = scene.skilltree.blade_gain(.fallow);
     if (player.mode != .attack) return;
-    if (combat.whirl_turn(player.spec(), player.mode_ticks)) |turn| {
+    if (fight_combat.whirl_turn(player.spec(), player.mode_ticks)) |turn| {
         const pitch: i8 = @intCast(turn_pitch * turn);
         scene.play_pitched(.fallow_reap, player.feet_middle()[0], turn_gain, pitch);
     }

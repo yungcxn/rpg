@@ -2,10 +2,10 @@
 // audio/recipes/player.zig)
 
 const std = @import("std");
-const particles = @import("../fx/particles.zig");
-const combat = @import("../../fight/combat.zig");
+const fx_particles = @import("../fx/particles.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const kit = @import("../../audio/kit.zig");
+const audio_kit = @import("../../audio/kit.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -41,14 +41,18 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.next = ~foot;
     const tile = overworld.tile_index(scene.player.feet_middle());
     const wet = scene.vitals.wetness > player_health.wet_ground;
-    const ground = kit.ground_of(overworld.baked.surface[tile], wet, overworld.baked.shallow[tile]);
+    const ground = audio_kit.ground_of(
+        overworld.baked.surface[tile],
+        wet,
+        overworld.baked.shallow[tile],
+    );
     const cue = scene.kit().step.get(ground);
     const off: i16 = scene.wander(step_wander);
     const pan = scene.body_pan(if (foot == 0) -step_pan else step_pan);
     const pitch: i8 = @intCast(std.math.clamp(cue.pitch + off, -127, 127));
     const gain: u8 = @intCast(@as(u16, cue.gain) * scale / EngineAudioMixer.full);
     if (gain > 0) {
-        const sound = cue.own orelse kit.steps.get(ground)[foot];
+        const sound = cue.own orelse audio_kit.steps.get(ground)[foot];
         scene.put(sound, gain, pan, pitch);
     }
     const low = @as(i16, foot) * foot_b_pitch;
@@ -122,9 +126,9 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
     if (scene.player.charge_footfall()) |foot| {
         step_sound(scene, foot, charge_step_gain);
         const player = scene.player;
-        const at = particles.dust_at(player.feet(), player.feet_middle(), player.dir, foot == 1);
+        const at = fx_particles.dust_at(player.feet(), player.feet_middle(), player.dir, foot == 1);
         const back = player.prev_pos - player.pos;
-        particles.kick_up_ground(
+        fx_particles.kick_up_ground(
             scene.parts,
             scene.vitals.wetness,
             at,
@@ -137,20 +141,20 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
         const second = stride == contacts[1];
         step_sound(scene, @intFromBool(second), EngineAudioMixer.full);
         const player = scene.player;
-        const foot = particles.dust_at(player.feet(), player.feet_middle(), player.dir, second);
+        const foot = fx_particles.dust_at(player.feet(), player.feet_middle(), player.dir, second);
         const back = scene.player.dir.angle() + std.math.pi;
         const motes: usize = if (scene.player.mode == .walk) 1 else 2;
-        particles.kick_up_ground(scene.parts, scene.vitals.wetness, foot, back, 0.6, motes);
+        fx_particles.kick_up_ground(scene.parts, scene.vitals.wetness, foot, back, 0.6, motes);
     }
 }
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const feet = [4]f32{ 0, 0, 4, 4 };
     const middle = @Vector(2, f32){ 10, 2 };
-    try std.testing.expectEqual(@as(f32, 8), particles.dust_at(feet, middle, .up, false)[0]);
-    try std.testing.expectEqual(@as(f32, 12), particles.dust_at(feet, middle, .up, true)[0]);
-    try std.testing.expectEqual(@as(f32, 12), particles.dust_at(feet, middle, .down, false)[0]);
-    try std.testing.expectEqual(@as(f32, 8), particles.dust_at(feet, middle, .down, true)[0]);
+    try std.testing.expectEqual(@as(f32, 8), fx_particles.dust_at(feet, middle, .up, false)[0]);
+    try std.testing.expectEqual(@as(f32, 12), fx_particles.dust_at(feet, middle, .up, true)[0]);
+    try std.testing.expectEqual(@as(f32, 12), fx_particles.dust_at(feet, middle, .down, false)[0]);
+    try std.testing.expectEqual(@as(f32, 8), fx_particles.dust_at(feet, middle, .down, true)[0]);
 }
 
 test "a blade's charge rings once, on the tick it comes full; a scroll's hold never" {
@@ -158,17 +162,17 @@ test "a blade's charge rings once, on the tick it comes full; a scroll's hold ne
     const t = std.testing;
     var game = Game.init();
     var rang_at: ?u32 = null;
-    for (0..combat.charge_full + 20) |_| {
+    for (0..fight_combat.charge_full + 20) |_| {
         game.step(test_util.press(.heavy));
         if (!game.sounds.contains(.blade_ready)) continue;
         try t.expectEqual(@as(?u32, null), rang_at);
         rang_at = game.player.mode_ticks;
     }
-    try t.expectEqual(@as(?u32, combat.charge_full), rang_at);
+    try t.expectEqual(@as(?u32, fight_combat.charge_full), rang_at);
 
     var scroll = Game.init();
     scroll.player.weapon = .fire;
-    for (0..combat.charge_full + 20) |_| {
+    for (0..fight_combat.charge_full + 20) |_| {
         scroll.step(test_util.press(.attack));
         try t.expect(!scroll.sounds.contains(.blade_ready));
     }

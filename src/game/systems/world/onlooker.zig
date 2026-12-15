@@ -3,9 +3,9 @@
 const Scene = @import("../Scene.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const Onlooker = @import("../../entities/Onlooker.zig");
+const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
 const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
-const sfx = @import("../../audio/sfx.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const Player = @import("../../Player.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -21,18 +21,18 @@ fn middle() @Vector(2, f32) {
 
 pub fn near(player: *const Player) bool {
     const offset = player.feet_middle() - middle();
-    return @reduce(.Add, offset * offset) < Onlooker.near_px * Onlooker.near_px;
+    return @reduce(.Add, offset * offset) < EntitiesOnlooker.near_px * EntitiesOnlooker.near_px;
 }
 
 // a gasp as she startles, her skirt's swish and a foot as she steps back, a foot once home
-pub fn step(scene: Scene, princess: *Onlooker) void {
+pub fn step(scene: Scene, princess: *EntitiesOnlooker) void {
     const was = princess.*;
     const stance = ui_dialogue_reactions.stance(.princess, scene.player.form);
     princess.step(stance, scene.player.form, near(scene.player));
     const now = princess.*;
     const spot = middle();
-    const pan = sfx.pan_of(spot[0] - scene.player.feet_middle()[0]);
-    if (now.flinch == Onlooker.flinch_ticks) {
+    const pan = audio_sfx.pan_of(spot[0] - scene.player.feet_middle()[0]);
+    if (now.flinch == EntitiesOnlooker.flinch_ticks) {
         scene.put(.princess_gasp, EngineAudioMixer.full, pan, 0);
     }
 

@@ -3,8 +3,8 @@
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const Scene = @import("../Scene.zig");
-const hits = @import("../fight/hits.zig");
-const Status = @import("../../entities/Status.zig");
+const fight_hits = @import("../fight/hits.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const EngineRng = @import("engine:Rng.zig");
 
 const arc_salt = 0x300;
@@ -38,7 +38,7 @@ pub fn step(self: *Zaps, scene: Scene) void {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const reach = scene.statuses.zap(Status.Carrier.mob(i)) orelse continue;
+        const reach = scene.statuses.zap(EntitiesStatus.Carrier.mob(i)) orelse continue;
         const from = mobs.middle(i);
         const j = nearest(scene, i, from, reach) orelse continue;
         self.strike(scene, from, j);
@@ -74,5 +74,5 @@ fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
     scene.play_at(.charge_zap, to[0]);
-    if (scene.mobs.drain(j, charge_hp)) hits.wreck(scene, j);
+    if (scene.mobs.drain(j, charge_hp)) fight_hits.wreck(scene, j);
 }

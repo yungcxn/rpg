@@ -322,7 +322,9 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   types; a TitleCase file joins TitleCase (entities/mobs/Roll.zig from entities/ is MobsRoll).
   Modules keep their name (sim, art, image); an engine file is engine_<path> outside the engine
   (engine_sheet_cell, EngineSheetStrip), a file of one type function is imported at its use
-  (@import("engine:data/Pool.zig").Pool(T): no stutter). File case follows zig (q and a
+  (@import("engine:data/Pool.zig").Pool(T): no stutter). A module root beside its folder (art,
+  image, listen, recipes) names its folder's files by the path below it (q and a 2026-12-15:
+  art.Grid, image.file, never art.ArtGrid). File case follows zig (q and a
   2026-12-12): a file with top level fields is TitleCase, a namespace of functions lowercase
   (weapons/fallow.zig); a function returning a type stays TitleCase (Pool, Sounds). layers checks.
   Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:

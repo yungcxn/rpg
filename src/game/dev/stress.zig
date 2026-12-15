@@ -61,22 +61,22 @@ pub fn lights(out: []engine_shaders_layout.Light, count: u32, cam: [2]f32, view:
 test "stress sprites go before the hud, stress lights fill up to the cap" {
     const Game = @import("../Game.zig");
     const overworld = @import("../overworld.zig");
-    const scene = @import("../view/scene.zig");
+    const view_scene = @import("../view/scene.zig");
     const view_camera = @import("../view/camera.zig");
-    const world_lights = @import("../view/world/lights.zig");
+    const view_world_lights = @import("../view/world/lights.zig");
     const game = Game.init();
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
     var sprite_buf: [2048]engine_shaders_layout.Sprite = undefined;
     var load_buf: [100]engine_shaders_layout.Sprite = undefined;
-    const plain = scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, &.{}).len;
+    const plain = view_scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, &.{}).len;
     const load = sprites(&load_buf, 100, cam, view);
-    const loaded = scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, load);
+    const loaded = view_scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, load);
     try std.testing.expectEqual(plain + 100, loaded.len);
     const last: engine_shaders_layout.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
     var light_buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
-    const own = world_lights.lights(&light_buf, &game, .{}, cam, view);
+    const own = view_world_lights.lights(&light_buf, &game, .{}, cam, view);
     const more = lights(light_buf[own.len..], 99, cam, view);
     try std.testing.expectEqual(engine_shaders_layout.max_lights, own.len + more);
 }

@@ -7,9 +7,9 @@ const png = @import("png");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const image = @import("image");
-const Shot = @import("raster/Shot.zig");
-const faults = @import("raster/faults.zig");
-const render = @import("raster/render.zig");
+const RasterShot = @import("raster/Shot.zig");
+const raster_faults = @import("raster/faults.zig");
+const raster_render = @import("raster/render.zig");
 
 const sky = @backingInt(palette.Color.sky);
 const mist = @backingInt(palette.Color.snow);
@@ -37,14 +37,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
-    const shot = try Shot.parse(arena, text, "tree");
+    const shot = try RasterShot.parse(arena, text, "tree");
     const fits = shot.w == menu_atlas.w and shot.h == menu_atlas.tree_h;
     if (!fits or shot.tris.len != 1) return error.BadCell;
-    var problems: std.ArrayList(faults.Problem) = .empty;
-    const px = try render.render(arena, shot, .{ .check = .{ .into = &problems } });
+    var problems: std.ArrayList(raster_faults.Problem) = .empty;
+    const px = try raster_render.render(arena, shot, .{ .check = .{ .into = &problems } });
     if (problems.items.len != 0) {
         try out.flush();
-        faults.print(problems.items, shot.parts);
+        raster_faults.print(problems.items, shot.parts);
         return error.Structure;
     }
     const img = try image.file.read_png(ctx.io, arena, path);

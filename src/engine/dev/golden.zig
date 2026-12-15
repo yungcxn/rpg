@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const capture = @import("engine:dev/capture.zig");
-const engine_frame = @import("engine:frame.zig");
+const frame = @import("engine:frame.zig");
 const Renderer = @import("engine:Renderer.zig");
 
 const bytes_per_pixel = 4;
@@ -75,7 +75,7 @@ pub const Write = enum { check, bless, capture };
 pub const Setup = struct { view: [2]f32, assets: capture.Assets, dirs: Dirs };
 
 // the frame as a png (a ctl shot)
-pub fn write_png(io: std.Io, path: []const u8, pixels: engine_frame.FramePixels) !void {
+pub fn write_png(io: std.Io, path: []const u8, pixels: frame.FramePixels) !void {
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -89,8 +89,8 @@ pub fn write_png(io: std.Io, path: []const u8, pixels: engine_frame.FramePixels)
 pub fn check(
     io: std.Io,
     name: []const u8,
-    pixels: engine_frame.FramePixels,
-    frame: engine_frame.Frame,
+    pixels: frame.FramePixels,
+    drawn: frame.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
@@ -98,7 +98,7 @@ pub fn check(
     var arena_state: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    return check_reply(io, arena, name, pixels, frame, setup, write, buf) catch |err|
+    return check_reply(io, arena, name, pixels, drawn, setup, write, buf) catch |err|
         std.fmt.bufPrint(buf, "err golden {s}: {s}", .{ name, @errorName(err) }) catch "err golden";
 }
 
@@ -106,15 +106,15 @@ fn check_reply(
     io: std.Io,
     arena: std.mem.Allocator,
     name: []const u8,
-    pixels: engine_frame.FramePixels,
-    frame: engine_frame.Frame,
+    pixels: frame.FramePixels,
+    drawn: frame.Frame,
     setup: Setup,
     write: Write,
     buf: []u8,
 ) ![]const u8 {
     const cwd = std.Io.Dir.cwd();
     const dirs = setup.dirs;
-    const bytes = try capture.encode(arena, frame, setup.view, setup.assets);
+    const bytes = try capture.encode(arena, drawn, setup.view, setup.assets);
     const capture_path = try std.fmt.allocPrint(arena, "{s}/{s}.bin", .{ dirs.frames, name });
     if (write == .bless) {
         const path = try std.fmt.allocPrint(arena, "{s}/{s}.png", .{ dirs.images, name });
@@ -160,7 +160,7 @@ fn image_check(
     arena: std.mem.Allocator,
     dirs: Dirs,
     name: []const u8,
-    pixels: engine_frame.FramePixels,
+    pixels: frame.FramePixels,
 ) !?[]const u8 {
     const cwd = std.Io.Dir.cwd();
     const path = try std.fmt.allocPrint(arena, "{s}/{s}.png", .{ dirs.images, name });
@@ -257,7 +257,7 @@ fn replay_one(
 
     for (0..replay_tries) |_| {
         renderer.request_probe();
-        try renderer.render(captured.frame());
+        try renderer.render(captured.to_frame());
         if (renderer.take_probe()) |_| {
             return image_check(io, arena, setup.dirs, name, renderer.last_frame());
         }

@@ -1,7 +1,7 @@
 //! hook: the claude code hooks of this project
 
 const std = @import("std");
-const tools_board = @import("board.zig");
+const board = @import("board.zig");
 const debt = @import("debt.zig");
 const shell = @import("shell.zig");
 const store = @import("store.zig");
@@ -10,7 +10,7 @@ const work = @import("work.zig");
 const done_tail = 5;
 const board_url = std.fmt.comptimePrint(
     "http://127.0.0.1:{d}/web/board.html",
-    .{tools_board.port},
+    .{board.port},
 );
 // the board's server compiles on a cold cache: wait this long for it before giving up
 const board_wait_ms = 20_000;
@@ -61,7 +61,7 @@ fn run(init: std.process.Init) !void {
     defer out.flush() catch {};
 
     if (std.mem.eql(u8, args[1], "start")) {
-        board(io) catch |err| try out.print("board: {s}\n", .{@errorName(err)});
+        serve_board(io) catch |err| try out.print("board: {s}\n", .{@errorName(err)});
         return start(io, arena, root, out);
     }
 
@@ -130,7 +130,7 @@ fn up(io: std.Io, port: u16) bool {
 
 // the server and the board's firefox tab outlive the hook: their own process group, no
 // stdio; the tab opens only when the board was down
-fn board(io: std.Io) !void {
+fn serve_board(io: std.Io) !void {
     const quiet: std.process.SpawnOptions = .{
         .argv = &.{},
         .pgid = 0,
@@ -138,14 +138,14 @@ fn board(io: std.Io) !void {
         .stdout = .ignore,
         .stderr = .ignore,
     };
-    if (up(io, tools_board.port)) return;
+    if (up(io, board.port)) return;
     var server = quiet;
     server.argv = &.{
         "zig", "run", "-O", "ReleaseFast", "agent/tools/board.zig", "--", "agent",
     };
     _ = try std.process.spawn(io, server);
     var waited: u32 = 0;
-    while (!up(io, tools_board.port)) : (waited += board_poll_ms) {
+    while (!up(io, board.port)) : (waited += board_poll_ms) {
         if (waited >= board_wait_ms) return error.ServerDidNotStart;
         try io.sleep(.fromMilliseconds(board_poll_ms), .awake);
     }

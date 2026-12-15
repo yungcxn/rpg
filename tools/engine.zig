@@ -11,7 +11,8 @@ pub const File = struct {
     code: []const u8,
 };
 
-// every .zig file under src/engine, sorted by path
+// every .zig file under src/engine, sorted by path; each folder and file a configure input, so
+// a new, moved or changed engine file reconfigures the build (its modules and imports)
 pub fn walk(b: *std.Build) []const File {
     const io = b.graph.io;
     var dir = b.root.openDir(io, root, .{ .iterate = true }) catch |err|
@@ -19,9 +20,13 @@ pub fn walk(b: *std.Build) []const File {
     defer dir.close(io);
     var walker = dir.walk(b.allocator) catch @panic("OOM");
     defer walker.deinit();
+    b.dependOnDirectoryContents(b.path(root));
     var files: std.ArrayList(File) = .empty;
     while (walker.next(io) catch |err| std.debug.panic("{s}: {t}", .{ root, err })) |entry| {
+        const path = b.fmt("{s}{s}", .{ root, entry.path });
+        if (entry.kind == .directory) b.dependOnDirectoryContents(b.path(path));
         if (entry.kind != .file or !std.mem.endsWith(u8, entry.basename, ".zig")) continue;
+        b.dependOnFileContents(b.path(path));
         const code = dir.readFileAlloc(io, entry.path, b.allocator, .unlimited) catch |err|
             std.debug.panic("{s}{s}: {t}", .{ root, entry.path, err });
         files.append(b.allocator, .{ .path = b.dupe(entry.path), .code = code }) catch

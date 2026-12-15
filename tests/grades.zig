@@ -6,7 +6,7 @@ const options = @import("test_options");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const art = @import("art");
-const sheet_rows = sim.art_sheet.colors.h / engine_shaders_layout.tile_px;
+const sheet_rows = sim.art_base_sheet.colors.h / engine_shaders_layout.tile_px;
 
 const Graded = struct { path: []const u8, score: u8, clipped: u8 };
 
@@ -27,7 +27,7 @@ fn frame_image(gpa: std.mem.Allocator, strip: EngineSheetStrip, frame_index: usi
     const height = tiles_high * engine_shaders_layout.tile_px;
     const px = try gpa.alloc(u8, width * height);
     for (0..height) |y| for (0..width) |x| {
-        px[y * width + x] = sim.art_sheet.pixel(origin_x + x, origin_y + y);
+        px[y * width + x] = sim.art_base_sheet.pixel(origin_x + x, origin_y + y);
     };
     return .{ .w = width, .h = height, .px = px };
 }
@@ -150,12 +150,12 @@ fn graded(_: std.mem.Allocator) ![]Graded {
     const gpa = std.heap.page_allocator;
     var out: std.ArrayList(Graded) = .empty;
     const files = .{
-        .{ "mob", sim.art_mobs },              .{ "crab", sim.art_crab },
-        .{ "collie", sim.art_collie },         .{ "banger", sim.art_banger },
-        .{ "pigeonhole", sim.art_pigeonhole }, .{ "tripod", sim.art_tripod },
-        .{ "kite", sim.art_kite },             .{ "player", sim.art_player },
-        .{ "wolf", sim.art_wolf },             .{ "cyborg", sim.art_cyborg },
-        .{ "vampire", sim.art_vampire },       .{ "leopard", sim.art_leopard },
+        .{ "mob", sim.art_mobs },                   .{ "crab", sim.art_mobs_crab },
+        .{ "collie", sim.art_mobs_collie },         .{ "banger", sim.art_mobs_banger },
+        .{ "pigeonhole", sim.art_mobs_pigeonhole }, .{ "tripod", sim.art_mobs_tripod },
+        .{ "kite", sim.art_mobs_kite },             .{ "player", sim.art_player },
+        .{ "wolf", sim.art_forms_wolf },            .{ "cyborg", sim.art_forms_cyborg },
+        .{ "vampire", sim.art_forms_vampire },      .{ "leopard", sim.art_forms_leopard },
     };
     inline for (files) |file| try walk(gpa, &out, file[1], "art." ++ file[0]);
     for (mob_shots) |shot| {

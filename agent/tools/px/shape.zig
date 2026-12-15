@@ -4,8 +4,8 @@ const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const art = @import("art");
-const materials = @import("raster/materials.zig");
-const render = @import("raster/render.zig");
+const raster_materials = @import("raster/materials.zig");
+const raster_render = @import("raster/render.zig");
 
 pub const Pattern = enum { none, shingles, planks_v, planks_h, bricks, stones, leaves, noise };
 
@@ -152,7 +152,7 @@ fn parse_spec(
         }
         if (n_parts.* == parts.len) return error.TooManyParts;
         var part: Part = .{
-            .material = materials.material_index(first) orelse return error.BadMaterial,
+            .material = raster_materials.material_index(first) orelse return error.BadMaterial,
             .pattern = std.meta.stringToEnum(Pattern, words.next() orelse "") orelse
                 return error.BadPattern,
             .facing = std.meta.stringToEnum(Facing, words.next() orelse "") orelse
@@ -228,16 +228,16 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
     defer gpa.free(owner);
     @memset(owner, 255);
     for (parts[0..n_parts], 0..) |*part, part_index| {
-        const material = materials.table[part.material];
+        const material = raster_materials.table[part.material];
         const last: i32 = @intCast(material.ramp.len - 1);
         for (0..h) |y| for (0..w) |x| {
             const fx = @as(f32, @floatFromInt(x)) + 0.5;
             const fy = @as(f32, @floatFromInt(y)) + 0.5;
             if (!inside(part, fx, fy)) continue;
-            const level = render.lit(material, normal_at(part, fx, fy));
+            const level = raster_render.lit(material, normal_at(part, fx, fy));
             const lx: usize = x -| @as(usize, @intCast(@max(part.x0, 0)));
             const ly: usize = y -| @as(usize, @intCast(@max(part.y0, 0)));
-            const step = @as(i32, render.band(material, level, null)) +
+            const step = @as(i32, raster_render.band(material, level, null)) +
                 pattern_offset(part.pattern, lx, ly);
             px[y * w + x] = material.ramp[@intCast(std.math.clamp(step, 0, last))];
             owner[y * w + x] = @intCast(part_index);
@@ -252,14 +252,14 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
         const left = if (x > 0) owner[i - 1] else 255;
         const differs = (above != 255 and parts[above].material != mine) or
             (left != 255 and parts[left].material != mine);
-        if (differs) out[i] = materials.table[mine].ramp[0];
+        if (differs) out[i] = raster_materials.table[mine].ramp[0];
     };
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         if (owner[i] == 255) continue;
         const edge = x == 0 or y == 0 or x + 1 == w or y + 1 == h or owner[i - 1] == 255 or
             owner[i + 1] == 255 or owner[i - w] == 255 or owner[i + w] == 255;
-        if (edge) out[i] = materials.ink;
+        if (edge) out[i] = raster_materials.ink;
     };
     gpa.free(px);
     return .{ .w = w, .h = h, .px = out };

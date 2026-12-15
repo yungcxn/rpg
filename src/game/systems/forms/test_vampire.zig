@@ -5,7 +5,7 @@ const t = std.testing;
 const Game = @import("../../Game.zig");
 const vampire_change = @import("vampire_change.zig");
 const test_util = @import("../test_util.zig");
-const art_vampire = @import("../../art/forms/vampire.zig");
+const art_forms_vampire = @import("../../art/forms/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
 const recipes = @import("recipes");
@@ -56,7 +56,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expectEqual(fight_forms.Id.vampire, game.player.morph_to);
     const into = watch(&game);
     try t.expectEqual(fight_forms.Id.vampire, game.player.form);
-    try t.expectEqual(EngineSheetStrip.ticks_of(&art_vampire.change_in) - 1, into.ticks);
+    try t.expectEqual(EngineSheetStrip.ticks_of(&art_forms_vampire.change_in) - 1, into.ticks);
     for (vampire_change.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
     try t.expect(!into.sounds.contains(.morph_in) and !into.sounds.contains(.vamp_out_heart));
     try t.expect(into.flash_lit);
@@ -64,7 +64,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expect(into.mist > 0);
     try t.expect(into.blood > 0);
     try t.expect(into.shook);
-    try t.expectEqual(@as(usize, art_vampire.morph.frames), into.frames.count());
+    try t.expectEqual(@as(usize, art_forms_vampire.morph.frames), into.frames.count());
 
     game.step(test_util.press(.morph));
     try t.expectEqual(fight_forms.Id.human, game.player.morph_to);
@@ -77,7 +77,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expect(!out.eyes_lit);
     try t.expect(out.mist > 0);
     try t.expect(out.blood == 0);
-    try t.expect(!out.frames.isSet(@backingInt(art_vampire.Frame.flare)));
+    try t.expect(!out.frames.isSet(@backingInt(art_forms_vampire.Frame.flare)));
 }
 
 test "the vampire's change is untouchable and the wolf's change keeps its own cues" {

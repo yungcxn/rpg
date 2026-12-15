@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const engine_frame = @import("engine:frame.zig");
-const layout = @import("engine:shaders/layout.zig");
+const frame = @import("engine:frame.zig");
+const shaders_layout = @import("engine:shaders/layout.zig");
 
 pub const version: u32 = 4;
 const magic = "rpgf".*;
@@ -16,7 +16,7 @@ comptime {
 pub const Head = extern struct {
     magic: [4]u8 = magic,
     version: u32 = version,
-    // wyhash of each atlas (engine_frame.Atlas)
+    // wyhash of each atlas (frame.Atlas)
     assets: Assets,
     view: [2]f32,
     cam: [2]f32,
@@ -32,7 +32,7 @@ pub const Head = extern struct {
     glow: u16,
     clear_color: u8,
     flags: Flags,
-    ramps: [16]layout.Ramp,
+    ramps: [16]shaders_layout.Ramp,
     warm: [16]u8,
 };
 
@@ -47,7 +47,7 @@ pub const Flags = packed struct(u8) {
 
 comptime {
     // every Frame field is captured: a Head or Flags field of its name, a slice by its count
-    for (@typeInfo(engine_frame.Frame).@"struct".field_names) |name| {
+    for (@typeInfo(frame.Frame).@"struct".field_names) |name| {
         const count = name[0 .. name.len - 1] ++ "_count";
         const captured = @hasField(Head, name) or @hasField(Flags, name) or
             @hasField(Head, count);
@@ -64,12 +64,12 @@ comptime {
 
 pub const Capture = struct {
     head: Head,
-    sprites: []const layout.Sprite,
-    lights: []const layout.Light,
+    sprites: []const shaders_layout.Sprite,
+    lights: []const shaders_layout.Light,
     warm: [16]u4,
 
     // the frame to render; points into `self`
-    pub fn frame(self: *const Capture) engine_frame.Frame {
+    pub fn to_frame(self: *const Capture) frame.Frame {
         const head = &self.head;
         return .{
             .cam = head.cam,
@@ -95,9 +95,9 @@ pub const Capture = struct {
     }
 };
 
-pub const Assets = [engine_frame.Atlases.len]u64;
+pub const Assets = [frame.Atlases.len]u64;
 
-pub fn assets(atlases: *const engine_frame.Atlases) Assets {
+pub fn assets(atlases: *const frame.Atlases) Assets {
     var out: Assets = undefined;
     for (&out, &atlases.values) |*hash, image| {
         var hasher = std.hash.Wyhash.init(0);
@@ -110,39 +110,39 @@ pub fn assets(atlases: *const engine_frame.Atlases) Assets {
 
 pub fn encode(
     gpa: std.mem.Allocator,
-    frame: engine_frame.Frame,
+    drawn: frame.Frame,
     view: [2]f32,
     hashes: Assets,
 ) ![]u8 {
     var head: Head = .{
         .assets = hashes,
         .view = view,
-        .cam = frame.cam,
-        .time = frame.time,
-        .palette = frame.palette.*,
-        .ambient = frame.ambient,
-        .sun = frame.sun,
-        .sun_shadow = frame.sun_shadow,
-        .fog = frame.fog,
-        .gust = frame.gust,
-        .sprite_count = @intCast(frame.sprites.len),
-        .light_count = @intCast(frame.lights.len),
-        .glow = frame.glow,
-        .clear_color = frame.clear_color,
+        .cam = drawn.cam,
+        .time = drawn.time,
+        .palette = drawn.palette.*,
+        .ambient = drawn.ambient,
+        .sun = drawn.sun,
+        .sun_shadow = drawn.sun_shadow,
+        .fog = drawn.fog,
+        .gust = drawn.gust,
+        .sprite_count = @intCast(drawn.sprites.len),
+        .light_count = @intCast(drawn.lights.len),
+        .glow = drawn.glow,
+        .clear_color = drawn.clear_color,
         .flags = .{
-            .shadows = frame.shadows,
-            .normals = frame.normals,
-            .clouds = frame.clouds,
-            .wind = frame.wind,
-            .impact = frame.impact,
+            .shadows = drawn.shadows,
+            .normals = drawn.normals,
+            .clouds = drawn.clouds,
+            .wind = drawn.wind,
+            .impact = drawn.impact,
         },
-        .ramps = frame.ramps.*,
+        .ramps = drawn.ramps.*,
         .warm = undefined,
     };
-    for (&head.warm, frame.warm) |*out, warm| out.* = warm;
+    for (&head.warm, drawn.warm) |*out, warm| out.* = warm;
 
-    const sprites = std.mem.sliceAsBytes(frame.sprites);
-    const lights = std.mem.sliceAsBytes(frame.lights);
+    const sprites = std.mem.sliceAsBytes(drawn.sprites);
+    const lights = std.mem.sliceAsBytes(drawn.lights);
     return std.mem.concat(gpa, u8, &.{ std.mem.asBytes(&head), sprites, lights });
 }
 
@@ -155,17 +155,18 @@ pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     @memcpy(std.mem.asBytes(&head), bytes[0..@sizeOf(Head)]);
     if (!std.mem.eql(u8, &head.magic, &magic)) return error.NotACapture;
     if (head.version != version) return error.OtherVersion;
-    if (head.sprite_count > layout.max_sprites or head.light_count > layout.max_lights)
+    if (head.sprite_count > shaders_layout.max_sprites or head.light_count >
+        shaders_layout.max_lights)
         return error.BadCounts;
 
-    const sprite_bytes = head.sprite_count * @sizeOf(layout.Sprite);
-    const light_bytes = head.light_count * @sizeOf(layout.Light);
+    const sprite_bytes = head.sprite_count * @sizeOf(shaders_layout.Sprite);
+    const light_bytes = head.light_count * @sizeOf(shaders_layout.Light);
     if (bytes.len != @sizeOf(Head) + sprite_bytes + light_bytes) return error.BadLength;
     for (head.warm) |warm| if (warm > 15) return error.NotACapture;
     if (head.clear_color > 15) return error.NotACapture;
 
-    const sprites = try gpa.alloc(layout.Sprite, head.sprite_count);
-    const lights = try gpa.alloc(layout.Light, head.light_count);
+    const sprites = try gpa.alloc(shaders_layout.Sprite, head.sprite_count);
+    const lights = try gpa.alloc(shaders_layout.Light, head.light_count);
     const rest = bytes[@sizeOf(Head)..];
     @memcpy(std.mem.sliceAsBytes(sprites), rest[0..sprite_bytes]);
     @memcpy(std.mem.sliceAsBytes(lights), rest[sprite_bytes..][0..light_bytes]);
@@ -220,19 +221,19 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     var palette: [16]u32 = undefined;
-    var ramps: [16]layout.Ramp = undefined;
+    var ramps: [16]shaders_layout.Ramp = undefined;
     var warm: [16]u4 = undefined;
     for (&palette, &ramps, &warm, 0..) |*color, *ramp, *warm_index, i| {
         color.* = @intCast(i * 0x10101);
         ramp.* = .{ .down = @intCast(i), .up = @intCast(15 - i) };
         warm_index.* = @intCast((i + 3) % 16);
     }
-    const sprites = [_]layout.Sprite{
+    const sprites = [_]shaders_layout.Sprite{
         .{ .x = 1.5, .y = 2, .cell = 7, .size = 9 },
         .{ .x = -3, .y = 4, .cell = 8, .size = 10 },
     };
-    const lights = [_]layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
-    const made: engine_frame.Frame = .{
+    const lights = [_]shaders_layout.Light{.{ .x = 5, .y = 6, .radius = 40, .color = 0xffaa00 }};
+    const made: frame.Frame = .{
         .cam = .{ 10, 20 },
         .time = 77,
         .palette = &palette,
@@ -248,12 +249,12 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     const bytes = try encode(arena, made, .{ 320, 180 }, .{ 1, 2, 3, 4 });
     try t.expectEqual(@sizeOf(Head) + 2 * 16 + 20, bytes.len);
     const decoded = try decode(arena, bytes);
-    const back = decoded.frame();
+    const back = decoded.to_frame();
     try t.expectEqualDeep(made.palette.*, back.palette.*);
     try t.expectEqualDeep(made.ramps.*, back.ramps.*);
     try t.expectEqualDeep(made.warm.*, back.warm.*);
-    try t.expectEqualSlices(layout.Sprite, made.sprites, back.sprites);
-    try t.expectEqualSlices(layout.Light, made.lights, back.lights);
+    try t.expectEqualSlices(shaders_layout.Sprite, made.sprites, back.sprites);
+    try t.expectEqualSlices(shaders_layout.Light, made.lights, back.lights);
     try t.expectEqual(made.cam, back.cam);
     try t.expect(back.impact and back.shadows and back.fog == 0.5 and back.clear_color == 3);
     try t.expectEqualSlices(u8, bytes, try encode(arena, back, .{ 320, 180 }, .{ 1, 2, 3, 4 }));
@@ -280,13 +281,13 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
 test "each atlas has its own hash: another menu image is another capture" {
     const a: [1]u32 = .{1};
     const b: [1]u32 = .{2};
-    const image = engine_frame.Image{ .w = 1, .h = 1, .texels = &a };
-    var atlases: engine_frame.Atlases = .initFill(image);
+    const image = frame.Image{ .w = 1, .h = 1, .texels = &a };
+    var atlases: frame.Atlases = .initFill(image);
     const same = assets(&atlases);
     atlases.set(.menu, .{ .w = 1, .h = 1, .texels = &b });
     const changed = assets(&atlases);
-    const map = @backingInt(engine_frame.Atlas.map);
-    const menu = @backingInt(engine_frame.Atlas.menu);
+    const map = @backingInt(frame.Atlas.map);
+    const menu = @backingInt(frame.Atlas.menu);
     try std.testing.expectEqual(same[map], changed[map]);
     try std.testing.expect(same[menu] != changed[menu]);
 }

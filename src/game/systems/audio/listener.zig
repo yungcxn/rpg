@@ -3,15 +3,15 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const sfx = @import("../../audio/sfx.zig");
-const mob_turn = @import("../fight/mob_turn.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
+const fight_mob_turn = @import("../fight/mob_turn.zig");
 const AudioHush = @import("../../audio/Hush.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const listener = @import("listener.zig");
 
 pub fn scared(hush: *const AudioHush, at: @Vector(2, f32)) bool {
-    const blast = mob_turn.banger_blast;
+    const blast = fight_mob_turn.banger_blast;
     return hush.age < blast.hush_ticks and
         engine_vecmath.near(at, hush.at, blast.hush_px);
 }
@@ -31,10 +31,10 @@ pub fn nearest(points: []const [2]f32, from: @Vector(2, f32)) ?@Vector(2, f32) {
 }
 
 pub fn forest_side(tile_x: usize, tile_y: usize) i8 {
-    const to_side = @min(tile_x, grid.w - 1 - tile_x);
-    const to_end = @min(tile_y, grid.h - 1 - tile_y);
+    const to_side = @min(tile_x, world_grid.w - 1 - tile_x);
+    const to_end = @min(tile_y, world_grid.h - 1 - tile_y);
     if (to_end <= to_side) return 0;
-    return sfx.pan_of(if (tile_x < grid.w / 2) -1000 else 1000);
+    return audio_sfx.pan_of(if (tile_x < world_grid.w / 2) -1000 else 1000);
 }
 
 test "the pond is heard from its nearest water tile, nothing without sources" {

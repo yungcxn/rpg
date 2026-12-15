@@ -1,11 +1,11 @@
 //! frames and timings the actors share
 const art_props = @import("../art/props.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const Herd = @import("../entities/mobs/Herd.zig");
-const objects = @import("../entities/objects.zig");
+const EntitiesMobsHerd = @import("../entities/mobs/Herd.zig");
+const entities_objects = @import("../entities/objects.zig");
 pub const walk_ticks = 8;
 pub const shiver_ticks = 3;
-pub const call_blink_ticks = Herd.call_ticks / 4;
+pub const call_blink_ticks = EntitiesMobsHerd.call_ticks / 4;
 
 const feet_dirs = [_]EngineSheetStrip.Dir{ .down, .up, .right };
 
@@ -51,7 +51,7 @@ pub fn death_frame(ticks: u16, timer: u16, frames: u32) u32 {
     return @min(frames - 1, @as(u32, ticks - timer) * frames / ticks);
 }
 
-pub fn object_cell(object: objects.Object) u32 {
+pub fn object_cell(object: entities_objects.Object) u32 {
     return switch (object) {
         .pot => art_props.objects.pot,
         .rock => art_props.objects.rock,

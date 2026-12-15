@@ -6,16 +6,16 @@ const engine_frame = @import("engine:frame.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
-const lighting = @import("../world/lighting.zig");
+const world_lighting = @import("../world/lighting.zig");
 const world_weather = @import("../world/weather.zig");
 const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
-const controls = @import("../input/controls.zig");
-const particles = @import("../fx/particles.zig");
-const flora = @import("../world/flora.zig");
-const tripod = @import("mobs/tripod.zig");
-const zaps = @import("fight/zaps.zig");
-const thunder = @import("fight/thunder.zig");
+const input_controls = @import("../input/controls.zig");
+const fx_particles = @import("../fx/particles.zig");
+const world_flora = @import("../world/flora.zig");
+const mobs_tripod = @import("mobs/tripod.zig");
+const fight_zaps = @import("fight/zaps.zig");
+const fight_thunder = @import("fight/thunder.zig");
 const Sorted = @import("Sorted.zig");
 const camera = @import("camera.zig");
 const player_vampire = @import("player/vampire.zig");
@@ -23,27 +23,27 @@ const fight_wellchain = @import("fight/wellchain.zig");
 const fight_rewind = @import("fight/rewind.zig");
 const entities_mobs_types = @import("../entities/mobs/types.zig");
 const weather = @import("world/weather.zig");
-const kite = @import("mobs/kite.zig");
+const mobs_kite = @import("mobs/kite.zig");
 const mobs = @import("mobs.zig");
-const fatigue = @import("fight/fatigue.zig");
-const status = @import("fight/status.zig");
-const hud = @import("ui/hud.zig");
-const windows = @import("ui/windows.zig");
-const skilltree_menu = @import("ui/skilltree_menu.zig");
-const binder = @import("ui/binder.zig");
+const fight_fatigue = @import("fight/fatigue.zig");
+const fight_status = @import("fight/status.zig");
+const ui_hud = @import("ui/hud.zig");
+const ui_windows = @import("ui/windows.zig");
+const ui_skilltree_menu = @import("ui/skilltree_menu.zig");
+const ui_binder = @import("ui/binder.zig");
 const player = @import("player.zig");
-const night = @import("world/night.zig");
-const lights = @import("world/lights.zig");
-const clouds = @import("world/clouds.zig");
-const effects = @import("fight/effects.zig");
-const hedge = @import("fight/hedge.zig");
-const boulderhead = @import("fight/boulderhead.zig");
-const things = @import("world/things.zig");
-const onlooker = @import("world/onlooker.zig");
+const world_night = @import("world/night.zig");
+const world_lights = @import("world/lights.zig");
+const world_clouds = @import("world/clouds.zig");
+const fight_effects = @import("fight/effects.zig");
+const fight_hedge = @import("fight/hedge.zig");
+const fight_boulderhead = @import("fight/boulderhead.zig");
+const world_things = @import("world/things.zig");
+const world_onlooker = @import("world/onlooker.zig");
 const View = @import("../View.zig");
 const art_props = @import("../art/props.zig");
-const art_sheet = @import("../art/base/sheet.zig");
-const grid = @import("../world/grid.zig");
+const art_base_sheet = @import("../art/base/sheet.zig");
+const world_grid = @import("../world/grid.zig");
 const fight_hp = @import("../fight/hp.zig");
 const FxJuice = @import("../fx/Juice.zig");
 const Player = @import("../Player.zig");
@@ -53,13 +53,13 @@ pub const max_ui = 980;
 
 // the frame's sorted list holds every drawer's most at once; the ground list the rewind's line
 // over a kite's wire
-const most_sorted = 192 + particles.max + entities_mobs_types.max * (2 * mobs.bar_w + 2) +
-    entities_mobs_types.max * fatigue.sprites_most + tripod.max_sprites +
-    player_vampire.max_sprites + zaps.max_sprites + fight_wellchain.max_sprites;
-const most_ground = 192 + thunder.max_sprites;
+const most_sorted = 192 + fx_particles.max + entities_mobs_types.max * (2 * mobs.bar_w + 2) +
+    entities_mobs_types.max * fight_fatigue.sprites_most + mobs_tripod.max_sprites +
+    player_vampire.max_sprites + fight_zaps.max_sprites + fight_wellchain.max_sprites;
+const most_ground = 192 + fight_thunder.max_sprites;
 
 comptime {
-    std.debug.assert(kite.max_wire_dots + 1 + fight_rewind.max_sprites <= most_ground);
+    std.debug.assert(mobs_kite.max_wire_dots + 1 + fight_rewind.max_sprites <= most_ground);
 }
 
 pub fn shake(juice: *const FxJuice) [2]f32 {
@@ -79,33 +79,33 @@ pub fn sprites(
     extra: []const engine_shaders_layout.Sprite,
 ) []engine_shaders_layout.Sprite {
     if (game.windows.open(.skilltree)) {
-        return out[0..skilltree_menu.draw(out, &game.windows.skilltree, &game.skilltree, view)];
+        return out[0..ui_skilltree_menu.draw(out, &game.windows.skilltree, &game.skilltree, view)];
     }
     if (game.windows.open(.cards)) {
-        return out[0..binder.draw(out, &game.windows.cards, &game.cards, view)];
+        return out[0..ui_binder.draw(out, &game.windows.cards, &game.cards, view)];
     }
     var buffers: Sorted.Buffers(most_sorted, most_ground) = .{};
     var sorted = buffers.sorted();
     const wade = player.add(&sorted, game, look);
-    effects.add_shots(&sorted, game);
-    effects.add_nova(&sorted, &game.ring);
+    fight_effects.add_shots(&sorted, game);
+    fight_effects.add_nova(&sorted, &game.ring);
     player.add_ripple(&sorted, &game.player, look);
-    things.add_objects(&sorted, &game.progress, &game.carry, cam, view);
-    hedge.add_hedges(&sorted, &game.runs.hedge, cam, view);
-    boulderhead.add_spikes(&sorted, &game.runs.boulder, cam, view);
-    boulderhead.add_roll(&sorted, &game.runs.boulder, &game.player, cam, view);
-    zaps.add(&sorted, &game.runs.zaps);
-    thunder.add(&sorted, game);
-    effects.add_fire_circle(&sorted, &game.runs.fire_circle, &game.player, game.tick);
-    things.add_dummy(&sorted, &game.dummy, cam, view);
+    world_things.add_objects(&sorted, &game.progress, &game.carry, cam, view);
+    fight_hedge.add_hedges(&sorted, &game.runs.hedge, cam, view);
+    fight_boulderhead.add_spikes(&sorted, &game.runs.boulder, cam, view);
+    fight_boulderhead.add_roll(&sorted, &game.runs.boulder, &game.player, cam, view);
+    fight_zaps.add(&sorted, &game.runs.zaps);
+    fight_thunder.add(&sorted, game);
+    fight_effects.add_fire_circle(&sorted, &game.runs.fire_circle, &game.player, game.tick);
+    world_things.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
-    things.add_loose(&sorted, &game.parts, &game.carry, cam, view);
-    things.add_interactables(&sorted, &game.progress, cam, view);
+    world_things.add_loose(&sorted, &game.parts, &game.carry, cam, view);
+    world_things.add_interactables(&sorted, &game.progress, cam, view);
     add_fireflies(&sorted, game.hour(), game.tick, look);
-    things.add_pickups(&sorted, &game.progress, cam, view);
-    things.add_laid(&sorted, &game.uses, cam, view);
-    things.add_heart_pieces(&sorted, &game.progress, cam, view);
-    onlooker.add_princess(&sorted, &game.princess, &game.player, game.talk != null);
+    world_things.add_pickups(&sorted, &game.progress, cam, view);
+    world_things.add_laid(&sorted, &game.uses, cam, view);
+    world_things.add_heart_pieces(&sorted, &game.progress, cam, view);
+    world_onlooker.add_princess(&sorted, &game.princess, &game.player, game.talk != null);
     sorted.sort();
 
     const room = out.len - max_ui;
@@ -121,7 +121,7 @@ pub fn sprites(
         cam,
         view,
     );
-    n += clouds.draw(out[n..room], &game.clouds, &game.player, cam, view);
+    n += world_clouds.draw(out[n..room], &game.clouds, &game.player, cam, view);
 
     const pour = sky.of(.rain) + sky.of(.storm) * weather.storm_pour;
     const now = @as(f32, @floatFromInt(game.tick)) + look.world_t;
@@ -133,48 +133,53 @@ pub fn sprites(
     n += laid;
     n += add_markers(out[n..room], &game.mobs, game.tick, cam, view);
 
-    n += hud.draw(out[n..], game, look.pad_glyphs, view[1]);
-    if (look.fps) |rate| n += hud.fps(out[n..], view[0], rate);
-    n += windows.draw(out[n..], game, look, view);
+    n += ui_hud.draw(out[n..], game, look.pad_glyphs, view[1]);
+    if (look.fps) |rate| n += ui_hud.fps(out[n..], view[0], rate);
+    n += ui_windows.draw(out[n..], game, look, view);
     return out[0..n];
 }
 
 fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         if (game.mobs.kind[i] == .tripod) {
-            var chunks: [tripod.max_sprites]engine_shaders_layout.Sprite = undefined;
-            const n_chunks, const beam_key = tripod.beam_sprites(&chunks, &game.mobs, i, game.tick);
+            var chunks: [mobs_tripod.max_sprites]engine_shaders_layout.Sprite = undefined;
+            const n_chunks, const beam_key = mobs_tripod.beam_sprites(
+                &chunks,
+                &game.mobs,
+                i,
+                game.tick,
+            );
             for (chunks[0..n_chunks]) |chunk| sorted.add_keyed(chunk, beam_key);
-            const drawn = tripod.drawn(&game.mobs, game.tick, i);
+            const drawn = mobs_tripod.drawn(&game.mobs, game.tick, i);
             if (!engine_cull.casts_in(drawn.legs, cam, view)) continue;
             const key = engine_cull.feet(drawn.legs);
-            sorted.add_keyed(status.tinted(&game.statuses, game.tick, i, drawn.legs), key);
+            sorted.add_keyed(fight_status.tinted(&game.statuses, game.tick, i, drawn.legs), key);
             if (drawn.head) |head| {
                 sorted.add_keyed(
-                    status.tinted(&game.statuses, game.tick, i, head),
+                    fight_status.tinted(&game.statuses, game.tick, i, head),
                     key + Sorted.key_bias.tripod_head,
                 );
             }
             if (drawn.lens) |lens| sorted.add_keyed(lens, key + Sorted.key_bias.tripod_lens);
             mobs.poise_bar(sorted, &game.mobs, i, key);
-            fatigue.add(sorted, &game.mobs, i, key, game.tick);
-            status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
+            fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
+            fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
             continue;
         }
-        const sprite = status.tinted(&game.statuses, game.tick, i, mobs.sprite(game, i));
+        const sprite = fight_status.tinted(&game.statuses, game.tick, i, mobs.sprite(game, i));
         if (!engine_cull.casts_in(sprite, cam, view)) continue;
         const key = engine_cull.feet(sprite);
         sorted.add_keyed(sprite, key);
         mobs.poise_bar(sorted, &game.mobs, i, key);
-        fatigue.add(sorted, &game.mobs, i, key, game.tick);
-        status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
-        if (game.mobs.kind[i] == .kite) kite.add_flight(sorted, &game.mobs, game.tick, i);
+        fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
+        fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
+        if (game.mobs.kind[i] == .kite) mobs_kite.add_flight(sorted, &game.mobs, game.tick, i);
     }
 }
 
 fn add_fireflies(sorted: *Sorted, hour: f32, tick: u32, look: View) void {
-    var flies: [night.max_fireflies][2]f32 = undefined;
-    for (night.fireflies(hour, tick, look, &flies)) |fly| {
+    var flies: [world_night.max_fireflies][2]f32 = undefined;
+    for (world_night.fireflies(hour, tick, look, &flies)) |fly| {
         sorted.add(engine_sheet_cell.sprite(fly[0], fly[1], art_props.things.firefly, 1, 1));
     }
 }
@@ -185,7 +190,7 @@ fn merge_world(
     hour: f32,
     tick: u32,
     wetness: f32,
-    wade: flora.Wade,
+    wade: world_flora.Wade,
     rain: f32,
     cam: [2]f32,
     view: [2]f32,
@@ -203,14 +208,14 @@ fn merge_world(
         n += 1;
     }
 
-    n += night.window_glass(out[n..], hour, cam, view);
+    n += world_night.window_glass(out[n..], hour, cam, view);
     n += weather.splashes(out[n..], rain, tick, cam, view);
     n += weather.puddles(out[n..], wetness, cam, view);
 
     for (overworld.baked.props) |prop| {
         if (n == out.len) break;
         if (engine_cull.is_flat(prop) or !engine_cull.casts_in(prop, cam, view)) continue;
-        const drawn = flora.shown(prop, wade) orelse continue;
+        const drawn = world_flora.shown(prop, wade) orelse continue;
         while (next_sorted < sorted.n and n < out.len and
             sorted.items[next_sorted].key <= engine_cull.bottom(prop))
         {
@@ -256,7 +261,7 @@ fn add_markers(
     var n: usize = 0;
     for (0..the_mobs.n) |i| {
         if (n == out.len or the_mobs.kind[i] != .tripod) continue;
-        const marker = tripod.marker(the_mobs, i, cam, view, tick) orelse continue;
+        const marker = mobs_tripod.marker(the_mobs, i, cam, view, tick) orelse continue;
         out[n] = marker;
         n += 1;
     }
@@ -280,7 +285,7 @@ test "props just outside the view stay in the list for their sun shadows" {
 
 test "camera clamps and centers" {
     const t = std.testing;
-    const map_w: f32 = grid.w * engine_shaders_layout.tile_px;
+    const map_w: f32 = world_grid.w * engine_shaders_layout.tile_px;
     try t.expectEqual([2]f32{ 0, 0 }, overworld.camera(.{ 10, 10 }, .{ 320, 180 }));
     try t.expectEqual([2]f32{ map_w - 320, 0 }, overworld.camera(.{ map_w, 0 }, .{ 320, 180 }));
     try t.expectEqual(
@@ -316,7 +321,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
     const hearts = game.skilltree.max_health / fight_hp.heart;
-    const hud_count = hearts + 6 * hud.bar_pieces(game.skilltree.vessel) + 4 +
+    const hud_count = hearts + 6 * ui_hud.bar_pieces(game.skilltree.vessel) + 4 +
         art_props.items.pips.len;
     try std.testing.expectEqual(list.len - hud_count, world_part);
     for (flats + 1..world_part) |i|
@@ -335,7 +340,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const flats = (try expect_flat_first(list)).flats;
-    const wire: engine_shaders_layout.Cell = @bitCast(particles.shape_cell(.dot, .snow, false));
+    const wire: engine_shaders_layout.Cell = @bitCast(fx_particles.shape_cell(.dot, .snow, false));
     var wire_dots: usize = 0;
     for (list[0..flats]) |sprite| {
         const cell: engine_shaders_layout.Cell = @bitCast(sprite.cell);
@@ -349,7 +354,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
     var game = Game.init();
     game.weather_forced = .{};
     game.teleport(24, 30);
-    var run: controls.Actions = .empty;
+    var run: input_controls.Actions = .empty;
     run.insert(.right);
     run.insert(.run);
     for (0..40) |_| game.step(run);
@@ -368,14 +373,14 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
 }
 
 test {
-    _ = clouds;
-    _ = skilltree_menu;
-    _ = binder;
+    _ = world_clouds;
+    _ = ui_skilltree_menu;
+    _ = ui_binder;
     _ = mobs;
-    _ = fatigue;
+    _ = fight_fatigue;
     _ = @import("player/vampire.zig");
     _ = @import("fight/wellchain.zig");
-    _ = lights;
+    _ = world_lights;
 }
 
 /// the camera this frame: the focus on the player, shaken by hits
@@ -400,20 +405,20 @@ pub fn frame(
     fx: Fx,
 ) engine_frame.Frame {
     const sky = game.weather();
-    const day = .{ lighting.ambient(game.hour()), lighting.sun(game.hour()) };
+    const day = .{ world_lighting.ambient(game.hour()), world_lighting.sun(game.hour()) };
     const lit = world_weather.light(sky, game.tick, day[0], day[1]);
     return .{
         .cam = cam,
         .time = game.tick,
         .palette = &palette.rgb,
-        .ramps = &art_sheet.ramps,
-        .glow = art_sheet.glow_mask,
-        .warm = &art_sheet.warm,
+        .ramps = &art_base_sheet.ramps,
+        .glow = art_base_sheet.glow_mask,
+        .warm = &art_base_sheet.warm,
         .clear_color = @backingInt(palette.Color.ink),
         .sprites = sprite_list,
         .ambient = lit.sky,
         .sun = if (fx.sun) lit.sun else .{ 0, 0, 0 },
-        .sun_shadow = lighting.sun_shadow(game.hour()),
+        .sun_shadow = world_lighting.sun_shadow(game.hour()),
         .lights = light_list,
         .shadows = fx.shadows,
         .normals = fx.normals,

@@ -12,7 +12,7 @@ const interact = @import("interact.zig");
 const heart_pieces = @import("heart_pieces.zig");
 const test_util = @import("../test_util.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const interactables = @import("../../entities/interactables.zig");
+const entities_interactables = @import("../../entities/interactables.zig");
 
 test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
@@ -74,7 +74,7 @@ test "the well heals fully" {
     const t = std.testing;
     var game = Game.init_plain();
     const i = std.mem.indexOfScalar(
-        interactables.Interactable,
+        entities_interactables.Interactable,
         overworld.baked.interactable_kind,
         .well,
     ).?;

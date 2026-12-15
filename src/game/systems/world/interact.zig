@@ -6,8 +6,8 @@ const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
 const Scene = @import("../Scene.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const interactables = @import("../../entities/interactables.zig");
-const reactions = @import("../../ui/dialogue/reactions.zig");
+const entities_interactables = @import("../../entities/interactables.zig");
+const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
 pub const talk_reach_px = 12;
 const well_reach_px = 40;
@@ -33,7 +33,7 @@ pub fn can_talk(player: *const Player) bool {
 
 // one path for every speaker: the words for the player's form, a gift handed over once
 pub fn talk_to(scene: Scene, talk: *?UiDialogueTalk, who: EntitiesOnlooker.Person) void {
-    const reaction = reactions.reaction(who, scene.player.form);
+    const reaction = ui_dialogue_reactions.reaction(who, scene.player.form);
     talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
     const gift = reaction.gift orelse return;
     if (scene.progress.gifts.contains(who) or !scene.inventory.add(gift, 1)) return;
@@ -53,7 +53,7 @@ pub fn pickup_in_reach(player: *const Player, progress: *const EntitiesProgress)
 pub fn interactable_in_reach(player: *const Player) ?usize {
     const ahead = feet_and_reach(player)[1];
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |spot, kind, i| {
-        const foot = interactables.foot(kind, spot);
+        const foot = entities_interactables.foot(kind, spot);
         const inside = ahead[0] >= foot[0] and ahead[0] < foot[0] + foot[2] and
             ahead[1] >= foot[1] and ahead[1] < foot[1] + foot[3];
         if (inside) return i;
@@ -63,7 +63,10 @@ pub fn interactable_in_reach(player: *const Player) ?usize {
 
 pub fn use_interactable(scene: Scene, talk: *?UiDialogueTalk, i: usize) void {
     const map = &overworld.baked;
-    const placed: interactables.Placed = .of(map.interactable_kind[i], map.interactable_arg[i]);
+    const placed: entities_interactables.Placed = .of(
+        map.interactable_kind[i],
+        map.interactable_arg[i],
+    );
     switch (placed) {
         .sign => |text| {
             talk.* = .{ .said = .{ .sign = text } };
@@ -99,7 +102,7 @@ pub fn near_well(player: *const Player) bool {
     const feet = player.feet_middle();
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |pos, kind| {
         if (kind != .well) continue;
-        const box = interactables.foot(kind, pos);
+        const box = entities_interactables.foot(kind, pos);
         const to_well = feet - engine_vecmath.middle(box);
         if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
     }

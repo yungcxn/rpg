@@ -6,20 +6,20 @@ const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
-const calls = @import("../../audio/ambience/calls.zig");
-const combat = @import("../../fight/combat.zig");
+const audio_ambience_calls = @import("../../audio/ambience/calls.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const kit = @import("../../audio/kit.zig");
+const audio_kit = @import("../../audio/kit.zig");
 const Game = @import("../../Game.zig");
-const player_sounds = @import("../audio/player_sounds.zig");
-const hits = @import("../fight/hits.zig");
+const audio_player_sounds = @import("../audio/player_sounds.zig");
+const fight_hits = @import("../fight/hits.zig");
 const weapons = @import("../weapons.zig");
 const test_util = @import("../test_util.zig");
 const recipes = @import("recipes");
-const Form = @import("../../player/Form.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
+const PlayerForm = @import("../../player/Form.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const player_look = @import("../../player/look.zig");
-const call_ids = @import("../../audio/ambience/call_ids.zig");
+const audio_ambience_call_ids = @import("../../audio/ambience/call_ids.zig");
 
 test "wolf time: a change needs a quarter, drains as a wolf, forces the change back" {
     const t = std.testing;
@@ -56,28 +56,29 @@ test "the wolf's kit: two paws a lope on its contact frames, each over the step 
     var steps: u32 = 0;
     for (0..4 * 32) |_| {
         game.step(test_util.press(.right));
-        const ground, const foot = for (std.enums.values(kit.Ground)) |ground| {
-            const pair = kit.steps.get(ground);
+        const ground, const foot = for (std.enums.values(audio_kit.Ground)) |ground| {
+            const pair = audio_kit.steps.get(ground);
             if (game.sounds.contains(pair[0])) break .{ ground, pair[0] };
             if (game.sounds.contains(pair[1])) break .{ ground, pair[1] };
         } else continue;
         steps += 1;
-        const paw = kit.wolf.step.get(ground);
+        const paw = audio_kit.wolf.step.get(ground);
         try t.expect(game.sounds.contains(paw.layer.?));
-        try t.expect(@abs(game.sounds.of(foot).?.pitch - paw.pitch) <= player_sounds.step_wander);
-        try t.expect(Form.forms.get(.wolf).look.steps[0] == player_look.frame(&game.player) or
-            Form.forms.get(.wolf).look.steps[1] == player_look.frame(&game.player));
-        if (foot == kit.steps.get(ground)[0]) cycles += 1;
+        try t.expect(@abs(game.sounds.of(foot).?.pitch - paw.pitch) <=
+            audio_player_sounds.step_wander);
+        try t.expect(PlayerForm.forms.get(.wolf).look.steps[0] == player_look.frame(&game.player) or
+            PlayerForm.forms.get(.wolf).look.steps[1] == player_look.frame(&game.player));
+        if (foot == audio_kit.steps.get(ground)[0]) cycles += 1;
     }
     try t.expect(steps >= 7);
     try t.expect(steps <= 8);
     try t.expect(cycles >= 3);
     var human_game = Game.init_plain();
-    var pitches: std.StaticBitSet(2 * player_sounds.step_wander + 1) = .empty;
+    var pitches: std.StaticBitSet(2 * audio_player_sounds.step_wander + 1) = .empty;
     for (0..600) |_| {
         human_game.step(test_util.press(.right));
         if (human_game.sounds.contains(.step)) pitches.set(
-            @intCast(human_game.sounds.of(.step).?.pitch + player_sounds.step_wander),
+            @intCast(human_game.sounds.of(.step).?.pitch + audio_player_sounds.step_wander),
         );
     }
     try t.expect(pitches.count() >= 3);
@@ -138,14 +139,14 @@ test "the wolf's kit: the pounce growls, rushes and lands; the charge growls ris
     second.mobs.n = 0;
     var last: i8 = -1;
     var growls: u32 = 0;
-    for (0..combat.charge_max - 4) |_| {
+    for (0..fight_combat.charge_max - 4) |_| {
         second.step(test_util.press(.attack));
         if (!second.sounds.contains(.wolf_growl)) continue;
         growls += 1;
         try t.expect(second.sounds.of(.wolf_growl).?.pitch >= last);
         last = second.sounds.of(.wolf_growl).?.pitch;
     }
-    try t.expect(growls >= 3 and last == player_sounds.growl_top);
+    try t.expect(growls >= 3 and last == audio_player_sounds.growl_top);
 }
 
 test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
@@ -165,8 +166,8 @@ test "the wolf's weight: the pounce lands with a jolt, the charged one roars" {
     second.player.form = .wolf;
     second.mobs.n = 0;
     var roars: u32 = 0;
-    for (0..combat.charge_max + 40) |k| {
-        second.step(if (k < combat.charge_max) test_util.press(.attack) else .empty);
+    for (0..fight_combat.charge_max + 40) |k| {
+        second.step(if (k < fight_combat.charge_max) test_util.press(.attack) else .empty);
         if (second.sounds.contains(.wolf_roar)) roars += 1;
     }
     try t.expectEqual(@as(u32, 1), roars);
@@ -206,7 +207,8 @@ test "the howl comes back off the trees; at night a far fox answers one in three
             echo = echo or (game.sounds.contains(
                 .howl,
             ) and game.sounds.of(.howl).?.gain == Game.echo_gain);
-            for (game.calls.slice()) |heard| fox = fox or heard.call == call_ids.id(&calls.fox);
+            for (game.calls.slice()) |heard| fox =
+                fox or heard.call == audio_ambience_call_ids.id(&audio_ambience_calls.fox);
         }
         try t.expect(echo);
         howls += 1;
@@ -219,9 +221,10 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     noon.player.form = .wolf;
     noon.mobs.n = 0;
     noon.step(test_util.press(.parry));
+    const fox = audio_ambience_call_ids.id(&audio_ambience_calls.fox);
     for (0..240) |_| {
         noon.step(.empty);
-        for (noon.calls.slice()) |heard| try t.expect(heard.call != call_ids.id(&calls.fox));
+        for (noon.calls.slice()) |heard| try t.expect(heard.call != fox);
     }
 }
 
@@ -267,11 +270,14 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     _ = test_util.mob_target(&game, 22);
     game.player.form = .wolf;
     const from = game.player.feet_middle();
-    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
-    _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
-    try t.expectEqual(mob_types.State.guard, game.mobs.state[0]);
+    _ = fight_hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
+    _ = fight_hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
+    try t.expectEqual(entities_mobs_types.State.guard, game.mobs.state[0]);
     game.sounds = .empty;
-    try t.expectEqual(@as(u8, 0), hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake));
+    try t.expectEqual(
+        @as(u8, 0),
+        fight_hits.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake),
+    );
     try t.expect(game.sounds.contains(.wolf_scrape));
     try t.expect(!game.sounds.contains(.crab_clink) and !game.sounds.contains(.clink));
 }

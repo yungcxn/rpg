@@ -68,12 +68,12 @@ test "a recorded session replays headless to the same tick and place" {
     for ([_]u64{ 7, 11, 23 }) |seed| {
         var out: std.Io.Writer.Allocating = .init(gpa);
         defer out.deinit();
-        var rec: sim.Recorder = .{ .out = &out.writer };
+        var rec: sim.DevRecorder = .{ .out = &out.writer };
         try rec.start();
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
         var game = sim.Game.init();
-        var held: sim.controls.Actions = .empty;
+        var held: sim.input_controls.Actions = .empty;
         for (0..3000) |tick_index| {
             if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
             if (tick_index == 1000) {
@@ -98,12 +98,12 @@ test "every sim command a live session uses replays to the same state" {
     };
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();
-    var rec: sim.Recorder = .{ .out = &out.writer };
+    var rec: sim.DevRecorder = .{ .out = &out.writer };
     try rec.start();
     var game = sim.Game.init();
-    var control: sim.Control = .{};
+    var control: sim.DevControl = .{};
     var reply_buf: [512]u8 = undefined;
-    const right: sim.controls.Actions = .initMany(&.{.right});
+    const right: sim.input_controls.Actions = .initMany(&.{.right});
     _ = control.command("hold right", &game, view_of(&game), &reply_buf);
     for (commands) |line| {
         try rec.command(line);
@@ -115,7 +115,7 @@ test "every sim command a live session uses replays to the same state" {
         }
     }
     try rec.finish(&game.player, game.tick);
-    const live = sim.Control.state(&game, &control, view_of(&game), &reply_buf);
+    const live = sim.DevControl.state(&game, &control, view_of(&game), &reply_buf);
     const replay = try runner.run(gpa, "recorded commands", out.written());
     defer gpa.free(replay.trace);
     const last = std.mem.lastIndexOfScalar(u8, replay.trace[0 .. replay.trace.len - 1], '\n');
@@ -123,7 +123,7 @@ test "every sim command a live session uses replays to the same state" {
     try std.testing.expectEqualStrings(live, replayed);
 }
 
-fn view_of(game: *const sim.Game) sim.Control.View {
+fn view_of(game: *const sim.Game) sim.DevControl.View {
     const view = runner.view;
     const focus = sim.view_camera.focus(&game.player, .{});
     return .{ .cam = sim.overworld.camera(focus, view), .size = view };
@@ -135,7 +135,7 @@ test "random walk keeps every invariant" {
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
         var game = sim.Game.init();
-        var held: sim.controls.Actions = .empty;
+        var held: sim.input_controls.Actions = .empty;
         var hold_ticks: u32 = 0;
         for (0..20_000) |_| {
             if (hold_ticks == 0) {
@@ -151,7 +151,7 @@ test "random walk keeps every invariant" {
 
 test "voices: click free, under clipping, never piling up, the same every time" {
     const testing = std.testing;
-    const dialogue = sim.dialogue;
+    const dialogue = sim.ui_dialogue;
     const forms = std.enums.values(sim.fight_forms.Id);
     const cells = std.enums.values(sim.EntitiesOnlooker.Person).len * forms.len;
     var all: [dialogue.signs.values.len + 6 + cells]dialogue.Speech = undefined;
@@ -159,11 +159,11 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     for (dialogue.signs.values ++ named, 0..) |sign, index| all[index] = sign;
     var count: usize = dialogue.signs.values.len + 2;
     for (std.enums.values(sim.EntitiesOnlooker.Person)) |who| for (forms) |form| {
-        if (form == .human or sim.reactions.table.get(who).get(form) == .same) continue;
-        all[count] = sim.reactions.reaction(who, form).says;
+        if (form == .human or sim.ui_dialogue_reactions.table.get(who).get(form) == .same) continue;
+        all[count] = sim.ui_dialogue_reactions.reaction(who, form).says;
         count += 1;
     };
-    var people = [2]sim.speakers.Row{ sim.speakers.person, sim.speakers.person };
+    var people = [2]sim.ui_speakers.Row{ sim.ui_speakers.person, sim.ui_speakers.person };
     people[0].semis = -7;
     people[1].semis = 4;
     for (&people) |*who| {
@@ -187,12 +187,12 @@ test "voices: click free, under clipping, never piling up, the same every time" 
 const Voiced = struct { hash: u64, sound: EngineDevMeter.Stretch, most: u32 };
 
 // the speech typed out alone, as the game's talk types it, its blips mixed tick by tick
-fn voiced(speech: *const sim.dialogue.Speech) Voiced {
+fn voiced(speech: *const sim.ui_dialogue.Speech) Voiced {
     const rate = engine_audio_synth.rate;
     const channels = EngineAudioMixer.channels;
     const tps = engine_shaders_layout.ticks_per_second;
     const unit = EngineAudioMixer.pitch_unit;
-    var talk: ?sim.Talk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
+    var talk: ?sim.UiDialogueTalk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
     var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
     var meter: EngineDevMeter = .init(rate, channels);
     var hash: std.hash.Wyhash = .init(0);
@@ -206,14 +206,14 @@ fn voiced(speech: *const sim.dialogue.Speech) Voiced {
     var tick: u64 = 0;
     while (tail < tps / 2) {
         tick += 1;
-        var blip: ?sim.speakers.Blip = null;
+        var blip: ?sim.ui_speakers.Blip = null;
         if (talk) |*t| {
             idle = if (t.done(speech)) idle + 1 else 0;
             blip = t.step(speech);
             if (idle == 20 and !t.press(speech)) talk = null;
         } else tail += 1;
         if (blip) |typed| {
-            const clip = sim.sfx.clip(typed.sound);
+            const clip = sim.audio_sfx.clip(typed.sound);
             mixer.play(@backingInt(typed.sound), typed.gain, 0, typed.pitch);
             var live: u32 = 1;
             for (ends) |end_at| live += @intFromBool(end_at > sample_at);
@@ -243,10 +243,11 @@ test "fuzz: any held actions keep every invariant" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
             var game = sim.Game.init();
-            const all_bits = std.math.maxInt(@FieldType(sim.controls.Actions, "bits").MaskInt);
+            const all_bits =
+                std.math.maxInt(@FieldType(sim.input_controls.Actions, "bits").MaskInt);
             while (!smith.eosWeightedSimple(15, 1)) {
                 const mask = smith.valueRangeAtMost(u32, 0, all_bits);
-                const held: sim.controls.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
+                const held: sim.input_controls.Actions = .{ .bits = .{ .mask = @intCast(mask) } };
                 for (0..smith.valueRangeAtMost(u8, 1, 120)) |_| {
                     game.step(held);
                     try runner.verify.all(&game);
@@ -260,10 +261,10 @@ test "fuzz: control lines never crash" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
             var game = sim.Game.init();
-            var ctl: sim.Control = .{};
+            var ctl: sim.DevControl = .{};
             var line: [96]u8 = undefined;
             var reply: [512]u8 = undefined;
-            const view: sim.Control.View = .{ .cam = .{ 0, 0 }, .size = runner.view };
+            const view: sim.DevControl.View = .{ .cam = .{ 0, 0 }, .size = runner.view };
             while (!smith.eosWeightedSimple(7, 1)) {
                 const len = smith.slice(&line);
                 _ = ctl.command(line[0..len], &game, view, &reply);

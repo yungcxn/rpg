@@ -4,23 +4,23 @@
 
 const std = @import("std");
 const Mobs = @This();
-const grid = @import("../world/grid.zig");
-const Herd = @import("mobs/Herd.zig");
-const Blasters = @import("mobs/Blasters.zig");
-const Reel = @import("mobs/Reel.zig");
-const Fatigue = @import("mobs/Fatigue.zig");
-const mob_specials = @import("mobs/specials.zig");
-const mob_types = @import("mobs/types.zig");
-const act = @import("mobs/act.zig");
-const mob_kinds = @import("mobs/kinds.zig");
-const Clouds = @import("../world/Clouds.zig");
+const world_grid = @import("../world/grid.zig");
+const MobsHerd = @import("mobs/Herd.zig");
+const MobsBlasters = @import("mobs/Blasters.zig");
+const MobsReel = @import("mobs/Reel.zig");
+const MobsFatigue = @import("mobs/Fatigue.zig");
+const mobs_specials = @import("mobs/specials.zig");
+const mobs_types = @import("mobs/types.zig");
+const mobs_act = @import("mobs/act.zig");
+const mobs_kinds = @import("mobs/kinds.zig");
+const WorldClouds = @import("../world/Clouds.zig");
 const EngineRng = @import("engine:Rng.zig");
 const EngineTilesBand = @import("engine:tiles/Band.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const tripod = @import("mobs/tripod.zig");
+const mobs_tripod = @import("mobs/tripod.zig");
 
 /// a set of mobs by index
-pub const Set = std.StaticBitSet(mob_types.max);
+pub const Set = std.StaticBitSet(mobs_types.max);
 pub const no_bump = 255;
 
 // a misfired attack's extra stand on top of its recover
@@ -34,9 +34,9 @@ const parry_push = 1.2;
 
 /// the push (px a tick, fading) that carries a staggered mob `px` before it stands again
 pub fn push_for(px: f32) f32 {
-    return px * (1 - mob_specials.push_fade) / comptime (1 - std.math.pow(
+    return px * (1 - mobs_specials.push_fade) / comptime (1 - std.math.pow(
         f32,
-        mob_specials.push_fade,
+        mobs_specials.push_fade,
         stagger_ticks,
     ));
 }
@@ -49,50 +49,50 @@ const lock_jump_ticks = 8;
 const scatter_px = 2.0;
 
 n: usize = 0,
-kind: [mob_types.max]mob_types.Kind = @splat(.grazer),
-home: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
-pos: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
-state: [mob_types.max]mob_types.State = @splat(.patrol),
-timer: [mob_types.max]u16 = @splat(0),
-hp: [mob_types.max]u16 = @splat(mob_kinds.grazer.hp),
-poise: [mob_types.max]u8 = @splat(mob_kinds.grazer.poise),
-poise_rest: [mob_types.max]u8 = @splat(0),
-pick: [mob_types.max]u8 = @splat(0),
-aim: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
-face: [mob_types.max]@Vector(2, f32) = @splat(.{ 0, 1 }),
-bend: [mob_types.max]f32 = @splat(0),
-herd: Herd = .{},
-blasters: Blasters = .{},
-tripods: tripod.Tripods = .{},
-reels: [mob_types.max]Reel = @splat(.{}),
-fatigue: [mob_types.max]Fatigue = @splat(.{}),
-walked: [mob_types.max]bool = @splat(false),
-bump: [mob_types.max]u8 = @splat(no_bump),
+kind: [mobs_types.max]mobs_types.Kind = @splat(.grazer),
+home: [mobs_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
+pos: [mobs_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
+state: [mobs_types.max]mobs_types.State = @splat(.patrol),
+timer: [mobs_types.max]u16 = @splat(0),
+hp: [mobs_types.max]u16 = @splat(mobs_kinds.grazer.hp),
+poise: [mobs_types.max]u8 = @splat(mobs_kinds.grazer.poise),
+poise_rest: [mobs_types.max]u8 = @splat(0),
+pick: [mobs_types.max]u8 = @splat(0),
+aim: [mobs_types.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
+face: [mobs_types.max]@Vector(2, f32) = @splat(.{ 0, 1 }),
+bend: [mobs_types.max]f32 = @splat(0),
+herd: MobsHerd = .{},
+blasters: MobsBlasters = .{},
+tripods: mobs_tripod.Tripods = .{},
+reels: [mobs_types.max]MobsReel = @splat(.{}),
+fatigue: [mobs_types.max]MobsFatigue = @splat(.{}),
+walked: [mobs_types.max]bool = @splat(false),
+bump: [mobs_types.max]u8 = @splat(no_bump),
 quiet: bool = false,
 band: EngineTilesBand = EngineTilesBand.everywhere,
 // what blocks a beam's sight: open ground alone, or the overworld's cover
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
 // the clouds each body stands in and the target's (systems/world/clouds.zig sets them each tick)
-air: [mob_types.max]Clouds.Air = @splat(.{}),
-target_air: Clouds.Air = .{},
+air: [mobs_types.max]WorldClouds.Air = @splat(.{}),
+target_air: WorldClouds.Air = .{},
 
-pub fn init(homes: []const [2]f32, kind_list: []const mob_types.Kind) Mobs {
-    var out: Mobs = .{ .n = @min(homes.len, mob_types.max) };
+pub fn init(homes: []const [2]f32, kind_list: []const mobs_types.Kind) Mobs {
+    var out: Mobs = .{ .n = @min(homes.len, mobs_types.max) };
     for (homes[0..out.n], kind_list[0..out.n], 0..) |home, kind, i| {
         out.home[i] = home;
         out.pos[i] = home;
         out.kind[i] = kind;
-        out.hp[i] = mob_kinds.table.get(kind).hp;
-        out.poise[i] = mob_kinds.table.get(kind).poise;
+        out.hp[i] = mobs_kinds.table.get(kind).hp;
+        out.poise[i] = mobs_kinds.table.get(kind).poise;
     }
     for (0..out.n) |i| {
-        if (mob_kinds.table.get(out.kind[i]).herd != .member) continue;
-        var near: f32 = Herd.join_px;
+        if (mobs_kinds.table.get(out.kind[i]).herd != .member) continue;
+        var near: f32 = MobsHerd.join_px;
         var lead: ?usize = null;
         for (0..out.n) |other| {
             const distance = engine_vecmath.distance(out.home[other], out.home[i]);
-            const leads = mob_kinds.table.get(out.kind[other]).herd == .leader;
+            const leads = mobs_kinds.table.get(out.kind[other]).herd == .leader;
             if (!leads or distance >= near) continue;
             near = distance;
             lead = other;
@@ -106,7 +106,7 @@ pub fn init(homes: []const [2]f32, kind_list: []const mob_types.Kind) Mobs {
 /// mob i takes its row in its kind's side tables (a blast face, a beam); a kind changed
 /// in place (ctl kind) takes it then
 pub fn join_tables(self: *Mobs, i: usize) void {
-    const kind = mob_kinds.table.get(self.kind[i]);
+    const kind = mobs_kinds.table.get(self.kind[i]);
     if (kind.blast != null and !self.blasters.has(i)) self.blasters.add(i);
     if (kind.beam != null and !self.tripods.has(i)) self.tripods.add(i);
 }
@@ -124,7 +124,7 @@ pub fn tracked(self: *const Mobs, i: usize) bool {
 
 pub fn chaffed(self: *const Mobs, i: usize) bool {
     const chaff = @max(self.air[i].chaff, self.target_air.chaff);
-    return self.row(i).beam != null and chaff >= Clouds.chaffed_at;
+    return self.row(i).beam != null and chaff >= WorldClouds.chaffed_at;
 }
 
 // the point a lock follows: the target, or in chaff a point scattered round it
@@ -137,12 +137,12 @@ pub fn lock_on(self: *const Mobs, i: usize, target: @Vector(2, f32), tick: u32) 
     return .{ target[0] + @cos(angle) * reach, target[1] + @sin(angle) * reach };
 }
 
-pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, f32)) mob_types.Event {
+pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, f32)) mobs_types.Event {
     const event = self.spots(i, target);
     return if (self.row(i).herd == .leader) event else .scent;
 }
 
-pub fn spots(self: *Mobs, i: usize, target: @Vector(2, f32)) mob_types.Event {
+pub fn spots(self: *Mobs, i: usize, target: @Vector(2, f32)) mobs_types.Event {
     const mid = self.middle(i);
     self.face[i] = engine_vecmath.unit(target - mid);
     if (self.row(i).herd == .leader and self.herd.whistle(self, i, target)) return .alert;
@@ -153,11 +153,11 @@ pub fn spots(self: *Mobs, i: usize, target: @Vector(2, f32)) mob_types.Event {
 
 pub fn wind_up(
     self: *Mobs,
-    comptime kind: mob_kinds.KindRow,
+    comptime kind: mobs_kinds.KindRow,
     i: usize,
     attack: u8,
     to: @Vector(2, f32),
-) mob_types.Event {
+) mobs_types.Event {
     if (kind.herd == .member) self.herd.set_call(i, 0);
     self.pick[i] = attack;
     self.state[i] = .windup;
@@ -167,11 +167,11 @@ pub fn wind_up(
     return .windup;
 }
 
-pub fn row(self: *const Mobs, i: usize) *const mob_kinds.KindRow {
-    return mob_kinds.table.getPtrConst(self.kind[i]);
+pub fn row(self: *const Mobs, i: usize) *const mobs_kinds.KindRow {
+    return mobs_kinds.table.getPtrConst(self.kind[i]);
 }
 
-pub fn strike(self: *const Mobs, i: usize) *const mob_kinds.Attack {
+pub fn strike(self: *const Mobs, i: usize) *const mobs_kinds.Attack {
     return self.row(i).attack(self.pick[i]);
 }
 
@@ -257,13 +257,13 @@ pub fn sees(
     self: *const Mobs,
     i: usize,
     target: @Vector(2, f32),
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
 ) bool {
     const beam = self.row(i).beam orelse return false;
     const feet_at = self.feet(i);
     if (!self.alive(i) or engine_vecmath.distance(feet_at, target) > beam.range) return false;
     if (!in_view(beam, feet_at, target)) return false;
-    return grid.Sight.clear(cover, feet_at, target);
+    return world_grid.Sight.clear(cover, feet_at, target);
 }
 
 pub fn beam_held(self: *const Mobs, i: usize) bool {
@@ -279,7 +279,7 @@ pub fn lookout(
     self: *const Mobs,
     i: usize,
     target: @Vector(2, f32),
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
 ) Lookout {
     const kind = self.row(i);
     const beam = kind.beam.?;
@@ -303,14 +303,23 @@ pub fn plan(
     self: *const Mobs,
     i: usize,
     target: @Vector(2, f32),
-    walk: *const grid.Tiles.Solid,
-    cover: *const grid.Tiles.Solid,
-    out: ?*grid.Sight.Scores,
-) grid.Sight.Pick {
-    return grid.Sight.seek(walk, tile_at(self.feet(i)), self.lookout(i, target, cover), out).?;
+    walk: *const world_grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
+    out: ?*world_grid.Sight.Scores,
+) world_grid.Sight.Pick {
+    return world_grid.Sight.seek(
+        walk,
+        tile_at(self.feet(i)),
+        self.lookout(i, target, cover),
+        out,
+    ).?;
 }
 
-pub fn beam_line(self: *const Mobs, i: usize, cover: *const grid.Tiles.Solid) [2]@Vector(2, f32) {
+pub fn beam_line(
+    self: *const Mobs,
+    i: usize,
+    cover: *const world_grid.Tiles.Solid,
+) [2]@Vector(2, f32) {
     const beam = self.row(i).beam.?;
     const feet_at = self.feet(i);
     if (self.tripods.of(i).spent) return .{ feet_at, self.tripods.of(i).beam };
@@ -319,7 +328,7 @@ pub fn beam_line(self: *const Mobs, i: usize, cover: *const grid.Tiles.Solid) [2
         feet_at[0] + dir[0] * beam.length,
         feet_at[1] + dir[1] * beam.length,
     };
-    const clear_part = grid.Sight.cast(cover, feet_at, far) orelse 1;
+    const clear_part = world_grid.Sight.cast(cover, feet_at, far) orelse 1;
     return .{ feet_at, .{
         feet_at[0] + (far[0] - feet_at[0]) * clear_part,
         feet_at[1] + (far[1] - feet_at[1]) * clear_part,
@@ -331,17 +340,17 @@ pub fn update(
     i: usize,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Tiles.Solid,
-    cover: *const grid.Tiles.Solid,
-) ?mob_types.Event {
+    solid: *const world_grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
+) ?mobs_types.Event {
     if (self.asleep(i)) {
         self.rest(i);
         return null;
     }
     switch (self.kind[i]) {
-        inline else => |k| return act.act(
+        inline else => |k| return mobs_act.act(
             self,
-            mob_kinds.table.get(k),
+            mobs_kinds.table.get(k),
             i,
             target,
             tick,
@@ -460,7 +469,7 @@ pub fn parried(self: *Mobs, i: usize, from: @Vector(2, f32)) void {
     self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(mid - from), parry_push);
 }
 
-pub fn hit(self: *Mobs, i: usize, from: @Vector(2, f32), damage: u16, poise: u8) mob_types.Hit {
+pub fn hit(self: *Mobs, i: usize, from: @Vector(2, f32), damage: u16, poise: u8) mobs_types.Hit {
     return self.hit_by(i, from, damage, poise, .none);
 }
 
@@ -475,9 +484,9 @@ pub fn pull(self: *Mobs, i: usize, to: @Vector(2, f32), px: f32) void {
     if (left == 0) return;
     const carried = (1 - std.math.pow(
         f32,
-        mob_specials.push_fade,
+        mobs_specials.push_fade,
         left,
-    )) / (1 - mob_specials.push_fade);
+    )) / (1 - mobs_specials.push_fade);
     const mid = self.middle(i);
     self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(to - mid), px / carried);
 }
@@ -545,7 +554,7 @@ pub fn reel_to(
     step: f32,
     steps: usize,
     ticks: u8,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     for (0..steps) |_| {
         const far = engine_vecmath.distance(to, self.middle(i));
@@ -560,7 +569,7 @@ pub fn reel(
     to: @Vector(2, f32),
     px: f32,
     ticks: u8,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     switch (self.state[i]) {
         .stagger, .open, .flipped, .blind => {},
@@ -595,8 +604,8 @@ pub fn hit_by(
     from: @Vector(2, f32),
     damage: u16,
     poise: u8,
-    blow: Fatigue.Blow,
-) mob_types.Hit {
+    blow: MobsFatigue.Blow,
+) mobs_types.Hit {
     if (!self.alive(i)) return .none;
     const kind = self.row(i);
     const mid = self.middle(i);
@@ -604,15 +613,15 @@ pub fn hit_by(
     const behind = @reduce(.Add, away * self.face[i]) > 0;
     if (kind.freewheel) |freewheel| {
         const guarding = self.state[i] == .guard;
-        if (guarding and mob_specials.side_of(away, self.face[i], freewheel.side)) {
-            mob_specials.roll_start(self, i, freewheel, away);
+        if (guarding and mobs_specials.side_of(away, self.face[i], freewheel.side)) {
+            mobs_specials.roll_start(self, i, freewheel, away);
             return .rolled;
         }
     }
     if (self.state[i] == .roll) return .clink;
     const guard_holds = self.state[i] == .guard and !behind and poise < kind.guard.?.holds;
     if (guard_holds) return .clink;
-    self.hp[i] -|= self.fatigue[i].land(Fatigue.face_of(away, self.face[i]), blow, damage);
+    self.hp[i] -|= self.fatigue[i].land(MobsFatigue.face_of(away, self.face[i]), blow, damage);
     if (self.hp[i] == 0) {
         self.fall(i);
         return .down;
@@ -648,12 +657,12 @@ pub fn hit_by(
             return .chip;
         };
         if (kind.turnabout) |turnabout| {
-            if (mob_specials.turnabout(self, i, turnabout, kind.blast.?, away)) return .turned;
+            if (mobs_specials.turnabout(self, i, turnabout, kind.blast.?, away)) return .turned;
         }
         if (kind.footing) |footing| {
-            if (mob_specials.footing(self, i, footing, kind, away)) |outcome| return outcome;
+            if (mobs_specials.footing(self, i, footing, kind, away)) |outcome| return outcome;
         }
-        if (kind.winding) if (Reel.wind(self, i, behind)) |outcome| return outcome;
+        if (kind.winding) if (MobsReel.wind(self, i, behind)) |outcome| return outcome;
         if (self.state[i] == .patrol or self.state[i] == .fold) self.state[i] = .chase;
         return .chip;
     }
@@ -669,19 +678,24 @@ pub fn hit_by(
     return if (broke) .broke else .chip;
 }
 
-pub fn move(self: *Mobs, i: usize, step: @Vector(2, f32), solid: *const grid.Tiles.Solid) void {
+pub fn move(
+    self: *Mobs,
+    i: usize,
+    step: @Vector(2, f32),
+    solid: *const world_grid.Tiles.Solid,
+) void {
     inline for (0..2) |axis| {
         const before = self.pos[i][axis];
         self.pos[i][axis] += step[axis];
-        if (grid.Tiles.first_solid_in(solid, self.base_of(i)) != null) {
+        if (world_grid.Tiles.first_solid_in(solid, self.base_of(i)) != null) {
             self.pos[i][axis] = before;
         } else if (step[axis] != 0) self.walked[i] = true;
     }
 }
 
 pub const Lookout = struct {
-    cover: *const grid.Tiles.Solid,
-    beam: mob_kinds.Beam,
+    cover: *const world_grid.Tiles.Solid,
+    beam: mobs_kinds.Beam,
     kick: f32,
     ear: @Vector(2, f32),
     ahead: @Vector(2, f32),
@@ -699,9 +713,9 @@ pub const Lookout = struct {
             return closing - @as(i32, @intFromFloat(engine_vecmath.distance(at, self.ahead)));
         }
         var score: i32 = 0;
-        if (grid.Sight.clear(self.cover, at, self.ear)) {
+        if (world_grid.Sight.clear(self.cover, at, self.ear)) {
             score += sees_ear;
-        } else if (grid.Sight.clear(self.cover, at, self.ahead)) score += sees_ahead;
+        } else if (world_grid.Sight.clear(self.cover, at, self.ahead)) score += sees_ahead;
         score -= @intFromFloat(@abs(distance - beam.prefer) / 4);
         if (distance < beam.near) score -= 60;
         score -= 6 * @as(i32, steps);
@@ -710,18 +724,18 @@ pub const Lookout = struct {
     }
 };
 
-fn in_view(beam: mob_kinds.Beam, at: @Vector(2, f32), target: @Vector(2, f32)) bool {
+fn in_view(beam: mobs_kinds.Beam, at: @Vector(2, f32), target: @Vector(2, f32)) bool {
     const across_ok = @abs(at[0] - target[0]) <= beam.view[0];
     return across_ok and @abs(at[1] - beam.lens - target[1]) <= beam.view[1];
 }
 
 pub const tile_px = 16;
 pub fn tile_index(tile: [2]i32) u16 {
-    return @intCast(tile[1] * grid.w + tile[0]);
+    return @intCast(tile[1] * world_grid.w + tile[0]);
 }
 
 pub fn tile_xy(index: u16) [2]i32 {
-    return .{ index % grid.w, index / grid.w };
+    return .{ index % world_grid.w, index / world_grid.w };
 }
 
 pub fn tile_mid(tile: [2]i32) @Vector(2, f32) {
@@ -738,6 +752,6 @@ test {
     _ = @import("mobs/test_special_rules.zig");
     _ = @import("mobs/test_senses.zig");
     _ = @import("mobs/Reel.zig");
-    _ = Fatigue;
+    _ = MobsFatigue;
     _ = @import("mobs/test_collie.zig");
 }

@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const half_tile = engine_shaders_layout.tile_px / 2;
-const ambience = @import("../../audio/ambience.zig");
-const particles = @import("../../fx/particles.zig");
-const combat = @import("../../fight/combat.zig");
-const lantern = @import("../world/lantern.zig");
-const FightScene = @import("../Scene.zig");
+const audio_ambience = @import("../../audio/ambience.zig");
+const fx_particles = @import("../../fx/particles.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const world_lantern = @import("../world/lantern.zig");
+const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
@@ -15,9 +15,9 @@ const player_health = @import("../../player/health.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_particles = @import("engine:particles.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const particle_kinds = @import("../../fx/particles/kinds.zig");
-const clouds = @import("../world/clouds.zig");
-const Status = @import("../../entities/Status.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
+const world_clouds = @import("../world/clouds.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const player_look = @import("../../player/look.zig");
 const fight_status = @import("../../fight/status.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
@@ -54,8 +54,8 @@ const dawn_hour = 5.5;
 pub const cable_end = @Vector(2, f32){ 5, 4 };
 
 pub fn burst_off(
-    parts: *particles.Pool,
-    kind: particle_kinds.Id,
+    parts: *fx_particles.Pool,
+    kind: fx_particles_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
     count: usize,
@@ -65,8 +65,8 @@ pub fn burst_off(
 }
 
 pub fn spray_off(
-    parts: *particles.Pool,
-    kind: particle_kinds.Id,
+    parts: *fx_particles.Pool,
+    kind: fx_particles_kinds.Id,
     at: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
@@ -77,7 +77,7 @@ pub fn spray_off(
 }
 
 pub fn spark_off(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     at: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
@@ -104,7 +104,7 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 // a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
 // `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
 // own blade art show none
-pub fn blade_hit(scene: FightScene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
+pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const class = scene.player.fighter();
     if (!player_look.own_blade(scene.player)) return;
     const look = scene.skilltree.blade_gain(class);
@@ -117,7 +117,7 @@ pub fn blade_hit(scene: FightScene, at: @Vector(2, f32), foot: f32, from: @Vecto
     // the bell is what makes its target annoying
     const bell = class == .reach and (scene.player.move == .heavy or scene.player.move == .heavy2);
     const shown = if (bell) bell_look else look;
-    particles.blade_hit(parts, ground, height, weapon, shown, scene.player.dir == .left);
+    fx_particles.blade_hit(parts, ground, height, weapon, shown, scene.player.dir == .left);
     const away = touch.dir + std.math.pi;
     for (hit_sprays.get(class)[@min(look, 2)]) |fan| {
         const toward = if (fan.up) std.math.pi / 2.0 else away;
@@ -128,7 +128,7 @@ pub fn blade_hit(scene: FightScene, at: @Vector(2, f32), foot: f32, from: @Vecto
 /// poison spurting out of mob i cut from `from`, more spurts a level: each from the spot on the
 /// body's outline it points out of, all around it, most away from the player
 pub fn poison_spurts(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     mobs: *const EntitiesMobs,
     i: usize,
     from: @Vector(2, f32),
@@ -152,7 +152,7 @@ pub fn poison_spurts(
 
 /// a spray of bits a blade look throws on a hit; up: straight down the screen, not away
 const Spray = struct {
-    kind: particle_kinds.Id,
+    kind: fx_particles_kinds.Id,
     count: usize,
     spread: f32,
     speed: f32,
@@ -160,7 +160,7 @@ const Spray = struct {
     up: bool = false,
 };
 
-fn spray(kind: particle_kinds.Id, count: usize, spread: f32, speed: f32, lift: f32) Spray {
+fn spray(kind: fx_particles_kinds.Id, count: usize, spread: f32, speed: f32, lift: f32) Spray {
     return .{ .kind = kind, .count = count, .spread = spread, .speed = speed, .lift = lift };
 }
 
@@ -168,7 +168,7 @@ const no_sprays: [3][]const Spray = .{ &.{}, &.{}, &.{} };
 
 /// per weapon, per blade look (0, 1, 2 and up) the bits its hit throws (kb/design/weapons.txt
 /// blade levels); a weapon without its own blade art throws none
-const hit_sprays = std.EnumArray(combat.Weapon, [3][]const Spray).init(.{
+const hit_sprays = std.EnumArray(fight_combat.Weapon, [3][]const Spray).init(.{
     .hedgecutter = .{
         &.{spray(.spark, 3, 0.6, 1.4, 1.2)},
         &.{},
@@ -227,7 +227,7 @@ const bell_look = 1;
 const span_flakes = 8;
 
 pub fn kick_up_ground(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     wetness: f32,
     at: @Vector(2, f32),
     dir: f32,
@@ -260,7 +260,7 @@ pub fn kick_up_ground(
 
 /// a flat ring of dust rolling out from `at`, none on water or wet ground
 pub fn dust_wave(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     wetness: f32,
     at: @Vector(2, f32),
     motes: usize,
@@ -281,7 +281,7 @@ pub fn behind_roll(player: *const Player) f32 {
     return std.math.atan2(-velocity[1], -velocity[0]);
 }
 
-pub fn graze(scene: FightScene, box: [4]f32) void {
+pub fn graze(scene: Scene, box: [4]f32) void {
     const at = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
     const tile = overworld.tile_index(at);
     if (scene.solid[tile] or overworld.baked.shallow[tile]) return;
@@ -295,7 +295,7 @@ pub fn graze(scene: FightScene, box: [4]f32) void {
     scene.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(parts: *particles.Pool, spot: @Vector(2, f32)) void {
+pub fn bush_bits(parts: *fx_particles.Pool, spot: @Vector(2, f32)) void {
     const foot = spot[1] + engine_shaders_layout.tile_px - 1;
     burst_off(parts, .leaf, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 6, 1);
     burst_off(parts, .blade, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 4, 0.7);
@@ -303,23 +303,23 @@ pub fn bush_bits(parts: *particles.Pool, spot: @Vector(2, f32)) void {
 
 /// the buzzing cables near `player_at` spark now and then, a puff of smoke at each
 pub fn spawn_cable_sparks(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     cloud_cover: *WorldClouds,
     player_at: @Vector(2, f32),
     tick: u32,
 ) void {
-    if (!ambience.cable_spark(tick)) return;
+    if (!audio_ambience.cable_spark(tick)) return;
     for (overworld.baked.buzz) |buzz| {
         if (!close_by(buzz, player_at, drip_reach)) continue;
         const end = buzz + cable_end;
         parts.emit(.arc, end, arc_z, .{ 0, 0, 0 });
         parts.burst(.zap, end, arc_z, 4 + parts.rand() % (zap_extra + 1), 1, 2.3);
-        clouds.puff(cloud_cover, .smoke, end, clouds.arc_smoke);
+        world_clouds.puff(cloud_cover, .smoke, end, world_clouds.arc_smoke);
     }
 }
 
 /// the tree crowns near `player_at` drip as `wet` as the rain or the player
-pub fn spawn_drips(parts: *particles.Pool, player_at: @Vector(2, f32), wet: f32) void {
+pub fn spawn_drips(parts: *fx_particles.Pool, player_at: @Vector(2, f32), wet: f32) void {
     if (wet <= 0) return;
     for (overworld.baked.trees) |tree| {
         const crown = @Vector(2, f32){
@@ -339,11 +339,11 @@ pub fn spawn_drips(parts: *particles.Pool, player_at: @Vector(2, f32), wet: f32)
 }
 
 /// the held lantern sheds an ember now and then at night
-pub fn spawn_embers(scene: FightScene) void {
+pub fn spawn_embers(scene: Scene) void {
     const parts = scene.parts;
     const dark = scene.hour >= dusk_hour or scene.hour < dawn_hour;
     if (!dark or scene.tick % ember_every != 0) return;
-    const flame = lantern.flame(scene.player, scene.inventory) orelse return;
+    const flame = world_lantern.flame(scene.player, scene.inventory) orelse return;
     const velocity = [3]f32{ parts.range(-0.2, 0.2), 0, parts.range(0.25, 0.4) };
     const at = [2]f32{ flame.at[0] + parts.range(-1, 1), flame.foot };
     parts.emit(.ember, at, flame.foot - flame.at[1], velocity);
@@ -357,7 +357,7 @@ pub fn spawn_embers(scene: FightScene) void {
 // share of the body's height in `z`; charge bursts instead
 const StatusParts = struct {
     status: fight_status.Kind,
-    part: particle_kinds.Id,
+    part: fx_particles_kinds.Id,
     every: u32,
     phase: u32,
     inset: f32 = 0,
@@ -419,14 +419,14 @@ const status_parts = [_]StatusParts{
 };
 
 pub fn spawn_status_parts(
-    parts: *particles.Pool,
+    parts: *fx_particles.Pool,
     mobs: *const EntitiesMobs,
-    statuses: *const Status,
+    statuses: *const EntitiesStatus,
     tick: u32,
 ) void {
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const carrier = Status.Carrier.mob(i);
+        const carrier = EntitiesStatus.Carrier.mob(i);
         const body = mobs.body_of(i);
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);

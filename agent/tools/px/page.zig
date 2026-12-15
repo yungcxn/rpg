@@ -4,24 +4,25 @@ const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const art = @import("art");
-const Env = @import("forms/Env.zig");
-const Canvas = @import("forms/Canvas.zig");
-const Strip = @import("forms/Strip.zig");
-const cyborg = @import("forms/cyborg.zig");
-const vampire = @import("forms/vampire.zig");
-const cannon = @import("forms/cannon.zig");
-const punch = @import("forms/punch.zig");
-const saber = @import("forms/saber.zig");
-const wolf = @import("forms/wolf.zig");
-const vampire_night = @import("forms/vampire_night.zig");
+const FormsEnv = @import("forms/Env.zig");
+const FormsCanvas = @import("forms/Canvas.zig");
+const FormsStrip = @import("forms/Strip.zig");
+const forms_cyborg = @import("forms/cyborg.zig");
+const forms_vampire = @import("forms/vampire.zig");
+const forms_cannon = @import("forms/cannon.zig");
+const forms_punch = @import("forms/punch.zig");
+const forms_saber = @import("forms/saber.zig");
+const forms_wolf = @import("forms/wolf.zig");
+const forms_vampire_night = @import("forms/vampire_night.zig");
 
-const strips = cyborg.strips ++ vampire.strips ++ cannon.strips ++ punch.strips ++
-    saber.strips ++ wolf.strips ++ vampire_night.strips;
+const strips =
+    forms_cyborg.strips ++ forms_vampire.strips ++ forms_cannon.strips ++ forms_punch.strips ++
+    forms_saber.strips ++ forms_wolf.strips ++ forms_vampire_night.strips;
 
-fn padded(env: Env, strip: Strip) ![]const Canvas {
+fn padded(env: FormsEnv, strip: FormsStrip) ![]const FormsCanvas {
     const made = try strip.make(env);
     if (made.len >= strip.frames) return made;
-    const out = try env.arena.alloc(Canvas, strip.frames);
+    const out = try env.arena.alloc(FormsCanvas, strip.frames);
     for (out, 0..) |*slot, i| {
         const source = source: {
             if (i < made.len) break :source i;
@@ -33,7 +34,7 @@ fn padded(env: Env, strip: Strip) ![]const Canvas {
     return out;
 }
 
-fn strip_text(env: Env, canvases: []const Canvas) ![]u8 {
+fn strip_text(env: FormsEnv, canvases: []const FormsCanvas) ![]u8 {
     var text: std.ArrayList(u8) = .empty;
     for (0..canvases[0].h) |y| {
         for (canvases) |canvas| for (canvas.px[y * canvas.w ..][0..canvas.w]) |index| {
@@ -46,7 +47,7 @@ fn strip_text(env: Env, canvases: []const Canvas) ![]u8 {
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len < 2) return error.Usage;
-    var env: Env = .{ .io = ctx.io, .arena = ctx.arena, .dir = words[0] };
+    var env: FormsEnv = .{ .io = ctx.io, .arena = ctx.arena, .dir = words[0] };
     const out_dir = words[1];
     for (strips) |strip| {
         if (words.len > 2 and !listed(words[2..], strip.name)) continue;

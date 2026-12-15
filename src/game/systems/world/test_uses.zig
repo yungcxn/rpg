@@ -3,19 +3,19 @@
 const std = @import("std");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
-const lighting = @import("../../world/lighting.zig");
-const mend_every = Status.rules.get(.mend).ticks;
+const world_lighting = @import("../../world/lighting.zig");
+const mend_every = EntitiesStatus.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
 const items = @import("../../items.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const test_util = @import("../test_util.zig");
-const Status = @import("../../entities/Status.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
 const uses = @import("uses.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
-const Annoy = @import("../fight/Annoy.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
+const FightAnnoy = @import("../fight/Annoy.zig");
 
-const noon = 12 * lighting.ticks_per_hour;
+const noon = 12 * world_lighting.ticks_per_hour;
 
 fn quiet_game() Game {
     var game = Game.init_plain();
@@ -121,7 +121,7 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     for (game.uses.flares.items) |flare| try t.expectEqual(@as(u16, 0), flare.left);
 }
 
-fn lone(game: *Game, k: mob_types.Kind) void {
+fn lone(game: *Game, k: entities_mobs_types.Kind) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{k});
 }
 
@@ -137,7 +137,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
             if (game.mobs.state[0] == .chase) break;
             game.step(.empty);
         }
-        try t.expectEqual(mob_types.State.chase, game.mobs.state[0]);
+        try t.expectEqual(entities_mobs_types.State.chase, game.mobs.state[0]);
         game.uses.flares.items[0] = .{ .at = game.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| game.step(.empty);
@@ -162,7 +162,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     game.player.place(.{ middle[0] + 60, middle[1] + 30 });
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = uses.bait_ticks };
     const player_at = game.player.feet_middle();
-    try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
+    try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
     var nearest: f32 = 1000;
     var swings: usize = 0;
     var swats: usize = 0;
@@ -175,7 +175,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     try t.expect(nearest < 20);
     try t.expect(swings > 0);
     try t.expect(swats > 0);
-    try t.expectEqual(Annoy.Aim.player, aim_of(&game, 0, player_at));
+    try t.expectEqual(FightAnnoy.Aim.player, aim_of(&game, 0, player_at));
 }
 
 test "the bait's stacks drop on the status clock, its reach with them" {
@@ -186,7 +186,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     const middle = game.mobs.middle(0);
     const player_at = @Vector(2, f32){ 0, 0 };
     game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = uses.bait_ticks };
-    const every = Status.rules.get(.annoying).ticks;
+    const every = EntitiesStatus.rules.get(.annoying).ticks;
     for ([_]u3{ 3, 2, 1, 0 }) |stacks| {
         try t.expectEqual(stacks, game.uses.bait_stacks());
         try t.expectEqual(stacks == 3, aim_of(&game, 0, player_at) == .bait);
@@ -204,10 +204,10 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const middle = game.mobs.middle(0);
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = uses.bait_ticks };
     const player_at = @Vector(2, f32){ 0, 0 };
-    try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
-    try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 1, player_at));
+    try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
+    try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 1, player_at));
     game.mobs.state[0] = .down;
-    try t.expectEqual(Annoy.Aim.player, aim_of(&game, 1, player_at));
+    try t.expectEqual(FightAnnoy.Aim.player, aim_of(&game, 1, player_at));
 }
 
 test "mobs near an annoying one swing at it, full hits; it takes them and keeps on you" {
@@ -219,16 +219,16 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     const middle = game.mobs.middle(0);
     game.player.place(.{ middle[0] - 50, middle[1] + 20 });
     const player_at = game.player.feet_middle();
-    const annoying = Status.Carrier.mob(0);
+    const annoying = EntitiesStatus.Carrier.mob(0);
     const full = game.mobs.hp[0];
     var opened = false;
     var clashed = false;
     var huffed = false;
     for (0..600) |_| {
-        game.statuses.add(annoying, .annoying, Status.rules.get(.annoying).ticks, 3);
-        try t.expectEqual(Annoy.Aim.player, aim_of(&game, 0, player_at));
+        game.statuses.add(annoying, .annoying, EntitiesStatus.rules.get(.annoying).ticks, 3);
+        try t.expectEqual(FightAnnoy.Aim.player, aim_of(&game, 0, player_at));
         if (game.mobs.alive(0)) {
-            try t.expectEqual(Annoy.Aim{ .mob = 0 }, aim_of(&game, 1, player_at));
+            try t.expectEqual(FightAnnoy.Aim{ .mob = 0 }, aim_of(&game, 1, player_at));
         }
         game.step(.empty);
         game.vitals.hurt_cool = 0;
@@ -241,6 +241,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     try t.expectEqual(game.mobs.hp[1], game.mobs.row(1).hp);
 }
 
-fn aim_of(game: *Game, i: usize, player_at: @Vector(2, f32)) Annoy.Aim {
-    return Annoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
+fn aim_of(game: *Game, i: usize, player_at: @Vector(2, f32)) FightAnnoy.Aim {
+    return FightAnnoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
 }

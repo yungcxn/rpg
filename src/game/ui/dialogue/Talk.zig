@@ -4,7 +4,7 @@ const dialogue = @import("../dialogue.zig");
 const motion = @import("../motion.zig");
 const reactions = @import("reactions.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
-const interactables = @import("../../entities/interactables.zig");
+const entities_interactables = @import("../../entities/interactables.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const speakers = @import("../speakers.zig");
 
@@ -18,7 +18,7 @@ wait: u8 = motion.open_ticks,
 /// which speech is said: a handle, so the talk state holds no pointer; only speech() reads it,
 /// the rest takes the speech, so a test or tool can type out one the game has not
 pub const Said = union(enum) {
-    sign: interactables.Text,
+    sign: entities_interactables.Text,
     reply: struct { who: EntitiesOnlooker.Person, form: fight_forms.Id },
 };
 

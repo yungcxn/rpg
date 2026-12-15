@@ -3,9 +3,9 @@
 const std = @import("std");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
-const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const air = @import("../../world/air.zig");
+const world_air = @import("../../world/air.zig");
 const sfx = @import("../sfx.zig");
 const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
@@ -196,12 +196,12 @@ pub fn set_beds(out: *Heard, where: Where, blow: f32) void {
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const drive = wind_drive(blow);
     const whistle = (blow - whistle_from) / (gust_full - whistle_from);
-    out.beds.set(.air, .{ .gain = EngineAudioMixer.full, .drive = drive });
-    out.beds.set(.whistle, .{ .gain = EngineAudioMixer.full, .drive = Heard.gain_of(whistle) });
-    out.beds.set(.rustle, rustle(where.crowns, blow));
+    out.levels.set(.air, .{ .gain = EngineAudioMixer.full, .drive = drive });
+    out.levels.set(.whistle, .{ .gain = EngineAudioMixer.full, .drive = Heard.gain_of(whistle) });
+    out.levels.set(.rustle, rustle(where.crowns, blow));
     out.bed(.water, water, water_pan);
     out.bed(.insects, nightness(where.hour) * dry * 0.6, 0);
-    out.beds.set(.cliff, .{ .gain = Heard.gain_of(cliff), .drive = drive });
+    out.levels.set(.cliff, .{ .gain = Heard.gain_of(cliff), .drive = drive });
     out.bed(.hum, relic * 0.8, 0);
     out.bed(.rain, rain, 0);
 }
@@ -210,7 +210,7 @@ pub fn wind_drive(blow: f32) u8 {
     return Heard.gain_of(@sqrt(@min(blow, gust_full) / gust_full));
 }
 
-pub fn rustle(crowns: air.Crowns, blow: f32) EngineAudioMixer.Level {
+pub fn rustle(crowns: world_air.Crowns, blow: f32) EngineAudioMixer.Level {
     const wind_share = std.math.clamp((blow - calm_blow) / (rustle_full - calm_blow), 0, 1);
     const swell = @min(1, crowns.tipped * tip_swell) * tip_drive;
     return .{
@@ -219,7 +219,7 @@ pub fn rustle(crowns: air.Crowns, blow: f32) EngineAudioMixer.Level {
             crowns.side,
             -1,
             1,
-        ) * sfx.widest * engine_audio_pan.side),
+        ) * sfx.widest * engine_audio_panning.side),
         .drive = Heard.gain_of(wind_share * wind_share + swell),
     };
 }
@@ -247,7 +247,7 @@ pub fn set_crickets(out: *Heard, where: Where, snapped: bool) void {
         const away: f32 = @as(f32, @floatFromInt(bits % 100)) / 100;
         const hushed = snapped or (away < cricket_near and !where.still);
         const share = if (hushed) 0 else sing * (1 - 0.55 * away);
-        out.beds.set(
+        out.levels.set(
             bed,
             .{ .gain = Heard.gain_of(share), .pan = Heard.scatter(bits >> 8), .drive = drive },
         );

@@ -2,7 +2,7 @@
 // wind up, lunge, recover and the kind's own), and the movement it steps with
 
 const std = @import("std");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const Mobs = @import("../Mobs.zig");
 const specials = @import("specials.zig");
 const decoy = @import("decoy.zig");
@@ -29,7 +29,7 @@ const Turn = struct {
     dist: f32,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 };
 
 // the mob acts by its state; the big states have a fn each over the turn's view
@@ -39,8 +39,8 @@ pub fn act(
     i: usize,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Tiles.Solid,
-    cover: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
 ) ?types.Event {
     const attack = kind.attack(mobs.pick[i]);
     const mid = mobs.middle(i);
@@ -144,7 +144,7 @@ pub fn wander(
     i: usize,
     center: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     const hash = EngineRng.mix(tick / wander_ticks, @intCast(i));
     const angle = @as(f32, @floatFromInt(hash % Mobs.angle_steps)) / Mobs.angle_steps_per_radian;
@@ -162,8 +162,8 @@ pub fn stalk(
     i: usize,
     target: @Vector(2, f32),
     tick: u32,
-    solid: *const grid.Tiles.Solid,
-    cover: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
 ) ?types.Event {
     const feet = mobs.feet(i);
     const to = target - feet;
@@ -277,7 +277,7 @@ pub fn plant(mobs: *Mobs, i: usize, beam: kinds.Beam, to: @Vector(2, f32)) types
     return .plant;
 }
 
-pub fn go_fold(mobs: *Mobs, i: usize, solid: *const grid.Tiles.Solid) ?types.Event {
+pub fn go_fold(mobs: *Mobs, i: usize, solid: *const world_grid.Tiles.Solid) ?types.Event {
     if (engine_vecmath.distance(mobs.pos[i], mobs.home[i]) > patrol_speed) {
         step_toward(mobs, i, mobs.home[i], patrol_speed, solid);
         return null;
@@ -344,7 +344,7 @@ pub fn circle(
     target: @Vector(2, f32),
     spot: @Vector(2, f32),
     speed: f32,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     const mid = mobs.middle(i);
     const left = engine_vecmath.distance(mid, spot);
@@ -365,7 +365,7 @@ pub fn circle(
     mobs.move(i, engine_vecmath.scale(heading, @min(speed, left)), solid);
 }
 
-pub fn lie(mobs: *Mobs, i: usize, bed: @Vector(2, f32), solid: *const grid.Tiles.Solid) void {
+pub fn lie(mobs: *Mobs, i: usize, bed: @Vector(2, f32), solid: *const world_grid.Tiles.Solid) void {
     step_toward(mobs, i, bed, patrol_speed, solid);
     if (!mobs.walked[i] and mobs.row(i).herd == .leader) mobs.face[i] = Herd.watch;
 }
@@ -375,7 +375,7 @@ pub fn step_toward(
     i: usize,
     goal: @Vector(2, f32),
     speed: f32,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     const offset = goal - mobs.pos[i];
     if (@reduce(.Add, offset * offset) < speed * speed) return;
@@ -388,7 +388,7 @@ pub fn stride(
     comptime kind: kinds.KindRow,
     i: usize,
     step: @Vector(2, f32),
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) void {
     if (kind.lawn != null and specials.lawn_blocks(mobs, i, step)) return;
     mobs.move(i, step, solid);

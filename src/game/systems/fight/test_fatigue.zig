@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const Fatigue = @import("../../entities/mobs/Fatigue.zig");
+const EntitiesMobsFatigue = @import("../../entities/mobs/Fatigue.zig");
 const Game = @import("../../Game.zig");
 const hits = @import("hits.zig");
 const test_util = @import("../test_util.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const t = std.testing;
 
 fn banger_target(game: *Game) void {
@@ -30,7 +30,7 @@ test "Hedgecutter's swing then its backhand crack the struck face; the crack tic
     game.step(test_util.press(.attack));
     for (0..test_util.light1.chain_from - 1) |_| game.step(.empty);
     try t.expect(game.mobs.fatigue[0].marked());
-    try t.expectEqual(Fatigue.Mark.loaded, game.mobs.fatigue[0].news);
+    try t.expectEqual(EntitiesMobsFatigue.Mark.loaded, game.mobs.fatigue[0].news);
     game.step(test_util.press(.attack));
     try t.expect(crack_heard(&game, 40));
     const fatigue = game.mobs.fatigue[0];
@@ -41,7 +41,7 @@ test "Hedgecutter's swing then its backhand crack the struck face; the crack tic
 test "a heavy into a crazed face snaps the plate loud, the bare face takes the snap's hp more" {
     var game = Game.init_plain();
     banger_target(&game);
-    game.mobs.fatigue[0].plates = .initFill(.{ .cracks = Fatigue.crazed_at });
+    game.mobs.fatigue[0].plates = .initFill(.{ .cracks = EntitiesMobsFatigue.crazed_at });
     game.step(test_util.press(.heavy));
     var snapped = false;
     for (0..60) |_| {
@@ -54,7 +54,7 @@ test "a heavy into a crazed face snaps the plate loud, the bare face takes the s
     const from = game.player.feet_middle();
     const before = game.mobs.hp[0];
     const taken = hits.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
-    try t.expectEqual(10 + Fatigue.snap_damage, taken);
+    try t.expectEqual(10 + EntitiesMobsFatigue.snap_damage, taken);
     try t.expectEqual(before - taken, game.mobs.hp[0]);
 }
 
@@ -71,11 +71,11 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
     _ = hits.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
     try t.expect(game.mobs.fatigue[0].marked());
     game.mobs.rest(0);
-    try t.expectEqual(Fatigue{}, game.mobs.fatigue[0]);
+    try t.expectEqual(EntitiesMobsFatigue{}, game.mobs.fatigue[0]);
 }
 
 test "every mob kind keeps fatigue: a crack from a reversal on each" {
-    for (std.enums.values(mob_types.Kind)) |k| {
+    for (std.enums.values(entities_mobs_types.Kind)) |k| {
         var game = Game.init_plain();
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{k});
         game.mobs.hp[0] = 1000;

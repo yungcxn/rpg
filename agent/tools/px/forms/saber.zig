@@ -31,7 +31,7 @@ pub fn ease_out(ease: Ease, p: f64) f64 {
 }
 
 const Level = struct {
-    style: art.saber.Style,
+    style: art.blade_saber.Style,
     len: usize,
     stop: usize,
     ignite: usize,
@@ -180,7 +180,12 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
 }
 
 fn reach(level: Level, len: usize) f64 {
-    return art.saber.tip(.{ .hand = .{ 0, 0 }, .deg = 0, .len = len, .style = level.style }) + 1;
+    return art.blade_saber.tip(.{
+        .hand = .{ 0, 0 },
+        .deg = 0,
+        .len = len,
+        .style = level.style,
+    }) + 1;
 }
 
 fn floored(hand: [2]f64, deg_in: f64, length: f64) f64 {
@@ -201,7 +206,7 @@ fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
 fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usize) !void {
     const grid = try art.Grid.init(env.arena, canvas.w, canvas.h);
     const px = grid.px;
-    art.saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = level.style });
+    art.blade_saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = level.style });
     for (0..canvas.h) |y| for (0..canvas.w) |x| {
         const v = px[y * canvas.w + x];
         if (fx.float(y) > floor) continue;

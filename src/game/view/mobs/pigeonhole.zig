@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const timings = @import("../timings.zig");
-const Grip = @import("../../player/Grip.zig");
-const art_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
+const PlayerGrip = @import("../../player/Grip.zig");
+const art_mobs_pigeonhole = @import("../../art/mobs/pigeonhole.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -13,11 +13,11 @@ const catch_ticks = 6;
 const shake_ticks = 2;
 
 pub const on_feet = timings.feet_cells(
-    &.{art_pigeonhole.shut},
+    &.{art_mobs_pigeonhole.shut},
     &.{
-        art_pigeonhole.roll,              body_rows(art_pigeonhole.spread),
-        body_rows(art_pigeonhole.catch_), art_pigeonhole.file,
-        art_pigeonhole.jam,
+        art_mobs_pigeonhole.roll,              body_rows(art_mobs_pigeonhole.spread),
+        body_rows(art_mobs_pigeonhole.catch_), art_mobs_pigeonhole.file,
+        art_mobs_pigeonhole.jam,
     },
 );
 
@@ -27,8 +27,8 @@ fn body_rows(strips: EngineSheetStrip.Strips) EngineSheetStrip.Strips {
     var out = strips;
     for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
         var strip = out.get(dir);
-        strip.ty += strip.h - art_pigeonhole.h;
-        strip.h = art_pigeonhole.h;
+        strip.ty += strip.h - art_mobs_pigeonhole.h;
+        strip.h = art_mobs_pigeonhole.h;
         out.set(dir, strip);
     }
     return out;
@@ -37,19 +37,22 @@ fn body_rows(strips: EngineSheetStrip.Strips) EngineSheetStrip.Strips {
 pub fn sprite(
     mobs: *const EntitiesMobs,
     tick: u32,
-    grip: ?Grip,
+    grip: ?PlayerGrip,
     i: usize,
 ) engine_shaders_layout.Sprite {
     const dir = EngineSheetStrip.facing(mobs.face[i]);
     const timer = mobs.timer[i];
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
-        .patrol, .alert, .chase => .{ art_pigeonhole.roll.get(dir), tick / timings.walk_ticks },
-        .windup => .{ art_pigeonhole.spread.get(dir), 0 },
-        .lunge => .{ art_pigeonhole.catch_.get(dir), 0 },
+        .patrol, .alert, .chase => .{
+            art_mobs_pigeonhole.roll.get(dir),
+            tick / timings.walk_ticks,
+        },
+        .windup => .{ art_mobs_pigeonhole.spread.get(dir), 0 },
+        .lunge => .{ art_mobs_pigeonhole.catch_.get(dir), 0 },
         .recover => gripping(grip, i, dir),
         .file => filing(mobs.row(i).decoy.?.file, timer, dir),
-        .open, .stagger => .{ art_pigeonhole.jam.get(dir), 0 },
-        .down => .{ art_pigeonhole.shut, 0 },
+        .open, .stagger => .{ art_mobs_pigeonhole.jam.get(dir), 0 },
+        .down => .{ art_mobs_pigeonhole.shut, 0 },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch => unreachable,
     };
@@ -62,31 +65,35 @@ pub fn sprite(
     const y = mobs.pos[i][1] + mobs.row(i).size - tiles_h * engine_shaders_layout.tile_px;
     const cell = anim.cell(frame);
     const sprite_up = engine_sheet_cell.sprite(x, y, cell, anim.w, anim.h);
-    return engine_sheet_cell.feet_up(sprite_up, art_pigeonhole.feet_up);
+    return engine_sheet_cell.feet_up(sprite_up, art_mobs_pigeonhole.feet_up);
 }
 
 // the catch's two frames, then the filing's five spread over the rest of the time
 fn filing(ticks: u16, timer: u16, dir: EngineSheetStrip.Dir) struct { EngineSheetStrip, u32 } {
     const done: u32 = ticks - timer;
-    if (done < 2 * catch_ticks) return .{ art_pigeonhole.catch_.get(dir), done / catch_ticks };
-    const frames = art_pigeonhole.file.get(dir).frames;
+    if (done < 2 * catch_ticks) return .{ art_mobs_pigeonhole.catch_.get(dir), done / catch_ticks };
+    const frames = art_mobs_pigeonhole.file.get(dir).frames;
     const step = (done - 2 * catch_ticks) * frames / (ticks - 2 * catch_ticks);
-    return .{ art_pigeonhole.file.get(dir), @min(step, frames - 1) };
+    return .{ art_mobs_pigeonhole.file.get(dir), @min(step, frames - 1) };
 }
 
 const grip_shake_ticks = 3;
 const release_ticks = 6;
 
 // holding the player the tongs shudder with the body, open at the throw, then shut again
-fn gripping(held: ?Grip, i: usize, dir: EngineSheetStrip.Dir) struct { EngineSheetStrip, u32 } {
-    const grip = held orelse return .{ art_pigeonhole.catch_.get(dir), 1 };
-    if (grip.by != i) return .{ art_pigeonhole.catch_.get(dir), 1 };
+fn gripping(
+    held: ?PlayerGrip,
+    i: usize,
+    dir: EngineSheetStrip.Dir,
+) struct { EngineSheetStrip, u32 } {
+    const grip = held orelse return .{ art_mobs_pigeonhole.catch_.get(dir), 1 };
+    if (grip.by != i) return .{ art_mobs_pigeonhole.catch_.get(dir), 1 };
     return switch (grip.beat()) {
-        .lift => .{ art_pigeonhole.catch_.get(dir), 1 },
-        .shake => .{ art_pigeonhole.catch_.get(dir), grip.tick / grip_shake_ticks % 2 },
-        .fly => if (grip.tick - Grip.hoist_ticks - Grip.shake_ticks < release_ticks)
-            .{ art_pigeonhole.spread.get(dir), 0 }
+        .lift => .{ art_mobs_pigeonhole.catch_.get(dir), 1 },
+        .shake => .{ art_mobs_pigeonhole.catch_.get(dir), grip.tick / grip_shake_ticks % 2 },
+        .fly => if (grip.tick - PlayerGrip.hoist_ticks - PlayerGrip.shake_ticks < release_ticks)
+            .{ art_mobs_pigeonhole.spread.get(dir), 0 }
         else
-            .{ art_pigeonhole.catch_.get(dir), 1 },
+            .{ art_mobs_pigeonhole.catch_.get(dir), 1 },
     };
 }

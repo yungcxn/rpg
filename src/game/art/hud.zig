@@ -4,11 +4,11 @@ const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const std = @import("std");
-const art_sheet = @import("base/sheet.zig");
-const art_font = @import("font.zig");
-const font_faces = @import("base/font_faces.zig");
+const base_sheet = @import("base/sheet.zig");
+const font = @import("font.zig");
+const base_font_faces = @import("base/font_faces.zig");
 
-const ink = @import("base/ink.zig");
+const base_ink = @import("base/ink.zig");
 
 pub const heart_full = engine_sheet_cell.at(0, 22);
 pub const heart_half = engine_sheet_cell.at(1, 22);
@@ -117,7 +117,7 @@ pub const pad = struct {
 
     pub fn width(cell_bits: u32) u8 {
         const cell: engine_shaders_layout.Cell = @bitCast(cell_bits);
-        return ink.tile(cell.tx, cell.ty).x1;
+        return base_ink.tile(cell.tx, cell.ty).x1;
     }
 };
 
@@ -181,17 +181,17 @@ pub const talk_bubble = engine_sheet_cell.glowing(engine_sheet_cell.at(9, 45));
 
 test "every face draws every glyph, every ui piece is drawn" {
     @setEvalBranchQuota(1_000_000);
-    for (std.enums.values(font_faces.Face)) |f| for (0..art_font.chars.len) |i| {
-        try std.testing.expect(!art_sheet.tile_empty(i, art_font.rows.get(f)));
+    for (std.enums.values(base_font_faces.Face)) |f| for (0..font.chars.len) |i| {
+        try std.testing.expect(!base_sheet.tile_empty(i, font.rows.get(f)));
     };
-    for (41..92) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 45));
-    for (70..100) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 44));
-    for ([_]u8{ 0, 1, 2, 3, 7 }) |tx| try std.testing.expect(!art_sheet.tile_empty(tx, 22));
+    for (41..92) |tx| try std.testing.expect(!base_sheet.tile_empty(tx, 45));
+    for (70..100) |tx| try std.testing.expect(!base_sheet.tile_empty(tx, 44));
+    for ([_]u8{ 0, 1, 2, 3, 7 }) |tx| try std.testing.expect(!base_sheet.tile_empty(tx, 22));
     inline for (comptime std.meta.declarations(pad)) |d| {
         const v = @field(pad, d);
         if (@TypeOf(v) == u32) try std.testing.expect(pad.width(v) >= 9);
     }
-    for (art_font.upright, art_font.bold) |u, b| {
+    for (font.upright, font.bold) |u, b| {
         try std.testing.expect(u >= 1 and u <= 5 and b > u and b <= 7);
     }
 }

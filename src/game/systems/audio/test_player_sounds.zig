@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const sfx = @import("../../audio/sfx.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const items = @import("../../items.zig");
-const controls = @import("../../input/controls.zig");
+const input_controls = @import("../../input/controls.zig");
 const player_sounds = @import("player_sounds.zig");
 const Scene = @import("../Scene.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -14,7 +14,7 @@ const engine_shaders_layout = @import("engine:shaders/layout.zig");
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
     var game = Game.init_plain();
-    var heard: sfx.Set = .empty;
+    var heard: audio_sfx.Set = .empty;
     for (0..60) |_| {
         game.step(test_util.press(.right));
         heard = heard.unionWith(game.sounds.as_set());
@@ -45,9 +45,9 @@ test "a turn on the move plants a foot (the wolf's claws dig in), a stop the tra
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.mobs.n = 0;
-    var right: controls.Actions = .empty;
+    var right: input_controls.Actions = .empty;
     right.insert(.right);
-    var up: controls.Actions = .empty;
+    var up: input_controls.Actions = .empty;
     up.insert(.up);
     for (0..40) |_| game.step(right);
     while (game.tick -% game.steps.at < player_sounds.step_quiet) game.step(right);
@@ -82,7 +82,7 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     const still = test_util.heard_over(&game, .empty, 10 * engine_shaders_layout.ticks_per_second);
     const breaths = still.get(.wolf_breath_in) + still.get(.wolf_breath_out);
     try t.expect(breaths >= 7 and still.get(.wolf_breath_out) >= 4);
-    var run = controls.Actions.empty;
+    var run = input_controls.Actions.empty;
     run.insert(.right);
     run.insert(.run);
     _ = test_util.heard_over(&game, run, player_sounds.winded_after + 10);

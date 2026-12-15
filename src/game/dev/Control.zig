@@ -2,13 +2,13 @@
 // the commands, their usage and which change the sim: `commands` below; `help` lists them
 const std = @import("std");
 const Control = @This();
-const dev_stress = @import("stress.zig");
+const stress = @import("stress.zig");
 const cards = @import("../cards.zig");
-const Binder = @import("../cards/Binder.zig");
-const controls = @import("../input/controls.zig");
+const CardsBinder = @import("../cards/Binder.zig");
+const input_controls = @import("../input/controls.zig");
 const Game = @import("../Game.zig");
-const scene = @import("../view/scene.zig");
-const laps = @import("../systems/laps.zig");
+const view_scene = @import("../view/scene.zig");
+const systems_laps = @import("../systems/laps.zig");
 const control_input = @import("Control/input.zig");
 const control_world = @import("Control/world.zig");
 const control_player = @import("Control/player.zig");
@@ -22,7 +22,7 @@ const Player = @import("../Player.zig");
 
 pub const max_taps = 16;
 
-fn shares(a: controls.Actions, b: controls.Actions) bool {
+fn shares(a: input_controls.Actions, b: input_controls.Actions) bool {
     return a.intersectWith(b).count() > 0;
 }
 
@@ -40,11 +40,11 @@ pub const max_catchup_ticks = 5;
 
 paused: bool = false,
 steps_left: u32 = 0,
-held: controls.Actions = .empty,
-taps: [max_taps]controls.Actions = undefined,
+held: input_controls.Actions = .empty,
+taps: [max_taps]input_controls.Actions = undefined,
 taps_len: u8 = 0,
 // what the last tick pressed by tap: the next tap sharing an action waits a release tick
-tapped: controls.Actions = .empty,
+tapped: input_controls.Actions = .empty,
 // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
 pad: ?engine_input.Pad = null,
 quit: bool = false,
@@ -53,11 +53,11 @@ probe: ?Probe = null,
 // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
 perf_left: u32 = 0,
 perf_on: bool = false,
-stress: dev_stress.Stress = .{},
-fx: scene.Fx = .{},
+stress_load: stress.Stress = .{},
+fx: view_scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,
-perf_buf: [laps.max_line]u8 = undefined,
+perf_buf: [systems_laps.max_line]u8 = undefined,
 probe_len: usize = 0,
 last_center: ?f32 = null,
 
@@ -73,7 +73,7 @@ pub const dump_skip = .{
     .probe = "a frame probe a ctl run waits on",
     .perf_left = "a perf run under way",
     .perf_on = "a perf run under way",
-    .stress = "a stress load is a ctl run's own",
+    .stress_load = "a stress load is a ctl run's own",
     .probe_buf = "a probe's reply text",
     .perf_buf = "a perf run's reply text",
     .probe_len = "a probe's reply text",
@@ -138,12 +138,12 @@ pub fn probed(self: *Control, stats: anytype, gpu_ms: f32) []const u8 {
 }
 
 // actions for the next tick, consumes taps
-pub fn actions(self: *Control) controls.Actions {
-    var tap: controls.Actions = .empty;
+pub fn actions(self: *Control) input_controls.Actions {
+    var tap: input_controls.Actions = .empty;
     if (self.taps_len > 0 and !shares(self.taps[0], self.tapped)) {
         tap = self.taps[0];
         const rest = self.taps[1..self.taps_len];
-        std.mem.copyForwards(controls.Actions, self.taps[0..rest.len], rest);
+        std.mem.copyForwards(input_controls.Actions, self.taps[0..rest.len], rest);
         self.taps_len -= 1;
     }
     self.tapped = tap;
@@ -287,17 +287,17 @@ pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-pub fn own_cards(binder: *Binder, args: *Args) []const u8 {
+pub fn own_cards(binder: *CardsBinder, args: *Args) []const u8 {
     const first = args.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
-        binder.owned = Binder.full();
+        binder.owned = CardsBinder.full();
         return "ok";
     }
     if (eql(first, "none")) {
         binder.* = .{};
         return "ok";
     }
-    var named: Binder.Set = .empty;
+    var named: CardsBinder.Set = .empty;
     while (args.next()) |name| {
         named.insert(std.meta.stringToEnum(cards.Id, name) orelse return "err no such card");
     }
@@ -305,7 +305,7 @@ pub fn own_cards(binder: *Binder, args: *Args) []const u8 {
     return "ok";
 }
 
-pub fn wear_card(binder: *Binder, args: *Args) []const u8 {
+pub fn wear_card(binder: *CardsBinder, args: *Args) []const u8 {
     const name = args.next() orelse return "err wear <card> [slot]";
     const card = std.meta.stringToEnum(cards.Id, name) orelse return "err no such card";
     const slot = std.fmt.parseInt(u8, args.next() orelse "0", 10) catch return "err slot 0..2";
@@ -529,7 +529,7 @@ test "taps run one per tick in order, a release tick between taps sharing an act
     for ([_][]const u8{ "tap attack", "tap attack", "tap roll", "tap up down" }) |line| {
         try t.expectEqualStrings("ok", control.command(line, &game, view, &buf).?);
     }
-    const Action = controls.Action;
+    const Action = input_controls.Action;
     const want = [_][]const Action{
         &.{.attack},
         &.{},
@@ -564,7 +564,7 @@ test "a full tap queue refuses the tap, every queued tap still runs" {
 }
 
 test "every tap queue state is walked: presses never lost, never two in a row on one action" {
-    const Action = controls.Action;
+    const Action = input_controls.Action;
     const action_count = @typeInfo(Action).@"enum".field_names.len;
     // all sequences of 4 single-action taps (a set is no new class: `shares` reads any one
     // action); each run presses every entry in order, none twice in a row without a release
@@ -579,13 +579,13 @@ test "every tap queue state is walked: presses never lost, never two in a row on
             for (&sequence) |*slot| {
                 slot.* = @fromBackingInt(@intCast(rest % action_count));
                 rest /= action_count;
-                var one: controls.Actions = .empty;
+                var one: input_controls.Actions = .empty;
                 one.insert(slot.*);
                 control.taps[control.taps_len] = one;
                 control.taps_len += 1;
             }
             var next: usize = 0;
-            var prev: controls.Actions = .empty;
+            var prev: input_controls.Actions = .empty;
             for (0..2 * depth) |_| {
                 const got = control.actions();
                 if (got.count() > 1) return error.TwoPressesInOneTick;

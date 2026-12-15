@@ -23,7 +23,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         color.* = @fromBackingInt(@intCast(index));
     }
     const grid = try art.Grid.init(ctx.arena, @intFromFloat(f[0]), @intFromFloat(f[1]));
-    art.paint.crescent(grid, .{
+    art.blade_paint.crescent(grid, .{
         .cx = f[2],
         .cy = f[3],
         .radius = f[4],
@@ -41,7 +41,7 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     const gpa = std.testing.allocator;
     const grid = try art.Grid.init(gpa, 32, 32);
     defer gpa.free(grid.px);
-    art.paint.crescent(grid, .{
+    art.blade_paint.crescent(grid, .{
         .cx = 16,
         .cy = 16,
         .radius = 15,

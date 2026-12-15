@@ -9,8 +9,8 @@ const png = @import("png");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const image = @import("image");
-const Shot = @import("raster/Shot.zig");
-const render = @import("raster/render.zig");
+const RasterShot = @import("raster/Shot.zig");
+const raster_render = @import("raster/render.zig");
 
 // in the order of tree_buds.py KINDS and the menu atlas rows
 const branches = [_][]const u8{
@@ -40,9 +40,9 @@ const Frames = struct {
     }
 };
 
-fn render_shot(ctx: *Ctx, shots: Shot.Shots, name: []const u8) !Frames {
+fn render_shot(ctx: *Ctx, shots: RasterShot.Shots, name: []const u8) !Frames {
     const shot = shots.get(name) orelse return error.NoSuchShot;
-    const px = try render.render(ctx.arena, shot, .{});
+    const px = try raster_render.render(ctx.arena, shot, .{});
     return .{ .px = px, .cell_w = shot.w, .row = shot.w * shot.tris.len, .count = shot.tris.len };
 }
 
@@ -65,7 +65,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     if (words.len < 1) return error.Usage;
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
-    const shots = try Shot.parse_all(arena, text);
+    const shots = try RasterShot.parse_all(arena, text);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
     const img = try image.file.read_png(ctx.io, arena, path);
     const locked = try render_shot(ctx, shots, "locked");

@@ -3,9 +3,9 @@
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
-const fight_hits = @import("hits.zig");
+const hits = @import("hits.zig");
 const test_util = @import("../test_util.zig");
-const objects = @import("../../entities/objects.zig");
+const entities_objects = @import("../../entities/objects.zig");
 
 test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
     const t = std.testing;
@@ -16,7 +16,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     game.step(test_util.press(.attack));
     var stops: u32 = 0;
     var heard_hit = false;
-    for (0..test_util.light1.total() + fight_hits.hit_stop_ticks + 2) |_| {
+    for (0..test_util.light1.total() + hits.hit_stop_ticks + 2) |_| {
         if (game.juice.hit_stop > 0) stops += 1;
         game.step(.empty);
         heard_hit = heard_hit or game.sounds.contains(.thwack);
@@ -24,7 +24,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
     try t.expect(heard_hit);
     try t.expectEqual(@as(i8, 1), game.dummy.side);
-    try t.expectEqual(@as(u32, fight_hits.hit_stop_ticks), stops);
+    try t.expectEqual(@as(u32, hits.hit_stop_ticks), stops);
     var straw: u32 = 0;
     straw += @intCast(game.parts.count(.straw));
     try t.expect(straw > 0);
@@ -37,14 +37,14 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
 test "the sword cuts bushes and breaks pots in its sweep" {
     const t = std.testing;
     var game = Game.init_plain();
-    for ([_]objects.Object{ .bush, .pot }) |kind| {
+    for ([_]entities_objects.Object{ .bush, .pot }) |kind| {
         const i = test_util.first_object(kind);
         const spot = overworld.baked.obj_pos[i];
         game.player.place(.{ spot[0] - 16, spot[1] - 24 + 4 });
         game.player.dir = .right;
         game.step(.empty);
         game.step(test_util.press(.attack));
-        for (0..test_util.light1.total() + fight_hits.hit_stop_ticks) |_| game.step(.empty);
+        for (0..test_util.light1.total() + hits.hit_stop_ticks) |_| game.step(.empty);
         try t.expect(game.progress.gone.isSet(i));
     }
 }

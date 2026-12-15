@@ -2,15 +2,15 @@
 
 const std = @import("std");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
-const art_sheet = @import("sheet.zig");
+const sheet = @import("sheet.zig");
 
 pub const Rect = struct { x: u16, y: u16, w: u16, h: u16 };
 
 pub const Atlas = enum { sheet, menu };
 
 fn atlas_pixel(comptime atlas: Atlas, x: usize, y: usize) u8 {
-    if (atlas == .sheet) return art_sheet.pixel(x, y);
-    return art_sheet.menu_pixel(x, y);
+    if (atlas == .sheet) return sheet.pixel(x, y);
+    return sheet.menu_pixel(x, y);
 }
 
 pub fn runs_around(pixels: anytype, seed_x: usize, seed_y: usize) Rect {
@@ -64,7 +64,7 @@ pub fn px_bounds(sprite: engine_shaders_layout.Sprite) [4]f32 {
     const top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
     var bounds = [4]f32{ engine_shaders_layout.tile_px, engine_shaders_layout.tile_px, 0, 0 };
     for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
-        if (art_sheet.pixel(left + x, top + y) == 0) continue;
+        if (sheet.pixel(left + x, top + y) == 0) continue;
         const fx: f32 = @floatFromInt(x);
         const fy: f32 = @floatFromInt(y);
         bounds = .{

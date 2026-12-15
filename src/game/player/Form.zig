@@ -1,15 +1,15 @@
 //! one player form (human, wolf, cyborg, vampire or leopard) as data: weapon, cells, speeds, gauge
 
 const std = @import("std");
-const combat = @import("../fight/combat.zig");
+const fight_combat = @import("../fight/combat.zig");
 const fight_forms = @import("../fight/forms.zig");
 const audio_kit = @import("../audio/kit.zig");
 const pace = @import("pace.zig");
-const art_cyborg = @import("../art/forms/cyborg.zig");
-const art_leopard = @import("../art/forms/leopard.zig");
+const art_forms_cyborg = @import("../art/forms/cyborg.zig");
+const art_forms_leopard = @import("../art/forms/leopard.zig");
 const art_player = @import("../art/player.zig");
-const art_vampire = @import("../art/forms/vampire.zig");
-const art_wolf = @import("../art/forms/wolf.zig");
+const art_forms_vampire = @import("../art/forms/vampire.zig");
+const art_forms_wolf = @import("../art/forms/wolf.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Form = @This();
@@ -22,13 +22,13 @@ pub const Cells = struct {
     // timed frames of the morph strip into the form and back out (none: even frames)
     change_in: ?[]const EngineSheetStrip.Beat = null,
     change_out: ?[]const EngineSheetStrip.Beat = null,
-    bodies: std.enums.EnumArray(combat.Motion, ?EngineSheetStrip.Strips) = .initFill(null),
+    bodies: std.enums.EnumArray(fight_combat.Motion, ?EngineSheetStrip.Strips) = .initFill(null),
 };
 
 // what a dash leaves behind: afterimages of the body (the landing ring: systems/forms/cyborg.zig)
 pub const Trail = struct { images: u8 = 0 };
 
-weapon: ?combat.Weapon,
+weapon: ?fight_combat.Weapon,
 armed: bool = true,
 // the swap key cycles the cyborg's own arms (fight/forms/cyborg.zig), not the right hand's
 arms: bool = false,
@@ -53,9 +53,9 @@ pub fn cells(self: *const Form, scariness: u3) *const Cells {
     return &self.levels[@min(scariness -| 1, self.levels.len - 1)];
 }
 
-fn wolf_levels() [art_wolf.level_count]Cells {
-    var out: [art_wolf.level_count]Cells = undefined;
-    for (&out, art_wolf.levels) |*level, wolf| {
+fn wolf_levels() [art_forms_wolf.level_count]Cells {
+    var out: [art_forms_wolf.level_count]Cells = undefined;
+    for (&out, art_forms_wolf.levels) |*level, wolf| {
         level.* = .{ .look = wolf.look, .morph = wolf.morph };
         level.bodies.set(.claw, wolf.look.swing);
         level.bodies.set(.pounce, wolf.pounce);
@@ -66,18 +66,18 @@ fn wolf_levels() [art_wolf.level_count]Cells {
 
 const human_levels = [1]Cells{.{ .look = art_player.look }};
 const wolf_cells = wolf_levels();
-const cyborg_levels = [1]Cells{.{ .look = art_cyborg.look, .morph = art_cyborg.morph }};
+const cyborg_levels = [1]Cells{.{ .look = art_forms_cyborg.look, .morph = art_forms_cyborg.morph }};
 const vampire_levels = [1]Cells{.{
-    .look = art_vampire.look,
-    .morph = art_vampire.morph,
-    .change_in = &art_vampire.change_in,
-    .change_out = &art_vampire.change_out,
+    .look = art_forms_vampire.look,
+    .morph = art_forms_vampire.morph,
+    .change_in = &art_forms_vampire.change_in,
+    .change_out = &art_forms_vampire.change_out,
 }};
 
 fn leopard_level() Cells {
-    var level: Cells = .{ .look = art_leopard.look, .morph = art_leopard.morph };
-    level.bodies.set(.thrust, art_leopard.jab);
-    level.bodies.set(.sweep, art_leopard.kick);
+    var level: Cells = .{ .look = art_forms_leopard.look, .morph = art_forms_leopard.morph };
+    level.bodies.set(.thrust, art_forms_leopard.jab);
+    level.bodies.set(.sweep, art_forms_leopard.kick);
     return level;
 }
 const leopard_levels = [1]Cells{leopard_level()};
@@ -101,7 +101,7 @@ pub const forms = std.enums.EnumArray(fight_forms.Id, Form).init(.{
     },
     .wolf = .{
         .weapon = .claws,
-        .look = art_wolf.level_1.look,
+        .look = art_forms_wolf.level_1.look,
         .levels = &wolf_cells,
         .tiles_wide = 2,
         .walk = 1.4,
@@ -118,7 +118,7 @@ pub const forms = std.enums.EnumArray(fight_forms.Id, Form).init(.{
     .cyborg = .{
         .weapon = null,
         .arms = true,
-        .look = art_cyborg.look,
+        .look = art_forms_cyborg.look,
         .levels = &cyborg_levels,
         .tiles_wide = 1,
         .walk = 1.1,
@@ -136,7 +136,7 @@ pub const forms = std.enums.EnumArray(fight_forms.Id, Form).init(.{
     .vampire = .{
         .weapon = null,
         .armed = false,
-        .look = art_vampire.look,
+        .look = art_forms_vampire.look,
         .levels = &vampire_levels,
         .tiles_wide = 1,
         .walk = 1.1,
@@ -152,7 +152,7 @@ pub const forms = std.enums.EnumArray(fight_forms.Id, Form).init(.{
     },
     .leopard = .{
         .weapon = .strikes,
-        .look = art_leopard.look,
+        .look = art_forms_leopard.look,
         .levels = &leopard_levels,
         .tiles_wide = 1,
         .walk = 1.15,

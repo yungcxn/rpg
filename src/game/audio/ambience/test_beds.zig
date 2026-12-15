@@ -6,10 +6,10 @@ const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_shaders_wind = @import("engine:shaders/wind.zig");
-const air = @import("../../world/air.zig");
+const world_air = @import("../../world/air.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
-const particles = @import("../../fx/particles.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const overworld = @import("../../overworld.zig");
 const ambience = @import("../ambience.zig");
 const Where = @import("Where.zig");
@@ -17,7 +17,7 @@ const probe = @import("../probe.zig");
 const beds = @import("beds.zig");
 const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
-const particle_kinds = @import("../../fx/particles/kinds.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 
 test "crickets: faster when warm, near ones hush for a moving player, all after a snap" {
     const t = std.testing;
@@ -125,8 +125,8 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
     for (0..60 * engine_shaders_layout.ticks_per_second) |i| {
         const heard = ambience.sounds(.{ .tick = @intCast(i), .hour = 12, .at = .{ 400, 300 } });
         try t.expect(probe.bed_gain(heard, .air) > 0);
-        lo = @min(lo, heard.beds.get(.air).drive);
-        hi = @max(hi, heard.beds.get(.air).drive);
+        lo = @min(lo, heard.levels.get(.air).drive);
+        hi = @max(hi, heard.levels.get(.air).drive);
         for ([_]beds.Bed{ .rustle, .water, .insects, .cliff, .hum, .rain }) |b|
             try t.expectEqual(@as(u8, 0), probe.bed_gain(heard, b));
     }
@@ -138,7 +138,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
     where.near = probe.near_to(.water, 0);
     where.water = .{ -40, 0 };
     const pond = ambience.sounds(where);
-    try t.expect(probe.bed_gain(pond, .water) > 200 and pond.beds.get(.water).pan < 0);
+    try t.expect(probe.bed_gain(pond, .water) > 200 and pond.levels.get(.water).pan < 0);
     where.near = probe.near_to(.cliff, 2);
     try t.expect(probe.bed_gain(ambience.sounds(where), .cliff) > 0);
     where.near = probe.near_to(.relic, 1);
@@ -208,9 +208,9 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
             const gusts = where.weather.gusts();
             const blow =
                 @abs(engine_shaders_wind.blow(where.tick, where.at[0], where.at[1], gusts));
-            try t.expectEqual(beds.wind_drive(blow), heard.beds.get(.air).drive);
-            try t.expectEqual(heard.beds.get(.air).drive, heard.beds.get(.cliff).drive);
-            const sings = heard.beds.get(.whistle).drive > 0;
+            try t.expectEqual(beds.wind_drive(blow), heard.levels.get(.air).drive);
+            try t.expectEqual(heard.levels.get(.air).drive, heard.levels.get(.cliff).drive);
+            const sings = heard.levels.get(.whistle).drive > 0;
             if (blow <= beds.whistle_from) try t.expect(!sings);
             count.* += @intFromBool(sings);
         }
@@ -218,7 +218,7 @@ test "the wind's beds follow the one wind: the whistle only in strong gusts, mor
     try t.expect(whistles[0] > 0 and whistles[1] > 4 * whistles[0]);
 }
 
-fn crown_leaves(kinds: []const particle_kinds.Id) u32 {
+fn crown_leaves(kinds: []const fx_particles_kinds.Id) u32 {
     var count: u32 = 0;
     for (kinds) |k| count += @intFromBool(switch (k) {
         .leaf_lime, .leaf_sand, .leaf_orange, .leaf_rust => true,
@@ -240,11 +240,11 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
         const blow = @abs(engine_shaders_wind.blow(still.tick, still.at[0], still.at[1], 1));
         if (blow < beds.calm_blow) try t.expectEqual(
             @as(u8, 0),
-            ambience.sounds(still).beds.get(.rustle).drive,
+            ambience.sounds(still).levels.get(.rustle).drive,
         );
     }
     for ([_][2]f32{ .{ 46, 27 }, .{ 6, 30 } }) |tile| for ([_]f32{ 0, 1 }) |windy| {
-        var p: particles.Pool = .{};
+        var p: fx_particles.Pool = .{};
         var where = probe.at_hour(12, @splat(world_ground.far));
         where.at = .{ tile[0] * 16, tile[1] * 16 };
         where.weather = .{ .kind = .windy, .strength = windy };
@@ -254,19 +254,19 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
             p.seed(where.tick);
             _ = p.step();
             const kept = p.n;
-            const now: air.Now = .{
+            const now: world_air.Now = .{
                 .tick = where.tick,
                 .at = where.at,
                 .hour = 12,
                 .weather = where.weather,
             };
-            where.crowns = air.spawn(&p, overworld.baked.air_land(), now);
+            where.crowns = world_air.spawn(&p, overworld.baked.air_land(), now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
             var wind_alone = where;
             wind_alone.crowns.tipped = 0;
-            const swelled = ambience.sounds(where).beds.get(.rustle).drive;
-            const steady = ambience.sounds(wind_alone).beds.get(.rustle).drive;
+            const swelled = ambience.sounds(where).levels.get(.rustle).drive;
+            const steady = ambience.sounds(wind_alone).levels.get(.rustle).drive;
             try t.expect(swelled > steady or steady == EngineAudioMixer.full);
         }
         try t.expect(shed >= 2);

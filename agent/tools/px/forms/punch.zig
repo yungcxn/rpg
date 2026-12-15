@@ -8,7 +8,7 @@ const Strip = @import("Strip.zig");
 const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const cannon = @import("cannon.zig");
-const charge = @import("cannon/charge.zig");
+const cannon_charge = @import("cannon/charge.zig");
 
 pub const width = 180;
 const lunge = [5]f64{ 10, 18, 28, 40, 54 };
@@ -457,7 +457,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
             for (cannon.reach[1..], 1..) |r, s| {
                 if (s <= stage and c >= r and c - r < 2) gy += 1;
             }
-            charge.pool(canvas.*, c, stage, cx);
+            cannon_charge.pool(canvas.*, c, stage, cx);
         } else if (t >= rel) {
             const u = @min(1.0, fx.float(a + 1) / fx.float(n));
             const go = std.math.pow(f64, u, 1.8);
@@ -475,7 +475,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
             );
         }
         const fist = rig.mark("fist", frame, bx, gy);
-        if (charging) tint = charge.flash_of(stage, t, c, fist.x, fist.y);
+        if (charging) tint = cannon_charge.flash_of(stage, t, c, fist.x, fist.y);
         const struck = t >= rel + n;
         const k = if (struck) t - rel - n else 0;
         rock(canvas.*, level, target, struck, k);
@@ -497,7 +497,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
                 if (p == stage and t % 2 == 0) .snow else cannon.ramps[stage][2],
             );
         };
-        if (charging) charge.charge(canvas.*, t, c, stage, fist.x, fist.y, bx, fx.ground);
+        if (charging) cannon_charge.charge(canvas.*, t, c, stage, fist.x, fist.y, bx, fx.ground);
         canvas.remap = &cannon.maps[level_index];
         if (t >= rel and da < 8) drive_flash(canvas.*, level, da, fist.x, fist.y);
         if (struck and k < 14) impact(canvas.*, level, k, target.hit[0], target.hit[1]);

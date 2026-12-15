@@ -3,7 +3,7 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const particles = @import("../../fx/particles.zig");
+const fx_particles = @import("../../fx/particles.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Sorted = @import("../Sorted.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -54,7 +54,7 @@ pub fn sprites(
         const flat = link % 2 == 0;
         shapes[link] = if (flat) shape_along(tangent(run.hand, bend, run.head, share)) else .dot;
     }
-    const ink = particles.shape_cell(.plus, .ink, false);
+    const ink = fx_particles.shape_cell(.plus, .ink, false);
     var n: usize = 0;
     for (1..links) |link| {
         const both = pixels(at[link], shapes[link]);
@@ -67,14 +67,14 @@ pub fn sprites(
     const tone = tones[look];
     for (1..links) |link| {
         const color = if (shapes[link] == .dot) tone[1] else tone[0];
-        out[n] = dot(at[link], particles.shape_cell(shapes[link], color, false));
+        out[n] = dot(at[link], fx_particles.shape_cell(shapes[link], color, false));
         n += 1;
     }
     return out[0..n];
 }
 
 fn dot(at: [2]f32, cell: u32) engine_shaders_layout.Sprite {
-    const origin = particles.origin;
+    const origin = fx_particles.origin;
     return engine_sheet_cell.flat(
         engine_sheet_cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
     );
@@ -119,7 +119,7 @@ test "chain: links run from the hand to the head, outlines first, a hanging run 
     var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
-    const origin = particles.origin;
+    const origin = fx_particles.origin;
     var lowest: f32 = 0;
     for (taut) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest <= 1);
@@ -128,5 +128,5 @@ test "chain: links run from the hand to the head, outlines first, a hanging run 
     lowest = 0;
     for (sag) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest >= 3);
-    try std.testing.expectEqual(particles.shape_cell(.plus, .ink, false), sag[0].cell);
+    try std.testing.expectEqual(fx_particles.shape_cell(.plus, .ink, false), sag[0].cell);
 }

@@ -6,8 +6,8 @@ const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const hits = @import("hits.zig");
 const recipes = @import("recipes");
-const mob_types = @import("../../entities/mobs/types.zig");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
+const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
 const test_util = @import("../test_util.zig");
 const t = std.testing;
 
@@ -33,7 +33,7 @@ test "a hit that knocks a grazer over its line blinds it: the lost signal sound"
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{home}, &.{.grazer});
-    const lawn = mob_kinds.table.get(.grazer).lawn.?;
+    const lawn = entities_mobs_kinds.table.get(.grazer).lawn.?;
     game.mobs.pos[0][0] += lawn.lone_px - 4;
     game.mobs.state[0] = .open;
     game.mobs.timer[0] = 50;
@@ -53,7 +53,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{home}, &.{.crab});
-    const roll = mob_kinds.table.get(.crab).freewheel.?;
+    const roll = entities_mobs_kinds.table.get(.crab).freewheel.?;
     game.mobs.state[0] = .guard;
     game.mobs.timer[0] = 40;
     game.mobs.face[0] = .{ 0, 1 };
@@ -73,7 +73,7 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     }
     try t.expect(hurt_at != null);
     try t.expectEqual(@as(u16, player_health.start_health - roll.hit_harm), game.vitals.health);
-    try t.expectEqual(mob_types.State.recover, game.mobs.state[0]);
+    try t.expectEqual(entities_mobs_types.State.recover, game.mobs.state[0]);
     var roll_game = Game.init_plain();
     test_util.arena(&roll_game, &.{home}, &.{.crab});
     roll_game.mobs.state[0] = .roll;
@@ -89,7 +89,7 @@ test "a bowled crab into a grazer: sparks and the slam sound" {
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 40, home[1] } }, &.{ .crab, .grazer });
-    const roll = mob_kinds.table.get(.crab).freewheel.?;
+    const roll = entities_mobs_kinds.table.get(.crab).freewheel.?;
     game.mobs.state[0] = .roll;
     game.mobs.timer[0] = roll.ticks;
     game.mobs.aim[0] = .{ roll.speed, 0 };
@@ -113,8 +113,8 @@ test "a collie's fetch of a stray is heard: the gallop out, the bump of its driv
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 60, home[1] } }, &.{ .collie, .grazer });
-    const lawn = mob_kinds.table.get(.grazer).lawn.?;
-    const shed = mob_kinds.table.get(.collie).shed.?;
+    const lawn = entities_mobs_kinds.table.get(.grazer).lawn.?;
+    const shed = entities_mobs_kinds.table.get(.collie).shed.?;
     game.mobs.state[1] = .blind;
     game.mobs.timer[1] = 600;
     game.mobs.pos[1][0] = home[0] + lawn.herd_px + 24;
@@ -159,10 +159,10 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     game.sounds = .empty;
     _ = hits.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
     try t.expect(heard(&game, .banger_turn));
-    const turn = mob_kinds.table.get(.banger).blast.?.turn;
+    const turn = entities_mobs_kinds.table.get(.banger).blast.?.turn;
     var waited: u32 = 0;
     while (game.mobs.state[0] == .turn and waited < 4 * turn) : (waited += 1) game.step(.empty);
-    try t.expectEqual(mob_types.State.brace, game.mobs.state[0]);
+    try t.expectEqual(entities_mobs_types.State.brace, game.mobs.state[0]);
     game.mobs.state[0] = .hiss;
     game.mobs.timer[0] = 1;
     const hp = game.mobs.hp[1];

@@ -2,17 +2,17 @@
 // of Hedgecutter and Bridgebreaker (kb/design/weapons.txt class perks)
 
 const Scene = @import("../Scene.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 
 pub const collapse_hold = 2;
 const collapse_dust = 10;
 
-pub fn hedge_wall(scene: Scene, weapon: combat.Weapon) bool {
+pub fn hedge_wall(scene: Scene, weapon: fight_combat.Weapon) bool {
     return weapon == .hedgecutter and scene.skilltree.has_class_art(.hedgecutter);
 }
 
 // Long collapse, the Bridgebreaker's level 3 perk (kb/design/weapons.txt class perks)
-pub fn long_collapse(scene: Scene, weapon: combat.Weapon) bool {
+pub fn long_collapse(scene: Scene, weapon: fight_combat.Weapon) bool {
     return weapon == .bridgebreaker and scene.skilltree.has_class_art(.bridgebreaker);
 }
 

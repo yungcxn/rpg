@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const fight_hp = @import("../fight/hp.zig");
-const SkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
+const UiSkilltreeMenu = @import("../ui/SkilltreeMenu.zig");
 const Player = @import("../Player.zig");
-const controls = @import("../input/controls.zig");
+const input_controls = @import("../input/controls.zig");
 const ui_controls_menu = @import("../ui/controls_menu.zig");
 const Game = @import("../Game.zig");
 const test_util = @import("test_util.zig");
 const items = @import("../items.zig");
-const Bag = @import("../ui/Bag.zig");
+const UiBag = @import("../ui/Bag.zig");
 
 test "the bag opens and closes with I, the world waits meanwhile" {
     const t = std.testing;
@@ -35,11 +35,11 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     game.inventory.left = @splat(null);
     game.vitals.health = 1;
     game.step(test_util.press(.bag));
-    try t.expectEqual(@as(u8, Bag.first_grid), game.windows.bag.at);
+    try t.expectEqual(@as(u8, UiBag.first_grid), game.windows.bag.at);
     try t.expectEqual(@as(u8, 2), game.ui.hud.toast_n);
     game.step(.empty);
     game.step(test_util.press(.interact));
-    try t.expectEqual(@as(?u8, Bag.first_grid), game.windows.bag.lift);
+    try t.expectEqual(@as(?u8, UiBag.first_grid), game.windows.bag.lift);
     game.step(.empty);
     game.step(test_util.press(.up));
     try t.expect(game.ui.cursor.dy != 0);
@@ -48,7 +48,7 @@ test "the bag: opens on the first grid thing, E lifts it onto a slot, food is ea
     try t.expectEqual([3]?items.Id{ .lantern, null, null }, game.inventory.left);
     game.step(.empty);
     game.step(test_util.press(.down));
-    try t.expectEqual(@as(u8, Bag.first_grid), game.windows.bag.at);
+    try t.expectEqual(@as(u8, UiBag.first_grid), game.windows.bag.at);
     game.step(.empty);
     game.step(test_util.press(.interact));
     try t.expect(game.sounds.contains(.eat) and game.ui.cursor.used == 1);
@@ -96,11 +96,11 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
     game.windows.skilltree.node = .hedgecutter_rule;
     game.step(.initOne(.interact));
     try t.expect(game.sounds.contains(.skilltree_knock));
-    try t.expectEqual(@as(?SkilltreeMenu.Status, .locked), game.windows.skilltree.note);
+    try t.expectEqual(@as(?UiSkilltreeMenu.Status, .locked), game.windows.skilltree.note);
     game.step(.empty);
     game.windows.skilltree.node = .blade_root;
     const before = game.skilltree.enhancers;
-    for (0..SkilltreeMenu.hold_ticks - 1) |_| game.step(.initOne(.interact));
+    for (0..UiSkilltreeMenu.hold_ticks - 1) |_| game.step(.initOne(.interact));
     try t.expectEqual(before, game.skilltree.enhancers);
     game.step(.initOne(.interact));
     try t.expect(game.sounds.contains(.level_up));
@@ -117,8 +117,8 @@ test "the skill tree opens from the world and the controls menu, walks, refuses,
 test "the controls menu holds the world, closes on its key, quits on the item key" {
     const t = std.testing;
     var game = Game.init_plain();
-    const esc = controls.Actions.initOne(.menu);
-    const right = controls.Actions.initOne(.right);
+    const esc = input_controls.Actions.initOne(.menu);
+    const right = input_controls.Actions.initOne(.right);
     game.step(esc);
     try t.expect(game.windows.open(.menu) and game.sounds.contains(.bag_open));
     const tick = game.tick;
@@ -134,10 +134,10 @@ test "the controls menu holds the world, closes on its key, quits on the item ke
     try t.expect(!game.windows.quit);
     game.step(esc);
     game.step(.empty);
-    game.step(controls.Actions.initOne(.quit));
+    game.step(input_controls.Actions.initOne(.quit));
     try t.expect(game.windows.quit);
     var other = Game.init_plain();
-    other.step(controls.Actions.initOne(.quit));
+    other.step(input_controls.Actions.initOne(.quit));
     try t.expect(!other.windows.quit);
 }
 

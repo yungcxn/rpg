@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const timings = @import("../timings.zig");
-const mob_cues = @import("../../entities/mobs/cues.zig");
-const art_crab = @import("../../art/mobs/crab.zig");
+const entities_mobs_cues = @import("../../entities/mobs/cues.zig");
+const art_mobs_crab = @import("../../art/mobs/crab.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const mob_kinds = @import("../../entities/mobs/kinds.zig");
+const entities_mobs_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 
 const idle_ticks = 30;
@@ -16,7 +16,7 @@ const sway_ticks = 15;
 pub const kick_ticks = 8;
 
 comptime {
-    const row = mob_kinds.table.get(.crab);
+    const row = entities_mobs_kinds.table.get(.crab);
     const attacks = row.attacks;
     const clamp_then_jab = attacks.len == 2 and attacks[0].again != 0 and attacks[1].again == 0;
     if (!clamp_then_jab or row.guard.?.then.parry) {
@@ -31,44 +31,48 @@ const guard_frame = std.EnumArray(EngineSheetStrip.Dir, u32).init(.{
     .left = 3,
 });
 
-pub const on_feet = timings.feet_cells(&.{art_crab.spin}, &.{
-    art_crab.walk, art_crab.idle, art_crab.jab, art_crab.clamp, art_crab.hurt,
+pub const on_feet = timings.feet_cells(&.{art_mobs_crab.spin}, &.{
+    art_mobs_crab.walk,
+    art_mobs_crab.idle,
+    art_mobs_crab.jab,
+    art_mobs_crab.clamp,
+    art_mobs_crab.hurt,
 });
 
 pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
     const dir = EngineSheetStrip.facing(mobs.face[i]);
-    const move: mob_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
+    const move: entities_mobs_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timings.shiver_ticks % 2;
     const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
-        .patrol => .{ art_crab.walk.get(dir), tick / timings.walk_ticks },
-        .chase => .{ art_crab.walk.get(dir), tick / mob_cues.crab_chase_ticks },
-        .alert => .{ art_crab.idle.get(dir), tick / idle_ticks },
+        .patrol => .{ art_mobs_crab.walk.get(dir), tick / timings.walk_ticks },
+        .chase => .{ art_mobs_crab.walk.get(dir), tick / entities_mobs_cues.crab_chase_ticks },
+        .alert => .{ art_mobs_crab.idle.get(dir), tick / idle_ticks },
         .windup => switch (move) {
-            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.wind) },
-            .jab => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.wind) + shiver },
-            .spin => .{ art_crab.spin, guard_frame.get(dir) },
+            .clamp => .{ art_mobs_crab.clamp.get(dir), @backingInt(art_mobs_crab.Clamp.wind) },
+            .jab => .{ art_mobs_crab.jab.get(dir), @backingInt(art_mobs_crab.Jab.wind) + shiver },
+            .spin => .{ art_mobs_crab.spin, guard_frame.get(dir) },
         },
         .lunge, .again => switch (move) {
-            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.snap) },
-            .jab => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.snap) },
-            .spin => .{ art_crab.spin, tick / spin_ticks },
+            .clamp => .{ art_mobs_crab.clamp.get(dir), @backingInt(art_mobs_crab.Clamp.snap) },
+            .jab => .{ art_mobs_crab.jab.get(dir), @backingInt(art_mobs_crab.Jab.snap) },
+            .spin => .{ art_mobs_crab.spin, tick / spin_ticks },
         },
-        .gap => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.gap) },
+        .gap => .{ art_mobs_crab.clamp.get(dir), @backingInt(art_mobs_crab.Clamp.gap) },
         .recover => switch (move) {
-            .clamp => .{ art_crab.clamp.get(dir), @backingInt(art_crab.Clamp.recover) },
-            .jab, .spin => .{ art_crab.jab.get(dir), @backingInt(art_crab.Jab.recover) },
+            .clamp => .{ art_mobs_crab.clamp.get(dir), @backingInt(art_mobs_crab.Clamp.recover) },
+            .jab, .spin => .{ art_mobs_crab.jab.get(dir), @backingInt(art_mobs_crab.Jab.recover) },
         },
-        .stagger => .{ art_crab.hurt.get(dir), @backingInt(art_crab.Hurt.hit) },
+        .stagger => .{ art_mobs_crab.hurt.get(dir), @backingInt(art_mobs_crab.Hurt.hit) },
         .open => .{
-            art_crab.hurt.get(dir),
-            @backingInt(art_crab.Hurt.dazed) + tick / sway_ticks % 2,
+            art_mobs_crab.hurt.get(dir),
+            @backingInt(art_mobs_crab.Hurt.dazed) + tick / sway_ticks % 2,
         },
-        .guard => .{ art_crab.spin, guard_frame.get(dir) },
-        .roll => .{ art_crab.spin, tick / spin_ticks },
-        .flipped => .{ timings.mirrored(art_crab.back, dir), tick / kick_ticks },
+        .guard => .{ art_mobs_crab.spin, guard_frame.get(dir) },
+        .roll => .{ art_mobs_crab.spin, tick / spin_ticks },
+        .flipped => .{ timings.mirrored(art_mobs_crab.back, dir), tick / kick_ticks },
         .down => .{
-            timings.mirrored(art_crab.death, dir),
-            timings.death_frame(mobs.row(i).death, mobs.timer[i], art_crab.death.frames),
+            timings.mirrored(art_mobs_crab.death, dir),
+            timings.death_frame(mobs.row(i).death, mobs.timer[i], art_mobs_crab.death.frames),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
         .blind, .fetch, .file => unreachable,
@@ -78,11 +82,12 @@ pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_lay
     const spin_tell = mobs.state[i] == .windup and move == .spin;
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
-    const x = pos[0] + mobs.row(i).size / 2 - art_crab.w * engine_shaders_layout.tile_px / 2 + dx;
+    const x =
+        pos[0] + mobs.row(i).size / 2 - art_mobs_crab.w * engine_shaders_layout.tile_px / 2 + dx;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
-        engine_sheet_cell.sprite(x, pos[1], cell, art_crab.w, 2),
-        art_crab.feet_up,
+        engine_sheet_cell.sprite(x, pos[1], cell, art_mobs_crab.w, 2),
+        art_mobs_crab.feet_up,
     );
 }
 

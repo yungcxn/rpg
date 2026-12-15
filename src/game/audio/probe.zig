@@ -63,7 +63,7 @@ pub fn render(gpa: std.mem.Allocator, where: AmbienceWhere, seconds: u32) ![]i16
         for (heard_now.shots.slice()) |shot| {
             mixer.play(@backingInt(shot.sound), shot.gain, shot.pan, shot.pitch);
         }
-        mixer.set_levels(&heard_now.beds.values);
+        mixer.set_levels(&heard_now.levels.values);
         mixer.set_room(heard_now.room);
         for (heard_now.calls.slice()) |played| mixer.play_call(played);
         mixer.mix(out[i * frames * Mixer.channels ..][0 .. frames * Mixer.channels]);
@@ -82,7 +82,7 @@ pub fn at_hour(hour: f32, near: world_ground.Near) AmbienceWhere {
 }
 
 pub fn bed_gain(sounds: AmbienceHeard, which: ambience_beds.Bed) u8 {
-    return sounds.beds.get(which).gain;
+    return sounds.levels.get(which).gain;
 }
 
 pub const day_birds = [_]*const engine_audio_makers_call.Call{

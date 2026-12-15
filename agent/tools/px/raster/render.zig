@@ -247,7 +247,7 @@ pub fn render(gpa: std.mem.Allocator, shot: Shot, options: Options) ![]u8 {
             const seen: faults.Seen = .{ .part = visible, .depth = visible_depth, .w = w };
             try faults.islands(gpa, tris, pad, h, seen, frame, &problems);
             try faults.seams(gpa, seams.items, w, h, frame, &problems);
-            try faults.botany(gpa, tris, pad, h, seen, frame, &problems);
+            try faults.plants(gpa, tris, pad, h, seen, frame, &problems);
         }
         for (0..h) |y| {
             @memcpy(out[y * w * frame_count + frame * w ..][0..w], color[y * w ..][0..w]);

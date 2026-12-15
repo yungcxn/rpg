@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
-const controls = @import("../../input/controls.zig");
+const input_controls = @import("../../input/controls.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -33,7 +33,7 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
 
 test "a throw leaves the hands at mouth height and lands as far out as the head height throw" {
     const t = std.testing;
-    const Carry = @import("../fight/carry.zig");
+    const carry = @import("../fight/carry.zig");
     var game = Game.init_plain();
     const spot = overworld.baked.obj_pos[test_util.first_object(.pot)];
     test_util.face_from_below(&game, spot);
@@ -41,17 +41,17 @@ test "a throw leaves the hands at mouth height and lands as far out as the head 
     game.step(.empty);
     game.player.dir = .right;
     game.step(test_util.press(.interact));
-    const flown_its_first_tick = Carry.release_height + Carry.throw_lift;
+    const flown_its_first_tick = carry.release_height + carry.throw_lift;
     try t.expectApproxEqAbs(flown_its_first_tick, game.carry.shot.?.z, 0.001);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
     const release =
-        game.player.feet_middle()[1] - engine_shaders_layout.tile_px - Carry.release_height;
+        game.player.feet_middle()[1] - engine_shaders_layout.tile_px - carry.release_height;
     const pot_middle = release + ink_middle_in_cell;
     try t.expectApproxEqAbs(game.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
-    const head_height_throw = airborne_ticks(18, 0.7, Carry.throw_gravity);
-    const g_ = Carry.throw_gravity;
-    const mouth = airborne_ticks(Carry.release_height, Carry.throw_lift, g_);
+    const head_height_throw = airborne_ticks(18, 0.7, carry.throw_gravity);
+    const g_ = carry.throw_gravity;
+    const mouth = airborne_ticks(carry.release_height, carry.throw_lift, g_);
     try t.expectEqual(head_height_throw, mouth);
 }
 
@@ -74,7 +74,7 @@ test "a lift holds the player still, then the carry walks; a throw plays its fra
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.interact));
     try t.expectEqual(PlayerCarry.lift_ticks - 1, game.carry.hold.lift);
-    var walk: controls.Actions = .empty;
+    var walk: input_controls.Actions = .empty;
     walk.insert(.down);
     const still = game.player.pos;
     for (0..PlayerCarry.lift_ticks - 1) |_| game.step(walk);

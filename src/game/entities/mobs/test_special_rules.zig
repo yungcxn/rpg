@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 
 const specials = @import("specials.zig");
 const decoy = @import("decoy.zig");
@@ -10,7 +10,7 @@ const kinds = @import("kinds.zig");
 const types = @import("types.zig");
 const t = std.testing;
 
-const open_field: grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = @splat(false);
 const far = @Vector(2, f32){ 400, 400 };
 const grazer = kinds.table.get(.grazer);
 const crab = kinds.table.get(.crab);
@@ -82,7 +82,7 @@ fn tucked_crab(other: ?types.Kind) Mobs {
     return mobs;
 }
 
-fn rolled(mobs: *Mobs, solid: *const grid.Tiles.Solid) struct { ?types.Event, u32 } {
+fn rolled(mobs: *Mobs, solid: *const world_grid.Tiles.Solid) struct { ?types.Event, u32 } {
     for (0..roll.ticks + 2) |k| {
         const event = mobs.update(0, far, @intCast(k), solid, &open_field);
         if (event != null) return .{ event, @intCast(k + 1) };
@@ -129,8 +129,8 @@ test "a bowled crab rolls 2 px a tick along the hit line and runs out after 120 
 }
 
 test "a bowled crab into a wall stops flush, both take the slam and it stands open" {
-    var solid: grid.Tiles.Solid = @splat(false);
-    for (10..16) |column| solid[15 * grid.w + column] = true;
+    var solid: world_grid.Tiles.Solid = @splat(false);
+    for (10..16) |column| solid[15 * world_grid.w + column] = true;
     var mobs = tucked_crab(null);
     const mid = mobs.middle(0);
     _ = mobs.hit(0, .{ mid[0], mid[1] - 30 }, 10, 1);

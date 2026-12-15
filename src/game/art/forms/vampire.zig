@@ -5,7 +5,7 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const palette = @import("palette");
 
-const sheet = @import("../base/sheet.zig");
+const base_sheet = @import("../base/sheet.zig");
 
 const band_row = 136;
 const change_row = band_row + cell_h;
@@ -83,7 +83,7 @@ fn scan(tx: u8) Face {
             @as(usize, tx) * engine_shaders_layout.tile_px + x,
             band_row * engine_shaders_layout.tile_px + y,
         };
-        if (sheet.pixel(pixel[0], pixel[1]) != eye_color) continue;
+        if (base_sheet.pixel(pixel[0], pixel[1]) != eye_color) continue;
         face.eyes[face.eye_count] = .{ @intCast(x), @intCast(y) };
         face.eye_count += 1;
         sum = .{ sum[0] + @as(f32, @floatFromInt(x)), sum[1] + @as(f32, @floatFromInt(y)) };

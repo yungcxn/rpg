@@ -8,10 +8,10 @@ pub const Target = union(enum) {
     mob: u8,
     object: u16,
 
-    pub fn middle(self: Target, mobs: *const Mobs) @Vector(2, f32) {
+    pub fn middle(self: Target, mobs: *const EntitiesMobs) @Vector(2, f32) {
         return switch (self) {
             .mob => |i| mobs.middle(i),
-            .dummy => engine_vecmath.middle(Dummy.body(overworld.baked.dummy)),
+            .dummy => engine_vecmath.middle(EntitiesDummy.body(overworld.baked.dummy)),
             .object => |i| engine_vecmath.middle(object_box(overworld.baked.obj_pos[i])),
         };
     }
@@ -19,28 +19,28 @@ pub const Target = union(enum) {
 
 const half_tile = engine_shaders_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
-const sfx = @import("../../audio/sfx.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
-const Mobs = @import("../../entities/Mobs.zig");
-const Fatigue = @import("../../entities/mobs/Fatigue.zig");
-const combat = @import("../../fight/combat.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
+const EntitiesMobsFatigue = @import("../../entities/mobs/Fatigue.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
-const tripod = @import("../../entities/mobs/tripod.zig");
-const particles = @import("../fx/particles.zig");
+const entities_mobs_tripod = @import("../../entities/mobs/tripod.zig");
+const fx_particles = @import("../fx/particles.zig");
 const carry = @import("carry.zig");
 const Scene = @import("../Scene.zig");
-const Dummy = @import("../../entities/Dummy.zig");
+const EntitiesDummy = @import("../../entities/Dummy.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const mob_cues = @import("../../entities/mobs/cues.zig");
-const mob_types = @import("../../entities/mobs/types.zig");
+const entities_mobs_cues = @import("../../entities/mobs/cues.zig");
+const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const test_util = @import("../test_util.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const down_stop = 3;
 pub const max_stop = 9;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
-const feels = std.EnumArray(combat.Weight, Feel).init(.{
+const feels = std.EnumArray(fight_combat.Weight, Feel).init(.{
     .graze = .{ .stop = 0, .shake = 0, .flash = false },
     .light = .{ .stop = hit_stop_ticks, .shake = shake_ticks, .flash = false },
     .heavy = .{ .stop = 5, .shake = 9, .flash = true },
@@ -56,58 +56,61 @@ const snap_scrap = 6;
 
 // the sounds of each weapon class (audio/recipes/weapons.zig, a row by the class's name)
 const weapon_sounds = blk: {
-    var table: std.enums.EnumArray(combat.Weapon, recipes.WeaponSounds) = undefined;
-    for (std.enums.values(combat.Weapon)) |weapon| {
+    var table: std.enums.EnumArray(fight_combat.Weapon, recipes.WeaponSounds) = undefined;
+    for (std.enums.values(fight_combat.Weapon)) |weapon| {
         table.set(weapon, @field(recipes.weapon_sounds, @tagName(weapon)));
     }
     break :blk table;
 };
 
-pub fn sounds_of(weapon: combat.Weapon) recipes.WeaponSounds {
+pub fn sounds_of(weapon: fight_combat.Weapon) recipes.WeaponSounds {
     return weapon_sounds.get(weapon);
 }
 
 // the swing a class's move starts with: its motion's own (a row field by the motion's name),
 // else the class's plain swing
-const Swings = std.enums.EnumArray(combat.Motion, recipes.Id);
+const Swings = std.enums.EnumArray(fight_combat.Motion, recipes.Id);
 const swings = blk: {
-    var table: std.enums.EnumArray(combat.Weapon, Swings) = undefined;
-    for (std.enums.values(combat.Weapon)) |weapon| {
+    var table: std.enums.EnumArray(fight_combat.Weapon, Swings) = undefined;
+    for (std.enums.values(fight_combat.Weapon)) |weapon| {
         const pick = weapon_sounds.get(weapon);
         var own: Swings = .initFill(pick.swing);
         for (std.meta.fieldNames(@TypeOf(pick.motions))) |motion| {
-            if (@field(pick.motions, motion)) |sound| own.set(@field(combat.Motion, motion), sound);
+            if (@field(
+                pick.motions,
+                motion,
+            )) |sound| own.set(@field(fight_combat.Motion, motion), sound);
         }
         table.set(weapon, own);
     }
     break :blk table;
 };
 
-pub fn swing_of(weapon: combat.Weapon, motion: combat.Motion) recipes.Id {
+pub fn swing_of(weapon: fight_combat.Weapon, motion: fight_combat.Motion) recipes.Id {
     return swings.get(weapon).get(motion);
 }
 
-pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: combat.Weight) void {
+pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: fight_combat.Weight) void {
     const dummy = overworld.baked.dummy;
     scene.dummy.hit(side);
     impact_by(scene, weight, false);
-    const at = dummy + Dummy.hit_at;
-    const foot = dummy[1] + Dummy.foot_dy;
+    const at = dummy + EntitiesDummy.hit_at;
+    const foot = dummy[1] + EntitiesDummy.foot_dy;
     const from = @Vector(2, f32){
         at[0] - @as(f32, @floatFromInt(side)) * engine_shaders_layout.tile_px,
         at[1],
     };
     const halves = damage / fight_hp.half_heart;
-    particles.spray_off(scene.parts, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
-    particles.spray_off(scene.parts, .chaff, at, foot, from, 3 + @as(usize, halves));
-    const pan = sfx.pan_of(at[0] - scene.player.feet_middle()[0]);
+    fx_particles.spray_off(scene.parts, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
+    fx_particles.spray_off(scene.parts, .chaff, at, foot, from, 3 + @as(usize, halves));
+    const pan = audio_sfx.pan_of(at[0] - scene.player.feet_middle()[0]);
     scene.hit_cue(.thwack, scene.kit().hit.get(.dummy), pan);
 }
 
 pub fn hit_mob(
     scene: Scene,
     i: usize,
-    weight: combat.Weight,
+    weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
     from: @Vector(2, f32),
@@ -119,8 +122,8 @@ pub fn hit_mob(
 pub fn hit_mob_plain(
     scene: Scene,
     i: usize,
-    blow: Fatigue.Blow,
-    weight: combat.Weight,
+    blow: EntitiesMobsFatigue.Blow,
+    weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
     from: @Vector(2, f32),
@@ -135,7 +138,7 @@ pub fn hit_mob_plain(
         const own = sounds_of(scene.player.fighter()).clink;
         const mob_clink: recipes.Id = if (scene.mobs.kind[i] == .crab) .crab_clink else .clink;
         const clink = own orelse mob_clink;
-        particles.spark_off(scene.parts, middle, foot, from, 8);
+        fx_particles.spark_off(scene.parts, middle, foot, from, 8);
         scene.play_at(clink, middle[0]);
         scene.juice.hit_stop = clink_stop_ticks;
         return 0;
@@ -157,9 +160,9 @@ pub fn hit_mob_plain(
     if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);
     impact_by(scene, weight, down or hit == .broke);
     const halves = taken / fight_hp.half_heart;
-    particles.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
-    particles.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
-    const pan = sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
+    fx_particles.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
+    fx_particles.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
+    const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
     if (!down) {
         scene.hit_cue(sound, scene.kit().hit.get(.mob), pan);
         return taken;
@@ -174,7 +177,7 @@ pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks
     const mobs = scene.mobs;
     if (!mobs.alive(j)) return;
     const at = mobs.middle(j);
-    particles.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
+    fx_particles.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
     if (mobs.hit(j, from, harm, mobs.row(j).poise) == .down) wreck(scene, j);
 }
 
@@ -182,14 +185,14 @@ pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
-    const pan = sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
+    const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
     scene.put(.mob_down, EngineAudioMixer.full, pan, 0);
-    particles.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
-    particles.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
+    fx_particles.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
+    fx_particles.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
     scene.parts.burst(.spark, .{ middle[0], foot + 1 }, foot - middle[1], 10, 1.4, 1.6);
-    const sound = mob_cues.wreck_sound(scene.mobs.kind[i]);
+    const sound = entities_mobs_cues.wreck_sound(scene.mobs.kind[i]);
     if (scene.mobs.kind[i] == .tripod) {
-        const lens = tripod.lens_at(scene.mobs, i);
+        const lens = entities_mobs_tripod.lens_at(scene.mobs, i);
         const ground = scene.mobs.feet(i);
         scene.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
     }
@@ -200,7 +203,7 @@ pub fn wreck(scene: Scene, i: usize) void {
 // a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
 fn plate_off(
     scene: Scene,
-    news: Fatigue.Mark,
+    news: EntitiesMobsFatigue.Mark,
     middle: @Vector(2, f32),
     foot: f32,
     from: @Vector(2, f32),
@@ -208,20 +211,25 @@ fn plate_off(
     switch (news) {
         .cracked, .crazed => {
             scene.play_at(.plate_crack, middle[0]);
-            particles.spark_off(scene.parts, middle, foot, from, crack_sparks);
+            fx_particles.spark_off(scene.parts, middle, foot, from, crack_sparks);
         },
         .snapped => {
             scene.play_at(.plate_snap, middle[0]);
-            particles.burst_off(scene.parts, .scrap, middle, foot, snap_scrap, 1.3);
+            fx_particles.burst_off(scene.parts, .scrap, middle, foot, snap_scrap, 1.3);
         },
         else => {},
     }
 }
 
 // a guard breaking class's heavy into a tucked or braced mob
-pub fn breaks_guard(weapon: combat.Weapon, move: combat.Move, state: mob_types.State) bool {
+pub fn breaks_guard(
+    weapon: fight_combat.Weapon,
+    move: fight_combat.Move,
+    state: entities_mobs_types.State,
+) bool {
     const guarded = state == .guard or state == .brace;
-    return fight_classes.by_weapon.get(weapon).guard_break and combat.is_heavy(move) and guarded;
+    return fight_classes.by_weapon.get(weapon).guard_break and fight_combat.is_heavy(move) and
+        guarded;
 }
 
 // a breaking blow takes the mob's whole bar and more than its guard holds
@@ -241,15 +249,21 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
     const holds = game.mobs.row(0).guard.?.holds;
-    for (std.enums.values(combat.Weapon)) |weapon| for (std.enums.values(combat.Move)) |move| {
-        for (std.enums.values(mob_types.State)) |state| for (0..13) |poise| for (0..13) |bar| {
+    const weapons = std.enums.values(fight_combat.Weapon);
+    const moves = std.enums.values(fight_combat.Move);
+    const states = std.enums.values(entities_mobs_types.State);
+    for (weapons) |weapon| for (moves) |move| {
+        for (states) |state| for (0..13) |poise| for (0..13) |bar| {
             const blow_poise: u8 = @intCast(poise);
             game.mobs.poise[0] = @intCast(bar);
             const breaks = breaks_guard(weapon, move, state);
             const out = guard_break(game.make_scene(), 0, breaks, blow_poise);
             const guarded = state == .guard or state == .brace;
             const class_breaks = fight_classes.by_weapon.get(weapon).guard_break;
-            try std.testing.expectEqual(breaks, class_breaks and combat.is_heavy(move) and guarded);
+            try std.testing.expectEqual(
+                breaks,
+                class_breaks and fight_combat.is_heavy(move) and guarded,
+            );
             try std.testing.expect(out >= blow_poise);
             if (!breaks) try std.testing.expectEqual(blow_poise, out);
             if (breaks) try std.testing.expect(out >= bar and out >= holds);
@@ -260,12 +274,18 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 
 /// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
 /// mobs still standing after it, as bits
-pub fn burst_at(scene: Scene, at: @Vector(2, f32), radius: f32, damage: u16, poise: u8) Mobs.Set {
-    const dummy = Dummy.feet(overworld.baked.dummy);
+pub fn burst_at(
+    scene: Scene,
+    at: @Vector(2, f32),
+    radius: f32,
+    damage: u16,
+    poise: u8,
+) EntitiesMobs.Set {
+    const dummy = EntitiesDummy.feet(overworld.baked.dummy);
     if (engine_vecmath.near(dummy, at, radius)) {
         hit_dummy(scene, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
     }
-    var standing: Mobs.Set = .empty;
+    var standing: EntitiesMobs.Set = .empty;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !engine_vecmath.near(
             scene.mobs.middle(i),
@@ -283,7 +303,7 @@ pub fn burst_at(scene: Scene, at: @Vector(2, f32), radius: f32, damage: u16, poi
     return standing;
 }
 
-pub fn impact_by(scene: Scene, weight: combat.Weight, felled: bool) void {
+pub fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {
     const feel = feels.get(weight);
     const extra: u8 = if (felled) down_stop else 0;
     scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + extra, max_stop));
@@ -298,7 +318,7 @@ pub fn hit_object(scene: Scene, i: usize) bool {
         .pot => {
             carry.remove_object(scene, i);
             const foot = spot[1] + engine_shaders_layout.tile_px - 1;
-            particles.burst_off(
+            fx_particles.burst_off(
                 scene.parts,
                 .shard,
                 .{ spot[0] + half_tile, spot[1] + 10 },
@@ -313,8 +333,8 @@ pub fn hit_object(scene: Scene, i: usize) bool {
         .rock => {
             const at = spot + @as(@Vector(2, f32), @splat(half_tile));
             const foot = spot[1] + engine_shaders_layout.tile_px - 1;
-            particles.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
-            const pan = sfx.pan_of(spot[0] + half_tile - scene.player.feet_middle()[0]);
+            fx_particles.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
+            const pan = audio_sfx.pan_of(spot[0] + half_tile - scene.player.feet_middle()[0]);
             scene.hit_cue(.clink, scene.kit().hit.get(.rock), pan);
             scene.juice.hit_stop = clink_stop_ticks;
             return false;

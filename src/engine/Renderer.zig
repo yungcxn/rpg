@@ -2,20 +2,20 @@
 
 const c = @import("c_vk_glfw");
 const std = @import("std");
-const engine_frame = @import("engine:frame.zig");
+const frame = @import("engine:frame.zig");
 const Platform = @import("engine:Platform.zig");
 const alloc = std.heap.page_allocator;
-const vk_result = @import("engine:Renderer/vk_result.zig");
-const Base = @import("engine:Renderer/Base.zig");
-const Queue = @import("engine:Renderer/Queue.zig");
-const SwapChain = @import("engine:Renderer/SwapChain.zig");
-const Offscreen = @import("engine:Renderer/Offscreen.zig");
-const Pipeline = @import("engine:Renderer/Pipeline.zig");
-const Sync = @import("engine:Renderer/Sync.zig");
-const Command = @import("engine:Renderer/Command.zig");
-const Resources = @import("engine:Renderer/Resources.zig");
-const layout = @import("engine:shaders/layout.zig");
-const Probe = @import("engine:Renderer/Probe.zig");
+const renderer_vk_result = @import("engine:Renderer/vk_result.zig");
+const RendererBase = @import("engine:Renderer/Base.zig");
+const RendererQueue = @import("engine:Renderer/Queue.zig");
+const RendererSwapChain = @import("engine:Renderer/SwapChain.zig");
+const RendererOffscreen = @import("engine:Renderer/Offscreen.zig");
+const RendererPipeline = @import("engine:Renderer/Pipeline.zig");
+const RendererSync = @import("engine:Renderer/Sync.zig");
+const RendererCommand = @import("engine:Renderer/Command.zig");
+const RendererResources = @import("engine:Renderer/Resources.zig");
+const shaders_layout = @import("engine:shaders/layout.zig");
+const RendererProbe = @import("engine:Renderer/Probe.zig");
 const frame_stats = @import("engine:frame_stats.zig");
 const perf = @import("engine:perf.zig");
 
@@ -34,38 +34,38 @@ const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
 const shadow_vert align(@alignOf(u32)) = @embedFile("shadow_vertex_shader").*;
 const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
-base: Base,
-queue: Queue,
-output: union(enum) { chain: SwapChain, offscreen: Offscreen },
-shadow_pipeline: Pipeline,
-scene_pipeline: Pipeline,
-light_pipeline: Pipeline,
-command: Command,
-sync: Sync,
-resources: Resources,
+base: RendererBase,
+queue: RendererQueue,
+output: union(enum) { chain: RendererSwapChain, offscreen: RendererOffscreen },
+shadow_pipeline: RendererPipeline,
+scene_pipeline: RendererPipeline,
+light_pipeline: RendererPipeline,
+command: RendererCommand,
+sync: RendererSync,
+resources: RendererResources,
 frame_counter: u32 = 0,
 resized: bool = false,
 next_frame_s: f64 = 0,
 timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
 gpu_ms: f32 = 0,
-probe: Probe = .{},
-tints: [layout.tints_max][16]u4,
+probe: RendererProbe = .{},
+tints: [shaders_layout.tints_max][16]u4,
 
-pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Error!@This() {
-    const base = try Base.init(alloc, platform, platform.title);
-    const queue = try Queue.init(&base);
+pub fn init(config: frame.Config, platform: *const Platform) renderer_vk_result.Error!@This() {
+    const base = try RendererBase.init(alloc, platform, platform.title);
+    const queue = try RendererQueue.init(&base);
 
     const output: @FieldType(@This(), "output") = if (platform.mode == .offscreen)
-        .{ .offscreen = try Offscreen.init(alloc, &base, Command.max_flightframes) }
+        .{ .offscreen = try RendererOffscreen.init(alloc, &base, RendererCommand.max_flightframes) }
     else
-        .{ .chain = try SwapChain.init(alloc, &base) };
+        .{ .chain = try RendererSwapChain.init(alloc, &base) };
     const out_images = switch (output) {
         inline else => |target| target.images,
     };
 
-    const command = try Command.init(base.device, base.family_ids);
-    const resources = try Resources.init(
+    const command = try RendererCommand.init(base.device, base.family_ids);
+    const resources = try RendererResources.init(
         &base,
         queue.graphics,
         command,
@@ -73,23 +73,23 @@ pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Er
         out_images.extent,
     );
 
-    const shadow_pipeline = try Pipeline.init(
+    const shadow_pipeline = try RendererPipeline.init(
         base.device,
-        Resources.shadow_format,
+        RendererResources.shadow_format,
         resources.pipeline_layout,
         &shadow_vert,
         &shadow_frag,
         .max,
     );
-    const scene_pipeline = try Pipeline.init(
+    const scene_pipeline = try RendererPipeline.init(
         base.device,
-        Resources.gbuf_format,
+        RendererResources.gbuf_format,
         resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
         .premultiplied,
     );
-    const light_pipeline = try Pipeline.init(
+    const light_pipeline = try RendererPipeline.init(
         base.device,
         out_images.format,
         resources.pipeline_layout,
@@ -98,7 +98,7 @@ pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Er
         .none,
     );
 
-    const sync = try Sync.init(
+    const sync = try RendererSync.init(
         alloc,
         base.device,
         @intCast(out_images.imgs.len),
@@ -123,8 +123,8 @@ pub fn init(config: engine_frame.Config, platform: *const Platform) vk_result.Er
     };
 }
 
-pub fn deinit(self: *@This()) vk_result.Error!void {
-    try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
+pub fn deinit(self: *@This()) renderer_vk_result.Error!void {
+    try renderer_vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
 
     self.probe.deinit(self.base.device);
     c.vkDestroyQueryPool(self.base.device, self.timestamp_pool, null);
@@ -142,16 +142,16 @@ pub fn deinit(self: *@This()) vk_result.Error!void {
 
 fn init_timestamp_pool(
     device: c.VkDevice,
-    command: Command,
+    command: RendererCommand,
     queue: c.VkQueue,
-) vk_result.Error!c.VkQueryPool {
+) renderer_vk_result.Error!c.VkQueryPool {
     const create_info = c.VkQueryPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
         .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
-        .queryCount = timestamps_per_frame * Command.max_flightframes,
+        .queryCount = timestamps_per_frame * RendererCommand.max_flightframes,
     };
     var pool: c.VkQueryPool = null;
-    try vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
+    try renderer_vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
     errdefer c.vkDestroyQueryPool(device, pool, null);
 
     const cmd = try command.begin_one_shot();
@@ -161,7 +161,7 @@ fn init_timestamp_pool(
 }
 
 fn read_queries(self: *@This()) void {
-    for (0..Command.max_flightframes) |slot| {
+    for (0..RendererCommand.max_flightframes) |slot| {
         var stamps: [4]u64 = undefined;
         const flags = c.VK_QUERY_RESULT_64_BIT | c.VK_QUERY_RESULT_WITH_AVAILABILITY_BIT;
         const first: u32 = @intCast(slot * timestamps_per_frame);
@@ -191,7 +191,7 @@ pub fn take_probe(self: *@This()) ?frame_stats.Stats {
     return self.probe.take();
 }
 
-pub fn last_frame(self: *const @This()) engine_frame.FramePixels {
+pub fn last_frame(self: *const @This()) frame.FramePixels {
     return self.probe.last_frame();
 }
 
@@ -199,7 +199,7 @@ pub fn gpu_frame_ms(self: *const @This()) f32 {
     return self.gpu_ms;
 }
 
-fn images(self: *const @This()) *const SwapChain.Images {
+fn images(self: *const @This()) *const RendererSwapChain.Images {
     return switch (self.output) {
         inline else => |*target| &target.images,
     };
@@ -210,8 +210,8 @@ fn extent(self: *const @This()) [2]u32 {
     return .{ swap_extent.width, swap_extent.height };
 }
 
-fn fit(self: *const @This()) engine_frame.Fit {
-    return engine_frame.fit(self.extent());
+fn fit(self: *const @This()) frame.Fit {
+    return frame.fit(self.extent());
 }
 
 pub fn view(self: *const @This()) [2]f32 {
@@ -229,14 +229,14 @@ fn rgb_word(rgb: [3]f32) u32 {
 
 fn draw_frame(
     self: *@This(),
-    push: *layout.Push,
-    sprites: []const layout.Sprite,
-    lights: []const layout.Light,
-    remaps: layout.Remaps,
+    push: *shaders_layout.Push,
+    sprites: []const shaders_layout.Sprite,
+    lights: []const shaders_layout.Light,
+    remaps: shaders_layout.Remaps,
     viewport: [4]f32,
     clear: [4]f32,
     readback: ?c.VkBuffer,
-) vk_result.Error!bool {
+) renderer_vk_result.Error!bool {
     const frame_index = self.frame_counter;
     const fence_from = perf.now();
     try self.sync.draw_fence_wait(frame_index);
@@ -247,7 +247,7 @@ fn draw_frame(
     const acquire_from = perf.now();
     if (offscreen) {
         image_index = frame_index;
-    } else if (vk_result.check(c.vkAcquireNextImageKHR(
+    } else if (renderer_vk_result.check(c.vkAcquireNextImageKHR(
         self.sync.device,
         self.output.chain.handle,
         std.math.maxInt(u64),
@@ -256,9 +256,9 @@ fn draw_frame(
         &image_index,
     ))) |ok| switch (ok) {
         .Success, .SuboptimalKHR => {},
-        else => return vk_result.Error.Unhandled,
+        else => return renderer_vk_result.Error.Unhandled,
     } else |err| switch (err) {
-        vk_result.Error.ErrorOutOfDateKHR => {
+        renderer_vk_result.Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             try self.recreate_swap_chain();
             return false;
@@ -270,12 +270,12 @@ fn draw_frame(
     try self.sync.draw_fence_reset(frame_index);
 
     const resources = &self.resources;
-    const sprite_slot = resources.sprites.write(frame_index, layout.Sprite, sprites);
-    var packed_lights: [layout.max_lights]layout.PackedLight = undefined;
-    const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
+    const sprite_slot = resources.sprites.write(frame_index, shaders_layout.Sprite, sprites);
+    var packed_lights: [shaders_layout.max_lights]shaders_layout.PackedLight = undefined;
+    const capped = packed_lights[0..@min(lights.len, shaders_layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
-    const light_slot = resources.lights.write(frame_index, layout.PackedLight, capped);
-    const remaps_at = @offsetOf(layout.Lights, "remaps");
+    const light_slot = resources.lights.write(frame_index, shaders_layout.PackedLight, capped);
+    const remaps_at = @offsetOf(shaders_layout.Lights, "remaps");
     resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
     push.light_count = light_slot[1];
 
@@ -316,11 +316,11 @@ fn draw_frame(
         .signalSemaphoreCount = @intFromBool(!offscreen),
         .pSignalSemaphores = &self.sync.render_finished_sems[image_index],
     };
-    try vk_result.require_success(
+    try renderer_vk_result.require_success(
         c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_index]),
     );
     if (offscreen) {
-        self.frame_counter = (frame_index + 1) % Command.max_flightframes;
+        self.frame_counter = (frame_index + 1) % RendererCommand.max_flightframes;
         return true;
     }
 
@@ -335,7 +335,10 @@ fn draw_frame(
 
     var resize = self.resized;
     const present_from = perf.now();
-    const presented = vk_result.check(c.vkQueuePresentKHR(self.queue.present, &present_info));
+    const presented = renderer_vk_result.check(c.vkQueuePresentKHR(
+        self.queue.present,
+        &present_info,
+    ));
     perf.waited_since(present_from);
     if (presented) |ok| switch (ok) {
         .SuboptimalKHR => {
@@ -343,9 +346,9 @@ fn draw_frame(
             resize = true;
         },
         .Success => {},
-        else => return vk_result.Error.Unhandled,
+        else => return renderer_vk_result.Error.Unhandled,
     } else |err| switch (err) {
-        vk_result.Error.ErrorOutOfDateKHR => {
+        renderer_vk_result.Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             resize = true;
         },
@@ -357,11 +360,11 @@ fn draw_frame(
         try self.recreate_swap_chain();
     }
 
-    self.frame_counter = (frame_index + 1) % Command.max_flightframes;
+    self.frame_counter = (frame_index + 1) % RendererCommand.max_flightframes;
     return true;
 }
 
-fn recreate_swap_chain(self: *@This()) vk_result.Error!void {
+fn recreate_swap_chain(self: *@This()) renderer_vk_result.Error!void {
     try self.output.chain.reinit(alloc, &self.base);
     try self.sync.reinit(alloc, @intCast(self.images().imgs.len));
     try self.resources.resize_gbuf(self.images().extent);
@@ -378,7 +381,7 @@ fn pace_offscreen(self: *@This()) void {
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
-pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
+pub fn render(self: *@This(), drawn: frame.Frame) renderer_vk_result.Error!void {
     defer if (self.output == .offscreen) self.pace_offscreen();
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
@@ -397,36 +400,36 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
         null;
 
     var palette: [16]u32 = undefined;
-    for (&palette, frame.palette, frame.ramps) |*entry, rgb, ramp| {
-        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << layout.ramp_shift;
+    for (&palette, drawn.palette, drawn.ramps) |*entry, rgb, ramp| {
+        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << shaders_layout.ramp_shift;
     }
-    var push = layout.Push{
+    var push = shaders_layout.Push{
         .palette = palette,
-        .cam = frame.cam,
+        .cam = drawn.cam,
         .view = fit_now.view,
         .map_size = self.resources.map_size,
-        .time = frame.time,
+        .time = drawn.time,
         .scale = fit_now.scale,
-        .ambient = layout.luma_of(rgb_word(frame.ambient)),
-        .sun = layout.luma_of(rgb_word(frame.sun)),
-        .sun_shadow = frame.sun_shadow,
+        .ambient = shaders_layout.luma_of(rgb_word(drawn.ambient)),
+        .sun = shaders_layout.luma_of(rgb_word(drawn.sun)),
+        .sun_shadow = drawn.sun_shadow,
         .light_count = 0,
-        .flags = @bitCast(layout.Flags{
-            .impact = frame.impact,
-            .no_shadows = !frame.shadows,
-            .no_normals = !frame.normals,
-            .no_clouds = !frame.clouds,
-            .no_wind = !frame.wind,
-            .gust = @intCast(level(frame.gust - 1, layout.gust_levels)),
-            .clear = frame.clear_color,
-            .fog = @intCast(level(frame.fog, layout.fog_levels)),
-            .glow = frame.glow,
+        .flags = @bitCast(shaders_layout.Flags{
+            .impact = drawn.impact,
+            .no_shadows = !drawn.shadows,
+            .no_normals = !drawn.normals,
+            .no_clouds = !drawn.clouds,
+            .no_wind = !drawn.wind,
+            .gust = @intCast(level(drawn.gust - 1, shaders_layout.gust_levels)),
+            .clear = drawn.clear_color,
+            .fog = @intCast(level(drawn.fog, shaders_layout.fog_levels)),
+            .glow = drawn.glow,
         }),
         .viewport_x = fit_now.viewport[0],
         .viewport_y = fit_now.viewport[1],
     };
 
-    const background = frame.palette[frame.clear_color];
+    const background = drawn.palette[drawn.clear_color];
     const clear = [4]f32{
         @as(f32, @floatFromInt(background >> 16 & channel_max)) / channel_max,
         @as(f32, @floatFromInt(background >> 8 & channel_max)) / channel_max,
@@ -435,9 +438,9 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
     };
     const submitted = try self.draw_frame(
         &push,
-        frame.sprites,
-        frame.lights,
-        layout.Remaps.of(frame.warm, &self.tints),
+        drawn.sprites,
+        drawn.lights,
+        shaders_layout.Remaps.of(drawn.warm, &self.tints),
         fit_now.viewport,
         clear,
         readback,
@@ -446,8 +449,8 @@ pub fn render(self: *@This(), frame: engine_frame.Frame) vk_result.Error!void {
         try self.probe.finish(
             self.base.device,
             swap_extent,
-            frame.palette,
-            frame.cam,
+            drawn.palette,
+            drawn.cam,
             fit_now.scale,
         );
     }

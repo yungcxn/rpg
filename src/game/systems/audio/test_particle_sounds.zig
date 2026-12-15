@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const engine_particles = @import("engine:particles.zig");
-const particles = @import("../../fx/particles.zig");
-const kinds = @import("../../fx/particles/kinds.zig");
-const sfx = @import("../../audio/sfx.zig");
+const fx_particles = @import("../../fx/particles.zig");
+const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const particle_sounds = @import("particle_sounds.zig");
 
 // a touchdown `dx` px right of the player's feet
-fn touch(game: *const Game, kind: kinds.Id, dx: f32) particles.Pool.Touch {
+fn touch(game: *const Game, kind: fx_particles_kinds.Id, dx: f32) fx_particles.Pool.Touch {
     const feet = game.player.feet_middle();
     return .{
         .x = @intFromFloat((feet[0] + dx) * engine_particles.pos_one),
@@ -27,7 +27,7 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
     for (0..ticks) |tick| {
         game.tick = @intCast(tick);
         game.sounds = .empty;
-        const burst: [8]particles.Pool.Touch = @splat(touch(&game, .spark, 60));
+        const burst: [8]fx_particles.Pool.Touch = @splat(touch(&game, .spark, 60));
         particle_sounds.hear(game.make_scene(), &burst);
         const landed = game.sounds.of(.spark_land).?;
         try t.expect(landed.pan > 0 and landed.gain > 0);
@@ -41,8 +41,8 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
         }
 
         game.sounds = .empty;
-        const unheard = [_]particles.Pool.Touch{
-            touch(&game, .drop, sfx.hear_px + 20),
+        const unheard = [_]fx_particles.Pool.Touch{
+            touch(&game, .drop, audio_sfx.hear_px + 20),
             touch(&game, .ember, 5),
         };
         particle_sounds.hear(game.make_scene(), &unheard);

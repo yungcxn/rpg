@@ -13,12 +13,12 @@ const png = @import("png");
 const art = @import("art");
 const stamps = @import("stamps");
 const cyborg_band = @import("cyborg_band");
-const afterimages = @import("derive/afterimages.zig");
-const beam = @import("derive/beam.zig");
-const blade_pack = @import("derive/blade_pack.zig");
+const derive_afterimages = @import("derive/afterimages.zig");
+const derive_beam = @import("derive/beam.zig");
+const derive_blade_pack = @import("derive/blade_pack.zig");
 const derive_cards = @import("derive/cards.zig");
-const elevate = @import("derive/elevate.zig");
-const flat_normals = @import("derive/flat_normals.zig");
+const derive_elevate = @import("derive/elevate.zig");
+const derive_flat_normals = @import("derive/flat_normals.zig");
 
 const Paths = struct {
     sheet: []const u8,
@@ -69,24 +69,24 @@ pub fn main(init: std.process.Init) !void {
     }
     const sheet, const normals, const elevation, const menu = imgs;
     const derived = try cwd.readFileAlloc(io, paths.derived, arena, .unlimited);
-    const flats = try flat_normals.rects(arena, derived);
+    const flats = try derive_flat_normals.rects(arena, derived);
 
     for ([_]png.Rgba{ sheet, normals, elevation }, drawn[0..3]) |img, path| {
         try keep_empty(img, afterimage_rect, path, "the cyborg's afterimages");
     }
-    try keep_empty(sheet, beam.rect, paths.sheet, "the beam chunks");
+    try keep_empty(sheet, derive_beam.rect, paths.sheet, "the beam chunks");
     for (flats) |rect| {
         try keep_empty(normals, rect, paths.normals, "flat normals (assets/derived.txt)");
     }
     for (plateaus) |plateau| try keep_empty(elevation, plateau.rect, paths.elevation, plateau.name);
 
-    beam.draw(sheet);
-    try afterimages.bake(arena, .{ sheet, normals, elevation });
-    for (flats) |rect| flat_normals.flatten(sheet, normals, rect);
-    for (plateaus) |plateau| try elevate.bake(arena, sheet, elevation, plateau.rect);
+    derive_beam.draw(sheet);
+    try derive_afterimages.bake(arena, .{ sheet, normals, elevation });
+    for (flats) |rect| derive_flat_normals.flatten(sheet, normals, rect);
+    for (plateaus) |plateau| try derive_elevate.bake(arena, sheet, elevation, plateau.rect);
     const cards = try derive_cards.draw(arena, menu);
-    const blades = try blade_pack.pack_blades(arena, io, sheet.w, sheet.h, paths.blades);
-    const full = try blade_pack.under(arena, sheet, blades.img);
+    const blades = try derive_blade_pack.pack_blades(arena, io, sheet.w, sheet.h, paths.blades);
+    const full = try derive_blade_pack.under(arena, sheet, blades.img);
 
     try cwd.writeFile(io, .{ .sub_path = paths.out_blade_pack, .data = blades.bin });
     const outs = [_]struct { png.Rgba, []const u8 }{
@@ -174,9 +174,9 @@ test "a drawn px in a derived region is refused; paths by name, blades in order"
 }
 
 test {
-    _ = afterimages;
-    _ = beam;
-    _ = blade_pack;
-    _ = elevate;
-    _ = flat_normals;
+    _ = derive_afterimages;
+    _ = derive_beam;
+    _ = derive_blade_pack;
+    _ = derive_elevate;
+    _ = derive_flat_normals;
 }

@@ -6,15 +6,15 @@ const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
 const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
-const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const ambience_beds = @import("beds.zig");
+const beds = @import("beds.zig");
 const call_ids = @import("call_ids.zig");
 
 const Heard = @This();
 
 shots: @import("engine:audio/Sounds.zig").Sounds(recipes.Id) = .empty,
-beds: ambience_beds.Levels = .initFill(.{}),
+levels: beds.Levels = .initFill(.{}),
 room: EngineAudioMixer.Room = .{},
 calls: Calls = .{},
 tick: u32 = 0,
@@ -36,8 +36,8 @@ pub fn add_at(self: *Heard, sound: recipes.Id, offset: [2]f32, reach: f32) void 
     self.add(sound, falloff(distance, reach), sfx.pan_of(offset[0]));
 }
 
-pub fn bed(self: *Heard, which: ambience_beds.Bed, share: f32, pan: i8) void {
-    self.beds.set(which, .{ .gain = gain_of(share), .pan = pan });
+pub fn bed(self: *Heard, which: beds.Bed, share: f32, pan: i8) void {
+    self.levels.set(which, .{ .gain = gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
@@ -81,7 +81,7 @@ pub const Calls = struct {
 };
 
 pub fn scatter(bits: u32) i8 {
-    const spread: i32 = @intFromFloat(sfx.widest * engine_audio_pan.side);
+    const spread: i32 = @intFromFloat(sfx.widest * engine_audio_panning.side);
     const width: u32 = @intCast(2 * spread + 1);
     const offset: i32 = @intCast(bits % width);
     return @intCast(offset - spread);

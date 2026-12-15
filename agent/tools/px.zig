@@ -1,70 +1,72 @@
 //! px: the pixel art tool, its commands in groups (each command file lists its own)
 
 const std = @import("std");
-const Ctx = @import("px/Ctx.zig");
+const PxCtx = @import("px/Ctx.zig");
 const shell = @import("shell.zig");
-const Command = @import("px/Command.zig");
+const PxCommand = @import("px/Command.zig");
 const px_sheet = @import("px/sheet.zig");
-const shot = @import("px/shot.zig");
-const screens = @import("px/screens.zig");
-const rake = @import("px/rake.zig");
-const blade = @import("px/blade.zig");
-const pose = @import("px/pose.zig");
-const compose = @import("px/compose.zig");
-const page = @import("px/page.zig");
-const shape = @import("px/shape.zig");
-const synth = @import("px/synth.zig");
-const shadows = @import("px/shadows.zig");
-const view = @import("px/view.zig");
-const structure = @import("px/structure.zig");
-const film = @import("px/film.zig");
-const grade = @import("px/grade.zig");
-const pair = @import("px/pair.zig");
-const diff = @import("px/diff.zig");
-const churn = @import("px/churn.zig");
-const smear = @import("px/smear.zig");
-const grid_ops = @import("px/grid_ops.zig");
-const font = @import("px/font.zig");
-const tree_buds = @import("px/tree_buds.zig");
-const tree_bake = @import("px/tree_bake.zig");
-const spots = @import("px/spots.zig");
-const kinks = @import("px/kinks.zig");
-const kitframes = @import("px/kitframes.zig");
-const flora = @import("px/flora.zig");
+const px_shot = @import("px/shot.zig");
+const px_screens = @import("px/screens.zig");
+const px_rake = @import("px/rake.zig");
+const px_blade = @import("px/blade.zig");
+const px_pose = @import("px/pose.zig");
+const px_compose = @import("px/compose.zig");
+const px_page = @import("px/page.zig");
+const px_shape = @import("px/shape.zig");
+const px_synth = @import("px/synth.zig");
+const px_shadows = @import("px/shadows.zig");
+const px_view = @import("px/view.zig");
+const px_structure = @import("px/structure.zig");
+const px_film = @import("px/film.zig");
+const px_grade = @import("px/grade.zig");
+const px_pair = @import("px/pair.zig");
+const px_diff = @import("px/diff.zig");
+const px_churn = @import("px/churn.zig");
+const px_smear = @import("px/smear.zig");
+const px_grid_ops = @import("px/grid_ops.zig");
+const px_font = @import("px/font.zig");
+const px_tree_buds = @import("px/tree_buds.zig");
+const px_tree_bake = @import("px/tree_bake.zig");
+const px_spots = @import("px/spots.zig");
+const px_kinks = @import("px/kinks.zig");
+const px_kitframes = @import("px/kitframes.zig");
+const px_flora = @import("px/flora.zig");
 
-const Group = struct { title: []const u8, commands: []const Command };
+const Group = struct { title: []const u8, commands: []const PxCommand };
 
 const groups = [_]Group{
     .{
         .title = "sheet: read, write, turn and grow regions of the sheet",
-        .commands = &(px_sheet.commands ++ view.commands ++ grid_ops.commands),
+        .commands = &(px_sheet.commands ++ px_view.commands ++ px_grid_ops.commands),
     },
     .{
         .title = "drawn art: art made from specs and the user's pieces",
-        .commands = &(shape.commands ++ synth.commands ++ compose.commands ++ smear.commands ++
-            flora.commands ++ font.commands),
+        .commands = &(px_shape.commands ++ px_synth.commands ++ px_compose.commands ++
+            px_smear.commands ++
+            px_flora.commands ++ px_font.commands),
     },
     .{
         .title = "critic: look at, grade and compare strips",
-        .commands = &(film.commands ++ grade.commands ++ pair.commands ++ spots.commands ++
-            kinks.commands ++ diff.commands ++ churn.commands ++ structure.commands ++
-            shadows.commands ++ screens.commands),
+        .commands = &(px_film.commands ++ px_grade.commands ++ px_pair.commands ++
+            px_spots.commands ++
+            px_kinks.commands ++ px_diff.commands ++ px_churn.commands ++ px_structure.commands ++
+            px_shadows.commands ++ px_screens.commands),
     },
     .{
         .title = "weapons: blade, claw and pose specs from shot marks",
-        .commands = &(blade.commands ++ rake.commands ++ pose.commands),
+        .commands = &(px_blade.commands ++ px_rake.commands ++ px_pose.commands),
     },
     .{
         .title = "3d raster: blender kits to px frames and review strips",
-        .commands = &(shot.commands ++ kitframes.commands ++ page.commands),
+        .commands = &(px_shot.commands ++ px_kitframes.commands ++ px_page.commands),
     },
     .{
         .title = "menu: the skill tree atlas",
-        .commands = &(tree_bake.commands ++ tree_buds.commands),
+        .commands = &(px_tree_bake.commands ++ px_tree_buds.commands),
     },
 };
 
-fn print_usage(out: *std.Io.Writer, only: ?Command) !void {
+fn print_usage(out: *std.Io.Writer, only: ?PxCommand) !void {
     try out.writeAll("pixel art tool for assets/sheet.png: ");
     try out.writeAll("zig build px -- [--sheet <png>] <cmd> ...\n");
     try out.writeAll("--sheet or RPG_SHEET: work on that sheet copy, the real one stays as is.\n");
@@ -96,8 +98,8 @@ fn run(init: std.process.Init) !void {
         try print_usage(out, null);
         return if (argv.len < 2) error.Usage else {};
     }
-    const chosen = try Ctx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
-    var ctx: Ctx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };
+    const chosen = try PxCtx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
+    var ctx: PxCtx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };
     if (chosen.sheet_path) |path| ctx.sheet_path = path;
     if (chosen.rest.len == 0) {
         try print_usage(out, null);

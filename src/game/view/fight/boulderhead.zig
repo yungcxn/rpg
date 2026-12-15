@@ -5,7 +5,7 @@ const art_props = @import("../../art/props.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const boulderhead = @import("../../fight/weapons/boulderhead.zig");
+const fight_weapons_boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const SystemsWeaponsBoulderhead = @import("../../systems/weapons/Boulderhead.zig");
 const Player = @import("../../Player.zig");
 
@@ -20,7 +20,7 @@ const rope_hand_px = 6;
 const rope_hand_up = 8;
 // the stone rolls along the spikes' line: it and its rope sort over every one of the run's,
 // the tall ones nearest the viewer too, read in front
-const roll_over_spikes = 2 * boulderhead.spike_side;
+const roll_over_spikes = 2 * fight_weapons_boulderhead.spike_side;
 
 // the drop's rock spikes, each 1x2 tiles standing on its foot (systems/weapons/Boulderhead.zig)
 pub fn add_spikes(
@@ -63,7 +63,10 @@ pub fn add_roll(
     const top =
         [2]f32{ @round(at[0] - engine_shaders_layout.tile_px / 2), @round(at[1] - roll_foot) };
     const sprite = engine_sheet_cell.sprite(top[0], top[1], @bitCast(cell), 1, 1);
-    const key = roll.from[1] + @max(0, roll.way[1]) * boulderhead.crack_px + roll_over_spikes;
+    const key = roll.from[1] + @max(
+        0,
+        roll.way[1],
+    ) * fight_weapons_boulderhead.crack_px + roll_over_spikes;
     if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
 
     const feet = player.feet_middle();

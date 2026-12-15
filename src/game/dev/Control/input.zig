@@ -1,7 +1,7 @@
 //! ctl commands that drive the input: state, hold, tap, release, pad, step, pause, resume
 
 const std = @import("std");
-const controls = @import("../../input/controls.zig");
+const input_controls = @import("../../input/controls.zig");
 const Game = @import("../../Game.zig");
 
 const Control = @import("../Control.zig");
@@ -31,12 +31,13 @@ pub fn cmd_hold(
     _ = game;
     _ = view;
     const is_tap = Control.eql(command_name, "tap");
-    const set: ?*controls.Actions = if (Control.eql(command_name, "hold")) &control.held else null;
-    var tap: controls.Actions = .empty;
+    const set: ?*input_controls.Actions =
+        if (Control.eql(command_name, "hold")) &control.held else null;
+    var tap: input_controls.Actions = .empty;
     var any = false;
     while (args.next()) |name| {
         any = true;
-        const action = controls.parse(name) orelse
+        const action = input_controls.parse(name) orelse
             return Control.fmt(buf, "err unknown action {s}", .{name});
         if (is_tap) {
             tap.insert(action);

@@ -4,7 +4,7 @@ const std = @import("std");
 const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_audio_adpcm = @import("engine:audio/adpcm.zig");
-const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 
 pub const Set = std.EnumSet(recipes.Id);
@@ -18,7 +18,7 @@ pub const volume = 0.7;
 
 // pan of a source `dx` world px right of the listener
 pub fn pan_of(dx: f32) i8 {
-    const pan = std.math.clamp(dx / pan_px, -1, 1) * widest * engine_audio_pan.side;
+    const pan = std.math.clamp(dx / pan_px, -1, 1) * widest * engine_audio_panning.side;
     return @intFromFloat(@round(pan));
 }
 
@@ -44,7 +44,7 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
     try std.testing.expect(pan_of(-40) < 0 and pan_of(40) > 0);
     try std.testing.expectEqual(pan_of(1000), -pan_of(-1000));
     try std.testing.expectEqual(
-        @as(i8, @intFromFloat(@round(widest * engine_audio_pan.side))),
+        @as(i8, @intFromFloat(@round(widest * engine_audio_panning.side))),
         pan_of(1000),
     );
 }

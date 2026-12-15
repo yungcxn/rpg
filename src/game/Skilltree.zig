@@ -1,17 +1,17 @@
 //! the skill tree: nodes, branches, costs and what the player has bought
 
 const std = @import("std");
-const nodes = @import("skilltree/nodes.zig");
-const spots = @import("skilltree/spots.zig");
+const skilltree_nodes = @import("skilltree/nodes.zig");
+const skilltree_spots = @import("skilltree/spots.zig");
 
 const Skilltree = @This();
 
-pub const Owned = std.EnumSet(nodes.Id);
+pub const Owned = std.EnumSet(skilltree_nodes.Id);
 
 /// the dev start (zig build -Ddev-start, on by default)
-const art_sheet = @import("art/base/sheet.zig");
-const combat = @import("fight/combat.zig");
-const health = @import("player/health.zig");
+const art_base_sheet = @import("art/base/sheet.zig");
+const fight_combat = @import("fight/combat.zig");
+const player_health = @import("player/health.zig");
 const fight_hp = @import("fight/hp.zig");
 pub const world_enhancers = 105;
 pub const pieces_per = 4;
@@ -22,13 +22,13 @@ pub const vessel_step = 10;
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
-tools: std.EnumSet(nodes.Tool) = .empty,
+tools: std.EnumSet(skilltree_nodes.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
-strains: std.EnumSet(nodes.Form) = .empty,
+strains: std.EnumSet(skilltree_nodes.Form) = .empty,
 enhancers: u16 = 0,
-max_health: u16 = health.start_health,
+max_health: u16 = player_health.start_health,
 heart_pieces: u8 = 0,
-vessel: u16 = health.start_vessel,
+vessel: u16 = player_health.start_vessel,
 vessel_pieces: u8 = 0,
 
 /// a dev run's start (kb/design/dev.txt dev mode): every weapon and upgrade
@@ -42,15 +42,15 @@ fn dev_items(self: *Skilltree) void {
     self.enhancers = world_enhancers;
     self.heart_pieces = 0;
     for (0..20) |_| self.add_heart_piece();
-    const vessels = (vessel_cap - health.start_vessel) / vessel_step;
+    const vessels = (vessel_cap - player_health.start_vessel) / vessel_step;
     for (0..vessels * pieces_per) |_| self.add_vessel_piece();
-    self.tools = .initMany(std.enums.values(nodes.Tool));
+    self.tools = .initMany(std.enums.values(skilltree_nodes.Tool));
     self.strains = .full;
 }
 
 // a branch of a form stays blacked out (no name, no nodes) until its ring is owned
-pub fn branch_open(self: *const Skilltree, branch: nodes.Branch) bool {
-    const strain: nodes.Form = switch (branch) {
+pub fn branch_open(self: *const Skilltree, branch: skilltree_nodes.Branch) bool {
+    const strain: skilltree_nodes.Form = switch (branch) {
         .cyborg => .cyborg,
         .vampire => .vampire,
         .wolf => .wolf,
@@ -59,7 +59,7 @@ pub fn branch_open(self: *const Skilltree, branch: nodes.Branch) bool {
     return self.strains.contains(strain);
 }
 
-pub fn needs_met(self: *const Skilltree, needs: nodes.Needs) bool {
+pub fn needs_met(self: *const Skilltree, needs: skilltree_nodes.Needs) bool {
     return switch (needs) {
         .form => |f| self.strains.contains(f),
         .any_form => self.strains.count() > 0,
@@ -67,9 +67,9 @@ pub fn needs_met(self: *const Skilltree, needs: nodes.Needs) bool {
     };
 }
 
-pub fn can_buy(self: *const Skilltree, node: nodes.Id) Buy {
+pub fn can_buy(self: *const Skilltree, node: skilltree_nodes.Id) Buy {
     if (self.owned.contains(node)) return .owned;
-    const i = nodes.info(node);
+    const i = skilltree_nodes.info(node);
     if (i.parent) |p| {
         const alt = if (i.alt) |a| self.owned.contains(a) else false;
         if (!self.owned.contains(p) and !alt) return .locked;
@@ -78,10 +78,10 @@ pub fn can_buy(self: *const Skilltree, node: nodes.Id) Buy {
     return .bought;
 }
 
-pub fn buy(self: *Skilltree, node: nodes.Id) Buy {
+pub fn buy(self: *Skilltree, node: skilltree_nodes.Id) Buy {
     const result = self.can_buy(node);
     if (result != .bought) return result;
-    self.enhancers -= nodes.info(node).cost;
+    self.enhancers -= skilltree_nodes.info(node).cost;
     self.owned.insert(node);
     return .bought;
 }
@@ -100,11 +100,11 @@ pub fn add_vessel_piece(self: *Skilltree) void {
     self.vessel = @min(self.vessel + vessel_step, vessel_cap);
 }
 
-pub fn level(self: *const Skilltree, track: nodes.Track) u3 {
-    var best = nodes.base_level.get(track);
+pub fn level(self: *const Skilltree, track: skilltree_nodes.Track) u3 {
+    var best = skilltree_nodes.base_level.get(track);
     var owned_nodes = self.owned.iterator();
     while (owned_nodes.next()) |node| {
-        switch (nodes.info(node).unlocks) {
+        switch (skilltree_nodes.info(node).unlocks) {
             .level => |unlock| if (unlock.track == track) {
                 best = @max(best, unlock.at);
             },
@@ -117,16 +117,20 @@ pub fn level(self: *const Skilltree, track: nodes.Track) u3 {
 /// each levelled weapon's twig, its nodes <weapon>_rule (blade level 2) and <weapon>_art (3);
 /// null: no levels (scrolls, the forms' own)
 pub const twigs = blk: {
-    var out: std.EnumArray(combat.Weapon, ?[2]nodes.Id) = .initFill(null);
+    var out: std.EnumArray(fight_combat.Weapon, ?[2]skilltree_nodes.Id) = .initFill(null);
     var count = 0;
-    for (std.enums.values(combat.Weapon)) |weapon| {
+    for (std.enums.values(fight_combat.Weapon)) |weapon| {
         const name = @tagName(weapon);
-        if (!@hasField(nodes.Id, name ++ "_rule")) continue;
-        out.set(weapon, .{ @field(nodes.Id, name ++ "_rule"), @field(nodes.Id, name ++ "_art") });
+        if (!@hasField(skilltree_nodes.Id, name ++ "_rule")) continue;
+        out.set(
+            weapon,
+            .{ @field(skilltree_nodes.Id, name ++ "_rule"), @field(skilltree_nodes.Id, name ++
+                "_art") },
+        );
         count += 1;
     }
-    for (std.enums.values(nodes.Id)) |node| {
-        if (nodes.info(node).unlocks == .class_rule) count -= 1;
+    for (std.enums.values(skilltree_nodes.Id)) |node| {
+        if (skilltree_nodes.info(node).unlocks == .class_rule) count -= 1;
     }
     if (count != 0) @compileError("a <name>_rule node whose name is no weapon");
     break :blk out;
@@ -134,35 +138,35 @@ pub const twigs = blk: {
 
 /// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with
 /// its second; a weapon without a twig stays 1
-pub fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
+pub fn blade_level(self: *const Skilltree, class: fight_combat.Weapon) u2 {
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
 
 /// own the class's twig up to that blade level, none past it (tests and ctl level)
-/// the levels a weapon has over its first: each a tenth more damage (combat.leveled), a look
-pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
+/// the levels a weapon has over its first: each a tenth more damage (fight_combat.leveled), a look
+pub fn blade_gain(self: *const Skilltree, weapon: fight_combat.Weapon) u2 {
     return self.blade_level(weapon) - 1;
 }
 
-pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
+pub fn set_blade_level(self: *Skilltree, class: fight_combat.Weapon, blade: u2) void {
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);
 }
 
-pub fn has_class_rule(self: *const Skilltree, class: combat.Weapon) bool {
+pub fn has_class_rule(self: *const Skilltree, class: fight_combat.Weapon) bool {
     const twig = twigs.get(class) orelse return false;
     return self.owned.contains(twig[0]);
 }
 
-pub fn has_class_art(self: *const Skilltree, class: combat.Weapon) bool {
+pub fn has_class_art(self: *const Skilltree, class: fight_combat.Weapon) bool {
     const twig = twigs.get(class) orelse return false;
     return self.owned.contains(twig[1]);
 }
 
-fn reaches(owned: Owned, node: nodes.Id) bool {
-    const about = nodes.info(node);
+fn reaches(owned: Owned, node: skilltree_nodes.Id) bool {
+    const about = skilltree_nodes.info(node);
     const parent = about.parent orelse return true;
     const by_alt = if (about.alt) |alt| owned.contains(alt) else false;
     return owned.contains(parent) or by_alt;
@@ -218,16 +222,16 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
     for (0..3) |_| skilltree.add_heart_piece();
-    try t.expectEqual(health.start_health, skilltree.max_health);
+    try t.expectEqual(player_health.start_health, skilltree.max_health);
     skilltree.add_heart_piece();
-    try t.expectEqual(health.start_health + fight_hp.heart, skilltree.max_health);
+    try t.expectEqual(player_health.start_health + fight_hp.heart, skilltree.max_health);
     try t.expectEqual(@as(u8, 0), skilltree.heart_pieces);
     for (0..40) |_| skilltree.add_heart_piece();
     try t.expectEqual(heart_cap, skilltree.max_health);
     for (0..3) |_| skilltree.add_vessel_piece();
-    try t.expectEqual(@as(u16, health.start_vessel), skilltree.vessel);
+    try t.expectEqual(@as(u16, player_health.start_vessel), skilltree.vessel);
     skilltree.add_vessel_piece();
-    try t.expectEqual(@as(u16, health.start_vessel + vessel_step), skilltree.vessel);
+    try t.expectEqual(@as(u16, player_health.start_vessel + vessel_step), skilltree.vessel);
     for (0..60) |_| skilltree.add_vessel_piece();
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
 }
@@ -238,31 +242,37 @@ test "the development start holds every upgrade item" {
     try t.expectEqual(@as(u16, world_enhancers), skilltree.enhancers);
     try t.expectEqual(heart_cap, skilltree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
-    try t.expectEqual(@as(usize, std.enums.values(nodes.Tool).len), skilltree.tools.count());
+    try t.expectEqual(
+        @as(usize, std.enums.values(skilltree_nodes.Tool).len),
+        skilltree.tools.count(),
+    );
 }
 
 test "the world's count buys the whole skill tree, parents first" {
     const t = std.testing;
-    try t.expect(nodes.total_cost <= world_enhancers);
+    try t.expect(skilltree_nodes.total_cost <= world_enhancers);
     var skilltree: Skilltree = .{ .enhancers = world_enhancers };
-    for (std.enums.values(nodes.Id)) |node| {
+    for (std.enums.values(skilltree_nodes.Id)) |node| {
         try t.expect(reaches(skilltree.owned, node));
         try t.expectEqual(Buy.bought, skilltree.buy(node));
     }
-    try t.expectEqual(@as(usize, std.enums.values(nodes.Id).len), skilltree.owned.count());
-    try t.expectEqual(@as(u16, world_enhancers - nodes.total_cost), skilltree.enhancers);
+    try t.expectEqual(
+        @as(usize, std.enums.values(skilltree_nodes.Id).len),
+        skilltree.owned.count(),
+    );
+    try t.expectEqual(@as(u16, world_enhancers - skilltree_nodes.total_cost), skilltree.enhancers);
     try t.expectEqual(@as(u3, 5), skilltree.level(.punch));
 }
 
 test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
     const t = std.testing;
     var blade: usize = 0;
-    for (std.enums.values(nodes.Id)) |node| {
-        const i = nodes.info(node);
+    for (std.enums.values(skilltree_nodes.Id)) |node| {
+        const i = skilltree_nodes.info(node);
         blade += @intFromBool(i.branch == .blade);
         switch (i.unlocks) {
-            .level => |l| if (l.at > nodes.base_level.get(l.track) + 1) {
-                const p = nodes.info(i.parent.?);
+            .level => |l| if (l.at > skilltree_nodes.base_level.get(l.track) + 1) {
+                const p = skilltree_nodes.info(i.parent.?);
                 try t.expectEqual(l.track, p.unlocks.level.track);
                 try t.expectEqual(l.at - 1, p.unlocks.level.at);
             },
@@ -270,14 +280,14 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
         }
     }
     try t.expectEqual(@as(usize, 21), blade);
-    try t.expectEqual(@as(u32, 102), nodes.total_cost);
-    try t.expectEqual(@as(usize, 61), std.enums.values(nodes.Id).len);
+    try t.expectEqual(@as(u32, 102), skilltree_nodes.total_cost);
+    try t.expectEqual(@as(usize, 61), std.enums.values(skilltree_nodes.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {
-    for (std.enums.values(nodes.Id)) |node| {
-        const s = spots.spots.get(node);
-        try std.testing.expect(s.x < art_sheet.menu.w * 8 and s.y < art_sheet.menu.h);
+    for (std.enums.values(skilltree_nodes.Id)) |node| {
+        const s = skilltree_spots.spots.get(node);
+        try std.testing.expect(s.x < art_base_sheet.menu.w * 8 and s.y < art_base_sheet.menu.h);
         try std.testing.expect(s.twig.len >= 2);
         const end = s.twig[s.twig.len - 1];
         try std.testing.expectEqual([2]u16{ s.x, s.y }, end);
@@ -285,7 +295,7 @@ test "every node has a spot inside the atlas, on its twig's end" {
 }
 
 test {
-    _ = spots;
+    _ = skilltree_spots;
     _ = @import("ui/SkilltreeMenu.zig");
     _ = @import("ui/skilltree_words.zig");
 }

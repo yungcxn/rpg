@@ -32,7 +32,7 @@ const ItemsUses = @import("../items/Uses.zig");
 const recipes = @import("recipes");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
-const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_panning = @import("engine:audio/panning.zig");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
 
 const Scene = @This();
@@ -100,7 +100,7 @@ pub fn hit_cue(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8) 
 fn cue_off(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8, off: i8) void {
     const summed = @as(i16, pan) + scene.body_pan(kit_cue.pan);
     const panned: i8 =
-        @intCast(std.math.clamp(summed, -engine_audio_pan.side, engine_audio_pan.side));
+        @intCast(std.math.clamp(summed, -engine_audio_panning.side, engine_audio_panning.side));
     const pitch: i8 = @intCast(std.math.clamp(@as(i16, kit_cue.pitch) + off, -127, 127));
     if (kit_cue.gain > 0) scene.put(kit_cue.own orelse base, kit_cue.gain, panned, pitch);
     if (kit_cue.layer) |layer| scene.put(layer, EngineAudioMixer.full, panned, off);

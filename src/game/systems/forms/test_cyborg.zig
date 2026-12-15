@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const player_health = @import("../../player/health.zig");
-const forms_cyborg = @import("cyborg.zig");
+const cyborg = @import("cyborg.zig");
 const Game = @import("../../Game.zig");
 const ui_hint = @import("../../ui/hint.zig");
 const test_util = @import("../test_util.zig");
@@ -20,7 +20,7 @@ test "the cyborg dash leaves no line while it runs and rings the ground where it
         try t.expectEqual(@as(usize, 0), game.parts.count(.trail));
         game.step(.empty);
     }
-    try t.expect(game.parts.count(.trail) >= forms_cyborg.ring_count);
+    try t.expect(game.parts.count(.trail) >= cyborg.ring_count);
 }
 
 test "the cyborg dash: the jet and its servo at the start, the small landing once at the end" {
@@ -76,15 +76,15 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
 
 test "the skill tree's arm levels reach the cyborg only for arms already drawn" {
     const t = std.testing;
-    const cyborg = @import("../../fight/forms/cyborg.zig");
+    const fight_forms_cyborg = @import("../../fight/forms/cyborg.zig");
     var game = Game.init();
     game.player.form = .cyborg;
     game.step(.empty);
-    for (std.enums.values(cyborg.Arm)) |arm| {
+    for (std.enums.values(fight_forms_cyborg.Arm)) |arm| {
         const level = game.player.arms.levels.get(arm);
-        try t.expect(forms_cyborg.drawn.contains(arm) == (level > 0));
+        try t.expect(cyborg.drawn.contains(arm) == (level > 0));
     }
-    try t.expectEqual(forms_cyborg.drawn.count() > 0, game.player.armed());
+    try t.expectEqual(cyborg.drawn.count() > 0, game.player.armed());
     if (!game.player.armed()) {
         game.step(test_util.press(.attack));
         try t.expect(game.player.mode != .attack and game.player.arms.charge == 0);

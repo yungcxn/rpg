@@ -2,15 +2,15 @@
 // kb/design/weapons.txt
 
 const std = @import("std");
-const combat = @import("../../fight/combat.zig");
-const Mobs = @import("../../entities/Mobs.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const EntitiesMobs = @import("../../entities/Mobs.zig");
 const Scene = @import("../Scene.zig");
-const particles = @import("../fx/particles.zig");
+const fx_particles = @import("../fx/particles.zig");
 const Knocks = @import("Knocks.zig");
-const Status = @import("../../entities/Status.zig");
-const player_sounds = @import("../audio/player_sounds.zig");
+const EntitiesStatus = @import("../../entities/Status.zig");
+const audio_player_sounds = @import("../audio/player_sounds.zig");
 const Wellchain = @import("Wellchain.zig");
-const reach = @import("../../fight/weapons/reach.zig");
+const fight_weapons_reach = @import("../../fight/weapons/reach.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const recipes = @import("recipes");
@@ -18,7 +18,7 @@ const recipes = @import("recipes");
 const Reach = @This();
 
 // the light mobs the rake has caught this round
-caught: Mobs.Set = .empty,
+caught: EntitiesMobs.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
@@ -28,7 +28,7 @@ pub fn blade(self: *Reach, scene: Scene, box: ?[4]f32) ?[4]f32 {
     if (no_rake) return box;
     const passed = player.mode_ticks - player.spec().windup;
     if (passed == 0) self.caught = .empty;
-    const radius = reach.rake_reach[scene.skilltree.blade_gain(.reach)];
+    const radius = fight_weapons_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
     const mid = player.feet_middle();
     var low = mid;
     var high = mid;
@@ -44,7 +44,7 @@ pub fn blade(self: *Reach, scene: Scene, box: ?[4]f32) ?[4]f32 {
 fn rake_angle(scene: Scene, passed: u32) f32 {
     const active: f32 = @floatFromInt(scene.player.spec().active);
     const share = @as(f32, @floatFromInt(passed)) / active;
-    return scene.player.dir.angle() + std.math.tau * reach.rake_rounds * share;
+    return scene.player.dir.angle() + std.math.tau * fight_weapons_reach.rake_rounds * share;
 }
 
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
@@ -116,7 +116,7 @@ fn stacks(scene: Scene) u3 {
 /// mob i draws the others onto it: `n` stacks, dropping one every stack's time
 fn draw_onto(scene: Scene, i: usize, count: u3) void {
     if (!scene.mobs.alive(i)) return;
-    const each = Status.rules.get(.annoying).ticks;
+    const each = EntitiesStatus.rules.get(.annoying).ticks;
     for (1..@as(usize, count) + 1) |k| {
         scene.statuses.add(.mob(i), .annoying, each * @as(u16, @intCast(k)), count);
     }
@@ -125,10 +125,10 @@ fn draw_onto(scene: Scene, i: usize, count: u3) void {
 // thrown straight back until its near side stands at the point's end
 fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
     const way = scene.player.dir.ahead();
-    const want = scene.player.spec().reach - reach.bay_short;
+    const want = scene.player.spec().reach - fight_weapons_reach.bay_short;
     const gap = want - Wellchain.out_to(scene, scene.mobs.body_of(i));
     if (gap <= 0) return;
-    knocks.hurl(scene, i, way, Mobs.push_for(gap), harm_of(scene));
+    knocks.hurl(scene, i, way, EntitiesMobs.push_for(gap), harm_of(scene));
 }
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
@@ -139,14 +139,14 @@ fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
     const middle = scene.mobs.middle(i);
     const across = ahead[0] * (middle[1] - feet[1]) - ahead[1] * (middle[0] - feet[0]);
     const side: f32 = if (across >= 0) 1 else -1;
-    const lean = reach.aside_ahead;
+    const lean = fight_weapons_reach.aside_ahead;
     const way = @Vector(2, f32){
         -ahead[1] * side + ahead[0] * lean,
         ahead[0] * side + ahead[1] * lean,
     };
     const len = @sqrt(1 + lean * lean);
     const unit = @Vector(2, f32){ way[0] / len, way[1] / len };
-    knocks.hurl(scene, i, unit, reach.aside_knock, harm_of(scene));
+    knocks.hurl(scene, i, unit, fight_weapons_reach.aside_knock, harm_of(scene));
     if (scene.skilltree.has_class_art(.reach)) draw_onto(scene, i, 1);
 }
 
@@ -175,9 +175,9 @@ pub fn step(self: *Reach, scene: Scene) void {
 
     const hop = spec.hopped(player.mode_ticks) orelse return;
     if (hop == 0) scene.sounds.insert(.reach_hop);
-    if (hop + 1 == combat.back_hop_ticks) land(scene);
+    if (hop + 1 == fight_combat.back_hop_ticks) land(scene);
     // a leap's even pace through the air under the lift's arc (Player.hop_lift)
-    const stride = spec.niche.back_hop / combat.back_hop_ticks;
+    const stride = spec.niche.back_hop / fight_combat.back_hop_ticks;
     const ahead = player.dir.ahead();
     player.move_by(.{ -ahead[0] * stride, -ahead[1] * stride }, scene.solid);
 }
@@ -186,7 +186,7 @@ pub fn step(self: *Reach, scene: Scene) void {
 fn heavy_ahead(scene: Scene) bool {
     const feet = scene.player.feet();
     const ahead = scene.player.dir.ahead();
-    const gap = reach.bump_px;
+    const gap = fight_weapons_reach.bump_px;
     const box = [4]f32{
         feet[0] + @min(0, ahead[0] * gap),
         feet[1] + @min(0, ahead[1] * gap),
@@ -203,9 +203,9 @@ fn heavy_ahead(scene: Scene) bool {
 
 // both feet come down together out of the hop, a puff of dust round them
 fn land(scene: Scene) void {
-    player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
+    audio_player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
     scene.sounds.insert(.reach_land);
-    particles.kick_up_ground(
+    fx_particles.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         scene.player.feet_middle(),
@@ -229,8 +229,8 @@ const round_pitch = 6;
 
 fn rake(self: *Reach, scene: Scene, passed: u32) void {
     const into = passed - 1;
-    if (into > 0 and into % reach.rake_round == 0) {
-        const round: i8 = @intCast(into / reach.rake_round);
+    if (into > 0 and into % fight_weapons_reach.rake_round == 0) {
+        const round: i8 = @intCast(into / fight_weapons_reach.rake_round);
         scene.sounds.put(.reach_rake, EngineAudioMixer.full, 0, round * round_pitch);
     }
     const angle = rake_angle(scene, passed);
@@ -238,9 +238,9 @@ fn rake(self: *Reach, scene: Scene, passed: u32) void {
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
     // the ground torn up where the point passes, the ring as wide as the blade level strikes
-    const wide = reach.rake_reach[scene.skilltree.blade_gain(.reach)];
+    const wide = fight_weapons_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
     const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
-    particles.kick_up_ground(
+    fx_particles.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         tip,
@@ -252,9 +252,9 @@ fn rake(self: *Reach, scene: Scene, passed: u32) void {
     var place: u8 = 0;
     while (left.next()) |i| {
         if (!mobs.alive(i)) continue;
-        const across = (@as(f32, @floatFromInt(place % 3)) - 1) * reach.heap_across;
+        const across = (@as(f32, @floatFromInt(place % 3)) - 1) * fight_weapons_reach.heap_across;
         const row: f32 = @floatFromInt(place / 3);
-        const deep = reach.heap_px + row * reach.heap_behind;
+        const deep = fight_weapons_reach.heap_px + row * fight_weapons_reach.heap_behind;
         place += 1;
         const to = @Vector(2, f32){
             feet[0] + out[0] * deep - out[1] * across,

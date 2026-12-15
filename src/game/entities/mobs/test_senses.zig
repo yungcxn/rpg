@@ -3,13 +3,13 @@
 const std = @import("std");
 const t = std.testing;
 const Mobs = @import("../Mobs.zig");
-const Clouds = @import("../../world/Clouds.zig");
-const grid = @import("../../world/grid.zig");
+const WorldClouds = @import("../../world/Clouds.zig");
+const world_grid = @import("../../world/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 
 const home = @Vector(2, f32){ 400, 400 };
-const open_ground: grid.Tiles.Solid = @splat(false);
+const open_ground: world_grid.Tiles.Solid = @splat(false);
 
 fn lone(kind: types.Kind) Mobs {
     return Mobs.init(&.{home}, &.{kind});
@@ -19,8 +19,8 @@ fn lone(kind: types.Kind) Mobs {
 fn patrol_once(
     kind: types.Kind,
     dx: f32,
-    own: Clouds.Air,
-    target: Clouds.Air,
+    own: WorldClouds.Air,
+    target: WorldClouds.Air,
 ) struct {
     state: types.State,
     event: ?types.Event,
@@ -33,8 +33,8 @@ fn patrol_once(
     return .{ .state = mobs.state[0], .event = event };
 }
 
-const smoked: Clouds.Air = .{ .smoked = true };
-const tracked: Clouds.Air = .{ .tracked = true };
+const smoked: WorldClouds.Air = .{ .smoked = true };
+const tracked: WorldClouds.Air = .{ .tracked = true };
 
 test "smoke round either body halves the spot range, past it the mob stays on patrol" {
     for ([_]types.Kind{ .grazer, .crab, .kite, .pigeonhole }) |kind| {
@@ -96,11 +96,11 @@ fn lock_miss(chaff: u4, ticks: u32) f32 {
 
 test "chaff scatters a counting tripod's lock round the target; clear air holds it on" {
     try t.expectEqual(@as(f32, 0), lock_miss(0, 60));
-    try t.expectEqual(@as(f32, 0), lock_miss(Clouds.chaffed_at - 1, 60));
-    const thick = lock_miss(Clouds.most, 60);
+    try t.expectEqual(@as(f32, 0), lock_miss(WorldClouds.chaffed_at - 1, 60));
+    const thick = lock_miss(WorldClouds.most, 60);
     try t.expect(thick > 8);
-    try t.expect(thick <= Clouds.most * 2 * 2);
+    try t.expect(thick <= WorldClouds.most * 2 * 2);
     var mobs = lone(.grazer);
-    mobs.air[0] = .{ .chaff = Clouds.most };
+    mobs.air[0] = .{ .chaff = WorldClouds.most };
     try t.expect(!mobs.chaffed(0));
 }

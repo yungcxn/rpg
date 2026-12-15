@@ -7,7 +7,7 @@ const art_onlooker = @import("../../art/onlooker.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
-const interact = @import("../../systems/world/interact.zig");
+const systems_world_interact = @import("../../systems/world/interact.zig");
 const player_look = @import("../../player/look.zig");
 const Player = @import("../../Player.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
@@ -34,7 +34,7 @@ pub fn add_princess(
     const faces = if (looker.turned(seen_stance)) to_player.opposite() else to_player;
     sorted.add(engine_sheet_cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2));
 
-    if (!talk_open and interact.can_talk(player)) {
+    if (!talk_open and systems_world_interact.can_talk(player)) {
         sorted.add(engine_sheet_cell.sprite(x, y + bubble_dy, art_hud.talk_bubble, 1, 1));
     }
 }

@@ -1,7 +1,7 @@
 //! plates, bands, tabs and rules: the pieces windows are built from
-const text = @import("../../ui/text.zig");
-const measure = @import("../../art/base/measure.zig");
-const motion = @import("../../ui/motion.zig");
+const ui_text = @import("../../ui/text.zig");
+const art_base_measure = @import("../../art/base/measure.zig");
+const ui_motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
@@ -13,10 +13,15 @@ pub const rim: Rims = blk: {
     const plate_art = art_hud.plate;
     const mid = engine_shaders_layout.tile_px / 2;
     const left =
-        measure.flat_rect(.sheet, plate_art.middle[0][0], engine_shaders_layout.tile_px - 1, mid);
-    const right = measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
-    const top = measure.flat_rect(.sheet, plate_art.top[0], mid - 1, mid - 3);
-    const bottom = measure.flat_rect(.sheet, plate_art.bottom[0], mid, mid);
+        art_base_measure.flat_rect(
+            .sheet,
+            plate_art.middle[0][0],
+            engine_shaders_layout.tile_px - 1,
+            mid,
+        );
+    const right = art_base_measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
+    const top = art_base_measure.flat_rect(.sheet, plate_art.top[0], mid - 1, mid - 3);
+    const bottom = art_base_measure.flat_rect(.sheet, plate_art.bottom[0], mid, mid);
     break :blk .{
         .left = left.x,
         .top = top.y,
@@ -25,7 +30,7 @@ pub const rim: Rims = blk: {
     };
 };
 
-pub fn inner(size: motion.Size) text.layout.Space {
+pub fn inner(size: ui_motion.Size) ui_text.layout.Space {
     return .{
         .w = @intCast(size.w - rim.left - rim.right),
         .h = @intCast(size.h - rim.top - rim.bottom),
@@ -52,8 +57,8 @@ pub const Placed = struct { x: f32, y: f32, n: usize };
 
 pub fn window(
     out: []engine_shaders_layout.Sprite,
-    window_motion: motion.Window,
-    full: motion.Size,
+    window_motion: ui_motion.Window,
+    full: ui_motion.Size,
     view: [2]f32,
     mid: f32,
 ) Placed {
@@ -70,7 +75,7 @@ pub fn draw(
     out: []engine_shaders_layout.Sprite,
     x: f32,
     y: f32,
-    size: motion.Size,
+    size: ui_motion.Size,
     glint: bool,
 ) usize {
     const plate_art = art_hud.plate;
@@ -155,7 +160,7 @@ pub fn tab(
     label: []const u8,
     person: bool,
 ) usize {
-    const label_px = text.layout.line_px_from(label, if (person) .plain else .bold);
+    const label_px = ui_text.layout.line_px_from(label, if (person) .plain else .bold);
     const width = label_px + 2 * tab_pad;
     const cells = if (person) art_hud.plate.tab_red else art_hud.plate.tab;
     var n = strip(out, cells, x + tab_dx, y - tab_rise, width);

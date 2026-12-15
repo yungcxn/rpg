@@ -11,6 +11,6 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.arena.allocator();
     const argv = try init.minimal.args.toSlice(gpa);
     if (argv.len != 2) return error.Usage;
-    const built: sim.overworld_types.Overworld = try sim.map.build(gpa);
+    const built: sim.overworld_types.Overworld = try sim.overworld_map.build(gpa);
     try blob.bake(gpa, init.io, argv[1], built);
 }

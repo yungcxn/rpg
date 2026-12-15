@@ -1,9 +1,9 @@
 //! what each item is: a comptime table, the ring of each strain, the scroll of each weapon
 
 const std = @import("std");
-const combat = @import("../fight/combat.zig");
+const fight_combat = @import("../fight/combat.zig");
 const fight_classes = @import("../fight/classes.zig");
-const nodes = @import("../skilltree/nodes.zig");
+const skilltree_nodes = @import("../skilltree/nodes.zig");
 
 const items = @import("../items.zig");
 const art_props = @import("../art/props.zig");
@@ -17,7 +17,7 @@ pub const Hand = enum { none, left, right };
 
 // a ring worn in the active left quickslot: the skill tree branch it opens and the form it allows
 // (none: the form does not exist in play yet, the morph key says so)
-pub const Ring = struct { strain: nodes.Form, form: ?fight_forms.Id };
+pub const Ring = struct { strain: skilltree_nodes.Form, form: ?fight_forms.Id };
 
 pub const Light = struct { radius: f32, color: u32 };
 
@@ -37,7 +37,7 @@ pub const Info = struct {
     hand: Hand = .none,
     ring: ?Ring = null,
     // the weapon class a scroll is in the right hand
-    scroll: ?combat.Weapon = null,
+    scroll: ?fight_combat.Weapon = null,
     effect: Effect = .none,
 };
 
@@ -107,7 +107,7 @@ fn ring(icon: u32, ring_info: Ring) Info {
     return .{ .icon = icon, .kind = .key, .hand = .left, .ring = ring_info };
 }
 
-fn scroll(weapon: combat.Weapon) Info {
+fn scroll(weapon: fight_combat.Weapon) Info {
     const items_art = art_props.items;
     const icon = if (weapon == .thunder) items_art.thunder_scroll else items_art.fire_scroll;
     return .{
@@ -121,28 +121,29 @@ fn scroll(weapon: combat.Weapon) Info {
 // the ring item of a tree strain
 /// the ring of each strain, from the items' table (every strain has one: the build fails
 /// otherwise)
-pub fn ring_of(strain: nodes.Form) items.Id {
+pub fn ring_of(strain: skilltree_nodes.Form) items.Id {
     return rings.get(strain);
 }
 
 const rings = blk: {
-    var by_strain: std.EnumArray(nodes.Form, items.Id) = .initUndefined();
-    var seen: std.EnumSet(nodes.Form) = .empty;
+    var by_strain: std.EnumArray(skilltree_nodes.Form, items.Id) = .initUndefined();
+    var seen: std.EnumSet(skilltree_nodes.Form) = .empty;
     for (std.enums.values(items.Id)) |item| if (table.get(item).ring) |ring_info| {
         by_strain.set(ring_info.strain, item);
         seen.insert(ring_info.strain);
     };
-    if (seen.count() != std.enums.values(nodes.Form).len) @compileError("a strain without a ring");
+    const strains = std.enums.values(skilltree_nodes.Form).len;
+    if (seen.count() != strains) @compileError("a strain without a ring");
     break :blk by_strain;
 };
 
 /// the scroll item of a scroll weapon, null for every other weapon
-pub fn scroll_of(weapon: combat.Weapon) ?items.Id {
+pub fn scroll_of(weapon: fight_combat.Weapon) ?items.Id {
     return scrolls.get(weapon);
 }
 
 const scrolls = blk: {
-    var by_weapon: std.EnumArray(combat.Weapon, ?items.Id) = .initFill(null);
+    var by_weapon: std.EnumArray(fight_combat.Weapon, ?items.Id) = .initFill(null);
     for (std.enums.values(items.Id)) |item| {
         if (table.get(item).scroll) |weapon| by_weapon.set(weapon, item);
     }

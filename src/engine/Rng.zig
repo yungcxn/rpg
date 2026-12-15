@@ -1,6 +1,6 @@
 //! random numbers: the xorshift32 sequence and the stateless hash rolls of a tick and a salt
 
-const layout = @import("engine:shaders/layout.zig");
+const shaders_layout = @import("engine:shaders/layout.zig");
 const shaders_hash = @import("engine:shaders/hash.zig");
 const Rng = @This();
 
@@ -29,11 +29,11 @@ pub fn hash(v0: u32, salt: u32) u32 {
 }
 
 pub fn chance(tick: u32, salt: u32, every_seconds: u32) bool {
-    return mix(tick, salt) % (every_seconds * layout.ticks_per_second) == 0;
+    return mix(tick, salt) % (every_seconds * shaders_layout.ticks_per_second) == 0;
 }
 
 pub fn poisson(tick: u32, salt: u32, per_minute: f32) bool {
-    const per_tick = per_minute / (60 * layout.ticks_per_second);
+    const per_tick = per_minute / (60 * shaders_layout.ticks_per_second);
     return @as(f32, @floatFromInt(hash(tick, salt))) < per_tick * 4294967296.0;
 }
 

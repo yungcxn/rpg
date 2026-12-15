@@ -90,6 +90,7 @@ test "balance: the classes off the band and off the reach rule are the known one
 
 // what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker
 fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
-    const shears = @import("weapons/shears.zig");
-    return if (weapon == .shears and shears.snips(move)) damage + shears.second(damage) else damage;
+    const weapons_shears = @import("weapons/shears.zig");
+    return if (weapon == .shears and weapons_shears.snips(move)) damage +
+        weapons_shears.second(damage) else damage;
 }

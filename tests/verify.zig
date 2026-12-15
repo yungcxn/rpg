@@ -37,8 +37,8 @@ fn finite_xy(point: [2]f32) Error!void {
 
 fn map_px() [2]f32 {
     return .{
-        sim.grid.w * engine_shaders_layout.tile_px,
-        sim.grid.h * engine_shaders_layout.tile_px,
+        sim.world_grid.w * engine_shaders_layout.tile_px,
+        sim.world_grid.h * engine_shaders_layout.tile_px,
     };
 }
 
@@ -53,7 +53,7 @@ fn inside(box: [4]f32) bool {
 
 pub fn feet_clear(game: *const sim.Game) Error!void {
     if (game.player.ledge_hop != null) return;
-    if (sim.grid.Tiles.first_solid_in(&game.solid, game.player.feet())) |t| {
+    if (sim.world_grid.Tiles.first_solid_in(&game.solid, game.player.feet())) |t| {
         std.log.err("tick {d}: feet {any} overlap solid tile {d},{d}", .{
             game.tick, game.player.feet(), t[0], t[1],
         });
@@ -86,7 +86,7 @@ pub fn bag(game: *const sim.Game) Error!void {
     try bag_of(&game.inventory);
 }
 
-fn bag_of(inv: *const sim.Inventory) Error!void {
+fn bag_of(inv: *const sim.PlayerInventory) Error!void {
     if (!inv.sound()) return error.BadBag;
 }
 
@@ -102,7 +102,7 @@ pub fn mobs(game: *const sim.Game) Error!void {
         if (table.hp[i] > table.row(i).hp) return error.OutOfRange;
         if (table.poise[i] == 0 or table.poise[i] > whole) return error.OutOfRange;
         if ((table.poise[i] < whole) != (table.poise_rest[i] > 0)) return error.OutOfRange;
-        if (sim.grid.Tiles.first_solid_in(&game.solid, table.base_of(i)) != null) {
+        if (sim.world_grid.Tiles.first_solid_in(&game.solid, table.base_of(i)) != null) {
             return error.FeetInSolid;
         }
     }
@@ -113,7 +113,7 @@ pub fn lights(game: *const sim.Game) Error!void {
     const view = [2]f32{ 320, 180 };
     const focus = sim.view_camera.focus(&game.player, .{});
     const cam = [2]f32{ focus[0] - view[0] / 2, focus[1] - view[1] / 2 };
-    for (sim.lights.lights(&buf, game, .{}, cam, view)) |light| {
+    for (sim.view_world_lights.lights(&buf, game, .{}, cam, view)) |light| {
         const all_finite = std.math.isFinite(light.x) and std.math.isFinite(light.y) and
             std.math.isFinite(light.height) and std.math.isFinite(light.radius);
         const ok = all_finite and light.radius > 0;
@@ -136,17 +136,17 @@ test "a mob pushed into a wall is caught" {
     try std.testing.expect(game.mobs.n > 0);
     var wall: usize = 0;
     for (game.solid, 0..) |solid, i| {
-        const x = i % sim.grid.w;
-        const y = i / sim.grid.w;
-        if (solid and x > 2 and y > 2 and x + 3 < sim.grid.w and y + 3 < sim.grid.h) {
+        const x = i % sim.world_grid.w;
+        const y = i / sim.world_grid.w;
+        if (solid and x > 2 and y > 2 and x + 3 < sim.world_grid.w and y + 3 < sim.world_grid.h) {
             wall = i;
             break;
         }
     }
     const tile: f32 = engine_shaders_layout.tile_px;
     const at = [2]f32{
-        @as(f32, @floatFromInt(wall % sim.grid.w)) * tile,
-        @as(f32, @floatFromInt(wall / sim.grid.w)) * tile,
+        @as(f32, @floatFromInt(wall % sim.world_grid.w)) * tile,
+        @as(f32, @floatFromInt(wall / sim.world_grid.w)) * tile,
     };
     const base = game.mobs.base_of(0);
     const pos = game.mobs.pos[0];

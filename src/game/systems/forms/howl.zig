@@ -1,6 +1,6 @@
 //! the wolf's howl: the ring, a hush, the shake, its cost in wolf time and a stagger near it
 const Scene = @import("../Scene.zig");
-const hits = @import("../fight/hits.zig");
+const fight_hits = @import("../fight/hits.zig");
 
 pub const cost = 5.0 * 60.0;
 const radius = 56.0;
@@ -11,7 +11,7 @@ pub fn cast(scene: Scene) void {
     scene.ring.start(mid, .howl);
     scene.sounds.insert(.howl);
     scene.hush.start(mid);
-    scene.juice.shake = hits.shake_ticks;
+    scene.juice.shake = fight_hits.shake_ticks;
     scene.vitals.wolf_time = @max(0, scene.vitals.wolf_time - cost);
     const radius_sq = radius * radius;
     for (0..scene.mobs.n) |i| {

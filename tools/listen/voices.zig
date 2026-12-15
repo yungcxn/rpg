@@ -11,30 +11,33 @@ const wav = @import("wav.zig");
 const read_ticks = engine_shaders_layout.ticks_per_second / 2;
 const max_pages = 8;
 
-const Demo = struct { name: []const u8, said: []const *const sim.dialogue.Speech };
+const Demo = struct { name: []const u8, said: []const *const sim.ui_dialogue.Speech };
 
-fn person(comptime pages: []const []const u8, row: *const sim.speakers.Row) sim.dialogue.Speech {
+fn person(
+    comptime pages: []const []const u8,
+    row: *const sim.ui_speakers.Row,
+) sim.ui_dialogue.Speech {
     return .{ .who = "Person", .voice = .person, .speaker = row, .pages = pages };
 }
 
-const low: sim.speakers.Row = blk: {
-    var r = sim.speakers.person;
+const low: sim.ui_speakers.Row = blk: {
+    var r = sim.ui_speakers.person;
     r.semis = -7;
     break :blk r;
 };
 const princess = person(
-    sim.dialogue.princess.pages ++ sim.dialogue.signs.values[1].pages,
-    &sim.speakers.person,
+    sim.ui_dialogue.princess.pages ++ sim.ui_dialogue.signs.values[1].pages,
+    &sim.ui_speakers.person,
 );
 const other = person(
-    sim.dialogue.signs.values[2].pages ++ sim.dialogue.signs.values[3].pages,
+    sim.ui_dialogue.signs.values[2].pages ++ sim.ui_dialogue.signs.values[3].pages,
     &low,
 );
 const demos = [_]Demo{
     .{ .name = "people", .said = &.{ &princess, &other } },
-    .{ .name = "sign", .said = &.{&sim.dialogue.signs.values[0]} },
-    .{ .name = "dish", .said = &.{&sim.dialogue.signs.values[3]} },
-    .{ .name = "mob", .said = &.{&sim.dialogue.vending_empty} },
+    .{ .name = "sign", .said = &.{&sim.ui_dialogue.signs.values[0]} },
+    .{ .name = "dish", .said = &.{&sim.ui_dialogue.signs.values[3]} },
+    .{ .name = "mob", .said = &.{&sim.ui_dialogue.vending_empty} },
 };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
@@ -64,7 +67,7 @@ const Result = struct { lufs: f32, voice_lufs: f32, sound: EngineDevMeter.Stretc
 const Page = struct { from: u64 = 0, to: u64 = 0, at: [256]u64 = @splat(0) };
 
 fn play(
-    said: []const *const sim.dialogue.Speech,
+    said: []const *const sim.ui_dialogue.Speech,
     pcm_out: *std.Io.Writer,
     typing: *std.Io.Writer,
 ) !Result {
@@ -86,7 +89,7 @@ fn play(
     var pages: [max_pages]Page = @splat(.{});
     var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
     var solo: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
-    var talk: ?sim.Talk = null;
+    var talk: ?sim.UiDialogueTalk = null;
     var tick: u64 = 0;
     var idle: u32 = 0;
     var gap: u32 = 0;
@@ -124,7 +127,7 @@ fn play(
             }
         }
         game.hear(&mixer);
-        var it = game.sounds.as_set().intersectWith(sim.speakers.sounds).iterator();
+        var it = game.sounds.as_set().intersectWith(sim.ui_speakers.sounds).iterator();
         while (it.next()) |s| {
             const fired = &game.sounds;
             alone.play(@backingInt(s), fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
@@ -149,7 +152,7 @@ fn play(
 
 fn json(
     writer: *std.Io.Writer,
-    said: []const *const sim.dialogue.Speech,
+    said: []const *const sim.ui_dialogue.Speech,
     pages: *const [max_pages]Page,
 ) !void {
     try writer.print("{{\"tps\":{d},\"pages\":[", .{engine_shaders_layout.ticks_per_second});
@@ -166,10 +169,10 @@ fn json(
             else => try writer.writeByte(char),
         };
         try writer.writeAll("\",\"style\":\"");
-        var s: sim.text.Style = .plain;
+        var s: sim.ui_text.Style = .plain;
         for (page) |char| {
-            if (sim.text.marker(char)) |mark| {
-                s = sim.text.layout.toggle(s, mark);
+            if (sim.ui_text.marker(char)) |mark| {
+                s = sim.ui_text.layout.toggle(s, mark);
                 continue;
             }
             try writer.writeByte(switch (s) {
@@ -181,7 +184,7 @@ fn json(
         try writer.writeAll("\",\"at\":[");
         var first = true;
         for (page, 0..) |char, i| {
-            if (sim.text.marker(char) != null) continue;
+            if (sim.ui_text.marker(char) != null) continue;
             if (!first) try writer.writeByte(',');
             first = false;
             try writer.print("{d}", .{p.at[i]});

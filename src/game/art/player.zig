@@ -6,8 +6,8 @@ const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const blade_room = @import("blade_room");
-const blade_pack = @import("base/blade_pack.zig");
-const art_sheet = @import("base/sheet.zig");
+const base_blade_pack = @import("base/blade_pack.zig");
+const base_sheet = @import("base/sheet.zig");
 
 pub const idle = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
     .down = .{ .tx = 57, .ty = 0, .frames = 2 },
@@ -217,8 +217,8 @@ pub const look: EngineSheetStrip.Look = .{
 };
 
 pub const sword = struct {
-    pub const frames = blade_pack.max_frames;
-    pub const Source = blade_pack.Source;
+    pub const frames = base_blade_pack.max_frames;
+    pub const Source = base_blade_pack.Source;
     pub const BladeLook = blade_room.Look;
     pub const looks = blade_room.looks;
     // per class its weapon's spec names (blade_pack.zig names); the wolf claws every arc
@@ -227,7 +227,7 @@ pub const sword = struct {
         "dreck",       "shears",        "reach", "boulderhead", "wellchain",
     };
     comptime {
-        std.debug.assert(weapons.len == blade_pack.weapons);
+        std.debug.assert(weapons.len == base_blade_pack.weapons);
     }
     // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
@@ -248,22 +248,22 @@ pub const sword = struct {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len + 1]Blocks = undefined;
         for (weapons, 0..) |weapon, i| out[i] = blocks_of(weapon);
-        out[weapons.len] = .initFill(blade_pack.source("claws/swing"));
+        out[weapons.len] = .initFill(base_blade_pack.source("claws/swing"));
         break :blk out;
     };
     // Glowy thrown: twelve turns of the blade about its middle, four a facing
     pub const thrown = blk: {
         @setEvalBranchQuota(10_000);
-        break :blk blade_pack.source("glowy/thrown");
+        break :blk base_blade_pack.source("glowy/thrown");
     };
     // the same turns flown fast: the tip's path trails it
     pub const thrown_fast = blk: {
         @setEvalBranchQuota(10_000);
-        break :blk blade_pack.source("glowy/thrown_fast");
+        break :blk base_blade_pack.source("glowy/thrown_fast");
     };
     pub const pounce = blk: {
         @setEvalBranchQuota(10_000);
-        break :blk blade_pack.source("claws/pounce");
+        break :blk base_blade_pack.source("claws/pounce");
     };
 
     // a class never shows the branch arcs it has no move for: those point at its nearest arc
@@ -314,11 +314,11 @@ pub const sword = struct {
     });
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
-        var out = Blocks.initFill(blade_pack.source(weapon ++ "/swing"));
+        var out = Blocks.initFill(base_blade_pack.source(weapon ++ "/swing"));
         for (std.enums.values(EngineSheetStrip.Arc)) |a| {
             const name = weapon ++ "/" ++ @tagName(a);
-            const own = blade_pack.has(name);
-            out.set(a, if (own) blade_pack.source(name) else out.get(nearest.get(a)));
+            const own = base_blade_pack.has(name);
+            out.set(a, if (own) base_blade_pack.source(name) else out.get(nearest.get(a)));
         }
         return out;
     }
@@ -336,7 +336,7 @@ pub const sword = struct {
         var out = std.enums.EnumArray(EngineSheetStrip.Arc, ?Source).initFill(null);
         for (std.enums.values(EngineSheetStrip.Arc)) |a| {
             const name = "shears/" ++ @tagName(a) ++ "_off";
-            if (blade_pack.has(name)) out.set(a, blade_pack.source(name));
+            if (base_blade_pack.has(name)) out.set(a, base_blade_pack.source(name));
         }
         break :blk out;
     };
@@ -358,7 +358,7 @@ pub const sword = struct {
         var out: [weapons.len]?Source = undefined;
         for (weapons, &out) |weapon, *w| {
             const name = weapon ++ "/whirl";
-            w.* = if (blade_pack.has(name)) blade_pack.source(name) else null;
+            w.* = if (base_blade_pack.has(name)) base_blade_pack.source(name) else null;
         }
         break :blk out;
     };
@@ -379,7 +379,7 @@ pub const sword = struct {
             set.* = .initFill(null);
             for (std.enums.values(EngineSheetStrip.Smear)) |m| {
                 const name = weapon ++ "/smear_" ++ @tagName(m);
-                if (blade_pack.has(name)) set.set(m, blade_pack.source(name));
+                if (base_blade_pack.has(name)) set.set(m, base_blade_pack.source(name));
             }
         }
         break :blk out;
@@ -396,10 +396,10 @@ pub const sword = struct {
     /// a look's hit frame f (tools/art/blade/looks.zig hit): its box and the box's offset in the
     /// hit cell
     pub fn hit(weapon: u4, blade_look: BladeLook, frame_index: usize) Shown {
-        return shown(blade_pack.hit(weapon, blade_look, frame_index));
+        return shown(base_blade_pack.hit(weapon, blade_look, frame_index));
     }
 
-    fn shown(box: blade_pack.Frame) Shown {
+    fn shown(box: base_blade_pack.Frame) Shown {
         return .{
             .cell = engine_sheet_cell.glowing(engine_sheet_cell.at(box.tx, box.ty)),
             .w = box.w,
@@ -440,7 +440,7 @@ pub const sword = struct {
             }
         }
 
-        const box = blade_pack.frame(source, blade_look, facing, frame_index);
+        const box = base_blade_pack.frame(source, blade_look, facing, frame_index);
         if (box.w == 0) return null;
         var drawn = shown(box);
         drawn.tip = .{ box.tip_x, box.tip_y };
@@ -473,7 +473,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
         for (std.enums.values(EngineSheetStrip.Dir)) |d| {
             const s = arcs.get(a).get(d);
             for (0..s.frames) |f| {
-                try std.testing.expect(art_sheet.block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
+                try std.testing.expect(base_sheet.block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
             }
         }
         for (0..3) |w| for (0..sword.looks) |blade_look| for (std.enums.values(
@@ -486,7 +486,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
                 const shown = sword.frame(b, null, @intCast(blade_look), d, @intCast(f)) orelse
                     if (bare) continue else return error.NoBlade;
                 const c: engine_shaders_layout.Cell = @bitCast(shown.cell);
-                try std.testing.expect(art_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
+                try std.testing.expect(base_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
             }
         };
     }

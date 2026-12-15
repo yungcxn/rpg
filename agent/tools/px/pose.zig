@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const bvh = @import("bvh.zig");
-const View = @import("bvh/View.zig");
-const strokes = @import("bvh/strokes.zig");
+const BvhView = @import("bvh/View.zig");
+const bvh_strokes = @import("bvh/strokes.zig");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const art = @import("art");
@@ -12,11 +12,11 @@ const pose_height = 29;
 
 const default_min_speed = 0.8;
 
-const pose_feet = [2]f64{ art.overlay.px / 2, art.overlay.feet };
+const pose_feet = [2]f64{ art.blade_overlay.px / 2, art.blade_overlay.feet };
 
 fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, motion: bvh.Motion, min: f64) !void {
     const hand = bvh.find(motion, "RightHand") orelse return error.Usage;
-    const found = try strokes.strokes(gpa, motion, hand, min);
+    const found = try bvh_strokes.strokes(gpa, motion, hand, min);
     try out.print("# from to peak frames fast speed(h/s) forward right up (h) turn(deg, +left)" ++
         " way, hips step dip (h)\n", .{});
     const ways = [3][2][]const u8{ .{ "in", "out" }, .{ "left", "right" }, .{ "down", "up" } };
@@ -41,20 +41,25 @@ fn pose(
     gpa: std.mem.Allocator,
     out: *std.Io.Writer,
     motion: bvh.Motion,
-    facing: View.Facing,
+    facing: BvhView.Facing,
     frames: []const usize,
     in_place: bool,
 ) !art.Grid {
     const last = frames[frames.len - 1];
-    const view = try View.of(gpa, motion, frames[0], last, facing, pose_height, pose_feet);
+    const view = try BvhView.of(gpa, motion, frames[0], last, facing, pose_height, pose_feet);
     try out.print("# source frames", .{});
     for (frames) |source_frame| try out.print(" {d}", .{source_frame});
     try out.print("\n", .{});
-    const cell = art.overlay.px;
+    const cell = art.blade_overlay.px;
     const strip = try art.Grid.init(gpa, cell * frames.len, cell);
     const frame = try art.Grid.init(gpa, cell, cell);
     const screen = try gpa.alloc([3]f64, motion.joints.len);
-    const colors: View.Colors = .{ .left = .blue, .right = .red, .center = .green, .hand = .snow };
+    const colors: BvhView.Colors = .{
+        .left = .blue,
+        .right = .red,
+        .center = .green,
+        .hand = .snow,
+    };
     const hand = bvh.find(motion, "RightHand");
     const elbow = bvh.find(motion, "RightForeArm");
     for (frames, 0..) |source_frame, k| {
@@ -62,7 +67,7 @@ fn pose(
         const at = if (in_place) view.anchored(pos[0]) else view;
         for (pos, screen) |joint, *dest| dest.* = at.project(joint);
         @memset(frame.px, 0);
-        try View.draw(gpa, frame, motion, screen, colors);
+        try BvhView.draw(gpa, frame, motion, screen, colors);
         strip.blit(frame, @intCast(k * cell), 0);
         if (hand != null and elbow != null) {
             const hand_pos = screen[hand.?];
@@ -96,7 +101,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         return print_strokes(arena, out, motion, min);
     }
     if (words.len < 4) return error.Usage;
-    const facing = std.meta.stringToEnum(View.Facing, words[1]) orelse return error.Usage;
+    const facing = std.meta.stringToEnum(BvhView.Facing, words[1]) orelse return error.Usage;
     var frames: std.ArrayList(usize) = .empty;
     const keys = std.mem.eql(u8, words[2], "keys");
     if (keys) {

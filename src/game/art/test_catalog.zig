@@ -4,13 +4,13 @@ const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const art = @import("art");
-const art_sheet = @import("base/sheet.zig");
+const base_sheet = @import("base/sheet.zig");
 const onlooker = @import("onlooker.zig");
 const dummy = @import("dummy.zig");
 const ground = @import("ground.zig");
 const props = @import("props.zig");
 
-const sheet_rows: u8 = @intCast(art_sheet.colors.h / engine_shaders_layout.tile_px);
+const sheet_rows: u8 = @intCast(base_sheet.colors.h / engine_shaders_layout.tile_px);
 
 const files = .{
     .{ "player", @import("player.zig") },
@@ -37,7 +37,7 @@ fn check_strip(path: []const u8, strip: EngineSheetStrip) !void {
     for (0..strip.frames) |f| {
         const tx = strip.tx + f * strip.w;
         const ty: usize = strip.ty;
-        if (art_sheet.block_drawn(tx, ty, strip.w, @min(strip.h, sheet_rows - ty))) continue;
+        if (base_sheet.block_drawn(tx, ty, strip.w, @min(strip.h, sheet_rows - ty))) continue;
         std.debug.print("{s}: frame {d} at {d},{d} is empty\n", .{ path, f, tx, ty });
         return error.EmptyFrame;
     }
@@ -78,7 +78,7 @@ fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void
     var grid = try art.Grid.init(gpa, w * tile_px, h * tile_px);
     defer gpa.free(grid.px);
     for (0..grid.h) |y| for (0..grid.w) |x| {
-        grid.px[y * grid.w + x] = art_sheet.pixel(tx * tile_px + x, ty * tile_px + y);
+        grid.px[y * grid.w + x] = base_sheet.pixel(tx * tile_px + x, ty * tile_px + y);
     };
     const mask = try gpa.alloc(bool, grid.px.len);
     defer gpa.free(mask);

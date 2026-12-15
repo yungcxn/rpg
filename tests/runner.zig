@@ -94,7 +94,7 @@ pub fn run_into(
     sink: ?Sink,
 ) !Outcome {
     var game = sim.Game.init_plain();
-    var control: sim.Control = .{};
+    var control: sim.DevControl = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);
     errdefer trace.deinit();
@@ -114,7 +114,7 @@ pub fn run_into(
     var line_no: usize = 0;
     while (lines.next()) |raw| {
         line_no += 1;
-        const line = sim.Control.script_command(raw) orelse continue;
+        const line = sim.DevControl.script_command(raw) orelse continue;
         if (scene_change(line)) try place.close(&places.writer);
         if (control.command(line, &game, view_of(&game), &reply_buf)) |reply| {
             if (std.mem.startsWith(u8, reply, "fail") or std.mem.startsWith(u8, reply, "err")) {
@@ -155,7 +155,7 @@ pub fn run_into(
             if (sink) |out_sink| if (out_sink.calls) |writer| for (game.calls.slice()) |call| {
                 const seconds =
                     @as(f32, @floatFromInt(game.tick)) / engine_shaders_layout.ticks_per_second;
-                const what = sim.ambience.call_name(call.call);
+                const what = sim.audio_ambience.call_name(call.call);
                 try writer.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
                 });
@@ -181,7 +181,7 @@ pub fn run_into(
 
 fn scene_change(line: []const u8) bool {
     var tokens = std.mem.tokenizeScalar(u8, line, ' ');
-    return sim.Control.changes_scene(tokens.next() orelse return false);
+    return sim.DevControl.changes_scene(tokens.next() orelse return false);
 }
 
 const Place = struct {
@@ -191,7 +191,7 @@ const Place = struct {
     feet: [4]f32 = @splat(0),
     name: []const u8 = "",
     hour: f32 = 0,
-    weather: sim.weather.Kind = .clear,
+    weather: sim.world_weather.Kind = .clear,
 
     fn add(self: *Place, game: *const sim.Game, out: []const i16) void {
         const feet = game.player.feet();
@@ -230,13 +230,13 @@ fn place_name(game: *const sim.Game) []const u8 {
 fn trace_line(
     writer: *std.Io.Writer,
     game: *const sim.Game,
-    control: *const sim.Control,
+    control: *const sim.DevControl,
     reply_buf: []u8,
 ) !void {
-    try writer.print("{s}\n", .{sim.Control.state(game, control, view_of(game), reply_buf)});
+    try writer.print("{s}\n", .{sim.DevControl.state(game, control, view_of(game), reply_buf)});
 }
 
-fn view_of(game: *const sim.Game) sim.Control.View {
+fn view_of(game: *const sim.Game) sim.DevControl.View {
     const focus = sim.view_camera.focus(&game.player, .{});
     return .{ .cam = sim.overworld.camera(focus, view), .size = view };
 }

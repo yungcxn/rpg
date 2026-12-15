@@ -4,7 +4,7 @@
 // form's own on the same tick; `own` stands in where the human has no sound that fits
 // (plans/forms.txt)
 const std = @import("std");
-const combat = @import("../fight/combat.zig");
+const fight_combat = @import("../fight/combat.zig");
 const recipes = @import("recipes");
 const world_ground = @import("../world/ground.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
@@ -33,7 +33,7 @@ pub const Kit = struct {
     roll: Cue = .{},
     hop: Cue = .{},
     // the swing a move starts with (the fighter's own sound)
-    strike: std.enums.EnumArray(combat.Move, Cue) = .initFill(.{}),
+    strike: std.enums.EnumArray(fight_combat.Move, Cue) = .initFill(.{}),
     // a pounce: the leap as the blade comes out, the landing as it goes in
     leap: ?Cue = null,
     landing: ?Cue = null,
@@ -100,7 +100,7 @@ pub const wolf: Kit = .{
     .roll = .{ .pitch = semis(-3), .gain = under_layer, .layer = .wolf_scrabble },
     .hop = .{ .pitch = semis(-5) },
     .strike = blk: {
-        var s: std.enums.EnumArray(combat.Move, Cue) = .initFill(.{});
+        var s: std.enums.EnumArray(fight_combat.Move, Cue) = .initFill(.{});
         const crouch: Cue = .{ .own = .wolf_growl, .gain = 160 };
         const maul: Cue = .{ .pitch = semis(-3), .gain = under_layer, .layer = .wolf_roar };
         s.set(.light1, .{ .pan = paw_side });
@@ -163,7 +163,7 @@ pub const leopard: Kit = blk: {
         .roll = .{ .gain = 0, .layer = .leo_bound },
         .hop = .{ .pitch = semitone_down, .gain = step_gain },
         .strike = strikes: {
-            var s: std.enums.EnumArray(combat.Move, Cue) = .initFill(kick);
+            var s: std.enums.EnumArray(fight_combat.Move, Cue) = .initFill(kick);
             s.set(.light1, jab);
             s.set(.light2, jab);
             s.set(.sprint_attack, jab);
@@ -188,7 +188,7 @@ fn paws(layer: recipes.Id) Cue {
 
 test "the leopard's steps stay under the human's and every strike has its own sound" {
     for (leopard.step.values) |cue| try std.testing.expect(cue.gain < EngineAudioMixer.full);
-    for (combat.lights) |move| try std.testing.expect(leopard.strike.get(move).layer != null);
+    for (fight_combat.lights) |move| try std.testing.expect(leopard.strike.get(move).layer != null);
     try std.testing.expect(leopard.strike.get(.light3).layer.? == .leo_kick);
     try std.testing.expect(leopard.strike.get(.light2).layer.? == .leo_jab);
 }

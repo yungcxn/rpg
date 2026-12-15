@@ -4,13 +4,13 @@ const std = @import("std");
 const fight_hp = @import("../../fight/hp.zig");
 const t = std.testing;
 const Game = @import("../../Game.zig");
-const bound = @import("../../player/bound.zig");
-const forms_leopard = @import("leopard.zig");
+const player_bound = @import("../../player/bound.zig");
+const leopard = @import("leopard.zig");
 const test_util = @import("../test_util.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
 
-fn leopard() Game {
+fn ring_worn() Game {
     var game = Game.init_plain();
     test_util.hold(&game, .animal_ring);
     game.step(test_util.press(.morph));
@@ -19,7 +19,7 @@ fn leopard() Game {
 }
 
 test "the animal-ring worn: the morph key changes into the leopard, a tap changes back" {
-    var game = leopard();
+    var game = ring_worn();
     try t.expectEqual(fight_forms.Id.leopard, game.player.form);
     game.step(.empty);
     game.step(test_util.press(.morph));
@@ -29,7 +29,7 @@ test "the animal-ring worn: the morph key changes into the leopard, a tap change
 }
 
 test "the roll on the world: the push, a thump on the first landing, the second push" {
-    var game = leopard();
+    var game = ring_worn();
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode == .roll and game.sounds.contains(.leo_bound));
     var thumped = false;
@@ -37,14 +37,14 @@ test "the roll on the world: the push, a thump on the first landing, the second 
     while (game.player.mode == .roll) {
         game.step(.empty);
         const ticks = game.player.mode_ticks;
-        if (ticks == bound.first_landing) thumped = game.sounds.contains(.leo_thump);
-        if (ticks == bound.turn_tick) pushed = game.sounds.contains(.leo_bound);
+        if (ticks == player_bound.first_landing) thumped = game.sounds.contains(.leo_thump);
+        if (ticks == player_bound.turn_tick) pushed = game.sounds.contains(.leo_bound);
     }
     try t.expect(thumped and pushed);
 }
 
 test "a jab plays the punch and draws no sword; a hit taken hisses" {
-    var game = leopard();
+    var game = ring_worn();
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode == .attack and game.sounds.contains(.leo_jab));
     game.hurt(fight_hp.half_heart, .{ game.player.pos[0] - 8, game.player.pos[1] });
@@ -52,13 +52,13 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
 }
 
 test "the eyes light only as the leopard, and only by night" {
-    var game = leopard();
+    var game = ring_worn();
     const sprite = player_look.sprite(&game.player);
-    const eyes = forms_leopard.light(&game.player, game.hour(), sprite) orelse return error.NoLight;
+    const eyes = leopard.light(&game.player, game.hour(), sprite) orelse return error.NoLight;
     try t.expect(eyes.radius > 0);
     var human_game = Game.init_plain();
     try t.expect(
-        forms_leopard.light(
+        leopard.light(
             &human_game.player,
             human_game.hour(),
             player_look.sprite(&human_game.player),

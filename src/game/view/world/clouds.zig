@@ -2,15 +2,15 @@
 
 const std = @import("std");
 const art_clouds = @import("../../art/clouds.zig");
-const Clouds = @import("../../world/Clouds.zig");
+const WorldClouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const Player = @import("../../Player.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
-const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
+const looks = std.EnumArray(WorldClouds.Kind, ?art_clouds.Look).init(.{
     .smoke = .{ .first = 0, .levels = 4, .tint = .snow },
     .dust = .{ .first = 4, .levels = 3, .tint = .sand },
     .mist = .{ .first = 0, .levels = 4, .tint = .sky },
@@ -24,7 +24,7 @@ const faint = 1.0;
 
 pub fn draw(
     out: []engine_shaders_layout.Sprite,
-    clouds: *const Clouds,
+    clouds: *const WorldClouds,
     player: *const Player,
     cam: [2]f32,
     view: [2]f32,
@@ -39,7 +39,7 @@ pub fn draw(
         while (x < cam[0] + view[0]) : (x += patch) {
             const mid = [2]f32{ x + patch / 2, y + patch / 2 };
             if (!clouds.any_near(mid)) continue;
-            for (std.enums.values(Clouds.Kind)) |kind| {
+            for (std.enums.values(WorldClouds.Kind)) |kind| {
                 const look = looks.get(kind) orelse continue;
                 if (kind == .musk and !wolf) continue;
                 const density = clouds.sample(kind, mid);
@@ -56,7 +56,10 @@ pub fn draw(
 }
 
 fn level_of(density: f32, levels: u8) u8 {
-    const level: u8 = @intFromFloat(@ceil(density * @as(f32, @floatFromInt(levels)) / Clouds.most));
+    const level: u8 = @intFromFloat(@ceil(density * @as(
+        f32,
+        @floatFromInt(levels),
+    ) / WorldClouds.most));
     return std.math.clamp(level, 1, levels);
 }
 
@@ -90,11 +93,11 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     var game = Game.init_plain();
     game.clouds = .{};
     const feet = game.player.feet_middle();
-    const open: grid.Tiles.Solid = @splat(false);
+    const open: world_grid.Tiles.Solid = @splat(false);
     var buf: [1024]engine_shaders_layout.Sprite = undefined;
-    for (std.enums.values(Clouds.Kind)) |kind| {
+    for (std.enums.values(WorldClouds.Kind)) |kind| {
         game.clouds = .{};
-        game.clouds.add(&open, kind, .{ feet[0] + 32, feet[1] }, Clouds.most);
+        game.clouds.add(&open, kind, .{ feet[0] + 32, feet[1] }, WorldClouds.most);
         game.player.form = .human;
         const list = drawn(&game, &buf);
         const look = looks.get(kind) orelse {
@@ -117,16 +120,16 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
 
 test "a thick cloud draws its thickest patch at the middle, thinner ones at the rim" {
     const t = std.testing;
-    try t.expectEqual(@as(u8, 4), level_of(Clouds.most, 4));
+    try t.expectEqual(@as(u8, 4), level_of(WorldClouds.most, 4));
     try t.expectEqual(@as(u8, 1), level_of(faint, 4));
-    try t.expectEqual(@as(u8, 2), level_of(Clouds.smoked_at, 4));
-    try t.expectEqual(@as(u8, 3), level_of(Clouds.most, 3));
+    try t.expectEqual(@as(u8, 2), level_of(WorldClouds.smoked_at, 4));
+    try t.expectEqual(@as(u8, 3), level_of(WorldClouds.most, 3));
 }
 
-const Source = struct { kind: Clouds.Kind, amount: u4, ticks: u32, most: usize };
+const Source = struct { kind: WorldClouds.Kind, amount: u4, ticks: u32, most: usize };
 
 // drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
-fn footprint(clouds: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
+fn footprint(clouds: *const WorldClouds, kind: WorldClouds.Kind, at: [2]f32) usize {
     const patch: f32 = art_clouds.patch_px;
     var n: usize = 0;
     var y = @floor((at[1] - 160) / patch) * patch;
@@ -142,8 +145,8 @@ fn footprint(clouds: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
 // the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
 // cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
 test "a single source's cloud covers little ground, calm or windy, and still shows" {
-    const open: grid.Tiles.Solid = @splat(false);
-    const bodies: Clouds.Bodies = .empty;
+    const open: world_grid.Tiles.Solid = @splat(false);
+    const bodies: WorldClouds.Bodies = .empty;
     const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
     const sources = [_]Source{
         .{ .kind = .chaff, .amount = 7, .ticks = 1, .most = 12 },
@@ -153,7 +156,7 @@ test "a single source's cloud covers little ground, calm or windy, and still sho
         .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 32 },
     };
     for (sources) |source| for ([_]f32{ 1, 2 }) |strength| {
-        var clouds: Clouds = .{};
+        var clouds: WorldClouds = .{};
         var most: usize = 0;
         for (1..481) |tick| {
             const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };

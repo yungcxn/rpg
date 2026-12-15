@@ -2,39 +2,39 @@
 
 const std = @import("std");
 const engine_audio_synth = @import("engine:audio/synth.zig");
-const mob_specials = @import("recipes/mobs/specials.zig");
-const banger = @import("recipes/mobs/banger.zig");
-const pigeonhole = @import("recipes/mobs/pigeonhole.zig");
-const collie = @import("recipes/mobs/collie.zig");
-const tripod = @import("recipes/mobs/tripod.zig");
-const places = @import("recipes/world/places.zig");
-const crab = @import("recipes/mobs/crab.zig");
-const wolf = @import("recipes/forms/wolf.zig");
-const cyborg = @import("recipes/forms/cyborg.zig");
-const vampire = @import("recipes/forms/vampire.zig");
-const leopard = @import("recipes/forms/leopard.zig");
-const moon = @import("recipes/weapons/moon.zig");
-const fallow = @import("recipes/weapons/fallow.zig");
-const dreck = @import("recipes/weapons/dreck.zig");
-const shears = @import("recipes/weapons/shears.zig");
-const boulderhead = @import("recipes/weapons/boulderhead.zig");
-const reach = @import("recipes/weapons/reach.zig");
-const glowy = @import("recipes/weapons/glowy.zig");
-const wellchain = @import("recipes/weapons/wellchain.zig");
+const mobs_specials = @import("recipes/mobs/specials.zig");
+const mobs_banger = @import("recipes/mobs/banger.zig");
+const mobs_pigeonhole = @import("recipes/mobs/pigeonhole.zig");
+const mobs_collie = @import("recipes/mobs/collie.zig");
+const mobs_tripod = @import("recipes/mobs/tripod.zig");
+const world_places = @import("recipes/world/places.zig");
+const mobs_crab = @import("recipes/mobs/crab.zig");
+const forms_wolf = @import("recipes/forms/wolf.zig");
+const forms_cyborg = @import("recipes/forms/cyborg.zig");
+const forms_vampire = @import("recipes/forms/vampire.zig");
+const forms_leopard = @import("recipes/forms/leopard.zig");
+const weapons_moon = @import("recipes/weapons/moon.zig");
+const weapons_fallow = @import("recipes/weapons/fallow.zig");
+const weapons_dreck = @import("recipes/weapons/dreck.zig");
+const weapons_shears = @import("recipes/weapons/shears.zig");
+const weapons_boulderhead = @import("recipes/weapons/boulderhead.zig");
+const weapons_reach = @import("recipes/weapons/reach.zig");
+const weapons_glowy = @import("recipes/weapons/glowy.zig");
+const weapons_wellchain = @import("recipes/weapons/wellchain.zig");
 const mobs = @import("recipes/mobs.zig");
-const fatigue = @import("recipes/mobs/fatigue.zig");
-const hedgecutter = @import("recipes/weapons/hedgecutter.zig");
-const statuses = @import("recipes/scrolls/statuses.zig");
-const fire = @import("recipes/scrolls/fire.zig");
-const thunder = @import("recipes/scrolls/thunder.zig");
-const clouds = @import("recipes/world/clouds.zig");
+const mobs_fatigue = @import("recipes/mobs/fatigue.zig");
+const weapons_hedgecutter = @import("recipes/weapons/hedgecutter.zig");
+const scrolls_statuses = @import("recipes/scrolls/statuses.zig");
+const scrolls_fire = @import("recipes/scrolls/fire.zig");
+const scrolls_thunder = @import("recipes/scrolls/thunder.zig");
+const world_clouds = @import("recipes/world/clouds.zig");
 const weapons = @import("recipes/weapons.zig");
 const ui = @import("recipes/ui.zig");
 const items = @import("recipes/items.zig");
 const cards = @import("recipes/cards.zig");
-const objects = @import("recipes/world/objects.zig");
-const people = @import("recipes/world/people.zig");
-const touches = @import("recipes/world/touches.zig");
+const world_objects = @import("recipes/world/objects.zig");
+const world_people = @import("recipes/world/people.zig");
+const world_touches = @import("recipes/world/touches.zig");
 const speech = @import("recipes/speech.zig");
 const player = @import("recipes/player.zig");
 const parts = @import("recipes/parts.zig");
@@ -45,12 +45,12 @@ pub const c6 = parts.c6;
 pub const e6 = parts.e6;
 pub const tremolo = parts.tremolo;
 pub const voice_hz = speech.voice_hz;
-pub const tripod_whine_rise = tripod.tripod_whine_rise;
-pub const tripod_blink = tripod.tripod_blink;
-pub const tripod_whine_last = tripod.tripod_whine_last;
-pub const crab_spin_windup = crab.crab_spin_windup;
-pub const crab_spin_active = crab.crab_spin_active;
-pub const crab_cap_lands = crab.crab_cap_lands;
+pub const tripod_whine_rise = mobs_tripod.tripod_whine_rise;
+pub const tripod_blink = mobs_tripod.tripod_blink;
+pub const tripod_whine_last = mobs_tripod.tripod_whine_last;
+pub const crab_spin_windup = mobs_crab.crab_spin_windup;
+pub const crab_spin_active = mobs_crab.crab_spin_active;
+pub const crab_cap_lands = mobs_crab.crab_cap_lands;
 pub const WeaponSounds = weapons.Pick;
 pub const weapon_sounds = weapons.picks;
 
@@ -393,36 +393,36 @@ const families = .{
     ui,
     items,
     cards,
-    objects,
-    people,
-    touches,
+    world_objects,
+    world_people,
+    world_touches,
     weapons,
     mobs,
-    fatigue,
-    hedgecutter,
-    statuses,
-    fire,
-    thunder,
-    clouds,
-    wolf,
-    cyborg,
-    vampire,
-    leopard,
-    moon,
-    fallow,
-    dreck,
-    shears,
-    boulderhead,
-    reach,
-    glowy,
-    wellchain,
-    crab,
-    places,
-    tripod,
-    collie,
-    banger,
-    mob_specials,
-    pigeonhole,
+    mobs_fatigue,
+    weapons_hedgecutter,
+    scrolls_statuses,
+    scrolls_fire,
+    scrolls_thunder,
+    world_clouds,
+    forms_wolf,
+    forms_cyborg,
+    forms_vampire,
+    forms_leopard,
+    weapons_moon,
+    weapons_fallow,
+    weapons_dreck,
+    weapons_shears,
+    weapons_boulderhead,
+    weapons_reach,
+    weapons_glowy,
+    weapons_wellchain,
+    mobs_crab,
+    world_places,
+    mobs_tripod,
+    mobs_collie,
+    mobs_banger,
+    mobs_specials,
+    mobs_pigeonhole,
 };
 
 pub const segments = blk: {

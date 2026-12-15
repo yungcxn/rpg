@@ -7,10 +7,10 @@ const Canvas = @import("Canvas.zig");
 const Strip = @import("Strip.zig");
 const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
-const top_shot = @import("cannon/top_shot.zig");
-const charge = @import("cannon/charge.zig");
-const shot = @import("cannon/shot.zig");
-const open = @import("cannon/open.zig");
+const cannon_top_shot = @import("cannon/top_shot.zig");
+const cannon_charge = @import("cannon/charge.zig");
+const cannon_shot = @import("cannon/shot.zig");
+const cannon_open = @import("cannon/open.zig");
 
 pub const frames = 156;
 pub const width = 220;
@@ -126,8 +126,8 @@ pub fn standing(env: Env, level: usize) ![]Canvas {
             body_frame = ((t - start) / 6) % 2;
             const m = brace.mark("fist", body_frame, cx, fx.ground);
             cpt = .{ m.x + 2.5, m.y - 1 };
-            tint = charge.flash_of(stage, t, c, cpt[0], cpt[1]);
-            charge.pool(canvas.*, c, stage, cx);
+            tint = cannon_charge.flash_of(stage, t, c, cpt[0], cpt[1]);
+            cannon_charge.pool(canvas.*, c, stage, cx);
         } else if (t >= rel) {
             const a = t - rel;
             body_frame = if (a < after.len) after[a] else 0;
@@ -170,22 +170,22 @@ pub fn standing(env: Env, level: usize) ![]Canvas {
         canvas.remap = if (charging) &maps[stage] else &maps[level_index];
         if (charging) aura_of(canvas.*, rig, body_frame, bx, fx.ground, t, stage);
         fx.body(canvas.*, rig, body_frame, bx, fx.ground, tint);
-        if (charging) charge.charge(canvas.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
+        if (charging) cannon_charge.charge(canvas.*, t, c, stage, cpt[0], cpt[1], cx, fx.ground);
         if (t >= rel) {
             if (k < ol) {
-                if (level == 5) top_shot.swell(
+                if (level == 5) cannon_top_shot.swell(
                     canvas.*,
                     k,
                     mx + lead[level_index],
                     my,
-                ) else open.open(canvas.*, level, k, mx, my, t);
+                ) else cannon_open.open(canvas.*, level, k, mx, my, t);
             } else if (k - ol < fl) {
                 if (level == 5) {
-                    top_shot.fly(canvas.*, k, sx, my, v);
-                } else shot.fly(canvas.*, level, k, sx, my, v);
+                    cannon_top_shot.fly(canvas.*, k, sx, my, v);
+                } else cannon_shot.fly(canvas.*, level, k, sx, my, v);
             } else {
                 const end_x = mx + lead[level_index] + range[level_index];
-                shot.end(canvas.*, level, k - ol - fl, end_x, my);
+                cannon_shot.end(canvas.*, level, k - ol - fl, end_x, my);
             }
         }
         canvas.remap = null;

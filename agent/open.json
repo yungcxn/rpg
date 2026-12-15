@@ -22,8 +22,8 @@
       "id": "advanced-refactor",
       "title": "advanced refactor: readability, layers, import names, tools, pointers",
       "topic": "code-style",
-      "state": "ready",
-      "at": "2026-12-15 00:30",
+      "state": "waits",
+      "at": "2026-12-15 01:30",
       "after": [],
       "notes": [
         "the user 2026-12-14: literal overuse, no spacing, inline logic; then the refactor brief",
@@ -181,7 +181,31 @@
         {
           "id": "import-names",
           "title": "3d import naming sweep over all imports until its lint is green",
-          "state": "ready"
+          "state": "done",
+          "notes": [
+            "q and a 2026-12-15: module roots name their folder by the path below it (art.Grid)",
+            "clashes with a field, param or fn: per case, the picks listed for a veto",
+            "left: view/scene.zig sees two world_weather (waits on unique-names)"
+          ]
+        },
+        {
+          "id": "scatter",
+          "title": "scatter: derive far more at comptime: enums, tables, dispatch from one source per thing",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-15: fix the scatter by comptime derivation, not by merging files",
+            "measure: files touched per new mob, before and after"
+          ]
+        },
+        {
+          "id": "unique-names",
+          "title": "relook: x/y.zig twice (26 pairs, the layer mirror), after scatter",
+          "state": "waits",
+          "notes": [
+            "the user: x/y.zig twice irritates readers; combine per thing? not happy yet",
+            "session: combining breaks ranks, module walls, bake rebuilds; asked again after scatter",
+            "also: engine frame.zig reads frame.Frame (a stutter); view/scene.zig weather name"
+          ]
         },
         {
           "id": "import-graph",

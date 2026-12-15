@@ -1,6 +1,6 @@
 //! the night: fireflies, the lit window glass and the colours of lamps and windows
 const View = @import("../../View.zig");
-const lighting = @import("../../world/lighting.zig");
+const world_lighting = @import("../../world/lighting.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
@@ -8,7 +8,7 @@ const overworld = @import("../../overworld.zig");
 
 pub const max_fireflies = 8;
 
-// the fireflies' own night: lighting.is_night differs on some ticks (checked over every tick
+// the fireflies' own night: world_lighting.is_night differs on some ticks (checked over every tick
 // 2026-12-11), so these bounds stay
 const night_from = 20.5;
 const night_to = 5;
@@ -56,7 +56,7 @@ pub fn window_glass(
     cam: [2]f32,
     view: [2]f32,
 ) usize {
-    if (lighting.by_night(0xff, hour) < glass_from) return 0;
+    if (world_lighting.by_night(0xff, hour) < glass_from) return 0;
     var n: usize = 0;
     for (overworld.baked.houses) |house| for (house.windows) |window| {
         if (window.tiles == 0) continue;

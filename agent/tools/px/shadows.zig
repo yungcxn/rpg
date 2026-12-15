@@ -53,7 +53,7 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     const arena = ctx.arena;
     if (words.len != 6) return error.Usage;
     const rect = try args.rect(words);
-    const grid = try sheet.read(arena, try ctx.sheet(), rect);
+    const grid = try sheet.read(arena, try ctx.read_sheet(), rect);
     const mask = try arena.alloc(bool, grid.px.len);
     const cell_w = try art.cli.number(usize, words[4]) * art.Grid.tile_px;
     const cell_h = try art.cli.number(usize, words[5]) * art.Grid.tile_px;
@@ -61,7 +61,7 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     for (grid.px, mask) |*pixel, masked| if (masked) {
         pixel.* = 0;
     };
-    try sheet.write(try ctx.sheet(), rect.x, rect.y, grid);
+    try sheet.write(try ctx.read_sheet(), rect.x, rect.y, grid);
     try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }

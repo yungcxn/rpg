@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const cards = @import("../cards.zig");
-const Binder = @import("../cards/Binder.zig");
+const CardsBinder = @import("../cards/Binder.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Menu = @This();
@@ -104,7 +104,7 @@ fn refuse(self: *Menu, note: Note, events: *Events) void {
     events.refused = true;
 }
 
-pub fn step(self: *Menu, binder: *Binder, may_swap: bool, input: Input) Events {
+pub fn step(self: *Menu, binder: *CardsBinder, may_swap: bool, input: Input) Events {
     var events: Events = .{};
     self.ticks +%= 1;
     self.note_t +|= 1;
@@ -171,7 +171,7 @@ fn begin_pick(self: *Menu, card: cards.Id, slot: u8) void {
 
 fn step_pick(
     self: *Menu,
-    binder: *Binder,
+    binder: *CardsBinder,
     may_swap: bool,
     card: cards.Id,
     input: Input,
@@ -184,7 +184,7 @@ fn step_pick(
         return;
     }
     if (input.dir[0] != 0) {
-        const next = std.math.clamp(@as(i16, self.slot) + input.dir[0], 0, Binder.slots - 1);
+        const next = std.math.clamp(@as(i16, self.slot) + input.dir[0], 0, CardsBinder.slots - 1);
         events.moved = next != self.slot;
         self.slot = @intCast(next);
         return;
@@ -206,17 +206,17 @@ fn begin(self: *Menu, card: cards.Id, slot: u8, events: *Events) void {
     events.lifted = true;
 }
 
-fn press(menu: *Menu, binder: *Binder, may_swap: bool, input: Input) Events {
+fn press(menu: *Menu, binder: *CardsBinder, may_swap: bool, input: Input) Events {
     return menu.step(binder, may_swap, input);
 }
 
-fn settle(menu: *Menu, binder: *Binder) void {
+fn settle(menu: *Menu, binder: *CardsBinder) void {
     for (0..anim_ticks) |_| _ = menu.step(binder, true, .{});
 }
 
 test "the cursor walks the pockets, 2 across, a page of 4, and stops at the ends" {
     const t = std.testing;
-    var binder: Binder = .{};
+    var binder: CardsBinder = .{};
     var menu: Menu = .{};
     try t.expectEqual(@as(u8, 0), menu.page());
     _ = press(&menu, &binder, true, .{ .dir = .{ 0, -1 } });
@@ -236,7 +236,7 @@ test "the cursor walks the pockets, 2 across, a page of 4, and stops at the ends
 
 test "every pocket is reachable and every page number is in range" {
     const t = std.testing;
-    var binder: Binder = .{};
+    var binder: CardsBinder = .{};
     var menu: Menu = .{};
     var seen: [cards.count]bool = @splat(false);
     for (0..cards.count) |_| {
@@ -249,7 +249,7 @@ test "every pocket is reachable and every page number is in range" {
 
 test "an empty pocket does nothing and shows no hint" {
     const t = std.testing;
-    var binder: Binder = .{};
+    var binder: CardsBinder = .{};
     var menu: Menu = .{};
     const events = press(&menu, &binder, true, .{ .confirm = true });
     try t.expect(!events.lifted and !events.refused);
@@ -258,7 +258,7 @@ test "an empty pocket does nothing and shows no hint" {
 
 test "wearing: lift, turn and slide, the card sits in the slot when it lands, not before" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
+    var binder: CardsBinder = .{ .owned = .initOne(.slow_soul) };
     var menu: Menu = .{};
     const events = press(&menu, &binder, true, .{ .confirm = true });
     try t.expect(events.lifted);
@@ -284,7 +284,7 @@ test "wearing: lift, turn and slide, the card sits in the slot when it lands, no
 
 test "away from a well the card stays in its pocket and the note says why" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initOne(.haki) };
+    var binder: CardsBinder = .{ .owned = .initOne(.haki) };
     var menu: Menu = .{ .pocket = @backingInt(cards.Id.haki) };
     const events = press(&menu, &binder, false, .{ .confirm = true });
     try t.expect(events.refused and !events.lifted);
@@ -296,7 +296,7 @@ test "away from a well the card stays in its pocket and the note says why" {
 
 test "a worn card's pocket takes it off at a well only" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
+    var binder: CardsBinder = .{ .owned = .initOne(.slow_soul) };
     var menu: Menu = .{};
     _ = press(&menu, &binder, true, .{ .confirm = true });
     settle(&menu, &binder);
@@ -311,7 +311,7 @@ test "a worn card's pocket takes it off at a well only" {
 
 test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored meanwhile" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initOne(.slow_soul) };
+    var binder: CardsBinder = .{ .owned = .initOne(.slow_soul) };
     var menu: Menu = .{};
     _ = press(&menu, &binder, true, .{ .confirm = true });
     settle(&menu, &binder);
@@ -336,7 +336,7 @@ test "taking off: pull, beat, fly, flip in 14 ticks, one landing, input ignored 
 
 test "three worn: the next card asks which slot, back cancels, a gold clash is refused" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = Binder.full() };
+    var binder: CardsBinder = .{ .owned = CardsBinder.full() };
     var menu: Menu = .{};
     for ([_]cards.Id{ .slow_soul, .still_frame, .hush_before }) |card| {
         menu.pocket = @backingInt(card);
@@ -375,7 +375,7 @@ test "three worn: the next card asks which slot, back cancels, a gold clash is r
 
 test "a gold card on a free slot with another gold worn opens the pick on the gold's slot" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initMany(&.{ .homesick, .short_fuse, .haki }) };
+    var binder: CardsBinder = .{ .owned = .initMany(&.{ .homesick, .short_fuse, .haki }) };
     binder.worn[1] = .homesick;
     var menu: Menu = .{ .pocket = @backingInt(cards.Id.short_fuse) };
     const events = press(&menu, &binder, true, .{ .confirm = true });
@@ -405,7 +405,7 @@ test "a gold card on a free slot with another gold worn opens the pick on the go
 
 test "a gold card away from a well still says not here, the pick never opens" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
+    var binder: CardsBinder = .{ .owned = .initMany(&.{ .homesick, .short_fuse }) };
     binder.worn[0] = .homesick;
     var menu: Menu = .{ .pocket = @backingInt(cards.Id.short_fuse) };
     const events = press(&menu, &binder, false, .{ .confirm = true });
@@ -415,7 +415,7 @@ test "a gold card away from a well still says not here, the pick never opens" {
 
 test "input is ignored while a card is in flight" {
     const t = std.testing;
-    var binder: Binder = .{ .owned = Binder.full() };
+    var binder: CardsBinder = .{ .owned = CardsBinder.full() };
     var menu: Menu = .{};
     _ = press(&menu, &binder, true, .{ .confirm = true });
     const at = menu.pocket;

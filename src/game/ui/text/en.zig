@@ -6,7 +6,7 @@ const Strings = @import("Strings.zig");
 pub const code = "en";
 
 pub const strings: Strings = .{
-    .items = .init(.{
+    .item_texts = .init(.{
         .lantern = .{
             .name = "Lantern",
             .about = "Lights the dark.",
@@ -68,7 +68,7 @@ pub const strings: Strings = .{
         .right_slot = "Right hand, slot {d}",
         .toast = "*+{d}* {s}",
     },
-    .cards = .init(.{
+    .card_texts = .init(.{
         .slow_soul = .{
             .name = "Slow Soul",
             .about = "After a roll the afterimage stays 40 ticks and takes the next hit aimed " ++

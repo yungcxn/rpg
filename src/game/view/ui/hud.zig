@@ -3,14 +3,14 @@
 const std = @import("std");
 const cards = @import("../../cards.zig");
 const Game = @import("../../Game.zig");
-const Binder = @import("../../cards/Binder.zig");
-const text = @import("../../ui/text.zig");
+const CardsBinder = @import("../../cards/Binder.zig");
+const ui_text = @import("../../ui/text.zig");
 const ui_hint = @import("../../ui/hint.zig");
-const motion = @import("../../ui/motion.zig");
-const catalog = @import("../../items/catalog.zig");
-const controls = @import("../../input/controls.zig");
+const ui_motion = @import("../../ui/motion.zig");
+const items_catalog = @import("../../items/catalog.zig");
+const input_controls = @import("../../input/controls.zig");
 const ui_controls_menu = @import("../../ui/controls_menu.zig");
-const combat = @import("../../fight/combat.zig");
+const fight_combat = @import("../../fight/combat.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const camera = @import("../camera.zig");
@@ -26,7 +26,7 @@ const engine_frame = @import("engine:frame.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const items = @import("../../items.zig");
-const Form = @import("../../player/Form.zig");
+const PlayerForm = @import("../../player/Form.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const PlayerInventory = @import("../../player/Inventory.zig");
 
@@ -101,7 +101,7 @@ const blink_ticks = 16;
 pub fn fps(out: []engine_shaders_layout.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
     const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
-    const width: f32 = @floatFromInt(text.layout.line_px(line));
+    const width: f32 = @floatFromInt(ui_text.layout.line_px(line));
     return lettering.text_at(out, line, view_w - hud_margin - width, hud_margin, .{});
 }
 
@@ -117,8 +117,8 @@ pub fn draw(
     for (0..hearts) |i| {
         var x: f32 = @floatFromInt(hud_margin + i * heart_pitch);
         var y: f32 = hearts_y;
-        const hit = i == hud.heart and hud.heart_t < motion.heart_flash + motion.heart_chips;
-        if (hit and hud.heart_t == motion.heart_flash) y += 1;
+        const hit = i == hud.heart and hud.heart_t < ui_motion.heart_flash + ui_motion.heart_chips;
+        if (hit and hud.heart_t == ui_motion.heart_flash) y += 1;
         const heart_look = player_health.look(game.vitals.health, i);
         if (heart_look == .half) {
             out[n] = engine_sheet_cell.hud(x, y, art_hud.heart_empty);
@@ -134,14 +134,14 @@ pub fn draw(
         out[n] = engine_sheet_cell.hud(x, y, heart_cell);
         n += 1;
         if (!hit) continue;
-        if (hud.heart_t < motion.heart_flash) {
+        if (hud.heart_t < ui_motion.heart_flash) {
             out[n] = engine_sheet_cell.hud(x, y, art_hud.heart_flash);
             n += 1;
             continue;
         }
         x += heart_w / 2;
         y += heart_h / 2;
-        const age: f32 = @floatFromInt(hud.heart_t - motion.heart_flash);
+        const age: f32 = @floatFromInt(hud.heart_t - ui_motion.heart_flash);
         for (chip_v, 0..) |velocity, chip| {
             const chip_x = x + velocity[0] * age;
             const chip_y = y + velocity[1] * age + chip_fall * age * age / 2;
@@ -184,7 +184,7 @@ pub fn draw(
 
 // only a form that holds the right hand's classes shows their sign: the wolf's claws are none
 // and the sword there would mislead
-fn shows_sign(shape: *const Form) bool {
+fn shows_sign(shape: *const PlayerForm) bool {
     return shape.armed and shape.weapon == null and !shape.arms;
 }
 
@@ -216,7 +216,7 @@ fn left_hand(
 }
 
 // the key a hint's line starts with (its words are the language's, after the key)
-const hint_keys = std.enums.EnumArray(ui_hint.Hint, ?controls.Action).init(.{
+const hint_keys = std.enums.EnumArray(ui_hint.Hint, ?input_controls.Action).init(.{
     .ring = .morph,
     .scroll = .swap,
     .cycle = .left_hand,
@@ -225,18 +225,19 @@ const hint_keys = std.enums.EnumArray(ui_hint.Hint, ?controls.Action).init(.{
     .cold_ring = null,
 });
 
-fn entry_of(act: controls.Action) ui_controls_menu.Entry {
-    inline for (comptime std.enums.values(controls.Action)) |action| if (action == act) {
-        return comptime ui_controls_menu.entry(text.lang, action);
+fn entry_of(act: input_controls.Action) ui_controls_menu.Entry {
+    inline for (comptime std.enums.values(input_controls.Action)) |action| if (action == act) {
+        return comptime ui_controls_menu.entry(ui_text.lang, action);
     };
     unreachable;
 }
 
 fn slide_px(ticks: u32, width: u32) ?u32 {
-    if (ticks >= motion.toast_ticks) return null;
-    if (ticks < motion.toast_in) return width * (motion.toast_in - ticks) / motion.toast_in;
-    if (ticks < motion.toast_in + motion.toast_hold) return 0;
-    return width * (ticks - motion.toast_in - motion.toast_hold + 1) / motion.toast_out;
+    if (ticks >= ui_motion.toast_ticks) return null;
+    if (ticks < ui_motion.toast_in) return width * (ui_motion.toast_in -
+        ticks) / ui_motion.toast_in;
+    if (ticks < ui_motion.toast_in + ui_motion.toast_hold) return 0;
+    return width * (ticks - ui_motion.toast_in - ui_motion.toast_hold + 1) / ui_motion.toast_out;
 }
 
 // the one line hint under the toast: the key (or pad glyph) and what it does now
@@ -248,12 +249,12 @@ fn hint(
     glyphs: bool,
 ) usize {
     const act = hint_keys.get(shown_hint);
-    const words = text.lang.hints.get(shown_hint);
+    const words = ui_text.lang.hints.get(shown_hint);
     const key_w: u32 = if (act) |action|
         keycaps.caps_px(entry_of(action), .world, glyphs) + 4
     else
         0;
-    const words_px = text.layout.line_px(words);
+    const words_px = ui_text.layout.line_px(words);
     const width = plate.even(@max(toast_min_w, toast_pad + key_w + words_px + plate.inset));
     const out_px = slide_px(hint_t, width + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
@@ -269,12 +270,12 @@ fn hint(
 
 fn minis(
     out: []engine_shaders_layout.Sprite,
-    binder: *const Binder,
-    ctx: Binder.Context,
+    binder: *const CardsBinder,
+    ctx: CardsBinder.Context,
     left_x: f32,
 ) usize {
     if (binder.worn_count() == 0) return 0;
-    for (0..Binder.slots) |slot| {
+    for (0..CardsBinder.slots) |slot| {
         const x = left_x + @as(f32, @floatFromInt(slot * mini_pitch));
         const y: f32 = row_y + mini_dy;
         const card = binder.worn[slot] orelse {
@@ -289,21 +290,21 @@ fn minis(
             .dim => art_menu_cards.mini(frame, false, x, y),
         };
     }
-    return Binder.slots;
+    return CardsBinder.slots;
 }
 
 fn stamina_bar(
     out: []engine_shaders_layout.Sprite,
     bars_x: i32,
     y: f32,
-    hud: *const motion.Hud,
+    hud: *const ui_motion.Hud,
     vitals: *const player_health.Vitals,
     vessel: u16,
 ) usize {
     const stamina = art_hud.stamina;
     const pieces = bar_pieces(vessel);
     const fill = player_health.bar_fill(vitals.stamina, vessel);
-    const left_x: f32 = @floatFromInt(bars_x + @as(i32, motion.shake(hud.red)));
+    const left_x: f32 = @floatFromInt(bars_x + @as(i32, ui_motion.shake(hud.red)));
     var n = bar_boxes(out, pieces, left_x, y, if (hud.red > 0) stamina.red_box else stamina.box);
     if (hud.trail > fill) {
         n += bar_px(out[n..], pieces, left_x, y, hud.trail, stamina.trail, stamina.trail_cut);
@@ -316,7 +317,7 @@ fn mana_bar(
     out: []engine_shaders_layout.Sprite,
     bars_x: i32,
     y: f32,
-    hud: *const motion.Hud,
+    hud: *const ui_motion.Hud,
     vitals: *const player_health.Vitals,
     vessel: u16,
 ) usize {
@@ -324,7 +325,7 @@ fn mana_bar(
     const red = hud.mana_red;
     const pieces = bar_pieces(vessel);
     const fill = player_health.bar_fill(vitals.mana, vessel);
-    const left_x: f32 = @floatFromInt(bars_x + @as(i32, motion.shake(red)));
+    const left_x: f32 = @floatFromInt(bars_x + @as(i32, ui_motion.shake(red)));
     const n = bar_boxes(out, pieces, left_x, y, if (red > 0) stamina.red_box else stamina.box);
     return n + bar_px(out[n..], pieces, left_x, y, fill, stamina.mana_fill, stamina.mana_cut);
 }
@@ -412,7 +413,7 @@ pub fn stack(
     count: u8,
     lift: f32,
 ) usize {
-    out[0] = engine_sheet_cell.hud(x, y - lift, catalog.table.get(item).icon);
+    out[0] = engine_sheet_cell.hud(x, y - lift, items_catalog.table.get(item).icon);
 
     if (count <= 1) return 1;
     const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
@@ -433,38 +434,38 @@ comptime {
             const minis_x = minis_x_for(hearts, vessel);
             const hearts_end = hud_margin + (hearts - 1) * heart_pitch + heart_w;
             if (minis_x < hearts_end) @compileError("the card minis over the hearts");
-            const edge = minis_x + Binder.slots * mini_pitch + hud_margin;
+            const edge = minis_x + CardsBinder.slots * mini_pitch + hud_margin;
             if (edge > camera.min_view_w) @compileError("the hud row off the narrowest view");
             const fill = player_health.bar_fill_total(vessel);
             if (fill > std.math.maxInt(u8)) @compileError("fill over u8");
         }
     }
-    const digit_space: text.layout.Space = .{ .w = count_w, .h = engine_shaders_layout.tile_px };
+    const digit_space: ui_text.layout.Space = .{ .w = count_w, .h = engine_shaders_layout.tile_px };
     for ("0123456789") |digit| {
         digit_space.require_at(1, digit_dy, &.{digit}, .{}, "stack digit");
     }
 
     const icon_w = toast_pad + engine_shaders_layout.tile_px + toast_icon_gap;
     const toast_room = camera.min_view_w - 2 * hud_margin;
-    const text_space: text.layout.Space = .{
+    const text_space: ui_text.layout.Space = .{
         .w = toast_room - icon_w - plate.rim.right,
         .h = toast_h - plate.rim.top - plate.rim.bottom,
         .edge = 0,
     };
-    for (text.languages) |lang| for (lang.items.values) |named| {
+    for (ui_text.languages) |lang| for (lang.item_texts.values) |named| {
         const line = std.fmt.comptimePrint(lang.bag.toast, .{ 255, named.name });
         text_space.require_at(0, toast_text_dy - plate.rim.top, line, .{ .bold = .gild }, "toast");
     };
     // a hint's plate grows to its words: key and words stay inside the narrowest view
-    for (text.languages) |lang| for (std.enums.values(ui_hint.Hint)) |hint_id| {
+    for (ui_text.languages) |lang| for (std.enums.values(ui_hint.Hint)) |hint_id| {
         const words = lang.hints.get(hint_id);
-        text.layout.check(words);
+        ui_text.layout.check(words);
         const key_w: u32 = if (hint_keys.get(hint_id)) |action| key_w: {
             const entry = ui_controls_menu.entry(lang, action);
             const keys_w = keycaps.caps_px(entry, .world, false);
             break :key_w @max(keys_w, keycaps.caps_px(entry, .world, true)) + 4;
         } else 0;
-        const hint_w: u32 = toast_pad + key_w + text.layout.line_px(words) + plate.inset;
+        const hint_w: u32 = toast_pad + key_w + ui_text.layout.line_px(words) + plate.inset;
         if (hint_w > toast_room) @compileError("a hint wider than the narrowest view: " ++ words);
     };
 }
@@ -473,22 +474,33 @@ comptime {
 // the view's lower left corner, under the bag's lowest edge
 pub fn toast(
     out: []engine_shaders_layout.Sprite,
-    ui: *const motion.State,
+    ui: *const ui_motion.State,
     tick: u32,
     view_h: f32,
 ) usize {
     const hud = &ui.hud;
     const item: items.Id = @fromBackingInt(@intCast(hud.toast_item));
     var buf: [32]u8 = undefined;
-    const name = text.lang.items.get(item).name;
-    const line = std.fmt.bufPrint(&buf, text.lang.bag.toast, .{ hud.toast_n, name }) catch return 0;
+    const name = ui_text.lang.item_texts.get(item).name;
+    const line = std.fmt.bufPrint(
+        &buf,
+        ui_text.lang.bag.toast,
+        .{ hud.toast_n, name },
+    ) catch return 0;
     const icon_w = toast_pad + engine_shaders_layout.tile_px + toast_icon_gap;
-    const width = plate.even(@max(toast_min_w, icon_w + text.layout.line_px(line) + plate.inset));
+    const width = plate.even(@max(
+        toast_min_w,
+        icon_w + ui_text.layout.line_px(line) + plate.inset,
+    ));
     const out_px = hud.toast_out_px(width + hud_margin) orelse return 0;
     const x = @as(f32, hud_margin) - @as(f32, @floatFromInt(out_px));
     const y = if (ui.bag.shown()) view_h - hud_margin - toast_h else toast_y;
     var n = plate.draw(out, x, y, .{ .w = width, .h = toast_h }, false);
-    out[n] = engine_sheet_cell.hud(x + toast_pad, y + toast_icon_dy, catalog.table.get(item).icon);
+    out[n] = engine_sheet_cell.hud(
+        x + toast_pad,
+        y + toast_icon_dy,
+        items_catalog.table.get(item).icon,
+    );
     n += 1;
     const setting: lettering.Ink = .{ .bold = .gild, .tick = tick };
     n += lettering.text_at(out[n..], line, x + icon_w, y + toast_text_dy, setting);
@@ -509,13 +521,13 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
         }
     }.of;
     const first = buf[0..draw(&buf, &game, false, camera.view_h)];
-    const sword = art_hud.weapon_sign[@backingInt(combat.Weapon.hedgecutter)];
-    const moon = art_hud.weapon_sign[@backingInt(combat.Weapon.moon)];
+    const sword = art_hud.weapon_sign[@backingInt(fight_combat.Weapon.hedgecutter)];
+    const moon = art_hud.weapon_sign[@backingInt(fight_combat.Weapon.moon)];
     try t.expectEqual(sword[0], sign_cell(first, at));
-    var swap: controls.Actions = .empty;
+    var swap: input_controls.Actions = .empty;
     swap.insert(.swap);
     game.step(swap);
-    try t.expectEqual(combat.Weapon.moon, game.player.weapon);
+    try t.expectEqual(fight_combat.Weapon.moon, game.player.weapon);
     const want = [_]u32{ sword[1], sword[1], sword[2], moon[2], moon[1], moon[1], moon[0] };
     for (want) |cell| {
         try t.expectEqual(cell, sign_cell(buf[0..draw(&buf, &game, false, camera.view_h)], at));
@@ -607,7 +619,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
 
 test "the weapon sign only in a form that holds the right hand: human yes, wolf and cyborg no" {
     for (std.enums.values(fight_forms.Id)) |id| {
-        try std.testing.expectEqual(id == .human, shows_sign(Form.forms.getPtrConst(id)));
+        try std.testing.expectEqual(id == .human, shows_sign(PlayerForm.forms.getPtrConst(id)));
     }
 }
 
@@ -629,7 +641,7 @@ test "the card minis: three worn stay right of the hearts and hands at every hea
         const sign_end = sign_x_for(hearts, game.skilltree.vessel) + engine_shaders_layout.tile_px;
         const left_x: f32 = @floatFromInt(minis_x_for(hearts, game.skilltree.vessel));
         const n = minis(&buf, &game.cards, game.card_context(), left_x);
-        try t.expectEqual(@as(usize, Binder.slots), n);
+        try t.expectEqual(@as(usize, CardsBinder.slots), n);
         for (buf[0..n]) |sprite| {
             try t.expect(sprite.x >= last_heart and sprite.x >= @as(f32, @floatFromInt(sign_end)));
         }

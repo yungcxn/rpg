@@ -1,6 +1,6 @@
 //! the mobs' specialties over the mob table: lawn, roll, fetch, turn and tripod legs
 
-const grid = @import("../../world/grid.zig");
+const world_grid = @import("../../world/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 const Roll = @import("Roll.zig");
@@ -53,7 +53,12 @@ pub fn knocked_out(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) ?types.Event
     return .blind;
 }
 
-pub fn blind(mobs: anytype, i: usize, lawn_rules: kinds.Lawn, solid: *const grid.Tiles.Solid) void {
+pub fn blind(
+    mobs: anytype,
+    i: usize,
+    lawn_rules: kinds.Lawn,
+    solid: *const world_grid.Tiles.Solid,
+) void {
     mobs.move(i, mobs.aim[i], solid);
     mobs.aim[i] = engine_vecmath.scale(mobs.aim[i], push_fade);
     if (mobs.timer[i] % lawn_rules.turn_ticks == 0) {
@@ -78,7 +83,7 @@ pub fn fetching(
     mobs: anytype,
     i: usize,
     shed: kinds.Shed,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) ?types.Event {
     const stray = mobs.herd.nearest_stray(mobs, i) orelse {
         mobs.state[i] = .chase;
@@ -123,14 +128,14 @@ pub fn gap_ahead(
     axis: usize,
     sign: f32,
     speed: i32,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) i32 {
     const base = mobs.base_of(i);
     var reach = speed;
     while (reach > 0) : (reach -= 1) {
         var moved = base;
         moved[axis] += sign * @as(f32, @floatFromInt(reach));
-        if (grid.Tiles.first_solid_in(solid, moved) == null) return reach;
+        if (world_grid.Tiles.first_solid_in(solid, moved) == null) return reach;
     }
     return 0;
 }
@@ -150,7 +155,7 @@ pub fn rolling(
     i: usize,
     freewheel: kinds.Freewheel,
     recover: u16,
-    solid: *const grid.Tiles.Solid,
+    solid: *const world_grid.Tiles.Solid,
 ) ?types.Event {
     const aim: [2]f32 = mobs.aim[i];
     const axis: usize = if (aim[0] != 0) 0 else 1;

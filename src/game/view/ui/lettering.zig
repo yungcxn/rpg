@@ -1,14 +1,14 @@
 //! glyph sprites of text: markup, word wrap, typing, static, glint and wave
 
 const std = @import("std");
-const dialogue = @import("../../ui/dialogue.zig");
-const text = @import("../../ui/text.zig");
+const ui_dialogue = @import("../../ui/dialogue.zig");
+const ui_text = @import("../../ui/text.zig");
 const art_font = @import("../../art/font.zig");
-const font_faces = @import("../../art/base/font_faces.zig");
+const art_base_font_faces = @import("../../art/base/font_faces.zig");
 const art_hud = @import("../../art/hud.zig");
 const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const speakers = @import("../../ui/speakers.zig");
+const ui_speakers = @import("../../ui/speakers.zig");
 
 const drop_ticks = 2;
 
@@ -24,14 +24,14 @@ const wave_len = 2;
 pub const wave_every = 16;
 
 pub const Ink = struct {
-    plain: font_faces.Face = .plain,
-    bold: font_faces.Face = .bold,
+    plain: art_base_font_faces.Face = .plain,
+    bold: art_base_font_faces.Face = .bold,
     tick: u32 = 0,
     typing: ?Typing = null,
     scroll: u8 = 0,
 };
 
-pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: speakers.Pace = .{} };
+pub const Typing = struct { ticks: u32, voice: ui_dialogue.Voice, pace: ui_speakers.Pace = .{} };
 
 pub fn text_at(
     out: []engine_shaders_layout.Sprite,
@@ -41,17 +41,17 @@ pub fn text_at(
     setting: Ink,
 ) usize {
     var n: usize = 0;
-    const look: text.Look = .{ .plain = setting.plain, .bold = setting.bold };
-    var walk: text.layout.Walk = .{ .chars = words, .look = look };
+    const look: ui_text.Look = .{ .plain = setting.plain, .bold = setting.bold };
+    var walk: ui_text.layout.Walk = .{ .chars = words, .look = look };
     var shows: u32 = 0;
     var ahead: u8 = 0;
     var glyph_count: i64 = 0;
     while (walk.next()) |at| {
         var age: ?u32 = null;
         if (setting.typing) |typing| {
-            shows += dialogue.cost(at.ch, typing.pace);
+            shows += ui_dialogue.cost(at.ch, typing.pace);
             if (shows <= typing.ticks) age = typing.ticks - shows;
-            shows += dialogue.pause(at.ch, typing.pace);
+            shows += ui_dialogue.pause(at.ch, typing.pace);
         }
         const glyph_id = at.glyph orelse continue;
         const glyph_x = x + @as(f32, @floatFromInt(at.x));
@@ -82,11 +82,11 @@ pub fn text_at(
                 face = .cursive;
                 draw_x -= art_font.cursive_lead;
                 const wave = @mod(@as(i64, setting.tick / wave_step) - glyph_count, wave_every);
-                if (wave < wave_len) draw_y -= text.wave_rise;
+                if (wave < wave_len) draw_y -= ui_text.wave_rise;
             },
         }
         const person = setting.typing != null and setting.typing.?.voice == .person;
-        if (person and age.? < drop_ticks) draw_y += text.drop_px;
+        if (person and age.? < drop_ticks) draw_y += ui_text.drop_px;
         out[n] = engine_sheet_cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
         n += 1;
     }
@@ -103,24 +103,27 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
     const lower_b = art_font.glyph_index('b').?;
     const lower_c = art_font.glyph_index('c').?;
     try t.expectEqual(@as(f32, 10), buf[0].x);
-    try t.expectEqual(10 + @as(f32, @floatFromInt(art_font.upright[upper_a] + text.gap)), buf[1].x);
-    const word2 = 10 + @as(f32, @floatFromInt(text.layout.line_px("Ab") + text.space));
+    try t.expectEqual(
+        10 + @as(f32, @floatFromInt(art_font.upright[upper_a] + ui_text.gap)),
+        buf[1].x,
+    );
+    const word2 = 10 + @as(f32, @floatFromInt(ui_text.layout.line_px("Ab") + ui_text.space));
     try t.expectEqual(word2 - art_font.cursive_lead, buf[2].x);
     try t.expectEqual(art_font.glyph(lower_c, .cursive), buf[2].cell);
     try t.expectEqual(art_font.glyph(lower_b, .plain), buf[1].cell);
-    const word3 = word2 + @as(f32, @floatFromInt(text.layout.line_px("_cd_") + text.space));
+    const word3 = word2 + @as(f32, @floatFromInt(ui_text.layout.line_px("_cd_") + ui_text.space));
     try t.expectEqual(word3, buf[4].x);
 }
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
     var buf: [32]engine_shaders_layout.Sprite = undefined;
-    const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
+    const person: Ink = .{ .typing = .{ .ticks = 2 * ui_dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
     try t.expectEqual(@as(f32, 0), buf[0].y);
     try t.expectEqual(@as(f32, 1), buf[1].y);
-    const mob: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
+    const mob: Ink = .{ .typing = .{ .ticks = ui_dialogue.letter_ticks, .voice = .machine } };
     const n = text_at(&buf, "Clunk sold", 0, 0, mob);
     try t.expectEqual(@as(usize, 1 + static_ahead), n);
     for (buf[1..n]) |sprite| {
@@ -136,7 +139,12 @@ test "fit's extent of every look matches the px these sprites draw" {
     const samples = [_][]const u8{
         "Ag", "Hello, _world_ and *bold*", "Grain\nAgainst", "x _y_z", "*Feather*weight _j_",
     };
-    const looks = [_]text.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
+    const looks = [_]ui_text.Look{
+        .{},
+        .{ .plain = .gild },
+        .{ .plain = .dark },
+        .{ .drop = true },
+    };
     var buf: [64]engine_shaders_layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
@@ -149,7 +157,7 @@ test "fit's extent of every look matches the px these sprites draw" {
             want[2] = @max(want[2], bounds[2]);
             want[3] = @max(want[3], bounds[3]);
         }
-        const extent = text.layout.extent(sample, look);
+        const extent = ui_text.layout.extent(sample, look);
         try std.testing.expectEqual(@as(i32, @intFromFloat(want[0])), extent.left);
         try std.testing.expectEqual(@as(i32, @intFromFloat(want[2])), extent.right);
         try std.testing.expect(extent.top <= @as(i32, @intFromFloat(want[1])));

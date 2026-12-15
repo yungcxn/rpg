@@ -4,7 +4,7 @@ const std = @import("std");
 const synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
-const audio_pan = @import("engine:audio/pan.zig");
+const panning = @import("engine:audio/panning.zig");
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
@@ -105,10 +105,10 @@ pub const State = struct {
         const side_off: i32 = @intCast((roll >> 24 & 255) * 2 * spread / 255);
         const spread_pan = std.math.clamp(
             @as(i32, pan) + side_off - spread,
-            -audio_pan.side,
-            audio_pan.side,
+            -panning.side,
+            panning.side,
         );
-        const split = audio_pan.gains(@intCast(volume), @intCast(spread_pan));
+        const split = panning.gains(@intCast(volume), @intCast(spread_pan));
         st.gain[grain] = .{ @intCast(split[0]), @intCast(split[1]) };
     }
 
@@ -193,14 +193,14 @@ test "a spike of drive swells the rustle for a moment, then it dies away" {
 }
 
 test "click free and bounded, even with every grain at the band's top" {
-    const Meter = @import("engine:dev/Meter.zig");
+    const DevMeter = @import("engine:dev/Meter.zig");
     var st: State = .init(5);
     const seconds = 20;
     const pcm = try std.testing.allocator.alloc(i32, seconds * synth.rate * 2);
     defer std.testing.allocator.free(pcm);
     _ = run(&st, seconds, 255, pcm);
     var out: [2 * 32]i16 = undefined;
-    var meter: Meter = .init(synth.rate, 2);
+    var meter: DevMeter = .init(synth.rate, 2);
     var i: usize = 0;
     while (i + out.len <= pcm.len) : (i += out.len) {
         for (&out, pcm[i..][0..out.len]) |*o, d| o.* = @intCast(d);
