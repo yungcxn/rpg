@@ -45,6 +45,11 @@ pub const sounds: Sounds = .{
         .shears_shear = .shears_shear,
         .shears_run = .shears_run,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .shears_needle_zing, .hit = .shears_needle_prick },
+        .{ .swing = .shears_spring_sproing, .hit = .shears_spring_snap },
+    },
 };
 // the split half throws steel slivers, the needle and spring shears fleece
 pub const hit_sprays: [3][]const FxSpray = .{

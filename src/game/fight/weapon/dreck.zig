@@ -22,6 +22,11 @@ pub const sounds: Sounds = .{
         .twist = .dreck_twist,
         .drag = .dreck_drag,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .dreck_hole_whistle, .hit = .dreck_rust_crumble },
+        .{ .swing = .dreck_rot_whistle, .hit = .dreck_rot_tear },
+    },
 };
 pub const hit_sprays = FxSpray.none;
 

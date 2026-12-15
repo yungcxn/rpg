@@ -63,6 +63,11 @@ pub const sounds: Sounds = .{
         .boulderhead_spin = .boulderhead_spin,
         .boulderhead_drop = .boulderhead_drop,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .boulder_hoop_rattle, .hit = .boulder_hoop_clang },
+        .{ .swing = .boulder_mill_grind, .hit = .boulder_mill_crunch },
+    },
 };
 // the field stone throws earth, the hoops spark and chip stone, the millstone blows flour
 pub const hit_sprays: [3][]const FxSpray = .{

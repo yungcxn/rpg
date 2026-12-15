@@ -22,15 +22,55 @@
       "id": "weapon-sounds",
       "title": "own swing and hit sounds per class and level, fitting the looks",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-07 12:17",
+      "state": "review",
+      "at": "2026-12-15 19:34",
       "after": [],
       "notes": [
         "the user 12-07: \"really nice and fitting and satisfying sounds\" for the weapon levels",
-        "7 classes x 3 levels, from the picked looks (tool/art/blade/<weapon>.zig); sound playbook",
-        "a listen page before | after; wire with weapon-levels and weapon-levels-4"
+        "Glowy (fire) and Reach (bells) done as level layers; 8 classes left, same way",
+        "a layer per level 2 and 3 under the swing and the hit, told from the look"
       ],
-      "est": 180
+      "est": 480,
+      "begun": "2026-12-15 19:34",
+      "subs": [
+        {
+          "id": "ws-layers",
+          "title": "Sounds.levels: a swing and a hit layer at levels 2 and 3, played, tested",
+          "state": "done",
+          "notes": [
+            "swing layer at the move's start (Game started, like Glowy.fire), hit on a blow taking hp"
+          ]
+        },
+        {
+          "id": "ws-hedge-bridge",
+          "title": "Hedgecutter wire and saw back, Bridgebreaker truss and painted span layers",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "ws-moon-fallow-dreck",
+          "title": "Moon mist and shimmer, Fallow wet spurts, Dreck holed whistle and rot tear",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "ws-shears-boulder-chain",
+          "title": "Shears needle and spring, Boulderhead hoop and millstone, Well Chain grapnel, magnet",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "ws-page",
+          "title": "listen page: a step per class, levels 1 2 3 in a fight clip; mix pins",
+          "state": "review",
+          "notes": [
+            "8 steps, a class each: level 1 2 3 fight clips on a crab (hedge, bridge: a before too)",
+            "pinned: level 2 at most 5 lu under its base, each level over the last (test_mix)",
+            "risk: wire whine, needle zing, glass sing, shimmer are high narrow tones (squeak)"
+          ],
+          "page": "2026-12-15-weapon-level-sounds"
+        }
+      ]
     },
     {
       "id": "cat-gun",

@@ -109,6 +109,31 @@ test "juice: each weapon swings and hits mobs with its own sound" {
     }
 }
 
+test "juice: each blade level adds its own layers under the swing and the blow, no other" {
+    const t = std.testing;
+    for (std.enums.values(fight_combat.Weapon)[0..fight_class.blades]) |w| {
+        const levels = hit.sounds_of(w).levels;
+        for (levels, 1..) |own, level| {
+            var game = Game.init_plain();
+            _ = test_util.mob_target(&game, 22);
+            game.mobs.hp[0] = 1000;
+            game.player.weapon = w;
+            game.skilltree.set_blade_level(w, @intCast(level));
+            var heard: std.EnumSet(recipe.Id) = .empty;
+            game.step(test_util.press(.attack));
+            for (0..40) |_| {
+                for (game.sounds.slice()) |entry| heard.insert(entry.sound);
+                game.step(.empty);
+            }
+            for (levels) |layer| for ([_]?recipe.Id{ layer.swing, layer.hit }) |sound| {
+                const id = sound orelse continue;
+                const mine = own.swing == id or own.hit == id;
+                try t.expectEqual(mine, heard.contains(id));
+            };
+        }
+    }
+}
+
 test "juice: the old blades' branch moves start with their own swings" {
     const t = std.testing;
     const Case = struct {

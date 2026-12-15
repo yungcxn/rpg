@@ -25,6 +25,11 @@ pub const sounds: Sounds = .{
         .wellchain_cast = .wellchain_cast,
         .wellchain_slam = .wellchain_slam,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .chain_tines_jingle, .hit = .chain_tines_bite },
+        .{ .swing = .chain_magnet_hum, .hit = .chain_magnet_clunk },
+    },
 };
 // the bucket hook splashes well water, the grapnel sheds rust, the magnet sparks
 pub const hit_sprays: [3][]const FxSpray = .{

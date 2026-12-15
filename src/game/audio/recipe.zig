@@ -24,6 +24,7 @@ const weapon_wellchain = @import("recipe/weapon/wellchain.zig");
 const mob = @import("recipe/mob.zig");
 const mob_fatigue = @import("recipe/mob/fatigue.zig");
 const weapon_hedgecutter = @import("recipe/weapon/hedgecutter.zig");
+const weapon_bridgebreaker = @import("recipe/weapon/bridgebreaker.zig");
 const scroll_status = @import("recipe/scroll/status.zig");
 const scroll_fire = @import("recipe/scroll/fire.zig");
 const scroll_thunder = @import("recipe/scroll/thunder.zig");
@@ -382,6 +383,40 @@ pub const Id = enum {
     reach_ring_1,
     reach_ring_2,
     reach_ring_3,
+    hedge_hook_tear,
+    hedge_wire_whine,
+    hedge_wire_twang,
+    hedge_saw_rasp,
+    hedge_saw_tear,
+    bridge_rivet,
+    bridge_truss_hoot,
+    bridge_truss_ring,
+    bridge_span_groan,
+    bridge_span_boom,
+    moon_mist_breath,
+    moon_chime_2,
+    moon_shimmer,
+    moon_chime_3,
+    fallow_sap_fling,
+    fallow_squirt,
+    fallow_glass_sing,
+    fallow_glass_crack,
+    dreck_hole_whistle,
+    dreck_rust_crumble,
+    dreck_rot_whistle,
+    dreck_rot_tear,
+    shears_needle_zing,
+    shears_needle_prick,
+    shears_spring_sproing,
+    shears_spring_snap,
+    boulder_hoop_rattle,
+    boulder_hoop_clang,
+    boulder_mill_grind,
+    boulder_mill_crunch,
+    chain_tines_jingle,
+    chain_tines_bite,
+    chain_magnet_hum,
+    chain_magnet_clunk,
 };
 
 const families = .{
@@ -397,6 +432,7 @@ const families = .{
     mob,
     mob_fatigue,
     weapon_hedgecutter,
+    weapon_bridgebreaker,
     scroll_status,
     scroll_fire,
     scroll_thunder,

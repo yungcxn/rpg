@@ -147,3 +147,66 @@ fn chime(comptime dur: f32, comptime vol: f32) engine_audio_synth.Segment {
         .detune = 12,
     };
 }
+
+// the blade levels' layers (fight/weapon/moon.zig sounds.levels): the stone broader, Full mist,
+// Moonshot
+// 2 the mist's breath trailing the broader stone
+pub const moon_mist_breath: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.08, .freq = 9000, .vol = 0.037, .vol_end = 0.26, .soft = 0.22 },
+    .{ .wave = .noise, .dur = 0.2, .freq = 9000, .vol = 0.26, .soft = 0.2 },
+};
+// a second cold chime a fifth over the hit's ring, glassy
+pub const moon_chime_2: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
+    .{
+        .wave = .triangle,
+        .dur = 0.24,
+        .freq = 990,
+        .freq_end = 985,
+        .vol = 0.272,
+        .detune = 1758,
+        .vibrato_hz = 6,
+        .vibrato = 0.006,
+        .attack = 0.002,
+    },
+};
+// 3 the moon's light shimmers along the broadest stone
+pub const moon_shimmer: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .triangle,
+        .dur = 0.05,
+        .freq = 2637,
+        .vol = 0.044,
+        .vol_end = 0.264,
+        .vibrato_hz = 7,
+        .vibrato = 0.012,
+        .detune = 1758,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.25,
+        .freq = 2637,
+        .freq_end = 2600,
+        .vol = 0.264,
+        .vibrato_hz = 7,
+        .vibrato = 0.012,
+        .detune = 1758,
+    },
+};
+// the cold chime falls down a moonlit chord, a6 to e6 to a5 ringing
+pub const moon_chime_3: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 9000, .vol = 0 },
+    part.ting(part.a6, 0.26),
+    part.ting(part.e6, 0.26),
+    .{
+        .wave = .triangle,
+        .dur = 0.28,
+        .freq = part.a5,
+        .freq_end = part.a5 * 0.995,
+        .vol = 0.286,
+        .detune = 1758,
+        .vibrato_hz = 6,
+        .vibrato = 0.006,
+        .attack = 0.002,
+    },
+};

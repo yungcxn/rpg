@@ -313,3 +313,48 @@ test "Reach's smaller bells: a tap under the ring under the heavies' bell, by le
         try t.expect(lufs_of(louder) > lufs_of(lower));
     };
 }
+
+// the blade levels' layers under the class's own swing and hit (fight/weapon/<class>.zig
+// sounds.levels; Glowy's fire and Reach's bells above)
+const LevelRow = struct { base: recipe.Id, layers: [3]?recipe.Id };
+const level_rows = [_]LevelRow{
+    .{ .base = .swing, .layers = .{ null, .hedge_wire_whine, .hedge_saw_rasp } },
+    .{ .base = .clank, .layers = .{ .hedge_hook_tear, .hedge_wire_twang, .hedge_saw_tear } },
+    .{ .base = .swing_bridgebreaker, .layers = .{ null, .bridge_truss_hoot, .bridge_span_groan } },
+    .{ .base = .clank_heavy, .layers = .{ .bridge_rivet, .bridge_truss_ring, .bridge_span_boom } },
+    .{ .base = .moon_swing, .layers = .{ null, .moon_mist_breath, .moon_shimmer } },
+    .{ .base = .moon_hit, .layers = .{ null, .moon_chime_2, .moon_chime_3 } },
+    .{ .base = .fallow_reap, .layers = .{ null, .fallow_sap_fling, .fallow_glass_sing } },
+    .{ .base = .fallow_hit, .layers = .{ null, .fallow_squirt, .fallow_glass_crack } },
+    .{ .base = .dreck_shiv, .layers = .{ null, .dreck_hole_whistle, .dreck_rot_whistle } },
+    .{ .base = .dreck_hit, .layers = .{ null, .dreck_rust_crumble, .dreck_rot_tear } },
+    .{ .base = .shears_snip, .layers = .{ null, .shears_needle_zing, .shears_spring_sproing } },
+    .{ .base = .shears_hit, .layers = .{ null, .shears_needle_prick, .shears_spring_snap } },
+    .{ .base = .boulderhead_swing, .layers = .{ null, .boulder_hoop_rattle, .boulder_mill_grind } },
+    .{ .base = .boulderhead_hit, .layers = .{ null, .boulder_hoop_clang, .boulder_mill_crunch } },
+    .{ .base = .wellchain_lash, .layers = .{ null, .chain_tines_jingle, .chain_magnet_hum } },
+    .{ .base = .wellchain_hit, .layers = .{ null, .chain_tines_bite, .chain_magnet_clunk } },
+};
+
+// the user 2026-12-14 (Glowy's fire lost in play): a layer is heard, level 2 at most 5 lu under its
+// swing or hit (a run of short drops sits that far down, kb/sound.txt touchdowns), each level over
+// the one before, level 3 at most 2 lu over it
+test "the blade levels' layers are heard under their swing and hit, each level louder" {
+    var bad = false;
+    for (level_rows) |row| {
+        var last: f32 = -100;
+        for (row.layers, 1..) |layer, level| {
+            const id = layer orelse continue;
+            const by_base = lufs_of(id) - lufs_of(row.base);
+            const heard = level != 2 or by_base > -5;
+            const capped = level != 3 or by_base < 2;
+            if (heard and capped and by_base > last + 1) {
+                last = by_base;
+                continue;
+            }
+            std.debug.print("{t}: {d:.1} lu by {t}\n", .{ id, by_base, row.base });
+            bad = true;
+        }
+    }
+    try std.testing.expect(!bad);
+}

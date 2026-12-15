@@ -526,6 +526,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             burn.own = null;
             burn.layer = null;
             if (SystemWeaponGlowy.fire(scene, swing)) |flame| scene.cue(flame, burn, 0);
+            const layer = system_fight_hit.layer_of(scene, self.player.fighter()).swing;
+            if (layer) |level_swing| scene.cue(level_swing, burn, 0);
         }
         self.edge.started(self.player.fighter(), move);
         if (self.player.events.spend > 0) self.vitals.spend(self.player.events.spend);

@@ -36,6 +36,7 @@ const clip_files = .{
     @import("listen/scroll.zig"),
     @import("listen/princess.zig"),
     @import("listen/touch.zig"),
+    @import("listen/level.zig"),
 };
 
 /// a still scene's script, for the tests that hold the scenes to a loudness

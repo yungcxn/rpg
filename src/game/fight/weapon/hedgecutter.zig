@@ -20,11 +20,20 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
     .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
 };
-pub const sounds: Sounds = .{ .swing = .swing, .hit = .clank, .motions = .{
-    .back_cut = .swing_flick,
-    .turn = .swing_whirl,
-    .held = .swing_late,
-} };
+pub const sounds: Sounds = .{
+    .swing = .swing,
+    .hit = .clank,
+    .motions = .{
+        .back_cut = .swing_flick,
+        .turn = .swing_whirl,
+        .held = .swing_late,
+    },
+    .levels = .{
+        .{ .hit = .hedge_hook_tear },
+        .{ .swing = .hedge_wire_whine, .hit = .hedge_wire_twang },
+        .{ .swing = .hedge_saw_rasp, .hit = .hedge_saw_tear },
+    },
+};
 pub const hit_sprays: [3][]const FxSpray = .{
     &.{FxSpray.of(.spark, 3, 0.6, 1.4, 1.2)},
     &.{},

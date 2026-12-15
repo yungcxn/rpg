@@ -17,6 +17,11 @@ pub const sounds: Sounds = .{
         .chop = .fallow_hook,
         .thrust = .fallow_dash,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .fallow_sap_fling, .hit = .fallow_squirt },
+        .{ .swing = .fallow_glass_sing, .hit = .fallow_glass_crack },
+    },
 };
 // its poison spurts out of the body instead (system/fx/particle.zig poison_spurts)
 pub const hit_sprays = FxSpray.none;

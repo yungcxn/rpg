@@ -20,9 +20,18 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
     .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
 };
-pub const sounds: Sounds = .{ .swing = .swing_bridgebreaker, .hit = .clank_heavy, .motions = .{
-    .long_lunge = .lunge_bridgebreaker,
-} };
+pub const sounds: Sounds = .{
+    .swing = .swing_bridgebreaker,
+    .hit = .clank_heavy,
+    .motions = .{
+        .long_lunge = .lunge_bridgebreaker,
+    },
+    .levels = .{
+        .{ .hit = .bridge_rivet },
+        .{ .swing = .bridge_truss_hoot, .hit = .bridge_truss_ring },
+        .{ .swing = .bridge_span_groan, .hit = .bridge_span_boom },
+    },
+};
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;
 pub const hit_sprays: [3][]const FxSpray = .{

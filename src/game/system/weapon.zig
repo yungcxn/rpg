@@ -173,7 +173,11 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
             inline else => |held| if (comptime has(held, "cut"))
                 @field(runs, @tagName(held)).cut(hooks, landed_blow),
         }
-        if (taken > 0) runs.knocks.struck(scene, i, spec, from);
+        if (taken > 0) {
+            runs.knocks.struck(scene, i, spec, from);
+            const layer = fight_hit.layer_of(scene, weapon).hit;
+            if (layer) |level_hit| scene.play_at(level_hit, middle[0]);
+        }
     }
     const first_landed = !had and (scene.swing.landed or scene.swing.mobs.count() != 0);
     if (first_landed) {

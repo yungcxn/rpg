@@ -1,6 +1,7 @@
 //! chip recipes of Shears: short steel swishes, blades closing on each other, a sheep shear's snap
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
+const part = @import("../part.zig");
 
 // a short bright swish, the blade's thin edge through the air
 fn swish(
@@ -169,5 +170,65 @@ pub const shears_stun: []const engine_audio_synth.Segment = &.{
         .vibrato_hz = 18,
         .vibrato = 0.06,
         .detune = 20,
+    },
+};
+
+// the blade levels' layers (fight/weapon/shears.zig sounds.levels)
+// 2 the needle: its thin point zings through the air
+pub const shears_needle_zing: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .triangle,
+        .dur = 0.04,
+        .freq = 5274,
+        .freq_end = 6272,
+        .vol = 0.041,
+        .vol_end = 0.138,
+    },
+    .{ .wave = .triangle, .dur = 0.05, .freq = 6272, .freq_end = 5900, .vol = 0.138 },
+};
+// the needle pricks the plate: a pinpoint tick and a tiny high bell
+pub const shears_needle_prick: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.003, .freq = 12000, .vol = 0.16, .attack = 0.0008 },
+    .{
+        .wave = .triangle,
+        .dur = 0.09,
+        .freq = 4186,
+        .freq_end = 4150,
+        .vol = 0.144,
+        .detune = 1758,
+        .attack = 0.001,
+    },
+};
+// 3 the spring shear: the coil sproings as the blades fly open
+pub const shears_spring_sproing: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.11,
+        .freq = 440,
+        .freq_end = 700,
+        .vol = 0.168,
+        .vol_end = 0.028,
+        .vibrato_hz = 16,
+        .vibrato = 0.04,
+        .detune = 8,
+        .soft = 0.7,
+    },
+};
+// the spring snaps the blades shut on the plate: a clack, the coil ringing after
+pub const shears_spring_snap: []const engine_audio_synth.Segment = &.{
+    part.relay(2600, 0.173)[0],
+    part.relay(2600, 0.173)[1],
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.14,
+        .freq = 900,
+        .freq_end = 620,
+        .vol = 0.115,
+        .vibrato_hz = 20,
+        .vibrato = 0.04,
+        .detune = 8,
+        .soft = 0.7,
     },
 };

@@ -1,4 +1,4 @@
-//! a class's sounds: its swing, its blow on a mob, a guard's ring, its own motions' swings
+//! a class's sounds: its swing, its blow on a mob, a guard's ring, its motions' swings, its levels
 
 const recipe = @import("recipe");
 
@@ -8,6 +8,11 @@ hit: recipe.Id,
 clink: ?recipe.Id = null,
 // the swings of its own motions (combat.Motion, by name) where they differ from the plain one
 motions: Motions = .{},
+// what each blade level adds under every swing and every blow taking hp, told from the level's
+// look (kb/design/weapons.txt weapon sounds)
+levels: [3]Layer = @splat(.{}),
+
+pub const Layer = struct { swing: ?recipe.Id = null, hit: ?recipe.Id = null };
 
 const Motions = struct {
     back: ?recipe.Id = null,

@@ -91,6 +91,11 @@ pub fn swing_of(weapon: fight_combat.Weapon, motion: fight_combat.Motion) recipe
     return swings.get(weapon).get(motion);
 }
 
+/// what the blade level adds under the class's swings and blows
+pub fn layer_of(scene: Scene, weapon: fight_combat.Weapon) FightSounds.Layer {
+    return sounds_of(weapon).levels[scene.skilltree.blade_gain(weapon)];
+}
+
 pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: fight_combat.Weight) void {
     const dummy = overworld.baked.dummy;
     scene.dummy.hit(side);

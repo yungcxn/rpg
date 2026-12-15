@@ -1,6 +1,7 @@
 //! chip recipes of the Well Chain: air cut by a heavy head, links rattling, iron meeting iron
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
+const part = @import("../part.zig");
 const engine_audio_segment = @import("engine:audio/segment.zig");
 
 // the links run through the hand: a bright noise band the tremolo chops into a rattle
@@ -203,5 +204,58 @@ pub const wellchain_clink: []const engine_audio_synth.Segment = &.{
         .freq_end = 1750,
         .vol = 0.09,
         .detune = 22,
+    },
+};
+
+// the blade levels' layers (fight/weapon/wellchain.zig sounds.levels)
+// 2 the grapnel: its tines jingle as the head comes round
+pub const chain_tines_jingle: []const engine_audio_synth.Segment = &.{
+    part.ting(2794, 0.29),
+    engine_audio_segment.rest(0.04),
+    part.ting(2349, 0.232),
+};
+// the tines bite one after another
+pub const chain_tines_bite: []const engine_audio_synth.Segment = &.{
+    part.ting(2637, 0.22),
+    engine_audio_segment.rest(0.012),
+    part.ting(2217, 0.18),
+    engine_audio_segment.rest(0.014),
+    part.ting(1865, 0.15),
+};
+// 3 the crane magnet: its coil hums up as it swings
+pub const chain_magnet_hum: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .pulse,
+        .dur = 0.08,
+        .freq = 140,
+        .vol = 0.02,
+        .vol_end = 0.14,
+        .detune = 12,
+        .soft = 0.35,
+        .attack = 0.02,
+    },
+    .{ .wave = .pulse, .dur = 0.18, .freq = 140, .vol = 0.14, .detune = 12, .soft = 0.35 },
+};
+// the magnet slams onto the plate and holds: a hard clunk, the hum held a moment
+pub const chain_magnet_clunk: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.008, .freq = 3500, .vol = 0.24, .attack = 0.001 },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.04,
+        .freq = 260,
+        .freq_end = 200,
+        .vol = 0.208,
+        .soft = 0.6,
+    },
+    .{
+        .wave = .pulse,
+        .dur = 0.16,
+        .freq = 140,
+        .vol = 0.128,
+        .detune = 12,
+        .soft = 0.35,
+        .vibrato_hz = 8,
+        .vibrato = 0.02,
     },
 };

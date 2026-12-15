@@ -1,6 +1,7 @@
 //! chip recipes of Dreck, the never washed knife: short dry cuts, wet stabs, grime in the joints
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_audio_segment = @import("engine:audio/segment.zig");
 
 // the shiv: a short thin flick, the quickest swing in the game
 pub const dreck_shiv: []const engine_audio_synth.Segment = &.{
@@ -183,3 +184,71 @@ pub const gunk_misfire: []const engine_audio_synth.Segment = &.{
         .attack = 0.006,
     },
 };
+
+// the blade levels' layers (fight/weapon/dreck.zig sounds.levels): rust to rot
+// 2 rust eaten through: the air whistles through the holes
+pub const dreck_hole_whistle: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.04,
+        .freq = 9000,
+        .vol = 0.022,
+        .vol_end = 0.22,
+        .formants = .{ 1900, 2900 },
+        .formant_q = 14,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.07,
+        .freq = 9000,
+        .vol = 0.22,
+        .formants = .{ 1750, 2650 },
+        .formant_q = 14,
+    },
+};
+// rust crumbles off the blade on the plate: a gritty crumble, flakes ticking after
+pub const dreck_rust_crumble: []const engine_audio_synth.Segment =
+    &(engine_audio_segment.tremolo(.{
+        .wave = .noise,
+        .dur = 0.08,
+        .freq = 6000,
+        .freq_end = 3000,
+        .vol = 0.2,
+        .vol_end = 0.06,
+        .soft = 0.5,
+    }, 70, 0.8) ++ [_]engine_audio_synth.Segment{
+        engine_audio_segment.rest(0.02),
+        .{ .wave = .noise, .dur = 0.005, .freq = 7000, .vol = 0.14 },
+        engine_audio_segment.rest(0.03),
+        .{ .wave = .noise, .dur = 0.005, .freq = 6000, .vol = 0.1 },
+    });
+// 3 the rotten stub: two ragged holes whistle low and wobbling
+pub const dreck_rot_whistle: []const engine_audio_synth.Segment =
+    &(engine_audio_segment.tremolo(.{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 9000,
+        .vol = 0.033,
+        .vol_end = 0.365,
+        .formants = .{ 1300, 1950 },
+        .formant_q = 12,
+    }, 18, 0.5) ++ engine_audio_segment.tremolo(.{
+        .wave = .noise,
+        .dur = 0.1,
+        .freq = 9000,
+        .vol = 0.365,
+        .formants = .{ 1200, 1800 },
+        .formant_q = 12,
+    }, 18, 0.5));
+// the serrated stub tears through: a ragged rasp sinking into a wet give
+pub const dreck_rot_tear: []const engine_audio_synth.Segment = &(engine_audio_segment.tremolo(.{
+    .wave = .noise,
+    .dur = 0.12,
+    .freq = 3200,
+    .freq_end = 1500,
+    .vol = 0.26,
+    .vol_end = 0.03,
+    .soft = 0.45,
+}, 34, 0.85) ++ [_]engine_audio_synth.Segment{
+    .{ .wave = .triangle, .dur = 0.05, .freq = 260, .freq_end = 140, .vol = 0.15, .attack = 0.004 },
+});

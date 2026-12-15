@@ -83,6 +83,10 @@ design weapons: the user's decisions on each weapon, its looks, levels, moves an
   Reach's bell (the user 2026-12-14, page reach-bells-rake): the level's bell struck smaller
   under every other blow, a tap under the jabs, the run and the rake's catch, a ring under the
   thrusts (test_mix.zig pins them under the heavies' bell).
+  The other 8 classes (the agent's picks 2026-12-15, page weapon-level-sounds): a layer a level
+  under every swing and every blow taking hp, told from the look (fight Sounds.levels); level 1
+  too for Hedgecutter and Bridgebreaker (the billhook's hook tear, the girder's rivet), the rest
+  have their own level 1 sounds. Mix: level 2 at most 5 lu under its base, each level louder.
 - class perks (the user 2026-12-09, q and a; the first options were "not creative enough", "way
   crazier"): each class's level 3 node (its _art node: the level 3 look, +1 damage) adds one
   perk that deepens the class's own specialty, no new move. Hedgecutter Hedge wall: a honed

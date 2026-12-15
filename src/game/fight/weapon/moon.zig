@@ -22,6 +22,11 @@ pub const sounds: Sounds = .{
     .motions = .{
         .long_lunge = .moon_lunge,
     },
+    .levels = .{
+        .{},
+        .{ .swing = .moon_mist_breath, .hit = .moon_chime_2 },
+        .{ .swing = .moon_shimmer, .hit = .moon_chime_3 },
+    },
 };
 pub const hit_sprays = FxSpray.none;
 

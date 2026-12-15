@@ -268,3 +268,58 @@ pub const boulderhead_reel: []const engine_audio_synth.Segment = &([_]engine_aud
     .vol_end = 0.02,
     .soft = 0.55,
 }, 30, 0.7));
+
+// the blade levels' layers (fight/weapon/boulderhead.zig sounds.levels)
+// 2 the hooped stone: its iron hoop rattles loose on the stone
+pub const boulder_hoop_rattle: []const engine_audio_synth.Segment =
+    &engine_audio_segment.tremolo(.{
+        .wave = .noise,
+        .dur = 0.14,
+        .freq = 5000,
+        .freq_end = 4000,
+        .vol = 0.264,
+        .vol_end = 0.066,
+        .soft = 0.6,
+    }, 30, 0.85);
+// the hoop strikes the plate: an iron clang ringing low and out of tune
+pub const boulder_hoop_clang: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.006, .freq = 6000, .vol = 0.22, .attack = 0.001 },
+    .{
+        .wave = .triangle,
+        .dur = 0.28,
+        .freq = 410,
+        .freq_end = 405,
+        .vol = 0.24,
+        .detune = 1758,
+        .attack = 0.001,
+    },
+};
+// 3 the millstone: it grinds on its axle hauled round
+pub const boulder_mill_grind: []const engine_audio_synth.Segment = &(engine_audio_segment.tremolo(.{
+    .wave = .noise,
+    .dur = 0.08,
+    .freq = 1600,
+    .freq_end = 1300,
+    .vol = 0.075,
+    .vol_end = 0.27,
+    .soft = 0.35,
+}, 22, 0.6) ++ engine_audio_segment.tremolo(.{
+    .wave = .noise,
+    .dur = 0.16,
+    .freq = 1300,
+    .freq_end = 1000,
+    .vol = 0.27,
+    .soft = 0.35,
+}, 22, 0.6));
+// the millstone lands: a deep thump, the stone grinding the plate as it rolls off
+pub const boulder_mill_crunch: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+    .{ .wave = .triangle, .dur = 0.07, .freq = 130, .freq_end = 70, .vol = 0.299, .detune = 25 },
+} ++ engine_audio_segment.tremolo(.{
+    .wave = .noise,
+    .dur = 0.14,
+    .freq = 2600,
+    .freq_end = 900,
+    .vol = 0.249,
+    .vol_end = 0.033,
+    .soft = 0.4,
+}, 32, 0.7));
