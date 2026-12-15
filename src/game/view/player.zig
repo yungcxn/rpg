@@ -68,12 +68,13 @@ pub fn add(sorted: *EngineSorted, game: *const Game, look: View, seen: FightSeen
         form.add(sorted, game, look.draw_t, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
         const side = dir == .left or dir == .right;
-        const wound = game.player.swing_phase() == 0;
-        const behind = dir == .up or (wound and switch (player_look.pose(&game.player).wound) {
+        const wound_up = game.player.swing_phase() == 0;
+        const blade_behind = switch (player_look.pose(&game.player).blade_side) {
             .side => side,
             .before => false,
             .behind => true,
-        });
+        };
+        const behind = dir == .up or (wound_up and blade_behind);
         const blade_key = feet_key + if (behind) key_bias.sword_behind else key_bias.sword_front;
         const claimed = fight.hand(sorted, seen, figure, blade_key);
         if (!claimed) if (fight_blade.held(&game.player, seen.blade_look, figure)) |blade| {

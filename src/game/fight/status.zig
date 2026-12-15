@@ -1,5 +1,4 @@
-//! the statuses a hit can leave and how a mob kind stands against each (the rules and the
-// stacks: entity/Status.zig)
+//! the statuses a hit can leave and how each mob kind stands against them (entity/Status.zig)
 
 const std = @import("std");
 

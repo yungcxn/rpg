@@ -284,7 +284,7 @@ test "Glowy's fire is heard: level 2 by its hum, level 3 well over level 2" {
     for (fires) |row| {
         const by_hum = lufs_of(row[1]) - lufs_of(row[0]);
         const hotter = lufs_of(row[2]) - lufs_of(row[1]);
-        if (by_hum > -2 and hotter > 2.5) continue;
+        if (by_hum > -2 and hotter > 3) continue;
         std.debug.print("{t}: {d:.1} lu by its hum, {d:.1} hotter\n", .{ row[1], by_hum, hotter });
         bad = true;
     }
@@ -309,5 +309,7 @@ test "Reach's smaller bells: a tap under the ring under the heavies' bell, by le
         });
         return error.TestUnexpectedResult;
     }
-    for (levels[0..2], levels[1..]) |a, b| try t.expect(lufs_of(b[0]) > lufs_of(a[0]));
+    for (levels[0..2], levels[1..]) |a, b| for (a, b) |lower, louder| {
+        try t.expect(lufs_of(louder) > lufs_of(lower));
+    };
 }

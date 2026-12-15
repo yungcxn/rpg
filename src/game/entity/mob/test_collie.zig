@@ -26,7 +26,7 @@ fn drive_run(chord: @Vector(2, f32), drift: @Vector(2, f32)) !Run {
     mobs.timer[0] = 1;
     mobs.pick[0] = 1;
     mobs.aim[0] = chord;
-    mobs.drift = drift;
+    mobs.target_drift = drift;
     const from = mobs.pos[0];
     try t.expectEqual(mob.Event.lunge, mobs.update(0, far, 0, &open_field, &open_field).?);
     var run: Run = .{ .end = from, .bulge = 0, .length = 0, .ticks = 0 };

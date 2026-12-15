@@ -1,5 +1,4 @@
-//! the held consumables put to use: flares burning on the ground, the slow heal, the bait
-// (what lies on the ground: item/Uses.zig)
+//! the held consumables used: flares burning, the slow heal, the bait (laid: item/Uses.zig)
 
 const std = @import("std");
 const item_catalog = @import("../../item/catalog.zig");

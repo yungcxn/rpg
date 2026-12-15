@@ -32,6 +32,7 @@ pub const row = kind.kind_row(.{
     .flip = 75,
     .death = 30,
     .wreck_sound = .crab_ring,
+    .clink_sound = .crab_clink,
     .freewheel = kind.Freewheel{
         .speed = 2,
         .ticks = 120,

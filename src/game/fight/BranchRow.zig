@@ -1,6 +1,4 @@
-//! a class's branch row: from a move of `from`, a `press` (light or heavy) `at` ticks after the
-// move's chain window opens (0: the window itself, later: a late press), with the stick
-// `want`ed and, if `hit`, only after the blade landed, starts `to`; `turn` faces the stick first
+//! a class's branch row: a press after a move of a group starts another move
 
 const combat = @import("combat.zig");
 
@@ -12,8 +10,12 @@ pub const Want = enum(u8) { any, forward, back, side };
 
 from: Group,
 press: combat.Press,
+// the stick held
 want: Want = .any,
+// ticks after the move's chain window opens (0: the window itself, later: a late press)
 at: u16 = 0,
+// only once the blade landed
 hit: bool = false,
 to: combat.Move,
+// faces the stick first
 turn: bool = false,

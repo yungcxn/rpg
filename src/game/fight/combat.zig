@@ -30,8 +30,8 @@ pub const Weapon = enum(u8) {
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// form: the claws, the strikes; arm: the cyborg's
-pub const Kind = enum { blade, scroll, form, arm };
+/// form: the claws, the strikes
+pub const Kind = enum { blade, scroll, form, cyborg_arm };
 
 /// as many as the left hand's
 pub const right_slots = 3;
@@ -82,9 +82,9 @@ pub const Move = enum(u8) {
     leap,
     // Reach's: a held light levels it (the stance), then runs on through the herd; a heavy
     // body just ahead ends the run in a hop back
-    level,
-    ram,
-    ram_hop,
+    reach_level,
+    reach_run,
+    run_hop,
     // only a branch reaches these (branch.zig)
     late_light,
     late_heavy,
@@ -129,9 +129,9 @@ pub fn weight(move: Move) Weight {
     return switch (move) {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
-        .back_cut, .side_cut, .whirl, .reel, .level, .level1, .level2 => .light,
-        .parry, .charge, .howl, .ram_hop, .caught => .light,
-        .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .ram, .level3, .level4 => .heavy,
+        .back_cut, .side_cut, .whirl, .reel, .reach_level, .level1, .level2 => .light,
+        .parry, .charge, .howl, .run_hop, .caught => .light,
+        .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .reach_run, .level3, .level4 => .heavy,
         .catch_cut => .heavy,
         .charged, .riposte, .finisher, .level5 => .big,
     };
@@ -352,7 +352,6 @@ pub const Class = struct {
     finale: ?Move = null,
     armor: bool = false,
     mob_bonus: u16 = 0,
-    casts: bool = false,
     // the specialties: mob hp a light chain landed whole adds to the next landed swing
     // (`Edge`); heavies open a tucked or braced mob in one blow
     hone: u16 = 0,
@@ -385,7 +384,7 @@ pub const Class = struct {
     }
 
     // a class that keeps its holds as its moves set them
-    pub fn as_built(comptime built: Class) Class {
+    pub fn keeps_holds(comptime built: Class) Class {
         return built;
     }
 };

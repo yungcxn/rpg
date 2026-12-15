@@ -65,13 +65,13 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
     }
     var game = reach_at(.grazer, 200, 1);
     hold(&game, .attack, fight_combat.charge_min + 2, 0);
-    try t.expectEqual(.ram, game.player.move);
+    try t.expectEqual(.reach_run, game.player.move);
     var run = game;
     run.step(.empty);
     run.step(.empty);
     try t.expectEqual(.sprint_attack, run.player.move);
     var ticks: usize = 0;
-    while (game.player.move == .ram and game.player.mode == .attack) : (ticks += 1) {
+    while (game.player.move == .reach_run and game.player.mode == .attack) : (ticks += 1) {
         game.step(test_util.press(.attack));
         try t.expect(ticks < 2000);
     }
@@ -222,7 +222,7 @@ test "reach: the levelled run strides through its six frames, on along the facin
         game.step(test_util.press(.attack));
         strode |= @as(u8, 1) << @intCast(player_look.frame(&game.player));
     }
-    try t.expect(game.player.move == .ram and game.player.pos[1] > at[1] + 20);
+    try t.expect(game.player.move == .reach_run and game.player.pos[1] > at[1] + 20);
     try t.expectEqual(at[0], game.player.pos[0]);
     try t.expect(strode & ~@as(u8, 1) != 0);
 }
@@ -304,7 +304,7 @@ test "reach: the run is heard once as it levels, then only its strides' footfall
     keys.insert(.right);
     const levelled = heard(&game, keys, fight_combat.charge_min + 2, .reach_level);
     try t.expectEqual(@as(u32, 1), levelled);
-    try t.expectEqual(.ram, game.player.move);
+    try t.expectEqual(.reach_run, game.player.move);
     var steps: u32 = 0;
     for (0..60) |_| {
         const last = game.steps.at;
@@ -351,7 +351,7 @@ test "reach: the run stops short of a heavy body and hops back, unhurt" {
     for (0..120) |_| {
         game.step(test_util.press(.attack));
         try t.expect(!engine_vecmath.overlaps(game.player.feet(), game.mobs.body_of(0)));
-        if (game.player.move == .ram_hop) hopped = true;
+        if (game.player.move == .run_hop) hopped = true;
         if (hopped) break;
     }
     try t.expect(hopped);

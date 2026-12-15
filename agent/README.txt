@@ -279,5 +279,4 @@ critic lessons, mocap, 3d to pixel, tools), sound (checks, the mix, the land, ch
 lessons, chip references, reference recordings), references (picks per asset from agent/reference,
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
-plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas,
-  advanced-refactor.
+plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas.

@@ -36,9 +36,12 @@ pub fn facing(n: [3]f32, d: [2]f32) f32 {
 }
 
 // world point a caster pixel throws its shadow to
-pub fn thrown(feet: [2]f32, u: f32, h: f32, d: [2]f32) [2]f32 {
+pub fn thrown(feet: [2]f32, sideways: f32, height: f32, d: [2]f32) [2]f32 {
     const a = across(d);
-    return .{ feet[0] + u * a[0] + h * d[0], feet[1] + u * a[1] + h * d[1] };
+    return .{
+        feet[0] + sideways * a[0] + height * d[0],
+        feet[1] + sideways * a[1] + height * d[1],
+    };
 }
 
 // the ground point whose shadow texel decides a receiver at world center p, `lift` px above
@@ -68,7 +71,7 @@ pub fn block_span(q: [2]f32, rect: [4]f32, top: f32, d: [2]f32) [2]f32 {
 
 // the nearest caster point's height in the shadow map's second channel: the max blend
 // keeps the lowest landing point, whose distance sets how soft the shadow edge is
-pub fn near(h: f32) f32 {
+pub fn near_texel(h: f32) f32 {
     return 1.0 - @min(h, layout.max_lift) / layout.max_lift;
 }
 
@@ -163,7 +166,7 @@ test "penumbra: crisp at contact, wider with distance, capped" {
     try std.testing.expectEqual(@as(f32, 0), penumbra(3, 5, evening));
     try std.testing.expectApproxEqAbs(@as(f32, 1.6), penumbra(15, 5, evening), 1e-5);
     try std.testing.expectEqual(@as(f32, max_soft), penumbra(64, 0, evening));
-    try std.testing.expectApproxEqAbs(@as(f32, 20), near_height(near(20)), 1e-4);
+    try std.testing.expectApproxEqAbs(@as(f32, 20), near_height(near_texel(20)), 1e-4);
 }
 
 test "terrain is not shaded by its own block, a taller caster still shades it" {

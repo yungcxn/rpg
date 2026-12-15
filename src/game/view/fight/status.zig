@@ -136,7 +136,7 @@ fn flames(
         const share = (@as(f32, @floatFromInt(flame)) + 0.5) / @as(f32, @floatFromInt(stacks));
         const x = body[0] + body[2] * share - 8;
         const sway: f32 = if ((tick / 6 + flame) % 2 == 0) 0 else 1;
-        const y = body[1] + body[3] * flame_on_body - 14 - sway;
+        const y = body[1] + body[3] * flame_down_share - 14 - sway;
         const flicker = tick / flame_frame_ticks + flame * 2 + i;
         const frame = art_fx.flame[flicker % art_fx.flame.len];
         sorted.add_keyed(
@@ -147,7 +147,7 @@ fn flames(
 }
 
 // the flames stand this far down the body, drawn this much over it
-const flame_on_body = 0.55;
+const flame_down_share = 0.55;
 const flame_over = 2;
 const flame_frame_ticks = 5;
 

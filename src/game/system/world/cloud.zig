@@ -60,7 +60,7 @@ fn misting(scene: Scene) bool {
 pub fn mist_carry(scene: Scene) f32 {
     if (scene.player.form != .vampire) return 0;
     const feet = scene.player.feet_middle();
-    const blown = engine_particle.blown(scene.tick, feet, scene.weather.gusts());
+    const blown = engine_particle.wind_speed_at(scene.tick, feet, scene.weather.gusts());
     const most = scene.player.shape().dash * mist_ride_most;
     return std.math.clamp(blown * mist_ride, -most, most);
 }

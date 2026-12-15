@@ -1,4 +1,5 @@
 //! px kitframes: renders the r_<name>.txt kit frames px page reads from the blender kits
+
 // names: vampire (plain kits), vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all);
 // one blender at a time. out: agent/reference/kitframes/ (gitignored with agent/reference/*),
 // then px page agent/reference/kitframes <out dir> [strip ...]

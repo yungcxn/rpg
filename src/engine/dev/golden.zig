@@ -154,7 +154,7 @@ fn check_reply(
     });
 }
 
-// null when the frame equals its golden image, else what changed and where got and diff are
+// null when the frame equals its golden image, else what changed and the got and diff paths
 fn image_check(
     io: std.Io,
     arena: std.mem.Allocator,

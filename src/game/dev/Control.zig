@@ -1,5 +1,4 @@
 //! scripted play over the control socket: the command set, one reply line each
-// the commands, their usage and which change the sim: `commands` below; `help` lists them
 const std = @import("std");
 const Control = @This();
 const stress = @import("stress.zig");

@@ -1,5 +1,4 @@
-//! the player in a pigeonhole post's tongs: lifted to them, shaken, thrown along its facing
-// (the mob's grab attack: its decoy in entity/mob)
+//! the player in a pigeonhole post's tongs: lifted, shaken, thrown along its facing (entity/mob)
 
 const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -36,7 +35,7 @@ pub fn beat(self: Grip) Beat {
 }
 
 /// 0..1 through its beat
-pub fn through(self: Grip) f32 {
+pub fn progress(self: Grip) f32 {
     const t: f32 = @floatFromInt(self.tick);
     return switch (self.beat()) {
         .lift => t / hoist_ticks,
@@ -47,7 +46,7 @@ pub fn through(self: Grip) f32 {
 
 /// the player's height over the ground: up to the tongs, a shudder, an arc down
 pub fn height(self: Grip) f32 {
-    const t = self.through();
+    const t = self.progress();
     return switch (self.beat()) {
         .lift => tong_z * t,
         .shake => tong_z + @as(f32, if (self.tick / 2 % 2 == 0) 1 else -1),

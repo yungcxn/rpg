@@ -37,13 +37,13 @@ const Glow = struct {
 };
 
 // facing down or up the anchor sits half a px left of the eyes' middle, sideways on the eye
-const Kind = enum { front, side };
+const Anchor = enum { front, side };
 
 // the face box take c drew (agent/workfiles/art/vampire/face_*.txt, as the sheet has it) from the
 // eye, facing down the left one: all of it drawn unlit, so the night light cannot black out the
 // pale face (take c drew the vampire in its own colors at any hour); none from behind or in a flash
 const Box = struct { from: [2]i8, size: [2]u8 };
-const face_box = std.enums.EnumArray(Kind, Box).init(.{
+const face_box = std.enums.EnumArray(Anchor, Box).init(.{
     .front = .{ .from = .{ -3, -1 }, .size = .{ 10, 4 } },
     .side = .{ .from = .{ -4, -1 }, .size = .{ 6, 5 } },
 });
@@ -70,7 +70,7 @@ fn dots(comptime glow: Glow) []const Dot {
 // the faint glow by day (at night the far ring alone, as take c): round the eye sideways (page
 // vamp-wolf-2 take a: a red px over the front of the face, a wine one below), facing down a
 // flat red one passing each cheek by a px
-const faint = std.enums.EnumArray(Kind, []const Dot).init(.{
+const faint_glow = std.enums.EnumArray(Anchor, []const Dot).init(.{
     .front = dots(.{ .center = .{ 0.5, 0 }, .squash = 2, .red = 6.6, .wine = 6.6 }),
     .side = dots(.{ .center = .{ 0, 0 }, .red = 2.5, .wine = 2.9 }),
 });
@@ -80,7 +80,7 @@ const faint = std.enums.EnumArray(Kind, []const Dot).init(.{
 // it (facing down or up under the eyes' middle), rows 1.1 times as far, red out to 7 px, wine
 // past it; ordered dither from 0.5 + 0.4 * pulse at its inner edge down to none at the rim, in
 // take c's phase, the pulse stepping every 100 ms
-const ring = struct {
+const far_ring = struct {
     const from = 5.0;
     const to = 9.0;
     const red = 7.0;
@@ -88,7 +88,7 @@ const ring = struct {
     const pulse = [_]f32{ 0.3, 0.5, 0.7, 0.5 };
     const pulse_ticks = engine_shader_layout.ticks_per_second / 10;
     const reach: i32 = @intFromFloat(to);
-    const from_eye = std.enums.EnumArray(Kind, [2]f32).init(.{
+    const from_eye = std.enums.EnumArray(Anchor, [2]f32).init(.{
         .front = .{ 0, 1 },
         .side = .{ -2, 1 },
     });
@@ -110,10 +110,10 @@ const ring = struct {
 };
 
 fn pulse_step(tick: u32) usize {
-    return tick / ring.pulse_ticks % ring.pulse.len;
+    return tick / far_ring.pulse_ticks % far_ring.pulse.len;
 }
 
-fn kind_of(face: art_form_vampire.Face) Kind {
+fn anchor_of(face: art_form_vampire.Face) Anchor {
     return if (face.mid[0] == @floor(face.mid[0])) .side else .front;
 }
 
@@ -171,26 +171,26 @@ fn place(
     out: []Placed,
 ) usize {
     var n: usize = 0;
-    const kind = kind_of(face);
+    const anchor = anchor_of(face);
     if (glowing and !night) {
         const eye = [2]i32{ @intFromFloat(@floor(face.mid[0])), @intFromFloat(face.mid[1]) };
-        for (faint.get(kind)) |glow_dot| {
+        for (faint_glow.get(anchor)) |glow_dot| {
             const at = [2]i32{ eye[0] + glow_dot.dx, eye[1] + glow_dot.dy };
             if (covered(cell_bits, at)) continue;
             n = put(out, n, .{ .at = at, .color = glow_dot.color });
         }
     }
     if (glowing and night) {
-        const offset = ring.from_eye.get(kind);
+        const offset = far_ring.from_eye.get(anchor);
         const center = [2]f32{ face.mid[0] + offset[0], face.mid[1] + offset[1] };
         const whole = [2]f32{ @floor(center[0]), @floor(center[1]) };
         const head = [2]i32{ @intFromFloat(whole[0]), @intFromFloat(whole[1]) };
         const frac = [2]f32{ center[0] - whole[0], center[1] - whole[1] };
-        var dy: i32 = -ring.reach;
-        while (dy <= ring.reach) : (dy += 1) {
-            var dx: i32 = -ring.reach;
-            while (dx <= ring.reach) : (dx += 1) {
-                const color = ring.at(.{ dx, dy }, frac, step) orelse continue;
+        var dy: i32 = -far_ring.reach;
+        while (dy <= far_ring.reach) : (dy += 1) {
+            var dx: i32 = -far_ring.reach;
+            while (dx <= far_ring.reach) : (dx += 1) {
+                const color = far_ring.at(.{ dx, dy }, frac, step) orelse continue;
                 const at = [2]i32{ head[0] + dx, head[1] + dy };
                 if (covered(cell_bits, at) and !face.back) continue;
                 n = put(out, n, .{ .at = at, .color = color, .over = face.back });
@@ -198,7 +198,7 @@ fn place(
         }
     }
     if (face.eye_count == 0) return n;
-    const box = face_box.get(kind);
+    const box = face_box.get(anchor);
     const eye = face.eyes[0];
     for (0..box.size[1]) |y| for (0..box.size[0]) |x| {
         const at = [2]i32{
@@ -235,7 +235,7 @@ pub fn add(
 }
 
 // the change's light on the world
-const eyes_up = 33;
+const eyes_up_px = 33;
 const flash_radius = 56;
 const flash_color = 0xd8e4ff;
 const eyes_radius = 12;
@@ -271,7 +271,7 @@ pub fn light(
         .y = ground[1],
         .radius = eyes_radius,
         .color = world_lighting.by_night(eyes_color, hour),
-        .height = eyes_up,
+        .height = eyes_up_px,
     };
 }
 
@@ -353,7 +353,7 @@ test "the anchors: half a px between the eyes facing down or up, on the eye side
         const cell = engine_sheet_cell.at(@intCast(tx), 136);
         const face = art_form_vampire.face_of(cell) orelse continue;
         const right = tx >= 64;
-        try std.testing.expectEqual(right, kind_of(face) == .side);
+        try std.testing.expectEqual(right, anchor_of(face) == .side);
     }
 }
 
@@ -367,7 +367,7 @@ fn look_cell(tx: usize, flip: bool) ?struct { bits: u32, face: art_form_vampire.
 
 // take c's face box (review 2026-12-04-vamp-wolf-2, eyes night c, frame 0, measured px by px),
 // facing down its eye seen from the front; . is the 3d head's own pixel
-const take_c = std.enums.EnumArray(Kind, []const []const u8).init(.{
+const take_c = std.enums.EnumArray(Anchor, []const []const u8).init(.{
     .front = &.{ "..kk..kk..", "..ri..ir..", "..y....y..", "....ww...." },
     .side = &.{ "nnnnkr", "nnyrik", "nnyyWk", "nnyWkw", "yyWWk." },
 });
@@ -402,9 +402,9 @@ test "every look frame's face is take c's box, unlit, at its eye; none from behi
             continue;
         }
         faces += 1;
-        const kind = kind_of(look.face);
-        const box = face_box.get(kind);
-        const grid = take_c.get(kind);
+        const anchor = anchor_of(look.face);
+        const box = face_box.get(anchor);
+        const grid = take_c.get(anchor);
         try t.expectEqual(box.size, [2]u8{ @intCast(grid[0].len), @intCast(grid.len) });
         const eye = look.face.eyes[0];
         const face = buf[n - over .. n];
@@ -460,12 +460,12 @@ test "the ring is take c's px for px sideways, on the head facing down or up, ev
             for (buf[0..n]) |placed| if (!placed.over or look.face.back) {
                 rings += 1;
                 sides[@intFromBool(placed.at[0] > eye[0])] = true;
-                if (kind_of(look.face) == .front) continue;
+                if (anchor_of(look.face) == .front) continue;
                 const off = [2]i32{ placed.at[0] - eye[0], placed.at[1] - eye[1] };
                 try t.expectEqual(take_c_ring(off, pulse), placed.color);
             };
             try t.expect(sides[0] and sides[1]);
-            if (kind_of(look.face) == .front) continue;
+            if (anchor_of(look.face) == .front) continue;
             var want: usize = 0;
             var dy: i32 = -12;
             while (dy <= 12) : (dy += 1) {
@@ -501,7 +501,7 @@ test "by day the faint glow alone, at night the far ring alone (take c), no px p
                 reds += @intFromBool(placed.color == .red);
             }
             // the ring reaches 5 px out at least; the faint glow sits within 7 px of the eye
-            const near = faint.get(kind_of(look.face)).len;
+            const near = faint_glow.get(anchor_of(look.face)).len;
             if (night) try t.expect(glow_px > 0 and reds > 0) else try t.expect(glow_px <= near);
         }
     }
@@ -512,7 +512,7 @@ test "the face and glow sprites on every look frame, hour, facing and pulse fit 
     var most: usize = 0;
     for (0..3 * 32) |tx| for ([_]bool{ false, true }) |flip| {
         const look = look_cell(tx, flip) orelse continue;
-        for ([_]bool{ false, true }) |night| for (ring.pulse, 0..) |_, step| {
+        for ([_]bool{ false, true }) |night| for (far_ring.pulse, 0..) |_, step| {
             var buf: [max_sprites]Placed = undefined;
             most = @max(most, place(look.face, look.bits, true, night, step, &buf));
         };

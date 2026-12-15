@@ -1,5 +1,4 @@
-//! the grip's tick: a mob's tongs take the player, the hoist, shake and throw play out
-// (the mob's grab attack: its decoy in entity/mob; the held state: player/Grip.zig)
+//! the grip's tick: a mob's tongs take the player, hoist, shake and throw (state: player/Grip.zig)
 
 const std = @import("std");
 const entity_mob_decoy = @import("../../entity/mob/decoy.zig");
@@ -42,7 +41,7 @@ pub fn step(scene: Scene) void {
     const lure = mobs.row(grip.by).decoy.?;
     const tongs = entity_mob_decoy.mouth(mobs, grip.by, lure);
     const at_tongs = tongs + off;
-    const share = grip.through();
+    const share = grip.progress();
     switch (grip.beat()) {
         .lift => go_to(scene, engine_vecmath.lerp(grip.from, at_tongs, share)),
         .shake => {

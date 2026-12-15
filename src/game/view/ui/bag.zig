@@ -68,11 +68,11 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
         n += 1;
         const mark: ?usize = switch (row) {
             .left => left: {
-                if (column == inventory.left_at) break :left 2;
+                if (column == inventory.active_quickslot) break :left 2;
                 break :left @intFromBool(inventory.left[column] != null);
             },
             .right => right: {
-                const class = inventory.right.slots[column] orelse break :right 0;
+                const class = inventory.right_hand.slots[column] orelse break :right 0;
                 break :right @as(usize, if (class == game.player.weapon) 2 else 1);
             },
             .grid => null,

@@ -1,8 +1,5 @@
 //! line of sight over a tile grid and a bounded search for a tile to see from
 
-// a ray walks the tiles it touches in integers (amanatides and woo): points in half px are odd,
-// so none lies on a tile border and the walk is exact and symmetric; a ray through a tile
-// corner is blocked by either side tile, no sight slips between two diagonal trunks; pure
 const std = @import("std");
 const shader_layout = @import("engine:shader/layout.zig");
 
@@ -21,6 +18,9 @@ pub fn Sight(comptime G: type) type {
 
         // where the segment from `a` to `b` (world px) first touches a tile of `cover`, as a
         // share of its length (0: it starts in one); null: it sees through. outside the map blocks
+        // the ray walks the tiles it touches in integers (amanatides and woo): points in half px
+        // are odd, so none lies on a tile border and the walk is exact and symmetric; a ray
+        // through a tile corner is blocked by either side tile (no sight between two trunks)
         pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
             const from = half(a);
             const to = half(b);

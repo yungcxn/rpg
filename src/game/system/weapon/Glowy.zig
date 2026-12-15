@@ -1,5 +1,4 @@
-//! Glowy in play: the boomerang throw, the recall, the way home, the catch and its cut
-// kb/design/weapons.txt Glowy; the flight is Shots' glowy kind
+//! Glowy in play: throw, recall, the way home, the catch and its cut (flight: Shots' glowy kind)
 
 const std = @import("std");
 const fight_shot = @import("../fight/shot.zig");

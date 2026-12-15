@@ -425,22 +425,22 @@ test "a riposte goes on an empty bar and cannot be hurt; other moves need stamin
 test "the right hand swaps only while free, round its filled slots" {
     const testing = std.testing;
     var player = Player.init(overworld.spawn);
-    player.update(.{ .swap = true }, &overworld.solid);
+    player.update(.{ .cycle_right = true }, &overworld.solid);
     try testing.expect(player.events.swapped and player.weapon == .moon);
     player.update(.{ .press = .light }, &overworld.solid);
-    player.update(.{ .swap = true }, &overworld.solid);
+    player.update(.{ .cycle_right = true }, &overworld.solid);
     try testing.expect(!player.events.swapped and player.weapon == .moon);
     _ = until_free(&player, .{}, 200);
-    player.update(.{ .swap = true }, &overworld.solid);
+    player.update(.{ .cycle_right = true }, &overworld.solid);
     try testing.expectEqual(fight_combat.Weapon.hedgecutter, player.weapon);
     const cycle: fight_combat.Cycle = .{ .slots = .{ .thunder, null, .shears } };
     for ([_]fight_combat.Weapon{ .thunder, .shears, .thunder }) |want| {
-        player.update(.{ .swap = true, .cycle = cycle }, &overworld.solid);
+        player.update(.{ .cycle_right = true, .cycle = cycle }, &overworld.solid);
         try testing.expectEqual(want, player.weapon);
     }
 }
 
-test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or charge" {
+test "thunder in hand: attack forks, forks, the big fork; heavy calls the strike; no parry" {
     const testing = std.testing;
     const full: Player.Input = .{ .mana = Skilltree.start_vessel, .attack_held = true };
     var player = Player.init(overworld.spawn);
@@ -467,7 +467,6 @@ test "a scroll in hand: attack casts bolt, bolt, nova; heavy a nova; no parry or
     };
     player.update(riposte, &overworld.solid);
     try testing.expectEqual(fight_combat.Move.light1, player.move);
-    try testing.expect(player.move != .charge);
 }
 
 test "a spell without the mana for it is turned down; the cast comes as the wind up ends" {
@@ -533,7 +532,7 @@ test "the wolf: no parry, heavy howls standing and pounces in a run, no swap, qu
     const testing = std.testing;
     var player = Player.init(overworld.spawn);
     player.form = .wolf;
-    player.update(.{ .swap = true }, &overworld.solid);
+    player.update(.{ .cycle_right = true }, &overworld.solid);
     try testing.expect(!player.events.swapped and player.weapon == .hedgecutter);
     player.update(.{ .press = .parry }, &overworld.solid);
     try testing.expect(player.mode != .attack);

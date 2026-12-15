@@ -23,7 +23,7 @@ pub const howl: combat.Spec = .{
 pub const claws = struct {
     pub const class: combat.Class = .{ .spell = .howl, .finale = .howl, .kind = .form };
     pub const moves = claw_moves;
-    pub const finish = combat.Class.as_built;
+    pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
     pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape };
     pub const hit_sprays = FxSpray.none;

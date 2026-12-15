@@ -44,7 +44,7 @@ const column_px = 120;
 const flash_ticks = 5;
 // ticks the screen holds as a strike lands (the user: "freeze the screen a bit")
 pub const freeze = 8;
-const freeze_big = 12;
+const freeze_charged = 12;
 const mark_every = 5;
 
 // echoes: harmless bolts a few px and ticks apart, none for a tap, two at a full charge
@@ -67,7 +67,7 @@ const Strike = struct {
     // 0 to 1, sets its reach and width
     charge: f32 = 0,
     // the charged strike: the bigger jolt, hold, charge and echoes
-    big: bool = false,
+    charged: bool = false,
     damage: u16 = 0,
     poise: u8 = 0,
 
@@ -215,18 +215,17 @@ pub fn radius(weather: world_weather.State, held: f32) f32 {
     return engine_ease.lerp(radius_least, radius_most, held) * wet;
 }
 
-/// the heavy let go: the strike lands on the mark a beat later; `big`: the charged one
-pub fn call(self: *Thunder, scene: Scene, big: bool) void {
+/// the heavy let go: the strike lands on the mark a beat later
+pub fn call(self: *Thunder, scene: Scene, charged: bool) void {
     const spec = scene.player.spec();
     const held = self.held;
     const at = mark(scene.player, held);
-    // all called: the first slot gives way
-    const slot = self.strikes.take_free() orelse &self.strikes.items[0];
+    const slot = self.strikes.take();
     slot.* = .{
         .at = at,
         .left = delay,
         .charge = held,
-        .big = big,
+        .charged = charged,
         .damage = spec.damage,
         .poise = spec.poise,
     };
@@ -255,7 +254,7 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]f32) void {
 // two charge stacks from the charged strike
 fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.weather, strike.charge);
-    const big = strike.big;
+    const charged = strike.charged;
     zaps.arc(scene, .{ strike.at[0], strike.at[1] - column_px }, strike.at, true);
     self.flash_at = strike.at;
     self.flash_left = flash_ticks;
@@ -263,10 +262,10 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     scene.parts.burst(.zap, strike.at, 2, 8, 1.4, 1.6);
     scene.parts.burst(.clod, strike.at, 1, 5, 1.2, 1.2);
     scene.play_at(.lightning_strike, strike.at[0]);
-    const jolt: u8 = if (big) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+    const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);
     scene.juice.impact = fight_hit.impact_ticks;
-    const hold: u8 = if (big) freeze_big else freeze;
+    const hold: u8 = if (charged) freeze_charged else freeze;
     scene.juice.hit_stop = @max(scene.juice.hit_stop, hold);
     self.echoes_of(scene, strike);
     const standing = fight_hit.burst_at(
@@ -276,7 +275,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
         strike.damage,
         strike.poise,
     );
-    const stacks: u3 = if (big) 2 else 1;
+    const stacks: u3 = if (charged) 2 else 1;
     for (0..scene.mobs.n) |i| {
         if (standing.isSet(i)) charge(scene, i, stacks);
     }
@@ -285,7 +284,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
 // one from half a charge, two for the charged strike, strayed by a hash
 fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
     const by_charge: usize = @intFromFloat(@round(strike.charge * echo_most));
-    const count: usize = if (strike.big) echo_most else @min(by_charge, echo_most - 1);
+    const count: usize = if (strike.charged) echo_most else @min(by_charge, echo_most - 1);
     for (0..count) |placed| {
         const slot = self.echoes.take_free() orelse return;
         const hash = EngineRng.hash(scene.tick, echo_salt +% @as(u32, @intCast(placed)));

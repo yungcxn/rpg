@@ -43,8 +43,8 @@ test "the human's kit changes nothing" {
     for (kit.step.values) |cue| try std.testing.expectEqual(audio_kit.Cue{}, cue);
     for (kit.strike.values) |cue| try std.testing.expectEqual(audio_kit.Cue{}, cue);
     for (kit.hit.values) |cue| try std.testing.expectEqual(audio_kit.Cue{}, cue);
-    try std.testing.expect(!kit.lands);
-    try std.testing.expect(!kit.pants);
+    try std.testing.expect(!kit.step_on_land);
+    try std.testing.expect(!kit.pants_after_run);
     try std.testing.expect(kit.growl == null);
     try std.testing.expect(kit.torn == null);
 }

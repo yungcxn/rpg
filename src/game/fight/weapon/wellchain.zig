@@ -13,7 +13,7 @@ pub const cast_speed = 6;
 // light held after the third whirls the chain overhead, the player walking slowly; the heavy
 // casts the hook along a thin line, the charged one slams it down far ahead
 pub const class: combat.Class = .{ .momentum = true, .bag = true };
-pub const finish = combat.Class.as_built;
+pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{
     .swing = .wellchain_lash,

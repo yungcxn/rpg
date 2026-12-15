@@ -64,7 +64,7 @@ pub const Drop = struct { carrier: Carrier, kind: fight_status.Kind, n: u3 };
 entries: [capacity]Entry = @splat(.{}),
 slow: StatusSlow = .{},
 poison: StatusPoison = .{},
-fire: StatusBurn = .{},
+burns: StatusBurn = .{},
 charge: StatusCharge = .{},
 stuns: StatusStun = .{},
 
@@ -142,7 +142,7 @@ pub fn clear(self: *Status, carrier: Carrier) void {
     const slot = @backingInt(carrier);
     self.slow.owed[slot] = 0;
     self.poison.walked[slot] = 0;
-    self.fire.burnt[slot] = 0;
+    self.burns.burnt[slot] = 0;
     self.charge.zap_in[slot] = 0;
     self.stuns.left[slot] = 0;
 }
@@ -157,12 +157,12 @@ pub fn drain(self: *Status, carrier: Carrier, at: @Vector(2, f32)) u16 {
 /// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
 /// kept for the next (an unburnt carrier keeps none)
 pub fn burn(self: *Status, carrier: Carrier) u16 {
-    return self.fire.burn(@backingInt(carrier), self.stacks(carrier, .burn));
+    return self.burns.burn(@backingInt(carrier), self.stacks(carrier, .burn));
 }
 
 /// the share of a hp burning off a carrier now, 0 to below 1 (the hp bar's smooth end)
 pub fn burning(self: *const Status, carrier: Carrier) f32 {
-    return self.fire.share(@backingInt(carrier));
+    return self.burns.share(@backingInt(carrier));
 }
 
 /// a charged carrier zaps this tick: the reach of the zap, null between zaps; a fresh charge

@@ -20,7 +20,7 @@ pub fn per_tick(curve: f32, active: u16) f32 {
 
 // headings mirror around the locked aim, so the run ends on the aim's line
 pub fn start(mobs: *Mobs, i: usize, curve: f32, active: u16) void {
-    const turn_side = side(mobs.aim[i], mobs.drift, i);
+    const turn_side = side(mobs.aim[i], mobs.target_drift, i);
     const step_by = per_tick(curve, active);
     mobs.bend[i] = -turn_side * step_by;
     mobs.aim[i] = turn(mobs.aim[i], turn_side * (curve + step_by / 2));

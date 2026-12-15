@@ -1,5 +1,4 @@
-//! the things lying in the world: objects, loose drops, interactables, pickups, laid items,
-// heart pieces and the dummy
+//! the things lying in the world: objects, drops, interactables, pickups, laid items, hearts, dummy
 const overworld = @import("../../overworld.zig");
 const item_catalog = @import("../../item/catalog.zig");
 const EngineSorted = @import("engine:Sorted.zig");

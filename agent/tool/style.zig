@@ -1,4 +1,5 @@
 //! checks the readability rules: self of its own type, no 3+ branch if value, no enum else
+
 // kb/design/code.txt readability and switches (the enum elses of wide enums ratchet against
 // allow_path); the rest of the style is the reviewer's eye
 

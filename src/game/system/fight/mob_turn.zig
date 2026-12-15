@@ -56,7 +56,7 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     scene.mobs.track(player_at);
     const view =
         @Vector(2, f32){ engine_shader_layout.max_view[0], engine_shader_layout.max_view[1] };
-    scene.mobs.band = .of_view(
+    scene.mobs.awake_band = .of_view(
         overworld.camera(player_at, view),
         view,
         entity_mob.band_padding_px,
@@ -84,7 +84,7 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
         steam(scene, i);
         huff(scene, i);
         special_effects(scene, i, event);
-        if (scene.mobs.kind[i] == .tripod) tripod_tick(scene, i, event);
+        if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
         if (body_blows(scene, i, player_at)) continue;
         if (scene.mobs.lunging(i)) lunge(scene, i, aim);
     }
@@ -116,14 +116,14 @@ fn voice(
 fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, f32)) bool {
     if (scene.mobs.state[i] == .roll) {
         if (!engine_vecmath.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
-        if (!hurt.open(scene)) return true;
+        if (!hurt.allowed(scene)) return true;
         hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i));
         const recover = scene.mobs.row(i).guard.?.then.recover;
         entity_mob_special.rolled_into(scene.mobs, i, recover);
         return true;
     }
     if (scene.mobs.state[i] == .bang and scene.mobs.in_blast(i, player_at)) {
-        if (!hurt.open(scene)) return true;
+        if (!hurt.allowed(scene)) return true;
         hurt.by_mob(scene, scene.mobs.row(i).blast.?.harm, scene.mobs.middle(i));
         return true;
     }
@@ -165,7 +165,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         scene.juice.impact = hit.impact_ticks;
         return;
     }
-    if (!hurt.open(scene)) return;
+    if (!hurt.allowed(scene)) return;
     if (scene.mobs.row(i).decoy != null) {
         grip.grab(scene, i);
         return;
@@ -204,7 +204,7 @@ const huff_over = 2;
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
 fn meets(scene: Scene, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
-    if (scene.mobs.kind[i] == .kite) return EntityMobReel.sweeps(scene.mobs, i, at);
+    if (scene.mobs.row(i).winding) return EntityMobReel.sweeps(scene.mobs, i, at);
     return engine_vecmath.overlaps(scene.mobs.strike_box(i), box);
 }
 
@@ -274,7 +274,7 @@ fn special_effects(scene: Scene, i: usize, event: ?entity_mob.Event) void {
             parts.emit(.glint, .{ middle[0], foot }, 8, .{ 0, 0, 0 });
         }
     }
-    if (mobs.kind[i] == .collie and scene.tick % entity_mob_special.stray_dot_ticks == 0) {
+    if (mobs.row(i).shed != null and scene.tick % entity_mob_special.stray_dot_ticks == 0) {
         if (mobs.herd.nearest_stray(mobs, i) == null) return;
         const ring = entity_mob_kind.table.get(.grazer).lawn.?.herd_px;
         const home = entity_mob_special.home_middle(mobs, i);
@@ -322,8 +322,8 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
     if (ring) {
         scene.parts.burst(.dust, .{ middle[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
         scene.parts.burst(.zap, .{ middle[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
-        const open = hurt.open(scene);
-        if (open and mobs.in_ring(i, scene.player.feet_middle())) hurt.by_mob(scene, harm, middle);
+        const in_ring = mobs.in_ring(i, scene.player.feet_middle());
+        if (in_ring and hurt.allowed(scene)) hurt.by_mob(scene, harm, middle);
         return;
     }
     const cone = mobs.blasters.cone(i);
@@ -401,9 +401,9 @@ fn tripod_hit(scene: Scene, i: usize) void {
         struck = j;
     }
     const feet = scene.player.feet();
-    const open = hurt.open(scene);
+    const hurtable = hurt.allowed(scene);
     const grown = [4]f32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
-    const on_player = if (open) world_grid.Sight.enters(line[0], line[1], grown) else null;
+    const on_player = if (hurtable) world_grid.Sight.enters(line[0], line[1], grown) else null;
     const hits_player = if (on_player) |entry| entry < first else false;
     if (!hits_player and struck == null) return;
     const delta = line[1] - line[0];

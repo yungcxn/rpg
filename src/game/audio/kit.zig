@@ -20,14 +20,13 @@ pub const Cue = struct {
 
 // wet: ground after rain
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };
-// what a strike meets
-pub const Target = enum { mob, rock, dummy, bush };
+const StrikeTarget = enum { mob, rock, dummy, bush };
 
 pub const Kit = struct {
     // the human's pair per ground: player/form/human.zig steps
     step: std.enums.EnumArray(Ground, Cue) = .initFill(.{}),
     // a footfall where a dash, a hop or a leap comes down
-    lands: bool = false,
+    step_on_land: bool = false,
     roll: Cue = .{},
     hop: Cue = .{},
     // the swing a move starts with (the fighter's own sound)
@@ -37,7 +36,7 @@ pub const Kit = struct {
     landing: ?Cue = null,
     // where a dash comes down (the human's has none)
     dash_land: ?Cue = null,
-    hit: std.enums.EnumArray(Target, Cue) = .initFill(.{}),
+    hit: std.enums.EnumArray(StrikeTarget, Cue) = .initFill(.{}),
     hurt: Cue = .{},
     // the layer of a hit that leaves the last heart
     hurt_last: ?recipe.Id = null,
@@ -47,7 +46,7 @@ pub const Kit = struct {
     // at rest, on the idle's frame swaps: in, out
     breath: [2]?recipe.Id = .{ null, null },
     // after a long run it stands panting its tired sound
-    pants: bool = false,
+    pants_after_run: bool = false,
     // the change back when the gauge ran dry, in place of the form's change sound
     torn: ?recipe.Id = null,
     // over the turn's footfall: the claws digging in

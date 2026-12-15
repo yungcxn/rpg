@@ -1,5 +1,4 @@
-//! Well Chain: the cast's hook, the reel, the leap, the slam
-// kb/design/weapons.txt Well Chain moves
+//! Well Chain: the cast's hook, the reel, the leap, the slam (kb/design/weapons.txt)
 
 const std = @import("std");
 const FxJuice = @import("../../fx/Juice.zig");
@@ -35,8 +34,8 @@ const leap_step = 5;
 // stop: px out from the feet's front edge where the hook meets `target`
 target: ?fight_hit.Target = null,
 stop: f32 = 0,
-// the hook took hold: the reel or the leap runs on it
-set: bool = false,
+// the reel or the leap runs on it
+hooked: bool = false,
 // Wrecking ball (level 3 perk, kb/design/weapons.txt class perks): the mobs the swung catch
 // has struck this round, and the ticks the flung one still flies
 struck: EntityMobs.Set = .empty,
@@ -145,7 +144,7 @@ fn swinging(
     mobs: *const EntityMobs,
     skilltree: *const Skilltree,
 ) ?u8 {
-    if (!self.set or !skilltree.has_class_art(.wellchain)) return null;
+    if (!self.hooked or !skilltree.has_class_art(.wellchain)) return null;
     const hold = self.target orelse return null;
     const i = switch (hold) {
         .mob => |i| i,
@@ -219,7 +218,7 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
     const spec = player.spec();
     const flown: f32 =
         @floatFromInt((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
-    if (self.set or flown < self.stop) return;
+    if (self.hooked or flown < self.stop) return;
     const hold = self.target orelse return;
     const into: fight_combat.Move = switch (hold) {
         .mob => |i| into: {
@@ -236,7 +235,7 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
             break :into .reel;
         },
     };
-    self.set = true;
+    self.hooked = true;
     player.follow(into);
     scene.swing.* = .{};
     scene.play_at(.wellchain_hook, hold.middle(scene.mobs)[0]);

@@ -149,7 +149,7 @@ test "cannon and punch: the attack key held charges in any mode, the release goe
     var player = Player.init(overworld.spawn);
     player.form = .cyborg;
     player.arms.levels = fight_form_cyborg.full;
-    run(&player, .{ .swap = true }, 1);
+    run(&player, .{ .cycle_right = true }, 1);
     try std.testing.expectEqual(fight_combat.Weapon.cannon, player.fighter());
     player.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
     try std.testing.expect(player.mode == .idle and player.events.started == null);
@@ -211,16 +211,16 @@ test "the swap key cycles the cyborg's owned arms, never the human's; the human 
     const kept = player.weapon;
     try std.testing.expect(player.armed() and player.arms.held == .saber);
     for ([_]fight_form_cyborg.Arm{ .cannon, .punch, .saber }) |want| {
-        run(&player, .{ .swap = true }, 1);
+        run(&player, .{ .cycle_right = true }, 1);
         try std.testing.expect(player.events.swapped and player.arms.held == want);
     }
     player.arms.levels.set(.punch, 0);
-    run(&player, .{ .swap = true }, 1);
-    run(&player, .{ .swap = true }, 1);
+    run(&player, .{ .cycle_right = true }, 1);
+    run(&player, .{ .cycle_right = true }, 1);
     try std.testing.expectEqual(fight_form_cyborg.Arm.saber, player.arms.held);
     try std.testing.expectEqual(kept, player.weapon);
 
     change_into(&player, .human);
-    run(&player, .{ .swap = true }, 1);
+    run(&player, .{ .cycle_right = true }, 1);
     try std.testing.expect(kept != player.weapon);
 }

@@ -63,7 +63,7 @@ fn slower(comptime base: combat.Class) combat.Class {
         if (!base.uses(move) or !slowed.blade()) continue;
         const blade_in = slowed.windup + slowed.active;
         const ends = blade_in + slowed.recover;
-        // a first light still winds up inside a tap, before a held press turns into a charge
+        // the first light winds up within charge_min, as every blade's (fight/class.zig test)
         const windup = at(slowed.windup);
         slowed.windup = if (move == .light1) @min(windup, combat.charge_min - 1) else windup;
         slowed.active = at(blade_in) - slowed.windup;

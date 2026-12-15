@@ -9,7 +9,7 @@ const FxSpray = @import("../../fx/Spray.zig");
 pub const strikes = struct {
     pub const class: combat.Class = .{ .kind = .form };
     pub const moves = strike_moves;
-    pub const finish = combat.Class.as_built;
+    pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
     pub const sounds: Sounds = .{ .swing = .claw, .hit = .thwack };
     pub const hit_sprays = FxSpray.none;

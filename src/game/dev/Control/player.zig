@@ -87,13 +87,13 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
     const inventory = &call.game.inventory;
     if (@backingInt(weapon) < fight_class.in_hand) {
         inventory.own(weapon);
-        const slots = &inventory.right.slots;
+        const slots = &inventory.right_hand.slots;
         const slot = std.mem.indexOfScalar(
             ?fight_combat.Weapon,
             slots,
             call.game.player.weapon,
         ) orelse 0;
-        if (!inventory.right.holds(weapon)) inventory.put_right_at(weapon, @intCast(slot));
+        if (!inventory.right_hand.holds(weapon)) inventory.put_right_at(weapon, @intCast(slot));
     }
     call.game.player.weapon = weapon;
     return "ok";

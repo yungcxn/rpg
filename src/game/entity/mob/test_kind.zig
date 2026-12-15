@@ -114,7 +114,7 @@ test "a downed mob is back at home, whole, once the player is far away" {
     mobs.hp[0] = 0;
     _ = mobs.update(0, .{ 210, 210 }, 0, &open_field, &open_field);
     try t.expect(!mobs.alive(0));
-    mobs.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
+    mobs.awake_band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = mobs.update(0, .{ 900, 900 }, 1, &open_field, &open_field);
     try t.expect(mobs.alive(0));
     try t.expect(mobs.hp[0] == grazer.hp);
@@ -287,7 +287,7 @@ test "a crab goes down with its death's ticks to play; back at home it is whole"
     var mobs = lone_crab();
     try t.expectEqual(mob.Hit.down, mobs.hit(0, crab_front, crab.hp, 0));
     try t.expect(!mobs.alive(0) and mobs.timer[0] == crab.death);
-    mobs.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
+    mobs.awake_band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = mobs.update(0, .{ 900, 900 }, 1, &open_field, &open_field);
     try t.expect(mobs.alive(0));
     try t.expect(mobs.hp[0] == crab.hp);
@@ -417,7 +417,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
 test "a sleeping collie stays home and whole while a member in the band wanders" {
     const t = std.testing;
     var mobs = with_herd();
-    mobs.band = .{ .lo = .{ 240, 150 }, .hi = .{ 320, 300 } };
+    mobs.awake_band = .{ .lo = .{ 240, 150 }, .hi = .{ 320, 300 } };
     try t.expect(mobs.asleep(0));
     try t.expect(mobs.asleep(3));
     try t.expect(mobs.asleep(4));
@@ -574,7 +574,7 @@ test "a banger's death hisses its death's ticks, then rings once; far away it is
     try t.expect(rings == 1);
     try t.expect(ticks == banger.death);
     try t.expect(!mobs.alive(0));
-    mobs.band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
+    mobs.awake_band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
     _ = mobs.update(0, .{ 900, 900 }, 1, &open_field, &open_field);
     try t.expect(mobs.alive(0) and mobs.hp[0] == banger.hp);
 }

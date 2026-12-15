@@ -13,11 +13,11 @@ const engine_shader_hash = @import("engine:shader/hash.zig");
 pub const Pace = struct { letter: u8 = 2, comma: u8 = 6, stop: u8 = 12 };
 
 // which letters get a blip: each, or the first of a word
-const On = enum { letter, word };
+const BlipOn = enum { letter, word };
 
 pub const Row = struct {
     pace: Pace,
-    on: On,
+    on: BlipOn,
     // the blips of the vowels a e i o u, then of the consonants that stop, hiss and hum
     vowels: [5]recipe.Id,
     stop: recipe.Id,

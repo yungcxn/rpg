@@ -1,5 +1,4 @@
-//! the feel of a blow on the whole screen: the hit stop that freezes the hands, the shake, the
-// impact flash; each counts down in ticks
+//! a blow felt on the whole screen: the hit stop freezing the hands, the shake, the impact flash
 
 pub const leap_shake = 4;
 pub const leap_shake_charged = 7;

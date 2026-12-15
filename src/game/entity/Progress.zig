@@ -1,5 +1,4 @@
-//! what the world remembers of a run: objects gone, pickups and heart pieces taken, things used,
-// gifts given
+//! what the world remembers of a run: objects gone, pickups taken, things used, gifts given
 
 const std = @import("std");
 const object = @import("object.zig");

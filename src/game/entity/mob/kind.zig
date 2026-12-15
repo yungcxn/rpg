@@ -139,6 +139,8 @@ pub const KindRow = struct {
     flip: u16 = 0,
     death: u16 = 0,
     wreck_sound: recipe.Id = .scrap,
+    // a blow its body turns aside rings with this
+    clink_sound: recipe.Id = .clink,
     run: f32 = 0.7,
     herd: mob.Role = .none,
     blast: ?Blast = null,

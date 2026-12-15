@@ -1,5 +1,4 @@
-//! Fallow, the scythe: poison in its cuts, the hook's drag, the way back
-// kb/design/weapons.txt Fallow
+//! Fallow, the scythe: poison in its cuts, the hook's drag, the way back (kb/design/weapons.txt)
 
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -39,7 +38,7 @@ pub fn step(_: *@This(), context: Context, _: ?[4]f32) void {
     const player = scene.player;
     if (player.fighter() != .fallow) return;
     const spinning = player.mode == .attack and player.move == .charged;
-    if (!spinning) player.niche.more_turns = scene.skilltree.blade_gain(.fallow);
+    if (!spinning) player.niche.whirl_levels = scene.skilltree.blade_gain(.fallow);
     if (player.mode != .attack) return;
     if (fight_combat.whirl_turn(player.spec(), player.mode_ticks)) |turn| {
         const pitch: i8 = @intCast(turn_pitch * turn);

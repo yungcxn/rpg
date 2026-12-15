@@ -1,5 +1,4 @@
-//! fire's catch on what it hits: a mob set alight, the inferno bomb's blast where it lands
-// (the fire scroll: weapon/Fire.zig; the shots that carry it: shot.zig)
+//! fire's catch: a mob set alight, the inferno bomb's blast where it lands (weapon/Fire.zig)
 
 const Scene = @import("../Scene.zig");
 const hit = @import("hit.zig");

@@ -1,5 +1,4 @@
-//! A Billion Volt, the thunder scroll's moves: forked bolts, the called strike, the big one
-// (kb/design/combat.txt magic)
+//! A Billion Volt, the thunder scroll: forked bolts, the called strike (kb/design/combat.txt magic)
 
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -31,8 +30,8 @@ const fork2: combat.Spec = .{
     .chain_from = 7,
     .cancel_from = 12,
 };
-pub const class: combat.Class = .{ .casts = true, .kind = .scroll, .bag = true };
-pub const finish = combat.Class.as_built;
+pub const class: combat.Class = .{ .kind = .scroll, .bag = true };
+pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = FxSpray.none;

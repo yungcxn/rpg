@@ -184,7 +184,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
   so a bigger vessel takes longer, as stamina; the mana bar fills per px like stamina, the wolf
   gauge takes the bars' length; Boulderhead's second light 15 (rounding put its stamina per hp
   under Fallow's and Well Chain's, against the reach rule); the held moves' step costs (flurry,
-  ram, whirl) round to 1, so those holds last 20 to 25 % longer.
+  reach_run, whirl) round to 1, so those holds last 20 to 25 % longer.
 - charging while moving (the user 2026-12-13, a bug report, q and a): every class but the heavy
   ones (Bridgebreaker, Moon, Boulderhead stay rooted) walks slowly while its charge builds; the
   facing is kept for all charged moving, only the cyborg turns with the stick. Built

@@ -1,5 +1,4 @@
-//! what the worn cards do to the run: Homesick's snap and rewind, Ring True's stagger,
-// Featherweight's knock, Slow Soul's soak (their state: card/Worn.zig)
+//! what the worn cards do to the run: Homesick, Ring True, Featherweight, Slow Soul (card/Worn.zig)
 
 const Scene = @import("../Scene.zig");
 const CardWorn = @import("../../card/Worn.zig");
@@ -19,8 +18,7 @@ const soak_sparks = 10;
 const stagger_sparks = 6;
 const snap_dust = 8;
 
-// after the player's update
-pub fn moved(scene: Scene) void {
+pub fn after_update(scene: Scene) void {
     const worn = scene.worn;
     const player = scene.player;
     const first = player_look.drawn(player, player_look.sprite_at(player, 0));
@@ -31,7 +29,7 @@ pub fn moved(scene: Scene) void {
         .rolled = if (player.events.rolled) pose else null,
         .roll_ticks = player.rolling.ticks,
         .at = player.pos,
-        .hit = scene.vitals.health < worn.health_was,
+        .lost_health = scene.vitals.health < worn.health_was,
     });
     if (out.home != null) {
         const left_from = player.feet_middle();

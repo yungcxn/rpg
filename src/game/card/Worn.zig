@@ -1,5 +1,4 @@
-//! the worn cards in play: each card's state, stepped and asked at its trigger site in the game
-// (what a card does to the run: system/card/worn.zig)
+//! the worn cards' state, stepped and asked where each triggers (effects: system/card/worn.zig)
 
 const std = @import("std");
 const card = @import("../card.zig");
@@ -35,8 +34,7 @@ pub const Events = struct {
     rolled: ?engine_shader_layout.Sprite = null,
     roll_ticks: u16 = Player.roll_ticks,
     at: @Vector(2, f32) = .{ 0, 0 },
-    // health lost since the tick before
-    hit: bool = false,
+    lost_health: bool = false,
 };
 
 pub const Out = struct {
@@ -68,7 +66,7 @@ pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) O
     if (events.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
         self.soul.leave(image, events.roll_ticks);
     };
-    self.home.step(events.at, events.hit);
+    self.home.step(events.at, events.lost_health);
     const heads_home = events.rolled != null and armed(binder, .homesick, ctx) and
         self.home.open();
     if (heads_home) {

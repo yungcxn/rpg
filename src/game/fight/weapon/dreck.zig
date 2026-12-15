@@ -10,7 +10,7 @@ const BranchRow = @import("../BranchRow.zig");
 pub const flurry_stamina = 1;
 pub const rip_window = 40;
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
-pub const finish = combat.Class.as_built;
+pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{
     .swing = .dreck_shiv,

@@ -1,4 +1,5 @@
 //! px churn: changed px per frame step of a closed cycle against the references' median
+
 // the command reads strips, frames, sheet rects or --refs and prints pass or over;
 // a px counts when its colour or its cover differs (the motion rule in playbooks/art.txt)
 const std = @import("std");

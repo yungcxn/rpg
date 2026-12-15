@@ -106,7 +106,7 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 // with the bits its look throws (kb/design/weapons.txt blade levels)
 pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const class = scene.player.fighter();
-    if (!player_look.own_blade(scene.player)) return;
+    if (!player_look.draws_own_blade(scene.player)) return;
     const look = scene.skilltree.blade_gain(class);
     const touch = contact(at, foot, from);
     const ground = touch.ground;

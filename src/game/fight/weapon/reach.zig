@@ -1,5 +1,4 @@
-//! Shepherd's Reach, the spear: thrusts, the levelled run, bell strike and rake
-// kb/design/weapons.txt
+//! Shepherd's Reach, the spear: thrusts, levelled run, bell strike, rake (kb/design/weapons.txt)
 
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -33,7 +32,7 @@ const ram_stamina = 1;
 // the point holds light mobs off at its end; the heavy strikes with the bell, the held heavy
 // rakes the herd into one heap
 pub const class: combat.Class = .{ .bag = true };
-pub const finish = combat.Class.as_built;
+pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 // the hits by move and level: system/weapon/Reach.zig hit_sound
 pub const sounds: Sounds = .{
@@ -66,7 +65,7 @@ pub const moves = .{
         .stamina = 5,
         .chain_from = 13,
         .cancel_from = 16,
-        .niche = .{ .stance = .level },
+        .niche = .{ .stance = .reach_level },
     },
     .light2 = .{
         .windup = 6,
@@ -79,7 +78,7 @@ pub const moves = .{
         .stamina = 5,
         .chain_from = 12,
         .cancel_from = 16,
-        .niche = .{ .stance = .level },
+        .niche = .{ .stance = .reach_level },
     },
     .light3 = .{
         .windup = 9,
@@ -92,11 +91,16 @@ pub const moves = .{
         .stamina = 6,
         .chain_from = 18,
         .cancel_from = 22,
-        .niche = .{ .stance = .level },
+        .niche = .{ .stance = .reach_level },
     },
     // the stance a held light comes level in, until the run starts (Player.leveling)
-    .level = .{ .windup = combat.charge_min, .active = 0, .recover = 0, .motion = .reach_level },
-    .ram = .{
+    .reach_level = .{
+        .windup = combat.charge_min,
+        .active = 0,
+        .recover = 0,
+        .motion = .reach_level,
+    },
+    .reach_run = .{
         .windup = 1,
         .active = 9,
         .recover = 2,
@@ -109,7 +113,7 @@ pub const moves = .{
         .stamina = ram_stamina,
         .chain_from = 10,
         .cancel_from = 10,
-        .niche = .{ .walk = 1.6, .steers = true, .held = .ram, .let_go = .sprint_attack },
+        .niche = .{ .walk = 1.6, .steers = true, .held = .reach_run, .let_go = .sprint_attack },
     },
     .heavy = .{
         .windup = 14,
@@ -155,7 +159,7 @@ pub const moves = .{
         .niche = .{ .area = rake_reach[2], .back_hop = hop_px },
     },
     // the run stopped short of a heavy body: the level spear held, a hop back out of its reach
-    .ram_hop = .{
+    .run_hop = .{
         .windup = 1,
         .active = 1,
         .recover = combat.hop_wait + combat.back_hop_ticks + 2,

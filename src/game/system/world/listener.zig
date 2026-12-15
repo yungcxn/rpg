@@ -1,5 +1,4 @@
-//! what the ambience hears from where the player stands: the nearest water or buzz, the
-// forest's side, a banger's hush
+//! what the ambience hears from the player's spot: nearest water or buzz, the forest's side, a hush
 
 const std = @import("std");
 const overworld = @import("../../overworld.zig");

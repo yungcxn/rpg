@@ -220,7 +220,8 @@ fn left_hand(
         n += stack(out[n..], left_x, row_y, held, inventory.count_of(held), 0);
     };
     for (inventory.left, 0..) |slot, index| {
-        const mark: usize = if (index == inventory.left_at) 2 else @intFromBool(slot != null);
+        const active = index == inventory.active_quickslot;
+        const mark: usize = if (active) 2 else @intFromBool(slot != null);
         const x = left_x + @as(f32, @floatFromInt(pip_dx + index * pip_pitch));
         const pip = if (blink) 0 else mark;
         out[n] = engine_sheet_cell.hud(x, row_y + pips_dy, art_prop.items.pips[pip]);

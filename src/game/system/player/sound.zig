@@ -1,5 +1,4 @@
-//! the player's own body sounds: footfalls, turns, growls and breath (the recipes:
-// audio/recipe/player.zig)
+//! the player's own body sounds: footfalls, turns, growls, breath (audio/recipe/player.zig)
 
 const std = @import("std");
 const fx_particle = @import("../fx/particle.zig");
@@ -94,7 +93,7 @@ pub fn breathe(scene: Scene, ran: u16) void {
         scene.vitals.winded = 0;
         return;
     }
-    if (voice.pants and ran >= winded_after) scene.vitals.winded = winded_ticks;
+    if (voice.pants_after_run and ran >= winded_after) scene.vitals.winded = winded_ticks;
     if (scene.vitals.winded > 0) {
         scene.vitals.winded -= 1;
         if (scene.vitals.winded % pant_every == 0) scene.cue(.tired, voice.tired, 0);

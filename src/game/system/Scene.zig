@@ -1,5 +1,4 @@
-//! what the wide systems (weapons, scrolls, fight) act on in one tick: the run's shared pieces,
-// the clock read once, and the sound out placed from the player; Game.zig builds it each tick
+//! what the wide systems act on in a tick: the run's shared pieces, the clock, the placed sound out
 
 const std = @import("std");
 const Player = @import("../Player.zig");

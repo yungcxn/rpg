@@ -106,7 +106,7 @@ pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
 
 pub fn gust(wx: f32, wy: f32) f32 {
     const level: f32 = @floatFromInt(layout.get(layout.Flags, "gust", push.pc.flags));
-    return wind.gust(push.pc.time, wx, wy) * (1 + level / layout.gust_levels);
+    return wind.calm_blow(push.pc.time, wx, wy) * (1 + level / layout.gust_levels);
 }
 
 // whole art pixels a row leans now (0 with wind off)

@@ -1,5 +1,4 @@
-//! what a weapon class's drawing reads: the runs, the player and what its hand reaches, the
-// weather, the tick, the camera's cull
+//! what a class's drawing reads: the runs, the player and its hand's reach, weather, tick, cull
 
 const art_player = @import("../../art/player.zig");
 const system_weapon = @import("../../system/weapon.zig");

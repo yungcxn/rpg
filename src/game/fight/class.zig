@@ -190,7 +190,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
 }
 
 // a light of the class held into the charge stance
-pub fn charges(weapon: combat.Weapon) bool {
+pub fn light_charges(weapon: combat.Weapon) bool {
     const about = by_weapon.getPtrConst(weapon);
     for (combat.lights[0..about.lights]) |move| if (about.moves.get(move).charges) return true;
     return false;
@@ -220,7 +220,7 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
         try std.testing.expect(light.windup < heavy.windup and light.recover < heavy.recover);
         try std.testing.expect(light.damage <= heavy.damage and light.poise < heavy.poise);
         try std.testing.expectEqual(heavy.poise, spec(weapon, .heavy2).poise);
-        if (!charges(weapon)) continue;
+        if (!light_charges(weapon)) continue;
         // Reach's held heavy gathers a herd alive instead of felling it
         try std.testing.expect(heavy.damage < charged.damage or weapon == .reach);
         try std.testing.expect(heavy.poise < charged.poise);

@@ -171,7 +171,7 @@ fn strike_player(scene: Scene, i: usize, spec: EntityShots.Spec) bool {
     const bounds = shots.box(i);
     const ground = [4]f32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
     if (!engine_vecmath.overlaps(ground, scene.player.feet())) return false;
-    if (!hurt.open(scene)) return false;
+    if (!hurt.allowed(scene)) return false;
 
     hurt.by_mob(scene, shots.damage[i], shots.back(i));
     if (spec.status) |status| scene.statuses.add(.player, status.kind, status.ticks, status.max);

@@ -1,5 +1,4 @@
-//! Shears, the twin daggers: snip pairs, the scissor snap, the run
-// kb/design/weapons.txt Shears moves
+//! Shears, the twin daggers: snip pairs, the scissor snap, the run (kb/design/weapons.txt)
 
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");

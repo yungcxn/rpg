@@ -9,15 +9,15 @@ const item = @import("../item.zig");
 const Inventory = @This();
 
 keys: std.EnumSet(item.Id) = .empty,
-// lantern and rings; left_at's is in hand
+// lantern and rings
 left: [quickslots]?item.Id = @splat(null),
-left_at: u8 = 0,
+active_quickslot: u8 = 0,
 // the item grid place a left item outside the quickslots was set down at (the bag reads
 // it; no_place: the first free place)
 shelf: std.EnumArray(item.Id, u8) = .initFill(no_place),
 // the classes owned: a player start the first six blades, a scroll once found
 owned: fight_combat.Arms = start_arms,
-right: fight_combat.Cycle = .{},
+right_hand: fight_combat.Cycle = .{},
 // the grid place an owned class outside the right hand was set down at (no_place: the first
 // free place)
 rack: std.EnumArray(fight_combat.Weapon, u8) = .initFill(no_place),
@@ -48,7 +48,7 @@ fn kept(self: *const Inventory, thing: Thing) bool {
     return switch (thing) {
         .item => |it| item_catalog.table.get(it).hand == .left and self.keys.contains(it) and
             !self.slotted(it),
-        .weapon => |w| self.owned.contains(w) and !self.right.holds(w),
+        .weapon => |w| self.owned.contains(w) and !self.right_hand.holds(w),
     };
 }
 
@@ -97,8 +97,9 @@ pub fn set_place(self: *Inventory, thing: Thing, place: u8) void {
 pub fn own(self: *Inventory, weapon: fight_combat.Weapon) void {
     if (self.owned.contains(weapon)) return;
     self.owned.insert(weapon);
-    const free = std.mem.indexOfScalar(?fight_combat.Weapon, &self.right.slots, null) orelse return;
-    self.right.slots[free] = weapon;
+    const slots = &self.right_hand.slots;
+    const free = std.mem.indexOfScalar(?fight_combat.Weapon, slots, null) orelse return;
+    slots[free] = weapon;
 }
 
 // all or nothing: false (and no change) when the bag has no room for all of amount
@@ -201,8 +202,8 @@ pub fn sound(self: *const Inventory) bool {
         if (!self.has(id)) return false;
         if (std.mem.indexOfScalar(?item.Id, self.left[k + 1 ..], id) != null) return false;
     };
-    const right = &self.right.slots;
-    if (self.right.filled() == 0) return false;
+    const right = &self.right_hand.slots;
+    if (self.right_hand.filled() == 0) return false;
     for (right, 0..) |slot, k| if (slot) |weapon| {
         if (!self.owned.contains(weapon)) return false;
         if (std.mem.indexOfScalar(
@@ -220,12 +221,12 @@ pub fn has(self: *const Inventory, id: item.Id) bool {
 }
 
 pub fn held(self: *const Inventory) ?item.Id {
-    return self.left[self.left_at];
+    return self.left[self.active_quickslot];
 }
 
 // an empty quickslot: empty hands
 pub fn cycle_held(self: *Inventory) void {
-    self.left_at = (self.left_at + 1) % quickslots;
+    self.active_quickslot = (self.active_quickslot + 1) % quickslots;
 }
 
 // an owned left item into quickslot k: out of the slot it was in, k's old item back to
@@ -237,7 +238,7 @@ pub fn put_left_at(self: *Inventory, id: item.Id, k: u8) void {
 }
 
 pub fn put_left(self: *Inventory, id: item.Id) void {
-    self.put_left_at(id, self.left_at);
+    self.put_left_at(id, self.active_quickslot);
 }
 
 // quickslot k's item back to the bag, the slot empty
@@ -249,14 +250,14 @@ pub fn unslot(self: *Inventory, k: u8) void {
 // old class goes back to the bag
 pub fn put_right_at(self: *Inventory, weapon: fight_combat.Weapon, k: u8) void {
     if (!self.owned.contains(weapon)) return;
-    const slots = &self.right.slots;
+    const slots = &self.right_hand.slots;
     if (std.mem.indexOfScalar(?fight_combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
     slots[k] = weapon;
 }
 
 // right slot k's class back to the bag, the slot empty
 pub fn unslot_right(self: *Inventory, k: u8) void {
-    self.right.slots[k] = null;
+    self.right_hand.slots[k] = null;
 }
 
 pub fn slotted(self: *const Inventory, id: item.Id) bool {
@@ -276,9 +277,7 @@ pub fn ring(self: *const Inventory) ?item_catalog.Ring {
 pub const quickslots = 3;
 
 pub const bag_slots = 24;
-// one grid place per left key item, per class the right hand can leave (it keeps one) and per
-// food stack (a left hand consumable is a food stack too), so taking anything out of a hand
-// always finds room; the kept things come first, the food stacks after them
+// the left key items
 pub const kept_n = blk: {
     var n: comptime_int = 0;
     for (std.enums.values(item.Id)) |it| {
@@ -287,6 +286,9 @@ pub const kept_n = blk: {
     }
     break :blk n;
 };
+// one grid place per left key item, per class the right hand can leave (it keeps one) and per
+// food stack (a left hand consumable is a food stack too), so taking anything out of a hand
+// always finds room; the kept things come first, the food stacks after them
 pub const grid_n = kept_n + fight_class.in_hand - 1 + bag_slots;
 
 pub const no_place = 255;
@@ -332,18 +334,18 @@ test "the right hand: a player start owns the first six blades, holds two; a scr
     const W = fight_combat.Weapon;
     try t.expectEqual(@as(usize, 6), inv.owned.count());
     try t.expect(!inv.owned.contains(.reach) and !inv.owned.contains(.fire));
-    try t.expectEqual([3]?W{ .hedgecutter, .moon, null }, inv.right.slots);
+    try t.expectEqual([3]?W{ .hedgecutter, .moon, null }, inv.right_hand.slots);
     _ = inv.add(.fire_scroll, 1);
     _ = inv.add(.thunder_scroll, 1);
-    try t.expectEqual([3]?W{ .hedgecutter, .moon, .fire }, inv.right.slots);
-    try t.expect(inv.owned.contains(.thunder) and !inv.right.holds(.thunder));
+    try t.expectEqual([3]?W{ .hedgecutter, .moon, .fire }, inv.right_hand.slots);
+    try t.expect(inv.owned.contains(.thunder) and !inv.right_hand.holds(.thunder));
     try t.expect(!inv.slotted(.fire_scroll));
     inv.put_right_at(.thunder, 1);
-    try t.expectEqual([3]?W{ .hedgecutter, .thunder, .fire }, inv.right.slots);
+    try t.expectEqual([3]?W{ .hedgecutter, .thunder, .fire }, inv.right_hand.slots);
     inv.put_right_at(.fire, 0);
-    try t.expectEqual([3]?W{ .fire, .thunder, .hedgecutter }, inv.right.slots);
+    try t.expectEqual([3]?W{ .fire, .thunder, .hedgecutter }, inv.right_hand.slots);
     inv.put_right_at(.reach, 2);
-    try t.expectEqual([3]?W{ .fire, .thunder, .hedgecutter }, inv.right.slots);
+    try t.expectEqual([3]?W{ .fire, .thunder, .hedgecutter }, inv.right_hand.slots);
     inv.unslot_right(1);
     try t.expect(inv.sound());
     inv.unslot_right(0);

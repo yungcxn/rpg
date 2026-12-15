@@ -1,5 +1,4 @@
-//! Well Chain as drawn: its links live from the hand to the head, the head on their end
-// kb/design/weapons.txt Well Chain moves
+//! Well Chain drawn: its links live from hand to head, the head on their end
 
 const std = @import("std");
 const palette = @import("palette");

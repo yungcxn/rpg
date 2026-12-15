@@ -1,5 +1,4 @@
-//! the windows over the world: the pause menu, the skill tree and the binder over it, the bag
-// and the arrow keys they take; the ui motion steps after every tick
+//! the windows over the world: pause menu, skill tree, binder, bag, their arrow keys, ui motion
 
 const std = @import("std");
 const UiWindows = @import("../ui/Windows.zig");
@@ -68,7 +67,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
         return;
     }
     const was = UiBag.px_of(context.windows.bag.at);
-    const right = context.inventory.right;
+    const right = context.inventory.right_hand;
     const held_at = std.mem.indexOfScalar(
         ?fight_combat.Weapon,
         &right.slots,

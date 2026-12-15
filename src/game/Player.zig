@@ -61,7 +61,7 @@ pub const Input = struct {
     // the fire circle burns round the player: its heavy puts it out for free
     circle_lit: bool = false,
     // the right hand's cycle key
-    swap: bool = false,
+    cycle_right: bool = false,
     cycle: fight_combat.Cycle = .{},
     morph: bool = false,
     // the form the ring in the active left quickslot allows, none: the morph key only
@@ -85,16 +85,16 @@ pub const Arms = struct {
     release_level: u3 = 0,
 };
 
-/// stuck: Dreck (Spec.stick); momentum: Well Chain; running: the steered run or charge walk;
-/// hops: Reach, only off a heavy body; sprung: the move before hopped (Spec.niche.spring);
-/// more_turns: Fallow's level (fight_combat.whirled)
+/// stuck: Dreck (Spec.stick); momentum: Well Chain; run_ticks: the run, the steered run or the
+/// charge walk so far; hops_back: Reach, only off a heavy body; after_hop: the move before
+/// hopped (Spec.niche.spring); whirl_levels: Fallow's level (fight_combat.whirled)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
-    running: u16 = 0,
-    hops: bool = false,
-    sprung: bool = false,
-    more_turns: u2 = 0,
+    run_ticks: u16 = 0,
+    hops_back: bool = false,
+    after_hop: bool = false,
+    whirl_levels: u2 = 0,
 };
 
 pub const Events = struct {
@@ -318,7 +318,7 @@ fn next_move(
 
 fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
     if (self.move == .charge) return self.charging(input, solid);
-    if (self.move == .level) return self.leveling(input);
+    if (self.move == .reach_level) return self.leveling(input);
     const move_spec = self.spec();
 
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
@@ -334,7 +334,9 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     // a steered run goes on along the facing with no stick held (Reach's levelled run)
     const steered = input.x != 0 or input.y != 0;
     const walking = move_spec.niche.walk > 0 and (steered or move_spec.niche.steers);
-    if (move_spec.niche.steers) self.niche.running = if (walking) self.niche.running +| 1 else 0;
+    if (move_spec.niche.steers) {
+        self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
+    }
     if (walking) {
         const way = direction(input.x, input.y, self.dir);
         self.move_by(.{ way[0] * move_spec.niche.walk, way[1] * move_spec.niche.walk }, solid);
@@ -423,11 +425,11 @@ fn held_key(self: *const Player, input: Input) bool {
 // Reach comes level over `charge_min` ticks of the hold, then the run starts; let go before,
 // or with no stamina left, the light it was pressed for goes off
 fn leveling(self: *Player, input: Input) bool {
-    self.niche.running = 0;
+    self.niche.run_ticks = 0;
     self.mode_ticks += 1;
     const held = held_key(self, input) and !input.tired;
     if (held and self.mode_ticks < fight_combat.charge_min) return true;
-    self.move = if (held) .ram else self.charge_from;
+    self.move = if (held) .reach_run else self.charge_from;
     self.mode_ticks = if (held) 0 else self.spec().windup;
     if (!held) {
         self.hold = false;
@@ -441,7 +443,7 @@ fn leveling(self: *Player, input: Input) bool {
 fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
     self.mode_ticks += 1;
     const walking = (input.x != 0 or input.y != 0) and !self.rooted();
-    self.niche.running = if (walking) self.niche.running +| 1 else 0;
+    self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
     if (walking) {
         const way = direction(input.x, input.y, self.dir);
         const pace = self.shape().run * charge_walk_share;
@@ -450,7 +452,7 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
     }
     if (held_key(self, input) and self.mode_ticks < fight_combat.charge_max) return true;
 
-    self.niche.running = 0;
+    self.niche.run_ticks = 0;
     const held = self.mode_ticks;
     const broke = input.mana < self.charged_price(input);
     if (broke and held >= fight_combat.charge_full) self.events.no_mana = true;
@@ -495,7 +497,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     }
 
     const swaps_weapon = self.shape().weapon == null and self.shape().armed;
-    if (input.swap and self.shape().arms) {
+    if (input.cycle_right and self.shape().arms) {
         if (self.in_hand()) |at| {
             self.arms.held = fight_form_cyborg.next(at, self.arms.levels).?;
             self.arms.charge = 0;
@@ -503,7 +505,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
             self.buffered = .none;
             self.events.swapped = true;
         }
-    } else if (input.swap and swaps_weapon) {
+    } else if (input.cycle_right and swaps_weapon) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
     }
@@ -516,7 +518,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
         if (input.run) break :next .run;
         break :next .walk;
     };
-    self.niche.running = if (next == .run) self.niche.running +| 1 else 0;
+    self.niche.run_ticks = if (next == .run) self.niche.run_ticks +| 1 else 0;
     if (next == .run) self.since_run = 0;
     self.set_mode(next);
     self.mode_ticks += 1;
@@ -538,7 +540,7 @@ fn pick(self: *const Player, input: Input) ?fight_combat.Move {
             if (self.casts()) break :light .light1;
             if (input.riposte_ok) break :light .riposte;
             if (self.since_roll <= fight_combat.roll_attack_grace) break :light .roll_attack;
-            const sprinting = self.mode == .run and self.niche.running >= fight_combat.sprint_min;
+            const sprinting = self.mode == .run and self.niche.run_ticks >= fight_combat.sprint_min;
             if (sprinting) break :light .sprint_attack;
             break :light .light1;
         },
@@ -622,13 +624,13 @@ fn begin(
 
     const heavy_charge = press == .heavy and input.heavy_held and
         (self.casts() or self.spec().charges);
-    const light_charge = !self.casts() or fight_class.charges(self.fighter());
+    const light_charge = !self.casts() or fight_class.light_charges(self.fighter());
     self.hold = (light and input.attack_held and light_charge) or heavy_charge;
     self.hold_heavy = heavy_charge;
     self.landed = false;
     self.niche.stuck = 0;
-    self.niche.sprung = self.niche.hops;
-    self.niche.hops = false;
+    self.niche.after_hop = self.niche.hops_back;
+    self.niche.hops_back = false;
     self.events.started = move;
     self.events.spend = cost;
 
@@ -662,11 +664,12 @@ fn carry_on(
 
 pub fn spec(self: *const Player) fight_combat.Spec {
     var move_spec = fight_class.spec(self.fighter(), self.move);
-    if (!self.niche.hops) move_spec.niche.back_hop = 0;
-    if (self.niche.sprung and move_spec.niche.spring > 0) move_spec.step = move_spec.niche.spring;
+    if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
+    const sprung = self.niche.after_hop and move_spec.niche.spring > 0;
+    if (sprung) move_spec.step = move_spec.niche.spring;
     if (move_spec.niche.whirls > 0) move_spec = fight_combat.whirled(
         move_spec,
-        self.niche.more_turns,
+        self.niche.whirl_levels,
     );
     if (self.niche.momentum == 0 or !fight_combat.is_light(self.move)) return move_spec;
     return fight_combat.hastened(move_spec, self.niche.momentum);
@@ -925,15 +928,16 @@ pub fn hop_lift(self: *const Player) f32 {
 
 /// null while it stands or no charge builds
 fn charge_steps(self: *const Player) ?u16 {
-    const walking_charge = self.mode == .attack and self.move == .charge and self.niche.running > 0;
+    const in_charge = self.mode == .attack and self.move == .charge;
+    const walking_charge = in_charge and self.niche.run_ticks > 0;
     if (!walking_charge) return null;
-    return self.niche.running / walk_frame_ticks;
+    return self.niche.run_ticks / walk_frame_ticks;
 }
 
 /// the foot that comes down this tick of a charge walk, null between steps
 pub fn charge_footfall(self: *const Player) ?u1 {
     const step = self.charge_steps() orelse return null;
-    if (step == 0 or self.niche.running % walk_frame_ticks != 0) return null;
+    if (step == 0 or self.niche.run_ticks % walk_frame_ticks != 0) return null;
     return @intCast(step % 2);
 }
 

@@ -138,7 +138,7 @@ pub fn sprites(
 
 fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
-        if (game.mobs.kind[i] == .tripod) {
+        if (game.mobs.row(i).beam != null) {
             var chunks: [mob_tripod.max_sprites]engine_shader_layout.Sprite = undefined;
             const n_chunks, const beam_key = mob_tripod.beam_sprites(
                 &chunks,
@@ -170,7 +170,7 @@ fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32)
         mob.poise_bar(sorted, &game.mobs, i, key);
         fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
         fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
-        if (game.mobs.kind[i] == .kite) mob_kite.add_flight(sorted, &game.mobs, game.tick, i);
+        if (game.mobs.row(i).winding) mob_kite.add_flight(sorted, &game.mobs, game.tick, i);
     }
 }
 

@@ -84,7 +84,7 @@ fn key(player: *const sim.Player) Key {
         // the roll's speed and stamina are position and the game's: only its length is logic
         .roll_ticks = if (player.mode == .roll) player.rolling.ticks else 0,
         .running = if (player.mode == .run)
-            @min(player.niche.running, sim.fight_combat.sprint_min)
+            @min(player.niche.run_ticks, sim.fight_combat.sprint_min)
         else
             0,
         .form = player.form,
@@ -165,7 +165,7 @@ fn input_at(i: usize) sim.Player.Input {
         .tired = bar.tired,
         .mana = bar.mana,
         .riposte_ok = riposte,
-        .swap = extra == .swap,
+        .cycle_right = extra == .swap,
         .morph = extra != .none and extra != .swap,
         .ring = switch (extra) {
             .morph_wolf => .wolf,
@@ -216,7 +216,7 @@ fn relevant(player: sim.Player, input: sim.Player.Input) bool {
     const attack = player.mode == .attack;
     const unfinished = player.move == .charge or player.mode_ticks + 1 < player.spec().total();
     const midway = (attack and unfinished) or player.mode == .morph;
-    if (midway and (input.run or input.swap or input.morph)) return false;
+    if (midway and (input.run or input.cycle_right or input.morph)) return false;
     return attack or !input.landed;
 }
 
@@ -483,9 +483,9 @@ const Worker = struct {
                 var input = input_at(i);
                 input.cycle = self.hands.cycle;
                 if (!relevant(player, input)) continue;
-                if ((input.swap and !self.hands.swaps) or (input.morph and !self.hands.morphs)) {
-                    continue;
-                }
+                const unusable = (input.cycle_right and !self.hands.swaps) or
+                    (input.morph and !self.hands.morphs);
+                if (unusable) continue;
                 var holds: [sim.fight_form_cyborg.charge_levels + 1]u16 = undefined;
                 for (releases_at(player, input, &holds)) |held| {
                     const next = step_held(player, input, held);

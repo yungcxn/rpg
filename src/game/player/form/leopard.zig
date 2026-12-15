@@ -52,7 +52,7 @@ pub const kit: audio_kit.Kit = blk: {
             .wet = pad,
             .shallow = .{ .pitch = semitone_down, .gain = step_gain },
         }),
-        .lands = true,
+        .step_on_land = true,
         .roll = .{ .gain = 0, .layer = .leo_bound },
         .hop = .{ .pitch = semitone_down, .gain = step_gain },
         .strike = strikes: {

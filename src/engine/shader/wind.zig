@@ -36,7 +36,7 @@ const knot_salt = 0x2C1B3C6;
 
 // the wind along x at a world spot and tick for a strength of 1, + right (the way the grass
 // leans): it always blows west, so it is never above 0
-pub fn gust(tick: u32, wx: f32, wy: f32) f32 {
+pub fn calm_blow(tick: u32, wx: f32, wy: f32) f32 {
     const steps = tick / wind_ticks;
     // seconds the wind here runs ahead of the line x + slant y = 0 (gusts reach east first)
     const ahead = (wx + slant * wy) / roll_px_s;
@@ -46,7 +46,7 @@ pub fn gust(tick: u32, wx: f32, wy: f32) f32 {
 // the wind at a spot times the weather's strength (1 calm, 2 in a full windy spell): what
 // the grass sways in, the light things ride and the air, the whistle and the leaves sound by
 pub fn blow(tick: u32, wx: f32, wy: f32, strength: f32) f32 {
-    return gust(tick, wx, wy) * strength;
+    return calm_blow(tick, wx, wy) * strength;
 }
 
 // a slot's or knot's index from the whole steps since tick 0 and the seconds `ahead` of
@@ -147,7 +147,7 @@ test "trees bend above the trunk only, grass from the base" {
 
 test "the base never moves, the top leans at most one pixel" {
     for (0..600) |t| {
-        const g = gust(@intCast(t), 37, 12);
+        const g = calm_blow(@intCast(t), 37, 12);
         try std.testing.expectEqual(@as(i32, 0), lean(g, 0, 2));
         try std.testing.expect(@abs(lean(g, 1, 1)) <= 1);
         try std.testing.expect(@abs(lean(g, 1, 2)) <= 2);
@@ -219,14 +219,14 @@ test "a calm day stays calm with sparse gusts, a windy spell bends the grass muc
 test "the wind always blows west: never east of still" {
     for (0..20 * 60 * 10) |i| {
         const t: u32 = @intCast(i * wind_ticks);
-        try std.testing.expect(gust(t, @floatFromInt(i % 1600), @floatFromInt(i % 900)) < 0);
+        try std.testing.expect(calm_blow(t, @floatFromInt(i % 1600), @floatFromInt(i % 900)) < 0);
     }
 }
 
 test "a gust rolls west: the wind 40 px east blows a second earlier" {
     for (0..2000) |i| {
         const t: u32 = @intCast(i * wind_ticks + 600);
-        const here = gust(t, 500, 300);
-        try std.testing.expectApproxEqAbs(here, gust(t - 60, 500 + roll_px_s, 300), 1e-3);
+        const here = calm_blow(t, 500, 300);
+        try std.testing.expectApproxEqAbs(here, calm_blow(t - 60, 500 + roll_px_s, 300), 1e-3);
     }
 }

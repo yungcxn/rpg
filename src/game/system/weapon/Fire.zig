@@ -36,11 +36,10 @@ const circle_turn = 240;
 const circle_mana_s = 3;
 const circle_again = 40;
 
-// caught: the tick each mob may next be caught
 on: bool = false,
 turn: u16 = 0,
-caught: [entity_mob.max]u32 = @splat(0),
-dummy_caught: u32 = 0,
+next_catch: [entity_mob.max]u32 = @splat(0),
+dummy_next_catch: u32 = 0,
 
 /// the attack key
 pub fn twin(scene: Scene) void {
@@ -117,15 +116,15 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     }
     const spec = fight_class.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or scene.tick < circle.caught[i]) continue;
+        if (!scene.mobs.alive(i) or scene.tick < circle.next_catch[i]) continue;
         if (!in_ring(mid, scene.mobs.feet(i))) continue;
-        circle.caught[i] = scene.tick + circle_again;
+        circle.next_catch[i] = scene.tick + circle_again;
         _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
         fight_burn.ignite(scene, i, 1);
     }
     const dummy = EntityDummy.feet(overworld.baked.dummy);
-    if (scene.tick < circle.dummy_caught or !in_ring(mid, dummy)) return;
-    circle.dummy_caught = scene.tick + circle_again;
+    if (scene.tick < circle.dummy_next_catch or !in_ring(mid, dummy)) return;
+    circle.dummy_next_catch = scene.tick + circle_again;
     fight_hit.hit_dummy(scene, if (dummy[0] < mid[0]) -1 else 1, spec.damage, .graze);
     scene.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
 }

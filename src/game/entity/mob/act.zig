@@ -1,5 +1,4 @@
-//! a mob's state machine: each tick its state acts on where the target is (patrol, chase,
-// wind up, lunge, recover and the kind's own), and the movement it steps with
+//! a mob's state machine: each tick its state (patrol, chase, lunge, the kind's own) acts and steps
 
 const std = @import("std");
 const world_grid = @import("../../world/grid.zig");

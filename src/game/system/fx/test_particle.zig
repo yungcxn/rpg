@@ -120,10 +120,10 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     test_util.feet_at(&morning, overworld.baked.fireflies[0]);
     morning.day_tick = 9 * world_lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
-    try t.expect(morning.parts.count(.mote) >= 3);
+    try t.expect(morning.parts.count(.fluff) >= 3);
     morning.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..400) |_| morning.step(.empty);
-    try t.expectEqual(@as(usize, 0), morning.parts.count(.mote));
+    try t.expectEqual(@as(usize, 0), morning.parts.count(.fluff));
 }
 
 test "a blade hit shows its level's look at the contact, three frames, mirrored facing left" {

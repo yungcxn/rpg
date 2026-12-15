@@ -1,4 +1,5 @@
 //! the headless part of the game: simulation, world and control, no window or gpu
+
 // what tests and tools reach, a block a folder in rank order (kb/design/code.txt layout)
 
 const std = @import("std");

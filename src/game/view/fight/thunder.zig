@@ -31,7 +31,8 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
         const radius = SystemWeaponThunder.radius(seen.weather, strike.charge);
         const closing = @as(f32, @floatFromInt(strike.left)) / SystemWeaponThunder.delay;
         const beat: u32 = if (strike.left > SystemWeaponThunder.delay / 2) flicker_ticks else 1;
-        ring(sorted, strike.at, radius * (tight + (1 - tight) * closing), lit_at(seen.tick, beat));
+        const shrunk = radius * (tight_share + (1 - tight_share) * closing);
+        ring(sorted, strike.at, shrunk, lit_at(seen.tick, beat));
     }
     if (thunder.marker(seen.player, seen.weather)) |mark| ring(
         sorted,
@@ -50,9 +51,9 @@ fn lit_at(tick: u32, beat: u32) palette.Color {
 }
 
 // the closing ring's last size, a share of the strike's reach
-const tight = 0.45;
+const tight_share = 0.45;
 // a ring lies on the ground: this much as tall as wide
-const flat = 0.6;
+const flat_ratio = 0.6;
 
 // a ring of dots lying flat on the ground around `at`, as dense at every width
 fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) void {
@@ -61,7 +62,7 @@ fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) vo
     for (0..dots) |dot| {
         const angle = std.math.tau * @as(f32, @floatFromInt(dot)) / @as(f32, @floatFromInt(dots));
         const x = @round(at[0] + @cos(angle) * radius) - fx_particle.origin[0];
-        const y = @round(at[1] + @sin(angle) * radius * flat) - fx_particle.origin[1];
+        const y = @round(at[1] + @sin(angle) * radius * flat_ratio) - fx_particle.origin[1];
         sorted.add_ground(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)));
     }
 }
@@ -69,7 +70,7 @@ fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) vo
 // the dots a ring of radius `r` takes: its length (the flat ellipse, ramanujan's) over the gap
 fn dots_of(radius: f32) usize {
     const a = radius;
-    const b = radius * flat;
+    const b = radius * flat_ratio;
     const length = std.math.pi * (3 * (a + b) - @sqrt((3 * a + b) * (a + 3 * b)));
     const dots: usize = @intFromFloat(@round(length / dot_gap));
     return std.math.clamp(dots, dots_least, dots_most);

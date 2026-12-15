@@ -1,5 +1,4 @@
-//! the weapon classes as drawn: each class's file (the roster) adds its world sprites and may
-// claim the player's hand from the blade
+//! the weapon classes drawn: each roster file adds its world sprites, may claim the player's hand
 
 const std = @import("std");
 const Game = @import("../Game.zig");

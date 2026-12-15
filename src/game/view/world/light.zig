@@ -238,7 +238,7 @@ pub fn lights(
     for (0..game.mobs.n) |i| {
         const mob_table = &game.mobs;
         const awake = !game.statuses.is_stunned(.mob(i));
-        if (mob_table.kind[i] == .tripod and awake) {
+        if (mob_table.row(i).beam != null and awake) {
             lit.n += mob_tripod.lights(lit.out[lit.n..], mob_table, i, game.hour());
         }
         lit.add(mob.eye_light(&game.mobs, &game.statuses, game.hour(), i) orelse continue);

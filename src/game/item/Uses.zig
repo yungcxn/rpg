@@ -1,5 +1,4 @@
-//! the held consumables laid on the ground: the flares burning, the bait
-// (their use and burn down: system/world/use.zig)
+//! the held consumables on the ground: flares burning, the bait (their use: system/world/use.zig)
 
 const catalog = @import("catalog.zig");
 const EntityStatus = @import("../entity/Status.zig");

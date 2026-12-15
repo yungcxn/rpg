@@ -1,4 +1,5 @@
 //! px kinks: outline kinks (notches, spurs, one px steps) and orphan ink specks per frame
+
 // on any rgba strip (references too), where tool/art/grade.zig grades palette grids: its own
 // luma, and its specks are lone dark px inside a body (grade's are clusters of 1 or 2 px)
 

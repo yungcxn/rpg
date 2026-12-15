@@ -1,8 +1,0 @@
-plan advanced-refactor: the user's brief (2026-12-14), the subjobs of open.json advanced-refactor in
-order. The rules (part 1) are in kb/design/code.txt and dev.txt, rules.txt design and
-style; the lints (part 2) in agent/tool/layer.zig, its ratchet layer/allow.txt (baseline
-2026-12-14: 127 cycle edges of 464 imports, 39 files with Game, 1112 names, 22 test imports).
-This file keeps the plan until each part is done, then its lines go.
-
-3 scatter (the design: kb/design/code.txt kind rosters): mobs, weapons, forms by roster, then
-the enum switch audit (exhaustive-switches) and kind capabilities where code is touched

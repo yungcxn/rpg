@@ -1,5 +1,4 @@
-//! the weapon and scroll systems: each class's file (the roster) holds its run state and its
-// hooks; each tick the blade's strike, a landed blow, a cast, a respawn run them in roster order
+//! weapon and scroll systems: each roster class's state and hooks (strike, blow, cast, respawn)
 
 const std = @import("std");
 const Scene = @import("Scene.zig");

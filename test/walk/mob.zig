@@ -151,7 +151,7 @@ comptime {
         .n = "one mob walked, its partner reset each tick (start_of, mob_tick)",
         .home = "fixed by start_of",
         .pos = "reset to the scene's place each tick (mob_tick)",
-        .band = "set from the view each tick (mob_tick)",
+        .awake_band = "set from the view each tick (mob_tick)",
         .air = "set by the scene each tick (mob_tick)",
         .target_air = "set clear each tick (mob_tick)",
         .quiet = "never set: not proven for the night's quiet",
@@ -162,8 +162,8 @@ comptime {
         .fatigue = "not proven here: Fatigue.zig walks its plates whole on its own",
         .walked = "not proven: a tripod's step this tick",
         .bump = "not proven: the mob a roll last bumped",
-        .drift = "not proven: the target's drift between bands",
-        .was = "not proven: the target's last place",
+        .target_drift = "not proven: the target's drift between bands",
+        .target_was = "not proven: the target's last place",
     });
 }
 
@@ -215,7 +215,7 @@ fn mob_target(mobs: *const sim.EntityMobs, band: f32) [2]f32 {
 fn mob_tick(mobs: sim.EntityMobs, at: [2]f32, scene: Scene) sim.EntityMobs {
     var next = mobs;
     const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
-    next.band = EngineTileBand.of_view(cam, view, sim.entity_mob.band_padding_px);
+    next.awake_band = EngineTileBand.of_view(cam, view, sim.entity_mob.band_padding_px);
     next.pos[0] = mob_home;
     switch (scene.place) {
         .inside => {},

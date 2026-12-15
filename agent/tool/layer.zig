@@ -1,4 +1,5 @@
 //! checks: imports one way, no cycle across folder levels, names by path, none unused, file case
+
 // the rules: kb/design/code.txt layout and imports; the newer ones (Kind) ratchet against
 // allow_path
 

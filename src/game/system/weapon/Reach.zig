@@ -1,5 +1,4 @@
-//! Shepherd's Reach in play: the point's hold off, the run, the bell, the rake
-// kb/design/weapons.txt
+//! Shepherd's Reach in play: the point's hold off, run, bell, rake (kb/design/weapons.txt)
 
 const std = @import("std");
 const fight_combat = @import("../../fight/combat.zig");
@@ -64,14 +63,14 @@ pub fn cut(self: *Reach, context: Context, blow: Blow) void {
     const light = scene.mobs.row(i).heft == .small;
     const hopping = scene.player.move == .heavy or scene.player.move == .heavy2 or
         scene.player.move == .charged;
-    if (hopping and !light) scene.player.niche.hops = true;
+    if (hopping and !light) scene.player.niche.hops_back = true;
     switch (scene.player.move) {
         .light1, .light2, .light3, .roll_attack, .sprint_attack => if (light) hold_off(
             scene,
             knocks,
             i,
         ),
-        .ram => if (light) aside(scene, knocks, i),
+        .reach_run => if (light) aside(scene, knocks, i),
         .heavy, .heavy2 => draw_onto(scene, i, stacks(scene)),
         .charged => {
             // one full stop and flash a round, not one a mob
@@ -97,7 +96,7 @@ pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: @Vector(2, f32
 fn hit_sound(scene: Scene) ?recipe.Id {
     return switch (scene.player.move) {
         .light3, .sprint_attack, .riposte => .reach_pierce,
-        .ram => .reach_shove,
+        .reach_run => .reach_shove,
         .heavy, .heavy2 => bells[scene.skilltree.blade_gain(.reach)],
         .charged => .reach_catch,
         else => null,
@@ -112,7 +111,7 @@ const bells = [3]recipe.Id{ .reach_bell_1, .reach_bell_2, .reach_bell_3 };
 fn bell_under(scene: Scene) ?recipe.Id {
     const level = scene.skilltree.blade_gain(.reach);
     return switch (scene.player.move) {
-        .light1, .light2, .roll_attack, .ram, .charged => taps[level],
+        .light1, .light2, .roll_attack, .reach_run, .charged => taps[level],
         .light3, .sprint_attack, .riposte => rings[level],
         else => null,
     };
@@ -173,12 +172,12 @@ pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
     if (player.fighter() != .reach or player.mode != .attack) return;
-    if (player.move == .ram and heavy_ahead(scene)) {
-        player.move = .ram_hop;
+    if (player.move == .reach_run and heavy_ahead(scene)) {
+        player.move = .run_hop;
         player.mode_ticks = 0;
         player.hold = false;
-        player.niche.running = 0;
-        player.niche.hops = true;
+        player.niche.run_ticks = 0;
+        player.niche.hops_back = true;
     }
 
     const spec = player.spec();

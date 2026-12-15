@@ -23,8 +23,8 @@ export fn main() callconv(.spirv_vertex) void {
     const h_px = shape.px[1];
     const uv = at_corner * shape.px;
 
-    const up = layout.get_signed(layout.Size, "feet_up", s.size);
-    const right = layout.get_signed(layout.Size, "feet_x", s.size);
+    const up = layout.get_float(layout.Size, "feet_up", s.size);
+    const right = layout.get_float(layout.Size, "feet_x", s.size);
     const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
     const flat = layout.get(layout.Size, "flat", s.size) != 0;
     const lift = sun.cast_lift(h_px - up - uv[1], flat);

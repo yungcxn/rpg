@@ -83,13 +83,13 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
         .{ .sound = .cyborg_punch_5, .from = 0.92, .to = 1.05, .hz = 330 },
     };
     // the shortest note (drip, 20 ms) still clears it
-    const least = 8;
+    const least_margin = 8;
     for (notes) |note| {
         const from: usize = @intFromFloat(note.from * engine_audio_synth.rate);
         const to: usize = @intFromFloat(note.to * engine_audio_synth.rate);
         const part = bank.decoded(note.sound)[from..to];
         const margin = EngineDevMeter.pitch_margin(part, note.hz, engine_audio_synth.rate);
-        try std.testing.expect(margin > least);
+        try std.testing.expect(margin > least_margin);
     }
 }
 

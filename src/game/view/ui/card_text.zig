@@ -1,5 +1,4 @@
-//! the cards' text on their art: name plates and the about box fit into art_menu_cards at
-// comptime (rows, lines, breaking and gilding), drawn by binder.zig
+//! the cards' text on their art: name plates and about box fit at comptime, drawn by binder.zig
 
 const std = @import("std");
 const card = @import("../../card.zig");

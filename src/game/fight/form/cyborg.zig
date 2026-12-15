@@ -99,7 +99,7 @@ fn rock_tier(level: u3) u2 {
 
 // the saber: the chop is the ribbon, the thrust the lance dash, eased out (plans/forms.txt picks
 // of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); mob_bonus: good on mobs like the relic Light
-const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 10 };
+const beam_class: combat.Class = .{ .kind = .cyborg_arm, .lights = 2, .mob_bonus = 10 };
 
 const Beam = struct {
     windup: u16,
@@ -160,7 +160,7 @@ fn Saber(comptime beam: Beam, comptime swing: recipe.Id) type {
     return struct {
         pub const class = beam_class;
         pub const moves = beam_moves(beam);
-        pub const finish = combat.Class.as_built;
+        pub const finish = combat.Class.keeps_holds;
         pub const branches: []const BranchRow = &.{};
         pub const sounds: Sounds = .{ .swing = swing, .hit = .sizzle_hit };
         pub const hit_sprays = FxSpray.none;
@@ -246,9 +246,9 @@ fn beam_moves(comptime beam: Beam) struct {
 // free, it costs the form's gauge only by time; each release its level's own sound
 // (system/form/cyborg.zig), not a swing
 pub const cannon = struct {
-    pub const class: combat.Class = .{ .kind = .arm, .released = true };
+    pub const class: combat.Class = .{ .kind = .cyborg_arm, .released = true };
     pub const moves = cannon_moves;
-    pub const finish = combat.Class.as_built;
+    pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
     pub const sounds: Sounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
     pub const hit_sprays = FxSpray.none;
@@ -282,9 +282,9 @@ const cannon_moves = blk: {
 
 // the fist lunges `lance` px (the page's lunge 10 to 54 px over 2 to 6 frames at 50 ms), eased
 pub const punch = struct {
-    pub const class: combat.Class = .{ .kind = .arm, .released = true };
+    pub const class: combat.Class = .{ .kind = .cyborg_arm, .released = true };
     pub const moves = punch_moves;
-    pub const finish = combat.Class.as_built;
+    pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
     pub const sounds: Sounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
     pub const hit_sprays = FxSpray.none;

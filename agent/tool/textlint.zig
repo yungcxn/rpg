@@ -139,13 +139,15 @@ fn check(
     return hits;
 }
 
-/// every .zig file opens with exactly one `//!` line saying what the file is or does, so
-/// `grep -h '^//!'` maps the code; nothing is exempt: build.zig has one, cdeps/ holds no zig
+/// every .zig file opens with exactly one `//!` line saying what the file is or does, no //
+/// line after it, so `grep -h '^//!'` maps the code; nothing is exempt (build.zig has one)
 fn header_problem(data: []const u8) ?[]const u8 {
     var lines = std.mem.splitScalar(u8, data, '\n');
     const first = lines.next() orelse "";
     if (!std.mem.startsWith(u8, first, "//! ") or first.len == 4) return "no //! first line";
-    if (lines.next()) |next| if (std.mem.startsWith(u8, next, "//!")) return "second //! line";
+    const next = lines.next() orelse return null;
+    if (std.mem.startsWith(u8, next, "//!")) return "second //! line";
+    if (std.mem.startsWith(u8, next, "//")) return "the //! line goes on as a // line: one line";
     return null;
 }
 
@@ -221,6 +223,7 @@ test "a .zig file must open with exactly one //! line" {
     try std.testing.expect(header_problem("//!\nconst x = 1;\n") != null);
     try std.testing.expect(header_problem("") != null);
     try std.testing.expect(header_problem("//! one\n//! two\n") != null);
+    try std.testing.expect(header_problem("//! one, wrapped\n// on\nconst x = 1;\n") != null);
 
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();

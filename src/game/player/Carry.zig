@@ -1,5 +1,4 @@
-//! the player's carrying: the object in the hands, the one thrown, the lift and throw poses, the
-// apples lying about
+//! the player's carrying: the held and the thrown object, lift and throw poses, apples lying about
 const item = @import("../item.zig");
 
 pub const Shot = struct {

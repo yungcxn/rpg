@@ -137,8 +137,7 @@ pub fn hit_mob_plain(
     const foot = scene.mobs.foot_y(i);
     if (hit == .clink) {
         const own = sounds_of(scene.player.fighter()).clink;
-        const mob_clink: recipe.Id = if (scene.mobs.kind[i] == .crab) .crab_clink else .clink;
-        const clink = own orelse mob_clink;
+        const clink = own orelse scene.mobs.row(i).clink_sound;
         fx_particle.spark_off(scene.parts, middle, foot, from, 8);
         scene.play_at(clink, middle[0]);
         scene.juice.hit_stop = clink_stop_ticks;
@@ -192,7 +191,7 @@ pub fn wreck(scene: Scene, i: usize) void {
     fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
     scene.parts.burst(.spark, .{ middle[0], foot + 1 }, foot - middle[1], 10, 1.4, 1.6);
     const sound = entity_mob_cue.wreck_sound(scene.mobs.kind[i]);
-    if (scene.mobs.kind[i] == .tripod) {
+    if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
         const ground = scene.mobs.feet(i);
         scene.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);

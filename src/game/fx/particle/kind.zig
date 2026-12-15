@@ -22,7 +22,7 @@ pub const Id = enum(u8) {
     arc,
     zap,
     ember,
-    mote,
+    fluff,
     speck,
     trail,
     chaff,
@@ -265,7 +265,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
     },
     // seed fluff drifting over a meadow by day, catching the sun now and then
-    .mote = .{
+    .fluff = .{
         .steps = &.{
             look(.peach, .dot), look(.snow, .seed), look(.snow, .seed),  look(.snow, .seed),
             look(.snow, .seed), look(.snow, .plus), look(.snow, .seed),  look(.snow, .seed),

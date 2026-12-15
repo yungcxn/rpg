@@ -17,7 +17,7 @@ pub const binding_menu = 7;
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
 // turned to face the sun (sprites count as round, like trees and people); a texel keeps the
 // highest point that throws shadow onto it and its sprite's feet row (max blend, `sun.key`),
-// in g the nearest one (`sun.near`)
+// in g the nearest one (`sun.near_texel`)
 // it covers the view plus how far a shadow can reach: sprites stand up to `max_lift` px, a
 // shadow falls at most `max_sun_shadow` px sideways per px of height
 pub const max_lift = 80;
@@ -321,18 +321,18 @@ pub fn get_int(comptime T: type, comptime name: []const u8, v: u32) i32 {
 }
 
 // get_int as a float
-pub fn get_signed(comptime T: type, comptime name: []const u8, v: u32) f32 {
+pub fn get_float(comptime T: type, comptime name: []const u8, v: u32) f32 {
     const bits = @bitSizeOf(@FieldType(T, name));
     const raw: f32 = @floatFromInt(get(T, name, v));
     if (raw >= 1 << (bits - 1)) return raw - (1 << bits);
     return raw;
 }
 
-test "get_signed reads a signed field back whole" {
+test "get_float reads a signed field back whole" {
     const std = @import("std");
     for ([_]i5{ -16, -6, -1, 0, 2, 15 }) |x| {
         const size: u32 = @bitCast(Size{ .feet_x = x, .feet_up = -32, .menu = true });
-        try std.testing.expectEqual(@as(f32, @floatFromInt(x)), get_signed(Size, "feet_x", size));
+        try std.testing.expectEqual(@as(f32, @floatFromInt(x)), get_float(Size, "feet_x", size));
         try std.testing.expectEqual(@as(i32, -32), get_int(Size, "feet_up", size));
     }
 }

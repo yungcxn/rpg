@@ -1,12 +1,12 @@
-//! a class's sounds: its swing, its blow on a mob, the ring of a blow a guard turns (null: the
-// plain clink, the crab's own), and the swings of its own motions (combat.Motion, by name)
-// where they differ from the plain one
+//! a class's sounds: its swing, its blow on a mob, a guard's ring, its own motions' swings
 
 const recipe = @import("recipe");
 
 swing: recipe.Id,
 hit: recipe.Id,
+// the ring of a blow a guard turns (null: the plain clink, the crab's own)
 clink: ?recipe.Id = null,
+// the swings of its own motions (combat.Motion, by name) where they differ from the plain one
 motions: Motions = .{},
 
 const Motions = struct {

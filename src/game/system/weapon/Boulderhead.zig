@@ -23,7 +23,7 @@ const Context = @import("Context.zig");
 const Boulderhead = @This();
 
 /// the earthquake drop's crack, from just short of the stone along `way`; `run`: px its front
-/// has run, `tail`: ticks the last spikes still rise after the run ends
+/// has run, `rise_ticks`: the last spikes still rise after the run ends
 const Crack = struct {
     at: @Vector(2, f32),
     way: @Vector(2, f32),
@@ -34,7 +34,7 @@ const Crack = struct {
     struck: EntityMobs.Set,
     dummy: bool = false,
     level: u2,
-    tail: u8 = spike_hits,
+    rise_ticks: u8 = spike_hits,
 };
 
 /// `age` in ticks
@@ -195,15 +195,15 @@ fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: fight_combat.
 
 const toppling: EntityMobFatigue.Blow = .{ .way = .in, .heavy = true };
 
-// the crack ends once its last spikes are up (`tail`)
+// the crack ends once its last spikes are up (`rise_ticks`)
 pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     const crack = &(self.crack orelse return);
     defer {
-        const spent = crack.run >= fight_weapon_boulderhead.crack_px and crack.tail == 0;
+        const spent = crack.run >= fight_weapon_boulderhead.crack_px and crack.rise_ticks == 0;
         self.crack = if (spent) null else crack.*;
     }
     if (crack.run >= fight_weapon_boulderhead.crack_px) {
-        crack.tail -|= 1;
+        crack.rise_ticks -|= 1;
     } else {
         const next = @min(
             crack.run + fight_weapon_boulderhead.crack_speed,

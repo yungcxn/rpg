@@ -62,6 +62,21 @@ test "thunder: a fork with only the dummy ahead strikes it" {
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
 }
 
+test "thunder: with every strike slot pending a new call takes the oldest, never a newer one" {
+    var game = scroll_with(Thunder.reach_most, 0);
+    const thunder = &game.runs.thunder;
+    thunder.call(game.make_scene(), false);
+    for (0..Thunder.delay) |_| thunder.step(test_util.context(&game), null);
+    for (0..Thunder.max) |_| {
+        thunder.call(game.make_scene(), false);
+        thunder.step(test_util.context(&game), null);
+    }
+    // the ring went on from slot 1: slot 0 holds the newest call, slot 1 the oldest
+    thunder.call(game.make_scene(), false);
+    try t.expectEqual(Thunder.delay - 1, thunder.strikes.items[0].left);
+    try t.expectEqual(Thunder.delay, thunder.strikes.items[1].left);
+}
+
 test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {
     var game = scroll_with(Thunder.reach_most, 0);
     try t.expect(Thunder.mark(&game.player, 0)[0] < Thunder.mark(&game.player, 1)[0]);

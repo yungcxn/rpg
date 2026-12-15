@@ -1,5 +1,4 @@
-//! how the player's body is drawn: its strip and frame, the facing shown, the pose and the
-// blade art of the move, the sprite between two ticks (the rules: Player.zig)
+//! how the player's body is drawn: strip, frame, facing, pose, blade art, the sprite between ticks
 
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
@@ -88,7 +87,7 @@ pub fn off_blade(player: *const Player) ?art_player.sword.Source {
 }
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
-pub fn own_blade(player: *const Player) bool {
+pub fn draws_own_blade(player: *const Player) bool {
     return fight_class.by_weapon.get(player.fighter()).kind == .blade;
 }
 
@@ -109,9 +108,9 @@ pub fn frame(player: *const Player) u32 {
             if (!move_pose.strides) {
                 return move_pose.frames[fight_combat.phase(player.spec(), player.mode_ticks)];
             }
-            if (player.niche.running == 0) return 0;
+            if (player.niche.run_ticks == 0) return 0;
             const stride_frames = strip(player).frames - 1;
-            return 1 + player.niche.running / Player.run_frame_ticks % stride_frames;
+            return 1 + player.niche.run_ticks / Player.run_frame_ticks % stride_frames;
         },
         .morph => {
             if (player.change_beats()) |beats| {

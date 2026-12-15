@@ -1,5 +1,4 @@
-//! Shears in play: the second snip, back hits, grip, the run through
-// kb/design/weapons.txt Shears moves
+//! Shears in play: the second snip, back hits, grip, the run through (kb/design/weapons.txt)
 
 const std = @import("std");
 const Scene = @import("../Scene.zig");
@@ -18,11 +17,10 @@ const Context = @import("Context.zig");
 
 const Shears = @This();
 
-// the run through under way: px a tick of a plain dash, or the mob or dummy it runs past and
-// the px it may still carry the player
-px: f32 = 0,
+// the run through under way: a plain dash's px a tick, or the mob or dummy it runs past
+dash_px: f32 = 0,
 past: ?fight_hit.Target = null,
-left: f32 = 0,
+carry_left: f32 = 0,
 
 /// the blade drawn after the off hand and the run through moved the player (lead)
 pub fn blade(self: *Shears, context: Context, box: ?[4]f32) ?[4]f32 {
@@ -50,9 +48,12 @@ fn lead(self: *Shears, scene: Scene) void {
     if (spec.out(player.mode_ticks)) {
         const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
         const past = self.past;
-        const stride = if (past) |target| self.to_past(scene, target) / ticks_left else self.px;
+        const stride = if (past) |target|
+            self.to_past(scene, target) / ticks_left
+        else
+            self.dash_px;
         const ahead = player.dir.ahead();
-        self.left -= stride;
+        self.carry_left -= stride;
         // the dummy's foot tile opens for the run's own steps past it
         const through = if (past) |target| target == .dummy else false;
         const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
@@ -97,7 +98,7 @@ fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) f32 {
     const axis = axis_of(scene.player.dir);
     const own = span(scene.player.feet(), axis.along, axis.sign);
     const far = span(body_of(scene, past), axis.along, axis.sign)[1];
-    return std.math.clamp(far + fight_weapon_shears.run_past - own[0], 0, self.left);
+    return std.math.clamp(far + fight_weapon_shears.run_past - own[0], 0, self.carry_left);
 }
 
 // the run's lane across the facing and the player's span along it
@@ -151,7 +152,7 @@ fn plan(scene: Scene, ticks: u16) Shears {
         best = .{ .mob = @intCast(i) };
     }
     const plain = fight_weapon_shears.run_px / @as(f32, @floatFromInt(ticks));
-    return .{ .px = plain, .past = best, .left = fight_weapon_shears.run_most };
+    return .{ .dash_px = plain, .past = best, .carry_left = fight_weapon_shears.run_most };
 }
 
 // the player's back edge has gone past the far edge of what the run aimed past

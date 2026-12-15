@@ -1,5 +1,4 @@
-//! Back To Ashes as drawn: its fire circle, a ring of flames standing on the ground round the
-// player, each flickering out of step, sorted with what stands near it
+//! Back To Ashes drawn: its fire circle of flames round the player, each flickering out of step
 
 const Seen = @import("Seen.zig");
 const EngineSorted = @import("engine:Sorted.zig");

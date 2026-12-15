@@ -98,6 +98,6 @@ comptime {
     const beats = &art_form_vampire.change_in;
     const at = EngineSheetStrip.beat_at(beats, flare_tick);
     const missed = art_form_vampire.frame_of(beats[at]) != .flare or
-        EngineSheetStrip.start_of(beats, at) != flare_tick;
+        EngineSheetStrip.beat_start(beats, at) != flare_tick;
     if (missed) @compileError("the flare's cues miss the flare frame's first tick");
 }

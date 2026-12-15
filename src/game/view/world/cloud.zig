@@ -20,7 +20,7 @@ const looks = std.EnumArray(WorldClouds.Kind, ?art_cloud.Look).init(.{
 });
 
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
-const faint = 1.0;
+const faint_density = 1.0;
 
 pub fn draw(
     out: []engine_shader_layout.Sprite,
@@ -43,7 +43,7 @@ pub fn draw(
                 const look = looks.get(kind) orelse continue;
                 if (kind == .musk and !wolf) continue;
                 const density = clouds.sample(kind, mid);
-                if (density < faint) continue;
+                if (density < faint_density) continue;
                 if (n == out.len) return n;
                 const cell = art_cloud.patch(look, level_of(density, look.levels), frame);
                 const sprite = engine_sheet_cell.sprite(x, y, cell, 1, 1);
@@ -111,14 +111,14 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
 test "a thick cloud draws its thickest patch at the middle, thinner ones at the rim" {
     const t = std.testing;
     try t.expectEqual(@as(u8, 4), level_of(WorldClouds.most, 4));
-    try t.expectEqual(@as(u8, 1), level_of(faint, 4));
+    try t.expectEqual(@as(u8, 1), level_of(faint_density, 4));
     try t.expectEqual(@as(u8, 2), level_of(WorldClouds.smoked_at, 4));
     try t.expectEqual(@as(u8, 3), level_of(WorldClouds.most, 3));
 }
 
 const Source = struct { kind: WorldClouds.Kind, amount: u4, ticks: u32, most: usize };
 
-// drawn 8 px patches of a kind round `at` (the view's rule: the sampled density at least faint)
+// drawn 8 px patches of a kind round `at` (the sampled density at least faint_density)
 fn footprint(clouds: *const WorldClouds, kind: WorldClouds.Kind, at: [2]f32) usize {
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;
@@ -126,7 +126,8 @@ fn footprint(clouds: *const WorldClouds, kind: WorldClouds.Kind, at: [2]f32) usi
     while (y < at[1] + 160) : (y += patch) {
         var x = @floor((at[0] - 240) / patch) * patch;
         while (x < at[0] + 80) : (x += patch) {
-            n += @intFromBool(clouds.sample(kind, .{ x + patch / 2, y + patch / 2 }) >= faint);
+            const density = clouds.sample(kind, .{ x + patch / 2, y + patch / 2 });
+            n += @intFromBool(density >= faint_density);
         }
     }
     return n;

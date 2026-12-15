@@ -1,6 +1,4 @@
-//! the windows: the bag, the dialogue box and the controls menu
-// the windows over the world drawn in order; the bag, the talk box and the controls menu have a
-// file each, their shared sizes stay here
+//! the windows drawn in order (bag, talk box, controls menu: a file each) and their shared sizes
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
@@ -49,7 +47,7 @@ pub const talk_size: ui_motion.Size = .{ .w = talk_w, .h = talk_h };
 pub const bag_about_dy = 11;
 const bag_about_rows = 3;
 const bag_grid_bottom =
-    plate.inset + UiBag.grid_y + (UiBag.grid_rows - 1) * UiBag.pitch + UiBag.slot_px;
+    plate.inset + UiBag.grid_y + (UiBag.grid_rows - 1) * UiBag.slot_pitch + UiBag.slot_px;
 // a stack's digit sits in its slot's lower right corner, over the icon, shadow inside the rim
 pub const count_dx = UiBag.slot_px - 7;
 pub const count_dy = UiBag.slot_px - art_font.cap - 2;

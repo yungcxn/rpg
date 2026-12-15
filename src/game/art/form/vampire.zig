@@ -186,7 +186,7 @@ test "beat_at walks the beats tick by tick and holds the last past the end" {
         const starts: u32 = @intCast(t);
         if (at == i + 1) try std.testing.expectEqual(
             starts,
-            EngineSheetStrip.start_of(&change_in, at),
+            EngineSheetStrip.beat_start(&change_in, at),
         );
         i = at;
     }

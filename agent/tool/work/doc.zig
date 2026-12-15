@@ -1,4 +1,5 @@
 //! docs lint: agent docs in README's index, their kind in the first line, drafts named by a job
+
 // the rule (rules.txt the agent folder): a doc nobody can find, or a file whose kind is
 // unclear, grows into the wild bush the user disliked; a draft no job names is history
 const std = @import("std");

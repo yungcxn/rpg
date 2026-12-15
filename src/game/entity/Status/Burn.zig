@@ -51,7 +51,7 @@ test "burn takes its hp a second a stack, every tick a share; the meter clears w
     try t.expectEqual(3 * hp_per_s, hp);
     statuses.clear(mob_carrier);
     try t.expectEqual(0, statuses.burn(mob_carrier));
-    try t.expectEqual(0, statuses.fire.burnt[@backingInt(mob_carrier)]);
+    try t.expectEqual(0, statuses.burns.burnt[@backingInt(mob_carrier)]);
     try t.expectEqual(4, Status.max_for(.kite, .burn));
     try t.expectEqual(0, Status.max_for(.banger, .burn));
 }

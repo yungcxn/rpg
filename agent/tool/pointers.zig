@@ -1,4 +1,5 @@
 //! pointers: every stored pointer in src (fields of *T, [*]T, []T, fn pointers) and wide ints
+
 // the dumped state holds none (engine/dump.zig refuses them at compile time), so what is
 // listed lives outside it: the engine's devices, the session, a call's bundle of borrows
 // (kb/perf.txt stored pointers)

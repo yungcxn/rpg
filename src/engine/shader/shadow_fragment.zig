@@ -28,7 +28,11 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (at != sprite.outside) index = sprite.quad_index(quad, at & 0xffff, at >> 16);
     const flat = layout.get(layout.Quad, "flat", quad) != 0;
     const lift = sun.cast_lift(@floatFromInt(sprite.lift(y, quad)), flat);
-    out.* = if (index == 0) @splat(0) else .{ sun.key(lift, feet_in.*), sun.near(lift), 0, 0 };
+    if (index == 0) {
+        out.* = @splat(0);
+        return;
+    }
+    out.* = .{ sun.key(lift, feet_in.*), sun.near_texel(lift), 0, 0 };
 }
 
 // a terrain block at ground point q: its highest point landing there, keyed by its foot row
@@ -41,5 +45,5 @@ fn block_texel(q: @Vector(2, f32), b: u32, origin: @Vector(2, f32)) @Vector(4, f
     const rect = [4]f32{ origin[0], origin[1], origin[0] + bw, origin[1] + bh };
     const span = sun.block_span(.{ q[0], q[1] }, rect, top, push.pc.sun_shadow);
     if (span[1] < 0) return @splat(0);
-    return .{ sun.key(span[1], rect[3] - 1), sun.near(span[0]), 0, 0 };
+    return .{ sun.key(span[1], rect[3] - 1), sun.near_texel(span[0]), 0, 0 };
 }

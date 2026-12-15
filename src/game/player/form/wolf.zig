@@ -55,7 +55,7 @@ pub const kit: audio_kit.Kit = .{
             .layer = .wolf_paw_wet,
         },
     }),
-    .lands = true,
+    .step_on_land = true,
     .roll = .{
         .pitch = EngineAudioMixer.pitch_of(-3),
         .gain = audio_kit.under_layer,
@@ -95,7 +95,7 @@ pub const kit: audio_kit.Kit = .{
     .tired = .{ .own = .wolf_pant },
     .growl = .wolf_growl,
     .breath = .{ .wolf_breath_in, .wolf_breath_out },
-    .pants = true,
+    .pants_after_run = true,
     .torn = .wolf_torn,
     .pivot = .wolf_scrabble,
     .roar = .wolf_roar,

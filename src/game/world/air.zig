@@ -89,12 +89,12 @@ pub const Now = struct {
 // side they stand on (-1..1)
 pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
 
-// trees: the crown tops; fireflies: the meadow spots
+// trees: the crown tops; meadows: the spots seed fluff rises from (the fireflies' by night)
 pub const Land = struct {
     trees: []const [2]f32,
     solid: *const grid.Tiles.Solid,
     near: *const [grid.w * grid.h]ground.Near,
-    fireflies: []const [2]f32,
+    meadows: []const [2]f32,
 };
 
 pub fn spawn(pool: *fx_particle.Pool, land: Land, now: Now) Crowns {
@@ -111,8 +111,7 @@ pub fn spawn(pool: *fx_particle.Pool, land: Land, now: Now) Crowns {
     return heard;
 }
 
-// the crown top at `at` just leaned a px further
-fn tips(tick: u32, at: [2]f32, strength: f32) bool {
+fn leans_further(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine_shader_wind.wind_ticks) return false;
     const before_wind =
         engine_shader_wind.blow(tick - engine_shader_wind.wind_ticks, at[0], at[1], strength);
@@ -124,8 +123,8 @@ fn tips(tick: u32, at: [2]f32, strength: f32) bool {
 fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine_shader_wind.wind_ticks) return false;
     const before =
-        @abs(engine_particle.blown(tick - engine_shader_wind.wind_ticks, at, strength));
-    const after = @abs(engine_particle.blown(tick, at, strength));
+        @abs(engine_particle.wind_speed_at(tick - engine_shader_wind.wind_ticks, at, strength));
+    const after = @abs(engine_particle.wind_speed_at(tick, at, strength));
     return before < stream_speed and after >= stream_speed;
 }
 
@@ -152,11 +151,16 @@ fn crowns(
     strength: f32,
 ) Crowns {
     var heard: Crowns = .{};
-    const step = now.tick % engine_shader_wind.wind_ticks == 0;
+    const wind_changed = now.tick % engine_shader_wind.wind_ticks == 0;
     var leaves: usize = 0;
     for (pool.kind[0..pool.n]) |kind| leaves += @intFromBool(crown_leaf(kind));
-    const sheds = step and pool.n < room and leaves < max_leaves;
-    const walk: Walk = .{ .now = now, .strength = strength, .step = step, .sheds = sheds };
+    const sheds = wind_changed and pool.n < room and leaves < max_leaves;
+    const walk: Walk = .{
+        .now = now,
+        .strength = strength,
+        .wind_changed = wind_changed,
+        .sheds = sheds,
+    };
     for (land.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
 
     const listener = now.at;
@@ -177,7 +181,7 @@ fn crowns(
 }
 
 // one walk over the crowns: whether the wind just changed and whether leaves may fall
-const Walk = struct { now: Now, strength: f32, step: bool, sheds: bool };
+const Walk = struct { now: Now, strength: f32, wind_changed: bool, sheds: bool };
 
 fn crown(
     pool: *fx_particle.Pool,
@@ -197,7 +201,7 @@ fn crown(
     heard.side += near * std.math.clamp(offset[0] / side_px, -1, 1);
 
     const top = [2]f32{ top_left[0] + crown_middle[0], top_left[1] };
-    if (!walk.step or !tips(walk.now.tick, top, walk.strength)) return;
+    if (!walk.wind_changed or !leans_further(walk.now.tick, top, walk.strength)) return;
     heard.tipped += near;
     if (walk.sheds) shed(pool, walk.now, walk.strength, top_left, shape);
 }
@@ -210,7 +214,7 @@ fn shed(pool: *fx_particle.Pool, now: Now, strength: f32, top_left: [2]f32, shap
         const at = [2]f32{ top_left[0] + dx, top_left[1] + dy };
         const z = at[1] - top_left[1] - pool.range(start_y[0], start_y[1]);
         const kind = leaf_kinds[pool.rand() % leaf_kinds.len];
-        const drift = engine_particle.blown(now.tick, at, strength) * leaf_wind_share;
+        const drift = engine_particle.wind_speed_at(now.tick, at, strength) * leaf_wind_share;
         pool.emit(kind, at, z, .{ drift, pool.range(-leaf_sway, leaf_sway), 0 });
     }
 }
@@ -236,15 +240,15 @@ fn fluff(
     now: Now,
     strength: f32,
 ) void {
-    if (pool.count(.mote) >= max_fluff) return;
-    const meadow = for (land.fireflies) |spot| {
+    if (pool.count(.fluff) >= max_fluff) return;
+    const meadow = for (land.meadows) |spot| {
         if (close_by(spot, now.at, meadow_reach)) break true;
     } else false;
     if (!meadow or !pool.chance(fluff_every)) return;
     const at = in_view(pool, now.at, fluff_box);
-    const blown = engine_particle.blown(now.tick, at, strength);
+    const blown = engine_particle.wind_speed_at(now.tick, at, strength);
     const drift = [3]f32{ blown, pool.range(-0.03, 0.03), 0 };
-    pool.emit(.mote, at, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
+    pool.emit(.fluff, at, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
 }
 
 fn specks(
@@ -257,7 +261,7 @@ fn specks(
     if (!pool.chance(every) or pool.count(.speck) >= max_specks) return;
     const at = in_view(pool, now.at, view_half);
     if (!open(land, at)) return;
-    const drift = engine_particle.blown(now.tick, at, strength);
+    const drift = engine_particle.wind_speed_at(now.tick, at, strength);
     const height = pool.range(4, 16);
     pool.emit(.speck, at, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
 }
@@ -273,7 +277,7 @@ fn streams(
         const head = in_view(pool, now.at, view_half);
         if (!open(land, head) or !picks_up(now.tick, head, strength)) continue;
         if (pool.count(.speck) >= max_blown) return;
-        const drift = engine_particle.blown(now.tick, head, strength);
+        const drift = engine_particle.wind_speed_at(now.tick, head, strength);
         const back: f32 = if (drift < 0) 1 else -1;
         const length = stream_len[0] + pool.rand() % (stream_len[1] - stream_len[0] + 1);
         const height = pool.range(4, 12);
@@ -287,8 +291,8 @@ fn streams(
             pool.emit(.speck, at, z, .{ speed, pool.range(-0.02, 0.02), pool.range(-0.01, 0.01) });
             mote_x += back * pool.range(2, 4);
         }
-        if (pool.chance(2) and pool.count(.mote) < max_fluff) {
-            pool.emit(.mote, head, height + 2, .{ drift, 0, 0 });
+        if (pool.chance(2) and pool.count(.fluff) < max_fluff) {
+            pool.emit(.fluff, head, height + 2, .{ drift, 0, 0 });
         }
     }
 }
@@ -312,7 +316,7 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
         for (pool.kind[kept..pool.n]) |kind| {
             out.leaves += @intFromBool(crown_leaf(kind));
             motes += @intFromBool(kind == .speck);
-            out.fluff += @intFromBool(kind == .mote);
+            out.fluff += @intFromBool(kind == .fluff);
         }
         out.specks += motes;
         out.burst = @max(out.burst, motes);
@@ -323,7 +327,8 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {
     const land = @import("../overworld.zig").baked.air_land();
     const t = std.testing;
-    // a minute under the lone tree at tile 44, 22; by the west forest; out in the middle
+    // a minute by the lone tree at tile 44, 22 (south east of its trunk); by the west forest;
+    // out in the middle
     const minute = 3600;
     const calm = seen(land, .{ 46, 27 }, 22, .{}, minute);
     const windy = seen(land, .{ 46, 27 }, 22, .{ .kind = .windy, .strength = 1 }, minute);

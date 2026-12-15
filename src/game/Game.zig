@@ -365,8 +365,8 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
         .press = self.next_press(actions),
         .attack_held = actions.contains(.attack),
         .heavy_held = actions.contains(.heavy),
-        .swap = actions.contains(.swap) and !self.prev.contains(.swap),
-        .cycle = self.inventory.right,
+        .cycle_right = actions.contains(.swap) and !self.prev.contains(.swap),
+        .cycle = self.inventory.right_hand,
         .morph = actions.contains(.morph) and !self.prev.contains(.morph),
         .ring = if (self.inventory.ring()) |ring| ring.form else null,
     };
@@ -446,7 +446,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const was_facing = self.player.dir;
     const rolling = self.player.mode == .roll;
     const hopping = self.player.ledge_hop != null;
-    const ran = self.player.niche.running;
+    const ran = self.player.niche.run_ticks;
     // a striding move held on starts over each stride's time unheard: its footfalls carry it
     const striding: ?fight_combat.Move = if (self.player.mode == .attack and player_look.pose(
         &self.player,
@@ -458,7 +458,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     system_card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
-    system_card_worn.moved(scene);
+    system_card_worn.after_update(scene);
     system_form.step(scene, rolling);
     system_lap.lap(.player);
     const kit = scene.kit();
@@ -469,7 +469,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;
-    if (kit.lands and landed) system_player_sound.step_sound(
+    if (kit.step_on_land and landed) system_player_sound.step_sound(
         scene,
         1,
         EngineAudioMixer.full,
@@ -563,7 +563,7 @@ fn step_weapons(self: *Game) void {
         );
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (kit.landing) |landing| scene.cue(.thud, landing, 0);
-        if (kit.lands) system_player_sound.step_sound(scene, 0, EngineAudioMixer.full);
+        if (kit.step_on_land) system_player_sound.step_sound(scene, 0, EngineAudioMixer.full);
         const charged = self.player.move == .charged;
         const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
         self.juice.shake = @max(self.juice.shake, jolt);
@@ -674,7 +674,7 @@ pub fn card_context(self: *const Game) CardBinder.Context {
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
 pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
     const weapon = self.player.fighter();
-    if (!player_look.own_blade(&self.player)) return 0;
+    if (!player_look.draws_own_blade(&self.player)) return 0;
     return self.skilltree.blade_gain(weapon);
 }
 
@@ -823,6 +823,6 @@ test "dev start: every ring, scroll and class, the moon-ring active, their branc
     try t.expectEqual(@as(?item.Id, .moon_ring), game.inventory.held());
     try t.expectEqual(@as(usize, fight_class.in_hand), game.inventory.owned.count());
     const Weapon = fight_combat.Weapon;
-    try t.expectEqual([3]?Weapon{ .hedgecutter, .moon, .fire }, game.inventory.right.slots);
+    try t.expectEqual([3]?Weapon{ .hedgecutter, .moon, .fire }, game.inventory.right_hand.slots);
     try t.expect(game.skilltree.branch_open(.vampire));
 }

@@ -1,5 +1,6 @@
-//! the player hurt: by a mob (a worn perk may take it), by the ground's hazards, the cool down
-// after; health 0 is the death, Game.zig respawns at the tick's end
+//! the player hurt: by a mob (a worn perk may take it), by ground hazards, the cool down after
+
+// health 0 is the death, Game.zig respawns at the tick's end
 
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
@@ -12,7 +13,7 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const knock_speed = 3.0;
 
 /// no hurt cool down running and no move that cannot be hit
-pub fn open(scene: Scene) bool {
+pub fn allowed(scene: Scene) bool {
     return scene.vitals.hurt_cool == 0 and !scene.player.invulnerable();
 }
 

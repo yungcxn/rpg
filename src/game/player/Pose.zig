@@ -22,7 +22,7 @@ strides: bool = false,
 rounds: u8 = 0,
 // which side of the body the wound up blade lies on: behind it seen from the side, or always
 // before it (a levelled haft) or behind it (a haft over the shoulder)
-wound: enum { side, before, behind } = .side,
+blade_side: enum { side, before, behind } = .side,
 
 const five = [fight_combat.phases]u8{ 0, 1, 2, 3, 4 };
 pub const still: [fight_combat.phases]u8 = @splat(0);
@@ -66,31 +66,31 @@ const others = struct {
     pub const reach_jab: Pose = .{
         .body = art_player.arcs.get(.reach_jab),
         .arc = .reach_jab,
-        .wound = .before,
+        .blade_side = .before,
     };
     pub const reach_thrust: Pose = .{
         .body = art_player.arcs.get(.reach_thrust),
         .arc = .reach_thrust,
-        .wound = .before,
+        .blade_side = .before,
     };
     pub const reach_level: Pose = .{
         .body = art_player.arcs.get(.reach_level),
         .arc = .reach_level,
         .strides = true,
-        .wound = .before,
+        .blade_side = .before,
     };
     pub const reach_hook: Pose = .{
         .body = art_player.arcs.get(.reach_hook),
         .frames = five,
         .arc = .reach_hook,
-        .wound = .behind,
+        .blade_side = .behind,
     };
     pub const reach_rake: Pose = .{
         .body = art_player.arcs.get(.reach_rake),
         .frames = hauled,
         .arc = .reach_rake,
         .rounds = fight_weapon_reach.rake_rounds,
-        .wound = .behind,
+        .blade_side = .behind,
     };
     pub const shears_cross: Pose = .{
         .body = art_player.arcs.get(.shears_cross),

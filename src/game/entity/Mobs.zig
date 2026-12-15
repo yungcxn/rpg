@@ -1,4 +1,5 @@
 //! rogue mobs: per kind comptime rows, struct of arrays, deterministic
+
 // the module's own words (State, Kind, Event, Hit, kinds, KindRow, max, Set) are re-exported
 // here; every other part is imported where it is used
 
@@ -68,10 +69,10 @@ fatigue: [mob.max]MobFatigue = @splat(.{}),
 walked: [mob.max]bool = @splat(false),
 bump: [mob.max]u8 = @splat(no_bump),
 quiet: bool = false,
-band: EngineTileBand = EngineTileBand.everywhere,
+awake_band: EngineTileBand = EngineTileBand.everywhere,
 // the target's step since last tick and where it was then (track sets them)
-drift: @Vector(2, f32) = .{ 0, 0 },
-was: ?@Vector(2, f32) = null,
+target_drift: @Vector(2, f32) = .{ 0, 0 },
+target_was: ?@Vector(2, f32) = null,
 // the clouds each body stands in and the target's (system/world/cloud.zig sets them each tick)
 air: [mob.max]WorldClouds.Air = @splat(.{}),
 target_air: WorldClouds.Air = .{},
@@ -246,9 +247,9 @@ pub fn feet(self: *const Mobs, i: usize) @Vector(2, f32) {
 }
 
 pub fn track(self: *Mobs, target: @Vector(2, f32)) void {
-    const was = self.was orelse target;
-    self.drift = target - was;
-    self.was = target;
+    const was = self.target_was orelse target;
+    self.target_drift = target - was;
+    self.target_was = target;
 }
 
 pub fn sees(
@@ -281,7 +282,7 @@ pub fn lookout(
 ) Lookout {
     const kind = self.row(i);
     const beam = kind.beam.?;
-    const lead = engine_vecmath.scale(self.drift, beam.lead);
+    const lead = engine_vecmath.scale(self.target_drift, beam.lead);
     const len = engine_vecmath.len(lead);
     const ahead = if (len > beam.lead_most)
         engine_vecmath.scale(lead, beam.lead_most / len)
@@ -361,7 +362,7 @@ pub fn update(
 pub fn asleep(self: *const Mobs, i: usize) bool {
     const half = self.row(i).size / 2;
     const home = @Vector(2, f32){ self.home[i][0] + half, self.home[i][1] + half };
-    return !self.band.holds(self.middle(i)) and !self.band.holds(home);
+    return !self.awake_band.holds(self.middle(i)) and !self.awake_band.holds(home);
 }
 
 pub fn rest(self: *Mobs, i: usize) void {

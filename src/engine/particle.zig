@@ -45,7 +45,7 @@ const seed_salt = 0x5eed;
 const rand_salt = 0x2545;
 
 // the wind the grass and crowns sway in (`shader_wind.blow`) at a world spot, px a tick (+ right)
-pub fn blown(tick: u32, at: [2]f32, strength: f32) f32 {
+pub fn wind_speed_at(tick: u32, at: [2]f32, strength: f32) f32 {
     return shader_wind.blow(tick, at[0], at[1], strength) * wind_px;
 }
 
@@ -156,7 +156,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         }
 
         fn wind_speed(self: *const Self, i: usize) i32 {
-            return to_vel(blown(self.tick, self.ground(i), self.gusts));
+            return to_vel(wind_speed_at(self.tick, self.ground(i), self.gusts));
         }
 
         pub fn rand(self: *Self) u32 {
@@ -427,7 +427,7 @@ test "light things ride the one wind: west on the breeze, faster in a gust" {
         const at = [2]f32{ 300 + @as(f32, @floatFromInt(tick % 400)), 200 };
         pool.emit(.speck, at, 10, .{ 0, 0, 0 });
         _ = pool.step();
-        const want = blown(tick, pool.ground(0), 1);
+        const want = wind_speed_at(tick, pool.ground(0), 1);
         try t.expect(want < 0);
         if (want < -0.1) try t.expect(pool.vx[0] < 0);
         slow += @intFromBool(want > -0.2);
@@ -435,7 +435,8 @@ test "light things ride the one wind: west on the breeze, faster in a gust" {
     }
     // mostly a slow drift, now and then swept along by a gust
     try t.expect(slow > swept * 3 and swept > 0);
-    try t.expect(@abs(blown(100, .{ 300, 200 }, 2)) > @abs(blown(100, .{ 300, 200 }, 1)));
+    const spot = [2]f32{ 300, 200 };
+    try t.expect(@abs(wind_speed_at(100, spot, 2)) > @abs(wind_speed_at(100, spot, 1)));
 }
 
 test "a fling lines its drops up fastest first, and they come down the slowest first" {

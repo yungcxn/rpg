@@ -76,7 +76,7 @@ pub const Overworld = struct {
             .trees = self.trees,
             .solid = &self.solid,
             .near = &self.near,
-            .fireflies = self.fireflies,
+            .meadows = self.fireflies,
         };
     }
 };
