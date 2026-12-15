@@ -46,7 +46,9 @@ what makes a page judgeable (the user 2026-12-02: "the previews are bad, idk wha
 at"): per step one "look" line (what to look at, in plain words, before the images);
 motion animated, not image walls; no onion skins, no mixed zoom. A change must be visible
 at 1x: measure the changed pixels first (the palette try, 29 px of 28900: "literally no
-change visible"); show nothing the user can't see. Build the strips with a script from
+change visible"); show nothing the user can't see. Measure per frame too: a change in a few
+frames of a loop (the swing 2026-12-15: 3 of 13 frames, 100 ms: "no diff visible") gets a step
+of only those frames, held, or is closed without a page. Build the strips with a script from
 the 1x frames (nearest, on grass), the crop around the subject as measured in one frame, never
 a guessed rect (charge-cue 2026-12-13 cut the player off). Before opening it for the user:
 MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> --screenshot

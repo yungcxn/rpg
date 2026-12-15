@@ -19,39 +19,6 @@
   ],
   "jobs": [
     {
-      "id": "player-frames",
-      "title": "player frames: strips cut by the cell floor, 3d weak spots",
-      "topic": "weapons",
-      "state": "review",
-      "at": "2026-12-15 19:30",
-      "after": [],
-      "notes": [],
-      "est": 270,
-      "begun": "2026-12-05 00:00",
-      "subs": [
-        {
-          "id": "floor-cuts",
-          "title": "37 older strips cut by the cell floor (lift, stab, lunge, robot)",
-          "state": "done",
-          "notes": [
-            "the clip ratchet counts the floor row since 12-08: test/grade/clipped.txt lists them",
-            "sort real cuts (legs, cloak) from flashes and rolls; fix by hand, lower the counts"
-          ]
-        },
-        {
-          "id": "player-3d",
-          "title": "player 3d defects: swing_down frame jump, up facing hides the hand",
-          "state": "review",
-          "notes": [
-            "the user 12-15: defects only; follow-through lean cut (rig front_swing key 3)",
-            "up facing hand behind the head kept: correct occlusion, blade reads as held",
-            "answer: right closes it (nothing more to build); left: git checkout the 13 files"
-          ],
-          "page": "2026-12-15-player-swing"
-        }
-      ]
-    },
-    {
       "id": "weapon-sounds",
       "title": "own swing and hit sounds per class and level, fitting the looks",
       "topic": "weapons",
