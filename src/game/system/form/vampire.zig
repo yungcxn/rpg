@@ -2,7 +2,6 @@
 
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
-const fight_combat = @import("../../fight/combat.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
@@ -81,11 +80,6 @@ pub fn step(scene: Scene, _: bool) void {
     }
     const sink_flash = !into and now == sink_flash_tick;
     if (sink_flash) scene.parts.burst(.mist, pool, mist_up, flash_mist, 0.8, 0.05);
-}
-
-pub fn hold(_: Scene) void {}
-pub fn release_sound(_: fight_combat.Weapon, _: fight_combat.Move) ?recipe.Id {
-    return null;
 }
 
 // the cues sit inside their change, each sound plays once, the flare's on its frame's first tick

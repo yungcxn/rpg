@@ -32,8 +32,8 @@ const PlayerForm = @import("../../player/Form.zig");
 const fight_form = @import("../../fight/form.zig");
 const PlayerInventory = @import("../../player/Inventory.zig");
 
-pub const max_hearts = Skilltree.heart_cap / fight_hp.heart;
-pub const hud_margin = 4;
+const max_hearts = Skilltree.heart_cap / fight_hp.heart;
+const hud_margin = 4;
 // the row sits 3 px over the margin: less empty screen above it (the user 2026-12-06, -14)
 const row_y = hud_margin - 3;
 const heart_w = 11;

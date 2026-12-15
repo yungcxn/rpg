@@ -5,7 +5,7 @@ const art = @import("art");
 const png = @import("png");
 const palette = @import("palette");
 
-pub const Elevation = struct { lift: []u8, face: usize };
+const Elevation = struct { lift: []u8, face: usize };
 
 const rock = std.EnumSet(palette.Color).initMany(&.{ .ink, .wine, .red, .rust, .orange });
 
@@ -35,7 +35,7 @@ pub fn bake(arena: std.mem.Allocator, sheet: png.Rgba, map: png.Rgba, rect: art.
     };
 }
 
-pub fn elevate(gpa: std.mem.Allocator, grid: art.Grid) !Elevation {
+fn elevate(gpa: std.mem.Allocator, grid: art.Grid) !Elevation {
     const lift = try gpa.alloc(u8, grid.w * grid.h);
     @memset(lift, 0);
     const foot = try gpa.alloc(usize, grid.w);

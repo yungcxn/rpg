@@ -42,7 +42,7 @@ fn fights(comptime level: u8) [2]Clip {
         },
     };
 }
-const clips = fights(1) ++ fights(2) ++ fights(3) ++ [_]Clip{
+pub const clips = fights(1) ++ fights(2) ++ fights(3) ++ [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },
     .{ .name = "hits", .human = true, .at = .{ .mob = 22 }, .script = draw ++ hits },
     // the run levels, strides into a grazer and shoulders it aside, let go it thrusts
@@ -56,6 +56,4 @@ const clips = fights(1) ++ fights(2) ++ fights(3) ++ [_]Clip{
         "kind 0 crab 250\n" ++ still ++ "hold heavy\nstep 70\nrelease\nstep 150\n" },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "reach", &clips);
-}
+pub const prefix = "reach";

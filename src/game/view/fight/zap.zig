@@ -10,7 +10,7 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemWeaponZaps = @import("../../system/weapon/Zaps.zig");
 
-pub const most_dots = 300;
+const most_dots = 300;
 pub const max_sprites = SystemWeaponZaps.max * most_dots;
 // px between the arc's joints, and how far a joint strays off the straight line
 const joint_px = 6;

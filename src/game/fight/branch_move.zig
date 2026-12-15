@@ -4,7 +4,7 @@ const std = @import("std");
 const combat = @import("combat.zig");
 
 // a class's version of a move: `base` with the fields of `delta` replaced
-pub fn tuned(comptime base: combat.Spec, comptime delta: anytype) combat.Spec {
+fn tuned(comptime base: combat.Spec, comptime delta: anytype) combat.Spec {
     var spec = base;
     for (std.meta.fieldNames(@TypeOf(delta))) |field| @field(spec, field) = @field(delta, field);
     return spec;

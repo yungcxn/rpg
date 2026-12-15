@@ -1,30 +1,18 @@
 //! ctl commands that set the mobs: a state, a kind
 
 const std = @import("std");
-const Game = @import("../../Game.zig");
 
 const Control = @import("../Control.zig");
 
-pub fn cmd_mob(
-    control: *Control,
-    command_name: []const u8,
-    args: *Control.Args,
-    game: *Game,
-    view: Control.View,
-    buf: []u8,
-) ?[]const u8 {
-    _ = control;
-    _ = command_name;
-    _ = view;
-    _ = buf;
-    const mobs = &game.mobs;
-    const mob = std.fmt.parseInt(usize, args.next() orelse "", 10) catch return "err bad mob";
+pub fn cmd_mob(call: Control.Call) ?[]const u8 {
+    const mobs = &call.game.mobs;
+    const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
     if (mob >= mobs.n) return "err no such mob";
-    const state = std.meta.stringToEnum(@TypeOf(mobs.state[0]), args.next() orelse "") orelse
+    const state = std.meta.stringToEnum(@TypeOf(mobs.state[0]), call.args.next() orelse "") orelse
         return "err bad state";
-    const ticks = std.fmt.parseInt(u16, args.next() orelse "", 10) catch
+    const ticks = std.fmt.parseInt(u16, call.args.next() orelse "", 10) catch
         return "err bad ticks";
-    const attack = std.fmt.parseInt(u8, args.next() orelse "0", 10) catch
+    const attack = std.fmt.parseInt(u8, call.args.next() orelse "0", 10) catch
         return "err bad attack";
     const row = mobs.row(mob);
     if (attack >= row.attacks.len + @intFromBool(row.guard != null)) return "err no such attack";
@@ -36,26 +24,15 @@ pub fn cmd_mob(
     return "ok";
 }
 
-pub fn cmd_kind(
-    control: *Control,
-    command_name: []const u8,
-    args: *Control.Args,
-    game: *Game,
-    view: Control.View,
-    buf: []u8,
-) ?[]const u8 {
-    _ = control;
-    _ = command_name;
-    _ = view;
-    _ = buf;
-    const mobs = &game.mobs;
-    const mob = std.fmt.parseInt(usize, args.next() orelse "", 10) catch return "err bad mob";
+pub fn cmd_kind(call: Control.Call) ?[]const u8 {
+    const mobs = &call.game.mobs;
+    const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
     if (mob >= mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(@TypeOf(mobs.kind[0]), args.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(@TypeOf(mobs.kind[0]), call.args.next() orelse "") orelse
         return "err bad kind";
     mobs.kind[mob] = kind;
     mobs.join_tables(mob);
-    mobs.hp[mob] = if (args.next()) |hp| std.fmt.parseInt(u16, hp, 10) catch
+    mobs.hp[mob] = if (call.args.next()) |hp| std.fmt.parseInt(u16, hp, 10) catch
         return "err bad hp" else mobs.row(mob).hp;
     mobs.poise[mob] = mobs.row(mob).poise;
     mobs.state[mob] = .patrol;

@@ -418,7 +418,7 @@ pub fn rake(grid: Grid, spec: Rake) void {
 /// a crescent inside a circle's rim from `from` over `span` degrees: its depth grows to `thick`
 /// at the `peak` share and keeps `head` of it at the leading end; bands from the rim inward,
 /// the rim band alone where it is thinner than `full`; the first `erode` share is gone
-pub const Crescent = struct {
+const Crescent = struct {
     cx: f64,
     cy: f64,
     radius: f64,

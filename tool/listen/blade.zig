@@ -9,7 +9,7 @@ const charge = Clip.times("hold heavy\nstep 70\nrelease\nstep 60\n", 2);
 const parry = "kind 0 crab 250\nmob 0 windup 20 0\nstep 17\ntap parry\nstep 40\n" ++
     "mob 0 recover 60000\nstep 40\n";
 const crab = Clip.Place{ .mob = 14 };
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     .{ .name = "charge", .human = true, .script = charge },
     .{
         .name = "parry_ting",
@@ -49,6 +49,4 @@ const clips = [_]Clip{
     },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "blades", &clips);
-}
+pub const prefix = "blades";

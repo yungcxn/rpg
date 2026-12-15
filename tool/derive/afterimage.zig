@@ -31,7 +31,7 @@ fn threshold(x: usize, y: usize) f32 {
 }
 
 // where along the whole trail a pixel sits, 0 the newest image's front, 1 the oldest's back
-pub fn trail_at(age: usize, back: f32) f32 {
+fn trail_at(age: usize, back: f32) f32 {
     return (@as(f32, @floatFromInt(age)) + back) / ages;
 }
 

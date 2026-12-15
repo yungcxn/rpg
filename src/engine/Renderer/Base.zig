@@ -321,7 +321,7 @@ const debug = struct {
         "VK_LAYER_KHRONOS_validation",
     };
 
-    pub fn init_debug_messenger(instance: c.VkInstance) vk_result.Error!c.VkDebugUtilsMessengerEXT {
+    fn init_debug_messenger(instance: c.VkInstance) vk_result.Error!c.VkDebugUtilsMessengerEXT {
         var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
 
         var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT =
@@ -337,7 +337,7 @@ const debug = struct {
         return debug_messenger;
     }
 
-    pub fn deinit_debug_utils_messenger_ext(
+    fn deinit_debug_utils_messenger_ext(
         instance: c.VkInstance,
         debug_messenger: c.VkDebugUtilsMessengerEXT,
         p_allocator: ?*c.VkAllocationCallbacks,
@@ -347,7 +347,7 @@ const debug = struct {
         if (destroy) |destroy_fn| destroy_fn(instance, debug_messenger, p_allocator);
     }
 
-    pub fn check_validation_layer_support(
+    fn check_validation_layer_support(
         alloc: std.mem.Allocator,
     ) vk_result.Error!bool {
         var layers: c_uint = undefined;
@@ -372,7 +372,7 @@ const debug = struct {
         return true;
     }
 
-    pub fn get_debug_utils_messenger_create_info() c.VkDebugUtilsMessengerCreateInfoEXT {
+    fn get_debug_utils_messenger_create_info() c.VkDebugUtilsMessengerCreateInfoEXT {
         return c.VkDebugUtilsMessengerCreateInfoEXT{
             .sType = c.VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
             .messageSeverity = c.VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT |
@@ -398,7 +398,7 @@ const debug = struct {
         return create_fn(instance, p_create_info, p_allocator, p_debug_messenger);
     }
 
-    pub fn debug_callback(
+    fn debug_callback(
         message_severity: c.VkDebugUtilsMessageSeverityFlagBitsEXT,
         message_type: c.VkDebugUtilsMessageTypeFlagsEXT,
         pCallbackData: [*c]const c.VkDebugUtilsMessengerCallbackDataEXT,

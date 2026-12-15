@@ -129,6 +129,7 @@ pub fn line(self: Grid, a: [2]f32, b: [2]f32, color: palette.Color, every: usize
 }
 
 /// a bresenham segment between two px, both ends drawn
+// engine Bresenham.zig again: the game imports art and engine, zig refuses a file in two modules
 pub fn seg(self: Grid, from: [2]i32, to: [2]i32, color: palette.Color) void {
     var point = from;
     const dx: i32 = @intCast(@abs(to[0] - from[0]));

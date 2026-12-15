@@ -10,6 +10,46 @@ pub const sheet = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sheet } },
 });
 
+pub const buffer = @extern(*addrspace(.uniform) layout.Sprites, .{
+    .name = "sprites",
+    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
+});
+
+// what both vertex shaders hand their fragment shaders; location 4 is each pass's own
+pub const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
+    .name = "uv",
+    .decoration = .{ .location = 0 },
+});
+pub const org_out = @extern(*addrspace(.output) u32, .{
+    .name = "org",
+    .decoration = .{ .location = 1 },
+});
+pub const quad_out = @extern(*addrspace(.output) u32, .{
+    .name = "quad",
+    .decoration = .{ .location = 2 },
+});
+// world position of the quad's top left art pixel corner (0 for the map), exact per quad
+pub const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
+    .name = "origin",
+    .decoration = .{ .location = 3 },
+});
+pub const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
+    .name = "uv",
+    .decoration = .{ .location = 0 },
+});
+pub const org_in = @extern(*addrspace(.input) u32, .{
+    .name = "org",
+    .decoration = .{ .flat = 1 },
+});
+pub const quad_in = @extern(*addrspace(.input) u32, .{
+    .name = "quad",
+    .decoration = .{ .flat = 2 },
+});
+pub const origin_in = @extern(*addrspace(.input) @Vector(2, f32), .{
+    .name = "origin",
+    .decoration = .{ .flat = 3 },
+});
+
 const menu = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "menu",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_menu } },

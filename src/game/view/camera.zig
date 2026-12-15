@@ -4,6 +4,7 @@ const engine_draw = @import("engine:draw.zig");
 
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const Player = @import("../Player.zig");
+const overworld = @import("../overworld.zig");
 const View = @import("../View.zig");
 const player_look = @import("../player/look.zig");
 
@@ -16,4 +17,9 @@ pub fn focus(the_player: *const Player, look: View) [2]f32 {
         figure.x + engine_shader_layout.tile_px / 2,
         figure.y + engine_shader_layout.tile_px,
     };
+}
+
+/// the camera's top left over the map, following the player as drawn
+pub fn corner(the_player: *const Player, look: View, size: [2]f32) [2]f32 {
+    return overworld.camera(focus(the_player, look), size);
 }

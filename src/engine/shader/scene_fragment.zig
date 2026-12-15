@@ -17,22 +17,6 @@ const material = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_material } },
 });
 
-const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
-    .name = "uv",
-    .decoration = .{ .location = 0 },
-});
-const org_in = @extern(*addrspace(.input) u32, .{
-    .name = "org",
-    .decoration = .{ .flat = 1 },
-});
-const quad_in = @extern(*addrspace(.input) u32, .{
-    .name = "quad",
-    .decoration = .{ .flat = 2 },
-});
-const origin_in = @extern(*addrspace(.input) @Vector(2, f32), .{
-    .name = "origin",
-    .decoration = .{ .flat = 3 },
-});
 const tint_in = @extern(*addrspace(.input) u32, .{
     .name = "tint",
     .decoration = .{ .flat = 4 },
@@ -145,12 +129,12 @@ fn surface_bits(word: u32, quad: u32) u32 {
 }
 
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
-    const quad = quad_in.*;
-    const org = org_in.*;
+    const quad = sprite.quad_in.*;
+    const org = sprite.org_in.*;
     const is_map = layout.get(layout.Quad, "is_map", quad) != 0;
-    var p = uv_in.*;
+    var p = sprite.uv_in.*;
     if (is_map) p += @Vector(2, f32){ push.pc.cam[0], push.pc.cam[1] };
-    const base: @Vector(2, f32) = if (is_map) .{ 0, 0 } else origin_in.*;
+    const base: @Vector(2, f32) = if (is_map) .{ 0, 0 } else sprite.origin_in.*;
 
     // the art pixel the screen pixel center lies in owns the surface data
     const nx: i32 = @intFromFloat(@floor(p[0]));

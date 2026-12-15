@@ -7,20 +7,7 @@ const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fx_particle = @import("../fx/particle.zig");
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
-
-pub fn blade(_: *@This(), _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *@This(), _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *@This(), _: Context, _: Blow) void {}
-pub fn landed(_: *@This(), _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *@This(), _: Context) void {}
-pub fn reset(_: *@This(), _: Context) void {}
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
 /// each crescent in flight sheds its wake
@@ -37,7 +24,7 @@ pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
 /// tip too far, the feet in the body), its mist trailing as its wake;
 /// any other swing leaves a cloud of mist ahead of its reach, drifting the way it faced (level 1
 /// a thin one)
-pub fn leave_mist(scene: Scene, reach: [4]f32) void {
+fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet

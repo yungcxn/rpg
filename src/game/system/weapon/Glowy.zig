@@ -15,8 +15,6 @@ const recipe = @import("recipe");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Glowy = @This();
@@ -64,13 +62,6 @@ pub fn fire(scene: Scene, swing: recipe.Id) ?recipe.Id {
 catch_cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
 flown: f32 = 0,
-
-pub fn bite(_: *Glowy, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Glowy, _: Context, _: Blow) void {}
-pub fn landed(_: *Glowy, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Glowy, _: Context) void {}
 
 /// the blade in flight, null while it is in the hand
 pub fn thrown(shots: *const EntityShots) ?usize {

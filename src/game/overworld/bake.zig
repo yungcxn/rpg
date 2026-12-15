@@ -194,7 +194,7 @@ fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]f32
     return pos;
 }
 
-pub fn nearest_seed_tiles(
+fn nearest_seed_tiles(
     seed: *const [world_grid.h][world_grid.w]bool,
 ) [world_grid.w * world_grid.h]u8 {
     const inf = 2 * world_ground.far;

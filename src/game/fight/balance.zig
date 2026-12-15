@@ -16,11 +16,11 @@ pub const Row = struct {
     // the mean ground a chain hit sweeps, reach times sweep in px squared
     chain_area: f32 = 0,
 
-    pub fn chain_dps(self: Row) f32 {
+    fn chain_dps(self: Row) f32 {
         return self.chain_damage / self.chain_ticks * engine_shader_layout.ticks_per_second;
     }
 
-    pub fn stamina_per_hp(self: Row) f32 {
+    fn stamina_per_hp(self: Row) f32 {
         return self.chain_stamina / self.chain_damage;
     }
 };
@@ -58,12 +58,12 @@ fn sword() Row {
     return rows[0];
 }
 
-pub fn in_band(class_row: Row) bool {
+fn in_band(class_row: Row) bool {
     return @abs(class_row.chain_dps() / sword().chain_dps() - 1) <= band;
 }
 
 // sorted by ground swept, stamina per hp never falls: a bigger reach costs more
-pub fn pays_for_reach(class_row: Row) bool {
+fn pays_for_reach(class_row: Row) bool {
     for (rows) |other| {
         const smaller = other.chain_area < class_row.chain_area;
         if (smaller and other.stamina_per_hp() > class_row.stamina_per_hp()) return false;

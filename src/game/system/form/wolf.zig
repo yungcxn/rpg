@@ -1,10 +1,7 @@
 //! the wolf in the game: the howl (a ring, a hush, the shake, form time, a stagger near it)
 
 const Scene = @import("../Scene.zig");
-const Player = @import("../../Player.zig");
 const fight_hit = @import("../fight/hit.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const recipe = @import("recipe");
 
 pub const cost = 5.0 * 60.0;
 const radius = 56.0;
@@ -24,13 +21,4 @@ pub fn howl(scene: Scene) void {
         if (@reduce(.Add, off * off) >= radius_sq) continue;
         _ = scene.mobs.hit(i, mid, 0, spec.poise);
     }
-}
-
-pub fn step(_: Scene, _: bool) void {}
-pub fn hold(_: Scene) void {}
-pub fn release_sound(_: fight_combat.Weapon, _: fight_combat.Move) ?recipe.Id {
-    return null;
-}
-pub fn own_change(_: *const Player) bool {
-    return false;
 }

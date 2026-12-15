@@ -34,6 +34,7 @@ const docs = [_][]const u8{
     "zig run agent/tool/work.zig -- lint",
     "zig run agent/tool/layer.zig",
     "zig run agent/tool/style.zig",
+    "zig run agent/tool/dead.zig",
 };
 const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",

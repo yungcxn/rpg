@@ -11,8 +11,8 @@ const Heard = @import("Heard.zig");
 const Where = @import("Where.zig");
 const hour = @import("hour.zig");
 
-pub const forest_callers_heard = 16;
-pub const pond_callers_heard = 14;
+const forest_callers_heard = 16;
+const pond_callers_heard = 14;
 
 pub fn chorus(day_hour: f32) f32 {
     const knots = [_]f32{
@@ -26,9 +26,9 @@ pub fn chorus(day_hour: f32) f32 {
     return knots[i] + (knots[i + 1] - knots[i]) * t;
 }
 
-pub const Habitat = enum { field, forest, pond, any };
+const Habitat = enum { field, forest, pond, any };
 
-pub const Caller = struct {
+const Caller = struct {
     call: *const engine_audio_maker_call.Call,
     habitat: Habitat,
     per_minute: f32,
@@ -37,7 +37,7 @@ pub const Caller = struct {
     answers: u8 = 1,
     steady: bool = false,
 };
-pub const steady_slot = 30 * engine_shader_layout.ticks_per_second;
+const steady_slot = 30 * engine_shader_layout.ticks_per_second;
 
 pub const day_callers = [_]Caller{
     .{
@@ -127,7 +127,7 @@ pub const night_callers = [_]Caller{
     .{ .call = &call.coot, .habitat = .pond, .per_minute = 0.5, .far = .{ 60, 180 } },
 };
 
-pub fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
+fn habitats(where: Where) std.enums.EnumArray(Habitat, f32) {
     const forest = Heard.closeness(
         where.near[@backingInt(ground.Place.forest)],
         forest_callers_heard,

@@ -6,7 +6,7 @@ const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Well Chain moves
 
 // stamina each turn of the held whirl
-pub const whirl_stamina = 1;
+const whirl_stamina = 1;
 // px a tick the cast's hook flies out; the line it flies is the heavy's reach
 pub const cast_speed = 6;
 

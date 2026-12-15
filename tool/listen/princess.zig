@@ -8,12 +8,10 @@ const visit = "hold left\nstep 24\nrelease\nstep 60\nhold right\nstep 30\nreleas
 const hers: std.EnumSet(sim.recipe.Id) = .initMany(&.{
     .princess_gasp, .princess_swish, .princess_step,
 });
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     .{ .name = "leopard", .form = .leopard, .at = .princess, .script = visit },
     .{ .name = "wolf_silent", .at = .princess, .script = visit, .mute = hers },
     .{ .name = "wolf", .at = .princess, .script = visit },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "princess", &clips);
-}
+pub const prefix = "princess";

@@ -6,7 +6,7 @@ const vk_result = @import("engine:Renderer/vk_result.zig");
 pipeline: c.VkPipeline,
 device: c.VkDevice,
 
-pub const Blend = enum { none, premultiplied, max };
+const Blend = enum { none, premultiplied, max };
 
 // `blend`: plain writes, premultiplied alpha over the attachments, or the larger value
 pub fn init(

@@ -5,7 +5,7 @@ const skilltree_node = @import("../skilltree/node.zig");
 const text = @import("text.zig");
 
 pub const max_about_px = 210;
-pub const max_name_px = 110;
+const max_name_px = 110;
 
 comptime {
     @setEvalBranchQuota(1_000_000);

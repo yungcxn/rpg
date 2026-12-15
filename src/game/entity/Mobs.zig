@@ -524,7 +524,7 @@ pub fn meet(self: *const Mobs, box: [4]f32, part: Part, struck: *Set) Meet {
     return .{ .r = self, .box = box, .part = part, .struck = struck };
 }
 
-pub const Meet = struct {
+const Meet = struct {
     r: *const Mobs,
     box: [4]f32,
     part: Part,
@@ -701,8 +701,8 @@ pub const Lookout = struct {
     ahead: @Vector(2, f32),
     goal: [2]i32,
 
-    pub const sees_ear = 100;
-    pub const sees_ahead = 40;
+    const sees_ear = 100;
+    const sees_ahead = 40;
     pub const closing = -1_000_000;
 
     pub fn cell(self: Lookout, tile: [2]i32, steps: u8) ?i32 {

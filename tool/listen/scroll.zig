@@ -5,7 +5,7 @@ const Clip = @import("Clip.zig");
 
 const draw = "weapon fire\nstep 2\n";
 const draw_thunder = "weapon thunder\nstep 2\n";
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     // two pairs of fireballs on a grazer: the throws, the hits, the catch, its burning crackle
     .{ .name = "fire_twin", .human = true, .at = .{ .mob = 30 }, .script = draw ++
         "tap attack\nstep 30\ntap attack\nstep 200\n" },
@@ -24,6 +24,4 @@ const clips = [_]Clip{
         "hold heavy\nstep 60\nrelease\nstep 120\n" },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "scrolls", &clips);
-}
+pub const prefix = "scrolls";

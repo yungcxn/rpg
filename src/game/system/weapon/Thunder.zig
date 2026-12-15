@@ -22,8 +22,6 @@ const fight_weapon_thunder = @import("../../fight/weapon/thunder.zig");
 
 const echo_salt = 0x200;
 
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Thunder = @This();
@@ -66,7 +64,7 @@ pub const Echo = struct {
     }
 };
 
-pub const Strike = struct {
+const Strike = struct {
     at: @Vector(2, f32) = .{ 0, 0 },
     left: u8 = 0,
     // the charge it was called with, 0 to 1: its reach and its width
@@ -90,16 +88,6 @@ flash_left: u8 = 0,
 held: f32 = 0,
 // the charged mobs' zaps and every arc drawn
 zaps: Zaps = .{},
-
-pub fn blade(_: *Thunder, _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *Thunder, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Thunder, _: Context, _: Blow) void {}
-pub fn landed(_: *Thunder, _: Context, _: [4]f32) void {}
-pub fn reset(_: *Thunder, _: Context) void {}
 
 /// after the mobs moved: the charged ones zap
 pub fn after_mobs(self: *Thunder, context: Context) void {

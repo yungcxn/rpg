@@ -10,19 +10,19 @@ const fight_form = @import("../../fight/form.zig");
 const EntityOnlooker = @import("../../entity/Onlooker.zig");
 
 // a machine says its piece but has no body to step back or turn with
-pub const has_body = std.enums.EnumArray(EntityOnlooker.Person, bool).init(.{
+const has_body = std.enums.EnumArray(EntityOnlooker.Person, bool).init(.{
     .princess = true,
     .vending = false,
 });
 
-pub const Reaction = struct {
+const Reaction = struct {
     says: dialogue.Speech,
     stance: EntityOnlooker.Stance = .{},
     // handed over once, at the first talk in the form
     gift: ?item.Id = null,
 };
 
-pub const Mistake = struct {
+const Mistake = struct {
     as: []const u8,
     reaction: Reaction,
 };
@@ -67,7 +67,7 @@ pub fn replies_of(comptime strings: *const TextStrings) []const dialogue.Speech 
 }
 
 /// the table in a language: who says what is the same in every one, only the words differ
-pub fn table_of(
+fn table_of(
     comptime strings: *const TextStrings,
 ) std.enums.EnumArray(EntityOnlooker.Person, Row) {
     return .init(.{

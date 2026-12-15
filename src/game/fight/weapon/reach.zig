@@ -28,7 +28,7 @@ pub const heap_px = 24.0;
 pub const heap_across = 10.0;
 pub const heap_behind = 8.0;
 // stamina each stride of the held run
-pub const ram_stamina = 1;
+const ram_stamina = 1;
 
 // long and narrow: two jabs and a stepping thrust, the point holding light mobs off at its
 // end; light held levels Reach for a run through the herd while stamina lasts, let go into a

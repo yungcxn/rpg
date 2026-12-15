@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const Ways = enum { four, eight };
+const Ways = enum { four, eight };
 
 /// spreads from the seeds already in `queue` (the caller took them) to every in bounds
 /// neighbour `context.joins(at)` takes (it marks what it takes); the queue ends holding the

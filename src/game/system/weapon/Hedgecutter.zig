@@ -14,8 +14,6 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_tile_grid = @import("engine:tile/grid.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Hedgecutter = @This();
@@ -56,16 +54,6 @@ pub const Wall = struct {
 };
 
 walls: @import("engine:data/Pool.zig").Pool(Wall, max) = .{},
-
-pub fn blade(_: *Hedgecutter, _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *Hedgecutter, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Hedgecutter, _: Context, _: Blow) void {}
-pub fn step(_: *Hedgecutter, _: Context, _: ?[4]f32) void {}
-pub fn reset(_: *Hedgecutter, _: Context) void {}
 
 /// the swing's first blow landed: with the level 3 node a honing finisher raises the wall
 pub fn landed(self: *Hedgecutter, context: Context, box: [4]f32) void {

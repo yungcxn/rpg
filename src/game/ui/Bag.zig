@@ -24,11 +24,11 @@ comptime {
 // and the grid go to the nearest slot by x
 pub const pitch = 18;
 pub const slot_px = 16;
-pub const grid_w = (cols - 1) * pitch + slot_px;
+const grid_w = (cols - 1) * pitch + slot_px;
 pub const line_x = grid_w + 10;
 pub const line_w = 98;
 pub const inner_w = line_x + line_w;
-pub const hands_y = 11;
+const hands_y = 11;
 pub const grid_y = 40;
 pub const right_x = inner_w - (fight_combat.right_slots - 1) * pitch - slot_px;
 

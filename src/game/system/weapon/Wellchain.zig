@@ -18,8 +18,6 @@ const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Wellchain = @This();
@@ -43,14 +41,6 @@ set: bool = false,
 // catch has struck this round, and the ticks the flung one still flies
 struck: EntityMobs.Set = .empty,
 flight: u8 = 0,
-
-pub fn bite(_: *Wellchain, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Wellchain, _: Context, _: Blow) void {}
-pub fn landed(_: *Wellchain, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Wellchain, _: Context) void {}
-pub fn reset(_: *Wellchain, _: Context) void {}
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
 /// every other blow keeps its box

@@ -33,7 +33,7 @@ pub const Weapon = enum {
 };
 
 /// a weapon's spec length (px from the hand) and its smear's radius and thickness at that length
-pub const Arcs = struct { len: usize, smear_radius: f32, thick: f32 };
+const Arcs = struct { len: usize, smear_radius: f32, thick: f32 };
 
 const sword_arcs: Arcs = .{ .len = 11, .smear_radius = 14, .thick = 5 };
 const long_arcs: Arcs = .{ .len = 14, .smear_radius = 18, .thick = 6 };

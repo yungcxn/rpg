@@ -219,7 +219,7 @@ pub fn decorate(builder: *Builder) void {
     };
 }
 
-pub fn hatch_clusters(builder: *Builder) void {
+fn hatch_clusters(builder: *Builder) void {
     var under_patch: [world_grid.h][world_grid.w]bool = @splat(@splat(false));
     for (builder.props[0..builder.n_props]) |prop| {
         const size: engine_shader_layout.Size = @bitCast(prop.size);
@@ -249,7 +249,7 @@ pub fn hatch_clusters(builder: *Builder) void {
     }
 }
 
-pub fn hatch_cluster(
+fn hatch_cluster(
     builder: *Builder,
     under: *const [world_grid.h][world_grid.w]bool,
     middle_x: i32,
@@ -280,7 +280,7 @@ pub fn hatch_cluster(
     }
 }
 
-pub fn hatch_at(
+fn hatch_at(
     builder: *Builder,
     under: *const [world_grid.h][world_grid.w]bool,
     x: i32,

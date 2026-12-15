@@ -4,7 +4,7 @@ const std = @import("std");
 
 const Meter = @This();
 
-pub const quiet_db = -50.0;
+const quiet_db = -50.0;
 const window_ms = 10;
 const full_scale = 32768.0;
 const max_channels = 8;
@@ -294,7 +294,7 @@ pub fn narrow_tone(samples: []const i16, rate: u32, low_hz: f32, high_hz: f32) f
 }
 
 /// in place radix 2 fft, `re.len` a power of two
-pub fn fft(re: []f32, im: []f32) void {
+fn fft(re: []f32, im: []f32) void {
     const n = re.len;
     var j: usize = 0;
     for (1..n) |i| {
@@ -372,7 +372,7 @@ pub fn brightness(samples: []const i16) f32 {
 }
 
 // one filter stage, b over a normalized to a0 = 1
-pub const Biquad = struct { b: [3]f64, a: [2]f64 };
+const Biquad = struct { b: [3]f64, a: [2]f64 };
 
 // bs.1770 k weighting at `rate`: a high shelf (the head), then a high pass (rlb), both from
 // the analog prototype as libebur128 does; at 48 khz they are the itu table
@@ -383,7 +383,7 @@ const shelf_vb = 0.4996667741545416;
 const high_pass_hz = 38.13547087602444;
 const high_pass_q = 0.5003270373238773;
 
-pub fn k_weighting(rate: f64) [2]Biquad {
+fn k_weighting(rate: f64) [2]Biquad {
     const k = @tan(std.math.pi * shelf_hz / rate);
     const q = shelf_q;
     const vh = std.math.pow(f64, 10, shelf_db / 20);

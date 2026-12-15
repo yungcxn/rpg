@@ -29,15 +29,9 @@ fn one(tx: u8, ty: u8, frames: u8) EngineSheetStrip {
 }
 
 pub fn strips(places: [3][2]u8, frames: u8, width: u8) EngineSheetStrip.Strips {
-    var out: EngineSheetStrip.Strips = undefined;
-    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
-        const place = places[@min(@backingInt(d), 2)];
-        var strip = one(place[0], place[1], frames);
-        strip.w = width;
-        strip.flip = d == .left;
-        out.set(d, strip);
-    }
-    return out;
+    var template = one(0, 0, frames);
+    template.w = width;
+    return EngineSheetStrip.facings(template, places);
 }
 
 pub fn chunk_cell(color_row: usize, rise: u32, steep: bool, flip: bool) u32 {

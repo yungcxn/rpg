@@ -304,7 +304,7 @@ pub fn burst_at(
     return standing;
 }
 
-pub fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {
+fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {
     const feel = feels.get(weight);
     const extra: u8 = if (felled) down_stop else 0;
     scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + extra, max_stop));

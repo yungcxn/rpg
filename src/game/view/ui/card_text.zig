@@ -11,11 +11,11 @@ const art_font = @import("../../art/font.zig");
 const art_menu_card = @import("../../art/menu/card.zig");
 const art_menu_card_row = @import("../../art/menu/card_row.zig");
 
-pub const max_name_rows = 2;
+const max_name_rows = 2;
 pub const about_rows = 8;
-pub const about_pad = 4;
-pub const gold_name_line = art_font.cap + 3;
-pub const name_line = art_font.cap + 4;
+const about_pad = 4;
+const gold_name_line = art_font.cap + 3;
+const name_line = art_font.cap + 4;
 
 const card_in_sprite = 2;
 const belt_bottom = art_menu_card_row.belt_at[1] + art_menu_card_row.slot_h;
@@ -71,13 +71,6 @@ pub fn name_look(gold: bool) ui_text.Look {
         .line = if (gold) gold_name_line else name_line,
     };
 }
-
-pub const name_gild = blk: {
-    @setEvalBranchQuota(1_000_000);
-    var table: std.EnumArray(card.Id, bool) = .initUndefined();
-    for (std.enums.values(card.Id)) |id| table.set(id, card.info(id).gold);
-    break :blk table;
-};
 
 pub const name_lines = name_lines_of(ui_text.lang);
 

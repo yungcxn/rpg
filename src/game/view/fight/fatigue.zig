@@ -23,13 +23,13 @@ pub const mid_px = 4;
 pub const gap_px = 6;
 // the pips' middle over the view_mobs bar's row
 pub const lift_px = 5;
-pub const pop_ticks = 6;
+const pop_ticks = 6;
 pub const blink_ticks = 12;
-pub const split_ticks = 60;
-pub const split_fade_ticks = 12;
-pub const split_blink_ticks = 3;
-pub const chips_per_pip = 3;
-pub const chip_ticks = 24;
+const split_ticks = 60;
+const split_fade_ticks = 12;
+const split_blink_ticks = 3;
+const chips_per_pip = 3;
+const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + EntityMobFatigue.crazed_at * chips_per_pip;
 

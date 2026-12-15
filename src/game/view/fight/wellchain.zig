@@ -20,7 +20,7 @@ const player_look = @import("../../player/look.zig");
 // a link every `link_gap` px, by turns a ring seen flat (2 px, light) and one edge on (1 px,
 // dark), each over its ink outline (a plus a px)
 const link_gap = 2.5;
-pub const max_links = 32;
+const max_links = 32;
 pub const max_sprites = max_links * 3;
 
 // the links by level look: the well's iron, the rusted chain, the crane's steel; then the hemp

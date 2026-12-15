@@ -3,7 +3,6 @@
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EngineRng = @import("engine:Rng.zig");
-const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
@@ -15,16 +14,6 @@ const gunk_salt = 0x400;
 const stab_percent = 20;
 const rip_back_percent = 35;
 const smear_percent = 50;
-
-pub fn blade(_: *@This(), _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *@This(), _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn landed(_: *@This(), _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *@This(), _: Context) void {}
-pub fn reset(_: *@This(), _: Context) void {}
 
 fn percent_of(move: fight_combat.Move) u32 {
     return switch (move) {

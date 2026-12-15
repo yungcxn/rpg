@@ -7,14 +7,6 @@ This file keeps the plan until each part is done, then its lines go.
 3 scatter (the design: kb/design/code.txt kind rosters): mobs, weapons, forms by roster, then
 the enum switch audit (exhaustive-switches) and kind capabilities where code is touched
 
-4 tools in agent/tool
-- import-graph (no zls): an svg and a js file in agent/pages/, not committed; collapse folders,
-  a node's edges with file:line, cycles highlighted, filter by rank, edges new since the last
-  commit in red
-- dupes-dead: token based duplicates; dead code: pub decls used nowhere or only in their own
-  file, matched by name
-- coverage: not now
-
 5 stored pointers, a performance analysis first
 - rule: rules.txt says handles over pointers, nothing measures it; dev.txt gets: data stores an
   index, never a pointer, the smallest index type the count fits (u32, u16 where it fits)

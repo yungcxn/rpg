@@ -69,7 +69,7 @@ charge: StatusCharge = .{},
 stuns: StatusStun = .{},
 
 /// a mob kind's standing against a status (its kind row)
-pub fn affinity(kind_of_mob: mob.Kind, kind: fight_status.Kind) fight_status.Affinity {
+fn affinity(kind_of_mob: mob.Kind, kind: fight_status.Kind) fight_status.Affinity {
     return mob_kind.table.get(kind_of_mob).resist.get(kind);
 }
 

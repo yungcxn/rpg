@@ -145,6 +145,19 @@ pub fn start_of(beats: []const Beat, index: usize) u32 {
     return ticks_of(beats[0..index]);
 }
 
+/// a strip per facing from a template and the tile spots of down, up and right: left mirrors
+/// right
+pub fn facings(template: Strip, places: [3][2]u8) Strips {
+    var out: Strips = undefined;
+    for (std.enums.values(Dir)) |dir| {
+        const place = places[@min(@backingInt(dir), @backingInt(Dir.right))];
+        var strip = template;
+        strip.tx, strip.ty = place;
+        out.set(dir, mirrored(strip, dir));
+    }
+    return out;
+}
+
 /// the strip as drawn facing `dir`: left is the right one mirrored
 pub fn mirrored(s: Strip, dir: Dir) Strip {
     var out = s;
@@ -163,6 +176,17 @@ pub fn cell(s: Strip, at: u32) u32 {
     return @bitCast(
         shader_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
     );
+}
+
+test "facings: down, up and right at their spots, left the right one mirrored" {
+    const template: Strip = .{ .tx = 0, .ty = 0, .frames = 4, .w = 2 };
+    const strips = facings(template, .{ .{ 1, 2 }, .{ 3, 4 }, .{ 5, 6 } });
+    const t = std.testing;
+    try t.expectEqual(Strip{ .tx = 1, .ty = 2, .frames = 4, .w = 2 }, strips.get(.down));
+    try t.expectEqual(Strip{ .tx = 3, .ty = 4, .frames = 4, .w = 2 }, strips.get(.up));
+    try t.expectEqual(Strip{ .tx = 5, .ty = 6, .frames = 4, .w = 2 }, strips.get(.right));
+    const left: Strip = .{ .tx = 5, .ty = 6, .frames = 4, .w = 2, .flip = true };
+    try t.expectEqual(left, strips.get(.left));
 }
 
 test "countdown frame: the first at the start, the last as it runs out and once it is over" {

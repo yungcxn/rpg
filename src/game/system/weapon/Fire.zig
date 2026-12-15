@@ -16,8 +16,6 @@ const EntityDummy = @import("../../entity/Dummy.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const overworld = @import("../../overworld.zig");
 const entity_mob = @import("../../entity/mob.zig");
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Fire = @This();
@@ -44,17 +42,6 @@ on: bool = false,
 turn: u16 = 0,
 caught: [entity_mob.max]u32 = @splat(0),
 dummy_caught: u32 = 0,
-
-pub fn blade(_: *Fire, _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *Fire, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Fire, _: Context, _: Blow) void {}
-pub fn landed(_: *Fire, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Fire, _: Context) void {}
-pub fn reset(_: *Fire, _: Context) void {}
 
 /// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
 pub fn twin(scene: Scene) void {

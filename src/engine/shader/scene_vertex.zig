@@ -7,28 +7,6 @@ const anim = @import("engine:shader/anim.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
 
-const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
-    .name = "sprites",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
-});
-
-const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
-    .name = "uv",
-    .decoration = .{ .location = 0 },
-});
-const org_out = @extern(*addrspace(.output) u32, .{
-    .name = "org",
-    .decoration = .{ .location = 1 },
-});
-const quad_out = @extern(*addrspace(.output) u32, .{
-    .name = "quad",
-    .decoration = .{ .location = 2 },
-});
-// world position of the quad's top left art pixel corner (0 for the map), exact per quad
-const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
-    .name = "origin",
-    .decoration = .{ .location = 3 },
-});
 // the tint varying: the solid tint in its low 4 bits, the status tint (Cell.tint) above them
 const tint_out = @extern(*addrspace(.output) u32, .{
     .name = "tint",
@@ -50,7 +28,7 @@ export fn main() callconv(.spirv_vertex) void {
     var tint: u32 = 0;
 
     if (inst > 0) {
-        const s = sprites.items[inst - 1];
+        const s = sprite.buffer.items[inst - 1];
         const shape = sprite.shape(s);
         org = anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
         const screen = layout.get(layout.Size, "screen", s.size) != 0;
@@ -78,9 +56,9 @@ export fn main() callconv(.spirv_vertex) void {
         0.0,
         1.0,
     };
-    uv_out.* = uv;
-    origin_out.* = origin;
-    org_out.* = org;
-    quad_out.* = quad;
+    sprite.uv_out.* = uv;
+    sprite.origin_out.* = origin;
+    sprite.org_out.* = org;
+    sprite.quad_out.* = quad;
     tint_out.* = tint;
 }

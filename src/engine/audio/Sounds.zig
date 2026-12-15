@@ -22,7 +22,7 @@ pub fn Sounds(comptime Sound: type) type {
         len: u8 = 0,
 
         /// the entries in sound enum order, so a tick plays the same whatever order fired them
-        pub const Iterator = struct {
+        const Iterator = struct {
             order: [max]Entry = undefined,
             n: u8 = 0,
             at: u8 = 0,

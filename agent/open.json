@@ -369,16 +369,32 @@
         },
         {
           "id": "import-graph",
-          "title": "tool: import graph in agent/pages: folders collapse, file:line edges, cycles, new in red",
-          "state": "ready"
+          "title": "tool: import graph page agent/web/graph.html: folders, file:line, cycles, new in red",
+          "state": "done",
+          "notes": [
+            "layer --graph writes agent/scratch/graph.json; the page reads it through the board"
+          ]
         },
         {
           "id": "dupes-dead",
           "title": "tool: token based duplicates, dead pub decls (used nowhere or only in their own file)",
-          "state": "ready",
+          "state": "done"
+        },
+        {
+          "id": "dead-cut",
+          "title": "cut what dead.zig finds: 12 decls used nowhere, pub off 247 only their own file uses",
+          "state": "done",
           "notes": [
-            "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places",
-            "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere",
+            "each checked (reflection: @hasDecl, @field by name); goldens equal; then a gate line",
+            "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere"
+          ]
+        },
+        {
+          "id": "dupes-cut",
+          "title": "fold what dupes.zig finds: dev Control, listen clips, weapon systems, shader pairs",
+          "state": "done",
+          "notes": [
+            "also: blade spec heads, form systems, mob art; overworld.camera(...) in ~15 places",
             "tool/art Grid.seg is engine Bresenham.zig again (libs.art is built before engine)"
           ]
         },

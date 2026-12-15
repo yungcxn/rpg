@@ -60,13 +60,12 @@ pub fn lights(out: []engine_shader_layout.Light, count: u32, cam: [2]f32, view: 
 
 test "stress sprites go before the hud, stress lights fill up to the cap" {
     const Game = @import("../Game.zig");
-    const overworld = @import("../overworld.zig");
     const view_scene = @import("../view/scene.zig");
     const view_camera = @import("../view/camera.zig");
     const view_world_light = @import("../view/world/light.zig");
     const game = Game.init();
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
+    const cam = view_camera.corner(&game.player, .{}, view);
     var sprite_buf: [2048]engine_shader_layout.Sprite = undefined;
     var load_buf: [100]engine_shader_layout.Sprite = undefined;
     const plain = view_scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, &.{}).len;

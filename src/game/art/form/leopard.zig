@@ -29,26 +29,12 @@ fn first_cell(part: Part) u8 {
     unreachable;
 }
 
-pub const facing_cells = first_cell(.hurt_flash) + 1;
-
 fn body(part: Part) EngineSheetStrip.Strips {
-    var out: EngineSheetStrip.Strips = undefined;
-    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
-        const row: u8 = switch (d) {
-            .down => 0,
-            .up => 1,
-            .right, .left => 2,
-        };
-        out.set(d, .{
-            .tx = band_col + first_cell(part) * cell,
-            .ty = band_row + row * cell,
-            .frames = frames_of(part),
-            .flip = d == .left,
-            .w = cell,
-            .h = cell,
-        });
-    }
-    return out;
+    const tx = band_col + first_cell(part) * cell;
+    return EngineSheetStrip.facings(
+        .{ .tx = 0, .ty = 0, .frames = frames_of(part), .w = cell, .h = cell },
+        .{ .{ tx, band_row }, .{ tx, band_row + cell }, .{ tx, band_row + 2 * cell } },
+    );
 }
 
 // the roll on all fours, two bounds: gather, the first bound, down on the paws, the second

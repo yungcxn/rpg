@@ -9,7 +9,7 @@ hit: recipe.Id,
 clink: ?recipe.Id = null,
 motions: Motions = .{},
 
-pub const Motions = struct {
+const Motions = struct {
     back: ?recipe.Id = null,
     chop: ?recipe.Id = null,
     thrust: ?recipe.Id = null,

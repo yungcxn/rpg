@@ -18,7 +18,8 @@ fn pair(comptime name: []const u8, comptime base: Clip, comptime sound: sim.reci
     return .{ off, on };
 }
 
-const clips = pair("leaves", .{ .name = "", .human = true, .script = windy_forest }, .leaf_land) ++
+pub const clips =
+    pair("leaves", .{ .name = "", .human = true, .script = windy_forest }, .leaf_land) ++
     pair("drips", .{ .name = "", .human = true, .script = rain_crowns }, .drop_land) ++
     pair("drops", .{
         .name = "",
@@ -33,6 +34,4 @@ const clips = pair("leaves", .{ .name = "", .human = true, .script = windy_fores
         .script = hits,
     }, .spark_land);
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "touch", &clips);
-}
+pub const prefix = "touch";

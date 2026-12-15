@@ -270,7 +270,7 @@ test "props just outside the view stay in the list for their sun shadows" {
     game.teleport(56, 24);
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     var off_screen: usize = 0;
     for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
         if (@as(engine_shader_layout.Size, @bitCast(sprite.size)).screen) continue;
@@ -313,7 +313,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     game.weather_forced = .{};
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const order = try expect_flat_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
@@ -334,7 +334,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     game.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     const flats = (try expect_flat_first(list)).flats;
     const wire: engine_shader_layout.Cell = @bitCast(fx_particle.shape_cell(.dot, .snow, false));
@@ -358,7 +358,7 @@ test "particles draw with the world, keyed by their ground y, inside the view" {
     try std.testing.expect(game.parts.n > 0);
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     var drawn: usize = 0;
     for (sprites(&buf, &game, .{}, cam, view, &.{}, &.{})) |sprite| {
         const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
@@ -387,7 +387,7 @@ pub fn frame_cam(
     look: View,
     view: [2]f32,
 ) [2]f32 {
-    const still = overworld.camera(camera.focus(the_player, look), view);
+    const still = camera.corner(the_player, look, view);
     const jolt = shake(juice);
     return .{ still[0] + jolt[0], still[1] + jolt[1] };
 }

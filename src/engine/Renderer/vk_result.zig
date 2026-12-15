@@ -60,7 +60,7 @@ pub const Error = error{
     Unhandled,
 };
 
-pub fn result_of(result: c.VkResult) Error!Result {
+fn result_of(result: c.VkResult) Error!Result {
     return switch (result) {
         c.VK_SUCCESS => .Success,
         c.VK_NOT_READY => .NotReady,

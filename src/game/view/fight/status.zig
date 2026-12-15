@@ -26,7 +26,7 @@ pub const cells = struct {
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
-pub const first_dx = 2 * fatigue.gap_px;
+const first_dx = 2 * fatigue.gap_px;
 pub const gap_px = 5;
 
 fn cell_of(kind: fight_status.Kind) ?u32 {
@@ -56,7 +56,7 @@ fn tint_of(kind: fight_status.Kind) palette.Tint {
 }
 
 // a mob under several tinting statuses shows each in turn, this many ticks a tint
-pub const tint_ticks = 30;
+const tint_ticks = 30;
 
 /// mob i's status tint: its statuses' tints in turn, none without one
 pub fn tint(statuses: *const EntityStatus, tick: u32, i: usize) palette.Tint {

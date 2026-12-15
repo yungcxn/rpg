@@ -11,7 +11,7 @@ pub fn mouth(mobs: *const Mobs, i: usize, decoy: kind.Decoy) @Vector(2, f32) {
     return .{ mid[0] + mobs.face[i][0] * out, mid[1] + mobs.face[i][1] * out };
 }
 
-pub fn in_mouth(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
+fn in_mouth(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
     const decoy = mobs.row(i).decoy orelse return false;
     if (!mobs.alive(i) or mobs.state[i] != .windup) return false;
     return engine_vecmath.distance(at, mouth(mobs, i, decoy)) < decoy.mouth_px;

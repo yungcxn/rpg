@@ -31,7 +31,7 @@ const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
 const spread_256: Lanes = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
 // a cloud holds still under this much wind (px a tick, `engine_particles.blown`): the calm day's
 // breeze barely stirs it, a gust or a windy spell carries it
-pub const hold_px = 0.1;
+const hold_px = 0.1;
 const share_most = 255;
 
 // at or over these densities a body counts as in the cloud
@@ -196,7 +196,7 @@ pub fn half(x: Lanes, bits: u32) Lanes {
 }
 
 // the wind's carry at a tile as a share of the tile a step, in 256ths: none under `hold_px`
-pub fn carry_of(blown: f32) u16 {
+fn carry_of(blown: f32) u16 {
     const speed = @max(0, -blown - hold_px);
     const part = speed * engine_shader_wind.wind_ticks / engine_shader_layout.tile_px * 256;
     return @intFromFloat(@min(part, share_most));

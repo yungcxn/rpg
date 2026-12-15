@@ -6,6 +6,7 @@ const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const runner = @import("runner");
+const Clip = @import("listen/Clip.zig");
 const wav = @import("listen/wav.zig");
 const sim = @import("sim");
 
@@ -126,7 +127,11 @@ pub fn main(init: std.process.Init) !void {
         });
     }
     try out.writeFile(io, .{ .sub_path = "parts.txt", .data = parts.written() });
-    inline for (clip_files) |clips| try clips.write(gpa, io, out, &lines.writer);
+    inline for (clip_files) |file| {
+        if (@hasDecl(file, "clips")) {
+            try Clip.write_clips(gpa, io, out, &lines.writer, file.prefix, &file.clips);
+        } else try file.write(gpa, io, out, &lines.writer);
+    }
     try out.writeFile(io, .{ .sub_path = "lufs.txt", .data = lines.written() });
     std.debug.print("listen: {d} clips in {s}\n", .{ names.items.len, out_path });
 }

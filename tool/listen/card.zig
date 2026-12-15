@@ -11,11 +11,9 @@ const hedge = "kind 0 crab 250\nmob 0 recover 40\nlevel hedgecutter 3\n" ++ taps
 // Bridgebreaker breaks a braced banger: the long collapse
 const collapse = "weapon bridgebreaker\nstep 2\nkind 0 banger\nmob 0 brace 600\n" ++
     "level bridgebreaker 3\ntap heavy\nstep 150\n";
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     .{ .name = "hedge", .human = true, .at = .{ .mob = 16 }, .script = hedge },
     .{ .name = "collapse", .human = true, .at = .{ .mob = 26 }, .script = collapse },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "cards", &clips);
-}
+pub const prefix = "cards";

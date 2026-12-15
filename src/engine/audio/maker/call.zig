@@ -46,7 +46,7 @@ pub const Note = struct {
     level: u8 = 255,
 };
 
-pub const Phrase = struct {
+const Phrase = struct {
     notes: []const Note,
     // played a drawn number of times in a row, then `rest` ms of silence
     times: [2]u8 = .{ 1, 1 },

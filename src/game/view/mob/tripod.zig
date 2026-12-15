@@ -156,7 +156,7 @@ fn pan(tick: u32, i: usize) EngineSheetStrip.Dir {
     return @fromBackingInt(@as(u2, @truncate(tick / pan_ticks + i)));
 }
 
-pub const Beamed = struct { usize, f32 };
+const Beamed = struct { usize, f32 };
 pub fn beam_sprites(
     out: []engine_shader_layout.Sprite,
     mobs: *const EntityMobs,

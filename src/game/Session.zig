@@ -124,7 +124,7 @@ fn live(self: *Session) Live {
     };
 }
 
-pub fn dump_size() usize {
+fn dump_size() usize {
     return engine_dump.size(Live);
 }
 
@@ -194,7 +194,7 @@ fn due_ticks(self: *Session, elapsed: f64, windowless: bool) u32 {
 
 fn remote_view(self: *const Session, view: [2]f32) sim.DevControl.View {
     return .{
-        .cam = sim.overworld.camera(sim.view_camera.focus(&self.game.player, self.look), view),
+        .cam = sim.view_camera.corner(&self.game.player, self.look, view),
         .size = view,
     };
 }

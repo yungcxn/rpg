@@ -19,7 +19,7 @@ const hand = std.enums.EnumArray(EngineSheetStrip.Dir, @Vector(2, f32)).init(.{
 
 pub const flame_at = @Vector(2, f32){ 3, 4 };
 
-pub const Flame = struct { at: @Vector(2, f32), foot: f32 };
+const Flame = struct { at: @Vector(2, f32), foot: f32 };
 
 pub fn flame(player: *const Player, inventory: *const PlayerInventory) ?Flame {
     const lamp = held(player, inventory, player_look.sprite(player)) orelse return null;

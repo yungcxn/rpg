@@ -17,7 +17,7 @@ pub const Result = struct {
     same_size: bool,
 };
 
-pub fn compare(
+fn compare(
     want_rgba: []const u8,
     want_size: [2]u32,
     bgra: []const u8,
@@ -42,7 +42,7 @@ pub fn compare(
 }
 
 // the frame as opaque rgba (what a golden file holds)
-pub fn to_rgba(bgra: []const u8, out: []u8) void {
+fn to_rgba(bgra: []const u8, out: []u8) void {
     var byte: usize = 0;
     while (byte + bytes_per_pixel <= bgra.len) : (byte += bytes_per_pixel) {
         out[byte..][0..4].* = .{ bgra[byte + 2], bgra[byte + 1], bgra[byte], opaque_alpha };

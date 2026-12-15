@@ -3,7 +3,7 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const Dummy = @This();
 
-pub const wobble_ticks = 18;
+const wobble_ticks = 18;
 pub const hit_at = @Vector(2, f32){ 8, 14 };
 pub const foot_dy = 2 * engine_shader_layout.tile_px - 1;
 /// its solid foot tile's offset from where it stands (the head tile over it is free)

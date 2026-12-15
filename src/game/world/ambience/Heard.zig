@@ -23,7 +23,7 @@ pub fn add(self: *Heard, sound: recipe.Id, gain: u8, pan: i8) void {
     self.add_pitched(sound, gain, pan, 0);
 }
 
-pub fn add_pitched(self: *Heard, sound: recipe.Id, gain: u8, pan: i8, pitch: i32) void {
+fn add_pitched(self: *Heard, sound: recipe.Id, gain: u8, pan: i8, pitch: i32) void {
     const bits = EngineRng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
     const pitch_off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
@@ -65,8 +65,8 @@ pub fn call_from(
 pub const near_loud = 150;
 pub const far_quiet = 65;
 pub const pitch_jitter = 6;
-pub const gain_jitter = 0.25;
-pub const calls_per_tick_most = 4;
+const gain_jitter = 0.25;
+const calls_per_tick_most = 4;
 
 pub const Calls = struct {
     items: [calls_per_tick_most]engine_audio_maker_call.Event = undefined,

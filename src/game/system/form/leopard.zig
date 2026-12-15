@@ -1,9 +1,6 @@
 //! the leopard on the world: a thump and dust where a bound lands and pushes
 
 const Scene = @import("../Scene.zig");
-const Player = @import("../../Player.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const recipe = @import("recipe");
 const player_bound = @import("../../player/bound.zig");
 const fx_particle = @import("../fx/particle.zig");
 
@@ -32,12 +29,4 @@ pub fn step(scene: Scene, _: bool) void {
             3,
         );
     }
-}
-
-pub fn hold(_: Scene) void {}
-pub fn release_sound(_: fight_combat.Weapon, _: fight_combat.Move) ?recipe.Id {
-    return null;
-}
-pub fn own_change(_: *const Player) bool {
-    return false;
 }

@@ -27,7 +27,7 @@ const delay_glide: f32 = 4.0 / @as(f32, synth.block_frames);
 const room_glide_s = 1.0;
 
 pub const full = 255;
-pub const ambience_lu = 5.0;
+const ambience_lu = 5.0;
 const ambience_gain: f32 = @exp(ambience_lu * @log(10.0) / 20.0);
 // playback speed in 1/`pitch_unit` steps: `pitch` p plays at (pitch_unit + p) / pitch_unit
 pub const pitch_unit = 256;

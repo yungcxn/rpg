@@ -18,8 +18,6 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const fight_weapon_boulderhead = @import("../../fight/weapon/boulderhead.zig");
 const fx_particle_kind = @import("../../fx/particle/kind.zig");
 
-const Bite = @import("Bite.zig");
-const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 const Boulderhead = @This();
@@ -27,7 +25,7 @@ const Boulderhead = @This();
 /// the earthquake drop's crack running ahead from just short of the stone along `way`: px its
 /// front has run, the blow its spikes topple with, what they have struck already, the level's
 /// look and the ticks the last spikes still rise after the run ends
-pub const Crack = struct {
+const Crack = struct {
     at: @Vector(2, f32),
     way: @Vector(2, f32),
     run: f32 = 0,
@@ -104,16 +102,6 @@ pub const Roll = struct {
 crack: ?Crack = null,
 roll: ?Roll = null,
 spikes: @import("engine:data/Pool.zig").Pool(Spike, max_spikes) = .{},
-
-pub fn blade(_: *Boulderhead, _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *Boulderhead, _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn cut(_: *Boulderhead, _: Context, _: Blow) void {}
-pub fn landed(_: *Boulderhead, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Boulderhead, _: Context) void {}
 
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the

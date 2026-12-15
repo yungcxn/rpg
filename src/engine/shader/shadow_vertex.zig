@@ -8,33 +8,13 @@ const sun = @import("engine:shader/sun.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
 
-const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
-    .name = "sprites",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_sprites } },
-});
-const uv_out = @extern(*addrspace(.output) @Vector(2, f32), .{
-    .name = "uv",
-    .decoration = .{ .location = 0 },
-});
-const org_out = @extern(*addrspace(.output) u32, .{
-    .name = "org",
-    .decoration = .{ .location = 1 },
-});
-const quad_out = @extern(*addrspace(.output) u32, .{
-    .name = "quad",
-    .decoration = .{ .location = 2 },
-});
-const origin_out = @extern(*addrspace(.output) @Vector(2, f32), .{
-    .name = "origin",
-    .decoration = .{ .location = 3 },
-});
 const feet_out = @extern(*addrspace(.output) f32, .{
     .name = "feet",
     .decoration = .{ .location = 4 },
 });
 
 export fn main() callconv(.spirv_vertex) void {
-    const s = sprites.items[spv.instance_index - 1];
+    const s = sprite.buffer.items[spv.instance_index - 1];
     const at_corner = sprite.corner(spv.vertex_index);
     const cx = at_corner[0];
     const cy = at_corner[1];
@@ -84,13 +64,13 @@ export fn main() callconv(.spirv_vertex) void {
         0.0,
         1.0,
     };
-    uv_out.* = if (block) block_uv else uv;
-    origin_out.* = .{ s.x, s.y };
+    sprite.uv_out.* = if (block) block_uv else uv;
+    sprite.origin_out.* = .{ s.x, s.y };
     feet_out.* = feet[1];
-    org_out.* = if (block)
+    sprite.org_out.* = if (block)
         s.cell
     else
         anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
-    quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
+    sprite.quad_out.* = sprite.quad_of(s, shape.w, shape.h) |
         layout.put(layout.Quad, "block", @intFromBool(block));
 }

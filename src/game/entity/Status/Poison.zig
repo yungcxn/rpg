@@ -6,7 +6,7 @@ const fight_hp = @import("../../fight/hp.zig");
 const Poison = @This();
 
 pub const px = 48;
-pub const drained_hp = fight_hp.half_heart;
+const drained_hp = fight_hp.half_heart;
 
 // where each carrier stood last tick, and the poisoned px times stacks not yet drained; a
 // carrier freshly poisoned is unplaced until its next drain notes where it stands

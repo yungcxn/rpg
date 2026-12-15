@@ -12,15 +12,15 @@ const Heard = @import("Heard.zig");
 const Where = @import("Where.zig");
 const hour = @import("hour.zig");
 
-pub const gust_full = 2.0;
+const gust_full = 2.0;
 pub const whistle_from = 0.9;
 pub const calm_blow = 0.25;
-pub const rustle_full = 1.5;
-pub const tip_swell = 1.5;
-pub const tip_drive = 0.6;
+const rustle_full = 1.5;
+const tip_swell = 1.5;
+const tip_drive = 0.6;
 pub const cricket_epoch = 90 * engine_shader_layout.ticks_per_second;
-pub const cricket_salt = 60;
-pub const cricket_near = 0.35;
+const cricket_salt = 60;
+const cricket_near = 0.35;
 pub const quiet_in_rain = 0.3;
 
 pub const Bed = enum {
@@ -115,34 +115,34 @@ pub const beds = std.enums.EnumArray(Bed, EngineAudioMixer.Bed).init(.{
     .cricket_d = cricket(4950, 4, 19, 35, -8, 15),
     .cricket_e = cricket(5100, 3, 20, 33, 22, 16),
 });
-pub const water_bed_heard = 7;
-pub const cliff_heard = 6;
-pub const hum_heard = 5;
+const water_bed_heard = 7;
+const cliff_heard = 6;
+const hum_heard = 5;
 
 pub const meadow_room: EngineAudioMixer.Room = .{};
-pub const forest_room: EngineAudioMixer.Room = .{
+const forest_room: EngineAudioMixer.Room = .{
     .delay_ms = 45,
     .feedback = 0.3,
     .wet = 0.25,
     .damp = 0.75,
 };
-pub const cliff_room: EngineAudioMixer.Room = .{
+const cliff_room: EngineAudioMixer.Room = .{
     .delay_ms = 150,
     .feedback = 0.3,
     .wet = 0.35,
     .damp = 0.45,
 };
-pub const relic_room: EngineAudioMixer.Room = .{
+const relic_room: EngineAudioMixer.Room = .{
     .delay_ms = 190,
     .feedback = 0.5,
     .wet = 0.35,
     .damp = 0.25,
 };
-pub const forest_room_heard = 5;
-pub const cliff_room_heard = 4;
-pub const relic_room_heard = 4;
+const forest_room_heard = 5;
+const cliff_room_heard = 4;
+const relic_room_heard = 4;
 
-pub fn nightness(day_hour: f32) f32 {
+fn nightness(day_hour: f32) f32 {
     if (day_hour >= hour.dark_from or day_hour < hour.dark_to) return 1;
     if (day_hour >= hour.dusk_fade_from) {
         return (day_hour - hour.dusk_fade_from) / hour.dusk_fade_hours;

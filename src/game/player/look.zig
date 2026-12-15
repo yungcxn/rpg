@@ -49,7 +49,7 @@ pub fn shown_dir(player: *const Player) EngineSheetStrip.Dir {
     return clockwise[(from + quarters) % 4];
 }
 
-pub fn attack_body(player: *const Player) EngineSheetStrip.Strips {
+fn attack_body(player: *const Player) EngineSheetStrip.Strips {
     const own = player.shape().cells(player.scariness).bodies.get(player.spec().motion);
     return own orelse pose(player).body;
 }

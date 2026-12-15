@@ -20,7 +20,7 @@ pub const Cells = struct {
 };
 
 // what a dash leaves behind: afterimages of the body (the landing ring: system/form/cyborg.zig)
-pub const Trail = struct { images: u8 = 0 };
+const Trail = struct { images: u8 = 0 };
 
 weapon: ?fight_combat.Weapon,
 armed: bool = true,

@@ -155,7 +155,7 @@ pub fn wander(
     step_toward(mobs, i, goal, patrol_speed, solid);
 }
 
-pub fn stalk(
+fn stalk(
     mobs: *Mobs,
     comptime row: kind.KindRow,
     beam: kind.Beam,
@@ -277,7 +277,7 @@ pub fn plant(mobs: *Mobs, i: usize, beam: kind.Beam, to: @Vector(2, f32)) mob.Ev
     return .plant;
 }
 
-pub fn go_fold(mobs: *Mobs, i: usize, solid: *const world_grid.Tiles.Solid) ?mob.Event {
+fn go_fold(mobs: *Mobs, i: usize, solid: *const world_grid.Tiles.Solid) ?mob.Event {
     if (engine_vecmath.distance(mobs.pos[i], mobs.home[i]) > patrol_speed) {
         step_toward(mobs, i, mobs.home[i], patrol_speed, solid);
         return null;
@@ -365,7 +365,7 @@ pub fn circle(
     mobs.move(i, engine_vecmath.scale(heading, @min(speed, left)), solid);
 }
 
-pub fn lie(
+fn lie(
     mobs: *Mobs,
     i: usize,
     bed: @Vector(2, f32),
@@ -375,7 +375,7 @@ pub fn lie(
     if (!mobs.walked[i] and mobs.row(i).herd == .leader) mobs.face[i] = Herd.watch;
 }
 
-pub fn step_toward(
+fn step_toward(
     mobs: *Mobs,
     i: usize,
     goal: @Vector(2, f32),

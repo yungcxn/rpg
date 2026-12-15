@@ -20,7 +20,7 @@ pub const Branch = struct {
 
 pub const max_per_move = 4;
 // a late press needs this many ticks of the move left to land in
-pub const min_window = 4;
+const min_window = 4;
 
 pub const List = struct {
     items: [max_per_move]Branch = undefined,

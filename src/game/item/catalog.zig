@@ -12,7 +12,7 @@ pub const Kind = enum { key, consumable };
 
 // where a key item is used: the left hand's quickslots (lantern, rings), the right hand's
 // cycle (scrolls beside the blades), or neither
-pub const Hand = enum { none, left, right };
+const Hand = enum { none, left, right };
 
 // a ring worn in the active left quickslot: the skill tree branch it opens and the form it allows
 // (none: the form does not exist in play yet, the morph key says so)
@@ -21,7 +21,7 @@ pub const Ring = struct { form: fight_form.Id };
 pub const Light = struct { radius: f32, color: u32 };
 
 // what a consumable held in a left quickslot does when used (system/world/use.zig)
-pub const Effect = enum { none, flare, mend, bait };
+const Effect = enum { none, flare, mend, bait };
 
 // the name and about are each language's (ui/text.zig)
 pub const Info = struct {

@@ -35,7 +35,7 @@ pub const Kind = enum(u8) {
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
-pub const Inflict = struct { kind: fight_status.Kind, ticks: u16, max: u3 };
+const Inflict = struct { kind: fight_status.Kind, ticks: u16, max: u3 };
 
 pub const Spec = struct {
     // px a tick over its life

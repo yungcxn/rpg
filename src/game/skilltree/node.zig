@@ -21,7 +21,7 @@ pub const Track = enum(u4) {
 
 pub const Needs = union(enum) { none, any_form, tool: Tool };
 
-pub const Unlock = union(enum) {
+const Unlock = union(enum) {
     rule,
     class_rule,
     class_art,

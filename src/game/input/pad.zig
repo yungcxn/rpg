@@ -32,7 +32,7 @@ const button_of = blk: {
 
 pub const Context = enum { world, bag, menu, skilltree, cards };
 
-pub const Binds = std.enums.EnumArray(control.Action, []const Control);
+const Binds = std.enums.EnumArray(control.Action, []const Control);
 
 const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .up = &.{.stick},
@@ -146,7 +146,7 @@ const dir_off = 0.34;
 pub const run_ticks = 20;
 pub const roll_ticks = 16;
 
-pub const Device = enum { keys, pad };
+const Device = enum { keys, pad };
 
 pub const Reader = struct {
     stick: control.Actions = .empty,
@@ -241,9 +241,9 @@ pub const Reader = struct {
     }
 };
 
-pub const Tap = enum { none, roll, run, back };
+const Tap = enum { none, roll, run, back };
 
-pub fn Circle(comptime hold: u16, comptime pulse: u16) type {
+fn Circle(comptime hold: u16, comptime pulse: u16) type {
     return struct {
         state: State = .{ .up = 0 },
 

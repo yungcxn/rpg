@@ -146,7 +146,14 @@ pub fn command(self: *Control, line: []const u8, game: *Game, view: View, buf: [
     var args = std.mem.tokenizeScalar(u8, line, ' ');
     const name = args.next() orelse return "err empty";
     for (commands) |entry| {
-        if (eql(entry.name, name)) return entry.run(self, name, &args, game, view, buf);
+        if (eql(entry.name, name)) return entry.run(.{
+            .control = self,
+            .name = name,
+            .args = &args,
+            .game = game,
+            .view = view,
+            .buf = buf,
+        });
     }
     return fmt(buf, "err unknown command {s}; {s}", .{ name, help });
 }
@@ -585,8 +592,17 @@ test "every tap queue state is walked: presses never lost, never two in a row on
     }
 }
 
-pub const Args = std.mem.TokenIterator(u8, .scalar);
-const Handler = *const fn (*Control, []const u8, *Args, *Game, View, []u8) ?[]const u8;
+const Args = std.mem.TokenIterator(u8, .scalar);
+/// what a command runs on: the control, its name, its words, the game, the view, a reply buffer
+pub const Call = struct {
+    control: *Control,
+    name: []const u8,
+    args: *Args,
+    game: *Game,
+    view: View,
+    buf: []u8,
+};
+const Handler = *const fn (Call) ?[]const u8;
 
 /// a ctl command: its name, its usage line, whether it changes the sim (a recording keeps those)
 pub const Command = struct {

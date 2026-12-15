@@ -34,7 +34,7 @@ pub fn origin(view: [2]f32) [2]f32 {
     };
 }
 
-pub fn pocket_pos(at: [2]f32, pocket: usize) [2]f32 {
+fn pocket_pos(at: [2]f32, pocket: usize) [2]f32 {
     const column: f32 = @floatFromInt(pocket % UiCardsMenu.cols);
     const row: f32 = @floatFromInt(pocket / UiCardsMenu.cols);
     return .{
@@ -43,7 +43,7 @@ pub fn pocket_pos(at: [2]f32, pocket: usize) [2]f32 {
     };
 }
 
-pub fn slot_pos(at: [2]f32, slot: usize) [2]f32 {
+fn slot_pos(at: [2]f32, slot: usize) [2]f32 {
     return .{
         at[0] + art_menu_card_row.belt_at[0] + art_menu_card_row.belt_pitch * @as(
             f32,
@@ -53,7 +53,7 @@ pub fn slot_pos(at: [2]f32, slot: usize) [2]f32 {
     };
 }
 
-pub fn note_line(note: UiCardsMenu.Note) []const u8 {
+fn note_line(note: UiCardsMenu.Note) []const u8 {
     return switch (note) {
         .not_here => ui_text.lang.binder.not_here,
         .gold_taken => ui_text.lang.binder.gold_taken,

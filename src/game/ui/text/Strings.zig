@@ -23,12 +23,12 @@ replies: std.EnumArray(EntityOnlooker.Person, std.EnumArray(fight_form.Id, ?Said
 controls: Controls,
 hints: std.EnumArray(hint.Hint, []const u8),
 
-pub const Named = struct { name: []const u8, about: []const u8 };
+const Named = struct { name: []const u8, about: []const u8 };
 
 /// a speaker's tab name and what it says: each sentence a page or more (dialogue.speech wraps)
 pub const Said = struct { who: []const u8, said: []const []const u8 };
 
-pub const Card = struct {
+const Card = struct {
     name: []const u8,
     about: []const u8,
     // a gold card's price, under its about
@@ -50,7 +50,7 @@ pub const Bag = struct {
 };
 
 /// a blade's name by its tag: a field per blade, so a missing or extra one fails
-pub const Blades = blades: {
+const Blades = blades: {
     const all = fight_class.all_blades;
     var names: [all.len][]const u8 = undefined;
     const attrs: [all.len]std.lang.Type.Struct.FieldAttributes = @splat(.{});
@@ -76,7 +76,7 @@ pub const Binder = struct {
     rule_join: []const u8,
 };
 
-pub const TreeMenu = struct {
+const TreeMenu = struct {
     branches: std.EnumArray(skilltree_node.Branch, []const u8),
     tools: std.EnumArray(skilltree_node.Tool, []const u8),
     unknown: []const u8,

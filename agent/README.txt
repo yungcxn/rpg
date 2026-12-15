@@ -118,9 +118,9 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 gates (all green before done): zig run agent/tool/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
   check: install does the same analysis) and release when compiled files changed, zig fmt
-  --check, textlint, work lint, layer, style, the tests of changed agent tools, lake build only on
-  proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors check,
-  the headless golden run and its replay when src, assets or tests changed.
+  --check, textlint, work lint, layer, style, dead, the tests of changed agent tools, lake build
+  only on proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors
+  check, the headless golden run and its replay when src, assets or tests changed.
 - every test in the full gate, gate --gpu --full (zig build test: test-quick plus test/walk.zig in
   three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
   user 2026-12-12, rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
@@ -168,6 +168,11 @@ sound/ (refsound zig run, loud zig build loud).
 - decl: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
   .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
   after the parallel steps: beside them it measured their load).
+- dead [--lower | --report]: the decls of src and tool no file names, pub ones only their own
+  file names (matched by name over every root, a name a string holds counts as reflection); a gate
+  step ratcheted per file in agent/tool/dead/allow.txt (kept spares, art walked by declarations).
+- dupes [--min 50] [--count 2] [--top 30] [--tests] [--all]: repeated token runs in src and
+  tool, the most tokens saved first (sources.zig reads the files both share).
 - release: the player release (zig build install -Ddev=false, debug: nothing inlined away)
   builds into .zig-cache/release and holds no symbol of src/game/dev/, src/engine/dev/ or the
   dump; a gate step, exit 1 with the symbols found.
@@ -189,12 +194,14 @@ sound/ (refsound zig run, loud zig build loud).
   agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
 - textlint: lines over 100 cols, markdown in agent docs (top, kb, playbooks, plans), merge
   markers, the //! line of every .zig file; exit 1 on hits.
-- layer [--lower]: src/game imports run one way by folder rank, no file in src keeps an unused
-  top level import or alias, file case; ratcheted (kb/design/code.txt, counts per file
+- layer [--lower | --graph]: src/game imports run one way by folder rank, no file in src keeps
+  an unused top level import or alias, file case; ratcheted (kb/design/code.txt, counts per file
   or folder edge in agent/tool/layer/allow.txt, only down; --lower writes them down to the hits
   left): import names by path, no Game import or *Game below Game, no shipped import of a test
   file, no import cycle between two branches (two children of one folder, x.zig and x/ one).
-  A gate step, exit 1 on any.
+  A gate step, exit 1 on any. --graph also writes agent/scratch/graph.js for the import graph
+  (agent/web/graph.html, linked on the board): rows by rank, a double click opens a folder, a
+  node's imports with file:line, cycles orange, imports HEAD lacks red.
 - style [--lower]: a self parameter of a type not its container's, an if-else value of 3+
   branches (kb/design/code.txt readability), an else in a switch over an enum (switches;
   ratcheted per file in agent/tool/style/allow.txt like layer's, Ratchet.zig); a gate step.

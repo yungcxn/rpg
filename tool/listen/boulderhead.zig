@@ -13,7 +13,7 @@ const swings = "tap attack\nstep 30\ntap attack\nstep 70\ntap heavy\nstep 40\nta
 const still = "mob 0 recover 60000\n";
 const at_rock = "hold left\nstep 40\nrelease\ntap right\nstep 3\nhold heavy\nstep 70\n" ++
     "release\nstep 80\n";
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ swings },
     .{ .name = "hits", .human = true, .at = .{ .mob = 22 }, .script = draw ++
         "kind 0 crab 250\n" ++ still ++ "tap attack\nstep 50\n" ++ still ++
@@ -30,6 +30,4 @@ const clips = [_]Clip{
     },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "boulderhead", &clips);
-}
+pub const prefix = "boulderhead";

@@ -253,7 +253,7 @@ pub fn Layout(comptime Font: type) type {
                 return self.y_at(drawn);
             }
 
-            pub fn fits_at(self: Space, x: i32, y: i32, block: []const u8, look: Look) bool {
+            fn fits_at(self: Space, x: i32, y: i32, block: []const u8, look: Look) bool {
                 const drawn = extent(block, look);
                 if (drawn.empty()) return true;
                 if (!self.across(x, drawn)) return false;
@@ -346,7 +346,7 @@ pub fn Layout(comptime Font: type) type {
                 }));
             }
 
-            pub const WrapError = error{ WordTooWide, TooManyRows };
+            const WrapError = error{ WordTooWide, TooManyRows };
 
             pub fn try_wrap(
                 comptime self: Space,
@@ -397,7 +397,7 @@ pub fn Layout(comptime Font: type) type {
             }
         };
 
-        pub const Break = enum { first, space, row, page };
+        const Break = enum { first, space, row, page };
 
         // words of known widths into rows of `limit` px a space apart, `max_rows` a page
         pub const Rows = struct {
@@ -457,7 +457,7 @@ const TestFont = struct {
         return if (glyph == 2) 2 else 4;
     }
 
-    pub fn pen_style(style: Style, _: Look) Style {
+    fn pen_style(style: Style, _: Look) Style {
         return style;
     }
 

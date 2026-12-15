@@ -24,7 +24,6 @@ pub const all_blades = listed(.blade, true);
 pub const blades: comptime_int = all_blades.len;
 /// every class the right hand can hold through the bag: the blades, then the scrolls
 pub const in_hand: comptime_int = listed(null, true).len;
-pub const blade_arms: combat.Arms = .initMany(all_blades);
 
 pub fn is_scroll(weapon: combat.Weapon) bool {
     return by_weapon.getPtrConst(weapon).kind == .scroll;

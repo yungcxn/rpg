@@ -29,7 +29,7 @@ pub fn speech(self: Talk) *const dialogue.Speech {
     };
 }
 
-pub fn full_text(self: Talk, spoken: *const dialogue.Speech) []const u8 {
+fn full_text(self: Talk, spoken: *const dialogue.Speech) []const u8 {
     return spoken.pages[self.page];
 }
 

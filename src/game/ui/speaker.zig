@@ -13,7 +13,7 @@ const engine_shader_hash = @import("engine:shader/hash.zig");
 pub const Pace = struct { letter: u8 = 2, comma: u8 = 6, stop: u8 = 12 };
 
 // which letters get a blip: each, or the first of a word
-pub const On = enum { letter, word };
+const On = enum { letter, word };
 
 pub const Row = struct {
     pace: Pace,

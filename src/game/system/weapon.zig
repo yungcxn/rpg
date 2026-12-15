@@ -10,7 +10,7 @@ const WeaponContext = @import("weapon/Context.zig");
 const WeaponBlow = @import("weapon/Blow.zig");
 const WeaponThunder = @import("weapon/Thunder.zig");
 const WeaponFire = @import("weapon/Fire.zig");
-const weapon_plain = @import("weapon/plain.zig");
+const WeaponBite = @import("weapon/Bite.zig");
 const form_wolf = @import("form/wolf.zig");
 const fx_particle = @import("fx/particle.zig");
 const world_cloud = @import("world/cloud.zig");
@@ -24,7 +24,8 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const half_tile = engine_shader_layout.tile_px / 2;
 
 // the system file of each class: its fields are its run state; its hooks blade, bite, cut,
-// landed, step, after_mobs and reset take a Context (weapon/plain.zig: the classes with none)
+// landed, step, after_mobs and reset take a Context, each one optional (q and a 2026-12-15: a
+// misspelled hook is a pub fn nothing names, the dead gate fails it)
 pub const files = std.EnumArray(fight_combat.Weapon, type).init(.{
     .hedgecutter = @import("weapon/Hedgecutter.zig"),
     .bridgebreaker = @import("weapon/bridgebreaker.zig"),
@@ -38,16 +39,40 @@ pub const files = std.EnumArray(fight_combat.Weapon, type).init(.{
     .wellchain = @import("weapon/Wellchain.zig"),
     .thunder = WeaponThunder,
     .fire = WeaponFire,
-    .claws = weapon_plain,
-    .strikes = weapon_plain,
-    .beam_blue = weapon_plain,
-    .beam_red = weapon_plain,
-    .beam_green = weapon_plain,
-    .cannon = weapon_plain,
-    .punch = weapon_plain,
+    .claws = none,
+    .strikes = none,
+    .beam_blue = none,
+    .beam_red = none,
+    .beam_green = none,
+    .cannon = none,
+    .punch = none,
 });
 
 const weapons = std.enums.values(fight_combat.Weapon);
+
+// the classes with no system of their own (the form classes)
+const none = struct {};
+
+fn has(comptime weapon: fight_combat.Weapon, comptime hook: []const u8) bool {
+    return @hasDecl(files.get(weapon), hook);
+}
+
+// the damage the held class's system makes of a blow's `base` on mob `mob` (null: the dummy)
+fn bite(
+    runs: *Runs,
+    hooks: WeaponContext,
+    weapon: fight_combat.Weapon,
+    base: u16,
+    mob: ?usize,
+    from: @Vector(2, f32),
+) WeaponBite {
+    return switch (weapon) {
+        inline else => |held| if (comptime has(held, "bite"))
+            @field(runs, @tagName(held)).bite(hooks, base, mob, from)
+        else
+            .{ .damage = base },
+    };
+}
 
 /// the run state of every class's system, one field a class named by its tag, and the bodies
 /// knocked flying
@@ -78,9 +103,14 @@ fn context(scene: Scene, runs: *Runs) WeaponContext {
 pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
     const hooks = context(scene, runs);
     var blade = scene.player.sword_box();
-    inline for (weapons) |weapon| blade = @field(runs, @tagName(weapon)).blade(hooks, blade);
+    inline for (weapons) |weapon| {
+        if (comptime !has(weapon, "blade")) continue;
+        blade = @field(runs, @tagName(weapon)).blade(hooks, blade);
+    }
     if (blade) |box| strike(scene, runs, box);
-    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).step(hooks, blade);
+    inline for (weapons) |weapon| {
+        if (comptime has(weapon, "step")) @field(runs, @tagName(weapon)).step(hooks, blade);
+    }
     return blade;
 }
 
@@ -108,9 +138,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
             .down, .up => if (scene.dummy.hits % 2 == 0) -1 else 1,
         };
         const from = scene.player.feet_middle();
-        const damage = switch (weapon) {
-            inline else => |held| @field(runs, @tagName(held)).bite(hooks, honed, null, from),
-        }.damage;
+        const damage = bite(runs, hooks, weapon, honed, null, from).damage;
         fight_hit.hit_dummy(scene, side, damage, fight_combat.weight(scene.player.move));
         const dummy = overworld.baked.dummy;
         const at = dummy + EntityDummy.hit_at;
@@ -122,18 +150,16 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     while (met.next()) |i| {
         const from = scene.player.feet_middle();
         const base = honed + fight_class.by_weapon.get(weapon).mob_bonus;
-        const bite = switch (weapon) {
-            inline else => |held| @field(runs, @tagName(held)).bite(hooks, base, i, from),
-        };
+        const bitten = bite(runs, hooks, weapon, base, i, from);
         const breaks = fight_hit.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
-        const sound = bite.sound orelse fight_hit.sounds_of(weapon).hit;
+        const sound = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
         const blow = EntityMobFatigue.blow_of(spec.motion, scene.player.move);
         const middle = scene.mobs.middle(i);
         fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const weight = fight_combat.weight(scene.player.move);
         const taken =
-            fight_hit.hit_mob_plain(scene, i, blow, weight, bite.damage, poise, from, sound);
+            fight_hit.hit_mob_plain(scene, i, blow, weight, bitten.damage, poise, from, sound);
         if (scene.player.move == .riposte) {
             const left: u16 = @intCast(spec.total() - scene.player.mode_ticks);
             scene.mobs.keep_down(i, left + fight_combat.riposte_lead);
@@ -142,12 +168,13 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         const landed_blow: WeaponBlow = .{
             .mob = i,
             .from = from,
-            .back = bite.back,
+            .back = bitten.back,
             .taken = taken,
             .breaks = breaks,
         };
         switch (weapon) {
-            inline else => |held| @field(runs, @tagName(held)).cut(hooks, landed_blow),
+            inline else => |held| if (comptime has(held, "cut"))
+                @field(runs, @tagName(held)).cut(hooks, landed_blow),
         }
         if (taken > 0) runs.knocks.struck(scene, i, spec, from);
     }
@@ -155,7 +182,8 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     if (first_landed) {
         scene.edge.landed(weapon, scene.player.move);
         switch (weapon) {
-            inline else => |held| @field(runs, @tagName(held)).landed(hooks, box),
+            inline else => |held| if (comptime has(held, "landed"))
+                @field(runs, @tagName(held)).landed(hooks, box),
         }
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
@@ -175,12 +203,18 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
 
 /// a respawn: every class's system starts over
 pub fn reset(scene: Scene, runs: *Runs) void {
-    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).reset(context(scene, runs));
+    inline for (weapons) |weapon| {
+        if (comptime has(weapon, "reset"))
+            @field(runs, @tagName(weapon)).reset(context(scene, runs));
+    }
 }
 
 /// after the mobs moved: what each class's system leaves standing in the world ages
 pub fn after_mobs(scene: Scene, runs: *Runs) void {
-    inline for (weapons) |weapon| @field(runs, @tagName(weapon)).after_mobs(context(scene, runs));
+    inline for (weapons) |weapon| {
+        if (comptime has(weapon, "after_mobs"))
+            @field(runs, @tagName(weapon)).after_mobs(context(scene, runs));
+    }
 }
 
 /// a spell cast this tick: its scroll or form plays it

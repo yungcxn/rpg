@@ -34,7 +34,7 @@ pub fn dev() Binder {
     return .{ .owned = .initMany(&.{ .slow_soul, .homesick, .haki, .hand_me_down, .field_mouse }) };
 }
 
-pub fn gold_worn(self: *const Binder, except: ?u8) bool {
+fn gold_worn(self: *const Binder, except: ?u8) bool {
     for (self.worn, 0..) |w, i| {
         if (except != null and except.? == i) continue;
         if (w) |id| if (card.info(id).gold) return true;

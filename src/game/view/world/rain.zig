@@ -123,7 +123,7 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
     var game = Game.init();
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     const count = struct {
         fn cells_in(list: []const engine_shader_layout.Sprite, cell: u32) usize {
             var found: usize = 0;

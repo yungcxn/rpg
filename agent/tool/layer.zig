@@ -2,7 +2,8 @@
 // src/game: imports at or below their rank, systems and parts never import Game nor take *Game;
 // src/game and src/engine: no import cycle through a folder at any level; src: no unused top
 // level alias, no x/x.zig, no shipped import of a test file; every root: import names by path,
-// file case; the newer rules (Kind) ratchet against allow_path (kb/design/code.txt)
+// file case; the newer rules (Kind) ratchet against allow_path (kb/design/code.txt); --graph
+// writes the data of the import graph page agent/web/graph.html
 
 const std = @import("std");
 const Ratchet = @import("Ratchet.zig");
@@ -21,8 +22,10 @@ const folder_roots = [_][]const u8{
     "src/game/audio/recipe.zig",
 };
 const allow_path = "agent/tool/layer/allow.txt";
-const usage = "usage: zig run agent/tool/layer.zig [-- --lower]\n" ++
-    "--lower: writes the allow-list counts down to the hits left (never up)\n";
+const graph_path = "agent/scratch/graph.js";
+const usage = "usage: zig run agent/tool/layer.zig [-- --lower | --graph]\n" ++
+    "--lower: writes the allow-list counts down to the hits left (never up)\n" ++
+    "--graph: writes " ++ graph_path ++ " (127.0.0.1:47320/web/graph.html draws it)\n";
 
 // kb/design/code.txt layout: a file imports only its own rank or below; the parts keep
 // one order, fight and fx first, ui last (q and a 2026-12-14, 3c)
@@ -57,6 +60,10 @@ const game_rank = 12;
 // the rules that ratchet: a count per file (per folder edge for cycle) may only drop
 const Kind = enum { name, game, @"test", cycle };
 
+// a shipped import between two files of src/game or src/engine; key: the edge it runs through
+// (null without one: inside x.zig and its x/, or from the game into the engine)
+const Link = struct { from: []const u8, line: usize, to: []const u8, key: ?[]const u8 = null };
+
 // an import between two children (files or subfolders) of the folder both sit in
 const Edge = struct {
     from: []const u8,
@@ -70,8 +77,9 @@ const Scan = struct {
     hits: std.ArrayList(Ratchet.Hit) = .empty,
     // keyed "folder from to": the cycle key without its kind
     edges: std.StringArrayHashMapUnmanaged(Edge) = .empty,
-    // the edge key and file:line: message of each import a cycle may run through
-    imports: std.ArrayList(Ratchet.Hit) = .empty,
+    links: std.ArrayList(Link) = .empty,
+    // the shipped files of src/game and src/engine, the graph's nodes
+    files: std.ArrayList([]const u8) = .empty,
 
     fn hit(scan: *Scan, kind: Kind, key: []const u8, text: []const u8) !void {
         const full_key = try std.fmt.allocPrint(scan.arena, "{t} {s}", .{ kind, key });
@@ -87,15 +95,19 @@ pub fn main(init: std.process.Init) !void {
     const out = &stdout.interface;
 
     var lower = false;
+    var graph = false;
     var args = init.minimal.args.iterate();
     _ = args.skip();
     while (args.next()) |arg| {
-        if (!std.mem.eql(u8, arg, "--lower")) {
+        if (std.mem.eql(u8, arg, "--lower")) {
+            lower = true;
+        } else if (std.mem.eql(u8, arg, "--graph")) {
+            graph = true;
+        } else {
             try out.writeAll(usage);
             try out.flush();
             std.process.exit(2);
         }
-        lower = true;
     }
 
     var scan: Scan = .{ .arena = arena };
@@ -110,6 +122,7 @@ pub fn main(init: std.process.Init) !void {
             const data = try dir.readFileAlloc(io, entry.path, arena, .unlimited);
             const path = try std.fs.path.join(arena, &.{ top, entry.path });
             hits += try imports(&scan, out, path, data);
+            if (in_graph(path) and !is_test_file(path)) try scan.files.append(arena, path);
             hits += try file_case(out, path, data);
             if (top.ptr != root.ptr) continue;
             hits += try unused(out, path, data);
@@ -117,6 +130,7 @@ pub fn main(init: std.process.Init) !void {
         }
     }
     try cycles(&scan);
+    if (graph) try write_graph(io, arena, scan);
     const ratchet = try Ratchet.load(io, arena, allow_path, "layer.zig");
     hits += try ratchet.check(arena, out, scan.hits.items, lower);
     if (lower) try ratchet.write_lowered(io, arena, scan.hits.items);
@@ -163,11 +177,8 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
             try scan.hit(.name, path, try line_text(arena, path, line_number, message));
 
         var rest = code;
-        const open = "@import(\"";
-        while (std.mem.indexOf(u8, rest, open)) |at| {
-            rest = rest[at + open.len ..];
-            const end = std.mem.indexOfScalar(u8, rest, '"') orelse break;
-            const target = try import_target(arena, dir, rest[0..end]) orelse continue;
+        while (next_import(&rest)) |name| {
+            const target = try import_target(arena, dir, name) orelse continue;
 
             if (shipped and in_game and std.mem.startsWith(u8, target, game)) {
                 const to_rank = rank_of(target[game.len..]);
@@ -192,6 +203,16 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
         }
     }
     return rank_hits;
+}
+
+// the next @import name in rest, rest moved past it
+fn next_import(rest: *[]const u8) ?[]const u8 {
+    const open = "@import(\"";
+    const at = std.mem.indexOf(u8, rest.*, open) orelse return null;
+    const name_start = rest.*[at + open.len ..];
+    const end = std.mem.indexOfScalar(u8, name_start, '"') orelse return null;
+    rest.* = name_start[end..];
+    return name_start[0..end];
 }
 
 fn line_text(
@@ -288,12 +309,21 @@ fn path_name(arena: std.mem.Allocator, importer: []const u8, target: []const u8)
     return name.items;
 }
 
-// an import inside src/game or src/engine as an edge between the two children of the deepest
-// folder holding both (a file node keeps its .zig, a folder node is bare)
+fn in_graph(path: []const u8) bool {
+    for (cycle_roots) |prefix| if (std.mem.startsWith(u8, path, prefix)) return true;
+    return false;
+}
+
+// an import inside src/game or src/engine as a link; inside one of them also an edge between
+// the two children of the deepest folder holding both (a file node keeps its .zig, a folder
+// node is bare)
 fn edge(scan: *Scan, path: []const u8, line_number: usize, target: []const u8) !void {
+    if (!in_graph(path) or !in_graph(target)) return;
+    const link = try scan.links.addOne(scan.arena);
+    link.* = .{ .from = path, .line = line_number, .to = target };
     const cycle_root = for (cycle_roots) |prefix| {
         if (std.mem.startsWith(u8, path, prefix)) break prefix;
-    } else return;
+    } else unreachable;
     if (!std.mem.startsWith(u8, target, cycle_root)) return;
 
     var shared: usize = 0;
@@ -319,13 +349,7 @@ fn edge(scan: *Scan, path: []const u8, line_number: usize, target: []const u8) !
         .to = to,
         .through_folder = from_end != null or to_end != null,
     };
-    try scan.imports.append(scan.arena, .{
-        .key = key,
-        .text = try std.fmt.allocPrint(scan.arena, "{s}:{d}: imports {s}: cycle through a " ++
-            "folder in {s} (kb/design/code.txt)", .{
-            path, line_number, target, path[0 .. shared - 1],
-        }),
-    });
+    link.key = key;
 }
 
 // x.zig and the x/ beside it are one node (kb/design/code.txt cycles: a file under x/ may
@@ -347,10 +371,78 @@ fn cycles(scan: *Scan) !void {
         const back = try reaches(scan.arena, keys, edges, folder, candidate.to, candidate.from);
         candidate.cyclic = back;
     }
-    for (scan.imports.items) |import| {
-        if (!scan.edges.get(import.key).?.cyclic) continue;
-        try scan.hit(.cycle, import.key, import.text);
+    for (scan.links.items) |link| {
+        const key = link.key orelse continue;
+        if (!scan.edges.get(key).?.cyclic) continue;
+        const folder = key[0..std.mem.indexOfScalar(u8, key, ' ').?];
+        try scan.hit(.cycle, key, try std.fmt.allocPrint(scan.arena, "{s}:{d}: imports {s}: " ++
+            "cycle through a folder in {s} (kb/design/code.txt)", .{
+            link.from, link.line, link.to, folder,
+        }));
     }
+}
+
+// the graph page's data: the files with their rank (null in the engine), every link with its
+// line, whether it runs through a cycle and whether HEAD lacks it (new since the last commit)
+fn write_graph(io: std.Io, arena: std.mem.Allocator, scan: Scan) !void {
+    const File = struct { path: []const u8, rank: ?u8 };
+    const GraphLink = struct { from: u32, to: u32, line: usize, cycle: bool, new: bool };
+    var index: std.StringHashMapUnmanaged(u32) = .empty;
+    const files = try arena.alloc(File, scan.files.items.len);
+    for (files, scan.files.items, 0..) |*file, path, i| {
+        const in_game = std.mem.startsWith(u8, path, game);
+        file.* = .{ .path = path, .rank = if (in_game) rank_of(path[game.len..]) else null };
+        try index.put(arena, path, @intCast(i));
+    }
+    const old = try head_pairs(io, arena);
+    var links: std.ArrayList(GraphLink) = .empty;
+    for (scan.links.items) |link| {
+        const cyclic = if (link.key) |key| scan.edges.get(key).?.cyclic else false;
+        try links.append(arena, .{
+            .from = index.get(link.from) orelse continue,
+            .to = index.get(link.to) orelse continue,
+            .line = link.line,
+            .cycle = cyclic,
+            .new = !old.contains(try pair(arena, link.from, link.to)),
+        });
+    }
+    const data = .{ .files = files, .links = links.items };
+    const text = try std.fmt.allocPrint(arena, "graph = {f};\n", .{std.json.fmt(data, .{})});
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = graph_path, .data = text });
+}
+
+fn pair(arena: std.mem.Allocator, from: []const u8, to: []const u8) ![]const u8 {
+    return std.mem.concat(arena, u8, &.{ from, " ", to });
+}
+
+// every importer and target pair at HEAD, test blocks too (a superset: a link it lacks is new)
+fn head_pairs(io: std.Io, arena: std.mem.Allocator) !std.StringHashMapUnmanaged(void) {
+    const grep = [_][]const u8{ "git", "grep", "-n", "-F", "@import(\"", "HEAD", "--" } ++
+        cycle_roots;
+    const result = try std.process.run(arena, io, .{ .argv = &grep });
+    if (result.term != .exited or result.term.exited != 0) return error.GitGrep;
+    return grep_pairs(arena, result.stdout);
+}
+
+// the pairs of git grep's lines, HEAD:<path>:<line>:<code>
+fn grep_pairs(arena: std.mem.Allocator, text: []const u8) !std.StringHashMapUnmanaged(void) {
+    var pairs: std.StringHashMapUnmanaged(void) = .empty;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        var fields = std.mem.splitScalar(u8, line, ':');
+        _ = fields.next();
+        const path = fields.next() orelse continue;
+        _ = fields.next();
+        const rest_of_line = fields.rest();
+        var code = rest_of_line[0 .. std.mem.indexOf(u8, rest_of_line, "//") orelse
+            rest_of_line.len];
+        const dir = std.fs.path.dirname(path) orelse "";
+        while (next_import(&code)) |name| {
+            const target = try import_target(arena, dir, name) orelse continue;
+            try pairs.put(arena, try pair(arena, path, target), {});
+        }
+    }
+    return pairs;
 }
 
 fn reaches(
@@ -591,6 +683,31 @@ test "cycles: one through a folder is hit; one folder's files, x.zig or Xs.zig w
     }))[0];
     try std.testing.expectEqual(4, count_kind(scanned, .cycle));
     try std.testing.expectEqual(0, count_kind(scanned, .name));
+}
+
+test "graph: every game and engine import is a link, HEAD's pairs mark the new ones" {
+    var state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer state.deinit();
+    const arena = state.allocator();
+    const scanned = (try test_scan(arena, &.{
+        .{ "src/game/Game.zig", "const system_lap = @import(\"system/lap.zig\");" },
+        .{ "src/game/view/mob.zig", "const engine_cull = @import(\"engine:cull.zig\");" },
+        .{ "src/game/entity/Mobs.zig", "const mob_kind = @import(\"mob/kind.zig\");" },
+        .{ "src/game/entity/mob/x.zig", "test {\n    _ = @import(\"../Mobs.zig\");\n}\n" },
+    }))[0];
+    const t = std.testing;
+    try t.expectEqual(3, scanned.links.items.len);
+    try t.expectEqualStrings("src/engine/cull.zig", scanned.links.items[1].to);
+    try t.expectEqual(null, scanned.links.items[1].key);
+    try t.expectEqual(null, scanned.links.items[2].key);
+    try t.expect(scanned.links.items[0].key != null);
+
+    const pairs = try grep_pairs(arena, "HEAD:src/game/Game.zig:3:const system_lap = " ++
+        "@import(\"system/lap.zig\"); // @import(\"x.zig\")\n" ++
+        "HEAD:src/game/view/mob.zig:7:const engine_cull = @import(\"engine:cull.zig\");\n");
+    try t.expectEqual(2, pairs.count());
+    try t.expect(pairs.contains("src/game/Game.zig src/game/system/lap.zig"));
+    try t.expect(pairs.contains("src/game/view/mob.zig src/engine/cull.zig"));
 }
 
 test "import names: the path below the folder importer and file share" {

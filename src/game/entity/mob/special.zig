@@ -8,7 +8,7 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const Mobs = @import("../Mobs.zig");
 
 pub const push_fade = 0.82;
-pub const home_margin = 6;
+const home_margin = 6;
 pub const stray_dot_ticks = 3;
 
 pub const Ring = struct { center: @Vector(2, f32), radius: f32 };
@@ -123,7 +123,7 @@ pub fn fetching(
     return .bump;
 }
 
-pub fn gap_ahead(
+fn gap_ahead(
     mobs: *const Mobs,
     i: usize,
     axis: usize,

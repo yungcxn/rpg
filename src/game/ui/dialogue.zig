@@ -7,7 +7,7 @@ const TextStrings = @import("text/Strings.zig");
 
 pub const width = 298;
 pub const rows = 3;
-pub const page_break = '\x0c';
+const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
 const entity_interactable = @import("../entity/interactable.zig");
@@ -115,7 +115,7 @@ const forbidden = [_][]const u8{
     "heaven",     "priest",    "priests", "pantheon",
 };
 
-pub fn banned(said: []const u8) ?[]const u8 {
+fn banned(said: []const u8) ?[]const u8 {
     @setEvalBranchQuota(100_000);
     var words = std.mem.tokenizeAny(u8, said, " \n*_.,!?:-'+");
     while (words.next()) |word| {

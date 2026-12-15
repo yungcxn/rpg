@@ -13,7 +13,7 @@ pub const Owned = std.EnumSet(skilltree_node.Id);
 const art_base_sheet = @import("art/base/sheet.zig");
 const fight_combat = @import("fight/combat.zig");
 const fight_hp = @import("fight/hp.zig");
-pub const world_enhancers = 105;
+const world_enhancers = 105;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * fight_hp.heart;
 pub const start_health = 3 * fight_hp.heart;
@@ -139,7 +139,7 @@ pub const twigs = blk: {
 
 /// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with
 /// its second; a weapon without a twig stays 1
-pub fn blade_level(self: *const Skilltree, class: fight_combat.Weapon) u2 {
+fn blade_level(self: *const Skilltree, class: fight_combat.Weapon) u2 {
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }

@@ -77,7 +77,7 @@ pub fn fail(comptime fmt: []const u8, args: anytype) noreturn {
     std.process.exit(1);
 }
 
-pub fn mark_relic(self: *Builder, x: i32, y: i32) void {
+fn mark_relic(self: *Builder, x: i32, y: i32) void {
     self.relic[@intCast(y)][@intCast(x)] = true;
 }
 
@@ -268,7 +268,7 @@ pub fn mushrooms(self: *Builder, x: i32, y: i32) void {
     self.flatten_last();
 }
 
-pub fn hazard_tile(self: *Builder, x: i32, y: i32) void {
+fn hazard_tile(self: *Builder, x: i32, y: i32) void {
     if (self.n_hazards == max_hazards) fail("too many hazards", .{});
     const pad = hazard_pad;
     self.hazard[self.n_hazards] = .{

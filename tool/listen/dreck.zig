@@ -13,7 +13,7 @@ const still = "mob 0 recover 60000\n";
 const landed = "tap attack\nstep 11\n" ++ still ++ "tap attack\nstep 11\n" ++ still ++
     "tap attack\nstep 11\n" ++ still ++ "hold attack\nstep 60\nrelease\nstep 40\n" ++ still ++
     "tap heavy\nstep 26\ntap heavy\nstep 70\n";
-const clips = [_]Clip{
+pub const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ "level dreck 1\n" ++ chain },
     .{ .name = "hits", .human = true, .at = .{ .mob = 14 }, .script = draw ++
         "level dreck 1\n" ++ landed },
@@ -23,6 +23,4 @@ const clips = [_]Clip{
         "mob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 70\n" },
 };
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "dreck", &clips);
-}
+pub const prefix = "dreck";

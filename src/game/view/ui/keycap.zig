@@ -14,7 +14,7 @@ const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const key_pad = 2;
 const key_rim = 2;
-pub const key_gap = 2;
+const key_gap = 2;
 
 const pad_cells = blk: {
     var out: std.enums.EnumArray(input_pad.Control, u32) = undefined;

@@ -21,7 +21,7 @@ pub fn way(builder: *Builder, x0: i32, y0: i32, x1: i32, y1: i32) void {
     }
 }
 
-pub fn road_at(builder: *const Builder, x: i32, y: i32) bool {
+fn road_at(builder: *const Builder, x: i32, y: i32) bool {
     const column: usize = @intCast(std.math.clamp(x, 0, world_grid.w - 1));
     const row: usize = @intCast(std.math.clamp(y, 0, world_grid.h - 1));
     return builder.kind[row][column] == .path;
@@ -54,7 +54,7 @@ pub fn run(builder: *const Builder, x: i32, y: i32, dx: i32, dy: i32) i32 {
     return length;
 }
 
-pub fn way_cell(builder: *const Builder, x: i32, y: i32) u32 {
+fn way_cell(builder: *const Builder, x: i32, y: i32) u32 {
     const quads = [4]art_ground.way.Quad{
         quad(builder, x, y, -1, -1),
         quad(builder, x, y, 1, -1),
@@ -108,7 +108,7 @@ pub fn is(builder: *const Builder, x: i32, y: i32, kind: Builder.Kind) bool {
     return builder.kind[@intCast(y)][@intCast(x)] == kind;
 }
 
-pub fn slice_index(has_before: bool, has_after: bool) usize {
+fn slice_index(has_before: bool, has_after: bool) usize {
     if (!has_before) return 0;
     return if (has_after) 1 else 2;
 }

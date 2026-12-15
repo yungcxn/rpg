@@ -9,7 +9,7 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const frames = art_form_leopard.frames_of(.roll);
 
 // the first tick the strip shows a frame of the roll (Player.frame: ticks * frames / roll_ticks)
-pub fn tick_of(frame: art_form_leopard.Bound) u32 {
+fn tick_of(frame: art_form_leopard.Bound) u32 {
     const f: u32 = @backingInt(frame);
     return (f * Player.roll_ticks + frames - 1) / frames;
 }
@@ -33,7 +33,7 @@ pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
 }
 
 // the facing the bound's way shows (the longer axis wins, a tie keeps the old one)
-pub fn facing_of(vel: @Vector(2, f32), current: EngineSheetStrip.Dir) EngineSheetStrip.Dir {
+fn facing_of(vel: @Vector(2, f32), current: EngineSheetStrip.Dir) EngineSheetStrip.Dir {
     const ax = @abs(vel[0]);
     const ay = @abs(vel[1]);
     if (@abs(ax - ay) < 0.001) return current;

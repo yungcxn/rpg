@@ -114,8 +114,6 @@ fn Level(comptime level: usize) type {
 }
 
 pub const level_1 = Level(0);
-pub const level_2 = Level(1);
-pub const level_3 = Level(2);
 
 pub const levels = [level_count]Cells{ level_cells(0), level_cells(1), level_cells(2) };
 

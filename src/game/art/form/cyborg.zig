@@ -21,24 +21,13 @@ fn part_at(part: Part) struct { tx: u8, frames: u8, w: u8 } {
 }
 
 fn body(part: Part) EngineSheetStrip.Strips {
-    const part_strip = part_at(part);
-    var out: EngineSheetStrip.Strips = undefined;
-    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
-        const block: u8 = switch (d) {
-            .down => 0,
-            .up => 1,
-            .right, .left => 2,
-        };
-        out.set(d, .{
-            .tx = block * cyborg_band.facing_tiles + part_strip.tx,
-            .ty = cyborg_band.band_row,
-            .frames = part_strip.frames,
-            .flip = d == .left,
-            .w = part_strip.w,
-            .h = cyborg_band.cell_h,
-        });
-    }
-    return out;
+    const strip = part_at(part);
+    const row = cyborg_band.band_row;
+    const tiles = cyborg_band.facing_tiles;
+    return EngineSheetStrip.facings(
+        .{ .tx = 0, .ty = 0, .frames = strip.frames, .w = strip.w, .h = cyborg_band.cell_h },
+        .{ .{ strip.tx, row }, .{ tiles + strip.tx, row }, .{ 2 * tiles + strip.tx, row } },
+    );
 }
 
 pub const look: EngineSheetStrip.Look = .{

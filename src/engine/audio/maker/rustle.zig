@@ -5,7 +5,7 @@ const synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 const panning = @import("engine:audio/panning.zig");
-pub const grains = 6;
+const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
 // the pace eases down by frames/2^`ease_shift` of the gap a call (a 0.26 s time constant)

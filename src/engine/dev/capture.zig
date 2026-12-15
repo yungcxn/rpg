@@ -5,7 +5,7 @@ const builtin = @import("builtin");
 const draw = @import("engine:draw.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
-pub const version: u32 = 4;
+const version: u32 = 4;
 const magic = "rpgf".*;
 
 comptime {
@@ -62,7 +62,7 @@ comptime {
     if (sum != @sizeOf(Head)) @compileError("capture Head has padding");
 }
 
-pub const Capture = struct {
+const Capture = struct {
     head: Head,
     sprites: []const shader_layout.Sprite,
     lights: []const shader_layout.Light,
@@ -145,8 +145,6 @@ pub fn encode(
     const lights = std.mem.sliceAsBytes(drawn.lights);
     return std.mem.concat(gpa, u8, &.{ std.mem.asBytes(&head), sprites, lights });
 }
-
-pub const ReadError = error{ NotACapture, OtherVersion, BadCounts, BadLength };
 
 // `bytes` must outlive the capture (sprites and lights are copied out, aligned)
 pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {

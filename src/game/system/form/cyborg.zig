@@ -3,7 +3,6 @@
 const std = @import("std");
 const fight_combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
-const Player = @import("../../Player.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipe = @import("recipe");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
@@ -90,8 +89,4 @@ pub fn step(scene: Scene, was_rolling: bool) void {
         };
         scene.parts.emit(.trail, at, 0, vel);
     }
-}
-
-pub fn own_change(_: *const Player) bool {
-    return false;
 }

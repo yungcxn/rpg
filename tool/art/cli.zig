@@ -33,12 +33,6 @@ pub fn usage(out: *std.Io.Writer, text: []const u8) !void {
     return error.Usage;
 }
 
-pub fn flag_value(args: []const []const u8, i: *usize) ![]const u8 {
-    if (i.* + 1 >= args.len) return error.MissingValue;
-    i.* += 1;
-    return args[i.*];
-}
-
 test "a bad number, float or choice says usage" {
     try std.testing.expectError(error.Usage, number(u8, "300"));
     try std.testing.expectError(error.Usage, float(f64, "half"));

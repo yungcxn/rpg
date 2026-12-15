@@ -2,9 +2,9 @@
 
 const std = @import("std");
 
-pub const block_samples = 16;
-pub const block_bytes = 9;
-pub const max_shift = 13;
+const block_samples = 16;
+const block_bytes = 9;
+const max_shift = 13;
 // predictors in 1/64: p1 * a - p2 * b (the snes brr filters 0..3)
 const filters = [4][2]i32{ .{ 0, 0 }, .{ 60, 0 }, .{ 122, 60 }, .{ 115, 52 } };
 
@@ -28,7 +28,7 @@ pub const Clip = struct {
 };
 
 // last two decoded samples, newest first; zero at the start of a sound
-pub const History = [2]i32;
+const History = [2]i32;
 
 fn predict(filter: u2, history: History) i32 {
     const weights = filters[filter];
@@ -43,7 +43,7 @@ fn step(filter: u2, shift: u4, nibble: i4, history: *History) i16 {
     return sample;
 }
 
-pub fn decode_block(
+fn decode_block(
     bytes: *const [block_bytes]u8,
     history: *History,
     out: *[block_samples]i16,

@@ -1,5 +1,5 @@
 design code: the user's code rules, general for any zig game project; this project's names and
-mapping are in kb/design/dev.txt, the lints (layer, style, textlint) check what they can.
+mapping are in kb/design/dev.txt, the lints (layer, style, dead, textlint) check what they can.
 Decided 2026-12-02 to 2026-12-15.
 
 - layout: never a flat tree. Folders are layers in one fixed rank order, base to top: the art
@@ -41,6 +41,9 @@ Decided 2026-12-02 to 2026-12-15.
   function in a split file is a free call on its file. A file of one type function is imported
   at its use. An import used once may sit inline at its use. Test files are imported only from
   test blocks; test imports are no dependency.
+- pub only what another file names (2026-12-15, the advanced refactor: 237 pubs dropped, 10 dead
+  decls cut); a decl reflection walks from another file (declarations, @hasDecl by name) stays
+  pub; dead.zig checks by name, its allow list keeps spares and walked art.
 - files and names: one name per thing everywhere (code, tests, assets, tools). A file with top
   level fields is that struct, TitleCase; a namespace of functions is lowercase; a function
   returning a type is TitleCase. A file whose main content is one struct is that struct, its
@@ -67,7 +70,10 @@ Decided 2026-12-02 to 2026-12-15.
   derive tables from each file's typed decls and dispatch by switch inline else (a direct call,
   no function pointer). A kind file's contract is required decls of fixed type and signature;
   no @hasDecl default (a typo would fall back silently, why std moved root options to a typed
-  struct); a default is a struct field default or named by the kind file. A roster is no
+  struct); a default is a struct field default or named by the kind file. Except the system
+  hooks (weapon and form systems, q and a 2026-12-15 "why not use hasdecl? its free"): each
+  optional, @hasDecl skips a missing one at no cost; a misspelled one is a pub fn nothing names
+  (the dead gate), one without its pub only the class's own tests catch. A roster is no
   re-export: it serves only loops over every kind; code naming one kind imports its file. Why:
   @import takes a literal path, so one line a layer is the floor. A uniform context gives every
   kind the union of what any reads: the known cost, taken over injecting arguments by type.

@@ -23,9 +23,9 @@ const art = @import("art");
 pub const Error = error{ ColorNotInPalette, SizeMismatch } || png.Error;
 
 const max_height = 3;
-pub const max_elevation = 127;
+const max_elevation = 127;
 
-pub const Texels = struct {
+const Texels = struct {
     w_texels: u32,
     h: u32,
     texels: []u32,
@@ -83,7 +83,7 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
 }
 
 // normals.png and elevation.png cover the drawn rows; rows under them are unpainted
-pub fn pack_material(
+fn pack_material(
     gpa: std.mem.Allocator,
     sheet: png.Rgba,
     paint: png.Rgba,

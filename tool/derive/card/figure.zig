@@ -20,10 +20,10 @@ pub const Pose = struct {
     foot_b: V,
 };
 
-pub const head_r = 2.5;
-pub const torso_r = 2.3;
-pub const arm_r = 1.35;
-pub const leg_r = 1.7;
+const head_r = 2.5;
+const torso_r = 2.3;
+const arm_r = 1.35;
+const leg_r = 1.7;
 
 pub fn stand(cx: f32) Pose {
     return .{

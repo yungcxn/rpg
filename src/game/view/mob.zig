@@ -36,10 +36,10 @@ const entity_mob_kind = @import("../entity/mob/kind.zig");
 const EntityMobHerd = @import("../entity/mob/Herd.zig");
 const system_test_util = @import("../system/test_util.zig");
 const EntityStatus = @import("../entity/Status.zig");
-pub const eye_radius = 18;
+const eye_radius = 18;
 pub const eye_color = 0xff7040;
 
-pub const snow_color = 0xd8ecff;
+const snow_color = 0xd8ecff;
 
 // the kinds' sprite files: each names its lamp's eye (x, y, height), its size in tiles, the
 // cells it stands on (its top ink row) and its sprite from Seen

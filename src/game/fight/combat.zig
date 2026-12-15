@@ -426,7 +426,7 @@ pub fn sprinted(roll: Roll) Roll {
 
 pub const momentum_steps = 3;
 pub const momentum_ticks = 1;
-pub const momentum_px = 2;
+const momentum_px = 2;
 
 // a light at `steps` of momentum: its wind up and every window after it that many ticks
 // sooner, its reach further

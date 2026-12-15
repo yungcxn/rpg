@@ -235,7 +235,7 @@ fn dev_items(self: *Game) void {
     for (all) |id| self.ui.hud.counts.set(id, 1);
 }
 
-pub fn teach(self: *Game, hint: ui_hint.Hint) void {
+fn teach(self: *Game, hint: ui_hint.Hint) void {
     const once = hint != .no_ring and hint != .cold_ring;
     if (once and self.taught.contains(hint)) return;
     self.taught.insert(hint);
@@ -299,7 +299,7 @@ pub fn talk_tick(
     return going;
 }
 
-pub fn tile_under_feet(self: *const Game) usize {
+fn tile_under_feet(self: *const Game) usize {
     return overworld.tile_index(self.player.feet_middle());
 }
 

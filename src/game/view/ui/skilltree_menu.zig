@@ -17,8 +17,8 @@ const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
-pub const atlas_w = 960;
-pub const atlas_h = 720;
+const atlas_w = 960;
+const atlas_h = 720;
 const view_up = 70;
 const board_gap = 2;
 const cursor_half = [2]f32{ 14, 13 };
@@ -354,7 +354,7 @@ fn board(
     return n;
 }
 
-pub fn refusal(
+fn refusal(
     comptime lang: *const UiTextStrings,
     buf: []u8,
     skilltree: *const Skilltree,

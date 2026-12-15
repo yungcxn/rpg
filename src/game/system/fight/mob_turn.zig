@@ -33,18 +33,17 @@ const crackle_salt = 0x100;
 const parry_salt = 0x180;
 const banger_from = 6;
 const banger_until = 20;
-pub const banger_mouth_px: f32 = 10;
-pub const banger_mouth_z: f32 = 20;
-pub const banger_dust_speed: f32 = 4.5;
+const banger_mouth_px: f32 = 10;
+const banger_mouth_z: f32 = 20;
+const banger_dust_speed: f32 = 4.5;
 const banger_front_rings = 3;
 const banger_front_rays = 5;
-pub const banger_blast = entity_mob_kind.table.get(.banger).blast.?;
 const tripod_dust_px = 16;
 const tripod_chest = 12;
 const roll_dust_ticks = 3;
 const roll_glint_ticks = 6;
 const blind_spark_ticks = 12;
-pub const lamp_z: f32 = 10;
+const lamp_z: f32 = 10;
 const stray_dots = 12;
 const crab_roll = entity_mob_kind.table.get(.crab).freewheel.?;
 
@@ -255,7 +254,7 @@ fn burn(scene: Scene) void {
 
 const crackle_every = 12;
 
-pub fn special_effects(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+fn special_effects(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
     const middle = mobs.middle(i);
     const foot = mobs.foot_y(i);
@@ -390,7 +389,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     scene.juice.shake = hit.shake_ticks;
 }
 
-pub fn tripod_hit(scene: Scene, i: usize) void {
+fn tripod_hit(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const mob_feet = mobs.feet(i);
     const line = mobs.beam_line(i, &overworld.baked.cover);

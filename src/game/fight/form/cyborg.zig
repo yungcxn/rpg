@@ -89,7 +89,7 @@ pub fn level_of_move(move: combat.Move) ?u3 {
 
 // the punch breaks rock gates from these levels up: tier 1 at 1, tier 2 at 3, tier 3 at 5
 // (kb/design/forms.txt rock gates 2026-12-04)
-pub fn rock_tier(level: u3) u2 {
+fn rock_tier(level: u3) u2 {
     return switch (level) {
         0 => 0,
         1, 2 => 1,

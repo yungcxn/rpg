@@ -10,7 +10,7 @@ pub const Spot = struct {
     twig: []const [2]u16,
 };
 
-pub const Spots = std.EnumArray(node.Id, Spot);
+const Spots = std.EnumArray(node.Id, Spot);
 
 pub const spots: Spots = blk: {
     @setEvalBranchQuota(100_000);

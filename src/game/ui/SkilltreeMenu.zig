@@ -10,21 +10,21 @@ const fight_form = @import("../fight/form.zig");
 const Menu = @This();
 
 pub const hold_ticks = 20;
-pub const light_ticks = 18;
-pub const stage_ticks = 3;
+const light_ticks = 18;
+const stage_ticks = 3;
 pub const stages = 7;
-pub const bloom_ticks = light_ticks + stages * stage_ticks;
-pub const burst_from = light_ticks + 4 * stage_ticks;
-pub const burst_ticks = 24;
+const bloom_ticks = light_ticks + stages * stage_ticks;
+const burst_from = light_ticks + 4 * stage_ticks;
+const burst_ticks = 24;
 pub const wake_ticks = 10;
 pub const anim_ticks = burst_from + burst_ticks;
 pub const note_ticks = 150;
 pub const rise_ticks = 24;
 pub const slide_ticks = 8;
 pub const open_ticks = rise_ticks + slide_ticks;
-pub const rise_from_y = 612;
-pub const glide_div = 8;
-pub const cursor_glide = 2;
+const rise_from_y = 612;
+const glide_div = 8;
+const cursor_glide = 2;
 const settled = 0.05;
 
 // dark: a form's branch before its ring is found (no name, no buds); no_tool: a found thing

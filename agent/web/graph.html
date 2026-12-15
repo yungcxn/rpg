@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rpg · imports</title>
+<style>
+:root {
+  --bg: #0e0f13; --panel: #16181e; --line: #262a33; --text: #e6e8ee; --mute: #8b92a1;
+  --dim: #5d6472; --accent: #8fa8ff; --good: #7ad3a0; --cycle: #f0a24a; --new: #e06c75;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 13px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 18px;
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg);
+  z-index: 2;
+}
+header h1 { font-size: 13px; font-weight: 600; margin: 0; }
+header .sub { color: var(--dim); font-size: 12px; }
+header label { color: var(--mute); font-size: 12px; cursor: pointer; }
+button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 12px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+.rows { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--mute); cursor: pointer; user-select: none;
+}
+.chip.off { color: var(--dim); text-decoration: line-through; opacity: .6; }
+#wrap { display: flex; }
+#view { flex: 1; overflow: auto; }
+aside {
+  width: 380px; flex: none; border-left: 1px solid var(--line); background: var(--panel);
+  padding: 12px 14px; height: calc(100vh - 46px); position: sticky; top: 46px;
+  overflow: auto; font-size: 12px;
+}
+aside h2 { font-size: 13px; margin: 0 0 6px; word-break: break-all; }
+aside h3 {
+  font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em;
+  margin: 14px 0 4px;
+}
+aside .group { margin: 6px 0 2px; color: var(--accent); }
+aside .in .group { color: var(--good); }
+aside .ref { font-family: ui-monospace, monospace; font-size: 11px; color: var(--mute); }
+aside .ref.cycle { color: var(--cycle); }
+aside .ref.new { color: var(--new); }
+aside .hint { color: var(--dim); }
+svg text { font-size: 12px; fill: var(--text); pointer-events: none; }
+svg .label { fill: var(--dim); font-size: 11px; }
+.node rect { fill: var(--panel); stroke: var(--line); rx: 5; cursor: pointer; }
+.node.folder rect { fill: #1c2030; }
+.node.cycle rect { stroke: var(--cycle); }
+.node.new rect { stroke: var(--new); stroke-width: 2; }
+.node.picked rect { stroke: var(--accent); stroke-width: 2; }
+.node.faded { opacity: .25; }
+.edge { fill: none; stroke: var(--accent); stroke-opacity: .16; }
+.edge.cycle { stroke: var(--cycle); stroke-opacity: .9; }
+.edge.new { stroke: var(--new); stroke-opacity: .95; }
+.edge.faded { stroke-opacity: .03; }
+.edge.out { stroke: var(--accent); stroke-opacity: .9; }
+.edge.in { stroke: var(--good); stroke-opacity: .9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>imports</h1><span class="sub" id="sum"></span>
+  <button id="fold">collapse all</button><button id="unfold">expand all</button>
+  <label><input type="checkbox" id="cycles"> cycles only</label>
+  <label><input type="checkbox" id="fresh"> new only</label>
+  <div class="rows" id="rows"></div>
+</header>
+<div id="wrap">
+  <div id="view"></div>
+  <aside id="side"><p class="hint">click a node for its imports (file:line); double click a
+    folder to open it; Esc clears. Orange: an import through a folder cycle; red: an import
+    HEAD lacks. Data: zig run agent/tool/layer.zig -- --graph</p></aside>
+</div>
+<script>
+const ns = 'http://www.w3.org/2000/svg';
+const view = document.getElementById('view');
+const side = document.getElementById('side');
+const hint = side.innerHTML;
+let graph, files = [], links = [];
+let open = new Set(['game']);
+const hidden = new Set();
+let picked = null;
+
+const short = path => path.slice('src/'.length);
+const parent = name => name.slice(0, name.lastIndexOf('/'));
+const rowOf = rank => rank === null ? 'engine' : String(rank);
+const measure = document.createElement('canvas').getContext('2d');
+measure.font = '12px Inter, system-ui, sans-serif';
+
+function nodeOf(name) {
+  const parts = name.split('/');
+  for (let k = 1; k < parts.length; k++) {
+    const folder = parts.slice(0, k).join('/');
+    if (!open.has(folder)) return folder;
+  }
+  return name;
+}
+
+function el(tag, attrs, parentEl) {
+  const e = document.createElementNS(ns, tag);
+  for (const key in attrs) e.setAttribute(key, attrs[key]);
+  if (parentEl) parentEl.appendChild(e);
+  return e;
+}
+
+// the visible links: the filters, both ends in a shown row and in two nodes
+function shownLinks(nodes) {
+  const onlyCycles = document.getElementById('cycles').checked;
+  const onlyNew = document.getElementById('fresh').checked;
+  return links.filter(link => {
+    if (onlyCycles && !link.cycle) return false;
+    if (onlyNew && !link.new) return false;
+    const a = nodes.get(files[link.from].node), b = nodes.get(files[link.to].node);
+    return a !== b && !hidden.has(a.row) && !hidden.has(b.row);
+  });
+}
+
+function collect() {
+  const nodes = new Map();
+  for (const file of files) {
+    file.node = nodeOf(file.name);
+    let node = nodes.get(file.node);
+    if (!node) {
+      node = { id: file.node, folder: file.node !== file.name, rank: file.rank, count: 0 };
+      nodes.set(file.node, node);
+    }
+    node.count += 1;
+    if (file.rank !== null && (node.rank === null || file.rank < node.rank)) node.rank = file.rank;
+  }
+  for (const node of nodes.values()) node.row = rowOf(node.rank);
+  return nodes;
+}
+
+function rowKeys() {
+  const keys = [...new Set(files.map(file => rowOf(file.rank)))];
+  return keys.sort((a, b) => (a === 'engine') - (b === 'engine') || Number(b) - Number(a));
+}
+
+function rowLabel(key) {
+  if (key === 'engine') return 'engine';
+  const tops = new Set(files.filter(file => rowOf(file.rank) === key)
+    .map(file => file.name.split('/')[1]));
+  const names = new Set([...tops].map(top => top.replace(/\.zig$/, '').toLowerCase()));
+  return key + ' ' + [...names].sort().join(' ');
+}
+
+function chips() {
+  const box = document.getElementById('rows');
+  box.innerHTML = '';
+  for (const key of rowKeys()) {
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (hidden.has(key) ? ' off' : '');
+    chip.textContent = rowLabel(key);
+    chip.onclick = () => { hidden.has(key) ? hidden.delete(key) : hidden.add(key); draw(); };
+    box.appendChild(chip);
+  }
+}
+
+function draw() {
+  chips();
+  const nodes = collect();
+  const shown = shownLinks(nodes);
+  for (const link of shown) {
+    if (link.cycle) nodes.get(files[link.from].node).cycle = true;
+    if (link.new) nodes.get(files[link.from].node).new = true;
+  }
+
+  const width = Math.max(view.clientWidth, 900);
+  const gutter = 210, gap = 10, height = 22, lineGap = 34, rowGap = 64;
+  let y = 30;
+  const labels = [];
+  for (const key of rowKeys()) {
+    if (hidden.has(key)) continue;
+    const row = [...nodes.values()].filter(node => node.row === key)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    if (row.length === 0) continue;
+    labels.push({ key, y });
+    // lines of nodes as wide as fit, each centred so the edges fan out
+    const lines = [[]];
+    let used = 0;
+    for (const node of row) {
+      const text = node.id.includes('/') ? node.id.slice(node.id.indexOf('/') + 1) : node.id;
+      node.text = text + (node.folder ? '/ ' + node.count : '');
+      node.w = measure.measureText(node.text).width + 16;
+      if (used + node.w > width - gutter - 16 && used > 0) { lines.push([]); used = 0; }
+      lines[lines.length - 1].push(node);
+      used += node.w + gap;
+    }
+    for (const line of lines) {
+      const span = line.reduce((sum, node) => sum + node.w + gap, -gap);
+      let x = gutter + (width - gutter - 16 - span) / 2;
+      for (const node of line) { node.x = x; node.y = y; x += node.w + gap; }
+      y += lineGap;
+    }
+    y += height + rowGap - lineGap;
+  }
+
+  const svg = el('svg', { width, height: y });
+  for (const label of labels) {
+    el('text', { x: 12, y: label.y + 15, class: 'label' }, svg).textContent = rowLabel(label.key);
+  }
+  const edges = el('g', {}, svg);
+  const pairs = new Map();
+  for (const link of shown) {
+    const a = files[link.from].node, b = files[link.to].node;
+    const key = a + '\n' + b;
+    let pair = pairs.get(key);
+    if (!pair) { pair = { a, b, count: 0, cycle: false, new: false }; pairs.set(key, pair); }
+    pair.count += 1;
+    pair.cycle ||= link.cycle;
+    pair.new ||= link.new;
+  }
+  for (const pair of pairs.values()) {
+    const a = nodes.get(pair.a), b = nodes.get(pair.b);
+    const ax = a.x + a.w / 2, bx = b.x + b.w / 2;
+    let d;
+    if (b.y > a.y) {
+      const mid = (b.y - a.y - height) / 2;
+      d = `M${ax},${a.y + height} C${ax},${a.y + height + mid} ${bx},${b.y - mid} ${bx},${b.y}`;
+    } else if (b.y < a.y) {
+      const mid = (a.y - b.y - height) / 2;
+      d = `M${ax},${a.y} C${ax},${a.y - mid} ${bx},${b.y + height + mid} ${bx},${b.y + height}`;
+    } else {
+      const lift = 18 + Math.min(Math.abs(bx - ax) / 6, 40);
+      d = `M${ax},${a.y} C${ax},${a.y - lift} ${bx},${b.y - lift} ${bx},${b.y}`;
+    }
+    let kind = pair.new ? ' new' : pair.cycle ? ' cycle' : '';
+    if (picked) {
+      if (pair.a === picked) kind += ' out';
+      else if (pair.b === picked) kind += ' in';
+      else kind += ' faded';
+    }
+    const path = el('path', { d, class: 'edge' + kind }, edges);
+    path.setAttribute('stroke-width', 1 + Math.log2(pair.count) * 0.7);
+    el('title', {}, path).textContent = `${pair.a} -> ${pair.b}: ${pair.count}`;
+  }
+
+  const near = new Set();
+  if (picked) for (const pair of pairs.values()) {
+    if (pair.a === picked) near.add(pair.b);
+    if (pair.b === picked) near.add(pair.a);
+  }
+  for (const node of nodes.values()) {
+    if (hidden.has(node.row)) continue;
+    let kind = 'node' + (node.folder ? ' folder' : '') + (node.new ? ' new' : '') +
+      (node.cycle ? ' cycle' : '');
+    if (picked === node.id) kind += ' picked';
+    else if (picked && !near.has(node.id)) kind += ' faded';
+    const g = el('g', { class: kind, transform: `translate(${node.x},${node.y})` }, svg);
+    el('rect', { width: node.w, height }, g);
+    el('text', { x: 8, y: 15 }, g).textContent = node.text;
+    el('title', {}, g).textContent = node.id + (node.folder ? ` (${node.count} files)` : '');
+    g.onclick = () => { picked = node.id; draw(); };
+    g.ondblclick = () => { if (node.folder) { open.add(node.id); picked = null; draw(); } };
+  }
+  view.innerHTML = '';
+  view.appendChild(svg);
+  panel(nodes, shown);
+}
+
+// the picked node's imports and importers, grouped by the node at the other end, file:line
+function panel(nodes, shown) {
+  if (!picked || !nodes.has(picked)) { picked = null; side.innerHTML = hint; return; }
+  const node = nodes.get(picked);
+  const out = shown.filter(link => files[link.from].node === picked);
+  const into = shown.filter(link => files[link.to].node === picked);
+  side.innerHTML = '';
+  const h2 = document.createElement('h2');
+  h2.textContent = picked + (node.folder ? `/ (${node.count} files)` : '');
+  side.appendChild(h2);
+  if (node.folder) button('open folder', () => { open.add(picked); picked = null; draw(); });
+  if (picked.includes('/')) button('close ' + parent(picked) + '/', () => {
+    const folder = parent(picked);
+    for (const name of [...open]) if (name === folder || name.startsWith(folder + '/'))
+      open.delete(name);
+    picked = folder;
+    draw();
+  });
+  list('imports', out, link => files[link.to].node, link => files[link.from].name, 'out');
+  list('imported by', into, link => files[link.from].node, link => files[link.from].name, 'in');
+}
+
+function button(text, action) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.style.margin = '0 6px 6px 0';
+  b.onclick = action;
+  side.appendChild(b);
+}
+
+function list(title, items, groupOf, fileOf, kind) {
+  const box = document.createElement('div');
+  box.className = kind;
+  const h3 = document.createElement('h3');
+  h3.textContent = `${title} (${items.length})`;
+  box.appendChild(h3);
+  const groups = new Map();
+  for (const link of items) {
+    const key = groupOf(link);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(link);
+  }
+  for (const key of [...groups.keys()].sort()) {
+    const group = document.createElement('div');
+    group.className = 'group';
+    group.textContent = key;
+    box.appendChild(group);
+    for (const link of groups.get(key)) {
+      const ref = document.createElement('div');
+      ref.className = 'ref' + (link.new ? ' new' : link.cycle ? ' cycle' : '');
+      ref.textContent = `${fileOf(link)}:${link.line} -> ${files[link.to].name}`;
+      box.appendChild(ref);
+    }
+  }
+  side.appendChild(box);
+}
+
+document.getElementById('fold').onclick = () => {
+  open = new Set(['game']);
+  picked = null;
+  draw();
+};
+document.getElementById('unfold').onclick = () => {
+  for (const file of files) {
+    const parts = file.name.split('/');
+    for (let k = 1; k < parts.length; k++) open.add(parts.slice(0, k).join('/'));
+  }
+  draw();
+};
+for (const id of ['cycles', 'fresh']) document.getElementById(id).onchange = draw;
+document.onkeydown = event => { if (event.key === 'Escape') { picked = null; draw(); } };
+window.onresize = () => draw();
+
+function start() {
+  if (typeof graph === 'undefined') {
+    view.innerHTML = '<p style="padding:20px">no data: zig run agent/tool/layer.zig -- --graph</p>';
+    return;
+  }
+  files = graph.files.map(file => ({ name: short(file.path), rank: file.rank }));
+  links = graph.links;
+  const cycles = links.filter(link => link.cycle).length;
+  const fresh = links.filter(link => link.new).length;
+  document.getElementById('sum').textContent =
+    `${files.length} files, ${links.length} imports, ${cycles} through cycles, ${fresh} new`;
+  picked = decodeURIComponent(location.hash.slice(1)) || null;
+  draw();
+}
+</script>
+<script src="/scratch/graph.js" onerror="start()" onload="start()"></script>
+</body>
+</html>

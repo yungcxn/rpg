@@ -7,11 +7,11 @@ const Mobs = @import("../Mobs.zig");
 const Reel = @This();
 
 pub const notches = 8;
-pub const start_notch = 5;
-pub const reach_notch = 2;
-pub const peen_after = 3;
-pub const changes_to_crack = 2;
-pub const tangle_ticks = 60;
+const start_notch = 5;
+const reach_notch = 2;
+const peen_after = 3;
+const changes_to_crack = 2;
+const tangle_ticks = 60;
 pub const stall_ticks = 40;
 
 pub const Turn = enum(u2) { none, in, out };
@@ -77,7 +77,7 @@ pub fn arc(self: Reel) f32 {
 /// the wire's reach either side of the facing in a sweep, radians
 pub const spread = 1.2;
 /// a body this far past the wire's end still meets it
-pub const wire_slack = 4;
+const wire_slack = 4;
 
 pub const Phase = enum { rest, windup, sweep, recover };
 

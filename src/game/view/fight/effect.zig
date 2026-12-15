@@ -60,7 +60,7 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
 }
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
-pub fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
+fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
     const up = EntityShots.specs.get(.moon).up;
     const dir = shots.dir[i];
     const at = shots.pos[i];
@@ -130,7 +130,7 @@ const thrown_middle = 24;
 
 // the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
 // sky to a dithered blue with a purple underside, the outer ones fading out first
-pub fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
+fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
     const spec = EntityShots.specs.get(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
     const box = shots.box(i);

@@ -9,7 +9,7 @@ const BranchRow = @import("../BranchRow.zig");
 // ticks into a snip's active part the off hand's blade cuts again, a bit weaker: tenths of
 // the first cut's damage
 pub const second_cut = 4;
-pub const second_tenths = 7;
+const second_tenths = 7;
 // ticks a mob the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
 // the run through (system/weapon/Shears.zig): a mob or the dummy whose near edge lies within

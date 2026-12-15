@@ -5,22 +5,6 @@ const sprite = @import("engine:shader/sprite.zig");
 const sun = @import("engine:shader/sun.zig");
 const push = @import("engine:shader/push.zig");
 
-const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
-    .name = "uv",
-    .decoration = .{ .location = 0 },
-});
-const org_in = @extern(*addrspace(.input) u32, .{
-    .name = "org",
-    .decoration = .{ .flat = 1 },
-});
-const quad_in = @extern(*addrspace(.input) u32, .{
-    .name = "quad",
-    .decoration = .{ .flat = 2 },
-});
-const origin_in = @extern(*addrspace(.input) @Vector(2, f32), .{
-    .name = "origin",
-    .decoration = .{ .flat = 3 },
-});
 const feet_in = @extern(*addrspace(.input) f32, .{
     .name = "feet",
     .decoration = .{ .flat = 4 },
@@ -31,15 +15,15 @@ const out = @extern(*addrspace(.output) @Vector(4, f32), .{
 });
 
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
-    const quad = quad_in.*;
-    const p = uv_in.*;
+    const quad = sprite.quad_in.*;
+    const p = sprite.uv_in.*;
     if (layout.get(layout.Quad, "block", quad) != 0) {
-        out.* = block_texel(p, org_in.*, origin_in.*);
+        out.* = block_texel(p, sprite.org_in.*, sprite.origin_in.*);
         return;
     }
     const x: i32 = @intFromFloat(@floor(p[0]));
     const y: i32 = @intFromFloat(@floor(p[1]));
-    const at = sprite.sheet_pos(x, y, org_in.*, quad, origin_in.*);
+    const at = sprite.sheet_pos(x, y, sprite.org_in.*, quad, sprite.origin_in.*);
     var index: u32 = 0;
     if (at != sprite.outside) index = sprite.quad_index(quad, at & 0xffff, at >> 16);
     const flat = layout.get(layout.Quad, "flat", quad) != 0;

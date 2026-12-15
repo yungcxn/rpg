@@ -3,7 +3,6 @@
 // file each, their shared sizes stay here
 
 const std = @import("std");
-const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const View = @import("../../View.zig");
 const ui_dialogue = @import("../../ui/dialogue.zig");
@@ -29,7 +28,7 @@ const talk = @import("talk.zig");
 const control = @import("control.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
-const art_base_sheet = @import("../../art/base/sheet.zig");
+const art_base_measure = @import("../../art/base/measure.zig");
 const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const item = @import("../../item.zig");
@@ -39,7 +38,7 @@ pub const footer_item_gap = 10;
 
 pub const talk_text_dy = plate.inset + 1;
 
-pub const talk_w = 316;
+const talk_w = 316;
 pub const talk_edge = 2;
 const tab_overhang = art_hud.plate.tab_h;
 
@@ -164,7 +163,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     game.ui.talk = .{ .open = true };
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
-    const cam = overworld.camera(camera.focus(&game.player, .{}), view);
+    const cam = camera.corner(&game.player, .{}, view);
     const list = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     var want: usize = 0;
     for (ui_dialogue.princess.pages[0] ++ ui_dialogue.princess.who) |ch| {
@@ -411,23 +410,9 @@ const Inks = struct {
     fn at(self: *Inks, sprite: engine_shader_layout.Sprite) ![4]f32 {
         const got = try self.map.getOrPut(std.testing.allocator, sprite.cell);
         if (!got.found_existing) {
-            const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
-            const left = @as(usize, cell.tx) * engine_shader_layout.tile_px;
-            const top = @as(usize, cell.ty) * engine_shader_layout.tile_px;
-            var bounds =
-                [4]f32{ engine_shader_layout.tile_px, engine_shader_layout.tile_px, 0, 0 };
-            for (0..engine_shader_layout.tile_px) |y| for (0..engine_shader_layout.tile_px) |x| {
-                if (art_base_sheet.pixel(left + x, top + y) == 0) continue;
-                const px_x: f32 = @floatFromInt(x);
-                const px_y: f32 = @floatFromInt(y);
-                bounds = .{
-                    @min(bounds[0], px_x),
-                    @min(bounds[1], px_y),
-                    @max(bounds[2], px_x + 1),
-                    @max(bounds[3], px_y + 1),
-                };
-            };
-            got.value_ptr.* = bounds;
+            var at_origin = sprite;
+            at_origin.x, at_origin.y = .{ 0, 0 };
+            got.value_ptr.* = art_base_measure.px_bounds(at_origin);
         }
         const bounds = got.value_ptr.*;
         return .{

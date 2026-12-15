@@ -6,7 +6,7 @@ const text = @import("text.zig");
 const TextStrings = @import("text/Strings.zig");
 const input_control = @import("../input/control.zig");
 
-pub fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key) []const u8 {
+fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key) []const u8 {
     return switch (key) {
         .left_shift, .right_shift => strings.controls.shift,
         .escape => strings.controls.esc,
@@ -19,7 +19,7 @@ pub fn key_name(comptime strings: *const TextStrings, comptime key: engine_input
     };
 }
 
-pub fn keys_of(
+fn keys_of(
     comptime strings: *const TextStrings,
     comptime action: input_control.Action,
 ) []const []const u8 {

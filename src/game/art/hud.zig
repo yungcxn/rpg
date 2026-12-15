@@ -133,7 +133,6 @@ pub const stamina = struct {
     };
     pub const width = [3]u8{ 5, 3, 5 };
     pub const fill_px = [3]u8{ 4, 3, 4 };
-    pub const fill_in = [3]u8{ 1, 0, 0 };
     pub const fill_cut = cuts(70);
     pub const mana_cut = cuts(92);
     pub const trail = [3]u32{

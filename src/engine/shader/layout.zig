@@ -22,7 +22,7 @@ pub const binding_menu = 7;
 // shadow falls at most `max_sun_shadow` px sideways per px of height
 pub const max_lift = 80;
 pub const max_sun_shadow = 2.5;
-pub const shadow_margin = [2]u32{ 200, 64 };
+const shadow_margin = [2]u32{ 200, 64 };
 // the sim's fixed rate: Push.time counts these ticks
 pub const ticks_per_second = 60;
 

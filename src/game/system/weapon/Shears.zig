@@ -31,11 +31,6 @@ pub fn blade(self: *Shears, context: Context, box: ?[4]f32) ?[4]f32 {
     return if (player.fighter() == .shears) player.sword_box() else box;
 }
 
-pub fn step(_: *Shears, _: Context, _: ?[4]f32) void {}
-pub fn landed(_: *Shears, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Shears, _: Context) void {}
-pub fn reset(_: *Shears, _: Context) void {}
-
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
 /// past it and turns round behind it (with none in reach a plain dash, no turn)

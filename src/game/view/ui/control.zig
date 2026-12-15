@@ -58,7 +58,7 @@ pub fn controls_menu(
     return n;
 }
 
-pub fn footer(
+fn footer(
     out: []engine_shader_layout.Sprite,
     entries: []const ui_controls_menu.Entry,
     ctx: input_pad.Context,

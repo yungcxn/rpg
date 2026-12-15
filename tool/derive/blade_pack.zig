@@ -48,7 +48,7 @@ const Box = struct {
 };
 
 /// the pack's rows and its frame table blob
-pub const Packed = struct { img: png.Rgba, bin: []const u8 };
+const Packed = struct { img: png.Rgba, bin: []const u8 };
 
 /// the specs' paths, names by facings in blade_pack order; the pack starts under the sheet
 pub fn pack_blades(

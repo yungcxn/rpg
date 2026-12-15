@@ -24,12 +24,12 @@ rounds: u8 = 0,
 // before it (a levelled haft) or behind it (a haft over the shoulder)
 wound: enum { side, before, behind } = .side,
 
-pub const five = [fight_combat.phases]u8{ 0, 1, 2, 3, 4 };
+const five = [fight_combat.phases]u8{ 0, 1, 2, 3, 4 };
 pub const still: [fight_combat.phases]u8 = @splat(0);
 // a scroll's cast: the wind up reads the open paper, it flares as the spell leaves (the active
 // part), flares out and settles; a held charge reads on throughout
 pub const read = [fight_combat.phases]u8{ 1, 2, 2, 3, 4 };
-pub const reading: [fight_combat.phases]u8 = @splat(1);
+const reading: [fight_combat.phases]u8 = @splat(1);
 // the rake: wound back, held out all the way round, the hop, the landing
 pub const hauled = [fight_combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const pull = [fight_combat.phases]u8{ 2, 3, 3, 3, 3 };

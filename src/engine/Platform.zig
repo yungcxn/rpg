@@ -11,7 +11,7 @@ pub const Mode = enum {
     headless_surface,
     offscreen,
 
-    pub fn choose(headless: bool, offscreen: bool) Mode {
+    fn choose(headless: bool, offscreen: bool) Mode {
         if (offscreen) return .offscreen;
         return if (headless) .headless_surface else .window;
     }

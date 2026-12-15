@@ -16,7 +16,7 @@ pub const wet_ground = 0.3;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 0.3;
 const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine_shader_layout.ticks_per_second;
-pub const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
+const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
 
 /// the player's bars in a run: health and its hurt cool down, stamina, mana, form time, wetness
 pub const Vitals = struct {
@@ -75,7 +75,7 @@ pub fn look(health: u16, i: usize) Look {
 }
 
 // the stamina and mana bars: a middle tile per 10 points of the vessel (the hud draws them)
-pub const points_per_middle = 10;
+const points_per_middle = 10;
 
 pub fn bar_middles(vessel: u16) u8 {
     return @intCast(vessel / points_per_middle);

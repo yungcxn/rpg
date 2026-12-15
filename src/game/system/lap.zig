@@ -43,7 +43,7 @@ pub fn set_on(on: bool) void {
 }
 
 // the cpu parts summed (the audio mix runs on its own thread, so it is left out)
-pub fn cpu_ms() f32 {
+fn cpu_ms() f32 {
     var sum: f32 = 0;
     inline for (std.enums.values(Part)) |part| {
         if (part != .audio and part != .wait) sum += laps.row(part).avg;

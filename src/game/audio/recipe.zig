@@ -39,7 +39,7 @@ const speech = @import("recipe/speech.zig");
 const player = @import("recipe/player.zig");
 const part = @import("recipe/part.zig");
 
-pub const Seg = engine_audio_synth.Segment;
+const Seg = engine_audio_synth.Segment;
 pub const a5 = part.a5;
 pub const c6 = part.c6;
 pub const e6 = part.e6;

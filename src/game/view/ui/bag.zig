@@ -181,7 +181,7 @@ pub fn about_rows(about: []const u8) usize {
     return if (about.len == 0) 0 else std.mem.count(u8, about, "\n") + 1;
 }
 
-pub fn where_of(place: u8) []const u8 {
+fn where_of(place: u8) []const u8 {
     return switch (UiBag.row_of(place)) {
         .left => window.left_where[UiBag.index_in_row(place)],
         .right => window.right_where[UiBag.index_in_row(place)],

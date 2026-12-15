@@ -837,7 +837,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     for (0..900) |k| {
         drawn.step(fight(k));
         plain.step(fight(k));
-        const cam = overworld.camera(view_camera.focus(&drawn.player, .{}), view);
+        const cam = view_camera.corner(&drawn.player, .{}, view);
         for (std.enums.values(Layer)) |layer| {
             most = @max(most, overlay(&buf, &drawn, .{}, cam, view, layer, .{ .ms = 16 }));
         }
@@ -853,7 +853,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
     game.teleport(21, 23);
     var buf: [4096]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
-    const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
+    const cam = view_camera.corner(&game.player, .{}, view);
     const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
     const bodies = [_]u32{fx_particle.shape_cell(.dot, hurt, false)};
     for (std.enums.values(Layer)) |layer| {
@@ -903,7 +903,7 @@ test "every kind in every state, burning and charged, draws its view and changes
         system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
         const middle = game.mobs.middle(0);
         game.player.place(.{ middle[0] - 8, middle[1] + 24 });
-        const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
+        const cam = view_camera.corner(&game.player, .{}, view);
         for ([_]fight_status.Kind{ .burn, .charge }) |status_kind| {
             game.statuses.add(EntityStatus.Carrier.mob(0), status_kind, 600, 3);
         }
@@ -924,7 +924,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     var game = Game.init_plain();
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     game.player.place(game.mobs.middle(0));
-    const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
+    const cam = view_camera.corner(&game.player, .{}, view);
     const open_dot = fx_particle.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;
     for ([2]entity_mob.State{ .patrol, .windup }, &seen) |state, *count| {

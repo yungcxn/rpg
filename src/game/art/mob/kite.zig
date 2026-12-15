@@ -1,6 +1,5 @@
 //! sheet cells of the kite and its reel (workfiles art/kite/sheet.txt): 32 px cells, root at 16,27
 
-const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 pub const w = 2;
@@ -16,12 +15,5 @@ fn one(tx: u8, ty: u8, frames: u8, glow: bool) EngineSheetStrip {
 }
 
 fn strips(places: [3][2]u8, frames: u8) EngineSheetStrip.Strips {
-    var out: EngineSheetStrip.Strips = undefined;
-    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
-        const place = places[@min(@backingInt(d), 2)];
-        var strip = one(place[0], place[1], frames, true);
-        strip.flip = d == .left;
-        out.set(d, strip);
-    }
-    return out;
+    return EngineSheetStrip.facings(one(0, 0, frames, true), places);
 }

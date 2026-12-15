@@ -113,7 +113,7 @@ pub fn add_laid(sorted: *EngineSorted, uses: *const ItemUses, cam: [2]f32, view:
     if (uses.bait.left > 0) add_laid_one(sorted, uses.bait.at, art_prop.items.ragebait, cam, view);
 }
 
-pub fn add_laid_one(sorted: *EngineSorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+fn add_laid_one(sorted: *EngineSorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
     const sprite = engine_sheet_cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
     if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }

@@ -36,7 +36,7 @@ pub fn pieces_of(comptime base: synth.Segment, comptime hz: f32) usize {
     return pieces_in(base.dur, hz);
 }
 
-pub fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
+fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
     return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
 }
 

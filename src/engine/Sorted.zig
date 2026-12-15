@@ -5,7 +5,7 @@ const cull = @import("engine:cull.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
 const Sorted = @This();
-pub const Keyed = struct { s: shader_layout.Sprite, key: f32 };
+const Keyed = struct { s: shader_layout.Sprite, key: f32 };
 
 // the room is the caller's, sized by the most every drawer adds
 items: []Keyed,

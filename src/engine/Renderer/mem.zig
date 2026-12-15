@@ -4,7 +4,7 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 
-pub fn find_type(
+fn find_type(
     phys: c.VkPhysicalDevice,
     type_bits: u32,
     props: c.VkMemoryPropertyFlags,

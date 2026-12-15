@@ -5,7 +5,7 @@ const shader_layout = @import("engine:shader/layout.zig");
 
 pub const tick_seconds = 1.0 / @as(f64, shader_layout.ticks_per_second);
 // a stall (a breakpoint, a slow frame) runs this many ticks at once at most, the rest is dropped
-pub const max_catchup_ticks = 5;
+const max_catchup_ticks = 5;
 const frame_ms_follow = 0.1;
 
 /// the whole ticks due after `elapsed` more seconds; `pending` keeps the part of a tick left

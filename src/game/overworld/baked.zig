@@ -67,10 +67,6 @@ pub const Overworld = struct {
         return false;
     }
 
-    pub fn first_solid(self: *const Overworld, box: [4]f32) ?[2]i32 {
-        return world_grid.Tiles.first_solid_in(&self.solid, box);
-    }
-
     pub fn is_solid(self: *const Overworld, tx: i32, ty: i32) bool {
         return world_grid.Tiles.is_solid_in(&self.solid, tx, ty);
     }

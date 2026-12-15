@@ -126,7 +126,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
 
         // a step's touchdowns: falls and bounces reaching the ground, at ground x, y
         pub const Touch = struct { x: u16, y: u16, kind: Id };
-        pub const Touches = struct {
+        const Touches = struct {
             at: [max]Touch = undefined,
             n: u8 = 0,
 

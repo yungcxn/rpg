@@ -51,11 +51,9 @@ fn fire(comptime level: u8) Clip {
 
 const fires = [_]Clip{ fire(1), fire(2), fire(3) };
 
-const clips = fires ++ pair("throw", .{ .ground = .sand }, throw) ++
+pub const clips = fires ++ pair("throw", .{ .ground = .sand }, throw) ++
     pair("stick", .{ .mob = 40 }, throw) ++
     pair("recall", .{ .ground = .sand }, recall) ++
     pair("catch_cut", .{ .ground = .sand }, catch_cut);
 
-pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    try Clip.write_clips(gpa, io, out, lines, "glowy", &clips);
-}
+pub const prefix = "glowy";

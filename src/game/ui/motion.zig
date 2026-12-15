@@ -5,13 +5,13 @@ const item = @import("../item.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_hp = @import("../fight/hp.zig");
 
-pub const line_ticks = 4;
-pub const unroll_ticks = 6;
+const line_ticks = 4;
+const unroll_ticks = 6;
 pub const open_ticks = line_ticks + unroll_ticks;
-pub const glint_ticks = 2;
-pub const close_ticks = 6;
+const glint_ticks = 2;
+const close_ticks = 6;
 pub const dip_ticks = 2;
-pub const scroll_ticks = 6;
+const scroll_ticks = 6;
 pub const turn_ticks = dip_ticks + scroll_ticks;
 pub const scroll_px = 2;
 const long_ago: u8 = 255;
@@ -82,12 +82,12 @@ fn unrolled(full: u32, step: u32, steps: u32) u32 {
     return @max(min_plate_height, (full - left) & ~@as(u32, 1));
 }
 
-pub const glide_ticks = 5;
+const glide_ticks = 5;
 pub const hop_ticks = 2;
 pub const breathe_ticks = 20;
 
 // the bag cursor's motion: the place is the bag's (Bag.at), this only glides and hops
-pub const Cursor = struct {
+const Cursor = struct {
     dx: i16 = 0,
     dy: i16 = 0,
     used: u8 = long_ago,
@@ -113,10 +113,10 @@ pub const Cursor = struct {
     }
 };
 
-pub const trail_hold = 16;
-pub const trail_max_hold = 30;
-pub const trail_drain = 2;
-pub const empty_flash = 8;
+const trail_hold = 16;
+const trail_max_hold = 30;
+const trail_drain = 2;
+const empty_flash = 8;
 pub const shake_ticks = 5;
 pub const heart_flash = 3;
 pub const heart_chips = 13;
@@ -208,7 +208,7 @@ pub const Hud = struct {
         }
     }
 
-    pub fn step_toast(self: *Hud) void {
+    fn step_toast(self: *Hud) void {
         self.toast_t +|= 1;
     }
 

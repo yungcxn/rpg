@@ -138,7 +138,7 @@ fn strike_in(window: u32) u32 {
 }
 
 // ticks from the flash to its thunder: 0.4 s (overhead) to 2.5 s (far)
-pub fn thunder_delay(window: u32) u32 {
+fn thunder_delay(window: u32) u32 {
     return thunder_delay_min + EngineRng.mix(window, thunder_salt) % thunder_delay_span;
 }
 

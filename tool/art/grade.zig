@@ -28,7 +28,7 @@ pub const luma: [palette.rgb.len]f32 = blk: {
 const dark_luma = 0.3;
 const max_depth = 4;
 
-pub const Still = struct {
+const Still = struct {
     pixels: usize = 0,
     colors: usize = 0,
     orphans: usize = 0,

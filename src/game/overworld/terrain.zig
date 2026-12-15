@@ -5,9 +5,9 @@ const baked = @import("baked.zig");
 
 pub const max_blocks = 1024;
 
-pub const coarse_px = 4;
+const coarse_px = 4;
 
-pub const coarse_step = 4;
+const coarse_step = 4;
 
 pub fn coarse_profile(col: []u8) void {
     var i = col.len;

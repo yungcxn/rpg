@@ -45,7 +45,7 @@ pub fn deinit(self: @This()) void {
     c.vkDestroyCommandPool(self.device, self.cmd_pool, null);
 }
 
-pub const Draw = struct {
+const Draw = struct {
     shadow: c.VkPipeline,
     scene: c.VkPipeline,
     light: c.VkPipeline,
@@ -290,7 +290,7 @@ fn copy_to_buffer(
     }
 }
 
-pub const Transition = struct {
+const Transition = struct {
     old_layout: c.VkImageLayout,
     new_layout: c.VkImageLayout,
     src_access: c.VkAccessFlags2,

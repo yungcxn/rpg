@@ -71,7 +71,7 @@ pub const Input = struct {
     carry: f32 = 0,
 };
 
-pub const ledge_hop_ticks = 20;
+const ledge_hop_ticks = 20;
 const hop_height = 10.0;
 const back_hop_height = 7.0;
 
@@ -830,7 +830,7 @@ pub fn feet_middle(self: *const Player) @Vector(2, f32) {
 }
 
 /// the casting hands: hands_out px ahead of the feet along the facing, hands_up px over them
-pub const hands_out = 6;
+const hands_out = 6;
 pub const hands_up = 10;
 
 pub fn hands(self: *const Player) @Vector(2, f32) {
@@ -850,7 +850,7 @@ pub fn flinching(self: *const Player) bool {
     return self.mode != .roll and @abs(self.knock[0]) + @abs(self.knock[1]) > flinch_knock;
 }
 
-pub fn swing_out(self: *const Player) bool {
+fn swing_out(self: *const Player) bool {
     const move_spec = self.spec();
     return self.mode == .attack and move_spec.blade() and move_spec.out(self.mode_ticks);
 }

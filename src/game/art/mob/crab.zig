@@ -1,6 +1,5 @@
 //! sheet cells of the crab: walk, jab, clamp, spin and their beats
 
-const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 pub const w = 4;
@@ -22,12 +21,5 @@ pub fn one(tx: u8, ty: u8, frames: u8) EngineSheetStrip {
 }
 
 pub fn strips(places: [3][2]u8, frames: u8) EngineSheetStrip.Strips {
-    var out: EngineSheetStrip.Strips = undefined;
-    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
-        const place = places[@min(@backingInt(d), 2)];
-        var strip = one(place[0], place[1], frames);
-        strip.flip = d == .left;
-        out.set(d, strip);
-    }
-    return out;
+    return EngineSheetStrip.facings(one(0, 0, frames), places);
 }

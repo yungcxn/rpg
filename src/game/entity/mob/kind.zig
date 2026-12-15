@@ -6,7 +6,7 @@ const recipe = @import("recipe");
 const mob = @import("../mob.zig");
 const world_grid = @import("../../world/grid.zig");
 
-pub const roll_only_told = 20;
+const roll_only_told = 20;
 
 pub const Attack = struct {
     reach: f32,
@@ -24,7 +24,7 @@ pub const Attack = struct {
 };
 
 // a nose smells the player's scent downwind (Clouds.zig: Tracked)
-pub const Senses = struct { spot: f32, give_up: f32, nose: bool = false };
+const Senses = struct { spot: f32, give_up: f32, nose: bool = false };
 
 pub const Guard = struct { ticks: u16, holds: u8, then: Attack };
 
@@ -113,7 +113,7 @@ pub const Decoy = struct {
     knocked: f32,
 };
 
-pub const Heft = enum { small, big };
+const Heft = enum { small, big };
 
 pub const KindRow = struct {
     hp: u16,

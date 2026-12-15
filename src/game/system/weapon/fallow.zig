@@ -5,7 +5,6 @@ const EntityStatus = @import("../../entity/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const fx_particle = @import("../fx/particle.zig");
-const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
@@ -14,16 +13,6 @@ pub const hook_px = 10;
 // the whirl's later turns reap again, each a step higher as it winds up (Mixer.pitch_unit)
 const turn_pitch = 16;
 const turn_gain = EngineAudioMixer.full * 4 / 5;
-
-pub fn blade(_: *@This(), _: Context, box: ?[4]f32) ?[4]f32 {
-    return box;
-}
-pub fn bite(_: *@This(), _: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
-    return .{ .damage = base };
-}
-pub fn landed(_: *@This(), _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *@This(), _: Context) void {}
-pub fn reset(_: *@This(), _: Context) void {}
 
 /// a cut landed on mob i: its poison spurts out, the killing cut's too, and a poison stack up
 /// to the level (one more on a weak mob, none on an immune one); the hook also drags it in

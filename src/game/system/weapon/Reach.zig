@@ -24,10 +24,6 @@ const Reach = @This();
 // the light mobs the rake has caught this round
 caught: EntityMobs.Set = .empty,
 
-pub fn landed(_: *Reach, _: Context, _: [4]f32) void {}
-pub fn after_mobs(_: *Reach, _: Context) void {}
-pub fn reset(_: *Reach, _: Context) void {}
-
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
 pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
