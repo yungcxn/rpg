@@ -298,6 +298,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   shots go along the facing, a machine within about 30 degrees of it pulls the shot onto it;
   the pounce leaps at the nearest machine ahead (up to 4 tiles), rakes it 3 times (stagger) and
   springs back into the arms, the player walks meanwhile but cannot fire.
+  Page kittygun (the user 2026-12-15: "really good. keep that"): the chest carry as drawn
+  (player/cat.py), levels line c, coat and size together: 1 a black tom, 2 a ginger young cat,
+  3 a snow kitten. Sounds (the user): perfect, the cat's as realistic as possible (hiss, yowl,
+  growl, purr from real cat recordings studied, kb/sound.txt), not chip stand-ins.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (run_hop), so running into one never hurts.
