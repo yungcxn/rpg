@@ -11,10 +11,10 @@ project:
   test (analysis is lazy) and the gates; findings to kb/zig-<version>.txt.
 - dependencies: vulkan, glfw, libc. Nothing else.
 - tool language for agent/tool: zig std only. Exceptions (the user): python for blender
-  only (agent/workfiles/blender/, 2026-11-30); lean 4 core for proofs (proofs/, 2026-12-02).
+  only (agent/workfiles/blender/); lean 4 core for proofs (proofs/).
 - agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (textlint
   checks). Only what costs time to find again; no history (that is the log).
-- the code is the first source of truth (the user 2026-12-05, permanent): what the code can
+- the code is the first source of truth (permanent): what the code can
   say (structure, names, numbers, mechanics) it says, made clear by its names and layout;
   agent/ docs hold only what code cannot (decisions and verdicts, hard rules, measurements,
   procedures, plans), concise. A doc line restating code is cut, or the code is fixed so
@@ -94,9 +94,9 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
 zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
 (one or a few responsibilities, its state and functions together) wherever it costs no
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
-files (rules.txt, the user 2026-12-04), inside its folder (layout above); analysis is
+files (rules.txt), inside its folder (layout above); analysis is
 lazy: a test must reference code for it to compile (refAllDecls in tools).
-sources stay what a human edits (png sheets, txt grids, zig recipes; the user 2026-12-05):
+sources stay what a human edits (png sheets, txt grids, zig recipes):
 never replace them with a lower form for build speed, never commit or hand sync a derived
 form. A derived form exists only as a zig build run step output in .zig-cache (as
 colors.bin, menu.bin, sfx.adpcm: addFileArg inputs, addDepFileOutputArg for files a tool
@@ -104,7 +104,7 @@ finds itself), rebuilt by the cache on change. A slow comptime moves to a host t
 runs the same zig source natively (recipes module shared by tool/sfx.zig), never to a new
 format. Measure first: zig build --time-report (webui on loopback).
 
-verify (the user 2026-12-05, permanent): every logic change is verified per
+verify (permanent): every logic change is verified per
 playbooks/verify.txt before it counts as done: lean wherever zig tests do not hold (unbounded
 input), a walk (test/walk/) or comptime only for finite logic walked whole.
 
@@ -122,14 +122,15 @@ gates (all green before done): zig run agent/tool/gate.zig
   only on proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors
   check, the headless golden run and its replay when src, assets or tests changed.
 - every test in the full gate, gate --gpu --full (zig build test: test-quick plus test/walk.zig in
-  three shards and the exhaustive walks optimized), run by the session whenever work finishes (the
-  user 2026-12-12, rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
+  three shards and the exhaustive walks optimized), run by the session whenever work finishes
+  (rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
   or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layer,
   style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
-  .githooks. .githooks/post-commit clears .zig-cache and
-  .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build is cold). A test
-  walking every state calls src/engine/dev/exhaustive.zig optimized_only() and its name starts
-  "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
+  .githooks; prepare-commit-msg adds the staged done.jsonl lines as the commit's body;
+  post-commit clears .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps
+  stay; the next build is cold). A test walking every state calls
+  src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
+  gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
   20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only
@@ -150,114 +151,49 @@ gates (all green before done): zig run agent/tool/gate.zig
   window once, then offscreen) proves both draw the same pixels.
 - prints one line per step and the tail of a failure; a green --gpu --full run stamps the
   tree, so a full run on it again is skipped. Run it into agent/scratch/gate.log and read the
-  lines not starting ok (a tail over its output hid the failing step, 2026-12-13). Over budget
+  lines not starting ok (a tail over its output once hid the failing step); a failing step's
+  whole output stays in agent/scratch/gate-fail/ (a flake keeps its evidence). Over budget
   (budgets.json): a debt entry by itself.
 - never run test/ctl/stress.txt or big stress loads unless the user asks (a heavy run
-  crashed the user's system, 2026-11-28).
+  crashed the user's system once).
 
 hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints work tree --short,
 debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
-Stop sends the agent back while a review page in agent/pages has no open.json entry (the user
-2026-12-05, pages were forgotten); no gate check there (the user 2026-12-13: the session runs
-the gate itself when work finishes, rules.txt every task 7).
+Stop sends the agent back while a review page in agent/pages has no open.json entry (pages were
+forgotten); no gate check there (the session runs the gate itself, rules.txt every task 7).
 
-tools (kb/design/code.txt tools): the dev loop at the top (zig run agent/tool/<tool>.zig --
-..., test: zig test agent/tool/<tool>.zig, a tool's folder by its tool; shell.zig and store.zig,
-the json files' load and print, the libs they share), the art in px/ (zig build px -- <cmd>),
-sound/ (refsound zig run, loud zig build loud).
-- decl: [--max-ms n] [--top n]: the rpg compile alone with --time-report (its own cache
-  .zig-cache-decls), the slowest decls; exit 1 when one passes 2000 ms (a gate step, run alone
-  after the parallel steps: beside them it measured their load).
-- dead [--lower | --report]: the decls of src and tool no file names, pub ones only their own
-  file names (matched by name over every root, a name a string holds counts as reflection); a gate
-  step ratcheted per file in agent/tool/dead/allow.txt (kept spares, art walked by declarations).
-- dupes [--min 50] [--count 2] [--top 30] [--tests] [--all]: repeated token runs in src and
-  tool, the most tokens saved first (sources.zig reads the files both share).
-- pointers [--wide]: every container field in src whose type holds a pointer (one, many, slice,
-  fn) with file:line, --wide also usize, isize, u64, i64 fields (kb/perf.txt stored pointers).
-- release: the player release (zig build install -Ddev=false, debug: nothing inlined away)
-  builds into .zig-cache/release and holds no symbol of src/game/dev/, src/engine/dev/ or the
-  dump; a gate step, exit 1 with the symbols found.
-- perf: check|bless|show [--mode fast|debug] [--runs N]: builds both modes, runs the
-  test/perf scenes (ctl perf), compares to test/perf/baseline.txt; gate --perf runs it.
-- gate: above. debt: <secs> <cmd>, notes a slow run by hand.
-- board: <dir>: serves a dir on 127.0.0.1:47320 (a path ending in / lists its subdirs; a
-  post to <path>/answer appends to <path>/answers.txt); the hook runs it for agent/: the
-  board and every review page (agent/pages/<dir>/, git ignored; playbooks/review.txt).
-  agent/web/board.html (127.0.0.1:47320/web/board.html): open.json top to bottom
-  in its file order as next, future work, postponed (a card per job with its subs, a color
-  per state, review pages as links), then done.jsonl's newest lines; it only reads them. The
-  SessionStart hook opens it once when it was down.
-- work: lint | fmt | tree [--short] | done <id> <how> (a judged entry names "next: <id>" or
-  "nothing to build") | now: the worklog (status below). lint also holds the agent docs
-  (work/doc.zig): every doc in this index, a kb file's kind in its first line, drafts named.
-- sound/refsound: search <words> | fetch: real cc0 recordings to study (freesound api, the
-  user's token in ~/.config/rpg/freesound.token, never printed); manifest
-  agent/reference/sounds.txt (committed), files agent/reference/sounds/ (ignored).
-- textlint: lines over 100 cols, markdown in agent docs (top, kb, playbooks, plans), merge
-  markers, the //! line of every .zig file; exit 1 on hits.
-- layer [--lower | --graph]: src/game imports run one way by folder rank, no file in src keeps
-  an unused top level import or alias, file case; ratcheted (kb/design/code.txt, counts per file
-  or folder edge in agent/tool/layer/allow.txt, only down; --lower writes them down to the hits
-  left): import names by path, no Game import or *Game below Game, no shipped import of a test
-  file, no import cycle between two branches (two children of one folder, x.zig and x/ one).
-  A gate step, exit 1 on any. --graph also writes agent/scratch/graph.js for the import graph
-  (agent/web/graph.html, linked on the board): rows by rank, a double click opens a folder, a
-  node's imports with file:line, cycles orange, imports HEAD lacks red.
-- style [--lower]: a self parameter of a type not its container's, an if-else value of 3+
-  branches (kb/design/code.txt readability), an else in a switch over an enum (switches;
-  ratcheted per file in agent/tool/style/allow.txt like layer's, Ratchet.zig); a gate step.
-- ctl: <socket> <cmd|@file>... drives rpg --ctl; --launch [--float|--headless]
-  [--offscreen] [--size WxH] [--no-build] [--stay] [--sound file] [--arg x] builds (zig build
-  install; --no-build when the caller built, as gate and perf), starts the game paused, checks
-  exit and validation log (playbooks/ctl.txt). Its games never play on the device (the user
-  2026-12-13): the sound goes into a raw s16 stereo 32 kHz file (rpg --sound-file), deleted
-  after the run; --sound keeps it (zig build loud -- <file> 32000 2; cut it for a page).
-  --offscreen: the real gpu, no window (RPG_OFFSCREEN: own images, no surface or swap chain).
-  --stay: the game keeps running at .zig-cache/rpg-stay.sock for later calls (live testing,
-  hot reload).
-  debug [on|off|all|actors|world]: the debug
-  view (F3 in game; boxes, senses, states) for shots with boxes on (kb/debug-view.txt).
-- px (zig build px -- <cmd>): pixel art on assets/sheet.png: get put view audit turn
-  shape synth elevate film grade compose smear blade pose rot outline grow bladespec font
-  rakespec raster rasterize free shots pair diff churn page structure kitframes flora
-  (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt). structure: islands and seams of a png
-  region; naming wood colors adds the botany checks (hole, pole, tip:
-  agent/tool/px/raster/botany.zig, also in every px raster render with bark); the gate runs
-  it on the tree (assets/menu.png rows 0 to 470).
-  page <grid dir> <out dir> [name ...]: the review strips s_<name>.txt of the forms kits from
-  the blender kit frames r_<name>.txt (px view makes the png; drawn by px/form/); kitframes
-  [names...] renders those r_<name>.txt (vampire looks, wolf levels) into
-  agent/reference/kitframes (ignored).
-  churn <strip --cell WxH | frames... | sheet --rect x,y,w,h --frames N | --refs>: changed px per
-  frame step of a cycle, min, median, max; pass or over (exit 1) against the median of the
-  reference cycles (agent/tool/px/churn-refs.txt; numbers kb/art.txt; playbooks/art.txt motion).
-  flora patch | spikes | bend | front: flower patches from the user's heads, tall plant cells,
-  as px grids (agent/workfiles/art/flora/patches/recipe.sh builds every flora grid, sheet.txt places
-  them).
-- sound/loud (zig build loud -- <file.raw> <rate> <channels> [secs]): rms, peak, silence, lufs,
-  clicks. listen (zig build listen [-- <dir>]): tool/listen/scene/*.txt and the clip files
-  tool/listen/*.zig as wav clips (kb/sound.txt).
-- same_frame: the offscreen frame equals the window's, pixel for pixel (test/ctl/
-  same_frame.txt, a window once; --driver <icd json> for another vulkan driver).
+tools (kb/design/code.txt tools): zig run agent/tool/<tool>.zig -- --help prints each one's
+usage, the one place it lives (px: zig build px -- help); test: zig test agent/tool/<tool>.zig;
+a tool's folder by its tool, shell.zig and store.zig the libs they share.
+- gate: the gates above. debt: notes a slow run by hand. work: the worklog (status below).
+- ctl: drives the game (playbooks/ctl.txt); same_frame: offscreen equals window, pixel for pixel.
+- layer, style, dead, textlint: the lints (kb/design/code.txt), ratcheted by <tool>/allow.txt;
+  layer --graph feeds agent/web/graph.html (the import graph, linked on the board).
+- decl, perf, pointers, dupes, release: compile time, frame time, stored pointers, repeated
+  code, the player release free of dev code (kb/perf.txt).
+- board: serves agent/ on 127.0.0.1:47320; agent/web/board.html shows open.json and the newest
+  done lines, review pages under agent/pages/ (playbooks/review.txt).
+- px (zig build px): pixel art on the sheets (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
+- sound/refsound: cc0 recordings to study (the token in ~/.config/rpg/freesound.token, never
+  printed; manifest agent/reference/sounds.txt); zig build loud and zig build listen measure
+  and render sound (kb/sound.txt).
 - blender: agent/workfiles/blender/export.py + one module per character (playbooks/3d-pixel.txt).
 
 status (agent/):
-- open.json, the worklog (the user 2026-12-05/06/09; the method: playbooks/next.txt jobs):
-  topics (their order is the priority: similar features sit together; combat topics first,
-  the user 2026-12-09) and jobs. A job: id, title (70 chars), topic, state, at (YYYY-MM-DD
+- open.json, the worklog (the method: playbooks/next.txt jobs):
+  topics (their order is the priority: similar features sit together; combat topics first)
+  and jobs. A job: id, title (70 chars), topic, state, at (YYYY-MM-DD
   HH:MM), after (job ids it waits on), at most 3 notes (90 chars), page (state review),
   postponed (a reason), est (minutes), begun (set as it first runs or ticks a sub; work done
   hands it to the ids after "next: "), subs. A sub: id, title (90 chars), state, notes, page;
   ids are unique over jobs and subs (work done takes either). With subs a job's state is the
   most urgent open sub's (work fmt derives it); a done sub stays ticked until the last one
   closes the job. States: idea, ready, running, review (a page waits on the user's look),
-  waits (a question in notes), done (subs only); no play tests (the user 2026-12-08).
+  waits (a question in notes), done (subs only); no play tests.
   Sections: next (after empty), future work (waits on another job), postponed. Review and
   waits jobs keep after empty (lint). Sorted by section and depth, begun jobs oldest first
-  with what they wait on, what waits on the user, topic, state, time; est never sorts (the
-  user 2026-12-09). Edit it by hand (never a sed range: one flipped 33 states, 2026-12-10),
-  then work fmt; the gate runs work lint.
+  with what they wait on, what waits on the user, topic, state, time; est never sorts. Edit it
+  by hand (never a sed range: one flipped 33 states once), then work fmt; the gate runs work lint.
 - done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
   dropped), the newest 100; details live in commit messages, whys in the kb.
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per

@@ -1,8 +1,3 @@
-{"at":"2026-12-13 17:04","id":"minors-art","title":"well chain: recover frames rest the hook on the ground; the slam's shock ring","how":"answered: 1 B on the line, 2 C dust wave on the claw; next: minors-art-build"}
-{"at":"2026-12-13 17:07","id":"minors-art-build","title":"chain rests on the feet line (B); slam dust wave on the claw's bite, heel only when aimed","how":"built in main: chain rests on the feet line, slam dust wave on the claw's bite, round kicks unbiased"}
-{"at":"2026-12-13 17:14","id":"playtest-round2","title":"playtest round 2 in session, no agents: the fixed moves, sounds, facings, levels","how":"answered: rounds 1-3 hold (key map, parry, reach, chain, dreck, riposte); next: moon-slam-rest"}
-{"at":"2026-12-13 17:27","id":"moon-slam-rest","title":"moon: after the cleave's slam the stone pops upright ~30 ticks; rest it on the ground","how":"answered: 1 b resting; next: moon-rest-build"}
-{"at":"2026-12-13 17:30","id":"moon-rest-build","title":"moon: the stone rests tip down after the cleave (b: right 58, down 80)","how":"built in main: moon's stone rests tip down after the cleave (right 58, down 80)"}
 {"at":"2026-12-13 17:30","id":"combat-fix","title":"combat fixes and playtest rounds: ring, mana, charge, round 1","how":"subs done"}
 {"at":"2026-12-13 18:03","id":"roll-weight","title":"rolls: weight by class, sprint roll, sprint on Shift","how":"built in main: heavy classes roll 30t 2.1px 30st; sprint roll; sprint on Shift; no backstep"}
 {"at":"2026-12-13 19:13","id":"hp-ten","title":"hp x10: player health u16 hp, mob hp, harm, damage, burn, zap, level +10%","how":"built in main: hp x10 (a half heart 10 hp), u16 hp and damage, a level +10%; walks unchanged; next: charge-move"}
@@ -98,3 +93,8 @@
 {"at":"2026-12-15 16:56","id":"comment-drift","title":"code, test and comment disagreements the comment pass found: fix the wrong side (drafts)","how":"built in main (Class.casts cut, thunder strikes take the oldest +test, audio tests tightened to their comments, 43 wrapped //! headers folded, textlint checks it)"}
 {"at":"2026-12-15 16:56","id":"kind-capabilities","title":"kind == .tripod and the like to row capabilities (row.beam != null) where code is touched","how":"built in main (tripod beam, kite winding, collie shed, crab clink_sound row field; tests keep kind names)"}
 {"at":"2026-12-15 16:56","id":"advanced-refactor","title":"advanced refactor: readability, layers, import names, tools, pointers","how":"subs done"}
+{"at":"2026-12-15 17:23","id":"commit-body","title":"a commit's body lists the done.jsonl lines it stages (prepare-commit-msg hook)","how":"built in main (.githooks/prepare-commit-msg: the staged done lines as the body; tested in a scratch repo)"}
+{"at":"2026-12-15 17:23","id":"gate-fail-logs","title":"gate keeps every failing step's whole output in agent/scratch (flakes kept)","how":"built in main (gate.zig: a failing step's whole output to agent/scratch/gate-fail/<run>-<n>.log)"}
+{"at":"2026-12-15 17:23","id":"lean-readme","title":"README tools: one line a tool, usage only in the tool; doc provenance cut","how":"built in main (README tools one line a tool, --help the usage; dated provenance cut in rules and README)"}
+{"at":"2026-12-15 17:23","id":"convention-rule","title":"a convention change: decided whole, one mechanical commit, fixes apart","how":"built in main (kb/design/code.txt convention changes)"}
+{"at":"2026-12-15 17:23","id":"retro-fixes","title":"refactor retro: its findings fixed before player-frames","how":"subs done"}

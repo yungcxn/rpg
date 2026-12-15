@@ -7,15 +7,17 @@ const shell = @import("shell.zig");
 // the tree's fingerprint after a green gate --full --gpu: a full run on it again is skipped
 const full_stamp_path = ".zig-cache/agent-gate-full";
 const tail_lines = 40;
+// a failing step's whole output stays here, so a flake green on the rerun keeps its evidence
+const fail_log_dir = "agent/scratch/gate-fail";
 
 const usage =
     \\usage: zig run agent/tool/gate.zig -- [--gpu] [--full] [--perf]
     \\  every gate in parallel, one line a step; a failing step's fail lines and output tail;
     \\  slow steps noted as debt (debt.zig); a step runs only when its inputs changed: the build
     \\  when compiled files did, the golden run when src, assets or tests did, a changed agent
-    \\  tool its tests
+    \\  tool its tests; a failing step's whole output stays in agent/scratch/gate-fail/
     \\  --gpu: the gpu live tests offscreen on the real gpu (after render changes)
-    \\  --full: every step and every test (the commit hook)
+    \\  --full: every step and every test (the session runs it whenever work finishes)
     \\  --perf: the perf check (agent/tool/perf.zig) after the golden run, alone (minutes)
     \\
 ;
@@ -122,6 +124,8 @@ fn run(init: std.process.Init) !void {
     var stdout = std.Io.File.stdout().writerStreaming(io, &buf);
     const out = &stdout.interface;
     var green = true;
+    var fails: usize = 0;
+    const run_at = std.Io.Clock.real.now(io).toSeconds();
     for (phases) |steps| for (steps) |step| {
         green = green and step.ok;
         const verdict = if (step.ok) "ok  " else "FAIL";
@@ -130,6 +134,16 @@ fn run(init: std.process.Init) !void {
             const failed_tail = shell.tail(step.out, tail_lines);
             try print_fail_lines(out, step.out, failed_tail);
             try out.print("{s}\n", .{failed_tail});
+            fails += 1;
+            const log_path = try std.fmt.allocPrint(
+                arena,
+                fail_log_dir ++ "/{d}-{d}.log",
+                .{ run_at, fails },
+            );
+            try root.createDirPath(io, fail_log_dir);
+            const log = try std.mem.concat(arena, u8, &.{ step.cmd, "\n", step.out });
+            try root.writeFile(io, .{ .sub_path = log_path, .data = log });
+            try out.print("whole output: {s}\n", .{log_path});
         }
         try debt.check(io, arena, root, step.cmd, step.secs);
     };

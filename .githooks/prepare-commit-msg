@@ -1,0 +1,11 @@
+#!/bin/sh
+# the body lists the agent/done.jsonl lines the commit stages, so the why of each job stays in
+# git (done.jsonl keeps only its newest 100); a merge, squash or amend keeps its own message
+case "$2" in merge | squash | commit) exit 0 ;; esac
+cd "$(git rev-parse --show-toplevel)" || exit 1
+text='((\\"|[^"])*)'
+line="^\{\"at\":\"[^\"]*\",\"id\":\"([^\"]*)\",\"title\":\"$text\",\"how\":\"$text\"\}\$"
+done_lines=$(git diff --cached -U0 -- agent/done.jsonl | sed -n 's/^+{/{/p' |
+    sed -E -e "s/$line/- \1: \2; \4/" -e 's/; built in main /; /' -e 's/\\"/"/g')
+[ -n "$done_lines" ] || exit 0
+printf '\n%s\n' "$done_lines" >>"$1"

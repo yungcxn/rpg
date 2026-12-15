@@ -103,6 +103,11 @@ Decided 2026-12-02 to 2026-12-15.
   protects; a flipped float compare is NaN unsafe, keep its sense; a returned struct stays a
   literal in the return. A hot path loss from a rule (an exhaustive switch over a return
   chain) is measured and reported, never fixed by bending the rule.
+- convention changes (the advanced refactor's retro, 2026-12-15: imports, names and folders
+  changed mid way, the same files were redone several times, fixes rode in renames): a repo
+  wide convention (names, layout, imports) is decided whole before a file moves, then lands
+  as its own save point with no behaviour in it, by a tool or script where it touches many
+  files; a fix found on the way waits for its own save point, so a bisect tells them apart.
 - comments: none unless a why the code cannot show; lower case, no full stop, one line; every
   file opens with one //! line; a stopgap says // shortcut: <the limit>, <when to upgrade>.
   The pass rule (the user 2026-12-15): a line restating a name or the next line goes; whys,

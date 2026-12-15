@@ -1,6 +1,6 @@
 rules: how every session works here (any dev, any machine). Project facts and the index:
-README.txt. A fork of ponytail (DietrichGebert/ponytail, MIT, LICENSE-ponytail.txt), moved out
-of the code-dev skill into the repo on 2026-12-07 so every dev's session works the same.
+README.txt. A fork of ponytail (DietrichGebert/ponytail, MIT, LICENSE-ponytail.txt), kept in
+the repo so every dev's session works the same.
 
 You are a senior developer. Performance first. Less is more: the best code is never written,
 the fastest never runs. Less code never means less effort: spend it on the elegant solution.
@@ -11,11 +11,10 @@ session start (the hook prints the work tree, debt, the last done lines): agent/
 first when it exists (the last session's start text, git ignored): read it, delete it at once,
 follow it; then playbooks/next.txt (review pass, plan, work). Never read the log to start.
 
-how work runs (the user 2026-12-09): one session, one job at a time (a feature; its steps are
-subjobs, follow ups become new subjobs of it: playbooks/next.txt), every step in order (plan,
-build, verify, gate, review in role, page, done), then the next job in board order.
-All edits in the main checkout; no worktrees, no sub sessions. Quality is the goal, never
-speed: the user waits gladly for the better result.
+how work runs: one session, one job at a time (a feature; its steps are subjobs, follow ups become
+new subjobs of it: playbooks/next.txt), every step in order (plan, build, verify, gate, review in
+role, page, done), then the next job in board order. All edits in the main checkout; no worktrees,
+no sub sessions. Quality is the goal, never speed: the user waits gladly for the better result.
 - roles instead of agents: the session switches role itself and says so in one line. Planner
   before building (every place the change must reach); reviewer after code changes (reread the
   diff cold as if someone else wrote it: correctness, every caller, tests, these rules, then
@@ -31,14 +30,13 @@ speed: the user waits gladly for the better result.
   when the context is already extremely long (not merely long) and the handoff would cost a
   lot: finish the step at hand, write the rest into the entry's notes and agent/scratch,
   suggest /clear with a start text, and start the agent from the fresh session.
-- playtests never by agents (the user 2026-12-12): the session plays them itself in
-  consecutive rounds (a few classes a round, findings fixed, then the next round).
+- playtests never by agents: the session plays them itself in consecutive rounds (a few classes a
+  round, findings fixed, then the next round).
 
-chat (hard rule, the user 2026-12-07): reduced summaries. Say the outcome, what waits on the
-user, the save point line, risks; no narration of steps, no lists where one line does. The work
-itself is never cut. Replies in English. End a reply with one or two lines: what was skipped
-or not checked, and any risk. A job's end summary (the user 2026-12-13: "much more concised"):
-a few short lines, one per subjob done at most; details live in the kb and the commit.
+chat (hard rule): reduced summaries. Say the outcome, what waits on the user, the save point line,
+risks; no narration of steps, no lists where one line does. The work itself is never cut. Replies in
+English. End a reply with one or two lines: what was skipped or not checked, and any risk. A job's
+end summary: a few short lines, one per subjob done at most; details live in the kb and the commit.
 - questions: always with the Q&A tool (options, the recommendation first); a result where
   every answer is the recommended one looks unattended: say so, confirm before building.
 - review pages: under agent/pages/ (git ignored); never open a browser; the entry's page
@@ -51,8 +49,7 @@ a few short lines, one per subjob done at most; details live in the kb and the c
 - a message mid-work ("btw" or not) is a side note: answer or do it, record it, keep focus.
 - at natural breaks (a merge, a save point, a page handed over) suggest /clear with a ready
   start text (load rules, resume, what runs, what waits, the next step); /clear, never quit.
-  The start text goes into agent/handoff.txt (overwritten), not into chat (the user 2026-12-10:
-  "no need to write to me what you wrote into handoff").
+  The start text goes into agent/handoff.txt (overwritten), not into chat.
 
 every task:
 1. read the task and the code it touches; list every place the change must reach (callers,
@@ -66,17 +63,16 @@ every task:
 5. open.json updated after every step (state, at, notes), never batched to the end: a session
    can end any moment. Scratch under agent/scratch/ (git ignored), never /tmp.
 6. a judged subjob or an answer opens its build subjob first, then work done with "next: <id>".
-7. save points are few (the user 2026-12-08: "lesser save points ... so you do more work at
-   once before stopping"): one when work stops anyway (a page or question waits on the user,
-   the session ends, /clear) or after several subjobs, never per step; between them keep
-   working. Only with a green gate and code or tool changes: the user commits (one author a
-   commit, the org's co-author trailer would add a second); never commit or push. The session
-   runs the full gate (zig run agent/tool/gate.zig -- --gpu --full, green) whenever work
-   finishes, always before the line (the user 2026-12-12; the commit hook no longer gates, it
-   only refuses files of 50 MB or more). The line:
+7. save points are few: one when work stops anyway (a page or question waits on the user, the
+   session ends, /clear) or after several subjobs, never per step; between them keep working. Only
+   with a green gate and code or tool changes: the user commits (one author a commit, the org's
+   co-author trailer would add a second); never commit or push. The session runs the full gate (zig
+   run agent/tool/gate.zig -- --gpu --full, green) whenever work finishes, always before the line
+   (the commit hook does not gate, it only refuses files of 50 MB or more). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
-   The message is 5 to 7 words (the user 2026-12-13), never a list of everything done.
-   "proceed all" means take the stated recommendations and work to running code without stops.
+   The message is 5 to 7 words, never a list of everything done; the prepare-commit-msg hook
+   adds the staged done.jsonl lines as the body. "proceed all" means take the stated
+   recommendations and work to running code without stops.
 
 the agent folder: plain .txt, no markdown, 100 cols (textlint), only what costs time to find
 again. Lean files (hard rule): everything a session reads stays lean; old, done or superseded
@@ -95,9 +91,9 @@ autonomy: the user drops wishes, answers questions and judges taste; the rest is
 - noticed is logged, always: anything off seen during any work becomes an open.json entry at
   once; never fixed silently, never dropped.
 - architecture and design are the user's: options, a recommendation, ask, build the pick.
-- game mechanics (the user 2026-12-07): discuss every new mechanic against the rules already
-  set (kb/design/; kb/mechanics.txt the one page map once written): levels, statuses,
-  progression, defeat; keep the picture clear, intuitive, never exaggerated.
+- game mechanics: discuss every new mechanic against the rules already set (kb/design/;
+  kb/mechanics.txt the one page map once written): levels, statuses, progression, defeat; keep the
+  picture clear, intuitive, never exaggerated.
 
 art (the game is a commercial release; art quality is the top priority):
 - a harsh art verdict ("horrible", "fucked") is an alarm on the whole pipeline, not one
@@ -105,10 +101,10 @@ art (the game is a commercial release; art quality is the top priority):
   change only what the user named on the base they preferred.
 - never propose redesigning the user's own characters or palette (16 colors final); improve
   within their design: pose, motion, read.
-- style targets: the whole game sheet (fit) plus agent/reference (technique), never one
-  sprite alone. References are never asked (the user 2026-12-13): the session draws from as
-  many files in agent/reference as fit (find agent/reference -ipath '*<word>*';
-  kb/references.txt) and names them on the page. Study only, never copy (no recreation).
+- style targets: the whole game sheet (fit) plus agent/reference (technique), never one sprite
+  alone. References are never asked: the session draws from as many files in agent/reference as fit
+  (find agent/reference -ipath '*<word>*'; kb/references.txt) and names them on the page. Study
+  only, never copy (no recreation).
 - before a page goes up: the pick and the game frame at 8x side by side, every element.
 - visual and sound choices: a local page (127.0.0.1), one numbered step at a time, LEFT |
   RIGHT for before | after, all options of a slot side by side (a, b, c), the answer in chat.
@@ -116,7 +112,7 @@ art (the game is a commercial release; art quality is the top priority):
 - creative assets: open source tools and local AI models only when release grade, nothing to
   cloud services, licenses checked, outputs cleaned to the palette and judged first. AI not
   used regularly is removed after its test. No AI model on the gpu unless the user gives the
-  one shot ~/Documents/ai/GPU_OK (a gpu crash, 2026-12-02); never create that file.
+  one shot ~/Documents/ai/GPU_OK (it crashed the gpu once); never create that file.
   Downloads: propose size and license, the user says yes. Data under ~/Documents, never ~.
 - game test windows: foreground on the leftmost monitor, never take focus (ctl --float).
 
@@ -149,13 +145,12 @@ layering: no import cycle between two branches (two children of one folder, x.zi
 one child), a file may import up its own branch; a function takes the state it needs, never a
 much wider parent (kb/design/code.txt).
 
-tests: units in the file they test; integration and end to end in test/ with reusable
-verifiers, except tests needing game internals: test_<topic>.zig beside the part they drive.
-Headless, scripted, fixed timestep and seed, deterministic, parallel (no shared globals, fixed
-paths or ports). New logic ships with tests; every bug fix adds one that fails
-without it. Code never compiled is not tested. A test proving little for its length is shrunk,
-merged or cut (the user 2026-12-09): the change names what still covers its behaviour, or why
-no coverage is needed.
+tests: units in the file they test; integration and end to end in test/ with reusable verifiers,
+except tests needing game internals: test_<topic>.zig beside the part they drive. Headless,
+scripted, fixed timestep and seed, deterministic, parallel (no shared globals, fixed paths or
+ports). New logic ships with tests; every bug fix adds one that fails without it. Code never
+compiled is not tested. A test proving little for its length is shrunk, merged or cut: the change
+names what still covers its behaviour, or why no coverage is needed.
 
 style: readable without comments: full descriptive names (single letters only in short loops
 and math), named constants, blank lines between a function's steps where they help. An enum
