@@ -1,12 +1,12 @@
 //! the controls menu's words in a language: key names, the two columns and the footer
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
 const text = @import("text.zig");
 const TextStrings = @import("text/Strings.zig");
 const input_controls = @import("../input/controls.zig");
 
-pub fn key_name(comptime strings: *const TextStrings, comptime key: engine.input.Key) []const u8 {
+pub fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key) []const u8 {
     return switch (key) {
         .left_shift, .right_shift => strings.controls.shift,
         .escape => strings.controls.esc,

@@ -1,7 +1,8 @@
 //! the font's cells on the sheet: faces, glyph widths from the ink, glyph lookups
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const ink = @import("base/ink.zig");
 const font_faces = @import("base/font_faces.zig");
@@ -35,11 +36,11 @@ pub fn glyph_index(ch: u8) ?u8 {
 }
 
 pub fn glyph(i: u8, face: font_faces.Face) u32 {
-    return engine.cell.at(i, rows.get(face));
+    return engine_sheet_cell.at(i, rows.get(face));
 }
 
 pub fn is_glyph(c: u32) bool {
-    const at: engine.layout.Cell = @bitCast(c);
+    const at: engine_shaders_layout.Cell = @bitCast(c);
     for (rows.values) |row| if (at.ty == row and at.tx < chars.len) return true;
     return false;
 }

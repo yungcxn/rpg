@@ -11,13 +11,13 @@ pub const Target = union(enum) {
     pub fn middle(self: Target, mobs: *const Mobs) @Vector(2, f32) {
         return switch (self) {
             .mob => |i| mobs.middle(i),
-            .dummy => engine.vecmath.middle(Dummy.body(overworld.baked.dummy)),
-            .object => |i| engine.vecmath.middle(object_box(overworld.baked.obj_pos[i])),
+            .dummy => engine_vecmath.middle(Dummy.body(overworld.baked.dummy)),
+            .object => |i| engine_vecmath.middle(object_box(overworld.baked.obj_pos[i])),
         };
     }
 };
 
-const half_tile = engine.layout.tile_px / 2;
+const half_tile = engine_shaders_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const recipes = @import("recipes");
@@ -30,7 +30,9 @@ const particles = @import("../fx/particles.zig");
 const carry = @import("carry.zig");
 const Scene = @import("../Scene.zig");
 const Dummy = @import("../../entities/Dummy.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const test_util = @import("../test_util.zig");
@@ -92,7 +94,7 @@ pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: combat.Weight) voi
     const at = dummy + Dummy.hit_at;
     const foot = dummy[1] + Dummy.foot_dy;
     const from = @Vector(2, f32){
-        at[0] - @as(f32, @floatFromInt(side)) * engine.layout.tile_px,
+        at[0] - @as(f32, @floatFromInt(side)) * engine_shaders_layout.tile_px,
         at[1],
     };
     const halves = damage / fight_hp.half_heart;
@@ -181,7 +183,7 @@ pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
     const pan = sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
-    scene.put(.mob_down, engine.Mixer.full, pan, 0);
+    scene.put(.mob_down, EngineAudioMixer.full, pan, 0);
     particles.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
     particles.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
     scene.parts.burst(.spark, .{ middle[0], foot + 1 }, foot - middle[1], 10, 1.4, 1.6);
@@ -235,7 +237,7 @@ pub const shake_ticks = 6;
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     const Game = @import("../../Game.zig");
-    try @import("engine").exhaustive.optimized_only();
+    try @import("engine:dev/exhaustive.zig").optimized_only();
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
     const holds = game.mobs.row(0).guard.?.holds;
@@ -260,12 +262,12 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 /// mobs still standing after it, as bits
 pub fn burst_at(scene: Scene, at: @Vector(2, f32), radius: f32, damage: u16, poise: u8) Mobs.Set {
     const dummy = Dummy.feet(overworld.baked.dummy);
-    if (engine.vecmath.near(dummy, at, radius)) {
+    if (engine_vecmath.near(dummy, at, radius)) {
         hit_dummy(scene, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
     }
     var standing: Mobs.Set = .empty;
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !engine.vecmath.near(
+        if (!scene.mobs.alive(i) or !engine_vecmath.near(
             scene.mobs.middle(i),
             at,
             radius,
@@ -275,7 +277,7 @@ pub fn burst_at(scene: Scene, at: @Vector(2, f32), radius: f32, damage: u16, poi
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const middle = @Vector(2, f32){ spot[0] + half_tile, spot[1] + 10 };
-        if (scene.progress.gone.isSet(i) or !engine.vecmath.near(middle, at, radius)) continue;
+        if (scene.progress.gone.isSet(i) or !engine_vecmath.near(middle, at, radius)) continue;
         _ = hit_object(scene, i);
     }
     return standing;
@@ -295,7 +297,7 @@ pub fn hit_object(scene: Scene, i: usize) bool {
         .bush => carry.cut_bush(scene, i),
         .pot => {
             carry.remove_object(scene, i);
-            const foot = spot[1] + engine.layout.tile_px - 1;
+            const foot = spot[1] + engine_shaders_layout.tile_px - 1;
             particles.burst_off(
                 scene.parts,
                 .shard,
@@ -304,13 +306,13 @@ pub fn hit_object(scene: Scene, i: usize) bool {
                 6,
                 1,
             );
-            const ground = [2]f32{ spot[0] + half_tile, spot[1] + engine.layout.tile_px };
+            const ground = [2]f32{ spot[0] + half_tile, spot[1] + engine_shaders_layout.tile_px };
             scene.parts.burst(.dust, ground, 1, 3, 0.4, 0.2);
             scene.sounds.insert(.shatter);
         },
         .rock => {
             const at = spot + @as(@Vector(2, f32), @splat(half_tile));
-            const foot = spot[1] + engine.layout.tile_px - 1;
+            const foot = spot[1] + engine_shaders_layout.tile_px - 1;
             particles.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
             const pan = sfx.pan_of(spot[0] + half_tile - scene.player.feet_middle()[0]);
             scene.hit_cue(.clink, scene.kit().hit.get(.rock), pan);
@@ -328,7 +330,7 @@ pub fn object_box(spot: @Vector(2, f32)) [4]f32 {
 pub fn riposte_target(scene: Scene) ?usize {
     const box = scene.player.reach_box(fight_classes.spec(scene.player.fighter(), .riposte));
     for (0..scene.mobs.n) |i| {
-        if (scene.mobs.open(i) and engine.vecmath.overlaps(box, scene.mobs.body_of(i))) return i;
+        if (scene.mobs.open(i) and engine_vecmath.overlaps(box, scene.mobs.body_of(i))) return i;
     }
     return null;
 }

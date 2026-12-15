@@ -43,15 +43,17 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   imports are no dependency; a shipped file importing a test file outside a test block fails.
   The new lints ratchet (q and a 2026-12-14): one checked-in allow-list holds the counts per
   file and per edge, counts only go down, the sweeps (plan 3a-3d) drive them to zero.
-  Engine (the user 2026-12-14): no exposure through engine/root.zig either; the game imports
-  the engine file it uses, named by the path rule (engine_sheet_cell). Way (q and a
-  2026-12-15, tried in a scratch build): build.zig walks src/engine and registers every file
-  as a module named engine:<path>; every import of an engine file, inside the engine too, is
-  @import("engine:sheet/cell.zig")
-  (a relative import of a registered file fails: one file, two modules); cycles between them
-  compile; module engine and root.zig go; layers checks the engine: form; the shaders' spirv
-  builds get the same table. Rejected: one root at src/ (loses the compiler's engine to game
-  wall), hand made modules per file.
+  Engine (the user 2026-12-14): no root.zig exposing it; the game imports the engine file it
+  uses, named by the path rule (engine_sheet_cell). Way (q and a 2026-12-15): build.zig
+  (tools/engine.zig) registers every src/engine file as a module named engine:<path>, its
+  imports read from its code; every import of an engine file, inside the engine too, is
+  @import("engine:sheet/cell.zig") (a relative one fails the build: one file, two modules);
+  cycles between them compile; two tables: the game's (target, libc, vulkan, shaders) and a
+  target-less one for the host tools and the spirv shaders. Rejected: one root at src/ (loses the
+  compiler's engine to game wall), hand made modules per file. A test binary runs only its root
+  module's tests, so each engine file with a test block is its own test root (q and a 2026-12-15;
+  about 0.2 s cold a small file); every file's tests run by construction, the engine needs no test
+  reach check.
   Wide systems (q and a 2026-12-14, 3a): the weapon, scroll and fight systems take one context,
   systems/Scene.zig (pointers to the pieces they act on plus the juice outputs: sounds,
   shake, hit stop, impact), built by Game.zig each tick, and their own run state; small ones
@@ -186,7 +188,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   Renderer only draws on its surface; one ranked gpu pick (discrete first) for window and
   offscreen; lights lose their capture pads (capture version up, captures reblessed, images
   equal); the light pass is measured at 1440p before any change. Every tick seeded roll is
-  engine.Rng.hash(tick, salt) with its own spaced salt (q and a 2026-12-12: same odds, other
+  EngineRng.hash(tick, salt) with its own spaced salt (q and a 2026-12-12: same odds, other
   dice; the sim goldens' sound lines moved), the u32 hashes in shaders/hash.zig. Main loop (q
   and a 2026-12-12, cx-engine-main): the golden harness (check, bless, capture, replay, png
   shots) lives in engine/dev/golden.zig, main.zig keeps its loop (tick pacing, recorder,
@@ -306,7 +308,7 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   re-export outside a module root: they hide where a name comes from. Use sites write the
   qualified path, named without stutter (zig style: no vec.Vec2); the names are asked before the
   sweep (cx-aliases). Kept: const X = @This(), file and module imports named after the file, the
-  module roots engine/root.zig and sim.zig, std namespaces (const testing = std.testing).
+  module root sim.zig, std namespaces (const testing = std.testing).
   No exception (the user 2026-12-12: "no exception", "no exposing"): no method re-export (a
   function in a split file is a free call: player_look.strip(p), game_sound.play_at(g, ...)),
   no hub or vocabulary surface (Game's system files, combat's weapon files, Mobs' words, overworld,
@@ -318,7 +320,9 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   view/mobs.zig imports art/mobs/crab.zig as art_mobs_crab (shared src/game), a file in
   entities/ imports entities/mobs/types.zig as mobs_types, a file in the same folder plain
   types; a TitleCase file joins TitleCase (entities/mobs/Roll.zig from entities/ is MobsRoll).
-  Modules keep their name (engine, sim, art, image). File case follows zig (q and a
+  Modules keep their name (sim, art, image); an engine file is engine_<path> outside the engine
+  (engine_sheet_cell, EngineSheetStrip), a file of one type function is imported at its use
+  (@import("engine:data/Pool.zig").Pool(T): no stutter). File case follows zig (q and a
   2026-12-12): a file with top level fields is TitleCase, a namespace of functions lowercase
   (weapons/fallow.zig); a function returning a type stays TitleCase (Pool, Sounds). layers checks.
   Names (the user 2026-12-11): an enum naming each single thing of a set is <set>.Id (recipes.Id:
@@ -331,8 +335,8 @@ design dev: the user's decisions on code, folders, names, tests and how the agen
   cell.at, fx.float, materials.table, overlay.px x y feet. Art (the user 2026-12-11:
   "think about the dev perspective"): no art facade; a caller imports the art file it draws,
   named art_<file> (const art_player = @import("../art/player.zig")), so art_player never reads
-  as the player; engine parts through engine. (engine.cell.at, engine.frame.Cell,
-  engine.Strip.Dir); a file's nested namespace struct flattens into the file.
+  as the player; engine parts by their file (engine_sheet_cell.at, engine_frame.Cell,
+  EngineSheetStrip.Dir); a file's nested namespace struct flattens into the file.
   Vectors (the user 2026-12-11): no type name, @Vector(2, f32) at every site (std has no vector
   math and no named type); engine/vecmath.zig holds only the ops with logic (unit, toward,
   near, distance, len, scale, lerp) and the [4]f32 box ops (overlaps, middle); one line @reduce

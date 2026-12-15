@@ -6,7 +6,8 @@ const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const cards_worn = @import("../cards/worn.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const knock_speed = 3.0;
 
@@ -31,11 +32,11 @@ pub fn take(scene: Scene, hp: u16, from: @Vector(2, f32)) void {
     const kit = scene.kit();
     scene.cue(.hurt, kit.hurt, 0);
     const last = vitals.health > 0 and vitals.health <= fight_hp.heart;
-    if (last) if (kit.hurt_last) |last_sound| scene.put(last_sound, engine.Mixer.full, 0, 0);
+    if (last) if (kit.hurt_last) |last_sound| scene.put(last_sound, EngineAudioMixer.full, 0, 0);
 
     const away = middle - from;
-    const len: @Vector(2, f32) = @splat(@max(engine.vecmath.len(away), 0.01));
-    player.knock = engine.vecmath.scale(away / len, knock_speed);
+    const len: @Vector(2, f32) = @splat(@max(engine_vecmath.len(away), 0.01));
+    player.knock = engine_vecmath.scale(away / len, knock_speed);
     cards_worn.knocked(scene);
     if (player.armored()) {
         player.knock = .{ 0, 0 };
@@ -51,7 +52,7 @@ pub fn hazards(scene: Scene) void {
     if (scene.player.invulnerable()) return;
     const feet = scene.player.feet();
     for (overworld.baked.hazards) |box| {
-        if (!engine.vecmath.overlaps(feet, box)) continue;
+        if (!engine_vecmath.overlaps(feet, box)) continue;
         take(scene, fight_hp.half_heart, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
         return;
     }

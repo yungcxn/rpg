@@ -114,7 +114,7 @@ normals and height (assets/normals.png):
   Placed stamps then throw block shadows (world.terrain_blocks: per column the height of
   each footprint row) and their tops and faces are lit at their height. Cliffs stay at or
   under max_lift (80, a world test checks). Sprites on a plateau would need a height too.
-- Glow: cells marked glowing (engine.cell.glowing) in the art files shine in the colors of
+- Glow: cells marked glowing (engine_sheet_cell.glowing) in the art files shine in the colors of
   palette.glowing; light moves colors along palette.ramps.
 - Check with the live tests: tests/ctl/light_fx.txt and look.txt.
 

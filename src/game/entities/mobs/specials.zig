@@ -4,7 +4,7 @@ const grid = @import("../../world/grid.zig");
 const types = @import("types.zig");
 const kinds = @import("kinds.zig");
 const Roll = @import("Roll.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub const push_fade = 0.82;
 pub const home_margin = 6;
@@ -28,14 +28,14 @@ pub fn home_middle(mobs: anytype, i: usize) @Vector(2, f32) {
 
 pub fn outside(mobs: anytype, i: usize) bool {
     const ring = lawn(mobs, i);
-    return engine.vecmath.distance(mobs.middle(i), ring.center) > ring.radius;
+    return engine_vecmath.distance(mobs.middle(i), ring.center) > ring.radius;
 }
 
 pub fn lawn_blocks(mobs: anytype, i: usize, step: @Vector(2, f32)) bool {
     const ring = lawn(mobs, i);
     const mid = mobs.middle(i);
-    const next = engine.vecmath.distance(mid + step, ring.center);
-    return next > ring.radius and next > engine.vecmath.distance(mid, ring.center);
+    const next = engine_vecmath.distance(mid + step, ring.center);
+    return next > ring.radius and next > engine_vecmath.distance(mid, ring.center);
 }
 
 pub fn brake(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) types.Event {
@@ -55,7 +55,7 @@ pub fn knocked_out(mobs: anytype, i: usize, lawn_rules: kinds.Lawn) ?types.Event
 
 pub fn blind(mobs: anytype, i: usize, lawn_rules: kinds.Lawn, solid: *const grid.Tiles.Solid) void {
     mobs.move(i, mobs.aim[i], solid);
-    mobs.aim[i] = engine.vecmath.scale(mobs.aim[i], push_fade);
+    mobs.aim[i] = engine_vecmath.scale(mobs.aim[i], push_fade);
     if (mobs.timer[i] % lawn_rules.turn_ticks == 0) {
         mobs.face[i] = .{ -mobs.face[i][1], mobs.face[i][0] };
     }
@@ -86,14 +86,14 @@ pub fn fetching(
     };
     const mid = mobs.middle(i);
     const stray_mid = mobs.middle(stray);
-    mobs.face[i] = engine.vecmath.unit(stray_mid - mid);
-    if (engine.vecmath.distance(mid, stray_mid) > shed.reach) {
+    mobs.face[i] = engine_vecmath.unit(stray_mid - mid);
+    if (engine_vecmath.distance(mid, stray_mid) > shed.reach) {
         if (mobs.timer[i] == 0) {
             mobs.herd.release(stray);
             mobs.state[i] = .chase;
             return null;
         }
-        mobs.move(i, engine.vecmath.scale(mobs.face[i], shed.speed), solid);
+        mobs.move(i, engine_vecmath.scale(mobs.face[i], shed.speed), solid);
         return null;
     }
     const ring = lawn(mobs, stray);
@@ -101,11 +101,11 @@ pub fn fetching(
     _ = mobs.hit(stray, mid, shed.stray_harm, 0);
     if (mobs.alive(stray)) {
         mobs.herd.set_stray(stray, false);
-        const over = engine.vecmath.distance(stray_mid, ring.center) - ring.radius + home_margin;
+        const over = engine_vecmath.distance(stray_mid, ring.center) - ring.radius + home_margin;
         const run = mobs.row(stray).run;
         mobs.state[stray] = .patrol;
         mobs.timer[stray] = 0;
-        mobs.aim[stray] = engine.vecmath.unit(ring.center - stray_mid);
+        mobs.aim[stray] = engine_vecmath.unit(ring.center - stray_mid);
         const drive_ticks = @ceil(@max(over, 0) / run);
         mobs.herd.drive(stray, @intFromFloat(@min(255, drive_ticks)));
     }
@@ -163,7 +163,7 @@ pub fn rolling(
     const mid = mobs.middle(i);
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        if (!engine.vecmath.overlaps(mobs.body_of(i), mobs.body_of(j))) continue;
+        if (!engine_vecmath.overlaps(mobs.body_of(i), mobs.body_of(j))) continue;
         mobs.bump[i] = @intCast(j);
         _ = mobs.hit(j, mid, freewheel.slam_harm, freewheel.slam_poise);
         return stop(mobs, i, freewheel, mid, freewheel.stun, .bump);
@@ -243,7 +243,7 @@ pub fn footing(
     mobs.timer[i] = kind.flip;
     mobs.poise[i] = kind.poise;
     mobs.poise_rest[i] = 0;
-    mobs.aim[i] = engine.vecmath.scale(away, 1.8);
+    mobs.aim[i] = engine_vecmath.scale(away, 1.8);
     mobs.drop_count(i);
     return .toppled;
 }

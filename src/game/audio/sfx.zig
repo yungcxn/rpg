@@ -2,7 +2,10 @@
 
 const std = @import("std");
 const recipes = @import("recipes");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_audio_adpcm = @import("engine:audio/adpcm.zig");
+const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 
 pub const Set = std.EnumSet(recipes.Id);
 // a sound's volume as rendered (far sources are quieter)
@@ -15,7 +18,7 @@ pub const volume = 0.7;
 
 // pan of a source `dx` world px right of the listener
 pub fn pan_of(dx: f32) i8 {
-    const pan = std.math.clamp(dx / pan_px, -1, 1) * widest * engine.pan.side;
+    const pan = std.math.clamp(dx / pan_px, -1, 1) * widest * engine_audio_pan.side;
     return @intFromFloat(@round(pan));
 }
 
@@ -26,12 +29,12 @@ pub const hear_px = 288.0;
 // gain of a source `d` world px from the listener
 pub fn gain_of(distance: f32) u8 {
     const nearness = std.math.clamp((hear_px - distance) / (hear_px - near_px), 0, 1);
-    return @intFromFloat(@round(nearness * nearness * engine.Mixer.full));
+    return @intFromFloat(@round(nearness * nearness * EngineAudioMixer.full));
 }
 
 test "gain: full up close, falling with the distance, gone past hear_px" {
-    try std.testing.expectEqual(@as(u8, engine.Mixer.full), gain_of(0));
-    try std.testing.expectEqual(@as(u8, engine.Mixer.full), gain_of(near_px));
+    try std.testing.expectEqual(@as(u8, EngineAudioMixer.full), gain_of(0));
+    try std.testing.expectEqual(@as(u8, EngineAudioMixer.full), gain_of(near_px));
     try std.testing.expect(gain_of(150) > gain_of(200) and gain_of(200) > 0);
     try std.testing.expectEqual(@as(u8, 0), gain_of(hear_px));
 }
@@ -41,7 +44,7 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
     try std.testing.expect(pan_of(-40) < 0 and pan_of(40) > 0);
     try std.testing.expectEqual(pan_of(1000), -pan_of(-1000));
     try std.testing.expectEqual(
-        @as(i8, @intFromFloat(@round(widest * engine.pan.side))),
+        @as(i8, @intFromFloat(@round(widest * engine_audio_pan.side))),
         pan_of(1000),
     );
 }
@@ -54,7 +57,7 @@ const starts = blk: {
     out[0] = 0;
     const offsets = recipes.offsets;
     for (out[1..], offsets[0 .. out.len - 1], offsets[1..], 0..) |*next, start, end, i| {
-        next.* = out[i] + engine.adpcm.bytes_of(end - start);
+        next.* = out[i] + engine_audio_adpcm.bytes_of(end - start);
     }
     break :blk out;
 };
@@ -62,7 +65,7 @@ comptime {
     if (data.len != starts[starts.len - 1]) @compileError("sfx_adpcm is stale: rebuild");
 }
 
-pub fn clip(sound: recipes.Id) engine.adpcm.Clip {
+pub fn clip(sound: recipes.Id) engine_audio_adpcm.Clip {
     const index = @backingInt(sound);
     const len: u32 = @intCast(recipes.offsets[index + 1] - recipes.offsets[index]);
     return .init(data[starts[index]..starts[index + 1]], len);
@@ -71,7 +74,7 @@ pub fn clip(sound: recipes.Id) engine.adpcm.Clip {
 /// every sound by id, the table the mixer plays sounds from
 pub const clips = blk: {
     @setEvalBranchQuota(100_000);
-    var out: [recipes.offsets.len - 1]engine.adpcm.Clip = undefined;
+    var out: [recipes.offsets.len - 1]engine_audio_adpcm.Clip = undefined;
     for (std.enums.values(recipes.Id)) |s| out[@backingInt(s)] = clip(s);
     break :blk out;
 };
@@ -83,7 +86,7 @@ var decoded_yet = false;
 pub fn decoded(sound: recipes.Id) []const i16 {
     if (!decoded_yet) for (std.enums.values(recipes.Id)) |each| {
         const index = @backingInt(each);
-        engine.adpcm.decode_all(
+        engine_audio_adpcm.decode_all(
             clip(each).data,
             all_decoded[recipes.offsets[index]..recipes.offsets[index + 1]],
         );
@@ -100,7 +103,8 @@ test "every sound has samples, all short but thunder and the tripod's wake" {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike => true,
             else => false,
         };
-        const most: usize = if (long) engine.synth.rate * 3 else engine.synth.rate * 11 / 10;
+        const most: usize =
+            if (long) engine_audio_synth.rate * 3 else engine_audio_synth.rate * 11 / 10;
         try std.testing.expect(count > 0 and count < most);
     }
 }
@@ -141,11 +145,11 @@ test "tremolo carries a duty sweep through its pieces, no restart at a seam" {
 
 // goertzel power at `hz` over the louder semitone neighbor
 fn pitch_margin(part: []const i16, hz: f64) f64 {
-    const Meter = @import("engine").Meter;
+    const EngineDevMeter = @import("engine:dev/Meter.zig");
     const semitone = std.math.pow(f64, 2, 1.0 / 12.0);
-    const up = Meter.tone_power(part, hz * semitone, engine.synth.rate);
-    const down = Meter.tone_power(part, hz / semitone, engine.synth.rate);
-    return Meter.tone_power(part, hz, engine.synth.rate) / @max(up, down);
+    const up = EngineDevMeter.tone_power(part, hz * semitone, engine_audio_synth.rate);
+    const down = EngineDevMeter.tone_power(part, hz / semitone, engine_audio_synth.rate);
+    return EngineDevMeter.tone_power(part, hz, engine_audio_synth.rate) / @max(up, down);
 }
 
 test "held notes play at their pitch: goertzel power beats a semitone either side" {
@@ -171,15 +175,15 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
     // the shortest note (drip, 20 ms) still clears it
     const least = 8;
     for (notes) |note| {
-        const from: usize = @intFromFloat(note.from * engine.synth.rate);
-        const to: usize = @intFromFloat(note.to * engine.synth.rate);
+        const from: usize = @intFromFloat(note.from * engine_audio_synth.rate);
+        const to: usize = @intFromFloat(note.to * engine_audio_synth.rate);
         try std.testing.expect(pitch_margin(decoded(note.sound)[from..to], note.hz) > least);
     }
 }
 
 test "every sound is click free by the meter, its tail into silence too, the crackle capped" {
-    const Meter = @import("engine").Meter;
-    const silence: [engine.synth.rate / 50]i16 = @splat(0);
+    const EngineDevMeter = @import("engine:dev/Meter.zig");
+    const silence: [engine_audio_synth.rate / 50]i16 = @splat(0);
     var clicking: usize = 0;
     for (std.enums.values(recipes.Id)) |sound| {
         // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
@@ -191,7 +195,7 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             .thunder_near => 18,
             else => 0,
         };
-        var meter: Meter = .init(engine.synth.rate, 1);
+        var meter: EngineDevMeter = .init(engine_audio_synth.rate, 1);
         meter.add(&silence);
         meter.add(decoded(sound));
         meter.add(&silence);
@@ -210,9 +214,9 @@ test "every sound survives the codec: snr against its render above the floor" {
     var worst: f64 = std.math.inf(f64);
     for (std.enums.values(recipes.Id)) |sound| {
         const segs = recipes.segments.get(sound);
-        const pcm = try gpa.alloc(i16, engine.synth.samples_of(segs));
+        const pcm = try gpa.alloc(i16, engine_audio_synth.samples_of(segs));
         defer gpa.free(pcm);
-        engine.synth.render(segs, pcm);
+        engine_audio_synth.render(segs, pcm);
         var signal: f64 = 0;
         var noise: f64 = 0;
         for (pcm, decoded(sound)) |rendered, coded| {

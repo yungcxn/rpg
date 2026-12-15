@@ -1,7 +1,7 @@
 //! the werewolf's moments as clips for zig build listen
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
 const wav = @import("wav.zig");
@@ -63,10 +63,10 @@ const solos = [_]sim.recipes.Id{
 fn write_solos(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir) !void {
     for (solos) |s| {
         const mono = sim.sfx.decoded(s);
-        const data = try gpa.alloc(i16, mono.len * engine.Mixer.channels);
+        const data = try gpa.alloc(i16, mono.len * EngineAudioMixer.channels);
         defer gpa.free(data);
         for (mono, 0..) |v, i| @memset(
-            data[i * engine.Mixer.channels ..][0..engine.Mixer.channels],
+            data[i * EngineAudioMixer.channels ..][0..EngineAudioMixer.channels],
             v,
         );
         const bytes = std.mem.sliceAsBytes(data);

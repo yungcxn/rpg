@@ -61,13 +61,16 @@ const Glowy = @import("systems/weapons/Glowy.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const ui_hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
-const Sounds = @import("engine").Sounds(recipes.Id);
+const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
 const Ring = @import("fx/Ring.zig");
 const Hush = @import("audio/Hush.zig");
 const Dummy = @import("entities/Dummy.zig");
 const Onlooker = @import("entities/Onlooker.zig");
 const art_player = @import("art/player.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const recipes = @import("recipes");
 const items = @import("items.zig");
 const grid = @import("world/grid.zig");
@@ -142,7 +145,7 @@ taught: std.EnumSet(ui_hint.Hint) = .empty,
 
 sounds: Sounds = .empty,
 beds: ambience_beds.Levels = .initFill(.{}),
-room: engine.Mixer.Room = .{},
+room: EngineAudioMixer.Room = .{},
 calls: Heard.Calls = .{},
 
 /// what the menus act on this tick
@@ -422,7 +425,7 @@ fn hands(self: *Game, actions: controls.Actions) Player.Input {
 }
 
 // the stride before the step, for the footfalls after it
-const Stride = struct { frame: u32, strode: bool, was_facing: engine.Strip.Dir, ran: u16 };
+const Stride = struct { frame: u32, strode: bool, was_facing: EngineSheetStrip.Dir, ran: u16 };
 
 // the player steps (morph gates first), then its moves sound, spend and kick up dust
 fn step_player(self: *Game, given: Player.Input) Stride {
@@ -470,7 +473,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;
-    if (kit.lands and landed) player_sounds.step_sound(scene, 1, engine.Mixer.full);
+    if (kit.lands and landed) player_sounds.step_sound(scene, 1, EngineAudioMixer.full);
     if (dash_over) if (kit.dash_land) |dash_land| scene.cue(.thud, dash_land, 0);
     if (self.player.events.rolled) {
         scene.cue(.roll, kit.roll, 0);
@@ -488,10 +491,10 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         self.sounds.insert((if (forced) kit.torn else null) orelse change);
         const sprite = player_look.sprite(&self.player);
         const mid = @Vector(2, f32){
-            sprite.x + engine.layout.tile_px / 2,
-            sprite.y + engine.layout.tile_px,
+            sprite.x + engine_shaders_layout.tile_px / 2,
+            sprite.y + engine_shaders_layout.tile_px,
         };
-        systems_particles.burst_off(&self.parts, .tuft, mid, engine.cull.bottom(sprite), 10, 0.8);
+        systems_particles.burst_off(&self.parts, .tuft, mid, engine_cull.bottom(sprite), 10, 0.8);
     }
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
@@ -535,7 +538,7 @@ fn step_weapons(self: *Game) void {
         const roar = if (self.player.move == .charged) kit.roar else null;
         if (roar) |roar_sound| scene.put(
             roar_sound,
-            engine.Mixer.full,
+            EngineAudioMixer.full,
             0,
             scene.wander(SystemsScene.hit_wander),
         );
@@ -547,7 +550,7 @@ fn step_weapons(self: *Game) void {
         systems_particles.kick_up_ground(&self.parts, self.vitals.wetness, paws, 0, std.math.pi, 4);
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (kit.landing) |landing| scene.cue(.thud, landing, 0);
-        if (kit.lands) player_sounds.step_sound(scene, 0, engine.Mixer.full);
+        if (kit.lands) player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
         const charged = self.player.move == .charged;
         const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
         self.juice.shake = @max(self.juice.shake, jolt);
@@ -612,10 +615,10 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const scene = self.make_scene();
     const feet = self.player.feet();
     const tile_x: usize = @intFromFloat(
-        std.math.clamp(feet[0] / engine.layout.tile_px, 0, grid.w - 1),
+        std.math.clamp(feet[0] / engine_shaders_layout.tile_px, 0, grid.w - 1),
     );
     const tile_y: usize = @intFromFloat(
-        std.math.clamp(feet[1] / engine.layout.tile_px, 0, grid.h - 1),
+        std.math.clamp(feet[1] / engine_shaders_layout.tile_px, 0, grid.h - 1),
     );
     const ear = self.player.feet_middle();
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
@@ -671,7 +674,7 @@ fn ledge_hop(self: *Game) void {
     const index = overworld.tile_index(below);
     if (!overworld.baked.ledge[index]) return;
     const row: f32 = @floatFromInt(index / grid.w);
-    const land_feet_top = (row + 1) * engine.layout.tile_px + 1;
+    const land_feet_top = (row + 1) * engine_shaders_layout.tile_px + 1;
     self.player.start_hop(land_feet_top - hop_height);
     scene.cue(.hop, scene.kit().hop, 0);
 }
@@ -726,8 +729,8 @@ pub fn set_hour(self: *Game, hours: f32) void {
 pub fn teleport(self: *Game, tile_x: i32, tile_y: i32) void {
     self.player.place(
         .{
-            @floatFromInt(tile_x * engine.layout.tile_px),
-            @floatFromInt(tile_y * engine.layout.tile_px),
+            @floatFromInt(tile_x * engine_shaders_layout.tile_px),
+            @floatFromInt(tile_y * engine_shaders_layout.tile_px),
         },
     );
 }

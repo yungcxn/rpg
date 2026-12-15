@@ -1,8 +1,8 @@
 //! a bed: a steady sound made live from shaped noise, so it never loops
 
 const std = @import("std");
-const synth = @import("synth");
-const Rng = @import("../../Rng.zig");
+const synth = @import("engine:audio/synth.zig");
+const Rng = @import("engine:Rng.zig");
 
 // the game's bed count: Audio.start and set_levels take arrays of it, so a change fails the build
 // where the game hands its beds over

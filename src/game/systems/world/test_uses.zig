@@ -8,7 +8,7 @@ const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
 const items = @import("../../items.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 const test_util = @import("../test_util.zig");
 const Status = @import("../../entities/Status.zig");
 const uses = @import("uses.zig");
@@ -94,12 +94,12 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
         game.solid[overworld.tile_index(spot)] = false;
     }
     use(&game);
-    try t.expectEqual(@as(f32, uses.toss_px), engine.vecmath.distance(game.uses.bait.at, feet));
+    try t.expectEqual(@as(f32, uses.toss_px), engine_vecmath.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
     const wall = @Vector(2, f32){ feet[0], feet[1] + uses.toss_px };
     game.solid[overworld.tile_index(wall)] = true;
     use(&game);
-    const tossed = engine.vecmath.distance(game.uses.bait.at, feet);
+    const tossed = engine_vecmath.distance(game.uses.bait.at, feet);
     try t.expect(tossed >= interact.talk_reach_px and tossed < uses.toss_px);
     try t.expect(!game.solid[overworld.tile_index(game.uses.bait.at)]);
 }
@@ -168,7 +168,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var swats: usize = 0;
     while (game.uses.bait.left > 0) {
         game.step(.empty);
-        nearest = @min(nearest, engine.vecmath.distance(game.mobs.middle(0), game.uses.bait.at));
+        nearest = @min(nearest, engine_vecmath.distance(game.mobs.middle(0), game.uses.bait.at));
         swings += @intFromBool(game.mobs.state[0] == .lunge);
         swats += @intFromBool(game.sounds.contains(.bait_swat));
     }

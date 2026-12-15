@@ -1,14 +1,14 @@
-//! the game's font for engine.text: markup styles, looks, glyph widths and inked boxes
+//! the game's font for engine_text: markup styles, looks, glyph widths and inked boxes
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_text = @import("engine:text.zig");
 const art_font = @import("../art/font.zig");
 const font_faces = @import("../art/base/font_faces.zig");
 const art_ink = @import("../art/base/ink.zig");
 const Strings = @import("text/Strings.zig");
 const build_options = @import("build_options");
 
-pub const layout = engine.text.Layout(@This());
+pub const layout = engine_text.Layout(@This());
 
 // every language file (kb/design/dev.txt string table): its code and its strings
 const files = .{@import("text/en.zig")};

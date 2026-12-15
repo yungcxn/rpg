@@ -3,7 +3,6 @@
 
 const catalog = @import("catalog.zig");
 const EntitiesStatus = @import("../entities/Status.zig");
-const engine = @import("engine");
 
 const Uses = @This();
 
@@ -23,7 +22,7 @@ pub const Spot = struct {
     }
 };
 
-flares: engine.Pool(Spot, max_flares) = .{},
+flares: @import("engine:data/Pool.zig").Pool(Spot, max_flares) = .{},
 bait: Spot = .{},
 
 /// the bait's annoying stacks: full when laid, one fewer each stack's time, none once gone

@@ -1,11 +1,11 @@
 //! live calls (bird song, owl, fox, twig, bubble) played from data and a seed, integer only
 
 const std = @import("std");
-const synth = @import("synth");
-const Rng = @import("../../Rng.zig");
+const synth = @import("engine:audio/synth.zig");
+const Rng = @import("engine:Rng.zig");
 
 pub const voices = 12;
-const audio_pan = @import("../pan.zig");
+const audio_pan = @import("engine:audio/pan.zig");
 const one = 32767;
 // samples every note fades out over at its end (against clicks), a power of two
 const release_bits = 7;
@@ -385,7 +385,7 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
 
 test "a far call plays duller and wetter" {
     const t = std.testing;
-    const Meter = @import("../../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var dry_n: [2 * synth.rate]i32 = @splat(0);
     var send_n: [synth.rate]i32 = @splat(0);
     var dry_f: [2 * synth.rate]i32 = @splat(0);
@@ -430,7 +430,7 @@ test "a far call plays duller and wetter" {
 
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
-    const Meter = @import("../../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     const mate: Call = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
@@ -471,7 +471,7 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
 
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
-    const Meter = @import("../../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     const bubble: Call = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,

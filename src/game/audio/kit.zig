@@ -7,13 +7,13 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const recipes = @import("recipes");
 const world_ground = @import("../world/ground.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const Cue = struct {
     // speed in 1/`sfx.pitch_unit` (the layer keeps its own pitch)
     pitch: i8 = 0,
     // 0 leaves the sound out (the layer still plays)
-    gain: u8 = engine.Mixer.full,
+    gain: u8 = EngineAudioMixer.full,
     // toward the body's right side; the game turns it to the screen by the facing
     pan: i8 = 0,
     own: ?recipes.Id = null,
@@ -80,7 +80,7 @@ pub const human: Kit = .{};
 
 // semitones as speed in 1/256 (rounded)
 fn semis(comptime n: f32) i8 {
-    return @intFromFloat(@round((std.math.pow(f32, 2, n / 12) - 1) * engine.Mixer.pitch_unit));
+    return @intFromFloat(@round((std.math.pow(f32, 2, n / 12) - 1) * EngineAudioMixer.pitch_unit));
 }
 
 // the werewolf, heavy: the human's steps 5 semitones down at full under its paws (shallows
@@ -180,14 +180,14 @@ pub const leopard: Kit = blk: {
 // human's alone (the user 2026-12-04: the foreground must not grow over the ambience)
 const under_layer = 180;
 // heavy: the step under the paws at full (the user 2026-12-04 wants it hard)
-const paw_step = engine.Mixer.full;
+const paw_step = EngineAudioMixer.full;
 
 fn paws(layer: recipes.Id) Cue {
     return .{ .pitch = semis(-5), .gain = paw_step, .layer = layer };
 }
 
 test "the leopard's steps stay under the human's and every strike has its own sound" {
-    for (leopard.step.values) |cue| try std.testing.expect(cue.gain < engine.Mixer.full);
+    for (leopard.step.values) |cue| try std.testing.expect(cue.gain < EngineAudioMixer.full);
     for (combat.lights) |move| try std.testing.expect(leopard.strike.get(move).layer != null);
     try std.testing.expect(leopard.strike.get(.light3).layer.? == .leo_kick);
     try std.testing.expect(leopard.strike.get(.light2).layer.? == .leo_jab);

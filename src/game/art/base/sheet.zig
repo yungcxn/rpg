@@ -1,7 +1,8 @@
 //! the baked sheet, material and menu images embedded as renderer images
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_frame = @import("engine:frame.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const blob = @import("blob");
 const palette = @import("palette");
 const art_ink = @import("ink.zig");
@@ -25,7 +26,7 @@ fn w_texels(bytes: []const u8) u32 {
 fn image_of(
     comptime bytes: []align(@alignOf(u32)) const u8,
     comptime Texel: type,
-) engine.frame.Image {
+) engine_frame.Image {
     if (std.mem.readInt(u64, bytes[0..blob.stamp_bytes], .little) != blob.stamp(Texel)) {
         @compileError("a texel layout other than the one tools/sheet.zig baked");
     }
@@ -35,20 +36,20 @@ fn image_of(
     return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, bytes[header_bytes..]) };
 }
 
-pub const colors = image_of(&sheet_blob, engine.layout.ColorTexel);
-pub const material = image_of(&material_blob, engine.layout.MaterialTexel);
-pub const menu = image_of(&menu_blob, engine.layout.ColorTexel);
+pub const colors = image_of(&sheet_blob, engine_shaders_layout.ColorTexel);
+pub const material = image_of(&material_blob, engine_shaders_layout.MaterialTexel);
+pub const menu = image_of(&menu_blob, engine_shaders_layout.ColorTexel);
 
 pub fn elevation(x: u32, y: u32) u32 {
-    const per = engine.layout.material_px;
+    const per = engine_shaders_layout.material_px;
     const offset = header_bytes + (y * material_w_texels + x / per) * bytes_per_word;
     const word = std.mem.readInt(u32, material_blob[offset..][0..4], .little);
-    const half = word >> @intCast(x % per * @bitSizeOf(engine.layout.Material));
-    return engine.layout.get(engine.layout.Material, "elevation", half);
+    const half = word >> @intCast(x % per * @bitSizeOf(engine_shaders_layout.Material));
+    return engine_shaders_layout.get(engine_shaders_layout.Material, "elevation", half);
 }
 
-pub const ramps: [palette.ramps.len]engine.layout.Ramp = blk: {
-    var out: [palette.ramps.len]engine.layout.Ramp = undefined;
+pub const ramps: [palette.ramps.len]engine_shaders_layout.Ramp = blk: {
+    var out: [palette.ramps.len]engine_shaders_layout.Ramp = undefined;
     for (&out, palette.ramps) |*o, r| {
         o.* = .{ .down = @backingInt(r.down), .up = @backingInt(r.up) };
     }
@@ -61,7 +62,7 @@ pub const warm: [palette.warm.len]u4 = blk: {
     break :blk out;
 };
 
-// the renderer's status tint maps (engine.frame.Config.tints), by `palette.Tint`
+// the renderer's status tint maps (engine_frame.Config.tints), by `palette.Tint`
 pub const tints: [1 << @bitSizeOf(palette.Tint)][16]u4 = blk: {
     var out: [1 << @bitSizeOf(palette.Tint)][16]u4 = @splat(std.simd.iota(u4, 16));
     for (std.enums.values(palette.Tint)) |t| {
@@ -76,8 +77,8 @@ pub const glow_mask: u16 = blk: {
     break :blk m;
 };
 
-const pixels_per_word = engine.layout.color_px;
-const bits_per_pixel = engine.layout.color_bits;
+const pixels_per_word = engine_shaders_layout.color_px;
+const bits_per_pixel = engine_shaders_layout.color_bits;
 const color_mask = (1 << bits_per_pixel) - 1;
 
 pub fn tile_empty(tx: usize, ty: usize) bool {
@@ -92,9 +93,9 @@ pub fn menu_tile_empty(tx: usize, ty: usize) bool {
 // slower to compile (598 s against 98 s, kb/perf.txt 2026-12-06)
 fn blob_tile_empty(bytes: []const u8, tx: usize, ty: usize) bool {
     const w = w_texels(bytes);
-    const words_per_row = engine.layout.tile_px / pixels_per_word;
-    for (0..engine.layout.tile_px) |row| for (0..words_per_row) |k| {
-        const word = (ty * engine.layout.tile_px + row) * w + tx * words_per_row + k;
+    const words_per_row = engine_shaders_layout.tile_px / pixels_per_word;
+    for (0..engine_shaders_layout.tile_px) |row| for (0..words_per_row) |k| {
+        const word = (ty * engine_shaders_layout.tile_px + row) * w + tx * words_per_row + k;
         const offset = header_bytes + word * bytes_per_word;
         if (std.mem.readInt(u32, bytes[offset..][0..4], .little) != 0) return false;
     };
@@ -124,7 +125,7 @@ pub fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
 test "sheet header and emptiness" {
     try std.testing.expectEqual(@as(u32, 416), colors.w);
     // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
-    try std.testing.expect(colors.h > 2560 and colors.h <= 256 * engine.layout.tile_px);
+    try std.testing.expect(colors.h > 2560 and colors.h <= 256 * engine_shaders_layout.tile_px);
     try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
     try std.testing.expectEqual(colors.h, material.h);
     comptime {
@@ -140,29 +141,32 @@ test "the blob reads match the texels views: every menu pixel, every elevation" 
         const want = word >> @intCast(x % pixels_per_word * bits_per_pixel) & color_mask;
         try std.testing.expectEqual(want, menu_pixel(x, y));
     };
-    const per = engine.layout.material_px;
+    const per = engine_shaders_layout.material_px;
     for (0..material.h) |y| for (0..material.w * per) |x| {
         const word = material.texels[y * material.w + x / per];
-        const half = word >> @intCast(x % per * @bitSizeOf(engine.layout.Material));
-        const want = engine.layout.get(engine.layout.Material, "elevation", half);
+        const half = word >> @intCast(x % per * @bitSizeOf(engine_shaders_layout.Material));
+        const want = engine_shaders_layout.get(engine_shaders_layout.Material, "elevation", half);
         try std.testing.expectEqual(want, elevation(@intCast(x), @intCast(y)));
     };
 }
 
 test "the art_ink blob matches a pixel scan: every tile's box and width, every column top" {
-    const tiles_w = colors.w * pixels_per_word / engine.layout.tile_px;
-    const tiles_h = colors.h / engine.layout.tile_px;
-    comptime std.debug.assert(art_ink.tile_px == engine.layout.tile_px);
+    const tiles_w = colors.w * pixels_per_word / engine_shaders_layout.tile_px;
+    const tiles_h = colors.h / engine_shaders_layout.tile_px;
+    comptime std.debug.assert(art_ink.tile_px == engine_shaders_layout.tile_px);
     for (0..tiles_h) |ty| for (0..tiles_w) |tx| {
         var want: art_ink.Tile = .{
-            .x0 = engine.layout.tile_px,
+            .x0 = engine_shaders_layout.tile_px,
             .x1 = 0,
-            .y0 = engine.layout.tile_px,
+            .y0 = engine_shaders_layout.tile_px,
             .y1 = 0,
             .bright_w = 0,
         };
-        for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
-            const p = pixel(tx * engine.layout.tile_px + x, ty * engine.layout.tile_px + y);
+        for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
+            const p = pixel(
+                tx * engine_shaders_layout.tile_px + x,
+                ty * engine_shaders_layout.tile_px + y,
+            );
             const xb: u8 = @intCast(x);
             const yb: u8 = @intCast(y);
             if (p > 1) want.bright_w = @max(want.bright_w, xb + 1);
@@ -173,10 +177,10 @@ test "the art_ink blob matches a pixel scan: every tile's box and width, every c
             want.y1 = @max(want.y1, yb + 1);
         };
         try std.testing.expectEqual(want, art_ink.tile(tx, ty));
-        for (0..engine.layout.tile_px) |x| {
-            const col = tx * engine.layout.tile_px + x;
-            const top: u8 = for (0..engine.layout.tile_px) |y| {
-                if (pixel(col, ty * engine.layout.tile_px + y) != 0) break @intCast(y);
+        for (0..engine_shaders_layout.tile_px) |x| {
+            const col = tx * engine_shaders_layout.tile_px + x;
+            const top: u8 = for (0..engine_shaders_layout.tile_px) |y| {
+                if (pixel(col, ty * engine_shaders_layout.tile_px + y) != 0) break @intCast(y);
             } else art_ink.none;
             try std.testing.expectEqual(top, art_ink.column_top(col, ty));
         }

@@ -30,8 +30,10 @@ const PlayerGrip = @import("../player/Grip.zig");
 const CardsWorn = @import("../cards/Worn.zig");
 const ItemsUses = @import("../items/Uses.zig");
 const recipes = @import("recipes");
-const engine = @import("engine");
-const Sounds = @import("engine").Sounds(recipes.Id);
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineRng = @import("engine:Rng.zig");
+const engine_audio_pan = @import("engine:audio/pan.zig");
+const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipes.Id);
 
 const Scene = @This();
 
@@ -75,7 +77,7 @@ pub fn kit(scene: Scene) *const audio_kit.Kit {
 }
 
 pub fn play_at(scene: Scene, sound: recipes.Id, x: f32) void {
-    scene.play_pitched(sound, x, engine.Mixer.full, 0);
+    scene.play_pitched(sound, x, EngineAudioMixer.full, 0);
 }
 
 /// `sound` where it happens at `gain` and `pitch` (a moving thing's speed)
@@ -97,10 +99,11 @@ pub fn hit_cue(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8) 
 
 fn cue_off(scene: Scene, base: recipes.Id, kit_cue: audio_kit.Cue, pan: i8, off: i8) void {
     const summed = @as(i16, pan) + scene.body_pan(kit_cue.pan);
-    const panned: i8 = @intCast(std.math.clamp(summed, -engine.pan.side, engine.pan.side));
+    const panned: i8 =
+        @intCast(std.math.clamp(summed, -engine_audio_pan.side, engine_audio_pan.side));
     const pitch: i8 = @intCast(std.math.clamp(@as(i16, kit_cue.pitch) + off, -127, 127));
     if (kit_cue.gain > 0) scene.put(kit_cue.own orelse base, kit_cue.gain, panned, pitch);
-    if (kit_cue.layer) |layer| scene.put(layer, engine.Mixer.full, panned, off);
+    if (kit_cue.layer) |layer| scene.put(layer, EngineAudioMixer.full, panned, off);
 }
 
 /// a body sound's pan by the way the player faces
@@ -115,6 +118,6 @@ pub fn body_pan(scene: Scene, pan: i8) i8 {
 /// a pitch offset within `most` either way, new for each sound of the tick
 pub fn wander(scene: Scene, comptime most: u8) i8 {
     const salt = wander_salt +% @as(u32, @intCast(scene.sounds.count()));
-    const roll = engine.Rng.hash(scene.tick, salt);
+    const roll = EngineRng.hash(scene.tick, salt);
     return @intCast(@as(i16, @intCast(roll % (2 * most + 1))) - most);
 }

@@ -4,7 +4,7 @@
 // so none lies on a tile border and the walk is exact and symmetric; a ray through a tile
 // corner is blocked by either side tile, no sight slips between two diagonal trunks; pure
 const std = @import("std");
-const layout = @import("../shaders/layout.zig");
+const layout = @import("engine:shaders/layout.zig");
 
 // a tile in half px
 const span_half = 2 * layout.tile_px;
@@ -202,7 +202,7 @@ const Rated = struct {
 };
 
 const testing = std.testing;
-const test_grid = @import("grid.zig").Grid(96, 64);
+const test_grid = @import("engine:tiles/grid.zig").Grid(96, 64);
 const tested = Sight(test_grid);
 
 fn open_grid() tested.Grid {

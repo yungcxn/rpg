@@ -1,9 +1,9 @@
 //! sprite art shared by the scene and shadow shaders: quad corners and words, sheet, sway, flip
 
-const layout = @import("layout.zig");
-const fetch = @import("fetch.zig");
-const wind = @import("wind.zig");
-const push = @import("push.zig");
+const layout = @import("engine:shaders/layout.zig");
+const fetch = @import("engine:shaders/fetch.zig");
+const wind = @import("engine:shaders/wind.zig");
+const push = @import("engine:shaders/push.zig");
 
 pub const sheet = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "sheet",

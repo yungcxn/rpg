@@ -5,7 +5,7 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 const classes = @import("classes.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 pub const Row = struct {
     weapon: combat.Weapon,
@@ -17,7 +17,7 @@ pub const Row = struct {
     chain_area: f32 = 0,
 
     pub fn chain_dps(self: Row) f32 {
-        return self.chain_damage / self.chain_ticks * engine.layout.ticks_per_second;
+        return self.chain_damage / self.chain_ticks * engine_shaders_layout.ticks_per_second;
     }
 
     pub fn stamina_per_hp(self: Row) f32 {

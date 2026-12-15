@@ -10,7 +10,8 @@ const art_player = @import("../art/player.zig");
 const blade_room = @import("blade_room");
 const art_sheet = @import("../art/base/sheet.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Pose = @import("Pose.zig");
 const Form = @import("Form.zig");
 const fight_forms = @import("../fight/forms.zig");
@@ -113,27 +114,27 @@ test "a wide or tall strip's body grows around the same feet and center" {
     player.dir = .right;
     const sprite = look.sprite(&player);
     const b = look.drawn(&player, sprite);
-    const w = @as(engine.layout.Size, @bitCast(b.size)).w;
+    const w = @as(engine_shaders_layout.Size, @bitCast(b.size)).w;
     try testing.expectEqual(art_player.swing.get(.right).w, w);
     try testing.expect(w > 1);
     const wf: f32 = @floatFromInt(w);
-    const drawn_middle = b.x + wf * engine.layout.tile_px / 2;
-    try testing.expectEqual(sprite.x + engine.layout.tile_px / 2, drawn_middle);
+    const drawn_middle = b.x + wf * engine_shaders_layout.tile_px / 2;
+    try testing.expectEqual(sprite.x + engine_shaders_layout.tile_px / 2, drawn_middle);
     try testing.expectEqual(sprite.y, b.y);
     player.mode = .idle;
     try testing.expectEqual(look.sprite(&player), look.drawn(&player, look.sprite(&player)));
     player.form = .wolf;
     const ws = look.sprite(&player);
     const wb = look.drawn(&player, ws);
-    const size: engine.layout.Size = @bitCast(wb.size);
+    const size: engine_shaders_layout.Size = @bitCast(wb.size);
     try testing.expectEqual(look.strip(&player).h, size.h);
     try testing.expectEqual(
-        ws.y + 2 * engine.layout.tile_px,
-        wb.y + @as(f32, @floatFromInt(size.h)) * engine.layout.tile_px,
+        ws.y + 2 * engine_shaders_layout.tile_px,
+        wb.y + @as(f32, @floatFromInt(size.h)) * engine_shaders_layout.tile_px,
     );
     try testing.expectEqual(
-        ws.x + engine.layout.tile_px,
-        wb.x + @as(f32, @floatFromInt(size.w)) * engine.layout.tile_px / 2,
+        ws.x + engine_shaders_layout.tile_px,
+        wb.x + @as(f32, @floatFromInt(size.w)) * engine_shaders_layout.tile_px / 2,
     );
 }
 
@@ -142,7 +143,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
     player.dir = .right;
-    const shown = [_]engine.Strip.Arc{ .swing, .back, .chop, .thrust };
+    const shown = [_]EngineSheetStrip.Arc{ .swing, .back, .chop, .thrust };
     for ([_]combat.Move{ .light1, .light2, .light3, .sprint_attack }, shown) |m, a| {
         player.move = m;
         try testing.expectEqual(art_player.arcs.get(a).get(.right), look.strip(&player));
@@ -160,7 +161,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     var player = Player.init(.{ 100, 100 });
     player.mode = .attack;
     player.dir = .up;
-    const cases = [_]struct { w: combat.Weapon, m: combat.Move, a: engine.Strip.Arc }{
+    const cases = [_]struct { w: combat.Weapon, m: combat.Move, a: EngineSheetStrip.Arc }{
         .{ .w = .hedgecutter, .m = .heavy2, .a = .sweep },
         .{ .w = .bridgebreaker, .m = .heavy2, .a = .sweep },
         .{ .w = .glowy, .m = .light4, .a = .stab },
@@ -180,7 +181,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     const sweep = art_player.sword.block(@backingInt(combat.Weapon.hedgecutter), .sweep);
     const wide = art_player.sword.block(@backingInt(combat.Weapon.bridgebreaker), .sweep);
     try testing.expect(!std.meta.eql(sweep, wide));
-    for ([_]engine.Strip.Arc{ .swing, .back, .chop, .thrust }) |a| {
+    for ([_]EngineSheetStrip.Arc{ .swing, .back, .chop, .thrust }) |a| {
         const plain = art_player.sword.block(@backingInt(combat.Weapon.hedgecutter), a);
         try testing.expect(!std.meta.eql(sweep, plain));
         const stab = art_player.sword.block(@backingInt(combat.Weapon.glowy), .stab);
@@ -197,8 +198,8 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
     const cases = [_]struct {
         w: combat.Weapon,
         m: combat.Move,
-        body: engine.Strip.Strips,
-        a: engine.Strip.Arc,
+        body: EngineSheetStrip.Strips,
+        a: EngineSheetStrip.Arc,
     }{
         .{
             .w = .hedgecutter,
@@ -218,7 +219,7 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
         .{ .w = .hedgecutter, .m = .late_light, .body = art_player.held, .a = .chop },
         .{ .w = .glowy, .m = .late_light, .body = art_player.held, .a = .chop },
     };
-    for (cases) |c| for (std.enums.values(engine.Strip.Dir)) |d| {
+    for (cases) |c| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         player.weapon = c.w;
         player.move = c.m;
         player.dir = d;
@@ -228,7 +229,7 @@ test "the old blades' branch moves: their own bodies, blades and crescents" {
             look.blade_block(&player),
         );
     };
-    for ([_]engine.Strip.Arc{ .back_cut, .turn }) |a| {
+    for ([_]EngineSheetStrip.Arc{ .back_cut, .turn }) |a| {
         try testing.expect(
             !std.meta.eql(art_player.sword.block(0, a), art_player.sword.block(2, a)),
         );
@@ -259,7 +260,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
             ) orelse return error.NoSmear;
             const arc = Pose.poses.get(move_spec.motion).arc;
             const block = art_player.sword.block(@backingInt(w), arc);
-            for (0..art_player.sword.looks) |l| for (std.enums.values(engine.Strip.Dir)) |d| {
+            for (0..art_player.sword.looks) |l| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
                 for (0..art_player.sword.frames) |f| {
                     const phase: u32 = @intCast(f);
                     const blade_look: art_player.sword.BladeLook = @intCast(l);
@@ -269,7 +270,7 @@ test "every own crescent a reachable blade move shows is drawn, on the slash and
                         return error.NoBlade;
                     const smeared = phase >= 1 and phase <= 2;
                     try testing.expectEqual(smeared, shown.cell != plain.cell);
-                    const cell: engine.layout.Cell = @bitCast(shown.cell);
+                    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
                     var drawn: u8 = 0;
                     for (0..shown.w) |x| for (0..shown.h) |y| {
                         if (!art_sheet.tile_empty(cell.tx + x, cell.ty + y)) drawn += 1;
@@ -285,7 +286,7 @@ test "every move of every form and class shows frames its body strip has" {
     for (std.enums.values(combat.Weapon)) |w| for (std.enums.values(combat.Move)) |m| {
         const move_spec = fight_classes.spec(w, m);
         const move_pose = Pose.poses.get(move_spec.motion);
-        for (std.enums.values(engine.Strip.Dir)) |d| for (move_pose.frames) |frame_index| {
+        for (std.enums.values(EngineSheetStrip.Dir)) |d| for (move_pose.frames) |frame_index| {
             try std.testing.expect(frame_index < move_pose.body.get(d).frames);
         };
     };
@@ -298,14 +299,14 @@ test "every move of every form and class shows frames its body strip has" {
 // a blade or smear inked on its blade cell's outer px row or column was cut there when drawn:
 // its packed box at its place in the cell, the tiles on the cell's border checked
 fn cut_sides(shown: art_player.sword.Shown) [4]bool {
-    const cell: engine.layout.Cell = @bitCast(shown.cell);
+    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
     const cell_tile = [2]usize{
-        shown.at[0] / engine.layout.tile_px,
-        shown.at[1] / engine.layout.tile_px,
+        shown.at[0] / engine_shaders_layout.tile_px,
+        shown.at[1] / engine_shaders_layout.tile_px,
     };
     const cell_tiles = [2]usize{
-        blade_room.cell_px[0] / engine.layout.tile_px,
-        blade_room.cell_px[1] / engine.layout.tile_px,
+        blade_room.cell_px[0] / engine_shaders_layout.tile_px,
+        blade_room.cell_px[1] / engine_shaders_layout.tile_px,
     };
     var sides = [4]bool{ false, false, false, false };
     for (0..shown.w) |x| for (0..shown.h) |y| {
@@ -313,10 +314,10 @@ fn cut_sides(shown: art_player.sword.Shown) [4]bool {
         if (tile.x1 == 0) continue;
         if (cell_tile[0] + x == 0 and tile.x0 == 0) sides[0] = true;
         const right_edge = cell_tile[0] + x == cell_tiles[0] - 1;
-        if (right_edge and tile.x1 == engine.layout.tile_px) sides[1] = true;
+        if (right_edge and tile.x1 == engine_shaders_layout.tile_px) sides[1] = true;
         if (cell_tile[1] + y == 0 and tile.y0 == 0) sides[2] = true;
         const bottom_edge = cell_tile[1] + y == cell_tiles[1] - 1;
-        if (bottom_edge and tile.y1 == engine.layout.tile_px) sides[3] = true;
+        if (bottom_edge and tile.y1 == engine_shaders_layout.tile_px) sides[3] = true;
     };
     return sides;
 }
@@ -333,7 +334,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
         var moves = reached(player.fighter()).iterator();
         while (moves.next()) |m| {
             player.move = m;
-            for (0..art_player.sword.looks) |l| for (std.enums.values(engine.Strip.Dir)) |d| {
+            for (0..art_player.sword.looks) |l| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
                 for (0..art_player.sword.frames) |f| {
                     const phase: u32 = @intCast(f);
                     const blade_look: art_player.sword.BladeLook = @intCast(l);
@@ -346,7 +347,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
                         phase,
                     ) orelse
                         continue;
-                    const cell: engine.layout.Cell = @bitCast(shown.cell);
+                    const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
                     const sides = cut_sides(shown);
                     if (std.mem.allEqual(bool, &sides, false)) continue;
                     hits += 1;

@@ -9,7 +9,7 @@ const items = @import("../../items.zig");
 const controls = @import("../../input/controls.zig");
 const player_sounds = @import("player_sounds.zig");
 const Scene = @import("../Scene.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
@@ -79,7 +79,7 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.mobs.n = 0;
-    const still = test_util.heard_over(&game, .empty, 10 * engine.layout.ticks_per_second);
+    const still = test_util.heard_over(&game, .empty, 10 * engine_shaders_layout.ticks_per_second);
     const breaths = still.get(.wolf_breath_in) + still.get(.wolf_breath_out);
     try t.expect(breaths >= 7 and still.get(.wolf_breath_out) >= 4);
     var run = controls.Actions.empty;
@@ -89,6 +89,7 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     const after = test_util.heard_over(&game, .empty, player_sounds.winded_ticks);
     try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
     var human_game = Game.init_plain();
-    const human = test_util.heard_over(&human_game, .empty, 10 * engine.layout.ticks_per_second);
+    const human =
+        test_util.heard_over(&human_game, .empty, 10 * engine_shaders_layout.ticks_per_second);
     try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
 }

@@ -16,7 +16,8 @@ const Mobs = @import("../../entities/Mobs.zig");
 const Binder = @import("../../cards/Binder.zig");
 const SlowSoul = @import("../../cards/SlowSoul.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const cards_Homesick = @import("../../cards/Homesick.zig");
 const Homesick_Rewind = @import("../../cards/Homesick/Rewind.zig");
 const player_look = @import("../../player/look.zig");
@@ -48,7 +49,7 @@ test "Slow Soul: a roll leaves the image where it began; it takes one hit, then 
     try t.expect(game.player.mode == .roll);
     const image = game.worn.soul.image.?;
     try t.expectEqual(start.x, image.x);
-    try t.expectEqual(engine.cull.bottom(start), engine.cull.bottom(image));
+    try t.expectEqual(engine_cull.bottom(start), engine_cull.bottom(image));
     try t.expectEqual(start.cell, image.cell);
     for (0..Player.roll_ticks + SlowSoul.stays_ticks - 2) |_| game.step(.empty);
     try t.expect(game.worn.soul.image != null and game.player.mode != .roll);
@@ -385,8 +386,8 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     }
     const index = spot orelse return error.NoTallPlantInWorld;
     const centre = @Vector(2, f32){
-        (@as(f32, @floatFromInt(index % grid.w)) + 0.5) * engine.layout.tile_px,
-        (@as(f32, @floatFromInt(index / grid.w)) + 0.5) * engine.layout.tile_px,
+        (@as(f32, @floatFromInt(index % grid.w)) + 0.5) * engine_shaders_layout.tile_px,
+        (@as(f32, @floatFromInt(index / grid.w)) + 0.5) * engine_shaders_layout.tile_px,
     };
     const offset = game.player.feet_middle();
     game.player.place(.{

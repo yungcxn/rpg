@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const Base = @import("Base.zig");
-const vk_result = @import("vk_result.zig");
-const Platform = @import("../Platform.zig");
+const Base = @import("engine:Renderer/Base.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const Platform = @import("engine:Platform.zig");
 
 const SwapChain = @This();
 

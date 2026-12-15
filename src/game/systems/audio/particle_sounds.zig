@@ -2,7 +2,10 @@
 // one sound a group a tick, likelier the more touch down at once, placed at the nearest
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineRng = @import("engine:Rng.zig");
+const engine_particles = @import("engine:particles.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const Scene = @import("../Scene.zig");
 const kinds = @import("../../fx/particles/kinds.zig");
 const particles = @import("../../fx/particles.zig");
@@ -19,10 +22,10 @@ const wander = 12;
 // patter 13 under the rain, a foot's drop 5 under its splash, a spark 6 under the clank
 const Heard = struct { sound: recipes.Id, gain: u8, odds: u8 };
 const heard = std.EnumArray(Group, Heard).init(.{
-    .leaf = .{ .sound = .leaf_land, .gain = engine.Mixer.full, .odds = 3 },
+    .leaf = .{ .sound = .leaf_land, .gain = EngineAudioMixer.full, .odds = 3 },
     .drip = .{ .sound = .drop_land, .gain = 130, .odds = 3 },
-    .drop = .{ .sound = .drop_land, .gain = engine.Mixer.full, .odds = 2 },
-    .spark = .{ .sound = .spark_land, .gain = engine.Mixer.full, .odds = 2 },
+    .drop = .{ .sound = .drop_land, .gain = EngineAudioMixer.full, .odds = 2 },
+    .spark = .{ .sound = .spark_land, .gain = EngineAudioMixer.full, .odds = 2 },
 });
 
 fn group_of(kind: kinds.Id) ?Group {
@@ -43,7 +46,7 @@ pub fn hear(scene: Scene, touches: []const particles.Pool.Touch) void {
     for (touches) |touch| {
         const group = group_of(touch.kind) orelse continue;
         const at = @Vector(2, f32){ @floatFromInt(touch.x), @floatFromInt(touch.y) };
-        const offset = at / @as(@Vector(2, f32), @splat(engine.particles.pos_one)) - ear;
+        const offset = at / @as(@Vector(2, f32), @splat(engine_particles.pos_one)) - ear;
         count.getPtr(group).* += 1;
         const best = nearest.get(group);
         if (@reduce(.Add, offset * offset) < @reduce(.Add, best * best)) nearest.set(group, offset);
@@ -52,11 +55,11 @@ pub fn hear(scene: Scene, touches: []const particles.Pool.Touch) void {
     for (std.enums.values(Group)) |group| {
         const touched = count.get(group);
         const group_sound = heard.get(group);
-        const roll = engine.Rng.hash(scene.tick, salt + @as(u32, @backingInt(group)));
+        const roll = EngineRng.hash(scene.tick, salt + @as(u32, @backingInt(group)));
         if (touched == 0 or roll % group_sound.odds >= touched) continue;
         const offset = nearest.get(group);
-        const near_gain: u16 = sfx.gain_of(engine.vecmath.len(offset));
-        const gain = near_gain * group_sound.gain / engine.Mixer.full;
+        const near_gain: u16 = sfx.gain_of(engine_vecmath.len(offset));
+        const gain = near_gain * group_sound.gain / EngineAudioMixer.full;
         if (gain == 0) continue;
         const pitch: i8 = @intCast(@as(i32, @intCast((roll >> 8) % (2 * wander + 1))) - wander);
         scene.put(group_sound.sound, @intCast(gain), sfx.pan_of(offset[0]), pitch);

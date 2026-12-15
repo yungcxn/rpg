@@ -1,7 +1,8 @@
 //! every strip an art file names shows art on every frame; no sprite bakes a ground shadow
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const art = @import("art");
 const art_sheet = @import("base/sheet.zig");
 const onlooker = @import("onlooker.zig");
@@ -9,7 +10,7 @@ const dummy = @import("dummy.zig");
 const ground = @import("ground.zig");
 const props = @import("props.zig");
 
-const sheet_rows: u8 = @intCast(art_sheet.colors.h / engine.layout.tile_px);
+const sheet_rows: u8 = @intCast(art_sheet.colors.h / engine_shaders_layout.tile_px);
 
 const files = .{
     .{ "player", @import("player.zig") },
@@ -32,7 +33,7 @@ const files = .{
     .{ "leopard", @import("forms/leopard.zig") },
 };
 
-fn check_strip(path: []const u8, strip: engine.Strip) !void {
+fn check_strip(path: []const u8, strip: EngineSheetStrip) !void {
     for (0..strip.frames) |f| {
         const tx = strip.tx + f * strip.w;
         const ty: usize = strip.ty;
@@ -42,25 +43,25 @@ fn check_strip(path: []const u8, strip: engine.Strip) !void {
     }
 }
 
-const StripCheck = fn ([]const u8, engine.Strip) anyerror!void;
+const StripCheck = fn ([]const u8, EngineSheetStrip) anyerror!void;
 
 fn check_catalog(comptime T: type, comptime path: []const u8, comptime check: StripCheck) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
         const value = @field(T, name);
         const Value = @TypeOf(value);
         const decl_path = path ++ "." ++ name;
-        if (Value == engine.Strip) {
+        if (Value == EngineSheetStrip) {
             try check(decl_path, value);
-        } else if (Value == engine.Strip.Strips) {
-            for (std.enums.values(engine.Strip.Dir)) |d| try check(decl_path, value.get(d));
-        } else if (Value == std.enums.EnumArray(engine.Strip.Arc, engine.Strip.Strips)) {
+        } else if (Value == EngineSheetStrip.Strips) {
+            for (std.enums.values(EngineSheetStrip.Dir)) |d| try check(decl_path, value.get(d));
+        } else if (Value == std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Strips)) {
             for (std.enums.values(
-                engine.Strip.Arc,
-            )) |a| for (std.enums.values(engine.Strip.Dir)) |d| {
+                EngineSheetStrip.Arc,
+            )) |a| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
                 try check(decl_path, value.get(a).get(d));
             };
         } else if (Value == type and @typeInfo(value) == .@"struct") {
-            const nested = value != engine.Strip and value != engine.layout.Cell;
+            const nested = value != EngineSheetStrip and value != engine_shaders_layout.Cell;
             if (nested) try check_catalog(value, decl_path, check);
         }
     }
@@ -73,7 +74,7 @@ test "every strip the art files name shows art on every frame" {
 // the sun and lights throw the shadows (shaders/sun.zig), a baked one doubles them
 fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void {
     const gpa = std.testing.allocator;
-    const tile_px = engine.layout.tile_px;
+    const tile_px = engine_shaders_layout.tile_px;
     var grid = try art.Grid.init(gpa, w * tile_px, h * tile_px);
     defer gpa.free(grid.px);
     for (0..grid.h) |y| for (0..grid.w) |x| {
@@ -88,7 +89,7 @@ fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void
     return error.BakedShadow;
 }
 
-fn strip_shadow_free(path: []const u8, strip: engine.Strip) !void {
+fn strip_shadow_free(path: []const u8, strip: EngineSheetStrip) !void {
     const h = @min(strip.h, sheet_rows - strip.ty);
     for (0..strip.frames) |f| try shadow_free(path, strip.tx + f * strip.w, strip.ty, strip.w, h);
 }
@@ -140,7 +141,7 @@ const sized_cells = [_]Sized{
 test "no sprite an art file names bakes a ground shadow" {
     inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], strip_shadow_free);
     for (sized_cells) |sized| {
-        const cell: engine.layout.Cell = @bitCast(sized.cell);
+        const cell: engine_shaders_layout.Cell = @bitCast(sized.cell);
         for (0..@as(usize, cell.frames_minus1) + 1) |f| {
             const tx = cell.tx + if (cell.axis_y) 0 else f * sized.w;
             const ty = cell.ty + if (cell.axis_y) f * sized.h else 0;

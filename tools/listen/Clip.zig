@@ -1,7 +1,10 @@
 //! one scripted moment of the player as a clip: its wav, its sounds, its loudness
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 const Clip = @This();
@@ -74,10 +77,10 @@ pub fn write_clips(
     }
 }
 
-pub const Result = struct { lufs: f32, sound: engine.Meter.Stretch };
+pub const Result = struct { lufs: f32, sound: EngineDevMeter.Stretch };
 
 const Dry = struct {
-    mixer: *engine.Mixer,
+    mixer: *EngineAudioMixer,
 
     pub fn play(self: Dry, sound: u16, gain: u8, pan: i8, pitch: i8) void {
         self.mixer.play(sound, gain, pan, pitch);
@@ -104,10 +107,10 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     place(&game, clip.at);
     var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;
-    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
-    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
-    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
-    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
     for ([_][]const u8{ clip.script, "release\nstep " ++ tail }) |part| {
         var lines = std.mem.splitScalar(u8, part, '\n');
         while (lines.next()) |raw| {
@@ -128,8 +131,8 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
                 };
                 try log(&game, events);
                 game.hear(Dry{ .mixer = &mixer });
-                const frames = engine.Mixer.tick_frames(game.tick);
-                const block = pcm[0 .. frames * engine.Mixer.channels];
+                const frames = EngineAudioMixer.tick_frames(game.tick);
+                const block = pcm[0 .. frames * EngineAudioMixer.channels];
                 mixer.mix(block);
                 meter.add(block);
                 loud.add(block);
@@ -151,12 +154,12 @@ fn log(game: *const sim.Game, writer: *std.Io.Writer) !void {
 }
 
 const howl_in = 10;
-const tail = std.fmt.comptimePrint("{d}", .{engine.layout.ticks_per_second});
+const tail = std.fmt.comptimePrint("{d}", .{engine_shaders_layout.ticks_per_second});
 
 fn stand(game: *sim.Game, tx: usize, ty: usize) void {
-    const x: f32 = @floatFromInt(tx * engine.layout.tile_px);
-    const y: f32 = @floatFromInt(ty * engine.layout.tile_px);
-    game.player.place(.{ x, y - 2 * engine.layout.tile_px + 8 });
+    const x: f32 = @floatFromInt(tx * engine_shaders_layout.tile_px);
+    const y: f32 = @floatFromInt(ty * engine_shaders_layout.tile_px);
+    game.player.place(.{ x, y - 2 * engine_shaders_layout.tile_px + 8 });
     game.player.dir = .right;
 }
 
@@ -169,14 +172,14 @@ fn place(game: *sim.Game, at: Place) void {
         },
         .thing => |kind| for (world.obj_pos, world.obj_kind) |pos, thing_kind| {
             if (thing_kind != kind) continue;
-            const tx: usize = @intFromFloat(pos[0] / engine.layout.tile_px);
-            const ty: usize = @intFromFloat(pos[1] / engine.layout.tile_px);
+            const tx: usize = @intFromFloat(pos[0] / engine_shaders_layout.tile_px);
+            const ty: usize = @intFromFloat(pos[1] / engine_shaders_layout.tile_px);
             if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
-            const tx: usize = @intFromFloat(world.dummy[0] / engine.layout.tile_px);
-            const ty: usize = @intFromFloat(world.dummy[1] / engine.layout.tile_px);
+            const tx: usize = @intFromFloat(world.dummy[0] / engine_shaders_layout.tile_px);
+            const ty: usize = @intFromFloat(world.dummy[1] / engine_shaders_layout.tile_px);
             stand(game, tx - 1, ty + 1);
         },
         .mob => |dx| {
@@ -194,14 +197,14 @@ fn place(game: *sim.Game, at: Place) void {
             mobs.home[0] = mobs.pos[0];
         },
         .princess => {
-            const tx: usize = @intFromFloat(world.princess[0] / engine.layout.tile_px);
-            const ty: usize = @intFromFloat(world.princess[1] / engine.layout.tile_px);
+            const tx: usize = @intFromFloat(world.princess[0] / engine_shaders_layout.tile_px);
+            const ty: usize = @intFromFloat(world.princess[1] / engine_shaders_layout.tile_px);
             stand(game, tx + 4, ty + 1);
             game.player.dir = .left;
         },
         .hazard => for (world.hazards) |box| {
-            const tx: usize = @intFromFloat((box[0] + box[2] / 2) / engine.layout.tile_px);
-            const ty: usize = @intFromFloat((box[1] + box[3] / 2) / engine.layout.tile_px);
+            const tx: usize = @intFromFloat((box[0] + box[2] / 2) / engine_shaders_layout.tile_px);
+            const ty: usize = @intFromFloat((box[1] + box[3] / 2) / engine_shaders_layout.tile_px);
             if (tx == 0 or game.solid[ty * sim.grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },

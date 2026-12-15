@@ -3,7 +3,7 @@
 const Boulderhead = @import("Boulderhead.zig");
 const Game = @import("../../Game.zig");
 const Knocks = @import("Knocks.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const fight_weapons_boulderhead = @import("../../fight/weapons/boulderhead.zig");
@@ -30,10 +30,10 @@ fn run(game: *Game, ticks: usize) void {
 // a row of wall tiles just above mob 0's base, the gap under a tile
 fn wall_above(game: *Game) void {
     const base = game.mobs.base_of(0);
-    const row = @floor(base[1] / engine.layout.tile_px) - 1;
+    const row = @floor(base[1] / engine_shaders_layout.tile_px) - 1;
     for ([_]f32{ -1, 0, 1, 2 }) |k| {
-        const x = base[0] + k * engine.layout.tile_px;
-        game.solid[overworld.tile_index(.{ x, row * engine.layout.tile_px })] = true;
+        const x = base[0] + k * engine_shaders_layout.tile_px;
+        game.solid[overworld.tile_index(.{ x, row * engine_shaders_layout.tile_px })] = true;
     }
 }
 
@@ -135,7 +135,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     var game = Game.init_plain();
     game.solid = @splat(false);
     game.mobs.n = 0;
-    const tile = engine.layout.tile_px;
+    const tile = engine_shaders_layout.tile_px;
     const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
     game.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
     game.runs.boulder.crack = .{

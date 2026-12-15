@@ -4,7 +4,7 @@ const FightAnnoy = @import("../fight/Annoy.zig");
 const Game = @import("../../Game.zig");
 const Reach = @import("Reach.zig");
 const Wellchain = @import("Wellchain.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
@@ -167,7 +167,7 @@ test "reach: the raking body turns through every facing each round, then hops up
     hold(&game, .heavy, fight_combat.charge_full + 4, 1);
     const spec = fight_classes.spec(.reach, .charged);
     while (game.player.mode_ticks < spec.windup) game.step(.empty);
-    const Dir = @import("engine").Strip.Dir;
+    const Dir = @import("engine:sheet/Strip.zig").Dir;
     const quarters = 4 * fight_weapons_reach.rake_rounds + 1;
     var seen: [quarters]Dir = undefined;
     var turns: usize = 0;
@@ -350,7 +350,7 @@ test "reach: the run stops short of a heavy body and hops back, unhurt" {
     var hopped = false;
     for (0..120) |_| {
         game.step(test_util.press(.attack));
-        try t.expect(!engine.vecmath.overlaps(game.player.feet(), game.mobs.body_of(0)));
+        try t.expect(!engine_vecmath.overlaps(game.player.feet(), game.mobs.body_of(0)));
         if (game.player.move == .ram_hop) hopped = true;
         if (hopped) break;
     }

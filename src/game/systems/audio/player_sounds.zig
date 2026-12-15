@@ -6,7 +6,10 @@ const particles = @import("../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const kit = @import("../../audio/kit.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineRng = @import("engine:Rng.zig");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Scene = @import("../Scene.zig");
 const player_look = @import("../../player/look.zig");
 const player_health = @import("../../player/health.zig");
@@ -30,8 +33,8 @@ const idle_growl_pitch = -20;
 const pant_every = 18;
 pub const step_wander = 5;
 pub const step_quiet = 6;
-pub const winded_ticks = 3 * engine.layout.ticks_per_second;
-pub const winded_after = 3 * engine.layout.ticks_per_second;
+pub const winded_ticks = 3 * engine_shaders_layout.ticks_per_second;
+pub const winded_after = 3 * engine_shaders_layout.ticks_per_second;
 
 pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
@@ -43,7 +46,7 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     const off: i16 = scene.wander(step_wander);
     const pan = scene.body_pan(if (foot == 0) -step_pan else step_pan);
     const pitch: i8 = @intCast(std.math.clamp(cue.pitch + off, -127, 127));
-    const gain: u8 = @intCast(@as(u16, cue.gain) * scale / engine.Mixer.full);
+    const gain: u8 = @intCast(@as(u16, cue.gain) * scale / EngineAudioMixer.full);
     if (gain > 0) {
         const sound = cue.own orelse kit.steps.get(ground)[foot];
         scene.put(sound, gain, pan, pitch);
@@ -86,16 +89,16 @@ pub fn breathe(scene: Scene, ran: u16) void {
     const per = scene.player.shape().idle_ticks;
     if (ticks == 0 or ticks % per != 0) return;
     const out = ticks / per % 2 == 1;
-    const growls = !out and engine.Rng.hash(scene.tick, growl_salt) % idle_growl_odds == 0;
+    const growls = !out and EngineRng.hash(scene.tick, growl_salt) % idle_growl_odds == 0;
     if (growls) if (voice.growl) |growl| {
         return scene.put(growl, idle_growl_gain, 0, idle_growl_pitch);
     };
     if (voice.breath[@intFromBool(out)]) |breath| {
-        scene.put(breath, engine.Mixer.full, 0, 0);
+        scene.put(breath, EngineAudioMixer.full, 0, 0);
     }
 }
 
-pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: engine.Strip.Dir) void {
+pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheetStrip.Dir) void {
     const voice = scene.kit();
     const moving = scene.player.mode == .walk or scene.player.mode == .run;
     const now = player_look.frame(scene.player);
@@ -132,7 +135,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: engine.Stri
     }
     if (footfall) {
         const second = stride == contacts[1];
-        step_sound(scene, @intFromBool(second), engine.Mixer.full);
+        step_sound(scene, @intFromBool(second), EngineAudioMixer.full);
         const player = scene.player;
         const foot = particles.dust_at(player.feet(), player.feet_middle(), player.dir, second);
         const back = scene.player.dir.angle() + std.math.pi;

@@ -1,11 +1,14 @@
-//! the game's entry points (engine.Host.Api): from librpg.so in a dev build, in place in a release
+//! the game's entry points (EngineHost.Api): from librpg.so in a dev build, in place in a release
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineHost = @import("engine:Host.zig");
+const engine_dump = @import("engine:dump.zig");
+const engine_frame = @import("engine:frame.zig");
 const Session = @import("Session.zig");
 const Options = @import("Options.zig");
 
-pub const api: engine.Host.Api = .{
+pub const api: EngineHost.Api = .{
     .stamp = &rpg_stamp,
     .session_size = &rpg_session_size,
     .init = &rpg_init,
@@ -24,12 +27,12 @@ fn session(pointer: *anyopaque) *Session {
     return @ptrCast(@alignCast(pointer));
 }
 
-fn host(pointer: *anyopaque) *engine.Host {
+fn host(pointer: *anyopaque) *EngineHost {
     return @ptrCast(@alignCast(pointer));
 }
 
 pub export fn rpg_stamp() callconv(.c) u64 {
-    return engine.Host.stamp;
+    return EngineHost.stamp;
 }
 
 pub export fn rpg_session_size() callconv(.c) usize {
@@ -65,7 +68,7 @@ pub export fn rpg_keep(
     host_ptr: *anyopaque,
     bytes: *anyopaque,
 ) callconv(.c) bool {
-    const out: *engine.Host.Bytes = @ptrCast(@alignCast(bytes));
+    const out: *EngineHost.Bytes = @ptrCast(@alignCast(bytes));
     session(session_ptr).keep(host(host_ptr), out) catch return false;
     return true;
 }
@@ -76,8 +79,8 @@ pub export fn rpg_put_back(
     bytes: *const anyopaque,
     report: *anyopaque,
 ) callconv(.c) bool {
-    const in: *const engine.Host.Bytes = @ptrCast(@alignCast(bytes));
-    const out: *engine.dump.Report = @ptrCast(@alignCast(report));
+    const in: *const EngineHost.Bytes = @ptrCast(@alignCast(bytes));
+    const out: *engine_dump.Report = @ptrCast(@alignCast(report));
     out.* = session(session_ptr).put_back(host(host_ptr), in) catch |err| {
         std.log.err("put back: {s}", .{@errorName(err)});
         return false;
@@ -86,11 +89,11 @@ pub export fn rpg_put_back(
 }
 
 pub export fn rpg_renderer_config(out: *anyopaque) callconv(.c) void {
-    const config: *engine.frame.Config = @ptrCast(@alignCast(out));
+    const config: *engine_frame.Config = @ptrCast(@alignCast(out));
     config.* = Session.renderer_config();
 }
 
 pub export fn rpg_mixer_tables(out: *anyopaque) callconv(.c) void {
-    const tables: *engine.Mixer.Tables = @ptrCast(@alignCast(out));
+    const tables: *EngineAudioMixer.Tables = @ptrCast(@alignCast(out));
     tables.* = Session.mixer_tables;
 }

@@ -2,7 +2,10 @@
 
 const std = @import("std");
 const calls = @import("calls.zig");
-const engine = @import("engine");
+const EngineRng = @import("engine:Rng.zig");
+const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
+const engine_audio_pan = @import("engine:audio/pan.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const world_ground = @import("../../world/ground.zig");
 const Heard = @import("Heard.zig");
 const Where = @import("Where.zig");
@@ -26,7 +29,7 @@ pub fn chorus(hour: f32) f32 {
 pub const Habitat = enum { field, forest, pond, any };
 
 pub const Caller = struct {
-    call: *const engine.call.Call,
+    call: *const engine_audio_makers_call.Call,
     habitat: Habitat,
     per_minute: f32,
     far: [2]u8,
@@ -34,7 +37,7 @@ pub const Caller = struct {
     answers: u8 = 1,
     steady: bool = false,
 };
-pub const steady_slot = 30 * engine.layout.ticks_per_second;
+pub const steady_slot = 30 * engine_shaders_layout.ticks_per_second;
 
 pub const day_callers = [_]Caller{
     .{
@@ -140,7 +143,11 @@ pub fn side_of(habitat: Habitat, where: Where, bits: u32) i8 {
     if (habitat != .forest or where.forest_pan == 0) return Heard.scatter(bits);
     const pan_off: i32 = @as(i32, @intCast(bits % 41)) - 20;
     return @intCast(
-        std.math.clamp(@as(i32, where.forest_pan) + pan_off, -engine.pan.side, engine.pan.side),
+        std.math.clamp(
+            @as(i32, where.forest_pan) + pan_off,
+            -engine_audio_pan.side,
+            engine_audio_pan.side,
+        ),
     );
 }
 
@@ -152,23 +159,24 @@ pub fn callers(
     salt: u32,
 ) void {
     const around = habitats(where);
-    const here = engine.Rng.hash(@bitCast(where.near), salt);
+    const here = EngineRng.hash(@bitCast(where.near), salt);
     for (list, 0..) |c, i| {
         const slot_salt: u32 = here +% @as(u32, @intCast(i));
         const busy = if (c.steady and rate > 0) @max(rate, 1) else rate;
         const per_minute = c.per_minute * busy * around.get(c.habitat);
-        const slots_a_minute = 60.0 * engine.layout.ticks_per_second / @as(f32, steady_slot);
+        const slots_a_minute =
+            60.0 * engine_shaders_layout.ticks_per_second / @as(f32, steady_slot);
         const percent: u32 = @intFromFloat(@min(100, per_minute / slots_a_minute * 100));
         const starts = if (c.steady)
-            engine.Rng.since_slotted(where.tick, slot_salt, steady_slot, percent) == 0
+            EngineRng.since_slotted(where.tick, slot_salt, steady_slot, percent) == 0
         else
-            engine.Rng.poisson(where.tick, slot_salt, per_minute);
+            EngineRng.poisson(where.tick, slot_salt, per_minute);
         if (!starts) continue;
-        const bits = engine.Rng.hash(where.tick, slot_salt +% 1000);
+        const bits = EngineRng.hash(where.tick, slot_salt +% 1000);
         const away: u8 = @intCast(c.far[0] + (bits >> 8) % (@as(u32, c.far[1] - c.far[0]) + 1));
         const more: u8 = @intCast((bits >> 20) % c.answers);
         const answers: u8 = if (bits % 100 < c.answered) 1 + more else 0;
         const side = side_of(c.habitat, where, bits >> 4);
-        out.call_from(c.call, engine.Rng.hash(where.tick, slot_salt +% 2000), side, away, answers);
+        out.call_from(c.call, EngineRng.hash(where.tick, slot_salt +% 2000), side, away, answers);
     }
 }

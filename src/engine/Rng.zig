@@ -1,7 +1,7 @@
 //! random numbers: the xorshift32 sequence and the stateless hash rolls of a tick and a salt
 
-const layout = @import("shaders/layout.zig");
-const shaders_hash = @import("shaders/hash.zig");
+const layout = @import("engine:shaders/layout.zig");
+const shaders_hash = @import("engine:shaders/hash.zig");
 const Rng = @This();
 
 state: u32,

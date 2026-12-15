@@ -5,16 +5,16 @@ const combat = @import("../fight/combat.zig");
 const reach = @import("../fight/weapons/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const swing_frames = @import("../art/base/swing_frames.zig");
 
 const Pose = @This();
 
-body: engine.Strip.Strips,
+body: EngineSheetStrip.Strips,
 // the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
 // frame strip draws each phase
 frames: [combat.phases]u8 = swing_frames.four,
-arc: engine.Strip.Arc = .swing,
+arc: EngineSheetStrip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
 strides: bool = false,
@@ -149,8 +149,8 @@ pub const poses = blk: {
         const name = @tagName(m);
         if (@hasDecl(others, name)) {
             t.set(m, @field(others, name));
-        } else if (@hasField(engine.Strip.Arc, name)) {
-            const a = @field(engine.Strip.Arc, name);
+        } else if (@hasField(EngineSheetStrip.Arc, name)) {
+            const a = @field(EngineSheetStrip.Arc, name);
             t.set(m, .{ .body = art_player.arcs.get(a), .arc = a });
         } else @compileError(name ++ ": no arc of its name and no row in others");
     }

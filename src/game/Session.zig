@@ -1,7 +1,13 @@
 //! the running game a frame at a time: what the exe's loop calls (through the library in dev)
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineHost = @import("engine:Host.zig");
+const engine_dev_capture = @import("engine:dev/capture.zig");
+const engine_dev_golden = @import("engine:dev/golden.zig");
+const engine_dump = @import("engine:dump.zig");
+const engine_frame = @import("engine:frame.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const build_options = @import("build_options");
 const sim = @import("sim.zig");
 const View = @import("View.zig");
@@ -13,31 +19,32 @@ const tables = @import("audio/tables.zig");
 
 const Session = @This();
 
-const golden_dirs: engine.golden.Dirs = .{
+const golden_dirs: engine_dev_golden.Dirs = .{
     .images = "tests/golden/img",
     .frames = "tests/golden/frames",
 };
 const idle_ms = 1;
 
-var sprite_buf: [engine.layout.max_sprites]engine.layout.Sprite = undefined;
-var light_buf: [engine.layout.max_lights]engine.layout.Light = undefined;
-var stress_buf: [engine.layout.max_sprites]engine.layout.Sprite = undefined;
-var block_buf: [terrain.max_blocks]engine.layout.Sprite = undefined;
+var sprite_buf: [engine_shaders_layout.max_sprites]engine_shaders_layout.Sprite = undefined;
+var light_buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
+var stress_buf: [engine_shaders_layout.max_sprites]engine_shaders_layout.Sprite = undefined;
+var block_buf: [terrain.max_blocks]engine_shaders_layout.Sprite = undefined;
 // the mix thread's mixer, copied out between two blocks to dump it, and back in to load
-var mixer_copy: engine.Mixer = .{};
+var mixer_copy: EngineAudioMixer = .{};
 
 /// what F1, ctl dump and a reload keep (kb/design/dev.txt state dump)
-const Live = struct { game: *sim.Game, look: *View, remote: *sim.Control, mixer: *engine.Mixer };
+const Live =
+    struct { game: *sim.Game, look: *View, remote: *sim.Control, mixer: *EngineAudioMixer };
 
 game: sim.Game,
 look: View = .{},
 remote: sim.Control,
 pad_reader: sim.pad.Reader = .{},
 recording: ?sim.Recorder.ToFile = null,
-blocks: []const engine.layout.Sprite,
-assets: engine.capture.Assets,
+blocks: []const engine_shaders_layout.Sprite,
+assets: engine_dev_capture.Assets,
 headless: bool,
-write: engine.golden.Write,
+write: engine_dev_golden.Write,
 last: f64,
 pending: f64 = 0,
 debug_key_was: bool = false,
@@ -49,11 +56,11 @@ reply_buf: [1024]u8 = undefined,
 pub const Error = error{ BadGive, RecordFailed };
 
 /// the renderer's atlases and tints from the game's art
-pub fn renderer_config() engine.frame.Config {
+pub fn renderer_config() engine_frame.Config {
     return .{ .atlases = atlases(), .tints = sim.art_sheet.tints };
 }
 
-fn atlases() engine.frame.Atlases {
+fn atlases() engine_frame.Atlases {
     return .init(.{
         .sheet = sim.art_sheet.colors,
         .material = sim.art_sheet.material,
@@ -65,14 +72,14 @@ fn atlases() engine.frame.Atlases {
 pub const mixer_tables = tables.played;
 
 /// a game started as the options say, in place (the recorder's writer points into it)
-pub fn init(self: *Session, host: *engine.Host, options: *const Options) Error!void {
+pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!void {
     const dev_start = build_options.dev and !options.bare;
     const fresh_atlases = atlases();
     self.* = .{
         .game = if (dev_start) sim.Game.init() else sim.Game.init_plain(),
         .remote = .{ .paused = options.paused },
         .blocks = terrain.terrain_blocks(&sim.overworld.baked, &block_buf),
-        .assets = engine.capture.assets(&fresh_atlases),
+        .assets = engine_dev_capture.assets(&fresh_atlases),
         .headless = options.headless,
         .write = write: {
             if (options.bless) break :write .bless;
@@ -117,30 +124,30 @@ fn live(self: *Session) Live {
 }
 
 pub fn dump_size() usize {
-    return engine.dump.size(Live);
+    return engine_dump.size(Live);
 }
 
 /// the whole running state into `bytes` (exe memory), the mixer copied out between two blocks
-pub fn keep(self: *Session, host: *engine.Host, bytes: *engine.Host.Bytes) error{OutOfMemory}!void {
+pub fn keep(self: *Session, host: *EngineHost, bytes: *EngineHost.Bytes) error{OutOfMemory}!void {
     host.audio.snapshot(&mixer_copy);
     var writer: std.Io.Writer = .fixed(try bytes.fit(host.gpa, dump_size()));
-    engine.dump.write(&writer, self.live()) catch unreachable;
+    engine_dump.write(&writer, self.live()) catch unreachable;
     bytes.len = writer.buffered().len;
 }
 
 /// `bytes` back into the running state; the mixer goes on from it at the next block
 pub fn put_back(
     self: *Session,
-    host: *engine.Host,
-    bytes: *const engine.Host.Bytes,
-) engine.dump.Error!engine.dump.Report {
-    const report = try engine.dump.read(bytes.buf[0..bytes.len], self.live());
+    host: *EngineHost,
+    bytes: *const EngineHost.Bytes,
+) engine_dump.Error!engine_dump.Report {
+    const report = try engine_dump.read(bytes.buf[0..bytes.len], self.live());
     mixer_copy.tables = mixer_tables;
     host.audio.adopt(&mixer_copy);
     return report;
 }
 
-fn slot_keep(self: *Session, host: *engine.Host) []const u8 {
+fn slot_keep(self: *Session, host: *EngineHost) []const u8 {
     const started = host.platform.seconds();
     self.keep(host, &host.slot) catch return "err dump: out of memory";
     const us = (host.platform.seconds() - started) * 1e6;
@@ -148,7 +155,7 @@ fn slot_keep(self: *Session, host: *engine.Host) []const u8 {
     return std.fmt.bufPrint(&self.reply_buf, line, .{ host.slot.len, us }) catch &self.reply_buf;
 }
 
-fn slot_put_back(self: *Session, host: *engine.Host) []const u8 {
+fn slot_put_back(self: *Session, host: *EngineHost) []const u8 {
     if (host.slot.len == 0) return "err restore: no dump yet";
     const started = host.platform.seconds();
     const report = self.put_back(host, &host.slot) catch |err| {
@@ -170,11 +177,11 @@ fn remote_view(self: *const Session, view: [2]f32) sim.Control.View {
 }
 
 /// one frame: keys, ctl lines, the ticks due, the scene and its render, probes
-pub fn frame(self: *Session, host: *engine.Host) error{RenderFailed}!void {
+pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     const platform = host.platform;
     const renderer = host.renderer;
     const view = renderer.view();
-    const golden: engine.golden.Setup = .{
+    const golden: engine_dev_golden.Setup = .{
         .view = view,
         .assets = self.assets,
         .dirs = golden_dirs,
@@ -184,7 +191,7 @@ pub fn frame(self: *Session, host: *engine.Host) error{RenderFailed}!void {
         const line = ctl.next() orelse break;
         if (std.mem.eql(u8, line, "replay")) {
             ctl.reply(if (self.headless)
-                engine.golden.replay(host.io, renderer, golden, &self.reply_buf)
+                engine_dev_golden.replay(host.io, renderer, golden, &self.reply_buf)
             else
                 "ok replay skipped: golden frames are checked headless only");
             continue;
@@ -259,7 +266,7 @@ pub fn frame(self: *Session, host: *engine.Host) error{RenderFailed}!void {
     try self.draw(host, view, golden, measuring);
 }
 
-fn dev_keys(self: *Session, host: *engine.Host) void {
+fn dev_keys(self: *Session, host: *EngineHost) void {
     if (!build_options.dev) return;
     const platform = host.platform;
     const debug_key = platform.key_down(sim.controls.debug_key);
@@ -278,9 +285,9 @@ fn dev_keys(self: *Session, host: *engine.Host) void {
 
 fn draw(
     self: *Session,
-    host: *engine.Host,
+    host: *EngineHost,
     view: [2]f32,
-    golden: engine.golden.Setup,
+    golden: engine_dev_golden.Setup,
     measuring: bool,
 ) error{RenderFailed}!void {
     const renderer = host.renderer;
@@ -328,7 +335,7 @@ fn draw(
     switch (probe.then) {
         .stats => ctl.reply(stats_line),
         .shot => {
-            engine.golden.write_png(host.io, probe.arg(), renderer.last_frame()) catch |err| {
+            engine_dev_golden.write_png(host.io, probe.arg(), renderer.last_frame()) catch |err| {
                 std.log.err("shot {s}: {s}", .{ probe.arg(), @errorName(err) });
             };
             ctl.reply(stats_line);
@@ -336,7 +343,7 @@ fn draw(
         .golden => ctl.reply(if (!self.headless)
             "ok golden skipped: golden frames are checked headless only"
         else
-            engine.golden.check(
+            engine_dev_golden.check(
                 host.io,
                 probe.arg(),
                 renderer.last_frame(),

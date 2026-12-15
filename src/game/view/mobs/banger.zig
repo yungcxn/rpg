@@ -1,7 +1,9 @@
 //! the banger as a sprite: its frames by what it does, its lamp and flash
 const timings = @import("../timings.zig");
 const art_banger = @import("../../art/mobs/banger.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const art_crab = @import("../../art/mobs/crab.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 
@@ -20,14 +22,14 @@ pub const on_feet = timings.feet_cells(
     &.{ art_banger.walk, art_banger.hiss, art_banger.bang, art_banger.shove, art_banger.hurt },
 );
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Sprite {
-    const dir = engine.Strip.facing(mobs.face[i]);
+pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+    const dir = EngineSheetStrip.facing(mobs.face[i]);
     const timer = mobs.timer[i];
     const braced = @backingInt(art_banger.Hiss.braced);
     const vent = @backingInt(art_banger.Bang.vent);
     const hissing = mobs.state[i] == .hiss;
     const snow = hissing and timer <= snow_ticks;
-    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol, .alert, .chase => .{ art_banger.walk.get(dir), tick / timings.walk_ticks },
         .brace => if (mobs.quiet)
             .{ art_banger.bang.get(dir), vent }
@@ -56,15 +58,16 @@ pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Spri
     const pos = mobs.pos[i];
     const shiver = hissing and !snow and tick / shiver_ticks % 2 == 1;
     const nudge: f32 = if (shiver) 1 else 0;
-    const x = pos[0] + mobs.row(i).size / 2 - art_crab.w * engine.layout.tile_px / 2 + nudge;
+    const x =
+        pos[0] + mobs.row(i).size / 2 - art_crab.w * engine_shaders_layout.tile_px / 2 + nudge;
     const cell = anim.cell(frame);
-    return engine.cell.feet_up(
-        engine.cell.sprite(x, pos[1], cell, art_crab.w, 2),
+    return engine_sheet_cell.feet_up(
+        engine_sheet_cell.sprite(x, pos[1], cell, art_crab.w, 2),
         art_banger.feet_up,
     );
 }
 
-fn turn(ticks: u16, timer: u16, dir: engine.Strip.Dir) struct { engine.Strip, u32 } {
+fn turn(ticks: u16, timer: u16, dir: EngineSheetStrip.Dir) struct { EngineSheetStrip, u32 } {
     const step = @min(turn_frames, @as(u32, ticks - timer) * (turn_frames + 1) / ticks);
     if (step == 0) return .{ art_banger.hiss.get(dir), @backingInt(art_banger.Hiss.braced) };
     const frame = step - 1;

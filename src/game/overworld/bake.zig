@@ -11,21 +11,24 @@ const entities_mobs_types = @import("../entities/mobs/types.zig");
 const roads = @import("roads.zig");
 const fields = @import("fields.zig");
 const art_ground = @import("../art/ground.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_tiles_grid = @import("engine:tiles/grid.zig");
 const entities_interactables = @import("../entities/interactables.zig");
 const entities_objects = @import("../entities/objects.zig");
 
 const puddle_every = 9;
 pub const first_fill = 0.25;
 const firefly_spots = [_][2]f32{
-    .{ engine.grid.tile_pos(47), engine.grid.tile_pos(15) },
-    .{ engine.grid.tile_pos(48), engine.grid.tile_pos(19) },
-    .{ engine.grid.tile_pos(55), engine.grid.tile_pos(16) },
-    .{ engine.grid.tile_pos(54), engine.grid.tile_pos(21) },
-    .{ engine.grid.tile_pos(35), engine.grid.tile_pos(25) },
-    .{ engine.grid.tile_pos(39), engine.grid.tile_pos(24) },
-    .{ engine.grid.tile_pos(28), engine.grid.tile_pos(20) },
-    .{ engine.grid.tile_pos(44), engine.grid.tile_pos(34) },
+    .{ engine_tiles_grid.tile_pos(47), engine_tiles_grid.tile_pos(15) },
+    .{ engine_tiles_grid.tile_pos(48), engine_tiles_grid.tile_pos(19) },
+    .{ engine_tiles_grid.tile_pos(55), engine_tiles_grid.tile_pos(16) },
+    .{ engine_tiles_grid.tile_pos(54), engine_tiles_grid.tile_pos(21) },
+    .{ engine_tiles_grid.tile_pos(35), engine_tiles_grid.tile_pos(25) },
+    .{ engine_tiles_grid.tile_pos(39), engine_tiles_grid.tile_pos(24) },
+    .{ engine_tiles_grid.tile_pos(28), engine_tiles_grid.tile_pos(20) },
+    .{ engine_tiles_grid.tile_pos(44), engine_tiles_grid.tile_pos(34) },
 };
 
 pub fn finish(
@@ -42,15 +45,18 @@ pub fn finish(
         .props = undefined,
         .stamps = undefined,
         .houses = undefined,
-        .spawn = .{ engine.grid.tile_pos(spawn[0]), engine.grid.tile_pos(spawn[1]) },
-        .princess = .{ engine.grid.tile_pos(princess[0]), engine.grid.tile_pos(princess[1]) },
+        .spawn = .{ engine_tiles_grid.tile_pos(spawn[0]), engine_tiles_grid.tile_pos(spawn[1]) },
+        .princess = .{
+            engine_tiles_grid.tile_pos(princess[0]),
+            engine_tiles_grid.tile_pos(princess[1]),
+        },
         .pickup_pos = undefined,
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
         .water = undefined,
         .dummy = .{
-            engine.grid.tile_pos(builder.dummy_at[0]),
-            engine.grid.tile_pos(builder.dummy_at[1]),
+            engine_tiles_grid.tile_pos(builder.dummy_at[0]),
+            engine_tiles_grid.tile_pos(builder.dummy_at[1]),
         },
         .mob_homes = undefined,
         .mob_kinds = undefined,
@@ -84,13 +90,14 @@ pub fn finish(
     var puddle_pos: [world_grid.w * world_grid.h][2]f32 = undefined;
     var puddle_fill: [world_grid.w * world_grid.h]f32 = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        const bare_path = builder.kind[y][x] == .path and builder.over[y][x] == engine.cell.empty;
+        const bare_path =
+            builder.kind[y][x] == .path and builder.over[y][x] == engine_sheet_cell.empty;
         const free = bare_path and !builder.solid[y][x] and !builder.wood[y][x];
         const roll = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
         if (!free or roll % puddle_every != 0) continue;
         puddle_pos[n_puddles] = .{
-            engine.grid.tile_pos(@intCast(x)),
-            engine.grid.tile_pos(@intCast(y)),
+            engine_tiles_grid.tile_pos(@intCast(x)),
+            engine_tiles_grid.tile_pos(@intCast(y)),
         };
         const share = @as(f32, @floatFromInt(roll / puddle_every % 100)) / 100;
         puddle_fill[n_puddles] = first_fill + share * (1 - first_fill - 0.1);
@@ -121,10 +128,10 @@ pub fn finish(
     var water: [world_grid.w * world_grid.h][2]f32 = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         if (builder.over[y][x] != art_ground.water) continue;
-        const half = engine.layout.tile_px / 2;
+        const half = engine_shaders_layout.tile_px / 2;
         water[n_water] = .{
-            engine.grid.tile_pos(@intCast(x)) + half,
-            engine.grid.tile_pos(@intCast(y)) + half,
+            engine_tiles_grid.tile_pos(@intCast(x)) + half,
+            engine_tiles_grid.tile_pos(@intCast(y)) + half,
         };
         n_water += 1;
     };
@@ -142,16 +149,17 @@ pub fn finish(
         const pond = builder.over[y][x] == art_ground.water;
         out.cover[y * world_grid.w + x] = builder.solid[y][x] and !builder.low[y][x] and !pond;
     };
-    const sorted = try gpa.dupe(engine.layout.Sprite, builder.props[0..builder.n_props]);
-    engine.cull.sort_by_bottom(sorted);
+    const sorted = try gpa.dupe(engine_shaders_layout.Sprite, builder.props[0..builder.n_props]);
+    engine_cull.sort_by_bottom(sorted);
     out.props = sorted;
     // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
     var trees: std.ArrayList([2]f32) = .empty;
     for (sorted) |sprite| if (sprite.cell == art_ground.props.tree or is_ramp_tree(sprite.cell)) {
-        const size: engine.layout.Size = @bitCast(sprite.size);
-        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * engine.layout.tile_px;
+        const size: engine_shaders_layout.Size = @bitCast(sprite.size);
+        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * engine_shaders_layout.tile_px;
         for (0..@max(1, size.w / 2)) |i| {
-            const column_x = sprite.x + @as(f32, @floatFromInt(2 * i)) * engine.layout.tile_px;
+            const column_x =
+                sprite.x + @as(f32, @floatFromInt(2 * i)) * engine_shaders_layout.tile_px;
             try trees.append(gpa, .{ column_x, sprite.y + foot });
         }
     };
@@ -181,7 +189,7 @@ pub fn finish(
 fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]f32 {
     const pos = try gpa.alloc([2]f32, tiles.len);
     for (pos, tiles) |*p, tile| {
-        p.* = .{ engine.grid.tile_pos(tile[0]), engine.grid.tile_pos(tile[1]) };
+        p.* = .{ engine_tiles_grid.tile_pos(tile[0]), engine_tiles_grid.tile_pos(tile[1]) };
     }
     return pos;
 }

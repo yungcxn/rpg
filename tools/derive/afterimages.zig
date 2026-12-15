@@ -11,7 +11,7 @@ const png = @import("png");
 const palette = @import("palette");
 const art = @import("art");
 const image = @import("image");
-const dither = @import("dither");
+const engine_shaders_dither = @import("engine:shaders/dither.zig");
 const cyborg_band = @import("cyborg_band");
 
 const ages = cyborg_band.afterimage_ages;
@@ -24,7 +24,10 @@ const stops = [_]palette.Color{ .sky, .blue, .purple };
 const Facing = enum { down, up, right };
 
 fn threshold(x: usize, y: usize) f32 {
-    return (@as(f32, @floatFromInt(dither.bayer4(@intCast(x), @intCast(y)))) + 0.5) / 16;
+    return (@as(
+        f32,
+        @floatFromInt(engine_shaders_dither.bayer4(@intCast(x), @intCast(y))),
+    ) + 0.5) / 16;
 }
 
 // where along the whole trail a pixel sits, 0 the newest image's front, 1 the oldest's back

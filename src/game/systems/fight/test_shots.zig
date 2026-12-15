@@ -3,7 +3,7 @@
 const EntitiesShots = @import("../../entities/Shots.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const shots = @import("shots.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -114,7 +114,7 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const tile = engine.layout.tile_px;
+    const tile = engine_shaders_layout.tile_px;
     const row = 20;
     const ground_y = row * tile + tile / 2;
     const up = EntitiesShots.specs.get(.moon).up;

@@ -16,7 +16,7 @@ const Dummy = @import("../../entities/Dummy.zig");
 const particles = @import("../fx/particles.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Wellchain = @This();
 
@@ -59,15 +59,15 @@ fn aim(self: *Wellchain, scene: Scene, line: [4]f32) void {
     self.* = .{ .stop = scene.player.spec().reach };
     for (0..scene.mobs.n) |i| {
         const body = scene.mobs.body_of(i);
-        if (!scene.mobs.alive(i) or !engine.vecmath.overlaps(line, body)) continue;
+        if (!scene.mobs.alive(i) or !engine_vecmath.overlaps(line, body)) continue;
         self.nearer(scene, .{ .mob = @intCast(i) }, body, 1);
     }
     const dummy = Dummy.body(overworld.baked.dummy);
-    if (engine.vecmath.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
+    if (engine_vecmath.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or scene.progress.gone.isSet(i)) continue;
         const box = fight_hits.object_box(at);
-        if (engine.vecmath.overlaps(line, box)) self.nearer(
+        if (engine_vecmath.overlaps(line, box)) self.nearer(
             scene,
             .{ .object = @intCast(i) },
             box,
@@ -199,7 +199,7 @@ fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
     for (0..mobs.n) |j| {
         const skip = j == i or self.struck.isSet(j) or !mobs.alive(j);
         if (skip) continue;
-        if (!engine.vecmath.overlaps(body, mobs.body_of(j))) continue;
+        if (!engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
         self.struck.set(j);
         fight_hits.mob_blow(scene, j, harm, mobs.middle(i), fight_hits.crack_sparks);
         scene.play_at(.mob_clash, mobs.middle(j)[0]);
@@ -311,7 +311,7 @@ pub fn head(
             break :leap hold.middle(mobs);
         },
         .charged => if (ticks >= spec.windup)
-            engine.vecmath.middle(player.reach_box(spec))
+            engine_vecmath.middle(player.reach_box(spec))
         else
             null,
         .heavy2 => if (self.swinging(mobs, skilltree)) |i| mobs.middle(i) else null,
@@ -326,7 +326,7 @@ fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
     var short = spec;
     short.reach = @min(flown, self.stop);
     const box = player.reach_box(short);
-    const mid = engine.vecmath.middle(box);
+    const mid = engine_vecmath.middle(box);
     return switch (player.dir) {
         .right => .{ box[0] + box[2], mid[1] },
         .left => .{ box[0], mid[1] },
@@ -361,7 +361,7 @@ const slam_wave_speed = 2.6;
 // the hook lands far ahead: a dust wave rolls out flat round its bite, clods, a jolt
 fn slam(scene: Scene, box: [4]f32) void {
     const ahead = scene.player.dir.ahead();
-    const middle = engine.vecmath.middle(box);
+    const middle = engine_vecmath.middle(box);
     const at = @Vector(2, f32){
         middle[0] + ahead[0] * slam_bite_ahead,
         middle[1] + ahead[1] * slam_bite_ahead + slam_bite_drop,

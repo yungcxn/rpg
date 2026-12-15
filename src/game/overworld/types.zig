@@ -1,6 +1,8 @@
 //! the world's data types: the baked map and what is placed on it
 
-const engine = @import("engine");
+const engine_frame = @import("engine:frame.zig");
+
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const items = @import("../items.zig");
 const entities_mobs_types = @import("../entities/mobs/types.zig");
 const world_grid = @import("../world/grid.zig");
@@ -24,7 +26,7 @@ pub const Overworld = struct {
     cells: [world_grid.w * world_grid.h][2]u32,
     solid: world_grid.Tiles.Solid,
     cover: world_grid.Tiles.Solid,
-    props: []const engine.layout.Sprite,
+    props: []const engine_shaders_layout.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
     spawn: [2]f32,
@@ -54,7 +56,7 @@ pub const Overworld = struct {
     pickup_item: []const items.Id,
     heart_piece_pos: []const [2]f32,
 
-    pub fn map_image(self: *const Overworld) engine.frame.Image {
+    pub fn map_image(self: *const Overworld) engine_frame.Image {
         const flat: [*]const u32 = @ptrCast(&self.cells);
         const texels = flat[0 .. world_grid.w * world_grid.h * 2];
         return .{ .w = world_grid.w, .h = world_grid.h, .texels = texels };

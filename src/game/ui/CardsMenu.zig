@@ -3,7 +3,7 @@
 const std = @import("std");
 const cards = @import("../cards.zig");
 const Binder = @import("../cards/Binder.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Menu = @This();
 
@@ -38,13 +38,13 @@ pub const Anim = struct {
     }
 
     pub fn phase(self: Anim) Phase {
-        if (self.way == .off) return engine.Strip.step_at(
+        if (self.way == .off) return EngineSheetStrip.step_at(
             Phase,
             &.{ .pull, .beat, .fly, .flip },
             &off,
             self.t,
         );
-        return engine.Strip.step_at(Phase, &.{ .lift, .turn, .slide, .snap }, &on, self.t);
+        return EngineSheetStrip.step_at(Phase, &.{ .lift, .turn, .slide, .snap }, &on, self.t);
     }
 
     const on = [_]u32{ lift_ticks, turn_ticks, slide_ticks, snap_ticks };

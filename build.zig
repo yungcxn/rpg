@@ -3,6 +3,7 @@
 const std = @import("std");
 
 const shaders = @import("tools/shaders.zig");
+const tools_engine = @import("tools/engine.zig");
 const blade_pack = @import("src/game/art/base/blade_pack.zig");
 
 const name: []const u8 = "rpg";
@@ -12,13 +13,14 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
 
     const libs: Libs = .init(b);
-    const pngs = derive(b, libs);
-    const bakers = bake(b, libs, pngs);
-    const engine = engine_module(b, libs, target, optimize);
-    const game = game_module(b, libs, bakers.blobs, engine, "src/game/main.zig", target, optimize);
-    const sim = game_module(b, libs, bakers.blobs, engine, "src/game/sim.zig", target, optimize);
-    const lib_root = "src/game/lib.zig";
-    const library = game_module(b, libs, bakers.blobs, engine, lib_root, target, optimize);
+    const engine = engine_tables(b, libs, target, optimize);
+    const pngs = derive(b, libs, engine.host);
+    const bakers = bake(b, libs, engine.host, pngs);
+    const recipes = recipes_module(b, engine.game);
+    const game_roots = GameRoots{ .libs = libs, .blobs = bakers.blobs, .engine = engine.game };
+    const game = game_roots.module(b, recipes, "src/game/main.zig", target, optimize);
+    const sim = game_roots.module(b, recipes, "src/game/sim.zig", target, optimize);
+    const library = game_roots.module(b, recipes, "src/game/lib.zig", target, optimize);
     game_steps(b, game, if (libs.dev) library else null);
 
     // -Dbless: the scenario and grade tests rewrite their golden files and floors instead
@@ -34,11 +36,11 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("tests/runner.zig"),
         .imports = &.{
             .{ .name = "sim", .module = sim },
-            .{ .name = "engine", .module = engine },
             .{ .name = "test_options", .module = test_options_mod },
         },
     });
-    const on_demand = tools(b, libs, sim, engine, runner, target, optimize);
+    tools_engine.import_all(engine.game, runner);
+    const on_demand = tools(b, libs, engine, sim, runner, target, optimize);
 
     // the gate runs test-quick; the full set (test-quick, the walk shards, the exhaustive
     // walks optimized) runs in the commit hook through gate --full (the user 2026-12-07)
@@ -58,15 +60,14 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
         .imports = &.{
             .{ .name = "sim", .module = sim },
-            .{ .name = "engine", .module = engine },
             .{ .name = "art", .module = libs.art },
             .{ .name = "runner", .module = runner },
             .{ .name = "listen", .module = on_demand.listen },
             .{ .name = "test_options", .module = test_options_mod },
         },
     });
+    tools_engine.import_all(engine.game, scenario_tests);
     const test_mods = [_]*std.Build.Module{
-        engine,
         game,
         scenario_tests,
         sheet_tests,
@@ -80,18 +81,17 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.ink, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
-        twin(b, libs.synth, optimize),
-        twin(b, libs.adpcm, optimize),
         twin(b, runner, optimize),
     };
-    for (test_mods) |mod| {
+    // each engine file with tests is a test root of its own (tools/engine.zig Table.tested)
+    for (&[_][]const *std.Build.Module{ &test_mods, engine.game.tested }) |mods| for (mods) |mod| {
         const t = b.addTest(.{ .root_module = mod });
-        // the reach checks walk their folders from the build root
+        // the reach check and the golden files read from the build root
         const run = b.addRunArtifact(t);
         run.setCwd(b.path("."));
         quick_step.dependOn(&run.step);
-    }
-    walks(b, test_step, sim, engine, target);
+    };
+    walks(b, test_step, sim, engine.game, target);
 }
 
 // the modules the bakes, the game and the tools share
@@ -109,10 +109,6 @@ const Libs = struct {
     blade_pack: *std.Build.Module,
     // the art libs (tools/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
-    // the synth and the codec are their own modules: the sound baker (tools/sfx.zig) uses them
-    synth: *std.Build.Module,
-    adpcm: *std.Build.Module,
-    recipes: *std.Build.Module,
     // -Ddev (kb/design/dev.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
     // ctl, the dev start; off is the player release, one exe with no dev code
     dev: bool,
@@ -130,7 +126,6 @@ const Libs = struct {
         });
         const blob = file_module(b, "tools/blob.zig");
         const blade_room = file_module(b, "src/game/art/base/blade_room.zig");
-        const synth = file_module(b, "src/engine/audio/synth.zig");
         const dev_flags = b.addOptions();
         const dev = b.option(bool, "dev", "Dev mode: F1/F2/F3, ctl, record, hot reload, the " ++
             "dev start (default on; off is the player release)") orelse true;
@@ -160,12 +155,6 @@ const Libs = struct {
                     .{ .name = "blade_room", .module = blade_room },
                 },
             }),
-            .synth = synth,
-            .adpcm = file_module(b, "src/engine/audio/adpcm.zig"),
-            .recipes = b.createModule(.{
-                .root_source_file = b.path("src/game/audio/recipes.zig"),
-                .imports = &.{.{ .name = "synth", .module = synth }},
-            }),
             .dev = dev,
             .dev_options = dev_flags.createModule(),
         };
@@ -183,7 +172,7 @@ const Pngs = struct {
 };
 
 // tools/derive.zig: every bake reads its outputs
-fn derive(b: *std.Build, libs: Libs) Pngs {
+fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
     const tool = host_module(b, "tools/derive.zig", .fast, &.{
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "blade_room", .module = libs.blade_room },
@@ -194,7 +183,7 @@ fn derive(b: *std.Build, libs: Libs) Pngs {
         .{ .name = "art", .module = libs.art },
         .{ .name = "chunk", .module = file_module(b, "src/game/art/base/chunk.zig") },
         .{ .name = "stamps", .module = file_module(b, "src/game/art/base/stamps.zig") },
-        .{ .name = "dither", .module = file_module(b, "src/engine/shaders/dither.zig") },
+        engine.get("shaders/dither.zig"),
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/forms/cyborg_band.zig") },
         .{ .name = "card_rows", .module = file_module(b, "src/game/art/menu/card_rows.zig") },
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
@@ -246,14 +235,14 @@ const Bakers = struct {
     ink: *std.Build.Module,
 };
 
-fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
+fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Bakers {
     const bake_imports: []const std.Build.Module.Import = &.{
         .{ .name = "png", .module = libs.png },
         .{ .name = "image", .module = libs.image },
         .{ .name = "art", .module = libs.art },
         .{ .name = "palette", .module = libs.palette },
-        .{ .name = "normals", .module = file_module(b, "src/engine/shaders/normals.zig") },
-        .{ .name = "layout", .module = file_module(b, "src/engine/shaders/layout.zig") },
+        engine.get("shaders/normals.zig"),
+        engine.get("shaders/layout.zig"),
         .{ .name = "blob", .module = libs.blob },
     };
     const sheet_tool = host_module(b, "tools/sheet.zig", .fast, bake_imports);
@@ -280,10 +269,11 @@ fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
     const run_ink = run_tool(b, "ink", ink_tool);
     run_ink.addFileArg(pngs.sheet);
 
+    const recipes = recipes_module(b, engine);
     const run_sfx = run_tool(b, "sfx", host_module(b, "tools/sfx.zig", .debug, &.{
-        .{ .name = "synth", .module = libs.synth },
-        .{ .name = "recipes", .module = libs.recipes },
-        .{ .name = "adpcm", .module = libs.adpcm },
+        engine.get("audio/synth.zig"),
+        .{ .name = "recipes", .module = recipes },
+        engine.get("audio/adpcm.zig"),
     }));
 
     // the skill tree's node spots: this tool parses menu_spots.txt, the game embeds its blob
@@ -304,7 +294,7 @@ fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
             .ink = run_ink.addOutputFileArg("ink.bin"),
             .spots = run_spots.addOutputFileArg("spots.bin"),
             .sfx_adpcm = run_sfx.addOutputFileArg("sfx.adpcm"),
-            .overworld = overworld(b, libs, sheet_bin),
+            .overworld = overworld(b, libs, engine, recipes, sheet_bin),
             .blade_pack = pngs.blade_pack,
         },
         .derive = pngs.tool,
@@ -316,23 +306,24 @@ fn bake(b: *std.Build, libs: Libs, pngs: Pngs) Bakers {
 
 // map.zig runs natively in tools/overworld.zig, the game embeds its blob; the tool roots a host
 // sim, but analysis is lazy: the map reaches the sheet blob alone (tile emptiness)
-fn overworld(b: *std.Build, libs: Libs, sheet_bin: std.Build.LazyPath) std.Build.LazyPath {
-    const engine_host = host_module(b, "src/engine/root.zig", .debug, &.{
-        .{ .name = "synth", .module = libs.synth },
-        .{ .name = "adpcm", .module = libs.adpcm },
-        .{ .name = "png", .module = libs.png },
-    });
+fn overworld(
+    b: *std.Build,
+    libs: Libs,
+    engine: tools_engine.Table,
+    recipes: *std.Build.Module,
+    sheet_bin: std.Build.LazyPath,
+) std.Build.LazyPath {
     const sim_host = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .imports = &.{
             .{ .name = "build_options", .module = libs.dev_options },
-            .{ .name = "engine", .module = engine_host },
             .{ .name = "palette", .module = libs.palette },
             .{ .name = "blade_room", .module = libs.blade_room },
-            .{ .name = "recipes", .module = libs.recipes },
+            .{ .name = "recipes", .module = recipes },
             .{ .name = "blob", .module = libs.blob },
         },
     });
+    tools_engine.import_all(engine, sim_host);
     sim_host.addAnonymousImport("sheet", .{ .root_source_file = sheet_bin });
     const run = run_tool(b, "overworld", host_module(b, "tools/overworld.zig", .debug, &.{
         .{ .name = "blob", .module = libs.blob },
@@ -341,23 +332,22 @@ fn overworld(b: *std.Build, libs: Libs, sheet_bin: std.Build.LazyPath) std.Build
     return run.addOutputFileArg("overworld.bin");
 }
 
-fn engine_module(
+const EngineTables = struct {
+    // the game's target and mode, libc, vulkan, glfw and the shaders: the game, its tests
+    game: tools_engine.Table,
+    // target-less (each root's own): the bakes, the host tools and the spirv shaders
+    host: tools_engine.Table,
+};
+
+fn engine_tables(
     b: *std.Build,
     libs: Libs,
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
-) *std.Build.Module {
-    const engine = b.createModule(.{
-        .root_source_file = b.path("src/engine/root.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-        .imports = &.{
-            .{ .name = "synth", .module = libs.synth },
-            .{ .name = "adpcm", .module = libs.adpcm },
-            .{ .name = "png", .module = libs.png },
-        },
-    });
+) EngineTables {
+    const files = tools_engine.walk(b);
+    const png: std.Build.Module.Import = .{ .name = "png", .module = libs.png };
+    const host = tools_engine.table(b, files, .{ .imports = &.{png} });
     // vulkan and glfw's C headers as the engine's c_vk_glfw import
     const vk_glfw = b.addTranslateC(.{
         .root_source_file = b.path("cdeps/vk_glfw.h"),
@@ -366,38 +356,57 @@ fn engine_module(
     });
     vk_glfw.linkSystemLibrary("vulkan", .{ .needed = true });
     vk_glfw.linkSystemLibrary("glfw", .{ .needed = true });
-    engine.addImport("c_vk_glfw", vk_glfw.createModule());
-    shaders.build(b, engine, optimize);
-    return engine;
-}
-
-// the game binary roots at main.zig, the headless tests at sim.zig (sim, no window)
-fn game_module(
-    b: *std.Build,
-    libs: Libs,
-    blobs: Blobs,
-    engine: *std.Build.Module,
-    root: []const u8,
-    target: std.Build.ResolvedTarget,
-    optimize: std.lang.Optimize,
-) *std.Build.Module {
-    const m = b.createModule(.{
-        .root_source_file = b.path(root),
+    const game = tools_engine.table(b, files, .{
         .target = target,
         .optimize = optimize,
-        .imports = &.{
-            .{ .name = "engine", .module = engine },
-            .{ .name = "build_options", .module = libs.dev_options },
-            .{ .name = "palette", .module = libs.palette },
-            .{ .name = "blade_room", .module = libs.blade_room },
-            .{ .name = "recipes", .module = libs.recipes },
-            .{ .name = "blob", .module = libs.blob },
-            .{ .name = "art", .module = libs.art },
-        },
+        .link_libc = true,
+        .imports = &.{ png, .{ .name = "c_vk_glfw", .module = vk_glfw.createModule() } },
+        .embeds = shaders.build(b, files, host, optimize),
     });
-    blobs.embed(m);
-    return m;
+    return .{ .game = game, .host = host };
 }
+
+// the sound recipes: the game embeds their render, tools/sfx.zig renders them
+fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
+    return b.createModule(.{
+        .root_source_file = b.path("src/game/audio/recipes.zig"),
+        .imports = &.{engine.get("audio/synth.zig")},
+    });
+}
+
+// the game binary roots at main.zig, the dev build's library at lib.zig, the headless tests at
+// sim.zig (sim, no window)
+const GameRoots = struct {
+    libs: Libs,
+    blobs: Blobs,
+    engine: tools_engine.Table,
+
+    fn module(
+        roots: GameRoots,
+        b: *std.Build,
+        recipes: *std.Build.Module,
+        root: []const u8,
+        target: std.Build.ResolvedTarget,
+        optimize: std.lang.Optimize,
+    ) *std.Build.Module {
+        const m = b.createModule(.{
+            .root_source_file = b.path(root),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "build_options", .module = roots.libs.dev_options },
+                .{ .name = "palette", .module = roots.libs.palette },
+                .{ .name = "blade_room", .module = roots.libs.blade_room },
+                .{ .name = "recipes", .module = recipes },
+                .{ .name = "blob", .module = roots.libs.blob },
+                .{ .name = "art", .module = roots.libs.art },
+            },
+        });
+        tools_engine.import_all(roots.engine, m);
+        roots.blobs.embed(m);
+        return m;
+    }
+};
 
 // install (./rpg in the repo root, not zig-out/bin; a dev build ./librpg.so beside it, which
 // the running exe reloads when an install rewrites it), run the installed pair, check
@@ -437,8 +446,8 @@ const OnDemand = struct {
 fn tools(
     b: *std.Build,
     libs: Libs,
+    engine: EngineTables,
     sim: *std.Build.Module,
-    engine: *std.Build.Module,
     runner: *std.Build.Module,
     target: std.Build.ResolvedTarget,
     optimize: std.lang.Optimize,
@@ -450,10 +459,10 @@ fn tools(
         .optimize = optimize,
         .imports = &.{
             .{ .name = "sim", .module = sim },
-            .{ .name = "engine", .module = engine },
             .{ .name = "runner", .module = runner },
         },
     });
+    tools_engine.import_all(engine.game, listen);
     tool_step(b, "listen", listen, "Ambience clips as wav, see tools/listen.zig");
 
     // the pixel art tool: zig build px -- <cmd> (agent/tools/px.zig)
@@ -463,9 +472,9 @@ fn tools(
         .{ .name = "palette", .module = libs.palette },
         .{ .name = "art", .module = libs.art },
         .{ .name = "blade_room", .module = libs.blade_room },
-        .{ .name = "vecmath", .module = file_module(b, "src/engine/vecmath.zig") },
+        engine.host.get("vecmath.zig"),
         .{ .name = "swing_frames", .module = file_module(b, "src/game/art/base/swing_frames.zig") },
-        .{ .name = "dither", .module = file_module(b, "src/engine/shaders/dither.zig") },
+        engine.host.get("shaders/dither.zig"),
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "font_faces", .module = file_module(b, "src/game/art/base/font_faces.zig") },
     });
@@ -473,7 +482,7 @@ fn tools(
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]
     const loud = host_module(b, "agent/tools/sound/loud.zig", .fast, &.{
-        .{ .name = "meter", .module = file_module(b, "src/engine/dev/Meter.zig") },
+        engine.host.get("dev/Meter.zig"),
     });
     tool_step(b, "loud", loud, "Loudness of a raw recording, see agent/tools/sound/loud.zig");
     return .{ .px = px, .loud = loud, .listen = listen };
@@ -485,7 +494,7 @@ fn walks(
     b: *std.Build,
     test_step: *std.Build.Step,
     sim: *std.Build.Module,
-    engine: *std.Build.Module,
+    engine: tools_engine.Table,
     target: std.Build.ResolvedTarget,
 ) void {
     const heavy_walks = [_][]const u8{ "player logic: ", "mob logic: " };
@@ -496,11 +505,9 @@ fn walks(
             .root_source_file = b.path("tests/walks.zig"),
             .target = target,
             .optimize = .safe,
-            .imports = &.{
-                .{ .name = "sim", .module = sim },
-                .{ .name = "engine", .module = engine },
-            },
+            .imports = &.{.{ .name = "sim", .module = sim }},
         });
+        tools_engine.import_all(engine, walks_mod);
         walks_mod.addOptions("walk_options", walk_options);
         const filters: []const []const u8 = if (walk) |w| &.{w} else &.{};
         const walk_tests = b.addTest(.{ .root_module = walks_mod, .filters = filters });

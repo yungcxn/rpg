@@ -98,8 +98,6 @@ pub const map = @import("overworld/map.zig");
 pub const SlowSoul = @import("cards/SlowSoul.zig");
 pub const Homesick = @import("cards/Homesick.zig");
 
-pub const Band = @import("engine").Band;
-
 test {
     std.testing.refAllDecls(@This());
     _ = @import("art/test_catalog.zig");

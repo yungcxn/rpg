@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const png = @import("png");
-const capture = @import("capture.zig");
-const engine_frame = @import("../frame.zig");
-const Renderer = @import("../Renderer.zig");
+const capture = @import("engine:dev/capture.zig");
+const engine_frame = @import("engine:frame.zig");
+const Renderer = @import("engine:Renderer.zig");
 
 const bytes_per_pixel = 4;
 const opaque_alpha = 255;

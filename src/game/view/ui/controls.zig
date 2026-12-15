@@ -7,11 +7,11 @@ const plate = @import("plate.zig");
 const keycaps = @import("keycaps.zig");
 const pad = @import("../../input/pad.zig");
 const windows = @import("windows.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const ui_motion = @import("../../ui/motion.zig");
 
 pub fn controls_menu(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     window: *const ui_motion.Window,
     look: View,
     view: [2]f32,
@@ -59,7 +59,7 @@ pub fn controls_menu(
 }
 
 pub fn footer(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     entries: []const ui_controls_menu.Entry,
     ctx: pad.Context,
     glyphs: bool,

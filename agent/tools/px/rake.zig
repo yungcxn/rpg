@@ -4,7 +4,7 @@ const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const art = @import("art");
-const vecmath = @import("vecmath");
+const engine_vecmath = @import("engine:vecmath.zig");
 const palette = @import("palette");
 const Shot = @import("raster/Shot.zig");
 
@@ -39,9 +39,9 @@ fn claw_tip(paw: Paw, heading: [2]f32) [2]f32 {
 
 fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const dir = vecmath.heading(paw.ang);
+    const dir = engine_vecmath.heading(paw.ang);
     const tip = claw_tip(paw, dir);
-    const normal = vecmath.unit(.{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] });
+    const normal = engine_vecmath.unit(.{ tip[0] - paw.shoulder[0], tip[1] - paw.shoulder[1] });
     const delta = [2]f32{ paw.next[0] - paw.wrist[0], paw.next[1] - paw.wrist[1] };
     const spin: f32 = if (normal[0] * delta[1] - normal[1] * delta[0] < 0) -1 else 1;
     const rim = flat_radius + rake_gap + rake_thick / 2.0;
@@ -58,9 +58,9 @@ fn paw_rake(paw: Paw, len: f32, flat_radius: f32) RakeArc {
 
 fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_x: f32) RakeArc {
     const deg = 180.0 / std.math.pi;
-    const heading = vecmath.heading(paw.ang);
+    const heading = engine_vecmath.heading(paw.ang);
     const tip = claw_tip(paw, heading);
-    const dir = vecmath.heading(deg_to);
+    const dir = engine_vecmath.heading(deg_to);
     const back: f32 = if (lunge) 0 else len;
     const tail = [2]f32{ tip[0] - dir[0] * back, tip[1] - dir[1] * back };
     const head = [2]f32{ tail[0] + dir[0] * len, tail[1] + dir[1] * len };
@@ -71,7 +71,7 @@ fn paw_line(paw: Paw, deg_to: f32, lunge: bool, len: f32, flat_radius: f32, mid_
         (tail[1] + head[1]) / 2 + dir[0] * side * off,
     };
     const from = std.math.atan2(tail[1] - center[1], tail[0] - center[0]) * deg;
-    const to = from + vecmath.turn(
+    const to = from + engine_vecmath.turn(
         from,
         std.math.atan2(head[1] - center[1], head[0] - center[0]) * deg,
     );

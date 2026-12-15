@@ -5,7 +5,7 @@ const overworld = @import("../../overworld.zig");
 const controls = @import("../../input/controls.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays" {
     const t = std.testing;
@@ -45,7 +45,8 @@ test "a throw leaves the hands at mouth height and lands as far out as the head 
     try t.expectApproxEqAbs(flown_its_first_tick, game.carry.shot.?.z, 0.001);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
-    const release = game.player.feet_middle()[1] - engine.layout.tile_px - Carry.release_height;
+    const release =
+        game.player.feet_middle()[1] - engine_shaders_layout.tile_px - Carry.release_height;
     const pot_middle = release + ink_middle_in_cell;
     try t.expectApproxEqAbs(game.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
     const head_height_throw = airborne_ticks(18, 0.7, Carry.throw_gravity);

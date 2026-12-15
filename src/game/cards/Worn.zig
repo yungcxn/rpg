@@ -8,7 +8,7 @@ const Player = @import("../Player.zig");
 const SlowSoul = @import("../cards/SlowSoul.zig");
 const Homesick = @import("../cards/Homesick.zig");
 const HomesickRewind = @import("../cards/Homesick/Rewind.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const PlayerInventory = @import("../player/Inventory.zig");
 const world_flora = @import("../world/flora.zig");
 const world_lighting = @import("../world/lighting.zig");
@@ -19,20 +19,20 @@ const Worn = @This();
 
 // how long a fired trigger lies face down before it stands up again (open question:
 // plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
-pub const face_down_ticks = 10 * engine.layout.ticks_per_second;
+pub const face_down_ticks = 10 * engine_shaders_layout.ticks_per_second;
 
 soul: SlowSoul = .{},
 home: Homesick = .{},
 rewind: HomesickRewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
-stood: ?engine.layout.Sprite = null,
+stood: ?engine_shaders_layout.Sprite = null,
 health_was: u16 = 0,
 down_left: std.EnumArray(cards.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
     // the body as it stood when a roll began now
-    rolled: ?engine.layout.Sprite = null,
+    rolled: ?engine_shaders_layout.Sprite = null,
     roll_ticks: u16 = Player.roll_ticks,
     at: @Vector(2, f32) = .{ 0, 0 },
     // health lost since the tick before

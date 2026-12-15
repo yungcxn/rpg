@@ -9,7 +9,7 @@ const decoy = @import("../../entities/mobs/decoy.zig");
 const recipes = @import("recipes");
 const PlayerCarry = @import("../../player/Carry.zig");
 const items = @import("../../items.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const throw_speed = 3.2;
 // a release at the mouth starts low: the steeper lift keeps the old 77 px range
@@ -72,7 +72,7 @@ pub fn collect_drops(scene: Scene) void {
     const mid = scene.player.feet_middle();
     for (&scene.carrying.drops.items) |*drop| if (drop.alive) {
         const drop_middle = drop.pos + @as(@Vector(2, f32), @splat(8));
-        const picked = engine.vecmath.near(drop_middle, mid, drop_reach) and
+        const picked = engine_vecmath.near(drop_middle, mid, drop_reach) and
             scene.inventory.add(drop.item, 1);
         if (picked) {
             drop.alive = false;

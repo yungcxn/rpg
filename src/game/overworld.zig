@@ -4,11 +4,11 @@ const std = @import("std");
 const world_grid = @import("world/grid.zig");
 const overworld_types = @import("overworld/types.zig");
 const blob = @import("blob");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 /// the camera over the map: centered on the target, clamped to the map, centered when wider
 pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
-    const tile = engine.layout.tile_px;
+    const tile = engine_shaders_layout.tile_px;
     const map_px = [2]f32{ world_grid.w * tile, world_grid.h * tile };
     var corner: [2]f32 = undefined;
     inline for (0..2) |i| {
@@ -45,8 +45,8 @@ test {
 
 /// the map tile under a world point, clamped onto the map
 pub fn tile_index(pos: [2]f32) usize {
-    const tx: usize = @intFromFloat(@max(pos[0], 0) / engine.layout.tile_px);
-    const ty: usize = @intFromFloat(@max(pos[1], 0) / engine.layout.tile_px);
+    const tx: usize = @intFromFloat(@max(pos[0], 0) / engine_shaders_layout.tile_px);
+    const ty: usize = @intFromFloat(@max(pos[1], 0) / engine_shaders_layout.tile_px);
     const row: usize = @min(ty, world_grid.h - 1);
     const col: usize = @min(tx, world_grid.w - 1);
     return row * world_grid.w + col;

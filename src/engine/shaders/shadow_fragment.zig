@@ -1,9 +1,9 @@
 //! shadow pass fragment shader: writes the key and nearness of a thrown sprite pixel
 
-const layout = @import("layout.zig");
-const sprite = @import("sprite.zig");
-const sun = @import("sun.zig");
-const push = @import("push.zig");
+const layout = @import("engine:shaders/layout.zig");
+const sprite = @import("engine:shaders/sprite.zig");
+const sun = @import("engine:shaders/sun.zig");
+const push = @import("engine:shaders/push.zig");
 
 const uv_in = @extern(*addrspace(.input) @Vector(2, f32), .{
     .name = "uv",

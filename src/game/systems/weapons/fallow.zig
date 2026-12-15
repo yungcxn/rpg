@@ -4,14 +4,14 @@
 const Scene = @import("../Scene.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const particles = @import("../fx/particles.zig");
 
 // px the hook drags a struck mob toward the player
 pub const hook_px = 10;
 // the whirl's later turns reap again, each a step higher as it winds up (Mixer.pitch_unit)
 const turn_pitch = 16;
-const turn_gain = engine.Mixer.full * 4 / 5;
+const turn_gain = EngineAudioMixer.full * 4 / 5;
 
 /// a cut landed on mob i: its poison spurts out, the killing cut's too, and a poison stack up
 /// to the level (one more on a weak mob, none on an immune one); the hook also drags it in

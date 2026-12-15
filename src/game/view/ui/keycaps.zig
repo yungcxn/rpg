@@ -9,7 +9,8 @@ const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const key_pad = 2;
 const key_rim = 2;
@@ -79,7 +80,7 @@ fn key_w(name: []const u8) u16 {
 }
 
 pub fn caps(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     entry: ui_controls_menu.Entry,
     ctx: pad.Context,
     glyphs: bool,
@@ -90,7 +91,7 @@ pub fn caps(
     var n: usize = 0;
     var glyph_x = x;
     for (pad.binds.get(ctx).get(entry.act.?)) |control| {
-        out[n] = engine.cell.hud(glyph_x, y, pad_cells.get(control));
+        out[n] = engine_sheet_cell.hud(glyph_x, y, pad_cells.get(control));
         n += 1;
         glyph_x += @floatFromInt(pad_widths.get(control) + key_gap);
     }
@@ -101,7 +102,12 @@ pub fn caps(
     return n;
 }
 
-fn keycaps(out: []engine.layout.Sprite, keys: []const []const u8, start_x: f32, y: f32) usize {
+fn keycaps(
+    out: []engine_shaders_layout.Sprite,
+    keys: []const []const u8,
+    start_x: f32,
+    y: f32,
+) usize {
     var n: usize = 0;
     var x = start_x;
     for (keys) |key| {

@@ -1,7 +1,7 @@
 //! one graphics pipeline built from spirv shader modules, drawing into one attachment
 
 const c = @import("c_vk_glfw");
-const vk_result = @import("vk_result.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
 
 pipeline: c.VkPipeline,
 device: c.VkDevice,

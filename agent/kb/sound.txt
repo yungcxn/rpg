@@ -44,9 +44,9 @@ the mix
   the clamp.
 
 the land (built: ambience/, calls, beds; the proofs a rework must pass: plans/sound.txt)
-- one wind (engine.wind.blow): driven beds follow sqrt(blow / 2) (linear left the calm floor 6 db
-  low), a bed at drive 0 is skipped; the float svf beds cost 40-75 us a tick (debug), an integer
-  rewrite did not earn itself.
+- one wind (engine_shaders_wind.blow): driven beds follow sqrt(blow / 2) (linear left the calm floor
+  6 db low), a bed at drive 0 is skipped; the float svf beds cost 40-75 us a tick (debug), an
+  integer rewrite did not earn itself.
 - leaves rustle (integer q15 grains) at level 130, none under blow 0.25; trunk creaks start with the
   rustle (~0.7 a minute near the forest on a calm day, 3 in a windy spell).
 - a seed is one singer (pitch, tempo, spread, jitter); the draw hash lowbias32 over mix (mix alone

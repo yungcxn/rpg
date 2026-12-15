@@ -13,7 +13,8 @@ const Player = @import("../../Player.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const particles = @import("../fx/particles.zig");
 const overworld = @import("../../overworld.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 
@@ -98,7 +99,7 @@ pub const Roll = struct {
 
 crack: ?Crack = null,
 roll: ?Roll = null,
-spikes: engine.Pool(Spike, max_spikes) = .{},
+spikes: @import("engine:data/Pool.zig").Pool(Spike, max_spikes) = .{},
 
 /// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
 /// all around its impact outward, the drop's lets the crack run; the crack runs on after the
@@ -124,7 +125,7 @@ pub fn step(self: *Boulderhead, scene: Scene, knocks: *Knocks, box: ?[4]f32) voi
 
     const blow_box = box orelse return;
     if (scene.blade_was_out) return;
-    const impact = engine.vecmath.middle(blow_box);
+    const impact = engine_vecmath.middle(blow_box);
     if (spec.motion == .boulderhead_slam) {
         crush(scene, knocks, impact, spec);
         ground_blow(scene, impact, crush_clods, FxJuice.leap_shake);
@@ -162,14 +163,14 @@ pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) 
         const side = swing_side(player.dir, player.spec().motion);
         const ahead = player.dir.ahead();
         const k = boulderhead.knock_ahead;
-        return engine.vecmath.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
+        return engine_vecmath.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
     const middle = scene.mobs.middle(i);
-    return engine.vecmath.unit_or(middle - from, player.dir.ahead());
+    return engine_vecmath.unit_or(middle - from, player.dir.ahead());
 }
 
 // the way a pendulum swing runs: the forehand toward the player's left, the back swing right
-fn swing_side(dir: engine.Strip.Dir, motion: combat.Motion) @Vector(2, f32) {
+fn swing_side(dir: EngineSheetStrip.Dir, motion: combat.Motion) @Vector(2, f32) {
     const ahead = dir.ahead();
     const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ ahead[1] * sign, -ahead[0] * sign };
@@ -185,7 +186,7 @@ fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: combat.Spec) 
         const off = middle - at;
         const radius = boulderhead.crush_radius;
         if (@reduce(.Add, off * off) > radius * radius) continue;
-        const away = engine.vecmath.unit_or(off, ahead);
+        const away = engine_vecmath.unit_or(off, ahead);
         knocks.hurl(scene, i, away, boulderhead.crush_knock, Knocks.slam_harm(spec.damage));
     }
 }
@@ -259,13 +260,13 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
         const topple = @max(crack.poise, mobs.poise[i], holds);
         _ = hits.hit_mob_plain(scene, i, toppling, .heavy, honed, topple, spike.at, sound);
     }
-    if (!crack.dummy and engine.vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
+    if (!crack.dummy and engine_vecmath.overlaps(box, Dummy.body(overworld.baked.dummy))) {
         crack.dummy = true;
         hits.hit_dummy(scene, if (crack.way[0] < 0) -1 else 1, honed, .heavy);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or
-            !engine.vecmath.overlaps(box, hits.object_box(spot));
+            !engine_vecmath.overlaps(box, hits.object_box(spot));
         if (missed) continue;
         _ = hits.hit_object(scene, i);
     }
@@ -404,7 +405,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
         knocks.hurl(
             scene,
             i,
-            engine.vecmath.unit_or(aside, across),
+            engine_vecmath.unit_or(aside, across),
             boulderhead.roll_knock,
             roll.harm,
         );

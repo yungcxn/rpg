@@ -2,23 +2,26 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const options = @import("test_options");
 pub const verify = @import("verify.zig");
 
 pub const view = [2]f32{ 320, 180 };
 const trace_every = 60;
-const frames_per_tick_max = engine.synth.rate / engine.layout.ticks_per_second + 1;
+const frames_per_tick_max = engine_audio_synth.rate / engine_shaders_layout.ticks_per_second + 1;
 const db_slack = 1.0;
 const silent_slack = 0.05;
 const lufs_slack = 0.5;
-const still_ticks = 3 * engine.layout.ticks_per_second;
+const still_ticks = 3 * engine_shaders_layout.ticks_per_second;
 const place_tiles = 6;
 const bless_hint = "intended? rewrite the golden files: zig build test -Dbless";
 
 pub const Outcome = struct {
     trace: []u8,
-    sound: engine.Meter.Stretch,
+    sound: EngineDevMeter.Stretch,
     places: []u8,
     hash: u64,
     mix_ns: u64 = 0,
@@ -36,7 +39,8 @@ pub const Split = struct {
     foreground: Side = .{},
 
     pub const Side = struct {
-        loudness: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels),
+        loudness: EngineDevMeter.Loudness =
+            .init(engine_audio_synth.rate, EngineAudioMixer.channels),
         peak: i32 = 0,
 
         fn add(self: *Side, out: []const i16) void {
@@ -49,7 +53,7 @@ pub const Split = struct {
 };
 
 const Part = struct {
-    mixer: *engine.Mixer,
+    mixer: *EngineAudioMixer,
     ambient: bool,
 
     const ambient_sounds = [_]sim.recipes.Id{
@@ -96,14 +100,14 @@ pub fn run_into(
     errdefer trace.deinit();
     var places: std.Io.Writer.Allocating = .init(gpa);
     errdefer places.deinit();
-    var place: Place = .{ .loudness = .init(engine.synth.rate, engine.Mixer.channels) };
-    var mixer: engine.Mixer = .init(sim.audio_tables.all);
-    var amb_mixer: engine.Mixer = .init(sim.audio_tables.all);
-    var fg_mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
-    var split_pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
-    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
+    var place: Place = .{ .loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels) };
+    var mixer: EngineAudioMixer = .init(sim.audio_tables.all);
+    var amb_mixer: EngineAudioMixer = .init(sim.audio_tables.all);
+    var fg_mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var split_pcm: [frames_per_tick_max * EngineAudioMixer.channels]i16 = undefined;
+    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var hash: std.hash.Wyhash = .init(0);
-    var pcm: [frames_per_tick_max * engine.Mixer.channels]i16 = undefined;
+    var pcm: [frames_per_tick_max * EngineAudioMixer.channels]i16 = undefined;
     var mix_ns: u64 = 0;
 
     var lines = std.mem.splitScalar(u8, script, '\n');
@@ -130,7 +134,8 @@ pub fn run_into(
                 return err;
             };
             game.hear(&mixer);
-            const out = pcm[0 .. engine.Mixer.tick_frames(game.tick) * engine.Mixer.channels];
+            const out =
+                pcm[0 .. EngineAudioMixer.tick_frames(game.tick) * EngineAudioMixer.channels];
             if (sink) |out_sink| {
                 const start = std.Io.Clock.awake.now(out_sink.io);
                 mixer.mix(out);
@@ -148,7 +153,8 @@ pub fn run_into(
             hash.update(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| try out_sink.pcm.writeAll(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| if (out_sink.calls) |writer| for (game.calls.slice()) |call| {
-                const seconds = @as(f32, @floatFromInt(game.tick)) / engine.layout.ticks_per_second;
+                const seconds =
+                    @as(f32, @floatFromInt(game.tick)) / engine_shaders_layout.ticks_per_second;
                 const what = sim.ambience.call_name(call.call);
                 try writer.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
@@ -179,7 +185,7 @@ fn scene_change(line: []const u8) bool {
 }
 
 const Place = struct {
-    loudness: engine.Meter.Loudness,
+    loudness: EngineDevMeter.Loudness,
     ticks: u32 = 0,
     moved: bool = false,
     feet: [4]f32 = @splat(0),
@@ -201,7 +207,7 @@ const Place = struct {
     }
 
     fn close(self: *Place, writer: *std.Io.Writer) !void {
-        defer self.* = .{ .loudness = .init(engine.synth.rate, engine.Mixer.channels) };
+        defer self.* = .{ .loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels) };
         if (self.moved or self.ticks < still_ticks) return;
         const lufs = self.loudness.integrated() orelse return;
         try writer.print("loudness place={s} hour={d:.1} weather={t} lufs={d:.1}\n", .{

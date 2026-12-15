@@ -1,7 +1,10 @@
 //! zig build listen: the still scenes and every clip file's moments as wavs with loudness
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const runner = @import("runner");
 const wav = @import("listen/wav.zig");
 const sim = @import("sim");
@@ -86,18 +89,19 @@ pub fn main(init: std.process.Init) !void {
         defer gpa.free(result.places);
         const all = wav.finish(&samples);
         const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[wav.header_bytes..]));
-        var loudness: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+        var loudness: EngineDevMeter.Loudness =
+            .init(engine_audio_synth.rate, EngineAudioMixer.channels);
         loudness.add(pcm);
         const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
         const ticks = (all.len - wav.header_bytes) / wav.frame_bytes *
-            engine.layout.ticks_per_second / engine.synth.rate;
-        const alike = try engine.Meter.likeness(
+            engine_shaders_layout.ticks_per_second / engine_audio_synth.rate;
+        const alike = try EngineDevMeter.likeness(
             gpa,
             pcm,
-            engine.synth.rate,
-            engine.Mixer.channels,
+            engine_audio_synth.rate,
+            EngineAudioMixer.channels,
             alike_ms,
         );
         const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";

@@ -2,7 +2,7 @@
 
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub fn mouth(mobs: anytype, i: usize, decoy: kinds.Decoy) @Vector(2, f32) {
     const mid = mobs.middle(i);
@@ -13,7 +13,7 @@ pub fn mouth(mobs: anytype, i: usize, decoy: kinds.Decoy) @Vector(2, f32) {
 pub fn in_mouth(mobs: anytype, i: usize, at: @Vector(2, f32)) bool {
     const decoy = mobs.row(i).decoy orelse return false;
     if (!mobs.alive(i) or mobs.state[i] != .windup) return false;
-    return engine.vecmath.distance(at, mouth(mobs, i, decoy)) < decoy.mouth_px;
+    return engine_vecmath.distance(at, mouth(mobs, i, decoy)) < decoy.mouth_px;
 }
 
 // a thing at `at` thrown from `from`: caught and filed when it flies into the open V
@@ -25,7 +25,7 @@ pub fn catches(mobs: anytype, i: usize, at: @Vector(2, f32), from: @Vector(2, f3
 // the rule: filing for its whole time, the back to the thrower, standing still
 pub fn file(mobs: anytype, i: usize, decoy: kinds.Decoy, from: @Vector(2, f32)) types.Event {
     const mid = mobs.middle(i);
-    const away = engine.vecmath.unit(mid - from);
+    const away = engine_vecmath.unit(mid - from);
     mobs.state[i] = .file;
     mobs.timer[i] = decoy.file;
     mobs.aim[i] = .{ 0, 0 };
@@ -46,7 +46,7 @@ pub fn flying_in(mobs: anytype, i: usize, decoy: kinds.Decoy) ?usize {
             .stagger, .open, .flipped, .blind => true,
             else => false,
         };
-        const speed = engine.vecmath.len(mobs.aim[j]);
+        const speed = engine_vecmath.len(mobs.aim[j]);
         const thrown_in = knocked and speed >= decoy.knocked and in_mouth(mobs, i, mobs.middle(j));
         if (thrown_in) return j;
     }

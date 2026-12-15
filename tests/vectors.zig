@@ -269,7 +269,7 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
         if (std.mem.eql(u8, kind, "x")) {
             const values = try parse_ints(5, head);
             const want = try parse_ints(2, answer);
-            const how: @import("engine").text.Align = @fromBackingInt(@intCast(values[2]));
+            const how: @import("engine:text.zig").Align = @fromBackingInt(@intCast(values[2]));
             const box: layout.Space = .{ .w = @intCast(values[0]), .edge = @intCast(values[1]) };
             const e: layout.Extent = .{
                 .left = values[3],
@@ -322,7 +322,7 @@ test "fit placement: x_at, y_at, across and the row stack match the proven lean 
                 .h = @intCast(numbers[1]),
                 .edge = @intCast(numbers[2]),
             };
-            const how: @import("engine").text.Align = @fromBackingInt(@intCast(numbers[4]));
+            const how: @import("engine:text.zig").Align = @fromBackingInt(@intCast(numbers[4]));
             var stack: layout.Space.Stack = .{};
             var ok = true;
             var rows = std.mem.splitScalar(u8, fields.next().?, ';');
@@ -419,7 +419,7 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
 }
 
 test "frame.fit matches the proven lean model of the view fit" {
-    const fit = @import("engine").frame.fit;
+    const fit = @import("engine:frame.zig").fit;
     var lines = std.mem.splitScalar(u8, view_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

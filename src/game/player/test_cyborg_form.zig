@@ -4,7 +4,8 @@ const std = @import("std");
 const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
 const art_cyborg = @import("../art/forms/cyborg.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Form = @import("Form.zig");
 const fight_forms = @import("../fight/forms.zig");
 const cyborg = @import("../fight/forms/cyborg.zig");
@@ -26,7 +27,7 @@ fn change_into(player: *Player, target: fight_forms.Id) void {
 test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {
     var player = Player.init(overworld.spawn);
     player.form = .cyborg;
-    for (std.enums.values(engine.Strip.Dir)) |d| {
+    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         player.dir = d;
         player.mode = .idle;
         try std.testing.expectEqual(art_cyborg.look.idle.get(d), look.strip(&player));
@@ -82,7 +83,8 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
 test "the cyborg stands as one tile wide and is drawn on its own 2 by 3 tile cell" {
     var player = Player.init(overworld.spawn);
     player.form = .cyborg;
-    const size: engine.layout.Size = @bitCast(look.drawn(&player, look.sprite(&player)).size);
+    const size: engine_shaders_layout.Size =
+        @bitCast(look.drawn(&player, look.sprite(&player)).size);
     try std.testing.expectEqual(@as(u8, 2), size.w);
     try std.testing.expectEqual(@as(u8, 3), size.h);
     try std.testing.expectEqual(@as(f32, 0), look.overhang(&player));

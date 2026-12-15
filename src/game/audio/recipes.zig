@@ -1,7 +1,7 @@
 //! the game's sounds as chip segment recipes, collected into the build's sfx set
 
 const std = @import("std");
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const mob_specials = @import("recipes/mobs/specials.zig");
 const banger = @import("recipes/mobs/banger.zig");
 const pigeonhole = @import("recipes/mobs/pigeonhole.zig");
@@ -39,7 +39,7 @@ const speech = @import("recipes/speech.zig");
 const player = @import("recipes/player.zig");
 const parts = @import("recipes/parts.zig");
 
-pub const Seg = synth.Segment;
+pub const Seg = engine_audio_synth.Segment;
 pub const a5 = parts.a5;
 pub const c6 = parts.c6;
 pub const e6 = parts.e6;
@@ -454,7 +454,8 @@ pub const offsets = blk: {
     @setEvalBranchQuota(100_000);
     var o: [std.enums.values(Id).len + 1]usize = undefined;
     o[0] = 0;
-    for (std.enums.values(Id), 0..) |s, i| o[i + 1] = o[i] + synth.samples_of(segments.get(s));
+    for (std.enums.values(Id), 0..) |s, i| o[i + 1] =
+        o[i] + engine_audio_synth.samples_of(segments.get(s));
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];

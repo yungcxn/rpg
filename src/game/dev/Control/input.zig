@@ -5,7 +5,7 @@ const controls = @import("../../input/controls.zig");
 const Game = @import("../../Game.zig");
 
 const Control = @import("../Control.zig");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
 
 pub fn cmd_state(
     control: *Control,
@@ -64,14 +64,14 @@ pub fn cmd_pad(
     _ = command_name;
     _ = game;
     _ = view;
-    var pad: engine.input.Pad = .{};
+    var pad: engine_input.Pad = .{};
     while (args.next()) |word| {
         if (Control.eql(word, "off")) {
             control.pad = null;
             return "ok";
         }
         if (std.mem.indexOfScalar(u8, word, '=')) |at| {
-            const axis = std.meta.stringToEnum(engine.input.PadAxis, word[0..at]) orelse
+            const axis = std.meta.stringToEnum(engine_input.PadAxis, word[0..at]) orelse
                 return Control.fmt(buf, "err unknown axis {s}", .{word[0..at]});
             const value = std.fmt.parseFloat(f32, word[at + 1 ..]) catch
                 return "err bad axis value";
@@ -79,7 +79,7 @@ pub fn cmd_pad(
             const low: f32 = if (axis == .l2 or axis == .r2) 0 else -1;
             pad.axes.set(axis, std.math.clamp(value, low, 1));
         } else {
-            const button = std.meta.stringToEnum(engine.input.PadButton, word) orelse
+            const button = std.meta.stringToEnum(engine_input.PadButton, word) orelse
                 return Control.fmt(buf, "err unknown pad button {s}", .{word});
             pad.buttons.insert(button);
         }

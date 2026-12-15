@@ -2,7 +2,8 @@
 const timings = @import("../timings.zig");
 const lamp = @import("lamp.zig");
 const art_mobs = @import("../../art/mobs.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const Player = @import("../../Player.zig");
 
@@ -13,7 +14,7 @@ pub fn sprite(
     player: *const Player,
     tick: u32,
     i: usize,
-) engine.layout.Sprite {
+) engine_shaders_layout.Sprite {
     const pos = mobs.pos[i];
     const feet = player.feet();
     const lunge_left = mobs.aim[i][0] < 0;
@@ -25,7 +26,7 @@ pub fn sprite(
     };
     const step = tick / timings.walk_ticks % art_mobs.walk.len;
     const shiver = tick / timings.shiver_ticks % art_mobs.windup.len;
-    var cell: engine.layout.Cell = @bitCast(switch (mobs.state[i]) {
+    var cell: engine_shaders_layout.Cell = @bitCast(switch (mobs.state[i]) {
         .patrol, .chase => cell: {
             if (lamp.called_lit(mobs, i)) break :cell art_mobs.windup[0];
             if (mobs.quiet and !mobs.walked[i]) break :cell art_mobs.walk[0];
@@ -44,8 +45,8 @@ pub fn sprite(
 
     cell.flip = left;
     const width = art_mobs.w;
-    return engine.cell.sprite(
-        pos[0] - (width - 1) * engine.layout.tile_px / 2,
+    return engine_sheet_cell.sprite(
+        pos[0] - (width - 1) * engine_shaders_layout.tile_px / 2,
         pos[1],
         @bitCast(cell),
         width,

@@ -11,13 +11,16 @@ const lighting = @import("../../world/lighting.zig");
 const timings = @import("../timings.zig");
 const art_chunk = @import("../../art/base/chunk.zig");
 const art_tripod = @import("../../art/mobs/tripod.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const pan_ticks = 90;
 const kick_ticks = 8;
 const head_hub = [2]f32{ 24, 17 };
 const walk_hub = [3][2]f32{ .{ 24, 17.52 }, .{ 22.7, 16.84 }, .{ 25.3, 16.76 } };
-const kick_hub = std.EnumArray(engine.Strip.Dir, [2][2]f32).init(.{
+const kick_hub = std.EnumArray(EngineSheetStrip.Dir, [2][2]f32).init(.{
     .down = .{ .{ 24, 15.96 }, .{ 24, 18.72 } },
     .up = .{ .{ 24, 17.16 }, .{ 24, 17 } },
     .right = .{ .{ 22.4, 16.6 }, .{ 26, 17.8 } },
@@ -34,17 +37,17 @@ const beam_most_px: usize = @intFromFloat(tripod.beam.length + tripod.beam.lens)
 pub const max_sprites = 4 * (2 + beam_most_px / art_chunk.len);
 
 pub const Drawn = struct {
-    legs: engine.layout.Sprite,
-    head: ?engine.layout.Sprite,
-    lens: ?engine.layout.Sprite,
+    legs: engine_shaders_layout.Sprite,
+    head: ?engine_shaders_layout.Sprite,
+    lens: ?engine_shaders_layout.Sprite,
 };
 
 pub fn drawn(mobs: *const Mobs, tick: u32, i: usize) Drawn {
-    const dir = engine.Strip.facing(mobs.face[i]);
+    const dir = EngineSheetStrip.facing(mobs.face[i]);
     var nod = [2]f32{ 0, 0 };
     var head: ?art_tripod.Head = .idle;
     var turn = dir;
-    const legs: engine.Strip, const legs_frame: u32 = switch (mobs.state[i]) {
+    const legs: EngineSheetStrip, const legs_frame: u32 = switch (mobs.state[i]) {
         .patrol, .chase => if (mobs.walked[i]) blk: {
             const chase = mobs.state[i] == .chase;
             const swing: u32 = if (chase) tripod.seek_swing else tripod.wander_swing;
@@ -107,15 +110,21 @@ pub fn drawn(mobs: *const Mobs, tick: u32, i: usize) Drawn {
     const shape: fx_particles_kinds.Shape = if (color == .snow) .plus else .dot;
     const origin = particles.origin;
     const dot = particles.shape_cell(shape, color, color != .navy);
-    const lens_sprite = engine.cell.flat(
-        engine.cell.sprite(at[0] + core[0] - origin[0], at[1] + core[1] - origin[1], dot, 1, 1),
+    const lens_sprite = engine_sheet_cell.flat(
+        engine_sheet_cell.sprite(
+            at[0] + core[0] - origin[0],
+            at[1] + core[1] - origin[1],
+            dot,
+            1,
+            1,
+        ),
     );
     return .{ .legs = legs_sprite, .head = head_sprite, .lens = lens_sprite };
 }
 
-fn cell_at(at: [2]f32, cell: u32) engine.layout.Sprite {
-    const sprite = engine.cell.sprite(at[0], at[1], cell, art_tripod.w, 3);
-    return engine.cell.feet_up(sprite, art_tripod.feet_up);
+fn cell_at(at: [2]f32, cell: u32) engine_shaders_layout.Sprite {
+    const sprite = engine_sheet_cell.sprite(at[0], at[1], cell, art_tripod.w, 3);
+    return engine_sheet_cell.feet_up(sprite, art_tripod.feet_up);
 }
 
 fn lens_color(mobs: *const Mobs, i: usize) palette.Color {
@@ -128,12 +137,17 @@ fn lens_color(mobs: *const Mobs, i: usize) palette.Color {
     };
 }
 
-fn pan(tick: u32, i: usize) engine.Strip.Dir {
+fn pan(tick: u32, i: usize) EngineSheetStrip.Dir {
     return @fromBackingInt(@as(u2, @truncate(tick / pan_ticks + i)));
 }
 
 pub const Beamed = struct { usize, f32 };
-pub fn beam_sprites(out: []engine.layout.Sprite, mobs: *const Mobs, i: usize, tick: u32) Beamed {
+pub fn beam_sprites(
+    out: []engine_shaders_layout.Sprite,
+    mobs: *const Mobs,
+    i: usize,
+    tick: u32,
+) Beamed {
     const phase = tripod.phase(mobs, i) orelse return .{ 0, 0 };
     const flickered_off = mobs.tripods.of(i).lost > 0 and tick % 2 == 1;
     if (phase == .blink or flickered_off) return .{ 0, 0 };
@@ -141,8 +155,8 @@ pub fn beam_sprites(out: []engine.layout.Sprite, mobs: *const Mobs, i: usize, ti
     const feet = line[0];
     const lens = tripod.lens_at(mobs, i);
     const lift = feet[1] - lens[1];
-    const reach = engine.vecmath.distance(feet, mobs.tripods.of(i).beam);
-    const far = engine.vecmath.distance(feet, line[1]);
+    const reach = engine_vecmath.distance(feet, mobs.tripods.of(i).beam);
+    const far = engine_vecmath.distance(feet, line[1]);
     const end_h = if (reach < 1) chest else lift + (chest - lift) * far / reach;
     const on_end = [2]f32{ mobs.tripods.of(i).beam[0], mobs.tripods.of(i).beam[1] - chest };
     const lands = if (end_h < 0) lift * reach / (lift - chest) / far else 1;
@@ -190,7 +204,7 @@ fn lit(phase: tripod.Phase, count: u8, tick: u32, chunk_index: u32) bool {
 }
 
 fn run(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     start: [2]f32,
     end: [2]f32,
     phase: tripod.Phase,
@@ -230,7 +244,7 @@ fn run(
             if (flip and !steep) at[minor] -= back;
             if (flip and steep) at[minor] -= art_chunk.len - 1;
             const cell = art_tripod.chunk_cell(layer.color, rise_px, steep, flip);
-            out[n] = engine.cell.flat(engine.cell.sprite(at[0], at[1], cell, 1, 1));
+            out[n] = engine_sheet_cell.flat(engine_sheet_cell.sprite(at[0], at[1], cell, 1, 1));
             n += 1;
         }
     }
@@ -243,7 +257,7 @@ pub fn marker(
     cam: [2]f32,
     view: [2]f32,
     tick: u32,
-) ?engine.layout.Sprite {
+) ?engine_shaders_layout.Sprite {
     const phase = tripod.phase(mobs, i) orelse return null;
     if (phase == .blink) return null;
     const lens = tripod.lens_at(mobs, i);
@@ -261,7 +275,7 @@ pub fn marker(
         else => .snow,
     };
     const origin = particles.origin;
-    return engine.cell.hud(
+    return engine_sheet_cell.hud(
         @round(x - origin[0]),
         @round(y - origin[1]),
         particles.shape_cell(.plus, color, true),
@@ -274,7 +288,7 @@ const flash_glow = 0xf0f8ff;
 const lens_radius = 14;
 const snow_radius = 20;
 const flash_radius = 32;
-pub fn lights(out: []engine.layout.Light, mobs: *const Mobs, i: usize, hour: f32) usize {
+pub fn lights(out: []engine_shaders_layout.Light, mobs: *const Mobs, i: usize, hour: f32) usize {
     const phase = tripod.phase(mobs, i) orelse return 0;
     if (phase == .blink) return 0;
     const lens = tripod.lens_at(mobs, i);

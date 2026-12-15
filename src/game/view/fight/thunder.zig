@@ -7,7 +7,7 @@ const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
-const engine = @import("engine");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const Thunder = @import("../../systems/scrolls/Thunder.zig");
 
 // a ring's dots: one every `dot_gap` px of its length, never fewer than `dots_least` (a storm's
@@ -53,7 +53,7 @@ fn ring(sorted: *Sorted, at: [2]f32, radius: f32, color: palette.Color) void {
         const angle = std.math.tau * @as(f32, @floatFromInt(dot)) / @as(f32, @floatFromInt(dots));
         const x = @round(at[0] + @cos(angle) * radius) - particles.origin[0];
         const y = @round(at[1] + @sin(angle) * radius * flat) - particles.origin[1];
-        sorted.add_ground(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)));
+        sorted.add_ground(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)));
     }
 }
 

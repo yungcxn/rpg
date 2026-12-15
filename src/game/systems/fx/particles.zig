@@ -1,7 +1,7 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
-const half_tile = engine.layout.tile_px / 2;
+const half_tile = engine_shaders_layout.tile_px / 2;
 const ambience = @import("../../audio/ambience.zig");
 const particles = @import("../../fx/particles.zig");
 const combat = @import("../../fight/combat.zig");
@@ -12,7 +12,9 @@ const EntitiesMobs = @import("../../entities/Mobs.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const overworld = @import("../../overworld.zig");
 const player_health = @import("../../player/health.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_particles = @import("engine:particles.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const clouds = @import("../world/clouds.zig");
 const Status = @import("../../entities/Status.zig");
@@ -268,7 +270,7 @@ pub fn dust_wave(
     if (overworld.baked.shallow[tile] or wetness > player_health.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
-        const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine.particles.view_squash };
+        const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine_particles.view_squash };
         parts.emit(.dust, at, 0, .{ out[0], out[1], 0 });
     }
 }
@@ -294,7 +296,7 @@ pub fn graze(scene: FightScene, box: [4]f32) void {
 }
 
 pub fn bush_bits(parts: *particles.Pool, spot: @Vector(2, f32)) void {
-    const foot = spot[1] + engine.layout.tile_px - 1;
+    const foot = spot[1] + engine_shaders_layout.tile_px - 1;
     burst_off(parts, .leaf, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 6, 1);
     burst_off(parts, .blade, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 4, 0.7);
 }
@@ -321,8 +323,8 @@ pub fn spawn_drips(parts: *particles.Pool, player_at: @Vector(2, f32), wet: f32)
     if (wet <= 0) return;
     for (overworld.baked.trees) |tree| {
         const crown = @Vector(2, f32){
-            tree[0] + engine.layout.tile_px,
-            tree[1] + 3 * engine.layout.tile_px,
+            tree[0] + engine_shaders_layout.tile_px,
+            tree[1] + 3 * engine_shaders_layout.tile_px,
         };
         if (!close_by(crown, player_at, drip_reach)) continue;
         if (parts.range(0, 1) > wet * drip_rate) continue;
@@ -453,7 +455,7 @@ fn close_by(point: @Vector(2, f32), center: @Vector(2, f32), box: @Vector(2, f32
 pub fn dust_at(
     feet: [4]f32,
     middle: @Vector(2, f32),
-    dir: engine.Strip.Dir,
+    dir: EngineSheetStrip.Dir,
     second: bool,
 ) @Vector(2, f32) {
     var side: f32 = if (second) 2 else -2;

@@ -3,7 +3,8 @@
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Wellchain = @import("Wellchain.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const entities_mobs_types = @import("../../entities/mobs/types.zig");
 const entities_objects = @import("../../entities/objects.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -97,7 +98,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     game.player.mode = .attack;
     game.player.mode_ticks = fight_classes.spec(.wellchain, .whirl).windup;
     const box = game.player.sword_box().?;
-    try t.expect(engine.vecmath.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(engine_vecmath.overlaps(box, game.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
@@ -106,7 +107,7 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     game.player.mode = .attack;
     game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
     const box = game.player.sword_box().?;
-    try t.expect(!engine.vecmath.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(!engine_vecmath.overlaps(box, game.mobs.body_of(0)));
     try t.expect(box[0] > game.player.feet()[0] + 20);
 }
 
@@ -116,7 +117,7 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     game.player.move = .charged;
     game.player.mode = .attack;
     game.player.mode_ticks = fight_classes.spec(.wellchain, .charged).windup;
-    const middle = engine.vecmath.middle(game.player.sword_box().?);
+    const middle = engine_vecmath.middle(game.player.sword_box().?);
     game.runs.well.step(game.make_scene(), game.player.sword_box());
     var sum = @Vector(2, f32){ 0, 0 };
     var motes: f32 = 0;
@@ -140,7 +141,10 @@ fn below(game: *Game, kind: entities_objects.Object, tiles: f32) @Vector(2, f32)
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(.{ spot[0], spot[1] + engine.layout.tile_px * (1 + tiles) - Player.box_y });
+    game.player.place(.{
+        spot[0],
+        spot[1] + engine_shaders_layout.tile_px * (1 + tiles) - Player.box_y,
+    });
     game.player.dir = .up;
     return spot;
 }

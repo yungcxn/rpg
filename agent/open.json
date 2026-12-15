@@ -171,10 +171,11 @@
         {
           "id": "engine-root",
           "title": "engine files imported as engine:<path> modules build.zig registers; root.zig goes",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "decided 2026-12-15 (dev.txt structure Engine); scratch proof agent/scratch/eimp",
-            "engine-internal imports to engine: too; shaders spirv table; layers check"
+            "decided 2026-12-15 (dev.txt Engine); a test root per engine file with tests",
+            "built: tools/engine.zig tables, 304 files rewritten, layers reads engine:, docs",
+            "test-quick 49 binaries green; full gate --gpu --full running"
           ]
         },
         {
@@ -192,7 +193,8 @@
           "title": "tool: token based duplicates, dead pub decls (used nowhere or only in their own file)",
           "state": "ready",
           "notes": [
-            "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places"
+            "also: overworld.camera(view_camera.focus(player, look), view) in ~15 places",
+            "engine: root.zig's refAllDecls went; an engine decl nothing uses compiles nowhere"
           ]
         },
         {

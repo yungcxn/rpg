@@ -3,7 +3,8 @@
 const Game = @import("../../Game.zig");
 const Hedge = @import("Hedge.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_tiles_grid = @import("engine:tiles/grid.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
@@ -47,8 +48,8 @@ fn grazer_by_wall(game: *Game) void {
     game.mobs.hp[0] = 1000;
     const base = game.mobs.base_of(0);
     const at = [2]u8{
-        @intCast(engine.grid.tile_of(base[0] + base[2]) + 1),
-        @intCast(engine.grid.tile_of(base[1] + base[3] / 2)),
+        @intCast(engine_tiles_grid.tile_of(base[0] + base[2]) + 1),
+        @intCast(engine_tiles_grid.tile_of(base[1] + base[3] / 2)),
     };
     var wall: Hedge.Wall = .{ .age = 2 * Hedge.rise_frame };
     wall.at[1] = at;
@@ -79,15 +80,15 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     const base = game.mobs.base_of(0);
     var wall: Hedge.Wall = .{ .age = 0 };
     wall.at[0] = .{
-        @intCast(engine.grid.tile_of(base[0])),
-        @intCast(engine.grid.tile_of(base[1])),
+        @intCast(engine_tiles_grid.tile_of(base[0])),
+        @intCast(engine_tiles_grid.tile_of(base[1])),
     };
     wall.waiting.set(0);
     game.runs.hedge.walls.items[0] = wall;
     game.runs.hedge.step(game.make_scene());
     try t.expect(!game.runs.hedge.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u16, 1000 - Hedge.thorn_hp), game.mobs.hp[0]);
-    game.mobs.pos[0][1] += 3 * engine.layout.tile_px;
+    game.mobs.pos[0][1] += 3 * engine_shaders_layout.tile_px;
     game.sounds = .empty;
     game.runs.hedge.step(game.make_scene());
     try t.expect(game.runs.hedge.walls.items[0].up.isSet(0) and game.sounds.contains(.hedge_rise));
@@ -96,7 +97,7 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
 }
 
 const flip_bit: u32 = @bitCast(
-    engine.layout.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
+    engine_shaders_layout.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
 );
 
 test "hedge wall: the player walks through the brambles" {
@@ -107,12 +108,12 @@ test "hedge wall: the player walks through the brambles" {
     const feet = game.player.feet();
     var wall: Hedge.Wall = .{ .age = 2 * Hedge.rise_frame };
     wall.at[1] = .{
-        @intCast(engine.grid.tile_of(feet[0] + feet[2]) + 1),
-        @intCast(engine.grid.tile_of(feet[1])),
+        @intCast(engine_tiles_grid.tile_of(feet[0] + feet[2]) + 1),
+        @intCast(engine_tiles_grid.tile_of(feet[1])),
     };
     wall.up.set(1);
     game.runs.hedge.walls.items[0] = wall;
-    const beyond = Hedge.tile_box(wall.at[1])[0] + engine.layout.tile_px;
+    const beyond = Hedge.tile_box(wall.at[1])[0] + engine_shaders_layout.tile_px;
     for (0..60) |_| game.step(test_util.press(.right));
     try t.expect(game.player.feet()[0] > beyond);
 }

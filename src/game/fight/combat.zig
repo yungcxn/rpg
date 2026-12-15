@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 // the classes the human's right hand cycles: the blades (the first `blades`, always owned),
 // the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
@@ -298,7 +298,7 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    smear: engine.Strip.Smear = .baked,
+    smear: EngineSheetStrip.Smear = .baked,
     // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
     // what only some classes use (Spec.niche)

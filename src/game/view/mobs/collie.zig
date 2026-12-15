@@ -3,7 +3,9 @@ const Mobs = @import("../../entities/Mobs.zig");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const art_collie = @import("../../art/mobs/collie.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const Herd = @import("../../entities/mobs/Herd.zig");
 const art_crab = @import("../../art/mobs/crab.zig");
@@ -25,12 +27,12 @@ pub fn lamp_open(mobs: *const Mobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
-pub fn sprite(mobs: *const Mobs, tick: u32, i: usize) engine.layout.Sprite {
-    const dir = engine.Strip.facing(mobs.face[i]);
+pub fn sprite(mobs: *const Mobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+    const dir = EngineSheetStrip.facing(mobs.face[i]);
     const move: mob_kinds.CollieMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const blink = (Herd.call_ticks -| mobs.timer[i]) / timings.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
-    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => if (lamp_open(mobs, i) and !mobs.walked[i])
             .{ art_collie.crouch.get(dir), 0 }
         else
@@ -57,11 +59,12 @@ pub fn sprite(mobs: *const Mobs, tick: u32, i: usize) engine.layout.Sprite {
         .plant, .count, .burst, .cool, .fold, .blind, .roll, .file => unreachable,
     };
 
-    const x = mobs.pos[i][0] + mobs.row(i).size / 2 - art_crab.w * engine.layout.tile_px / 2;
+    const x =
+        mobs.pos[i][0] + mobs.row(i).size / 2 - art_crab.w * engine_shaders_layout.tile_px / 2;
     const cell = anim.cell(frame);
     const at = mobs.pos[i][1];
-    return engine.cell.feet_up(
-        engine.cell.sprite(x, at, cell, art_crab.w, 2),
+    return engine_sheet_cell.feet_up(
+        engine_sheet_cell.sprite(x, at, cell, art_crab.w, 2),
         art_collie.feet_up,
     );
 }

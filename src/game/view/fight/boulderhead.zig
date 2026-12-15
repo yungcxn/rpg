@@ -2,7 +2,9 @@
 const wellchain = @import("wellchain.zig");
 const Sorted = @import("../Sorted.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const boulderhead = @import("../../fight/weapons/boulderhead.zig");
 const SystemsWeaponsBoulderhead = @import("../../systems/weapons/Boulderhead.zig");
 const Player = @import("../../Player.zig");
@@ -31,12 +33,12 @@ pub fn add_spikes(
         if (!spike.up()) continue;
         const frame, const lift = spike.frame();
         const look = art_props.things.spike(spike.level, spike.size, frame);
-        var cell: engine.layout.Cell = @bitCast(look);
+        var cell: engine_shaders_layout.Cell = @bitCast(look);
         cell.flip = spike.flip;
-        const x = @round(spike.at[0] - engine.layout.tile_px / 2);
+        const x = @round(spike.at[0] - engine_shaders_layout.tile_px / 2);
         const y = @round(spike.at[1] - spike_foot - lift);
-        const sprite = engine.cell.sprite(x, y, @bitCast(cell), 1, 2);
-        if (engine.cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, spike.at[1]);
+        const sprite = engine_sheet_cell.sprite(x, y, @bitCast(cell), 1, 2);
+        if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, spike.at[1]);
     }
 }
 
@@ -56,12 +58,13 @@ pub fn add_roll(
         art_props.things.rolling[turn % art_props.things.rolling.len]
     else
         art_props.things.rolling_edge[turn % art_props.things.rolling_edge.len];
-    var cell: engine.layout.Cell = @bitCast(frame);
+    var cell: engine_shaders_layout.Cell = @bitCast(frame);
     cell.flip = roll.way[0] < 0;
-    const top = [2]f32{ @round(at[0] - engine.layout.tile_px / 2), @round(at[1] - roll_foot) };
-    const sprite = engine.cell.sprite(top[0], top[1], @bitCast(cell), 1, 1);
+    const top =
+        [2]f32{ @round(at[0] - engine_shaders_layout.tile_px / 2), @round(at[1] - roll_foot) };
+    const sprite = engine_sheet_cell.sprite(top[0], top[1], @bitCast(cell), 1, 1);
     const key = roll.from[1] + @max(0, roll.way[1]) * boulderhead.crack_px + roll_over_spikes;
-    if (engine.cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
+    if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
 
     const feet = player.feet_middle();
     const hands = [2]f32{ feet[0] + roll.way[0] * rope_hand_px, feet[1] - rope_hand_up };

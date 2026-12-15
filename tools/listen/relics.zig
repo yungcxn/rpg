@@ -1,7 +1,11 @@
 //! the relics' ping and creak as clips for zig build listen, the old baked against the live
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
@@ -16,7 +20,7 @@ const take_seconds = std.enums.EnumArray(
 const Side = enum { baked, live };
 
 pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io.Writer) !void {
-    const mixer = try gpa.create(engine.Mixer);
+    const mixer = try gpa.create(EngineAudioMixer);
     defer gpa.destroy(mixer);
     for ([_]sim.ambience.RelicSound{ .ping, .creak }) |relic| for (spots) |spot| {
         const where = by_relic(spot.tiles);
@@ -29,8 +33,9 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
         for ([_]Side{ .baked, .live }) |side| {
             var samples = try wav.begin(gpa);
             defer samples.deinit();
-            var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
-            var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+            var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+            var loud: EngineDevMeter.Loudness =
+                .init(engine_audio_synth.rate, EngineAudioMixer.channels);
             for (ticks) |tick| try play(mixer, relic, side, where, tick, .{
                 .pcm = &samples.writer,
                 .meter = &meter,
@@ -62,7 +67,7 @@ fn by_relic(tiles: u8) sim.AudioAmbienceWhere {
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
-fn live_call(relic: sim.ambience.RelicSound) *const engine.call.Call {
+fn live_call(relic: sim.ambience.RelicSound) *const engine_audio_makers_call.Call {
     return switch (relic) {
         .ping => &sim.calls.relic_ping,
         .creak => &sim.calls.relic_creak,
@@ -82,14 +87,14 @@ fn next_event(relic: sim.ambience.RelicSound, where: sim.AudioAmbienceWhere, fro
 
 const Out = struct {
     pcm: *std.Io.Writer,
-    meter: *engine.Meter,
-    loud: *engine.Meter.Loudness,
+    meter: *EngineDevMeter,
+    loud: *EngineDevMeter.Loudness,
 };
 
 // the event the game plays on `tick` alone in the place's room: live as the game has it now,
 // baked as it was (the old clip at the old falloff, the same pan, add's own jitter)
 fn play(
-    mixer: *engine.Mixer,
+    mixer: *EngineAudioMixer,
     s: sim.ambience.RelicSound,
     side: Side,
     where: sim.AudioAmbienceWhere,
@@ -100,7 +105,7 @@ fn play(
     place.tick = tick;
     const heard = sim.ambience.sounds(place);
     const wanted = sim.call_ids.id(live_call(s));
-    var event: engine.call.Event = undefined;
+    var event: engine_audio_makers_call.Event = undefined;
     for (heard.calls.slice()) |call| if (call.call == wanted) {
         event = call;
     };
@@ -121,10 +126,10 @@ fn play(
             mixer.play(@backingInt(shot.sound), shot.gain, shot.pan, shot.pitch);
         },
     }
-    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
-    for (0..take_seconds.get(s) * engine.layout.ticks_per_second) |i| {
-        const frames = engine.Mixer.tick_frames(i + 1);
-        const block = pcm[0 .. frames * engine.Mixer.channels];
+    var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
+    for (0..take_seconds.get(s) * engine_shaders_layout.ticks_per_second) |i| {
+        const frames = EngineAudioMixer.tick_frames(i + 1);
+        const block = pcm[0 .. frames * EngineAudioMixer.channels];
         mixer.mix(block);
         out.meter.add(block);
         out.loud.add(block);

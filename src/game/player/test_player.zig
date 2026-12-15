@@ -6,7 +6,8 @@ const fight_classes = @import("../fight/classes.zig");
 const Player = @import("../Player.zig");
 const pace = @import("pace.zig");
 const art_player = @import("../art/player.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const look = @import("look.zig");
 const Form = @import("Form.zig");
 const player_health = @import("health.zig");
@@ -23,17 +24,17 @@ test "walk, run and diagonal speed" {
     const walked = overworld.spawn[0] + 10 * pace.walk_speed;
     try testing.expectApproxEqAbs(walked, player.pos[0], 0.001);
     try testing.expectEqual(Player.Mode.walk, player.mode);
-    try testing.expectEqual(engine.Strip.Dir.right, player.dir);
+    try testing.expectEqual(EngineSheetStrip.Dir.right, player.dir);
 
     player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .x = -1, .run = true }, 10);
     try testing.expectApproxEqAbs(overworld.spawn[0] - 10 * pace.run_speed, player.pos[0], 0.001);
-    try testing.expectEqual(engine.Strip.Dir.left, player.dir);
+    try testing.expectEqual(EngineSheetStrip.Dir.left, player.dir);
 
     player = Player.init(overworld.spawn);
     player.dir = .up;
     run_ticks(&player, .{ .x = 1, .y = -1 }, 4);
-    try testing.expectEqual(engine.Strip.Dir.up, player.dir);
+    try testing.expectEqual(EngineSheetStrip.Dir.up, player.dir);
     try testing.expectApproxEqAbs(overworld.spawn[1] - 4 * std.math.sqrt1_2, player.pos[1], 0.001);
 }
 
@@ -126,7 +127,7 @@ test "collision stops at the forest edge" {
     var player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .y = -1, .run = true }, 2000);
     const feet_top = player.pos[1] + Player.box_y;
-    try testing.expect(feet_top >= 4 * engine.layout.tile_px - 0.001);
+    try testing.expect(feet_top >= 4 * engine_shaders_layout.tile_px - 0.001);
     try testing.expect(player.pos[1] < overworld.spawn[1]);
 }
 
@@ -289,7 +290,7 @@ test "a charge walks slowly with its facing kept and steps up; a heavy class sta
         try testing.expectEqual(feet, steps[0] + steps[1]);
         try testing.expect(steps[1] -% steps[0] <= 1);
         try testing.expectEqual(combat.Move.charge, player.move);
-        try testing.expectEqual(engine.Strip.Dir.up, player.dir);
+        try testing.expectEqual(EngineSheetStrip.Dir.up, player.dir);
         const charge_pace: f32 =
             if (w == .hedgecutter) pace.run_speed * Player.charge_walk_share else 0;
         try testing.expectApproxEqAbs(from[0] + walk * charge_pace, player.pos[0], 0.01);
@@ -521,7 +522,7 @@ test "morph: the change plays out untouchable, then the wolf fights with its own
     player.update(.{ .press = .light }, &overworld.solid);
     try testing.expectEqual(combat.Move.light1, player.move);
     try testing.expectEqual(fight_classes.spec(.claws, .light1).windup, player.spec().windup);
-    const size: engine.layout.Size = @bitCast(look.sprite(&player).size);
+    const size: engine_shaders_layout.Size = @bitCast(look.sprite(&player).size);
     try testing.expectEqual(@as(u8, 2), size.w);
 }
 
@@ -603,11 +604,11 @@ test "a side cut turns the body to the stick, a back cut steps away from the fac
     var player = Player.init(overworld.spawn);
     into_recover(&player, .{}, .light1);
     player.update(.{ .x = 1, .press = .light }, &overworld.solid);
-    try t.expectEqual(engine.Strip.Dir.right, player.dir);
+    try t.expectEqual(EngineSheetStrip.Dir.right, player.dir);
     player = Player.init(overworld.spawn);
     into_recover(&player, .{}, .light1);
     player.update(.{ .y = -1, .press = .light }, &overworld.solid);
-    try t.expectEqual(engine.Strip.Dir.down, player.dir);
+    try t.expectEqual(EngineSheetStrip.Dir.down, player.dir);
     const y = player.pos[1];
     while (player.mode == .attack and !player.spec().out(player.mode_ticks)) {
         player.update(.{}, &overworld.solid);

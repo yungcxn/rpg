@@ -1,7 +1,7 @@
 //! the sounds a sim fires in one tick, each once with gain, pan and pitch, over a sound enum
 
 const std = @import("std");
-const Mixer = @import("Mixer.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 
 pub fn Sounds(comptime Sound: type) type {
     return struct {

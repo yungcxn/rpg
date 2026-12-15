@@ -13,7 +13,10 @@ const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
 const card_rows = @import("../../art/menu/card_rows.zig");
-const engine = @import("engine");
+const engine_frame = @import("engine:frame.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_text = @import("engine:text.zig");
 
 const lift_px = 4;
 const arc_px = 8;
@@ -55,7 +58,7 @@ pub fn note_line(note: CardsMenu.Note) []const u8 {
 }
 
 fn centered(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     line: []const u8,
     center_x: f32,
     y: f32,
@@ -67,7 +70,7 @@ fn centered(
 
 const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 
-fn card_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
+fn card_name(out: []engine_shaders_layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(card);
     const plate = card_text.plates.get(card);
     const space: text.layout.Space = .{ .w = plate.w, .h = plate.h };
@@ -87,13 +90,13 @@ fn card_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize 
     return n;
 }
 
-fn face_with_name(out: []engine.layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
+fn face_with_name(out: []engine_shaders_layout.Sprite, card: cards.Id, x: f32, y: f32) usize {
     out[0] = art_menu_cards.face(@backingInt(card), x, y);
     return 1 + card_name(out[1..], card, x, y);
 }
 
 fn corners(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     x: f32,
     y: f32,
     width: f32,
@@ -112,13 +115,13 @@ fn corners(
         .{ right, bottom },
     };
     for (art_hud.cursor, spots, 0..) |cell, spot, i| {
-        out[i] = engine.cell.hud(@round(spot[0]), @round(spot[1]), cell);
+        out[i] = engine_sheet_cell.hud(@round(spot[0]), @round(spot[1]), cell);
     }
     return 4;
 }
 
 pub fn draw(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const CardsMenu,
     binder: *const Binder,
     view: [2]f32,
@@ -150,7 +153,7 @@ fn pages_line(page: u8) []const u8 {
 }
 
 fn band(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const CardsMenu,
     binder: *const Binder,
     at: [2]f32,
@@ -168,7 +171,7 @@ fn band(
 }
 
 fn belt(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const CardsMenu,
     binder: *const Binder,
     at: [2]f32,
@@ -193,7 +196,7 @@ fn belt(
 }
 
 fn pockets(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const CardsMenu,
     binder: *const Binder,
     at: [2]f32,
@@ -216,7 +219,7 @@ fn pockets(
 }
 
 fn words(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const CardsMenu,
     binder: *const Binder,
     at: [2]f32,
@@ -241,7 +244,7 @@ fn words(
     return n;
 }
 
-fn flying(out: []engine.layout.Sprite, anim: CardsMenu.Anim, at: [2]f32) usize {
+fn flying(out: []engine_shaders_layout.Sprite, anim: CardsMenu.Anim, at: [2]f32) usize {
     const index: usize = @backingInt(anim.card);
     const nth = index % CardsMenu.per_page;
     const from = pocket_pos(at, nth);
@@ -314,7 +317,7 @@ fn eased(t: f32) f32 {
     return t * t * (3 - 2 * t);
 }
 
-fn cursor(out: []engine.layout.Sprite, menu: *const CardsMenu, at: [2]f32) usize {
+fn cursor(out: []engine_shaders_layout.Sprite, menu: *const CardsMenu, at: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     if (menu.picking != null) {
         const spot = slot_pos(at, menu.slot);
@@ -348,7 +351,7 @@ comptime {
     }
 }
 
-const narrowest = [2]f32{ engine.frame.base_view[0], 180 };
+const narrowest = [2]f32{ engine_frame.base_view[0], 180 };
 
 test "the folio fits the narrowest view and the pockets sit inside it" {
     const t = std.testing;
@@ -370,7 +373,7 @@ test "the binder draws every state inside the narrowest view" {
     var game = Game.init();
     game.cards.owned = Binder.full();
     game.windows.top = .cards;
-    var buf: [1024]engine.layout.Sprite = undefined;
+    var buf: [1024]engine_shaders_layout.Sprite = undefined;
     for (0..cards.count) |i| {
         game.windows.cards.pocket = @intCast(i);
         const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
@@ -394,7 +397,7 @@ test "the binder draws every state inside the narrowest view" {
     }
 }
 
-fn glyph_bounds(list: []const engine.layout.Sprite) [4]f32 {
+fn glyph_bounds(list: []const engine_shaders_layout.Sprite) [4]f32 {
     var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
     for (list) |sprite| {
         if (!art_font.is_glyph(sprite.cell)) continue;
@@ -411,7 +414,7 @@ fn glyph_bounds(list: []const engine.layout.Sprite) [4]f32 {
 
 test "card names keep a px to their plate, every card" {
     const t = std.testing;
-    var buf: [64]engine.layout.Sprite = undefined;
+    var buf: [64]engine_shaders_layout.Sprite = undefined;
     for (std.enums.values(cards.Id)) |card| {
         const n = card_name(&buf, card, 100, 50);
         const bounds = glyph_bounds(buf[0..n]);
@@ -420,10 +423,10 @@ test "card names keep a px to their plate, every card" {
         const top = 50 + @as(f32, @floatFromInt(plate.y));
         const right = left + @as(f32, @floatFromInt(plate.w));
         const bottom = top + @as(f32, @floatFromInt(plate.h));
-        try t.expect(bounds[0] - left >= engine.text.margin);
-        try t.expect(right - bounds[2] >= engine.text.margin);
-        try t.expect(bounds[1] - top >= engine.text.margin);
-        try t.expect(bottom - bounds[3] >= engine.text.margin);
+        try t.expect(bounds[0] - left >= engine_text.margin);
+        try t.expect(right - bounds[2] >= engine_text.margin);
+        try t.expect(bounds[1] - top >= engine_text.margin);
+        try t.expect(bottom - bounds[3] >= engine_text.margin);
     }
 }
 
@@ -431,7 +434,7 @@ test "the card words keep a px to the left page, every card" {
     const t = std.testing;
     var game = Game.init();
     game.cards.owned = Binder.full();
-    var buf: [512]engine.layout.Sprite = undefined;
+    var buf: [512]engine_shaders_layout.Sprite = undefined;
     const box = card_text.about_box;
     var worst: f32 = 1e9;
     for (std.enums.values(cards.Id)) |card| {
@@ -441,9 +444,9 @@ test "the card words keep a px to the left page, every card" {
         const bottom: f32 = @floatFromInt(box.y + box.h);
         const right: f32 = @floatFromInt(box.x + box.w);
         worst = @min(worst, bottom - bounds[3]);
-        try t.expect(bounds[0] - @as(f32, @floatFromInt(box.x)) >= engine.text.margin);
-        try t.expect(right - bounds[2] >= engine.text.margin);
-        try t.expect(bottom - bounds[3] >= engine.text.margin);
+        try t.expect(bounds[0] - @as(f32, @floatFromInt(box.x)) >= engine_text.margin);
+        try t.expect(right - bounds[2] >= engine_text.margin);
+        try t.expect(bottom - bounds[3] >= engine_text.margin);
     }
-    try t.expect(worst >= engine.text.margin);
+    try t.expect(worst >= engine_text.margin);
 }

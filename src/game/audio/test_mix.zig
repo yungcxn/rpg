@@ -2,16 +2,17 @@
 
 const std = @import("std");
 const recipes = @import("recipes");
-const engine = @import("engine");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const sfx = @import("sfx.zig");
 
 // how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
 // to one block (its momentary loudness)
 fn lufs_of(sound: recipes.Id) f32 {
-    const block = engine.synth.rate * 2 / 5;
+    const block = engine_audio_synth.rate * 2 / 5;
     const x = sfx.decoded(sound);
     const silence: [block]i16 = @splat(0);
-    var l: engine.Meter.Loudness = .init(engine.synth.rate, 1);
+    var l: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, 1);
     l.add(x);
     l.add(silence[0..block -| x.len]);
     return l.integrated().?;
@@ -94,8 +95,8 @@ test "the cyborg's sounds sit by the human's they stand in for" {
 // share of a sound's energy under `hz` (its dc taken out first: a pulse's mean is no body)
 fn low_share(sound: recipes.Id, hz: f32) f32 {
     const x = sfx.decoded(sound);
-    const dc_pole = 1 - @exp(-std.math.tau * 30 / @as(f32, engine.synth.rate));
-    const pole = 1 - @exp(-std.math.tau * hz / @as(f32, engine.synth.rate));
+    const dc_pole = 1 - @exp(-std.math.tau * 30 / @as(f32, engine_audio_synth.rate));
+    const pole = 1 - @exp(-std.math.tau * hz / @as(f32, engine_audio_synth.rate));
     var dc: f32 = 0;
     var once: f32 = 0;
     var twice: f32 = 0;
@@ -155,7 +156,7 @@ fn narrow_tone(sound: recipes.Id) f32 {
         }
         var near: f32 = 0;
         for (best - 1..@min(best + 2, n / 2)) |k| near += re[k] * re[k] + im[k] * im[k];
-        const hz = @as(f32, @floatFromInt(best)) * engine.synth.rate / n;
+        const hz = @as(f32, @floatFromInt(best)) * engine_audio_synth.rate / n;
         if (hz > 700 and hz < 5000) tone += near;
         all += e;
     }
@@ -207,9 +208,9 @@ test "the cyborg's charge holds no narrow high tone" {
 const Strikes = struct { n: usize, first: f32 };
 
 fn strikes(sound: recipes.Id) Strikes {
-    const frame = engine.synth.rate / 200;
+    const frame = engine_audio_synth.rate / 200;
     const x = sfx.decoded(sound);
-    var steps: [engine.synth.rate * 11 / 10 / frame]f32 = undefined;
+    var steps: [engine_audio_synth.rate * 11 / 10 / frame]f32 = undefined;
     const frames = x.len / frame;
     var top: f32 = 0;
     for (steps[0..frames], 0..) |*e, f| {
@@ -224,7 +225,8 @@ fn strikes(sound: recipes.Id) Strikes {
     var quiet = true;
     for (steps[0..frames], 0..) |e, f| {
         if (quiet and e > top / 2) {
-            if (out.n == 0) out.first = @as(f32, @floatFromInt(f * frame)) / engine.synth.rate;
+            if (out.n == 0) out.first =
+                @as(f32, @floatFromInt(f * frame)) / engine_audio_synth.rate;
             out.n += 1;
             quiet = false;
         } else if (e < top / 5) quiet = true;
@@ -265,7 +267,7 @@ const punch_levels = [5]recipes.Id{
 test "the overdrive punch's levels are each their own event, level 5 two blows" {
     const t = std.testing;
     for (punch_levels[0..4], punch_levels[1..]) |a, b| {
-        try t.expect(sfx.decoded(b).len > sfx.decoded(a).len + engine.synth.rate / 20);
+        try t.expect(sfx.decoded(b).len > sfx.decoded(a).len + engine_audio_synth.rate / 20);
     }
     for (punch_levels, 0..) |sound, k| {
         const hit = strikes(sound);
@@ -284,11 +286,11 @@ test "the overdrive punch's levels are each their own event, level 5 two blows" 
 test "the cyborg's sabers: blue quick and light, red torn and green smooth, both mighty" {
     const t = std.testing;
     try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_glowy)) < 1);
-    try t.expect(sfx.decoded(.cyborg_saber_1).len < engine.synth.rate * 3 / 10);
+    try t.expect(sfx.decoded(.cyborg_saber_1).len < engine_audio_synth.rate * 3 / 10);
     for ([_]recipes.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
         const over = lufs_of(sound) - lufs_of(.cyborg_saber_1);
         const blue = sfx.decoded(.cyborg_saber_1).len;
-        const longer = sfx.decoded(sound).len > blue + engine.synth.rate / 5;
+        const longer = sfx.decoded(sound).len > blue + engine_audio_synth.rate / 5;
         const sub = low_share(sound, 150) > 3 * low_share(.cyborg_saber_1, 150);
         if (over > 1.5 and over < 3 and longer and sub) continue;
         std.debug.print("{t}: {d:.1} lu over blue, {d:.2} under 150 hz\n", .{
@@ -372,7 +374,7 @@ test "a voice carries no hiss: the roar and the growl stay dark" {
 test "level up: a second long, nearly as loud as a pickup, no clipping, the knock softer" {
     const x = sfx.decoded(.level_up);
     try std.testing.expect(
-        x.len > engine.synth.rate * 8 / 10 and x.len < engine.synth.rate * 12 / 10,
+        x.len > engine_audio_synth.rate * 8 / 10 and x.len < engine_audio_synth.rate * 12 / 10,
     );
     var peak: u16 = 0;
     for (x) |v| peak = @max(peak, @abs(v));

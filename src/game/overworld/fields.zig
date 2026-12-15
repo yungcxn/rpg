@@ -7,11 +7,11 @@ const Builder = @import("Builder.zig");
 
 const bake = @import("bake.zig");
 const art_ground = @import("../art/ground.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
-const patch_h = 2 * engine.layout.tile_px;
+const patch_h = 2 * engine_shaders_layout.tile_px;
 const patch_rows = 18;
-const patch_overlap = engine.layout.tile_px;
+const patch_overlap = engine_shaders_layout.tile_px;
 const hatch_cell = 7;
 const hatch_chance = 40;
 const hatch_radius = [_]i32{ 18, 30, 44, 60 };
@@ -36,27 +36,28 @@ pub fn flower_field(
         var tx = x0;
         while (tx <= x1) : (tx += 1) builder.require_free(tx, ty);
     }
-    const left = x0 * engine.layout.tile_px;
-    const right = (x1 + 1) * engine.layout.tile_px;
-    const bottom_px = (y1 + 1) * engine.layout.tile_px;
-    var y = y0 * engine.layout.tile_px;
+    const left = x0 * engine_shaders_layout.tile_px;
+    const right = (x1 + 1) * engine_shaders_layout.tile_px;
+    const bottom_px = (y1 + 1) * engine_shaders_layout.tile_px;
+    var y = y0 * engine_shaders_layout.tile_px;
     var row: u32 = 0;
     while (y + patch_h <= bottom_px) : ({
         y += patch_rows;
         row += 1;
     }) {
-        var x = left - @as(i32, @intCast(row % 2)) * engine.layout.tile_px;
+        var x = left - @as(i32, @intCast(row % 2)) * engine_shaders_layout.tile_px;
         while (x < right) {
             const roll = bake.hash(@bitCast(x), @bitCast(y));
             const patch = roll % art_ground.flora.patch_w.len;
-            const patch_width = @as(i32, art_ground.flora.patch_w[patch]) * engine.layout.tile_px;
+            const patch_width =
+                @as(i32, art_ground.flora.patch_w[patch]) * engine_shaders_layout.tile_px;
             const jitter_x = @as(i32, @intCast(roll / 4 % jitter_span)) - jitter_span / 2;
             const jitter_y = @as(i32, @intCast(roll / 36 % 5)) - 2;
             const patch_x = std.math.clamp(x + jitter_x, left, right - patch_width);
-            const top = y0 * engine.layout.tile_px;
+            const top = y0 * engine_shaders_layout.tile_px;
             const patch_y = std.math.clamp(y + jitter_y, top, bottom_px - patch_h);
             if (patch_width <= right - left) {
-                const tiles_wide = @divTrunc(patch_width, engine.layout.tile_px);
+                const tiles_wide = @divTrunc(patch_width, engine_shaders_layout.tile_px);
                 builder.prop(0, 0, art_ground.flora.patch(mix, patch), @intCast(tiles_wide), 2);
                 flat_at(builder, patch_x, patch_y);
             }
@@ -221,18 +222,18 @@ pub fn decorate(builder: *Builder) void {
 pub fn hatch_clusters(builder: *Builder) void {
     var under_patch: [world_grid.h][world_grid.w]bool = @splat(@splat(false));
     for (builder.props[0..builder.n_props]) |prop| {
-        const size: engine.layout.Size = @bitCast(prop.size);
+        const size: engine_shaders_layout.Size = @bitCast(prop.size);
         const single = size.w == 1 and size.h == 1;
         if (!size.flat or single) continue;
-        const x0: usize = @intFromFloat(@max(0, prop.x / engine.layout.tile_px));
-        const y0: usize = @intFromFloat(@max(0, prop.y / engine.layout.tile_px));
+        const x0: usize = @intFromFloat(@max(0, prop.x / engine_shaders_layout.tile_px));
+        const y0: usize = @intFromFloat(@max(0, prop.y / engine_shaders_layout.tile_px));
         const y1 = @min(world_grid.h, y0 + size.h + 1);
         const x1 = @min(world_grid.w, x0 + size.w + 1);
         for (y0..y1) |ty| for (x0..x1) |tx| {
             under_patch[ty][tx] = true;
         };
     }
-    const span = hatch_cell * engine.layout.tile_px;
+    const span = hatch_cell * engine_shaders_layout.tile_px;
     var cell_y: i32 = 0;
     while (cell_y * hatch_cell < world_grid.h) : (cell_y += 1) {
         var cell_x: i32 = 0;
@@ -273,7 +274,7 @@ pub fn hatch_cluster(
             if (distance_sq > radius * radius) continue;
             const keep = 100 - @divTrunc(distance_sq * hatch_rim_thin, radius * radius);
             if (@as(i32, @intCast(roll / 9 % 100)) >= keep) continue;
-            const half_tile = engine.layout.tile_px / 2;
+            const half_tile = engine_shaders_layout.tile_px / 2;
             hatch_at(builder, under, spot_x - half_tile, spot_y - half_tile);
         }
     }
@@ -286,8 +287,8 @@ pub fn hatch_at(
     y: i32,
 ) void {
     if (x < 0 or y < 0) return;
-    const tx0 = @divFloor(x, engine.layout.tile_px);
-    const ty0 = @divFloor(y, engine.layout.tile_px);
+    const tx0 = @divFloor(x, engine_shaders_layout.tile_px);
+    const ty0 = @divFloor(y, engine_shaders_layout.tile_px);
     for (0..2) |j| for (0..2) |i| {
         const tx = tx0 + @as(i32, @intCast(i));
         const ty = ty0 + @as(i32, @intCast(j));

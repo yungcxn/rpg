@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const Base = @import("Base.zig");
-const SwapChain = @import("SwapChain.zig");
-const vk_result = @import("vk_result.zig");
-const mem = @import("mem.zig");
+const Base = @import("engine:Renderer/Base.zig");
+const SwapChain = @import("engine:Renderer/SwapChain.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const mem = @import("engine:Renderer/mem.zig");
 
 const Offscreen = @This();
 

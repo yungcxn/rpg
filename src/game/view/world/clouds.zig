@@ -4,7 +4,8 @@ const std = @import("std");
 const art_clouds = @import("../../art/clouds.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const grid = @import("../../world/grid.zig");
 const Player = @import("../../Player.zig");
 
@@ -22,7 +23,7 @@ const looks = std.EnumArray(Clouds.Kind, ?art_clouds.Look).init(.{
 const faint = 1.0;
 
 pub fn draw(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     clouds: *const Clouds,
     player: *const Player,
     cam: [2]f32,
@@ -45,8 +46,8 @@ pub fn draw(
                 if (density < faint) continue;
                 if (n == out.len) return n;
                 const cell = art_clouds.patch(look, level_of(density, look.levels), frame);
-                const sprite = engine.cell.sprite(x, y, cell, 1, 1);
-                out[n] = tinted(engine.cell.flat(sprite), look.tint);
+                const sprite = engine_sheet_cell.sprite(x, y, cell, 1, 1);
+                out[n] = tinted(engine_sheet_cell.flat(sprite), look.tint);
                 n += 1;
             }
         }
@@ -59,24 +60,27 @@ fn level_of(density: f32, levels: u8) u8 {
     return std.math.clamp(level, 1, levels);
 }
 
-fn tinted(sprite: engine.layout.Sprite, color: @import("palette").Color) engine.layout.Sprite {
+fn tinted(
+    sprite: engine_shaders_layout.Sprite,
+    color: @import("palette").Color,
+) engine_shaders_layout.Sprite {
     var out = sprite;
-    var size: engine.layout.Size = @bitCast(sprite.size);
+    var size: engine_shaders_layout.Size = @bitCast(sprite.size);
     size.tint = @backingInt(color);
     out.size = @bitCast(size);
     return out;
 }
 
-fn drawn(game: *const Game, buf: []engine.layout.Sprite) []engine.layout.Sprite {
+fn drawn(game: *const Game, buf: []engine_shaders_layout.Sprite) []engine_shaders_layout.Sprite {
     const at = game.player.feet_middle();
     const view = [2]f32{ 320, 180 };
     return buf[0..draw(buf, &game.clouds, &game.player, .{ at[0] - 160, at[1] - 90 }, view)];
 }
 
-fn count_tint(list: []const engine.layout.Sprite, color: @import("palette").Color) usize {
+fn count_tint(list: []const engine_shaders_layout.Sprite, color: @import("palette").Color) usize {
     var n: usize = 0;
     for (list) |sprite| n += @intFromBool(
-        @as(engine.layout.Size, @bitCast(sprite.size)).tint == @backingInt(color),
+        @as(engine_shaders_layout.Size, @bitCast(sprite.size)).tint == @backingInt(color),
     );
     return n;
 }
@@ -87,7 +91,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     game.clouds = .{};
     const feet = game.player.feet_middle();
     const open: grid.Tiles.Solid = @splat(false);
-    var buf: [1024]engine.layout.Sprite = undefined;
+    var buf: [1024]engine_shaders_layout.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
         game.clouds = .{};
         game.clouds.add(&open, kind, .{ feet[0] + 32, feet[1] }, Clouds.most);
@@ -104,7 +108,10 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
         const shown = drawn(&game, &buf);
         try t.expect(shown.len >= 4);
         try t.expectEqual(shown.len, count_tint(shown, look.tint));
-        for (shown) |sprite| try t.expect(@as(engine.layout.Size, @bitCast(sprite.size)).flat);
+        for (shown) |sprite| try t.expect(@as(
+            engine_shaders_layout.Size,
+            @bitCast(sprite.size),
+        ).flat);
     }
 }
 

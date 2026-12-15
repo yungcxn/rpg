@@ -12,7 +12,8 @@ const Form = @import("player/Form.zig");
 const fight_forms = @import("fight/forms.zig");
 const bound = @import("player/bound.zig");
 const art_player = @import("art/player.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const cyborg = @import("fight/forms/cyborg.zig");
 const grid = @import("world/grid.zig");
 const branches = @import("fight/branches.zig");
@@ -114,7 +115,7 @@ pub const Events = struct {
 
 pos: @Vector(2, f32),
 prev_pos: @Vector(2, f32),
-dir: engine.Strip.Dir = .down,
+dir: EngineSheetStrip.Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
 roll_vel: @Vector(2, f32) = .{ 0, 0 },
@@ -725,11 +726,11 @@ pub fn drawn_form(self: *const Player) *const Form {
 }
 
 pub fn morph_len(self: *const Player) u32 {
-    if (self.change_beats()) |beats| return engine.Strip.ticks_of(beats);
+    if (self.change_beats()) |beats| return EngineSheetStrip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
 }
 
-pub fn change_beats(self: *const Player) ?[]const engine.Strip.Beat {
+pub fn change_beats(self: *const Player) ?[]const EngineSheetStrip.Beat {
     const cells = self.drawn_form().cells(self.scariness);
     return if (self.morph_to == .human) cells.change_out else cells.change_in;
 }
@@ -758,7 +759,7 @@ pub fn set_mode(self: *Player, next: Mode) void {
     if (!same_strip) self.mode_ticks = 0;
 }
 
-fn direction(x: i2, y: i2, dir: engine.Strip.Dir) @Vector(2, f32) {
+fn direction(x: i2, y: i2, dir: EngineSheetStrip.Dir) @Vector(2, f32) {
     if (x == 0 and y == 0) return dir.ahead();
     const fx: f32 = @floatFromInt(x);
     const fy: f32 = @floatFromInt(y);
@@ -766,13 +767,13 @@ fn direction(x: i2, y: i2, dir: engine.Strip.Dir) @Vector(2, f32) {
     return .{ fx * diagonal_scale, fy * diagonal_scale };
 }
 
-fn facing(current: engine.Strip.Dir, x: i2, y: i2) engine.Strip.Dir {
-    const horizontal: ?engine.Strip.Dir = switch (x) {
+fn facing(current: EngineSheetStrip.Dir, x: i2, y: i2) EngineSheetStrip.Dir {
+    const horizontal: ?EngineSheetStrip.Dir = switch (x) {
         1 => .right,
         0 => null,
         -2, -1 => .left,
     };
-    const vertical: ?engine.Strip.Dir = switch (y) {
+    const vertical: ?EngineSheetStrip.Dir = switch (y) {
         1 => .down,
         0 => null,
         -2, -1 => .up,
@@ -799,9 +800,9 @@ fn resolve(self: *Player, comptime axis: usize, vel: f32, solid: *const grid.Til
     const box_offset: f32 = if (axis == 0) box_x else box_y;
     const box_len: f32 = if (axis == 0) box_w else box_h;
     self.pos[axis] = if (vel > 0)
-        hit_tile * engine.layout.tile_px - box_len - box_offset
+        hit_tile * engine_shaders_layout.tile_px - box_len - box_offset
     else
-        (hit_tile + 1) * engine.layout.tile_px - box_offset;
+        (hit_tile + 1) * engine_shaders_layout.tile_px - box_offset;
 }
 
 pub fn feet(self: *const Player) [4]f32 {

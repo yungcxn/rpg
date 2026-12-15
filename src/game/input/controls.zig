@@ -1,7 +1,7 @@
 //! the player's actions and their key bindings
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
 
 pub const Action = enum {
     up,
@@ -27,7 +27,7 @@ pub const Action = enum {
 };
 pub const Actions = std.EnumSet(Action);
 
-pub const bindings = std.enums.EnumArray(Action, []const engine.input.Key).init(.{
+pub const bindings = std.enums.EnumArray(Action, []const engine_input.Key).init(.{
     .up = &.{.w},
     .down = &.{.s},
     .left = &.{.a},
@@ -60,10 +60,10 @@ pub fn axis(actions: Actions, prev: Actions, negative: Action, positive: Action)
 // the four that walk, named as one in the controls menu
 pub const moves = [_]Action{ .up, .left, .down, .right };
 
-pub const debug_key: engine.input.Key = .f3;
+pub const debug_key: engine_input.Key = .f3;
 // the state dump in ram: one slot, F1 keeps the running state, F2 puts it back
-pub const dump_key: engine.input.Key = .f1;
-pub const restore_key: engine.input.Key = .f2;
+pub const dump_key: engine_input.Key = .f1;
+pub const restore_key: engine_input.Key = .f2;
 
 pub fn sample(keys: anytype) Actions {
     var out: Actions = .empty;
@@ -83,7 +83,7 @@ comptime {
     for (std.enums.values(Action)) |first| for (std.enums.values(Action)) |second| {
         if (@backingInt(first) >= @backingInt(second)) continue;
         for (bindings.get(first)) |key| {
-            if (std.mem.indexOfScalar(engine.input.Key, bindings.get(second), key) != null)
+            if (std.mem.indexOfScalar(engine_input.Key, bindings.get(second), key) != null)
                 @compileError(@tagName(key) ++ " does two actions");
         }
     };
@@ -91,9 +91,9 @@ comptime {
 
 test "sample maps keys to actions" {
     const Fake = struct {
-        down: []const engine.input.Key,
-        fn key_down(self: @This(), key: engine.input.Key) bool {
-            return std.mem.indexOfScalar(engine.input.Key, self.down, key) != null;
+        down: []const engine_input.Key,
+        fn key_down(self: @This(), key: engine_input.Key) bool {
+            return std.mem.indexOfScalar(engine_input.Key, self.down, key) != null;
         }
     };
     const actions = sample(Fake{ .down = &.{ .w, .right_shift, .space } });

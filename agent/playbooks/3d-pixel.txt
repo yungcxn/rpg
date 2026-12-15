@@ -26,10 +26,10 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
 5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/workfiles/art/player/
    sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize agent/scratch/<name>.tri
    <spec>, then the strips in the actor's src/game/art/ file. A pose past its cell (the clip
-   ratchet, tests/grades/clipped.txt) gets a wider or taller strip (engine.Strip w, h; offsets in
-   whole tiles), never a moved figure: either wide 3 or tall 3 on the spec line (the export's
-   cell padded at the sides or on top, agent/workfiles/art/player/sheet.txt) or a bigger export
-   cell cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
+   ratchet, tests/grades/clipped.txt) gets a wider or taller strip (EngineSheetStrip w, h; offsets
+   in whole tiles), never a moved figure: either wide 3 or tall 3 on the spec line (the export's
+   cell padded at the sides or on top, agent/workfiles/art/player/sheet.txt) or a bigger export cell
+   cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
    An outline touching the cell edge is no cut (2026-12-08: a strict edge rule flagged 91
    frames, 87 fit exactly): px raster the shot wide 5 tall 4 and look for ink past the cell.
 5a. The png is the source (kb/design/dev.txt game sources): before a rerun over drawn tiles, px

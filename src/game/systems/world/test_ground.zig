@@ -5,15 +5,15 @@ const overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const grid = @import("../../world/grid.zig");
 
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
     var game = Game.init_plain();
     const ledge_index = std.mem.indexOfScalar(bool, &overworld.baked.ledge, true).?;
-    const lx: f32 = @floatFromInt(ledge_index % grid.w * engine.layout.tile_px);
-    const ly: f32 = @floatFromInt(ledge_index / grid.w * engine.layout.tile_px);
+    const lx: f32 = @floatFromInt(ledge_index % grid.w * engine_shaders_layout.tile_px);
+    const ly: f32 = @floatFromInt(ledge_index / grid.w * engine_shaders_layout.tile_px);
     game.player.place(.{ lx + 16, ly - 32 });
     var hopped = false;
     for (0..40) |_| {
@@ -22,15 +22,15 @@ test "a ledge: walking south hops down it, from below it is a wall" {
     }
     try t.expect(hopped and game.player.pos[1] > ly);
     for (0..80) |_| game.step(test_util.press(.up));
-    try t.expect(game.player.feet()[1] >= ly + engine.layout.tile_px - 0.01);
+    try t.expect(game.player.feet()[1] >= ly + engine_shaders_layout.tile_px - 0.01);
 }
 
 test "shallow water slows the player down" {
     const t = std.testing;
     var game = Game.init_plain();
     const shallow_index = std.mem.indexOfScalar(bool, &overworld.baked.shallow, true).?;
-    const sx: f32 = @floatFromInt(shallow_index % grid.w * engine.layout.tile_px);
-    const sy: f32 = @floatFromInt(shallow_index / grid.w * engine.layout.tile_px);
+    const sx: f32 = @floatFromInt(shallow_index % grid.w * engine_shaders_layout.tile_px);
+    const sy: f32 = @floatFromInt(shallow_index / grid.w * engine_shaders_layout.tile_px);
     game.player.place(.{ sx + 16, sy + 16 - 28 });
     const start_x = game.player.pos[0];
     for (0..10) |_| game.step(test_util.press(.right));

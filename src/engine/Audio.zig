@@ -1,11 +1,11 @@
 //! sound out through alsa loaded at run time, or into a file: a mix thread fed lock free
 
 const std = @import("std");
-const Mixer = @import("audio/Mixer.zig");
-const call = @import("audio/makers/call.zig");
-const perf = @import("perf.zig");
-const synth = @import("synth");
-const bed = @import("audio/makers/bed.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const call = @import("engine:audio/makers/call.zig");
+const perf = @import("engine:perf.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const bed = @import("engine:audio/makers/bed.zig");
 
 const Audio = @This();
 
@@ -73,14 +73,17 @@ pub fn start(self: *Audio, tables: Mixer.Tables, io: std.Io, sound_file: []const
     const fmt = format_s16_le;
     const access = access_rw_interleaved;
     const stereo = Mixer.channels;
-    if (self.api.set_params(pcm.?, fmt, access, stereo, synth.rate, 1, latency_us) < 0) {
-        std.log.info("audio: device refused 16 bit stereo at {d} hz, sound off", .{synth.rate});
+    if (self.api.set_params(pcm.?, fmt, access, stereo, audio_synth.rate, 1, latency_us) < 0) {
+        std.log.info(
+            "audio: device refused 16 bit stereo at {d} hz, sound off",
+            .{audio_synth.rate},
+        );
         _ = self.api.close(pcm.?);
         return lib.close();
     }
     self.lib = lib;
     self.pcm = pcm;
-    std.log.info("audio: on, alsa default, {d} hz stereo", .{synth.rate});
+    std.log.info("audio: on, alsa default, {d} hz stereo", .{audio_synth.rate});
     self.spawn();
 }
 
@@ -92,7 +95,7 @@ fn start_sink(self: *Audio, io: std.Io, path: []const u8) void {
     self.sink = .{ .io = io, .file = file, .started_ns = perf.now() };
     std.log.info("audio: into {s}, raw s16 stereo {d} hz, none on the device", .{
         path,
-        synth.rate,
+        audio_synth.rate,
     });
     self.spawn();
 }
@@ -202,7 +205,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
         return false;
     };
     s.frames += buf.len / Mixer.channels;
-    const due = s.started_ns + s.frames * std.time.ns_per_s / synth.rate;
+    const due = s.started_ns + s.frames * std.time.ns_per_s / audio_synth.rate;
     const now = perf.now();
     if (due > now) s.io.sleep(.fromNanoseconds(due - now), .awake) catch {};
     return true;
@@ -210,7 +213,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
 
 fn run(self: *Audio) void {
     defer self.mixing.store(false, .release);
-    var buf: [synth.block_frames * Mixer.channels]i16 = undefined;
+    var buf: [audio_synth.block_frames * Mixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
         const ask = self.trade.load(.acquire);
         switch (ask) {
@@ -238,7 +241,7 @@ fn run(self: *Audio) void {
             continue;
         }
         const pcm = self.pcm.?;
-        const wrote = self.api.writei(pcm, &buf, synth.block_frames);
+        const wrote = self.api.writei(pcm, &buf, audio_synth.block_frames);
         if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
             std.log.info("audio: device lost, sound off", .{});
             return;

@@ -30,7 +30,8 @@ const ui_controls = @import("controls.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
-const engine = @import("engine");
+const engine_frame = @import("engine:frame.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const items = @import("../../items.zig");
 
 pub const footer_label_gap = 3;
@@ -137,7 +138,12 @@ pub const menu_size: motion.Size = .{
     .h = plate.even(menu_footer_dy + art_hud.plate.key_h + plate.inset - 2),
 };
 
-pub fn draw(out: []engine.layout.Sprite, game: *const Game, look: View, view: [2]f32) usize {
+pub fn draw(
+    out: []engine_shaders_layout.Sprite,
+    game: *const Game,
+    look: View,
+    view: [2]f32,
+) usize {
     var n: usize = 0;
     if (game.ui.bag.shape(bag_size) != null) n += ui_bag.bag(out[n..], game, view);
     if (game.ui.talk.shape(talk_size) != null) {
@@ -155,7 +161,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     const hello: Talk.Said = .{ .reply = .{ .who = .princess, .form = .human } };
     game.talk = .{ .said = hello, .ticks = 10_000, .wait = 0 };
     game.ui.talk = .{ .open = true };
-    var buf: [2048]engine.layout.Sprite = undefined;
+    var buf: [2048]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
     const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const list = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
@@ -165,7 +171,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
     }
     var glyphs: usize = 0;
     for (list) |sprite| {
-        const size: engine.layout.Size = @bitCast(sprite.size);
+        const size: engine_shaders_layout.Size = @bitCast(sprite.size);
         if (!size.screen or !art_font.is_glyph(sprite.cell)) continue;
         try std.testing.expect(sprite.x >= 0 and sprite.x + 8 <= view[0]);
         try std.testing.expect(sprite.y >= 0 and sprite.y + art_font.line <= view[1]);
@@ -178,7 +184,7 @@ test "talking: every glyph of the page and the label inside the 320 view" {
 // ready at once are the talk under the menu, or the bag alone
 test "windows: the ones ready at once stay under scene.max_ui, inside the narrowest view" {
     const scene = @import("../scene.zig");
-    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
+    var buf: [scene.max_ui]engine_shaders_layout.Sprite = undefined;
     for ([_]bool{ false, true }) |glyphs| {
         try all_windows(&buf, glyphs, .{ .talk = .{ .open = true }, .menu = .{ .open = true } });
         try all_windows(&buf, glyphs, .{ .bag = .{ .open = true } });
@@ -199,7 +205,7 @@ const every_said = blk: {
 };
 
 // `buf` the ui's whole room in a frame
-fn all_windows(buf: []engine.layout.Sprite, glyphs: bool, open: motion.State) !void {
+fn all_windows(buf: []engine_shaders_layout.Sprite, glyphs: bool, open: motion.State) !void {
     var game = Game.init();
     const look: View = .{ .pad_glyphs = glyphs };
     _ = game.inventory.add(.lantern, 1);
@@ -230,7 +236,7 @@ test "windows: every glyph inside its plate, tab or keycap, typing, waving, by t
     const scene = @import("../scene.zig");
     var inks: Inks = .{};
     defer inks.map.deinit(std.testing.allocator);
-    var buf: [scene.max_ui]engine.layout.Sprite = undefined;
+    var buf: [scene.max_ui]engine_shaders_layout.Sprite = undefined;
     var look: View = .{};
     const view = [2]f32{ talk_w + 2 * talk_edge, camera.view_h };
     var game = Game.init();
@@ -308,8 +314,8 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     game.ui.hud.toast_t = motion.toast_in;
     game.ui.hud.toast_n = 9;
     game.ui.bag = .{ .open = true };
-    var buf: [64]engine.layout.Sprite = undefined;
-    for ([_]f32{ engine.frame.min_view_h, camera.view_h }) |view_h| {
+    var buf: [64]engine_shaders_layout.Sprite = undefined;
+    for ([_]f32{ engine_frame.min_view_h, camera.view_h }) |view_h| {
         const list = buf[0..hud.toast(&buf, &game.ui, game.tick, view_h)];
         var top: f32 = view_h;
         for (list) |sprite| top = @min(top, sprite.y);
@@ -329,7 +335,7 @@ test "the toast with the bag out sits below the bag's slots, clear of the whole 
     try t.expect(top < camera.view_h / 2);
 }
 
-fn text_inside(list: []const engine.layout.Sprite, inks: *Inks) !void {
+fn text_inside(list: []const engine_shaders_layout.Sprite, inks: *Inks) !void {
     const plate_art = art_hud.plate;
     const faces = [_]struct { cells: [3]u32, h: f32, rim: f32 }{
         .{ .cells = plate_art.tab, .h = plate_art.tab_h - 5, .rim = 2 },
@@ -350,7 +356,7 @@ fn text_inside(list: []const engine.layout.Sprite, inks: *Inks) !void {
                 sprite.x + rim.left,
                 sprite.y + rim.top,
                 end.x + plate_art.right_in - rim.right,
-                end.y + engine.layout.tile_px - 2 - rim.bottom,
+                end.y + engine_shaders_layout.tile_px - 2 - rim.bottom,
             };
             after[n] = i;
             n += 1;
@@ -387,7 +393,7 @@ fn text_inside(list: []const engine.layout.Sprite, inks: *Inks) !void {
     }
 }
 
-fn next_piece(list: []const engine.layout.Sprite, cell: u32) !engine.layout.Sprite {
+fn next_piece(list: []const engine_shaders_layout.Sprite, cell: u32) !engine_shaders_layout.Sprite {
     for (list) |sprite| if (sprite.cell == cell) return sprite;
     return error.NoPiece;
 }
@@ -395,14 +401,15 @@ fn next_piece(list: []const engine.layout.Sprite, cell: u32) !engine.layout.Spri
 const Inks = struct {
     map: std.AutoHashMapUnmanaged(u32, [4]f32) = .empty,
 
-    fn at(self: *Inks, sprite: engine.layout.Sprite) ![4]f32 {
+    fn at(self: *Inks, sprite: engine_shaders_layout.Sprite) ![4]f32 {
         const got = try self.map.getOrPut(std.testing.allocator, sprite.cell);
         if (!got.found_existing) {
-            const cell: engine.layout.Cell = @bitCast(sprite.cell);
-            const left = @as(usize, cell.tx) * engine.layout.tile_px;
-            const top = @as(usize, cell.ty) * engine.layout.tile_px;
-            var bounds = [4]f32{ engine.layout.tile_px, engine.layout.tile_px, 0, 0 };
-            for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
+            const cell: engine_shaders_layout.Cell = @bitCast(sprite.cell);
+            const left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
+            const top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
+            var bounds =
+                [4]f32{ engine_shaders_layout.tile_px, engine_shaders_layout.tile_px, 0, 0 };
+            for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
                 if (art_sheet.pixel(left + x, top + y) == 0) continue;
                 const px_x: f32 = @floatFromInt(x);
                 const px_y: f32 = @floatFromInt(y);
@@ -439,11 +446,11 @@ comptime {
     }
     for ([_]motion.Size{ bag_size, menu_size }) |size| {
         const too_wide = size.w + 2 > camera.min_view_w;
-        if (too_wide or size.h + tab_overhang + 2 > engine.frame.min_view_h) {
+        if (too_wide or size.h + tab_overhang + 2 > engine_frame.min_view_h) {
             @compileError("a window bigger than the smallest view");
         }
     }
-    if (talk_size.h + tab_overhang + 2 > engine.frame.min_view_h) {
+    if (talk_size.h + tab_overhang + 2 > engine_frame.min_view_h) {
         @compileError("the talk window too high");
     }
 

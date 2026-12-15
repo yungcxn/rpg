@@ -2,12 +2,12 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const vk_result = @import("vk_result.zig");
-const mem = @import("mem.zig");
-const layout = @import("../shaders/layout.zig");
-const Base = @import("Base.zig");
-const Command = @import("Command.zig");
-const frame = @import("../frame.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const mem = @import("engine:Renderer/mem.zig");
+const layout = @import("engine:shaders/layout.zig");
+const Base = @import("engine:Renderer/Base.zig");
+const Command = @import("engine:Renderer/Command.zig");
+const frame = @import("engine:frame.zig");
 
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;

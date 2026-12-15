@@ -4,7 +4,9 @@ const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const recipes = @import("recipes");
 const player_look = @import("../../player/look.zig");
 
@@ -59,7 +61,7 @@ fn tick(player: *const Player) u32 {
 
 fn frame(player: *const Player) art_vampire.Frame {
     const beats = player.change_beats().?;
-    return @fromBackingInt(@intCast(beats[engine.Strip.beat_at(beats, tick(player))].frame));
+    return @fromBackingInt(@intCast(beats[EngineSheetStrip.beat_at(beats, tick(player))].frame));
 }
 
 fn flashing(shown: art_vampire.Frame) bool {
@@ -77,7 +79,7 @@ pub fn step(scene: Scene) void {
     const shown = frame(scene.player);
     const pool = @Vector(2, f32){
         feet[0],
-        engine.cull.bottom(player_look.sprite(scene.player)) + mist_front,
+        engine_cull.bottom(player_look.sprite(scene.player)) + mist_front,
     };
     const pooling = shown == .curl or shown == .deep or (!into and shown == .deep_flash);
     if (pooling and now % pool_every == 0) scene.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
@@ -91,11 +93,15 @@ pub fn step(scene: Scene) void {
 }
 
 // the change's light: white on the flashes, the eyes' red from the flare on (into the form)
-pub fn light(player: *const Player, hour: f32, sprite: engine.layout.Sprite) ?engine.layout.Light {
+pub fn light(
+    player: *const Player,
+    hour: f32,
+    sprite: engine_shaders_layout.Sprite,
+) ?engine_shaders_layout.Light {
     if (!active(player)) return null;
     const ground = @Vector(2, f32){
-        sprite.x + engine.layout.tile_px / 2,
-        engine.cull.bottom(sprite) - 1,
+        sprite.x + engine_shaders_layout.tile_px / 2,
+        engine_cull.bottom(sprite) - 1,
     };
     const shown = frame(player);
     if (flashing(shown)) return .{
@@ -118,8 +124,8 @@ pub fn light(player: *const Player, hour: f32, sprite: engine.layout.Sprite) ?en
 
 // the cues sit inside their change, each sound plays once, the flare's on its frame's first tick
 comptime {
-    const in_len = engine.Strip.ticks_of(&art_vampire.change_in);
-    const out_len = engine.Strip.ticks_of(&art_vampire.change_out);
+    const in_len = EngineSheetStrip.ticks_of(&art_vampire.change_in);
+    const out_len = EngineSheetStrip.ticks_of(&art_vampire.change_out);
     for (in_cues) |cue| {
         if (cue.tick >= in_len) @compileError(@tagName(cue.sfx) ++ ": past the change");
     }
@@ -131,8 +137,8 @@ comptime {
         if (first.sfx == second.sfx) @compileError(@tagName(first.sfx) ++ ": cued twice");
     };
     const beats = &art_vampire.change_in;
-    const at = engine.Strip.beat_at(beats, flare_tick);
+    const at = EngineSheetStrip.beat_at(beats, flare_tick);
     const missed = art_vampire.frame_of(beats[at]) != .flare or
-        engine.Strip.start_of(beats, at) != flare_tick;
+        EngineSheetStrip.start_of(beats, at) != flare_tick;
     if (missed) @compileError("the flare's cues miss the flare frame's first tick");
 }

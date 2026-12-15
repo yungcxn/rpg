@@ -3,7 +3,7 @@
 const Scene = @import("../Scene.zig");
 const Status = @import("../../entities/Status.zig");
 const combat = @import("../../fight/combat.zig");
-const engine = @import("engine");
+const EngineRng = @import("engine:Rng.zig");
 
 const gunk_salt = 0x400;
 
@@ -37,7 +37,7 @@ pub fn cut(scene: Scene, i: usize) void {
     };
     var took = false;
     for (0..rolls) |k| {
-        const roll = engine.Rng.hash(scene.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
+        const roll = EngineRng.hash(scene.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
         if (move != .rip and roll % 100 >= percent_of(move)) continue;
         took = scene.statuses.inflict(i, .gunk, most, 1);
     }

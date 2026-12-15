@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const vk_result = @import("vk_result.zig");
-const Command = @import("Command.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const Command = @import("engine:Renderer/Command.zig");
 
 present_complete_sems: [Command.max_flightframes]c.VkSemaphore,
 render_finished_sems: []c.VkSemaphore,

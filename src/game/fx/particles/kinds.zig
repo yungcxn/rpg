@@ -5,7 +5,7 @@ const palette = @import("palette");
 const art_dummy = @import("../../art/dummy.zig");
 const art_fx = @import("../../art/fx.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 // ticks a poison spurt's drop may fly: more than its arc, it bursts as it lands
 const spurt_life = 60;
 
@@ -86,10 +86,10 @@ pub fn look(color: palette.Color, shape: Shape) Step {
 // how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead
 // streak: fast, it shows the 2 px shape along its motion; tumble: a cell flips every few
 // ticks; sway: px it wobbles sideways; glow: lit at night. life, gravity, drag, bounce, grip,
-// splash, wind, flutter and fall move it (engine.particles.Pool says how)
+// splash, wind, flutter and fall move it (engine_particles.Pool says how)
 pub const Spec = struct {
     steps: []const Step = &.{},
-    cell: u32 = engine.cell.empty,
+    cell: u32 = engine_sheet_cell.empty,
     life: [2]u8,
     gravity: f32 = 0.16,
     drag: f32 = 1,

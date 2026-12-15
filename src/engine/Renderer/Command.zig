@@ -1,10 +1,10 @@
 //! command pool and per flight frame command buffers, recording of the passes
 
 const c = @import("c_vk_glfw");
-const vk_result = @import("vk_result.zig");
-const QueueFamilyIds = @import("QueueFamilyIds.zig");
-const shaders_layout = @import("../shaders/layout.zig");
-const mem = @import("mem.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
+const shaders_layout = @import("engine:shaders/layout.zig");
+const mem = @import("engine:Renderer/mem.zig");
 
 pub const max_flightframes = 2;
 

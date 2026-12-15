@@ -1,15 +1,15 @@
 //! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
 
-const layout = @import("../shaders/layout.zig");
+const layout = @import("engine:shaders/layout.zig");
 const std = @import("std");
-const synth = @import("synth");
-const bed = @import("makers/bed.zig");
-const cricket = @import("makers/cricket.zig");
-const rustle = @import("makers/rustle.zig");
-const Limiter = @import("Limiter.zig");
-const audio_pan = @import("pan.zig");
-const call = @import("makers/call.zig");
-const adpcm = @import("adpcm");
+const synth = @import("engine:audio/synth.zig");
+const bed = @import("engine:audio/makers/bed.zig");
+const cricket = @import("engine:audio/makers/cricket.zig");
+const rustle = @import("engine:audio/makers/rustle.zig");
+const Limiter = @import("engine:audio/Limiter.zig");
+const audio_pan = @import("engine:audio/pan.zig");
+const call = @import("engine:audio/makers/call.zig");
+const adpcm = @import("engine:audio/adpcm.zig");
 
 const Mixer = @This();
 
@@ -304,7 +304,7 @@ test "mix sums voices on both sides and voices end" {
 
 test "a stack of loud sounds stays under the limiter's top, a quiet clip is untouched" {
     const t = std.testing;
-    const Meter = @import("../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var tone: [3000]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @floatFromInt(i);
@@ -455,7 +455,7 @@ test "the room glides: the delay moves a few samples a block toward its target" 
 }
 
 test "an echo tail stays click free while its delay glides, in tick sized pieces" {
-    const Meter = @import("../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var tone: [synth.rate / 5]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @as(f32, @floatFromInt(i)) / tone.len;
@@ -478,7 +478,7 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
 }
 
 test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds and echo" {
-    const dump = @import("../dump.zig");
+    const dump = @import("engine:dump.zig");
     var tone: [synth.rate / 2]i16 = undefined;
     for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;

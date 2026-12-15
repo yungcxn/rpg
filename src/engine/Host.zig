@@ -1,10 +1,10 @@
 //! what a platform exe hands a game library on every call: window, renderer, sound, socket, ram
 
 const std = @import("std");
-const Platform = @import("Platform.zig");
-const Renderer = @import("Renderer.zig");
-const Audio = @import("Audio.zig");
-const Ctl = @import("Ctl.zig");
+const Platform = @import("engine:Platform.zig");
+const Renderer = @import("engine:Renderer.zig");
+const Audio = @import("engine:Audio.zig");
+const Ctl = @import("engine:Ctl.zig");
 
 const Host = @This();
 

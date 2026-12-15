@@ -7,20 +7,21 @@ const view_mobs = @import("../mobs.zig");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const art_fx = @import("../../art/fx.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const Status = @import("../../entities/Status.zig");
 const status = @import("../../fight/status.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 const Game = @import("../../Game.zig");
 
 pub const cells = struct {
-    pub const slow = engine.cell.at(20, 48);
-    pub const annoying = engine.cell.at(21, 48);
-    pub const poison = engine.cell.at(22, 48);
-    pub const gunk = engine.cell.at(23, 48);
-    pub const burn = engine.cell.at(24, 48);
-    pub const charge = engine.cell.at(25, 48);
-    pub const stun = engine.cell.at(33, 48);
+    pub const slow = engine_sheet_cell.at(20, 48);
+    pub const annoying = engine_sheet_cell.at(21, 48);
+    pub const poison = engine_sheet_cell.at(22, 48);
+    pub const gunk = engine_sheet_cell.at(23, 48);
+    pub const burn = engine_sheet_cell.at(24, 48);
+    pub const charge = engine_sheet_cell.at(25, 48);
+    pub const stun = engine_sheet_cell.at(33, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -76,12 +77,12 @@ pub fn tinted(
     statuses: *const Status,
     tick: u32,
     i: usize,
-    sprite: engine.layout.Sprite,
-) engine.layout.Sprite {
+    sprite: engine_shaders_layout.Sprite,
+) engine_shaders_layout.Sprite {
     const mob_tint = tint(statuses, tick, i);
     if (mob_tint == .none) return sprite;
     var out = sprite;
-    var cell: engine.layout.Cell = @bitCast(sprite.cell);
+    var cell: engine_shaders_layout.Cell = @bitCast(sprite.cell);
     cell.tint = @backingInt(mob_tint);
     out.cell = @bitCast(cell);
     return out;
@@ -113,7 +114,7 @@ fn hp_bar(
             break :color .ink;
         };
         const cell = particles.shape_cell(.dot, color, color != .ink);
-        const dot = engine.cell.flat(engine.cell.sprite(left + at, top, cell, 1, 1));
+        const dot = engine_sheet_cell.flat(engine_sheet_cell.sprite(left + at, top, cell, 1, 1));
         sorted.add_keyed(dot, key + Sorted.key_bias.poise_bar);
     }
 }
@@ -138,7 +139,10 @@ fn flames(
         const y = body[1] + body[3] * flame_on_body - 14 - sway;
         const flicker = tick / flame_frame_ticks + flame * 2 + i;
         const frame = art_fx.flame[flicker % art_fx.flame.len];
-        sorted.add_keyed(engine.cell.sprite(@round(x), @round(y), frame, 1, 1), key + flame_over);
+        sorted.add_keyed(
+            engine_sheet_cell.sprite(@round(x), @round(y), frame, 1, 1),
+            key + flame_over,
+        );
     }
 }
 
@@ -177,7 +181,10 @@ pub fn add(
             const x = @round(left + pip * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
             const pip_key = key + Sorted.key_bias.poise_bar;
-            sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), pip_key);
+            sorted.add_keyed(
+                engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)),
+                pip_key,
+            );
             pip += 1;
         }
     }
@@ -208,7 +215,7 @@ test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
         seen.insert(tint(&game.statuses, game.tick, 0));
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .poison })));
-    const cell: engine.layout.Cell = @bitCast(
+    const cell: engine_shaders_layout.Cell = @bitCast(
         tinted(&game.statuses, game.tick, 0, view_mobs.sprite(&game, 0)).cell,
     );
     try t.expect(cell.tint != 0);

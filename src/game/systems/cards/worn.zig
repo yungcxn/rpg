@@ -9,7 +9,7 @@ const player_health = @import("../../player/health.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fx_particles = @import("../fx/particles.zig");
 const recipes = @import("recipes");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const player_look = @import("../../player/look.zig");
 const AudioAmbienceHeard = @import("../../audio/ambience/Heard.zig");
 const audio_ambience_beds = @import("../../audio/ambience/beds.zig");
@@ -81,7 +81,7 @@ pub fn rewinding(
 }
 
 comptime {
-    const per_tick = 1.0 / @as(f32, engine.layout.ticks_per_second);
+    const per_tick = 1.0 / @as(f32, engine_shaders_layout.ticks_per_second);
     const freeze: f32 = CardsHomesickRewind.freeze_ticks * per_tick;
     const trace: f32 = CardsHomesickRewind.trace_ticks * per_tick;
     const off = @abs(seconds(.home_freeze) - freeze) + @abs(seconds(.home_rewind) - trace);

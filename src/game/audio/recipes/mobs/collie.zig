@@ -1,6 +1,6 @@
 //! chip recipes of the collie: whistle and tell
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
 
 fn reed(
@@ -10,7 +10,7 @@ fn reed(
     comptime vol: f32,
     comptime vol_end: f32,
     comptime attack: f32,
-) synth.Segment {
+) engine_audio_synth.Segment {
     return .{
         .wave = .triangle,
         .dur = dur,
@@ -29,25 +29,25 @@ fn reed(
     };
 }
 
-pub const collie_whistle: []const synth.Segment = &.{
+pub const collie_whistle: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 5000, .vol = 0.06, .vol_end = 0.1, .soft = 0.5 },
     reed(1150, 1165, 0.15, 0.02, 0.22, 0.012),
     reed(1450, 1440, 0.17, 0.22, 0.16, 0.006),
     parts.gust(2800, 0.068, 0.12, 0),
 };
 
-fn shiver(comptime hz: f32, comptime vol: f32) [3]synth.Segment {
-    return parts.relay(hz, vol) ++ [1]synth.Segment{parts.rest(0.014)};
+fn shiver(comptime hz: f32, comptime vol: f32) [3]engine_audio_synth.Segment {
+    return parts.relay(hz, vol) ++ [1]engine_audio_synth.Segment{parts.rest(0.014)};
 }
-pub const collie_tell: []const synth.Segment = &([_]synth.Segment{
+pub const collie_tell: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     parts.gust(3200, 0.07, 0.08, 0.01),
 } ++
     shiver(1100, 0.09) ++ shiver(1150, 0.12) ++ shiver(1200, 0.16) ++ shiver(1260, 0.19) ++
-    shiver(1320, 0.23) ++ shiver(1380, 0.26) ++ [_]synth.Segment{
+    shiver(1320, 0.23) ++ shiver(1380, 0.26) ++ [_]engine_audio_synth.Segment{
     parts.rest(0.03),
 } ++ parts.relay(650, 0.35));
 
-pub const collie_snap: []const synth.Segment = &.{
+pub const collie_snap: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.003, .freq = 9500, .vol = 0.45, .attack = 0.0008 },
     .{
         .wave = .triangle,
@@ -62,10 +62,10 @@ pub const collie_snap: []const synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 4200, .freq_end = 2200, .vol = 0.14, .soft = 0.4 },
 };
 
-fn chuff(comptime vol: f32, comptime hz: f32) synth.Segment {
+fn chuff(comptime vol: f32, comptime hz: f32) engine_audio_synth.Segment {
     return parts.gust(hz, 0.04, vol, vol * 0.25);
 }
-pub const collie_gather: []const synth.Segment = &([_]synth.Segment{
+pub const collie_gather: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     chuff(0.10, 1800),
     parts.rest(0.06),
     chuff(0.13, 1950),
@@ -77,7 +77,7 @@ pub const collie_gather: []const synth.Segment = &([_]synth.Segment{
     chuff(0.21, 2400),
 } ++ parts.relay(750, 0.4));
 
-fn hoof(comptime hz: f32, comptime vol: f32) [3]synth.Segment {
+fn hoof(comptime hz: f32, comptime vol: f32) [3]engine_audio_synth.Segment {
     return .{
         .{
             .wave = .noise,
@@ -99,15 +99,15 @@ fn hoof(comptime hz: f32, comptime vol: f32) [3]synth.Segment {
         parts.rest(0.026),
     };
 }
-pub const collie_gallop: []const synth.Segment = &(hoof(
+pub const collie_gallop: []const engine_audio_synth.Segment = &(hoof(
     200,
     0.28,
 ) ++ hoof(155, 0.22) ++ hoof(200, 0.28) ++
-    hoof(155, 0.22) ++ hoof(200, 0.28) ++ hoof(155, 0.22) ++ [_]synth.Segment{
+    hoof(155, 0.22) ++ hoof(200, 0.28) ++ hoof(155, 0.22) ++ [_]engine_audio_synth.Segment{
     parts.gust(2400, 0.033, 0.12, 0),
 });
 
-fn trot(comptime hz: f32) []const synth.Segment {
+fn trot(comptime hz: f32) []const engine_audio_synth.Segment {
     return &.{
         .{ .wave = .noise, .dur = 0.004, .freq = 6500, .vol = 0.17, .soft = 0.7, .attack = 0.001 },
         .{

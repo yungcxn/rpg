@@ -6,7 +6,8 @@ const std = @import("std");
 const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const Zaps = @import("../../systems/scrolls/Zaps.zig");
 
 pub const most_dots = 300;
@@ -63,7 +64,7 @@ fn line(sorted: *Sorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *u
         const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
         const x = @round(from[0] + (to[0] - from[0]) * share) - particles.origin[0];
         const y = @round(from[1] + (to[1] - from[1]) * share) - particles.origin[1];
-        sorted.add_keyed(engine.cell.sprite(x, y, cell, 1, 1), key);
+        sorted.add_keyed(engine_sheet_cell.sprite(x, y, cell, 1, 1), key);
         dots.* += 1;
     }
 }
@@ -81,7 +82,7 @@ fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(arc: Zaps.Arc) ?engine.layout.Light {
+pub fn light(arc: Zaps.Arc) ?engine_shaders_layout.Light {
     if (!arc.live() or arc.age >= fresh_ticks) return null;
     return .{ .x = arc.to[0], .y = arc.to[1], .radius = light_radius, .color = light_color };
 }

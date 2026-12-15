@@ -26,9 +26,10 @@ const fight_classes = @import("../fight/classes.zig");
 const EntitiesDummy = @import("../entities/Dummy.zig");
 const EntitiesMobsFatigue = @import("../entities/mobs/Fatigue.zig");
 const overworld = @import("../overworld.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
-const half_tile = engine.layout.tile_px / 2;
+const half_tile = engine_shaders_layout.tile_px / 2;
 
 /// the run state of each weapon and scroll system
 pub const Runs = struct {
@@ -78,7 +79,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         fx_particles.graze(scene, box);
         world_clouds.cut(scene, box);
     }
-    const on_dummy = engine.vecmath.overlaps(box, EntitiesDummy.body(overworld.baked.dummy));
+    const on_dummy = engine_vecmath.overlaps(box, EntitiesDummy.body(overworld.baked.dummy));
     if (!scene.swing.landed and on_dummy) {
         scene.swing.landed = true;
         const side: i8 = switch (scene.player.dir) {
@@ -128,12 +129,12 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or
-            !engine.vecmath.overlaps(box, fight_hits.object_box(spot));
+            !engine_vecmath.overlaps(box, fight_hits.object_box(spot));
         if (missed) continue;
         if (overworld.baked.obj_kind[i] == .rock) {
             if (scene.swing.rang) continue;
             scene.swing.rang = true;
-            const foot = spot[1] + engine.layout.tile_px - 1;
+            const foot = spot[1] + engine_shaders_layout.tile_px - 1;
             const middle = spot + @as(@Vector(2, f32), @splat(half_tile));
             fx_particles.blade_hit(scene, middle, foot, scene.player.feet_middle());
         }

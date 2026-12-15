@@ -1,43 +1,42 @@
-//! build helper: every *_vertex.zig and *_fragment.zig of the shaders/ dir to spirv
+//! build helper: every *_vertex.zig and *_fragment.zig of the engine's shaders/ dir to spirv
 
 const std = @import("std");
 
-const dir = "src/engine/shaders/";
-// each importable as <name>_shader
-const stages = [_][]const u8{ "_vertex.zig", "_fragment.zig" };
+const engine = @import("engine.zig");
 
+// each embeddable as <name>_shader; host is the target-less engine table (tools/engine.zig)
 pub fn build(
     b: *std.Build,
-    root_mod: *std.Build.Module,
+    files: []const engine.File,
+    host: engine.Table,
     optimize: std.lang.Optimize,
-) void {
+) []const engine.Embed {
     const spirv_target = b.resolveTargetQuery(.{
         .cpu_arch = .spirv32,
         .cpu_model = .{ .explicit = &std.Target.spirv.cpu.vulkan_v1_2 },
         .os_tag = .vulkan,
         .ofmt = .spirv,
     });
-    var shaders = b.root.openDir(b.graph.io, dir, .{ .iterate = true }) catch
-        @panic("no " ++ dir);
-    defer shaders.close(b.graph.io);
-    var files = shaders.iterate();
-    while (files.next(b.graph.io) catch @panic(dir)) |file| {
-        const entry = for (stages) |stage| {
-            if (std.mem.endsWith(u8, file.name, stage)) break true;
-        } else false;
-        if (!entry) continue;
-        const name = b.dupe(file.name[0 .. file.name.len - ".zig".len]);
+    var embeds: std.ArrayList(engine.Embed) = .empty;
+    for (files) |file| {
+        if (!engine.shader_root(file.path)) continue;
+        const name = std.fs.path.stem(file.path);
+        const root_module = b.createModule(.{
+            .root_source_file = b.path(b.fmt("src/engine/{s}", .{file.path})),
+            .target = spirv_target,
+            .optimize = optimize,
+        });
+        engine.link(root_module, file, host, .{});
         const obj = b.addObject(.{
             .name = name,
-            .root_module = b.createModule(.{
-                .root_source_file = b.path(b.fmt("{s}{s}", .{ dir, file.name })),
-                .target = spirv_target,
-                .optimize = optimize,
-            }),
+            .root_module = root_module,
             .use_llvm = false, // spir v backend does not support llvm currently
             .use_lld = false,
         });
-        const spv = obj.getEmittedBin();
-        root_mod.addAnonymousImport(b.fmt("{s}_shader", .{name}), .{ .root_source_file = spv });
+        embeds.append(b.allocator, .{
+            .name = b.fmt("{s}_shader", .{name}),
+            .file = obj.getEmittedBin(),
+        }) catch @panic("OOM");
     }
+    return embeds.items;
 }

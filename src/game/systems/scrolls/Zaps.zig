@@ -5,7 +5,7 @@
 const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const Status = @import("../../entities/Status.zig");
-const engine = @import("engine");
+const EngineRng = @import("engine:Rng.zig");
 
 const arc_salt = 0x300;
 
@@ -29,7 +29,7 @@ pub const Arc = struct {
     }
 };
 
-arcs: engine.Pool(Arc, max) = .{},
+arcs: @import("engine:data/Pool.zig").Pool(Arc, max) = .{},
 
 /// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
 /// living mob within its reach
@@ -62,7 +62,7 @@ pub fn arc(
     to: @Vector(2, f32),
     bold: bool,
 ) void {
-    const seed: u16 = @truncate(engine.Rng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
+    const seed: u16 = @truncate(EngineRng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
     self.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 

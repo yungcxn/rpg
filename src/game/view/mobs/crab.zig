@@ -4,7 +4,9 @@ const std = @import("std");
 const timings = @import("../timings.zig");
 const mob_cues = @import("../../entities/mobs/cues.zig");
 const art_crab = @import("../../art/mobs/crab.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesMobs = @import("../../entities/Mobs.zig");
 
@@ -22,7 +24,7 @@ comptime {
     }
 }
 
-const guard_frame = std.EnumArray(engine.Strip.Dir, u32).init(.{
+const guard_frame = std.EnumArray(EngineSheetStrip.Dir, u32).init(.{
     .down = 0,
     .up = 2,
     .right = 1,
@@ -33,11 +35,11 @@ pub const on_feet = timings.feet_cells(&.{art_crab.spin}, &.{
     art_crab.walk, art_crab.idle, art_crab.jab, art_crab.clamp, art_crab.hurt,
 });
 
-pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Sprite {
-    const dir = engine.Strip.facing(mobs.face[i]);
+pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine_shaders_layout.Sprite {
+    const dir = EngineSheetStrip.facing(mobs.face[i]);
     const move: mob_kinds.CrabMove = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timings.shiver_ticks % 2;
-    const anim: engine.Strip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => .{ art_crab.walk.get(dir), tick / timings.walk_ticks },
         .chase => .{ art_crab.walk.get(dir), tick / mob_cues.crab_chase_ticks },
         .alert => .{ art_crab.idle.get(dir), tick / idle_ticks },
@@ -76,10 +78,10 @@ pub fn sprite(mobs: *const EntitiesMobs, tick: u32, i: usize) engine.layout.Spri
     const spin_tell = mobs.state[i] == .windup and move == .spin;
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
-    const x = pos[0] + mobs.row(i).size / 2 - art_crab.w * engine.layout.tile_px / 2 + dx;
+    const x = pos[0] + mobs.row(i).size / 2 - art_crab.w * engine_shaders_layout.tile_px / 2 + dx;
     const cell = anim.cell(frame);
-    return engine.cell.feet_up(
-        engine.cell.sprite(x, pos[1], cell, art_crab.w, 2),
+    return engine_sheet_cell.feet_up(
+        engine_sheet_cell.sprite(x, pos[1], cell, art_crab.w, 2),
         art_crab.feet_up,
     );
 }

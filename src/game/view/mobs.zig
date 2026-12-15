@@ -29,7 +29,10 @@ const art_mobs = @import("../art/mobs.zig");
 const art_pigeonhole = @import("../art/mobs/pigeonhole.zig");
 const art_sheet = @import("../art/base/sheet.zig");
 const art_tripod = @import("../art/mobs/tripod.zig");
-const engine = @import("engine");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const mob_types = @import("../entities/mobs/types.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const Herd = @import("../entities/mobs/Herd.zig");
@@ -71,11 +74,11 @@ fn top_of(
 ) f32 {
     @setEvalBranchQuota(100_000);
     const size: usize = @intFromFloat(mob_kinds.table.get(kind).size);
-    var top: usize = tiles_h * engine.layout.tile_px;
+    var top: usize = tiles_h * engine_shaders_layout.tile_px;
     for (frames) |frame| {
-        const cell: engine.layout.Cell = @bitCast(frame);
-        const cell_left = @as(usize, cell.tx) * engine.layout.tile_px;
-        const left = cell_left + (tiles_w * engine.layout.tile_px - size) / 2;
+        const cell: engine_shaders_layout.Cell = @bitCast(frame);
+        const cell_left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
+        const left = cell_left + (tiles_w * engine_shaders_layout.tile_px - size) / 2;
         top = @min(top, art_ink.top_of(left, left + size, cell.ty, tiles_h));
     }
 
@@ -87,7 +90,7 @@ pub const bar_w = 10;
 pub const bar_dy = 2;
 pub const fade_ticks = 16;
 
-pub fn sprite(game: *const Game, i: usize) engine.layout.Sprite {
+pub fn sprite(game: *const Game, i: usize) engine_shaders_layout.Sprite {
     const mobs = &game.mobs;
     if (mobs.kind[i] == .crab) return crab.sprite(mobs, game.tick, i);
     if (mobs.kind[i] == .collie) return collie.sprite(mobs, game.tick, i);
@@ -115,12 +118,12 @@ pub fn poise_bar(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32) void {
         const lit = column < fill;
         const cell = particles.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(column));
-        const bar = engine.cell.flat(engine.cell.sprite(at, top, cell, 1, 1));
+        const bar = engine_sheet_cell.flat(engine_sheet_cell.sprite(at, top, cell, 1, 1));
         sorted.add_keyed(bar, key + Sorted.key_bias.poise_bar);
     }
 }
 
-fn bar_dots(list: []const engine.layout.Sprite, row: f32, color: palette.Color) usize {
+fn bar_dots(list: []const engine_shaders_layout.Sprite, row: f32, color: palette.Color) usize {
     var count: usize = 0;
     for (list) |drawn| {
         const dot = drawn.cell == particles.shape_cell(.dot, color, color != .ink);
@@ -137,7 +140,7 @@ test "a grazer out of its lawn blinks its lamp dark, lit only a short flicker of
     var lit: u32 = 0;
     for (0..mobs_lamp.lost_blink_ticks) |tick| {
         game.tick = @intCast(tick);
-        var cell: engine.layout.Cell = @bitCast(sprite(&game, 0).cell);
+        var cell: engine_shaders_layout.Cell = @bitCast(sprite(&game, 0).cell);
         cell.flip = false;
         const bits: u32 = @bitCast(cell);
         try t.expect(bits == art_mobs.alert or bits == art_mobs.alert_dark);
@@ -155,9 +158,10 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
     mobs.face[0] = .{ -1, 0.5 };
     var drawn = sprite(&game, 0);
     try t.expectEqual(art_crab.spin.cell(3), drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_crab.feet_up, engine.cull.feet(drawn));
+    try t.expectEqual(mobs.pos[0][1] + 32 - art_crab.feet_up, engine_cull.feet(drawn));
     mobs.state[0] = .flipped;
-    var want: engine.layout.Cell = @bitCast(art_crab.back.cell(game.tick / crab.kick_ticks));
+    var want: engine_shaders_layout.Cell =
+        @bitCast(art_crab.back.cell(game.tick / crab.kick_ticks));
     want.flip = true;
     try t.expectEqual(@as(u32, @bitCast(want)), sprite(&game, 0).cell);
     mobs.state[0] = .gap;
@@ -185,7 +189,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     const drawn = sprite(&game, 0);
     const wind = art_collie.drive.get(.right).cell(@backingInt(art_collie.Drive.wind));
     try t.expectEqual(wind, drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_collie.feet_up, engine.cull.feet(drawn));
+    try t.expectEqual(mobs.pos[0][1] + 32 - art_collie.feet_up, engine_cull.feet(drawn));
     mobs.face[0] = .{ -1, 0.2 };
     try t.expectEqual(art_collie.drive.get(.left).cell(0), sprite(&game, 0).cell);
     mobs.state[0] = .alert;
@@ -196,7 +200,7 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
         mobs.timer[0] = Herd.call_ticks - gone;
         mobs.herd.set_call(1, @intCast(Herd.call_ticks + 1 - gone));
         try t.expectEqual(art_collie.whistle.get(.down).cell(want), sprite(&game, 0).cell);
-        var cell: engine.layout.Cell = @bitCast(sprite(&game, 1).cell);
+        var cell: engine_shaders_layout.Cell = @bitCast(sprite(&game, 1).cell);
         cell.flip = false;
         try t.expectEqual(want == 0, @as(u32, @bitCast(cell)) == art_mobs.windup[0]);
     }
@@ -215,7 +219,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     const drawn = sprite(&game, 0);
     const snowing = art_banger.hiss.get(.down).cell(@backingInt(art_banger.Hiss.snow));
     try t.expectEqual(snowing, drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_banger.feet_up, engine.cull.feet(drawn));
+    try t.expectEqual(mobs.pos[0][1] + 32 - art_banger.feet_up, engine_cull.feet(drawn));
     mobs.state[0] = .brace;
     mobs.quiet = true;
     const asleep = art_banger.bang.get(.down).cell(@backingInt(art_banger.Bang.vent));
@@ -226,7 +230,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     const braced = art_banger.hiss.get(.down).cell(@backingInt(art_banger.Hiss.braced));
     try t.expectEqual(braced, sprite(&game, 0).cell);
     mobs.timer[0] = turn / 2;
-    var want: engine.layout.Cell = @bitCast(art_banger.turn_down_right.cell(1));
+    var want: engine_shaders_layout.Cell = @bitCast(art_banger.turn_down_right.cell(1));
     want.flip = true;
     try t.expectEqual(@as(u32, @bitCast(want)), sprite(&game, 0).cell);
     mobs.face[0] = .{ 0, -1 };
@@ -246,7 +250,7 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     const pos = game.mobs.pos[0];
     const view = [2]f32{ 320, 180 };
     const cam = [2]f32{ pos[0] - view[0] / 2, pos[1] - view[1] / 2 };
-    var buf: [2048]engine.layout.Sprite = undefined;
+    var buf: [2048]engine_shaders_layout.Sprite = undefined;
     const row = pos[1] + tops.get(game.mobs.kind[0]) - bar_dy;
     const unhit = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(0, bar_dots(unhit, row, .ink));
@@ -310,14 +314,14 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
 
 test "the whirr spans the spin's wind up and turn, the hubcap lands on the death's last frame" {
     const t = std.testing;
-    const tps: f32 = engine.layout.ticks_per_second;
+    const tps: f32 = engine_shaders_layout.ticks_per_second;
     const row = mob_kinds.table.get(.crab);
     const spin = row.guard.?.then;
     try t.expectEqual(@as(f32, @floatFromInt(spin.windup)) / tps, recipes.crab_spin_windup);
     try t.expectEqual(@as(f32, @floatFromInt(spin.active)) / tps, recipes.crab_spin_active);
     const turn: f32 = @floatFromInt(spin.windup + spin.active);
     const whirr: f32 = @floatFromInt(sfx.clip(.crab_whirr).len);
-    try t.expect(whirr / engine.synth.rate > turn / tps);
+    try t.expect(whirr / engine_audio_synth.rate > turn / tps);
     const lands: u16 = @intFromFloat(@round(recipes.crab_cap_lands * tps));
     const last = art_crab.death.frames - 1;
     const death_frames = art_crab.death.frames;
@@ -330,7 +334,7 @@ pub fn eye_light(
     statuses: *const EntitiesStatus,
     hour: f32,
     i: usize,
-) ?engine.layout.Light {
+) ?engine_shaders_layout.Light {
     if (statuses.is_stunned(.mob(i))) return null;
     const winding = mobs.state[i] == .windup;
     const snow = mobs.state[i] == .hiss and mobs.timer[i] <= banger.snow_ticks;
@@ -378,13 +382,13 @@ test "the mob tops from the ink blob match a scan of every frame's pixels" {
     };
     for (rows) |entry| {
         const size: usize = @intFromFloat(mob_kinds.table.get(entry.kind).size);
-        var top: usize = entry.h * engine.layout.tile_px;
+        var top: usize = entry.h * engine_shaders_layout.tile_px;
         for (entry.frames) |frame| {
-            const cell: engine.layout.Cell = @bitCast(frame);
-            const cell_left = @as(usize, cell.tx) * engine.layout.tile_px;
-            const left = cell_left + (entry.w * engine.layout.tile_px - size) / 2;
-            const cell_top = @as(usize, cell.ty) * engine.layout.tile_px;
-            for (0..entry.h * engine.layout.tile_px) |y| for (0..size) |x| {
+            const cell: engine_shaders_layout.Cell = @bitCast(frame);
+            const cell_left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
+            const left = cell_left + (entry.w * engine_shaders_layout.tile_px - size) / 2;
+            const cell_top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
+            for (0..entry.h * engine_shaders_layout.tile_px) |y| for (0..size) |x| {
                 if (art_sheet.pixel(left + x, cell_top + y) != 0) top = @min(top, y);
             };
         }

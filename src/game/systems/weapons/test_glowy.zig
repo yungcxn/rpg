@@ -4,7 +4,7 @@ const EntitiesShots = @import("../../entities/Shots.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
 const Glowy = @import("Glowy.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const recipes = @import("recipes");
@@ -20,7 +20,7 @@ fn field() Game {
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const below_dummy = @Vector(2, f32){ 0, 4 * engine.layout.tile_px };
+    const below_dummy = @Vector(2, f32){ 0, 4 * engine_shaders_layout.tile_px };
     test_util.feet_at(&game, overworld.baked.dummy + below_dummy);
     game.player.weapon = .glowy;
     game.player.dir = .right;
@@ -214,7 +214,7 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
 
 test "glowy: a wall stops it going out, home it passes walls" {
     var game = field();
-    const tile = engine.layout.tile_px;
+    const tile = engine_shaders_layout.tile_px;
     try throw(&game);
     const at = game.shots.pos[Glowy.thrown(&game.shots).?];
     const ground_y = at[1] + EntitiesShots.specs.get(.glowy).up;

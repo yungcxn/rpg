@@ -1,7 +1,7 @@
 //! helpers the game tests share
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const objects = @import("../entities/objects.zig");
 const interactables = @import("../entities/interactables.zig");
 const grid = @import("../world/grid.zig");
@@ -78,7 +78,7 @@ pub fn first_object(kind: objects.Object) usize {
 
 // the player a tile below `p`, facing up at it
 pub fn face_from_below(game: *Game, spot: @Vector(2, f32)) void {
-    game.player.place(.{ spot[0], spot[1] + engine.layout.tile_px - 24 + 1 });
+    game.player.place(.{ spot[0], spot[1] + engine_shaders_layout.tile_px - 24 + 1 });
     game.player.dir = .up;
 }
 
@@ -105,7 +105,7 @@ pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, f32)
             if (!ok) break false;
         } else true;
         if (!fits) continue;
-        const tile: f32 = engine.layout.tile_px;
+        const tile: f32 = engine_shaders_layout.tile_px;
         const at: @Vector(2, f32) = .{ @floatFromInt(x), @floatFromInt(y) };
         return (at + @as(@Vector(2, f32), @splat(0.5))) * @as(@Vector(2, f32), @splat(tile));
     };
@@ -136,7 +136,7 @@ pub fn heard_over(game: *Game, actions: controls.Actions, ticks: usize) Heard {
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 pub fn wall_by(game: *Game, way: @Vector(2, f32), tiles: f32) void {
     const middle = game.mobs.middle(0);
-    const px = tiles * engine.layout.tile_px;
+    const px = tiles * engine_shaders_layout.tile_px;
     game.solid[overworld.tile_index(.{ middle[0] + way[0] * px, middle[1] + way[1] * px })] = true;
 }
 

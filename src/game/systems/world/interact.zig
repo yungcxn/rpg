@@ -4,7 +4,8 @@ const Player = @import("../../Player.zig");
 const EntitiesProgress = @import("../../entities/Progress.zig");
 const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
 const Scene = @import("../Scene.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const interactables = @import("../../entities/interactables.zig");
 const reactions = @import("../../ui/dialogue/reactions.zig");
 const EntitiesOnlooker = @import("../../entities/Onlooker.zig");
@@ -18,15 +19,15 @@ pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
 }
 
 pub fn in_tile(point: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
-    return point[0] >= top_left[0] and point[0] < top_left[0] + engine.layout.tile_px and
-        point[1] >= top_left[1] and point[1] < top_left[1] + engine.layout.tile_px;
+    return point[0] >= top_left[0] and point[0] < top_left[0] + engine_shaders_layout.tile_px and
+        point[1] >= top_left[1] and point[1] < top_left[1] + engine_shaders_layout.tile_px;
 }
 
 pub fn can_talk(player: *const Player) bool {
     const princess = overworld.baked.princess;
     return in_tile(
         feet_and_reach(player)[1],
-        .{ princess[0], princess[1] + engine.layout.tile_px },
+        .{ princess[0], princess[1] + engine_shaders_layout.tile_px },
     );
 }
 
@@ -99,7 +100,7 @@ pub fn near_well(player: *const Player) bool {
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |pos, kind| {
         if (kind != .well) continue;
         const box = interactables.foot(kind, pos);
-        const to_well = feet - engine.vecmath.middle(box);
+        const to_well = feet - engine_vecmath.middle(box);
         if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
     }
     return false;

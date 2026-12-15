@@ -3,10 +3,10 @@
 const std = @import("std");
 const builtin = @import("builtin");
 const c = @import("c_vk_glfw");
-const vk_result = @import("vk_result.zig");
-const QueueFamilyIds = @import("QueueFamilyIds.zig");
-const SwapChain = @import("SwapChain.zig");
-const Platform = @import("../Platform.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
+const SwapChain = @import("engine:Renderer/SwapChain.zig");
+const Platform = @import("engine:Platform.zig");
 
 const enable_validation_layers: bool = builtin.mode == .debug;
 const Name = [*c]const u8;

@@ -13,7 +13,7 @@ const Shots = @import("../../entities/Shots.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const Dummy = @import("../../entities/Dummy.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const overworld = @import("../../overworld.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 
@@ -105,7 +105,7 @@ pub fn step(circle: *Circle, scene: FightScene) void {
     trail(scene);
     bounces(scene);
     if (!circle.on) return;
-    const draw: f32 = @as(f32, circle_mana_s) / engine.layout.ticks_per_second;
+    const draw: f32 = @as(f32, circle_mana_s) / engine_shaders_layout.ticks_per_second;
     if (scene.player.fighter() != .fire or scene.vitals.mana < draw) {
         toggle(circle, scene);
         return;

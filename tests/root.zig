@@ -2,14 +2,18 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_dev_test_reach = @import("engine:dev/test_reach.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const runner = @import("runner");
 const listen = @import("listen");
 const test_options = @import("test_options");
 
 comptime {
     // the tools' tile size (art Grid) is the game's
-    std.debug.assert(@import("art").Grid.tile_px == engine.layout.tile_px);
+    std.debug.assert(@import("art").Grid.tile_px == engine_shaders_layout.tile_px);
 }
 
 fn scenario(comptime name: []const u8) !void {
@@ -19,7 +23,7 @@ fn scenario(comptime name: []const u8) !void {
 
 // the walks are their own root (build.zig walks), the runner and its invariants a twin
 test "every tests/ file's tests are compiled" {
-    try engine.test_reach.check(@import("builtin").test_functions, "tests", &.{
+    try engine_dev_test_reach.check(@import("builtin").test_functions, "tests", &.{
         "walks", "runner.zig", "verify.zig",
     });
 }
@@ -180,17 +184,17 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     }
 }
 
-const Voiced = struct { hash: u64, sound: engine.Meter.Stretch, most: u32 };
+const Voiced = struct { hash: u64, sound: EngineDevMeter.Stretch, most: u32 };
 
 // the speech typed out alone, as the game's talk types it, its blips mixed tick by tick
 fn voiced(speech: *const sim.dialogue.Speech) Voiced {
-    const rate = engine.synth.rate;
-    const channels = engine.Mixer.channels;
-    const tps = engine.layout.ticks_per_second;
-    const unit = engine.Mixer.pitch_unit;
+    const rate = engine_audio_synth.rate;
+    const channels = EngineAudioMixer.channels;
+    const tps = engine_shaders_layout.ticks_per_second;
+    const unit = EngineAudioMixer.pitch_unit;
     var talk: ?sim.Talk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
-    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
-    var meter: engine.Meter = .init(rate, channels);
+    var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var meter: EngineDevMeter = .init(rate, channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [(rate / tps + 1) * channels]i16 = undefined;
     var ends: [8]u64 = @splat(0);

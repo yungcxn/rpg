@@ -1,7 +1,7 @@
 //! a game library run from a copy (a build may rewrite it in place), swapped when its file changes
 
 const std = @import("std");
-const Host = @import("../Host.zig");
+const Host = @import("engine:Host.zig");
 
 const Reload = @This();
 

@@ -1,23 +1,24 @@
 //! every call of calls.zig by id in declaration order: the table the mixer plays calls from
 
-const engine = @import("engine");
+const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
 const calls = @import("calls.zig");
 
 const names = blk: {
     var out: []const [:0]const u8 = &.{};
     for (@typeInfo(calls).@"struct".decl_names) |n| {
-        if (@TypeOf(@field(calls, n)) == engine.call.Call) out = out ++ [_][:0]const u8{n};
+        if (@TypeOf(@field(calls, n)) == engine_audio_makers_call.Call) out =
+            out ++ [_][:0]const u8{n};
     }
     break :blk out;
 };
 
 pub const table = blk: {
-    var out: [names.len]engine.call.Call = undefined;
+    var out: [names.len]engine_audio_makers_call.Call = undefined;
     for (names, &out) |field, *call| call.* = @field(calls, field);
     break :blk out;
 };
 
-pub fn id(call: *const engine.call.Call) u16 {
+pub fn id(call: *const engine_audio_makers_call.Call) u16 {
     inline for (names, 0..) |field, i| if (&@field(calls, field) == call) return i;
     unreachable;
 }

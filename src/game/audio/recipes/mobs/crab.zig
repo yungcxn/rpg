@@ -1,10 +1,10 @@
 //! chip recipes of the crab: skitters and clamps
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
 
-fn skitter(comptime hz: f32, comptime gap: f32) []const synth.Segment {
-    const tap: synth.Segment = .{
+fn skitter(comptime hz: f32, comptime gap: f32) []const engine_audio_synth.Segment {
+    const tap: engine_audio_synth.Segment = .{
         .wave = .noise,
         .dur = 0.006,
         .freq = hz,
@@ -23,7 +23,7 @@ fn skitter(comptime hz: f32, comptime gap: f32) []const synth.Segment {
 pub const crab_skitter = skitter(9000, 0.018);
 pub const crab_skitter_b = skitter(8300, 0.021);
 
-fn clack(comptime pitch_scale: f32, comptime volume_scale: f32) []const synth.Segment {
+fn clack(comptime pitch_scale: f32, comptime volume_scale: f32) []const engine_audio_synth.Segment {
     return &.{
         .{
             .wave = .noise,
@@ -52,7 +52,7 @@ pub const crab_clack_b = clack(1.19, 0.97);
 
 pub const crab_spin_windup = 14.0 / 60.0;
 pub const crab_spin_active = 16.0 / 60.0;
-const whirr_up: synth.Segment = .{
+const whirr_up: engine_audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.125,
     .duty_end = 0.25,
@@ -65,7 +65,7 @@ const whirr_up: synth.Segment = .{
     .soft = 0.5,
     .attack = 0.04,
 };
-const whirr_spin: synth.Segment = .{
+const whirr_spin: engine_audio_synth.Segment = .{
     .wave = .noise,
     .dur = crab_spin_active,
     .freq = 2600,
@@ -74,44 +74,51 @@ const whirr_spin: synth.Segment = .{
     .vol_end = 0.145,
     .soft = 0.4,
 };
-const whirr_down: synth.Segment = parts.with(
+const whirr_down: engine_audio_synth.Segment = parts.with(
     whirr_spin,
     .{ .dur = 0.25, .freq = 3000, .freq_end = 1200 },
 );
-pub const crab_whirr: []const synth.Segment = &(parts.tremolo(whirr_up, 12, 0.5) ++ parts.tremolo(
-    whirr_spin,
-    30,
-    0.6,
-) ++
-    parts.tremolo(parts.with(whirr_down, .{ .vol = 0.13, .vol_end = 0 }), 20, 0.5));
+pub const crab_whirr: []const engine_audio_synth.Segment =
+    &(parts.tremolo(whirr_up, 12, 0.5) ++ parts.tremolo(
+        whirr_spin,
+        30,
+        0.6,
+    ) ++
+        parts.tremolo(parts.with(whirr_down, .{ .vol = 0.13, .vol_end = 0 }), 20, 0.5));
 
-const shell: synth.Segment = .{
+const shell: engine_audio_synth.Segment = .{
     .wave = .triangle,
     .dur = 0.2,
     .freq = 1180,
     .vol = 0.16,
     .detune = 1758,
 };
-pub const crab_clink: []const synth.Segment = &.{
+pub const crab_clink: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 9000, .vol = 0.16, .soft = 0.7 },
     parts.with(shell, .{ .freq_end = 1170, .vibrato_hz = 7, .vibrato = 0.003 }),
 };
 pub const crab_cap_lands = 20.0 / 60.0;
-const cap_pop = [_]synth.Segment{
+const cap_pop = [_]engine_audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.01, .freq = 5000, .vol = 0.17, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.03, .freq = 600, .freq_end = 1180, .vol = 0.1 },
 };
 fn wobble(comptime dur: f32, comptime hz: f32, comptime vol: f32, comptime vol_end: f32) [
     parts.pieces_of(parts.with(shell, .{ .dur = dur }), hz)
-]synth.Segment {
+]engine_audio_synth.Segment {
     return parts.tremolo(
         parts.with(shell, .{ .dur = dur, .vol = vol, .vol_end = vol_end }),
         hz,
         0.7,
     );
 }
-pub const crab_ring: []const synth.Segment = &(cap_pop ++ [_]synth.Segment{
-    .{ .wave = .triangle, .dur = crab_cap_lands - 0.04, .freq = 1180, .vol = 0 },
-    .{ .wave = .noise, .dur = 0.012, .freq = 9000, .vol = 0.19, .soft = 0.7 },
-} ++ wobble(0.16, 9, 0.135, 0.1) ++ wobble(0.14, 13, 0.1, 0.075) ++
-    wobble(0.12, 19, 0.075, 0.05) ++ wobble(0.1, 27, 0.05, 0.03) ++ wobble(0.08, 38, 0.03, 0.0));
+pub const crab_ring: []const engine_audio_synth.Segment =
+    &(cap_pop ++ [_]engine_audio_synth.Segment{
+        .{ .wave = .triangle, .dur = crab_cap_lands - 0.04, .freq = 1180, .vol = 0 },
+        .{ .wave = .noise, .dur = 0.012, .freq = 9000, .vol = 0.19, .soft = 0.7 },
+    } ++ wobble(0.16, 9, 0.135, 0.1) ++ wobble(0.14, 13, 0.1, 0.075) ++
+        wobble(
+            0.12,
+            19,
+            0.075,
+            0.05,
+        ) ++ wobble(0.1, 27, 0.05, 0.03) ++ wobble(0.08, 38, 0.03, 0.0));

@@ -5,7 +5,7 @@ const combat = @import("../fight/combat.zig");
 const Player = @import("../Player.zig");
 const player_bound = @import("bound.zig");
 const art_leopard = @import("../art/forms/leopard.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const fight_forms = @import("../fight/forms.zig");
 const look = @import("look.zig");
 
@@ -31,7 +31,7 @@ test "the animal ring's tap changes into the leopard, who fights with strikes an
 
 test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
     var player = leopard();
-    const want = [_]struct { combat.Move, engine.Strip.Strips }{
+    const want = [_]struct { combat.Move, EngineSheetStrip.Strips }{
         .{ .light1, art_leopard.jab },
         .{ .light2, art_leopard.jab },
         .{ .light3, art_leopard.kick },

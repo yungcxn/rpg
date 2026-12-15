@@ -4,7 +4,8 @@ const Player = @import("../../Player.zig");
 const lighting = @import("../../world/lighting.zig");
 const bound = @import("../../player/bound.zig");
 const particles = @import("../fx/particles.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 // the eyes' light: sand, small, at the head (cell row 19 of 48 is 28 px over the feet)
 const eyes_up = 28;
@@ -38,11 +39,15 @@ pub fn step(scene: Scene) void {
     }
 }
 
-pub fn light(player: *const Player, hour: f32, sprite: engine.layout.Sprite) ?engine.layout.Light {
+pub fn light(
+    player: *const Player,
+    hour: f32,
+    sprite: engine_shaders_layout.Sprite,
+) ?engine_shaders_layout.Light {
     if (player.form != .leopard or player.mode == .morph) return null;
     return .{
-        .x = sprite.x + engine.layout.tile_px / 2,
-        .y = engine.cull.bottom(sprite) - 1,
+        .x = sprite.x + engine_shaders_layout.tile_px / 2,
+        .y = engine_cull.bottom(sprite) - 1,
         .radius = eyes_radius,
         .color = lighting.by_night(eyes_color, hour),
         .height = eyes_up,

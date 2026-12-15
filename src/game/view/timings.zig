@@ -1,17 +1,17 @@
 //! frames and timings the actors share
 const art_props = @import("../art/props.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const Herd = @import("../entities/mobs/Herd.zig");
 const objects = @import("../entities/objects.zig");
 pub const walk_ticks = 8;
 pub const shiver_ticks = 3;
 pub const call_blink_ticks = Herd.call_ticks / 4;
 
-const feet_dirs = [_]engine.Strip.Dir{ .down, .up, .right };
+const feet_dirs = [_]EngineSheetStrip.Dir{ .down, .up, .right };
 
 fn feet_count(
-    comptime lone: []const engine.Strip,
-    comptime sets: []const engine.Strip.Strips,
+    comptime lone: []const EngineSheetStrip,
+    comptime sets: []const EngineSheetStrip.Strips,
 ) usize {
     var count: usize = 0;
     for (lone) |strip| count += strip.frames;
@@ -23,8 +23,8 @@ fn feet_count(
 
 // every cell the strips show on feet (left mirrors right), for the sprite's top ink row
 pub fn feet_cells(
-    comptime lone: []const engine.Strip,
-    comptime sets: []const engine.Strip.Strips,
+    comptime lone: []const EngineSheetStrip,
+    comptime sets: []const EngineSheetStrip.Strips,
 ) [feet_count(lone, sets)]u32 {
     @setEvalBranchQuota(100_000);
     var out: [feet_count(lone, sets)]u32 = undefined;
@@ -40,7 +40,7 @@ pub fn feet_cells(
     return out;
 }
 
-pub fn mirrored(anim: engine.Strip, dir: engine.Strip.Dir) engine.Strip {
+pub fn mirrored(anim: EngineSheetStrip, dir: EngineSheetStrip.Dir) EngineSheetStrip {
     var out = anim;
     out.flip = dir == .left;
     return out;

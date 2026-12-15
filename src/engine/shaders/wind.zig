@@ -1,7 +1,7 @@
 //! the one wind shared by shaders, particles and sound: pure math of tick and spot
 
-const layout = @import("layout.zig");
-const hash = @import("hash.zig");
+const layout = @import("engine:shaders/layout.zig");
+const hash = @import("engine:shaders/hash.zig");
 
 // a lean past this tips a row one art pixel
 const lean_tip = 0.45;

@@ -6,7 +6,8 @@ const text = @import("../../ui/text.zig");
 const art_font = @import("../../art/font.zig");
 const font_faces = @import("../../art/base/font_faces.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const speakers = @import("../../ui/speakers.zig");
 
 const drop_ticks = 2;
@@ -32,7 +33,13 @@ pub const Ink = struct {
 
 pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: speakers.Pace = .{} };
 
-pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, setting: Ink) usize {
+pub fn text_at(
+    out: []engine_shaders_layout.Sprite,
+    words: []const u8,
+    x: f32,
+    y: f32,
+    setting: Ink,
+) usize {
     var n: usize = 0;
     const look: text.Look = .{ .plain = setting.plain, .bold = setting.bold };
     var walk: text.layout.Walk = .{ .chars = words, .look = look };
@@ -57,7 +64,7 @@ pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, s
             ahead += 1;
             const static_at = setting.tick / static_ticks + @as(u32, @intCast(glyph_count));
             const static_frame = static_at % art_hud.static.len;
-            out[n] = engine.cell.hud(glyph_x, row_y, art_hud.static[static_frame]);
+            out[n] = engine_sheet_cell.hud(glyph_x, row_y, art_hud.static[static_frame]);
             n += 1;
             continue;
         }
@@ -80,7 +87,7 @@ pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, s
         }
         const person = setting.typing != null and setting.typing.?.voice == .person;
         if (person and age.? < drop_ticks) draw_y += text.drop_px;
-        out[n] = engine.cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
+        out[n] = engine_sheet_cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
         n += 1;
     }
 
@@ -89,7 +96,7 @@ pub fn text_at(out: []engine.layout.Sprite, words: []const u8, x: f32, y: f32, s
 
 test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
     const t = std.testing;
-    var buf: [16]engine.layout.Sprite = undefined;
+    var buf: [16]engine_shaders_layout.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
     const upper_a = art_font.glyph_index('A').?;
@@ -107,7 +114,7 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
-    var buf: [32]engine.layout.Sprite = undefined;
+    var buf: [32]engine_shaders_layout.Sprite = undefined;
     const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
@@ -130,7 +137,7 @@ test "fit's extent of every look matches the px these sprites draw" {
         "Ag", "Hello, _world_ and *bold*", "Grain\nAgainst", "x _y_z", "*Feather*weight _j_",
     };
     const looks = [_]text.Look{ .{}, .{ .plain = .gild }, .{ .plain = .dark }, .{ .drop = true } };
-    var buf: [64]engine.layout.Sprite = undefined;
+    var buf: [64]engine_shaders_layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);

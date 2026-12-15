@@ -14,7 +14,8 @@ const control_world = @import("Control/world.zig");
 const control_player = @import("Control/player.zig");
 const control_mobs = @import("Control/mobs.zig");
 const control_frames = @import("Control/frames.zig");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const player_look = @import("../player/look.zig");
 const EntitiesMobs = @import("../entities/Mobs.zig");
 const Player = @import("../Player.zig");
@@ -34,7 +35,7 @@ pub fn script_command(raw: []const u8) ?[]const u8 {
     return line;
 }
 
-pub const tick_seconds = 1.0 / @as(f64, engine.layout.ticks_per_second);
+pub const tick_seconds = 1.0 / @as(f64, engine_shaders_layout.ticks_per_second);
 pub const max_catchup_ticks = 5;
 
 paused: bool = false,
@@ -45,7 +46,7 @@ taps_len: u8 = 0,
 // what the last tick pressed by tap: the next tap sharing an action waits a release tick
 tapped: controls.Actions = .empty,
 // `pad`: a fake pad standing in for a real one (tests: the headless game has none)
-pad: ?engine.input.Pad = null,
+pad: ?engine_input.Pad = null,
 quit: bool = false,
 // the probe the next rendered frame answers (`probe`, `shot`, `golden`), null when none waits
 probe: ?Probe = null,
@@ -173,8 +174,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
     const player = &game.player;
     const sprite = player_look.sprite(player);
     const feet = [2]f32{
-        sprite.x + engine.layout.tile_px / 2,
-        sprite.y + engine.layout.tile_px * 1.5,
+        sprite.x + engine_shaders_layout.tile_px / 2,
+        sprite.y + engine_shaders_layout.tile_px * 1.5,
     };
     return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} wolf={d} wolf_time={d:.0} " ++
@@ -184,8 +185,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         game.hour(),
         player.pos[0],
         player.pos[1],
-        @floor(feet[0] / engine.layout.tile_px),
-        @floor(feet[1] / engine.layout.tile_px),
+        @floor(feet[0] / engine_shaders_layout.tile_px),
+        @floor(feet[1] / engine_shaders_layout.tile_px),
         player.dir,
         player.mode,
         player.move,

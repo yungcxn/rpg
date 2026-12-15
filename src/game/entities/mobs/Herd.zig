@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const types = @import("types.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Herd = @This();
 
@@ -25,7 +25,7 @@ const Row = struct {
     lone: bool = false,
 };
 
-slots: engine.Slots(Row, types.max) = .{},
+slots: @import("engine:data/Slots.zig").Slots(Row, types.max) = .{},
 
 pub fn join(self: *Herd, i: usize, lead: usize) void {
     self.slots.add(i);
@@ -83,7 +83,7 @@ pub fn nearest_stray(self: *const Herd, mobs: anytype, lead: usize) ?usize {
         const j = row.mob;
         if (row.lead != lead or !row.stray) continue;
         if (!mobs.alive(j)) continue;
-        const distance = engine.vecmath.distance(mobs.middle(j), mobs.middle(lead));
+        const distance = engine_vecmath.distance(mobs.middle(j), mobs.middle(lead));
         if (distance >= near) continue;
         near = distance;
         pick = j;
@@ -134,7 +134,7 @@ pub fn spot(
         count += 1;
     };
     if (count == 0) return null;
-    const away = engine.vecmath.unit(.{ target[0] - sum[0] / count, target[1] - sum[1] / count });
+    const away = engine_vecmath.unit(.{ target[0] - sum[0] / count, target[1] - sum[1] / count });
     return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
 }
 
@@ -145,7 +145,7 @@ pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, f32))
         const j = row.mob;
         if (!member(mobs, row, lead)) continue;
         if (mobs.state[j] != .patrol and mobs.state[j] != .chase) continue;
-        const distance = engine.vecmath.distance(mobs.middle(j), target);
+        const distance = engine_vecmath.distance(mobs.middle(j), target);
         if (distance >= mobs.spot_px(j) or distance >= near) continue;
         near = distance;
         pick = row;
@@ -165,7 +165,7 @@ pub fn scatter_from(self: *Herd, mobs: anytype, lead: usize) void {
         mobs.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        mobs.aim[j] = engine.vecmath.unit(mid - from);
+        mobs.aim[j] = engine_vecmath.unit(mid - from);
     };
 }
 

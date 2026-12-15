@@ -6,7 +6,7 @@ const combat = @import("../fight/combat.zig");
 const fight_classes = @import("../fight/classes.zig");
 const Inventory = @import("../player/Inventory.zig");
 const items = @import("../items.zig");
-const engine = @import("engine");
+const engine_dev_exhaustive = @import("engine:dev/exhaustive.zig");
 
 const Bag = @This();
 
@@ -421,7 +421,7 @@ const Walk = struct {
 const all_left = [_]items.Id{ .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring };
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
-    try engine.exhaustive.optimized_only();
+    try engine_dev_exhaustive.optimized_only();
     const t = std.testing;
     const scrolls = [_]items.Id{ .thunder_scroll, .fire_scroll };
     for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
@@ -457,7 +457,7 @@ fn fillings(count: usize) usize {
 }
 
 test "exhaustive: the bag, left hand consumables: lifted into any slot, never eaten there" {
-    try engine.exhaustive.optimized_only();
+    try engine_dev_exhaustive.optimized_only();
     const t = std.testing;
     const held = [_]items.Id{ .scare_em, .slowheal, .ragebait };
     // a consumable alone, then one beside a key item and another consumable (every pair of

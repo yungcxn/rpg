@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const input = @import("input.zig");
+const input = @import("engine:input.zig");
 
 const Platform = @This();
 

@@ -10,19 +10,19 @@ const art_leopard = @import("../art/forms/leopard.zig");
 const art_player = @import("../art/player.zig");
 const art_vampire = @import("../art/forms/vampire.zig");
 const art_wolf = @import("../art/forms/wolf.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Form = @This();
 
 // what the form draws at one scariness level: the look, the change into it, and the strips
 // that stand in for a motion's default body (the wolf's claws, pounce and howl)
 pub const Cells = struct {
-    look: engine.Strip.Look,
-    morph: ?engine.Strip = null,
+    look: EngineSheetStrip.Look,
+    morph: ?EngineSheetStrip = null,
     // timed frames of the morph strip into the form and back out (none: even frames)
-    change_in: ?[]const engine.Strip.Beat = null,
-    change_out: ?[]const engine.Strip.Beat = null,
-    bodies: std.enums.EnumArray(combat.Motion, ?engine.Strip.Strips) = .initFill(null),
+    change_in: ?[]const EngineSheetStrip.Beat = null,
+    change_out: ?[]const EngineSheetStrip.Beat = null,
+    bodies: std.enums.EnumArray(combat.Motion, ?EngineSheetStrip.Strips) = .initFill(null),
 };
 
 // what a dash leaves behind: afterimages of the body (the landing ring: systems/forms/cyborg.zig)
@@ -32,7 +32,7 @@ weapon: ?combat.Weapon,
 armed: bool = true,
 // the swap key cycles the cyborg's own arms (fight/forms/cyborg.zig), not the right hand's
 arms: bool = false,
-look: engine.Strip.Look,
+look: EngineSheetStrip.Look,
 levels: []const Cells,
 tiles_wide: u8,
 walk: f32,

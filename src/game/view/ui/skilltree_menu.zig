@@ -12,7 +12,8 @@ const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 pub const atlas_w = 960;
 pub const atlas_h = 720;
@@ -107,14 +108,14 @@ fn lead_at(lead: []const [2]u16, along: f32) [2]f32 {
 }
 
 pub fn draw(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const SkilltreeMenu,
     skilltree: *const Skilltree,
     view: [2]f32,
 ) usize {
     const cam = camera(menu, view);
     var n: usize = 0;
-    out[n] = engine.cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
+    out[n] = engine_sheet_cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
     n += 1;
     n += buds(out[n..], menu, skilltree, cam, view);
     if (menu.anim) |anim| n += bloom(out[n..], anim, cam);
@@ -131,7 +132,7 @@ pub fn draw(
 }
 
 fn buds(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const SkilltreeMenu,
     skilltree: *const Skilltree,
     cam: [2]f32,
@@ -174,7 +175,7 @@ fn buds(
     return n;
 }
 
-fn bloom(out: []engine.layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usize {
+fn bloom(out: []engine_shaders_layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usize {
     var n: usize = 0;
     const at = SkilltreeMenu.spot_of(anim.node);
     const branch = branch_of(anim.node);
@@ -235,7 +236,7 @@ fn bloom(out: []engine.layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usi
     return n;
 }
 
-fn hold_ring(out: []engine.layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
+fn hold_ring(out: []engine_shaders_layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     if (menu.hold == 0) return 0;
     const middle = bud_middle(SkilltreeMenu.spot_of(menu.node), cam);
     const frame = @min(menu.hold, art_menu_skilltree.arc_frames);
@@ -248,12 +249,12 @@ fn bud_middle(spot: [2]f32, cam: [2]f32) [2]f32 {
     return .{ spot[0] - cam[0], spot[1] + bud_dy - cam[1] - cursor_dy };
 }
 
-fn cursor(out: []engine.layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
+fn cursor(out: []engine_shaders_layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     return cursor_corners(out, bud_middle(menu.cursor, cam), breathe);
 }
 
-fn cursor_corners(out: []engine.layout.Sprite, middle: [2]f32, breathe: f32) usize {
+fn cursor_corners(out: []engine_shaders_layout.Sprite, middle: [2]f32, breathe: f32) usize {
     const size: f32 = art_hud.cursor_px;
     const left = middle[0] - cursor_half[0] - breathe;
     const right = middle[0] + cursor_half[0] + breathe - size;
@@ -266,7 +267,7 @@ fn cursor_corners(out: []engine.layout.Sprite, middle: [2]f32, breathe: f32) usi
         .{ right, bottom },
     };
     for (art_hud.cursor, corners, 0..) |cell, corner, i| {
-        out[i] = engine.cell.hud(@round(corner[0]), @round(corner[1]), cell);
+        out[i] = engine_sheet_cell.hud(@round(corner[0]), @round(corner[1]), cell);
     }
     return 4;
 }
@@ -296,7 +297,12 @@ const board_name_look: text.Look = .{ .plain = .gild };
 
 const tag_space: text.layout.Space = .{ .w = tag_w, .edge = art_menu_skilltree.tag_text_inset };
 
-fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id, dy: f32) usize {
+fn tag(
+    out: []engine_shaders_layout.Sprite,
+    skilltree: *const Skilltree,
+    node: nodes.Id,
+    dy: f32,
+) usize {
     const branch = nodes.info(node).branch;
     const y = tag_at[1] + dy;
     out[0] = art_menu_skilltree.tag_piece(tag_at[0], y, 0, 1);
@@ -329,7 +335,7 @@ fn tag(out: []engine.layout.Sprite, skilltree: *const Skilltree, node: nodes.Id,
 }
 
 fn board(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     menu: *const SkilltreeMenu,
     skilltree: *const Skilltree,
     view: [2]f32,
@@ -508,7 +514,7 @@ test "the rise moves the camera every tick in a tall view too and lands where it
 
 test "the hold arc and every ring circle the middle the cursor frames" {
     const middle = bud_middle(.{ 200, 150 }, .{ 40, 30 });
-    var corners: [4]engine.layout.Sprite = undefined;
+    var corners: [4]engine_shaders_layout.Sprite = undefined;
     _ = cursor_corners(&corners, middle, 0);
     const size: f32 = art_hud.cursor_px;
     const framed = [2]f32{
@@ -527,16 +533,16 @@ test "the hold arc and every ring circle the middle the cursor frames" {
 }
 
 // within half a px: an odd wide ring has no middle on the even cursor frame
-fn expect_ringed(framed: [2]f32, sprite: engine.layout.Sprite) !void {
+fn expect_ringed(framed: [2]f32, sprite: engine_shaders_layout.Sprite) !void {
     const drawn = drawn_ends_sum(sprite);
     for (framed, drawn) |want, got| try std.testing.expect(@abs(want - got) <= 1);
 }
 
 // a menu sprite's drawn px on screen: left plus right edge, top plus bottom edge
-fn drawn_ends_sum(sprite: engine.layout.Sprite) [2]f32 {
-    const cell: engine.layout.Cell = @bitCast(sprite.cell);
-    const size: engine.layout.Size = @bitCast(sprite.size);
-    const tile: usize = engine.layout.tile_px;
+fn drawn_ends_sum(sprite: engine_shaders_layout.Sprite) [2]f32 {
+    const cell: engine_shaders_layout.Cell = @bitCast(sprite.cell);
+    const size: engine_shaders_layout.Size = @bitCast(sprite.size);
+    const tile: usize = engine_shaders_layout.tile_px;
     var low = [2]usize{ std.math.maxInt(usize), std.math.maxInt(usize) };
     var high = [2]usize{ 0, 0 };
     for (0..size.h * tile) |y| for (0..size.w * tile) |x| {

@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const blade_room = @import("blade_room");
-const vecmath = @import("vecmath");
+const engine_vecmath = @import("engine:vecmath.zig");
 const Ctx = @import("Ctx.zig");
 const Command = @import("Command.zig");
 const swing_frames = @import("swing_frames");
@@ -47,9 +47,9 @@ fn blade_spec(
     const frames = try gpa.alloc(art.blade.Frame, body.len);
     const arcs = art.looks.arcs.get(weapon);
     const full = arcs.len;
-    const aim = vecmath.heading(hands[1].ang);
+    const aim = engine_vecmath.heading(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
-    const stab = @abs(vecmath.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
+    const stab = @abs(engine_vecmath.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
         drive >= min_stab_px;
     const reach = art.blade.reach_at(weapon, full);
     const grip = art.blade.hilt(weapon);
@@ -60,8 +60,8 @@ fn blade_spec(
         if (phase == phase_follow and held) ang = if (stab)
             @round(hands[1].ang)
         else
-            @round(hand_mark.ang + vecmath.turn(hand_mark.ang, hands[2].ang) / 2);
-        const dir = vecmath.heading(ang);
+            @round(hand_mark.ang + engine_vecmath.turn(hand_mark.ang, hands[2].ang) / 2);
+        const dir = engine_vecmath.heading(ang);
         const hand = [2]f32{
             @round(hand_mark.x + art.overlay.x),
             @round(hand_mark.y + art.overlay.y),
@@ -79,7 +79,7 @@ fn blade_spec(
             .style = .{ .weapon = weapon },
             .streak = phase == phase_contact and stab,
         };
-        const swept = vecmath.turn(hands[0].ang, hand_mark.ang);
+        const swept = engine_vecmath.turn(hands[0].ang, hand_mark.ang);
         if (phase == phase_contact and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
             parts.smear = .{ x, y, arcs.smear_radius, from, from + @round(swept), arcs.thick };

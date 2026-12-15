@@ -16,7 +16,10 @@ const hits = @import("hits.zig");
 const Annoy = @import("Annoy.zig");
 const Uses = @import("../../items/Uses.zig");
 const world_uses = @import("../world/uses.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineRng = @import("engine:Rng.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const grid = @import("../../world/grid.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
@@ -52,7 +55,8 @@ pub fn step(scene: Scene, solid: *const grid.Tiles.Solid) void {
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
     scene.mobs.track(player_at);
-    const view = @Vector(2, f32){ engine.layout.max_view[0], engine.layout.max_view[1] };
+    const view =
+        @Vector(2, f32){ engine_shaders_layout.max_view[0], engine_shaders_layout.max_view[1] };
     scene.mobs.band = .of_view(overworld.camera(player_at, view), view, mob_types.band_padding_px);
     const cover = &overworld.baked.cover;
     const annoy = Annoy.gather(scene);
@@ -91,7 +95,7 @@ fn voice(scene: Scene, i: usize, event: ?mob_types.Event, player_at: @Vector(2, 
         const middle = scene.mobs.middle(i);
         const offset = middle - player_at;
         const falls = scene.mobs.row(i).sound_falls_off;
-        const gain = if (falls) sfx.gain_of(engine.vecmath.len(offset)) else engine.Mixer.full;
+        const gain = if (falls) sfx.gain_of(engine_vecmath.len(offset)) else EngineAudioMixer.full;
         if (gain > 0) {
             scene.sounds.put(heard.sound, gain, sfx.pan_of(offset[0]), heard.pitch);
         }
@@ -102,7 +106,7 @@ fn voice(scene: Scene, i: usize, event: ?mob_types.Event, player_at: @Vector(2, 
 // a crab rolling into the player or a banger's bang over it: true when its turn ends here
 fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, f32)) bool {
     if (scene.mobs.state[i] == .roll) {
-        if (!engine.vecmath.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
+        if (!engine_vecmath.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
         if (!hurt.open(scene)) return true;
         hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i));
         const recover = scene.mobs.row(i).guard.?.then.recover;
@@ -193,7 +197,7 @@ const huff_over = 2;
 // through the point, any other's strike box on the body
 fn meets(scene: Scene, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
     if (scene.mobs.kind[i] == .kite) return Reel.sweeps(scene.mobs, i, at);
-    return engine.vecmath.overlaps(scene.mobs.strike_box(i), box);
+    return engine_vecmath.overlaps(scene.mobs.strike_box(i), box);
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
@@ -231,7 +235,7 @@ fn burn(scene: Scene) void {
         const carrier = EntitiesStatus.Carrier.mob(i);
         const hp = scene.statuses.burn(carrier);
         if (scene.statuses.stacks(carrier, .burn) == 0 or !scene.mobs.alive(i)) continue;
-        const roll = engine.Rng.hash(scene.tick, crackle_salt +% @as(u32, @intCast(i)));
+        const roll = EngineRng.hash(scene.tick, crackle_salt +% @as(u32, @intCast(i)));
         if (roll % crackle_every == 0) {
             scene.play_at(.burn_crackle, scene.mobs.middle(i)[0]);
         }
@@ -360,7 +364,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?mob_types.Event) void {
     if (event != .burst) return;
     const line = mobs.beam_line(i, &overworld.baked.cover);
     const delta = line[1] - line[0];
-    const len = engine.vecmath.len(delta);
+    const len = engine_vecmath.len(delta);
     var along: f32 = tripod_dust_px;
     while (along < len) : (along += tripod_dust_px) {
         const at = @Vector(2, f32){
@@ -402,7 +406,7 @@ pub fn tripod_hit(scene: Scene, i: usize) void {
     mobs.tripods.at(i).spent = true;
     if (hits_player) {
         const player_at = scene.player.feet_middle();
-        const unit_scale = 1 / @max(engine.vecmath.len(delta), 0.01);
+        const unit_scale = 1 / @max(engine_vecmath.len(delta), 0.01);
         scene.parts.burst(.spark, player_at, tripod_chest, 8, 1.4, 1);
         const from = @Vector(2, f32){
             player_at[0] - delta[0] * unit_scale,
@@ -425,7 +429,7 @@ pub const parry_rings = [_][2]recipes.Id{
 };
 
 fn parry_ring(tick: u32) usize {
-    return engine.Rng.hash(tick, parry_salt) % parry_rings.len;
+    return EngineRng.hash(tick, parry_salt) % parry_rings.len;
 }
 
 test "a landed parry rings each of its three sounds within a few parries" {
@@ -438,7 +442,7 @@ fn parry_sound(scene: Scene, x: f32) void {
     const pick = parry_rings[parry_ring(scene.tick)];
     const pan = sfx.pan_of(x - scene.player.feet_middle()[0]);
     const pitch = scene.wander(Scene.hit_wander);
-    for (pick) |sound| scene.put(sound, engine.Mixer.full, pan, pitch);
+    for (pick) |sound| scene.put(sound, EngineAudioMixer.full, pan, pitch);
 }
 
 pub fn steam(scene: Scene, i: usize) void {

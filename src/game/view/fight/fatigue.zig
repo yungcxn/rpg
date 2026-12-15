@@ -6,15 +6,15 @@ const Mobs = @import("../../entities/Mobs.zig");
 const Fatigue = @import("../../entities/mobs/Fatigue.zig");
 const Sorted = @import("../Sorted.zig");
 const view_mobs = @import("../mobs.zig");
-const engine = @import("engine");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 pub const cells = struct {
-    pub const empty = engine.cell.at(12, 48);
-    pub const hard = engine.cell.at(13, 48);
-    pub const cracked = engine.cell.at(14, 48);
-    pub const crazed = [2]u32{ engine.cell.at(15, 48), engine.cell.at(16, 48) };
-    pub const pop = engine.cell.at(17, 48);
-    pub const split = [2]u32{ engine.cell.at(18, 48), engine.cell.at(19, 48) };
+    pub const empty = engine_sheet_cell.at(12, 48);
+    pub const hard = engine_sheet_cell.at(13, 48);
+    pub const cracked = engine_sheet_cell.at(14, 48);
+    pub const crazed = [2]u32{ engine_sheet_cell.at(15, 48), engine_sheet_cell.at(16, 48) };
+    pub const pop = engine_sheet_cell.at(17, 48);
+    pub const split = [2]u32{ engine_sheet_cell.at(18, 48), engine_sheet_cell.at(19, 48) };
 };
 
 // the diamond's middle pixel inside its tile, both axes
@@ -53,10 +53,11 @@ pub fn add(sorted: *Sorted, mobs: *const Mobs, i: usize, key: f32, tick: u32) vo
 pub fn cell_of(fatigue: Fatigue, face: Fatigue.Face, pip: usize, tick: u32) u32 {
     const plate = fatigue.plates.get(face);
     if (pip >= plate.cracks) return if (plate.hard) cells.hard else cells.empty;
-    if (plate.crazed()) return engine.cell.glowing(cells.crazed[tick / blink_ticks % 2]);
+    if (plate.crazed()) return engine_sheet_cell.glowing(cells.crazed[tick / blink_ticks % 2]);
     const just_cracked = fatigue.news == .cracked and face == fatigue.last_face;
     const fresh = just_cracked and fatigue.ago < pop_ticks;
-    return engine.cell.glowing(if (fresh and pip + 1 == plate.cracks) cells.pop else cells.cracked);
+    return engine_sheet_cell.glowing(if (fresh and pip + 1 ==
+        plate.cracks) cells.pop else cells.cracked);
 }
 
 // the two halves of a plate drift apart and blink out; each pip bursts into snow chips
@@ -76,14 +77,17 @@ fn split(sorted: *Sorted, ago: u8, mid: [2]f32, key: f32) void {
         const rise = 0.5 + @as(f32, @floatFromInt(spray)) * 0.1;
         const y = mid[1] - rise * age_ticks + chip_gravity * age_ticks * age_ticks / 2;
         const at = [2]f32{ @round(x) - particles.origin[0], @round(y) - particles.origin[1] };
-        sorted.add_keyed(engine.cell.flat(engine.cell.sprite(at[0], at[1], chip, 1, 1)), key);
+        sorted.add_keyed(
+            engine_sheet_cell.flat(engine_sheet_cell.sprite(at[0], at[1], chip, 1, 1)),
+            key,
+        );
     };
 }
 
 fn put(sorted: *Sorted, cell: u32, at: [2]f32, key: f32) void {
     const x = @round(at[0]) - mid_px;
     const y = @round(at[1]) - mid_px;
-    sorted.add_keyed(engine.cell.flat(engine.cell.sprite(x, y, cell, 1, 1)), key);
+    sorted.add_keyed(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)), key);
 }
 
 test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on a hard face" {
@@ -97,16 +101,16 @@ test "the pips fill per crack, blink crazed, pop on the fresh crack and glint on
     _ = fatigue.land(.front, .{ .way = .right }, 1);
     _ = fatigue.land(.front, .{ .way = .left }, 1);
     _ = fatigue.land(.front, .{ .way = .right }, 1);
-    try t.expectEqual(engine.cell.glowing(cells.pop), cell_of(fatigue, .front, 0, 0));
+    try t.expectEqual(engine_sheet_cell.glowing(cells.pop), cell_of(fatigue, .front, 0, 0));
     try t.expectEqual(cells.empty, cell_of(fatigue, .front, 1, 0));
     for (0..pop_ticks) |_| fatigue.tick();
-    try t.expectEqual(engine.cell.glowing(cells.cracked), cell_of(fatigue, .front, 0, 0));
+    try t.expectEqual(engine_sheet_cell.glowing(cells.cracked), cell_of(fatigue, .front, 0, 0));
     for (0..Fatigue.crazed_at - 1) |_| {
         _ = fatigue.land(.front, .{ .way = .left }, 1);
         _ = fatigue.land(.front, .{ .way = .right }, 1);
     }
     const lit = cell_of(fatigue, .front, 2, 0);
-    try t.expectEqual(engine.cell.glowing(cells.crazed[0]), lit);
+    try t.expectEqual(engine_sheet_cell.glowing(cells.crazed[0]), lit);
     try t.expect(lit != cell_of(fatigue, .front, 2, blink_ticks));
 }
 

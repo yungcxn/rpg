@@ -1,7 +1,10 @@
 //! the mobs' moves as clips for zig build listen, today's and new sounds
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
@@ -121,7 +124,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
 
 const Result = struct {
     lufs: f32,
-    sound: engine.Meter.Stretch,
+    sound: EngineDevMeter.Stretch,
     played: std.EnumSet(sim.recipes.Id),
 };
 
@@ -135,13 +138,13 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     mobs.timer[0] = move.timer;
     const middle = mobs.middle(0);
     const at = [2]f32{ middle[0] + move.dx, middle[1] };
-    var mixer: engine.Mixer = .init(sim.audio_tables.no_beds);
-    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
-    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
-    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    var mixer: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
     var played: std.EnumSet(sim.recipes.Id) = .empty;
     var tick: u32 = 0;
-    while (tick < move.ticks + engine.layout.ticks_per_second) : (tick += 1) {
+    while (tick < move.ticks + engine_shaders_layout.ticks_per_second) : (tick += 1) {
         var heard: std.EnumSet(sim.recipes.Id) = .empty;
         if (tick < move.ticks) {
             for (move.blows) |blow| if (blow.tick == tick) {
@@ -173,9 +176,9 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
         const pan = sim.sfx.pan_of(mobs.middle(0)[0] - at[0]);
         played.setUnion(heard);
         var sounds = heard.iterator();
-        while (sounds.next()) |sound| mixer.play(@backingInt(sound), engine.Mixer.full, pan, 0);
-        const frames = engine.Mixer.tick_frames(tick + 1);
-        const block = pcm[0 .. frames * engine.Mixer.channels];
+        while (sounds.next()) |sound| mixer.play(@backingInt(sound), EngineAudioMixer.full, pan, 0);
+        const frames = EngineAudioMixer.tick_frames(tick + 1);
+        const block = pcm[0 .. frames * EngineAudioMixer.channels];
         mixer.mix(block);
         meter.add(block);
         loud.add(block);

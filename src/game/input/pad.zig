@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const controls = @import("controls.zig");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
 
 pub const Control = enum {
     cross,
@@ -24,9 +24,9 @@ pub const Control = enum {
 pub const Controls = std.enums.EnumSet(Control);
 const button_of = blk: {
     @setEvalBranchQuota(10_000);
-    var out: std.enums.EnumArray(Control, ?engine.input.PadButton) = undefined;
+    var out: std.enums.EnumArray(Control, ?engine_input.PadButton) = undefined;
     for (std.enums.values(Control)) |c|
-        out.set(c, std.meta.stringToEnum(engine.input.PadButton, @tagName(c)));
+        out.set(c, std.meta.stringToEnum(engine_input.PadButton, @tagName(c)));
     break :blk out;
 };
 
@@ -163,7 +163,7 @@ pub const Reader = struct {
 
     pub fn sample(
         self: *Reader,
-        source: ?engine.input.Pad,
+        source: ?engine_input.Pad,
         context: Context,
         keys: controls.Actions,
     ) controls.Actions {
@@ -172,8 +172,8 @@ pub const Reader = struct {
             return .empty;
         };
         self.read_stick(pad.axes.get(.lx), pad.axes.get(.ly));
-        self.l2 = engine.input.trigger(self.l2, pad.axes.get(.l2));
-        self.r2 = engine.input.trigger(self.r2, pad.axes.get(.r2));
+        self.l2 = engine_input.trigger(self.l2, pad.axes.get(.l2));
+        self.r2 = engine_input.trigger(self.r2, pad.axes.get(.r2));
         const down = self.held_controls(pad);
         if (self.fresh) self.spent = down;
         if (context != self.ctx_was) {
@@ -227,7 +227,7 @@ pub const Reader = struct {
         }
     }
 
-    fn held_controls(self: *const Reader, pad: engine.input.Pad) Controls {
+    fn held_controls(self: *const Reader, pad: engine_input.Pad) Controls {
         var held: Controls = .empty;
         inline for (comptime std.enums.values(Control)) |control| {
             if (comptime button_of.get(control)) |button| {
@@ -306,7 +306,7 @@ pub fn plugged(context: Context) Reader {
 }
 
 test "the layout: each control's action in the world, the d-pad and circle in windows" {
-    const cases = [_]struct { engine.input.PadButton, Context, ?controls.Action }{
+    const cases = [_]struct { engine_input.PadButton, Context, ?controls.Action }{
         .{ .r1, .world, .attack },           .{ .l1, .world, .parry },
         .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
         .{ .square, .world, .quit },         .{ .square, .menu, .quit },
@@ -321,11 +321,11 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     };
     for (cases) |case| {
         var reader = plugged(case[1]);
-        const got = reader.sample(engine.input.Pad.of(&.{case[0]}), case[1], .empty);
+        const got = reader.sample(engine_input.Pad.of(&.{case[0]}), case[1], .empty);
         const want: controls.Actions = if (case[2]) |action| .initOne(action) else .empty;
         try testing.expect(got.eql(want));
     }
-    var pad: engine.input.Pad = .{};
+    var pad: engine_input.Pad = .{};
     pad.axes.set(.r2, 1);
     pad.axes.set(.l2, 0.5);
     var reader = plugged(.world);
@@ -343,14 +343,14 @@ test "triggers: down from 0.4 of the travel, up under 0.25" {
     const travel = [_]f32{ 0.3, 0.41, 0.3, 0.26, 0.24, 0.39, 0.4 };
     const down = [_]bool{ false, true, true, true, false, false, true };
     for (travel, down) |pull, pressed| {
-        var pad: engine.input.Pad = .{};
+        var pad: engine_input.Pad = .{};
         pad.axes.set(.r2, pull);
         try testing.expectEqual(pressed, reader.sample(pad, .world, .empty).contains(.heavy));
     }
 }
 
 test "plugged in holding something (an unmapped trigger reads half pulled): nothing till let go" {
-    var half: engine.input.Pad = .{};
+    var half: engine_input.Pad = .{};
     half.axes.set(.l2, 0.5);
     half.axes.set(.r2, 0.5);
     var reader: Reader = .{};
@@ -358,7 +358,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
     try testing.expectEqual(Device.keys, reader.device);
     try testing.expect(reader.sample(half, .world, .initOne(.heavy)).eql(.empty));
     reader = .{};
-    const cross = engine.input.Pad.of(&.{.cross});
+    const cross = engine_input.Pad.of(&.{.cross});
     try testing.expect(reader.sample(cross, .world, .empty).eql(.empty));
     try testing.expect(reader.sample(cross, .world, .empty).eql(.empty));
     try testing.expect(reader.sample(.{}, .world, .empty).eql(.empty));
@@ -367,7 +367,7 @@ test "plugged in holding something (an unmapped trigger reads half pulled): noth
 
 test "a control held across a context change that gives it another action waits" {
     var reader = plugged(.bag);
-    const left_pad = engine.input.Pad.of(&.{.dpad_left});
+    const left_pad = engine_input.Pad.of(&.{.dpad_left});
     try testing.expect(reader.sample(left_pad, .bag, .empty).eql(.initOne(.left)));
     try testing.expect(reader.sample(left_pad, .world, .empty).eql(.empty));
     try testing.expect(reader.sample(.{}, .world, .empty).eql(.empty));
@@ -375,18 +375,18 @@ test "a control held across a context change that gives it another action waits"
     reader = plugged(.world);
     try testing.expect(reader.sample(left_pad, .bag, .empty).eql(.initOne(.left)));
     reader = plugged(.world);
-    const cross = engine.input.Pad.of(&.{.cross});
+    const cross = engine_input.Pad.of(&.{.cross});
     _ = reader.sample(cross, .world, .empty);
     try testing.expect(reader.sample(cross, .bag, .empty).eql(.initOne(.interact)));
     reader = plugged(.world);
-    _ = reader.sample(engine.input.Pad.tilted(1, 0), .world, .empty);
+    _ = reader.sample(engine_input.Pad.tilted(1, 0), .world, .empty);
     try testing.expect(
-        reader.sample(engine.input.Pad.tilted(1, 0), .menu, .empty).eql(.initOne(.right)),
+        reader.sample(engine_input.Pad.tilted(1, 0), .menu, .empty).eql(.initOne(.right)),
     );
 }
 
 test "the stick: nothing at rest or drifting, 8 directions, no flicker on a border" {
-    const tilted = engine.input.Pad.tilted;
+    const tilted = engine_input.Pad.tilted;
     var reader = plugged(.world);
     for (0..200) |i| {
         const angle: f32 = @floatFromInt(i);
@@ -465,7 +465,7 @@ fn walk(circle: Small, held: *[spec_len]bool, context: *[spec_len]Context, n: us
 }
 
 test "exhaustive: circle: tap and hold against the spec, every sequence of 8 samples" {
-    try @import("engine").exhaustive.optimized_only();
+    try @import("engine:dev/exhaustive.zig").optimized_only();
     var held: [spec_len]bool = undefined;
     var context: [spec_len]Context = undefined;
     try walk(.{}, &held, &context, 0);
@@ -490,15 +490,15 @@ test "the last device used: the newest press, a pad pulled out gives the keys ba
     try testing.expectEqual(Device.keys, reader.device);
     _ = reader.sample(.{}, .world, .empty);
     try testing.expectEqual(Device.keys, reader.device);
-    _ = reader.sample(engine.input.Pad.of(&.{.cross}), .world, .empty);
+    _ = reader.sample(engine_input.Pad.of(&.{.cross}), .world, .empty);
     try testing.expectEqual(Device.pad, reader.device);
-    _ = reader.sample(engine.input.Pad.of(&.{.cross}), .world, keys_up);
+    _ = reader.sample(engine_input.Pad.of(&.{.cross}), .world, keys_up);
     try testing.expectEqual(Device.keys, reader.device);
-    _ = reader.sample(engine.input.Pad.of(&.{.cross}), .world, keys_up);
+    _ = reader.sample(engine_input.Pad.of(&.{.cross}), .world, keys_up);
     try testing.expectEqual(Device.keys, reader.device);
-    _ = reader.sample(engine.input.Pad.tilted(1, 0), .world, keys_up);
+    _ = reader.sample(engine_input.Pad.tilted(1, 0), .world, keys_up);
     try testing.expectEqual(Device.pad, reader.device);
-    _ = reader.sample(engine.input.Pad.of(&.{.square}), .world, keys_up.unionWith(.initOne(.run)));
+    _ = reader.sample(engine_input.Pad.of(&.{.square}), .world, keys_up.unionWith(.initOne(.run)));
     try testing.expectEqual(Device.pad, reader.device);
     _ = reader.sample(null, .world, .empty);
     try testing.expectEqual(Device.keys, reader.device);
@@ -506,14 +506,14 @@ test "the last device used: the newest press, a pad pulled out gives the keys ba
 
 test "hot plug: a fake pad pulled mid press and plugged back sets off nothing stale" {
     const Source = struct {
-        frames: []const ?engine.input.Pad,
+        frames: []const ?engine_input.Pad,
         i: usize = 0,
-        fn pad(self: *@This()) ?engine.input.Pad {
+        fn pad(self: *@This()) ?engine_input.Pad {
             defer self.i += 1;
             return self.frames[self.i];
         }
     };
-    const circle_pad = engine.input.Pad.of(&.{.circle});
+    const circle_pad = engine_input.Pad.of(&.{.circle});
     const held = circle_pad;
     var src: Source = .{
         .frames = &.{ .{}, held, held, null, null, .{}, held, .{}, held, held, null },

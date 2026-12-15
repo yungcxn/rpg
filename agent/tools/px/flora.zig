@@ -49,7 +49,7 @@ fn picks(mix_kind: Mix) []const Pick {
     };
 }
 
-// not engine.Rng: another generator would reroll every patch the sheet holds
+// not EngineRng: another generator would reroll every patch the sheet holds
 const Rng = struct {
     state: u64,
     fn next(self: *Rng) u32 {

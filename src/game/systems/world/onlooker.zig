@@ -1,7 +1,8 @@
 //! the princess by the player's form: near or not, her step back and startle with their sounds
 
 const Scene = @import("../Scene.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Onlooker = @import("../../entities/Onlooker.zig");
 const ui_dialogue_reactions = @import("../../ui/dialogue/reactions.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -14,7 +15,7 @@ const home_pitch = -15;
 // her body tile, the middle of her lower half
 fn middle() @Vector(2, f32) {
     const princess = overworld.baked.princess;
-    const tile = engine.layout.tile_px;
+    const tile = engine_shaders_layout.tile_px;
     return .{ princess[0] + tile / 2, princess[1] + tile * 3 / 2 };
 }
 
@@ -32,14 +33,14 @@ pub fn step(scene: Scene, princess: *Onlooker) void {
     const spot = middle();
     const pan = sfx.pan_of(spot[0] - scene.player.feet_middle()[0]);
     if (now.flinch == Onlooker.flinch_ticks) {
-        scene.put(.princess_gasp, engine.Mixer.full, pan, 0);
+        scene.put(.princess_gasp, EngineAudioMixer.full, pan, 0);
     }
 
     const steps_back = was.back == 0 and now.back > 0;
     const back_home = was.back > 0 and now.back == 0;
     if (steps_back) {
-        scene.put(.princess_swish, engine.Mixer.full, pan, 0);
-        scene.put(.princess_step, engine.Mixer.full, pan, 0);
+        scene.put(.princess_swish, EngineAudioMixer.full, pan, 0);
+        scene.put(.princess_step, EngineAudioMixer.full, pan, 0);
     }
-    if (back_home) scene.put(.princess_step, engine.Mixer.full, pan, home_pitch);
+    if (back_home) scene.put(.princess_step, EngineAudioMixer.full, pan, home_pitch);
 }

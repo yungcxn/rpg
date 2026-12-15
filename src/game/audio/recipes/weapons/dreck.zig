@@ -1,9 +1,9 @@
 //! chip recipes of Dreck, the never washed knife: short dry cuts, wet stabs, grime in the joints
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 
 // the shiv: a short thin flick, the quickest swing in the game
-pub const dreck_shiv: []const synth.Segment = &.{
+pub const dreck_shiv: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -17,7 +17,7 @@ pub const dreck_shiv: []const synth.Segment = &.{
 };
 
 // the low shiv: the same flick, lower and a hair longer
-pub const dreck_shiv_low: []const synth.Segment = &.{
+pub const dreck_shiv_low: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.035,
@@ -31,7 +31,7 @@ pub const dreck_shiv_low: []const synth.Segment = &.{
 };
 
 // the backhand rip: cloth tearing, a ragged wobble in the noise
-pub const dreck_rip: []const synth.Segment = &.{
+pub const dreck_rip: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.04,
@@ -55,7 +55,7 @@ pub const dreck_rip: []const synth.Segment = &.{
 };
 
 // the twist: driven in with the weight behind it, then a gritty turn of the wrist
-pub const dreck_twist: []const synth.Segment = &.{
+pub const dreck_twist: []const engine_audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.03, .freq = 170, .freq_end = 110, .vol = 0.18, .detune = 20 },
     .{
         .wave = .noise,
@@ -81,7 +81,7 @@ pub const dreck_twist: []const synth.Segment = &.{
 };
 
 // the smear: the edge dragged slow, a long scrape that thins out
-pub const dreck_drag: []const synth.Segment = &.{
+pub const dreck_drag: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.08,
@@ -105,7 +105,7 @@ pub const dreck_drag: []const synth.Segment = &.{
 };
 
 // a dirty stab landing: a short thick thud, then a wet give
-pub const dreck_hit: []const synth.Segment = &.{
+pub const dreck_hit: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.015,
@@ -128,7 +128,7 @@ pub const dreck_hit: []const synth.Segment = &.{
 };
 
 // a blow a guard turns: a small pitted blade, a dull short tick
-pub const dreck_clink: []const synth.Segment = &.{
+pub const dreck_clink: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 7500, .vol = 0.12, .soft = 0.55 },
     .{
         .wave = .pulse,
@@ -142,7 +142,7 @@ pub const dreck_clink: []const synth.Segment = &.{
 };
 
 // the gunk takes: a thick clot, a low gloopy blorp sinking into the joint
-pub const gunk_take: []const synth.Segment = &.{
+pub const gunk_take: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.05, .freq = 2000, .vol = 0, .soft = 0.3 },
     .{
         .wave = .triangle,
@@ -159,7 +159,7 @@ pub const gunk_take: []const synth.Segment = &.{
 };
 
 // a gunked attack misfires: the joints seize with a grinding stall, then a crackle of sparks
-pub const gunk_misfire: []const synth.Segment = &.{
+pub const gunk_misfire: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.2,

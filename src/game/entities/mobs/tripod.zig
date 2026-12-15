@@ -4,7 +4,7 @@ const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const recipes = @import("recipes");
 
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
 pub const row = kinds.table.get(.tripod);
@@ -24,7 +24,7 @@ comptime {
 
 pub const seek_swing = 10;
 pub const wander_swing = 17;
-pub const lens_px = std.EnumArray(engine.Strip.Dir, [3]?@Vector(2, f32)).init(.{
+pub const lens_px = std.EnumArray(EngineSheetStrip.Dir, [3]?@Vector(2, f32)).init(.{
     .down = .{ .{ 24, 11 }, .{ 24, 16 }, .{ 24, 9 } },
     .up = .{ null, null, null },
     .right = .{ .{ 31, 8 }, null, .{ 29, 6 } },
@@ -44,7 +44,7 @@ pub fn phase(mobs: *const Mobs, i: usize) ?Phase {
 }
 
 pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
-    const core = lens_px.get(engine.Strip.facing(mobs.face[i]))[0] orelse lens_behind;
+    const core = lens_px.get(EngineSheetStrip.facing(mobs.face[i]))[0] orelse lens_behind;
     return mobs.pos[i] + core;
 }
 
@@ -100,4 +100,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = engine.Slots(Row, types.max);
+pub const Tripods = @import("engine:data/Slots.zig").Slots(Row, types.max);

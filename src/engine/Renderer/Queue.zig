@@ -1,8 +1,8 @@
 //! the graphics and present queues of the device
 
 const c = @import("c_vk_glfw");
-const Base = @import("Base.zig");
-const vk_result = @import("vk_result.zig");
+const Base = @import("engine:Renderer/Base.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
 
 present: c.VkQueue,
 graphics: c.VkQueue,

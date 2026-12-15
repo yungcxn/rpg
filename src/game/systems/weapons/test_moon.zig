@@ -3,7 +3,7 @@
 const EntitiesShots = @import("../../entities/Shots.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Game = @import("../../Game.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const fight_shots = @import("../fight/shots.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -137,7 +137,7 @@ test "moon: a mob stepping into a crescent's wake is slowed" {
 }
 
 test "moon: the crescent leaves from the middle of the swing, past the body, every facing" {
-    for ([_]engine.Strip.Dir{ .right, .left, .down, .up }) |facing| {
+    for ([_]EngineSheetStrip.Dir{ .right, .left, .down, .up }) |facing| {
         var game = Game.init_plain();
         game.solid = @splat(false);
         game.progress.gone = .full;

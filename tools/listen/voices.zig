@@ -1,11 +1,14 @@
 //! the voices as clips for zig build listen, with typing timings for review pages
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
-const read_ticks = engine.layout.ticks_per_second / 2;
+const read_ticks = engine_shaders_layout.ticks_per_second / 2;
 const max_pages = 8;
 
 const Demo = struct { name: []const u8, said: []const *const sim.dialogue.Speech };
@@ -56,7 +59,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
     }
 }
 
-const Result = struct { lufs: f32, voice_lufs: f32, sound: engine.Meter.Stretch };
+const Result = struct { lufs: f32, voice_lufs: f32, sound: EngineDevMeter.Stretch };
 
 const Page = struct { from: u64 = 0, to: u64 = 0, at: [256]u64 = @splat(0) };
 
@@ -74,14 +77,15 @@ fn play(
     const pr = sim.overworld.baked.princess;
     game.player.pos = .{ pr[0] - 13, pr[1] };
     game.player.dir = .right;
-    var mixer: engine.Mixer = .init(sim.audio_tables.all);
-    var alone: engine.Mixer = .init(sim.audio_tables.no_beds);
-    var meter: engine.Meter = .init(engine.synth.rate, engine.Mixer.channels);
-    var loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
-    var voice_loud: engine.Meter.Loudness = .init(engine.synth.rate, engine.Mixer.channels);
+    var mixer: EngineAudioMixer = .init(sim.audio_tables.all);
+    var alone: EngineAudioMixer = .init(sim.audio_tables.no_beds);
+    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var voice_loud: EngineDevMeter.Loudness =
+        .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var pages: [max_pages]Page = @splat(.{});
-    var pcm: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
-    var solo: [engine.Mixer.tick_frames_most * engine.Mixer.channels]i16 = undefined;
+    var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
+    var solo: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
     var talk: ?sim.Talk = null;
     var tick: u64 = 0;
     var idle: u32 = 0;
@@ -107,8 +111,8 @@ fn play(
             }
         } else {
             gap += 1;
-            const wait: u32 = if (next == 0) engine.layout.ticks_per_second else read_ticks;
-            if (next == said.len and gap >= engine.layout.ticks_per_second) break;
+            const wait: u32 = if (next == 0) engine_shaders_layout.ticks_per_second else read_ticks;
+            if (next == said.len and gap >= engine_shaders_layout.ticks_per_second) break;
             if (next < said.len and gap >= wait) {
                 talk = .{ .said = .{ .sign = .east_road } };
                 game.sounds.insert(.page);
@@ -125,12 +129,12 @@ fn play(
             const fired = &game.sounds;
             alone.play(@backingInt(s), fired.of(s).?.gain, fired.of(s).?.pan, fired.of(s).?.pitch);
         }
-        const frames = engine.Mixer.tick_frames(game.tick);
-        const out = pcm[0 .. frames * engine.Mixer.channels];
+        const frames = EngineAudioMixer.tick_frames(game.tick);
+        const out = pcm[0 .. frames * EngineAudioMixer.channels];
         mixer.mix(out);
         meter.add(out);
         loud.add(out);
-        const just_voice = solo[0 .. frames * engine.Mixer.channels];
+        const just_voice = solo[0 .. frames * EngineAudioMixer.channels];
         alone.mix(just_voice);
         voice_loud.add(just_voice);
         try pcm_out.writeAll(std.mem.sliceAsBytes(out));
@@ -148,7 +152,7 @@ fn json(
     said: []const *const sim.dialogue.Speech,
     pages: *const [max_pages]Page,
 ) !void {
-    try writer.print("{{\"tps\":{d},\"pages\":[", .{engine.layout.ticks_per_second});
+    try writer.print("{{\"tps\":{d},\"pages\":[", .{engine_shaders_layout.ticks_per_second});
     var k: usize = 0;
     for (said) |sp| for (sp.pages) |page| {
         const p = pages[k];

@@ -2,7 +2,8 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 pub const Error = error{
     FeetInSolid,
@@ -35,7 +36,10 @@ fn finite_xy(point: [2]f32) Error!void {
 }
 
 fn map_px() [2]f32 {
-    return .{ sim.grid.w * engine.layout.tile_px, sim.grid.h * engine.layout.tile_px };
+    return .{
+        sim.grid.w * engine_shaders_layout.tile_px,
+        sim.grid.h * engine_shaders_layout.tile_px,
+    };
 }
 
 pub fn on_map(game: *const sim.Game) Error!void {
@@ -105,7 +109,7 @@ pub fn mobs(game: *const sim.Game) Error!void {
 }
 
 pub fn lights(game: *const sim.Game) Error!void {
-    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    var buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
     const view = [2]f32{ 320, 180 };
     const focus = sim.view_camera.focus(&game.player, .{});
     const cam = [2]f32{ focus[0] - view[0] / 2, focus[1] - view[1] / 2 };
@@ -118,7 +122,7 @@ pub fn lights(game: *const sim.Game) Error!void {
 }
 
 pub fn sounds(game: *const sim.Game) Error!void {
-    if (game.sounds.count() > engine.Mixer.voices) return error.TooManySounds;
+    if (game.sounds.count() > EngineAudioMixer.voices) return error.TooManySounds;
 }
 
 test "a fresh game holds every invariant" {
@@ -139,7 +143,7 @@ test "a mob pushed into a wall is caught" {
             break;
         }
     }
-    const tile: f32 = engine.layout.tile_px;
+    const tile: f32 = engine_shaders_layout.tile_px;
     const at = [2]f32{
         @as(f32, @floatFromInt(wall % sim.grid.w)) * tile,
         @as(f32, @floatFromInt(wall / sim.grid.w)) * tile,

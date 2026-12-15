@@ -272,7 +272,7 @@ fn tool_test_root(
 }
 
 // zig test runs a tool alone unless a zig build step makes it: px.zig with px/, or a tool that
-// imports a build module by name (meter); zig build install test-quick tests those
+// imports a build module by name (engine:dev/Meter.zig); zig build install test-quick tests those
 fn standalone(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, path: []const u8) bool {
     if (std.mem.startsWith(u8, path, "agent/tools/px")) return false;
     const src = root.readFileAlloc(io, path, gpa, .unlimited) catch return false;
@@ -284,7 +284,8 @@ fn standalone(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, path: []cons
         while (std.mem.indexOf(u8, rest, import)) |at| {
             rest = rest[at + import.len ..];
             const name = rest[0 .. std.mem.indexOfScalar(u8, rest, '"') orelse return false];
-            const file = std.mem.endsWith(u8, name, ".zig");
+            const module = std.mem.startsWith(u8, name, "engine:");
+            const file = !module and std.mem.endsWith(u8, name, ".zig");
             if (!file and !std.mem.eql(u8, name, "std") and !std.mem.eql(u8, name, "builtin"))
                 return false;
         }

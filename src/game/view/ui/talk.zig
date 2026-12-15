@@ -6,12 +6,13 @@ const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const windows = @import("windows.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
 pub fn talk_box(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     talk_now: ?Talk,
     window: *const motion.Window,
     tick: u32,
@@ -28,7 +29,7 @@ pub fn talk_box(
 pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
 
 pub fn box(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     window: *const motion.Window,
     tick: u32,
     view: [2]f32,
@@ -74,9 +75,9 @@ pub fn box(
     return n;
 }
 
-pub fn arrow(out: []engine.layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
+pub fn arrow(out: []engine_shaders_layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
     const x = at.x + @as(f32, @floatFromInt(width)) - plate.inset - arrow_dx;
     const y = at.y + @as(f32, windows.talk_size.h) - plate.inset + @as(f32, @floatFromInt(dip));
-    out[0] = engine.cell.hud(x, y, art_hud.next_arrow);
+    out[0] = engine_sheet_cell.hud(x, y, art_hud.next_arrow);
     return 1;
 }

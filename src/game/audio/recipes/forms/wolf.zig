@@ -1,9 +1,9 @@
 //! chip recipes of the wolf: claws, howl, morph, paws and roar
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
 
-pub const claw: []const synth.Segment = &.{
+pub const claw: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -15,14 +15,14 @@ pub const claw: []const synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.06, .freq = 11000, .freq_end = 3000, .vol = 0.16, .soft = 0.5 },
 };
-pub const rake: []const synth.Segment = &.{
+pub const rake: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 9000, .vol = 0.16, .soft = 0.7 },
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1500, .vol = 0.08 },
     .{ .wave = .noise, .dur = 0.025, .freq = 8000, .vol = 0.12, .soft = 0.7 },
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1350, .vol = 0.06 },
     .{ .wave = .noise, .dur = 0.03, .freq = 7000, .vol = 0.08, .soft = 0.7 },
 };
-pub const howl: []const synth.Segment = &.{
+pub const howl: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.25,
@@ -50,7 +50,7 @@ pub const howl: []const synth.Segment = &.{
     },
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.3, .freq = 470, .freq_end = 300, .vol = 0.1 },
 };
-pub const morph_in: []const synth.Segment = &.{
+pub const morph_in: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.35,
@@ -73,7 +73,7 @@ pub const morph_in: []const synth.Segment = &.{
         .vibrato = 0.08,
     },
 };
-pub const morph_out: []const synth.Segment = &.{
+pub const morph_out: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.4,
@@ -84,7 +84,7 @@ pub const morph_out: []const synth.Segment = &.{
         .attack = 0.04,
     },
 };
-const pad: synth.Segment = .{
+const pad: engine_audio_synth.Segment = .{
     .wave = .triangle,
     .dur = 0.05,
     .freq = 78,
@@ -94,7 +94,7 @@ const pad: synth.Segment = .{
     .attack = 0.002,
 };
 const heavy = 1.45;
-const crack: synth.Segment = .{
+const crack: engine_audio_synth.Segment = .{
     .wave = .noise,
     .dur = 0.008,
     .freq = 2600,
@@ -102,17 +102,20 @@ const crack: synth.Segment = .{
     .soft = 0.7,
     .attack = 0.001,
 };
-fn paw(comptime thump: synth.Segment, comptime over: []const synth.Segment) []const synth.Segment {
+fn paw(
+    comptime thump: engine_audio_synth.Segment,
+    comptime over: []const engine_audio_synth.Segment,
+) []const engine_audio_synth.Segment {
     const front = parts.with(thump, .{ .vol = @min(thump.vol * heavy, 1) });
-    return &([_]synth.Segment{ crack, front } ++ over[0..over.len].*);
+    return &([_]engine_audio_synth.Segment{ crack, front } ++ over[0..over.len].*);
 }
-fn silent(comptime dur: f32) synth.Segment {
+fn silent(comptime dur: f32) engine_audio_synth.Segment {
     return .{ .wave = .noise, .dur = dur, .freq = 1000, .vol = 0 };
 }
-fn click(comptime hz: f32, comptime vol: f32) synth.Segment {
+fn click(comptime hz: f32, comptime vol: f32) engine_audio_synth.Segment {
     return .{ .wave = .noise, .dur = 0.006, .freq = hz, .vol = vol, .soft = 0.8, .attack = 0.001 };
 }
-const brush: synth.Segment = .{
+const brush: engine_audio_synth.Segment = .{
     .wave = .noise,
     .dur = 0.03,
     .freq = 3000,
@@ -141,14 +144,14 @@ pub const wolf_paw_wood = paw(parts.with(pad, .{ .freq = 190, .freq_end = 130, .
 pub const wolf_paw_wet = paw(parts.with(pad, .{ .vol = 0.08 }), &.{
     .{ .wave = .noise, .dur = 0.04, .freq = 1400, .freq_end = 900, .vol = 0.054, .soft = 0.3 },
 });
-const scuff: synth.Segment = .{
+const scuff: engine_audio_synth.Segment = .{
     .wave = .noise,
     .dur = 0.025,
     .freq = 3500,
     .vol = 0.3,
     .soft = 0.5,
 };
-pub const wolf_scrabble: []const synth.Segment = &.{
+pub const wolf_scrabble: []const engine_audio_synth.Segment = &.{
     click(8000, 0.1),
     scuff,
     silent(0.02),
@@ -157,7 +160,7 @@ pub const wolf_scrabble: []const synth.Segment = &.{
     parts.with(scuff, .{ .freq = 2800, .vol = 0.15 }),
 };
 const roar_mouth = [2]f32{ 280, 750 };
-const roar_burst: synth.Segment = .{
+const roar_burst: engine_audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.2,
     .dur = 0.07,
@@ -172,7 +175,7 @@ const roar_burst: synth.Segment = .{
     .chest = 0.35,
     .attack = 0.008,
 };
-const roar_body: synth.Segment = .{
+const roar_body: engine_audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.2,
     .dur = 0.32,
@@ -188,7 +191,7 @@ const roar_body: synth.Segment = .{
     .formant_q = 3.5,
     .chest = 0.35,
 };
-const roar_close: synth.Segment = .{
+const roar_close: engine_audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.2,
     .dur = 0.21,
@@ -204,14 +207,15 @@ const roar_close: synth.Segment = .{
     .formant_q = 3.5,
     .chest = 0.3,
 };
-pub const wolf_roar: []const synth.Segment = &([_]synth.Segment{roar_burst} ++ parts.tremolo(
-    roar_body,
-    41,
-    0.42,
-) ++
-    parts.tremolo(roar_close, 33, 0.38));
+pub const wolf_roar: []const engine_audio_synth.Segment =
+    &([_]engine_audio_synth.Segment{roar_burst} ++ parts.tremolo(
+        roar_body,
+        41,
+        0.42,
+    ) ++
+        parts.tremolo(roar_close, 33, 0.38));
 
-const growl_build: synth.Segment = .{
+const growl_build: engine_audio_synth.Segment = .{
     .wave = .triangle,
     .dur = 0.2,
     .freq = 92,
@@ -223,7 +227,7 @@ const growl_build: synth.Segment = .{
     .vibrato = 0.02,
     .attack = 0.04,
 };
-pub const wolf_growl: []const synth.Segment = &(parts.tremolo(
+pub const wolf_growl: []const engine_audio_synth.Segment = &(parts.tremolo(
     growl_build,
     19,
     0.6,
@@ -236,7 +240,7 @@ pub const wolf_growl: []const synth.Segment = &(parts.tremolo(
     .detune = 35,
 }, 19, 0.6));
 
-pub const wolf_scrape: []const synth.Segment = &([_]synth.Segment{
+pub const wolf_scrape: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     click(10000, 0.17),
 } ++ parts.tremolo(.{
     .wave = .noise,
@@ -246,7 +250,7 @@ pub const wolf_scrape: []const synth.Segment = &([_]synth.Segment{
     .vol = 0.155,
     .soft = 0.6,
 }, 40, 0.6));
-pub const wolf_rip: []const synth.Segment = &parts.tremolo(.{
+pub const wolf_rip: []const engine_audio_synth.Segment = &parts.tremolo(.{
     .wave = .noise,
     .dur = 0.08,
     .freq = 4000,
@@ -254,7 +258,7 @@ pub const wolf_rip: []const synth.Segment = &parts.tremolo(.{
     .vol_end = 0.053,
     .soft = 0.5,
 }, 25, 0.8);
-pub const wolf_yelp: []const synth.Segment = &.{
+pub const wolf_yelp: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.25,
@@ -268,7 +272,7 @@ pub const wolf_yelp: []const synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.15, .freq = 500, .vol = 0.2, .soft = 0.3 },
 };
-const whine: synth.Segment = .{
+const whine: engine_audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.125,
     .dur = 0.22,
@@ -280,8 +284,8 @@ const whine: synth.Segment = .{
     .soft = 0.45,
     .attack = 0.03,
 };
-pub const wolf_whine: []const synth.Segment = &.{whine};
-const huff: synth.Segment = .{
+pub const wolf_whine: []const engine_audio_synth.Segment = &.{whine};
+const huff: engine_audio_synth.Segment = .{
     .wave = .noise,
     .dur = 0.09,
     .freq = 1600,
@@ -290,13 +294,14 @@ const huff: synth.Segment = .{
     .soft = 0.3,
     .attack = 0.015,
 };
-pub const wolf_pant: []const synth.Segment = &.{ huff, silent(0.06), parts.with(huff, .{
-    .dur = 0.07,
-    .freq = 1300,
-    .freq_end = 1000,
-    .vol = 0.045,
-}) };
-pub const wolf_breath_in: []const synth.Segment = &.{.{
+pub const wolf_pant: []const engine_audio_synth.Segment =
+    &.{ huff, silent(0.06), parts.with(huff, .{
+        .dur = 0.07,
+        .freq = 1300,
+        .freq_end = 1000,
+        .vol = 0.045,
+    }) };
+pub const wolf_breath_in: []const engine_audio_synth.Segment = &.{.{
     .wave = .noise,
     .dur = 0.35,
     .freq = 500,
@@ -305,20 +310,21 @@ pub const wolf_breath_in: []const synth.Segment = &.{.{
     .vol_end = 0.017,
     .soft = 0.18,
 }};
-pub const wolf_breath_out: []const synth.Segment = &.{
+pub const wolf_breath_out: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.45, .freq = 800, .freq_end = 450, .vol = 0.0145, .soft = 0.18 },
 };
-pub const wolf_torn: []const synth.Segment = &([_]synth.Segment{parts.with(whine, .{
-    .dur = 0.18,
-    .freq = 600,
-    .freq_end = 420,
-    .vol = 0.107,
-    .vol_end = 0.064,
-})} ++ parts.tremolo(.{
-    .wave = .noise,
-    .dur = 0.35,
-    .freq = 1500,
-    .freq_end = 500,
-    .vol = 0.118,
-    .soft = 0.35,
-}, 11, 0.6));
+pub const wolf_torn: []const engine_audio_synth.Segment =
+    &([_]engine_audio_synth.Segment{parts.with(whine, .{
+        .dur = 0.18,
+        .freq = 600,
+        .freq_end = 420,
+        .vol = 0.107,
+        .vol_end = 0.064,
+    })} ++ parts.tremolo(.{
+        .wave = .noise,
+        .dur = 0.35,
+        .freq = 1500,
+        .freq_end = 500,
+        .vol = 0.118,
+        .soft = 0.35,
+    }, 11, 0.6));

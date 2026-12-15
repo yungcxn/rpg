@@ -6,7 +6,9 @@ const palette = @import("palette");
 const particles = @import("../../fx/particles.zig");
 const fx_particles_kinds = @import("../../fx/particles/kinds.zig");
 const Sorted = @import("../Sorted.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 // a link every `link_gap` px, by turns a ring seen flat (2 px, light) and one edge on (1 px,
 // dark), each over its ink outline (a plus a px)
@@ -26,7 +28,7 @@ pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
 /// the links of `run` in `look`, at the blade's sort key
 pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
-    var out: [max_sprites]engine.layout.Sprite = undefined;
+    var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
     for (sprites(run, look, &out)) |sprite| sorted.add_keyed(sprite, key);
 }
 
@@ -34,14 +36,14 @@ pub fn add(sorted: *Sorted, run: Run, look: u2, key: f32) void {
 pub fn sprites(
     run: Run,
     look: u2,
-    out: *[max_sprites]engine.layout.Sprite,
-) []const engine.layout.Sprite {
+    out: *[max_sprites]engine_shaders_layout.Sprite,
+) []const engine_shaders_layout.Sprite {
     const bend = [2]f32{
         (run.hand[0] + run.head[0]) / 2,
         (run.hand[1] + run.head[1]) / 2 + 2 * run.sag,
     };
     const along = [2]f32{ run.head[0] - run.hand[0], run.head[1] - run.hand[1] };
-    const len = engine.vecmath.len(along) + run.sag;
+    const len = engine_vecmath.len(along) + run.sag;
     const links: usize = @min(@as(usize, @intFromFloat(len / link_gap)), max_links);
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
@@ -71,10 +73,10 @@ pub fn sprites(
     return out[0..n];
 }
 
-fn dot(at: [2]f32, cell: u32) engine.layout.Sprite {
+fn dot(at: [2]f32, cell: u32) engine_shaders_layout.Sprite {
     const origin = particles.origin;
-    return engine.cell.flat(
-        engine.cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
+    return engine_sheet_cell.flat(
+        engine_sheet_cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
     );
 }
 
@@ -114,14 +116,14 @@ fn pixels(at: [2]f32, shape: fx_particles_kinds.Shape) [2][2]f32 {
 }
 
 test "chain: links run from the hand to the head, outlines first, a hanging run sags" {
-    var out: [max_sprites]engine.layout.Sprite = undefined;
+    var out: [max_sprites]engine_shaders_layout.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
     const origin = particles.origin;
     var lowest: f32 = 0;
     for (taut) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest <= 1);
-    var hung: [max_sprites]engine.layout.Sprite = undefined;
+    var hung: [max_sprites]engine_shaders_layout.Sprite = undefined;
     const sag = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 4 }, 1, &hung);
     lowest = 0;
     for (sag) |sprite| lowest = @max(lowest, sprite.y + origin[1]);

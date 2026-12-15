@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const spv = std.spirv;
-const layout = @import("layout.zig");
-const anim = @import("anim.zig");
-const sun = @import("sun.zig");
-const push = @import("push.zig");
-const sprite = @import("sprite.zig");
+const layout = @import("engine:shaders/layout.zig");
+const anim = @import("engine:shaders/anim.zig");
+const sun = @import("engine:shaders/sun.zig");
+const push = @import("engine:shaders/push.zig");
+const sprite = @import("engine:shaders/sprite.zig");
 
 const sprites = @extern(*addrspace(.uniform) layout.Sprites, .{
     .name = "sprites",

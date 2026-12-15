@@ -1,10 +1,10 @@
 //! chip recipes of A Billion Volt, the thunder scroll: the strike called, the charge full
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
 
 // the strike is called: the air crackles and hums rising toward the beat it comes down
-pub const strike_call: []const synth.Segment = &.{
+pub const strike_call: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -19,7 +19,7 @@ pub const strike_call: []const synth.Segment = &.{
 };
 
 // the charge is full: a quick electric whine up to a bright tick
-pub const thunder_ready: []const synth.Segment = &.{
+pub const thunder_ready: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -35,7 +35,7 @@ pub const thunder_ready: []const synth.Segment = &.{
 // the called strike lands right there: a ripping crack, a slam of a boom, then the thunder rolls
 // away low for a long while, swelling and fading as real thunder does (the user 2026-12-09: "way
 // more exaggerated and a thunder sound")
-pub const lightning_strike: []const synth.Segment = &([_]synth.Segment{
+pub const lightning_strike: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.004,
@@ -64,7 +64,7 @@ pub const lightning_strike: []const synth.Segment = &([_]synth.Segment{
 }, 4, 0.5));
 
 // a forked bolt leaves the hands: a sharp crackle with a buzzing tail
-pub const fork_crackle: []const synth.Segment = &.{
+pub const fork_crackle: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.004, .freq = 14000, .vol = 0.3, .vol_end = 0.26, .attack = 0.0005 },
     .{
         .wave = .pulse,

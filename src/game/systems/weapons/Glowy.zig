@@ -12,7 +12,8 @@ const Player = @import("../../Player.zig");
 const particles = @import("../fx/particles.zig");
 const particle_kinds = @import("../../fx/particles/kinds.zig");
 const recipes = @import("recipes");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Glowy = @This();
 
@@ -131,7 +132,7 @@ pub fn step(self: *Glowy, scene: Scene, blade_box: ?[4]f32) void {
     const home = to / @as(@Vector(2, f32), @splat(left));
     const bend: f32 = if (steer != null) home_bow else 0;
     const bow = (steer orelse home) * @as(@Vector(2, f32), @splat(bend));
-    shots.dir[i] = engine.vecmath.unit_or(home + bow, home);
+    shots.dir[i] = engine_vecmath.unit_or(home + bow, home);
 }
 
 // what the swinging blade sheds each tick it is out, by blade level (the user 2026-12-14: "the
@@ -171,7 +172,7 @@ fn shed(scene: Scene, box: [4]f32) void {
             box[1] + parts.range(0, box[3]),
         };
         // a point behind the body is mirrored in front of it: the blade sweeps the facing's side
-        const any = engine.vecmath.unit_or(in_box - feet, facing);
+        const any = engine_vecmath.unit_or(in_box - feet, facing);
         const behind = @min(any[0] * facing[0] + any[1] * facing[1], 0);
         const out = any - facing * @as(@Vector(2, f32), @splat(2 * behind));
         const along = far * parts.range(edge_share[0], edge_share[1]);
@@ -206,7 +207,7 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
     if (speed < whoosh_from or @floor(self.flown / whoosh_px) == before) return;
 
     const share = std.math.clamp((speed - whoosh_from) / (whoosh_top - whoosh_from), 0, 1);
-    const gain: u8 = @intFromFloat(@round(engine.Mixer.full * (0.45 + 0.55 * share)));
+    const gain: u8 = @intFromFloat(@round(EngineAudioMixer.full * (0.45 + 0.55 * share)));
     const pitch: i8 = @intFromFloat(@round(-40 + 90 * share));
     scene.play_pitched(.glowy_spin, shots.pos[i][0], gain, pitch);
     if (fire(scene, .glowy_spin)) |burning| {
@@ -219,7 +220,7 @@ fn stick(scene: Scene) ?@Vector(2, f32) {
     const x: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .left, .right));
     const y: f32 = @floatFromInt(input_controls.axis(scene.held, .empty, .up, .down));
     if (x == 0 and y == 0) return null;
-    return engine.vecmath.unit_or(.{ x, y }, .{ x, y });
+    return engine_vecmath.unit_or(.{ x, y }, .{ x, y });
 }
 
 // `dir` turned toward `way` by at most `most` radians

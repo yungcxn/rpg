@@ -1,10 +1,10 @@
 //! leaves rustling in the wind: live integer noise grains at a rate the bed's drive sets
 
 const std = @import("std");
-const synth = @import("synth");
-const Rng = @import("../../Rng.zig");
+const synth = @import("engine:audio/synth.zig");
+const Rng = @import("engine:Rng.zig");
 
-const audio_pan = @import("../pan.zig");
+const audio_pan = @import("engine:audio/pan.zig");
 pub const grains = 6;
 // a grain rises over `attack` samples, then falls to 0 at its end (against clicks)
 const attack = 32;
@@ -193,7 +193,7 @@ test "a spike of drive swells the rustle for a moment, then it dies away" {
 }
 
 test "click free and bounded, even with every grain at the band's top" {
-    const Meter = @import("../../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var st: State = .init(5);
     const seconds = 20;
     const pcm = try std.testing.allocator.alloc(i32, seconds * synth.rate * 2);

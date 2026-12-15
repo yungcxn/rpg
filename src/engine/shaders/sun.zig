@@ -1,6 +1,6 @@
 //! sun shadow math shared by the shadow pass, the light pass and cpu tests
 
-const layout = @import("layout.zig");
+const layout = @import("engine:shaders/layout.zig");
 
 const feet_bits = 9;
 const feet_mask = (1 << feet_bits) - 1;

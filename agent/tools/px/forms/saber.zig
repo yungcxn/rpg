@@ -9,7 +9,7 @@ const Rig = @import("Rig.zig");
 const fx = @import("fx.zig");
 const slash = @import("slash.zig");
 const art = @import("art");
-const vecmath = @import("vecmath");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const floor = fx.ground - 1;
 const rad = std.math.pi / 180.0;
@@ -165,7 +165,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
     for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
         (hands[1].y - hands[0].y) * @sin(hands[1].angle * rad);
-    const stab = @abs(vecmath.turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
+    const stab = @abs(engine_vecmath.turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
     const body = [5]usize{ 0, 1, 1, 2, 3 };
     var out: [5]Phase = undefined;
     for (&out, body, 0..) |*p, b, i| {
@@ -173,7 +173,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
         if (i == 2) deg = if (stab)
             @round(hands[1].angle)
         else
-            @round(hands[1].angle + vecmath.turn(hands[1].angle, hands[2].angle) / 2);
+            @round(hands[1].angle + engine_vecmath.turn(hands[1].angle, hands[2].angle) / 2);
         p.* = .{ .hand = .{ @round(hands[b].x), @round(hands[b].y) }, .deg = deg };
     }
     return out;

@@ -85,7 +85,7 @@ pub const Clock = struct {
 };
 
 pub fn overlay(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     game: *const Game,
     look: View,
     cam: [2]f32,
@@ -122,7 +122,10 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     for (world.pickup_pos, 0..) |pos, i| {
         if (!game.progress.taken.isSet(i)) canvas.rect(tile(pos), reach);
     }
-    canvas.rect(tile(.{ world.princess[0], world.princess[1] + engine.layout.tile_px }), reach);
+    canvas.rect(
+        tile(.{ world.princess[0], world.princess[1] + engine_shaders_layout.tile_px }),
+        reach,
+    );
 }
 
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile
@@ -158,10 +161,10 @@ fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
             if (Clouds.density(cell, kind) > Clouds.density(cell, thickest)) thickest = kind;
         }
         const mid = [2]f32{
-            @as(f32, @floatFromInt(tile_index % grid.w)) * engine.layout.tile_px +
-                engine.layout.tile_px / 2,
-            @as(f32, @floatFromInt(tile_index / grid.w)) * engine.layout.tile_px +
-                engine.layout.tile_px / 2,
+            @as(f32, @floatFromInt(tile_index % grid.w)) * engine_shaders_layout.tile_px +
+                engine_shaders_layout.tile_px / 2,
+            @as(f32, @floatFromInt(tile_index / grid.w)) * engine_shaders_layout.tile_px +
+                engine_shaders_layout.tile_px / 2,
         };
         const color = cloud_colors.get(thickest);
         const felt = Clouds.density(cell, thickest) >= felt_at.get(thickest);
@@ -311,7 +314,7 @@ fn crab_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void 
     switch (mobs.state[mob]) {
         .roll => {
             const aim = mobs.aim[mob];
-            const len = @max(engine.vecmath.len(aim), 1);
+            const len = @max(engine_vecmath.len(aim), 1);
             const tip = [2]f32{
                 mid[0] + aim[0] / len * 2 * aim_px,
                 mid[1] + aim[1] / len * 2 * aim_px,
@@ -426,7 +429,7 @@ fn beam_kind(
         if (grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
             const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
             canvas.line(feet, at, blocked);
-            const len = @max(engine.vecmath.len(delta), 1);
+            const len = @max(engine_vecmath.len(delta), 1);
             const inside = [2]f32{ at[0] + delta[0] / len, at[1] + delta[1] / len };
             canvas.rect(tile_around(inside), blocked);
         } else canvas.line(feet, target, sees);
@@ -484,7 +487,7 @@ fn corner(canvas: *Canvas, game: *const Game, layer: Layer, clock: Clock) void {
     var awake: usize = 0;
     for (0..game.mobs.n) |i| awake += @intFromBool(game.mobs.alive(i));
     const heard = ear(&game.player);
-    const gust = engine.wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
+    const gust = engine_shaders_wind.blow(game.tick, heard[0], heard[1], game.weather().gusts());
     var rate_buf: [24]u8 = undefined;
     const ms = clock.frame_ms orelse 0;
     const rate: []const u8 = rate: {
@@ -524,14 +527,14 @@ fn ear(player: *const Player) [2]f32 {
 }
 
 fn tile(pos: [2]f32) Box {
-    return .{ pos[0], pos[1], engine.layout.tile_px, engine.layout.tile_px };
+    return .{ pos[0], pos[1], engine_shaders_layout.tile_px, engine_shaders_layout.tile_px };
 }
 
 fn tile_around(pos: [2]f32) Box {
     return tile(
         .{
-            @floor(pos[0] / engine.layout.tile_px) * engine.layout.tile_px,
-            @floor(pos[1] / engine.layout.tile_px) * engine.layout.tile_px,
+            @floor(pos[0] / engine_shaders_layout.tile_px) * engine_shaders_layout.tile_px,
+            @floor(pos[1] / engine_shaders_layout.tile_px) * engine_shaders_layout.tile_px,
         },
     );
 }
@@ -541,14 +544,14 @@ fn moved(box: Box, offset: [2]f32) Box {
 }
 
 const Canvas = struct {
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     n: usize = 0,
     cam: [2]f32,
     view: [2]f32,
 
     fn put(self: *Canvas, x: f32, y: f32, cell: u32) void {
         if (self.n == self.out.len) return;
-        self.out[self.n] = engine.cell.hud(x, y, cell);
+        self.out[self.n] = engine_sheet_cell.hud(x, y, cell);
         self.n += 1;
     }
 
@@ -567,7 +570,7 @@ const Canvas = struct {
     fn run(self: *Canvas, at: [2]f32, len: f32, down: bool, color: palette.Color) void {
         const axis: usize = @intFromBool(down);
         var k: f32 = 0;
-        if (len < engine.layout.tile_px) {
+        if (len < engine_shaders_layout.tile_px) {
             while (k < len) : (k += 1) {
                 var point = at;
                 point[axis] += k;
@@ -577,11 +580,13 @@ const Canvas = struct {
         }
         const long: [2]f32 = if (down) .{
             1,
-            engine.layout.tile_px,
-        } else .{ engine.layout.tile_px, 1 };
-        while (k < len) : (k += engine.layout.tile_px) {
-            const x = at[0] - self.cam[0] + if (down) 0 else @min(k, len - engine.layout.tile_px);
-            const y = at[1] - self.cam[1] + if (down) @min(k, len - engine.layout.tile_px) else 0;
+            engine_shaders_layout.tile_px,
+        } else .{ engine_shaders_layout.tile_px, 1 };
+        while (k < len) : (k += engine_shaders_layout.tile_px) {
+            const x =
+                at[0] - self.cam[0] + if (down) 0 else @min(k, len - engine_shaders_layout.tile_px);
+            const y =
+                at[1] - self.cam[1] + if (down) @min(k, len - engine_shaders_layout.tile_px) else 0;
             if (self.shows(x, y, long[0], long[1])) self.put(x, y, debug_line(color, down));
         }
     }
@@ -619,7 +624,7 @@ const Canvas = struct {
 
     fn line(self: *Canvas, from: [2]f32, to: [2]f32, color: palette.Color) void {
         const delta = [2]f32{ to[0] - from[0], to[1] - from[1] };
-        const n = @max(1, @floor(engine.vecmath.len(delta) / line_gap));
+        const n = @max(1, @floor(engine_vecmath.len(delta) / line_gap));
         var k: f32 = 0;
         while (k <= n) : (k += 1) {
             self.dot(.{
@@ -646,27 +651,27 @@ const Canvas = struct {
         const last = tile_of(.{ self.cam[0] + self.view[0] - 1, self.cam[1] + self.view[1] - 1 });
         for (first[1]..last[1] + 1) |ty| for (first[0]..last[0] + 1) |tx| {
             if (!mask[ty * columns + tx]) continue;
-            const x: f32 = @floatFromInt(tx * engine.layout.tile_px);
-            const y: f32 = @floatFromInt(ty * engine.layout.tile_px);
-            const edge = engine.layout.tile_px - 1;
+            const x: f32 = @floatFromInt(tx * engine_shaders_layout.tile_px);
+            const y: f32 = @floatFromInt(ty * engine_shaders_layout.tile_px);
+            const edge = engine_shaders_layout.tile_px - 1;
             if (ty > 0 and !mask[(ty - 1) * columns + tx]) self.run(
                 .{ x, y },
-                engine.layout.tile_px,
+                engine_shaders_layout.tile_px,
                 false,
                 color,
             );
             if (ty + 1 < grid.h and !mask[(ty + 1) * columns + tx]) {
-                self.run(.{ x, y + edge }, engine.layout.tile_px, false, color);
+                self.run(.{ x, y + edge }, engine_shaders_layout.tile_px, false, color);
             }
             if (tx > 0 and !mask[ty * columns + tx - 1]) self.run(
                 .{ x, y },
-                engine.layout.tile_px,
+                engine_shaders_layout.tile_px,
                 true,
                 color,
             );
             if (tx + 1 < columns and !mask[ty * columns + tx + 1]) self.run(
                 .{ x + edge, y },
-                engine.layout.tile_px,
+                engine_shaders_layout.tile_px,
                 true,
                 color,
             );
@@ -696,7 +701,7 @@ fn tile_of(pos: [2]f32) [2]usize {
     const size = [2]f32{ grid.w, grid.h };
     inline for (0..2) |i| {
         out[i] = @intFromFloat(
-            std.math.clamp(@floor(pos[i] / engine.layout.tile_px), 0, size[i] - 1),
+            std.math.clamp(@floor(pos[i] / engine_shaders_layout.tile_px), 0, size[i] - 1),
         );
     }
     return out;
@@ -705,7 +710,10 @@ fn tile_of(pos: [2]f32) [2]usize {
 const controls = @import("../input/controls.zig");
 const art_font = @import("../art/font.zig");
 const art_sheet = @import("../art/base/sheet.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shaders_wind = @import("engine:shaders/wind.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const mob_kinds = @import("../entities/mobs/kinds.zig");
 const grid = @import("../world/grid.zig");
 const View = @import("../View.zig");
@@ -738,7 +746,7 @@ test "the key turns it on and off, shift cycles the layers only while it is on" 
     try t.expectEqual(@as(?f32, 20 - 10 * ms_follow), clock.frame_ms);
 }
 
-fn covered(list: []const engine.layout.Sprite, color: palette.Color) [64][64]bool {
+fn covered(list: []const engine_shaders_layout.Sprite, color: palette.Color) [64][64]bool {
     var px: [64][64]bool = @splat(@splat(false));
     const origin = particles.origin;
     for (list) |sprite| {
@@ -750,7 +758,7 @@ fn covered(list: []const engine.layout.Sprite, color: palette.Color) [64][64]boo
             const origin_y: i32 = @intFromFloat(origin[1]);
             mark(&px, x + origin_x, y + origin_y);
         } else if (down or sprite.cell == debug_line(color, false)) {
-            for (0..engine.layout.tile_px) |k| {
+            for (0..engine_shaders_layout.tile_px) |k| {
                 const offset: i32 = @intCast(k);
                 if (down) mark(&px, x, y + offset) else mark(&px, x + offset, y);
             }
@@ -765,7 +773,7 @@ fn mark(px: *[64][64]bool, x: i32, y: i32) void {
 }
 
 test "a box's rim covers its edge px and nothing else, every size up to 40 x 40" {
-    var buf: [64]engine.layout.Sprite = undefined;
+    var buf: [64]engine_shaders_layout.Sprite = undefined;
     for (1..41) |width| for (1..41) |height| {
         var canvas: Canvas = .{ .out = &buf, .cam = .{ 0, 0 }, .view = .{ 64, 64 } };
         canvas.rect(.{ 3, 5, @floatFromInt(width), @floatFromInt(height) }, .lime);
@@ -781,7 +789,7 @@ test "a box's rim covers its edge px and nothing else, every size up to 40 x 40"
 }
 
 test "culled to the view: nothing drawn that does not show, a full buffer stops it" {
-    var buf: [8]engine.layout.Sprite = undefined;
+    var buf: [8]engine_shaders_layout.Sprite = undefined;
     var canvas: Canvas = .{ .out = &buf, .cam = .{ 100, 100 }, .view = .{ 64, 64 } };
     canvas.rect(.{ 0, 0, 40, 40 }, .red);
     canvas.circle(.{ 0, 0 }, 30, .red);
@@ -811,7 +819,7 @@ test "drawn every tick in every layer, the overlay changes nothing in the game" 
     hedge.waiting.set(2);
     drawn.runs.hedge.walls.items[0] = hedge;
     var plain = drawn;
-    var buf: [4096]engine.layout.Sprite = undefined;
+    var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var lunges: usize = 0;
     var most: usize = 0;
@@ -832,7 +840,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
     const t = std.testing;
     var game = Game.init();
     game.teleport(21, 23);
-    var buf: [4096]engine.layout.Sprite = undefined;
+    var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     const cam = overworld.camera(view_camera.focus(&game.player, .{}), view);
     const walls = [_]u32{ debug_line(wall, false), debug_line(wall, true) };
@@ -841,7 +849,7 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
         const list = buf[0..overlay(&buf, &game, .{}, cam, view, layer, .{})];
         var seen = [2]bool{ false, false };
         for (list) |sprite| {
-            try t.expect(@as(engine.layout.Size, @bitCast(sprite.size)).screen);
+            try t.expect(@as(engine_shaders_layout.Size, @bitCast(sprite.size)).screen);
             seen[0] = seen[0] or std.mem.indexOfScalar(u32, &walls, sprite.cell) != null;
             seen[1] = seen[1] or std.mem.indexOfScalar(u32, &bodies, sprite.cell) != null;
         }
@@ -877,7 +885,7 @@ test "the cost rows fit the narrowest view and use only glyphs the font has" {
 
 test "every kind in every state, burning and charged, draws its view and changes nothing" {
     const t = std.testing;
-    var buf: [4096]engine.layout.Sprite = undefined;
+    var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     for (std.enums.values(mob_types.Kind)) |kind| {
         var game = Game.init_plain();
@@ -900,7 +908,7 @@ test "every kind in every state, burning and charged, draws its view and changes
 
 test "the pigeonhole's V is drawn in its own color while open" {
     const t = std.testing;
-    var buf: [4096]engine.layout.Sprite = undefined;
+    var buf: [4096]engine_shaders_layout.Sprite = undefined;
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
@@ -921,18 +929,19 @@ test "the pigeonhole's V is drawn in its own color while open" {
 // the debug view's line cells: a row of one color a palette entry, flat or down
 fn debug_line(color: palette.Color, down: bool) u32 {
     const first: u8 = if (down) 80 else 64;
-    return engine.cell.at(first + @backingInt(color), 2);
+    return engine_sheet_cell.at(first + @backingInt(color), 2);
 }
 
 test "the debug lines: 16 px of one color along the cell's top or left, the rest clear" {
     for (1..16) |color| for ([_]bool{ false, true }) |down| {
-        const at: engine.layout.Cell = @bitCast(
+        const at: engine_shaders_layout.Cell = @bitCast(
             debug_line(@fromBackingInt(@as(u4, @intCast(color))), down),
         );
-        for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
+        for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
             const on = if (down) x == 0 else y == 0;
-            const tile_x = @as(usize, at.tx) * engine.layout.tile_px;
-            const px = art_sheet.pixel(tile_x + x, @as(usize, at.ty) * engine.layout.tile_px + y);
+            const tile_x = @as(usize, at.tx) * engine_shaders_layout.tile_px;
+            const px =
+                art_sheet.pixel(tile_x + x, @as(usize, at.ty) * engine_shaders_layout.tile_px + y);
             try std.testing.expectEqual(if (on) color else 0, px);
         };
     };

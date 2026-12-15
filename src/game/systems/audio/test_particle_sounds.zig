@@ -1,7 +1,7 @@
 //! tests: particles touching down are heard by group, placed and thinned
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_particles = @import("engine:particles.zig");
 const particles = @import("../../fx/particles.zig");
 const kinds = @import("../../fx/particles/kinds.zig");
 const sfx = @import("../../audio/sfx.zig");
@@ -12,8 +12,8 @@ const particle_sounds = @import("particle_sounds.zig");
 fn touch(game: *const Game, kind: kinds.Id, dx: f32) particles.Pool.Touch {
     const feet = game.player.feet_middle();
     return .{
-        .x = @intFromFloat((feet[0] + dx) * engine.particles.pos_one),
-        .y = @intFromFloat(feet[1] * engine.particles.pos_one),
+        .x = @intFromFloat((feet[0] + dx) * engine_particles.pos_one),
+        .y = @intFromFloat(feet[1] * engine_particles.pos_one),
         .kind = kind,
     };
 }

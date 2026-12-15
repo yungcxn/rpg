@@ -4,7 +4,10 @@ const std = @import("std");
 const Game = @import("../../Game.zig");
 const Sorted = @import("../Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_hash = @import("engine:shaders/hash.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
 const Shots = @import("../../entities/Shots.zig");
 const Glowy = @import("../../systems/weapons/Glowy.zig");
@@ -51,11 +54,11 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
         };
         const center = shots.pos[i];
         const at = [2]f32{
-            center[0] - engine.layout.tile_px / 2,
-            center[1] - engine.layout.tile_px / 2 - arc,
+            center[0] - engine_shaders_layout.tile_px / 2,
+            center[1] - engine_shaders_layout.tile_px / 2 - arc,
         };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
-        sorted.add_keyed(engine.cell.sprite(at[0], at[1], frame, 1, 1), center[1] + spec.up);
+        sorted.add_keyed(engine_sheet_cell.sprite(at[0], at[1], frame, 1, 1), center[1] + spec.up);
     }
 }
 
@@ -67,14 +70,26 @@ pub fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
     const level = @abs(dir[0]) >= @abs(dir[1]);
     const crescent = art_fx.moon_crescent;
     const sprite = if (level) level: {
-        var cell: engine.layout.Cell = @bitCast(crescent.right);
+        var cell: engine_shaders_layout.Cell = @bitCast(crescent.right);
         cell.flip = dir[0] < 0;
-        const x = at[0] - engine.layout.tile_px / 2;
-        break :level engine.cell.sprite(x, at[1] - engine.layout.tile_px, @bitCast(cell), 1, 2);
+        const x = at[0] - engine_shaders_layout.tile_px / 2;
+        break :level engine_sheet_cell.sprite(
+            x,
+            at[1] - engine_shaders_layout.tile_px,
+            @bitCast(cell),
+            1,
+            2,
+        );
     } else upright: {
         const cell = if (dir[1] > 0) crescent.down else crescent.up;
-        const x = at[0] - engine.layout.tile_px;
-        break :upright engine.cell.sprite(x, at[1] - engine.layout.tile_px / 2, cell, 2, 1);
+        const x = at[0] - engine_shaders_layout.tile_px;
+        break :upright engine_sheet_cell.sprite(
+            x,
+            at[1] - engine_shaders_layout.tile_px / 2,
+            cell,
+            2,
+            1,
+        );
     };
     sorted.add_keyed(sprite, at[1] + up);
 }
@@ -94,7 +109,7 @@ fn add_thrown(
     const turn = @as(u32, @intFromFloat(glowy.flown / turn_px)) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
 
-    const facings = [_]engine.Strip.Dir{ .right, .down, .up };
+    const facings = [_]EngineSheetStrip.Dir{ .right, .down, .up };
     const per_facing: u32 = thrown_turns / facings.len;
     const look = skilltree.blade_gain(.glowy);
     const sword = art_player.sword;
@@ -107,7 +122,7 @@ fn add_thrown(
     const box = [2]f32{ @floatFromInt(frame.at[0]), @floatFromInt(frame.at[1]) };
     const x = at[0] - thrown_middle - @as(f32, @floatFromInt(room.left)) + box[0];
     const y = at[1] - thrown_middle - @as(f32, @floatFromInt(room.up)) + box[1];
-    const sprite = engine.cell.sprite(@round(x), @round(y), frame.cell, frame.w, frame.h);
+    const sprite = engine_sheet_cell.sprite(@round(x), @round(y), frame.cell, frame.w, frame.h);
     sorted.add_keyed(sprite, at[1] + spec.up);
 }
 
@@ -127,7 +142,7 @@ pub fn add_cloud(sorted: *Sorted, shots: *const Shots, i: usize) void {
     const puffs: usize = if (wake) wake_specks else mist_puffs;
     const sizes: usize = if (wake) 2 else 3;
     const spot: u32 = @bitCast(shots.pos[i][0] + shots.pos[i][1]);
-    const seed: u32 = if (wake) engine.hash.lowbias32(spot) else 0;
+    const seed: u32 = if (wake) engine_shaders_hash.lowbias32(spot) else 0;
     const dir = shots.dir[i];
     const count: f32 = @floatFromInt(puffs);
     for (0..puffs) |puff| {
@@ -143,8 +158,8 @@ pub fn add_cloud(sorted: *Sorted, shots: *const Shots, i: usize) void {
         const y = y_on_box - dir[1] * trail + age * mist_sink;
         const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
         const cell = art_fx.moon_mist[stage][(puff + seed) % sizes];
-        const half = engine.layout.tile_px / 2;
-        sorted.add_keyed(engine.cell.sprite(x - half, y - half, cell, 1, 1), y + spec.up);
+        const half = engine_shaders_layout.tile_px / 2;
+        sorted.add_keyed(engine_sheet_cell.sprite(x - half, y - half, cell, 1, 1), y + spec.up);
     }
 }
 
@@ -154,14 +169,14 @@ pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
     const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
     const center = ring.at;
     const at = [2]f32{
-        center[0] - 1.5 * engine.layout.tile_px,
-        center[1] - 1.5 * engine.layout.tile_px - nova_lift,
+        center[0] - 1.5 * engine_shaders_layout.tile_px,
+        center[1] - 1.5 * engine_shaders_layout.tile_px - nova_lift,
     };
     const nova_frames = if (ring.kind == .howl) art_fx.howl else art_fx.nova;
-    var cell: engine.layout.Cell = @bitCast(nova_frames[frame]);
+    var cell: engine_shaders_layout.Cell = @bitCast(nova_frames[frame]);
     if (ring.kind == .fire) cell.tint = @backingInt(palette.Tint.burn);
-    const sprite = engine.cell.sprite(at[0], at[1], @bitCast(cell), 3, 3);
-    sorted.add_keyed(engine.cell.flat(sprite), center[1] + engine.layout.tile_px);
+    const sprite = engine_sheet_cell.sprite(at[0], at[1], @bitCast(cell), 3, 3);
+    sorted.add_keyed(engine_sheet_cell.flat(sprite), center[1] + engine_shaders_layout.tile_px);
 }
 
 // Back To Ashes' fire circle: a ring of flames standing on the ground round the player, each
@@ -175,8 +190,8 @@ pub fn add_fire_circle(
     if (!circle.on) return;
     for (fire.flames(circle, player.feet_middle()), 0..) |flame, index| {
         const frame = art_fx.flame[(tick / circle_frame_ticks + index) % art_fx.flame.len];
-        const sprite = engine.cell.sprite(
-            @round(flame[0] - engine.layout.tile_px / 2),
+        const sprite = engine_sheet_cell.sprite(
+            @round(flame[0] - engine_shaders_layout.tile_px / 2),
             @round(flame[1] - 14),
             frame,
             1,
@@ -207,8 +222,8 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
         var sorted = buffers.sorted();
         add_shots(&sorted, &game);
         const sprite = sorted.items[0].s;
-        const size: engine.layout.Size = @bitCast(sprite.size);
-        const tile: f32 = engine.layout.tile_px;
+        const size: engine_shaders_layout.Size = @bitCast(sprite.size);
+        const tile: f32 = engine_shaders_layout.tile_px;
         const width: f32 = @floatFromInt(size.w);
         const height: f32 = @floatFromInt(size.h);
         const drawn = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };

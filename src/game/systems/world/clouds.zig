@@ -3,7 +3,9 @@
 const std = @import("std");
 const Clouds = @import("../../world/Clouds.zig");
 const Scene = @import("../Scene.zig");
-const engine = @import("engine");
+const engine_particles = @import("engine:particles.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_shaders_wind = @import("engine:shaders/wind.zig");
 const overworld = @import("../../overworld.zig");
 
 // every body breathes its scent into its tile once a cloud step (the player scent, the
@@ -27,7 +29,7 @@ pub fn step(scene: Scene) void {
     const clouds = scene.clouds;
     const cover = &overworld.baked.cover;
     const player_at = scene.player.feet_middle();
-    const beat = scene.tick % engine.wind.wind_ticks == 0;
+    const beat = scene.tick % engine_shaders_wind.wind_ticks == 0;
     var bodies: Clouds.Bodies = .empty;
     if (Clouds.tile_at(player_at)) |tile| bodies.set(tile);
     const mobs = scene.mobs;
@@ -58,7 +60,7 @@ fn misting(scene: Scene) bool {
 pub fn mist_carry(scene: Scene) f32 {
     if (scene.player.form != .vampire) return 0;
     const feet = scene.player.feet_middle();
-    const blown = engine.particles.blown(scene.tick, feet, scene.weather.gusts());
+    const blown = engine_particles.blown(scene.tick, feet, scene.weather.gusts());
     const most = scene.player.shape().dash * mist_ride_most;
     return std.math.clamp(blown * mist_ride, -most, most);
 }
@@ -79,7 +81,7 @@ fn feel(scene: Scene) void {
 // the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
 pub fn cut(scene: Scene, box: [4]f32) void {
     if (scene.player.fighter() != .hedgecutter) return;
-    const tile: f32 = engine.layout.tile_px;
+    const tile: f32 = engine_shaders_layout.tile_px;
     var cut_any = false;
     var y = @floor(box[1] / tile) * tile;
     while (y < box[1] + box[3]) : (y += tile) {
@@ -100,7 +102,7 @@ pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const rule = mobs.row(i).blast.?;
     const middle = mobs.middle(i);
-    const tile: f32 = engine.layout.tile_px;
+    const tile: f32 = engine_shaders_layout.tile_px;
     var y = @floor((middle[1] - rule.depth) / tile) * tile;
     while (y <= middle[1] + rule.depth) : (y += tile) {
         var x = @floor((middle[0] - rule.depth) / tile) * tile;

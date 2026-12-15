@@ -8,7 +8,8 @@ const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const fight_hp = @import("../../fight/hp.zig");
 
@@ -61,7 +62,7 @@ pub fn step(self: *Knocks, scene: Scene) void {
     var left = self.flying.iterator(.{});
     while (left.next()) |i| {
         const velocity = mobs.aim[i];
-        if (!in_flight(mobs, i) or engine.vecmath.len(velocity) < slam_speed) {
+        if (!in_flight(mobs, i) or engine_vecmath.len(velocity) < slam_speed) {
             self.flying.unset(i);
             continue;
         }
@@ -96,8 +97,8 @@ fn into_mob(mobs: *const Mobs, i: usize) ?usize {
     const next = [4]f32{ body[0] + velocity[0], body[1] + velocity[1], body[2], body[3] };
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        if (engine.vecmath.overlaps(body, mobs.body_of(j))) continue;
-        if (engine.vecmath.overlaps(next, mobs.body_of(j))) return j;
+        if (engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
+        if (engine_vecmath.overlaps(next, mobs.body_of(j))) return j;
     }
     return null;
 }
@@ -113,7 +114,10 @@ fn into_wall(scene: Scene, i: usize) ?@Vector(2, f32) {
             base[axis] += velocity[axis];
             if (grid.Tiles.first_solid_in(scene.solid, base) != null) {
                 var at = middle;
-                at[axis] += std.math.sign(velocity[axis]) * @as(f32, engine.layout.tile_px) / 2;
+                at[axis] += std.math.sign(velocity[axis]) * @as(
+                    f32,
+                    engine_shaders_layout.tile_px,
+                ) / 2;
                 return at;
             }
         }

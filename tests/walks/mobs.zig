@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const sim = @import("sim");
+const EngineTilesBand = @import("engine:tiles/Band.zig");
 const walk_options = @import("walk_options");
 const walks = @import("../walks.zig");
 
@@ -214,7 +215,7 @@ fn mob_target(mobs: *const sim.Mobs, band: f32) [2]f32 {
 fn mob_tick(mobs: sim.Mobs, at: [2]f32, scene: Scene) sim.Mobs {
     var next = mobs;
     const cam = [2]f32{ at[0] - view[0] / 2, at[1] - view[1] / 2 };
-    next.band = sim.Band.of_view(cam, view, sim.mob_types.band_padding_px);
+    next.band = EngineTilesBand.of_view(cam, view, sim.mob_types.band_padding_px);
     next.pos[0] = mob_home;
     switch (scene.place) {
         .inside => {},

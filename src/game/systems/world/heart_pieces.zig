@@ -3,7 +3,7 @@ const Scene = @import("../Scene.zig");
 const interact = @import("interact.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const player_health = @import("../../player/health.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const overworld = @import("../../overworld.zig");
 
 const glints = 8;
@@ -18,8 +18,8 @@ pub fn touch(scene: Scene, skilltree: *Skilltree) void {
         add_heart(skilltree, scene.vitals);
         scene.sounds.insert(.heart_piece);
         const mid = @Vector(2, f32){
-            spot[0] + engine.layout.tile_px / 2,
-            spot[1] + engine.layout.tile_px / 2,
+            spot[0] + engine_shaders_layout.tile_px / 2,
+            spot[1] + engine_shaders_layout.tile_px / 2,
         };
         scene.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
@@ -51,7 +51,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     const before = game.skilltree.heart_pieces;
     game.player.place(spot);
     const at = game.player.feet_middle();
-    const half = engine.layout.tile_px / 2;
+    const half = engine_shaders_layout.tile_px / 2;
     game.player.place(.{ spot[0] + half - (at[0] - spot[0]), spot[1] + half - (at[1] - spot[1]) });
     touch(game.make_scene(), &game.skilltree);
     try std.testing.expect(game.progress.pieces_taken.isSet(0));

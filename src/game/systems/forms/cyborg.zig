@@ -6,7 +6,7 @@ const Scene = @import("../Scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipes = @import("recipes");
 const cyborg = @import("../../fight/forms/cyborg.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 // the arms whose moves are drawn (own body, effect and sound as accepted); the rest stay out
 // of the hand until their art lands, never fighting with a borrowed body
@@ -52,7 +52,7 @@ pub fn hold(scene: Scene) void {
     const level = player.charge_level();
     if (level < 2 or player.arms.charge != cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
-    scene.put(.cyborg_charge, engine.Mixer.full, 0, pitch);
+    scene.put(.cyborg_charge, EngineAudioMixer.full, 0, pitch);
 }
 
 test "every release has its level's own sound, cannon and punch apart" {

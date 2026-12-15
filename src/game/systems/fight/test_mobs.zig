@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const world_overworld_grid = @import("../../world/grid.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
@@ -413,7 +413,7 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     for (0..3) |_| game.statuses.add(carrier, .poison, 60_000, 3);
     game.step(.empty);
     game.mobs.pos[0][0] += 120;
-    const far = engine.layout.tile_px * @as(f32, @floatFromInt(world_overworld_grid.w - 8));
+    const far = engine_shaders_layout.tile_px * @as(f32, @floatFromInt(world_overworld_grid.w - 8));
     game.player.place(.{ far, far / 2 });
     game.step(.empty);
     try t.expect(game.mobs.alive(0));

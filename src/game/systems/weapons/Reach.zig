@@ -11,7 +11,8 @@ const Status = @import("../../entities/Status.zig");
 const player_sounds = @import("../audio/player_sounds.zig");
 const Wellchain = @import("Wellchain.zig");
 const reach = @import("../../fight/weapons/reach.zig");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const recipes = @import("recipes");
 
 const Reach = @This();
@@ -195,14 +196,14 @@ fn heavy_ahead(scene: Scene) bool {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or mobs.row(i).heft == .small) continue;
-        if (engine.vecmath.overlaps(box, mobs.body_of(i))) return true;
+        if (engine_vecmath.overlaps(box, mobs.body_of(i))) return true;
     }
     return false;
 }
 
 // both feet come down together out of the hop, a puff of dust round them
 fn land(scene: Scene) void {
-    player_sounds.step_sound(scene, 0, engine.Mixer.full);
+    player_sounds.step_sound(scene, 0, EngineAudioMixer.full);
     scene.sounds.insert(.reach_land);
     particles.kick_up_ground(
         scene.parts,
@@ -230,7 +231,7 @@ fn rake(self: *Reach, scene: Scene, passed: u32) void {
     const into = passed - 1;
     if (into > 0 and into % reach.rake_round == 0) {
         const round: i8 = @intCast(into / reach.rake_round);
-        scene.sounds.put(.reach_rake, engine.Mixer.full, 0, round * round_pitch);
+        scene.sounds.put(.reach_rake, EngineAudioMixer.full, 0, round * round_pitch);
     }
     const angle = rake_angle(scene, passed);
     const out = @Vector(2, f32){ @cos(angle), @sin(angle) };

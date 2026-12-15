@@ -21,23 +21,22 @@ project:
   it explains itself.
 
 layout (the code says the rest; each .zig opens with one //! line, textlint checks):
-- src/engine/: the reusable base for any 2d top down game (module engine, kb/design/dev.txt
-  engine): Platform.zig (the glfw window, keys, pad, clock), the vulkan Renderer (Renderer/),
-  shaders/ (the gpu code and its layout; hash.zig and dither.zig the u32 hashes and the 4x4
-  bayer cpu and gpu share), perf.zig and frame_stats.zig (the clock and frame numbers it ships),
-  frame.zig and input.zig (what the game hands it, what the platform reports), cull.zig,
-  daylight.zig, vecmath.zig and Rng.zig, particles.zig (the pool's motion over a game's
-  kinds), text.zig (pen, fit and wrap over a game's font), sheet/ (cells, strips), tiles/
-  (grid, band, sight), data/, audio/ (makers/: the live sound makers; the per tick sound set),
-  dump.zig (the state dump by reflection), Host.zig (what an exe hands a game library, its
-  Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only
-  checks; Reload.zig the library swap).
-  Never imports game code (zig rejects imports outside a module root); the math the shaders
-  share with the cpu (wind, sun, normals) stays in shaders/, as a shader's module root is its
-  own folder.
-- src/game/: content and rules via @import("engine"); src/game/sim.zig is the headless
+- src/engine/: the reusable base for any 2d top down game (kb/design/dev.txt engine), a module
+  per file, engine:<path> (tools/engine.zig, kb/design/dev.txt structure): Platform.zig (the glfw
+  window, keys, pad, clock), the vulkan Renderer (Renderer/), shaders/ (the gpu code and its layout;
+  hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
+  frame_stats.zig (the clock and frame numbers it ships), frame.zig and input.zig (what the game
+  hands it, what the platform reports), cull.zig, daylight.zig, vecmath.zig and Rng.zig,
+  particles.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
+  font), sheet/ (cells, strips), tiles/ (grid, band, sight), data/, audio/ (makers/: the live sound
+  makers; the per tick sound set), dump.zig (the state dump by reflection), Host.zig (what an exe
+  hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
+  reach: what only checks; Reload.zig the library swap).
+  Never imports game code (zig rejects a path outside a module); the shaders' spirv builds
+  import engine files as engine:<path> too.
+- src/game/: content and rules via @import("engine:<path>"); src/game/sim.zig is the headless
   part (module sim) the tests and the overworld tool build on. main.zig (the exe: window,
-  renderer, sound, ctl; the game behind engine.Host.Api, from ./librpg.so in a dev build),
+  renderer, sound, ctl; the game behind EngineHost.Api, from ./librpg.so in a dev build),
   lib.zig (the library's entry points), Session.zig (the running game a frame at a time),
   Options.zig (the command line), sim.zig, the Game.zig hub and the x.zig of a top folder
   (Player, View, items, cards, skilltree) stay at the top (a module imports only below its
@@ -79,9 +78,9 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   golden/frames/<name>.bin; ctl --launch --headless replay renders those captures alone against the
   images), perf/ (agent/tools/perf.zig); grades/ the ratchet floors of grades.zig; walks/ every
   exhaustive walk sim reaches (each names every field of what it walks: keyed or left out with the
-  reason, walks.covers). Each test root (src/game, src/engine, tests) fails on a file whose tests
-  none compiles (engine/dev/test_reach.zig: analysis is lazy); the game tests share
-  systems/test_util.zig.
+  reason, walks.covers). Each test root (src/game, tests) fails on a file whose tests none
+  compiles (engine/dev/test_reach.zig: analysis is lazy; each engine file with tests is a root); the
+  game tests share systems/test_util.zig.
 - proofs/: lean 4 models and theorems, Vectors.lean writes tests/vectors/ (verify.txt).
 - goldens: zig build test -Dbless rewrites tests/golden/*.txt; ctl --launch --headless
   --arg --bless @tests/ctl/golden.txt rewrites the images and captures (--arg --capture:

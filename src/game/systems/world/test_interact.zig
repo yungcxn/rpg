@@ -8,7 +8,7 @@ const motion = @import("../../ui/motion.zig");
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
 const test_util = @import("../test_util.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const items = @import("../../items.zig");
 const interactables = @import("../../entities/interactables.zig");
 const Talk = @import("../../ui/dialogue/Talk.zig");
@@ -115,10 +115,10 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
     for ([_]interactables.Interactable{ .sign, .chest, .vending }) |kind| {
         const i = std.mem.indexOfScalar(interactables.Interactable, kinds, kind).?;
         const spot = overworld.baked.interactable_pos[i];
-        const below: f32 = if (kind == .vending) engine.layout.tile_px else 0;
+        const below: f32 = if (kind == .vending) engine_shaders_layout.tile_px else 0;
         const foot_y = spot[1] + below;
         game.talk = null;
-        game.player.place(.{ spot[0], foot_y + engine.layout.tile_px - 24 });
+        game.player.place(.{ spot[0], foot_y + engine_shaders_layout.tile_px - 24 });
         game.player.dir = .up;
         try t.expectEqual(@as(?usize, i), interact.interactable_in_reach(&game.player));
         game.step(.empty);

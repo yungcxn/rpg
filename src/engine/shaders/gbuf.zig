@@ -7,8 +7,8 @@
 // 1/16 art px and the screen point pushed `slack` forward, so a screen pixel lands in its art pixel
 // or the next one, never the one before (float noise between the passes included): `back` moves it
 // back (the scene pass maps the screen pixel to the world like the light pass does)
-const layout = @import("layout.zig");
-const push = @import("push.zig");
+const layout = @import("engine:shaders/layout.zig");
+const push = @import("engine:shaders/push.zig");
 
 pub const Bits = packed struct(u16) {
     index: u4 = 0,

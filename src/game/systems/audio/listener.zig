@@ -6,14 +6,14 @@ const overworld = @import("../../overworld.zig");
 const sfx = @import("../../audio/sfx.zig");
 const mob_turn = @import("../fight/mob_turn.zig");
 const AudioHush = @import("../../audio/Hush.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 const grid = @import("../../world/grid.zig");
 const listener = @import("listener.zig");
 
 pub fn scared(hush: *const AudioHush, at: @Vector(2, f32)) bool {
     const blast = mob_turn.banger_blast;
     return hush.age < blast.hush_ticks and
-        engine.vecmath.near(at, hush.at, blast.hush_px);
+        engine_vecmath.near(at, hush.at, blast.hush_px);
 }
 
 pub fn nearest(points: []const [2]f32, from: @Vector(2, f32)) ?@Vector(2, f32) {

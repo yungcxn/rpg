@@ -1,7 +1,7 @@
 //! the soft limiter on the master bus: untouched below the ceiling, a tanh knee above
 
 const std = @import("std");
-const synth = @import("synth");
+const synth = @import("engine:audio/synth.zig");
 
 const Limiter = @This();
 

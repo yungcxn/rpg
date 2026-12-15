@@ -4,20 +4,22 @@
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
 const Mobs = @import("../../entities/Mobs.zig");
-const half_tile = engine.layout.tile_px / 2;
+const half_tile = engine_shaders_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const hits = @import("../fight/hits.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_tiles_grid = @import("engine:tiles/grid.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const grid = @import("../../world/grid.zig");
 
 const Hedge = @This();
 
 pub const max = 4;
 pub const tiles = 3;
-pub const ticks = 5 * engine.layout.ticks_per_second;
+pub const ticks = 5 * engine_shaders_layout.ticks_per_second;
 // the look by age: two rise frames, the bramble, then it dries, sags and leaves stubs
 pub const rise_frame = 4;
 const dry_from = ticks - 60;
@@ -50,7 +52,7 @@ pub const Wall = struct {
     }
 };
 
-walls: engine.Pool(Wall, max) = .{},
+walls: @import("engine:data/Pool.zig").Pool(Wall, max) = .{},
 
 pub fn holding(self: *const Hedge) bool {
     for (self.walls.items) |wall| if (wall.holds()) return true;
@@ -82,7 +84,7 @@ pub fn fenced(
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(self: *Hedge, scene: Scene, box: [4]f32) void {
     const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
-    const center = [2]i32{ engine.grid.tile_of(mid[0]), engine.grid.tile_of(mid[1]) };
+    const center = [2]i32{ engine_tiles_grid.tile_of(mid[0]), engine_tiles_grid.tile_of(mid[1]) };
     const across: [2]i32 = switch (scene.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
@@ -135,7 +137,7 @@ fn rise_clear(scene: Scene, wall: *Wall) void {
 fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
     var found = false;
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !engine.vecmath.overlaps(box, scene.mobs.base_of(i))) continue;
+        if (!scene.mobs.alive(i) or !engine_vecmath.overlaps(box, scene.mobs.base_of(i))) continue;
         found = true;
         if (wall.snagged.isSet(i)) continue;
         wall.snagged.set(i);
@@ -177,13 +179,13 @@ pub fn cell(wall: Wall, k: usize) u32 {
         if (wall.age < stubs_from) break :look art_props.things.hedge_sag;
         break :look art_props.things.hedge_stubs;
     };
-    var out: engine.layout.Cell = @bitCast(look);
+    var out: engine_shaders_layout.Cell = @bitCast(look);
     out.flip = k == tiles / 2;
     return @bitCast(out);
 }
 
 pub fn tile_box(at: [2]u8) [4]f32 {
-    const px: f32 = engine.layout.tile_px;
+    const px: f32 = engine_shaders_layout.tile_px;
     return .{ @as(f32, @floatFromInt(at[0])) * px, @as(f32, @floatFromInt(at[1])) * px, px, px };
 }
 

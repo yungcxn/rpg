@@ -1,7 +1,12 @@
 //! tests: live calls by day and night, water, crickets and the relics' ping and creak
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const EngineDevMeter = @import("engine:dev/Meter.zig");
+const EngineRng = @import("engine:Rng.zig");
+const engine_audio_makers_call = @import("engine:audio/makers/call.zig");
+const engine_audio_synth = @import("engine:audio/synth.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const calls = @import("calls.zig");
 const call_ids = @import("call_ids.zig");
 const tables = @import("../tables.zig");
@@ -14,7 +19,7 @@ const Heard = @import("Heard.zig");
 
 test "birds by day, the night's callers and crickets at night, water only near water" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.layout.ticks_per_second;
+    const ten = 10 * 60 * engine_shaders_layout.ticks_per_second;
     const noon = probe.called(0, ten, .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } });
     try t.expect(probe.total(noon, &probe.day_birds) >= 5);
     try t.expectEqual(@as(u32, 0), probe.total(noon, &probe.night_calls));
@@ -23,7 +28,11 @@ test "birds by day, the night's callers and crickets at night, water only near w
     const dark: Where = .{ .tick = 0, .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } };
     const night = probe.called(0, ten, dark);
     try t.expectEqual(@as(u32, 0), probe.total(night, &probe.day_birds));
-    try t.expect(probe.heard(0, 60 * engine.layout.ticks_per_second, dark).get(.water) >= 10);
+    try t.expect(probe.heard(
+        0,
+        60 * engine_shaders_layout.ticks_per_second,
+        dark,
+    ).get(.water) >= 10);
     for (beds.crickets) |c| try t.expect(probe.bed_gain(ambience.sounds(dark), c) > 0);
     var day = dark;
     day.hour = 12;
@@ -32,7 +41,7 @@ test "birds by day, the night's callers and crickets at night, water only near w
 
 test "species by place: lark over the field, wren in the forest, reed bird at the pond" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.layout.ticks_per_second;
+    const ten = 10 * 60 * engine_shaders_layout.ticks_per_second;
     const field = probe.called(0, ten, .{ .tick = 0, .hour = 9, .at = .{ 0, 0 } });
     try t.expect(
         field[probe.index_of(&calls.lark)] >= 3 and field[probe.index_of(&calls.yellowhammer)] >= 2,
@@ -42,7 +51,7 @@ test "species by place: lark over the field, wren in the forest, reed bird at th
         field[probe.index_of(&calls.wren)] + field[probe.index_of(&calls.coot)],
     );
     const woods = probe.called(0, ten, probe.at_hour(9, probe.near_to(.forest, 0)));
-    const forest_birds = [_]*const engine.call.Call{
+    const forest_birds = [_]*const engine_audio_makers_call.Call{
         &calls.wren, &calls.chaffinch, &calls.great_tit, &calls.blackbird, &calls.pigeon,
     };
     for (forest_birds) |b| try t.expect(woods[probe.index_of(b)] >= 2);
@@ -60,7 +69,7 @@ test "species by place: lark over the field, wren in the forest, reed bird at th
 
 test "a dawn chorus, a midday lull" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.layout.ticks_per_second;
+    const ten = 10 * 60 * engine_shaders_layout.ticks_per_second;
     const at = struct {
         fn birds(hour: f32) u32 {
             const where = probe.at_hour(hour, probe.near_to(.forest, 3));
@@ -89,7 +98,7 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
     var gaps: u32 = 0;
     var answered: u32 = 0;
     var moment = where;
-    for (0..60 * 60 * engine.layout.ticks_per_second) |i| {
+    for (0..60 * 60 * engine_shaders_layout.ticks_per_second) |i| {
         moment.tick = @intCast(i);
         for (ambience.sounds(moment).calls.slice()) |played| {
             if (played.call != call_ids.id(&calls.wren)) continue;
@@ -112,7 +121,7 @@ test "callers start at random ticks: gaps short and long (poisson), some answere
 
 test "the night: owl pairs and steps by the forest, a nightjar over the field, a far fox" {
     const t = std.testing;
-    const half_hour = 30 * 60 * engine.layout.ticks_per_second;
+    const half_hour = 30 * 60 * engine_shaders_layout.ticks_per_second;
     const woods = probe.called(0, half_hour, .{
         .tick = 0,
         .hour = 23,
@@ -161,7 +170,7 @@ test "one shots wander a little in pitch and loudness" {
     defer pitches.deinit(t.allocator);
     var gains = std.AutoHashMapUnmanaged(u8, void).empty;
     defer gains.deinit(t.allocator);
-    for (0..5 * 60 * engine.layout.ticks_per_second) |i| {
+    for (0..5 * 60 * engine_shaders_layout.ticks_per_second) |i| {
         const heard = ambience.sounds(
             .{ .tick = @intCast(i), .hour = 23, .water = .{ 0, 0 }, .at = .{ 0, 0 } },
         );
@@ -201,7 +210,7 @@ test "cicadas sing in choruses by day, never as a drone, the higurashi at dusk" 
 
 test "cicada calls never overlap each other" {
     var last: ?u32 = null;
-    for (0..20 * 60 * engine.layout.ticks_per_second) |i| {
+    for (0..20 * 60 * engine_shaders_layout.ticks_per_second) |i| {
         const tick: u32 = @intCast(i);
         if (ambience.cicada(tick, 12) == null) continue;
         if (last) |l| try std.testing.expect(tick - l >= ambience.call_gap_ticks);
@@ -210,10 +219,14 @@ test "cicada calls never overlap each other" {
 }
 
 test "a cicada call ends before the next one of its chorus starts" {
-    for ([_]*const engine.call.Call{ &calls.cicada, &calls.cicada_abura, &calls.higurashi }) |c| {
+    for ([_]*const engine_audio_makers_call.Call{
+        &calls.cicada,
+        &calls.cicada_abura,
+        &calls.higurashi,
+    }) |c| {
         var most: u64 = 0;
         for (1..20) |seed| {
-            var voice: engine.call.Voice = .{};
+            var voice: engine_audio_makers_call.Voice = .{};
             voice.start(&call_ids.table, .{
                 .call = call_ids.id(c),
                 .seed = @intCast(seed * 7919),
@@ -230,14 +243,15 @@ test "a cicada call ends before the next one of its chorus starts" {
             most = @max(most, frames);
         }
         try std.testing.expect(
-            most * engine.layout.ticks_per_second < ambience.call_gap_ticks * engine.synth.rate,
+            most * engine_shaders_layout.ticks_per_second < ambience.call_gap_ticks *
+                engine_audio_synth.rate,
         );
     }
 }
 
 test "places: frogs and water louder nearer the pond, woodpecker by day" {
     const t = std.testing;
-    const minutes = 5 * 60 * engine.layout.ticks_per_second;
+    const minutes = 5 * 60 * engine_shaders_layout.ticks_per_second;
     const pond: Where = .{ .tick = 0, .hour = 22, .water = .{ 16, 0 }, .at = .{ 0, 0 } };
     const frogs = probe.called(0, minutes, pond);
     try t.expect(
@@ -273,12 +287,12 @@ test "places: frogs and water louder nearer the pond, woodpecker by day" {
 
 test "falloff: full at the source, quieter away, silent at the reach" {
     const t = std.testing;
-    try t.expectEqual(@as(u8, engine.Mixer.full), Heard.falloff(0, 6));
+    try t.expectEqual(@as(u8, EngineAudioMixer.full), Heard.falloff(0, 6));
     try t.expect(
         Heard.falloff(
             2,
             6,
-        ) < engine.Mixer.full and Heard.falloff(2, 6) > Heard.falloff(4, 6),
+        ) < EngineAudioMixer.full and Heard.falloff(2, 6) > Heard.falloff(4, 6),
     );
     try t.expectEqual(@as(u8, 0), Heard.falloff(6, 6));
     try t.expectEqual(@as(u8, 0), Heard.falloff(9, 6));
@@ -288,7 +302,7 @@ test "sounds from a place come from its side, louder nearer" {
     const t = std.testing;
     var left: ?Heard = null;
     var right: ?Heard = null;
-    for (0..10 * 60 * engine.layout.ticks_per_second) |i| {
+    for (0..10 * 60 * engine_shaders_layout.ticks_per_second) |i| {
         const tick: u32 = @intCast(i);
         const far_left: [2]f32 = .{ -60, 0 };
         const from_left = ambience.sounds(
@@ -308,7 +322,7 @@ test "sounds from a place come from its side, louder nearer" {
 
 test "a bang near: the day's birds keep quiet, the other sounds go on" {
     const t = std.testing;
-    const ten = 10 * 60 * engine.layout.ticks_per_second;
+    const ten = 10 * 60 * engine_shaders_layout.ticks_per_second;
     const noon: Where = .{ .tick = 0, .hour = 12, .at = .{ 0, 0 } };
     var scared = noon;
     scared.scared = true;
@@ -320,9 +334,9 @@ test "a bang near: the day's birds keep quiet, the other sounds go on" {
     );
 }
 
-const ten_minutes = 10 * 60 * engine.layout.ticks_per_second;
+const ten_minutes = 10 * 60 * engine_shaders_layout.ticks_per_second;
 
-fn live(s: ambience.RelicSound) *const engine.call.Call {
+fn live(s: ambience.RelicSound) *const engine_audio_makers_call.Call {
     return switch (s) {
         .ping => &calls.relic_ping,
         .creak => &calls.relic_creak,
@@ -417,14 +431,14 @@ const take_seconds = std.enums.EnumArray(ambience.RelicSound, u32).init(.{ .ping
 // the mixer in the place's room, panned as the game scatters them: the old baked clip with its
 // gain and pitch jitter, or the live call
 fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
-    const rate = engine.synth.rate;
-    const channels = engine.Mixer.channels;
+    const rate = engine_audio_synth.rate;
+    const channels = EngineAudioMixer.channels;
     const frames = take_seconds.get(s) * rate;
     const out = try std.testing.allocator.alloc(i16, frames * channels);
     defer std.testing.allocator.free(out);
-    const mixer = try std.testing.allocator.create(engine.Mixer);
+    const mixer = try std.testing.allocator.create(EngineAudioMixer);
     defer std.testing.allocator.destroy(mixer);
-    var loudness: engine.Meter.Loudness = .init(rate, channels);
+    var loudness: EngineDevMeter.Loudness = .init(rate, channels);
     const by: Where = .{
         .tick = 0,
         .hour = 12,
@@ -437,10 +451,10 @@ fn takes_lufs(s: ambience.RelicSound, tiles: u8, is_live: bool) !f32 {
         mixer.* = .init(tables.no_beds);
         mixer.set_room(room);
         var heard: Heard = .{ .tick = tick };
-        const pan = Heard.scatter(engine.Rng.mix(tick, 2));
+        const pan = Heard.scatter(EngineRng.mix(tick, 2));
         if (is_live) {
             const away = ambience.relic_away(s, tiles);
-            heard.call_from(live(s), engine.Rng.hash(tick, 1), pan, away, 0);
+            heard.call_from(live(s), EngineRng.hash(tick, 1), pan, away, 0);
             mixer.play_call(heard.calls.items[0]);
         } else {
             heard.add(
@@ -461,7 +475,7 @@ const near_within_lu = 1.0;
 const farthest_under_lu = 3.0;
 
 test "exhaustive: relics: within 1 lu of the baked sounds near, quieter every tile away" {
-    try @import("engine").exhaustive.optimized_only();
+    try @import("engine:dev/exhaustive.zig").optimized_only();
     const t = std.testing;
     for ([_]ambience.RelicSound{ .ping, .creak }) |s| {
         const old = try takes_lufs(s, 0, false);

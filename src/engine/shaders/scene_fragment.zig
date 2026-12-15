@@ -1,12 +1,12 @@
 //! scene pass fragment shader: the surface data of each art pixel into the gbuf
 
 const std = @import("std");
-const layout = @import("layout.zig");
-const anim = @import("anim.zig");
-const fetch = @import("fetch.zig");
-const gbuf = @import("gbuf.zig");
-const sprite = @import("sprite.zig");
-const push = @import("push.zig");
+const layout = @import("engine:shaders/layout.zig");
+const anim = @import("engine:shaders/anim.zig");
+const fetch = @import("engine:shaders/fetch.zig");
+const gbuf = @import("engine:shaders/gbuf.zig");
+const sprite = @import("engine:shaders/sprite.zig");
+const push = @import("engine:shaders/push.zig");
 
 const map = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "map",

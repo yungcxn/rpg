@@ -12,7 +12,9 @@ const EntitiesProgress = @import("../entities/Progress.zig");
 const art_ground = @import("../art/ground.zig");
 const art_props = @import("../art/props.zig");
 const art_base_sheet = @import("../art/base/sheet.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_tiles_grid = @import("engine:tiles/grid.zig");
 const art_base_stamps = @import("../art/base/stamps.zig");
 
 const Builder = @This();
@@ -31,10 +33,10 @@ const max_hazards = 64;
 pub const Kind = enum(u8) { grass, path, sand };
 
 kind: [world_grid.h][world_grid.w]Kind = @splat(@splat(.grass)),
-over: [world_grid.h][world_grid.w]u32 = @splat(@splat(engine.cell.empty)),
+over: [world_grid.h][world_grid.w]u32 = @splat(@splat(engine_sheet_cell.empty)),
 solid: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 low: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-props: [max_props]engine.layout.Sprite = undefined,
+props: [max_props]engine_shaders_layout.Sprite = undefined,
 n_props: usize = 0,
 placed: [max_placed]types.Placed = undefined,
 n_placed: usize = 0,
@@ -86,7 +88,7 @@ pub fn in_map(x: i32, y: i32) bool {
 // grass with nothing on it, under it or over it
 pub fn bare_grass(self: *const Builder, x: usize, y: usize) bool {
     const open = self.kind[y][x] == .grass and !self.solid[y][x];
-    return open and self.over[y][x] == engine.cell.empty;
+    return open and self.over[y][x] == engine_sheet_cell.empty;
 }
 
 pub fn require_free(self: *Builder, x: i32, y: i32) void {
@@ -109,7 +111,7 @@ pub fn set_solid(self: *Builder, x: i32, y: i32) void {
 // the prop placed last lies flat on the ground
 pub fn flatten_last(self: *Builder) void {
     const placed = &self.props[self.n_props - 1];
-    placed.* = engine.cell.flat(placed.*);
+    placed.* = engine_sheet_cell.flat(placed.*);
 }
 
 pub fn set_low(self: *Builder, x: i32, y: i32) void {
@@ -139,7 +141,7 @@ pub fn stamp(self: *Builder, comptime pattern: art_base_stamps.Stamp, x: i32, y:
         const water = art_ground.pond_water;
         const pond_column = pattern.tx == art_base_stamps.pond.tx and tx == water.tx;
         const pond_water = pond_column and ty >= water.ty_first and ty <= water.ty_last;
-        const drawn = engine.cell.at(@intCast(tx), @intCast(ty));
+        const drawn = engine_sheet_cell.at(@intCast(tx), @intCast(ty));
         const cell = if (pond_water) art_ground.water else drawn;
         self.over[@intCast(map_y)][@intCast(map_x)] = cell;
         self.set_solid(map_x, map_y);
@@ -152,9 +154,9 @@ pub fn stamp(self: *Builder, comptime pattern: art_base_stamps.Stamp, x: i32, y:
 
 pub fn prop(self: *Builder, x: i32, y: i32, cell: u32, tiles_wide: u8, tiles_high: u8) void {
     if (self.n_props == max_props) fail("too many props", .{});
-    self.props[self.n_props] = engine.cell.sprite(
-        engine.grid.tile_pos(x),
-        engine.grid.tile_pos(y),
+    self.props[self.n_props] = engine_sheet_cell.sprite(
+        engine_tiles_grid.tile_pos(x),
+        engine_tiles_grid.tile_pos(y),
         cell,
         tiles_wide,
         tiles_high,
@@ -193,7 +195,7 @@ pub fn heart_piece(self: *Builder, x: i32, y: i32) void {
 
 pub fn interactable(self: *Builder, x: i32, y: i32, placed: entities_interactables.Placed) void {
     if (self.n_interactables == max_interactables) fail("too many entities_interactables", .{});
-    const pos: [2]f32 = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    const pos: [2]f32 = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
     self.interactable_pos[self.n_interactables] = pos;
     self.interactable_kind[self.n_interactables] = placed;
     self.interactable_arg[self.n_interactables] = placed.arg();
@@ -225,8 +227,8 @@ pub fn lamp_at(self: *Builder, x: i32, foot: i32) void {
     self.prop(x, foot - 2, art_props.things.lamp, 1, 3);
     self.mark_relic(x, foot);
     self.lamp[self.n_lamps] = .{
-        engine.grid.tile_pos(x) + 8,
-        engine.grid.tile_pos(foot) + engine.layout.tile_px - 1,
+        engine_tiles_grid.tile_pos(x) + 8,
+        engine_tiles_grid.tile_pos(foot) + engine_shaders_layout.tile_px - 1,
     };
     self.n_lamps += 1;
 }
@@ -241,7 +243,8 @@ pub fn pole_with_cable(self: *Builder, x: i32, foot: i32) void {
     self.prop(x + 1, foot, art_props.things.cable, 1, 1);
     self.flatten_last();
     self.hazard_tile(x + 1, foot);
-    self.buzz[self.n_buzz] = .{ engine.grid.tile_pos(x + 1) + 8, engine.grid.tile_pos(foot) + 8 };
+    self.buzz[self.n_buzz] =
+        .{ engine_tiles_grid.tile_pos(x + 1) + 8, engine_tiles_grid.tile_pos(foot) + 8 };
     self.n_buzz += 1;
 }
 
@@ -269,10 +272,10 @@ pub fn hazard_tile(self: *Builder, x: i32, y: i32) void {
     if (self.n_hazards == max_hazards) fail("too many hazards", .{});
     const pad = hazard_pad;
     self.hazard[self.n_hazards] = .{
-        engine.grid.tile_pos(x) - pad,
-        engine.grid.tile_pos(y) - pad,
-        engine.layout.tile_px + 2 * pad,
-        engine.layout.tile_px + 2 * pad,
+        engine_tiles_grid.tile_pos(x) - pad,
+        engine_tiles_grid.tile_pos(y) - pad,
+        engine_shaders_layout.tile_px + 2 * pad,
+        engine_shaders_layout.tile_px + 2 * pad,
     };
     self.n_hazards += 1;
 }
@@ -280,10 +283,10 @@ pub fn hazard_tile(self: *Builder, x: i32, y: i32) void {
 pub fn mob(self: *Builder, kind: entities_mobs_types.Kind, x: i32, y: i32) void {
     if (self.n_mobs == max_mobs) fail("too many mobs", .{});
     const tiles: usize = @intFromFloat(
-        entities_mobs_kinds.table.get(kind).size / engine.layout.tile_px,
+        entities_mobs_kinds.table.get(kind).size / engine_shaders_layout.tile_px,
     );
     self.require_free_box(x, y, tiles, tiles);
-    self.mob_at[self.n_mobs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    self.mob_at[self.n_mobs] = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
     self.mob_kind[self.n_mobs] = kind;
     self.n_mobs += 1;
 }
@@ -303,7 +306,7 @@ pub fn dummy(self: *Builder, x: i32, y: i32) void {
 pub fn object(self: *Builder, x: i32, y: i32, kind: entities_objects.Object) void {
     if (self.n_objs == max_objects) fail("too many entities_objects", .{});
     self.require_free(x, y);
-    self.obj_pos[self.n_objs] = .{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    self.obj_pos[self.n_objs] = .{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
     self.obj_kind[self.n_objs] = kind;
     self.n_objs += 1;
 }
@@ -329,8 +332,8 @@ pub fn puddle(self: *Builder, x: i32, y: i32) void {
         const map_x = x + @as(i32, @intCast(i));
         const map_y = y + @as(i32, @intCast(j));
         self.require_free(map_x, map_y);
-        const cell = engine.cell.at(@intCast(pattern.tx + i), @intCast(pattern.ty + j));
-        self.over[@intCast(map_y)][@intCast(map_x)] = engine.cell.shimmering(cell);
+        const cell = engine_sheet_cell.at(@intCast(pattern.tx + i), @intCast(pattern.ty + j));
+        self.over[@intCast(map_y)][@intCast(map_x)] = engine_sheet_cell.shimmering(cell);
         self.shallow[@intCast(map_y)][@intCast(map_x)] = true;
     };
 }
@@ -371,7 +374,7 @@ pub fn house(
     self.stamp(design.stamp, x0, y0);
     if (self.n_houses == types.max_houses) fail("too many houses", .{});
     self.houses[self.n_houses] = .{
-        .at = .{ engine.grid.tile_pos(x0), engine.grid.tile_pos(y0) },
+        .at = .{ engine_tiles_grid.tile_pos(x0), engine_tiles_grid.tile_pos(y0) },
         .windows = design.windows,
         .stamp = @intCast(self.n_placed - 1),
     };
@@ -404,10 +407,10 @@ pub fn occupied(self: *const Builder, x: i32, y: i32) bool {
     for (self.heart_piece_tile[0..self.n_heart_pieces]) |tile| {
         if (std.meta.eql(tile, here)) return true;
     }
-    const at = [2]f32{ engine.grid.tile_pos(x), engine.grid.tile_pos(y) };
+    const at = [2]f32{ engine_tiles_grid.tile_pos(x), engine_tiles_grid.tile_pos(y) };
     const count = self.n_interactables;
     for (self.interactable_pos[0..count], self.interactable_kind[0..count]) |pos, kind| {
-        const below: f32 = if (kind == .vending) engine.layout.tile_px else 0;
+        const below: f32 = if (kind == .vending) engine_shaders_layout.tile_px else 0;
         const on_row = pos[1] + below == at[1] or pos[1] == at[1];
         if (pos[0] == at[0] and on_row) return true;
     }

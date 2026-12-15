@@ -6,7 +6,8 @@ const Game = @import("../../Game.zig");
 const vampire_change = @import("vampire_change.zig");
 const test_util = @import("../test_util.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_cull = @import("engine:cull.zig");
 const recipes = @import("recipes");
 const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
@@ -55,7 +56,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expectEqual(fight_forms.Id.vampire, game.player.morph_to);
     const into = watch(&game);
     try t.expectEqual(fight_forms.Id.vampire, game.player.form);
-    try t.expectEqual(engine.Strip.ticks_of(&art_vampire.change_in) - 1, into.ticks);
+    try t.expectEqual(EngineSheetStrip.ticks_of(&art_vampire.change_in) - 1, into.ticks);
     for (vampire_change.in_cues) |cue| try t.expect(into.sounds.contains(cue.sfx));
     try t.expect(!into.sounds.contains(.morph_in) and !into.sounds.contains(.vamp_out_heart));
     try t.expect(into.flash_lit);
@@ -103,7 +104,7 @@ test "the change's mist is drawn in front of the body, not behind its opaque coa
     game.step(test_util.press(.morph));
     var fresh: usize = 0;
     while (game.player.mode == .morph) {
-        const key = engine.cull.bottom(player_look.sprite(&game.player));
+        const key = engine_cull.bottom(player_look.sprite(&game.player));
         for (0..game.parts.n) |i| {
             if (game.parts.kind[i] != .mist or game.parts.age[i] > 1) continue;
             fresh += 1;

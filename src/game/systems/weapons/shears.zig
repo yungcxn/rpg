@@ -9,7 +9,8 @@ const hits = @import("../fight/hits.zig");
 const Dummy = @import("../../entities/Dummy.zig");
 const Player = @import("../../Player.zig");
 const overworld = @import("../../overworld.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const shears = @import("../../fight/weapons/shears.zig");
 
 /// the run through under way: px a tick of a plain dash, or the mob or dummy it runs past and
@@ -49,7 +50,7 @@ pub fn lead(run: *Run, scene: Scene) void {
 }
 
 // the axis of the facing (0 across the screen, 1 down it) and its sign
-fn axis_of(dir: engine.Strip.Dir) struct { along: usize, sign: f32 } {
+fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: f32 } {
     return switch (dir) {
         .right => .{ .along = 0, .sign = 1 },
         .left => .{ .along = 0, .sign = -1 },
@@ -148,7 +149,7 @@ fn passed(scene: Scene, past: hits.Target) bool {
 pub fn behind(scene: Scene, i: usize, from: @Vector(2, f32)) bool {
     if (scene.player.fighter() != .shears) return false;
     const middle = scene.mobs.middle(i);
-    const away = engine.vecmath.unit_or(middle - from, .{ 0, 0 });
+    const away = engine_vecmath.unit_or(middle - from, .{ 0, 0 });
     return Fatigue.face_of(away, scene.mobs.face[i]) == .back;
 }
 

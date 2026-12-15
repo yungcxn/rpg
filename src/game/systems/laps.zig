@@ -1,7 +1,7 @@
 //! where a frame's cpu time goes: the laps the sim tick, scene build and render submit fill
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_perf = @import("engine:perf.zig");
 
 pub const Part = enum {
     player,
@@ -18,7 +18,7 @@ pub const Part = enum {
 
 pub const max_line = 384;
 
-pub var laps: engine.perf.Laps(Part) = .{};
+pub var laps: engine_perf.Laps(Part) = .{};
 pub var gpu_ms: f32 = 0;
 
 pub fn lap(part: Part) void {
@@ -26,7 +26,7 @@ pub fn lap(part: Part) void {
 }
 
 pub fn end_frame(gpu: f32, mixed_ns: u64) void {
-    const waited = engine.perf.take_wait();
+    const waited = engine_perf.take_wait();
     const submit = &laps.frame[@backingInt(Part.submit)];
     const slept = @min(waited, submit.*);
     submit.* -= slept;

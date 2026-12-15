@@ -3,7 +3,7 @@
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const grid = @import("../../world/grid.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const kinds = @import("kinds.zig");
 const types = @import("types.zig");
@@ -337,7 +337,7 @@ test "grazers near a collie's home join its herd and wander around it" {
     for (0..3000) |k| {
         for (0..mobs.n) |i| _ = mobs.update(i, player, @intCast(k), &open_field, &open_field);
         if (k < 600) continue;
-        for (1..4) |j| far = @max(far, engine.vecmath.distance(mobs.middle(j), mobs.middle(0)));
+        for (1..4) |j| far = @max(far, engine_vecmath.distance(mobs.middle(j), mobs.middle(0)));
     }
     try t.expect(far < 48);
     for (0..mobs.n) |i| try t.expectEqual(types.State.patrol, mobs.state[i]);
@@ -368,8 +368,8 @@ fn herd_fight(mobs: *Mobs, player: @Vector(2, f32), ticks: u32) ![2]u32 {
             strikes += 1;
             const spot = mobs.herd.spot(mobs, 0, player).?;
             const mid = mobs.middle(0);
-            const to_me = engine.vecmath.unit(mid - player);
-            const to_spot = engine.vecmath.unit(spot - player);
+            const to_me = engine_vecmath.unit(mid - player);
+            const to_spot = engine_vecmath.unit(spot - player);
             try t.expect(@reduce(.Add, to_me * to_spot) > 0.9);
         }
         try t.expect(attacking <= 1);
@@ -398,7 +398,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     try t.expectEqual(types.State.alert, mobs.state[0]);
     try t.expectEqual(@as(u8, Herd.call_ticks + 1), mobs.herd.call_of(1));
     try t.expectEqual(types.Hit.down, mobs.hit(0, .{ 180, 210 }, collie.hp, 0));
-    const before = engine.vecmath.distance(mobs.middle(2), mobs.middle(0));
+    const before = engine_vecmath.distance(mobs.middle(2), mobs.middle(0));
     for (1..4) |j| try t.expect(
         mobs.state[j] == .patrol and mobs.herd.scatter_of(j) == Herd.scatter_ticks,
     );
@@ -407,7 +407,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     for (0..Herd.scatter_ticks) |k| {
         for (0..mobs.n) |i| _ = mobs.update(i, player, @intCast(k), &open_field, &open_field);
     }
-    try t.expect(engine.vecmath.distance(mobs.middle(2), mobs.middle(0)) > before + 100);
+    try t.expect(engine_vecmath.distance(mobs.middle(2), mobs.middle(0)) > before + 100);
     for (1..4) |j| try t.expectEqual(@as(u8, 0), mobs.herd.scatter_of(j));
     const near = @Vector(2, f32){ mobs.middle(2)[0] + 40, mobs.middle(2)[1] };
     _ = mobs.update(2, near, Herd.scatter_ticks, &open_field, &open_field);

@@ -14,7 +14,8 @@ const windows = @import("windows.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const lift_px = 4;
 const shadow_dy = 14;
 const cursor_gap = 2;
@@ -22,7 +23,7 @@ const bag_mark_dy = 18;
 const bag_mark_dx = 6;
 const bag_rule_dy = 6;
 
-pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn bag(out: []engine_shaders_layout.Sprite, game: *const Game, view: [2]f32) usize {
     const window = &game.ui.bag;
     const at = plate.window(out, window.*, windows.bag_size, view, @floor(view[1] / 2));
     var n = at.n;
@@ -53,7 +54,7 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
         const slot_px = Bag.px_of(place);
         const slot_x = inner_x + @as(f32, @floatFromInt(slot_px[0]));
         const slot_y = inner_y + @as(f32, @floatFromInt(slot_px[1]));
-        out[n] = engine.cell.hud(slot_x, slot_y, art_props.items.slot);
+        out[n] = engine_sheet_cell.hud(slot_x, slot_y, art_props.items.slot);
         n += 1;
         const mark: ?usize = switch (row) {
             .left => left: {
@@ -68,7 +69,7 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
         };
         if (mark) |pip| {
             const pip_cell = art_props.items.pips[pip];
-            out[n] = engine.cell.hud(slot_x + bag_mark_dx, slot_y + bag_mark_dy, pip_cell);
+            out[n] = engine_sheet_cell.hud(slot_x + bag_mark_dx, slot_y + bag_mark_dy, pip_cell);
             n += 1;
         }
         if (bag_state.lift == place) continue;
@@ -85,10 +86,10 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     const cursor_y = inner_y + @as(f32, @floatFromInt(cursor_px[1] + cursor.dy));
     const breathe: f32 = @floatFromInt(game.tick / motion.breathe_ticks % 2);
     const near = -2 - breathe;
-    const far = engine.layout.tile_px + cursor_gap - art_hud.cursor_px + breathe;
+    const far = engine_shaders_layout.tile_px + cursor_gap - art_hud.cursor_px + breathe;
     const corners = [4][2]f32{ .{ near, near }, .{ far, near }, .{ near, far }, .{ far, far } };
     for (art_hud.cursor, corners) |cell, corner| {
-        out[n] = engine.cell.hud(cursor_x + corner[0], cursor_y + corner[1], cell);
+        out[n] = engine_sheet_cell.hud(cursor_x + corner[0], cursor_y + corner[1], cell);
         n += 1;
     }
 
@@ -97,7 +98,7 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
     if (bag_state.lift != null) if (shown) |thing| {
         const picked = motion.flip_pose(cursor.used);
         const shadow = art_hud.ground_shadow[@intFromBool(thing == .item)];
-        out[n] = engine.cell.hud(cursor_x, cursor_y + shadow_dy, shadow);
+        out[n] = engine_sheet_cell.hud(cursor_x, cursor_y + shadow_dy, shadow);
         n += 1;
         n += thing_px(out[n..], thing, 0, cursor_x, cursor_y, lift_px, picked);
     };
@@ -118,7 +119,7 @@ pub fn bag(out: []engine.layout.Sprite, game: *const Game, view: [2]f32) usize {
 // a thing in its slot: an item with its stack's count over the corner, a right hand class
 // by its sign in `pose`
 fn thing_px(
-    out: []engine.layout.Sprite,
+    out: []engine_shaders_layout.Sprite,
     thing: Inventory.Thing,
     count: u8,
     x: f32,
@@ -141,7 +142,7 @@ fn thing_px(
         },
         .weapon => |weapon| {
             const sign = art_hud.weapon_sign[@backingInt(weapon)][@backingInt(pose)];
-            out[0] = engine.cell.hud(x, y - lift, sign);
+            out[0] = engine_sheet_cell.hud(x, y - lift, sign);
             return 1;
         },
     }

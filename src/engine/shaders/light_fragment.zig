@@ -2,13 +2,13 @@
 
 const std = @import("std");
 const spv = std.spirv;
-const layout = @import("layout.zig");
-const fetch = @import("fetch.zig");
-const gbuf = @import("gbuf.zig");
-const normals = @import("normals.zig");
-const sun = @import("sun.zig");
-const push = @import("push.zig");
-const dither = @import("dither.zig");
+const layout = @import("engine:shaders/layout.zig");
+const fetch = @import("engine:shaders/fetch.zig");
+const gbuf = @import("engine:shaders/gbuf.zig");
+const normals = @import("engine:shaders/normals.zig");
+const sun = @import("engine:shaders/sun.zig");
+const push = @import("engine:shaders/push.zig");
+const dither = @import("engine:shaders/dither.zig");
 
 const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "surface",

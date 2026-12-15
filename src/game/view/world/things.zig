@@ -8,7 +8,9 @@ const art_dummy = @import("../../art/dummy.zig");
 const particles = @import("../../fx/particles.zig");
 const art_hud = @import("../../art/hud.zig");
 const art_props = @import("../../art/props.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const EntitiesProgress = @import("../../entities/Progress.zig");
 const PlayerCarry = @import("../../player/Carry.zig");
 const ItemsUses = @import("../../items/Uses.zig");
@@ -16,7 +18,7 @@ const EntitiesDummy = @import("../../entities/Dummy.zig");
 
 const dummy_back_from = 11;
 const dummy_still_from = 4;
-const laid_foot = [2]f32{ engine.layout.tile_px / 2, 13 };
+const laid_foot = [2]f32{ engine_shaders_layout.tile_px / 2, 13 };
 
 pub fn add_objects(
     sorted: *Sorted,
@@ -27,17 +29,17 @@ pub fn add_objects(
 ) void {
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |pos, kind, i| {
         if (progress.gone.isSet(i)) continue;
-        const sprite = engine.cell.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
-        if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
+        const sprite = engine_sheet_cell.sprite(pos[0], pos[1], timings.object_cell(kind), 1, 1);
+        if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
     }
 
     if (carry.shot) |shot| {
         const cell = timings.object_cell(overworld.baked.obj_kind[shot.obj]);
         const at = [2]f32{
-            shot.pos[0] - engine.layout.tile_px / 2,
-            shot.pos[1] - engine.layout.tile_px - shot.z,
+            shot.pos[0] - engine_shaders_layout.tile_px / 2,
+            shot.pos[1] - engine_shaders_layout.tile_px - shot.z,
         };
-        const sprite = engine.cell.sprite(at[0], at[1], cell, 1, 1);
+        const sprite = engine_sheet_cell.sprite(at[0], at[1], cell, 1, 1);
         sorted.add_keyed(sprite, shot.pos[1] + Sorted.key_bias.shot);
     }
 }
@@ -51,12 +53,12 @@ pub fn add_loose(
 ) void {
     for (0..parts.n) |i| {
         const sprite = particles.sprite(parts, i);
-        if (engine.cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, parts.ground(i)[1]);
+        if (engine_cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, parts.ground(i)[1]);
     }
 
     for (carry.drops.items) |dropped| if (dropped.alive) {
         const icon = catalog.table.get(dropped.item).icon;
-        sorted.add(engine.cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
+        sorted.add(engine_sheet_cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
 }
 
@@ -68,16 +70,16 @@ pub fn add_interactables(
 ) void {
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |pos, kind, i| {
         const s = switch (kind) {
-            .sign => engine.cell.sprite(pos[0], pos[1], art_props.things.sign, 1, 1),
+            .sign => engine_sheet_cell.sprite(pos[0], pos[1], art_props.things.sign, 1, 1),
             .chest => chest: {
                 const opened = progress.used.isSet(i);
                 const cell = if (opened) art_props.things.chest_open else art_props.things.chest;
-                break :chest engine.cell.sprite(pos[0], pos[1], cell, 1, 1);
+                break :chest engine_sheet_cell.sprite(pos[0], pos[1], cell, 1, 1);
             },
-            .vending => engine.cell.sprite(pos[0], pos[1], art_props.things.vending, 1, 2),
+            .vending => engine_sheet_cell.sprite(pos[0], pos[1], art_props.things.vending, 1, 2),
             .well, .dish, .door => continue,
         };
-        if (!engine.cull.casts_in(s, cam, view)) continue;
+        if (!engine_cull.casts_in(s, cam, view)) continue;
         sorted.add(s);
     }
 }
@@ -90,8 +92,8 @@ pub fn add_pickups(
 ) void {
     for (overworld.baked.pickup_pos, overworld.baked.pickup_item, 0..) |pos, item, i| {
         if (progress.taken.isSet(i)) continue;
-        const sprite = engine.cell.sprite(pos[0], pos[1], catalog.table.get(item).icon, 1, 1);
-        if (!engine.cull.casts_in(sprite, cam, view)) continue;
+        const sprite = engine_sheet_cell.sprite(pos[0], pos[1], catalog.table.get(item).icon, 1, 1);
+        if (!engine_cull.casts_in(sprite, cam, view)) continue;
         sorted.add(sprite);
     }
 }
@@ -105,8 +107,8 @@ pub fn add_laid(sorted: *Sorted, uses: *const ItemsUses, cam: [2]f32, view: [2]f
 }
 
 pub fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
-    const sprite = engine.cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
-    if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
+    const sprite = engine_sheet_cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
+    if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }
 
 pub fn add_heart_pieces(
@@ -117,15 +119,15 @@ pub fn add_heart_pieces(
 ) void {
     for (overworld.baked.heart_piece_pos, 0..) |pos, i| {
         if (progress.pieces_taken.isSet(i)) continue;
-        const sprite = engine.cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
-        if (!engine.cull.casts_in(sprite, cam, view)) continue;
+        const sprite = engine_sheet_cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
+        if (!engine_cull.casts_in(sprite, cam, view)) continue;
         sorted.add(sprite);
     }
 }
 
 pub fn add_dummy(sorted: *Sorted, dummy: *const EntitiesDummy, cam: [2]f32, view: [2]f32) void {
     const dummy_at = overworld.baked.dummy;
-    var cell: engine.layout.Cell = @bitCast(art_dummy.stand);
+    var cell: engine_shaders_layout.Cell = @bitCast(art_dummy.stand);
     if (dummy.wobble >= dummy_back_from) {
         cell = @bitCast(art_dummy.lean);
         cell.flip = dummy.side < 0;
@@ -133,6 +135,6 @@ pub fn add_dummy(sorted: *Sorted, dummy: *const EntitiesDummy, cam: [2]f32, view
         cell = @bitCast(art_dummy.lean_back);
         cell.flip = dummy.side < 0;
     }
-    const sprite = engine.cell.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
-    if (engine.cull.casts_in(sprite, cam, view)) sorted.add(sprite);
+    const sprite = engine_sheet_cell.sprite(dummy_at[0], dummy_at[1], @bitCast(cell), 1, 2);
+    if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }

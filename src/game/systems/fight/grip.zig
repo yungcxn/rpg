@@ -7,7 +7,7 @@ const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
 const fx_particles = @import("../fx/particles.zig");
 const PlayerGrip = @import("../../player/Grip.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub fn grab(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
@@ -44,7 +44,7 @@ pub fn step(scene: Scene) void {
     const at_tongs = tongs + off;
     const share = grip.through();
     switch (grip.beat()) {
-        .lift => go_to(scene, engine.vecmath.lerp(grip.from, at_tongs, share)),
+        .lift => go_to(scene, engine_vecmath.lerp(grip.from, at_tongs, share)),
         .shake => {
             if (grip.tick == PlayerGrip.hoist_ticks) {
                 hurt.take(scene, PlayerGrip.harm, mobs.middle(grip.by));

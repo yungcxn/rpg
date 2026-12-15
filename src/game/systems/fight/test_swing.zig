@@ -10,7 +10,8 @@ const Game = @import("../../Game.zig");
 const start_vessel: f32 = player_health.start_vessel;
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
-const engine = @import("engine");
+const engine_input = @import("engine:input.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Form = @import("../../player/Form.zig");
 const controls = @import("../../input/controls.zig");
 
@@ -145,7 +146,7 @@ test "mana refills by itself, empty to full in mana_refill_s seconds" {
     const t = std.testing;
     var game = Game.init_plain();
     game.vitals.mana = 0;
-    const ticks = combat.mana_refill_s * engine.layout.ticks_per_second;
+    const ticks = combat.mana_refill_s * engine_shaders_layout.ticks_per_second;
     for (0..ticks - 1) |_| game.step(.empty);
     try t.expect(game.vitals.mana < start_vessel);
     game.step(.empty);
@@ -191,7 +192,7 @@ test "a tap's roll lands when its release falls in the longest hit stop" {
     const pad = @import("../../input/pad.zig");
     var game = Game.init();
     var reader = pad.plugged(.world);
-    const circle = engine.input.Pad.of(&.{.circle});
+    const circle = engine_input.Pad.of(&.{.circle});
     for (0..3) |_| game.step(reader.sample(circle, .world, .empty));
     game.juice.hit_stop = 14;
     for (0..pad.roll_ticks) |_| game.step(reader.sample(.{}, .world, .empty));

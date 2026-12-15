@@ -1,10 +1,10 @@
 //! chip recipes of the pigeonhole: the catch, the filing shuffle and the jam
 
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 const parts = @import("../parts.zig");
 
 // the tongs bite shut on the thing: a dry double clack, then the bell's one ding
-pub const pigeon_catch: []const synth.Segment = &.{
+pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -36,7 +36,7 @@ pub const pigeon_catch: []const synth.Segment = &.{
 };
 
 // paper and card slid into a slot: three soft brushes and the drum's notch clicking round
-pub const pigeon_file: []const synth.Segment = &.{
+pub const pigeon_file: []const engine_audio_synth.Segment = &.{
     parts.gust(2400, 0.07, 0.18, 0.05),
     parts.rest(0.03),
     parts.gust(2800, 0.06, 0.16, 0.04),
@@ -64,7 +64,7 @@ pub const pigeon_file: []const synth.Segment = &.{
 };
 
 // the tongs wrenched on a mob too big to file: a crunch, then a sprung rattle
-pub const pigeon_jam: []const synth.Segment = &.{
+pub const pigeon_jam: []const engine_audio_synth.Segment = &.{
     parts.gust(1400, 0.1, 0.5, 0.12),
     parts.gust(3200, 0.12, 0.15, 0.02),
     .{

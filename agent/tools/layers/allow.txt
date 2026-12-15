@@ -39,7 +39,6 @@ name src/engine/frame_stats.zig 1
 name src/engine/dev/golden.zig 1
 name src/engine/frame.zig 1
 name src/engine/particles.zig 1
-name src/engine/root.zig 19
 name src/engine/sheet/Strip.zig 1
 name src/engine/sheet/cell.zig 1
 name src/engine/tiles/grid.zig 1
@@ -205,7 +204,6 @@ name tools/derive.zig 5
 name tools/derive/cards.zig 2
 name tools/image.zig 3
 name tools/listen.zig 1
-test src/engine/root.zig 1
 test src/game/Game.zig 1
 test src/game/dev/debug.zig 1
 test src/game/systems/audio/player_sounds.zig 1

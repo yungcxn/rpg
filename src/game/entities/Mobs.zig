@@ -14,7 +14,9 @@ const mob_types = @import("mobs/types.zig");
 const act = @import("mobs/act.zig");
 const mob_kinds = @import("mobs/kinds.zig");
 const Clouds = @import("../world/Clouds.zig");
-const engine = @import("engine");
+const EngineRng = @import("engine:Rng.zig");
+const EngineTilesBand = @import("engine:tiles/Band.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 const tripod = @import("mobs/tripod.zig");
 
 /// a set of mobs by index
@@ -67,7 +69,7 @@ fatigue: [mob_types.max]Fatigue = @splat(.{}),
 walked: [mob_types.max]bool = @splat(false),
 bump: [mob_types.max]u8 = @splat(no_bump),
 quiet: bool = false,
-band: engine.Band = engine.Band.everywhere,
+band: EngineTilesBand = EngineTilesBand.everywhere,
 // what blocks a beam's sight: open ground alone, or the overworld's cover
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
@@ -89,7 +91,7 @@ pub fn init(homes: []const [2]f32, kind_list: []const mob_types.Kind) Mobs {
         var near: f32 = Herd.join_px;
         var lead: ?usize = null;
         for (0..out.n) |other| {
-            const distance = engine.vecmath.distance(out.home[other], out.home[i]);
+            const distance = engine_vecmath.distance(out.home[other], out.home[i]);
             const leads = mob_kinds.table.get(out.kind[other]).herd == .leader;
             if (!leads or distance >= near) continue;
             near = distance;
@@ -129,7 +131,7 @@ pub fn chaffed(self: *const Mobs, i: usize) bool {
 pub fn lock_on(self: *const Mobs, i: usize, target: @Vector(2, f32), tick: u32) @Vector(2, f32) {
     if (!self.chaffed(i)) return target;
     const chaff: f32 = @floatFromInt(@max(self.air[i].chaff, self.target_air.chaff));
-    const hash = engine.Rng.mix(tick / lock_jump_ticks, @intCast(i));
+    const hash = EngineRng.mix(tick / lock_jump_ticks, @intCast(i));
     const angle = @as(f32, @floatFromInt(hash % angle_steps)) / angle_steps_per_radian;
     const reach = chaff * scatter_px;
     return .{ target[0] + @cos(angle) * reach, target[1] + @sin(angle) * reach };
@@ -142,7 +144,7 @@ pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, f32)) mob_types.Event {
 
 pub fn spots(self: *Mobs, i: usize, target: @Vector(2, f32)) mob_types.Event {
     const mid = self.middle(i);
-    self.face[i] = engine.vecmath.unit(target - mid);
+    self.face[i] = engine_vecmath.unit(target - mid);
     if (self.row(i).herd == .leader and self.herd.whistle(self, i, target)) return .alert;
     self.state[i] = .alert;
     self.timer[i] = alert_ticks;
@@ -160,7 +162,7 @@ pub fn wind_up(
     self.pick[i] = attack;
     self.state[i] = .windup;
     self.timer[i] = kind.attacks[attack].windup;
-    self.aim[i] = engine.vecmath.unit(to);
+    self.aim[i] = engine_vecmath.unit(to);
     self.face[i] = self.aim[i];
     return .windup;
 }
@@ -187,7 +189,7 @@ pub fn base_of(self: *const Mobs, i: usize) [4]f32 {
 
 pub fn strike_box(self: *const Mobs, i: usize) [4]f32 {
     const body = self.body_of(i);
-    const claw = engine.vecmath.scale(self.aim[i], self.strike(i).claw);
+    const claw = engine_vecmath.scale(self.aim[i], self.strike(i).claw);
     const x = body[0] + @min(0, claw[0]);
     const y = body[1] + @min(0, claw[1]);
     return .{ x, y, body[2] + @abs(claw[0]), body[3] + @abs(claw[1]) };
@@ -228,16 +230,16 @@ pub fn in_blast(self: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
     const blast = self.row(i).blast orelse return false;
     const mid = self.middle(i);
     const offset = at - mid;
-    const len = engine.vecmath.len(offset);
+    const len = engine_vecmath.len(offset);
     if (len > blast.depth) return false;
-    if (len < engine.vecmath.min_len) return true;
+    if (len < engine_vecmath.min_len) return true;
     const along = @reduce(.Add, offset * self.blasters.cone(i)) / len;
     return along >= @cos(std.math.degreesToRadians(blast.cone / 2));
 }
 
 pub fn in_ring(self: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
     const blast = self.row(i).blast orelse return false;
-    return engine.vecmath.distance(self.middle(i), at) <= blast.ring;
+    return engine_vecmath.distance(self.middle(i), at) <= blast.ring;
 }
 
 pub fn feet(self: *const Mobs, i: usize) @Vector(2, f32) {
@@ -259,7 +261,7 @@ pub fn sees(
 ) bool {
     const beam = self.row(i).beam orelse return false;
     const feet_at = self.feet(i);
-    if (!self.alive(i) or engine.vecmath.distance(feet_at, target) > beam.range) return false;
+    if (!self.alive(i) or engine_vecmath.distance(feet_at, target) > beam.range) return false;
     if (!in_view(beam, feet_at, target)) return false;
     return grid.Sight.clear(cover, feet_at, target);
 }
@@ -281,10 +283,10 @@ pub fn lookout(
 ) Lookout {
     const kind = self.row(i);
     const beam = kind.beam.?;
-    const lead = engine.vecmath.scale(self.drift, beam.lead);
-    const len = engine.vecmath.len(lead);
+    const lead = engine_vecmath.scale(self.drift, beam.lead);
+    const len = engine_vecmath.len(lead);
     const ahead = if (len > beam.lead_most)
-        engine.vecmath.scale(lead, beam.lead_most / len)
+        engine_vecmath.scale(lead, beam.lead_most / len)
     else
         lead;
     return .{
@@ -312,7 +314,7 @@ pub fn beam_line(self: *const Mobs, i: usize, cover: *const grid.Tiles.Solid) [2
     const beam = self.row(i).beam.?;
     const feet_at = self.feet(i);
     if (self.tripods.of(i).spent) return .{ feet_at, self.tripods.of(i).beam };
-    const dir = engine.vecmath.unit(self.tripods.of(i).beam - feet_at);
+    const dir = engine_vecmath.unit(self.tripods.of(i).beam - feet_at);
     const far = @Vector(2, f32){
         feet_at[0] + dir[0] * beam.length,
         feet_at[1] + dir[1] * beam.length,
@@ -388,7 +390,7 @@ pub fn landed(self: *Mobs, i: usize) void {
     }
     self.state[i] = .recover;
     self.timer[i] = attack.recover;
-    self.aim[i] = engine.vecmath.scale(self.aim[i], -attack.speed * bounce);
+    self.aim[i] = engine_vecmath.scale(self.aim[i], -attack.speed * bounce);
 }
 
 /// held on a blade (Dreck's stuck twist, Shears' snap): a struck one stands where it is,
@@ -424,7 +426,7 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, f32)) bool {
     self.state[i] = .stagger;
     self.drop_count(i);
     self.timer[i] = stagger_ticks;
-    self.aim[i] = engine.vecmath.scale(engine.vecmath.unit(mid - from), stagger_push);
+    self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(mid - from), stagger_push);
     return true;
 }
 ///  thrown along `v` (px a tick, fading as a stagger push) by a move's knock
@@ -455,7 +457,7 @@ pub fn parried(self: *Mobs, i: usize, from: @Vector(2, f32)) void {
     self.state[i] = .open;
     self.drop_count(i);
     self.timer[i] = open_ticks;
-    self.aim[i] = engine.vecmath.scale(engine.vecmath.unit(mid - from), parry_push);
+    self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(mid - from), parry_push);
 }
 
 pub fn hit(self: *Mobs, i: usize, from: @Vector(2, f32), damage: u16, poise: u8) mob_types.Hit {
@@ -477,7 +479,7 @@ pub fn pull(self: *Mobs, i: usize, to: @Vector(2, f32), px: f32) void {
         left,
     )) / (1 - mob_specials.push_fade);
     const mid = self.middle(i);
-    self.aim[i] = engine.vecmath.scale(engine.vecmath.unit(to - mid), px / carried);
+    self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(to - mid), px / carried);
 }
 
 /// a hooked mob (Well Chain's reel) drawn `px` this tick toward `to`, held staggered
@@ -526,7 +528,7 @@ pub const Meet = struct {
             self.i += 1;
             if (self.struck.isSet(i) or !self.r.alive(i)) continue;
             const part_box = if (self.part == .body) self.r.body_of(i) else self.r.base_of(i);
-            if (!engine.vecmath.overlaps(self.box, part_box)) continue;
+            if (!engine_vecmath.overlaps(self.box, part_box)) continue;
             self.struck.set(i);
             return i;
         }
@@ -546,7 +548,7 @@ pub fn reel_to(
     solid: *const grid.Tiles.Solid,
 ) void {
     for (0..steps) |_| {
-        const far = engine.vecmath.distance(to, self.middle(i));
+        const far = engine_vecmath.distance(to, self.middle(i));
         if (far < 0.5) return;
         self.reel(i, to, @min(far, step), ticks, solid);
     }
@@ -567,7 +569,7 @@ pub fn reel(
     self.timer[i] = @max(self.timer[i], ticks);
     self.aim[i] = .{ 0, 0 };
     const mid = self.middle(i);
-    self.move(i, engine.vecmath.scale(engine.vecmath.unit(to - mid), px), solid);
+    self.move(i, engine_vecmath.scale(engine_vecmath.unit(to - mid), px), solid);
 }
 
 /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
@@ -598,7 +600,7 @@ pub fn hit_by(
     if (!self.alive(i)) return .none;
     const kind = self.row(i);
     const mid = self.middle(i);
-    const away = engine.vecmath.unit(mid - from);
+    const away = engine_vecmath.unit(mid - from);
     const behind = @reduce(.Add, away * self.face[i]) > 0;
     if (kind.freewheel) |freewheel| {
         const guarding = self.state[i] == .guard;
@@ -662,7 +664,7 @@ pub fn hit_by(
         if (opens) break :reaction .{ .open, open_ticks };
         break :reaction .{ .stagger, stagger_ticks };
     };
-    self.aim[i] = engine.vecmath.scale(away, stagger_push);
+    self.aim[i] = engine_vecmath.scale(away, stagger_push);
     self.drop_count(i);
     return if (broke) .broke else .chip;
 }
@@ -692,9 +694,9 @@ pub const Lookout = struct {
     pub fn cell(self: Lookout, tile: [2]i32, steps: u8) ?i32 {
         const at = tile_mid(tile);
         const beam = self.beam;
-        const distance = engine.vecmath.distance(at, self.ear);
+        const distance = engine_vecmath.distance(at, self.ear);
         if (distance > beam.range or distance < self.kick or !in_view(beam, at, self.ear)) {
-            return closing - @as(i32, @intFromFloat(engine.vecmath.distance(at, self.ahead)));
+            return closing - @as(i32, @intFromFloat(engine_vecmath.distance(at, self.ahead)));
         }
         var score: i32 = 0;
         if (grid.Sight.clear(self.cover, at, self.ear)) {

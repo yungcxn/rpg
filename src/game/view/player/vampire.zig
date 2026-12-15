@@ -8,7 +8,9 @@ const particles = @import("../../fx/particles.zig");
 const Sorted = @import("../Sorted.zig");
 const art_sheet = @import("../../art/base/sheet.zig");
 const art_vampire = @import("../../art/forms/vampire.zig");
-const engine = @import("engine");
+const engine_shaders_dither = @import("engine:shaders/dither.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const fight_forms = @import("../../fight/forms.zig");
 const player_look = @import("../../player/look.zig");
 const Skilltree = @import("../../Skilltree.zig");
@@ -81,7 +83,7 @@ const ring = struct {
     const red = 7.0;
     const squash = 1.1;
     const pulse = [_]f32{ 0.3, 0.5, 0.7, 0.5 };
-    const pulse_ticks = engine.layout.ticks_per_second / 10;
+    const pulse_ticks = engine_shaders_layout.ticks_per_second / 10;
     const reach: i32 = @intFromFloat(to);
     const from_eye = std.enums.EnumArray(Kind, [2]f32).init(.{
         .front = .{ 0, 1 },
@@ -98,7 +100,7 @@ const ring = struct {
         if (distance < from or distance > to) return null;
         const keep = (0.5 + pulse[step] * 0.4) * (1 - (distance - from) / (to - from));
         const cell = [2]i32{ @mod(px[0] + phase[0], 4), @mod(px[1] + phase[1], 4) };
-        const rank = engine.dither.bayer4(@intCast(cell[0]), @intCast(cell[1]));
+        const rank = engine_shaders_dither.bayer4(@intCast(cell[0]), @intCast(cell[1]));
         if (@as(f32, @floatFromInt(rank)) >= keep * 16) return null;
         return if (distance > red) .wine else .red;
     }
@@ -117,25 +119,30 @@ fn glows(skilltree: *const Skilltree) bool {
 }
 
 // a 1 px dot at a px of the body's cell (mirrored with the body), unlit
-fn dot(body: engine.layout.Sprite, at: [2]i32, color: palette.Color) engine.layout.Sprite {
-    const body_cell: engine.layout.Cell = @bitCast(body.cell);
+fn dot(
+    body: engine_shaders_layout.Sprite,
+    at: [2]i32,
+    color: palette.Color,
+) engine_shaders_layout.Sprite {
+    const body_cell: engine_shaders_layout.Cell = @bitCast(body.cell);
     const width: i32 = art_vampire.cell_px[0];
     const x: f32 = @floatFromInt(if (body_cell.flip) width - 1 - at[0] else at[0]);
     const y: f32 = @floatFromInt(at[1]);
     const cell = particles.shape_cell(.dot, color, false);
     const origin = particles.origin;
-    const sprite = engine.cell.sprite(body.x + x - origin[0], body.y + y - origin[1], cell, 1, 1);
-    return engine.cell.unlit(sprite);
+    const sprite =
+        engine_sheet_cell.sprite(body.x + x - origin[0], body.y + y - origin[1], cell, 1, 1);
+    return engine_sheet_cell.unlit(sprite);
 }
 
 // the body's own pixel there in unmirrored cell px; null where it has none
 fn body_px(cell_bits: u32, at: [2]i32) ?palette.Color {
-    const cell: engine.layout.Cell = @bitCast(cell_bits);
+    const cell: engine_shaders_layout.Cell = @bitCast(cell_bits);
     const size = art_vampire.cell_px;
     const outside = at[0] < 0 or at[1] < 0 or at[0] >= size[0] or at[1] >= size[1];
     if (outside) return null;
-    const x = @as(usize, cell.tx) * engine.layout.tile_px + @as(usize, @intCast(at[0]));
-    const y = @as(usize, cell.ty) * engine.layout.tile_px + @as(usize, @intCast(at[1]));
+    const x = @as(usize, cell.tx) * engine_shaders_layout.tile_px + @as(usize, @intCast(at[0]));
+    const y = @as(usize, cell.ty) * engine_shaders_layout.tile_px + @as(usize, @intCast(at[1]));
     const index = art_sheet.pixel(x, y);
     return if (index == 0) null else @fromBackingInt(@intCast(index));
 }
@@ -206,7 +213,12 @@ fn put(out: []Placed, n: usize, placed: Placed) usize {
     return n + 1;
 }
 
-pub fn add(sorted: *Sorted, game: *const Game, body: engine.layout.Sprite, feet_key: f32) void {
+pub fn add(
+    sorted: *Sorted,
+    game: *const Game,
+    body: engine_shaders_layout.Sprite,
+    feet_key: f32,
+) void {
     if (game.player.form != .vampire) return;
     const face = art_vampire.face_of(body.cell) orelse return;
     const night = lighting.is_night(game.hour());
@@ -221,7 +233,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: engine.layout.Sprite, feet_
 fn count_unlit(sorted: *const Sorted) usize {
     var count: usize = 0;
     for (sorted.items[0..sorted.n]) |keyed| {
-        const size: engine.layout.Size = @bitCast(keyed.s.size);
+        const size: engine_shaders_layout.Size = @bitCast(keyed.s.size);
         count += @intFromBool(size.unlit);
     }
     return count;
@@ -260,12 +272,12 @@ test "every form, node and hour: the face on any vampire, its glows with red_eye
 
 test "a face dot lands on its pixel, mirrored with the body facing left" {
     const t = std.testing;
-    const face = art_vampire.face_of(engine.cell.at(64, 136)).?;
+    const face = art_vampire.face_of(engine_sheet_cell.at(64, 136)).?;
     const eye = face.eyes[0];
-    const right = engine.cell.sprite(100, 200, engine.cell.at(64, 136), 2, 3);
-    var flipped: engine.layout.Cell = @bitCast(engine.cell.at(64, 136));
+    const right = engine_sheet_cell.sprite(100, 200, engine_sheet_cell.at(64, 136), 2, 3);
+    var flipped: engine_shaders_layout.Cell = @bitCast(engine_sheet_cell.at(64, 136));
     flipped.flip = true;
-    const left = engine.cell.sprite(100, 200, @bitCast(flipped), 2, 3);
+    const left = engine_sheet_cell.sprite(100, 200, @bitCast(flipped), 2, 3);
     const origin = particles.origin;
     const at_right = dot(right, .{ eye[0], eye[1] }, .red);
     const at_left = dot(left, .{ eye[0], eye[1] }, .red);
@@ -278,18 +290,18 @@ test "a face dot lands on its pixel, mirrored with the body facing left" {
 test "a dot cell's pixel is its color, for every color a face or glow draws" {
     const origin = particles.origin;
     for ([_]palette.Color{ .ink, .wine, .navy, .red, .pink, .sky, .snow }) |color| {
-        const cell: engine.layout.Cell = @bitCast(particles.shape_cell(.dot, color, false));
+        const cell: engine_shaders_layout.Cell = @bitCast(particles.shape_cell(.dot, color, false));
         const origin_x: usize = @intFromFloat(origin[0]);
         const origin_y: usize = @intFromFloat(origin[1]);
-        const x = @as(usize, cell.tx) * engine.layout.tile_px + origin_x;
-        const y = @as(usize, cell.ty) * engine.layout.tile_px + origin_y;
+        const x = @as(usize, cell.tx) * engine_shaders_layout.tile_px + origin_x;
+        const y = @as(usize, cell.ty) * engine_shaders_layout.tile_px + origin_y;
         try std.testing.expectEqual(@as(u8, @backingInt(color)), art_sheet.pixel(x, y));
     }
 }
 
 test "the anchors: half a px between the eyes facing down or up, on the eye sideways" {
     for (0..3 * 32) |tx| {
-        const cell = engine.cell.at(@intCast(tx), 136);
+        const cell = engine_sheet_cell.at(@intCast(tx), 136);
         const face = art_vampire.face_of(cell) orelse continue;
         const right = tx >= 64;
         try std.testing.expectEqual(right, kind_of(face) == .side);
@@ -298,7 +310,7 @@ test "the anchors: half a px between the eyes facing down or up, on the eye side
 
 // every look cell of the band (facing down, up and sideways; idle, walk, hurt and its flash)
 fn look_cell(tx: usize, flip: bool) ?struct { bits: u32, face: art_vampire.Face } {
-    var cell: engine.layout.Cell = @bitCast(engine.cell.at(@intCast(tx), 136));
+    var cell: engine_shaders_layout.Cell = @bitCast(engine_sheet_cell.at(@intCast(tx), 136));
     cell.flip = flip;
     const face = art_vampire.face_of(@bitCast(cell)) orelse return null;
     return .{ .bits = @bitCast(cell), .face = face };
@@ -376,7 +388,7 @@ fn take_c_ring(off: [2]i32, pulse: f64) ?palette.Color {
     const distance = std.math.hypot(x - center_x, (y - center_y) * 1.1);
     if (distance < 5 or distance > 9) return null;
     const keep = (0.5 + pulse * 0.4) * (1 - (distance - 5) / 4.0);
-    const rank = engine.dither.bayer4(@intFromFloat(@mod(x, 4)), @intFromFloat(@mod(y, 4)));
+    const rank = engine_shaders_dither.bayer4(@intFromFloat(@mod(x, 4)), @intFromFloat(@mod(y, 4)));
     if (@as(f64, @floatFromInt(rank)) >= keep * 16) return null;
     return if (distance > 7) .wine else .red;
 }
@@ -477,6 +489,12 @@ test "facing up the ring shows whole over the hood, at night only" {
 
 test "the pulse steps every 100 ms through its four strengths" {
     try std.testing.expectEqual(@as(usize, 0), pulse_step(0));
-    try std.testing.expectEqual(@as(usize, 1), pulse_step(engine.layout.ticks_per_second / 10));
-    try std.testing.expectEqual(@as(usize, 0), pulse_step(4 * engine.layout.ticks_per_second / 10));
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        pulse_step(engine_shaders_layout.ticks_per_second / 10),
+    );
+    try std.testing.expectEqual(
+        @as(usize, 0),
+        pulse_step(4 * engine_shaders_layout.ticks_per_second / 10),
+    );
 }

@@ -1,7 +1,7 @@
 //! the leopard's cells on the sheet (workfiles art/leopard/*.png, 48x48 cells) and its bound roll
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 pub const band_col = 104;
 pub const band_row = 144;
@@ -31,9 +31,9 @@ fn first_cell(part: Part) u8 {
 
 pub const facing_cells = first_cell(.hurt_flash) + 1;
 
-fn body(part: Part) engine.Strip.Strips {
-    var out: engine.Strip.Strips = undefined;
-    for (std.enums.values(engine.Strip.Dir)) |d| {
+fn body(part: Part) EngineSheetStrip.Strips {
+    var out: EngineSheetStrip.Strips = undefined;
+    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         const row: u8 = switch (d) {
             .down => 0,
             .up => 1,
@@ -55,7 +55,7 @@ fn body(part: Part) engine.Strip.Strips {
 // bound (it turns as it pushes off), down again, up into the strike stance
 pub const Bound = enum(u8) { gather, first, paws, second, paws_again, stance };
 
-pub const look: engine.Strip.Look = .{
+pub const look: EngineSheetStrip.Look = .{
     .idle = body(.idle),
     .move = body(.walk),
     .run = body(.walk),
@@ -69,7 +69,7 @@ pub const jab = body(.jab);
 pub const kick = body(.kick);
 
 // the simple change for now (morph-leopard builds the real one): gathered, a white flash, up
-pub const morph: engine.Strip = .{
+pub const morph: EngineSheetStrip = .{
     .tx = band_col,
     .ty = change_row,
     .frames = 3,
@@ -83,7 +83,7 @@ test "the leopard's band: cols 104-207, rows 144-159, no strip overlaps, left mi
     var n: usize = 0;
     for (parts) |p| {
         const group = body(p);
-        for ([_]engine.Strip.Dir{ .down, .up, .right }) |d| {
+        for ([_]EngineSheetStrip.Dir{ .down, .up, .right }) |d| {
             const s = group.get(d);
             rects[n] = .{ s.tx, s.ty, @as(usize, s.frames) * s.w, s.h };
             n += 1;

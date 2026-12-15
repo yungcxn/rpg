@@ -1,10 +1,10 @@
 //! one live field cricket: chirps at a pace the bed's drive sets
 
 const std = @import("std");
-const synth = @import("synth");
-const Rng = @import("../../Rng.zig");
+const synth = @import("engine:audio/synth.zig");
+const Rng = @import("engine:Rng.zig");
 
-const audio_pan = @import("../pan.zig");
+const audio_pan = @import("engine:audio/pan.zig");
 // each syllable rises and falls over this many samples (against clicks)
 const ramp = 96;
 // the pace drifts by up to `drift_step`/256 a chirp, `drift_most`/256 at most; each chirp
@@ -162,7 +162,7 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
 }
 
 test "a cricket chorus is click free, its pace drifts" {
-    const Meter = @import("../../dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var st: State = .init(7);
     var meter: Meter = .init(synth.rate, 2);
     var dry: [2 * synth.block_frames]i32 = undefined;

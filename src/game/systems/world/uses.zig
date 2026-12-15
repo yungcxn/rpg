@@ -11,7 +11,7 @@ const ItemsUses = @import("../../items/Uses.zig");
 const overworld = @import("../../overworld.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const interact = @import("interact.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 // four hours of the clock: most of a night lit, the place marked from afar
 pub const flare_ticks = 4 * world_lighting.ticks_per_hour;
@@ -155,8 +155,8 @@ fn lighting_flare(
 ) ?@Vector(2, f32) {
     for (uses.flares.items) |flare| if (flare.left > 0) {
         const lit = ItemsUses.flare_light.radius;
-        const lights = engine.vecmath.near(flare.at, mid, lit) or
-            engine.vecmath.near(flare.at, player_at, lit);
+        const lights = engine_vecmath.near(flare.at, mid, lit) or
+            engine_vecmath.near(flare.at, player_at, lit);
         if (lights) return flare.at;
     };
     return null;
@@ -179,7 +179,7 @@ pub fn shied(
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted
 fn away_from(give_up: f32, mid: @Vector(2, f32), light: @Vector(2, f32)) @Vector(2, f32) {
     const offset = mid - light;
-    const len = engine.vecmath.len(offset);
+    const len = engine_vecmath.len(offset);
     const dir: @Vector(2, f32) = if (len < 0.001)
         .{ 0, 1 }
     else
@@ -194,6 +194,6 @@ test "away: past the give up range from where the mob stands, away from the ligh
     try t.expect(away[0] - 100 > 150 and away[1] == 100);
     const stays = away_from(150, .{ 5, 5 }, .{ 5, 5 });
     try t.expect(
-        engine.vecmath.near(stays, .{ 5, 5 }, 170) and !engine.vecmath.near(stays, .{ 5, 5 }, 150),
+        engine_vecmath.near(stays, .{ 5, 5 }, 170) and !engine_vecmath.near(stays, .{ 5, 5 }, 150),
     );
 }

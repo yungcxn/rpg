@@ -6,7 +6,7 @@ const Game = @import("../../Game.zig");
 const PlayerGrip = @import("../../player/Grip.zig");
 const grip = @import("grip.zig");
 const mob_decoy = @import("../../entities/mobs/decoy.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 const mob_kinds = @import("../../entities/mobs/kinds.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 const grid = @import("../../world/grid.zig");
@@ -27,7 +27,7 @@ fn winding(game: *Game) void {
 fn throw_at(game: *Game, to: @Vector(2, f32)) void {
     const from = game.player.feet_middle();
     const offset = to - from;
-    const len = engine.vecmath.len(offset);
+    const len = engine_vecmath.len(offset);
     const way = @Vector(2, f32){ offset[0] / len, offset[1] / len };
     const speed = 3.2;
     const vel = @Vector(2, f32){ way[0] * speed, way[1] * speed };
@@ -131,7 +131,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
 
 test "fuzz: thrown at walls from beside them, the gripped feet never stand in solid" {
     const t = std.testing;
-    const tile: f32 = @floatFromInt(@import("engine").layout.tile_px);
+    const tile: f32 = @floatFromInt(@import("engine:shaders/layout.zig").tile_px);
     var prng = std.Random.DefaultPrng.init(31);
     const rand = prng.random();
     var cases: u32 = 0;

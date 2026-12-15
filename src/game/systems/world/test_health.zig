@@ -11,7 +11,7 @@ const Player = @import("../../Player.zig");
 const interact = @import("interact.zig");
 const heart_pieces = @import("heart_pieces.zig");
 const test_util = @import("../test_util.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const interactables = @import("../../entities/interactables.zig");
 
 test "rolling through thorns: the middle of the roll takes no harm" {
@@ -80,7 +80,7 @@ test "the well heals fully" {
     ).?;
     const spot = overworld.baked.interactable_pos[i];
     game.vitals.health = 1;
-    test_util.face_from_below(&game, .{ spot[0], spot[1] + engine.layout.tile_px });
+    test_util.face_from_below(&game, .{ spot[0], spot[1] + engine_shaders_layout.tile_px });
     game.step(test_util.press(.interact));
     try t.expectEqual(@as(u16, player_health.start_health), game.vitals.health);
     try t.expect(game.sounds.contains(.bucket));

@@ -1,7 +1,7 @@
 //! the player's health in hp: hits, death, healing, a heart's look; the stamina and mana bars
 
 const std = @import("std");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const art_hud = @import("../art/hud.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_hp = @import("../fight/hp.zig");
@@ -16,7 +16,7 @@ pub const wolf_min = wolf_max / 4.0;
 pub const wet_ground = 0.3;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 0.3;
-const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine.layout.ticks_per_second;
+const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine_shaders_layout.ticks_per_second;
 pub const mana_per_tick = start_vessel / mana_refill_ticks;
 
 /// the player's bars in a run: health and its hurt cool down, stamina, mana, wolf time, wetness

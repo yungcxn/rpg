@@ -1,7 +1,7 @@
 //! what the game hands the renderer: sprites, lights, the frame, the start config, the view fit
 
 const std = @import("std");
-const layout = @import("shaders/layout.zig");
+const layout = @import("engine:shaders/layout.zig");
 
 pub const Image = struct {
     w: u32,

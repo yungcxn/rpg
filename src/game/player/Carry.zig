@@ -1,7 +1,5 @@
 //! the player's carrying: the object in the hands, the one thrown, the lift and throw poses, the
 // apples lying about
-
-const engine = @import("engine");
 const items = @import("../items.zig");
 
 pub const Shot = struct {
@@ -31,4 +29,4 @@ pub const Hold = struct { lift: u8 = 0, throw: u8 = 0 };
 held: ?usize = null,
 shot: ?Shot = null,
 hold: Hold = .{},
-drops: engine.Pool(Drop, max_drops) = .{},
+drops: @import("engine:data/Pool.zig").Pool(Drop, max_drops) = .{},

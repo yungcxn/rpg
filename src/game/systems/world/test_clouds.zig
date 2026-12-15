@@ -5,11 +5,11 @@ const controls = @import("../../input/controls.zig");
 const t = std.testing;
 const overworld = @import("../../overworld.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
-const engine = @import("engine");
 const Game = @import("../../Game.zig");
 const clouds = @import("clouds.zig");
 const test_util = @import("../test_util.zig");
 const grid = @import("../../world/grid.zig");
+const engine_shaders_wind = @import("engine:shaders/wind.zig");
 // a tile of tall plants with open ground round it
 fn tall_tile() @Vector(2, f32) {
     const world = &overworld.baked;
@@ -37,7 +37,7 @@ test "the Hedgecutter through tall plants throws chaff and a whisk; other blades
 test "every body breathes: scent under the player, musk under a nose, none under a mob" {
     var game = Game.init_plain();
     game.weather_forced = .{};
-    for (0..engine.wind.wind_ticks * 4) |_| game.step(.empty);
+    for (0..engine_shaders_wind.wind_ticks * 4) |_| game.step(.empty);
     try t.expect(game.clouds.density_at(.scent, game.player.feet_middle()) > 0);
     var nosed: usize = 0;
     for (0..game.mobs.n) |i| {

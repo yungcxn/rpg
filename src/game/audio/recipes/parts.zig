@@ -1,7 +1,7 @@
 //! building blocks of chip sound recipes: tremolo, relay, gust, rest and more
 
 const std = @import("std");
-const synth = @import("synth");
+const engine_audio_synth = @import("engine:audio/synth.zig");
 
 pub const a5 = 880.0;
 pub const c6 = 1046.5;
@@ -9,12 +9,12 @@ pub const a6 = 1760.0;
 pub const e6 = 1318.5;
 
 pub fn tremolo(
-    comptime base: synth.Segment,
+    comptime base: engine_audio_synth.Segment,
     comptime hz: f32,
     comptime depth: f32,
-) [pieces_of(base, hz)]synth.Segment {
+) [pieces_of(base, hz)]engine_audio_synth.Segment {
     const count = pieces_of(base, hz);
-    var out: [count]synth.Segment = undefined;
+    var out: [count]engine_audio_synth.Segment = undefined;
     const freq_last = base.freq_end orelse base.freq;
     const duty_last = base.duty_end orelse base.duty;
     for (&out, 0..) |*piece, i| {
@@ -36,7 +36,7 @@ pub fn tremolo(
     return out;
 }
 
-pub fn pieces_of(comptime base: synth.Segment, comptime hz: f32) usize {
+pub fn pieces_of(comptime base: engine_audio_synth.Segment, comptime hz: f32) usize {
     return pieces_in(base.dur, hz);
 }
 
@@ -44,14 +44,20 @@ pub fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
     return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
 }
 
-pub fn with(comptime base: synth.Segment, comptime changes: anytype) synth.Segment {
+pub fn with(
+    comptime base: engine_audio_synth.Segment,
+    comptime changes: anytype,
+) engine_audio_synth.Segment {
     var out = base;
     for (std.meta.fieldNames(@TypeOf(changes))) |name| @field(out, name) = @field(changes, name);
     return out;
 }
 
 // every segment's loudness times `g`
-pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]synth.Segment {
+pub fn at_gain(
+    comptime segments: anytype,
+    comptime gain: f32,
+) [segments.len]engine_audio_synth.Segment {
     var out = segments;
     for (&out) |*each| {
         each.vol *= gain;
@@ -60,7 +66,7 @@ pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]syn
     return out;
 }
 
-pub fn relay(comptime hz: f32, comptime vol: f32) [2]synth.Segment {
+pub fn relay(comptime hz: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
     return .{
         .{
             .wave = .noise,
@@ -81,10 +87,10 @@ pub fn relay(comptime hz: f32, comptime vol: f32) [2]synth.Segment {
         },
     };
 }
-pub fn rest(comptime dur: f32) synth.Segment {
+pub fn rest(comptime dur: f32) engine_audio_synth.Segment {
     return .{ .wave = .noise, .dur = dur, .freq = 3000, .vol = 0 };
 }
-pub fn ting(comptime hz: f32, comptime vol: f32) synth.Segment {
+pub fn ting(comptime hz: f32, comptime vol: f32) engine_audio_synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.04,
@@ -103,9 +109,9 @@ pub fn spool(
     comptime vol: [2]f32,
     comptime tap_hz: f32,
     comptime tap_vol: f32,
-) [3 * taps]synth.Segment {
+) [3 * taps]engine_audio_synth.Segment {
     @setEvalBranchQuota(100_000);
-    var out: [3 * taps]synth.Segment = undefined;
+    var out: [3 * taps]engine_audio_synth.Segment = undefined;
     var sum: f32 = 0;
     var weight: f32 = 1;
     for (0..taps) |_| {
@@ -140,7 +146,7 @@ pub fn gust(
     comptime dur: f32,
     comptime vol: f32,
     comptime vol_end: f32,
-) synth.Segment {
+) engine_audio_synth.Segment {
     return .{
         .wave = .pulse,
         .dur = dur,

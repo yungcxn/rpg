@@ -6,7 +6,7 @@ const cards = @import("../../cards.zig");
 const text = @import("../../ui/text.zig");
 const Strings = @import("../../ui/text/Strings.zig");
 const measure = @import("../../art/base/measure.zig");
-const engine = @import("engine");
+const engine_text = @import("engine:text.zig");
 const art_font = @import("../../art/font.zig");
 const art_menu_cards = @import("../../art/menu/cards.zig");
 const card_rows = @import("../../art/menu/card_rows.zig");
@@ -174,7 +174,7 @@ test "a hyphen stopgap goes once the plate holds the hyphenated name with its ma
     const plate = plates.get(.featherweight);
     const space: text.layout.Space = .{ .w = plate.w, .h = plate.h };
     const hyphen = "Feather-\nweight";
-    const needs = text.layout.extent(hyphen, look).width() + 2 * engine.text.margin;
+    const needs = text.layout.extent(hyphen, look).width() + 2 * engine_text.margin;
     errdefer std.debug.print("featherweight with its hyphen needs a plate {d} px wide\n", .{needs});
     try std.testing.expect(!space.fits(hyphen, look, .center));
     const name_break = text.lang.cards.get(.featherweight).name_break;

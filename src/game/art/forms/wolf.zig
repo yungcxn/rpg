@@ -1,13 +1,13 @@
 //! the werewolf's cells on the sheet, one set per scariness level
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 pub const Cells = struct {
-    look: engine.Strip.Look,
-    pounce: engine.Strip.Strips,
-    howl: engine.Strip.Strips,
-    morph: engine.Strip,
+    look: EngineSheetStrip.Look,
+    pounce: EngineSheetStrip.Strips,
+    howl: EngineSheetStrip.Strips,
+    morph: EngineSheetStrip,
 };
 
 pub const level_count = 3;
@@ -29,7 +29,7 @@ const facings = [3]Facing{
     .{ .base = 66, .howl = 20, .roll = 24, .hurt = 30, .howl_w = 2, .roll_w = 3 },
 };
 
-fn strip_at(facing: Facing, row: u8, part: Part, frames: u8, flip: bool) engine.Strip {
+fn strip_at(facing: Facing, row: u8, part: Part, frames: u8, flip: bool) EngineSheetStrip {
     const tx: u8, const w: u8 = switch (part) {
         .idle => .{ 0, 2 },
         .move => .{ 4, 2 },
@@ -50,9 +50,9 @@ fn strip_at(facing: Facing, row: u8, part: Part, frames: u8, flip: bool) engine.
     };
 }
 
-fn body(row: u8, part: Part, frames: u8) engine.Strip.Strips {
-    var out: engine.Strip.Strips = undefined;
-    for (std.enums.values(engine.Strip.Dir)) |d| {
+fn body(row: u8, part: Part, frames: u8) EngineSheetStrip.Strips {
+    var out: EngineSheetStrip.Strips = undefined;
+    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         const facing = switch (d) {
             .down => facings[0],
             .up => facings[1],
@@ -63,9 +63,9 @@ fn body(row: u8, part: Part, frames: u8) engine.Strip.Strips {
     return out;
 }
 
-fn pounce_strips(row: u8) engine.Strip.Strips {
-    var out: engine.Strip.Strips = undefined;
-    for (std.enums.values(engine.Strip.Dir)) |d| {
+fn pounce_strips(row: u8) EngineSheetStrip.Strips {
+    var out: EngineSheetStrip.Strips = undefined;
+    for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         const tx: u8 = switch (d) {
             .down => 0,
             .up => 12,
@@ -129,7 +129,7 @@ pub fn index(scariness: u3) usize {
 
 const Rect = struct { tx: usize, ty: usize, w: usize, h: usize };
 
-fn rect_of(strip: engine.Strip) Rect {
+fn rect_of(strip: EngineSheetStrip) Rect {
     return .{ .tx = strip.tx, .ty = strip.ty, .w = strip.frames * strip.w, .h = strip.h };
 }
 
@@ -141,14 +141,14 @@ fn overlaps(a: Rect, b: Rect) bool {
 
 fn all_strips(
     cells: *const Cells,
-    out: *std.ArrayList(engine.Strip),
+    out: *std.ArrayList(EngineSheetStrip),
     gpa: std.mem.Allocator,
 ) !void {
-    const looks = [_]engine.Strip.Strips{
+    const looks = [_]EngineSheetStrip.Strips{
         cells.look.idle, cells.look.move,       cells.look.swing, cells.look.roll,
         cells.look.hurt, cells.look.hurt_flash, cells.pounce,     cells.howl,
     };
-    const sides = [_]engine.Strip.Dir{ .down, .up, .right };
+    const sides = [_]EngineSheetStrip.Dir{ .down, .up, .right };
     for (looks) |group| for (sides) |d| try out.append(gpa, group.get(d));
     try out.append(gpa, cells.morph);
 }
@@ -166,7 +166,7 @@ test "the pick: scariness 0 and 1 are level 1, 2 and 3 their own, nothing above 
 
 test "every level has every action with the same frame counts" {
     const first = levels[0];
-    for (levels) |cells| for (std.enums.values(engine.Strip.Dir)) |d| {
+    for (levels) |cells| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
         inline for (.{ "idle", "move", "run", "swing", "roll", "hurt", "hurt_flash" }) |action| {
             const mine = @field(cells.look, action).get(d);
             const base = @field(first.look, action).get(d);
@@ -182,7 +182,7 @@ test "every level has every action with the same frame counts" {
 
 test "no two levels, actions or facings share a cell" {
     const gpa = std.testing.allocator;
-    var found: std.ArrayList(engine.Strip) = .empty;
+    var found: std.ArrayList(EngineSheetStrip) = .empty;
     defer found.deinit(gpa);
     var owner: std.ArrayList(usize) = .empty;
     defer owner.deinit(gpa);

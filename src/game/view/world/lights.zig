@@ -18,7 +18,8 @@ const view_mobs = @import("../mobs.zig");
 const night = @import("night.zig");
 const Uses = @import("../../items/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
-const engine = @import("engine");
+const engine_cull = @import("engine:cull.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 const Shots = @import("../../entities/Shots.zig");
 const Glowy = @import("../../systems/weapons/Glowy.zig");
 const overworld_types = @import("../../overworld/types.zig");
@@ -70,10 +71,10 @@ fn arc_flash(tick: u32) ?f32 {
 
 // the lights of one frame, dropping any past the room the frame has
 const List = struct {
-    out: []engine.layout.Light,
+    out: []engine_shaders_layout.Light,
     n: usize = 0,
 
-    fn add(list: *List, light: engine.layout.Light) void {
+    fn add(list: *List, light: engine_shaders_layout.Light) void {
         if (list.n == list.out.len) return;
         list.out[list.n] = light;
         list.n += 1;
@@ -81,24 +82,24 @@ const List = struct {
 };
 
 pub fn lights(
-    out: []engine.layout.Light,
+    out: []engine_shaders_layout.Light,
     game: *const Game,
     look: View,
     cam: [2]f32,
     view: [2]f32,
-) []engine.layout.Light {
+) []engine_shaders_layout.Light {
     var lit: List = .{ .out = out };
     const figure = player_look.sprite_at(&game.player, look.draw_t);
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |held| {
         const ground = [2]f32{
-            figure.x + engine.layout.tile_px / 2,
-            engine.cull.bottom(figure) - foot_row,
+            figure.x + engine_shaders_layout.tile_px / 2,
+            engine_cull.bottom(figure) - foot_row,
         };
         const height = if (world_lantern.held(&game.player, &game.inventory, figure)) |held_sprite|
             ground[1] - (held_sprite.y + world_lantern.flame_at[1])
         else
-            engine.layout.tile_px;
+            engine_shaders_layout.tile_px;
         const color = lighting.by_night(held.color, game.hour());
         lit.add(.{
             .x = ground[0],
@@ -110,7 +111,7 @@ pub fn lights(
     }
 
     for (overworld.baked.lamps) |lamp| {
-        if (!engine.cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
+        if (!engine_cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
         lit.add(.{
             .x = lamp[0],
             .y = lamp[1],
@@ -125,7 +126,7 @@ pub fn lights(
         const x = house.at[0] + @as(f32, @floatFromInt(window.light[0]));
         const y = house.at[1] + @as(f32, @floatFromInt(window.light[1]));
         const light_height: f32 = @floatFromInt(window.light[2]);
-        if (!engine.cull.near_below(x, y, radius, light_height, cam, view)) continue;
+        if (!engine_cull.near_below(x, y, radius, light_height, cam, view)) continue;
         lit.add(.{
             .x = x,
             .y = y,
@@ -165,8 +166,8 @@ pub fn lights(
     if (game.player.weapon == .glowy or flying != null) {
         // the lamp flies with the thrown blade, lighting the ground under it (it scouts the dark)
         const held = [2]f32{
-            figure.x + engine.layout.tile_px / 2,
-            engine.cull.bottom(figure) - foot_row,
+            figure.x + engine_shaders_layout.tile_px / 2,
+            engine_cull.bottom(figure) - foot_row,
         };
         const at = if (flying) |shot| [2]f32{
             game.shots.pos[shot][0],
@@ -177,14 +178,14 @@ pub fn lights(
             .y = at[1],
             .radius = glowy_light_radius,
             .color = lighting.by_night(glowy_color, game.hour()),
-            .height = engine.layout.tile_px,
+            .height = engine_shaders_layout.tile_px,
         });
     }
 
     for (game.uses.flares.items, 0..) |flare, index| {
         const radius = Uses.flare_light.radius;
         const burnt_out = flare.left == 0;
-        if (burnt_out or !engine.cull.near(flare.at[0], flare.at[1], radius, cam, view)) continue;
+        if (burnt_out or !engine_cull.near(flare.at[0], flare.at[1], radius, cam, view)) continue;
         const phase: f32 = @floatFromInt(game.tick + index * flare_phase);
         const flicker = 1 + flare_flicker * @sin(phase * flare_rate) *
             @sin(phase * flare_rate * 2.7);
@@ -213,7 +214,7 @@ pub fn lights(
 
     if (arc_flash(game.tick)) |radius| for (overworld.baked.buzz) |cable| {
         const end = [2]f32{ cable[0] + particles.cable_end[0], cable[1] + particles.cable_end[1] };
-        if (!engine.cull.near(end[0], end[1], radius, cam, view)) continue;
+        if (!engine_cull.near(end[0], end[1], radius, cam, view)) continue;
         lit.add(.{
             .x = end[0],
             .y = end[1],
@@ -245,10 +246,10 @@ pub fn lights(
 
     for (overworld.baked.props) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
-        if (!sunflower or !engine.cull.visible(prop, cam, view)) continue;
+        if (!sunflower or !engine_cull.visible(prop, cam, view)) continue;
         lit.add(.{
-            .x = prop.x + engine.layout.tile_px / 2,
-            .y = engine.cull.bottom(prop) - foot_row,
+            .x = prop.x + engine_shaders_layout.tile_px / 2,
+            .y = engine_cull.bottom(prop) - foot_row,
             .height = sunflower_head_height,
             .radius = lighting.sunflower_glow.radius,
             .color = lighting.by_night(lighting.sunflower_glow.color, game.hour()),
@@ -261,7 +262,7 @@ pub fn lights(
 test "lights: a burning flare lights its spot by night, none once burnt out" {
     var game = Game.init_plain();
     game.day_tick = 0;
-    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    var buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;
@@ -283,7 +284,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
-    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    var buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;
@@ -294,8 +295,9 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     try std.testing.expectEqual(catalog.table.get(.lantern).light.?.radius, lit[0].radius);
     try std.testing.expect(lit.len >= 4);
     for (lit[1..]) |light| {
-        const on_screen = light.x > cam[0] - engine.layout.tile_px and light.x < cam[0] + view[0] +
-            engine.layout.tile_px;
+        const on_screen =
+            light.x > cam[0] - engine_shaders_layout.tile_px and light.x < cam[0] + view[0] +
+                engine_shaders_layout.tile_px;
         try std.testing.expect(on_screen);
     }
     game.inventory.cycle_held();
@@ -303,7 +305,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
 }
 
 test "lights: the fire circle glows by night, not at noon (it dithered dots on the ground)" {
-    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    var buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     var colors: [2]u32 = @splat(0xdead);
     for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
@@ -333,7 +335,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 test "lights: Glowy's lamp glows from the player at night, every shot in flight" {
     var game = Game.init();
     game.day_tick = 21 * lighting.ticks_per_hour;
-    var buf: [engine.layout.max_lights]engine.layout.Light = undefined;
+    var buf: [engine_shaders_layout.max_lights]engine_shaders_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = overworld.camera(camera.focus(&game.player, .{}), view);
     const without = lights(&buf, &game, .{}, cam, view).len;

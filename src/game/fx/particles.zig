@@ -6,7 +6,9 @@ const kinds = @import("particles/kinds.zig");
 const art_player = @import("../art/player.zig");
 const art_fx = @import("../art/fx.zig");
 const art_sheet = @import("../art/base/sheet.zig");
-const engine = @import("engine");
+const engine_particles = @import("engine:particles.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 pub const max = 160;
 
@@ -18,8 +20,8 @@ pub const origin = [2]f32{ 2, 13 };
 pub fn shape_cell(shape: kinds.Shape, color: palette.Color, glow: bool) u32 {
     const index: u8 = @backingInt(shape);
     const column = index / 8 * 32 + index % 2 * 16 + @backingInt(color);
-    const cell = engine.cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
-    return if (glow) engine.cell.glowing(cell) else cell;
+    const cell = engine_sheet_cell.at(@intCast(column), @intCast(first_row + index % 8 / 2));
+    return if (glow) engine_sheet_cell.glowing(cell) else cell;
 }
 
 const streak_speed = 1.1;
@@ -67,7 +69,7 @@ const tumbling = [8]Pose{
 };
 
 fn pose(age: u8, vary: u8) Pose {
-    const phase = engine.particles.swing(age, vary);
+    const phase = engine_particles.swing(age, vary);
     // the low bit picks a tumbler
     if (vary & tumbler_bit == tumbler_bit) {
         return tumbling[(phase *% 2 +% pose_round) >> pose_bits];
@@ -75,10 +77,10 @@ fn pose(age: u8, vary: u8) Pose {
     return rocking[(phase +% pose_round) >> pose_bits];
 }
 
-pub const Pool = engine.particles.Pool(kinds.Id, kinds.specs, max);
+pub const Pool = engine_particles.Pool(kinds.Id, kinds.specs, max);
 
 // particle i as a flat sprite on whole art px (its key: the ground y)
-pub fn sprite(pool: *const Pool, i: usize) engine.layout.Sprite {
+pub fn sprite(pool: *const Pool, i: usize) engine_shaders_layout.Sprite {
     const spec = kinds.specs.get(pool.kind[i]);
     const age: f32 = @floatFromInt(pool.age[i]);
     const phase: f32 = @floatFromInt(pool.vary[i]);
@@ -88,19 +90,25 @@ pub fn sprite(pool: *const Pool, i: usize) engine.layout.Sprite {
     const y = @floor(ground_xy[1] - pool.height(i));
     if (pool.kind[i] == .blade_hit) return hit_sprite_at(pool, i, .{ x, y });
     if (pool.kind[i] == .poison_spurt or pool.kind[i] == .poison_droplet) {
-        return engine.cell.flat(engine.cell.sprite(
-            x - engine.layout.tile_px / 2,
-            y - engine.layout.tile_px / 2,
+        return engine_sheet_cell.flat(engine_sheet_cell.sprite(
+            x - engine_shaders_layout.tile_px / 2,
+            y - engine_shaders_layout.tile_px / 2,
             drop_cell(pool, i),
             1,
             1,
         ));
     }
     if (spec.steps.len == 0) {
-        var cell: engine.layout.Cell = @bitCast(spec.cell);
+        var cell: engine_shaders_layout.Cell = @bitCast(spec.cell);
         cell.flip = spec.tumble and (pool.age[i] / tumble_ticks +% pool.vary[i]) % 2 == 0;
-        const half = engine.layout.tile_px / 2;
-        return engine.cell.flat(engine.cell.sprite(x - half, y - half, @bitCast(cell), 1, 1));
+        const half = engine_shaders_layout.tile_px / 2;
+        return engine_sheet_cell.flat(engine_sheet_cell.sprite(
+            x - half,
+            y - half,
+            @bitCast(cell),
+            1,
+            1,
+        ));
     }
     const at = @as(usize, pool.age[i]) * spec.steps.len / pool.life[i];
     var now = spec.steps[@min(at, spec.steps.len - 1)];
@@ -114,12 +122,12 @@ pub fn sprite(pool: *const Pool, i: usize) engine.layout.Sprite {
     }
     const velocity = [3]i32{ pool.vx[i], pool.vy[i], pool.vz[i] };
     const shape = if (spec.streak) streak(velocity) orelse now.shape else now.shape;
-    var cell: engine.layout.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
+    var cell: engine_shaders_layout.Cell = @bitCast(shape_cell(shape, now.color, spec.glow));
     cell.flip = flip and spec.flutter > 0;
     // a mirrored cell puts the origin pixel at the far side
-    const origin_x = if (cell.flip) engine.layout.tile_px - 1 - origin[0] else origin[0];
-    return engine.cell.flat(
-        engine.cell.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1),
+    const origin_x = if (cell.flip) engine_shaders_layout.tile_px - 1 - origin[0] else origin[0];
+    return engine_sheet_cell.flat(
+        engine_sheet_cell.sprite(x - origin_x, y - origin[1], @bitCast(cell), 1, 1),
     );
 }
 
@@ -130,7 +138,7 @@ fn drop_cell(pool: *const Pool, i: usize) u32 {
     const down: i64 = @as(i64, pool.vy[i]) - pool.vz[i];
     const run = @abs(across);
     const rise = @abs(down);
-    const vel: f32 = engine.particles.vel_one;
+    const vel: f32 = engine_particles.vel_one;
     const fast: u64 = @intFromFloat(drop_fast * vel);
     const slow: u64 = @intFromFloat(drop_slow * vel);
     const speed_squared = run * run + rise * rise;
@@ -142,7 +150,7 @@ fn drop_cell(pool: *const Pool, i: usize) u32 {
         break :aim if (up) 1 else 3;
     };
     const short: u32 = @intFromBool(speed_squared < fast * fast);
-    var cell: engine.layout.Cell = @bitCast(art_fx.poison_drop.cell(aim * 2 + short));
+    var cell: engine_shaders_layout.Cell = @bitCast(art_fx.poison_drop.cell(aim * 2 + short));
     cell.flip = across < 0;
     return @bitCast(cell);
 }
@@ -158,7 +166,7 @@ pub fn blade_hit(pool: *Pool, at: [2]f32, z: f32, weapon: u4, level: u2, mirrore
 }
 
 // a blade hit's frame now, its cell's middle on the particle
-fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine.layout.Sprite {
+fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine_shaders_layout.Sprite {
     const pick: HitPick = @bitCast(pool.vary[i]);
     const frame = @as(usize, pool.age[i]) * art_player.sword.hit_frames / pool.life[i];
     const shown = art_player.sword.hit(
@@ -166,22 +174,22 @@ fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine.layout.Sprite {
         pick.level,
         @min(frame, art_player.sword.hit_frames - 1),
     );
-    var cell: engine.layout.Cell = @bitCast(shown.cell);
+    var cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
     cell.flip = pick.mirrored;
     const half = art_player.sword.hit_cell_px / 2;
-    const box_w = @as(u32, shown.w) * engine.layout.tile_px;
+    const box_w = @as(u32, shown.w) * engine_shaders_layout.tile_px;
     const cell_px = art_player.sword.hit_cell_px;
     const box_x = if (pick.mirrored) cell_px - shown.at[0] - box_w else shown.at[0];
     const x = at[0] - half + @as(f32, @floatFromInt(box_x));
     const y = at[1] - half + @as(f32, @floatFromInt(shown.at[1]));
-    return engine.cell.flat(engine.cell.sprite(x, y, @bitCast(cell), shown.w, shown.h));
+    return engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, @bitCast(cell), shown.w, shown.h));
 }
 
 // the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
 fn streak(velocity: [3]i32) ?kinds.Shape {
     const screen_x = velocity[0];
     const screen_y = velocity[1] - velocity[2];
-    const fast: i32 = @round(streak_speed * engine.particles.vel_one);
+    const fast: i32 = @round(streak_speed * engine_particles.vel_one);
     if (screen_x * screen_x + screen_y * screen_y < fast * fast) return null;
     if (@abs(screen_x) > streak_ratio * @abs(screen_y)) return .wide;
     if (@abs(screen_y) > streak_ratio * @abs(screen_x)) return .tall;
@@ -190,7 +198,7 @@ fn streak(velocity: [3]i32) ?kinds.Shape {
 
 test "a leaf swings side to side as it sinks, turning; it lands, lies a while, then fades" {
     const t = std.testing;
-    const edge: engine.layout.Cell = @bitCast(shape_cell(.edge, .sand, false));
+    const edge: engine_shaders_layout.Cell = @bitCast(shape_cell(.edge, .sand, false));
     for ([_]u8{ 0, 1 }) |tumbler| {
         var pool: Pool = .{};
         // still air: only its own swing moves it
@@ -208,7 +216,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
         while (pool.n == 1) {
             const z = pool.height(0);
             const shown = sprite(&pool, 0);
-            const cell: engine.layout.Cell = @bitCast(shown.cell);
+            const cell: engine_shaders_layout.Cell = @bitCast(shown.cell);
             if (z > 0) {
                 flips[@intFromBool(cell.flip)] = true;
                 edges += @intFromBool(cell.tx == edge.tx and cell.ty == edge.ty);
@@ -234,9 +242,9 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     // lying, then darker and smaller at the end
     var lying: Pool = .{};
     lying.emit(.leaf_lime, .{ 50, 50 }, 0, .{ 0, 0, 0 });
-    const first: engine.layout.Cell = @bitCast(sprite(&lying, 0).cell);
+    const first: engine_shaders_layout.Cell = @bitCast(sprite(&lying, 0).cell);
     lying.age[0] = lying.life[0] - 1;
-    const last: engine.layout.Cell = @bitCast(sprite(&lying, 0).cell);
+    const last: engine_shaders_layout.Cell = @bitCast(sprite(&lying, 0).cell);
     try t.expectEqual(@as(u8, @backingInt(palette.Color.lime)), first.tx % 16);
     try t.expectEqual(@as(u8, @backingInt(palette.Color.green)), last.tx % 16);
 }
@@ -249,7 +257,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     try t.expectEqual(@as(f32, 10 - origin[0]), shown.x);
     try t.expectEqual(@as(f32, 16 - origin[1]), shown.y);
     try t.expectEqual(shape_cell(.blob, .snow, false), shown.cell);
-    try t.expect(@as(engine.layout.Size, @bitCast(shown.size)).flat);
+    try t.expect(@as(engine_shaders_layout.Size, @bitCast(shown.size)).flat);
     // every kind draws at every age and pick (cells tumble, lines sway); a blade hit's pick is
     // its look (Pool.blade_hit, tested in systems/fx/test_particles.zig)
     for (std.enums.values(kinds.Id)) |kind| {
@@ -286,15 +294,15 @@ test "a poison drop streaks the way it flies on screen, round when slow, mirrore
     for (cases) |case| {
         var pool: Pool = .{};
         pool.emit(.poison_spurt, .{ 100, 100 }, 10, case.vel);
-        const shown: engine.layout.Cell = @bitCast(sprite(&pool, 0).cell);
-        const drawn: engine.layout.Cell = @bitCast(art_fx.poison_drop.cell(case.frame));
+        const shown: engine_shaders_layout.Cell = @bitCast(sprite(&pool, 0).cell);
+        const drawn: engine_shaders_layout.Cell = @bitCast(art_fx.poison_drop.cell(case.frame));
         try t.expectEqual([3]u32{ drawn.tx, drawn.ty, @intFromBool(case.flip) }, [3]u32{
             shown.tx, shown.ty, @intFromBool(shown.flip),
         });
     }
     var pool: Pool = .{};
     pool.emit(.poison_droplet, .{ 100, 100 }, 0, .{ -2, 0, 1 });
-    const droplet: engine.layout.Cell = @bitCast(sprite(&pool, 0).cell);
+    const droplet: engine_shaders_layout.Cell = @bitCast(sprite(&pool, 0).cell);
     try t.expectEqual(art_fx.poison_drop.tx + drop_droplet, droplet.tx);
 }
 
@@ -316,9 +324,9 @@ test "every shape cell holds its shape, every color in the palette's place" {
     });
     for (std.enums.values(kinds.Shape)) |shape| for (1..16) |color_index| {
         const color: palette.Color = @fromBackingInt(@intCast(color_index));
-        const cell: engine.layout.Cell = @bitCast(shape_cell(shape, color, false));
-        const left = @as(usize, cell.tx) * engine.layout.tile_px;
-        const top = @as(usize, cell.ty) * engine.layout.tile_px;
+        const cell: engine_shaders_layout.Cell = @bitCast(shape_cell(shape, color, false));
+        const left = @as(usize, cell.tx) * engine_shaders_layout.tile_px;
+        const top = @as(usize, cell.ty) * engine_shaders_layout.tile_px;
         // a seed's side pixel is the color's warm neighbor, a leaf's shade its step down
         const second: u8 = switch (shape) {
             .seed => @backingInt(palette.warm[color_index]),
@@ -326,7 +334,7 @@ test "every shape cell holds its shape, every color in the palette's place" {
             else => @intCast(color_index),
         };
         var count: u8 = 0;
-        for (0..engine.layout.tile_px) |y| for (0..engine.layout.tile_px) |x| {
+        for (0..engine_shaders_layout.tile_px) |y| for (0..engine_shaders_layout.tile_px) |x| {
             const pixel = art_sheet.pixel(left + x, top + y);
             if (pixel == 0) continue;
             if (pixel != color_index) try std.testing.expectEqual(second, pixel);

@@ -2,7 +2,8 @@
 // (the mob's grab attack: its decoy in entities/mobs)
 
 const std = @import("std");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
 
 const Grip = @This();
 
@@ -23,7 +24,7 @@ pub const land_cool = 30;
 pub const most_step = 4;
 
 comptime {
-    const tile_px = engine.layout.tile_px;
+    const tile_px = engine_shaders_layout.tile_px;
     std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
 }
 
@@ -31,7 +32,7 @@ pub const Beat = enum { lift, shake, fly };
 
 pub fn beat(self: Grip) Beat {
     const lengths = [_]u32{ hoist_ticks, shake_ticks, fly_ticks };
-    return engine.Strip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
+    return EngineSheetStrip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
 }
 
 /// how far through its beat, 0..1

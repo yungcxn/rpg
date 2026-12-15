@@ -16,7 +16,7 @@ const world_weather = @import("../../world/weather.zig");
 const combat = @import("../../fight/combat.zig");
 const fight_classes = @import("../../fight/classes.zig");
 const overworld = @import("../../overworld.zig");
-const engine = @import("engine");
+const EngineRng = @import("engine:Rng.zig");
 const thunder = @import("../../fight/weapons/thunder.zig");
 
 const echo_salt = 0x200;
@@ -76,8 +76,8 @@ pub const Strike = struct {
     }
 };
 
-strikes: engine.Pool(Strike, max) = .{},
-echoes: engine.Pool(Echo, max * echo_most) = .{},
+strikes: @import("engine:data/Pool.zig").Pool(Strike, max) = .{},
+echoes: @import("engine:data/Pool.zig").Pool(Echo, max * echo_most) = .{},
 // the last strike's spot and the ticks its flash still lights
 flash_at: @Vector(2, f32) = .{ 0, 0 },
 flash_left: u8 = 0,
@@ -272,7 +272,7 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
     const count: usize = if (strike.big) echo_most else @min(by_charge, echo_most - 1);
     for (0..count) |placed| {
         const slot = self.echoes.take_free() orelse return;
-        const hash = engine.Rng.hash(scene.tick, echo_salt +% @as(u32, @intCast(placed)));
+        const hash = EngineRng.hash(scene.tick, echo_salt +% @as(u32, @intCast(placed)));
         const dx = @as(f32, @floatFromInt(hash % (2 * echo_stray + 1))) - echo_stray;
         const dy = @as(f32, @floatFromInt((hash >> 8) % (echo_stray + 1))) - echo_stray / 2;
         slot.* = .{ .at = .{ strike.at[0] + dx, strike.at[1] + dy }, .left = echo_late[placed] };

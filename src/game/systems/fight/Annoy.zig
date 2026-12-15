@@ -5,7 +5,7 @@ const Scene = @import("../Scene.zig");
 const EntitiesStatus = @import("../../entities/Status.zig");
 const Uses = @import("../../items/Uses.zig");
 const world_uses = @import("../world/uses.zig");
-const engine = @import("engine");
+const engine_vecmath = @import("engine:vecmath.zig");
 const mob_types = @import("../../entities/mobs/types.zig");
 
 const Annoy = @This();
@@ -112,12 +112,12 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
         const asker = rand.uintLessThan(usize, mob_types.max);
         const got = sources.nearest(from, asker);
         for (0..sources.n) |k| {
-            const distance = engine.vecmath.distance(sources.at[k], from);
+            const distance = engine_vecmath.distance(sources.at[k], from);
             const fits = sources.who[k] != asker and distance < sources.reach[k];
             if (got) |best_index| {
                 if (k == best_index) try t.expect(fits);
                 if (fits) {
-                    const best = engine.vecmath.distance(sources.at[best_index], from);
+                    const best = engine_vecmath.distance(sources.at[best_index], from);
                     try t.expect(best <= distance);
                 }
             } else try t.expect(!fits);

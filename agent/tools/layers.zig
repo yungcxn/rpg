@@ -9,7 +9,9 @@ const std = @import("std");
 const root = "src";
 const game = "src/game/";
 const roots = [_][]const u8{ root, "tools", "tests", "agent/tools" };
-const cycle_roots = [_][]const u8{ game, "src/engine/" };
+const engine_dir = "src/engine/";
+const engine_prefix = "engine:";
+const cycle_roots = [_][]const u8{ game, engine_dir };
 const allow_path = "agent/tools/layers/allow.txt";
 const usage = "usage: zig run agent/tools/layers.zig [-- --lower]\n" ++
     "--lower: writes the allow-list counts down to the hits left (never up)\n";
@@ -160,9 +162,7 @@ fn imports(scan: *Scan, out: *std.Io.Writer, path: []const u8, data: []const u8)
         while (std.mem.indexOf(u8, rest, open)) |at| {
             rest = rest[at + open.len ..];
             const end = std.mem.indexOfScalar(u8, rest, '"') orelse break;
-            const name = rest[0..end];
-            if (!std.mem.endsWith(u8, name, ".zig")) continue;
-            const target = try std.fs.path.resolvePosix(arena, &.{ dir, name });
+            const target = try import_target(arena, dir, rest[0..end]) orelse continue;
 
             if (shipped and in_game and std.mem.startsWith(u8, target, game)) {
                 const to_rank = rank_of(target[game.len..]);
@@ -225,14 +225,29 @@ fn misnamed(arena: std.mem.Allocator, path: []const u8, code: []const u8) !?[]co
     if (!std.mem.startsWith(u8, body, head) or !std.mem.endsWith(u8, body, tail)) return null;
     const equals_at = std.mem.indexOf(u8, body, open) orelse return null;
     const name = body[head.len..equals_at];
-    const target = try std.fs.path.resolvePosix(arena, &.{
-        std.fs.path.dirname(path) orelse "",
-        body[equals_at + open.len .. body.len - 3],
-    });
-    const want = try path_name(arena, path, target);
+    const dir = std.fs.path.dirname(path) orelse "";
+    const imported = body[equals_at + open.len .. body.len - 3];
+    const target = (try import_target(arena, dir, imported)).?;
+    // outside the engine an engine file is named from src: engine_sheet_cell
+    const in_engine = std.mem.startsWith(u8, path, engine_dir);
+    const importer = if (std.mem.startsWith(u8, imported, engine_prefix) and !in_engine)
+        root ++ "/x.zig"
+    else
+        path;
+    const want = try path_name(arena, importer, target);
     if (std.mem.eql(u8, name, want)) return null;
     return try std.fmt.allocPrint(arena, "{s} imports {s}: name it {s} (kb/design/dev.txt " ++
         "imports)", .{ name, target, want });
+}
+
+// the file an @import names: a path relative to the importer's folder, or engine:<path> (a
+// module build.zig registers per engine file, tools/engine.zig); null for any other module
+fn import_target(arena: std.mem.Allocator, dir: []const u8, name: []const u8) !?[]const u8 {
+    if (std.mem.startsWith(u8, name, engine_prefix)) {
+        return try std.mem.concat(arena, u8, &.{ engine_dir, name[engine_prefix.len..] });
+    }
+    if (!std.mem.endsWith(u8, name, ".zig")) return null;
+    return try std.fs.path.resolvePosix(arena, &.{ dir, name });
 }
 
 // the stem after the folders below the one importer and target share: art_mobs_crab, MobsRoll

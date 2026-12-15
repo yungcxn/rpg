@@ -2,7 +2,8 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 const most = sim.Player.roll_ticks + sim.SlowSoul.stays_ticks;
 
@@ -51,7 +52,7 @@ const Input = enum {
 const Overworld = struct { cards: sim.Binder, worn: sim.Worn, pending: bool };
 const others = [3]sim.cards.Id{ .haki, .still_frame, .billardo };
 
-const image_stub = engine.cell.sprite(0, 0, 0, 1, 2);
+const image_stub = engine_sheet_cell.sprite(0, 0, 0, 1, 2);
 
 fn world_of(k: Key) Overworld {
     var cards: sim.Binder = .{
@@ -79,7 +80,7 @@ fn world_of(k: Key) Overworld {
     worn.down_left.set(.slow_soul, k.soul_down_left);
     worn.down_left.set(.homesick, k.home_down_left);
     worn.down_left.set(.ring_true, k.ring_down_left);
-    const image: ?engine.layout.Sprite = if (k.left > 0) image_stub else null;
+    const image: ?engine_shaders_layout.Sprite = if (k.left > 0) image_stub else null;
     worn.soul = .{ .image = image, .left = k.left, .spared = k.spared };
     worn.home = .{ .since_hit = k.since, .len = @intFromBool(k.trail) };
     return .{ .cards = cards, .worn = worn, .pending = k.pending };

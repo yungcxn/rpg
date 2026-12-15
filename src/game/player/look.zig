@@ -7,12 +7,14 @@ const fight_classes = @import("../fight/classes.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const art_player = @import("../art/player.zig");
-const engine = @import("engine");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 // a knock this hard flashes the hurt body
 const flash_knock = 2.0;
 
-pub fn strip(player: *const Player) engine.Strip {
+pub fn strip(player: *const Player) EngineSheetStrip {
     if (player.mode == .morph) {
         const cells = player.drawn_form().cells(player.scariness);
         return cells.morph orelse cells.look.idle.get(.down);
@@ -35,19 +37,19 @@ pub fn strip(player: *const Player) engine.Strip {
 
 /// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing
 /// clockwise back to it, as the rake strikes)
-pub fn shown_dir(player: *const Player) engine.Strip.Dir {
+pub fn shown_dir(player: *const Player) EngineSheetStrip.Dir {
     const rounds = pose(player).rounds;
     if (player.mode != .attack or rounds == 0) return player.dir;
     const move_spec = player.spec();
     if (!move_spec.out(player.mode_ticks)) return player.dir;
-    const clockwise = [_]engine.Strip.Dir{ .right, .down, .left, .up };
-    const from = std.mem.indexOfScalar(engine.Strip.Dir, &clockwise, player.dir).?;
+    const clockwise = [_]EngineSheetStrip.Dir{ .right, .down, .left, .up };
+    const from = std.mem.indexOfScalar(EngineSheetStrip.Dir, &clockwise, player.dir).?;
     const passed = player.mode_ticks - move_spec.windup;
     const quarters = (passed * 4 * rounds + move_spec.active / 2) / move_spec.active;
     return clockwise[(from + quarters) % 4];
 }
 
-pub fn attack_body(player: *const Player) engine.Strip.Strips {
+pub fn attack_body(player: *const Player) EngineSheetStrip.Strips {
     const own = player.shape().cells(player.scariness).bodies.get(player.spec().motion);
     return own orelse pose(player).body;
 }
@@ -114,7 +116,7 @@ pub fn frame(player: *const Player) u32 {
         },
         .morph => {
             if (player.change_beats()) |beats| {
-                return beats[engine.Strip.beat_at(beats, player.mode_ticks -| 1)].frame;
+                return beats[EngineSheetStrip.beat_at(beats, player.mode_ticks -| 1)].frame;
             }
             const frames = strip(player).frames;
             const index = player.mode_ticks * frames / player.morph_len();
@@ -124,26 +126,39 @@ pub fn frame(player: *const Player) u32 {
     return (player.mode_ticks / per) % strip(player).frames;
 }
 
-pub fn sprite(player: *const Player) engine.layout.Sprite {
+pub fn sprite(player: *const Player) engine_shaders_layout.Sprite {
     return sprite_at(player, 1);
 }
 
-pub fn sprite_at(player: *const Player, alpha: f32) engine.layout.Sprite {
+pub fn sprite_at(player: *const Player, alpha: f32) engine_shaders_layout.Sprite {
     const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
     const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;
 
     const cell = strip(player).cell(frame(player));
-    return engine.cell.sprite(x - overhang(player), y, cell, player.drawn_form().tiles_wide, 2);
+    return engine_sheet_cell.sprite(
+        x - overhang(player),
+        y,
+        cell,
+        player.drawn_form().tiles_wide,
+        2,
+    );
 }
 
 pub fn overhang(player: *const Player) f32 {
-    return @as(f32, @floatFromInt(player.drawn_form().tiles_wide - 1)) * engine.layout.tile_px / 2;
+    return @as(
+        f32,
+        @floatFromInt(player.drawn_form().tiles_wide - 1),
+    ) * engine_shaders_layout.tile_px / 2;
 }
 
-pub fn drawn(player: *const Player, placed: engine.layout.Sprite) engine.layout.Sprite {
+pub fn drawn(
+    player: *const Player,
+    placed: engine_shaders_layout.Sprite,
+) engine_shaders_layout.Sprite {
     const body = strip(player);
-    const size: engine.layout.Size = @bitCast(placed.size);
-    const dx = @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * engine.layout.tile_px / 2;
-    const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * engine.layout.tile_px;
-    return engine.cell.sprite(placed.x - dx, placed.y - dy, placed.cell, body.w, body.h);
+    const size: engine_shaders_layout.Size = @bitCast(placed.size);
+    const dx =
+        @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * engine_shaders_layout.tile_px / 2;
+    const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * engine_shaders_layout.tile_px;
+    return engine_sheet_cell.sprite(placed.x - dx, placed.y - dy, placed.cell, body.w, body.h);
 }

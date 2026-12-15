@@ -3,7 +3,8 @@ const PlayerCarry = @import("../../player/Carry.zig");
 const timings = @import("../timings.zig");
 const Sorted = @import("../Sorted.zig");
 const art_player = @import("../../art/player.zig");
-const engine = @import("engine");
+const engine_shaders_layout = @import("engine:shaders/layout.zig");
+const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const player_look = @import("../../player/look.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
@@ -44,8 +45,8 @@ fn frame(player: *const Player, carrying: *const PlayerCarry) ?Frame {
 pub fn body(
     player: *const Player,
     carrying: *const PlayerCarry,
-    figure: engine.layout.Sprite,
-) ?engine.layout.Sprite {
+    figure: engine_shaders_layout.Sprite,
+) ?engine_shaders_layout.Sprite {
     const carry_frame = frame(player, carrying) orelse return null;
     const strips = switch (carry_frame.pose) {
         .squat, .hold => art_player.lift,
@@ -53,21 +54,21 @@ pub fn body(
         .throw => art_player.throw,
     };
     const cell = strips.get(player.dir).cell(carry_frame.at);
-    return engine.cell.sprite(figure.x, figure.y, cell, 1, 2);
+    return engine_sheet_cell.sprite(figure.x, figure.y, cell, 1, 2);
 }
 
 pub fn add_object(
     sorted: *Sorted,
     player: *const Player,
     carrying: *const PlayerCarry,
-    figure: engine.layout.Sprite,
+    figure: engine_shaders_layout.Sprite,
     feet_key: f32,
     object: usize,
 ) void {
     const key = feet_key + Sorted.key_bias.carried;
     const cell = timings.object_cell(overworld.baked.obj_kind[object]);
     const carry_frame = frame(player, carrying) orelse {
-        sorted.add_keyed(engine.cell.sprite(figure.x, figure.y - float_dy, cell, 1, 1), key);
+        sorted.add_keyed(engine_sheet_cell.sprite(figure.x, figure.y - float_dy, cell, 1, 1), key);
         return;
     };
     const dir = player.dir;
@@ -80,25 +81,28 @@ pub fn add_object(
         const up = dir == .up;
         const ground: f32 = if (up) squat_up_ground else squat_ground;
         const x = figure.x + ahead * squat_reach;
-        const on_ground = engine.cell.sprite(x, figure.y + ground, cell, 1, 1);
+        const on_ground = engine_sheet_cell.sprite(x, figure.y + ground, cell, 1, 1);
         sorted.add_keyed(on_ground, if (up) feet_key - 1 else key);
         return;
     }
     const top = if (carry_frame.pose == .walk) walk_head_top[carry_frame.at] else hold_head_top;
     const y = figure.y + top + chest_below_head_top - object_top;
     if (dir == .down) {
-        sorted.add_keyed(engine.cell.sprite(figure.x, y, cell, 1, 1), key);
+        sorted.add_keyed(engine_sheet_cell.sprite(figure.x, y, cell, 1, 1), key);
         sorted.add_keyed(
-            engine.cell.sprite(figure.x, y, art_player.grip, 1, 1),
+            engine_sheet_cell.sprite(figure.x, y, art_player.grip, 1, 1),
             key + grip_over_object,
         );
         return;
     }
     const behind = feet_key + carried_behind;
     if (dir == .up) {
-        const peek = engine.cell.sprite(figure.x - up_side_peek, y - up_depth, cell, 1, 1);
+        const peek = engine_sheet_cell.sprite(figure.x - up_side_peek, y - up_depth, cell, 1, 1);
         sorted.add_keyed(peek, behind);
         return;
     }
-    sorted.add_keyed(engine.cell.sprite(figure.x + ahead * side_reach, y, cell, 1, 1), behind);
+    sorted.add_keyed(
+        engine_sheet_cell.sprite(figure.x + ahead * side_reach, y, cell, 1, 1),
+        behind,
+    );
 }
