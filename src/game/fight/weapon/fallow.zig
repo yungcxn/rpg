@@ -21,10 +21,8 @@ pub const sounds: Sounds = .{
 // its poison spurts out of the body instead (system/fx/particle.zig poison_spurts)
 pub const hit_sprays = FxSpray.none;
 
-// Fallow, the scythe (kb/design/weapons.txt Fallow): the reaper; low wide reaps (the widest sweep,
-// short reach), the hook last (the tip reaches, the drag: system/weapon/fallow.zig); the heavy is
-// the reaping dash, the whole player carried along the facing with the blade out, the second
-// heavy dashes back, the charged one long, whirling twice round and a turn more a level
+// kb/design/weapons.txt Fallow; the hook's drag: system/weapon/fallow.zig; the heavy carries
+// the player along the facing, the second dashes back; the charged whirls a turn more a level
 pub const moves = .{
     .light1 = .{
         .windup = 7,
@@ -101,7 +99,6 @@ pub const moves = .{
         .stamina = 11,
         .cancel_from = 36,
     },
-    // the charge holds the spin's wind up, the parry the scythe up, the riposte a reaping dash
     .charge = .{ .motion = .spin },
     .parry = .{ .motion = .fallow_guard },
     .riposte = .{ .motion = .dash },

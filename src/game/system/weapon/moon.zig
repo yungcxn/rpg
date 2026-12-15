@@ -21,9 +21,7 @@ pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
 }
 
 /// a level 3 heavy shoots the crescent from the middle of its reach (the user 2026-12-13: the
-/// tip too far, the feet in the body), its mist trailing as its wake;
-/// any other swing leaves a cloud of mist ahead of its reach, drifting the way it faced (level 1
-/// a thin one)
+/// tip too far, the feet in the body); any other swing leaves mist ahead (level 1 a thin one)
 fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
@@ -76,7 +74,6 @@ fn shed_wakes(scene: Scene) void {
     }
 }
 
-/// the cleave lands: the stone bites the ground ahead, clods fly, the screen jolts
 pub fn slam(scene: Scene, reach: [4]f32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();

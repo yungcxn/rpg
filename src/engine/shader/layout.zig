@@ -187,7 +187,7 @@ pub const Remap = extern struct {
         return r;
     }
 
-    /// index's counterpart, the inverse of of()
+    /// the inverse of of()
     pub fn get(self: Remap, index: u32) u32 {
         const word = if (index < 8) self.lo else self.hi;
         return word >> @intCast(index % 8 * 4) & 15;
@@ -265,7 +265,7 @@ comptime {
     if (@sizeOf(Push) > 128) @compileError("push constants over the 128 bytes vulkan promises");
 }
 
-// per quad data for the fragment shader: sheet origin of the quad and its kind
+// per quad data for the fragment shader: its size in tiles and its kind
 pub const Quad = packed struct(u32) {
     w_tiles: u6 = 0,
     h_tiles: u6 = 0,
@@ -320,7 +320,7 @@ pub fn get_int(comptime T: type, comptime name: []const u8, v: u32) i32 {
     return @bitCast(raw);
 }
 
-// a signed field's value (two's complement in its bits), as a float
+// get_int as a float
 pub fn get_signed(comptime T: type, comptime name: []const u8, v: u32) f32 {
     const bits = @bitSizeOf(@FieldType(T, name));
     const raw: f32 = @floatFromInt(get(T, name, v));

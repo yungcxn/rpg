@@ -1,8 +1,8 @@
 //! sheet pixel origin of a cell's current animation frame, shared by both shaders
 
-// shared by both shaders; returns an int because the backend mis-stores returned arrays
 const layout = @import("engine:shader/layout.zig");
 
+// x | y << 16 in one int: the backend mis-stores returned arrays
 pub fn origin(cell: u32, w_tiles: u32, h_tiles: u32, time: u32, phase: u32) u32 {
     const C = layout.Cell;
     const frames = layout.get(C, "frames_minus1", cell) + 1;

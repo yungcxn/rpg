@@ -6,8 +6,7 @@ const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 const sfx = @import("sfx.zig");
 
-// how loud a sound is alone: lufs over its 400 ms blocks, a shorter one padded with silence
-// to one block (its momentary loudness)
+// alone: lufs over its 400 ms blocks, a shorter one padded to one block (momentary loudness)
 fn lufs_of(sound: recipe.Id) f32 {
     const block = engine_audio_synth.rate * 2 / 5;
     const x = sfx.bank.decoded(sound);
@@ -157,9 +156,9 @@ const punch_levels = [5]recipe.Id{
 };
 
 // the user 2026-12-07: each punch level its own sound, not one scaled; each lasts 50 ms more
-// than the one before (its own parts: the fist's ring at 2, the plate's at 3 and the cave in's
-// at 5 are held notes above); 1 to 3 strike at once, 4 vents and 5 draws back before the
-// blow, and 5 alone strikes twice
+// than the one before (the fist's ring at 2, the plate's at 3 and the cave in's at 5 are held
+// notes in sfx.zig); 1 to 3 strike at once, 4 vents and 5 draws back before the blow, and 5
+// alone strikes twice
 test "the overdrive punch's levels are each their own event, level 5 two blows" {
     const t = std.testing;
     for (punch_levels[0..4], punch_levels[1..]) |a, b| {

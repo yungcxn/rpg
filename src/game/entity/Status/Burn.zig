@@ -10,7 +10,7 @@ const unit = 60;
 // the burnt share of a hp not yet taken (in `unit` parts), per carrier
 burnt: [carrier.count]u16 = @splat(0),
 
-/// the whole hp carrier k loses this tick with `stacks` burning; the rest kept for the next
+/// the whole hp carrier `slot` loses this tick with `stacks` burning; the rest kept for the next
 pub fn burn(self: *Burn, slot: usize, stacks: u3) u16 {
     if (stacks == 0) {
         self.burnt[slot] = 0;
@@ -22,7 +22,7 @@ pub fn burn(self: *Burn, slot: usize, stacks: u3) u16 {
     return hp;
 }
 
-/// the share of a hp burning off carrier k now, 0 to below 1
+/// the share of a hp burning off carrier `slot` now, 0 to below 1
 pub fn share(self: *const Burn, slot: usize) f32 {
     const part: f32 = @floatFromInt(self.burnt[slot]);
     return part / unit;

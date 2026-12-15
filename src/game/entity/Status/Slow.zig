@@ -12,7 +12,7 @@ pub fn pace(stacks: u3) f32 {
     return 1 - 0.25 * @as(f32, @floatFromInt(stacks));
 }
 
-/// whether carrier k acts this tick at `share` of its speed
+/// whether carrier `slot` acts this tick at `share` of its speed
 pub fn acts(self: *Slow, slot: usize, share: f32) bool {
     const owed = &self.owed[slot];
     owed.* += share;

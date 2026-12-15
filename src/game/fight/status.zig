@@ -1,5 +1,5 @@
 //! the statuses a hit can leave and how a mob kind stands against each (the rules and the
-// stacks: systems/fight/Status.zig)
+// stacks: entity/Status.zig)
 
 const std = @import("std");
 
@@ -19,7 +19,7 @@ pub const Kind = enum(u3) {
     // the thunder scroll's charge: the carrier zaps the nearest other mob, the stacks set how
     // often and how far
     charge,
-    // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still `stun_ticks` a
+    // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still Stun.ticks a
     // stack held; no stack is added while it stands stunned
     stun,
 };

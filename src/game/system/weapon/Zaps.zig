@@ -31,8 +31,7 @@ pub const Arc = struct {
 
 arcs: @import("engine:data/Pool.zig").Pool(Arc, max) = .{},
 
-/// each tick: the arcs age; every charged mob whose zap comes due strikes the nearest other
-/// living mob within its reach
+/// every charged mob whose zap comes due strikes the nearest other living mob in its reach
 pub fn step(self: *Zaps, scene: Scene) void {
     for (&self.arcs.items) |*zap_arc| zap_arc.age +|= 1;
     const mobs = scene.mobs;
@@ -66,7 +65,6 @@ pub fn arc(
     self.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
-// the arc lands on mob j: its crackle, sparks off it, a scratch of hp
 fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
     const to = scene.mobs.middle(j);
     self.arc(scene, from, to, false);

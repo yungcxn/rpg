@@ -143,8 +143,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
 });
 
 pub const home_share = 2;
-/// a lobbed bomb's height over the ground through its flight: up and down, highest halfway,
-/// the arc steep (the view and the flames it sheds share it)
+/// a lobbed bomb's height, px (the view and the flames it sheds share it)
 pub fn lob(age: u16, life: usize) f32 {
     const share = @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
     return lob_px * @sin(std.math.pi * share);
@@ -152,7 +151,7 @@ pub fn lob(age: u16, life: usize) f32 {
 
 const lob_px = 12;
 
-/// a bouncing shot's height over the ground: hops of `hop_ticks`, each a little lower
+/// a bouncing shot's height, px: each hop a little lower
 pub fn hop(age: u16, life: usize) f32 {
     const share = @as(f32, @floatFromInt(age % hop_ticks)) / hop_ticks;
     const fade = 1 - 0.5 * @as(f32, @floatFromInt(age)) / @as(f32, @floatFromInt(life));
@@ -175,9 +174,7 @@ fn eased(comptime px: f32, comptime ticks: usize) [ticks]f32 {
     return out;
 }
 
-// the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
-// 2026-12-08: "a bit projectily"), about 20 px over 2 s
-// how long a swing's mist and a crescent's wake hang (the user 2026-12-13: they vanished too
+// a swing's mist and a crescent's wake hang longer (the user 2026-12-13: they vanished too
 // quickly at 2 s and 1.25 s)
 const mist_ticks = 3.5 * 60;
 const wake_ticks = 2.5 * 60;
@@ -187,6 +184,8 @@ const full_mist: Inflict = .{
     .max = 2,
 };
 
+// the moon sword's mist drifts a little forward, slowing to a stop as it fades (the user
+// 2026-12-08: "a bit projectily"), about 32 px over 3.5 s
 fn mist_of(status: Inflict) Spec {
     return .{
         .speeds = &ramp(0.3, 0.01, mist_ticks),
@@ -238,7 +237,7 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]f32 
 pub const Struck = std.bit_set.Integer(mob.max + 1);
 pub const dummy_bit = mob.max;
 
-n: usize = 0,
+n: u8 = 0,
 kind: [max]Kind = undefined,
 side: [max]Side = undefined,
 pos: [max]@Vector(2, f32) = undefined,
@@ -300,7 +299,6 @@ pub fn speed_at(spec: Spec, age: u16) f32 {
     return spec.home[@min(home - spec.hang, spec.home.len - 1)];
 }
 
-/// a returning shot on its way to the hand
 pub fn homing(self: *const Shots, i: usize) bool {
     const spec = specs.get(self.kind[i]);
     return spec.home.len > 0 and self.age[i] >= spec.speeds.len + spec.hang;
@@ -317,7 +315,7 @@ pub fn recall(self: *Shots, i: usize) void {
     self.age[i] = @max(self.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
 }
 
-/// removes the shot at `i`, keeping the order of the rest
+/// keeps the order of the rest
 pub fn kill(self: *Shots, i: usize) void {
     const columns = .{
         &self.kind, &self.side,   &self.pos,    &self.dir,

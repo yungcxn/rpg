@@ -22,9 +22,8 @@ const Context = @import("Context.zig");
 
 const Boulderhead = @This();
 
-/// the earthquake drop's crack running ahead from just short of the stone along `way`: px its
-/// front has run, the blow its spikes topple with, what they have struck already, the level's
-/// look and the ticks the last spikes still rise after the run ends
+/// the earthquake drop's crack, from just short of the stone along `way`; `run`: px its front
+/// has run, `tail`: ticks the last spikes still rise after the run ends
 const Crack = struct {
     at: @Vector(2, f32),
     way: @Vector(2, f32),
@@ -38,7 +37,7 @@ const Crack = struct {
     tail: u8 = spike_hits,
 };
 
-/// a rock spike the crack raises: its foot on the ground, its size and look, its age in ticks
+/// `age` in ticks
 pub const Spike = struct {
     at: @Vector(2, f32) = .{ 0, 0 },
     size: u2 = 0,
@@ -52,8 +51,7 @@ pub const Spike = struct {
 
     pub const live = up;
 
-    /// its rise frame (art_props.things.spike), and px it stands lifted (the overshoot as it
-    /// bursts)
+    /// its rise frame (art_props.things.spike) and px lifted (the overshoot as it bursts)
     pub fn frame(self: Spike) struct { u2, f32 } {
         if (self.age < spike_full) return .{ @intCast(self.age), 0 };
         if (self.age < spike_full + 2) return .{ 2, 1 };
@@ -61,7 +59,7 @@ pub const Spike = struct {
         return .{ if (self.age < sink_from + 2) 1 else 0, 0 };
     }
 
-    /// the ground its foot breaks: what stands there is struck as it rises
+    /// what stands there is struck as it rises
     pub fn foot(self: Spike) [4]f32 {
         const width = fight_weapon_boulderhead.spike_widths[self.size];
         return .{ self.at[0] - width / 2, self.at[1] - 3, width, 6 };
@@ -76,9 +74,8 @@ const sink_from = 30;
 pub const spike_life = sink_from + 4;
 const max_spikes = 24;
 
-/// Millstone roll (the class's level 3 perk, kb/design/weapons.txt class perks): the drop lets the
-/// stone off the mast on its rope; it rolls the crack's run like a wheel, throwing aside what
-/// it meets, then is reeled back to the hands
+/// Millstone roll (class level 3 perk, kb/design/weapons.txt class perks): the drop lets the
+/// stone off the mast on its rope, it rolls the crack's run and is reeled back
 pub const Roll = struct {
     from: @Vector(2, f32),
     way: @Vector(2, f32),
@@ -91,7 +88,6 @@ pub const Roll = struct {
         return .{ self.from[0] + self.way[0] * self.out, self.from[1] + self.way[1] * self.out };
     }
 
-    /// the ground it rolls over
     pub fn box(self: Roll) [4]f32 {
         const middle = self.at();
         const reach: f32 = fight_weapon_boulderhead.roll_reach;
@@ -103,14 +99,12 @@ crack: ?Crack = null,
 roll: ?Roll = null,
 spikes: @import("engine:data/Pool.zig").Pool(Spike, max_spikes) = .{},
 
-/// the stone's weight carries the player along a pendulum swing; the crush's first tick shoves
-/// all around its impact outward, the drop's lets the crack run; the crack runs on after the
-/// move
 /// a respawn stops a rolling boulder
 pub fn reset(self: *Boulderhead, _: Context) void {
     self.roll = null;
 }
 
+/// the crack and the roll run on after the move
 pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
     const scene = context.scene;
     const knocks = context.knocks;
@@ -159,8 +153,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
     };
 }
 
-/// the way a Boulderhead blow throws mob i: a pendulum swing sideways along its arc,
-/// leaning ahead; any other blow straight away from `from`
+/// a pendulum swing throws sideways along its arc, leaning ahead; any other blow away from `from`
 pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) {
     const player = scene.player;
     if (player.fighter() == .boulderhead and fight_weapon_boulderhead.pendulum(player.move)) {
@@ -173,14 +166,13 @@ pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) 
     return engine_vecmath.unit_or(middle - from, player.dir.ahead());
 }
 
-// the way a pendulum swing runs: the forehand toward the player's left, the back swing right
+// the forehand runs toward the player's left, the back swing right
 fn swing_side(dir: EngineSheetStrip.Dir, motion: fight_combat.Motion) @Vector(2, f32) {
     const ahead = dir.ahead();
     const sign: f32 = if (motion == .boulderhead_back) -1 else 1;
     return .{ ahead[1] * sign, -ahead[0] * sign };
 }
 
-// every mob within the crush's radius of its impact thrown outward from it
 fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: fight_combat.Spec) void {
     const mobs = scene.mobs;
     const ahead = scene.player.dir.ahead();
@@ -203,9 +195,7 @@ fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: fight_combat.
 
 const toppling: EntityMobFatigue.Blow = .{ .way = .in, .heavy = true };
 
-// the crack's front runs on until its length or a wall, raising spikes as it passes their
-// spots (up to the wall's foot, where the ground heaves); the rising spikes strike, the crack
-// ends once its last ones are up
+// the crack ends once its last spikes are up (`tail`)
 pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     const crack = &(self.crack orelse return);
     defer {
@@ -232,12 +222,11 @@ pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     }
 }
 
-// the crack's front `px` along its run
 fn front_of(crack: Crack, along: f32) @Vector(2, f32) {
     return .{ crack.at[0] + crack.way[0] * along, crack.at[1] + crack.way[1] * along };
 }
 
-// px the front can run on toward `to`, a px at a time, before a wall stops it (`to`: none)
+// a px at a time; no wall: `to`
 fn open_to(scene: Scene, crack: Crack, to: f32) f32 {
     var along = crack.run;
     while (along < to) {
@@ -250,7 +239,6 @@ fn open_to(scene: Scene, crack: Crack, to: f32) f32 {
     return to;
 }
 
-// the front meets a wall: the ground at its foot heaves, clods and dust thrown back off it
 fn meets_wall(scene: Scene, crack: Crack, along: f32) void {
     const at = front_of(crack, along);
     const back = std.math.atan2(-crack.way[1], -crack.way[0]);
@@ -260,8 +248,7 @@ fn meets_wall(scene: Scene, crack: Crack, along: f32) void {
     scene.play_at(.boulderhead_crack_wall, at[0]);
 }
 
-// a rising spike strikes what stands on its foot: the drop's blow with the whole bar, past any
-// guard, each thing once a drop
+// the drop's blow with the whole bar, past any guard, each thing once a drop
 fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
     const box = spike.foot();
     const mobs = scene.mobs;
@@ -285,9 +272,8 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
     }
 }
 
-// the spikes whose spots the front passes from the run's px to `to`: one on the line (a px to
-// either side by turns), a smaller pair either side of it every third spot; mid sized past a
-// third of the run, tall past two thirds
+// one on the line (a px to either side by turns), a smaller pair either side every third spot;
+// mid sized past a third of the run, tall past two thirds
 fn raise_spikes(self: *Boulderhead, scene: Scene, crack: Crack, to: f32) void {
     const across = @Vector(2, f32){ -crack.way[1], crack.way[0] };
     var k: u32 = 0;
@@ -322,8 +308,7 @@ fn raise_spikes(self: *Boulderhead, scene: Scene, crack: Crack, to: f32) void {
     }
 }
 
-// a spike bursts up out of the ground: its slot is the oldest one, rubble thrown off its foot
-// in its level's stuff
+// its slot is the oldest one
 fn raise(
     self: *Boulderhead,
     scene: Scene,
@@ -345,8 +330,6 @@ fn raise(
     parts.burst(.dust, at, 1, 2, 0.6, 0.3);
 }
 
-// the spikes grow old a tick: a glint at the tip as one stands full, grit as it starts to sink,
-// chips as it crumbles away
 fn age_spikes(self: *Boulderhead, scene: Scene) void {
     for (&self.spikes.items) |*spike| {
         if (!spike.up()) continue;
@@ -368,14 +351,12 @@ fn rubble(level: u2) fx_particle_kind.Id {
     };
 }
 
-/// Boulderhead in hand is bare: its millstone is off the mast, rolling or being reeled in
+/// the millstone is off the mast, rolling or being reeled in
 pub fn rolling(self: *const Boulderhead, player: *const Player) bool {
     return self.roll != null and player.fighter() == .boulderhead;
 }
 
-// the millstone rolls out a tick, to the crack's length or a wall, throwing aside each mob
-// it meets once (a blow of its own, then a knock away from its line); then it is reeled back and
-// caught
+// each mob it meets once: a blow of its own, then a knock away from its line
 fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     const roll = &(self.roll orelse return);
     defer self.roll = if (roll.back and roll.out <= 0) null else roll.*;
@@ -435,16 +416,13 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     }
 }
 
-// clods the crush and the drop throw up around the impact
 const crush_clods = 6;
 const drop_clods = 10;
-// clods the crack's front throws back off a wall it meets
 const wall_clods = 4;
 // px apart the crack's pieces lie, each a 2 px diagonal, `\` and `/` in turn, a second row
 // beside it the other way round: a zig-zag two px wide
 const crack_step = 2;
 
-// the stone lands: the ground kicks up all round, clods and dust thrown out, a jolt
 fn ground_blow(scene: Scene, at: @Vector(2, f32), clods: usize, jolt: u8) void {
     fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, at, 0, std.math.pi * 2, clods);
     scene.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
@@ -452,8 +430,6 @@ fn ground_blow(scene: Scene, at: @Vector(2, f32), clods: usize, jolt: u8) void {
     scene.juice.shake = @max(scene.juice.shake, jolt);
 }
 
-// the crack's pieces from px `from` to `to` along its run, and the ground its front breaks
-// kicking up ahead of it
 fn lay_crack(scene: Scene, crack: Crack, to: f32) void {
     var k: u32 = @intFromFloat(@ceil(crack.run / crack_step));
     while (@as(f32, @floatFromInt(k * crack_step)) < to) : (k += 1) {

@@ -121,7 +121,6 @@ pub fn face_of(away: @Vector(2, f32), facing: @Vector(2, f32)) Face {
 
 /// the blow a player's move strikes: its body motion sets the way, chains of one motion swap
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
-// every motion names its way: a new one fails the build until it is listed
 pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,

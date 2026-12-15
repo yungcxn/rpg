@@ -15,8 +15,8 @@ pub const strikes = struct {
     pub const hit_sprays = FxSpray.none;
 };
 
-// fists and feet, no blade (claws stay in until a later level): quick and cheap, the most
-// hits a second of the forms; jab bodies on thrust, kick bodies on sweep (Form.Cells.bodies)
+// no blade (claws stay in until a later level); jab bodies on thrust, kick bodies on sweep
+// (player/Form.zig bodies)
 const strike_moves = .{
     .light1 = jab(18),
     .light2 = jab(20),

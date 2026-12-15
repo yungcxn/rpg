@@ -5,11 +5,8 @@ const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
-// Dreck, the never washed knife (kb/design/weapons.txt Dreck): the fastest lights and the shortest
-// reach; three quick stabs and a backhand rip; light still held after the rip keeps stabbing
-// (a stab every 6 ticks, `flurry_stamina` each) until the bar runs dry; the heavy stab sticks
-// in a struck mob up to `rip_window` ticks, a heavy press rips it out; the second heavy drags
-// the blade across the whole body (the gunk is system/weapon/dreck.zig)
+// kb/design/weapons.txt Dreck; the gunk: system/weapon/dreck.zig; light held after the rip
+// stabs on until the bar runs dry; the heavy stab sticks in a struck mob up to `rip_window` ticks
 pub const flurry_stamina = 1;
 pub const rip_window = 40;
 pub const class: combat.Class = .{ .lights = 4, .bag = true };

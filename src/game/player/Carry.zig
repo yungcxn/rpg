@@ -3,7 +3,7 @@
 const item = @import("../item.zig");
 
 pub const Shot = struct {
-    obj: usize,
+    obj: u16,
     pos: @Vector(2, f32),
     vel: @Vector(2, f32),
     z: f32,
@@ -26,7 +26,7 @@ pub const throw_ticks = 12;
 
 pub const Hold = struct { lift: u8 = 0, throw: u8 = 0 };
 
-held: ?usize = null,
+held: ?u16 = null,
 shot: ?Shot = null,
 hold: Hold = .{},
 drops: @import("engine:data/Pool.zig").Pool(Drop, max_drops) = .{},

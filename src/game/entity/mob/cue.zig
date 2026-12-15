@@ -34,7 +34,6 @@ pub fn wreck_sound(mob_kind: mob.Kind) recipe.Id {
     return kind.table.get(mob_kind).wreck_sound;
 }
 
-/// a mob's sound and the pitch it plays at
 pub const Heard = struct { sound: recipe.Id, pitch: i8 = 0 };
 
 pub fn heard(sound: ?recipe.Id) ?Heard {

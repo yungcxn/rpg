@@ -76,17 +76,15 @@ pub const Shape = enum(u4) {
     star = 12,
 };
 
-// a palette color and a shape in one byte
 pub const Step = packed struct(u8) { color: palette.Color, shape: Shape };
 
 pub fn look(color: palette.Color, shape: Shape) Step {
     return .{ .color = color, .shape = shape };
 }
 
-// how a kind looks and moves. steps share its life evenly; a cell kind shows `cell` instead
-// streak: fast, it shows the 2 px shape along its motion; tumble: a cell flips every few
-// ticks; sway: px it wobbles sideways; glow: lit at night. life, gravity, drag, bounce, grip,
-// splash, wind, flutter and fall move it (engine_particles.Pool says how)
+// steps share its life evenly; a cell kind shows `cell` instead. streak: fast, it shows the
+// 2 px shape along its motion; tumble: a cell flips every few ticks; sway: px it wobbles
+// sideways; glow: lit at night. the rest move it (engine:particle.zig Pool says how)
 pub const Spec = struct {
     steps: []const Step = &.{},
     cell: u32 = engine_sheet_cell.empty,
@@ -128,8 +126,7 @@ fn leaf(comptime color: palette.Color) Spec {
 }
 
 pub const specs = std.enums.EnumArray(Id, Spec).init(.{
-    // a puff of dust, pale against the ground, rising a little as it thins into its color
-    // (snow: shade turns it the gray blue of the sky; peach turned pink there)
+    // rising as it thins (snow: shade turns it the gray blue of the sky; peach turned pink there)
     .dust = .{
         .steps = &.{
             look(.snow, .blob), look(.snow, .blob), look(.snow, .blob),
@@ -139,7 +136,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = -0.01,
         .drag = 0.9,
     },
-    // sand flicked by a boot: a short arc of pale grains settling darker
+    // sand flicked by a boot
     .grain = .{
         .steps = &.{ look(.peach, .dot), look(.peach, .dot), look(.orange, .dot) },
         .life = .{ 16, 24 },
@@ -152,7 +149,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .bounce = 0.3,
         .grip = 0.3,
     },
-    // a grass blade flicked or cut, turning over as it flutters down
+    // a grass blade flicked or cut
     .blade = .{
         .steps = &.{
             look(.green, .slash), look(.green, .tall),  look(.green, .lash),
@@ -180,14 +177,14 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = 0.1,
         .splash = .fleck,
     },
-    // where a blade meets metal or stone: a white star, then a dot
+    // where a blade meets metal or stone
     .glint = .{
         .steps = &.{ look(.snow, .plus), look(.sand, .plus), look(.sand, .dot) },
         .life = .{ 6, 6 },
         .gravity = 0,
         .glow = true,
     },
-    // hot metal off a blade: white, cooling through sand and orange to rust, bouncing
+    // hot metal off a blade
     .spark = .{
         .steps = &.{ look(.snow, .dot), look(.sand, .dot), look(.orange, .dot), look(.rust, .dot) },
         .life = .{ 14, 22 },
@@ -198,7 +195,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .streak = true,
     },
-    // the snapped cable's crackle: a white hot star, then a 2 px core cooling in place
+    // the snapped cable's crackle
     .arc = .{
         .steps = &.{
             look(.snow, .plus), look(.snow, .blob), look(.snow, .blob),  look(.sand, .blob),
@@ -208,7 +205,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = 0,
         .glow = true,
     },
-    // the crackle's sparks: high arcs that bounce once and cool through the warm ramp
+    // the crackle's sparks
     .zap = .{
         .steps = &.{
             look(.snow, .dot),   look(.snow, .dot),   look(.sand, .dot), look(.sand, .dot),
@@ -222,8 +219,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .streak = true,
     },
-    // a lantern's ember: rises, flickers between hot and red (red reads on the lit ground),
-    // drifts and dims over a long life
+    // a lantern's ember, flickering hot and red (red reads on the lit ground)
     .ember = .{
         .steps = &.{
             look(.snow, .tall), look(.sand, .tall),   look(.snow, .tall),   look(.red, .tall),
@@ -239,8 +235,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 2,
         .wind = 0.015,
     },
-    // the ground split by Boulderhead's drop: a dark zig-zag on the ground, `\` and `/` pieces in
-    // turn, lying there a while and fading out through the earth's colours
+    // the ground split by Boulderhead's drop: a zig-zag of `\` and `/` pieces with crack_up
     .crack = .{
         .steps = &.{
             look(.ink, .slash), look(.ink, .slash), look(.wine, .slash), look(.rust, .dot),
@@ -257,8 +252,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = 0,
         .grip = 0,
     },
-    // a lick of flame off a burning body: shoots up fast, hot white to sand to red, gone in a
-    // blink (many of them read as fire, not as embers)
+    // a lick of flame off a burning body (many of them read as fire, not as embers)
     .flame = .{
         .steps = &.{
             look(.snow, .tall),   look(.sand, .tall), look(.sand, .tall), look(.orange, .tall),
@@ -270,8 +264,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .sway = 1,
     },
-    // seed fluff drifting over a meadow by day: a light core with a sunlit side, catching
-    // the sun now and then (a star for a few ticks), faint as it comes and goes
+    // seed fluff drifting over a meadow by day, catching the sun now and then
     .mote = .{
         .steps = &.{
             look(.peach, .dot), look(.snow, .seed), look(.snow, .seed),  look(.snow, .seed),
@@ -286,7 +279,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 3,
         .wind = 0.04,
     },
-    // a mote of dust or pollen hanging in the sun, a pixel, glinting as it turns
+    // dust or pollen hanging in the sun, glinting as it turns
     .speck = .{
         .steps = &.{
             look(.peach, .dot), look(.snow, .dot), look(.snow, .dot),  look(.sand, .dot),
@@ -307,7 +300,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .drag = 0.85,
         .glow = true,
     },
-    // straw dust from the dummy, slow to settle
+    // straw dust from the dummy
     .chaff = .{
         .steps = &.{ look(.sand, .dot), look(.orange, .dot) },
         .life = .{ 24, 34 },
@@ -350,7 +343,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .grip = 0.4,
         .tumble = true,
     },
-    // the vampire's change: cold mist pooling low at the feet, thinning from sky into navy
+    // the vampire's change: cold mist pooling low at the feet
     .mist = .{
         .steps = mist_steps,
         .life = .{ 34, 50 },
@@ -359,8 +352,8 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
         .wind = 0.01,
     },
-    // the moon's slowing mist (its swings, its crescent, a slowed body): the same mist, lingering
-    // twice as long (the user 2026-12-13: it vanished too quickly)
+    // the moon's slowing mist (its swings, its crescent, a slowed body): lingers twice as long
+    // (the user 2026-12-13: it vanished too quickly)
     .slow_mist = .{
         .steps = mist_steps,
         .life = .{ 70, 100 },
@@ -369,7 +362,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
         .wind = 0.01,
     },
-    // Fallow's poison dripping off a poisoned body, bursting purple where it lands
+    // Fallow's poison dripping off a poisoned body
     .poison = .{
         .steps = &.{ look(.lime, .tall), look(.lime, .tall), look(.green, .tall) },
         .life = .{ 24, 32 },
@@ -377,8 +370,8 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .grip = 0,
         .splash = .poison_fleck,
     },
-    // Fallow's poison spurting out of a cut body (poison_spurts): an ink outlined drop drawn
-    // by its motion (particles.drop_cell), two droplets hopping off where it lands
+    // Fallow's poison out of a cut body (system/fx/particle.zig poison_spurts), drawn by its motion
+    // (fx/particle.zig drop_cell)
     .poison_spurt = .{
         .life = .{ spurt_life, spurt_life },
         .gravity = 0.14,
@@ -391,13 +384,11 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = 0.12,
         .grip = 0,
     },
-    // purple flecks bursting off a landed drop
     .poison_fleck = .{
         .steps = &.{ look(.pink, .blob), look(.purple, .dot), look(.wine, .dot) },
         .life = .{ 10, 16 },
         .grip = 0,
     },
-    // a bubble rising off a poisoned body, popping purple
     .poison_bubble = .{
         .steps = &.{
             look(.lime, .blob),  look(.lime, .blob), look(.green, .blob), look(.lime, .dot),
@@ -407,15 +398,14 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = 0,
         .grip = 0,
     },
-    // red flung off the coat's lining as it flares: a short arc, darkening as it lands
+    // red flung off the coat's lining as it flares
     .blood = .{
         .steps = &.{ look(.red, .dot), look(.red, .dot), look(.wine, .dot) },
         .life = .{ 18, 26 },
         .gravity = 0.06,
         .grip = 0,
     },
-    // the slow heal's shimmer: green glints rising slowly around the body, a star now and
-    // then, fading into green as they go
+    // the slow heal's shimmer rising around the body
     .balm = .{
         .steps = &.{
             look(.snow, .dot),  look(.lime, .plus), look(.lime, .dot),  look(.lime, .dot),
@@ -428,7 +418,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .sway = 1,
     },
-    // the bait's scent: warm wisps curling up off it, rust into wine, drifting on the wind
+    // the bait's scent, drifting on the wind
     .scent = .{
         .steps = &.{
             look(.peach, .dot), look(.orange, .wide), look(.rust, .wide), look(.rust, .wide),
@@ -440,8 +430,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 2,
         .wind = 0.03,
     },
-    // an annoying mob fuming: a puff of steam blown up and out of its top, white thinning to
-    // sky, quick and short like a huff
+    // an annoying mob fuming: a quick huff of steam out of its top
     .huff = .{
         .steps = &.{
             look(.snow, .blob), look(.snow, .blob), look(.snow, .wide), look(.snow, .wide),
@@ -452,10 +441,10 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .drag = 0.86,
         .wind = 0.02,
     },
-    // a blade look's hit at the contact (kb/design/weapons.txt blade levels): its drawn frames in
-    // turn, still, the look and facing in its pick (Pool.blade_hit)
+    // a blade look's hit at the contact (kb/design/weapons.txt blade levels), its look and facing
+    // in its pick (fx/particle.zig blade_hit)
     .blade_hit = .{ .life = .{ 9, 9 }, .gravity = 0, .glow = true },
-    // red lead paint knocked off the painted span: flakes turning over as they fall
+    // red lead paint knocked off the painted span
     .paint = .{
         .steps = &.{
             look(.red, .wide),  look(.red, .tall), look(.wine, .wide), look(.red, .dot),

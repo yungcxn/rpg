@@ -58,7 +58,7 @@ fn tint_of(kind: fight_status.Kind) palette.Tint {
 // a mob under several tinting statuses shows each in turn, this many ticks a tint
 const tint_ticks = 30;
 
-/// mob i's status tint: its statuses' tints in turn, none without one
+/// its statuses' tints in turn, none without one
 pub fn tint(statuses: *const EntityStatus, tick: u32, i: usize) palette.Tint {
     const carrier = EntityStatus.Carrier.mob(i);
     if (statuses.is_stunned(carrier)) return .dark;
@@ -73,7 +73,6 @@ pub fn tint(statuses: *const EntityStatus, tick: u32, i: usize) palette.Tint {
     return shown[tick / tint_ticks % tints];
 }
 
-/// mob i's sprite in its status tint
 pub fn tinted(
     statuses: *const EntityStatus,
     tick: u32,

@@ -33,14 +33,14 @@ pub fn toward(from: @Vector(2, f32), to: @Vector(2, f32), most: f32) @Vector(2, 
     return from + scale(to - from, most) / @as(@Vector(2, f32), @splat(d));
 }
 
-/// v at length 1; straight down when it is too short to have a direction
+/// straight down when v is too short to have a direction
 pub fn unit(v: @Vector(2, f32)) @Vector(2, f32) {
     const l = len(v);
     if (l < min_len) return .{ 0, 1 };
     return v / @as(@Vector(2, f32), @splat(l));
 }
 
-/// v at length 1; `none` when v is zero
+/// `none` when v is zero
 pub fn unit_or(v: @Vector(2, f32), none: @Vector(2, f32)) @Vector(2, f32) {
     const l = len(v);
     return if (l == 0) none else v / @as(@Vector(2, f32), @splat(l));
@@ -67,7 +67,6 @@ pub fn bezier_tangent(
     return scale(b - a, 1 - t) + scale(c - b, t);
 }
 
-/// the length of a path through whole px points
 pub fn path_len(points: []const [2]u16) f32 {
     var total: f32 = 0;
     for (points[0 .. points.len - 1], points[1..]) |from, to| total += px_distance(from, to);
@@ -116,7 +115,6 @@ pub fn nearest_offset(points: []const [2]f32, from: @Vector(2, f32)) ?@Vector(2,
     return best;
 }
 
-/// the unit vector at an angle in degrees
 pub fn heading(deg: f32) @Vector(2, f32) {
     const rad = deg * std.math.pi / 180;
     return .{ @cos(rad), @sin(rad) };

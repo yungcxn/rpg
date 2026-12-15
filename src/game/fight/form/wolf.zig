@@ -29,9 +29,7 @@ pub const claws = struct {
     pub const hit_sprays = FxSpray.none;
 };
 
-// the werewolf: claws (swipe, swipe, maul), a long pounce for heavy and charged (a second
-// pounce after the first; its weight costs: 35, charged 45), the claws quick and cheap; no
-// parry (its form cannot) and no mana spells, the howl instead
+// no parry (player/form/wolf.zig can_parry), the howl instead of mana spells
 const claw_moves = .{
     .light1 = .{
         .windup = 3,

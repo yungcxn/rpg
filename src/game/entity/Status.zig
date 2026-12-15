@@ -30,7 +30,7 @@ pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
 pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
-/// how near a mob must be to turn on an annoying source, by its stacks
+/// px a mob turns on an annoying source from, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
     std.debug.assert(StatusCharge.every.len == rules.get(.charge).max + 2);
@@ -55,7 +55,7 @@ const Entry = struct {
     timers: [max_stacks]u16 = @splat(0),
 };
 
-/// a carrier index: the player, then each mob
+/// an entry for every carrier and kind, so it never runs full
 pub const capacity = status_carrier.count * std.enums.values(fight_status.Kind).len;
 
 /// stacks that ran out on a tick
@@ -68,18 +68,16 @@ fire: StatusBurn = .{},
 charge: StatusCharge = .{},
 stuns: StatusStun = .{},
 
-/// a mob kind's standing against a status (its kind row)
 fn affinity(kind_of_mob: mob.Kind, kind: fight_status.Kind) fight_status.Affinity {
     return mob_kind.table.get(kind_of_mob).resist.get(kind);
 }
 
-/// the stacks a mob of kind `k` may take: none immune, one more weak
+/// none immune, one more weak
 pub fn max_for(kind_of_mob: mob.Kind, kind: fight_status.Kind) u3 {
     return max_of(kind_of_mob, kind, rules.get(kind).max);
 }
 
-/// the stacks a mob of kind `k` may take where a source allows `max` (the moon sword's
-/// level 1 mist one)
+/// where a source allows `max` (the moon sword's level 1 mist one)
 pub fn max_of(kind_of_mob: mob.Kind, kind: fight_status.Kind, max: u3) u3 {
     return switch (affinity(kind_of_mob, kind)) {
         .immune => 0,
@@ -88,8 +86,7 @@ pub fn max_of(kind_of_mob: mob.Kind, kind: fight_status.Kind, max: u3) u3 {
     };
 }
 
-/// whether a carrier acts this tick: slowed it skips a share of ticks, so it moves and attacks
-/// slower alike
+/// slowed it skips a share of ticks, so it moves and attacks slower alike
 pub fn acts(self: *Status, carrier: Carrier) bool {
     if (self.stuns.left[@backingInt(carrier)] > 0) return false;
     return self.slow.acts(@backingInt(carrier), self.pace(carrier));
@@ -242,8 +239,6 @@ test "a hit adds a stack, each drops on its own clock, past the max the shortest
     try t.expectEqual(1, statuses.pace(carrier));
 }
 
-// the drain meter's invariant over any walk: the hp drained times poison_px plus what it still
-// holds is every px moved times the stacks then, and it holds less than a hp
 test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune takes no stack" {
     var statuses: Status = .{};
     statuses.add(.player, .mend, 60, 6);

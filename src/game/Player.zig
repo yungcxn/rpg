@@ -50,7 +50,7 @@ pub const Input = struct {
     run: bool = false,
     press: fight_combat.Press = .none,
     attack_held: bool = false,
-    // the heavy key held: a scroll's heavy charges by it (Back To Ashes' inferno bomb)
+    // charges a heavy that charges, or any scroll's heavy
     heavy_held: bool = false,
     wade: bool = false,
     tired: bool = false,
@@ -60,7 +60,7 @@ pub const Input = struct {
     mana: f32 = 0,
     // the fire circle burns round the player: its heavy puts it out for free
     circle_lit: bool = false,
-    // the right hand's cycle key and what it cycles through (blades and owned scrolls)
+    // the right hand's cycle key
     swap: bool = false,
     cycle: fight_combat.Cycle = .{},
     morph: bool = false,
@@ -77,8 +77,7 @@ const back_hop_height = 7.0;
 
 const Hop = struct { ticks: u8, from: f32, to: f32 };
 
-/// the cyborg's arms: the one in hand and the level of each (the skill tree's, set by the game;
-/// 0: not owned), the ticks the attack key has charged the cannon or punch, the release waiting
+/// levels: the skill tree's, set by the game, 0: not owned; charge: ticks the attack key charged
 pub const Arms = struct {
     held: fight_form_cyborg.Arm = .saber,
     levels: fight_form_cyborg.Levels = fight_form_cyborg.base,
@@ -86,10 +85,9 @@ pub const Arms = struct {
     release_level: u3 = 0,
 };
 
-/// what one class keeps on the body: a stuck blade's ticks in its mob (Dreck, Spec.stick), the
-/// lights in a row (Well Chain, Class.momentum), the steered run or charge walk, whether it hops
-/// back (Reach: only off a heavy body) and whether the move before it did (Spec.niche.spring),
-/// the turns a whirl adds (Fallow's level, fight_combat.whirled)
+/// stuck: Dreck (Spec.stick); momentum: Well Chain; running: the steered run or charge walk;
+/// hops: Reach, only off a heavy body; sprung: the move before hopped (Spec.niche.spring);
+/// more_turns: Fallow's level (fight_combat.whirled)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
@@ -139,7 +137,6 @@ buffer_age: u8 = 0,
 // pressed once the running move's blade was out: it waits for the move's chain, never ages
 buffer_waits: bool = false,
 hold: bool = false,
-// the hold is the heavy key's (a scroll's heavy), not the attack key's
 hold_heavy: bool = false,
 landed: bool = false,
 charge_from: fight_combat.Move = .light1,
@@ -217,7 +214,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     self.free(input, solid);
 }
 
-// the dash's last trail_ticks positions, newest first, for the afterimages
+// newest first
 fn remember_trail(self: *Player) void {
     std.mem.copyBackwards(@Vector(2, f32), self.trail[1..], self.trail[0 .. trail_ticks - 1]);
     self.trail[0] = self.pos;
@@ -274,7 +271,7 @@ fn charge_step(self: *Player, input: Input) bool {
     return true;
 }
 
-// the level the hold has reached so far, 0: not charging
+// 0: not charging
 pub fn charge_level(self: *const Player) u3 {
     const arm = self.in_hand() orelse return 0;
     return fight_form_cyborg.level_of(self.arms.charge, self.arms.levels.get(arm));
@@ -294,7 +291,7 @@ fn remember(self: *Player, press: fight_combat.Press) void {
     if (self.buffer_age > fight_combat.buffer_ticks) self.buffered = .none;
 }
 
-// the move the buffered press starts out of the running one, null while it waits
+// null while the buffered press waits
 fn next_move(
     self: *const Player,
     input: Input,
@@ -709,19 +706,17 @@ fn next_roll(self: *const Player) fight_combat.Roll {
     return if (sprint) fight_combat.sprinted(roll) else roll;
 }
 
-// the cyborg's arm in hand (null: none owned, or another form)
+// null: none owned, or another form
 pub fn in_hand(self: *const Player) ?fight_form_cyborg.Arm {
     if (!self.shape().arms) return null;
     return fight_form_cyborg.owned(self.arms.held, self.arms.levels);
 }
 
-// the form fights: its own weapon or the hand's, or for the cyborg an owned arm
 pub fn armed(self: *const Player) bool {
     if (self.shape().arms) return self.in_hand() != null;
     return self.shape().armed;
 }
 
-// a scroll in hand: the attack keys cast its spells
 pub fn casts(self: *const Player) bool {
     return fight_class.is_scroll(self.fighter());
 }
@@ -746,7 +741,7 @@ pub fn change_beats(self: *const Player) ?[]const EngineSheetStrip.Beat {
 }
 
 /// the spell the move lets go this tick; a charging cast still held at its wind up's end waits:
-/// the charge takes it over (Back To Ashes' heavy into the bomb)
+/// the charge takes it over (Back To Ashes' fireballs into the bomb)
 pub fn cast_now(self: *const Player) fight_combat.Cast {
     const move_spec = self.spec();
     if (self.mode != .attack or self.mode_ticks != move_spec.windup) return .none;
@@ -839,7 +834,6 @@ pub fn hands(self: *const Player) @Vector(2, f32) {
     return .{ middle[0] + ahead[0] * hands_out, middle[1] - hands_up + ahead[1] * hands_out };
 }
 
-/// the ground under the casting hands
 pub fn hands_ground(self: *const Player) @Vector(2, f32) {
     const ahead = self.dir.ahead();
     const middle = self.feet_middle();
@@ -929,7 +923,7 @@ pub fn hop_lift(self: *const Player) f32 {
     return @floatFromInt(step % 2 * charge_step_lift);
 }
 
-/// the steps a charge has walked so far, null while it stands or no charge builds
+/// null while it stands or no charge builds
 fn charge_steps(self: *const Player) ?u16 {
     const walking_charge = self.mode == .attack and self.move == .charge and self.niche.running > 0;
     if (!walking_charge) return null;

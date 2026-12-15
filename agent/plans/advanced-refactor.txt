@@ -6,17 +6,3 @@ This file keeps the plan until each part is done, then its lines go.
 
 3 scatter (the design: kb/design/code.txt kind rosters): mobs, weapons, forms by roster, then
 the enum switch audit (exhaustive-switches) and kind capabilities where code is touched
-
-5 stored pointers, a performance analysis first
-- rule: rules.txt says handles over pointers, nothing measures it; dev.txt gets: data stores an
-  index, never a pointer, the smallest index type the count fits (u32, u16 where it fits)
-- scope: stored pointers (fields, arrays and lists of *T: 8 bytes, an indirection, cache
-  misses, broken when data moves: dump, restore, hot reload); pointer parameters stay (3a uses
-  &game.player)
-- pointer-audit: a tool lists every stored pointer ([N]*T, []*T, ArrayList(*T), ?*T fields,
-  pointer fields in hot structs) with file:line, struct size, hot (per frame or entity) or
-  cold; baseline frame time and hot struct sizes with agent/tool/perf.zig before any change
-- pointer-indices: arrays of pointers to indices, then pointer fields in hot structs to indices
-  or handles, then index widths (u64/usize to u32/u16 where the count fits); each step measured
-  against the baseline, results in kb/perf.txt; then a lint: a new stored pointer in a hot
-  struct fails unless allow-listed

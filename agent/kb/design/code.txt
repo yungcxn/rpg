@@ -105,7 +105,11 @@ Decided 2026-12-02 to 2026-12-15.
   chain) is measured and reported, never fixed by bending the rule.
 - comments: none unless a why the code cannot show; lower case, no full stop, one line; every
   file opens with one //! line; a stopgap says // shortcut: <the limit>, <when to upgrade>.
-- data: handles and indices over stored pointers, struct of arrays for hot data, a niche of a
+  The pass rule (the user 2026-12-15): a line restating a name or the next line goes; whys,
+  units and measures, shortcut lines and a pointer to a non-obvious file or kb stay; a comment
+  explaining a vague name becomes a rename.
+- data: handles and indices over stored pointers, in the smallest int their count fits (a
+  count of 16 mobs a u8, never usize), struct of arrays for hot data, a niche of a
   few entries its own small table, fields only some kinds use in a nested niche struct with
   defaults; vectors as @Vector(2, f32) with no type name, the math ops with logic in one file,
   one line @reduce forms inline. Constraints are performance (the user 2026-12-02): pack to the

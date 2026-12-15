@@ -44,7 +44,7 @@ pub fn add_keyed(sorted: *Sorted, sprite: shader_layout.Sprite, key: f32) void {
     sorted.n += 1;
 }
 
-// an insertion sort: the whole scene build, this sort in it, measured 0.085 ms a frame (perf.txt)
+// insertion: the whole scene build with this sort measured 0.085 ms a frame (kb/perf.txt)
 pub fn sort(sorted: *Sorted) void {
     std.sort.insertion(Keyed, sorted.items[0..sorted.n], {}, by_key);
 }

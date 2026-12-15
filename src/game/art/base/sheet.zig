@@ -116,7 +116,6 @@ fn blob_pixel(bytes: []const u8, w: usize, x: usize, y: usize) u8 {
     return @intCast(word >> @intCast(x % pixels_per_word * bits_per_pixel) & color_mask);
 }
 
-/// a block of tiles has a drawn pixel
 pub fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
     for (0..w) |x| for (0..h) |y| if (!tile_empty(tx + x, ty + y)) return true;
     return false;

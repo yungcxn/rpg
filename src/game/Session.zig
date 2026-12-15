@@ -57,7 +57,6 @@ reply_buf: [1024]u8 = undefined,
 
 pub const Error = error{ BadGive, RecordFailed };
 
-/// the renderer's atlases and tints from the game's art
 pub fn renderer_config() engine_draw.Config {
     return .{ .atlases = atlases(), .tints = sim.art_base_sheet.tints };
 }
@@ -73,7 +72,7 @@ fn atlases() engine_draw.Atlases {
 
 pub const mixer_tables = world_ambience_table.played;
 
-/// a game started as the options say, in place (the recorder's writer points into it)
+/// in place: the recorder's writer points into it
 pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!void {
     const dev_start = build_options.dev and !options.bare;
     self.* = .{
@@ -199,7 +198,6 @@ fn remote_view(self: *const Session, view: [2]f32) sim.DevControl.View {
     };
 }
 
-/// one frame: keys, ctl lines, the ticks due, the scene and its render, probes
 pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     const platform = host.platform;
     const renderer = host.renderer;

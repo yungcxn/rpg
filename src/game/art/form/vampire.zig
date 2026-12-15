@@ -60,7 +60,6 @@ pub const Face = struct {
 
 pub const cell_px =
     [2]u8{ cell_w * engine_shader_layout.tile_px, cell_h * engine_shader_layout.tile_px };
-// the face's rows in the cell
 const face_rows = [2]u8{ 24, 34 };
 // no other vampire pixel is pink
 const eye_color = @backingInt(palette.Color.pink);

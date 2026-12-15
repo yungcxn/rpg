@@ -140,7 +140,6 @@ pub fn step_at(comptime Step: type, steps: []const Step, lengths: []const u32, t
     return steps[steps.len - 1];
 }
 
-// the tick a beat starts on
 pub fn start_of(beats: []const Beat, index: usize) u32 {
     return ticks_of(beats[0..index]);
 }

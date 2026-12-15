@@ -1,9 +1,7 @@
 //! work: the worklog as json, jobs and their subs, sections, done history; lint in work/
 
-// open.json holds the topics (their order the priority) and the jobs (id, topic, state, after,
-// notes, subs) in three sections: next (after empty), future work (waits on another job),
-// postponed; fmt keeps the file in board order, so the board only groups it; done.jsonl is the
-// finished history (100 lines)
+// the fields and sections: agent/README.txt status; fmt keeps open.json in board order, so the
+// board only groups it
 const std = @import("std");
 const debt = @import("debt.zig");
 const store = @import("store.zig");

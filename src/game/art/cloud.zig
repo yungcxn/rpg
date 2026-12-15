@@ -15,7 +15,7 @@ pub const patch_px = 8;
 // where a kind's levels start in the block (thin to thick), and the tint it is drawn in
 pub const Look = struct { first: u8, levels: u8, tint: palette.Color };
 
-// the patch of `look` at `level` (1..levels) in frame `frame`
+// `level` runs 1..levels
 pub fn patch(look: Look, level: u8, frame: u8) u32 {
     return engine_sheet_cell.at(col + look.first + level - 1, row + frame);
 }

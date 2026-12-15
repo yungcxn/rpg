@@ -30,10 +30,8 @@ pub const heap_behind = 8.0;
 // stamina each stride of the held run
 const ram_stamina = 1;
 
-// long and narrow: two jabs and a stepping thrust, the point holding light mobs off at its
-// end; light held levels Reach for a run through the herd while stamina lasts, let go into a
-// thrust, or a hop back just short of a heavy body; the heavy strikes one with the bell, the
-// held heavy rakes a slow full round into one heap, both hopping back out off a heavy body
+// the point holds light mobs off at its end; the heavy strikes with the bell, the held heavy
+// rakes the herd into one heap
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.as_built;
 pub const branches: []const BranchRow = &.{};

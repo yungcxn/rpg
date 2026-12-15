@@ -27,30 +27,27 @@ const Context = @import("Context.zig");
 const Thunder = @This();
 
 pub const max = 4;
-// a fork's reach from the hands and how wide ahead it looks (the cosine of its half angle)
+// fork_cone: the cosine of the fork's half angle
 const fork_px = 72;
 const fork_cone = 0.55;
-// with nobody ahead it crackles into the ground this far out
+// with nobody ahead the fork crackles into the ground this far out
 const fizzle_px = 40;
-// the strike: how far ahead and how wide, from a tap to a full hold
-// (`fight_combat.charge_full`, where the charged strike is ready)
+// the strike, from a tap to a full hold (`fight_combat.charge_full`)
 pub const reach_least = 24;
 pub const reach_most = 88;
 pub const radius_least = 12;
 const radius_most = 32;
 pub const delay = 18;
-// px a bolt's jump reaches from the mob it hit
 const jump_px = 56;
 // px over the ground the strike's column starts
 const column_px = 120;
 const flash_ticks = 5;
-// the screen holds this many ticks as a strike lands (the user: "freeze the screen a bit")
+// ticks the screen holds as a strike lands (the user: "freeze the screen a bit")
 pub const freeze = 8;
 const freeze_big = 12;
 const mark_every = 5;
 
-// a charged strike's echoes: more bolts on the spot, a little apart in place and time (none for
-// a tap, two at a full charge); they hurt nothing
+// echoes: harmless bolts a few px and ticks apart, none for a tap, two at a full charge
 pub const echo_most = 2;
 pub const echo_stray = 6;
 pub const echo_late = [_]u8{ 1, 3 };
@@ -67,9 +64,9 @@ pub const Echo = struct {
 const Strike = struct {
     at: @Vector(2, f32) = .{ 0, 0 },
     left: u8 = 0,
-    // the charge it was called with, 0 to 1: its reach and its width
+    // 0 to 1, sets its reach and width
     charge: f32 = 0,
-    // the charged strike's: the bigger jolt, hold, charge and echoes
+    // the charged strike: the bigger jolt, hold, charge and echoes
     big: bool = false,
     damage: u16 = 0,
     poise: u8 = 0,
@@ -81,21 +78,20 @@ const Strike = struct {
 
 strikes: @import("engine:data/Pool.zig").Pool(Strike, max) = .{},
 echoes: @import("engine:data/Pool.zig").Pool(Echo, max * echo_most) = .{},
-// the last strike's spot and the ticks its flash still lights
+// flash_left: ticks the last strike's flash still lights
 flash_at: @Vector(2, f32) = .{ 0, 0 },
 flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to 1 (kept through the release for the call)
 held: f32 = 0,
-// the charged mobs' zaps and every arc drawn
+// also every arc drawn
 zaps: Zaps = .{},
 
-/// after the mobs moved: the charged ones zap
 pub fn after_mobs(self: *Thunder, context: Context) void {
     self.zaps.step(context.scene);
 }
 
-/// a fork: lightning leaps from the hands to the nearest mob ahead in reach (or the dummy), then
-/// jumps on to charged mobs near it (`jumps` times); with nobody ahead it crackles into the ground
+/// to the nearest mob ahead in reach (or the dummy), then on to charged mobs near it; with
+/// nobody ahead it crackles into the ground
 pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     const from = scene.player.hands();
     const spec = scene.player.spec();
@@ -128,7 +124,7 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     }
 }
 
-// the nearest living mob in the fork's cone and reach, or the dummy when it stands nearer
+// or the dummy when it stands nearer
 fn ahead(scene: Scene) ?fight_hit.Target {
     const way = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
@@ -148,7 +144,7 @@ fn ahead(scene: Scene) ?fight_hit.Target {
     return best;
 }
 
-// px from `from` to `to` when it lies nearer than `reach` inside the fork's cone round `way`
+// px from `from` to `to` when inside the cone and `reach`
 fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), reach: f32) ?f32 {
     const offset = to - from;
     const distance = std.math.hypot(offset[0], offset[1]);
@@ -157,8 +153,7 @@ fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), rea
     return distance;
 }
 
-/// from mob `from` it jumps `jumps` times, each to the nearest charged mob in reach not yet
-/// struck by it: an arc, the fork's damage, another charge stack
+/// each jump to the nearest charged mob in reach not yet struck: an arc, damage, a charge stack
 pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void {
     const mobs = scene.mobs;
     var struck: EntityMobs.Set = .empty;
@@ -194,7 +189,7 @@ fn nearest_charged(scene: Scene, from: usize, struck: EntityMobs.Set) ?usize {
     }.passed);
 }
 
-/// `stacks` charge stacks on mob i (none on an immune one)
+/// none on an immune mob
 pub fn charge(scene: Scene, i: usize, stacks: u3) void {
     if (!scene.mobs.alive(i)) return;
     const most = EntityStatus.max_for(scene.mobs.kind[i], .charge);
@@ -207,7 +202,7 @@ pub fn charge(scene: Scene, i: usize, stacks: u3) void {
     );
 }
 
-/// the spot a strike of charge `f` lands on: further ahead of the feet the longer the hold
+/// further ahead of the feet the longer the hold
 pub fn mark(player: *const Player, held: f32) @Vector(2, f32) {
     const way = player.dir.ahead();
     const feet = player.feet_middle();
@@ -215,14 +210,12 @@ pub fn mark(player: *const Player, held: f32) @Vector(2, f32) {
     return .{ feet[0] + way[0] * distance, feet[1] + way[1] * distance };
 }
 
-/// a strike's width: by its charge, wider in rain, wider still in a storm
 pub fn radius(weather: world_weather.State, held: f32) f32 {
     const wet = 1 + 0.5 * weather.rain() + 0.5 * weather.of(.storm);
     return engine_ease.lerp(radius_least, radius_most, held) * wet;
 }
 
-/// the heavy let go: the strike called on the mark the charge reached, a beat to come (four at
-/// most: a fifth takes the first slot); `big` the charged one
+/// the heavy let go: the strike lands on the mark a beat later; `big`: the charged one
 pub fn call(self: *Thunder, scene: Scene, big: bool) void {
     const spec = scene.player.spec();
     const held = self.held;
@@ -241,8 +234,6 @@ pub fn call(self: *Thunder, scene: Scene, big: bool) void {
     scene.play_at(.strike_call, at[0]);
 }
 
-/// each tick: the called strikes count down and land; the heavy held, its charge grows, the
-/// mark crackles and the charge full snaps ready
 pub fn step(self: *Thunder, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const zaps = &self.zaps;
@@ -261,8 +252,7 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]f32) void {
     self.marking(scene);
 }
 
-// lightning comes down on the spot: the column, a flash, the thunder, everything in reach hit
-// and charged (two stacks from the charged strike)
+// two charge stacks from the charged strike
 fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.weather, strike.charge);
     const big = strike.big;
@@ -292,8 +282,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     }
 }
 
-// the strike's echoes queued: one from half a charge, two for the charged strike, each strayed a
-// few px off the spot by a hash and coming a few ticks later
+// one from half a charge, two for the charged strike, strayed by a hash
 fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
     const by_charge: usize = @intFromFloat(@round(strike.charge * echo_most));
     const count: usize = if (strike.big) echo_most else @min(by_charge, echo_most - 1);
@@ -306,7 +295,7 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
     }
 }
 
-// an echo bolt comes down: its column, sparks, the flash again; no harm
+// no harm
 fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, at: @Vector(2, f32)) void {
     zaps.arc(scene, .{ at[0], at[1] - column_px }, at, true);
     scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
@@ -314,7 +303,7 @@ fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, at: @Vector(2, f32)) void {
     self.flash_left = flash_ticks;
 }
 
-// the charge a hold of `ticks` (from the heavy's start) has reached, 0 to 1
+// 0 to 1, `ticks` from the heavy's start
 fn charge_of(ticks: u32) f32 {
     const wind = fight_class.spec(.thunder, .heavy).windup;
     if (ticks <= wind) return 0;
@@ -337,7 +326,7 @@ fn marking(self: *Thunder, scene: Scene) void {
     }
 }
 
-/// the ring the held heavy shows: where its strike would land and how wide (null: not charging)
+/// where its strike would land and how wide; null: not charging
 pub fn marker(
     self: *const Thunder,
     player: *const Player,

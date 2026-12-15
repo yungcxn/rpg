@@ -6,7 +6,6 @@ const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
-// A Billion Volt's forks: a bolt chips `bolt_poise` where it lands
 pub const bolt_poise = 1;
 const fork1: combat.Spec = .{
     .windup = 6,
@@ -38,9 +37,7 @@ pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = FxSpray.none;
 
-// A Billion Volt, the thunder scroll: two forked bolts and a bigger one that jumps twice on the
-// attack key; heavy a called strike a beat after, held past `charge_full` the big strike
-// (kb/design/combat.txt magic)
+// the big fork jumps twice, the heavy's strike lands a beat after (kb/design/combat.txt magic)
 pub const moves = .{
     .light1 = fork1,
     .light2 = fork2,

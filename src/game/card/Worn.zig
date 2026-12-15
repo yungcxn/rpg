@@ -55,7 +55,6 @@ pub fn fire(self: *Worn, binder: *Binder, id: card.Id) void {
     if (binder.is_down(id)) self.down_left.set(id, face_down_ticks);
 }
 
-// one tick of the worn cards: fired triggers stand up in time, then each card reads the tick
 pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) Out {
     for (std.enums.values(card.Id)) |id| {
         const left = self.down_left.getPtr(id);
@@ -93,7 +92,6 @@ pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
     return got;
 }
 
-/// what the card triggers ask of the moment: night, tall plants, the form, the hands
 pub fn context(
     player: *const Player,
     inventory: *const PlayerInventory,
@@ -110,7 +108,6 @@ pub fn context(
     };
 }
 
-/// the tall plants the player wades in, none mid hop
 pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 

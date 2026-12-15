@@ -1,15 +1,14 @@
 //! a form's sounds as data: every event re-pitched through the form's cue
 
-// every event plays the human's sound through the form's cue, with at most one layer of the
-// form's own on the same tick; `own` stands in where the human has no sound that fits
-// (plans/forms.txt)
+// at most one layer of the form's own per tick; `own` stands in where the human has no sound
+// that fits (plans/forms.txt)
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
 const recipe = @import("recipe");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 
 pub const Cue = struct {
-    // speed in 1/`sfx.pitch_unit` (the layer keeps its own pitch)
+    // speed in 1/`Mixer.pitch_unit` (the layer keeps its own pitch)
     pitch: i8 = 0,
     // 0 leaves the sound out (the layer still plays)
     gain: u8 = EngineAudioMixer.full,
@@ -19,13 +18,13 @@ pub const Cue = struct {
     layer: ?recipe.Id = null,
 };
 
-// what is under the feet: the surface, or wet ground after rain, or shallow water
+// wet: ground after rain
 pub const Ground = enum { grass, path, sand, wood, wet, shallow };
 // what a strike meets
 pub const Target = enum { mob, rock, dummy, bush };
 
 pub const Kit = struct {
-    // a footfall on each ground (the human's pair below)
+    // the human's pair per ground: player/form/human.zig steps
     step: std.enums.EnumArray(Ground, Cue) = .initFill(.{}),
     // a footfall where a dash, a hop or a leap comes down
     lands: bool = false,

@@ -57,7 +57,7 @@ fn has(comptime weapon: fight_combat.Weapon, comptime hook: []const u8) bool {
     return @hasDecl(files.get(weapon), hook);
 }
 
-// the damage the held class's system makes of a blow's `base` on mob `mob` (null: the dummy)
+// `mob` null: the dummy
 fn bite(
     runs: *Runs,
     hooks: WeaponContext,
@@ -74,8 +74,7 @@ fn bite(
     };
 }
 
-/// the run state of every class's system, one field a class named by its tag, and the bodies
-/// knocked flying
+/// one field a class named by its tag, plus the bodies knocked flying
 pub const Runs = runs: {
     var names: [weapons.len + 1][]const u8 = undefined;
     var types: [weapons.len + 1]type = undefined;
@@ -114,7 +113,6 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
     return blade;
 }
 
-/// the blade `box` out this tick lands on the dummy, the mobs and the objects it meets
 pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     const hooks = context(scene, runs);
     const spec = scene.player.spec();
@@ -166,7 +164,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         }
         scene.player.landed = true;
         const landed_blow: WeaponBlow = .{
-            .mob = i,
+            .mob = @intCast(i),
             .from = from,
             .back = bitten.back,
             .taken = taken,
@@ -217,7 +215,6 @@ pub fn after_mobs(scene: Scene, runs: *Runs) void {
     }
 }
 
-/// a spell cast this tick: its scroll or form plays it
 pub fn cast(scene: Scene, runs: *Runs, spell: fight_combat.Cast) void {
     switch (spell) {
         // the cannon's shot flies with its art (form/cyborg.zig drawn); until then no arm casts it

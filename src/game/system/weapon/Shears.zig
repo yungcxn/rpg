@@ -161,8 +161,8 @@ fn passed(scene: Scene, past: fight_hit.Target) bool {
     return own[0] > span(body_of(scene, past), axis.along, axis.sign)[1];
 }
 
-/// a blow on mob `mob` (null: the dummy) from `from`: a snip's second cut a bit weaker, one in
-/// the back (before the blow turns it round) twice as deep
+/// `mob` null: the dummy; a snip's second cut a bit weaker, one in the back (before the blow
+/// turns it round) twice as deep
 pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(2, f32)) Bite {
     const first = if (context.scene.swing.second) fight_weapon_shears.second(base) else base;
     const i = mob orelse return .{ .damage = first };

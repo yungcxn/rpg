@@ -42,7 +42,7 @@ taps: [max_taps]input_control.Actions = undefined,
 taps_len: u8 = 0,
 // what the last tick pressed by tap: the next tap sharing an action waits a release tick
 tapped: input_control.Actions = .empty,
-// `pad`: a fake pad standing in for a real one (tests: the headless game has none)
+// a fake pad standing in for a real one (tests: the headless game has none)
 pad: ?engine_input.Pad = null,
 quit: bool = false,
 // the probe the next rendered frame answers (`probe`, `shot`, `golden`), null when none waits
@@ -593,7 +593,6 @@ test "every tap queue state is walked: presses never lost, never two in a row on
 }
 
 const Args = std.mem.TokenIterator(u8, .scalar);
-/// what a command runs on: the control, its name, its words, the game, the view, a reply buffer
 pub const Call = struct {
     control: *Control,
     name: []const u8,
@@ -604,10 +603,10 @@ pub const Call = struct {
 };
 const Handler = *const fn (Call) ?[]const u8;
 
-/// a ctl command: its name, its usage line, whether it changes the sim (a recording keeps those)
 pub const Command = struct {
     name: []const u8,
     usage: []const u8,
+    // it changes the sim (a recording keeps it)
     sim: bool = false,
     // it moves the player to another place or hour (a runner's loudness stretch ends)
     scene: bool = false,
@@ -854,13 +853,12 @@ pub const help = blk: {
         "spell swap morph item bag";
 };
 
-/// a command that moves the player to another place or hour
 pub fn changes_scene(name: []const u8) bool {
     for (commands) |entry| if (eql(entry.name, name)) return entry.scene;
     return false;
 }
 
-/// a sim changing command (a recording writes it)
+/// a recording writes it
 pub fn changes_sim(name: []const u8) bool {
     for (commands) |entry| if (eql(entry.name, name)) return entry.sim;
     return false;

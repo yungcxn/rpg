@@ -27,7 +27,6 @@ fn field() Game {
     return game;
 }
 
-// the full charge let go: the blade leaves the hand
 fn throw(game: *Game) !void {
     for (0..fight_combat.charge_full + 2) |_| game.step(test_util.press(.heavy));
     game.step(.empty);
@@ -59,7 +58,6 @@ test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests an
     try t.expectEqual(fight_combat.Move.caught, game.player.move);
 }
 
-// the tick's sounds into `heard`
 fn listen(game: *const Game, heard: *std.EnumSet(recipe.Id)) void {
     for (std.enums.values(recipe.Id)) |sound| if (game.sounds.contains(sound)) heard.insert(sound);
 }

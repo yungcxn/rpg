@@ -13,8 +13,7 @@ pub const bomb_radius = 40;
 pub const bomb_stacks = 2;
 const bomb_embers = 8;
 
-/// the bomb comes down at `ground`: a wide blast, every mob left standing in it burning two
-/// stacks, a burning ring, smoke, embers and a heavy jolt
+/// the bomb comes down: every mob left standing in the blast burns two stacks
 pub fn blast(scene: Scene, ground: @Vector(2, f32), damage: u16) void {
     const poise = fight_class.spec(.fire, .charged).poise;
     scene.ring.start(ground, .fire);
@@ -35,7 +34,7 @@ fn ignite_all(scene: Scene, standing: EntityMobs.Set, stacks: u3) void {
     }
 }
 
-/// `stacks` burn stacks on mob i (none on an immune one), with the catch of the flames
+/// none on an immune mob
 pub fn ignite(scene: Scene, i: usize, stacks: u3) void {
     if (!scene.mobs.alive(i)) return;
     const most = EntityStatus.max_for(scene.mobs.kind[i], .burn);

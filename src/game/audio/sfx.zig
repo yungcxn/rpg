@@ -8,15 +8,13 @@ const engine_audio_panning = @import("engine:audio/panning.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
 
 pub const Set = std.EnumSet(recipe.Id);
-// a sound's volume as rendered (far sources are quieter)
-// pan runs -`side` hard left to `side` hard right; pitch in 1/`pitch_unit` of the speed
 // a world px offset this far to the side pans as far as sounds go (`widest`)
 const pan_px = 140.0;
 pub const widest = 0.8;
-// the whole mix together, about 3 db down (the user 2026-12-12: "the game overall is really loud")
+// about 3 db down (the user 2026-12-12: "the game overall is really loud")
 pub const volume = 0.7;
 
-// pan of a source `dx` world px right of the listener
+// `dx` world px right of the listener; -`side` hard left to `side` hard right
 pub fn pan_of(dx: f32) i8 {
     return engine_audio_panning.of_offset(dx, pan_px, widest);
 }
@@ -25,7 +23,6 @@ pub fn pan_of(dx: f32) i8 {
 const near_px = 96.0;
 pub const hear_px = 288.0;
 
-// gain of a source `d` world px from the listener
 pub fn gain_of(distance: f32) u8 {
     const nearness = std.math.clamp((hear_px - distance) / (hear_px - near_px), 0, 1);
     return EngineAudioMixer.gain_of(nearness * nearness);
@@ -48,7 +45,7 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
     );
 }
 
-/// the rendered sounds: clips for the mixer, decoded samples for the tests and tools
+/// clips for the mixer, decoded samples for the tests and tools
 pub const bank = EngineAudioBank.Bank(recipe.Id, &recipe.offsets, @embedFile("sfx_adpcm"));
 
 test "every sound has samples, all short but thunder and the tripod's wake" {
@@ -101,9 +98,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
     const silence: [engine_audio_synth.rate / 50]i16 = @splat(0);
     var clicking: usize = 0;
     for (std.enums.values(recipe.Id)) |sound| {
-        // low clocked noise steps (the change, rumble) read as clicks to the meter: lone steps,
-        // not pulses; the user wants the crackle (2026-12-03), so those read at most its count
-        // as decoded (2026-12-06) and one more click there fails like anywhere else
+        // low clocked noise steps (the change, rumble) read as lone clicks to the meter; the user
+        // wants the crackle (2026-12-03), capped at its decoded count (2026-12-06)
         const crackle: u64 = switch (sound) {
             .morph_in => 5,
             .thunder => 3,

@@ -47,8 +47,8 @@ const lamp_z: f32 = 10;
 const stray_dots = 12;
 const crab_roll = entity_mob_kind.table.get(.crab).freewheel.?;
 
-/// the mobs' turn: each awake one acts, sounds, sheds its kind's effects, then its blows land;
-/// `solid` the walls as the mobs meet them (weapon/Hedgecutter.zig fenced)
+/// each awake mob acts, then its blows land; `solid` the walls as the mobs meet them
+/// (weapon/Hedgecutter.zig fenced)
 pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
@@ -92,7 +92,7 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     burn(scene);
 }
 
-// mob i's sound this tick, fading with distance unless its kind rings at full; a bang's blast
+// fading with distance unless its kind rings at full; a bang's blast
 fn voice(
     scene: Scene,
     i: usize,
@@ -176,8 +176,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
 
 const mob_blow_sparks = 6;
 
-// an annoying mob fumes: a pair of steam puffs blown up and out of its top, the more often
-// the more stacks it holds
+// an annoying mob fumes
 fn huff(scene: Scene, i: usize) void {
     const stacks = scene.statuses.stacks(EntityStatus.Carrier.mob(i), .annoying);
     if (stacks == 0 or scene.tick % huff_every[stacks] != 0) return;
@@ -210,7 +209,7 @@ fn meets(scene: Scene, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
 }
 
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
-// itself, a share by the stacks it held (EntitiesStatus.misfire_share); one stack spent
+// itself, a share by the stacks it held (entity/Status.zig misfire_share); one stack spent
 fn misfire(scene: Scene, i: usize) bool {
     const held = scene.statuses.spend(EntityStatus.Carrier.mob(i));
     if (held == 0) return false;
@@ -237,8 +236,7 @@ fn poison(scene: Scene) void {
     }
 }
 
-// the flames eat each burning mob's hp every tick, a crackle at no fixed beat; one burnt to
-// nothing falls as a blow would fell it
+// a crackle at no fixed beat; one burnt to nothing falls as a blow would fell it
 fn burn(scene: Scene) void {
     for (0..scene.mobs.n) |i| {
         const carrier = EntityStatus.Carrier.mob(i);

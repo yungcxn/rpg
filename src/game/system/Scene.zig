@@ -71,7 +71,6 @@ weather: world_weather.State,
 held: input_control.Actions,
 blade_was_out: bool,
 
-/// the player's form's sound kit
 pub fn kit(scene: Scene) *const audio_kit.Kit {
     return scene.player.shape().kit;
 }
@@ -106,7 +105,6 @@ fn cue_off(scene: Scene, base: recipe.Id, kit_cue: audio_kit.Cue, pan: i8, off: 
     if (kit_cue.layer) |layer| scene.put(layer, EngineAudioMixer.full, panned, off);
 }
 
-/// a body sound's pan by the way the player faces
 pub fn body_pan(scene: Scene, pan: i8) i8 {
     return switch (scene.player.dir) {
         .up => pan,

@@ -29,9 +29,8 @@ pub fn finish(comptime built: combat.Class) combat.Class {
     return combat.Class.heavy_charges(heavies(slower(built)));
 }
 
-// the heavies in its own bodies: the charge and its release and the first heavy cleave, the
-// second sweeps broad; the stone hangs longer overhead, lands later and carries the body further
-// (the user 2026-12-08: a bigger difference, a slower hit)
+// the stone hangs longer overhead, lands later and carries the body further (the user
+// 2026-12-08: a bigger difference, a slower hit)
 fn heavies(comptime base: combat.Class) combat.Class {
     var out = base;
     for ([_]combat.Move{ .heavy, .charge, .charged }) |move| out.moves.getPtr(

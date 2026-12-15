@@ -11,7 +11,7 @@ pub const reach = [_]f32{ 0, 32, 48, 64, 80 };
 // ticks until a charged carrier's next zap
 zap_in: [carrier.count]u16 = @splat(0),
 
-/// carrier k zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
+/// carrier `slot` zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
 /// zaps on its first tick
 pub fn zap(self: *Charge, slot: usize, stacks: u3) ?f32 {
     if (stacks == 0) {

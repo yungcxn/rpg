@@ -91,14 +91,14 @@ pub fn length(self: *const Rewind) f32 {
     return sum;
 }
 
-// the point `s` of the trail's length from where the rewind began; home exactly at 1
+// the point `fraction` of the trail's length from where the rewind began; home exactly at 1
 pub fn along(self: *const Rewind, fraction: f32) @Vector(2, f32) {
     var out: Line = undefined;
     const drawn = self.upto(fraction, &out);
     return drawn[drawn.len - 1];
 }
 
-// the trail from where the rewind began to the point `s` of its length, corners kept
+// the trail from where the rewind began to the point `fraction` of its length, corners kept
 fn upto(self: *const Rewind, fraction: f32, out: *Line) []const @Vector(2, f32) {
     const points = self.path[0..self.len];
     out[0] = points[0];
@@ -153,7 +153,7 @@ test "the beats walked whole: held exactly freeze then trace, home once on the l
     var held: u32 = 0;
     var landings: u32 = 0;
     var last_traced: u8 = 0;
-    // every age the mob can reach, one step each, until it is none again
+    // every age the rewind can reach, one step each, until it is none again
     while (r.beat() != .none) {
         r.step();
         counts.getPtr(r.beat()).* += 1;

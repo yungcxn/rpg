@@ -64,10 +64,10 @@ fn crack(comptime hz: f32, comptime vol: f32) engine_audio_synth.Segment {
     };
 }
 
-// the user 2026-12-07: the dash still squeaked; measured (agent/crew/cyborg-3-4): the servo
-// was a thin 12.5% pulse chirping up 940 -> 1310 hz with nothing under 1 khz, and the jet's
-// noise clock swept up 1 -> 3.9 khz in 55 ms; now no part rises: a crushed thump, the jet's
-// clock only falls, and the servo whirs an octave under the mobs (plans/forms.txt)
+// the user 2026-12-07: the dash still squeaked; measured: the servo was a thin 12.5% pulse
+// chirping up 940 -> 1310 hz with nothing under 1 khz, and the jet's noise clock swept up 1 ->
+// 3.9 khz in 55 ms; now no part rises: a crushed thump, the jet's clock only falls, and the
+// servo whirs an octave under the mobs (plans/forms.txt)
 pub const cyborg_dash: []const engine_audio_synth.Segment = &.{
     crack(170, 0.38),
     .{
@@ -155,7 +155,7 @@ fn throb(
     return out;
 }
 
-// a fifth, an octave and the plate partial (2.76x, kb/sound.txt crab shell) as cents
+// cents; the plate partial at 2.76x (kb/sound.txt the crab)
 const fifth = 702;
 const octave = 1200;
 const plate = 1758;
@@ -208,7 +208,7 @@ fn share(comptime level: u8, comptime top: u8) f32 {
     return @as(f32, @floatFromInt(level - 1)) / @as(f32, @floatFromInt(top - 1));
 }
 
-// per level: the integrated loudness climbs about 1.7 lu a level (sfx.zig test: at least 1);
+// per level: the integrated loudness climbs about 1.7 lu a level (test_mix.zig: at least 1);
 // the user 2026-12-04: the foreground must not grow over the ambience, so the size comes from
 // the crack, the drop and the tail, not from level alone
 const cannon_gain = [5]f32{ 0.42, 0.39, 0.46, 0.66, 0.78 };
@@ -468,7 +468,7 @@ fn whip(comptime w: Whip, comptime breath: f32, comptime vol: f32) [2]engine_aud
         },
     };
 }
-// blue by the human saber's swing, red and green over it (sfx.zig tests)
+// blue by the human saber's swing, red and green over it (test_mix.zig)
 const saber_gain = [3]f32{ 0.53, 0.45, 0.51 };
 pub const cyborg_saber_1: []const engine_audio_synth.Segment =
     &engine_audio_segment.at_gain(whip(.{

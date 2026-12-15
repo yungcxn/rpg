@@ -96,7 +96,6 @@ pub fn require_free(self: *Builder, x: i32, y: i32) void {
     if (!self.bare_grass(@intCast(x), @intCast(y))) fail("tile {d},{d} is taken", .{ x, y });
 }
 
-// every tile of the `wide` by `high` box from `x`, `y` is free
 pub fn require_free_box(self: *Builder, x: i32, y: i32, wide: usize, high: usize) void {
     for (0..wide) |i| for (0..high) |j| {
         self.require_free(x + @as(i32, @intCast(i)), y + @as(i32, @intCast(j)));
@@ -108,7 +107,6 @@ pub fn set_solid(self: *Builder, x: i32, y: i32) void {
     self.solid[@intCast(y)][@intCast(x)] = true;
 }
 
-// the prop placed last lies flat on the ground
 pub fn flatten_last(self: *Builder) void {
     const placed = &self.props[self.n_props - 1];
     placed.* = engine_sheet_cell.flat(placed.*);

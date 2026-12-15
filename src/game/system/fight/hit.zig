@@ -48,7 +48,7 @@ const feels = std.EnumArray(fight_combat.Weight, Feel).init(.{
     .big = .{ .stop = 7, .shake = 12, .flash = true },
 });
 const clink_stop_ticks = 2;
-// the nova reaches this far from the caster's feet
+// an object's hit box in its tile, px
 const object_inset = 2;
 const object_size = 12;
 const soda_every_mob = 2;
@@ -182,7 +182,7 @@ pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks
     if (mobs.hit(j, from, harm, mobs.row(j).poise) == .down) wreck(scene, j);
 }
 
-/// mob i falls: the down sound, scrap and oil burst off, its wreck sound, maybe a soda
+/// maybe a soda drops
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
@@ -273,8 +273,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
     try std.testing.expect(fight_class.by_weapon.get(.bridgebreaker).guard_break);
 }
 
-/// every body within `radius` of `at` takes a blast: the dummy, the mobs, the objects; the
-/// mobs still standing after it, as bits
+/// the dummy, the mobs, the objects; returns the mobs still standing after it, as bits
 pub fn burst_at(
     scene: Scene,
     at: @Vector(2, f32),

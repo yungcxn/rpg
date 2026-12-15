@@ -66,7 +66,6 @@ pub fn holding(self: *const Hedgecutter) bool {
     return false;
 }
 
-/// `solid` with every holding bramble tile set
 pub fn fence(self: *const Hedgecutter, solid: *world_grid.Tiles.Solid) void {
     for (self.walls.items) |wall| {
         if (!wall.holds()) continue;
@@ -113,8 +112,7 @@ pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]f32) void {
     self.walls.take().* = wall;
 }
 
-/// each tick: the walls age, waiting brambles rise on cleared tiles, a mob pressing on a
-/// holding bramble snags on it, once a wall
+/// waiting brambles rise on cleared tiles; a mob pressing on a holding bramble snags, once a wall
 pub fn after_mobs(self: *Hedgecutter, context: Context) void {
     const scene = context.scene;
     for (&self.walls.items) |*wall| {
@@ -154,7 +152,6 @@ fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
     return found;
 }
 
-// the thorns catch it: a scratch of hp, torn bramble bits, a stagger back off the line
 fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
@@ -176,7 +173,7 @@ fn wither(scene: Scene, wall: *const Wall) void {
     scene.play_at(.hedge_wither, tile_box(wall.at[first])[0] + half_tile);
 }
 
-/// the cell a bramble of `w` shows at its age; the middle one is mirrored
+/// the cell bramble `k` shows at its age; the middle one is mirrored
 pub fn cell(wall: Wall, k: usize) u32 {
     const since_rose = wall.age - wall.rose[k];
     const look: u32 = look: {

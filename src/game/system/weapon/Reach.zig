@@ -45,7 +45,7 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
     return .{ low[0], low[1], high[0] - low[0], high[1] - low[1] };
 }
 
-// the rake's angle `n` ticks into its rounds about the feet, from the facing back to it each
+// `passed` ticks into its rounds about the feet, from the facing back to it each round
 fn rake_angle(scene: Scene, passed: u32) f32 {
     const active: f32 = @floatFromInt(scene.player.spec().active);
     const share = @as(f32, @floatFromInt(passed)) / active;
@@ -125,7 +125,7 @@ fn stacks(scene: Scene) u3 {
     return @as(u3, scene.skilltree.blade_gain(.reach)) + 1;
 }
 
-/// mob i draws the others onto it: `n` stacks, dropping one every stack's time
+/// mob i draws the others onto it: `count` stacks, dropping one every stack's time
 fn draw_onto(scene: Scene, i: usize, count: u3) void {
     if (!scene.mobs.alive(i)) return;
     const each = EntityStatus.rules.get(.annoying).ticks;
@@ -214,7 +214,7 @@ fn heavy_ahead(scene: Scene) bool {
     return false;
 }
 
-// both feet come down together out of the hop, a puff of dust round them
+// both feet come down together out of the hop
 fn land(scene: Scene) void {
     player_sound.step_sound(scene, 0, EngineAudioMixer.full);
     scene.sounds.insert(.reach_land);
@@ -250,7 +250,6 @@ fn rake(self: *Reach, scene: Scene, passed: u32) void {
     const out = @Vector(2, f32){ @cos(angle), @sin(angle) };
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
-    // the ground torn up where the point passes, the ring as wide as the blade level strikes
     const wide = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
     const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
     fx_particle.kick_up_ground(

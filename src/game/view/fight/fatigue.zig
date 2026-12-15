@@ -21,7 +21,7 @@ pub const cells = struct {
 // the diamond's middle pixel inside its tile, both axes
 pub const mid_px = 4;
 pub const gap_px = 6;
-// the pips' middle over the view_mobs bar's row
+// the pips' middle over the mob bar's row (mob.bar_dy)
 pub const lift_px = 5;
 const pop_ticks = 6;
 pub const blink_ticks = 12;

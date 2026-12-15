@@ -13,7 +13,7 @@ pub const layout = engine_text.Layout(@This());
 // every language file (kb/design/code.txt strings): its code and its strings
 const files = .{@import("text/en.zig")};
 
-/// every language's strings, the fit checks hold over all of them
+/// the fit checks hold over all of them
 pub const languages = blk: {
     var out: [files.len]*const TextStrings = undefined;
     for (files, &out) |file, *l| l.* = &file.strings;

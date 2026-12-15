@@ -114,7 +114,6 @@ fn band(across: f32, h: u32) f32 {
     return k * k;
 }
 
-// lowbias32 (Wellons): every input bit reaches every output bit
 // whole art pixels a row leans: `up` is 0 at the base, 1 at the top; `most` px at most
 // (tall trees bend 2 px at the crown in strong gusts)
 pub fn lean(g: f32, up: f32, most: i32) i32 {

@@ -100,7 +100,6 @@ pub const boulderhead_crush: []const engine_audio_synth.Segment =
     &([_]engine_audio_synth.Segment{creak(0.1, 170, 0.07)} ++
         heave(0.32, 380, 2100, 0.2));
 
-// the crush lands
 pub const boulderhead_crush_land: []const engine_audio_synth.Segment = &thump(105, 0.36, 0.18);
 
 // the spin: the stone hauled round at arm's length, its air wavering as it turns

@@ -173,6 +173,8 @@ sound/ (refsound zig run, loud zig build loud).
   step ratcheted per file in agent/tool/dead/allow.txt (kept spares, art walked by declarations).
 - dupes [--min 50] [--count 2] [--top 30] [--tests] [--all]: repeated token runs in src and
   tool, the most tokens saved first (sources.zig reads the files both share).
+- pointers [--wide]: every container field in src whose type holds a pointer (one, many, slice,
+  fn) with file:line, --wide also usize, isize, u64, i64 fields (kb/perf.txt stored pointers).
 - release: the player release (zig build install -Ddev=false, debug: nothing inlined away)
   builds into .zig-cache/release and holds no symbol of src/game/dev/, src/engine/dev/ or the
   dump; a gate step, exit 1 with the symbols found.

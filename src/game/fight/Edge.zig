@@ -14,7 +14,7 @@ pub fn started(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
     if (move != next_light(self.*, class.by_weapon.get(weapon))) self.streak = 0;
 }
 
-// the swing of `m` landed its first blow: a hone spends on it, the chain counts it
+// `move` landed its first blow: a hone spends on it, the chain counts it
 pub fn landed(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
     const about = class.by_weapon.get(weapon);
     self.honed = false;

@@ -32,13 +32,13 @@ pub const reeled_stagger = 24;
 // px a tick the leap carries the body at most (under half a tile: never past a wall)
 const leap_step = 5;
 
-// the line's first thing, px out from the feet's front edge where the hook meets it
+// stop: px out from the feet's front edge where the hook meets `target`
 target: ?fight_hit.Target = null,
 stop: f32 = 0,
 // the hook took hold: the reel or the leap runs on it
 set: bool = false,
-// Wrecking ball (the chain's level 3 perk, kb/design/weapons.txt class perks): the mobs the swung
-// catch has struck this round, and the ticks the flung one still flies
+// Wrecking ball (level 3 perk, kb/design/weapons.txt class perks): the mobs the swung catch
+// has struck this round, and the ticks the flung one still flies
 struck: EntityMobs.Set = .empty,
 flight: u8 = 0,
 
@@ -106,8 +106,7 @@ pub fn out_to(scene: Scene, box: [4]f32) f32 {
     };
 }
 
-/// after the blade's hits: the hook takes hold where it reached, the reel draws its catch
-/// in, the leap carries the player, the slam lands
+/// runs after the blade's hits
 pub fn step(self: *Wellchain, context: Context, box: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
@@ -140,7 +139,7 @@ const fling_stagger = 40;
 const most_step = 7;
 const swing_steps = 4;
 
-/// Wrecking ball: the reeled catch the round carries, when the perk is owned
+/// Wrecking ball: the reeled catch, when the perk is owned
 fn swinging(
     self: *const Wellchain,
     mobs: *const EntityMobs,
@@ -185,7 +184,7 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
     scene.play_at(.throw, mid[0]);
 }
 
-// the flung catch flies on its stagger push, striking what it meets
+// on its stagger push
 fn fly(self: *Wellchain, scene: Scene) void {
     self.flight -= 1;
     const hold = self.target orelse return;
@@ -201,7 +200,7 @@ fn fly(self: *Wellchain, scene: Scene) void {
     if (self.flight == 0) self.* = .{};
 }
 
-// every other awake mob the catch's body meets takes a mob blow, once a swing
+// once a swing
 fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
     const mobs = scene.mobs;
     const body = mobs.body_of(i);
@@ -299,9 +298,8 @@ fn leap(self: *Wellchain, scene: Scene) void {
     player.move_by(.{ dir[0] * stride, dir[1] * stride }, scene.solid);
 }
 
-/// where the scene holds the hook, past the move's own frames: the cast's line tip as it flies,
-/// the reeled catch, the big thing the leap rides to, the slam's ring; null: the frame's own
-/// where the chain's head is this tick, null while it is not out
+/// where the hook is past the move's own frames: the cast's line tip, the reeled catch, the big
+/// thing the leap rides to, the slam's ring, the swung catch; null: the frame's own
 pub fn head(
     self: *const Wellchain,
     player: *const Player,
@@ -369,7 +367,6 @@ pub const slam_bite_drop = 3;
 pub const slam_motes = 24;
 const slam_wave_speed = 2.6;
 
-// the hook lands far ahead: a dust wave rolls out flat round its bite, clods, a jolt
 fn slam(scene: Scene, box: [4]f32) void {
     const ahead = scene.player.dir.ahead();
     const middle = engine_vecmath.middle(box);

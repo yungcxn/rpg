@@ -365,7 +365,6 @@ fn body(
     };
 }
 
-// each move at levels 2 and 3
 pub const glowy_fire_swing_2 = fire(false, &swing_fire, fire_gain);
 pub const glowy_fire_swing_3 = fire(true, &swing_fire, fire_gain);
 pub const glowy_fire_flick_2 = fire(false, &flick_fire, fire_gain);

@@ -77,8 +77,7 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     );
 }
 
-/// a recording into a file: the file, its writer and the recorder; it stops at the first error
-/// (logged) and the game runs on
+/// it stops at the first error (logged) and the game runs on
 pub const ToFile = struct {
     io: std.Io,
     file: std.Io.File,

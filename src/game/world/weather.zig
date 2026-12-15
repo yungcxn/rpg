@@ -14,7 +14,6 @@ pub const State = struct {
         return if (self.kind == kind) self.strength else 0;
     }
 
-    // rain falls in rain and in storms
     pub fn rain(self: State) f32 {
         return self.of(.rain) + self.of(.storm);
     }
@@ -168,7 +167,6 @@ test "most days are clear, every kind comes, spells fade in and out" {
     for (0..1000) |d| count.getPtr(spell_of(@intCast(d)).kind).* += 1;
     try t.expect(count.get(.clear) > 400 and count.get(.clear) < 600);
     for (std.enums.values(Kind)) |k| try t.expect(count.get(k) > 30);
-    // find a rain day and walk through its spell
     var day: u32 = 0;
     while (spell_of(day).kind != .rain) day += 1;
     const spell = spell_of(day);

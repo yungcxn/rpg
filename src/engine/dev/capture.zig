@@ -146,7 +146,7 @@ pub fn encode(
     return std.mem.concat(gpa, u8, &.{ std.mem.asBytes(&head), sprites, lights });
 }
 
-// `bytes` must outlive the capture (sprites and lights are copied out, aligned)
+// sprites and lights are copied out (aligned): `bytes` need not outlive the capture
 pub fn decode(gpa: std.mem.Allocator, bytes: []const u8) !Capture {
     if (bytes.len < @sizeOf(Head)) return error.NotACapture;
     var head: Head = undefined;

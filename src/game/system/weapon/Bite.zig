@@ -2,5 +2,5 @@
 
 damage: u16,
 back: bool = false,
-/// null: the class's own hit (fight_hits.sounds_of)
+/// null: the class's own hit (fight/hit.zig sounds_of)
 sound: ?@import("recipe").Id = null,

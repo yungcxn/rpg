@@ -22,7 +22,7 @@ const apple_every_pot = 3;
 
 pub fn lift(scene: Scene, i: usize) void {
     remove_object(scene, i);
-    scene.carrying.held = i;
+    scene.carrying.held = @intCast(i);
     scene.carrying.hold = .{ .lift = PlayerCarry.lift_ticks };
     scene.sounds.insert(.lift);
 }

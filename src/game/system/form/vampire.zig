@@ -42,7 +42,6 @@ const mist_up = 2;
 // the mist sorts by its ground row: below the sprite's bottom row it is drawn over the coat
 const mist_front = 3;
 
-/// true through a change into the vampire or back out of it
 pub fn own_change(player: *const Player) bool {
     if (player.mode != .morph) return false;
     return player.morph_to == .vampire or (player.form == .vampire and player.morph_to == .human);

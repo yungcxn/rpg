@@ -96,7 +96,6 @@ pub const machine: Row = .{
 
 pub const rows = [_]*const Row{ &person, &sign, &dish, &machine };
 
-// every sound a voice may make
 pub const sounds: audio_sfx.Set = blk: {
     var set: audio_sfx.Set = .empty;
     for (rows) |row| {

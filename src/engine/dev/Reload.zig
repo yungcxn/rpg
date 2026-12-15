@@ -7,7 +7,6 @@ const Reload = @This();
 
 // a rebuilt file counts once its time and size held this long (the linker writes in parts)
 const settle_s = 0.3;
-// how often the file is looked at
 const check_every_s = 0.25;
 const copies = ".zig-cache/reload";
 

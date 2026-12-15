@@ -87,3 +87,15 @@ A/B (2026-12-12): one perf run drifts +-25% between runs (clock, heat of the bui
 compare trees only interleaved, rounds alternating per mode (agent/scratch/ab.sh did start and
 now x 3 rounds x 2 modes, about 20 min). The old perf tool's fast lines measured a debug
 build (ctl rebuilt debug; fixed 2026-12-12 with ctl --no-build).
+
+stored pointers (2026-12-15, agent/tool/pointers.zig; perf show before: fast cpu 0.076-0.156,
+debug 0.38-0.90 ms): 88 one, 152 slice, 15 fn, 1 many pointer fields in src, none in the dumped
+state (engine/dump.zig refuses a pointer at compile time: that check is the lint, no second
+one). The rest: engine devices and host (Host, Platform, Audio, Renderer, one each), const
+roster and table rows in rodata (Form.kit, Call.mate, KindRow.attacks, Strings, baked; the
+mixer's tables are handed over again on a reload), and per tick bundles of borrows on the
+stack (Scene 24, menus.Context 11, view Seen, mob Turn and Meet, air Land). Nothing hot to
+index: Scene by value costs debug world +0.007 ms only, release fast nothing (debt.json).
+Wide ints (--wide): counts and mob handles as usize (Mobs.n of 16, Shots.n of 32, Blow.mob,
+Annoy.Aim.mob, Carry held and Shot.obj): narrowed for the rule (u8, u16); perf show after: fast
+cpu 0.078-0.163, debug 0.37-0.91 ms, inside the noise.

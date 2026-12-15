@@ -16,9 +16,9 @@ const room = fx_particle.max - 64;
 // half the view around the player, and a crown's width more for leaves drifting in
 const view_half = [2]f32{ 160, 90 };
 const crown_reach = [2]f32{ 192, 140 };
-// a crown tips a px further each time its top leans a px more (`engine_shaders_wind.lean`, 1 px
-// in a gust, 2 in a strong one, as the shaders sway it); each tip sheds `shed_most` leaves
-// at most per unit of the wind's strength, at most `max_leaves` around
+// a crown tips a px further each time its top leans a px more (engine:shader/wind.zig lean:
+// 1 px in a gust, 2 in a strong one); each tip sheds `shed_most` leaves at most per unit of
+// the wind's strength, at most `max_leaves` around
 const shed_most = 4.0;
 const max_leaves = 24;
 const shed_least = 0.5;
@@ -29,7 +29,7 @@ const leaf_wind_share = 0.5;
 const leaf_sway = 0.05;
 // a crown's middle from its top left: the trunk's column, the trunk's foot row
 const crown_middle = [2]f32{ engine_shader_layout.tile_px, 3 * engine_shader_layout.tile_px };
-// leaf colors, late summer going on autumn: lime and sand the most, orange and rust
+// late summer going on autumn: lime and sand the most
 const leaf_kinds = [_]fx_particle_kind.Id{
     .leaf_lime, .leaf_lime,   .leaf_lime,   .leaf_sand, .leaf_sand,
     .leaf_sand, .leaf_orange, .leaf_orange, .leaf_rust, .leaf_rust,
@@ -89,7 +89,7 @@ pub const Now = struct {
 // side they stand on (-1..1)
 pub const Crowns = struct { around: f32 = 0, tipped: f32 = 0, side: f32 = 0 };
 
-// the map as the air reads it: the tree tops, the walls, what lies near a tile, the meadows
+// trees: the crown tops; fireflies: the meadow spots
 pub const Land = struct {
     trees: []const [2]f32,
     solid: *const grid.Tiles.Solid,
@@ -111,7 +111,7 @@ pub fn spawn(pool: *fx_particle.Pool, land: Land, now: Now) Crowns {
     return heard;
 }
 
-// the crown top at `at` just leaned a px further (the wind changes every `wind.wind_ticks`)
+// the crown top at `at` just leaned a px further
 fn tips(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine_shader_wind.wind_ticks) return false;
     const before_wind =
@@ -121,7 +121,6 @@ fn tips(tick: u32, at: [2]f32, strength: f32) bool {
     return @abs(engine_shader_wind.lean(now_wind, lean_gust_px, lean_strong_px)) > @abs(before);
 }
 
-// what the wind blows at `at` just picked up to `stream_speed`
 fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
     if (tick < engine_shader_wind.wind_ticks) return false;
     const before =
@@ -180,8 +179,6 @@ fn crowns(
 // one walk over the crowns: whether the wind just changed and whether leaves may fall
 const Walk = struct { now: Now, strength: f32, step: bool, sheds: bool };
 
-// a crown with its top left at `top_left`: heard by how close it is; when the wind tips it,
-// it lets go of a leaf or two
 fn crown(
     pool: *fx_particle.Pool,
     heard: *Crowns,
@@ -218,7 +215,6 @@ fn shed(pool: *fx_particle.Pool, now: Now, strength: f32, top_left: [2]f32, shap
     }
 }
 
-// open ground: in the map, nothing standing there, clear of the forest band
 fn open(land: Land, at: [2]f32) bool {
     const off_map = at[0] < 0 or at[1] < 0 or at[0] >= map[0] or at[1] >= map[1];
     if (off_map) return false;
@@ -297,8 +293,7 @@ fn streams(
     }
 }
 
-// what the air threw over `ticks` ticks at tile `tile`: leaves, motes, seeds, the most motes
-// in one tick
+// burst: the most motes in one tick
 const Seen = struct { leaves: usize = 0, specks: usize = 0, fluff: usize = 0, burst: usize = 0 };
 
 fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u32) Seen {

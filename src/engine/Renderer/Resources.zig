@@ -197,7 +197,7 @@ pub fn deinit(self: @This()) void {
     for (self.atlases.values) |img| img.deinit(self.device);
 }
 
-// a new gbuffer for a new window size; call with the device idle
+// call with the device idle
 pub fn resize_gbuf(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
     self.gbuf.deinit(self.device);
     self.gbuf = try init_gbuf(self.device, self.phys, extent);

@@ -9,7 +9,7 @@ const item = @import("../item.zig");
 const Inventory = @This();
 
 keys: std.EnumSet(item.Id) = .empty,
-// the left hand: three quickslots of lantern and rings, the active one is in hand
+// lantern and rings; left_at's is in hand
 left: [quickslots]?item.Id = @splat(null),
 left_at: u8 = 0,
 // the item grid place a left item outside the quickslots was set down at (the bag reads
@@ -17,7 +17,6 @@ left_at: u8 = 0,
 shelf: std.EnumArray(item.Id, u8) = .initFill(no_place),
 // the classes owned: a player start the first six blades, a scroll once found
 owned: fight_combat.Arms = start_arms,
-// the right hand: three slots of owned classes, swap goes round the filled ones
 right: fight_combat.Cycle = .{},
 // the grid place an owned class outside the right hand was set down at (no_place: the first
 // free place)
@@ -34,7 +33,6 @@ const start_arms: fight_combat.Arms = .initMany(&.{
     .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck,
 });
 
-// every thing the grid may keep: the items, then the right hand's classes
 const things = blk: {
     var out: []const Thing = &.{};
     for (std.enums.values(item.Id)) |it| out = out ++ .{Thing{ .item = it }};
@@ -83,12 +81,11 @@ pub fn grid(self: *const Inventory) [grid_n]?Thing {
     return out;
 }
 
-/// the kept thing at grid place g
 pub fn kept_at(self: *const Inventory, place: u8) ?Thing {
     return self.grid()[place];
 }
 
-/// the bag sets a kept thing down at grid place g (no_place: the first free place)
+/// no_place: the first free place
 pub fn set_place(self: *Inventory, thing: Thing, place: u8) void {
     switch (thing) {
         .item => |id| self.shelf.set(id, place),
@@ -222,12 +219,11 @@ pub fn has(self: *const Inventory, id: item.Id) bool {
     return std.mem.indexOfScalar(item.Id, self.bag_item[0..self.len], id) != null;
 }
 
-// the item in the active left quickslot
 pub fn held(self: *const Inventory) ?item.Id {
     return self.left[self.left_at];
 }
 
-// the next left quickslot becomes the active one (an empty one: empty hands)
+// an empty quickslot: empty hands
 pub fn cycle_held(self: *Inventory) void {
     self.left_at = (self.left_at + 1) % quickslots;
 }
@@ -267,13 +263,11 @@ pub fn slotted(self: *const Inventory, id: item.Id) bool {
     return std.mem.indexOfScalar(?item.Id, &self.left, id) != null;
 }
 
-// the light of the held item, if it gives one
 pub fn light(self: *const Inventory) ?item_catalog.Light {
     const id = self.held() orelse return null;
     return item_catalog.table.get(id).light;
 }
 
-// the ring in the active quickslot
 pub fn ring(self: *const Inventory) ?item_catalog.Ring {
     const id = self.held() orelse return null;
     return item_catalog.table.get(id).ring;

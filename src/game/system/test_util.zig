@@ -18,13 +18,12 @@ const item = @import("../item.zig");
 const WeaponBlow = @import("weapon/Blow.zig");
 const WeaponContext = @import("weapon/Context.zig");
 
-/// what a weapon system's hook reads of `game`
 pub fn context(game: *Game) WeaponContext {
     return .{ .scene = game.make_scene(), .knocks = &game.runs.knocks };
 }
 
-/// a plain blow landed on mob `mob` from `from`, as a cut hook gets it
-pub fn blow(mob: usize, from: @Vector(2, f32)) WeaponBlow {
+/// as a cut hook gets it
+pub fn blow(mob: u8, from: @Vector(2, f32)) WeaponBlow {
     return .{ .mob = mob, .from = from, .back = false, .taken = 1, .breaks = false };
 }
 
@@ -34,7 +33,7 @@ pub fn press(action: input_control.Action) input_control.Actions {
     return acts;
 }
 
-// `item` added and cycled into the left hand
+// `id` added and cycled into the left hand
 pub fn hold(game: *Game, id: item.Id) void {
     _ = game.inventory.add(id, 1);
     for (0..4) |_| {
@@ -84,17 +83,17 @@ pub const grazer = entity_mob_kind.table.get(.grazer);
 
 pub const light1 = fight_class.spec(.hedgecutter, .light1);
 
-pub fn first_object(kind: entity_object.Object) usize {
-    return std.mem.indexOfScalar(entity_object.Object, overworld.baked.obj_kind, kind).?;
+pub fn first_object(kind: entity_object.Object) u16 {
+    return @intCast(std.mem.indexOfScalar(entity_object.Object, overworld.baked.obj_kind, kind).?);
 }
 
-// the player a tile below `p`, facing up at it
+// the player a tile below `spot`, facing up at it
 pub fn face_from_below(game: *Game, spot: @Vector(2, f32)) void {
     game.player.place(.{ spot[0], spot[1] + engine_shader_layout.tile_px - 24 + 1 });
     game.player.dir = .up;
 }
 
-// `a` pressed for a tick, then released
+// then released
 pub fn tap(game: *Game, action: input_control.Action) void {
     game.step(.initOne(action));
     game.step(.empty);
@@ -134,7 +133,7 @@ pub fn by_well() @Vector(2, f32) {
 
 pub const Heard = std.enums.EnumArray(recipe.Id, u32);
 
-// how many ticks each sound played over `ticks` of `a`
+// how many ticks each sound played over `ticks` of `actions`
 pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Heard {
     var counts: Heard = .initFill(0);
     for (0..ticks) |_| {

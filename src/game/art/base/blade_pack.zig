@@ -140,8 +140,8 @@ pub fn source(comptime name: []const u8) Source {
     @compileError("no blade spec " ++ name);
 }
 
-/// the sprite's feet fields (layout.zig Size): a box's feet offsets must fit them, so the pack
-/// grows a box toward the feet until they do
+/// the sprite's feet fields (engine:shader/layout.zig Size): a box's feet offsets must fit
+/// them, so the pack grows a box toward the feet until they do
 pub const FeetX = i5;
 pub const FeetUp = i6;
 

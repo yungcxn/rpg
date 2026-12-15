@@ -1,9 +1,6 @@
 //! checks: imports one way, no cycle across folder levels, names by path, none unused, file case
-// src/game: imports at or below their rank, systems and parts never import Game nor take *Game;
-// src/game and src/engine: no import cycle through a folder at any level; src: no unused top
-// level alias, no x/x.zig, no shipped import of a test file; every root: import names by path,
-// file case; the newer rules (Kind) ratchet against allow_path (kb/design/code.txt); --graph
-// writes the data of the import graph page agent/web/graph.html
+// the rules: kb/design/code.txt layout and imports; the newer ones (Kind) ratchet against
+// allow_path
 
 const std = @import("std");
 const Ratchet = @import("Ratchet.zig");

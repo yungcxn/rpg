@@ -24,7 +24,7 @@ pub const max_sprites = 112;
 const glow_behind: f32 = -0.01;
 const face_over: f32 = 0.01;
 
-// one glow pixel: its offset from the face's anchor (its mid rounded down) and its color
+// offset from the face's anchor (its mid rounded down)
 const Dot = struct { dx: i8, dy: i8, color: palette.Color };
 
 // a glow as rings around a center (offset from the anchor): red out to `red`, wine on to
@@ -95,7 +95,7 @@ const ring = struct {
     // take c's center px on its canvas (its eye at 33, 34): the dither's phase
     const phase = [2]i32{ 31, 35 };
 
-    // the ring's pixel at that offset from its center's px, if the dither keeps it
+    // px from the center's px; null where the dither drops it
     fn at(px: [2]i32, center_frac: [2]f32, step: usize) ?palette.Color {
         const x = @as(f32, @floatFromInt(px[0])) - center_frac[0];
         const y = (@as(f32, @floatFromInt(px[1])) - center_frac[1]) * squash;
@@ -121,7 +121,7 @@ fn glows(skilltree: *const Skilltree) bool {
     return skilltree.level(.eyes) >= 1;
 }
 
-// a 1 px dot at a px of the body's cell (mirrored with the body), unlit
+// mirrored with the body, unlit
 fn dot(
     body: engine_shader_layout.Sprite,
     at: [2]i32,
@@ -138,7 +138,7 @@ fn dot(
     return engine_sheet_cell.unlit(sprite);
 }
 
-// the body's own pixel there in unmirrored cell px; null where it has none
+// in unmirrored cell px
 fn body_px(cell_bits: u32, at: [2]i32) ?palette.Color {
     const cell: engine_shader_layout.Cell = @bitCast(cell_bits);
     const size = art_form_vampire.cell_px;
@@ -245,7 +245,7 @@ fn flashing(shown: art_form_vampire.Frame) bool {
     return shown == .deep_flash or shown == .risen_flash or shown == .flare_flash;
 }
 
-// the change's light: white on the flashes, the eyes' red from the flare on (into the form)
+// white on the flashes, the eyes' red from the flare on (into the form)
 pub fn light(
     player: *const Player,
     hour: f32,

@@ -12,9 +12,7 @@ pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = FxSpray.none;
 
-// Back To Ashes, the fire scroll: the attack key throws two small fireballs, held past
-// `charge_full` the inferno bomb; the heavy lights or puts out the fire circle round the player,
-// its mana drawn while it burns (kb/design/combat.txt magic round 2)
+// the heavy lights or puts out the fire circle, its mana drawn while it burns
 pub const moves = .{
     .light1 = combat.Spec{
         .windup = 8,

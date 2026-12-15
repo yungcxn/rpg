@@ -40,14 +40,12 @@ fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
     return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
 }
 
-/// `base` with the fields of `changes` set
 pub fn with(comptime base: synth.Segment, comptime changes: anytype) synth.Segment {
     var out = base;
     for (std.meta.fieldNames(@TypeOf(changes))) |name| @field(out, name) = @field(changes, name);
     return out;
 }
 
-/// every segment's loudness times `gain`
 pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]synth.Segment {
     var out = segments;
     for (&out) |*each| {

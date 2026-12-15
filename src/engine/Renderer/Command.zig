@@ -307,7 +307,6 @@ pub fn transition_image_layout(
     barriers(cmd, &.{image_barrier(img, transition)});
 }
 
-// one dependency for several images
 fn barriers(cmd: c.VkCommandBuffer, images: []const c.VkImageMemoryBarrier2) void {
     const dep_info = c.VkDependencyInfo{
         .sType = c.VK_STRUCTURE_TYPE_DEPENDENCY_INFO,

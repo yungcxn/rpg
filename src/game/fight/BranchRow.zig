@@ -7,7 +7,7 @@ const combat = @import("combat.zig");
 // the moves a row applies to; the chain's lights are the class's first `Class.lights`
 pub const Group = enum(u8) { lights, early_lights, last_light, heavies };
 
-// what a row asks of the stick: `any` takes every stick, even none
+// `any` takes every stick, even none
 pub const Want = enum(u8) { any, forward, back, side };
 
 from: Group,

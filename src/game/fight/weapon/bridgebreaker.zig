@@ -14,7 +14,6 @@ pub const class: combat.Class = .{
     .roll = combat.heavy_roll,
 };
 pub const finish = combat.Class.heavy_charges;
-// the lunge, a late second heavy, a finisher after any landed blow
 pub const branches: []const BranchRow = &.{
     .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
     .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
@@ -32,8 +31,6 @@ pub const hit_sprays: [3][]const FxSpray = .{
     &.{ FxSpray.of(.paint, span_flakes, 1.4, 1.2, 1.4), FxSpray.of(.spark, 3, 0.8, 1.6, 1.2) },
 };
 
-// slow and wide, hits hard and breaks bars (lights 2 poise, heavies 6, charged 12), armored
-// while the blade comes; a chain of two: a sweep, then the backhand finisher
 pub const moves = .{
     .light1 = .{
         .windup = 10,
@@ -112,7 +109,7 @@ pub const moves = .{
         .chain_from = 13,
         .cancel_from = 22,
     },
-    // out of a sprint: the greatsword raised back over the shoulder, brought down ahead
+    // the greatsword raised back over the shoulder, brought down ahead
     .sprint_attack = .{
         .windup = 10,
         .active = 9,

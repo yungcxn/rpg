@@ -3,7 +3,6 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 
-// a class's version of a move: `base` with the fields of `delta` replaced
 fn tuned(comptime base: combat.Spec, comptime delta: anytype) combat.Spec {
     var spec = base;
     for (std.meta.fieldNames(@TypeOf(delta))) |field| @field(spec, field) = @field(delta, field);
@@ -111,7 +110,6 @@ pub const finisher: combat.Spec = .{
     .cancel_from = 28,
 };
 
-// Bridgebreaker's: slower, wider, harder
 pub const bridgebreaker = .{
     .late_heavy = tuned(late_heavy, .{
         .smear = .late_heavy,
@@ -153,7 +151,6 @@ pub const bridgebreaker = .{
     }),
 };
 
-// Glowy's: quick, short to recover, light on poise
 pub const glowy = .{
     .late_light = tuned(late_light, .{
         .windup = 3,

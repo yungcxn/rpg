@@ -34,7 +34,7 @@ pub fn shoot(
     }
 }
 
-/// one tick: shots fly, trail, hit; a stopped shot bursts where it ends
+/// a stopped shot bursts where it ends
 pub fn step(scene: Scene) void {
     const shots = scene.shots;
     shots.fly();

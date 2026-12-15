@@ -37,7 +37,7 @@ fn snick(comptime pitch: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
     };
 }
 
-// a snip: the first blade's quick swish
+// the first blade's quick swish
 pub const shears_snip: []const engine_audio_synth.Segment = &.{swish(0.07, 5200, 2600, 0.18)};
 
 // the off hand's blade after it, a step higher

@@ -10,9 +10,8 @@ const entity_mob = @import("../../entity/mob.zig");
 
 const Annoy = @This();
 
-/// what mob i goes for this tick: the player, a point away from a flare's light, the bait
-/// or an annoying mob
-pub const Aim = union(enum) { player, away: @Vector(2, f32), bait, mob: usize };
+/// `away`: a point away from a flare's light
+pub const Aim = union(enum) { player, away: @Vector(2, f32), bait, mob: u8 };
 
 const max_sources = entity_mob.max + 1;
 const bait_source = std.math.maxInt(u8);
@@ -21,7 +20,7 @@ const bait_source = std.math.maxInt(u8);
 at: [max_sources]@Vector(2, f32) = undefined,
 reach: [max_sources]f32 = undefined,
 who: [max_sources]u8 = undefined,
-n: usize = 0,
+n: u8 = 0,
 
 /// once a tick before the mobs move: every annoying mob standing and the bait
 pub fn gather(scene: Scene) Annoy {
@@ -60,7 +59,6 @@ pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, f32
     return if (self.who[index] == bait_source) .bait else .{ .mob = self.who[index] };
 }
 
-/// the point an aim goes for
 pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, f32)) @Vector(2, f32) {
     return switch (at) {
         .player => player_at,

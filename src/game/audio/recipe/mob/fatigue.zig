@@ -2,7 +2,7 @@
 
 const engine_audio_synth = @import("engine:audio/synth.zig");
 
-// a detune of 1758 cents puts the second voice at 2.76x, a plate's partial
+// cents: the second voice at 2.76x, a plate's partial
 const plate_partial = 1758;
 
 pub const plate_crack: []const engine_audio_synth.Segment = &.{

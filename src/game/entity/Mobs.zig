@@ -19,7 +19,6 @@ const EngineTileBand = @import("engine:tile/Band.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const mob_tripod = @import("mob/tripod.zig");
 
-/// a set of mobs by index
 pub const Set = std.StaticBitSet(mob.max);
 pub const no_bump = 255;
 
@@ -48,7 +47,7 @@ pub const angle_steps_per_radian = 100.0;
 const lock_jump_ticks = 8;
 const scatter_px = 2.0;
 
-n: usize = 0,
+n: u8 = 0,
 kind: [mob.max]mob.Kind = @splat(.grazer),
 home: [mob.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
 pos: [mob.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
@@ -70,7 +69,7 @@ walked: [mob.max]bool = @splat(false),
 bump: [mob.max]u8 = @splat(no_bump),
 quiet: bool = false,
 band: EngineTileBand = EngineTileBand.everywhere,
-// what blocks a beam's sight: open ground alone, or the overworld's cover
+// the target's step since last tick and where it was then (track sets them)
 drift: @Vector(2, f32) = .{ 0, 0 },
 was: ?@Vector(2, f32) = null,
 // the clouds each body stands in and the target's (system/world/cloud.zig sets them each tick)
@@ -200,7 +199,6 @@ pub fn middle(self: *const Mobs, i: usize) @Vector(2, f32) {
     return .{ body[0] + body[2] / 2, body[1] + body[3] / 2 };
 }
 
-/// where its hits spark and its dust lands
 pub fn foot_y(self: *const Mobs, i: usize) f32 {
     return self.middle(i)[1] + self.row(i).feet_dy;
 }
@@ -438,10 +436,9 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, f32)) bool {
     self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(mid - from), stagger_push);
     return true;
 }
-///  thrown along `v` (px a tick, fading as a stagger push) by a move's knock
+/// thrown along `push` (px a tick, fading as a stagger push) by a move's knock
 /// (system/weapon/Knocks.zig): a free one with the plain chase staggers for it, a staggered,
-/// opened or flipped one keeps
-/// its state; a guard, a roll or a kind's own stance holds its ground
+/// opened or flipped one keeps its state; a guard, a roll or a kind's own stance holds its ground
 pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, f32)) bool {
     if (!self.alive(i)) return false;
     const kind = self.row(i);
@@ -491,9 +488,6 @@ pub fn pull(self: *Mobs, i: usize, to: @Vector(2, f32), px: f32) void {
     self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(to - mid), px / carried);
 }
 
-/// a hooked mob (Well Chain's reel) drawn `px` this tick toward `to`, held staggered
-/// for `ticks` more once the reel lets go; one already reeling off balance or knocked
-/// blind stays as it is (a grazer dragged off its lawn goes blind once)
 /// the live mob nearest `from` within `reach` px that `skip(context, j)` lets through; a tie
 /// goes to the later one
 pub fn nearest(
@@ -563,6 +557,8 @@ pub fn reel_to(
     }
 }
 
+/// a hooked mob (system/weapon/Wellchain.zig) held staggered `ticks` more once the reel lets
+/// go; one already reeling or blind stays so (a grazer dragged off its lawn goes blind once)
 pub fn reel(
     self: *Mobs,
     i: usize,

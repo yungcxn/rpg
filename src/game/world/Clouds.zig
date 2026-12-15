@@ -24,12 +24,12 @@ pub const most = 15;
 pub const Cells = [cells_n]u32;
 pub const Bodies = std.StaticBitSet(cells_n);
 
-// the clouds move once a wind step (`wind.wind_ticks`), the wind's own beat
+// the clouds move once a wind step (engine_shader_wind.wind_ticks), the wind's own beat
 // what a kind loses a step, in 256ths (half lives about 6 s smoke, 3 s dust, 4 s mist, 3.5 s
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
 const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
 const spread_256: Lanes = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
-// a cloud holds still under this much wind (px a tick, `engine_particles.blown`): the calm day's
+// a cloud holds still under this much wind (px a tick, engine_particle.blown): the calm day's
 // breeze barely stirs it, a gust or a windy spell carries it
 const hold_px = 0.1;
 const share_most = 255;
@@ -78,7 +78,6 @@ pub fn index_of(tx: usize, ty: usize) usize {
     return ty * grid.w + tx;
 }
 
-// the tile under a world px, null off the map
 pub fn tile_at(at: [2]f32) ?usize {
     if (!(at[0] >= 0 and at[1] >= 0)) return null;
     const tx: usize = @intFromFloat(at[0] / engine_shader_layout.tile_px);

@@ -20,8 +20,7 @@ const Context = @import("Context.zig");
 const Glowy = @This();
 
 // a light pressed at most this many ticks before the blade reaches the hand arms the catch's
-// cut; one pressed earlier on its way home misses the cut this time (the skill, the user
-// 2026-12-13)
+// cut; one earlier misses it (the skill, the user 2026-12-13)
 pub const cut_window = 8;
 // px ahead of the hand the blade leaves it
 pub const throw_lead = 8;
@@ -37,13 +36,12 @@ const idle_px = 0.6;
 // px a tick below which a turn makes no whoosh, and at which its pitch and gain are highest
 const whoosh_from = 2;
 const whoosh_top = 10;
-// glints the hand throws off as it catches the blade
 const catch_glints = 5;
 
 pub const Cut = enum { open, armed, missed };
 
-/// the fire burning under Glowy's swing or spin sound `swing` at its blade level
-/// (kb/design/weapons.txt weapon sounds), null at level 1 and for every other sound
+/// the fire under the swing or spin sound `swing` by blade level (kb/design/weapons.txt weapon
+/// sounds); null at level 1 and for every other sound
 pub fn fire(scene: Scene, swing: recipe.Id) ?recipe.Id {
     const gain = scene.skilltree.blade_gain(.glowy);
     if (gain == 0) return null;
@@ -63,20 +61,19 @@ catch_cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
 flown: f32 = 0,
 
-/// the blade in flight, null while it is in the hand
 pub fn thrown(shots: *const EntityShots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
         if (kind == .glowy) break i;
     } else null;
 }
 
-/// the hand the blade flies home to, in the air as the shot's middle
+/// in the air, as the shot's middle
 pub fn hand(player: *const Player) @Vector(2, f32) {
     const feet = player.feet_middle();
     return .{ feet[0], feet[1] - EntityShots.specs.get(.glowy).up };
 }
 
-/// the charged heavy throws the blade as its blade would come out; it strikes nothing itself
+/// the charged heavy throws the blade; it strikes nothing itself
 pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
@@ -142,10 +139,8 @@ pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
     shots.dir[i] = engine_vecmath.unit_or(home + bow, home);
 }
 
-// what the swinging blade sheds each tick it is out, by blade level (the user 2026-12-14: "the
-// sword seems boring without such", "especially when leveled"): the lamp's light glints, the
-// drawn lamp licks of flame and an ember now and then, the fire swift far more of both; fire
-// rises up the screen; embers live long in a small pool: one every `ember_every` ticks
+// by blade level (the user 2026-12-14: "the sword seems boring without such", "especially when
+// leveled"); embers live long in a small pool: one every `ember_every` ticks
 const Shed = struct { glints: u8 = 0, flames: u8 = 0, ember_every: u8 = 0 };
 const sheds = [3]Shed{
     .{ .glints = 2 },
@@ -196,7 +191,6 @@ fn shed(scene: Scene, box: [4]f32) void {
     }
 }
 
-// the blade turns as it flies; each half turn at speed whooshes past, higher and louder the faster
 fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const shots = scene.shots;
     const spec = EntityShots.specs.get(.glowy);
@@ -222,7 +216,7 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
     }
 }
 
-// the stick held this tick as a unit vector, null when let go
+// a unit vector, null when let go
 fn stick(scene: Scene) ?@Vector(2, f32) {
     const x: f32 = @floatFromInt(input_control.axis(scene.held, .empty, .left, .right));
     const y: f32 = @floatFromInt(input_control.axis(scene.held, .empty, .up, .down));
@@ -289,7 +283,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     } else if (player.mode != .roll) start(scene, .caught);
 }
 
-// the player's move begins here, out of the hand's catch: the cut's blade comes out at once
+// out of the hand's catch: the cut's blade comes out at once
 fn start(scene: Scene, move: fight_combat.Move) void {
     const player = scene.player;
     player.set_mode(.attack);

@@ -10,9 +10,8 @@ const whirl_stamina = 1;
 // px a tick the cast's hook flies out; the line it flies is the heavy's reach
 pub const cast_speed = 6;
 
-// long sweeping lashes that quicken in a row; light held after the third whirls the chain
-// overhead while the player walks slowly; the heavy casts the hook along a thin line, the
-// second heavy swings a full round, the charged one slams the hook down far ahead
+// light held after the third whirls the chain overhead, the player walking slowly; the heavy
+// casts the hook along a thin line, the charged one slams it down far ahead
 pub const class: combat.Class = .{ .momentum = true, .bag = true };
 pub const finish = combat.Class.as_built;
 pub const branches: []const BranchRow = &.{};

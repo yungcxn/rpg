@@ -36,14 +36,13 @@ const circle_turn = 240;
 const circle_mana_s = 3;
 const circle_again = 40;
 
-// the fire circle: lit or not, how far it has turned, the tick each mob and the dummy may next
-// be caught
+// caught: the tick each mob may next be caught
 on: bool = false,
 turn: u16 = 0,
 caught: [entity_mob.max]u32 = @splat(0),
 dummy_caught: u32 = 0,
 
-/// the attack key: two small fireballs out of the hands in a narrow V the way the player faces
+/// the attack key
 pub fn twin(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
@@ -61,7 +60,7 @@ pub fn twin(scene: Scene) void {
     }
 }
 
-/// held past a full charge and let go: the inferno bomb leaves the hands the way they face
+/// held past a full charge and let go
 pub fn throw(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
@@ -78,7 +77,6 @@ pub fn toggle(circle: *Fire, scene: Scene) void {
     scene.parts.burst(.flame, mid, 2, if (circle.on) 10 else 5, 1.4, 0.8);
 }
 
-/// the ring's flames on the ground round the feet this tick, turning slowly
 pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(2, f32) {
     const turn: f32 = @floatFromInt(circle.turn);
     var out: [circle_flames]@Vector(2, f32) = undefined;
@@ -90,7 +88,6 @@ pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(
     return out;
 }
 
-// whether a body standing at `feet` is in the ring's burning band round `mid`
 fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
     const x = (feet[0] - mid[0]) / circle_px;
     const y = (feet[1] - mid[1]) / circle_px_y;
@@ -98,9 +95,7 @@ fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
     return distance > 1 - circle_band and distance < 1 + circle_band;
 }
 
-/// each tick: the held charge draws embers into the hands and snaps ready when full; the lit
-/// circle turns, draws its mana (out when the scroll leaves the hand or the mana runs dry),
-/// sheds flames and catches what it passes; the bomb in flight burns
+/// the lit circle goes out when the scroll leaves the hand or the mana runs dry
 pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     charging(scene);
@@ -135,7 +130,6 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     scene.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
 }
 
-// the fireballs hop along the ground, a puff of embers where they land
 fn bounces(scene: Scene) void {
     const shots = scene.shots;
     for (0..shots.n) |i| {
@@ -163,7 +157,7 @@ fn charging(scene: Scene) void {
     }
 }
 
-// the bomb burns as it flies: flames licking up off it every tick
+// every other tick
 fn trail(scene: Scene) void {
     const shots = scene.shots;
     if (scene.tick % 2 == 1) return;

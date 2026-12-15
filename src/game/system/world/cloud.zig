@@ -78,7 +78,7 @@ fn feel(scene: Scene) void {
     }
 }
 
-// the Hedgecutter through tall plants: chaff over every cut tile and a dry whisk
+// the Hedgecutter through tall plants
 pub fn cut(scene: Scene, box: [4]f32) void {
     if (scene.player.fighter() != .hedgecutter) return;
     const tile: f32 = engine_shader_layout.tile_px;

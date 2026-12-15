@@ -5,11 +5,8 @@ const engine_ease = @import("engine:ease.zig");
 
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
-// the classes the human's right hand cycles: the blades (the first `blades`, always owned),
-// the scrolls (found, `in_hand` in all), then the forms' own, then the found classes not yet
-// in the bag (after the others so no index the bag, the hud or the blade art keep shifts)
-// the classes in order; a class's kind and whether the bag holds it (Class) derive every list
-// below, and its blade art row comes by name (view: player/look.zig)
+// the bag's first, blades then scrolls (class.zig `blades` and `in_hand` count from the start),
+// the forms' own after; a blade's art row comes by name (player/look.zig)
 pub const Weapon = enum(u8) {
     hedgecutter,
     bridgebreaker,
@@ -33,15 +30,13 @@ pub const Weapon = enum(u8) {
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// what a class is in the hands: a blade with its own art, a scroll that casts, a form's own
-/// (the claws, the strikes), a cyborg arm
+/// form: the claws, the strikes; arm: the cyborg's
 pub const Kind = enum { blade, scroll, form, arm };
 
-/// the right hand's slots, as many as the left hand's
+/// as many as the left hand's
 pub const right_slots = 3;
 
-// the right hand: three slots of classes the bag set (an empty one is skipped); swap goes on
-// to the next filled slot
+// the right hand's slots, set from the bag; swap skips an empty one
 pub const Cycle = struct {
     slots: [right_slots]?Weapon = .{ .hedgecutter, .moon, null },
 
@@ -49,7 +44,7 @@ pub const Cycle = struct {
         return std.mem.indexOfScalar(?Weapon, &self.slots, weapon) != null;
     }
 
-    // the class in the filled slot after `w`'s, round to the first; one not held: the first
+    // a class not held: the first filled
     pub fn next(self: *const Cycle, weapon: Weapon) Weapon {
         const slot = std.mem.indexOfScalar(?Weapon, &self.slots, weapon) orelse right_slots - 1;
         for (1..right_slots + 1) |step| {
@@ -108,10 +103,10 @@ pub const Move = enum(u8) {
     level5,
 };
 
-// the light chain in order; a class uses its first `Class.lights`
+// a class uses its first Class.lights
 pub const lights = [_]Move{ .light1, .light2, .light3, .light4 };
 
-// the heavy key's moves: what a class's guard break opens with
+// the moves a class's guard break opens with
 pub fn is_heavy(move: Move) bool {
     return switch (move) {
         .heavy, .heavy2, .charged, .late_heavy => true,
@@ -142,7 +137,7 @@ pub fn weight(move: Move) Weight {
     };
 }
 
-// what goes off when a move's active part starts, instead of a blade
+// goes off as the active part starts, instead of a blade
 pub const Cast = enum(u8) {
     none,
     fork,
@@ -156,9 +151,7 @@ pub const Cast = enum(u8) {
     strike_big,
 };
 
-// the body a move shows (Player.poses): the blade arcs (the second heavy's wide sweep, the
-// Glowy's fencing stab), a parry and a cast holding their wind up, the beast's claws, pounce
-// and howl
+// the body a move shows (Player.poses); sweep: the second heavy's, stab: Glowy's fencing
 pub const Motion = enum(u8) {
     swing,
     back,
@@ -198,7 +191,7 @@ pub const Motion = enum(u8) {
     boulderhead_spin,
     boulderhead_drop,
     boulderhead_brace,
-    // the maul's parry: the haft held across, the stone up ahead
+    // the haft held across, the stone up ahead
     boulderhead_guard,
     wellchain_lash,
     wellchain_back,
@@ -210,30 +203,27 @@ pub const Motion = enum(u8) {
     // the moon sword's own heavies: a rising two handed cleave, a broad low sweep
     cleave,
     broad_sweep,
-    // Fallow's own: the low wide reap, the backhand reap, the hook, the reaping dash, the spin
+    // Fallow's own
     reap,
     back_reap,
     hook,
     dash,
     spin,
-    // the scythe's parry: held up as the hook winds up
+    // held up as the hook winds up
     fallow_guard,
-    // Dreck's own: the quick shiv high and low, the backhand rip, the twist in, the smear
+    // Dreck's own; drag: the smear
     shiv,
     shiv_low,
     rip_back,
     twist,
     drag,
-    // Glowy's: the blade thrown off the hand, the hand catching it
     glowy_throw,
     glowy_catch,
-    // the cyborg's own: the cannon's aim and recoil, the overdrive punch's lunge
+    // the cyborg's: the cannon's aim and recoil, the overdrive punch's lunge
     shoot,
     punch,
 };
 
-/// the move fields only some classes use: Dreck's and Reach's held and stuck moves, Reach's
-/// stance, run, let go and hop back, the shock rings, the cyborg's lance
 pub const Niche = struct {
     // px per tick the stick walks the body while the move runs (Well Chain's whirl)
     walk: f32 = 0,
@@ -256,7 +246,7 @@ pub const Niche = struct {
     // cyborg's lance and punch)
     lance: f32 = 0,
     // px the body hops back out of reach once the blade is done (the spear's heavies), over
-    // `hop_ticks` from `hop_wait` after its end
+    // `back_hop_ticks` from `hop_wait` after its end
     back_hop: f32 = 0,
     // px per tick the body steps while the blade is out, in place of `step`, when the move
     // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
@@ -293,7 +283,6 @@ pub const Spec = struct {
     cancel_from: u16 = never,
     // the roll or parry cancel opens this early once the blade landed
     cancel_hit: u16 = never,
-    // harm passes through the whole move
     invulnerable: bool = false,
     // a hit while the blade comes and is out does not break the move (Bridgebreaker)
     armor: bool = false,
@@ -302,7 +291,6 @@ pub const Spec = struct {
     smear: EngineSheetStrip.Smear = .baked,
     // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: f32 = 0,
-    // what only some classes use (Spec.niche)
     niche: Niche = .{},
 
     pub fn total(self: Spec) u16 {
@@ -313,7 +301,6 @@ pub const Spec = struct {
         return ticks >= self.windup and ticks < self.windup + self.active;
     }
 
-    /// the blade whirls round on its turns (a whirl's time out)
     pub fn whirling(self: Spec, ticks: u32) bool {
         return self.niche.whirls > 0 and self.out(ticks);
     }
@@ -352,13 +339,11 @@ pub const back_hop_ticks = 12;
 pub const never = std.math.maxInt(u16);
 pub const Table = std.enums.EnumArray(Move, Spec);
 
-// a weapon class: its moves, how many lights its chain has, the spell press's move from a
-// free stance or after a blade move (`finale` after a finisher; only the claws' howl), armor
-// while its blade comes, extra mob hp a blade hit takes; a scroll casts its spells on the
-// attack keys and has no parry, riposte, charge or branch
+// spell: the spell press's move, `finale` after a finisher (only the claws' howl); a scroll
+// casts on the attack keys and has no parry, riposte or branch
 pub const Class = struct {
     kind: Kind = .blade,
-    // the bag holds it (the first six blades and the scrolls; the newer blades only by a test)
+    // the bag holds it (the blades and the scrolls)
     bag: bool = false,
     // every class starts from the hedgecutter's (fight/class.zig class)
     moves: Table = .initFill(unreleased),
@@ -428,8 +413,6 @@ pub const momentum_steps = 3;
 pub const momentum_ticks = 1;
 const momentum_px = 2;
 
-// a light at `steps` of momentum: its wind up and every window after it that many ticks
-// sooner, its reach further
 pub fn hastened(light: Spec, steps: u2) Spec {
     const sooner: u16 = @as(u16, steps) * momentum_ticks;
     var out = light;
@@ -500,9 +483,9 @@ pub const unreleased: Spec = .{ .windup = 0, .active = 0, .recover = 1, .motion 
 // a press waits this long for its move to be able to start; one made once the running move's
 // blade is out waits for its chain (Player.buffer_waits)
 pub const buffer_ticks = 10;
-// a held light attack turns into the charge stance at the end of its wind up; let go before
-// `charge_min` ticks of holding: the light slash, before `charge_full`: a heavy, after: the
-// charged swing (it goes off by itself at `charge_max`)
+// a held move that charges turns into the charge stance at the end of its wind up; let go
+// before `charge_min` ticks of holding: the pressed move, before `charge_full`: a heavy, after:
+// the charged swing (it goes off by itself at `charge_max`)
 pub const charge_min = 12;
 pub const charge_full = 45;
 pub const charge_max = 150;
@@ -549,7 +532,6 @@ pub fn phase(move_spec: Spec, ticks: u32) u32 {
     return 4;
 }
 
-// the quarter turn a whirl is on, counted from the blade coming out
 fn whirl_quarter(move_spec: Spec, ticks: u32) u32 {
     const quarters = whirl_turn_quarters * move_spec.niche.whirls + 1;
     return (ticks - move_spec.windup) * quarters / move_spec.active;

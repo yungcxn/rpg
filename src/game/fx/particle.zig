@@ -70,7 +70,6 @@ const tumbling = [8]Pose{
 
 fn pose(age: u8, vary: u8) Pose {
     const phase = engine_particle.swing(age, vary);
-    // the low bit picks a tumbler
     if (vary & tumbler_bit == tumbler_bit) {
         return tumbling[(phase *% 2 +% pose_round) >> pose_bits];
     }
@@ -79,7 +78,7 @@ fn pose(age: u8, vary: u8) Pose {
 
 pub const Pool = engine_particle.Pool(particle_kind.Id, particle_kind.specs, max);
 
-// particle i as a flat sprite on whole art px (its key: the ground y)
+// on whole art px, its key the ground y
 pub fn sprite(pool: *const Pool, i: usize) engine_shader_layout.Sprite {
     const spec = particle_kind.specs.get(pool.kind[i]);
     const age: f32 = @floatFromInt(pool.age[i]);
@@ -131,7 +130,7 @@ pub fn sprite(pool: *const Pool, i: usize) engine_shader_layout.Sprite {
     );
 }
 
-// a poison drop's cell by its motion on screen (its ground y plus its fall), mirrored going left
+// its motion on screen is its ground y plus its fall
 fn drop_cell(pool: *const Pool, i: usize) u32 {
     if (pool.kind[i] == .poison_droplet) return art_fx.poison_drop.cell(drop_droplet);
     const across: i64 = pool.vx[i];
@@ -157,7 +156,7 @@ fn drop_cell(pool: *const Pool, i: usize) u32 {
 
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
-// a blade look's hit at `at`, `z` up: the pick holds the weapon, its look and the facing
+// the pick holds the weapon, its look and the facing
 pub fn blade_hit(pool: *Pool, at: [2]f32, z: f32, weapon: u4, level: u2, mirrored: bool) void {
     if (pool.n == max) return;
     pool.emit(.blade_hit, at, z, .{ 0, 0, 0 });
@@ -165,7 +164,7 @@ pub fn blade_hit(pool: *Pool, at: [2]f32, z: f32, weapon: u4, level: u2, mirrore
     pool.vary[pool.n - 1] = @bitCast(hit);
 }
 
-// a blade hit's frame now, its cell's middle on the particle
+// its cell's middle on the particle
 fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine_shader_layout.Sprite {
     const pick: HitPick = @bitCast(pool.vary[i]);
     const frame = @as(usize, pool.age[i]) * art_player.sword.hit_frames / pool.life[i];
@@ -185,7 +184,7 @@ fn hit_sprite_at(pool: *const Pool, i: usize, at: [2]f32) engine_shader_layout.S
     return engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, @bitCast(cell), shown.w, shown.h));
 }
 
-// the 2 px shape along a fast motion on screen (z up is screen y up), null when slow
+// z up is screen y up; null when slow
 fn streak(velocity: [3]i32) ?particle_kind.Shape {
     const screen_x = velocity[0];
     const screen_y = velocity[1] - velocity[2];
@@ -271,7 +270,6 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
             try t.expect(@abs(drawn.x - 40) < 14 and @abs(drawn.y - 38) < 16);
         }
     }
-    // a fast spark streaks along its motion
     try t.expectEqual(particle_kind.Shape.wide, streak(.{ 512, 0, 0 }).?);
     try t.expectEqual(particle_kind.Shape.tall, streak(.{ 0, 0, 512 }).?);
     try t.expectEqual(particle_kind.Shape.lash, streak(.{ 384, 0, 384 }).?);

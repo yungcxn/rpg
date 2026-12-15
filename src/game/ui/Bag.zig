@@ -20,8 +20,8 @@ comptime {
     );
 }
 
-// where each slot sits from the window's inner corner; up and down between the hands row
-// and the grid go to the nearest slot by x
+// px from the window's inner corner; up and down between the hands row and the grid go to
+// the nearest slot by x
 pub const pitch = 18;
 pub const slot_px = 16;
 const grid_w = (cols - 1) * pitch + slot_px;
@@ -36,7 +36,7 @@ pub const Row = enum { left, right, grid };
 pub const Event = enum { none, moved, lifted, dropped, put_back, refused, use, close };
 
 at: u8 = first_grid,
-// the place the carried thing came from; it stays there in the inventory until the drop
+// the carried thing stays at this place in the inventory until the drop
 lift: ?u8 = null,
 
 pub fn row_of(place: u8) Row {
@@ -62,8 +62,7 @@ pub fn px_of(place: u8) [2]i16 {
     };
 }
 
-// the food stack shown at a place, its index in the inventory: food fills the grid places
-// the kept items leave free, in order
+// an inventory index: food fills the grid places the kept items leave free, in order
 pub fn food_index(inventory: *const PlayerInventory, place: u8) ?u8 {
     if (row_of(place) != .grid) return null;
     const grid_index = index_in_row(place);

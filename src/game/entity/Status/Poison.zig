@@ -14,7 +14,7 @@ last: [carrier.count]@Vector(2, f32) = @splat(.{ 0, 0 }),
 walked: [carrier.count]f32 = @splat(0),
 unplaced: std.StaticBitSet(carrier.count) = .empty,
 
-/// the hp carrier k loses moving to `at` with `stacks` of poison
+/// the hp carrier `slot` loses moving to `at` with `stacks` of poison
 pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, f32)) u16 {
     const from = self.last[slot];
     self.last[slot] = at;

@@ -8,7 +8,7 @@ const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{ .bag = true, .lights = 4 };
 pub const finish = combat.Class.heavy_charges;
-// quick stick tricks on the lights, a late cut, the lunge as the sword's
+// the sword's, but the finisher comes off a landed last light
 pub const branches: []const BranchRow = &.{
     .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
     .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
@@ -28,9 +28,7 @@ pub const hit_sprays: [3][]const FxSpray = .{
     &.{FxSpray.of(.ember, 3, 0.8, 0.5, 0.6)},
 };
 
-// quick, light and short to recover, little damage and poise; a chain of four: swing,
-// backhand, swing, a stab to finish; the full charge throws the blade instead of swinging,
-// caught it costs a beat, caught with a light it cuts at once
+// the full charge throws the blade; caught it costs a beat, caught with a light it cuts at once
 pub const moves = .{
     .light1 = .{
         .windup = 3,
@@ -131,7 +129,6 @@ pub const moves = .{
         .cancel_from = 17,
     },
     .caught = .{ .windup = 0, .active = 0, .recover = 14, .motion = .glowy_catch, .step = 0 },
-    // a cut straight out of the catch: the blade comes at once, a heavy's damage
     .catch_cut = .{
         .windup = 1,
         .active = 5,

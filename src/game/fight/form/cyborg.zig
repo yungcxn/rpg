@@ -10,7 +10,7 @@ const FxSpray = @import("../../fx/Spray.zig");
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
-// the level each arm is at (the skill tree's saber, cannon and punch tracks), 0: not owned
+// the skill tree's saber, cannon and punch tracks, 0: not owned
 pub const Levels = std.enums.EnumArray(Arm, u3);
 pub const full: Levels = .init(.{
     .saber = saber_levels,
@@ -22,7 +22,7 @@ pub const base: Levels = .init(.{ .saber = 1, .cannon = 1, .punch = 1 });
 pub const saber_levels = 3;
 pub const beams = [saber_levels]combat.Weapon{ .beam_blue, .beam_red, .beam_green };
 
-// the class an arm fights with at its level (the saber's level is its blade)
+// the saber's level is its blade
 pub fn weapon(arm: Arm, levels: Levels) combat.Weapon {
     return switch (arm) {
         .saber => beams[std.math.clamp(levels.get(.saber), 1, saber_levels) - 1],
@@ -31,8 +31,7 @@ pub fn weapon(arm: Arm, levels: Levels) combat.Weapon {
     };
 }
 
-// the owned arm after `arm` in the order, back round (`arm` itself when it is the only one);
-// null when none is owned
+// back round (`arm` itself when it is the only one owned); null when none is owned
 pub fn next(arm: Arm, levels: Levels) ?Arm {
     const arm_count = std.enums.values(Arm).len;
     var at = arm;
@@ -99,9 +98,7 @@ fn rock_tier(level: u3) u2 {
 }
 
 // the saber: the chop is the ribbon, the thrust the lance dash, eased out (plans/forms.txt picks
-// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); quick and good on mobs like the relic
-// Light chop then thrust; the heavy key thrusts, a second heavy chops; out of a roll, a run
-// and into an open mob the lance; no charge stance (the hold charges only cannon and punch)
+// of 2026-12-05: 14 px cubic, 22 quartic, 32 expo); mob_bonus: good on mobs like the relic Light
 const beam_class: combat.Class = .{ .kind = .arm, .lights = 2, .mob_bonus = 10 };
 
 const Beam = struct {
@@ -245,10 +242,9 @@ fn beam_moves(comptime beam: Beam) struct {
     };
 }
 
-// the cannon: the shot leaves as the muzzle has opened (the page's open frames at 50 ms:
-// 2, 2, 3, 3, 4), the recoil holds longer each level; free (no stamina, no mana), it
-// costs the form's gauge only by time
-// each release its level's own sound (system/form/cyborg.zig), not a swing
+// the shot leaves as the muzzle has opened (the page's open frames at 50 ms: 2, 2, 3, 3, 4);
+// free, it costs the form's gauge only by time; each release its level's own sound
+// (system/form/cyborg.zig), not a swing
 pub const cannon = struct {
     pub const class: combat.Class = .{ .kind = .arm, .released = true };
     pub const moves = cannon_moves;
@@ -284,8 +280,7 @@ const cannon_moves = blk: {
     break :blk out;
 };
 
-// the punch: a wind up, then the fist lunges `lance` px (the page's lunge 10 to 54 px over 2
-// to 6 frames at 50 ms), eased out; it hits harder and reaches further each level
+// the fist lunges `lance` px (the page's lunge 10 to 54 px over 2 to 6 frames at 50 ms), eased
 pub const punch = struct {
     pub const class: combat.Class = .{ .kind = .arm, .released = true };
     pub const moves = punch_moves;

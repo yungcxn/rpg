@@ -43,7 +43,7 @@ test {
     _ = @import("overworld/test_overworld.zig");
 }
 
-/// the map tile under a world point, clamped onto the map
+/// clamped onto the map
 pub fn tile_index(pos: [2]f32) usize {
     const tx: usize = @intFromFloat(@max(pos[0], 0) / engine_shader_layout.tile_px);
     const ty: usize = @intFromFloat(@max(pos[1], 0) / engine_shader_layout.tile_px);

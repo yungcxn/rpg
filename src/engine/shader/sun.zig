@@ -19,7 +19,7 @@ pub fn cast_lift(lift: f32, flat: bool) f32 {
     return if (flat) lift * flat_cast else lift;
 }
 
-// across: perpendicular to the shadow, pointing east where it can (y never flips by day)
+// perpendicular to the shadow, pointing east where it can (y never flips by day)
 pub fn across(d: [2]f32) [2]f32 {
     const len = @sqrt(d[0] * d[0] + d[1] * d[1]);
     if (len < 0.01) return .{ 1, 0 };

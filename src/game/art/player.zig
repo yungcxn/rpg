@@ -229,10 +229,7 @@ pub const sword = struct {
     comptime {
         std.debug.assert(weapons.len == base_blade_pack.weapons);
     }
-    // the claws' blocks, after the weapons'
     pub const claws: u8 = weapons.len;
-    // Shears', Shepherd's Reach's, Boulderhead's, then Well Chain's: after the blades, before
-    // the claws
     pub const shears: u8 = weapons.len - 4;
     pub const reach: u8 = weapons.len - 3;
     pub const boulderhead: u8 = weapons.len - 2;
@@ -323,7 +320,7 @@ pub const sword = struct {
         return out;
     }
 
-    /// the wolf's claws: the class after the blades
+    /// the wolf's claws
     pub const claws_class = weapons.len;
 
     pub fn block(class: u8, arc: EngineSheetStrip.Arc) Source {
@@ -368,8 +365,7 @@ pub const sword = struct {
         return whirls[class];
     }
 
-    // a move's own crescent: the blade's slash and contact frames (phases 1 and 2) redrawn
-    // with it
+    // a move's own crescent redraws the slash and contact frames
     pub const smeared_phases = [2]u32{ 1, 2 };
     const Sets = std.enums.EnumArray(EngineSheetStrip.Smear, ?Source);
     const sets = blk: {

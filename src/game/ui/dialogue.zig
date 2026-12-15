@@ -37,7 +37,7 @@ const sign_speakers = std.EnumArray(entity_interactable.Text, *const speaker.Row
     .well = &speaker.sign,
 });
 
-/// what each of the world's texts says in a language (entities_interactables.Text names them)
+/// what each of the world's texts says in a language
 pub fn signs_of(comptime strings: *const TextStrings) std.EnumArray(
     entity_interactable.Text,
     Speech,

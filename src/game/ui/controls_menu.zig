@@ -76,7 +76,6 @@ pub fn entry(comptime strings: *const TextStrings, comptime action: input_contro
 pub const menu_groups = menu_groups_of(text.lang);
 pub const menu_footer = menu_footer_of(text.lang);
 
-/// the controls menu's two columns in a language
 pub fn menu_groups_of(comptime strings: *const TextStrings) [2]Group {
     const words = strings.controls;
     // in the bag E lifts the thing under the cursor and sets it down on a slot
@@ -105,7 +104,6 @@ pub fn menu_groups_of(comptime strings: *const TextStrings) [2]Group {
     };
 }
 
-/// the line under the menu's columns in a language
 pub fn menu_footer_of(comptime strings: *const TextStrings) [3]Entry {
     return .{
         entry(strings, .menu),

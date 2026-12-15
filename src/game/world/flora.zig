@@ -9,7 +9,6 @@ const engine_sheet_cell = @import("engine:sheet/cell.zig");
 // a plant stands 1x2 on its tile (its top tile over the row behind), whole px aside so a
 // field breaks its grid (less than half a tile: the tile stays readable from the x)
 const most_nudge = 2;
-// a plant sprite is one tile wide and two tall; the cell shows from the row above its tile
 const plant_tiles_wide = 1;
 const plant_tiles_high = 2;
 const variant_shift = 8;
@@ -28,7 +27,6 @@ fn hash(tile_x: i32, tile_y: i32) u32 {
     return mixed ^ (mixed >> hash_shift_last);
 }
 
-// the plant's sprite on tile tx, ty as the world places it
 pub fn stand(kind: art_ground.flora.Plant, tile_x: i32, tile_y: i32) engine_shader_layout.Sprite {
     const cells = art_ground.flora.tall_plants.get(kind).stand;
     const roll = hash(tile_x, tile_y);
@@ -101,7 +99,6 @@ fn lean_of(cell: u32) u32 {
     return cell;
 }
 
-// the plant `wade` stands in, bent apart around them
 pub fn parted(wade: Wade) engine_shader_layout.Sprite {
     var sprite = stand(wade.kind, wade.tx, wade.ty);
     sprite.cell = art_ground.flora.tall_plants.get(wade.kind).parted;

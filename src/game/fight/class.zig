@@ -7,7 +7,7 @@ const form_wolf = @import("form/wolf.zig");
 const form_leopard = @import("form/leopard.zig");
 const form_cyborg = @import("form/cyborg.zig");
 
-// the classes of a kind, the bag's or not, in enum order
+// null: any, in enum order
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
     var out: []const combat.Weapon = &.{};
     for (std.enums.values(combat.Weapon)) |weapon| {
@@ -22,7 +22,7 @@ fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.We
 /// every blade, first in the enum
 pub const all_blades = listed(.blade, true);
 pub const blades: comptime_int = all_blades.len;
-/// every class the right hand can hold through the bag: the blades, then the scrolls
+/// the bag's classes: the blades, then the scrolls
 pub const in_hand: comptime_int = listed(null, true).len;
 
 pub fn is_scroll(weapon: combat.Weapon) bool {
@@ -33,7 +33,7 @@ pub fn spec(weapon: combat.Weapon, move: combat.Move) combat.Spec {
     return by_weapon.getPtrConst(weapon).moves.get(move);
 }
 
-// the last light of a class's chain: the finisher, the chain starts over after it
+// the finisher; the chain starts over after it
 pub fn last_light(weapon: combat.Weapon) combat.Move {
     return combat.lights[by_weapon.getPtrConst(weapon).lights - 1];
 }
@@ -100,9 +100,7 @@ comptime {
     if (spec(.bridgebreaker, .parry).armor) @compileError("Bridgebreaker's parry is armored");
 }
 
-// `base` with its `deltas` (per move, the fields that differ) over its moves, its light chain,
-// the riposte's damage, the spell key links and armor on its blade moves; every move in use
-// checked (windows, costs, chain targets, poise), the finisher against the opener
+// `deltas`: per move, the fields that differ from the hedgecutter's
 fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     @setEvalBranchQuota(30_000);
     const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
@@ -264,7 +262,6 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
             const finale: ?combat.Move = if (k + 1 == count) about.finale else about.spell;
             try t.expectEqual(finale, spec(weapon, m).spell);
         }
-        // the finisher hits at least as hard and takes longer than the opener
         const finisher_spec = spec(weapon, last_light(weapon));
         try t.expect(finisher_spec.total() > spec(weapon, .light1).total());
         try t.expect(finisher_spec.damage >= spec(weapon, .light1).damage);

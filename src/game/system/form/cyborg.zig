@@ -42,7 +42,7 @@ pub fn release_sound(weapon: fight_combat.Weapon, move: fight_combat.Move) ?reci
     };
 }
 
-// semitones a level's loading plays over the one before, as pitch units
+// a level's loading over the one before: a whole step, in Mixer.pitch_unit
 const level_step = 31;
 
 // the hold: the arm loading each time it reaches a level from 2 on, a whole step higher each

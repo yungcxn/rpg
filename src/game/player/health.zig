@@ -18,7 +18,6 @@ const stamina_regen = 0.3;
 const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine_shader_layout.ticks_per_second;
 const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
 
-/// the player's bars in a run: health and its hurt cool down, stamina, mana, form time, wetness
 pub const Vitals = struct {
     health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,

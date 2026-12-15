@@ -401,21 +401,36 @@
         {
           "id": "pointer-audit",
           "title": "stored pointer inventory tool (file:line, struct size, hot or cold), perf.zig baseline",
-          "state": "ready"
+          "state": "done"
         },
         {
           "id": "pointer-indices",
           "title": "stored pointers to indices: arrays, hot fields, index widths; each measured; then a lint",
-          "state": "ready"
+          "state": "done",
+          "notes": [
+            "audit: no stored pointer in state (dump refuses them, that is the lint); widths only"
+          ]
         },
         {
           "id": "comments-pass",
-          "title": "src comment pass: ~1177 comment lines in 139 files",
+          "title": "src comment pass: 2686 comment lines in 307 files",
+          "state": "done",
+          "notes": [
+            "6 opus agents on disjoint folders (2026-12-15); agent/tool headers trimmed by the session",
+            "rule: kb/design/code.txt comments (the user 2026-12-15: cut what, keep why)"
+          ]
+        },
+        {
+          "id": "pass-renames",
+          "title": "the vague names the comment pass found to clear names (agent/drafts/comment-pass.txt)",
+          "state": "ready"
+        },
+        {
+          "id": "comment-drift",
+          "title": "code, test and comment disagreements the comment pass found: fix the wrong side (drafts)",
           "state": "ready",
           "notes": [
-            "ui.zig 33, tool/listen/wolf.zig 23, tool/listen/voice.zig 13, debug.zig 5",
-            "//! headers done (headers-1); 14 agent/tool keep usage docs under it: trim?",
-            "why lines allowed (the user 2026-12-06)"
+            "Class.casts dead field: dead.zig to list fields nobody reads too?"
           ]
         }
       ]

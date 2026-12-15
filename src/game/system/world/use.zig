@@ -19,7 +19,6 @@ pub const toss_px = 28;
 const toss_step = 4;
 // the bait is laid with full annoying stacks, dropping one by one on the status clock
 pub const bait_ticks = EntityStatus.rules.get(.annoying).max * ItemUses.bait_stack_ticks;
-// a swat at the bait: the scent it throws off
 const swat_wisps = 4;
 const spark_every = 9;
 const ember_every = 4;
@@ -31,7 +30,6 @@ const shy_past_px = 16;
 // Slowheal's dose: a half heart a stack, one stack ending every mend tick
 pub const mend_halves = EntityStatus.rules.get(.mend).max;
 
-// the hands are free to use a thing: standing, walking or running
 fn hands_free(mode: @import("../../Player.zig").Mode) bool {
     return switch (mode) {
         .idle, .walk, .run => true,
@@ -93,7 +91,6 @@ fn landing(scene: Scene) @Vector(2, f32) {
     return at;
 }
 
-// one tick: flares and the bait burn down, the slow heal gives its half hearts
 pub fn step(scene: Scene) void {
     const uses = scene.uses;
     const parts = scene.parts;
@@ -147,7 +144,6 @@ pub fn swatted(scene: Scene) void {
     scene.play_at(.bait_swat, uses.bait.at[0]);
 }
 
-// the burning flare lighting mob i or the player, if any
 fn lighting_flare(
     uses: *const ItemUses,
     mid: @Vector(2, f32),

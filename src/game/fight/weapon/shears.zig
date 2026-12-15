@@ -32,10 +32,8 @@ pub fn snips(move: combat.Move) bool {
     };
 }
 
-// quick snip pairs, three of them, then the snap finisher closing both blades on the target as
-// an X; the heavy spreads them wide and snaps them shut, gripping what it caught, the second
-// heavy snaps again; the charged heavy runs through the mob in front and turns round
-// behind it
+// the finisher closes both blades on the target as an X; the heavy grips what it snaps shut on,
+// the charged heavy runs through the mob in front and turns round behind it
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};

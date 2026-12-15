@@ -43,9 +43,8 @@ pub fn pendulum(move: combat.Move) bool {
     };
 }
 
-// a chain of two pendulum swings, armored while the stone comes; the heavy crushes just ahead,
-// shoving all around the impact outward, the second heavy hauls the stone round in a full spin;
-// the charged heavy raises it high and drops it, the ground cracking ahead
+// the heavy crushes just ahead, shoving all around the impact outward, the second heavy hauls
+// the stone round in a full spin; the charged heavy drops it from high, cracking the ground ahead
 pub const class: combat.Class = .{
     .lights = 2,
     .armor = true,

@@ -33,7 +33,7 @@ pub const rope_look = 3;
 /// the run from the hand to where the head starts; `sag` px the middle hangs below the line
 pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
-/// the links of `run` in `look`, at the blade's sort key
+/// `key`: the blade's sort key
 pub fn add_links(sorted: *EngineSorted, run: Run, look: u2, key: f32) void {
     var out: [max_sprites]engine_shader_layout.Sprite = undefined;
     for (sprites(run, look, &out)) |sprite| sorted.add_keyed(sprite, key);

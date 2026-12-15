@@ -380,7 +380,7 @@ test {
     _ = world_light;
 }
 
-/// the camera this frame: the focus on the player, shaken by hits
+/// focused on the player, shaken by hits
 pub fn frame_cam(
     the_player: *const Player,
     juice: *const FxJuice,

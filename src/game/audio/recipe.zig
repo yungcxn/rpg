@@ -51,8 +51,8 @@ pub const crab_spin_windup = mob_crab.crab_spin_windup;
 pub const crab_spin_active = mob_crab.crab_spin_active;
 pub const crab_cap_lands = mob_crab.crab_cap_lands;
 
-// every sound by name; its recipe is a decl of that name in one family file (segments checks
-// both ways); kept by hand: the ambience's jitter seeds by an Id's index (kb sound)
+// its recipe is a decl of that name in one family file (segments checks both ways); kept by
+// hand: the ambience's jitter seeds by an Id's index (kb sound)
 pub const Id = enum {
     step,
     step_b,

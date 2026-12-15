@@ -92,7 +92,7 @@ fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void
 }
 
 // Glowy thrown: its turns about the middle drawn by the px it has flown
-// (SystemsWeaponsGlowy.flown), so it spins with its speed, slowly at rest and not at all stuck
+// (SystemWeaponGlowy.flown), so it spins with its speed, slowly at rest and not at all stuck
 // in a body; flying fast its tip's path trails it
 fn add_thrown(
     sorted: *EngineSorted,

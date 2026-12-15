@@ -135,7 +135,6 @@ const rings = blk: {
     break :blk by_form;
 };
 
-/// the scroll item of a scroll weapon, null for every other weapon
 pub fn scroll_of(weapon: fight_combat.Weapon) ?item.Id {
     return scrolls.get(weapon);
 }

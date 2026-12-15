@@ -103,9 +103,7 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
     return .{ .ground = .{ meet[0], foot + 3 }, .z = foot - meet[1], .dir = dir };
 }
 
-// a blade look's hit where the blade meets a target at `at` (its feet at `foot`), struck from
-// `from`, with the bits its look throws (kb/design/weapons.txt blade levels); weapons without their
-// own blade art show none
+// with the bits its look throws (kb/design/weapons.txt blade levels)
 pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const class = scene.player.fighter();
     if (!player_look.own_blade(scene.player)) return;
@@ -127,8 +125,7 @@ pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, 
     }
 }
 
-/// poison spurting out of mob i cut from `from`, more spurts a level: each from the spot on the
-/// body's outline it points out of, all around it, most away from the player
+/// each spurt from the spot on the body's outline it points out of, most away from the player
 pub fn poison_spurts(
     parts: *fx_particle.Pool,
     mobs: *const EntityMobs,
@@ -197,7 +194,7 @@ pub fn kick_up_ground(
     }
 }
 
-/// a flat ring of dust rolling out from `at`, none on water or wet ground
+/// none on water or wet ground
 pub fn dust_wave(
     parts: *fx_particle.Pool,
     wetness: f32,
@@ -240,7 +237,6 @@ pub fn bush_bits(parts: *fx_particle.Pool, spot: @Vector(2, f32)) void {
     burst_off(parts, .blade, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 4, 0.7);
 }
 
-/// the buzzing cables near `player_at` spark now and then, a puff of smoke at each
 pub fn spawn_cable_sparks(
     parts: *fx_particle.Pool,
     cloud_cover: *WorldClouds,
@@ -257,7 +253,7 @@ pub fn spawn_cable_sparks(
     }
 }
 
-/// the tree crowns near `player_at` drip as `wet` as the rain or the player
+/// as `wet` as the rain or the player
 pub fn spawn_drips(parts: *fx_particle.Pool, player_at: @Vector(2, f32), wet: f32) void {
     if (wet <= 0) return;
     for (overworld.baked.trees) |tree| {
@@ -277,7 +273,6 @@ pub fn spawn_drips(parts: *fx_particle.Pool, player_at: @Vector(2, f32), wet: f3
     }
 }
 
-/// the held lantern sheds an ember now and then at night
 pub fn spawn_embers(scene: Scene) void {
     const parts = scene.parts;
     const dark = scene.hour >= dusk_hour or scene.hour < dawn_hour;
@@ -288,12 +283,9 @@ pub fn spawn_embers(scene: Scene) void {
     parts.emit(.ember, at, flame.foot - flame.at[1], velocity);
 }
 
-// a mob under a status sheds its own particles, more a stack: the moon's cold mist
-// sinking off its body, Fallow's poison dripping and bubbling off it, embers off a burning
-// one (its flames are drawn, view/fight/status.zig), sparks crawling on a charged one
-// what each status sheds off a mob's body: every `every` ticks over its stacks, offset by the
-// mob's index times `phase`; a spray drifts `drift`, rises (or sinks) in `rise`, starts at a
-// share of the body's height in `z`; charge bursts instead
+// every `every` ticks over its stacks, offset by the mob's index times `phase`; a spray drifts
+// `drift`, rises (or sinks) in `rise`, starts at a share of the body's height in `z`; charge
+// bursts instead; burning's flames are drawn (view/fight/status.zig)
 const StatusParts = struct {
     status: fight_status.Kind,
     part: fx_particle_kind.Id,

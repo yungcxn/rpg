@@ -30,7 +30,6 @@ pub fn add(
     }
 }
 
-/// the light `form`'s file casts around the player's `figure` (null: none)
 pub fn light(
     form: fight_form.Id,
     player: *const Player,

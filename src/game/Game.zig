@@ -148,7 +148,6 @@ beds: world_ambience_bed.Levels = .initFill(.{}),
 room: EngineAudioMixer.Room = .{},
 calls: WorldAmbienceHeard.Calls = .{},
 
-/// what the menus act on this tick
 pub fn menu_context(self: *Game) system_menus.Context {
     return .{
         .windows = &self.windows,
@@ -166,7 +165,7 @@ pub fn menu_context(self: *Game) system_menus.Context {
     };
 }
 
-/// the pieces the wide systems act on this tick, the clock read once
+/// the clock read once
 pub fn make_scene(self: *Game) SystemScene {
     return .{
         .player = &self.player,
@@ -201,7 +200,6 @@ pub fn make_scene(self: *Game) SystemScene {
     };
 }
 
-/// what the pad's buttons mean now: the window on top, or the world
 pub fn pad_context(self: *const Game) input_pad.Context {
     const top = self.windows.top orelse return .world;
     return switch (top) {
@@ -221,9 +219,7 @@ pub fn init() Game {
     return game;
 }
 
-// every hand thing for play and tests: the lantern, all rings (three in the quickslots, the
-// rest in the bag), the scrolls (fire in the right hand's third slot) and every blade, no toast
-// for them
+// every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
     const all = [_]item.Id{
         .moon_ring,   .plated_ring, .lantern,        .blood_ring,
@@ -340,8 +336,6 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.respawn_if_dead();
 }
 
-// what moves on its own: the shake, the ring, the hush, the dummy, the princess, particles
-// and the sounds of their touchdowns
 fn step_props(self: *Game) void {
     self.juice.shake -|= 1;
     self.ring.step();
@@ -354,7 +348,6 @@ fn step_props(self: *Game) void {
     system_lap.lap(.particles);
 }
 
-// the input edges and what the hands do this tick (talk, the bag, lift, throw, pick up, use):
 // the player's input, emptied when the hands took the press
 fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     const interact = actions.contains(.interact) and !self.prev.contains(.interact);
@@ -432,7 +425,7 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
 // the stride before the step, for the footfalls after it
 const Stride = struct { frame: u32, strode: bool, was_facing: EngineSheetStrip.Dir, ran: u16 };
 
-// the player steps (morph gates first), then its moves sound, spend and kick up dust
+// morph gates first
 fn step_player(self: *Game, given: Player.Input) Stride {
     const scene = self.make_scene();
     var input = given;
@@ -541,7 +534,6 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     return .{ .frame = frame, .strode = strode, .was_facing = was_facing, .ran = ran };
 }
 
-// the weapons, casts, shots, statuses and laid items
 fn step_weapons(self: *Game) void {
     const scene = self.make_scene();
     const kit = scene.kit();
@@ -605,8 +597,7 @@ fn step_mobs(self: *Game) void {
     system_lap.lap(.particles);
 }
 
-// stamina, breath, footfalls, the hazards and the particles of the world; the crowns the air
-// lifted this tick
+// returns the crowns the air lifted this tick
 fn step_body(self: *Game, stride: Stride) world_air.Crowns {
     const busy = self.player.mode == .attack or self.player.mode == .roll;
     self.vitals.regen_stamina(busy, self.skilltree.vessel);

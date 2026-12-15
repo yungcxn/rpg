@@ -35,7 +35,7 @@ pub fn beat(self: Grip) Beat {
     return EngineSheetStrip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
 }
 
-/// how far through its beat, 0..1
+/// 0..1 through its beat
 pub fn through(self: Grip) f32 {
     const t: f32 = @floatFromInt(self.tick);
     return switch (self.beat()) {

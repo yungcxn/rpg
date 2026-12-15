@@ -19,7 +19,7 @@ pub fn focus(the_player: *const Player, look: View) [2]f32 {
     };
 }
 
-/// the camera's top left over the map, following the player as drawn
+/// following the player as drawn
 pub fn corner(the_player: *const Player, look: View, size: [2]f32) [2]f32 {
     return overworld.camera(focus(the_player, look), size);
 }

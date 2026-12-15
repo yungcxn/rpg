@@ -12,8 +12,7 @@ pub const class: combat.Class = .{ .hone = 10, .bag = true };
 pub const finish = combat.Class.heavy_charges;
 // its moves are the base every class starts from
 pub const moves = .{};
-// stick tricks on the lights, a late chop, a finisher after a landed heavy; the order is the
-// priority: the first row that fits wins, and no row fits means the plain chain
+// in priority order (fight/class.zig files)
 pub const branches: []const BranchRow = &.{
     .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
     .{ .from = .lights, .press = .light, .want = .side, .to = .side_cut, .turn = true },
@@ -32,9 +31,7 @@ pub const hit_sprays: [3][]const FxSpray = .{
     &.{.{ .kind = .spark, .count = 3, .spread = 0.5, .speed = 0.8, .lift = 0.4, .up = true }},
 };
 
-// the plain sword (Hedgecutter): damage, poise and motions every class starts from
-// lights chip 1 poise, heavies 4, the charged swing 8; a heavy chains into the second heavy
-// and back
+// every class starts from these (fight/class.zig class)
 pub const base_moves = combat.Table.init(.{
     .light1 = .{
         .windup = 5,
@@ -48,7 +45,6 @@ pub const base_moves = combat.Table.init(.{
         .cancel_from = 15,
         .charges = true,
     },
-    // a backhand, a little quicker
     .light2 = .{
         .windup = 4,
         .active = 6,
@@ -61,7 +57,7 @@ pub const base_moves = combat.Table.init(.{
         .cancel_from = 14,
         .charges = true,
     },
-    // the sword's finisher: bigger, steps further, recovers longer, then the chain starts over
+    // the sword's finisher
     .light3 = .{
         .windup = 8,
         .active = 7,
@@ -109,7 +105,6 @@ pub const base_moves = combat.Table.init(.{
         .chain_from = 24,
         .cancel_from = 26,
     },
-    // the heavy after a heavy: a wide sweep, the chop carried on, a little sooner
     .heavy2 = .{
         .windup = 12,
         .active = 7,
@@ -125,7 +120,7 @@ pub const base_moves = combat.Table.init(.{
         .chain_from = 23,
         .cancel_from = 26,
     },
-    // held attack: the stance while it charges; it ends by release (`charge_full`)
+    // the stance while it charges; it ends by release
     .charge = .{ .windup = combat.charge_max, .active = 0, .recover = 0, .motion = .chop },
     .charged = .{
         .windup = 14,
@@ -140,7 +135,6 @@ pub const base_moves = combat.Table.init(.{
         .stamina = 10,
         .cancel_from = 30,
     },
-    // out of a roll: a quick thrust, narrow
     .roll_attack = .{
         .windup = 3,
         .active = 6,
@@ -156,7 +150,7 @@ pub const base_moves = combat.Table.init(.{
         .chain_from = 9,
         .cancel_from = 16,
     },
-    // out of a sprint: a lunge that carries the run
+    // carries the run's speed in
     .sprint_attack = .{
         .windup = 6,
         .active = 8,
@@ -172,7 +166,7 @@ pub const base_moves = combat.Table.init(.{
         .chain_from = 14,
         .cancel_from = 20,
     },
-    // into an open mob (parried or its bar broken): untouchable, `riposte_heavies` heavies
+    // into an open mob (parried or its bar broken); class.zig sets its damage
     .riposte = .{
         .windup = 10,
         .active = 6,
@@ -182,8 +176,7 @@ pub const base_moves = combat.Table.init(.{
         .step = 0.3,
         .invulnerable = true,
     },
-    // the parry window is the active part; a missed parry recovers in full (no cancel); the
-    // guard stands
+    // the parry window is the active part; a missed parry recovers in full (no cancel)
     .parry = .{
         .windup = 1,
         .active = 12,

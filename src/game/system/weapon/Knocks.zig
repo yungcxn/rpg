@@ -22,8 +22,8 @@ const slam_speed = 1.0;
 flying: EntityMobs.Set = .empty,
 harm: [entity_mob.max]u16 = @splat(0),
 
-/// mob i struck from `from` by the player's move `s`: its knock hurls it straight away from
-/// the blow, or along Boulderhead's pendulum swing
+/// mob i struck by the player's move `spec`: its knock hurls it straight away from the blow,
+/// or along Boulderhead's pendulum swing
 pub fn struck(
     self: *Knocks,
     scene: Scene,
@@ -50,7 +50,6 @@ pub fn hurl(
     self.harm[i] = harm;
 }
 
-// a slam takes half the blow's own hp, at least a half heart
 pub fn slam_harm(damage: u16) u16 {
     return @max(fight_hp.half_heart, (damage + 1) / 2);
 }

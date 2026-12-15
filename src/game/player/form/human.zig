@@ -29,7 +29,7 @@ const levels = [1]Form.Cells{.{ .look = art_player.look }};
 // the human changes nothing: every sound plays as recorded
 pub const kit: audio_kit.Kit = .{};
 
-// the human's footfalls by ground, the two feet
+// by ground, the two feet
 pub const steps = std.enums.EnumArray(audio_kit.Ground, [2]recipe.Id).init(.{
     .grass = .{ .step, .step_b },
     .path = .{ .step_path, .step_path_b },

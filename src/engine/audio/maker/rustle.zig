@@ -112,7 +112,7 @@ pub const State = struct {
         st.gain[grain] = .{ @intCast(split[0]), @intCast(split[1]) };
     }
 
-    // the next sample of grain `g`: its noise through its band pass, under its envelope
+    // the next sample of `grain`: its noise through its band pass, under its envelope
     fn sample(st: *State, grain: usize) i32 {
         const drawn: u32 = st.rng.next();
         const noise: i32 = @as(i32, @intCast(drawn >> (31 - noise_bits))) - (1 << noise_bits);

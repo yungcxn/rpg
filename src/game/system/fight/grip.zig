@@ -23,7 +23,7 @@ pub fn grab(scene: Scene, i: usize) void {
     scene.play_at(.pigeon_catch, mobs.middle(i)[0]);
 }
 
-// a tick of the grip; the post knocked out of its hold drops the player where it stands
+// the post knocked out of its hold drops the player where it stands
 pub fn step(scene: Scene) void {
     if (scene.grip.* == null) return;
     const grip = &scene.grip.*.?;

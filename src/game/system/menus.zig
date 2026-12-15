@@ -20,8 +20,6 @@ const UiBag = @import("../ui/Bag.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_form = @import("../fight/form.zig");
 
-/// what the menus act on: the windows and their motion, the keys of the last tick, what the
-/// skill tree, the binder and the bag change, and the sound out
 pub const Context = struct {
     windows: *UiWindows,
     ui: *ui_motion.State,
@@ -205,7 +203,7 @@ fn arrows_moved(prev: input_control.Actions, actions: input_control.Actions) [2]
     return .{ across, input_control.axis(actions, prev, .up, .down) };
 }
 
-// E on a food slot of the bag: eat one when it heals and health is not full
+// E on a food slot of the bag
 pub fn eat(context: Context, slot: u8) void {
     if (slot >= context.inventory.len) return;
     const id = context.inventory.bag_item[slot];

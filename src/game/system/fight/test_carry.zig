@@ -15,7 +15,7 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
     try t.expect(game.solid[overworld.tile_index(spot)]);
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.interact));
-    try t.expectEqual(@as(?usize, i), game.carry.held);
+    try t.expectEqual(@as(?u16, i), game.carry.held);
     try t.expect(!game.solid[overworld.tile_index(spot)] and game.sounds.contains(.lift));
     game.step(.empty);
     game.step(test_util.press(.roll));

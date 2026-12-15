@@ -82,7 +82,6 @@ const blade_rows = blk: {
     break :blk rows;
 };
 
-/// Shears' second blade, in the off hand (none for every other fighter)
 pub fn off_blade(player: *const Player) ?art_player.sword.Source {
     if (player.fighter() != .shears) return null;
     return art_player.sword.off_hand(pose(player).arc);

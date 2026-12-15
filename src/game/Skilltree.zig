@@ -9,7 +9,6 @@ const Skilltree = @This();
 
 pub const Owned = std.EnumSet(skilltree_node.Id);
 
-/// the dev start (zig build -Ddev-start, on by default)
 const art_base_sheet = @import("art/base/sheet.zig");
 const fight_combat = @import("fight/combat.zig");
 const fight_hp = @import("fight/hp.zig");
@@ -144,8 +143,7 @@ fn blade_level(self: *const Skilltree, class: fight_combat.Weapon) u2 {
         @intFromBool(self.has_class_art(class));
 }
 
-/// own the class's twig up to that blade level, none past it (tests and ctl level)
-/// the levels a weapon has over its first: each a tenth more damage (fight_combat.leveled), a look
+/// the levels over the first: each a tenth more damage (fight_combat.leveled) and a look
 pub fn blade_gain(self: *const Skilltree, weapon: fight_combat.Weapon) u2 {
     return self.blade_level(weapon) - 1;
 }
