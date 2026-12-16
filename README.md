@@ -1,5 +1,7 @@
 # rpg (with zig)
 
+![the game, standing still](docs/screenshot.png)
+
 My first `zig` learning-project where I implement an 2d rpg game.
 My main inspiration for this are the first _The Legend of Zelda_ Games in the early NES, SNES and GBC/GBA era.
 

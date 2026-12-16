@@ -127,7 +127,8 @@ gates (all green before done): zig run agent/tool/gate.zig
   or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layer,
   style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
   .githooks; prepare-commit-msg adds the staged done.jsonl lines as the commit's body;
-  post-commit clears .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps
+  post-commit retakes docs/screenshot.png (README.md's picture) every 20th commit (tool
+  screenshot) and clears .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps
   stay; the next build is cold). A test walking every state calls
   src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
   gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
@@ -173,6 +174,7 @@ a tool's folder by its tool, shell.zig and store.zig the libs they share.
   code, the player release free of dev code (kb/perf.txt).
 - board: serves agent/ on 127.0.0.1:47320; agent/web/board.html shows open.json and the newest
   done lines, review pages under agent/pages/ (playbooks/review.txt).
+- screenshot: README.md's picture, docs/screenshot.png (post-commit).
 - px (zig build px): pixel art on the sheets (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
 - sound/refsound: cc0 recordings to study (the token in ~/.config/rpg/freesound.token, never
   printed; manifest agent/reference/sounds.txt); zig build loud and zig build listen measure

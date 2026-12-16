@@ -1,0 +1,8 @@
+# the README's picture (agent/tool/screenshot.zig): the player standing still on the road at noon
+pause
+fx impact off
+weather clear
+clock 12
+tp 40 30
+step 30
+shot docs/screenshot.png
