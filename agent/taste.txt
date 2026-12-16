@@ -797,3 +797,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   cat sounds"
 2026-12-16 kittygun-moves page (every move in game, levels 1 2 3): "shooting especially the pump
   like shot may have more smearing. but overall really good"
+2026-12-16 kittygun-smear page (blast plume and embers, pellet streaks, 12 px tracers): "after
+  is nice, its decided"

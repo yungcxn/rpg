@@ -22,7 +22,7 @@
       "id": "cat-gun",
       "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-16 15:42",
       "after": [],
       "notes": [
@@ -140,13 +140,12 @@
         {
           "id": "cat-smear",
           "title": "more smear on the shots, most on the shotgun blast (kittygun-moves verdict)",
-          "state": "review",
+          "state": "done",
           "notes": [
             "blast: a 3 frame plume (tiles 140..148); pellets headed streaks (131..139)",
             "tracers 12 px, dithered tail; grids agent/workfiles/art/kittygun/",
             "page: before | after, blast, bursts, full auto"
-          ],
-          "page": "2026-12-16-kittygun-smear"
+          ]
         },
         {
           "id": "cat-sounds",
