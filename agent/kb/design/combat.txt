@@ -122,6 +122,10 @@ statuses (the user 2026-12-07, q and a; none built yet):
     screen into it (a long fall, faster each frame), slams its floor and stays a beat; the
     banner shuts and the stomp has landed.
   - its sounds extremely well designed.
+  - play (the user 2026-12-16, q and a): the player reads aloud and stands as with the other
+    scrolls, rooted until the glove's contact, the follow through runs on while the player acts;
+    with no mob in reach a key does nothing and spends no mana; walking out of the ring mid count
+    releases the stomp at once by the count reached; the cut in freezes the world (no hit lands).
 - fire and thunder scrolls (the user 2026-12-09, q and a): burst becomes the fire scroll, spark
   becomes the thunder scroll (lights: a forked bolt that jumps on to the nearest charged mob; the
   held heavy marks a spot ahead and lightning strikes it after a beat, wider in rain or storm).

@@ -142,6 +142,8 @@ pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
         .read_thunder,
         .read_fire_hold,
         .read_thunder_hold,
+        .read_glove,
+        .read_glove_hold,
         .pounce,
         .howl,
         .long_lunge,

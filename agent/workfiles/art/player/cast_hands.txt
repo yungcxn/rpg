@@ -1,0 +1,7 @@
+# the hands scroll's read aloud strips (CAST_SCROLL=hands; cast.txt says the rest): down and right
+# on rows 4 and 5 from 169, up and left on rows 6 and 7; after a rerender the up strip's pink
+# cape highlight is painted red by hand (as cast.txt)
+read_down 169 4 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+read_right 184 4 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+read_up 169 6 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+read_left 184 6 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11

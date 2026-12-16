@@ -31,6 +31,7 @@ pub const items = struct {
     pub const animal_ring = engine_sheet_cell.at(8, 47);
     pub const thunder_scroll = engine_sheet_cell.at(9, 47);
     pub const fire_scroll = engine_sheet_cell.at(10, 47);
+    pub const hands_scroll = engine_sheet_cell.at(11, 47);
     pub const scare_em = engine_sheet_cell.at(7, 48);
     pub const slowheal = engine_sheet_cell.at(8, 48);
     pub const ragebait = engine_sheet_cell.at(9, 48);

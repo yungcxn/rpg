@@ -55,6 +55,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .kittygun = @import("weapon/kittygun.zig"),
     .thunder = @import("weapon/thunder.zig"),
     .fire = @import("weapon/fire.zig"),
+    .glove = @import("weapon/glove.zig"),
     .claws = form_wolf.claws,
     .strikes = form_leopard.strikes,
     .beam_blue = form_cyborg.beam_blue,
@@ -178,7 +179,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         const spell = switch (move_spec.cast) {
             .none, .howl, .shot => false,
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
-            .strike, .strike_big => true,
+            .strike, .strike_big, .slap, .flick, .stomp, .stomp_full => true,
         };
         if (spell and move_spec.mana <= 0) @compileError(name ++ ": a spell for free");
     }
@@ -241,6 +242,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .dreck = 4,
         .thunder = 3,
         .fire = 2,
+        .glove = 3,
         .claws = 3,
         .strikes = 3,
         .beam_blue = 2,

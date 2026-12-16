@@ -14,6 +14,8 @@ const EntityStatus = @import("../../entity/Status.zig");
 const fight_status = @import("../../fight/status.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const Game = @import("../../Game.zig");
+const entity_mob = @import("../../entity/mob.zig");
+const SystemWeaponGlove = @import("../../system/weapon/Glove.zig");
 
 pub const cells = struct {
     pub const slow = engine_sheet_cell.at(20, 48);
@@ -23,6 +25,7 @@ pub const cells = struct {
     pub const burn = engine_sheet_cell.at(24, 48);
     pub const charge = engine_sheet_cell.at(25, 48);
     pub const stun = engine_sheet_cell.at(33, 48);
+    pub const clap = engine_sheet_cell.at(34, 48);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -38,6 +41,7 @@ fn cell_of(kind: fight_status.Kind) ?u32 {
         .burn => cells.burn,
         .charge => cells.charge,
         .stun => cells.stun,
+        .clap => cells.clap,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
@@ -51,7 +55,7 @@ fn tint_of(kind: fight_status.Kind) palette.Tint {
         .burn => .burn,
         .charge => .charge,
         // dark only while it stands stunned (`tint`), not for the stacks held after
-        .annoying, .mend, .stun => .none,
+        .annoying, .mend, .stun, .clap => .none,
     };
 }
 
@@ -151,6 +155,21 @@ const flame_down_share = 0.55;
 const flame_over = 2;
 const flame_frame_ticks = 5;
 
+// a full clap stack's marks blink faster and faster as its double clap nears: the k-th blink
+// at sqrt(k * clap_chirp) ticks into the wait (on and off every 4 ticks by its end)
+const clap_chirp = 960;
+
+fn clap_blinked(
+    statuses: *const EntityStatus,
+    kind_of_mob: entity_mob.Kind,
+    carrier: EntityStatus.Carrier,
+) bool {
+    const full = statuses.stacks(carrier, .clap) == EntityStatus.max_for(kind_of_mob, .clap);
+    if (!full) return false;
+    const waited: u32 = SystemWeaponGlove.clap_wait -| statuses.ends_in(carrier, .clap);
+    return waited * waited / clap_chirp % 2 == 1;
+}
+
 pub fn add(
     sorted: *EngineSorted,
     mob_table: *const EntityMobs,
@@ -177,7 +196,10 @@ pub fn add(
     var pip: f32 = 0;
     for (std.enums.values(fight_status.Kind)) |kind| {
         const cell = cell_of(kind) orelse continue;
+        const blinked = kind == .clap and clap_blinked(statuses, mob_table.kind[i], carrier);
         for (0..statuses.stacks(carrier, kind)) |_| {
+            defer pip += 1;
+            if (blinked) continue;
             const x = @round(left + pip * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
             const pip_key = key + key_bias.poise_bar;
@@ -185,7 +207,6 @@ pub fn add(
                 engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)),
                 pip_key,
             );
-            pip += 1;
         }
     }
 }
@@ -243,4 +264,28 @@ test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt
     }
     try t.expect(reds >= 3 and reds <= mob.bar_w / 2);
     try t.expect(wines <= 1);
+}
+
+test "clap marks: a full stack blinks faster as its wait runs out, a part stack never" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    const carrier = EntityStatus.Carrier.mob(0);
+    const kind = game.mobs.kind[0];
+    const most = EntityStatus.max_for(kind, .clap);
+    try t.expect(most > 1);
+    for (0..most - 1) |_| game.statuses.add(carrier, .clap, 60, most);
+    try t.expect(!clap_blinked(&game.statuses, kind, carrier));
+    game.statuses.add(carrier, .clap, 60, most);
+    game.statuses.pin(carrier, .clap, SystemWeaponGlove.clap_wait);
+    var out: [EntityStatus.capacity]EntityStatus.Drop = undefined;
+    var toggles = [2]u32{ 0, 0 };
+    var was = clap_blinked(&game.statuses, kind, carrier);
+    try t.expect(!was);
+    for (1..SystemWeaponGlove.clap_wait) |waited| {
+        _ = game.statuses.tick(&out);
+        const now = clap_blinked(&game.statuses, kind, carrier);
+        toggles[waited * 2 / SystemWeaponGlove.clap_wait] += @intFromBool(now != was);
+        was = now;
+    }
+    try t.expect(toggles[1] > 2 * toggles[0]);
 }

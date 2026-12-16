@@ -1,0 +1,7 @@
+# the glove's 32 px frames (the 1.5 and 2.0 gloves; agent/workfiles/blender/glove.py ATLAS, the
+# order src/game/art/glove.zig reads): `GLOVE_S=1 GLOVE_CELL=32 blender -b --factory-startup -P
+# agent/workfiles/blender/export.py -- agent/workfiles/blender/glove.py agent/scratch/glove32.tri`,
+# then `zig build px -- rasterize agent/scratch/glove32.tri agent/workfiles/art/glove/sheet32.txt`;
+# the 48 px frames: sheet48.txt the same way with GLOVE_CELL=48
+glove32_0 97 54
+glove32_1 97 56

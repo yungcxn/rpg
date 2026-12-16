@@ -50,6 +50,12 @@ const others = struct {
         .frames = reading,
         .held = true,
     };
+    pub const read_glove: Pose = .{ .body = art_player.read_glove, .frames = read };
+    pub const read_glove_hold: Pose = .{
+        .body = art_player.read_glove,
+        .frames = reading,
+        .held = true,
+    };
     pub const claw: Pose = .{ .body = art_form_wolf.levels[0].look.swing };
     pub const pounce: Pose = .{
         .body = art_form_wolf.levels[0].pounce,

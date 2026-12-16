@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const Kind = enum(u3) {
+pub const Kind = enum(u4) {
     // the moon sword's mist: 25% of move and attack speed a stack
     slow,
     // Slowheal: a half heart as each stack runs out
@@ -18,6 +18,9 @@ pub const Kind = enum(u3) {
     // the thunder scroll's charge: the carrier zaps the nearest other mob, the stacks set how
     // often and how far
     charge,
+    // the hands scroll's glove: every hit a stack; a full stack is pinned and brings the double
+    // clap (system/weapon/Glove.zig)
+    clap,
     // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still Stun.ticks a
     // stack held; no stack is added while it stands stunned
     stun,

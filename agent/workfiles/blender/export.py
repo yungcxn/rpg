@@ -26,6 +26,9 @@
 #   WELD = {part: group | (group, ...)}  optional: parts sharing a group grow together, no
 #                                 line where they meet (an occlusion keeps its line; px raster
 #                                 structure); a two part group welds one pair only
+#   WORLD_SCALE = {tick: (x, y, z)}  optional: the whole rig scaled on that tick in character
+#                                 axes (a size per frame, squash and stretch); key every tick
+#                                 a shot shows
 #   MARKS = {key: bone | (bone, part)}   per frame: the bone's head in cell px and its
 #                                 angle (deg, clockwise from the right, head to tail); with
 #                                 a part: only in frames that hide it (a drawn stand-in)
@@ -215,6 +218,9 @@ def main():
     arm = build_armature(ch)
     objs = build_parts(ch, arm)
     key_actions(ch, arm)
+    for tick, scale in getattr(ch, "WORLD_SCALE", {}).items():
+        arm.scale = scale
+        arm.keyframe_insert("scale", frame=tick)
     with open(out_path, "w") as out:
         out.write(f"cell {ch.CELL[0]} {ch.CELL[1]}\n")
         out.write(f"ground {ch.GROUND[0]} {ch.GROUND[1]} {getattr(ch, 'TILT', 0.25)}\n")

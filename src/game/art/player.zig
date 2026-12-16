@@ -173,6 +173,13 @@ pub const held = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).ini
 // out, settle; the left its own render (a mirrored lit strip reads dark)
 pub const read_fire = read_at(0, 4);
 pub const read_thunder = read_at(2, 6);
+// the hands scroll's (agent/workfiles/art/player/cast_hands.txt): in the free rows beside them
+pub const read_glove = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+    .down = wide(169, 4, 5),
+    .up = wide(169, 6, 5),
+    .right = wide(184, 4, 5),
+    .left = wide(184, 6, 5),
+});
 
 fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip) {
     return .init(.{

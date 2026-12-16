@@ -1,1 +1,6 @@
 # frames cut by their cell (test/grade.zig): more fails; rewrite: zig build test -Dbless
+art.glove.band.top 1
+art.glove.band.bottom 1
+art.glove.band.floor 1
+art.glove.streaks 1
+art.glove.rays 1

@@ -21,6 +21,7 @@ pub const Weapon = enum(u8) {
     kittygun,
     thunder,
     fire,
+    glove,
     claws,
     strikes,
     beam_blue,
@@ -151,6 +152,12 @@ pub const Cast = enum(u8) {
     inferno,
     strike,
     strike_big,
+    // the hands scroll's glove sent out: the Backpfeifen, the flick, the stomp by the count
+    // reached, the full count's cut in (system/weapon/Glove.zig)
+    slap,
+    flick,
+    stomp,
+    stomp_full,
 };
 
 // the body a move shows (Player.poses); sweep: the second heavy's, stab: Glowy's fencing
@@ -168,6 +175,8 @@ pub const Motion = enum(u8) {
     read_thunder,
     read_fire_hold,
     read_thunder_hold,
+    read_glove,
+    read_glove_hold,
     claw,
     pounce,
     howl,

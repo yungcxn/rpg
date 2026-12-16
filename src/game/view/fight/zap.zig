@@ -10,7 +10,7 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemWeaponZaps = @import("../../system/weapon/Zaps.zig");
 
-const most_dots = 300;
+pub const most_dots = 300;
 pub const max_sprites = SystemWeaponZaps.max * most_dots;
 // px between the arc's joints, and how far a joint strays off the straight line
 const joint_px = 6;
@@ -57,7 +57,16 @@ fn width(segment: usize, segments: usize) usize {
 
 const bold_top = 4;
 
-fn line(sorted: *EngineSorted, from: [2]f32, to: [2]f32, cell: u32, key: f32, dots: *usize) void {
+/// a line of `cell` dots from `from` to `to` sorted at `key`, counting them in `dots` (none past
+/// `most_dots`)
+pub fn line(
+    sorted: *EngineSorted,
+    from: [2]f32,
+    to: [2]f32,
+    cell: u32,
+    key: f32,
+    dots: *usize,
+) void {
     const steps: usize = @intFromFloat(@max(@abs(to[0] - from[0]), @abs(to[1] - from[1]), 1));
     for (0..steps) |step| {
         if (dots.* == most_dots) return;

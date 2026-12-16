@@ -224,7 +224,7 @@ pub fn init() Game {
 fn dev_items(self: *Game) void {
     const all = [_]item.Id{
         .moon_ring,   .plated_ring, .lantern,        .blood_ring,
-        .animal_ring, .fire_scroll, .thunder_scroll,
+        .animal_ring, .fire_scroll, .thunder_scroll, .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (fight_class.all_blades) |weapon| self.inventory.own(weapon);
@@ -415,6 +415,7 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     if (self.carry.held != null) input.press = .none;
     input.press = self.runs.glowy.bare(self.make_scene(), input.press);
     input.press = self.runs.kittygun.bare(self.player.fighter(), input.press);
+    input = self.runs.glove.hands(self.make_scene(), input);
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina <= 0;
@@ -585,7 +586,10 @@ fn step_weapons(self: *Game) void {
     system_weapon.cast(scene, &self.runs, cast);
     system_fight_shot.step(scene);
     var drops: [EntityStatus.capacity]EntityStatus.Drop = undefined;
-    for (self.statuses.tick(&drops)) |drop| system_world_use.dropped(scene, drop);
+    for (self.statuses.tick(&drops)) |drop| {
+        system_world_use.dropped(scene, drop);
+        self.runs.glove.dropped(scene, drop);
+    }
     system_world_use.step(scene);
     system_lap.lap(.world);
 }
@@ -781,6 +785,7 @@ test {
     _ = @import("system/weapon/test_thunder.zig");
     _ = @import("system/weapon/test_zap.zig");
     _ = @import("system/weapon/test_fire.zig");
+    _ = @import("system/weapon/test_glove.zig");
     _ = @import("system/fight/test_shot.zig");
     _ = @import("system/weapon/test_boulderhead.zig");
     _ = @import("system/weapon/test_glowy.zig");

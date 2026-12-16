@@ -1,0 +1,2 @@
+# the glove's 48 px frames (the 2.5, 3.0 and 4.5 gloves): sheet32.txt's commands with GLOVE_CELL=48
+glove48_0 97 58

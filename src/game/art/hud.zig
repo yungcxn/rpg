@@ -75,6 +75,8 @@ pub const weapon_sign = .{
     .kittygun = [3][3]u32{ sign_at(119), sign_at(122), sign_at(125) },
     .thunder = sign_at(92),
     .fire = sign_at(95),
+    // the thunder roll with the glove's red cuff band for its cord
+    .glove = sign_at(128),
 };
 
 // a sign's three cells side by side on row 45 from column `x`

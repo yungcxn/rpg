@@ -37,3 +37,6 @@ api shapes worth knowing:
   path. Use this to enforce layering (engine never sees game). Verified 2026-11-28.
 - The array repeat operator (two stars) is gone, a parse error ("'*' has whitespace on one
   side"); write a ++ a. Seen 2026-12-16.
+- self.* = .{ .a = x, .b = self.a, .c = self.f() } writes each field into self as it goes (result
+  location): .b reads the new a, f() sees a half new self. Read old fields into locals first
+  (2026-12-17 glove: send() took the new act as the one before, the glove jumped 36 px).

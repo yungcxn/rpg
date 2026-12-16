@@ -14,6 +14,7 @@ const input_control = @import("../input/control.zig");
 const fx_particle = @import("../fx/particle.zig");
 const world_flora = @import("../world/flora.zig");
 const mob_tripod = @import("mob/tripod.zig");
+const fight_glove = @import("fight/glove.zig");
 const fight_zap = @import("fight/zap.zig");
 const fight_thunder = @import("fight/thunder.zig");
 const EngineSorted = @import("engine:Sorted.zig");
@@ -56,8 +57,9 @@ pub const max_ui = 980;
 // over a kite's wire
 const most_sorted = 192 + fx_particle.max + entity_mob.max * (2 * mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + mob_tripod.max_sprites +
-    form_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites;
-const most_ground = 192 + fight_thunder.max_sprites;
+    form_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites +
+    fight_glove.max_sprites;
+const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
 
 comptime {
     std.debug.assert(mob_kite.max_wire_dots + 1 + fight_rewind.max_sprites <= most_ground);
@@ -105,7 +107,7 @@ pub fn sprites(
     world_onlooker.add_princess(&sorted, &game.princess, &game.player, game.talk != null);
     sorted.sort();
 
-    const room = out.len - max_ui;
+    const room = out.len - max_ui - fight_glove.cut_in_most;
     const sky = game.weather();
     var n = merge_world(
         out[0..room],
@@ -129,6 +131,7 @@ pub fn sprites(
     @memcpy(out[n..][0..laid], extra[0..laid]);
     n += laid;
     n += add_markers(out[n..room], &game.mobs, game.tick, cam, view);
+    n += fight_glove.add_cut_in(out[n..], &game.runs.glove, game.juice.hit_stop, view);
 
     n += ui_hud.draw(out[n..], game, look.pad_glyphs, view[1]);
     if (look.fps) |rate| n += ui_hud.fps(out[n..], view[0], rate);
@@ -404,6 +407,9 @@ pub fn frame(
     const sky = game.weather();
     const day = .{ world_lighting.ambient(game.hour()), world_lighting.sun(game.hour()) };
     const lit = world_weather.light(sky, game.tick, day[0], day[1]);
+    // the full count's cut in dims the world under its banner: no sun (by day a ramp step down,
+    // the mockup's dark palette), no lamps
+    const dimmed = game.runs.glove.cut_in;
     return .{
         .cam = cam,
         .time = game.tick,
@@ -414,9 +420,9 @@ pub fn frame(
         .clear_color = @backingInt(palette.Color.ink),
         .sprites = sprite_list,
         .ambient = lit.sky,
-        .sun = if (fx.sun) lit.sun else .{ 0, 0, 0 },
+        .sun = if (fx.sun and !dimmed) lit.sun else .{ 0, 0, 0 },
         .sun_shadow = world_lighting.sun_shadow(game.hour()),
-        .lights = light_list,
+        .lights = if (dimmed) &.{} else light_list,
         .shadows = fx.shadows,
         .normals = fx.normals,
         .clouds = fx.clouds,

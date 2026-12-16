@@ -75,6 +75,15 @@ pub fn unlit(s: shader_layout.Sprite) shader_layout.Sprite {
     return out;
 }
 
+/// `s` drawn at x, y on the screen, not the world (unlit, over it)
+pub fn screen(s: shader_layout.Sprite) shader_layout.Sprite {
+    var out = s;
+    var size: shader_layout.Size = @bitCast(s.size);
+    size.screen = true;
+    out.size = @bitCast(size);
+    return out;
+}
+
 /// every inked px of `s` in palette color `tint` (0: its own colors)
 pub fn tinted(s: shader_layout.Sprite, tint: u4) shader_layout.Sprite {
     var out = s;

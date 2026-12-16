@@ -1,0 +1,407 @@
+//! the hands scroll's glove: sent at the mob in reach, its contacts, the clap stacks, the count
+
+// kb/design/combat.txt magic: the glove floats by the shoulder and darts out within a short
+// reach (a ring round the mob next to the player); a key with nobody in reach does nothing; each
+// hit a clap stack, a full stack pinned for `clap_wait` then clapped by two big gloves; the held
+// heavy counts while its mob stays in the ring (walking out lets go), the full count's cut in
+// freezes the world and the stomp has landed as it ends
+const std = @import("std");
+const Scene = @import("../Scene.zig");
+const Player = @import("../../Player.zig");
+const Context = @import("Context.zig");
+const fight_hit = @import("../fight/hit.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fight_weapon_glove = @import("../../fight/weapon/glove.zig");
+const EntityStatus = @import("../../entity/Status.zig");
+const EntityDummy = @import("../../entity/Dummy.zig");
+const entity_mob = @import("../../entity/mob.zig");
+const FxJuice = @import("../../fx/Juice.zig");
+const overworld = @import("../../overworld.zig");
+const EntityMobs = @import("../../entity/Mobs.zig");
+const glove_path = @import("Glove/path.zig");
+
+const Glove = @This();
+
+// the ring round the mob: px across and down from its feet to the player's (the fire circle's
+// squash, the fork's reach)
+pub const reach_x = 72;
+pub const reach_y = 42;
+// a full clap stack's wait (the marks blink faster), then the two big gloves' pop to contact
+pub const clap_wait = 2 * 60;
+pub const clap_contact = 12;
+// the glove sent at nobody swings at a crab's size this far ahead of the player
+const air_px = 36;
+const air_half = 14;
+const air_face = 13;
+// px the rest sits in front of the player's feet (drawn over them)
+const hover_front = 1;
+// the full count's cut in: the banner, the hand's fall and stay (mock10.py, two ticks a frame);
+// the hit stop counts it down from one less, so it shows this many ticks
+pub const cut_in_ticks = 60;
+// ticks the glove stays out past its contact: the slap pushed through and followed out, the
+// flick's knock watched, the stomp lifted off and gone in a puff
+const after_contact = std.EnumArray(glove_path.Act, u16).init(.{
+    .home = 0,
+    .count = 0,
+    .slap = glove_path.slap_after,
+    .flick = glove_path.flick_after,
+    .stomp = glove_path.stomp_after,
+});
+// the hover's px beside the player's feet (on the side they face) and how fast it follows a turn
+const hover_px = 16;
+const hover_follow = 0.2;
+// ticks the stomp's print stays pressed in the ground
+const print_ticks = 80;
+// a key with nobody in reach: the glove shakes "no" by the shoulder, px across a tick
+const no_wag = [_]f32{ 2, 2, 2, -2, -2, -2, 2, 2, 2, -1, -1, -1 };
+
+/// the stomp's hand pressed in the ground with cracks run out of it
+pub const Print = struct { at: @Vector(2, f32), count: u2, age: u16 = 0 };
+
+/// what the glove does: home by the shoulder, counting over the head, or sent
+act: glove_path.Act = .home,
+// ticks into the act (saturating at home)
+ticks: u16 = 0,
+// the act before and the spot the glove left it at (the next one flies, or turns, from there)
+was: glove_path.Act = .home,
+from: glove_path.Spot = .{ 0, 0, 0 },
+// the rest's px across from the player's feet: eased to the side they face
+hover: f32 = hover_px,
+print: ?Print = null,
+// null: sent at nobody (its mob left before the cast), it swings at the air
+target: ?fight_hit.Target = null,
+// the side the glove comes from: 1 the target's right, -1 its left
+side: f32 = 1,
+// the count reached: over the head while counting, then the stomp's
+count: u2 = 0,
+// the count let go this tick (the release's cast reads it), 0 on every other tick
+let_go: u2 = 0,
+damage: u16 = 0,
+poise: u8 = 0,
+// the full count's stomp waits out the cut in's freeze
+cut_in: bool = false,
+// ticks into each mob's double clap plus one, 0: none (the contact at `clap_contact`)
+claps: [entity_mob.max]u8 = @splat(0),
+// ticks left of the "no" shake (a key with nobody in reach)
+wag: u8 = 0,
+
+fn in_ring(from: @Vector(2, f32), feet: @Vector(2, f32)) bool {
+    const across = (feet[0] - from[0]) / reach_x;
+    const down = (feet[1] - from[1]) / reach_y;
+    return across * across + down * down <= 1;
+}
+
+fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, f32) {
+    return switch (target) {
+        .mob => |i| scene.mobs.feet(i),
+        .dummy => EntityDummy.feet(overworld.baked.dummy),
+        .object => unreachable,
+    };
+}
+
+fn reached(scene: Scene, target: fight_hit.Target) bool {
+    const live = switch (target) {
+        .mob => |i| scene.mobs.alive(i),
+        .dummy => true,
+        .object => unreachable,
+    };
+    return live and in_ring(feet_of(scene, target), scene.player.feet_middle());
+}
+
+/// the nearest mob (or the dummy) whose ring holds the player: the one the ring shows round
+pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target {
+    const feet = player.feet_middle();
+    var best: ?fight_hit.Target = null;
+    var best_px: f32 = std.math.inf(f32);
+    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    if (in_ring(dummy, feet)) {
+        best = .dummy;
+        best_px = std.math.hypot(dummy[0] - feet[0], dummy[1] - feet[1]);
+    }
+    for (0..mobs.n) |i| {
+        if (!mobs.alive(i)) continue;
+        const mob_feet = mobs.feet(i);
+        const distance = std.math.hypot(mob_feet[0] - feet[0], mob_feet[1] - feet[1]);
+        if (!in_ring(mob_feet, feet) or distance >= best_px) continue;
+        best = .{ .mob = @intCast(i) };
+        best_px = distance;
+    }
+    return best;
+}
+
+// the mob the glove is on while it stays in reach, else the nearest
+fn aim(self: *const Glove, scene: Scene) ?fight_hit.Target {
+    if (self.target) |kept| if (reached(scene, kept)) return kept;
+    return nearest(scene.player, scene.mobs);
+}
+
+fn counting(player: *const Player) bool {
+    const charge = player.mode == .attack and player.move == .charge;
+    return charge and player.fighter() == .glove;
+}
+
+/// the keys as the glove takes them: a light or heavy with nobody in reach does nothing but the
+/// glove's "no", and a count whose mob left the ring is let go
+pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
+    if (scene.player.fighter() != .glove) return given;
+    var input = given;
+    if (counting(scene.player)) {
+        const kept = if (self.target) |target| reached(scene, target) else false;
+        if (!kept) input.heavy_held = false;
+        return input;
+    }
+    switch (input.press) {
+        .light, .heavy => if (nearest(scene.player, scene.mobs) == null) {
+            input.press = .none;
+            // one more: this tick's step counts one off before it is drawn
+            if (self.act == .home) self.wag = no_wag.len + 1;
+        },
+        .none, .roll, .parry, .spell => {},
+    }
+    return input;
+}
+
+pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
+    for (&self.claps, 0..) |*clapping, i| {
+        if (clapping.* == 0) continue;
+        clapping.* += 1;
+        if (clapping.* - 1 == clap_contact) clap(scene, i);
+        if (clapping.* > glove_path.clap_ticks) clapping.* = 0;
+    }
+    self.follow(scene.player);
+    self.wag -|= 1;
+    if (self.print) |*print| {
+        print.age += 1;
+        if (print.age >= print_ticks) self.print = null;
+    }
+    self.let_go = 0;
+    if (counting(scene.player)) {
+        if (self.act != .count) {
+            self.begin(scene, .count);
+            self.target = self.aim(scene);
+        }
+        self.count = fight_weapon_glove.count_of(scene.player.mode_ticks);
+        return;
+    }
+    switch (self.act) {
+        .home => {
+            self.ticks +|= 1;
+            return;
+        },
+        .count => {
+            self.let_go = self.count;
+            self.begin(scene, .home);
+            return;
+        },
+        .slap, .flick, .stomp => {},
+    }
+    self.ticks += 1;
+    const contact = contact_of(self.act);
+    if (self.ticks == contact) self.land(scene);
+    if (self.ticks >= contact + after_contact.get(self.act)) self.begin(scene, .home);
+}
+
+// the rest eased to the side the player faces (kept while they face up or down)
+fn follow(self: *Glove, player: *const Player) void {
+    const goal: f32 = switch (player.dir) {
+        .left => -hover_px,
+        .right => hover_px,
+        .up, .down => std.math.copysign(@as(f32, hover_px), self.hover),
+    };
+    self.hover += (goal - self.hover) * hover_follow;
+}
+
+// a new act from where the glove is now
+fn begin(self: *Glove, scene: Scene, act: glove_path.Act) void {
+    self.from = self.place(around_of(scene)).at;
+    self.was = self.act;
+    self.act = act;
+    self.ticks = 0;
+}
+
+/// what the glove's place reads besides itself
+pub const Around = struct {
+    player: *const Player,
+    mobs: *const EntityMobs,
+    statuses: *const EntityStatus,
+    tick: u32,
+};
+
+/// the glove's place this tick: the view draws it, a new act starts from it
+pub fn place(self: *const Glove, around: Around) glove_path.Place {
+    const player = around.player;
+    const feet = player.feet_middle();
+    const wagged = if (self.wag == 0) 0 else no_wag[no_wag.len -| self.wag];
+    const hover = feet + @Vector(2, f32){ self.hover + wagged, hover_front };
+    const state: glove_path.State = .{
+        .act = self.act,
+        .ticks = self.ticks,
+        .side = self.side,
+        .count = self.count,
+        .from = self.from,
+        .was = self.was,
+        .cut_in = self.cut_in,
+    };
+    const waiting = if (self.target) |target| switch (target) {
+        .mob => |i| armed(around.mobs, around.statuses, i),
+        .dummy, .object => false,
+    } else false;
+    return glove_path.place(state, .{
+        .body = body_of(around.mobs, player, self.target),
+        .hover = .{ hover[0], hover[1], glove_path.hover_height },
+        .head = .{ feet[0], feet[1], glove_path.head_height },
+        .held = player.mode_ticks,
+        .tick = around.tick,
+        .waiting = waiting,
+    });
+}
+
+fn around_of(scene: Scene) Around {
+    return .{
+        .player = scene.player,
+        .mobs = scene.mobs,
+        .statuses = scene.statuses,
+        .tick = scene.tick,
+    };
+}
+
+/// the target as the glove measures it; sent at nobody, a crab's size ahead of the player
+pub fn body_of(
+    mobs: *const EntityMobs,
+    player: *const Player,
+    target: ?fight_hit.Target,
+) glove_path.Body {
+    const aimed = target orelse {
+        const ahead = player.dir.ahead() * @as(@Vector(2, f32), @splat(air_px));
+        return .{ .feet = player.feet_middle() + ahead, .half = air_half, .face = air_face };
+    };
+    const dummy = overworld.baked.dummy;
+    return switch (aimed) {
+        .mob => |i| .of(mobs.body_of(i), mobs.feet(i)),
+        .dummy => .of(EntityDummy.body(dummy), EntityDummy.feet(dummy)),
+        .object => unreachable,
+    };
+}
+
+fn contact_of(act: glove_path.Act) u16 {
+    return switch (act) {
+        .home, .count => 0,
+        .slap => fight_weapon_glove.slap_contact,
+        .flick => fight_weapon_glove.flick_contact,
+        .stomp => fight_weapon_glove.stomp_contact,
+    };
+}
+
+/// the cast: the glove sent at the mob in reach (its hit stored, the reader may chain on); `full`
+/// the full count's stomp behind the cut in
+pub fn send(self: *Glove, scene: Scene, act: glove_path.Act, full: bool) void {
+    const spec = scene.player.spec();
+    const target = self.aim(scene);
+    const near: f32 = if (target) |aimed|
+        (if (scene.player.feet_middle()[0] >= feet_of(scene, aimed)[0]) 1 else -1)
+    else
+        1;
+    const far = act == .slap and scene.player.move == .light2;
+    const count: u2 = switch (act) {
+        .home, .count, .slap, .flick => 0,
+        .stomp => if (full) 3 else self.let_go,
+    };
+    // read before the struct is overwritten in place
+    const was = self.act;
+    const from = self.place(around_of(scene)).at;
+    self.* = .{
+        .act = act,
+        .target = target,
+        .side = if (far) -near else near,
+        .count = count,
+        .damage = spec.damage,
+        .poise = spec.poise,
+        .was = was,
+        .from = from,
+        .hover = self.hover,
+        .print = self.print,
+        .claps = self.claps,
+    };
+    if (!full) return;
+    self.cut_in = true;
+    self.ticks = contact_of(.stomp) - 1;
+    scene.juice.hit_stop = cut_in_ticks - 1;
+}
+
+fn land(self: *Glove, scene: Scene) void {
+    self.cut_in = false;
+    const target = self.target orelse return;
+    const at = feet_of(scene, target);
+    const from = at + @Vector(2, f32){ self.side * 8, 0 };
+    const sound = fight_hit.sounds_of(.glove).hit;
+    switch (self.act) {
+        .home, .count => unreachable,
+        .slap, .flick => switch (target) {
+            .mob => |i| {
+                if (!scene.mobs.alive(i)) return;
+                const weight: fight_combat.Weight = if (self.act == .flick) .heavy else .light;
+                _ = fight_hit.hit_mob(scene, i, weight, self.damage, self.poise, from, sound);
+                stack(scene, i);
+            },
+            .dummy => {
+                const side: i8 = if (self.side > 0) -1 else 1;
+                fight_hit.hit_dummy(scene, side, self.damage, .light);
+            },
+            .object => unreachable,
+        },
+        .stomp => {
+            const full = self.count == 3;
+            const scale: f32 = if (full) 1 else fight_weapon_glove.stomp_scale[self.count];
+            const base: f32 = @floatFromInt(self.damage);
+            const damage: u16 = @intFromFloat(@round(base * scale));
+            const radius = fight_weapon_glove.stomp_radius[self.count];
+            _ = fight_hit.burst_at(scene, at, radius, damage, self.poise);
+            self.print = .{ .at = at, .count = self.count };
+            if (target == .mob) stack(scene, target.mob);
+            const jolt: u8 = if (full) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+            scene.juice.shake = @max(scene.juice.shake, jolt);
+        },
+    }
+    if (self.act != .slap) scene.juice.impact = fight_hit.impact_ticks;
+}
+
+/// a clap stack on mob i; the stack that fills it pins them all for the clap's wait, and a
+/// pinned stack takes no more
+fn stack(scene: Scene, i: usize) void {
+    if (!scene.mobs.alive(i)) return;
+    const carrier = EntityStatus.Carrier.mob(i);
+    const most = EntityStatus.max_for(scene.mobs.kind[i], .clap);
+    if (most == 0 or scene.statuses.stacks(carrier, .clap) >= most) return;
+    scene.statuses.add(carrier, .clap, EntityStatus.rules.get(.clap).ticks, most);
+    if (scene.statuses.stacks(carrier, .clap) == most) {
+        scene.statuses.pin(carrier, .clap, clap_wait);
+    }
+}
+
+/// a mob's full clap stack: its pinned stacks drop together and two big gloves pop in
+pub fn armed(mobs: *const EntityMobs, statuses: *const EntityStatus, i: usize) bool {
+    const most = EntityStatus.max_for(mobs.kind[i], .clap);
+    return most > 0 and statuses.stacks(EntityStatus.Carrier.mob(i), .clap) == most;
+}
+
+/// stacks run out: a full stack's pinned ones, dropping together, bring the double clap
+pub fn dropped(self: *Glove, scene: Scene, drop: EntityStatus.Drop) void {
+    if (drop.kind != .clap or drop.carrier == .player) return;
+    const i = @backingInt(drop.carrier) - 1;
+    if (drop.n == EntityStatus.max_for(scene.mobs.kind[i], .clap)) self.claps[i] = 1;
+}
+
+fn clap(scene: Scene, i: usize) void {
+    if (!scene.mobs.alive(i)) return;
+    const middle = scene.mobs.middle(i);
+    const damage = fight_weapon_glove.clap_damage;
+    const poise = fight_weapon_glove.clap_poise;
+    _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, fight_hit.sounds_of(.glove).hit);
+    scene.juice.impact = fight_hit.impact_ticks;
+}
+
+/// a respawn: the glove home, no clap coming
+pub fn reset(self: *Glove, _: Context) void {
+    self.* = .{};
+}

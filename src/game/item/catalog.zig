@@ -75,10 +75,9 @@ pub const table = std.enums.EnumArray(item.Id, Info).init(.{
         art_prop.items.animal_ring,
         .{ .form = .leopard },
     ),
-    .thunder_scroll = scroll(
-        .thunder,
-    ),
-    .fire_scroll = scroll(.fire),
+    .thunder_scroll = scroll(.thunder, art_prop.items.thunder_scroll),
+    .fire_scroll = scroll(.fire, art_prop.items.fire_scroll),
+    .hands_scroll = scroll(.glove, art_prop.items.hands_scroll),
     .scare_em = held(.flare),
     .slowheal = held(.mend),
     .ragebait = held(.bait),
@@ -105,9 +104,7 @@ fn ring(icon: u32, ring_info: Ring) Info {
     return .{ .icon = icon, .kind = .key, .hand = .left, .ring = ring_info };
 }
 
-fn scroll(weapon: fight_combat.Weapon) Info {
-    const items_art = art_prop.items;
-    const icon = if (weapon == .thunder) items_art.thunder_scroll else items_art.fire_scroll;
+fn scroll(weapon: fight_combat.Weapon, icon: u32) Info {
     return .{
         .icon = icon,
         .kind = .key,

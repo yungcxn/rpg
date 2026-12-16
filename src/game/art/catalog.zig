@@ -13,6 +13,7 @@ pub const sprites = .{
     .{ "cyborg", @import("form/cyborg.zig") },
     .{ "vampire", @import("form/vampire.zig") },
     .{ "leopard", @import("form/leopard.zig") },
+    .{ "glove", @import("glove.zig") },
 };
 
 pub const scenery = .{

@@ -5,6 +5,7 @@ const system_weapon = @import("../../system/weapon.zig");
 const world_weather = @import("../../world/weather.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const EntityShots = @import("../../entity/Shots.zig");
+const EntityStatus = @import("../../entity/Status.zig");
 const Player = @import("../../Player.zig");
 const PlayerCarry = @import("../../player/Carry.zig");
 const Skilltree = @import("../../Skilltree.zig");
@@ -13,6 +14,7 @@ runs: *const system_weapon.Runs,
 player: *const Player,
 shots: *const EntityShots,
 mobs: *const EntityMobs,
+statuses: *const EntityStatus,
 skilltree: *const Skilltree,
 carry: *const PlayerCarry,
 blade_look: art_player.sword.BladeLook,

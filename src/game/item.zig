@@ -10,6 +10,7 @@ pub const Id = enum(u8) {
     animal_ring,
     thunder_scroll,
     fire_scroll,
+    hands_scroll,
     scare_em,
     slowheal,
     ragebait,

@@ -23,7 +23,7 @@
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-07 18:49",
+      "at": "2026-12-17 00:11",
       "after": [],
       "notes": [
         "the user 2026-12-10: the hand is a white glove; own shape and moves, no known glove",
@@ -128,31 +128,85 @@
         {
           "id": "glove-class",
           "title": "the class: claps, the clap stack status, the returning heavy clap, heavy, charged",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the design: kb/design/combat.txt magic (decided 2026-12-16 over ten rounds)",
-            "mockups and timings: agent/scratch/glove/mock10.py, round log glove.txt"
+            "built: fight/weapon/glove.zig, system/weapon/Glove.zig, status clap, hands_scroll item",
+            "q 2026-12-16 answered (kb combat.txt magic play); gate next",
+            "stand-ins for glove-art: hud sign, item icon, read rows, no view; bag_slots 23 to 22"
           ]
         },
         {
           "id": "glove-art",
-          "title": "the glove in the atlas: poses, the clap flash, stack pips, the heavy clap frames",
+          "title": "the glove in the atlas: every pose at its size (1.5 to 4.5), squash and stretch renders",
+          "state": "done",
+          "notes": [
+            "poses and sizes from mock10.py (round 11 strips out11/): fly 0..8 flipped for the rest",
+            "stomp size by count: 2.0, 2.5, 3.0 in the world, 4.5 only in the banner (my call)"
+          ]
+        },
+        {
+          "id": "glove-place",
+          "title": "the glove's path in ticks: pose, spot, height, size per act, the start spot kept",
+          "state": "done",
+          "notes": [
+            "a pure place fn in the system (send reads it for the next start); home ticks its return",
+            "offsets from the target's body box, not the crab's px; a test: no jump past N px a tick"
+          ]
+        },
+        {
+          "id": "glove-view",
+          "title": "view/fight/glove.zig: glove and shadow, smears, reach ring, double clap, ground print",
+          "state": "done",
+          "notes": [
+            "the ring: dotted round the nearest mob, sky; snow and denser while counting",
+            "the stomp's print and cracks a flat decal per count; puffs, stars, speed lines from fx"
+          ]
+        },
+        {
+          "id": "glove-cutin",
+          "title": "the full count's cut in: the world dimmed, the low banner, the 4.5 hand's long fall",
+          "state": "done",
+          "notes": [
+            "phased by juice.hit_stop (cut_in_ticks 60); fall over 7 frames, 13 on the floor + 4 held",
+            "the 4.5 hand drawn at sheet 124,58 (3x3; art_glove.banner removed until used)",
+            "dim: no shader flag bit free; the ambient dropped while it runs (or ask)"
+          ]
+        },
+        {
+          "id": "glove-signs",
+          "title": "the clap pip (blinks faster while pinned), hud sign, item icon, the read rows",
+          "state": "done",
+          "notes": [
+            "built: clap pip 34,48 (chirp blink), roll sign 128,45, icon 11,47, read rows",
+            "read rows: kits.py CAST_SCROLL=hands, cast_hands.txt; the no: a 2 px wag"
+          ]
+        },
+        {
+          "id": "glove-art-page",
+          "title": "page: the glove in game (combo, heavy, count 2, full count) beside the round 11 mock",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "ctl shots on the dummy and a crab; the user judges the port"
+          ]
         },
         {
           "id": "glove-sounds",
           "title": "glove sounds: clap, stacking, the heavy clap, the cast; listen page",
           "state": "ready",
           "notes": [
-            "the user 2026-12-16: extremely well designed sounds here"
+            "the user 2026-12-16: extremely well designed sounds here",
+            "stand ins now: thunder's swing and hit (.claw .rake), burst_at's .clank on the stomp",
+            "the 'no' wag gets a small sound too (Glove.hands refusal)"
           ]
         },
         {
           "id": "glove-ship",
           "title": "owned at dev start, hand cycle, name and story, bag sign (a roll), goldens, kb",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "the hands_scroll item exists (owned at dev start, a working name Hands)",
+            "name and story the user's call (ask); the bag lost one food stack (grid stays 40)"
+          ]
         }
       ]
     },
@@ -1085,6 +1139,74 @@
       ]
     },
     {
+      "id": "px-tools",
+      "title": "px and sheet tools: free tiles, grades, critic crops, tri export",
+      "topic": "tools",
+      "state": "ready",
+      "at": "2026-12-06 13:07",
+      "after": [],
+      "notes": [],
+      "est": 165,
+      "subs": [
+        {
+          "id": "px-free-reserved",
+          "title": "px free lists empty tiles that a block reserves (wolf claw frame 0)",
+          "state": "idea",
+          "notes": [
+            "sword.block(3) at 20,46: frame 0 cols 20-22 must stay empty (art.zig claw test)",
+            "px free 4 2 offered them; lane fatigue put pips there, the art test caught it",
+            "free could read reserved rects from the art tables, or the test name them"
+          ]
+        },
+        {
+          "id": "px-free-derived",
+          "title": "px free offers derive's sheet regions (beam chunks 82,34 17x8, afterimages)",
+          "state": "ready",
+          "notes": [
+            "2026-12-16 glove-art: free 34 10 gave 63,34, the build's DerivedRegionDrawn caught it",
+            "the third reserve kind free misses (blocks, clear by rule): one reserved list for all"
+          ]
+        },
+        {
+          "id": "sheet-clear-blocks",
+          "title": "sheet: claimed and clear-by-rule tiles look free to px free and lanes",
+          "state": "idea",
+          "notes": [
+            "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
+            "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
+            "sheet grew to 126 rows for pigeonhole down; kb/art.txt wolf pounce rows 29-31 stale"
+          ]
+        },
+        {
+          "id": "idea-critic-small-edits",
+          "title": "critic films too small for a few px edits",
+          "state": "idea",
+          "notes": [
+            "before.txt films show 64x56 cells near 2x: the critic saw no ear change (8 px)",
+            "a crop tab of the changed rect at 8x for small edits"
+          ]
+        },
+        {
+          "id": "grade-selective-outline",
+          "title": "px grade fails a rust lit-side outline that pixel-art.txt asks for",
+          "state": "idea",
+          "notes": [
+            "leopard-11: rust on the lit upper left edges scored 44 (edge not dark, low contrast)",
+            "wine there scores 100; decide which lit outline colours grade should accept"
+          ]
+        },
+        {
+          "id": "tri-export-drift",
+          "title": "blender tri export differs between runs, render same",
+          "state": "idea",
+          "notes": [
+            "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
+            "nondeterminism or an occluded part; px tree renders 0 px different"
+          ]
+        }
+      ]
+    },
+    {
       "id": "gate-flakes",
       "title": "gate: name every flake, stale captures, bless drift",
       "topic": "tools",
@@ -1210,65 +1332,6 @@
           "id": "dead-fields",
           "title": "dead.zig: container fields set but never read (Class.casts was one, 2026-12-15)",
           "state": "idea"
-        }
-      ]
-    },
-    {
-      "id": "px-tools",
-      "title": "px and sheet tools: free tiles, grades, critic crops, tri export",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-06 13:07",
-      "after": [],
-      "notes": [],
-      "est": 165,
-      "subs": [
-        {
-          "id": "px-free-reserved",
-          "title": "px free lists empty tiles that a block reserves (wolf claw frame 0)",
-          "state": "idea",
-          "notes": [
-            "sword.block(3) at 20,46: frame 0 cols 20-22 must stay empty (art.zig claw test)",
-            "px free 4 2 offered them; lane fatigue put pips there, the art test caught it",
-            "free could read reserved rects from the art tables, or the test name them"
-          ]
-        },
-        {
-          "id": "sheet-clear-blocks",
-          "title": "sheet: claimed and clear-by-rule tiles look free to px free and lanes",
-          "state": "idea",
-          "notes": [
-            "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
-            "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
-            "sheet grew to 126 rows for pigeonhole down; kb/art.txt wolf pounce rows 29-31 stale"
-          ]
-        },
-        {
-          "id": "idea-critic-small-edits",
-          "title": "critic films too small for a few px edits",
-          "state": "idea",
-          "notes": [
-            "before.txt films show 64x56 cells near 2x: the critic saw no ear change (8 px)",
-            "a crop tab of the changed rect at 8x for small edits"
-          ]
-        },
-        {
-          "id": "grade-selective-outline",
-          "title": "px grade fails a rust lit-side outline that pixel-art.txt asks for",
-          "state": "idea",
-          "notes": [
-            "leopard-11: rust on the lit upper left edges scored 44 (edge not dark, low contrast)",
-            "wine there scores 100; decide which lit outline colours grade should accept"
-          ]
-        },
-        {
-          "id": "tri-export-drift",
-          "title": "blender tri export differs between runs, render same",
-          "state": "idea",
-          "notes": [
-            "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
-            "nondeterminism or an occluded part; px tree renders 0 px different"
-          ]
         }
       ]
     },

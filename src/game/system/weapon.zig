@@ -9,6 +9,7 @@ const WeaponContext = @import("weapon/Context.zig");
 const WeaponBlow = @import("weapon/Blow.zig");
 const WeaponThunder = @import("weapon/Thunder.zig");
 const WeaponFire = @import("weapon/Fire.zig");
+const WeaponGlove = @import("weapon/Glove.zig");
 const WeaponBite = @import("weapon/Bite.zig");
 const form_wolf = @import("form/wolf.zig");
 const fx_particle = @import("fx/particle.zig");
@@ -39,6 +40,7 @@ pub const files = std.EnumArray(fight_combat.Weapon, type).init(.{
     .kittygun = @import("weapon/Kittygun.zig"),
     .thunder = WeaponThunder,
     .fire = WeaponFire,
+    .glove = WeaponGlove,
     .claws = none,
     .strikes = none,
     .beam_blue = none,
@@ -230,5 +232,9 @@ pub fn cast(scene: Scene, runs: *Runs, spell: fight_combat.Cast) void {
         .fire_circle => runs.fire.toggle(scene),
         .inferno => WeaponFire.throw(scene),
         .howl => form_wolf.howl(scene),
+        .slap => runs.glove.send(scene, .slap, false),
+        .flick => runs.glove.send(scene, .flick, false),
+        .stomp => runs.glove.send(scene, .stomp, false),
+        .stomp_full => runs.glove.send(scene, .stomp, true),
     }
 }

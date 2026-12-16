@@ -13,8 +13,11 @@ from shapes import PARTS, mul, part, rod
 # the glove's size: its px over the model's (the model keeps hand proportions at 1)
 S = float(os.environ.get("GLOVE_S", "1.5"))
 
-CELL = (64, 64)
-GROUND = (32.0, 34.0)
+# the atlas exports (GLOVE_CELL 32 or 48, at GLOVE_S 1): a square cell round the palm's middle;
+# the pose library (no GLOVE_CELL) keeps the mockups' 64 cell
+ATLAS_CELL = int(os.environ.get("GLOVE_CELL", "0"))
+CELL = (ATLAS_CELL, ATLAS_CELL) if ATLAS_CELL else (64, 64)
+GROUND = (ATLAS_CELL / 2, ATLAS_CELL / 2) if ATLAS_CELL else (32.0, 34.0)
 TILT = 0.25
 
 SNOW = "glove"
@@ -137,4 +140,37 @@ LIB += [
 TICKS = [10 * (i + 1) for i in range(len(LIB))]
 ACTIONS = {"lib": [(t, p) for t, (_, p) in zip(TICKS, LIB)]}
 SHOTS = [("lib", "lib", "down", TICKS, [])]
+
+# the game's frames (agent/workfiles/art/glove/sheet32.txt and sheet48.txt, art/glove.zig in this
+# order): per cell its rows of (pose, size[, squash]); a size is the px over the model, a squash
+# (across, tall) scales the screen's x and its height (the swing stretched, the contact squashed)
+FLY = [f"fly{i}" for i in range(16)]
+ATLAS = {
+    32: [
+        [(p, 1.5) for p in FLY + ["open"]],
+        [(p, 1.5) for p in ["back", "fist", "one", "two", "three", "slap_through", "flick_side"]]
+        + [
+            ("slap_back", 2), ("slap_in", 2), ("slap_in", 2, (1.4, 0.9)), ("slap_through", 2),
+            ("side", 2), ("flick_side_load", 2), ("flick_side", 2), ("back", 2), ("slap", 2),
+            ("slapped", 2),
+        ],
+    ],
+    48: [[
+        ("slap_in", 2.5, (0.8, 1.12)), ("back", 2.5), ("slap", 2.5), ("slapped", 2.5),
+        ("back", 3), ("slap", 3), ("slapped", 3), ("clap", 3), ("clapped", 3), ("slap", 4.5),
+    ]],
+}
+if ATLAS_CELL:
+    assert S == 1, "the atlas sizes each frame itself: GLOVE_S 1"
+    POSES = dict(LIB)
+    ACTIONS, SHOTS, WORLD_SCALE = {"atlas": []}, [], {}
+    for row_index, row in enumerate(ATLAS[ATLAS_CELL]):
+        ticks = []
+        for frame in row:
+            pose, size, (across, tall) = frame[0], frame[1], frame[2] if len(frame) > 2 else (1, 1)
+            tick = 10 * (len(WORLD_SCALE) + 1)
+            ACTIONS["atlas"].append((tick, POSES[pose]))
+            WORLD_SCALE[tick] = (size * across, size * tall, size * tall)
+            ticks.append(tick)
+        SHOTS.append((f"glove{ATLAS_CELL}_{row_index}", "atlas", "down", ticks, []))
 WELD = {"palm": "hand", "wrist": "hand", "cuff": "hand"}

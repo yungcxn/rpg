@@ -25,6 +25,7 @@ pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
     .gunk = .{ .max = 3, .ticks = 1 },
     .burn = .{ .max = 3, .ticks = 3 * 60 },
     .charge = .{ .max = 3, .ticks = 3 * 60 },
+    .clap = .{ .max = 3, .ticks = 3 * 60 },
     .stun = .{ .max = 3, .ticks = 4 * 60 },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
@@ -179,6 +180,20 @@ pub fn spend(self: *Status, carrier: Carrier) u3 {
     return held;
 }
 
+/// every stack of `kind` on the carrier ends in `ticks`, together (a full clap stack's wait)
+pub fn pin(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16) void {
+    const index = self.find(carrier, kind) orelse return;
+    const entry = &self.entries[index];
+    @memset(entry.timers[0..entry.stacks], ticks);
+}
+
+/// ticks until the carrier's last stack of `kind` runs out (a pinned stack's wait), 0: none
+pub fn ends_in(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u16 {
+    const index = self.find(carrier, kind) orelse return 0;
+    const entry = &self.entries[index];
+    return std.mem.max(u16, entry.timers[0..entry.stacks]);
+}
+
 /// one tick: every stack's clock runs, the ones at their end drop; `out` gets each entry's drops
 pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     self.stuns.tick();
@@ -296,6 +311,21 @@ test "a fight_status entry walked whole: stacks in range, drops exactly at their
         }
     }
     try t.expect(seen.count() > 30);
+}
+
+test "pinned stacks drop together on the pin's tick" {
+    var statuses: Status = .{};
+    var out: [capacity]Drop = undefined;
+    const carrier = Carrier.mob(2);
+    for (0..3) |_| {
+        statuses.add(carrier, .clap, rules.get(.clap).ticks, 3);
+        _ = statuses.tick(&out);
+    }
+    statuses.pin(carrier, .clap, 5);
+    try t.expectEqual(5, statuses.ends_in(carrier, .clap));
+    for (0..4) |_| try t.expectEqual(0, statuses.tick(&out).len);
+    const drops = statuses.tick(&out);
+    try t.expectEqual(Drop{ .carrier = carrier, .kind = .clap, .n = 3 }, drops[0]);
 }
 
 test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held counts first" {

@@ -1,7 +1,7 @@
 # the scroll's casting bodies (kb/design/combat.txt magic round 3: concept a, read aloud): the roll
 # opened across the chest, read held up near the chin, the paper flaring as the spell leaves it,
-# then rolled up again; never a pointed weapon. CAST_SCROLL=fire|thunder: the red wax seal or the
-# blue cord and the flare's color. The drawn heads are pasted at the neck by the sheet spec
+# then rolled up again; never a pointed weapon. CAST_SCROLL=fire|thunder|hands: the red wax seal,
+# the blue cord or the glove's red cuff band, and the flare's color. The drawn heads are pasted at the neck by the sheet spec
 # (agent/workfiles/art/player/cast.txt), so the faces are the player's own.
 import importlib.util
 import os
@@ -12,7 +12,7 @@ P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 
 SCROLL = os.environ.get("CAST_SCROLL", "fire")
-LIT = "flash" if SCROLL == "fire" else "spark_cold"
+LIT = {"fire": "flash", "thunder": "spark_cold", "hands": "puff"}[SCROLL]
 
 CELL, GROUND, TILT = P.CELL, P.GROUND, P.TILT
 BONES = list(P.BONES) + [("sheet", "spine", (0, -3.4, 7.0), (0, -3.4, 8.0))]
@@ -26,13 +26,14 @@ def part(name, bone, shape, size, at, mat, rot=(0, 0, 0)):
     PARTS.append((name, bone, shape, size, at, rot, mat, None))
 
 
-# the roll in the right hand, lying across; fire's a red wax seal, thunder's a blue cord
+# the roll in the right hand, lying across; fire's a red wax seal, thunder's a blue cord, the
+# hands scroll's a red band
 part("roll", "hand.R", "cylinder", (0.7, 0.7, 2.4), (-4.4, -0.9, 4.4), "paper", (0, 90, 0))
 if SCROLL == "fire":
     part("seal", "hand.R", "sphere", (0.55, 0.45, 0.55), (-4.4, -1.6, 4.4), "paint_red")
 else:
-    part("seal", "hand.R", "cylinder", (0.78, 0.78, 0.3), (-4.4, -0.9, 4.4), "paint_blue",
-         (0, 90, 0))
+    cord = "paint_blue" if SCROLL == "thunder" else "paint_red"
+    part("seal", "hand.R", "cylinder", (0.78, 0.78, 0.3), (-4.4, -0.9, 4.4), cord, (0, 90, 0))
 # the open sheet between the hands, turned a little to the viewer so a side view shows its face
 part("sheet", "sheet", "box", (3.2, 0.2, 2.2), (0, -3.4, 7.0), "paper", (0, 0, 30))
 part("sheet_lit", "sheet", "box", (3.2, 0.2, 2.2), (0, -3.4, 7.0), LIT, (0, 0, 30))

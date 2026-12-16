@@ -151,3 +151,18 @@ round 10 (2026-12-16, page 2026-12-16-glove-concepts-10; scratch mock10.py, page
   fall and stay, then done. Built: the fall over seven frames (its bottom edge -22, -14, -2, 15,
   36, 63, 94), 13 on the floor plus 4 held. The concepts are done; the decided design is in
   kb/design/combat.txt magic; mock10.py holds the timings the build starts from.
+
+port (2026-12-16, glove-art): the atlas frames from one model at GLOVE_S 1, each frame's size
+  and squash keyed on the whole rig (export.py WORLD_SCALE; glove.py ATLAS, GLOVE_CELL 32 or 48);
+  equal to the mockups' renders within 4 px (rounding ties). Sheet tiles 97,54 (two 32 px rows)
+  and 97,58 (a 48 px row), cells in src/game/art/glove.zig. Stomp sizes by the count: 2.0, 2.5,
+  3.0 in the world (the mock's heavy and count 1 shared 2.0 while damage scales; my call), 4.5
+  only in the banner.
+- grade below 90 kept: fly 16 (pillow on the edge on frames: the seam lines of a 3 px wide hand
+  read as edge shading; the approved round 3 renders), count 88 (only the fingers move: the
+  counting itself). Floors blessed; the page names both.
+- cut in (2026-12-17, glove-cutin; cells by agent/scratch/glove/cutin/gen.py, mock10.py's code):
+  the band, streaks and rays as screen cells at sheet 128..141,58; the rays mirrored (the mock's
+  right ray sat a row high). The dim: no sun, no lamps (by day one ramp step, the mock's dark
+  palette); the sky's light halved too read as night (navy grass), dropped. The fall starts 24 px
+  above the screen and eases onto the floor, so at 180 px it falls 198 px where the mock's 118.
