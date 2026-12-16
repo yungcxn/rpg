@@ -36,3 +36,46 @@ round 3 (2026-12-16, page 2026-12-16-glove-concepts-3):
   white mob under the white glove hid the glove); the snap: the pinch held 6 frames with sparks,
   the crack, sound rings toward the mob, held 5 frames.
 - never again: the mob's white flash on the frame the glove lies on it
+- the user: round 3 answered (taste.txt 2026-12-16 glove-concepts-3): the slap "horrible ...
+  not a slap ... misaligned and in the direction of the player", the snap "false", the ring
+  boring. Cause: the slap was posed from the flight (fingers leading, cocked toward the player)
+  and the snap's index stood straight up (that is "one"); the real thing was never written.
+
+round 4 (2026-12-16): the slap, the snap and the ring only; the rest stays as round 3.
+- the real thing, a slap: open hand, fingers together, the palm leads and lands flat on the
+  side of the face; wound back away from the target with the palm already facing it, the wrist
+  lags and the fingers whip in last; the hand follows through a little past the target. A free
+  glove slapping a mob on its left: beside the mob's right flank at body height, palm facing
+  left, leaned back to the right, swung in to lean left, palm flat on the flank at contact.
+- the real thing, a snap: the middle finger's pad pressed on the thumb's pad (a pinch ring),
+  the index loosely curled beside it, ring and little tucked; the click: the middle finger slips
+  off and strikes the thumb's base, the thumb springs out and up and stays out, the index
+  barely moves. The read: before a pinch ring, after the thumb out with the middle tucked, the
+  crack at the thumb's base.
+- never again: a strike posed along its flight (a slap leads with the palm, fingers across the
+  swing); a gesture pose not checked against the real gesture written first
+- poses: slap_back, slap_in, slap_through (palm toward a mob on the left; mirrored for the
+  right), pinch, click (the snap at ry 30, drawn mirrored so the thumb springs toward the mob);
+  the false snap_side poses are gone. scratch: mock4.py, page4.py, page 2026-12-16-glove-concepts-4.
+- critic (the real notes as the checklist): slap a pass (palm leads, lands on the flank at
+  body height, the fingertip arc as smear, follow through); snap pass (pinch ring, then the
+  thumb out, crack at the pinch); ring: ticks read as specks (redone as a gold loading arc on a
+  dashed rim), the pool's dither is a stand in for a real light.
+- the user: round 4 answered (taste.txt 2026-12-16 glove-concepts-4): snap and slap better,
+  still bad; four methods each; the reach ring was right, the stomp's wave ring is the boring one.
+
+round 5 (2026-12-16, page 2026-12-16-glove-concepts-5; scratch mock5.py, page5.py):
+- the snap measured: pinch to click silhouette change was 0.15 from every view (no camera fixes
+  it); the wrist cocked back on the pinch and kicked forward on the click, the thumb far out,
+  takes it to about 0.5 (the index stays curled: straight it reads "one"). Poses pinch, press
+  (the squeeze), midsnap, click.
+- methods: snap close up (GLOVE_S 3.0, squeeze, smear, click held), cut in (dark map, a band, a
+  GLOVE_S 4.5 glove), impact frame (two frames of silhouettes, ink and snow, gold rays), squash
+  and stretch (the 2.0 glove scaled on the squeeze and click). Slap: squash and recoil, a hand
+  print left on the shell (the stack marks), the loop round the mob, fore and back. Stomp wave:
+  cracks (Megaton Punch's), dust burst with debris, gold crescents (Area Bomb's), the hand
+  pressed into the ground.
+- critic: the cut in band clipped the big glove (60 px band now); the hand print stood up like
+  a tiny hand (flattened); the ground hand print hid under the mob as a blob (drawn as palm and
+  fingers reaching toward the view). Weak: the squash slap's stretched swing frame is coarse
+  (nearest scaling of a pixel sprite); in the game a stretch is its own render.

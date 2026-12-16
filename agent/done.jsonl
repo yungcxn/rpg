@@ -1,5 +1,3 @@
-{"at":"2026-12-14 01:56","id":"shears-second","title":"Shears' second cut a bit weaker (on the x10 scale)","how":"built in main: the second cut 7 tenths (fight/weapons/shears.zig second)"}
-{"at":"2026-12-14 02:09","id":"cracked-half","title":"a half heart under 10 hp draws cracked: hud art, review page","how":"answered: a, the ink crack; next: crack-ink"}
 {"at":"2026-12-14 02:10","id":"hud-align","title":"hud row: hearts tighter, the row closer to the top (review page)","how":"answered: a, gap 1 and row 1 px from the top; next: crack-ink"}
 {"at":"2026-12-14 02:13","id":"crack-ink","title":"put crack a (ink) at tx 3 and 7 row 22, hud heart gap 1 and row 1 px from the top, rebless","how":"built in main: ink crack in the sheet, hud heart pitch 12, row_y 1, goldens reblessed"}
 {"at":"2026-12-14 02:13","id":"vitals-rest","title":"numbers redo, step 2: stamina and mana from 25, cracked half heart","how":"subs done"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-16 20:07","id":"flash-tint","title":"hurt_flash cells drawn as the flash tint over the hurt cells","how":"dropped (baked flash bodies clear inner ink lines; Tint.flash keeps them; nothing to build)"}
 {"at":"2026-12-16 20:36","id":"glove-concepts","title":"concept page: three glove ideas in game (cast, claps, the 3rd clap, heavy, charge)","how":"answered (free glove, stomp heavy, the end clap after 2 s, count as loading, a schnipsen; next: glove-concepts-2)"}
 {"at":"2026-12-16 20:56","id":"glove-concepts-2","title":"round 2: free glove, lights per 3rd hit, the stomp heavy, the count as the charge","how":"answered (3 a with a reach ring and count damage, 2 stomp; lights to round 3; next: glove-concepts-3)"}
+{"at":"2026-12-16 21:11","id":"glove-concepts-3","title":"round 3: lights turned along the flight, a clear snap; the charge ring and count damage","how":"answered (the slap, the snap and the ring redone; next: glove-concepts-4)"}
+{"at":"2026-12-16 21:19","id":"glove-concepts-4","title":"round 4: the slap (side or top), the snap redone, the ring (loading, pool, prints)","how":"answered (four snaps and slaps, the stomp wave, reach ring as round 3; next: glove-concepts-5)"}

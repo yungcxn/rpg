@@ -824,3 +824,12 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   it moves sideways but is shown from the front. and the snap needs to be shown better its not
   obv visually that that is a snap. we could do some special sound there and special amount of
   damage and a little pause to see the frames" (round 3 on the lights)
+2026-12-16 glove-concepts-3 page (lights slap, slap, snap; the charge ring): "the let go charge
+  ring should be different, a bare circle in blue color is boring. and the sideways slap is
+  horrible and the snap is false. thats not a slap. its misaligned and in the direction of the
+  player somehow" (round 4: the slap, the snap and the ring only)
+2026-12-16 glove-concepts-4 page (slap side or top, snap before | after, ring looks): "snap is
+  better, but still horrible, try way harder, try different methods, suggest 4 animations. and
+  the slap is better, but still needs to be made different ... suggest here also 4 animations.
+  i'll pick both distinctly and you merge them. i did not mean the ring that displays the attack
+  range, that was good like it was. i meant the ground pound wave ring, thats boring"

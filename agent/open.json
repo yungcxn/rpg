@@ -55,13 +55,31 @@
         {
           "id": "glove-concepts-3",
           "title": "round 3: lights turned along the flight, a clear snap; the charge ring and count damage",
-          "state": "review",
+          "state": "done",
           "notes": [
             "the user: 3 A (count over head, stomp) and 2 stomp picked; lights ugly, snap unclear",
             "charge only in the ring round the target, early release by the count reached",
             "the ring shows on the enemy next to you while the glove is in hand (all attacks)"
+          ]
+        },
+        {
+          "id": "glove-concepts-4",
+          "title": "round 4: the slap (side or top), the snap redone, the ring (loading, pool, prints)",
+          "state": "done",
+          "notes": [
+            "the user: the slap horrible (toward the player), the snap false, a blue ring boring",
+            "real slap and snap written first (round log); the rest stays round 3"
+          ]
+        },
+        {
+          "id": "glove-concepts-5",
+          "title": "round 5: four snaps, four slaps, four stomp waves; the user picks one each, merged",
+          "state": "review",
+          "notes": [
+            "the user: snap and slap better but still bad, four methods each; the reach ring stays",
+            "the boring ring was the stomp's ground wave, not the reach ring"
           ],
-          "page": "2026-12-16-glove-concepts-3"
+          "page": "2026-12-16-glove-concepts-5"
         },
         {
           "id": "glove-class",

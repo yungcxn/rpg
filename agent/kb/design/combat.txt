@@ -113,7 +113,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
   range: a light circle round the targeted enemy (the glove's reach) and leaving it ends the
   charge. The circle shows on the enemy next to the player whenever the glove is in hand, for
   every attack (the reach help). The lights go a round 3: the glove drawn turned along its
-  flight, the snap clear as a snap (its own sound, damage and a short hit pause). Scrolls
+  flight, the snap clear as a snap (its own sound, damage and a short hit pause). Round 4 (the
+  user 2026-12-16): the reach ring stays round 3's dotted ring; the stomp's ground wave gets a
+  look of its own; the snap and the slap go four methods each, one picked each and merged. Scrolls
   (the user 2026-12-09, q and a): burst becomes the fire scroll, spark becomes the thunder scroll
   (lights: a forked bolt that jumps on to the nearest charged mob; the held heavy marks a spot ahead
   and lightning strikes it after a beat, wider in rain or storm). Round 2 (the user 2026-12-09,

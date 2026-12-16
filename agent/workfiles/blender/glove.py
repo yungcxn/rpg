@@ -99,10 +99,6 @@ LIB = [
     # a clap's hand leaned in (the other hand mirrors it), then edge on at contact
     ("clap", hand(root=(0, 55, 20), spread=4)),
     ("clapped", hand(root=(0, 75, 10), spread=2)),
-    # the snap: the middle finger's tip pressed on the thumb's, then snapped down into the palm
-    ("snap_load", hand(dict(index=0.15, middle=0.5, ring=0.8, little=0.85), thumb=(30, 0, 25),
-                       thumb2=(20, 0, 0))),
-    ("snapped", hand(dict(index=0.05, middle=1.0, ring=0.9, little=0.9), thumb=(-5, 0, -15))),
     # the flick pointing right: the middle finger held by the thumb, then shot out
     ("flick_side_load", hand(dict(index=0.3, middle=0.95, ring=0.5, little=0.55),
                              root=(0, 0, -90), thumb=(40, 0, 20), thumb2=(30, 0, 0))),
@@ -112,12 +108,28 @@ LIB = [
 # flying: the knife hand (thumb up when pointing left), turned along its heading, 22.5 deg a
 # step counterclockwise from fingers up (fly4 points left, fly12 right)
 LIB += [(f"fly{i}", hand(root=(0, -90, 22.5 * i), spread=3)) for i in range(16)]
-# the snap from the thumb side: the middle finger's tip on the thumb's, then snapped down
+# the slap (palm on the mob's flank, the glove on its right): leaned back, swung in, followed
+# through; the mirror slaps a mob on the right
 LIB += [
-    ("snap_side_load", hand(dict(index=0.15, middle=0.5, ring=0.8, little=0.85), root=(0, 90, 0),
-                            thumb=(30, 0, 25), thumb2=(20, 0, 0))),
-    ("snap_side", hand(dict(index=0.05, middle=1.0, ring=0.9, little=0.9), root=(0, 90, 0),
-                       thumb=(-5, 0, -15))),
+    ("slap_back", hand(root=(0, 60, -30), spread=2)),
+    ("slap_in", hand(root=(0, 60, 25), spread=2)),
+    ("slap_through", hand(root=(0, 60, 45), spread=2)),
+]
+# the snap: the middle's pad on the thumb's (a pinch ring, the wrist cocked back), the squeeze
+# (the thumb bent under the pressing middle finger), the in between, the click (the middle
+# struck into the thumb's base, the thumb sprung far out, the wrist kicked forward); the wrist's
+# kick carries the read: the pinch to click silhouette changes about half (measured, 0.15
+# without it)
+SNAP_FINGERS = dict(index=0.5, ring=0.95, little=1.0)
+LIB += [
+    ("pinch", hand(dict(SNAP_FINGERS, middle=0.55), root=(0, 20, -20), thumb=(55, 0, 30),
+                   thumb2=(25, 0, 0))),
+    ("press", hand(dict(SNAP_FINGERS, middle=0.62), root=(0, 20, -25), thumb=(68, 0, 38),
+                   thumb2=(40, 0, 0))),
+    ("midsnap", hand(dict(SNAP_FINGERS, middle=0.82), root=(5, 20, 0), thumb=(5, 0, -20),
+                     thumb2=(-5, 0, 0))),
+    ("click", hand(dict(SNAP_FINGERS, middle=1.0), root=(10, 20, 22), thumb=(-50, 0, -70),
+                   thumb2=(-25, 0, 0))),
 ]
 TICKS = [10 * (i + 1) for i in range(len(LIB))]
 ACTIONS = {"lib": [(t, p) for t, (_, p) in zip(TICKS, LIB)]}
