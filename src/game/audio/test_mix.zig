@@ -385,3 +385,38 @@ test "the blade levels' layers are heard under their swing and hit, each level l
     }
     try std.testing.expect(!bad);
 }
+
+// Kittygun's cat a level: the black tom, the ginger, the snow kitten (recipe/weapon/kittygun.zig)
+const cat_calls = [_][3]recipe.Id{
+    .{ .kitty_hiss_1, .kitty_hiss_2, .kitty_hiss_3 },
+    .{ .kitty_growl_1, .kitty_growl_2, .kitty_growl_3 },
+    .{ .kitty_yowl_1, .kitty_yowl_2, .kitty_yowl_3 },
+    .{ .kitty_chirp_1, .kitty_chirp_2, .kitty_chirp_3 },
+    .{ .kitty_purr_1, .kitty_purr_2, .kitty_purr_3 },
+};
+
+// the levels change the cat, not the gun: each call as loud as the tom's, its spit heard under
+// the blast it rides on (a layer under 5 lu is lost in play, kb/sound.txt), never over it
+test "Kittygun's cats call alike loud, the spit just under the blast, growl and purr dark" {
+    var bad = false;
+    for (cat_calls) |row| for (row[1..]) |call| {
+        const by_tom = lufs_of(call) - lufs_of(row[0]);
+        if (@abs(by_tom) < 2) continue;
+        std.debug.print("{t}: {d:.1} lu by the tom's\n", .{ call, by_tom });
+        bad = true;
+    };
+    for (cat_calls[0]) |spit| {
+        const by_blast = lufs_of(spit) - lufs_of(.kitty_blast);
+        if (by_blast > -5 and by_blast < -1) continue;
+        std.debug.print("{t}: {d:.1} lu by the blast\n", .{ spit, by_blast });
+        bad = true;
+    }
+    for (cat_calls[1] ++ cat_calls[4]) |dark| {
+        if (brightness(dark) < cat_dark) continue;
+        std.debug.print("{t}: brightness {d:.3}\n", .{ dark, brightness(dark) });
+        bad = true;
+    }
+    try std.testing.expect(!bad);
+}
+
+const cat_dark = 0.1;

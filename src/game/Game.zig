@@ -58,6 +58,7 @@ const EntityStatus = @import("entity/Status.zig");
 const EntityShots = @import("entity/Shots.zig");
 const system_world_cloud = @import("system/world/cloud.zig");
 const SystemWeaponGlowy = @import("system/weapon/Glowy.zig");
+const SystemWeaponKittygun = @import("system/weapon/Kittygun.zig");
 const UiDialogueTalk = @import("ui/dialogue/Talk.zig");
 const ui_hint = @import("ui/hint.zig");
 const ui_dialogue = @import("ui/dialogue.zig");
@@ -572,7 +573,8 @@ fn step_weapons(self: *Game) void {
         self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
-    system_player_sound.charge_growl(scene);
+    const growl = scene.kit().growl orelse SystemWeaponKittygun.growl(scene);
+    system_player_sound.charge_growl(scene, growl);
     system_player_sound.charge_ready(scene);
     system_form.hold(scene);
     const cast = self.player.cast_now();

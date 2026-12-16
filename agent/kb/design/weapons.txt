@@ -317,6 +317,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   Art path (2026-12-16, the user: "such ideas are on you. you try out whats best, then i
   rate"): the cat an overlay sprite per level and facing at the chest over shared bodies
   (carry frames at walk and idle, one set of aim bodies), a grip cell over it; rated on a page.
+  Sounds (page kittygun-sounds 2026-12-16, the user: "extremely nice", as built): a report per
+  round kind and its own strike; the cat's calls baked per level (tom, ginger, kitten): a spit
+  under each blast, a rising growl in the charge, a yowl on the pounce, a chirp home, an idle
+  purr after 3 s.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (run_hop), so running into one never hurts.

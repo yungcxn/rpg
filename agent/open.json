@@ -23,7 +23,7 @@
       "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-16 15:42",
+      "at": "2026-12-16 19:34",
       "after": [],
       "notes": [
         "q and a 2026-12-15 in kb/design/weapons.txt Kittygun",
@@ -150,11 +150,11 @@
         {
           "id": "cat-sounds",
           "title": "Kittygun sounds per level: burst, auto, shotgun, pounce; listen page",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the user 2026-12-15: perfect sounds, cat sounds as realistic as possible",
-            "study real cat recordings (refsound, cc0) before any recipe; listen page",
-            "a shot per round (Shots launch), pellets once, the hop, the rakes"
+            "built: reports per round kind, strikes, rakes; the cat's calls baked per level",
+            "calls: spit under blasts, charge growl, pounce yowl, chirp home, idle purr",
+            "no real cat recordings (network locked): bioacoustic figures; clips listen-kitty"
           ]
         },
         {
@@ -163,7 +163,8 @@
           "state": "ready",
           "notes": [
             "bag_slots went 24 to 23 to keep the grid whole (Inventory.zig); bag golden reblessed",
-            "the hud and bag sign (art/hud.zig sign_at(119), clear now)"
+            "the hud and bag sign (art/hud.zig sign_at(119), clear now): art, a page",
+            "found: dev start owns it (all_blades), words in en.zig: left is the sign, goldens, kb"
           ]
         }
       ]

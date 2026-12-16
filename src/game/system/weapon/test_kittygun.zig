@@ -12,6 +12,8 @@ const EntityShots = @import("../../entity/Shots.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const overworld = @import("../../overworld.zig");
+const recipe = @import("recipe");
+const fight_weapon_kittygun = @import("../../fight/weapon/kittygun.zig");
 
 const t = std.testing;
 
@@ -297,4 +299,30 @@ test "kittygun: a round leaves the cat's mouth, from the back it rises from behi
         const mouth = Kittygun.mouth(&game.player, 0);
         if (facing == .right) try t.expectEqual(mouth, from) else try t.expect(from[1] > mouth[1]);
     }
+}
+
+test "kittygun: the level's cat growls in the charge, yowls on the leap, chirps home, purrs idle" {
+    var game = kitty_game(48);
+    game.skilltree.set_blade_level(.kittygun, 3);
+    const kitten = fight_weapon_kittygun.calls[2];
+    const charge = test_util.heard_over(&game, test_util.press(.heavy), fight_combat.charge_full);
+    try t.expect(charge.get(kitten.growl) > 1);
+    const pounce = test_util.heard_over(&game, .empty, 200);
+    for ([_]recipe.Id{ kitten.yowl, kitten.chirp }) |sound| try t.expectEqual(1, pounce.get(sound));
+    try t.expectEqual(Kittygun.rakes, pounce.get(.kitty_rake));
+    try t.expectEqual(0, pounce.get(fight_weapon_kittygun.calls[0].yowl));
+    try t.expect(test_util.heard_over(&game, .empty, 4 * 60).get(kitten.purr) > 0);
+}
+
+test "kittygun: the blast's spit rides on its report, a burst's rounds report bare" {
+    var game = kitty_game(200);
+    game.step(test_util.press(.heavy));
+    const blast = test_util.heard_over(&game, .empty, 30);
+    try t.expectEqual(1, blast.get(.kitty_blast));
+    try t.expectEqual(1, blast.get(.kitty_hiss_1));
+    run(&game, 60);
+    game.step(test_util.press(.attack));
+    const burst = test_util.heard_over(&game, .empty, 30);
+    try t.expect(burst.get(.kitty_bullet) >= 3);
+    try t.expectEqual(0, burst.get(.kitty_hiss_1));
 }

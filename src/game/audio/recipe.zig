@@ -21,6 +21,7 @@ const weapon_boulderhead = @import("recipe/weapon/boulderhead.zig");
 const weapon_reach = @import("recipe/weapon/reach.zig");
 const weapon_glowy = @import("recipe/weapon/glowy.zig");
 const weapon_wellchain = @import("recipe/weapon/wellchain.zig");
+const weapon_kittygun = @import("recipe/weapon/kittygun.zig");
 const mob = @import("recipe/mob.zig");
 const mob_fatigue = @import("recipe/mob/fatigue.zig");
 const weapon_hedgecutter = @import("recipe/weapon/hedgecutter.zig");
@@ -422,6 +423,29 @@ pub const Id = enum {
     reach_ding,
     reach_dang,
     reach_dong,
+    kitty_raise,
+    kitty_bullet,
+    kitty_blast,
+    kitty_slug,
+    kitty_round_hit,
+    kitty_pellet_hit,
+    kitty_slug_hit,
+    kitty_rake,
+    kitty_hiss_1,
+    kitty_hiss_2,
+    kitty_hiss_3,
+    kitty_growl_1,
+    kitty_growl_2,
+    kitty_growl_3,
+    kitty_yowl_1,
+    kitty_yowl_2,
+    kitty_yowl_3,
+    kitty_chirp_1,
+    kitty_chirp_2,
+    kitty_chirp_3,
+    kitty_purr_1,
+    kitty_purr_2,
+    kitty_purr_3,
 };
 
 const families = .{
@@ -454,6 +478,7 @@ const families = .{
     weapon_reach,
     weapon_glowy,
     weapon_wellchain,
+    weapon_kittygun,
     mob_crab,
     world_place,
     mob_tripod,

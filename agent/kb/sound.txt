@@ -111,6 +111,14 @@ character sounds (lessons from the crab, wolf and cyborg passes)
   wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
   (noise share) make vowels, else a throat is a buzz; filter the breath (an unfiltered breath mix
   made a roar as bright as a hiss).
+- a cat (Kittygun 2026-12-16, built from published cat acoustics, no recording studied: the
+  network is locked): meow and yowl f0 ~300-700 hz (a kitten near 2x), formants opening (an "aa")
+  and closing (an "ow") in 20-40 ms pieces; a growl ~120 hz pulse, breath through two formants,
+  soft 0.4 (the dark test); a hiss band passed white noise 2-5 khz, little raw noise (chest 0.12);
+  a purr white noise through 210/620 hz pulsing at 25-28 hz, out then in. Size by voice x1.25 /
+  x1.9 and mouth x1.1 / x1.3, never pitch shifted playback (it moves both alike, +7 st at most).
+- tremolo seams: a piece count that is odd ends a segment on its quiet piece; the next loud start
+  clicks (kitty_purr_2, 1 click): cut whole pulses (recipe/weapon/kittygun.zig voiced).
 - cyborg weapons and charge in the direction of mega man x, x3 and zero (a punchy snes era
   buster), own sounds, never copies.
 

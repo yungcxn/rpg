@@ -799,3 +799,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   like shot may have more smearing. but overall really good"
 2026-12-16 kittygun-smear page (blast plume and embers, pellet streaks, 12 px tracers): "after
   is nice, its decided"
+2026-12-16 kittygun-sounds page (rounds and pounce before | after, the three cats in play, each
+  call alone, the gun alone): "sounds are extremely nice, review done" (all as built)

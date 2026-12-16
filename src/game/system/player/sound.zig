@@ -1,6 +1,7 @@
 //! the player's own body sounds: footfalls, turns, growls, breath (audio/recipe/player.zig)
 
 const std = @import("std");
+const recipe = @import("recipe");
 const fx_particle = @import("../fx/particle.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
@@ -69,9 +70,10 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     if (cue.layer) |layer| scene.put(layer, scale, pan, @intCast(off - low));
 }
 
-pub fn charge_growl(scene: Scene) void {
+/// `growl` over and over while the charge is held, rising: a form's, or the held cat's
+pub fn charge_growl(scene: Scene, voice: ?recipe.Id) void {
     const player = scene.player;
-    const growl = scene.kit().growl orelse return;
+    const growl = voice orelse return;
     if (player.mode != .attack or player.move != .charge) return;
     const held = player.mode_ticks - fight_class.spec(
         player.fighter(),

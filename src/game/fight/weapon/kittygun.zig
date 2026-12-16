@@ -1,4 +1,5 @@
 //! Kittygun, the cat that shoots: bursts, full auto, the shotgun blast, the recoil hop, the pounce
+const recipe = @import("recipe");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -20,8 +21,41 @@ const round_stamina = 2;
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-// shortcut: borrowed sounds until cat-sounds records the cat's own (open.json cat-gun)
-pub const sounds: Sounds = .{ .swing = .cyborg_cannon_1, .hit = .clank };
+// the rounds' reports and strikes are their own (entity/Shots.zig); `hit` is the pounce's rake
+pub const sounds: Sounds = .{ .swing = .kitty_raise, .hit = .kitty_rake };
+
+/// the cat's voice at each level (the black tom, the ginger, the snow kitten): the spit under a
+/// blast, the growl of the charge, the pounce's yowl, the chirp home in the arms, the idle purr
+pub const Calls = struct {
+    hiss: recipe.Id,
+    growl: recipe.Id,
+    yowl: recipe.Id,
+    chirp: recipe.Id,
+    purr: recipe.Id,
+};
+pub const calls = [3]Calls{
+    .{
+        .hiss = .kitty_hiss_1,
+        .growl = .kitty_growl_1,
+        .yowl = .kitty_yowl_1,
+        .chirp = .kitty_chirp_1,
+        .purr = .kitty_purr_1,
+    },
+    .{
+        .hiss = .kitty_hiss_2,
+        .growl = .kitty_growl_2,
+        .yowl = .kitty_yowl_2,
+        .chirp = .kitty_chirp_2,
+        .purr = .kitty_purr_2,
+    },
+    .{
+        .hiss = .kitty_hiss_3,
+        .growl = .kitty_growl_3,
+        .yowl = .kitty_yowl_3,
+        .chirp = .kitty_chirp_3,
+        .purr = .kitty_purr_3,
+    },
+};
 pub const hit_sprays = FxSpray.none;
 
 fn burst(windup: u16, rounds: u8, more_rounds: u8, recover: u16) combat.Spec {

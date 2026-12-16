@@ -1,4 +1,3 @@
-{"at":"2026-12-14 01:39","id":"structure-move","title":"move and rename to the picked tree: imports, build, layers ranks, tools, tests, kb","how":"built in main: Game/ to systems/, its sound to systems/audio, recipes to systems/fx, lantern to systems/world, princess.zig to onlooker.zig; goldens same"}
 {"at":"2026-12-14 01:39","id":"structure-rules","title":"layout rules updated: README layout, kb/design/dev.txt, layers.zig enforces","how":"built in main: layers ranks systems 2, README layout and kb/design/dev.txt name the parts and systems"}
 {"at":"2026-12-14 01:39","id":"src-structure","title":"src structure: clear folder and file names, one category a folder","how":"subs done"}
 {"at":"2026-12-14 01:42","id":"sure-foot","title":"Sure foot perk text (\"no flinch from a half heart hit\") has no code","how":"dropped: no body perk has code, a note on tree-node-effects; nothing to build"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-16 18:23","id":"cat-dummy","title":"the pounce and the pull take the training dummy as prey (blades and rounds hit it)","how":"built in main (Kittygun.Prey: the pull and the pounce take the dummy; 2 tests)"}
 {"at":"2026-12-16 18:59","id":"cat-art-page","title":"rating page: the held cat per level in game, every move; ctl feel run","how":"answered (overall really good; more smear on the shots; next: cat-smear)"}
 {"at":"2026-12-16 19:16","id":"cat-smear","title":"more smear on the shots, most on the shotgun blast (kittygun-moves verdict)","how":"answered (after picked: plume, streaks, long tracers as built; nothing to build)"}
+{"at":"2026-12-16 19:36","id":"cat-sounds","title":"Kittygun sounds per level: burst, auto, shotgun, pounce; listen page","how":"answered (extremely nice, all as built; nothing to build)"}

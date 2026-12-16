@@ -1,5 +1,6 @@
 //! Kittygun in play: the rounds and their pull, the shotgun's pellets, the pounce
 const std = @import("std");
+const recipe = @import("recipe");
 const fight_shot = @import("../fight/shot.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -8,12 +9,14 @@ const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const Context = @import("Context.zig");
 const Player = @import("../../Player.zig");
 const art_player = @import("../../art/player.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
 const overworld = @import("../../overworld.zig");
+const fight_weapon_kittygun = @import("../../fight/weapon/kittygun.zig");
 
 const Kittygun = @This();
 
@@ -30,6 +33,11 @@ const home_speed = 5;
 const leap_reach = 64;
 pub const rakes = 3;
 pub const rake_ticks = 8;
+
+// idle with the cat in the arms: ticks before it purrs, then a purr each cycle on and on, quiet
+const purr_after = 3 * engine_shader_layout.ticks_per_second;
+const purr_cycle = 66;
+const purr_gain = 200;
 
 pub const Leap = enum { home, out, rake, back };
 
@@ -162,6 +170,7 @@ fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
     const way = aim(scene, prey, from + @Vector(2, f32){ 0, EntityShots.specs.get(kind).up });
+    if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
     const cone = std.math.degreesToRadians(cone_degrees[gain]);
@@ -207,8 +216,18 @@ fn turned(way: @Vector(2, f32), radians: f32) @Vector(2, f32) {
     return .{ way[0] * cos - way[1] * sin, way[0] * sin + way[1] * cos };
 }
 
+fn voice(scene: Scene) fight_weapon_kittygun.Calls {
+    return fight_weapon_kittygun.calls[scene.skilltree.blade_gain(.kittygun)];
+}
+
+/// the charge's growl while the cat is held (system/player/sound.zig charge_growl)
+pub fn growl(scene: Scene) ?recipe.Id {
+    return if (scene.player.fighter() == .kittygun) voice(scene).growl else null;
+}
+
 // the nearest prey ahead within the leap's reach; none: the cat leaps out and back
 fn launch(self: *Kittygun, scene: Scene) void {
+    scene.sounds.insert(voice(scene).yowl);
     self.* = .{
         .leap = .out,
         .pos = held_mouth(scene),
@@ -243,10 +262,18 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
         .back => {
             const hand = held_mouth(scene);
             self.pos = engine_vecmath.toward(self.pos, hand, home_speed);
-            if (@reduce(.And, self.pos == hand)) self.* = .{};
+            if (@reduce(.And, self.pos == hand)) {
+                self.* = .{};
+                scene.sounds.insert(voice(scene).chirp);
+            }
         },
     }
     player.niche.cat_out = self.leap != .home;
+    const idle = holding and player.mode == .idle and self.leap == .home;
+    const ticks = player.mode_ticks;
+    if (idle and ticks >= purr_after and (ticks - purr_after) % purr_cycle == 0) {
+        scene.put(voice(scene).purr, purr_gain, 0, 0);
+    }
 }
 
 fn leaping(self: *Kittygun, scene: Scene) void {
@@ -289,7 +316,10 @@ fn raking(self: *Kittygun, scene: Scene) void {
             const sound = fight_hit.sounds_of(.kittygun).hit;
             _ = fight_hit.hit_mob(scene, i, .heavy, damage, spec.poise, from, sound);
         },
-        .dummy => fight_hit.hit_dummy(scene, if (self.pos[0] < from[0]) -1 else 1, damage, .heavy),
+        .dummy => {
+            fight_hit.hit_dummy(scene, if (self.pos[0] < from[0]) -1 else 1, damage, .heavy);
+            scene.play_at(fight_hit.sounds_of(.kittygun).hit, self.pos[0]);
+        },
     }
 }
 

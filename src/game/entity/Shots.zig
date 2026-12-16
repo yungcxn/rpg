@@ -150,8 +150,8 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .glow_z = 10,
     },
     .bullet = .{
-        // shortcut: the plain clank until cat-sounds records the rounds' own (open.json cat-gun)
-        .hit = .clank,
+        .launch = .kitty_bullet,
+        .hit = .kitty_round_hit,
         .speeds = &steady(6, 16),
         .along = 6,
         .across = 3,
@@ -164,7 +164,8 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .glow_z = kitty_up,
     },
     .pellet = .{
-        .hit = .clank,
+        .launch = .kitty_blast,
+        .hit = .kitty_pellet_hit,
         .speeds = &steady(4, 16),
         .along = 4,
         .across = 4,
@@ -177,7 +178,8 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .glow_z = kitty_up,
     },
     .slug = .{
-        .hit = .clank,
+        .launch = .kitty_slug,
+        .hit = .kitty_slug_hit,
         .speeds = &steady(6, 16),
         .along = 6,
         .across = 4,
