@@ -79,3 +79,55 @@ round 5 (2026-12-16, page 2026-12-16-glove-concepts-5; scratch mock5.py, page5.p
   a tiny hand (flattened); the ground hand print hid under the mob as a blob (drawn as palm and
   fingers reaching toward the view). Weak: the squash slap's stretched swing frame is coarse
   (nearest scaling of a pixel sprite); in the game a stretch is its own render.
+- the user: round 5 answered (taste.txt 2026-12-16 glove-concepts-5): close ups on the slaps,
+  the impact frame on the third light, which is a flick (a Wegschnipser), the cut in on the full
+  charge, squash and recoil, the prints in the hand's shape (the shell print was 180 deg off),
+  the stomp's ground: the hand print and the cracks together.
+
+round 6 (2026-12-16, page 2026-12-16-glove-concepts-6; scratch mock6.py, hprint.py, page6.py):
+- the combo: right slap (GLOVE_S 2.0 wind up, 2.0 stretched swing, 2.5 squashed contact, the mob
+  knocked 4 px), over the top to the left slap (mirrored), under the front to the right, the
+  flick (2.0, an impact frame, 10 px knockback), home; the prints blink 2 s, the double clap.
+- prints: drawn, not downscaled (a downscaled glove silhouette loses the finger gaps and reads
+  as a blob): four 1 px fingers with the grass or shell showing between, the palm, the thumb
+  out; seven px wide on the shell's orange (cell x 24 to 36, y 16 to 22); the stomp's print
+  turned 180 (fingers toward the view, as its palm lands); a fingertip mark for the flick.
+- critic: a 3.0 glove on the slap towered over the mob (2.5 with the palm at body height); the
+  prints first stood off the shell like little hands; the 4.5 flattened palm in the cut in read
+  as a disc (the squat slap pose instead); the stomp flew in again after the cut in (it lands as
+  the band shuts now).
+- the user: round 6 answered (taste.txt 2026-12-16 glove-concepts-6): no prints on the body (the
+  liked hand print was the ground's, 180 deg off there), the slaps and the double clap showed
+  the back of the hand, the flick bad.
+
+round 7 (2026-12-16, page 2026-12-16-glove-concepts-7; scratch mock7.py, page7.py):
+- the palm's side checked by render: curled fingers point where the palm faces; ry -90 faces
+  left. The slaps and claps had ry +55..60: palm away from the mob. Now ry -35 (-50 clapped):
+  the palm to the mob and still broad to the view (at -60 the hand goes edge on, a stick).
+- the flick from the thumb side, pointing left, palm down: the middle finger curled under the
+  thumb, the wrist cocked up; then shot straight out, the wrist kicked down (silhouette change
+  0.54); no mirror (it points at the mob by itself).
+- stacks back over the mob (marks, own icon later); the ground print fingers up (as the glove
+  shows them landing), thumb right, scaled with the stomp (1.2, 1.5, 1.85) so the fingers reach
+  past the mob.
+- never again: a palm's side assumed from a twist's sign (render the curl to see it)
+- the user: round 7 answered (taste.txt 2026-12-16 glove-concepts-7): the lights are no real
+  Backpfeife yet; the stomp good, add impact frames; the full count's cut in is the hand falling
+  from above the screen.
+
+round 8 (2026-12-16; scratch mock8.py):
+- the real thing, a Backpfeife: the open hand, fingers together, swung flat from the shoulder;
+  the palm cracks across the cheek and the hand carries on well past the face; the head snaps
+  round in the slap's direction and comes back. For the glove: cocked out on one side, swung
+  across the mob's front at body height, the palm on it mid swing (held), pushed on through
+  it (the mob shoved along), followed through on the far side; the return slap swings back the
+  same way mirrored; the turn round at each end is a small loop (the 8's lobes).
+- built: each slap cocked 34 px out, swung (stretched, 2.0), the palm on the mob's front (2.5,
+  squashed, held 2), pushed through it (the mob shoved 6 px, flashed), through and followed out
+  on the far side; small loops (5 px out, 10 up) turn it round. The stomp: two impact frames
+  after the contact, each held 2. The full count: the glove shoots up off the screen, the shadow
+  grows on the spot for 16 frames, the GLOVE_S 4.5 hand falls from just above the screen in six
+  frames (faster each), impact frames, shake 4.
+- critic: the first loops were too wide (the left one nearly left the frame); the 4.5 library
+  was a stale render (the pose list had changed since): every size renders again after a pose
+  list change; the fall started too high and showed one frame (it starts at the screen's top).

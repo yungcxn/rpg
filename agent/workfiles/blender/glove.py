@@ -97,23 +97,26 @@ LIB = [
     ("slap", hand(root=(50, 0, 0), spread=12)),
     ("slapped", hand(root=(70, 0, 0), spread=12)),
     # a clap's hand leaned in (the other hand mirrors it), then edge on at contact
-    ("clap", hand(root=(0, 55, 20), spread=4)),
-    ("clapped", hand(root=(0, 75, 10), spread=2)),
-    # the flick pointing right: the middle finger held by the thumb, then shot out
-    ("flick_side_load", hand(dict(index=0.3, middle=0.95, ring=0.5, little=0.55),
-                             root=(0, 0, -90), thumb=(40, 0, 20), thumb2=(30, 0, 0))),
-    ("flick_side", hand(dict(index=0.3, ring=0.5, little=0.55), root=(0, 0, -90),
-                        thumb=(10, 0, 5))),
+    ("clap", hand(root=(0, -35, 20), spread=4)),
+    ("clapped", hand(root=(0, -50, 10), spread=3)),
+    # the flick (a Wegschnipser) seen from the thumb side, pointing left at the mob, palm down:
+    # the middle finger curled under the thumb's pad, the wrist cocked up; then the finger shot
+    # straight out at the mob, the wrist kicked down
+    ("flick_side_load", hand(dict(index=0.55, middle=1.0, ring=0.75, little=0.8),
+                             root=(0, -90, 110), thumb=(45, 0, 25), thumb2=(30, 0, 0))),
+    ("flick_side", hand(dict(index=0.55, middle=0.0, ring=0.75, little=0.8),
+                        root=(0, -90, 82), thumb=(5, 0, -10))),
 ]
 # flying: the knife hand (thumb up when pointing left), turned along its heading, 22.5 deg a
 # step counterclockwise from fingers up (fly4 points left, fly12 right)
 LIB += [(f"fly{i}", hand(root=(0, -90, 22.5 * i), spread=3)) for i in range(16)]
 # the slap (palm on the mob's flank, the glove on its right): leaned back, swung in, followed
-# through; the mirror slaps a mob on the right
+# through; the mirror slaps a mob on the right. A negative twist turns the palm left (to the
+# mob; checked by render with curled fingers: the curl points where the palm faces)
 LIB += [
-    ("slap_back", hand(root=(0, 60, -30), spread=2)),
-    ("slap_in", hand(root=(0, 60, 25), spread=2)),
-    ("slap_through", hand(root=(0, 60, 45), spread=2)),
+    ("slap_back", hand(root=(0, -35, -30), spread=4)),
+    ("slap_in", hand(root=(0, -35, 25), spread=4)),
+    ("slap_through", hand(root=(0, -35, 45), spread=4)),
 ]
 # the snap: the middle's pad on the thumb's (a pinch ring, the wrist cocked back), the squeeze
 # (the thumb bent under the pressing middle finger), the in between, the click (the middle
