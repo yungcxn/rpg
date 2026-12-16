@@ -131,3 +131,23 @@ round 8 (2026-12-16; scratch mock8.py):
 - critic: the first loops were too wide (the left one nearly left the frame); the 4.5 library
   was a stale render (the pose list had changed since): every size renders again after a pose
   list change; the fall started too high and showed one frame (it starts at the screen's top).
+- the user: round 8 answered (taste.txt 2026-12-16 glove-concepts-8): impact frames on the double
+  clap, the turns hopped, the full count is the banner with the hand falling in it.
+
+round 9 (2026-12-16, page 2026-12-16-glove-concepts-9; scratch mock9.py, page9.py):
+- turns on the level: four frames out past the end, through, side (edge on), slap_back, at the
+  swing's size (GLOVE_S 2.0 throughout: a size change between frames pops). The double clap: two
+  impact frames at contact, each held 2. The banner: 60 px over the dimmed scene, the 4.5 hand
+  falls in from above its top in four frames (faster each) onto its floor, gold rays, held 3;
+  the band shuts and the stomp has landed.
+- never again: a hop (a rise and fall) between two strikes reads as a jump, not a swing
+- the user: round 9 answered (taste.txt 2026-12-16 glove-concepts-9): the hand should fall from
+  outside the banner.
+
+round 10 (2026-12-16, page 2026-12-16-glove-concepts-10; scratch mock10.py, page10.py): the
+  banner sits low (its top 36 px down), the hand is not cut at it: its bottom edge -6, 7, 27, 56
+  over four frames (faster each), streaks above it, then on the banner's floor, gold rays.
+- the user: round 10 answered (taste.txt 2026-12-16 glove-concepts-10): lengthen the banner's
+  fall and stay, then done. Built: the fall over seven frames (its bottom edge -22, -14, -2, 15,
+  36, 63, 94), 13 on the floor plus 4 held. The concepts are done; the decided design is in
+  kb/design/combat.txt magic; mock10.py holds the timings the build starts from.

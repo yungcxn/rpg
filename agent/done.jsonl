@@ -1,6 +1,3 @@
-{"at":"2026-12-14 02:26","id":"glowy-fire-heard","title":"Glowy: the picked gas flare under swings and throw is not heard in play; trace and fix","how":"answered: louder; built in main (fire gains, test_mix pin); nothing to build"}
-{"at":"2026-12-14 02:29","id":"reach-spin-turns","title":"Shepherd's Reach charged heavy: a faster turn, many more rounds","how":"built in main: 4 rounds of 24 ticks (was 1 of 32), a whoosh a round rising; tests"}
-{"at":"2026-12-14 10:10","id":"glowy-swing-fx","title":"Glowy: swing particles, growing with the level (\"boring without such\")","how":"answered: nice; built in main (glints, flames, embers by level, throw trail); nothing to build"}
 {"at":"2026-12-14 10:10","id":"reach-light-sound","title":"Shepherd's Reach: a lighter version of the heavy hit sound on lights, the whole weapon","how":"answered: nice; built in main (bell tapped on lights, rung on thrusts); nothing to build"}
 {"at":"2026-12-14 10:10","id":"weapon-hotfixes","title":"weapon hotfixes: Glowy fire heard and swing fx, Reach light hit sound","how":"subs done"}
 {"at":"2026-12-14 10:17","id":"style-audit","title":"audit: where enum literals hide the type, steps run together, logic is inlined","how":"built: counts against std and zls, worst files in the notes; next: style-ask"}
@@ -98,3 +95,6 @@
 {"at":"2026-12-16 21:29","id":"glove-concepts-5","title":"round 5: four snaps, four slaps, four stomp waves; the user picks one each, merged","how":"answered (picks merged into one idea; flick not snap; next: glove-concepts-6)"}
 {"at":"2026-12-16 21:47","id":"glove-concepts-6","title":"round 6, the whole idea: slap, slap, flick; the stomp; the charge and its cut in","how":"answered (prints off the body, palms in, the flick redone; next: glove-concepts-7)"}
 {"at":"2026-12-16 21:52","id":"glove-concepts-7","title":"round 7: stacks as marks over the mob, palms on the mob, the flick redone, print turned","how":"answered (Backpfeifen, stomp impact frames, the falling hand; next: glove-concepts-8)"}
+{"at":"2026-12-16 21:56","id":"glove-concepts-8","title":"round 8: Backpfeifen through the mob, stomp impact frames, the hand falling from above","how":"answered (clap impact frames, level turns, the banner with the falling hand; next: glove-concepts-9)"}
+{"at":"2026-12-16 22:00","id":"glove-concepts-9","title":"round 9: impact frames on the double clap, level turns, the banner with the falling hand","how":"answered (the hand falls from outside the banner; next: glove-concepts-10)"}
+{"at":"2026-12-16 22:02","id":"glove-concepts-10","title":"round 10: the full count's hand falls from outside the banner into it","how":"answered (the banner's fall and stay lengthened; concepts done; next: glove-class)"}

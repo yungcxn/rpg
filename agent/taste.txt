@@ -850,3 +850,12 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   is noice, lets have impact frames there aswell. the let go full count little cutscene should
   be like this: the hand comes from over the screen to where you currently land it, fall fast
   for extra drama"
+2026-12-16 glove-concepts-8 page (Backpfeifen, stomp impact frames, the falling hand): "where is
+  the impact frame at the double clap from 3rd stack? and i dont like that the hand inbetween
+  the claps looks like jumping. and the full count CUT SCENE you had as a banner last round that
+  was what i meant from from the sky" (round 9: the banner with the hand falling in it)
+2026-12-16 glove-concepts-9 page (level turns, clap impact frames, the banner): "the hand should
+  fall from outside the banner in charged heavy" (round 10: the hand unclipped, from above the
+  screen into the banner)
+2026-12-16 glove-concepts-10 page (the hand falling into the banner): "you can lengthen the whole
+  fall and stay animation of the banner, then we are done" (concepts done)

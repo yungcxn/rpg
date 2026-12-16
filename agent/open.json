@@ -22,7 +22,7 @@
       "id": "hands-scroll",
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-07 18:49",
       "after": [],
       "notes": [
@@ -101,19 +101,37 @@
         {
           "id": "glove-concepts-8",
           "title": "round 8: Backpfeifen through the mob, stomp impact frames, the hand falling from above",
-          "state": "review",
+          "state": "done",
           "notes": [
             "the user: the lights no real Backpfeife; the stomp good plus impact frames",
             "the full count: the hand falls fast from above the screen (no band)"
-          ],
-          "page": "2026-12-16-glove-concepts-8"
+          ]
+        },
+        {
+          "id": "glove-concepts-9",
+          "title": "round 9: impact frames on the double clap, level turns, the banner with the falling hand",
+          "state": "done",
+          "notes": [
+            "the user: the double clap lacked impact frames, the turns hopped",
+            "the full count is the banner (round 6) with the hand falling in it from the sky"
+          ]
+        },
+        {
+          "id": "glove-concepts-10",
+          "title": "round 10: the full count's hand falls from outside the banner into it",
+          "state": "done",
+          "notes": [
+            "the user: the hand should fall from outside the banner (round 9 cut it at the band)",
+            "the banner sits low: 35 px of dimmed scene above it to fall through"
+          ]
         },
         {
           "id": "glove-class",
           "title": "the class: claps, the clap stack status, the returning heavy clap, heavy, charged",
           "state": "ready",
           "notes": [
-            "Shots or a hand actor per the pick; mana costs as the other scrolls; tests, walks"
+            "the design: kb/design/combat.txt magic (decided 2026-12-16 over ten rounds)",
+            "mockups and timings: agent/scratch/glove/mock10.py, round log glove.txt"
           ]
         },
         {

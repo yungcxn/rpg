@@ -97,74 +97,69 @@ statuses (the user 2026-12-07, q and a; none built yet):
   Kept live (the user 2026-12-09, after asking for pre-baked tinted sheets instead): the swap
   costs no new bits per tint; 8 fit the u3; out of room, free bits then. Annoying has no
   tint (the user 2026-12-09, review): its pip alone, the burst with shake specks.
-- magic: the scrolls get overhauled; a third scroll, hands: a white glove hand doing unimaginable
-  things (the user 2026-12-10: it is a white glove; own shape and moves, no known glove). Its
-  loop (the user 2026-12-13, from the saber page's Postmark idea): claps stack on the enemy, the
-  third stack comes back as a heavy clap on it, with its own sound. Round 1 (the user
-  2026-12-16, page glove-concepts): the glove flies free of the body (no sleeve) within a short
-  range; a full stack plays, about 2 s later, two big gloves popping in either side and clapping
-  the mob; the stomp (the glove rises, grows, slams flat) is the heavy and adds one stack; the
-  finger count (1, 2, 3) is kept as an idea, maybe the charge's loading (over the mob or over
-  the player: open), never an attack and never a stack; a schnipsen joins; puffs that pop the
-  glove in beside the mob for every cast are out. Its sounds extremely well designed. Round 2
-  (the user 2026-12-16, page glove-concepts-2): the heavy is the stomp; the charge: the glove
-  counts 1, 2, 3 over the player's head and the release is a bigger stomp, its damage by the count
-  reached (an early release hits at that count); counting only while the target stays locked in
-  range: a light circle round the targeted enemy (the glove's reach) and leaving it ends the
-  charge. The circle shows on the enemy next to the player whenever the glove is in hand, for
-  every attack (the reach help). The lights go a round 3: the glove drawn turned along its
-  flight, the snap clear as a snap (its own sound, damage and a short hit pause). Round 4 (the
-  user 2026-12-16): the reach ring stays round 3's dotted ring; the stomp's ground wave gets a
-  look of its own; the snap and the slap go four methods each, one picked each and merged. Round 5
-  (the user 2026-12-16, page glove-concepts-5): the lights are a combo without going home: a slap
-  from the mob's right, the glove loops over it, a slap from its left, loops under, then a flick
-  (a "Wegschnipser", not a snap) with a little knockback; the slaps squash and recoil and show as
-  close ups (the glove grows on the hit), the flick gets an impact frame. Each hit leaves a hand
-  print on the mob in the hand's own shape and turn (the stack marks). The fully charged heavy
-  opens a cut in (the scene dims, a band shows the huge glove) before its stomp; the stomp's
-  ground wave is the hand pressed into the ground with cracks running out of it. Round 7 (the
-  user 2026-12-16): the stack marks stay over the mob (no prints on the body); the slaps are
-  Backpfeifen: the open palm swung across the mob's face and on through it; the stomp gets
-  impact frames; the full count's cut in is the huge hand falling fast from above the screen
-  onto the spot. Scrolls
-  (the user 2026-12-09, q and a): burst becomes the fire scroll, spark becomes the thunder scroll
-  (lights: a forked bolt that jumps on to the nearest charged mob; the held heavy marks a spot ahead
-  and lightning strikes it after a beat, wider in rain or storm). Round 2 (the user 2026-12-09,
-  pages fire-scroll and thunder-scroll, q and a): Back To Ashes: the attack key throws two small
-  fireballs at once in a narrow V (each a burn stack), held it charges and lets go the inferno bomb
-  (lobbed steeper, slow at its start and end so it reads heavy, the bomb itself burning in flight);
-  the heavy toggles a fire circle rotating round the player, draining mana while on; no burning
-  nova, no ring. Burn on a mob livelier than tint and embers. A Billion Volt: the strike's column
-  thicker at its top, the screen frozen a moment when it lands; the forks small lightnings moving
-  oddly, not round sprites; all scroll sounds far more exaggerated, the strike a real thunder.
-  Casting (the user's biggest worry): never a pointed weapon; a concept page with three creative
-  casting ideas per scroll first (references: Chrono Trigger Techs, Breath of Fire 2 spell effects,
-  Earthbound). Names (the user 2026-12-09): the fire scroll Back To Ashes, the thunder scroll A
-  Billion Volt; stories the agent's (open): Back To Ashes, the roll a farm read each autumn to burn
-  the stubble back to ashes, read in anger at what stands in the field; A Billion Volt, an old world
-  line worker's warning card, its last line naming what one strike carries. Burn (the user's words:
-  "burns the bar constantly, no frequence its here per frame. level is how fast hp bar gets drained.
-  no spread"; asked which bar: "Hp, with a new hp bar"): hp drains every tick, smooth, the stacks
-  set the speed, and a burning mob shows a thin hp bar that visibly drains; it never spreads. Charge
-  (the user: "the stack to be a charge and hit nearby mobs in a certain frequence with a lightning
-  animation", "reach AND rythm"): a charged mob zaps others with a drawn lightning arc; the stacks
-  set both the rhythm (1, 2, 3 zaps a second) and the reach (32, 48, 64 px); stacks are not spent by
-  zapping; only the zapped mobs take damage. The agent's picks (open to the user's word): max 3
-  stacks, 3 s each, as the others; a zap hits the nearest other mob in reach; burn 1 hp a second a
-  stack and a zap 1 hp (x10 with vitals-scale); weak and immune: kite weak to burn (cloth
-  sail), banger immune (a boiler), crab weak to charge (one metal shell), kite immune (the reel
-  line grounds it).
-  Round 3 (the user 2026-12-09, pages scrolls-2 and cast-concepts): casting is concept a, read aloud
-  (the roll opened at the chest, the paper flaring), the face polished, not the raw render's; the
-  twin fireballs closer together and bouncing along the ground; the bomb's arc lower again; the fire
-  circle a real ring of fire on the ground round the player, not balls round the head; burn on a mob
-  drawn flames on its body over a steady tint, no loose flame particles; the fork an instant forked
-  lightning from the hands to its target, no flying bolt and no trail; the strike charged by the
-  held heavy, the charge setting both how far ahead it lands and how wide it strikes. Round 3
-  accepted (the user 2026-12-09: no new round); then: the strike's ring goes smoothly from the
-  charge's walking out into the closing ring after the release; a charged strike comes down as
-  several bolts on the spot, a little apart in place and time (the user's better idea, over bolts of
-  different widths); the read aloud's hair and the pink spot behind the head fixed in a next round.
+- magic: the scrolls get overhauled; a third scroll, hands: a white glove (the user 2026-12-10:
+  own shape and moves, no known glove; five fingers, a stiff cuff with a red band, empty).
+  Decided over ten concept rounds (the user 2026-12-16, pages glove-concepts 1 to 10; their
+  words in taste.txt, the craft in workfiles/art/rounds/glove.txt):
+  - the glove floats free by the player's shoulder (no sleeve) and darts out within a short
+    reach; a dotted ring round the enemy next to the player shows that reach whenever the glove
+    is in hand, for every attack.
+  - lights, one combo without going home: a Backpfeife from the mob's right (cocked out, swung
+    flat across its front, the palm on it with the glove grown as a close up, held, pushed on
+    through it, the mob shoved along, followed out the far side), a level turn (no hop), the
+    Backpfeife back from its left, a level turn, then a flick (a Wegschnipser: the middle finger
+    curled under the thumb, shot out at the mob) with impact frames and a little knockback.
+    Every hit is a clap stack; the stacks are marks over the mob (an icon of their own later).
+  - a full stack (3): the marks blink faster for about 2 s, then two big gloves pop in either
+    side and clap the mob, palms in, with impact frames.
+  - heavy: the stomp, the glove rising over the mob, growing and slamming palm down, impact
+    frames, one stack; the ground keeps the hand pressed in (fingers away from the view) with
+    cracks running out of it.
+  - charge: the glove counts 1, 2, 3 on its fingers over the player's head, only while the
+    target stays in the reach ring (it lights up; walking out ends the charge); the release
+    stomps by the count reached (damage and size scale; never a stack by itself). At the full
+    count a cut in: the scene dims, a banner opens low, the huge hand falls from above the
+    screen into it (a long fall, faster each frame), slams its floor and stays a beat; the
+    banner shuts and the stomp has landed.
+  - its sounds extremely well designed.
+- fire and thunder scrolls (the user 2026-12-09, q and a): burst becomes the fire scroll, spark
+  becomes the thunder scroll (lights: a forked bolt that jumps on to the nearest charged mob; the
+  held heavy marks a spot ahead and lightning strikes it after a beat, wider in rain or storm).
+  Round 2 (the user 2026-12-09, pages fire-scroll and thunder-scroll, q and a): Back To Ashes: the
+  attack key throws two small fireballs at once in a narrow V (each a burn stack), held it charges
+  and lets go the inferno bomb (lobbed steeper, slow at its start and end so it reads heavy, the
+  bomb itself burning in flight); the heavy toggles a fire circle rotating round the player,
+  draining mana while on; no burning nova, no ring. Burn on a mob livelier than tint and embers. A
+  Billion Volt: the strike's column thicker at its top, the screen frozen a moment when it lands;
+  the forks small lightnings moving oddly, not round sprites; all scroll sounds far more
+  exaggerated, the strike a real thunder. Casting (the user's biggest worry): never a pointed
+  weapon; a concept page with three creative casting ideas per scroll first (references: Chrono
+  Trigger Techs, Breath of Fire 2 spell effects, Earthbound). Names (the user 2026-12-09): the fire
+  scroll Back To Ashes, the thunder scroll A Billion Volt; stories the agent's (open): Back To
+  Ashes, the roll a farm read each autumn to burn the stubble back to ashes, read in anger at what
+  stands in the field; A Billion Volt, an old world line worker's warning card, its last line naming
+  what one strike carries. Burn (the user's words: "burns the bar constantly, no frequence its here
+  per frame. level is how fast hp bar gets drained. no spread"; asked which bar: "Hp, with a new hp
+  bar"): hp drains every tick, smooth, the stacks set the speed, and a burning mob shows a thin hp
+  bar that visibly drains; it never spreads. Charge (the user: "the stack to be a charge and hit
+  nearby mobs in a certain frequence with a lightning animation", "reach AND rythm"): a charged mob
+  zaps others with a drawn lightning arc; the stacks set both the rhythm (1, 2, 3 zaps a second) and
+  the reach (32, 48, 64 px); stacks are not spent by zapping; only the zapped mobs take damage. The
+  agent's picks (open to the user's word): max 3 stacks, 3 s each, as the others; a zap hits the
+  nearest other mob in reach; burn 1 hp a second a stack and a zap 1 hp (x10 with vitals-scale);
+  weak and immune: kite weak to burn (cloth sail), banger immune (a boiler), crab weak to charge
+  (one metal shell), kite immune (the reel line grounds it). Round 3 (the user 2026-12-09, pages
+  scrolls-2 and cast-concepts): casting is concept a, read aloud (the roll opened at the chest, the
+  paper flaring), the face polished, not the raw render's; the twin fireballs closer together and
+  bouncing along the ground; the bomb's arc lower again; the fire circle a real ring of fire on the
+  ground round the player, not balls round the head; burn on a mob drawn flames on its body over a
+  steady tint, no loose flame particles; the fork an instant forked lightning from the hands to its
+  target, no flying bolt and no trail; the strike charged by the held heavy, the charge setting both
+  how far ahead it lands and how wide it strikes. Round 3 accepted (the user 2026-12-09: no new
+  round); then: the strike's ring goes smoothly from the charge's walking out into the closing ring
+  after the release; a charged strike comes down as several bolts on the spot, a little apart in
+  place and time (the user's better idea, over bolts of different widths); the read aloud's hair and
+  the pink spot behind the head fixed in a next round.
 - shots (the user 2026-12-08, q and a): one system for every projectile (systems/fight/Shots.zig),
   the scroll's bolts its first kind; thrown pots stay in Carry and share its target query. A kind
   sets its speed as a curve table (one speed a tick, it ends after the last). Pierce: a count
