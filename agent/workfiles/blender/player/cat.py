@@ -1,8 +1,9 @@
 # Kittygun (kb/design/weapons.txt Kittygun): a real barn cat carried like a rifle, its rump at
 # the chest, the right hand under its belly, the left under its chest, the head forward, the
-# bursts out of its mouth. The looks (size, coat) of the concept page: an adult, a young cat and
-# a kitten (a bigger head on a shorter body, stubby legs), in blue, ginger, black or snow. The
-# drawn heads are pasted at the neck by the raster call (as player/kits.py).
+# bursts out of its mouth. The levels (line c of the concept page): a black tom, a ginger young cat
+# and a snow kitten (a bigger head on a shorter body, stubby legs). Drawn as an overlay (kb/design/
+# weapons.txt Art path): the bodies with the cat hidden, shared by the levels, and each cat alone;
+# mark cat places it per body frame. The drawn heads are pasted at the neck by the sheet spec.
 import importlib.util
 import math
 import os
@@ -24,14 +25,12 @@ SIZES = {
     "young": dict(s=0.85, head=1.05, body=0.9, legs=0.9, ear=1.05),
     "kitten": dict(s=0.7, head=1.25, body=0.78, legs=0.7, ear=1.15),
 }
-COATS = {"blue": "cat_blue", "ginger": "cat_ginger", "black": "cat_black", "snow": "cat_snow"}
-LOOKS = [("adult", "blue"), ("adult", "ginger"), ("adult", "black"), ("young", "blue"),
-         ("kitten", "blue"), ("young", "ginger"), ("kitten", "snow")]
+COATS = {"ginger": "cat_ginger", "black": "cat_black", "snow": "cat_snow"}
+LOOKS = [("adult", "black"), ("young", "ginger"), ("kitten", "snow")]
 
 # where the cat sits at rest (player space, facing -y): its rump against the chest, a bit to
 # the right shoulder's side
-HOLD = os.environ.get("CAT_HOLD", "chest")
-X0, Y0, Z0 = {"chest": (-2.2, -2.2, 7.8), "shoulder": (-3.4, -0.6, 10.2)}[HOLD]
+X0, Y0, Z0 = -2.2, -2.2, 7.8
 
 
 def part(name, bone, shape, size, at, mat, rot=(0, 0, 0), shade=None):
@@ -90,10 +89,11 @@ def build(size, coat):
         for end, y in (("f", chest[1]), ("h", Y0 - 0.6 * s)):
             top = (X0 + 0.9 * sx * s, y, Z0 - 0.6 * s)
             paw = (top[0], y - 0.3 * s, top[2] - lg)
-            part(f"cat_leg_{end}.{side}.{tag}", root, "cylinder",
-                 (0.5 * s, 0.5 * s, lg / 2), ((top[0] + paw[0]) / 2, y - 0.15 * s,
-                                              (top[2] + paw[2]) / 2), mat)
-            part(f"cat_paw_{end}.{side}.{tag}", root, "sphere", (0.55 * s, 0.6 * s, 0.45 * s),
+            leg = f"cat_leg_{end}.{side}.{tag}"
+            BONES.append((leg, root, top, paw))
+            part(leg, leg, "cylinder", (0.5 * s, 0.5 * s, lg / 2),
+                 ((top[0] + paw[0]) / 2, y - 0.15 * s, (top[2] + paw[2]) / 2), mat)
+            part(f"cat_paw_{end}.{side}.{tag}", leg, "sphere", (0.55 * s, 0.6 * s, 0.45 * s),
                  paw, mat)
     for name, a, b in tails:
         mid = tuple((a[i] + b[i]) / 2 for i in range(3))
@@ -116,15 +116,17 @@ pose = P.pose
 HEAD = P.HEAD
 D = dict
 
-# the carry: the arms forward, the right hand low under the belly, the left under the chest
+# the carry: the arms forward, the right hand low under the belly, the left under the chest; the
+# legs stand braced while it fires, and walk, idle and run keep the arms on the cat
+ARMS = D(upperarm_R=(-34, 0, 14), forearm_R=(-60, 0, -24), upperarm_L=(-58, 0, -26),
+         forearm_L=(-56, 0, 30))
 LEGS = D(thigh_L=(-14, 0, 0), shin_L=(10, 0, 0), thigh_R=(10, 0, 0), shin_R=(6, 0, 0))
-# the shoulder hold: the right hand under its belly, the left arm pointing the aim
-AIM = D(LEGS, spine=(4, 0, 0), upperarm_R=(-34, 0, 14), forearm_R=(-60, 0, -24),
-        upperarm_L=(-58, 0, -26), forearm_L=(-56, 0, 30), cape=(4, 0, 0)) if HOLD == "chest" else \
-    D(LEGS, spine=(2, 0, 0), upperarm_R=(-60, 0, 8), forearm_R=(-70, 0, -10),
-      upperarm_L=(-84, 0, -12), forearm_L=(-6, 0, 0), cape=(4, 0, 0))
+AIM = D(ARMS, **LEGS, spine=(4, 0, 0), cape=(4, 0, 0))
 FIRE = dict(AIM, spine=(0, 0, 0), root=("loc", 0, 0.3, 0), cape=(8, 0, 0))
 KICK = dict(AIM, spine=(-4, 0, 0), root=("loc", 0, 0.5, 0), cape=(12, 0, 0))
+# the pounce lets go: both arms flung out ahead, the cat gone from them
+RELEASE = D(LEGS, spine=(10, 0, 0), upperarm_R=(-84, 0, 10), forearm_R=(-14, 0, 0),
+            upperarm_L=(-84, 0, -10), forearm_L=(-14, 0, 0), cape=(10, 0, 0))
 for t in TAGS:
     AIM[f"cat_{t}"] = (0, 0, 0)
     FIRE[f"cat_{t}"] = (-4, 0, 0)
@@ -134,28 +136,66 @@ for t in TAGS:
     for i in (1, 2, 3):
         KICK[f"cat_tail{i}_{t}"] = (0, 0, 16)
         FIRE[f"cat_tail{i}_{t}"] = (0, 0, -8)
+# the pounce, the cat alone: the leap flat and long, head low and the tail streaming back; the
+# rake reared up on the prey, head thrown forward
+LEAP, RAKE = {}, {}
+for t in TAGS:
+    LEAP[f"cat_{t}"] = (-14, 0, 0)
+    LEAP[f"cat_head_{t}"] = (6, 0, 0)
+    RAKE[f"cat_{t}"] = (40, 0, 0)
+    RAKE[f"cat_head_{t}"] = (-30, 0, 0)
+    for i in (1, 2, 3):
+        LEAP[f"cat_tail{i}_{t}"] = (-24, 0, 0)
+        RAKE[f"cat_tail{i}_{t}"] = (-10, 0, 10)
+    for side in ("L", "R"):
+        LEAP[f"cat_leg_f_{side}_{t}"] = (-75, 0, 0)
+        LEAP[f"cat_leg_h_{side}_{t}"] = (70, 0, 0)
+        RAKE[f"cat_leg_f_{side}_{t}"] = (-120 if side == "L" else -95, 0, 0)
+        RAKE[f"cat_leg_h_{side}_{t}"] = (-35, 0, 0)
 
 
-def cat_pose(d):
-    p = pose()
-    for b, *_ in BONES:
-        p.setdefault(b, (0, 0, 0))
+def bone_names(d):
+    out = {}
     for k, v in d.items():
         key = k.replace("_L", ".L").replace("_R", ".R")
         for t in TAGS:
             key = key.replace(f"_{t}", f".{t}")
-        p[key] = v
+        out[key] = v
+    return out
+
+
+def cat_pose(d, base=None):
+    p = dict(base) if base else pose()
+    for b, *_ in BONES:
+        p.setdefault(b, (0, 0, 0))
+    p.update(bone_names(d))
     return p
 
 
 BASE = 62000
-ACTIONS = {"cat_aim": [(BASE, cat_pose(AIM)), (BASE + 4, cat_pose(FIRE)),
-                       (BASE + 8, cat_pose(KICK))]}
-TICKS = [BASE, BASE + 4, BASE + 8, BASE + 4, BASE + 8, BASE + 4, BASE + 8, BASE]
-SHUT = [0, 3, 3, 3, 3, 3, 3, 0]
+CAT_IDLE, CAT_WALK, CAT_RUN = 62100, 62200, 62300
+ACTIONS = {
+    "cat_aim": [(BASE, cat_pose(AIM)), (BASE + 4, cat_pose(FIRE)), (BASE + 8, cat_pose(KICK)),
+                (BASE + 12, cat_pose(RELEASE)), (BASE + 16, cat_pose(dict(AIM, **LEAP))),
+                (BASE + 20, cat_pose(dict(AIM, **RAKE)))],
+    "cat_idle": [(CAT_IDLE + t - P.IDLE, cat_pose(ARMS, p)) for t, p in P.ACTIONS["idle"]],
+    "cat_walk": [(CAT_WALK + t - P.WALK, cat_pose(ARMS, p)) for t, p in P.ACTIONS["walk"]],
+    "cat_run": [(CAT_RUN + t - P.RUN, cat_pose(ARMS, p)) for t, p in P.ACTIONS["run"]],
+}
+BODY = [n for n, *_ in P.PARTS]
+CATS = [n for t in TAGS for n in CAT_PARTS[t]]
+MARKS["cat"] = f"cat.{TAGS[0]}"
 SHOTS = []
-for t in TAGS:
-    others = [n for o in TAGS if o != t for n in CAT_PARTS[o]]
-    hidden = [others + HEAD + ([f"cat_mouth.{t}"] if shut == 0 else []) for shut in SHUT]
-    for facing in ("down", "right", "up"):
-        SHOTS.append((f"cat_{t}_{facing}", "cat_aim", facing, TICKS, hidden))
+for f in ("down", "up", "right", "left"):
+    hide = CATS + HEAD
+    SHOTS.append((f"cat_idle_{f}", "cat_idle", f, [CAT_IDLE, CAT_IDLE + 40], hide))
+    SHOTS.append((f"cat_walk_{f}", "cat_walk", f, [CAT_WALK + 8 * i for i in range(6)], hide))
+    SHOTS.append((f"cat_run_{f}", "cat_run", f, [CAT_RUN + P.run_frame * i for i in range(6)],
+                  hide))
+    SHOTS.append((f"cat_aim_{f}", "cat_aim", f, [BASE, BASE + 4, BASE + 8, BASE + 12], hide))
+    # each cat alone: aim (mouth shut), fire, kick, the leap and the rake (mouth open)
+    for t in TAGS:
+        others = [n for n in CATS if not n.endswith(t)]
+        shut = BODY + others + [f"cat_mouth.{t}"]
+        SHOTS.append((f"cat_{t}_{f}", "cat_aim", f, [BASE + 4 * i for i in (0, 1, 2, 4, 5)],
+                      [shut] + [BODY + others] * 4))

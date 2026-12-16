@@ -23,7 +23,7 @@
       "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-16 15:55",
+      "at": "2026-12-16 15:42",
       "after": [],
       "notes": [
         "q and a 2026-12-15 in kb/design/weapons.txt Kittygun",
@@ -64,20 +64,47 @@
         {
           "id": "cat-twig-build",
           "title": "the yarn twig baked: drop KITTY_LOOK (keep b), bake menu.png, ctl shot, golden",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "tree_menu.py kittygun_twig keeps look b only; spots already written",
-            "check the yarn clears both buds in a ctl shot of the tree menu; rebless skilltree_menu"
+            "yarn hung at 0.88 of the twig, its end shortened: clears both buds and leaves",
+            "menu.png baked, goldens reblessed (captures carry the menu atlas hash)",
+            "gate full running"
           ]
         },
         {
-          "id": "cat-art",
-          "title": "the cat in the atlas per facing and level; muzzle flash, hits, pounce frames",
+          "id": "cat-art-model",
+          "title": "cat.py split: bodies with the cat hidden (idle walk run aim fire kick), cats alone",
+          "state": "done",
+          "notes": [
+            "built: bodies cat_idle/walk/run/aim, cats cat_<tag>_<facing> (5 frames), mark cat",
+            "round log round 2; rasters need wide 3",
+            "rake frame and kitten alone weak: the page decides"
+          ]
+        },
+        {
+          "id": "cat-art-sheet",
+          "title": "free space, spec art/player/cat.txt, rasterize; strips and the cat anchor per frame",
           "state": "ready",
           "notes": [
-            "line c picked: 1 black tom, 2 ginger young, 3 snow kitten; chest carry kept",
-            "own motions for bursts, auto, blast, hop, pounce (now .shoot); tracer cells; cat in flight",
-            "then a ctl feel run (burst rhythm, ranges, pounce) with it all visible"
+            "anchor offsets from the export's marks (cat root per body frame)",
+            "px kinks, film, grade"
+          ]
+        },
+        {
+          "id": "cat-art-wire",
+          "title": "poses off .shoot, walk/idle/run cat bodies, view/fight/kittygun.zig hand and flight",
+          "state": "ready",
+          "notes": [
+            "muzzle flash, tracer cells, round hits; the cat flies at Kittygun.pos, rakes",
+            "ends the art half of the debt line Kittygun borrows"
+          ]
+        },
+        {
+          "id": "cat-art-page",
+          "title": "rating page: the held cat per level in game, every move; ctl feel run",
+          "state": "ready",
+          "notes": [
+            "burst rhythm, ranges, pounce checked by the session in ctl runs first"
           ]
         },
         {

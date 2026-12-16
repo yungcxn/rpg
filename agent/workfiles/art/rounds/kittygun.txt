@@ -12,3 +12,14 @@ round 1 (2026-12-15, concept, page 2026-12-15-kittygun):
   hides the cat behind the cape (top down rule), only the flash shows.
 - kept list: (none yet)
 - never again: a held prop at hip height on the chibi body (read as a lump, round 1 try 1)
+
+round 2 (2026-12-16, cat-art-model, overlay path kb/design/weapons.txt Art path):
+- cat.py keeps line c only (adult black, young ginger, kitten snow), CAT_HOLD gone. Body shots
+  cat_idle, cat_walk, cat_run (rig's idle, walk, run with ARMS on the cat), cat_aim (aim, fire,
+  kick, release) hide every cat; cat_<tag>_<facing> hide the body: aim (mouth shut), fire, kick,
+  leap, rake. Leg bones (cat_leg_f/h.L/R.<tag>) pose the leap and the rake. mark cat (the root)
+  anchors a cat on a body frame. Rasters need wide 3 (the cat passes the 16 px cell).
+- export 4 s; scratch agent/scratch/cat/art/ (cat.tri, v_*.png).
+- critic: held cats as the concept (accepted at 1x); alone at 5x the kitten is a capsule (stubby
+  legs), the black tom's leap reads (legs out fore and aft), the rake reads as an S, weak: the
+  rating page decides, a fix then is one small change on that frame.

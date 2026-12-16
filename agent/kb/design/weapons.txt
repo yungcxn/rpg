@@ -312,6 +312,9 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   Tree twig (page kittygun-twig 2026-12-16, the user: "ball of red yarn"): an upright twig by
   the trunk right of the Hedgecutter's, a ball of red yarn hung on its thread on the trunk side,
   a loose end (over a collar bell and the tom hanging by his paws).
+  Art path (2026-12-16, the user: "such ideas are on you. you try out whats best, then i
+  rate"): the cat an overlay sprite per level and facing at the chest over shared bodies
+  (carry frames at walk and idle, one set of aim bodies), a grip cell over it; rated on a page.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (run_hop), so running into one never hurts.

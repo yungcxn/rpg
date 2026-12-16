@@ -949,67 +949,28 @@ def dreck_twig(name, main, Lm):
     blob(f"{name}_drop", add(drop, (0, 0, -0.6)), 1.0, "rust", squash=(1, 1, 1.35))
 
 
-# Kittygun's twig (round 1 options, KITTY_LOOK a b c), each hung on the trunk side in the open
-# sky: a the black tom's red collar slipped over the twig, its brass bell hanging; b a ball of red
-# yarn on its thread, a loose end; c the black tom hanging from the twig by his front paws
+# Kittygun's twig: a ball of red yarn on its thread hung on the trunk side in the open sky, its
+# loose end trailing (picked 2026-12-16, kb/design/weapons.txt)
 def kittygun_twig(name, main, Lm):
-    look = os.environ.get("KITTY_LOOK", "a")
-    q, tt = at_s(main, Lm * 0.8)
-    r = 6.5 - 5.6 * 0.8
+    hang = 0.88
+    q, _ = at_s(main, Lm * hang)
+    r = 6.5 - 5.6 * hang
     side = (1.0, 0.0, 0.0)
-    if look == "a":
-        n = norm(cross(tt, (0, 1, 0)))
-        ring = [add(q, add(mul(n, (r + 0.5) * math.cos(a)), (0, (r + 0.5) * math.sin(a), 0)))
-                for a in [math.radians(d) for d in range(0, 361, 30)]]
-        tube(f"{name}_collar", ring, 1.0, 1.0, "paint_red", bark=0, seed=110)
-        tab = add(q, mul(side, r + 1.0))
-        top = add(tab, (1.8, 0, -3.0))
-        rod(f"{name}_tab", tab, top, 0.6, "paint_red")
-        dome = add(top, (0, 0, -2.4))
-        blob(f"{name}_dome", dome, 2.6, "brass", squash=(1, 1, 1.0))
-        rod(f"{name}_rim", add(dome, (0, 0, -1.6)), add(dome, (0, 0, -2.6)), 3.4, "brass")
-        rod(f"{name}_slot", add(dome, (-2.0, -3.4, -2.1)), add(dome, (2.0, -3.4, -2.1)), 0.55,
-            "iron")
-        blob(f"{name}_clapper", add(dome, (0, -1.6, -3.6)), 0.9, "iron", squash=(1, 1, 1))
-    elif look == "b":
-        top = add(q, mul(side, r - 0.5))
-        ball = add(top, (4.2, 0, -9.0))
-        tube(f"{name}_thread", [top, add(top, (2.2, -0.3, -2.4)), add(ball, (0.2, 0, 3.8))],
-             0.5, 0.45, "paint_red", bark=0, seed=111)
-        blob(f"{name}_ball", ball, 4.2, "paint_red", squash=(1, 1, 1))
-        for k, (tilt, d) in enumerate(((25, -4.0), (-35, -3.9), (80, -3.6))):
-            a = math.radians(tilt)
-            way = (math.cos(a), 0, math.sin(a))
-            arc = [add(ball, add(mul(way, 4.1 * math.sin(t)), (0, d * math.cos(t) - 0.4,
-                                                                 0.6 * math.cos(t))))
-                   for t in [math.radians(x) for x in range(-70, 71, 20)]]
-            tube(f"{name}_wrap{k}", arc, 0.45, 0.45, "kite_ribbon", bark=0, seed=112 + k)
-        low = add(ball, (1.0, 0, -4.0))
-        tube(f"{name}_end", [low, add(low, (1.6, -0.4, -2.4)), add(low, (0.4, -0.4, -5.0)),
-                             add(low, (1.8, -0.4, -6.6))], 0.5, 0.45, "paint_red", bark=0,
-             seed=115)
-    else:
-        grip = add(q, add(mul(side, r + 0.4), (0, -1.0, 0)))
-        head = add(grip, (3.2, -1.0, -1.0))
-        for k, dz in enumerate((0.9, -0.9)):
-            paw = add(grip, (-0.6, -1.4, 1.2 + dz))
-            rod(f"{name}_leg{k}", paw, add(head, (-0.6, 0, -2.0 + dz)), 1.0, "cat_black")
-            blob(f"{name}_paw{k}", paw, 1.1, "cat_black", squash=(1, 1, 1))
-        blob(f"{name}_head", head, 2.8, "cat_black", squash=(1, 1, 0.9))
-        for k, dx in enumerate((-1.5, 1.5)):
-            base = add(head, (dx, 0, 2.0))
-            cone(f"{name}_ear{k}", base, add(base, (dx * 0.5, 0, 2.6)), 1.2, "cat_black")
-        for k, dx in enumerate((-1.1, 1.1)):
-            blob(f"{name}_eye{k}", add(head, (dx, -2.5, 0.3)), 0.55, "cat_eye", squash=(1, 1, 1))
-        body = add(head, (0.4, 0, -6.4))
-        blob(f"{name}_body", body, 3.4, "cat_black", squash=(0.95, 0.9, 1.6))
-        for k, dx in enumerate((-1.4, 1.4)):
-            rod(f"{name}_hind{k}", add(body, (dx, 0, -3.6)), add(body, (dx * 1.3, -0.4, -7.2)),
-                1.0, "cat_black")
-        root = add(body, (1.6, 0.6, -4.4))
-        tube(f"{name}_tail", [root, add(root, (2.6, 0, -2.4)), add(root, (2.2, 0, -6.2)),
-                              add(root, (3.8, 0, -8.6))], 1.1, 0.8, "cat_black", bark=0,
-             seed=116)
+    top = add(q, mul(side, r - 0.5))
+    ball = add(top, (4.2, 0, -9.0))
+    tube(f"{name}_thread", [top, add(top, (2.2, -0.3, -2.4)), add(ball, (0.2, 0, 3.8))],
+         0.5, 0.45, "paint_red", bark=0, seed=111)
+    blob(f"{name}_ball", ball, 4.2, "paint_red", squash=(1, 1, 1))
+    for k, (tilt, d) in enumerate(((25, -4.0), (-35, -3.9), (80, -3.6))):
+        a = math.radians(tilt)
+        way = (math.cos(a), 0, math.sin(a))
+        arc = [add(ball, add(mul(way, 4.1 * math.sin(t)), (0, d * math.cos(t) - 0.4,
+                                                             0.6 * math.cos(t))))
+               for t in [math.radians(x) for x in range(-70, 71, 20)]]
+        tube(f"{name}_wrap{k}", arc, 0.45, 0.45, "kite_ribbon", bark=0, seed=112 + k)
+    low = add(ball, (1.0, 0, -4.0))
+    tube(f"{name}_end", [low, add(low, (1.2, -0.4, -1.6)), add(low, (0.5, -0.4, -3.0)),
+                         add(low, (1.6, -0.4, -4.0))], 0.5, 0.45, "paint_red", bark=0, seed=115)
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):
