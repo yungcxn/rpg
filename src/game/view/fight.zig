@@ -21,6 +21,7 @@ const files = std.EnumArray(fight_combat.Weapon, type).init(.{
     .shears = fight_plain,
     .boulderhead = @import("fight/boulderhead.zig"),
     .wellchain = @import("fight/wellchain.zig"),
+    .kittygun = fight_plain,
     .thunder = @import("fight/thunder.zig"),
     .fire = @import("fight/fire.zig"),
     .claws = fight_plain,

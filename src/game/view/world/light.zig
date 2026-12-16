@@ -35,6 +35,9 @@ const shot_lights = std.EnumArray(EntityShots.Kind, ShotLight).init(.{
     .fire_ball = .{ .radius = 16, .color = 0xff9038 },
     // its lamp flies with it (the lamp's light, below)
     .glowy = .{ .radius = 0, .color = 0 },
+    .bullet = .{ .radius = 0, .color = 0 },
+    .pellet = .{ .radius = 0, .color = 0 },
+    .slug = .{ .radius = 0, .color = 0 },
 });
 
 const glowy_light_radius = 44;

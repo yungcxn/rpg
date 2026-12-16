@@ -41,6 +41,8 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
+        // shortcut: Kittygun's rounds show only their spark trail until cat-art draws tracers
+        if (frames.len == 0) continue;
         const spec = EntityShots.specs.get(shots.kind[i]);
         const age = shots.age[i];
         const life = spec.speeds.len;
@@ -185,6 +187,9 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
     .inferno = &art_fx.inferno,
     .fire_ball = &art_fx.fire_ball,
     .glowy = &.{},
+    .bullet = &.{},
+    .pellet = &.{},
+    .slug = &.{},
 });
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {

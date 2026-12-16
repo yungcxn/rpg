@@ -18,6 +18,7 @@ pub const Weapon = enum(u8) {
     shears,
     boulderhead,
     wellchain,
+    kittygun,
     thunder,
     fire,
     claws,
@@ -72,7 +73,8 @@ pub const Move = enum(u8) {
     riposte,
     parry,
     howl,
-    // Dreck's: held light after the chain keeps stabbing; the stuck heavy's second press rips
+    // Dreck's: held light after the chain keeps stabbing (Kittygun's: keeps firing, full auto);
+    // the stuck heavy's second press rips
     flurry,
     rip,
     // Well Chain's: held light after the chain whirls on; a landed cast reels a small thing
@@ -257,6 +259,12 @@ pub const Niche = struct {
     whirls: u8 = 0,
     // px each turn a level adds to a whirl carries the body further (`whirled`)
     turn_px: f32 = 0,
+    // Kittygun's: the rounds the move fires over its active part, one each `round_ticks`, and
+    // the rounds each level adds (`volleyed`)
+    rounds: u8 = 0,
+    more_rounds: u8 = 0,
+    // the move the chain goes on into at the top level instead (Kittygun's heavy round)
+    extends: ?Move = null,
 };
 
 pub const Spec = struct {
@@ -464,6 +472,47 @@ test "a whirl a level longer: a turn more at the same pace, carried a turn's px 
         }
         try std.testing.expectEqual(@as(u32, longer.niche.whirls), turns);
     }
+}
+
+pub const round_ticks = 3;
+
+/// a volley `gain` levels up: its rounds more and its active part longer at the same pace; at the
+/// top level its chain goes on into `Niche.extends`
+pub fn volleyed(volley: Spec, gain: u2) Spec {
+    const more: u16 = @as(u16, volley.niche.more_rounds) * gain;
+    const added = more * round_ticks;
+    var out = volley;
+    out.niche.rounds += @intCast(more);
+    out.active += added;
+    out.cancel_from +|= if (volley.cancel_from == never) 0 else added;
+    out.cancel_hit +|= if (volley.cancel_hit == never) 0 else added;
+    out.chain_from +|= if (volley.chain_from == never) 0 else added;
+    if (gain == 2) if (volley.niche.extends) |top| {
+        out.chain = top;
+    };
+    return out;
+}
+
+test "a volley a level up: its rounds at the same pace, the top level's chain extended" {
+    const burst: Spec = .{
+        .windup = 4,
+        .active = 9,
+        .recover = 8,
+        .motion = .shoot,
+        .chain = .light1,
+        .chain_from = 15,
+        .cancel_from = 16,
+        .niche = .{ .rounds = 3, .more_rounds = 2, .extends = .finisher },
+    };
+    try std.testing.expectEqual(burst, volleyed(burst, 0));
+    const second = volleyed(burst, 1);
+    try std.testing.expectEqual(@as(u8, 5), second.niche.rounds);
+    try std.testing.expectEqual(burst.active + 2 * round_ticks, second.active);
+    try std.testing.expectEqual(burst.chain_from + 2 * round_ticks, second.chain_from);
+    try std.testing.expectEqual(@as(?Move, .light1), second.chain);
+    const top = volleyed(burst, 2);
+    try std.testing.expectEqual(@as(u8, 7), top.niche.rounds);
+    try std.testing.expectEqual(@as(?Move, .finisher), top.chain);
 }
 
 /// `damage` a blade `gain` levels over its first deals: +10% of it a level, rounded

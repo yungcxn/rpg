@@ -293,7 +293,7 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   walking slowly, heavy the shotgun blast (short wide cone, knockback); the charged heavy is the
   pounce: the cat leaps from the arms onto the target, claws it and springs back (picked over
   a hairball grenade and a piercing slug). Q and a 2026-12-15 (moves; all four the
-  recommended picks, a confirm pends): lights burst, burst, then a 5 round long burst as the
+  recommended picks, confirmed 2026-12-16): lights burst, burst, then a 5 round long burst as the
   finisher; heavy2 the recoil hop (a second blast whose kick hops the player back about a tile);
   shots go along the facing, a machine within about 30 degrees of it pulls the shot onto it;
   the pounce leaps at the nearest machine ahead (up to 4 tiles), rakes it 3 times (stagger) and
@@ -302,6 +302,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   (player/cat.py), levels line c, coat and size together: 1 a black tom, 2 a ginger young cat,
   3 a snow kitten. Sounds (the user): perfect, the cat's as realistic as possible (hiss, yowl,
   growl, purr from real cat recordings studied, kb/sound.txt), not chip stand-ins.
+  Levels (q and a 2026-12-16): 2 longer bursts (lights 4 rounds, the long burst 7) and a wider
+  pull (45 degrees; the shotgun cone tightens, reaching a tile further); 3 scales both (5 and 9
+  rounds, 60 degrees, the cone tighter still) and extends the combo (the user: "a quick no
+  cooldowned heavy hit"): a 4th light after the long burst, one heavy round (heavy damage and
+  poise, a kick) with almost no recovery, rolling straight back into the first burst (the
+  agent's reading). Not picked: pounce chains, ricochet, purr streak, marked prey, hiss rounds,
+  ninth life, a piercing slug, a hairball, a fan.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (run_hop), so running into one never hurts.

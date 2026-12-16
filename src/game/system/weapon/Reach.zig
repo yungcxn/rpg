@@ -185,13 +185,9 @@ pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
         self.rake(scene, player.mode_ticks - spec.windup + 1);
     }
 
-    const hop = spec.hopped(player.mode_ticks) orelse return;
+    const hop = player.hop_back(spec, scene.solid) orelse return;
     if (hop == 0) scene.sounds.insert(.reach_hop);
     if (hop + 1 == fight_combat.back_hop_ticks) land(scene);
-    // a leap's even pace through the air under the lift's arc (Player.hop_lift)
-    const stride = spec.niche.back_hop / fight_combat.back_hop_ticks;
-    const ahead = player.dir.ahead();
-    player.move_by(.{ -ahead[0] * stride, -ahead[1] * stride }, scene.solid);
 }
 
 // a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches

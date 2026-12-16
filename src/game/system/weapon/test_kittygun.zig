@@ -1,0 +1,133 @@
+//! tests: Kittygun: the bursts and their pull, full auto, the blasts, the recoil hop, the pounce
+
+const std = @import("std");
+const Game = @import("../../Game.zig");
+const Kittygun = @import("Kittygun.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fight_class = @import("../../fight/class.zig");
+const test_util = @import("../test_util.zig");
+
+const t = std.testing;
+
+fn kitty_game(dx: f32) Game {
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, dx);
+    game.mobs.hp[0] = 1000;
+    game.player.weapon = .kittygun;
+    return game;
+}
+
+fn run(game: *Game, ticks: usize) void {
+    for (0..ticks) |_| game.step(.empty);
+}
+
+fn taken(game: *const Game) u16 {
+    return 1000 - game.mobs.hp[0];
+}
+
+test "kittygun: a light fires its burst's rounds, each striking for the move's damage" {
+    var game = kitty_game(40);
+    game.step(test_util.press(.attack));
+    run(&game, 40);
+    const light = fight_class.spec(.kittygun, .light1);
+    try t.expectEqual(light.niche.rounds * light.damage, taken(&game));
+}
+
+test "kittygun: a mob within the pull's angle draws the round, one past it is missed" {
+    for ([_]f32{ 12, 40 }, [_]bool{ true, false }) |off, struck| {
+        var game = kitty_game(48);
+        game.mobs.pos[0][1] += off;
+        game.step(test_util.press(.attack));
+        run(&game, 40);
+        try t.expectEqual(struck, taken(&game) > 0);
+    }
+}
+
+test "kittygun: the light held after the burst fires on, walking slowly with the stick" {
+    var game = kitty_game(200);
+    var held = test_util.press(.attack);
+    game.step(held);
+    while (game.player.move != .flurry) game.step(held);
+    const from = game.player.feet_middle();
+    held.insert(.down);
+    var shots: u32 = 0;
+    for (0..30) |_| {
+        const before = game.shots.n;
+        game.step(held);
+        shots += @intFromBool(game.shots.n > before);
+    }
+    try t.expectEqual(fight_combat.Move.flurry, game.player.move);
+    try t.expect(shots >= 3);
+    const walked = game.player.feet_middle()[1] - from[1];
+    try t.expect(walked > 4 and walked < 30 * fight_class.spec(.kittygun, .flurry).niche.walk + 1);
+}
+
+test "kittygun: the heavy blasts its pellets at once in a cone" {
+    var game = kitty_game(200);
+    game.step(test_util.press(.heavy));
+    while (game.shots.n == 0) game.step(.empty);
+    try t.expectEqual(@as(u8, Kittygun.pellets), game.shots.n);
+    const first = game.shots.dir[0];
+    const last = game.shots.dir[Kittygun.pellets - 1];
+    try t.expect(first[1] * last[1] < 0);
+    for (game.shots.kind[0..game.shots.n]) |kind| try t.expectEqual(.pellet, kind);
+}
+
+test "kittygun: the second heavy's kick hops the player back" {
+    var game = kitty_game(200);
+    game.step(test_util.press(.heavy));
+    while (game.player.mode_ticks < game.player.spec().chain_from) game.step(.empty);
+    game.step(test_util.press(.heavy));
+    try t.expectEqual(fight_combat.Move.heavy2, game.player.move);
+    const from = game.player.feet_middle()[0];
+    while (game.player.mode == .attack) game.step(.empty);
+    const back = fight_class.spec(.kittygun, .heavy2).niche.back_hop;
+    try t.expectApproxEqAbs(from - back, game.player.feet_middle()[0], 2);
+}
+
+test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the arms stay bare" {
+    var game = kitty_game(48);
+    const held = test_util.press(.heavy);
+    for (0..fight_combat.charge_full + 2) |_| game.step(held);
+    while (game.runs.kittygun.leap == .home) game.step(.empty);
+    try t.expectEqual(@as(?u8, 0), game.runs.kittygun.mob);
+    while (game.player.mode == .attack) game.step(.empty);
+    game.step(test_util.press(.attack));
+    try t.expect(game.player.mode != .attack);
+    while (game.runs.kittygun.leap != .home) game.step(.empty);
+    const rake = fight_class.spec(.kittygun, .charged).damage;
+    try t.expectEqual(Kittygun.rakes * rake, taken(&game));
+}
+
+test "kittygun: a pounce with nothing ahead leaps out and comes home" {
+    var game = kitty_game(-48);
+    const held = test_util.press(.heavy);
+    for (0..fight_combat.charge_full + 2) |_| game.step(held);
+    while (game.runs.kittygun.leap == .home) game.step(.empty);
+    try t.expectEqual(@as(?u8, null), game.runs.kittygun.mob);
+    for (0..120) |_| game.step(.empty);
+    try t.expectEqual(Kittygun.Leap.home, game.runs.kittygun.leap);
+    try t.expectEqual(@as(u16, 0), taken(&game));
+}
+
+test "kittygun: a burst a level up fires more rounds over a longer active part" {
+    const light = fight_class.spec(.kittygun, .light1);
+    const top = fight_combat.volleyed(light, 2);
+    try t.expectEqual(light.niche.rounds + 2 * light.niche.more_rounds, top.niche.rounds);
+    const long = fight_class.spec(.kittygun, .light3);
+    try t.expectEqual(@as(?fight_combat.Move, .light1), fight_combat.volleyed(long, 1).chain);
+    try t.expectEqual(@as(?fight_combat.Move, .finisher), fight_combat.volleyed(long, 2).chain);
+    const heavy_round = fight_class.spec(.kittygun, .finisher);
+    try t.expectEqual(@as(?fight_combat.Move, .light1), heavy_round.chain);
+}
+
+test "kittygun: with the cat out another class in hand still fights" {
+    var game = kitty_game(48);
+    const held = test_util.press(.heavy);
+    for (0..fight_combat.charge_full + 2) |_| game.step(held);
+    while (game.runs.kittygun.leap == .home) game.step(.empty);
+    while (game.player.mode == .attack) game.step(.empty);
+    game.player.weapon = .hedgecutter;
+    game.step(test_util.press(.attack));
+    try t.expectEqual(.attack, game.player.mode);
+}

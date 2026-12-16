@@ -70,6 +70,8 @@ pub const weapon_sign = .{
     .shears = sign_at(110),
     .boulderhead = sign_at(113),
     .wellchain = sign_at(116),
+    // shortcut: clear cells until cat-wire draws its sign (open.json cat-gun)
+    .kittygun = sign_at(119),
     .thunder = sign_at(92),
     .fire = sign_at(95),
 };

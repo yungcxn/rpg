@@ -413,6 +413,7 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     }
     if (self.carry.held != null) input.press = .none;
     input.press = self.runs.glowy.bare(self.make_scene(), input.press);
+    input.press = self.runs.kittygun.bare(self.player.fighter(), input.press);
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina <= 0;
@@ -785,6 +786,7 @@ test {
     _ = @import("system/weapon/test_knock.zig");
     _ = @import("system/weapon/test_reach.zig");
     _ = @import("system/weapon/test_wellchain.zig");
+    _ = @import("system/weapon/test_kittygun.zig");
     _ = @import("system/weapon/test_dreck.zig");
     _ = @import("system/weapon/test_fallow.zig");
     _ = @import("system/weapon/test_moon.zig");

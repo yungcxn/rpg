@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-15 23:32",
-      "secs": 106.079583546,
+      "at": "2026-12-16 14:20",
+      "secs": 113.802742278,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-15 23:26",
-      "secs": 26.011,
+      "at": "2026-12-16 14:13",
+      "secs": 25.198,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -162,6 +162,11 @@
       "secs": 61.211228513,
       "budget": 30,
       "cmd": "/home/can/.elan/bin/lake -d proofs",
+      "note": ""
+    },
+    {
+      "at": "2026-12-16 14:20",
+      "what": "shortcut: Kittygun borrows: its moves show the cyborg's .shoot pose and no blade art, its rounds only a spark trail (view/fight/effect.zig), the cat out of the arms is not drawn, its bag sign cells are clear (art/hud.zig), its sounds are the cannon's and the clank (fight/weapon/kittygun.zig, entity/Shots.zig); cat-art, cat-sounds and cat-wire end them (open.json cat-gun)",
       "note": ""
     }
   ]

@@ -114,25 +114,28 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
     try t.expect(downs == 1 and !game.mobs.alive(0));
 }
 
-test "a mob the riposte leaves alive stays staggered past the riposte's end" {
+test "a mob the riposte leaves alive stays staggered past the riposte's end, Kittygun's blast too" {
     const t = std.testing;
-    var game = Game.init_plain();
-    test_util.until_lunge(&game);
-    game.mobs.hp[0] = 600;
-    game.step(test_util.press(.parry));
-    while (!game.mobs.open(0)) game.step(.empty);
-    for (0..hit.hit_stop_ticks + 3) |_| game.step(.empty);
-    game.step(test_util.press(.attack));
-    try t.expectEqual(fight_combat.Move.riposte, game.player.move);
-    while (game.player.mode == .attack) {
+    for ([_]fight_combat.Weapon{ .hedgecutter, .kittygun }) |weapon| {
+        var game = Game.init_plain();
+        game.player.weapon = weapon;
+        test_util.until_lunge(&game);
+        game.mobs.hp[0] = 600;
+        game.step(test_util.press(.parry));
+        while (!game.mobs.open(0)) game.step(.empty);
+        for (0..hit.hit_stop_ticks + 3) |_| game.step(.empty);
+        game.step(test_util.press(.attack));
+        try t.expectEqual(fight_combat.Move.riposte, game.player.move);
+        while (game.player.mode == .attack) {
+            game.step(.empty);
+            try t.expect(game.mobs.state[0] != .windup and game.mobs.state[0] != .lunge);
+        }
+        try t.expect(game.mobs.alive(0) and game.mobs.hp[0] < 600);
+        for (0..fight_combat.riposte_lead - 1) |_| game.step(.empty);
+        try t.expectEqual(entity_mob.State.stagger, game.mobs.state[0]);
         game.step(.empty);
-        try t.expect(game.mobs.state[0] != .windup and game.mobs.state[0] != .lunge);
+        try t.expect(game.mobs.state[0] != .stagger);
     }
-    try t.expect(game.mobs.alive(0) and game.mobs.hp[0] < 600);
-    for (0..fight_combat.riposte_lead - 1) |_| game.step(.empty);
-    try t.expectEqual(entity_mob.State.stagger, game.mobs.state[0]);
-    game.step(.empty);
-    try t.expect(game.mobs.state[0] != .stagger);
 }
 
 test "a parried lunge costs nothing and leaves the mob open; the riposte puts it down" {

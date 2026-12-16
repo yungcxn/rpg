@@ -32,6 +32,11 @@ pub const Kind = enum(u8) {
     fire_ball,
     // Glowy's boomerang throw (its charged heavy, kb/design/weapons.txt): out, a rest, home
     glowy,
+    // Kittygun's: a burst's round, a shotgun pellet (its level reaches further: skip), level 3's
+    // heavy round
+    bullet,
+    pellet,
+    slug,
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
@@ -63,6 +68,8 @@ pub const Spec = struct {
     home: []const f32 = &.{},
     hang: u8 = 0,
     weight: fight_combat.Weight = .light,
+    // px a struck mob is driven on along the flight (Kittygun's blast and heavy round)
+    shove: f32 = 0,
     launch: ?recipe.Id = null,
     hit: ?recipe.Id = null,
     trail: fx_particle_kind.Id,
@@ -137,6 +144,44 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .weight = .heavy,
         .hit = .sizzle_hit,
         .trail = .glint,
+        .shards = .spark,
+        .glow_z = 10,
+    },
+    .bullet = .{
+        // shortcut: the plain clank until cat-sounds records the rounds' own (open.json cat-gun)
+        .hit = .clank,
+        .speeds = &steady(6, 16),
+        .along = 6,
+        .across = 3,
+        .up = 10,
+        .poise = 1,
+        .weight = .graze,
+        .trail = .spark,
+        .shards = .spark,
+        .glow_z = 10,
+    },
+    .pellet = .{
+        .hit = .clank,
+        .speeds = &steady(4, 16),
+        .along = 4,
+        .across = 4,
+        .up = 10,
+        .poise = 2,
+        .shove = 6,
+        .trail = .spark,
+        .shards = .spark,
+        .glow_z = 10,
+    },
+    .slug = .{
+        .hit = .clank,
+        .speeds = &steady(6, 16),
+        .along = 6,
+        .across = 4,
+        .up = 10,
+        .poise = 6,
+        .weight = .heavy,
+        .shove = 10,
+        .trail = .spark,
         .shards = .spark,
         .glow_z = 10,
     },
@@ -313,6 +358,11 @@ pub fn rest(self: *Shots, i: usize) void {
 pub fn recall(self: *Shots, i: usize) void {
     const spec = specs.get(self.kind[i]);
     self.age[i] = @max(self.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
+}
+
+/// a shot `ticks` on into its curve already: a shorter flight
+pub fn skip(self: *Shots, i: usize, ticks: u16) void {
+    self.age[i] +|= ticks;
 }
 
 /// keeps the order of the rest

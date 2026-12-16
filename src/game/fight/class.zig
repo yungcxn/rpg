@@ -52,6 +52,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .shears = @import("weapon/shears.zig"),
     .boulderhead = @import("weapon/boulderhead.zig"),
     .wellchain = @import("weapon/wellchain.zig"),
+    .kittygun = @import("weapon/kittygun.zig"),
     .thunder = @import("weapon/thunder.zig"),
     .fire = @import("weapon/fire.zig"),
     .claws = form_wolf.claws,
@@ -251,6 +252,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .shears = 4,
         .boulderhead = 2,
         .wellchain = 3,
+        .kittygun = 3,
     });
     for (std.enums.values(combat.Weapon)) |weapon| {
         const count = want.get(weapon);

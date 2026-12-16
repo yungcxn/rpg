@@ -104,13 +104,14 @@ fn strike(scene: Scene, i: usize) bool {
             },
             .dummy => {
                 const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
-                hit.hit_dummy(scene, side, shots.damage[i], .light);
+                hit.hit_dummy(scene, side, shots.damage[i], spec.weight);
                 shots.struck[i].set(EntityShots.dummy_bit);
             },
             .mob => |mob| {
                 const damage = shots.damage[i];
                 const from = shots.back(i);
-                _ = hit.hit_mob(scene, mob, .light, damage, spec.poise, from, spec.hit.?);
+                _ = hit.hit_mob(scene, mob, spec.weight, damage, spec.poise, from, spec.hit.?);
+                if (spec.shove > 0) scene.mobs.pull(mob, from, -spec.shove);
                 _ = inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
             },

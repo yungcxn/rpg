@@ -92,6 +92,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .shears_snip, .shears_hit, .shears_hit },
         .{ .boulderhead_swing, .boulderhead_hit, .boulderhead_hit },
         .{ .wellchain_lash, .wellchain_hit, .wellchain_hit },
+        .{ .cyborg_cannon_1, .clank, .clank },
     };
     for (std.enums.values(fight_combat.Weapon)[0..fight_class.blades], want) |w, snd| {
         var game = Game.init_plain();

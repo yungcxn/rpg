@@ -23,7 +23,7 @@
       "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-15 23:50",
+      "at": "2026-12-16 14:20",
       "after": [],
       "notes": [
         "q and a 2026-12-15 in kb/design/weapons.txt Kittygun",
@@ -44,11 +44,20 @@
         {
           "id": "cat-class",
           "title": "the class: burst, full auto, shotgun, pounce; bullet and pellet Shots kinds; tests",
+          "state": "done",
+          "notes": [
+            "moves confirmed 2026-12-16; levels q and a kb/design/weapons.txt Kittygun",
+            "shots via the blade hook (Glowy's way); level 3 heavy round = Move.finisher",
+            "motions borrow .shoot until cat-art; sounds borrow until cat-sounds"
+          ]
+        },
+        {
+          "id": "cat-tree",
+          "title": "tree twig kittygun_rule and _art: words, menu model, spots, menu.png; level tests",
           "state": "ready",
           "notes": [
-            "moves q and a 2026-12-15 kb/design/weapons.txt Kittygun (all recommended: confirm)",
-            "stamina per hp by ground covered (fight/balance.zig); range is paid for",
-            "checklist: commit 38b9a4bb (Dreck) touched 105 files; map them to today's layout"
+            "levels: kb/design/weapons.txt Kittygun levels (bursts, pull, cone, heavy round)",
+            "then test levels through the tree: bursts 4/7 and 5/9, pull 45/60, cone, finisher"
           ]
         },
         {
@@ -56,7 +65,9 @@
           "title": "the cat in the atlas per facing and level; muzzle flash, hits, pounce frames",
           "state": "ready",
           "notes": [
-            "line c picked: 1 black tom, 2 ginger young, 3 snow kitten; chest carry kept"
+            "line c picked: 1 black tom, 2 ginger young, 3 snow kitten; chest carry kept",
+            "own motions for bursts, auto, blast, hop, pounce (now .shoot); tracer cells; cat in flight",
+            "then a ctl feel run (burst rhythm, ranges, pounce) with it all visible"
           ]
         },
         {
@@ -65,14 +76,18 @@
           "state": "ready",
           "notes": [
             "the user 2026-12-15: perfect sounds, cat sounds as realistic as possible",
-            "study real cat recordings (refsound, cc0) before any recipe; listen page"
+            "study real cat recordings (refsound, cc0) before any recipe; listen page",
+            "a shot per round (Shots launch), pellets once, the hop, the rakes"
           ]
         },
         {
           "id": "cat-wire",
           "title": "owned at dev start, hand cycle, words, bag icon, goldens, kb",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "bag_slots went 24 to 23 to keep the grid whole (Inventory.zig); bag golden reblessed",
+            "the hud and bag sign (art/hud.zig sign_at(119), clear now)"
+          ]
         }
       ]
     },

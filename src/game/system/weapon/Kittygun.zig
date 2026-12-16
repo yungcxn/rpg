@@ -1,0 +1,252 @@
+//! Kittygun in play: the rounds and their pull, the shotgun's pellets, the pounce
+const std = @import("std");
+const fight_shot = @import("../fight/shot.zig");
+const fight_hit = @import("../fight/hit.zig");
+const fight_combat = @import("../../fight/combat.zig");
+const fight_class = @import("../../fight/class.zig");
+const Scene = @import("../Scene.zig");
+const EntityShots = @import("../../entity/Shots.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
+
+const Context = @import("Context.zig");
+
+const Kittygun = @This();
+
+// kb/design/weapons.txt Kittygun levels: by blade gain, the pull's half angle, the shotgun cone's
+// half angle and the ticks its pellets skip (a tile less flight a level below the top)
+const pull_degrees = [3]f32{ 30, 45, 60 };
+const cone_degrees = [3]f32{ 24, 18, 12 };
+const pellet_skip = [3]u16{ 8, 4, 0 };
+pub const pellets = 7;
+// px ahead of the feet's middle the muzzle sits
+const muzzle_lead = 6;
+
+// the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
+const leap_speed = 4;
+const home_speed = 5;
+const leap_reach = 64;
+pub const rakes = 3;
+const rake_ticks = 8;
+
+pub const Leap = enum { home, out, rake, back };
+
+// the cat out of the arms: where it is (in the air, as a shot's middle) and the mob it rakes
+leap: Leap = .home,
+pos: @Vector(2, f32) = .{ 0, 0 },
+mob: ?u8 = null,
+ticks: u16 = 0,
+raked: u8 = 0,
+// the mob the riposte's blast went at: it stays down past the riposte's end, as a blade's does
+// (system/weapon.zig strike), once the pellets have struck
+riposted: ?u8 = null,
+
+/// the muzzle: in the air over the feet, a little ahead along `way`
+pub fn muzzle(scene: Scene, way: @Vector(2, f32)) @Vector(2, f32) {
+    const feet = scene.player.feet_middle();
+    const up = EntityShots.specs.get(.bullet).up;
+    const hand: @Vector(2, f32) = .{ feet[0], feet[1] - up };
+    return hand + way * @as(@Vector(2, f32), @splat(muzzle_lead));
+}
+
+// where a mob stands: its middle over its feet, the line a round's ground track must meet
+fn ground(scene: Scene, i: usize) @Vector(2, f32) {
+    return .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) };
+}
+
+/// the rounds go out on their ticks and the release lets the cat go; no move strikes a blade
+pub fn blade(self: *Kittygun, context: Context, box: ?[4]f32) ?[4]f32 {
+    const scene = context.scene;
+    const player = scene.player;
+    const shooting = player.fighter() == .kittygun and player.mode == .attack;
+    if (!shooting) return box;
+
+    const spec = player.spec();
+    const ticks = player.mode_ticks;
+    if (!spec.out(ticks)) return null;
+    if (player.move == .charged) {
+        if (ticks == spec.windup and self.leap == .home) self.launch(scene);
+        return null;
+    }
+    const since = ticks - spec.windup;
+    const round = since / fight_combat.round_ticks;
+    if (since % fight_combat.round_ticks == 0 and round < spec.niche.rounds) self.fire(scene, spec);
+    return null;
+}
+
+fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
+    const gain = scene.skilltree.blade_gain(.kittygun);
+    const damage = fight_combat.leveled(spec.damage, gain);
+    const prey_mob = prey(scene, gain);
+    if (scene.player.move == .riposte) self.riposted = if (prey_mob) |i| @intCast(i) else null;
+    const way = aim(scene, prey_mob);
+    const from = muzzle(scene, way);
+    const player = scene.player;
+    const kind = round_of(player.move);
+    if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
+
+    const cone = std.math.degreesToRadians(cone_degrees[gain]);
+    for (0..pellets) |k| {
+        const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
+        fight_shot.shoot(scene, .pellet, .player, from, turned(way, share * cone), damage);
+        scene.shots.skip(scene.shots.n - 1, pellet_skip[gain]);
+    }
+}
+
+/// what a move fires: the blasts pellets, level 3's heavy round a slug, the rest bullets
+fn round_of(move: fight_combat.Move) EntityShots.Kind {
+    return switch (move) {
+        .heavy, .heavy2, .riposte => .pellet,
+        .finisher => .slug,
+        .light1, .light2, .light3, .light4, .charge, .charged, .roll_attack => .bullet,
+        .sprint_attack, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => .bullet,
+        .reach_level, .reach_run => .bullet,
+        .run_hop, .late_light, .late_heavy, .lunge, .back_cut, .side_cut, .caught => .bullet,
+        .catch_cut, .level1, .level2, .level3, .level4, .level5 => .bullet,
+    };
+}
+
+/// the nearest living mob within the pull's angle and the round's flight, on the ground: the
+/// round flies its height over the line from the feet to the mob's
+fn prey(scene: Scene, gain: u2) ?usize {
+    const ahead = scene.player.dir.ahead();
+    const feet = scene.player.feet_middle();
+    const least = @cos(std.math.degreesToRadians(pull_degrees[gain]));
+    var best: ?usize = null;
+    var nearest: f32 = bullet_flight;
+    for (0..scene.mobs.n) |i| {
+        if (!scene.mobs.alive(i)) continue;
+        const to = ground(scene, i) - feet;
+        const away = engine_vecmath.len(to);
+        if (away == 0 or away > nearest) continue;
+        if (@reduce(.Add, to * ahead) < least * away) continue;
+        nearest = away;
+        best = i;
+    }
+    return best;
+}
+
+/// onto the prey, else along the facing
+fn aim(scene: Scene, prey_mob: ?usize) @Vector(2, f32) {
+    const i = prey_mob orelse return scene.player.dir.ahead();
+    return engine_vecmath.unit(ground(scene, i) - scene.player.feet_middle());
+}
+
+const bullet_flight = flight(.bullet);
+
+// px a kind flies its whole curve
+fn flight(kind: EntityShots.Kind) f32 {
+    var px: f32 = 0;
+    for (EntityShots.specs.get(kind).speeds) |speed| px += speed;
+    return px;
+}
+
+fn turned(way: @Vector(2, f32), radians: f32) @Vector(2, f32) {
+    const cos = @cos(radians);
+    const sin = @sin(radians);
+    return .{ way[0] * cos - way[1] * sin, way[0] * sin + way[1] * cos };
+}
+
+// the nearest living mob ahead within the leap's reach; none: the cat leaps out and back
+fn launch(self: *Kittygun, scene: Scene) void {
+    const ahead = scene.player.dir.ahead();
+    const feet = scene.player.feet_middle();
+    var nearest: f32 = leap_reach;
+    self.* = .{ .leap = .out, .pos = muzzle(scene, ahead) };
+    for (0..scene.mobs.n) |i| {
+        if (!scene.mobs.alive(i)) continue;
+        const to = ground(scene, i) - feet;
+        const away = engine_vecmath.len(to);
+        if (away > nearest or @reduce(.Add, to * ahead) <= 0) continue;
+        nearest = away;
+        self.mob = @intCast(i);
+    }
+}
+
+/// the cat out: it leaps to its mob, rakes it, springs home to the arms; a level's longer bursts
+/// are set outside a move (Player.Niche.volley_levels); the second blast's kick hops back
+pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
+    const scene = context.scene;
+    const player = scene.player;
+    const holding = player.fighter() == .kittygun;
+    if (holding and player.mode != .attack) {
+        player.niche.volley_levels = scene.skilltree.blade_gain(.kittygun);
+    }
+    const riposting = holding and player.mode == .attack and player.move == .riposte;
+    if (!riposting) self.riposted = null;
+    if (riposting) if (self.riposted) |i| {
+        const left: u16 = @intCast(player.spec().total() - player.mode_ticks);
+        scene.mobs.keep_down(i, left + fight_combat.riposte_lead);
+    };
+    if (holding and player.mode == .attack and player.move == .heavy2) {
+        player.niche.hops_back = true;
+        _ = player.hop_back(player.spec(), scene.solid);
+    }
+    switch (self.leap) {
+        .home => {},
+        .out => self.leaping(scene),
+        .rake => self.raking(scene),
+        .back => {
+            const hand = muzzle(scene, player.dir.ahead());
+            self.pos = engine_vecmath.toward(self.pos, hand, home_speed);
+            if (@reduce(.And, self.pos == hand)) self.* = .{};
+        },
+    }
+}
+
+fn leaping(self: *Kittygun, scene: Scene) void {
+    const mob = self.mob orelse {
+        const ahead: @Vector(2, f32) = @splat(leap_reach);
+        const facing = scene.player.dir.ahead();
+        const spot = muzzle(scene, facing) + facing * ahead;
+        self.pos = engine_vecmath.toward(self.pos, spot, leap_speed);
+        if (@reduce(.And, self.pos == spot)) self.leap = .back;
+        return;
+    };
+    if (!scene.mobs.alive(mob)) {
+        self.leap = .back;
+        return;
+    }
+    const target = scene.mobs.middle(mob);
+    self.pos = engine_vecmath.toward(self.pos, target, leap_speed);
+    if (!@reduce(.And, self.pos == target)) return;
+    self.leap = .rake;
+    self.ticks = 0;
+}
+
+// a rake on landing, then every `rake_ticks`; the cat rides the mob till the last or its fall
+fn raking(self: *Kittygun, scene: Scene) void {
+    const mob = self.mob.?;
+    if (!scene.mobs.alive(mob) or self.raked == rakes) {
+        self.leap = .back;
+        return;
+    }
+    self.pos = scene.mobs.middle(mob);
+    defer self.ticks += 1;
+    if (self.ticks % rake_ticks != 0) return;
+
+    self.raked += 1;
+    const spec = fight_class.spec(.kittygun, .charged);
+    const damage = fight_combat.leveled(spec.damage, scene.skilltree.blade_gain(.kittygun));
+    const from = scene.player.feet_middle();
+    const sound = fight_hit.sounds_of(.kittygun).hit;
+    _ = fight_hit.hit_mob(scene, mob, .heavy, damage, spec.poise, from, sound);
+}
+
+/// while the cat is out the arms are empty: no shot, blast or parry; the roll goes on, and
+/// another class in hand fights on
+pub fn bare(
+    self: *const Kittygun,
+    fighter: fight_combat.Weapon,
+    press: fight_combat.Press,
+) fight_combat.Press {
+    if (self.leap == .home or fighter != .kittygun) return press;
+    return switch (press) {
+        .none, .roll => press,
+        .light, .heavy, .parry, .spell => .none,
+    };
+}
+
+/// a respawn puts the cat back in the arms
+pub fn reset(self: *Kittygun, _: Context) void {
+    self.* = .{};
+}

@@ -88,9 +88,12 @@ test "balance: the classes off the band and off the reach rule are the known one
     try std.testing.expectEqualSlices(combat.Weapon, &off_reach, comptime off(pays_for_reach));
 }
 
-// what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker
+// what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker;
+// Kittygun's every round
 fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
     const weapon_shears = @import("weapon/shears.zig");
-    return if (weapon == .shears and weapon_shears.snips(move)) damage +
-        weapon_shears.second(damage) else damage;
+    if (weapon == .shears and weapon_shears.snips(move))
+        return damage + weapon_shears.second(damage);
+    const rounds = class.spec(weapon, move).niche.rounds;
+    return if (weapon == .kittygun) damage * rounds else damage;
 }

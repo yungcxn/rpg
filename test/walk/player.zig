@@ -510,17 +510,18 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     var cover: Cover = Cover.empty;
     var start = sim.Player.init(walk.center);
     start.arms.levels = sim.fight_form_cyborg.full;
-    // the bag's classes in hands of three, each hand walked with its swaps; the first also
-    // morphs (a change back ends idle, a state every hand's swaps reach)
+    // the bag's classes in hands of three (the last holds what is left, a swap skips an empty
+    // slot), each hand walked with its swaps; the first also morphs (a change back ends idle, a
+    // state every hand's swaps reach)
     const bag_classes = std.enums.values(sim.fight_combat.Weapon)[0..sim.fight_class.in_hand];
     const slots = sim.fight_combat.right_slots;
-    comptime std.debug.assert(bag_classes.len % slots == 0);
     var states: usize = 0;
     var steps: usize = 0;
     var first: usize = 0;
     while (first < bag_classes.len) : (first += slots) {
         var hand: sim.fight_combat.Cycle = .{ .slots = @splat(null) };
-        for (bag_classes[first..][0..slots], &hand.slots) |w, *slot| slot.* = w;
+        const held = @min(slots, bag_classes.len - first);
+        for (bag_classes[first..][0..held], hand.slots[0..held]) |w, *slot| slot.* = w;
         var p = start;
         p.weapon = bag_classes[first];
         const hands: Hands = .{ .cycle = hand, .swaps = true, .morphs = first == 0 };

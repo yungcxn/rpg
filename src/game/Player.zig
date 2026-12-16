@@ -87,7 +87,8 @@ pub const Arms = struct {
 
 /// stuck: Dreck (Spec.stick); momentum: Well Chain; run_ticks: the run, the steered run or the
 /// charge walk so far; hops_back: Reach, only off a heavy body; after_hop: the move before
-/// hopped (Spec.niche.spring); whirl_levels: Fallow's level (fight_combat.whirled)
+/// hopped (Spec.niche.spring); whirl_levels: Fallow's level (fight_combat.whirled);
+/// volley_levels: Kittygun's (fight_combat.volleyed)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
@@ -95,6 +96,7 @@ pub const Niche = struct {
     hops_back: bool = false,
     after_hop: bool = false,
     whirl_levels: u2 = 0,
+    volley_levels: u2 = 0,
 };
 
 pub const Events = struct {
@@ -671,8 +673,26 @@ pub fn spec(self: *const Player) fight_combat.Spec {
         move_spec,
         self.niche.whirl_levels,
     );
+    if (move_spec.niche.rounds > 0) move_spec = fight_combat.volleyed(
+        move_spec,
+        self.niche.volley_levels,
+    );
     if (self.niche.momentum == 0 or !fight_combat.is_light(self.move)) return move_spec;
     return fight_combat.hastened(move_spec, self.niche.momentum);
+}
+
+/// the hop back's stride this tick, at a leap's even pace through the air under the lift's arc
+/// (hop_lift); the tick into the hop, null while the move stands
+pub fn hop_back(
+    self: *Player,
+    move_spec: fight_combat.Spec,
+    solid: *const world_grid.Tiles.Solid,
+) ?u32 {
+    const hop = move_spec.hopped(self.mode_ticks) orelse return null;
+    const stride = move_spec.niche.back_hop / fight_combat.back_hop_ticks;
+    const ahead = self.dir.ahead();
+    self.move_by(.{ -ahead[0] * stride, -ahead[1] * stride }, solid);
+    return hop;
 }
 
 /// the game turns the running move into `move` from its start, no press and no cost (Well
