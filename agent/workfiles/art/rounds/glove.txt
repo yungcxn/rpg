@@ -24,3 +24,15 @@ round 2 (2026-12-16, page 2026-12-16-glove-concepts-2):
 - critic: the count reads over the head (one, two, three); the snap reads by its crack rays
   more than by the hand; the flick reads side on; the speed lines of the knocked crab cross
   the returning glove (mockup only).
+- the user: round 2 answered (taste.txt 2026-12-16 glove-concepts-2): 3 a, 2 the stomp; the
+  lights ugly (drawn from the front while moving sideways), the snap not readable as a snap.
+
+round 3 (2026-12-16, page 2026-12-16-glove-concepts-3):
+- fly0..fly15: the knife hand (thumb up pointing left) turned 22.5 deg a step from fingers up;
+  a flight picks the step of its screen velocity (mock3.py heading). snap_side_load, snap_side:
+  the snap from the thumb side at GLOVE_S 2.0.
+- the slap: out along the path, cocked (fly14), swung round the wrist (fly1, fly3) with the
+  fingertips' arc as its smear, slapped held 3 frames, the mob's flash one frame after (a
+  white mob under the white glove hid the glove); the snap: the pinch held 6 frames with sparks,
+  the crack, sound rings toward the mob, held 5 frames.
+- never again: the mob's white flash on the frame the glove lies on it

@@ -45,13 +45,23 @@
         {
           "id": "glove-concepts-2",
           "title": "round 2: free glove, lights per 3rd hit, the stomp heavy, the count as the charge",
-          "state": "review",
+          "state": "done",
           "notes": [
             "the user: free glove in a short range, stomp heavy +1 stack, 2 s then the double clap",
             "open: snap or flick, the count over the head or the mob, the release",
             "sounds must be extremely well designed (glove-sounds)"
+          ]
+        },
+        {
+          "id": "glove-concepts-3",
+          "title": "round 3: lights turned along the flight, a clear snap; the charge ring and count damage",
+          "state": "review",
+          "notes": [
+            "the user: 3 A (count over head, stomp) and 2 stomp picked; lights ugly, snap unclear",
+            "charge only in the ring round the target, early release by the count reached",
+            "the ring shows on the enemy next to you while the glove is in hand (all attacks)"
           ],
-          "page": "2026-12-16-glove-concepts-2"
+          "page": "2026-12-16-glove-concepts-3"
         },
         {
           "id": "glove-class",

@@ -1,4 +1,3 @@
-{"at":"2026-12-14 01:56","id":"hp-vectors","title":"lean vectors: random hp cases cover only half of u16 (high s < 32768)","how":"built in main: high16 draws cover all of u16 for a, b, c"}
 {"at":"2026-12-14 01:56","id":"shears-second","title":"Shears' second cut a bit weaker (on the x10 scale)","how":"built in main: the second cut 7 tenths (fight/weapons/shears.zig second)"}
 {"at":"2026-12-14 02:09","id":"cracked-half","title":"a half heart under 10 hp draws cracked: hud art, review page","how":"answered: a, the ink crack; next: crack-ink"}
 {"at":"2026-12-14 02:10","id":"hud-align","title":"hud row: hearts tighter, the row closer to the top (review page)","how":"answered: a, gap 1 and row 1 px from the top; next: crack-ink"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-16 20:04","id":"cat-gun","title":"Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce","how":"subs done"}
 {"at":"2026-12-16 20:07","id":"flash-tint","title":"hurt_flash cells drawn as the flash tint over the hurt cells","how":"dropped (baked flash bodies clear inner ink lines; Tint.flash keeps them; nothing to build)"}
 {"at":"2026-12-16 20:36","id":"glove-concepts","title":"concept page: three glove ideas in game (cast, claps, the 3rd clap, heavy, charge)","how":"answered (free glove, stomp heavy, the end clap after 2 s, count as loading, a schnipsen; next: glove-concepts-2)"}
+{"at":"2026-12-16 20:56","id":"glove-concepts-2","title":"round 2: free glove, lights per 3rd hit, the stomp heavy, the count as the charge","how":"answered (3 a with a reach ring and count damage, 2 stomp; lights to round 3; next: glove-concepts-3)"}

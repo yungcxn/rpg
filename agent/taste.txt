@@ -814,3 +814,13 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   could use the counting as loading but idk yet if its above the enemy or above my player head.
   i dont think count should stack, the hit at the end could add 1 stack. id say we also add
   some type of schnipsen" (round 2 combines them); "we need extremely well designed sounds here"
+2026-12-16 glove-concepts-2 page (lights' third hit, the stomp, the count charge): "3 A is
+  perfect, id like to allow counting only while the target is locked in in some given range, a
+  light circle should start and when i leave that the loading is exited. ofc i should be able to
+  end charging and hit wrt how high i counted up. thats damage scaling. the circle only shows
+  when this is equipped on the enemy next to me to help me. for all attacks ofc. then 2 stomp is
+  perfect. then: the light hits are ugly and dont make sense, in idle the hand is okay but when
+  hitting the sprite needs to be calculated wrt from where to where it moves. the angle is wrong.
+  it moves sideways but is shown from the front. and the snap needs to be shown better its not
+  obv visually that that is a snap. we could do some special sound there and special amount of
+  damage and a little pause to see the frames" (round 3 on the lights)

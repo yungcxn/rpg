@@ -109,6 +109,16 @@ LIB = [
     ("flick_side", hand(dict(index=0.3, ring=0.5, little=0.55), root=(0, 0, -90),
                         thumb=(10, 0, 5))),
 ]
+# flying: the knife hand (thumb up when pointing left), turned along its heading, 22.5 deg a
+# step counterclockwise from fingers up (fly4 points left, fly12 right)
+LIB += [(f"fly{i}", hand(root=(0, -90, 22.5 * i), spread=3)) for i in range(16)]
+# the snap from the thumb side: the middle finger's tip on the thumb's, then snapped down
+LIB += [
+    ("snap_side_load", hand(dict(index=0.15, middle=0.5, ring=0.8, little=0.85), root=(0, 90, 0),
+                            thumb=(30, 0, 25), thumb2=(20, 0, 0))),
+    ("snap_side", hand(dict(index=0.05, middle=1.0, ring=0.9, little=0.9), root=(0, 90, 0),
+                       thumb=(-5, 0, -15))),
+]
 TICKS = [10 * (i + 1) for i in range(len(LIB))]
 ACTIONS = {"lib": [(t, p) for t, (_, p) in zip(TICKS, LIB)]}
 SHOTS = [("lib", "lib", "down", TICKS, [])]
