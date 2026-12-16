@@ -1,4 +1,3 @@
-{"at":"2026-12-14 01:18","id":"scythe-levels","title":"the spin grows a level: 2, 3, 4 turns over 80, 100, 120 px","how":"answered: nice; nothing to build"}
 {"at":"2026-12-14 01:18","id":"scythe-redo","title":"scythe redo (Fallow): creative specialties and moves, finished whole","how":"subs done"}
 {"at":"2026-12-14 01:32","id":"structure-audit","title":"audit src/: every folder's category, ambiguous names, files outside where they belong","how":"built in main: layers art, parts, Game.zig + Game/, view dev; strays listed"}
 {"at":"2026-12-14 01:32","id":"structure-ask","title":"proposal to the user: a target tree (names, categories) with options, q and a","how":"answered: Game/ becomes systems/, parts stay at the top, small fixes my pick (no scroll move); next: structure-move"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-16 15:59","id":"cat-art-sheet","title":"free space, spec art/player/cat.txt, rasterize; strips and the cat anchor per frame","how":"built in main (rows 76-79, kitty strips and nudges; next: cat-art-wire)"}
 {"at":"2026-12-16 16:17","id":"cat-art-wire","title":"poses off .shoot, walk/idle/run cat bodies, view/fight/kittygun.zig hand and flight","how":"built in main (kitty motions, bodies, held cat and flight; next: cat-art-rounds)"}
 {"at":"2026-12-16 16:26","id":"readme-shot","title":"README screenshot after the heading, retaken every 20th commit by post-commit","how":"built in main (agent/tool/screenshot.zig, docs/screenshot.png)"}
+{"at":"2026-12-16 17:11","id":"cat-art-rounds","title":"muzzle flash, tracer cells, round hits; the cat in a roll and a flinch","how":"built in main (tracers, mouth flashes, round pops; the cat leaps the roll, clings in a flinch; next: cat-art-page)"}

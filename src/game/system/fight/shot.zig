@@ -69,6 +69,7 @@ pub fn step(scene: Scene) void {
         }
         scene.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         scene.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
+        if (spec.impact) |pop| scene.parts.emit(pop, ground, spec.glow_z, .{ 0, 0, 0 });
         if (spec.hit) |sound| scene.play_at(sound, at[0]);
         shots.kill(i);
     }

@@ -1,8 +1,9 @@
-//! sheet cells of effects: oil, scrap and poison sprays, fire, the moon sword's mist, nova and howl
+//! sheet cells of effects: sprays, fire, the moon sword's mist, nova, howl, Kittygun's rounds
 
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
 
 pub const oil = engine_sheet_cell.at(14, 42);
 pub const scrap = engine_sheet_cell.at(15, 42);
@@ -49,4 +50,48 @@ pub const howl = [3]u32{
     engine_sheet_cell.at(11, 55),
     engine_sheet_cell.at(14, 55),
     engine_sheet_cell.at(17, 55),
+};
+
+// Kittygun's rounds per heading, up to down by 22.5 degrees (left mirrors them): the burst's
+// tracer and level 3's slug (agent/workfiles/art/kittygun/)
+pub const bullet: EngineSheetStrip = .{ .tx = 80, .ty = 0, .frames = 9, .glow = true };
+pub const slug: EngineSheetStrip = .{ .tx = 89, .ty = 0, .frames = 9, .glow = true };
+// a shotgun pellet's two flickers
+pub const pellet = [2]u32{
+    engine_sheet_cell.glowing(engine_sheet_cell.at(98, 0)),
+    engine_sheet_cell.glowing(engine_sheet_cell.at(99, 0)),
+};
+
+// the flash at the cat's mouth as a round goes: a burst's and a blast's, two frames a facing
+pub const muzzle_flash = struct {
+    pub const Kind = enum(u8) { burst, blast };
+    pub const frames = 2;
+    const first_tx = 100;
+    // right, down, up (each a quarter turn of right), two frames each
+    const facings = 3;
+
+    /// the flash's frame facing its way, glowing; left mirrors right
+    pub fn cell(kind: Kind, facing: EngineSheetStrip.Dir, frame: u32) u32 {
+        const turn: u8 = switch (facing) {
+            .right, .left => 0,
+            .down => 1,
+            .up => 2,
+        };
+        const step = (@backingInt(kind) * facings + turn) * frames;
+        const tx = first_tx + step + @as(u8, @intCast(frame));
+        var shown: engine_shader_layout.Cell = @bitCast(engine_sheet_cell.at(tx, 0));
+        shown.glow = true;
+        shown.flip = facing == .left;
+        return @bitCast(shown);
+    }
+
+    /// the px in that cell the fire leaves the mouth from
+    pub fn mouth(facing: EngineSheetStrip.Dir) [2]u8 {
+        return switch (facing) {
+            .right => .{ 1, 8 },
+            .left => .{ 14, 8 },
+            .down => .{ 7, 1 },
+            .up => .{ 8, 14 },
+        };
+    }
 };

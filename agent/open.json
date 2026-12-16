@@ -103,10 +103,11 @@
         {
           "id": "cat-art-rounds",
           "title": "muzzle flash, tracer cells, round hits; the cat in a roll and a flinch",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "split from cat-art-wire; effect.zig shortcut, debt Kittygun borrows",
-            "roll and hurt bodies hide the cat now: a held cell or its own frames"
+            "plan: hurt holds the kick cat (flash tint on the flash body), roll a leap over it",
+            "then tracers (9 angles bullet, slug; pellet dot), mouth flash, round_hit particle"
           ]
         },
         {
@@ -115,7 +116,8 @@
           "state": "ready",
           "notes": [
             "burst rhythm, ranges, pounce checked by the session in ctl runs first",
-            "seen round 3: kitten down one eye, up rake face px, tom on the dark tunic"
+            "seen round 3: kitten down one eye, up rake face px, tom on the dark tunic",
+            "round 4 weak spots (rounds/kittygun.txt): snow kitten vs its flash, roll ginger"
           ]
         },
         {
@@ -138,6 +140,19 @@
           ]
         }
       ]
+    },
+    {
+      "id": "flash-tint",
+      "title": "hurt_flash cells drawn as the flash tint over the hurt cells",
+      "topic": "code-style",
+      "state": "idea",
+      "at": "2026-12-16 17:40",
+      "after": [],
+      "notes": [
+        "seen in cat-art-rounds: palette.Tint.flash = px shot's flash raster (non ink to snow)",
+        "drops the flash rows and spec lines; check each form's flash is that raster first"
+      ],
+      "est": 60
     },
     {
       "id": "hands-scroll",

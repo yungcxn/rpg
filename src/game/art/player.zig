@@ -189,7 +189,10 @@ fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, Engine
 pub const kitty = struct {
     const Nudge = [2]i8;
     pub const CatFrame = enum(u8) { aim, fire, kick, leap, rake };
-    pub const Held = struct { cat: CatFrame, nudge: Nudge };
+    // a cat cell is square, its middle drawn over the body's
+    pub const cell_tiles = 2;
+    pub const cell_px = cell_tiles * engine_shader_layout.tile_px;
+    pub const Held = struct { cat: CatFrame, nudge: Nudge, flash: bool = false };
 
     pub const idle_body = narrow(0, 2);
     pub const move_body = narrow(8, 6);
@@ -201,6 +204,33 @@ pub const kitty = struct {
     const aim_cats = [5]?CatFrame{ .aim, .fire, .kick, null, .aim };
     const idle_nudge = [2]Nudge{ .{ 0, 0 }, .{ 0, 1 } };
     const move_nudge = strides(.{ 0, 0 }, .{ 0, 1 }, .{ 0, 0 });
+    // the roll: the cat springs off the crouch, leaps over the tumbling body and drops back into
+    // the arms as it stands; the flinch: the startled cat clings on, head thrown back
+    const roll_cats = [9]CatFrame{ .aim, .leap, .leap, .leap, .leap, .leap, .leap, .leap, .aim };
+    const roll_nudge = [9]Nudge{
+        .{ 0, 3 },   .{ 0, -4 }, .{ 0, -8 }, .{ 0, -11 }, .{ 0, -12 },
+        .{ 0, -11 }, .{ 0, -8 }, .{ 0, -4 }, .{ 0, 0 },
+    };
+    const hurt_nudge: Nudge = .{ 0, 1 };
+    // per level the px of a cat's firing cell its muzzle flash leaves from: one past the mouth
+    // (the cells' mouths, the left ones drawn on their own); from the back over the player's head
+    pub const flash_at = [3]std.enums.EnumArray(EngineSheetStrip.Dir, Nudge){
+        flashes(.{ 14, 25 }, .{ 18, 9 }, .{ 28, 22 }, .{ 3, 21 }),
+        flashes(.{ 13, 26 }, .{ 18, 9 }, .{ 26, 22 }, .{ 5, 21 }),
+        flashes(.{ 13, 24 }, .{ 18, 9 }, .{ 25, 22 }, .{ 6, 21 }),
+    };
+    // the kick frame's mouth off the firing frame's: thrown up and back (the export's marks)
+    pub const kick_mouth = flashes(.{ 0, -3 }, .{ 0, -2 }, .{ -1, -2 }, .{ 1, -2 });
+
+    fn flashes(
+        down: Nudge,
+        up: Nudge,
+        right: Nudge,
+        left: Nudge,
+    ) std.enums.EnumArray(EngineSheetStrip.Dir, Nudge) {
+        return .init(.{ .down = down, .up = up, .right = right, .left = left });
+    }
+
     const run_nudge = std.enums.EnumArray(EngineSheetStrip.Dir, [6]Nudge).init(.{
         .down = strides(.{ 0, 2 }, .{ 0, 1 }, .{ 0, -1 }),
         .up = strides(.{ 0, 1 }, .{ 0, 1 }, .{ 0, -1 }),
@@ -213,14 +243,25 @@ pub const kitty = struct {
         for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
             const same = idle_body.get(dir).frames == look.idle.get(dir).frames and
                 move_body.get(dir).frames == look.move.get(dir).frames and
-                run_body.get(dir).frames == look.run.get(dir).frames;
+                run_body.get(dir).frames == look.run.get(dir).frames and
+                look.roll.get(dir).frames == roll_cats.len;
             if (!same) @compileError("a Kittygun body's frames differ from the look's");
         }
     }
 
-    /// the cat a Kittygun body frame holds and where; none on another body or past the release
+    /// the cat a Kittygun body frame holds and where, the roll's leap and the flinch's clinging
+    /// too; none on another body or past the release
     pub fn carried(body: EngineSheetStrip, frame: u32) ?Held {
         for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+            if (std.meta.eql(body, look.roll.get(dir))) {
+                return .{ .cat = roll_cats[frame], .nudge = roll_nudge[frame] };
+            }
+            if (std.meta.eql(body, look.hurt.get(dir))) {
+                return .{ .cat = .kick, .nudge = hurt_nudge };
+            }
+            if (std.meta.eql(body, look.hurt_flash.get(dir))) {
+                return .{ .cat = .kick, .nudge = hurt_nudge, .flash = true };
+            }
             if (std.meta.eql(body, idle_body.get(dir))) {
                 return .{ .cat = .aim, .nudge = idle_nudge[frame] };
             }
@@ -244,6 +285,9 @@ pub const kitty = struct {
         try t.expectEqual(CatFrame.kick, carried(aim_body.get(.up), 2).?.cat);
         try t.expectEqual(null, carried(aim_body.get(.right), 3));
         try t.expectEqual(null, carried(look.idle.get(.down), 0));
+        try t.expectEqual(CatFrame.leap, carried(look.roll.get(.left), 4).?.cat);
+        try t.expect(carried(look.hurt_flash.get(.up), 0).?.flash);
+        try t.expect(!carried(look.hurt.get(.up), 0).?.flash);
     }
 
     // both feet's strides of a six frame step strip
@@ -263,7 +307,7 @@ pub const kitty = struct {
 
     fn cat_row(tx: u8) EngineSheetStrip.Strips {
         const frames = std.enums.values(CatFrame).len;
-        const cell: EngineSheetStrip = .{ .tx = tx, .ty = 78, .frames = frames, .w = 2 };
+        const cell: EngineSheetStrip = .{ .tx = tx, .ty = 78, .frames = frames, .w = cell_tiles };
         return .init(.{
             .down = cell,
             .up = shifted(cell, 1),

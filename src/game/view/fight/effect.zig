@@ -40,9 +40,11 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
             add_thrown(sorted, shots, i, &game.runs.glowy, &game.skilltree);
             continue;
         }
+        if (headed.get(shots.kind[i])) |headings| {
+            add_headed(sorted, shots, i, headings);
+            continue;
+        }
         const frames = shot_frames.get(shots.kind[i]);
-        // shortcut: Kittygun's rounds show only their spark trail until cat-art draws tracers
-        if (frames.len == 0) continue;
         const spec = EntityShots.specs.get(shots.kind[i]);
         const age = shots.age[i];
         const life = spec.speeds.len;
@@ -60,6 +62,40 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
         sorted.add_keyed(engine_sheet_cell.sprite(at[0], at[1], frame, 1, 1), center[1] + spec.up);
     }
 }
+
+// Kittygun's tracer and slug: the cell of the heading nearest its flight, up to down by
+// `heading_degrees`, mirrored flying left
+fn add_headed(
+    sorted: *EngineSorted,
+    shots: *const EntityShots,
+    i: usize,
+    headings: EngineSheetStrip,
+) void {
+    const dir = shots.dir[i];
+    const degrees = std.math.radiansToDegrees(std.math.atan2(dir[1], @abs(dir[0])));
+    const heading: u32 = @intFromFloat(@round((degrees + 90) / heading_degrees));
+    var cell: engine_shader_layout.Cell = @bitCast(headings.cell(heading));
+    cell.flip = dir[0] < 0;
+    const at = shots.pos[i];
+    const half = engine_shader_layout.tile_px / 2;
+    const sprite = engine_sheet_cell.sprite(at[0] - half, at[1] - half, @bitCast(cell), 1, 1);
+    sorted.add_keyed(sprite, at[1] + EntityShots.specs.get(shots.kind[i]).up);
+}
+
+const heading_degrees = 22.5;
+// the shots drawn turned to their heading (add_headed)
+const headed = std.EnumArray(EntityShots.Kind, ?EngineSheetStrip).init(.{
+    .moon = null,
+    .mist_thin = null,
+    .mist = null,
+    .wake = null,
+    .inferno = null,
+    .fire_ball = null,
+    .glowy = null,
+    .bullet = art_fx.bullet,
+    .pellet = null,
+    .slug = art_fx.slug,
+});
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
@@ -178,7 +214,8 @@ pub fn add_nova(sorted: *EngineSorted, ring: *const FxRing) void {
     sorted.add_keyed(engine_sheet_cell.flat(sprite), center[1] + engine_shader_layout.tile_px);
 }
 
-// a cloud shows as its puffs and the moon slash as its crescent (add_crescent): no frames
+// a cloud shows as its puffs, the moon slash as its crescent (add_crescent), Glowy thrown and
+// the headed rounds their own way: no frames
 const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
     .moon = &.{},
     .mist_thin = &.{},
@@ -188,7 +225,7 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
     .fire_ball = &art_fx.fire_ball,
     .glowy = &.{},
     .bullet = &.{},
-    .pellet = &.{},
+    .pellet = &art_fx.pellet,
     .slug = &.{},
 });
 
@@ -211,4 +248,26 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
         try std.testing.expectEqual(box[0] + box[2] / 2, drawn[0]);
         try std.testing.expectEqual(box[1] + box[3] / 2, drawn[1]);
     };
+}
+
+test "effects: a round shows the cell of its heading, mirrored flying left" {
+    var game = Game.init_plain();
+    const cases = [_]struct { dir: @Vector(2, f32), heading: u32, flip: bool }{
+        .{ .dir = .{ 0, -1 }, .heading = 0, .flip = false },
+        .{ .dir = .{ 0.7071, -0.7071 }, .heading = 2, .flip = false },
+        .{ .dir = .{ -1, 0 }, .heading = 4, .flip = true },
+        .{ .dir = .{ -0.9239, 0.3827 }, .heading = 5, .flip = true },
+        .{ .dir = .{ 0, 1 }, .heading = 8, .flip = false },
+    };
+    for (cases) |case| {
+        game.shots.n = 0;
+        game.shots.spawn(.bullet, .player, .{ 200, 200 }, case.dir, 10);
+        var buffers: EngineSorted.Buffers(8, 0) = .{};
+        var sorted = buffers.sorted();
+        add_shots(&sorted, &game);
+        const cell: engine_shader_layout.Cell = @bitCast(sorted.items[0].s.cell);
+        const want: engine_shader_layout.Cell = @bitCast(art_fx.bullet.cell(case.heading));
+        try std.testing.expectEqual(want.tx, cell.tx);
+        try std.testing.expectEqual(case.flip, cell.flip);
+    }
 }

@@ -8,6 +8,8 @@ const fight_class = @import("../../fight/class.zig");
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
 const player_look = @import("../../player/look.zig");
+const EntityShots = @import("../../entity/Shots.zig");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const t = std.testing;
 
@@ -54,9 +56,9 @@ test "kittygun: the light held after the burst fires on, walking slowly with the
     held.insert(.down);
     var shots: u32 = 0;
     for (0..30) |_| {
-        const before = game.shots.n;
         game.step(held);
-        shots += @intFromBool(game.shots.n > before);
+        const ages = game.shots.age[0..game.shots.n];
+        shots += @intFromBool(std.mem.indexOfScalar(u16, ages, 1) != null);
     }
     try t.expectEqual(fight_combat.Move.flurry, game.player.move);
     try t.expect(shots >= 3);
@@ -218,4 +220,49 @@ test "kittygun: at level 3 a light after the long burst fires the heavy round, t
     var slugs: usize = 0;
     for (game.shots.kind[0..game.shots.n]) |kind| slugs += @intFromBool(kind == .slug);
     try t.expectEqual(@as(usize, 1), slugs);
+}
+
+test "kittygun: the last round is fresh on each tick a round goes out (the muzzle flash)" {
+    for ([_]fight_combat.Move{ .light1, .heavy }) |move| {
+        const blast = move == .heavy;
+        var game = kitty_game(200);
+        var flashes: u32 = 0;
+        for (0..40) |tick| {
+            const before = game.shots.n;
+            const button = test_util.press(if (blast) .heavy else .attack);
+            game.step(if (tick == 0) button else .empty);
+            const fired = game.shots.n > before;
+            const last = Kittygun.last_round(&game.player);
+            try t.expectEqual(fired, last != null and last.?.ticks == 0);
+            flashes += @intFromBool(fired);
+            if (fired) try t.expectEqual(blast, last.?.kind == .pellet);
+        }
+        try t.expectEqual(fight_class.spec(.kittygun, move).niche.rounds, flashes);
+    }
+}
+
+test "kittygun: a round that strikes pops where it hit" {
+    var game = kitty_game(40);
+    game.step(test_util.press(.attack));
+    var popped = false;
+    for (0..30) |_| {
+        game.step(.empty);
+        popped = popped or game.parts.count(.round_hit) > 0;
+    }
+    try t.expect(taken(&game) > 0 and popped);
+}
+
+test "kittygun: a round leaves the cat's mouth, from the back it rises from behind the head" {
+    for ([_]EngineSheetStrip.Dir{ .right, .up }) |facing| {
+        var game = kitty_game(200);
+        game.player.dir = facing;
+        game.step(test_util.press(.attack));
+        while (game.shots.n == 0) game.step(.empty);
+        const speed = EntityShots.specs.get(.bullet).speeds[0];
+        const flown: f32 = @as(f32, @floatFromInt(game.shots.age[0])) * speed;
+        const way = game.shots.dir[0] * @as(@Vector(2, f32), @splat(flown));
+        const from = game.shots.pos[0] - way;
+        const mouth = Kittygun.mouth(&game.player, 0);
+        if (facing == .right) try t.expectEqual(mouth, from) else try t.expect(from[1] > mouth[1]);
+    }
 }

@@ -10,3 +10,4 @@ pub const shot: f32 = 2;
 pub const poise_bar: f32 = 0.1;
 pub const tripod_head: f32 = 0.01;
 pub const tripod_lens: f32 = 0.02;
+pub const muzzle_flash: f32 = 0.01;

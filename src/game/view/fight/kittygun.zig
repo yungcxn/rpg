@@ -4,15 +4,18 @@ const EngineSorted = @import("engine:Sorted.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const palette = @import("palette");
 const art_player = @import("../../art/player.zig");
+const art_fx = @import("../../art/fx.zig");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const key_bias = @import("../key_bias.zig");
 const player_look = @import("../../player/look.zig");
 const SystemWeaponKittygun = @import("../../system/weapon/Kittygun.zig");
 const Seen = @import("Seen.zig");
 const Player = @import("../../Player.zig");
 
-// a cat cell is 2 tiles square, its middle over the body's (art/player.zig kitty)
-const cat_tiles = 2;
-const cat_half: f32 = cat_tiles * engine_shader_layout.tile_px / 2;
+const cat_tiles = art_player.kitty.cell_tiles;
+const cat_half: f32 = art_player.kitty.cell_px / 2;
 
 pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const cat = &seen.runs.kittygun;
@@ -22,9 +25,10 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
         .back => .{ .leap, cat.dir.opposite() },
         .rake => .{ if (clawing(cat.ticks)) .rake else .leap, cat.dir },
     };
-    const corner = cat.pos + held_corner(seen.player) -
-        SystemWeaponKittygun.muzzle_over(seen.player.feet_middle(), cat.dir.ahead());
-    const look = art_player.kitty.cats[seen.skilltree.blade_gain(.kittygun)].get(dir);
+    const level = seen.skilltree.blade_gain(.kittygun);
+    const mouth = art_player.kitty.flash_at[level].get(cat.dir);
+    const corner = cat.pos - @Vector(2, f32){ @floatFromInt(mouth[0]), @floatFromInt(mouth[1]) };
+    const look = art_player.kitty.cats[level].get(dir);
     const cell = look.cell(@backingInt(frame));
     const top_left = @round(corner);
     const sprite = engine_sheet_cell.sprite(top_left[0], top_left[1], cell, cat_tiles, cat_tiles);
@@ -38,13 +42,8 @@ fn clawing(ticks: u16) bool {
     return ticks % SystemWeaponKittygun.rake_ticks < SystemWeaponKittygun.rake_ticks / 2;
 }
 
-// the held cat cell's top left: its middle over the feet's, on the body's ground
-fn held_corner(player: *const Player) @Vector(2, f32) {
-    return .{ player.feet_middle()[0] - cat_half, player.pos[1] };
-}
-
-/// the cat over the body frame that holds it, behind the body from the back (the key); the arms
-/// hold no blade, and none while the cat is out
+/// the cat over the body frame that holds it, behind the body from the back (the key), white in
+/// the hurt flash; the arms hold no blade, and none while the cat is out
 pub fn hand(
     sorted: *EngineSorted,
     seen: Seen,
@@ -52,6 +51,7 @@ pub fn hand(
     key: f32,
 ) bool {
     const player = seen.player;
+    if (player.niche.cat_out) return true;
     const body = player_look.strip(player);
     const held = art_player.kitty.carried(body, player_look.frame(player)) orelse return true;
     const level = seen.skilltree.blade_gain(.kittygun);
@@ -60,11 +60,45 @@ pub fn hand(
         @floatFromInt(held.nudge[0]),
         @floatFromInt(held.nudge[1]),
     };
-    const cell = look.cell(@backingInt(held.cat));
-    const sprite = engine_sheet_cell.sprite(corner[0], corner[1], cell, cat_tiles, cat_tiles);
+    var cell: engine_shader_layout.Cell = @bitCast(look.cell(@backingInt(held.cat)));
+    if (held.flash) cell.tint = @backingInt(palette.Tint.flash);
+    const shown: u32 = @bitCast(cell);
+    const sprite = engine_sheet_cell.sprite(corner[0], corner[1], shown, cat_tiles, cat_tiles);
     sorted.add_keyed(sprite, key);
+    const facing = player_look.shown_dir(player);
+    const aiming = std.meta.eql(body, art_player.kitty.aim_body.get(facing));
+    if (aiming) if (SystemWeaponKittygun.last_round(player)) |fired| {
+        var at: @Vector(2, i8) = art_player.kitty.flash_at[level].get(facing);
+        if (held.cat == .kick) at += art_player.kitty.kick_mouth.get(facing);
+        add_flash(sorted, fired, at, corner, facing, key);
+    };
     return true;
 }
+
+// a burst's flash strobes with its rounds (a frame a tick, out the third), a blast's lingers
+fn add_flash(
+    sorted: *EngineSorted,
+    fired: SystemWeaponKittygun.Fired,
+    at: @Vector(2, i8),
+    cat_corner: @Vector(2, f32),
+    facing: EngineSheetStrip.Dir,
+    key: f32,
+) void {
+    const flash = art_fx.muzzle_flash;
+    const kind: flash.Kind = if (fired.kind == .bullet) .burst else .blast;
+    const frame = fired.ticks / flash_frame_ticks.get(kind);
+    if (frame >= flash.frames) return;
+    const mouth = flash.mouth(facing);
+    const x = cat_corner[0] + @as(f32, @floatFromInt(@as(i16, at[0]) - mouth[0]));
+    const y = cat_corner[1] + @as(f32, @floatFromInt(@as(i16, at[1]) - mouth[1]));
+    const sprite = engine_sheet_cell.sprite(x, y, flash.cell(kind, facing, frame), 1, 1);
+    sorted.add_keyed(sprite, key + key_bias.muzzle_flash);
+}
+
+const flash_frame_ticks = std.EnumArray(art_fx.muzzle_flash.Kind, u16).init(.{
+    .burst = 1,
+    .blast = 2,
+});
 
 // the held cat cell's top left on the drawn body: its middle over the body's
 fn corner_on(figure: engine_shader_layout.Sprite) @Vector(2, f32) {
@@ -73,8 +107,14 @@ fn corner_on(figure: engine_shader_layout.Sprite) @Vector(2, f32) {
     return .{ middle - cat_half, figure.y };
 }
 
-test "the cat leaps out of the arms from where they held it" {
-    const player = Player.init(.{ 37, 52 });
-    const on_body = corner_on(player_look.sprite_at(&player, 1));
-    try std.testing.expectEqual(held_corner(&player), on_body);
+test "the cat leaps out of the arms from where they held it, its rounds from its mouth" {
+    var player = Player.init(.{ 37, 52 });
+    for (std.enums.values(EngineSheetStrip.Dir)) |facing| for (0..3) |level| {
+        player.dir = facing;
+        const on_body = corner_on(player_look.sprite_at(&player, 1));
+        const at = art_player.kitty.flash_at[level].get(facing);
+        const mouth = SystemWeaponKittygun.mouth(&player, @intCast(level));
+        const from = mouth - @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
+        try std.testing.expectEqual(on_body, from);
+    };
 }

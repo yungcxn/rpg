@@ -61,9 +61,10 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
-// status tints (kb/design/combat.txt status tints): each color of a tinted sprite swaps for another
-// of the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint), none draws it as is
-pub const Tint = enum(u3) { none, cold, poison, grime, burn, charge, dark };
+// status tints (kb/design/combat.txt status tints) and the hurt flash: each color of a tinted
+// sprite swaps for another of the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint),
+// none draws it as is
+pub const Tint = enum(u3) { none, cold, poison, grime, burn, charge, dark, flash };
 
 // slowed (the moon's mist) one step toward sky and blue: warm hues go to their cold neighbour,
 // the cold ones and the extremes stay. indexed by `Color`
@@ -107,6 +108,13 @@ pub const dark = [16]Color{
     .green, .orange, .navy, .navy, .purple, .blue, .sand, .sky,
 };
 
+// the hurt flash on what the body holds: every color snow, ink stays (a flash body's raster,
+// agent/tool/px/shot.zig flash)
+pub const flash = [16]Color{
+    .clear, .ink,  .snow, .snow, .snow, .snow, .snow, .snow,
+    .snow,  .snow, .snow, .snow, .snow, .snow, .snow, .snow,
+};
+
 pub fn map_of(tint: Tint) [16]Color {
     return switch (tint) {
         .none => same: {
@@ -120,6 +128,7 @@ pub fn map_of(tint: Tint) [16]Color {
         .burn => burn,
         .charge => charge,
         .dark => dark,
+        .flash => flash,
     };
 }
 

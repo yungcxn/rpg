@@ -52,6 +52,7 @@ pub const Id = enum(u8) {
     flame,
     crack,
     crack_up,
+    round_hit,
 };
 
 const mist_steps: []const Step = &.{
@@ -444,6 +445,15 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     // a blade look's hit at the contact (kb/design/weapons.txt blade levels), its look and facing
     // in its pick (fx/particle.zig blade_hit)
     .blade_hit = .{ .life = .{ 9, 9 }, .gravity = 0, .glow = true },
+    // a Kittygun round's pop where it strikes: a white star, a sand one, a plus, a speck
+    .round_hit = .{
+        .steps = &.{
+            look(.snow, .star), look(.sand, .star), look(.sand, .plus), look(.orange, .dot),
+        },
+        .life = .{ 8, 8 },
+        .gravity = 0,
+        .glow = true,
+    },
     // red lead paint knocked off the painted span
     .paint = .{
         .steps = &.{

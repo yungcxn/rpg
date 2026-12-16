@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 16:01",
-      "secs": 23.722,
+      "at": "2026-12-16 17:03",
+      "secs": 31.237,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 16:20",
-      "secs": 126.2916177,
+      "at": "2026-12-16 17:11",
+      "secs": 113.430783117,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-16 16:10",
-      "secs": 48.055,
+      "at": "2026-12-16 16:59",
+      "secs": 25.547,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -166,7 +166,7 @@
     },
     {
       "at": "2026-12-16 17:00",
-      "what": "shortcut: Kittygun borrows: its rounds show only a spark trail, no muzzle flash (view/fight/effect.zig), its bag sign cells are clear (art/hud.zig), its sounds are the cannon's and the clank (fight/weapon/kittygun.zig, entity/Shots.zig); the cat is not drawn in a roll or a flinch (view/fight/kittygun.zig hand); cat-art-rounds, cat-sounds and cat-wire end them (open.json cat-gun)",
+      "what": "shortcut: Kittygun borrows: its bag sign cells are clear (art/hud.zig), its sounds are the cannon's and the clank (fight/weapon/kittygun.zig, entity/Shots.zig); cat-sounds and cat-wire end them (open.json cat-gun)",
       "note": ""
     }
   ]

@@ -74,6 +74,8 @@ pub const Spec = struct {
     hit: ?recipe.Id = null,
     trail: fx_particle_kind.Id,
     shards: fx_particle_kind.Id,
+    // one pop where it strikes, over the trail's burst and the shards
+    impact: ?fx_particle_kind.Id = null,
     glow_z: f32,
 };
 
@@ -153,39 +155,46 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .speeds = &steady(6, 16),
         .along = 6,
         .across = 3,
-        .up = 10,
+        .up = kitty_up,
         .poise = 1,
         .weight = .graze,
         .trail = .spark,
         .shards = .spark,
-        .glow_z = 10,
+        .impact = .round_hit,
+        .glow_z = kitty_up,
     },
     .pellet = .{
         .hit = .clank,
         .speeds = &steady(4, 16),
         .along = 4,
         .across = 4,
-        .up = 10,
+        .up = kitty_up,
         .poise = 2,
         .shove = 6,
         .trail = .spark,
         .shards = .spark,
-        .glow_z = 10,
+        .impact = .round_hit,
+        .glow_z = kitty_up,
     },
     .slug = .{
         .hit = .clank,
         .speeds = &steady(6, 16),
         .along = 6,
         .across = 4,
-        .up = 10,
+        .up = kitty_up,
         .poise = 6,
         .weight = .heavy,
         .shove = 10,
         .trail = .spark,
         .shards = .spark,
-        .glow_z = 10,
+        .impact = .round_hit,
+        .glow_z = kitty_up,
     },
 });
+
+// Kittygun's rounds fly at the height of the cat's mouth from the side, their ground on the
+// feet's line (system/weapon/Kittygun.zig mouth)
+const kitty_up = 6;
 
 pub const home_share = 2;
 /// a lobbed bomb's height, px (the view and the flames it sheds share it)

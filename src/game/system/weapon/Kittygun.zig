@@ -10,6 +10,8 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Context = @import("Context.zig");
+const Player = @import("../../Player.zig");
+const art_player = @import("../../art/player.zig");
 
 const Kittygun = @This();
 
@@ -19,8 +21,6 @@ const pull_degrees = [3]f32{ 30, 45, 60 };
 const cone_degrees = [3]f32{ 24, 18, 12 };
 const pellet_skip = [3]u16{ 8, 4, 0 };
 pub const pellets = 7;
-// px ahead of the feet's middle the muzzle sits
-const muzzle_lead = 6;
 
 // the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
 const leap_speed = 4;
@@ -43,16 +43,28 @@ raked: u8 = 0,
 // (system/weapon.zig strike), once the pellets have struck
 riposted: ?u8 = null,
 
-/// the muzzle: in the air over the feet, a little ahead along `way`
-pub fn muzzle(scene: Scene, way: @Vector(2, f32)) @Vector(2, f32) {
-    return muzzle_over(scene.player.feet_middle(), way);
+/// the cat's mouth, where its rounds go out and its leap starts: its firing cell's flash point
+/// (art_player.kitty.flash_at), the cell's middle over the feet's, its top on the body's
+pub fn mouth(player: *const Player, level: u2) @Vector(2, f32) {
+    const at = art_player.kitty.flash_at[level].get(player.dir);
+    const cell_half = art_player.kitty.cell_px / 2;
+    const corner: @Vector(2, f32) = .{ player.feet_middle()[0] - cell_half, player.pos[1] };
+    return corner + @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
 }
 
-pub fn muzzle_over(feet: @Vector(2, f32), way: @Vector(2, f32)) @Vector(2, f32) {
-    const up = EntityShots.specs.get(.bullet).up;
-    const hand: @Vector(2, f32) = .{ feet[0], feet[1] - up };
-    return hand + way * @as(@Vector(2, f32), @splat(muzzle_lead));
+fn held_mouth(scene: Scene) @Vector(2, f32) {
+    return mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
 }
+
+// a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the
+// flash shows over the head and the round rises from behind it
+fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, f32) {
+    const from = held_mouth(scene);
+    const lowest = scene.player.feet_middle()[1] - round_lead - EntityShots.specs.get(kind).up;
+    return .{ from[0], @max(from[1], lowest) };
+}
+
+const round_lead = 6;
 
 // where a mob stands: its middle over its feet, the line a round's ground track must meet
 fn ground(scene: Scene, i: usize) @Vector(2, f32) {
@@ -79,15 +91,31 @@ pub fn blade(self: *Kittygun, context: Context, box: ?[4]f32) ?[4]f32 {
     return null;
 }
 
+pub const Fired = struct { kind: EntityShots.Kind, ticks: u16 };
+
+/// the round a firing move let go last and the ticks since (its muzzle flash); none before the
+/// first or in the pounce
+pub fn last_round(player: *const Player) ?Fired {
+    const firing = player.fighter() == .kittygun and player.mode == .attack and
+        player.move != .charged;
+    if (!firing) return null;
+    const spec = player.spec();
+    if (player.mode_ticks < spec.windup or spec.niche.rounds == 0) return null;
+    const since = player.mode_ticks - spec.windup;
+    const fired = @min(since / fight_combat.round_ticks, spec.niche.rounds - 1);
+    const ticks = since - fired * fight_combat.round_ticks;
+    return .{ .kind = round_of(player.move), .ticks = @intCast(ticks) };
+}
+
 fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
     const prey_mob = prey(scene, gain);
     if (scene.player.move == .riposte) self.riposted = if (prey_mob) |i| @intCast(i) else null;
-    const way = aim(scene, prey_mob);
-    const from = muzzle(scene, way);
     const player = scene.player;
     const kind = round_of(player.move);
+    const from = round_from(scene, kind);
+    const way = aim(scene, prey_mob, from + @Vector(2, f32){ 0, EntityShots.specs.get(kind).up });
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
     const cone = std.math.degreesToRadians(cone_degrees[gain]);
@@ -131,10 +159,10 @@ fn prey(scene: Scene, gain: u2) ?usize {
     return best;
 }
 
-/// onto the prey, else along the facing
-fn aim(scene: Scene, prey_mob: ?usize) @Vector(2, f32) {
+/// onto the prey from the ground under the mouth, else along the facing
+fn aim(scene: Scene, prey_mob: ?usize, from: @Vector(2, f32)) @Vector(2, f32) {
     const i = prey_mob orelse return scene.player.dir.ahead();
-    return engine_vecmath.unit(ground(scene, i) - scene.player.feet_middle());
+    return engine_vecmath.unit(ground(scene, i) - from);
 }
 
 const bullet_flight = flight(.bullet);
@@ -157,7 +185,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
     const ahead = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
     var nearest: f32 = leap_reach;
-    self.* = .{ .leap = .out, .pos = muzzle(scene, ahead), .dir = scene.player.dir };
+    self.* = .{ .leap = .out, .pos = held_mouth(scene), .dir = scene.player.dir };
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const to = ground(scene, i) - feet;
@@ -192,7 +220,7 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
         .out => self.leaping(scene),
         .rake => self.raking(scene),
         .back => {
-            const hand = muzzle(scene, player.dir.ahead());
+            const hand = held_mouth(scene);
             self.pos = engine_vecmath.toward(self.pos, hand, home_speed);
             if (@reduce(.And, self.pos == hand)) self.* = .{};
         },
@@ -204,7 +232,7 @@ fn leaping(self: *Kittygun, scene: Scene) void {
     const mob = self.mob orelse {
         const ahead: @Vector(2, f32) = @splat(leap_reach);
         const facing = scene.player.dir.ahead();
-        const spot = muzzle(scene, facing) + facing * ahead;
+        const spot = held_mouth(scene) + facing * ahead;
         self.pos = engine_vecmath.toward(self.pos, spot, leap_speed);
         if (@reduce(.And, self.pos == spot)) self.leap = .back;
         return;

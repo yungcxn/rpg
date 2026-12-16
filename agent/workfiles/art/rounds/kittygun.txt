@@ -37,3 +37,17 @@ check (px compose) at 6x: the cat rides the arms on every frame, up hides it beh
   (patch cat_patch/).
 - seen, for the page: the black tom facing down sits on the dark tunic (eyes carry it); the
   kitten facing down shows one eye; up rake frame shows an eye and nose px from behind.
+
+round 4 (2026-12-16, cat-art-rounds): grids agent/workfiles/art/kittygun/ (bullet, slug per 22.5
+degree heading, pellet, burst and blast flash facing right; down and up are px turn r90, r270),
+sheet row 0 tiles 80..111 (flat normals). Rotsprite made the 1 px tracers uneven (6 to 10 px,
+doubled px at 45): the bullet headings are hand placed 2:1 and 1:1 stairs, the slug's diagonals
+hand fixed. The cat's mouth per level and facing read off the fire cells (art/player.zig
+kitty.flash_at); rounds leave it (rounds fly 6 px up, the side mouth's height), from the back the
+flash shows over the head and the round rises from behind it. Roll: the cat leaps over the
+tumbling body (leap cell, a 12 px hop); flinch: the kick cat clings on, white in the hurt flash
+(palette.Tint.flash). Hits: a star, plus, speck particle (round_hit).
+- critic (live ctl shots, 4x and 8x): tracer leaves the flash on every facing; blast fan reads,
+  its dying flare follows the kick frame's mouth; up flash over the head. Weak, for the page: the
+  snow kitten facing down merges with its white flash; the down flash runs past the feet; the
+  ginger cat in the roll merges with the skin and hair (round 1's note).
