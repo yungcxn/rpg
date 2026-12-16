@@ -1,0 +1,26 @@
+glove (hands scroll) round log (art.txt step 0), open while hands-scroll's art waits on pages
+
+round 1 (2026-12-16, concept, page 2026-12-16-glove-concepts):
+- model: agent/workfiles/blender/glove.py, a pose library (one action, a pose a tick, LIB order);
+  GLOVE_S sets the px size (1.5 the mockups' glove, about 20 px tall; 3.0 the heavy clap).
+  Materials px/raster/material.zig glove (seam: blue lines between fingers) and glove_band.
+- scratch: agent/scratch/glove/ (lib.sh renders the library at 6x, mock.py composes the clips
+  from the sheet's read aloud and crab frames on grass, page.py builds the page).
+- critic: fingers fused into a mitten until the seam material and a wider fan; a palm down
+  slap with the fingers away showed only the red cuff: slap (squat) then slapped (flattened)
+  reads; two open palms side by side read as raised hands, not a clap: clap leaned in
+  (mirrored for the other hand), clapped at contact.
+- weak, for the page: the count poses two and three read muddled at 1.5; the snap (flick_load,
+  flick) reads as a hand appearing, not a snap; the tablecloth ripple is faint.
+- kept list: (none yet)
+- never again: a palm down pose with the cuff toward the view (reads as a red ball)
+- the user: round 1 answered (taste.txt 2026-12-16 glove-concepts); round 2 combines it.
+
+round 2 (2026-12-16, page 2026-12-16-glove-concepts-2):
+- poses snap_load, snapped (the snap), flick_side_load, flick_side (the flick, pointing right,
+  mirrored at the mob). scratch: base.py (the compositor), mock2.py (the clips), page2.py.
+- the glove idles by the shoulder (24 px up) and darts out in 4 frames; the full stack blinks
+  faster over 60 frames (2 s), then the double clap.
+- critic: the count reads over the head (one, two, three); the snap reads by its crack rays
+  more than by the hand; the flick reads side on; the speed lines of the knocked crab cross
+  the returning glove (mockup only).

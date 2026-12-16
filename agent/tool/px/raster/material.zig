@@ -442,6 +442,9 @@ pub const table = [_]Material{
     .{ .name = "cat_eye", .ramp = tones(&.{.lime}), .detail = true },
     .{ .name = "cat_nose", .ramp = tones(&.{.pink}), .detail = true },
     .{ .name = "cat_mouth", .ramp = tones(&.{ .ink, .wine }), .base = 0.5, .detail = true },
+    // the hands scroll's glove: its fingers apart by blue seams, the cuff's red band
+    .{ .name = "glove", .ramp = tones(&.{ .blue, .sky, .sky, .snow, .snow }), .seam = true },
+    .{ .name = "glove_band", .ramp = tones(&.{ .wine, .red, .red }), .base = 0.5 },
 };
 
 const by_name = blk: {

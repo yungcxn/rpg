@@ -19,23 +19,10 @@
   ],
   "jobs": [
     {
-      "id": "flash-tint",
-      "title": "hurt_flash cells drawn as the flash tint over the hurt cells",
-      "topic": "code-style",
-      "state": "idea",
-      "at": "2026-12-16 17:40",
-      "after": [],
-      "notes": [
-        "seen in cat-art-rounds: palette.Tint.flash = px shot's flash raster (non ink to snow)",
-        "drops the flash rows and spec lines; check each form's flash is that raster first"
-      ],
-      "est": 60
-    },
-    {
       "id": "hands-scroll",
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-07 18:49",
       "after": [],
       "notes": [
@@ -43,7 +30,58 @@
         "ideas first",
         "loop: claps stack, stack 3 a heavy clap with sound (kb combat.txt magic)"
       ],
-      "est": 300
+      "est": 900,
+      "begun": "2026-12-16 20:09",
+      "subs": [
+        {
+          "id": "glove-concepts",
+          "title": "concept page: three glove ideas in game (cast, claps, the 3rd clap, heavy, charge)",
+          "state": "done",
+          "notes": [
+            "a The Count (over the mob), b Out Of The Page (a stretched sleeve), c Sleight (puffs)",
+            "model agent/workfiles/blender/glove.py; round log workfiles/art/rounds/glove.txt"
+          ]
+        },
+        {
+          "id": "glove-concepts-2",
+          "title": "round 2: free glove, lights per 3rd hit, the stomp heavy, the count as the charge",
+          "state": "review",
+          "notes": [
+            "the user: free glove in a short range, stomp heavy +1 stack, 2 s then the double clap",
+            "open: snap or flick, the count over the head or the mob, the release",
+            "sounds must be extremely well designed (glove-sounds)"
+          ],
+          "page": "2026-12-16-glove-concepts-2"
+        },
+        {
+          "id": "glove-class",
+          "title": "the class: claps, the clap stack status, the returning heavy clap, heavy, charged",
+          "state": "ready",
+          "notes": [
+            "Shots or a hand actor per the pick; mana costs as the other scrolls; tests, walks"
+          ]
+        },
+        {
+          "id": "glove-art",
+          "title": "the glove in the atlas: poses, the clap flash, stack pips, the heavy clap frames",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "glove-sounds",
+          "title": "glove sounds: clap, stacking, the heavy clap, the cast; listen page",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-16: extremely well designed sounds here"
+          ]
+        },
+        {
+          "id": "glove-ship",
+          "title": "owned at dev start, hand cycle, name and story, bag sign (a roll), goldens, kb",
+          "state": "ready",
+          "notes": []
+        }
+      ]
     },
     {
       "id": "dreck-depth",

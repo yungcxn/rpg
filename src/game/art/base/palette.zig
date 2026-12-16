@@ -108,8 +108,8 @@ pub const dark = [16]Color{
     .green, .orange, .navy, .navy, .purple, .blue, .sand, .sky,
 };
 
-// the hurt flash on what the body holds: every color snow, ink stays (a flash body's raster,
-// agent/tool/px/shot.zig flash)
+// the hurt flash on what the body holds: every color snow, ink stays; the baked flash bodies
+// (px shot flash) also clear their inner ink lines, which no color map can
 pub const flash = [16]Color{
     .clear, .ink,  .snow, .snow, .snow, .snow, .snow, .snow,
     .snow,  .snow, .snow, .snow, .snow, .snow, .snow, .snow,

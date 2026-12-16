@@ -805,3 +805,12 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   make sense here it should be more 3d" (round 2: the turn rendered from the cat model)
 2026-12-16 cat-sign round 2 (the turn rendered from the cat model, coats a b c): "okay this is
   nice"; the coat q and a: "one sign for every level" (each level's own cat, built so)
+2026-12-16 glove-concepts page (a The Count, b Out Of The Page, c Sleight; heavy and charged):
+  "out of the page is good, but not connected to the body, it should be flying in some range
+  but not so long thats too op. and exactly the clap of sleight at the end would be what will
+  play after lets say 2s when the stack is full ... but sleight per se is bad. and the count is
+  also good, keep the finger counting as an idea ... but count as an attack is bad. the bottom
+  stomp which is the end animation of the count is as a standalone attack good as a heavy. we
+  could use the counting as loading but idk yet if its above the enemy or above my player head.
+  i dont think count should stack, the hit at the end could add 1 stack. id say we also add
+  some type of schnipsen" (round 2 combines them); "we need extremely well designed sounds here"

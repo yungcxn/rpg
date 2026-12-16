@@ -100,7 +100,13 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - magic: the scrolls get overhauled; a third scroll, hands: a white glove hand doing unimaginable
   things (the user 2026-12-10: it is a white glove; own shape and moves, no known glove). Its
   loop (the user 2026-12-13, from the saber page's Postmark idea): claps stack on the enemy, the
-  third stack comes back as a heavy clap on it, with its own sound. Scrolls
+  third stack comes back as a heavy clap on it, with its own sound. Round 1 (the user
+  2026-12-16, page glove-concepts): the glove flies free of the body (no sleeve) within a short
+  range; a full stack plays, about 2 s later, two big gloves popping in either side and clapping
+  the mob; the stomp (the glove rises, grows, slams flat) is the heavy and adds one stack; the
+  finger count (1, 2, 3) is kept as an idea, maybe the charge's loading (over the mob or over
+  the player: open), never an attack and never a stack; a schnipsen joins; puffs that pop the
+  glove in beside the mob for every cast are out. Its sounds extremely well designed. Scrolls
   (the user 2026-12-09, q and a): burst becomes the fire scroll, spark becomes the thunder scroll
   (lights: a forked bolt that jumps on to the nearest charged mob; the held heavy marks a spot ahead
   and lightning strikes it after a beat, wider in rain or storm). Round 2 (the user 2026-12-09,
