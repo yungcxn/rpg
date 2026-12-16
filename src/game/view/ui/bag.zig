@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
+const Skilltree = @import("../../Skilltree.zig");
 const ui_text = @import("../../ui/text.zig");
 const ui_motion = @import("../../ui/motion.zig");
 const UiBag = @import("../../ui/Bag.zig");
@@ -57,6 +58,7 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
     const inventory = &game.inventory;
     const bag_state = &game.windows.bag;
     const cursor = &game.ui.cursor;
+    const skilltree = &game.skilltree;
     for (0..UiBag.places) |i| {
         const place: u8 = @intCast(i);
         const row = UiBag.row_of(place);
@@ -88,7 +90,7 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
         const hop: f32 = @floatFromInt(@intFromBool(here and cursor.used < ui_motion.hop_ticks));
         const count = if (UiBag.food_index(inventory, place)) |food| inventory.count[food] else 0;
         const pose: ui_motion.Pose = if (here) cursor.sign_pose() else .full;
-        n += thing_px(out[n..], thing, count, slot_x, slot_y, hop, pose);
+        n += thing_px(out[n..], thing, skilltree, count, slot_x, slot_y, hop, pose);
     }
 
     const cursor_px = UiBag.px_of(bag_state.at);
@@ -110,7 +112,7 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
         const shadow = art_hud.ground_shadow[@intFromBool(thing == .item)];
         out[n] = engine_sheet_cell.hud(cursor_x, cursor_y + shadow_dy, shadow);
         n += 1;
-        n += thing_px(out[n..], thing, 0, cursor_x, cursor_y, lift_px, picked);
+        n += thing_px(out[n..], thing, skilltree, 0, cursor_x, cursor_y, lift_px, picked);
     };
     if (shown) |thing| {
         const line = line_of(thing);
@@ -127,10 +129,11 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
 }
 
 // a thing in its slot: an item with its stack's count over the corner, a right hand class
-// by its sign in `pose`
+// by its sign at its level in `pose`
 fn thing_px(
     out: []engine_shader_layout.Sprite,
     thing: PlayerInventory.Thing,
+    skilltree: *const Skilltree,
     count: u8,
     x: f32,
     y: f32,
@@ -151,7 +154,7 @@ fn thing_px(
             );
         },
         .weapon => |weapon| {
-            const sign = hud.signs.get(weapon).?[@backingInt(pose)];
+            const sign = hud.sign_cell(weapon, skilltree, pose).?;
             out[0] = engine_sheet_cell.hud(x, y - lift, sign);
             return 1;
         },

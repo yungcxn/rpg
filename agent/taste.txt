@@ -801,3 +801,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   is nice, its decided"
 2026-12-16 kittygun-sounds page (rounds and pounce before | after, the three cats in play, each
   call alone, the gun alone): "sounds are extremely nice, review done" (all as built)
+2026-12-16 cat-sign page (the rifle cat sign, its turn squashed flat, coats a b c): "turn does
+  make sense here it should be more 3d" (round 2: the turn rendered from the cat model)
+2026-12-16 cat-sign round 2 (the turn rendered from the cat model, coats a b c): "okay this is
+  nice"; the coat q and a: "one sign for every level" (each level's own cat, built so)

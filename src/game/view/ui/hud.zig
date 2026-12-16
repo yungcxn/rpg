@@ -107,16 +107,30 @@ pub fn fps(out: []engine_shader_layout.Sprite, view_w: f32, rate: f32) usize {
     return lettering.text_at(out, line, view_w - hud_margin - width, hud_margin, .{});
 }
 
-/// each bag class's sign by its tag (art/hud.zig weapon_sign): full, half and edge on; the
-/// forms' own classes have none
-pub const signs = signs: {
+/// each bag class's signs by its tag and level (art/hud.zig weapon_sign): full, half and edge
+/// on; a class drawn once shows it at every level; the forms' own classes have none
+const signs = signs: {
     const bag = std.enums.values(fight_combat.Weapon)[0..fight_class.in_hand];
     const drawn = std.meta.fieldNames(@TypeOf(art_hud.weapon_sign)).len;
     if (drawn != bag.len) @compileError("art/hud.zig weapon_sign: a sign per bag class");
-    var out: std.EnumArray(fight_combat.Weapon, ?[3]u32) = .initFill(null);
-    for (bag) |weapon| out.set(weapon, @field(art_hud.weapon_sign, @tagName(weapon)));
+    var out: std.EnumArray(fight_combat.Weapon, ?[3][3]u32) = .initFill(null);
+    for (bag) |weapon| {
+        const sign = @field(art_hud.weapon_sign, @tagName(weapon));
+        const every_level: [3][3]u32 = if (@TypeOf(sign) == [3]u32) @splat(sign) else sign;
+        out.set(weapon, every_level);
+    }
     break :signs out;
 };
+
+/// the cell of `weapon`'s sign at its level in `pose`; null for the forms' own classes
+pub fn sign_cell(
+    weapon: fight_combat.Weapon,
+    skilltree: *const Skilltree,
+    pose: ui_motion.Pose,
+) ?u32 {
+    const levels = signs.get(weapon) orelse return null;
+    return levels[skilltree.blade_gain(weapon)][@backingInt(pose)];
+}
 
 pub fn draw(
     out: []engine_shader_layout.Sprite,
@@ -180,12 +194,12 @@ pub fn draw(
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint, game.hint_t, left_x);
     const sign = hud.sign(game.player.weapon);
-    const cells = if (shows_sign(game.player.shape())) signs.get(sign.class) else null;
-    if (cells) |shown| {
-        const sign_cell = shown[@backingInt(sign.pose)];
+    const shown = shows_sign(game.player.shape());
+    const cell = if (shown) sign_cell(sign.class, &game.skilltree, sign.pose) else null;
+    if (cell) |sign_now| {
         const sign_x: f32 = @floatFromInt(sign_x_for(hearts, vessel));
         out[n] = engine_sheet_cell.hud(sign_x, row_y + shadow_dy, art_hud.ground_shadow[0]);
-        out[n + 1] = engine_sheet_cell.hud(sign_x, row_y, sign_cell);
+        out[n + 1] = engine_sheet_cell.hud(sign_x, row_y, sign_now);
         n += 2;
     }
 
@@ -523,7 +537,7 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     var buf: [128]engine_shader_layout.Sprite = undefined;
     const hearts = game.skilltree.max_health / fight_hp.heart;
     const at: f32 = @floatFromInt(sign_x_for(hearts, game.skilltree.vessel));
-    const sign_cell = struct {
+    const drawn_sign = struct {
         fn of(list: []const engine_shader_layout.Sprite, x: f32) u32 {
             for (list) |sprite| if (sprite.x == x and sprite.y == row_y) return sprite.cell;
             return engine_sheet_cell.empty;
@@ -532,16 +546,33 @@ test "the weapon sign: the class in hand by the bars, a swap flips it in 6 ticks
     const first = buf[0..draw(&buf, &game, false, camera.view_h)];
     const sword = art_hud.weapon_sign.hedgecutter;
     const moon = art_hud.weapon_sign.moon;
-    try t.expectEqual(sword[0], sign_cell(first, at));
+    try t.expectEqual(sword[0], drawn_sign(first, at));
     var swap: input_control.Actions = .empty;
     swap.insert(.swap);
     game.step(swap);
     try t.expectEqual(fight_combat.Weapon.moon, game.player.weapon);
     const want = [_]u32{ sword[1], sword[1], sword[2], moon[2], moon[1], moon[1], moon[0] };
     for (want) |cell| {
-        try t.expectEqual(cell, sign_cell(buf[0..draw(&buf, &game, false, camera.view_h)], at));
+        try t.expectEqual(cell, drawn_sign(buf[0..draw(&buf, &game, false, camera.view_h)], at));
         game.step(.empty);
     }
+}
+
+test "sign_cell: Kittygun shows the cat its level carries, a class drawn once keeps it" {
+    const t = std.testing;
+    var skilltree: Skilltree = .{};
+    const form_class = std.enums.values(fight_combat.Weapon)[fight_class.in_hand];
+    const cats: [3][3]u32 = art_hud.weapon_sign.kittygun;
+    for (0..3) |gain| {
+        const level: u2 = @intCast(gain + 1);
+        skilltree.set_blade_level(.kittygun, level);
+        skilltree.set_blade_level(.hedgecutter, level);
+        const cat = cats[gain][2];
+        try t.expectEqual(cat, sign_cell(.kittygun, &skilltree, .edge).?);
+        const sword = art_hud.weapon_sign.hedgecutter[1];
+        try t.expectEqual(sword, sign_cell(.hedgecutter, &skilltree, .half).?);
+    }
+    try t.expectEqual(null, sign_cell(form_class, &skilltree, .full));
 }
 
 test "a bar per px: whole pieces, then the last one cut" {

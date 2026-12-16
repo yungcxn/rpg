@@ -58,7 +58,8 @@ pub const static = [4]u32{
 pub const separator = engine_sheet_cell.at(79, 45);
 pub const heart_flash = engine_sheet_cell.at(80, 45);
 pub const heart_chips = [2]u32{ engine_sheet_cell.at(81, 45), engine_sheet_cell.at(82, 45) };
-// a sign per class the bag holds, by its tag (view/ui/hud.zig signs): full, half and edge on
+// a sign per class the bag holds, by its tag (view/ui/hud.zig signs): full, half and edge on;
+// one for every level, or a sign per level
 pub const weapon_sign = .{
     .hedgecutter = sign_at(83),
     .bridgebreaker = sign_at(86),
@@ -70,8 +71,8 @@ pub const weapon_sign = .{
     .shears = sign_at(110),
     .boulderhead = sign_at(113),
     .wellchain = sign_at(116),
-    // shortcut: clear cells until cat-wire draws its sign (open.json cat-gun)
-    .kittygun = sign_at(119),
+    // the cat each level carries: the black tom, the ginger, the snow kitten
+    .kittygun = [3][3]u32{ sign_at(119), sign_at(122), sign_at(125) },
     .thunder = sign_at(92),
     .fire = sign_at(95),
 };

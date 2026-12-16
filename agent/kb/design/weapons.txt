@@ -321,6 +321,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   round kind and its own strike; the cat's calls baked per level (tom, ginger, kitten): a spit
   under each blast, a rising growl in the charge, a yowl on the pounce, a chirp home, an idle
   purr after 3 s.
+  Sign (page cat-sign 2026-12-16, the user: "it should be more 3d", then "this is nice" and "one
+  sign for every level"): a sign per level, the cat it carries, nose up the sign's diagonal; the
+  turn rendered from the cat model (half three quarter, edge on facing out), the first class
+  whose sign follows its level.
 - Reach round 2 (the user 2026-12-13, q and a): the heavies and the rake hop back only off a
   heavy body (one the run cannot throw aside), never on a light one or a miss; the held run
   stops 4 px short of a heavy body and hops back (run_hop), so running into one never hurts.
