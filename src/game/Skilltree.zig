@@ -263,7 +263,7 @@ test "the world's count buys the whole skill tree, parents first" {
     try t.expectEqual(@as(u3, 5), skilltree.level(.punch));
 }
 
-test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
+test "the table: blade is a root plus a twig a bag blade, chains are contiguous, costs sum" {
     const t = std.testing;
     var blade: usize = 0;
     for (std.enums.values(skilltree_node.Id)) |node| {
@@ -278,9 +278,9 @@ test "the table: blade is a root plus 14, chains are contiguous, costs sum" {
             .rule, .class_rule, .class_art => {},
         }
     }
-    try t.expectEqual(@as(usize, 21), blade);
-    try t.expectEqual(@as(u32, 102), skilltree_node.total_cost);
-    try t.expectEqual(@as(usize, 61), std.enums.values(skilltree_node.Id).len);
+    try t.expectEqual(@as(usize, 23), blade);
+    try t.expectEqual(@as(u32, 105), skilltree_node.total_cost);
+    try t.expectEqual(@as(usize, 63), std.enums.values(skilltree_node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

@@ -131,3 +131,73 @@ test "kittygun: with the cat out another class in hand still fights" {
     game.step(test_util.press(.attack));
     try t.expectEqual(.attack, game.player.mode);
 }
+
+fn rounds_fired(level: u2, move: fight_combat.Move) u32 {
+    var game = kitty_game(200);
+    game.skilltree.set_blade_level(.kittygun, level);
+    run(&game, 2);
+    game.step(test_util.press(if (move == .heavy) .heavy else .attack));
+    var fired: u32 = 0;
+    for (0..40) |_| {
+        const before = game.shots.n;
+        game.step(.empty);
+        fired += @intFromBool(game.shots.n > before);
+    }
+    return fired;
+}
+
+test "kittygun: each level's bursts fire more rounds" {
+    const light = fight_class.spec(.kittygun, .light1).niche;
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        const more: u32 = light.more_rounds * @as(u32, level - 1);
+        try t.expectEqual(light.rounds + more, rounds_fired(level, .light1));
+    }
+}
+
+test "kittygun: the pull widens a level, a mob 42 degrees off draws the round from level 2" {
+    for ([_]u2{ 1, 2 }, [_]bool{ false, true }) |level, struck| {
+        var game = kitty_game(48);
+        game.skilltree.set_blade_level(.kittygun, level);
+        game.mobs.pos[0][1] += 30;
+        game.step(test_util.press(.attack));
+        run(&game, 40);
+        try t.expectEqual(struck, taken(&game) > 0);
+    }
+}
+
+fn blast_spread(level: u2) [2]f32 {
+    var game = kitty_game(200);
+    game.skilltree.set_blade_level(.kittygun, level);
+    run(&game, 2);
+    game.step(test_util.press(.heavy));
+    while (game.shots.n == 0) game.step(.empty);
+    const edge = game.shots.dir[0];
+    var flown: u16 = 0;
+    while (game.shots.n > 0) : (flown += 1) game.step(.empty);
+    return .{ @abs(edge[1]), @floatFromInt(flown) };
+}
+
+test "kittygun: the shotgun's cone tightens and reaches further a level" {
+    var last = blast_spread(1);
+    for ([_]u2{ 2, 3 }) |level| {
+        const now = blast_spread(level);
+        try t.expect(now[0] < last[0] and now[1] > last[1]);
+        last = now;
+    }
+}
+
+test "kittygun: at level 3 a light after the long burst fires the heavy round, then bursts" {
+    var game = kitty_game(200);
+    game.skilltree.set_blade_level(.kittygun, 3);
+    run(&game, 2);
+    game.step(test_util.press(.attack));
+    for ([_]fight_combat.Move{ .light2, .light3, .finisher, .light1 }) |next| {
+        while (game.player.mode_ticks < game.player.spec().chain_from) game.step(.empty);
+        game.vitals.stamina = @floatFromInt(game.skilltree.vessel);
+        game.step(test_util.press(.attack));
+        try t.expectEqual(next, game.player.move);
+    }
+    var slugs: usize = 0;
+    for (game.shots.kind[0..game.shots.n]) |kind| slugs += @intFromBool(kind == .slug);
+    try t.expectEqual(@as(usize, 1), slugs);
+}

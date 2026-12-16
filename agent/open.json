@@ -23,7 +23,7 @@
       "title": "Kittygun: a held cat that shoots: bursts, a shotgun heavy, the pounce",
       "topic": "weapons",
       "state": "ready",
-      "at": "2026-12-16 14:20",
+      "at": "2026-12-16 15:55",
       "after": [],
       "notes": [
         "q and a 2026-12-15 in kb/design/weapons.txt Kittygun",
@@ -54,10 +54,20 @@
         {
           "id": "cat-tree",
           "title": "tree twig kittygun_rule and _art: words, menu model, spots, menu.png; level tests",
+          "state": "done",
+          "notes": [
+            "page: a collar bell, b yarn ball, c the tom hanging by his paws (KITTY_LOOK)",
+            "nodes, words, Lean table, level tests built; menu.png baked after the pick",
+            "after the pick: drop KITTY_LOOK, bake, ctl shot of the twig's buds"
+          ]
+        },
+        {
+          "id": "cat-twig-build",
+          "title": "the yarn twig baked: drop KITTY_LOOK (keep b), bake menu.png, ctl shot, golden",
           "state": "ready",
           "notes": [
-            "levels: kb/design/weapons.txt Kittygun levels (bursts, pull, cone, heavy round)",
-            "then test levels through the tree: bursts 4/7 and 5/9, pull 45/60, cone, finisher"
+            "tree_menu.py kittygun_twig keeps look b only; spots already written",
+            "check the yarn clears both buds in a ctl shot of the tree menu; rebless skilltree_menu"
           ]
         },
         {

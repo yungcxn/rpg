@@ -287,6 +287,14 @@ pub const strings: Strings = .{
             .name = "Rot to the stub",
             .about = "Rotten stub, +1 damage. A cut gunks up to 3.",
         },
+        .kittygun_rule = .{
+            .name = "Hair trigger",
+            .about = "Ginger cat, +1 damage. Longer bursts, a wider pull.",
+        },
+        .kittygun_art = .{
+            .name = "Parting shot",
+            .about = "Kitten, +1 damage. Bursts end in a heavy round.",
+        },
         .body_root = .{
             .name = "Second breath",
             .about = "Stamina comes back after 24 ticks, not 40.",
