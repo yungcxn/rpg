@@ -10,6 +10,8 @@ const art_player = @import("../../art/player.zig");
 const player_look = @import("../../player/look.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -94,13 +96,43 @@ test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the a
     const held = test_util.press(.heavy);
     for (0..fight_combat.charge_full + 2) |_| game.step(held);
     while (game.runs.kittygun.leap == .home) game.step(.empty);
-    try t.expectEqual(@as(?u8, 0), game.runs.kittygun.mob);
+    try t.expectEqual(@as(?Kittygun.Prey, .{ .mob = 0 }), game.runs.kittygun.prey);
     while (game.player.mode == .attack) game.step(.empty);
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode != .attack);
     while (game.runs.kittygun.leap != .home) game.step(.empty);
     const rake = fight_class.spec(.kittygun, .charged).damage;
     try t.expectEqual(Kittygun.rakes * rake, taken(&game));
+}
+
+// an open field, the player holding Kittygun `below` px under the dummy and `across` px right
+// of it, facing up, no mobs
+fn dummy_field(below: f32, across: f32) Game {
+    var game = Game.init_plain();
+    game.solid = @splat(false);
+    game.progress.gone = .full;
+    game.mobs.n = 0;
+    test_util.feet_at(&game, overworld.baked.dummy + @Vector(2, f32){ across, below });
+    game.player.weapon = .kittygun;
+    game.player.dir = .up;
+    return game;
+}
+
+test "kittygun: the pounce leaps at the training dummy and rakes it" {
+    var game = dummy_field(3 * engine_shader_layout.tile_px, 0);
+    const held = test_util.press(.heavy);
+    for (0..fight_combat.charge_full + 2) |_| game.step(held);
+    while (game.runs.kittygun.leap == .home) game.step(.empty);
+    try t.expectEqual(@as(?Kittygun.Prey, .dummy), game.runs.kittygun.prey);
+    while (game.runs.kittygun.leap != .home) game.step(.empty);
+    try t.expectEqual(@as(u32, Kittygun.rakes), game.dummy.hits);
+}
+
+test "kittygun: the pull draws a round onto the training dummy off the facing" {
+    var game = dummy_field(4 * engine_shader_layout.tile_px, 20);
+    game.step(test_util.press(.attack));
+    run(&game, 40);
+    try t.expect(game.dummy.hits > 0);
 }
 
 test "kittygun: the arms show the cat's bodies while it is home, the plain ones while it is out" {
@@ -124,7 +156,7 @@ test "kittygun: a pounce with nothing ahead leaps out and comes home" {
     const held = test_util.press(.heavy);
     for (0..fight_combat.charge_full + 2) |_| game.step(held);
     while (game.runs.kittygun.leap == .home) game.step(.empty);
-    try t.expectEqual(@as(?u8, null), game.runs.kittygun.mob);
+    try t.expectEqual(@as(?Kittygun.Prey, null), game.runs.kittygun.prey);
     for (0..120) |_| game.step(.empty);
     try t.expectEqual(Kittygun.Leap.home, game.runs.kittygun.leap);
     try t.expectEqual(@as(u16, 0), taken(&game));

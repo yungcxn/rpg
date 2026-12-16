@@ -795,3 +795,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-15 kittygun page (level line c picked in q and a): "the cat change and design is really
   good. keep that. i want perfect sounds etc aswell dont forget that. as realistic as possible
   cat sounds"
+2026-12-16 kittygun-moves page (every move in game, levels 1 2 3): "shooting especially the pump
+  like shot may have more smearing. but overall really good"

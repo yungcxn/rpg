@@ -87,7 +87,7 @@ fn add_flash(
     const flash = art_fx.muzzle_flash;
     const kind: flash.Kind = if (fired.kind == .bullet) .burst else .blast;
     const frame = fired.ticks / flash_frame_ticks.get(kind);
-    if (frame >= flash.frames) return;
+    if (frame >= flash.frames.get(kind)) return;
     const mouth = flash.mouth(facing);
     const x = cat_corner[0] + @as(f32, @floatFromInt(@as(i16, at[0]) - mouth[0]));
     const y = cat_corner[1] + @as(f32, @floatFromInt(@as(i16, at[1]) - mouth[1]));

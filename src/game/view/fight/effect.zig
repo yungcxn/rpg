@@ -63,7 +63,7 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
     }
 }
 
-// Kittygun's tracer and slug: the cell of the heading nearest its flight, up to down by
+// Kittygun's tracer, slug and pellet: the cell of the heading nearest its flight, up to down by
 // `heading_degrees`, mirrored flying left
 fn add_headed(
     sorted: *EngineSorted,
@@ -93,7 +93,7 @@ const headed = std.EnumArray(EntityShots.Kind, ?EngineSheetStrip).init(.{
     .fire_ball = null,
     .glowy = null,
     .bullet = art_fx.bullet,
-    .pellet = null,
+    .pellet = art_fx.pellet,
     .slug = art_fx.slug,
 });
 
@@ -225,7 +225,7 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
     .fire_ball = &art_fx.fire_ball,
     .glowy = &.{},
     .bullet = &.{},
-    .pellet = &art_fx.pellet,
+    .pellet = &.{},
     .slug = &.{},
 });
 
@@ -259,15 +259,17 @@ test "effects: a round shows the cell of its heading, mirrored flying left" {
         .{ .dir = .{ -0.9239, 0.3827 }, .heading = 5, .flip = true },
         .{ .dir = .{ 0, 1 }, .heading = 8, .flip = false },
     };
-    for (cases) |case| {
+    const rounds = [_]EntityShots.Kind{ .bullet, .pellet };
+    const strips = [_]EngineSheetStrip{ art_fx.bullet, art_fx.pellet };
+    for (rounds, strips) |kind, strip| for (cases) |case| {
         game.shots.n = 0;
-        game.shots.spawn(.bullet, .player, .{ 200, 200 }, case.dir, 10);
+        game.shots.spawn(kind, .player, .{ 200, 200 }, case.dir, 10);
         var buffers: EngineSorted.Buffers(8, 0) = .{};
         var sorted = buffers.sorted();
         add_shots(&sorted, &game);
         const cell: engine_shader_layout.Cell = @bitCast(sorted.items[0].s.cell);
-        const want: engine_shader_layout.Cell = @bitCast(art_fx.bullet.cell(case.heading));
+        const want: engine_shader_layout.Cell = @bitCast(strip.cell(case.heading));
         try std.testing.expectEqual(want.tx, cell.tx);
         try std.testing.expectEqual(case.flip, cell.flip);
-    }
+    };
 }

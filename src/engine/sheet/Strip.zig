@@ -164,10 +164,11 @@ pub fn mirrored(s: Strip, dir: Dir) Strip {
     return out;
 }
 
-/// the frame a countdown from `ticks` shows with `left` to go, the last once it ran out
+/// the frame a countdown from `ticks` shows with `left` to go, the last once it ran out; a
+/// countdown set longer than `ticks` (a ctl `mob` line) holds the first
 pub fn countdown_frame(ticks: u16, left: u16, frames: u32) u32 {
     if (ticks == 0) return frames - 1;
-    return @min(frames - 1, @as(u32, ticks - left) * frames / ticks);
+    return @min(frames - 1, @as(u32, ticks - @min(left, ticks)) * frames / ticks);
 }
 
 pub fn cell(s: Strip, at: u32) u32 {
@@ -193,4 +194,5 @@ test "countdown frame: the first at the start, the last as it runs out and once 
     try std.testing.expectEqual(@as(u32, 2), countdown_frame(40, 20, 4));
     try std.testing.expectEqual(@as(u32, 3), countdown_frame(40, 0, 4));
     try std.testing.expectEqual(@as(u32, 3), countdown_frame(0, 0, 4));
+    try std.testing.expectEqual(@as(u32, 0), countdown_frame(40, 6000, 4));
 }

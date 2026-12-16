@@ -298,6 +298,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   shots go along the facing, a machine within about 30 degrees of it pulls the shot onto it;
   the pounce leaps at the nearest machine ahead (up to 4 tiles), rakes it 3 times (stagger) and
   springs back into the arms, the player walks meanwhile but cannot fire.
+  The pull and the pounce take the training dummy as prey like a mob (2026-12-16: every other
+  attack hits it, a pounce leaping past it read broken).
   Page kittygun (the user 2026-12-15: "really good. keep that"): the chest carry as drawn
   (player/cat.py), levels line c, coat and size together: 1 a black tom, 2 a ginger young cat,
   3 a snow kitten. Sounds (the user): perfect, the cat's as realistic as possible (hiss, yowl,
