@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 14:28",
-      "secs": 23.968,
+      "at": "2026-12-16 16:01",
+      "secs": 23.722,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 15:31",
-      "secs": 114.981353721,
+      "at": "2026-12-16 16:20",
+      "secs": 126.2916177,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-16 14:32",
-      "secs": 25.478,
+      "at": "2026-12-16 16:10",
+      "secs": 48.055,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -88,8 +88,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-13 20:32",
-      "secs": 188.334,
+      "at": "2026-12-16 16:20",
+      "secs": 186.454,
       "budget": 180,
       "cmd": "zig run agent/tool/gate.zig -- --gpu",
       "note": ""
@@ -100,8 +100,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 15:27",
-      "secs": 170.752,
+      "at": "2026-12-16 16:03",
+      "secs": 31.305,
       "budget": 30,
       "cmd": "blender",
       "note": ""
@@ -165,8 +165,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-16 14:20",
-      "what": "shortcut: Kittygun borrows: its moves show the cyborg's .shoot pose and no blade art, its rounds only a spark trail (view/fight/effect.zig), the cat out of the arms is not drawn, its bag sign cells are clear (art/hud.zig), its sounds are the cannon's and the clank (fight/weapon/kittygun.zig, entity/Shots.zig); cat-art, cat-sounds and cat-wire end them (open.json cat-gun)",
+      "at": "2026-12-16 17:00",
+      "what": "shortcut: Kittygun borrows: its rounds show only a spark trail, no muzzle flash (view/fight/effect.zig), its bag sign cells are clear (art/hud.zig), its sounds are the cannon's and the clank (fight/weapon/kittygun.zig, entity/Shots.zig); the cat is not drawn in a roll or a flinch (view/fight/kittygun.zig hand); cat-art-rounds, cat-sounds and cat-wire end them (open.json cat-gun)",
       "note": ""
     }
   ]

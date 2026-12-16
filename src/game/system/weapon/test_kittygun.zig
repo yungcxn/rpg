@@ -6,6 +6,8 @@ const Kittygun = @import("Kittygun.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const test_util = @import("../test_util.zig");
+const art_player = @import("../../art/player.zig");
+const player_look = @import("../../player/look.zig");
 
 const t = std.testing;
 
@@ -97,6 +99,22 @@ test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the a
     while (game.runs.kittygun.leap != .home) game.step(.empty);
     const rake = fight_class.spec(.kittygun, .charged).damage;
     try t.expectEqual(Kittygun.rakes * rake, taken(&game));
+}
+
+test "kittygun: the arms show the cat's bodies while it is home, the plain ones while it is out" {
+    var game = kitty_game(48);
+    game.step(.empty);
+    const dir = game.player.dir;
+    try t.expectEqual(art_player.kitty.idle_body.get(dir), player_look.strip(&game.player));
+    const held = test_util.press(.heavy);
+    for (0..fight_combat.charge_full + 2) |_| game.step(held);
+    while (game.runs.kittygun.leap == .home) game.step(.empty);
+    try t.expectEqual(dir, game.runs.kittygun.dir);
+    while (game.player.mode == .attack) game.step(.empty);
+    try t.expectEqual(art_player.idle.get(dir), player_look.strip(&game.player));
+    while (game.runs.kittygun.leap != .home) game.step(.empty);
+    game.step(.empty);
+    try t.expectEqual(art_player.kitty.idle_body.get(dir), player_look.strip(&game.player));
 }
 
 test "kittygun: a pounce with nothing ahead leaps out and comes home" {

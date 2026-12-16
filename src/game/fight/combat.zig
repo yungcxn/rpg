@@ -221,6 +221,10 @@ pub const Motion = enum(u8) {
     drag,
     glowy_throw,
     glowy_catch,
+    // Kittygun's (player/Pose.zig): the bursts, the blasts and their kick, the cat let go
+    kitty_burst,
+    kitty_blast,
+    kitty_release,
     // the cyborg's: the cannon's aim and recoil, the overdrive punch's lunge
     shoot,
     punch,

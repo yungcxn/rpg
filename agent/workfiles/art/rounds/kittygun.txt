@@ -23,3 +23,17 @@ round 2 (2026-12-16, cat-art-model, overlay path kb/design/weapons.txt Art path)
 - critic: held cats as the concept (accepted at 1x); alone at 5x the kitten is a capsule (stubby
   legs), the black tom's leap reads (legs out fore and aft), the rake reads as an S, weak: the
   rating page decides, a fix then is one small change on that frame.
+
+round 3 (2026-12-16, cat-art-sheet): spec agent/workfiles/art/player/cat.txt, tiles 0..119 rows
+76..79: bodies idle walk aim 16 px (they fit the cell), run wide 3, cats wide 2 (32 px cells on
+the body's ground point; ink x 3..28). Nudges from the marks (art/player.zig kitty); composite
+check (px compose) at 6x: the cat rides the arms on every frame, up hides it behind the cape.
+- cat_snow ramp sky snow snow showed flat white (no volume): now sky sky sky snow snow, a sky
+  shadow side; the palette has no grey between snow and sky (blue reads as a blue cat).
+- kinks: the only specks are the kick frame's open mouth (wine, one px): a feature, kept.
+- grade on cats 44..100: orphans are the eyes and mouth at 7 px, volume drift is between
+  different moves; floors blessed as is, the page decides.
+- run left frame 0: the boot cut at the cell's bottom; one px inked as the player run has it
+  (patch cat_patch/).
+- seen, for the page: the black tom facing down sits on the dark tunic (eyes carry it); the
+  kitten facing down shows one eye; up rake frame shows an eye and nose px from behind.

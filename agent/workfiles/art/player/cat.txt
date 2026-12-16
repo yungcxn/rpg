@@ -1,0 +1,31 @@
+# Kittygun (agent/workfiles/blender/player/cat.py): <shot> <tx> <ty> [options]; bodies hold the
+# hidden cat (row 76: idle walk aim, run wide 3), cats alone in 32 px cells (row 78, wide 2) drawn
+# over the body at the cat mark (art/player.zig kitty)
+cat_idle_down 0 76 paste neck agent/workfiles/art/player/head_down.txt 8 11
+cat_idle_up 2 76 paste neck agent/workfiles/art/player/head_up.txt 8 11
+cat_idle_right 4 76 paste neck agent/workfiles/art/player/head_right.txt 8 11
+cat_idle_left 6 76 paste neck agent/workfiles/art/player/head_left.txt 8 11
+cat_walk_down 8 76 paste neck agent/workfiles/art/player/head_down.txt 8 11
+cat_walk_up 14 76 paste neck agent/workfiles/art/player/head_up.txt 8 11
+cat_walk_right 20 76 paste neck agent/workfiles/art/player/head_right.txt 8 11
+cat_walk_left 26 76 paste neck agent/workfiles/art/player/head_left.txt 8 11
+cat_aim_down 32 76 paste neck agent/workfiles/art/player/head_down.txt 8 11
+cat_aim_up 37 76 paste neck agent/workfiles/art/player/head_up.txt 8 11
+cat_aim_right 42 76 paste neck agent/workfiles/art/player/head_right.txt 8 11
+cat_aim_left 47 76 paste neck agent/workfiles/art/player/head_left.txt 8 11
+cat_run_down 52 76 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+cat_run_up 70 76 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+cat_run_right 88 76 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+cat_run_left 106 76 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11 patch agent/workfiles/art/player/cat_patch/cat_run_left_1696_1216.txt
+cat_adult_black_down 0 78 wide 2
+cat_adult_black_up 10 78 wide 2
+cat_adult_black_right 20 78 wide 2
+cat_adult_black_left 30 78 wide 2
+cat_young_ginger_down 40 78 wide 2
+cat_young_ginger_up 50 78 wide 2
+cat_young_ginger_right 60 78 wide 2
+cat_young_ginger_left 70 78 wide 2
+cat_kitten_snow_down 80 78 wide 2
+cat_kitten_snow_up 90 78 wide 2
+cat_kitten_snow_right 100 78 wide 2
+cat_kitten_snow_left 110 78 wide 2

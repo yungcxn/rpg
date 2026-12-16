@@ -25,13 +25,18 @@ pub fn strip(player: *const Player) EngineSheetStrip {
         return (if (flash) look.hurt_flash else look.hurt).get(player.dir);
     }
     return switch (player.mode) {
-        .idle => look.idle.get(player.dir),
-        .walk => look.move.get(player.dir),
-        .run => look.run.get(player.dir),
+        .idle => (if (holds_cat(player)) art_player.kitty.idle_body else look.idle).get(player.dir),
+        .walk => (if (holds_cat(player)) art_player.kitty.move_body else look.move).get(player.dir),
+        .run => (if (holds_cat(player)) art_player.kitty.run_body else look.run).get(player.dir),
         .roll => look.roll.get(player.dir),
         .attack => attack_body(player).get(shown_dir(player)),
         .morph => unreachable,
     };
+}
+
+// Kittygun's cat in the arms: its bodies stand in for the look's
+fn holds_cat(player: *const Player) bool {
+    return player.fighter() == .kittygun and !player.niche.cat_out;
 }
 
 /// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing

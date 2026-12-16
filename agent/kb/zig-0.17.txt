@@ -35,3 +35,5 @@ api shapes worth knowing:
 - Tests: std.testing.io, std.testing.tmpDir, std.Io.Writer.fixed(&buf).
 - A module cannot @import files outside its root dir: error: import of file outside module
   path. Use this to enforce layering (engine never sees game). Verified 2026-11-28.
+- The array repeat operator (two stars) is gone, a parse error ("'*' has whitespace on one
+  side"); write a ++ a. Seen 2026-12-16.

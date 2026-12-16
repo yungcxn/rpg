@@ -84,7 +84,7 @@
         {
           "id": "cat-art-sheet",
           "title": "free space, spec art/player/cat.txt, rasterize; strips and the cat anchor per frame",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "anchor offsets from the export's marks (cat root per body frame)",
             "px kinks, film, grade"
@@ -93,10 +93,20 @@
         {
           "id": "cat-art-wire",
           "title": "poses off .shoot, walk/idle/run cat bodies, view/fight/kittygun.zig hand and flight",
+          "state": "done",
+          "notes": [
+            "kitty motions on a 5 frame aim body, bodies via look (niche.cat_out)",
+            "view/fight/kittygun.zig: held cat at the nudge, the flight and rakes",
+            "live ctl shots agent/scratch/cat/live_*.png: rides the arms, flies"
+          ]
+        },
+        {
+          "id": "cat-art-rounds",
+          "title": "muzzle flash, tracer cells, round hits; the cat in a roll and a flinch",
           "state": "ready",
           "notes": [
-            "muzzle flash, tracer cells, round hits; the cat flies at Kittygun.pos, rakes",
-            "ends the art half of the debt line Kittygun borrows"
+            "split from cat-art-wire; effect.zig shortcut, debt Kittygun borrows",
+            "roll and hurt bodies hide the cat now: a held cell or its own frames"
           ]
         },
         {
@@ -104,7 +114,8 @@
           "title": "rating page: the held cat per level in game, every move; ctl feel run",
           "state": "ready",
           "notes": [
-            "burst rhythm, ranges, pounce checked by the session in ctl runs first"
+            "burst rhythm, ranges, pounce checked by the session in ctl runs first",
+            "seen round 3: kitten down one eye, up rake face px, tom on the dark tunic"
           ]
         },
         {

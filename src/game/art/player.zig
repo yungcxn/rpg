@@ -183,6 +183,102 @@ fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, Engine
     });
 }
 
+// Kittygun (agent/workfiles/art/player/cat.txt): the bodies hold a hidden cat; the cat alone, a
+// strip per level in 32 px cells on the body's ground point, nudged per body frame by the
+// export's cat mark (the aim frames are the cat's own, no nudge)
+pub const kitty = struct {
+    const Nudge = [2]i8;
+    pub const CatFrame = enum(u8) { aim, fire, kick, leap, rake };
+    pub const Held = struct { cat: CatFrame, nudge: Nudge };
+
+    pub const idle_body = narrow(0, 2);
+    pub const move_body = narrow(8, 6);
+    // aim, fire, kick, the release (the cat gone), aim again
+    pub const aim_body = narrow(32, 5);
+    pub const run_body = row(52, 76, 6);
+    pub const cats = [3]EngineSheetStrip.Strips{ cat_row(0), cat_row(40), cat_row(80) };
+
+    const aim_cats = [5]?CatFrame{ .aim, .fire, .kick, null, .aim };
+    const idle_nudge = [2]Nudge{ .{ 0, 0 }, .{ 0, 1 } };
+    const move_nudge = strides(.{ 0, 0 }, .{ 0, 1 }, .{ 0, 0 });
+    const run_nudge = std.enums.EnumArray(EngineSheetStrip.Dir, [6]Nudge).init(.{
+        .down = strides(.{ 0, 2 }, .{ 0, 1 }, .{ 0, -1 }),
+        .up = strides(.{ 0, 1 }, .{ 0, 1 }, .{ 0, -1 }),
+        .right = strides(.{ 1, 2 }, .{ 1, 1 }, .{ 0, -1 }),
+        .left = strides(.{ -1, 2 }, .{ -1, 1 }, .{ 0, -1 }),
+    });
+
+    // the bodies stand in for the look's strips frame for frame
+    comptime {
+        for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+            const same = idle_body.get(dir).frames == look.idle.get(dir).frames and
+                move_body.get(dir).frames == look.move.get(dir).frames and
+                run_body.get(dir).frames == look.run.get(dir).frames;
+            if (!same) @compileError("a Kittygun body's frames differ from the look's");
+        }
+    }
+
+    /// the cat a Kittygun body frame holds and where; none on another body or past the release
+    pub fn carried(body: EngineSheetStrip, frame: u32) ?Held {
+        for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+            if (std.meta.eql(body, idle_body.get(dir))) {
+                return .{ .cat = .aim, .nudge = idle_nudge[frame] };
+            }
+            if (std.meta.eql(body, move_body.get(dir))) {
+                return .{ .cat = .aim, .nudge = move_nudge[frame] };
+            }
+            if (std.meta.eql(body, run_body.get(dir))) {
+                return .{ .cat = .aim, .nudge = run_nudge.get(dir)[frame] };
+            }
+            if (std.meta.eql(body, aim_body.get(dir))) {
+                return .{ .cat = aim_cats[frame] orelse return null, .nudge = .{ 0, 0 } };
+            }
+        }
+        return null;
+    }
+
+    test "kitty.carried: the cat and its nudge per body frame, none past the release" {
+        const t = std.testing;
+        const step = carried(move_body.get(.left), 4).?;
+        try t.expectEqual(Held{ .cat = .aim, .nudge = .{ 0, 1 } }, step);
+        try t.expectEqual(CatFrame.kick, carried(aim_body.get(.up), 2).?.cat);
+        try t.expectEqual(null, carried(aim_body.get(.right), 3));
+        try t.expectEqual(null, carried(look.idle.get(.down), 0));
+    }
+
+    // both feet's strides of a six frame step strip
+    fn strides(plant: Nudge, pass: Nudge, rise: Nudge) [6]Nudge {
+        const stride = [3]Nudge{ plant, pass, rise };
+        return stride ++ stride;
+    }
+
+    fn narrow(tx: u8, frames: u8) EngineSheetStrip.Strips {
+        return .init(.{
+            .down = .{ .tx = tx, .ty = 76, .frames = frames },
+            .up = .{ .tx = tx + frames, .ty = 76, .frames = frames },
+            .right = .{ .tx = tx + frames * 2, .ty = 76, .frames = frames },
+            .left = .{ .tx = tx + frames * 3, .ty = 76, .frames = frames },
+        });
+    }
+
+    fn cat_row(tx: u8) EngineSheetStrip.Strips {
+        const frames = std.enums.values(CatFrame).len;
+        const cell: EngineSheetStrip = .{ .tx = tx, .ty = 78, .frames = frames, .w = 2 };
+        return .init(.{
+            .down = cell,
+            .up = shifted(cell, 1),
+            .right = shifted(cell, 2),
+            .left = shifted(cell, 3),
+        });
+    }
+
+    fn shifted(cell: EngineSheetStrip, facings: u8) EngineSheetStrip {
+        var out = cell;
+        out.tx += facings * cell.frames * cell.w;
+        return out;
+    }
+};
+
 fn row4(tx: u8) EngineSheetStrip {
     return .{ .tx = tx, .ty = 4, .frames = 4 };
 }

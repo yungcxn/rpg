@@ -438,7 +438,7 @@ pub const table = [_]Material{
     .{ .name = "cat_blue", .ramp = tones(&.{ .navy, .blue, .blue, .sky }), .base = 0.5 },
     .{ .name = "cat_ginger", .ramp = tones(&.{ .wine, .rust, .orange, .sand }), .base = 0.5 },
     .{ .name = "cat_black", .ramp = tones(&.{ .ink, .ink, .navy, .blue }), .base = 0.45 },
-    .{ .name = "cat_snow", .ramp = tones(&.{ .sky, .snow, .snow }), .base = 0.55 },
+    .{ .name = "cat_snow", .ramp = tones(&.{ .sky, .sky, .sky, .snow, .snow }), .base = 0.5 },
     .{ .name = "cat_eye", .ramp = tones(&.{.lime}), .detail = true },
     .{ .name = "cat_nose", .ramp = tones(&.{.pink}), .detail = true },
     .{ .name = "cat_mouth", .ramp = tones(&.{ .ink, .wine }), .base = 0.5, .detail = true },

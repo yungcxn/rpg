@@ -88,7 +88,8 @@ pub const Arms = struct {
 /// stuck: Dreck (Spec.stick); momentum: Well Chain; run_ticks: the run, the steered run or the
 /// charge walk so far; hops_back: Reach, only off a heavy body; after_hop: the move before
 /// hopped (Spec.niche.spring); whirl_levels: Fallow's level (fight_combat.whirled);
-/// volley_levels: Kittygun's (fight_combat.volleyed)
+/// volley_levels: Kittygun's (fight_combat.volleyed); cat_out: Kittygun's cat out of the arms (the
+/// plain bodies drawn, player/look.zig)
 pub const Niche = struct {
     stuck: u16 = 0,
     momentum: u2 = 0,
@@ -97,6 +98,7 @@ pub const Niche = struct {
     after_hop: bool = false,
     whirl_levels: u2 = 0,
     volley_levels: u2 = 0,
+    cat_out: bool = false,
 };
 
 pub const Events = struct {

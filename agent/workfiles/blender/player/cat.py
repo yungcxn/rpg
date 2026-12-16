@@ -192,7 +192,8 @@ for f in ("down", "up", "right", "left"):
     SHOTS.append((f"cat_walk_{f}", "cat_walk", f, [CAT_WALK + 8 * i for i in range(6)], hide))
     SHOTS.append((f"cat_run_{f}", "cat_run", f, [CAT_RUN + P.run_frame * i for i in range(6)],
                   hide))
-    SHOTS.append((f"cat_aim_{f}", "cat_aim", f, [BASE, BASE + 4, BASE + 8, BASE + 12], hide))
+    # aim, fire, kick, release, aim again (the shots settle back; the body as at BASE)
+    SHOTS.append((f"cat_aim_{f}", "cat_aim", f, [BASE + 4 * i for i in range(5)], hide))
     # each cat alone: aim (mouth shut), fire, kick, the leap and the rake (mouth open)
     for t in TAGS:
         others = [n for n in CATS if not n.endswith(t)]

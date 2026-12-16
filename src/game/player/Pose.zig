@@ -136,6 +136,11 @@ const others = struct {
         .frames = .{ 0, 0, 0, 0, 1 },
         .arc = .glowy_catch,
     };
+    // Kittygun's aim body (art/player.zig kitty.aim_body: aim, fire, kick, release, aim): the burst
+    // fires through its rounds and settles, the blast kicks back, the release lets the cat go
+    pub const kitty_burst: Pose = kitty(.{ 0, 1, 1, 4, 4 });
+    pub const kitty_blast: Pose = kitty(.{ 0, 1, 1, 2, 4 });
+    pub const kitty_release: Pose = kitty(.{ 0, 3, 3, 3, 3 });
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{
         .body = art_player.arcs.get(.thrust),
@@ -145,6 +150,11 @@ const others = struct {
     };
     pub const punch: Pose = .{ .body = art_player.arcs.get(.thrust), .arc = .thrust };
 };
+
+// the cat held before the body, behind it only from the back (view/fight/kittygun.zig)
+fn kitty(frames: [fight_combat.phases]u8) Pose {
+    return .{ .body = art_player.kitty.aim_body, .frames = frames, .blade_side = .before };
+}
 
 pub const poses = blk: {
     var t: std.EnumArray(fight_combat.Motion, Pose) = .initUndefined();

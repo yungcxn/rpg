@@ -7,6 +7,7 @@ const fight_class = @import("../../fight/class.zig");
 const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
 const Context = @import("Context.zig");
 
@@ -26,13 +27,15 @@ const leap_speed = 4;
 const home_speed = 5;
 const leap_reach = 64;
 pub const rakes = 3;
-const rake_ticks = 8;
+pub const rake_ticks = 8;
 
 pub const Leap = enum { home, out, rake, back };
 
-// the cat out of the arms: where it is (in the air, as a shot's middle) and the mob it rakes
+// the cat out of the arms: where it is (in the air, as a shot's middle), the facing it leapt
+// at and the mob it rakes
 leap: Leap = .home,
 pos: @Vector(2, f32) = .{ 0, 0 },
+dir: EngineSheetStrip.Dir = .down,
 mob: ?u8 = null,
 ticks: u16 = 0,
 raked: u8 = 0,
@@ -42,7 +45,10 @@ riposted: ?u8 = null,
 
 /// the muzzle: in the air over the feet, a little ahead along `way`
 pub fn muzzle(scene: Scene, way: @Vector(2, f32)) @Vector(2, f32) {
-    const feet = scene.player.feet_middle();
+    return muzzle_over(scene.player.feet_middle(), way);
+}
+
+pub fn muzzle_over(feet: @Vector(2, f32), way: @Vector(2, f32)) @Vector(2, f32) {
     const up = EntityShots.specs.get(.bullet).up;
     const hand: @Vector(2, f32) = .{ feet[0], feet[1] - up };
     return hand + way * @as(@Vector(2, f32), @splat(muzzle_lead));
@@ -151,7 +157,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
     const ahead = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
     var nearest: f32 = leap_reach;
-    self.* = .{ .leap = .out, .pos = muzzle(scene, ahead) };
+    self.* = .{ .leap = .out, .pos = muzzle(scene, ahead), .dir = scene.player.dir };
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
         const to = ground(scene, i) - feet;
@@ -191,6 +197,7 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
             if (@reduce(.And, self.pos == hand)) self.* = .{};
         },
     }
+    player.niche.cat_out = self.leap != .home;
 }
 
 fn leaping(self: *Kittygun, scene: Scene) void {
