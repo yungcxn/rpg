@@ -13,6 +13,8 @@ const still = "mob 0 recover 60000\n";
 const landed = "tap attack\nstep 11\n" ++ still ++ "tap attack\nstep 11\n" ++ still ++
     "tap attack\nstep 11\n" ++ still ++ "hold attack\nstep 60\nrelease\nstep 40\n" ++ still ++
     "tap heavy\nstep 26\ntap heavy\nstep 70\n";
+// round 2 on the crab of the review shots (its own poise: the robot's broke on the clinch)
+const crab = draw ++ "kind 0 crab 250\nmob 0 recover 60000\n";
 pub const clips = [_]Clip{
     .{ .name = "swings", .human = true, .script = draw ++ "level dreck 1\n" ++ chain },
     .{ .name = "hits", .human = true, .at = .{ .mob = 14 }, .script = draw ++
@@ -21,6 +23,24 @@ pub const clips = [_]Clip{
     .{ .name = "gunk", .human = true, .at = .{ .mob = 14 }, .script = draw ++
         "level dreck 3\ntap heavy\nstep 24\ntap heavy\nstep 50\n" ++
         "mob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 70\n" },
+    // the slip round the mob and the shank in its back, the gunk filled
+    .{ .name = "slip", .human = true, .at = .{ .mob = 24 }, .script = crab ++
+        "level dreck 3\nhold heavy\nstep 50\nrelease\nstep 80\n" },
+    // a stab, the clinch's grab (the stick held forward), two shivs into the pinned mob
+    .{ .name = "clinch", .human = true, .at = .{ .mob = 24 }, .script = crab ++
+        "tap attack\nstep 9\nhold right\ntap heavy\nstep 5\nrelease\nstep 30\n" ++
+        "tap attack\nstep 11\ntap attack\nstep 40\n" },
+    // a stab, the hamstring stepping away, then the mob's wind up at half pace
+    .{ .name = "hamstring", .human = true, .at = .{ .mob = 14 }, .script = crab ++
+        "tap attack\nstep 9\nhold left\ntap attack\nstep 5\nrelease\nstep 30\n" ++
+        "mob 0 windup 30\nstep 90\n" },
+    // the out of the roll rise, the sprint's run in, the riposte's shove and stab
+    .{ .name = "rise", .human = true, .at = .{ .mob = 70 }, .script = crab ++
+        "tap roll\nstep 20\ntap attack\nstep 50\n" },
+    .{ .name = "run", .human = true, .at = .{ .mob = 90 }, .script = crab ++
+        "hold right run\nstep 26\ntap attack\nstep 1\nrelease\nstep 50\n" },
+    .{ .name = "riposte", .human = true, .at = .{ .mob = 14 }, .script = crab ++
+        "mob 0 open 60\ntap attack\nstep 60\n" },
 };
 
 pub const prefix = "dreck";

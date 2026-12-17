@@ -22,7 +22,7 @@
       "id": "dreck-depth",
       "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
       "topic": "weapons",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-17 10:30",
       "after": [],
       "notes": [
@@ -82,14 +82,48 @@
           "notes": []
         },
         {
+          "id": "grab-guard",
+          "title": "clinch and Shears snap pinned nothing on a crab: the blow tucked it into guard",
+          "state": "done",
+          "notes": [
+            "Mobs.grab: a guard tucked by the blow is pulled out, then stagger and pin",
+            "held: a gripped mob can't tuck again, the shivs into it land free (both tested)"
+          ]
+        },
+        {
+          "id": "dreck-run-sound",
+          "title": "the sprint's stab had no swing of its own (kb: every round 2 move has one)",
+          "state": "done",
+          "notes": [
+            "dreck_run: foot plant scuff, thrust flick, long tail; pinned 2.2 lu over the shiv"
+          ]
+        },
+        {
+          "id": "slip-range",
+          "title": "slip: smaller range, the closest side (below when level); page crop steadied",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-17: closest side, only a smaller range; q and a picks, confirmed"
+          ]
+        },
+        {
+          "id": "charge-whoosh",
+          "title": "a held heavy plays the heavy's swing as the charge starts (twist before the slip)",
+          "state": "idea",
+          "notes": [
+            "every blade does it (blades_charge clip: swing at 1); ask on the page answer"
+          ]
+        },
+        {
           "id": "dreck-page",
           "title": "review page in game: the new moves by level",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "steps: slip+shank, clinch, hamstring (limp, pip, oil), rise/run/riposte; panes by level",
-            "plus the fill flash + grime clots (judge clot size there) and sound tabs per move",
-            "shots: review.txt in-game weapon shots (crab, recover 6000, tp 21 23); glove/page10.py"
-          ]
+            "7 steps: slip (+ fill close), clinch, hamstring (+ limp close), rise, run, riposte, sounds",
+            "asks: clot size, the pip on the player's head; scripts agent/scratch/dreck/page/*.py",
+            "clips: tool/listen/dreck.zig round 2 on a crab 250 hp"
+          ],
+          "page": "2026-12-17-dreck-round2"
         }
       ]
     },

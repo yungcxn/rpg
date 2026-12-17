@@ -68,6 +68,8 @@ reels: [mob.max]MobReel = @splat(.{}),
 fatigue: [mob.max]MobFatigue = @splat(.{}),
 walked: [mob.max]bool = @splat(false),
 bump: [mob.max]u8 = @splat(no_bump),
+// gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
+held: std.StaticBitSet(mob.max) = .empty,
 quiet: bool = false,
 awake_band: EngineTileBand = EngineTileBand.everywhere,
 // the target's step since last tick and where it was then (track sets them)
@@ -412,6 +414,15 @@ pub fn pin(self: *Mobs, i: usize, ticks: u16) void {
     self.timer[i] = @max(self.timer[i], ticks);
 }
 
+/// gripped (Dreck's clinch, Shears' snap): a struck one is torn out of the guard it tucked
+/// into, reels and is held `ticks` at least, blows landing on it free
+pub fn grab(self: *Mobs, i: usize, from: @Vector(2, f32), ticks: u16) void {
+    if (self.state[i] == .guard) self.state[i] = .recover;
+    _ = self.stagger(i, from);
+    self.pin(i, ticks);
+    if (self.state[i] == .stagger) self.held.set(i);
+}
+
 /// its attack jams as it starts (Dreck's gunk): no blow, it stands through a long recover
 pub fn stall(self: *Mobs, i: usize) void {
     self.state[i] = .recover;
@@ -432,6 +443,7 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, f32)) bool {
     }
     const mid = self.middle(i);
     self.state[i] = .stagger;
+    self.held.unset(i);
     self.drop_count(i);
     self.timer[i] = stagger_ticks;
     self.aim[i] = engine_vecmath.scale(engine_vecmath.unit(mid - from), stagger_push);
@@ -450,6 +462,7 @@ pub fn hurl(self: *Mobs, i: usize, push: @Vector(2, f32)) bool {
         .patrol, .alert, .chase, .windup, .lunge, .recover => {
             if (own) return false;
             self.state[i] = .stagger;
+            self.held.unset(i);
             self.drop_count(i);
             self.timer[i] = stagger_ticks;
         },
@@ -645,7 +658,8 @@ pub fn hit_by(
     } else if (taken > 0) self.poise_rest[i] = kind.rest;
     if (!broke and !was_open) {
         const tucks = switch (self.state[i]) {
-            .patrol, .alert, .chase, .recover, .stagger => true,
+            .patrol, .alert, .chase, .recover => true,
+            .stagger => !self.held.isSet(i),
             else => false,
         };
         if (kind.guard) |guard| if (chipped and taken > 0 and tucks) {

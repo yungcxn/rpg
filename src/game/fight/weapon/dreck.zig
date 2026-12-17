@@ -14,17 +14,19 @@ pub const rip_window = 40;
 // `slip_reach` px ahead by `slip_clear` px, slides on over `slip_pass` ticks to `slip_past` px
 // beyond its far edge (at most `slip_most`), steps in behind it over `slip_in` ticks and turns
 // round; the shank stabs its back over `shank_ticks`; with none in reach a plain slide of
-// `slip_px`
+// `slip_px`; a sideways slip passes below a mob level with it (in front of it on the screen,
+// never hidden behind it), over its top only from more than `slip_above` px higher
 pub const slip_out = 4;
 pub const slip_pass = 8;
 pub const slip_in = 3;
 pub const slide_ticks = slip_out + slip_pass + slip_in;
 pub const shank_ticks = 5;
-pub const slip_reach = 36.0;
+pub const slip_reach = 20.0;
 pub const slip_past = 2.0;
-pub const slip_most = 96.0;
-pub const slip_clear = 2.0;
-pub const slip_px = 40.0;
+pub const slip_most = 64.0;
+pub const slip_clear = 1.0;
+pub const slip_px = 24.0;
+pub const slip_above = 4.0;
 // the clinch holds the mob it grabs this many ticks
 pub const clinch_ticks = 30;
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
@@ -47,6 +49,7 @@ pub const sounds: Sounds = .{
         .clinch = .dreck_clinch,
         .hamstring = .dreck_hamstring,
         .shiv_rise = .dreck_rise,
+        .shiv_run = .dreck_run,
         .shove_stab = .dreck_shove,
     },
     .levels = .{

@@ -8,6 +8,8 @@ setup facts:
 - zig 0.17.1 fuzzer: std.testing.fuzz; zig build test runs corpus + empty input only, --fuzz=200K
   a bounded run. Compile bugs were reported on 0.16 (codeberg ziglang/zig 35303): try first.
 - Mixer.mix(out) is pure and beds are seeded: the mix renders offline, no alsa.
+- a grep for "^error: '" over a test run misses compile errors ("error: 1 compilation errors"),
+  so a broken test reads as green: grep error and check the exit (2026-12-17).
 - "failed command: .../test" with exit 0: zig 0.17.1 Run.zig sets it before a test binary runs
   and never clears it; printed for any step with stderr. Not a failure.
 - rpg --paused (ctl --launch passes it) starts a script at tick 0: a late pause let a standing

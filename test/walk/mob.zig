@@ -162,6 +162,7 @@ comptime {
         .fatigue = "not proven here: Fatigue.zig walks its plates whole on its own",
         .walked = "not proven: a tripod's step this tick",
         .bump = "not proven: the mob a roll last bumped",
+        .held = "not proven: a grab's hold (no grab here); test_dreck and test_shears hold it",
         .target_drift = "not proven: the target's drift between bands",
         .target_was = "not proven: the target's last place",
     });

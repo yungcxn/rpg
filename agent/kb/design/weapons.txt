@@ -223,7 +223,14 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   cut, a limp (a px sag on a beat while it walks or winds up) and oil leaking from the cut. A
   fill reaching the max (the shank, the rip) is the payoff moment: the mob flashes snow, grime
   clots fly, a deeper gunk sound. Every round 2 move has its own swing; the shank sounds as the
-  slip turns, the clinch's grab and the hamstring's cable snap as they land.
+  slip turns, the clinch's grab and the hamstring's cable snap as they land; the sprint's
+  stab its own run swing (2026-12-17).
+  The slip's range and side (the user 2026-12-17, page dreck-round2, q and a): it locks only on
+  a mob within 20 px (was 36), 1 px clear, the plain slide 24 px; a sideways slip passes below
+  a mob level with it (in front on the screen), over its top only from more than 4 px higher.
+  The grab (2026-12-17, the dreck page shots: a crab slipped the clinch): the clinch and Shears'
+  snap pull a mob out of the guard the blow tucked it into; held, it can't tuck again until a
+  fresh stagger (entity/Mobs.zig grab, held), so the blows into it land free.
 - Shears moves (the user 2026-12-10, q and a, confirmed): lights are snip pairs, each light cuts
   twice (one blade, then the other ~4 ticks later at 7 tenths, 2026-12-14), four in a row:
   cross, back cross, cross, then the snap finisher (both blades close on the target as an X,

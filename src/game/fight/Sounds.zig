@@ -29,6 +29,7 @@ const Motions = struct {
     clinch: ?recipe.Id = null,
     hamstring: ?recipe.Id = null,
     shiv_rise: ?recipe.Id = null,
+    shiv_run: ?recipe.Id = null,
     shove_stab: ?recipe.Id = null,
     slip: ?recipe.Id = null,
     shears_snap: ?recipe.Id = null,

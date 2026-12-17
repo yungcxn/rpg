@@ -103,7 +103,6 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     }
     const move = scene.player.move;
     if (move != .heavy and move != .heavy2) return;
-    _ = scene.mobs.stagger(i, from);
-    scene.mobs.pin(i, fight_weapon_shears.grip_ticks);
+    scene.mobs.grab(i, from, fight_weapon_shears.grip_ticks);
     scene.play_at(.shears_grip, at);
 }

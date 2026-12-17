@@ -65,8 +65,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     const move = scene.player.move;
     const at = scene.mobs.middle(i);
     if (move == .lunge) {
-        _ = scene.mobs.stagger(i, blow.from);
-        scene.mobs.pin(i, fight_weapon_dreck.clinch_ticks);
+        scene.mobs.grab(i, blow.from, fight_weapon_dreck.clinch_ticks);
         scene.play_at(.dreck_grab, at[0]);
     }
     if (move == .back_cut) {
@@ -170,8 +169,8 @@ fn to_past(slide: *const Slide, scene: Scene, lane: Lane, past: fight_hit.Target
     return std.math.clamp(far + fight_weapon_dreck.slip_past, 0, slide.carry_left);
 }
 
-// the nearest body in reach and the side to pass it on: the side the player already leans to
-// (centred: down or right on the screen), out far enough that its feet clear the body
+// the nearest body in reach and the side to pass it on (fight/weapon/dreck.zig slip_above; an up
+// or down slip: the side it leans to, centred right), out far enough that its feet clear the body
 fn plan(scene: Scene) Slide {
     const lane: Lane = .of(scene.player);
     const most = fight_weapon_dreck.slip_most;
@@ -181,7 +180,10 @@ fn plan(scene: Scene) Slide {
     const side = lane.cross();
     const body_middle = middle(body, side);
     const own_half = (lane.across[1] - lane.across[0]) / 2;
-    const lean: f32 = if (lane.middle() < body_middle) -1 else 1;
+    const higher_by = body_middle - lane.middle();
+    const sideways = side == 1;
+    const over_top = if (sideways) higher_by > fight_weapon_dreck.slip_above else higher_by > 0;
+    const lean: f32 = if (over_top) -1 else 1;
     const clear = body[side + 2] / 2 + own_half + fight_weapon_dreck.slip_clear;
     return .{
         .past = target,

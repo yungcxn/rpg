@@ -3,6 +3,7 @@
 const EntityDummy = @import("../../entity/Dummy.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
+const entity_mob = @import("../../entity/mob.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
@@ -43,25 +44,34 @@ test "shears: a blow into a mob's back cuts twice as deep, its front as plain" {
     try t.expectEqual(2 * (2000 - front.mobs.hp[0]), 2000 - back.mobs.hp[0]);
 }
 
+// a crab chipped by a snip tucks its shell on the snap's blow: the grip pulls it out
 test "shears: the scissor snap grips a mob: it stands still for the grip" {
-    var game = Game.init_plain();
-    shears_at(&game, 18, .{ -1, 0 });
-    game.mobs.state[0] = .chase;
-    const spec = fight_class.spec(.shears, .heavy);
-    game.step(test_util.press(.heavy));
-    var caught: usize = 0;
-    for (0..spec.total()) |k| {
-        game.step(.empty);
-        if (game.mobs.hp[0] < 2000) {
-            caught = k;
-            break;
+    const kinds = [_]entity_mob.Kind{ .grazer, .crab };
+    for (kinds) |kind| for ([_]entity_mob.State{ .chase, .recover }) |state| {
+        var game = Game.init_plain();
+        game.mobs.kind[0] = kind;
+        shears_at(&game, 18, .{ -1, 0 });
+        game.mobs.poise[0] = game.mobs.row(0).poise - 1;
+        game.mobs.poise_rest[0] = game.mobs.row(0).rest;
+        game.mobs.state[0] = state;
+        const spec = fight_class.spec(.shears, .heavy);
+        game.step(test_util.press(.heavy));
+        var caught: usize = 0;
+        for (0..spec.total()) |k| {
+            game.step(.empty);
+            if (game.mobs.hp[0] < 2000) {
+                caught = k;
+                break;
+            }
         }
-    }
-    try t.expect(caught > 0);
-    const at = game.mobs.middle(0);
-    for (0..fight_weapon_shears.grip_ticks - 1) |_| game.step(.empty);
-    try t.expect(game.mobs.state[0] == .stagger or game.mobs.state[0] == .open);
-    try t.expectEqual(at, game.mobs.middle(0));
+        try t.expect(caught > 0);
+        const at = game.mobs.middle(0);
+        for (0..fight_weapon_shears.grip_ticks - 1) |_| {
+            game.step(.empty);
+            try t.expect(game.mobs.state[0] == .stagger or game.mobs.open(0));
+        }
+        try t.expectEqual(at, game.mobs.middle(0));
+    };
 }
 
 // holds the heavy key into the charged heavy, then steps to the end of the run's active part
@@ -81,7 +91,7 @@ fn beyond(game: *const Game) f32 {
 }
 
 test "shears: the run through ends just past the mob ahead, however wide, and turns round" {
-    for ([_]@import("../../entity/mob.zig").Kind{ .grazer, .crab }) |kind| {
+    for ([_]entity_mob.Kind{ .grazer, .crab }) |kind| {
         var game = Game.init_plain();
         game.mobs.kind[0] = kind;
         shears_at(&game, 30, .{ -1, 0 });

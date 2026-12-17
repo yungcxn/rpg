@@ -412,6 +412,30 @@ pub const dreck_rise: []const engine_audio_synth.Segment = &.{
     },
 };
 
+// the stab off the sprint: the foot planted mid stride, the shiv driven on by the run, its tail
+// carried long
+pub const dreck_run: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.025, .freq = 900, .freq_end = 500, .vol = 0.07, .soft = 0.3 },
+    .{
+        .wave = .noise,
+        .dur = 0.04,
+        .freq = 3000,
+        .freq_end = 10000,
+        .vol = 0.045,
+        .vol_end = 0.14,
+        .soft = 0.6,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.08,
+        .freq = 10000,
+        .freq_end = 4000,
+        .vol = 0.14,
+        .vol_end = 0.02,
+        .soft = 0.5,
+    },
+};
+
 // the riposte: a shoulder shoved into the opened mob, the stab right behind it
 pub const dreck_shove: []const engine_audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 150, .freq_end = 90, .vol = 0.2, .detune = 25 },

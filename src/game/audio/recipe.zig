@@ -477,6 +477,7 @@ pub const Id = enum {
     dreck_hamstring,
     dreck_snap,
     dreck_rise,
+    dreck_run,
     dreck_shove,
     gunk_full,
 };
