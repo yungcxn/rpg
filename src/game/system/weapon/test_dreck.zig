@@ -143,7 +143,7 @@ fn plunge(game: *Game) !test_util.Heard {
     return heard;
 }
 
-test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the heartbeat heard, no fill" {
+test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the screech heard, no fill" {
     for ([_]entity_mob.Kind{ .grazer, .crab }) |kind| {
         var game = Game.init_plain();
         game.mobs.kind[0] = kind;
@@ -151,7 +151,7 @@ test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the heartbeat
         game.skilltree.set_blade_level(.dreck, 3);
         const x = game.player.pos[0];
         const heard = try plunge(&game);
-        try t.expectEqual(1, heard.get(.dreck_heartbeat));
+        try t.expectEqual(1, heard.get(.dreck_screech));
         try t.expect(game.mobs.hp[0] < 2000);
         const carrier = EntityStatus.Carrier.mob(0);
         try t.expectEqual(EntityStatus.max_for(kind, .stun), game.statuses.stacks(carrier, .stun));

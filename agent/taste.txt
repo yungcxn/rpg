@@ -883,3 +883,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-17 dreck-page round 2 (the slip reshot): "its still a back stab tho, maybe we remove that
   flight and do some stun and a special stab anim? with a really dramatic sound. rest is nice";
   q and a: stun only, "plunge but must not be the gut", heartbeat sound
+2026-12-17 dreck plunge sound (dreck_heartbeat, not yet on a page): "the plunge sound is horrible
+  lets use a sound similar to scratching a chalkboard"
+2026-12-17 the stun pip (dark navy orb, sheet 33 48): "the stun stack does not fit at all, it
+  should be white or yellow and a whirl"

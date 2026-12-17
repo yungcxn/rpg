@@ -209,8 +209,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   stab tho ... remove that flight and do some stun and a special stab anim with a really
   dramatic sound"; q and a): no slide, a two hand plunge straight ahead (not the gut: at chest
   height into the machine's plate seam, the agent's reading), it stuns the mob (the stun
-  status, all 3 stacks, ~1.5 s), no gunk fill (the rip keeps that); its sound a heartbeat: a
-  heavy thud on impact, two slow pulses under a long grind. Not untouchable.
+  status, all 3 stacks, ~1.5 s), no gunk fill (the rip keeps that); its sound a chalkboard
+  screech (the heartbeat was "horrible", the user 2026-12-17). Not untouchable.
   Stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).

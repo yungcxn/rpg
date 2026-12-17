@@ -52,7 +52,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     const i = blow.mob;
     const move = scene.player.move;
     const at = scene.mobs.middle(i);
-    if (move == .charged) scene.play_at(.dreck_heartbeat, at[0]);
+    if (move == .charged) scene.play_at(.dreck_screech, at[0]);
     if (!scene.mobs.alive(i)) return;
     if (move == .charged) {
         const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);

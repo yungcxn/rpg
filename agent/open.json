@@ -133,7 +133,25 @@
           "notes": [
             "asks: the plunge body and stun read, the heartbeat; scripts dreck/page/page2.py"
           ],
-          "page": "2026-12-17-dreck-plunge"
+          "page": "2026-12-17-dreck-stun-screech"
+        },
+        {
+          "id": "plunge-screech",
+          "title": "plunge sound: a chalkboard screech in place of the heartbeat; three on a page",
+          "state": "review",
+          "notes": [
+            "the user 2026-12-17: heartbeat horrible; a b c variants swapped in listen clips"
+          ],
+          "page": "2026-12-17-dreck-stun-screech"
+        },
+        {
+          "id": "stun-pip",
+          "title": "the stun pip: a white or yellow whirl in place of the dark orb (sheet 33 48)",
+          "state": "review",
+          "notes": [
+            "the user 2026-12-17: does not fit at all; options on the screech page"
+          ],
+          "page": "2026-12-17-dreck-stun-screech"
         },
         {
           "id": "charge-whoosh",
