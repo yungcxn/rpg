@@ -59,6 +59,12 @@ pub const names = [_][]const u8{
     "dreck/rip_back",
     "dreck/twist",
     "dreck/drag",
+    "dreck/slip",
+    "dreck/clinch",
+    "dreck/hamstring",
+    "dreck/shiv_rise",
+    "dreck/shiv_run",
+    "dreck/shove_stab",
     "shears/swing",
     "shears/shears_cross",
     "shears/shears_back",
@@ -130,12 +136,17 @@ pub const Source = std.math.IntFittingRange(0, names.len - 1);
 /// weapon look (tool/art/blade/look.zig Weapon, art_player.sword's weapons: both check it)
 pub const weapons = 10;
 
+// each name compared char by char at comptime: the default quota ran out as the list grew
+const lookup_quota = names.len * 64;
+
 pub fn has(comptime name: []const u8) bool {
+    @setEvalBranchQuota(lookup_quota);
     for (names) |n| if (std.mem.eql(u8, n, name)) return true;
     return false;
 }
 
 pub fn source(comptime name: []const u8) Source {
+    @setEvalBranchQuota(lookup_quota);
     for (names, 0..) |n, i| if (std.mem.eql(u8, n, name)) return i;
     @compileError("no blade spec " ++ name);
 }

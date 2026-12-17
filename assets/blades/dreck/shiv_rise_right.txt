@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the shiv_rise_right marks (blender player/rig.py)
+# Dreck's rise out of the roll: tucked, the knife up and forward, out
+size 48 48
+frame hand 28 35 ang 40 style dreck
+frame hand 31 29 ang -40 style dreck streak
+frame hand 31 29 ang -40 style dreck
+frame hand 31 29 ang -45 style dreck
+frame hand 29 32 ang 30 style dreck

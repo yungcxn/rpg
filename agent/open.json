@@ -22,8 +22,8 @@
       "id": "dreck-depth",
       "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
       "topic": "weapons",
-      "state": "running",
-      "at": "2026-12-17 09:47",
+      "state": "ready",
+      "at": "2026-12-17 10:30",
       "after": [],
       "notes": [
         "kb/design/weapons.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
@@ -45,14 +45,20 @@
         {
           "id": "dreck-bodies",
           "title": "bodies: slip, clinch, hamstring, roll, sprint, riposte (rig actions, strips, Pose)",
-          "state": "running",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "built: rig 64000-69000, sheet 104 29, 152 21/27/29/46/52; Niche.slide",
+            "riposte is shove_stab (a knee read nowhere at 16x32); grades 92-100"
+          ]
         },
         {
           "id": "dreck-blades",
           "title": "blade specs of each new arc in three facings, smears",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "new bodies borrow shiv/twist blades: hands sit off until own specs",
+            "slip shows body frames 0 1 2 3 3: px bladespec ... dreck snips"
+          ]
         },
         {
           "id": "dreck-marks",

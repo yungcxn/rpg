@@ -49,6 +49,9 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    px blade + px put at the tile in each spec's header. The pounce: paw and shoulder
    marks into px rakespec (the command heads each assets/blades/claws/pounce_*.txt), then px blade
    + px put the same way; the claw swipe specs are placed by hand (kb/art.txt).
+6a. Blade on body without the game: px blade <spec> 3 prints 80 px cells (the 48 overlay padded
+   by blade_room: 10 left, 12 up), so per phase a px compose frame of sheet <tx> <ty> 3 2 10
+   20 (the wide 3 body frame of that phase) then the blade cell as grid <cell> 0 0.
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 4), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the wolf levels): zig build px --

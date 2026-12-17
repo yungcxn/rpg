@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the shove_stab_down marks (blender player/rig.py)
+# Dreck's riposte: the free hand shoves, the knife in low, sunk (shorter) and turned
+size 48 48
+frame hand 19 32 ang 70 style dreck
+frame hand 24 34 ang 88 style dreck streak
+frame hand 24 34 ang 88 len 8 style dreck
+frame hand 24 35 ang 96 len 8 style dreck
+frame hand 21 33 ang 60 style dreck

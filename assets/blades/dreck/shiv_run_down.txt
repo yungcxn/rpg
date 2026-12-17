@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the shiv_run_down marks (blender player/rig.py)
+# Dreck's sprint stab: the knife trailing the run, thrown out ahead, out
+size 48 48
+frame hand 19 32 ang 170 style dreck
+frame hand 24 35 ang 88 style dreck streak
+frame hand 24 35 ang 88 style dreck
+frame hand 24 34 ang 84 style dreck
+frame hand 21 33 ang 60 style dreck

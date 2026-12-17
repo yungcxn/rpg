@@ -124,7 +124,7 @@ pub fn face_of(away: @Vector(2, f32), facing: @Vector(2, f32)) Face {
 pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
-        .back, .back_cut, .boulderhead_back, .wellchain_back, .turn => .right,
+        .back, .back_cut, .boulderhead_back, .wellchain_back, .turn, .hamstring => .right,
         .shears_cross, .shears_back, .shears_snap, .shears_shear => .cross,
         .wellchain_whirl, .boulderhead_spin, .reach_rake => .cross,
         .chop,
@@ -173,6 +173,11 @@ pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
         .rip_back,
         .twist,
         .drag,
+        .slip,
+        .clinch,
+        .shiv_rise,
+        .shiv_run,
+        .shove_stab,
         .shoot,
         .punch,
         => .in,

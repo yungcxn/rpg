@@ -375,3 +375,10 @@ test "swing phases follow the move's own timing" {
     );
     try std.testing.expectEqual(@as(u32, 4), combat.phase(move_spec, move_spec.total() - 1));
 }
+
+test "the slip holds its slide frame until it turned, the shank is the contact" {
+    const slip = spec(.dreck, .charged);
+    const turned = slip.windup + slip.niche.slide;
+    try std.testing.expectEqual(@as(u32, 1), combat.phase(slip, turned - 1));
+    try std.testing.expectEqual(@as(u32, 2), combat.phase(slip, turned));
+}

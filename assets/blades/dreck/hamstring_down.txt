@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the hamstring_down marks (blender player/rig.py)
+# Dreck's hamstring: backhand across the hips, out low at the knees, away
+size 48 48
+frame hand 25 34 ang 20 style dreck
+frame hand 18 36 ang 160 style dreck smear 18 36 12 20 160 5
+frame hand 18 36 ang 165 style dreck
+frame hand 17 32 ang 150 style dreck
+frame hand 20 32 ang 60 style dreck

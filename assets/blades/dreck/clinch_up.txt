@@ -1,0 +1,8 @@
+# hand tuned (not px bladespec), hands from the clinch_up marks (blender player/rig.py)
+# Dreck's clinch: darted in, a short jab at the gut, a second pulled in
+size 48 48
+frame hand 29 32 ang -112 style dreck
+frame hand 28 30 ang -95 style dreck streak
+frame hand 28 30 ang -95 style dreck
+frame hand 26 29 ang -92 style dreck
+frame hand 27 30 ang -120 style dreck

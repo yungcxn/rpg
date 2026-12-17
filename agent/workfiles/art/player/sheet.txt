@@ -137,6 +137,32 @@ drag_down 104 27 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 drag_up 116 27 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 drag_right 128 27 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 drag_left 140 27 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+# Dreck round 2 (dreck-bodies): the slip, the clinch, the hamstring, the rise out of the roll,
+# the run's stab, the shove and stab of the riposte; in the free halves of the player rows
+slip_down 104 29 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+slip_up 116 29 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+slip_right 128 29 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+slip_left 140 29 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+clinch_down 152 29 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+clinch_up 164 29 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+clinch_right 176 29 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+clinch_left 188 29 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+hamstring_down 152 27 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+hamstring_up 164 27 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+hamstring_right 176 27 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+hamstring_left 188 27 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+shiv_rise_down 152 21 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+shiv_rise_up 164 21 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+shiv_rise_right 176 21 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+shiv_rise_left 188 21 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+shiv_run_down 152 46 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+shiv_run_up 164 46 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+shiv_run_right 176 46 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+shiv_run_left 188 46 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+shove_stab_down 152 52 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+shove_stab_up 164 52 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+shove_stab_right 176 52 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+shove_stab_left 188 52 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
 # Well Chain's own (chain-bodies): the lash, the back lash, the whirl, the cast (the reel holds
 # its pull frame), the slam
 chain_lash_down 104 64 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11

@@ -43,6 +43,12 @@ pub const sounds: Sounds = .{
         .rip_back = .dreck_rip,
         .twist = .dreck_twist,
         .drag = .dreck_drag,
+        // shortcut: the new bodies borrow the swings of the motions they replaced, until
+        // dreck-sounds gives each its own
+        .clinch = .dreck_twist,
+        .hamstring = .dreck_shiv_low,
+        .shiv_rise = .dreck_shiv_low,
+        .shove_stab = .dreck_twist,
     },
     .levels = .{
         .{},
@@ -141,13 +147,13 @@ pub const moves = .{
         .chain_from = 20,
         .cancel_from = 24,
     },
-    .charge = .{ .motion = .shiv },
+    .charge = .{ .motion = .slip },
     // the slip and shank: untouchable through the slide, the shank fills the gunk
     .charged = .{
         .windup = 6,
         .active = slide_ticks + shank_ticks,
         .recover = 16,
-        .motion = .shiv,
+        .motion = .slip,
         .damage = 30,
         .poise = 5,
         .reach = 14,
@@ -156,13 +162,14 @@ pub const moves = .{
         .stamina = 10,
         .invulnerable = true,
         .cancel_from = 30,
+        .niche = .{ .slide = slide_ticks },
     },
     // the clinch: a dart in, the off hand grabs, the mob held `clinch_ticks`
     .lunge = .{
         .windup = 8,
         .active = 5,
         .recover = 18,
-        .motion = .twist,
+        .motion = .clinch,
         .smear = .baked,
         .damage = 10,
         .poise = 2,
@@ -179,7 +186,7 @@ pub const moves = .{
         .windup = 4,
         .active = 5,
         .recover = 12,
-        .motion = .shiv_low,
+        .motion = .hamstring,
         .damage = 10,
         .poise = 1,
         .reach = 14,
@@ -190,7 +197,7 @@ pub const moves = .{
         .chain_from = 10,
         .cancel_from = 14,
     },
-    .roll_attack = .{ .motion = .shiv_low, .reach = 14, .sweep = 18 },
-    .sprint_attack = .{ .motion = .shiv, .reach = 16, .sweep = 16 },
-    .riposte = .{ .motion = .twist, .reach = 14 },
+    .roll_attack = .{ .motion = .shiv_rise, .reach = 14, .sweep = 18 },
+    .sprint_attack = .{ .motion = .shiv_run, .reach = 16, .sweep = 16 },
+    .riposte = .{ .motion = .shove_stab, .reach = 14 },
 };

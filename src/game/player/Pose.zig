@@ -108,6 +108,12 @@ const others = struct {
         .frames = art_base_swing_frame.snips,
         .arc = .shears_back,
     };
+    // the coil, the slide held through its ticks (combat.Niche.slide), the shank, the recover
+    pub const slip: Pose = .{
+        .body = art_player.arcs.get(.slip),
+        .frames = art_base_swing_frame.snips,
+        .arc = .slip,
+    };
     pub const boulderhead_guard: Pose = .{
         .body = art_player.arcs.get(.boulderhead_back),
         .frames = still,
