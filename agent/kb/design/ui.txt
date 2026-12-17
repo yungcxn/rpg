@@ -50,3 +50,8 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
 - a mob's bars and pips (poise bar, fatigue and status pips, the burn bar) draw over every
   world sprite, never under a tree, a wall or the player (the user 2026-12-17: the stun whirl
   under a trunk read as another colour; view/key_bias.zig overhead).
+- enemy hud fatigue (the user 2026-12-17, page enemy-hud): one 7 px steel plate over the poise
+  bar replaces the three pips; the shown face's cracks are drawn on it, the third blinks it hot,
+  a fresh crack flashes it, the snap splits it. Stacks (round 2): a pile per status above the
+  plate, each stack 3 px over the last, the newest whole on top, landing with a 2 px drop; the
+  piles centred side by side, 1 px apart.

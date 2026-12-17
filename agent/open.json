@@ -32,11 +32,35 @@
         {
           "id": "hud-overhaul",
           "title": "overhaul the enemy hud: the three circles and the stacks look unpolished",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the user 2026-12-09: \"they need an overhaul it does not look polished sadly\"",
-            "art playbook: references asked first, a page of options, critic at 1x and 8x"
+            "round 1: one plate picked (kb/design/ui.txt); round 2 page: stacks piled upward",
+            "page: 2px newest on top, 3px, oldest in front, slanted deck",
+            "mockups: agent/scratch/hud/mock.py over HUD_HIDE captures (README.txt there)"
           ]
+        },
+        {
+          "id": "hud-plate-piles",
+          "title": "build the plate and the 3 px piles, the mob hud unlit",
+          "state": "done",
+          "notes": [
+            "plate cells sheet 12..19 48; status piles; Status.landed_ago for the drop",
+            "the mob hud (bars, plate, piles) unlit: in shade the plate's ramp fell a step"
+          ]
+        },
+        {
+          "id": "status-icon-family",
+          "title": "status icons as one family: the poison drop melts into lime grass, slow is a plain orb",
+          "state": "idea",
+          "notes": [
+            "seen 2026-12-17 on the enemy-hud captures; annoying, clap, stun pips are accepted"
+          ]
+        },
+        {
+          "id": "ctl-status-usage",
+          "title": "ctl status prints only \"status\" as its usage (it takes mob, kind, count)",
+          "state": "done",
+          "notes": []
         },
         {
           "id": "flat-order-keyed",

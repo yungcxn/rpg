@@ -104,6 +104,11 @@ pub fn sprite(game: *const Game, i: usize) engine_shader_layout.Sprite {
     };
 }
 
+/// a mob's bars, plate and piles: flat, in their drawn colours whatever the light or shade
+pub fn hud(sprite_in: engine_shader_layout.Sprite) engine_shader_layout.Sprite {
+    return engine_sheet_cell.unlit(engine_sheet_cell.flat(sprite_in));
+}
+
 pub fn poise_bar(sorted: *EngineSorted, mobs: *const EntityMobs, i: usize, key: f32) void {
     const rest = mobs.poise_rest[i];
     if (rest == 0 or !mobs.alive(i)) return;
@@ -121,7 +126,7 @@ pub fn poise_bar(sorted: *EngineSorted, mobs: *const EntityMobs, i: usize, key: 
         const lit = column < fill;
         const cell = fx_particle.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(column));
-        const bar = engine_sheet_cell.flat(engine_sheet_cell.sprite(at, top, cell, 1, 1));
+        const bar = hud(engine_sheet_cell.sprite(at, top, cell, 1, 1));
         sorted.add_keyed(bar, key + key_bias.overhead);
     }
 }

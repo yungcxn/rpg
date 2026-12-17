@@ -17,9 +17,10 @@ light) by a temporary env driven patch, reverted after the capture; hit stop rep
    2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
    facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
 3. show: the review server (board.zig on agent/, 127.0.0.1:47320, started by the
-   SessionStart hook) serves every page at /pages/<dir>/; a review entry in open.json names
-   the page dir in its page field (the dir name alone) and the board links it. Never open
-   firefox for the user (the user 2026-12-04: links on the board instead); in chat a line
+   SessionStart hook) serves every page at /pages/<dir>/index.html (a bare dir url is no
+   page); a review entry in open.json names the page dir in its page field (the dir name
+   alone) and the board links it. Never open firefox for the user (the user 2026-12-04: links
+   on the board instead); in chat a line
    starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
    the steps in one line each (number, what left and right are). Record the chat answers
    (taste.txt / kb/design/<system>.txt) and work done the entry.

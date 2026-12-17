@@ -893,3 +893,8 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-17 page dreck-plunge-levels: "its okay, no different colors for these differentz stacks,
   and their still a bit fat"; "and dont have multiple reviews opened!"
 2026-12-17 page dreck-whirl (6x6 solid yellow whirl, turning; pips over the world): "stun done"
+2026-12-17 page enemy-hud round 1 (fatigue: diamonds, plate, dots; stacks: row, own row,
+  count): "C: one plate is nice. could we do for the stacks overlaying stacks growing to the
+  top? on each other?"
+2026-12-17 page enemy-hud round 2 (piles: 2 px, 3 px, oldest in front, slanted): "3 px up,
+  newest on top"

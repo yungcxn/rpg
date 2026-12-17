@@ -737,7 +737,8 @@ pub const commands = [_]Command{
     },
     .{
         .name = "status",
-        .usage = "status",
+        .usage = "status <i> <kind> [count] put count stacks (1 by default) of a status on " ++
+            "mob i, its rule's ticks and max (review captures, tests)",
         .sim = true,
         .run = control_player.cmd_status,
     },

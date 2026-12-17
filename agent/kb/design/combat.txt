@@ -42,9 +42,9 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
 - bodies knocked into each other both take damage, an enemy knocked into the player deals
   extra (2026-12-05). Ballast stays a subtle base idea: weight sets knockback and wind push.
 - affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; cracks build
-  per face, a snapped plate leaves the body taking more), shown as 3 pips above the machine
-  showing the most cracked face; hit feedback numbers (not hit words); Glut, Quench, Kin
-  Hum, Hitchers out; Drift only as a natural world effect (plans/mobs.txt).
+  per face, a snapped plate leaves the body taking more), shown as a plate over the mob
+  showing the most cracked face (ui.txt enemy hud); hit feedback numbers (not hit words);
+  Glut, Quench, Kin Hum, Hitchers out; Drift only as a natural world effect (plans/mobs.txt).
 - cards (2026-12-05, plans/ui.txt): the player wears 3 cards, each a perk; first card Slow
   Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
   swap in place (2026-12-06); card art a solid silhouette, long names on 2 lines.
@@ -72,10 +72,10 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   on; players stay locked out until they find out themselves (2026-12-04).
 statuses (the user 2026-12-07, q and a; none built yet):
 - one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
-  per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's; a pip may turn,
-  its frames side by side on the sheet: animated stacks, the user 2026-12-17, the stun's whirl
-  first, view/fight/status.zig). A hit adds a
-  stack; each stack runs its own timer and drops alone, so the effect degrades step by step.
+  per stack, a look (sprite ramp shift, own particles, a pile of stacks (ui.txt enemy hud); a
+  pip may turn, its frames side by side on the sheet: animated stacks, the user 2026-12-17,
+  the stun's whirl first, view/fight/status.zig). A hit adds a stack; each stack runs its own
+  timer and drops alone, so the effect degrades step by step.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
@@ -85,8 +85,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   Buffs on the same table (Slowheal, Ragebait, cards).
 - status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack speed
   a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an immune one
-  takes none. Mobs and the player carry statuses on one table. Look: a pip per stack beside
-  Fatigue's, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
+  takes none. Mobs and the player carry statuses on one table. Look: a pip per stack piled over
+  the plate, a 1 step tint toward the status colour, sparse own particles (slowness: a slow mist
   trickling down). Slowheal becomes the player's mend buff, Ragebait's bait carries
   annoying (class perks above), Slowheal on the table. Slowness weaknesses
   (2026-12-08): crab weak (many little sprung legs, the cold mist stiffens the springs), tripod weak

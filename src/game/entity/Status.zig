@@ -57,6 +57,8 @@ const Entry = struct {
     kind: fight_status.Kind = .slow,
     stacks: u3 = 0,
     timers: [max_stacks]u16 = @splat(0),
+    /// ticks since a stack last landed (added or started over), held at its top
+    landed_ago: u8 = std.math.maxInt(u8),
 };
 
 /// an entry for every carrier and kind, so it never runs full
@@ -109,6 +111,12 @@ pub fn stacks(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u3
     return self.entries[index].stacks;
 }
 
+/// ticks since the carrier's last stack of `kind` landed, held at its top (none: the top)
+pub fn landed_ago(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u8 {
+    const index = self.find(carrier, kind) orelse return std.math.maxInt(u8);
+    return self.entries[index].landed_ago;
+}
+
 /// mob i takes `count` stacks of `kind` up to `most`, each lasting the rule's ticks; false when
 /// it can carry none (a status weapon's hit is this call)
 pub fn inflict(self: *Status, i: usize, kind: fight_status.Kind, most: u3, count: usize) bool {
@@ -129,6 +137,7 @@ pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16,
         }
     } else unreachable;
     const entry = &self.entries[index];
+    entry.landed_ago = 0;
     if (entry.stacks < max) {
         entry.timers[entry.stacks] = ticks;
         entry.stacks += 1;
@@ -204,7 +213,9 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     self.stuns.tick();
     var count: usize = 0;
     for (&self.entries) |*entry| {
-        if (entry.stacks == 0 or fight_status.clockless(entry.kind)) continue;
+        if (entry.stacks == 0) continue;
+        entry.landed_ago +|= 1;
+        if (fight_status.clockless(entry.kind)) continue;
         var kept: u3 = 0;
         for (entry.timers[0..entry.stacks]) |left| if (left > 1) {
             entry.timers[kept] = left - 1;
@@ -351,4 +362,22 @@ test "gunk: the tripod stacks one more, the kite none" {
     try t.expectEqual(4, max_of(.tripod, .gunk, 3));
     try t.expectEqual(0, max_of(.kite, .gunk, 3));
     try t.expectEqual(2, max_of(.crab, .gunk, 2));
+}
+
+test "a landing counts from 0 on every add, a full stack's start over too, a clockless one alike" {
+    var status: Status = .{};
+    const carrier = Carrier.mob(0);
+    var out: [capacity]Drop = undefined;
+    try t.expectEqual(std.math.maxInt(u8), status.landed_ago(carrier, .slow));
+    status.add(carrier, .slow, 60, 1);
+    try t.expectEqual(0, status.landed_ago(carrier, .slow));
+    _ = status.tick(&out);
+    _ = status.tick(&out);
+    try t.expectEqual(2, status.landed_ago(carrier, .slow));
+    status.add(carrier, .slow, 60, 1);
+    try t.expectEqual(1, status.stacks(carrier, .slow));
+    try t.expectEqual(0, status.landed_ago(carrier, .slow));
+    status.add(carrier, .gunk, 1, 2);
+    _ = status.tick(&out);
+    try t.expectEqual(1, status.landed_ago(carrier, .gunk));
 }

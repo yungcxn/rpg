@@ -24,7 +24,7 @@ pub const Mark = enum { none, loaded, hardened, softened, cracked, crazed, snapp
 pub const crazed_at = 3;
 pub const snap_damage = 10;
 
-const Plate = struct {
+pub const Plate = struct {
     last: Way = .none,
     hard: bool = false,
     cracks: u2 = 0,

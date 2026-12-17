@@ -1,4 +1,4 @@
-//! status pips over a mob: a pip per stack, beside the fatigue pips or centred alone
+//! status piles over a mob: a pile per status, its stacks piled upward, over the fatigue plate
 
 const std = @import("std");
 const EngineSorted = @import("engine:Sorted.zig");
@@ -16,6 +16,7 @@ const EntityMobs = @import("../../entity/Mobs.zig");
 const Game = @import("../../Game.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const SystemWeaponGlove = @import("../../system/weapon/Glove.zig");
+const art_base_ink = @import("../../art/base/ink.zig");
 
 pub const cells = struct {
     pub const slow = engine_sheet_cell.at(20, 48);
@@ -33,9 +34,14 @@ pub const cells = struct {
     };
 };
 
-// the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
-const first_dx = 2 * fatigue.gap_px;
-pub const gap_px = 5;
+// each stack sits this far over the one under it, the newest whole on top; the piles stand
+// side by side `pile_gap_px` apart, `over_px` clear of the plate (or the mob bar) under them
+const rise_px = 3;
+const pile_gap_px = 1;
+const over_px = 2;
+// a landing stack drops onto its pile from this high, a px every `drop_ticks`
+const drop_px = 2;
+const drop_ticks = 2;
 
 // ticks a turning pip shows each of its frames
 const turn_ticks = 10;
@@ -148,7 +154,7 @@ fn hp_bar(
             break :color .ink;
         };
         const cell = fx_particle.shape_cell(.dot, color, color != .ink);
-        const dot = engine_sheet_cell.flat(engine_sheet_cell.sprite(left + at, top, cell, 1, 1));
+        const dot = mob.hud(engine_sheet_cell.sprite(left + at, top, cell, 1, 1));
         sorted.add_keyed(dot, key + key_bias.overhead);
     }
 }
@@ -211,32 +217,52 @@ pub fn add(
     if (!mob_table.alive(i)) return;
     hp_bar(sorted, mob_table, statuses, i, key);
     flames(sorted, mob_table, statuses, tick, i, key);
-    const mid = [2]f32{
-        mob_table.pos[i][0] + mob_table.row(i).size / 2,
-        mob_table.pos[i][1] + mob.tops.get(mob_table.kind[i]) - mob.bar_dy - fatigue.lift_px,
-    };
+    piles(sorted, mob_table, statuses, tick, i, key + key_bias.overhead);
+}
+
+// a status's ink box in its tile (the pile's width, its bottom row)
+fn ink_of(cell: u32) art_base_ink.Tile {
+    const at: engine_shader_layout.Cell = @bitCast(cell);
+    return art_base_ink.tile(at.tx, at.ty);
+}
+
+fn piles(
+    sorted: *EngineSorted,
+    mob_table: *const EntityMobs,
+    statuses: *const EntityStatus,
+    tick: u32,
+    i: usize,
+    key: f32,
+) void {
     const carrier = EntityStatus.Carrier.mob(i);
-    var count: f32 = 0;
-    for (std.enums.values(fight_status.Kind)) |kind| {
-        if (cell_of(kind, tick) != null) count += @floatFromInt(statuses.stacks(carrier, kind));
-    }
-    const mob_fatigue = mob_table.fatigue[i];
-    const beside = mob_fatigue.marked() and mob_fatigue.shown() != null;
-    const left = if (beside) mid[0] + first_dx else mid[0] - (count - 1) * gap_px / 2;
-    var pip: f32 = 0;
+    var width: f32 = -pile_gap_px;
     for (std.enums.values(fight_status.Kind)) |kind| {
         const cell = cell_of(kind, tick) orelse continue;
-        const blinked = kind == .clap and clap_blinked(statuses, mob_table.kind[i], carrier);
-        for (0..statuses.stacks(carrier, kind)) |_| {
-            defer pip += 1;
-            if (blinked) continue;
-            const x = @round(left + pip * gap_px) - fatigue.mid_px;
-            const y = @round(mid[1]) - fatigue.mid_px;
-            const pip_key = key + key_bias.overhead;
-            sorted.add_keyed(
-                engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)),
-                pip_key,
-            );
+        if (statuses.stacks(carrier, kind) == 0) continue;
+        const ink = ink_of(cell);
+        width += @floatFromInt(ink.x1 - ink.x0 + pile_gap_px);
+    }
+    if (width < 0) return;
+    const plate = fatigue.middle(mob_table, i);
+    const plate_shown = fatigue.shown(mob_table.fatigue[i]);
+    const under = if (plate_shown) plate[1] - fatigue.half_px else plate[1] + fatigue.lift_px;
+    const bottom = under - over_px - 1;
+    var left = @round(plate[0] - width / 2);
+    for (std.enums.values(fight_status.Kind)) |kind| {
+        const cell = cell_of(kind, tick) orelse continue;
+        const stacks = statuses.stacks(carrier, kind);
+        if (stacks == 0) continue;
+        const ink = ink_of(cell);
+        defer left += @floatFromInt(ink.x1 - ink.x0 + pile_gap_px);
+        if (kind == .clap and clap_blinked(statuses, mob_table.kind[i], carrier)) continue;
+        const dropping: u8 = drop_px -| statuses.landed_ago(carrier, kind) / drop_ticks;
+        for (0..stacks) |stack| {
+            const newest = stack + 1 == stacks;
+            const raised = @as(f32, @floatFromInt(stack * rise_px)) +
+                @as(f32, @floatFromInt(if (newest) dropping else 0));
+            const x = left - @as(f32, @floatFromInt(ink.x0));
+            const y = bottom - raised - @as(f32, @floatFromInt(ink.y1 - 1));
+            sorted.add_keyed(mob.hud(engine_sheet_cell.sprite(x, y, cell, 1, 1)), key);
         }
     }
 }
@@ -369,4 +395,58 @@ test "a mob's pips draw over a world sprite lower on the screen, a tree before i
     sorted.sort();
     try t.expect(sorted.n > 1);
     try t.expectEqual(tree.cell, sorted.items[0].s.cell);
+}
+
+// the sprites of `cell` piles adds for mob 0, in draw order
+fn pile_of(game: *const Game, cell: u32, out: []engine_shader_layout.Sprite) usize {
+    var buffers: EngineSorted.Buffers(16, 0) = .{};
+    var sorted = buffers.sorted();
+    piles(&sorted, &game.mobs, &game.statuses, game.tick, 0, 0);
+    var n: usize = 0;
+    for (sorted.items[0..sorted.n]) |item| if (item.s.cell == cell) {
+        out[n] = item.s;
+        n += 1;
+    };
+    return n;
+}
+
+test "piles: a stack 3 px over the last, the newest drops onto it, side by side, centred" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    const carrier = EntityStatus.Carrier.mob(0);
+    var out: [EntityStatus.capacity]EntityStatus.Drop = undefined;
+    game.statuses.add(carrier, .slow, 600, 2);
+    game.statuses.add(carrier, .slow, 600, 2);
+    game.statuses.add(carrier, .poison, 600, 3);
+    for (0..drop_px * drop_ticks) |_| _ = game.statuses.tick(&out);
+    var slow: [4]engine_shader_layout.Sprite = undefined;
+    var poison: [4]engine_shader_layout.Sprite = undefined;
+    try t.expectEqual(2, pile_of(&game, cells.slow, &slow));
+    try t.expectEqual(1, pile_of(&game, cells.poison, &poison));
+    try t.expectEqual(slow[0].x, slow[1].x);
+    try t.expectEqual(slow[0].y - rise_px, slow[1].y);
+    const slow_ink = ink_of(cells.slow);
+    const poison_ink = ink_of(cells.poison);
+    const slow_left = slow[0].x + @as(f32, @floatFromInt(slow_ink.x0));
+    const poison_left = poison[0].x + @as(f32, @floatFromInt(poison_ink.x0));
+    const slow_w: f32 = @floatFromInt(slow_ink.x1 - slow_ink.x0);
+    const poison_w: f32 = @floatFromInt(poison_ink.x1 - poison_ink.x0);
+    try t.expectEqual(slow_left + slow_w + pile_gap_px, poison_left);
+    const middle = fatigue.middle(&game.mobs, 0)[0];
+    try t.expect(@abs((slow_left + poison_left + poison_w) / 2 - middle) <= 1);
+    const slow_bottom = slow[0].y + @as(f32, @floatFromInt(slow_ink.y1));
+    const poison_bottom = poison[0].y + @as(f32, @floatFromInt(poison_ink.y1));
+    try t.expectEqual(slow_bottom, poison_bottom);
+
+    game.statuses.add(carrier, .poison, 600, 3);
+    try t.expectEqual(2, pile_of(&game, cells.poison, &poison));
+    try t.expectEqual(poison[0].y - rise_px - drop_px, poison[1].y);
+    for (0..drop_px * drop_ticks) |_| _ = game.statuses.tick(&out);
+    _ = pile_of(&game, cells.poison, &poison);
+    try t.expectEqual(poison[0].y - rise_px, poison[1].y);
+
+    _ = game.mobs.fatigue[0].land(.front, .push, 1);
+    _ = pile_of(&game, cells.slow, &slow);
+    const plate_top = fatigue.middle(&game.mobs, 0)[1] - fatigue.half_px;
+    try t.expectEqual(plate_top - over_px, slow[0].y + @as(f32, @floatFromInt(slow_ink.y1)));
 }
