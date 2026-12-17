@@ -43,9 +43,8 @@ pub const strings: Strings = .{
             .name = "Back To Ashes",
             .about = "In hand: fire bursts; hold attack, a bomb.",
         },
-        // shortcut: a working name until glove-ship names the hands scroll and writes its story
         .hands_scroll = .{
-            .name = "Hands",
+            .name = "Magic Hand",
             .about = "In hand: a glove slaps; hold heavy, it counts.",
         },
         .scare_em = .{

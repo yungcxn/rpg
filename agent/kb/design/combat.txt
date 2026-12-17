@@ -133,6 +133,7 @@ statuses (the user 2026-12-07, q and a; none built yet):
     impact frame like all else; others opt in when judged); a
     magic weapon is a scroll by kind but its hud sign and bag icon may be its own (the glove's a
     glove).
+  - the name (the user 2026-12-17, q and a over phrase names like the other scrolls): Magic Hand.
   - round 2 (the user 2026-12-17): after the banner the world plays on: a little cloud over
     the mob, the hand forms in it and falls onto it, then the hit.
 - fire and thunder scrolls (the user 2026-12-09, q and a): burst becomes the fire scroll, spark

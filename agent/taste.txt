@@ -875,3 +875,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-17 glove-art-page-3 (round 3: the forming cloud, the shorter count, the icon): "thumb
   is a pixel too long its uncanny, and too far out. weird. but everythung else done" (the glove's
   look is done)
+2026-12-17 yes glove-sounds (page 2026-12-17-glove-sounds, 5 steps: combo and clap, stomp, count,
+  full count and cut in, the no; recipe/scroll/glove.zig): "i love the sounds"
