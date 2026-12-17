@@ -173,7 +173,7 @@ pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
         .rip_back,
         .twist,
         .drag,
-        .slip,
+        .plunge,
         .clinch,
         .shiv_rise,
         .shiv_run,

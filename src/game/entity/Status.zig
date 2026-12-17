@@ -219,11 +219,11 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     return out[0..count];
 }
 
-/// a stun stack (up to `max`) and a stun as long as the stacks then held, unless the carrier
-/// stands stunned already; true when it took one
-pub fn stun(self: *Status, carrier: Carrier, max: u3) bool {
+/// `laid` stun stacks (up to `max`) and a stun as long as the stacks then held, unless the
+/// carrier stands stunned already; true when it took them
+pub fn stun(self: *Status, carrier: Carrier, max: u3, laid: u3) bool {
     if (max == 0 or self.stuns.left[@backingInt(carrier)] > 0) return false;
-    self.add(carrier, .stun, rules.get(.stun).ticks, max);
+    for (0..laid) |_| self.add(carrier, .stun, rules.get(.stun).ticks, max);
     const held: u16 = self.stacks(carrier, .stun);
     self.stuns.left[@backingInt(carrier)] = StatusStun.ticks * held;
     return true;

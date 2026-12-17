@@ -246,10 +246,10 @@ art.player.arcs.drag.down 100
 art.player.arcs.drag.up 100
 art.player.arcs.drag.right 100
 art.player.arcs.drag.left 100
-art.player.arcs.slip.down 100
-art.player.arcs.slip.up 100
-art.player.arcs.slip.right 100
-art.player.arcs.slip.left 100
+art.player.arcs.plunge.down 100
+art.player.arcs.plunge.up 100
+art.player.arcs.plunge.right 100
+art.player.arcs.plunge.left 100
 art.player.arcs.clinch.down 92
 art.player.arcs.clinch.up 94
 art.player.arcs.clinch.right 100

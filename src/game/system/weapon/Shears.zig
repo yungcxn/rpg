@@ -99,7 +99,7 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     if (back) scene.play_at(.shears_back, at);
     if (back and scene.skilltree.has_class_art(.shears)) {
         const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
-        if (scene.statuses.stun(.mob(i), max)) scene.play_at(.shears_stun, at);
+        if (scene.statuses.stun(.mob(i), max, 1)) scene.play_at(.shears_stun, at);
     }
     const move = scene.player.move;
     if (move != .heavy and move != .heavy2) return;

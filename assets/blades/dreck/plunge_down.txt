@@ -1,0 +1,9 @@
+# hand tuned (not px bladespec), hands from the plunge_down marks (blender player/rig.py)
+# Dreck's plunge: both fists coiled at the hip, the drive out with a streak, held in the seam,
+# wrenched out with a twist (frames 0 1 2 3 3)
+size 48 48
+frame hand 19 32 ang 70 style dreck
+frame hand 23 34 ang 90 style dreck streak
+frame hand 23 34 ang 90 style dreck
+frame hand 20 33 ang 56 style dreck
+frame hand 20 33 ang 62 style dreck

@@ -137,12 +137,12 @@ drag_down 104 27 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 drag_up 116 27 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 drag_right 128 27 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
 drag_left 140 27 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
-# Dreck round 2 (dreck-bodies): the slip, the clinch, the hamstring, the rise out of the roll,
+# Dreck round 2 (dreck-bodies): the plunge, the clinch, the hamstring, the rise out of the roll,
 # the run's stab, the shove and stab of the riposte; in the free halves of the player rows
-slip_down 104 29 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
-slip_up 116 29 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
-slip_right 128 29 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
-slip_left 140 29 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+plunge_down 104 29 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+plunge_up 116 29 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+plunge_right 128 29 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+plunge_left 140 29 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
 clinch_down 152 29 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 clinch_up 164 29 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
 clinch_right 176 29 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11

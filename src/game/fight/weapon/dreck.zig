@@ -1,4 +1,4 @@
-//! Dreck, the never washed knife: shivs, flurry, twist and rip, slip and shank, clinch, hamstring
+//! Dreck, the never washed knife: shivs, flurry, twist and rip, the plunge, clinch, hamstring
 
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -9,24 +9,6 @@ const BranchRow = @import("../BranchRow.zig");
 // stabs on until the bar runs dry; the heavy stab sticks in a struck mob up to `rip_window` ticks
 pub const flurry_stamina = 1;
 pub const rip_window = 40;
-// the slip and shank (the charged heavy, its blade held back through the slide): as it starts
-// the body steps out over `slip_out` ticks to clear the side of the nearest mob within
-// `slip_reach` px ahead by `slip_clear` px, slides on over `slip_pass` ticks to `slip_past` px
-// beyond its far edge (at most `slip_most`), steps in behind it over `slip_in` ticks and turns
-// round; the shank stabs its back over `shank_ticks`; with none in reach a plain slide of
-// `slip_px`; a sideways slip passes below a mob level with it (in front of it on the screen,
-// never hidden behind it), over its top only from more than `slip_above` px higher
-pub const slip_out = 4;
-pub const slip_pass = 8;
-pub const slip_in = 3;
-pub const slide_ticks = slip_out + slip_pass + slip_in;
-pub const shank_ticks = 5;
-pub const slip_reach = 20.0;
-pub const slip_past = 2.0;
-pub const slip_most = 64.0;
-pub const slip_clear = 1.0;
-pub const slip_px = 24.0;
-pub const slip_above = 4.0;
 // the clinch holds the mob it grabs this many ticks
 pub const clinch_ticks = 30;
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
@@ -45,7 +27,7 @@ pub const sounds: Sounds = .{
         .rip_back = .dreck_rip,
         .twist = .dreck_twist,
         .drag = .dreck_drag,
-        .slip = .dreck_slip,
+        .plunge = .dreck_plunge,
         .clinch = .dreck_clinch,
         .hamstring = .dreck_hamstring,
         .shiv_rise = .dreck_rise,
@@ -149,22 +131,21 @@ pub const moves = .{
         .chain_from = 20,
         .cancel_from = 24,
     },
-    .charge = .{ .motion = .slip },
-    // the slip and shank: untouchable through the slide, the shank fills the gunk
+    .charge = .{ .motion = .plunge },
+    // the plunge: both hands drive the knife into the machine's plate seam, it stands stunned
+    // (system/weapon/Dreck.zig plunge_stun)
     .charged = .{
-        .windup = 6,
-        .active = slide_ticks + shank_ticks,
-        .recover = 16,
-        .motion = .slip,
+        .windup = 8,
+        .active = 6,
+        .recover = 22,
+        .motion = .plunge,
         .damage = 30,
         .poise = 5,
-        .reach = 14,
-        .sweep = 18,
-        .step = 0,
+        .reach = 16,
+        .sweep = 14,
+        .step = 0.6,
         .stamina = 10,
-        .invulnerable = true,
-        .cancel_from = 30,
-        .niche = .{ .slide = slide_ticks },
+        .cancel_from = 32,
     },
     // the clinch: a dart in, the off hand grabs, the mob held `clinch_ticks`
     .lunge = .{

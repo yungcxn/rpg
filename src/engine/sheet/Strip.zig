@@ -74,7 +74,7 @@ pub const Arc = enum {
     rip_back,
     twist,
     drag,
-    slip,
+    plunge,
     clinch,
     hamstring,
     shiv_rise,

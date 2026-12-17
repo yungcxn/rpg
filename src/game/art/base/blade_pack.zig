@@ -59,7 +59,7 @@ pub const names = [_][]const u8{
     "dreck/rip_back",
     "dreck/twist",
     "dreck/drag",
-    "dreck/slip",
+    "dreck/plunge",
     "dreck/clinch",
     "dreck/hamstring",
     "dreck/shiv_rise",

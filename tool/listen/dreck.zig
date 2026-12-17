@@ -23,8 +23,8 @@ pub const clips = [_]Clip{
     .{ .name = "gunk", .human = true, .at = .{ .mob = 14 }, .script = draw ++
         "level dreck 3\ntap heavy\nstep 24\ntap heavy\nstep 50\n" ++
         "mob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 70\n" },
-    // the slip round the mob and the shank in its back, the gunk filled
-    .{ .name = "slip", .human = true, .at = .{ .mob = 24 }, .script = crab ++
+    // the plunge charged and let go into the crab: the heartbeat as it lands and stuns
+    .{ .name = "plunge", .human = true, .at = .{ .mob = 14 }, .script = crab ++
         "level dreck 3\nhold heavy\nstep 50\nrelease\nstep 80\n" },
     // a stab, the clinch's grab (the stick held forward), two shivs into the pinned mob
     .{ .name = "clinch", .human = true, .at = .{ .mob = 24 }, .script = crab ++

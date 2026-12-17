@@ -222,14 +222,14 @@ pub const Motion = enum(u8) {
     spin,
     // held up as the hook winds up
     fallow_guard,
-    // Dreck's own; drag: the smear; slip: the slide and its shank; shiv_rise, shiv_run,
+    // Dreck's own; drag: the smear; plunge: the charged two hand stab; shiv_rise, shiv_run,
     // shove_stab: out of the roll, off the sprint, the riposte
     shiv,
     shiv_low,
     rip_back,
     twist,
     drag,
-    slip,
+    plunge,
     clinch,
     hamstring,
     shiv_rise,
@@ -274,9 +274,6 @@ pub const Niche = struct {
     // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
     spring: f32 = 0,
     ease: engine_ease.Curve = .cubic,
-    // ticks at the start of the active part the body slides with its blade held back (Dreck's
-    // slip): its slash frame holds through them, the contact frame shows the blow after
-    slide: u16 = 0,
     // whole turns the body and blade make while the blade is out, through the facing's own
     // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
     whirls: u8 = 0,
@@ -595,7 +592,7 @@ const whirl_quarters = [4]u32{ 1, 3, 4, 0 };
 const whirl_turn_quarters: u32 = whirl_quarters.len;
 
 pub fn phase(move_spec: Spec, ticks: u32) u32 {
-    const slash_end = move_spec.windup + @max(move_spec.active / 2, move_spec.niche.slide);
+    const slash_end = move_spec.windup + move_spec.active / 2;
     const out_end = move_spec.windup + move_spec.active;
     if (ticks < move_spec.windup) return 0;
     if (move_spec.whirling(ticks)) {

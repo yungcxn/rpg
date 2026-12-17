@@ -1,4 +1,4 @@
-//! tests: Dreck: gunk on its cuts, the stuck twist, the slip and shank, clinch and hamstring
+//! tests: Dreck: gunk on its cuts, the stuck twist, the plunge, clinch and hamstring
 
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
@@ -10,7 +10,6 @@ const overworld = @import("../../overworld.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const input_control = @import("../../input/control.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const Dreck = @import("Dreck.zig");
 
 const t = std.testing;
@@ -135,114 +134,31 @@ fn dreck_at(game: *Game, dx: f32) void {
     game.mobs.face[0] = .{ -1, 0 };
 }
 
-// holds the heavy key into the charged heavy; each tick of the slide passes `seen` the game, then
-// it steps through the shank to its end
-fn slip_and_shank(game: *Game, seen: *const fn (*const Game) anyerror!void) !void {
+// holds the heavy key into the charged heavy, lets go (the held charge was its wind up: it lands
+// at once) and steps through the plunge to its end; the sounds heard from the let go on
+fn plunge(game: *Game) !test_util.Heard {
     for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    game.step(.empty);
+    const heard = test_util.heard_over(game, .empty, fight_class.spec(.dreck, .charged).total());
     try t.expectEqual(.charged, game.player.move);
-    const spec = fight_class.spec(.dreck, .charged);
-    const slid = spec.windup + fight_weapon_dreck.slide_ticks;
-    while (game.player.move == .charged and game.player.mode_ticks < slid) {
-        try seen(game);
-        game.step(.empty);
-    }
-    for (0..fight_weapon_dreck.shank_ticks + 1) |_| game.step(.empty);
+    return heard;
 }
 
-fn clear_and_untouchable(game: *const Game) !void {
-    try t.expect(game.player.invulnerable());
-    try t.expect(!engine_vecmath.overlaps(game.player.feet(), game.mobs.body_of(0)));
-}
-
-fn any(_: *const Game) !void {}
-
-test "dreck: the slip and shank goes round the mob untouchable, turns behind it, stabs its back" {
-    const kinds = [_]entity_mob.Kind{ .grazer, .crab };
-    for (kinds) |kind| for ([_]f32{ 2, 18 }) |gap| for ([_]f32{ -3, 3 }) |dy| {
+test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the heartbeat heard, no fill" {
+    for ([_]entity_mob.Kind{ .grazer, .crab }) |kind| {
         var game = Game.init_plain();
         game.mobs.kind[0] = kind;
-        dreck_at(&game, 30);
-        const start = game.mobs.body_of(0);
-        const half = game.player.feet()[2] / 2;
-        test_util.feet_at(&game, .{ start[0] - gap - half, start[1] + start[3] / 2 + dy });
+        dreck_at(&game, 18);
         game.skilltree.set_blade_level(.dreck, 3);
-        try slip_and_shank(&game, clear_and_untouchable);
-        const feet = game.player.feet();
-        const body = game.mobs.body_of(0);
-        try t.expectEqual(.left, game.player.dir);
-        try t.expect(feet[0] > body[0] + body[2]);
-        const middle_y = feet[1] + feet[3] / 2;
-        try t.expect(middle_y > body[1] and middle_y < body[1] + body[3]);
-        const damage = fight_combat.leveled(fight_class.spec(.dreck, .charged).damage, 2);
-        try t.expectEqual(2000 - damage, game.mobs.hp[0]);
-        try t.expectEqual(EntityStatus.max_of(kind, .gunk, 3), gunked(&game));
-        try t.expect(game.parts.count(.grime) > 0);
-    };
-}
-
-// the slide's feet middle at its widest across the lane, below (+) or above (-) the body's middle
-fn slip_swing(game: *Game) !f32 {
-    var widest: f32 = 0;
-    for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    const body = game.mobs.body_of(0);
-    for (0..fight_class.spec(.dreck, .charged).total()) |_| {
-        game.step(.empty);
-        const feet = game.player.feet();
-        const off = feet[1] + feet[3] / 2 - (body[1] + body[3] / 2);
-        if (@abs(off) > @abs(widest)) widest = off;
+        const x = game.player.pos[0];
+        const heard = try plunge(&game);
+        try t.expectEqual(1, heard.get(.dreck_heartbeat));
+        try t.expect(game.mobs.hp[0] < 2000);
+        const carrier = EntityStatus.Carrier.mob(0);
+        try t.expectEqual(EntityStatus.max_for(kind, .stun), game.statuses.stacks(carrier, .stun));
+        try t.expect(game.statuses.is_stunned(carrier));
+        try t.expect(@abs(game.player.pos[0] - x) < 8);
+        try t.expect(gunked(&game) < EntityStatus.max_of(kind, .gunk, 3));
     }
-    return widest;
-}
-
-test "dreck: the slip passes below a mob level with it, over its top only from clearly higher" {
-    for ([_]f32{ -3, 0, 3, -(fight_weapon_dreck.slip_above + 2) }) |dy| {
-        var game = Game.init_plain();
-        game.mobs.kind[0] = .crab;
-        dreck_at(&game, 30);
-        const start = game.mobs.body_of(0);
-        const half = game.player.feet()[2] / 2;
-        test_util.feet_at(&game, .{ start[0] - 4 - half, start[1] + start[3] / 2 + dy });
-        const below = try slip_swing(&game) > 0;
-        try t.expectEqual(dy >= -fight_weapon_dreck.slip_above, below);
-    }
-}
-
-test "dreck: a mob past the slip's reach gets the plain slide" {
-    var game = Game.init_plain();
-    dreck_at(&game, 30);
-    const start = game.mobs.body_of(0);
-    const half = game.player.feet()[2] / 2;
-    const out_of_reach = fight_weapon_dreck.slip_reach + 4;
-    test_util.feet_at(&game, .{ start[0] - out_of_reach - half, start[1] + start[3] / 2 });
-    const x = game.player.pos[0];
-    try slip_and_shank(&game, any);
-    try t.expectApproxEqAbs(x + fight_weapon_dreck.slip_px, game.player.pos[0], 1);
-}
-
-test "dreck: the slip is heard: the slide as it sets off, the shank as it turns, the gunk full" {
-    var game = Game.init_plain();
-    dreck_at(&game, 30);
-    const start = game.mobs.body_of(0);
-    const half = game.player.feet()[2] / 2;
-    test_util.feet_at(&game, .{ start[0] - 2 - half, start[1] + start[3] / 2 });
-    for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
-    const heard = test_util.heard_over(&game, .empty, 60);
-    try t.expectEqual(1, heard.get(.dreck_slip));
-    try t.expectEqual(1, heard.get(.dreck_shank));
-    try t.expectEqual(1, heard.get(.gunk_full));
-    try t.expectEqual(0, heard.get(.gunk_take));
-}
-
-test "dreck: with no mob in reach the slip is a plain slide ahead, no turn" {
-    var game = Game.init_plain();
-    dreck_at(&game, 30);
-    game.mobs.n = 0;
-    const start = game.player.pos;
-    try slip_and_shank(&game, any);
-    try t.expectApproxEqAbs(start[0] + fight_weapon_dreck.slip_px, game.player.pos[0], 1);
-    try t.expectEqual(start[1], game.player.pos[1]);
-    try t.expectEqual(.right, game.player.dir);
 }
 
 fn branch(game: *Game, stick: input_control.Action, key: input_control.Action) void {

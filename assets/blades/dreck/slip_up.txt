@@ -1,8 +1,0 @@
-# hand tuned (not px bladespec), hands from the slip_up marks (blender player/rig.py)
-# Dreck's slip and shank: coiled, tucked back through the slide, the shank (frames 0 1 2 3 3)
-size 48 48
-frame hand 29 33 ang -112 style dreck
-frame hand 28 31 ang 30 len 7 style dreck
-frame hand 24 30 ang -92 style dreck streak
-frame hand 27 30 ang -112 style dreck
-frame hand 27 30 ang -120 style dreck

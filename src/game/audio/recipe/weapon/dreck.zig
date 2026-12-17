@@ -253,33 +253,8 @@ pub const dreck_rot_tear: []const engine_audio_synth.Segment = &(engine_audio_se
     .{ .wave = .triangle, .dur = 0.05, .freq = 260, .freq_end = 140, .vol = 0.15, .attack = 0.004 },
 });
 
-// the slip: a low rush off the mark, then the feet skidding round the mob's side on the ground
-pub const dreck_slip: []const engine_audio_synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.04,
-        .freq = 700,
-        .freq_end = 2200,
-        .vol = 0.03,
-        .vol_end = 0.12,
-        .soft = 0.35,
-    },
-    .{
-        .wave = .noise,
-        .dur = 0.16,
-        .freq = 2200,
-        .freq_end = 800,
-        .vol = 0.12,
-        .vol_end = 0.02,
-        .soft = 0.3,
-        .vibrato_hz = 22,
-        .vibrato = 0.3,
-    },
-};
-
-// the shank as the slip turns: the knife whipped round in the fist, a glint of the grip, the
-// thrust into the back
-pub const dreck_shank: []const engine_audio_synth.Segment = &.{
+// the plunge: both hands drive the knife in, a glint of the grip, the thrust home
+pub const dreck_plunge: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -298,6 +273,81 @@ pub const dreck_shank: []const engine_audio_synth.Segment = &.{
         .vol = 0.16,
         .vol_end = 0.02,
         .soft = 0.5,
+    },
+};
+
+// the plunge lands: a heavy thud into the plate seam, then a grind of the blade in the joint
+// under two slow heartbeat pulses, the last grind fading
+pub const dreck_heartbeat: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 2500, .vol = 0.3, .soft = 0.4 },
+    .{
+        .wave = .triangle,
+        .dur = 0.12,
+        .freq = 110,
+        .freq_end = 50,
+        .vol = 0.55,
+        .vol_end = 0.08,
+        .detune = 25,
+        .attack = 0.01,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.24,
+        .freq = 150,
+        .freq_end = 130,
+        .vol = 0.08,
+        .vol_end = 0.1,
+        .vibrato_hz = 24,
+        .vibrato = 0.14,
+        .detune = 20,
+        .attack = 0.012,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.1,
+        .freq = 72,
+        .freq_end = 48,
+        .vol = 0.46,
+        .vol_end = 0.08,
+        .detune = 25,
+        .attack = 0.01,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.3,
+        .freq = 140,
+        .freq_end = 120,
+        .vol = 0.08,
+        .vol_end = 0.09,
+        .vibrato_hz = 24,
+        .vibrato = 0.14,
+        .detune = 20,
+        .attack = 0.012,
+    },
+    .{
+        .wave = .triangle,
+        .dur = 0.1,
+        .freq = 66,
+        .freq_end = 44,
+        .vol = 0.38,
+        .vol_end = 0.08,
+        .detune = 25,
+        .attack = 0.01,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.4,
+        .freq = 130,
+        .freq_end = 100,
+        .vol = 0.07,
+        .vol_end = 0.0,
+        .vibrato_hz = 24,
+        .vibrato = 0.14,
+        .detune = 20,
+        .attack = 0.012,
     },
 };
 

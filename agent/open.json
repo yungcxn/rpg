@@ -107,6 +107,35 @@
           ]
         },
         {
+          "id": "plunge-play",
+          "title": "the plunge replaces the slip: no slide, stuns (3 stacks), no fill; slide code out",
+          "state": "done",
+          "notes": [
+            "rename slip to plunge (motion, arc, blades, sounds); Niche.slide, slide route, tests out"
+          ]
+        },
+        {
+          "id": "plunge-body",
+          "title": "plunge body: rig action, strip, Pose, 3 blade specs (chest height seam, not gut)",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "plunge-sound",
+          "title": "plunge heartbeat: a heavy thud on impact, two slow pulses under a long grind",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "plunge-page",
+          "title": "review page: the plunge by level, its stun and heartbeat",
+          "state": "review",
+          "notes": [
+            "asks: the plunge body and stun read, the heartbeat; scripts dreck/page/page2.py"
+          ],
+          "page": "2026-12-17-dreck-plunge"
+        },
+        {
           "id": "charge-whoosh",
           "title": "a held heavy plays the heavy's swing as the charge starts (twist before the slip)",
           "state": "idea",
@@ -117,13 +146,12 @@
         {
           "id": "dreck-page",
           "title": "review page in game: the new moves by level",
-          "state": "review",
+          "state": "done",
           "notes": [
             "7 steps: slip (+ fill close), clinch, hamstring (+ limp close), rise, run, riposte, sounds",
             "asks: clot size, the pip on the player's head; scripts agent/scratch/dreck/page/*.py",
             "clips: tool/listen/dreck.zig round 2 on a crab 250 hp"
-          ],
-          "page": "2026-12-17-dreck-round2"
+          ]
         }
       ]
     },

@@ -880,3 +880,6 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-17 dreck-page (page 2026-12-17-dreck-round2, 7 steps): "review is nice but slip and shank
   should choose closest side, your review flies weirdly" "and only a smaller range" (q and a:
   lock ~20 px, tight route, below when level; the page's crop jumped with the camera)
+2026-12-17 dreck-page round 2 (the slip reshot): "its still a back stab tho, maybe we remove that
+  flight and do some stun and a special stab anim? with a really dramatic sound. rest is nice";
+  q and a: stun only, "plunge but must not be the gut", heartbeat sound

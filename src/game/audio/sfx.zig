@@ -48,11 +48,12 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 /// clips for the mixer, decoded samples for the tests and tools
 pub const bank = EngineAudioBank.Bank(recipe.Id, &recipe.offsets, @embedFile("sfx_adpcm"));
 
-test "every sound has samples, all short but thunder, the tripod's wake, the glove's cut in" {
+test "every sound has samples, all short but thunder, the tripod's wake, the cut in, the plunge" {
     for (std.enums.values(recipe.Id)) |sound| {
         const count = bank.decoded(sound).len;
         const long = switch (sound) {
             .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
+            .dreck_heartbeat => true,
             else => false,
         };
         const most: usize =

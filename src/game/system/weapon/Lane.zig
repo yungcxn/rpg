@@ -1,4 +1,4 @@
-//! the lane ahead of the player's facing: the body a run or a slip aims past (Shears, Dreck)
+//! the lane ahead of the player's facing: the body Shears' run aims past
 
 const std = @import("std");
 const Scene = @import("../Scene.zig");
