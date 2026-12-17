@@ -1,4 +1,4 @@
-//! the combo's sounds: a step accent, a long chain's cadence; timbres: bell, blip, ratchet
+//! the combo's sounds: a step accent, a long chain's cadence; a bell, a blip, a ratchet in one
 
 // a step is made at the scale's top note, the mixer plays it down to the step's
 
@@ -55,52 +55,26 @@ fn blip(comptime hz: f32, comptime dur: f32, comptime vol: f32) Seg {
     };
 }
 
-// a: a small bell struck a note higher each step; the cadence strikes the fifth, rings the root
-pub const combo_step: []const Seg = bell(top, 0.2, 0.24, 0);
-pub const combo_end: []const Seg = bell(fifth * 2, 0.12, 0.23, 0) ++ bell(top, 0.6, 0.28, 5);
+// the bell, the blip and the ratchet as one (the user 2026-12-17: "combine all of them"): the
+// drum's clack the attack, a grace note a fourth under and a pulse the body, a small bell's ring
+// the tail; the cadence the drum spun down, a chip arpeggio up the chord, the bell ringing the root
+pub const combo_step: []const Seg = &(part.relay(top * 2, 0.15) ++ [_]Seg{
+    blip(top * fourth_down, 0.015, 0.07),
+    blip(top, 0.03, 0.08),
+}) ++ bell(top, 0.16, 0.18, 0);
+pub const combo_end: []const Seg = spin(4, 0.15) ++ &[_]Seg{
+    blip(root, 0.035, 0.06),
+    blip(third, 0.035, 0.06),
+    blip(fifth, 0.035, 0.064),
+} ++ bell(top, 0.5, 0.24, 5);
 
-// b: a chip blip, a grace note a fourth under into the step's note; the cadence an arpeggio up
-// the chord, its top held and fading with a slight wobble
-pub const combo_step_blip: []const Seg = &.{
-    blip(top * fourth_down, 0.02, 0.08),
-    blip(top, 0.07, 0.094),
-};
-pub const combo_end_blip: []const Seg = &.{
-    blip(root, 0.04, 0.072),
-    blip(third, 0.04, 0.072),
-    blip(fifth, 0.04, 0.076),
-    .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.24,
-        .freq = top,
-        .vol = 0.086,
-        .vibrato_hz = 6,
-        .vibrato = 0.008,
-        .attack = 0.002,
-    },
-};
-
-// c: the hit numbers' drum indexing a notch: a clack, a click and its tone; the cadence the drum
-// spun down to a stop, a register's ding
-pub const combo_step_ratchet: []const Seg = &(part.relay(top * 2, 0.18) ++
-    [_]Seg{engine_audio_segment.rest(0.014)} ++ part.relay(top, 0.21) ++ [_]Seg{.{
-    .wave = .pulse,
-    .duty = 0.125,
-    .dur = 0.05,
-    .freq = top,
-    .vol = 0.13,
-    .attack = 0.001,
-}});
-pub const combo_end_ratchet: []const Seg = spin ++ bell(top, 0.45, 0.27, 7);
-
-const spin_clicks = 6;
-const spin = blk: {
+// the drum's notches ticking past, each gap longer: it slows to a stop
+fn spin(comptime clicks: usize, comptime vol: f32) []const Seg {
     var out: []const Seg = &.{};
     var gap: f32 = 0.018;
-    for (0..spin_clicks) |_| {
-        out = out ++ part.relay(top * 2, 0.19) ++ [_]Seg{engine_audio_segment.rest(gap)};
+    for (0..clicks) |_| {
+        out = out ++ part.relay(top * 2, vol) ++ [_]Seg{engine_audio_segment.rest(gap)};
         gap *= 1.35;
     }
-    break :blk out;
-};
+    return out;
+}

@@ -22,7 +22,7 @@
       "id": "enemy-hud",
       "title": "enemy hud overhaul: circles, stacks, hit numbers, combo sounds",
       "topic": "enemy-hud",
-      "state": "review",
+      "state": "idea",
       "at": "2026-12-07 00:00",
       "after": [],
       "notes": [],
@@ -136,12 +136,12 @@
         {
           "id": "combo-pick",
           "title": "combo sounds by ear: the step accent and the cadence, a b or c each",
-          "state": "review",
+          "state": "done",
           "notes": [
+            "round 1 \"the sounds are nice, combine all of them\": d all three as one (clack, blip, ring)",
             "page: tool/listen/combo.zig clips, agent/scratch/combo/page.py builds it",
-            "the pick: winners become combo_step/combo_end, losers and their pins go, bless goldens"
-          ],
-          "page": "2026-12-17-combo-sounds"
+            "the pick: winners become combo_step/combo_end, losers and their pins go, bless"
+          ]
         },
         {
           "id": "hit-stop-world-blend",

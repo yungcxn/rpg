@@ -27,3 +27,6 @@ design sound: the user's decisions on sound
   accent a note higher, held at the top; a step is a tick with a landed blow (a swing through 3
   mobs is one), status ticks never count; the chain ends after the hit numbers' window
   (Numbers.chain_ticks) with no blow; a chain of 4+ steps ends on a resolving cadence.
+  The sound (page combo-sounds, 2026-12-17): bell, blip and ratchet liked alike, "combine all of
+  them": one sound each, the ratchet's clack, the blip, the bell's ring in turn; the cadence the
+  drum spun down, a chip arpeggio, the bell ringing the root. Step 5 lu under thwack, cadence 1.4.

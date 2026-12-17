@@ -901,3 +901,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-17 page hit-numbers (odometer, stretch, shrapnel in game frames): "review done, its good"
 2026-12-17 combo sounds q and a: a step is any landed blow of the player within the chain window
   (one a tick), a cadence when a chain of 4+ ends (both the recommended picks, confirmed)
+2026-12-17 page combo-sounds (a bell, b blip, c ratchet, accent and cadence): "the sounds are
+  nice, combine all of them in the review" (built as one sound: ratchet clack, blip, bell ring)
+2026-12-17 page combo-sounds round 2 (d: all three as one): "nice review done" (taken as d for
+  the step and the cadence)

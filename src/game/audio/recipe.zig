@@ -483,10 +483,6 @@ pub const Id = enum {
     gunk_full,
     combo_step,
     combo_end,
-    combo_step_blip,
-    combo_end_blip,
-    combo_step_ratchet,
-    combo_end_ratchet,
 };
 
 const families = .{
