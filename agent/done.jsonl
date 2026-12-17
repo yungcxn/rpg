@@ -1,5 +1,3 @@
-{"at":"2026-12-15 16:56","id":"advanced-refactor","title":"advanced refactor: readability, layers, import names, tools, pointers","how":"subs done"}
-{"at":"2026-12-15 17:23","id":"commit-body","title":"a commit's body lists the done.jsonl lines it stages (prepare-commit-msg hook)","how":"built in main (.githooks/prepare-commit-msg: the staged done lines as the body; tested in a scratch repo)"}
 {"at":"2026-12-15 17:23","id":"gate-fail-logs","title":"gate keeps every failing step's whole output in agent/scratch (flakes kept)","how":"built in main (gate.zig: a failing step's whole output to agent/scratch/gate-fail/<run>-<n>.log)"}
 {"at":"2026-12-15 17:23","id":"lean-readme","title":"README tools: one line a tool, usage only in the tool; doc provenance cut","how":"built in main (README tools one line a tool, --help the usage; dated provenance cut in rules and README)"}
 {"at":"2026-12-15 17:23","id":"convention-rule","title":"a convention change: decided whole, one mechanical commit, fixes apart","how":"built in main (kb/design/code.txt convention changes)"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-17 18:05","id":"flat-order-keyed","title":"keyed flat sprites (particles, poise bars, nova ring) break flat-first","how":"built in main (Size.flat comment: a light class; the order test's helper says its scene limit)"}
 {"at":"2026-12-17 18:05","id":"hit-stop-world-blend","title":"hit stop: rain, leaves, fireflies, the player's blend still move","how":"built in main (View.blend: a still clock holds world_t and draw_t at 1; test)"}
 {"at":"2026-12-17 18:23","id":"status-icon-family","title":"status icons as one family: the poison drop melts into lime grass, slow is a plain orb","how":"answered (poison purple drop, slow running hourglass; next: status-icon-build)"}
+{"at":"2026-12-17 18:35","id":"status-icon-build","title":"status icons: the purple drop and the running hourglass on the sheet, animated","how":"built in main (cells.slow/poison four frames at 25..32,49, sand 20 and bubble 12 ticks; golden status_piles)"}
+{"at":"2026-12-17 18:35","id":"enemy-hud","title":"enemy hud overhaul: circles, stacks, hit numbers, combo sounds","how":"subs done"}

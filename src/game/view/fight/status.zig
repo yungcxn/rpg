@@ -19,9 +19,7 @@ const SystemWeaponGlove = @import("../../system/weapon/Glove.zig");
 const art_base_ink = @import("../../art/base/ink.zig");
 
 pub const cells = struct {
-    pub const slow = engine_sheet_cell.at(20, 48);
     pub const annoying = engine_sheet_cell.at(21, 48);
-    pub const poison = engine_sheet_cell.at(22, 48);
     pub const gunk = engine_sheet_cell.at(23, 48);
     pub const burn = engine_sheet_cell.at(24, 48);
     pub const charge = engine_sheet_cell.at(25, 48);
@@ -31,6 +29,16 @@ pub const cells = struct {
     pub const stun = [_]u32{
         engine_sheet_cell.at(21, 49), engine_sheet_cell.at(22, 49),
         engine_sheet_cell.at(23, 49), engine_sheet_cell.at(24, 49),
+    };
+    // the hourglass's snow sand running down
+    pub const slow = [_]u32{
+        engine_sheet_cell.at(25, 49), engine_sheet_cell.at(26, 49),
+        engine_sheet_cell.at(27, 49), engine_sheet_cell.at(28, 49),
+    };
+    // the purple drop's lime bubble rising and popping
+    pub const poison = [_]u32{
+        engine_sheet_cell.at(29, 49), engine_sheet_cell.at(30, 49),
+        engine_sheet_cell.at(31, 49), engine_sheet_cell.at(32, 49),
     };
 };
 
@@ -43,23 +51,29 @@ const over_px = 2;
 const drop_px = 2;
 const drop_ticks = 2;
 
-// ticks a turning pip shows each of its frames
+// ticks a turning pip shows each of its frames: the whirl, the hourglass's sand, the bubble
 const turn_ticks = 10;
+const sand_ticks = 20;
+const bubble_ticks = 12;
 
 fn cell_of(kind: fight_status.Kind, tick: u32) ?u32 {
     return switch (kind) {
-        .slow => cells.slow,
+        .slow => turning(&cells.slow, sand_ticks, tick),
         .annoying => cells.annoying,
-        .poison => cells.poison,
+        .poison => turning(&cells.poison, bubble_ticks, tick),
         .gunk => cells.gunk,
         .burn => cells.burn,
         .charge => cells.charge,
-        .stun => cells.stun[tick / turn_ticks % cells.stun.len],
+        .stun => turning(&cells.stun, turn_ticks, tick),
         .clap => cells.clap,
         .hamstrung => cells.hamstrung,
         // the player's own: the balm shimmer shows it
         .mend => null,
     };
+}
+
+fn turning(frames: []const u32, frame_ticks: u32, tick: u32) u32 {
+    return frames[tick / frame_ticks % frames.len];
 }
 
 fn tint_of(kind: fight_status.Kind) palette.Tint {
@@ -270,17 +284,37 @@ fn piles(
 test "a pip per stack, slow, annoying, poison and hamstrung, none for the player's mend" {
     const t = std.testing;
     try t.expectEqual(cells.hamstrung, cell_of(.hamstrung, 0).?);
-    try t.expectEqual(cells.slow, cell_of(.slow, 0).?);
+    try t.expectEqual(cells.slow[0], cell_of(.slow, 0).?);
     try t.expectEqual(cells.annoying, cell_of(.annoying, 0).?);
-    try t.expectEqual(cells.poison, cell_of(.poison, 0).?);
+    try t.expectEqual(cells.poison[0], cell_of(.poison, 0).?);
     try t.expectEqual(null, cell_of(.mend, 0));
 }
 
-test "the stun's whirl turns a frame each turn_ticks, round and back" {
+test "a turning pip shows a frame for its ticks, round and back" {
     const t = std.testing;
-    try t.expectEqual(cells.stun[0], cell_of(.stun, 0).?);
-    try t.expectEqual(cells.stun[1], cell_of(.stun, turn_ticks).?);
-    try t.expectEqual(cells.stun[0], cell_of(.stun, turn_ticks * cells.stun.len).?);
+    const turns = [_]struct { fight_status.Kind, u32, usize }{
+        .{ .stun, turn_ticks, cells.stun.len },
+        .{ .slow, sand_ticks, cells.slow.len },
+        .{ .poison, bubble_ticks, cells.poison.len },
+    };
+    for (turns) |turn| {
+        const kind, const frame_ticks, const frames = turn;
+        const first = cell_of(kind, 0).?;
+        try t.expectEqual(first, cell_of(kind, frame_ticks - 1).?);
+        try t.expect(first != cell_of(kind, frame_ticks).?);
+        try t.expectEqual(first, cell_of(kind, frame_ticks * @as(u32, @intCast(frames))).?);
+    }
+}
+
+test "a turning pip keeps one ink box over its frames, so its pile never jitters" {
+    const t = std.testing;
+    for ([_][]const u32{ &cells.stun, &cells.slow, &cells.poison }) |frames| {
+        const first = ink_of(frames[0]);
+        for (frames[1..]) |frame| {
+            const ink = ink_of(frame);
+            try t.expectEqual(.{ first.x0, first.x1, first.y1 }, .{ ink.x0, ink.x1, ink.y1 });
+        }
+    }
 }
 
 test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
@@ -419,14 +453,16 @@ test "piles: a stack 3 px over the last, the newest drops onto it, side by side,
     game.statuses.add(carrier, .slow, 600, 2);
     game.statuses.add(carrier, .poison, 600, 3);
     for (0..drop_px * drop_ticks) |_| _ = game.statuses.tick(&out);
+    const slow_cell = cell_of(.slow, game.tick).?;
+    const poison_cell = cell_of(.poison, game.tick).?;
     var slow: [4]engine_shader_layout.Sprite = undefined;
     var poison: [4]engine_shader_layout.Sprite = undefined;
-    try t.expectEqual(2, pile_of(&game, cells.slow, &slow));
-    try t.expectEqual(1, pile_of(&game, cells.poison, &poison));
+    try t.expectEqual(2, pile_of(&game, slow_cell, &slow));
+    try t.expectEqual(1, pile_of(&game, poison_cell, &poison));
     try t.expectEqual(slow[0].x, slow[1].x);
     try t.expectEqual(slow[0].y - rise_px, slow[1].y);
-    const slow_ink = ink_of(cells.slow);
-    const poison_ink = ink_of(cells.poison);
+    const slow_ink = ink_of(slow_cell);
+    const poison_ink = ink_of(poison_cell);
     const slow_left = slow[0].x + @as(f32, @floatFromInt(slow_ink.x0));
     const poison_left = poison[0].x + @as(f32, @floatFromInt(poison_ink.x0));
     const slow_w: f32 = @floatFromInt(slow_ink.x1 - slow_ink.x0);
@@ -439,14 +475,14 @@ test "piles: a stack 3 px over the last, the newest drops onto it, side by side,
     try t.expectEqual(slow_bottom, poison_bottom);
 
     game.statuses.add(carrier, .poison, 600, 3);
-    try t.expectEqual(2, pile_of(&game, cells.poison, &poison));
+    try t.expectEqual(2, pile_of(&game, poison_cell, &poison));
     try t.expectEqual(poison[0].y - rise_px - drop_px, poison[1].y);
     for (0..drop_px * drop_ticks) |_| _ = game.statuses.tick(&out);
-    _ = pile_of(&game, cells.poison, &poison);
+    _ = pile_of(&game, poison_cell, &poison);
     try t.expectEqual(poison[0].y - rise_px, poison[1].y);
 
     _ = game.mobs.fatigue[0].land(.front, .push, 1);
-    _ = pile_of(&game, cells.slow, &slow);
+    _ = pile_of(&game, slow_cell, &slow);
     const plate_top = fatigue.middle(&game.mobs, 0)[1] - fatigue.half_px;
     try t.expectEqual(plate_top - over_px, slow[0].y + @as(f32, @floatFromInt(slow_ink.y1)));
 }
