@@ -445,6 +445,28 @@ pub const table = [_]Material{
     // the hands scroll's glove: its fingers apart by blue seams, the cuff's red band
     .{ .name = "glove", .ramp = tones(&.{ .blue, .sky, .sky, .snow, .snow }), .seam = true },
     .{ .name = "glove_band", .ramp = tones(&.{ .wine, .red, .red }), .base = 0.5 },
+    // Ebur's bow (kb/design/weapons.txt Ebur): ivory turning to light, its string and arrows
+    .{ .name = "ivory", .ramp = tones(&.{ .rust, .sand, .snow }), .base = 0.5 },
+    .{ .name = "ivory_grip", .ramp = tones(&.{ .wine, .rust, .sand }), .base = 0.5 },
+    .{
+        .name = "light_cold",
+        .ramp = tones(&.{ .sky, .snow, .snow }),
+        .base = 0.8,
+        .detail = true,
+        .free = true,
+    },
+    .{
+        .name = "light_warm",
+        .ramp = tones(&.{ .sand, .snow, .snow }),
+        .base = 0.8,
+        .detail = true,
+        .free = true,
+    },
+    .{ .name = "bow_string", .ramp = tones(&.{.ink}), .detail = true, .bare = true },
+    .{ .name = "arrow_shaft", .ramp = tones(&.{ .wine, .rust }), .detail = true },
+    .{ .name = "arrow_head", .ramp = tones(&.{ .navy, .sky }), .detail = true },
+    .{ .name = "arrow_fletch", .ramp = tones(&.{ .red, .snow }), .detail = true },
+    .{ .name = "arrow_light", .ramp = tones(&.{ .sky, .snow }), .detail = true, .free = true },
 };
 
 const by_name = blk: {

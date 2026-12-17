@@ -309,6 +309,16 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   what it meets; a press tapped in any hit stop now goes in as the stop ends (it was dropped).
 - Ebur: a bow with an ivory grip turning into a bow of light over 3 levels that shoots arrows;
   study common archer attack patterns (Ashe-like volley, slow, charged shot), no copy.
+  Q and a (the user 2026-12-17, moves): arrows cost stamina like every weapon (no quiver); lights
+  quick single arrows flying far (about 8 tiles), the 3rd a narrow fan of 3; held light keeps the
+  draw and walks slowly, facing locked (strafe), a release looses; heavy a wide volley of 5 at mid
+  reach, heavy2 a back step shot (a tile back, one arrow); the charged heavy the piercing shot
+  (one long arrow through every machine on its line), its skill the perfect release (let go in a
+  short flash at full draw: double damage, a hit stop). Levels (the user's words): "leveling
+  should scale stats and unlock wider fans and add slowness stacks" (over glowing arrows, split
+  shots, light arrows piercing); the table (confirmed 2026-12-17): level 1 fan 3, volley 5, no
+  slowness; 2 +1 damage, +1 tile reach, fan 5, volley 7, the volley and the piercing shot add a
+  slowness stack; 3 +1 damage, +1 tile, fan 7, volley 9, every arrow adds a stack.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

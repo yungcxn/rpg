@@ -1,0 +1,19 @@
+ebur round log (art.txt step 0), open while ebur-bow's art waits on its pages
+
+round 1 (2026-12-17, concept, page 2026-12-17-ebur):
+- model: agent/workfiles/blender/player/bow.py on the player rig (cat.py's way); a bow per
+  facing on the spine (no bone cant: euler on a bone along -y was guesswork): right upright
+  before the face (y -7.4, the drawn head hid the top limb at -6.2), down flat at the waist with
+  the arrow down the screen, up flat over the head (the arms raised; their reach ends at z 13,
+  so fists of skin sit on the bow). Recurve: HALF 9.5, DEPTH 3. Strings per draw (brace, half,
+  full), BOW_LOOK grip | tips | vein, BOW_LIGHT cold | warm; glow_* shots render the light parts
+  alone, the halo grows 1 px from them (scratch gen.py, every 3rd px off, it flickers).
+- materials (px/raster/material.zig): ivory rust sand snow (rust sand sand snow read gold, rust
+  sand snow snow read grey white), light_cold, light_warm, bow_string, arrow_*.
+- scratch agent/scratch/bow/ (variants.sh, gen.py, page.py, quick.sh).
+- critic: 1x reads a bow on every facing (SoM's layout); level 1 cream with an ink string, level
+  3 white in its glow; the level 2 lines differ by a few px (visible at the page's 3x). Weak:
+  the draw arm is a brown mass at the bow, no hand at the nock; facing down the string hides on
+  the tunic; the warm glow is near the ivory's hue.
+- kept list: (none yet)
+- never again: a bow too small for the 16 px body (round 1 try 1, 13 px tip to tip: a line).

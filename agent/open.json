@@ -22,13 +22,63 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
+      "state": "review",
+      "at": "2026-12-17 19:40",
       "after": [],
       "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first",
+        "mirrors cat-gun's steps (Kittygun, the other ranged class)"
       ],
-      "est": 300
+      "est": 900,
+      "begun": "2026-12-17 19:00",
+      "subs": [
+        {
+          "id": "ebur-moves",
+          "title": "q and a: lights, held light, heavy, heavy2, charged shot, the skill, levels",
+          "state": "done",
+          "notes": [
+            "moon owns slowness, Kittygun the spray and the back hop: Ebur is the far precise shot"
+          ]
+        },
+        {
+          "id": "ebur-concept",
+          "title": "concept page: the bow per level (ivory grip to light), drawn and loosing in game",
+          "state": "review",
+          "notes": [
+            "1 the level line: a grip out, b tips in, c a vein; 2 the glow: cold or warm",
+            "model agent/workfiles/blender/player/bow.py; log rounds/ebur.txt"
+          ],
+          "page": "2026-12-17-ebur"
+        },
+        {
+          "id": "ebur-class",
+          "title": "the class: moves, arrow Shots kinds, levels; tests",
+          "state": "ready",
+          "notes": [
+            "moves and levels in kb/design/weapons.txt Ebur (q and a 2026-12-17)",
+            "reach as Kittygun: combat.Weapon, class.zig, fight/weapon/ebur.zig, Shots kinds",
+            "system/weapon/Ebur.zig (release, pierce), balance, en.zig, hud; motions borrow"
+          ]
+        },
+        {
+          "id": "ebur-tree",
+          "title": "tree twig ebur_rule and _art: words, menu model, spots, menu.png; level tests",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "ebur-art",
+          "title": "bow model, sheet strips, draw and loose bodies, view/fight/ebur.zig hand and arrows",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "ebur-sounds",
+          "title": "Ebur sounds per level: draw, loose, arrow hits, the charged shot; listen page",
+          "state": "idea",
+          "notes": []
+        }
+      ]
     },
     {
       "id": "class-rules",
