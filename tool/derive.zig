@@ -1,11 +1,11 @@
 //! build step: the art derived from the drawn pngs and from code, before anything reads them
 
-// the beam chunks (derive/beam.zig), the cyborg's afterimages (derive/afterimage.zig), flat
-// normals under the rects of assets/derived.txt (derive/flat_normals.zig), the plateau stamps'
-// elevation (src/game/art/base/stamp.zig, derive/elevate.zig), the card binder
-// (derive/card.zig) under the menu's drawn rows and the blade pack (derive/blade_pack.zig,
-// assets/blades) under the sheet's; each region is build output: the drawn pngs keep it empty,
-// a drawn px there fails the build
+// the beam chunks (derive/beam.zig), the hit number digits (derive/digits.zig), the cyborg's
+// afterimages (derive/afterimage.zig), flat normals under the rects of assets/derived.txt
+// (derive/flat_normals.zig), the plateau stamps' elevation (src/game/art/base/stamp.zig,
+// derive/elevate.zig), the card binder (derive/card.zig) under the menu's drawn rows and the blade
+// pack (derive/blade_pack.zig, assets/blades) under the sheet's; each region is build output: the
+// drawn pngs keep it empty, a drawn px there fails the build
 // usage: derive --<path>=<file> for every field of Paths, --blade=<spec> per blade spec in
 // blade_pack order
 const std = @import("std");
@@ -17,6 +17,7 @@ const derive_afterimage = @import("derive/afterimage.zig");
 const derive_beam = @import("derive/beam.zig");
 const derive_blade_pack = @import("derive/blade_pack.zig");
 const derive_card = @import("derive/card.zig");
+const derive_digits = @import("derive/digits.zig");
 const derive_elevate = @import("derive/elevate.zig");
 const derive_flat_normals = @import("derive/flat_normals.zig");
 
@@ -75,12 +76,14 @@ pub fn main(init: std.process.Init) !void {
         try keep_empty(img, afterimage_rect, path, "the cyborg's afterimages");
     }
     try keep_empty(sheet, derive_beam.rect, paths.sheet, "the beam chunks");
+    try keep_empty(sheet, derive_digits.rect, paths.sheet, "the hit number digits");
     for (flats) |rect| {
         try keep_empty(normals, rect, paths.normals, "flat normals (assets/derived.txt)");
     }
     for (plateaus) |plateau| try keep_empty(elevation, plateau.rect, paths.elevation, plateau.name);
 
     derive_beam.draw(sheet);
+    derive_digits.draw(sheet);
     try derive_afterimage.bake(arena, .{ sheet, normals, elevation });
     for (flats) |rect| derive_flat_normals.flatten(sheet, normals, rect);
     for (plateaus) |plateau| try derive_elevate.bake(arena, sheet, elevation, plateau.rect);

@@ -29,6 +29,7 @@ const world_leaf = @import("world/leaf.zig");
 const mob_kite = @import("mob/kite.zig");
 const mob = @import("mob.zig");
 const fight_fatigue = @import("fight/fatigue.zig");
+const fight_numbers = @import("fight/numbers.zig");
 const fight_status = @import("fight/status.zig");
 const ui_hud = @import("ui/hud.zig");
 const ui_window = @import("ui/window.zig");
@@ -59,7 +60,7 @@ const most_sorted = 192 + fx_particle.max + fx_particle.line_dots_most +
     entity_mob.max * (2 * mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + mob_tripod.max_sprites +
     form_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites +
-    fight_glove.max_sprites;
+    fight_glove.max_sprites + fight_numbers.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
 
 comptime {
@@ -99,6 +100,7 @@ pub fn sprites(
     fight.add(&sorted, fight_seen);
     world_thing.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
+    fight_numbers.add(&sorted, &game.mobs, &game.numbers, game.tick);
     world_thing.add_loose(&sorted, &game.parts, &game.carry, cam, view);
     world_thing.add_interactables(&sorted, &game.progress, cam, view);
     add_fireflies(&sorted, game.hour(), game.tick, look);

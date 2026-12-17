@@ -16,6 +16,7 @@ const EntityDummy = @import("../entity/Dummy.zig");
 const fx_particle = @import("../fx/particle.zig");
 const FxJuice = @import("../fx/Juice.zig");
 const FxRing = @import("../fx/Ring.zig");
+const FxNumbers = @import("../fx/Numbers.zig");
 const WorldAmbienceHush = @import("../world/ambience/Hush.zig");
 const audio_kit = @import("../audio/kit.zig");
 const audio_sfx = @import("../audio/sfx.zig");
@@ -61,6 +62,7 @@ steps: *PlayerSteps,
 parts: *fx_particle.Pool,
 juice: *FxJuice,
 ring: *FxRing,
+numbers: *FxNumbers,
 hush: *WorldAmbienceHush,
 sounds: *Sounds,
 tick: u32,

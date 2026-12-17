@@ -238,7 +238,7 @@ fn misfire(scene: Scene, i: usize, fired: entity_mob.Event) bool {
     const dy = scene.mobs.row(i).feet_dy;
     scene.parts.burst(.spark, .{ middle[0], middle[1] + dy }, dy, 8, 1.4, 1.2);
     scene.play_at(.gunk_misfire, middle[0]);
-    if (scene.mobs.drain(i, @intFromFloat(@round(harm * share)))) hit.wreck(scene, i);
+    _ = hit.drain(scene, i, @intFromFloat(@round(harm * share)), .gunk);
     return true;
 }
 
@@ -249,7 +249,7 @@ fn poison(scene: Scene) void {
         const at = scene.mobs.middle(i);
         const hp = scene.statuses.drain(EntityStatus.Carrier.mob(i), at);
         if (hp > 0) scene.play_at(.sap_drip, at[0]);
-        if (scene.mobs.drain(i, hp)) hit.wreck(scene, i);
+        _ = hit.drain(scene, i, hp, .poison);
     }
 }
 
@@ -263,7 +263,7 @@ fn burn(scene: Scene) void {
         if (roll % crackle_every == 0) {
             scene.play_at(.burn_crackle, scene.mobs.middle(i)[0]);
         }
-        if (scene.mobs.drain(i, hp)) hit.wreck(scene, i);
+        _ = hit.drain(scene, i, hp, .burn);
     }
 }
 

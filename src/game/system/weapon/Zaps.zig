@@ -72,5 +72,5 @@ fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
     scene.play_at(.charge_zap, to[0]);
-    if (scene.mobs.drain(j, charge_hp)) fight_hit.wreck(scene, j);
+    _ = fight_hit.drain(scene, j, charge_hp, .zap);
 }

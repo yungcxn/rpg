@@ -157,7 +157,7 @@ fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
     const foot = scene.mobs.foot_y(i);
     scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
-    if (scene.mobs.drain(i, thorn_hp)) return fight_hit.wreck(scene, i);
+    if (fight_hit.drain(scene, i, thorn_hp, .blow)) return;
     _ = scene.mobs.stagger(i, from);
 }
 

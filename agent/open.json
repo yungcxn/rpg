@@ -22,7 +22,7 @@
       "id": "enemy-hud",
       "title": "enemy hud overhaul: circles, stacks, hit numbers, combo sounds",
       "topic": "enemy-hud",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-07 00:00",
       "after": [],
       "notes": [],
@@ -84,12 +84,46 @@
         {
           "id": "hit-numbers",
           "title": "hit numbers that pop off and fall, the big ones not huge",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-            "design/combat.txt affinity line",
-            "audit agent/drafts/lost-work.txt"
+            "answered 2026-12-17: odometer, stretch, shrapnel, one per mob by a hash (ui.txt)",
+            "next: hn-art, hn-sim, hn-view"
           ]
+        },
+        {
+          "id": "hn-art",
+          "title": "hit number digits: faces 3x5, 4x7, bold 5x7 at their heights, outlines, derived",
+          "state": "done",
+          "notes": [
+            "leaf src/game/art/base/digits.zig, tool/derive/digits.zig, sheet tiles 180..199 x 84..97"
+          ]
+        },
+        {
+          "id": "hn-sim",
+          "title": "hit number events: tallies and pops fed by every hp loss, style by mob hash",
+          "state": "done",
+          "notes": [
+            "fx/Numbers.zig; hit.drain(scene, i, hp, source) for the five drain sites"
+          ]
+        },
+        {
+          "id": "hn-view",
+          "title": "draw the three styles: odometer roll and eject, stretch, shrapnel and pool",
+          "state": "done",
+          "notes": [
+            "closed form from age like the plate chips; overhead key, unlit; sprite budget"
+          ]
+        },
+        {
+          "id": "hn-look",
+          "title": "hit numbers in game: ctl clip, critic at 1x and 8x, goldens",
+          "state": "review",
+          "notes": [
+            "page: the three styles in game frames (forced per capture: agent/scratch/hitnum/cap.sh)",
+            "shrapnel pops fan by slot (turn 0.7, reach x1/1.45/1.9), lie 40 ticks",
+            "goldens: check after the full gate"
+          ],
+          "page": "2026-12-17-hit-numbers"
         },
         {
           "id": "combo-sounds",

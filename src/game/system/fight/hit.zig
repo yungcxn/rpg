@@ -28,6 +28,8 @@ const fight_class = @import("../../fight/class.zig");
 const FightSounds = @import("../../fight/Sounds.zig");
 const entity_mob_tripod = @import("../../entity/mob/tripod.zig");
 const fx_particle = @import("../fx/particle.zig");
+const fx_numbers = @import("../fx/numbers.zig");
+const FxNumbers = @import("../../fx/Numbers.zig");
 const carry = @import("carry.zig");
 const Scene = @import("../Scene.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
@@ -139,6 +141,7 @@ pub fn hit_mob_plain(
     const before = scene.mobs.hp[i];
     const hit = scene.mobs.hit_by(i, from, damage, poise, blow);
     const taken = before - scene.mobs.hp[i];
+    fx_numbers.lost(scene, i, .blow, taken, engine_vecmath.unit_or(middle - from, .{ 0, 0 }));
     const foot = scene.mobs.foot_y(i);
     if (hit == .clink) {
         const own = sounds_of(scene.player.fighter()).clink;
@@ -183,13 +186,27 @@ pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks
     if (!mobs.alive(j)) return;
     const at = mobs.middle(j);
     fx_particle.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
-    if (mobs.hit(j, from, harm, mobs.row(j).poise) == .down) wreck(scene, j);
+    const before = mobs.hp[j];
+    const hit = mobs.hit(j, from, harm, mobs.row(j).poise);
+    const away = engine_vecmath.unit_or(at - from, .{ 0, 0 });
+    fx_numbers.lost(scene, j, .blow, before - mobs.hp[j], away);
+    if (hit == .down) wreck(scene, j);
+}
+
+/// mob i drained of `hp` by `source` (no blow, no stagger); true when it fell
+pub fn drain(scene: Scene, i: usize, hp: u16, source: FxNumbers.Source) bool {
+    const before = scene.mobs.hp[i];
+    const fell = scene.mobs.drain(i, hp);
+    fx_numbers.lost(scene, i, source, before - scene.mobs.hp[i], .{ 0, 0 });
+    if (fell) wreck(scene, i);
+    return fell;
 }
 
 /// maybe a soda drops
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
+    scene.numbers.end_mob(@intCast(i), middle);
     const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
     scene.put(.mob_down, EngineAudioMixer.full, pan, 0);
     fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);

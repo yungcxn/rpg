@@ -55,3 +55,13 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   a fresh crack flashes it, the snap splits it. Stacks (round 2): a pile per status above the
   plate, each stack 3 px over the last, the newest whole on top, landing with a 2 px drop; the
   piles centred side by side, 1 px apart.
+- hit numbers (the user 2026-12-17, q and a, page hit-numbers): every hp a mob loses pops a
+  number (blows, knock ins, burn, poison, zaps, thorns); coloured by source (blows snow, status
+  ticks their tint's colour), a big one gold; only the damage amount scales a number (its size
+  and gold), never the move that dealt it. Three styles, one per mob (the user: random per mob,
+  "this would be fun"): odometer (a drum counter a chain, rolled to each new total, its digits
+  pop off and fall when the chain ends), stretch (one number a chain, its digits grow only
+  upward with the total, overshoot a hit, squash and drop at the end), shrapnel (a blow's
+  digits fly off with the sparks, bounce once and lie a beat; status ticks drip to the feet
+  into a pooled total). The plain pop and fall was dropped (shrapnel is its original twin).
+  The style is a hash of the mob's slot and home: no stored field, a respawn rolls anew.
