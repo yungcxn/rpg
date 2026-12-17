@@ -41,6 +41,7 @@ const world_touch = @import("recipe/world/touch.zig");
 const speech = @import("recipe/speech.zig");
 const player = @import("recipe/player.zig");
 const part = @import("recipe/part.zig");
+const combo = @import("recipe/combo.zig");
 
 const Seg = engine_audio_synth.Segment;
 pub const a5 = part.a5;
@@ -480,9 +481,16 @@ pub const Id = enum {
     dreck_run,
     dreck_shove,
     gunk_full,
+    combo_step,
+    combo_end,
+    combo_step_blip,
+    combo_end_blip,
+    combo_step_ratchet,
+    combo_end_ratchet,
 };
 
 const families = .{
+    combo,
     player,
     speech,
     ui,

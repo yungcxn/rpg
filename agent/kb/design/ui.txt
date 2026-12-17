@@ -65,3 +65,4 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   digits fly off with the sparks, bounce once and lie a beat; status ticks drip to the feet
   into a pooled total). The plain pop and fall was dropped (shrapnel is its original twin).
   The style is a hash of the mob's slot and home: no stored field, a respawn rolls anew.
+  Seen in game frames 2026-12-17: "its good" (the three styles as built).

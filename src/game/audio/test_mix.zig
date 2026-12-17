@@ -465,3 +465,15 @@ test "Dreck's plunge, screech, clinch, hamstring, rise, run, shove sit by the sh
         .{ .sound = .gunk_full, .like = .gunk_take, .over = 4 },
     });
 }
+
+// the step rides on every blow's hit, under it at its top note; the cadence plays alone after
+test "the combo's steps sit under the hit they ride on, its cadences near it" {
+    try pinned(&.{
+        .{ .sound = .combo_step, .like = .thwack, .over = -5 },
+        .{ .sound = .combo_step_blip, .like = .thwack, .over = -5 },
+        .{ .sound = .combo_step_ratchet, .like = .thwack, .over = -5 },
+        .{ .sound = .combo_end, .like = .thwack, .over = -1.4 },
+        .{ .sound = .combo_end_blip, .like = .thwack, .over = -1.4 },
+        .{ .sound = .combo_end_ratchet, .like = .thwack, .over = -1.4 },
+    });
+}

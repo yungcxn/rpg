@@ -17,6 +17,7 @@ const fx_particle = @import("../fx/particle.zig");
 const FxJuice = @import("../fx/Juice.zig");
 const FxRing = @import("../fx/Ring.zig");
 const FxNumbers = @import("../fx/Numbers.zig");
+const FxCombo = @import("../fx/Combo.zig");
 const WorldAmbienceHush = @import("../world/ambience/Hush.zig");
 const audio_kit = @import("../audio/kit.zig");
 const audio_sfx = @import("../audio/sfx.zig");
@@ -63,6 +64,7 @@ parts: *fx_particle.Pool,
 juice: *FxJuice,
 ring: *FxRing,
 numbers: *FxNumbers,
+combo: *FxCombo,
 hush: *WorldAmbienceHush,
 sounds: *Sounds,
 tick: u32,

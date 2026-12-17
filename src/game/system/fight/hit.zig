@@ -29,6 +29,7 @@ const FightSounds = @import("../../fight/Sounds.zig");
 const entity_mob_tripod = @import("../../entity/mob/tripod.zig");
 const fx_particle = @import("../fx/particle.zig");
 const fx_numbers = @import("../fx/numbers.zig");
+const fx_combo = @import("../fx/combo.zig");
 const FxNumbers = @import("../../fx/Numbers.zig");
 const carry = @import("carry.zig");
 const Scene = @import("../Scene.zig");
@@ -113,6 +114,7 @@ pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: fight_combat.Weigh
     fx_particle.spray_off(scene.parts, .chaff, at, foot, from, 3 + @as(usize, halves));
     const pan = audio_sfx.pan_of(at[0] - scene.player.feet_middle()[0]);
     scene.hit_cue(.thwack, scene.kit().hit.get(.dummy), pan);
+    fx_combo.landed(scene, at[0]);
 }
 
 pub fn hit_mob(
@@ -163,6 +165,7 @@ pub fn hit_mob_plain(
         scene.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
+    fx_combo.landed(scene, middle[0]);
     const down = hit == .down;
     const plates = scene.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);

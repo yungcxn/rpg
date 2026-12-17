@@ -36,6 +36,7 @@ const clip_files = .{
     @import("listen/card.zig"),
     @import("listen/scroll.zig"),
     @import("listen/glove.zig"),
+    @import("listen/combo.zig"),
     @import("listen/princess.zig"),
     @import("listen/touch.zig"),
     @import("listen/level.zig"),

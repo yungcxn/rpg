@@ -48,6 +48,7 @@ const SystemScene = @import("system/Scene.zig");
 const system_fight_hurt = @import("system/fight/hurt.zig");
 const system_fx_particle = @import("system/fx/particle.zig");
 const system_fx_numbers = @import("system/fx/numbers.zig");
+const system_fx_combo = @import("system/fx/combo.zig");
 const system_fx_particle_sound = @import("system/fx/particle_sound.zig");
 const system_fight_carry = @import("system/fight/carry.zig");
 const PlayerGrip = @import("player/Grip.zig");
@@ -66,6 +67,7 @@ const ui_dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipe.Id);
 const FxRing = @import("fx/Ring.zig");
 const FxNumbers = @import("fx/Numbers.zig");
+const FxCombo = @import("fx/Combo.zig");
 const WorldAmbienceHush = @import("world/ambience/Hush.zig");
 const EntityDummy = @import("entity/Dummy.zig");
 const EntityOnlooker = @import("entity/Onlooker.zig");
@@ -130,6 +132,7 @@ shots: EntityShots = .{},
 runs: system_weapon.Runs = .{},
 ring: FxRing = .{},
 numbers: FxNumbers = .{},
+combo: FxCombo = .{},
 hush: WorldAmbienceHush = .{},
 
 mobs: EntityMobs = .{},
@@ -195,6 +198,7 @@ pub fn make_scene(self: *Game) SystemScene {
         .juice = &self.juice,
         .ring = &self.ring,
         .numbers = &self.numbers,
+        .combo = &self.combo,
         .hush = &self.hush,
         .sounds = &self.sounds,
         .tick = self.tick,
@@ -351,6 +355,7 @@ fn step_props(self: *Game) void {
     const touches = self.parts.step();
     system_fx_particle_sound.hear(self.make_scene(), touches.slice());
     system_fx_numbers.step(self.make_scene());
+    system_fx_combo.step(self.make_scene());
     system_lap.lap(.particles);
 }
 

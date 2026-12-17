@@ -23,3 +23,7 @@ design sound: the user's decisions on sound
   and never land). Shards, scrap and clods stay silent (their break sound carries them).
 - the princess (2026-12-12): a voiced "oh!" as she startles (of a breathy hah, an oh, an eep),
   her skirt's swish and a light step as she steps back, a softer one home.
+- combo sounds (2026-12-17, q and a): each step of a chain of the player's blows plays an
+  accent a note higher, held at the top; a step is a tick with a landed blow (a swing through 3
+  mobs is one), status ticks never count; the chain ends after the hit numbers' window
+  (Numbers.chain_ticks) with no blow; a chain of 4+ steps ends on a resolving cadence.
