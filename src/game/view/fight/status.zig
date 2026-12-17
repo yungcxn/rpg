@@ -44,6 +44,8 @@ fn cell_of(kind: fight_status.Kind) ?u32 {
         .clap => cells.clap,
         // the player's own: the balm shimmer shows it
         .mend => null,
+        // shortcut: no pip drawn yet, dreck-depth's dreck-marks draws it
+        .hamstrung => null,
     };
 }
 
@@ -55,7 +57,7 @@ fn tint_of(kind: fight_status.Kind) palette.Tint {
         .burn => .burn,
         .charge => .charge,
         // dark only while it stands stunned (`tint`), not for the stacks held after
-        .annoying, .mend, .stun, .clap => .none,
+        .annoying, .mend, .stun, .clap, .hamstrung => .none,
     };
 }
 

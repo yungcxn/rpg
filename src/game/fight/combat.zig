@@ -395,8 +395,8 @@ pub const Class = struct {
     }
 
     // the held heavy key charges the class's charged move and a held light only swings (the
-    // user 2026-12-13, kb/design/combat.txt weapon key map); Reach, Well Chain, Dreck, the
-    // scrolls and the forms keep their own holds
+    // user 2026-12-13, kb/design/combat.txt weapon key map; a held niche still goes on: Dreck's
+    // flurry); Reach, Well Chain, the scrolls and the forms keep their own holds
     pub fn heavy_charges(comptime built: Class) Class {
         var out = built;
         for (lights) |move| out.moves.getPtr(move).charges = false;

@@ -6,10 +6,11 @@ const kind = @import("kind.zig");
 
 pub const row = kind.kind_row(.{
     // it rides the wind on its reel line: the mist sinks below it, no joints to foul, a cloth
-    // sail catches fire at once, the line runs the charge to the ground
+    // sail catches fire at once, the line runs the charge to the ground, no legs to hamstring
     .resist = fight_status.resist(.{
         .slow = .immune,
         .gunk = .immune,
+        .hamstrung = .immune,
         .burn = .weak,
         .charge = .immune,
     }),

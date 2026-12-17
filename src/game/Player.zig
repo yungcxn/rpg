@@ -352,15 +352,15 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         self.set_mode(.idle);
         return false;
     }
-    if (let_go != null and self.buffered == .none) self.buffered = .light;
     const ticks = self.mode_ticks;
-    const holds_into_chain = move_spec.niche.held != null and self.hold;
-    if (holds_into_chain and self.buffered == .none and ticks == move_spec.chain_from) {
-        self.buffered = .light;
-    }
+    const holds_into_chain = move_spec.niche.held != null and self.hold and
+        ticks == move_spec.chain_from;
+    // a light the hold or its let go feeds in is no press: it never takes a branch row
+    const fed = self.buffered == .none and (let_go != null or holds_into_chain);
+    if (fed) self.buffered = .light;
 
     const cancel = move_spec.cancel_at(self.landed);
-    const branch = self.branch_row(input);
+    const branch = if (fed) null else self.branch_row(input);
     const next = self.next_move(input, move_spec, branch, let_go, cancel);
     const rolls_out = self.buffered == .roll and ticks >= cancel;
     if (next != null or rolls_out) {

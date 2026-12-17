@@ -11,8 +11,9 @@ const kind = @import("kind.zig");
 const mob = @import("../mob.zig");
 
 pub const row = kind.kind_row(.{
-    // three long jointed legs: the mist stiffens them, the grime clogs every knee
-    .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak }),
+    // three long jointed legs: the mist stiffens them, the grime clogs every knee, a knife finds
+    // a tendon on each
+    .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak, .hamstrung = .weak }),
     .heft = .big,
     .shies_light = false,
     .sound_falls_off = true,

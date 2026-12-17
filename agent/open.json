@@ -22,15 +22,63 @@
       "id": "dreck-depth",
       "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-09 00:45",
+      "state": "running",
+      "at": "2026-12-17 09:47",
       "after": [],
       "notes": [
         "kb/design/weapons.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
         "each move: player rig action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
         "one review page in game (moves by level); then ebur-bow"
       ],
-      "est": 240
+      "est": 600,
+      "begun": "2026-12-17 09:47",
+      "subs": [
+        {
+          "id": "dreck-moves",
+          "title": "in play: heavy charges the slip and shank, clinch and hamstring branches, tests",
+          "state": "done",
+          "notes": [
+            "built: slip in the charged's active part, blade held back until the turn",
+            "stand in bodies: slip shiv, clinch twist, hamstring shiv_low (dreck-bodies swaps)"
+          ]
+        },
+        {
+          "id": "dreck-bodies",
+          "title": "bodies: slip, clinch, hamstring, roll, sprint, riposte (rig actions, strips, Pose)",
+          "state": "running",
+          "notes": []
+        },
+        {
+          "id": "dreck-blades",
+          "title": "blade specs of each new arc in three facings, smears",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "dreck-marks",
+          "title": "the hamstrung pip and limp look, the gunk-full flash on the shank",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "dreck-sounds",
+          "title": "sounds: the slip, the clinch grab, the hamstring cut, the back shank",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "dreck-words",
+          "title": "words and kb: move names, level texts, kb/design/weapons.txt, combat kb",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "dreck-page",
+          "title": "review page in game: the new moves by level",
+          "state": "ready",
+          "notes": []
+        }
+      ]
     },
     {
       "id": "class-rules",

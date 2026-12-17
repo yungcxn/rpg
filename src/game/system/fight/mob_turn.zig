@@ -70,6 +70,8 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
             continue;
         }
         if (!scene.statuses.acts(EntityStatus.Carrier.mob(i))) continue;
+        if (limps(scene, i)) continue;
+        const winding = scene.mobs.state[i] == .windup;
         const aim = annoy.aim(scene, i, player_at);
         const event = scene.mobs.update(
             i,
@@ -78,6 +80,8 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
             solid,
             cover,
         );
+        if (winding and scene.mobs.state[i] != .windup)
+            _ = scene.statuses.spend(EntityStatus.Carrier.mob(i), .hamstrung);
         const attacks = if (event) |fired| fired == .lunge or fired == .bang else false;
         if (attacks and misfire(scene, i)) continue;
         voice(scene, i, event, player_at);
@@ -208,10 +212,18 @@ fn meets(scene: Scene, i: usize, at: @Vector(2, f32), box: [4]f32) bool {
     return engine_vecmath.overlaps(scene.mobs.strike_box(i), box);
 }
 
+// a hamstrung mob winds up at a share of its pace (entity/Status.zig limp_stretch): it skips
+// the other ticks; the stack is spent as the wind up ends
+fn limps(scene: Scene, i: usize) bool {
+    if (scene.mobs.state[i] != .windup) return false;
+    if (scene.statuses.stacks(EntityStatus.Carrier.mob(i), .hamstrung) == 0) return false;
+    return scene.tick % EntityStatus.limp_stretch != 0;
+}
+
 // a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
 // itself, a share by the stacks it held (entity/Status.zig misfire_share); one stack spent
 fn misfire(scene: Scene, i: usize) bool {
-    const held = scene.statuses.spend(EntityStatus.Carrier.mob(i));
+    const held = scene.statuses.spend(EntityStatus.Carrier.mob(i), .gunk);
     if (held == 0) return false;
     const shares = EntityStatus.misfire_share;
     const share = shares[@min(held, shares.len - 1)];

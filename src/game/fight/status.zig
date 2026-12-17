@@ -24,7 +24,14 @@ pub const Kind = enum(u4) {
     // Shears' Snap shut: a back cut puts the lamp out, the carrier stands still Stun.ticks a
     // stack held; no stack is added while it stands stunned
     stun,
+    // Dreck's hamstring: no clock, the carrier's next wind ups spend it, each running long
+    hamstrung,
 };
+
+/// the kinds with no clock: the carrier's own attacks spend them (`Status.spend`)
+pub fn clockless(kind: Kind) bool {
+    return kind == .gunk or kind == .hamstrung;
+}
 
 /// a mob's standing against a status, from what it is
 pub const Affinity = enum { immune, normal, weak };

@@ -210,6 +210,14 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).
+  Built (2026-12-17, the agent's picks, untuned; numbers in fight/weapon/dreck.zig): Dreck's
+  held heavy now charges the slip (a held light still flurries). The slip is a sidestep out to
+  clear the mob's side, a slide past it, a step in behind it and the turn; the blade stays
+  held back until the turn, so only the shank lands. The clinch is forward and heavy after a
+  stab (staggers and pins), the hamstring back and light after one (steps away). Hamstrung is
+  its own status, not the moon's mist slow: no clock, the mob's next wind up runs at half pace
+  and spends a stack (max 2; tripod weak, kite immune: no legs). A stagger out of that wind up
+  spends it too.
 - Shears moves (the user 2026-12-10, q and a, confirmed): lights are snip pairs, each light cuts
   twice (one blade, then the other ~4 ticks later at 7 tenths, 2026-12-14), four in a row:
   cross, back cross, cross, then the snap finisher (both blades close on the target as an X,

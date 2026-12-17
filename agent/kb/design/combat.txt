@@ -231,8 +231,9 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - weapon key map (2026-12-13, the user, page and q and a): no implemented attack is lost, only
   reshuffled. Hedgecutter, Bridgebreaker, Glowy, Moon, Fallow, Shears and Boulderhead charge on
   the held heavy key (let go early: the heavy); a held light only swings. Dreck's flurry
-  starts from any held light. Reach (hold L run, hold H rake), Well Chain (hold L on the 1st or
-  2nd light: slam; on the 3rd: whirl) and the scrolls stay as they were. Scroll levels are
+  starts from any held light; its held heavy charges the slip and shank too (2026-12-17).
+  Reach (hold L run, hold H rake), Well Chain (hold L on the 1st or 2nd light: slam; on the
+  3rd: whirl) and the scrolls stay as they were. Scroll levels are
   planned in the weapon jobs after the forms.
 - parry sound (2026-12-13, round 2 page): each landed parry plays one of ting, blend or shwing
   (a rising ring over a thud), picked by the tick, at the hits' pitch wander.

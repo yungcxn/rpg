@@ -5,15 +5,12 @@ const Scene = @import("../Scene.zig");
 const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
-const Player = @import("../../Player.zig");
-const overworld = @import("../../overworld.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
+const Lane = @import("Lane.zig");
 
 const Shears = @This();
 
@@ -47,119 +44,31 @@ fn lead(self: *Shears, scene: Scene) void {
     if (player.mode_ticks == spec.windup) self.* = plan(scene, spec.active);
     if (spec.out(player.mode_ticks)) {
         const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
-        const past = self.past;
-        const stride = if (past) |target|
+        const stride = if (self.past) |target|
             self.to_past(scene, target) / ticks_left
         else
             self.dash_px;
         const ahead = player.dir.ahead();
         self.carry_left -= stride;
-        // the dummy's foot tile opens for the run's own steps past it
-        const through = if (past) |target| target == .dummy else false;
-        const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
-        if (through) scene.solid[foot] = false;
-        player.move_by(.{ ahead[0] * stride, ahead[1] * stride }, scene.solid);
-        if (through) scene.solid[foot] = true;
+        Lane.carry(scene, self.past, .{ ahead[0] * stride, ahead[1] * stride });
     }
     if (player.mode_ticks != spec.windup + spec.active) return;
     const past = self.past orelse return;
-    if (passed(scene, past)) player.dir = player.dir.opposite();
-}
-
-// the axis of the facing (0 across the screen, 1 down it) and its sign
-fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: f32 } {
-    return switch (dir) {
-        .right => .{ .along = 0, .sign = 1 },
-        .left => .{ .along = 0, .sign = -1 },
-        .down => .{ .along = 1, .sign = 1 },
-        .up => .{ .along = 1, .sign = -1 },
-    };
-}
-
-// along the facing: a box's edge nearest and farthest ahead, as px along the run
-fn span(box: [4]f32, axis: usize, sign: f32) @Vector(2, f32) {
-    const low = box[axis] * sign;
-    const high = (box[axis] + box[axis + 2]) * sign;
-    return .{ @min(low, high), @max(low, high) };
-}
-
-// the body the run aims past: a mob's (a struck one is knocked on ahead) or the dummy's
-fn body_of(scene: Scene, past: fight_hit.Target) [4]f32 {
-    return switch (past) {
-        .mob => |i| scene.mobs.body_of(i),
-        .dummy => EntityDummy.body(overworld.baked.dummy),
-        .object => unreachable,
-    };
+    if (Lane.of(player).passed(Lane.body_of(scene, past))) player.dir = player.dir.opposite();
 }
 
 // px still to run to end `run_past` beyond the far edge of what the run aims past where it
 // stands now, never back and never past the run's most
 fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) f32 {
-    const axis = axis_of(scene.player.dir);
-    const own = span(scene.player.feet(), axis.along, axis.sign);
-    const far = span(body_of(scene, past), axis.along, axis.sign)[1];
-    return std.math.clamp(far + fight_weapon_shears.run_past - own[0], 0, self.carry_left);
+    const far = Lane.of(scene.player).to_far(Lane.body_of(scene, past));
+    return std.math.clamp(far + fight_weapon_shears.run_past, 0, self.carry_left);
 }
 
-// the run's lane across the facing and the player's span along it
-const Lane = struct {
-    along: usize,
-    sign: f32,
-    across: @Vector(2, f32),
-    own: @Vector(2, f32),
-
-    fn of(player: *const Player) Lane {
-        const axis = axis_of(player.dir);
-        const feet = player.feet();
-        const cross = 1 - axis.along;
-        return .{
-            .along = axis.along,
-            .sign = axis.sign,
-            .across = .{ feet[cross], feet[cross] + feet[cross + 2] },
-            .own = span(feet, axis.along, axis.sign),
-        };
-    }
-
-    // px from the player's front edge to `body`'s near edge when it stands in the lane ahead
-    // within the run's reach and nearer than `best`
-    fn gap(lane: Lane, body: [4]f32, best: f32) ?f32 {
-        const cross = 1 - lane.along;
-        const beside = body[cross] >= lane.across[1] or
-            body[cross] + body[cross + 2] <= lane.across[0];
-        if (beside) return null;
-        const body_span = span(body, lane.along, lane.sign);
-        const distance = body_span[0] - lane.own[1];
-        const missed = body_span[1] <= lane.own[1] or distance > fight_weapon_shears.run_reach or
-            distance >= best;
-        if (missed) return null;
-        return distance;
-    }
-};
-
-// the nearest live mob or the dummy whose near edge lies within the run's reach in its lane
-// (the run then aims past it); none, a plain dash
+// the nearest body in the run's reach (the run then aims past it); none, a plain dash
 fn plan(scene: Scene, ticks: u16) Shears {
-    const lane: Lane = .of(scene.player);
-    var best: ?fight_hit.Target = null;
-    var best_gap = std.math.floatMax(f32);
-    if (lane.gap(EntityDummy.body(overworld.baked.dummy), best_gap)) |distance| {
-        best = .dummy;
-        best_gap = distance;
-    }
-    for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i)) continue;
-        best_gap = lane.gap(scene.mobs.body_of(i), best_gap) orelse continue;
-        best = .{ .mob = @intCast(i) };
-    }
+    const past = Lane.of(scene.player).nearest(scene, fight_weapon_shears.run_reach);
     const plain = fight_weapon_shears.run_px / @as(f32, @floatFromInt(ticks));
-    return .{ .dash_px = plain, .past = best, .carry_left = fight_weapon_shears.run_most };
-}
-
-// the player's back edge has gone past the far edge of what the run aimed past
-fn passed(scene: Scene, past: fight_hit.Target) bool {
-    const axis = axis_of(scene.player.dir);
-    const own = span(scene.player.feet(), axis.along, axis.sign);
-    return own[0] > span(body_of(scene, past), axis.along, axis.sign)[1];
+    return .{ .dash_px = plain, .past = past, .carry_left = fight_weapon_shears.run_most };
 }
 
 /// `mob` null: the dummy; a snip's second cut a bit weaker, one in the back (before the blow

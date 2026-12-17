@@ -1,17 +1,39 @@
-//! Dreck, the never washed knife: stabs, the flurry, the stuck heavy and the rip
+//! Dreck, the never washed knife: shivs, flurry, twist and rip, slip and shank, clinch, hamstring
 
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
-// kb/design/weapons.txt Dreck; the gunk: system/weapon/dreck.zig; light held after the rip
+// kb/design/weapons.txt Dreck; the gunk: system/weapon/Dreck.zig; light held after the rip
 // stabs on until the bar runs dry; the heavy stab sticks in a struck mob up to `rip_window` ticks
 pub const flurry_stamina = 1;
 pub const rip_window = 40;
+// the slip and shank (the charged heavy, its blade held back through the slide): as it starts
+// the body steps out over `slip_out` ticks to clear the side of the nearest mob within
+// `slip_reach` px ahead by `slip_clear` px, slides on over `slip_pass` ticks to `slip_past` px
+// beyond its far edge (at most `slip_most`), steps in behind it over `slip_in` ticks and turns
+// round; the shank stabs its back over `shank_ticks`; with none in reach a plain slide of
+// `slip_px`
+pub const slip_out = 4;
+pub const slip_pass = 8;
+pub const slip_in = 3;
+pub const slide_ticks = slip_out + slip_pass + slip_in;
+pub const shank_ticks = 5;
+pub const slip_reach = 36.0;
+pub const slip_past = 2.0;
+pub const slip_most = 96.0;
+pub const slip_clear = 2.0;
+pub const slip_px = 40.0;
+// the clinch holds the mob it grabs this many ticks
+pub const clinch_ticks = 30;
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
-pub const finish = combat.Class.keeps_holds;
-pub const branches: []const BranchRow = &.{};
+pub const finish = combat.Class.heavy_charges;
+// the clinch (forward and heavy after a stab) and the hamstring (back and light)
+pub const branches: []const BranchRow = &.{
+    .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
+    .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
+};
 pub const sounds: Sounds = .{
     .swing = .dreck_shiv,
     .hit = .dreck_hit,
@@ -119,4 +141,56 @@ pub const moves = .{
         .chain_from = 20,
         .cancel_from = 24,
     },
+    .charge = .{ .motion = .shiv },
+    // the slip and shank: untouchable through the slide, the shank fills the gunk
+    .charged = .{
+        .windup = 6,
+        .active = slide_ticks + shank_ticks,
+        .recover = 16,
+        .motion = .shiv,
+        .damage = 30,
+        .poise = 5,
+        .reach = 14,
+        .sweep = 18,
+        .step = 0,
+        .stamina = 10,
+        .invulnerable = true,
+        .cancel_from = 30,
+    },
+    // the clinch: a dart in, the off hand grabs, the mob held `clinch_ticks`
+    .lunge = .{
+        .windup = 8,
+        .active = 5,
+        .recover = 18,
+        .motion = .twist,
+        .smear = .baked,
+        .damage = 10,
+        .poise = 2,
+        .reach = 14,
+        .sweep = 18,
+        .step = 1.6,
+        .stamina = 6,
+        .chain = .light1,
+        .chain_from = 14,
+        .cancel_from = 20,
+    },
+    // the hamstring: a low cut behind the knee stepping away, the mob slowed
+    .back_cut = .{
+        .windup = 4,
+        .active = 5,
+        .recover = 12,
+        .motion = .shiv_low,
+        .damage = 10,
+        .poise = 1,
+        .reach = 14,
+        .sweep = 22,
+        .step = -0.8,
+        .stamina = 4,
+        .chain = .light1,
+        .chain_from = 10,
+        .cancel_from = 14,
+    },
+    .roll_attack = .{ .motion = .shiv_low, .reach = 14, .sweep = 18 },
+    .sprint_attack = .{ .motion = .shiv, .reach = 16, .sweep = 16 },
+    .riposte = .{ .motion = .twist, .reach = 14 },
 };

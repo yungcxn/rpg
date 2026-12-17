@@ -3,6 +3,7 @@
 const std = @import("std");
 const fight_combat = @import("../fight/combat.zig");
 const fight_class = @import("../fight/class.zig");
+const fight_branch = @import("../fight/branch.zig");
 const Player = @import("../Player.zig");
 const pace = @import("pace.zig");
 const art_player = @import("../art/player.zig");
@@ -603,6 +604,22 @@ test "back, side and forward sticks with a press at the chain window start a bra
         try t.expectEqual(c.to, player.move);
         try t.expectEqual(@as(?fight_combat.Move, c.to), player.events.started);
     }
+}
+
+test "a light held into the chain with the stick back flurries on, no branch without a press" {
+    const t = std.testing;
+    var player = Player.init(overworld.spawn);
+    player.weapon = .dreck;
+    player.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    const back = player.dir.opposite().ahead();
+    const held: Player.Input = .{
+        .x = @intFromFloat(back[0]),
+        .y = @intFromFloat(back[1]),
+        .attack_held = true,
+    };
+    try t.expectEqual(fight_branch.Stick.back, player.stick(held));
+    while (player.move == .light1) player.update(held, &overworld.solid);
+    try t.expectEqual(fight_combat.Move.flurry, player.move);
 }
 
 test "a side cut turns the body to the stick, a back cut steps away from the facing" {

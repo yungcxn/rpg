@@ -27,10 +27,13 @@ pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
     .charge = .{ .max = 3, .ticks = 3 * 60 },
     .clap = .{ .max = 3, .ticks = 3 * 60 },
     .stun = .{ .max = 3, .ticks = 4 * 60 },
+    .hamstrung = .{ .max = 2, .ticks = 1 },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
 pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
+/// a hamstrung mob's next wind up acts one tick in this many, so it runs this many times long
+pub const limp_stretch = 2;
 /// px a mob turns on an annoying source from, by its stacks
 pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
 comptime {
@@ -172,9 +175,11 @@ pub fn zap(self: *Status, carrier: Carrier) ?f32 {
     return self.charge.zap(@backingInt(carrier), self.stacks(carrier, .charge));
 }
 
-/// a gunked carrier's attack misfires: one stack spent; the stacks it held before (0: no misfire)
-pub fn spend(self: *Status, carrier: Carrier) u3 {
-    const index = self.find(carrier, .gunk) orelse return 0;
+/// a clockless kind's stack spent by the carrier's attack (a gunked one misfires, a hamstrung one
+/// winds up long); the stacks it held before (0: none spent)
+pub fn spend(self: *Status, carrier: Carrier, kind: fight_status.Kind) u3 {
+    std.debug.assert(fight_status.clockless(kind));
+    const index = self.find(carrier, kind) orelse return 0;
     const held = self.entries[index].stacks;
     self.entries[index].stacks -= 1;
     return held;
@@ -199,7 +204,7 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     self.stuns.tick();
     var count: usize = 0;
     for (&self.entries) |*entry| {
-        if (entry.stacks == 0 or entry.kind == .gunk) continue;
+        if (entry.stacks == 0 or fight_status.clockless(entry.kind)) continue;
         var kept: u3 = 0;
         for (entry.timers[0..entry.stacks]) |left| if (left > 1) {
             entry.timers[kept] = left - 1;
@@ -335,10 +340,10 @@ test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held co
     for (0..3) |_| statuses.add(carrier, .gunk, rules.get(.gunk).ticks, 3);
     for (0..600) |_| try t.expectEqual(0, statuses.tick(&out).len);
     try t.expectEqual(3, statuses.stacks(carrier, .gunk));
-    try t.expectEqual(3, statuses.spend(carrier));
-    try t.expectEqual(2, statuses.spend(carrier));
-    try t.expectEqual(1, statuses.spend(carrier));
-    try t.expectEqual(0, statuses.spend(carrier));
+    try t.expectEqual(3, statuses.spend(carrier, .gunk));
+    try t.expectEqual(2, statuses.spend(carrier, .gunk));
+    try t.expectEqual(1, statuses.spend(carrier, .gunk));
+    try t.expectEqual(0, statuses.spend(carrier, .gunk));
     try t.expectEqual(0, statuses.stacks(carrier, .gunk));
 }
 
