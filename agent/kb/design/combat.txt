@@ -72,7 +72,9 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   on; players stay locked out until they find out themselves (2026-12-04).
 statuses (the user 2026-12-07, q and a; none built yet):
 - one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
-  per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's). A hit adds a
+  per stack, a look (sprite ramp shift, own particles, pips beside Fatigue's; a pip may turn,
+  its frames side by side on the sheet: animated stacks, the user 2026-12-17, the stun's whirl
+  first, view/fight/status.zig). A hit adds a
   stack; each stack runs its own timer and drops alone, so the effect degrades step by step.
 - weaknesses per mob (the collie, the grazer...), not only per type, each with a reason from
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.

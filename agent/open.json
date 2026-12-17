@@ -19,159 +19,85 @@
   ],
   "jobs": [
     {
-      "id": "dreck-depth",
-      "title": "Dreck round 2: slip and shank, clinch, hamstring, own roll bodies",
-      "topic": "weapons",
-      "state": "review",
-      "at": "2026-12-17 10:30",
+      "id": "enemy-hud",
+      "title": "enemy hud overhaul: circles, stacks, hit numbers, combo sounds",
+      "topic": "enemy-hud",
+      "state": "ready",
+      "at": "2026-12-07 00:00",
       "after": [],
-      "notes": [
-        "kb/design/weapons.txt Dreck round 2: slip and shank Gunk max, no x2 (Shears owns it)",
-        "each move: player rig action, sheet strip, bodies arc, Pose, 3 blade specs, sounds, tests",
-        "one review page in game (moves by level); then ebur-bow"
-      ],
-      "est": 600,
-      "begun": "2026-12-17 09:47",
+      "notes": [],
+      "est": 55,
+      "begun": "2026-12-07 00:00",
       "subs": [
         {
-          "id": "dreck-moves",
-          "title": "in play: heavy charges the slip and shank, clinch and hamstring branches, tests",
-          "state": "done",
+          "id": "hud-overhaul",
+          "title": "overhaul the enemy hud: the three circles and the stacks look unpolished",
+          "state": "ready",
           "notes": [
-            "built: slip in the charged's active part, blade held back until the turn",
-            "stand in bodies: slip shiv, clinch twist, hamstring shiv_low (dreck-bodies swaps)"
+            "the user 2026-12-09: \"they need an overhaul it does not look polished sadly\"",
+            "art playbook: references asked first, a page of options, critic at 1x and 8x"
           ]
         },
         {
-          "id": "dreck-bodies",
-          "title": "bodies: slip, clinch, hamstring, roll, sprint, riposte (rig actions, strips, Pose)",
-          "state": "done",
-          "notes": [
-            "built: rig 64000-69000, sheet 104 29, 152 21/27/29/46/52; Niche.slide",
-            "riposte is shove_stab (a knee read nowhere at 16x32); grades 92-100"
-          ]
-        },
-        {
-          "id": "dreck-blades",
-          "title": "blade specs of each new arc in three facings, smears",
-          "state": "done",
-          "notes": [
-            "new bodies borrow shiv/twist blades: hands sit off until own specs",
-            "slip shows body frames 0 1 2 3 3: px bladespec ... dreck snips"
-          ]
-        },
-        {
-          "id": "dreck-marks",
-          "title": "the hamstrung pip and limp look, the gunk-full flash on the shank",
-          "state": "done",
-          "notes": [
-            "built: pip 20 49 (boot, red cut), limp sag 1 px 4/14, oil leak, fill flash + clots",
-            "clots barely seen live (mob, player hide them): judge them on the dreck-page shots"
-          ]
-        },
-        {
-          "id": "dreck-sounds",
-          "title": "sounds: the slip, the clinch grab, the hamstring cut, the back shank",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "dreck-words",
-          "title": "words and kb: move names, level texts, kb/design/weapons.txt, combat kb",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "grab-guard",
-          "title": "clinch and Shears snap pinned nothing on a crab: the blow tucked it into guard",
-          "state": "done",
-          "notes": [
-            "Mobs.grab: a guard tucked by the blow is pulled out, then stagger and pin",
-            "held: a gripped mob can't tuck again, the shivs into it land free (both tested)"
-          ]
-        },
-        {
-          "id": "dreck-run-sound",
-          "title": "the sprint's stab had no swing of its own (kb: every round 2 move has one)",
-          "state": "done",
-          "notes": [
-            "dreck_run: foot plant scuff, thrust flick, long tail; pinned 2.2 lu over the shiv"
-          ]
-        },
-        {
-          "id": "slip-range",
-          "title": "slip: smaller range, the closest side (below when level); page crop steadied",
-          "state": "done",
-          "notes": [
-            "the user 2026-12-17: closest side, only a smaller range; q and a picks, confirmed"
-          ]
-        },
-        {
-          "id": "plunge-play",
-          "title": "the plunge replaces the slip: no slide, stuns (3 stacks), no fill; slide code out",
-          "state": "done",
-          "notes": [
-            "rename slip to plunge (motion, arc, blades, sounds); Niche.slide, slide route, tests out"
-          ]
-        },
-        {
-          "id": "plunge-body",
-          "title": "plunge body: rig action, strip, Pose, 3 blade specs (chest height seam, not gut)",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "plunge-sound",
-          "title": "plunge heartbeat: a heavy thud on impact, two slow pulses under a long grind",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "plunge-page",
-          "title": "review page: the plunge by level, its stun and heartbeat",
-          "state": "review",
-          "notes": [
-            "asks: the plunge body and stun read, the heartbeat; scripts dreck/page/page2.py"
-          ],
-          "page": "2026-12-17-dreck-stun-screech"
-        },
-        {
-          "id": "plunge-screech",
-          "title": "plunge sound: a chalkboard screech in place of the heartbeat; three on a page",
-          "state": "review",
-          "notes": [
-            "the user 2026-12-17: heartbeat horrible; a b c variants swapped in listen clips"
-          ],
-          "page": "2026-12-17-dreck-stun-screech"
-        },
-        {
-          "id": "stun-pip",
-          "title": "the stun pip: a white or yellow whirl in place of the dark orb (sheet 33 48)",
-          "state": "review",
-          "notes": [
-            "the user 2026-12-17: does not fit at all; options on the screech page"
-          ],
-          "page": "2026-12-17-dreck-stun-screech"
-        },
-        {
-          "id": "charge-whoosh",
-          "title": "a held heavy plays the heavy's swing as the charge starts (twist before the slip)",
+          "id": "flat-order-keyed",
+          "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
           "state": "idea",
           "notes": [
-            "every blade does it (blades_charge clip: swing at 1); ask on the page answer"
+            "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
+            "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
+            "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
           ]
         },
         {
-          "id": "dreck-page",
-          "title": "review page in game: the new moves by level",
+          "id": "pips-under-trees",
+          "title": "a mob's status pips hide under a tree trunk standing in front of it",
           "state": "done",
           "notes": [
-            "7 steps: slip (+ fill close), clinch, hamstring (+ limp close), rise, run, riposte, sounds",
-            "asks: clot size, the pip on the player's head; scripts agent/scratch/dreck/page/*.py",
-            "clips: tool/listen/dreck.zig round 2 on a crab 250 hp"
+            "seen once 2026-12-17 (dreck-marks shots f11, gunk pips by the trunk), not proven",
+            "pips are keyed at the mob's feet + key_bias.poise_bar: a nearer trunk sorts over them"
+          ]
+        },
+        {
+          "id": "hit-numbers",
+          "title": "hit numbers that pop off and fall, the big ones not huge",
+          "state": "ready",
+          "notes": [
+            "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
+            "design/combat.txt affinity line",
+            "audit agent/drafts/lost-work.txt"
+          ]
+        },
+        {
+          "id": "combo-sounds",
+          "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
+          ]
+        },
+        {
+          "id": "hit-stop-world-blend",
+          "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
+          "state": "idea",
+          "notes": [
+            "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
+            "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
+            "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
           ]
         }
       ]
+    },
+    {
+      "id": "ebur-bow",
+      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "topic": "weapons",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [],
+      "notes": [
+        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+      ],
+      "est": 300
     },
     {
       "id": "class-rules",
@@ -501,74 +427,6 @@
         "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
       ],
       "est": 300
-    },
-    {
-      "id": "enemy-hud",
-      "title": "enemy hud overhaul: circles, stacks, hit numbers, combo sounds",
-      "topic": "enemy-hud",
-      "state": "ready",
-      "at": "2026-12-07 00:00",
-      "after": [],
-      "notes": [],
-      "est": 55,
-      "subs": [
-        {
-          "id": "hud-overhaul",
-          "title": "overhaul the enemy hud: the three circles and the stacks look unpolished",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"they need an overhaul it does not look polished sadly\"",
-            "art playbook: references asked first, a page of options, critic at 1x and 8x"
-          ]
-        },
-        {
-          "id": "flat-order-keyed",
-          "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
-          "state": "idea",
-          "notes": [
-            "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
-            "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
-            "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
-          ]
-        },
-        {
-          "id": "pips-under-trees",
-          "title": "a mob's status pips hide under a tree trunk standing in front of it",
-          "state": "idea",
-          "notes": [
-            "seen once 2026-12-17 (dreck-marks shots f11, gunk pips by the trunk), not proven",
-            "pips are keyed at the mob's feet + key_bias.poise_bar: a nearer trunk sorts over them"
-          ]
-        },
-        {
-          "id": "hit-numbers",
-          "title": "hit numbers that pop off and fall, the big ones not huge",
-          "state": "ready",
-          "notes": [
-            "taste 2026-12-05 affinity: \"numbers, but not soo huge for the bigger ones\"",
-            "design/combat.txt affinity line",
-            "audit agent/drafts/lost-work.txt"
-          ]
-        },
-        {
-          "id": "combo-sounds",
-          "title": "combo sounds: each step of a hit chain a rising accent, with numbers",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-07: yes, with the hit numbers (wanted 2026-12-04)"
-          ]
-        },
-        {
-          "id": "hit-stop-world-blend",
-          "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
-          "state": "idea",
-          "notes": [
-            "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
-            "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
-            "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
-          ]
-        }
-      ]
     },
     {
       "id": "item-sprites",
@@ -1455,18 +1313,18 @@
       ]
     },
     {
-      "id": "ebur-bow",
-      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
+      "id": "tree-later-weapons",
+      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
+      "state": "idea",
+      "at": "2026-12-08 17:00",
       "after": [
-        "dreck-depth"
+        "ebur-bow"
       ],
       "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first"
+        "the same round as tree-new-weapons, once their weapons exist"
       ],
-      "est": 300
+      "est": 180
     },
     {
       "id": "scroll-levels",
@@ -1613,20 +1471,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "tree-later-weapons",
-      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
-      "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-08 17:00",
-      "after": [
-        "ebur-bow"
-      ],
-      "notes": [
-        "the same round as tree-new-weapons, once their weapons exist"
-      ],
-      "est": 180
     },
     {
       "id": "reference",

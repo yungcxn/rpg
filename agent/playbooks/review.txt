@@ -23,6 +23,8 @@ light) by a temporary env driven patch, reverted after the capture; hit stop rep
    starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
    the steps in one line each (number, what left and right are). Record the chat answers
    (taste.txt / kb/design/<system>.txt) and work done the entry.
+   One review open at a time (the user 2026-12-17: "dont have multiple reviews opened"): one
+   page dir and one entry in review state; a new ask goes onto that page, never a second one.
    A page lives only while its review entry waits (the user 2026-12-04: "old reviews should
    not be kept"): answered, its dir goes to the trash (gio trash); when its subject changes
    (a later round, a merge), reshoot it the same step or drop the entry and trash it. The

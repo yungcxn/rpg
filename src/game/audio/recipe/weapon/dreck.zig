@@ -276,65 +276,9 @@ pub const dreck_plunge: []const engine_audio_synth.Segment = &.{
     },
 };
 
-// the plunge lands: the knife skids down the plate like a nail on a chalkboard, a thin squeal
-// that catches and jumps up a step as it sticks, then dies (the user 2026-12-17)
+// the plunge lands: the knife skids on the plate like chalk on a board, short catches of a
+// squeal stuttering up as it sticks and slips, then the long squeal (the user 2026-12-17)
 pub const dreck_screech: []const engine_audio_synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.05,
-        .freq = 1800,
-        .freq_end = 2300,
-        .vol = 0.026,
-        .vol_end = 0.084,
-        .vibrato_hz = 38,
-        .vibrato = 0.025,
-        .detune = 40,
-        .attack = 0.004,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.16,
-        .freq = 2300,
-        .freq_end = 2550,
-        .vol = 0.084,
-        .vol_end = 0.089,
-        .vibrato_hz = 38,
-        .vibrato = 0.025,
-        .detune = 40,
-        .attack = 0.004,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.1,
-        .freq = 2950,
-        .freq_end = 2800,
-        .vol = 0.089,
-        .vol_end = 0.079,
-        .vibrato_hz = 38,
-        .vibrato = 0.025,
-        .detune = 40,
-        .attack = 0.004,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.16,
-        .freq = 2800,
-        .freq_end = 2400,
-        .vol = 0.079,
-        .vol_end = 0.0,
-        .vibrato_hz = 38,
-        .vibrato = 0.025,
-        .detune = 40,
-        .attack = 0.004,
-    },
-};
-
-// option b: the stick and slip chatter, short catches stuttering up, then the long squeal
-pub const dreck_screech_b: []const engine_audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -431,58 +375,6 @@ pub const dreck_screech_b: []const engine_audio_synth.Segment = &.{
         .vibrato = 0.025,
         .detune = 40,
         .attack = 0.004,
-    },
-};
-
-// option c: the blade dragged across the plate, a gritty squeal rising the whole way
-pub const dreck_screech_c: []const engine_audio_synth.Segment = &.{
-    .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.08,
-        .freq = 1500,
-        .freq_end = 2000,
-        .vol = 0.025,
-        .vol_end = 0.075,
-        .vibrato_hz = 24,
-        .vibrato = 0.04,
-        .detune = 30,
-        .attack = 0.004,
-        .formants = .{ 2600, 3800 },
-        .breath = 0.3,
-        .chest = 0.4,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.3,
-        .freq = 2000,
-        .freq_end = 3100,
-        .vol = 0.075,
-        .vol_end = 0.08,
-        .vibrato_hz = 24,
-        .vibrato = 0.04,
-        .detune = 30,
-        .attack = 0.004,
-        .formants = .{ 2600, 3800 },
-        .breath = 0.3,
-        .chest = 0.4,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.25,
-        .dur = 0.14,
-        .freq = 3100,
-        .freq_end = 2900,
-        .vol = 0.08,
-        .vol_end = 0.0,
-        .vibrato_hz = 24,
-        .vibrato = 0.04,
-        .detune = 30,
-        .attack = 0.004,
-        .formants = .{ 2600, 3800 },
-        .breath = 0.3,
-        .chest = 0.4,
     },
 };
 

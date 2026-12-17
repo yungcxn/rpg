@@ -247,6 +247,7 @@ pub fn guard_break(scene: Scene, i: usize, breaks: bool, poise: u8) u8 {
 pub const hit_stop_ticks = 3;
 pub const impact_ticks = 2;
 pub const shake_ticks = 6;
+const deepen_shake = 2;
 
 test "exhaustive: guard break: only a class's heavies into a tuck or brace break the bar" {
     const Game = @import("../../Game.zig");
@@ -306,6 +307,16 @@ pub fn burst_at(
         _ = hit_object(scene, i);
     }
     return standing;
+}
+
+/// a blow's impact held `ticks` longer than its weight's (Dreck's plunge by its level): the
+/// freeze never past `max_stop`, the shake `deepen_shake` px a tick more, the flash only on a
+/// weight that flashes
+pub fn deepen(scene: Scene, weight: fight_combat.Weight, ticks: u8) void {
+    const feel = feels.get(weight);
+    scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + ticks, max_stop));
+    scene.juice.shake = @max(scene.juice.shake, feel.shake + deepen_shake * ticks);
+    if (feel.flash) scene.juice.impact = @max(scene.juice.impact, impact_ticks + ticks);
 }
 
 fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {

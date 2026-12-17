@@ -472,8 +472,6 @@ pub const Id = enum {
     glove_no,
     dreck_plunge,
     dreck_screech,
-    dreck_screech_b,
-    dreck_screech_c,
     dreck_clinch,
     dreck_grab,
     dreck_hamstring,

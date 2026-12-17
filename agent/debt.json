@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-17 13:34",
-      "secs": 31.723,
+      "at": "2026-12-17 13:51",
+      "secs": 25.64,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-17 13:42",
-      "secs": 27.110968352,
+      "at": "2026-12-17 14:25",
+      "secs": 113.346143389,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-17 12:35",
-      "secs": 27.053,
+      "at": "2026-12-17 14:21",
+      "secs": 53.885,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -83,13 +83,8 @@
       "note": "again 2026-12-09 (docs only tree, the step cut by a tail; rerun green): entry gate-fail-log"
     },
     {
-      "at": "2026-12-08 23:18",
-      "what": "shortcut: only a mob's lunge and bang spend gunk, not shots or casts (dreck-knife)",
-      "note": ""
-    },
-    {
-      "at": "2026-12-17 13:39",
-      "secs": 182.82,
+      "at": "2026-12-17 14:25",
+      "secs": 205.113,
       "budget": 180,
       "cmd": "zig run agent/tool/gate.zig -- --gpu",
       "note": ""

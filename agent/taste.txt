@@ -887,3 +887,9 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   lets use a sound similar to scratching a chalkboard"
 2026-12-17 the stun pip (dark navy orb, sheet 33 48): "the stun stack does not fit at all, it
   should be white or yellow and a whirl"
+2026-12-17 page dreck-stun-screech: "stack yellow is nice, its too thick, and it could be
+  animated a bit. introduce animated stacks. then: chatter as plunge sound. and the effects
+  should also differ on level, e.g. the impact frame duration, but do not prolong it too much"
+2026-12-17 page dreck-plunge-levels: "its okay, no different colors for these differentz stacks,
+  and their still a bit fat"; "and dont have multiple reviews opened!"
+2026-12-17 page dreck-whirl (6x6 solid yellow whirl, turning; pips over the world): "stun done"

@@ -47,3 +47,6 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   card_snap).
 - bag class signs (2026-12-13, q and a): a sign turns once (the hud's flip: full, half, edge)
   when the bag cursor lands on its slot and when it is picked up; never a loop.
+- a mob's bars and pips (poise bar, fatigue and status pips, the burn bar) draw over every
+  world sprite, never under a tree, a wall or the player (the user 2026-12-17: the stun whirl
+  under a trunk read as another colour; view/key_bias.zig overhead).

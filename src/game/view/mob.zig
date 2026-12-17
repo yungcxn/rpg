@@ -122,7 +122,7 @@ pub fn poise_bar(sorted: *EngineSorted, mobs: *const EntityMobs, i: usize, key: 
         const cell = fx_particle.shape_cell(.dot, if (lit) color else .ink, lit);
         const at = left + @as(f32, @floatFromInt(column));
         const bar = engine_sheet_cell.flat(engine_sheet_cell.sprite(at, top, cell, 1, 1));
-        sorted.add_keyed(bar, key + key_bias.poise_bar);
+        sorted.add_keyed(bar, key + key_bias.overhead);
     }
 }
 

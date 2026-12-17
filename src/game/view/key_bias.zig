@@ -7,7 +7,9 @@ pub const sword_front: f32 = 0.5;
 pub const carried: f32 = 0.1;
 pub const ripple: f32 = 0.2;
 pub const shot: f32 = 2;
-pub const poise_bar: f32 = 0.1;
+// a mob's bars and pips over every world sprite (never under a tree, a wall or the player; the
+// user 2026-12-17), among themselves in their mobs' order: past any map's y
+pub const overhead: f32 = 1e6;
 pub const tripod_head: f32 = 0.01;
 pub const tripod_lens: f32 = 0.02;
 pub const muzzle_flash: f32 = 0.01;

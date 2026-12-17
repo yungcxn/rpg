@@ -455,8 +455,6 @@ test "Dreck's plunge, screech, clinch, hamstring, rise, run, shove sit by the sh
     try pinned(&.{
         .{ .sound = .dreck_plunge, .like = .dreck_shiv, .over = 2.4 },
         .{ .sound = .dreck_screech, .like = .dreck_hit, .over = 2 },
-        .{ .sound = .dreck_screech_b, .like = .dreck_hit, .over = 2 },
-        .{ .sound = .dreck_screech_c, .like = .dreck_hit, .over = 2 },
         .{ .sound = .dreck_clinch, .like = .dreck_shiv, .over = 2.2 },
         .{ .sound = .dreck_hamstring, .like = .dreck_shiv, .over = 1 },
         .{ .sound = .dreck_rise, .like = .dreck_shiv, .over = 2.2 },

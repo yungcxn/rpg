@@ -196,9 +196,10 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   serrated stub). Turned down: fouled sensors, contagion, flies, dirt flick, knife throw.
   Numbers (the user 2026-12-08, q and a): Gunk has no timer, the enemy's next attacks spend it:
   with n stacks its next attack misfires (stalls, sparks) and deals itself 100% (3), 75% (2) or
-  50% (1) of that attack's damage, then drops a stack. Gunking is a chance, low but not rare
-  ("else its boring"; untuned, the agent's: a stab 20%, the backhand rip 35%, the smear 50%
-  for each of its two stacks, the twist and rip always to max). Tripod weak (three long
+  50% (1) of that attack's damage, then drops a stack. Attacks that spend it: a lunge, the
+  banger's bang, the tripod's beam (no beam fires; 2026-12-17). Gunking is a chance, low but
+  not rare ("else its boring"; untuned, the agent's: a stab 20%, the backhand rip 35%, the
+  smear 50% for each of its two stacks, the twist and rip always to max). Tripod weak (three long
   jointed legs clog), kite immune (no joints, it rides its reel), the rest normal. The held
   flurry: a stab every 6 ticks, 4 stamina each, 1 damage. Twist and rip: the knife sticks up
   to 40 ticks, a heavy press inside rips it out (+2 damage, Gunk to max); none: it slips out.
@@ -210,7 +211,12 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   dramatic sound"; q and a): no slide, a two hand plunge straight ahead (not the gut: at chest
   height into the machine's plate seam, the agent's reading), it stuns the mob (the stun
   status, all 3 stacks, ~1.5 s), no gunk fill (the rip keeps that); its sound a chalkboard
-  screech (the heartbeat was "horrible", the user 2026-12-17). Not untouchable.
+  screech, the chatter (short stuttering catches, then the long squeal; the user 2026-12-17,
+  page dreck-stun-screech; the heartbeat was "horrible"). By level (the user: "the impact frame
+  duration, but do not prolong it too much"): a tick more of impact flash and 2 px more shake a
+  level (2/3/4 flash ticks); the freeze grows by a tick too but is at its most (9) wherever the
+  plunge breaks the poise (system/fight/hit.zig deepen). Its stun shows as the yellow whirl pip
+  (thin, turning a quarter each 10 ticks). Not untouchable.
   Stick branches: forward the clinch (grabs and pins the mob ~30 ticks, the shivs land free),
   back the hamstring (its next attack slow); own roll, sprint and riposte bodies. Knife throw
   and dirt flick stay out (turned down 2026-12-08).

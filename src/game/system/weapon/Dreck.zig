@@ -2,6 +2,7 @@
 
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const EngineRng = @import("engine:Rng.zig");
 const Blow = @import("Blow.zig");
@@ -43,9 +44,10 @@ fn fills(move: fight_combat.Move) bool {
 // stun stacks the plunge lays on the mob it lands in (all the stun holds: ~1.5 s)
 const plunge_stun = 3;
 
-/// a cut landed on mob i: the plunge stuns it, the clinch holds it, the hamstring leaves its next
-/// wind up slow; by chance a gunk stack up to the level (one more on a weak mob, none on an
-/// immune one); the smear rolls twice, the rip fills it
+/// a cut landed on mob i: the plunge stuns it, its impact held a tick longer a level up; the
+/// clinch holds it, the hamstring leaves its next wind up slow; by chance a gunk stack up to
+/// the level (one more on a weak mob, none on an immune one); the smear rolls twice, the rip
+/// fills it
 pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     if (blow.taken == 0) return;
     const scene = context.scene;
@@ -54,9 +56,11 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     const at = scene.mobs.middle(i);
     if (move == .charged) scene.play_at(.dreck_screech, at[0]);
     if (!scene.mobs.alive(i)) return;
+    const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     if (move == .charged) {
         const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
         _ = scene.statuses.stun(.mob(i), max, plunge_stun);
+        fight_hit.deepen(scene, fight_combat.weight(move), level - 1);
     }
     if (move == .lunge) {
         scene.mobs.grab(i, blow.from, fight_weapon_dreck.clinch_ticks);
@@ -66,7 +70,6 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
         const limp = EntityStatus.max_for(scene.mobs.kind[i], .hamstrung);
         if (scene.statuses.inflict(i, .hamstrung, limp, 1)) scene.play_at(.dreck_snap, at[0]);
     }
-    const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     const most = EntityStatus.max_of(scene.mobs.kind[i], .gunk, level);
     if (most == 0) return;
     const smears = move == .heavy2;

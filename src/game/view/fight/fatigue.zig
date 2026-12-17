@@ -46,7 +46,7 @@ pub fn add(
         mob_table.pos[i][0] + mob_table.row(i).size / 2,
         mob_table.pos[i][1] + mob.tops.get(mob_table.kind[i]) - mob.bar_dy - lift_px,
     };
-    const pips_key = key + key_bias.poise_bar;
+    const pips_key = key + key_bias.overhead;
     const splitting = fatigue.news == .snapped and fatigue.ago < split_ticks;
     if (splitting) return split(sorted, fatigue.ago, mid, pips_key);
     if (!fatigue.marked()) return;

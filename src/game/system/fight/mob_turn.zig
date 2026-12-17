@@ -82,8 +82,8 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
         );
         if (winding and scene.mobs.state[i] != .windup)
             _ = scene.statuses.spend(EntityStatus.Carrier.mob(i), .hamstrung);
-        const attacks = if (event) |fired| fired == .lunge or fired == .bang else false;
-        if (attacks and misfire(scene, i)) continue;
+        const attacks = if (event) |fired| attack_events.contains(fired) else false;
+        if (attacks and misfire(scene, i, event.?)) continue;
         voice(scene, i, event, player_at);
         steam(scene, i);
         huff(scene, i);
@@ -220,14 +220,19 @@ fn limps(scene: Scene, i: usize) bool {
     return scene.tick % EntityStatus.limp_stretch != 0;
 }
 
-// a gunked mob's attack misfires as it starts: it stalls in sparks and its own blow lands on
-// itself, a share by the stacks it held (entity/Status.zig misfire_share); one stack spent
-fn misfire(scene: Scene, i: usize) bool {
+// the events that start an attack a gunked mob misfires
+const attack_events: std.EnumSet(entity_mob.Event) = .initMany(&.{ .lunge, .bang, .burst });
+
+// a gunked mob's attack misfires as it starts (a lunge, a bang, a tripod's beam): it stalls in
+// sparks and its own blow lands on itself, a share by the stacks it held (entity/Status.zig
+// misfire_share); one stack spent
+fn misfire(scene: Scene, i: usize, fired: entity_mob.Event) bool {
     const held = scene.statuses.spend(EntityStatus.Carrier.mob(i), .gunk);
     if (held == 0) return false;
     const shares = EntityStatus.misfire_share;
     const share = shares[@min(held, shares.len - 1)];
-    const harm: f32 = @floatFromInt(scene.mobs.strike(i).harm);
+    const blow = if (fired == .burst) scene.mobs.row(i).beam.?.harm else scene.mobs.strike(i).harm;
+    const harm: f32 = @floatFromInt(blow);
     scene.mobs.stall(i);
     const middle = scene.mobs.middle(i);
     const dy = scene.mobs.row(i).feet_dy;

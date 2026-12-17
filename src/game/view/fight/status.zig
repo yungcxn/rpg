@@ -24,16 +24,23 @@ pub const cells = struct {
     pub const gunk = engine_sheet_cell.at(23, 48);
     pub const burn = engine_sheet_cell.at(24, 48);
     pub const charge = engine_sheet_cell.at(25, 48);
-    pub const stun = engine_sheet_cell.at(33, 48);
     pub const clap = engine_sheet_cell.at(34, 48);
     pub const hamstrung = engine_sheet_cell.at(20, 49);
+    // the stun's whirl turning a quarter a frame
+    pub const stun = [_]u32{
+        engine_sheet_cell.at(21, 49), engine_sheet_cell.at(22, 49),
+        engine_sheet_cell.at(23, 49), engine_sheet_cell.at(24, 49),
+    };
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
 const first_dx = 2 * fatigue.gap_px;
 pub const gap_px = 5;
 
-fn cell_of(kind: fight_status.Kind) ?u32 {
+// ticks a turning pip shows each of its frames
+const turn_ticks = 10;
+
+fn cell_of(kind: fight_status.Kind, tick: u32) ?u32 {
     return switch (kind) {
         .slow => cells.slow,
         .annoying => cells.annoying,
@@ -41,7 +48,7 @@ fn cell_of(kind: fight_status.Kind) ?u32 {
         .gunk => cells.gunk,
         .burn => cells.burn,
         .charge => cells.charge,
-        .stun => cells.stun,
+        .stun => cells.stun[tick / turn_ticks % cells.stun.len],
         .clap => cells.clap,
         .hamstrung => cells.hamstrung,
         // the player's own: the balm shimmer shows it
@@ -142,7 +149,7 @@ fn hp_bar(
         };
         const cell = fx_particle.shape_cell(.dot, color, color != .ink);
         const dot = engine_sheet_cell.flat(engine_sheet_cell.sprite(left + at, top, cell, 1, 1));
-        sorted.add_keyed(dot, key + key_bias.poise_bar);
+        sorted.add_keyed(dot, key + key_bias.overhead);
     }
 }
 
@@ -211,21 +218,21 @@ pub fn add(
     const carrier = EntityStatus.Carrier.mob(i);
     var count: f32 = 0;
     for (std.enums.values(fight_status.Kind)) |kind| {
-        if (cell_of(kind) != null) count += @floatFromInt(statuses.stacks(carrier, kind));
+        if (cell_of(kind, tick) != null) count += @floatFromInt(statuses.stacks(carrier, kind));
     }
     const mob_fatigue = mob_table.fatigue[i];
     const beside = mob_fatigue.marked() and mob_fatigue.shown() != null;
     const left = if (beside) mid[0] + first_dx else mid[0] - (count - 1) * gap_px / 2;
     var pip: f32 = 0;
     for (std.enums.values(fight_status.Kind)) |kind| {
-        const cell = cell_of(kind) orelse continue;
+        const cell = cell_of(kind, tick) orelse continue;
         const blinked = kind == .clap and clap_blinked(statuses, mob_table.kind[i], carrier);
         for (0..statuses.stacks(carrier, kind)) |_| {
             defer pip += 1;
             if (blinked) continue;
             const x = @round(left + pip * gap_px) - fatigue.mid_px;
             const y = @round(mid[1]) - fatigue.mid_px;
-            const pip_key = key + key_bias.poise_bar;
+            const pip_key = key + key_bias.overhead;
             sorted.add_keyed(
                 engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)),
                 pip_key,
@@ -236,11 +243,18 @@ pub fn add(
 
 test "a pip per stack, slow, annoying, poison and hamstrung, none for the player's mend" {
     const t = std.testing;
-    try t.expectEqual(cells.hamstrung, cell_of(.hamstrung).?);
-    try t.expectEqual(cells.slow, cell_of(.slow).?);
-    try t.expectEqual(cells.annoying, cell_of(.annoying).?);
-    try t.expectEqual(cells.poison, cell_of(.poison).?);
-    try t.expectEqual(null, cell_of(.mend));
+    try t.expectEqual(cells.hamstrung, cell_of(.hamstrung, 0).?);
+    try t.expectEqual(cells.slow, cell_of(.slow, 0).?);
+    try t.expectEqual(cells.annoying, cell_of(.annoying, 0).?);
+    try t.expectEqual(cells.poison, cell_of(.poison, 0).?);
+    try t.expectEqual(null, cell_of(.mend, 0));
+}
+
+test "the stun's whirl turns a frame each turn_ticks, round and back" {
+    const t = std.testing;
+    try t.expectEqual(cells.stun[0], cell_of(.stun, 0).?);
+    try t.expectEqual(cells.stun[1], cell_of(.stun, turn_ticks).?);
+    try t.expectEqual(cells.stun[0], cell_of(.stun, turn_ticks * cells.stun.len).?);
 }
 
 test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
@@ -339,4 +353,20 @@ test "clap marks: a full stack blinks faster as its wait runs out, a part stack 
         was = now;
     }
     try t.expect(toggles[1] > 2 * toggles[0]);
+}
+
+// the stun whirl looked recoloured when a tree lower on the screen was drawn over it
+test "a mob's pips draw over a world sprite lower on the screen, a tree before it" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    _ = game.statuses.stun(EntityStatus.Carrier.mob(0), 3, 3);
+    var buffers: EngineSorted.Buffers(16, 0) = .{};
+    var sorted = buffers.sorted();
+    const mob_key = game.mobs.pos[0][1] + game.mobs.row(0).size;
+    const tree = engine_sheet_cell.sprite(0, mob_key + 400, engine_sheet_cell.at(0, 0), 1, 2);
+    sorted.add(tree);
+    add(&sorted, &game.mobs, &game.statuses, game.tick, 0, mob_key);
+    sorted.sort();
+    try t.expect(sorted.n > 1);
+    try t.expectEqual(tree.cell, sorted.items[0].s.cell);
 }

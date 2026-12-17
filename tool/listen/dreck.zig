@@ -26,21 +26,6 @@ pub const clips = [_]Clip{
         "mob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 60\nmob 0 windup 8\nstep 70\n" },
     // the plunge charged and let go into the crab: the screech as it lands and stuns
     .{ .name = "plunge", .human = true, .at = .{ .mob = 14 }, .script = plunge },
-    // the screech options b and c heard in its place (page dreck-stun-screech)
-    .{
-        .name = "plunge_b",
-        .human = true,
-        .at = .{ .mob = 14 },
-        .script = plunge,
-        .swap = &.{.{ .dreck_screech, .dreck_screech_b }},
-    },
-    .{
-        .name = "plunge_c",
-        .human = true,
-        .at = .{ .mob = 14 },
-        .script = plunge,
-        .swap = &.{.{ .dreck_screech, .dreck_screech_c }},
-    },
     // a stab, the clinch's grab (the stick held forward), two shivs into the pinned mob
     .{ .name = "clinch", .human = true, .at = .{ .mob = 24 }, .script = crab ++
         "tap attack\nstep 9\nhold right\ntap heavy\nstep 5\nrelease\nstep 30\n" ++

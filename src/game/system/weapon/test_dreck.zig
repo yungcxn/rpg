@@ -9,6 +9,7 @@ const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const fight_combat = @import("../../fight/combat.zig");
+const fight_hit = @import("../fight/hit.zig");
 const input_control = @import("../../input/control.zig");
 const Dreck = @import("Dreck.zig");
 
@@ -159,6 +160,29 @@ test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the screech h
         try t.expect(@abs(game.player.pos[0] - x) < 8);
         try t.expect(gunked(&game) < EntityStatus.max_of(kind, .gunk, 3));
     }
+}
+
+// the freeze is at its most already where the plunge breaks the poise (the felled extra), so
+// the flash and the shake carry the level
+test "dreck: the plunge flashes a tick longer a level up, shakes more, never freezes past most" {
+    var stops: [3]u8 = undefined;
+    var flashes: [3]u8 = undefined;
+    var shakes: [3]u8 = undefined;
+    for (0..3) |k| {
+        var game = Game.init_plain();
+        dreck_at(&game, 18);
+        game.skilltree.set_blade_level(.dreck, @intCast(k + 1));
+        for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
+        while (game.mobs.hp[0] == 2000) game.step(.empty);
+        stops[k] = game.juice.hit_stop;
+        flashes[k] = game.juice.impact;
+        shakes[k] = game.juice.shake;
+    }
+    try t.expectEqual(flashes[0] + 1, flashes[1]);
+    try t.expectEqual(flashes[0] + 2, flashes[2]);
+    try t.expect(shakes[0] < shakes[1] and shakes[1] < shakes[2]);
+    try t.expect(stops[0] <= stops[1] and stops[1] <= stops[2]);
+    try t.expect(stops[2] <= fight_hit.max_stop);
 }
 
 fn branch(game: *Game, stick: input_control.Action, key: input_control.Action) void {

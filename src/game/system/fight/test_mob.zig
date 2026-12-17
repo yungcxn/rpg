@@ -333,6 +333,22 @@ fn lone_tripod(game: *Game, offset: @Vector(2, f32)) void {
     game.mobs.tripods.at(0).beam = game.player.feet_middle();
 }
 
+// the gunk shortcut (dreck-knife, 2026-12-08): only a lunge and a bang spent it
+test "a gunked tripod's beam misfires: no beam, it stalls and takes a share, a stack spent" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    lone_tripod(&game, .{ -96, 0 });
+    const carrier = EntityStatus.Carrier.mob(0);
+    game.statuses.add(carrier, .gunk, 1, 3);
+    const hp = game.mobs.hp[0];
+    game.step(.empty);
+    try t.expectEqual(.recover, game.mobs.state[0]);
+    try t.expect(game.sounds.contains(.gunk_misfire) and !game.sounds.contains(.tripod_crack));
+    try t.expectEqual(0, game.statuses.stacks(carrier, .gunk));
+    try t.expectEqual(Skilltree.start_health, game.vitals.health);
+    try t.expect(game.mobs.hp[0] < hp);
+}
+
 test "a tripod's burst hurts the player on its line once; a mob on the line takes it" {
     const t = std.testing;
     var game = Game.init_plain();
