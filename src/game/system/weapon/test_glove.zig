@@ -3,6 +3,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Glove = @import("Glove.zig");
+const glove_path = @import("Glove/path.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
@@ -104,15 +105,19 @@ test "glove: slap, slap back, flick land three hits from alternating sides, a fu
     try t.expect(Glove.armed(&game.mobs, &game.statuses, 0));
 }
 
-// the glove's palm on the screen (x, the ground's y less its height), null while it is gone
-fn drawn(game: *const Game) ?@Vector(2, f32) {
-    const place = game.runs.glove.place(.{
+fn place_of(game: *const Game) glove_path.Place {
+    return game.runs.glove.place(.{
         .player = &game.player,
         .mobs = &game.mobs,
         .statuses = &game.statuses,
         .tick = game.tick,
     });
-    if (place.phase == .gone) return null;
+}
+
+// the glove's palm on the screen (x, the ground's y less its height), null while it is unseen
+fn drawn(game: *const Game) ?@Vector(2, f32) {
+    const place = place_of(game);
+    if (place.phase == .gone or place.phase == .hidden) return null;
     return .{ place.at[0], place.at[1] - place.at[2] };
 }
 
@@ -144,6 +149,16 @@ test "glove: the combo, the flight home and the stomp never jump past the slam's
     try t.expect(game.runs.glove.act == .home);
     game.step(test_util.press(.heavy));
     for (0..60) |_| {
+        game.step(.empty);
+        moved(&game, &last, &most);
+    }
+    // the count: risen over the head, then the stomp sent from there
+    const counted = fight_class.spec(.glove, .heavy).windup + fight_combat.charge_full - 6;
+    for (0..counted) |_| {
+        game.step(test_util.press(.heavy));
+        moved(&game, &last, &most);
+    }
+    for (0..80) |_| {
         game.step(.empty);
         moved(&game, &last, &most);
     }
@@ -190,6 +205,18 @@ fn hold_heavy(game: *Game, held: usize, leave: ?usize) void {
     game.step(.empty);
 }
 
+test "glove: the count rises over the head, one finger up at count 1" {
+    var game = glove_at(40);
+    const key = test_util.press(.heavy);
+    for (0..fight_weapon_glove.count_starts[1] - 2) |_| game.step(key);
+    const place = place_of(&game);
+    try t.expectEqual(glove_path.Phase.count, place.phase);
+    try t.expectEqual(1, place.frame);
+    const feet = game.player.feet_middle();
+    try t.expectApproxEqAbs(feet[0], place.at[0], 0.01);
+    try t.expectApproxEqAbs(glove_path.head_height, place.at[2], 0.01);
+}
+
 test "glove: walking out of the ring mid count lets the stomp go by the count reached" {
     var game = glove_at(40);
     const windup = fight_class.spec(.glove, .heavy).windup;
@@ -219,7 +246,11 @@ test "glove: the full count freezes the world for the cut in; the stomp lands as
     try t.expectEqual(fight_combat.Move.charged, game.player.move);
     try t.expect(game.runs.glove.cut_in);
     try t.expectEqual(Glove.cut_in_ticks - 1, game.juice.hit_stop);
-    run(&game, Glove.cut_in_ticks - 1);
+    for (0..Glove.cut_in_ticks - 1) |_| {
+        // the cut in's own hand falls; the world's glove and its puff stay unseen
+        try t.expectEqual(glove_path.Phase.hidden, place_of(&game).phase);
+        game.step(.empty);
+    }
     try t.expectEqual(hp, game.mobs.hp[0]);
     game.step(.empty);
     try t.expect(!game.runs.glove.cut_in);

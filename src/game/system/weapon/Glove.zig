@@ -177,7 +177,9 @@ pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
     }
     self.let_go = 0;
     if (counting(scene.player)) {
-        if (self.act != .count) {
+        if (self.act == .count) {
+            self.ticks +|= 1;
+        } else {
             self.begin(scene, .count);
             self.target = self.aim(scene);
         }

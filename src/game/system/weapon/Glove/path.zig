@@ -48,8 +48,10 @@ pub const Phase = enum {
     drop,
     landed,
     lift,
-    // gone in a puff after the stomp, or hidden behind the cut in
+    // gone in a puff after the stomp
     gone,
+    // the full count's stomp waits out the cut in unseen
+    hidden,
     count,
 };
 
@@ -345,7 +347,7 @@ fn stomp(state: State, body: Body) Place {
     const n = state.count;
     const look = stomp_look(n);
     const over = body.at(0, 0, 0);
-    if (state.cut_in) return .{ .at = over, .look = look, .phase = .gone };
+    if (state.cut_in) return .{ .at = over, .look = look, .phase = .hidden };
     const t = state.ticks;
     const contact = fight_weapon_glove.stomp_contact;
     if (t < rise_ticks) {

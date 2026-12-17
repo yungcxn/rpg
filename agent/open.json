@@ -22,8 +22,8 @@
       "id": "hands-scroll",
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-17 00:11",
+      "state": "review",
+      "at": "2026-12-17 01:04",
       "after": [],
       "notes": [
         "the user 2026-12-10: the hand is a white glove; own shape and moves, no known glove",
@@ -182,12 +182,31 @@
           ]
         },
         {
+          "id": "glove-count-rise",
+          "title": "bug: the count never rises over the head (Glove.step returns before ticks)",
+          "state": "done",
+          "notes": [
+            "seen in the page clips: the fingers count at the shoulder, behind a flower"
+          ]
+        },
+        {
+          "id": "glove-cutin-puff",
+          "title": "bug: the stomp puff hangs frozen over the mob through the whole cut in",
+          "state": "done",
+          "notes": [
+            "path gives .gone at into 0 while cut_in; a hidden phase draws nothing"
+          ]
+        },
+        {
           "id": "glove-art-page",
           "title": "page: the glove in game (combo, heavy, count 2, full count) beside the round 11 mock",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "ctl shots on the dummy and a crab; the user judges the port"
-          ]
+            "ctl clips on a staggered crab; the user judges the port (5 steps, left mock)",
+            "clips: agent/scratch/glove/page (gen.py, crop.py, page.py)",
+            "known: the impact frame is the game-wide ink and snow one, no gold rays"
+          ],
+          "page": "2026-12-17-glove-in-game"
         },
         {
           "id": "glove-sounds",
@@ -1265,6 +1284,19 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ctl-shot-dir",
+      "title": "ctl shot into a missing folder writes nothing and answers no err",
+      "topic": "tools",
+      "state": "ready",
+      "at": "2026-12-17 01:08",
+      "after": [],
+      "notes": [
+        "seen 2026-12-17 (glove page): a whole run of shots lost, crop found no files",
+        "make the dir or answer err; a test in the ctl tests"
+      ],
+      "est": 30
     },
     {
       "id": "code-health",

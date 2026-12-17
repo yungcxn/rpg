@@ -76,7 +76,7 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const place = glove.place(around);
     const body = SystemWeaponGlove.body_of(seen.mobs, seen.player, glove.target);
     add_effects(sorted, place, body, glove.count, &dots);
-    if (place.phase != .gone) add_glove(sorted, seen, place);
+    if (place.phase != .gone and place.phase != .hidden) add_glove(sorted, seen, place);
 }
 
 pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
@@ -268,6 +268,7 @@ fn add_effects(
             }
         },
         .hover, .fly, .turn, .cock, .through, .follow, .load, .flicked, .rise, .drop, .lift => {},
+        .hidden => {},
     }
 }
 
