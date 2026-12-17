@@ -12,12 +12,12 @@ pub const slap_contact = 14;
 pub const flick_contact = 12;
 pub const stomp_contact = 20;
 
-/// the hold's ticks each count is reached at: one from `charge_min`, three at `charge_full`
-pub const count_starts = [3]u32{
-    combat.charge_min,
-    (combat.charge_min + combat.charge_full) / 2,
-    combat.charge_full,
-};
+// the count's long hold: 0.6 s a count (the user 2026-12-17: the cut in earned by the wait, 1 s
+// a count too much), two more seconds at full before it goes off by itself
+pub const charge: combat.Charge = .{ .min = 36, .full = 108, .max = 228 };
+
+/// the hold's ticks each count is reached at: one from `charge.min`, three at `charge.full`
+pub const count_starts = [3]u32{ charge.min, (charge.min + charge.full) / 2, charge.full };
 
 /// the count the hold has reached
 pub fn count_of(held: u32) u2 {
@@ -57,7 +57,7 @@ fn sent(spec: combat.Spec, cast: combat.Cast, damage: u16, poise: u8, mana: f32)
     return out;
 }
 
-pub const class: combat.Class = .{ .kind = .scroll, .bag = true };
+pub const class: combat.Class = .{ .kind = .scroll, .bag = true, .charge = charge };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 // shortcut: the thunder scroll's sounds stand in, until glove-sounds gives the glove its own
@@ -75,20 +75,20 @@ pub const moves = .{
         break :blk out;
     },
     .charge = combat.Spec{
-        .windup = combat.charge_max,
+        .windup = charge.max,
         .active = 0,
         .recover = 0,
         .motion = .read_glove_hold,
     },
-    // lands as the cut in's freeze ends
-    .charged = sent(read(4, 2, 20), .stomp_full, 40, 8, 16),
+    // the cut in freezes it at the cast; the hand forms and lands `stomp_contact` after
+    .charged = sent(read(4, stomp_contact, 6), .stomp_full, 40, 8, 16),
 };
 
-test "the count by the hold: one from charge_min, three at charge_full" {
+test "the count by the hold: one from charge.min, three at charge.full" {
     const t = @import("std").testing;
-    try t.expectEqual(0, count_of(combat.charge_min - 1));
-    try t.expectEqual(1, count_of(combat.charge_min));
+    try t.expectEqual(0, count_of(charge.min - 1));
+    try t.expectEqual(1, count_of(charge.min));
     try t.expectEqual(2, count_of(count_starts[1]));
-    try t.expectEqual(3, count_of(combat.charge_full));
-    try t.expectEqual(3, count_of(combat.charge_max));
+    try t.expectEqual(3, count_of(charge.full));
+    try t.expectEqual(3, count_of(charge.max));
 }

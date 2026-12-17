@@ -16,6 +16,8 @@ const EntityStatus = @import("../../entity/Status.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const FxJuice = @import("../../fx/Juice.zig");
+const fx_particle = @import("../../fx/particle.zig");
+const engine_particle = @import("engine:particle.zig");
 const overworld = @import("../../overworld.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const glove_path = @import("Glove/path.zig");
@@ -35,9 +37,9 @@ const air_half = 14;
 const air_face = 13;
 // px the rest sits in front of the player's feet (drawn over them)
 const hover_front = 1;
-// the full count's cut in: the banner, the hand's fall and stay (mock10.py, two ticks a frame);
+// the full count's cut in: the banner, the hand's fall and stay (view/fight/glove.zig frames);
 // the hit stop counts it down from one less, so it shows this many ticks
-pub const cut_in_ticks = 60;
+pub const cut_in_ticks = 74;
 // ticks the glove stays out past its contact: the slap pushed through and followed out, the
 // flick's knock watched, the stomp lifted off and gone in a puff
 const after_contact = std.EnumArray(glove_path.Act, u16).init(.{
@@ -54,6 +56,18 @@ const hover_follow = 0.2;
 const print_ticks = 80;
 // a key with nobody in reach: the glove shakes "no" by the shoulder, px across a tick
 const no_wag = [_]f32{ 2, 2, 2, -2, -2, -2, 2, 2, 2, -1, -1, -1 };
+// the gold rays out of a blow's contact (fx_particle.rays): lines, px out they start (clear of
+// the body, whole through the freeze) and px a tick; the stomp's along the ground by the count
+// reached, the full count's the most
+const Rays = struct { n: u8, start: f32, speed: f32 };
+const flick_rays: Rays = .{ .n = 8, .start = 8, .speed = 4.5 };
+const clap_rays: Rays = .{ .n = 12, .start = 18, .speed = 5 };
+const stomp_rays = [4]Rays{
+    .{ .n = 8, .start = 12, .speed = 4 },
+    .{ .n = 10, .start = 14, .speed = 4.5 },
+    .{ .n = 12, .start = 16, .speed = 5 },
+    .{ .n = 16, .start = 20, .speed = 6 },
+};
 
 /// the stomp's hand pressed in the ground with cracks run out of it
 pub const Print = struct { at: @Vector(2, f32), count: u2, age: u16 = 0 };
@@ -78,7 +92,7 @@ count: u2 = 0,
 let_go: u2 = 0,
 damage: u16 = 0,
 poise: u8 = 0,
-// the full count's stomp waits out the cut in's freeze
+// the full count's stomp waits out the cut in's freeze, then forms over the mob and falls
 cut_in: bool = false,
 // ticks into each mob's double clap plus one, 0: none (the contact at `clap_contact`)
 claps: [entity_mob.max]u8 = @splat(0),
@@ -163,6 +177,8 @@ pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
 
 pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
+    // the cut in's freeze is over: its stomp plays on in the world (the hand forms, falls)
+    if (scene.juice.hit_stop == 0) self.cut_in = false;
     for (&self.claps, 0..) |*clapping, i| {
         if (clapping.* == 0) continue;
         clapping.* += 1;
@@ -327,7 +343,6 @@ pub fn send(self: *Glove, scene: Scene, act: glove_path.Act, full: bool) void {
     };
     if (!full) return;
     self.cut_in = true;
-    self.ticks = contact_of(.stomp) - 1;
     scene.juice.hit_stop = cut_in_ticks - 1;
 }
 
@@ -345,6 +360,11 @@ fn land(self: *Glove, scene: Scene) void {
                 const weight: fight_combat.Weight = if (self.act == .flick) .heavy else .light;
                 _ = fight_hit.hit_mob(scene, i, weight, self.damage, self.poise, from, sound);
                 stack(scene, i);
+                if (self.act == .flick) {
+                    const body = body_of(scene.mobs, scene.player, target);
+                    const flank = at + @Vector(2, f32){ self.side * body.half, 0 };
+                    burst_rays(scene, flank, body.face, flick_rays, .screen);
+                }
             },
             .dummy => {
                 const side: i8 = if (self.side > 0) -1 else 1;
@@ -361,6 +381,7 @@ fn land(self: *Glove, scene: Scene) void {
             _ = fight_hit.burst_at(scene, at, radius, damage, self.poise);
             self.print = .{ .at = at, .count = self.count };
             if (target == .mob) stack(scene, target.mob);
+            burst_rays(scene, at, 0, stomp_rays[self.count], .ground);
             const jolt: u8 = if (full) FxJuice.leap_shake_charged else FxJuice.leap_shake;
             scene.juice.shake = @max(scene.juice.shake, jolt);
         },
@@ -401,6 +422,18 @@ fn clap(scene: Scene, i: usize) void {
     const poise = fight_weapon_glove.clap_poise;
     _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, fight_hit.sounds_of(.glove).hit);
     scene.juice.impact = fight_hit.impact_ticks;
+    const body = body_of(scene.mobs, scene.player, .{ .mob = @intCast(i) });
+    burst_rays(scene, body.feet, body.face, clap_rays, .screen);
+}
+
+fn burst_rays(
+    scene: Scene,
+    at: @Vector(2, f32),
+    height: f32,
+    rays: Rays,
+    plane: engine_particle.Plane,
+) void {
+    fx_particle.rays(scene.parts, at, height, rays.n, rays.start, rays.speed, plane);
 }
 
 /// a respawn: the glove home, no clap coming

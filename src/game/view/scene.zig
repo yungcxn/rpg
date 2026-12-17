@@ -55,7 +55,8 @@ pub const max_ui = 980;
 
 // the frame's sorted list holds every drawer's most at once; the ground list the rewind's line
 // over a kite's wire
-const most_sorted = 192 + fx_particle.max + entity_mob.max * (2 * mob.bar_w + 2) +
+const most_sorted = 192 + fx_particle.max + fx_particle.line_dots_most +
+    entity_mob.max * (2 * mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + mob_tripod.max_sprites +
     form_vampire.max_sprites + fight_zap.max_sprites + fight_wellchain.max_sprites +
     fight_glove.max_sprites;

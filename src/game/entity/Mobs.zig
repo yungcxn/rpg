@@ -606,7 +606,9 @@ pub fn hit_by(
     if (!self.alive(i)) return .none;
     const kind = self.row(i);
     const mid = self.middle(i);
-    const away = engine_vecmath.unit(mid - from);
+    // a blow from the middle itself (the double clap's palms from both sides, a burn) pushes
+    // nowhere
+    const away = engine_vecmath.unit_or(mid - from, .{ 0, 0 });
     const behind = @reduce(.Add, away * self.face[i]) > 0;
     if (kind.freewheel) |freewheel| {
         const guarding = self.state[i] == .guard;

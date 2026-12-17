@@ -164,7 +164,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
 
         // a release before `charge_full` must still be able to come out as the heavy
         const goes_off = move_spec.blade() or move_spec.cast != .none;
-        if (move_spec.charges and (!goes_off or move_spec.windup >= combat.charge_full))
+        if (move_spec.charges and (!goes_off or move_spec.windup >= base.charge.full))
             @compileError(name ++ ": charges with no blade or cast, or past its start");
         if (move_spec.charges and move_spec.windup == 0)
             @compileError(name ++ ": charges with no wind up to hold through");
@@ -205,10 +205,9 @@ fn after_blade(move_spec: combat.Spec, tick: u16) bool {
 test "a riposte never needs a cancel, a whiffed parry is punished in full" {
     try std.testing.expectEqual(@as(?combat.Move, null), spec(.hedgecutter, .parry).chain);
     try std.testing.expect(spec(.hedgecutter, .riposte).invulnerable);
-    try std.testing.expect(
-        combat.charge_min < combat.charge_full and combat.charge_full < combat.charge_max,
-    );
     for (std.enums.values(combat.Weapon)) |w| {
+        const charge = by_weapon.getPtrConst(w).charge;
+        try std.testing.expect(charge.min < charge.full and charge.full < charge.max);
         if (!is_scroll(w)) try std.testing.expect(spec(w, .light1).windup < combat.charge_min);
     }
 }

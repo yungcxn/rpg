@@ -75,7 +75,7 @@ pub const weapon_sign = .{
     .kittygun = [3][3]u32{ sign_at(119), sign_at(122), sign_at(125) },
     .thunder = sign_at(92),
     .fire = sign_at(95),
-    // the thunder roll with the glove's red cuff band for its cord
+    // the glove itself, turning (a scroll by kind, its own sign: the user 2026-12-17)
     .glove = sign_at(128),
 };
 

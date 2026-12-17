@@ -859,3 +859,19 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   screen into the banner)
 2026-12-16 glove-concepts-10 page (the hand falling into the banner): "you can lengthen the whole
   fall and stay animation of the banner, then we are done" (concepts done)
+2026-12-17 glove-art-page (the glove in game beside the round 11 mock): "knockback after the
+  stacked double clap does not make sense physically like in the 1) example. and id like the
+  golden rays, this is an addition in the particle system thats nice. then, the fully charged
+  heavy does not play correctly fully like in the example, the game pnly shows the end and the
+  scene banner needs to be central. and the scroll should be a glove not a scroll. magic weapons
+  should not always be as items scrolls, they are scrolls but may also show another icon. and as
+  the charge is so special, the needed charge length across stages should be enlengthened so
+  that huge animation is in relation to wait effort"
+2026-12-17 glove-art-page-2 (round 2: rays, the long count, the centred cut in, the glove
+  signs): "in the item icon the thumb is cut off. and the loading is really too much lets to 0.6
+  1.2 and 1.8. then: the whole animation between cutscene banner end and hit is missing from the
+  banner when full charge. do you know what i mean? the little cloud where the hand forms from
+  and then falls down, i miss that"
+2026-12-17 glove-art-page-3 (round 3: the forming cloud, the shorter count, the icon): "thumb
+  is a pixel too long its uncanny, and too far out. weird. but everythung else done" (the glove's
+  look is done)

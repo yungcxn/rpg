@@ -53,6 +53,7 @@ pub const Id = enum(u8) {
     crack,
     crack_up,
     round_hit,
+    ray,
 };
 
 const mist_steps: []const Step = &.{
@@ -96,6 +97,10 @@ pub const Spec = struct {
     grip: f32 = 0.5,
     glow: bool = false,
     streak: bool = false,
+    // a line: a run of dots back along its motion, `trail` ticks of it long (never more than
+    // it has flown), at most `line` px; 0 a single shape
+    line: u8 = 0,
+    trail: u8 = 0,
     tumble: bool = false,
     sway: f32 = 0,
     splash: ?Id = null,
@@ -453,6 +458,21 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .life = .{ 8, 8 },
         .gravity = 0,
         .glow = true,
+    },
+    // a big blow's gold ray shot out of its contact (fx_particle.rays): sand shaded orange,
+    // orange at the end, shortening as it slows
+    .ray = .{
+        .steps = &.{
+            look(.sand, .dot),   look(.sand, .dot), look(.sand, .dot), look(.orange, .dot),
+            look(.orange, .dot),
+        },
+        .life = .{ 10, 10 },
+        .gravity = 0,
+        .drag = 0.8,
+        .grip = 1,
+        .glow = true,
+        .line = 16,
+        .trail = 3,
     },
     // red lead paint knocked off the painted span
     .paint = .{

@@ -454,17 +454,18 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
         const speed = if (input.wade) pace * wade_factor else pace;
         self.move_by(.{ way[0] * speed, way[1] * speed }, solid);
     }
-    if (held_key(self, input) and self.mode_ticks < fight_combat.charge_max) return true;
+    const charge = fight_class.by_weapon.getPtrConst(self.fighter()).charge;
+    if (held_key(self, input) and self.mode_ticks < charge.max) return true;
 
     self.niche.run_ticks = 0;
     const held = self.mode_ticks;
     const broke = input.mana < self.charged_price(input);
-    if (broke and held >= fight_combat.charge_full) self.events.no_mana = true;
+    if (broke and held >= charge.full) self.events.no_mana = true;
     // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
     const short: fight_combat.Move = if (self.casts()) self.charge_from else .heavy;
     const into: fight_combat.Move = into: {
-        if (held < fight_combat.charge_min or input.tired or broke) break :into self.charge_from;
-        if (held < fight_combat.charge_full) break :into short;
+        if (held < charge.min or input.tired or broke) break :into self.charge_from;
+        if (held < charge.full) break :into short;
         break :into .charged;
     };
     self.move = into;
@@ -916,11 +917,11 @@ pub fn invulnerable(self: *const Player) bool {
 /// ticks since a blade's held charge came full (let go now, it swings charged); null while it
 /// fills and for a cast's, a form's or an arm's hold
 pub fn charge_full_for(self: *const Player) ?u32 {
-    const blade = fight_class.by_weapon.getPtrConst(self.fighter()).kind == .blade;
-    const blade_charging = self.mode == .attack and self.move == .charge and blade;
+    const about = fight_class.by_weapon.getPtrConst(self.fighter());
+    const blade_charging = self.mode == .attack and self.move == .charge and about.kind == .blade;
     if (!blade_charging) return null;
-    if (self.mode_ticks < fight_combat.charge_full) return null;
-    return self.mode_ticks - fight_combat.charge_full;
+    if (self.mode_ticks < about.charge.full) return null;
+    return self.mode_ticks - about.charge.full;
 }
 
 pub fn swing_phase(self: *const Player) u32 {

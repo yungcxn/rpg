@@ -30,6 +30,8 @@ const pace_base = 224;
 const pace_pick_shift = 2;
 // ground motion is squashed in y like the view
 pub const view_squash = 0.6;
+// what a ring spreads across: the screen's plane (a blow in the air) or the ground
+pub const Plane = enum { screen, ground };
 // a spray's picks are a third either side of what was asked
 const spray_low = 0.67;
 const spray_high = 1.33;
@@ -215,6 +217,39 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
                 const vz = up * self.range(spray_low, spray_high);
                 const ground_vel = [2]f32{ @cos(angle) * along, @sin(angle) * along * view_squash };
                 self.emit(kind, at, z, .{ ground_vel[0], ground_vel[1], vz });
+            }
+        }
+
+        /// `n` at even turns round `at`, `z` up, the first along `turn` (radians, 0 = right, y
+        /// down), each starting `start` px out on its way, every other one at the `short` share
+        /// of `speed` px a tick: across the screen (right and up) or along the ground, squashed
+        /// in y like the view
+        pub fn ring(
+            self: *Self,
+            kind: Id,
+            at: [2]f32,
+            z: f32,
+            n: usize,
+            turn: f32,
+            start: f32,
+            speed: f32,
+            short: f32,
+            plane: Plane,
+        ) void {
+            const turns: f32 = @floatFromInt(n);
+            for (0..n) |k| {
+                const angle = turn + std.math.tau * @as(f32, @floatFromInt(k)) / turns;
+                const along = if (k % 2 == 1) speed * short else speed;
+                const way = [2]f32{ @cos(angle), @sin(angle) };
+                const vel: [3]f32 = switch (plane) {
+                    .screen => .{ way[0] * along, 0, -way[1] * along },
+                    .ground => .{ way[0] * along, way[1] * along * view_squash, 0 },
+                };
+                const out: [3]f32 = switch (plane) {
+                    .screen => .{ way[0] * start, 0, -way[1] * start },
+                    .ground => .{ way[0] * start, way[1] * start * view_squash, 0 },
+                };
+                self.emit(kind, .{ at[0] + out[0], at[1] + out[1] }, @max(0, z + out[2]), vel);
             }
         }
 
@@ -459,6 +494,29 @@ test "a fling lines its drops up fastest first, and they come down the slowest f
         slowest_before = slowest_flying;
     }
     try t.expectEqual(@as(usize, 0), pool.count(.drop));
+}
+
+test "a ring spreads at even turns, every other one short, across the screen or the ground" {
+    const t = std.testing;
+    var pool: TestPool = .{};
+    pool.ring(.mote, .{ 100, 100 }, 8, 8, 0, 0, 4, 0.5, .screen);
+    try t.expectEqual(@as(usize, 8), pool.n);
+    // right, then down right short, down (the screen's plane: z falls), ...
+    try t.expectEqual(@as(i16, 4 * vel_one), pool.vx[0]);
+    try t.expectEqual(@as(i16, 0), pool.vz[0]);
+    try t.expectEqual(@as(i16, -4 * vel_one), pool.vz[2]);
+    try t.expectEqual(@as(i16, 0), pool.vy[2]);
+    const short_x: f32 = @floatFromInt(pool.vx[1]);
+    const short = std.math.hypot(short_x, @as(f32, @floatFromInt(pool.vz[1])));
+    try t.expectApproxEqAbs(2 * vel_one, short, 2);
+    // a start out on the way: the right one begins 6 px right
+    var out: TestPool = .{};
+    out.ring(.mote, .{ 100, 100 }, 8, 4, 0, 6, 4, 1, .screen);
+    try t.expectEqual(@as(f32, 106), out.ground(0)[0]);
+    var ground: TestPool = .{};
+    ground.ring(.mote, .{ 100, 100 }, 0, 4, 0, 0, 4, 1, .ground);
+    try t.expectEqual(@as(i16, 0), ground.vz[1]);
+    try t.expectApproxEqAbs(4 * vel_one * view_squash, @as(f32, @floatFromInt(ground.vy[1])), 2);
 }
 
 test "particles fall, bounce smaller, settle; drops burst into flecks; embers rise" {

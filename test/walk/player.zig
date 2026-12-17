@@ -243,7 +243,8 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         return fail("a press older than the buffer waits", was, input, now);
     if (now.mode == .attack) {
         const spec = now.spec();
-        const limit = if (now.move == .charge) sim.fight_combat.charge_max else spec.total();
+        const charge = sim.fight_class.by_weapon.getPtrConst(now.fighter()).charge;
+        const limit = if (now.move == .charge) charge.max else spec.total();
         if (now.mode_ticks >= limit) return fail("a move past its end", was, input, now);
         if (now.move == .parry and !now.shape().can_parry)
             return fail("a form parries that cannot", was, input, now);

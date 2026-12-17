@@ -51,9 +51,21 @@ pub fn add_loose(
     cam: [2]f32,
     view: [2]f32,
 ) void {
+    var dots: usize = 0;
     for (0..parts.n) |i| {
+        const key = parts.ground(i)[1];
+        if (fx_particle.line(parts, i)) |drawn| {
+            const shown = @min(drawn.len, (fx_particle.line_dots_most - dots) / 2);
+            for (0..shown) |k| for ([_]bool{ true, false }) |shaded| {
+                const dot = fx_particle.line_dot(drawn, k, shaded);
+                const over = key + fx_particle.line_over;
+                if (engine_cull.visible(dot, cam, view)) sorted.add_keyed(dot, over);
+            };
+            dots += 2 * shown;
+            continue;
+        }
         const sprite = fx_particle.sprite(parts, i);
-        if (engine_cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, parts.ground(i)[1]);
+        if (engine_cull.visible(sprite, cam, view)) sorted.add_keyed(sprite, key);
     }
 
     for (carry.drops.items) |dropped| if (dropped.alive) {

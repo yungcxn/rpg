@@ -126,6 +126,15 @@ statuses (the user 2026-12-07, q and a; none built yet):
     scrolls, rooted until the glove's contact, the follow through runs on while the player acts;
     with no mob in reach a key does nothing and spends no mana; walking out of the ring mid count
     releases the stomp at once by the count reached; the cut in freezes the world (no hit lands).
+  - after the in game page (the user 2026-12-17, q and a): the count takes 0.6 s a count (0.6,
+    1.2, 1.8 s after round 2; a class may set its own charge times); the banner sits in the
+    screen's middle and the hand's whole fall shows; the double clap pushes nowhere (palms from
+    both sides); gold rays burst from the contact as particles the glove uses (they vanish in the
+    impact frame like all else; others opt in when judged); a
+    magic weapon is a scroll by kind but its hud sign and bag icon may be its own (the glove's a
+    glove).
+  - round 2 (the user 2026-12-17): after the banner the world plays on: a little cloud over
+    the mob, the hand forms in it and falls onto it, then the hit.
 - fire and thunder scrolls (the user 2026-12-09, q and a): burst becomes the fire scroll, spark
   becomes the thunder scroll (lights: a forked bolt that jumps on to the nearest charged mob; the
   held heavy marks a spot ahead and lightning strikes it after a beat, wider in rain or storm).

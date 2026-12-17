@@ -385,6 +385,8 @@ pub const Class = struct {
     momentum: bool = false,
     // a heavy class's own roll; null rolls as the form does
     roll: ?Roll = null,
+    // its hold's times (the glove's count runs longer)
+    charge: Charge = .{},
 
     // a light past the class's chain is never reached
     pub fn uses(self: Class, move: Move) bool {
@@ -399,7 +401,7 @@ pub const Class = struct {
         var out = built;
         for (lights) |move| out.moves.getPtr(move).charges = false;
         const heavy = out.moves.getPtr(.heavy);
-        if (heavy.windup >= charge_full) @compileError("a heavy that charges past its start");
+        if (heavy.windup >= built.charge.full) @compileError("a heavy that charges past its start");
         heavy.charges = true;
         return out;
     }
@@ -550,6 +552,13 @@ pub const buffer_ticks = 10;
 pub const charge_min = 12;
 pub const charge_full = 45;
 pub const charge_max = 150;
+
+/// a class's hold in ticks: charging from `min`, full at `full`, gone off by itself at `max`
+pub const Charge = struct {
+    min: u32 = charge_min,
+    full: u32 = charge_full,
+    max: u32 = charge_max,
+};
 // a light attack this soon after a roll is a roll attack; after this much running, a
 // sprint attack
 pub const roll_attack_grace = 6;

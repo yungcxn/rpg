@@ -153,7 +153,7 @@ test "glove: the combo, the flight home and the stomp never jump past the slam's
         moved(&game, &last, &most);
     }
     // the count: risen over the head, then the stomp sent from there
-    const counted = fight_class.spec(.glove, .heavy).windup + fight_combat.charge_full - 6;
+    const counted = fight_class.spec(.glove, .heavy).windup + fight_weapon_glove.charge.full - 6;
     for (0..counted) |_| {
         game.step(test_util.press(.heavy));
         moved(&game, &last, &most);
@@ -189,8 +189,15 @@ test "glove: a full stack takes no more, waits out its pin, then the double clap
     try t.expect(waited + contact + 10 >= Glove.clap_wait - 1);
     try t.expect(waited + contact <= Glove.clap_wait);
     try t.expectEqual(struck, game.mobs.hp[0]);
-    run(&game, Glove.clap_contact);
+    run(&game, Glove.clap_contact - 1);
+    const before_clap = game.mobs.pos[0];
+    // palms from both sides: squeezed where it stands, pushed nowhere
+    run(&game, 1);
+    // its contact shoots gold rays out of the mob
+    try t.expect(game.parts.count(.ray) > 0);
+    run(&game, 8);
     try t.expect(game.mobs.hp[0] < struck);
+    try t.expectEqual(before_clap, game.mobs.pos[0]);
 }
 
 // the heavy key held `held` ticks (the mob taken out of the ring at tick `leave` when given), then
@@ -219,8 +226,8 @@ test "glove: the count rises over the head, one finger up at count 1" {
 
 test "glove: walking out of the ring mid count lets the stomp go by the count reached" {
     var game = glove_at(40);
-    const windup = fight_class.spec(.glove, .heavy).windup;
-    hold_heavy(&game, windup + fight_combat.charge_full, windup + fight_combat.charge_min + 18);
+    const left = fight_weapon_glove.count_starts[1] + 4;
+    hold_heavy(&game, left + 4, left);
     try t.expectEqual(fight_combat.Move.heavy, game.player.move);
     try t.expect(game.runs.glove.act == .stomp);
     try t.expectEqual(2, game.runs.glove.count);
@@ -230,7 +237,7 @@ test "glove: walking out of the ring mid count lets the stomp go by the count re
 test "glove: a tapped heavy stomps at count 0, never at an earlier hold's count" {
     var game = glove_at(40);
     const windup = fight_class.spec(.glove, .heavy).windup;
-    hold_heavy(&game, fight_combat.charge_full - 6, null);
+    hold_heavy(&game, fight_weapon_glove.charge.full - 6, null);
     try t.expectEqual(2, game.runs.glove.count);
     run(&game, 90);
     hold_heavy(&game, 1, null);
@@ -239,10 +246,10 @@ test "glove: a tapped heavy stomps at count 0, never at an earlier hold's count"
     try t.expectEqual(0, game.runs.glove.count);
 }
 
-test "glove: the full count freezes the world for the cut in; the stomp lands as it ends" {
+test "glove: the full count freezes the world for the cut in, then the hand forms and lands" {
     var game = glove_at(40);
     const windup = fight_class.spec(.glove, .heavy).windup;
-    hold_heavy(&game, windup + fight_combat.charge_full + 4, null);
+    hold_heavy(&game, windup + fight_weapon_glove.charge.full + 4, null);
     try t.expectEqual(fight_combat.Move.charged, game.player.move);
     try t.expect(game.runs.glove.cut_in);
     try t.expectEqual(Glove.cut_in_ticks - 1, game.juice.hit_stop);
@@ -252,8 +259,13 @@ test "glove: the full count freezes the world for the cut in; the stomp lands as
         game.step(.empty);
     }
     try t.expectEqual(hp, game.mobs.hp[0]);
+    // the world runs on: a cloud over the mob, the hand forms in it and falls
     game.step(.empty);
     try t.expect(!game.runs.glove.cut_in);
+    try t.expectEqual(glove_path.Phase.form, place_of(&game).phase);
+    run(&game, fight_weapon_glove.stomp_contact - 2);
+    try t.expectEqual(hp, game.mobs.hp[0]);
+    game.step(.empty);
     try t.expect(game.mobs.hp[0] < hp);
     try t.expectEqual(1, claps_of(&game));
 }

@@ -154,6 +154,82 @@ fn drop_cell(pool: *const Pool, i: usize) u32 {
     return @bitCast(cell);
 }
 
+/// a line kind drawn: whole px dots from the head back along its motion on screen, each with
+/// its shade beside it on the side away from the light (`side`)
+pub const Line = struct {
+    head: [2]f32,
+    back: [2]f32,
+    side: [2]f32,
+    len: u8,
+    cell: u32,
+    shade: u32,
+};
+// the dots every line on screen may draw a frame, shades counted (two full ray rings and change)
+pub const line_dots_most = 768;
+// a line draws over what stands round its spot (a ray over the body it bursts from)
+pub const line_over = 32;
+// a ray ring's every other line: this share of the long ones' speed
+const ray_short = 0.6;
+
+/// a big blow's gold rays round its contact, `z` up: `n` lines starting `start` px out (whole
+/// through the blow's freeze), shot on across the screen (a blow in the air) or along the
+/// ground (a slam), `speed` px a tick
+pub fn rays(
+    pool: *Pool,
+    at: [2]f32,
+    z: f32,
+    n: usize,
+    start: f32,
+    speed: f32,
+    plane: engine_particle.Plane,
+) void {
+    pool.ring(.ray, at, z, n, 0, start, speed, ray_short, plane);
+}
+
+/// particle i as a line, null for a kind that draws one shape
+pub fn line(pool: *const Pool, i: usize) ?Line {
+    const spec = particle_kind.specs.get(pool.kind[i]);
+    if (spec.line == 0) return null;
+    const ground_xy = pool.ground(i);
+    const head = [2]f32{ @floor(ground_xy[0]), @floor(ground_xy[1] - pool.height(i)) };
+    const one: f32 = engine_particle.vel_one;
+    const across = @as(f32, @floatFromInt(pool.vx[i])) / one;
+    const down = @as(f32, @floatFromInt(@as(i32, pool.vy[i]) - pool.vz[i])) / one;
+    const speed = std.math.hypot(across, down);
+    const at = @as(usize, pool.age[i]) * spec.steps.len / pool.life[i];
+    const color = spec.steps[@min(at, spec.steps.len - 1)].color;
+    const cell = shape_cell(.dot, color, spec.glow);
+    const shade = shape_cell(.dot, palette.ramps[@backingInt(color)].down, spec.glow);
+    const trail: f32 = @floatFromInt(spec.trail);
+    const long = @min(@as(f32, @floatFromInt(spec.line)), @max(1, @round(speed * trail)));
+    const back = if (speed == 0) [2]f32{ 0, 0 } else [2]f32{ -across / speed, -down / speed };
+    // its shade's side: the perpendicular toward the screen's bottom (right when level), the light
+    // comes from up left; straight down when it stands still
+    const turned = [2]f32{ -back[1], back[0] };
+    const toward_bottom = turned[1] > 0 or (turned[1] == 0 and turned[0] > 0);
+    const beside = if (toward_bottom) turned else [2]f32{ -turned[0], -turned[1] };
+    const side = if (speed == 0) [2]f32{ 0, 1 } else beside;
+    return .{
+        .head = head,
+        .back = back,
+        .side = side,
+        .len = @intFromFloat(long),
+        .cell = cell,
+        .shade = shade,
+    };
+}
+
+/// dot k of a line (0 the head), or its shade beside it, its origin pixel on the spot
+pub fn line_dot(drawn: Line, k: usize, shaded: bool) engine_shader_layout.Sprite {
+    const along: f32 = @floatFromInt(k);
+    const off: f32 = if (shaded) 1 else 0;
+    const x = @round(drawn.head[0] + drawn.back[0] * along + drawn.side[0] * off);
+    const y = @round(drawn.head[1] + drawn.back[1] * along + drawn.side[1] * off);
+    const cell = if (shaded) drawn.shade else drawn.cell;
+    const dot = engine_sheet_cell.sprite(x - origin[0], y - origin[1], cell, 1, 1);
+    return engine_sheet_cell.flat(dot);
+}
+
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
 // the pick holds the weapon, its look and the facing
@@ -246,6 +322,30 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     const last: engine_shader_layout.Cell = @bitCast(sprite(&lying, 0).cell);
     try t.expectEqual(@as(u8, @backingInt(palette.Color.lime)), first.tx % 16);
     try t.expectEqual(@as(u8, @backingInt(palette.Color.green)), last.tx % 16);
+}
+
+test "a ray draws as a line back along its motion, shaded below; it shortens as it slows" {
+    const t = std.testing;
+    var pool: Pool = .{};
+    rays(&pool, .{ 100, 100 }, 10, 4, 6, 4, .screen);
+    // the first ray starts 6 px out, right
+    try t.expectEqual(@as(f32, 106), line(&pool, 0).?.head[0]);
+    var lengths: [10]u8 = undefined;
+    for (&lengths) |*length| {
+        const right = line(&pool, 0).?;
+        // flying right: its line trails left, level, its shade a px below
+        try t.expectEqual(@as(f32, -1), right.back[0]);
+        try t.expectEqual(@as(f32, 0), right.back[1]);
+        try t.expectEqual(@as(f32, 1), right.side[1]);
+        length.* = right.len;
+        _ = pool.step();
+    }
+    try t.expect(lengths[9] < lengths[0]);
+    const most = particle_kind.specs.get(.ray).line;
+    for (lengths) |length| try t.expect(length >= 1 and length <= most);
+    var dust: Pool = .{};
+    dust.emit(.dust, .{ 10, 10 }, 0, .{ 1, 0, 0 });
+    try t.expectEqual(@as(?Line, null), line(&dust, 0));
 }
 
 test "a particle draws as its shape's cell, on whole px, origin pixel on its spot" {

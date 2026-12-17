@@ -22,8 +22,8 @@
       "id": "hands-scroll",
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
-      "state": "review",
-      "at": "2026-12-17 01:04",
+      "state": "ready",
+      "at": "2026-12-17 02:00",
       "after": [],
       "notes": [
         "the user 2026-12-10: the hand is a white glove; own shape and moves, no known glove",
@@ -200,13 +200,79 @@
         {
           "id": "glove-art-page",
           "title": "page: the glove in game (combo, heavy, count 2, full count) beside the round 11 mock",
-          "state": "review",
+          "state": "done",
           "notes": [
             "ctl clips on a staggered crab; the user judges the port (5 steps, left mock)",
             "clips: agent/scratch/glove/page (gen.py, crop.py, page.py)",
             "known: the impact frame is the game-wide ink and snow one, no gold rays"
-          ],
-          "page": "2026-12-17-glove-in-game"
+          ]
+        },
+        {
+          "id": "glove-clap-still",
+          "title": "the double clap pushes nowhere (Mobs.hit_by: a blow from the middle has no way)",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-17: the knockback after the clap makes no sense physically"
+          ]
+        },
+        {
+          "id": "glove-charge-long",
+          "title": "the count a second a count: a class charge (min, full, max), the glove 60/180/300",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-17 (q and a): 1 / 2 / 3 s"
+          ]
+        },
+        {
+          "id": "glove-rays",
+          "title": "gold rays round the contact in impact frames: an fx option the glove uses",
+          "state": "done",
+          "notes": [
+            "the mock: 8 rays, sand, round the contact, while the impact frame shows",
+            "the user 2026-12-17: glove now, other weapons opt in when judged"
+          ]
+        },
+        {
+          "id": "glove-cutin-long",
+          "title": "the cut in: the banner in the middle, the whole fall shown and longer, streaks",
+          "state": "done",
+          "notes": [
+            "round 10 verdict never built: lengthen the fall and the stay",
+            "the page mock showed long streaks only by my padding; build them for real"
+          ]
+        },
+        {
+          "id": "glove-icon",
+          "title": "the hud sign (turning) and the bag icon a glove, not a roll",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-17: magic weapons are scrolls but may show their own icon"
+          ]
+        },
+        {
+          "id": "glove-art-page-2",
+          "title": "page round 2: clap, rays, the cut in, the long count, the icons in game",
+          "state": "done",
+          "notes": [
+            "rays: particle kind ray (line particles, Pool.ring), gold, shaded, start out",
+            "clips: agent/scratch/glove/page (gen.py, page.py); mock left"
+          ]
+        },
+        {
+          "id": "glove-round-3",
+          "title": "round 2 answers: icon thumb, count 0.6/1.2/1.8 s, the forming cloud after the banner",
+          "state": "done",
+          "notes": [
+            "the full count plays the world stomp after the cut in: phase form, then drop"
+          ]
+        },
+        {
+          "id": "glove-art-page-3",
+          "title": "page round 3: the forming cloud, the shorter count, the icon",
+          "state": "done",
+          "notes": [
+            "clips: agent/scratch/glove/page"
+          ]
         },
         {
           "id": "glove-sounds",

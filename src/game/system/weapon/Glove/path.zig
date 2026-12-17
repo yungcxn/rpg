@@ -52,6 +52,8 @@ pub const Phase = enum {
     gone,
     // the full count's stomp waits out the cut in unseen
     hidden,
+    // then a little cloud puffs up over the mob and the hand forms in it as it parts
+    form,
     count,
 };
 
@@ -132,6 +134,8 @@ const rise_height = [4]f32{ 42, 45, 48, 48 };
 const drop_height = [4]f32{ 28, 30, 32, 32 };
 const drop_low = 12;
 const rise_ticks = 16;
+// the full count's hand forms this high over the mob after the cut in (the big hand on screen)
+const form_height = 40;
 const landed_ticks = 4;
 const lift_ticks = 12;
 const puff_ticks = 6;
@@ -350,6 +354,10 @@ fn stomp(state: State, body: Body) Place {
     if (state.cut_in) return .{ .at = over, .look = look, .phase = .hidden };
     const t = state.ticks;
     const contact = fight_weapon_glove.stomp_contact;
+    const full = n == 3;
+    if (full and t < rise_ticks) {
+        return .{ .at = over + Spot{ 0, 0, form_height }, .look = look, .phase = .form, .into = t };
+    }
     if (t < rise_ticks) {
         const e = ease(share(t, rise_ticks));
         const risen = over + Spot{ 0, 0, rise_height[n] };
@@ -363,7 +371,6 @@ fn stomp(state: State, body: Body) Place {
         return .{ .at = over + Spot{ 0, 0, height }, .look = look, .frame = 1, .phase = .drop };
     }
     const after = t - contact;
-    const full = n == 3;
     if (after < landed_ticks) {
         const first = after < landed_ticks / 2;
         const height: f32 = if (first) (if (full) 6 else 4) else 8;

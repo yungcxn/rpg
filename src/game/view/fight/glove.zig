@@ -32,29 +32,39 @@ const print_blink_ticks = 52;
 const puff_frame_ticks = 2;
 const stomp_puff_first = [4]u8{ 2, 1, 0, 0 };
 const stomp_puff_up = [4]f32{ 26, 30, 34, 40 };
+// the full count's forming cloud: it grows from its smallest frame to its biggest a frame each
+// `puff_frame_ticks`, the hand shows from its peak on, then it parts; its middle this far over
+// the hand's palm
+const form_hand_ticks = (art_glove.puff.frames - 1) * puff_frame_ticks;
+const form_cloud_up = 18;
 // the glove, the double claps' two gloves, two puffs and a star each, a star and a puff, the
 // smears' and rays' dots (zap's line caps them)
 pub const max_sprites = 1 + 5 * entity_mob.max + 2 + zap.most_dots;
 pub const max_ground = ring_dots_most + 1;
-// the full count's cut in (mock10.py banner_post, two ticks a mockup frame): the band's height
-// a frame, low on the screen; the hand falls from above the screen over seven frames (faster
-// each), lands on frame 11 (held 4 more) and stays to frame 23, rays round it to frame 16
-const band_px = [_]u8{ 14, 36 } ++ @as([22]u8, @splat(60)) ++ [_]u8{ 36, 14 };
-const band_low = 4;
-const fall_first = 4;
-const fall_frames = 7;
+// the full count's cut in (mock10.py banner_post, two ticks a mockup frame; lengthened and
+// centred after the in game page, the user 2026-12-17): the band's height a frame, in the
+// screen's middle; the hand falls from the screen's top edge over ten frames (faster each),
+// lands on frame 12 (held 4 more) and stays to frame 30, rays round it to frame 18
+const band_px = [_]u8{ 14, 36 } ++ @as([29]u8, @splat(60)) ++ [_]u8{ 36, 14 };
+const fall_first = 2;
+const fall_frames = 10;
 const landed_first = fall_first + fall_frames;
-const landed_last = 23;
+const landed_last = 30;
 const landing_held = 4;
-const rays_last = 16;
-// px the hand's bottom starts above the screen, the floor line's px in from its sides
-const fall_above = 24;
+const rays_last = landed_first + 6;
+// the streaks trail the hand up to the screen's top: a cell's lines are this long, and end
+// this far above the hand's ink
+const streak_px = 22;
+const streak_gap = 3;
+// the floor line's px in from the band's sides
 const floor_inset = 4;
 comptime {
     std.debug.assert(2 * (band_px.len + landing_held) == SystemWeaponGlove.cut_in_ticks);
 }
-// the band's rows (top, bottom, three between, the floor's line), the streaks, hand and rays
-pub const cut_in_most = 6 * (engine_shader_layout.max_view[0] / tile_px + 1) + 3;
+// the band's rows (top, bottom, three between, the floor's line), the hand, its rays and the
+// streak cells up the screen
+pub const cut_in_most = 6 * (engine_shader_layout.max_view[0] / tile_px + 1) + 2 +
+    engine_shader_layout.max_view[1] / streak_px + 1;
 
 pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const glove = &seen.runs.glove;
@@ -76,7 +86,9 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const place = glove.place(around);
     const body = SystemWeaponGlove.body_of(seen.mobs, seen.player, glove.target);
     add_effects(sorted, place, body, glove.count, &dots);
-    if (place.phase != .gone and place.phase != .hidden) add_glove(sorted, seen, place);
+    const forming = place.phase == .form and place.into < form_hand_ticks;
+    const unseen = place.phase == .gone or place.phase == .hidden or forming;
+    if (!unseen) add_glove(sorted, seen, place);
 }
 
 pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
@@ -94,7 +106,7 @@ pub fn add_cut_in(
     if (!glove.cut_in) return 0;
     const frame = cut_in_frame((SystemWeaponGlove.cut_in_ticks - 1) -| hit_stop);
     const band: f32 = @floatFromInt(band_px[frame]);
-    const top = view[1] - band_low - band;
+    const top = @round((view[1] - band) / 2);
     const bottom = top + band;
     const floor = bottom - 2;
     const middle = @floor(view[0] / 2);
@@ -114,17 +126,20 @@ pub fn add_cut_in(
     n += engine_sheet_cell.hud_row(out[n..], 0, bottom_y, width, art_glove.band.bottom.cell(0));
     if (frame < fall_first or frame > landed_last) return n;
 
-    // the hand's bottom edge: from above the screen, faster each frame, onto the floor
+    // the hand's bottom edge: from the screen's top edge, faster each frame, onto the floor
     const landed = frame >= landed_first;
     const fallen: f32 = @floatFromInt(frame - fall_first + 1);
     const eased = fallen * fallen / (fall_frames * fall_frames);
-    const edge = if (landed) floor + 1 else @round(-fall_above + (floor + fall_above) * eased);
+    const edge = if (landed) floor + 1 else @round(floor * eased);
     const hand_x = middle - @as(f32, @floatFromInt(@as(u32, art_glove.banner.w) * tile_px / 2));
     const hand_y = edge - (art_glove.banner_ink_bottom + 1);
     if (!landed) {
-        const streaks_y = hand_y + art_glove.banner_ink_top - fall_above;
-        out[n] = on_screen(art_glove.streaks, hand_x, streaks_y);
-        n += 1;
+        // the streaks' cells end above the hand's ink and climb past the screen's top
+        var streak_end = hand_y + art_glove.banner_ink_top - streak_gap;
+        while (streak_end > 0) : (streak_end -= streak_px) {
+            out[n] = on_screen(art_glove.streaks, hand_x, streak_end - streak_px);
+            n += 1;
+        }
     }
     out[n] = on_screen(art_glove.banner, hand_x, hand_y);
     n += 1;
@@ -267,6 +282,15 @@ fn add_effects(
                 zap.line(sorted, from, to, fx_particle.shape_cell(.dot, color, false), key, dots);
             }
         },
+        .form => {
+            // grows to its peak, then parts round the formed hand
+            const last = art_glove.puff.frames - 1;
+            const step: u32 = place.into / puff_frame_ticks;
+            const frame = if (step <= last) last - step else step - last;
+            if (frame > last) return;
+            const at = [2]f32{ palm[0], palm[1] - form_cloud_up };
+            sorted.add_keyed(centred(art_glove.puff, frame, at, false), key);
+        },
         .hover, .fly, .turn, .cock, .through, .follow, .load, .flicked, .rise, .drop, .lift => {},
         .hidden => {},
     }
@@ -318,28 +342,36 @@ fn add_print(sorted: *EngineSorted, print: SystemWeaponGlove.Print) void {
     sorted.add_ground(if (faded) engine_sheet_cell.tinted(sprite, green) else sprite);
 }
 
-test "glove cut in: fits its budget each tick; the hand falls from above the screen to the floor" {
+test "glove cut in: fits its budget each tick; the hand enters at the top, lands mid screen" {
     const glove: SystemWeaponGlove = .{ .cut_in = true };
     const widest = [2]f32{
         @floatFromInt(engine_shader_layout.max_view[0]),
         @floatFromInt(engine_shader_layout.max_view[1]),
     };
     const hand_cell = art_glove.banner.cell(0);
+    const streak_cell = art_glove.streaks.cell(0);
+    const floor = @round((widest[1] - 60) / 2) + 60 - 2;
     var buf: [cut_in_most]engine_shader_layout.Sprite = undefined;
-    var falls: u32 = 0;
+    var enters: u32 = 0;
     var lands: u32 = 0;
     var hit_stop: u8 = 0;
     while (hit_stop < SystemWeaponGlove.cut_in_ticks) : (hit_stop += 1) {
         const n = add_cut_in(&buf, &glove, hit_stop, widest);
-        const drawn = for (buf[0..n]) |sprite| {
-            if (sprite.cell == hand_cell) break sprite;
-        } else continue;
+        var falling: ?engine_shader_layout.Sprite = null;
+        var streak_top: f32 = widest[1];
+        for (buf[0..n]) |sprite| {
+            if (sprite.cell == hand_cell) falling = sprite;
+            if (sprite.cell == streak_cell) streak_top = @min(streak_top, sprite.y);
+        }
+        const drawn = falling orelse continue;
         const ink_bottom = drawn.y + art_glove.banner_ink_bottom;
-        const floor = widest[1] - band_low - 2;
         const first = cut_in_frame((SystemWeaponGlove.cut_in_ticks - 1) - hit_stop) == fall_first;
-        if (first) falls += @intFromBool(ink_bottom < 0);
+        if (first) enters += @intFromBool(ink_bottom >= 0 and ink_bottom < tile_px);
         lands += @intFromBool(ink_bottom == floor);
+        // streaks run from above the hand's ink past the screen's top
+        const ink_top = drawn.y + art_glove.banner_ink_top;
+        if (ink_bottom < floor and ink_top > streak_gap) try std.testing.expect(streak_top <= 0);
     }
-    try std.testing.expectEqual(2, falls);
+    try std.testing.expectEqual(2, enters);
     try std.testing.expectEqual(2 * (landed_last - landed_first + 1 + landing_held), lands);
 }
