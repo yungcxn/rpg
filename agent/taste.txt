@@ -905,3 +905,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   nice, combine all of them in the review" (built as one sound: ratchet clack, blip, bell ring)
 2026-12-17 page combo-sounds round 2 (d: all three as one): "nice review done" (taken as d for
   the step and the cadence)
+2026-12-17 page status-icons (poison: dark drop, purple drop, vial; slow: hourglass, clock,
+  hourglass turning over): "purple drop, hourglass" (taken as the running hourglass, not the turn)

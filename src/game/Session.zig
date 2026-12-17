@@ -49,6 +49,8 @@ headless: bool,
 write: engine_dev_golden.Write,
 last: f64,
 pending: f64 = 0,
+// the last step left the game's clock where it was (a hit stop, a menu, the rewind)
+clock_held: bool = false,
 debug_key_was: bool = false,
 dump_keys_was: [2]bool = .{ false, false },
 frame_time: engine_pace.FrameTime = .{},
@@ -251,7 +253,9 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
         const remote_actions = if (build_options.dev) self.remote.actions() else no_actions;
         const actions = keys.unionWith(pads).unionWith(remote_actions);
         if (build_options.dev) if (self.recording) |*recording| recording.tick(actions);
+        const tick_was = self.game.tick;
         self.game.step(actions);
+        self.clock_held = self.game.tick == tick_was;
         self.game.hear(host.audio);
         sim.system_lap.lap(.ambience);
         if (build_options.dev and self.remote.ticked()) if (dev_ctl(host)) |ctl| {
@@ -265,11 +269,9 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
         };
     }
 
-    self.look.draw_t = if (self.remote.paused)
-        1
-    else
-        @floatCast(self.pending / engine_pace.tick_seconds);
-    self.look.world_t = if (self.game.worn.rewind.holding()) 0 else self.look.draw_t;
+    const ticks_pending: f32 = @floatCast(self.pending / engine_pace.tick_seconds);
+    const t: f32 = if (self.remote.paused) 1 else ticks_pending;
+    self.look.blend(t, self.clock_held, self.game.worn.rewind.beat() == .trace);
     if (self.frame_last) |previous| self.frame_time.follow(@floatCast((now - previous) * 1000));
     self.frame_last = now;
     const frame_ms = self.frame_time.ms orelse 0;

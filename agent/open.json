@@ -22,8 +22,8 @@
       "id": "enemy-hud",
       "title": "enemy hud overhaul: circles, stacks, hit numbers, combo sounds",
       "topic": "enemy-hud",
-      "state": "idea",
-      "at": "2026-12-07 00:00",
+      "state": "ready",
+      "at": "2026-12-17 18:40",
       "after": [],
       "notes": [],
       "est": 55,
@@ -51,9 +51,21 @@
         {
           "id": "status-icon-family",
           "title": "status icons as one family: the poison drop melts into lime grass, slow is a plain orb",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "seen 2026-12-17 on the enemy-hud captures; annoying, clap, stun pips are accepted"
+            "seen 2026-12-17 on the enemy-hud captures; annoying, clap, stun pips are accepted",
+            "page: poison B dark drop C purple D vial; slow B hourglass C clock D turning",
+            "grids agent/scratch/icons/grids.py; animated picks need cell_of frames (like stun)"
+          ]
+        },
+        {
+          "id": "status-icon-build",
+          "title": "status icons: the purple drop and the running hourglass on the sheet, animated",
+          "state": "ready",
+          "notes": [
+            "grids poison_b, slow_a in agent/scratch/icons/grids.py; 4 frames each, one ink box",
+            "cell_of animates them by tick like cells.stun (tmp ticks: slow 20, poison 12)",
+            "tests (cell_of frames), goldens with statuses re-blessed after a look"
           ]
         },
         {
@@ -65,11 +77,9 @@
         {
           "id": "flat-order-keyed",
           "title": "keyed flat sprites (particles, poise bars, nova ring) break flat-first",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
-            "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
-            "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
+            "flat is a light class, the list sets order (ground, keyed, weather): comment, test fixed"
           ]
         },
         {
@@ -146,11 +156,9 @@
         {
           "id": "hit-stop-world-blend",
           "title": "hit stop: rain, leaves, fireflies, the player's blend still move",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "lane card-rewind: rain, leaves, fireflies draw at tick + draw_t, the player by draw_t",
-            "in a hit stop the tick holds: each frozen tick replays the same blend (a jitter)",
-            "View.world_t holds only for Homesick's rewind (main.zig); the hit stop could too"
+            "View.blend: a still clock holds world_t and draw_t at 1, the rewind's trace keeps draw_t"
           ]
         }
       ]

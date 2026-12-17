@@ -72,8 +72,8 @@ pub const Size = packed struct(u32) {
     w: u6 = 1,
     h: u6 = 1,
     screen: bool = false,
-    // lies flat on the ground (grass, flowers): drawn before standing sprites by the game,
-    // lit like the ground, throws only a short shadow
+    // lies flat on the ground (grass, flowers, particles): lit like the ground, throws only a
+    // short shadow; its place in the draw order is the game's (Sorted: ground or keyed)
     flat: bool = false,
     // a terrain block (`Block` in `cell`, footprint top left at x, y): never drawn, throws
     // its sun shadow

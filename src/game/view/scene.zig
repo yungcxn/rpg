@@ -309,7 +309,9 @@ test "camera clamps and centers" {
     try t.expectEqual((map_w - 4000) / 2, overworld.camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
 }
 
-fn expect_flat_first(
+// a calm scene has no flat sprite drawn after the ground part (particles, rain, leaves): one
+// there is ground drawn out of order
+fn expect_ground_first(
     list: []const engine_shader_layout.Sprite,
 ) !struct { flats: usize, world_part: usize } {
     var world_part: usize = 0;
@@ -332,7 +334,7 @@ test "sprites: flat ground first, standing back to front, the hud last" {
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
-    const order = try expect_flat_first(list);
+    const order = try expect_ground_first(list);
     const flats, const world_part = .{ order.flats, order.world_part };
     const hearts = game.skilltree.max_health / fight_hp.heart;
     const hud_count = hearts + 6 * ui_hud.bar_pieces(game.skilltree.vessel) + 4 +
@@ -353,7 +355,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const list = sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
-    const flats = (try expect_flat_first(list)).flats;
+    const flats = (try expect_ground_first(list)).flats;
     const wire: engine_shader_layout.Cell = @bitCast(fx_particle.shape_cell(.dot, .snow, false));
     var wire_dots: usize = 0;
     for (list[0..flats]) |sprite| {

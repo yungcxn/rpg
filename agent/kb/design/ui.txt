@@ -55,6 +55,9 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   a fresh crack flashes it, the snap splits it. Stacks (round 2): a pile per status above the
   plate, each stack 3 px over the last, the newest whole on top, landing with a 2 px drop; the
   piles centred side by side, 1 px apart.
+- status icons as one family (the user 2026-12-17, page status-icons): each a sign, ink outlined,
+  never a plain blob or a hue the grass shares; poison a purple teardrop, pink light, a lime
+  bubble rising and popping; slow a blue capped hourglass, its snow sand running down.
 - hit numbers (the user 2026-12-17, q and a, page hit-numbers): every hp a mob loses pops a
   number (blows, knock ins, burn, poison, zaps, thorns); coloured by source (blows snow, status
   ticks their tint's colour), a big one gold; only the damage amount scales a number (its size
