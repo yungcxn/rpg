@@ -30,6 +30,7 @@ const Motions = struct {
     hamstring: ?recipe.Id = null,
     shiv_rise: ?recipe.Id = null,
     shove_stab: ?recipe.Id = null,
+    slip: ?recipe.Id = null,
     shears_snap: ?recipe.Id = null,
     shears_shear: ?recipe.Id = null,
     shears_run: ?recipe.Id = null,

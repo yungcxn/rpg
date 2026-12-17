@@ -448,3 +448,19 @@ test "the glove's sounds: the blows by the plain hit, a ladder up the stomps, th
         .{ .sound = .glove_no, .like = .swing, .over = -7.9 },
     });
 }
+
+// Dreck's round 2: the new swings by the shiv, the blows on the mob by the stab landing, the
+// full gunk over a take
+test "Dreck's slip, shank, clinch, hamstring, rise and shove sit by the shiv and its hit" {
+    try pinned(&.{
+        .{ .sound = .dreck_slip, .like = .dreck_shiv, .over = 2 },
+        .{ .sound = .dreck_shank, .like = .dreck_shiv, .over = 2.4 },
+        .{ .sound = .dreck_clinch, .like = .dreck_shiv, .over = 2.2 },
+        .{ .sound = .dreck_hamstring, .like = .dreck_shiv, .over = 1 },
+        .{ .sound = .dreck_rise, .like = .dreck_shiv, .over = 2.2 },
+        .{ .sound = .dreck_shove, .like = .dreck_shiv, .over = 1.8 },
+        .{ .sound = .dreck_grab, .like = .dreck_hit, .over = -3 },
+        .{ .sound = .dreck_snap, .like = .dreck_hit, .over = -2 },
+        .{ .sound = .gunk_full, .like = .gunk_take, .over = 4 },
+    });
+}

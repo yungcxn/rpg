@@ -26,6 +26,7 @@ pub const cells = struct {
     pub const charge = engine_sheet_cell.at(25, 48);
     pub const stun = engine_sheet_cell.at(33, 48);
     pub const clap = engine_sheet_cell.at(34, 48);
+    pub const hamstrung = engine_sheet_cell.at(20, 49);
 };
 
 // the first pip sits a fatigue gap right of the three fatigue pips, each next one a pip on
@@ -42,10 +43,9 @@ fn cell_of(kind: fight_status.Kind) ?u32 {
         .charge => cells.charge,
         .stun => cells.stun,
         .clap => cells.clap,
+        .hamstrung => cells.hamstrung,
         // the player's own: the balm shimmer shows it
         .mend => null,
-        // shortcut: no pip drawn yet, dreck-depth's dreck-marks draws it
-        .hamstrung => null,
     };
 }
 
@@ -79,19 +79,40 @@ pub fn tint(statuses: *const EntityStatus, tick: u32, i: usize) palette.Tint {
     return shown[tick / tint_ticks % tints];
 }
 
+/// the sprite in its statuses' tint, snow while `flashed` (a Dreck fill gunked it full)
 pub fn tinted(
     statuses: *const EntityStatus,
     tick: u32,
     i: usize,
+    flashed: bool,
     sprite: engine_shader_layout.Sprite,
 ) engine_shader_layout.Sprite {
-    const mob_tint = tint(statuses, tick, i);
+    const mob_tint: palette.Tint = if (flashed) .flash else tint(statuses, tick, i);
     if (mob_tint == .none) return sprite;
     var out = sprite;
     var cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
     cell.tint = @backingInt(mob_tint);
     out.cell = @bitCast(cell);
     return out;
+}
+
+// a hamstrung mob limps as it walks or winds up: it sags a px for `limp_sag_ticks` of each
+// `limp_beat`, each mob out of step by `limp_phase` ticks
+const limp_beat = 14;
+const limp_sag_ticks = 4;
+const limp_phase = 5;
+
+/// px mob i sags this tick
+pub fn limp_dy(
+    mob_table: *const EntityMobs,
+    statuses: *const EntityStatus,
+    tick: u32,
+    i: usize,
+) f32 {
+    if (statuses.stacks(EntityStatus.Carrier.mob(i), .hamstrung) == 0) return 0;
+    if (!mob_table.walked[i] and mob_table.state[i] != .windup) return 0;
+    const beat = (tick + @as(u32, @intCast(i)) * limp_phase) % limp_beat;
+    return @floatFromInt(@intFromBool(beat < limp_sag_ticks));
 }
 
 // a burning mob's hp: a thin bar the row under the mob bar's, its end draining smoothly (a
@@ -213,8 +234,9 @@ pub fn add(
     }
 }
 
-test "a pip per stack, slow, annoying and poison, none for the player's mend" {
+test "a pip per stack, slow, annoying, poison and hamstrung, none for the player's mend" {
     const t = std.testing;
+    try t.expectEqual(cells.hamstrung, cell_of(.hamstrung).?);
     try t.expectEqual(cells.slow, cell_of(.slow).?);
     try t.expectEqual(cells.annoying, cell_of(.annoying).?);
     try t.expectEqual(cells.poison, cell_of(.poison).?);
@@ -239,9 +261,36 @@ test "a mob's tint: cold slowed, green poisoned, both in turn, none annoying" {
     }
     try t.expect(seen.eql(.initMany(&.{ .cold, .poison })));
     const cell: engine_shader_layout.Cell = @bitCast(
-        tinted(&game.statuses, game.tick, 0, mob.sprite(&game, 0)).cell,
+        tinted(&game.statuses, game.tick, 0, false, mob.sprite(&game, 0)).cell,
     );
     try t.expect(cell.tint != 0);
+    const flashed: engine_shader_layout.Cell = @bitCast(
+        tinted(&game.statuses, game.tick, 0, true, mob.sprite(&game, 0)).cell,
+    );
+    try t.expectEqual(@backingInt(palette.Tint.flash), flashed.tint);
+}
+
+// ticks of one limp beat mob 0 sags
+fn sagged(game: *const Game) u32 {
+    var ticks: u32 = 0;
+    for (0..limp_beat) |tick| {
+        ticks += @intFromFloat(limp_dy(&game.mobs, &game.statuses, @intCast(tick), 0));
+    }
+    return ticks;
+}
+
+test "a hamstrung mob limps as it walks or winds up, a beat's share of it, standing never" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    game.mobs.walked[0] = true;
+    try t.expectEqual(0, sagged(&game));
+    game.statuses.add(EntityStatus.Carrier.mob(0), .hamstrung, 1, 2);
+    try t.expectEqual(limp_sag_ticks, sagged(&game));
+    game.mobs.walked[0] = false;
+    game.mobs.state[0] = .patrol;
+    try t.expectEqual(0, sagged(&game));
+    game.mobs.state[0] = .windup;
+    try t.expectEqual(limp_sag_ticks, sagged(&game));
 }
 
 test "a burning mob's hp bar: red to its hp, the burning px darker, none unburnt" {

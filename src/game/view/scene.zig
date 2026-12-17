@@ -142,6 +142,8 @@ pub fn sprites(
 
 fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
+        const flashed = game.runs.dreck.flashes(i);
+        const sag = fight_status.limp_dy(&game.mobs, &game.statuses, game.tick, i);
         if (game.mobs.row(i).beam != null) {
             var chunks: [mob_tripod.max_sprites]engine_shader_layout.Sprite = undefined;
             const n_chunks, const beam_key = mob_tripod.beam_sprites(
@@ -149,27 +151,36 @@ fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32)
                 &game.mobs,
                 i,
                 game.tick,
+                sag,
             );
             for (chunks[0..n_chunks]) |chunk| sorted.add_keyed(chunk, beam_key);
             const drawn = mob_tripod.drawn(&game.mobs, game.tick, i);
             if (!engine_cull.casts_in(drawn.legs, cam, view)) continue;
             const key = engine_cull.feet(drawn.legs);
-            sorted.add_keyed(fight_status.tinted(&game.statuses, game.tick, i, drawn.legs), key);
+            sorted.add_keyed(
+                fight_status.tinted(&game.statuses, game.tick, i, flashed, drawn.legs),
+                key,
+            );
             if (drawn.head) |head| {
-                sorted.add_keyed(
-                    fight_status.tinted(&game.statuses, game.tick, i, head),
-                    key + key_bias.tripod_head,
-                );
+                var sagged = fight_status.tinted(&game.statuses, game.tick, i, flashed, head);
+                sagged.y += sag;
+                sorted.add_keyed(sagged, key + key_bias.tripod_head);
             }
-            if (drawn.lens) |lens| sorted.add_keyed(lens, key + key_bias.tripod_lens);
+            if (drawn.lens) |lens| {
+                var sagged = lens;
+                sagged.y += sag;
+                sorted.add_keyed(sagged, key + key_bias.tripod_lens);
+            }
             mob.poise_bar(sorted, &game.mobs, i, key);
             fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
             fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
             continue;
         }
-        const sprite = fight_status.tinted(&game.statuses, game.tick, i, mob.sprite(game, i));
+        const plain = mob.sprite(game, i);
+        var sprite = fight_status.tinted(&game.statuses, game.tick, i, flashed, plain);
         if (!engine_cull.casts_in(sprite, cam, view)) continue;
         const key = engine_cull.feet(sprite);
+        sprite.y += sag;
         sorted.add_keyed(sprite, key);
         mob.poise_bar(sorted, &game.mobs, i, key);
         fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);

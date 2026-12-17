@@ -10,6 +10,7 @@ const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const input_control = @import("../../input/control.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const Dreck = @import("Dreck.zig");
 
 const t = std.testing;
 
@@ -44,6 +45,28 @@ test "dreck: the rip out of the twist fills the gunk to the max, none on the imm
     _ = game.statuses.spend(EntityStatus.Carrier.mob(0), .gunk);
     game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
     try t.expectEqual(0, gunked(&game));
+}
+
+test "dreck: a fill to the max flashes the mob and throws grime, a stab to the max never" {
+    var game = Game.init_plain();
+    _ = test_util.mob_target(&game, 12);
+    game.player.weapon = .dreck;
+    game.player.move = .light1;
+    for (0..40) |k| {
+        game.tick = @intCast(k * 13);
+        game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
+        try t.expect(!game.runs.dreck.flashes(0));
+    }
+    try t.expectEqual(0, game.parts.count(.grime));
+    _ = game.statuses.spend(EntityStatus.Carrier.mob(0), .gunk);
+    game.player.move = .rip;
+    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
+    try t.expect(game.runs.dreck.flashes(0) and !game.runs.dreck.flashes(1));
+    try t.expect(game.parts.count(.grime) > 0);
+    for (0..Dreck.full_flash_ticks) |_| {
+        game.runs.dreck.step(test_util.context(&game), null);
+    }
+    try t.expect(!game.runs.dreck.flashes(0));
 }
 
 test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 damage" {
@@ -153,7 +176,22 @@ test "dreck: the slip and shank goes round the mob untouchable, turns behind it,
         const damage = fight_combat.leveled(fight_class.spec(.dreck, .charged).damage, 2);
         try t.expectEqual(2000 - damage, game.mobs.hp[0]);
         try t.expectEqual(EntityStatus.max_of(kind, .gunk, 3), gunked(&game));
+        try t.expect(game.parts.count(.grime) > 0);
     };
+}
+
+test "dreck: the slip is heard: the slide as it sets off, the shank as it turns, the gunk full" {
+    var game = Game.init_plain();
+    dreck_at(&game, 30);
+    const start = game.mobs.body_of(0);
+    const half = game.player.feet()[2] / 2;
+    test_util.feet_at(&game, .{ start[0] - 2 - half, start[1] + start[3] / 2 });
+    for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
+    const heard = test_util.heard_over(&game, .empty, 60);
+    try t.expectEqual(1, heard.get(.dreck_slip));
+    try t.expectEqual(1, heard.get(.dreck_shank));
+    try t.expectEqual(1, heard.get(.gunk_full));
+    try t.expectEqual(0, heard.get(.gunk_take));
 }
 
 test "dreck: with no mob in reach the slip is a plain slide ahead, no turn" {
@@ -176,30 +214,32 @@ fn branch(game: *Game, stick: input_control.Action, key: input_control.Action) v
     game.step(acts);
 }
 
-test "dreck: the clinch holds the mob it grabs, the shivs after land on it standing" {
+test "dreck: the clinch holds the mob it grabs, heard, the shivs after land on it standing" {
     var game = Game.init_plain();
     dreck_at(&game, 16);
     game.mobs.state[0] = .chase;
     branch(&game, .right, .heavy);
     try t.expectEqual(.lunge, game.player.move);
     const hp = game.mobs.hp[0];
+    var grabs: u32 = 0;
     for (0..40) |_| {
         if (game.mobs.hp[0] < hp) break;
-        game.step(.empty);
+        grabs += test_util.heard_over(&game, .empty, 1).get(.dreck_grab);
     }
     try t.expect(game.mobs.hp[0] < hp);
+    try t.expectEqual(1, grabs);
     const at = game.mobs.middle(0);
     for (0..fight_weapon_dreck.clinch_ticks - 1) |_| game.step(.empty);
     try t.expectEqual(at, game.mobs.middle(0));
 }
 
-test "dreck: the hamstring steps away from the mob and hamstrings it" {
+test "dreck: the hamstring steps away from the mob and hamstrings it, its cable heard" {
     var game = Game.init_plain();
     dreck_at(&game, 16);
     const x = game.player.pos[0];
     branch(&game, .left, .attack);
     try t.expectEqual(.back_cut, game.player.move);
-    for (0..30) |_| game.step(.empty);
+    try t.expectEqual(1, test_util.heard_over(&game, .empty, 30).get(.dreck_snap));
     try t.expect(game.player.pos[0] < x);
     try t.expectEqual(1, game.statuses.stacks(EntityStatus.Carrier.mob(0), .hamstrung));
 }

@@ -252,3 +252,214 @@ pub const dreck_rot_tear: []const engine_audio_synth.Segment = &(engine_audio_se
 }, 34, 0.85) ++ [_]engine_audio_synth.Segment{
     .{ .wave = .triangle, .dur = 0.05, .freq = 260, .freq_end = 140, .vol = 0.15, .attack = 0.004 },
 });
+
+// the slip: a low rush off the mark, then the feet skidding round the mob's side on the ground
+pub const dreck_slip: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.04,
+        .freq = 700,
+        .freq_end = 2200,
+        .vol = 0.03,
+        .vol_end = 0.12,
+        .soft = 0.35,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.16,
+        .freq = 2200,
+        .freq_end = 800,
+        .vol = 0.12,
+        .vol_end = 0.02,
+        .soft = 0.3,
+        .vibrato_hz = 22,
+        .vibrato = 0.3,
+    },
+};
+
+// the shank as the slip turns: the knife whipped round in the fist, a glint of the grip, the
+// thrust into the back
+pub const dreck_shank: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.03,
+        .freq = 3000,
+        .freq_end = 10000,
+        .vol = 0.05,
+        .vol_end = 0.17,
+        .soft = 0.55,
+    },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.025, .freq = 2600, .freq_end = 2300, .vol = 0.06 },
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 9000,
+        .freq_end = 3500,
+        .vol = 0.16,
+        .vol_end = 0.02,
+        .soft = 0.5,
+    },
+};
+
+// the clinch: a step driven in low, the body behind the knife
+pub const dreck_clinch: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .triangle, .dur = 0.04, .freq = 120, .freq_end = 170, .vol = 0.14, .detune = 20 },
+    .{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 1500,
+        .freq_end = 4500,
+        .vol = 0.05,
+        .vol_end = 0.15,
+        .soft = 0.4,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 4500,
+        .freq_end = 1800,
+        .vol = 0.15,
+        .vol_end = 0.02,
+        .soft = 0.4,
+    },
+};
+
+// the off hand clamps on the mob: a dull slap on the plating, a thud, the held frame creaking
+pub const dreck_grab: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 1100, .freq_end = 600, .vol = 0.22, .soft = 0.3 },
+    .{
+        .wave = .triangle,
+        .dur = 0.04,
+        .freq = 230,
+        .freq_end = 190,
+        .vol = 0.2,
+        .detune = 25,
+        .attack = 0.004,
+    },
+    .{
+        .wave = .pulse,
+        .duty = 0.25,
+        .dur = 0.14,
+        .freq = 150,
+        .freq_end = 125,
+        .vol = 0.075,
+        .vol_end = 0.01,
+        .vibrato_hz = 18,
+        .vibrato = 0.15,
+        .detune = 35,
+    },
+};
+
+// the hamstring: a low slice behind the knee, the heel scuffing back out of reach
+pub const dreck_hamstring: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.03,
+        .freq = 2000,
+        .freq_end = 5500,
+        .vol = 0.04,
+        .vol_end = 0.14,
+        .soft = 0.45,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.07,
+        .freq = 5500,
+        .freq_end = 1600,
+        .vol = 0.14,
+        .vol_end = 0.03,
+        .soft = 0.35,
+    },
+    .{ .wave = .noise, .dur = 0.06, .freq = 800, .freq_end = 450, .vol = 0.06, .soft = 0.25 },
+};
+
+// the cut leg's cable parts: a crack and a taut twang falling slack
+pub const dreck_snap: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.008, .freq = 6000, .vol = 0.2, .soft = 0.55 },
+    .{
+        .wave = .pulse,
+        .duty = 0.125,
+        .dur = 0.14,
+        .freq = 720,
+        .freq_end = 260,
+        .vol = 0.17,
+        .vol_end = 0.01,
+        .vibrato_hz = 30,
+        .vibrato = 0.08,
+        .detune = 15,
+    },
+};
+
+// the rise out of the roll: the shiv drawn up from the ground in one long climbing flick
+pub const dreck_rise: []const engine_audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.06,
+        .freq = 1500,
+        .freq_end = 8000,
+        .vol = 0.03,
+        .vol_end = 0.15,
+        .soft = 0.5,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 8000,
+        .freq_end = 4500,
+        .vol = 0.15,
+        .vol_end = 0.02,
+        .soft = 0.5,
+    },
+};
+
+// the riposte: a shoulder shoved into the opened mob, the stab right behind it
+pub const dreck_shove: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .triangle, .dur = 0.04, .freq = 150, .freq_end = 90, .vol = 0.2, .detune = 25 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 600, .freq_end = 400, .vol = 0.05, .soft = 0.25 },
+    .{
+        .wave = .noise,
+        .dur = 0.03,
+        .freq = 4000,
+        .freq_end = 9000,
+        .vol = 0.05,
+        .vol_end = 0.15,
+        .soft = 0.55,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.05,
+        .freq = 9000,
+        .freq_end = 3000,
+        .vol = 0.15,
+        .vol_end = 0.02,
+        .soft = 0.5,
+    },
+};
+
+// a fill gunks the mob full: the clot slapped home deeper than a take, then the spatter of what
+// it throws off
+pub const gunk_full: []const engine_audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.02, .freq = 1400, .freq_end = 700, .vol = 0.16, .soft = 0.3 },
+    .{
+        .wave = .triangle,
+        .dur = 0.2,
+        .freq = 200,
+        .freq_end = 85,
+        .vol = 0.12,
+        .vol_end = 0.02,
+        .vibrato_hz = 10,
+        .vibrato = 0.14,
+        .detune = 25,
+    },
+    .{
+        .wave = .noise,
+        .dur = 0.12,
+        .freq = 1800,
+        .freq_end = 950,
+        .vol = 0.05,
+        .vol_end = 0.01,
+        .soft = 0.35,
+        .vibrato_hz = 26,
+        .vibrato = 0.25,
+    },
+};

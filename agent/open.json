@@ -63,26 +63,33 @@
         {
           "id": "dreck-marks",
           "title": "the hamstrung pip and limp look, the gunk-full flash on the shank",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "built: pip 20 49 (boot, red cut), limp sag 1 px 4/14, oil leak, fill flash + clots",
+            "clots barely seen live (mob, player hide them): judge them on the dreck-page shots"
+          ]
         },
         {
           "id": "dreck-sounds",
           "title": "sounds: the slip, the clinch grab, the hamstring cut, the back shank",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "dreck-words",
           "title": "words and kb: move names, level texts, kb/design/weapons.txt, combat kb",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
           "id": "dreck-page",
           "title": "review page in game: the new moves by level",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "steps: slip+shank, clinch, hamstring (limp, pip, oil), rise/run/riposte; panes by level",
+            "plus the fill flash + grime clots (judge clot size there) and sound tabs per move",
+            "shots: review.txt in-game weapon shots (crab, recover 6000, tp 21 23); glove/page10.py"
+          ]
         }
       ]
     },
@@ -442,6 +449,15 @@
             "flat means lit like ground and drawn first (layout.zig:69); keyed flat sprites sort by y",
             "the order test cannot run in a scene with live particles (kite-flat-order-1 result)",
             "split the two jobs: a lighting bit apart from the order contract, or fix the comment"
+          ]
+        },
+        {
+          "id": "pips-under-trees",
+          "title": "a mob's status pips hide under a tree trunk standing in front of it",
+          "state": "idea",
+          "notes": [
+            "seen once 2026-12-17 (dreck-marks shots f11, gunk pips by the trunk), not proven",
+            "pips are keyed at the mob's feet + key_bias.poise_bar: a nearer trunk sorts over them"
           ]
         },
         {

@@ -470,6 +470,15 @@ pub const Id = enum {
     glove_cut_in,
     glove_form,
     glove_no,
+    dreck_slip,
+    dreck_shank,
+    dreck_clinch,
+    dreck_grab,
+    dreck_hamstring,
+    dreck_snap,
+    dreck_rise,
+    dreck_shove,
+    gunk_full,
 };
 
 const families = .{

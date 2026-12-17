@@ -14,11 +14,24 @@ const Lane = @import("Lane.zig");
 
 const Dreck = @This();
 
+slide: Slide = .{},
+// the mob a fill just gunked full, flashing snow while `full_left` runs (hit stop holds it)
+full_mob: u8 = 0,
+full_left: u8 = 0,
+
 // the slip under way: the body it slides past (null: a plain slide), px it steps out across
 // the lane (signed), px it may still go
-past: ?fight_hit.Target = null,
-arc: f32 = 0,
-carry_left: f32 = 0,
+const Slide = struct {
+    past: ?fight_hit.Target = null,
+    arc: f32 = 0,
+    carry_left: f32 = 0,
+};
+
+pub const full_flash_ticks = 4;
+// the gunk a fill throws as it lands: clots, their speed and lift
+const full_clots = 12;
+const full_clot_speed = 1.8;
+const full_clot_lift = 1.5;
 
 const gunk_salt = 0x400;
 
@@ -44,19 +57,21 @@ fn fills(move: fight_combat.Move) bool {
 /// a cut landed on mob i: the clinch holds it, the hamstring leaves its next wind up slow; by
 /// chance a gunk stack up to the level (one more on a weak mob, none on an immune one); the
 /// smear rolls twice, the rip and the shank fill it
-pub fn cut(_: *Dreck, context: Context, blow: Blow) void {
+pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     if (blow.taken == 0) return;
     const scene = context.scene;
     const i = blow.mob;
     if (!scene.mobs.alive(i)) return;
     const move = scene.player.move;
+    const at = scene.mobs.middle(i);
     if (move == .lunge) {
         _ = scene.mobs.stagger(i, blow.from);
         scene.mobs.pin(i, fight_weapon_dreck.clinch_ticks);
+        scene.play_at(.dreck_grab, at[0]);
     }
     if (move == .back_cut) {
         const limp = EntityStatus.max_for(scene.mobs.kind[i], .hamstrung);
-        _ = scene.statuses.inflict(i, .hamstrung, limp, 1);
+        if (scene.statuses.inflict(i, .hamstrung, limp, 1)) scene.play_at(.dreck_snap, at[0]);
     }
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     const most = EntityStatus.max_of(scene.mobs.kind[i], .gunk, level);
@@ -69,7 +84,20 @@ pub fn cut(_: *Dreck, context: Context, blow: Blow) void {
         if (!fills(move) and roll % 100 >= percent_of(move)) continue;
         took = scene.statuses.inflict(i, .gunk, most, 1);
     }
-    if (took) scene.play_at(.gunk_take, scene.mobs.middle(i)[0]);
+    if (!took) return;
+    const full = scene.statuses.stacks(EntityStatus.Carrier.mob(i), .gunk) == most;
+    if (!fills(move) or !full) return scene.play_at(.gunk_take, at[0]);
+    scene.play_at(.gunk_full, at[0]);
+    self.full_mob = @intCast(i);
+    self.full_left = full_flash_ticks;
+    const dy = scene.mobs.row(i).feet_dy;
+    const feet = .{ at[0], at[1] + dy };
+    scene.parts.burst(.grime, feet, dy, full_clots, full_clot_speed, full_clot_lift);
+}
+
+/// mob i flashes snow: a fill just gunked it full
+pub fn flashes(self: *const Dreck, i: usize) bool {
+    return self.full_left > 0 and self.full_mob == i;
 }
 
 /// the slip carries the body, its blade held back until it turned behind the mob
@@ -88,32 +116,36 @@ pub fn blade(self: *Dreck, context: Context, box: ?[4]f32) ?[4]f32 {
 /// steps in behind it and turns round to stab its back (with none in reach a plain slide)
 fn slip(self: *Dreck, scene: Scene, into: u32) void {
     const player = scene.player;
-    if (into == 0) self.* = plan(scene);
+    if (into == 0) self.slide = plan(scene);
+    const slide = &self.slide;
     const out_ticks = fight_weapon_dreck.slip_out;
     const in_ticks = fight_weapon_dreck.slip_in;
     const in_from = out_ticks + fight_weapon_dreck.slip_pass;
     const lane: Lane = .of(player);
     var by: [2]f32 = .{ 0, 0 };
     if (into < out_ticks) {
-        by[lane.cross()] = self.arc * eased(into, out_ticks);
+        by[lane.cross()] = slide.arc * eased(into, out_ticks);
     } else if (into < in_from) {
         const ticks_left: f32 = @floatFromInt(in_from - into);
         const plain = fight_weapon_dreck.slip_px / @as(f32, fight_weapon_dreck.slip_pass);
-        const stride = if (self.past) |target|
-            self.to_past(scene, lane, target) / ticks_left
+        const stride = if (slide.past) |target|
+            to_past(slide, scene, lane, target) / ticks_left
         else
             plain;
-        self.carry_left -= stride;
+        slide.carry_left -= stride;
         by[lane.along] = stride * lane.sign;
-    } else if (self.past) |target| {
+    } else if (slide.past) |target| {
         const stepped = into - in_from;
         const before = engine_ease.out(.cubic, share(stepped, in_ticks));
         const left = middle(Lane.body_of(scene, target), lane.cross()) - lane.middle();
         by[lane.cross()] = left * eased(stepped, in_ticks) / (1 - before);
     }
-    Lane.carry(scene, self.past, by);
+    Lane.carry(scene, slide.past, by);
     if (into + 1 != fight_weapon_dreck.slide_ticks) return;
-    const past = self.past orelse return;
+    const feet_x = player.feet_middle()[0];
+    scene.play_at(.dreck_shank, feet_x);
+    if (fight_hit.layer_of(scene, .dreck).swing) |level_swing| scene.play_at(level_swing, feet_x);
+    const past = slide.past orelse return;
     if (Lane.of(player).passed(Lane.body_of(scene, past))) player.dir = player.dir.opposite();
 }
 
@@ -133,14 +165,14 @@ fn middle(box: [4]f32, axis: usize) f32 {
 
 // px still to slide to end `slip_past` beyond the far edge of the body it slips past where it
 // stands now, never back and never past the slip's most
-fn to_past(self: *Dreck, scene: Scene, lane: Lane, past: fight_hit.Target) f32 {
+fn to_past(slide: *const Slide, scene: Scene, lane: Lane, past: fight_hit.Target) f32 {
     const far = lane.to_far(Lane.body_of(scene, past));
-    return std.math.clamp(far + fight_weapon_dreck.slip_past, 0, self.carry_left);
+    return std.math.clamp(far + fight_weapon_dreck.slip_past, 0, slide.carry_left);
 }
 
 // the nearest body in reach and the side to pass it on: the side the player already leans to
 // (centred: down or right on the screen), out far enough that its feet clear the body
-fn plan(scene: Scene) Dreck {
+fn plan(scene: Scene) Slide {
     const lane: Lane = .of(scene.player);
     const most = fight_weapon_dreck.slip_most;
     const target = lane.nearest(scene, fight_weapon_dreck.slip_reach) orelse
@@ -158,8 +190,10 @@ fn plan(scene: Scene) Dreck {
     };
 }
 
-/// the twist stuck in its mobs: each struck one stands pinned on the blade while it waits
-pub fn step(_: *Dreck, context: Context, _: ?[4]f32) void {
+/// the full flash runs out; the twist stuck in its mobs: each struck one stands pinned on the
+/// blade while it waits
+pub fn step(self: *Dreck, context: Context, _: ?[4]f32) void {
+    self.full_left -|= 1;
     const scene = context.scene;
     const player = scene.player;
     if (player.mode != .attack or !player.stuck_in(player.spec())) return;

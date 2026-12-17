@@ -43,12 +43,11 @@ pub const sounds: Sounds = .{
         .rip_back = .dreck_rip,
         .twist = .dreck_twist,
         .drag = .dreck_drag,
-        // shortcut: the new bodies borrow the swings of the motions they replaced, until
-        // dreck-sounds gives each its own
-        .clinch = .dreck_twist,
-        .hamstring = .dreck_shiv_low,
-        .shiv_rise = .dreck_shiv_low,
-        .shove_stab = .dreck_twist,
+        .slip = .dreck_slip,
+        .clinch = .dreck_clinch,
+        .hamstring = .dreck_hamstring,
+        .shiv_rise = .dreck_rise,
+        .shove_stab = .dreck_shove,
     },
     .levels = .{
         .{},

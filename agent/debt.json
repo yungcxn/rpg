@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-17 09:13",
-      "secs": 31.523,
+      "at": "2026-12-17 10:48",
+      "secs": 23.034,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-17 10:37",
-      "secs": 107.232155414,
+      "at": "2026-12-17 11:11",
+      "secs": 111.014082717,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-17 10:22",
-      "secs": 25.498,
+      "at": "2026-12-17 11:05",
+      "secs": 29.556,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -83,18 +83,13 @@
       "note": "again 2026-12-09 (docs only tree, the step cut by a tail; rerun green): entry gate-fail-log"
     },
     {
-      "at": "2026-12-17 10:25",
-      "what": "shortcut: Dreck's clinch, hamstring, rise and shove stab borrow the twist and low shiv swings (fight/weapon/dreck.zig sounds; dreck-sounds)",
-      "note": ""
-    },
-    {
       "at": "2026-12-08 23:18",
       "what": "shortcut: only a mob's lunge and bang spend gunk, not shots or casts (dreck-knife)",
       "note": ""
     },
     {
-      "at": "2026-12-17 09:22",
-      "secs": 181.215,
+      "at": "2026-12-17 11:02",
+      "secs": 185.598,
       "budget": 180,
       "cmd": "zig run agent/tool/gate.zig -- --gpu",
       "note": ""
@@ -167,11 +162,6 @@
       "secs": 61.211228513,
       "budget": 30,
       "cmd": "/home/can/.elan/bin/lake -d proofs",
-      "note": ""
-    },
-    {
-      "at": "2026-12-17 10:30",
-      "what": "shortcut: the hamstrung status draws no pip yet (view/fight/status.zig), dreck-marks draws it",
       "note": ""
     }
   ]

@@ -32,6 +32,7 @@ const status_drip_every = 18;
 const status_bubble_every = 26;
 const status_ember_every = 9;
 const status_spark_every = 24;
+const status_leak_every = 34;
 pub const zap_extra = 4;
 const arc_z = 5;
 const contact_px = 6;
@@ -338,6 +339,15 @@ const status_parts = [_]StatusParts{
         .drift = 0.06,
         .rise = .{ 0.25, 0.5 },
         .z = .{ 0.4, 0.9 },
+    },
+    // the cut leg leaks oil low on the body
+    .{
+        .status = .hamstrung,
+        .part = .oil,
+        .every = status_leak_every,
+        .phase = 4,
+        .inset = 2,
+        .z = .{ 0.1, 0.3 },
     },
     .{
         .status = .charge,

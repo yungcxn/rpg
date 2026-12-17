@@ -39,6 +39,7 @@ pub const Id = enum(u8) {
     mist,
     slow_mist,
     blood,
+    grime,
     balm,
     scent,
     huff,
@@ -410,6 +411,16 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .life = .{ 18, 26 },
         .gravity = 0.06,
         .grip = 0,
+    },
+    // Dreck's gunk thrown off a mob a fill gunked full: wet clots, the sheen first, that land
+    // and lie a moment going dark
+    .grime = .{
+        .steps = &.{
+            look(.orange, .blob), look(.rust, .blob), look(.rust, .blob),
+            look(.wine, .blob),   look(.wine, .blob), look(.wine, .dot),
+        },
+        .life = .{ 26, 36 },
+        .grip = 0.8,
     },
     // the slow heal's shimmer rising around the body
     .balm = .{

@@ -157,18 +157,20 @@ fn pan(tick: u32, i: usize) EngineSheetStrip.Dir {
 }
 
 const Beamed = struct { usize, f32 };
+/// the beam from the lens, `sag` px lower while the head limps
 pub fn beam_sprites(
     out: []engine_shader_layout.Sprite,
     mobs: *const EntityMobs,
     i: usize,
     tick: u32,
+    sag: f32,
 ) Beamed {
     const phase = entity_mob_tripod.phase(mobs, i) orelse return .{ 0, 0 };
     const flickered_off = mobs.tripods.of(i).lost > 0 and tick % 2 == 1;
     if (phase == .blink or flickered_off) return .{ 0, 0 };
     const line = mobs.beam_line(i, &overworld.baked.cover);
     const feet = line[0];
-    const lens = entity_mob_tripod.lens_at(mobs, i);
+    const lens = entity_mob_tripod.lens_at(mobs, i) + @Vector(2, f32){ 0, sag };
     const lift = feet[1] - lens[1];
     const reach = engine_vecmath.distance(feet, mobs.tripods.of(i).beam);
     const far = engine_vecmath.distance(feet, line[1]);

@@ -78,7 +78,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   what the mob is (a sealed shell: no poison; conductive: weak to charge); immune, normal or weak.
 - slowness first (moon sword, max 2, mist look); poison (scythe, max 3): health drains steadily
   by the distance the target moves (blood through the veins), never in pulses; burn (fire
-  scroll) and charge (thunder scroll), both under magic below; Dreck's Gunk (jammed joints).
+  scroll) and charge (thunder scroll), both under magic below; Dreck's Gunk (jammed joints)
+  and hamstrung (the next wind up slow; weapons.txt Dreck round 2).
   Buffs on the same table (Slowheal, Ragebait, cards).
 - status core (the user 2026-12-08, q and a, confirmed): slowness takes 25% of move and attack speed
   a stack (2 stacks 50%), a stack 3 s (level 1 2 s); a weak mob stacks one higher, an immune one

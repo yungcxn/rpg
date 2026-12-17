@@ -218,6 +218,12 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   its own status, not the moon's mist slow: no clock, the mob's next wind up runs at half pace
   and spends a stack (max 2; tripod weak, kite immune: no legs). A stagger out of that wind up
   spends it too.
+  Marks and sounds (2026-12-17, the agent's picks, judged on the dreck page): hamstrung has no
+  tint (the tint cycle of gunk and the rest stays readable); its read is a boot pip with a red
+  cut, a limp (a px sag on a beat while it walks or winds up) and oil leaking from the cut. A
+  fill reaching the max (the shank, the rip) is the payoff moment: the mob flashes snow, grime
+  clots fly, a deeper gunk sound. Every round 2 move has its own swing; the shank sounds as the
+  slip turns, the clinch's grab and the hamstring's cable snap as they land.
 - Shears moves (the user 2026-12-10, q and a, confirmed): lights are snip pairs, each light cuts
   twice (one blade, then the other ~4 ticks later at 7 tenths, 2026-12-14), four in a row:
   cross, back cross, cross, then the snap finisher (both blades close on the target as an X,
