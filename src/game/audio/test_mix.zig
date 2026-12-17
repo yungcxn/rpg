@@ -420,3 +420,31 @@ test "Kittygun's cats call alike loud, the spit just under the blast, growl and 
 }
 
 const cat_dark = 0.1;
+
+test "the glove's sounds: the blows by the plain hit, a ladder up the stomps, the air under" {
+    try pinned(&.{
+        .{ .sound = .glove_slap, .like = .thwack, .over = 0.5 },
+        .{ .sound = .glove_slap_back, .like = .thwack, .over = 0 },
+        .{ .sound = .glove_flick, .like = .thwack, .over = 3.3 },
+        .{ .sound = .glove_clap, .like = .thwack, .over = 6.7 },
+        .{ .sound = .glove_stomp_0, .like = .thwack, .over = 1.8 },
+        .{ .sound = .glove_stomp_1, .like = .thwack, .over = 3.8 },
+        .{ .sound = .glove_stomp_2, .like = .thwack, .over = 5.6 },
+        .{ .sound = .glove_stomp_full, .like = .thwack, .over = 7.4 },
+        .{ .sound = .glove_cut_in, .like = .thwack, .over = 4.9 },
+        .{ .sound = .glove_rubble, .like = .thwack, .over = -3.4 },
+        .{ .sound = .glove_glint, .like = .thwack, .over = -5.8 },
+        .{ .sound = .glove_stack, .like = .thwack, .over = -6.5 },
+        .{ .sound = .glove_armed, .like = .thwack, .over = -4.4 },
+        .{ .sound = .glove_count_1, .like = .thwack, .over = -2.3 },
+        .{ .sound = .glove_count_2, .like = .thwack, .over = -1.5 },
+        .{ .sound = .glove_count_3, .like = .thwack, .over = 0 },
+        .{ .sound = .glove_dart, .like = .swing, .over = -3.3 },
+        .{ .sound = .glove_load, .like = .swing, .over = -11 },
+        .{ .sound = .glove_lift, .like = .swing, .over = -1 },
+        .{ .sound = .glove_form, .like = .swing, .over = -1.8 },
+        .{ .sound = .glove_up, .like = .swing, .over = -6.9 },
+        .{ .sound = .glove_clap_in, .like = .swing, .over = -5.3 },
+        .{ .sound = .glove_no, .like = .swing, .over = -7.9 },
+    });
+}

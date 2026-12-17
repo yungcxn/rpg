@@ -16,7 +16,9 @@ checking without ears
   Glowy's fire (2026-12-13): a quiet tail of 650 hz noise at soft 0.5 still clicked, 900 hz did
   not; a 7 ms pop of bare noise right after a formant voice clicks (keep it in the throat, the
   mouth opened bright); a pulse thump falling to 55 hz clicks, a triangle does not. The sfx
-  click test lists every clicking sound; where: feed Meter 1 ms blocks, print where it counts.
+  click test lists every clicking sound and the ms each click counts at (a few ms late).
+- a formant (synth svf) is stable while tune^2 + 2 tune / q < 4, tune = 2 sin(pi hz / 32000): a
+  10.5 khz formant at q 2 rang up to full scale (read as one click at the end); synth asserts it.
 - a cannon (the user 2026-12-15, Glowy's fire): a noise crack over a falling low thump, the layer 8
   lu over its hum, 0.22 of it under 200 hz; a "horrible" bell: a low pulse wave held (the dong, 196
   hz at 25 %, peaking -0.8 dbfs). A bell or chime is a triangle struck and left to ring (segment
@@ -119,6 +121,10 @@ character sounds (lessons from the crab, wolf and cyborg passes)
   x1.9 and mouth x1.1 / x1.3, never pitch shifted playback (it moves both alike, +7 st at most).
 - tremolo seams: a piece count that is odd ends a segment on its quiet piece; the next loud start
   clicks (kitty_purr_2, 1 click): cut whole pulses (recipe/weapon/kittygun.zig voiced).
+- the glove (2026-12-17): a cast's sound is one recipe from the send to its contact (a rest pads
+  it), the blow its own at the contact; the game's swings sit at brightness 0.14-0.3, white noise
+  through 1-3 khz formants needs soft 0.35 to match (at 0.6 it read 1.1); a triangle boom right
+  after a pulse smack jumps on its first sample: soft 0.35 joins them.
 - cyborg weapons and charge in the direction of mega man x, x3 and zero (a punchy snes era
   buster), own sounds, never copies.
 

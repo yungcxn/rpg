@@ -29,6 +29,7 @@ const weapon_bridgebreaker = @import("recipe/weapon/bridgebreaker.zig");
 const scroll_status = @import("recipe/scroll/status.zig");
 const scroll_fire = @import("recipe/scroll/fire.zig");
 const scroll_thunder = @import("recipe/scroll/thunder.zig");
+const scroll_glove = @import("recipe/scroll/glove.zig");
 const world_cloud = @import("recipe/world/cloud.zig");
 const weapon = @import("recipe/weapon.zig");
 const ui = @import("recipe/ui.zig");
@@ -446,6 +447,29 @@ pub const Id = enum {
     kitty_purr_1,
     kitty_purr_2,
     kitty_purr_3,
+    glove_dart,
+    glove_load,
+    glove_slap,
+    glove_slap_back,
+    glove_flick,
+    glove_glint,
+    glove_stack,
+    glove_armed,
+    glove_clap_in,
+    glove_clap,
+    glove_up,
+    glove_count_1,
+    glove_count_2,
+    glove_count_3,
+    glove_lift,
+    glove_stomp_0,
+    glove_stomp_1,
+    glove_stomp_2,
+    glove_stomp_full,
+    glove_rubble,
+    glove_cut_in,
+    glove_form,
+    glove_no,
 };
 
 const families = .{
@@ -465,6 +489,7 @@ const families = .{
     scroll_status,
     scroll_fire,
     scroll_thunder,
+    scroll_glove,
     world_cloud,
     form_wolf,
     form_cyborg,

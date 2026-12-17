@@ -274,6 +274,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
         burst_radius,
         strike.damage,
         strike.poise,
+        .clank,
     );
     const stacks: u3 = if (charged) 2 else 1;
     for (0..scene.mobs.n) |i| {

@@ -284,6 +284,7 @@ pub fn burst_at(
     radius: f32,
     damage: u16,
     poise: u8,
+    sound: recipe.Id,
 ) EntityMobs.Set {
     const dummy = EntityDummy.feet(overworld.baked.dummy);
     if (engine_vecmath.near(dummy, at, radius)) {
@@ -296,7 +297,7 @@ pub fn burst_at(
             at,
             radius,
         )) continue;
-        _ = hit_mob(scene, i, .heavy, damage, poise, at, .clank);
+        _ = hit_mob(scene, i, .heavy, damage, poise, at, sound);
         if (scene.mobs.alive(i)) standing.set(i);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {

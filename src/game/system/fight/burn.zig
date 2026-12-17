@@ -24,7 +24,7 @@ pub fn blast(scene: Scene, ground: @Vector(2, f32), damage: u16) void {
     scene.play_at(.inferno_blast, ground[0]);
     scene.juice.shake = @max(scene.juice.shake, FxJuice.leap_shake_charged + 3);
     scene.juice.impact = hit.impact_ticks;
-    ignite_all(scene, hit.burst_at(scene, ground, bomb_radius, damage, poise), bomb_stacks);
+    ignite_all(scene, hit.burst_at(scene, ground, bomb_radius, damage, poise, .clank), bomb_stacks);
 }
 
 fn ignite_all(scene: Scene, standing: EntityMobs.Set, stacks: u3) void {

@@ -48,11 +48,11 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 /// clips for the mixer, decoded samples for the tests and tools
 pub const bank = EngineAudioBank.Bank(recipe.Id, &recipe.offsets, @embedFile("sfx_adpcm"));
 
-test "every sound has samples, all short but thunder and the tripod's wake" {
+test "every sound has samples, all short but thunder, the tripod's wake, the glove's cut in" {
     for (std.enums.values(recipe.Id)) |sound| {
         const count = bank.decoded(sound).len;
         const long = switch (sound) {
-            .thunder, .thunder_near, .tripod_wake, .lightning_strike => true,
+            .thunder, .thunder_near, .tripod_wake, .lightning_strike, .glove_cut_in => true,
             else => false,
         };
         const most: usize =
@@ -93,6 +93,25 @@ test "held notes play at their pitch: goertzel power beats a semitone either sid
     }
 }
 
+// the ms into a sound each click is counted at (fed in 1 ms blocks; the meter judges a block
+// once the blocks after it are in, so a count lands a few ms late)
+fn print_clicks_at(samples: []const i16, silence: []const i16) void {
+    const EngineDevMeter = @import("engine:dev/Meter.zig");
+    const block = engine_audio_synth.rate / 1000;
+    var meter: EngineDevMeter = .init(engine_audio_synth.rate, 1);
+    meter.add(silence);
+    var counted: u64 = 0;
+    var at: usize = 0;
+    while (at < samples.len + silence.len) : (at += block) {
+        const end = @min(at + block, samples.len);
+        if (at < samples.len) meter.add(samples[at..end]) else meter.add(silence[0..block]);
+        const now = meter.result().clicks;
+        if (now > counted) std.debug.print(" {d}", .{at / block});
+        counted = now;
+    }
+    std.debug.print("\n", .{});
+}
+
 test "every sound is click free by the meter, its tail into silence too, the crackle capped" {
     const EngineDevMeter = @import("engine:dev/Meter.zig");
     const silence: [engine_audio_synth.rate / 50]i16 = @splat(0);
@@ -112,7 +131,8 @@ test "every sound is click free by the meter, its tail into silence too, the cra
         meter.add(&silence);
         const clicks = meter.result().clicks;
         if (clicks <= crackle) continue;
-        std.debug.print("{t}: {d} clicks\n", .{ sound, clicks });
+        std.debug.print("{t}: {d} clicks, ms:", .{ sound, clicks });
+        print_clicks_at(bank.decoded(sound), &silence);
         clicking += 1;
     }
     try std.testing.expectEqual(0, clicking);

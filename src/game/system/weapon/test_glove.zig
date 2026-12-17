@@ -12,6 +12,7 @@ const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
 const input_control = @import("../../input/control.zig");
+const recipe = @import("recipe");
 
 const t = std.testing;
 const hp = 1000;
@@ -268,4 +269,56 @@ test "glove: the full count freezes the world for the cut in, then the hand form
     game.step(.empty);
     try t.expect(game.mobs.hp[0] < hp);
     try t.expectEqual(1, claps_of(&game));
+}
+
+// one step with `key`, every sound it fired added to `heard`
+fn step_heard(game: *Game, key: input_control.Actions, heard: *std.EnumSet(recipe.Id)) void {
+    game.step(key);
+    for (game.sounds.slice()) |entry| heard.insert(entry.sound);
+}
+
+test "glove: every moment is heard: the no, darts, blows, stacks, the clap, the count, the cut in" {
+    var heard: std.EnumSet(recipe.Id) = .empty;
+    var nobody = glove_at(Glove.reach_x + 20);
+    step_heard(&nobody, test_util.press(.attack), &heard);
+    try t.expect(heard.contains(.glove_no));
+
+    var game = glove_at(40);
+    var last = game.mobs.hp[0];
+    for (0..3) |press| {
+        step_heard(&game, test_util.press(.attack), &heard);
+        for (0..40) |_| {
+            step_heard(&game, .empty, &heard);
+            const struck = game.mobs.hp[0] < last;
+            last = game.mobs.hp[0];
+            // each blow is heard on its contact
+            if (struck) try t.expect(game.sounds.contains(switch (press) {
+                0 => .glove_slap,
+                1 => .glove_slap_back,
+                else => .glove_flick,
+            }));
+            if (press < 2 and struck) break;
+        }
+    }
+    for (0..Glove.clap_wait + 40) |_| step_heard(&game, .empty, &heard);
+    const key = test_util.press(.heavy);
+    const windup = fight_class.spec(.glove, .heavy).windup;
+    // a tapped heavy: the hand lifts and stomps at count 0
+    var tapped = glove_at(40);
+    step_heard(&tapped, key, &heard);
+    for (0..60) |_| step_heard(&tapped, .empty, &heard);
+    // the flick knocked it out of reach: the count on a fresh mob
+    var counted = glove_at(40);
+    for (0..windup + fight_weapon_glove.charge.full + 6) |_| step_heard(&counted, key, &heard);
+    for (0..Glove.cut_in_ticks + 40) |_| step_heard(&counted, .empty, &heard);
+    const moments = [_]recipe.Id{
+        .glove_dart,    .glove_load,    .glove_flick,   .glove_glint, .glove_stack,
+        .glove_armed,   .glove_clap_in, .glove_clap,    .glove_up,    .glove_count_1,
+        .glove_count_2, .glove_count_3, .glove_cut_in,  .glove_form,  .glove_stomp_full,
+        .glove_rubble,  .glove_lift,    .glove_stomp_0,
+    };
+    for (moments) |moment| {
+        if (!heard.contains(moment)) std.debug.print("not heard: {t}\n", .{moment});
+        try t.expect(heard.contains(moment));
+    }
 }

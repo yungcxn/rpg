@@ -22,8 +22,8 @@
       "id": "hands-scroll",
       "title": "hands scroll: a white glove hand doing unimaginable things",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-17 02:00",
+      "state": "review",
+      "at": "2026-12-17 09:23",
       "after": [],
       "notes": [
         "the user 2026-12-10: the hand is a white glove; own shape and moves, no known glove",
@@ -277,12 +277,13 @@
         {
           "id": "glove-sounds",
           "title": "glove sounds: clap, stacking, the heavy clap, the cast; listen page",
-          "state": "ready",
+          "state": "review",
           "notes": [
             "the user 2026-12-16: extremely well designed sounds here",
-            "stand ins now: thunder's swing and hit (.claw .rake), burst_at's .clank on the stomp",
-            "the 'no' wag gets a small sound too (Glove.hands refusal)"
-          ]
+            "built: recipe/scroll/glove.zig, 23 sounds on their frames; pins in test_mix",
+            "page: 5 steps, stand ins | new, solos in tabs (tool/listen/glove.zig)"
+          ],
+          "page": "2026-12-17-glove-sounds"
         },
         {
           "id": "glove-ship",

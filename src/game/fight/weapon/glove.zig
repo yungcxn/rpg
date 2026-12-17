@@ -60,8 +60,8 @@ fn sent(spec: combat.Spec, cast: combat.Cast, damage: u16, poise: u8, mana: f32)
 pub const class: combat.Class = .{ .kind = .scroll, .bag = true, .charge = charge };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: the thunder scroll's sounds stand in, until glove-sounds gives the glove its own
-pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
+// every cast and blow names its own sound (system/weapon/Glove.zig)
+pub const sounds: Sounds = .{ .swing = .glove_up, .hit = .glove_slap };
 pub const hit_sprays = FxSpray.none;
 
 // the slap from the near side, back from the far side, the flick; the held heavy counts

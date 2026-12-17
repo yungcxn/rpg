@@ -109,6 +109,9 @@ pub fn render(segments: []const Segment, out: []i16) void {
         var tuning: [2]f32 = undefined;
         for (&tuning, segment.formants) |*tune, hz| tune.* = 2 * @sin(std.math.pi * hz / rate);
         const damping = 1 / segment.formant_q;
+        // the resonator's update is stable while tune^2 + 2 tune damping < 4; past it it rings
+        // up to full scale (a 10.5 khz formant at q 2 did)
+        for (tuning) |tune| std.debug.assert(tune * tune + 2 * tune * damping < 4);
 
         for (0..length) |step| {
             const step_f: f32 = @floatFromInt(step);

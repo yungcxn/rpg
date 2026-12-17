@@ -21,6 +21,8 @@ const engine_particle = @import("engine:particle.zig");
 const overworld = @import("../../overworld.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const glove_path = @import("Glove/path.zig");
+const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const recipe = @import("recipe");
 
 const Glove = @This();
 
@@ -68,6 +70,12 @@ const stomp_rays = [4]Rays{
     .{ .n = 12, .start = 16, .speed = 5 },
     .{ .n = 16, .start = 20, .speed = 6 },
 };
+// the sounds by the count: the fingers popping up, the stomp let go, its rubble's gain
+const count_pops = [3]recipe.Id{ .glove_count_1, .glove_count_2, .glove_count_3 };
+const stomps = [4]recipe.Id{ .glove_stomp_0, .glove_stomp_1, .glove_stomp_2, .glove_stomp_full };
+const rubble_gains = [4]u8{ 0, 150, 210, 255 };
+// a clap stack's pip, a pitch step higher each stack (a major third, then a fifth)
+const stack_pitches = [3]i8{ 0, 66, 127 };
 
 /// the stomp's hand pressed in the ground with cracks run out of it
 pub const Print = struct { at: @Vector(2, f32), count: u2, age: u16 = 0 };
@@ -86,6 +94,8 @@ print: ?Print = null,
 target: ?fight_hit.Target = null,
 // the side the glove comes from: 1 the target's right, -1 its left
 side: f32 = 1,
+// the slap swung back from the far side (the backhand)
+back: bool = false,
 // the count reached: over the head while counting, then the stomp's
 count: u2 = 0,
 // the count let go this tick (the release's cast reads it), 0 on every other tick
@@ -168,7 +178,10 @@ pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
         .light, .heavy => if (nearest(scene.player, scene.mobs) == null) {
             input.press = .none;
             // one more: this tick's step counts one off before it is drawn
-            if (self.act == .home) self.wag = no_wag.len + 1;
+            if (self.act == .home) {
+                self.wag = no_wag.len + 1;
+                scene.play_at(.glove_no, scene.player.feet_middle()[0]);
+            }
         },
         .none, .roll, .parry, .spell => {},
     }
@@ -178,7 +191,10 @@ pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
 pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     // the cut in's freeze is over: its stomp plays on in the world (the hand forms, falls)
-    if (scene.juice.hit_stop == 0) self.cut_in = false;
+    if (self.cut_in and scene.juice.hit_stop == 0) {
+        self.cut_in = false;
+        if (self.target) |target| scene.play_at(.glove_form, feet_of(scene, target)[0]);
+    }
     for (&self.claps, 0..) |*clapping, i| {
         if (clapping.* == 0) continue;
         clapping.* += 1;
@@ -198,8 +214,13 @@ pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
         } else {
             self.begin(scene, .count);
             self.target = self.aim(scene);
+            scene.play_at(.glove_up, scene.player.feet_middle()[0]);
         }
+        const was = self.count;
         self.count = fight_weapon_glove.count_of(scene.player.mode_ticks);
+        if (self.count > was) {
+            scene.play_at(count_pops[self.count - 1], scene.player.feet_middle()[0]);
+        }
         return;
     }
     switch (self.act) {
@@ -332,6 +353,7 @@ pub fn send(self: *Glove, scene: Scene, act: glove_path.Act, full: bool) void {
         .act = act,
         .target = target,
         .side = if (far) -near else near,
+        .back = far,
         .count = count,
         .damage = spec.damage,
         .poise = spec.poise,
@@ -341,6 +363,13 @@ pub fn send(self: *Glove, scene: Scene, act: glove_path.Act, full: bool) void {
         .print = self.print,
         .claps = self.claps,
     };
+    const sent_sound: recipe.Id = switch (act) {
+        .home, .count => unreachable,
+        .slap => .glove_dart,
+        .flick => .glove_load,
+        .stomp => if (full) .glove_cut_in else .glove_lift,
+    };
+    scene.play_at(sent_sound, scene.player.feet_middle()[0]);
     if (!full) return;
     self.cut_in = true;
     scene.juice.hit_stop = cut_in_ticks - 1;
@@ -351,13 +380,14 @@ fn land(self: *Glove, scene: Scene) void {
     const target = self.target orelse return;
     const at = feet_of(scene, target);
     const from = at + @Vector(2, f32){ self.side * 8, 0 };
-    const sound = fight_hit.sounds_of(.glove).hit;
     switch (self.act) {
         .home, .count => unreachable,
         .slap, .flick => switch (target) {
             .mob => |i| {
                 if (!scene.mobs.alive(i)) return;
                 const weight: fight_combat.Weight = if (self.act == .flick) .heavy else .light;
+                const slap: recipe.Id = if (self.back) .glove_slap_back else .glove_slap;
+                const sound: recipe.Id = if (self.act == .flick) .glove_flick else slap;
                 _ = fight_hit.hit_mob(scene, i, weight, self.damage, self.poise, from, sound);
                 stack(scene, i);
                 if (self.act == .flick) {
@@ -378,7 +408,11 @@ fn land(self: *Glove, scene: Scene) void {
             const base: f32 = @floatFromInt(self.damage);
             const damage: u16 = @intFromFloat(@round(base * scale));
             const radius = fight_weapon_glove.stomp_radius[self.count];
-            _ = fight_hit.burst_at(scene, at, radius, damage, self.poise);
+            const stomped = stomps[self.count];
+            scene.play_at(stomped, at[0]);
+            const rubble = rubble_gains[self.count];
+            if (rubble > 0) scene.play_pitched(.glove_rubble, at[0], rubble, 0);
+            _ = fight_hit.burst_at(scene, at, radius, damage, self.poise, stomped);
             self.print = .{ .at = at, .count = self.count };
             if (target == .mob) stack(scene, target.mob);
             burst_rays(scene, at, 0, stomp_rays[self.count], .ground);
@@ -397,9 +431,15 @@ fn stack(scene: Scene, i: usize) void {
     const most = EntityStatus.max_for(scene.mobs.kind[i], .clap);
     if (most == 0 or scene.statuses.stacks(carrier, .clap) >= most) return;
     scene.statuses.add(carrier, .clap, EntityStatus.rules.get(.clap).ticks, most);
-    if (scene.statuses.stacks(carrier, .clap) == most) {
+    const stacks = scene.statuses.stacks(carrier, .clap);
+    const x = scene.mobs.middle(i)[0];
+    if (stacks == most) {
         scene.statuses.pin(carrier, .clap, clap_wait);
+        scene.play_at(.glove_armed, x);
+        return;
     }
+    const pitch = stack_pitches[@min(stacks, stack_pitches.len) - 1];
+    scene.play_pitched(.glove_stack, x, EngineAudioMixer.full, pitch);
 }
 
 /// a mob's full clap stack: its pinned stacks drop together and two big gloves pop in
@@ -412,7 +452,9 @@ pub fn armed(mobs: *const EntityMobs, statuses: *const EntityStatus, i: usize) b
 pub fn dropped(self: *Glove, scene: Scene, drop: EntityStatus.Drop) void {
     if (drop.kind != .clap or drop.carrier == .player) return;
     const i = @backingInt(drop.carrier) - 1;
-    if (drop.n == EntityStatus.max_for(scene.mobs.kind[i], .clap)) self.claps[i] = 1;
+    if (drop.n != EntityStatus.max_for(scene.mobs.kind[i], .clap)) return;
+    self.claps[i] = 1;
+    scene.play_at(.glove_clap_in, scene.mobs.middle(i)[0]);
 }
 
 fn clap(scene: Scene, i: usize) void {
@@ -420,7 +462,7 @@ fn clap(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const damage = fight_weapon_glove.clap_damage;
     const poise = fight_weapon_glove.clap_poise;
-    _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, fight_hit.sounds_of(.glove).hit);
+    _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, .glove_clap);
     scene.juice.impact = fight_hit.impact_ticks;
     const body = body_of(scene.mobs, scene.player, .{ .mob = @intCast(i) });
     burst_rays(scene, body.feet, body.face, clap_rays, .screen);
@@ -434,6 +476,7 @@ fn burst_rays(
     plane: engine_particle.Plane,
 ) void {
     fx_particle.rays(scene.parts, at, height, rays.n, rays.start, rays.speed, plane);
+    scene.play_at(.glove_glint, at[0]);
 }
 
 /// a respawn: the glove home, no clap coming
