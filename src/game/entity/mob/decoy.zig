@@ -2,31 +2,30 @@
 
 const kind = @import("kind.zig");
 const mob = @import("../mob.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 
-pub fn mouth(mobs: *const Mobs, i: usize, decoy: kind.Decoy) @Vector(2, f32) {
-    const mid = mobs.middle(i);
-    const out = decoy.mouth_out;
-    return .{ mid[0] + mobs.face[i][0] * out, mid[1] + mobs.face[i][1] * out };
+pub fn mouth(mobs: *const Mobs, i: usize, decoy: kind.Decoy) engine_fixed.Vec {
+    return mobs.middle(i) + engine_fixed.scale(mobs.face[i], decoy.mouth_out);
 }
 
-fn in_mouth(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
+fn in_mouth(mobs: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
     const decoy = mobs.row(i).decoy orelse return false;
     if (!mobs.alive(i) or mobs.state[i] != .windup) return false;
-    return engine_vecmath.distance(at, mouth(mobs, i, decoy)) < decoy.mouth_px;
+    const off = at - mouth(mobs, i, decoy);
+    return engine_fixed.squared(off) < @as(i64, decoy.mouth) * decoy.mouth;
 }
 
 // a thing at `at` thrown from `from`: caught and filed when it flies into the open V
-pub fn catches(mobs: *Mobs, i: usize, at: @Vector(2, f32), from: @Vector(2, f32)) ?mob.Event {
+pub fn catches(mobs: *Mobs, i: usize, at: engine_fixed.Vec, from: engine_fixed.Vec) ?mob.Event {
     if (!in_mouth(mobs, i, at)) return null;
     return file(mobs, i, mobs.row(i).decoy.?, from);
 }
 
 // the rule: filing for its whole time, the back to the thrower, standing still
-pub fn file(mobs: *Mobs, i: usize, decoy: kind.Decoy, from: @Vector(2, f32)) mob.Event {
+pub fn file(mobs: *Mobs, i: usize, decoy: kind.Decoy, from: engine_fixed.Vec) mob.Event {
     const mid = mobs.middle(i);
-    const away = engine_vecmath.unit(mid - from);
+    const away = engine_fixed.unit(mid - from);
     mobs.state[i] = .file;
     mobs.timer[i] = decoy.file;
     mobs.aim[i] = .{ 0, 0 };
@@ -47,8 +46,8 @@ pub fn flying_in(mobs: *const Mobs, i: usize, decoy: kind.Decoy) ?usize {
             .stagger, .open, .flipped, .blind => true,
             else => false,
         };
-        const speed = engine_vecmath.len(mobs.aim[j]);
-        const thrown_in = knocked and speed >= decoy.knocked and in_mouth(mobs, i, mobs.middle(j));
+        const fast = engine_fixed.squared(mobs.aim[j]) >= @as(i64, decoy.knocked) * decoy.knocked;
+        const thrown_in = knocked and fast and in_mouth(mobs, i, mobs.middle(j));
         if (thrown_in) return j;
     }
     return null;

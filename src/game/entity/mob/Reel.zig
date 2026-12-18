@@ -3,6 +3,7 @@
 const std = @import("std");
 const mob = @import("../mob.zig");
 const Mobs = @import("../Mobs.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const Reel = @This();
 
@@ -131,7 +132,8 @@ pub fn phase_of(mobs: *const Mobs, i: usize) struct { Phase, f32 } {
 }
 
 pub fn face_angle(mobs: *const Mobs, i: usize) f32 {
-    return std.math.atan2(mobs.face[i][1], mobs.face[i][0]);
+    const face: @Vector(2, f32) = @floatFromInt(mobs.face[i]);
+    return std.math.atan2(face[1], face[0]);
 }
 
 /// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
@@ -143,7 +145,7 @@ pub fn sweeps(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
     const left: f32 = @floatFromInt(mobs.timer[i]);
     const start = wire_angle(face, .sweep, (active - left - 1) / active);
     const end = wire_angle(face, .sweep, (active - left + 1) / active);
-    return mobs.reels[i].swept(mobs.middle(i), start, end, at);
+    return mobs.reels[i].swept(mobs.middle_px(i), start, end, at);
 }
 
 /// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
@@ -299,10 +301,10 @@ test "two turns of direction crack and stall the drum, one way peens it after th
 
 test "a reel mob winds from behind, pays out from the front, opens on a crack" {
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
-    mobs.face[0] = .{ 1, 0 };
+    mobs.face[0] = .{ engine_fixed.one, 0 };
     const mid = mobs.middle(0);
-    const behind = @Vector(2, f32){ mid[0] - 10, mid[1] };
-    const front = @Vector(2, f32){ mid[0] + 10, mid[1] };
+    const behind = mid - engine_fixed.Vec{ engine_fixed.sub(10), 0 };
+    const front = mid + engine_fixed.Vec{ engine_fixed.sub(10), 0 };
     try std.testing.expectEqual(mob.Hit.wound, mobs.hit(0, behind, 0, 0));
     try std.testing.expectEqual(start_notch - 1, mobs.reels[0].notch);
     try std.testing.expectEqual(mob.Hit.wound, mobs.hit(0, front, 0, 0));
@@ -336,9 +338,9 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
-    mobs.face[0] = .{ 1, 0 };
+    mobs.face[0] = .{ engine_fixed.one, 0 };
     mobs.state[0] = .lunge;
-    const mid = mobs.middle(0);
+    const mid = mobs.middle_px(0);
     const front = @Vector(2, f32){ mid[0] + 20, mid[1] };
     var met = false;
     var ticks: u16 = mobs.strike(0).active;

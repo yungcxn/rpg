@@ -18,7 +18,7 @@ fn shears_at(game: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .shears;
     game.mobs.hp[0] = 2000;
-    game.mobs.face[0] = mob_faces;
+    game.mobs.face[0] = engine_fixed.from_floats(mob_faces);
 }
 
 fn swing(game: *Game, key: @import("../../input/control.zig").Action, ticks: usize) void {
@@ -66,12 +66,12 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
             }
         }
         try t.expect(caught > 0);
-        const at = game.mobs.middle(0);
+        const at = game.mobs.middle_px(0);
         for (0..fight_weapon_shears.grip_ticks - 1) |_| {
             game.step(.empty);
             try t.expect(game.mobs.state[0] == .stagger or game.mobs.open(0));
         }
-        try t.expectEqual(at, game.mobs.middle(0));
+        try t.expectEqual(at, game.mobs.middle_px(0));
     };
 }
 

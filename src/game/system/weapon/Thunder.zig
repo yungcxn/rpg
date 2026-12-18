@@ -4,6 +4,7 @@
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
 const engine_ease = @import("engine:ease.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const Scene = @import("../Scene.zig");
@@ -137,7 +138,7 @@ fn ahead(scene: Scene) ?fight_hit.Target {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const distance = in_cone(feet, way, mobs.feet(i), best_px) orelse continue;
+        const distance = in_cone(feet, way, mobs.feet_px(i), best_px) orelse continue;
         best = .{ .mob = @intCast(i) };
         best_px = distance;
     }
@@ -162,8 +163,8 @@ pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void
     for (0..jumps) |_| {
         const to = nearest_charged(scene, at, struck) orelse return;
         struck.set(to);
-        const origin = mobs.middle(at);
-        zaps.arc(scene, origin, mobs.middle(to), false);
+        const origin = mobs.middle_px(at);
+        zaps.arc(scene, origin, mobs.middle_px(to), false);
         _ = fight_hit.hit_mob(
             scene,
             to,
@@ -181,7 +182,8 @@ pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void
 fn nearest_charged(scene: Scene, from: usize, struck: EntityMobs.Set) ?usize {
     const Seen = struct { scene: Scene, struck: EntityMobs.Set };
     const seen: Seen = .{ .scene = scene, .struck = struck };
-    return scene.mobs.nearest(scene.mobs.middle(from), jump_px, seen, struct {
+    const reach = engine_fixed.sub(jump_px);
+    return scene.mobs.nearest(scene.mobs.middle(from), reach, seen, struct {
         fn passed(context: Seen, j: usize) bool {
             if (context.struck.isSet(j)) return true;
             return context.scene.statuses.stacks(EntityStatus.Carrier.mob(j), .charge) == 0;

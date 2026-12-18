@@ -1,6 +1,7 @@
 //! the wolf in the game: the howl (a ring, a hush, the shake, form time, a stagger near it)
 
 const Scene = @import("../Scene.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_hit = @import("../fight/hit.zig");
 
 pub const cost = 5.0 * 60.0;
@@ -17,8 +18,8 @@ pub fn howl(scene: Scene) void {
     const radius_sq = radius * radius;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
-        const off = scene.mobs.middle(i) - mid;
+        const off = scene.mobs.middle_px(i) - mid;
         if (@reduce(.Add, off * off) >= radius_sq) continue;
-        _ = scene.mobs.hit(i, mid, 0, spec.poise);
+        _ = scene.mobs.hit(i, engine_fixed.from_floats(mid), 0, spec.poise);
     }
 }

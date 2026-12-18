@@ -43,7 +43,7 @@ test "every body breathes: scent under the player, musk under a nose, none under
     var nosed: usize = 0;
     for (0..game.mobs.n) |i| {
         const nose = game.mobs.row(i).senses.nose;
-        const musk = game.clouds.density_at(.musk, game.mobs.feet(i));
+        const musk = game.clouds.density_at(.musk, game.mobs.feet_px(i));
         if (nose) nosed += @intFromBool(musk > 0) else try t.expectEqual(@as(u4, 0), musk);
     }
     try t.expect(nosed > 0);
@@ -103,14 +103,14 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const i = for (0..game.mobs.n) |k| {
         if (game.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
-    const middle = game.mobs.middle(i);
-    const cone = game.mobs.blasters.cone(i);
+    const middle = game.mobs.middle_px(i);
+    const cone = engine_fixed.to_float(game.mobs.blasters.cone(i));
     const inside = @Vector(2, f32){ middle[0] + cone[0] * 32, middle[1] + cone[1] * 32 };
     cloud.puff(&game.clouds, .smoke, inside, WorldClouds.most);
     try t.expect(game.clouds.density_at(.smoke, inside) > 0);
     cloud.bang(game.make_scene(), i);
     try t.expectEqual(@as(u4, 0), game.clouds.density_at(.smoke, inside));
-    const depth = game.mobs.row(i).blast.?.depth;
+    const depth = engine_fixed.float_of(game.mobs.row(i).blast.?.depth);
     const front = @Vector(2, f32){
         middle[0] + cone[0] * (depth + 8),
         middle[1] + cone[1] * (depth + 8),

@@ -47,14 +47,14 @@ pub fn hold(game: *Game, id: item.Id) void {
 pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
     game.mobs.n = 1;
     still(game, 0);
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.player.place(engine_fixed.from_floats(.{ middle[0] - dx, middle[1] - 26 }));
     game.player.dir = .right;
     return middle;
 }
 
 // mobs of `kinds` on `homes` behind the game's own cover: the world every hand made test stands in
-pub fn arena(game: *Game, homes: []const [2]f32, kinds: []const entity_mob.Kind) void {
+pub fn arena(game: *Game, homes: []const [2]i32, kinds: []const entity_mob.Kind) void {
     game.mobs = .init(homes, kinds);
 }
 
@@ -72,7 +72,7 @@ pub fn feet_at(game: *Game, at: @Vector(2, f32)) void {
 
 pub fn until_lunge(game: *Game) void {
     const home = overworld.baked.mob_homes[0];
-    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
+    game.player.place(engine_fixed.from_px(.{ home[0] + 24, home[1] - 14 }));
     game.player.dir = .left;
     for (0..200) |_| {
         if (game.mobs.state[0] == .lunge) return;
@@ -148,7 +148,7 @@ pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Hea
 
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 pub fn wall_by(game: *Game, way: @Vector(2, f32), tiles: f32) void {
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     const px = tiles * engine_shader_layout.tile_px;
     game.solid[overworld.tile_index(.{ middle[0] + way[0] * px, middle[1] + way[1] * px })] = true;
 }

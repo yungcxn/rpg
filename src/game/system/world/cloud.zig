@@ -38,7 +38,7 @@ pub fn step(scene: Scene) void {
         const mobs = scene.mobs;
         for (0..mobs.n) |i| {
             if (!mobs.alive(i)) continue;
-            const feet = mobs.feet(i);
+            const feet = mobs.feet_px(i);
             if (WorldClouds.tile_at(feet)) |tile| bodies.set(tile);
             if (mobs.row(i).senses.nose) clouds.add(cover, .musk, feet, breath);
         }
@@ -76,9 +76,9 @@ fn feel(scene: Scene) void {
     mobs.target_air = scene.clouds.air(scene.player.feet_middle());
     for (0..mobs.n) |i| {
         const was = mobs.chaffed(i);
-        mobs.air[i] = scene.clouds.air(mobs.feet(i));
+        mobs.air[i] = scene.clouds.air(mobs.feet_px(i));
         const scattered = !was and mobs.chaffed(i) and mobs.state[i] == .count;
-        if (scattered) scene.play_at(.lock_scatter, mobs.feet(i)[0]);
+        if (scattered) scene.play_at(.lock_scatter, mobs.feet_px(i)[0]);
     }
 }
 
@@ -105,24 +105,25 @@ pub fn cut(scene: Scene, box: [4]f32) void {
 pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const rule = mobs.row(i).blast.?;
-    const middle = mobs.middle(i);
+    const middle = mobs.middle_px(i);
     const tile: f32 = engine_shader_layout.tile_px;
-    var y = @floor((middle[1] - rule.depth) / tile) * tile;
-    while (y <= middle[1] + rule.depth) : (y += tile) {
-        var x = @floor((middle[0] - rule.depth) / tile) * tile;
-        while (x <= middle[0] + rule.depth) : (x += tile) {
+    const depth = engine_fixed.float_of(rule.depth);
+    var y = @floor((middle[1] - depth) / tile) * tile;
+    while (y <= middle[1] + depth) : (y += tile) {
+        var x = @floor((middle[0] - depth) / tile) * tile;
+        while (x <= middle[0] + depth) : (x += tile) {
             const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
-            if (!mobs.in_blast(i, mid)) continue;
+            if (!mobs.in_blast(i, engine_fixed.from_floats(mid))) continue;
             if (WorldClouds.tile_at(mid)) |cell| scene.clouds.clear_tile(cell);
         }
     }
-    const cone = mobs.blasters.cone(i);
+    const cone = engine_fixed.to_float(mobs.blasters.cone(i));
     const dir = std.math.atan2(cone[1], cone[0]);
     const half_cone = std.math.degreesToRadians(rule.cone / 2);
     for (0..bang_rays) |k| {
         const spread = @as(f32, @floatFromInt(k)) / (bang_rays - 1) * 2 - 1;
         const angle = dir + spread * half_cone;
-        const reach = rule.depth + tile / 2;
+        const reach = engine_fixed.float_of(rule.depth) + tile / 2;
         const at = @Vector(2, f32){
             middle[0] + @cos(angle) * reach,
             middle[1] + @sin(angle) * reach,

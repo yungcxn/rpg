@@ -1,6 +1,7 @@
 //! tests: Glowy: the throw, the recall, the way home, the catch
 
 const EntityShots = @import("../../entity/Shots.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
 const Glowy = @import("Glowy.zig");
@@ -214,7 +215,7 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
     game.mobs.kind[1] = game.mobs.kind[0];
     game.mobs.hp[1] = game.mobs.hp[0];
     test_util.still(&game, 1);
-    game.mobs.pos[1] = .{ game.mobs.pos[0][0] + 20, game.mobs.pos[0][1] };
+    game.mobs.pos[1] = game.mobs.pos[0] + engine_fixed.from_px(.{ 20, 0 });
     const hp = game.mobs.hp[0];
     try throw(&game);
     for (0..10) |_| game.step(.empty);
@@ -223,7 +224,7 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
     try t.expectEqual(hp, game.mobs.hp[1]);
     try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < mob_at[0] + 8);
 
-    game.mobs.pos[1] = .{ game.mobs.pos[0][0] - 16, game.mobs.pos[0][1] };
+    game.mobs.pos[1] = game.mobs.pos[0] - engine_fixed.from_px(.{ 16, 0 });
     for (0..40) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
     try t.expectEqual(hp - blow, game.mobs.hp[0]);

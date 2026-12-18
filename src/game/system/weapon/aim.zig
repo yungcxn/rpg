@@ -11,7 +11,7 @@ pub const Prey = union(enum) { mob: u8, dummy };
 /// where prey stands: its middle over its feet, the line a shot's ground track must meet
 pub fn ground(scene: Scene, body: Prey) @Vector(2, f32) {
     return switch (body) {
-        .mob => |i| .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) },
+        .mob => |i| .{ scene.mobs.middle_px(i)[0], scene.mobs.foot_y(i) },
         .dummy => EntityDummy.feet(overworld.baked.dummy),
     };
 }
@@ -19,7 +19,7 @@ pub fn ground(scene: Scene, body: Prey) @Vector(2, f32) {
 /// its body's middle, where a claw or a blow meets it
 pub fn middle(scene: Scene, body: Prey) @Vector(2, f32) {
     return switch (body) {
-        .mob => |i| scene.mobs.middle(i),
+        .mob => |i| scene.mobs.middle_px(i),
         .dummy => overworld.baked.dummy + EntityDummy.hit_at,
     };
 }

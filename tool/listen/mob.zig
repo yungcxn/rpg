@@ -1,6 +1,7 @@
 //! the mobs' moves as clips for zig build listen, today's and new sounds
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
@@ -136,8 +137,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     var mobs: sim.EntityMobs = .init(world.mob_homes[0..1], &.{move.kind});
     mobs.state[0] = move.state;
     mobs.timer[0] = move.timer;
-    const middle = mobs.middle(0);
-    const at = [2]f32{ middle[0] + move.dx, middle[1] };
+    const at = mobs.middle(0) + engine_fixed.Vec{ engine_fixed.from_float(move.dx), 0 };
     var mixer: EngineAudioMixer = .init(sim.world_ambience_table.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
@@ -174,7 +174,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             if (sound) |id| heard.insert(id);
         }
-        const pan = sim.audio_sfx.pan_of(mobs.middle(0)[0] - at[0]);
+        const pan = sim.audio_sfx.pan_of(engine_fixed.float_of(mobs.middle(0)[0] - at[0]));
         played.setUnion(heard);
         var sounds = heard.iterator();
         while (sounds.next()) |sound| mixer.play(@backingInt(sound), EngineAudioMixer.full, pan, 0);

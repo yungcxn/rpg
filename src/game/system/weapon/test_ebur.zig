@@ -1,6 +1,7 @@
 //! tests: Ebur: arrows, fan, volley, drawn walk, back step, piercing, perfect release, slowness
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Ebur = @import("Ebur.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -136,7 +137,7 @@ test "ebur: the second heavy steps a tile back as it shoots" {
 fn pierce(draw: u32, level: u2) Game {
     var game = bow_game(4 * tile, level);
     game.mobs.n = 2;
-    game.mobs.pos[1] = game.mobs.pos[0] + @Vector(2, f32){ 3 * tile, 0 };
+    game.mobs.pos[1] = game.mobs.pos[0] + engine_fixed.from_floats(.{ 3 * tile, 0 });
     test_util.still(&game, 1);
     game.mobs.hp[1] = 1000;
     const held = test_util.press(.heavy);

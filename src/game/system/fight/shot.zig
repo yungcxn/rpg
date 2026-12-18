@@ -1,6 +1,7 @@
 //! shots in the run: launched with their sound, flying, striking mobs, the dummy and the player
 
 const overworld = @import("../../overworld.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
 const hit = @import("hit.zig");
@@ -112,7 +113,10 @@ fn strike(scene: Scene, i: usize) bool {
                 const damage = shots.damage[i];
                 const from = shots.back(i);
                 _ = hit.hit_mob(scene, mob, spec.weight, damage, spec.poise, from, spec.hit.?);
-                if (spec.shove > 0) scene.mobs.pull(mob, from, -spec.shove);
+                if (spec.shove > 0) {
+                    const shove = -engine_fixed.from_float(spec.shove);
+                    scene.mobs.pull(mob, engine_fixed.from_floats(from), shove);
+                }
                 _ = inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
             },
@@ -199,7 +203,7 @@ fn settle(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
         if (!engine_vecmath.overlaps(area, scene.mobs.body_of(mob))) continue;
         shots.struck[i].set(mob);
         if (!inflict(scene, mob, spec)) continue;
-        if (spec.hit) |sound| scene.play_at(sound, scene.mobs.middle(mob)[0]);
+        if (spec.hit) |sound| scene.play_at(sound, scene.mobs.middle_px(mob)[0]);
     }
 }
 

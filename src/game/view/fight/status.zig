@@ -156,8 +156,8 @@ fn hp_bar(
     const hp = @as(f32, @floatFromInt(mob_table.hp[i])) - statuses.burning(carrier);
     const most: f32 = @floatFromInt(mob_table.row(i).hp);
     const fill = @min(mob.bar_w * hp / most, mob.bar_w);
-    const pos = mob_table.pos[i];
-    const left = pos[0] + (mob_table.row(i).size - mob.bar_w) / 2 - fx_particle.origin[0];
+    const pos = mob_table.drawn_at(i);
+    const left = pos[0] + (mob_table.size_px(i) - mob.bar_w) / 2 - fx_particle.origin[0];
     const kind_top = mob.tops.get(mob_table.kind[i]);
     const top = pos[1] + kind_top - mob.bar_dy + 1 - fx_particle.origin[1];
     for (0..mob.bar_w) |column| {
@@ -422,7 +422,7 @@ test "a mob's pips draw over a world sprite lower on the screen, a tree before i
     _ = game.statuses.stun(EntityStatus.Carrier.mob(0), 3, 3);
     var buffers: EngineSorted.Buffers(16, 0) = .{};
     var sorted = buffers.sorted();
-    const mob_key = game.mobs.pos[0][1] + game.mobs.row(0).size;
+    const mob_key = game.mobs.drawn_at(0)[1] + game.mobs.size_px(0);
     const tree = engine_sheet_cell.sprite(0, mob_key + 400, engine_sheet_cell.at(0, 0), 1, 2);
     sorted.add(tree);
     add(&sorted, &game.mobs, &game.statuses, game.tick, 0, mob_key);

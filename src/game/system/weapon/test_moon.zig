@@ -1,6 +1,7 @@
 //! tests: the moon sword's mist and crescent
 
 const EntityShots = @import("../../entity/Shots.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
@@ -123,7 +124,7 @@ test "moon: a mob stepping into a crescent's wake is slowed" {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, 60);
     const home = game.mobs.pos[0];
-    game.mobs.pos[0] = .{ home[0], home[1] + 200 };
+    game.mobs.pos[0] = home + engine_fixed.from_px(.{ 0, 200 });
     game.player.weapon = .moon;
     game.skilltree.set_blade_level(.moon, 3);
     game.step(test_util.press(.heavy));

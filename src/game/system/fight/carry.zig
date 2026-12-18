@@ -89,8 +89,8 @@ fn step_shot(scene: Scene) void {
     for (0..scene.mobs.n) |mob| if (entity_mob_decoy.catches(
         scene.mobs,
         mob,
-        at,
-        from,
+        shot.pos,
+        engine_fixed.from_floats(from),
     ) != null) {
         scene.play_at(.pigeon_catch, at[0]);
         scene.carrying.shot = null;

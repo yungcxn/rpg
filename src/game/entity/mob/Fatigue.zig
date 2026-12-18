@@ -1,6 +1,7 @@
 //! metal fatigue on a mob: per face a reversal cracks, the same way hardens, a heavy snaps
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 
 const Fatigue = @This();
@@ -112,9 +113,9 @@ pub fn shown(self: Fatigue) ?Face {
 
 /// the face a blow lands on, from the way it travels (`away`, attacker to mob) and the
 /// mob's facing; screen y points down, so a mob facing east has its left to the north
-pub fn face_of(away: @Vector(2, f32), facing: @Vector(2, f32)) Face {
-    const along = @reduce(.Add, away * facing);
-    const across = facing[0] * away[1] - facing[1] * away[0];
+pub fn face_of(away: engine_fixed.Vec, facing: engine_fixed.Vec) Face {
+    const along = engine_fixed.dot(away, facing);
+    const across = @as(i64, facing[0]) * away[1] - @as(i64, facing[1]) * away[0];
     if (@abs(along) >= @abs(across)) return if (along > 0) .back else .front;
     return if (across > 0) .left else .right;
 }

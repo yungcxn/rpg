@@ -1,5 +1,6 @@
 //! the banger's rules: the shove, the blast it braces for, the turnabout; its kick and stomp
 
+const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const fight_status = @import("../../fight/status.zig");
 const cue = @import("cue.zig");
@@ -25,14 +26,14 @@ pub const row = kind.kind_row(.{
 });
 
 const shove: kind.Attack = .{
-    .reach = 22,
+    .reach = engine_fixed.sub(22),
     .windup = 16,
     .lock = 10,
     .active = 5,
     .recover = 22,
-    .speed = 0.5,
+    .speed = engine_fixed.sub(0.5),
     .harm = 10,
-    .claw = 6,
+    .claw = engine_fixed.sub(6),
 };
 
 const blast: kind.Blast = .{
@@ -43,12 +44,12 @@ const blast: kind.Blast = .{
     .vent = 40,
     .turn = 20,
     .cone = 90,
-    .depth = 72,
+    .depth = engine_fixed.sub(72),
     .harm = 20,
     .soft = 4,
-    .hush_px = 160,
+    .hush = engine_fixed.sub(160),
     .hush_ticks = 1200,
-    .ring = 48,
+    .ring = engine_fixed.sub(48),
     .ring_harm = 10,
 };
 

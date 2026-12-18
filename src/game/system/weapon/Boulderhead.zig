@@ -163,7 +163,7 @@ pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, f32)) @Vector(2, f32) 
         const k = fight_weapon_boulderhead.knock_ahead;
         return engine_vecmath.unit_or(.{ side[0] + ahead[0] * k, side[1] + ahead[1] * k }, ahead);
     }
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     return engine_vecmath.unit_or(middle - from, player.dir.ahead());
 }
 
@@ -179,7 +179,7 @@ fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, f32), spec: fight_combat.
     const ahead = scene.player.dir.ahead();
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const middle = mobs.middle(i);
+        const middle = mobs.middle_px(i);
         const off = middle - at;
         const radius = fight_weapon_boulderhead.crush_radius;
         if (@reduce(.Add, off * off) > radius * radius) continue;
@@ -392,7 +392,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     const mobs = scene.mobs;
     var met = mobs.meet(box, .base, &roll.struck);
     while (met.next()) |i| {
-        const middle = mobs.middle(i);
+        const middle = mobs.middle_px(i);
         const off = (middle[0] - at[0]) * across[0] + (middle[1] - at[1]) * across[1];
         const side: f32 = if (off < 0) -1 else 1;
         const poise = mobs.row(i).poise;

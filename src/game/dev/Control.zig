@@ -242,7 +242,7 @@ fn nearest_awake_mob(mobs: *const EntityMobs, player: *const Player) ?usize {
     var best_distance: f32 = std.math.inf(f32);
     for (0..mobs.n) |i| {
         if (mobs.asleep(i)) continue;
-        const middle = mobs.middle(i);
+        const middle = mobs.middle_px(i);
         const distance = (middle[0] - feet[0]) * (middle[0] - feet[0]) +
             (middle[1] - feet[1]) * (middle[1] - feet[1]);
         if (distance < best_distance) {
@@ -536,7 +536,7 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     var control: Control = .{};
     var buf: [max_state]u8 = undefined;
     const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
-    game.player.pos = engine_fixed.from_floats(game.mobs.pos[0]);
+    game.player.pos = game.mobs.pos[0];
     game.step(control.actions());
     const mob = nearest_awake_mob(&game.mobs, &game.player).?;
     var command_buf: [32]u8 = undefined;
@@ -560,7 +560,7 @@ test "spawn puts a fresh mob on a tile in the next slot or slot i, never past th
     try t.expectEqual(world_mobs + 1, game.mobs.n);
     const added = world_mobs;
     try t.expect(game.mobs.kind[added] == .tripod and game.mobs.tripods.has(added));
-    try t.expectEqual(@Vector(2, f32){ 48, 64 }, game.mobs.pos[added]);
+    try t.expectEqual(engine_fixed.from_px(.{ 48, 64 }), game.mobs.pos[added]);
     try t.expectEqual(game.mobs.row(added).hp, game.mobs.hp[added]);
     game.mobs.hp[0] = 1;
     _ = control.command("status 0 poison 2", &game, view, &buf);

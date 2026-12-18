@@ -109,7 +109,7 @@ pub fn finish(
     };
     out.puddle_pos = try gpa.dupe([2]f32, puddle_pos[0..n_puddles]);
     out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
-    out.mob_homes = try gpa.dupe([2]f32, builder.mob_at[0..builder.n_mobs]);
+    out.mob_homes = try gpa.dupe([2]i32, builder.mob_at[0..builder.n_mobs]);
     out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kind[0..builder.n_mobs]);
     out.obj_pos = try gpa.dupe([2]f32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Object, builder.obj_kind[0..builder.n_objs]);

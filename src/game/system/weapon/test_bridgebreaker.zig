@@ -1,6 +1,7 @@
 //! tests: the plain blades' level 3 perks
 
 const Game = @import("../../Game.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const bridgebreaker = @import("bridgebreaker.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -13,7 +14,7 @@ fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     _ = test_util.mob_target(&game, 22);
     game.mobs.hp[0] = 1000;
     game.mobs.state[0] = .guard;
-    game.mobs.face[0] = .{ -1, 0 };
+    game.mobs.face[0] = .{ -engine_fixed.one, 0 };
     game.player.weapon = .bridgebreaker;
     game.skilltree.set_blade_level(.bridgebreaker, blade);
     game.step(test_util.press(.heavy));

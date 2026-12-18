@@ -69,11 +69,11 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
         .blind, .roll, .fetch, .file => unreachable,
     };
 
-    const pos = mobs.pos[i];
+    const pos = mobs.drawn_at(i);
     const shiver = hissing and !snow and tick / shiver_ticks % 2 == 1;
     const nudge: f32 = if (shiver) 1 else 0;
     const x =
-        pos[0] + mobs.row(i).size / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2 + nudge;
+        pos[0] + mobs.size_px(i) / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2 + nudge;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
         engine_sheet_cell.sprite(x, pos[1], cell, art_mob_crab.w, 2),

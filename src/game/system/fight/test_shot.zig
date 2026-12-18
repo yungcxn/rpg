@@ -1,6 +1,7 @@
 //! tests: shots launched, flying, striking mobs, the dummy and the player
 
 const EntityShots = @import("../../entity/Shots.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -17,7 +18,7 @@ fn two_grazers(game: *Game) @Vector(2, f32) {
     game.mobs.kind[1] = game.mobs.kind[0];
     game.mobs.hp[1] = game.mobs.hp[0];
     test_util.still(game, 1);
-    game.mobs.pos[1] = .{ game.mobs.pos[0][0] + 24, game.mobs.pos[0][1] };
+    game.mobs.pos[1] = game.mobs.pos[0] + engine_fixed.from_px(.{ 24, 0 });
     return mob_at;
 }
 
@@ -39,7 +40,7 @@ test "shots: the mist hisses as it slows a mob, never over one immune to it" {
     const mob_at = two_grazers(&game);
     game.mobs.kind[1] = .kite;
     try t.expectEqual(0, EntityStatus.max_for(.kite, .slow));
-    game.shots.spawn(.mist, .player, game.mobs.middle(1), .{ 1, 0 }, 0);
+    game.shots.spawn(.mist, .player, game.mobs.middle_px(1), .{ 1, 0 }, 0);
     shot.step(game.make_scene());
     try t.expect(!game.sounds.contains(.mist_hiss));
 
@@ -88,7 +89,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         test_util.still(&game, mob);
         const dx = random.float(f32) * 120 - 60;
         const dy = random.float(f32) * 80 - 40;
-        game.mobs.pos[mob] = .{ around[0] + dx, around[1] + dy };
+        game.mobs.pos[mob] = engine_fixed.from_floats(.{ around[0] + dx, around[1] + dy });
     }
 
     const kinds = std.enums.values(EntityShots.Kind);

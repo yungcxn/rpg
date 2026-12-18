@@ -52,8 +52,8 @@ pub const Dir = enum(u2) {
     }
 };
 
-/// the facing a direction vector shows: its larger axis
-pub fn facing(direction: [2]f32) Dir {
+/// the facing a direction vector (floats or integers) shows: its larger axis
+pub fn facing(direction: anytype) Dir {
     if (@abs(direction[0]) > @abs(direction[1])) return if (direction[0] > 0) .right else .left;
     return if (direction[1] > 0) .down else .up;
 }

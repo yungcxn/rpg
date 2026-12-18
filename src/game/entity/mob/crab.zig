@@ -1,5 +1,6 @@
 //! the crab's rules: clamp, jab, the tucked spin and the freewheel; its skitter and clacks
 
+const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
 const fight_status = @import("../../fight/status.zig");
@@ -45,38 +46,38 @@ pub const row = kind.kind_row(.{
 });
 
 const clamp: kind.Attack = .{
-    .reach = 20,
+    .reach = engine_fixed.sub(20),
     .windup = 20,
     .lock = 14,
     .active = 4,
     .gap = 22,
     .again = 6,
     .recover = 30,
-    .speed = 0.5,
+    .speed = engine_fixed.sub(0.5),
     .harm = 20,
-    .claw = 10,
+    .claw = engine_fixed.sub(10),
 };
 
 const jab: kind.Attack = .{
-    .reach = 32,
+    .reach = engine_fixed.sub(32),
     .windup = 18,
     .lock = 12,
     .active = 6,
     .recover = 24,
-    .speed = 1,
+    .speed = engine_fixed.sub(1),
     .harm = 20,
-    .claw = 14,
+    .claw = engine_fixed.sub(14),
 };
 
 const spin: kind.Attack = .{
-    .reach = 0,
+    .reach = engine_fixed.sub(0),
     .windup = 14,
     .lock = 10,
     .active = 16,
     .recover = 24,
-    .speed = 1.5,
+    .speed = engine_fixed.sub(1.5),
     .harm = 20,
-    .claw = 4,
+    .claw = engine_fixed.sub(4),
     .parry = false,
 };
 

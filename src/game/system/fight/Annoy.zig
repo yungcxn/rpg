@@ -29,7 +29,7 @@ pub fn gather(scene: Scene) Annoy {
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const stacks = scene.statuses.stacks(EntityStatus.Carrier.mob(i), .annoying);
-        if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
+        if (stacks > 0) sources.put(mobs.middle_px(i), stacks, @intCast(i));
     }
     const bait = ItemUses.bait_stacks(scene.uses);
     if (bait > 0) sources.put(scene.uses.bait.at, bait, bait_source);
@@ -49,12 +49,12 @@ fn put(self: *Annoy, at: @Vector(2, f32), stacks: u3, who: u8) void {
 pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, f32)) Aim {
     if (world_use.shied(scene, i, player_at)) |away| return .{ .away = away };
     const mobs = scene.mobs;
-    const own = self.nearest(mobs.middle(i), i);
+    const own = self.nearest(mobs.middle_px(i), i);
     const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);
     if (lone) return .player;
 
     const lead = if (own == null) mobs.herd.leader(mobs, i) else null;
-    const by_leader = if (lead) |leader| self.nearest(mobs.middle(leader), i) else null;
+    const by_leader = if (lead) |leader| self.nearest(mobs.middle_px(leader), i) else null;
     const index = own orelse by_leader orelse return .player;
     return if (self.who[index] == bait_source) .bait else .{ .mob = self.who[index] };
 }
@@ -64,7 +64,7 @@ pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, f32)) @Vector(2, f32) 
         .player => player_at,
         .away => |spot| spot,
         .bait => scene.uses.bait.at,
-        .mob => |j| scene.mobs.middle(j),
+        .mob => |j| scene.mobs.middle_px(j),
     };
 }
 

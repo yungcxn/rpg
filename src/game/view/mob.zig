@@ -1,6 +1,7 @@
 //! a mob as a sprite: the grazer, the dispatch to the kinds, the poise bar
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const world_lighting = @import("../world/lighting.zig");
 const overworld = @import("../overworld.zig");
@@ -75,7 +76,7 @@ fn top_of(
     tiles_h: usize,
 ) f32 {
     @setEvalBranchQuota(100_000);
-    const size: usize = @intFromFloat(entity_mob_kind.table.getPtrConst(kind).size);
+    const size: usize = @intCast(entity_mob_kind.table.getPtrConst(kind).size);
     var top: usize = tiles_h * engine_shader_layout.tile_px;
     for (frames) |frame| {
         const cell: engine_shader_layout.Cell = @bitCast(frame);
@@ -119,8 +120,8 @@ pub fn poise_bar(sorted: *EngineSorted, mobs: *const EntityMobs, i: usize, key: 
         if (rest > half) break :color .orange;
         break :color .rust;
     };
-    const pos = mobs.pos[i];
-    const left = pos[0] + (mobs.row(i).size - bar_w) / 2 - fx_particle.origin[0];
+    const pos = mobs.drawn_at(i);
+    const left = pos[0] + (mobs.size_px(i) - bar_w) / 2 - fx_particle.origin[0];
     const top = pos[1] + tops.get(mobs.kind[i]) - bar_dy - fx_particle.origin[1];
     for (0..bar_w) |column| {
         const lit = column < fill;
@@ -163,24 +164,24 @@ test "a crab shows its move's frame on its feet, left mirroring right, its death
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
     const mobs = &game.mobs;
     mobs.state[0] = .guard;
-    mobs.face[0] = .{ -1, 0.5 };
+    mobs.face[0] = engine_fixed.from_floats(.{ -1, 0.5 });
     var drawn = sprite(&game, 0);
     try t.expectEqual(art_mob_crab.spin.cell(3), drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_mob_crab.feet_up, engine_cull.feet(drawn));
+    try t.expectEqual(mobs.drawn_at(0)[1] + 32 - art_mob_crab.feet_up, engine_cull.feet(drawn));
     mobs.state[0] = .flipped;
     var want: engine_shader_layout.Cell =
         @bitCast(art_mob_crab.back.cell(game.tick / mob_crab.kick_ticks));
     want.flip = true;
     try t.expectEqual(@as(u32, @bitCast(want)), sprite(&game, 0).cell);
     mobs.state[0] = .gap;
-    mobs.face[0] = .{ 0.2, -1 };
+    mobs.face[0] = engine_fixed.from_floats(.{ 0.2, -1 });
     drawn = sprite(&game, 0);
     try t.expectEqual(
         art_mob_crab.clamp.get(.up).cell(@backingInt(art_mob_crab.Clamp.gap)),
         drawn.cell,
     );
     mobs.state[0] = .down;
-    mobs.face[0] = .{ 0, 1 };
+    mobs.face[0] = .{ 0, engine_fixed.one };
     mobs.timer[0] = mobs.row(0).death;
     try t.expectEqual(art_mob_crab.death.cell(0), sprite(&game, 0).cell);
     mobs.timer[0] = 0;
@@ -199,15 +200,15 @@ test "a collie shows its move's frame on its feet; its whistle blinks with the c
     try t.expectEqual(@as(?usize, 0), mobs.herd.leader(mobs, 1));
     mobs.state[0] = .windup;
     mobs.pick[0] = @backingInt(entity_mob_collie.Move.drive);
-    mobs.face[0] = .{ 1, 0.2 };
+    mobs.face[0] = engine_fixed.from_floats(.{ 1, 0.2 });
     const drawn = sprite(&game, 0);
     const wind = art_mob_collie.drive.get(.right).cell(@backingInt(art_mob_collie.Drive.wind));
     try t.expectEqual(wind, drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_mob_collie.feet_up, engine_cull.feet(drawn));
-    mobs.face[0] = .{ -1, 0.2 };
+    try t.expectEqual(mobs.drawn_at(0)[1] + 32 - art_mob_collie.feet_up, engine_cull.feet(drawn));
+    mobs.face[0] = engine_fixed.from_floats(.{ -1, 0.2 });
     try t.expectEqual(art_mob_collie.drive.get(.left).cell(0), sprite(&game, 0).cell);
     mobs.state[0] = .alert;
-    mobs.face[0] = .{ 0, 1 };
+    mobs.face[0] = .{ 0, engine_fixed.one };
     mobs.herd.set_call(1, EntityMobHerd.call_ticks + 1);
     for ([_]u8{ 0, 1, 0, 1 }, 0..) |want, step| {
         const gone: u16 = @intCast(step * timing.call_blink_ticks);
@@ -236,7 +237,7 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     const drawn = sprite(&game, 0);
     const snowing = art_mob_banger.hiss.get(.down).cell(@backingInt(art_mob_banger.Hiss.snow));
     try t.expectEqual(snowing, drawn.cell);
-    try t.expectEqual(mobs.pos[0][1] + 32 - art_mob_banger.feet_up, engine_cull.feet(drawn));
+    try t.expectEqual(mobs.drawn_at(0)[1] + 32 - art_mob_banger.feet_up, engine_cull.feet(drawn));
     mobs.state[0] = .brace;
     mobs.quiet = true;
     const asleep = art_mob_banger.bang.get(.down).cell(@backingInt(art_mob_banger.Bang.vent));
@@ -250,12 +251,12 @@ test "a banger shows its state's frame on its feet: the snow lamp, asleep, the t
     var want: engine_shader_layout.Cell = @bitCast(art_mob_banger.turn_down_right.cell(1));
     want.flip = true;
     try t.expectEqual(@as(u32, @bitCast(want)), sprite(&game, 0).cell);
-    mobs.face[0] = .{ 0, -1 };
+    mobs.face[0] = .{ 0, -engine_fixed.one };
     mobs.timer[0] = 1;
     try t.expectEqual(art_mob_banger.turn_right_up.cell(0), sprite(&game, 0).cell);
     mobs.state[0] = .down;
     mobs.timer[0] = 0;
-    mobs.face[0] = .{ 0, 1 };
+    mobs.face[0] = .{ 0, engine_fixed.one };
     try t.expectEqual(
         art_mob_banger.death.cell(art_mob_banger.death.frames - 1),
         sprite(&game, 0).cell,
@@ -267,14 +268,14 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     const t = std.testing;
     var game = Game.init();
     game.mobs.n = 1;
-    const pos = game.mobs.pos[0];
+    const pos = game.mobs.drawn_at(0);
     const view = [2]f32{ 320, 180 };
     const cam = [2]f32{ pos[0] - view[0] / 2, pos[1] - view[1] / 2 };
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const row = pos[1] + tops.get(game.mobs.kind[0]) - bar_dy;
     const unhit = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(0, bar_dots(unhit, row, .ink));
-    _ = game.mobs.hit(0, .{ pos[0] - 20, pos[1] }, 0, 1);
+    _ = game.mobs.hit(0, engine_fixed.from_floats(.{ pos[0] - 20, pos[1] }), 0, 1);
     const whole: usize = game.mobs.row(0).poise;
     const fill = bar_w * (whole - 1) / whole;
     var list = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
@@ -298,7 +299,8 @@ fn crab_heard(
     for (&out, 0..) |*slot, tick_index| {
         if (tick_index > 0 and mobs.state[0] == until) break;
         const tick: u32 = @intCast(tick_index);
-        const event = mobs.update(0, at, tick, &overworld.baked.solid, &overworld.baked.cover);
+        const target = engine_fixed.from_floats(at);
+        const event = mobs.update(0, target, tick, &overworld.baked.solid, &overworld.baked.cover);
         slot.* = if (entity_mob_crab.sound(mobs, 0, event, tick)) |heard| heard.sound else null;
     }
     return out;
@@ -308,7 +310,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const t = std.testing;
     const home = overworld.baked.mob_homes[0..1];
     var mobs: EntityMobs = .init(home, &.{.crab});
-    const middle = mobs.middle(0);
+    const middle = mobs.middle_px(0);
     mobs.state[0] = .chase;
     var heard = crab_heard(&mobs, .{ middle[0] + 60, middle[1] }, .windup);
     for (heard[0..24], 0..) |sound, tick| try t.expectEqual(@as(?recipe.Id, switch (tick) {
@@ -369,7 +371,7 @@ pub fn eye_light(
     const lamp_on = winding or mob_lamp.called_lit(mobs, i) or snow or flash or watching;
     if (!lamp_on) return null;
 
-    const pos = mobs.pos[i];
+    const pos = mobs.drawn_at(i);
     const at = eye.get(mobs.kind[i]);
     const lamp: u32 = if (flash) mob_banger.flash_color else mob_banger.snow_color;
     const color: u32 = color: {
@@ -394,7 +396,7 @@ test "the mob tops from the ink blob match a scan of every frame's pixels" {
     inline for (comptime std.enums.values(entity_mob.Kind)) |kind| {
         const file = kind_files.get(kind);
         const w, const h = file.tiles;
-        const size: usize = @intFromFloat(entity_mob_kind.table.get(kind).size);
+        const size: usize = @intCast(entity_mob_kind.table.get(kind).size);
         var top: usize = h * tile_px;
         for (file.on_feet) |frame| {
             const cell: engine_shader_layout.Cell = @bitCast(frame);

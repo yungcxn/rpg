@@ -1,6 +1,7 @@
 //! tests: Kittygun: the bursts and their pull, full auto, the blasts, the recoil hop, the pounce
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Kittygun = @import("Kittygun.zig");
 const aim = @import("aim.zig");
@@ -45,7 +46,7 @@ test "kittygun: a light fires its burst's rounds, each striking for the move's d
 test "kittygun: a mob within the pull's angle draws the round, one past it is missed" {
     for ([_]f32{ 12, 40 }, [_]bool{ true, false }) |off, struck| {
         var game = kitty_game(48);
-        game.mobs.pos[0][1] += off;
+        game.mobs.pos[0][1] += engine_fixed.from_float(off);
         game.step(test_util.press(.attack));
         run(&game, 40);
         try t.expectEqual(struck, taken(&game) > 0);
@@ -213,7 +214,7 @@ test "kittygun: the pull widens a level, a mob 42 degrees off draws the round fr
     for ([_]u2{ 1, 2 }, [_]bool{ false, true }) |level, struck| {
         var game = kitty_game(48);
         game.skilltree.set_blade_level(.kittygun, level);
-        game.mobs.pos[0][1] += 30;
+        game.mobs.pos[0][1] += engine_fixed.sub(30);
         game.step(test_util.press(.attack));
         run(&game, 40);
         try t.expectEqual(struck, taken(&game) > 0);

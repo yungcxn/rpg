@@ -10,8 +10,75 @@ pub const one: i32 = 1 << fraction_bits;
 pub const Vec = @Vector(2, i32);
 
 /// a comptime amount of px in subpixels, rounded to the nearest
-pub fn sub(comptime px_amount: comptime_float) i32 {
-    return @intFromFloat(@round(px_amount * @as(comptime_float, one)));
+pub fn sub(comptime px_amount: f64) i32 {
+    return @intFromFloat(@round(px_amount * one));
+}
+
+const Wide = @Vector(2, i64);
+
+pub fn squared(v: Vec) i64 {
+    const wide: Wide = v;
+    return @reduce(.Add, wide * wide);
+}
+
+pub fn dot(a: Vec, b: Vec) i64 {
+    const wide: Wide = a;
+    return @reduce(.Add, wide * b);
+}
+
+/// a and b no farther apart than `reach`
+pub fn within(a: Vec, b: Vec, reach: i32) bool {
+    return squared(a - b) <= @as(i64, reach) * reach;
+}
+
+// a float temporary: an integer square root is a loop, the f64 one exact for these squares
+pub fn len(v: Vec) i32 {
+    return @intFromFloat(@round(@sqrt(@as(f64, @floatFromInt(squared(v))))));
+}
+
+pub fn distance(a: Vec, b: Vec) i32 {
+    return len(a - b);
+}
+
+/// the way of `v`, `one` long; `none` when v is zero
+pub fn unit_or(v: Vec, none: Vec) Vec {
+    const length_squared = squared(v);
+    if (length_squared == 0) return none;
+    const per = one / @sqrt(@as(f64, @floatFromInt(length_squared)));
+    const wide: @Vector(2, f64) = @floatFromInt(v);
+    return @intFromFloat(@round(wide * @as(@Vector(2, f64), @splat(per))));
+}
+
+/// the way of `v`, `one` long; straight down when v is zero
+pub fn unit(v: Vec) Vec {
+    return unit_or(v, .{ 0, one });
+}
+
+/// a way `one` long stretched to `length` subpixels
+pub fn scale(way: Vec, length: i32) Vec {
+    const wide: Wide = way;
+    return @intCast(@divTrunc(wide * @as(Wide, @splat(length)), @as(Wide, @splat(one))));
+}
+
+/// `v` times hundredths, toward zero (a fading push)
+pub fn hundredths(v: Vec, comptime kept: i32) Vec {
+    return @divTrunc(v * @as(Vec, @splat(kept)), @as(Vec, @splat(100)));
+}
+
+/// from moved toward to by at most `most`
+pub fn toward(from: Vec, to: Vec, most: i32) Vec {
+    if (within(from, to, most)) return to;
+    return from + scale(unit(to - from), most);
+}
+
+/// `way` turned by `turn` (cos and sin times `one`)
+pub fn rotate(way: Vec, turn: Vec) Vec {
+    const wide: Wide = way;
+    const turned = Wide{
+        wide[0] * turn[0] - wide[1] * turn[1],
+        wide[0] * turn[1] + wide[1] * turn[0],
+    };
+    return @intCast(@divTrunc(turned, @as(Wide, @splat(one))));
 }
 
 /// the whole art px a position lies in, floored: subpixel -1 is px -1
@@ -29,6 +96,10 @@ pub fn to_float(at: Vec) @Vector(2, f32) {
     return @as(@Vector(2, f32), @floatFromInt(at)) / @as(@Vector(2, f32), @splat(one));
 }
 
+pub fn float_of(amount: i32) f32 {
+    return @as(f32, @floatFromInt(amount)) / one;
+}
+
 pub fn from_float(amount: f32) i32 {
     return @intFromFloat(@round(amount * one));
 }
@@ -44,4 +115,21 @@ test "px floors both ways and from_px is its inverse on a px's start" {
     try std.testing.expectEqual(Vec{ 5 * one, -7 * one }, from_px(.{ 5, -7 }));
     try std.testing.expectEqual(384, sub(1.5));
     try std.testing.expectEqual(-26, sub(-0.1));
+}
+
+test "lengths, ways and turns in subpixels" {
+    try std.testing.expectEqual(5 * one, len(.{ 3 * one, -4 * one }));
+    try std.testing.expect(within(.{ 0, 0 }, .{ 3 * one, 4 * one }, 5 * one));
+    try std.testing.expect(!within(.{ 0, 0 }, .{ 3 * one, 4 * one }, 5 * one - 1));
+    try std.testing.expectEqual(Vec{ one, 0 }, unit(.{ 7, 0 }));
+    try std.testing.expectEqual(Vec{ 0, one }, unit(.{ 0, 0 }));
+    try std.testing.expectEqual(Vec{ 154, -205 }, unit(.{ 3 * one, -4 * one }));
+    try std.testing.expectEqual(Vec{ 0, 0 }, unit_or(.{ 0, 0 }, .{ 0, 0 }));
+    try std.testing.expectEqual(Vec{ -sub(2.5), 0 }, scale(.{ -one, 0 }, sub(2.5)));
+    try std.testing.expectEqual(Vec{ -82, 41 }, hundredths(.{ -100, 50 }, 82));
+    try std.testing.expectEqual(Vec{ 0, 2 * one }, toward(.{ 0, 0 }, .{ 0, 9 * one }, 2 * one));
+    try std.testing.expectEqual(Vec{ 0, 9 }, toward(.{ 0, 0 }, .{ 0, 9 }, 2 * one));
+    const quarter = Vec{ 0, one };
+    try std.testing.expectEqual(Vec{ 0, one }, rotate(.{ one, 0 }, quarter));
+    try std.testing.expectEqual(Vec{ -one, 0 }, rotate(.{ 0, one }, quarter));
 }

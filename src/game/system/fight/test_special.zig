@@ -1,6 +1,7 @@
 //! tests: the mob specialties across the game: sounds, particles and the player's hurt
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const hit = @import("hit.zig");
@@ -18,7 +19,7 @@ fn heard(game: *const Game, sound: recipe.Id) bool {
 test "a grazer skids at its lawn's line, heard, and the player past it stays unhurt" {
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.grazer});
-    test_util.feet_at(&game, game.mobs.middle(0) + @Vector(2, f32){ 70, 0 });
+    test_util.feet_at(&game, game.mobs.middle_px(0) + @Vector(2, f32){ 70, 0 });
     var skids: u32 = 0;
     for (0..400) |_| {
         game.sounds = .empty;
@@ -34,10 +35,10 @@ test "a hit that knocks a grazer over its line blinds it: the lost signal sound"
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{home}, &.{.grazer});
     const lawn = entity_mob_kind.table.get(.grazer).lawn.?;
-    game.mobs.pos[0][0] += lawn.lone_px - 4;
+    game.mobs.pos[0][0] += lawn.lone - engine_fixed.sub(4);
     game.mobs.state[0] = .open;
     game.mobs.timer[0] = 50;
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ -30, 0 });
     _ = hit.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
     var lost = false;
@@ -56,8 +57,8 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     const roll = entity_mob_kind.table.get(.crab).freewheel.?;
     game.mobs.state[0] = .guard;
     game.mobs.timer[0] = 40;
-    game.mobs.face[0] = .{ 0, 1 };
-    const middle = game.mobs.middle(0);
+    game.mobs.face[0] = .{ 0, engine_fixed.one };
+    const middle = game.mobs.middle_px(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ -30, 0 });
     game.sounds = .empty;
     _ = hit.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
@@ -78,8 +79,8 @@ test "a crab hit on its rim rolls; into the player it hurts more than a clamp; a
     test_util.arena(&roll_game, &.{home}, &.{.crab});
     roll_game.mobs.state[0] = .roll;
     roll_game.mobs.timer[0] = roll.ticks;
-    roll_game.mobs.aim[0] = .{ roll.speed, 0 };
-    test_util.feet_at(&roll_game, roll_game.mobs.middle(0) + @Vector(2, f32){ 40, 0 });
+    roll_game.mobs.aim[0] = engine_fixed.from_px(.{ roll.speed, 0 });
+    test_util.feet_at(&roll_game, roll_game.mobs.middle_px(0) + @Vector(2, f32){ 40, 0 });
     roll_game.player.mode = .roll;
     for (0..4) |_| roll_game.step(.empty);
     try t.expectEqual(@as(u16, Skilltree.start_health), roll_game.vitals.health);
@@ -92,9 +93,9 @@ test "a bowled crab into a grazer: sparks and the slam sound" {
     const roll = entity_mob_kind.table.get(.crab).freewheel.?;
     game.mobs.state[0] = .roll;
     game.mobs.timer[0] = roll.ticks;
-    game.mobs.aim[0] = .{ roll.speed, 0 };
+    game.mobs.aim[0] = engine_fixed.from_px(.{ roll.speed, 0 });
     test_util.still(&game, 1);
-    test_util.feet_at(&game, game.mobs.middle(0) + @Vector(2, f32){ 0, -200 });
+    test_util.feet_at(&game, game.mobs.middle_px(0) + @Vector(2, f32){ 0, -200 });
     var slammed = false;
     const sparks_before = game.parts.n;
     for (0..60) |_| {
@@ -117,9 +118,9 @@ test "a collie's fetch of a stray is heard: the gallop out, the bump of its driv
     const shed = entity_mob_kind.table.get(.collie).shed.?;
     game.mobs.state[1] = .blind;
     game.mobs.timer[1] = 600;
-    game.mobs.pos[1][0] = home[0] + lawn.herd_px + 24;
+    game.mobs.pos[1][0] = engine_fixed.sub(home[0] + 24) + lawn.herd;
     game.mobs.herd.set_stray(1, true);
-    test_util.feet_at(&game, game.mobs.middle(0) + @Vector(2, f32){ 0, 100 });
+    test_util.feet_at(&game, game.mobs.middle_px(0) + @Vector(2, f32){ 0, 100 });
     var fetched = false;
     var bumped = false;
     for (0..shed.ticks) |_| {
@@ -154,7 +155,7 @@ test "a side hit turns a banger and its next bang fires into its own herd" {
     game.mobs.state[0] = .brace;
     game.mobs.timer[0] = 600;
     test_util.still(&game, 1);
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ 30, 0 });
     game.sounds = .empty;
     _ = hit.hit_mob(game.make_scene(), 0, .light, 1, 1, game.player.feet_middle(), .clank);
@@ -174,7 +175,7 @@ test "a tripod's slip is heard on both knocks off its stepping legs, the topplin
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{home}, &.{.tripod});
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     test_util.feet_at(&game, middle + @Vector(2, f32){ 30, 0 });
     const from = game.player.feet_middle();
     game.mobs.walked[0] = true;

@@ -85,12 +85,12 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
         .blind, .fetch, .file => unreachable,
     };
 
-    const pos = mobs.pos[i];
+    const pos = mobs.drawn_at(i);
     const spin_tell = mobs.state[i] == .windup and move == .spin;
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
     const x =
-        pos[0] + mobs.row(i).size / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2 + dx;
+        pos[0] + mobs.size_px(i) / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2 + dx;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
         engine_sheet_cell.sprite(x, pos[1], cell, art_mob_crab.w, 2),

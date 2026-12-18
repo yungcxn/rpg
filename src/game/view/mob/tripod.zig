@@ -1,6 +1,7 @@
 //! the survey tripod drawn: legs, head, lens, the beam in chunks, the edge marker and lights
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
 const fx_particle = @import("../../fx/particle.zig");
 const fx_particle_kind = @import("../../fx/particle/kind.zig");
@@ -39,7 +40,7 @@ fn seat(hub: [2]f32) [2]f32 {
 const chest = 12;
 const march_ticks = 10;
 const beam_most_px: usize =
-    @intFromFloat(entity_mob_tripod.beam.length + entity_mob_tripod.beam.lens);
+    @divTrunc(entity_mob_tripod.beam.length + entity_mob_tripod.beam.lens, engine_fixed.one);
 pub const max_sprites = 4 * (2 + beam_most_px / art_base_chunk.len);
 
 pub const Drawn = struct {
@@ -111,7 +112,7 @@ pub fn drawn(mobs: *const EntityMobs, tick: u32, i: usize) Drawn {
         .gap, .again, .guard, .brace, .hiss, .bang, .vent, .turn => unreachable,
         .blind, .roll, .fetch, .file => unreachable,
     };
-    const pos = mobs.pos[i];
+    const pos = mobs.drawn_at(i);
     const legs_sprite = cell_at(pos, legs.cell(legs_frame));
     const head_frame = head orelse return .{ .legs = legs_sprite, .head = null, .lens = null };
     const at = [2]f32{ pos[0] + nod[0], pos[1] + nod[1] };
@@ -172,10 +173,11 @@ pub fn beam_sprites(
     const feet = line[0];
     const lens = entity_mob_tripod.lens_at(mobs, i) + @Vector(2, f32){ 0, sag };
     const lift = feet[1] - lens[1];
-    const reach = engine_vecmath.distance(feet, mobs.tripods.of(i).beam);
+    const aimed = engine_fixed.to_float(mobs.tripods.of(i).beam);
+    const reach = engine_vecmath.distance(feet, aimed);
     const far = engine_vecmath.distance(feet, line[1]);
     const end_h = if (reach < 1) chest else lift + (chest - lift) * far / reach;
-    const on_end = [2]f32{ mobs.tripods.of(i).beam[0], mobs.tripods.of(i).beam[1] - chest };
+    const on_end = [2]f32{ aimed[0], aimed[1] - chest };
     const lands = if (end_h < 0) lift * reach / (lift - chest) / far else 1;
     const past = [2]f32{
         feet[0] + (line[1][0] - feet[0]) * lands,
@@ -185,7 +187,7 @@ pub fn beam_sprites(
     const count = mobs.tripods.of(i).count;
     var n = run(out, lens, on_end, phase, count, tick, &chunk_index);
     if (phase == .burst) n += run(out[n..], on_end, past, phase, count, tick, &chunk_index);
-    return .{ n, @max(feet[1], mobs.tripods.of(i).beam[1]) + 1 };
+    return .{ n, @max(feet[1], aimed[1]) + 1 };
 }
 
 const Layer = struct { color: usize, at: i32 };
@@ -314,7 +316,7 @@ pub fn lights(
     const phase = entity_mob_tripod.phase(mobs, i) orelse return 0;
     if (phase == .blink) return 0;
     const lens = entity_mob_tripod.lens_at(mobs, i);
-    const feet = mobs.feet(i);
+    const feet = mobs.feet_px(i);
     const glow: u32 = switch (phase) {
         .sight, .focus => lens_glow,
         .snow => snow_glow,

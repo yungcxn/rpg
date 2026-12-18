@@ -60,7 +60,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
     var game = Game.init_plain();
     game.mobs.n = 1;
     test_util.still(&game, 0);
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     var clanks: u32 = 0;
     var downs: u32 = 0;
     const blows = test_util.grazer.hp / test_util.light1.damage;
@@ -189,7 +189,7 @@ const crab = entity_mob_kind.table.get(.crab);
 
 fn lone_crab(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.crab});
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.player.place(engine_fixed.from_floats(.{ middle[0] + 4, middle[1] - 26 }));
     game.player.dir = .left;
 }
@@ -268,7 +268,7 @@ const banger_harm = entity_mob_kind.table.get(.banger).blast.?.harm;
 
 fn lone_banger(game: *Game, offset: @Vector(2, f32)) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.banger});
-    test_util.feet_at(game, game.mobs.middle(0) + offset);
+    test_util.feet_at(game, game.mobs.middle_px(0) + offset);
     game.mobs.state[0] = .brace;
     game.mobs.timer[0] = 1;
 }
@@ -328,10 +328,10 @@ test "at night a banger holds its fire" {
 fn lone_tripod(game: *Game, offset: @Vector(2, f32)) void {
     const k = std.mem.indexOfScalar(entity_mob.Kind, overworld.baked.mob_kinds, .tripod).?;
     test_util.arena(game, overworld.baked.mob_homes[k .. k + 1], &.{.tripod});
-    test_util.feet_at(game, game.mobs.feet(0) + offset);
+    test_util.feet_at(game, game.mobs.feet_px(0) + offset);
     game.mobs.state[0] = .count;
     game.mobs.tripods.at(0).count = entity_mob_tripod.beam.count - 1;
-    game.mobs.tripods.at(0).beam = game.player.feet_middle();
+    game.mobs.tripods.at(0).beam = engine_fixed.from_floats(game.player.feet_middle());
 }
 
 // the gunk shortcut (dreck-knife, 2026-12-08): only a lunge and a bang spent it
@@ -367,14 +367,14 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     );
     var pair = Game.init_plain();
     lone_tripod(&pair, .{ -96, 0 });
-    const feet = pair.mobs.feet(0);
-    const home = pair.mobs.home[0];
+    const feet = engine_fixed.px(pair.mobs.feet(0));
+    const home = engine_fixed.px(pair.mobs.home[0]);
     test_util.arena(&pair, &.{ home, feet }, &.{ .tripod, .grazer });
-    const mid = pair.mobs.middle(1);
-    pair.mobs.pos[1] = .{ 2 * feet[0] - mid[0] - 48, 2 * feet[1] - mid[1] };
+    const left_of_feet = engine_fixed.from_px(feet) - engine_fixed.from_px(.{ 48, 0 });
+    pair.mobs.pos[1] += left_of_feet - pair.mobs.middle(1);
     pair.mobs.state[0] = .count;
     pair.mobs.tripods.at(0).count = entity_mob_tripod.beam.count - 1;
-    pair.mobs.tripods.at(0).beam = pair.player.feet_middle();
+    pair.mobs.tripods.at(0).beam = engine_fixed.from_floats(pair.player.feet_middle());
     const hp = pair.mobs.hp[1];
     pair.step(.empty);
     try t.expect(pair.mobs.hp[1] < hp and pair.vitals.health == Skilltree.start_health);
@@ -403,7 +403,7 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
         if (kind != .kite) continue;
         placed += 1;
         var game = Game.init_plain();
-        const middle = game.mobs.middle(i);
+        const middle = game.mobs.middle_px(i);
         game.player.place(engine_fixed.from_floats(.{ middle[0] + 20, middle[1] - 26 }));
         var swept = false;
         for (0..400) |_| {
@@ -424,7 +424,7 @@ test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
     for (0..3) |_| game.statuses.add(EntityStatus.Carrier.mob(0), .poison, 60_000, 3);
     var fell = false;
     while (game.mobs.alive(0)) {
-        game.mobs.pos[0][0] += 2;
+        game.mobs.pos[0][0] += engine_fixed.sub(2);
         game.step(.empty);
         fell = game.sounds.contains(.mob_down);
     }
@@ -438,7 +438,7 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     const carrier = EntityStatus.Carrier.mob(0);
     for (0..3) |_| game.statuses.add(carrier, .poison, 60_000, 3);
     game.step(.empty);
-    game.mobs.pos[0][0] += 120;
+    game.mobs.pos[0][0] += engine_fixed.sub(120);
     const far = engine_shader_layout.tile_px * @as(f32, @floatFromInt(world_grid.w - 8));
     game.player.place(engine_fixed.from_floats(.{ far, far / 2 }));
     game.step(.empty);

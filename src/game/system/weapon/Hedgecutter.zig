@@ -3,6 +3,7 @@
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const half_tile = engine_shader_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
@@ -153,12 +154,12 @@ fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
 }
 
 fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const foot = scene.mobs.foot_y(i);
     scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
     if (fight_hit.drain(scene, i, thorn_hp, .blow)) return;
-    _ = scene.mobs.stagger(i, from);
+    _ = scene.mobs.stagger(i, engine_fixed.from_floats(from));
 }
 
 // the risen brambles shed dry bits and crackle, heard at the first

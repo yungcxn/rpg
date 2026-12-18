@@ -132,12 +132,12 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
 
 test "fire: the bomb's blast spares what stands outside it; a banger never burns" {
     var far = scroll_at(30, .grazer);
-    const mob = far.mobs.middle(0);
+    const mob = far.mobs.middle_px(0);
     fight_burn.blast(far.make_scene(), .{ mob[0] + fight_burn.bomb_radius + 4, mob[1] }, 4);
     try t.expectEqual(0, burn_of(&far));
     try t.expectEqual(@as(u16, 1000), far.mobs.hp[0]);
     var boiler = scroll_at(30, .banger);
-    fight_burn.blast(boiler.make_scene(), boiler.mobs.middle(0), 4);
+    fight_burn.blast(boiler.make_scene(), boiler.mobs.middle_px(0), 4);
     try t.expectEqual(0, burn_of(&boiler));
 }
 

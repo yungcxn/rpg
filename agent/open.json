@@ -173,14 +173,22 @@
         {
           "id": "fp-mobs",
           "title": "Mobs, mob kind, act, special, Reel, Status: positions and speeds fixed",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "plan: Mobs pos home aim face, kind rows (px fields as sub(), boxes whole px i32)",
+            "middle and feet in subpixels, middle_px/boxes float px views until fp-fight",
+            "fixed.zig len unit scale within; bend a rotation pair; Poison, Slow integer"
+          ]
         },
         {
           "id": "fp-fight",
           "title": "Shots, combat, hit, Knocks, Lane and the weapon systems: positions fixed",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "cut the bridges: Mobs.middle_px, feet_px, from_floats at mob calls (debt shortcut)",
+            "trap: int literals into a Vec (.{ 0, 1 } face, += 30) compile as subpixels: grep all",
+            "collie drive ends under 1 px off its line (rounded heading); exact needs chord state"
+          ]
         },
         {
           "id": "fp-vitals",

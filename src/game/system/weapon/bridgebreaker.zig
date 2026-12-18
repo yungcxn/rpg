@@ -15,7 +15,7 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
         scene.skilltree.has_class_art(.bridgebreaker);
     if (!collapses) return;
     scene.mobs.timer[i] *|= collapse_hold;
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const foot = scene.mobs.foot_y(i);
     scene.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, collapse_dust, 1.2, 0.3);
     scene.play_at(.long_collapse, middle[0]);

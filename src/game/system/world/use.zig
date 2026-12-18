@@ -1,6 +1,7 @@
 //! the held consumables used: flares burning, the slow heal, the bait (laid: item/Uses.zig)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const item_catalog = @import("../../item/catalog.zig");
 const world_lighting = @import("../../world/lighting.zig");
 const player_health = @import("../../player/health.zig");
@@ -166,9 +167,9 @@ pub fn shied(
 ) ?@Vector(2, f32) {
     const mobs = scene.mobs;
     if (!mobs.row(i).shies_light or !world_lighting.is_night(scene.hour)) return null;
-    const mid = mobs.middle(i);
+    const mid = mobs.middle_px(i);
     const flare = lighting_flare(scene.uses, mid, player_at) orelse return null;
-    return away_from(mobs.row(i).senses.give_up, mid, flare);
+    return away_from(engine_fixed.float_of(mobs.row(i).senses.give_up), mid, flare);
 }
 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted

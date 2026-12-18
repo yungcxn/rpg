@@ -132,7 +132,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
         var game = Game.init_plain();
         game.day_tick = if (night) 0 else noon;
         lone(&game, .crab);
-        const middle = game.mobs.middle(0);
+        const middle = game.mobs.middle_px(0);
         game.player.place(engine_fixed.from_floats(.{ middle[0] + 40, middle[1] - 26 }));
         for (0..120) |_| {
             if (game.mobs.state[0] == .chase) break;
@@ -159,7 +159,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.player.place(engine_fixed.from_floats(.{ middle[0] + 60, middle[1] + 30 }));
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
     const player_at = game.player.feet_middle();
@@ -169,7 +169,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var swats: usize = 0;
     while (game.uses.bait.left > 0) {
         game.step(.empty);
-        nearest = @min(nearest, engine_vecmath.distance(game.mobs.middle(0), game.uses.bait.at));
+        nearest = @min(nearest, engine_vecmath.distance(game.mobs.middle_px(0), game.uses.bait.at));
         swings += @intFromBool(game.mobs.state[0] == .lunge);
         swats += @intFromBool(game.sounds.contains(.bait_swat));
     }
@@ -184,7 +184,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     const player_at = @Vector(2, f32){ 0, 0 };
     game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = use.bait_ticks };
     const every = EntityStatus.rules.get(.annoying).ticks;
@@ -202,7 +202,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const far = @Vector(2, f32){ home[0] + 140, home[1] };
     test_util.arena(&game, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), game.mobs.herd.leader(&game.mobs, 1));
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
     const player_at = @Vector(2, f32){ 0, 0 };
     try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
@@ -217,7 +217,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     game.day_tick = noon;
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.player.place(engine_fixed.from_floats(.{ middle[0] - 50, middle[1] + 20 }));
     const player_at = game.player.feet_middle();
     const annoying = EntityStatus.Carrier.mob(0);

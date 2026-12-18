@@ -81,9 +81,9 @@ test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 
     for (0..twist.windup + twist.active + 10) |_| game.step(.empty);
     try t.expectEqual(.heavy, game.player.move);
     try t.expect(game.player.stuck_in(twist));
-    const at = game.mobs.middle(0);
+    const at = game.mobs.middle_px(0);
     for (0..10) |_| game.step(.empty);
-    try t.expectEqual(at, game.mobs.middle(0));
+    try t.expectEqual(at, game.mobs.middle_px(0));
     game.step(test_util.press(.heavy));
     try t.expectEqual(.rip, game.player.move);
     for (0..30) |_| game.step(.empty);
@@ -133,7 +133,7 @@ fn dreck_at(game: *Game, dx: f32) void {
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .dreck;
     game.mobs.hp[0] = 2000;
-    game.mobs.face[0] = .{ -1, 0 };
+    game.mobs.face[0] = .{ -engine_fixed.one, 0 };
 }
 
 // holds the heavy key into the charged heavy, lets go (the held charge was its wind up: it lands
@@ -203,12 +203,12 @@ test "dreck: the clinch holds the mob it grabs, heard: it stands reeling or open
         game.mobs.kind[0] = kind;
         game.mobs.poise[0] = game.mobs.row(0).poise;
         try clinch(&game, state);
-        const at = game.mobs.middle(0);
+        const at = game.mobs.middle_px(0);
         for (0..fight_weapon_dreck.clinch_ticks - 1) |_| {
             game.step(.empty);
             try t.expect(game.mobs.state[0] == .stagger or game.mobs.open(0));
         }
-        try t.expectEqual(at, game.mobs.middle(0));
+        try t.expectEqual(at, game.mobs.middle_px(0));
     };
 }
 
@@ -219,7 +219,7 @@ test "dreck: a shiv into the clinched crab lands free, it stays held where it st
     game.mobs.poise[0] = game.mobs.row(0).poise;
     try clinch(&game, .recover);
     try t.expectEqual(.stagger, game.mobs.state[0]);
-    const at = game.mobs.middle(0);
+    const at = game.mobs.middle_px(0);
     const grabbed = game.mobs.hp[0];
     game.step(test_util.press(.attack));
     for (0..fight_weapon_dreck.clinch_ticks - 2) |_| {
@@ -227,7 +227,7 @@ test "dreck: a shiv into the clinched crab lands free, it stays held where it st
         try t.expectEqual(.stagger, game.mobs.state[0]);
     }
     try t.expect(game.mobs.hp[0] < grabbed);
-    try t.expectEqual(at, game.mobs.middle(0));
+    try t.expectEqual(at, game.mobs.middle_px(0));
 }
 
 // a stab, then the clinch from stab range, stepped until its grab lands, heard once

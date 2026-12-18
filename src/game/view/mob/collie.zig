@@ -82,9 +82,9 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     };
 
     const x =
-        mobs.pos[i][0] + mobs.row(i).size / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2;
+        mobs.drawn_at(i)[0] + (mobs.size_px(i) - art_mob_crab.w * engine_shader_layout.tile_px) / 2;
     const cell = anim.cell(frame);
-    const at = mobs.pos[i][1];
+    const at = mobs.drawn_at(i)[1];
     return engine_sheet_cell.feet_up(
         engine_sheet_cell.sprite(x, at, cell, art_mob_crab.w, 2),
         art_mob_collie.feet_up,

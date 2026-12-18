@@ -1,6 +1,7 @@
 //! Shepherd's Reach in play: the point's hold off, run, bell, rake (kb/design/weapons.txt)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const Scene = @import("../Scene.zig");
@@ -64,7 +65,7 @@ pub fn cut(self: *Reach, context: Context, blow: Blow) void {
     const scene = context.scene;
     const knocks = context.knocks;
     const i = blow.mob;
-    if (bell_under(scene)) |bell| scene.play_at(bell, scene.mobs.middle(i)[0]);
+    if (bell_under(scene)) |bell| scene.play_at(bell, scene.mobs.middle_px(i)[0]);
     const light = scene.mobs.row(i).heft == .small;
     const hopping = scene.player.move == .heavy or scene.player.move == .heavy2 or
         scene.player.move == .charged;
@@ -152,7 +153,7 @@ fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
 fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
     const ahead = scene.player.dir.ahead();
     const feet = scene.player.feet_middle();
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const across = ahead[0] * (middle[1] - feet[1]) - ahead[1] * (middle[0] - feet[0]);
     const side: f32 = if (across >= 0) 1 else -1;
     const lean = fight_weapon_reach.aside_ahead;
@@ -232,7 +233,7 @@ const landing_dust = 3;
 
 // px a step a caught mob is dragged at most (under half a tile: never past a wall), and the
 // steps a tick
-const drag_step = 7;
+const drag_step = engine_fixed.sub(7);
 const drag_steps = 4;
 // ticks the heap stays off balance once the rake lets go
 const heap_stagger = 30;
@@ -272,7 +273,8 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
             feet[0] + out[0] * deep - out[1] * across,
             feet[1] + out[1] * deep + out[0] * across,
         };
-        mobs.reel_to(i, to, drag_step, drag_steps, heap_stagger, scene.solid);
+        const to_at = engine_fixed.from_floats(to);
+        mobs.reel_to(i, to_at, drag_step, drag_steps, heap_stagger, scene.solid);
     }
     if (passed < active) return;
     for (0..mobs.n) |i| if (scene.swing.mobs.isSet(i)) draw_onto(scene, i, stacks(scene));

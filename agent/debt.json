@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-18 23:06",
-      "secs": 66.749646105,
+      "at": "2026-12-18 23:49",
+      "secs": 70.730685071,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-18 23:02",
-      "secs": 23.734,
+      "at": "2026-12-18 23:38",
+      "secs": 66.771,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -171,7 +171,12 @@
     },
     {
       "at": "2026-12-18 22:58",
-      "what": "shortcut: engine/fixed.zig to_float, from_float, from_floats bridge the subpixel player to the float mobs, shots, fight specs, Homesick trail and view; fp-sweep deletes them once those are fixed",
+      "what": "shortcut: engine/fixed.zig to_float, float_of, from_float, from_floats, Mobs.middle_px, feet_px, the sight casts and beam_line bridge the subpixel player and mobs to the float shots, fight specs, Homesick trail and view; fp-fight and fp-sweep delete them",
+      "note": ""
+    },
+    {
+      "at": "2026-12-18 23:59",
+      "what": "perf: fast combat_full mobs 0.6 -> 0.8 us (B/A 1.30, ins only +2.6%) since fp-mobs: latency of unit's f64 sqrt, int float casts, px stepped slides; cpu total B/A 0.976; hot-hits looks at it",
       "note": ""
     }
   ]

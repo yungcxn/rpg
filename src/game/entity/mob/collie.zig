@@ -1,5 +1,6 @@
 //! the collie's rules: the nip, the drive and the herd it sheds; its trot, whistle and snaps
 
+const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
 const fight_status = @import("../../fight/status.zig");
@@ -17,18 +18,18 @@ pub const row = kind.kind_row(.{
     .sound_falls_off = true,
     .hp = 60,
     .poise = 3,
-    .senses = .{ .spot = 88, .give_up = 160, .nose = true },
+    .senses = .{ .spot = engine_fixed.sub(88), .give_up = engine_fixed.sub(160), .nose = true },
     .size = 32,
     .body = .{ 6, 12, 20, 14 },
     .base = .{ 8, 20, 16, 6 },
     .attacks = &[_]kind.Attack{ nip, drive },
     .death = 30,
-    .run = 1.2,
+    .run = engine_fixed.sub(1.2),
     .back = 2,
     .herd = .leader,
     .shed = kind.Shed{
-        .speed = 1.9,
-        .reach = 18,
+        .speed = engine_fixed.sub(1.9),
+        .reach = engine_fixed.sub(18),
         .ticks = 240,
         .stray_harm = 10,
         .self_harm = 10,
@@ -37,25 +38,25 @@ pub const row = kind.kind_row(.{
 });
 
 const nip: kind.Attack = .{
-    .reach = 46,
+    .reach = engine_fixed.sub(46),
     .windup = 18,
     .lock = 10,
     .active = 6,
     .recover = 20,
-    .speed = 4,
+    .speed = engine_fixed.sub(4),
     .harm = 10,
-    .claw = 4,
+    .claw = engine_fixed.sub(4),
 };
 
 const drive: kind.Attack = .{
-    .reach = 66,
+    .reach = engine_fixed.sub(66),
     .windup = 24,
     .lock = 16,
     .active = 20,
     .recover = 30,
-    .speed = 2.6,
+    .speed = engine_fixed.sub(2.6),
     .harm = 20,
-    .claw = 4,
+    .claw = engine_fixed.sub(4),
     .parry = false,
     .curve = 0.7,
 };

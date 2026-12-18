@@ -38,7 +38,7 @@ pub fn ignite(scene: Scene, i: usize, stacks: u3) void {
     if (!scene.mobs.alive(i)) return;
     const most = EntityStatus.max_for(scene.mobs.kind[i], .burn);
     if (!scene.statuses.inflict(i, .burn, most, stacks)) return;
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     scene.parts.burst(.flame, middle, 4, 6, 0.8, 1.2);
     scene.play_at(.ignite, middle[0]);
 }

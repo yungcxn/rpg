@@ -152,7 +152,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
         const sound = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
         const blow = EntityMobFatigue.blow_of(spec.motion, scene.player.move);
-        const middle = scene.mobs.middle(i);
+        const middle = scene.mobs.middle_px(i);
         fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const weight = fight_combat.weight(scene.player.move);
         const taken =

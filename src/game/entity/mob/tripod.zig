@@ -1,5 +1,6 @@
 //! the survey tripod in play: its beam row, count phases, lens, leg steps and sounds
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
@@ -20,7 +21,7 @@ pub const row = kind.kind_row(.{
     .hp = 80,
     .poise = 5,
     .back = 2,
-    .senses = .{ .spot = 128, .give_up = 224 },
+    .senses = .{ .spot = engine_fixed.sub(128), .give_up = engine_fixed.sub(224) },
     .size = 48,
     .body = .{ 16, 6, 16, 38 },
     .base = .{ 17, 39, 14, 6 },
@@ -29,13 +30,13 @@ pub const row = kind.kind_row(.{
     .flip = 75,
     .death = 45,
     .wreck_sound = .tripod_death,
-    .run = 0.6,
+    .run = engine_fixed.sub(0.6),
     .beam = kind.Beam{
-        .range = 144,
-        .near = 48,
-        .prefer = 96,
-        .view = .{ 152, 82 },
-        .lens = 36,
+        .range = engine_fixed.sub(144),
+        .near = engine_fixed.sub(48),
+        .prefer = engine_fixed.sub(96),
+        .view = .{ engine_fixed.sub(152), engine_fixed.sub(82) },
+        .lens = engine_fixed.sub(36),
         .plant = 8,
         .count = 150,
         .focus = 90,
@@ -43,30 +44,30 @@ pub const row = kind.kind_row(.{
         .blink = 136,
         .blink_ticks = 2,
         .grace = 8,
-        .follow = 2.0,
+        .follow = engine_fixed.sub(2.0),
         .active = 6,
         .cool = 90,
-        .length = 160,
+        .length = engine_fixed.sub(160),
         .harm = 30,
         .soft = 2,
         .plan = 12,
         .lead = 30,
-        .lead_most = 48,
-        .wake = 32,
+        .lead_most = engine_fixed.sub(48),
+        .wake = engine_fixed.sub(32),
     },
     .footing = kind.Footing{ .legs = 2, .window = 90 },
 });
 pub const beam = row.beam.?;
 
 const kick: kind.Attack = .{
-    .reach = 24,
+    .reach = engine_fixed.sub(24),
     .windup = 16,
     .lock = 10,
     .active = 5,
     .recover = 24,
-    .speed = 0.6,
+    .speed = engine_fixed.sub(0.6),
     .harm = 10,
-    .claw = 10,
+    .claw = engine_fixed.sub(10),
 };
 
 comptime {
@@ -102,9 +103,11 @@ pub fn phase(mobs: *const Mobs, i: usize) ?Phase {
     return if (count >= beam.focus) .focus else .sight;
 }
 
+/// in whole px (the view and the beam's draw)
 pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
     const core = lens_px.get(EngineSheetStrip.facing(mobs.face[i]))[0] orelse lens_behind;
-    return mobs.pos[i] + core;
+    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(mobs.pos[i]));
+    return at + core;
 }
 
 pub fn sound(mobs: *const Mobs, i: usize, event: ?mob.Event, tick: u32) ?cue.Heard {
@@ -150,7 +153,8 @@ const max_pitch = 105;
 pub const Row = struct {
     count: u8 = 0,
     lost: u8 = 0,
-    beam: @Vector(2, f32) = .{ 0, 0 },
+    // where the beam points, in subpixels
+    beam: engine_fixed.Vec = .{ 0, 0 },
     goal: u16 = 0,
     step: u16 = 0,
     spent: bool = false,

@@ -225,14 +225,16 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
     for ([_]?card.Id{ .ring_true, null }) |id| {
         var game = if (id) |worn_card| wearing(worn_card) else Game.init_plain();
         const homes = overworld.baked.mob_homes;
-        const far = [2]f32{ homes[0][0], homes[0][1] + 200 };
+        const far = [2]i32{ homes[0][0], homes[0][1] + 200 };
         test_util.arena(&game, &.{ homes[0], far }, &.{ .grazer, .crab });
         test_util.until_lunge(&game);
         try t.expectEqual(entity_mob.State.lunge, game.mobs.state[0]);
         const player_at = game.player.feet_middle();
-        const middle = game.mobs.middle(1);
-        game.mobs.pos[1][0] += player_at[0] + 12 - middle[0];
-        game.mobs.pos[1][1] += player_at[1] - middle[1];
+        const middle = game.mobs.middle_px(1);
+        game.mobs.pos[1] += engine_fixed.from_floats(.{
+            player_at[0] + 12 - middle[0],
+            player_at[1] - middle[1],
+        });
         game.mobs.state[1] = .chase;
         game.step(test_util.press(.parry));
         for (0..20) |_| {
@@ -262,17 +264,18 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
             .patrol, .alert, .chase, .windup, .lunge, .recover => true,
             else => false,
         };
-        const middle = game.mobs.middle(0);
-        try t.expectEqual(plain and free, game.mobs.stagger(0, .{ middle[0] - 10, middle[1] }));
+        const middle = game.mobs.middle_px(0);
+        const left = engine_fixed.from_floats(.{ middle[0] - 10, middle[1] });
+        try t.expectEqual(plain and free, game.mobs.stagger(0, left));
         if (!(plain and free)) {
             try t.expectEqual(state, game.mobs.state[0]);
             continue;
         }
-        try t.expect(game.mobs.middle(0)[0] == middle[0]);
+        try t.expect(game.mobs.middle_px(0)[0] == middle[0]);
         for (0..EntityMobs.stagger_ticks + 1) |_| game.step(.empty);
         const after = game.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
-        try t.expect(game.mobs.middle(0)[0] > middle[0]);
+        try t.expect(game.mobs.middle_px(0)[0] > middle[0]);
     };
 }
 

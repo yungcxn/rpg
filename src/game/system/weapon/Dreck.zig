@@ -1,6 +1,7 @@
 //! Dreck in play (kb/design/weapons.txt Dreck): gunk, the stuck twist, plunge, clinch, hamstring
 
 const EntityStatus = @import("../../entity/Status.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
@@ -53,7 +54,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     const scene = context.scene;
     const i = blow.mob;
     const move = scene.player.move;
-    const at = scene.mobs.middle(i);
+    const at = scene.mobs.middle_px(i);
     if (move == .charged) scene.play_at(.dreck_screech, at[0]);
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
@@ -63,7 +64,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
         fight_hit.deepen(scene, fight_combat.weight(move), level - 1);
     }
     if (move == .lunge) {
-        scene.mobs.grab(i, blow.from, fight_weapon_dreck.clinch_ticks);
+        scene.mobs.grab(i, engine_fixed.from_floats(blow.from), fight_weapon_dreck.clinch_ticks);
         scene.play_at(.dreck_grab, at[0]);
     }
     if (move == .back_cut) {

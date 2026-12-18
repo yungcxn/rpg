@@ -255,9 +255,9 @@ fn place(game: *sim.Game, at: Place) void {
             mobs.timer[0] = 60_000;
             mobs.hp[0] = 250;
             const feet = game.player.feet_middle();
-            const middle = mobs.middle(0);
+            const middle = mobs.middle_px(0);
             const move = [2]f32{ feet[0] + dx - middle[0], feet[1] - 8 - middle[1] };
-            mobs.pos[0] = .{ mobs.pos[0][0] + move[0], mobs.pos[0][1] + move[1] };
+            mobs.pos[0] += engine_fixed.from_floats(move);
             mobs.home[0] = mobs.pos[0];
         },
         .princess => {

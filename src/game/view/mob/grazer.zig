@@ -18,7 +18,7 @@ pub const on_feet = art_mob.walk ++ [_]u32{
 pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     const mobs = seen.mobs;
     const tick = seen.tick;
-    const pos = mobs.pos[i];
+    const pos = mobs.drawn_at(i);
     const feet = seen.player.feet();
     const lunge_left = mobs.aim[i][0] < 0;
     const turning = tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;

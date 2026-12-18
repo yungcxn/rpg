@@ -1,6 +1,7 @@
 //! what the player's blows, bolts and spells hit: dummy, mobs and objects
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 
 /// a thing a blow, a chain or a shot can hit
 pub const Target = union(enum) {
@@ -10,7 +11,7 @@ pub const Target = union(enum) {
 
     pub fn middle(self: Target, mobs: *const EntityMobs) @Vector(2, f32) {
         return switch (self) {
-            .mob => |i| mobs.middle(i),
+            .mob => |i| mobs.middle_px(i),
             .dummy => engine_vecmath.middle(EntityDummy.body(overworld.baked.dummy)),
             .object => |i| engine_vecmath.middle(object_box(overworld.baked.obj_pos[i])),
         };
@@ -139,9 +140,9 @@ pub fn hit_mob_plain(
     from: @Vector(2, f32),
     sound: recipe.Id,
 ) u16 {
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const before = scene.mobs.hp[i];
-    const hit = scene.mobs.hit_by(i, from, damage, poise, blow);
+    const hit = scene.mobs.hit_by(i, engine_fixed.from_floats(from), damage, poise, blow);
     const taken = before - scene.mobs.hp[i];
     fx_numbers.lost(scene, i, .blow, taken, engine_vecmath.unit_or(middle - from, .{ 0, 0 }));
     const foot = scene.mobs.foot_y(i);
@@ -187,10 +188,10 @@ pub fn hit_mob_plain(
 pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks: usize) void {
     const mobs = scene.mobs;
     if (!mobs.alive(j)) return;
-    const at = mobs.middle(j);
+    const at = mobs.middle_px(j);
     fx_particle.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
     const before = mobs.hp[j];
-    const hit = mobs.hit(j, from, harm, mobs.row(j).poise);
+    const hit = mobs.hit(j, engine_fixed.from_floats(from), harm, mobs.row(j).poise);
     const away = engine_vecmath.unit_or(at - from, .{ 0, 0 });
     fx_numbers.lost(scene, j, .blow, before - mobs.hp[j], away);
     if (hit == .down) wreck(scene, j);
@@ -207,7 +208,7 @@ pub fn drain(scene: Scene, i: usize, hp: u16, source: FxNumbers.Source) bool {
 
 /// maybe a soda drops
 pub fn wreck(scene: Scene, i: usize) void {
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const foot = scene.mobs.foot_y(i);
     scene.numbers.end_mob(@intCast(i), middle);
     const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
@@ -218,7 +219,7 @@ pub fn wreck(scene: Scene, i: usize) void {
     const sound = entity_mob_cue.wreck_sound(scene.mobs.kind[i]);
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
-        const ground = scene.mobs.feet(i);
+        const ground = scene.mobs.feet_px(i);
         scene.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
     }
     scene.play_at(sound, middle[0]);
@@ -314,7 +315,7 @@ pub fn burst_at(
     var standing: EntityMobs.Set = .empty;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !engine_vecmath.near(
-            scene.mobs.middle(i),
+            scene.mobs.middle_px(i),
             at,
             radius,
         )) continue;

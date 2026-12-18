@@ -10,11 +10,10 @@ const engine_fixed = @import("engine:fixed.zig");
 
 pub fn grab(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
-    const way = mobs.face[i] * @as(@Vector(2, f32), @splat(PlayerGrip.throw_px));
     const grip: PlayerGrip = .{
         .by = @intCast(i),
         .from = scene.player.pos,
-        .throw = engine_fixed.from_floats(way),
+        .throw = engine_fixed.scale(mobs.face[i], engine_fixed.sub(PlayerGrip.throw_px)),
     };
     mobs.state[i] = .recover;
     mobs.timer[i] = PlayerGrip.total + mobs.strike(i).recover;
@@ -24,7 +23,7 @@ pub fn grab(scene: Scene, i: usize) void {
     scene.player.ledge_hop = null;
     scene.player.grip = 0;
     scene.grip.* = grip;
-    scene.play_at(.pigeon_catch, mobs.middle(i)[0]);
+    scene.play_at(.pigeon_catch, mobs.middle_px(i)[0]);
 }
 
 // the post knocked out of its hold drops the player where it stands
@@ -42,12 +41,12 @@ pub fn step(scene: Scene) void {
     const lure = mobs.row(grip.by).decoy.?;
     const tongs = entity_mob_decoy.mouth(mobs, grip.by, lure);
     const off = engine_fixed.to_float(scene.player.pos) - scene.player.feet_middle();
-    const at_tongs = engine_fixed.from_floats(tongs + off);
+    const at_tongs = tongs + engine_fixed.from_floats(off);
     switch (grip.beat()) {
         .lift => go_to(scene, grip.part(grip.from, at_tongs)),
         .shake => {
             if (grip.tick == PlayerGrip.hoist_ticks) {
-                hurt.take(scene, PlayerGrip.harm, mobs.middle(grip.by));
+                hurt.take(scene, PlayerGrip.harm, mobs.middle_px(grip.by));
                 if (scene.player.grip == null) {
                     scene.grip.* = null;
                     return;

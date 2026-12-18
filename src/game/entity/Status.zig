@@ -4,6 +4,7 @@
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
 const fight_status = @import("../fight/status.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const Status = @This();
 const status_carrier = @import("Status/carrier.zig");
@@ -168,7 +169,7 @@ pub fn clear(self: *Status, carrier: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(self: *Status, carrier: Carrier, at: @Vector(2, f32)) u16 {
+pub fn drain(self: *Status, carrier: Carrier, at: engine_fixed.Vec) u16 {
     return self.poison.drain(@backingInt(carrier), self.stacks(carrier, .poison), at);
 }
 
@@ -251,8 +252,8 @@ pub fn is_stunned(self: *const Status, carrier: Carrier) bool {
     return self.stuns.left[@backingInt(carrier)] > 0;
 }
 
-/// the share of speed left: 1 with no slow, 25% less a stack
-pub fn pace(self: *const Status, carrier: Carrier) f32 {
+/// the quarters of speed left: 4 with no slow, one less a stack
+pub fn pace(self: *const Status, carrier: Carrier) u8 {
     return StatusSlow.pace(self.stacks(carrier, .slow));
 }
 
@@ -266,7 +267,7 @@ test "a hit adds a stack, each drops on its own clock, past the max the shortest
     for (0..2) |_| _ = statuses.tick(&out);
     statuses.add(carrier, .slow, 4, 2);
     try t.expectEqual(2, statuses.stacks(carrier, .slow));
-    try t.expectEqual(0.5, statuses.pace(carrier));
+    try t.expectEqual(2, statuses.pace(carrier));
     statuses.add(carrier, .slow, 4, 2);
     try t.expectEqual(2, statuses.stacks(carrier, .slow));
     for (0..3) |_| try t.expectEqual(0, statuses.tick(&out).len);
@@ -274,7 +275,7 @@ test "a hit adds a stack, each drops on its own clock, past the max the shortest
     try t.expectEqual(1, drops.len);
     try t.expectEqual(Drop{ .carrier = carrier, .kind = .slow, .n = 2 }, drops[0]);
     try t.expectEqual(0, statuses.stacks(carrier, .slow));
-    try t.expectEqual(1, statuses.pace(carrier));
+    try t.expectEqual(4, statuses.pace(carrier));
 }
 
 test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune takes no stack" {

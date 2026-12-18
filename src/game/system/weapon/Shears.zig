@@ -1,11 +1,11 @@
 //! Shears in play: the second snip, back hits, grip, the run through (kb/design/weapons.txt)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
@@ -81,8 +81,8 @@ pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(
 }
 
 fn behind(scene: Scene, i: usize, from: @Vector(2, f32)) bool {
-    const middle = scene.mobs.middle(i);
-    const away = engine_vecmath.unit_or(middle - from, .{ 0, 0 });
+    const off = scene.mobs.middle(i) - engine_fixed.from_floats(from);
+    const away = engine_fixed.unit_or(off, .{ 0, 0 });
     return EntityMobFatigue.face_of(away, scene.mobs.face[i]) == .back;
 }
 
@@ -95,7 +95,7 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     const i = blow.mob;
     const from = blow.from;
     const back = blow.back;
-    const at = scene.mobs.middle(i)[0];
+    const at = scene.mobs.middle_px(i)[0];
     if (back) scene.play_at(.shears_back, at);
     if (back and scene.skilltree.has_class_art(.shears)) {
         const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
@@ -103,6 +103,6 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     }
     const move = scene.player.move;
     if (move != .heavy and move != .heavy2) return;
-    scene.mobs.grab(i, from, fight_weapon_shears.grip_ticks);
+    scene.mobs.grab(i, engine_fixed.from_floats(from), fight_weapon_shears.grip_ticks);
     scene.play_at(.shears_grip, at);
 }

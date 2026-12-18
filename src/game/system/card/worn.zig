@@ -100,10 +100,10 @@ pub fn parried(scene: Scene, opened: usize) void {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (i == opened) continue;
-        const middle = mobs.middle(i);
+        const middle = mobs.middle_px(i);
         const offset = middle - player_at;
         if (@reduce(.Add, offset * offset) > clang_reach_px * clang_reach_px) continue;
-        if (!mobs.stagger(i, player_at)) continue;
+        if (!mobs.stagger(i, engine_fixed.from_floats(player_at))) continue;
         fx_particle.spark_off(scene.parts, middle, mobs.foot_y(i), player_at, stagger_sparks);
     }
 }

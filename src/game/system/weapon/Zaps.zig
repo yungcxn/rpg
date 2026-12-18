@@ -3,6 +3,7 @@
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const Scene = @import("../Scene.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_hit = @import("../fight/hit.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const EngineRng = @import("engine:Rng.zig");
@@ -38,14 +39,15 @@ pub fn step(self: *Zaps, scene: Scene) void {
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const reach = scene.statuses.zap(EntityStatus.Carrier.mob(i)) orelse continue;
-        const from = mobs.middle(i);
+        const from = mobs.middle_px(i);
         const j = nearest(scene, i, from, reach) orelse continue;
         self.strike(scene, from, j);
     }
 }
 
 fn nearest(scene: Scene, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
-    return scene.mobs.nearest(from, reach, i, struct {
+    const from_at = engine_fixed.from_floats(from);
+    return scene.mobs.nearest(from_at, engine_fixed.from_float(reach), i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
         }
@@ -66,7 +68,7 @@ pub fn arc(
 }
 
 fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
-    const to = scene.mobs.middle(j);
+    const to = scene.mobs.middle_px(j);
     self.arc(scene, from, to, false);
     const foot = scene.mobs.foot_y(j);
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);

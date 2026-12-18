@@ -118,7 +118,7 @@ fn in_ring(from: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 
 fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, f32) {
     return switch (target) {
-        .mob => |i| scene.mobs.feet(i),
+        .mob => |i| scene.mobs.feet_px(i),
         .dummy => EntityDummy.feet(overworld.baked.dummy),
         .object => unreachable,
     };
@@ -145,7 +145,7 @@ pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target
     }
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const mob_feet = mobs.feet(i);
+        const mob_feet = mobs.feet_px(i);
         const distance = engine_vecmath.distance(mob_feet, feet);
         if (!in_ring(mob_feet, feet) or distance >= best_px) continue;
         best = .{ .mob = @intCast(i) };
@@ -318,7 +318,7 @@ pub fn body_of(
     };
     const dummy = overworld.baked.dummy;
     return switch (aimed) {
-        .mob => |i| .of(mobs.body_of(i), mobs.feet(i)),
+        .mob => |i| .of(mobs.body_of(i), mobs.feet_px(i)),
         .dummy => .of(EntityDummy.body(dummy), EntityDummy.feet(dummy)),
         .object => unreachable,
     };
@@ -433,7 +433,7 @@ fn stack(scene: Scene, i: usize) void {
     if (most == 0 or scene.statuses.stacks(carrier, .clap) >= most) return;
     scene.statuses.add(carrier, .clap, EntityStatus.rules.get(.clap).ticks, most);
     const stacks = scene.statuses.stacks(carrier, .clap);
-    const x = scene.mobs.middle(i)[0];
+    const x = scene.mobs.middle_px(i)[0];
     if (stacks == most) {
         scene.statuses.pin(carrier, .clap, clap_wait);
         scene.play_at(.glove_armed, x);
@@ -455,12 +455,12 @@ pub fn dropped(self: *Glove, scene: Scene, drop: EntityStatus.Drop) void {
     const i = @backingInt(drop.carrier) - 1;
     if (drop.n != EntityStatus.max_for(scene.mobs.kind[i], .clap)) return;
     self.claps[i] = 1;
-    scene.play_at(.glove_clap_in, scene.mobs.middle(i)[0]);
+    scene.play_at(.glove_clap_in, scene.mobs.middle_px(i)[0]);
 }
 
 fn clap(scene: Scene, i: usize) void {
     if (!scene.mobs.alive(i)) return;
-    const middle = scene.mobs.middle(i);
+    const middle = scene.mobs.middle_px(i);
     const damage = fight_weapon_glove.clap_damage;
     const poise = fight_weapon_glove.clap_poise;
     _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, .glove_clap);

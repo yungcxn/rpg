@@ -1,5 +1,6 @@
 //! the pigeonhole's rules: the post's grab and the V that catches and files; the filing shuffle
 
+const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const cue = @import("cue.zig");
 const kind = @import("kind.zig");
@@ -12,33 +13,33 @@ pub const row = kind.kind_row(.{
     .hp = 90,
     .poise = 4,
     .back = 2,
-    .senses = .{ .spot = 80, .give_up = 160 },
+    .senses = .{ .spot = engine_fixed.sub(80), .give_up = engine_fixed.sub(160) },
     .size = 32,
     .body = .{ 5, 2, 22, 26 },
     .base = .{ 7, 22, 18, 8 },
     .attacks = &[_]kind.Attack{post},
     .death = 30,
-    .run = 0.5,
+    .run = engine_fixed.sub(0.5),
     .decoy = kind.Decoy{
-        .mouth_px = 18,
-        .mouth_out = 14,
+        .mouth = engine_fixed.sub(18),
+        .mouth_out = engine_fixed.sub(14),
         .file = 40,
         .weak = 2,
         .jam = 40,
-        .knocked = 0.8,
+        .knocked = engine_fixed.sub(0.8),
     },
 });
 
 const post: kind.Attack = .{
-    .reach = 32,
+    .reach = engine_fixed.sub(32),
     .windup = 28,
     .lock = 18,
     .active = 8,
     .recover = 30,
-    .speed = 0.5,
+    .speed = engine_fixed.sub(0.5),
     .harm = 20,
     // body 11 + lunge 4 fall 12 short of a player's feet at reach; 6 spare (test_pigeonhole)
-    .claw = 18,
+    .claw = engine_fixed.sub(18),
     .parry = false,
 };
 

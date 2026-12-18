@@ -117,7 +117,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     const spec = fight_class.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.tick < circle.next_catch[i]) continue;
-        if (!in_ring(mid, scene.mobs.feet(i))) continue;
+        if (!in_ring(mid, scene.mobs.feet_px(i))) continue;
         circle.next_catch[i] = scene.tick + circle_again;
         _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
         fight_burn.ignite(scene, i, 1);

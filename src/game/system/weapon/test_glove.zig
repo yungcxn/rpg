@@ -1,6 +1,7 @@
 //! tests: the hands scroll's glove: reach, the combo's clap stacks, the double clap, the count
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Glove = @import("Glove.zig");
 const glove_path = @import("Glove/path.zig");
@@ -27,7 +28,8 @@ fn glove_at(dx: f32) Game {
     const dummy = EntityDummy.feet(overworld.baked.dummy);
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 3 * Glove.reach_x, 0 });
     const feet = game.player.feet_middle();
-    game.mobs.pos[0] += feet + @Vector(2, f32){ dx, 0 } - game.mobs.feet(0);
+    const shift = feet + @Vector(2, f32){ dx, 0 } - game.mobs.feet_px(0);
+    game.mobs.pos[0] += engine_fixed.from_floats(shift);
     game.mobs.hp[0] = hp;
     game.player.dir = .right;
     game.player.weapon = .glove;
@@ -207,7 +209,7 @@ fn hold_heavy(game: *Game, held: usize, leave: ?usize) void {
     const key = test_util.press(.heavy);
     game.step(key);
     for (0..held) |tick| {
-        if (leave == tick) game.mobs.pos[0][0] += 3 * Glove.reach_x;
+        if (leave == tick) game.mobs.pos[0][0] += engine_fixed.sub(3 * Glove.reach_x);
         game.step(key);
     }
     game.step(.empty);

@@ -1,6 +1,7 @@
 //! Fallow, the scythe: poison in its cuts, the hook's drag, the way back (kb/design/weapons.txt)
 
 const EntityStatus = @import("../../entity/Status.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const fx_particle = @import("../fx/particle.zig");
@@ -8,7 +9,7 @@ const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
 // px the hook drags a struck mob toward the player
-pub const hook_px = 10;
+pub const hook = engine_fixed.sub(10);
 // the whirl's later turns reap again, each a step higher as it winds up (Mixer.pitch_unit)
 const turn_pitch = 16;
 const turn_gain = EngineAudioMixer.full * 4 / 5;
@@ -25,9 +26,11 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
     if (most > 0) fx_particle.poison_spurts(scene.parts, scene.mobs, i, from, gain);
     if (!scene.mobs.alive(i)) return;
     if (scene.statuses.inflict(i, .poison, most, 1)) {
-        scene.play_at(.poison_hiss, scene.mobs.middle(i)[0]);
+        scene.play_at(.poison_hiss, scene.mobs.middle_px(i)[0]);
     }
-    if (scene.player.move == .light3) scene.mobs.pull(i, scene.player.feet_middle(), hook_px);
+    if (scene.player.move == .light3) {
+        scene.mobs.pull(i, engine_fixed.from_floats(scene.player.feet_middle()), hook);
+    }
 }
 
 /// the spin whirls a turn more a level (set outside the spin, never mid whirl); each new turn

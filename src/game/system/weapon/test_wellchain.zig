@@ -34,21 +34,21 @@ fn run(game: *Game, ticks: usize) void {
 
 test "wellchain: the cast reels a small mob in to the feet, staggered" {
     var game = wellchain_game(.grazer, 44);
-    const before = game.mobs.middle(0)[0] - game.player.feet_middle()[0];
+    const before = game.mobs.middle_px(0)[0] - game.player.feet_middle()[0];
     hold_heavy(&game);
     var reeled = false;
     for (0..60) |_| {
         game.step(.empty);
         if (game.player.move == .reel) reeled = true;
     }
-    const after = game.mobs.middle(0)[0] - game.player.feet_middle()[0];
+    const after = game.mobs.middle_px(0)[0] - game.player.feet_middle()[0];
     try t.expect(reeled);
     try t.expect(after < before - 16);
 }
 
 test "wellchain: the cast draws the player to a big mob, which stays put" {
     var game = wellchain_game(.banger, 44);
-    const home = game.mobs.middle(0);
+    const home = game.mobs.middle_px(0);
     const from = game.player.feet_middle()[0];
     hold_heavy(&game);
     var leapt = false;
@@ -58,7 +58,7 @@ test "wellchain: the cast draws the player to a big mob, which stays put" {
     }
     try t.expect(leapt);
     try t.expect(game.player.feet_middle()[0] > from + 16);
-    try t.expectApproxEqAbs(home[1], game.mobs.middle(0)[1], 4);
+    try t.expectApproxEqAbs(home[1], game.mobs.middle_px(0)[1], 4);
 }
 
 test "wellchain: a cast that meets nothing takes no hold" {
@@ -217,7 +217,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
     }
     try t.expect(flew and game.player.move == .reel);
     try t.expectApproxEqAbs(
-        game.mobs.middle(0)[0],
+        game.mobs.middle_px(0)[0],
         game.runs.wellchain.head(&game.player, &game.mobs, &game.skilltree, &game.carry).?[0],
         0.01,
     );
@@ -255,10 +255,11 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
 test "wellchain: a catch knocked blind stays blind on the reel, a standing one staggers" {
     var game = wellchain_game(.grazer, 44);
     const feet = game.player.feet_middle();
-    game.mobs.reel(0, feet, 2, Wellchain.reeled_stagger, &game.solid);
+    const to = engine_fixed.from_floats(feet);
+    game.mobs.reel(0, to, engine_fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
     try t.expectEqual(entity_mob.State.stagger, game.mobs.state[0]);
     game.mobs.state[0] = .blind;
-    game.mobs.reel(0, feet, 2, Wellchain.reeled_stagger, &game.solid);
+    game.mobs.reel(0, to, engine_fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
     try t.expectEqual(entity_mob.State.blind, game.mobs.state[0]);
 }
 
@@ -280,11 +281,11 @@ fn second_mob_above(game: *Game) void {
     mobs.timer[1] = 60_000;
     mobs.hp[1] = 2000;
     const feet = game.player.feet_middle();
-    const middle = mobs.middle(1);
-    mobs.pos[1] = .{
-        mobs.pos[1][0] + feet[0] - middle[0],
-        mobs.pos[1][1] + feet[1] - Wellchain.swing_px - middle[1],
-    };
+    const middle = mobs.middle_px(1);
+    mobs.pos[1] += engine_fixed.from_floats(.{
+        feet[0] - middle[0],
+        feet[1] - Wellchain.swing_px - middle[1],
+    });
 }
 
 test "wrecking ball: the round swings the reeled catch into a mob, then flings it" {
@@ -295,33 +296,33 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
     second_mob_above(&game);
     var clashed = false;
     var angles: u32 = 0;
-    var last = game.mobs.middle(0);
+    var last = game.mobs.middle_px(0);
     const round = fight_class.spec(.wellchain, .heavy2);
     var released: ?f32 = null;
     for (0..60) |_| {
         if (game.player.move != .heavy2 or game.player.mode != .attack) break;
         if (game.player.mode_ticks == round.windup + round.active) {
-            released = game.mobs.middle(0)[0] - game.player.feet_middle()[0];
+            released = game.mobs.middle_px(0)[0] - game.player.feet_middle()[0];
         }
         game.step(.empty);
         clashed = clashed or game.sounds.contains(.mob_clash);
-        const now = game.mobs.middle(0);
+        const now = game.mobs.middle_px(0);
         if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
         last = now;
     }
     try t.expect(clashed and game.runs.wellchain.struck.isSet(1));
     try t.expect(angles >= 4);
     run(&game, 20);
-    try t.expect(game.mobs.middle(0)[0] - game.player.feet_middle()[0] > released.? + 8);
+    try t.expect(game.mobs.middle_px(0)[0] - game.player.feet_middle()[0] > released.? + 8);
 }
 
 test "wrecking ball: without the perk the round leaves the catch where the reel put it" {
     var game = wellchain_game(.grazer, 44);
     game.mobs.hp[0] = 2000;
     try reel_then_round(&game);
-    const at = game.mobs.middle(0);
+    const at = game.mobs.middle_px(0);
     run(&game, 20);
-    const now = game.mobs.middle(0);
+    const now = game.mobs.middle_px(0);
     try t.expect(@abs(now[1] - at[1]) < 6);
 }
 

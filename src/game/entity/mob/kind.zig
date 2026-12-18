@@ -5,26 +5,28 @@ const fight_status = @import("../../fight/status.zig");
 const recipe = @import("recipe");
 const mob = @import("../mob.zig");
 const world_grid = @import("../../world/grid.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const roll_only_told = 20;
 
+// lengths and speeds (a tick) in subpixels (engine/fixed.zig); boxes and sizes in whole px
 pub const Attack = struct {
-    reach: f32,
+    reach: i32,
     windup: u16,
     lock: u16,
     active: u16,
     gap: u16 = 0,
     again: u16 = 0,
     recover: u16,
-    speed: f32,
+    speed: i32,
     harm: u16,
-    claw: f32 = 0,
+    claw: i32 = 0,
     parry: bool = true,
     curve: f32 = 0,
 };
 
 // a nose smells the player's scent downwind (Clouds.zig: Tracked)
-const Senses = struct { spot: f32, give_up: f32, nose: bool = false };
+const Senses = struct { spot: i32, give_up: i32, nose: bool = false };
 
 pub const Guard = struct { ticks: u16, holds: u8, then: Attack };
 
@@ -36,21 +38,21 @@ pub const Blast = struct {
     vent: u16,
     turn: u16,
     cone: f32,
-    depth: f32,
+    depth: i32,
     harm: u16,
     soft: u8,
-    hush_px: f32,
+    hush: i32,
     hush_ticks: u16,
-    ring: f32,
+    ring: i32,
     ring_harm: u16,
 };
 
 pub const Beam = struct {
-    range: f32,
-    near: f32,
-    prefer: f32,
-    view: @Vector(2, f32),
-    lens: f32,
+    range: i32,
+    near: i32,
+    prefer: i32,
+    view: engine_fixed.Vec,
+    lens: i32,
     plant: u16,
     count: u8,
     focus: u8,
@@ -58,28 +60,30 @@ pub const Beam = struct {
     blink: u8,
     blink_ticks: u8,
     grace: u8,
-    follow: f32,
+    follow: i32,
     active: u16,
     cool: u16,
-    length: f32,
+    length: i32,
     harm: u16,
     soft: u8,
     plan: u8,
-    lead: f32,
-    lead_most: f32,
-    wake: f32,
+    // ticks of the target's drift the lookout leads it by
+    lead: i32,
+    lead_most: i32,
+    wake: i32,
 };
 
 pub const Lawn = struct {
-    lone_px: f32,
-    herd_px: f32,
+    lone: i32,
+    herd: i32,
     brake: u16,
     blind: u16,
     turn_ticks: u8,
 };
 
 pub const Freewheel = struct {
-    speed: f32,
+    // whole px a tick (mob/Roll.zig)
+    speed: i32,
     ticks: u16,
     side: f32,
     slam_harm: u16,
@@ -89,8 +93,8 @@ pub const Freewheel = struct {
 };
 
 pub const Shed = struct {
-    speed: f32,
-    reach: f32,
+    speed: i32,
+    reach: i32,
     ticks: u16,
     stray_harm: u16,
     self_harm: u16,
@@ -105,12 +109,12 @@ pub const Footing = struct {
 pub const Turnabout = struct { side: f32 };
 
 pub const Decoy = struct {
-    mouth_px: f32,
-    mouth_out: f32,
+    mouth: i32,
+    mouth_out: i32,
     file: u16,
     weak: u8,
     jam: u16,
-    knocked: f32,
+    knocked: i32,
 };
 
 const Heft = enum { small, big };
@@ -121,9 +125,9 @@ pub const KindRow = struct {
     rest: u8,
     back: u8 = 1,
     senses: Senses,
-    size: f32 = 16,
-    body: [4]f32,
-    base: [4]f32,
+    size: i32 = 16,
+    body: [4]i32,
+    base: [4]i32,
     // px below the body's middle where its hits spark and its dust lands (not the base's middle)
     feet_dy: f32 = 8,
     // small ones Reach's rake drags and the Well Chain reels in; big ones the chain pulls you to
@@ -141,7 +145,7 @@ pub const KindRow = struct {
     wreck_sound: recipe.Id = .scrap,
     // a blow its body turns aside rings with this
     clink_sound: recipe.Id = .clink,
-    run: f32 = 0.7,
+    run: i32 = engine_fixed.sub(0.7),
     herd: mob.Role = .none,
     blast: ?Blast = null,
     beam: ?Beam = null,
@@ -166,16 +170,16 @@ pub const base: KindRow = .{
     .hp = 40,
     .poise = 2,
     .rest = 90,
-    .senses = .{ .spot = 72, .give_up = 150 },
+    .senses = .{ .spot = engine_fixed.sub(72), .give_up = engine_fixed.sub(150) },
     .body = .{ 2, 3, 12, 13 },
     .base = .{ 3, 10, 10, 6 },
     .attacks = &.{.{
-        .reach = 36,
+        .reach = engine_fixed.sub(36),
         .windup = 26,
         .lock = 13,
         .active = 10,
         .recover = 34,
-        .speed = 2.6,
+        .speed = engine_fixed.sub(2.6),
         .harm = 20,
     }},
 };
@@ -192,9 +196,10 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
     if (kind.poise == 0 or kind.rest == 0) @compileError("a poise bar or a rest of 0");
     if (kind.back == 0) @compileError("a back that takes no poise");
     if (kind.run <= 0) @compileError("a chase that never moves");
+    check_units(kind);
 
     const senses = kind.senses;
-    var near: f32 = 0;
+    var near: i32 = 0;
     for (kind.attacks) |attack| {
         if (!(near < attack.reach)) @compileError("reaches out of order: 0 < reach < the next");
         near = attack.reach;
@@ -202,7 +207,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         const told_short = !attack.parry and attack.windup < roll_only_told;
         if (told_short) @compileError("a roll only attack told short");
     }
-    const in_padding = senses.give_up <= mob.band_padding_px;
+    const in_padding = senses.give_up <= engine_fixed.sub(mob.band_padding_px);
     const ordered = near < senses.spot and senses.spot < senses.give_up and in_padding;
     if (!(kind.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
@@ -210,7 +215,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         if (guard.ticks == 0 or guard.holds == 0) @compileError("a guard that holds nothing");
         check(guard.then);
     }
-    for ([_][4]f32{ kind.body, kind.base }) |box| {
+    for ([_][4]i32{ kind.body, kind.base }) |box| {
         const empty = box[2] <= 0 or box[3] <= 0;
         const before_sprite = box[0] < 0 or box[1] < 0;
         const past_sprite = box[0] + box[2] > kind.size or box[1] + box[3] > kind.size;
@@ -221,8 +226,8 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
     if (kind.blast) |blast| check_blast(kind, blast);
     if (kind.beam) |beam| check_beam(kind, beam);
     if (kind.lawn) |lawn| {
-        const lawns_ordered = lawn.lone_px > 0 and lawn.lone_px < lawn.herd_px and
-            lawn.herd_px < mob.band_padding_px;
+        const lawns_ordered = lawn.lone > 0 and lawn.lone < lawn.herd and
+            lawn.herd < engine_fixed.sub(mob.band_padding_px);
         if (!lawns_ordered) @compileError("lawns out of order: lone < herd < the load padding");
         const timed = lawn.brake > 0 and lawn.blind > 0 and lawn.turn_ticks > 0;
         if (!timed) @compileError("a lawn without its brake, blind or turn time");
@@ -256,8 +261,8 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         if (!one_post or kind.guard != null)
             @compileError("a decoy kind has one post, told roll only, and no tuck");
         const reach = kind.attacks[0].reach;
-        const mouth_ok = decoy.mouth_px > 0 and decoy.mouth_out >= 0 and
-            decoy.mouth_out + decoy.mouth_px <= reach;
+        const mouth_ok = decoy.mouth > 0 and decoy.mouth_out >= 0 and
+            decoy.mouth_out + decoy.mouth <= reach;
         if (!mouth_ok) @compileError("the V past the post's reach or empty");
         const openings_told = decoy.file >= roll_only_told and decoy.jam >= roll_only_told;
         const weak_slots = decoy.weak >= 2 and kind.back >= 2;
@@ -300,11 +305,56 @@ fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
     const seen_in_range = beam.range <= kind.senses.give_up and kind.senses.spot <= beam.range;
     if (!(kick_first and ranges_ordered and seen_in_range))
         @compileError("beam ranges out of order: kick < near < prefer < range");
-    if (beam.range > world_grid.Sight.reach * 16 +
-        16) @compileError("a lock past what the search sees");
+    if (beam.range > engine_fixed.sub(world_grid.Sight.reach * 16 + 16))
+        @compileError("a lock past what the search sees");
     const fires = beam.active > 0 and beam.cool > 0 and beam.harm > 0;
     const plans = beam.plan > 0 and beam.plant > 0;
     if (!fires or !plans) @compileError("a beam that never plants, bursts, hurts, cools or plans");
+}
+
+// a length under 1 px or a speed under 0.1 px a tick is a literal left in px: engine_fixed.sub
+fn check_units(comptime kind: KindRow) void {
+    const lengths = .{ kind.senses.spot, kind.senses.give_up };
+    const speeds = .{kind.run};
+    inline for (lengths) |length| check_length(length);
+    inline for (speeds) |speed| check_speed(speed);
+    for (kind.attacks) |attack| check_attack_units(attack);
+    if (kind.guard) |guard| check_attack_units(guard.then);
+    if (kind.blast) |blast| inline for (.{ blast.depth, blast.hush, blast.ring }) |length| {
+        check_length(length);
+    };
+    if (kind.beam) |beam| {
+        const beam_lengths = .{
+            beam.range, beam.near,   beam.prefer,    beam.view[0], beam.view[1],
+            beam.lens,  beam.length, beam.lead_most, beam.wake,
+        };
+        inline for (beam_lengths) |length| check_length(length);
+        check_speed(beam.follow);
+    }
+    if (kind.lawn) |lawn| inline for (.{ lawn.lone, lawn.herd }) |length| check_length(length);
+    if (kind.shed) |shed| {
+        check_length(shed.reach);
+        check_speed(shed.speed);
+    }
+    if (kind.decoy) |decoy| {
+        inline for (.{ decoy.mouth, decoy.mouth_out }) |length| check_length(length);
+        check_speed(decoy.knocked);
+    }
+}
+
+fn check_attack_units(comptime attack: Attack) void {
+    inline for (.{ attack.reach, attack.claw }) |length| check_length(length);
+    check_speed(attack.speed);
+}
+
+fn check_length(comptime length: i32) void {
+    if (length != 0 and @abs(length) < engine_fixed.one)
+        @compileError("a length under 1 px: a px literal without engine_fixed.sub");
+}
+
+fn check_speed(comptime speed: i32) void {
+    if (speed != 0 and @abs(speed) < engine_fixed.sub(0.1))
+        @compileError("a speed under 0.1 px a tick: a px literal without engine_fixed.sub");
 }
 
 fn check(comptime attack: Attack) void {
@@ -327,7 +377,7 @@ fn over(comptime T: type, comptime from: T, comptime deltas: anytype) T {
     return out;
 }
 
-pub fn pick_for(comptime kind: KindRow, dist: f32) ?u8 {
+pub fn pick_for(comptime kind: KindRow, dist: i32) ?u8 {
     inline for (kind.attacks, 0..) |attack, k| if (dist < attack.reach) return k;
     return null;
 }

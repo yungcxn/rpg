@@ -1,6 +1,7 @@
 //! what the ambience hears from the player's spot: nearest water or buzz, the forest's side, a hush
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const entity_mob_kind = @import("../../entity/mob/kind.zig");
@@ -10,8 +11,8 @@ const world_grid = @import("../../world/grid.zig");
 
 pub fn scared(hush: *const WorldAmbienceHush, at: @Vector(2, f32)) bool {
     const blast = comptime entity_mob_kind.table.get(.banger).blast.?;
-    return hush.age < blast.hush_ticks and
-        engine_vecmath.near(at, hush.at, blast.hush_px);
+    const hush_px = @as(f32, blast.hush) / engine_fixed.one;
+    return hush.age < blast.hush_ticks and engine_vecmath.near(at, hush.at, hush_px);
 }
 
 pub fn forest_side(tile_x: usize, tile_y: usize) i8 {

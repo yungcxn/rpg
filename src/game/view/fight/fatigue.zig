@@ -40,8 +40,8 @@ pub const sprites_most = cells.split.len + chips;
 /// the plate's middle over mob i
 pub fn middle(mob_table: *const EntityMobs, i: usize) [2]f32 {
     return .{
-        mob_table.pos[i][0] + mob_table.row(i).size / 2,
-        mob_table.pos[i][1] + mob.tops.get(mob_table.kind[i]) - mob.bar_dy - lift_px,
+        mob_table.drawn_at(i)[0] + mob_table.size_px(i) / 2,
+        mob_table.drawn_at(i)[1] + mob.tops.get(mob_table.kind[i]) - mob.bar_dy - lift_px,
     };
 }
 

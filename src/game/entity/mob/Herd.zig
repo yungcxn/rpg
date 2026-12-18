@@ -2,19 +2,20 @@
 
 const std = @import("std");
 const mob = @import("../mob.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const Herd = @This();
 
-pub const join_px = 160.0;
-pub const circle_px = 40.0;
-pub const placed_px = 10.0;
+// lengths in subpixels (engine/fixed.zig)
+pub const join_reach = engine_fixed.sub(160);
+pub const circle = engine_fixed.sub(40);
+pub const placed = engine_fixed.sub(10);
 pub const call_ticks = 24;
 pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
 pub const bed_ring_px = 20.0;
-pub const bed_behind_px = 34.0;
-pub const watch = @Vector(2, f32){ 0, 1 };
+pub const bed_behind = engine_fixed.sub(34);
+pub const watch = engine_fixed.Vec{ 0, engine_fixed.one };
 
 const Row = struct {
     mob: u8 = 0,
@@ -78,14 +79,14 @@ pub fn release(self: *Herd, i: usize) void {
 
 pub fn nearest_stray(self: *const Herd, mobs: anytype, lead: usize) ?usize {
     var pick: ?usize = null;
-    var near: f32 = std.math.floatMax(f32);
+    var near: i64 = std.math.maxInt(i64);
     for (self.slots.used()) |row| {
         const j = row.mob;
         if (row.lead != lead or !row.stray) continue;
         if (!mobs.alive(j)) continue;
-        const distance = engine_vecmath.distance(mobs.middle(j), mobs.middle(lead));
-        if (distance >= near) continue;
-        near = distance;
+        const squared = engine_fixed.squared(mobs.middle(j) - mobs.middle(lead));
+        if (squared >= near) continue;
+        near = squared;
         pick = j;
     }
     return pick;
@@ -124,30 +125,31 @@ pub fn spot(
     self: *const Herd,
     mobs: anytype,
     lead: usize,
-    target: @Vector(2, f32),
-) ?@Vector(2, f32) {
-    var sum = @Vector(2, f32){ 0, 0 };
-    var count: f32 = 0;
+    target: engine_fixed.Vec,
+) ?engine_fixed.Vec {
+    var sum: engine_fixed.Vec = .{ 0, 0 };
+    var count: i32 = 0;
     for (self.slots.used()) |*row| if (member(mobs, row, lead)) {
-        const mid = mobs.middle(row.mob);
-        sum = sum + mid;
+        sum += mobs.middle(row.mob);
         count += 1;
     };
     if (count == 0) return null;
-    const away = engine_vecmath.unit(.{ target[0] - sum[0] / count, target[1] - sum[1] / count });
-    return .{ target[0] + away[0] * circle_px, target[1] + away[1] * circle_px };
+    // the way from the members' middle, scaled by their count: no divide
+    const away = engine_fixed.unit(target * @as(engine_fixed.Vec, @splat(count)) - sum);
+    return target + engine_fixed.scale(away, circle);
 }
 
-pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, f32)) bool {
+pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: engine_fixed.Vec) bool {
     var pick: ?*Row = null;
-    var near: f32 = std.math.floatMax(f32);
+    var near: i64 = std.math.maxInt(i64);
     for (self.slots.used()) |*row| {
         const j = row.mob;
         if (!member(mobs, row, lead)) continue;
         if (mobs.state[j] != .patrol and mobs.state[j] != .chase) continue;
-        const distance = engine_vecmath.distance(mobs.middle(j), target);
-        if (distance >= mobs.spot_px(j) or distance >= near) continue;
-        near = distance;
+        const squared = engine_fixed.squared(mobs.middle(j) - target);
+        const reach = mobs.spot_reach(j);
+        if (squared >= @as(i64, reach) * reach or squared >= near) continue;
+        near = squared;
         pick = row;
     }
     const row = pick orelse return false;
@@ -165,12 +167,12 @@ pub fn scatter_from(self: *Herd, mobs: anytype, lead: usize) void {
         mobs.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        mobs.aim[j] = engine_vecmath.unit(mid - from);
+        mobs.aim[j] = engine_fixed.unit(mid - from);
     };
 }
 
 // the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
-pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, f32) {
+pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?engine_fixed.Vec {
     if (mobs.row(i).herd == .leader) return mobs.home[i];
     const lead = self.leader(mobs, i) orelse return null;
     if (mobs.state[lead] != .patrol) return null;
@@ -181,15 +183,10 @@ pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, f32) {
         if (row.mob == i) place = count;
         count += 1;
     }
-    const half = mobs.row(lead).size / 2;
-    const ring = @Vector(2, f32){
-        mobs.home[lead][0] + half - watch[0] * bed_behind_px,
-        mobs.home[lead][1] + half - watch[1] * bed_behind_px,
-    };
+    const ring = mobs.home_middle(lead) - engine_fixed.scale(watch, bed_behind);
     const angle = 2 * std.math.pi * (place + 0.5) / count;
-    const own = mobs.row(i).size / 2;
-    return .{
-        ring[0] + @cos(angle) * bed_ring_px - own,
-        ring[1] + @sin(angle) * bed_ring_px - own,
-    };
+    const way = @Vector(2, f32){ @cos(angle), @sin(angle) };
+    const round = way * @as(@Vector(2, f32), @splat(bed_ring_px));
+    const own = mobs.home_middle(i) - mobs.home[i];
+    return ring + engine_fixed.from_floats(round) - own;
 }

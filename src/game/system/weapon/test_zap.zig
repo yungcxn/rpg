@@ -1,6 +1,7 @@
 //! tests: the thunder charge zapping the nearest other mob
 
 const EntityStatus = @import("../../entity/Status.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Zaps = @import("Zaps.zig");
 const std = @import("std");
@@ -12,10 +13,10 @@ const t = std.testing;
 fn two_mobs(gap: f32) Game {
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
-    const first = game.mobs.middle(0);
-    const second = game.mobs.middle(1);
-    game.mobs.pos[1][0] += first[0] + gap - second[0];
-    game.mobs.pos[1][1] += first[1] - second[1];
+    const first = game.mobs.middle_px(0);
+    const second = game.mobs.middle_px(1);
+    const shift = @Vector(2, f32){ first[0] + gap - second[0], first[1] - second[1] };
+    game.mobs.pos[1] += engine_fixed.from_floats(shift);
     for (0..2) |i| {
         game.mobs.hp[i] = 1000;
         test_util.still(&game, i);

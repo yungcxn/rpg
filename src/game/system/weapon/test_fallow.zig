@@ -67,12 +67,13 @@ test "fallow: the hook drags a staggered mob its px toward the player" {
     game.player.weapon = .fallow;
     game.player.move = .light3;
     const feet = game.player.feet_middle();
-    try t.expect(game.mobs.stagger(0, feet));
-    const before = @abs(game.mobs.middle(0)[0] - feet[0]);
+    try t.expect(game.mobs.stagger(0, engine_fixed.from_floats(feet)));
+    const before = @abs(game.mobs.middle_px(0)[0] - feet[0]);
     game.runs.fallow.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
     for (0..@import("../../entity/Mobs.zig").stagger_ticks) |_| game.step(.empty);
-    const after = @abs(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
-    try t.expect(before - after > fallow.hook_px - 2 and before - after < fallow.hook_px + 2);
+    const after = @abs(game.mobs.middle_px(0)[0] - game.player.feet_middle()[0]);
+    const hook = engine_fixed.float_of(fallow.hook);
+    try t.expect(before - after > hook - 2 and before - after < hook + 2);
 }
 
 test "fallow: the heavy dashes the player through a mob, cutting it once" {

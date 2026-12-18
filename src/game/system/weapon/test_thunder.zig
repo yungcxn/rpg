@@ -1,6 +1,7 @@
 //! tests: the thunder scroll: strikes, forks, the charge
 
 const EntityDummy = @import("../../entity/Dummy.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
 const Thunder = @import("Thunder.zig");
@@ -21,10 +22,10 @@ fn scroll_with(dx: f32, gap: f32) Game {
     game.player.dir = .right;
     const feet = game.player.feet_middle();
     for (0..game.mobs.n) |i| {
-        const mob_feet = game.mobs.feet(i);
+        const mob_feet = game.mobs.feet_px(i);
         const target_x = feet[0] + dx + @as(f32, @floatFromInt(i)) * gap;
-        game.mobs.pos[i][0] += target_x - mob_feet[0];
-        game.mobs.pos[i][1] += feet[1] - mob_feet[1];
+        const shift = @Vector(2, f32){ target_x - mob_feet[0], feet[1] - mob_feet[1] };
+        game.mobs.pos[i] += engine_fixed.from_floats(shift);
         game.mobs.hp[i] = 1000;
         test_util.still(&game, i);
     }

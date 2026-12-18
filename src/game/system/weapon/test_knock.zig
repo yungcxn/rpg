@@ -1,6 +1,7 @@
 //! tests: knock slams into walls, rocks and mobs
 
 const Game = @import("../../Game.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_class = @import("../../fight/class.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -20,7 +21,7 @@ test "knocks: a mob thrown into another: both take the slam, at speed only" {
         mob_ahead(&game, 60);
         game.mobs.n = 2;
         game.mobs.kind[1] = game.mobs.kind[0];
-        game.mobs.pos[1] = .{ game.mobs.pos[0][0], game.mobs.pos[0][1] - 20 };
+        game.mobs.pos[1] = game.mobs.pos[0] - engine_fixed.from_px(.{ 0, 20 });
         test_util.still(&game, 1);
         game.mobs.hp[1] = 2000;
         game.runs.knocks.hurl(game.make_scene(), 0, .{ 0, -1 }, speed, 70);

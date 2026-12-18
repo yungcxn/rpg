@@ -48,7 +48,8 @@ pub const Overworld = struct {
     tall: [world_grid.w * world_grid.h]art_ground.flora.Plant,
     hazards: []const [4]f32,
     dummy: [2]f32,
-    mob_homes: []const [2]f32,
+    // whole px
+    mob_homes: []const [2]i32,
     mob_kinds: []const entity_mob.Kind,
     water: []const [2]f32,
     puddle_pos: []const [2]f32,

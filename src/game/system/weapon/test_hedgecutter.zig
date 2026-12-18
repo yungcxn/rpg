@@ -64,7 +64,7 @@ test "hedge wall: a mob cannot walk through, it snags once a wall for thorn dama
     var fenced = game.solid;
     game.runs.hedgecutter.fence(&fenced);
     const wall_x = Hedgecutter.tile_box(game.runs.hedgecutter.walls.items[0].at[1])[0];
-    for (0..40) |_| game.mobs.move(0, .{ 1, 0 }, &fenced);
+    for (0..40) |_| game.mobs.move(0, .{ engine_fixed.one, 0 }, &fenced);
     const base = game.mobs.base_of(0);
     try t.expect(base[0] + base[2] <= wall_x and base[0] + base[2] > wall_x - 1);
     game.sounds = .empty;
@@ -89,7 +89,7 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     game.runs.hedgecutter.after_mobs(test_util.context(&game));
     try t.expect(!game.runs.hedgecutter.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u16, 1000 - Hedgecutter.thorn_hp), game.mobs.hp[0]);
-    game.mobs.pos[0][1] += 3 * engine_shader_layout.tile_px;
+    game.mobs.pos[0][1] += engine_fixed.sub(3 * engine_shader_layout.tile_px);
     game.sounds = .empty;
     game.runs.hedgecutter.after_mobs(test_util.context(&game));
     const risen = game.runs.hedgecutter.walls.items[0].up.isSet(0);

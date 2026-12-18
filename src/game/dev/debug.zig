@@ -179,7 +179,7 @@ fn scrolls_view(
     const carrier = EntityStatus.Carrier.mob(mob);
     const burn = statuses.stacks(carrier, .burn);
     const charge = statuses.stacks(carrier, .charge);
-    if (charge > 0) canvas.circle(mobs.middle(mob), EntityStatusCharge.reach[charge], zap_ring);
+    if (charge > 0) canvas.circle(mobs.middle_px(mob), EntityStatusCharge.reach[charge], zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,
@@ -209,24 +209,25 @@ const cloud_colors = std.EnumArray(WorldClouds.Kind, palette.Color).init(.{
 
 fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
     const mobs = &game.mobs;
-    const mid = mobs.middle(mob);
+    const mid = mobs.middle_px(mob);
     const head = [2]f32{ mid[0], mobs.body_of(mob)[1] - 1 };
     const state = mobs.state[mob];
     var more: Extra = .{};
     kind_view(canvas, mobs, &game.solid, ear(&game.player), mob, &more);
     if (!mobs.alive(mob)) return canvas.label(head, &.{@tagName(state)});
     scrolls_view(canvas, mobs, &game.statuses, mob, &more);
-    const offset = [2]f32{ mid[0] - mobs.pos[mob][0], mid[1] - mobs.pos[mob][1] };
-    const home = [2]f32{ mobs.home[mob][0] + offset[0], mobs.home[mob][1] + offset[1] };
+    const home = engine_fixed.to_float(mobs.home[mob] + mobs.middle(mob) - mobs.pos[mob]);
     canvas.plus(home, homes);
-    canvas.circle(home, @import("../entity/mob/act.zig").patrol_radius, homes);
+    const patrol_radius = @import("../entity/mob/act.zig").patrol_radius;
+    canvas.circle(home, engine_fixed.float_of(patrol_radius), homes);
     const senses = mobs.row(mob).senses;
     if (state == .patrol) {
-        canvas.circle(mid, mobs.spot_px(mob), spots);
-    } else canvas.circle(mid, senses.give_up, lets_go);
+        canvas.circle(mid, engine_fixed.float_of(mobs.spot_reach(mob)), spots);
+    } else canvas.circle(mid, engine_fixed.float_of(senses.give_up), lets_go);
     canvas.rect(mobs.base_of(mob), collide);
     canvas.rect(mobs.body_of(mob), hurt);
-    const aim = [2]f32{ mid[0] + mobs.aim[mob][0] * aim_px, mid[1] + mobs.aim[mob][1] * aim_px };
+    const way = engine_fixed.to_float(mobs.aim[mob]);
+    const aim = [2]f32{ mid[0] + way[0] * aim_px, mid[1] + way[1] * aim_px };
     if (mobs.lunging(mob)) {
         canvas.bold(mobs.strike_box(mob), striking);
         canvas.line(mid, aim, striking);
@@ -295,7 +296,8 @@ fn kind_view(
 
 fn grazer_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extra) void {
     const ring = entity_mob_special.lawn(mobs, mob);
-    canvas.circle(ring.center, ring.radius, lawn_ring);
+    const center = engine_fixed.to_float(ring.center);
+    canvas.circle(center, engine_fixed.float_of(ring.radius), lawn_ring);
     const herd = &mobs.herd;
     more.add("call {d} scatter {d} {s}", .{
         herd.call_of(mob),
@@ -305,10 +307,10 @@ fn grazer_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extr
 }
 
 fn crab_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extra) void {
-    const mid = mobs.middle(mob);
+    const mid = mobs.middle_px(mob);
     switch (mobs.state[mob]) {
         .roll => {
-            const aim = mobs.aim[mob];
+            const aim = engine_fixed.to_float(mobs.aim[mob]);
             const len = @max(engine_vecmath.len(aim), 1);
             const tip = [2]f32{
                 mid[0] + aim[0] / len * 2 * aim_px,
@@ -331,9 +333,9 @@ fn collie_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extr
     }
     more.add("herd {d} strays {d}", .{ members, strays });
     if (mobs.state[mob] != .fetch) return;
-    const mid = mobs.middle(mob);
-    canvas.circle(mid, mobs.row(mob).shed.?.reach, fetch_ring);
-    if (mobs.herd.nearest_stray(mobs, mob)) |stray| canvas.line(mid, mobs.middle(stray), chases);
+    const mid = mobs.middle_px(mob);
+    canvas.circle(mid, engine_fixed.float_of(mobs.row(mob).shed.?.reach), fetch_ring);
+    if (mobs.herd.nearest_stray(mobs, mob)) |stray| canvas.line(mid, mobs.middle_px(stray), chases);
 }
 
 fn tripod_view(
@@ -370,8 +372,8 @@ fn pigeonhole_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *
     const spec = mobs.row(mob).decoy.?;
     const open = mobs.state[mob] == .windup;
     canvas.circle(
-        entity_mob_decoy.mouth(mobs, mob, spec),
-        spec.mouth_px,
+        engine_fixed.to_float(entity_mob_decoy.mouth(mobs, mob, spec)),
+        engine_fixed.float_of(spec.mouth),
         if (open) open_mouth else shut_mouth,
     );
     const mouth: []const u8 = mouth: {
@@ -388,10 +390,10 @@ fn blast_area(
     mob: usize,
     blast: entity_mob_kind.Blast,
 ) void {
-    const mid = mobs.middle(mob);
+    const mid = mobs.middle_px(mob);
     const color: palette.Color = switch (mobs.state[mob]) {
         .down => return if (blast.ring_harm > 0 and mobs.timer[mob] > 0)
-            canvas.circle(mid, blast.ring, winding),
+            canvas.circle(mid, engine_fixed.float_of(blast.ring), winding),
         .brace, .vent, .turn => blast_field,
         .hiss => winding,
         .bang => striking,
@@ -399,18 +401,18 @@ fn blast_area(
     };
     const half = std.math.degreesToRadians(blast.cone / 2);
     const dir = mobs.blasters.cone(mob);
+    const depth = engine_fixed.float_of(blast.depth);
     for ([2]f32{ -half, half }) |angle| {
-        const ray = entity_mob_collie_drive.turn(dir, angle);
-        canvas.line(mid, .{ mid[0] + ray[0] * blast.depth, mid[1] + ray[1] * blast.depth }, color);
+        const turned = engine_fixed.rotate(dir, entity_mob_collie_drive.turn(angle));
+        const ray = engine_fixed.to_float(turned);
+        canvas.line(mid, .{ mid[0] + ray[0] * depth, mid[1] + ray[1] * depth }, color);
     }
-    const n = @max(2, @round(2 * half * blast.depth / circle_gap));
+    const n = @max(2, @round(2 * half * depth / circle_gap));
     var k: f32 = 0;
     while (k <= n) : (k += 1) {
-        const ray = entity_mob_collie_drive.turn(dir, -half + 2 * half * k / n);
-        canvas.dot(.{
-            @floor(mid[0] + ray[0] * blast.depth),
-            @floor(mid[1] + ray[1] * blast.depth),
-        }, color);
+        const turned = entity_mob_collie_drive.turn(-half + 2 * half * k / n);
+        const ray = engine_fixed.to_float(engine_fixed.rotate(dir, turned));
+        canvas.dot(.{ @floor(mid[0] + ray[0] * depth), @floor(mid[1] + ray[1] * depth) }, color);
     }
 }
 
@@ -422,10 +424,11 @@ fn beam_kind(
     mob: usize,
     beam: entity_mob_kind.Beam,
 ) void {
-    const feet = mobs.feet(mob);
+    const feet = mobs.feet_px(mob);
     const target = heard_at;
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
-    if (@reduce(.Add, delta * delta) <= beam.range * beam.range) {
+    const range = engine_fixed.float_of(beam.range);
+    if (@reduce(.Add, delta * delta) <= range * range) {
         if (world_grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
             const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
             canvas.line(feet, at, blocked);
@@ -435,13 +438,14 @@ fn beam_kind(
         } else canvas.line(feet, target, sees);
     }
     switch (mobs.state[mob]) {
-        .count, .burst => canvas.plus(mobs.tripods.of(mob).beam, beam_end),
+        .count, .burst => canvas.plus(engine_fixed.to_float(mobs.tripods.of(mob).beam), beam_end),
         .chase => {
             var rated: world_grid.Sight.Scores = .{};
-            _ = mobs.plan(mob, target, solid, &overworld.baked.cover, &rated);
+            const target_at = engine_fixed.from_floats(target);
+            _ = mobs.plan(mob, target_at, solid, &overworld.baked.cover, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
                 if (score <= EntityMobs.Lookout.closing / 2) continue;
-                const middle = EntityMobs.tile_mid(rated_tile);
+                const middle = engine_fixed.to_float(EntityMobs.tile_mid(rated_tile));
                 canvas.dot(
                     middle,
                     if (world_grid.Sight.clear(
@@ -452,8 +456,9 @@ fn beam_kind(
                 );
             }
             const goal_tile = EntityMobs.tile_xy(mobs.tripods.of(mob).goal);
-            canvas.rect(tile_around(EntityMobs.tile_mid(goal_tile)), goal);
-            canvas.plus(mobs.lookout(mob, target, &overworld.baked.cover).ahead, ahead);
+            canvas.rect(tile_around(engine_fixed.to_float(EntityMobs.tile_mid(goal_tile))), goal);
+            const lookout = mobs.lookout(mob, target_at, &overworld.baked.cover);
+            canvas.plus(engine_fixed.to_float(lookout.ahead), ahead);
         },
         else => {},
     }
@@ -903,7 +908,7 @@ test "every kind in every state, burning and charged, draws its view and changes
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var game = Game.init_plain();
         system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
-        const middle = game.mobs.middle(0);
+        const middle = game.mobs.middle_px(0);
         game.player.place(engine_fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
         const cam = view_camera.corner(&game.player, .{}, view);
         for ([_]fight_status.Kind{ .burn, .charge }) |status_kind| {
@@ -925,7 +930,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    game.player.place(engine_fixed.from_floats(game.mobs.middle(0)));
+    game.player.place(engine_fixed.from_floats(game.mobs.middle_px(0)));
     const cam = view_camera.corner(&game.player, .{}, view);
     const open_dot = fx_particle.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;

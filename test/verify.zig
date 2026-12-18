@@ -1,6 +1,7 @@
 //! invariants that must hold after every simulation tick, shared by all headless runs
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -92,8 +93,6 @@ pub fn mobs(game: *const sim.Game) Error!void {
     const table = &game.mobs;
     for (0..table.n) |i| {
         const whole = table.row(i).poise;
-        try finite_xy(table.pos[i]);
-        try finite_xy(table.face[i]);
         const guarded = @intFromBool(table.row(i).guard != null);
         if (table.pick[i] >= table.row(i).attacks.len + guarded) return error.OutOfRange;
         if (!inside(table.body_of(i))) return error.OffMap;
@@ -147,7 +146,6 @@ test "a mob pushed into a wall is caught" {
         @as(f32, @floatFromInt(wall / sim.world_grid.w)) * tile,
     };
     const base = game.mobs.base_of(0);
-    const pos = game.mobs.pos[0];
-    game.mobs.pos[0] = .{ at[0] - (base[0] - pos[0]), at[1] - (base[1] - pos[1]) };
+    game.mobs.pos[0] += engine_fixed.from_floats(.{ at[0] - base[0], at[1] - base[1] });
     try std.testing.expectError(error.FeetInSolid, mobs(&game));
 }

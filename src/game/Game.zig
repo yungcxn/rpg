@@ -94,7 +94,7 @@ const echo_pitch = -15;
 const hop_height = 24;
 
 comptime {
-    const follow = engine_fixed.sub(entity_mob_tripod.beam.follow);
+    const follow = entity_mob_tripod.beam.follow;
     const slowest_roll = @min(player_pace.roll_speed, fight_combat.heavy_roll.speed);
     if (!(follow > player_pace.run_speed and follow < slowest_roll))
         @compileError("the beam must outrun a run and lose every roll");

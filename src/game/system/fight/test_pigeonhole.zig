@@ -17,9 +17,9 @@ const post = entity_mob_kind.table.get(.pigeonhole).attacks[0];
 
 fn winding(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    const middle = game.mobs.middle(0);
+    const middle = game.mobs.middle_px(0);
     game.player.place(engine_fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
-    game.mobs.face[0] = .{ 0, 1 };
+    game.mobs.face[0] = .{ 0, engine_fixed.one };
     game.mobs.state[0] = .windup;
     game.mobs.pick[0] = 0;
     game.mobs.timer[0] = post.windup;
@@ -46,7 +46,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     const t = std.testing;
     var game = Game.init_plain();
     winding(&game);
-    throw_at(&game, entity_mob_decoy.mouth(&game.mobs, 0, decoy));
+    throw_at(&game, engine_fixed.to_float(entity_mob_decoy.mouth(&game.mobs, 0, decoy)));
     for (0..12) |_| {
         game.step(.empty);
         if (game.mobs.state[0] == .file) break;
@@ -58,7 +58,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     try t.expectEqual(full, 1 * 2 * decoy.weak);
     try t.expectEqual(
         entity_mob.Hit.broke,
-        game.mobs.hit(0, game.player.feet_middle(), 0, 1),
+        game.mobs.hit(0, engine_fixed.from_floats(game.player.feet_middle()), 0, 1),
     );
     for (0..decoy.file) |_| game.step(.empty);
     try t.expect(game.mobs.state[0] != .file);
@@ -69,7 +69,7 @@ fn posting(game: *Game) void {
     game.solid = @splat(false);
     game.mobs.state[0] = .lunge;
     game.mobs.timer[0] = post.active;
-    test_util.feet_at(game, entity_mob_decoy.mouth(&game.mobs, 0, decoy));
+    test_util.feet_at(game, engine_fixed.to_float(entity_mob_decoy.mouth(&game.mobs, 0, decoy)));
 }
 
 test "the post grips the player, shakes it for its harm once, throws it 64 px, lands untouchable" {
@@ -126,10 +126,10 @@ test "a player standing just inside the post's reach, any side, is gripped by it
         var game = Game.init_plain();
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
         game.solid = @splat(false);
-        const reach: @Vector(2, f32) = @splat(post.reach - 0.5);
-        test_util.feet_at(&game, game.mobs.middle(0) + side * reach);
+        const reach: @Vector(2, f32) = @splat(engine_fixed.float_of(post.reach) - 0.5);
+        test_util.feet_at(&game, game.mobs.middle_px(0) + side * reach);
         game.mobs.state[0] = .chase;
-        game.mobs.face[0] = side;
+        game.mobs.face[0] = engine_fixed.from_floats(side);
         var ticks: u32 = 0;
         const most = post.windup + post.lock + post.active + 4;
         while (game.grip == null and ticks < most) : (ticks += 1) game.step(.empty);
@@ -165,10 +165,13 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
         cases += 1;
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
         const face = @Vector(2, f32){ @cos(turn), @sin(turn) };
-        const middle = game.mobs.middle(0);
-        game.mobs.pos[0][0] += feet[0] - face[0] * decoy.mouth_out - middle[0];
-        game.mobs.pos[0][1] += feet[1] - face[1] * decoy.mouth_out - middle[1];
-        game.mobs.face[0] = face;
+        const middle = game.mobs.middle_px(0);
+        const out = engine_fixed.float_of(decoy.mouth_out);
+        game.mobs.pos[0] += engine_fixed.from_floats(.{
+            feet[0] - face[0] * out - middle[0],
+            feet[1] - face[1] * out - middle[1],
+        });
+        game.mobs.face[0] = engine_fixed.from_floats(face);
         grip.grab(game.make_scene(), 0);
         while (game.grip != null) {
             game.step(.empty);

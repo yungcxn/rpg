@@ -1,6 +1,7 @@
 //! knock slams (kb/design/weapons.txt): a mob a knock hurls into a wall, rock or mob is slammed
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const world_grid = @import("../../world/grid.zig");
@@ -45,7 +46,7 @@ pub fn hurl(
     speed: f32,
     harm: u16,
 ) void {
-    if (!scene.mobs.hurl(i, .{ way[0] * speed, way[1] * speed })) return;
+    if (!scene.mobs.hurl(i, engine_fixed.from_floats(.{ way[0] * speed, way[1] * speed }))) return;
     self.flying.set(i);
     self.harm[i] = harm;
 }
@@ -60,16 +61,16 @@ pub fn step(self: *Knocks, scene: Scene) void {
     const mobs = scene.mobs;
     var left = self.flying.iterator(.{});
     while (left.next()) |i| {
-        const velocity = mobs.aim[i];
+        const velocity = engine_fixed.to_float(mobs.aim[i]);
         if (!in_flight(mobs, i) or engine_vecmath.len(velocity) < slam_speed) {
             self.flying.unset(i);
             continue;
         }
         if (into_mob(mobs, i)) |j| {
             self.flying.unset(i);
-            const at = mobs.middle(i);
+            const at = mobs.middle_px(i);
             fight_hit.mob_blow(scene, j, self.harm[i], at, 0);
-            fight_hit.mob_blow(scene, i, self.harm[i], mobs.middle(j), 0);
+            fight_hit.mob_blow(scene, i, self.harm[i], mobs.middle_px(j), 0);
             fight_mob_turn.bumped(scene, i, false);
             scene.play_at(.mob_clash, at[0]);
         } else if (into_wall(scene, i)) |wall| {
@@ -91,7 +92,7 @@ fn in_flight(mobs: *const EntityMobs, i: usize) bool {
 
 // the first other live mob mob i's body meets on this tick's flight
 fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
-    const velocity = mobs.aim[i];
+    const velocity = engine_fixed.to_float(mobs.aim[i]);
     const body = mobs.body_of(i);
     const next = [4]f32{ body[0] + velocity[0], body[1] + velocity[1], body[2], body[3] };
     for (0..mobs.n) |j| {
@@ -105,8 +106,8 @@ fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
 fn into_wall(scene: Scene, i: usize) ?@Vector(2, f32) {
     const mobs = scene.mobs;
-    const velocity = mobs.aim[i];
-    const middle = mobs.middle(i);
+    const velocity = engine_fixed.to_float(mobs.aim[i]);
+    const middle = mobs.middle_px(i);
     inline for (0..2) |axis| {
         if (@abs(velocity[axis]) >= slam_speed) {
             var base = mobs.base_of(i);

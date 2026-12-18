@@ -2,7 +2,7 @@
 
 const std = @import("std");
 
-pub const min_len = 0.001;
+const min_len = 0.001;
 
 pub fn len(v: @Vector(2, f32)) f32 {
     return @sqrt(@reduce(.Add, v * v));

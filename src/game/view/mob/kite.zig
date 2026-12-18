@@ -35,8 +35,8 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
         .down => .{ art_mob_kite.stall.get(dir), 0 },
         else => .{ art_mob_kite.crawl.get(dir), tick / timing.walk_ticks },
     };
-    const pos = mobs.pos[i];
-    const x = pos[0] + mobs.row(i).size / 2 - art_mob_kite.w * engine_shader_layout.tile_px / 2;
+    const pos = mobs.drawn_at(i);
+    const x = pos[0] + mobs.size_px(i) / 2 - art_mob_kite.w * engine_shader_layout.tile_px / 2;
     const cell = anim.cell(frame);
     return engine_sheet_cell.feet_up(
         engine_sheet_cell.sprite(x, pos[1], cell, art_mob_kite.w, 2),
@@ -58,7 +58,7 @@ pub fn add_flight(sorted: *EngineSorted, mobs: *const EntityMobs, tick: u32, i: 
     const reel = mobs.reels[i];
     if (!mobs.alive(i) or reel.hold == .tangled) return;
     const phase, const progress = EntityMobReel.phase_of(mobs, i);
-    const from = mobs.middle(i);
+    const from = mobs.middle_px(i);
     const flight = reel.flight(
         from,
         EntityMobReel.wire_angle(EntityMobReel.face_angle(mobs, i), phase, progress),

@@ -59,9 +59,9 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     const nudge: f32 = if (shaking) 1 else 0;
     const tiles_w: f32 = @floatFromInt(anim.w);
     const tiles_h: f32 = @floatFromInt(anim.h);
-    const x =
-        mobs.pos[i][0] + mobs.row(i).size / 2 - tiles_w * engine_shader_layout.tile_px / 2 + nudge;
-    const y = mobs.pos[i][1] + mobs.row(i).size - tiles_h * engine_shader_layout.tile_px;
+    const at = mobs.drawn_at(i);
+    const x = at[0] + (mobs.size_px(i) - tiles_w * engine_shader_layout.tile_px) / 2 + nudge;
+    const y = at[1] + mobs.size_px(i) - tiles_h * engine_shader_layout.tile_px;
     const cell = anim.cell(frame);
     const sprite_up = engine_sheet_cell.sprite(x, y, cell, anim.w, anim.h);
     return engine_sheet_cell.feet_up(sprite_up, art_mob_pigeonhole.feet_up);

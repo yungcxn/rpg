@@ -51,10 +51,10 @@ test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     const gap = Wellchain.out_to(game.make_scene(), game.mobs.body_of(0));
     try t.expectApproxEqAbs(jab_reach - fight_weapon_reach.bay_short, gap, 3);
     var big = reach_at(.banger, 22, 1);
-    const home = big.mobs.middle(0);
+    const home = big.mobs.middle_px(0);
     hold(&big, .attack, 1, 30);
     try t.expect(big.mobs.hp[0] < 2000);
-    try t.expectApproxEqAbs(home[0], big.mobs.middle(0)[0], 3);
+    try t.expectApproxEqAbs(home[0], big.mobs.middle_px(0)[0], 3);
 }
 
 test "reach: a tap jabs, light held levels and runs while stamina lasts, let go it thrusts" {
@@ -83,12 +83,12 @@ test "reach: the run throws a light mob aside and passes, a heavy one is only st
     for ([_]entity_mob.Kind{ .grazer, .banger }, [_]bool{ true, false }) |kind, thrown| {
         for ([_]u2{ 1, 3 }) |level| {
             var game = reach_at(kind, 40, level);
-            const home = game.mobs.middle(0);
+            const home = game.mobs.middle_px(0);
             var keys = test_util.press(.attack);
             keys.insert(.right);
             for (0..50) |_| game.step(keys);
             try t.expect(game.mobs.hp[0] < 2000);
-            const off = @abs(game.mobs.middle(0)[1] - home[1]);
+            const off = @abs(game.mobs.middle_px(0)[1] - home[1]);
             try t.expectEqual(thrown, off > 8);
             try t.expectEqual(thrown and level == 3, annoying(&game, 0) > 0);
         }
@@ -124,16 +124,18 @@ test "reach: the second heavy springs in only over the ground a hop back gave" {
 // three light mobs round the player and one heavy, all awake and standing
 fn ring(level: u2) Game {
     var game = reach_at(.grazer, 0, level);
-    const at = game.mobs.middle(0);
+    const at = game.mobs.middle_px(0);
     const places = [_]@Vector(2, f32){ .{ -28, 0 }, .{ 0, -26 }, .{ 4, 28 }, .{ -20, -20 } };
     const kinds = [_]entity_mob.Kind{ .grazer, .collie, .grazer, .banger };
-    var homes: [places.len][2]f32 = undefined;
-    for (places, &homes) |offset, *home| home.* = at + offset;
+    var homes: [places.len][2]i32 = undefined;
+    for (places, &homes) |offset, *home| {
+        const whole: @Vector(2, i32) = @intFromFloat(@floor(at + offset));
+        home.* = whole;
+    }
     test_util.arena(&game, &homes, &kinds);
     for (0..places.len) |i| {
-        const middle = game.mobs.middle(i);
-        game.mobs.pos[i][0] += homes[i][0] - middle[0];
-        game.mobs.pos[i][1] += homes[i][1] - middle[1];
+        const middle = game.mobs.middle_px(i);
+        game.mobs.pos[i] += engine_fixed.from_floats(at + places[i] - middle);
         test_util.still(&game, i);
         game.mobs.hp[i] = 2000;
     }
@@ -154,11 +156,11 @@ test "reach: the held heavy rakes the light ones round into one annoying heap ah
         try t.expect(game.player.move == .charged and ticks < 200);
     }
     for (0..3) |i| {
-        const middle = game.mobs.middle(i);
+        const middle = game.mobs.middle_px(i);
         try t.expect(middle[0] > feet[0] + 12 and @abs(middle[1] - feet[1]) < 22);
         try t.expectEqual(@as(u3, 2), annoying(&game, i));
     }
-    try t.expect(game.mobs.middle(3)[0] < feet[0] and annoying(&game, 3) == 2);
+    try t.expect(game.mobs.middle_px(3)[0] < feet[0] and annoying(&game, 3) == 2);
     for (0..fight_combat.hop_wait + fight_combat.back_hop_ticks + 2) |_| game.step(.empty);
     try t.expect(game.player.feet_middle()[0] < feet[0] - 18);
 }
