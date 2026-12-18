@@ -158,6 +158,11 @@ pub const FrameUbo = struct {
     ) vk_result.Error!FrameUbo {
         var props: c.VkPhysicalDeviceProperties = undefined;
         c.vkGetPhysicalDeviceProperties(phys, &props);
+        if (size > props.limits.maxUniformBufferRange) {
+            const most = props.limits.maxUniformBufferRange;
+            std.log.err("the gpu binds {d} B of a ubo, the game needs {d}", .{ most, size });
+            return error.ErrorFeatureNotPresent;
+        }
         const alignment: u32 = @intCast(props.limits.minUniformBufferOffsetAlignment);
         const slot_bytes = std.mem.alignForward(u32, size, alignment);
         const buf = try Buffer.init(

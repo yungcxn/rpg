@@ -136,25 +136,36 @@ levers, zig:
 levers, gpu (the style is the lever: an art pixel is scale x scale identical screen pixels, 9 at
 1280x720, 36 at 2560x1440, 64 at scale 8; 16 colors; 4 bit indices):
 - per art pixel work (built 2026-12-18, art-res): scene and light pass draw a view + 1 px art
-  image (gbuf rgba16, lit rgba8), one stretch pass shifted by the camera's fraction, the hud
+  image (gbuf r32 uint, lit rgba8), one stretch pass shifted by the camera's fraction, the hud
   its own pass into the window (it would wobble with the fraction). ab fast 720p, 15 rounds:
   gpu_scene 0.043-0.072 -> 0.002-0.008 ms (B/A 0.04-0.12), gpu_light 0.030-0.080 -> 0.009-0.016
   (0.15-0.30); record +1 us (two passes more). gpu_out (stretch + hud) p50 0.013 ms, 0.023 in
-  the skill tree (hud sprites at screen px); field_noon whole gpu 0.134 -> 0.038 ms. The march,
-  ramp and light loop FIXMEs: re-measure.
+  the skill tree (hud sprites at screen px); field_noon whole gpu 0.134 -> 0.038 ms.
+- shader FIXMEs after art-res (2026-12-18, ab fast 15 rounds; the stamps step by 1.02 us, so a
+  part moves in whole steps and one step is 7-50 % of these parts). First a bound: one tree with
+  every fix's work stubbed out: gpu_light night 16.4 -> 4.1 us, gpu_shadow 0.66-0.76 by day
+  (wind), gpu_scene 1-2 us. Then each fix alone:
+  built: the march folded (12 independent clamped fetches, flags decide): night gpu_light 16.4
+  -> 11.3 us (0.70), combat 0.80 (the march alone, stubbed: 7.2 us at night); scene pass
+  without blend (sprite pixels of index 0 demote; the map writes 0) and still cells without
+  the anim division: gpu_scene 0.85-0.95; the gbuf one r32 uint word, the status tint applied in
+  the scene pass: gpu_light 0.89-0.95 by day; the wind skip for rows that cannot tip (exact,
+  wind.may_tip): gpu_shadow 0.94-0.97, twice; lambert in the simpler form (inside the noise).
+  dropped, inside the noise: the saturation skip of lights (no scene lights a sunlit pixel),
+  the ramp as one lookup (the stub's bound was 1.00 at night), the sun's center tap reuse.
+  not built: a per 16x16 tile light mask: lights are culled to the view already, and every
+  light failing its radius test costs +2.0 us at night, +1.0 in combat (a probe loop): at best
+  that, against a cpu pass and a ubo upload a frame on the cpu, the window frame's main cost.
   Options not taken: keep sub px sprites and light each unique (art px, surface) once (Liktor
   2012 shading reuse); Unity's 2d lights default to half size.
-- formats: every byte per pixel is written and read again (AMD, Intel guides). The gbuf texel
-  is 64 bits for 35 used; a visibility buffer (an R16 surface id, Burns 2013) is 4x less; at
-  art resolution an R8 palette index per art px, expanded at the upscale.
+- formats: every byte per pixel is written and read again (AMD, Intel guides). The gbuf is one
+  r32 word per art px (built); a visibility buffer (an R16 surface id, Burns 2013) is half.
 - blending reads the target and turns off overdraw removal, worst for layered 2d sprites (Arm
-  guide 7.9); alpha is only 0 or 1 here: discard, no blend.
-- the light shadow march reads 8 B screen gbuf texels scale px apart; an art resolution R8
-  height map drawn like the sun shadow map keeps it in cache (the sun map's own win, below).
-- lights: tiled culling (Olsson 2011, Harada 2012) as a cpu built mask per 16x16 art px tile;
-  clustered shading adds nothing top down; vrs blocks (1, 2, 4) miss scales 3, 5, 6, 7.
-- shader: fp16 runs as fp32 on Ampere, double rate on Intel Xe (vendor guides): igpu only; a
-  table beats a per pixel loop over palette words (the ramp walk).
+  guide 7.9); alpha is only 0 or 1 here: demote, no blend (built).
+- lights: tiled culling (Olsson 2011, Harada 2012) as a cpu built mask per 16x16 art px tile
+  (measured, not built: shader FIXMEs above); clustered shading adds nothing top down; vrs
+  blocks (1, 2, 4) miss scales 3, 5, 6, 7.
+- shader: fp16 runs as fp32 on Ampere, double rate on Intel Xe (vendor guides): igpu only.
 - api: per instance reads of a UBO are divergent constant reads and cap at 64 KB (16 KB
   guaranteed); a storage buffer has neither (NVIDIA, Arm). In place already: one submit, one
   instanced draw, dynamic rendering, sync2, texelFetch, a fullscreen triangle.

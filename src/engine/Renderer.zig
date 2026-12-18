@@ -99,19 +99,7 @@ pub fn init(
         resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
-        // FIXME perf: the scene pass blends into the 64 bit gbuf though coverage is only 0 or 1
-        //   (scene_fragment.zig; gbuf.encode multiplies the whole vector by it): every fragment of
-        //   the full view map quad and of every sprite reads its destination, 64 bpp blending runs
-        //   at half rop rate, and the blend forces the gbuf CLEAR (Command.zig attachment load op)
-        //   fix: scene pipeline .none; scene_fragment discards coverage 0 sprite pixels (the map
-        //   quad keeps writing its zeros, so nothing is left uncovered inside the viewport the
-        //   light pass reads); gbuf load op DONT_CARE; the three land together; no depth buffer, so
-        //   discard costs no early z; do it inside the art resolution change (FIXME at
-        //   shader/layout.zig) if that lands first
-        //   gain: guess 0.01-0.03 ms of 0.15 ms gpu at 1280x720 (~15 MB of reads a frame at 2x
-        //   overdraw), more at 1440p; the per pass scene stamp shows it; same pixels, goldens
-        //   unchanged
-        .premultiplied,
+        .none,
     );
     const light_pipeline = try RendererPipeline.init(
         base.device,

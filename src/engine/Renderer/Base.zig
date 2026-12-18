@@ -216,6 +216,7 @@ fn init_device(
         .pNext = &vk12,
         .synchronization2 = c.VK_TRUE,
         .dynamicRendering = c.VK_TRUE,
+        .shaderDemoteToHelperInvocation = c.VK_TRUE,
     };
     const create_info = c.VkDeviceCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,

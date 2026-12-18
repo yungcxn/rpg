@@ -125,9 +125,10 @@
         {
           "id": "shader-remeasure",
           "title": "re-measure every shader FIXME after art-res, drop those inside the noise",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "light_fragment.zig, scene_fragment.zig, gbuf.zig, sprite.zig, anim.zig"
+            "light_fragment.zig, scene_fragment.zig, gbuf.zig, sprite.zig, anim.zig",
+            "method: one ab with every pass's FIXME work stubbed = the bound per pass"
           ]
         },
         {

@@ -109,15 +109,14 @@ pub fn quad_index(quad: u32, x: u32, y: u32) u32 {
     return index_in(menu, x, y);
 }
 
-pub fn gust(wx: f32, wy: f32) f32 {
-    const level: f32 = @floatFromInt(layout.get(layout.Flags, "gust", push.pc.flags));
-    return wind.calm_blow(push.pc.time, wx, wy) * (1 + level / layout.gust_levels);
-}
-
-// whole art pixels a row leans now (0 with wind off)
-pub fn lean(g: f32, up: f32, most: i32) i32 {
+// whole art pixels the row at world wx, wy leans now (0 with wind off); a row too low to tip
+// in the strongest wind skips the wind math
+fn lean(wx: f32, wy: f32, up: f32, most: i32) i32 {
     if (layout.get(layout.Flags, "no_wind", push.pc.flags) != 0) return 0;
-    return wind.lean(g, up, most);
+    const level: f32 = @floatFromInt(layout.get(layout.Flags, "gust", push.pc.flags));
+    const strength = 1 + level / layout.gust_levels;
+    if (!wind.may_tip(up, strength)) return 0;
+    return wind.lean(wind.calm_blow(push.pc.time, wx, wy) * strength, up, most);
 }
 
 // sheet pixel (x | y << 16) shown at quad pixel x, y after wind and flip, or `outside`
@@ -130,16 +129,7 @@ pub fn sheet_pos(x_in: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) 
         const up = wind.up_of(y, h);
         const most: i32 = if (h >= wind.tall) 2 else 1;
         // per column, so a gust rolls through a tuft instead of moving it in lock step
-        // FIXME perf: every fragment of every swaying quad (grass, flowers, trees), transparent
-        //   ones too, runs wind.calm_blow: 6 scramble hashes, 4 gust slots, ~10 divisions, ~200
-        //   ops; the shadow pass too (shadow_fragment.zig); many rows can never lean: |g| <= 1.32 *
-        //   (1 + gust/7) <= 2.64 and lean is 0 while |g * up| <= 0.45, so up <= 0.17 never leans
-        //   (0.34 at gust level 0), and the trunk (up = 0, 40 % of a tree) never does fix (exact):
-        //   compute up first; when up * 1.32 * (1 + level / gust_levels) <= lean_tip skip gust()
-        //   (uniform per row); a per frame wind texture shared per column would be a look change
-        //   gain: guess a third to half of sway fragments' wind work; scene pass stamp in a gusty
-        //   field
-        x -= lean(gust(base[0] + @as(f32, @floatFromInt(x_in)), base[1]), up, most);
+        x -= lean(base[0] + @as(f32, @floatFromInt(x_in)), base[1], up, most);
         // a shifted row repeats its edge column instead of opening a gap (dense forest)
         // plain ifs: @max against a constant narrows the type (mistyped OpStore, kb)
         if (x < 0) x = 0;

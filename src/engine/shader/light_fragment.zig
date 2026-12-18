@@ -13,7 +13,7 @@ const lights = @import("engine:shader/lights.zig");
 const color = @import("engine:shader/color.zig");
 const ease = @import("engine:ease.zig");
 
-const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
+const surface = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "surface",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_gbuf } },
 });
@@ -55,41 +55,40 @@ const ramp_down2_at = 0.22;
 // navy; the ground keeps the full step, so green tufts on lime still read in the shade
 const shade_keep_ratio = 0.5;
 
-fn height_of(texel: @Vector(4, f32)) u32 {
-    return gbuf.get("height", gbuf.bits_of(texel));
+fn height_of(word: u32) u32 {
+    return gbuf.get("height", gbuf.bits_of(word));
 }
 
-// is a taller surface between this art pixel and the light, within shadow_len art pixels
+// is a taller surface between this art pixel and the light, within shadow_len art pixels: the
+// first of a step past the ray, the holder's box, the view's edge or a taller texel decides;
+// every step is fetched (clamped into the view), so the fetches do not wait on each other
 fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32) bool {
-    const steps: u32 = @intFromFloat(@min(dist, shadow_len));
+    const steps = @min(dist, shadow_len);
     const ux = dx / dist;
     const uy = dy / dist;
     const origin = layout.art_origin(push.pc.cam);
     const right = push.pc.view[0] + 1;
     const bottom = push.pc.view[1] + 1;
-    var s: u32 = 1;
-    // FIXME perf: the march has a dynamic bound (min(dist, 12)) and early returns, so each of up to
-    //   12 gbuf fetches waits on the one before: up to 12 texture latencies in a row per light per
-    //   pixel, each an 8 B texel scale px from the last
-    //   fix: since the art resolution change the gbuf is small and in l2: measure again first; if
-    //   the march still shows, fold the 12 steps with an inline for, clamp the coordinates, keep
-    //   two flags (done = done or holder or out or taller; hit = hit or (k <= steps and not done
-    //   before and taller)): same result, independent fetches
-    //   gain: guess; the march is ~0.55 ms at worst today (1.0-1.1 vs 0.87 ms shadows off)
-    while (s <= steps) : (s += 1) {
-        const k: f32 = @floatFromInt(s);
+    var done: u32 = 0;
+    var hit: u32 = 0;
+    inline for (1..shadow_len + 1) |s| {
+        const k: f32 = s;
         const wx = from[0] + ux * k;
         const wy = from[1] + uy * k;
         const in_holder = @abs(wx - (from[0] + dx)) < holder_half[0] and
             @abs(wy - (from[1] + dy)) < holder_half[1];
-        if (in_holder) return false;
         const ax = @floor(wx) - origin[0];
         const ay = @floor(wy) - origin[1];
-        if (ax < 0 or ay < 0 or ax >= right or ay >= bottom) return false;
-        const t = fetch.texel(f32, surface, .{ @intFromFloat(ax), @intFromFloat(ay) });
-        if (height_of(t) > own_height) return true;
+        const out = ax < 0 or ay < 0 or ax >= right or ay >= bottom;
+        const cx = std.math.clamp(ax, 0, right - 1);
+        const cy = std.math.clamp(ay, 0, bottom - 1);
+        const t = fetch.texel(u32, surface, .{ @intFromFloat(cx), @intFromFloat(cy) })[0];
+        const taller = @intFromBool(height_of(t) > own_height);
+        const stop = @intFromBool(k > steps or in_holder or out);
+        hit |= ~done & ~stop & taller;
+        done |= stop | taller;
     }
-    return false;
+    return hit != 0;
 }
 
 // the art pixel at world center `p`, `lift` px above its feet: its ground point moved along
@@ -109,11 +108,6 @@ fn sun_open(p: @Vector(2, f32), lift: f32) f32 {
     if (blocked == 0) return 1.0;
     if (blocked == sun_taps.len) return 0.0;
     const r = sun.penumbra(nearest, lift, push.pc.sun_shadow);
-    // FIXME perf: the center texel is fetched in the search loop, again here and again as the
-    //   second loop's first tap (0 * r), each under its own bounds branch
-    //   fix: keep the center tap's result from the first loop and reuse it; the second loop takes
-    //   only the 8 outer taps (penumbra 19 -> 17 fetches, others 10 -> 9)
-    //   gain: tiny (l1 hits); simpler code
     if (r < 0.5) return 1.0 - sun_tap(g[0], g[1], lift, feet)[0];
     blocked = 0;
     inline for (sun_taps) |t| blocked += sun_tap(g[0] + t[0] * r, g[1] + t[1] * r, lift, feet)[0];
@@ -197,22 +191,6 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: boo
     var level = push.pc.ambient + sun_light(p, n, lift, ground);
     var warm: f32 = 0;
     var i: u32 = 0;
-    // FIXME perf: two wastes in this loop: the level only grows (every term luma * fall * facing *
-    //   shade >= 0, facing >= 0.35, shade >= 0.3), so once it reaches ramp_keep_at + 1.5 *
-    //   band_dither = 0.825 the steps are 0 whatever follows, and emissive pixels are steps 0
-    //   anyway, yet every later light runs its sqrt, lambert and 12 step march (by day sky plus sun
-    //   luma is ~1.1 in sunlight, so every lamp, glow and shot light marches for nothing); and
-    //   every pixel loops over all lights (~11 ops each) though a pixel sits inside ~1 of 32 (radii
-    //   12-72 art px)
-    //   fix: when level >= saturated or the pixel is emissive add only the warm term and continue;
-    //   skip the march when level + luma * fall * facing * shadow_keep already saturates (exact,
-    //   same output); then, only if the per pass stamp still shows the loop after the art
-    //   resolution change: a cpu built u32 light mask per 16x16 art px tile (28x16 tiles, 1.8 KB, 4
-    //   masks a 16 B element in the lights ubo), the loop tests `mask >> i & 1` (no @ctz in spirv;
-    //   a warp is inside one tile, the branch is uniform)
-    //   gain: the saturation skip removes most marches by day; the mask up to ~0.3 ms at 32 lights
-    //   at 1440p before art resolution, likely noise after it: measure stress 0 32 shadows off,
-    //   lights vs none
     while (i < push.pc.light_count) : (i += 1) {
         const l = lights.buffer.items[i];
         const radius = fixed(layout.get(layout.Shape, "radius", l.shape), layout.radius_unit);
@@ -227,15 +205,7 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: boo
         const above = fixed(layout.get(layout.Shape, "height", l.shape), layout.height_unit);
         const dy = l.y - above - p[1];
         const up = @max(above - lift, 1.0);
-        // FIXME perf: lambert = (n0 * dx / len + n1 * dy / len + n2 * lz) / lz with lz = up / len
-        //   is algebraically (n0 * dx + n1 * dy + n2 * up) / up: one sqrt and four divisions per
-        //   light per pixel for nothing
-        //   fix: the second form; len and lz go
-        //   gain: small; simpler code; float rounding near a ramp threshold may flip a rare golden
-        //   pixel
-        const len = @sqrt(dx * dx + dy * dy + up * up);
-        const lz = up / len;
-        const lambert = (n[0] * dx / len + n[1] * dy / len + n[2] * lz) / lz;
+        const lambert = (n[0] * dx + n[1] * dy + n[2] * up) / up;
         const facing = if (layout.get(layout.Flags, "no_normals", push.pc.flags) != 0)
             1.0
         else
@@ -306,21 +276,14 @@ fn shaded(index: u32, steps: i32, ground: bool) u32 {
     return if (dark) index else lit;
 }
 
-// FIXME perf: ramp walks |steps| palette words in a row per pixel (push constant reads indexed per
-//   pixel, lanes read different entries; at night 2-3 deep, fogged repeats them), shaded() adds two
-//   palette reads and two luma_of; the steps > 0 branch is dead (ramp_steps never returns more than
-//   0)
-//   fix: the cpu builds per frame down step remaps (1-3 steps for the ground, the shade_keep_ratio
-//   rule for standing sprites) in Remap form in the lights ubo beside warm; ramp and shaded become
-//   one lookup each; delete the dead branch
-//   gain: small (~0.01-0.03 ms at 1440p at night, nothing at noon); less after art resolution
+// `steps` down the palette ramp (ramp_steps never returns more than 0)
 fn ramp(index: u32, steps: i32) u32 {
     var i = index;
     const count: u32 = @abs(steps);
     var k: u32 = 0;
     while (k < count) : (k += 1) {
         const r = push.pc.palette[i] >> layout.ramp_shift;
-        i = if (steps > 0) r >> 4 & 15 else r & 15;
+        i = r & 15;
     }
     return i;
 }
@@ -328,11 +291,11 @@ fn ramp(index: u32, steps: i32) u32 {
 export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const fc = spv.frag_coord;
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
-    const g = fetch.texel(f32, surface, px);
+    const g = fetch.texel(u32, surface, px)[0];
 
     var out = layout.get(layout.Flags, "clear", push.pc.flags);
     const bits = gbuf.bits_of(g);
-    const index = lights.tinted(gbuf.tint_of(g), gbuf.get("index", bits));
+    const index = gbuf.get("index", bits);
     if (index != 0) {
         out = index;
         if (gbuf.get("lit", bits) != 0) {

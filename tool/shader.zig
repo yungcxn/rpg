@@ -14,6 +14,7 @@ pub fn build(
     const spirv_target = b.resolveTargetQuery(.{
         .cpu_arch = .spirv32,
         .cpu_model = .{ .explicit = &std.Target.spirv.cpu.vulkan_v1_2 },
+        .cpu_features_add = std.Target.spirv.featureSet(&.{.demote_to_helper_invocation}),
         .os_tag = .vulkan,
         .ofmt = .spirv,
     });

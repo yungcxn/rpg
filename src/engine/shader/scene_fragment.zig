@@ -4,6 +4,7 @@ const layout = @import("engine:shader/layout.zig");
 const anim = @import("engine:shader/anim.zig");
 const fetch = @import("engine:shader/fetch.zig");
 const gbuf = @import("engine:shader/gbuf.zig");
+const lights = @import("engine:shader/lights.zig");
 const sprite = @import("engine:shader/sprite.zig");
 const push = @import("engine:shader/push.zig");
 
@@ -20,7 +21,7 @@ const tint_in = @extern(*addrspace(.input) u32, .{
     .name = "tint",
     .decoration = .{ .flat = 4 },
 });
-const gbuf_out = @extern(*addrspace(.output) @Vector(4, f32), .{
+const gbuf_out = @extern(*addrspace(.output) u32, .{
     .name = "gbuf",
     .decoration = .{ .location = 0 },
 });
@@ -52,10 +53,12 @@ fn sprite_texel(x: i32, y: i32, org: u32, quad: u32, base: @Vector(2, f32)) u32 
     if (at == sprite.outside) return 0;
     const px = at & 0xffff;
     const py = at >> 16;
+    const index = sprite.quad_index(quad, px, py);
+    if (index == 0) return 0;
     const menu = layout.get(layout.Quad, "menu", quad) != 0;
     const mat: u32 = if (menu) 0 else sheet_material(px, py);
     return texel_word(
-        sprite.quad_index(quad, px, py),
+        index,
         mat,
         layout.get(layout.Quad, "glow", quad),
         0,
@@ -115,12 +118,13 @@ fn tinted(word: u32, tint_bits: u32) u32 {
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", tint);
 }
 
-fn surface_bits(word: u32, quad: u32) u32 {
+// glow from the drawn index, the light pass sees it under the status tint (Cell.tint)
+fn surface_bits(word: u32, quad: u32, status: u32) u32 {
     const index = layout.get(Texel, "index", word);
     const mat = layout.get(Texel, "material", word);
     const glows = layout.get(Texel, "glow", word) != 0 and
         layout.get(layout.Flags, "glow", push.pc.flags) >> @intCast(index) & 1 != 0;
-    return gbuf.put("index", index) |
+    return gbuf.put("index", lights.tinted(status, index)) |
         gbuf.put("normal", layout.get(layout.Material, "normal", mat)) |
         gbuf.put("height", layout.get(layout.Material, "height", mat)) |
         gbuf.put("emissive", @intFromBool(glows)) |
@@ -140,21 +144,12 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const ny: i32 = @intFromFloat(@floor(p[1]));
     const near = tinted(texel(nx, ny, is_map, org, quad, base), tint_in.*);
 
-    // FIXME perf: coverage is only 0 or 1, yet transparent fragments run the full encode, the
-    //   material fetch (sheet_material above, fetched before the index is known) and surface_bits
-    //   only to be multiplied by 0, and the blend reads and writes 8 B a fragment; discard works
-    //   now: `asm volatile ("OpDemoteToHelperInvocation")` inside an if compiles
-    //   (probe/shader/demote, -mcpu vulkan_v1_2+demote_to_helper_invocation emits the capability
-    //   and the extension, spirv 1.6 under our vulkan 1.3 api); @ctz is not implemented for spirv
-    //   fix: fetch the index first; at index 0 demote and return; then the material; the pipeline's
-    //   blend goes to .none (Renderer.zig FIXME); tool/shader.zig cpu_model gains
-    //   .demote_to_helper_invocation, Base.zig enables vk13 shaderDemoteToHelperInvocation; the
-    //   validation layer checks the module in debug (no local spirv-val); update kb/zig-spirv.txt
-    //   (its "no discard" line is wrong now)
-    //   gain: transparent fragments do no rop and fetch work, opaque ones write 4 B instead of
-    //   reading and writing 16; the scene pass stamp at stress 8 layers (the scene pass is ~2 of
-    //   the 3.27 ms there)
-    const coverage: f32 = if (layout.get(Texel, "index", near) != 0) 1.0 else 0.0;
+    // a sprite's empty pixel leaves the gbuf as it is (no blend: alpha is only 0 or 1); the map
+    // writes the clear's 0
+    if (layout.get(Texel, "index", near) == 0) {
+        if (is_map) gbuf_out.* = 0 else asm volatile ("OpDemoteToHelperInvocation");
+        return;
+    }
     // flat sprites lie on the ground: lit like it. the map stands as high as its terrain
     // (plateau tops and cliffs)
     const flat = layout.get(layout.Quad, "flat", quad) != 0;
@@ -162,7 +157,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     var lift: u32 = 0;
     if (is_map) lift = elevation;
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
-    const bits = surface_bits(near, quad) | gbuf.put("ground", @intFromBool(is_map or flat));
     const status = tint_in.* >> layout.status_shift & 7;
-    gbuf_out.* = gbuf.encode(bits, lift, status, coverage);
+    const ground = gbuf.put("ground", @intFromBool(is_map or flat));
+    gbuf_out.* = gbuf.encode(surface_bits(near, quad, status) | ground, lift);
 }

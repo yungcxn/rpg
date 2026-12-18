@@ -116,15 +116,8 @@ pub const Sprite = extern struct {
     size: u32,
 };
 
-// FIXME perf: the sprites are a 64 KB dynamic ubo: exactly nvidia's maxUniformBufferRange (65536),
-//   the vulkan minimum is 16 KB and nothing checks it, so a smaller device fails at bind; every
-//   vertex reads items[instance_index - 1], ~6 addresses a warp: divergent constant reads (nvidia,
-//   arm); a storage buffer is blocked: zig's spirv backend gives addrspace(.storage_buffer)
-//   structs no Block decoration (kb/zig-spirv.txt)
-//   fix: now only the check: Base.zig fails init with a clear error when maxUniformBufferRange is
-//   below @sizeOf(Sprites); if a device needs more, a uniform texel buffer (rgba32ui, fetched
-//   like the images in fetch.zig) lifts the cap
-//   gain: below noise at today's counts (uploads copy only the live count, ~0.6 us); portability
+// shortcut: 64 KB, nvidia's ubo range (mem.zig FrameUbo fails init below it), a uniform texel
+// buffer lifts the cap once a target device has less (vulkan promises 16 KB)
 pub const Sprites = extern struct {
     items: [max_sprites]Sprite,
 };

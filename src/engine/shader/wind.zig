@@ -31,6 +31,8 @@ const peak = [2]f32{ 0.12, 1 };
 const knot_steps = 200;
 const knot_s = knot_steps * step_s;
 const base = [2]f32{ 0.06, 0.32 };
+// the strongest calm_blow: the breeze's top plus the strongest gust's peak
+const calm_most = base[1] + peak[1];
 const gust_salt = 0x51ED27;
 const knot_salt = 0x2C1B3C6;
 
@@ -196,6 +198,12 @@ pub fn lean(g: f32, up: f32, most: i32) i32 {
     return 0;
 }
 
+// whether a row `up` high can tip at all in a wind of `strength`: calm_blow never passes
+// calm_most, so a row below this leans 0 whatever blows
+pub fn may_tip(up: f32, strength: f32) bool {
+    return up * calm_most * strength > lean_tip;
+}
+
 // how far up a sprite row is, 0..1, for leaning: tall sprites (trees) bend only above their
 // trunk, short ones (grass) from the base
 pub fn up_of(row: i32, h: i32) f32 {
@@ -288,10 +296,11 @@ test "a calm day stays calm with sparse gusts, a windy spell bends the grass muc
     }
 }
 
-test "the wind always blows west: never east of still" {
+test "the wind always blows west, never east of still nor past calm_most" {
     for (0..20 * 60 * 10) |i| {
         const t: u32 = @intCast(i * wind_ticks);
-        try std.testing.expect(calm_blow(t, @floatFromInt(i % 1600), @floatFromInt(i % 900)) < 0);
+        const g = calm_blow(t, @floatFromInt(i % 1600), @floatFromInt(i % 900));
+        try std.testing.expect(g < 0 and -g <= calm_most);
     }
 }
 

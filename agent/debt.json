@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-18 18:06",
-      "secs": 23.378,
+      "at": "2026-12-18 20:01",
+      "secs": 26.361,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-18 19:26",
-      "secs": 65.062935909,
+      "at": "2026-12-18 21:08",
+      "secs": 69.108014652,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -162,6 +162,11 @@
     {
       "at": "2026-12-18 09:40",
       "what": "shortcut: Ebur's stand-ins until ebur-art and ebur-sounds: the thrust pose (Pose ebur_*), Kittygun's slug cells for arrows, the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
+      "note": ""
+    },
+    {
+      "at": "2026-12-18 20:10",
+      "what": "shortcut: the sprite ubo is 64 KB, nvidia's maxUniformBufferRange; a device with less fails init with a clear error (mem.zig FrameUbo), a uniform texel buffer lifts it once a target device has less (vulkan promises 16 KB)",
       "note": ""
     }
   ]

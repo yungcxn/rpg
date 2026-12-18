@@ -9,30 +9,22 @@ const Base = @import("engine:Renderer/Base.zig");
 const Command = @import("engine:Renderer/Command.zig");
 const draw = @import("engine:draw.zig");
 
-// FIXME perf: 8 B a pixel for 24 used bits (Bits 14, lift 7, status tint 3); alpha exists only
-//   for the blend (Renderer.zig .premultiplied); the light pass reads it per pixel and again at
-//   neighbour texels in every light's march: 0.8 MB written and read a frame (art image)
-//   fix: the status tint moves into the scene pass (shader/gbuf.zig FIXME), 21 bits remain:
-//   R32_UINT with a uint output once the blend goes, no unorm round trip in gbuf.word;
-//   require_targets then needs the blend bit only for shadow_format
-//   gain: half the gbuf traffic; likely inside the noise since art resolution: measure first
-pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
+pub const gbuf_format = c.VK_FORMAT_R32_UINT;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
 // the light pass's colors per art px, stretched onto the screen (formats every gpu renders into
 // and samples)
 pub const lit_format = c.VK_FORMAT_R8G8B8A8_UNORM;
 
-// both targets are blended into and sampled; vulkan does not promise that for every format
+// the shadow map is blended into and sampled; vulkan does not promise that for every format
+// (the gbuf's r32 uint it does)
 fn require_targets(phys: c.VkPhysicalDevice) vk_result.Error!void {
     const needs = c.VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT |
         c.VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT;
-    for ([_]c.VkFormat{ gbuf_format, shadow_format }) |format| {
-        var props: c.VkFormatProperties = undefined;
-        c.vkGetPhysicalDeviceFormatProperties(phys, format, &props);
-        if (props.optimalTilingFeatures & needs == needs) continue;
-        std.log.err("the gpu cannot blend into format {d} (render target)", .{format});
-        return error.ErrorFormatNotSupported;
-    }
+    var props: c.VkFormatProperties = undefined;
+    c.vkGetPhysicalDeviceFormatProperties(phys, shadow_format, &props);
+    if (props.optimalTilingFeatures & needs == needs) return;
+    std.log.err("the gpu cannot blend into format {d} (render target)", .{shadow_format});
+    return error.ErrorFormatNotSupported;
 }
 
 const dynamic_ubo = c.VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
