@@ -8,9 +8,18 @@ the run, the gpu per pass, the audio worst block and counters, the thread's rusa
 and a 1 s max; test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen
 pace, vsync, fence) is not cost; unlapped is the thread's cpu clock minus the laps (it goes
 negative when the thread is preempted inside a lap: laps are wall time).
-- first run of the tools (2026-12-18, debug, field_noon offscreen, 300 frames): the canary spans
-  0.0046-0.028 ms (p50 0.014): the 15 ms pace sleep lets the core clock down, so a part's p50 in a
-  paced run is mostly the clock state; minflt=11 in a run after load (a finding: perf-fixmes).
+- a timed run waits awake (2026-12-18, fast field_noon, ab 8 rounds sleep vs spin): sleeping the
+  15 ms between frames timed a cold core, every cpu part 6-16x slower than awake (cpu 0.115 ->
+  0.019 ms, player 0.0032 -> 0.0002, scene 0.036 -> 0.008), the canary only 2.4x (the clock; the
+  rest is caches and predictors lost in the sleep). A window run (uncapped mailbox) matches awake:
+  canary 0.0024, scene 0.0072. So Renderer.pace_offscreen spins while laps are on (the gate's
+  parallel offscreen runs still sleep); the ab ratios before it are cold frame numbers.
+- faults in a run (2026-12-18): fast 1 a run (combat_full, cyborg_dash), debug 9-12; a probe
+  reading rusage after every lap put it in the scene build of frame 4: the main thread's stack
+  growing into a new page on a rare deep path. main.zig writes 512 KB of stack once at load (and
+  Session.init the sprite and light buffers whole): 0 in all six scenes, fast and debug.
+- the gpu stamps are masked to the graphics family's timestampValidBits (64 on the 3070 ti and
+  lavapipe; a narrower counter wraps), none written where it is 0 (the spec's rule).
 - perf ab (2026-12-18, adpcm history fix, 15 rounds fast): audio and audio_block the same in
   every scene (B/A 0.92-1.0, intervals over 1): the scenes play few voices, the bench's 16 voice
   gain (31.5 to 14.6 us a block) is the worst case only. night_lights called 4 untouched parts
@@ -47,9 +56,15 @@ method (what a number must survive before it counts):
 - statistics: 3 medians give no usable interval (Georges 2007): 10-20 short rounds and a
   bootstrap interval of the ratio, repeated at the level that varies most (runs and builds, not
   frames; Kalibera 2013, 2020); min or p10 beside the median for fixed cost parts (Chen 2016).
-- quiet metrics: perf stat instructions per part barely move with clock and heat (a 2 % change
-  shows where microseconds swing 25 %); a canary part of fixed work in every run flags a machine
-  that drifted (Daly 2020: one fixed percent threshold gave up to 99 % false alarms).
+- quiet metrics: instructions per part barely move with clock and heat; a canary part of fixed
+  work in every run flags a machine that drifted (Daly 2020: one fixed percent threshold gave up
+  to 99 % false alarms). Built 2026-12-18: ins_player .. ins_overlay in the perf line (thousands,
+  user mode; engine/perf.zig Instructions, rdpmc per lap, no syscall): two combat_full runs agree
+  to 0.01-0.2 % per part p50 where the times move 25 %; ab judges them, check skips them. Needs
+  kernel.perf_event_paranoid <= 2 (the user set 2; a reboot resets it to 3: sudo sysctl
+  kernel.perf_event_paranoid=2, or a file in /etc/sysctl.d); without it the keys are absent. The
+  hybrid cpu counts on cpu_core and cpu_atom apart: one event each, summed (one alone read 0 on
+  an e core).
 - tails: max and p99 per part and per audio block beside the median (Tene 2015): the player
   feels the worst frame. Repeating one replay trains the branch predictor (Lemire 2019:
   mispredicts 48 % down to 2 %): vary the seed between repeats.
@@ -57,7 +72,7 @@ method (what a number must survive before it counts):
   the user's sudo, NVIDIA's advice; on geforce it may only cap: watch nvidia-smi -q -d CLOCK in
   the run). Validation layers off when timing.
 - the cpu: taskset to one p core (an e core is slower), setarch -R; governor and turbo are the
-  user's. A 0.14 ms frame never ramps the clock: time with the governor the player has.
+  user's. The player's uncapped loop keeps the core awake: timed runs wait awake too (above).
 - read what the compiler made of a loop meant to be fast: zig build-obj -O ReleaseFast
   -femit-asm=<file> -fno-emit-bin <file>.zig (a probe beside, never the game's build).
 
@@ -213,6 +228,12 @@ under 0.1 ms).
 - clouds (2026-12-07, a worst case of 12 per view tile): particles 0.009 -> 0.016 ms avg, max
   0.133 on a wind step tick; gpu 0.15 -> 0.32 (flat patch overdraw).
 - unbuilt: material as 8 bit (saves 3.27 MB vram and a fetch; elevation would move to the map).
+
+audio latency (2026-12-18, fast combat_full, alsa default through pipewire-pulse, quantum 1024;
+cold zig build loops beside, load 6-10): 0 xruns in 24 loaded runs at 40, 24 and 16 ms; the
+worst gap between block starts 13.6 ms at 16 ms (2.4 ms of slack), 15.4 at 24 ms (8.6): 24 ms
+shipped. SCHED_FIFO through rtkit dropped: nothing to fix while no run counts an xrun (every
+perf verb fails on one).
 
 audio (2026-12-06, ReleaseFast mixer bench, the 16 longest sounds): sfx 2.5 MB pcm -> 0.7 MB
 adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal. A voice costs

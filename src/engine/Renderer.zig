@@ -23,6 +23,7 @@ const channel_max = 255;
 const rgb_mask = 0xffffff;
 const ns_per_ms = 1e6;
 const offscreen_frame_s = 1.0 / 60.0;
+const max_queue_families = 16;
 
 const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
 const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
@@ -43,7 +44,9 @@ resources: RendererResources,
 frame_counter: u32 = 0,
 resized: bool = false,
 next_frame_s: f64 = 0,
+// null where the graphics queue counts no time (timestampValidBits 0)
 timestamp_pool: c.VkQueryPool,
+timestamp_mask: u64,
 ms_per_timestamp_tick: f32,
 gpu_ms: [3]f32 = @splat(0),
 timing: bool = false,
@@ -119,7 +122,11 @@ pub fn init(
         base.device,
         @intCast(out_images.imgs.len),
     );
-    const timestamp_pool = try init_timestamp_pool(base.device, command, queue.graphics);
+    const timestamp_mask = stamp_mask(base.phys_device, base.family_ids.graphics.?);
+    const timestamp_pool: c.VkQueryPool = if (timestamp_mask == 0)
+        null
+    else
+        try init_timestamp_pool(base.device, command, queue.graphics);
     var props: c.VkPhysicalDeviceProperties = undefined;
     c.vkGetPhysicalDeviceProperties(base.phys_device, &props);
 
@@ -134,6 +141,7 @@ pub fn init(
         .sync = sync,
         .resources = resources,
         .timestamp_pool = timestamp_pool,
+        .timestamp_mask = timestamp_mask,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
         .tints = config.tints,
     };
@@ -163,6 +171,17 @@ pub fn reload_art(self: *@This(), config: draw.Config) renderer_vk_result.Error!
     self.tints = config.tints;
 }
 
+// the counter bits of the graphics queue's family, 0 for none
+fn stamp_mask(phys_device: c.VkPhysicalDevice, graphics_family: u32) u64 {
+    var families: [max_queue_families]c.VkQueueFamilyProperties = undefined;
+    var count: u32 = families.len;
+    c.vkGetPhysicalDeviceQueueFamilyProperties(phys_device, &count, &families);
+    if (graphics_family >= count) return 0;
+    const bits = families[graphics_family].timestampValidBits;
+    if (bits >= 64) return std.math.maxInt(u64);
+    return (@as(u64, 1) << @intCast(bits)) - 1;
+}
+
 fn init_timestamp_pool(
     device: c.VkDevice,
     command: RendererCommand,
@@ -185,6 +204,7 @@ fn init_timestamp_pool(
 
 // right after the slot's fence wait, so its last frame is complete
 fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
+    if (self.timestamp_pool == null) return;
     var stamps: [RendererCommand.stamps_per_frame]u64 = undefined;
     const read = c.vkGetQueryPoolResults(
         self.base.device,
@@ -198,21 +218,32 @@ fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
     );
     // not ready: the slot ran no frame since the pool was reset
     if (try renderer_vk_result.check(read) != .Success) return;
-    self.gpu_ms = pass_ms(stamps, self.ms_per_timestamp_tick);
+    self.gpu_ms = pass_ms(stamps, self.timestamp_mask, self.ms_per_timestamp_tick);
 }
 
-fn pass_ms(stamps: [RendererCommand.stamps_per_frame]u64, ms_per_tick: f32) [3]f32 {
+// a counter narrower than 64 bits wraps; a step past half its range ran backwards: 0
+fn pass_ms(stamps: [RendererCommand.stamps_per_frame]u64, mask: u64, ms_per_tick: f32) [3]f32 {
     var ms: [3]f32 = undefined;
     for (&ms, stamps[0 .. stamps.len - 1], stamps[1..]) |*pass, from, to| {
-        pass.* = @as(f32, @floatFromInt(to -| from)) * ms_per_tick;
+        const ticks = (to -% from) & mask;
+        const forward = if (ticks > mask / 2) 0 else ticks;
+        pass.* = @as(f32, @floatFromInt(forward)) * ms_per_tick;
     }
     return ms;
 }
 
 test "pass ms" {
-    const ms = pass_ms(.{ 1000, 1500, 3500, 3600 }, 0.001);
-    try std.testing.expectEqual([3]f32{ 0.5, 2, 0.1 }, ms);
-    try std.testing.expectEqual([3]f32{ 0, 0.5, 0 }, pass_ms(.{ 9, 3, 503, 7 }, 0.001));
+    const all = std.math.maxInt(u64);
+    try std.testing.expectEqual(
+        [3]f32{ 0.5, 2, 0.1 },
+        pass_ms(.{ 1000, 1500, 3500, 3600 }, all, 0.001),
+    );
+    try std.testing.expectEqual([3]f32{ 0, 0.5, 0 }, pass_ms(.{ 9, 3, 503, 7 }, all, 0.001));
+    const bits_36 = (1 << 36) - 1;
+    try std.testing.expectEqual(
+        [3]f32{ 0.5, 0.25, 0.25 },
+        pass_ms(.{ bits_36 - 249, 250, 500, 750 }, bits_36, 0.001),
+    );
 }
 
 pub fn request_probe(self: *@This()) void {
@@ -463,12 +494,18 @@ fn recreate_swap_chain(self: *@This()) renderer_vk_result.Error!void {
     try self.resources.resize_gbuf(self.images().extent);
 }
 
+// a timed run waits awake like the player's uncapped loop: a slept core runs 6-16x slower
 fn pace_offscreen(self: *@This()) void {
     const now = self.base.platform.seconds();
     if (now < self.next_frame_s) {
         const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
         self.lap(.record_ns);
-        self.base.platform.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+        if (self.timing) {
+            const until = perf.now() + wait_ns;
+            while (perf.now() < until) std.atomic.spinLoopHint();
+        } else {
+            self.base.platform.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
+        }
         self.lap(.wait_ns);
     }
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);

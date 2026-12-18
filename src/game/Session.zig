@@ -76,6 +76,9 @@ pub const mixer_tables = world_ambience_table.played;
 
 /// in place: the recorder's writer points into it
 pub fn init(self: *Session, host: *EngineHost, options: *const Options) Error!void {
+    // a page's first write faults: the frame's buffers are written whole once, here
+    @memset(std.mem.asBytes(&sprite_buf), 0);
+    @memset(std.mem.asBytes(&light_buf), 0);
     const dev_start = build_options.dev and !options.bare;
     self.* = .{
         .game = if (dev_start) sim.Game.init() else sim.Game.init_plain(),

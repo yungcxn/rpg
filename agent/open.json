@@ -5,6 +5,7 @@
     "combat-fix",
     "code-style",
     "weapons",
+    "blood",
     "forms",
     "enemy-hud",
     "items-ui",
@@ -46,11 +47,11 @@
         {
           "id": "perf-measure-left",
           "title": "measure follow ups: faults in a run, paced clock, timestamp bits, call voices",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "minflt=11 a run after load; paced vs unpaced clock; timestampValidBits; call voices",
-            "Audio.zig 16-24 ms latency once xruns show 0 under a build; SCHED_FIFO (Audio.zig)",
-            "pad poll cost with a pad (Platform.zig); quiet metric needs perf (paranoid 3: lap.zig)"
+            "built: stamp mask, call drops counted, 0 faults (stack), timed runs spin, 24 ms",
+            "instructions per part (paranoid 2 by the user); baseline reblessed",
+            "pad poll cost: job pad-poll-cost, postponed (needs a pad)"
           ]
         },
         {
@@ -299,6 +300,19 @@
       "notes": [
         "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
         "where each lies in the world and its icon: a decision and a page"
+      ]
+    },
+    {
+      "id": "blood",
+      "title": "blood: physics blood for bleeders, oil or new fluids for the rest",
+      "topic": "blood",
+      "state": "idea",
+      "at": "2026-12-18 15:40",
+      "after": [],
+      "notes": [
+        "the user 2026-12-18: realistic physics blood (drops, sprays, pools) on hits and deaths",
+        "who cannot bleed: oil for machines, or new fluids we invent per kind",
+        "after the weapons (the user); ask: bleed table per kind, gore, stains fade?, sounds"
       ]
     },
     {
@@ -1622,6 +1636,19 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pad-poll-cost",
+      "title": "pad poll cost: glfw 3.4 reads one event a read(), ioctls a sync",
+      "topic": "perf",
+      "state": "idea",
+      "at": "2026-12-18 18:40",
+      "after": [],
+      "notes": [
+        "Platform.zig pad FIXME: time the poll in a window run with a pad and moving sticks",
+        "if it shows (guess 10-30 us a tick): an evdev reader is the user's architecture call"
+      ],
+      "postponed": "needs a pad plugged in (the user 2026-12-18)"
     },
     {
       "id": "non-machine-mobs",

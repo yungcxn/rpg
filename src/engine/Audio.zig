@@ -10,12 +10,8 @@ const audio_maker_bed = @import("engine:audio/maker/bed.zig");
 
 const Audio = @This();
 
-// FIXME perf: the alsa buffer is 5 blocks kept full: a sound pushed in a tick reaches the speaker
-//   40-48 ms later; decided (the user 2026-12-18, kb/design/game.txt): ~16-24 ms
-//   fix: once audio_xruns (ctl perf) shows zero xruns under a zig build, set 16-24 ms;
-//   back to 40 ms if it crackles
-//   gain: ~20 ms from a hit to its sound; feel, not cpu
-const latency_us = 40_000;
+// three blocks: a block late by 16 ms still plays (kb/perf.txt audio latency)
+const latency_us = 24_000;
 const queue_len = 32;
 const call_queue_len = 16;
 const delay_step_ms = 2;
@@ -279,15 +275,6 @@ fn sink_write(s: *const Sink, frames: *u64, buf: []const i16) bool {
     return true;
 }
 
-// FIXME perf: the mix thread runs SCHED_OTHER: under a build at load 20-30 it can miss its 8 ms
-//   block; ulimit -r is 0 here and the user is not in @pipewire, so a plain SCHED_FIFO fails with
-//   EPERM; rtkit-daemon is active
-//   fix: measure first (audio_xruns in ctl perf, a perf scene while a zig build runs); then
-//   set RLIMIT_RTTIME (at most rtkit's 200 ms, std.os.linux.setrlimit .RTTIME), ask rtkit
-//   MakeThreadRealtime over /run/dbus/system_bus_socket (a minimal d-bus message, no new
-//   dependency: the user's call if it needs libdbus), SCHED_FIFO with RESET_ON_FORK, and fall back
-//   silently to normal
-//   gain: no xruns while the user builds; unproven until the counter shows xruns
 // the echo and its damp low pass decay into denormals after the last sound: 13x slower blocks
 // unless the thread flushes them (mxcsr ftz | daz; each zig backend takes its own operand form)
 fn flush_denormals() void {

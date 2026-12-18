@@ -115,7 +115,9 @@ pub fn record_command_buffer(
         .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
     };
     try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
-    c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, stamps_per_frame);
+    if (draw.queries != null) {
+        c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, stamps_per_frame);
+    }
     bind_shared(cmd, draw);
     stamp(cmd, draw, .start);
     const none = [4]f32{ 0, 0, 0, 0 };
@@ -172,6 +174,7 @@ pub fn record_command_buffer(
 
 // all commands: a stamp waits for every earlier command, the last frame's tail included
 fn stamp(cmd: c.VkCommandBuffer, draw: Draw, at: Stamp) void {
+    if (draw.queries == null) return;
     const query = draw.query_first + @backingInt(at);
     c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, draw.queries, query);
 }

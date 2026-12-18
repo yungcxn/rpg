@@ -4,11 +4,6 @@ const std = @import("std");
 const build_options = @import("build_options");
 const engine_perf = @import("engine:perf.zig");
 
-// FIXME perf: no quiet metric: microseconds swing 25 % with clock and heat
-//   fix: instructions per part via perf_event_open (instructions:u, read with rdpmc per lap, no
-//   syscall) is blocked: perf_event_paranoid is 3 here, needs the user's
-//   `sysctl kernel.perf_event_paranoid=2` first
-//   gain: the scenes are deterministic, so instruction counts would show a 1-2 % change in one run
 pub const Part = enum {
     player,
     mobs,
@@ -32,6 +27,8 @@ pub const Part = enum {
 
 // player to present lead the enum: the main thread's cost, the cpu sum
 const cpu_parts = @backingInt(Part.present) + 1;
+// the game's own laps: record to present wrap driver calls and the offscreen pace's wait
+const instruction_parts = @backingInt(Part.overlay) + 1;
 const record_frames = if (build_options.dev) 1024 else 0;
 const canary_words = 1024;
 const canary_steps = 2048;
@@ -138,7 +135,7 @@ pub fn start_run() void {
 
 pub fn end_run() void {
     if (!build_options.dev) return;
-    laps.recording = false;
+    laps.end_recording();
     run.usage = engine_perf.thread_usage().since(run.usage_from);
 }
 
@@ -154,14 +151,21 @@ fn write_line(writer: *std.Io.Writer) std.Io.Writer.Error!void {
     try writer.print("perf frames={d} dropped={d}", .{ laps.recorded, laps.dropped });
     var column: [record_frames]u32 = undefined;
     for (std.enums.values(Part)) |part| {
-        try write_spread(writer, @tagName(part), engine_perf.spread(laps.column(part, &column)));
+        const times = laps.column(.ns, part, &column);
+        try write_spread(writer, @tagName(part), engine_perf.spread(times, engine_perf.per_ms));
     }
     const kept = laps.kept();
     for (column[0..kept.len], kept) |*sum, *frame_ns| {
         sum.* = 0;
         for (frame_ns[0..cpu_parts]) |spent_ns| sum.* +|= spent_ns;
     }
-    try write_spread(writer, "cpu", engine_perf.spread(column[0..kept.len]));
+    try write_spread(writer, "cpu", engine_perf.spread(column[0..kept.len], engine_perf.per_ms));
+    if (laps.counted) for (std.enums.values(Part)[0..instruction_parts]) |part| {
+        const counts = laps.column(.instructions, part, &column);
+        const spread = engine_perf.spread(counts, engine_perf.per_kilo);
+        try writer.print(" ins_{s}=", .{@tagName(part)});
+        try write_five(writer, spread);
+    };
 
     const frames = laps.recorded + laps.dropped;
     const unlapped_ns = @as(f64, @floatFromInt(run.usage.cpu_ns)) -
@@ -183,8 +187,12 @@ fn write_line(writer: *std.Io.Writer) std.Io.Writer.Error!void {
 }
 
 fn write_spread(writer: *std.Io.Writer, name: []const u8, spread: engine_perf.Spread) !void {
-    try writer.print(" {s}={d:.4}/{d:.4}/{d:.4}/{d:.4}/{d:.4}", .{
-        name,
+    try writer.print(" {s}=", .{name});
+    try write_five(writer, spread);
+}
+
+fn write_five(writer: *std.Io.Writer, spread: engine_perf.Spread) !void {
+    try writer.print("{d:.4}/{d:.4}/{d:.4}/{d:.4}/{d:.4}", .{
         spread.min,
         spread.p50,
         spread.mean,

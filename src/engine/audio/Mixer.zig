@@ -88,7 +88,7 @@ calls: [maker_call.voices]maker_call.Voice = @splat(.{}),
 // the master bus level ahead of the limiter, 1 = as mixed (the game sets its own)
 volume: f32 = 1,
 limiter: Limiter = .{},
-// sounds that took a voice still playing, until the owner takes the count
+// voices short (a sound cut off, a call not heard), until the owner takes the count
 stolen_voices: u32 = 0,
 
 /// what a state dump leaves out (engine/dump.zig), each with its reason
@@ -116,6 +116,7 @@ pub fn set_levels(self: *Mixer, levels: *const [maker_bed.max]Level) void {
 // a live call takes a free call voice; with none free it is not heard
 pub fn play_call(self: *Mixer, event: maker_call.Event) void {
     for (&self.calls) |*voice| if (!voice.on) return voice.start(self.tables.calls, event);
+    self.stolen_voices +%= 1;
 }
 
 pub fn set_room(self: *Mixer, room: Room) void {
@@ -422,6 +423,18 @@ test "a new sound takes the voice closest to its end when all are busy" {
     m.play(1, full, 0, 0);
     m.play(2, full, 0, 0);
     try std.testing.expectEqual(@as(u32, 5), m.stream[voices - 1].len);
+    try std.testing.expectEqual(@as(u32, 1), m.stolen_voices);
+}
+
+test "a call with every call voice singing is not heard and counts" {
+    const calls = [_]maker_call.Call{.{
+        .phrases = &.{.{ .notes = &.{.{ .hz = 1500, .ms = 90 }} }},
+        .level = 200,
+    }};
+    var m: Mixer = .init(.{ .calls = &calls });
+    for (0..maker_call.voices) |_| m.play_call(.{ .call = 0, .seed = 1, .gain = full, .pan = 0 });
+    try std.testing.expectEqual(@as(u32, 0), m.stolen_voices);
+    m.play_call(.{ .call = 0, .seed = 2, .gain = full, .pan = 0 });
     try std.testing.expectEqual(@as(u32, 1), m.stolen_voices);
 }
 

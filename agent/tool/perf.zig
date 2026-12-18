@@ -16,7 +16,9 @@ const usage =
     \\  layer in debug); a scene's numbers are its run's last perf reply line,
     \\  its `expect` lines assert the load it claims (one failing fails the run)
     \\  the line: frames= dropped=, per part min/p50/mean/p99/max ms (player .. gpu_light, cpu),
-    \\  then counts and ms alone (audio_xruns= .. unlapped=); any later key parses too
+    \\  ins_player .. ins_overlay in thousands of user mode instructions (only while
+    \\  kernel.perf_event_paranoid <= 2: ab judges them, check skips them), then counts and ms
+    \\  alone (audio_xruns= .. unlapped=); any later key parses too
     \\  check: a 2x smoke alarm against test/perf/baseline.txt, not a regression detector (ab
     \\    decides those): per part the median over rounds of p50 and of p99 (a wider limit)
     \\    against base x factor + floor, cpu side parts divided by the canary's drift; a canary
@@ -77,6 +79,8 @@ const part_limits: Limits = .{
     .p99 = .{ .factor = 2.5, .floor_ms = 0.1 },
 };
 const gpu_prefix = "gpu_";
+// counted only where the kernel opens the counter
+const instructions_prefix = "ins_";
 // wait is the pace, vsync and fence, not cost; the canary is the yardstick itself
 const unchecked = [_][]const u8{ "wait", "canary" };
 
@@ -87,6 +91,7 @@ fn limits_of(name: []const u8) Limits {
 }
 
 fn is_unchecked(name: []const u8) bool {
+    if (std.mem.startsWith(u8, name, instructions_prefix)) return true;
     for (unchecked) |skipped| if (std.mem.eql(u8, skipped, name)) return true;
     return false;
 }
@@ -619,12 +624,14 @@ fn ab_report(
                 continue;
             };
             const interval = try perf_bootstrap.ratio(gpa, random, ratios);
-            const a_ms = try p50_median(gpa, a, metric.name);
-            const b_ms = try p50_median(gpa, b, metric.name);
-            const ab_format = "ab {s} {s} {s}: {d:.4} -> {d:.4} ms, B/A {d:.3} " ++
+            const a_p50 = try p50_median(gpa, a, metric.name);
+            const b_p50 = try p50_median(gpa, b, metric.name);
+            const counted = std.mem.startsWith(u8, metric.name, instructions_prefix);
+            const unit = if (counted) "k ins" else "ms";
+            const ab_format = "ab {s} {s} {s}: {d:.4} -> {d:.4} {s}, B/A {d:.3} " ++
                 "[{d:.3}, {d:.3}] {s}\n";
             try out.print(ab_format, .{
-                plan.mode,    scene,        metric.name,   a_ms,             b_ms,
+                plan.mode,    scene,        metric.name,   a_p50,            b_p50, unit,
                 interval.mid, interval.low, interval.high, change(interval),
             });
         }
@@ -818,6 +825,8 @@ test "check: p50 and p99 against their own limits, the cpu side scaled by the ca
     // wait is no cost: anything passes, and its loss too
     try t.expectEqual(Verdict.ok, try judged(gpa, &.{"wait=9/90/90/99/99"}));
     try t.expectEqual(Verdict.ok, try judged(gpa, &.{"-wait"}));
+    // instruction counts come and go with the kernel's setting: ab judges them, check never
+    try t.expectEqual(Verdict.ok, try judged(gpa, &.{"ins_scene=9/90/90/99/99"}));
 
     try t.expectEqual(Verdict.red, try judged(gpa, &.{"-player"}));
     try t.expectEqual(Verdict.red, try judged(gpa, &.{"present=0.01/0.01/0.01/0.01/0.01"}));
