@@ -9,8 +9,8 @@ const mem = @import("engine:Renderer/mem.zig");
 
 pub const max_flightframes = 2;
 
-// a frame's gpu timestamps: its start and the end of each pass
-pub const Stamp = enum(u32) { start, shadow, scene, light };
+// a frame's gpu timestamps: its start and the end of each pass; out: the stretch and the ui
+pub const Stamp = enum(u32) { start, shadow, scene, light, out };
 pub const stamps_per_frame: u32 = std.enums.values(Stamp).len;
 
 cmd_pool: c.VkCommandPool,
@@ -54,14 +54,19 @@ const Draw = struct {
     shadow: c.VkPipeline,
     scene: c.VkPipeline,
     light: c.VkPipeline,
+    stretch: c.VkPipeline,
+    ui: c.VkPipeline,
     pipeline_layout: c.VkPipelineLayout,
     set: c.VkDescriptorSet,
     ubo_offsets: [2]u32,
     instances: u32,
     push: *const shader_layout.Push,
     viewport: [4]f32,
+    // the art image's drawn part: the view and one px
+    art: c.VkExtent2D,
     clear: [4]f32,
     gbuf: mem.Image,
+    lit: mem.Image,
     shadow_img: c.VkImage,
     shadow_view: c.VkImageView,
     queries: c.VkQueryPool,
@@ -138,9 +143,15 @@ pub fn record_command_buffer(
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .shadow);
 
+    const art_area = [4]f32{
+        0,
+        0,
+        @floatFromInt(draw.art.width),
+        @floatFromInt(draw.art.height),
+    };
     const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.gbuf.view, none)};
-    begin(cmd, extent, &scene_attachments);
-    bind(cmd, draw.scene, draw.viewport);
+    begin(cmd, draw.art, &scene_attachments);
+    bind(cmd, draw.scene, art_area);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .scene);
@@ -148,14 +159,27 @@ pub fn record_command_buffer(
     barriers(cmd, &.{
         image_barrier(draw.shadow_img, to_sampled),
         image_barrier(draw.gbuf.img, to_sampled),
-        image_barrier(img, to_attachment),
+        image_barrier(draw.lit.img, to_attachment),
     });
-    const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
-    begin(cmd, extent, &light_attachments);
-    bind(cmd, draw.light, draw.viewport);
+    const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.lit.view, none)};
+    begin(cmd, draw.art, &light_attachments);
+    bind(cmd, draw.light, art_area);
     c.vkCmdDraw(cmd, 3, 1, 0, 0);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .light);
+
+    barriers(cmd, &.{
+        image_barrier(draw.lit.img, to_sampled),
+        image_barrier(img, to_attachment),
+    });
+    const out_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
+    begin(cmd, extent, &out_attachments);
+    bind(cmd, draw.stretch, draw.viewport);
+    c.vkCmdDraw(cmd, 3, 1, 0, 0);
+    c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, draw.ui);
+    if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
+    c.vkCmdEndRendering(cmd);
+    stamp(cmd, draw, .out);
 
     if (draw.readback) |buf| {
         copy_to_buffer(cmd, img, extent, buf, draw.present);
@@ -226,7 +250,7 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// the three pipelines share one layout: the set and the push block bound once hold for all
+// the pipelines share one layout: the set and the push block bound once hold for all
 fn bind_shared(cmd: c.VkCommandBuffer, draw: Draw) void {
     c.vkCmdBindDescriptorSets(
         cmd,

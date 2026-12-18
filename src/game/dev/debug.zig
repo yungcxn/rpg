@@ -558,9 +558,11 @@ const Canvas = struct {
     cam: [2]f32,
     view: [2]f32,
 
+    // x, y on the view; drawn in the world (unlit), so it moves with it to the art px
     fn put(self: *Canvas, x: f32, y: f32, cell: u32) void {
         if (self.n == self.out.len) return;
-        self.out[self.n] = engine_sheet_cell.hud(x, y, cell);
+        const at = engine_sheet_cell.sprite(x + self.cam[0], y + self.cam[1], cell, 1, 1);
+        self.out[self.n] = engine_sheet_cell.unlit(at);
         self.n += 1;
     }
 
@@ -861,7 +863,8 @@ test "layers: walls only in world and all, the mobs' boxes only in actors and al
         const list = buf[0..overlay(&buf, &game, .{}, cam, view, layer, .{})];
         var seen = [2]bool{ false, false };
         for (list) |sprite| {
-            try t.expect(@as(engine_shader_layout.Size, @bitCast(sprite.size)).screen);
+            const size: engine_shader_layout.Size = @bitCast(sprite.size);
+            try t.expect(size.screen or size.unlit);
             seen[0] = seen[0] or std.mem.indexOfScalar(u32, &walls, sprite.cell) != null;
             seen[1] = seen[1] or std.mem.indexOfScalar(u32, &bodies, sprite.cell) != null;
         }

@@ -24,11 +24,15 @@ const rgb_mask = 0xffffff;
 const ns_per_ms = 1e6;
 const offscreen_frame_s = 1.0 / 60.0;
 const max_queue_families = 16;
+const passes = RendererCommand.stamps_per_frame - 1;
 
 const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
 const scene_frag align(@alignOf(u32)) = @embedFile("scene_fragment_shader").*;
-const light_vert align(@alignOf(u32)) = @embedFile("light_vertex_shader").*;
+const fill_vert align(@alignOf(u32)) = @embedFile("fill_vertex_shader").*;
 const light_frag align(@alignOf(u32)) = @embedFile("light_fragment_shader").*;
+const stretch_frag align(@alignOf(u32)) = @embedFile("stretch_fragment_shader").*;
+const ui_vert align(@alignOf(u32)) = @embedFile("ui_vertex_shader").*;
+const ui_frag align(@alignOf(u32)) = @embedFile("ui_fragment_shader").*;
 const shadow_vert align(@alignOf(u32)) = @embedFile("shadow_vertex_shader").*;
 const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
@@ -38,6 +42,8 @@ output: union(enum) { chain: RendererSwapChain, offscreen: RendererOffscreen },
 shadow_pipeline: RendererPipeline,
 scene_pipeline: RendererPipeline,
 light_pipeline: RendererPipeline,
+stretch_pipeline: RendererPipeline,
+ui_pipeline: RendererPipeline,
 command: RendererCommand,
 sync: RendererSync,
 resources: RendererResources,
@@ -48,7 +54,7 @@ next_frame_s: f64 = 0,
 timestamp_pool: c.VkQueryPool,
 timestamp_mask: u64,
 ms_per_timestamp_tick: f32,
-gpu_ms: [3]f32 = @splat(0),
+gpu_ms: [passes]f32 = @splat(0),
 timing: bool = false,
 split: Split = .{},
 probe: RendererProbe = .{},
@@ -77,7 +83,6 @@ pub fn init(
         queue.graphics,
         command,
         &config.atlases,
-        out_images.extent,
     );
 
     const shadow_pipeline = try RendererPipeline.init(
@@ -110,11 +115,27 @@ pub fn init(
     );
     const light_pipeline = try RendererPipeline.init(
         base.device,
-        out_images.format,
+        RendererResources.lit_format,
         resources.pipeline_layout,
-        &light_vert,
+        &fill_vert,
         &light_frag,
         .none,
+    );
+    const stretch_pipeline = try RendererPipeline.init(
+        base.device,
+        out_images.format,
+        resources.pipeline_layout,
+        &fill_vert,
+        &stretch_frag,
+        .none,
+    );
+    const ui_pipeline = try RendererPipeline.init(
+        base.device,
+        out_images.format,
+        resources.pipeline_layout,
+        &ui_vert,
+        &ui_frag,
+        .premultiplied,
     );
 
     const sync = try RendererSync.init(
@@ -137,6 +158,8 @@ pub fn init(
         .shadow_pipeline = shadow_pipeline,
         .scene_pipeline = scene_pipeline,
         .light_pipeline = light_pipeline,
+        .stretch_pipeline = stretch_pipeline,
+        .ui_pipeline = ui_pipeline,
         .command = command,
         .sync = sync,
         .resources = resources,
@@ -154,6 +177,8 @@ pub fn deinit(self: *@This()) renderer_vk_result.Error!void {
     c.vkDestroyQueryPool(self.base.device, self.timestamp_pool, null);
     self.sync.deinit(alloc);
     self.command.deinit();
+    self.ui_pipeline.deinit();
+    self.stretch_pipeline.deinit();
     self.light_pipeline.deinit();
     self.scene_pipeline.deinit();
     self.shadow_pipeline.deinit();
@@ -222,8 +247,12 @@ fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
 }
 
 // a counter narrower than 64 bits wraps; a step past half its range ran backwards: 0
-fn pass_ms(stamps: [RendererCommand.stamps_per_frame]u64, mask: u64, ms_per_tick: f32) [3]f32 {
-    var ms: [3]f32 = undefined;
+fn pass_ms(
+    stamps: [RendererCommand.stamps_per_frame]u64,
+    mask: u64,
+    ms_per_tick: f32,
+) [passes]f32 {
+    var ms: [passes]f32 = undefined;
     for (&ms, stamps[0 .. stamps.len - 1], stamps[1..]) |*pass, from, to| {
         const ticks = (to -% from) & mask;
         const forward = if (ticks > mask / 2) 0 else ticks;
@@ -235,14 +264,17 @@ fn pass_ms(stamps: [RendererCommand.stamps_per_frame]u64, mask: u64, ms_per_tick
 test "pass ms" {
     const all = std.math.maxInt(u64);
     try std.testing.expectEqual(
-        [3]f32{ 0.5, 2, 0.1 },
-        pass_ms(.{ 1000, 1500, 3500, 3600 }, all, 0.001),
+        [passes]f32{ 0.5, 2, 0.1, 0.2 },
+        pass_ms(.{ 1000, 1500, 3500, 3600, 3800 }, all, 0.001),
     );
-    try std.testing.expectEqual([3]f32{ 0, 0.5, 0 }, pass_ms(.{ 9, 3, 503, 7 }, all, 0.001));
+    try std.testing.expectEqual(
+        [passes]f32{ 0, 0.5, 0, 0.001 },
+        pass_ms(.{ 9, 3, 503, 7, 8 }, all, 0.001),
+    );
     const bits_36 = (1 << 36) - 1;
     try std.testing.expectEqual(
-        [3]f32{ 0.5, 0.25, 0.25 },
-        pass_ms(.{ bits_36 - 249, 250, 500, 750 }, bits_36, 0.001),
+        [passes]f32{ 0.5, 0.25, 0.25, 0.25 },
+        pass_ms(.{ bits_36 - 249, 250, 500, 750, 1000 }, bits_36, 0.001),
     );
 }
 
@@ -258,13 +290,15 @@ pub fn last_frame(self: *const @This()) draw.Pixels {
     return self.probe.last_frame();
 }
 
-// shadow, scene and light pass of the newest completed frame, zeros until one completed
-pub fn gpu_pass_ms(self: *const @This()) [3]f32 {
+// shadow, scene, light and out pass of the newest completed frame, zeros until one completed
+pub fn gpu_pass_ms(self: *const @This()) [passes]f32 {
     return self.gpu_ms;
 }
 
 pub fn gpu_frame_ms(self: *const @This()) f32 {
-    return self.gpu_ms[0] + self.gpu_ms[1] + self.gpu_ms[2];
+    var sum: f32 = 0;
+    for (self.gpu_ms) |ms| sum += ms;
+    return sum;
 }
 
 // cpu ns of render per segment since the last take; the fence, a blocked acquire and frame pacing
@@ -345,6 +379,7 @@ fn draw_frame(
     lights: []const shader_layout.Light,
     remaps: shader_layout.Remaps,
     viewport: [4]f32,
+    art: c.VkExtent2D,
     clear: [4]f32,
     readback: ?c.VkBuffer,
 ) renderer_vk_result.Error!bool {
@@ -399,18 +434,22 @@ fn draw_frame(
             .shadow = self.shadow_pipeline.pipeline,
             .scene = self.scene_pipeline.pipeline,
             .light = self.light_pipeline.pipeline,
+            .stretch = self.stretch_pipeline.pipeline,
+            .ui = self.ui_pipeline.pipeline,
             .pipeline_layout = resources.pipeline_layout,
             .set = resources.set,
             .ubo_offsets = .{ sprite_slot[0], light_slot[0] },
             .instances = 1 + sprite_slot[1],
             .push = push,
             .viewport = viewport,
+            .art = art,
             .clear = clear,
             .queries = self.timestamp_pool,
             .query_first = frame_index * RendererCommand.stamps_per_frame,
             .readback = readback,
             .present = !offscreen,
             .gbuf = resources.gbuf,
+            .lit = resources.lit,
             .shadow_img = resources.shadow_map.img,
             .shadow_view = resources.shadow_map.view,
         },
@@ -491,7 +530,6 @@ fn acquire(self: *const @This(), frame_index: u32, timeout: u64, image_index: *u
 fn recreate_swap_chain(self: *@This()) renderer_vk_result.Error!void {
     try self.output.chain.reinit(alloc, &self.base);
     try self.sync.reinit(alloc, @intCast(self.images().imgs.len));
-    try self.resources.resize_gbuf(self.images().extent);
 }
 
 // a timed run waits awake like the player's uncapped loop: a slept core runs 6-16x slower
@@ -573,6 +611,10 @@ pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
         drawn.lights,
         shader_layout.Remaps.of(drawn.warm, &self.tints),
         fit_now.viewport,
+        .{
+            .width = @as(u32, @intFromFloat(fit_now.view[0])) + 1,
+            .height = @as(u32, @intFromFloat(fit_now.view[1])) + 1,
+        },
         clear,
         readback,
     );

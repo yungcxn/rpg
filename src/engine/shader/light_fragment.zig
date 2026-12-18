@@ -1,4 +1,4 @@
-//! light pass fragment shader: sky, sun, point lights and shadows per art pixel
+//! light pass fragment shader: sky, sun, point lights and shadows, one fragment per art pixel
 
 const std = @import("std");
 const spv = std.spirv;
@@ -9,6 +9,8 @@ const normals = @import("engine:shader/normals.zig");
 const sun = @import("engine:shader/sun.zig");
 const push = @import("engine:shader/push.zig");
 const dither = @import("engine:shader/dither.zig");
+const lights = @import("engine:shader/lights.zig");
+const color = @import("engine:shader/color.zig");
 const ease = @import("engine:ease.zig");
 
 const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
@@ -18,10 +20,6 @@ const surface = @extern(*addrspace(.constant) fetch.Image(f32), .{
 const shadow_map = @extern(*addrspace(.constant) fetch.Image(f32), .{
     .name = "shadow_map",
     .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_shadow_map } },
-});
-const lights = @extern(*addrspace(.uniform) layout.Lights, .{
-    .name = "lights",
-    .decoration = .{ .descriptor = .{ .set = 0, .binding = layout.binding_lights } },
 });
 const out_color = @extern(*addrspace(.output) @Vector(4, f32), .{
     .name = "out_color",
@@ -48,10 +46,6 @@ const lit_extra_min = 0.02;
 // counterparts, dithered 4x4: up to half the pixels where a warm light is at full strength,
 // fewer toward its edge, so the base and the warm color blend
 const warm_max = 0.5;
-// impact frames: pixels brighter than this show in snow, the rest in ink (palette indices)
-const impact_split = 0.32;
-const impact_light = 15;
-const impact_dark = 1;
 // light level (luma, capped at 1: light only matters against darkness) to ramp steps
 const ramp_keep_at = 0.75;
 const ramp_down1_at = 0.45;
@@ -70,13 +64,14 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
     const steps: u32 = @intFromFloat(@min(dist, shadow_len));
     const ux = dx / dist;
     const uy = dy / dist;
-    const right = push.pc.viewport_x + push.pc.view[0] * push.pc.scale;
-    const bottom = push.pc.viewport_y + push.pc.view[1] * push.pc.scale;
+    const origin = layout.art_origin(push.pc.cam);
+    const right = push.pc.view[0] + 1;
+    const bottom = push.pc.view[1] + 1;
     var s: u32 = 1;
     // FIXME perf: the march has a dynamic bound (min(dist, 12)) and early returns, so each of up to
     //   12 gbuf fetches waits on the one before: up to 12 texture latencies in a row per light per
     //   pixel, each an 8 B texel scale px from the last
-    //   fix: after the art resolution change the gbuf is small and in l2: measure again first; if
+    //   fix: since the art resolution change the gbuf is small and in l2: measure again first; if
     //   the march still shows, fold the 12 steps with an inline for, clamp the coordinates, keep
     //   two flags (done = done or holder or out or taller; hit = hit or (k <= steps and not done
     //   before and taller)): same result, independent fetches
@@ -88,11 +83,10 @@ fn shadowed(from: @Vector(2, f32), dx: f32, dy: f32, dist: f32, own_height: u32)
         const in_holder = @abs(wx - (from[0] + dx)) < holder_half[0] and
             @abs(wy - (from[1] + dy)) < holder_half[1];
         if (in_holder) return false;
-        const sx = push.pc.viewport_x + (wx - push.pc.cam[0]) * push.pc.scale;
-        const sy = push.pc.viewport_y + (wy - push.pc.cam[1]) * push.pc.scale;
-        if (sx < push.pc.viewport_x or sy < push.pc.viewport_y or sx >= right or sy >=
-            bottom) return false;
-        const t = fetch.texel(f32, surface, .{ @intFromFloat(sx), @intFromFloat(sy) });
+        const ax = @floor(wx) - origin[0];
+        const ay = @floor(wy) - origin[1];
+        if (ax < 0 or ay < 0 or ax >= right or ay >= bottom) return false;
+        const t = fetch.texel(f32, surface, .{ @intFromFloat(ax), @intFromFloat(ay) });
         if (height_of(t) > own_height) return true;
     }
     return false;
@@ -220,7 +214,7 @@ fn light_at(p: @Vector(2, f32), normal: u32, height: u32, lift: f32, ground: boo
     //   at 1440p before art resolution, likely noise after it: measure stress 0 32 shadows off,
     //   lights vs none
     while (i < push.pc.light_count) : (i += 1) {
-        const l = lights.items[i];
+        const l = lights.buffer.items[i];
         const radius = fixed(layout.get(layout.Shape, "radius", l.shape), layout.radius_unit);
         const dx = l.x - p[0];
         const feet_dy = l.y - (p[1] + lift);
@@ -268,14 +262,6 @@ fn bayer4_at(p: @Vector(2, f32)) f32 {
     return (@as(f32, @floatFromInt(v)) + 0.5) / 16.0;
 }
 
-fn tinted(tint: u32, index: u32) u32 {
-    return lights.remaps.tints[tint].get(index);
-}
-
-fn warm_of(index: u32) u32 {
-    return lights.remaps.warm.get(index);
-}
-
 // radius (share of the half view) that stays clearest, haze share there and at the edges
 const fog_clear = 0.15;
 const fog_near = 0.08;
@@ -284,13 +270,13 @@ const haze_index = 15;
 
 // fog: dithered haze pixels in the haze color (the lightest one, at the light level of the
 // pixel), few around the player and more toward the edges of the view, so the far view fades
-fn fogged(index: u32, steps: i32, p: @Vector(2, f32), fc: @Vector(4, f32)) u32 {
+fn fogged(index: u32, steps: i32, p: @Vector(2, f32)) u32 {
     const level: f32 = @floatFromInt(layout.get(layout.Flags, "fog", push.pc.flags));
     if (level == 0) return index;
     const fog = level / layout.fog_levels;
-    const half = push.pc.view * @as(@Vector(2, f32), @splat(push.pc.scale * 0.5));
-    const dx = (fc[0] - push.pc.viewport_x - half[0]) / half[0];
-    const dy = (fc[1] - push.pc.viewport_y - half[1]) / half[1];
+    const half = push.pc.view * @as(@Vector(2, f32), @splat(0.5));
+    const dx = (p[0] - push.pc.cam[0] - half[0]) / half[0];
+    const dy = (p[1] - push.pc.cam[1] - half[1]) / half[1];
     const far = std.math.clamp((@sqrt(dx * dx + dy * dy) - fog_clear) / (1 - fog_clear), 0, 1);
     const haze = fog * (fog_near + (fog_far - fog_near) * far);
     if (bayer4_at(p) >= haze) return index;
@@ -344,17 +330,15 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const px: @Vector(2, i32) = .{ @intFromFloat(fc[0]), @intFromFloat(fc[1]) };
     const g = fetch.texel(f32, surface, px);
 
-    var color = push.pc.palette[layout.get(layout.Flags, "clear", push.pc.flags)];
+    var out = layout.get(layout.Flags, "clear", push.pc.flags);
     const bits = gbuf.bits_of(g);
-    const drawn = gbuf.get("index", bits);
-    const index = tinted(gbuf.tint_of(g), drawn);
+    const index = lights.tinted(gbuf.tint_of(g), gbuf.get("index", bits));
     if (index != 0) {
-        if (gbuf.get("lit", bits) == 0) {
-            color = push.pc.palette[index];
-        } else {
+        out = index;
+        if (gbuf.get("lit", bits) != 0) {
             const normal = gbuf.get("normal", bits);
             const lift = gbuf.lift_of(g);
-            const p = gbuf.center_of(g, gbuf.world_at(fc[0], fc[1]));
+            const p = layout.art_origin(push.pc.cam) + @Vector(2, f32){ fc[0], fc[1] };
             const ground = gbuf.get("ground", bits) != 0;
             const light = light_at(p, normal, gbuf.get("height", bits), lift, ground);
             var level = light.level;
@@ -364,20 +348,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const lit_extra = level - push.pc.ambient > lit_extra_min;
             const band_shift = if (ground and lit_extra) bayer2(p) * band_dither else 0.0;
             const steps = ramp_steps(level + band_shift);
-            var lit = shaded(index, steps, ground);
-            if (light.warm * warm_max > bayer4_at(p)) lit = warm_of(lit);
-            lit = fogged(lit, steps, p, fc);
-            color = push.pc.palette[lit];
+            out = shaded(index, steps, ground);
+            if (light.warm * warm_max > bayer4_at(p)) out = lights.warm_of(out);
+            out = fogged(out, steps, p);
         }
     }
-    if (layout.get(layout.Flags, "impact", push.pc.flags) != 0) {
-        const bright = layout.luma_of(color) > impact_split;
-        color = push.pc.palette[if (bright) impact_light else impact_dark];
-    }
-    out_color.* = .{
-        @as(f32, @floatFromInt(color >> 16 & 255)) / 255.0,
-        @as(f32, @floatFromInt(color >> 8 & 255)) / 255.0,
-        @as(f32, @floatFromInt(color & 255)) / 255.0,
-        1.0,
-    };
+    out_color.* = color.out(out);
 }

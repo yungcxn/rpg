@@ -23,6 +23,7 @@ pub const Part = enum {
     gpu_shadow,
     gpu_scene,
     gpu_light,
+    gpu_out,
 };
 
 // player to present lead the enum: the main thread's cost, the cpu sum
@@ -99,10 +100,10 @@ pub fn canary() void {
 // the gpu passes of the newest finished frame (raw ms) and the mix thread's blocks since the last
 // frame (Audio.take_block_stats) join the frame; a frame not kept (a perf window between its
 // steps) adds only to the run's counters
-pub fn end_frame(gpu_pass_ms: [3]f32, audio: anytype, kept: bool) void {
+pub fn end_frame(gpu_pass_ms: [4]f32, audio: anytype, kept: bool) void {
     if (!build_options.dev) return;
     if (!laps.on) return;
-    const gpu_parts = [_]Part{ .gpu_shadow, .gpu_scene, .gpu_light };
+    const gpu_parts = [_]Part{ .gpu_shadow, .gpu_scene, .gpu_light, .gpu_out };
     for (gpu_parts, gpu_pass_ms) |part, pass_ms| {
         laps.add(part, @intFromFloat(@max(pass_ms, 0) * ns_per_ms));
     }
@@ -208,7 +209,7 @@ const f3_rows = [_]struct { []const u8, []const Part }{
     .{ "frame", &.{ .scene, .overlay, .wait, .canary } },
     .{ "submit", &.{ .record, .acquire, .queue, .present } },
     .{ "audio", &.{ .audio, .audio_block } },
-    .{ "gpu", &.{ .gpu_shadow, .gpu_scene, .gpu_light } },
+    .{ "gpu", &.{ .gpu_shadow, .gpu_scene, .gpu_light, .gpu_out } },
 };
 
 pub const row_count = f3_rows.len;
@@ -234,6 +235,7 @@ fn short_name(part: Part) []const u8 {
         .gpu_shadow => "shd",
         .gpu_scene => "scn",
         .gpu_light => "lit",
+        .gpu_out => "out",
     };
 }
 
@@ -262,7 +264,7 @@ test "the line names every part and every counter, and the worst numbers still f
     lap(.player);
     render(.{ .acquire_ns = 1, .queue_ns = 2, .present_ns = 3, .wait_ns = 4 });
     canary();
-    end_frame(.{ 0.1, 0.2, 0.3 }, .{
+    end_frame(.{ 0.1, 0.2, 0.3, 0.4 }, .{
         .mixed_ns = 5,
         .worst_block_ns = 5,
         .worst_gap_ns = 7,
@@ -273,7 +275,7 @@ test "the line names every part and every counter, and the worst numbers still f
     }, true);
     begin();
     lap(.player);
-    end_frame(.{ 0.1, 0.2, 0.3 }, .{
+    end_frame(.{ 0.1, 0.2, 0.3, 0.4 }, .{
         .mixed_ns = 5,
         .worst_block_ns = 5,
         .worst_gap_ns = 7,

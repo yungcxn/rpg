@@ -15,7 +15,7 @@ const usage =
     \\  agent/tool/ctl.zig -- --launch --offscreen --no-build @<scene>` (no vulkan validation
     \\  layer in debug); a scene's numbers are its run's last perf reply line,
     \\  its `expect` lines assert the load it claims (one failing fails the run)
-    \\  the line: frames= dropped=, per part min/p50/mean/p99/max ms (player .. gpu_light, cpu),
+    \\  the line: frames= dropped=, per part min/p50/mean/p99/max ms (player .. gpu_out, cpu),
     \\  ins_player .. ins_overlay in thousands of user mode instructions (only while
     \\  kernel.perf_event_paranoid <= 2: ab judges them, check skips them), then counts and ms
     \\  alone (audio_xruns= .. unlapped=); any later key parses too

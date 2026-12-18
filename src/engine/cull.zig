@@ -3,8 +3,10 @@
 const std = @import("std");
 const shader_layout = @import("engine:shader/layout.zig");
 
+// in the art image: the view from the camera's whole px on, one px wider and taller
 pub fn visible(sprite: shader_layout.Sprite, cam: [2]f32, view: [2]f32) bool {
-    return overlaps(sprite, .{ cam[0], cam[1], cam[0] + view[0], cam[1] + view[1] });
+    const at = shader_layout.art_origin(cam);
+    return overlaps(sprite, .{ at[0], at[1], at[0] + view[0] + 1, at[1] + view[1] + 1 });
 }
 
 pub fn casts_in(sprite: shader_layout.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -92,6 +94,17 @@ pub fn sort_by_bottom(sprites: []shader_layout.Sprite) void {
         }
         sprites[j] = held;
     }
+}
+
+test "visible: a sprite in the art image's margin column counts, one past it does not" {
+    const view = [2]f32{ 320, 180 };
+    const cam = [2]f32{ 100.5, 40 };
+    const size: u32 = @bitCast(shader_layout.Size{});
+    const margin: shader_layout.Sprite = .{ .x = 420.7, .y = 50, .cell = 0, .size = size };
+    try std.testing.expect(visible(margin, cam, view));
+    var past = margin;
+    past.x = 421;
+    try std.testing.expect(!visible(past, cam, view));
 }
 
 test "band holds every sprite casts_in passes and walks no further than the tallest" {

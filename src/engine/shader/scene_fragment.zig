@@ -1,6 +1,5 @@
 //! scene pass fragment shader: the surface data of each art pixel into the gbuf
 
-const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
 const anim = @import("engine:shader/anim.zig");
 const fetch = @import("engine:shader/fetch.zig");
@@ -133,10 +132,10 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const org = sprite.org_in.*;
     const is_map = layout.get(layout.Quad, "is_map", quad) != 0;
     var p = sprite.uv_in.*;
-    if (is_map) p += @Vector(2, f32){ push.pc.cam[0], push.pc.cam[1] };
+    if (is_map) p += layout.art_origin(push.pc.cam);
     const base: @Vector(2, f32) = if (is_map) .{ 0, 0 } else sprite.origin_in.*;
 
-    // the art pixel the screen pixel center lies in owns the surface data
+    // fragments are art pixel centers, every quad stands on whole art px
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
     const near = tinted(texel(nx, ny, is_map, org, quad, base), tint_in.*);
@@ -164,7 +163,6 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     if (is_map) lift = elevation;
     if (!is_map and !flat) lift = sprite.lift(ny, quad);
     const bits = surface_bits(near, quad) | gbuf.put("ground", @intFromBool(is_map or flat));
-    const n: @Vector(2, f32) = .{ @floatFromInt(nx), @floatFromInt(ny) };
     const status = tint_in.* >> layout.status_shift & 7;
-    gbuf_out.* = gbuf.encode(bits, base, n, lift, status, coverage, std.spirv.frag_coord);
+    gbuf_out.* = gbuf.encode(bits, lift, status, coverage);
 }

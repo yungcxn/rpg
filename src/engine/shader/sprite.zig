@@ -65,6 +65,11 @@ pub fn corner(vertex: u32) @Vector(2, f32) {
     };
 }
 
+/// where a sprite's top left is drawn: on whole art px
+pub fn at(s: layout.Sprite) @Vector(2, f32) {
+    return .{ @floor(s.x), @floor(s.y) };
+}
+
 /// a sprite's size in tiles and px and its animation phase (by where it stands)
 pub const Shape = struct { w: u32, h: u32, px: @Vector(2, f32), phase: u32 };
 

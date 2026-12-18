@@ -135,13 +135,15 @@ levers, zig:
 
 levers, gpu (the style is the lever: an art pixel is scale x scale identical screen pixels, 9 at
 1280x720, 36 at 2560x1440, 64 at scale 8; 16 colors; 4 bit indices):
-- per art pixel work: the scene and light pass run per screen pixel and repeat one answer 9-64
-  times. What blocks art resolution targets is sprites and the camera at fractional art
-  positions (shader/layout.zig), a look the user owns. Options: everything at art resolution,
-  one nearest upscale shifted by the camera's leftover fraction over a 1 px margin (sprites then
-  step whole art px; the common pixel game setup, community sources only); or keep sub pixel
-  sprites and light each unique (art pixel, surface) once (Liktor 2012 shading reuse; the keys
-  compacted onto lanes, a masked lane saves nothing). Unity's 2d lights default to half size.
+- per art pixel work (built 2026-12-18, art-res): scene and light pass draw a view + 1 px art
+  image (gbuf rgba16, lit rgba8), one stretch pass shifted by the camera's fraction, the hud
+  its own pass into the window (it would wobble with the fraction). ab fast 720p, 15 rounds:
+  gpu_scene 0.043-0.072 -> 0.002-0.008 ms (B/A 0.04-0.12), gpu_light 0.030-0.080 -> 0.009-0.016
+  (0.15-0.30); record +1 us (two passes more). gpu_out (stretch + hud) p50 0.013 ms, 0.023 in
+  the skill tree (hud sprites at screen px); field_noon whole gpu 0.134 -> 0.038 ms. The march,
+  ramp and light loop FIXMEs: re-measure.
+  Options not taken: keep sub px sprites and light each unique (art px, surface) once (Liktor
+  2012 shading reuse); Unity's 2d lights default to half size.
 - formats: every byte per pixel is written and read again (AMD, Intel guides). The gbuf texel
   is 64 bits for 35 used; a visibility buffer (an R16 surface id, Burns 2013) is 4x less; at
   art resolution an R8 palette index per art px, expanded at the upscale.
@@ -226,9 +228,6 @@ under 0.1 ms).
   plain, 1.0-1.1 with 32 lights, 0.87 with shadows off: the per light march (12 steps) is
   ~0.55 ms at worst, 6 % of a 60 hz frame at low clocks.
 - light pass on luma and rg16 gbuf and shadow map (2026-12-03): light_fx 0.12-0.14 -> 0.09-0.11.
-- gbuf seams: a plain 4+4 bit offset lit an art pixel row as its neighbour (12-16 lone px in 4
-  of 14 frames at scale 6 and 8); back bits (the scene pass computes the light pass's cell and
-  flags the off by one) leave 0.
 - menu atlas: a second image (binding 7, 4 bit indices) over a texture array or a sheet taller
   than 4096: no layer index in the Cell (no free bit), no new vertex data, Size.menu picks it.
 - clouds (2026-12-07, a worst case of 12 per view tile): particles 0.009 -> 0.016 ms avg, max

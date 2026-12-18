@@ -1,4 +1,4 @@
-//! light pass vertex shader: one triangle covering the viewport
+//! light and stretch pass vertex shader: one triangle covering the viewport
 
 const spv = @import("std").spirv;
 

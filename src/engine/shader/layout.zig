@@ -12,6 +12,7 @@ pub const binding_material = 4;
 pub const binding_gbuf = 5;
 pub const binding_shadow_map = 6;
 pub const binding_menu = 7;
+pub const binding_lit = 8;
 
 // the sun's shadow map (rg16 unorm, one texel per world art px from `shadow_origin`
 // on): every sprite is drawn as its silhouette projected onto the ground along the sun,
@@ -28,6 +29,9 @@ pub const ticks_per_second = 60;
 
 // the biggest view (frame.fit): 420 wide at 21:9, 240 high at 4:3
 pub const max_view = [2]u32{ 420, 240 };
+// the scene and light passes' art image: the view and one px more, filled when the camera stands
+// between two art px
+pub const max_art = [2]u32{ max_view[0] + 1, max_view[1] + 1 };
 pub const shadow_w = max_view[0] + 2 * shadow_margin[0];
 pub const shadow_h = max_view[1] + 2 * shadow_margin[1];
 // how far beyond the view a sprite may stand and still shadow the map (cpu culling)
@@ -37,12 +41,14 @@ comptime {
     if (max_lift * max_sun_shadow > shadow_margin[0]) @compileError("shadow margin too small");
 }
 
+// world art px of the art image's top left pixel: the camera's whole part
+pub fn art_origin(cam: [2]f32) @Vector(2, f32) {
+    return .{ @floor(cam[0]), @floor(cam[1]) };
+}
+
 // world art px of the shadow map's top left texel: whole pixels, so texels are art pixels
 pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
-    return .{
-        @floor(cam[0]) - @as(f32, shadow_margin[0]),
-        @floor(cam[1]) - @as(f32, shadow_margin[1]),
-    };
+    return art_origin(cam) - @Vector(2, f32){ shadow_margin[0], shadow_margin[1] };
 }
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
@@ -101,26 +107,8 @@ pub const Block = packed struct(u32) {
     top: u8,
 };
 
-// FIXME perf: decision (the user 2026-12-18: render at the original art resolution and stretch all
-//   at the end; the whole game on full pixels, the camera may keep its offset): today the scene and
-//   light passes run per screen pixel and repeat one answer 9x (720p), 36x (1440p), 64x (scale 8):
-//   every light_at (normals sin/cos, cloud_open 8 hashes, sun_open 9-19 taps, every light and its
-//   12 step march, ramp, warm) and the whole scene surface lookup
-//   fix: the scene pass draws into a gbuf of view art size plus a 1 px margin (view_w + 1, view_h +
-//   1), world sprites at floor(s.x) - floor(cam) (scene_vertex.zig: whole art px; the screen ui
-//   sprites already are), the light pass runs per art px into an art size target (R8_UINT palette
-//   index, palette lock makes every px one of 16), then one new stretch pass: a fullscreen triangle
-//   into the swap image, texelFetch of the art target at floor((frag - viewport) / scale +
-//   fract(cam)), the palette push constants expand the index, the bars keep their clear;
-//   light_fragment shadowed() marches art px (the screen conversions at its sx, sy go); fogged()
-//   takes p instead of fc; the gbuf back bits seam code (gbuf.zig center_of, world_at) has no job
-//   left and goes; Probe and same_frame read the stretched image as now; first: the per pass gpu
-//   stamps (Renderer.zig FIXME) and a before number; a review page (LEFT today, RIGHT art
-//   resolution, moving sprites at 1x and 8x) before re-blessing every golden image
-//   gain: scene and light fragments /9 to /64; the gbuf drops to ~60-230 KB and stays in l2, so the
-//   shadow march's fetches stop costing; most light_fragment FIXMEs shrink with it: re-measure each
-//   after this lands and drop those inside the noise
-// x, y in art pixels, fractional positions are drawn between art pixels
+// x, y in art pixels; drawn at whole art pixels (floored), the world's camera fraction shifts
+// the whole art image at the end (stretch_fragment.zig)
 pub const Sprite = extern struct {
     x: f32,
     y: f32,

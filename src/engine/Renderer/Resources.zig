@@ -1,4 +1,4 @@
-//! gpu data of the renderer: atlases, gbuffer and shadow map, per frame ubos, descriptor set
+//! gpu data of the renderer: atlases, art images and shadow map, per frame ubos, descriptor set
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
@@ -9,17 +9,18 @@ const Base = @import("engine:Renderer/Base.zig");
 const Command = @import("engine:Renderer/Command.zig");
 const draw = @import("engine:draw.zig");
 
-// FIXME perf: 8 B a pixel for 34 used bits (Bits 16, Place 15, status tint 3); alpha exists only
+// FIXME perf: 8 B a pixel for 24 used bits (Bits 14, lift 7, status tint 3); alpha exists only
 //   for the blend (Renderer.zig .premultiplied); the light pass reads it per pixel and again at
-//   neighbour texels in every light's march: 7.4 MB written and read a frame at 1280x720, 29.5 at
-//   1440p
-//   fix: the status tint moves into the scene pass (shader/gbuf.zig FIXME), 31 bits remain:
+//   neighbour texels in every light's march: 0.8 MB written and read a frame (art image)
+//   fix: the status tint moves into the scene pass (shader/gbuf.zig FIXME), 21 bits remain:
 //   R32_UINT with a uint output once the blend goes, no unorm round trip in gbuf.word;
-//   require_targets then needs the blend bit only for shadow_format; at art resolution (FIXME
-//   at shader/layout.zig) the same 4 B texel holds and the count drops 9-64x
-//   gain: half the gbuf traffic, guess 0.01-0.04 ms at 1280x720, more in the light march
+//   require_targets then needs the blend bit only for shadow_format
+//   gain: half the gbuf traffic; likely inside the noise since art resolution: measure first
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
+// the light pass's colors per art px, stretched onto the screen (formats every gpu renders into
+// and samples)
+pub const lit_format = c.VK_FORMAT_R8G8B8A8_UNORM;
 
 // both targets are blended into and sampled; vulkan does not promise that for every format
 fn require_targets(phys: c.VkPhysicalDevice) vk_result.Error!void {
@@ -67,6 +68,7 @@ const bindings = blk: {
         binding(shader_layout.binding_lights, dynamic_ubo, fragment),
         binding(shader_layout.binding_gbuf, sampled, fragment),
         binding(shader_layout.binding_shadow_map, sampled, fragment),
+        binding(shader_layout.binding_lit, sampled, fragment),
     };
 };
 
@@ -79,6 +81,7 @@ fn count_of(kind: c.VkDescriptorType) u32 {
 atlases: std.EnumArray(draw.Atlas, mem.Image),
 map_size: [2]u32,
 gbuf: mem.Image,
+lit: mem.Image,
 shadow_map: mem.Image,
 sprites: mem.FrameUbo,
 lights: mem.FrameUbo,
@@ -95,7 +98,6 @@ pub fn init(
     queue: c.VkQueue,
     command: Command,
     sources: *const draw.Atlases,
-    extent: c.VkExtent2D,
 ) vk_result.Error!@This() {
     const device = base.device;
     const phys = base.phys_device;
@@ -103,9 +105,13 @@ pub fn init(
     const atlases = try make_atlases(device, phys, queue, command, sources);
     errdefer for (atlases.values) |img| img.deinit(device);
 
-    const gbuf = try init_gbuf(device, phys, extent);
-    errdefer gbuf.deinit(device);
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
+    const art_w = shader_layout.max_art[0];
+    const art_h = shader_layout.max_art[1];
+    const gbuf = try mem.Image.init(device, phys, gbuf_format, art_w, art_h, target_usage);
+    errdefer gbuf.deinit(device);
+    const lit = try mem.Image.init(device, phys, lit_format, art_w, art_h, target_usage);
+    errdefer lit.deinit(device);
     const shadow_w = shader_layout.shadow_w;
     const shadow_h = shader_layout.shadow_h;
     const shadow_map =
@@ -175,6 +181,7 @@ pub fn init(
         .atlases = atlases,
         .map_size = .{ map.w, map.h },
         .gbuf = gbuf,
+        .lit = lit,
         .shadow_map = shadow_map,
         .sprites = sprites,
         .lights = lights,
@@ -196,6 +203,7 @@ pub fn deinit(self: @This()) void {
     self.lights.deinit(self.device);
     self.sprites.deinit(self.device);
     self.shadow_map.deinit(self.device);
+    self.lit.deinit(self.device);
     self.gbuf.deinit(self.device);
     for (self.atlases.values) |img| img.deinit(self.device);
 }
@@ -212,13 +220,6 @@ pub fn reload_atlases(
     self.atlases = atlases;
     const map = sources.get(.map);
     self.map_size = .{ map.w, map.h };
-    self.write_set();
-}
-
-// call with the device idle
-pub fn resize_gbuf(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
-    self.gbuf.deinit(self.device);
-    self.gbuf = try init_gbuf(self.device, self.phys, extent);
     self.write_set();
 }
 
@@ -250,18 +251,9 @@ fn static_image(
     return mem.Image.init(device, phys, format, src.w, src.h, usage);
 }
 
-fn init_gbuf(
-    device: c.VkDevice,
-    phys: c.VkPhysicalDevice,
-    extent: c.VkExtent2D,
-) vk_result.Error!mem.Image {
-    const usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
-    return mem.Image.init(device, phys, gbuf_format, extent.width, extent.height, usage);
-}
-
 fn write_set(self: @This()) void {
     const read_only = c.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-    var images: [atlas_bindings.values.len + 2]struct { u32, c.VkImageView } = undefined;
+    var images: [atlas_bindings.values.len + 3]struct { u32, c.VkImageView } = undefined;
     for (images[0..atlas_bindings.values.len], atlas_bindings.values, self.atlases.values) |
         *entry,
         slot,
@@ -270,6 +262,7 @@ fn write_set(self: @This()) void {
     images[atlas_bindings.values.len..].* = .{
         .{ shader_layout.binding_gbuf, self.gbuf.view },
         .{ shader_layout.binding_shadow_map, self.shadow_map.view },
+        .{ shader_layout.binding_lit, self.lit.view },
     };
 
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;

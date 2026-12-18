@@ -24,8 +24,8 @@
       "id": "perf-fixmes",
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
-      "state": "ready",
-      "at": "2026-12-18 15:27",
+      "state": "idea",
+      "at": "2026-12-18 18:42",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -116,10 +116,10 @@
         {
           "id": "art-res",
           "title": "art resolution render: scene and light at art size, one stretch shifted by the camera",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "shader/layout.zig Sprite FIXME; sprites at whole art px (the user 2026-12-18)",
-            "a review page before re-blessing every golden image"
+            "built: art size passes, stretch, hud pass; ab gpu scene 9-24x, light 3-6x faster",
+            "the user: camera whole px (built); left: rebless goldens + perf baseline, full gate"
           ]
         },
         {
@@ -161,7 +161,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-18 09:36",
       "after": [],
       "notes": [
@@ -201,13 +201,21 @@
         {
           "id": "ebur-tree",
           "title": "tree twig ebur_rule and _art: words, menu model, spots, menu.png; level tests",
-          "state": "review",
+          "state": "done",
           "notes": [
             "built: ebur nodes, words, lean table, 108 enhancers, level tests (test-quick green)",
             "page: a ivory bow, b bow of light, c arrow (weak); EBUR_LOOK, render.sh in scratch",
             "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full"
-          ],
-          "page": "2026-12-18-ebur-twig"
+          ]
+        },
+        {
+          "id": "ebur-twig-arrow",
+          "title": "twig round 2: the arrow alone (round 1 read as a blob), page, then bake menu.png",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-18: arrow on ebur; tree_menu.py EBUR_LOOK c, render.sh in scratch",
+            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full"
+          ]
         },
         {
           "id": "ebur-art",

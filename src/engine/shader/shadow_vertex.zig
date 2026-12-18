@@ -22,10 +22,11 @@ export fn main() callconv(.spirv_vertex) void {
     const w_px = shape.px[0];
     const h_px = shape.px[1];
     const uv = at_corner * shape.px;
+    const origin = sprite.at(s);
 
     const up = layout.get_float(layout.Size, "feet_up", s.size);
     const right = layout.get_float(layout.Size, "feet_x", s.size);
-    const feet = [2]f32{ s.x + w_px / 2.0 + right, s.y + h_px - up };
+    const feet = [2]f32{ origin[0] + w_px / 2.0 + right, origin[1] + h_px - up };
     const flat = layout.get(layout.Size, "flat", s.size) != 0;
     const lift = sun.cast_lift(h_px - up - uv[1], flat);
     var at = sun.thrown(feet, uv[0] - w_px / 2.0 - right, lift, push.pc.sun_shadow);
@@ -39,10 +40,10 @@ export fn main() callconv(.spirv_vertex) void {
         const top: f32 = @floatFromInt(layout.get(layout.Block, "top", s.cell));
         const sx = top * push.pc.sun_shadow[0];
         const sy = top * push.pc.sun_shadow[1];
-        const x0 = s.x + @min(sx, 0.0);
-        const y0 = s.y + @min(sy, 0.0);
-        const x1 = s.x + bw + @max(sx, 0.0);
-        const y1 = s.y + bh + @max(sy, 0.0);
+        const x0 = origin[0] + @min(sx, 0.0);
+        const y0 = origin[1] + @min(sy, 0.0);
+        const x1 = origin[0] + bw + @max(sx, 0.0);
+        const y1 = origin[1] + bh + @max(sy, 0.0);
         at = .{ x0 + cx * (x1 - x0), y0 + cy * (y1 - y0) };
         block_uv = .{ at[0], at[1] };
     }
@@ -65,7 +66,7 @@ export fn main() callconv(.spirv_vertex) void {
         1.0,
     };
     sprite.uv_out.* = if (block) block_uv else uv;
-    sprite.origin_out.* = .{ s.x, s.y };
+    sprite.origin_out.* = origin;
     feet_out.* = feet[1];
     sprite.org_out.* = if (block)
         s.cell

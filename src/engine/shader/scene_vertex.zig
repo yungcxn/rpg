@@ -1,4 +1,4 @@
-//! scene pass vertex shader: one quad for the map, one per sprite
+//! scene pass vertex shader: one quad for the map, one per world sprite, into the art image
 
 const std = @import("std");
 const spv = std.spirv;
@@ -16,10 +16,9 @@ const tint_out = @extern(*addrspace(.output) u32, .{
 export fn main() callconv(.spirv_vertex) void {
     const inst = spv.instance_index;
     const at_corner = sprite.corner(spv.vertex_index);
-    const vw = push.pc.view[0];
-    const vh = push.pc.view[1];
+    const art: @Vector(2, f32) = push.pc.view + @as(@Vector(2, f32), @splat(1));
 
-    var pos: @Vector(2, f32) = at_corner * @Vector(2, f32){ vw, vh };
+    var pos: @Vector(2, f32) = at_corner * art;
     var uv = pos;
     var org: u32 = 0;
     var quad: u32 = @bitCast(layout.Quad{ .is_map = true });
@@ -31,28 +30,26 @@ export fn main() callconv(.spirv_vertex) void {
         const s = sprite.buffer.items[inst - 1];
         const shape = sprite.shape(s);
         org = anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
-        const screen = layout.get(layout.Size, "screen", s.size) != 0;
-        const unlit = screen or layout.get(layout.Size, "unlit", s.size) != 0;
-        const x0 = if (screen) s.x else s.x - push.pc.cam[0];
-        const y0 = if (screen) s.y else s.y - push.pc.cam[1];
+        origin = sprite.at(s);
         uv = at_corner * shape.px;
-        pos = .{ x0 + uv[0], y0 + uv[1] };
+        pos = origin - layout.art_origin(push.pc.cam) + uv;
         quad = sprite.quad_of(s, shape.w, shape.h) |
-            layout.put(layout.Quad, "unlit", @intFromBool(unlit)) |
+            layout.put(layout.Quad, "unlit", layout.get(layout.Size, "unlit", s.size)) |
             layout.put(layout.Quad, "glow", layout.get(layout.Cell, "glow", s.cell));
-        origin = .{ s.x, s.y };
         tint = layout.get(
             layout.Size,
             "tint",
             s.size,
         ) | layout.get(layout.Cell, "tint", s.cell) << layout.status_shift;
-        const block = layout.get(layout.Size, "block", s.size) != 0;
-        on = if (block) 0.0 else @floatFromInt(layout.get(layout.Cell, "present", s.cell));
+        // screen sprites are the ui pass's (ui_vertex.zig)
+        const skipped = layout.get(layout.Size, "block", s.size) != 0 or
+            layout.get(layout.Size, "screen", s.size) != 0;
+        on = if (skipped) 0.0 else @floatFromInt(layout.get(layout.Cell, "present", s.cell));
     }
 
     spv.position_out.* = .{
-        on * (pos[0] / vw * 2.0 - 1.0),
-        on * (pos[1] / vh * 2.0 - 1.0),
+        on * (pos[0] / art[0] * 2.0 - 1.0),
+        on * (pos[1] / art[1] * 2.0 - 1.0),
         0.0,
         1.0,
     };
