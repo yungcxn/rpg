@@ -449,7 +449,7 @@ pub fn stack(
     count: u8,
     lift: f32,
 ) usize {
-    out[0] = engine_sheet_cell.hud(x, y - lift, item_catalog.table.get(id).icon);
+    out[0] = engine_sheet_cell.hud(x, y - lift, item_catalog.table.getPtrConst(id).icon);
 
     if (count <= 1) return 1;
     const digits = [1]u8{'0' + @as(u8, @min(count, 9))};
@@ -540,7 +540,7 @@ pub fn toast(
     out[n] = engine_sheet_cell.hud(
         x + toast_pad,
         y + toast_icon_dy,
-        item_catalog.table.get(id).icon,
+        item_catalog.table.getPtrConst(id).icon,
     );
     n += 1;
     const setting: lettering.Ink = .{ .bold = .gild, .tick = tick };

@@ -45,7 +45,7 @@ dummy_next_catch: u32 = 0,
 pub fn twin(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
-    const up = EntityShots.specs.get(.fire_ball).up;
+    const up = EntityShots.specs.getPtrConst(.fire_ball).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     const angle = std.math.atan2(way[1], way[0]);
     for ([_]f32{ -1, 1 }) |side| {
@@ -63,7 +63,7 @@ pub fn twin(scene: Scene) void {
 pub fn throw(scene: Scene) void {
     const way = scene.player.dir.ahead();
     const mid = scene.player.feet_middle();
-    const up = EntityShots.specs.get(.inferno).up;
+    const up = EntityShots.specs.getPtrConst(.inferno).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     fight_shot.shoot(scene, .inferno, .player, at, way, scene.player.spec().damage);
 }
@@ -143,7 +143,7 @@ fn bounces(scene: Scene) void {
         if (shots.kind[i] != .fire_ball or shots.age[i] % EntityShots.hop_ticks != 0) continue;
         const ground: @Vector(2, f32) = .{
             shots.pos[i][0],
-            shots.pos[i][1] + EntityShots.specs.get(.fire_ball).up,
+            shots.pos[i][1] + EntityShots.specs.getPtrConst(.fire_ball).up,
         };
         scene.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
     }
@@ -170,7 +170,7 @@ fn trail(scene: Scene) void {
     if (scene.tick % 2 == 1) return;
     for (0..shots.n) |i| {
         if (shots.kind[i] != .inferno) continue;
-        const spec = EntityShots.specs.get(.inferno);
+        const spec = EntityShots.specs.getPtrConst(.inferno);
         const height = spec.up + EntityShots.lob(shots.age[i], spec.speeds.len);
         const velocity = [3]f32{ scene.parts.range(-0.1, 0.1), 0, scene.parts.range(0.2, 0.5) };
         scene.parts.emit(.flame, .{ shots.pos[i][0], shots.pos[i][1] + spec.up }, height, velocity);

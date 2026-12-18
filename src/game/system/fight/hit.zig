@@ -67,8 +67,8 @@ const weapon_sounds = blk: {
     break :blk table;
 };
 
-pub fn sounds_of(weapon: fight_combat.Weapon) FightSounds {
-    return weapon_sounds.get(weapon);
+pub fn sounds_of(weapon: fight_combat.Weapon) *const FightSounds {
+    return weapon_sounds.getPtrConst(weapon);
 }
 
 // the swing a class's move starts with: its motion's own (a row field by the motion's name),
@@ -91,7 +91,7 @@ const swings = blk: {
 };
 
 pub fn swing_of(weapon: fight_combat.Weapon, motion: fight_combat.Motion) recipe.Id {
-    return swings.get(weapon).get(motion);
+    return swings.getPtrConst(weapon).get(motion);
 }
 
 /// what the blade level adds under the class's swings and blows
@@ -253,7 +253,7 @@ pub fn breaks_guard(
     state: entity_mob.State,
 ) bool {
     const guarded = state == .guard or state == .brace;
-    return fight_class.by_weapon.get(weapon).guard_break and fight_combat.is_heavy(move) and
+    return fight_class.by_weapon.getPtrConst(weapon).guard_break and fight_combat.is_heavy(move) and
         guarded;
 }
 
@@ -285,7 +285,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
             const breaks = breaks_guard(weapon, move, state);
             const out = guard_break(game.make_scene(), 0, breaks, blow_poise);
             const guarded = state == .guard or state == .brace;
-            const class_breaks = fight_class.by_weapon.get(weapon).guard_break;
+            const class_breaks = fight_class.by_weapon.getPtrConst(weapon).guard_break;
             try std.testing.expectEqual(
                 breaks,
                 class_breaks and fight_combat.is_heavy(move) and guarded,

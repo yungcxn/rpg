@@ -156,7 +156,7 @@ fn bloom(out: []engine_shader_layout.Sprite, anim: UiSkilltreeMenu.Anim, cam: [2
     const branch = branch_of(anim.node);
     const middle_x, const middle_y = bud_middle(at, cam);
     if (UiSkilltreeMenu.light_of(anim)) |progress| {
-        const lead = skilltree_spot.spots.get(anim.node).twig;
+        const lead = skilltree_spot.spots.getPtrConst(anim.node).twig;
         const head = engine_ease.smoothstep(progress) * engine_vecmath.path_len(lead);
         for (trail) |step| {
             const along = head - @as(f32, @floatFromInt(step)) * twig_step;

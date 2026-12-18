@@ -86,6 +86,33 @@ pub fn thing_at(inventory: *const PlayerInventory, place: u8) ?PlayerInventory.T
     };
 }
 
+/// a place's thing and, for food, its inventory index
+const Laid = struct { thing: ?PlayerInventory.Thing = null, food: ?u8 = null };
+
+/// thing_at and food_index of every place from one grid(): a bag frame's whole layout
+pub fn lay_out(inventory: *const PlayerInventory) [places]Laid {
+    const kept = inventory.grid();
+    var out: [places]Laid = undefined;
+    var free: u8 = 0;
+    for (&out, 0..) |*laid, place| {
+        const index = index_in_row(@intCast(place));
+        laid.* = switch (row_of(@intCast(place))) {
+            .left => .{ .thing = if (inventory.left[index]) |id| .{ .item = id } else null },
+            .right => right: {
+                const class = inventory.right_hand.slots[index] orelse break :right .{};
+                break :right .{ .thing = .{ .weapon = class } };
+            },
+            .grid => grid: {
+                if (kept[index]) |thing| break :grid .{ .thing = thing };
+                defer free += 1;
+                if (free >= inventory.len) break :grid .{};
+                break :grid .{ .thing = .{ .item = inventory.bag_item[free] }, .food = free };
+            },
+        };
+    }
+    return out;
+}
+
 // the cursor on opening: the first grid place holding something, else the first one
 pub fn opened(inventory: *const PlayerInventory) Bag {
     for (first_grid..places) |place| {
@@ -138,7 +165,7 @@ fn nearest(from: u8, count: u8, x: i16) u8 {
 // food at a place the game eats on E; a left hand consumable is lifted like a kept item
 fn eaten_at(inventory: *const PlayerInventory, place: u8) bool {
     const food = food_index(inventory, place) orelse return false;
-    return item_catalog.table.get(inventory.bag_item[food]).hand != .left;
+    return item_catalog.table.getPtrConst(inventory.bag_item[food]).hand != .left;
 }
 
 // E / cross: lift what is under the cursor, or set the carried thing down here; food is
@@ -179,7 +206,7 @@ pub fn press(self: *Bag, inventory: *PlayerInventory) Event {
         // a stack stays where the food goes; set down in the grid a thing leaves its hand (the
         // right hand keeps its last class)
         .grid => switch (carried) {
-            .item => |id| if (item_catalog.table.get(id).kind == .consumable) {
+            .item => |id| if (item_catalog.table.getPtrConst(id).kind == .consumable) {
                 const slot = std.mem.indexOfScalar(?item.Id, &inventory.left, id);
                 if (slot) |index| after.unslot(@intCast(index));
             } else {
@@ -260,7 +287,7 @@ const Walk = struct {
             try t.expect(std.mem.indexOfScalar(?item.Id, later, id) == null);
         };
         for (std.enums.values(item.Id)) |id| {
-            const about = item_catalog.table.get(id);
+            const about = item_catalog.table.getPtrConst(id);
             if (about.hand != .left or about.kind != .key) continue;
             var count: usize = 0;
             for (0..places) |place| {
@@ -518,6 +545,26 @@ test "the bag: every left item out of the hand at once, all five in the grid, fo
     const last_food = first_grid + PlayerInventory.kept_n + PlayerInventory.bag_slots - 1;
     try t.expectEqual(@as(?u8, 0), food_index(&inventory, first_grid + PlayerInventory.kept_n));
     try t.expectEqual(@as(?u8, PlayerInventory.bag_slots - 1), food_index(&inventory, last_food));
+}
+
+test "the bag: lay_out is thing_at and food_index at every place" {
+    const t = std.testing;
+    var lifted = Walk.owning(&all_left, PlayerInventory.bag_slots);
+    var bag: Bag = .{};
+    for (0..2) |index| {
+        bag.at = @intCast(index);
+        _ = bag.press(&lifted);
+        bag.at = first_grid + 3 * @as(u8, @intCast(index)) + 1;
+        _ = bag.press(&lifted);
+    }
+    const inventories = [_]PlayerInventory{ lifted, Walk.owning(&.{.lantern}, 3), .{} };
+    for (&inventories) |*inventory| {
+        const laid = lay_out(inventory);
+        for (0..places) |place| {
+            try t.expectEqual(thing_at(inventory, @intCast(place)), laid[place].thing);
+            try t.expectEqual(food_index(inventory, @intCast(place)), laid[place].food);
+        }
+    }
 }
 
 test "the bag: a left item set down in the grid stays at that place, food shifts" {

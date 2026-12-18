@@ -9,6 +9,7 @@ const EngineRng = @import("engine:Rng.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub const max_drops = 90;
 pub const storm_pour = 1.6;
@@ -37,18 +38,16 @@ pub fn drops(
 ) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(rain * max_drops))));
     const span = [2]f32{ view[0] + 2 * rain_margin, view[1] + 2 * rain_margin };
+    const per_span = [2]f32{ 1 / span[0], 1 / span[1] };
+    const drift = [2]f32{
+        @mod(-time * fall_px / rain_sideways, span[0]),
+        @mod(time * fall_px, span[1]),
+    };
     for (out[0..count], 0..) |*sprite, i| {
         const start_x: f32 = @floatFromInt(rain_hash(i, 1) % rain_spread);
         const start_y: f32 = @floatFromInt(rain_hash(i, 2) % rain_spread);
-        // FIXME perf: an f32 @mod is a compiler_rt fmodf call (call fmodf@PLT in the asm), 2 a drop
-        //   (144 in a storm), and fmodf slows as the tick grows: measured 144 drops release 10.2k
-        //   tsc at tick 100, 14.5k at 3 h (2.6-3.7 us); the floor form 0.67k
-        //   fix: wrap the time term once a frame (off = @mod(time * k, span)), per drop v = start +
-        //   off; v - @floor(v * inv_span) * span with the reciprocal hoisted; the same in leaf.zig
-        //   gain: 2-3.5 us a rain frame (4-7 % of the scene build), ~0.6 us windy; only sub px
-        //   rounding moves: check the rain and leaf goldens
-        const x = @mod(start_x - time * fall_px / rain_sideways, span[0]);
-        const y = @mod(start_y + time * fall_px, span[1]);
+        const x = engine_vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
+        const y = engine_vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
         const at = [2]f32{ cam[0] - rain_margin + x, cam[1] - rain_margin + y };
         sprite.* = engine_sheet_cell.flat(engine_sheet_cell.sprite(
             at[0],

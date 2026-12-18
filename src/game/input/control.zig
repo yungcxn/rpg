@@ -68,7 +68,7 @@ pub const restore_key: engine_input.Key = .f2;
 pub fn sample(keys: anytype) Actions {
     var out: Actions = .empty;
     inline for (comptime std.enums.values(Action)) |action| {
-        for (bindings.get(action)) |key| if (keys.key_down(key)) out.insert(action);
+        for (bindings.getPtrConst(action).*) |key| if (keys.key_down(key)) out.insert(action);
     }
     return out;
 }

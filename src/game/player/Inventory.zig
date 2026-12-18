@@ -46,8 +46,8 @@ const things = blk: {
 /// right hand
 fn kept(self: *const Inventory, thing: Thing) bool {
     return switch (thing) {
-        .item => |it| item_catalog.table.get(it).hand == .left and self.keys.contains(it) and
-            !self.slotted(it),
+        .item => |it| item_catalog.table.getPtrConst(it).hand == .left and
+            self.keys.contains(it) and !self.slotted(it),
         .weapon => |w| self.owned.contains(w) and !self.right_hand.holds(w),
     };
 }
@@ -110,7 +110,7 @@ pub fn own(self: *Inventory, weapon: fight_combat.Weapon) void {
 
 // all or nothing: false (and no change) when the bag has no room for all of amount
 pub fn add(self: *Inventory, id: item.Id, amount: u8) bool {
-    const about = item_catalog.table.get(id);
+    const about = item_catalog.table.getPtrConst(id);
     if (about.kind == .key) {
         const new = !self.keys.contains(id);
         self.keys.insert(id);
@@ -183,7 +183,8 @@ fn take_one(self: *Inventory, id: item.Id) bool {
 
 // how many of an item: a key item 1 when owned, a consumable over all its stacks
 pub fn count_of(self: *const Inventory, id: item.Id) u8 {
-    if (item_catalog.table.get(id).kind == .key) return @intFromBool(self.keys.contains(id));
+    const key = item_catalog.table.getPtrConst(id).kind == .key;
+    if (key) return @intFromBool(self.keys.contains(id));
     var total: u8 = 0;
     for (self.bag_item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
         total += if (slot_item == id) slot_count else 0;
@@ -201,7 +202,7 @@ pub fn sound(self: *const Inventory) bool {
             if (count != 0) return false;
             continue;
         }
-        const stack = item_catalog.table.get(self.bag_item[i]).stack;
+        const stack = item_catalog.table.getPtrConst(self.bag_item[i]).stack;
         if (count == 0 or count > stack) return false;
     }
     for (self.left, 0..) |slot, k| if (slot) |id| {
@@ -222,7 +223,7 @@ pub fn sound(self: *const Inventory) bool {
 }
 
 pub fn has(self: *const Inventory, id: item.Id) bool {
-    if (item_catalog.table.get(id).kind == .key) return self.keys.contains(id);
+    if (item_catalog.table.getPtrConst(id).kind == .key) return self.keys.contains(id);
     return std.mem.indexOfScalar(item.Id, self.bag_item[0..self.len], id) != null;
 }
 
@@ -238,7 +239,7 @@ pub fn cycle_held(self: *Inventory) void {
 // an owned left item into quickslot k: out of the slot it was in, k's old item back to
 // the bag
 pub fn put_left_at(self: *Inventory, id: item.Id, k: u8) void {
-    if (item_catalog.table.get(id).hand != .left or !self.has(id)) return;
+    if (item_catalog.table.getPtrConst(id).hand != .left or !self.has(id)) return;
     if (std.mem.indexOfScalar(?item.Id, &self.left, id)) |was| self.left[was] = null;
     self.left[k] = id;
 }
@@ -272,12 +273,12 @@ pub fn slotted(self: *const Inventory, id: item.Id) bool {
 
 pub fn light(self: *const Inventory) ?item_catalog.Light {
     const id = self.held() orelse return null;
-    return item_catalog.table.get(id).light;
+    return item_catalog.table.getPtrConst(id).light;
 }
 
 pub fn ring(self: *const Inventory) ?item_catalog.Ring {
     const id = self.held() orelse return null;
-    return item_catalog.table.get(id).ring;
+    return item_catalog.table.getPtrConst(id).ring;
 }
 
 pub const quickslots = 3;
@@ -287,7 +288,7 @@ pub const bag_slots = 21;
 pub const kept_n = blk: {
     var n: comptime_int = 0;
     for (std.enums.values(item.Id)) |it| {
-        const about = item_catalog.table.get(it);
+        const about = item_catalog.table.getPtrConst(it);
         n += @intFromBool(about.hand == .left and about.kind == .key);
     }
     break :blk n;

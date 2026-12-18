@@ -13,7 +13,7 @@ const release_n = 0.003 * rate;
 
 pub const Wave = enum { pulse, triangle, noise };
 
-const full_scale = 32767;
+pub const full_scale = 32767;
 const sine_steps = 256;
 
 // one sine period in `sine_steps` steps at full 16 bit scale, for the live integer generators

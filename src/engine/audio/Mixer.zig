@@ -27,6 +27,7 @@ const delay_glide: f32 = 4.0 / @as(f32, synth.block_frames);
 const room_glide_s = 1.0;
 
 pub const full = 255;
+const q16_one = 1 << 16;
 const ambience_lu = 5.0;
 const ambience_gain: f32 = @exp(ambience_lu * @log(10.0) / 20.0);
 // playback speed in 1/`pitch_unit` steps: `pitch` p plays at (pitch_unit + p) / pitch_unit
@@ -78,8 +79,8 @@ stream: [voices]adpcm.Stream = @splat(.{}),
 // fixed point, `frac_bits` below the sample index
 pos: [voices]u32 = @splat(0),
 speed: [voices]u32 = @splat(pitch_unit),
-// per voice and side volume, `full` = as rendered
-gain: [voices][channels]i32 = @splat(.{ full, full }),
+// per voice and side volume in q16 (as rendered: q16_one), so the voice loop shifts
+gain_q16: [voices][channels]i32 = @splat(.{ q16_one, q16_one }),
 lowpass_state: [channels]f32 = @splat(0),
 echo: [echo_cap]f32 = @splat(0),
 echo_write_at: u32 = 0,
@@ -148,7 +149,9 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
     self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
-    self.gain[pick] = panning.gains(gain, pan);
+    for (&self.gain_q16[pick], panning.gains(gain, pan)) |*q16, side| {
+        q16.* = @divTrunc(side * q16_one, full);
+    }
     return pick;
 }
 
@@ -165,7 +168,7 @@ pub fn mix(self: *Mixer, out: []i16) void {
 fn mix_block(self: *Mixer, out: []i16) void {
     const frames = out.len / channels;
     var dry: [synth.block_frames * channels]i32 = @splat(0);
-    for (&self.stream, &self.pos, self.speed, self.gain, self.clip) |
+    for (&self.stream, &self.pos, self.speed, self.gain_q16, self.clip) |
         *stream,
         *pos,
         speed,
@@ -185,15 +188,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
             const two = stream.pair(data, sample_at);
             const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
             for (0..channels) |channel| {
-                // FIXME perf: a signed divide by 255 per channel, frame and voice (two magic
-                //   multiply sequences in the asm)
-                //   fix: start() stores the gain prescaled to q16 (gain * 65536 / full) and this
-                //   loop shifts >> 16, as call.zig already does with v.dry; full gain stays exact,
-                //   other gains move 1 lsb at most (the Mixer tests' tolerances hold; golden sound
-                //   lines may move 0.0x db)
-                //   gain: measured (probe/audio v4, after the adpcm fix) 14.2 -> 11.0 us a block
-                //   for 16 voices
-                dry[frame * channels + channel] += @divTrunc(value * side_gain[channel], full);
+                dry[frame * channels + channel] += value * side_gain[channel] >> 16;
             }
             pos.* += speed;
         }

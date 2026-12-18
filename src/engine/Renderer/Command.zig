@@ -109,57 +109,48 @@ pub fn record_command_buffer(
     extent: c.VkExtent2D,
     draw: Draw,
 ) vk_result.Error!void {
-    // FIXME perf: the per frame buffer is recorded fresh every frame but begins without
-    //   VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT (begin_one_shot above sets it)
-    //   fix: .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT
-    //   gain: likely below noise on nvidia, free to take; submit lap min/p10
     const cmd = self.cmd_bufs[frame_index];
     const begin_info = c.VkCommandBufferBeginInfo{
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+        .flags = c.VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
     };
     try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
     c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, stamps_per_frame);
+    bind_shared(cmd, draw);
     stamp(cmd, draw, .start);
     const none = [4]f32{ 0, 0, 0, 0 };
 
-    barriers(cmd, &.{image_barrier(draw.shadow_img, to_attachment)});
+    // the scene pass never reads the shadow map: no barrier between the two, they overlap
+    barriers(cmd, &.{
+        image_barrier(draw.shadow_img, to_attachment),
+        image_barrier(draw.gbuf.img, to_attachment),
+    });
     const shadow_extent = c.VkExtent2D{
         .width = shader_layout.shadow_w,
         .height = shader_layout.shadow_h,
     };
     const shadow_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.shadow_view, none)};
     begin(cmd, shadow_extent, &shadow_attachments);
-    bind(cmd, draw.shadow, draw, .{ 0, 0, shader_layout.shadow_w, shader_layout.shadow_h });
+    bind(cmd, draw.shadow, .{ 0, 0, shader_layout.shadow_w, shader_layout.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .shadow);
 
-    barriers(cmd, &.{
-        // FIXME perf: shadow to_sampled sits before the scene pass, but only the light pass samples
-        //   the shadow map (neither scene shader binds it); with gbuf to_attachment (src stage
-        //   color output) it drains the shadow pass before scene shading starts: 3 barriers a
-        //   frame, one a needless wait
-        //   fix: move gbuf to_attachment into the first barrier (beside the shadow map; it covers
-        //   last frame's light pass read) and shadow to_sampled into the barrier before the light
-        //   pass: 2 barriers, none between shadow and scene, so the two passes overlap; fewer lines
-        //   gain: guess 5-20 us gpu; total gpu a/b once the per pass stamps are in (Renderer.zig)
-        image_barrier(draw.shadow_img, to_sampled),
-        image_barrier(draw.gbuf.img, to_attachment),
-    });
     const scene_attachments = [_]c.VkRenderingAttachmentInfo{attachment(draw.gbuf.view, none)};
     begin(cmd, extent, &scene_attachments);
-    bind(cmd, draw.scene, draw, draw.viewport);
+    bind(cmd, draw.scene, draw.viewport);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .scene);
 
     barriers(cmd, &.{
+        image_barrier(draw.shadow_img, to_sampled),
         image_barrier(draw.gbuf.img, to_sampled),
         image_barrier(img, to_attachment),
     });
     const light_attachments = [_]c.VkRenderingAttachmentInfo{attachment(img_view, draw.clear)};
     begin(cmd, extent, &light_attachments);
-    bind(cmd, draw.light, draw, draw.viewport);
+    bind(cmd, draw.light, draw.viewport);
     c.vkCmdDraw(cmd, 3, 1, 0, 0);
     c.vkCmdEndRendering(cmd);
     stamp(cmd, draw, .light);
@@ -232,13 +223,30 @@ fn begin(
     c.vkCmdBeginRendering(cmd, &info);
 }
 
-// FIXME perf: each of the 3 passes binds the same descriptor set with the same offsets and pushes
-//   the same 128 B block again; both survive vkCmdBindPipeline because all three pipelines share
-//   one layout
-//   fix: bind the set and push the constants once after vkBeginCommandBuffer; bind keeps only the
-//   pipeline, viewport and scissor (simpler code)
-//   gain: 4 vk calls a frame, micro; take it for the simpler code
-fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, area: [4]f32) void {
+// the three pipelines share one layout: the set and the push block bound once hold for all
+fn bind_shared(cmd: c.VkCommandBuffer, draw: Draw) void {
+    c.vkCmdBindDescriptorSets(
+        cmd,
+        c.VK_PIPELINE_BIND_POINT_GRAPHICS,
+        draw.pipeline_layout,
+        0,
+        1,
+        &draw.set,
+        draw.ubo_offsets.len,
+        &draw.ubo_offsets,
+    );
+    const stages = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT;
+    c.vkCmdPushConstants(
+        cmd,
+        draw.pipeline_layout,
+        stages,
+        0,
+        @sizeOf(shader_layout.Push),
+        draw.push,
+    );
+}
+
+fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, area: [4]f32) void {
     c.vkCmdBindPipeline(cmd, c.VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
     const viewport = c.VkViewport{
         .x = area[0],
@@ -259,26 +267,6 @@ fn bind(cmd: c.VkCommandBuffer, pipeline: c.VkPipeline, draw: Draw, area: [4]f32
         },
     };
     c.vkCmdSetScissor(cmd, 0, 1, &scissor);
-
-    c.vkCmdBindDescriptorSets(
-        cmd,
-        c.VK_PIPELINE_BIND_POINT_GRAPHICS,
-        draw.pipeline_layout,
-        0,
-        1,
-        &draw.set,
-        draw.ubo_offsets.len,
-        &draw.ubo_offsets,
-    );
-    const stages = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT;
-    c.vkCmdPushConstants(
-        cmd,
-        draw.pipeline_layout,
-        stages,
-        0,
-        @sizeOf(shader_layout.Push),
-        draw.push,
-    );
 }
 
 fn copy_to_buffer(

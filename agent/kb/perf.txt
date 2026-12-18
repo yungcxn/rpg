@@ -16,6 +16,11 @@ negative when the thread is preempted inside a lap: laps are wall time).
   gain (31.5 to 14.6 us a block) is the worst case only. night_lights called 4 untouched parts
   faster: a run tests ~108 intervals, ~5 false calls at 95 %: judge only the parts the change
   touches, rerun a surprise.
+- perf ab (2026-12-18, perf-sure: the step 3 FIXMEs, 15 rounds fast, base HEAD e8a5976f): cpu
+  B/A 0.66-0.75 in every scene (field_noon 0.131 -> 0.106 ms, combat_full 0.149 -> 0.110), mobs
+  0.30-0.38 (Status held sets, table copies), gpu_shadow 0.57-0.87 (ubos in the bar), gpu_light
+  0.80-0.99, audio 0.72-0.86 where voices play; canary 0.95-0.97 (two binaries). particles and
+  world moved apart: a lap(.world) now ends input and menus before step_props.
 No stress run (a heavy one crashed the user's system): plain scenes only;
 they keep the gpu at low clocks.
 
@@ -63,7 +68,8 @@ levers, cpu:
   the release gain is small, prefer the scalar fix.
 - denormals: floats under 1.2e-38 take a microcode assist (Wittmann 2015: 130-250x a op).
   Measured here: a decaying one pole in that range 42-50x slower, full speed with mxcsr ftz|daz
-  (0x9fc0). mxcsr is per thread; @setFloatMode does not set it and std never does.
+  (0x9fc0). mxcsr is per thread; @setFloatMode does not set it and std never does: the mix
+  thread sets it (Audio.zig flush_denormals).
 - math: divisors comptime known (llvm turns them into a multiply, Granlund 1994), masks for
   rings, no libm per entity; @setFloatMode(.optimized) only for render math (goldens).
 - memory: after load nothing allocates (an allocator call is unbounded) and nothing faults: a
@@ -132,8 +138,17 @@ levers, frame, audio, game:
   at hundreds; no small n ecs benchmark exists. Pools: a dense live prefix, swap remove in a
   fixed order (goldens), a stated full pool rule. More mobs: tick far ones by (tick + id) mod a
   prime period (Marshall 2000).
-- y sort: insertion from last frame's order is n + inversions (Fabian); the scene build is
-  0.085 ms, no sort change can show (decided-against).
+- y sort: insertion from last frame's order is n + inversions (Fabian), hold and shift since
+  2026-12-18 (~0.3 ns an inversion against 5.3 for std's swaps); no other algorithm can show.
+
+FIXMEs dropped as inside the noise (2026-12-18, perf-sure; do not reopen without a profile): a
+cached draw.Fit (0.1 us a frame, must follow every recreate); runtime divisors on conditional
+paths (huff, steam, particle_sound odds, breathe, Glowy, tripod, whirl, Strip's per sprite
+callers, countdown_frame: ns each); a baked sunflower list (by day skipped by color 0, 0.12 us at
+night); spray's sine table (moves the sim, 0.5 us on burst ticks); a joystick callback for the
+pad slot (0.1 us a tick, a global the library copy never sees); mob_turn's sleeping rest and
+repeated status finds (ns after the held sets). Not exact, so not done: riposte_ok computed only
+on a light press (Player.update feeds buffered = .light from let_go and chains after the input).
 
 not worth it here (researched 2026-12-18; do not research again): threads or jobs for the sim (a
 futex wake and answer of a thread idle 1 ms measured 100-180 us median, 300 us p99 here

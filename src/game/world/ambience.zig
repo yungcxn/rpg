@@ -165,8 +165,11 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         }
 
         const frogs = evening_on or hushed;
-        const every: u32 = if (hushed) 1 else frog_every;
-        if (frogs and EngineRng.chance(tick, @backingInt(Salt.frog), every)) {
+        const croak = if (hushed)
+            EngineRng.chance(tick, @backingInt(Salt.frog), 1)
+        else
+            EngineRng.chance(tick, @backingInt(Salt.frog), frog_every);
+        if (frogs and croak) {
             const distance = engine_vecmath.len(offset);
             const away: u8 = @intFromFloat(distance / water_heard * frog_far);
             const kind =
@@ -270,8 +273,11 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
             out.call_from(&ambience_call.relic_ping, seed, pan, relic_away(.ping, relic_tiles), 0);
         }
 
-        const creaks: u32 = if (windy > 0.3) creak_every / 2 else creak_every;
-        if (EngineRng.chance(tick, @backingInt(Salt.relic_creak), creaks)) {
+        const creak = if (windy > 0.3)
+            EngineRng.chance(tick, @backingInt(Salt.relic_creak), creak_every / 2)
+        else
+            EngineRng.chance(tick, @backingInt(Salt.relic_creak), creak_every);
+        if (creak) {
             const pan = AmbienceHeard.scatter(EngineRng.mix(
                 tick,
                 @backingInt(Salt.relic_creak_pan),

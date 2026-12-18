@@ -75,10 +75,11 @@
         {
           "id": "perf-sure",
           "title": "sure and cheap: sort shift, Status mask, spec once, mxcsr, clock, readback, x11 size",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the handoff order step 3; a pattern across all its sites at once",
-            "by value loops, EnumArray .get, isSet and .{} zero fill: kb/perf.txt by value"
+            "built G1-G6 sure fixes (test-quick green); gate --gpu, then perf ab vs the base tree",
+            "drops and reasons: agent/scratch/perf-sure/dropped.txt (to kb/perf.txt at the end)",
+            "moved to perf-micro: wind memo, props band, Player current spec, look Shown, fireflies"
           ]
         },
         {
@@ -95,7 +96,8 @@
           "title": "the rest of the micro FIXMEs by gain",
           "state": "ready",
           "notes": [
-            "sim, view, engine and audio; debug only ones ranked lower"
+            "sim, view, engine and audio; debug only ones ranked lower",
+            "from perf-sure: wind memo, props band, Player current spec, look Shown, fireflies"
           ]
         },
         {
@@ -120,7 +122,8 @@
           "title": "per tick sprite list: tick only sprites once a tick, frames add the moving parts",
           "state": "idea",
           "notes": [
-            "view/scene.zig sprites FIXME (decided 2026-12-18), on the art resolution base"
+            "view/scene.zig sprites FIXME (decided 2026-12-18), on the art resolution base",
+            "fireflies once a frame for the sprites and the lights (48 sinf at night, twice now)"
           ]
         },
         {

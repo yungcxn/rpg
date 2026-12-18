@@ -466,16 +466,6 @@ pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
     if (self.timing) self.split.mark = perf.now();
     defer self.lap(.record_ns);
     defer if (self.output == .offscreen) self.pace_offscreen();
-    // FIXME perf: every windowed frame calls glfwGetFramebufferSize: on x11 an XGetWindowAttributes
-    //   round trip to the server (syscalls and a wait); measured 2026-12-18 (probe/renderer/xrt.c,
-    //   5000 calls, idle server): median 6 us, p99 21-36 us, max 0.3-0.42 ms, ~10 % of the release
-    //   submit lap and a max of 3x the whole cpu frame; ctl perf runs offscreen, so no number shows
-    //   it
-    //   fix: Platform registers glfwSetFramebufferSizeCallback (glfw delivers ConfigureNotify
-    //   inside glfwPollEvents at no extra round trip) and stores the size or a resized flag; render
-    //   and SwapChain.zig read the stored size; keep it, do not lean on OUT_OF_DATE alone (nvidia
-    //   on x11 does not always report it on a resize)
-    //   gain: ~6 us median a windowed frame and the x server tail spikes; window mode submit p99
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;

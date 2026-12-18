@@ -889,26 +889,12 @@ pub fn flinching(self: *const Player) bool {
     return self.mode != .roll and @abs(self.knock[0]) + @abs(self.knock[1]) > flinch_knock;
 }
 
-// FIXME perf: every idle tick runs ~3 Player.spec() whose answer nobody reads: sword_box calls
-//   swing_out, which calls spec() before it tests mode == .attack (asm: Player.sword_box+0x18 calls
-//   spec, the mode compare after), reach_box(self.spec()) adds one on a blade tick; Game.zig
-//   computes `riposte_ok = riposte_target(...) != null` every tick (fighter, reach_box, a 16 mob
-//   loop) though Player.pick and begin read it only when press or buffered is light; Game.zig
-//   `pounce = spec().motion == .pounce` runs every tick even idle
-//   fix: sword_box `if (self.mode != .attack) return null; const s = self.spec(); if (!s.blade() or
-//   !s.out(self.mode_ticks)) return null; return self.reach_box(s);`, the same order here;
-//   `riposte_ok = (press == .light or buffered == .light) and riposte_target(..) != null`; pounce
-//   `(blade != null or self.blade_was_out) and spec().motion == .pounce`
-//   gain: ~0.15-0.3 us a tick release today (each spec a 3128 B copy), 2-3 us debug; exact, golden
-//   safe
-fn swing_out(self: *const Player) bool {
-    const move_spec = self.spec();
-    return self.mode == .attack and move_spec.blade() and move_spec.out(self.mode_ticks);
-}
-
+// the mode first: an idle tick needs no spec
 pub fn sword_box(self: *const Player) ?[4]f32 {
-    if (!self.swing_out()) return null;
-    return self.reach_box(self.spec());
+    if (self.mode != .attack) return null;
+    const move_spec = self.spec();
+    if (!move_spec.blade() or !move_spec.out(self.mode_ticks)) return null;
+    return self.reach_box(move_spec);
 }
 
 pub fn reach_box(self: *const Player, move_spec: fight_combat.Spec) [4]f32 {

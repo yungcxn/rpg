@@ -68,6 +68,8 @@ pub const capacity = status_carrier.count * std.enums.values(fight_status.Kind).
 pub const Drop = struct { carrier: Carrier, kind: fight_status.Kind, n: u3 };
 
 entries: [capacity]Entry = @splat(.{}),
+// the kinds each carrier holds stacks of: most lookups miss and need no scan of the entries
+held: [status_carrier.count]std.EnumSet(fight_status.Kind) = @splat(.empty),
 slow: StatusSlow = .{},
 poison: StatusPoison = .{},
 burns: StatusBurn = .{},
@@ -98,23 +100,9 @@ pub fn acts(self: *Status, carrier: Carrier) bool {
     return self.slow.acts(@backingInt(carrier), self.pace(carrier));
 }
 
-// FIXME perf: every lookup scans all 170 entries (17 carriers x 10 kinds, 16 B each) and mostly
-//   misses, and `for (self.entries, 0..) |entry, k|` copies the whole 2720 B array first (by value
-//   loop operand: `call memcpy` in release fast, kb/perf.txt by value); ~200 finds a tick
-//   (spawn_status_parts 6 rules x 13 mobs, burn then stacks, drain, zap, Annoy, hamstrung, acts,
-//   huff, clear per sleeping mob) plus 100-200 a frame from view/fight/status.zig and
-//   view/scene.zig tinted(); measured 208 finds: release 7.1 us by value, 6.6 by pointer, 0.2 with
-//   a direct test; debug 45, 31, 1 us fix (golden safe): `held: [carrier_count]std.EnumSet(Kind)`:
-//   add inserts the kind, tick and spend remove it at 0 stacks, clear empties it; find returns null
-//   at once when the bit is off, else walks `&self.entries`; add's free slot search walks by
-//   pointer too; entries keep insertion order, so tick's Drop order holds (dump grows 34 B); the
-//   simpler direct index entries[carrier * kinds + kind] deletes find and the free search but makes
-//   Drop order carrier major (Glove.dropped, use.dropped): a golden change, only with the user's
-//   yes
-//   gain: ~11-18 us a frame release (8-13 % of the frame), 55-85 us debug; ctl perf mobs,
-//   particles, scene
 fn find(self: *const Status, carrier: Carrier, kind: fight_status.Kind) ?usize {
-    for (self.entries, 0..) |entry, k| {
+    if (!self.held[@backingInt(carrier)].contains(kind)) return null;
+    for (&self.entries, 0..) |*entry, k| {
         const held = entry.stacks > 0 and entry.carrier == carrier and entry.kind == kind;
         if (held) return k;
     }
@@ -144,9 +132,10 @@ pub fn inflict(self: *Status, i: usize, kind: fight_status.Kind, most: u3, count
 /// nearest its end starts over
 pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16, max: u3) void {
     if (max == 0 or ticks == 0) return;
-    const index = self.find(carrier, kind) orelse for (self.entries, 0..) |entry, free| {
+    const index = self.find(carrier, kind) orelse for (&self.entries, 0..) |*entry, free| {
         if (entry.stacks == 0) {
-            self.entries[free] = .{ .carrier = carrier, .kind = kind };
+            entry.* = .{ .carrier = carrier, .kind = kind };
+            self.held[@backingInt(carrier)].insert(kind);
             if (kind == .poison) self.poison.unplaced.set(@backingInt(carrier));
             break free;
         }
@@ -164,10 +153,11 @@ pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16,
 
 /// every stack of a carrier gone (a respawned mob, the player's death)
 pub fn clear(self: *Status, carrier: Carrier) void {
-    for (&self.entries) |*entry| if (entry.carrier == carrier) {
+    const slot = @backingInt(carrier);
+    if (self.held[slot].count() > 0) for (&self.entries) |*entry| if (entry.carrier == carrier) {
         entry.stacks = 0;
     };
-    const slot = @backingInt(carrier);
+    self.held[slot] = .empty;
     self.slow.owed[slot] = 0;
     self.poison.walked[slot] = 0;
     self.burns.burnt[slot] = 0;
@@ -206,6 +196,7 @@ pub fn spend(self: *Status, carrier: Carrier, kind: fight_status.Kind) u3 {
     const index = self.find(carrier, kind) orelse return 0;
     const held = self.entries[index].stacks;
     self.entries[index].stacks -= 1;
+    if (held == 1) self.held[@backingInt(carrier)].remove(kind);
     return held;
 }
 
@@ -238,6 +229,7 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
         };
         const dropped = entry.stacks - kept;
         entry.stacks = kept;
+        if (kept == 0) self.held[@backingInt(entry.carrier)].remove(entry.kind);
         if (dropped == 0) continue;
         out[count] = .{ .carrier = entry.carrier, .kind = entry.kind, .n = dropped };
         count += 1;
@@ -296,6 +288,33 @@ test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune tak
     statuses.clear(Carrier.mob(0));
     try t.expectEqual(0, statuses.stacks(Carrier.mob(0), .slow));
     try t.expectEqual(1, statuses.stacks(.player, .mend));
+}
+
+test "the held sets match the entries through adds, ticks, spends and clears" {
+    var statuses: Status = .{};
+    var out: [capacity]Drop = undefined;
+    var prng: std.Random.DefaultPrng = .init(5);
+    const random = prng.random();
+    for (0..4000) |_| {
+        const carrier: Carrier = @fromBackingInt(random.uintLessThan(u8, status_carrier.count));
+        const kind = random.enumValue(fight_status.Kind);
+        switch (random.uintLessThan(u8, 8)) {
+            0...3 => statuses.add(carrier, kind, random.intRangeAtMost(u16, 1, 4), 3),
+            4, 5 => _ = statuses.tick(&out),
+            6 => if (fight_status.clockless(kind)) {
+                _ = statuses.spend(carrier, kind);
+            },
+            else => statuses.clear(carrier),
+        }
+        for (0..status_carrier.count) |slot| for (std.enums.values(fight_status.Kind)) |each| {
+            var any = false;
+            for (&statuses.entries) |*entry| {
+                const here = @backingInt(entry.carrier) == slot and entry.kind == each;
+                any = any or (here and entry.stacks > 0);
+            }
+            try t.expectEqual(any, statuses.held[slot].contains(each));
+        };
+    }
 }
 
 test "the table holds every kind on every carrier at once" {

@@ -28,19 +28,7 @@ pub fn hash(v0: u32, salt: u32) u32 {
     return shader_hash.lowbias32(mix(v0, salt));
 }
 
-pub fn chance(tick: u32, salt: u32, every_seconds: u32) bool {
-    // FIXME perf: an integer divide or modulo by a runtime value per tick or per mob (~20-25 cycles
-    //   each, 10-40 a tick): here (every_seconds from 7 ambience calls; world/ambience.zig passes
-    //   hushed ? 1 : 2 and windy ? 7 : 14), mob_turn.zig huff_every[stacks] and steam every 3 or 8,
-    //   system/fx/particle.zig spawn_status_parts (FIXME there), system/fx/particle_sound.zig `%
-    //   group_sound.odds`, system/player/sound.zig breathe `% per`, Glowy.zig `% ember_every`,
-    //   mob/tripod.zig count % (8 or 15) and stepped (10 or 17; also called twice a tick with one
-    //   input: mob_turn cue and tripod_tick), fight/combat.zig whirl, player/look.zig frame (FIXME
-    //   at sprite_at)
-    //   fix: every_seconds a comptime parameter (branch to two constant calls at the callers);
-    //   switches over a few divisors use inline else or a comptime constant per arm so llvm
-    //   multiplies; Glowy stores a mask; tripod.stepped once a tick, passed on
-    //   gain: ~0.1-0.2 us a tick; no more code
+pub fn chance(tick: u32, salt: u32, comptime every_seconds: u32) bool {
     return mix(tick, salt) % (every_seconds * shader_layout.ticks_per_second) == 0;
 }
 

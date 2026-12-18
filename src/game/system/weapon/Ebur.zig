@@ -60,7 +60,7 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
 
     const ahead: @Vector(2, f32) = @splat(bow_ahead);
     const ground = player.feet_middle() + player.dir.ahead() * ahead;
-    const from = ground - @Vector(2, f32){ 0, EntityShots.specs.get(kind).up };
+    const from = ground - @Vector(2, f32){ 0, EntityShots.specs.getPtrConst(kind).up };
     const least = @cos(std.math.degreesToRadians(@as(f32, pull_degrees)));
     const prey = aim.nearest_ahead(scene, least, reach);
     if (move == .riposte) self.riposted = aim.mob(prey);
@@ -100,7 +100,7 @@ pub fn arrow_of(move: fight_combat.Move, gain: u2) EntityShots.Kind {
 // the ticks of flight an arrow skips so it reaches `reach` px: its kind flies its farthest at the
 // top level
 fn skipped(kind: EntityShots.Kind, reach: f32) u16 {
-    const speed = EntityShots.specs.get(kind).speeds[0];
+    const speed = EntityShots.specs.getPtrConst(kind).speeds[0];
     return @intFromFloat(@max(0, EntityShots.flight(kind) - reach) / speed);
 }
 

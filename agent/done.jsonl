@@ -1,4 +1,3 @@
-{"at":"2026-12-15 19:03","id":"player-3d","title":"player 3d defects: swing_down frame jump, up facing hides the hand","how":"built in main (follow-through lean cut; page dropped: 3 of 13 frames, not visible at speed)"}
 {"at":"2026-12-15 19:03","id":"player-frames","title":"player frames: strips cut by the cell floor, 3d weak spots","how":"subs done"}
 {"at":"2026-12-15 19:43","id":"ws-layers","title":"Sounds.levels: a swing and a hit layer at levels 2 and 3, played, tested","how":"built in main (34 layers, pinned in lu; judged on ws-page)"}
 {"at":"2026-12-15 19:43","id":"ws-hedge-bridge","title":"Hedgecutter wire and saw back, Bridgebreaker truss and painted span layers","how":"built in main (34 layers, pinned in lu; judged on ws-page)"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-18 08:57","id":"ebur-class","title":"the class: moves, arrow Shots kinds, levels; tests","how":"built in main (fight/weapon/ebur.zig, system/weapon/Ebur.zig, aim.zig shared, 6 arrow kinds, tests)"}
 {"at":"2026-12-18 11:12","id":"perf-measure","title":"measuring tools: per frame percentiles, canary, gpu per pass, audio worst block, ab verb","how":"built in main (laps record p50/p99, gpu per pass, submit split, audio stats, rusage, perf ab; baseline)"}
 {"at":"2026-12-18 11:39","id":"adpcm-history","title":"adpcm history stores {sample, sample}: fix, rebake sfx, sound goldens","how":"built in main (history order fixed, decoder local, test; snr +0.36 db mean, worst -0.99; ab: audio same)"}
+{"at":"2026-12-18 12:22","id":"perf-sure","title":"sure and cheap: sort shift, Status mask, spec once, mxcsr, clock, readback, x11 size","how":"built in main (G1-G6 sure fixes; ab cpu B/A 0.66-0.75, mobs 0.30-0.38, gpu_shadow 0.57-0.87; drops in kb/perf.txt)"}

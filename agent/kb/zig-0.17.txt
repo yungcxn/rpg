@@ -40,3 +40,7 @@ api shapes worth knowing:
 - self.* = .{ .a = x, .b = self.a, .c = self.f() } writes each field into self as it goes (result
   location): .b reads the new a, f() sees a half new self. Read old fields into locals first
   (2026-12-17 glove: send() took the new act as the one before, the glove jumped 36 px).
+- inline asm memory operands differ by backend (2026-12-18, ldmxcsr probe): the llvm backend
+  takes "r" (&x) with "(%[x])" in the template ("m" (x) loaded a stack address, a segfault); the
+  self hosted x86 backend (debug) rejects "(%[x])" and "*m" and takes "m" (x). Switch on
+  builtin.zig_backend == .stage2_llvm (engine/Audio.zig flush_denormals).

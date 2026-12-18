@@ -88,8 +88,8 @@ code shapes not picked (cx-code 2026-12-11; the job never changes mechanics)
 - one ring of positions for Homesick and the dash afterimages: Homesick keeps 60 ticks for a worn
   card, the trail 17 ticks of a dash reset at each dash; the 17 entry shift costs nothing seen.
 - a pdq or grouped sort for engine/Sorted.zig: the scene build it runs in measured 0.085 ms a frame
-  in field noon (perf.txt), so no sort change can show. Not about its shape: std.sort.insertion
-  swaps 20 B neighbours, ~5.3 ns an inversion against ~0.3 ns for hold and shift (2026-12-18
-  probe, random keys); the FIXME at Sorted.zig sort.
+  in field noon (perf.txt), so no other algorithm can show. Its shape is hold and shift since
+  2026-12-18: std.sort.insertion swapped 20 B neighbours, ~5.3 ns an inversion against ~0.3 ns
+  (probe, random keys).
 - one motion table for every window: the tree's rise and the binder's card pulls are their own
   animations, not window unrolls; one table would carry three shapes for a visible risk.

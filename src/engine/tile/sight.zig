@@ -21,11 +21,6 @@ pub fn Sight(comptime G: type) type {
         // the ray walks the tiles it touches in integers (amanatides and woo): points in half px
         // are odd, so none lies on a tile border and the walk is exact and symmetric; a ray
         // through a tile corner is blocked by either side tile (no sight between two trunks)
-        // FIXME perf: `at = share(...)` (2 cvtsi2ss and a divss) is computed on every step of the
-        //   march though only the returns read it (5 divss in the loop asm); callers Mobs.update,
-        //   plan and mob_turn per mob
-        //   fix: compute share() only where it returns; same result
-        //   gain: ~5-10 cycles a step
         pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
             const from = half(a);
             const to = half(b);
@@ -61,10 +56,9 @@ pub fn Sight(comptime G: type) type {
                     if (length[1] == 0) break :order .lt;
                     break :order std.math.order(next[0] * length[1], next[1] * length[0]);
                 };
-                const at: f32 = if (order == .gt)
-                    share(next[1], length[1])
-                else
-                    share(next[0], length[0]);
+                // the border crossed, made a share only where the ray stops
+                const axis: usize = if (order == .gt) 1 else 0;
+                const crossed = next[axis];
                 switch (order) {
                     .lt => tile[0] += sign[0],
                     .gt => tile[1] += sign[1],
@@ -72,13 +66,13 @@ pub fn Sight(comptime G: type) type {
                         // an exact corner: both tiles beside it touch the ray
                         const side_blocks = G.is_solid_in(cover, tile[0] + sign[0], tile[1]) or
                             G.is_solid_in(cover, tile[0], tile[1] + sign[1]);
-                        if (side_blocks) return at;
+                        if (side_blocks) return share(crossed, length[axis]);
                         tile = .{ tile[0] + sign[0], tile[1] + sign[1] };
                     },
                 }
                 if (order != .gt) next[0] += span_half;
                 if (order != .lt) next[1] += span_half;
-                if (G.is_solid_in(cover, tile[0], tile[1])) return at;
+                if (G.is_solid_in(cover, tile[0], tile[1])) return share(crossed, length[axis]);
             }
             return null;
         }

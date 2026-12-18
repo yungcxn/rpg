@@ -33,16 +33,21 @@ window: ?*c.GLFWwindow,
 // the frame size of a windowless mode, the window's first size otherwise
 size: [2]u32,
 io: std.Io,
+// the window's framebuffer as of the last poll (a glfw callback, no x11 round trip a frame)
+framebuffer: [2]u32,
 
 pub fn init(options: Options) error{WindowFailed}!Platform {
     const mode = Mode.choose(options.headless, options.offscreen);
-    return .{
+    var platform: Platform = .{
         .mode = mode,
         .title = options.title,
         .window = if (mode == .window) try open_window(options) else null,
         .size = options.size,
         .io = options.io,
+        .framebuffer = options.size,
     };
+    platform.framebuffer = platform.query_framebuffer_size();
+    return platform;
 }
 
 pub fn deinit(self: *Platform) void {
@@ -54,6 +59,8 @@ pub fn deinit(self: *Platform) void {
 /// the events since the last call; true once the window asks to close
 pub fn poll(self: *Platform) bool {
     if (self.window == null) return false;
+    // here, not at init: the Platform moved since (returned by value)
+    c.glfwSetWindowUserPointer(self.window, self);
     c.glfwPollEvents();
     return c.glfwWindowShouldClose(self.window) != 0;
 }
@@ -62,13 +69,19 @@ pub fn windowless(self: *const Platform) bool {
     return self.window == null;
 }
 
-// FIXME perf: called every frame by Renderer.render (FIXME there: an x11 round trip, measured 6 us
-//   median, max 0.3-1.2 ms); the stored size goes on the Platform struct via
-//   glfwSetWindowUserPointer and glfwSetFramebufferSizeCallback, never a file level global: in a
-//   dev build the library has its own copy of Platform's globals and the exe's callback would write
-//   the copy the library never reads (kb/perf.txt: the same trap hit Audio); wait_while_minimized
-//   and SwapChain.zig keep the direct query (only on a recreate)
+/// the size as of the last poll, for every frame
 pub fn framebuffer_size(self: *const Platform) [2]u32 {
+    return if (self.window == null) self.size else self.framebuffer;
+}
+
+fn on_framebuffer_size(window: ?*c.GLFWwindow, w: c_int, h: c_int) callconv(.c) void {
+    const pointer = c.glfwGetWindowUserPointer(window) orelse return;
+    const self: *Platform = @ptrCast(@alignCast(pointer));
+    self.framebuffer = .{ @intCast(w), @intCast(h) };
+}
+
+/// the size now: an x11 round trip, only for a swap chain made again
+pub fn query_framebuffer_size(self: *const Platform) [2]u32 {
     if (self.window == null) return self.size;
     var size: [2]c_int = .{ 0, 0 };
     c.glfwGetFramebufferSize(self.window, &size[0], &size[1]);
@@ -78,7 +91,7 @@ pub fn framebuffer_size(self: *const Platform) [2]u32 {
 /// blocks while the window is minimized (a zero sized framebuffer)
 pub fn wait_while_minimized(self: *const Platform) void {
     while (true) {
-        const size = self.framebuffer_size();
+        const size = self.query_framebuffer_size();
         if (size[0] != 0 and size[1] != 0) return;
         c.glfwWaitEvents();
     }
@@ -144,12 +157,6 @@ const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
 pub fn pad(self: *const Platform) ?input.Pad {
     if (self.window == null) return null;
     var state: c.GLFWgamepadstate = undefined;
-    // FIXME perf: with no pad all 16 slots are polled every tick: 16 plt calls of
-    //   glfwGetGamepadState, each zeroing 40 B and reading js->connected from slots 0x2018 B apart
-    //   (16 cold lines over 128 KB)
-    //   fix: track the connected pad from glfwSetJoystickCallback (on the Platform struct, not a
-    //   file global: see framebuffer_size's FIXME) and query only that one
-    //   gain: ~0.1 us a tick (29 ns measured with no pad, plus the cold lines)
     for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |joystick| {
         if (c.glfwGetGamepadState(@intCast(joystick), &state) != c.GLFW_TRUE) continue;
 
@@ -184,11 +191,9 @@ fn open_window(options: Options) error{WindowFailed}!*c.GLFWwindow {
         return error.WindowFailed;
     };
     if (options.quiet) place_leftmost(window, w, h);
-    // FIXME perf: glfw 3.4 sets up joysticks lazily on the first joystick call, the first pad() of
-    //   the first tick: a /dev/input scan and inotify setup, measured 74-89 us with no pad (more
-    //   with one)
-    //   fix: `_ = c.glfwJoystickPresent(c.GLFW_JOYSTICK_1);` before this return, so it runs at load
-    //   gain: ~0.1 ms off the first played frame
+    _ = c.glfwSetFramebufferSizeCallback(window, on_framebuffer_size);
+    // glfw scans /dev/input on the first joystick call: at load, not in the first frame
+    _ = c.glfwJoystickPresent(c.GLFW_JOYSTICK_1);
     return window;
 }
 

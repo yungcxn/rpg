@@ -54,16 +54,21 @@ pub fn sun_shadow(hour: f32) [2]f32 {
     return engine_daylight.sun_shadow(sun_path, hour);
 }
 
-// FIXME perf: interpolates the whole sun (a key scan, an fdiv, 2 fmodf per daylight.at) and
-//   compares with mem.eql, for an answer that changes twice a day; callers: system/world/use.zig
-//   shied per shy mob per tick (every kind but the tripod), card/Worn.zig, view/form/vampire.zig
-//   fix: `hour <= night_end or hour >= night_start`, both bounds derived at comptime from the sun
-//   keys, with a test over every tick of the day (the probe matched all 21600 ticks); in shied test
-//   `uses.flares` empty before is_night
-//   gain: 4.5 -> 1.5 ns release, 32.5 -> 2.5 ns debug a call (measured): ~30 ns a tick release, 0.3
-//   us debug at 10 awake mobs
 pub fn is_night(hour: f32) bool {
-    return std.mem.eql(f32, &sun(hour), &engine_daylight.dark);
+    return hour <= dark_hours[0] or hour >= dark_hours[1];
+}
+
+// the sun is dark up to the last dark key before it rises and from the first after it sets
+const dark_hours: [2]f32 = dark_hours: {
+    var lit_first = 0;
+    while (is_dark(keys[lit_first].sun)) lit_first += 1;
+    var lit_last = keys.len - 1;
+    while (is_dark(keys[lit_last].sun)) lit_last -= 1;
+    break :dark_hours .{ keys[lit_first - 1].hour, keys[lit_last + 1].hour };
+};
+
+fn is_dark(color: engine_daylight.Rgb) bool {
+    return std.mem.eql(f32, &color, &engine_daylight.dark);
 }
 
 pub fn by_night(color: u32, hour: f32) u32 {
@@ -84,6 +89,10 @@ test "night is where the sun is down" {
     try std.testing.expect(!is_night(6.5));
     try std.testing.expect(!is_night(19));
     try std.testing.expect(is_night(20.5) and !is_night(20.4));
+    for (0..ticks_per_day) |tick| {
+        const hour = hour_of(@intCast(tick));
+        try std.testing.expectEqual(is_dark(sun(hour)), is_night(hour));
+    }
 }
 
 test "sky and sun keyframes" {

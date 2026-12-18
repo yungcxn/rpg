@@ -11,7 +11,7 @@ const form_cyborg = @import("form/cyborg.zig");
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
     var out: []const combat.Weapon = &.{};
     for (std.enums.values(combat.Weapon)) |weapon| {
-        const about = by_weapon.get(weapon);
+        const about = by_weapon.getPtrConst(weapon);
         if (kind) |want_kind| if (about.kind != want_kind) continue;
         if (in_bag) |want_bag| if (about.bag != want_bag) continue;
         out = out ++ .{weapon};
@@ -30,35 +30,8 @@ pub fn is_scroll(weapon: combat.Weapon) bool {
 }
 
 pub fn spec(weapon: combat.Weapon, move: combat.Move) combat.Spec {
-    // FIXME perf: EnumArray.get and std bit_set .isSet take self by value: every class.spec()
-    //   (Player.spec, 108 call sites, not inlined) copies the 3128 B moves table (release: mov
-    //   edx,0xc38; call memcpy); the player's look alone makes ~30-60 spec() a frame in attack mode
-    //   (FIXME at player/look.zig sprite_at), so the copy is ~40-100 times a frame plus tick
-    //   fix: `.moves.getPtrConst(move).*` here (one line fixes every caller); then sweep the tree
-    //   for getPtrConst (or `comptime table.get(.key)` for a constant key) at every big table read:
-    //   release copies: player/look.zig attack_body bodies.get (2117 B a strip), class.zig
-    //   light_charges (3128 B, up to 4 a move start), Game.zig `kit.strike.get(move)` and
-    //   Shears.zig (408 B), input/pad.zig (FIXME there); debug copies (the user's dev build;
-    //   release folds them): player/look.zig draws_own_blade `by_weapon.get(..)` (69784 B table,
-    //   ~219 KB copied a call, 2.6-3.6 us every frame; probe/micro-fight/fight/bigget.zig),
-    //   fight/Edge.zig get sites and next_light(about: combat.Class) by value (take `lights: u8`),
-    //   system/weapon.zig and system/fight/hit.zig by_weapon reads, hit.zig sounds_of (3608 B x3)
-    //   and swing_of (3212 B x3), engine/particle.zig motion.get (1440 B x2 a particle a tick),
-    //   fx/particle.zig specs.get (2880 B x2 a particle a frame), system/world/listener.zig and
-    //   mob_turn `table.get(.banger)` (2688 B a tick), Status.zig affinity and mob/cue.zig (352 B
-    //   KindRow), mob/tripod.zig lens_px, view/ui/hud.zig and system/fx/particle.zig tables,
-    //   skilltree/node.zig info (715 B a node) and spot.zig spots.get (1512 B), item catalog
-    //   table.get (364 B; one `catalog.info(id) *const Info` for Inventory.zig, Game.zig ring and
-    //   menus.zig), input/control.zig bindings.get (20 x 320 B a tick: a comptime flat key list
-    //   drops the loop), view/ui/keycap caps, Hedgecutter.zig walls, and comptime keys passed at
-    //   run time (`comptime fight_class.spec(.fire, .heavy)` in Fire, Thunder, Wellchain, Kittygun,
-    //   Glowy); every `for (array_field)` by value: Boulderhead.zig spikes, view/fight/numbers.zig
-    //   (FIXME there), view/fight/boulderhead.zig (384 B a frame); take `*const Spec` and
-    //   `&...look` where a callee only reads (Player.zig stuck_in, next_move, carry_on, hop_back,
-    //   reach_box, the Spec methods); a style lint line could catch new ones
-    //   gain: release ~0.5-4 us an attack tick plus frame; debug ~5-20 us a frame (the 69 KB table
-    //   alone ~3 us); perf stat instructions on an attack replay
-    return by_weapon.getPtrConst(weapon).moves.get(move);
+    // getPtrConst: EnumArray.get takes the table by value, a 3128 B copy a call
+    return by_weapon.getPtrConst(weapon).moves.getPtrConst(move).*;
 }
 
 // the finisher; the chain starts over after it
@@ -223,7 +196,9 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
 // a light of the class held into the charge stance
 pub fn light_charges(weapon: combat.Weapon) bool {
     const about = by_weapon.getPtrConst(weapon);
-    for (combat.lights[0..about.lights]) |move| if (about.moves.get(move).charges) return true;
+    for (combat.lights[0..about.lights]) |move| {
+        if (about.moves.getPtrConst(move).charges) return true;
+    }
     return false;
 }
 

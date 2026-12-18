@@ -404,7 +404,7 @@ pub fn spawn(
 pub fn fly(self: *Shots) void {
     var i: usize = 0;
     while (i < self.n) {
-        const spec = specs.get(self.kind[i]);
+        const spec = specs.getPtrConst(self.kind[i]);
         self.age[i] +|= 1;
         if (self.age[i] >= spec.speeds.len and spec.home.len == 0) {
             self.kill(i);
@@ -421,7 +421,7 @@ pub fn fly(self: *Shots) void {
 }
 
 /// px a shot of `spec` flies at `age`: its curve, a returning one's rest, then its way home
-pub fn speed_at(spec: Spec, age: u16) f32 {
+pub fn speed_at(spec: *const Spec, age: u16) f32 {
     if (age < spec.speeds.len) return spec.speeds[age];
     const home = age - spec.speeds.len;
     if (home < spec.hang) return 0;
@@ -485,7 +485,7 @@ pub fn core(self: *const Shots, i: usize) [4]f32 {
 
 /// where the shot came from this tick: hits push away from it
 pub fn back(self: *const Shots, i: usize) @Vector(2, f32) {
-    const speed = @max(1, speed_at(specs.get(self.kind[i]), self.age[i]));
+    const speed = @max(1, speed_at(specs.getPtrConst(self.kind[i]), self.age[i]));
     return .{ self.pos[i][0] - self.dir[i][0] * speed, self.pos[i][1] - self.dir[i][1] * speed };
 }
 

@@ -312,6 +312,7 @@ fn upload(
         total,
         c.VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
         c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+        0,
     );
     defer staging.deinit(device);
 

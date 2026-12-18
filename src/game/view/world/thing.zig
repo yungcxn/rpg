@@ -69,7 +69,7 @@ pub fn add_loose(
     }
 
     for (carry.drops.items) |dropped| if (dropped.alive) {
-        const icon = item_catalog.table.get(dropped.item).icon;
+        const icon = item_catalog.table.getPtrConst(dropped.item).icon;
         sorted.add(engine_sheet_cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
     };
 }
@@ -107,7 +107,7 @@ pub fn add_pickups(
         const sprite = engine_sheet_cell.sprite(
             pos[0],
             pos[1],
-            item_catalog.table.get(item).icon,
+            item_catalog.table.getPtrConst(item).icon,
             1,
             1,
         );

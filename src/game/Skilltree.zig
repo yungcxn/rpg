@@ -285,7 +285,7 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
 
 test "every node has a spot inside the atlas, on its twig's end" {
     for (std.enums.values(skilltree_node.Id)) |node| {
-        const s = skilltree_spot.spots.get(node);
+        const s = skilltree_spot.spots.getPtrConst(node);
         try std.testing.expect(s.x < art_base_sheet.menu.w * 8 and s.y < art_base_sheet.menu.h);
         try std.testing.expect(s.twig.len >= 2);
         const end = s.twig[s.twig.len - 1];

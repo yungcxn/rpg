@@ -51,22 +51,13 @@ pub fn add_keyed(sorted: *Sorted, sprite: shader_layout.Sprite, key: f32) void {
 }
 
 // insertion: the whole scene build with this sort measured 0.085 ms a frame (kb/perf.txt)
-// FIXME perf: std.sort.insertion swaps neighbours (mem.swap per step) instead of holding one item
-//   and shifting: Keyed is 20 B and llvm splits each swap into byte and word moves whose next
-//   compare reloads what was just stored, a store forward stall per inversion; measured
-//   (probe/micro-engine/ sortbench.zig, random keys, release): n=100 13.0 us against 0.82 us hold
-//   and shift, n=400 210 against 12 us (~5.3 against ~0.3 ns an inversion), debug 7-8x; particles
-//   (pool order) and mob blocks (body, poise and hp dots in mob order) bring the inversions: big
-//   fights are the worst frames
-//   fix: the hold and shift loop cull.sort_by_bottom already uses (stable, same order, goldens
-//   unchanged, no more code); kb/decided-against's "no sort change can show" is about choosing
-//   another algorithm, not this shape: update it
-//   gain: ~5 ns an inversion; the inversion count a frame is unmeasured: ctl perf scene part max
-//   and p99 on a fight scene
+// hold and shift, not std.sort.insertion's swaps: a 20 B swap stalls on store forwarding
 pub fn sort(sorted: *Sorted) void {
-    std.sort.insertion(Keyed, sorted.items[0..sorted.n], {}, by_key);
-}
-
-fn by_key(_: void, left: Keyed, right: Keyed) bool {
-    return left.key < right.key;
+    const items = sorted.items[0..sorted.n];
+    for (1..items.len) |i| {
+        const held = items[i];
+        var j = i;
+        while (j > 0 and items[j - 1].key > held.key) : (j -= 1) items[j] = items[j - 1];
+        items[j] = held;
+    }
 }

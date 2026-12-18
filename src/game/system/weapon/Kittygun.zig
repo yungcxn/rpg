@@ -69,7 +69,8 @@ fn held_mouth(scene: Scene) @Vector(2, f32) {
 // flash shows over the head and the round rises from behind it
 fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, f32) {
     const from = held_mouth(scene);
-    const lowest = scene.player.feet_middle()[1] - round_lead - EntityShots.specs.get(kind).up;
+    const up = EntityShots.specs.getPtrConst(kind).up;
+    const lowest = scene.player.feet_middle()[1] - round_lead - up;
     return .{ from[0], @max(from[1], lowest) };
 }
 
@@ -125,7 +126,7 @@ fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const player = scene.player;
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
-    const ground = from + @Vector(2, f32){ 0, EntityShots.specs.get(kind).up };
+    const ground = from + @Vector(2, f32){ 0, EntityShots.specs.getPtrConst(kind).up };
     const way = aim.toward(scene, prey, ground);
     if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);

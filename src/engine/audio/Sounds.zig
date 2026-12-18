@@ -72,7 +72,9 @@ pub fn Sounds(comptime Sound: type) type {
         }
 
         pub fn iterator(self: *const Self) Iterator {
-            var it: Iterator = .{ .n = self.len };
+            var it: Iterator = undefined;
+            it.n = self.len;
+            it.at = 0;
             for (self.entries[0..self.len], 0..) |placed, i| {
                 const sound = @backingInt(placed.sound);
                 var j = i;
@@ -91,7 +93,8 @@ pub fn Sounds(comptime Sound: type) type {
         }
 
         pub fn without(self: *const Self, set: Set) Self {
-            var out: Self = .{};
+            var out: Self = undefined;
+            out.len = 0;
             for (self.entries[0..self.len]) |e| if (!set.contains(e.sound)) {
                 out.entries[out.len] = e;
                 out.len += 1;

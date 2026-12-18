@@ -27,7 +27,7 @@ pub fn shoot(
     damage: u16,
 ) void {
     scene.shots.spawn(kind, side, at, dir, damage);
-    const launch = EntityShots.specs.get(kind).launch orelse return;
+    const launch = EntityShots.specs.getPtrConst(kind).launch orelse return;
     switch (side) {
         .player => scene.sounds.insert(launch),
         .mob => scene.play_at(launch, at[0]),
@@ -40,7 +40,7 @@ pub fn step(scene: Scene) void {
     shots.fly();
 
     if (scene.tick % 2 == 0) for (0..shots.n) |i| {
-        const spec = EntityShots.specs.get(shots.kind[i]);
+        const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
         if (spec.cloud) continue;
         const parts = scene.parts;
         const velocity = [3]f32{
@@ -58,7 +58,7 @@ pub fn step(scene: Scene) void {
             i += 1;
             continue;
         }
-        const spec = EntityShots.specs.get(shots.kind[i]);
+        const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
         const at = shots.pos[i];
         const ground = @Vector(2, f32){ at[0], at[1] + spec.up };
         if (spec.blast) {
@@ -78,7 +78,7 @@ pub fn step(scene: Scene) void {
 /// what a shot hits; true when it stops
 fn strike(scene: Scene, i: usize) bool {
     const shots = scene.shots;
-    const spec = EntityShots.specs.get(shots.kind[i]);
+    const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
     const bounds = shots.box(i);
     if (spec.cloud) {
         settle(scene, i, spec);
@@ -125,7 +125,7 @@ fn strike(scene: Scene, i: usize) bool {
 
 // going out the first body or wall stops it (it rests there), a heavy blow; homing it passes
 // walls and objects and strikes each body once, a light blow at a share of the damage
-fn strike_returning(scene: Scene, i: usize, spec: EntityShots.Spec) void {
+fn strike_returning(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
     const shots = scene.shots;
     const out = shots.age[i] < spec.speeds.len;
     if (out and world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
@@ -168,7 +168,7 @@ fn strike_returning(scene: Scene, i: usize, spec: EntityShots.Spec) void {
 }
 
 // a mob's shot hits the player's feet under it; a roll lets it pass
-fn strike_player(scene: Scene, i: usize, spec: EntityShots.Spec) bool {
+fn strike_player(scene: Scene, i: usize, spec: *const EntityShots.Spec) bool {
     const shots = scene.shots;
     const bounds = shots.box(i);
     const ground = [4]f32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
@@ -181,7 +181,7 @@ fn strike_player(scene: Scene, i: usize, spec: EntityShots.Spec) bool {
 }
 
 /// whether the mob took the status (an immune one does not)
-fn inflict(scene: Scene, mob: usize, spec: EntityShots.Spec) bool {
+fn inflict(scene: Scene, mob: usize, spec: *const EntityShots.Spec) bool {
     const status = spec.status orelse return false;
     if (!scene.mobs.alive(mob)) return false;
     const most = EntityStatus.max_of(scene.mobs.kind[mob], status.kind, status.max);
@@ -191,7 +191,7 @@ fn inflict(scene: Scene, mob: usize, spec: EntityShots.Spec) bool {
 
 // a cloud over mobs: each takes its status once, heard as it settles; the dummy and
 // objects are passed by
-fn settle(scene: Scene, i: usize, spec: EntityShots.Spec) void {
+fn settle(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
     const shots = scene.shots;
     const area = shots.box(i);
     for (0..scene.mobs.n) |mob| {

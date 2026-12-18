@@ -188,7 +188,7 @@ test "glowy: a light just before the catch cuts at once and gives the stamina ba
 test "glowy: each half turn at speed whooshes past, often while fast, never at rest" {
     var game = field();
     try throw(&game);
-    const spec = EntityShots.specs.get(.glowy);
+    const spec = EntityShots.specs.getPtrConst(.glowy);
     var early: usize = 0;
     var at_rest: usize = 0;
     var ticks: usize = 0;

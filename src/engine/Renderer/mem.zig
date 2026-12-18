@@ -4,16 +4,20 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 
+// the first type with `need` and `prefer`, else the first with `need`
 fn find_type(
     phys: c.VkPhysicalDevice,
     type_bits: u32,
-    props: c.VkMemoryPropertyFlags,
+    need: c.VkMemoryPropertyFlags,
+    prefer: c.VkMemoryPropertyFlags,
 ) vk_result.Error!u32 {
     var memory: c.VkPhysicalDeviceMemoryProperties = undefined;
     c.vkGetPhysicalDeviceMemoryProperties(phys, &memory);
-    for (0..memory.memoryTypeCount) |i| {
-        const fits = type_bits & (@as(u32, 1) << @intCast(i)) != 0;
-        if (fits and memory.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
+    for ([_]c.VkMemoryPropertyFlags{ need | prefer, need }) |props| {
+        for (0..memory.memoryTypeCount) |i| {
+            const fits = type_bits & (@as(u32, 1) << @intCast(i)) != 0;
+            if (fits and memory.memoryTypes[i].propertyFlags & props == props) return @intCast(i);
+        }
     }
     return vk_result.Error.ErrorOutOfDeviceMemory;
 }
@@ -22,12 +26,13 @@ fn alloc_mem(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     req: c.VkMemoryRequirements,
-    props: c.VkMemoryPropertyFlags,
+    need: c.VkMemoryPropertyFlags,
+    prefer: c.VkMemoryPropertyFlags,
 ) vk_result.Error!c.VkDeviceMemory {
     const alloc_info = c.VkMemoryAllocateInfo{
         .sType = c.VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
         .allocationSize = req.size,
-        .memoryTypeIndex = try find_type(phys, req.memoryTypeBits, props),
+        .memoryTypeIndex = try find_type(phys, req.memoryTypeBits, need, prefer),
     };
     var mem: c.VkDeviceMemory = null;
     try vk_result.require_success(c.vkAllocateMemory(device, &alloc_info, null, &mem));
@@ -43,7 +48,8 @@ pub const Buffer = struct {
         phys: c.VkPhysicalDevice,
         size: u64,
         usage: c.VkBufferUsageFlags,
-        props: c.VkMemoryPropertyFlags,
+        need: c.VkMemoryPropertyFlags,
+        prefer: c.VkMemoryPropertyFlags,
     ) vk_result.Error!Buffer {
         const create_info = c.VkBufferCreateInfo{
             .sType = c.VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
@@ -57,7 +63,7 @@ pub const Buffer = struct {
 
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetBufferMemoryRequirements(device, buf, &req);
-        const mem = try alloc_mem(device, phys, req, props);
+        const mem = try alloc_mem(device, phys, req, need, prefer);
         errdefer c.vkFreeMemory(device, mem, null);
         try vk_result.require_success(c.vkBindBufferMemory(device, buf, mem, 0));
         return .{ .buf = buf, .mem = mem };
@@ -108,7 +114,7 @@ pub const Image = struct {
 
         var req: c.VkMemoryRequirements = undefined;
         c.vkGetImageMemoryRequirements(device, img, &req);
-        const mem = try alloc_mem(device, phys, req, c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+        const mem = try alloc_mem(device, phys, req, c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
         errdefer c.vkFreeMemory(device, mem, null);
         try vk_result.require_success(c.vkBindImageMemory(device, img, mem, 0));
 
@@ -159,16 +165,9 @@ pub const FrameUbo = struct {
             phys,
             @as(u64, slot_bytes) * frames,
             c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
-            // FIXME perf: find_type takes the first fit for host visible | coherent: type 3, system
-            //   ram write combined, so the sprite and light ubos sit in system memory and every
-            //   vertex of the shadow and scene passes reads instance data over pcie; type 5 (device
-            //   local, host visible, coherent: the bar) exists; a 16 KB write 0.4 us on type 5
-            //   against 0.7 us on type 3 (probe/renderer/memtype.c)
-            //   fix: prefer DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT for FrameUbo, fall back to
-            //   these flags
-            //   gain: ~0.3 us cpu a frame; the gpu side shows in the per pass stamps (Renderer.zig
-            //   FIXME)
             c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+            // the bar: the passes read the instances from vram, not over pcie
+            c.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
         );
         errdefer buf.deinit(device);
         const mapped = try buf.map(device);

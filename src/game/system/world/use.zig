@@ -41,7 +41,7 @@ fn hands_free(mode: @import("../../Player.zig").Mode) bool {
 pub fn use_held(scene: Scene) bool {
     const uses = scene.uses;
     const item = scene.inventory.held() orelse return false;
-    const effect = item_catalog.table.get(item).effect;
+    const effect = item_catalog.table.getPtrConst(item).effect;
     if (effect == .none or !hands_free(scene.player.mode)) return false;
     const needless = effect == .mend and
         (mending(scene) or scene.vitals.health >= scene.skilltree.max_health);

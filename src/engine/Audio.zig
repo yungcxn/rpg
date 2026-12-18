@@ -1,6 +1,7 @@
 //! sound out through alsa loaded at run time, or into a file: a mix thread fed lock free
 
 const std = @import("std");
+const builtin = @import("builtin");
 const AudioMixer = @import("engine:audio/Mixer.zig");
 const audio_maker_call = @import("engine:audio/maker/call.zig");
 const perf = @import("engine:perf.zig");
@@ -287,18 +288,30 @@ fn sink_write(s: *const Sink, frames: *u64, buf: []const i16) bool {
 //   dependency: the user's call if it needs libdbus), SCHED_FIFO with RESET_ON_FORK, and fall back
 //   silently to normal
 //   gain: no xruns while the user builds; unproven until the counter shows xruns
+// the echo and its damp low pass decay into denormals after the last sound: 13x slower blocks
+// unless the thread flushes them (mxcsr ftz | daz; each zig backend takes its own operand form)
+fn flush_denormals() void {
+    if (builtin.cpu.arch != .x86_64) return;
+    var csr: u32 = mxcsr_default | mxcsr_ftz | mxcsr_daz;
+    if (builtin.zig_backend == .stage2_llvm) {
+        asm volatile ("ldmxcsr (%[csr])"
+            :
+            : [csr] "r" (&csr),
+            : .{ .memory = true });
+    } else {
+        asm volatile ("ldmxcsr %[csr]"
+            :
+            : [csr] "m" (csr),
+            : .{ .memory = true });
+    }
+}
+
+const mxcsr_default = 0x1f80;
+const mxcsr_ftz = 0x8000;
+const mxcsr_daz = 0x40;
+
 fn run(self: *Audio) void {
-    // FIXME perf: the mix thread never sets mxcsr ftz|daz (no mxcsr anywhere in src): the echo
-    //   (feedback 0.35, Mixer.zig) and its damp low pass decay into denormals ~8 s after the last
-    //   sound in a quiet scene; measured (probe/audio bench): a tail block 31 us against 2.3 us
-    //   (13x), max 41 us against 7.7 us flushed; debug 57 against 14 us
-    //   fix: first thing in run: stmxcsr, or in 0x8040 (ftz | daz), ldmxcsr (x86_64 inline asm with
-    //   a memory operand that also builds in debug); comptime only on x86_64; output identical
-    //   (anything under 0.5 rounds to 0 in i16); the headless golden runner mixes on its own
-    //   thread: set it there too (one shared helper in engine/audio, rules.txt: float feedback
-    //   paths run flush to zero)
-    //   gain: removes the 13x tail blocks; a sound_tail perf scene (agent/tool/perf.zig scenes
-    //   FIXME) shows it as the worst block
+    flush_denormals();
     defer self.mixing.store(false, .release);
     var buf: [audio_synth.block_frames * AudioMixer.channels]i16 = undefined;
     var sink_frames: u64 = 0;

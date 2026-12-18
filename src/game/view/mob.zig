@@ -75,7 +75,7 @@ fn top_of(
     tiles_h: usize,
 ) f32 {
     @setEvalBranchQuota(100_000);
-    const size: usize = @intFromFloat(entity_mob_kind.table.get(kind).size);
+    const size: usize = @intFromFloat(entity_mob_kind.table.getPtrConst(kind).size);
     var top: usize = tiles_h * engine_shader_layout.tile_px;
     for (frames) |frame| {
         const cell: engine_shader_layout.Cell = @bitCast(frame);

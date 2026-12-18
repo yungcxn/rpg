@@ -65,7 +65,7 @@ pub const Events = struct {
 //   fix: getPtrConst at each
 //   gain: ~7 us a debug tree frame, ~2-4 us with 32 shots, ~0.5 us a field frame
 pub fn spot_of(node: skilltree_node.Id) [2]f32 {
-    const spot = skilltree_spot.spots.get(node);
+    const spot = skilltree_spot.spots.getPtrConst(node);
     return .{ @floatFromInt(spot.x), @floatFromInt(spot.y) };
 }
 

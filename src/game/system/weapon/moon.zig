@@ -26,7 +26,7 @@ fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
-        const level_y = scene.player.feet_middle()[1] - EntityShots.specs.get(.moon).up;
+        const level_y = scene.player.feet_middle()[1] - EntityShots.specs.getPtrConst(.moon).up;
         const from: @Vector(2, f32) = .{
             reach[0] + reach[2] / 2,
             if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
@@ -41,7 +41,7 @@ fn leave_mist(scene: Scene, reach: [4]f32) void {
 
     const kind: EntityShots.Kind =
         if (scene.skilltree.blade_gain(.moon) == 0) .mist_thin else .mist;
-    const up = EntityShots.specs.get(kind).up;
+    const up = EntityShots.specs.getPtrConst(kind).up;
     const at = @Vector(2, f32){
         reach[0] + reach[2] / 2 + dir[0] * mist_out,
         reach[1] + reach[3] / 2 - up + dir[1] * mist_out,
@@ -66,7 +66,7 @@ fn shed_wakes(scene: Scene) void {
     for (0..before) |i| {
         if (shots.kind[i] != .moon or shots.age[i] % wake_every != 0) continue;
         const dir = shots.dir[i];
-        const half_wake: @Vector(2, f32) = @splat(EntityShots.specs.get(.wake).along / 2);
+        const half_wake: @Vector(2, f32) = @splat(EntityShots.specs.getPtrConst(.wake).along / 2);
         const at = shots.pos[i] - dir * half_wake;
         const struck = shots.struck[i];
         shots.spawn(.wake, .player, at, dir, 0);

@@ -28,7 +28,7 @@ const mist_sink = 4;
 pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
     const shots = &game.shots;
     for (0..shots.n) |i| {
-        if (EntityShots.specs.get(shots.kind[i]).cloud) {
+        if (EntityShots.specs.getPtrConst(shots.kind[i]).cloud) {
             add_cloud(sorted, shots, i);
             continue;
         }
@@ -45,7 +45,7 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
             continue;
         }
         const frames = shot_frames.get(shots.kind[i]);
-        const spec = EntityShots.specs.get(shots.kind[i]);
+        const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
         const age = shots.age[i];
         const life = spec.speeds.len;
         const arc: f32 = arc: {
@@ -79,7 +79,7 @@ fn add_headed(
     const at = shots.pos[i];
     const half = engine_shader_layout.tile_px / 2;
     const sprite = engine_sheet_cell.sprite(at[0] - half, at[1] - half, @bitCast(cell), 1, 1);
-    sorted.add_keyed(sprite, at[1] + EntityShots.specs.get(shots.kind[i]).up);
+    sorted.add_keyed(sprite, at[1] + EntityShots.specs.getPtrConst(shots.kind[i]).up);
 }
 
 const heading_degrees = 22.5;
@@ -106,7 +106,7 @@ const headed = std.EnumArray(EntityShots.Kind, ?EngineSheetStrip).init(.{
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
-    const up = EntityShots.specs.get(.moon).up;
+    const up = EntityShots.specs.getPtrConst(.moon).up;
     const dir = shots.dir[i];
     const at = shots.pos[i];
     const level = @abs(dir[0]) >= @abs(dir[1]);
@@ -146,7 +146,7 @@ fn add_thrown(
     glowy: *const SystemWeaponGlowy,
     skilltree: *const Skilltree,
 ) void {
-    const spec = EntityShots.specs.get(.glowy);
+    const spec = EntityShots.specs.getPtrConst(.glowy);
     const turn_px = SystemWeaponGlowy.turn_px / @as(f32, thrown_turns);
     const turn = @as(u32, @intFromFloat(glowy.flown / turn_px)) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
@@ -176,7 +176,7 @@ const thrown_middle = 24;
 // the moon sword's mist: puffs spread across the cloud, sinking a little; they go from snow to
 // sky to a dithered blue with a purple underside, the outer ones fading out first
 fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
-    const spec = EntityShots.specs.get(shots.kind[i]);
+    const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
     const box = shots.box(i);
     const wide = box[2] >= box[3];

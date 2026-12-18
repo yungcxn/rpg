@@ -6,6 +6,7 @@ const art_prop = @import("../../art/prop.zig");
 const EngineRng = @import("engine:Rng.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const max_leaves = 36;
 const spread = 4096;
@@ -25,12 +26,17 @@ pub fn leaves(
 ) usize {
     const count = @min(out.len, @as(usize, @intFromFloat(@round(windy * max_leaves))));
     const span = [2]f32{ view[0] + 2 * margin, view[1] + 2 * margin };
+    const per_span = [2]f32{ 1 / span[0], 1 / span[1] };
+    const drift = [2]f32{
+        @mod(-time * drift_px, span[0]),
+        @mod(time * drift_px / fall_ratio, span[1]),
+    };
     for (out[0..count], 0..) |*sprite, i| {
         const phase: f32 = @floatFromInt(i);
         const start_x: f32 = @floatFromInt(EngineRng.mix(@intCast(i), 3) % spread);
         const start_y: f32 = @floatFromInt(EngineRng.mix(@intCast(i), 4) % spread);
-        const x = @mod(start_x - time * drift_px, span[0]);
-        const fall = @mod(start_y + time * drift_px / fall_ratio, span[1]);
+        const x = engine_vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
+        const fall = engine_vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
         const y = fall + @sin(time * bob_rate + phase) * bob_px;
         const tumble = @as(usize, @intFromFloat(time)) / tumble_ticks;
         const turn = (tumble + i) % art_prop.weather.leaf_frames;

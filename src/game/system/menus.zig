@@ -114,8 +114,8 @@ pub fn step(context: Context, actions: input_control.Actions) bool {
     ) or context.windows.open(.cards);
     const untouched = !toggle and !skilltree and !binder and !shown;
     if (untouched) return false;
-    context.sounds.* = .empty;
-    context.calls.* = .{};
+    context.sounds.len = 0;
+    context.calls.len = 0;
     if (context.windows.open(.skilltree)) {
         step_skilltree(context, actions, toggle or skilltree);
     } else if (context.windows.open(.cards)) {
@@ -210,7 +210,7 @@ fn arrows_moved(prev: input_control.Actions, actions: input_control.Actions) [2]
 pub fn eat(context: Context, slot: u8) void {
     if (slot >= context.inventory.len) return;
     const id = context.inventory.bag_item[slot];
-    const info = item_catalog.table.get(id);
+    const info = item_catalog.table.getPtrConst(id);
     const full = context.vitals.health >= context.skilltree.max_health;
     const refused = info.heals == 0 or full or !context.inventory.take(id);
     if (refused) return;

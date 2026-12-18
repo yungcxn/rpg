@@ -20,6 +20,7 @@ const ItemUses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_daylight = @import("engine:daylight.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const SystemWeaponGlowy = @import("../../system/weapon/Glowy.zig");
 const overworld_baked = @import("../../overworld/baked.zig");
@@ -87,31 +88,14 @@ const List = struct {
     out: []engine_shader_layout.Light,
     n: usize = 0,
 
-    // FIXME perf: by day world_lighting.by_night gives color 0, yet lantern, lamps, windows, the
-    //   fire circle, glowy, flares, sunflowers and form eyes still enter the list; the renderer
-    //   packs them and the light shader runs falloff, normal and the 12 fetch march for every pixel
-    //   in the radius to add 0 (no luma test there); mob.eye_light and tripod.lights already skip
-    //   color 0
-    //   fix: `if (light.color == 0) return;` first here; daytime golden captures change (the light
-    //   list is in the capture, pixels do not): re-bless the captures only; the test asserting 4
-    //   lights at hour 8 moves to a night hour
-    //   gain: guess 0.02-0.05 ms of the 0.15 ms gpu by day near lamps, windows and sunflowers; the
-    //   light pass stamp at field noon
+    // a light out by day adds nothing: the shader would march its radius for 0
     fn add(list: *List, light: engine_shader_layout.Light) void {
-        if (list.n == list.out.len) return;
+        if (light.color == 0 or list.n == list.out.len) return;
         list.out[list.n] = light;
         list.n += 1;
     }
 };
 
-// FIXME perf: world_lighting.by_night(color, game.hour()) (121 instructions, not inlined, 16 call
-//   sites) runs once per light and recomputes hour() (a u32 mod and divide) and the whole sun each
-//   time, with a fmodf call in daylight.at (hour_of already returns [0, 24), so the @mod does
-//   nothing)
-//   fix: `const sun = world_lighting.sun(game.hour())` once here and
-//   engine_daylight.by_night(color, sun) per light; daylight.at and sun_shadow assert hour < 24
-//   instead of the @mod
-//   gain: 20-40 lights x ~160 instructions: 0.3-0.6 us a night frame
 pub fn lights(
     out: []engine_shader_layout.Light,
     game: *const Game,
@@ -120,6 +104,8 @@ pub fn lights(
     view: [2]f32,
 ) []engine_shader_layout.Light {
     var lit: List = .{ .out = out };
+    const hour = game.hour();
+    const sun = world_lighting.sun(hour);
     const figure = player_look.sprite_at(&game.player, look.draw_t);
     const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (lantern) |held| {
@@ -135,7 +121,7 @@ pub fn lights(
             ground[1] - (held_sprite.y + system_world_lantern.flame_at[1])
         else
             engine_shader_layout.tile_px;
-        const color = world_lighting.by_night(held.color, game.hour());
+        const color = engine_daylight.by_night(held.color, sun);
         lit.add(.{
             .x = ground[0],
             .y = ground[1],
@@ -151,7 +137,7 @@ pub fn lights(
             .x = lamp[0],
             .y = lamp[1],
             .radius = night.lamp_light_radius,
-            .color = world_lighting.by_night(night.lamp_color, game.hour()),
+            .color = engine_daylight.by_night(night.lamp_color, sun),
             .height = overworld_baked.lamp_height,
         });
     }
@@ -166,7 +152,7 @@ pub fn lights(
             .x = x,
             .y = y,
             .radius = radius,
-            .color = world_lighting.by_night(night.window_color, game.hour()),
+            .color = engine_daylight.by_night(night.window_color, sun),
             .height = @floatFromInt(window.light[2]),
         });
     };
@@ -182,7 +168,7 @@ pub fn lights(
     // the ring burns on: its glow fades in daylight as a lamp's does (at noon it dithered dots)
     if (game.runs.fire.on) {
         const feet = game.player.feet_middle();
-        const color = world_lighting.by_night(fire_color, game.hour());
+        const color = engine_daylight.by_night(fire_color, sun);
         lit.add(.{ .x = feet[0], .y = feet[1], .radius = circle_light_radius, .color = color });
     }
     if (game.runs.thunder.flash_left > 0) {
@@ -195,7 +181,7 @@ pub fn lights(
     }
     for (game.runs.thunder.zaps.arcs.items) |arc| if (fight_zap.light(arc)) |light| lit.add(light);
     inline for (comptime std.enums.values(fight_form.Id)) |form_id| {
-        if (form.light(form_id, &game.player, game.hour(), figure)) |light| lit.add(light);
+        if (form.light(form_id, &game.player, hour, figure)) |light| lit.add(light);
     }
 
     const flying = SystemWeaponGlowy.thrown(&game.shots);
@@ -207,13 +193,13 @@ pub fn lights(
         };
         const at = if (flying) |shot| [2]f32{
             game.shots.pos[shot][0],
-            game.shots.pos[shot][1] + EntityShots.specs.get(.glowy).up,
+            game.shots.pos[shot][1] + EntityShots.specs.getPtrConst(.glowy).up,
         } else held;
         lit.add(.{
             .x = at[0],
             .y = at[1],
             .radius = glowy_light_radius,
-            .color = world_lighting.by_night(glowy_color, game.hour()),
+            .color = engine_daylight.by_night(glowy_color, sun),
             .height = engine_shader_layout.tile_px,
         });
     }
@@ -229,7 +215,7 @@ pub fn lights(
             .x = flare.at[0],
             .y = flare.at[1],
             .radius = radius * flicker,
-            .color = world_lighting.by_night(ItemUses.flare_light.color, game.hour()),
+            .color = engine_daylight.by_night(ItemUses.flare_light.color, sun),
             .height = ItemUses.flare_height,
         });
     }
@@ -237,7 +223,7 @@ pub fn lights(
     for (0..game.shots.n) |i| {
         const kind = game.shots.kind[i];
         if (shot_lights.get(kind).radius == 0) continue;
-        const lift = EntityShots.specs.get(kind).up;
+        const lift = EntityShots.specs.getPtrConst(kind).up;
         const pos = game.shots.pos[i];
         lit.add(.{
             .x = pos[0],
@@ -267,17 +253,13 @@ pub fn lights(
         const mob_table = &game.mobs;
         const awake = !game.statuses.is_stunned(.mob(i));
         if (mob_table.row(i).beam != null and awake) {
-            lit.n += mob_tripod.lights(lit.out[lit.n..], mob_table, i, game.hour());
+            lit.n += mob_tripod.lights(lit.out[lit.n..], mob_table, i, hour);
         }
-        lit.add(mob.eye_light(&game.mobs, &game.statuses, game.hour(), i) orelse continue);
+        lit.add(mob.eye_light(&game.mobs, &game.statuses, hour, i) orelse continue);
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;
-    // FIXME perf: night.fireflies runs twice a night frame (here for lights, view/scene.zig for
-    //   sprites): 48 sinf a frame
-    //   fix: compute once in Session.draw and pass it to both
-    //   gain: 0.3-0.5 us at night
-    for (night.fireflies(game.hour(), game.tick, look, &flies)) |fly| {
+    for (night.fireflies(hour, game.tick, look, &flies)) |fly| {
         lit.add(.{
             .x = fly[0] + night.firefly_glow_dy,
             .y = fly[1] + night.firefly_glow_dy + night.firefly_height,
@@ -287,10 +269,8 @@ pub fn lights(
         });
     }
 
-    // FIXME perf: a third full walk of the 1037 props every frame to find the 12 sunflowers (0.12
-    //   us release, 1.4 debug)
-    //   fix: bake a sunflowers list like trees (overworld/bake.zig)
-    for (overworld.baked.props) |prop| {
+    const sunflower_color = engine_daylight.by_night(world_lighting.sunflower_glow.color, sun);
+    if (sunflower_color != 0) for (overworld.baked.props) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
         if (!sunflower or !engine_cull.visible(prop, cam, view)) continue;
         lit.add(.{
@@ -298,9 +278,9 @@ pub fn lights(
             .y = engine_cull.bottom(prop) - foot_row,
             .height = sunflower_head_height,
             .radius = world_lighting.sunflower_glow.radius,
-            .color = world_lighting.by_night(world_lighting.sunflower_glow.color, game.hour()),
+            .color = sunflower_color,
         });
-    }
+    };
 
     return lit.out[0..lit.n];
 }
@@ -330,6 +310,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
+    game.day_tick = 21 * world_lighting.ticks_per_hour;
     var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
@@ -353,7 +334,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
 test "lights: the fire circle glows by night, not at noon (it dithered dots on the ground)" {
     var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
-    var colors: [2]u32 = @splat(0xdead);
+    var colors: [2]u32 = @splat(0);
     for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
         var game = Game.init_plain();
         game.set_hour(hour);

@@ -281,7 +281,7 @@ fn hazard_tile(self: *Builder, x: i32, y: i32) void {
 pub fn mob(self: *Builder, kind: entity_mob.Kind, x: i32, y: i32) void {
     if (self.n_mobs == max_mobs) fail("too many mobs", .{});
     const tiles: usize = @intFromFloat(
-        entity_mob_kind.table.get(kind).size / engine_shader_layout.tile_px,
+        entity_mob_kind.table.getPtrConst(kind).size / engine_shader_layout.tile_px,
     );
     self.require_free_box(x, y, tiles, tiles);
     self.mob_at[self.n_mobs] = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };

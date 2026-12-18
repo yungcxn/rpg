@@ -150,7 +150,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
     while (met.next()) |i| {
         const from = scene.player.feet_middle();
-        const base = honed + fight_class.by_weapon.get(weapon).mob_bonus;
+        const base = honed + fight_class.by_weapon.getPtrConst(weapon).mob_bonus;
         const bitten = bite(runs, hooks, weapon, base, i, from);
         const breaks = fight_hit.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);

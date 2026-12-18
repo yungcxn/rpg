@@ -193,7 +193,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         pub fn emit(self: *Self, kind: Id, at: [2]f32, z: f32, vel: [3]f32) void {
             if (self.n == max) return;
 
-            const spec = specs.get(kind);
+            const spec = specs.getPtrConst(kind);
             const i = self.n;
             self.x[i] = to_pos(at[0]);
             self.y[i] = to_pos(at[1]);
@@ -212,13 +212,8 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         // `n` particles from `at`, `z` up, flying along `dir` (radians, 0 = right, y down)
         // within `spread` either side, `speed` px per tick on the ground and `up` px per tick
         // up, each ± a third; the ground motion is squashed in y like the view
-        // FIXME perf: a sincosf per sprayed particle (+21 tsc a particle: ~0.6 us a 100 particle
-        //   burst on its tick), and spray is inlined at ~169 call sites (169 sincosf sites: code
-        //   size and icache in step_tick)
-        //   fix: noinline (one copy, no output change); the 256 entry sine table for the angle
-        //   changes the sim: only with a golden re-bless
-        //   gain: code size; ~0.5 us on big burst ticks with the table
-        pub fn spray(
+        // noinline: ~169 call sites would each carry its own sincosf loop
+        pub noinline fn spray(
             self: *Self,
             kind: Id,
             at: [2]f32,
@@ -332,34 +327,13 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         // age; the dead leave (the rest keep their order), drops that landed burst into flecks;
         // what touched down this tick
         pub fn step(self: *Self) Touches {
-            // FIXME perf: `.{}` of a struct whose array field defaults to undefined still memsets
-            //   the whole struct in release fast (probe/micro-core/undef: `jmp memset`; `undefined`
-            //   plus `n = 0` stores only n): Touches (962 B) is zeroed every tick and copied out
-            //   again on return (fastMemset 0x3c2, then memcpy 0x3c2 into Game.step_props); the
-            //   same pattern: Game.zig `self.sounds = .empty` and `self.calls = .{}` every tick
-            //   (194 + 52 B), system/menus.zig the same two on menu ticks, engine/audio/Sounds.zig
-            //   iterator `.{ .n = self.len }` zeroing order (192 B) in every Game.hear,
-            //   Sounds.without, system/world/cloud.zig Bodies (FIXME there)
-            //   fix: step(self, touches: *Touches) with touches.n = 0 (the caller owns it, no
-            //   return copy); elsewhere `undefined` plus a len store; record the pattern in
-            //   kb/perf.txt by value
-            //   gain: ~1.9 KB a tick, 50-100 ns release, 2x in debug; the rest a few ns each;
-            //   simpler
-            var touches: Touches = .{};
+            // undefined plus n, never .{}: that memsets the whole 962 B
+            var touches: Touches = undefined;
+            touches.n = 0;
             var keep: u8 = 0;
 
             for (0..self.n) |i| {
-                // FIXME perf: debug copies the whole 45 kind Motion table (1440 B) at the call and
-                //   again inside get: ~2.9 KB per particle per tick (~460 KB a tick at 160); emit's
-                //   specs.get copies the 2880 B Spec table on every emit and again per touch;
-                //   release folds all of it; in release the step loop re-stores 5 fields to the
-                //   stack per particle and reloads them after wind.blow (36-37 stack accesses a
-                //   particle)
-                //   fix: motion.getPtrConst(k) and specs.getPtrConst(k); the wind memo (FIXME
-                //   above) leaves no call inside the loop to spill around
-                //   gain: ~5 us a debug tick at 160 particles (probe/micro-engine/enumget.zig: 5.8
-                //   -> 0.47 us)
-                const moves = motion.get(self.kind[i]);
+                const moves = motion.getPtrConst(self.kind[i]);
                 const airborne = self.z[i] > 0;
 
                 var vx = @as(i32, self.vx[i]) * moves.drag >> share_bits;
@@ -413,7 +387,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
             self.n = keep;
 
             for (touches.slice()) |touch| {
-                const splash_kind = motion.get(touch.kind).splash orelse continue;
+                const splash_kind = motion.getPtrConst(touch.kind).splash orelse continue;
                 const spot = [2]f32{
                     @as(f32, @floatFromInt(touch.x)) / pos_one,
                     @as(f32, @floatFromInt(touch.y)) / pos_one,

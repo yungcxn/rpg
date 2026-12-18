@@ -33,11 +33,7 @@ pub fn draw(
     const wolf = player.form == .wolf;
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;
-    // FIXME perf: every frame walks every 8 px patch of the view (~940 at 320x180), 4 bounds
-    //   checked cell reads each, even with no cloud on the map (the common frame): 1.3 us release,
-    //   ~22 us debug
-    //   fix: Clouds keeps a live cell count (step, add, clear) and draw returns 0 when it is 0
-    //   gain: 1.2 us release, 20 us debug on cloudless frames
+    if (!clouds.live) return 0;
     var y = @floor(cam[1] / patch) * patch;
     while (y < cam[1] + view[1]) : (y += patch) {
         var x = @floor(cam[0] / patch) * patch;

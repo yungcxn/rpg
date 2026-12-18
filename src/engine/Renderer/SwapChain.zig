@@ -270,7 +270,7 @@ fn choose_swap_extent(
 ) c.VkExtent2D {
     if (caps.currentExtent.width != std.math.maxInt(u32)) return caps.currentExtent;
 
-    const framebuffer = platform.framebuffer_size();
+    const framebuffer = platform.query_framebuffer_size();
     return .{
         .width = std.math.clamp(
             framebuffer[0],

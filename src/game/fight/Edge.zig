@@ -11,12 +11,12 @@ streak: u8 = 0,
 honed: bool = false,
 
 pub fn started(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    if (move != next_light(self.*, class.by_weapon.get(weapon))) self.streak = 0;
+    if (move != next_light(self.*, class.by_weapon.getPtrConst(weapon))) self.streak = 0;
 }
 
 // `move` landed its first blow: a hone spends on it, the chain counts it
 pub fn landed(self: *Edge, weapon: combat.Weapon, move: combat.Move) void {
-    const about = class.by_weapon.get(weapon);
+    const about = class.by_weapon.getPtrConst(weapon);
     self.honed = false;
     if (move != next_light(self.*, about)) return;
     self.streak += 1;
@@ -31,10 +31,10 @@ pub fn hurt(self: *Edge) void {
 
 // mob hp the next landed swing adds
 pub fn bonus(self: Edge, weapon: combat.Weapon) u16 {
-    return if (self.honed) class.by_weapon.get(weapon).hone else 0;
+    return if (self.honed) class.by_weapon.getPtrConst(weapon).hone else 0;
 }
 
-fn next_light(self: Edge, about: combat.Class) ?combat.Move {
+fn next_light(self: Edge, about: *const combat.Class) ?combat.Move {
     return if (self.streak < about.lights) combat.lights[self.streak] else null;
 }
 
@@ -51,7 +51,7 @@ test "edge walk: every reachable state per class keeps the hone rules" {
     }
     events[count] = .hurt;
     for (std.enums.values(combat.Weapon)) |weapon| {
-        const about = class.by_weapon.get(weapon);
+        const about = class.by_weapon.getPtrConst(weapon);
         var seen: [32]Edge = undefined;
         seen[0] = .{};
         var len: usize = 1;
@@ -81,7 +81,7 @@ test "edge walk: every reachable state per class keeps the hone rules" {
     }
 }
 
-fn check(about: combat.Class, before: Edge, event: anytype, after: Edge) !void {
+fn check(about: *const combat.Class, before: Edge, event: anytype, after: Edge) !void {
     if (after.streak >= about.lights) return error.StreakPastTheChain;
     const finished = switch (event) {
         .land => |m| m == combat.lights[about.lights - 1] and before.streak + 1 == about.lights,

@@ -9,7 +9,7 @@ const engine_vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
 
 pub fn scared(hush: *const WorldAmbienceHush, at: @Vector(2, f32)) bool {
-    const blast = entity_mob_kind.table.get(.banger).blast.?;
+    const blast = comptime entity_mob_kind.table.get(.banger).blast.?;
     return hush.age < blast.hush_ticks and
         engine_vecmath.near(at, hush.at, blast.hush_px);
 }

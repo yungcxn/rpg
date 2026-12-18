@@ -60,12 +60,8 @@ pub fn Layout(comptime Font: type) type {
             word_x: i32 = 0,
             pen: Pen = .{},
 
-            // FIXME perf: not inlined: a call and a 16 B ?Placed through memory per char (lettering
-            //   text_at and extent)
-            //   fix: `inline fn` (2-3 callers)
-            //   gain: text_at 3.0-3.4 -> 2.3 ns a char (probe/micro-view/ui/tb_inl): ~0.3 us a menu
-            //   frame
-            pub fn next(self: *Walk) ?Placed {
+            // inline: the ?Placed stays in registers, ~30 % a char in menus
+            pub inline fn next(self: *Walk) ?Placed {
                 if (self.i == self.chars.len) return null;
                 const ch = self.chars[self.i];
                 self.i += 1;

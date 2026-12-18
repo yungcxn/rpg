@@ -54,7 +54,7 @@ pub fn shown_dir(player: *const Player) EngineSheetStrip.Dir {
 }
 
 fn attack_body(player: *const Player) EngineSheetStrip.Strips {
-    const own = player.shape().cells(player.scariness).bodies.get(player.spec().motion);
+    const own = player.shape().cells(player.scariness).bodies.getPtrConst(player.spec().motion).*;
     return own orelse pose(player).body;
 }
 
@@ -93,7 +93,7 @@ pub fn off_blade(player: *const Player) ?art_player.sword.Source {
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
 pub fn draws_own_blade(player: *const Player) bool {
-    return fight_class.by_weapon.get(player.fighter()).kind == .blade;
+    return fight_class.by_weapon.getPtrConst(player.fighter()).kind == .blade;
 }
 
 // the move's own crescent, when its class has one drawn

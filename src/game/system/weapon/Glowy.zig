@@ -75,7 +75,7 @@ pub fn thrown(shots: *const EntityShots) ?usize {
 /// in the air, as the shot's middle
 pub fn hand(player: *const Player) @Vector(2, f32) {
     const feet = player.feet_middle();
-    return .{ feet[0], feet[1] - EntityShots.specs.get(.glowy).up };
+    return .{ feet[0], feet[1] - EntityShots.specs.getPtrConst(.glowy).up };
 }
 
 /// the charged heavy throws the blade; it strikes nothing itself
@@ -135,7 +135,8 @@ pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
     }
     const to = hand(scene.player) - shots.pos[i];
     const left = std.math.hypot(to[0], to[1]);
-    const next_speed = EntityShots.speed_at(EntityShots.specs.get(.glowy), shots.age[i] +| 1);
+    const glowy = EntityShots.specs.getPtrConst(.glowy);
+    const next_speed = EntityShots.speed_at(glowy, shots.age[i] +| 1);
     if (left <= next_speed) return self.catch_it(scene, i);
 
     const home = to / @as(@Vector(2, f32), @splat(left));
@@ -198,7 +199,7 @@ fn shed(scene: Scene, box: [4]f32) void {
 
 fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const shots = scene.shots;
-    const spec = EntityShots.specs.get(.glowy);
+    const spec = EntityShots.specs.getPtrConst(.glowy);
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
     if (resting and shots.struck[i].count() > 0) return;
     if (scene.skilltree.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
@@ -259,7 +260,7 @@ fn near_hand(scene: Scene, i: usize) bool {
     var age = shots.age[i];
     for (0..cut_window) |_| {
         age +|= 1;
-        left -= EntityShots.speed_at(EntityShots.specs.get(.glowy), age);
+        left -= EntityShots.speed_at(EntityShots.specs.getPtrConst(.glowy), age);
         if (left <= 0) return true;
     }
     return false;

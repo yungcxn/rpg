@@ -328,8 +328,9 @@ pub fn hear(self: *const Game, sink: anytype) void {
 fn step_tick(self: *Game, actions: input_control.Actions) void {
     defer system_lap.lap(.world);
     defer system_menus.ui(self.menu_context());
-    self.sounds = .empty;
-    self.calls = .{};
+    // a len store, not .empty: that would zero every entry each tick
+    self.sounds.len = 0;
+    self.calls.len = 0;
     if (system_menus.step(self.menu_context(), actions)) return;
     self.juice.impact -|= 1;
     if (self.juice.hit_stop > 0) {
@@ -340,12 +341,8 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
         return;
     }
     if (system_card_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
-    // FIXME perf: no lap runs before step_props: the first lap reached is lap(.particles) below, so
-    //   the particles part also holds input sampling, menus.step, juice and hit stop, the rewind
-    //   check, ring, hush, dummy, onlooker, numbers and combo
-    //   fix: `system_lap.lap(.world)` just before step_props (agent/tool/perf.zig parses no new
-    //   name); or a part of its own (`input`) if the fix session splits parts anyway
-    //   gain: true per part numbers
+    // input, menus and the rewind check count as world, not as the particles lapped next
+    system_lap.lap(.world);
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
@@ -413,7 +410,7 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
             input = .{};
         } else if (system_world_interact.pickup_in_reach(&self.player, &self.progress)) |pickup| {
             const id = overworld.baked.pickup_item[pickup];
-            const about = item_catalog.table.get(id);
+            const about = item_catalog.table.getPtrConst(id);
             if (self.inventory.add(id, 1)) {
                 self.progress.taken.set(pickup);
                 self.sounds.insert(.pickup);
@@ -553,9 +550,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const swing = own orelse system_fight_hit.swing_of(self.player.fighter(), spec.motion);
         const again = striding == move;
         if (move != .parry and spec.cast == .none and !again) {
-            const strike = kit.strike.get(move);
-            scene.cue(swing, strike, 0);
-            var burn = strike;
+            const strike = kit.strike.getPtrConst(move);
+            scene.cue(swing, strike.*, 0);
+            var burn = strike.*;
             burn.own = null;
             burn.layer = null;
             if (SystemWeaponGlowy.fire(scene, swing)) |flame| scene.cue(flame, burn, 0);
@@ -573,7 +570,8 @@ fn step_weapons(self: *Game) void {
     const scene = self.make_scene();
     const kit = scene.kit();
     const blade = system_weapon.step(scene, &self.runs);
-    const pounce = self.player.spec().motion == .pounce;
+    const swung = blade != null or self.blade_was_out;
+    const pounce = swung and self.player.spec().motion == .pounce;
     if (pounce and blade != null and !self.blade_was_out) {
         if (kit.leap) |leap| scene.cue(.roll, leap, 0);
         const roar = if (self.player.move == .charged) kit.roar else null;

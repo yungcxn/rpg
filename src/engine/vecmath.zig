@@ -135,6 +135,12 @@ pub fn overlaps(a: [4]f32, b: [4]f32) bool {
     return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
 }
 
+/// `v` (0 or more) into [0, span), given 1 / span: one floor where @mod calls fmodf, whose loop
+/// grows with v
+pub fn wrap(v: f32, span: f32, per_span: f32) f32 {
+    return v - @floor(v * per_span) * span;
+}
+
 test "vecmath: the vector forms give the scalar forms' exact floats" {
     const a: @Vector(2, f32) = .{ 3.25, -7.5 };
     const b: @Vector(2, f32) = .{ -1.125, 2.75 };
@@ -152,4 +158,14 @@ test "vecmath: the vector forms give the scalar forms' exact floats" {
 test "turn takes the short way" {
     try std.testing.expectEqual(@as(f32, 20), turn(170, -170));
     try std.testing.expectEqual(@as(f32, -90), turn(0, -90));
+}
+
+test "wrap: within [0, span), equal to @mod up to rounding" {
+    const span: f32 = 352;
+    var v: f32 = 0;
+    while (v < 5000) : (v += 0.37) {
+        const wrapped = wrap(v, span, 1 / span);
+        try std.testing.expect(wrapped > -1e-3 and wrapped < span);
+        try std.testing.expectApproxEqAbs(@mod(v, span), wrapped, 1e-3);
+    }
 }
