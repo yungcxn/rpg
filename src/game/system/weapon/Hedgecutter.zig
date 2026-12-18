@@ -136,7 +136,7 @@ fn rise_clear(scene: Scene, wall: *Wall) void {
         wall.up.set(k);
         wall.rose[k] = wall.age;
         scene.parts.burst(.clod, .{ box[0] + half_tile, box[1] + 15 }, 1, rise_clods, 1.2, 1.3);
-        scene.play_at(.hedge_rise, box[0] + half_tile);
+        scene.play_at(.hedge_rise, engine_fixed.from_float(box[0] + half_tile));
     }
 }
 
@@ -148,18 +148,19 @@ fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
         found = true;
         if (wall.snagged.isSet(i)) continue;
         wall.snagged.set(i);
-        snag(scene, i, .{ box[0] + box[2] / 2, box[1] + box[3] / 2 });
+        snag(scene, i, engine_fixed.from_floats(engine_vecmath.middle(box)));
     }
     return found;
 }
 
-fn snag(scene: Scene, i: usize, from: @Vector(2, f32)) void {
-    const middle = scene.mobs.middle_px(i);
-    const foot = scene.mobs.foot_y(i);
-    scene.parts.burst(.leaf_rust, .{ middle[0], foot }, foot - middle[1], snag_bits, 1.1, 1.2);
+fn snag(scene: Scene, i: usize, from: engine_fixed.Vec) void {
+    const middle = scene.mobs.middle(i);
+    const shown = engine_fixed.to_float(middle);
+    const foot = engine_fixed.float_of(scene.mobs.foot_y(i));
+    scene.parts.burst(.leaf_rust, .{ shown[0], foot }, foot - shown[1], snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
     if (fight_hit.drain(scene, i, thorn_hp, .blow)) return;
-    _ = scene.mobs.stagger(i, engine_fixed.from_floats(from));
+    _ = scene.mobs.stagger(i, from);
 }
 
 // the risen brambles shed dry bits and crackle, heard at the first
@@ -171,7 +172,7 @@ fn wither(scene: Scene, wall: *const Wall) void {
         scene.parts.burst(.leaf_rust, foot, 8, wither_bits, 0.5, 0.4);
     }
     const first = wall.up.findFirstSet() orelse return;
-    scene.play_at(.hedge_wither, tile_box(wall.at[first])[0] + half_tile);
+    scene.play_at(.hedge_wither, engine_fixed.from_float(tile_box(wall.at[first])[0] + half_tile));
 }
 
 /// the cell bramble `k` shows at its age; the middle one is mirrored

@@ -1,5 +1,6 @@
 //! A Billion Volt's marks: a crackling ring where a strike is called and while the heavy is held
 
+const engine_fixed = @import("engine:fixed.zig");
 // a called strike's ring closes in from wider as its beat runs out; the held heavy's ring
 // pulses on the mark, growing with the charge
 const std = @import("std");
@@ -28,16 +29,17 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
         if (strike.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes
-        const radius = SystemWeaponThunder.radius(seen.weather, strike.charge);
+        const wide = SystemWeaponThunder.radius(seen.weather, strike.charge);
+        const radius = engine_fixed.float_of(wide);
         const closing = @as(f32, @floatFromInt(strike.left)) / SystemWeaponThunder.delay;
         const beat: u32 = if (strike.left > SystemWeaponThunder.delay / 2) flicker_ticks else 1;
         const shrunk = radius * (tight_share + (1 - tight_share) * closing);
-        ring(sorted, strike.at, shrunk, lit_at(seen.tick, beat));
+        ring(sorted, engine_fixed.to_float(strike.at), shrunk, lit_at(seen.tick, beat));
     }
     if (thunder.marker(seen.player, seen.weather)) |mark| ring(
         sorted,
-        mark.at,
-        mark.radius,
+        engine_fixed.to_float(mark.at),
+        engine_fixed.float_of(mark.radius),
         lit_at(seen.tick, flicker_ticks),
     );
 }
@@ -101,5 +103,6 @@ test "a ring keeps its dots about a gap apart at every width, the widest within 
     try std.testing.expect(wide > dots_least);
     var storm = Game.init();
     storm.weather_forced = .{ .kind = .storm, .strength = 1 };
-    try std.testing.expect(dots_of(SystemWeaponThunder.radius(storm.weather(), 1)) < dots_most);
+    const widest = engine_fixed.float_of(SystemWeaponThunder.radius(storm.weather(), 1));
+    try std.testing.expect(dots_of(widest) < dots_most);
 }

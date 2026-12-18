@@ -1,5 +1,6 @@
 //! the kite and its reel: the reel crawling, winding, hauled or stalled; the kite in its gust
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const fx_particle = @import("../../fx/particle.zig");
 const timing = @import("../timing.zig");
@@ -58,7 +59,7 @@ pub fn add_flight(sorted: *EngineSorted, mobs: *const EntityMobs, tick: u32, i: 
     const reel = mobs.reels[i];
     if (!mobs.alive(i) or reel.hold == .tangled) return;
     const phase, const progress = EntityMobReel.phase_of(mobs, i);
-    const from = mobs.middle_px(i);
+    const from = engine_fixed.to_float(mobs.middle(i));
     const flight = reel.flight(
         from,
         EntityMobReel.wire_angle(EntityMobReel.face_angle(mobs, i), phase, progress),

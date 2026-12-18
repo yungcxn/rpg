@@ -28,7 +28,7 @@ const bang_rays = 5;
 pub fn step(scene: Scene) void {
     const clouds = scene.clouds;
     const cover = &overworld.baked.cover;
-    const player_at = scene.player.feet_middle();
+    const player_at = engine_fixed.to_float(scene.player.feet_middle());
     const beat = scene.tick % engine_shader_wind.wind_ticks == 0;
     // Clouds.step reads the bodies on the beat only: no 768 B fill the other 5 ticks
     var bodies: WorldClouds.Bodies = undefined;
@@ -38,7 +38,7 @@ pub fn step(scene: Scene) void {
         const mobs = scene.mobs;
         for (0..mobs.n) |i| {
             if (!mobs.alive(i)) continue;
-            const feet = mobs.feet_px(i);
+            const feet = engine_fixed.to_float(mobs.feet(i));
             if (WorldClouds.tile_at(feet)) |tile| bodies.set(tile);
             if (mobs.row(i).senses.nose) clouds.add(cover, .musk, feet, breath);
         }
@@ -63,7 +63,7 @@ fn misting(scene: Scene) bool {
 // downwind, short upwind
 pub fn mist_carry(scene: Scene) i32 {
     if (scene.player.form != .vampire) return 0;
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     const blown = engine_particle.wind_speed_at(scene.tick, feet, scene.weather.gusts());
     const most = @divTrunc(scene.player.shape().dash, 2);
     return std.math.clamp(engine_fixed.from_float(blown * mist_ride), -most, most);
@@ -73,12 +73,12 @@ pub fn mist_carry(scene: Scene) i32 {
 // chaff first scatters it
 fn feel(scene: Scene) void {
     const mobs = scene.mobs;
-    mobs.target_air = scene.clouds.air(scene.player.feet_middle());
+    mobs.target_air = scene.clouds.air(engine_fixed.to_float(scene.player.feet_middle()));
     for (0..mobs.n) |i| {
         const was = mobs.chaffed(i);
-        mobs.air[i] = scene.clouds.air(mobs.feet_px(i));
+        mobs.air[i] = scene.clouds.air(engine_fixed.to_float(mobs.feet(i)));
         const scattered = !was and mobs.chaffed(i) and mobs.state[i] == .count;
-        if (scattered) scene.play_at(.lock_scatter, mobs.feet_px(i)[0]);
+        if (scattered) scene.play_at(.lock_scatter, mobs.feet(i)[0]);
     }
 }
 
@@ -98,14 +98,14 @@ pub fn cut(scene: Scene, box: [4]f32) void {
             cut_any = true;
         }
     }
-    if (cut_any) scene.play_at(.chaff_whisk, box[0] + box[2] / 2);
+    if (cut_any) scene.play_at(.chaff_whisk, engine_fixed.from_float(box[0] + box[2] / 2));
 }
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
 pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const rule = mobs.row(i).blast.?;
-    const middle = mobs.middle_px(i);
+    const middle = engine_fixed.to_float(mobs.middle(i));
     const tile: f32 = engine_shader_layout.tile_px;
     const depth = engine_fixed.float_of(rule.depth);
     var y = @floor((middle[1] - depth) / tile) * tile;

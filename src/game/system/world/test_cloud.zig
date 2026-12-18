@@ -39,11 +39,12 @@ test "every body breathes: scent under the player, musk under a nose, none under
     var game = Game.init_plain();
     game.weather_forced = .{};
     for (0..engine_shader_wind.wind_ticks * 4) |_| game.step(.empty);
-    try t.expect(game.clouds.density_at(.scent, game.player.feet_middle()) > 0);
+    const feet = engine_fixed.to_float(game.player.feet_middle());
+    try t.expect(game.clouds.density_at(.scent, feet) > 0);
     var nosed: usize = 0;
     for (0..game.mobs.n) |i| {
         const nose = game.mobs.row(i).senses.nose;
-        const musk = game.clouds.density_at(.musk, game.mobs.feet_px(i));
+        const musk = game.clouds.density_at(.musk, engine_fixed.to_float(game.mobs.feet(i)));
         if (nose) nosed += @intFromBool(musk > 0) else try t.expectEqual(@as(u4, 0), musk);
     }
     try t.expect(nosed > 0);
@@ -59,16 +60,18 @@ fn mist_step(dir: input_control.Action, start: u32) Step {
     game.player.form = .vampire;
     game.tick = start;
     game.player.place(engine_fixed.from_floats(open_spot()));
-    const was = game.player.feet_middle();
+    const was = engine_fixed.to_float(game.player.feet_middle());
     var acts = test_util.press(.roll);
     acts.insert(dir);
     game.step(acts);
     var mist: u4 = 0;
     while (game.player.mode == .roll) {
-        mist = @max(mist, game.clouds.density_at(.mist, game.player.feet_middle()));
+        const feet = engine_fixed.to_float(game.player.feet_middle());
+        mist = @max(mist, game.clouds.density_at(.mist, feet));
         game.step(test_util.press(dir));
     }
-    return .{ .reach = @abs(game.player.feet_middle()[0] - was[0]), .mist = mist };
+    const feet = engine_fixed.to_float(game.player.feet_middle());
+    return .{ .reach = @abs(feet[0] - was[0]), .mist = mist };
 }
 
 // the middle of a run of 16 open tiles in a row
@@ -103,7 +106,7 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const i = for (0..game.mobs.n) |k| {
         if (game.mobs.kind[k] == .banger) break k;
     } else return error.NoBanger;
-    const middle = game.mobs.middle_px(i);
+    const middle = engine_fixed.to_float(game.mobs.middle(i));
     const cone = engine_fixed.to_float(game.mobs.blasters.cone(i));
     const inside = @Vector(2, f32){ middle[0] + cone[0] * 32, middle[1] + cone[1] * 32 };
     cloud.puff(&game.clouds, .smoke, inside, WorldClouds.most);

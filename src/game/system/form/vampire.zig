@@ -1,5 +1,6 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, shake
 
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
@@ -64,7 +65,7 @@ pub fn step(scene: Scene, _: bool) void {
     const now = tick(scene.player);
     for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) scene.sounds.insert(cue.sfx);
 
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     const shown = frame(scene.player);
     const pool = @Vector(2, f32){
         feet[0],

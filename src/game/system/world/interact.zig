@@ -1,4 +1,5 @@
 //! what is in the player's reach: interactables, pickups and their use
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 const EntityProgress = @import("../../entity/Progress.zig");
@@ -14,7 +15,7 @@ const well_reach_px = 40;
 
 pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
     const dir = player.dir.ahead();
-    const mid = player.feet_middle();
+    const mid = engine_fixed.to_float(player.feet_middle());
     return .{ mid, .{ mid[0] + dir[0] * talk_reach_px, mid[1] + dir[1] * talk_reach_px } };
 }
 
@@ -99,7 +100,7 @@ pub fn use_interactable(scene: Scene, talk: *?UiDialogueTalk, i: usize) void {
 
 /// a well within reach of the feet: the binder lets cards be changed there
 pub fn near_well(player: *const Player) bool {
-    const feet = player.feet_middle();
+    const feet = engine_fixed.to_float(player.feet_middle());
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |pos, kind| {
         if (kind != .well) continue;
         const box = entity_interactable.foot(kind, pos);

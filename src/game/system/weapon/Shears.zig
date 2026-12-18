@@ -73,15 +73,15 @@ fn plan(scene: Scene, ticks: u16) Shears {
 
 /// `mob` null: the dummy; a snip's second cut a bit weaker, one in the back (before the blow
 /// turns it round) twice as deep
-pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(2, f32)) Bite {
+pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: engine_fixed.Vec) Bite {
     const first = if (context.scene.swing.second) fight_weapon_shears.second(base) else base;
     const i = mob orelse return .{ .damage = first };
     const back = behind(context.scene, i, from);
     return .{ .damage = if (back) first *| 2 else first, .back = back };
 }
 
-fn behind(scene: Scene, i: usize, from: @Vector(2, f32)) bool {
-    const off = scene.mobs.middle(i) - engine_fixed.from_floats(from);
+fn behind(scene: Scene, i: usize, from: engine_fixed.Vec) bool {
+    const off = scene.mobs.middle(i) - from;
     const away = engine_fixed.unit_or(off, .{ 0, 0 });
     return EntityMobFatigue.face_of(away, scene.mobs.face[i]) == .back;
 }
@@ -95,7 +95,7 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     const i = blow.mob;
     const from = blow.from;
     const back = blow.back;
-    const at = scene.mobs.middle_px(i)[0];
+    const at = scene.mobs.middle(i)[0];
     if (back) scene.play_at(.shears_back, at);
     if (back and scene.skilltree.has_class_art(.shears)) {
         const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
@@ -103,6 +103,6 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     }
     const move = scene.player.move;
     if (move != .heavy and move != .heavy2) return;
-    scene.mobs.grab(i, engine_fixed.from_floats(from), fight_weapon_shears.grip_ticks);
+    scene.mobs.grab(i, from, fight_weapon_shears.grip_ticks);
     scene.play_at(.shears_grip, at);
 }

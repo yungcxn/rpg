@@ -9,7 +9,6 @@ const entity_mob_decoy = @import("../../entity/mob/decoy.zig");
 const recipe = @import("recipe");
 const PlayerCarry = @import("../../player/Carry.zig");
 const item = @import("../../item.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const engine_fixed = @import("engine:fixed.zig");
 
 // subpixels a tick (and a tick for the gravity); a release at the mouth starts low: the steeper
@@ -18,7 +17,9 @@ const throw_speed = engine_fixed.sub(3.2);
 pub const throw_lift = engine_fixed.sub(1.28);
 pub const release_height = engine_fixed.sub(4.0);
 pub const throw_gravity = engine_fixed.sub(0.12);
-const drop_reach = 10;
+const drop_reach = engine_fixed.sub(10);
+// a drop lies at its sprite's corner, its middle this far in
+const drop_middle_px = 8;
 const apple_every_bush = 4;
 const apple_every_pot = 3;
 
@@ -55,7 +56,7 @@ pub fn throw(scene: Scene) void {
     const i = scene.carrying.held.?;
     scene.carrying.held = null;
     scene.carrying.hold = .{ .throw = PlayerCarry.throw_ticks };
-    const from = engine_fixed.from_floats(scene.player.feet_middle());
+    const from = scene.player.feet_middle();
     scene.carrying.shot = .{
         .obj = i,
         .pos = from,
@@ -69,8 +70,8 @@ pub fn throw(scene: Scene) void {
 pub fn collect_drops(scene: Scene) void {
     const mid = scene.player.feet_middle();
     for (&scene.carrying.drops.items) |*drop| if (drop.alive) {
-        const drop_middle = engine_fixed.to_float(drop.pos) + @as(@Vector(2, f32), @splat(8));
-        const picked = engine_vecmath.near(drop_middle, mid, drop_reach) and
+        const drop_middle = drop.pos + engine_fixed.from_px(@splat(drop_middle_px));
+        const picked = engine_fixed.within(drop_middle, mid, drop_reach) and
             scene.inventory.add(drop.item, 1);
         if (picked) {
             drop.alive = false;
@@ -90,9 +91,9 @@ fn step_shot(scene: Scene) void {
         scene.mobs,
         mob,
         shot.pos,
-        engine_fixed.from_floats(from),
+        from,
     ) != null) {
-        scene.play_at(.pigeon_catch, at[0]);
+        scene.play_at(.pigeon_catch, shot.pos[0]);
         scene.carrying.shot = null;
         return;
     };
@@ -101,15 +102,16 @@ fn step_shot(scene: Scene) void {
     scene.parts.burst(.shard, at, 1, 6, 1, 1.2);
     scene.parts.burst(.dust, at, 1, 3, 0.4, 0.2);
     const landed: recipe.Id = if (kind == .rock) .thud else .shatter;
-    scene.play_at(landed, at[0]);
-    const apple_at = at - @as(@Vector(2, f32), @splat(8));
+    scene.play_at(landed, shot.pos[0]);
+    const apple_at = shot.pos - engine_fixed.from_px(@splat(drop_middle_px));
     if (kind == .pot and shot.obj % apple_every_pot == 0) spawn_drop(scene, apple_at, .apple);
     scene.carrying.shot = null;
 }
 
-pub fn spawn_drop(scene: Scene, at: @Vector(2, f32), id: item.Id) void {
+/// an item dropped with its sprite's corner at `at` subpixels
+pub fn spawn_drop(scene: Scene, at: engine_fixed.Vec, id: item.Id) void {
     const slot = scene.carrying.drops.take_free() orelse return;
-    slot.* = .{ .pos = engine_fixed.from_floats(at), .item = id, .alive = true };
+    slot.* = .{ .pos = at, .item = id, .alive = true };
 }
 
 pub fn cut_bush(scene: Scene, i: usize) void {
@@ -117,7 +119,7 @@ pub fn cut_bush(scene: Scene, i: usize) void {
     remove_object(scene, i);
     fx_particle.bush_bits(scene.parts, spot);
     scene.hit_cue(.rustle, scene.kit().hit.get(.bush), 0);
-    if (i % apple_every_bush == 0) spawn_drop(scene, spot, .apple);
+    if (i % apple_every_bush == 0) spawn_drop(scene, engine_fixed.from_floats(spot), .apple);
 }
 
 pub fn cut_bush_ahead(scene: Scene) void {

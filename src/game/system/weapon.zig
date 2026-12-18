@@ -1,6 +1,7 @@
 //! weapon and scroll systems: each roster class's state and hooks (strike, blow, cast, respawn)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("Scene.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_hit = @import("fight/hit.zig");
@@ -67,7 +68,7 @@ fn bite(
     weapon: fight_combat.Weapon,
     base: u16,
     mob: ?usize,
-    from: @Vector(2, f32),
+    from: engine_fixed.Vec,
 ) WeaponBite {
     return switch (weapon) {
         inline else => |held| if (comptime has(held, "bite"))
@@ -138,9 +139,9 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         const damage = bite(runs, hooks, weapon, honed, null, from).damage;
         fight_hit.hit_dummy(scene, side, damage, fight_combat.weight(scene.player.move));
         const dummy = overworld.baked.dummy;
-        const at = dummy + EntityDummy.hit_at;
-        const foot = dummy[1] + EntityDummy.foot_dy;
-        fx_particle.blade_hit(scene, at, foot, scene.player.feet_middle());
+        const at = engine_fixed.from_floats(dummy + EntityDummy.hit_at);
+        const foot = engine_fixed.from_float(dummy[1] + EntityDummy.foot_dy);
+        fx_particle.blade_hit(scene, at, foot, from);
         scene.player.landed = true;
     }
     var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
@@ -152,7 +153,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
         const sound = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
         const blow = EntityMobFatigue.blow_of(spec.motion, scene.player.move);
-        const middle = scene.mobs.middle_px(i);
+        const middle = scene.mobs.middle(i);
         fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const weight = fight_combat.weight(scene.player.move);
         const taken =
@@ -194,8 +195,9 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         if (overworld.baked.obj_kind[i] == .rock) {
             if (scene.swing.rang) continue;
             scene.swing.rang = true;
-            const foot = spot[1] + engine_shader_layout.tile_px - 1;
-            const middle = spot + @as(@Vector(2, f32), @splat(half_tile));
+            const corner = engine_fixed.from_floats(spot);
+            const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
+            const middle = corner + engine_fixed.from_px(@splat(half_tile));
             fx_particle.blade_hit(scene, middle, foot, scene.player.feet_middle());
         }
         _ = fight_hit.hit_object(scene, i);

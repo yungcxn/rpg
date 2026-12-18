@@ -9,18 +9,17 @@ pub const Target = union(enum) {
     mob: u8,
     object: u16,
 
-    pub fn middle(self: Target, mobs: *const EntityMobs) @Vector(2, f32) {
+    pub fn middle(self: Target, mobs: *const EntityMobs) engine_fixed.Vec {
         return switch (self) {
-            .mob => |i| mobs.middle_px(i),
-            .dummy => engine_vecmath.middle(EntityDummy.body(overworld.baked.dummy)),
-            .object => |i| engine_vecmath.middle(object_box(overworld.baked.obj_pos[i])),
+            .mob => |i| mobs.middle(i),
+            .dummy => box_middle(EntityDummy.body(overworld.baked.dummy)),
+            .object => |i| box_middle(object_box(overworld.baked.obj_pos[i])),
         };
     }
 };
 
 const half_tile = engine_shader_layout.tile_px / 2;
 const overworld = @import("../../overworld.zig");
-const audio_sfx = @import("../../audio/sfx.zig");
 const recipe = @import("recipe");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
@@ -104,17 +103,13 @@ pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: fight_combat.Weigh
     const dummy = overworld.baked.dummy;
     scene.dummy.hit(side);
     impact_by(scene, weight, false);
-    const at = dummy + EntityDummy.hit_at;
-    const foot = dummy[1] + EntityDummy.foot_dy;
-    const from = @Vector(2, f32){
-        at[0] - @as(f32, @floatFromInt(side)) * engine_shader_layout.tile_px,
-        at[1],
-    };
+    const at = engine_fixed.from_floats(dummy + EntityDummy.hit_at);
+    const foot = engine_fixed.from_float(dummy[1] + EntityDummy.foot_dy);
+    const from = at - engine_fixed.from_px(.{ side * engine_shader_layout.tile_px, 0 });
     const halves = damage / fight_hp.half_heart;
     fx_particle.spray_off(scene.parts, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
     fx_particle.spray_off(scene.parts, .chaff, at, foot, from, 3 + @as(usize, halves));
-    const pan = audio_sfx.pan_of(at[0] - scene.player.feet_middle()[0]);
-    scene.hit_cue(.thwack, scene.kit().hit.get(.dummy), pan);
+    scene.hit_cue(.thwack, scene.kit().hit.get(.dummy), scene.pan_at(at[0]));
     fx_combo.landed(scene, at[0]);
 }
 
@@ -124,7 +119,7 @@ pub fn hit_mob(
     weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
-    from: @Vector(2, f32),
+    from: engine_fixed.Vec,
     sound: recipe.Id,
 ) u16 {
     return hit_mob_plain(scene, i, .push, weight, damage, poise, from, sound);
@@ -137,14 +132,14 @@ pub fn hit_mob_plain(
     weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
-    from: @Vector(2, f32),
+    from: engine_fixed.Vec,
     sound: recipe.Id,
 ) u16 {
-    const middle = scene.mobs.middle_px(i);
+    const middle = scene.mobs.middle(i);
     const before = scene.mobs.hp[i];
-    const hit = scene.mobs.hit_by(i, engine_fixed.from_floats(from), damage, poise, blow);
+    const hit = scene.mobs.hit_by(i, from, damage, poise, blow);
     const taken = before - scene.mobs.hp[i];
-    fx_numbers.lost(scene, i, .blow, taken, engine_vecmath.unit_or(middle - from, .{ 0, 0 }));
+    fx_numbers.lost(scene, i, .blow, taken, engine_fixed.unit_or(middle - from, .{ 0, 0 }));
     const foot = scene.mobs.foot_y(i);
     if (hit == .clink) {
         const own = sounds_of(scene.player.fighter()).clink;
@@ -162,7 +157,8 @@ pub fn hit_mob_plain(
     };
     if (heard) |heard_id| scene.play_at(heard_id, middle[0]);
     if (hit == .rolled) {
-        scene.parts.burst(.dust, .{ middle[0], foot + 1 }, 1, 6, 1.0, 0.2);
+        const dust = engine_fixed.to_float(.{ middle[0], foot + engine_fixed.one });
+        scene.parts.burst(.dust, dust, 1, 6, 1.0, 0.2);
         scene.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
@@ -174,9 +170,8 @@ pub fn hit_mob_plain(
     const halves = taken / fight_hp.half_heart;
     fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
     fx_particle.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
-    const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
     if (!down) {
-        scene.hit_cue(sound, scene.kit().hit.get(.mob), pan);
+        scene.hit_cue(sound, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
         return taken;
     }
     wreck(scene, i);
@@ -185,14 +180,14 @@ pub fn hit_mob_plain(
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
-pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, f32), sparks: usize) void {
+pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: engine_fixed.Vec, sparks: usize) void {
     const mobs = scene.mobs;
     if (!mobs.alive(j)) return;
-    const at = mobs.middle_px(j);
+    const at = mobs.middle(j);
     fx_particle.spark_off(scene.parts, at, mobs.foot_y(j), from, sparks);
     const before = mobs.hp[j];
-    const hit = mobs.hit(j, engine_fixed.from_floats(from), harm, mobs.row(j).poise);
-    const away = engine_vecmath.unit_or(at - from, .{ 0, 0 });
+    const hit = mobs.hit(j, from, harm, mobs.row(j).poise);
+    const away = engine_fixed.unit_or(at - from, .{ 0, 0 });
     fx_numbers.lost(scene, j, .blow, before - mobs.hp[j], away);
     if (hit == .down) wreck(scene, j);
 }
@@ -208,31 +203,33 @@ pub fn drain(scene: Scene, i: usize, hp: u16, source: FxNumbers.Source) bool {
 
 /// maybe a soda drops
 pub fn wreck(scene: Scene, i: usize) void {
-    const middle = scene.mobs.middle_px(i);
+    const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
-    scene.numbers.end_mob(@intCast(i), middle);
-    const pan = audio_sfx.pan_of(middle[0] - scene.player.feet_middle()[0]);
-    scene.put(.mob_down, EngineAudioMixer.full, pan, 0);
+    scene.numbers.end_mob(@intCast(i), engine_fixed.to_float(middle));
+    scene.put(.mob_down, EngineAudioMixer.full, scene.pan_at(middle[0]), 0);
     fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
     fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
-    scene.parts.burst(.spark, .{ middle[0], foot + 1 }, foot - middle[1], 10, 1.4, 1.6);
+    const at = engine_fixed.to_float(middle);
+    const ground_y = engine_fixed.float_of(foot);
+    scene.parts.burst(.spark, .{ at[0], ground_y + 1 }, ground_y - at[1], 10, 1.4, 1.6);
     const sound = entity_mob_cue.wreck_sound(scene.mobs.kind[i]);
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
-        const ground = scene.mobs.feet_px(i);
+        const ground = engine_fixed.to_float(scene.mobs.feet(i));
         scene.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
     }
     scene.play_at(sound, middle[0]);
-    if (i % soda_every_mob == 0) carry.spawn_drop(scene, .{ middle[0] - 8, middle[1] - 8 }, .soda);
+    const drop = middle - engine_fixed.from_px(@splat(8));
+    if (i % soda_every_mob == 0) carry.spawn_drop(scene, drop, .soda);
 }
 
 // a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
 fn plate_off(
     scene: Scene,
     news: EntityMobFatigue.Mark,
-    middle: @Vector(2, f32),
-    foot: f32,
-    from: @Vector(2, f32),
+    middle: engine_fixed.Vec,
+    foot: i32,
+    from: engine_fixed.Vec,
 ) void {
     switch (news) {
         .cracked, .crazed => {
@@ -302,29 +299,26 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 /// the dummy, the mobs, the objects; returns the mobs still standing after it, as bits
 pub fn burst_at(
     scene: Scene,
-    at: @Vector(2, f32),
-    radius: f32,
+    at: engine_fixed.Vec,
+    radius: i32,
     damage: u16,
     poise: u8,
     sound: recipe.Id,
 ) EntityMobs.Set {
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
-    if (engine_vecmath.near(dummy, at, radius)) {
+    const dummy = engine_fixed.from_floats(EntityDummy.feet(overworld.baked.dummy));
+    if (engine_fixed.within(dummy, at, radius)) {
         hit_dummy(scene, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
     }
     var standing: EntityMobs.Set = .empty;
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !engine_vecmath.near(
-            scene.mobs.middle_px(i),
-            at,
-            radius,
-        )) continue;
+        const near = engine_fixed.within(scene.mobs.middle(i), at, radius);
+        if (!scene.mobs.alive(i) or !near) continue;
         _ = hit_mob(scene, i, .heavy, damage, poise, at, sound);
         if (scene.mobs.alive(i)) standing.set(i);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
-        const middle = @Vector(2, f32){ spot[0] + half_tile, spot[1] + 10 };
-        if (scene.progress.gone.isSet(i) or !engine_vecmath.near(middle, at, radius)) continue;
+        const middle = engine_fixed.from_floats(spot) + engine_fixed.from_px(.{ half_tile, 10 });
+        if (scene.progress.gone.isSet(i) or !engine_fixed.within(middle, at, radius)) continue;
         _ = hit_object(scene, i);
     }
     return standing;
@@ -350,34 +344,32 @@ fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {
 
 pub fn hit_object(scene: Scene, i: usize) bool {
     const spot = overworld.baked.obj_pos[i];
+    const corner = engine_fixed.from_floats(spot);
+    const foot = corner[1] + engine_fixed.from_px(.{ 0, engine_shader_layout.tile_px - 1 })[1];
     switch (overworld.baked.obj_kind[i]) {
         .bush => carry.cut_bush(scene, i),
         .pot => {
             carry.remove_object(scene, i);
-            const foot = spot[1] + engine_shader_layout.tile_px - 1;
-            fx_particle.burst_off(
-                scene.parts,
-                .shard,
-                .{ spot[0] + half_tile, spot[1] + 10 },
-                foot,
-                6,
-                1,
-            );
+            const shards = corner + engine_fixed.from_px(.{ half_tile, 10 });
+            fx_particle.burst_off(scene.parts, .shard, shards, foot, 6, 1);
             const ground = [2]f32{ spot[0] + half_tile, spot[1] + engine_shader_layout.tile_px };
             scene.parts.burst(.dust, ground, 1, 3, 0.4, 0.2);
             scene.sounds.insert(.shatter);
         },
         .rock => {
-            const at = spot + @as(@Vector(2, f32), @splat(half_tile));
-            const foot = spot[1] + engine_shader_layout.tile_px - 1;
+            const at = corner + engine_fixed.from_px(@splat(half_tile));
             fx_particle.spark_off(scene.parts, at, foot, scene.player.feet_middle(), 8);
-            const pan = audio_sfx.pan_of(spot[0] + half_tile - scene.player.feet_middle()[0]);
-            scene.hit_cue(.clink, scene.kit().hit.get(.rock), pan);
+            scene.hit_cue(.clink, scene.kit().hit.get(.rock), scene.pan_at(at[0]));
             scene.juice.hit_stop = clink_stop_ticks;
             return false;
         },
     }
     return true;
+}
+
+// shortcut: the dummy's and objects' boxes stay px floats until fp-boxes
+fn box_middle(box: [4]f32) engine_fixed.Vec {
+    return engine_fixed.from_floats(engine_vecmath.middle(box));
 }
 
 pub fn object_box(spot: @Vector(2, f32)) [4]f32 {

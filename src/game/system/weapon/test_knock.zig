@@ -16,7 +16,8 @@ fn mob_ahead(game: *Game, dx: f32) void {
 }
 
 test "knocks: a mob thrown into another: both take the slam, at speed only" {
-    for ([_]f32{ 6, 0.5 }, [_]bool{ true, false }) |speed, slams| {
+    const speeds = [_]i32{ engine_fixed.sub(6), engine_fixed.sub(0.5) };
+    for (speeds, [_]bool{ true, false }) |speed, slams| {
         var game = Game.init_plain();
         mob_ahead(&game, 60);
         game.mobs.n = 2;
@@ -24,7 +25,7 @@ test "knocks: a mob thrown into another: both take the slam, at speed only" {
         game.mobs.pos[1] = game.mobs.pos[0] - engine_fixed.from_px(.{ 0, 20 });
         test_util.still(&game, 1);
         game.mobs.hp[1] = 2000;
-        game.runs.knocks.hurl(game.make_scene(), 0, .{ 0, -1 }, speed, 70);
+        game.runs.knocks.hurl(game.make_scene(), 0, .{ 0, -engine_fixed.one }, speed, 70);
         for (0..20) |_| game.step(.empty);
         const want: u16 = if (slams) 2000 - 70 else 2000;
         try t.expectEqual(want, game.mobs.hp[0]);

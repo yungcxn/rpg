@@ -1,5 +1,6 @@
 //! the moon sword's own: the mist its swings leave, the crescent its level 3 heavies shoot
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const fight_shot = @import("../fight/shot.zig");
 const FxJuice = @import("../../fx/Juice.zig");
@@ -26,7 +27,8 @@ fn leave_mist(scene: Scene, reach: [4]f32) void {
     const dir = scene.player.dir.ahead();
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
-        const level_y = scene.player.feet_middle()[1] - EntityShots.specs.getPtrConst(.moon).up;
+        const feet_y = engine_fixed.float_of(scene.player.feet_middle()[1]);
+        const level_y = feet_y - EntityShots.specs.getPtrConst(.moon).up;
         const from: @Vector(2, f32) = .{
             reach[0] + reach[2] / 2,
             if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
@@ -87,7 +89,7 @@ pub fn slam(scene: Scene, reach: [4]f32) void {
         6,
     );
     scene.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
-    scene.play_at(.slam, at[0]);
+    scene.play_at(.slam, engine_fixed.from_float(at[0]));
     const charged = scene.player.move == .charged;
     const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);

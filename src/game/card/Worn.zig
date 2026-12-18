@@ -1,6 +1,7 @@
 //! the worn cards' state, stepped and asked where each triggers (effects: system/card/worn.zig)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const card = @import("../card.zig");
 const Binder = @import("Binder.zig");
 const Player = @import("../Player.zig");
@@ -109,7 +110,7 @@ pub fn context(
 pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 
-    const feet = player.feet_middle();
+    const feet = engine_fixed.to_float(player.feet_middle());
     return world_flora.wade_at(&overworld.baked.tall, world_grid.w, feet);
 }
 

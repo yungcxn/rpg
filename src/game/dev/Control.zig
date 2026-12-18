@@ -239,12 +239,10 @@ fn awake_mobs(mobs: *const EntityMobs) usize {
 fn nearest_awake_mob(mobs: *const EntityMobs, player: *const Player) ?usize {
     const feet = player.feet_middle();
     var best: ?usize = null;
-    var best_distance: f32 = std.math.inf(f32);
+    var best_distance: i64 = std.math.maxInt(i64);
     for (0..mobs.n) |i| {
         if (mobs.asleep(i)) continue;
-        const middle = mobs.middle_px(i);
-        const distance = (middle[0] - feet[0]) * (middle[0] - feet[0]) +
-            (middle[1] - feet[1]) * (middle[1] - feet[1]);
+        const distance = engine_fixed.squared(mobs.middle(i) - feet);
         if (distance < best_distance) {
             best = i;
             best_distance = distance;

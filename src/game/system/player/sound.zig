@@ -51,7 +51,7 @@ fn ground_of(surface: world_ground.Surface, wet: bool, shallow: bool) audio_kit.
 pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
-    const tile = overworld.tile_index(scene.player.feet_middle());
+    const tile = overworld.tile_index(engine_fixed.to_float(scene.player.feet_middle()));
     const wet = scene.vitals.wetness > player_health.wet_ground;
     const ground = ground_of(
         overworld.baked.surface[tile],
@@ -139,7 +139,8 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
     if (scene.player.charge_footfall()) |foot| {
         step_sound(scene, foot, charge_step_gain);
         const player = scene.player;
-        const at = fx_particle.dust_at(player.feet(), player.feet_middle(), player.dir, foot == 1);
+        const feet = engine_fixed.to_float(player.feet_middle());
+        const at = fx_particle.dust_at(player.feet(), feet, player.dir, foot == 1);
         const back = engine_fixed.to_float(player.prev_pos - player.pos);
         fx_particle.kick_up_ground(
             scene.parts,
@@ -154,7 +155,8 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
         const second = stride == contacts[1];
         step_sound(scene, @intFromBool(second), EngineAudioMixer.full);
         const player = scene.player;
-        const foot = fx_particle.dust_at(player.feet(), player.feet_middle(), player.dir, second);
+        const feet = engine_fixed.to_float(player.feet_middle());
+        const foot = fx_particle.dust_at(player.feet(), feet, player.dir, second);
         const back = scene.player.dir.angle() + std.math.pi;
         const motes: usize = if (scene.player.mode == .walk) 1 else 2;
         fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, foot, back, 0.6, motes);

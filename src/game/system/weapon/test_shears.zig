@@ -66,12 +66,12 @@ test "shears: the scissor snap grips a mob: it stands still for the grip" {
             }
         }
         try t.expect(caught > 0);
-        const at = game.mobs.middle_px(0);
+        const at = engine_fixed.to_float(game.mobs.middle(0));
         for (0..fight_weapon_shears.grip_ticks - 1) |_| {
             game.step(.empty);
             try t.expect(game.mobs.state[0] == .stagger or game.mobs.open(0));
         }
-        try t.expectEqual(at, game.mobs.middle_px(0));
+        try t.expectEqual(at, engine_fixed.to_float(game.mobs.middle(0)));
     };
 }
 

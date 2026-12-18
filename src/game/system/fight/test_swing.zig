@@ -186,7 +186,7 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     game.step(.empty);
     game.step(test_util.press(.attack));
     const below = engine_fixed.to_float(game.player.pos) + @Vector(2, f32){ 8, 40 };
-    game.hurt(fight_hp.half_heart, below);
+    game.hurt(fight_hp.half_heart, engine_fixed.from_floats(below));
     const left = Skilltree.start_health - fight_hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
     try t.expect(game.player.mode == .attack and !game.player.flinching());

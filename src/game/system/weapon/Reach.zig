@@ -35,7 +35,7 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
     const passed = player.mode_ticks - spec.windup;
     if (passed == 0) self.caught = .empty;
     const radius = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
-    const mid = player.feet_middle();
+    const mid = engine_fixed.to_float(player.feet_middle());
     var low = mid;
     var high = mid;
     const start = player.dir.angle();
@@ -65,7 +65,7 @@ pub fn cut(self: *Reach, context: Context, blow: Blow) void {
     const scene = context.scene;
     const knocks = context.knocks;
     const i = blow.mob;
-    if (bell_under(scene)) |bell| scene.play_at(bell, scene.mobs.middle_px(i)[0]);
+    if (bell_under(scene)) |bell| scene.play_at(bell, scene.mobs.middle(i)[0]);
     const light = scene.mobs.row(i).heft == .small;
     const hopping = scene.player.move == .heavy or scene.player.move == .heavy2 or
         scene.player.move == .charged;
@@ -95,7 +95,7 @@ const later_stop = 1;
 /// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
 /// for the jabs (the class's own hit)
-pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: @Vector(2, f32)) Bite {
+pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: engine_fixed.Vec) Bite {
     return .{ .damage = base, .sound = hit_sound(context.scene) };
 }
 
@@ -141,9 +141,9 @@ fn draw_onto(scene: Scene, i: usize, count: u3) void {
 
 // thrown straight back until its near side stands at the point's end
 fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
-    const way = scene.player.dir.ahead();
+    const way = engine_fixed.from_px(scene.player.dir.way());
     const want = scene.player.spec().reach - fight_weapon_reach.bay_short;
-    const gap = want - Wellchain.out_to(scene, scene.mobs.body_of(i));
+    const gap = engine_fixed.from_float(want - Wellchain.out_to(scene, scene.mobs.body_of(i)));
     if (gap <= 0) return;
     knocks.hurl(scene, i, way, EntityMobs.push_for(gap), harm_of(scene));
 }
@@ -151,19 +151,13 @@ fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
 // node) the herd turns on it behind the player
 fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
-    const ahead = scene.player.dir.ahead();
-    const feet = scene.player.feet_middle();
-    const middle = scene.mobs.middle_px(i);
-    const across = ahead[0] * (middle[1] - feet[1]) - ahead[1] * (middle[0] - feet[0]);
-    const side: f32 = if (across >= 0) 1 else -1;
-    const lean = fight_weapon_reach.aside_ahead;
-    const way = @Vector(2, f32){
-        -ahead[1] * side + ahead[0] * lean,
-        ahead[0] * side + ahead[1] * lean,
-    };
-    const len = @sqrt(1 + lean * lean);
-    const unit = @Vector(2, f32){ way[0] / len, way[1] / len };
-    knocks.hurl(scene, i, unit, fight_weapon_reach.aside_knock, harm_of(scene));
+    const ahead = engine_fixed.from_px(scene.player.dir.way());
+    const off = scene.mobs.middle(i) - scene.player.feet_middle();
+    const side: i32 = if (engine_fixed.dot(.{ -ahead[1], ahead[0] }, off) >= 0) 1 else -1;
+    const out = engine_fixed.Vec{ -ahead[1] * side, ahead[0] * side };
+    const lean = engine_fixed.hundredths(ahead, fight_weapon_reach.aside_ahead);
+    const way = engine_fixed.unit(out + lean);
+    knocks.hurl(scene, i, way, fight_weapon_reach.aside_knock, harm_of(scene));
     if (scene.skilltree.has_class_art(.reach)) draw_onto(scene, i, 1);
 }
 
@@ -222,7 +216,7 @@ fn land(scene: Scene) void {
     fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
-        scene.player.feet_middle(),
+        engine_fixed.to_float(scene.player.feet_middle()),
         0,
         std.math.pi,
         landing_dust,
@@ -249,7 +243,7 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     }
     const angle = rake_angle(scene.player.dir.angle(), active, passed);
     const out = @Vector(2, f32){ @cos(angle), @sin(angle) };
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     const mobs = scene.mobs;
     const wide = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
     const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };

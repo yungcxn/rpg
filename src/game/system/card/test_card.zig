@@ -132,7 +132,7 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 80, &trail);
-    game.hurt(fight_hp.heart, trail[79] + @Vector(2, f32){ 20, 0 });
+    game.hurt(fight_hp.heart, engine_fixed.from_floats(trail[79] + @Vector(2, f32){ 20, 0 }));
     try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     for (80..90) |k| {
         game.step(.empty);
@@ -164,7 +164,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 70, &trail);
-    game.hurt(fight_hp.half_heart, trail[69] + @Vector(2, f32){ 20, 0 });
+    game.hurt(fight_hp.half_heart, engine_fixed.from_floats(trail[69] + @Vector(2, f32){ 20, 0 }));
     for (70..80) |k| {
         game.step(test_util.press(.down));
         trail[k] = engine_fixed.to_float(game.player.pos);
@@ -229,8 +229,8 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
         test_util.arena(&game, &.{ homes[0], far }, &.{ .grazer, .crab });
         test_util.until_lunge(&game);
         try t.expectEqual(entity_mob.State.lunge, game.mobs.state[0]);
-        const player_at = game.player.feet_middle();
-        const middle = game.mobs.middle_px(1);
+        const player_at = engine_fixed.to_float(game.player.feet_middle());
+        const middle = engine_fixed.to_float(game.mobs.middle(1));
         game.mobs.pos[1] += engine_fixed.from_floats(.{
             player_at[0] + 12 - middle[0],
             player_at[1] - middle[1],
@@ -264,18 +264,18 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
             .patrol, .alert, .chase, .windup, .lunge, .recover => true,
             else => false,
         };
-        const middle = game.mobs.middle_px(0);
+        const middle = engine_fixed.to_float(game.mobs.middle(0));
         const left = engine_fixed.from_floats(.{ middle[0] - 10, middle[1] });
         try t.expectEqual(plain and free, game.mobs.stagger(0, left));
         if (!(plain and free)) {
             try t.expectEqual(state, game.mobs.state[0]);
             continue;
         }
-        try t.expect(game.mobs.middle_px(0)[0] == middle[0]);
+        try t.expect(engine_fixed.to_float(game.mobs.middle(0))[0] == middle[0]);
         for (0..EntityMobs.stagger_ticks + 1) |_| game.step(.empty);
         const after = game.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
-        try t.expect(game.mobs.middle_px(0)[0] > middle[0]);
+        try t.expect(engine_fixed.to_float(game.mobs.middle(0))[0] > middle[0]);
     };
 }
 
@@ -285,8 +285,8 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
     var bare = Game.init_plain();
     game.step(.empty);
     bare.step(.empty);
-    game.hurt(fight_hp.half_heart, game.player.feet_middle() - @Vector(2, f32){ 28, 0 });
-    bare.hurt(fight_hp.half_heart, bare.player.feet_middle() - @Vector(2, f32){ 28, 0 });
+    game.hurt(fight_hp.half_heart, game.player.feet_middle() - engine_fixed.from_px(.{ 28, 0 }));
+    bare.hurt(fight_hp.half_heart, bare.player.feet_middle() - engine_fixed.from_px(.{ 28, 0 }));
     try t.expectEqual(bare.player.knock[0] * worn.feather_knock, game.player.knock[0]);
     var flew: usize = 0;
     while (game.player.flinching()) : (flew += 1) {
@@ -302,7 +302,7 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
     var bare = Game.init_plain();
     for ([_]*Game{ &game, &bare }) |x| {
         x.step(.empty);
-        x.hurt(fight_hp.half_heart, x.player.feet_middle() - @Vector(2, f32){ 28, 0 });
+        x.hurt(fight_hp.half_heart, x.player.feet_middle() - engine_fixed.from_px(.{ 28, 0 }));
         x.step(.empty);
         try t.expect(x.player.flinching());
         x.step(test_util.press(.roll));

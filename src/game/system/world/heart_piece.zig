@@ -12,7 +12,7 @@ const glint_speed = 0.6;
 const glint_z = 6;
 
 pub fn touch(scene: Scene, skilltree: *Skilltree) void {
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     for (overworld.baked.heart_piece_pos, 0..) |spot, i| {
         if (scene.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, spot)) continue;
         scene.progress.pieces_taken.set(i);
@@ -51,7 +51,7 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     const spot = overworld.baked.heart_piece_pos[0];
     const before = game.skilltree.heart_pieces;
     game.player.place(engine_fixed.from_floats(spot));
-    const at = game.player.feet_middle();
+    const at = engine_fixed.to_float(game.player.feet_middle());
     const half = engine_shader_layout.tile_px / 2;
     const centred = spot + @as(@Vector(2, f32), @splat(half)) - (at - spot);
     game.player.place(engine_fixed.from_floats(centred));

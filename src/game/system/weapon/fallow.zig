@@ -26,10 +26,10 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
     if (most > 0) fx_particle.poison_spurts(scene.parts, scene.mobs, i, from, gain);
     if (!scene.mobs.alive(i)) return;
     if (scene.statuses.inflict(i, .poison, most, 1)) {
-        scene.play_at(.poison_hiss, scene.mobs.middle_px(i)[0]);
+        scene.play_at(.poison_hiss, scene.mobs.middle(i)[0]);
     }
     if (scene.player.move == .light3) {
-        scene.mobs.pull(i, engine_fixed.from_floats(scene.player.feet_middle()), hook);
+        scene.mobs.pull(i, scene.player.feet_middle(), hook);
     }
 }
 

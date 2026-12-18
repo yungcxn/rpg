@@ -40,7 +40,7 @@ test "shots: the mist hisses as it slows a mob, never over one immune to it" {
     const mob_at = two_grazers(&game);
     game.mobs.kind[1] = .kite;
     try t.expectEqual(0, EntityStatus.max_for(.kite, .slow));
-    game.shots.spawn(.mist, .player, game.mobs.middle_px(1), .{ 1, 0 }, 0);
+    game.shots.spawn(.mist, .player, engine_fixed.to_float(game.mobs.middle(1)), .{ 1, 0 }, 0);
     shot.step(game.make_scene());
     try t.expect(!game.sounds.contains(.mist_hiss));
 
@@ -63,7 +63,7 @@ test "shots: a fireball stops at the first mob" {
 
 test "shots: a mob's shot hurts the player, not while the player is spared" {
     var game = Game.init_plain();
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     const up = EntityShots.specs.get(.fire_ball).up;
     const health = game.vitals.health;
     game.vitals.hurt_cool = 60_000;
@@ -84,7 +84,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
     var game = Game.init_plain();
     var prng = std.Random.DefaultPrng.init(0x5407);
     const random = prng.random();
-    const around = game.player.feet_middle();
+    const around = engine_fixed.to_float(game.player.feet_middle());
     for (0..game.mobs.n) |mob| {
         test_util.still(&game, mob);
         const dx = random.float(f32) * 120 - 60;

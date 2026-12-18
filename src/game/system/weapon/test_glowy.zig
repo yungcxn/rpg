@@ -107,7 +107,8 @@ test "glowy: the swing sheds light glints at level 1, fire from 2, more fire at 
         flames[level - 1] = parts.count(.flame);
         try t.expectEqual(level == 1, parts.count(.glint) > parts.count(.flame));
         for (parts.kind[0..parts.n], 0..) |kind, i| {
-            if (kind == .flame) try t.expect(parts.ground(i)[0] > game.player.feet_middle()[0]);
+            const feet_x = engine_fixed.float_of(game.player.feet_middle()[0]);
+            if (kind == .flame) try t.expect(parts.ground(i)[0] > feet_x);
         }
     }
     try t.expect(flames[0] == 0);

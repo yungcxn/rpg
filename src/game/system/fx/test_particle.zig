@@ -1,5 +1,6 @@
 //! tests: the particles the world and the player throw up
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const overworld = @import("../../overworld.zig");
 const world_lighting = @import("../../world/lighting.zig");
@@ -35,7 +36,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         for (0..60) |_| {
             game.step(run);
             seen = @max(seen, game.parts.count(case.kind));
-            const x = game.player.feet_middle()[0];
+            const x = engine_fixed.to_float(game.player.feet_middle())[0];
             for (0..game.parts.n) |i| {
                 const kind = game.parts.kind[i];
                 const kicked = kind == case.kind and kind != .drop;

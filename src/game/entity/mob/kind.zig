@@ -129,7 +129,7 @@ pub const KindRow = struct {
     body: [4]i32,
     base: [4]i32,
     // px below the body's middle where its hits spark and its dust lands (not the base's middle)
-    feet_dy: f32 = 8,
+    feet_dy: i32 = 8,
     // small ones Reach's rake drags and the Well Chain reels in; big ones the chain pulls you to
     heft: Heft = .small,
     // backs off a burning flare at night

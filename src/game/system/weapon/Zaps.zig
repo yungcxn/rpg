@@ -39,15 +39,14 @@ pub fn step(self: *Zaps, scene: Scene) void {
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const reach = scene.statuses.zap(EntityStatus.Carrier.mob(i)) orelse continue;
-        const from = mobs.middle_px(i);
+        const from = mobs.middle(i);
         const j = nearest(scene, i, from, reach) orelse continue;
         self.strike(scene, from, j);
     }
 }
 
-fn nearest(scene: Scene, i: usize, from: @Vector(2, f32), reach: f32) ?usize {
-    const from_at = engine_fixed.from_floats(from);
-    return scene.mobs.nearest(from_at, engine_fixed.from_float(reach), i, struct {
+fn nearest(scene: Scene, i: usize, from: engine_fixed.Vec, reach: f32) ?usize {
+    return scene.mobs.nearest(from, engine_fixed.from_float(reach), i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
         }
@@ -67,12 +66,13 @@ pub fn arc(
     self.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
-fn strike(self: *Zaps, scene: Scene, from: @Vector(2, f32), j: usize) void {
-    const to = scene.mobs.middle_px(j);
-    self.arc(scene, from, to, false);
-    const foot = scene.mobs.foot_y(j);
+fn strike(self: *Zaps, scene: Scene, from: engine_fixed.Vec, j: usize) void {
+    const to_at = scene.mobs.middle(j);
+    const to = engine_fixed.to_float(to_at);
+    self.arc(scene, engine_fixed.to_float(from), to, false);
+    const foot = engine_fixed.float_of(scene.mobs.foot_y(j));
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
-    scene.play_at(.charge_zap, to[0]);
+    scene.play_at(.charge_zap, to_at[0]);
     _ = fight_hit.drain(scene, j, charge_hp, .zap);
 }

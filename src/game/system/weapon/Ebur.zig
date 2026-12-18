@@ -1,4 +1,5 @@
 //! Ebur in play: the arrows, their aim and levels, the back step, the perfect release
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const fight_shot = @import("../fight/shot.zig");
 const fight_hit = @import("../fight/hit.zig");
@@ -58,13 +59,14 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
         fight_hit.deepen(scene, .big, 0);
     }
 
-    const ahead: @Vector(2, f32) = @splat(bow_ahead);
-    const ground = player.feet_middle() + player.dir.ahead() * ahead;
-    const from = ground - @Vector(2, f32){ 0, EntityShots.specs.getPtrConst(kind).up };
+    const ahead = player.dir.way() * @as(engine_fixed.Vec, @splat(bow_ahead));
+    const ground = player.feet_middle() + engine_fixed.from_px(ahead);
+    const up = EntityShots.specs.getPtrConst(kind).up;
+    const from = engine_fixed.to_float(ground) - @Vector(2, f32){ 0, up };
     const least = @cos(std.math.degreesToRadians(@as(f32, pull_degrees)));
-    const prey = aim.nearest_ahead(scene, least, reach);
+    const prey = aim.nearest_ahead(scene, least, engine_fixed.from_float(reach));
     if (move == .riposte) self.riposted = aim.mob(prey);
-    const way = aim.toward(scene, prey, ground);
+    const way = engine_fixed.to_float(aim.toward(scene, prey, ground));
 
     const count = fight_weapon_ebur.arrows(move, gain);
     const spread = std.math.atan2(spec.sweep / 2, spec.reach);

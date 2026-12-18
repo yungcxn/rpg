@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-18 23:49",
-      "secs": 70.730685071,
+      "at": "2026-12-19 00:29",
+      "secs": 73.183402223,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-18 23:38",
-      "secs": 66.771,
+      "at": "2026-12-19 00:22",
+      "secs": 67.755,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -171,7 +171,7 @@
     },
     {
       "at": "2026-12-18 22:58",
-      "what": "shortcut: engine/fixed.zig to_float, float_of, from_float, from_floats, Mobs.middle_px, feet_px, the sight casts and beam_line bridge the subpixel player and mobs to the float shots, fight specs, Homesick trail and view; fp-fight and fp-sweep delete them",
+      "what": "shortcut: engine/fixed.zig to_float, float_of, from_float, from_floats bridge the subpixel sim to what is still float: shots, Zaps arcs (fp-shots), Spec lengths (fp-specs), boxes, dummy and object spots (fp-boxes), Glove path, Wellchain swing, Reach rake, Fire circle (fp-weapons), the fx helpers and pool (fp-fx), item Uses, world use, sight casts, Homesick trail (fp-sweep)",
       "note": ""
     },
     {

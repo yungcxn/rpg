@@ -23,7 +23,7 @@ pub fn grab(scene: Scene, i: usize) void {
     scene.player.ledge_hop = null;
     scene.player.grip = 0;
     scene.grip.* = grip;
-    scene.play_at(.pigeon_catch, mobs.middle_px(i)[0]);
+    scene.play_at(.pigeon_catch, mobs.middle(i)[0]);
 }
 
 // the post knocked out of its hold drops the player where it stands
@@ -40,13 +40,12 @@ pub fn step(scene: Scene) void {
     grip.tick += 1;
     const lure = mobs.row(grip.by).decoy.?;
     const tongs = entity_mob_decoy.mouth(mobs, grip.by, lure);
-    const off = engine_fixed.to_float(scene.player.pos) - scene.player.feet_middle();
-    const at_tongs = tongs + engine_fixed.from_floats(off);
+    const at_tongs = tongs + scene.player.pos - scene.player.feet_middle();
     switch (grip.beat()) {
         .lift => go_to(scene, grip.part(grip.from, at_tongs)),
         .shake => {
             if (grip.tick == PlayerGrip.hoist_ticks) {
-                hurt.take(scene, PlayerGrip.harm, mobs.middle_px(grip.by));
+                hurt.take(scene, PlayerGrip.harm, mobs.middle(grip.by));
                 if (scene.player.grip == null) {
                     scene.grip.* = null;
                     return;
@@ -70,7 +69,7 @@ pub fn step(scene: Scene) void {
     scene.player.grip = null;
     scene.vitals.hurt_cool = PlayerGrip.land_cool;
     scene.sounds.insert(.thud);
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     const thrown: @Vector(2, f32) = @floatFromInt(grip.throw);
     fx_particle.kick_up_ground(
         scene.parts,

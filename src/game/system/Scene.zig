@@ -1,6 +1,7 @@
 //! what the wide systems act on in a tick: the run's shared pieces, the clock, the placed sound out
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Player = @import("../Player.zig");
 const Skilltree = @import("../Skilltree.zig");
 const player_health = @import("../player/health.zig");
@@ -78,13 +79,19 @@ pub fn kit(scene: Scene) *const audio_kit.Kit {
     return scene.player.shape().kit;
 }
 
-pub fn play_at(scene: Scene, sound: recipe.Id, x: f32) void {
+/// `sound` where it happens, `x` in subpixels
+pub fn play_at(scene: Scene, sound: recipe.Id, x: i32) void {
     scene.play_pitched(sound, x, EngineAudioMixer.full, 0);
 }
 
 /// `sound` where it happens at `gain` and `pitch` (a moving thing's speed)
-pub fn play_pitched(scene: Scene, sound: recipe.Id, x: f32, gain: u8, pitch: i8) void {
-    scene.sounds.put(sound, gain, audio_sfx.pan_of(x - scene.player.feet_middle()[0]), pitch);
+pub fn play_pitched(scene: Scene, sound: recipe.Id, x: i32, gain: u8, pitch: i8) void {
+    scene.sounds.put(sound, gain, scene.pan_at(x), pitch);
+}
+
+/// the pan of a sound at `x` subpixels, heard from the player's feet
+pub fn pan_at(scene: Scene, x: i32) i8 {
+    return audio_sfx.pan_of(engine_fixed.float_of(x - scene.player.feet_middle()[0]));
 }
 
 pub fn put(scene: Scene, sound: recipe.Id, gain: u8, pan: i8, pitch: i8) void {

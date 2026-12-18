@@ -5,21 +5,19 @@ const engine_fixed = @import("engine:fixed.zig");
 const fight_hit = @import("../fight/hit.zig");
 
 pub const cost = 5.0 * 60.0;
-const radius = 56.0;
+const radius = engine_fixed.sub(56);
 
 pub fn howl(scene: Scene) void {
     const spec = scene.player.spec();
     const mid = scene.player.feet_middle();
-    scene.ring.start(mid, .howl);
+    scene.ring.start(engine_fixed.to_float(mid), .howl);
     scene.sounds.insert(.howl);
-    scene.hush.start(mid);
+    scene.hush.start(engine_fixed.to_float(mid));
     scene.juice.shake = fight_hit.shake_ticks;
     scene.vitals.form_time = @max(0, scene.vitals.form_time - cost);
-    const radius_sq = radius * radius;
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i)) continue;
-        const off = scene.mobs.middle_px(i) - mid;
-        if (@reduce(.Add, off * off) >= radius_sq) continue;
-        _ = scene.mobs.hit(i, engine_fixed.from_floats(mid), 0, spec.poise);
+        if (!engine_fixed.within(scene.mobs.middle(i), mid, radius)) continue;
+        _ = scene.mobs.hit(i, mid, 0, spec.poise);
     }
 }

@@ -1,5 +1,6 @@
 //! the clouds over the world: each kind's dithered 8 px patches, musk only to the wolf's nose
 
+const engine_vecmath = @import("engine:vecmath.zig");
 const std = @import("std");
 const engine_fixed = @import("engine:fixed.zig");
 const art_cloud = @import("../../art/cloud.zig");
@@ -91,7 +92,7 @@ fn level_of(density: f32, levels: u8) u8 {
 }
 
 fn drawn(game: *const Game, buf: []engine_shader_layout.Sprite) []engine_shader_layout.Sprite {
-    const at = game.player.feet_middle();
+    const at = engine_vecmath.middle(game.player.feet());
     const view = [2]f32{ 320, 180 };
     return buf[0..draw(buf, &game.clouds, &game.player, .{ at[0] - 160, at[1] - 90 }, view)];
 }
@@ -108,7 +109,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     const t = std.testing;
     var game = Game.init_plain();
     game.clouds = .{};
-    const feet = game.player.feet_middle();
+    const feet = engine_vecmath.middle(game.player.feet());
     const open: world_grid.Tiles.Solid = @splat(false);
     var buf: [1024]engine_shader_layout.Sprite = undefined;
     for (std.enums.values(WorldClouds.Kind)) |kind| {

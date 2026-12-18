@@ -7,16 +7,24 @@ const Scene = @import("../Scene.zig");
 pub fn step(scene: Scene) void {
     scene.numbers.step();
     for (&scene.numbers.chains) |*chain| {
-        if (FxNumbers.just_ended(chain.*)) chain.at = scene.mobs.middle_px(chain.mob);
+        if (!FxNumbers.just_ended(chain.*)) continue;
+        chain.at = engine_fixed.to_float(scene.mobs.middle(chain.mob));
     }
 }
 
-/// mob i lost `hp` to `source`, a blow pushing it along `away`
-pub fn lost(scene: Scene, i: usize, source: FxNumbers.Source, hp: u16, away: @Vector(2, f32)) void {
-    const middle = scene.mobs.middle_px(i);
+/// mob i lost `hp` to `source`, a blow pushing it along `away` (a way `one` long or zero)
+pub fn lost(
+    scene: Scene,
+    i: usize,
+    source: FxNumbers.Source,
+    hp: u16,
+    away: engine_fixed.Vec,
+) void {
+    const middle = scene.mobs.middle(i);
     const style = FxNumbers.style_of(i, engine_fixed.to_float(scene.mobs.home[i]));
-    const foot_dy = scene.mobs.foot_y(i) - middle[1];
-    scene.numbers.add(@intCast(i), style, source, hp, middle, away, foot_dy);
+    const foot_dy = engine_fixed.float_of(scene.mobs.foot_y(i) - middle[1]);
+    const shown = engine_fixed.to_float(middle);
+    scene.numbers.add(@intCast(i), style, source, hp, shown, engine_fixed.to_float(away), foot_dy);
 }
 
 test "a blow and a burn reach a mob's numbers with the hp they took" {

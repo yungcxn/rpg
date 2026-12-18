@@ -179,7 +179,8 @@ fn scrolls_view(
     const carrier = EntityStatus.Carrier.mob(mob);
     const burn = statuses.stacks(carrier, .burn);
     const charge = statuses.stacks(carrier, .charge);
-    if (charge > 0) canvas.circle(mobs.middle_px(mob), EntityStatusCharge.reach[charge], zap_ring);
+    const at = engine_fixed.to_float(mobs.middle(mob));
+    if (charge > 0) canvas.circle(at, EntityStatusCharge.reach[charge], zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,
@@ -209,7 +210,7 @@ const cloud_colors = std.EnumArray(WorldClouds.Kind, palette.Color).init(.{
 
 fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
     const mobs = &game.mobs;
-    const mid = mobs.middle_px(mob);
+    const mid = engine_fixed.to_float(mobs.middle(mob));
     const head = [2]f32{ mid[0], mobs.body_of(mob)[1] - 1 };
     const state = mobs.state[mob];
     var more: Extra = .{};
@@ -307,7 +308,7 @@ fn grazer_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extr
 }
 
 fn crab_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extra) void {
-    const mid = mobs.middle_px(mob);
+    const mid = engine_fixed.to_float(mobs.middle(mob));
     switch (mobs.state[mob]) {
         .roll => {
             const aim = engine_fixed.to_float(mobs.aim[mob]);
@@ -333,9 +334,11 @@ fn collie_view(canvas: *Canvas, mobs: *const EntityMobs, mob: usize, more: *Extr
     }
     more.add("herd {d} strays {d}", .{ members, strays });
     if (mobs.state[mob] != .fetch) return;
-    const mid = mobs.middle_px(mob);
+    const mid = engine_fixed.to_float(mobs.middle(mob));
     canvas.circle(mid, engine_fixed.float_of(mobs.row(mob).shed.?.reach), fetch_ring);
-    if (mobs.herd.nearest_stray(mobs, mob)) |stray| canvas.line(mid, mobs.middle_px(stray), chases);
+    if (mobs.herd.nearest_stray(mobs, mob)) |stray| {
+        canvas.line(mid, engine_fixed.to_float(mobs.middle(stray)), chases);
+    }
 }
 
 fn tripod_view(
@@ -390,7 +393,7 @@ fn blast_area(
     mob: usize,
     blast: entity_mob_kind.Blast,
 ) void {
-    const mid = mobs.middle_px(mob);
+    const mid = engine_fixed.to_float(mobs.middle(mob));
     const color: palette.Color = switch (mobs.state[mob]) {
         .down => return if (blast.ring_harm > 0 and mobs.timer[mob] > 0)
             canvas.circle(mid, engine_fixed.float_of(blast.ring), winding),
@@ -424,7 +427,7 @@ fn beam_kind(
     mob: usize,
     beam: entity_mob_kind.Beam,
 ) void {
-    const feet = mobs.feet_px(mob);
+    const feet = engine_fixed.to_float(mobs.feet(mob));
     const target = heard_at;
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
     const range = engine_fixed.float_of(beam.range);
@@ -908,7 +911,7 @@ test "every kind in every state, burning and charged, draws its view and changes
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var game = Game.init_plain();
         system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
-        const middle = game.mobs.middle_px(0);
+        const middle = engine_fixed.to_float(game.mobs.middle(0));
         game.player.place(engine_fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
         const cam = view_camera.corner(&game.player, .{}, view);
         for ([_]fight_status.Kind{ .burn, .charge }) |status_kind| {
@@ -930,7 +933,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    game.player.place(engine_fixed.from_floats(game.mobs.middle_px(0)));
+    game.player.place(engine_fixed.from_floats(engine_fixed.to_float(game.mobs.middle(0))));
     const cam = view_camera.corner(&game.player, .{}, view);
     const open_dot = fx_particle.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;

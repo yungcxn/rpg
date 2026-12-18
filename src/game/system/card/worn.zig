@@ -14,7 +14,7 @@ const player_look = @import("../../player/look.zig");
 const WorldAmbienceHeard = @import("../../world/ambience/Heard.zig");
 const world_ambience_bed = @import("../../world/ambience/bed.zig");
 
-const clang_reach_px = 24;
+const clang_reach = engine_fixed.sub(24);
 const soak_sparks = 10;
 const stagger_sparks = 6;
 const snap_dust = 8;
@@ -36,7 +36,7 @@ pub fn after_update(scene: Scene) void {
         fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
         const feet = player.feet_middle();
-        worn.rewind.begin(&worn.home, feet - engine_fixed.to_float(player.pos));
+        worn.rewind.begin(&worn.home, engine_fixed.to_float(feet - player.pos));
         scene.juice.shake = 0;
         scene.sounds.insert(.home_freeze);
     }
@@ -100,10 +100,9 @@ pub fn parried(scene: Scene, opened: usize) void {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (i == opened) continue;
-        const middle = mobs.middle_px(i);
-        const offset = middle - player_at;
-        if (@reduce(.Add, offset * offset) > clang_reach_px * clang_reach_px) continue;
-        if (!mobs.stagger(i, engine_fixed.from_floats(player_at))) continue;
+        const middle = mobs.middle(i);
+        if (!engine_fixed.within(middle, player_at, clang_reach)) continue;
+        if (!mobs.stagger(i, player_at)) continue;
         fx_particle.spark_off(scene.parts, middle, mobs.foot_y(i), player_at, stagger_sparks);
     }
 }
@@ -126,14 +125,15 @@ pub fn roll_out(scene: Scene, press: fight_combat.Press) void {
 }
 
 // a hit aimed at the player: true when a perk takes it instead
-pub fn soaks(scene: Scene, from: @Vector(2, f32)) bool {
+pub fn soaks(scene: Scene, from: engine_fixed.Vec) bool {
     const at = scene.worn.soul.middle();
     switch (scene.worn.take_hit(scene.cards)) {
         .none => return false,
         .spared => return true,
         .took => {
-            const soul_at = at.?;
-            fx_particle.spark_off(scene.parts, soul_at, soul_at[1] + 8, from, soak_sparks);
+            const soul_at = engine_fixed.from_floats(at.?);
+            const foot = soul_at[1] + engine_fixed.sub(8);
+            fx_particle.spark_off(scene.parts, soul_at, foot, from, soak_sparks);
             scene.play_at(.soul_break, soul_at[0]);
             return true;
         },

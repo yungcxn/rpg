@@ -63,7 +63,7 @@ test "a mob's own slam leaves its plates alone, a clink never reaches them, rest
     var game = Game.init_plain();
     banger_target(&game);
     const from = game.player.feet_middle();
-    _ = game.mobs.hit(0, engine_fixed.from_floats(from), 10, 0);
+    _ = game.mobs.hit(0, from, 10, 0);
     try t.expect(!game.mobs.fatigue[0].marked());
     game.mobs.state[0] = .roll;
     _ = hit.hit_mob(game.make_scene(), 0, .light, 10, 0, from, .clank);
@@ -81,8 +81,7 @@ test "every mob kind keeps fatigue: a crack from a reversal on each" {
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{k});
         game.mobs.hp[0] = 1000;
         test_util.still(&game, 0);
-        const middle = game.mobs.middle_px(0);
-        const from = @Vector(2, f32){ middle[0], middle[1] + 20 };
+        const from = game.mobs.middle(0) + engine_fixed.from_px(.{ 0, 20 });
         game.mobs.face[0] = .{ 0, engine_fixed.one };
         game.sounds = .empty;
         _ = hit.hit_mob_plain(game.make_scene(), 0, .{ .way = .left }, .light, 1, 0, from, .clank);

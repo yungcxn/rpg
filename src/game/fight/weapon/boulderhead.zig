@@ -1,39 +1,41 @@
 //! Boulderhead, the maul: pendulum swings, crush, spin, drop
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Boulderhead moves
 
-// px the stone's weight drags the player along a pendulum swing over its active part
-pub const drag_px = 6.0;
-// how far the pendulum's knock leans ahead against its sideways run (1: as much ahead)
-pub const knock_ahead = 0.5;
-// px from the crush's impact every mob is shoved outward
-pub const crush_radius = 26.0;
-// px a tick the crush throws what stands around its impact
-pub const crush_knock = 5.0;
-// the earthquake drop's crack: px it starts back toward the player from the stone, px it runs,
-// px a tick
-pub const crack_back = 6.0;
-pub const crack_px = 48.0;
-pub const crack_speed = 4.0;
-// its rock spikes: the first px along it, then one every px, a pair either side of it every
-// third spot, px wide at the foot by size (small, mid, tall: up to a third and two thirds of the
-// run, then tall)
-pub const spike_first = 4.0;
-pub const spike_every = 5.0;
-pub const spike_side = 3.0;
+// lengths and speeds in subpixels (a tick), shares in hundredths
+// how far the stone's weight drags the player along a pendulum swing over its active part
+pub const drag = engine_fixed.sub(6);
+// how far the pendulum's knock leans ahead against its sideways run (100: as much ahead)
+pub const knock_ahead = 50;
+// from the crush's impact every mob is shoved outward
+pub const crush_radius = engine_fixed.sub(26);
+// a tick the crush throws what stands around its impact
+pub const crush_knock = engine_fixed.sub(5);
+// the earthquake drop's crack: how far it starts back toward the player from the stone, how far
+// it runs, how fast
+pub const crack_back = engine_fixed.sub(6);
+pub const crack_run = engine_fixed.sub(48);
+pub const crack_speed = engine_fixed.sub(4);
+// its rock spikes: the first along it, then one every so far, a pair either side of it every
+// third spot; px wide at the foot and px tall by size (small, mid, tall: up to a third and two
+// thirds of the run, then tall)
+pub const spike_first = engine_fixed.sub(4);
+pub const spike_every = engine_fixed.sub(5);
+pub const spike_side = engine_fixed.sub(3);
 pub const spike_widths = [3]f32{ 7, 9, 11 };
 pub const spike_heights = [3]f32{ 12, 18, 26 };
-// Millstone roll: px a tick the stone rolls out (with the crack's front) and is reeled back, px a
-// tick it throws aside what it meets, px it reaches round its middle on the ground
+// Millstone roll: a tick the stone rolls out (with the crack's front) and is reeled back, a tick
+// it throws aside what it meets, how far it reaches round its middle on the ground
 pub const roll_speed = crack_speed;
-pub const reel_speed = 6.0;
-pub const roll_knock = 6.0;
-pub const roll_reach = 7.0;
-// how far its throw leans along the roll against the sideways throw (1: as much)
-pub const roll_lean = 0.3;
+pub const reel_speed = engine_fixed.sub(6);
+pub const roll_knock = engine_fixed.sub(6);
+pub const roll_reach = engine_fixed.sub(7);
+// how far its throw leans along the roll against the sideways throw (100: as much)
+pub const roll_lean = 30;
 
 // the swings the stone's weight carries the player along with, knocking sideways
 pub fn pendulum(move: combat.Move) bool {

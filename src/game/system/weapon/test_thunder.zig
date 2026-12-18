@@ -20,9 +20,9 @@ fn scroll_with(dx: f32, gap: f32) Game {
     test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
     game.mobs.n = if (two) 2 else 1;
     game.player.dir = .right;
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     for (0..game.mobs.n) |i| {
-        const mob_feet = game.mobs.feet_px(i);
+        const mob_feet = engine_fixed.to_float(game.mobs.feet(i));
         const target_x = feet[0] + dx + @as(f32, @floatFromInt(i)) * gap;
         const shift = @Vector(2, f32){ target_x - mob_feet[0], feet[1] - mob_feet[1] };
         game.mobs.pos[i] += engine_fixed.from_floats(shift);
@@ -127,7 +127,7 @@ test "thunder: the strike reaches wider in rain, wider still in a storm" {
     game.weather_forced = .{ .kind = .storm, .strength = 1 };
     const storm = Thunder.radius(game.weather(), 0);
     try t.expect(dry < wet and wet < storm);
-    try t.expectEqual(@as(f32, Thunder.radius_least * 2), storm);
+    try t.expectEqual(engine_fixed.sub(Thunder.radius_least * 2), storm);
 }
 
 test "thunder: a full charge brings two echo bolts a little apart and later, a tap none" {

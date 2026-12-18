@@ -58,7 +58,7 @@ test "a hit breaks a swing and the player flinches, then stands again" {
     var game = Game.init_plain();
     game.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, game.player.mode);
-    const below = engine_fixed.to_float(game.player.pos) + @Vector(2, f32){ 8, 40 };
+    const below = game.player.pos + engine_fixed.from_px(.{ 8, 40 });
     game.hurt(fight_hp.half_heart, below);
     try t.expect(game.player.mode != .attack and game.player.flinching());
     for (0..20) |_| game.step(.empty);

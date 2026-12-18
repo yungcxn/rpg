@@ -47,7 +47,8 @@ test "a throw leaves the hands at mouth height and lands as far out as the head 
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
     const release_px = @as(f32, carry.release_height) / engine_fixed.one;
-    const release = game.player.feet_middle()[1] - engine_shader_layout.tile_px - release_px;
+    const feet_y = engine_fixed.float_of(game.player.feet_middle()[1]);
+    const release = feet_y - engine_shader_layout.tile_px - release_px;
     const pot_middle = release + ink_middle_in_cell;
     const mouth_y = engine_fixed.to_float(game.player.pos)[1] + mouth_below_sprite_top;
     try t.expectApproxEqAbs(mouth_y, pot_middle, 1);

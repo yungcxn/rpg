@@ -36,7 +36,12 @@ pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
 /// a hamstrung mob's next wind up acts one tick in this many, so it runs this many times long
 pub const limp_stretch = 2;
 /// px a mob turns on an annoying source from, by its stacks
-pub const annoy_reach = [_]f32{ 0, 32, 48, 64 };
+pub const annoy_reach = [_]i32{
+    0,
+    engine_fixed.sub(32),
+    engine_fixed.sub(48),
+    engine_fixed.sub(64),
+};
 comptime {
     std.debug.assert(StatusCharge.every.len == rules.get(.charge).max + 2);
     std.debug.assert(annoy_reach.len == rules.get(.annoying).max + 1);

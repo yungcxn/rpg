@@ -49,7 +49,7 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode == .attack and game.sounds.contains(.leo_jab));
     const behind = engine_fixed.to_float(game.player.pos) - @Vector(2, f32){ 8, 0 };
-    game.hurt(fight_hp.half_heart, behind);
+    game.hurt(fight_hp.half_heart, engine_fixed.from_floats(behind));
     try t.expect(game.sounds.contains(.leo_hiss));
 }
 

@@ -62,14 +62,15 @@ fn heard(game: *Game, ticks: usize, sound: recipe.Id) bool {
 test "boulderhead: the forehand swing throws a mob sideways and drags the player with it" {
     var game = Game.init_plain();
     boulderhead_at(&game, 30);
-    const at = game.mobs.middle_px(0);
-    const feet = game.player.feet_middle();
+    const at = engine_fixed.to_float(game.mobs.middle(0));
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     game.step(test_util.press(.attack));
     run(&game, 40);
     try t.expect(game.mobs.hp[0] < 2000);
-    const moved = game.mobs.middle_px(0) - at;
+    const moved = engine_fixed.to_float(game.mobs.middle(0)) - at;
     try t.expect(moved[1] < -10 and @abs(moved[1]) > @abs(moved[0]));
-    try t.expect(game.player.feet_middle()[1] < feet[1] - fight_weapon_boulderhead.drag_px / 2);
+    const half_drag = engine_fixed.float_of(fight_weapon_boulderhead.drag) / 2;
+    try t.expect(engine_fixed.to_float(game.player.feet_middle())[1] < feet[1] - half_drag);
 }
 
 test "boulderhead: a mob thrown into a wall takes the slam and stands open" {
@@ -96,14 +97,15 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
     var game = Game.init_plain();
     boulderhead_at(&game, 60);
     const spec = fight_class.spec(.boulderhead, .heavy);
-    const impact_x = game.player.feet_middle()[0] + spec.reach;
-    const crush_edge = impact_x + fight_weapon_boulderhead.crush_radius - 4;
-    game.mobs.pos[0][0] += engine_fixed.from_float(crush_edge - game.mobs.middle_px(0)[0]);
-    const at = game.mobs.middle_px(0);
+    const impact_x = engine_fixed.to_float(game.player.feet_middle())[0] + spec.reach;
+    const crush_edge = impact_x + engine_fixed.float_of(fight_weapon_boulderhead.crush_radius) - 4;
+    const shift = crush_edge - engine_fixed.to_float(game.mobs.middle(0))[0];
+    game.mobs.pos[0][0] += engine_fixed.from_float(shift);
+    const at = engine_fixed.to_float(game.mobs.middle(0));
     game.step(test_util.press(.heavy));
     try t.expect(heard(&game, spec.total() + 10, .boulderhead_crush_land));
     try t.expectEqual(@as(u16, 2000), game.mobs.hp[0]);
-    try t.expect(game.mobs.middle_px(0)[0] > at[0] + 8);
+    try t.expect(engine_fixed.to_float(game.mobs.middle(0))[0] > at[0] + 8);
 }
 
 test "boulderhead: the drop's crack topples what stands on its line ahead, not beside it" {
@@ -137,11 +139,11 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     game.solid = @splat(false);
     game.mobs.n = 0;
     const tile = engine_shader_layout.tile_px;
-    const at = @Vector(2, f32){ 21 * tile - 3, 20 * tile + 8 };
-    game.solid[overworld.tile_index(.{ 21 * tile, at[1] })] = true;
+    const at = engine_fixed.from_px(.{ 21 * tile - 3, 20 * tile + 8 });
+    game.solid[overworld.tile_index(.{ 21 * tile, 20 * tile + 8 })] = true;
     game.runs.boulderhead.crack = .{
         .at = at,
-        .way = .{ 1, 0 },
+        .way = .{ engine_fixed.one, 0 },
         .damage = 10,
         .gain = 0,
         .poise = 0,
@@ -151,7 +153,7 @@ test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves
     game.runs.boulderhead.run_crack(game.make_scene());
     try t.expect(game.parts.count(.crack) > 0 and game.parts.count(.clod) > 0);
     try t.expect(game.sounds.contains(.boulderhead_crack_wall));
-    try t.expectEqual(fight_weapon_boulderhead.crack_px, game.runs.boulderhead.crack.?.run);
+    try t.expectEqual(fight_weapon_boulderhead.crack_run, game.runs.boulderhead.crack.?.run);
 }
 
 test "boulderhead: the drop raises spikes along the crack from short of the stone, gone after" {
@@ -162,16 +164,19 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     run(&game, 20);
     var up: usize = 0;
     var nearest = std.math.floatMax(f32);
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     for (game.runs.boulderhead.spikes.items) |spike| if (spike.up()) {
         up += 1;
-        nearest = @min(nearest, spike.at[0] - feet[0]);
-        try t.expect(@abs(spike.at[1] - feet[1]) <= fight_weapon_boulderhead.spike_side + 1);
+        const at = engine_fixed.to_float(spike.at);
+        nearest = @min(nearest, at[0] - feet[0]);
+        const side = engine_fixed.float_of(fight_weapon_boulderhead.spike_side);
+        try t.expect(@abs(at[1] - feet[1]) <= side + 1);
     };
     try t.expect(up >= 9);
     const spec = fight_class.spec(.boulderhead, .charged);
-    const crack_from = spec.reach - fight_weapon_boulderhead.crack_back;
-    try t.expect(nearest < crack_from + fight_weapon_boulderhead.spike_first + 1);
+    const crack_from = spec.reach - engine_fixed.float_of(fight_weapon_boulderhead.crack_back);
+    const first = engine_fixed.float_of(fight_weapon_boulderhead.spike_first);
+    try t.expect(nearest < crack_from + first + 1);
     run(&game, Boulderhead.spike_life + 1);
     for (game.runs.boulderhead.spikes.items) |sunk| try t.expect(!sunk.up());
 }
@@ -181,7 +186,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
         var game = Game.init_plain();
         boulderhead_at(&game, 70);
         game.skilltree.set_blade_level(.boulderhead, level);
-        const at = game.mobs.middle_px(0);
+        const at = engine_fixed.to_float(game.mobs.middle(0));
         for (0..fight_combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
         game.step(.empty);
         const rolled = game.runs.boulderhead.roll != null;
@@ -189,7 +194,7 @@ test "boulderhead: Millstone roll throws a mob on the line aside, then is reeled
         var moved: f32 = 0;
         for (0..40) |_| {
             game.step(.empty);
-            moved = @max(moved, @abs(game.mobs.middle_px(0)[1] - at[1]));
+            moved = @max(moved, @abs(engine_fixed.to_float(game.mobs.middle(0))[1] - at[1]));
         }
         try t.expect(game.runs.boulderhead.roll == null);
         if (rolled) try t.expect(moved > 8);

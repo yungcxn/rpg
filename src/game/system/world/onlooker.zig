@@ -1,5 +1,6 @@
 //! the princess by the player's form: near or not, her step back and startle with their sounds
 
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -20,7 +21,7 @@ fn middle() @Vector(2, f32) {
 }
 
 pub fn near(player: *const Player) bool {
-    const offset = player.feet_middle() - middle();
+    const offset = engine_fixed.to_float(player.feet_middle()) - middle();
     return @reduce(.Add, offset * offset) < EntityOnlooker.near_px * EntityOnlooker.near_px;
 }
 
@@ -31,7 +32,7 @@ pub fn step(scene: Scene, princess: *EntityOnlooker) void {
     princess.step(stance, scene.player.form, near(scene.player));
     const now = princess.*;
     const spot = middle();
-    const pan = audio_sfx.pan_of(spot[0] - scene.player.feet_middle()[0]);
+    const pan = audio_sfx.pan_of(spot[0] - engine_fixed.to_float(scene.player.feet_middle())[0]);
     if (now.flinch == EntityOnlooker.flinch_ticks) {
         scene.put(.princess_gasp, EngineAudioMixer.full, pan, 0);
     }

@@ -6,6 +6,7 @@
 // heavy counts while its mob stays in the ring (walking out lets go), the full count's cut in
 // freezes the world and the stomp has landed as it ends
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const Context = @import("Context.zig");
@@ -118,7 +119,7 @@ fn in_ring(from: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 
 fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, f32) {
     return switch (target) {
-        .mob => |i| scene.mobs.feet_px(i),
+        .mob => |i| engine_fixed.to_float(scene.mobs.feet(i)),
         .dummy => EntityDummy.feet(overworld.baked.dummy),
         .object => unreachable,
     };
@@ -130,12 +131,13 @@ fn reached(scene: Scene, target: fight_hit.Target) bool {
         .dummy => true,
         .object => unreachable,
     };
-    return live and in_ring(feet_of(scene, target), scene.player.feet_middle());
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
+    return live and in_ring(feet_of(scene, target), feet);
 }
 
 /// the nearest mob (or the dummy) whose ring holds the player: the one the ring shows round
 pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target {
-    const feet = player.feet_middle();
+    const feet = engine_fixed.to_float(player.feet_middle());
     var best: ?fight_hit.Target = null;
     var best_px: f32 = std.math.inf(f32);
     const dummy = EntityDummy.feet(overworld.baked.dummy);
@@ -145,7 +147,7 @@ pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target
     }
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const mob_feet = mobs.feet_px(i);
+        const mob_feet = engine_fixed.to_float(mobs.feet(i));
         const distance = engine_vecmath.distance(mob_feet, feet);
         if (!in_ring(mob_feet, feet) or distance >= best_px) continue;
         best = .{ .mob = @intCast(i) };
@@ -194,7 +196,9 @@ pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
     // the cut in's freeze is over: its stomp plays on in the world (the hand forms, falls)
     if (self.cut_in and scene.juice.hit_stop == 0) {
         self.cut_in = false;
-        if (self.target) |target| scene.play_at(.glove_form, feet_of(scene, target)[0]);
+        if (self.target) |target| {
+            scene.play_at(.glove_form, engine_fixed.from_float(feet_of(scene, target)[0]));
+        }
     }
     for (&self.claps, 0..) |*clapping, i| {
         if (clapping.* == 0) continue;
@@ -271,7 +275,7 @@ pub const Around = struct {
 /// the glove's place this tick: the view draws it, a new act starts from it
 pub fn place(self: *const Glove, around: Around) glove_path.Place {
     const player = around.player;
-    const feet = player.feet_middle();
+    const feet = engine_vecmath.middle(player.feet());
     const wagged = if (self.wag == 0) 0 else no_wag[no_wag.len -| self.wag];
     const hover = feet + @Vector(2, f32){ self.hover + wagged, hover_front };
     const state: glove_path.State = .{
@@ -314,11 +318,12 @@ pub fn body_of(
 ) glove_path.Body {
     const aimed = target orelse {
         const ahead = player.dir.ahead() * @as(@Vector(2, f32), @splat(air_px));
-        return .{ .feet = player.feet_middle() + ahead, .half = air_half, .face = air_face };
+        const feet = engine_vecmath.middle(player.feet());
+        return .{ .feet = feet + ahead, .half = air_half, .face = air_face };
     };
     const dummy = overworld.baked.dummy;
     return switch (aimed) {
-        .mob => |i| .of(mobs.body_of(i), mobs.feet_px(i)),
+        .mob => |i| .of(mobs.body_of(i), engine_fixed.to_float(mobs.feet(i))),
         .dummy => .of(EntityDummy.body(dummy), EntityDummy.feet(dummy)),
         .object => unreachable,
     };
@@ -338,10 +343,9 @@ fn contact_of(act: glove_path.Act) u16 {
 pub fn send(self: *Glove, scene: Scene, act: glove_path.Act, full: bool) void {
     const spec = scene.player.spec();
     const target = self.aim(scene);
-    const near: f32 = if (target) |aimed|
-        (if (scene.player.feet_middle()[0] >= feet_of(scene, aimed)[0]) 1 else -1)
-    else
-        1;
+    const feet_x = engine_fixed.float_of(scene.player.feet_middle()[0]);
+    const right_of = if (target) |aimed| feet_x >= feet_of(scene, aimed)[0] else true;
+    const near: f32 = if (right_of) 1 else -1;
     const far = act == .slap and scene.player.move == .light2;
     const count: u2 = switch (act) {
         .home, .count, .slap, .flick => 0,
@@ -380,7 +384,8 @@ fn land(self: *Glove, scene: Scene) void {
     self.cut_in = false;
     const target = self.target orelse return;
     const at = feet_of(scene, target);
-    const from = at + @Vector(2, f32){ self.side * 8, 0 };
+    const spot = engine_fixed.from_floats(at);
+    const from = engine_fixed.from_floats(at + @Vector(2, f32){ self.side * 8, 0 });
     switch (self.act) {
         .home, .count => unreachable,
         .slap, .flick => switch (target) {
@@ -410,10 +415,11 @@ fn land(self: *Glove, scene: Scene) void {
             const damage: u16 = @intFromFloat(@round(base * scale));
             const radius = fight_weapon_glove.stomp_radius[self.count];
             const stomped = stomps[self.count];
-            scene.play_at(stomped, at[0]);
+            scene.play_at(stomped, spot[0]);
             const rubble = rubble_gains[self.count];
-            if (rubble > 0) scene.play_pitched(.glove_rubble, at[0], rubble, 0);
-            _ = fight_hit.burst_at(scene, at, radius, damage, self.poise, stomped);
+            if (rubble > 0) scene.play_pitched(.glove_rubble, spot[0], rubble, 0);
+            const reach = engine_fixed.from_float(radius);
+            _ = fight_hit.burst_at(scene, spot, reach, damage, self.poise, stomped);
             self.print = .{ .at = at, .count = self.count };
             if (target == .mob) stack(scene, target.mob);
             burst_rays(scene, at, 0, stomp_rays[self.count], .ground);
@@ -433,7 +439,7 @@ fn stack(scene: Scene, i: usize) void {
     if (most == 0 or scene.statuses.stacks(carrier, .clap) >= most) return;
     scene.statuses.add(carrier, .clap, EntityStatus.rules.get(.clap).ticks, most);
     const stacks = scene.statuses.stacks(carrier, .clap);
-    const x = scene.mobs.middle_px(i)[0];
+    const x = scene.mobs.middle(i)[0];
     if (stacks == most) {
         scene.statuses.pin(carrier, .clap, clap_wait);
         scene.play_at(.glove_armed, x);
@@ -455,12 +461,12 @@ pub fn dropped(self: *Glove, scene: Scene, drop: EntityStatus.Drop) void {
     const i = @backingInt(drop.carrier) - 1;
     if (drop.n != EntityStatus.max_for(scene.mobs.kind[i], .clap)) return;
     self.claps[i] = 1;
-    scene.play_at(.glove_clap_in, scene.mobs.middle_px(i)[0]);
+    scene.play_at(.glove_clap_in, scene.mobs.middle(i)[0]);
 }
 
 fn clap(scene: Scene, i: usize) void {
     if (!scene.mobs.alive(i)) return;
-    const middle = scene.mobs.middle_px(i);
+    const middle = scene.mobs.middle(i);
     const damage = fight_weapon_glove.clap_damage;
     const poise = fight_weapon_glove.clap_poise;
     _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, .glove_clap);
@@ -477,7 +483,7 @@ fn burst_rays(
     plane: engine_particle.Plane,
 ) void {
     fx_particle.rays(scene.parts, at, height, rays.n, rays.start, rays.speed, plane);
-    scene.play_at(.glove_glint, at[0]);
+    scene.play_at(.glove_glint, engine_fixed.from_float(at[0]));
 }
 
 /// a respawn: the glove home, no clap coming

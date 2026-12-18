@@ -4,6 +4,7 @@
 // it lets go the inferno bomb (lobbed, burning as it flies, bursting where it comes down); the
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_shot = @import("../fight/shot.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
@@ -44,7 +45,7 @@ dummy_next_catch: u32 = 0,
 /// the attack key
 pub fn twin(scene: Scene) void {
     const way = scene.player.dir.ahead();
-    const mid = scene.player.feet_middle();
+    const mid = engine_fixed.to_float(scene.player.feet_middle());
     const up = EntityShots.specs.getPtrConst(.fire_ball).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     const angle = std.math.atan2(way[1], way[0]);
@@ -62,7 +63,7 @@ pub fn twin(scene: Scene) void {
 /// held past a full charge and let go
 pub fn throw(scene: Scene) void {
     const way = scene.player.dir.ahead();
-    const mid = scene.player.feet_middle();
+    const mid = engine_fixed.to_float(scene.player.feet_middle());
     const up = EntityShots.specs.getPtrConst(.inferno).up;
     const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
     fight_shot.shoot(scene, .inferno, .player, at, way, scene.player.spec().damage);
@@ -73,7 +74,7 @@ pub fn toggle(circle: *Fire, scene: Scene) void {
     circle.on = !circle.on;
     const mid = scene.player.feet_middle();
     scene.play_at(if (circle.on) .circle_on else .circle_off, mid[0]);
-    scene.parts.burst(.flame, mid, 2, if (circle.on) 10 else 5, 1.4, 0.8);
+    scene.parts.burst(.flame, engine_fixed.to_float(mid), 2, if (circle.on) 10 else 5, 1.4, 0.8);
 }
 
 pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(2, f32) {
@@ -108,18 +109,19 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     }
     scene.vitals.mana -= draw;
     circle.turn = (circle.turn + 1) % circle_turn;
-    if (scene.tick % 20 == 0) scene.play_at(.circle_burn, scene.player.feet_middle()[0]);
-    const mid = scene.player.feet_middle();
+    const mid_at = scene.player.feet_middle();
+    if (scene.tick % 20 == 0) scene.play_at(.circle_burn, mid_at[0]);
+    const mid = engine_fixed.to_float(mid_at);
     if (scene.tick % 4 == 0) {
-        const flame = flames(circle, scene.player.feet_middle())[scene.tick / 4 % circle_flames];
+        const flame = flames(circle, mid)[scene.tick / 4 % circle_flames];
         scene.parts.emit(.flame, flame, 6, .{ 0, 0, 0.3 });
     }
     const spec = fight_class.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.tick < circle.next_catch[i]) continue;
-        if (!in_ring(mid, scene.mobs.feet_px(i))) continue;
+        if (!in_ring(mid, engine_fixed.to_float(scene.mobs.feet(i)))) continue;
         circle.next_catch[i] = scene.tick + circle_again;
-        _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid, .clank);
+        _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid_at, .clank);
         fight_burn.ignite(scene, i, 1);
     }
     const dummy = EntityDummy.feet(overworld.baked.dummy);
@@ -146,10 +148,11 @@ fn charging(scene: Scene) void {
     const gathering = player.fighter() == .fire and player.mode == .attack and
         player.move == .charge;
     if (!gathering) return;
-    const hands = player.hands_ground();
+    const hands_at = player.hands_ground();
+    const hands = engine_fixed.to_float(hands_at);
     if (player.mode_ticks == fight_combat.charge_full) {
         scene.parts.burst(.flame, hands, Player.hands_up, 12, 1.4, 1.8);
-        scene.play_at(.inferno_ready, hands[0]);
+        scene.play_at(.inferno_ready, hands_at[0]);
     } else if (player.mode_ticks % gather_every == 0) {
         const embers: usize = if (player.mode_ticks > fight_combat.charge_full) 3 else 1;
         scene.parts.burst(.ember, hands, Player.hands_up, embers, 0.5, 0.6);

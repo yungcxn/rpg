@@ -839,25 +839,23 @@ pub fn feet(self: *const Player) [4]f32 {
     return .{ at[0] + box_x, at[1] + box_y, box_w, box_h };
 }
 
-pub fn feet_middle(self: *const Player) @Vector(2, f32) {
-    const feet_box = self.feet();
-    return .{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
+/// the feet box's middle in subpixels
+pub fn feet_middle(self: *const Player) engine_fixed.Vec {
+    return self.pos + engine_fixed.from_px(.{ box_x, box_y }) +
+        engine_fixed.from_px(.{ box_w, box_h }) / @as(engine_fixed.Vec, @splat(2));
 }
 
 /// the casting hands: hands_out px ahead of the feet along the facing, hands_up px over them
 const hands_out = 6;
 pub const hands_up = 10;
 
-pub fn hands(self: *const Player) @Vector(2, f32) {
-    const ahead = self.dir.ahead();
-    const middle = self.feet_middle();
-    return .{ middle[0] + ahead[0] * hands_out, middle[1] - hands_up + ahead[1] * hands_out };
+pub fn hands(self: *const Player) engine_fixed.Vec {
+    return self.hands_ground() - engine_fixed.from_px(.{ 0, hands_up });
 }
 
-pub fn hands_ground(self: *const Player) @Vector(2, f32) {
-    const ahead = self.dir.ahead();
-    const middle = self.feet_middle();
-    return .{ middle[0] + ahead[0] * hands_out, middle[1] + ahead[1] * hands_out };
+pub fn hands_ground(self: *const Player) engine_fixed.Vec {
+    const out = self.dir.way() * @as(engine_fixed.Vec, @splat(hands_out));
+    return self.feet_middle() + engine_fixed.from_px(out);
 }
 
 pub fn flinching(self: *const Player) bool {

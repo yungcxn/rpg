@@ -114,7 +114,7 @@ test "ebur: the held light keeps the draw, walking slowly facing ahead; let go i
     try t.expectEqual(fight_combat.Move.flurry, game.player.move);
     try t.expectEqual(.right, game.player.dir);
     try t.expectEqual(@as(u8, 0), game.shots.n);
-    const walked = game.player.feet_middle()[1] - from[1];
+    const walked = engine_fixed.float_of(game.player.feet_middle()[1] - from[1]);
     try t.expect(walked > 10 and walked <= 60 * fight_class.spec(.ebur, .flurry).niche.walk + 1);
     game.step(.empty);
     try t.expectEqual(fight_combat.Move.light2, game.player.move);
@@ -128,9 +128,9 @@ test "ebur: the second heavy steps a tile back as it shoots" {
     while (game.player.mode_ticks < game.player.spec().chain_from) game.step(.empty);
     game.step(test_util.press(.heavy));
     try t.expectEqual(fight_combat.Move.heavy2, game.player.move);
-    const from = game.player.feet_middle()[0];
+    const from = engine_fixed.to_float(game.player.feet_middle())[0];
     while (game.player.mode == .attack) game.step(.empty);
-    try t.expectApproxEqAbs(from - tile, game.player.feet_middle()[0], 2);
+    try t.expectApproxEqAbs(from - tile, engine_fixed.to_float(game.player.feet_middle())[0], 2);
 }
 
 // the piercing shot let go after `draw` ticks of the held heavy at two mobs in a row

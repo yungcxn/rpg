@@ -65,7 +65,8 @@ pub fn use_held(scene: Scene) bool {
                 scene.statuses.add(.player, .mend, @intCast(every * k), mend_halves);
             }
             scene.sounds.insert(.slowheal);
-            scene.parts.burst(.balm, scene.player.feet_middle(), 8, 8, 0.6, 0.4);
+            const feet = engine_fixed.to_float(scene.player.feet_middle());
+            scene.parts.burst(.balm, feet, 8, 8, 0.6, 0.4);
         },
         .bait => {
             uses.bait = .{ .at = ahead, .left = bait_ticks };
@@ -79,7 +80,7 @@ pub fn use_held(scene: Scene) bool {
 // where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
 fn landing(scene: Scene) @Vector(2, f32) {
-    const from = scene.player.feet_middle();
+    const from = engine_fixed.to_float(scene.player.feet_middle());
     const dir = scene.player.dir.ahead();
     var at = interact.feet_and_reach(scene.player)[1];
     var d: f32 = interact.talk_reach_px + toss_step;
@@ -134,14 +135,14 @@ pub fn dropped(scene: Scene, drop: EntityStatus.Drop) void {
     if (drop.kind != .mend or drop.carrier != .player) return;
     const hp = @as(u16, drop.n) * fight_hp.half_heart;
     scene.vitals.health = player_health.heal(scene.vitals.health, hp, scene.skilltree.max_health);
-    scene.parts.burst(.balm, scene.player.feet_middle(), 10, 4, 0.5, 0.5);
+    scene.parts.burst(.balm, engine_fixed.to_float(scene.player.feet_middle()), 10, 4, 0.5, 0.5);
 }
 
 // a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
 pub fn swatted(scene: Scene) void {
     const uses = scene.uses;
     scene.parts.burst(.scent, uses.bait.at, 2, swat_wisps, 0.6, 0.5);
-    scene.play_at(.bait_swat, uses.bait.at[0]);
+    scene.play_at(.bait_swat, engine_fixed.from_float(uses.bait.at[0]));
 }
 
 fn lighting_flare(
@@ -160,16 +161,14 @@ fn lighting_flare(
 
 /// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
-pub fn shied(
-    scene: Scene,
-    i: usize,
-    player_at: @Vector(2, f32),
-) ?@Vector(2, f32) {
+pub fn shied(scene: Scene, i: usize, player_at: engine_fixed.Vec) ?engine_fixed.Vec {
     const mobs = scene.mobs;
     if (!mobs.row(i).shies_light or !world_lighting.is_night(scene.hour)) return null;
-    const mid = mobs.middle_px(i);
-    const flare = lighting_flare(scene.uses, mid, player_at) orelse return null;
-    return away_from(engine_fixed.float_of(mobs.row(i).senses.give_up), mid, flare);
+    const mid = engine_fixed.to_float(mobs.middle(i));
+    const me = engine_fixed.to_float(player_at);
+    const flare = lighting_flare(scene.uses, mid, me) orelse return null;
+    const give_up = engine_fixed.float_of(mobs.row(i).senses.give_up);
+    return engine_fixed.from_floats(away_from(give_up, mid, flare));
 }
 
 // past the give up range, straight away from the light: a chase breaks off, nothing is spotted

@@ -54,7 +54,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     const scene = context.scene;
     const i = blow.mob;
     const move = scene.player.move;
-    const at = scene.mobs.middle_px(i);
+    const at = scene.mobs.middle(i);
     if (move == .charged) scene.play_at(.dreck_screech, at[0]);
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
@@ -64,7 +64,7 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
         fight_hit.deepen(scene, fight_combat.weight(move), level - 1);
     }
     if (move == .lunge) {
-        scene.mobs.grab(i, engine_fixed.from_floats(blow.from), fight_weapon_dreck.clinch_ticks);
+        scene.mobs.grab(i, blow.from, fight_weapon_dreck.clinch_ticks);
         scene.play_at(.dreck_grab, at[0]);
     }
     if (move == .back_cut) {
@@ -87,8 +87,9 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     scene.play_at(.gunk_full, at[0]);
     self.full_mob = @intCast(i);
     self.full_left = full_flash_ticks;
-    const dy = scene.mobs.row(i).feet_dy;
-    const feet = .{ at[0], at[1] + dy };
+    const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
+    const shown = engine_fixed.to_float(at);
+    const feet = .{ shown[0], shown[1] + dy };
     scene.parts.burst(.grime, feet, dy, full_clots, full_clot_speed, full_clot_lift);
 }
 

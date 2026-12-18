@@ -150,7 +150,7 @@ test "moon: the crescent leaves from the middle of the swing, past the body, eve
         while (count(&game, .moon) == 0) game.step(.empty);
         // the body stands 16 px wide and 32 tall over the feet; the crescent's middle leaves it
         // (going up it leaves from behind the head), and stays within the swing's reach
-        const out = game.shots.pos[0] - game.player.feet_middle();
+        const out = game.shots.pos[0] - engine_fixed.to_float(game.player.feet_middle());
         const past: f32 = switch (facing) {
             .right => out[0] - 8,
             .left => -out[0] - 8,

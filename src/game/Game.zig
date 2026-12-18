@@ -308,7 +308,7 @@ pub fn talk_tick(
 }
 
 fn tile_under_feet(self: *const Game) usize {
-    return overworld.tile_index(self.player.feet_middle());
+    return overworld.tile_index(engine_fixed.to_float(self.player.feet_middle()));
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
@@ -497,11 +497,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.events.rolled) {
         scene.cue(.roll, kit.roll, 0);
         self.vitals.spend(self.player.rolling.stamina);
-        const feet = self.player.feet_middle();
+        const feet = engine_fixed.to_float(self.player.feet_middle());
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
-        const feet = self.player.feet_middle();
+        const feet = engine_fixed.to_float(self.player.feet_middle());
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.5, 1);
     }
@@ -516,8 +516,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         system_fx_particle.burst_off(
             &self.parts,
             .tuft,
-            mid,
-            engine_cull.bottom(sprite),
+            engine_fixed.from_floats(mid),
+            engine_fixed.from_float(engine_cull.bottom(sprite)),
             10,
             0.8,
         );
@@ -632,7 +632,7 @@ fn step_body(self: *Game, stride: Stride) world_air.Crowns {
     const scene = self.make_scene();
     system_player_sound.breathe(scene, stride.ran);
     system_player_sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
-    const feet = self.player.feet_middle();
+    const feet = engine_fixed.to_float(self.player.feet_middle());
     system_fx_particle.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
     const wet = @max(scene.weather.rain(), self.vitals.wetness);
     system_fx_particle.spawn_drips(&self.parts, feet, wet);
@@ -640,7 +640,7 @@ fn step_body(self: *Game, stride: Stride) world_air.Crowns {
     system_fx_particle.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
     const crowns = world_air.spawn(&self.parts, overworld.baked.air_land(), .{
         .tick = self.tick,
-        .at = self.player.feet_middle(),
+        .at = engine_fixed.to_float(self.player.feet_middle()),
         .hour = self.hour(),
         .weather = self.weather(),
     });
@@ -658,7 +658,7 @@ fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
     const tile_y: usize = @intFromFloat(
         std.math.clamp(feet[1] / engine_shader_layout.tile_px, 0, world_grid.h - 1),
     );
-    const ear = self.player.feet_middle();
+    const ear = engine_fixed.to_float(self.player.feet_middle());
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
         scene.put(.howl, echo_gain, system_world_listener.forest_side(tile_x, tile_y), echo_pitch);
     if (!self.ambience_on) {
@@ -723,13 +723,13 @@ fn ledge_hop(self: *Game) void {
 }
 
 /// a mob's hit from outside the tick (dev, tests): a death respawns at once
-pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, f32)) void {
+pub fn mob_hit(self: *Game, hp: u16, from: engine_fixed.Vec) void {
     system_fight_hurt.by_mob(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }
 
 /// a hurt from outside the tick (dev, tests): a death respawns at once
-pub fn hurt(self: *Game, hp: u16, from: @Vector(2, f32)) void {
+pub fn hurt(self: *Game, hp: u16, from: engine_fixed.Vec) void {
     system_fight_hurt.take(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }

@@ -110,8 +110,8 @@ pub fn flight(
 
 /// the wedge the wire swept from angle `start` to `end` (start <= end), out to its length plus
 /// slack
-pub fn swept(self: Reel, from: @Vector(2, f32), start: f32, end: f32, at: @Vector(2, f32)) bool {
-    const offset = at - from;
+pub fn swept(self: Reel, from: engine_fixed.Vec, start: f32, end: f32, at: engine_fixed.Vec) bool {
+    const offset = engine_fixed.to_float(at - from);
     const reach = self.arc() + wire_slack;
     if (@reduce(.Add, offset * offset) > reach * reach) return false;
     const angle = std.math.atan2(offset[1], offset[0]);
@@ -138,14 +138,14 @@ pub fn face_angle(mobs: *const Mobs, i: usize) f32 {
 
 /// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
 /// so the timer's order in the tick never lets it skip a body)
-pub fn sweeps(mobs: *const Mobs, i: usize, at: @Vector(2, f32)) bool {
+pub fn sweeps(mobs: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
     if (mobs.state[i] != .lunge or mobs.reels[i].hold != .free) return false;
     const face = face_angle(mobs, i);
     const active: f32 = @floatFromInt(mobs.strike(i).active);
     const left: f32 = @floatFromInt(mobs.timer[i]);
     const start = wire_angle(face, .sweep, (active - left - 1) / active);
     const end = wire_angle(face, .sweep, (active - left + 1) / active);
-    return mobs.reels[i].swept(mobs.middle_px(i), start, end, at);
+    return mobs.reels[i].swept(mobs.middle(i), start, end, at);
 }
 
 /// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
@@ -325,29 +325,35 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
     }
     const start = wire_angle(0, .sweep, 0);
     const end = wire_angle(0, .sweep, 1);
-    try std.testing.expect(reel.swept(at, start, end, .{ at[0] + reel.arc(), at[1] }));
-    try std.testing.expect(reel.swept(at, start, end, .{ at[0] + 10, at[1] - 5 }));
-    const past_slack = at[0] + reel.arc() + wire_slack + 1;
-    try std.testing.expect(!reel.swept(at, start, end, .{ past_slack, at[1] }));
-    try std.testing.expect(!reel.swept(at, start, end, .{ at[0] - 10, at[1] }));
-    try std.testing.expect(!reel.swept(at, start, (start + end) / 2, .{ at[0] + 10, at[1] + 5 }));
+    const from = engine_fixed.from_floats(at);
+    const tip = engine_fixed.from_floats(.{ at[0] + reel.arc(), at[1] });
+    const inside = engine_fixed.from_floats(.{ at[0] + 10, at[1] - 5 });
+    const past_slack = engine_fixed.from_floats(.{ at[0] + reel.arc() + wire_slack + 1, at[1] });
+    const behind = engine_fixed.from_floats(.{ at[0] - 10, at[1] });
+    const late = engine_fixed.from_floats(.{ at[0] + 10, at[1] + 5 });
+    try std.testing.expect(reel.swept(from, start, end, tip));
+    try std.testing.expect(reel.swept(from, start, end, inside));
+    try std.testing.expect(!reel.swept(from, start, end, past_slack));
+    try std.testing.expect(!reel.swept(from, start, end, behind));
+    try std.testing.expect(!reel.swept(from, start, (start + end) / 2, late));
     var wound = reel;
     wound.notch = reach_notch;
-    try std.testing.expect(!wound.swept(at, start, end, .{ at[0] + reel.arc(), at[1] }));
+    try std.testing.expect(!wound.swept(from, start, end, tip));
 }
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
     mobs.face[0] = .{ engine_fixed.one, 0 };
     mobs.state[0] = .lunge;
-    const mid = mobs.middle_px(0);
+    const mid = engine_fixed.to_float(mobs.middle(0));
     const front = @Vector(2, f32){ mid[0] + 20, mid[1] };
     var met = false;
     var ticks: u16 = mobs.strike(0).active;
     while (ticks > 0) : (ticks -= 1) {
         mobs.timer[0] = ticks;
-        met = met or sweeps(&mobs, 0, front);
-        try std.testing.expect(!sweeps(&mobs, 0, .{ mid[0] - 20, mid[1] }));
+        met = met or sweeps(&mobs, 0, engine_fixed.from_floats(front));
+        const behind = engine_fixed.from_floats(.{ mid[0] - 20, mid[1] });
+        try std.testing.expect(!sweeps(&mobs, 0, behind));
     }
     try std.testing.expect(met);
 }

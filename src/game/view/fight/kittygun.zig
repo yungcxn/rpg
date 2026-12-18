@@ -28,7 +28,8 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
     };
     const level = seen.skilltree.blade_gain(.kittygun);
     const mouth = art_player.kitty.flash_at[level].get(cat.dir);
-    const corner = cat.pos - @Vector(2, f32){ @floatFromInt(mouth[0]), @floatFromInt(mouth[1]) };
+    const at = engine_fixed.to_float(cat.pos);
+    const corner = at - @Vector(2, f32){ @floatFromInt(mouth[0]), @floatFromInt(mouth[1]) };
     const look = art_player.kitty.cats[level].get(dir);
     const cell = look.cell(@backingInt(frame));
     const top_left = @round(corner);

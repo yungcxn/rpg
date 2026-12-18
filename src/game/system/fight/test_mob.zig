@@ -60,7 +60,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
     var game = Game.init_plain();
     game.mobs.n = 1;
     test_util.still(&game, 0);
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     var clanks: u32 = 0;
     var downs: u32 = 0;
     const blows = test_util.grazer.hp / test_util.light1.damage;
@@ -189,7 +189,7 @@ const crab = entity_mob_kind.table.get(.crab);
 
 fn lone_crab(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.crab});
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     game.player.place(engine_fixed.from_floats(.{ middle[0] + 4, middle[1] - 26 }));
     game.player.dir = .left;
 }
@@ -268,7 +268,7 @@ const banger_harm = entity_mob_kind.table.get(.banger).blast.?.harm;
 
 fn lone_banger(game: *Game, offset: @Vector(2, f32)) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.banger});
-    test_util.feet_at(game, game.mobs.middle_px(0) + offset);
+    test_util.feet_at(game, engine_fixed.to_float(game.mobs.middle(0)) + offset);
     game.mobs.state[0] = .brace;
     game.mobs.timer[0] = 1;
 }
@@ -308,12 +308,12 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     game.mobs.timer[0] = 1;
     test_util.still(&game, 1);
     const hp = game.mobs.hp[1];
-    try t.expect(!world_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(!world_listener.scared(&game.hush, feet_px(&game)));
     bang(&game, false);
     try t.expect(game.mobs.open(1) and game.mobs.hp[1] == hp - banger_harm);
-    try t.expect(world_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(world_listener.scared(&game.hush, feet_px(&game)));
     game.hush.age = entity_mob_kind.table.get(.banger).blast.?.hush_ticks;
-    try t.expect(!world_listener.scared(&game.hush, game.player.feet_middle()));
+    try t.expect(!world_listener.scared(&game.hush, feet_px(&game)));
 }
 
 test "at night a banger holds its fire" {
@@ -328,10 +328,10 @@ test "at night a banger holds its fire" {
 fn lone_tripod(game: *Game, offset: @Vector(2, f32)) void {
     const k = std.mem.indexOfScalar(entity_mob.Kind, overworld.baked.mob_kinds, .tripod).?;
     test_util.arena(game, overworld.baked.mob_homes[k .. k + 1], &.{.tripod});
-    test_util.feet_at(game, game.mobs.feet_px(0) + offset);
+    test_util.feet_at(game, engine_fixed.to_float(game.mobs.feet(0)) + offset);
     game.mobs.state[0] = .count;
     game.mobs.tripods.at(0).count = entity_mob_tripod.beam.count - 1;
-    game.mobs.tripods.at(0).beam = engine_fixed.from_floats(game.player.feet_middle());
+    game.mobs.tripods.at(0).beam = game.player.feet_middle();
 }
 
 // the gunk shortcut (dreck-knife, 2026-12-08): only a lunge and a bang spent it
@@ -374,7 +374,7 @@ test "a tripod's burst hurts the player on its line once; a mob on the line take
     pair.mobs.pos[1] += left_of_feet - pair.mobs.middle(1);
     pair.mobs.state[0] = .count;
     pair.mobs.tripods.at(0).count = entity_mob_tripod.beam.count - 1;
-    pair.mobs.tripods.at(0).beam = engine_fixed.from_floats(pair.player.feet_middle());
+    pair.mobs.tripods.at(0).beam = pair.player.feet_middle();
     const hp = pair.mobs.hp[1];
     pair.step(.empty);
     try t.expect(pair.mobs.hp[1] < hp and pair.vitals.health == Skilltree.start_health);
@@ -403,7 +403,7 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
         if (kind != .kite) continue;
         placed += 1;
         var game = Game.init_plain();
-        const middle = game.mobs.middle_px(i);
+        const middle = engine_fixed.to_float(game.mobs.middle(i));
         game.player.place(engine_fixed.from_floats(.{ middle[0] + 20, middle[1] - 26 }));
         var swept = false;
         for (0..400) |_| {
@@ -445,4 +445,8 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     try t.expect(game.mobs.alive(0));
     try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
     try t.expectEqual(0, game.statuses.stacks(carrier, .poison));
+}
+
+fn feet_px(game: *const Game) @Vector(2, f32) {
+    return engine_fixed.to_float(game.player.feet_middle());
 }

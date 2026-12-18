@@ -16,8 +16,8 @@ const fight_hp = @import("../../fight/hp.zig");
 
 const Knocks = @This();
 
-// px a tick a hurled mob must still fly at for what it meets to slam it
-const slam_speed = 1.0;
+// a tick a hurled mob must still fly at for what it meets to slam it
+const slam_speed = engine_fixed.sub(1);
 
 // the mobs in flight and the hp the slam each one meets takes
 flying: EntityMobs.Set = .empty,
@@ -30,23 +30,24 @@ pub fn struck(
     scene: Scene,
     i: usize,
     spec: fight_combat.Spec,
-    from: @Vector(2, f32),
+    from: engine_fixed.Vec,
 ) void {
     if (spec.knock == 0) return;
-    self.hurl(scene, i, Boulderhead.knock_way(scene, i, from), spec.knock, slam_harm(spec.damage));
+    const way = Boulderhead.knock_way(scene, i, from);
+    self.hurl(scene, i, way, engine_fixed.from_float(spec.knock), slam_harm(spec.damage));
 }
 
-/// mob i thrown along the unit `way` at `speed` px a tick; what it meets in flight takes
-/// `harm`
+/// mob i thrown along `way` (`one` long) at `speed` subpixels a tick; what it meets in flight
+/// takes `harm`
 pub fn hurl(
     self: *Knocks,
     scene: Scene,
     i: usize,
-    way: @Vector(2, f32),
-    speed: f32,
+    way: engine_fixed.Vec,
+    speed: i32,
     harm: u16,
 ) void {
-    if (!scene.mobs.hurl(i, engine_fixed.from_floats(.{ way[0] * speed, way[1] * speed }))) return;
+    if (!scene.mobs.hurl(i, engine_fixed.scale(way, speed))) return;
     self.flying.set(i);
     self.harm[i] = harm;
 }
@@ -61,16 +62,16 @@ pub fn step(self: *Knocks, scene: Scene) void {
     const mobs = scene.mobs;
     var left = self.flying.iterator(.{});
     while (left.next()) |i| {
-        const velocity = engine_fixed.to_float(mobs.aim[i]);
-        if (!in_flight(mobs, i) or engine_vecmath.len(velocity) < slam_speed) {
+        const slowed = engine_fixed.within(mobs.aim[i], .{ 0, 0 }, slam_speed - 1);
+        if (!in_flight(mobs, i) or slowed) {
             self.flying.unset(i);
             continue;
         }
         if (into_mob(mobs, i)) |j| {
             self.flying.unset(i);
-            const at = mobs.middle_px(i);
+            const at = mobs.middle(i);
             fight_hit.mob_blow(scene, j, self.harm[i], at, 0);
-            fight_hit.mob_blow(scene, i, self.harm[i], mobs.middle_px(j), 0);
+            fight_hit.mob_blow(scene, i, self.harm[i], mobs.middle(j), 0);
             fight_mob_turn.bumped(scene, i, false);
             scene.play_at(.mob_clash, at[0]);
         } else if (into_wall(scene, i)) |wall| {
@@ -104,20 +105,17 @@ fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
 }
 
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
-fn into_wall(scene: Scene, i: usize) ?@Vector(2, f32) {
+fn into_wall(scene: Scene, i: usize) ?engine_fixed.Vec {
     const mobs = scene.mobs;
-    const velocity = engine_fixed.to_float(mobs.aim[i]);
-    const middle = mobs.middle_px(i);
+    const velocity = mobs.aim[i];
+    const half_tile = engine_shader_layout.tile_px / 2 * engine_fixed.one;
     inline for (0..2) |axis| {
         if (@abs(velocity[axis]) >= slam_speed) {
             var base = mobs.base_of(i);
-            base[axis] += velocity[axis];
+            base[axis] += engine_fixed.float_of(velocity[axis]);
             if (world_grid.Tiles.first_solid_in(scene.solid, base) != null) {
-                var at = middle;
-                at[axis] += std.math.sign(velocity[axis]) * @as(
-                    f32,
-                    engine_shader_layout.tile_px,
-                ) / 2;
+                var at = mobs.middle(i);
+                at[axis] += std.math.sign(velocity[axis]) * half_tile;
                 return at;
             }
         }

@@ -310,7 +310,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const t = std.testing;
     const home = overworld.baked.mob_homes[0..1];
     var mobs: EntityMobs = .init(home, &.{.crab});
-    const middle = mobs.middle_px(0);
+    const middle = engine_fixed.to_float(mobs.middle(0));
     mobs.state[0] = .chase;
     var heard = crab_heard(&mobs, .{ middle[0] + 60, middle[1] }, .windup);
     for (heard[0..24], 0..) |sound, tick| try t.expectEqual(@as(?recipe.Id, switch (tick) {

@@ -1,5 +1,6 @@
 //! the particles heard as they touch down: leaves, crown drips, thrown drops, sparks
 
+const engine_fixed = @import("engine:fixed.zig");
 // one sound a group a tick, likelier the more touch down at once, placed at the nearest
 
 const std = @import("std");
@@ -40,7 +41,7 @@ fn group_of(kind: fx_particle_kind.Id) ?Group {
 }
 
 pub fn hear(scene: Scene, touches: []const fx_particle.Pool.Touch) void {
-    const ear = scene.player.feet_middle();
+    const ear = engine_fixed.to_float(scene.player.feet_middle());
     const far: @Vector(2, f32) = @splat(std.math.inf(f32));
     var count = std.EnumArray(Group, u8).initFill(0);
     var nearest = std.EnumArray(Group, @Vector(2, f32)).initFill(far);

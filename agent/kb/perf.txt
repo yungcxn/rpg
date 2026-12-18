@@ -40,6 +40,10 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
   world 0.89-0.92, ambience 0.90-0.94, mobs 0.94-0.98, scene 0.82-0.97 where it left 1; cpu B/A
   0.86-0.98 with every interval crossing 1. particles 1.07-1.15 slower: the wind memo in the
   pool step (an ab of only that: 1.08-1.12); reverted there, kept for the clouds' beat.
+- perf ab (2026-12-19, fp-fight points in subpixels, 15 rounds fast combat_full, base HEAD
+  5a5e7aaf): cpu B/A 1.014 [0.989, 1.037] same; ins player 0.947, mobs 0.991; particles 1.036
+  and scene 1.022 slower with their instructions flat (layout). One B round: audio_block 3.97 ms
+  and 5 minflt (audio code untouched; a machine event, not rerun).
 - wind memo bench (2026-12-18, release, one p core): 8 spots a tick equal (151 vs 145 ns), 40
   spots 748 -> 507 ns, 160 spots 2944 -> 1842 ns; a tick's particles ride the wind in single
   digits, a cloud beat in hundreds of cells.

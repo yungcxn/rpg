@@ -1,5 +1,6 @@
 //! tests: particles touching down are heard by group, placed and thinned
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const engine_particle = @import("engine:particle.zig");
 const fx_particle = @import("../../fx/particle.zig");
@@ -10,7 +11,7 @@ const particle_sound = @import("particle_sound.zig");
 
 // a touchdown `dx` px right of the player's feet
 fn touch(game: *const Game, kind: fx_particle_kind.Id, dx: f32) fx_particle.Pool.Touch {
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     return .{
         .x = @intFromFloat((feet[0] + dx) * engine_particle.pos_one),
         .y = @intFromFloat(feet[1] * engine_particle.pos_one),
@@ -55,7 +56,7 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
 test "touchdowns: a spark burst thrown up beside the player is heard as it lands" {
     var game = Game.init_plain();
     game.weather_forced = .{};
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     for (0..8) |i| {
         const spread: f32 = @floatFromInt(i);
         game.parts.emit(.spark, .{ feet[0] + 40, feet[1] }, 6, .{ spread * 0.1 - 0.4, 0, 0.5 });

@@ -1,6 +1,7 @@
 //! particle recipes: sprays and bursts off bodies, ground, cables and trees
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const half_tile = engine_shader_layout.tile_px / 2;
 const world_ambience = @import("../../world/ambience.zig");
 const fx_particle = @import("../../fx/particle.zig");
@@ -57,34 +58,40 @@ const dusk_hour = 19.5;
 const dawn_hour = 5.5;
 pub const cable_end = @Vector(2, f32){ 5, 4 };
 
+// the off helpers take the sim's subpixels; the pool flies in px floats until fp-fx
 pub fn burst_off(
     parts: *fx_particle.Pool,
     kind: fx_particle_kind.Id,
-    at: @Vector(2, f32),
-    foot: f32,
+    at_sub: engine_fixed.Vec,
+    foot_sub: i32,
     count: usize,
     speed: f32,
 ) void {
+    const at = engine_fixed.to_float(at_sub);
+    const foot = engine_fixed.float_of(foot_sub);
     parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], count, speed, 1.2);
 }
 
 pub fn spray_off(
     parts: *fx_particle.Pool,
     kind: fx_particle_kind.Id,
-    at: @Vector(2, f32),
-    foot: f32,
-    from: @Vector(2, f32),
+    at_sub: engine_fixed.Vec,
+    foot_sub: i32,
+    from_sub: engine_fixed.Vec,
     count: usize,
 ) void {
+    const at = engine_fixed.to_float(at_sub);
+    const foot = engine_fixed.float_of(foot_sub);
+    const from = engine_fixed.to_float(from_sub);
     const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
     parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], count, dir, 0.9, 1.1, 1.2);
 }
 
 pub fn spark_off(
     parts: *fx_particle.Pool,
-    at: @Vector(2, f32),
-    foot: f32,
-    from: @Vector(2, f32),
+    at: engine_fixed.Vec,
+    foot: i32,
+    from: engine_fixed.Vec,
     count: usize,
 ) void {
     const touch = contact(at, foot, from);
@@ -96,7 +103,10 @@ pub fn spark_off(
 // meeting point, its height over it and the blow's angle
 const Contact = struct { ground: @Vector(2, f32), z: f32, dir: f32 };
 
-fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
+fn contact(at_sub: engine_fixed.Vec, foot_sub: i32, from_sub: engine_fixed.Vec) Contact {
+    const at = engine_fixed.to_float(at_sub);
+    const foot = engine_fixed.float_of(foot_sub);
+    const from = engine_fixed.to_float(from_sub);
     const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
     const meet: @Vector(2, f32) = .{
         at[0] + @cos(dir) * contact_px,
@@ -106,7 +116,7 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 }
 
 // with the bits its look throws (kb/design/weapons.txt blade levels)
-pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
+pub fn blade_hit(scene: Scene, at: engine_fixed.Vec, foot: i32, from: engine_fixed.Vec) void {
     const class = scene.player.fighter();
     if (!player_look.draws_own_blade(class)) return;
     const look = scene.skilltree.blade_gain(class);
@@ -132,9 +142,10 @@ pub fn poison_spurts(
     parts: *fx_particle.Pool,
     mobs: *const EntityMobs,
     i: usize,
-    from: @Vector(2, f32),
+    from_at: engine_fixed.Vec,
     level: u2,
 ) void {
+    const from = engine_fixed.to_float(from_at);
     const body = mobs.body_of(i);
     const half_width = body[2] / 2;
     const middle = body[0] + half_width;
@@ -234,9 +245,11 @@ pub fn graze(scene: Scene, box: [4]f32) void {
 }
 
 pub fn bush_bits(parts: *fx_particle.Pool, spot: @Vector(2, f32)) void {
-    const foot = spot[1] + engine_shader_layout.tile_px - 1;
-    burst_off(parts, .leaf, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 6, 1);
-    burst_off(parts, .blade, .{ spot[0] + half_tile, spot[1] + 9 }, foot, 4, 0.7);
+    const corner = engine_fixed.from_floats(spot);
+    const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
+    const at = corner + engine_fixed.from_px(.{ half_tile, 9 });
+    burst_off(parts, .leaf, at, foot, 6, 1);
+    burst_off(parts, .blade, at, foot, 4, 0.7);
 }
 
 pub fn spawn_cable_sparks(

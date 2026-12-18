@@ -1,5 +1,6 @@
 //! the hit numbers (fx/Numbers.zig) as digits: odometer, stretch and shrapnel, in closed form
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const FxNumbers = @import("../../fx/Numbers.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
@@ -168,7 +169,8 @@ fn number(
 fn spot(mob_table: *const EntityMobs, chain: FxNumbers.Chain, row: u8) [2]f32 {
     const plate = fatigue.middle(mob_table, chain.mob);
     const still: @Vector(2, f32) = .{ 0, 0 };
-    const shift = if (chain.ended()) chain.at - mob_table.middle_px(chain.mob) else still;
+    const now = engine_fixed.to_float(mob_table.middle(chain.mob));
+    const shift = if (chain.ended()) chain.at - now else still;
     const over = plate[1] - counter_lift_px + shift[1];
     if (chain.source == .blow) return .{ plate[0] + shift[0], over };
     const down: f32 = @floatFromInt(@as(u16, row) * status_row_px);
@@ -176,7 +178,7 @@ fn spot(mob_table: *const EntityMobs, chain: FxNumbers.Chain, row: u8) [2]f32 {
 }
 
 fn ground(mob_table: *const EntityMobs, chain: FxNumbers.Chain) f32 {
-    return chain.at[1] + mob_table.row(chain.mob).feet_dy;
+    return chain.at[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
 }
 
 fn key_of(y: f32) f32 {
@@ -311,8 +313,9 @@ fn pool(
     tick: u32,
 ) void {
     const color = color_of(chain.source, chain.total);
-    const middle = if (chain.ended()) chain.at else mob_table.middle_px(chain.mob);
-    const foot = middle[1] + mob_table.row(chain.mob).feet_dy;
+    const middle =
+        if (chain.ended()) chain.at else engine_fixed.to_float(mob_table.middle(chain.mob));
+    const foot = middle[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
     const key = key_of(foot);
     if (chain.ended()) {
         const age = chain.end_age();
@@ -387,7 +390,7 @@ test "each style draws two sprites a digit; ends fall to the ground and are gone
     var numbers: FxNumbers = .{};
     var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    const at = mob_table.middle_px(0);
+    const at = engine_fixed.to_float(mob_table.middle(0));
     for (std.enums.values(FxNumbers.Style)) |style| {
         numbers = .{};
         numbers.add(0, style, .blow, 120, at, .{ -1, 0 }, 8);
@@ -407,9 +410,9 @@ test "an ejected digit never sinks under the ground" {
     var numbers: FxNumbers = .{};
     var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    numbers.add(0, .odometer, .blow, 9, mob_table.middle_px(0), .{ 0, 0 }, 8);
-    numbers.end_mob(0, mob_table.middle_px(0));
-    const floor = mob_table.foot_y(0);
+    numbers.add(0, .odometer, .blow, 9, engine_fixed.to_float(mob_table.middle(0)), .{ 0, 0 }, 8);
+    numbers.end_mob(0, engine_fixed.to_float(mob_table.middle(0)));
+    const floor = engine_fixed.float_of(mob_table.foot_y(0));
     for (0..FxNumbers.end_ticks) |_| {
         sorted.n = 0;
         add(&sorted, &mob_table, &numbers, 0);

@@ -316,7 +316,7 @@ pub fn lights(
     const phase = entity_mob_tripod.phase(mobs, i) orelse return 0;
     if (phase == .blink) return 0;
     const lens = entity_mob_tripod.lens_at(mobs, i);
-    const feet = mobs.feet_px(i);
+    const feet = engine_fixed.to_float(mobs.feet(i));
     const glow: u32 = switch (phase) {
         .sight, .focus => lens_glow,
         .snow => snow_glow,

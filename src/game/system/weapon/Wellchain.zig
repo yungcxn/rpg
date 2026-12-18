@@ -170,14 +170,14 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
         break :share swung / @as(f32, @floatFromInt(spec.active));
     };
     const turn = start + std.math.tau * @min(share, 1);
-    const feet = player.feet_middle();
+    const feet = engine_fixed.to_float(player.feet_middle());
     const to = @Vector(2, f32){ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
     const mobs = scene.mobs;
     const to_at = engine_fixed.from_floats(to);
     mobs.reel_to(i, to_at, most_step, swing_steps, reeled_stagger, scene.solid);
     self.strike_near(scene, i, spec.damage);
 
-    const mid = mobs.middle_px(i);
+    const mid = mobs.middle(i);
     if (ticks + 1 != spec.windup + spec.active) return;
     mobs.aim[i] = engine_fixed.from_floats(.{ ahead[0] * fling_px, ahead[1] * fling_px });
     mobs.timer[i] = fling_stagger;
@@ -210,8 +210,8 @@ fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
         if (skip) continue;
         if (!engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
         self.struck.set(j);
-        fight_hit.mob_blow(scene, j, harm, mobs.middle_px(i), fight_hit.crack_sparks);
-        scene.play_at(.mob_clash, mobs.middle_px(j)[0]);
+        fight_hit.mob_blow(scene, j, harm, mobs.middle(i), fight_hit.crack_sparks);
+        scene.play_at(.mob_clash, mobs.middle(j)[0]);
     }
 }
 
@@ -248,10 +248,9 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
 // the hooked pot flies off its tile to break at the feet over the reel
 fn fling_pot(scene: Scene, i: u16) bool {
     if (scene.carrying.shot != null) return false;
-    const at = (fight_hit.Target{ .object = i }).middle(scene.mobs);
+    const from = (fight_hit.Target{ .object = i }).middle(scene.mobs);
     fight_carry.remove_object(scene, i);
-    const from = engine_fixed.from_floats(at);
-    const to = engine_fixed.from_floats(scene.player.feet_middle());
+    const to = scene.player.feet_middle();
     const ticks: i32 = fight_class.spec(.wellchain, .reel).active;
     const height = fight_carry.release_height;
     // the gravity's ticks summed over the reel: its fall when it lands on the player
@@ -281,7 +280,7 @@ fn reel(self: *Wellchain, scene: Scene) void {
     const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
     if (left <= 0) return;
     const length = engine_fixed.from_float(left / ticks_left);
-    scene.mobs.reel(i, engine_fixed.from_floats(feet), length, reeled_stagger, scene.solid);
+    scene.mobs.reel(i, feet, length, reeled_stagger, scene.solid);
 }
 
 // over the leap's wind up the body rides the chain to just short of what it hooked
@@ -321,13 +320,16 @@ pub fn head(
         .leap => leap: {
             if (ticks >= spec.windup + spec.active) break :leap null;
             const hold = self.target orelse break :leap null;
-            break :leap hold.middle(mobs);
+            break :leap engine_fixed.to_float(hold.middle(mobs));
         },
         .charged => if (ticks >= spec.windup)
             engine_vecmath.middle(player.reach_box(spec))
         else
             null,
-        .heavy2 => if (self.swinging(mobs, skilltree)) |i| mobs.middle_px(i) else null,
+        .heavy2 => if (self.swinging(mobs, skilltree)) |i|
+            engine_fixed.to_float(mobs.middle(i))
+        else
+            null,
         else => null,
     };
 }
@@ -358,10 +360,10 @@ fn caught_at(
 ) @Vector(2, f32) {
     return switch (hold) {
         .object => {
-            const shot = carrying.shot orelse return player.feet_middle();
+            const shot = carrying.shot orelse return engine_vecmath.middle(player.feet());
             return engine_fixed.to_float(shot.pos - engine_fixed.Vec{ 0, shot.z });
         },
-        .dummy, .mob => hold.middle(mobs),
+        .dummy, .mob => engine_fixed.to_float(hold.middle(mobs)),
     };
 }
 
@@ -382,6 +384,6 @@ fn slam(scene: Scene, box: [4]f32) void {
     fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, at, 0, std.math.pi * 2, 10);
     fx_particle.dust_wave(scene.parts, scene.vitals.wetness, at, slam_motes, slam_wave_speed);
     scene.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
-    scene.play_at(.wellchain_slam_land, at[0]);
+    scene.play_at(.wellchain_slam_land, engine_fixed.from_float(at[0]));
     scene.juice.shake = @max(scene.juice.shake, FxJuice.leap_shake_charged);
 }

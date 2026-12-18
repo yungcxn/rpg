@@ -34,9 +34,11 @@ pub const open_ticks = 60;
 const parry_push = engine_fixed.sub(1.2);
 const push_fade = @as(f32, mob_special.push_keep) / 100;
 
-/// the push (px a tick, fading) that carries a staggered mob `px` before it stands again
-pub fn push_for(px: f32) f32 {
-    return px * (1 - push_fade) / comptime (1 - std.math.pow(f32, push_fade, stagger_ticks));
+/// the push (subpixels a tick, fading) that carries a staggered mob `distance` subpixels before
+/// it stands again
+pub fn push_for(distance: i32) i32 {
+    const share = comptime (1 - push_fade) / (1 - std.math.pow(f32, push_fade, stagger_ticks));
+    return @intFromFloat(@round(@as(f32, @floatFromInt(distance)) * share));
 }
 // a landed lunge bounces back at its speed over this
 const bounce_divisor = 2;
@@ -239,19 +241,15 @@ pub fn middle(self: *const Mobs, i: usize) engine_fixed.Vec {
     return self.pos[i] + box_middle(self.row(i).body);
 }
 
-// shortcut: the fight and the view read px floats until fp-fight; then middle alone
-pub fn middle_px(self: *const Mobs, i: usize) @Vector(2, f32) {
-    return engine_fixed.to_float(self.middle(i));
-}
-
 /// a box's middle from its sprite's corner, in subpixels
 fn box_middle(box: [4]i32) engine_fixed.Vec {
     const corner = engine_fixed.from_px(.{ box[0], box[1] });
     return corner + engine_fixed.from_px(.{ box[2], box[3] }) / @as(engine_fixed.Vec, @splat(2));
 }
 
-pub fn foot_y(self: *const Mobs, i: usize) f32 {
-    return self.middle_px(i)[1] + self.row(i).feet_dy;
+/// the ground under the body's middle, in subpixels
+pub fn foot_y(self: *const Mobs, i: usize) i32 {
+    return self.middle(i)[1] + self.row(i).feet_dy * engine_fixed.one;
 }
 
 pub fn size_px(self: *const Mobs, i: usize) f32 {
@@ -302,11 +300,6 @@ pub fn in_ring(self: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
 
 pub fn feet(self: *const Mobs, i: usize) engine_fixed.Vec {
     return self.pos[i] + box_middle(self.row(i).base);
-}
-
-// shortcut: the fight and the view read px floats until fp-fight; then feet alone
-pub fn feet_px(self: *const Mobs, i: usize) @Vector(2, f32) {
-    return engine_fixed.to_float(self.feet(i));
 }
 
 pub fn track(self: *Mobs, target: engine_fixed.Vec) void {
@@ -426,7 +419,8 @@ pub fn update(
 
 pub fn asleep(self: *const Mobs, i: usize) bool {
     const home = engine_fixed.to_float(self.home_middle(i));
-    return !self.awake_band.holds(self.middle_px(i)) and !self.awake_band.holds(home);
+    const at = engine_fixed.to_float(self.middle(i));
+    return !self.awake_band.holds(at) and !self.awake_band.holds(home);
 }
 
 /// the middle of its sprite standing at home

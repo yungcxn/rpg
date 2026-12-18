@@ -1,6 +1,7 @@
 //! the combo heard: each step of the player's blow chain a note higher, a long one's cadence
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const FxCombo = @import("../../fx/Combo.zig");
 const Scene = @import("../Scene.zig");
@@ -18,8 +19,8 @@ pub fn step(scene: Scene) void {
     if (scene.combo.step()) scene.put(.combo_end, EngineAudioMixer.full, 0, 0);
 }
 
-/// a blow of the player's landed at `x`
-pub fn landed(scene: Scene, x: f32) void {
+/// a blow of the player's landed at `x` subpixels
+pub fn landed(scene: Scene, x: i32) void {
     const steps = scene.combo.land() orelse return;
     scene.play_pitched(.combo_step, x, EngineAudioMixer.full, step_pitch[FxCombo.note_of(steps)]);
 }
@@ -40,7 +41,7 @@ test "a swing's blow is the chain's first step; more climb the scale, a long one
     }
     try t.expectEqual(step_pitch[0], first);
 
-    const from = middle - @Vector(2, f32){ 20, 0 };
+    const from = engine_fixed.from_floats(middle - @Vector(2, f32){ 20, 0 });
     for (1..FxCombo.cadence_from) |i| {
         _ = fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 0, from, .thwack);
         try t.expectEqual(step_pitch[i], game.sounds.of(.combo_step).?.pitch);

@@ -367,7 +367,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     var game = Game.init();
     game.weather_forced = .{};
     const kite_at = for (overworld.baked.mob_kinds, 0..) |kind, i| {
-        if (kind == .kite) break game.mobs.middle_px(i);
+        if (kind == .kite) break engine_fixed.to_float(game.mobs.middle(i));
     } else return error.NoKite;
     game.player.place(engine_fixed.from_floats(.{ kite_at[0] + 20, kite_at[1] - 26 }));
     var buf: [2048]engine_shader_layout.Sprite = undefined;

@@ -1,6 +1,7 @@
 //! Glowy in play: throw, recall, the way home, the catch and its cut (flight: Shots' glowy kind)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_shot = @import("../fight/shot.zig");
 const input_control = @import("../../input/control.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -68,7 +69,7 @@ pub fn thrown(shots: *const EntityShots) ?usize {
 
 /// in the air, as the shot's middle
 pub fn hand(player: *const Player) @Vector(2, f32) {
-    const feet = player.feet_middle();
+    const feet = engine_fixed.to_float(player.feet_middle());
     return .{ feet[0], feet[1] - EntityShots.specs.getPtrConst(.glowy).up };
 }
 
@@ -109,7 +110,7 @@ pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.
     const shots = scene.shots;
     if (!shots.homing(i)) {
         shots.recall(i);
-        scene.play_at(.glowy_recall, shots.pos[i][0]);
+        scene.play_at(.glowy_recall, engine_fixed.from_float(shots.pos[i][0]));
         return .none;
     }
     if (self.catch_cut == .open) self.catch_cut = if (near_hand(scene, i)) .armed else .missed;
@@ -166,7 +167,7 @@ fn shed(scene: Scene, box: [4]f32) void {
     const drift = facing * @as(@Vector(2, f32), @splat(flame_drift));
     const ember = each.ember_every > 0 and scene.player.mode_ticks % each.ember_every == 0;
     const total = each.glints + each.flames + @intFromBool(ember);
-    const feet = scene.player.feet_middle();
+    const feet = engine_fixed.to_float(scene.player.feet_middle());
     const reach_x = @max(@abs(box[0] - feet[0]), @abs(box[0] + box[2] - feet[0]));
     const reach_y = @max(@abs(box[1] - feet[1]), @abs(box[1] + box[3] - feet[1]));
     const far = engine_vecmath.len(.{ reach_x, reach_y });
@@ -212,9 +213,10 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const share = std.math.clamp((speed - whoosh_from) / (whoosh_top - whoosh_from), 0, 1);
     const gain: u8 = @intFromFloat(@round(EngineAudioMixer.full * (0.45 + 0.55 * share)));
     const pitch: i8 = @intFromFloat(@round(-40 + 90 * share));
-    scene.play_pitched(.glowy_spin, shots.pos[i][0], gain, pitch);
+    const x = engine_fixed.from_float(shots.pos[i][0]);
+    scene.play_pitched(.glowy_spin, x, gain, pitch);
     if (fire(scene, .glowy_spin)) |burning| {
-        scene.play_pitched(burning, shots.pos[i][0], gain, pitch);
+        scene.play_pitched(burning, x, gain, pitch);
     }
 }
 
@@ -260,7 +262,7 @@ fn near_hand(scene: Scene, i: usize) bool {
 // caught armed it goes straight into the cut and the throw's stamina comes back; caught plain
 // it costs a short recovery (a roll runs on); in another class, a morph or a hop it only lands
 fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
-    const at = scene.shots.pos[i][0];
+    const at = engine_fixed.from_float(scene.shots.pos[i][0]);
     scene.shots.kill(i);
     const cut_armed = self.catch_cut == .armed;
     self.catch_cut = .open;
@@ -271,7 +273,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     fx_particle.burst_off(
         scene.parts,
         .glint,
-        hand(scene.player),
+        engine_fixed.from_floats(hand(scene.player)),
         player.feet_middle()[1],
         catch_glints,
         0.7,

@@ -1,5 +1,6 @@
 //! Shepherd's Reach, the spear: thrusts, levelled run, bell strike, rake (kb/design/weapons.txt)
 
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -9,8 +10,8 @@ const BranchRow = @import("../BranchRow.zig");
 pub const bay_short = 4.0;
 // px a tick the levelled run throws a light mob aside, and how far that throw leans ahead
 // (1: as much ahead as aside)
-pub const aside_knock = 4.0;
-pub const aside_ahead = 0.4;
+pub const aside_knock = engine_fixed.sub(4);
+pub const aside_ahead = 40;
 // px the heavies hop back off a heavy body, and the gap short of one that ends the run in a
 // hop back
 const hop_px = 30.0;

@@ -13,8 +13,8 @@ const t = std.testing;
 fn two_mobs(gap: f32) Game {
     var game = Game.init_plain();
     test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
-    const first = game.mobs.middle_px(0);
-    const second = game.mobs.middle_px(1);
+    const first = engine_fixed.to_float(game.mobs.middle(0));
+    const second = engine_fixed.to_float(game.mobs.middle(1));
     const shift = @Vector(2, f32){ first[0] + gap - second[0], first[1] - second[1] };
     game.mobs.pos[1] += engine_fixed.from_floats(shift);
     for (0..2) |i| {

@@ -1,5 +1,6 @@
 //! the cyborg in the game: its arms' tree levels, the hold's and releases' sounds, the dash ring
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const fight_combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
@@ -79,7 +80,7 @@ pub fn step(scene: Scene, was_rolling: bool) void {
     const player = scene.player;
     const landed = was_rolling and (player.mode != .roll or player.events.rolled);
     if (player.form != .cyborg or !landed) return;
-    const at = player.feet_middle();
+    const at = engine_fixed.to_float(player.feet_middle());
     for (0..ring_count) |i| {
         const turn = std.math.tau * @as(f32, @floatFromInt(i)) / ring_count;
         const vel = [3]f32{

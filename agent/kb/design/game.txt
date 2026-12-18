@@ -42,10 +42,12 @@ design game: the user's decisions on what the game is and how it looks
   (no tunneling), no float in stored state (the session's pick on the user's ask; FIXME at
   entity/Mobs.zig pos). Typed as raw @Vector(2, i32) subpixels with engine fns (the user
   2026-12-18, over a wrapper struct: plain operators; a px/subpixel mixup is 256x off and
-  shows in the golden diffs reviewed each step). Built for the player and the mobs: ways and
-  facings one px long, mobs slide snug like the player, a mob row's px literal left unwrapped
-  fails at comptime (mob/kind.zig check_units); an int literal written to a Vec compiles
-  silently, so each step greps its literal writes and calls (fp-mobs found 25).
+  shows in the golden diffs reviewed each step). Built for the player, the mobs and the fight
+  points (hits, knocks, Boulderhead, Thunder, the cat): ways and facings one px long, mobs slide
+  snug like the player, a mob row's px literal left unwrapped fails at comptime (mob/kind.zig
+  check_units); an int literal or a comptime float vector of whole values written to a Vec
+  compiles silently, so each step greps its literal writes and calls (fp-mobs found 25). The
+  view reads whole px (the feet box), never a sim point's fraction.
 - the user's own pixel style and 16 color palette; every pixel stays on the palette, palette
   lock lighting only, freeblend removed as ugly (2026-11-28).
 - whole number scale, bars outside 4:3..21:9, the view keeps its 320 px width and 4:3 and

@@ -88,7 +88,7 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     const t = std.testing;
     var game = quiet_game();
     game.player.dir = .down;
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     try holding(&game, .ragebait, 2);
     for (0..use.toss_px + 1) |down| {
         const spot = @Vector(2, f32){ feet[0], feet[1] + @as(f32, @floatFromInt(down)) };
@@ -132,14 +132,15 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
         var game = Game.init_plain();
         game.day_tick = if (night) 0 else noon;
         lone(&game, .crab);
-        const middle = game.mobs.middle_px(0);
+        const middle = engine_fixed.to_float(game.mobs.middle(0));
         game.player.place(engine_fixed.from_floats(.{ middle[0] + 40, middle[1] - 26 }));
         for (0..120) |_| {
             if (game.mobs.state[0] == .chase) break;
             game.step(.empty);
         }
         try t.expectEqual(entity_mob.State.chase, game.mobs.state[0]);
-        game.uses.flares.items[0] = .{ .at = game.player.feet_middle(), .left = 600 };
+        const feet = engine_fixed.to_float(game.player.feet_middle());
+        game.uses.flares.items[0] = .{ .at = feet, .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| game.step(.empty);
         var after: usize = 0;
@@ -159,17 +160,18 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     game.player.place(engine_fixed.from_floats(.{ middle[0] + 60, middle[1] + 30 }));
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
-    const player_at = game.player.feet_middle();
+    const player_at = engine_fixed.to_float(game.player.feet_middle());
     try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
     var nearest: f32 = 1000;
     var swings: usize = 0;
     var swats: usize = 0;
     while (game.uses.bait.left > 0) {
         game.step(.empty);
-        nearest = @min(nearest, engine_vecmath.distance(game.mobs.middle_px(0), game.uses.bait.at));
+        const at = engine_fixed.to_float(game.mobs.middle(0));
+        nearest = @min(nearest, engine_vecmath.distance(at, game.uses.bait.at));
         swings += @intFromBool(game.mobs.state[0] == .lunge);
         swats += @intFromBool(game.sounds.contains(.bait_swat));
     }
@@ -184,7 +186,7 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     const player_at = @Vector(2, f32){ 0, 0 };
     game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = use.bait_ticks };
     const every = EntityStatus.rules.get(.annoying).ticks;
@@ -202,7 +204,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const far = @Vector(2, f32){ home[0] + 140, home[1] };
     test_util.arena(&game, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), game.mobs.herd.leader(&game.mobs, 1));
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
     const player_at = @Vector(2, f32){ 0, 0 };
     try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
@@ -217,9 +219,9 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     game.day_tick = noon;
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     game.player.place(engine_fixed.from_floats(.{ middle[0] - 50, middle[1] + 20 }));
-    const player_at = game.player.feet_middle();
+    const player_at = engine_fixed.to_float(game.player.feet_middle());
     const annoying = EntityStatus.Carrier.mob(0);
     const full = game.mobs.hp[0];
     var opened = false;
@@ -243,5 +245,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
 }
 
 fn aim_of(game: *Game, i: usize, player_at: @Vector(2, f32)) FightAnnoy.Aim {
-    return FightAnnoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
+    const at = engine_fixed.from_floats(player_at);
+    return FightAnnoy.gather(game.make_scene()).aim(game.make_scene(), i, at);
 }

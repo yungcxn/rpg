@@ -8,6 +8,7 @@ const fight_class = @import("../../fight/class.zig");
 const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 
@@ -32,9 +33,9 @@ const pellet_skip = [3]u16{ 8, 4, 0 };
 pub const pellets = 7;
 
 // the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
-const leap_speed = 4;
-const home_speed = 5;
-const leap_reach = 64;
+const leap_speed = engine_fixed.sub(4);
+const home_speed = engine_fixed.sub(5);
+const leap_reach = engine_fixed.sub(64);
 pub const rakes = 3;
 pub const rake_ticks = 8;
 
@@ -48,7 +49,7 @@ pub const Leap = enum { home, out, rake, back };
 // the cat out of the arms: where it is (in the air, as a shot's middle), the facing it leapt
 // at and what it rakes
 leap: Leap = .home,
-pos: @Vector(2, f32) = .{ 0, 0 },
+pos: engine_fixed.Vec = .{ 0, 0 },
 dir: EngineSheetStrip.Dir = .down,
 prey: ?aim.Prey = null,
 ticks: u16 = 0,
@@ -62,20 +63,21 @@ riposted: ?u8 = null,
 pub fn mouth(player: *const Player, level: u2) @Vector(2, f32) {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
-    const corner: @Vector(2, f32) = .{ player.feet_middle()[0] - cell_half, player.drawn_at(1)[1] };
+    const feet_x = engine_vecmath.middle(player.feet())[0];
+    const corner: @Vector(2, f32) = .{ feet_x - cell_half, player.drawn_at(1)[1] };
     return corner + @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
 }
 
-fn held_mouth(scene: Scene) @Vector(2, f32) {
-    return mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
+fn held_mouth(scene: Scene) engine_fixed.Vec {
+    return engine_fixed.from_floats(mouth(scene.player, scene.skilltree.blade_gain(.kittygun)));
 }
 
 // a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the
 // flash shows over the head and the round rises from behind it
 fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, f32) {
-    const from = held_mouth(scene);
+    const from = mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
     const up = EntityShots.specs.getPtrConst(kind).up;
-    const lowest = scene.player.feet_middle()[1] - round_lead - up;
+    const lowest = engine_fixed.float_of(scene.player.feet_middle()[1]) - round_lead - up;
     return .{ from[0], @max(from[1], lowest) };
 }
 
@@ -121,13 +123,13 @@ fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
     const least = pull_cos[gain];
-    const prey = aim.nearest_ahead(scene, least, bullet_flight);
+    const prey = aim.nearest_ahead(scene, least, engine_fixed.from_float(bullet_flight));
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
     const ground = from + @Vector(2, f32){ 0, EntityShots.specs.getPtrConst(kind).up };
-    const way = aim.toward(scene, prey, ground);
+    const way = engine_fixed.to_float(aim.toward(scene, prey, engine_fixed.from_floats(ground)));
     if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
@@ -200,7 +202,7 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
         .rake => self.raking(scene),
         .back => {
             const hand = held_mouth(scene);
-            self.pos = engine_vecmath.toward(self.pos, hand, home_speed);
+            self.pos = engine_fixed.toward(self.pos, hand, home_speed);
             if (@reduce(.And, self.pos == hand)) {
                 self.* = .{};
                 scene.sounds.insert(voice(scene).chirp);
@@ -217,10 +219,9 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
 
 fn leaping(self: *Kittygun, scene: Scene) void {
     const prey = self.prey orelse {
-        const ahead: @Vector(2, f32) = @splat(leap_reach);
-        const facing = scene.player.dir.ahead();
-        const spot = held_mouth(scene) + facing * ahead;
-        self.pos = engine_vecmath.toward(self.pos, spot, leap_speed);
+        const facing = engine_fixed.from_px(scene.player.dir.way());
+        const spot = held_mouth(scene) + engine_fixed.scale(facing, leap_reach);
+        self.pos = engine_fixed.toward(self.pos, spot, leap_speed);
         if (@reduce(.And, self.pos == spot)) self.leap = .back;
         return;
     };
@@ -229,7 +230,7 @@ fn leaping(self: *Kittygun, scene: Scene) void {
         return;
     }
     const target = aim.middle(scene, prey);
-    self.pos = engine_vecmath.toward(self.pos, target, leap_speed);
+    self.pos = engine_fixed.toward(self.pos, target, leap_speed);
     if (!@reduce(.And, self.pos == target)) return;
     self.leap = .rake;
     self.ticks = 0;

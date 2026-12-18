@@ -25,7 +25,8 @@ pub fn context(game: *Game) WeaponContext {
 
 /// as a cut hook gets it
 pub fn blow(mob: u8, from: @Vector(2, f32)) WeaponBlow {
-    return .{ .mob = mob, .from = from, .back = false, .taken = 1, .breaks = false };
+    const at = engine_fixed.from_floats(from);
+    return .{ .mob = mob, .from = at, .back = false, .taken = 1, .breaks = false };
 }
 
 pub fn press(action: input_control.Action) input_control.Actions {
@@ -47,7 +48,7 @@ pub fn hold(game: *Game, id: item.Id) void {
 pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
     game.mobs.n = 1;
     still(game, 0);
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     game.player.place(engine_fixed.from_floats(.{ middle[0] - dx, middle[1] - 26 }));
     game.player.dir = .right;
     return middle;
@@ -67,7 +68,8 @@ pub fn still(game: *Game, i: usize) void {
 // the player's feet middle on `at`
 pub fn feet_at(game: *Game, at: @Vector(2, f32)) void {
     game.player.place(engine_fixed.from_floats(at));
-    game.player.place(engine_fixed.from_floats(at + at - game.player.feet_middle()));
+    const feet = engine_fixed.to_float(game.player.feet_middle());
+    game.player.place(engine_fixed.from_floats(at + at - feet));
 }
 
 pub fn until_lunge(game: *Game) void {
@@ -148,7 +150,7 @@ pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Hea
 
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 pub fn wall_by(game: *Game, way: @Vector(2, f32), tiles: f32) void {
-    const middle = game.mobs.middle_px(0);
+    const middle = engine_fixed.to_float(game.mobs.middle(0));
     const px = tiles * engine_shader_layout.tile_px;
     game.solid[overworld.tile_index(.{ middle[0] + way[0] * px, middle[1] + way[1] * px })] = true;
 }

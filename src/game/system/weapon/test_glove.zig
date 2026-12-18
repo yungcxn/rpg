@@ -27,8 +27,8 @@ fn glove_at(dx: f32) Game {
     test_util.still(&game, 0);
     const dummy = EntityDummy.feet(overworld.baked.dummy);
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 3 * Glove.reach_x, 0 });
-    const feet = game.player.feet_middle();
-    const shift = feet + @Vector(2, f32){ dx, 0 } - game.mobs.feet_px(0);
+    const feet = engine_fixed.to_float(game.player.feet_middle());
+    const shift = feet + @Vector(2, f32){ dx, 0 } - engine_fixed.to_float(game.mobs.feet(0));
     game.mobs.pos[0] += engine_fixed.from_floats(shift);
     game.mobs.hp[0] = hp;
     game.player.dir = .right;
@@ -222,7 +222,7 @@ test "glove: the count rises over the head, one finger up at count 1" {
     const place = place_of(&game);
     try t.expectEqual(glove_path.Phase.count, place.phase);
     try t.expectEqual(1, place.frame);
-    const feet = game.player.feet_middle();
+    const feet = engine_fixed.to_float(game.player.feet_middle());
     try t.expectApproxEqAbs(feet[0], place.at[0], 0.01);
     try t.expectApproxEqAbs(glove_path.head_height, place.at[2], 0.01);
 }

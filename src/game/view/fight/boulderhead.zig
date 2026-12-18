@@ -1,4 +1,6 @@
 //! Boulderhead's spikes and its rolling stone as drawn
+const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const wellchain = @import("wellchain.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const art_prop = @import("../../art/prop.zig");
@@ -21,7 +23,7 @@ const rope_hand_px = 6;
 const rope_hand_up = 8;
 // the stone rolls along the spikes' line: it and its rope sort over every one of the run's,
 // the tall ones nearest the viewer too, read in front
-const roll_over_spikes = 2 * fight_weapon_boulderhead.spike_side;
+const roll_over_spikes = 2 * engine_fixed.float_of(fight_weapon_boulderhead.spike_side);
 
 pub fn add(sorted: *EngineSorted, seen: Seen) void {
     add_spikes(sorted, &seen.runs.boulderhead, seen.cam, seen.view);
@@ -47,10 +49,11 @@ fn add_spikes(
         const look = art_prop.things.spike(spike.level, spike.size, frame);
         var cell: engine_shader_layout.Cell = @bitCast(look);
         cell.flip = spike.flip;
-        const x = @round(spike.at[0] - engine_shader_layout.tile_px / 2);
-        const y = @round(spike.at[1] - spike_foot - lift);
+        const at = engine_fixed.to_float(spike.at);
+        const x = @round(at[0] - engine_shader_layout.tile_px / 2);
+        const y = @round(at[1] - spike_foot - lift);
         const sprite = engine_sheet_cell.sprite(x, y, @bitCast(cell), 1, 2);
-        if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, spike.at[1]);
+        if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, at[1]);
     }
 }
 
@@ -63,8 +66,9 @@ fn add_roll(
     view: [2]f32,
 ) void {
     const roll = boulder.roll orelse return;
-    const at = roll.at();
-    const turn: usize = @intFromFloat(@abs(roll.out) / roll_turn_px);
+    const at = engine_fixed.to_float(roll.at());
+    const way = engine_fixed.to_float(roll.way);
+    const turn: usize = @intFromFloat(@abs(engine_fixed.float_of(roll.out)) / roll_turn_px);
     const across = roll.way[0] != 0;
     const frame = if (across)
         art_prop.things.rolling[turn % art_prop.things.rolling.len]
@@ -75,14 +79,12 @@ fn add_roll(
     const top =
         [2]f32{ @round(at[0] - engine_shader_layout.tile_px / 2), @round(at[1] - roll_foot) };
     const sprite = engine_sheet_cell.sprite(top[0], top[1], @bitCast(cell), 1, 1);
-    const key = roll.from[1] + @max(
-        0,
-        roll.way[1],
-    ) * fight_weapon_boulderhead.crack_px + roll_over_spikes;
+    const run = engine_fixed.float_of(fight_weapon_boulderhead.crack_run);
+    const key = engine_fixed.float_of(roll.from[1]) + @max(0, way[1]) * run + roll_over_spikes;
     if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
 
-    const feet = player.feet_middle();
-    const hands = [2]f32{ feet[0] + roll.way[0] * rope_hand_px, feet[1] - rope_hand_up };
+    const feet = engine_vecmath.middle(player.feet());
+    const hands = [2]f32{ feet[0] + way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (roll.back) 0 else 1;
     const rope: wellchain.Run = .{ .hand = hands, .head = eye, .sag = slack };

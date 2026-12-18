@@ -1,6 +1,7 @@
 //! ctl commands that set the player: items, upgrades, cards, hits, statuses, class and form
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const skilltree_node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -51,8 +52,8 @@ pub fn cmd_hit(call: Control.Call) ?[]const u8 {
     const damage = std.fmt.parseInt(u16, call.args.next() orelse "", 10) catch return "err bad hit";
     const dx = std.fmt.parseFloat(f32, call.args.next() orelse "8") catch return "err bad dx";
     const dy = std.fmt.parseFloat(f32, call.args.next() orelse "0") catch return "err bad dy";
-    const feet = call.game.player.feet_middle();
-    call.game.mob_hit(damage, .{ feet[0] + dx, feet[1] + dy });
+    const off = engine_fixed.from_floats(.{ dx, dy });
+    call.game.mob_hit(damage, call.game.player.feet_middle() + off);
     return "ok";
 }
 
