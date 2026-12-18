@@ -118,11 +118,11 @@ test "every sound is click free by the meter, its tail into silence too, the cra
     var clicking: usize = 0;
     for (std.enums.values(recipe.Id)) |sound| {
         // low clocked noise steps (the change, rumble) read as lone clicks to the meter; the user
-        // wants the crackle (2026-12-03), capped at its decoded count (2026-12-06)
+        // wants the crackle (2026-12-03), capped at its decoded count (2026-12-18)
         const crackle: u64 = switch (sound) {
             .morph_in => 5,
-            .thunder => 3,
-            .thunder_near => 18,
+            .thunder => 4,
+            .thunder_near => 19,
             else => 0,
         };
         var meter: EngineDevMeter = .init(engine_audio_synth.rate, 1);

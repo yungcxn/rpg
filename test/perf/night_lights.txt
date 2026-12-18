@@ -6,5 +6,6 @@ clock 23
 give lantern
 tp 40 30
 step 30
+expect hand=lantern hour>22.9
 perf 300
 quit

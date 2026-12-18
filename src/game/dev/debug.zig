@@ -518,11 +518,12 @@ fn corner(
         game.parts.n,
         gust,
     }) catch "";
-    var cost_0: [80]u8 = undefined;
-    var cost_1: [80]u8 = undefined;
-    var cost_2: [80]u8 = undefined;
-    const costs = system_lap.rows(&cost_0, &cost_1, &cost_2);
-    for ([_][]const u8{ first, second, costs[0], costs[1], costs[2] }, 0..) |row, line_index| {
+    var cost_bufs: [system_lap.row_count][system_lap.row_len]u8 = undefined;
+    var lines: [2 + system_lap.row_count][]const u8 = undefined;
+    lines[0] = first;
+    lines[1] = second;
+    lines[2..].* = system_lap.rows(&cost_bufs);
+    for (lines, 0..) |row, line_index| {
         const width: f32 = @floatFromInt(ui_text.layout.line_px(row));
         const y: f32 = @floatFromInt(margin + line_index * art_font.line);
         canvas.write(row, canvas.view[0] - margin - width, y);
@@ -882,12 +883,9 @@ test "the corner lines fit the narrowest view at their longest" {
 test "the cost rows fit the narrowest view and use only glyphs the font has" {
     system_lap.laps.avg = @splat(99.9);
     system_lap.laps.peak = @splat(99.9);
-    system_lap.gpu_ms = 99.9;
     defer system_lap.laps.reset();
-    var cost_0: [80]u8 = undefined;
-    var cost_1: [80]u8 = undefined;
-    var cost_2: [80]u8 = undefined;
-    for (system_lap.rows(&cost_0, &cost_1, &cost_2)) |row| {
+    var cost_bufs: [system_lap.row_count][system_lap.row_len]u8 = undefined;
+    for (system_lap.rows(&cost_bufs)) |row| {
         try std.testing.expect(ui_text.layout.line_px(row) + 2 * margin <= view_camera.min_view_w);
         for (row) |char| try std.testing.expect(char == ' ' or
             std.mem.indexOfScalar(u8, art_font.chars, char) != null);

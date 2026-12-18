@@ -1,0 +1,20 @@
+# perf scene: a fight in the rain at the wrecks: the first mob a poisoned, slowed banger of 3000
+# hp banging at the player, the next mobs awake, the sword's first swing, splashes all along
+pause
+fx impact off
+weather rain
+clock 12
+weapon hedgecutter
+tp 22 23
+step 2
+kind 0 banger 3000
+status 0 poison 2
+status 0 slow 2
+tp 24 23
+tap left
+step 30
+expect rhp>0 mobs_awake>1 particles>10
+tap attack
+perf 300
+expect rhp>0 particles>10
+quit

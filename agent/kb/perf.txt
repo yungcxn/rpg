@@ -3,9 +3,20 @@ perf: knowledge, the method, levers and measurements (rtx 3070 ti, nvidia 550.16
 levers were researched 2026-12-18 (papers, vendor guides, talks; keys in sources at the end) and
 judged for this game; only what changes a decision here is kept.
 
-how: ctl perf <frames> (system/lap.zig, engine/perf.zig) per part, the F3 view the same;
-test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
-fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
+how: ctl perf <frames> (system/lap.zig, engine/perf.zig): every part's min/p50/mean/p99/max over
+the run, the gpu per pass, the audio worst block and counters, the thread's rusage; F3 an ewma
+and a 1 s max; test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen
+pace, vsync, fence) is not cost; unlapped is the thread's cpu clock minus the laps (it goes
+negative when the thread is preempted inside a lap: laps are wall time).
+- first run of the tools (2026-12-18, debug, field_noon offscreen, 300 frames): the canary spans
+  0.0046-0.028 ms (p50 0.014): the 15 ms pace sleep lets the core clock down, so a part's p50 in a
+  paced run is mostly the clock state; minflt=11 in a run after load (a finding: perf-fixmes).
+- perf ab (2026-12-18, adpcm history fix, 15 rounds fast): audio and audio_block the same in
+  every scene (B/A 0.92-1.0, intervals over 1): the scenes play few voices, the bench's 16 voice
+  gain (31.5 to 14.6 us a block) is the worst case only. night_lights called 4 untouched parts
+  faster: a run tests ~108 intervals, ~5 false calls at 95 %: judge only the parts the change
+  touches, rerun a surprise.
+No stress run (a heavy one crashed the user's system): plain scenes only;
 they keep the gpu at low clocks.
 
 method (what a number must survive before it counts):
@@ -13,7 +24,7 @@ method (what a number must survive before it counts):
   40 % (they are 10-100 us); one run drifts +-25 % (clock, heat of the build before it). A
   window shared with builds (load 4-9) misses vsync (27 ms frames) while cpu stays 0.4 ms.
 - A/B: trees only interleaved, the round order random (Bulej 2020: 2-80x more accurate than
-  one after the other); agent/scratch/ab.sh ran start and now x 3 rounds x 2 modes, ~20 min.
+  one after the other); agent/tool/perf.zig ab (shuffled rounds, bootstrap interval of B/A).
   Two trees are two binaries and layout alone moves timings (Mytkowicz 2009: link order 2-8 %
   median, environment size up to 33 %): an A/A run (one tree built twice) is the noise floor.
 - statistics: 3 medians give no usable interval (Georges 2007): 10-20 short rounds and a
@@ -68,7 +79,7 @@ levers, cpu:
   struct (Touches 962 B a tick); undefined plus a len store does not.
 - clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
   2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
-  _start; use std.posix.system.clock_gettime (libc, vdso).
+  _start; engine/perf.zig uses libc's (vdso).
 - hot loops keep state in locals and store once after (TigerStyle): a store through self each
   iteration may alias the loop's reads.
 - threads: data two threads write sits on separate lines (Rigtorp: a spsc ring 5.5M -> 112M

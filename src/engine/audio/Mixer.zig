@@ -93,9 +93,14 @@ calls: [maker_call.voices]maker_call.Voice = @splat(.{}),
 // the master bus level ahead of the limiter, 1 = as mixed (the game sets its own)
 volume: f32 = 1,
 limiter: Limiter = .{},
+// sounds that took a voice still playing, until the owner takes the count
+stolen_voices: u32 = 0,
 
 /// what a state dump leaves out (engine/dump.zig), each with its reason
-pub const dump_skip = .{ .tables = "the game's tables, handed over at start, outlive a load" };
+pub const dump_skip = .{
+    .tables = "the game's tables, handed over at start, outlive a load",
+    .stolen_voices = "a count the mix thread takes each block, no state",
+};
 
 pub fn init(tables: Tables) Mixer {
     std.debug.assert(tables.beds.len <= maker_bed.max);
@@ -139,6 +144,7 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
             pick = voice;
         }
     }
+    if (least > 0) self.stolen_voices +%= 1;
     self.stream[pick] = .{};
     self.pos[pick] = 0;
     self.speed[pick] = @intCast(pitch_unit + @as(i32, pitch));
@@ -441,6 +447,7 @@ test "a new sound takes the voice closest to its end when all are busy" {
     m.play(1, full, 0, 0);
     m.play(2, full, 0, 0);
     try std.testing.expectEqual(@as(u32, 5), m.stream[voices - 1].len);
+    try std.testing.expectEqual(@as(u32, 1), m.stolen_voices);
 }
 
 test "a quieter voice plays at its gain" {

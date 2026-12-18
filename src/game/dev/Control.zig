@@ -157,7 +157,7 @@ pub fn command(self: *Control, line: []const u8, game: *Game, view: View, buf: [
     return fmt(buf, "err unknown command {s}; {s}", .{ name, help });
 }
 
-pub const max_state = 384;
+pub const max_state = 512;
 
 // space separated key=value fields, the keys `expect` can check
 pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
@@ -199,17 +199,31 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
     });
 }
 
-// the state line plus the nearest awake mob's fields (the runner's traces keep `state` alone)
+// the state line plus the load (awake mobs, shots, particles) and the nearest awake mob's fields
+// (the runner's traces keep `state` alone)
 pub fn state_line(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
-    const line = state(game, control, view, buf);
-    if (line.ptr != buf.ptr) return line;
-    const mob = nearest_awake_mob(&game.mobs, &game.player) orelse return line;
+    const head = state(game, control, view, buf);
+    if (head.ptr != buf.ptr) return head;
     const mobs = &game.mobs;
+    const load_format = " mobs_awake={d} shots={d} particles={d}";
+    const load = std.fmt.bufPrint(buf[head.len..], load_format, .{
+        awake_mobs(mobs),
+        game.shots.n,
+        game.parts.n,
+    }) catch return too_long;
+    const line = buf[0 .. head.len + load.len];
+    const mob = nearest_awake_mob(mobs, &game.player) orelse return line;
     const mob_format = " mob={t}:{d} rstate={t} rtimer={d} rhp={d} rpoise={d}";
     const fields = std.fmt.bufPrint(buf[line.len..], mob_format, .{
         mobs.kind[mob], mob, mobs.state[mob], mobs.timer[mob], mobs.hp[mob], mobs.poise[mob],
-    }) catch return line;
+    }) catch return too_long;
     return buf[0 .. line.len + fields.len];
+}
+
+fn awake_mobs(mobs: *const EntityMobs) usize {
+    var awake: usize = 0;
+    for (0..mobs.n) |i| awake += @intFromBool(!mobs.asleep(i));
+    return awake;
 }
 
 fn nearest_awake_mob(mobs: *const EntityMobs, player: *const Player) ?usize {
@@ -269,8 +283,10 @@ fn field(line: []const u8, key: []const u8) ?[]const u8 {
     return null;
 }
 
+const too_long = "err reply too long";
+
 pub fn fmt(buf: []u8, comptime format: []const u8, args: anytype) []const u8 {
-    return std.fmt.bufPrint(buf, format, args) catch "err reply too long";
+    return std.fmt.bufPrint(buf, format, args) catch too_long;
 }
 
 pub fn eql(a: []const u8, b: []const u8) bool {
@@ -426,7 +442,8 @@ test "commands drive the sim" {
     try t.expectEqualStrings("fail dir=left got dir=right", miss);
     try t.expect(refused(control.command("expect magic=3", &game, view, &buf)));
     const perf_line = control.command("perf", &game, view, &buf).?;
-    try t.expect(std.mem.startsWith(u8, perf_line, "perf player="));
+    try t.expect(std.mem.startsWith(u8, perf_line, "perf frames="));
+    defer system_lap.set_on(false);
     try t.expect(refused(control.command("perf lots", &game, view, &buf)));
     try t.expect(refused(control.command("perf 0", &game, view, &buf)));
     try t.expect(control.command("perf 3", &game, view, &buf) == null);
@@ -507,7 +524,9 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     try t.expectEqualStrings("ok", control.command(put, &game, view, &buf).?);
     const expected = control.command("expect rstate=open rtimer=30", &game, view, &buf).?;
     try t.expectEqualStrings("ok", expected);
-    try t.expect(std.mem.indexOf(u8, state_line(&game, &control, view, &buf), " mob=") != null);
+    const line = state_line(&game, &control, view, &buf);
+    try t.expect(std.mem.indexOf(u8, line, " mobs_awake=") != null);
+    try t.expect(std.mem.indexOf(u8, line, " mob=") != null);
 }
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {
@@ -804,8 +823,8 @@ pub const commands = [_]Command{
     .{
         .name = "perf",
         .usage = "perf [frames|off] cost per system: frames runs that many unpaced frames (a " ++
-            "tick, scene and render each) then replies one line avg/max ms per part; none: " ++
-            "the line now",
+            "tick, scene and render each) then replies one line min/p50/mean/p99/max ms per " ++
+            "part and the run's counters; none: the run's line again",
         .run = control_frame.cmd_perf,
     },
     .{

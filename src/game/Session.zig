@@ -55,7 +55,7 @@ debug_key_was: bool = false,
 dump_keys_was: [2]bool = .{ false, false },
 frame_time: engine_pace.FrameTime = .{},
 frame_last: ?f64 = null,
-reply_buf: [1024]u8 = undefined,
+reply_buf: [@max(1024, sim.system_lap.max_line)]u8 = undefined,
 
 pub const Error = error{ BadGive, RecordFailed };
 
@@ -236,7 +236,7 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     const now = platform.seconds();
     const measuring = build_options.dev and self.remote.perf_left > 0;
     sim.system_lap.set_on(build_options.dev and (self.remote.debug.on or self.remote.perf_on));
-    sim.system_lap.laps.begin();
+    sim.system_lap.begin();
     const due = self.due_ticks(now - self.last, platform.windowless());
     self.last = now;
     for (0..due) |_| {
@@ -348,16 +348,23 @@ fn draw(
     const lit = light_buf[0 .. own.len + more];
     const frame_out = sim.view_scene.frame(&self.game, cam, sprites, lit, self.remote.fx);
     sim.system_lap.lap(.scene);
+    renderer.timing = build_options.dev and sim.system_lap.laps.on;
     renderer.render(frame_out) catch |err| {
         std.log.err("render: {s}", .{@errorName(err)});
         return error.RenderFailed;
     };
-    sim.system_lap.lap(.submit);
-    sim.system_lap.end_frame(renderer.gpu_frame_ms(), host.audio.take_mixed_ns());
+    if (build_options.dev) {
+        sim.system_lap.render(renderer.take_submit_split());
+        sim.system_lap.canary();
+        sim.system_lap.end_frame(renderer.gpu_pass_ms(), host.audio.take_block_stats());
+    }
     const ctl = dev_ctl(host) orelse return;
     if (measuring) {
         self.remote.perf_left -= 1;
-        if (self.remote.perf_left == 0) ctl.reply(sim.system_lap.line(&self.reply_buf));
+        if (self.remote.perf_left == 0) {
+            sim.system_lap.end_run();
+            ctl.reply(sim.system_lap.line(&self.reply_buf));
+        }
     }
     const stats = renderer.take_probe() orelse return;
     const probe = self.remote.probe orelse sim.DevControl.Probe{};

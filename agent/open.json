@@ -24,7 +24,7 @@
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
       "state": "ready",
-      "at": "2026-12-18 10:08",
+      "at": "2026-12-18 10:40",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -37,19 +37,39 @@
         {
           "id": "perf-measure",
           "title": "measuring tools: per frame percentiles, canary, gpu per pass, audio worst block, ab verb",
+          "state": "done",
+          "notes": [
+            "built: laps record, gpu stamps per pass, submit split, audio stats, rusage",
+            "left: tool/perf.zig ab verb (agent B), then the baseline of every scene"
+          ]
+        },
+        {
+          "id": "perf-measure-left",
+          "title": "measure follow ups: faults in a run, paced clock, timestamp bits, call voices",
           "state": "ready",
           "notes": [
-            "engine/perf.zig, system/lap.zig, Renderer.zig stamps, Audio.zig counters, tool/perf.zig",
-            "then a baseline of every scene; nothing later can show a gain without it"
+            "minflt=11 in a 300 frame debug run after load (field_noon): find the faulting pages",
+            "paced runs let the core clock down (canary 0.005-0.028 ms): decide paced or unpaced runs",
+            "timestampValidBits unchecked; Mixer.play_call with no free voice counted nowhere"
+          ]
+        },
+        {
+          "id": "perf-scene-commands",
+          "title": "perf scenes: input inside a window, mob spawn, menu and audio state fields, ambience mute",
+          "state": "ready",
+          "notes": [
+            "perf N blocks ctl: no tap inside a window (perf open, then perf to end?)",
+            "combat_full cannot reach 16 mobs; skilltree_menu and sound_tail have no expect",
+            "sound_tail never reaches silence while the ambience bed plays (the denormal case)"
           ]
         },
         {
           "id": "adpcm-history",
           "title": "adpcm history stores {sample, sample}: fix, rebake sfx, sound goldens",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "engine/audio/adpcm.zig step and the encoder: zig result location bug",
-            "a test that fails today; listen, then bless the sound lines"
+            "fixed + test; snr vs render: mean +0.36 db, worst -0.99 (collie_trot), best +5.8",
+            "thunder crackle caps 3/18 -> 4/19 (render 4/20); perf ab vs agent/scratch/ab/base runs"
           ]
         },
         {
@@ -187,7 +207,8 @@
           "title": "Ebur sounds per level: draw, loose, arrow hits, the charged shot; listen page",
           "state": "idea",
           "notes": [
-            "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release"
+            "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release",
+            "then perf scene agent/drafts/ebur_volley.txt to test/perf (expect shots>8)"
           ]
         }
       ]

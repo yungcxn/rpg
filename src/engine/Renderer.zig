@@ -22,21 +22,6 @@ const perf = @import("engine:perf.zig");
 const channel_max = 255;
 const rgb_mask = 0xffffff;
 const ns_per_ms = 1e6;
-// FIXME perf: the gpu number cannot show the truth: 2 stamps a frame span shadow, scene and light
-//   together (no time per pass, kb/perf.txt method); read_queries runs before the fence wait and
-//   reads every flight slot each frame, so a finished frame is blended in about twice and a stale
-//   slot is reread; then two ewmas (gpu_keep 0.9 here, 1/16 in system/lap.zig) and no max or p99,
-//   so gpu spikes vanish; the start stamp at STAGE_2_NONE (Command.zig) can land while the previous
-//   frame's light pass still runs (uncapped window frames count its tail)
-//   fix: 4 stamps a slot (start, after the shadow, scene and light passes, all at
-//   STAGE_2_ALL_COMMANDS), queryCount 4 x max_flightframes; read only slot frame_index right after
-//   draw_fence_wait (known complete, no availability words); hand the raw per pass ms of each frame
-//   to the laps (gpu_shadow, gpu_scene, gpu_light, avg/p99/max like the cpu parts, see
-//   engine/perf.zig) and drop both ewmas; perf.zig's gpu limit can then go per pass
-//   gain: no speed by itself; it makes every gpu lever measurable and the worst gpu frame visible
-const timestamps_per_frame = 2;
-const gpu_keep = 0.9;
-const gpu_blend = 0.1;
 const offscreen_frame_s = 1.0 / 60.0;
 
 const scene_vert align(@alignOf(u32)) = @embedFile("scene_vertex_shader").*;
@@ -60,7 +45,9 @@ resized: bool = false,
 next_frame_s: f64 = 0,
 timestamp_pool: c.VkQueryPool,
 ms_per_timestamp_tick: f32,
-gpu_ms: f32 = 0,
+gpu_ms: [3]f32 = @splat(0),
+timing: bool = false,
+split: Split = .{},
 probe: RendererProbe = .{},
 tints: [shader_layout.tints_max][16]u4,
 
@@ -172,7 +159,7 @@ fn init_timestamp_pool(
     const create_info = c.VkQueryPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
         .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
-        .queryCount = timestamps_per_frame * RendererCommand.max_flightframes,
+        .queryCount = RendererCommand.stamps_per_frame * RendererCommand.max_flightframes,
     };
     var pool: c.VkQueryPool = null;
     try renderer_vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
@@ -184,27 +171,36 @@ fn init_timestamp_pool(
     return pool;
 }
 
-fn read_queries(self: *@This()) void {
-    for (0..RendererCommand.max_flightframes) |slot| {
-        var stamps: [4]u64 = undefined;
-        const flags = c.VK_QUERY_RESULT_64_BIT | c.VK_QUERY_RESULT_WITH_AVAILABILITY_BIT;
-        const first: u32 = @intCast(slot * timestamps_per_frame);
-        const result = c.vkGetQueryPoolResults(
-            self.base.device,
-            self.timestamp_pool,
-            first,
-            timestamps_per_frame,
-            @sizeOf(@TypeOf(stamps)),
-            &stamps,
-            timestamps_per_frame * @sizeOf(u64),
-            flags,
-        );
-        const available = result == c.VK_SUCCESS and stamps[1] != 0 and stamps[3] != 0;
-        if (!available or stamps[2] < stamps[0]) continue;
+// right after the slot's fence wait, so its last frame is complete
+fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
+    var stamps: [RendererCommand.stamps_per_frame]u64 = undefined;
+    const read = c.vkGetQueryPoolResults(
+        self.base.device,
+        self.timestamp_pool,
+        frame_index * RendererCommand.stamps_per_frame,
+        stamps.len,
+        @sizeOf(@TypeOf(stamps)),
+        &stamps,
+        @sizeOf(u64),
+        c.VK_QUERY_RESULT_64_BIT,
+    );
+    // not ready: the slot ran no frame since the pool was reset
+    if (try renderer_vk_result.check(read) != .Success) return;
+    self.gpu_ms = pass_ms(stamps, self.ms_per_timestamp_tick);
+}
 
-        const ms = @as(f32, @floatFromInt(stamps[2] - stamps[0])) * self.ms_per_timestamp_tick;
-        self.gpu_ms = if (self.gpu_ms == 0) ms else self.gpu_ms * gpu_keep + ms * gpu_blend;
+fn pass_ms(stamps: [RendererCommand.stamps_per_frame]u64, ms_per_tick: f32) [3]f32 {
+    var ms: [3]f32 = undefined;
+    for (&ms, stamps[0 .. stamps.len - 1], stamps[1..]) |*pass, from, to| {
+        pass.* = @as(f32, @floatFromInt(to -| from)) * ms_per_tick;
     }
+    return ms;
+}
+
+test "pass ms" {
+    const ms = pass_ms(.{ 1000, 1500, 3500, 3600 }, 0.001);
+    try std.testing.expectEqual([3]f32{ 0.5, 2, 0.1 }, ms);
+    try std.testing.expectEqual([3]f32{ 0, 0.5, 0 }, pass_ms(.{ 9, 3, 503, 7 }, 0.001));
 }
 
 pub fn request_probe(self: *@This()) void {
@@ -219,8 +215,56 @@ pub fn last_frame(self: *const @This()) draw.Pixels {
     return self.probe.last_frame();
 }
 
-pub fn gpu_frame_ms(self: *const @This()) f32 {
+// shadow, scene and light pass of the newest completed frame, zeros until one completed
+pub fn gpu_pass_ms(self: *const @This()) [3]f32 {
     return self.gpu_ms;
+}
+
+pub fn gpu_frame_ms(self: *const @This()) f32 {
+    return self.gpu_ms[0] + self.gpu_ms[1] + self.gpu_ms[2];
+}
+
+// cpu ns of render per segment since the last take; the fence, a blocked acquire and frame pacing
+// count only in wait_ns
+// shortcut: a block inside vkQueuePresentKHR (fifo, the fallback mode) counts as present_ns; split
+// it once a fifo machine shows a big present_ns
+const SubmitSplit = struct {
+    record_ns: u64 = 0,
+    acquire_ns: u64 = 0,
+    queue_ns: u64 = 0,
+    present_ns: u64 = 0,
+    wait_ns: u64 = 0,
+};
+
+const Split = struct {
+    spent: SubmitSplit = .{},
+    mark: u64 = 0,
+
+    fn lap(self: *Split, comptime segment: std.meta.FieldEnum(SubmitSplit), now_ns: u64) void {
+        @field(self.spent, @tagName(segment)) += now_ns - self.mark;
+        self.mark = now_ns;
+    }
+};
+
+test "submit split" {
+    var split: Split = .{ .mark = 100 };
+    split.lap(.record_ns, 130);
+    split.lap(.wait_ns, 1130);
+    split.lap(.acquire_ns, 1140);
+    split.lap(.record_ns, 1150);
+    split.lap(.queue_ns, 1190);
+    const spent = SubmitSplit{ .record_ns = 40, .acquire_ns = 10, .queue_ns = 40, .wait_ns = 1000 };
+    try std.testing.expectEqual(spent, split.spent);
+}
+
+// no clock read while timing is off
+fn lap(self: *@This(), comptime segment: std.meta.FieldEnum(SubmitSplit)) void {
+    if (self.timing) self.split.lap(segment, perf.now());
+}
+
+pub fn take_submit_split(self: *@This()) SubmitSplit {
+    defer self.split.spent = .{};
+    return if (self.timing) self.split.spent else .{};
 }
 
 fn images(self: *const @This()) *const RendererSwapChain.Images {
@@ -262,35 +306,35 @@ fn draw_frame(
     readback: ?c.VkBuffer,
 ) renderer_vk_result.Error!bool {
     const frame_index = self.frame_counter;
-    const fence_from = perf.now();
+    self.lap(.record_ns);
     try self.sync.draw_fence_wait(frame_index);
-    perf.waited_since(fence_from);
+    self.lap(.wait_ns);
+    try self.read_stamps(frame_index);
 
     const offscreen = self.output == .offscreen;
-    var image_index: u32 = 0;
-    const acquire_from = perf.now();
-    if (offscreen) {
-        image_index = frame_index;
-    } else if (renderer_vk_result.check(c.vkAcquireNextImageKHR(
-        self.sync.device,
-        self.output.chain.handle,
-        std.math.maxInt(u64),
-        self.sync.present_complete_sems[frame_index],
-        null,
-        &image_index,
-    ))) |ok| switch (ok) {
-        .Success, .SuboptimalKHR => {},
-        else => return renderer_vk_result.Error.Unhandled,
-    } else |err| switch (err) {
-        renderer_vk_result.Error.ErrorOutOfDateKHR => {
-            std.log.debug("Swap chain out of date or surface lost - recreating", .{});
-            try self.recreate_swap_chain();
-            return false;
-        },
-        else => return err,
+    var image_index: u32 = frame_index;
+    if (!offscreen) {
+        self.lap(.record_ns);
+        var acquired = self.acquire(frame_index, 0, &image_index);
+        self.lap(.acquire_ns);
+        const blocked = acquired == c.VK_NOT_READY or acquired == c.VK_TIMEOUT;
+        if (blocked) {
+            acquired = self.acquire(frame_index, std.math.maxInt(u64), &image_index);
+            self.lap(.wait_ns);
+        }
+        if (renderer_vk_result.check(acquired)) |ok| switch (ok) {
+            .Success, .SuboptimalKHR => {},
+            else => return renderer_vk_result.Error.Unhandled,
+        } else |err| switch (err) {
+            renderer_vk_result.Error.ErrorOutOfDateKHR => {
+                std.log.debug("Swap chain out of date or surface lost - recreating", .{});
+                try self.recreate_swap_chain();
+                return false;
+            },
+            else => return err,
+        }
     }
 
-    perf.waited_since(acquire_from);
     try self.sync.draw_fence_reset(frame_index);
 
     const resources = &self.resources;
@@ -320,7 +364,7 @@ fn draw_frame(
             .viewport = viewport,
             .clear = clear,
             .queries = self.timestamp_pool,
-            .query_first = frame_index * timestamps_per_frame,
+            .query_first = frame_index * RendererCommand.stamps_per_frame,
             .readback = readback,
             .present = !offscreen,
             .gbuf = resources.gbuf,
@@ -340,9 +384,11 @@ fn draw_frame(
         .signalSemaphoreCount = @intFromBool(!offscreen),
         .pSignalSemaphores = &self.sync.render_finished_sems[image_index],
     };
+    self.lap(.record_ns);
     try renderer_vk_result.require_success(
         c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_index]),
     );
+    self.lap(.queue_ns);
     if (offscreen) {
         self.frame_counter = (frame_index + 1) % RendererCommand.max_flightframes;
         return true;
@@ -358,12 +404,11 @@ fn draw_frame(
     };
 
     var resize = self.resized;
-    const present_from = perf.now();
     const presented = renderer_vk_result.check(c.vkQueuePresentKHR(
         self.queue.present,
         &present_info,
     ));
-    perf.waited_since(present_from);
+    self.lap(.present_ns);
     if (presented) |ok| switch (ok) {
         .SuboptimalKHR => {
             std.log.debug("Swap chain suboptimal - recreating", .{});
@@ -388,6 +433,18 @@ fn draw_frame(
     return true;
 }
 
+// timeout 0 first: what the call costs goes to acquire, only a real block to wait
+fn acquire(self: *const @This(), frame_index: u32, timeout: u64, image_index: *u32) c.VkResult {
+    return c.vkAcquireNextImageKHR(
+        self.sync.device,
+        self.output.chain.handle,
+        timeout,
+        self.sync.present_complete_sems[frame_index],
+        null,
+        image_index,
+    );
+}
+
 fn recreate_swap_chain(self: *@This()) renderer_vk_result.Error!void {
     try self.output.chain.reinit(alloc, &self.base);
     try self.sync.reinit(alloc, @intCast(self.images().imgs.len));
@@ -398,14 +455,16 @@ fn pace_offscreen(self: *@This()) void {
     const now = self.base.platform.seconds();
     if (now < self.next_frame_s) {
         const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
-        const from = perf.now();
+        self.lap(.record_ns);
         self.base.platform.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
-        perf.waited_since(from);
+        self.lap(.wait_ns);
     }
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
 pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
+    if (self.timing) self.split.mark = perf.now();
+    defer self.lap(.record_ns);
     defer if (self.output == .offscreen) self.pace_offscreen();
     // FIXME perf: every windowed frame calls glfwGetFramebufferSize: on x11 an XGetWindowAttributes
     //   round trip to the server (syscalls and a wait); measured 2026-12-18 (probe/renderer/xrt.c,
@@ -420,7 +479,6 @@ pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;
-    self.read_queries();
 
     const fit_now = self.fit();
     const probing = self.probe.wanted and self.images().readable;

@@ -1,5 +1,3 @@
-{"at":"2026-12-15 17:23","id":"retro-fixes","title":"refactor retro: its findings fixed before player-frames","how":"subs done"}
-{"at":"2026-12-15 17:39","id":"floor-cuts","title":"37 older strips cut by the cell floor (lift, stab, lunge, robot)","how":"built in main (37 cut strips inked at the floor row, lift squat boots by hand; grade walk reaches wolf.levels, ratchet fails on an ungraded strip)"}
 {"at":"2026-12-15 19:03","id":"player-3d","title":"player 3d defects: swing_down frame jump, up facing hides the hand","how":"built in main (follow-through lean cut; page dropped: 3 of 13 frames, not visible at speed)"}
 {"at":"2026-12-15 19:03","id":"player-frames","title":"player frames: strips cut by the cell floor, 3d weak spots","how":"subs done"}
 {"at":"2026-12-15 19:43","id":"ws-layers","title":"Sounds.levels: a swing and a hit layer at levels 2 and 3, played, tested","how":"built in main (34 layers, pinned in lu; judged on ws-page)"}
@@ -98,3 +96,5 @@
 {"at":"2026-12-17 19:20","id":"ebur-moves","title":"q and a: lights, held light, heavy, heavy2, charged shot, the skill, levels","how":"answered (piercing shot + perfect release, fan lights, volley + back step shot, slow from L2; next: ebur-concept)"}
 {"at":"2026-12-18 08:31","id":"ebur-concept","title":"concept page: the bow per level (ivory grip to light), drawn and loosing in game","how":"answered (1 c vein, 2 warm glow; next: ebur-art)"}
 {"at":"2026-12-18 08:57","id":"ebur-class","title":"the class: moves, arrow Shots kinds, levels; tests","how":"built in main (fight/weapon/ebur.zig, system/weapon/Ebur.zig, aim.zig shared, 6 arrow kinds, tests)"}
+{"at":"2026-12-18 11:12","id":"perf-measure","title":"measuring tools: per frame percentiles, canary, gpu per pass, audio worst block, ab verb","how":"built in main (laps record p50/p99, gpu per pass, submit split, audio stats, rusage, perf ab; baseline)"}
+{"at":"2026-12-18 11:39","id":"adpcm-history","title":"adpcm history stores {sample, sample}: fix, rebake sfx, sound goldens","how":"built in main (history order fixed, decoder local, test; snr +0.36 db mean, worst -0.99; ab: audio same)"}

@@ -11,7 +11,7 @@ const Audio = @This();
 
 // FIXME perf: the alsa buffer is 5 blocks kept full: a sound pushed in a tick reaches the speaker
 //   40-48 ms later; decided (the user 2026-12-18, kb/design/game.txt): ~16-24 ms
-//   fix: once the xrun counter (FIXME in run) shows zero xruns under a zig build, set 16-24 ms;
+//   fix: once audio_xruns (ctl perf) shows zero xruns under a zig build, set 16-24 ms;
 //   back to 40 ms if it crackles
 //   gain: ~20 ms from a hit to its sound; feel, not cpu
 const latency_us = 40_000;
@@ -41,30 +41,73 @@ api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
-// FIXME perf: false sharing (measured offsets): played head and tail share a line, as do calls head
-//   and tail; bed_level and room (the game writes them every tick) share a line with quit, trade
-//   and mixing (the mix thread reads them every block); mixed_ns (game swaps every frame, mix
-//   thread adds every block) shares one with mixer.bed_level and mixer.clip; rules.txt: the audio
-//   thread shares no written cache line
-//   fix: group the game written and the mix written fields in separate align(64) groups; a Ring's
-//   head and tail each on its own line with a cached copy of the other (Rigtorp)
-//   gain: none measurable at these rates; rule conformance; do it with the counters above
-played: Ring(Played, queue_len) = .{},
-calls: Ring(audio_maker_call.Event, call_queue_len) = .{},
-bed_level: [audio_maker_bed.max]std.atomic.Value(u32) = @splat(.init(0)),
-room: std.atomic.Value(u32) = .init(pack_room(.{})),
-mixer: AudioMixer = .{},
 trade: std.atomic.Value(Trade) = .init(.none),
 trade_slot: ?*AudioMixer = null,
 // the mix thread runs: false once it returns (stopped, or the device lost)
 mixing: std.atomic.Value(bool) = .init(false),
-// the mix thread's time since a frame last took it (the frame's audio lap)
-mixed_ns: std.atomic.Value(u64) = .init(0),
 // where the mix goes instead of the device: raw s16 stereo at synth.rate, written at the pace a
 // device would take it (ctl's test games: the desktop never hears them)
 sink: ?Sink = null,
+// first of the line aligned fields (laid out in order): no small field lands on its last line
+mixer: AudioMixer align(std.atomic.cache_line) = .{},
+played: Ring(Played, queue_len) = .{},
+calls: Ring(audio_maker_call.Event, call_queue_len) = .{},
+heard: Heard = .{},
+stats: Stats = .{},
 
-const Sink = struct { io: std.Io, file: std.Io.File, started_ns: u64, frames: u64 = 0 };
+// the game thread writes these, the mix thread reads them each block
+const Heard = struct {
+    bed_level: [audio_maker_bed.max]std.atomic.Value(u32) align(std.atomic.cache_line) =
+        @splat(.init(0)),
+    room: std.atomic.Value(u32) = .init(pack_room(.{})),
+    // only the game thread counts and takes it
+    ring_drops: u32 = 0,
+};
+
+// the mix thread adds to these each block, the game thread takes them each frame
+const Stats = struct {
+    mixed_ns: std.atomic.Value(u64) align(std.atomic.cache_line) = .init(0),
+    worst_block_ns: std.atomic.Value(u64) = .init(0),
+    worst_gap_ns: std.atomic.Value(u64) = .init(0),
+    blocks: std.atomic.Value(u32) = .init(0),
+    xruns: std.atomic.Value(u32) = .init(0),
+    short_writes: std.atomic.Value(u32) = .init(0),
+    stolen_voices: std.atomic.Value(u32) = .init(0),
+};
+
+/// the mix thread since the last take: sums, and the worst block and gap between block starts
+/// (past ~32 ms the device ran dry)
+const BlockStats = struct {
+    mixed_ns: u64 = 0,
+    worst_block_ns: u64 = 0,
+    worst_gap_ns: u64 = 0,
+    blocks: u32 = 0,
+    xruns: u32 = 0,
+    short_writes: u32 = 0,
+    ring_drops: u32 = 0,
+    stolen_voices: u32 = 0,
+};
+
+comptime {
+    for (.{ "played", "calls", "heard", "stats", "mixer" }) |hot| {
+        for (std.meta.fieldNames(Audio)) |other| {
+            if (!std.mem.eql(u8, hot, other) and shares_line(Audio, hot, other)) {
+                @compileError("Audio." ++ hot ++ " shares a cache line with " ++ other);
+            }
+        }
+    }
+}
+
+fn shares_line(comptime T: type, comptime a: []const u8, comptime b: []const u8) bool {
+    const line = std.atomic.cache_line;
+    const a_first = @offsetOf(T, a) / line;
+    const a_last = (@offsetOf(T, a) + @sizeOf(@FieldType(T, a)) - 1) / line;
+    const b_first = @offsetOf(T, b) / line;
+    const b_last = (@offsetOf(T, b) + @sizeOf(@FieldType(T, b)) - 1) / line;
+    return a_first <= b_last and b_first <= a_last;
+}
+
+const Sink = struct { io: std.Io, file: std.Io.File, started_ns: u64 };
 
 /// sound_file: the mix goes there instead of the device ("" plays it)
 pub fn start(self: *Audio, tables: AudioMixer.Tables, io: std.Io, sound_file: []const u8) void {
@@ -134,14 +177,20 @@ pub fn stop(self: *Audio) void {
     self.lib = null;
 }
 
-/// the mix thread's time since the last call, for the frame's laps
-pub fn take_mixed_ns(self: *Audio) u64 {
-    return self.mixed_ns.swap(0, .monotonic);
+/// once a frame, from the game thread
+pub fn take_block_stats(self: *Audio) BlockStats {
+    var taken: BlockStats = .{ .ring_drops = self.heard.ring_drops };
+    self.heard.ring_drops = 0;
+    inline for (comptime std.meta.fieldNames(Stats)) |name| {
+        @field(taken, name) = @field(self.stats, name).swap(0, .monotonic);
+    }
+    return taken;
 }
 
 pub fn play(self: *Audio, sound: u16, gain: u8, pan: i8, pitch: i8) void {
-    if (self.thread == null) return;
-    self.played.push(.{ .sound = sound, .gain = gain, .pan = pan, .pitch = pitch });
+    if (!self.mixing.load(.monotonic)) return;
+    const sent = self.played.push(.{ .sound = sound, .gain = gain, .pan = pan, .pitch = pitch });
+    if (!sent) self.heard.ring_drops +%= 1;
 }
 
 /// the mixer as it plays now into `out`, copied between two blocks (a state dump)
@@ -173,16 +222,17 @@ fn trade_with(self: *Audio, slot: *AudioMixer, ask: Trade) void {
 }
 
 pub fn play_call(self: *Audio, e: audio_maker_call.Event) void {
-    if (self.thread == null) return;
-    self.calls.push(e);
+    if (!self.mixing.load(.monotonic)) return;
+    if (!self.calls.push(e)) self.heard.ring_drops +%= 1;
 }
 
-// FIXME perf: set_levels and set_room store every tick even when unchanged, bouncing the line the
-//   mix thread reads (the false sharing FIXME above `played`)
-//   fix: store only on a change
-//   gain: not measurable; rule conformance
+// each store only on a change: an unchanged line stays in the mix thread's cache
 pub fn set_levels(self: *Audio, levels: *const [audio_maker_bed.max]AudioMixer.Level) void {
-    for (levels, &self.bed_level) |l, *a| a.store(pack_level(l), .monotonic);
+    for (levels, &self.heard.bed_level) |level, *shared| store_changed(shared, pack_level(level));
+}
+
+fn store_changed(shared: *std.atomic.Value(u32), word: u32) void {
+    if (shared.load(.monotonic) != word) shared.store(word, .monotonic);
 }
 
 fn pack_level(l: AudioMixer.Level) u32 {
@@ -190,7 +240,7 @@ fn pack_level(l: AudioMixer.Level) u32 {
 }
 
 pub fn set_room(self: *Audio, r: AudioMixer.Room) void {
-    self.room.store(pack_room(r), .monotonic);
+    store_changed(&self.heard.room, pack_room(r));
 }
 
 fn byte(share: f32) u32 {
@@ -216,13 +266,13 @@ fn unpack_room(v: u32) AudioMixer.Room {
 }
 
 // a block into the file, then the wait until a device would want the next; false: lost
-fn sink_write(s: *Sink, buf: []const i16) bool {
+fn sink_write(s: *const Sink, frames: *u64, buf: []const i16) bool {
     s.file.writeStreamingAll(s.io, std.mem.sliceAsBytes(buf)) catch {
         std.log.info("audio: sound file lost, sound off", .{});
         return false;
     };
-    s.frames += buf.len / AudioMixer.channels;
-    const due = s.started_ns + s.frames * std.time.ns_per_s / audio_synth.rate;
+    frames.* += buf.len / AudioMixer.channels;
+    const due = s.started_ns + frames.* * std.time.ns_per_s / audio_synth.rate;
     const now = perf.now();
     if (due > now) s.io.sleep(.fromNanoseconds(due - now), .awake) catch {};
     return true;
@@ -231,7 +281,7 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
 // FIXME perf: the mix thread runs SCHED_OTHER: under a build at load 20-30 it can miss its 8 ms
 //   block; ulimit -r is 0 here and the user is not in @pipewire, so a plain SCHED_FIFO fails with
 //   EPERM; rtkit-daemon is active
-//   fix: measure first (the xrun counter FIXME below, a perf scene while a zig build runs); then
+//   fix: measure first (audio_xruns in ctl perf, a perf scene while a zig build runs); then
 //   set RLIMIT_RTTIME (at most rtkit's 200 ms, std.os.linux.setrlimit .RTTIME), ask rtkit
 //   MakeThreadRealtime over /run/dbus/system_bus_socket (a minimal d-bus message, no new
 //   dependency: the user's call if it needs libdbus), SCHED_FIFO with RESET_ON_FORK, and fall back
@@ -251,6 +301,8 @@ fn run(self: *Audio) void {
     //   FIXME) shows it as the worst block
     defer self.mixing.store(false, .release);
     var buf: [audio_synth.block_frames * AudioMixer.channels]i16 = undefined;
+    var sink_frames: u64 = 0;
+    var last_started: ?u64 = null;
     while (!self.quit.load(.acquire)) {
         const ask = self.trade.load(.acquire);
         switch (ask) {
@@ -259,43 +311,52 @@ fn run(self: *Audio) void {
             .take_in => self.mixer = self.trade_slot.?.*,
         }
         if (ask != .none) self.trade.store(.none, .release);
-        while (self.played.pop()) |p| self.mixer.play(p.sound, p.gain, p.pan, p.pitch);
-        while (self.calls.pop()) |e| self.mixer.play_call(e);
-        for (&self.mixer.bed_level, &self.bed_level) |*level, *packed_level| {
-            const word = packed_level.load(.monotonic);
-            level.* = .{
-                .gain = @truncate(word),
-                .pan = @bitCast(@as(u8, @truncate(word >> 8))),
-                .drive = @truncate(word >> 16),
-            };
-        }
-        self.mixer.room = unpack_room(self.room.load(.monotonic));
-        // FIXME perf: the audio lap is the sum of the blocks since the last frame (mixed_ns), so no
-        //   per block max or p99 exists (kb/perf.txt: the worst block counts), and no failure is
-        //   counted: an underrun goes through recover() silently, a short write is ignored, a full
-        //   Ring drops a push silently, play_call with no free voice is silent, Mixer.start steals
-        //   a voice silently
-        //   fix: atomics on Audio (each on the mix thread's own line, see the false sharing FIXME
-        //   above `played`): worst_block_ns via fetchMax, blocks, xruns, short_writes, ring_drops,
-        //   stolen_voices, and the worst gap between block starts (past ~32 ms the device ran dry);
-        //   take_worst_ns beside take_mixed_ns; ctl perf prints audio_block=avg/max and the
-        //   counters, agent/tool/perf.zig fails a worst block past 25 % of the 8 ms deadline or any
-        //   xrun
-        //   gain: the measure for the denormal, rtkit and adpcm fixes; xruns under a build become
-        //   visible
+        self.feed_mixer();
+
         const started = perf.now();
+        if (last_started) |last| _ = self.stats.worst_gap_ns.fetchMax(started - last, .monotonic);
+        last_started = started;
         self.mixer.mix(&buf);
-        _ = self.mixed_ns.fetchAdd(perf.now() - started, .monotonic);
+        const took = perf.now() - started;
+        _ = self.stats.mixed_ns.fetchAdd(took, .monotonic);
+        _ = self.stats.worst_block_ns.fetchMax(took, .monotonic);
+        _ = self.stats.blocks.fetchAdd(1, .monotonic);
+
         if (self.sink) |*s| {
-            if (!sink_write(s, &buf)) return;
+            if (!sink_write(s, &sink_frames, &buf)) return;
             continue;
         }
         const pcm = self.pcm.?;
         const wrote = self.api.writei(pcm, &buf, audio_synth.block_frames);
-        if (wrote < 0 and self.api.recover(pcm, @intCast(wrote), 1) < 0) {
-            std.log.info("audio: device lost, sound off", .{});
-            return;
+        if (wrote < 0) {
+            // an underrun or a suspend: the block is lost either way
+            _ = self.stats.xruns.fetchAdd(1, .monotonic);
+            if (self.api.recover(pcm, @intCast(wrote), 1) < 0) {
+                std.log.info("audio: device lost, sound off", .{});
+                return;
+            }
+        } else if (wrote < audio_synth.block_frames) {
+            _ = self.stats.short_writes.fetchAdd(1, .monotonic);
         }
+    }
+}
+
+// the game's sounds, calls, levels and room since the last block into the mixer
+fn feed_mixer(self: *Audio) void {
+    while (self.played.pop()) |p| self.mixer.play(p.sound, p.gain, p.pan, p.pitch);
+    while (self.calls.pop()) |e| self.mixer.play_call(e);
+    for (&self.mixer.bed_level, &self.heard.bed_level) |*level, *packed_level| {
+        const word = packed_level.load(.monotonic);
+        level.* = .{
+            .gain = @truncate(word),
+            .pan = @bitCast(@as(u8, @truncate(word >> 8))),
+            .drive = @truncate(word >> 16),
+        };
+    }
+    self.mixer.room = unpack_room(self.heard.room.load(.monotonic));
+    if (self.mixer.stolen_voices > 0) {
+        _ = self.stats.stolen_voices.fetchAdd(self.mixer.stolen_voices, .monotonic);
+        self.mixer.stolen_voices = 0;
     }
 }
 
@@ -326,42 +387,78 @@ test "the room survives its packing within a step" {
     try t.expectApproxEqAbs(r.damp, back.damp, 0.01);
 }
 
-// a lock free queue from the game thread to the mix thread; a push to a full one drops
+// a lock free queue from the game thread to the mix thread; a push to a full one drops; each end
+// keeps its index and its last look at the other's on its own cache line (Rigtorp)
 fn Ring(comptime T: type, comptime len: u32) type {
     return struct {
         const Self = @This();
+        const End = struct { index: std.atomic.Value(u32) = .init(0), other_seen: u32 = 0 };
 
-        items: [len]T = undefined,
-        head: std.atomic.Value(u32) = .init(0),
-        tail: std.atomic.Value(u32) = .init(0),
+        push_end: End align(std.atomic.cache_line) = .{},
+        pop_end: End align(std.atomic.cache_line) = .{},
+        items: [len]T align(std.atomic.cache_line) = undefined,
 
-        /// the producer's side
-        pub fn push(self: *Self, item: T) void {
-            const h = self.head.load(.monotonic);
-            if (h -% self.tail.load(.acquire) == len) return;
-            self.items[h % len] = item;
-            self.head.store(h +% 1, .release);
+        comptime {
+            for (.{ "push_end", "pop_end", "items" }, .{ "pop_end", "items", "push_end" }) |a, b| {
+                if (shares_line(Self, a, b)) @compileError("Ring: " ++ a ++ " shares with " ++ b);
+            }
+        }
+
+        /// the producer's side; false: full, the item dropped
+        pub fn push(self: *Self, item: T) bool {
+            const head = self.push_end.index.load(.monotonic);
+            if (head -% self.push_end.other_seen == len) {
+                self.push_end.other_seen = self.pop_end.index.load(.acquire);
+                if (head -% self.push_end.other_seen == len) return false;
+            }
+            self.items[head % len] = item;
+            self.push_end.index.store(head +% 1, .release);
+            return true;
         }
 
         /// the consumer's side: the oldest item, null when empty
         pub fn pop(self: *Self) ?T {
-            const t = self.tail.load(.monotonic);
-            if (t == self.head.load(.acquire)) return null;
-            const item = self.items[t % len];
-            self.tail.store(t +% 1, .release);
+            const tail = self.pop_end.index.load(.monotonic);
+            if (tail == self.pop_end.other_seen) {
+                self.pop_end.other_seen = self.push_end.index.load(.acquire);
+                if (tail == self.pop_end.other_seen) return null;
+            }
+            const item = self.items[tail % len];
+            self.pop_end.index.store(tail +% 1, .release);
             return item;
         }
     };
 }
 
-test "Ring: oldest first, a full one drops the push, the counters wrap" {
+test "Ring: oldest first, a full one drops the push until a pop, the counters wrap" {
     var r: Ring(u8, 2) = .{};
-    r.head = .init(std.math.maxInt(u32));
-    r.tail = .init(std.math.maxInt(u32));
-    r.push(1);
-    r.push(2);
-    r.push(3);
+    const near_wrap = std.math.maxInt(u32);
+    r.push_end = .{ .index = .init(near_wrap), .other_seen = near_wrap };
+    r.pop_end = .{ .index = .init(near_wrap), .other_seen = near_wrap };
+    try std.testing.expect(r.push(1));
+    try std.testing.expect(r.push(2));
+    try std.testing.expect(!r.push(3));
     try std.testing.expectEqual(1, r.pop());
+    try std.testing.expect(r.push(4));
     try std.testing.expectEqual(2, r.pop());
+    try std.testing.expectEqual(4, r.pop());
     try std.testing.expectEqual(null, r.pop());
+}
+
+test "the block stats count a full queue's drop and a stolen voice, a take resets them" {
+    const audio_adpcm = @import("engine:audio/adpcm.zig");
+    const pcm: [400]i16 = @splat(1000);
+    var data: [audio_adpcm.bytes_of(pcm.len)]u8 = undefined;
+    audio_adpcm.encode(&pcm, &data);
+    const clips = [_]audio_adpcm.Clip{.init(&data, pcm.len)};
+    var a: Audio = .{ .mixer = .init(.{ .clips = &clips }) };
+    // stands in for a running mix thread
+    a.mixing = .init(true);
+
+    for (0..queue_len + 1) |_| a.play(0, AudioMixer.full, 0, 0);
+    a.feed_mixer();
+    const taken = a.take_block_stats();
+    try std.testing.expectEqual(1, taken.ring_drops);
+    try std.testing.expectEqual(queue_len - AudioMixer.voices, taken.stolen_voices);
+    try std.testing.expectEqual(BlockStats{}, a.take_block_stats());
 }

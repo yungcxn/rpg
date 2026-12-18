@@ -9,5 +9,6 @@ form cyborg
 step 6
 hold right roll
 step 10
+expect form=cyborg mode=roll
 perf 300
 quit

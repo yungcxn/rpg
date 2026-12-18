@@ -1,12 +1,17 @@
 //! command pool and per flight frame command buffers, recording of the passes
 
 const c = @import("c_vk_glfw");
+const std = @import("std");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 const mem = @import("engine:Renderer/mem.zig");
 
 pub const max_flightframes = 2;
+
+// a frame's gpu timestamps: its start and the end of each pass
+pub const Stamp = enum(u32) { start, shadow, scene, light };
+pub const stamps_per_frame: u32 = std.enums.values(Stamp).len;
 
 cmd_pool: c.VkCommandPool,
 cmd_bufs: [max_flightframes]c.VkCommandBuffer,
@@ -113,8 +118,8 @@ pub fn record_command_buffer(
         .sType = c.VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     };
     try vk_result.require_success(c.vkBeginCommandBuffer(cmd, &begin_info));
-    c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, 2);
-    c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_NONE, draw.queries, draw.query_first);
+    c.vkCmdResetQueryPool(cmd, draw.queries, draw.query_first, stamps_per_frame);
+    stamp(cmd, draw, .start);
     const none = [4]f32{ 0, 0, 0, 0 };
 
     barriers(cmd, &.{image_barrier(draw.shadow_img, to_attachment)});
@@ -127,6 +132,7 @@ pub fn record_command_buffer(
     bind(cmd, draw.shadow, draw, .{ 0, 0, shader_layout.shadow_w, shader_layout.shadow_h });
     if (draw.instances > 1) c.vkCmdDraw(cmd, 6, draw.instances - 1, 0, 1);
     c.vkCmdEndRendering(cmd);
+    stamp(cmd, draw, .shadow);
 
     barriers(cmd, &.{
         // FIXME perf: shadow to_sampled sits before the scene pass, but only the light pass samples
@@ -145,6 +151,7 @@ pub fn record_command_buffer(
     bind(cmd, draw.scene, draw, draw.viewport);
     c.vkCmdDraw(cmd, 6, draw.instances, 0, 0);
     c.vkCmdEndRendering(cmd);
+    stamp(cmd, draw, .scene);
 
     barriers(cmd, &.{
         image_barrier(draw.gbuf.img, to_sampled),
@@ -155,13 +162,8 @@ pub fn record_command_buffer(
     bind(cmd, draw.light, draw, draw.viewport);
     c.vkCmdDraw(cmd, 3, 1, 0, 0);
     c.vkCmdEndRendering(cmd);
+    stamp(cmd, draw, .light);
 
-    c.vkCmdWriteTimestamp2(
-        cmd,
-        c.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        draw.queries,
-        draw.query_first + 1,
-    );
     if (draw.readback) |buf| {
         copy_to_buffer(cmd, img, extent, buf, draw.present);
     } else if (draw.present) {
@@ -175,6 +177,12 @@ pub fn record_command_buffer(
         });
     }
     try vk_result.require_success(c.vkEndCommandBuffer(cmd));
+}
+
+// all commands: a stamp waits for every earlier command, the last frame's tail included
+fn stamp(cmd: c.VkCommandBuffer, draw: Draw, at: Stamp) void {
+    const query = draw.query_first + @backingInt(at);
+    c.vkCmdWriteTimestamp2(cmd, c.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, draw.queries, query);
 }
 
 // a target about to be drawn into; what it held is dropped
