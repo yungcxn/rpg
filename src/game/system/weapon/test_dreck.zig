@@ -5,6 +5,7 @@ const Game = @import("../../Game.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const fight_class = @import("../../fight/class.zig");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
@@ -111,7 +112,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
     const hp = game.mobs.hp[0];
     const health = game.vitals.health;
     const home = overworld.baked.mob_homes[0];
-    game.player.place(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     game.player.dir = .left;
     for (0..200) |_| {
         try t.expect(game.mobs.state[0] != .lunge);
@@ -150,14 +151,14 @@ test "dreck: the plunge stabs ahead, stuns the mob all its stacks, the screech h
         game.mobs.kind[0] = kind;
         dreck_at(&game, 18);
         game.skilltree.set_blade_level(.dreck, 3);
-        const x = game.player.pos[0];
+        const x = engine_fixed.to_float(game.player.pos)[0];
         const heard = try plunge(&game);
         try t.expectEqual(1, heard.get(.dreck_screech));
         try t.expect(game.mobs.hp[0] < 2000);
         const carrier = EntityStatus.Carrier.mob(0);
         try t.expectEqual(EntityStatus.max_for(kind, .stun), game.statuses.stacks(carrier, .stun));
         try t.expect(game.statuses.is_stunned(carrier));
-        try t.expect(@abs(game.player.pos[0] - x) < 8);
+        try t.expect(@abs(engine_fixed.to_float(game.player.pos)[0] - x) < 8);
         try t.expect(gunked(&game) < EntityStatus.max_of(kind, .gunk, 3));
     }
 }
@@ -248,11 +249,11 @@ fn clinch(game: *Game, state: entity_mob.State) !void {
 test "dreck: the hamstring steps away from the mob and hamstrings it, its cable heard" {
     var game = Game.init_plain();
     dreck_at(&game, 16);
-    const x = game.player.pos[0];
+    const x = engine_fixed.to_float(game.player.pos)[0];
     branch(&game, .left, .attack);
     try t.expectEqual(.back_cut, game.player.move);
     try t.expectEqual(1, test_util.heard_over(&game, .empty, 30).get(.dreck_snap));
-    try t.expect(game.player.pos[0] < x);
+    try t.expect(engine_fixed.to_float(game.player.pos)[0] < x);
     try t.expectEqual(1, game.statuses.stacks(EntityStatus.Carrier.mob(0), .hamstrung));
 }
 
@@ -263,7 +264,7 @@ fn windup_ticks(stacks: u3) !struct { ticks: u32, left: u3 } {
     const carrier = EntityStatus.Carrier.mob(0);
     for (0..stacks) |_| game.statuses.add(carrier, .hamstrung, 1, 2);
     const home = overworld.baked.mob_homes[0];
-    game.player.place(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     game.player.dir = .left;
     var ticks: u32 = 0;
     for (0..400) |_| {

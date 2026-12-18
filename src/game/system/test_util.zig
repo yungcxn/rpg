@@ -1,6 +1,7 @@
 //! helpers the game tests share
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const entity_object = @import("../entity/object.zig");
 const entity_interactable = @import("../entity/interactable.zig");
@@ -47,7 +48,7 @@ pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
     game.mobs.n = 1;
     still(game, 0);
     const middle = game.mobs.middle(0);
-    game.player.place(.{ middle[0] - dx, middle[1] - 26 });
+    game.player.place(engine_fixed.from_floats(.{ middle[0] - dx, middle[1] - 26 }));
     game.player.dir = .right;
     return middle;
 }
@@ -65,13 +66,13 @@ pub fn still(game: *Game, i: usize) void {
 
 // the player's feet middle on `at`
 pub fn feet_at(game: *Game, at: @Vector(2, f32)) void {
-    game.player.place(at);
-    game.player.place(at + at - game.player.feet_middle());
+    game.player.place(engine_fixed.from_floats(at));
+    game.player.place(engine_fixed.from_floats(at + at - game.player.feet_middle()));
 }
 
 pub fn until_lunge(game: *Game) void {
     const home = overworld.baked.mob_homes[0];
-    game.player.place(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     game.player.dir = .left;
     for (0..200) |_| {
         if (game.mobs.state[0] == .lunge) return;
@@ -89,7 +90,8 @@ pub fn first_object(kind: entity_object.Object) u16 {
 
 // the player a tile below `spot`, facing up at it
 pub fn face_from_below(game: *Game, spot: @Vector(2, f32)) void {
-    game.player.place(.{ spot[0], spot[1] + engine_shader_layout.tile_px - 24 + 1 });
+    const below = spot[1] + engine_shader_layout.tile_px - 24 + 1;
+    game.player.place(engine_fixed.from_floats(.{ spot[0], below }));
     game.player.dir = .up;
 }
 

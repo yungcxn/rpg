@@ -1,6 +1,7 @@
 //! tests: the player as drawn: strips, frames, poses, crescents and overlay cells per form
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
@@ -70,29 +71,29 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
         for (0..3) |k| {
             const x = look.sprite_at(&player, @as(f32, @floatFromInt(k)) / 3).x;
             if (last) |l| try testing.expectApproxEqAbs(
-                @as(f32, pace.walk_speed) / 3,
+                @as(f32, pace.walk_speed) / engine_fixed.one / 3,
                 x - l,
                 1e-4,
             );
             last = x;
         }
     }
-    player.place(.{ 10, 20 });
+    player.place(engine_fixed.from_floats(.{ 10, 20 }));
     try testing.expectEqual(@as(f32, 10), look.sprite_at(&player, 0).x);
 }
 
 test "a hit flashes white for its first ticks, then the flinch pose shows" {
-    var player = Player.init(.{ 100, 100 });
-    player.knock = .{ 3, 0 };
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
+    player.knock = .{ engine_fixed.sub(3), 0 };
     try std.testing.expectEqual(art_player.hurt_flash.get(.down).tx, look.strip(&player).tx);
-    player.knock = .{ 1, 0 };
+    player.knock = .{ engine_fixed.sub(1), 0 };
     try std.testing.expectEqual(art_player.hurt.get(.down).tx, look.strip(&player).tx);
-    player.knock = .{ 0.1, 0 };
+    player.knock = .{ engine_fixed.sub(0.1), 0 };
     try std.testing.expect(!player.flinching());
 }
 
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     const move_spec = fight_class.spec(.hedgecutter, .light1);
     const out_end = move_spec.windup + move_spec.active;
@@ -109,7 +110,7 @@ test "a swing shows wind up, then the lunge through slash and contact, then reco
 
 test "a wide or tall strip's body grows around the same feet and center" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .right;
     const sprite = look.sprite(&player);
@@ -140,7 +141,7 @@ test "a wide or tall strip's body grows around the same feet and center" {
 
 test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .right;
     const shown = [_]EngineSheetStrip.Arc{ .swing, .back, .chop, .thrust };
@@ -158,7 +159,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
 
 test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .up;
     const cases = [_]struct {
@@ -197,7 +198,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
 
 test "the old blades' branch moves: their own bodies, blades and crescents" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     const cases = [_]struct {
         w: fight_combat.Weapon,
@@ -331,7 +332,7 @@ fn cut_sides(shown: art_player.sword.Shown) [4]bool {
 
 test "no blade or smear any form or class shows is cut at its overlay cell's edge" {
     var hits: usize = 0;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     for (std.enums.values(fight_form.Id)) |id| for (std.enums.values(fight_combat.Weapon)) |w| {
         player.form = id;
@@ -372,7 +373,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
 
 test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears, then howls" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.weapon = .hedgecutter;
     player.move = .parry;
@@ -400,7 +401,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.form = .wolf;
     for ([_]fight_combat.Move{ .light1, .light2, .light3, .howl }) |m| {
@@ -461,7 +462,7 @@ test "every mode of every form shows a frame its strip has, the whole dash throu
 
 test "Fallow's charged spin draws its whirl's ring on every turn, the spin's frames round it" {
     const testing = std.testing;
-    var player = Player.init(.{ 100, 100 });
+    var player = Player.init(engine_fixed.from_floats(.{ 100, 100 }));
     player.mode = .attack;
     player.weapon = .fallow;
     player.move = .charged;

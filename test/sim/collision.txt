@@ -3,21 +3,21 @@ pause
 tp 49 13
 hold right
 step 90
-expect x=803.0 mode=walk
+expect x=803 mode=walk
 release
 tap roll
 step 30
-expect x=803.0 mode=idle
+expect x=803 mode=idle
 # the forest edge blocks running and rolling
 tp 10 8
 hold up run
 step 60
-expect y=40.0
+expect y=40
 release
 hold left run
 step 60
-expect x=61.0
+expect x=61
 release
 tap roll
 step 40
-expect x=61.0 y=40.0
+expect x=61 y=40

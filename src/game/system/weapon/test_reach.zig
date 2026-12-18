@@ -12,6 +12,7 @@ const fight_weapon_reach = @import("../../fight/weapon/reach.zig");
 const player_look = @import("../../player/look.zig");
 const recipe = @import("recipe");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 
 const t = std.testing;
@@ -136,7 +137,7 @@ fn ring(level: u2) Game {
         test_util.still(&game, i);
         game.mobs.hp[i] = 2000;
     }
-    game.player.place(.{ at[0] - 8, at[1] - 28 });
+    game.player.place(engine_fixed.from_floats(.{ at[0] - 8, at[1] - 28 }));
     game.player.dir = .right;
     return game;
 }
@@ -222,7 +223,8 @@ test "reach: the levelled run strides through its six frames, on along the facin
         game.step(test_util.press(.attack));
         strode |= @as(u8, 1) << @intCast(player_look.frame(&game.player));
     }
-    try t.expect(game.player.move == .reach_run and game.player.pos[1] > at[1] + 20);
+    const ran_down = game.player.pos[1] > at[1] + 20 * engine_fixed.one;
+    try t.expect(game.player.move == .reach_run and ran_down);
     try t.expectEqual(at[0], game.player.pos[0]);
     try t.expect(strode & ~@as(u8, 1) != 0);
 }

@@ -1,6 +1,7 @@
 //! tests: the player's rules: speeds, roll, collision, chains, holds, casts, branches, wolf moves
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_class = @import("../fight/class.zig");
 const fight_branch = @import("../fight/branch.zig");
@@ -22,21 +23,21 @@ test "walk, run and diagonal speed" {
     const testing = std.testing;
     var player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .x = 1 }, 10);
-    const walked = overworld.spawn[0] + 10 * pace.walk_speed;
-    try testing.expectApproxEqAbs(walked, player.pos[0], 0.001);
+    try testing.expectEqual(overworld.spawn[0] + 10 * pace.walk_speed, player.pos[0]);
     try testing.expectEqual(Player.Mode.walk, player.mode);
     try testing.expectEqual(EngineSheetStrip.Dir.right, player.dir);
 
     player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .x = -1, .run = true }, 10);
-    try testing.expectApproxEqAbs(overworld.spawn[0] - 10 * pace.run_speed, player.pos[0], 0.001);
+    try testing.expectEqual(overworld.spawn[0] - 10 * pace.run_speed, player.pos[0]);
     try testing.expectEqual(EngineSheetStrip.Dir.left, player.dir);
 
     player = Player.init(overworld.spawn);
     player.dir = .up;
     run_ticks(&player, .{ .x = 1, .y = -1 }, 4);
     try testing.expectEqual(EngineSheetStrip.Dir.up, player.dir);
-    try testing.expectApproxEqAbs(overworld.spawn[1] - 4 * std.math.sqrt1_2, player.pos[1], 0.001);
+    const diagonal = engine_fixed.sub(std.math.sqrt1_2);
+    try testing.expectEqual(overworld.spawn[1] - 4 * diagonal, player.pos[1]);
 }
 
 test "roll runs its full animation, then idles" {
@@ -49,16 +50,15 @@ test "roll runs its full animation, then idles" {
     try testing.expectEqual(@as(u32, art_player.roll.get(.down).frames - 1), look.frame(&player));
     player.update(.{}, &overworld.solid);
     try testing.expectEqual(Player.Mode.idle, player.mode);
-    const rolled: f32 = @as(f32, @floatFromInt(Player.roll_ticks)) * pace.roll_speed;
-    try testing.expectApproxEqAbs(overworld.spawn[1] + rolled, player.pos[1], 0.001);
+    const rolled = Player.roll_ticks * pace.roll_speed;
+    try testing.expectEqual(overworld.spawn[1] + rolled, player.pos[1]);
 }
 
 test "a heavy class rolls shorter and slower through the whole strip" {
     const testing = std.testing;
     const heavy = fight_combat.heavy_roll;
-    const ticks: f32 = @floatFromInt(heavy.ticks);
     try testing.expect(heavy.ticks > Player.roll_ticks and heavy.speed < pace.roll_speed);
-    try testing.expect(ticks * heavy.speed < @as(f32, Player.roll_ticks) * pace.roll_speed);
+    try testing.expect(heavy.ticks * heavy.speed < Player.roll_ticks * pace.roll_speed);
 
     var player = Player.init(overworld.spawn);
     player.weapon = .bridgebreaker;
@@ -68,7 +68,7 @@ test "a heavy class rolls shorter and slower through the whole strip" {
     try testing.expectEqual(@as(u32, art_player.roll.get(.down).frames - 1), look.frame(&player));
     player.update(.{}, &overworld.solid);
     try testing.expectEqual(Player.Mode.idle, player.mode);
-    try testing.expectApproxEqAbs(overworld.spawn[1] + ticks * heavy.speed, player.pos[1], 0.001);
+    try testing.expectEqual(overworld.spawn[1] + heavy.ticks * heavy.speed, player.pos[1]);
 
     player = Player.init(overworld.spawn);
     player.weapon = .bridgebreaker;
@@ -127,8 +127,8 @@ test "collision stops at the forest edge" {
     const testing = std.testing;
     var player = Player.init(overworld.spawn);
     run_ticks(&player, .{ .y = -1, .run = true }, 2000);
-    const feet_top = player.pos[1] + Player.box_y;
-    try testing.expect(feet_top >= 4 * engine_shader_layout.tile_px - 0.001);
+    const feet_top = engine_fixed.px(player.pos)[1] + Player.box_y;
+    try testing.expect(feet_top >= 4 * engine_shader_layout.tile_px);
     try testing.expect(player.pos[1] < overworld.spawn[1]);
 }
 
@@ -292,9 +292,9 @@ test "a charge walks slowly with its facing kept and steps up; a heavy class sta
         try testing.expect(steps[1] -% steps[0] <= 1);
         try testing.expectEqual(fight_combat.Move.charge, player.move);
         try testing.expectEqual(EngineSheetStrip.Dir.up, player.dir);
-        const charge_pace: f32 =
-            if (w == .hedgecutter) pace.run_speed * Player.charge_walk_share else 0;
-        try testing.expectApproxEqAbs(from[0] + walk * charge_pace, player.pos[0], 0.01);
+        const charge_pace: i32 =
+            if (w == .hedgecutter) @divTrunc(pace.run_speed * Player.charge_walk_tenths, 10) else 0;
+        try testing.expectEqual(from[0] + walk * charge_pace, player.pos[0]);
         try testing.expectEqual(w == .hedgecutter, lifted);
         player.update(.{ .x = 1 }, &overworld.solid);
         try testing.expectEqual(fight_combat.Move.charged, player.move);
@@ -352,14 +352,14 @@ test "a light attack right after a roll is a roll attack, after a sprint a sprin
     try testing.expectEqual(fight_combat.Move.light1, player.move);
 }
 
-// the px of each tick from the press to the end of the wind up
-fn carried(player: *Player, press: Player.Input) [16]f32 {
-    var px: [16]f32 = @splat(0);
+// the subpixels of each tick from the press to the end of the wind up
+fn carried(player: *Player, press: Player.Input) [16]i32 {
+    var px: [16]i32 = @splat(0);
     player.update(press, &overworld.solid);
     const windup = player.spec().windup;
     for (px[0 .. windup + 1], 0..) |*one, k| {
         if (k > 0) player.update(.{ .x = press.x, .run = press.run }, &overworld.solid);
-        one.* = @reduce(.Add, @abs(player.pos - player.prev_pos));
+        one.* = @intCast(@reduce(.Add, @abs(player.pos - player.prev_pos)));
     }
     return px;
 }
@@ -370,13 +370,14 @@ test "sprint and roll attacks carry the speed through the wind up into their ste
         var player = Player.init(overworld.spawn);
         player.weapon = w;
         run_ticks(&player, .{ .x = 1, .run = true }, fight_combat.sprint_min + 1);
-        const run = @reduce(.Add, @abs(player.pos - player.prev_pos));
+        const run: i32 = @intCast(@reduce(.Add, @abs(player.pos - player.prev_pos)));
         const sprint = carried(&player, .{ .x = 1, .run = true, .press = .light });
         try testing.expectEqual(fight_combat.Move.sprint_attack, player.move);
-        try testing.expectApproxEqAbs(run, sprint[0], 0.01);
+        try testing.expectEqual(run, sprint[0]);
         const move_spec = player.spec();
+        const own = engine_fixed.from_float(move_spec.step);
         for (sprint[0..move_spec.windup], sprint[1 .. move_spec.windup + 1]) |a, b| {
-            try testing.expect(b > 0 and (b - a) * (move_spec.step - run) >= -0.001);
+            try testing.expect(b > 0 and (b - a) * (own - run) >= 0);
         }
 
         player = Player.init(overworld.spawn);
@@ -384,10 +385,10 @@ test "sprint and roll attacks carry the speed through the wind up into their ste
         player.dir = .right;
         player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
         run_ticks(&player, .{ .x = 1 }, Player.roll_ticks - 2);
-        const dash = @reduce(.Add, @abs(player.pos - player.prev_pos));
+        const dash: i32 = @intCast(@reduce(.Add, @abs(player.pos - player.prev_pos)));
         const roll = carried(&player, .{ .x = 1, .press = .light });
         try testing.expectEqual(fight_combat.Move.roll_attack, player.move);
-        try testing.expectApproxEqAbs(dash, roll[0], 0.01);
+        try testing.expectEqual(dash, roll[0]);
         for (roll[1 .. player.spec().windup + 1]) |b| try testing.expect(b > 0);
     }
 }

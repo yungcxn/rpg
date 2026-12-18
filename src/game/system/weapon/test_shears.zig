@@ -8,6 +8,7 @@ const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -122,9 +123,10 @@ test "shears: with no mob in reach the run through is a plain dash, no turn" {
     var game = Game.init_plain();
     shears_at(&game, 30, .{ -1, 0 });
     game.mobs.n = 0;
-    const start_x = game.player.pos[0];
+    const start_x = engine_fixed.to_float(game.player.pos)[0];
     charged_run(&game);
-    try t.expectApproxEqAbs(start_x + fight_weapon_shears.run_px, game.player.pos[0], 1);
+    const ran = engine_fixed.to_float(game.player.pos)[0];
+    try t.expectApproxEqAbs(start_x + fight_weapon_shears.run_px, ran, 1);
     try t.expectEqual(.right, game.player.dir);
 }
 

@@ -1,6 +1,7 @@
 //! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const system_fight_shot = @import("system/fight/shot.zig");
 const overworld = @import("overworld.zig");
@@ -93,7 +94,7 @@ const echo_pitch = -15;
 const hop_height = 24;
 
 comptime {
-    const follow = entity_mob_tripod.beam.follow;
+    const follow = engine_fixed.sub(entity_mob_tripod.beam.follow);
     const slowest_roll = @min(player_pace.roll_speed, fight_combat.heavy_roll.speed);
     if (!(follow > player_pace.run_speed and follow < slowest_roll))
         @compileError("the beam must outrun a run and lose every roll");
@@ -715,9 +716,9 @@ fn ledge_hop(self: *Game) void {
     const below = @Vector(2, f32){ feet[0] + feet[2] / 2, feet[1] + feet[3] + 1 };
     const index = overworld.tile_index(below);
     if (!overworld.baked.ledge[index]) return;
-    const row: f32 = @floatFromInt(index / world_grid.w);
+    const row: i32 = @intCast(index / world_grid.w);
     const land_feet_top = (row + 1) * engine_shader_layout.tile_px + 1;
-    self.player.start_hop(land_feet_top - hop_height);
+    self.player.start_hop((land_feet_top - hop_height) * engine_fixed.one);
     scene.cue(.hop, scene.kit().hop, 0);
 }
 
@@ -769,12 +770,9 @@ pub fn set_hour(self: *Game, hours: f32) void {
 }
 
 pub fn teleport(self: *Game, tile_x: i32, tile_y: i32) void {
-    self.player.place(
-        .{
-            @floatFromInt(tile_x * engine_shader_layout.tile_px),
-            @floatFromInt(tile_y * engine_shader_layout.tile_px),
-        },
-    );
+    const tile: engine_fixed.Vec = .{ tile_x, tile_y };
+    const tile_px: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
+    self.player.place(engine_fixed.from_px(tile * tile_px));
 }
 
 const system_test_util = @import("system/test_util.zig");

@@ -1,6 +1,7 @@
 //! the lane ahead of the player's facing: the body Shears' run aims past
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
@@ -108,6 +109,6 @@ pub fn carry(scene: Scene, target: ?fight_hit.Target, by: @Vector(2, f32)) void 
     const through = if (target) |aim| aim == .dummy else false;
     const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
     if (through) scene.solid[foot] = false;
-    scene.player.move_by(by, scene.solid);
+    scene.player.move_by(engine_fixed.from_floats(by), scene.solid);
     if (through) scene.solid[foot] = true;
 }

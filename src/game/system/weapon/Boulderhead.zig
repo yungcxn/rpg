@@ -1,6 +1,7 @@
 //! Boulderhead in play (kb/design/weapons.txt): the pendulum's drag and knock, the crush, the crack
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -118,7 +119,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
     if (fight_weapon_boulderhead.pendulum(player.move) and spec.out(player.mode_ticks)) {
         const side = swing_side(player.dir, spec.motion);
         const drag = fight_weapon_boulderhead.drag_px / @as(f32, @floatFromInt(spec.active));
-        player.move_by(.{ side[0] * drag, side[1] * drag }, scene.solid);
+        player.move_by(engine_fixed.from_floats(.{ side[0] * drag, side[1] * drag }), scene.solid);
     }
 
     const blow_box = box orelse return;

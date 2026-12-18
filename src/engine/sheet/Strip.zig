@@ -19,13 +19,17 @@ pub const Dir = enum(u2) {
     left,
 
     /// a unit step the way it faces
-    pub fn ahead(d: Dir) @Vector(2, f32) {
+    pub fn way(d: Dir) @Vector(2, i32) {
         return switch (d) {
             .down => .{ 0, 1 },
             .up => .{ 0, -1 },
             .right => .{ 1, 0 },
             .left => .{ -1, 0 },
         };
+    }
+
+    pub fn ahead(d: Dir) @Vector(2, f32) {
+        return @floatFromInt(d.way());
     }
 
     /// atan2 of the unit step it faces

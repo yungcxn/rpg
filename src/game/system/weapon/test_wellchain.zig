@@ -10,6 +10,7 @@ const entity_object = @import("../../entity/object.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -141,10 +142,10 @@ fn below(game: *Game, kind: entity_object.Object, tiles: f32) @Vector(2, f32) {
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(.{
+    game.player.place(engine_fixed.from_floats(.{
         spot[0],
         spot[1] + engine_shader_layout.tile_px * (1 + tiles) - Player.box_y,
-    });
+    }));
     game.player.dir = .up;
     return spot;
 }

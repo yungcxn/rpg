@@ -1,5 +1,6 @@
 //! the cyborg: its cells, speeds and gauge, its own arms, and its sounds
 
+const engine_fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const audio_kit = @import("../../audio/kit.zig");
@@ -11,9 +12,9 @@ pub const row: Form = .{
     .look = art_form_cyborg.look,
     .levels = &levels,
     .tiles_wide = 1,
-    .walk = 1.1,
-    .run = 2.0,
-    .dash = 3.0,
+    .walk = engine_fixed.sub(1.1),
+    .run = engine_fixed.sub(2.0),
+    .dash = engine_fixed.sub(3.0),
     .dash_cost = 4,
     .trail = .{ .images = 3 },
     .idle_ticks = pace.idle_frame_ticks,

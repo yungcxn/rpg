@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const recipe = @import("recipe");
+const engine_fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const audio_kit = @import("../../audio/kit.zig");
@@ -13,9 +14,9 @@ pub const row: Form = .{
     .look = art_form_wolf.levels[0].look,
     .levels = &levels,
     .tiles_wide = 2,
-    .walk = 1.4,
-    .run = 2.4,
-    .dash = 3.2,
+    .walk = engine_fixed.sub(1.4),
+    .run = engine_fixed.sub(2.4),
+    .dash = engine_fixed.sub(3.2),
     .dash_cost = 3,
     .idle_ticks = 60,
     .drain = 1,

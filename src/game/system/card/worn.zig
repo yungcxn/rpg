@@ -1,6 +1,7 @@
 //! what the worn cards do to the run: Homesick, Ring True, Featherweight, Slow Soul (card/Worn.zig)
 
 const Scene = @import("../Scene.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const CardWorn = @import("../../card/Worn.zig");
 const CardHomesick = @import("../../card/Homesick.zig");
 const CardHomesickRewind = @import("../../card/Homesick/Rewind.zig");
@@ -27,7 +28,7 @@ pub fn after_update(scene: Scene) void {
     const out = worn.tick(scene.cards, moment, .{
         .rolled = if (player.events.rolled) pose else null,
         .roll_ticks = player.rolling.ticks,
-        .at = player.pos,
+        .at = engine_fixed.to_float(player.pos),
         .lost_health = scene.vitals.health < worn.health_was,
     });
     if (out.home != null) {
@@ -35,7 +36,7 @@ pub fn after_update(scene: Scene) void {
         fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
         const feet = player.feet_middle();
-        worn.rewind.begin(&worn.home, feet - player.pos);
+        worn.rewind.begin(&worn.home, feet - engine_fixed.to_float(player.pos));
         scene.juice.shake = 0;
         scene.sounds.insert(.home_freeze);
     }
@@ -62,7 +63,7 @@ pub fn rewinding(
     if (rewind.beat() == .trace) {
         if (rewind.traced() == 1) scene.sounds.insert(.home_rewind);
         player.prev_pos = player.pos;
-        player.pos = rewind.head(rewind.traced());
+        player.pos = engine_fixed.from_floats(rewind.head(rewind.traced()));
     }
     if (rewind.landed()) {
         player.set_mode(.idle);

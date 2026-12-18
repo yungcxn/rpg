@@ -1,6 +1,7 @@
 //! tests: lifting, carrying and throwing pots
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const input_control = @import("../../input/control.zig");
 const Game = @import("../../Game.zig");
@@ -42,20 +43,22 @@ test "a throw leaves the hands at mouth height and lands as far out as the head 
     game.player.dir = .right;
     game.step(test_util.press(.interact));
     const flown_its_first_tick = carry.release_height + carry.throw_lift;
-    try t.expectApproxEqAbs(flown_its_first_tick, game.carry.shot.?.z, 0.001);
+    try t.expectEqual(flown_its_first_tick, game.carry.shot.?.z);
     const mouth_below_sprite_top = 18.5;
     const ink_middle_in_cell = 10.5;
-    const release =
-        game.player.feet_middle()[1] - engine_shader_layout.tile_px - carry.release_height;
+    const release_px = @as(f32, carry.release_height) / engine_fixed.one;
+    const release = game.player.feet_middle()[1] - engine_shader_layout.tile_px - release_px;
     const pot_middle = release + ink_middle_in_cell;
-    try t.expectApproxEqAbs(game.player.pos[1] + mouth_below_sprite_top, pot_middle, 1);
-    const head_height_throw = airborne_ticks(18, 0.7, carry.throw_gravity);
+    const mouth_y = engine_fixed.to_float(game.player.pos)[1] + mouth_below_sprite_top;
+    try t.expectApproxEqAbs(mouth_y, pot_middle, 1);
+    const head_height_throw =
+        airborne_ticks(engine_fixed.sub(18), engine_fixed.sub(0.7), carry.throw_gravity);
     const g_ = carry.throw_gravity;
     const mouth = airborne_ticks(carry.release_height, carry.throw_lift, g_);
     try t.expectEqual(head_height_throw, mouth);
 }
 
-fn airborne_ticks(z0: f32, vz0: f32, gravity: f32) u32 {
+fn airborne_ticks(z0: i32, vz0: i32, gravity: i32) u32 {
     var ticks: u32 = 0;
     var z = z0;
     var vz = vz0;

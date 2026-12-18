@@ -1,6 +1,7 @@
 //! Well Chain: the cast's hook, the reel, the leap, the slam (kb/design/weapons.txt)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
@@ -248,15 +249,18 @@ fn fling_pot(scene: Scene, i: u16) bool {
     if (scene.carrying.shot != null) return false;
     const at = (fight_hit.Target{ .object = i }).middle(scene.mobs);
     fight_carry.remove_object(scene, i);
-    const to = scene.player.feet_middle();
-    const ticks: f32 = @floatFromInt(fight_class.spec(.wellchain, .reel).active);
+    const from = engine_fixed.from_floats(at);
+    const to = engine_fixed.from_floats(scene.player.feet_middle());
+    const ticks: i32 = fight_class.spec(.wellchain, .reel).active;
     const height = fight_carry.release_height;
+    // the gravity's ticks summed over the reel: its fall when it lands on the player
+    const fallen_ticks = @divExact(ticks * (ticks - 1), 2);
     scene.carrying.shot = .{
         .obj = i,
-        .pos = at,
-        .vel = .{ (to[0] - at[0]) / ticks, (to[1] - at[1]) / ticks },
+        .pos = from,
+        .vel = @divTrunc(to - from, @as(engine_fixed.Vec, @splat(ticks))),
         .z = height,
-        .vz = (fight_carry.throw_gravity * ticks * (ticks - 1) / 2 - height) / ticks,
+        .vz = @divTrunc(fight_carry.throw_gravity * fallen_ticks - height, ticks),
     };
     return true;
 }
@@ -294,7 +298,7 @@ fn leap(self: *Wellchain, scene: Scene) void {
     const ticks_left: f32 = @floatFromInt(spec.windup - player.mode_ticks);
     const stride = @min(left / ticks_left, leap_step);
     const dir = player.dir.ahead();
-    player.move_by(.{ dir[0] * stride, dir[1] * stride }, scene.solid);
+    player.move_by(engine_fixed.from_floats(.{ dir[0] * stride, dir[1] * stride }), scene.solid);
 }
 
 /// where the hook is past the move's own frames: the cast's line tip, the reeled catch, the big
@@ -353,7 +357,7 @@ fn caught_at(
     return switch (hold) {
         .object => {
             const shot = carrying.shot orelse return player.feet_middle();
-            return .{ shot.pos[0], shot.pos[1] - shot.z };
+            return engine_fixed.to_float(shot.pos - engine_fixed.Vec{ 0, shot.z });
         },
         .dummy, .mob => hold.middle(mobs),
     };

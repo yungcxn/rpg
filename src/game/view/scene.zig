@@ -1,6 +1,7 @@
 //! what the renderer sees each frame: camera and the y sorted sprite list
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -368,7 +369,7 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     const kite_at = for (overworld.baked.mob_kinds, 0..) |kind, i| {
         if (kind == .kite) break game.mobs.middle(i);
     } else return error.NoKite;
-    game.player.place(.{ kite_at[0] + 20, kite_at[1] - 26 });
+    game.player.place(engine_fixed.from_floats(.{ kite_at[0] + 20, kite_at[1] - 26 }));
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);

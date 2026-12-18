@@ -6,6 +6,7 @@ const art_prop = @import("../../art/prop.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_tile_grid = @import("engine:tile/grid.zig");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const overworld = @import("../../overworld.zig");
 
@@ -17,7 +18,7 @@ fn chain_at_dummy(blade: u2) Game {
     game.mobs.n = 0;
     game.skilltree.set_blade_level(.hedgecutter, blade);
     const dummy = overworld.baked.dummy;
-    game.player.place(.{ dummy[0] - 18, dummy[1] });
+    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
     game.player.dir = .right;
     for (0..240) |k| {
         game.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
@@ -105,7 +106,7 @@ test "hedge wall: the player walks through the brambles" {
     var game = Game.init_plain();
     game.mobs.n = 0;
     const dummy = overworld.baked.dummy;
-    game.player.place(.{ dummy[0] - 64, dummy[1] + 24 });
+    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 64, dummy[1] + 24 }));
     const feet = game.player.feet();
     var wall: Hedgecutter.Wall = .{ .age = 2 * Hedgecutter.rise_frame };
     wall.at[1] = .{

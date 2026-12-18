@@ -1,6 +1,7 @@
 //! tests: the pigeonhole in the game: a throw into the open V caught and filed, the post's grip
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const PlayerGrip = @import("../../player/Grip.zig");
@@ -17,7 +18,7 @@ const post = entity_mob_kind.table.get(.pigeonhole).attacks[0];
 fn winding(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
     const middle = game.mobs.middle(0);
-    game.player.place(.{ middle[0] - 8, middle[1] + 24 });
+    game.player.place(engine_fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
     game.mobs.face[0] = .{ 0, 1 };
     game.mobs.state[0] = .windup;
     game.mobs.pick[0] = 0;
@@ -32,7 +33,13 @@ fn throw_at(game: *Game, to: @Vector(2, f32)) void {
     const speed = 3.2;
     const vel = @Vector(2, f32){ way[0] * speed, way[1] * speed };
     const pot = test_util.first_object(.pot);
-    game.carry.shot = .{ .obj = pot, .pos = from, .vel = vel, .z = 18, .vz = 0 };
+    game.carry.shot = .{
+        .obj = pot,
+        .pos = engine_fixed.from_floats(from),
+        .vel = engine_fixed.from_floats(vel),
+        .z = engine_fixed.sub(18),
+        .vz = 0,
+    };
 }
 
 test "a pot thrown into the open V is caught and filed, back turned, the slot grid weak" {
@@ -74,15 +81,16 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
     try t.expect(game.grip != null);
     try t.expect(game.player.grip != null);
     try t.expect(game.player.invulnerable());
-    var at_throw: @Vector(2, f32) = undefined;
+    var at_throw: engine_fixed.Vec = undefined;
     const throw_tick = PlayerGrip.hoist_ticks + PlayerGrip.shake_ticks;
     while (game.grip) |held| {
         if (held.tick == throw_tick) at_throw = game.player.pos;
         game.step(.empty);
     }
     try t.expectEqual(health - PlayerGrip.harm, game.vitals.health);
-    try t.expectApproxEqAbs(at_throw[0], game.player.pos[0], 0.01);
-    try t.expectApproxEqAbs(at_throw[1] + PlayerGrip.throw_px, game.player.pos[1], 0.01);
+    const thrown = engine_fixed.to_float(game.player.pos - at_throw);
+    try t.expectApproxEqAbs(0, thrown[0], 0.01);
+    try t.expectApproxEqAbs(PlayerGrip.throw_px, thrown[1], 0.01);
     try t.expect(game.player.grip == null and game.player.hop_lift() == 0);
     try t.expect(game.vitals.hurt_cool > 0 and game.vitals.hurt_cool <= PlayerGrip.land_cool);
 }
@@ -105,7 +113,7 @@ test "a rolling player slips the post; a post knocked out of its hold drops the 
     game.mobs.state[0] = .open;
     game.mobs.timer[0] = decoy.jam;
     while (game.grip != null) game.step(.empty);
-    try t.expectApproxEqAbs(held[1], game.player.pos[1], 1.01);
+    try t.expect(@abs(game.player.pos[1] - held[1]) <= engine_fixed.sub(1.01));
 }
 
 test "a player standing just inside the post's reach, any side, is gripped by its lunge" {

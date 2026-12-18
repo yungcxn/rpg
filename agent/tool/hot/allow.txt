@@ -1,6 +1,5 @@
 atan2 src/game/entity/mob/Reel.zig entity.mob.Reel.face_angle 1
 atan2 src/game/entity/mob/Reel.zig entity.mob.Reel.swept 1
-atan2 src/game/player/bound.zig player.bound.turn 2
 atan2 src/game/system/fight/grip.zig system.fight.grip.step 1
 atan2 src/game/system/fight/mob_turn.zig system.fight.mob_turn.blast 1
 atan2 src/game/system/fx/particle.zig system.fx.particle.behind_roll 1
@@ -121,7 +120,6 @@ sincosf src/engine/vecmath.zig vecmath.rotate 1
 sincosf src/game/entity/mob/collie_drive.zig entity.mob.collie_drive.turn 1
 sincosf src/game/entity/mob/Herd.zig entity.mob.Herd.bed 1
 sincosf src/game/entity/mob/Reel.zig entity.mob.Reel.flight 1
-sincosf src/game/player/bound.zig player.bound.turn 1
 sincosf src/game/system/fight/mob_turn.zig system.fight.mob_turn.blast 1
 sincosf src/game/system/fight/mob_turn.zig system.fight.mob_turn.special_effects 1
 sincosf src/game/system/form/cyborg.zig system.form.cyborg.step 1

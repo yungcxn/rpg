@@ -1,5 +1,6 @@
 //! heart pieces lying in the world: taken once on touch, with a chime and a glint burst
 const Scene = @import("../Scene.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const interact = @import("interact.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const player_health = @import("../../player/health.zig");
@@ -49,10 +50,11 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     try std.testing.expect(overworld.baked.heart_piece_pos.len > 0);
     const spot = overworld.baked.heart_piece_pos[0];
     const before = game.skilltree.heart_pieces;
-    game.player.place(spot);
+    game.player.place(engine_fixed.from_floats(spot));
     const at = game.player.feet_middle();
     const half = engine_shader_layout.tile_px / 2;
-    game.player.place(.{ spot[0] + half - (at[0] - spot[0]), spot[1] + half - (at[1] - spot[1]) });
+    const centred = spot + @as(@Vector(2, f32), @splat(half)) - (at - spot);
+    game.player.place(engine_fixed.from_floats(centred));
     touch(game.make_scene(), &game.skilltree);
     try std.testing.expect(game.progress.pieces_taken.isSet(0));
     try std.testing.expect(game.sounds.contains(.heart_piece));

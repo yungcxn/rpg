@@ -1,6 +1,7 @@
 //! the player's own body sounds: footfalls, turns, growls, breath (audio/recipe/player.zig)
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const fx_particle = @import("../fx/particle.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -139,7 +140,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
         step_sound(scene, foot, charge_step_gain);
         const player = scene.player;
         const at = fx_particle.dust_at(player.feet(), player.feet_middle(), player.dir, foot == 1);
-        const back = player.prev_pos - player.pos;
+        const back = engine_fixed.to_float(player.prev_pos - player.pos);
         fx_particle.kick_up_ground(
             scene.parts,
             scene.vitals.wetness,

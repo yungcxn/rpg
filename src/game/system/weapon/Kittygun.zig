@@ -62,7 +62,7 @@ riposted: ?u8 = null,
 pub fn mouth(player: *const Player, level: u2) @Vector(2, f32) {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
-    const corner: @Vector(2, f32) = .{ player.feet_middle()[0] - cell_half, player.pos[1] };
+    const corner: @Vector(2, f32) = .{ player.feet_middle()[0] - cell_half, player.drawn_at(1)[1] };
     return corner + @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
 }
 

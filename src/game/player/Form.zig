@@ -29,9 +29,10 @@ arms: bool = false,
 look: EngineSheetStrip.Look,
 levels: []const Cells,
 tiles_wide: u8,
-walk: f32,
-run: f32,
-dash: f32,
+// subpixels a tick
+walk: i32,
+run: i32,
+dash: i32,
 dash_cost: f32,
 trail: Trail = .{},
 // the roll is two bounds, the second turning toward the stick (player/bound.zig)

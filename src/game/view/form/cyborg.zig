@@ -33,7 +33,7 @@ pub fn add(
             width,
         );
         const age: f32 = @floatFromInt(i + 1);
-        const key = feet_key + was[1] - player.pos[1] - behind_player * age;
+        const key = feet_key + was[1] - player.drawn_at(1)[1] - behind_player * age;
         sorted.add_keyed(ghost, key);
     }
 }

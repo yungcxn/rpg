@@ -1,6 +1,7 @@
 //! tests: the mobs' lunges, parries, crabs, bangers and tripods
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const world_grid = @import("../../world/grid.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const EntityStatus = @import("../../entity/Status.zig");
@@ -24,7 +25,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
-    game.player.place(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     var hurt_at: ?usize = null;
     for (0..200) |k| {
         game.step(.empty);
@@ -41,7 +42,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     try t.expectEqual(entity_mob.State.recover, game.mobs.state[0]);
     try t.expect(game.player.flinching());
     var roll_game = Game.init_plain();
-    roll_game.player.place(.{ home[0] + 24, home[1] - 14 });
+    roll_game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     var rolled = false;
     for (0..200) |_| {
         if (!rolled and roll_game.mobs.state[0] == .lunge) {
@@ -68,7 +69,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
         if (game.mobs.alive(0)) {
             test_util.still(&game, 0);
         }
-        game.player.place(.{ middle[0] - 26, middle[1] - 26 });
+        game.player.place(engine_fixed.from_floats(.{ middle[0] - 26, middle[1] - 26 }));
         game.player.dir = .right;
         game.vitals.stamina = start_vessel;
         game.step(.empty);
@@ -167,7 +168,7 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
 test "a parry too early is no parry: the lunge lands in its recovery" {
     var game = Game.init_plain();
     const home = overworld.baked.mob_homes[0];
-    game.player.place(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(engine_fixed.from_floats(.{ home[0] + 24, home[1] - 14 }));
     for (0..200) |_| {
         if (game.mobs.state[0] == .windup) break;
         game.step(.empty);
@@ -189,7 +190,7 @@ const crab = entity_mob_kind.table.get(.crab);
 fn lone_crab(game: *Game) void {
     test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.crab});
     const middle = game.mobs.middle(0);
-    game.player.place(.{ middle[0] + 4, middle[1] - 26 });
+    game.player.place(engine_fixed.from_floats(.{ middle[0] + 4, middle[1] - 26 }));
     game.player.dir = .left;
 }
 
@@ -403,7 +404,7 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
         placed += 1;
         var game = Game.init_plain();
         const middle = game.mobs.middle(i);
-        game.player.place(.{ middle[0] + 20, middle[1] - 26 });
+        game.player.place(engine_fixed.from_floats(.{ middle[0] + 20, middle[1] - 26 }));
         var swept = false;
         for (0..400) |_| {
             game.step(.empty);
@@ -439,7 +440,7 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     game.step(.empty);
     game.mobs.pos[0][0] += 120;
     const far = engine_shader_layout.tile_px * @as(f32, @floatFromInt(world_grid.w - 8));
-    game.player.place(.{ far, far / 2 });
+    game.player.place(engine_fixed.from_floats(.{ far, far / 2 }));
     game.step(.empty);
     try t.expect(game.mobs.alive(0));
     try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);

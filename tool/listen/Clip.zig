@@ -1,6 +1,7 @@
 //! one scripted moment of the player as a clip: its wav, its sounds, its loudness
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineDevMeter = @import("engine:dev/Meter.zig");
 const engine_audio_synth = @import("engine:audio/synth.zig");
@@ -220,9 +221,9 @@ const howl_in = 10;
 const tail = std.fmt.comptimePrint("{d}", .{engine_shader_layout.ticks_per_second});
 
 fn stand(game: *sim.Game, tx: usize, ty: usize) void {
-    const x: f32 = @floatFromInt(tx * engine_shader_layout.tile_px);
-    const y: f32 = @floatFromInt(ty * engine_shader_layout.tile_px);
-    game.player.place(.{ x, y - 2 * engine_shader_layout.tile_px + 8 });
+    const x: i32 = @intCast(tx * engine_shader_layout.tile_px);
+    const y: i32 = @intCast(ty * engine_shader_layout.tile_px);
+    game.player.place(engine_fixed.from_px(.{ x, y - 2 * engine_shader_layout.tile_px + 8 }));
     game.player.dir = .right;
 }
 

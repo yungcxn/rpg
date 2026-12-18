@@ -3,6 +3,7 @@
 // health 0 is the death, Game.zig respawns at the tick's end
 
 const player_health = @import("../../player/health.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
@@ -37,7 +38,7 @@ pub fn take(scene: Scene, hp: u16, from: @Vector(2, f32)) void {
 
     const away = middle - from;
     const len: @Vector(2, f32) = @splat(@max(engine_vecmath.len(away), 0.01));
-    player.knock = engine_vecmath.scale(away / len, knock_speed);
+    player.knock = engine_fixed.from_floats(engine_vecmath.scale(away / len, knock_speed));
     card_worn.knocked(scene);
     if (player.armored()) {
         player.knock = .{ 0, 0 };

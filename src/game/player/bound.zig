@@ -4,7 +4,6 @@ const std = @import("std");
 const Player = @import("../Player.zig");
 const art_form_leopard = @import("../art/form/leopard.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 
 const frames = art_form_leopard.frames_of(.roll);
 
@@ -16,35 +15,41 @@ fn tick_of(frame: art_form_leopard.Bound) u32 {
 
 pub const turn_tick = tick_of(.second);
 pub const first_landing = tick_of(.paws);
-const max_turn = std.math.pi / 4.0;
+// the eight ways a bound can go, clockwise on screen from right
+const ways = [8][2]i2{
+    .{ 1, 0 }, .{ 1, 1 }, .{ 0, 1 }, .{ -1, 1 }, .{ -1, 0 }, .{ -1, -1 }, .{ 0, -1 }, .{ 1, -1 },
+};
 
-// the stick at the second push turns the bound toward it, at most 45 degrees; none: straight on
-pub fn turn(vel: @Vector(2, f32), x: i2, y: i2) @Vector(2, f32) {
-    if (x == 0 and y == 0) return vel;
-    const speed = engine_vecmath.len(vel);
-    if (speed == 0) return vel;
-    const have = std.math.atan2(vel[1], vel[0]);
-    const want = std.math.atan2(@as(f32, @floatFromInt(y)), @as(f32, @floatFromInt(x)));
-    var delta = want - have;
-    if (delta > std.math.pi) delta -= 2 * std.math.pi;
-    if (delta < -std.math.pi) delta += 2 * std.math.pi;
-    const angle = have + std.math.clamp(delta, -max_turn, max_turn);
-    return .{ @cos(angle) * speed, @sin(angle) * speed };
+fn way_of(x: i2, y: i2) u3 {
+    for (ways, 0..) |way, i| if (way[0] == x and way[1] == y) return @intCast(i);
+    unreachable;
 }
 
-// the facing the bound's way shows (the longer axis wins, a tie keeps the old one)
-fn facing_of(vel: @Vector(2, f32), current: EngineSheetStrip.Dir) EngineSheetStrip.Dir {
-    const ax = @abs(vel[0]);
-    const ay = @abs(vel[1]);
-    if (@abs(ax - ay) < 0.001) return current;
-    if (ax > ay) return if (vel[0] > 0) .right else .left;
-    return if (vel[1] > 0) .down else .up;
+/// the way the stick turns a bound going `x`, `y` at its second push: one eighth toward it at
+/// most, clockwise when it points straight back; the stick let go keeps the way
+pub fn turn(going: [2]i2, x: i2, y: i2) [2]i2 {
+    const still = going[0] == 0 and going[1] == 0;
+    if (still or x == 0 and y == 0) return going;
+    const have = way_of(going[0], going[1]);
+    const toward = way_of(x, y) -% have;
+    if (toward == 0) return going;
+    const turned = if (toward <= 4) have +% 1 else have -% 1;
+    return ways[turned];
+}
+
+// the facing the bound's way shows (the longer axis wins, a diagonal keeps the old one)
+fn facing_of(going: [2]i2, current: EngineSheetStrip.Dir) EngineSheetStrip.Dir {
+    if (going[0] != 0 and going[1] != 0) return current;
+    if (going[0] != 0) return if (going[0] > 0) .right else .left;
+    return if (going[1] > 0) .down else .up;
 }
 
 pub fn step(player: *Player, x: i2, y: i2) void {
     if (!player.shape().bounds or player.mode_ticks != turn_tick) return;
-    player.roll_vel = turn(player.roll_vel, x, y);
-    player.dir = facing_of(player.roll_vel, player.dir);
+    const signs: @Vector(2, i2) = @intCast(std.math.sign(player.roll_vel));
+    const going = turn(signs, x, y);
+    player.roll_vel = Player.stride(going[0], going[1], player.dir, player.rolling.speed);
+    player.dir = facing_of(going, player.dir);
 }
 
 test "the second push comes after the first landing and inside the roll" {
@@ -52,37 +57,21 @@ test "the second push comes after the first landing and inside the roll" {
     try std.testing.expectEqual(@as(u32, 0), tick_of(.gather));
 }
 
-test "every stick against every bound way: the turn keeps the speed and stays within 45 degrees" {
-    const ways = [_]@Vector(2, f32){
-        .{ 2.6, 0 },
-        .{ -2.6, 0 },
-        .{ 0, 2.6 },
-        .{ 0, -2.6 },
-        .{ 1.8, 1.8 },
+test "every stick against every bound way: an eighth toward it at most, none let go or ahead" {
+    for (ways) |going| for (ways ++ [1][2]i2{.{ 0, 0 }}) |stick| {
+        const out = turn(going, stick[0], stick[1]);
+        const moved = way_of(out[0], out[1]) -% way_of(going[0], going[1]);
+        try std.testing.expect(moved == 0 or moved == 1 or moved == 7);
+        if (stick[0] == 0 and stick[1] == 0) try std.testing.expectEqual(going, out);
+        if (std.meta.eql(stick, going)) try std.testing.expectEqual(going, out);
     };
-    for (ways) |v| {
-        var x: i3 = -1;
-        while (x <= 1) : (x += 1) {
-            var y: i3 = -1;
-            while (y <= 1) : (y += 1) {
-                const out = turn(v, @intCast(x), @intCast(y));
-                const before = engine_vecmath.len(v);
-                const after = engine_vecmath.len(out);
-                try std.testing.expectApproxEqAbs(before, after, 0.001);
-                const cos = @reduce(.Add, v * out) / (before * after);
-                try std.testing.expect(cos >= @cos(max_turn) - 0.001);
-                if (x == 0 and y == 0) try std.testing.expectEqual(v, out);
-            }
-        }
-    }
+    try std.testing.expectEqual([2]i2{ 0, 0 }, turn(.{ 0, 0 }, 1, 0));
 }
 
-test "a bound right with the stick down turns 45 degrees and keeps facing right on the tie" {
-    const out = turn(.{ 2, 0 }, 0, 1);
-    try std.testing.expectApproxEqAbs(out[0], out[1], 0.001);
+test "a bound right with the stick down turns down right and keeps facing right" {
+    const out = turn(.{ 1, 0 }, 0, 1);
+    try std.testing.expectEqual([2]i2{ 1, 1 }, out);
     try std.testing.expectEqual(EngineSheetStrip.Dir.right, facing_of(out, .right));
-    try std.testing.expectEqual(
-        EngineSheetStrip.Dir.down,
-        facing_of(turn(.{ 0, 2 }, 0, 1), .right),
-    );
+    const down = facing_of(turn(.{ 0, 1 }, 0, 1), .right);
+    try std.testing.expectEqual(EngineSheetStrip.Dir.down, down);
 }

@@ -1,6 +1,7 @@
 //! tests: what the blade strikes besides mobs: the dummy, bushes, pots and rocks
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const hit = @import("hit.zig");
@@ -11,7 +12,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     const t = std.testing;
     var game = Game.init_plain();
     const dummy = overworld.baked.dummy;
-    game.player.place(.{ dummy[0] - 18, dummy[1] });
+    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     var stops: u32 = 0;
@@ -28,7 +29,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     var straw: u32 = 0;
     straw += @intCast(game.parts.count(.straw));
     try t.expect(straw > 0);
-    game.player.place(.{ dummy[0] - 80, dummy[1] });
+    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 80, dummy[1] }));
     game.step(test_util.press(.attack));
     for (0..test_util.light1.total() + 2) |_| game.step(.empty);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
@@ -40,7 +41,7 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     for ([_]entity_object.Object{ .bush, .pot }) |kind| {
         const i = test_util.first_object(kind);
         const spot = overworld.baked.obj_pos[i];
-        game.player.place(.{ spot[0] - 16, spot[1] - 24 + 4 });
+        game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
         game.player.dir = .right;
         game.step(.empty);
         game.step(test_util.press(.attack));
@@ -54,7 +55,7 @@ test "the sword rings off a rock: sparks, a clink and the look's hit, once a swi
     var game = Game.init_plain();
     const i = test_util.first_object(.rock);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(.{ spot[0] - 16, spot[1] - 24 + 4 });
+    game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     var sparks: usize = 0;
@@ -77,7 +78,7 @@ test "a bush is cut with no look's hit: soft things keep their own" {
     var game = Game.init_plain();
     const i = test_util.first_object(.bush);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(.{ spot[0] - 16, spot[1] - 24 + 4 });
+    game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     for (0..test_util.light1.total() + 4) |_| {
@@ -94,7 +95,7 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
     const spot = overworld.baked.obj_pos[i];
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.roll));
-    var cut = false;
+    var cut = game.sounds.contains(.rustle);
     for (0..10) |_| {
         game.step(.empty);
         if (game.sounds.contains(.rustle)) cut = true;

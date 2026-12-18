@@ -1,6 +1,7 @@
 //! tests: the cyborg form: its cells, dash, saber, lance, cannon and punch, arm swaps
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const art_form_cyborg = @import("../../art/form/cyborg.zig");
@@ -54,19 +55,19 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
     player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
     try std.testing.expectEqual(@as(usize, 0), player.afterimages(&found, 1).len);
     var most: usize = 0;
+    const dash = @as(f32, @floatFromInt(Form.forms.get(.cyborg).dash)) / engine_fixed.one;
     while (player.mode == .roll) : (player.update(.{ .x = 1 }, &overworld.solid)) {
         const shown = player.afterimages(&found, 1);
         most = @max(most, shown.len);
         for (shown, 0..) |at, i| {
-            const gap = player.pos[0] - at[0];
+            const gap = engine_fixed.to_float(player.pos)[0] - at[0];
             const strides: f32 = @floatFromInt((i + 1) * Player.trail_gap);
-            const want = Form.forms.get(.cyborg).dash * strides;
-            try std.testing.expectApproxEqAbs(want, gap, 0.001);
+            try std.testing.expectApproxEqAbs(dash * strides, gap, 0.001);
         }
         if (shown.len == 3) for (player.afterimages(&found, 0), 0..) |at, i| {
             const strides: f32 = @floatFromInt((i + 1) * Player.trail_gap);
-            const gap = player.prev_pos[0] - at[0];
-            try std.testing.expectApproxEqAbs(Form.forms.get(.cyborg).dash * strides, gap, 0.001);
+            const gap = engine_fixed.to_float(player.prev_pos)[0] - at[0];
+            try std.testing.expectApproxEqAbs(dash * strides, gap, 0.001);
         };
     }
     try std.testing.expectEqual(@as(usize, 3), most);
@@ -105,7 +106,7 @@ test "the cyborg's attack keys: the saber chops, then thrusts; the dash works" {
     const x = player.pos[0];
     player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
     try std.testing.expect(player.mode == .roll and player.events.rolled);
-    try std.testing.expectApproxEqAbs(x + Form.forms.get(.cyborg).dash, player.pos[0], 0.001);
+    try std.testing.expectEqual(x + Form.forms.get(.cyborg).dash, player.pos[0]);
 }
 
 test "the saber's level is its blade: blue, red, green" {
@@ -119,7 +120,7 @@ test "the saber's level is its blade: blue, red, green" {
 
 test "the lance: the body eases ahead its distance over the blade's time, fast first" {
     for (fight_form_cyborg.beams, 1..) |w, level| {
-        var player = Player.init(.{ 30 * 16, 30 * 16 });
+        var player = Player.init(engine_fixed.from_floats(.{ 30 * 16, 30 * 16 }));
         player.form = .cyborg;
         player.dir = .right;
         player.arms.levels.set(.saber, @intCast(level));
@@ -129,7 +130,7 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
         player.mode_ticks = 0;
         const move_spec = player.spec();
         const x0 = player.pos[0];
-        var steps: [32]f32 = undefined;
+        var steps: [32]i32 = undefined;
         var n: usize = 0;
         while (player.mode == .attack and player.mode_ticks < move_spec.windup + move_spec.active) {
             const before = player.pos[0];
@@ -139,9 +140,10 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
                 n += 1;
             }
         }
-        try std.testing.expectApproxEqAbs(move_spec.niche.lance, player.pos[0] - x0, 0.01);
+        const went = @as(f32, @floatFromInt(player.pos[0] - x0)) / engine_fixed.one;
+        try std.testing.expectApproxEqAbs(move_spec.niche.lance, went, 0.05);
         try std.testing.expect(steps[0] > 3 * steps[n - 1]);
-        for (steps[1..n], steps[0 .. n - 1]) |b, a| try std.testing.expect(b <= a + 0.001);
+        for (steps[1..n], steps[0 .. n - 1]) |b, a| try std.testing.expect(b <= a);
     }
 }
 

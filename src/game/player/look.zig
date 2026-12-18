@@ -1,6 +1,7 @@
 //! how the player's body is drawn: strip, frame, facing, pose, blade art, the sprite between ticks
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_combat = @import("../fight/combat.zig");
 const fight_class = @import("../fight/class.zig");
 const Player = @import("../Player.zig");
@@ -11,7 +12,7 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 
 // a knock this hard flashes the hurt body
-const flash_knock = 2.0;
+const flash_knock = engine_fixed.sub(2.0);
 
 pub fn strip(player: *const Player) EngineSheetStrip {
     if (player.mode == .morph) {
@@ -21,7 +22,7 @@ pub fn strip(player: *const Player) EngineSheetStrip {
     const look = player.shape().cells(player.scariness).look;
     if (player.grip != null) return look.hurt_flash.get(player.dir);
     if (player.flinching()) {
-        const flash = @abs(player.knock[0]) + @abs(player.knock[1]) > flash_knock;
+        const flash = @reduce(.Add, @abs(player.knock)) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(player.dir);
     }
     return switch (player.mode) {
@@ -145,14 +146,13 @@ pub fn sprite(player: *const Player) engine_shader_layout.Sprite {
 }
 
 pub fn sprite_at(player: *const Player, alpha: f32) engine_shader_layout.Sprite {
-    const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
-    const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;
+    const at = player.drawn_at(alpha);
 
     const body = strip(player);
     const cell = body.cell(frame_of(player, body));
     return engine_sheet_cell.sprite(
-        x - overhang(player),
-        y,
+        at[0] - overhang(player),
+        at[1],
         cell,
         player.drawn_form().tiles_wide,
         2,

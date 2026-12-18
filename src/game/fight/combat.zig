@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const engine_ease = @import("engine:ease.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 
@@ -423,21 +424,22 @@ pub const Class = struct {
     }
 };
 
-pub const Roll = struct { ticks: u16, speed: f32, stamina: f32 };
+/// speed: subpixels a tick
+pub const Roll = struct { ticks: u16, speed: i32, stamina: f32 };
 // the heavy classes roll shorter and slower (kb/design/combat.txt roll weight)
-pub const heavy_roll: Roll = .{ .ticks = 30, .speed = 2.1, .stamina = 6 };
+pub const heavy_roll: Roll = .{ .ticks = 30, .speed = engine_fixed.sub(2.1), .stamina = 6 };
 // a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
 // so a run this many ticks back still counts
 pub const sprint_roll_grace = 20;
 const sprint_roll_length = 1.3;
-const sprint_roll_pace = 1.4;
+const sprint_roll_pace_tenths = 14;
 const sprint_roll_stamina = 2;
 
 pub fn sprinted(roll: Roll) Roll {
     const ticks: f32 = @floatFromInt(roll.ticks);
     return .{
         .ticks = @intFromFloat(@round(ticks * sprint_roll_length)),
-        .speed = roll.speed * sprint_roll_pace,
+        .speed = @divTrunc(roll.speed * sprint_roll_pace_tenths, 10),
         .stamina = roll.stamina + sprint_roll_stamina,
     };
 }

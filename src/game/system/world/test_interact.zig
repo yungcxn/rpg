@@ -1,6 +1,7 @@
 //! tests: the player's E in the world: talk, pick ups, signs, chests, the vending machine
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const ui_dialogue = @import("../../ui/dialogue.zig");
 const ui_speaker = @import("../../ui/speaker.zig");
@@ -20,7 +21,7 @@ test "talk to the princess: E opens, finishes the typing, pages on, closes" {
     try t.expect(game.talk == null);
     game.step(.empty);
     const princess = overworld.baked.princess;
-    game.player.pos = .{ princess[0] - 13, princess[1] };
+    game.player.place(engine_fixed.from_floats(.{ princess[0] - 13, princess[1] }));
     game.player.dir = .right;
     try t.expect(interact.can_talk(&game.player));
     game.step(test_util.press(.interact));
@@ -94,7 +95,7 @@ test "pick up the lantern: E takes it into the hand, Left cycles it away and bac
     var game = Game.init_plain();
     const i = std.mem.indexOfScalar(item.Id, overworld.baked.pickup_item, .lantern).?;
     const at = overworld.baked.pickup_pos[i];
-    game.player.place(.{ at[0] - 2, at[1] - 16 });
+    game.player.place(engine_fixed.from_floats(.{ at[0] - 2, at[1] - 16 }));
     try t.expectEqual(@as(?usize, i), interact.pickup_in_reach(&game.player, &game.progress));
     game.step(test_util.press(.interact));
     try t.expect(game.progress.taken.isSet(i) and game.inventory.held() == .lantern);
@@ -118,7 +119,8 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
         const below: f32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
         const foot_y = spot[1] + below;
         game.talk = null;
-        game.player.place(.{ spot[0], foot_y + engine_shader_layout.tile_px - 24 });
+        const top = foot_y + engine_shader_layout.tile_px - 24;
+        game.player.place(engine_fixed.from_floats(.{ spot[0], top }));
         game.player.dir = .up;
         try t.expectEqual(@as(?usize, i), interact.interactable_in_reach(&game.player));
         game.step(.empty);

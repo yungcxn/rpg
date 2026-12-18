@@ -88,7 +88,7 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
 - stress <sprites> <lights> adds render load for measuring; --size 2560x1440 on
   --launch --float for a big window. Results go to agent/kb/perf.txt.
 - expect mode=run x>700 checks fields of the state line (= exact text, < > numbers;
-  the state prints 0.1 px, so bound numbers with that margin). Replies ok or fail ....
+  x and y are the whole px the body stands on, the rest 0.1). Replies ok or fail ....
 - Scenario files (test/sim/*.txt) run headless in zig build test and live:
   zig run agent/tool/ctl.zig -- agent/scratch/ctl.sock @test/sim/tour.txt (exit 1 on a
   fail). Write a new behavior as a scenario first, then show it live.
@@ -98,7 +98,8 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
 3. check and finish:
 
 - Compare the state line against expectations: px per tick walk 1, run 1.75, roll 2.5 for
-  27 ticks (src/game/player/Player.zig). view is in art px: 180 high, width from the aspect.
+  27 ticks (src/game/player/pace.zig), whole px shown. view is in art px: 180 high,
+  width from the aspect.
 - i3-msg -q '[title="^RPG$"] resize set 900 700' mid session tests swapchain recreation.
 - quit closes the game; pgrep -x rpg must find nothing after a second. Scan the log:
   grep -c 'VUID\|spirv-val' agent/scratch/rpg.log must print 0.

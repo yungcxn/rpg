@@ -1,6 +1,7 @@
 //! the leopard: its cells, speeds and gauge, the bounding roll, and its sounds
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -13,9 +14,9 @@ pub const row: Form = .{
     .look = art_form_leopard.look,
     .levels = &levels,
     .tiles_wide = 1,
-    .walk = 1.15,
-    .run = 2.1,
-    .dash = 2.6,
+    .walk = engine_fixed.sub(1.15),
+    .run = engine_fixed.sub(2.1),
+    .dash = engine_fixed.sub(2.6),
     .dash_cost = 3,
     .bounds = true,
     .idle_ticks = pace.idle_frame_ticks,

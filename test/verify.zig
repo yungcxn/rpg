@@ -26,9 +26,7 @@ pub fn all(game: *const sim.Game) Error!void {
 }
 
 pub fn finite(game: *const sim.Game) Error!void {
-    try finite_xy(game.player.pos);
     try finite_xy(sim.view_camera.focus(&game.player, .{}));
-    for (game.carry.drops.items) |drop| try finite_xy(drop.pos);
 }
 
 fn finite_xy(point: [2]f32) Error!void {

@@ -1,6 +1,7 @@
 //! the builder's last step: the baked world, its distance fields and the tile hash
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const world_grid = @import("../world/grid.zig");
 const baked = @import("baked.zig");
 const world_ground = @import("../world/ground.zig");
@@ -38,6 +39,7 @@ pub fn finish(
     spawn: [2]i32,
     princess: [2]i32,
 ) !baked.Overworld {
+    const tile_px: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
     field.decorate(builder);
     var out: baked.Overworld = .{
         .cells = undefined,
@@ -46,7 +48,7 @@ pub fn finish(
         .props = undefined,
         .stamps = undefined,
         .houses = undefined,
-        .spawn = .{ engine_tile_grid.tile_pos(spawn[0]), engine_tile_grid.tile_pos(spawn[1]) },
+        .spawn = engine_fixed.from_px(@as(engine_fixed.Vec, spawn) * tile_px),
         .princess = .{
             engine_tile_grid.tile_pos(princess[0]),
             engine_tile_grid.tile_pos(princess[1]),

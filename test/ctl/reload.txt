@@ -8,9 +8,9 @@ tp 40 30
 hold right
 step 30
 release
-expect tick=30 x=670.0 y=480.0 dir=right hand=moon_ring
+expect tick=30 x=670 y=480 dir=right hand=moon_ring
 reload
-expect tick=30 x=670.0 y=480.0 dir=right hand=moon_ring
+expect tick=30 x=670 y=480 dir=right hand=moon_ring
 dump
 reload
 hold left
@@ -18,6 +18,6 @@ step 20
 release
 expect tick=50 x<670
 restore
-expect tick=30 x=670.0 y=480.0
+expect tick=30 x=670 y=480
 step 1
-expect tick=31 x=670.0
+expect tick=31 x=670

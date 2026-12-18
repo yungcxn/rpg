@@ -5,12 +5,14 @@
 // state left out, counters clamped where the logic stops telling them apart), so a pass is
 // a proof for the logic, not a sample
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
 const walk_options = @import("walk_options");
 const walk = @import("../walk.zig");
 
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
+const center = engine_fixed.from_floats(walk.center);
 
 comptime {
     walk.covers(sim.Player, &.{
@@ -23,8 +25,8 @@ comptime {
         .prev_pos = "every step starts at walks.center (step_held)",
         .dir = "every step faces down; the four sticks of `dirs` stand for every stick",
         .roll_vel = "the roll's motion: position only",
-        .last_px = "last tick's travel, read only as a carried attack's speed: position only",
-        .entry_px = "a carried attack's wind up speed: position only",
+        .last_step = "last tick's travel, read only as a carried attack's speed: position only",
+        .entry_step = "a carried attack's wind up speed: position only",
         .knock = "the walk hurts nothing: no knock ever starts",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
@@ -185,8 +187,8 @@ fn step_held(player: sim.Player, input: sim.Player.Input, held: u16) sim.Player 
     var next = player;
     next.arms.charge = held;
     next.dir = .down;
-    next.pos = walk.center;
-    next.prev_pos = walk.center;
+    next.pos = center;
+    next.prev_pos = center;
     next.update(input, &walk.empty);
     // the charge is read only as the level a release goes off at: the walk pins it to none
     // and lets every release go off at any level the arm reaches, from any state
@@ -509,7 +511,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     // its own shard (build.zig heavy_walks)
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var cover: Cover = Cover.empty;
-    var start = sim.Player.init(walk.center);
+    var start = sim.Player.init(center);
     start.arms.levels = sim.fight_form_cyborg.full;
     // the bag's classes in hands of three (the last holds what is left, a swap skips an empty
     // slot), each hand walked with its swaps; the first also morphs (a change back ends idle, a
@@ -569,7 +571,7 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
         const cap: u3 = @intCast(cap_n);
         const top = sim.fight_form_cyborg.charge_top(cap);
         for ([_]sim.Player.Mode{ .idle, .roll, .attack, .morph }) |mode| for (0..top + 1) |c| {
-            var p = sim.Player.init(walk.center);
+            var p = sim.Player.init(center);
             p.form = .cyborg;
             p.arms.held = arm;
             p.arms.levels = sim.fight_form_cyborg.full;
@@ -607,7 +609,7 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
             }
         };
         // a class that holds nothing drops the count
-        var saber = sim.Player.init(walk.center);
+        var saber = sim.Player.init(center);
         saber.form = .cyborg;
         saber.arms.held = .saber;
         saber.arms.charge = top;
@@ -681,26 +683,27 @@ fn walk_from(start: sim.Player, hands: Hands, cover: *Cover) !Walked {
 // every tick of it no input class moves the gripped player, starts a move, or opens it to harm
 fn explore_grip() !usize {
     const Grip = sim.PlayerGrip;
-    var g: Grip = .{ .by = 0, .from = walk.center, .dir = .{ 1, 0 } };
+    var g: Grip = .{ .by = 0, .from = center, .throw = .{ Grip.throw_px * engine_fixed.one, 0 } };
     var beats: [3]u8 = @splat(0);
     while (g.tick < Grip.total) : (g.tick += 1) {
         beats[@backingInt(g.beat())] += 1;
         if (g.tick > 0 and @backingInt(g.beat()) < @backingInt((Grip{
             .by = 0,
             .tick = g.tick - 1,
-            .from = walk.center,
-            .dir = .{ 1, 0 },
+            .from = center,
+            .throw = g.throw,
         }).beat())) return error.Invariant;
-        var p = sim.Player.init(walk.center);
-        p.grip = g.height();
+        var p = sim.Player.init(center);
+        p.grip = engine_fixed.from_float(g.height());
         for (0..input_count()) |k| {
             const in = input_at(k);
             const n = step(p, in);
-            if (!std.meta.eql(n.pos, walk.center) or n.mode != .idle) {
+            if (!std.meta.eql(n.pos, center) or n.mode != .idle) {
                 std.debug.print("grip tick {}: input {} moved the player\n", .{ g.tick, k });
                 return error.Invariant;
             }
-            if (!n.invulnerable() or n.hop_lift() != g.height()) return error.Invariant;
+            const held = @as(f32, @floatFromInt(p.grip.?)) / engine_fixed.one;
+            if (!n.invulnerable() or n.hop_lift() != held) return error.Invariant;
         }
     }
     const want = [3]u8{ Grip.hoist_ticks, Grip.shake_ticks, Grip.fly_ticks };

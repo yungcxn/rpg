@@ -2,14 +2,15 @@
 
 const std = @import("std");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const Grip = @This();
 
 by: u8,
 tick: u8 = 0,
-from: @Vector(2, f32),
-dir: @Vector(2, f32),
+// subpixels: where the beat set off, and the throw's whole way from there
+from: engine_fixed.Vec,
+throw: engine_fixed.Vec,
 
 pub const hoist_ticks = 8;
 pub const shake_ticks = 18;
@@ -20,12 +21,6 @@ const tong_z = 12;
 const fly_z = 14;
 pub const harm = 20;
 pub const land_cool = 30;
-pub const most_step = 4;
-
-comptime {
-    const tile_px = engine_shader_layout.tile_px;
-    std.debug.assert(throw_px / fly_ticks <= most_step and most_step < tile_px / 2);
-}
 
 pub const Beat = enum { lift, shake, fly };
 
@@ -34,13 +29,29 @@ pub fn beat(self: Grip) Beat {
     return EngineSheetStrip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
 }
 
+// the tick a beat starts on and its length
+fn span(of: Beat) [2]u8 {
+    return switch (of) {
+        .lift => .{ 0, hoist_ticks },
+        .shake => .{ hoist_ticks, shake_ticks },
+        .fly => .{ hoist_ticks + shake_ticks, fly_ticks },
+    };
+}
+
 /// 0..1 through its beat
 pub fn progress(self: Grip) f32 {
-    const t: f32 = @floatFromInt(self.tick);
+    const start, const length = span(self.beat());
+    return @as(f32, @floatFromInt(self.tick - start)) / @as(f32, @floatFromInt(length));
+}
+
+/// as far from `from` to `to` as the beat has gone (a beat's length is comptime: no divide)
+pub fn part(self: Grip, from: engine_fixed.Vec, to: engine_fixed.Vec) engine_fixed.Vec {
     return switch (self.beat()) {
-        .lift => t / hoist_ticks,
-        .shake => (t - hoist_ticks) / shake_ticks,
-        .fly => (t - hoist_ticks - shake_ticks) / fly_ticks,
+        inline else => |of| {
+            const start, const length = comptime span(of);
+            const done: engine_fixed.Vec = @splat(self.tick - start);
+            return from + @divTrunc((to - from) * done, @as(engine_fixed.Vec, @splat(length)));
+        },
     };
 }
 

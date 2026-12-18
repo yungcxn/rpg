@@ -24,6 +24,19 @@ pub fn from_px(at: Vec) Vec {
     return at << @splat(fraction_bits);
 }
 
+// shortcut: float views while mobs, shots, fight specs and the view stay float; fp-sweep cuts them
+pub fn to_float(at: Vec) @Vector(2, f32) {
+    return @as(@Vector(2, f32), @floatFromInt(at)) / @as(@Vector(2, f32), @splat(one));
+}
+
+pub fn from_float(amount: f32) i32 {
+    return @intFromFloat(@round(amount * one));
+}
+
+pub fn from_floats(at: @Vector(2, f32)) Vec {
+    return @intFromFloat(@round(at * @as(@Vector(2, f32), @splat(one))));
+}
+
 test "px floors both ways and from_px is its inverse on a px's start" {
     try std.testing.expectEqual(Vec{ 0, -1 }, px(.{ one - 1, -1 }));
     try std.testing.expectEqual(Vec{ 3, -2 }, px(.{ 3 * one, -2 * one }));

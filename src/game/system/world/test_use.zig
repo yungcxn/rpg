@@ -1,6 +1,7 @@
 //! tests: the held consumables in play: the slow heal's clock, the flare's scare, the bait
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const world_lighting = @import("../../world/lighting.zig");
@@ -132,7 +133,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
         game.day_tick = if (night) 0 else noon;
         lone(&game, .crab);
         const middle = game.mobs.middle(0);
-        game.player.place(.{ middle[0] + 40, middle[1] - 26 });
+        game.player.place(engine_fixed.from_floats(.{ middle[0] + 40, middle[1] - 26 }));
         for (0..120) |_| {
             if (game.mobs.state[0] == .chase) break;
             game.step(.empty);
@@ -159,7 +160,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     game.day_tick = noon;
     lone(&game, .grazer);
     const middle = game.mobs.middle(0);
-    game.player.place(.{ middle[0] + 60, middle[1] + 30 });
+    game.player.place(engine_fixed.from_floats(.{ middle[0] + 60, middle[1] + 30 }));
     game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
     const player_at = game.player.feet_middle();
     try t.expectEqual(FightAnnoy.Aim.bait, aim_of(&game, 0, player_at));
@@ -217,7 +218,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     const home = overworld.baked.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
     const middle = game.mobs.middle(0);
-    game.player.place(.{ middle[0] - 50, middle[1] + 20 });
+    game.player.place(engine_fixed.from_floats(.{ middle[0] - 50, middle[1] + 20 }));
     const player_at = game.player.feet_middle();
     const annoying = EntityStatus.Carrier.mob(0);
     const full = game.mobs.hp[0];

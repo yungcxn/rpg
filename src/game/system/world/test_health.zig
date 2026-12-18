@@ -1,6 +1,7 @@
 //! tests: the player's health: thorns, hits, hearts, the well, caps, falling to 0
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
@@ -17,7 +18,10 @@ test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
     var game = Game.init_plain();
     const hazard = overworld.baked.hazards[0];
-    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.player.place(engine_fixed.from_floats(.{
+        hazard[0] + hazard[2] / 2 - 8,
+        hazard[1] + hazard[3] - 24 - 3,
+    }));
     game.player.mode = .roll;
     game.player.mode_ticks = 5;
     game.player.roll_vel = .{ 0, 0 };
@@ -29,7 +33,10 @@ test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal"
     const t = std.testing;
     var game = Game.init_plain();
     const hazard = overworld.baked.hazards[0];
-    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.player.place(engine_fixed.from_floats(.{
+        hazard[0] + hazard[2] / 2 - 8,
+        hazard[1] + hazard[3] - 24 - 3,
+    }));
     game.step(.empty);
     const left = Skilltree.start_health - fight_hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
@@ -51,7 +58,8 @@ test "a hit breaks a swing and the player flinches, then stands again" {
     var game = Game.init_plain();
     game.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, game.player.mode);
-    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
+    const below = engine_fixed.to_float(game.player.pos) + @Vector(2, f32){ 8, 40 };
+    game.hurt(fight_hp.half_heart, below);
     try t.expect(game.player.mode != .attack and game.player.flinching());
     for (0..20) |_| game.step(.empty);
     try t.expect(!game.player.flinching());
@@ -62,7 +70,10 @@ test "falling to 0 hearts: back at the start, full health" {
     var game = Game.init_plain();
     const hazard = overworld.baked.hazards[0];
     game.vitals.health = 1;
-    game.player.place(.{ hazard[0] + hazard[2] / 2 - 8, hazard[1] + hazard[3] - 24 - 3 });
+    game.player.place(engine_fixed.from_floats(.{
+        hazard[0] + hazard[2] / 2 - 8,
+        hazard[1] + hazard[3] - 24 - 3,
+    }));
     game.step(.empty);
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
     try t.expectEqual(overworld.baked.spawn, game.player.pos);

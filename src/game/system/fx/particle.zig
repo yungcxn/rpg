@@ -214,7 +214,7 @@ pub fn dust_wave(
 }
 
 pub fn behind_roll(player: *const Player) f32 {
-    const velocity = player.roll_vel;
+    const velocity: @Vector(2, f32) = @floatFromInt(player.roll_vel);
     if (velocity[0] == 0 and velocity[1] == 0) return player.dir.angle() + std.math.pi;
     return std.math.atan2(-velocity[1], -velocity[0]);
 }

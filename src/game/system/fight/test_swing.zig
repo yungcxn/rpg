@@ -1,6 +1,7 @@
 //! tests: the player's moves: swings, chains, stamina, mana, blade levels, presses in hit stop
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
 const Player = @import("../../Player.zig");
@@ -184,7 +185,8 @@ test "hit during a Bridgebreaker swing: hearts lost, the swing goes on; swaps ke
     try t.expect(game.sounds.contains(.switch_item) and game.player.weapon == .bridgebreaker);
     game.step(.empty);
     game.step(test_util.press(.attack));
-    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 8, game.player.pos[1] + 40 });
+    const below = engine_fixed.to_float(game.player.pos) + @Vector(2, f32){ 8, 40 };
+    game.hurt(fight_hp.half_heart, below);
     const left = Skilltree.start_health - fight_hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
     try t.expect(game.player.mode == .attack and !game.player.flinching());

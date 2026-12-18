@@ -7,6 +7,7 @@ const fallow = @import("fallow.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
 const fight_weapon_fallow = @import("../../fight/weapon/fallow.zig");
 
@@ -79,10 +80,11 @@ test "fallow: the heavy dashes the player through a mob, cutting it once" {
     _ = test_util.mob_target(&game, 24);
     game.player.weapon = .fallow;
     game.mobs.hp[0] = 2000;
-    const start_x = game.player.pos[0];
+    const start_x = engine_fixed.to_float(game.player.pos)[0];
     game.step(test_util.press(.heavy));
     for (0..80) |_| game.step(.empty);
-    try t.expectApproxEqAbs(start_x + fight_weapon_fallow.dash_px, game.player.pos[0], 1);
+    const dashed = engine_fixed.to_float(game.player.pos)[0];
+    try t.expectApproxEqAbs(start_x + fight_weapon_fallow.dash_px, dashed, 1);
     try t.expectEqual(2000 - fight_class.spec(.fallow, .heavy).damage, game.mobs.hp[0]);
     try t.expectEqual(1, poisoned(&game));
 }
@@ -111,14 +113,14 @@ test "fallow: at level 3 one heavy press dashes there and straight back, cutting
     game.player.weapon = .fallow;
     game.skilltree.set_blade_level(.fallow, 3);
     game.mobs.hp[0] = 2000;
-    const start_x = game.player.pos[0];
+    const start_x = engine_fixed.to_float(game.player.pos)[0];
     game.step(test_util.press(.heavy));
     var went: f32 = 0;
     for (0..120) |_| {
         game.step(.empty);
-        went = @max(went, game.player.pos[0] - start_x);
+        went = @max(went, engine_fixed.to_float(game.player.pos)[0] - start_x);
     }
     try t.expectApproxEqAbs(fight_weapon_fallow.dash_px, went, 1);
-    try t.expectApproxEqAbs(start_x, game.player.pos[0], 1);
+    try t.expectApproxEqAbs(start_x, engine_fixed.to_float(game.player.pos)[0], 1);
     try t.expectEqual(2, poisoned(&game));
 }

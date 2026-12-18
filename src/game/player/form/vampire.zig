@@ -1,5 +1,6 @@
 //! the vampire: its cells and the timed change, speeds and gauge; the human's sounds
 
+const engine_fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
 const pace = @import("../pace.zig");
 const human = @import("human.zig");
@@ -11,9 +12,9 @@ pub const row: Form = .{
     .look = art_form_vampire.look,
     .levels = &levels,
     .tiles_wide = 1,
-    .walk = 1.1,
-    .run = 2.0,
-    .dash = 3.0,
+    .walk = engine_fixed.sub(1.1),
+    .run = engine_fixed.sub(2.0),
+    .dash = engine_fixed.sub(3.0),
     .dash_cost = 4,
     .idle_ticks = pace.idle_frame_ticks,
     .drain = 1,

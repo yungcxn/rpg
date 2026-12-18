@@ -1,6 +1,7 @@
 //! writes a live session as a scenario file that test/runner.zig replays headless
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const input_control = @import("../input/control.zig");
 const Game = @import("../Game.zig");
 const Control = @import("Control.zig");
@@ -44,8 +45,8 @@ pub fn command(self: *Recorder, line: []const u8) !void {
 
 pub fn finish(self: *Recorder, player: *const Player, at_tick: u32) !void {
     try self.steps();
-    const pos = player.pos;
-    try self.out.print("expect tick={d} x={d:.1} y={d:.1}\n", .{ at_tick, pos[0], pos[1] });
+    const at = engine_fixed.px(player.pos);
+    try self.out.print("expect tick={d} x={d} y={d}\n", .{ at_tick, at[0], at[1] });
     try self.out.flush();
 }
 
@@ -72,7 +73,7 @@ test "held actions become hold, release and step lines; sim commands are kept" {
     try recorder.finish(&game.player, game.tick);
     try t.expectEqualStrings(
         "step 3\ntp 40 30\nrelease\nhold right run\nstep 5\nrelease\nstep 1\n" ++
-            "expect tick=0 x=640.0 y=464.0\n",
+            "expect tick=0 x=640 y=464\n",
         writer.buffered(),
     );
 }

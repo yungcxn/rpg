@@ -20,11 +20,11 @@ step 30
 tp 49 13
 hold right
 step 90
-expect x=803.0 mode=walk
+expect x=803 mode=walk
 release
 tap roll
 step 30
-expect x=803.0
+expect x=803
 # run diagonally across the sand
 tp 13 9
 hold right down run
@@ -35,7 +35,7 @@ expect dir=right
 tp 10 8
 hold up run
 step 60
-expect y=40.0
+expect y=40
 release
 # back near the princess, walk left and roll
 tp 44 30

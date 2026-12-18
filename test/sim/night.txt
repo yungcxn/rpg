@@ -11,7 +11,7 @@ clock 21
 tp 47 15
 hold right
 step 60
-expect x=787.0 hour>21
+expect x=787 hour>21
 release
 step 240
 clock 12

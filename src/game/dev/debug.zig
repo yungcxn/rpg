@@ -3,6 +3,7 @@
 // read from the game, never written to it: off, the frame is the one without it to the byte
 // (kb/debug-view.txt)
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
 const Game = @import("../Game.zig");
 const overworld = @import("../overworld.zig");
@@ -903,7 +904,7 @@ test "every kind in every state, burning and charged, draws its view and changes
         var game = Game.init_plain();
         system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
         const middle = game.mobs.middle(0);
-        game.player.place(.{ middle[0] - 8, middle[1] + 24 });
+        game.player.place(engine_fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
         const cam = view_camera.corner(&game.player, .{}, view);
         for ([_]fight_status.Kind{ .burn, .charge }) |status_kind| {
             game.statuses.add(EntityStatus.Carrier.mob(0), status_kind, 600, 3);
@@ -924,7 +925,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    game.player.place(game.mobs.middle(0));
+    game.player.place(engine_fixed.from_floats(game.mobs.middle(0)));
     const cam = view_camera.corner(&game.player, .{}, view);
     const open_dot = fx_particle.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;

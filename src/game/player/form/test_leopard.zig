@@ -73,7 +73,7 @@ test "the roll: gather, two bounds, the stance; the strip walks its frames in or
     try std.testing.expectEqual(@as(u32, art_form_leopard.frames_of(.roll) - 1), last);
 }
 
-test "the second bound turns toward the stick, at most 45 degrees, and nowhere else" {
+test "the second bound turns an eighth toward the stick, and nowhere else" {
     var player = leopard();
     player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
     const first = player.roll_vel;
@@ -85,7 +85,7 @@ test "the second bound turns toward the stick, at most 45 degrees, and nowhere e
     }
     player.update(.{ .y = -1 }, &overworld.solid);
     try std.testing.expect(player.roll_vel[1] < 0 and player.roll_vel[0] > 0);
-    try std.testing.expectApproxEqAbs(-player.roll_vel[0], player.roll_vel[1], 0.001);
+    try std.testing.expectEqual(-player.roll_vel[0], player.roll_vel[1]);
     const turned = player.roll_vel;
     run(&player, .{ .y = 1 }, 3);
     try std.testing.expectEqual(turned, player.roll_vel);

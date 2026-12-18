@@ -1,6 +1,7 @@
 //! the clouds over the world: each kind's dithered 8 px patches, musk only to the wolf's nose
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const art_cloud = @import("../../art/cloud.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const Game = @import("../../Game.zig");
@@ -227,7 +228,7 @@ test "skipping the tiles without a seen cloud draws every patch a full sweep dra
         .cover = &open,
         .bodies = &bodies,
     });
-    var player = Player.init(.{ 0, 0 });
+    var player = Player.init(engine_fixed.from_floats(.{ 0, 0 }));
     var buf: [2048]engine_shader_layout.Sprite = undefined;
     const view = [2]f32{ 329, 180 };
     var drawn_any: usize = 0;

@@ -1,6 +1,7 @@
 //! tests: the worn cards in play, each through the game's own step
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const world_interact = @import("../world/interact.zig");
 const player_health = @import("../../player/health.zig");
 const fight_hp = @import("../../fight/hp.zig");
@@ -94,7 +95,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
     var game = wearing(.slow_soul);
     const home = overworld.baked.mob_homes[0];
     const spot = @Vector(2, f32){ home[0] + 24, home[1] - 14 };
-    game.player.place(spot);
+    game.player.place(engine_fixed.from_floats(spot));
     var rolled = false;
     var back = false;
     for (0..300) |_| {
@@ -105,7 +106,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
         }
         const rolled_out = rolled and !back and game.player.mode != .roll;
         if (rolled_out) {
-            game.player.place(spot);
+            game.player.place(engine_fixed.from_floats(spot));
             back = true;
         }
         game.step(.empty);
@@ -121,7 +122,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
 fn walked_right(game: *Game, ticks: usize, trail: *[200]@Vector(2, f32)) void {
     for (0..ticks) |k| {
         game.step(test_util.press(.right));
-        trail[k] = game.player.pos;
+        trail[k] = engine_fixed.to_float(game.player.pos);
     }
 }
 
@@ -131,16 +132,17 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 80, &trail);
-    game.hurt(fight_hp.heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
+    game.hurt(fight_hp.heart, trail[79] + @Vector(2, f32){ 20, 0 });
     try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     for (80..90) |k| {
         game.step(.empty);
-        trail[k] = game.player.pos;
+        trail[k] = engine_fixed.to_float(game.player.pos);
     }
     game.step(test_util.press(.roll));
     try t.expect(game.sounds.contains(.home_freeze) and game.worn.rewind.holding());
     for (0..CardHomesickRewind.held_ticks) |_| game.step(.empty);
-    try t.expectEqual(trail[90 - (Homesick.back_ticks - 1)], game.player.pos);
+    const home = trail[90 - (Homesick.back_ticks - 1)];
+    try t.expectEqual(home, engine_fixed.to_float(game.player.pos));
     try t.expect(game.player.mode != .roll);
     try t.expectEqual(
         @as(u16, one_heart_down + Homesick.returns_hp),
@@ -162,10 +164,10 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     var game = wearing(.homesick);
     var trail: [200]@Vector(2, f32) = undefined;
     walked_right(&game, 70, &trail);
-    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] + 20, game.player.pos[1] });
+    game.hurt(fight_hp.half_heart, trail[69] + @Vector(2, f32){ 20, 0 });
     for (70..80) |k| {
         game.step(test_util.press(.down));
-        trail[k] = game.player.pos;
+        trail[k] = engine_fixed.to_float(game.player.pos);
     }
     game.step(test_util.press(.roll));
     try t.expect(game.worn.rewind.holding());
@@ -184,12 +186,14 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
         for (0..parts.n) |i| try t.expectEqual(parts.ground(i), game.parts.ground(i));
         for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], game.mobs.pos[i]);
         const traced = k + 1 -| Rewind.freeze_ticks;
-        const want = if (traced == 0) stood else game.worn.rewind.head(@intCast(traced));
+        const head = engine_fixed.from_floats(game.worn.rewind.head(@intCast(traced)));
+        const want = if (traced == 0) stood else head;
         try t.expectEqual(want, game.player.pos);
         if (traced == 1) try t.expect(game.sounds.contains(.home_rewind));
     }
     try t.expect(game.sounds.contains(.home_snap));
-    try t.expectEqual(trail[80 - (CardHomesick.back_ticks - 1)], game.player.pos);
+    const home = trail[80 - (CardHomesick.back_ticks - 1)];
+    try t.expectEqual(home, engine_fixed.to_float(game.player.pos));
     try t.expect(trail[79][1] > trail[69][1]);
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
     game.step(.empty);
@@ -248,7 +252,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
     for (std.enums.values(entity_mob.Kind)) |kind| for (states) |state| {
         var game = Game.init_plain();
         test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{kind});
-        game.player.place(.{ 0, 0 });
+        game.player.place(engine_fixed.from_floats(.{ 0, 0 }));
         game.mobs.state[0] = state;
         game.mobs.timer[0] = 5;
         const row = game.mobs.row(0);
@@ -278,8 +282,8 @@ test "Featherweight: knockback doubles, the flight stays inside the hit's untouc
     var bare = Game.init_plain();
     game.step(.empty);
     bare.step(.empty);
-    game.hurt(fight_hp.half_heart, .{ game.player.pos[0] - 20, game.player.feet_middle()[1] });
-    bare.hurt(fight_hp.half_heart, .{ bare.player.pos[0] - 20, bare.player.feet_middle()[1] });
+    game.hurt(fight_hp.half_heart, game.player.feet_middle() - @Vector(2, f32){ 28, 0 });
+    bare.hurt(fight_hp.half_heart, bare.player.feet_middle() - @Vector(2, f32){ 28, 0 });
     try t.expectEqual(bare.player.knock[0] * worn.feather_knock, game.player.knock[0]);
     var flew: usize = 0;
     while (game.player.flinching()) : (flew += 1) {
@@ -295,7 +299,7 @@ test "Featherweight: a roll pressed in flight starts at once; bare, the flight l
     var bare = Game.init_plain();
     for ([_]*Game{ &game, &bare }) |x| {
         x.step(.empty);
-        x.hurt(fight_hp.half_heart, .{ x.player.pos[0] - 20, x.player.feet_middle()[1] });
+        x.hurt(fight_hp.half_heart, x.player.feet_middle() - @Vector(2, f32){ 28, 0 });
         x.step(.empty);
         try t.expect(x.player.flinching());
         x.step(test_util.press(.roll));
@@ -391,11 +395,7 @@ test "card context: night is the lighting's night, tall plants are the tile unde
         (@as(f32, @floatFromInt(index % world_grid.w)) + 0.5) * engine_shader_layout.tile_px,
         (@as(f32, @floatFromInt(index / world_grid.w)) + 0.5) * engine_shader_layout.tile_px,
     };
-    const offset = game.player.feet_middle();
-    game.player.place(.{
-        centre[0] - (offset[0] - game.player.pos[0]),
-        centre[1] - (offset[1] - game.player.pos[1]),
-    });
+    test_util.feet_at(&game, centre);
     try t.expect(game.card_context().tall_plants);
     game.teleport(0, 0);
     try t.expect(!game.card_context().tall_plants);

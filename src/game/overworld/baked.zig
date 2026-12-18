@@ -29,7 +29,8 @@ pub const Overworld = struct {
     props: []const engine_shader_layout.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
-    spawn: [2]f32,
+    // subpixels (engine/fixed.zig): where the player starts
+    spawn: [2]i32,
     princess: [2]f32,
     interactable_pos: []const [2]f32,
     interactable_kind: []const entity_interactable.Interactable,

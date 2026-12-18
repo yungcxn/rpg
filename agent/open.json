@@ -25,7 +25,7 @@
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
       "state": "ready",
-      "at": "2026-12-18 18:42",
+      "at": "2026-12-18 22:58",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -163,11 +163,11 @@
         {
           "id": "fp-player",
           "title": "Player, Carry, Form, Grip, health: positions and speeds fixed; camera and look read px",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "Grid.slide (engine/tile/grid.zig) replaces Player.move_by and resolve; walls snug",
-            "angles (u16 turns, a sine table shared with engine/particle.zig) come with a first caller",
-            "float Grid.first_solid_in stays until fp-fight moves shots, Knocks, Boulderhead"
+            "built: Player, Form, pace, Roll speed, bound (8 ways), Grip, Carry in subpixels",
+            "feet and drawn body on whole px; state line and Recorder print whole px; goldens",
+            "health floats moved to sub fp-vitals (they reach the fight specs); left: gate"
           ]
         },
         {
@@ -183,6 +183,14 @@
           "notes": []
         },
         {
+          "id": "fp-vitals",
+          "title": "Vitals stamina, mana, form time, wetness and the spec costs and prices as fixed point",
+          "state": "ready",
+          "notes": [
+            "moved out of fp-player: Spec.stamina, mana, Input.mana, Events.spend, hud bars, statuses"
+          ]
+        },
+        {
           "id": "fp-fx",
           "title": "particles, Numbers, Spray, Clouds slide, air, ambience spots: stored floats fixed",
           "state": "ready",
@@ -192,7 +200,9 @@
           "id": "fp-sweep",
           "title": "no float in stored state: a check over the dumped structs, the FIXME deleted",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "shortcuts fixed.zig to_float/from_float(s); Homesick path and Rewind in floats"
+          ]
         },
         {
           "id": "hot-hits",

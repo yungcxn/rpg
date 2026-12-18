@@ -1,5 +1,6 @@
 //! scripted play over the control socket: the command set, one reply line each
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const Control = @This();
 const stress = @import("stress.zig");
 const card = @import("../card.zig");
@@ -170,14 +171,14 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         sprite.x + engine_shader_layout.tile_px / 2,
         sprite.y + engine_shader_layout.tile_px * 1.5,
     };
-    return fmt(buf, "tick={d} hour={d:.2} x={d:.1} y={d:.1} tile={d},{d} dir={t} mode={t} " ++
+    return fmt(buf, "tick={d} hour={d:.2} x={d} y={d} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} form={t} form_time={d:.0} " ++
         "frame={d} cam={d:.1},{d:.1} view={d:.1},{d:.1} paused={d} held={d} talk={d} " ++
         "hand={s} bag={d} hp={d} stamina={d:.1}", .{
         game.tick,
         game.hour(),
-        player.pos[0],
-        player.pos[1],
+        engine_fixed.px(player.pos)[0],
+        engine_fixed.px(player.pos)[1],
         @floor(feet[0] / engine_shader_layout.tile_px),
         @floor(feet[1] / engine_shader_layout.tile_px),
         player.dir,
@@ -535,7 +536,7 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     var control: Control = .{};
     var buf: [max_state]u8 = undefined;
     const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
-    game.player.pos = game.mobs.pos[0];
+    game.player.pos = engine_fixed.from_floats(game.mobs.pos[0]);
     game.step(control.actions());
     const mob = nearest_awake_mob(&game.mobs, &game.player).?;
     var command_buf: [32]u8 = undefined;

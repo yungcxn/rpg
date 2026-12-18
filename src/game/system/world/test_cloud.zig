@@ -1,6 +1,7 @@
 //! tests: the clouds in play: who smells, who is smoked, chaff on a lock, the sources
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const input_control = @import("../../input/control.zig");
 const t = std.testing;
 const overworld = @import("../../overworld.zig");
@@ -57,7 +58,7 @@ fn mist_step(dir: input_control.Action, start: u32) Step {
     game.weather_forced = .{ .kind = .windy, .strength = 1 };
     game.player.form = .vampire;
     game.tick = start;
-    game.player.place(open_spot());
+    game.player.place(engine_fixed.from_floats(open_spot()));
     const was = game.player.feet_middle();
     var acts = test_util.press(.roll);
     acts.insert(dir);

@@ -1,6 +1,7 @@
 //! tests: the player's own sounds in any form: steps, turns, rolls, hits, breath
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const overworld = @import("../../overworld.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
@@ -35,7 +36,7 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     try t.expect(game.sounds.contains(.switch_item));
     const i = std.mem.indexOfScalar(item.Id, overworld.baked.pickup_item, .apple).?;
     const at = overworld.baked.pickup_pos[i];
-    game.player.place(.{ at[0] - 2, at[1] - 16 });
+    game.player.place(engine_fixed.from_floats(.{ at[0] - 2, at[1] - 16 }));
     game.step(test_util.press(.interact));
     try t.expect(game.sounds.contains(.pickup));
 }

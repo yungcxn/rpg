@@ -1,5 +1,6 @@
 //! the things lying in the world: objects, drops, interactables, pickups, laid items, hearts, dummy
 const overworld = @import("../../overworld.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const item_catalog = @import("../../item/catalog.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
@@ -35,12 +36,14 @@ pub fn add_objects(
 
     if (carry.shot) |shot| {
         const cell = timing.object_cell(overworld.baked.obj_kind[shot.obj]);
+        const ground: @Vector(2, f32) = @floatFromInt(engine_fixed.px(shot.pos));
+        const lift: f32 = @floatFromInt(engine_fixed.px(.{ 0, shot.z })[1]);
         const at = [2]f32{
-            shot.pos[0] - engine_shader_layout.tile_px / 2,
-            shot.pos[1] - engine_shader_layout.tile_px - shot.z,
+            ground[0] - engine_shader_layout.tile_px / 2,
+            ground[1] - engine_shader_layout.tile_px - lift,
         };
         const sprite = engine_sheet_cell.sprite(at[0], at[1], cell, 1, 1);
-        sorted.add_keyed(sprite, shot.pos[1] + key_bias.shot);
+        sorted.add_keyed(sprite, ground[1] + key_bias.shot);
     }
 }
 
@@ -70,7 +73,8 @@ pub fn add_loose(
 
     for (carry.drops.items) |dropped| if (dropped.alive) {
         const icon = item_catalog.table.getPtrConst(dropped.item).icon;
-        sorted.add(engine_sheet_cell.sprite(dropped.pos[0], dropped.pos[1], icon, 1, 1));
+        const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(dropped.pos));
+        sorted.add(engine_sheet_cell.sprite(at[0], at[1], icon, 1, 1));
     };
 }
 

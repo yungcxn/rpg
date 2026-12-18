@@ -10,12 +10,14 @@ const recipe = @import("recipe");
 const PlayerCarry = @import("../../player/Carry.zig");
 const item = @import("../../item.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
-const throw_speed = 3.2;
-// a release at the mouth starts low: the steeper lift keeps the old 77 px range
-pub const throw_lift = 1.28;
-pub const release_height = 4.0;
-pub const throw_gravity = 0.12;
+// subpixels a tick (and a tick for the gravity); a release at the mouth starts low: the steeper
+// lift keeps the old 77 px range
+const throw_speed = engine_fixed.sub(3.2);
+pub const throw_lift = engine_fixed.sub(1.28);
+pub const release_height = engine_fixed.sub(4.0);
+pub const throw_gravity = engine_fixed.sub(0.12);
 const drop_reach = 10;
 const apple_every_bush = 4;
 const apple_every_pot = 3;
@@ -53,15 +55,11 @@ pub fn throw(scene: Scene) void {
     const i = scene.carrying.held.?;
     scene.carrying.held = null;
     scene.carrying.hold = .{ .throw = PlayerCarry.throw_ticks };
-    const at = world_interact.feet_and_reach(scene.player);
-    const dir = @Vector(2, f32){
-        (at[1][0] - at[0][0]) / world_interact.talk_reach_px,
-        (at[1][1] - at[0][1]) / world_interact.talk_reach_px,
-    };
+    const from = engine_fixed.from_floats(scene.player.feet_middle());
     scene.carrying.shot = .{
         .obj = i,
-        .pos = at[0],
-        .vel = .{ dir[0] * throw_speed, dir[1] * throw_speed },
+        .pos = from,
+        .vel = scene.player.dir.way() * @as(engine_fixed.Vec, @splat(throw_speed)),
         .z = release_height,
         .vz = throw_lift,
     };
@@ -71,7 +69,7 @@ pub fn throw(scene: Scene) void {
 pub fn collect_drops(scene: Scene) void {
     const mid = scene.player.feet_middle();
     for (&scene.carrying.drops.items) |*drop| if (drop.alive) {
-        const drop_middle = drop.pos + @as(@Vector(2, f32), @splat(8));
+        const drop_middle = engine_fixed.to_float(drop.pos) + @as(@Vector(2, f32), @splat(8));
         const picked = engine_vecmath.near(drop_middle, mid, drop_reach) and
             scene.inventory.add(drop.item, 1);
         if (picked) {
@@ -86,31 +84,32 @@ fn step_shot(scene: Scene) void {
     shot.pos = shot.pos + shot.vel;
     shot.z += shot.vz;
     shot.vz -= throw_gravity;
+    const at = engine_fixed.to_float(shot.pos);
     const from = scene.player.feet_middle();
     for (0..scene.mobs.n) |mob| if (entity_mob_decoy.catches(
         scene.mobs,
         mob,
-        shot.pos,
+        at,
         from,
     ) != null) {
-        scene.play_at(.pigeon_catch, shot.pos[0]);
+        scene.play_at(.pigeon_catch, at[0]);
         scene.carrying.shot = null;
         return;
     };
-    if (shot.z > 0 and !scene.solid[overworld.tile_index(shot.pos)]) return;
+    if (shot.z > 0 and !scene.solid[overworld.tile_index(at)]) return;
     const kind = overworld.baked.obj_kind[shot.obj];
-    scene.parts.burst(.shard, shot.pos, 1, 6, 1, 1.2);
-    scene.parts.burst(.dust, shot.pos, 1, 3, 0.4, 0.2);
+    scene.parts.burst(.shard, at, 1, 6, 1, 1.2);
+    scene.parts.burst(.dust, at, 1, 3, 0.4, 0.2);
     const landed: recipe.Id = if (kind == .rock) .thud else .shatter;
-    scene.play_at(landed, shot.pos[0]);
-    const apple_at = @Vector(2, f32){ shot.pos[0] - 8, shot.pos[1] - 8 };
+    scene.play_at(landed, at[0]);
+    const apple_at = at - @as(@Vector(2, f32), @splat(8));
     if (kind == .pot and shot.obj % apple_every_pot == 0) spawn_drop(scene, apple_at, .apple);
     scene.carrying.shot = null;
 }
 
 pub fn spawn_drop(scene: Scene, at: @Vector(2, f32), id: item.Id) void {
     const slot = scene.carrying.drops.take_free() orelse return;
-    slot.* = .{ .pos = at, .item = id, .alive = true };
+    slot.* = .{ .pos = engine_fixed.from_floats(at), .item = id, .alive = true };
 }
 
 pub fn cut_bush(scene: Scene, i: usize) void {

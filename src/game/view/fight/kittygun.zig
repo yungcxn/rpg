@@ -1,5 +1,6 @@
 //! Kittygun as drawn: the cat in the arms over the body, out of them in its leap and its rakes
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const engine_cull = @import("engine:cull.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -108,7 +109,7 @@ fn corner_on(figure: engine_shader_layout.Sprite) @Vector(2, f32) {
 }
 
 test "the cat leaps out of the arms from where they held it, its rounds from its mouth" {
-    var player = Player.init(.{ 37, 52 });
+    var player = Player.init(engine_fixed.from_floats(.{ 37, 52 }));
     for (std.enums.values(EngineSheetStrip.Dir)) |facing| for (0..3) |level| {
         player.dir = facing;
         const on_body = corner_on(player_look.sprite_at(&player, 1));

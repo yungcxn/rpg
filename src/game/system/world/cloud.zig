@@ -1,6 +1,7 @@
 //! the clouds' turn: what breathes, smokes and steams into the air, the wind, what bodies feel
 
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const WorldClouds = @import("../../world/Clouds.zig");
 const Scene = @import("../Scene.zig");
 const engine_particle = @import("engine:particle.zig");
@@ -15,7 +16,6 @@ const breath = 1;
 // `mist_ride` times as fast as light things, at most half the dash's own speed
 const mist_trail = 2;
 const mist_ride = 3.0;
-const mist_ride_most = 0.5;
 // the Hedgecutter's swing through tall plants throws chaff over the tiles it cuts
 const chaff_cut = 7;
 // the banger's steam, the tripod's smoking lens, a cable's arc, the bang's dust front
@@ -59,14 +59,14 @@ fn misting(scene: Scene) bool {
     return scene.player.form == .vampire and scene.player.mode == .roll;
 }
 
-// how far the wind pushes the vampire's mist step this tick, px (+ right): far downwind,
-// short upwind
-pub fn mist_carry(scene: Scene) f32 {
+// how far the wind pushes the vampire's mist step this tick, subpixels (+ right): far
+// downwind, short upwind
+pub fn mist_carry(scene: Scene) i32 {
     if (scene.player.form != .vampire) return 0;
     const feet = scene.player.feet_middle();
     const blown = engine_particle.wind_speed_at(scene.tick, feet, scene.weather.gusts());
-    const most = scene.player.shape().dash * mist_ride_most;
-    return std.math.clamp(blown * mist_ride, -most, most);
+    const most = @divTrunc(scene.player.shape().dash, 2);
+    return std.math.clamp(engine_fixed.from_float(blown * mist_ride), -most, most);
 }
 
 // each body's air for the mobs' next turn; a lock counting at the player crackles when
