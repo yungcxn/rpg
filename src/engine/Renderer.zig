@@ -51,8 +51,13 @@ split: Split = .{},
 probe: RendererProbe = .{},
 tints: [shader_layout.tints_max][16]u4,
 
-pub fn init(config: draw.Config, platform: *const Platform) renderer_vk_result.Error!@This() {
-    const base = try RendererBase.init(alloc, platform, platform.title);
+/// validate: the vulkan validation layer, in a debug build only
+pub fn init(
+    config: draw.Config,
+    platform: *const Platform,
+    validate: bool,
+) renderer_vk_result.Error!@This() {
+    const base = try RendererBase.init(alloc, platform, platform.title, validate);
     const queue = try RendererQueue.init(&base);
 
     const output: @FieldType(@This(), "output") = if (platform.mode == .offscreen)
@@ -149,6 +154,13 @@ pub fn deinit(self: *@This()) renderer_vk_result.Error!void {
         inline else => |*target| target.deinit(alloc, self.base.device),
     }
     self.base.deinit();
+}
+
+/// a hot reload's new art: the atlases and tint maps change; device, targets and pipelines stay
+pub fn reload_art(self: *@This(), config: draw.Config) renderer_vk_result.Error!void {
+    try renderer_vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
+    try self.resources.reload_atlases(self.queue.graphics, self.command, &config.atlases);
+    self.tints = config.tints;
 }
 
 fn init_timestamp_pool(

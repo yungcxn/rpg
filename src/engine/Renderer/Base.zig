@@ -8,20 +8,13 @@ const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
 const SwapChain = @import("engine:Renderer/SwapChain.zig");
 const Platform = @import("engine:Platform.zig");
 
-// FIXME perf: the user 2026-12-18: validation only in a zig debug build that is also a dev build
-//   (-Ddev); off in a -Ddev=false debug build and for ctl perf timing runs (kb/perf.txt: validation
-//   off when timing; debug submit is 5x release against 2.7x elsewhere: the layer's interception)
-//   fix: builtin.mode == .debug and build_options.dev, and a timing switch (RPG_NO_VALIDATION read
-//   like RPG_OFFSCREEN in main.zig, passed into Renderer init) that agent/tool/perf.zig sets for
-//   its debug runs; record the decision in kb/design/dev.txt
-//   gain: debug perf numbers measure the game, not the layer; re-bless test/perf/baseline.txt
-const enable_validation_layers: bool = builtin.mode == .debug;
+// the validation layer is compiled into debug builds only; the caller picks it per run
+const validation_built = builtin.mode == .debug;
 const Name = [*c]const u8;
 const macos = builtin.os.tag == .macos;
 const portability = if (macos) [_]Name{"VK_KHR_portability_subset"} else [_]Name{};
 const extensions =
-    (if (enable_validation_layers) [_]Name{c.VK_EXT_DEBUG_UTILS_EXTENSION_NAME} else [_]Name{}) ++
-    (if (macos) [_]Name{c.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME} else [_]Name{});
+    if (macos) [_]Name{c.VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME} else [_]Name{};
 const device_extensions = portability ++ [_]Name{c.VK_KHR_SWAPCHAIN_EXTENSION_NAME};
 const offscreen_device_extensions = portability;
 
@@ -30,6 +23,7 @@ fn device_exts(mode: Platform.Mode) []const Name {
 }
 
 platform: *const Platform,
+validate: bool,
 vk_instance: c.VkInstance,
 debug_messenger: c.VkDebugUtilsMessengerEXT = null,
 surface: c.VkSurfaceKHR,
@@ -41,12 +35,14 @@ pub fn init(
     alloc: std.mem.Allocator,
     platform: *const Platform,
     appname: [:0]const u8,
+    validate: bool,
 ) vk_result.Error!@This() {
     var self: @This() = undefined;
     self.platform = platform;
-    self.vk_instance = try init_vk_instance(alloc, appname, platform.mode);
+    self.validate = validate;
+    self.vk_instance = try init_vk_instance(alloc, appname, platform.mode, validate);
 
-    self.debug_messenger = if (comptime enable_validation_layers)
+    self.debug_messenger = if (validation_built and validate)
         try debug.init_debug_messenger(self.vk_instance)
     else
         null;
@@ -67,7 +63,7 @@ pub fn init(
 }
 
 pub fn deinit(self: *@This()) void {
-    if (comptime enable_validation_layers) {
+    if (validation_built and self.validate) {
         debug.deinit_debug_utils_messenger_ext(
             self.vk_instance,
             self.debug_messenger,
@@ -131,6 +127,7 @@ fn alloc_physdevice_slice(
 fn instance_extensions(
     alloc: std.mem.Allocator,
     mode: Platform.Mode,
+    validate: bool,
 ) vk_result.Error![][*c]const u8 {
     const headless_exts = [_][*c]const u8{
         c.VK_KHR_SURFACE_EXTENSION_NAME,
@@ -143,13 +140,18 @@ fn instance_extensions(
         .window => c.glfwGetRequiredInstanceExtensions(&count)[0..count],
     };
 
+    const debug_exts: []const [*c]const u8 = if (validation_built and validate)
+        &.{c.VK_EXT_DEBUG_UTILS_EXTENSION_NAME}
+    else
+        &.{};
     const all_exts: [][*c]const u8 = alloc.alloc(
         [*c]const u8,
-        glfw_exts.len + extensions.len,
+        glfw_exts.len + extensions.len + debug_exts.len,
     ) catch return vk_result.Error.ErrorOutOfHostMemory;
 
     @memcpy(all_exts[0..glfw_exts.len], glfw_exts);
-    @memcpy(all_exts[glfw_exts.len..], &extensions);
+    @memcpy(all_exts[glfw_exts.len..][0..extensions.len], &extensions);
+    @memcpy(all_exts[glfw_exts.len + extensions.len ..], debug_exts);
 
     return all_exts;
 }
@@ -234,8 +236,9 @@ fn init_vk_instance(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
     mode: Platform.Mode,
+    validate: bool,
 ) vk_result.Error!c.VkInstance {
-    if (enable_validation_layers) {
+    if (validation_built and validate) {
         const supported: bool = debug.check_validation_layer_support(
             alloc,
         ) catch @panic("validation layers in debug not available.");
@@ -252,6 +255,7 @@ fn init_vk_instance(
     const required_extensions = instance_extensions(
         alloc,
         mode,
+        validate,
     ) catch return vk_result.Error.ErrorOutOfHostMemory;
     defer alloc.free(required_extensions);
 
@@ -264,7 +268,7 @@ fn init_vk_instance(
 
     var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT = undefined;
 
-    if (enable_validation_layers) {
+    if (validation_built and validate) {
         create_info.enabledLayerCount = @intCast(debug.validation_layers.len);
         create_info.ppEnabledLayerNames = &debug.validation_layers;
 

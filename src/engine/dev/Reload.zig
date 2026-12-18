@@ -1,4 +1,4 @@
-//! a game library run from a copy (a build may rewrite it in place), swapped when its file changes
+//! a game library run from a link to its file (a build swaps in a new one), swapped as it changes
 
 const std = @import("std");
 const Host = @import("engine:Host.zig");
@@ -12,6 +12,7 @@ const copies = ".zig-cache/reload";
 
 path: []const u8,
 lib: std.DynLib,
+inode: std.Io.File.INode,
 api: Host.Api,
 // the file as loaded, and a newer one seen and since when (null: none)
 loaded: Stamp,
@@ -32,8 +33,10 @@ const Stamp = struct {
 
 pub const Error = error{ NoLibrary, NoEntry, EngineChanged };
 
-/// loads `path` from a copy; `serial` names the copy apart from earlier ones
-pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
+/// loads `path` from a hard link (an install writes a new file, so the link keeps this one), or
+/// from a copy when the file is the one `running` loaded (glibc would hand back its handle);
+/// `serial` names the link apart from earlier ones
+pub fn open(io: std.Io, path: []const u8, serial: u32, running: ?*const Reload) Error!Reload {
     const cwd = std.Io.Dir.cwd();
     const stat = cwd.statFile(io, path, .{}) catch return error.NoLibrary;
     var name_buf: [128]u8 = undefined;
@@ -41,13 +44,9 @@ pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
     const copy = std.fmt.bufPrint(&name_buf, copies ++ "/rpg_{d}_{d}.so", .{ pid, serial }) catch
         return error.NoLibrary;
     cwd.createDirPath(io, copies) catch return error.NoLibrary;
-    // FIXME perf: the debug librpg.so is 231 MB now: the copy takes 38-39 ms (3 runs), ~20 % of a
-    //   swap
-    //   fix: check first whether zig build install replaces ./librpg.so by an atomic rename (stat
-    //   -c %i librpg.so before and after an install); if it does, a hard link (linkat) to the
-    //   loaded inode is stable and costs microseconds; else keep the copy
-    //   gain: ~38 ms a debug reload, if the inode check holds
-    cwd.copyFile(path, cwd, copy, io, .{}) catch return error.NoLibrary;
+    const loaded_now = if (running) |now| now.inode == stat.inode else false;
+    const linked = !loaded_now and if (cwd.hardLink(path, cwd, copy, io, .{})) true else |_| false;
+    if (!linked) cwd.copyFile(path, cwd, copy, io, .{}) catch return error.NoLibrary;
     defer cwd.deleteFile(io, copy) catch {};
     var lib = std.DynLib.open(copy) catch |err| {
         std.log.err("reload: {s}: {s}", .{ path, @errorName(err) });
@@ -68,6 +67,7 @@ pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
         .path = path,
         .lib = lib,
         .api = api,
+        .inode = stat.inode,
         .loaded = .{ .mtime = stat.mtime.nanoseconds, .size = stat.size },
     };
 }
@@ -113,6 +113,7 @@ test "a rewrite counts once it held still; a refused file waits for the next cha
         .path = path,
         .lib = undefined,
         .api = undefined,
+        .inode = stat.inode,
         .loaded = .{ .mtime = stat.mtime.nanoseconds, .size = stat.size },
     };
     try t.expect(!reload.changed(io, 1));

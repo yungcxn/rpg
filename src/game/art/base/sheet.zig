@@ -14,8 +14,9 @@ const sheet_w_texels = w_texels(&sheet_blob);
 const menu_w_texels = w_texels(&menu_blob);
 const material_w_texels = w_texels(&material_blob);
 
-// tool/sheet.zig's header: the texel type's stamp, the width in texels, the height in px
-const header_bytes = blob.stamp_bytes + 2 * 4;
+// tool/sheet.zig's header: the texel type's stamp, the width in texels, the height in px, the
+// content hash
+const header_bytes = blob.stamp_bytes + 2 * 4 + 8;
 const bytes_per_word = 4;
 
 // the header by readInt: reading it through the u32 view cost 1.3 s of every compile
@@ -32,8 +33,10 @@ fn image_of(
     }
     const w = w_texels(bytes);
     const h = std.mem.readInt(u32, bytes[blob.stamp_bytes + 4 ..][0..4], .little);
+    const hash = std.mem.readInt(u64, bytes[blob.stamp_bytes + 2 * 4 ..][0..8], .little);
     std.debug.assert(bytes.len == header_bytes + w * h * bytes_per_word);
-    return .{ .w = w, .h = h, .texels = std.mem.bytesAsSlice(u32, bytes[header_bytes..]) };
+    const texels = std.mem.bytesAsSlice(u32, bytes[header_bytes..]);
+    return .{ .w = w, .h = h, .texels = texels, .hash = hash };
 }
 
 pub const colors = image_of(&sheet_blob, engine_shader_layout.ColorTexel);
@@ -127,6 +130,7 @@ test "sheet header and emptiness" {
     try std.testing.expect(colors.h > 2560 and colors.h <= 256 * engine_shader_layout.tile_px);
     try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
     try std.testing.expectEqual(colors.h, material.h);
+    try std.testing.expectEqual(engine_draw.content_hash(menu.w, menu.h, menu.texels), menu.hash);
     comptime {
         std.debug.assert(!tile_empty(1, 0));
         std.debug.assert(tile_empty(14, 1));

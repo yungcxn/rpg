@@ -61,7 +61,7 @@ pub fn main(init: std.process.Init) !void {
     defer platform.deinit();
 
     var lib: if (build_options.dev) EngineDevReload else void = undefined;
-    if (build_options.dev) lib = EngineDevReload.open(init.io, options.game, 0) catch |err| {
+    if (build_options.dev) lib = EngineDevReload.open(init.io, options.game, 0, null) catch |err| {
         const why = @errorName(err);
         refuse("game library {s}: {s} (zig build install writes it)", .{ options.game, why });
     };
@@ -69,7 +69,9 @@ pub fn main(init: std.process.Init) !void {
 
     var config: engine_draw.Config = undefined;
     api.renderer_config(&config);
-    var renderer = EngineRenderer.init(config, &platform) catch |err| crash(err);
+    // kb/design/dev.txt: dev builds validate, a timing run (agent/tool/perf.zig) does not
+    const validate = build_options.dev and init.environ_map.get("RPG_NO_VALIDATION") == null;
+    var renderer = EngineRenderer.init(config, &platform, validate) catch |err| crash(err);
     var tables: EngineAudioMixer.Tables = undefined;
     api.mixer_tables(&tables);
     var audio: EngineAudio = .{};
@@ -95,30 +97,10 @@ pub fn main(init: std.process.Init) !void {
         .api = api,
         .lib = lib,
         .session = gpa.alignedAlloc(u8, session_align, api.session_size()) catch |err| crash(err),
-        // FIXME perf: assets() wyhashes every atlas texel (colors 6.6 MB, material 26.4 MB, menu
-        //   0.85 MB, the map: ~34 MB) twice at start (here and Session.init) and twice a reload
-        //   (the new library's Session.init, then `art` below); measured (probe/frame/wy.zig) 59 ms
-        //   debug, 1 ms release fast for 34 MB: ~118 ms of every debug start and of the 160-190 ms
-        //   debug swap
-        //   fix: the bake host tool (tool/blob.zig) writes a content hash into each blob header
-        //   beside the stamp and assets() reads 8 bytes an atlas (readInt, as sheet.zig reads its
-        //   header); or at least one hash per load: Session takes it from the host instead of
-        //   hashing again
-        //   gain: debug reload and start ~-118 ms each; the "ok reload ms=" reply
         .assets = if (build_options.dev) engine_dev_capture.assets(&config.atlases) else {},
     };
     if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
 
-    // FIXME perf: decision (the user 2026-12-18): throttle hidden windows; uncapped mailbox keeps
-    //   rendering at full rate while the window is iconified or on another i3 workspace, a core and
-    //   gpu power taken from the builds beside it
-    //   fix: Platform tracks visibility from callbacks (glfwSetWindowIconifyCallback, focus or an
-    //   x11 unmap), never a per frame attribute read (some round trip on x11); while hidden, block
-    //   in glfwWaitEventsTimeout(1 / 60) a frame; the sim keeps its 60 ticks (pace.zig) and sound
-    //   plays on; visible frames stay uncapped (kb/design/game.txt 2026-12-06); check nvidia's x11
-    //   mailbox on an unmapped window does not block present first
-    //   gain: ~a core and the gpu's draw rate freed while hidden; watch top while switching
-    //   workspaces
     while (!platform.poll() and !running.api.quit(running.session.ptr)) {
         if (build_options.dev) {
             const asked = host.reload_asked;
@@ -150,7 +132,8 @@ var reply_buf: [256]u8 = undefined;
 fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u8 {
     const started = host.platform.seconds();
     running.serial += 1;
-    var next = EngineDevReload.open(host.io, options.game, running.serial) catch |err| {
+    const serial = running.serial;
+    var next = EngineDevReload.open(host.io, options.game, serial, &running.lib) catch |err| {
         return switch (err) {
             error.EngineChanged => "err reload: the exe's engine changed (window, renderer, " ++
                 "audio or a type both sides share): restart",
@@ -181,20 +164,9 @@ fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u
     var config: engine_draw.Config = undefined;
     next.api.renderer_config(&config);
     const assets = engine_dev_capture.assets(&config.atlases);
-    const art = !std.mem.eql(u64, &assets, &running.assets);
-    // FIXME perf: an art change on hot reload deinits and inits the whole renderer: instance (plus
-    //   the validation layer load in debug), surface, device, swap chain, 3 pipelines, sync, query
-    //   pool, though only the atlases changed and the shaders are embedded in the exe (byte
-    //   identical pipelines): kb/perf.txt reload 160-190 ms, 240-310 ms with art
-    //   fix: Renderer.reload_art(config): vkDeviceWaitIdle, remake the atlas images, upload
-    //   (Resources.upload), set map_size and tints, write_set; keep the rest; also a correctness
-    //   gap: `art` compares only config.atlases, so a reload that changes only config.tints never
-    //   reaches the renderer (tints are set once at init): compare the tints too
-    //   gain: estimate 80-120 ms an art reload; the "ok reload ms=" line
-    if (art) {
-        host.renderer.deinit() catch |err| crash(err);
-        host.renderer.* = EngineRenderer.init(config, host.platform) catch |err| crash(err);
-    }
+    const tinted = !std.meta.eql(config.tints, host.renderer.tints);
+    const art = tinted or !std.mem.eql(u64, &assets, &running.assets);
+    if (art) host.renderer.reload_art(config) catch |err| crash(err);
     running.api.finish(running.session.ptr);
     host.gpa.free(running.session);
     running.lib.close();

@@ -32,7 +32,7 @@ pub fn write(writer: *std.Io.Writer, root: anytype) Error!void {
     comptime check_root(Root);
     try writer.writeAll(&magic);
     inline for (@typeInfo(Root).@"struct".field_names) |name| {
-        try write_record(writer, @field(root, name).*);
+        try write_record(writer, @field(root, name));
     }
 }
 
@@ -142,18 +142,12 @@ fn sig_of(comptime F: type) u64 {
 }
 
 fn write_record(writer: *std.Io.Writer, value: anytype) Error!void {
-    const T = @TypeOf(value);
-    const names = comptime fields(T);
-    try writer.writeInt(u16, names.len, .little);
-    inline for (names) |name| {
-        const F = @FieldType(T, name);
-        try writer.writeByte(name.len);
-        try writer.writeAll(name);
-        try writer.writeInt(u64, sig_of(F), .little);
-        try writer.writeInt(u32, payload_size(F), .little);
-        if (comptime is_record(F)) {
-            try write_record(writer, @field(value, name));
-        } else try writer.writeAll(std.mem.asBytes(&@field(value, name)));
+    const T = Child(@TypeOf(value));
+    try writer.writeInt(u16, comptime fields(T).len, .little);
+    try write_leaves(writer, std.mem.asBytes(value), comptime leaves(T));
+    inline for (comptime records(T)) |name| {
+        try writer.writeAll(comptime header(name, @FieldType(T, name)));
+        try write_record(writer, &@field(value, name));
     }
 }
 
@@ -164,55 +158,141 @@ fn read_record(
     report: *Report,
 ) Error!void {
     const T = Child(@TypeOf(into));
-    const names = comptime fields(T);
-    var seen: std.StaticBitSet(names.len) = .empty;
+    const leaf_table = comptime leaves(T);
+    const record_names = comptime records(T);
+    var seen: [leaf_table.len + record_names.len]bool = @splat(false);
     const count = try reader.takeInt(u16, .little);
     for (0..count) |_| {
         const name = try reader.take(try reader.takeByte());
         const sig = try reader.takeInt(u64, .little);
         const payload = try reader.take(try reader.takeInt(u32, .little));
-        const index = inline for (names, 0..) |field_name, i| {
-            if (std.mem.eql(u8, name, field_name)) break @as(usize, i);
-        } else {
-            // FIXME perf: the three std.log.info calls in read_record get their own log.scoped.info
-            //   and Writer.print instance per comptime field and llvm inlines each:
-            //   dump.read_record and write_record are 662973 of 947298 instructions of the release
-            //   lib (70 %, measured 2026-12-18); 1068 of the 1183 __tls_get_addr sites come from
-            //   these log calls (Io cancel protection); the debug lib holds 1077 log.scoped.info
-            //   and 1270 Writer.print instances; write_record also takes whole records by value (up
-            //   to 43872 B copied per dump)
-            //   fix: one runtime helper `fn note(comptime what: []const u8, path: []const u8, name:
-            //   []const u8) void` with the three messages (3 instances in all;
-            //   probe/micro-binary/logprobe: 1947 -> 23 instructions for 4 fields); write_record
-            //   takes `*const T`
-            //   gain: ~550k fewer instructions in the lib: measure the release fast edit to run
-            //   time (kb/perf.txt ~21 s an edit, llvm) and `size librpg.so`; a smaller debug
-            //   library also shortens the reload copy (Reload.zig FIXME); no frame changes
-            std.log.info("dump: {s}.{s} gone, dropped", .{ path, name });
-            report.gone += 1;
-            continue;
-        };
+        const entry: Entry = .{ .name = name, .sig = sig, .payload = payload };
+        if (leaf_table.len != 0) {
+            if (read_leaf(leaf_table, std.mem.asBytes(into), entry, path, report)) |i| {
+                seen[i] = true;
+                continue;
+            }
+        }
 
-        seen.set(index);
-        inline for (names, 0..) |field_name, i| if (i == index) {
-            const F = @FieldType(T, field_name);
-            const record = comptime is_record(F);
-            const retyped = sig != sig_of(F) or (!record and payload.len != @sizeOf(F));
-            if (retyped) {
-                std.log.info("dump: {s}.{s} retyped, kept as it was", .{ path, field_name });
-                report.retyped += 1;
-            } else if (record) {
-                var inner: std.Io.Reader = .fixed(payload);
-                const inner_path = path ++ "." ++ field_name;
-                try read_record(&inner, &@field(into, field_name), inner_path, report);
-            } else @memcpy(std.mem.asBytes(&@field(into, field_name)), payload);
-        };
+        inline for (record_names, leaf_table.len..) |field_name, i| {
+            if (std.mem.eql(u8, name, field_name)) {
+                seen[i] = true;
+                if (sig != record_sig) {
+                    note("retyped, kept as it was", path, field_name);
+                    report.retyped += 1;
+                } else {
+                    var inner: std.Io.Reader = .fixed(payload);
+                    const inner_path = path ++ "." ++ field_name;
+                    try read_record(&inner, &@field(into, field_name), inner_path, report);
+                }
+                break;
+            }
+        } else {
+            note("gone, dropped", path, name);
+            report.gone += 1;
+        }
     }
 
-    inline for (names, 0..) |field_name, i| if (!seen.isSet(i)) {
-        std.log.info("dump: {s}.{s} new, kept as it was", .{ path, field_name });
+    note_added(leaf_table, seen[0..leaf_table.len], path, report);
+    inline for (record_names, leaf_table.len..) |field_name, i| if (!seen[i]) {
+        note("new, kept as it was", path, field_name);
         report.added += 1;
     };
+}
+
+// the leaf helpers are noinline: llvm unrolled their loops over each type's table otherwise
+noinline fn write_leaves(
+    writer: *std.Io.Writer,
+    bytes: []const u8,
+    table: []const Leaf,
+) Error!void {
+    for (table) |leaf| {
+        try writer.writeAll(leaf.header);
+        try writer.writeAll(bytes[leaf.offset..][0..leaf.size]);
+    }
+}
+
+const Entry = struct { name: []const u8, sig: u64, payload: []const u8 };
+
+// the table index of the leaf named so, filled or counted retyped; null when none has the name
+noinline fn read_leaf(
+    table: []const Leaf,
+    into: []u8,
+    entry: Entry,
+    path: []const u8,
+    report: *Report,
+) ?usize {
+    const index = for (table, 0..) |leaf, i| {
+        if (std.mem.eql(u8, entry.name, leaf.name)) break i;
+    } else return null;
+    const leaf = &table[index];
+    if (entry.sig != leaf.sig or entry.payload.len != leaf.size) {
+        note("retyped, kept as it was", path, leaf.name);
+        report.retyped += 1;
+    } else @memcpy(into[leaf.offset..][0..leaf.size], entry.payload);
+    return index;
+}
+
+noinline fn note_added(
+    table: []const Leaf,
+    seen: []const bool,
+    path: []const u8,
+    report: *Report,
+) void {
+    for (table, seen) |leaf, was_seen| if (!was_seen) {
+        note("new, kept as it was", path, leaf.name);
+        report.added += 1;
+    };
+}
+
+// a value copied whole: walked as a runtime table, so a type's leaves cost one loop of code
+const Leaf = struct {
+    name: []const u8,
+    header: []const u8,
+    sig: u64,
+    offset: usize,
+    size: usize,
+};
+
+fn leaves(comptime T: type) []const Leaf {
+    comptime var out: []const Leaf = &.{};
+    inline for (comptime fields(T)) |name| {
+        const F = @FieldType(T, name);
+        if (comptime !is_record(F)) out = out ++ [_]Leaf{.{
+            .name = name,
+            .header = header(name, F),
+            .sig = sig_of(F),
+            .offset = @offsetOf(T, name),
+            .size = @sizeOf(F),
+        }};
+    }
+    return out;
+}
+
+fn records(comptime T: type) []const [:0]const u8 {
+    comptime var out: []const [:0]const u8 = &.{};
+    inline for (comptime fields(T)) |name| {
+        if (comptime is_record(@FieldType(T, name))) out = out ++ [_][:0]const u8{name};
+    }
+    return out;
+}
+
+// a field's tag as written before its payload: name length, name, signature, payload size
+fn header(comptime name: []const u8, comptime F: type) []const u8 {
+    comptime {
+        var bytes: [1 + name.len + 8 + 4]u8 = undefined;
+        bytes[0] = name.len;
+        @memcpy(bytes[1..][0..name.len], name);
+        std.mem.writeInt(u64, bytes[1 + name.len ..][0..8], sig_of(F), .little);
+        std.mem.writeInt(u32, bytes[1 + name.len + 8 ..][0..4], payload_size(F), .little);
+        const final = bytes;
+        return &final;
+    }
+}
+
+// one instance a message: a log call per field and type made the dump code most of the library
+fn note(comptime what: []const u8, path: []const u8, name: []const u8) void {
+    std.log.info("dump: {s}.{s} " ++ what, .{ path, name });
 }
 
 // the type's shape as text: a changed width, order, enum tag or nested field changes it

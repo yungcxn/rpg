@@ -9,7 +9,8 @@ project:
   ~/.local/share/zig/<version>/, the PATH line in ~/.bashrc with the user's ok, zls to match;
   fix errors a batch at a time against the new std source, leave deprecated aliases, run every
   test (analysis is lazy) and the gates; findings to kb/zig-<version>.txt.
-- dependencies: vulkan, glfw, libc. Nothing else.
+- dependencies: vulkan, glfw, libc; libX11 (glfw's own) linked for the hidden window check
+  (the user 2026-12-18). Nothing else.
 - tool language for agent/tool: zig std only. Exceptions (the user): python for blender
   only (agent/workfiles/blender/); lean 4 core for proofs (proofs/).
 - agent docs are plain .txt: no headings, bold, tables or backticks, 100 cols (textlint

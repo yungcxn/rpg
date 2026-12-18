@@ -9,19 +9,16 @@ const blade_pack = @import("src/game/art/base/blade_pack.zig");
 const name: []const u8 = "rpg";
 
 pub fn build(b: *std.Build) void {
-    // FIXME perf: decision (the user 2026-12-18): the player release's cpu floor is x86_64_v3 (avx2
-    //   + fma, haswell 2013+, zen 1+); today a build without -Dtarget uses this machine's cpu
-    //   (arrow lake), so a release run on another pc can die with an illegal instruction
-    //   fix: when -Ddev=false (the player release) default the target's cpu model to x86_64_v3
-    //   unless -Dcpu is given; dev builds stay native; agent/tool/release.zig checks the release
-    //   binary carries no instruction past v3 (or builds it with the pinned target);
-    //   kb/design/dev.txt
-    //   gain: none in speed (v3 keeps @Vector(8) f32 at full width); a release that runs everywhere
-    //   v3 does
-    const target = b.standardTargetOptions(.{});
+    const libs: Libs = .init(b);
+    // the player release runs on any x86_64_v3 cpu (avx2, fma; kb/design/dev.txt), dev builds
+    // on this one; -Dtarget or -Dcpu overrides both
+    const release_floor: std.Target.Query = .{
+        .cpu_model = .{ .explicit = &std.Target.x86.cpu.x86_64_v3 },
+    };
+    const default_target: std.Target.Query = if (libs.dev) .{} else release_floor;
+    const target = b.standardTargetOptions(.{ .default_target = default_target });
     const optimize = b.standardOptimizeOption(.{});
 
-    const libs: Libs = .init(b);
     const engine = engine_tables(b, libs, target, optimize);
     const pngs = derive(b, libs, engine.host);
     const bakers = bake(b, libs, engine.host, pngs);
@@ -253,6 +250,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
         .{ .name = "palette", .module = libs.palette },
         engine.get("shader/normals.zig"),
         engine.get("shader/layout.zig"),
+        engine.get("draw.zig"),
         .{ .name = "blob", .module = libs.blob },
     };
     const sheet_tool = host_module(b, "tool/sheet.zig", .fast, bake_imports);
@@ -366,6 +364,8 @@ fn engine_tables(
     });
     vk_glfw.linkSystemLibrary("vulkan", .{ .needed = true });
     vk_glfw.linkSystemLibrary("glfw", .{ .needed = true });
+    // the window's map state (Platform.hidden): i3 withdraws a window glfw sees no change in
+    vk_glfw.linkSystemLibrary("X11", .{ .needed = true });
     const game = tools_engine.table(b, files, .{
         .target = target,
         .optimize = optimize,

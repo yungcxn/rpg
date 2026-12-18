@@ -12,6 +12,7 @@ const road = @import("road.zig");
 const field = @import("field.zig");
 const art_ground = @import("../art/ground.zig");
 const engine_cull = @import("engine:cull.zig");
+const engine_draw = @import("engine:draw.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_tile_grid = @import("engine:tile/grid.zig");
@@ -53,6 +54,7 @@ pub fn finish(
         .pickup_pos = undefined,
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
+        .map_hash = undefined,
         .water = undefined,
         .dummy = .{
             engine_tile_grid.tile_pos(builder.dummy_at[0]),
@@ -149,6 +151,8 @@ pub fn finish(
         const pond = builder.over[y][x] == art_ground.water;
         out.cover[y * world_grid.w + x] = builder.solid[y][x] and !builder.low[y][x] and !pond;
     };
+    const map_texels = baked.Overworld.map_texels(&out.cells);
+    out.map_hash = engine_draw.content_hash(world_grid.w, world_grid.h, map_texels);
     const sorted = try gpa.dupe(engine_shader_layout.Sprite, builder.props[0..builder.n_props]);
     engine_cull.sort_by_bottom(sorted);
     out.props = sorted;

@@ -100,14 +100,8 @@ pub fn init(
     const device = base.device;
     const phys = base.phys_device;
     try require_targets(phys);
-    var atlases: std.EnumArray(draw.Atlas, mem.Image) = undefined;
-    var made: usize = 0;
-    errdefer for (atlases.values[0..made]) |img| img.deinit(device);
-    for (&atlases.values, sources.values, atlas_formats.values) |*img, src, format| {
-        img.* = try static_image(device, phys, format, src);
-        made += 1;
-    }
-    try upload(device, phys, queue, command, &atlases.values, &sources.values);
+    const atlases = try make_atlases(device, phys, queue, command, sources);
+    errdefer for (atlases.values) |img| img.deinit(device);
 
     const gbuf = try init_gbuf(device, phys, extent);
     errdefer gbuf.deinit(device);
@@ -206,11 +200,44 @@ pub fn deinit(self: @This()) void {
     for (self.atlases.values) |img| img.deinit(self.device);
 }
 
+// call with the device idle: a hot reload's new art in place of the old, the rest kept
+pub fn reload_atlases(
+    self: *@This(),
+    queue: c.VkQueue,
+    command: Command,
+    sources: *const draw.Atlases,
+) vk_result.Error!void {
+    const atlases = try make_atlases(self.device, self.phys, queue, command, sources);
+    for (self.atlases.values) |img| img.deinit(self.device);
+    self.atlases = atlases;
+    const map = sources.get(.map);
+    self.map_size = .{ map.w, map.h };
+    self.write_set();
+}
+
 // call with the device idle
 pub fn resize_gbuf(self: *@This(), extent: c.VkExtent2D) vk_result.Error!void {
     self.gbuf.deinit(self.device);
     self.gbuf = try init_gbuf(self.device, self.phys, extent);
     self.write_set();
+}
+
+fn make_atlases(
+    device: c.VkDevice,
+    phys: c.VkPhysicalDevice,
+    queue: c.VkQueue,
+    command: Command,
+    sources: *const draw.Atlases,
+) vk_result.Error!std.EnumArray(draw.Atlas, mem.Image) {
+    var atlases: std.EnumArray(draw.Atlas, mem.Image) = undefined;
+    var made: usize = 0;
+    errdefer for (atlases.values[0..made]) |img| img.deinit(device);
+    for (&atlases.values, sources.values, atlas_formats.values) |*img, src, format| {
+        img.* = try static_image(device, phys, format, src);
+        made += 1;
+    }
+    try upload(device, phys, queue, command, &atlases.values, &sources.values);
+    return atlases;
 }
 
 fn static_image(

@@ -7,7 +7,16 @@ pub const Image = struct {
     w: u32,
     h: u32,
     texels: []const u32,
+    // content_hash, made by the bake: dev captures and reloads tell art changes apart by it
+    hash: u64,
 };
+
+pub fn content_hash(w: u32, h: u32, texels: []const u32) u64 {
+    var hasher = std.hash.Wyhash.init(0);
+    hasher.update(std.mem.asBytes(&[2]u32{ w, h }));
+    hasher.update(std.mem.sliceAsBytes(texels));
+    return hasher.final();
+}
 
 // the images the renderer samples, uploaded once; capture hashes them in this order
 pub const Atlas = enum { sheet, material, map, menu };
@@ -116,4 +125,11 @@ test "fit: whole pixel scale, 320 wide at least, taller on narrow screens, bars 
     const tiny = fit(.{ 300, 100 });
     try t.expectEqual([2]f32{ 320, 160 }, tiny.view);
     try t.expectEqual([2]f32{ -10, -30 }, .{ tiny.viewport[0], tiny.viewport[1] });
+}
+
+test "content_hash: other texels or another size is another hash" {
+    const one: [2]u32 = .{ 1, 2 };
+    const other: [2]u32 = .{ 1, 3 };
+    try std.testing.expect(content_hash(2, 1, &one) != content_hash(2, 1, &other));
+    try std.testing.expect(content_hash(2, 1, &one) != content_hash(1, 2, &one));
 }

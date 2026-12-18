@@ -85,10 +85,11 @@
         {
           "id": "perf-dev-time",
           "title": "dev time: dump log helper, assets hash, reload link, reload_art, validation switch",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "dump.zig read_record is 70 % of the release lib: measure the release edit to run time",
-            "also the release cpu floor x86_64_v3 and the hidden window wait (decided 2026-12-18)"
+            "built all 7, gate --gpu green; release edit 93.7 -> 29.3 s, reload 22-73 ms (kb/perf.txt)",
+            "hidden: x11 map state while unfocused, libX11 linked (the user 2026-12-18)",
+            "debug baseline reblessed without validation; gate --gpu --full green"
           ]
         },
         {

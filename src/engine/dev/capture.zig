@@ -99,12 +99,7 @@ pub const Assets = [draw.Atlases.len]u64;
 
 pub fn assets(atlases: *const draw.Atlases) Assets {
     var out: Assets = undefined;
-    for (&out, &atlases.values) |*hash, image| {
-        var hasher = std.hash.Wyhash.init(0);
-        hasher.update(std.mem.asBytes(&[2]u32{ image.w, image.h }));
-        hasher.update(std.mem.sliceAsBytes(image.texels));
-        hash.* = hasher.final();
-    }
+    for (&out, &atlases.values) |*hash, *image| hash.* = image.hash;
     return out;
 }
 
@@ -274,18 +269,4 @@ test "a capture reads back as the frame it was made of, diffs name the changed f
     var writer: std.Io.Writer = .fixed(&buf);
     try diff(&decoded, &decoded_later, &writer);
     try t.expectEqualStrings(" time sprites(2->2, 1 differ, first #1: y)", writer.buffered());
-}
-
-test "each atlas has its own hash: another menu image is another capture" {
-    const a: [1]u32 = .{1};
-    const b: [1]u32 = .{2};
-    const image = draw.Image{ .w = 1, .h = 1, .texels = &a };
-    var atlases: draw.Atlases = .initFill(image);
-    const same = assets(&atlases);
-    atlases.set(.menu, .{ .w = 1, .h = 1, .texels = &b });
-    const changed = assets(&atlases);
-    const map = @backingInt(draw.Atlas.map);
-    const menu = @backingInt(draw.Atlas.menu);
-    try std.testing.expectEqual(same[map], changed[map]);
-    try std.testing.expect(same[menu] != changed[menu]);
 }

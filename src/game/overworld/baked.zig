@@ -55,11 +55,16 @@ pub const Overworld = struct {
     pickup_pos: []const [2]f32,
     pickup_item: []const item.Id,
     heart_piece_pos: []const [2]f32,
+    map_hash: u64,
 
     pub fn map_image(self: *const Overworld) engine_draw.Image {
-        const flat: [*]const u32 = @ptrCast(&self.cells);
-        const texels = flat[0 .. world_grid.w * world_grid.h * 2];
-        return .{ .w = world_grid.w, .h = world_grid.h, .texels = texels };
+        const texels = map_texels(&self.cells);
+        return .{ .w = world_grid.w, .h = world_grid.h, .texels = texels, .hash = self.map_hash };
+    }
+
+    pub fn map_texels(cells: *const [world_grid.w * world_grid.h][2]u32) []const u32 {
+        const flat: [*]const u32 = @ptrCast(cells);
+        return flat[0 .. world_grid.w * world_grid.h * 2];
     }
 
     pub fn coarse(self: *const Overworld, stamp: usize) bool {

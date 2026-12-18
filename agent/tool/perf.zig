@@ -11,8 +11,9 @@ const usage =
     \\  per mode (fast = ReleaseFast, debug; ab fast alone unless --mode) zig build install in
     \\  each tree, 15 s idle, then rounds: round 0 warms up and is thrown away, each round runs
     \\  every test/perf/*.txt scene once in a shuffled order (ab: both trees a scene, in random
-    \\  order) by `setarch -R taskset -c <cores> zig run agent/tool/ctl.zig -- --launch
-    \\  --offscreen --no-build @<scene>`; a scene's numbers are its run's last perf reply line,
+    \\  order) by `env RPG_NO_VALIDATION=1 setarch -R taskset -c <cores> zig run
+    \\  agent/tool/ctl.zig -- --launch --offscreen --no-build @<scene>` (no vulkan validation
+    \\  layer in debug); a scene's numbers are its run's last perf reply line,
     \\  its `expect` lines assert the load it claims (one failing fails the run)
     \\  the line: frames= dropped=, per part min/p50/mean/p99/max ms (player .. gpu_light, cpu),
     \\  then counts and ms alone (audio_xruns= .. unlapped=); any later key parses too
@@ -370,7 +371,8 @@ fn play(
     return kept;
 }
 
-// pinned to p cores, aslr off (kb/perf.txt method); taskset and the personality pass to ./rpg
+// pinned to p cores, aslr off, no validation layer (kb/perf.txt method); env, taskset and the
+// personality pass to ./rpg
 fn scene_argv(
     gpa: std.mem.Allocator,
     cores: []const u8,
@@ -378,9 +380,14 @@ fn scene_argv(
 ) ![]const []const u8 {
     const script = try std.fmt.allocPrint(gpa, "@{s}", .{scene_path});
     return gpa.dupe([]const u8, &.{
-        "setarch",     "-R",         "taskset",            "-c", cores,
-        "zig",         "run",        "agent/tool/ctl.zig", "--", "--launch",
-        "--offscreen", "--no-build", script,
+        "env",         "RPG_NO_VALIDATION=1",
+        "setarch",     "-R",
+        "taskset",     "-c",
+        cores,         "zig",
+        "run",         "agent/tool/ctl.zig",
+        "--",          "--launch",
+        "--offscreen", "--no-build",
+        script,
     });
 }
 
@@ -706,7 +713,8 @@ test "a scene runs pinned through ctl on the tree's own build, the scene path ab
     defer arena.deinit();
     const argv = try scene_argv(arena.allocator(), "2,5", "/repo/test/perf/field_noon.txt");
     const line = try std.mem.join(arena.allocator(), " ", argv);
-    try t.expectEqualStrings("setarch -R taskset -c 2,5 zig run agent/tool/ctl.zig -- --launch " ++
+    try t.expectEqualStrings("env RPG_NO_VALIDATION=1 setarch -R taskset -c 2,5 zig run " ++
+        "agent/tool/ctl.zig -- --launch " ++
         "--offscreen --no-build @/repo/test/perf/field_noon.txt", line);
 }
 

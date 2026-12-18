@@ -6,7 +6,7 @@
 //           above its ground point, plateau tops and cliffs) is the red of elevation.png where
 //           opaque
 // each file: the texel type's blob stamp (u64), u32 width in texels, u32 height in pixels,
-// then the little endian u32 texels row by row
+// the u64 engine draw.content_hash, then the little endian u32 texels row by row
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
 // the sheet comes from tool/derive.zig with the blade pack's rows under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
@@ -14,6 +14,7 @@ const std = @import("std");
 const palette = @import("palette");
 const engine_shader_normals = @import("engine:shader/normals.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_draw = @import("engine:draw.zig");
 const blob = @import("blob");
 
 const png = @import("png");
@@ -62,6 +63,8 @@ pub fn write(io: std.Io, path: []const u8, comptime Texel: type, texels: Texels)
     try writer.interface.writeInt(u64, blob.stamp(Texel), .little);
     try writer.interface.writeInt(u32, texels.w_texels, .little);
     try writer.interface.writeInt(u32, texels.h, .little);
+    const hash = engine_draw.content_hash(texels.w_texels, texels.h, texels.texels);
+    try writer.interface.writeInt(u64, hash, .little);
     try writer.interface.writeAll(std.mem.sliceAsBytes(texels.texels));
     try writer.interface.flush();
 }

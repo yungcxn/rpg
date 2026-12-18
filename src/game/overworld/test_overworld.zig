@@ -7,6 +7,7 @@ const terrain = @import("terrain.zig");
 const bake = @import("bake.zig");
 
 const engine_cull = @import("engine:cull.zig");
+const engine_draw = @import("engine:draw.zig");
 
 const engine_shader_layout = @import("engine:shader/layout.zig");
 
@@ -40,6 +41,8 @@ test "map invariants" {
     const middle = world.cells[32 * world_grid.w + 40][0];
     try t.expect(std.mem.indexOfScalar(u32, &art_ground.way.middle_x, middle) != null);
     try t.expectEqual(art_ground.water, world.cells[13 * world_grid.w + 51][1]);
+    const map = world.map_image();
+    try t.expectEqual(engine_draw.content_hash(map.w, map.h, map.texels), map.hash);
 }
 
 test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {

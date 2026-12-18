@@ -35,6 +35,17 @@ size: [2]u32,
 io: std.Io,
 // the window's framebuffer as of the last poll (a glfw callback, no x11 round trip a frame)
 framebuffer: [2]u32,
+// focus and iconify as of the last poll (glfw callbacks); without focus the map state is read
+// every hidden_check_s (an x11 round trip): i3 withdraws a window on another workspace, which
+// glfw reports nowhere
+focused: bool = true,
+iconified: bool = false,
+unmapped: bool = false,
+checked_at: f64 = 0,
+
+// a hidden window waits this long for events a frame (kb/design/game.txt): no frames nobody sees
+const hidden_frame_s = 1.0 / 60.0;
+const hidden_check_s = 0.25;
 
 pub fn init(options: Options) error{WindowFailed}!Platform {
     const mode = Mode.choose(options.headless, options.offscreen);
@@ -45,6 +56,7 @@ pub fn init(options: Options) error{WindowFailed}!Platform {
         .size = options.size,
         .io = options.io,
         .framebuffer = options.size,
+        .focused = !options.quiet,
     };
     platform.framebuffer = platform.query_framebuffer_size();
     return platform;
@@ -61,8 +73,40 @@ pub fn poll(self: *Platform) bool {
     if (self.window == null) return false;
     // here, not at init: the Platform moved since (returned by value)
     c.glfwSetWindowUserPointer(self.window, self);
-    c.glfwPollEvents();
+    if (self.hidden()) c.glfwWaitEventsTimeout(hidden_frame_s) else c.glfwPollEvents();
     return c.glfwWindowShouldClose(self.window) != 0;
+}
+
+fn hidden(self: *Platform) bool {
+    if (self.iconified) return true;
+    if (self.focused) return false;
+    const now = c.glfwGetTime();
+    if (now - self.checked_at >= hidden_check_s) {
+        self.checked_at = now;
+        self.unmapped = unmapped_x11(self.window.?);
+    }
+    return self.unmapped;
+}
+
+fn unmapped_x11(window: *c.GLFWwindow) bool {
+    if (c.glfwGetPlatform() != c.GLFW_PLATFORM_X11) return false;
+    var attributes: c.XWindowAttributes = undefined;
+    const display = c.glfwGetX11Display();
+    if (c.XGetWindowAttributes(display, c.glfwGetX11Window(window), &attributes) == 0) return false;
+    return attributes.map_state != c.IsViewable;
+}
+
+fn on_focus(window: ?*c.GLFWwindow, focused: c_int) callconv(.c) void {
+    const pointer = c.glfwGetWindowUserPointer(window) orelse return;
+    const self: *Platform = @ptrCast(@alignCast(pointer));
+    self.focused = focused != 0;
+    if (self.focused) self.unmapped = false;
+}
+
+fn on_iconify(window: ?*c.GLFWwindow, iconified: c_int) callconv(.c) void {
+    const pointer = c.glfwGetWindowUserPointer(window) orelse return;
+    const self: *Platform = @ptrCast(@alignCast(pointer));
+    self.iconified = iconified != 0;
 }
 
 pub fn windowless(self: *const Platform) bool {
@@ -192,6 +236,8 @@ fn open_window(options: Options) error{WindowFailed}!*c.GLFWwindow {
     };
     if (options.quiet) place_leftmost(window, w, h);
     _ = c.glfwSetFramebufferSizeCallback(window, on_framebuffer_size);
+    _ = c.glfwSetWindowFocusCallback(window, on_focus);
+    _ = c.glfwSetWindowIconifyCallback(window, on_iconify);
     // glfw scans /dev/input on the first joystick call: at load, not in the first frame
     _ = c.glfwJoystickPresent(c.GLFW_JOYSTICK_1);
     return window;
