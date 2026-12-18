@@ -15,6 +15,10 @@ const ui_dialogue_reaction = @import("../../ui/dialogue/reaction.zig");
 
 const bubble_dy = 4;
 
+// FIXME perf: the princess and her bubble go into the sorted list unculled every frame, after a
+//   sprite_at of the player and a sqrt
+//   fix: return when her spot fails casts_in; her facing from player.pos
+//   gain: tiny, one instance fewer
 pub fn add_princess(
     sorted: *EngineSorted,
     looker: *const EntityOnlooker,

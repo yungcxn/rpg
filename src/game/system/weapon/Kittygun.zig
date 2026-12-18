@@ -114,6 +114,11 @@ pub fn last_round(player: *const Player) ?Fired {
 fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
+    // FIXME perf: cos of a constant per level at run time (a cosf per round); entity/Mobs.zig
+    //   in_blast the same with blast.cone (3 cosf sites in mob_turn.step: body_blows per bang tick,
+    //   blast per mob)
+    //   fix: comptime `pull_cos: [3]f32`; a comptime cone_cos field in kind.Blast set in kind_row
+    //   gain: ~20 ns a call; comptime and runtime cos agreed bit for bit in the trig probe
     const least = @cos(std.math.degreesToRadians(pull_degrees[gain]));
     const prey = aim.nearest_ahead(scene, least, bullet_flight);
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);

@@ -51,6 +51,19 @@ const scatter_px = 2.0;
 n: u8 = 0,
 kind: [mob.max]mob.Kind = @splat(.grazer),
 home: [mob.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
+// FIXME perf: decision (the user 2026-12-18, "the whole game on full pixels, float coords removed,
+//   best for non clipping physics"): sim positions and velocities as i32 fixed point, 8 fraction
+//   bits (1/256 art px, snes style subpixels; range +-8.3M px), here and in Player, Shots, Carry,
+//   pickups and every stored position; collision moves per axis in whole px steps (a fast mover
+//   steps px by px, engine Bresenham, testing the solid grid at each, so nothing tunnels), the
+//   remainder kept as subpixels; boxes and tiles in whole px; distances in integer squares; angles
+//   as u16 turns with a sine table (engine/particle.zig has one); no float in any stored state; the
+//   draw takes pos >> 8 (whole art px)
+//   fix: its own job after the art resolution render (FIXME at shader/layout.zig Sprite), one
+//   entity group at a time with goldens re-blessed per step and the lean models (proofs/) moved to
+//   the same integers; dump layout stamps change
+//   gain: no float drift or tunneling, integer math in every hot loop; render snap already comes
+//   from the art resolution step, so this step is for physics and determinism, not the gpu
 pos: [mob.max]@Vector(2, f32) = @splat(.{ 0, 0 }),
 state: [mob.max]mob.State = @splat(.patrol),
 timer: [mob.max]u16 = @splat(0),
@@ -329,6 +342,12 @@ pub fn beam_line(
         feet_at[0] + dir[0] * beam.length,
         feet_at[1] + dir[1] * beam.length,
     };
+    // FIXME perf: beam_line's ray cast (Sight.cast, 260 instructions plus a ~20 tile walk with an
+    //   fdiv a step) runs 3-5 times a tick plus frame on unchanged state: mob_turn.zig twice a
+    //   tick, view/mob/tripod.zig beam_sprites every frame (twice in burst), lights twice
+    //   fix: compute the end once a tick in mob_turn and store it with the tripod (+8 B dump); the
+    //   view reads it
+    //   gain: ~0.1-0.2 us a frame per beaming tripod
     const clear_part = world_grid.Sight.cast(cover, feet_at, far) orelse 1;
     return .{ feet_at, .{
         feet_at[0] + (far[0] - feet_at[0]) * clear_part,
@@ -344,6 +363,11 @@ pub fn update(
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
 ) ?mob.Event {
+    // FIXME perf: mob_turn already tested asleep; update is not inlined in release (18 KB), so
+    //   middle() and the 2 band holds run twice per awake mob a tick
+    //   fix: delete this check (the only other caller is the view/mob.zig test, where the band
+    //   covers everything)
+    //   gain: ~5-10 ns per awake mob a tick; a deletion
     if (self.asleep(i)) {
         self.rest(i);
         return null;
@@ -516,6 +540,17 @@ pub fn nearest(
     for (0..self.n) |j| {
         if (skip(context, j) or !self.alive(j)) continue;
         const mid = self.middle(j);
+        // FIXME perf: std.math.hypot on f32 runs in f64 with inf and nan checks (hypot.zig: f64 fma
+        //   and sqrt) where engine_vecmath.len and distance exist (one implementation per concern);
+        //   here a nearest search needs no root at all; other sites: Glove.zig nearest (per mob
+        //   before the in_ring test, per frame from view/fight/glove.zig while held), Thunder.zig
+        //   in_cone, Glowy.zig (homing, swing, press), Player.zig last_px (every tick, read only by
+        //   begin()), fx/particle.zig line, view/fight/zap.zig, Status/Poison.zig,
+        //   view/form/vampire.zig, engine/particle.zig
+        //   fix: compares on squared distances (Glove: in_ring first), vecmath.len elsewhere;
+        //   Player keeps `went` and takes its length in begin()
+        //   gain: 23 -> 4.8 ns a 16 mob scan (probe/micro-fight/weapon/bench.zig); per frame while
+        //   the glove is out; goldens may move an ulp where a direction is normalized: check
         const distance = std.math.hypot(mid[0] - from[0], mid[1] - from[1]);
         if (distance > best_distance) continue;
         best_distance = distance;
@@ -700,6 +735,11 @@ pub fn move(
     inline for (0..2) |axis| {
         const before = self.pos[i][axis];
         self.pos[i][axis] += step[axis];
+        // FIXME perf: move scans the solid grid for an axis that does not move: with step[axis] ==
+        //   0 the revert is a no-op; recovering mobs call move(i, aim) every tick with aim {0, 0}
+        //   after landed, stall, pin and reel: two empty scans a tick per such mob
+        //   fix: `if (step[axis] == 0) continue;` first
+        //   gain: ~10-20 ns per zero axis; identical
         if (world_grid.Tiles.first_solid_in(solid, self.base_of(i)) != null) {
             self.pos[i][axis] = before;
         } else if (step[axis] != 0) self.walked[i] = true;
@@ -718,6 +758,11 @@ pub const Lookout = struct {
     const sees_ahead = 40;
     pub const closing = -1_000_000;
 
+    // FIXME perf: a tripod replan (entity/mob/act.zig, every 12 ticks while chasing, several ticks
+    //   in a row when stale) casts sight from ~101-115 cells: 2-4 us release, 35-48 us debug
+    //   fix: pass the best score so far and skip both casts when the non cast terms cannot beat it
+    //   (only when out == null; the pick stays identical); take Lookout by *const
+    //   gain: debug worst frames (probe: casts 101 -> 1 on open ground, debug seek 48 -> 27 us)
     pub fn cell(self: Lookout, tile: [2]i32, steps: u8) ?i32 {
         const at = tile_mid(tile);
         const beam = self.beam;

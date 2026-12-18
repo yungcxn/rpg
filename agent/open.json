@@ -1,5 +1,6 @@
 {
   "topics": [
+    "perf",
     "dev-loop",
     "combat-fix",
     "code-style",
@@ -19,11 +20,113 @@
   ],
   "jobs": [
     {
+      "id": "perf-fixmes",
+      "title": "perf: fix the 154 FIXME perf comments, measured one by one",
+      "topic": "perf",
+      "state": "ready",
+      "at": "2026-12-18 10:08",
+      "after": [],
+      "notes": [
+        "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
+        "order and decisions: agent/handoff.txt, kb/design/game.txt and dev.txt 2026-12-18",
+        "a fix deletes its FIXME; a gain inside the A/A noise is none: keep the simpler code"
+      ],
+      "est": 3200,
+      "begun": "2026-12-17 18:59",
+      "subs": [
+        {
+          "id": "perf-measure",
+          "title": "measuring tools: per frame percentiles, canary, gpu per pass, audio worst block, ab verb",
+          "state": "ready",
+          "notes": [
+            "engine/perf.zig, system/lap.zig, Renderer.zig stamps, Audio.zig counters, tool/perf.zig",
+            "then a baseline of every scene; nothing later can show a gain without it"
+          ]
+        },
+        {
+          "id": "adpcm-history",
+          "title": "adpcm history stores {sample, sample}: fix, rebake sfx, sound goldens",
+          "state": "ready",
+          "notes": [
+            "engine/audio/adpcm.zig step and the encoder: zig result location bug",
+            "a test that fails today; listen, then bless the sound lines"
+          ]
+        },
+        {
+          "id": "perf-sure",
+          "title": "sure and cheap: sort shift, Status mask, spec once, mxcsr, clock, readback, x11 size",
+          "state": "ready",
+          "notes": [
+            "the handoff order step 3; a pattern across all its sites at once",
+            "by value loops, EnumArray .get, isSet and .{} zero fill: kb/perf.txt by value"
+          ]
+        },
+        {
+          "id": "perf-dev-time",
+          "title": "dev time: dump log helper, assets hash, reload link, reload_art, validation switch",
+          "state": "ready",
+          "notes": [
+            "dump.zig read_record is 70 % of the release lib: measure the release edit to run time",
+            "also the release cpu floor x86_64_v3 and the hidden window wait (decided 2026-12-18)"
+          ]
+        },
+        {
+          "id": "perf-micro",
+          "title": "the rest of the micro FIXMEs by gain",
+          "state": "ready",
+          "notes": [
+            "sim, view, engine and audio; debug only ones ranked lower"
+          ]
+        },
+        {
+          "id": "art-res",
+          "title": "art resolution render: scene and light at art size, one stretch shifted by the camera",
+          "state": "ready",
+          "notes": [
+            "shader/layout.zig Sprite FIXME; sprites at whole art px (the user 2026-12-18)",
+            "a review page before re-blessing every golden image"
+          ]
+        },
+        {
+          "id": "shader-remeasure",
+          "title": "re-measure every shader FIXME after art-res, drop those inside the noise",
+          "state": "idea",
+          "notes": [
+            "light_fragment.zig, scene_fragment.zig, gbuf.zig, sprite.zig, anim.zig"
+          ]
+        },
+        {
+          "id": "tick-sprites",
+          "title": "per tick sprite list: tick only sprites once a tick, frames add the moving parts",
+          "state": "idea",
+          "notes": [
+            "view/scene.zig sprites FIXME (decided 2026-12-18), on the art resolution base"
+          ]
+        },
+        {
+          "id": "fixed-point",
+          "title": "sim positions as i32 fixed point (1/256 px), collision stepped per whole px",
+          "state": "idea",
+          "notes": [
+            "entity/Mobs.zig pos FIXME; its own job, an entity group at a time, lean models too"
+          ]
+        },
+        {
+          "id": "hot-calls-tool",
+          "title": "a zig tool: hot memcpy, libm, divides of the release lib; the gate fails new ones",
+          "state": "idea",
+          "notes": [
+            "port agent/drafts/hot_calls.py (objdump -l over the release librpg.so)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "ready",
-      "at": "2026-12-17 19:40",
+      "state": "review",
+      "at": "2026-12-18 09:36",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -62,11 +165,13 @@
         {
           "id": "ebur-tree",
           "title": "tree twig ebur_rule and _art: words, menu model, spots, menu.png; level tests",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "blade_gain reads the twigs: level tests wait here (fan 5/7, volley 7/9,",
-            "reach a tile a level, L3 light arrow slows); twig look on a page (Kittygun's: yarn)"
-          ]
+            "built: ebur nodes, words, lean table, 108 enhancers, level tests (test-quick green)",
+            "page: a ivory bow, b bow of light, c arrow (weak); EBUR_LOOK, render.sh in scratch",
+            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full"
+          ],
+          "page": "2026-12-18-ebur-twig"
         },
         {
           "id": "ebur-art",
@@ -83,6 +188,36 @@
           "state": "idea",
           "notes": [
             "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perf-frames",
+      "title": "perf: the flat tick cost, window frames missing vsync",
+      "topic": "perf",
+      "state": "idea",
+      "at": "2026-12-06 15:10",
+      "after": [],
+      "notes": [],
+      "est": 105,
+      "subs": [
+        {
+          "id": "perf-tick-flat",
+          "title": "perf: a tick costs 0.06 ms in debug and fast alike",
+          "state": "idea",
+          "notes": [
+            "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
+            "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
+          ]
+        },
+        {
+          "id": "perf-window-frames",
+          "title": "perf: window frames miss vsync under machine load",
+          "state": "idea",
+          "notes": [
+            "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
+            "measure a window alone (no build running) to see the load share"
           ]
         }
       ]
@@ -1199,36 +1334,6 @@
             "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
             "2026-12-06 with the cyborg form; over 20 s: find a reduction",
             "cyborg arms (12-09) slowed a step ~2x (lane: spear 1.8 to 3.3 s); profile; prints itself"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "perf-frames",
-      "title": "perf: the flat tick cost, window frames missing vsync",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-06 15:10",
-      "after": [],
-      "notes": [],
-      "est": 105,
-      "subs": [
-        {
-          "id": "perf-tick-flat",
-          "title": "perf: a tick costs 0.06 ms in debug and fast alike",
-          "state": "idea",
-          "notes": [
-            "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
-            "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
-          ]
-        },
-        {
-          "id": "perf-window-frames",
-          "title": "perf: window frames miss vsync under machine load",
-          "state": "idea",
-          "notes": [
-            "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
-            "measure a window alone (no build running) to see the load share"
           ]
         }
       ]

@@ -99,6 +99,14 @@ pub fn along(self: *const Rewind, fraction: f32) @Vector(2, f32) {
 }
 
 // the trail from where the rewind began to the point `fraction` of its length, corners kept
+// FIXME perf: every along(), head() and upto() calls length() (up to 59 sqrt) then walks again with
+//   a sqrt per segment; line() runs every frame of the 24 tick trace: ~270 sqrt a frame; along()
+//   builds a 496 B Line to read its last point and at fraction >= 1 copies the whole path; and
+//   view/fight/rewind.zig add fills ~3.6 KB of undefined locals every frame with no rewind (debug)
+//   fix: a [60]f32 prefix sum of segment lengths built in begin(), the segment found by compare (no
+//   sqrt); along(f >= 1) returns home(), along() returns the lerped point; view add returns first
+//   when rewind.age == null
+//   gain: ~0.3-0.5 us release, ~5 us debug a trace frame; check the rewind goldens
 fn upto(self: *const Rewind, fraction: f32, out: *Line) []const @Vector(2, f32) {
     const points = self.path[0..self.len];
     out[0] = points[0];

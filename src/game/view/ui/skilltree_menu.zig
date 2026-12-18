@@ -66,6 +66,11 @@ fn branch_of(node: skilltree_node.Id) u8 {
     return @intCast(@backingInt(skilltree_node.info(node).branch));
 }
 
+// FIXME perf: walks all 63 nodes every frame; buds calls status() twice a visible bud and status
+//   calls can_buy twice
+//   fix: a comptime EnumSet per branch, then owned.intersectWith(set).count(); one `const state =
+//   status(...)` per bud
+//   gain: release under 0.5 us, debug ~10 us; simpler code
 fn owned_in(skilltree: *const Skilltree, branch: skilltree_node.Branch) [2]u32 {
     var have: u32 = 0;
     var all: u32 = 0;
@@ -328,6 +333,11 @@ fn board(
     const held = ui_text.lang.tree_menu.enhancers;
     const have = std.fmt.bufPrint(&have_buf, held, .{skilltree.enhancers}) catch unreachable;
     const have_x = text_x + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
+    // FIXME perf: extent(have) is computed twice for one value (here and below); small ints
+    //   formatted every frame with std.fmt (binder.zig pockets "{d}" 4 a frame, binder band count
+    //   0..3, this file twice)
+    //   fix: reuse the extent; comptime string tables like binder.zig pages_line
+    //   gain: ~50 ns release, ~1.5 us debug a menu frame
     const have_left = have_x + @as(f32, @floatFromInt(ui_text.layout.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, name_y, .{});
     const held_x = text_x + @as(f32, @floatFromInt(plank.w)) - 2;

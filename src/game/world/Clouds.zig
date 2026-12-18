@@ -218,6 +218,13 @@ pub fn step(self: *Clouds, now: Now) void {
     if (now.tick % engine_shader_wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
     const beat = now.tick / engine_shader_wind.wind_ticks;
+    // FIXME perf: on every wind beat a 24 KB memset (next), a 24 KB copy of this by value loop
+    //   operand (asm checked) and `self.cells = next` another 24 KB, in a 48 KB stack frame;
+    //   measured 1.54 us a beat release, 4.8 debug with an empty grid
+    //   fix: `for (&self.cells, 0..) |*cell, tile|` drops one copy; skipping all zero chunks with a
+    //   @Vector(16, u32) @reduce(.Or) gives 0.87 -> 0.51 us release but is slower in debug: only
+    //   with an A/B
+    //   gain: ~0.5-1 us every 6th tick
     for (self.cells, 0..) |cell, tile| {
         if (cell == 0) continue;
         const tx = tile % grid.w;
@@ -247,6 +254,13 @@ fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
     var stay = parts.stay;
     var north = parts.north;
     var south = parts.south;
+    // FIXME perf: std ArrayBitSet.isSet takes self by value: the 768 B Bodies set is copied for
+    //   every occupied cell on every wind beat (release step_tick: mov edx,0x300; call memcpy
+    //   inside the loop; debug spill copies 2 x 768 B a cell, the only caller of the debug isSet
+    //   copy); the Clouds.zig loop FIXME above covers only the 24 KB copies
+    //   fix: `now.bodies.masks[tile >> 6] >> @as(u6, @truncate(tile)) & 1 != 0` (std's maskIndex is
+    //   private), or Bodies as a list of up to 17 tiles
+    //   gain: 5.4 -> 0.75 ns a test (probe/micro-core): ~1 us a beat at 200 cells, ~3 us at 600
     if (now.bodies.isSet(tile)) {
         const round = half(parts.west, @intCast(tile));
         north += round;

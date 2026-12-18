@@ -21,6 +21,11 @@ pub fn Sight(comptime G: type) type {
         // the ray walks the tiles it touches in integers (amanatides and woo): points in half px
         // are odd, so none lies on a tile border and the walk is exact and symmetric; a ray
         // through a tile corner is blocked by either side tile (no sight between two trunks)
+        // FIXME perf: `at = share(...)` (2 cvtsi2ss and a divss) is computed on every step of the
+        //   march though only the returns read it (5 divss in the loop asm); callers Mobs.update,
+        //   plan and mob_turn per mob
+        //   fix: compute share() only where it returns; same result
+        //   gain: ~5-10 cycles a step
         pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
             const from = half(a);
             const to = half(b);

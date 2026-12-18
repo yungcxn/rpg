@@ -101,6 +101,25 @@ pub const Block = packed struct(u32) {
     top: u8,
 };
 
+// FIXME perf: decision (the user 2026-12-18: render at the original art resolution and stretch all
+//   at the end; the whole game on full pixels, the camera may keep its offset): today the scene and
+//   light passes run per screen pixel and repeat one answer 9x (720p), 36x (1440p), 64x (scale 8):
+//   every light_at (normals sin/cos, cloud_open 8 hashes, sun_open 9-19 taps, every light and its
+//   12 step march, ramp, warm) and the whole scene surface lookup
+//   fix: the scene pass draws into a gbuf of view art size plus a 1 px margin (view_w + 1, view_h +
+//   1), world sprites at floor(s.x) - floor(cam) (scene_vertex.zig: whole art px; the screen ui
+//   sprites already are), the light pass runs per art px into an art size target (R8_UINT palette
+//   index, palette lock makes every px one of 16), then one new stretch pass: a fullscreen triangle
+//   into the swap image, texelFetch of the art target at floor((frag - viewport) / scale +
+//   fract(cam)), the palette push constants expand the index, the bars keep their clear;
+//   light_fragment shadowed() marches art px (the screen conversions at its sx, sy go); fogged()
+//   takes p instead of fc; the gbuf back bits seam code (gbuf.zig center_of, world_at) has no job
+//   left and goes; Probe and same_frame read the stretched image as now; first: the per pass gpu
+//   stamps (Renderer.zig FIXME) and a before number; a review page (LEFT today, RIGHT art
+//   resolution, moving sprites at 1x and 8x) before re-blessing every golden image
+//   gain: scene and light fragments /9 to /64; the gbuf drops to ~60-230 KB and stays in l2, so the
+//   shadow march's fetches stop costing; most light_fragment FIXMEs shrink with it: re-measure each
+//   after this lands and drop those inside the noise
 // x, y in art pixels, fractional positions are drawn between art pixels
 pub const Sprite = extern struct {
     x: f32,
@@ -109,6 +128,15 @@ pub const Sprite = extern struct {
     size: u32,
 };
 
+// FIXME perf: the sprites are a 64 KB dynamic ubo: exactly nvidia's maxUniformBufferRange (65536),
+//   the vulkan minimum is 16 KB and nothing checks it, so a smaller device fails at bind; every
+//   vertex reads items[instance_index - 1], ~6 addresses a warp: divergent constant reads (nvidia,
+//   arm); a storage buffer is blocked: zig's spirv backend gives addrspace(.storage_buffer)
+//   structs no Block decoration (kb/zig-spirv.txt)
+//   fix: now only the check: Base.zig fails init with a clear error when maxUniformBufferRange is
+//   below @sizeOf(Sprites); if a device needs more, a uniform texel buffer (rgba32ui, fetched
+//   like the images in fetch.zig) lifts the cap
+//   gain: below noise at today's counts (uploads copy only the live count, ~0.6 us); portability
 pub const Sprites = extern struct {
     items: [max_sprites]Sprite,
 };
@@ -200,6 +228,10 @@ pub const Remaps = extern struct {
     warm: Remap,
     tints: [tints_max]Remap,
 
+    // FIXME perf: Remaps (144 B) is rebuilt every frame (Renderer.zig) from the constant warm map
+    //   and tints fixed at init, then written into the ubo
+    //   fix: build it at init and at a tint change and write it into both flight slots once
+    //   gain: ~0.4 us a debug frame (probe/micro-engine/remaps.zig), 9 ns release
     pub fn of(warm: *const [16]u4, tints: *const [tints_max][16]u4) Remaps {
         var r: Remaps = .{ .warm = .of(warm), .tints = undefined };
         for (&r.tints, tints) |*t, to| t.* = .of(&to);

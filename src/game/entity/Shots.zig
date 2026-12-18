@@ -397,6 +397,10 @@ pub fn spawn(
 }
 
 /// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on
+// FIXME perf: specs.get copies the 80 B Spec (debug 37-39 ns against 4.3 with getPtrConst; release
+//   folds it); also at the other specs.get in this file and system/fight/shot.zig
+//   fix: getPtrConst, the helpers take *const Spec as Mobs.row does
+//   gain: debug only, up to ~7 us with 32 shots
 pub fn fly(self: *Shots) void {
     var i: usize = 0;
     while (i < self.n) {

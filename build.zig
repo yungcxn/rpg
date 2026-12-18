@@ -9,6 +9,15 @@ const blade_pack = @import("src/game/art/base/blade_pack.zig");
 const name: []const u8 = "rpg";
 
 pub fn build(b: *std.Build) void {
+    // FIXME perf: decision (the user 2026-12-18): the player release's cpu floor is x86_64_v3 (avx2
+    //   + fma, haswell 2013+, zen 1+); today a build without -Dtarget uses this machine's cpu
+    //   (arrow lake), so a release run on another pc can die with an illegal instruction
+    //   fix: when -Ddev=false (the player release) default the target's cpu model to x86_64_v3
+    //   unless -Dcpu is given; dev builds stay native; agent/tool/release.zig checks the release
+    //   binary carries no instruction past v3 (or builds it with the pinned target);
+    //   kb/design/dev.txt
+    //   gain: none in speed (v3 keeps @Vector(8) f32 at full width); a release that runs everywhere
+    //   v3 does
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 

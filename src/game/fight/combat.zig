@@ -291,6 +291,12 @@ pub const Niche = struct {
     extends: ?Move = null,
 };
 
+// FIXME perf: 92 B with the per tick fields (windup, active, recover, chain_from, cancel_from,
+//   cancel_hit) at bytes 64-77 behind the f32s and the 40 B Niche (zero for most moves): every read
+//   touches 2 lines at a 92 B table stride; five ?Move take 2 B each
+//   fix: the u16 timings and small enums first, Niche last; a sentinel Move for the optionals (-5
+//   B); every Spec copy (Player.spec FIXME) shrinks with it
+//   gain: guess, not measurable alone; golden safe
 pub const Spec = struct {
     windup: u16,
     active: u16,

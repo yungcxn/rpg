@@ -21,6 +21,11 @@ const snap_dust = 8;
 pub fn after_update(scene: Scene) void {
     const worn = scene.worn;
     const player = scene.player;
+    // FIXME perf: built every tick but read only through `worn.stood orelse first`; `moment` below
+    //   is also built every tick and read only on a roll
+    //   fix: `worn.stood orelse player_look.drawn(...)`, and build moment only when
+    //   player.events.rolled
+    //   gain: tens of ns release, ~1 us debug
     const first = player_look.drawn(player, player_look.sprite_at(player, 0));
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
     const pose = worn.stood orelse first;
@@ -41,6 +46,12 @@ pub fn after_update(scene: Scene) void {
         scene.sounds.insert(.home_freeze);
     }
     worn.health_was = scene.vitals.health;
+    // FIXME perf: built every tick (3 strip(), frame() with 2 divisions, drawn()) but read only on
+    //   the tick a roll starts; the FIXME above covers `first` and `moment`
+    //   fix: take it in roll_out when press or buffered is .roll, or from the per tick Shown
+    //   (player/look.zig sprite_at FIXME); systems between after_update and the next update may
+    //   move the body: check the Slow Soul and Homesick goldens
+    //   gain: 50-100 ns a tick release, 1-2 us debug
     worn.stood = player_look.drawn(player, player_look.sprite(player));
 }
 

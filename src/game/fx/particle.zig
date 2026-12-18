@@ -79,10 +79,19 @@ fn pose(age: u8, vary: u8) Pose {
 pub const Pool = engine_particle.Pool(particle_kind.Id, particle_kind.specs, max);
 
 // on whole art px, its key the ground y
+// FIXME perf: `age * steps.len / life` below: a runtime integer divide per particle per frame (asm:
+//   div rcx with a 32 bit bypass), also at the two other `/ pool.life[i]` sites in this file
+//   fix: a comptime u32 reciprocal table over life (u8): (n * recip[life]) >> 20, exact for n <
+//   4096 (assert the bound, test every life and age); or a step index advanced in the tick
+//   gain: 0.3-0.5 us a frame at 160 particles
 pub fn sprite(pool: *const Pool, i: usize) engine_shader_layout.Sprite {
     const spec = particle_kind.specs.get(pool.kind[i]);
     const age: f32 = @floatFromInt(pool.age[i]);
     const phase: f32 = @floatFromInt(pool.vary[i]);
+    // FIXME perf: a sinf per swaying particle per frame, up to 160; engine/particle.zig has a 256
+    //   step sine table
+    //   fix: use that table (the phase rounds slightly: particle goldens may move)
+    //   gain: under 0.5 us typical, ~2 us with a full pool
     const wobble = if (spec.sway > 0) @sin(age * sway_rate + phase) * spec.sway else 0;
     const ground_xy = pool.ground(i);
     const x = @floor(ground_xy[0] + wobble);

@@ -211,6 +211,10 @@ fn layers(phase: entity_mob_tripod.Phase) []const Layer {
     };
 }
 
+// FIXME perf: 2-3 runtime divides per beam chunk (up to ~12 a run), and the swing picks above
+//   divide by one of 2 constants (`tick / swing % 3`, `tick % swing`)
+//   fix: shift once per run, a running chunk_index % period counter, branches to comptime divisors
+//   gain: ~0.05-0.1 us per tripod in view
 fn lit(phase: entity_mob_tripod.Phase, count: u8, tick: u32, chunk_index: u32) bool {
     if (phase != .sight) return true;
     const third = entity_mob_tripod.beam.focus / 3;

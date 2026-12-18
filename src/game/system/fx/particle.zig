@@ -371,6 +371,11 @@ pub fn spawn_status_parts(
         const body = mobs.body_of(i);
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);
+            // FIXME perf: two hardware divides per held status per mob per tick, and body_of(i)
+            //   above is computed for every living mob before any status test
+            //   fix: inline for over status_parts and a switch on stacks 1..7, so every divisor is
+            //   comptime; take body_of after the first stack > 0
+            //   gain: ~0.1-0.2 us a tick in fights with statuses
             if (stacks == 0 or (tick + i * rule.phase) % (rule.every / stacks) != 0) continue;
             const across = parts.range(rule.inset, body[2] - rule.inset);
             const at = @Vector(2, f32){ body[0] + across, body[1] + body[3] };

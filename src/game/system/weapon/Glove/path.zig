@@ -181,6 +181,11 @@ fn heading(a: Spot, b: Spot) u8 {
     const dy = (b[1] - b[2]) - (a[1] - a[2]);
     if (dx == 0 and dy == 0) return 0;
     const deg = std.math.radiansToDegrees(std.math.atan2(-dx, -dy));
+    // FIXME perf: an f32 @mod is an fmodf call (4 sites here); flight() below builds 3 arcs (3
+    //   sinf) and uses the current one plus one neighbour; per frame during every glove flight
+    //   fix: `if (deg < 0) deg + 360 else deg` (atan2's range is [-180, 180]); build only the arc
+    //   used
+    //   gain: 20-40 ns a frame in flight; identical values
     const step: i32 = @intFromFloat(@round(@mod(deg, 360) / 22.5));
     return @intCast(@mod(step, 16));
 }

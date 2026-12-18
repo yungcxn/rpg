@@ -34,6 +34,15 @@ const modes = [_]Mode{
 pub const Limit = struct { factor: f32, floor_ms: f32 };
 
 // the cpu sum is the steadiest number, a single part jitters more, the gpu clock most
+// FIXME perf: the check is a smoke alarm, not a regression detector: fast field_noon cpu fails only
+//   past 0.159 x 1.3 + 0.05 = 0.257 ms (+61 %), a part only past 1.6x + 0.03 ms (mobs 0.014 ->
+//   0.052, 3.7x), gpu past 2x + 0.1 ms (2.8x); a doubled scene build or mob update passes green,
+//   and an absolute baseline from another day (clock, heat, load) can trip it with no code change
+//   fix: keep these limits as the 2x smoke alarm and say so in the usage text; regressions are
+//   decided by the ab verb (measure below); normalize by a canary part (system/lap.zig Part):
+//   compare ms / canary and print "machine drifted, rerun" instead of FAIL when the canary moved
+//   past ~10 %; compare p99 as well once parse_pairs keeps it
+//   gain: no false FAIL on a loaded or cold day; real regressions decided by an interval
 const limits = [_]struct { name: []const u8, limit: Limit }{
     .{ .name = "cpu", .limit = .{ .factor = 1.3, .floor_ms = 0.05 } },
     .{ .name = "gpu", .limit = .{ .factor = 2.0, .floor_ms = 0.1 } },
@@ -53,6 +62,9 @@ pub fn parse_pairs(gpa: std.mem.Allocator, text: []const u8) ![]Metric {
         const equals_at = std.mem.indexOfScalar(u8, pair, '=') orelse return error.NotAPair;
         const name = pair[0..equals_at];
         if (is_skipped(name)) continue;
+        // FIXME perf: the max after the slash is dropped: nothing ever compares a tail (rules.txt:
+        //   worst frame and p99 beside the median); keep min/p50/p99/max once the game prints them
+        //   (engine/perf.zig Laps), and let `regressed` compare p99 with its own wider limit
         const slash = std.mem.indexOfScalar(u8, pair, '/') orelse pair.len;
         const ms = try std.fmt.parseFloat(f32, pair[equals_at + 1 .. slash]);
         try out.append(gpa, .{ .name = name, .ms = ms });
@@ -136,6 +148,13 @@ pub fn parse_baseline_line(gpa: std.mem.Allocator, line: []const u8) !?BaseLine 
     return .{ .mode = mode, .scene = scene, .metrics = try parse_pairs(gpa, words.rest()) };
 }
 
+// FIXME perf: the scenes assert nothing about the load they claim (16 mobs, 32 shots, 160
+//   particles), and none covers the newest load: ebur's arrows and volley (shots pool), a fight
+//   with many mobs and particles at once, rain, and silence after a loud sound (the echo tail into
+//   denormals)
+//   fix: print mobs_live, shots and particles in ctl's state line (dev/Control.zig state_line) and
+//   add `expect` lines before `perf` in each scene; add combat_full, ebur_volley and sound_tail
+//   scenes (plain loads, never stress: kb/perf.txt)
 fn scenes(io: std.Io, gpa: std.mem.Allocator) ![]const []const u8 {
     var dir = try std.Io.Dir.cwd().openDir(io, scene_dir, .{ .iterate = true });
     defer dir.close(io);
@@ -206,6 +225,19 @@ fn options(args: []const [:0]const u8) !Options {
 const Measured = struct { mode: []const u8, scene: []const u8, metrics: []Metric };
 
 // builds each mode, runs each scene o.runs times on that binary, prints and returns the medians
+// FIXME perf: runs are back to back per scene in a fixed order, the first scene (cyborg_dash) right
+//   after the 20 s release build (kb/perf.txt: a run drifts +-25 % from the build's heat), so heat
+//   and drift land on the same scene every time; 3 runs and a median give no interval (Georges
+//   2007); there is no way to compare two trees at all (agent/scratch/ab.sh is broken: it calls
+//   agent/tools/perf.zig, a fixed start-then-now order, 3 rounds, `: > $log` on each start)
+//   fix: build first, idle 15 s, then 10-15 rounds over the scenes shuffled per round (std.Random),
+//   round 0 thrown away; and a verb `perf ab <dirA> <dirB> [--rounds 15] [--scene x]`: build both
+//   trees (each run cds into its tree, ctl.zig runs ./rpg), every round runs both in random order,
+//   then per part the B/A ratio of each round's p50 and a bootstrap 95 % interval (2000 resamples
+//   over rounds); `perf ab X X` with the tree built twice into two dirs is the A/A floor (two
+//   binaries: layout noise, Mytkowicz 2009); delete ab.sh after
+//   gain: a +9 % change (ab.log cyborg_dash scene 0.042 -> 0.046, 3/3 rounds) becomes decidable,
+//   where the absolute check needs +60 %; ~14 min a mode for 4 scenes x 2 trees x 15 rounds
 fn measure(io: std.Io, gpa: std.mem.Allocator, config: Options, out: *std.Io.Writer) ![]Measured {
     var fresh: std.ArrayList(Measured) = .empty;
     const names = try scenes(io, gpa);
@@ -243,6 +275,13 @@ fn scene_run(
 ) ![]Metric {
     const cmd = try std.fmt.allocPrint(
         gpa,
+        // FIXME perf: nothing pins the run: the main and mix threads migrate onto e cores (8-19,
+        //   3.2 GHz vs 3.9-4.0 on p cores 0-7) and aslr shifts layout per run (kb/perf.txt method:
+        //   taskset, setarch -R)
+        //   fix: prefix the command with `setarch -R taskset -c 2,5` (two p cores: on one core the
+        //   mix thread would preempt the sim and inflate parts); check the cores still are p cores
+        //   on this machine (lscpu --extended) before hard coding them, or read them from an option
+        //   gain: removes the e core outliers and per run layout drift; confirm with an A/A run
         "zig run agent/tool/ctl.zig -- --launch --offscreen --no-build @{s}/{s}.txt",
         .{ scene_dir, scene },
     );

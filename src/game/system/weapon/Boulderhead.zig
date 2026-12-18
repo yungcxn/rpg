@@ -200,6 +200,10 @@ pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     const crack = &(self.crack orelse return);
     defer {
         const spent = crack.run >= fight_weapon_boulderhead.crack_px and crack.rise_ticks == 0;
+        // FIXME perf: copies the 44 B payload onto itself every crack tick (the same for the 40 B
+        //   Roll in roll_on's defer; debug lists run_crack's copies)
+        //   fix: `if (spent) self.crack = null;`, the same for roll
+        //   gain: debug one copy a tick; simpler
         self.crack = if (spent) null else crack.*;
     }
     if (crack.run >= fight_weapon_boulderhead.crack_px) {
@@ -331,6 +335,13 @@ fn raise(
 }
 
 fn age_spikes(self: *Boulderhead, scene: Scene) void {
+    // FIXME perf: fixed pools walked every tick with nothing live: here (24 spikes), Thunder.zig
+    //   echoes and strikes (8 + 4), Zaps.zig (8 arcs), Hedgecutter.zig walls (4, 2-3 walks a tick),
+    //   Glove.zig claps (16 bytes); ~70 slot tests an idle tick, and the view walks them again
+    //   every frame
+    //   fix: a `live` bit set per pool (set in take, cleared at expiry) so an empty pool returns at
+    //   once; Glove.claps becomes a Mobs.Set
+    //   gain: 20-40 ns a tick, the same a frame; guess
     for (&self.spikes.items) |*spike| {
         if (!spike.up()) continue;
         spike.age += 1;

@@ -700,14 +700,17 @@ def blade():
     node("blade_root", "blade", pts, 46)
     twigs = [("hedgecutter", 74, 1), ("bridgebreaker", 106, -1), ("glowy", 138, 1),
              ("reach", 170, -1), ("shears", 204, 1), ("boulderhead", 236, -1), ("chain", 270, 1),
-             ("fallow", 316, 1), ("moon", 352, -1), ("dreck", 172, 1), ("kittygun", 40, 1)]
+             ("fallow", 316, 1), ("moon", 352, -1), ("dreck", 172, 1), ("kittygun", 40, 1),
+             ("ebur", 378, -1)]
     for i, (cls, s0, up) in enumerate(twigs):
         base, t = at_s(pts, s0)
         bx, by = base[0] + GROUND[0], GROUND[1] - base[2]
-        spread = {"moon": 40, "dreck": 62, "kittygun": 45}.get(cls, 50 + 10 * hash1(i, 9))
+        spread = {"moon": 40, "dreck": 62, "kittygun": 45, "ebur": 15}.get(
+            cls, 50 + 10 * hash1(i, 9))
         ang = math.atan2(t[2], t[0]) - up * math.radians(spread)
         dx, dy = math.cos(ang), -math.sin(ang)
-        L = 92 if cls == "kittygun" else 72 if up > 0 else 66 if cls == "moon" else 56
+        L = {"kittygun": 92, "ebur": 74}.get(
+            cls, 72 if up > 0 else 66 if cls == "moon" else 56)
         px, py = -dy, dx
         bend = 7 * (1 if hash1(i, 4) > 0.5 else -1)
 
@@ -743,7 +746,7 @@ def blade():
             main = tube(name, [P(tt, 0, -24) for tt in (0, 0.33, 0.66, 1.0)], 4.6, 2.4, "bark",
                         seed=74)
         else:
-            r1 = {"moon": 2.6, "dreck": 1.6, "kittygun": 0.9}.get(cls, 3.0)
+            r1 = {"moon": 2.6, "dreck": 1.6, "kittygun": 0.9, "ebur": 1.6}.get(cls, 3.0)
             main = tube(name, [P(tt) for tt in (0, 0.33, 0.66, 1.0)], r0, r1, "bark", seed=75 + i)
         Lm = length(main)
         if cls == "moon":
@@ -754,6 +757,8 @@ def blade():
             dreck_twig(name, main, Lm)
         elif cls == "kittygun":
             kittygun_twig(name, main, Lm)
+        elif cls == "ebur":
+            ebur_twig(name, main, Lm)
         if cls == "hedgecutter":
             for k in range(10):
                 p, tt = at_s(main, 8 + k * 6.4)
@@ -809,15 +814,17 @@ def blade():
             for k, (dz, rr) in enumerate(((-6, 3.75), (-1.4, 4.35))):
                 rod(f"{name}_hoop{k}", add(top, (0, -0.3, dz - 0.5)), add(top, (0, -0.3, dz + 0.5)),
                     rr, "iron")
-        rule_at = {"moon": 0.56, "fallow": 0.4, "dreck": 0.4, "kittygun": 0.55}.get(cls, 0.47)
+        rule_at = {"moon": 0.56, "fallow": 0.4, "dreck": 0.4, "kittygun": 0.55, "ebur": 0.42}.get(
+            cls, 0.47)
         # the node ids are the weapon's tag (fight/combat.zig Weapon), the twig keeps its seeds
         nid = {"chain": "wellchain"}.get(cls, cls)
         node(f"{nid}_rule", "blade", main, Lm * rule_at, prev="blade_root")
         tipx, tipy = bx + dx * (L + 8), by + dy * (L + 8)
         mat = "leaf" if up > 0 else "leaf_deep"
-        if cls not in ("moon", "dreck", "kittygun"):
+        if cls not in ("moon", "dreck", "kittygun", "ebur"):
             mass(f"{name}_leaves", tipx, tipy, 18, -10, mat, 700 + i, start=main[-1], clumps=3)
         sprays = {"shears": (), "fallow": (), "dreck": (), "kittygun": ((0.6, 1),),
+                  "ebur": ((0.5, 1),),
                   "moon": ((0.3, 1), (0.64, -1)),
                   "chain": ((0.88, -up),)}.get(
             cls, ((0.64, up), (0.84, -up)))
@@ -971,6 +978,41 @@ def kittygun_twig(name, main, Lm):
     low = add(ball, (1.0, 0, -4.0))
     tube(f"{name}_end", [low, add(low, (1.2, -0.4, -1.6)), add(low, (0.5, -0.4, -3.0)),
                          add(low, (1.6, -0.4, -4.0))], 0.5, 0.45, "paint_red", bark=0, seed=115)
+
+
+# Ebur's twig (round 2 options, EBUR_LOOK a b c), hung under the twig in the open sky left of the
+# moon's crescent: a the cream ivory bow hung upright by a cord off its top tip, b the bow of
+# light hung the same way, c an arrow shot up through the twig, head out on top, fletching below
+def ebur_twig(name, main, Lm):
+    look = os.environ.get("EBUR_LOOK", "a")
+    hang = 0.7
+    q, tt = at_s(main, Lm * hang)
+    r = 6.5 - 4.9 * hang
+    peg = add(q, (0, -0.4, -r + 0.4))
+    if look in ("a", "b"):
+        limb, grip, string = ("ivory", "ivory_grip", "bow_string") if look == "a" else (
+            "light_warm", "light_warm", "light_warm")
+        top = add(peg, (0.6, -0.6, -4.5))
+        half, belly = 11.0, 6.5
+        bow = [add(top, (belly * math.cos(math.pi / 2 * u) - 1.2 * u ** 4, 0,
+                         -half * (u + 1))) for u in [k / 6 - 1 for k in range(13)]]
+        tube(f"{name}_limb0", bow[:7], 0.8, 1.3, limb, bark=0, seed=120)
+        tube(f"{name}_limb1", bow[6:], 1.3, 0.8, limb, bark=0, seed=121)
+        mid = bow[6]
+        rod(f"{name}_grip", add(mid, (0, 0, -2.0)), add(mid, (0, 0, 2.0)), 1.7, grip)
+        rod(f"{name}_string", add(bow[0], (0, -0.4, 0)), add(bow[-1], (0, -0.4, 0)), 0.4, string)
+        rod(f"{name}_cord", add(peg, (0, -0.6, 0)), bow[0], 0.4, "bow_string")
+    else:
+        way = norm((0.4, -0.1, -0.92))
+        head = add(q, mul(way, -r - 1.5))
+        nock = add(head, mul(way, 24.0))
+        rod(f"{name}_shaft", head, nock, 0.6, "arrow_shaft")
+        cone(f"{name}_head", head, add(head, mul(way, -3.0)), 1.5, "arrow_head")
+        side = norm(cross(way, (0, 1, 0)))
+        for k, sg in enumerate((1, -1)):
+            c = add(add(nock, mul(way, -3.0)), mul(side, 1.3 * sg))
+            PARTS.append((f"{name}_vane{k}", "root", "sphere", (1.3, 0.4, 3.6), c, euler_to(way),
+                          "arrow_fletch", None))
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):

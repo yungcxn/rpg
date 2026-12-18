@@ -52,6 +52,8 @@ pub const Id = enum(u8) {
     dreck_art,
     kittygun_rule,
     kittygun_art,
+    ebur_rule,
+    ebur_art,
     body_root,
     body_a1,
     body_a2,

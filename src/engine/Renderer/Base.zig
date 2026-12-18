@@ -8,6 +8,13 @@ const QueueFamilyIds = @import("engine:Renderer/QueueFamilyIds.zig");
 const SwapChain = @import("engine:Renderer/SwapChain.zig");
 const Platform = @import("engine:Platform.zig");
 
+// FIXME perf: the user 2026-12-18: validation only in a zig debug build that is also a dev build
+//   (-Ddev); off in a -Ddev=false debug build and for ctl perf timing runs (kb/perf.txt: validation
+//   off when timing; debug submit is 5x release against 2.7x elsewhere: the layer's interception)
+//   fix: builtin.mode == .debug and build_options.dev, and a timing switch (RPG_NO_VALIDATION read
+//   like RPG_OFFSCREEN in main.zig, passed into Renderer init) that agent/tool/perf.zig sets for
+//   its debug runs; record the decision in kb/design/dev.txt
+//   gain: debug perf numbers measure the game, not the layer; re-bless test/perf/baseline.txt
 const enable_validation_layers: bool = builtin.mode == .debug;
 const Name = [*c]const u8;
 const macos = builtin.os.tag == .macos;

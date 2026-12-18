@@ -159,6 +159,15 @@ pub const FrameUbo = struct {
             phys,
             @as(u64, slot_bytes) * frames,
             c.VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+            // FIXME perf: find_type takes the first fit for host visible | coherent: type 3, system
+            //   ram write combined, so the sprite and light ubos sit in system memory and every
+            //   vertex of the shadow and scene passes reads instance data over pcie; type 5 (device
+            //   local, host visible, coherent: the bar) exists; a 16 KB write 0.4 us on type 5
+            //   against 0.7 us on type 3 (probe/renderer/memtype.c)
+            //   fix: prefer DEVICE_LOCAL | HOST_VISIBLE | HOST_COHERENT for FrameUbo, fall back to
+            //   these flags
+            //   gain: ~0.3 us cpu a frame; the gpu side shows in the per pass stamps (Renderer.zig
+            //   FIXME)
             c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         );
         errdefer buf.deinit(device);

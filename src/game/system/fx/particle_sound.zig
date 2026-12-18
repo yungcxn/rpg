@@ -56,6 +56,10 @@ pub fn hear(scene: Scene, touches: []const fx_particle.Pool.Touch) void {
     for (std.enums.values(Group)) |group| {
         const touched = count.get(group);
         const group_sound = heard.get(group);
+        // FIXME perf: all 4 groups are hashed before the touched == 0 test, then `%
+        //   group_sound.odds` divides by a runtime value
+        //   fix: test touched first; inline for over the groups so odds is comptime
+        //   gain: 5-15 ns a tick
         const roll = EngineRng.hash(scene.tick, salt + @as(u32, @backingInt(group)));
         if (touched == 0 or roll % group_sound.odds >= touched) continue;
         const offset = nearest.get(group);

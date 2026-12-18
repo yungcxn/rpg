@@ -98,6 +98,21 @@ pub fn acts(self: *Status, carrier: Carrier) bool {
     return self.slow.acts(@backingInt(carrier), self.pace(carrier));
 }
 
+// FIXME perf: every lookup scans all 170 entries (17 carriers x 10 kinds, 16 B each) and mostly
+//   misses, and `for (self.entries, 0..) |entry, k|` copies the whole 2720 B array first (by value
+//   loop operand: `call memcpy` in release fast, kb/perf.txt by value); ~200 finds a tick
+//   (spawn_status_parts 6 rules x 13 mobs, burn then stacks, drain, zap, Annoy, hamstrung, acts,
+//   huff, clear per sleeping mob) plus 100-200 a frame from view/fight/status.zig and
+//   view/scene.zig tinted(); measured 208 finds: release 7.1 us by value, 6.6 by pointer, 0.2 with
+//   a direct test; debug 45, 31, 1 us fix (golden safe): `held: [carrier_count]std.EnumSet(Kind)`:
+//   add inserts the kind, tick and spend remove it at 0 stacks, clear empties it; find returns null
+//   at once when the bit is off, else walks `&self.entries`; add's free slot search walks by
+//   pointer too; entries keep insertion order, so tick's Drop order holds (dump grows 34 B); the
+//   simpler direct index entries[carrier * kinds + kind] deletes find and the free search but makes
+//   Drop order carrier major (Glove.dropped, use.dropped): a golden change, only with the user's
+//   yes
+//   gain: ~11-18 us a frame release (8-13 % of the frame), 55-85 us debug; ctl perf mobs,
+//   particles, scene
 fn find(self: *const Status, carrier: Carrier, kind: fight_status.Kind) ?usize {
     for (self.entries, 0..) |entry, k| {
         const held = entry.stacks > 0 and entry.carrier == carrier and entry.kind == kind;

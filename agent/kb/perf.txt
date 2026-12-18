@@ -1,9 +1,136 @@
-perf: knowledge, measurements (rtx 3070 ti, nvidia 550.163; gpu_ms = ctl probe timestamps)
+perf: knowledge, the method, levers and measurements (rtx 3070 ti, nvidia 550.163, core ultra 7
+265kf with p and e cores; gpu_ms = ctl probe timestamps). The rules: rules.txt performance. The
+levers were researched 2026-12-18 (papers, vendor guides, talks; keys in sources at the end) and
+judged for this game; only what changes a decision here is kept.
 
 how: ctl perf <frames> (system/lap.zig, engine/perf.zig) per part, the F3 view the same;
 test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen pace, vsync,
 fence) is not cost. No stress run (a heavy one crashed the user's system): plain scenes only;
-they keep the gpu at low clocks, so small gpu_ms gains are unmeasurable without the user's OK.
+they keep the gpu at low clocks.
+
+method (what a number must survive before it counts):
+- noise here: the cpu sum of 3 run medians moves +-15 % between invocations, single parts up to
+  40 % (they are 10-100 us); one run drifts +-25 % (clock, heat of the build before it). A
+  window shared with builds (load 4-9) misses vsync (27 ms frames) while cpu stays 0.4 ms.
+- A/B: trees only interleaved, the round order random (Bulej 2020: 2-80x more accurate than
+  one after the other); agent/scratch/ab.sh ran start and now x 3 rounds x 2 modes, ~20 min.
+  Two trees are two binaries and layout alone moves timings (Mytkowicz 2009: link order 2-8 %
+  median, environment size up to 33 %): an A/A run (one tree built twice) is the noise floor.
+- statistics: 3 medians give no usable interval (Georges 2007): 10-20 short rounds and a
+  bootstrap interval of the ratio, repeated at the level that varies most (runs and builds, not
+  frames; Kalibera 2013, 2020); min or p10 beside the median for fixed cost parts (Chen 2016).
+- quiet metrics: perf stat instructions per part barely move with clock and heat (a 2 % change
+  shows where microseconds swing 25 %); a canary part of fixed work in every run flags a machine
+  that drifted (Daly 2020: one fixed percent threshold gave up to 99 % false alarms).
+- tails: max and p99 per part and per audio block beside the median (Tene 2015): the player
+  feels the worst frame. Repeating one replay trains the branch predictor (Lemire 2019:
+  mispredicts 48 % down to 2 %): vary the seed between repeats.
+- gpu: a timestamp per pass, not per frame; small gpu gains need locked clocks (nvidia-smi -lgc,
+  the user's sudo, NVIDIA's advice; on geforce it may only cap: watch nvidia-smi -q -d CLOCK in
+  the run). Validation layers off when timing.
+- the cpu: taskset to one p core (an e core is slower), setarch -R; governor and turbo are the
+  user's. A 0.14 ms frame never ramps the clock: time with the governor the player has.
+- read what the compiler made of a loop meant to be fast: zig build-obj -O ReleaseFast
+  -femit-asm=<file> -fno-emit-bin <file>.zig (a probe beside, never the game's build).
+
+levers, cpu:
+- layout by access (Drepper 2007; Algorithmica): a line is 64 B, l1 ~4 cycles, ram ~240. Struct
+  of arrays when loops read few fields, a struct when they read all (up to 16x fewer lines);
+  hot and cold split; the smallest int; u16 indices over 8 B pointers. Equal power of two arrays
+  walked together can thrash one cache set (stride 256 vs 257: 10x): pad one when a profile
+  shows conflict misses. The hot data (16 mobs, 160 particles, 4096 sprites, ~150 KB) sits in
+  l2 today; layout decides once counts grow.
+- branches: a mispredict costs ~15-20 cycles (Fog); branchless select wins only under ~75 %
+  prediction (Algorithmica: 14 -> 7 cycles a element); first split or sort data by the
+  condition (a list per state over a switch per entity) so branches predict.
+- simd: zig 0.16 and 0.17 switch off llvm's loop vectorizer (0.16 notes, llvm issue 186922,
+  fixed in 0.18). Measured 2026-12-18 (-O ReleaseFast, native): a plain i32 sum and an f32 scale
+  add stay scalar, 8x unrolled; the @Vector(8) form gives ymm ops. So every loop meant to be
+  simd is @Vector, and an old "scalar A runs as scalar B" says nothing about simd. Wide simd used
+  rarely can drop the clock on some cpus (Downs 2020): steady use or 128 bit. The debug build's
+  own backend makes @Vector slower (2026-12-18, a mixer variant 143 -> 292 us a block): where
+  the release gain is small, prefer the scalar fix.
+- denormals: floats under 1.2e-38 take a microcode assist (Wittmann 2015: 130-250x a op).
+  Measured here: a decaying one pole in that range 42-50x slower, full speed with mxcsr ftz|daz
+  (0x9fc0). mxcsr is per thread; @setFloatMode does not set it and std never does.
+- math: divisors comptime known (llvm turns them into a multiply, Granlund 1994), masks for
+  rings, no libm per entity; @setFloatMode(.optimized) only for render math (goldens).
+- memory: after load nothing allocates (an allocator call is unbounded) and nothing faults: a
+  page's first touch is a fault, so arenas are touched at load (Drepper 7.5, mmap(2)); no log,
+  stat or other syscall per frame.
+- by value: since 0.16 a by value parameter is a real value (zig issue 5973); llvm still passes
+  only the read fields when it sees the callee (checked 2026-12-18), debug copies whole. *const
+  past ~16 B only where a profile shows a memcpy (Scene by value: nothing in fast, below).
+  But a by value loop operand copies (2026-12-18, probe -O ReleaseFast): for (s.entries) |e| over
+  a 2720 B array field is a memcpy every call, for (&s.entries) |*e| none; and EnumArray.get and
+  bit_set isSet take self by value (class.spec copied 3128 B a call): getPtrConst(k).*, or the
+  mask word. var t: T = .{} with an array field defaulting to undefined still memsets the whole
+  struct (Touches 962 B a tick); undefined plus a len store does not.
+- clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
+  2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
+  _start; use std.posix.system.clock_gettime (libc, vdso).
+- hot loops keep state in locals and store once after (TigerStyle): a store through self each
+  iteration may alias the loop's reads.
+- threads: data two threads write sits on separate lines (Rigtorp: a spsc ring 5.5M -> 112M
+  items/s with padded, cached indices).
+
+levers, zig:
+- modes: debug costs ~2.7x cpu over fast (measured below); safe vs fast not measured here.
+  inline fn and inline for are no hints: each call or element is analyzed and emitted again
+  (langref): code size and compile time.
+- target: zig build without -Dtarget builds for this cpu (avx2); a build leaving this machine
+  pins -Dcpu=x86_64_v3 (or v2), or it dies with an illegal instruction.
+- -fincremental still lists miscompilations (0.16 notes): gate and perf builds never come from
+  an incremental compile.
+
+levers, gpu (the style is the lever: an art pixel is scale x scale identical screen pixels, 9 at
+1280x720, 36 at 2560x1440, 64 at scale 8; 16 colors; 4 bit indices):
+- per art pixel work: the scene and light pass run per screen pixel and repeat one answer 9-64
+  times. What blocks art resolution targets is sprites and the camera at fractional art
+  positions (shader/layout.zig), a look the user owns. Options: everything at art resolution,
+  one nearest upscale shifted by the camera's leftover fraction over a 1 px margin (sprites then
+  step whole art px; the common pixel game setup, community sources only); or keep sub pixel
+  sprites and light each unique (art pixel, surface) once (Liktor 2012 shading reuse; the keys
+  compacted onto lanes, a masked lane saves nothing). Unity's 2d lights default to half size.
+- formats: every byte per pixel is written and read again (AMD, Intel guides). The gbuf texel
+  is 64 bits for 35 used; a visibility buffer (an R16 surface id, Burns 2013) is 4x less; at
+  art resolution an R8 palette index per art px, expanded at the upscale.
+- blending reads the target and turns off overdraw removal, worst for layered 2d sprites (Arm
+  guide 7.9); alpha is only 0 or 1 here: discard, no blend.
+- the light shadow march reads 8 B screen gbuf texels scale px apart; an art resolution R8
+  height map drawn like the sun shadow map keeps it in cache (the sun map's own win, below).
+- lights: tiled culling (Olsson 2011, Harada 2012) as a cpu built mask per 16x16 art px tile;
+  clustered shading adds nothing top down; vrs blocks (1, 2, 4) miss scales 3, 5, 6, 7.
+- shader: fp16 runs as fp32 on Ampere, double rate on Intel Xe (vendor guides): igpu only; a
+  table beats a per pixel loop over palette words (the ramp walk).
+- api: per instance reads of a UBO are divergent constant reads and cap at 64 KB (16 KB
+  guaranteed); a storage buffer has neither (NVIDIA, Arm). In place already: one submit, one
+  instanced draw, dynamic rendering, sync2, texelFetch, a fullscreen triangle.
+- present: mailbox and immediate render every frame the gpu can and drop most (Khronos): power,
+  heat, and cpu taken from builds beside (laptop tests 55 W capped vs 95 W, not peer reviewed);
+  fifo without cpu pacing queues frames, so latency (NVIDIA forum); low latency at low power is a
+  cap with the wait before the input poll (the Reflex idea), or fifo_latest_ready (an ext). The
+  decision stands: uncapped (kb/design/game.txt 2026-12-06).
+
+levers, frame, audio, game:
+- fixed tick: accumulator, interpolation, a capped catch up (Fiedler 2004): engine/pace.zig.
+- audio thread: no lock, allocation, log or unbounded work per block (Bencina 2011); the worst
+  block counts, xruns and drops in atomics; SCHED_FIFO with an RLIMIT_RTTIME budget where the
+  system allows (rtkit), else silently normal: the user builds while playing.
+- small counts: at 16 mobs brute force pairs beat any spatial structure (Nystrom); a grid pays
+  at hundreds; no small n ecs benchmark exists. Pools: a dense live prefix, swap remove in a
+  fixed order (goldens), a stated full pool rule. More mobs: tick far ones by (tick + id) mod a
+  prime period (Marshall 2000).
+- y sort: insertion from last frame's order is n + inversions (Fabian); the scene build is
+  0.085 ms, no sort change can show (decided-against).
+
+not worth it here (researched 2026-12-18; do not research again): threads or jobs for the sim (a
+futex wake and answer of a thread idle 1 ms measured 100-180 us median, 300 us p99 here
+2026-12-18: more than the 0.14 ms frame; Amdahl), an ecs, lto (glfw and vulkan are shared
+libraries, zig is one llvm module), pgo and bolt (server scale code, Panchenko 2019), huge pages,
+software prefetch, compressed blobs, async compute, secondary command buffers, a depth prepass, vrs,
+checkerboard or temporal reuse (they break the palette lock), gpu particles (a pool of 160),
+MultiArrayList for mobs (comptime.txt).
 
 frame (2026-12-06, offscreen 1280x720, debug: until 2026-12-12 perf's fast mode ran debug too,
 as each ctl launch rebuilt ./rpg; ctl --no-build since): field noon with mobs: tick parts
@@ -11,10 +138,6 @@ as each ctl launch rebuilt ./rpg; ctl --no-build since): field noon with mobs: t
 top). ReleaseFast (2026-12-12): field noon cpu 0.14-0.15 ms (scene 0.055, submit 0.056, audio
 0.031), the dash 0.13-0.30, the tree menu 0.08; debug costs about 2.7x on cpu. The game is
 under 1 % of a 60 hz frame on cpu in release, 2.5 % in debug, 1-2 % on gpu.
-- noise: the cpu sum of 3 run medians moves +-15 % between invocations, single parts up to 40 %
-  (they are 10-100 us): perf.zig limits sit above that, a smaller regression is not seen.
-- a window shared with builds (load 4-9) misses vsync (27 ms frames) while cpu stays 0.4 ms:
-  the machine, not the game.
 - offscreen and window draw identical frames at equal size and cost the same (0.148 ms).
 
 gpu (2026-11-28 stress at 2560x1440, 8 layers of overdraw, 32 lights, palette lock): forward
@@ -22,13 +145,11 @@ gpu (2026-11-28 stress at 2560x1440, 8 layers of overdraw, 32 lights, palette lo
 Cost scales with overdraw; the 16 color snap per pixel is the visible extra of lock mode; zig
 debug shaders cost nothing. A 16x32 sprite ~0.85 us at 1280x720 (a full particle pool of 160
 under 0.1 ms).
-- sun: the shadow map 0.08-0.10 ms against the 64 step march 0.30-0.37; soft shadows (9 taps, 9
-  more in penumbras) 0.11-0.48 ms by the plateaus. Cheaper if needed: the light pass per art
-  pixel (a 4x4 screen block shares one).
+- sun: the shadow map 0.08-0.10 ms against the old 64 step march 0.30-0.37; soft shadows (9
+  taps, 9 more in penumbras) 0.11-0.48 ms by the plateaus.
 - light pass at 2560x1440 (2026-12-12, offscreen, night at the lantern, stress 0 32): 0.47 ms
-  plain, 1.0-1.1 with 32 lights, 0.87 with shadows off: the per light march is ~0.55 ms at
-  worst, 6 % of a 60 hz frame at low clocks; a per art pixel march or tiled light culling
-  waits until a scene shows it (night_lights.txt at the lantern, stress 0 32, probes).
+  plain, 1.0-1.1 with 32 lights, 0.87 with shadows off: the per light march (12 steps) is
+  ~0.55 ms at worst, 6 % of a 60 hz frame at low clocks.
 - light pass on luma and rg16 gbuf and shadow map (2026-12-03): light_fx 0.12-0.14 -> 0.09-0.11.
 - gbuf seams: a plain 4+4 bit offset lit an art pixel row as its neighbour (12-16 lone px in 4
   of 14 frames at scale 6 and 8); back bits (the scene pass computes the light pass's cell and
@@ -42,8 +163,9 @@ under 0.1 ms).
 audio (2026-12-06, ReleaseFast mixer bench, the 16 longest sounds): sfx 2.5 MB pcm -> 0.7 MB
 adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal. A voice costs
 ~1.6 us a tick more than pcm (16 voices 26 -> 52 us: under 0.3 % of a core): kept. An integer
-bus (q15 low pass, i16 echo ring, int limiter) ran the same as float: dropped. The bake tries
-only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).
+bus (q15 low pass, i16 echo ring, int limiter) ran the same as float: dropped (both scalar, see
+simd; the float bus's echo and low pass tails decay into denormals: see denormals). The bake
+tries only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).
 
 state dump (2026-12-12, engine/dump.zig, ctl dump and restore, headless, Game View Control):
 ReleaseFast 48 KB, dump 60 us and restore 60 us warm (160 us the first time); debug 52 KB
@@ -83,10 +205,6 @@ gate (2026-12-07): one debug test walking the bag's right row through every orde
 a release safe build (14 s); an unfiltered optimized sim test build crashes llvm (SEGV). Time a
 binary's tests one by one: agent/drafts/time_tests.py <binary> <cwd>. golden.txt runs a paused
 step's ticks at once when windowless (dev/Control.zig due_ticks): 28 s -> 1.4 s.
-A/B (2026-12-12): one perf run drifts +-25% between runs (clock, heat of the build before it);
-compare trees only interleaved, rounds alternating per mode (agent/scratch/ab.sh did start and
-now x 3 rounds x 2 modes, about 20 min). The old perf tool's fast lines measured a debug
-build (ctl rebuilt debug; fixed 2026-12-12 with ctl --no-build).
 
 stored pointers (2026-12-15, agent/tool/pointers.zig; perf show before: fast cpu 0.076-0.156,
 debug 0.38-0.90 ms): 88 one, 152 slice, 15 fn, 1 many pointer fields in src, none in the dumped
@@ -99,3 +217,37 @@ index: Scene by value costs debug world +0.007 ms only, release fast nothing (de
 Wide ints (--wide): counts and mob handles as usize (Mobs.n of 16, Shots.n of 32, Blow.mob,
 Annoy.Aim.mob, Carry held and Shot.obj): narrowed for the rule (u8, u16); perf show after: fast
 cpu 0.078-0.163, debug 0.37-0.91 ms, inside the noise.
+
+sources (2026-12-18; vendor guides by name above are their current web versions):
+- Drepper 2007, What every programmer should know about memory:
+  people.freebsd.org/~lstewart/articles/cpumemory.pdf
+- Algorithmica: Slotin, Algorithms for Modern Hardware, en.algorithmica.org/hpc/
+- Fog: Agner Fog, optimization manuals (c++, microarchitecture), agner.org/optimize/
+- Mytkowicz 2009, Producing wrong data without doing anything obviously wrong, ASPLOS
+- Georges 2007, Statistically rigorous java performance evaluation, OOPSLA
+- Kalibera 2013, Rigorous benchmarking in reasonable time, ISMM; 2020, effect size intervals,
+  arxiv.org/abs/2007.10899
+- Chen 2016, Robust benchmarking in noisy environments, arxiv.org/abs/1608.04295
+- Bulej 2020, Duet benchmarking, ICPE, arxiv.org/abs/2001.05811
+- Daly 2020, change point detection for performance regressions, ICPE, arxiv.org/abs/2003.00584
+- Lemire 2019, processors learn to predict branches, lemire.me/blog/2019/10/16/
+- Tene 2015, How not to measure latency, QCon SF
+- Wittmann 2015, costs of floating point operations: denormals, arxiv.org/abs/1506.03997
+- Downs 2020, avx-512 frequency transitions, travisdowns.github.io/blog/2020/01/17/avxfreq1.html
+- Granlund 1994, Division by invariant integers using multiplication, PLDI
+- zig 0.16.0 release notes (vectorizer, incremental), ziglang.org/download/0.16.0/
+  release-notes.html; zig issue 5973 (hidden pass by reference removed)
+- TigerStyle: github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+- Rigtorp 2021, Optimizing a ring buffer for throughput, rigtorp.se/ringbuffer/
+- Bencina 2011, Real-time audio programming 101, rossbencina.com
+- Burns 2013, The visibility buffer, JCGT 2(2), jcgt.org/published/0002/02/04/
+- Liktor 2012, Decoupled deferred shading for hardware rasterization (shading reuse)
+- Olsson 2011, Tiled shading, JGT; Harada 2012, Forward+, Eurographics short papers
+- Arm GPU best practices developer guide (rev 3.4, 2025); AMD gpuopen RDNA performance guide;
+  NVIDIA Vulkan dos and donts; Intel Xe-LP optimization guide
+- Khronos Vulkan-Samples, swapchain_images; VK_EXT_present_mode_fifo_latest_ready proposal
+- Fiedler 2004, Fix your timestep, gafferongames.com
+- Nystrom, Game programming patterns (pools, spatial partition), gameprogrammingpatterns.com
+- Fabian, Data-oriented design (sorting), dataorienteddesign.com/dodbook/
+- Marshall 2000, More AI in less processor time: egocentric AI, Game Developer
+- Panchenko 2019, BOLT, CGO, arxiv.org/abs/1807.06735

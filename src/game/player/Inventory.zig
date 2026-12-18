@@ -66,6 +66,12 @@ fn shown(grid_things: []const ?Thing, thing: Thing) bool {
 
 /// the kept things at their grid places: where the bag set each down, the others in the first
 /// free places, items first
+// FIXME perf: loop 2 calls shown(), which scans all 40 entries with std.meta.eql (up to ~1120
+//   compares), and kept() runs twice per thing (a catalog get each, 364 B in debug); separate from
+//   how often grid() is called (view/ui/bag.zig FIXME)
+//   fix: kept once per thing into a StaticBitSet; a `placed` bit set from loop 1 replaces shown()
+//   (delete shown)
+//   gain: most of grid()'s 0.25 us release, 3.4 us debug; same output and order
 pub fn grid(self: *const Inventory) [grid_n]?Thing {
     var out: [grid_n]?Thing = @splat(null);
     for (things) |thing| {

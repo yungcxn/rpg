@@ -59,6 +59,16 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
     const bag_state = &game.windows.bag;
     const cursor = &game.ui.cursor;
     const skilltree = &game.skilltree;
+    // FIXME perf: each of the 46 places calls inventory.grid() 2-3 times (thing_at, kept_at
+    //   (player/Inventory.zig), food_index (ui/Bag.zig) inside thing_at and again below, one more
+    //   further down): 80-120 grid() builds a frame while the bag is open, each walking all things
+    //   twice and returning a 40 entry array by value; measured on a copy (probe/view/ui):
+    //   23.8-25.1 us release (~17 % of the frame), 291-293 us debug; one grid() and a running food
+    //   count: 0.25 and 3.4 us, checksums equal
+    //   fix: one ui/Bag.zig function lays out all places from a single grid() as [places] of
+    //   {thing, food index}, the food index a running count of free grid places; bag.zig calls it
+    //   once before this loop; the sim's event time callers (press, opened) may stay
+    //   gain: ~24 us release a bag frame; add a bag open perf scene
     for (0..UiBag.places) |i| {
         const place: u8 = @intCast(i);
         const row = UiBag.row_of(place);
@@ -120,6 +130,12 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
         const line_y = inner_y + UiBag.grid_y + 2;
         n += lettering.text_at(out[n..], line.name, line_x, line_y, gild);
         n += lettering.text_at(out[n..], line.about, line_x, line_y + window.bag_about_dy, .{});
+        // FIXME perf: small repeats: about_rows std.mem.count of "\n" on a comptime string every
+        //   bag frame (store the row count in window.Line); window.zig and plate.zig call shape()
+        //   twice; view/player/carry.zig computes frame() twice; art/base/digits.zig shape returns
+        //   the 184 B Shape by value 2-3 times per digit (debug ~1 us a frame: return *const);
+        //   window.zig and control.zig take View (20 B) by value for pad_glyphs
+        //   gain: each tiny; together ~1-2 us debug a menu frame
         const rows: f32 = @floatFromInt(about_rows(line.about));
         const where = where_of(shown_place);
         const where_y = line_y + window.bag_about_dy + rows * art_font.line;

@@ -87,6 +87,16 @@ const List = struct {
     out: []engine_shader_layout.Light,
     n: usize = 0,
 
+    // FIXME perf: by day world_lighting.by_night gives color 0, yet lantern, lamps, windows, the
+    //   fire circle, glowy, flares, sunflowers and form eyes still enter the list; the renderer
+    //   packs them and the light shader runs falloff, normal and the 12 fetch march for every pixel
+    //   in the radius to add 0 (no luma test there); mob.eye_light and tripod.lights already skip
+    //   color 0
+    //   fix: `if (light.color == 0) return;` first here; daytime golden captures change (the light
+    //   list is in the capture, pixels do not): re-bless the captures only; the test asserting 4
+    //   lights at hour 8 moves to a night hour
+    //   gain: guess 0.02-0.05 ms of the 0.15 ms gpu by day near lamps, windows and sunflowers; the
+    //   light pass stamp at field noon
     fn add(list: *List, light: engine_shader_layout.Light) void {
         if (list.n == list.out.len) return;
         list.out[list.n] = light;
@@ -94,6 +104,14 @@ const List = struct {
     }
 };
 
+// FIXME perf: world_lighting.by_night(color, game.hour()) (121 instructions, not inlined, 16 call
+//   sites) runs once per light and recomputes hour() (a u32 mod and divide) and the whole sun each
+//   time, with a fmodf call in daylight.at (hour_of already returns [0, 24), so the @mod does
+//   nothing)
+//   fix: `const sun = world_lighting.sun(game.hour())` once here and
+//   engine_daylight.by_night(color, sun) per light; daylight.at and sun_shadow assert hour < 24
+//   instead of the @mod
+//   gain: 20-40 lights x ~160 instructions: 0.3-0.6 us a night frame
 pub fn lights(
     out: []engine_shader_layout.Light,
     game: *const Game,
@@ -255,6 +273,10 @@ pub fn lights(
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;
+    // FIXME perf: night.fireflies runs twice a night frame (here for lights, view/scene.zig for
+    //   sprites): 48 sinf a frame
+    //   fix: compute once in Session.draw and pass it to both
+    //   gain: 0.3-0.5 us at night
     for (night.fireflies(game.hour(), game.tick, look, &flies)) |fly| {
         lit.add(.{
             .x = fly[0] + night.firefly_glow_dy,
@@ -265,6 +287,9 @@ pub fn lights(
         });
     }
 
+    // FIXME perf: a third full walk of the 1037 props every frame to find the 12 sunflowers (0.12
+    //   us release, 1.4 debug)
+    //   fix: bake a sunflowers list like trees (overworld/bake.zig)
     for (overworld.baked.props) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
         if (!sunflower or !engine_cull.visible(prop, cam, view)) continue;

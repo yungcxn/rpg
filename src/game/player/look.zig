@@ -133,6 +133,18 @@ pub fn sprite(player: *const Player) engine_shader_layout.Sprite {
     return sprite_at(player, 1);
 }
 
+// FIXME perf: the player's look is worked out again at every call: sprite_at runs strip() directly
+//   and again inside frame(), drawn() a third time; in attack mode each strip() calls Player.spec()
+//   2-4 times (attack_body, pose, shown_dir, rounds), frame() adds 4 runtime u32 divisions; callers
+//   a frame: view/camera.zig, view/world/light.zig, view/player.zig (x2), look.zig blade, and
+//   kittygun, carry, onlooker, lantern, form/vampire; a tick: Game.zig step_player (x2),
+//   system/card/worn.zig (x2), sound.footfalls (release asm: view.scene.sprites has 19 Player.spec
+//   and 12 Player.fighter calls)
+//   fix: one `Shown` (strip, frame, dir, *const Pose, motion) built from a single spec() value: the
+//   view builds it once a frame into Seen (beside blade_look, view/fight.zig) and the tick once
+//   after Player.update; sprite_at, drawn, blade_block and smeared take it
+//   gain: an attack frame ~30-60 spec() calls: ~3-6 us release before the class.zig fix, 0.5-1 us
+//   after; idle 10-20 strip() and 20-40 divisions (~0.1 us); debug ~10x
 pub fn sprite_at(player: *const Player, alpha: f32) engine_shader_layout.Sprite {
     const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
     const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;

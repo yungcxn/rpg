@@ -41,6 +41,12 @@ pub fn open(io: std.Io, path: []const u8, serial: u32) Error!Reload {
     const copy = std.fmt.bufPrint(&name_buf, copies ++ "/rpg_{d}_{d}.so", .{ pid, serial }) catch
         return error.NoLibrary;
     cwd.createDirPath(io, copies) catch return error.NoLibrary;
+    // FIXME perf: the debug librpg.so is 231 MB now: the copy takes 38-39 ms (3 runs), ~20 % of a
+    //   swap
+    //   fix: check first whether zig build install replaces ./librpg.so by an atomic rename (stat
+    //   -c %i librpg.so before and after an install); if it does, a hard link (linkat) to the
+    //   loaded inode is stable and costs microseconds; else keep the copy
+    //   gain: ~38 ms a debug reload, if the inode check holds
     cwd.copyFile(path, cwd, copy, io, .{}) catch return error.NoLibrary;
     defer cwd.deleteFile(io, copy) catch {};
     var lib = std.DynLib.open(copy) catch |err| {

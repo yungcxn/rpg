@@ -174,6 +174,20 @@ fn read_record(
         const index = inline for (names, 0..) |field_name, i| {
             if (std.mem.eql(u8, name, field_name)) break @as(usize, i);
         } else {
+            // FIXME perf: the three std.log.info calls in read_record get their own log.scoped.info
+            //   and Writer.print instance per comptime field and llvm inlines each:
+            //   dump.read_record and write_record are 662973 of 947298 instructions of the release
+            //   lib (70 %, measured 2026-12-18); 1068 of the 1183 __tls_get_addr sites come from
+            //   these log calls (Io cancel protection); the debug lib holds 1077 log.scoped.info
+            //   and 1270 Writer.print instances; write_record also takes whole records by value (up
+            //   to 43872 B copied per dump)
+            //   fix: one runtime helper `fn note(comptime what: []const u8, path: []const u8, name:
+            //   []const u8) void` with the three messages (3 instances in all;
+            //   probe/micro-binary/logprobe: 1947 -> 23 instructions for 4 fields); write_record
+            //   takes `*const T`
+            //   gain: ~550k fewer instructions in the lib: measure the release fast edit to run
+            //   time (kb/perf.txt ~21 s an edit, llvm) and `size librpg.so`; a smaller debug
+            //   library also shortens the reload copy (Reload.zig FIXME); no frame changes
             std.log.info("dump: {s}.{s} gone, dropped", .{ path, name });
             report.gone += 1;
             continue;

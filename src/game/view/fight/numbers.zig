@@ -56,6 +56,13 @@ pub fn add(
     tick: u32,
 ) void {
     var status_row: [256]u8 = @splat(0);
+    // FIXME perf: a by value loop operand: copies 576 B every frame (asm: mov edx,0x240; call
+    //   memcpy), and the pops loop below another 576 B; view/fight/boulderhead.zig copies its 384 B
+    //   spikes every frame even with no spike; fx Numbers.step walks 24 chains and 24 pops twice a
+    //   tick
+    //   fix: `for (&numbers.chains) |*chain|`, `for (&numbers.pops, 0..) |*pop, slot|`, `for
+    //   (&boulder.spikes.items) |*spike|`; one walk in Numbers.step
+    //   gain: ~1.5 KB a frame, ~55 ns; ~30-50 ns a tick
     for (numbers.chains) |chain| {
         if (chain.mob == FxNumbers.no_mob) continue;
         var row: u8 = 0;

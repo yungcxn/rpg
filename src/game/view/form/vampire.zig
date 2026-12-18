@@ -224,6 +224,11 @@ pub fn add(
     feet_key: f32,
 ) void {
     if (game.player.form != .vampire) return;
+    // FIXME perf: each vampire frame scans sheet rows 24-34 x 32 columns for the eyes, and at night
+    //   with red eyes walks 361 ring px with a @sqrt each; all of it depends only on the cell, the
+    //   anchor fraction and the pulse step
+    //   fix: tables filled once at init (not comptime: a comptime table cost 1.1 s of compile)
+    //   gain: guess 1-2 us, vampire form only; measure first
     const face = art_form_vampire.face_of(body.cell) orelse return;
     const night = world_lighting.is_night(game.hour());
     var buf: [max_sprites]Placed = undefined;

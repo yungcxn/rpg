@@ -12,6 +12,11 @@ pub const Key = struct { hour: f32, sky: Rgb, sun: Rgb };
 /// `field` (sky or sun) at `hour`: linear between keys (the first at 0, the last at 24),
 /// wrapping at midnight
 pub fn at(comptime keys: []const Key, hour: f32, comptime field: []const u8) Rgb {
+    // FIXME perf: every game hour comes from lighting.hour_of, already in [0, 24): this @mod (a
+    //   compiler_rt fmodf, ~8 tsc) and sun_shadow's do nothing but cost, inside by_night 17 times a
+    //   frame (FIXMEs at view/world/light.zig lights and world/lighting.zig is_night)
+    //   fix: drop both @mod (assert hour < 24); bit exact for [0, 24)
+    //   gain: ~25-40 ns per light: 0.2-0.6 us a night frame with the light FIXMEs
     const wrapped = @mod(hour, hours_per_day);
     for (keys[1..], 1..) |next, index| {
         if (wrapped <= next.hour) {

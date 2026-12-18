@@ -62,6 +62,12 @@ pub fn windowless(self: *const Platform) bool {
     return self.window == null;
 }
 
+// FIXME perf: called every frame by Renderer.render (FIXME there: an x11 round trip, measured 6 us
+//   median, max 0.3-1.2 ms); the stored size goes on the Platform struct via
+//   glfwSetWindowUserPointer and glfwSetFramebufferSizeCallback, never a file level global: in a
+//   dev build the library has its own copy of Platform's globals and the exe's callback would write
+//   the copy the library never reads (kb/perf.txt: the same trap hit Audio); wait_while_minimized
+//   and SwapChain.zig keep the direct query (only on a recreate)
 pub fn framebuffer_size(self: *const Platform) [2]u32 {
     if (self.window == null) return self.size;
     var size: [2]c_int = .{ 0, 0 };
@@ -127,9 +133,23 @@ const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
 });
 
 /// the first connected gamepad, triggers 0..1
+// FIXME perf: with a pad connected glfw 3.4's linux poll reads one 24 B input_event per read()
+//   until EAGAIN and on every SYN_REPORT runs ioctl(EVIOCGABS) per mapped axis (asm of
+//   libglfw.so.3.4, probe/frame/glfw.asm near 0x30a20): a held pad at ~250 Hz is guessed at ~20
+//   reads and ~30 ioctls a tick, 10-30 us against tick parts of 10-20 us; ctl perf is windowless
+//   and never sees it
+//   fix: measure first with a pad plugged in and the sticks moving (probe/frame/glfwcost.zig times
+//   this loop); if it shows, an evdev reader in Platform (one read of up to 64 events a tick, axes
+//   from the EV_ABS events, no ioctl) is the user's architecture call
 pub fn pad(self: *const Platform) ?input.Pad {
     if (self.window == null) return null;
     var state: c.GLFWgamepadstate = undefined;
+    // FIXME perf: with no pad all 16 slots are polled every tick: 16 plt calls of
+    //   glfwGetGamepadState, each zeroing 40 B and reading js->connected from slots 0x2018 B apart
+    //   (16 cold lines over 128 KB)
+    //   fix: track the connected pad from glfwSetJoystickCallback (on the Platform struct, not a
+    //   file global: see framebuffer_size's FIXME) and query only that one
+    //   gain: ~0.1 us a tick (29 ns measured with no pad, plus the cold lines)
     for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |joystick| {
         if (c.glfwGetGamepadState(@intCast(joystick), &state) != c.GLFW_TRUE) continue;
 
@@ -164,6 +184,11 @@ fn open_window(options: Options) error{WindowFailed}!*c.GLFWwindow {
         return error.WindowFailed;
     };
     if (options.quiet) place_leftmost(window, w, h);
+    // FIXME perf: glfw 3.4 sets up joysticks lazily on the first joystick call, the first pad() of
+    //   the first tick: a /dev/input scan and inotify setup, measured 74-89 us with no pad (more
+    //   with one)
+    //   fix: `_ = c.glfwJoystickPresent(c.GLFW_JOYSTICK_1);` before this return, so it runs at load
+    //   gain: ~0.1 ms off the first played frame
     return window;
 }
 

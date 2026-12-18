@@ -31,6 +31,11 @@ fn widths(face: base_font_face.Face) [chars.len]u8 {
 }
 
 pub fn glyph_index(ch: u8) ?u8 {
+    // FIXME perf: debug 240-300 ns a char against 31-88 ns with a comptime [256]u8 table; release
+    //   the scan is 1.7-5.4 ns (std's @Vector path) and the table slightly slower (4-9 ns); binder
+    //   ~250 chars a frame, controls menu ~400, field ~45
+    //   fix: the comptime table only if an interleaved release A/B shows no loss
+    //   gain: debug 50-100 us a frame in menus, ~10 us in the field; release none
     const i = std.mem.indexOfScalar(u8, chars, ch) orelse return null;
     return @intCast(i);
 }

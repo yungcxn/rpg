@@ -12,7 +12,7 @@ pub const Owned = std.EnumSet(skilltree_node.Id);
 const art_base_sheet = @import("art/base/sheet.zig");
 const fight_combat = @import("fight/combat.zig");
 const fight_hp = @import("fight/hp.zig");
-const world_enhancers = 105;
+const world_enhancers = 108;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * fight_hp.heart;
 pub const start_health = 3 * fight_hp.heart;
@@ -278,9 +278,9 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
             .rule, .class_rule, .class_art => {},
         }
     }
-    try t.expectEqual(@as(usize, 23), blade);
-    try t.expectEqual(@as(u32, 105), skilltree_node.total_cost);
-    try t.expectEqual(@as(usize, 63), std.enums.values(skilltree_node.Id).len);
+    try t.expectEqual(@as(usize, 25), blade);
+    try t.expectEqual(@as(u32, 108), skilltree_node.total_cost);
+    try t.expectEqual(@as(usize, 65), std.enums.values(skilltree_node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

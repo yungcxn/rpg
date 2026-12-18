@@ -21,6 +21,14 @@ pub fn out(curve: Curve, progress: anytype) @TypeOf(progress) {
     const Float = @TypeOf(progress);
     const clamped = std.math.clamp(progress, 0, 1);
     return switch (curve) {
+        // FIXME perf: std.math.pow is a generic software pow (frexp, ldexp, a loop; 394 asm lines)
+        //   for an integer power: combat.zig lance_step twice per lance tick (6 release sites),
+        //   entity/Mobs.zig pow(push_fade, left) per pulled mob per tick
+        //   fix: `const r = 1 - clamped;` cubic `1 - r * (r * r)`, quart `s = r * r; 1 - s * s`,
+        //   expo `1 - @exp2(-10 * clamped)`; bit identical for cubic and quart over every f32 in
+        //   [0, 1] (exhaustive, probe/micro-fight/fight/ease.zig); expo needs a golden check
+        //   gain: 6.0 -> 1.9 ns (cubic), 11.8 -> 1.9 ns (expo) a call release, 33 -> 3 ns debug;
+        //   simpler
         .cubic => 1 - std.math.pow(Float, 1 - clamped, 3),
         .quart => 1 - std.math.pow(Float, 1 - clamped, 4),
         .expo => if (clamped >= 1) 1 else 1 - std.math.pow(Float, 2, -10 * clamped),

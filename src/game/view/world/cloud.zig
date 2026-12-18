@@ -33,6 +33,11 @@ pub fn draw(
     const wolf = player.form == .wolf;
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;
+    // FIXME perf: every frame walks every 8 px patch of the view (~940 at 320x180), 4 bounds
+    //   checked cell reads each, even with no cloud on the map (the common frame): 1.3 us release,
+    //   ~22 us debug
+    //   fix: Clouds keeps a live cell count (step, add, clear) and draw returns 0 when it is 0
+    //   gain: 1.2 us release, 20 us debug on cloudless frames
     var y = @floor(cam[1] / patch) * patch;
     while (y < cam[1] + view[1]) : (y += patch) {
         var x = @floor(cam[0] / patch) * patch;
@@ -42,6 +47,14 @@ pub fn draw(
             for (std.enums.values(WorldClouds.Kind)) |kind| {
                 const look = looks.get(kind) orelse continue;
                 if (kind == .musk and !wolf) continue;
+                // FIXME perf: per cloudy patch any_near reads 4 bounds checked cells, then each of
+                //   the 4-5 drawn kinds reads the same 4 words again and redoes the floor, u and v:
+                //   20-24 reads where 4 do
+                //   fix: read the 4 words once a patch (any_near becomes c00|c10|c01|c11 == 0),
+                //   unpack to @Vector(8, f32), lerp once, the kind loop an inline for
+                //   gain: measured 32.1k -> 21.7k tsc over 1190 patches
+                //   (probe/micro-view/world/cloud_fused.zig), byte identical: ~3 us a heavy cloud
+                //   frame
                 const density = clouds.sample(kind, mid);
                 if (density < faint_density) continue;
                 if (n == out.len) return n;

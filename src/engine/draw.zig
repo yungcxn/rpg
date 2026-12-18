@@ -52,6 +52,10 @@ pub const Fit = struct {
 pub const base_view = [2]u32{ 320, 180 };
 pub const min_view_h = 160;
 
+// FIXME perf: 4 udiv a call, twice a frame (Renderer.view from Session.frame and Renderer.render)
+//   for an input that changes only on a swap chain recreate
+//   fix: store the Fit in the Renderer at init and recreate; both read the field (simpler)
+//   gain: ~0.1 us a frame
 pub fn fit(extent: [2]u32) Fit {
     const width = extent[0];
     const height = @max(extent[1], 1);

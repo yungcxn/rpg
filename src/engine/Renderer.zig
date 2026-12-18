@@ -22,6 +22,18 @@ const perf = @import("engine:perf.zig");
 const channel_max = 255;
 const rgb_mask = 0xffffff;
 const ns_per_ms = 1e6;
+// FIXME perf: the gpu number cannot show the truth: 2 stamps a frame span shadow, scene and light
+//   together (no time per pass, kb/perf.txt method); read_queries runs before the fence wait and
+//   reads every flight slot each frame, so a finished frame is blended in about twice and a stale
+//   slot is reread; then two ewmas (gpu_keep 0.9 here, 1/16 in system/lap.zig) and no max or p99,
+//   so gpu spikes vanish; the start stamp at STAGE_2_NONE (Command.zig) can land while the previous
+//   frame's light pass still runs (uncapped window frames count its tail)
+//   fix: 4 stamps a slot (start, after the shadow, scene and light passes, all at
+//   STAGE_2_ALL_COMMANDS), queryCount 4 x max_flightframes; read only slot frame_index right after
+//   draw_fence_wait (known complete, no availability words); hand the raw per pass ms of each frame
+//   to the laps (gpu_shadow, gpu_scene, gpu_light, avg/p99/max like the cpu parts, see
+//   engine/perf.zig) and drop both ewmas; perf.zig's gpu limit can then go per pass
+//   gain: no speed by itself; it makes every gpu lever measurable and the worst gpu frame visible
 const timestamps_per_frame = 2;
 const gpu_keep = 0.9;
 const gpu_blend = 0.1;
@@ -87,6 +99,18 @@ pub fn init(config: draw.Config, platform: *const Platform) renderer_vk_result.E
         resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
+        // FIXME perf: the scene pass blends into the 64 bit gbuf though coverage is only 0 or 1
+        //   (scene_fragment.zig; gbuf.encode multiplies the whole vector by it): every fragment of
+        //   the full view map quad and of every sprite reads its destination, 64 bpp blending runs
+        //   at half rop rate, and the blend forces the gbuf CLEAR (Command.zig attachment load op)
+        //   fix: scene pipeline .none; scene_fragment discards coverage 0 sprite pixels (the map
+        //   quad keeps writing its zeros, so nothing is left uncovered inside the viewport the
+        //   light pass reads); gbuf load op DONT_CARE; the three land together; no depth buffer, so
+        //   discard costs no early z; do it inside the art resolution change (FIXME at
+        //   shader/layout.zig) if that lands first
+        //   gain: guess 0.01-0.03 ms of 0.15 ms gpu at 1280x720 (~15 MB of reads a frame at 2x
+        //   overdraw), more at 1440p; the per pass scene stamp shows it; same pixels, goldens
+        //   unchanged
         .premultiplied,
     );
     const light_pipeline = try RendererPipeline.init(
@@ -383,6 +407,16 @@ fn pace_offscreen(self: *@This()) void {
 
 pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
     defer if (self.output == .offscreen) self.pace_offscreen();
+    // FIXME perf: every windowed frame calls glfwGetFramebufferSize: on x11 an XGetWindowAttributes
+    //   round trip to the server (syscalls and a wait); measured 2026-12-18 (probe/renderer/xrt.c,
+    //   5000 calls, idle server): median 6 us, p99 21-36 us, max 0.3-0.42 ms, ~10 % of the release
+    //   submit lap and a max of 3x the whole cpu frame; ctl perf runs offscreen, so no number shows
+    //   it
+    //   fix: Platform registers glfwSetFramebufferSizeCallback (glfw delivers ConfigureNotify
+    //   inside glfwPollEvents at no extra round trip) and stores the size or a resized flag; render
+    //   and SwapChain.zig read the stored size; keep it, do not lean on OUT_OF_DATE alone (nvidia
+    //   on x11 does not always report it on a resize)
+    //   gain: ~6 us median a windowed frame and the x server tail spikes; window mode submit p99
     const framebuffer = self.base.platform.framebuffer_size();
     const swap_extent = self.extent();
     if (framebuffer[0] != swap_extent[0] or framebuffer[1] != swap_extent[1]) self.resized = true;

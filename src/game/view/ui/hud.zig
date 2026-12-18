@@ -102,6 +102,13 @@ const blink_ticks = 16;
 
 pub fn fps(out: []engine_shader_layout.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
+    // FIXME perf: every windowed frame in every build, the player release too (Session.zig sets
+    //   look.fps when not paused and not windowless): the float formatter runs
+    //   (fmt.float.binaryToDecimal and formatDecimal, 2 memcpy, 2 indirect Writer drain calls),
+    //   then line_px and lettering
+    //   fix: format the rounded integer ({d} of a u16), and lay out the text only when that integer
+    //   changes (keep the u16 and its sprites in View)
+    //   gain: guess 0.1-0.3 us a frame (371 + 911 instructions in the float routines)
     const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
     const width: f32 = @floatFromInt(ui_text.layout.line_px(line));
     return lettering.text_at(out, line, view_w - hud_margin - width, hud_margin, .{});
@@ -204,6 +211,12 @@ pub fn draw(
     }
 
     const minis_x: f32 = @floatFromInt(minis_x_for(hearts, vessel));
+    // FIXME perf: card.Worn.context (2 fmodf, a key walk, wade_at, fighter) is built before minis'
+    //   own worn_count == 0 return, every field frame; the sim builds Context 4 times a tick
+    //   (system/card/worn.zig); and left_x_for, sign_x_for and minis_x_for each rerun bars_x_for
+    //   and bars_w_for (bar_pieces 5 times a frame) for inputs that change on skilltree events only
+    //   fix: test worn_count first; one Context a tick; chain left_x, then sign_x, then minis_x
+    //   gain: 30-80 ns release, 1-2 us debug; simpler
     n += minis(out[n..], &game.cards, game.card_context(), minis_x);
     n += toast(out[n..], &game.ui, game.tick, view_h);
     n += hint(out[n..], game.hint, game.hint_t, game.tick, glyphs);
@@ -495,6 +508,11 @@ comptime {
 
 // the bag covers the toast's place under the hearts, so with the bag out the toast sits in
 // the view's lower left corner, under the bag's lowest edge
+// FIXME perf: toast (and hint above, fn hint) format and measure their text before toast_out_px or
+//   slide_px return null; both are hidden except 102 ticks after a pickup or hint, so ~45 glyph
+//   lookups and a bufPrint run every field frame for nothing
+//   fix: first line `if (ui.hud.toast_t >= ui_motion.toast_ticks) return 0;`, the same on hint_t
+//   gain: debug ~10 us, release ~0.1 us; simpler
 pub fn toast(
     out: []engine_shader_layout.Sprite,
     ui: *const ui_motion.State,

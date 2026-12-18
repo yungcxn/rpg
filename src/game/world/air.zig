@@ -161,6 +161,21 @@ fn crowns(
         .wind_changed = wind_changed,
         .sheds = sheds,
     };
+    // FIXME perf: every tick crowns() calls the non inlined crown for all 108 trees (and the rim
+    //   spots), re-storing the 30 B by value Walk per call, though crown returns after ~13
+    //   instructions for any tree out of crown_reach; system/fx/particle.zig spawn_drips walks the
+    //   same 108 on every wet tick; the leaf count above runs over all 160 pool kinds every tick
+    //   though it is read only when wind_changed, and fluff() runs pool.count(.fluff) on every day
+    //   tick before its 8 meadow check; leans_further and picks_up call shader_wind.blow twice per
+    //   crown and per stream spot per beat, the "before" value being last beat's "now" (the
+    //   engine/particle.zig wind memo FIXME; also ambience.zig, Clouds.zig and
+    //   system/world/cloud.zig mist_carry, one each a tick)
+    //   fix: the trees are sorted by y (bake order): std.sort.partitionPoint on y within
+    //   +-(crown_reach + 48) leaves ~10-25 trees (same order, golden safe), Walk by *const; count
+    //   leaves only `if (wind_changed and pool.n < room)`; test meadows first in fluff; the wind
+    //   memo for tick and tick - wind_ticks
+    //   gain: ~0.2-0.3 us a tick release, 1-3 us debug; 0.4-0.8 us a beat near the forest from the
+    //   memo
     for (land.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
 
     const listener = now.at;

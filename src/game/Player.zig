@@ -667,6 +667,16 @@ fn carry_on(
     self.move_by(.{ ahead[0] * step_px, ahead[1] * step_px }, solid);
 }
 
+// FIXME perf: not inlined (108 call sites: weapon.step 25, view.scene.sprites 19, step_weapons 9,
+//   step_player 7, mob_turn 6, strike 5); each runs fighter(), the class lookup, a 92 B return and
+//   whirled/volleyed/hastened (a runtime u16 div and a divss), though the answer changes only at
+//   begin, charging, leveling, set_mode and niche writes; same scope repeats: Glowy.zig lets_go,
+//   weapon.zig strike (rebuilds what sword_box built), Wellchain.zig head and line_tip, Kittygun
+//   last_round, Reach (6 a rake tick, FIXME there)
+//   fix: a resolved `current: Spec` on Player set at those 5 writers (a test asserts it equals the
+//   computed spec after every tick of the attack goldens); until then callers take it once per
+//   scope and pass it
+//   gain: ~0.3-0.5 us an attack tick release after the class.zig fix; more in debug
 pub fn spec(self: *const Player) fight_combat.Spec {
     var move_spec = fight_class.spec(self.fighter(), self.move);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
@@ -707,6 +717,15 @@ pub fn follow(self: *Player, move: fight_combat.Move) void {
     self.hold = false;
 }
 
+// FIXME perf: 96 instructions, never inlined, 58 call sites; equal calls in one scope are not
+//   merged (Game.zig blade_look then look.zig draws_own_blade; Game.zig step_player 4 in one block;
+//   system/player/sound.zig 3; strip 3); and ~14 class hooks call it before their cheap test every
+//   idle tick (Glowy, Shears x2, Kittygun x2, Ebur x2, Boulderhead, fallow, Fire, moon, Reach,
+//   Thunder, Wellchain)
+//   fix: a `held: Weapon` in system/weapon.zig Context computed once in weapon.step (fallow and
+//   Kittygun need it anyway), hooks test mode, move or `blade_box orelse return` first; elsewhere
+//   `const weapon = player.fighter();` once per scope
+//   gain: ~11 calls fewer an idle tick, 0.05-0.2 us release, several times that in debug
 pub fn fighter(self: *const Player) fight_combat.Weapon {
     const own_form = self.shape();
     if (own_form.arms) return fight_form_cyborg.weapon(
@@ -870,6 +889,18 @@ pub fn flinching(self: *const Player) bool {
     return self.mode != .roll and @abs(self.knock[0]) + @abs(self.knock[1]) > flinch_knock;
 }
 
+// FIXME perf: every idle tick runs ~3 Player.spec() whose answer nobody reads: sword_box calls
+//   swing_out, which calls spec() before it tests mode == .attack (asm: Player.sword_box+0x18 calls
+//   spec, the mode compare after), reach_box(self.spec()) adds one on a blade tick; Game.zig
+//   computes `riposte_ok = riposte_target(...) != null` every tick (fighter, reach_box, a 16 mob
+//   loop) though Player.pick and begin read it only when press or buffered is light; Game.zig
+//   `pounce = spec().motion == .pounce` runs every tick even idle
+//   fix: sword_box `if (self.mode != .attack) return null; const s = self.spec(); if (!s.blade() or
+//   !s.out(self.mode_ticks)) return null; return self.reach_box(s);`, the same order here;
+//   `riposte_ok = (press == .light or buffered == .light) and riposte_target(..) != null`; pounce
+//   `(blade != null or self.blade_was_out) and spec().motion == .pounce`
+//   gain: ~0.15-0.3 us a tick release today (each spec a 3128 B copy), 2-3 us debug; exact, golden
+//   safe
 fn swing_out(self: *const Player) bool {
     const move_spec = self.spec();
     return self.mode == .attack and move_spec.blade() and move_spec.out(self.mode_ticks);

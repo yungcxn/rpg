@@ -148,6 +148,20 @@ pub fn wander(
     const hash = EngineRng.mix(tick / wander_ticks, @intCast(i));
     const angle = @as(f32, @floatFromInt(hash % Mobs.angle_steps)) / Mobs.angle_steps_per_radian;
     const goal = @Vector(2, f32){
+        // FIXME perf: a compiler_rt sincosf per patrolling mob per tick (5 sites in Mobs.update)
+        //   for an angle of `hash % 628 / 100`: only 628 values, changing every wander_ticks; the
+        //   same set in Mobs.zig lock_on; and trig of values fixed per event elsewhere:
+        //   mob/collie_drive.zig (bend fixed for the lunge), mob_turn.zig 12 stray dots,
+        //   mob/Herd.zig bed (per member per night tick), Shots.zig hop (10 phases a frame) and
+        //   lob, system/weapon/Fire.zig flames (FIXME there), system/form/cyborg.zig ring (28
+        //   sin/cos a dash landing), world/air.zig stream motes (per stream start)
+        //   fix: one comptime [628]@Vector(2, f32) (cos, sin) table in Mobs for wander and lock_on
+        //   (bit equal to runtime @cos/@sin on all 1256 values:
+        //   probe/micro-fight/entity/trig_table.zig); collie_drive stores its pair at the lunge
+        //   start; comptime tables for the dots, hop, cyborg's ring and the motes, each with a test
+        //   that they equal the runtime values
+        //   gain: 7.3 -> 4.1 ns release, 14.8 -> 2.3 debug a call (measured): ~30-50 ns a tick
+        //   release, more in fights; simpler code
         center[0] + @cos(angle) * patrol_radius,
         center[1] + @sin(angle) * patrol_radius,
     };

@@ -69,10 +69,12 @@ fn flown(level: u2, move: fight_combat.Move) !f32 {
     return last - from;
 }
 
-test "ebur: an arrow reaches about its range at level 1" {
-    const reach = try flown(1, .light1);
-    const range = fight_weapon_ebur.range;
-    try t.expect(reach <= range and reach >= range - 2 * EntityShots.arrow_speed);
+test "ebur: an arrow reaches about its range, a tile further each level" {
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        const reach = try flown(level, .light1);
+        const range = fight_weapon_ebur.range + tile * @as(f32, @floatFromInt(level - 1));
+        try t.expect(reach <= range and reach >= range - 2 * EntityShots.arrow_speed);
+    }
 }
 
 // arrows the move looses at once (a fan after the first two lights)
@@ -93,11 +95,9 @@ fn loosed(level: u2, move: fight_combat.Move) !u8 {
 }
 
 test "ebur: the fan looses 3 arrows and the volley 5; each level two more" {
-    try t.expectEqual(@as(u8, 3), try loosed(1, .light3));
-    try t.expectEqual(@as(u8, 5), try loosed(1, .heavy));
-    for ([_]u2{ 1, 2 }, [_]u8{ 5, 7 }, [_]u8{ 7, 9 }) |gain, fan, volley| {
-        try t.expectEqual(fan, fight_weapon_ebur.arrows(.light3, gain));
-        try t.expectEqual(volley, fight_weapon_ebur.arrows(.heavy, gain));
+    for ([_]u2{ 1, 2, 3 }, [_]u8{ 3, 5, 7 }, [_]u8{ 5, 7, 9 }) |level, fan, volley| {
+        try t.expectEqual(fan, try loosed(level, .light3));
+        try t.expectEqual(volley, try loosed(level, .heavy));
     }
 }
 
@@ -181,8 +181,9 @@ test "ebur: slowness: none at level 1, the volley and the piercing shot at 2, ev
     run(&game, 30);
     try t.expect(taken(&game) > 0);
     try t.expectEqual(@as(u3, 0), slowed(&game));
-    const at = game.player.feet_middle() - @Vector(2, f32){ 0, 8 };
-    game.shots.spawn(.light_arrow, .player, at, .{ 1, 0 }, 5);
+    game.skilltree.set_blade_level(.ebur, 3);
+    run(&game, 30);
+    game.step(test_util.press(.attack));
     run(&game, 30);
     try t.expectEqual(@as(u3, 1), slowed(&game));
 }

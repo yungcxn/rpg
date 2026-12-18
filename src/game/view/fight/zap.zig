@@ -70,6 +70,10 @@ pub fn line(
     const steps: usize = @intFromFloat(@max(@abs(to[0] - from[0]), @abs(to[1] - from[1]), 1));
     for (0..steps) |step| {
         if (dots.* == most_dots) return;
+        // FIXME perf: a divss per dot, up to 300 a frame (also wellchain.zig, kite.zig, glove
+        //   smear)
+        //   fix: the reciprocal once per line
+        //   gain: 0.1-0.2 us; an @round edge px may move: goldens
         const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
         const x = @round(from[0] + (to[0] - from[0]) * share) - fx_particle.origin[0];
         const y = @round(from[1] + (to[1] - from[1]) * share) - fx_particle.origin[1];

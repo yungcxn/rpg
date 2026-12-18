@@ -49,7 +49,8 @@ end summary: a few short lines, one per subjob done at most; details live in the
 - a message mid-work ("btw" or not) is a side note: answer or do it, record it, keep focus.
 - at natural breaks (a merge, a save point, a page handed over) suggest /clear with a ready
   start text (load rules, resume, what runs, what waits, the next step); /clear, never quit.
-  The start text goes into agent/handoff.txt (overwritten), not into chat.
+  The start text goes into agent/handoff.txt, not into chat; read the file right before writing
+  it: another session's text there is merged in, never overwritten (one was lost so 2026-12-18).
 
 every task:
 1. read the task and the code it touches; list every place the change must reach (callers,
@@ -129,21 +130,34 @@ the elegant fast change:
 3. compile time? Move it there.
 4. std or platform feature? Use it unless it costs on a hot path.
 5. one line a reader gets at a glance? One line.
-6. else lean code shaped for the hardware: data layout, cache, no hidden or per frame
-   allocation, batches.
+6. else lean code shaped for the hardware (performance below).
 Correct, then fast, then small. No abstraction, option or "for later" code; deletion beats
 addition. One implementation per concern shared by every caller; an unavoidable stopgap is a
 shortcut: line in debt. Bug fix: every caller, the root cause once. Never cut correctness,
 data or device loss handling, debug validation, needed tests (tests below), or anything
 the user asked for.
 
-design: no new dependency (the user's call); std first. Data oriented: struct of arrays for hot
-data, handles over pointers, hot and cold split, batches; a niche of a few entries gets its own
-small table, never fields every entry pays for. Plain names, straight control flow; clever code
-only on a hot path with a measured win. One concern per file, small public surface, one way
-layering: no import cycle between two branches (two children of one folder, x.zig and its x/
-one child), a file may import up its own branch; a function takes the state it needs, never a
-much wider parent (kb/design/code.txt).
+performance (kb/perf.txt: the method, the levers per layer with their sources, the numbers):
+- measure, never guess: a part's time before and after, its worst frame and p99 beside the
+  median; a gain inside the A/A noise is none. Read the assembly of a loop meant to be fast.
+- no work the player cannot see: nothing redone that did not change, nothing per screen pixel
+  that is constant per art pixel.
+- data by its loops: fields read together share a cache line, fields read apart are split (hot
+  and cold, struct of arrays at scale), the smallest int, indices over pointers; walk live
+  entries in order; sorted data makes branches predict, branchless only for the rest.
+- after load nothing allocates, faults, logs or calls the kernel per frame; capacities are fixed
+  at comptime with a stated overflow rule. The sim stays one thread; the audio thread never
+  locks, allocates or waits, and shares no written cache line.
+- simd only as @Vector (zig 0.17 vectorizes no loop by itself); float feedback paths run flush
+  to zero (mxcsr ftz and daz).
+- gpu: the smallest formats, no blend where alpha is 0 or 1, one submit; time each pass.
+
+design: no new dependency (the user's call); std first. Data oriented (performance above); a niche
+of a few entries gets its own small table, never fields every entry pays for. Plain names, straight
+control flow; clever code only on a hot path with a measured win. One concern per file, small public
+surface, one way layering: no import cycle between two branches (two children of one folder, x.zig
+and its x/ one child), a file may import up its own branch; a function takes the state it needs,
+never a much wider parent (kb/design/code.txt).
 
 tests: units in the file they test; integration and end to end in test/ with reusable verifiers,
 except tests needing game internals: test_<topic>.zig beside the part they drive. Headless,

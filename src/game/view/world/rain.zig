@@ -40,6 +40,13 @@ pub fn drops(
     for (out[0..count], 0..) |*sprite, i| {
         const start_x: f32 = @floatFromInt(rain_hash(i, 1) % rain_spread);
         const start_y: f32 = @floatFromInt(rain_hash(i, 2) % rain_spread);
+        // FIXME perf: an f32 @mod is a compiler_rt fmodf call (call fmodf@PLT in the asm), 2 a drop
+        //   (144 in a storm), and fmodf slows as the tick grows: measured 144 drops release 10.2k
+        //   tsc at tick 100, 14.5k at 3 h (2.6-3.7 us); the floor form 0.67k
+        //   fix: wrap the time term once a frame (off = @mod(time * k, span)), per drop v = start +
+        //   off; v - @floor(v * inv_span) * span with the reciprocal hoisted; the same in leaf.zig
+        //   gain: 2-3.5 us a rain frame (4-7 % of the scene build), ~0.6 us windy; only sub px
+        //   rounding moves: check the rain and leaf goldens
         const x = @mod(start_x - time * fall_px / rain_sideways, span[0]);
         const y = @mod(start_y + time * fall_px, span[1]);
         const at = [2]f32{ cam[0] - rain_margin + x, cam[1] - rain_margin + y };

@@ -300,6 +300,14 @@ pub const strings: Strings = .{
             .name = "Parting shot",
             .about = "Kitten, +1 damage. Bursts end in a heavy round.",
         },
+        .ebur_rule = .{
+            .name = "Drawn wide",
+            .about = "Veined ivory, +1 damage. Wider fans, heavies slow.",
+        },
+        .ebur_art = .{
+            .name = "Loosed light",
+            .about = "Bow of light, +1 damage. Every arrow slows.",
+        },
         .body_root = .{
             .name = "Second breath",
             .about = "Stamina comes back after 24 ticks, not 40.",

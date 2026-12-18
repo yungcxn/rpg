@@ -45,6 +45,11 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
 }
 
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
+// FIXME perf: each rake tick runs 6 spec() (blade 1 plus 2 via rake_angle, step 3) and rake()
+//   redoes blade's passed + 1 angle (one more sincosf), each rake_angle also pays Dir.angle
+//   fix: rake_angle(start, active, passed) with start = dir.angle() and active read once per hook;
+//   blade stores the passed + 1 tip for rake(); spec once per hook
+//   gain: 0.1-0.2 us a rake tick release, more in debug
 fn rake_angle(scene: Scene, passed: u32) f32 {
     const active: f32 = @floatFromInt(scene.player.spec().active);
     const share = @as(f32, @floatFromInt(passed)) / active;

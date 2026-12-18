@@ -60,6 +60,12 @@ catch_cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
 flown: f32 = 0,
 
+// FIXME perf: shot kind scans per class every tick: here (from Glowy.step, from Glowy.bare every
+//   tick via Game.zig before it looks at the press, and twice a frame from the view), Fire.zig
+//   bounces (every tick) and trail (every other), moon.zig shed_wakes
+//   fix: Glowy.bare switches on the press first; Shots keeps a per kind live count (or EnumSet)
+//   updated at spawn and kill, so an absent kind returns at once
+//   gain: 50-100 ns a tick at 32 shots
 pub fn thrown(shots: *const EntityShots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
         if (kind == .glowy) break i;
@@ -224,6 +230,11 @@ fn stick(scene: Scene) ?@Vector(2, f32) {
 }
 
 // `dir` turned toward `way` by at most `most` radians
+// FIXME perf: atan2, a clamp and sincosf on every steering tick of the level 2 blade
+//   fix: for unit vectors `if (dot >= comptime @cos(most)) return way`, else rotate by +-most with
+//   comptime cos and sin, the sign from the cross product
+//   gain: ~50-80 ns a steering tick; inside the cone the result is exactly `way`: check test_glowy
+//   and the goldens
 fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32) {
     const cross = dir[0] * way[1] - dir[1] * way[0];
     const dot = dir[0] * way[0] + dir[1] * way[1];

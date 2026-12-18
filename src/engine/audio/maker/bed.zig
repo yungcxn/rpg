@@ -116,6 +116,17 @@ pub const State = struct {
             for (0..channels) |channel| {
                 const v0 = (common * shared + st.noise() * own) * norm;
                 const v3 = v0 - st.ic2[channel];
+                // FIXME perf: the state variable filter's loop carried chain plus the ic1/ic2 spill
+                //   bound each noise bed at ~21 cycles a frame; above, per spec constants are
+                //   recomputed each block per bed (a tanf for a constant fc in the 4 beds with
+                //   sweep 0, 1/q, 1/sqrt, ~8 divss), and the phase @mod runs every frame for the 5
+                //   beds with flutter 0 that never read it
+                //   fix: the state in locals updated as one fused @mulAdd step (fma: the x86_64_v3
+                //   floor has it); the constants in State.init, g recomputed only when sweep != 0;
+                //   the phase only when flutter != 0 as `phase += step; if (phase >= 1) phase -= 1`
+                //   gain: non flutter beds 1.3 -> 0.9 us a block (busy scene 19.4 -> 17.75 us, -9
+                //   %), up to 0.2 us for the constants, ~0.1 us a bed for the phase; the fma
+                //   changes rounding: listen and bless the sound lines
                 const v1 = a1 * st.ic1[channel] + a2 * v3;
                 const v2 = st.ic2[channel] + a2 * st.ic1[channel] + a3 * v3;
                 st.ic1[channel] = 2 * v1 - st.ic1[channel];
@@ -123,6 +134,13 @@ pub const State = struct {
                 const shaped = if (spec.low) v2 else v1 * damp;
                 const flutter = if (spec.flutter == 0) 1 else blk: {
                     const off: f32 = @floatFromInt(channel);
+                    // FIXME perf: per sample @cos is a cosf call (twice a frame for the water and
+                    //   insect beds); the `t = i / frames_float` divide and the exps fold in the
+                    //   exe (frames is the constant 256), only tick sized callers pay them
+                    //   fix: the flutter from synth.sine with a wrapping u32 phase like call.zig's
+                    //   lfo; tiny output change, golden rms may move 0.0x db
+                    //   gain: measured (probe/audio v5) flutter bed 1.9 -> 1.45 us a block, the
+                    //   busy scene 20.0 -> 17.6 us
                     const wave = @cos((st.phase + off * 0.37) * std.math.tau);
                     break :blk 1 - spec.flutter * (0.5 - 0.5 * wave);
                 };

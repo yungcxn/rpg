@@ -46,6 +46,9 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
         .skilltree = &game.skilltree,
         .carry = &game.carry,
         .blade_look = game.blade_look(),
+        // FIXME perf: Game.weather (171 instructions) also runs 3 times a frame (here,
+        //   view/scene.zig twice) besides the tick's 8 (the Game.zig make_scene FIXME): read the
+        //   value stored once a tick
         .weather = game.weather(),
         .tick = game.tick,
         .cam = cam,

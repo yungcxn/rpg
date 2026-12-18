@@ -83,6 +83,11 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
         add_claps(sorted, seen, body, clapping - 1);
     }
     if (seen.player.fighter() != .glove and glove.act == .home) return;
+    // FIXME perf: tick only state rebuilt every frame: place is not inlined and runs 3 sinf, 2
+    //   fmodf, atan2 and a Status find; add_ring below calls Glove.nearest (a hypot per mob before
+    //   the ring test: FIXME at entity/Mobs.zig nearest)
+    //   fix: the step keeps the tick's Place for the view
+    //   gain: ~0.1-0.2 us a frame while the glove is out (guess)
     const place = glove.place(around);
     const body = SystemWeaponGlove.body_of(seen.mobs, seen.player, glove.target);
     add_effects(sorted, place, body, glove.count, &dots);

@@ -2,10 +2,29 @@
 
 const std = @import("std");
 
+// FIXME perf: the perf line's avg is an ewma (alpha 1/16): only the last ~31 of a 300 frame run
+//   count, so a heavy periodic tick (wind step 0.133 ms vs 0.016 avg) weighs by where the run ends;
+//   and the max (peak, window below) covers only the last finished 120 frame window plus the
+//   running one: after 300 frames frames 1-120 are never in it (an early spike is invisible)
+//   fix: keep the ewma for the F3 rows only; for ctl perf keep a dev only fixed array of per frame
+//   ns per part (300 frames x 10 parts x 4 B = 12 KB, comptime max, no alloc; overflow: stop
+//   recording, count the rest), and at the reply sort it and print min/p50/mean/p99/max per part
+//   gain: the mean alone cuts run to run noise ~3x (ab.log fast cpu moves 8 % with equal code); p99
+//   and max cover the whole run (rules.txt: the worst frame and p99 beside the median)
 const follow = 1.0 / 16.0;
 const window_frames = 120;
 const ns_per_ms = 1_000_000.0;
 
+// FIXME perf: std.os.linux.clock_gettime skips the vdso in this build: with link_libc std finds the
+//   vdso through elf_aux_maybe, which only zig's own _start sets, so every call is a real syscall;
+//   measured (probe/frame/clock.zig, libc linked) 77-80 ns a call, aux null, libc's 10 ns; callers:
+//   Renderer.render 3 calls plus waited_since every frame (also in the player release, where nobody
+//   reads wait_ns), the laps when on, and the mix thread 2-3 a block (rules.txt: the audio thread
+//   calls no kernel)
+//   fix: std.posix.system.clock_gettime (libc's, vdso); also take the wait clock reads in
+//   Renderer.render only while laps are on (a flag lap.set_on sets), and let lap.end_frame return
+//   before take_wait and the gpu blend when off; grep src for other std.os.linux.clock_gettime
+//   gain: ~0.4 us a frame in release, ~1.5 us with laps on, no syscall on the audio thread
 pub fn now() u64 {
     var time: std.os.linux.timespec = undefined;
     _ = std.os.linux.clock_gettime(.MONOTONIC, &time);
@@ -53,6 +72,13 @@ pub fn Laps(comptime Part: type) type {
 
         // folds the frame's laps into the rolling numbers; `audio` takes the mix thread's time
         // since the last frame (Audio.take_mixed_ns)
+        // FIXME perf: in a window frames are uncapped, so most frames run no tick and the tick
+        //   parts add 0: the F3 ewma shows tick cost x 60/fps (1/50 of the truth at 3000 fps), and
+        //   the 120 frame max window keeps a spike on screen for only 40-80 ms
+        //   fix: skip the ewma and max of a part with spent_ns == 0 this frame; size the max window
+        //   by time (1 s on the frame clock), not frames; the audio part shows the worst block
+        //   (Audio.zig FIXME) instead of a per frame sum
+        //   gain: true F3 numbers in a window; compare F3 with ctl perf offscreen
         pub fn end_frame(self: *Self, audio: ?Part, mixed_ns: u64) void {
             if (!self.on) return;
             if (audio) |part| self.frame[@backingInt(part)] += mixed_ns;

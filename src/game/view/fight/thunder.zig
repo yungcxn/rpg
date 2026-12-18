@@ -61,6 +61,12 @@ fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) vo
 }
 
 /// `dots` dots spread evenly round the ellipse of `radii` lying flat on the ground around `at`
+// FIXME perf: a sincosf per ring dot per frame: the glove ring 91-121 dots (glove.zig), thunder up
+//   to 5 rings of 24-96 dots, plus a divide per dot
+//   fix: one sincos of the step, then rotate per dot (the divide goes)
+//   gain: 121 dots 717 -> 240 ns (probe/micro-view/fight/ring.zig): 0.5 us a frame for the glove
+//   ring, ~1.9 us for 5 thunder rings; 7 of 143840 dot px moved in the probe: glove and thunder
+//   ring goldens may move a px
 pub fn dotted(
     sorted: *EngineSorted,
     at: [2]f32,

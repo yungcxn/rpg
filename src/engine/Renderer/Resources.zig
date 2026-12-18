@@ -9,6 +9,15 @@ const Base = @import("engine:Renderer/Base.zig");
 const Command = @import("engine:Renderer/Command.zig");
 const draw = @import("engine:draw.zig");
 
+// FIXME perf: 8 B a pixel for 34 used bits (Bits 16, Place 15, status tint 3); alpha exists only
+//   for the blend (Renderer.zig .premultiplied); the light pass reads it per pixel and again at
+//   neighbour texels in every light's march: 7.4 MB written and read a frame at 1280x720, 29.5 at
+//   1440p
+//   fix: the status tint moves into the scene pass (shader/gbuf.zig FIXME), 31 bits remain:
+//   R32_UINT with a uint output once the blend goes, no unorm round trip in gbuf.word;
+//   require_targets then needs the blend bit only for shadow_format; at art resolution (FIXME
+//   at shader/layout.zig) the same 4 B texel holds and the count drops 9-64x
+//   gain: half the gbuf traffic, guess 0.01-0.04 ms at 1280x720, more in the light march
 pub const gbuf_format = c.VK_FORMAT_R16G16B16A16_UNORM;
 pub const shadow_format = c.VK_FORMAT_R16G16_UNORM;
 

@@ -39,6 +39,21 @@ fn step(filter: u2, shift: u4, nibble: i4, history: *History) i16 {
     const delta = (@as(i32, nibble) << shift) >> 1;
     const predicted = predict(filter, history.*);
     const sample: i16 = @intCast(std.math.clamp(predicted + delta, -32768, 32767));
+    // FIXME perf: correctness first: zig writes element 0 of the result location before it reads
+    //   history[0], so this stores {sample, sample} (probe/audio/rl.zig prints {9, 9} in debug and
+    //   release fast); past = .{ sample, past[0] } in the encoder below has the same bug, so the
+    //   round trip agrees and the tests pass, but filters 2 and 3 collapse to one poles of 62/64
+    //   and 63/64; and speed: step writes the history as two 4 B stores that the next sample reads
+    //   as one 8 B load, a failed store to load forward on every decoded sample (asm: two mov
+    //   dword, then mov qword)
+    //   fix: `const last = h[0]; h = .{ sample, last };` here and in the encoder; decode_block
+    //   copies the history into a local (`var h = history.*`), passes &h to step and writes
+    //   `history.* = h` once after its loop; the fix changes the sfx_adpcm blob (rebake) and the
+    //   golden sound lines (rms_db): bless after listening; a test that fails today: encode a two
+    //   tap ramp, assert history[1] holds the sample before the last
+    //   gain: measured (probe/audio bench, 16 voices, release fast, one core) 31.5 -> 14.6 us a
+    //   block, the busy scene 31.2 -> 21.6 us, output bit identical for the local alone; snr likely
+    //   better with the fixed history (measure with zig build loud)
     history.* = .{ sample, history[0] };
     return sample;
 }

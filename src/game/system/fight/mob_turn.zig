@@ -65,6 +65,17 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     const annoy = Annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
+            // FIXME perf: every sleeping mob is rested and its statuses cleared again every tick:
+            //   Mobs.rest (~20 stores, fatigue, herd, tripod slots) and statuses.clear walking all
+            //   170 entries (22.9 ns release, 104 debug; probe/micro-fight/entity/clear_time.zig):
+            //   6-10 sleeping mobs ~0.15-0.25 us release, 0.7-1 us debug a tick; the poison and
+            //   burn loops below also find for them
+            //   fix: with the Status held set (Status.zig FIXME) clear returns at once on an empty
+            //   set (no behaviour change); or rest and clear only on the awake to asleep edge (a
+            //   `rested` Mobs.Set), if nothing reaches a mob outside the band (check the 14 tile
+            //   padding first); poison and burn skip sleeping mobs; Mobs.update tests asleep again
+            //   (Mobs.zig FIXME)
+            //   gain: ~0.2 us a tick release, ~1 us debug
             scene.mobs.rest(i);
             scene.statuses.clear(EntityStatus.Carrier.mob(i));
             continue;
@@ -249,6 +260,10 @@ fn poison(scene: Scene) void {
         const at = scene.mobs.middle(i);
         const hp = scene.statuses.drain(EntityStatus.Carrier.mob(i), at);
         if (hp > 0) scene.play_at(.sap_drip, at[0]);
+        // FIXME perf: hit.drain runs for every mob every tick even with hp 0: a middle(), a style
+        //   hash, Numbers.add and two Scene copies in debug, 26 empty calls a tick
+        //   fix: `if (hp == 0) continue;` before it (after the sap_drip line)
+        //   gain: ~0.3 us release, a few us debug
         _ = hit.drain(scene, i, hp, .poison);
     }
 }
@@ -257,6 +272,14 @@ fn poison(scene: Scene) void {
 fn burn(scene: Scene) void {
     for (0..scene.mobs.n) |i| {
         const carrier = EntityStatus.Carrier.mob(i);
+        // FIXME perf: duplicated finds per mob per tick: burn() runs stacks(.burn) and the next
+        //   line asks stacks(carrier, .burn) again (16 finds a tick); huff repeats Annoy.gather's
+        //   stacks(.annoying); limps then spend run 2 hamstrung finds for one answer; Status.tick
+        //   walks all 170 entries for typically 0-10 live ones: ~26 extra finds, ~0.9 us a tick
+        //   release at ~34 ns a find
+        //   fix: burn returns the stacks with the hp; Annoy keeps `stacks: [16]u3` for huff; one
+        //   hamstrung read; tick skips carriers whose held set (Status.zig FIXME) is empty
+        //   gain: ~0.9 us a tick until the held set lands, ~30 ns after
         const hp = scene.statuses.burn(carrier);
         if (scene.statuses.stacks(carrier, .burn) == 0 or !scene.mobs.alive(i)) continue;
         const roll = EngineRng.hash(scene.tick, crackle_salt +% @as(u32, @intCast(i)));

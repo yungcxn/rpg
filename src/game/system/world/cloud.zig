@@ -30,6 +30,11 @@ pub fn step(scene: Scene) void {
     const cover = &overworld.baked.cover;
     const player_at = scene.player.feet_middle();
     const beat = scene.tick % engine_shader_wind.wind_ticks == 0;
+    // FIXME perf: a 768 B memset every tick plus a tile_at per mob, though Bodies is read only on
+    //   the beat tick (1 in 6)
+    //   fix: build it inside `if (beat)`, or a persistent field unsetting only its set bits (at
+    //   most 17)
+    //   gain: ~25 ns release, ~1 us debug on 5 of 6 ticks
     var bodies: WorldClouds.Bodies = .empty;
     if (WorldClouds.tile_at(player_at)) |tile| bodies.set(tile);
     const mobs = scene.mobs;

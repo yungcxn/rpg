@@ -19,7 +19,10 @@ fails (spirv-val or the backend):
 - packed structs: no field access ("TODO (SPIR-V)"), and building one from runtime values emits
   a mistyped OpStore: decode and build words with shifts (layout.get, layout.put).
 - i32 >> 4 emits a same width OpSConvert: use @divFloor(x, 16).
-- no discard (OpKill is a terminator, inline asm cannot end a block): alpha 0 with blending.
+- no OpKill (a terminator, inline asm cannot end a block); but demote compiles (2026-12-18,
+  probe, not yet run on the gpu): asm volatile ("OpDemoteToHelperInvocation") in an if, then
+  return, with -mcpu vulkan_v1_2+demote_to_helper_invocation and the vk13 feature on.
+- @ctz: not implemented ("TODO (SPIR-V)"); test mask bits with shifts.
 - mistyped OpStore family: @intCast between i32 and u32 (its safety branch; @bitCast once the
   range is checked, count in the unsigned @abs result); @bitCast of an i32 picked by if with a
   comptime 0 arm (write var r: u32 = 0; if (...) r = @bitCast(a - b)); @max(0, @min(x, w - 1))

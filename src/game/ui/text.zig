@@ -119,6 +119,12 @@ const inked = blk: {
 };
 
 pub fn box(face: art_base_font_face.Face, glyph: usize) Inked {
+    // FIXME perf: release copies the face's 280 B row per glyph (extent: mov edx,0x118; call
+    //   memcpy); callers keycap indents, binder card names, skilltree tag and board; debug ~4.5 KB
+    //   per box call
+    //   fix: `inked.getPtrConst(face)[glyph]`
+    //   gain: 5.5-6.1 -> 3.0 ns a char release, 86 -> 56 debug (probe/micro-view/ui): ~0.3 us
+    //   release, 3-4 us debug a menu frame
     return inked.get(face)[glyph];
 }
 

@@ -91,7 +91,8 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   only captures whose image still matches). Look at the diff first. Image red with the
   capture same is a renderer change, a capture diff (fields named) a game change.
 
-zig rules: comptime first; MultiArrayList for hot data; file structs: a file is the type
+zig rules: comptime first; hot data as rules.txt performance (fixed arrays at a comptime max;
+MultiArrayList only for a list that grows); file structs: a file is the type
 (one or a few responsibilities, its state and functions together) wherever it costs no
 performance; a huge x.zig splits into x.zig plus an x/ folder beside it with its inner
 files (rules.txt), inside its folder (layout above); analysis is

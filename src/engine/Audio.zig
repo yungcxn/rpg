@@ -9,6 +9,11 @@ const audio_maker_bed = @import("engine:audio/maker/bed.zig");
 
 const Audio = @This();
 
+// FIXME perf: the alsa buffer is 5 blocks kept full: a sound pushed in a tick reaches the speaker
+//   40-48 ms later; decided (the user 2026-12-18, kb/design/game.txt): ~16-24 ms
+//   fix: once the xrun counter (FIXME in run) shows zero xruns under a zig build, set 16-24 ms;
+//   back to 40 ms if it crackles
+//   gain: ~20 ms from a hit to its sound; feel, not cpu
 const latency_us = 40_000;
 const queue_len = 32;
 const call_queue_len = 16;
@@ -36,6 +41,14 @@ api: Api = undefined,
 pcm: ?*Pcm = null,
 thread: ?std.Thread = null,
 quit: std.atomic.Value(bool) = .init(false),
+// FIXME perf: false sharing (measured offsets): played head and tail share a line, as do calls head
+//   and tail; bed_level and room (the game writes them every tick) share a line with quit, trade
+//   and mixing (the mix thread reads them every block); mixed_ns (game swaps every frame, mix
+//   thread adds every block) shares one with mixer.bed_level and mixer.clip; rules.txt: the audio
+//   thread shares no written cache line
+//   fix: group the game written and the mix written fields in separate align(64) groups; a Ring's
+//   head and tail each on its own line with a cached copy of the other (Rigtorp)
+//   gain: none measurable at these rates; rule conformance; do it with the counters above
 played: Ring(Played, queue_len) = .{},
 calls: Ring(audio_maker_call.Event, call_queue_len) = .{},
 bed_level: [audio_maker_bed.max]std.atomic.Value(u32) = @splat(.init(0)),
@@ -164,6 +177,10 @@ pub fn play_call(self: *Audio, e: audio_maker_call.Event) void {
     self.calls.push(e);
 }
 
+// FIXME perf: set_levels and set_room store every tick even when unchanged, bouncing the line the
+//   mix thread reads (the false sharing FIXME above `played`)
+//   fix: store only on a change
+//   gain: not measurable; rule conformance
 pub fn set_levels(self: *Audio, levels: *const [audio_maker_bed.max]AudioMixer.Level) void {
     for (levels, &self.bed_level) |l, *a| a.store(pack_level(l), .monotonic);
 }
@@ -211,7 +228,27 @@ fn sink_write(s: *Sink, buf: []const i16) bool {
     return true;
 }
 
+// FIXME perf: the mix thread runs SCHED_OTHER: under a build at load 20-30 it can miss its 8 ms
+//   block; ulimit -r is 0 here and the user is not in @pipewire, so a plain SCHED_FIFO fails with
+//   EPERM; rtkit-daemon is active
+//   fix: measure first (the xrun counter FIXME below, a perf scene while a zig build runs); then
+//   set RLIMIT_RTTIME (at most rtkit's 200 ms, std.os.linux.setrlimit .RTTIME), ask rtkit
+//   MakeThreadRealtime over /run/dbus/system_bus_socket (a minimal d-bus message, no new
+//   dependency: the user's call if it needs libdbus), SCHED_FIFO with RESET_ON_FORK, and fall back
+//   silently to normal
+//   gain: no xruns while the user builds; unproven until the counter shows xruns
 fn run(self: *Audio) void {
+    // FIXME perf: the mix thread never sets mxcsr ftz|daz (no mxcsr anywhere in src): the echo
+    //   (feedback 0.35, Mixer.zig) and its damp low pass decay into denormals ~8 s after the last
+    //   sound in a quiet scene; measured (probe/audio bench): a tail block 31 us against 2.3 us
+    //   (13x), max 41 us against 7.7 us flushed; debug 57 against 14 us
+    //   fix: first thing in run: stmxcsr, or in 0x8040 (ftz | daz), ldmxcsr (x86_64 inline asm with
+    //   a memory operand that also builds in debug); comptime only on x86_64; output identical
+    //   (anything under 0.5 rounds to 0 in i16); the headless golden runner mixes on its own
+    //   thread: set it there too (one shared helper in engine/audio, rules.txt: float feedback
+    //   paths run flush to zero)
+    //   gain: removes the 13x tail blocks; a sound_tail perf scene (agent/tool/perf.zig scenes
+    //   FIXME) shows it as the worst block
     defer self.mixing.store(false, .release);
     var buf: [audio_synth.block_frames * AudioMixer.channels]i16 = undefined;
     while (!self.quit.load(.acquire)) {
@@ -233,6 +270,19 @@ fn run(self: *Audio) void {
             };
         }
         self.mixer.room = unpack_room(self.room.load(.monotonic));
+        // FIXME perf: the audio lap is the sum of the blocks since the last frame (mixed_ns), so no
+        //   per block max or p99 exists (kb/perf.txt: the worst block counts), and no failure is
+        //   counted: an underrun goes through recover() silently, a short write is ignored, a full
+        //   Ring drops a push silently, play_call with no free voice is silent, Mixer.start steals
+        //   a voice silently
+        //   fix: atomics on Audio (each on the mix thread's own line, see the false sharing FIXME
+        //   above `played`): worst_block_ns via fetchMax, blocks, xruns, short_writes, ring_drops,
+        //   stolen_voices, and the worst gap between block starts (past ~32 ms the device ran dry);
+        //   take_worst_ns beside take_mixed_ns; ctl perf prints audio_block=avg/max and the
+        //   counters, agent/tool/perf.zig fails a worst block past 25 % of the 8 ms deadline or any
+        //   xrun
+        //   gain: the measure for the denormal, rtkit and adpcm fixes; xruns under a build become
+        //   visible
         const started = perf.now();
         self.mixer.mix(&buf);
         _ = self.mixed_ns.fetchAdd(perf.now() - started, .monotonic);

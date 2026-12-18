@@ -53,6 +53,18 @@ pub fn target(
             phys_device,
             bytes,
             c.VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+            // FIXME perf: the readback buffer asks host visible | coherent and mem.zig find_type
+            //   takes the first fit: type 3 here, system memory uncached (write combined), and
+            //   finish() runs frame_stats.compute byte by byte on the mapped memory and memcpys it
+            //   into history; measured 2026-12-18 (probe/renderer/memtype.c, 1280x720x4): uncached
+            //   memcpy 11.3 ms and frame_stats shaped reads 265 ms, cached (type 4) 0.155 ms and
+            //   0.28 ms
+            //   fix: ask host visible | host cached (coherent comes with it on nvidia); where the
+            //   picked type is not coherent call vkInvalidateMappedMemoryRanges after the wait,
+            //   before reading
+            //   gain: ~0.1-0.3 s per probed frame at 1280x720 (4x at 1440p): every golden replay
+            //   capture (37), ctl probe and shot; time Probe.finish or golden.txt's wall time
+            //   before and after
             c.VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | c.VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         );
         self.buffer_bytes = bytes;

@@ -220,6 +220,12 @@ fn clap_blinked(
     return waited * waited / clap_chirp % 2 == 1;
 }
 
+// FIXME perf: ~26 Status.find a live mob a frame (tint 5, limp 1, hp_bar 1, flames 1, piles 9 + 9,
+//   a tripod's head 5 more via scene.zig calling tinted twice): ~416 finds a frame at 16 mobs, each
+//   the 2720 B copy plus the 170 entry scan today (Status.zig FIXME)
+//   fix: one `Status.held(carrier) -> [kinds]u3` walk per mob in add_mobs, handed to tinted,
+//   limp_dy, fatigue.add and this; the tripod's tint computed once
+//   gain: ~14 us release, ~90 us debug a frame before the Status fix; 26 calls become 1 after it
 pub fn add(
     sorted: *EngineSorted,
     mob_table: *const EntityMobs,

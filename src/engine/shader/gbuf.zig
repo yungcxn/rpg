@@ -67,6 +67,16 @@ pub fn encode(
         rows,
     ) | layout.put(Place, "x", x[0]) | layout.put(Place, "y", y[0]);
     const g: f32 = @floatFromInt(place);
+    // FIXME perf: the gbuf grew from rg16 to rgba16 (commit b7e48c31, 2026-12-08) only to carry the
+    //   3 bit status tint in b; the light pass uses it only for tinted(tint, drawn), a ubo read on
+    //   every pixel even at tint 0
+    //   fix: apply the status remap in the scene pass (the lights ubo is bound to fragment shaders
+    //   already; emissive from the index before the remap, as now), drop tint_of and tinted() from
+    //   the light pass; then 31 bits remain (Bits 16, Place 15): R32_UINT written as uint once the
+    //   blend is gone (Renderer.zig .premultiplied FIXME), no unorm round trip in word();
+    //   supersedes the bit budget in the Resources.zig gbuf_format FIXME
+    //   gain: half the gbuf traffic in both passes and the march (kb/perf.txt precedent: rg16 took
+    //   light_fx 0.12-0.14 -> 0.09-0.11 ms); same pixels, goldens identical
     const b: f32 = @floatFromInt(tint);
     return @Vector(4, f32){ r / unorm16, g / unorm16, b / unorm16, 1.0 } *
         @as(@Vector(4, f32), @splat(coverage));

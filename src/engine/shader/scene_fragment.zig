@@ -141,6 +141,20 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     const ny: i32 = @intFromFloat(@floor(p[1]));
     const near = tinted(texel(nx, ny, is_map, org, quad, base), tint_in.*);
 
+    // FIXME perf: coverage is only 0 or 1, yet transparent fragments run the full encode, the
+    //   material fetch (sheet_material above, fetched before the index is known) and surface_bits
+    //   only to be multiplied by 0, and the blend reads and writes 8 B a fragment; discard works
+    //   now: `asm volatile ("OpDemoteToHelperInvocation")` inside an if compiles
+    //   (probe/shader/demote, -mcpu vulkan_v1_2+demote_to_helper_invocation emits the capability
+    //   and the extension, spirv 1.6 under our vulkan 1.3 api); @ctz is not implemented for spirv
+    //   fix: fetch the index first; at index 0 demote and return; then the material; the pipeline's
+    //   blend goes to .none (Renderer.zig FIXME); tool/shader.zig cpu_model gains
+    //   .demote_to_helper_invocation, Base.zig enables vk13 shaderDemoteToHelperInvocation; the
+    //   validation layer checks the module in debug (no local spirv-val); update kb/zig-spirv.txt
+    //   (its "no discard" line is wrong now)
+    //   gain: transparent fragments do no rop and fetch work, opaque ones write 4 B instead of
+    //   reading and writing 16; the scene pass stamp at stress 8 layers (the scene pass is ~2 of
+    //   the 3.27 ms there)
     const coverage: f32 = if (layout.get(Texel, "index", near) != 0) 1.0 else 0.0;
     // flat sprites lie on the ground: lit like it. the map stands as high as its terrain
     // (plateau tops and cliffs)

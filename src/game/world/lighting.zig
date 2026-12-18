@@ -54,6 +54,14 @@ pub fn sun_shadow(hour: f32) [2]f32 {
     return engine_daylight.sun_shadow(sun_path, hour);
 }
 
+// FIXME perf: interpolates the whole sun (a key scan, an fdiv, 2 fmodf per daylight.at) and
+//   compares with mem.eql, for an answer that changes twice a day; callers: system/world/use.zig
+//   shied per shy mob per tick (every kind but the tripod), card/Worn.zig, view/form/vampire.zig
+//   fix: `hour <= night_end or hour >= night_start`, both bounds derived at comptime from the sun
+//   keys, with a test over every tick of the day (the probe matched all 21600 ticks); in shied test
+//   `uses.flares` empty before is_night
+//   gain: 4.5 -> 1.5 ns release, 32.5 -> 2.5 ns debug a call (measured): ~30 ns a tick release, 0.3
+//   us debug at 10 awake mobs
 pub fn is_night(hour: f32) bool {
     return std.mem.eql(f32, &sun(hour), &engine_daylight.dark);
 }

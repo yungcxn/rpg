@@ -30,6 +30,13 @@ pub const Dir = enum(u2) {
 
     pub fn angle(d: Dir) f32 {
         const v = d.ahead();
+        // FIXME perf: Dir.angle runs the software atan2 to get one of 4 constants (sound per
+        //   footfall, particle spawns, Reach per rake tick, Game.zig, leopard); twins call atan2 on
+        //   cardinal vectors directly (Wellchain swing_round, Boulderhead lay_crack and meets_wall,
+        //   moon slam, Fire); measured: the axis inputs hit atan2's early outs, 3.3 vs 3.2 ns
+        //   (probe/micro-core/math/atan.zig)
+        //   fix: a switch returning 0, pi/2, pi, -pi/2 (equal to atan2's results: test them);
+        //   simpler code, no measurable gain
         return std.math.atan2(v[1], v[0]);
     }
 
@@ -178,6 +185,15 @@ pub fn countdown_frame(ticks: u16, left: u16, frames: u32) u32 {
 }
 
 pub fn cell(s: Strip, at: u32) u32 {
+    // FIXME perf: a runtime modulo per sprite (14 sites a frame) though most callers pass a frame
+    //   already in range; player/look.zig frame's own `% strip().frames` repeats it; more runtime
+    //   divides per sprite: look.zig shown_dir `/ move_spec.active`, view/mob/grazer.zig `tick /
+    //   row.lawn.?.turn_ticks` for every grazer though only .blind reads it, view/mob.zig poise
+    //   fill, banger.zig, pigeonhole.zig, view/player.zig, effect.zig `% sizes`, zap.zig,
+    //   thunder.zig, kittygun.zig, status.zig; countdown_frame above one per mob a frame
+    //   fix: `if (at < s.frames) at else at % s.frames`; grazer computes it in its arm; comptime
+    //   divisors where the divisor takes 1-3 values
+    //   gain: ~10-25 cycles each, 40-100 a frame: 0.1-0.3 us at worst
     const f: u8 = @intCast(at % s.frames);
     return @bitCast(
         shader_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },

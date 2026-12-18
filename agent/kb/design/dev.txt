@@ -57,3 +57,6 @@ what the code cannot say by itself.
 - game sources: the png is the single source of drawn art; tool/derive.zig makes every derived
   form at build; blender renders and the font styles stay png source: before a rerun px patch
   records the hand edits against a fresh render; a grid only copying its png is deleted.
+- builds (the user 2026-12-18): the vulkan validation layer only in a zig debug build that is
+  also a dev build (-Ddev), off for ctl perf timing runs; the player release (-Ddev=false)
+  pins its cpu floor at x86_64_v3 (avx2, fma), dev builds stay native.

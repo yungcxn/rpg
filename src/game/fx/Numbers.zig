@@ -22,6 +22,12 @@ pub const pop_ticks = 40;
 pub const max_chains = 24;
 pub const max_pops = 24;
 
+// FIXME perf: small debug fills and wide fields: Chain.since is u16 for at most 80 (u8: Chain 24 ->
+//   16 B; the dump layout changes); view/fight/numbers.zig status_row [256]u8 needs entity_mob.max;
+//   view/scene.zig add_mobs chunks [mob_tripod.max_sprites] per tripod copied into sorted (write
+//   straight into sorted); form/vampire.zig buf [112]Placed of 12 B (at as [2]i8: 4 B);
+//   art/menu/card_row.zig Place tx, ty as u8
+//   gain: debug fills of a few KB a frame; rule (smallest int)
 pub const Chain = struct {
     mob: u8 = no_mob,
     source: Source = .blow,

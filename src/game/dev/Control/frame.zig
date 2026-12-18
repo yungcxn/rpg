@@ -23,6 +23,12 @@ pub fn cmd_probe(call: Control.Call) ?[]const u8 {
     return null;
 }
 
+// FIXME perf: nothing checks rules.txt "after load nothing faults or calls the kernel per frame",
+//   and work outside the laps (ctl poll before laps.begin, platform polling) is invisible in the
+//   cpu sum
+//   fix: getrusage(RUSAGE_THREAD) at the run's start and at its reply line: print minflt, nvcsw,
+//   nivcsw and utime+stime deltas; a nonzero minflt after the first frames is a finding by itself;
+//   utime+stime minus the lap sum is the unlapped time (dev only, two syscalls a run)
 pub fn cmd_perf(call: Control.Call) ?[]const u8 {
     const word = call.args.next() orelse return system_lap.line(&call.control.perf_buf);
     if (Control.eql(word, "off")) {
