@@ -76,6 +76,7 @@ pub const strings: Strings = .{
             .boulderhead = "Boulderhead",
             .wellchain = "Well Chain",
             .kittygun = "Kittygun",
+            .ebur = "Ebur",
         },
         .left_slot = "Left hand, slot {d}",
         .right_slot = "Right hand, slot {d}",

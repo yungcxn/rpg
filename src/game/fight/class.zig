@@ -53,6 +53,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .boulderhead = @import("weapon/boulderhead.zig"),
     .wellchain = @import("weapon/wellchain.zig"),
     .kittygun = @import("weapon/kittygun.zig"),
+    .ebur = @import("weapon/ebur.zig"),
     .thunder = @import("weapon/thunder.zig"),
     .fire = @import("weapon/fire.zig"),
     .glove = @import("weapon/glove.zig"),
@@ -104,7 +105,7 @@ comptime {
 
 // `deltas`: per move, the fields that differ from the hedgecutter's
 fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
-    @setEvalBranchQuota(30_000);
+    @setEvalBranchQuota(40_000);
     const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
@@ -254,6 +255,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .boulderhead = 2,
         .wellchain = 3,
         .kittygun = 3,
+        .ebur = 3,
     });
     for (std.enums.values(combat.Weapon)) |weapon| {
         const count = want.get(weapon);

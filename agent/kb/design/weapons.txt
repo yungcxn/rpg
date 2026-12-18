@@ -319,6 +319,15 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   shots, light arrows piercing); the table (confirmed 2026-12-17): level 1 fan 3, volley 5, no
   slowness; 2 +1 damage, +1 tile reach, fan 5, volley 7, the volley and the piercing shot add a
   slowness stack; 3 +1 damage, +1 tile, fan 7, volley 9, every arrow adds a stack.
+  Page 2026-12-17-ebur (the user 2026-12-18: "a vein of light, with warm glow"): level 1 the
+  cream ivory bow, ink string; level 2 a light vein down the ivory limbs (over the grip out and
+  the tips in); level 3 the bow of light, a light string and light arrows; the glow warm sand
+  round a white core (over cold sky). The ivory stays cream.
+  As built (the agent's picks 2026-12-18, ebur-class): a single arrow bends onto prey within 20
+  degrees of the facing; the fan spreads 3 tiles at its reach, the volley 6; the held light's
+  drawn walk looses the second light on release; the perfect release is let go within 8 ticks
+  of the full draw, the world holding a big blow's stop as the arrow leaves; arrows fly 8 px a
+  tick, the piercing shot 16 through up to 15 bodies; +1 damage a level is the shared +10%.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

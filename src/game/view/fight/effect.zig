@@ -95,6 +95,13 @@ const headed = std.EnumArray(EntityShots.Kind, ?EngineSheetStrip).init(.{
     .bullet = art_fx.bullet,
     .pellet = art_fx.pellet,
     .slug = art_fx.slug,
+    // shortcut: Kittygun's slug and tracer stand in for the arrows, until ebur-art
+    .arrow = art_fx.slug,
+    .arrow_slow = art_fx.slug,
+    .light_arrow = art_fx.bullet,
+    .piercing = art_fx.slug,
+    .piercing_slow = art_fx.slug,
+    .light_piercing = art_fx.bullet,
 });
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
@@ -227,6 +234,12 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
     .bullet = &.{},
     .pellet = &.{},
     .slug = &.{},
+    .arrow = &.{},
+    .arrow_slow = &.{},
+    .light_arrow = &.{},
+    .piercing = &.{},
+    .piercing_slow = &.{},
+    .light_piercing = &.{},
 });
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {

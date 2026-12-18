@@ -804,6 +804,7 @@ test {
     _ = @import("system/weapon/test_reach.zig");
     _ = @import("system/weapon/test_wellchain.zig");
     _ = @import("system/weapon/test_kittygun.zig");
+    _ = @import("system/weapon/test_ebur.zig");
     _ = @import("system/weapon/test_dreck.zig");
     _ = @import("system/weapon/test_fallow.zig");
     _ = @import("system/weapon/test_moon.zig");

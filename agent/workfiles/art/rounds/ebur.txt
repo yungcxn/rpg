@@ -15,5 +15,7 @@ round 1 (2026-12-17, concept, page 2026-12-17-ebur):
   3 white in its glow; the level 2 lines differ by a few px (visible at the page's 3x). Weak:
   the draw arm is a brown mass at the bow, no hand at the nock; facing down the string hides on
   the tunic; the warm glow is near the ivory's hue.
-- kept list: (none yet)
+- kept list: the vein (BOW_LOOK vein), the warm glow (BOW_LIGHT warm), the recurve, the
+  layout per facing (the user 2026-12-18: "its nice"); round 2 must split the warm glow from
+  the ivory hue (critic) without leaving warm sand.
 - never again: a bow too small for the 16 px body (round 1 try 1, 13 px tip to tip: a line).

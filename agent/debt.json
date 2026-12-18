@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-17 19:34",
-      "secs": 23.078660908,
+      "at": "2026-12-18 08:57",
+      "secs": 119.239840267,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-17 17:12",
-      "secs": 25.794,
+      "at": "2026-12-18 08:51",
+      "secs": 27.148,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -83,8 +83,8 @@
       "note": "again 2026-12-09 (docs only tree, the step cut by a tail; rerun green): entry gate-fail-log"
     },
     {
-      "at": "2026-12-17 17:18",
-      "secs": 180.782,
+      "at": "2026-12-18 08:57",
+      "secs": 183.869,
       "budget": 180,
       "cmd": "zig run agent/tool/gate.zig -- --gpu",
       "note": ""
@@ -157,6 +157,11 @@
       "secs": 58.08443658,
       "budget": 30,
       "cmd": "/home/can/.elan/bin/lake -d proofs",
+      "note": ""
+    },
+    {
+      "at": "2026-12-18 09:40",
+      "what": "shortcut: Ebur's stand-ins until ebur-art and ebur-sounds: the thrust pose (Pose ebur_*), Kittygun's slug cells for arrows, the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
       "note": ""
     }
   ]

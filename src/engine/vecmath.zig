@@ -120,6 +120,13 @@ pub fn heading(deg: f32) @Vector(2, f32) {
     return .{ @cos(rad), @sin(rad) };
 }
 
+/// `v` turned by `radians` (clockwise on screen, y down)
+pub fn rotate(v: @Vector(2, f32), radians: f32) @Vector(2, f32) {
+    const cos = @cos(radians);
+    const sin = @sin(radians);
+    return .{ v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos };
+}
+
 pub fn middle(box: [4]f32) @Vector(2, f32) {
     return .{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
 }

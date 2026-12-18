@@ -3,6 +3,7 @@
 const std = @import("std");
 const Game = @import("../../Game.zig");
 const Kittygun = @import("Kittygun.zig");
+const aim = @import("aim.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const test_util = @import("../test_util.zig");
@@ -98,7 +99,7 @@ test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the a
     const held = test_util.press(.heavy);
     for (0..fight_combat.charge_full + 2) |_| game.step(held);
     while (game.runs.kittygun.leap == .home) game.step(.empty);
-    try t.expectEqual(@as(?Kittygun.Prey, .{ .mob = 0 }), game.runs.kittygun.prey);
+    try t.expectEqual(@as(?aim.Prey, .{ .mob = 0 }), game.runs.kittygun.prey);
     while (game.player.mode == .attack) game.step(.empty);
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode != .attack);
@@ -125,7 +126,7 @@ test "kittygun: the pounce leaps at the training dummy and rakes it" {
     const held = test_util.press(.heavy);
     for (0..fight_combat.charge_full + 2) |_| game.step(held);
     while (game.runs.kittygun.leap == .home) game.step(.empty);
-    try t.expectEqual(@as(?Kittygun.Prey, .dummy), game.runs.kittygun.prey);
+    try t.expectEqual(@as(?aim.Prey, .dummy), game.runs.kittygun.prey);
     while (game.runs.kittygun.leap != .home) game.step(.empty);
     try t.expectEqual(@as(u32, Kittygun.rakes), game.dummy.hits);
 }
@@ -158,7 +159,7 @@ test "kittygun: a pounce with nothing ahead leaps out and comes home" {
     const held = test_util.press(.heavy);
     for (0..fight_combat.charge_full + 2) |_| game.step(held);
     while (game.runs.kittygun.leap == .home) game.step(.empty);
-    try t.expectEqual(@as(?Kittygun.Prey, null), game.runs.kittygun.prey);
+    try t.expectEqual(@as(?aim.Prey, null), game.runs.kittygun.prey);
     for (0..120) |_| game.step(.empty);
     try t.expectEqual(Kittygun.Leap.home, game.runs.kittygun.leap);
     try t.expectEqual(@as(u16, 0), taken(&game));

@@ -1,0 +1,151 @@
+//! Ebur, the ivory bow turning to light: far arrows, the fan, the volley, the piercing shot
+const combat = @import("../combat.zig");
+const Sounds = @import("../Sounds.zig");
+const FxSpray = @import("../../fx/Spray.zig");
+const BranchRow = @import("../BranchRow.zig");
+const engine_shader_layout = @import("engine:shader/layout.zig");
+// kb/design/weapons.txt Ebur; the arrows, the levels and the perfect release:
+// system/weapon/Ebur.zig
+
+const tile = engine_shader_layout.tile_px;
+// px an arrow flies at level 1 (each level a tile further), the volley's mid reach, the piercing
+// shot's long line; across: the fan's and the volley's spread at the reach's end
+pub const range = 8 * tile;
+const volley_range = 5 * tile;
+pub const pierce_range = 12 * tile;
+const arrow_width = 8;
+const fan_width = 3 * tile;
+const volley_width = 6 * tile;
+// stamina an arrow: range is paid for (fight/balance.zig)
+const arrow_stamina = 5;
+
+// a held light keeps the draw: the body walks slowly, facing locked, and the release looses; the
+// heavy volleys, the second heavy steps back and shoots; the charged heavy pierces
+pub const class: combat.Class = .{ .bag = true };
+pub const finish = combat.Class.heavy_charges;
+pub const branches: []const BranchRow = &.{};
+// shortcut: the claw's whoosh and rake stand in for the bow's own, until ebur-sounds
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
+pub const hit_sprays = FxSpray.none;
+
+/// the arrows a move looses at once at `gain` levels over the first: the fan and the volley
+/// widen by two a level (kb/design/weapons.txt Ebur levels), the rest one
+pub fn arrows(move: combat.Move, gain: u2) u8 {
+    const widened = 2 * @as(u8, gain);
+    return switch (move) {
+        .light3 => 3 + widened,
+        .heavy => 5 + widened,
+        .light1, .light2, .light4, .heavy2, .charge, .charged, .roll_attack => 1,
+        .sprint_attack, .riposte, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => 1,
+        .reach_level, .reach_run, .run_hop, .late_light, .late_heavy, .lunge => 1,
+        .back_cut, .side_cut, .finisher, .caught, .catch_cut => 1,
+        .level1, .level2, .level3, .level4, .level5 => 1,
+    };
+}
+
+fn shot(windup: u16, recover: u16, damage: u16, stamina: f32) combat.Spec {
+    const active = 2;
+    return .{
+        .windup = windup,
+        .active = active,
+        .recover = recover,
+        .motion = .ebur_loose,
+        .damage = damage,
+        .poise = 1,
+        .reach = range,
+        .sweep = arrow_width,
+        .step = 0,
+        .stamina = stamina,
+        .chain_from = windup + active + 2,
+        .cancel_from = windup + active + 4,
+        .charges = false,
+    };
+}
+
+fn chained(arrow: combat.Spec, to: combat.Move) combat.Spec {
+    var out = arrow;
+    out.chain = to;
+    return out;
+}
+
+fn drawn_on(arrow: combat.Spec) combat.Spec {
+    var out = arrow;
+    out.niche.held = .flurry;
+    return out;
+}
+
+// ticks a drawn walk lasts before the hold draws it on again
+const draw_cycle = 30;
+
+pub const moves = .{
+    .light1 = drawn_on(shot(5, 12, 8, arrow_stamina)),
+    .light2 = drawn_on(shot(3, 12, 8, arrow_stamina)),
+    .light3 = blk: {
+        var out = shot(8, 16, 14, arrow_stamina);
+        out.poise = 2;
+        out.sweep = fan_width;
+        break :blk out;
+    },
+    // the drawn walk: the arrow nocked and held, the body walking slowly with its facing kept;
+    // let go, the second light looses at once
+    .flurry = .{
+        .windup = 0,
+        .active = 0,
+        .recover = draw_cycle,
+        .motion = .ebur_draw,
+        .step = 0,
+        .chain_from = draw_cycle - 1,
+        .cancel_from = 0,
+        .niche = .{ .walk = 0.5, .held = .flurry, .let_go = .light2 },
+    },
+    .heavy = blk: {
+        var out = shot(10, 18, 9, 10);
+        out.poise = 2;
+        out.reach = volley_range;
+        out.sweep = volley_width;
+        out.chain = .light1;
+        out.chain_heavy = .heavy2;
+        out.chain_from = 16;
+        out.cancel_from = 20;
+        break :blk out;
+    },
+    // a tile back as the arrow leaves (system/weapon/Ebur.zig step)
+    .heavy2 = blk: {
+        var out = shot(6, 16, 10, 8);
+        out.poise = 2;
+        out.chain = .light1;
+        out.chain_from = 12;
+        out.cancel_from = 16;
+        out.niche.back_hop = tile;
+        break :blk out;
+    },
+    // the piercing shot: one long arrow through every machine on its line
+    .charged = .{
+        .windup = 4,
+        .active = 2,
+        .recover = 16,
+        .motion = .ebur_loose,
+        .damage = 24,
+        .poise = 6,
+        .reach = pierce_range,
+        .sweep = arrow_width,
+        .step = 0,
+        .stamina = 14,
+        .cancel_from = 14,
+    },
+    .charge = .{ .windup = combat.charge_max, .active = 0, .recover = 0, .motion = .ebur_draw },
+    .roll_attack = chained(shot(3, 12, 8, arrow_stamina), .light2),
+    .sprint_attack = chained(shot(4, 14, 8, arrow_stamina), .light2),
+    // point blank, an arrow; class.zig sets its damage
+    .riposte = .{
+        .windup = 8,
+        .active = 2,
+        .recover = 16,
+        .motion = .ebur_loose,
+        .poise = 2,
+        .reach = 2 * tile,
+        .sweep = arrow_width,
+        .step = 0,
+        .invulnerable = true,
+    },
+};

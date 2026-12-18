@@ -37,6 +37,14 @@ pub const Kind = enum(u8) {
     bullet,
     pellet,
     slug,
+    // Ebur's: an arrow, slowing (the level 2 volley), of light (level 3, every arrow slows); the
+    // piercing shot by level alike
+    arrow,
+    arrow_slow,
+    light_arrow,
+    piercing,
+    piercing_slow,
+    light_piercing,
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
@@ -192,11 +200,72 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .impact = .round_hit,
         .glow_z = kitty_up,
     },
+    .arrow = arrow_of(null),
+    .arrow_slow = arrow_of(slowing),
+    .light_arrow = arrow_of(slowing),
+    .piercing = piercing_of(null),
+    .piercing_slow = piercing_of(slowing),
+    .light_piercing = piercing_of(slowing),
 });
+
+// Ebur's arrows fly at the bow's height; a level reaches a tile further by skipping less of the
+// flight (system/weapon/Ebur.zig); each stacks a slow up to `slowing.max`
+const arrow_up = 8;
+pub const arrow_speed = 8;
+const piercing_speed = 16;
+const slowing: Inflict = .{
+    .kind = .slow,
+    .ticks = Status.rules.get(.slow).ticks,
+    .max = Status.rules.get(.slow).max,
+};
+
+// shortcut: the claw's rake and Kittygun's sparks stand in for the arrows' own, until ebur-art
+// and ebur-sounds
+fn arrow_of(status: ?Inflict) Spec {
+    return .{
+        .speeds = &steady(arrow_speed, 20),
+        .along = arrow_speed,
+        .across = 3,
+        .up = arrow_up,
+        .poise = 1,
+        .status = status,
+        .hit = .rake,
+        .trail = .spark,
+        .shards = .spark,
+        .impact = .round_hit,
+        .glow_z = arrow_up,
+    };
+}
+
+// one long arrow through every body on its line, a heavy blow each
+fn piercing_of(status: ?Inflict) Spec {
+    return .{
+        .speeds = &steady(piercing_speed, 15),
+        .along = piercing_speed,
+        .across = 4,
+        .up = arrow_up,
+        .pierce = std.math.maxInt(u4),
+        .poise = 6,
+        .status = status,
+        .weight = .heavy,
+        .hit = .rake,
+        .trail = .spark,
+        .shards = .spark,
+        .impact = .round_hit,
+        .glow_z = arrow_up,
+    };
+}
 
 // Kittygun's rounds fly at the height of the cat's mouth from the side, their ground on the
 // feet's line (system/weapon/Kittygun.zig mouth)
 const kitty_up = 6;
+
+/// px a kind flies its whole curve
+pub fn flight(kind: Kind) f32 {
+    var px: f32 = 0;
+    for (specs.get(kind).speeds) |speed| px += speed;
+    return px;
+}
 
 pub const home_share = 2;
 /// a lobbed bomb's height, px (the view and the flames it sheds share it)

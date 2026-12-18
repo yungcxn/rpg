@@ -38,6 +38,7 @@ pub const files = std.EnumArray(fight_combat.Weapon, type).init(.{
     .boulderhead = @import("weapon/Boulderhead.zig"),
     .wellchain = @import("weapon/Wellchain.zig"),
     .kittygun = @import("weapon/Kittygun.zig"),
+    .ebur = @import("weapon/Ebur.zig"),
     .thunder = WeaponThunder,
     .fire = WeaponFire,
     .glove = WeaponGlove,

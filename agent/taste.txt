@@ -907,3 +907,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   the step and the cadence)
 2026-12-17 page status-icons (poison: dark drop, purple drop, vial; slow: hourglass, clock,
   hourglass turning over): "purple drop, hourglass" (taken as the running hourglass, not the turn)
+2026-12-18 page 2026-12-17-ebur (1 the level line: a grip out, b tips in, c a vein; 2 the glow:
+  cold or warm): "a vein of light, with warm glow. review done. its nice" (1 c, 2 warm)

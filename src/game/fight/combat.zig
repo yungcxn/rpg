@@ -19,6 +19,7 @@ pub const Weapon = enum(u8) {
     boulderhead,
     wellchain,
     kittygun,
+    ebur,
     thunder,
     fire,
     glove,
@@ -241,6 +242,9 @@ pub const Motion = enum(u8) {
     kitty_burst,
     kitty_blast,
     kitty_release,
+    // Ebur's: the arrow loosed, the draw held (the drawn walk, the charge)
+    ebur_loose,
+    ebur_draw,
     // the cyborg's: the cannon's aim and recoil, the overdrive punch's lunge
     shoot,
     punch,

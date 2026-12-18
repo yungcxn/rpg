@@ -38,6 +38,13 @@ const shot_lights = std.EnumArray(EntityShots.Kind, ShotLight).init(.{
     .bullet = .{ .radius = 0, .color = 0 },
     .pellet = .{ .radius = 0, .color = 0 },
     .slug = .{ .radius = 0, .color = 0 },
+    .arrow = .{ .radius = 0, .color = 0 },
+    .arrow_slow = .{ .radius = 0, .color = 0 },
+    // Ebur's light arrows glow warm sand (the user 2026-12-18, page ebur)
+    .light_arrow = .{ .radius = 12, .color = 0xffd890 },
+    .piercing = .{ .radius = 0, .color = 0 },
+    .piercing_slow = .{ .radius = 0, .color = 0 },
+    .light_piercing = .{ .radius = 18, .color = 0xffd890 },
 });
 
 const glowy_light_radius = 44;

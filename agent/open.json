@@ -22,7 +22,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-17 19:40",
       "after": [],
       "notes": [
@@ -43,40 +43,47 @@
         {
           "id": "ebur-concept",
           "title": "concept page: the bow per level (ivory grip to light), drawn and loosing in game",
-          "state": "review",
+          "state": "done",
           "notes": [
             "1 the level line: a grip out, b tips in, c a vein; 2 the glow: cold or warm",
             "model agent/workfiles/blender/player/bow.py; log rounds/ebur.txt"
-          ],
-          "page": "2026-12-17-ebur"
+          ]
         },
         {
           "id": "ebur-class",
           "title": "the class: moves, arrow Shots kinds, levels; tests",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "moves and levels in kb/design/weapons.txt Ebur (q and a 2026-12-17)",
-            "reach as Kittygun: combat.Weapon, class.zig, fight/weapon/ebur.zig, Shots kinds",
-            "system/weapon/Ebur.zig (release, pierce), balance, en.zig, hud; motions borrow"
+            "built: fight/weapon/ebur.zig, system/weapon/Ebur.zig + prey.zig (shared w/ Kittygun)",
+            "Shots arrow kinds x6, test_ebur.zig; stand-ins: claw sounds, slug cells, sword sign",
+            "agent picks: 20 deg pull, perfect window 8 ticks, hit stop on release, bag_slots 21"
           ]
         },
         {
           "id": "ebur-tree",
           "title": "tree twig ebur_rule and _art: words, menu model, spots, menu.png; level tests",
-          "state": "idea",
-          "notes": []
+          "state": "ready",
+          "notes": [
+            "blade_gain reads the twigs: level tests wait here (fan 5/7, volley 7/9,",
+            "reach a tile a level, L3 light arrow slows); twig look on a page (Kittygun's: yarn)"
+          ]
         },
         {
           "id": "ebur-art",
           "title": "bow model, sheet strips, draw and loose bodies, view/fight/ebur.zig hand and arrows",
           "state": "idea",
-          "notes": []
+          "notes": [
+            "round 2: draw/loose bodies (Pose ebur_* borrow thrust), arrow cells, hud sign",
+            "warm glow split from the ivory hue (critic round 1)"
+          ]
         },
         {
           "id": "ebur-sounds",
           "title": "Ebur sounds per level: draw, loose, arrow hits, the charged shot; listen page",
           "state": "idea",
-          "notes": []
+          "notes": [
+            "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release"
+          ]
         }
       ]
     },

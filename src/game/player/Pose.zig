@@ -152,6 +152,16 @@ const others = struct {
     pub const kitty_burst: Pose = kitty(.{ 0, 1, 1, 4, 4 });
     pub const kitty_blast: Pose = kitty(.{ 0, 1, 1, 2, 4 });
     pub const kitty_release: Pose = kitty(.{ 0, 3, 3, 3, 3 });
+    // shortcut: Ebur borrows the thrust until its draw and loose bodies (ebur-art)
+    pub const ebur_loose: Pose = .{ .body = art_player.arcs.get(.thrust), .arc = .thrust };
+    // the drawn walk strides on unheard, its draw sound once (Game.zig striding)
+    pub const ebur_draw: Pose = .{
+        .body = art_player.arcs.get(.thrust),
+        .frames = still,
+        .arc = .thrust,
+        .held = true,
+        .strides = true,
+    };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{
         .body = art_player.arcs.get(.thrust),

@@ -14,8 +14,7 @@ const engine_shader_layout = @import("engine:shader/layout.zig");
 const Context = @import("Context.zig");
 const Player = @import("../../Player.zig");
 const art_player = @import("../../art/player.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
-const overworld = @import("../../overworld.zig");
+const aim = @import("aim.zig");
 const fight_weapon_kittygun = @import("../../fight/weapon/kittygun.zig");
 
 const Kittygun = @This();
@@ -41,15 +40,12 @@ const purr_gain = 200;
 
 pub const Leap = enum { home, out, rake, back };
 
-/// what the pull draws a round onto and the pounce leaps at: a living mob or the training dummy
-pub const Prey = union(enum) { mob: u8, dummy };
-
 // the cat out of the arms: where it is (in the air, as a shot's middle), the facing it leapt
 // at and what it rakes
 leap: Leap = .home,
 pos: @Vector(2, f32) = .{ 0, 0 },
 dir: EngineSheetStrip.Dir = .down,
-prey: ?Prey = null,
+prey: ?aim.Prey = null,
 ticks: u16 = 0,
 raked: u8 = 0,
 // the mob the riposte's blast went at: it stays down past the riposte's end, as a blade's does
@@ -78,48 +74,6 @@ fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, f32) {
 }
 
 const round_lead = 6;
-
-// where prey stands: its middle over its feet, the line a round's ground track must meet
-fn ground(scene: Scene, prey: Prey) @Vector(2, f32) {
-    return switch (prey) {
-        .mob => |i| .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) },
-        .dummy => EntityDummy.feet(overworld.baked.dummy),
-    };
-}
-
-// where the cat rakes prey: its body's middle
-fn middle(scene: Scene, prey: Prey) @Vector(2, f32) {
-    return switch (prey) {
-        .mob => |i| scene.mobs.middle(i),
-        .dummy => overworld.baked.dummy + EntityDummy.hit_at,
-    };
-}
-
-fn alive(scene: Scene, prey: Prey) bool {
-    return switch (prey) {
-        .mob => |i| scene.mobs.alive(i),
-        .dummy => true,
-    };
-}
-
-// the nearest prey within `reach` px of the feet whose way leaves the facing by less than the
-// angle of cosine `least`
-fn nearest_ahead(scene: Scene, least: f32, reach: f32) ?Prey {
-    var best: ?Prey = null;
-    var nearest = reach;
-    for (0..scene.mobs.n + 1) |i| {
-        const prey: Prey = if (i == scene.mobs.n) .dummy else .{ .mob = @intCast(i) };
-        if (!alive(scene, prey)) continue;
-        const to = ground(scene, prey) - scene.player.feet_middle();
-        const away = engine_vecmath.len(to);
-        if (away > nearest or @reduce(.Add, to * scene.player.dir.ahead()) <= least * away) {
-            continue;
-        }
-        nearest = away;
-        best = prey;
-    }
-    return best;
-}
 
 /// the rounds go out on their ticks and the release lets the cat go; no move strikes a blade
 pub fn blade(self: *Kittygun, context: Context, box: ?[4]f32) ?[4]f32 {
@@ -161,22 +115,21 @@ fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
     const least = @cos(std.math.degreesToRadians(pull_degrees[gain]));
-    const prey = nearest_ahead(scene, least, bullet_flight);
-    if (scene.player.move == .riposte) self.riposted = if (prey) |p| switch (p) {
-        .mob => |i| i,
-        .dummy => null,
-    } else null;
+    const prey = aim.nearest_ahead(scene, least, bullet_flight);
+    if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
-    const way = aim(scene, prey, from + @Vector(2, f32){ 0, EntityShots.specs.get(kind).up });
+    const ground = from + @Vector(2, f32){ 0, EntityShots.specs.get(kind).up };
+    const way = aim.toward(scene, prey, ground);
     if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
     const cone = std.math.degreesToRadians(cone_degrees[gain]);
     for (0..pellets) |k| {
         const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
-        fight_shot.shoot(scene, .pellet, .player, from, turned(way, share * cone), damage);
+        const turned = engine_vecmath.rotate(way, share * cone);
+        fight_shot.shoot(scene, .pellet, .player, from, turned, damage);
         scene.shots.skip(scene.shots.n - 1, pellet_skip[gain]);
     }
 }
@@ -194,27 +147,7 @@ fn round_of(move: fight_combat.Move) EntityShots.Kind {
     };
 }
 
-/// onto the prey's ground from the ground under the mouth (the round flies its height over that
-/// line), else along the facing
-fn aim(scene: Scene, prey: ?Prey, from: @Vector(2, f32)) @Vector(2, f32) {
-    const target = prey orelse return scene.player.dir.ahead();
-    return engine_vecmath.unit(ground(scene, target) - from);
-}
-
-const bullet_flight = flight(.bullet);
-
-// px a kind flies its whole curve
-fn flight(kind: EntityShots.Kind) f32 {
-    var px: f32 = 0;
-    for (EntityShots.specs.get(kind).speeds) |speed| px += speed;
-    return px;
-}
-
-fn turned(way: @Vector(2, f32), radians: f32) @Vector(2, f32) {
-    const cos = @cos(radians);
-    const sin = @sin(radians);
-    return .{ way[0] * cos - way[1] * sin, way[0] * sin + way[1] * cos };
-}
+const bullet_flight = EntityShots.flight(.bullet);
 
 fn voice(scene: Scene) fight_weapon_kittygun.Calls {
     return fight_weapon_kittygun.calls[scene.skilltree.blade_gain(.kittygun)];
@@ -232,7 +165,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
         .leap = .out,
         .pos = held_mouth(scene),
         .dir = scene.player.dir,
-        .prey = nearest_ahead(scene, 0, leap_reach),
+        .prey = aim.nearest_ahead(scene, 0, leap_reach),
     };
 }
 
@@ -285,11 +218,11 @@ fn leaping(self: *Kittygun, scene: Scene) void {
         if (@reduce(.And, self.pos == spot)) self.leap = .back;
         return;
     };
-    if (!alive(scene, prey)) {
+    if (!aim.alive(scene, prey)) {
         self.leap = .back;
         return;
     }
-    const target = middle(scene, prey);
+    const target = aim.middle(scene, prey);
     self.pos = engine_vecmath.toward(self.pos, target, leap_speed);
     if (!@reduce(.And, self.pos == target)) return;
     self.leap = .rake;
@@ -299,11 +232,11 @@ fn leaping(self: *Kittygun, scene: Scene) void {
 // a rake on landing, then every `rake_ticks`; the cat rides its prey till the last or its fall
 fn raking(self: *Kittygun, scene: Scene) void {
     const prey = self.prey.?;
-    if (!alive(scene, prey) or self.raked == rakes) {
+    if (!aim.alive(scene, prey) or self.raked == rakes) {
         self.leap = .back;
         return;
     }
-    self.pos = middle(scene, prey);
+    self.pos = aim.middle(scene, prey);
     defer self.ticks += 1;
     if (self.ticks % rake_ticks != 0) return;
 
