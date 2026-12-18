@@ -97,8 +97,9 @@ pub fn canary() void {
 }
 
 // the gpu passes of the newest finished frame (raw ms) and the mix thread's blocks since the last
-// frame (Audio.take_block_stats) join the frame
-pub fn end_frame(gpu_pass_ms: [3]f32, audio: anytype) void {
+// frame (Audio.take_block_stats) join the frame; a frame not kept (a perf window between its
+// steps) adds only to the run's counters
+pub fn end_frame(gpu_pass_ms: [3]f32, audio: anytype, kept: bool) void {
     if (!build_options.dev) return;
     if (!laps.on) return;
     const gpu_parts = [_]Part{ .gpu_shadow, .gpu_scene, .gpu_light };
@@ -116,7 +117,7 @@ pub fn end_frame(gpu_pass_ms: [3]f32, audio: anytype) void {
         run.lapped_ns += laps.frame[@backingInt(Part.canary)];
         for (laps.frame[0..cpu_parts]) |spent_ns| run.lapped_ns += spent_ns;
     }
-    laps.end_frame();
+    if (kept) laps.end_frame() else laps.drop_frame();
 }
 
 pub fn set_on(on: bool) void {
@@ -269,7 +270,18 @@ test "the line names every part and every counter, and the worst numbers still f
         .short_writes = 0,
         .ring_drops = 0,
         .stolen_voices = 0,
-    });
+    }, true);
+    begin();
+    lap(.player);
+    end_frame(.{ 0.1, 0.2, 0.3 }, .{
+        .mixed_ns = 5,
+        .worst_block_ns = 5,
+        .worst_gap_ns = 7,
+        .xruns = 1,
+        .short_writes = 0,
+        .ring_drops = 0,
+        .stolen_voices = 0,
+    }, false);
     end_run();
     var buf: [max_line]u8 = undefined;
     const got = line(&buf);
@@ -285,7 +297,7 @@ test "the line names every part and every counter, and the worst numbers still f
         try std.testing.expect(std.mem.indexOf(u8, got, name) != null);
     }
     try std.testing.expect(std.mem.indexOf(u8, got, " gpu_light=0.3000/0.3000/") != null);
-    try std.testing.expect(std.mem.indexOf(u8, got, " audio_xruns=1 ") != null);
+    try std.testing.expect(std.mem.indexOf(u8, got, " audio_xruns=2 ") != null);
 
     laps.recorded = record_frames;
     for (&laps.record) |*frame_ns| frame_ns.* = @splat(std.math.maxInt(u32));

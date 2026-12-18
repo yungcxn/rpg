@@ -1,6 +1,9 @@
-//! ctl commands that set the mobs: a state, a kind
+//! ctl commands that set the mobs: a state, a kind, a new one
 
 const std = @import("std");
+const engine_tile_grid = @import("engine:tile/grid.zig");
+const entity_mob = @import("../../entity/mob.zig");
+const EntityStatus = @import("../../entity/Status.zig");
 
 const Control = @import("../Control.zig");
 
@@ -37,5 +40,26 @@ pub fn cmd_kind(call: Control.Call) ?[]const u8 {
     mobs.poise[mob] = mobs.row(mob).poise;
     mobs.state[mob] = .patrol;
     mobs.timer[mob] = 0;
+    return "ok";
+}
+
+pub fn cmd_spawn(call: Control.Call) ?[]const u8 {
+    const mobs = &call.game.mobs;
+    const kind = std.meta.stringToEnum(@TypeOf(mobs.kind[0]), call.args.next() orelse "") orelse
+        return "err bad kind";
+    const tile_x = std.fmt.parseInt(i32, call.args.next() orelse "", 10) catch return "err bad tx";
+    const tile_y = std.fmt.parseInt(i32, call.args.next() orelse "", 10) catch return "err bad ty";
+    const mob = if (call.args.next()) |slot|
+        std.fmt.parseInt(usize, slot, 10) catch return "err bad mob"
+    else
+        mobs.n;
+    if (mob > mobs.n) return "err no such mob";
+    if (mob == entity_mob.max) return "err every mob slot is taken";
+    mobs.n = @max(mobs.n, @as(u8, @intCast(mob + 1)));
+    mobs.kind[mob] = kind;
+    mobs.home[mob] = .{ engine_tile_grid.tile_pos(tile_x), engine_tile_grid.tile_pos(tile_y) };
+    mobs.join_tables(mob);
+    mobs.rest(mob);
+    call.game.statuses.clear(EntityStatus.Carrier.mob(mob));
     return "ok";
 }

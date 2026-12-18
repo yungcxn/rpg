@@ -24,14 +24,29 @@ pub fn cmd_probe(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_perf(call: Control.Call) ?[]const u8 {
-    const word = call.args.next() orelse return system_lap.line(&call.control.perf_buf);
+    const control = call.control;
+    const word = call.args.next() orelse return system_lap.line(&control.perf_buf);
+    if (Control.eql(word, "close")) {
+        if (!control.perf_open) return "err no perf window open";
+        control.perf_open = false;
+        system_lap.end_run();
+        return system_lap.line(&control.perf_buf);
+    }
+    if (control.perf_open) return "err a perf window is open: perf close";
     if (Control.eql(word, "off")) {
-        call.control.perf_on = false;
+        control.perf_on = false;
         return "ok";
     }
-    call.control.perf_left = std.fmt.parseInt(u32, word, 10) catch return "err perf frames|off";
-    if (call.control.perf_left == 0) return "err perf frames|off";
-    call.control.perf_on = true;
+    if (Control.eql(word, "open")) {
+        control.perf_open = true;
+        control.perf_on = true;
+        system_lap.start_run();
+        return "ok";
+    }
+    const usage = "err perf frames|open|close|off";
+    control.perf_left = std.fmt.parseInt(u32, word, 10) catch return usage;
+    if (control.perf_left == 0) return usage;
+    control.perf_on = true;
     system_lap.start_run();
     return null;
 }

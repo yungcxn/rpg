@@ -57,11 +57,21 @@
         {
           "id": "perf-scene-commands",
           "title": "perf scenes: input inside a window, mob spawn, menu and audio state fields, ambience mute",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "perf N blocks ctl: no tap inside a window (perf open, then perf to end?)",
-            "combat_full cannot reach 16 mobs; skilltree_menu and sound_tail have no expect",
-            "sound_tail never reaches silence while the ambience bed plays (the denormal case)"
+            "built: perf open/close window, spawn, window= sounds= beds= fields, ambience on|off",
+            "scenes: combat_full 16 mobs awake + attacks inside, sound_tail ambience off, expects",
+            "blessed combat_full and sound_tail (fast, debug); left: gate --gpu --full"
+          ]
+        },
+        {
+          "id": "perf-code-prefault",
+          "title": "first run code pages fault mid frame: prefault the exe and the game library at load",
+          "state": "done",
+          "notes": [
+            "debug combat_full minflt 1 a run at frame 205 (scene); stack 4 MB touched: still 1",
+            "built: madvise POPULATE_READ per load segment, exe and lib: 0 faults, 0.46 ms load",
+            "left: gate --gpu --full"
           ]
         },
         {
@@ -1528,6 +1538,49 @@
         "ask at start: ring, moves, level count, palette within the 16, tree nodes"
       ],
       "est": 600
+    },
+    {
+      "id": "form-enhancements",
+      "title": "form enhancements: blood in the morph, hybrid quick morphs",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-18 17:30",
+      "after": [
+        "vampire-form",
+        "cyborg-form",
+        "leopard-form",
+        "wolf-form",
+        "cyborg-cannon",
+        "form-gates",
+        "fighter-form",
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 2026-12-18: after the forms; hybrid-morphs opens with a Q&A, nothing built first"
+      ],
+      "est": 400,
+      "subs": [
+        {
+          "id": "form-change-blood",
+          "title": "blood when changing form, in and back: the whole body tears and changes",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-18: blood on the change into a form and on the change back",
+            "ties to the blood topic (physics blood) and the morph in and back effects of every form",
+            "plan first: which forms bleed (cyborg oil?), where it sprays, sound per form; critic 1x 8x"
+          ]
+        },
+        {
+          "id": "hybrid-morphs",
+          "title": "hybrid morphs: quick partial morphs while attacking, not a half human half form look",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-18: no half human half form look; a quick morph, then back (a claw arm",
+            "for one swing); Q&A first: trigger, parts, duration, cost, per form, tree levels, against",
+            "the morph ring and timer rules; answers to kb/design/forms.txt, then build subjobs"
+          ]
+        }
+      ]
     },
     {
       "id": "love-in-detail",

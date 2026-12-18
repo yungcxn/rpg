@@ -105,6 +105,8 @@ tick: u32 = 0,
 day_tick: u32 = world_lighting.start_hour * world_lighting.ticks_per_hour,
 day: u32 = 0,
 weather_forced: ?world_weather.State = null,
+// off: the land is silent (ctl ambience; a perf scene's tail)
+ambience_on: bool = true,
 
 player: Player,
 vitals: player_health.Vitals = .{},
@@ -658,6 +660,11 @@ fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
     const ear = self.player.feet_middle();
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
         scene.put(.howl, echo_gain, system_world_listener.forest_side(tile_x, tile_y), echo_pitch);
+    if (!self.ambience_on) {
+        self.beds = .initFill(.{});
+        system_lap.lap(.ambience);
+        return;
+    }
     const heard = world_ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),

@@ -9,5 +9,7 @@ tap menu
 step 12
 tap skilltree
 step 60
+expect window=skilltree
 perf 300
+expect window=skilltree
 quit

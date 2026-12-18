@@ -35,6 +35,30 @@ noinline fn touch_stack() void {
     std.mem.doNotOptimizeAway(&deep);
 }
 
+// linux 5.14 (uapi mman-common.h): fill a range's page tables from the page cache
+const madv_populate_read = 22;
+
+// a page's first touch faults: a path first run late (a rare move, a new mob) would fault in its
+// code mid frame, so the image holding `code` (the exe, the game library) is mapped in at load
+fn prefault_image(code: usize) void {
+    std.posix.dl_iterate_phdr(code, error{Done}, prefault_if_holding) catch {};
+}
+
+fn prefault_if_holding(info: *std.posix.dl_phdr_info, _: usize, code: usize) error{Done}!void {
+    const segments = info.phdr[0..info.phnum];
+    for (segments) |segment| {
+        const start = info.addr + segment.vaddr;
+        if (segment.type == .LOAD and code >= start and code < start + segment.memsz) break;
+    } else return;
+    for (segments) |segment| {
+        if (segment.type != .LOAD) continue;
+        const end = info.addr + segment.vaddr + segment.memsz;
+        const start = std.mem.alignBackward(usize, info.addr + segment.vaddr, std.heap.pageSize());
+        _ = std.os.linux.madvise(@ptrFromInt(start), end - start, madv_populate_read);
+    }
+    return error.Done;
+}
+
 fn refuse(comptime fmt: []const u8, args: anytype) noreturn {
     std.log.err(fmt ++ "; {s}", args ++ .{Options.usage});
     std.process.exit(2);
@@ -109,6 +133,8 @@ pub fn main(init: std.process.Init) !void {
     };
     if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
     touch_stack();
+    prefault_image(@intFromPtr(&main));
+    if (build_options.dev) prefault_image(@intFromPtr(api.frame));
 
     while (!platform.poll() and !running.api.quit(running.session.ptr)) {
         if (build_options.dev) {
@@ -186,6 +212,7 @@ fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u
         .assets = assets,
         .serial = running.serial,
     };
+    prefault_image(@intFromPtr(next.api.frame));
     const ms = (host.platform.seconds() - started) * 1000;
     return print("ok reload ms={d:.0} art={d} added={d} gone={d} retyped={d}", .{
         ms, @intFromBool(art), report.added, report.gone, report.retyped,

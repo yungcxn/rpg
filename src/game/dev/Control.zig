@@ -49,6 +49,8 @@ probe: ?Probe = null,
 // `perf <frames>`: frames left to run unpaced with scene and render, one tick each
 perf_left: u32 = 0,
 perf_on: bool = false,
+// `perf open` to `perf close`: a window whose stepped frames are measured, one tick each
+perf_open: bool = false,
 stress_load: stress.Stress = .{},
 fx: view_scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
@@ -69,6 +71,7 @@ pub const dump_skip = .{
     .probe = "a frame probe a ctl run waits on",
     .perf_left = "a perf run under way",
     .perf_on = "a perf run under way",
+    .perf_open = "a perf run under way",
     .stress_load = "a stress load is a ctl run's own",
     .probe_buf = "a probe's reply text",
     .perf_buf = "a perf run's reply text",
@@ -199,17 +202,23 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
     });
 }
 
-// the state line plus the load (awake mobs, shots, particles) and the nearest awake mob's fields
-// (the runner's traces keep `state` alone)
+// the state line plus the load (awake mobs, shots, particles), the window on top, the tick's
+// sounds and the ambience beds playing, and the nearest awake mob's fields (the runner's traces
+// keep `state` alone)
 pub fn state_line(game: *const Game, control: *const Control, view: View, buf: []u8) []const u8 {
     const head = state(game, control, view, buf);
     if (head.ptr != buf.ptr) return head;
     const mobs = &game.mobs;
-    const load_format = " mobs_awake={d} shots={d} particles={d}";
+    var beds: usize = 0;
+    for (game.beds.values) |bed| beds += @intFromBool(bed.gain > 0);
+    const load_format = " mobs_awake={d} shots={d} particles={d} window={s} sounds={d} beds={d}";
     const load = std.fmt.bufPrint(buf[head.len..], load_format, .{
         awake_mobs(mobs),
         game.shots.n,
         game.parts.n,
+        if (game.windows.top) |window| @tagName(window) else "-",
+        game.sounds.len,
+        beds,
     }) catch return too_long;
     const line = buf[0 .. head.len + load.len];
     const mob = nearest_awake_mob(mobs, &game.player) orelse return line;
@@ -453,6 +462,16 @@ test "commands drive the sim" {
     control.perf_left = 0;
     try t.expectEqualStrings("ok", control.command("perf off", &game, view, &buf).?);
     try t.expect(!control.perf_on);
+    try t.expect(refused(control.command("perf close", &game, view, &buf)));
+    try t.expectEqualStrings("ok", control.command("perf open", &game, view, &buf).?);
+    try t.expect(control.perf_open and control.perf_on and !control.busy());
+    for ([_][]const u8{ "perf open", "perf 3", "perf off" }) |inside| {
+        try t.expect(refused(control.command(inside, &game, view, &buf)));
+    }
+    const window_line = control.command("perf close", &game, view, &buf).?;
+    try t.expect(std.mem.startsWith(u8, window_line, "perf frames=0 "));
+    try t.expect(!control.perf_open);
+    try t.expectEqualStrings("ok", control.command("perf off", &game, view, &buf).?);
     try t.expect(control.command("probe", &game, view, &buf) == null);
     try t.expect(control.busy());
     const stats = .{
@@ -527,6 +546,59 @@ test "the state line names the nearest awake mob's kind, state, timer, hp and po
     const line = state_line(&game, &control, view, &buf);
     try t.expect(std.mem.indexOf(u8, line, " mobs_awake=") != null);
     try t.expect(std.mem.indexOf(u8, line, " mob=") != null);
+}
+
+test "spawn puts a fresh mob on a tile in the next slot or slot i, never past the last" {
+    const t = std.testing;
+    var game = Game.init();
+    var control: Control = .{};
+    var buf: [64]u8 = undefined;
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    const world_mobs = game.mobs.n;
+    try t.expectEqualStrings("ok", control.command("spawn tripod 3 4", &game, view, &buf).?);
+    try t.expectEqual(world_mobs + 1, game.mobs.n);
+    const added = world_mobs;
+    try t.expect(game.mobs.kind[added] == .tripod and game.mobs.tripods.has(added));
+    try t.expectEqual(@Vector(2, f32){ 48, 64 }, game.mobs.pos[added]);
+    try t.expectEqual(game.mobs.row(added).hp, game.mobs.hp[added]);
+    game.mobs.hp[0] = 1;
+    _ = control.command("status 0 poison 2", &game, view, &buf);
+    try t.expectEqualStrings("ok", control.command("spawn banger 5 6 0", &game, view, &buf).?);
+    try t.expectEqual(@as(u3, 0), game.statuses.stacks(.mob(0), .poison));
+    try t.expect(game.mobs.kind[0] == .banger and game.mobs.blasters.has(0));
+    try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
+    try t.expectEqual(world_mobs + 1, game.mobs.n);
+    for (game.mobs.n..game.mobs.kind.len) |_| {
+        try t.expectEqualStrings("ok", control.command("spawn crab 7 8", &game, view, &buf).?);
+    }
+    const bad_spawns = [_][]const u8{
+        "spawn crab 7 8", "spawn crab 7 8 99", "spawn wyrm 1 1", "spawn crab x 1",
+    };
+    for (bad_spawns) |bad| {
+        try t.expect(refused(control.command(bad, &game, view, &buf)));
+    }
+    for (0..30) |_| game.step(.empty);
+}
+
+test "ambience off silences the land's beds; the state line names beds, sounds and the window" {
+    const t = std.testing;
+    var game = Game.init();
+    var control: Control = .{};
+    var buf: [max_state]u8 = undefined;
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    for (0..3) |_| game.step(.empty);
+    try t.expectEqualStrings("ok", control.command("expect beds>0 window=-", &game, view, &buf).?);
+    try t.expectEqualStrings("ok", control.command("ambience off", &game, view, &buf).?);
+    for (0..3) |_| game.step(.empty);
+    const silent = control.command("expect beds=0 sounds=0", &game, view, &buf).?;
+    try t.expectEqualStrings("ok", silent);
+    game.windows.top = .skilltree;
+    try t.expectEqualStrings("ok", control.command("expect window=skilltree", &game, view, &buf).?);
+    try t.expect(refused(control.command("ambience loud", &game, view, &buf)));
+    try t.expectEqualStrings("ok", control.command("ambience on", &game, view, &buf).?);
+    game.windows.top = null;
+    for (0..3) |_| game.step(.empty);
+    try t.expectEqualStrings("ok", control.command("expect beds>0", &game, view, &buf).?);
 }
 
 test "taps run one per tick in order, a release tick between taps sharing an action" {
@@ -804,6 +876,20 @@ pub const commands = [_]Command{
         .run = control_mob.cmd_kind,
     },
     .{
+        .name = "spawn",
+        .usage = "spawn <kind> <tx> <ty> [i] a fresh mob of that kind at home on a tile, in " ++
+            "slot i (the mob there goes) or the next free one (perf scenes up to every slot)",
+        .sim = true,
+        .run = control_mob.cmd_spawn,
+    },
+    .{
+        .name = "ambience",
+        .usage = "ambience <on|off> the land's own sounds (beds, birds, calls): off is silence " ++
+            "but for what the player and the mobs make (a perf scene's tail)",
+        .sim = true,
+        .run = control_world.cmd_ambience,
+    },
+    .{
         .name = "stress",
         .usage = "stress <sprites> <lights> extra render load spread over the view (perf tests)",
         .run = control_world.cmd_stress,
@@ -822,9 +908,11 @@ pub const commands = [_]Command{
     },
     .{
         .name = "perf",
-        .usage = "perf [frames|off] cost per system: frames runs that many unpaced frames (a " ++
-            "tick, scene and render each) then replies one line min/p50/mean/p99/max ms per " ++
-            "part and the run's counters; none: the run's line again",
+        .usage = "perf [frames|open|close|off] cost per system: frames runs that many unpaced " ++
+            "frames (a tick, scene and render each) then replies one line min/p50/mean/p99/max " ++
+            "ms per part and the run's counters; open measures each frame a step ticks (one " ++
+            "tick a frame) until close replies the line, so taps and commands land inside; " ++
+            "none: the run's line again",
         .run = control_frame.cmd_perf,
     },
     .{

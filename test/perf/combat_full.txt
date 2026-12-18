@@ -1,5 +1,6 @@
-# perf scene: a fight in the rain at the wrecks: the first mob a poisoned, slowed banger of 3000
-# hp banging at the player, the next mobs awake, the sword's first swing, splashes all along
+# perf scene: a fight in the rain at the wrecks with every mob slot awake around the player: the
+# first mob a poisoned, slowed banger of 3000 hp, the far mobs and three more brought in; inside
+# the window the sword swings, rolls and hits heavy among them, splashes all along
 pause
 fx impact off
 weather rain
@@ -10,11 +11,32 @@ step 2
 kind 0 banger 3000
 status 0 poison 2
 status 0 slow 2
+spawn crab 28 20 5
+spawn crab 19 21 6
+spawn banger 30 26 8
+spawn tripod 17 25 9
+spawn kite 27 27 11
+spawn kite 21 19 12
+spawn crab 31 22
+spawn grazer 18 23
+spawn collie 25 27
 tp 24 23
 tap left
 step 30
-expect rhp>0 mobs_awake>1 particles>10
+expect rhp>0 mobs_awake=16 particles>5
+perf open
 tap attack
-perf 300
-expect rhp>0 particles>10
+step 50
+tap attack
+step 50
+tap roll
+step 50
+tap heavy
+step 50
+tap attack
+step 50
+tap attack
+step 50
+perf close
+expect hp>0 mobs_awake=16 particles>10
 quit

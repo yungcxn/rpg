@@ -1,19 +1,23 @@
 # perf scene: silence after a loud sound: banger 8 bangs beside the player (as test/sim
 # banger_turn.txt), then stands held while the mix's echo and low pass tails decay toward
-# denormals (kb/perf.txt) through the window
+# denormals (kb/perf.txt) through the window, the land's own sounds off so nothing else plays
 pause
 fx impact off
 weather clear
 clock 12
+ambience off
 tp 88 30
 tap left
 step 1
 tap attack
 step 12
-expect mob=banger:8
+expect mob=banger:8 beds=0
 tp 84 30
 mob 8 hiss 1
 step 12
 mob 8 recover 60000
+step 30
+expect beds=0 sounds=0
 perf 300
+expect beds=0 sounds=0
 quit

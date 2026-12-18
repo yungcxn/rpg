@@ -1,4 +1,4 @@
-//! ctl commands that set the world: tp, clock, weather, cloud, stress, fx
+//! ctl commands that set the world: tp, clock, weather, cloud, stress, fx, ambience
 
 const std = @import("std");
 const world_weather = @import("../../world/weather.zig");
@@ -66,4 +66,12 @@ pub fn cmd_fx(call: Control.Call) ?[]const u8 {
         return "ok";
     };
     return "err fx shadows normals sun clouds wind impact";
+}
+
+pub fn cmd_ambience(call: Control.Call) ?[]const u8 {
+    const word = call.args.next() orelse "";
+    const on = Control.eql(word, "on");
+    if (!on and !Control.eql(word, "off")) return "err ambience on|off";
+    call.game.ambience_on = on;
+    return "ok";
 }

@@ -183,14 +183,16 @@ fn golden(self: *const Session, view: [2]f32) engine_dev_golden.Setup {
     return .{ .view = view, .assets = self.assets, .dirs = golden_dirs };
 }
 
-// ticks to run now; a paused windowless run (headless, offscreen) runs a step's ticks at once:
-// nothing watches the wall clock there; otherwise real time decides
+// ticks to run now; a paused windowless run (headless, offscreen) runs a step's ticks at once
+// (nothing watches the wall clock there), a tick a frame inside a perf window; otherwise real
+// time decides
 fn due_ticks(self: *Session, elapsed: f64, windowless: bool) u32 {
     if (build_options.dev and windowless) {
         if (self.remote.perf_left > 0) return 1;
         if (self.remote.paused) {
             self.pending = 0;
-            return self.remote.steps_left;
+            const steps = self.remote.steps_left;
+            return if (self.remote.perf_open) @min(steps, 1) else steps;
         }
     }
     return engine_pace.due_ticks(&self.pending, elapsed);
@@ -237,16 +239,18 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
     };
 
     const now = platform.seconds();
-    const measuring = build_options.dev and self.remote.perf_left > 0;
     sim.system_lap.set_on(build_options.dev and (self.remote.debug.on or self.remote.perf_on));
     sim.system_lap.begin();
     const due = self.due_ticks(now - self.last, platform.windowless());
     self.last = now;
+    const perf_frames = build_options.dev and self.remote.perf_left > 0;
+    var ticks_run: u32 = 0;
     for (0..due) |_| {
-        if (build_options.dev and !measuring and !self.remote.may_tick()) {
+        if (build_options.dev and !perf_frames and !self.remote.may_tick()) {
             self.pending = 0;
             break;
         }
+        ticks_run += 1;
         const keys = sim.input_control.sample(platform);
         const context = self.game.pad_context();
         const remote_pad = if (build_options.dev) self.remote.pad else null;
@@ -272,6 +276,8 @@ pub fn frame(self: *Session, host: *EngineHost) error{RenderFailed}!void {
         };
     }
 
+    const window_ticked = build_options.dev and self.remote.perf_open and ticks_run > 0;
+    const measuring = perf_frames or window_ticked;
     const ticks_pending: f32 = @floatCast(self.pending / engine_pace.tick_seconds);
     const t: f32 = if (self.remote.paused) 1 else ticks_pending;
     self.look.blend(t, self.clock_held, self.game.worn.rewind.beat() == .trace);
@@ -359,10 +365,12 @@ fn draw(
     if (build_options.dev) {
         sim.system_lap.render(renderer.take_submit_split());
         sim.system_lap.canary();
-        sim.system_lap.end_frame(renderer.gpu_pass_ms(), host.audio.take_block_stats());
+        // a frame between a window's steps ticks nothing: no frame of the run
+        const kept = measuring or !self.remote.perf_open;
+        sim.system_lap.end_frame(renderer.gpu_pass_ms(), host.audio.take_block_stats(), kept);
     }
     const ctl = dev_ctl(host) orelse return;
-    if (measuring) {
+    if (self.remote.perf_left > 0) {
         self.remote.perf_left -= 1;
         if (self.remote.perf_left == 0) {
             sim.system_lap.end_run();

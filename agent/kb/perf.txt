@@ -5,9 +5,10 @@ judged for this game; only what changes a decision here is kept.
 
 how: ctl perf <frames> (system/lap.zig, engine/perf.zig): every part's min/p50/mean/p99/max over
 the run, the gpu per pass, the audio worst block and counters, the thread's rusage; F3 an ewma
-and a 1 s max; test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). wait (offscreen
-pace, vsync, fence) is not cost; unlapped is the thread's cpu clock minus the laps (it goes
-negative when the thread is preempted inside a lap: laps are wall time).
+and a 1 s max; test/perf/ scenes, agent/tool/perf.zig the check (gate --perf). perf open to
+perf close measures only the frames its steps tick (one a frame), so a scene's taps land inside.
+wait (offscreen pace, vsync, fence) is not cost; unlapped is the thread's cpu clock minus the
+laps (it goes negative when the thread is preempted inside a lap: laps are wall time).
 - a timed run waits awake (2026-12-18, fast field_noon, ab 8 rounds sleep vs spin): sleeping the
   15 ms between frames timed a cold core, every cpu part 6-16x slower than awake (cpu 0.115 ->
   0.019 ms, player 0.0032 -> 0.0002, scene 0.036 -> 0.008), the canary only 2.4x (the clock; the
@@ -18,6 +19,11 @@ negative when the thread is preempted inside a lap: laps are wall time).
   reading rusage after every lap put it in the scene build of frame 4: the main thread's stack
   growing into a new page on a rare deep path. main.zig writes 512 KB of stack once at load (and
   Session.init the sprite and light buffers whole): 0 in all six scenes, fast and debug.
+  combat_full with 16 mobs and a heavy (2026-12-18): debug 1 a run, in the scene lap of frame
+  205, not the stack (4 MB touched: still 1) but a code or rodata page first run there (every
+  page of the exe and the library read at load: 0). main.zig madvises MADV_POPULATE_READ over
+  each load segment of the exe and the game library at load and after a reload: 0, 0.46 ms at
+  load in debug, reload 56-61 ms as before.
 - the gpu stamps are masked to the graphics family's timestampValidBits (64 on the 3070 ti and
   lavapipe; a narrower counter wraps), none written where it is 0 (the spec's rule).
 - perf ab (2026-12-18, adpcm history fix, 15 rounds fast): audio and audio_block the same in

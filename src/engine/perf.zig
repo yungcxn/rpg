@@ -253,6 +253,12 @@ pub fn Laps(comptime Part: type, comptime max_frames: usize) type {
             self.frame_instructions = @splat(0);
         }
 
+        // a frame that is no frame of the measure (a ctl perf window between its steps)
+        pub fn drop_frame(self: *Self) void {
+            self.frame = @splat(0);
+            self.frame_instructions = @splat(0);
+        }
+
         fn keep(self: *Self) void {
             if (self.recorded == max_frames) {
                 self.dropped += 1;
