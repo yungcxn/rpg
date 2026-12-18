@@ -6,6 +6,7 @@ import Proofs.Fit
 import Proofs.Flat
 import Proofs.Roll
 import Proofs.View
+import Proofs.Slide
 
 /-! test vectors for test/vector.zig: `vectors <dir>` writes one file per model,
 `vectors check <dir>` fails when a file differs (the model or the cases changed without
@@ -473,18 +474,76 @@ def viewText : String := Id.run do
     out := out ++ [viewLine w h]
   return "# width height => scale viewW viewH barX barY\n" ++ "\n".intercalate out ++ "\n"
 
+/-! slide.txt: the stepped mover (Proofs/Slide.lean) on a 6 by 6 tile grid, solid outside:
+`mask x y stepX stepY boxX boxY boxW boxH => endX endY stopX stopY`, positions and steps in
+subpixels (256 a px), bit ty * 6 + tx of the mask a solid tile. -/
+
+def gridSolid (mask : Nat) : Slide.Solid := fun tx ty =>
+  decide (tx < 0 ∨ ty < 0 ∨ 6 ≤ tx ∨ 6 ≤ ty) || (mask >>> (ty * 6 + tx).toNat) % 2 == 1
+
+def slideLine (mask : Nat) (x y sx sy ox oy w h : Int) : String :=
+  let (ex, ey, stopX, stopY) := Slide.slide (gridSolid mask) x y sx sy ox oy w h
+  let flag (b : Bool) : Nat := if b then 1 else 0
+  s!"{mask} {x} {y} {sx} {sy} {ox} {oy} {w} {h} => {ex} {ey} {flag stopX} {flag stopY}"
+
+/-- 36 random bits, about a quarter set -/
+def sparseMask (seed : Nat) : Nat × Nat := Id.run do
+  let mut seed := seed
+  let mut masks : List Nat := []
+  for _ in [0:2] do
+    let mut mask := 0
+    for _ in [0:3] do
+      seed := lcg seed
+      mask := mask * 4096 + high seed % 4096
+    masks := masks ++ [mask]
+  return (masks[0]! &&& masks[1]!, seed)
+
+def slideText : String := Id.run do
+  let wall : Nat := 1 <<< 8
+  let mut out : List String := [
+    slideLine wall 4096 4096 (48 * 256) 5 0 0 8 8,
+    slideLine wall 4096 4096 (-(3 * 256 + 128)) (20 * 256 + 64) 0 0 8 8,
+    slideLine wall (34 * 256) (18 * 256) 0 (3 * 256) 0 0 8 8,
+    slideLine wall 0 0 (-256) 0 0 0 8 8,
+    slideLine wall 4096 4096 100 (-100) 0 0 8 8,
+    slideLine 0 (40 * 256 + 255) (40 * 256) 1 0 2 3 12 5,
+    slideLine 0 (10 * 256) (10 * 256) (200 * 256) (-150 * 256) 0 0 1 1,
+    slideLine wall (20 * 256) (40 * 256) (20 * 256) (-30 * 256) 1 2 6 4]
+  let mut seed := 31
+  for _ in [0:800] do
+    let (mask, next) := sparseMask seed
+    seed := lcg next
+    let x : Int := (high seed % (112 * 256) : Nat) - 8 * 256
+    seed := lcg seed
+    let y : Int := (high seed % (112 * 256) : Nat) - 8 * 256
+    seed := lcg seed
+    let sx : Int := (high seed % (96 * 256) : Nat) - 48 * 256
+    seed := lcg seed
+    let sy : Int := (high seed % (96 * 256) : Nat) - 48 * 256
+    seed := lcg seed
+    let ox : Int := high seed % 9
+    seed := lcg seed
+    let oy : Int := high seed % 9
+    seed := lcg seed
+    let w : Int := 1 + high seed % 16
+    seed := lcg seed
+    let h : Int := 1 + high seed % 16
+    out := out ++ [slideLine mask x y sx sy ox oy w h]
+  return "# mask x y stepX stepY boxX boxY boxW boxH => endX endY stopX stopY\n" ++
+    "\n".intercalate out ++ "\n"
+
 def main (args : List String) : IO UInt32 := do
   match args with
   | ["check", dir] =>
     let mut bad := 0
-    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText)] do
+    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText), ("slide.txt", slideText)] do
       let cur ← IO.FS.readFile (dir ++ "/" ++ name)
       if cur != text then
         IO.eprintln s!"{dir}/{name} differs from the model: proofs/.lake/build/bin/vectors {dir}"
         bad := 1
     return bad
   | [dir] =>
-    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText)] do IO.FS.writeFile (dir ++ "/" ++ name) text
+    for (name, text) in files ++ rollFiles ++ [("view.txt", viewText), ("slide.txt", slideText)] do IO.FS.writeFile (dir ++ "/" ++ name) text
     return 0
   | _ =>
     IO.eprintln "usage: vectors [check] <dir>"

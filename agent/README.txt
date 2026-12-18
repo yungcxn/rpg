@@ -29,7 +29,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   frame_stats.zig (the clock and frame numbers it ships), draw.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
   pace.zig (real seconds into fixed ticks, the frame time), daylight.zig, vecmath.zig, ease.zig,
-  Bresenham.zig and Rng.zig,
+  Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
   (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, Bank.zig
@@ -119,7 +119,7 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 
 gates (all green before done): zig run agent/tool/gate.zig
 - runs in parallel, each step only when its inputs changed: zig build install test-quick (no
-  check: install does the same analysis) and release when compiled files changed, zig fmt
+  check: install does the same analysis), release and hot when compiled files changed, zig fmt
   --check, textlint, work lint, layer, style, dead, the tests of changed agent tools, lake build
   only on proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors
   check, the headless golden run and its replay when src, assets or tests changed.
@@ -172,8 +172,9 @@ a tool's folder by its tool, shell.zig and store.zig the libs they share.
 - ctl: drives the game (playbooks/ctl.txt); same_frame: offscreen equals window, pixel for pixel.
 - layer, style, dead, textlint: the lints (kb/design/code.txt), ratcheted by <tool>/allow.txt;
   layer --graph feeds agent/web/graph.html (the import graph, linked on the board).
-- decl, perf, pointers, dupes, release: compile time, frame time, stored pointers, repeated
-  code, the player release free of dev code (kb/perf.txt).
+- decl, perf, pointers, dupes, release, hot: compile time, frame time, stored pointers,
+  repeated code, the player release free of dev code, its memcpy, math calls and divides
+  (kb/perf.txt).
 - board: serves agent/ on 127.0.0.1:47320; agent/web/board.html shows open.json and the newest
   done lines, review pages under agent/pages/ (playbooks/review.txt).
 - screenshot: README.md's picture, docs/screenshot.png (post-commit).

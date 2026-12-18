@@ -53,6 +53,10 @@
       "secs": 30
     },
     {
+      "prefix": "zig run agent/tool/hot.zig",
+      "secs": 60
+    },
+    {
       "prefix": "*",
       "secs": 30
     }

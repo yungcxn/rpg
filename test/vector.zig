@@ -15,6 +15,7 @@ const fit_cases = @embedFile("vector/fit.txt");
 const flat_cases = @embedFile("vector/flat.txt");
 const roll_cases = @embedFile("vector/roll.txt");
 const view_cases = @embedFile("vector/view.txt");
+const slide_cases = @embedFile("vector/slide.txt");
 
 test "the text layout's Pen and Rows match the proven lean model on every vector" {
     var total: usize = 0;
@@ -440,4 +441,29 @@ test "frame.fit matches the proven lean model of the view fit" {
         n += 1;
     }
     try std.testing.expect(n >= 400);
+}
+
+test "Grid.slide matches the proven lean model of the stepped mover" {
+    const Small = @import("engine:tile/grid.zig").Grid(6, 6);
+    var lines = std.mem.splitScalar(u8, slide_cases, '\n');
+    _ = lines.next().?;
+    var n: usize = 0;
+    while (lines.next()) |line| {
+        if (line.len == 0) continue;
+        var fields = std.mem.tokenizeAny(u8, line, " =>");
+        const mask = try std.fmt.parseInt(u64, fields.next().?, 10);
+        var args: [12]i32 = undefined;
+        for (&args) |*arg| arg.* = try std.fmt.parseInt(i32, fields.next().?, 10);
+        const x, const y, const step_x, const step_y, const box_x, const box_y = args[0..6].*;
+        const box_w, const box_h, const end_x, const end_y = args[6..10].*;
+        const stop_x, const stop_y = args[10..].*;
+        var solid: Small.Solid = undefined;
+        for (&solid, 0..) |*tile, i| tile.* = mask >> @intCast(i) & 1 == 1;
+        const box = [4]i32{ box_x, box_y, box_w, box_h };
+        const slid = Small.slide(&solid, .{ x, y }, .{ step_x, step_y }, box);
+        try std.testing.expectEqual(@Vector(2, i32){ end_x, end_y }, slid.pos);
+        try std.testing.expectEqual([2]bool{ stop_x == 1, stop_y == 1 }, slid.blocked);
+        n += 1;
+    }
+    try std.testing.expect(n >= 800);
 }

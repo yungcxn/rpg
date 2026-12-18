@@ -21,6 +21,9 @@ models (2026-12-05; proofs/Proofs/*.lean and the vectors replay hold the theorem
   Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is off in SkilltreeBuy.lean.
 - the cards' rules are walked, not proven (test/walk/card.zig): the deck is 21 cards,
   three slots, a finite small state space.
+- Slide (2026-12-18): the leading edge test exact for a free box, so any walk of unit px steps
+  keeps a free box free (slide_free); out of the model: that the line reaches its end px and
+  the subpixel arithmetic (the replay of 809 cases checks both against grid.zig).
 - Fit and Flat: out of the model are the extent itself (font sheet, comptime checked) and
   blank rows' special case; the flat rect is exactly the plate only for a solid rectangle
   (an L or a hole off the cross is not seen).

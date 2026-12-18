@@ -1,4 +1,7 @@
-//! a tile grid of any size: its collision grid and the box tests over it
+//! a tile grid of any size: its collision grid, the box tests and the stepped mover over it
+const std = @import("std");
+const Bresenham = @import("engine:Bresenham.zig");
+const fixed = @import("engine:fixed.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
 const edge_epsilon = 0.001;
@@ -29,6 +32,67 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
             if (outside) return true;
             return solid[@as(usize, @intCast(tile_y)) * w + @as(usize, @intCast(tile_x))];
         }
+
+        /// where a slide ends, in subpixels, and the axes a wall stopped
+        const Slid = struct { pos: fixed.Vec, blocked: [2]bool };
+
+        /// a box (x and y from the position's px, w and h, in px, each at least 1) moved by
+        /// `step` subpixels: px by px along the line (engine Bresenham), an axis stopping at
+        /// the first px whose leading edge enters a solid tile, snug against it; an axis never
+        /// stopped keeps its subpixels; only entered tiles are tested, so nothing tunnels and a
+        /// box overlapping a wall can still leave it (proofs/Proofs/Slide.lean)
+        pub fn slide(solid: *const Solid, pos: fixed.Vec, step: fixed.Vec, box: [4]i32) Slid {
+            const target = pos + step;
+            var at = fixed.px(pos);
+            var blocked = [2]bool{ false, false };
+            var line: Bresenham = .init(at, fixed.px(target));
+            var previous = line.next().?;
+            while (line.next()) |point| {
+                inline for (0..2) |axis| {
+                    const delta = point[axis] - previous[axis];
+                    if (delta != 0 and !blocked[axis]) {
+                        if (enters_solid(solid, at, axis, delta, box)) {
+                            blocked[axis] = true;
+                        } else at[axis] += delta;
+                    }
+                }
+                if (blocked[0] and blocked[1]) break;
+                previous = point;
+            }
+            var end = target;
+            inline for (0..2) |axis| if (blocked[axis]) {
+                const snug: i32 = if (step[axis] > 0) fixed.one - 1 else 0;
+                end[axis] = fixed.from_px(at)[axis] + snug;
+            };
+            return .{ .pos = end, .blocked = blocked };
+        }
+
+        // a box at px `at` stepping one px (`delta` +-1) along `axis`: whether its new leading
+        // column or row lies in a tile the box did not cover and that tile is solid
+        fn enters_solid(
+            solid: *const Solid,
+            at: fixed.Vec,
+            comptime axis: usize,
+            delta: i32,
+            box: [4]i32,
+        ) bool {
+            const across = 1 - axis;
+            const low = at[axis] + box[axis];
+            const edge = if (delta > 0) low + box[2 + axis] - 1 else low;
+            const entered = @divFloor(edge + delta, shader_layout.tile_px);
+            if (entered == @divFloor(edge, shader_layout.tile_px)) return false;
+            const side = at[across] + box[across];
+            const last = @divFloor(side + box[2 + across] - 1, shader_layout.tile_px);
+            var tile = @divFloor(side, shader_layout.tile_px);
+            while (tile <= last) : (tile += 1) {
+                const hit = if (axis == 0)
+                    is_solid_in(solid, entered, tile)
+                else
+                    is_solid_in(solid, tile, entered);
+                if (hit) return true;
+            }
+            return false;
+        }
     };
 }
 
@@ -38,4 +102,30 @@ pub fn tile_of(px: f32) i32 {
 
 pub fn tile_pos(t: i32) f32 {
     return @floatFromInt(t * shader_layout.tile_px);
+}
+
+test "a slide stops snug at a wall, keeps the free axis and tunnels through nothing" {
+    const Small = Grid(4, 4);
+    var solid: Small.Solid = @splat(false);
+    solid[1 * 4 + 2] = true;
+    const box = [4]i32{ 0, 0, 8, 8 };
+    const tile = shader_layout.tile_px;
+    const start = fixed.from_px(.{ tile, tile });
+
+    const fast = Small.slide(&solid, start, .{ 3 * tile * fixed.one, 5 }, box);
+    try std.testing.expectEqual([2]bool{ true, false }, fast.blocked);
+    try std.testing.expectEqual(fixed.Vec{ 2 * tile - 8, tile }, fixed.px(fast.pos));
+    try std.testing.expectEqual(fixed.one - 1, @mod(fast.pos[0], fixed.one));
+    try std.testing.expectEqual(start[1] + 5, fast.pos[1]);
+
+    const free = Small.slide(&solid, start, .{ -fixed.sub(3.5), fixed.sub(20.25) }, box);
+    try std.testing.expectEqual([2]bool{ false, false }, free.blocked);
+    try std.testing.expectEqual(start + fixed.Vec{ -fixed.sub(3.5), fixed.sub(20.25) }, free.pos);
+
+    const stuck = fixed.from_px(.{ 2 * tile + 2, tile + 2 });
+    const out = Small.slide(&solid, stuck, .{ 0, fixed.sub(3) }, box);
+    try std.testing.expectEqual([2]bool{ false, false }, out.blocked);
+    const edge = Small.slide(&solid, fixed.from_px(.{ 0, 0 }), .{ -fixed.one, 0 }, box);
+    try std.testing.expectEqual([2]bool{ true, false }, edge.blocked);
+    try std.testing.expectEqual(@as(i32, 0), edge.pos[0]);
 }

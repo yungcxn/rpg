@@ -143,7 +143,7 @@
         {
           "id": "hot-calls-tool",
           "title": "a zig tool: hot memcpy, libm, divides of the release lib; the gate fails new ones",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "port agent/drafts/hot_calls.py (objdump -l over the release librpg.so)",
             "hot: my pick, a ratchet allow list keyed kind, file, function (as layer and style)",
@@ -153,7 +153,7 @@
         {
           "id": "fp-base",
           "title": "engine fixed point: the vec type, px in and out, whole px stepped mover, lean model",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "decision kb/design/game.txt whole pixels; the plan: FIXME at entity/Mobs.zig pos",
             "92 game files hold float vectors (view, dev aside): a group a sub, goldens reblessed each",
@@ -164,7 +164,11 @@
           "id": "fp-player",
           "title": "Player, Carry, Form, Grip, health: positions and speeds fixed; camera and look read px",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "Grid.slide (engine/tile/grid.zig) replaces Player.move_by and resolve; walls snug",
+            "angles (u16 turns, a sine table shared with engine/particle.zig) come with a first caller",
+            "float Grid.first_solid_in stays until fp-fight moves shots, Knocks, Boulderhead"
+          ]
         },
         {
           "id": "fp-mobs",
@@ -189,6 +193,15 @@
           "title": "no float in stored state: a check over the dumped structs, the FIXME deleted",
           "state": "ready",
           "notes": []
+        },
+        {
+          "id": "hot-hits",
+          "title": "the per frame hits of hot --list: each measured, fixed where it gains, allow list lowered",
+          "state": "ready",
+          "notes": [
+            "kb/perf.txt hot.zig: after the fp subs (they rewrite the float paths); --list, then ab",
+            "per frame: leaf and firefly sins, particle sway (an engine sine table?), Clouds.step"
+          ]
         }
       ]
     },
