@@ -72,6 +72,41 @@ pub fn density(cell: u32, kind: Kind) u4 {
     return @intCast(cell >> @as(u5, @backingInt(kind)) * 4 & most);
 }
 
+pub fn nibble(kind: Kind) u32 {
+    return @as(u32, most) << @as(u5, @backingInt(kind)) * 4;
+}
+
+/// the first and last tile (x, y) of `window` (first and last tile, clamped to the map) whose
+/// cell holds any kind of `shown` (nibble masks); null when none does
+pub fn holding(self: *const Clouds, shown: u32, window: [2][2]i32) ?[2][2]i32 {
+    const first_x = @max(window[0][0], 0);
+    const first_y = @max(window[0][1], 0);
+    const last_x = @min(window[1][0], grid.w - 1);
+    const last_y = @min(window[1][1], grid.h - 1);
+    if (first_x > last_x or first_y > last_y) return null;
+    var held: ?[2][2]i32 = null;
+    var ty = first_y;
+    while (ty <= last_y) : (ty += 1) {
+        const row_start = index_of(0, @intCast(ty));
+        const row = self.cells[row_start + @as(usize, @intCast(first_x)) ..][0..@intCast(
+            last_x - first_x + 1,
+        )];
+        var any: u32 = 0;
+        for (row) |cell| any |= cell & shown;
+        if (any == 0) continue;
+        var row_first: i32 = 0;
+        while (row[@intCast(row_first)] & shown == 0) row_first += 1;
+        var row_last: i32 = @intCast(row.len - 1);
+        while (row[@intCast(row_last)] & shown == 0) row_last -= 1;
+        const found = [2][2]i32{ .{ first_x + row_first, ty }, .{ first_x + row_last, ty } };
+        held = if (held) |was| .{
+            .{ @min(was[0][0], found[0][0]), was[0][1] },
+            .{ @max(was[1][0], found[1][0]), ty },
+        } else found;
+    }
+    return held;
+}
+
 fn add_lanes(a: Lanes, b: Lanes) Lanes {
     return @min(a + b, @as(Lanes, @splat(most)));
 }
@@ -118,8 +153,8 @@ pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
 pub fn patch(self: *const Clouds, spot: [2]f32) Patch {
     const u = spot[0] / engine_shader_layout.tile_px - 0.5;
     const v = spot[1] / engine_shader_layout.tile_px - 0.5;
-    const tx: i32 = @intFromFloat(@floor(u));
-    const ty: i32 = @intFromFloat(@floor(v));
+    const tx = first_tile(spot[0]);
+    const ty = first_tile(spot[1]);
     return .{
         .corners = .{
             self.cell_at(tx, ty),
@@ -130,6 +165,11 @@ pub fn patch(self: *const Clouds, spot: [2]f32) Patch {
         .fx = u - @floor(u),
         .fy = v - @floor(v),
     };
+}
+
+/// the top or left tile of the patch round a world px, on either axis
+pub fn first_tile(at: f32) i32 {
+    return @intFromFloat(@floor(at / engine_shader_layout.tile_px - 0.5));
 }
 
 const Patch = struct {

@@ -158,6 +158,16 @@ levers, gpu (the style is the lever: an art pixel is scale x scale identical scr
   that, against a cpu pass and a ubo upload a frame on the cpu, the window frame's main cost.
   Options not taken: keep sub px sprites and light each unique (art px, surface) once (Liktor
   2012 shading reuse); Unity's 2d lights default to half size.
+- scene in a window (2026-12-18, fast, uncapped mailbox, ticks at 60, ctl --float perf 6000,
+  the last 1024 frames): scene p50 field 7.3, night 7.2-8.0, combat 9.1 us of a 35-40 us cpu
+  frame (present 21, record 5.3, queue 2.6). Split by temporary laps: clouds 3.1-4.5 (every
+  8 px patch of the view sampled: the player's unseen scent keeps them live round the player;
+  now only the tiles holding a seen kind: 0.1, exact, a test sweeps cams against a full
+  sweep), the y sorted adders 0.7-1.1, sort and props merge 1.1-1.6, terrain blocks 1.0 (944,
+  the cast reach 400 x 128 px keeps most in view: a y band and branchless writes gained
+  nothing, reverted), hud, windows and lights 0.2-0.6; fireflies done twice under 0.2 at
+  night (not built). After: field 3.8-4.0, night 4.3-5.2, combat 4.7-4.8; p99 13-16 (was
+  18-30). The per tick sprite cache was dropped on these numbers (kb/design/game.txt).
 - formats: every byte per pixel is written and read again (AMD, Intel guides). The gbuf is one
   r32 word per art px (built); a visibility buffer (an R16 surface id, Burns 2013) is half.
 - blending reads the target and turns off overdraw removal, worst for layered 2d sprites (Arm

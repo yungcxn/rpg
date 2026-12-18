@@ -24,7 +24,7 @@
       "id": "perf-fixmes",
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
-      "state": "idea",
+      "state": "ready",
       "at": "2026-12-18 18:42",
       "after": [],
       "notes": [
@@ -32,7 +32,7 @@
         "order and decisions: agent/handoff.txt, kb/design/game.txt and dev.txt 2026-12-18",
         "a fix deletes its FIXME; a gain inside the A/A noise is none: keep the simpler code"
       ],
-      "est": 3200,
+      "est": 5000,
       "begun": "2026-12-17 18:59",
       "subs": [
         {
@@ -134,27 +134,61 @@
         {
           "id": "tick-sprites",
           "title": "per tick sprite list: tick only sprites once a tick, frames add the moving parts",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "view/scene.zig sprites FIXME (decided 2026-12-18), on the art resolution base",
             "fireflies once a frame for the sprites and the lights (48 sinf at night, twice now)"
           ]
         },
         {
-          "id": "fixed-point",
-          "title": "sim positions as i32 fixed point (1/256 px), collision stepped per whole px",
-          "state": "idea",
+          "id": "hot-calls-tool",
+          "title": "a zig tool: hot memcpy, libm, divides of the release lib; the gate fails new ones",
+          "state": "ready",
           "notes": [
-            "entity/Mobs.zig pos FIXME; its own job, an entity group at a time, lean models too"
+            "port agent/drafts/hot_calls.py (objdump -l over the release librpg.so)",
+            "hot: my pick, a ratchet allow list keyed kind, file, function (as layer and style)",
+            "release lib needs line info for objdump -l; check the release step's flags first"
           ]
         },
         {
-          "id": "hot-calls-tool",
-          "title": "a zig tool: hot memcpy, libm, divides of the release lib; the gate fails new ones",
-          "state": "idea",
+          "id": "fp-base",
+          "title": "engine fixed point: the vec type, px in and out, whole px stepped mover, lean model",
+          "state": "ready",
           "notes": [
-            "port agent/drafts/hot_calls.py (objdump -l over the release librpg.so)"
+            "decision kb/design/game.txt whole pixels; the plan: FIXME at entity/Mobs.zig pos",
+            "92 game files hold float vectors (view, dev aside): a group a sub, goldens reblessed each",
+            "lean models (proofs/) move to the same integers in the sub that changes their code"
           ]
+        },
+        {
+          "id": "fp-player",
+          "title": "Player, Carry, Form, Grip, health: positions and speeds fixed; camera and look read px",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "fp-mobs",
+          "title": "Mobs, mob kind, act, special, Reel, Status: positions and speeds fixed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "fp-fight",
+          "title": "Shots, combat, hit, Knocks, Lane and the weapon systems: positions fixed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "fp-fx",
+          "title": "particles, Numbers, Spray, Clouds slide, air, ambience spots: stored floats fixed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "fp-sweep",
+          "title": "no float in stored state: a check over the dumped structs, the FIXME deleted",
+          "state": "ready",
+          "notes": []
         }
       ]
     },

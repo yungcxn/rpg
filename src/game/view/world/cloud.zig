@@ -19,6 +19,15 @@ const looks = std.EnumArray(WorldClouds.Kind, ?art_cloud.Look).init(.{
     .musk = .{ .first = 10, .levels = 2, .tint = .pink },
 });
 
+// the kinds every form sees; musk joins them for the wolf
+const seen_kinds = blk: {
+    var kinds: u32 = 0;
+    for (std.enums.values(WorldClouds.Kind)) |kind| {
+        if (looks.get(kind) != null and kind != .musk) kinds |= WorldClouds.nibble(kind);
+    }
+    break :blk kinds;
+};
+
 // a patch shows from this density on, so a cloud's rim thins out instead of ending square
 const faint_density = 1.0;
 
@@ -34,10 +43,24 @@ pub fn draw(
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;
     if (!clouds.live) return 0;
-    var y = @floor(cam[1] / patch) * patch;
+    const seen = seen_kinds | if (wolf) WorldClouds.nibble(.musk) else 0;
+    const first = [2]f32{ @floor(cam[0] / patch) * patch, @floor(cam[1] / patch) * patch };
+    const window = [2][2]i32{
+        .{ WorldClouds.first_tile(first[0]), WorldClouds.first_tile(first[1]) },
+        .{
+            WorldClouds.first_tile(cam[0] + view[0] + patch) + 1,
+            WorldClouds.first_tile(cam[1] + view[1] + patch) + 1,
+        },
+    };
+    const held = clouds.holding(seen, window) orelse return 0;
+    var y = first[1];
     while (y < cam[1] + view[1]) : (y += patch) {
-        var x = @floor(cam[0] / patch) * patch;
+        const ty = WorldClouds.first_tile(y + patch / 2);
+        if (ty + 1 < held[0][1] or ty > held[1][1]) continue;
+        var x = first[0];
         while (x < cam[0] + view[0]) : (x += patch) {
+            const tx = WorldClouds.first_tile(x + patch / 2);
+            if (tx + 1 < held[0][0] or tx > held[1][0]) continue;
             const mid = [2]f32{ x + patch / 2, y + patch / 2 };
             const near = clouds.patch(mid);
             if (near.empty()) continue;
@@ -165,4 +188,60 @@ test "a single source's cloud covers little ground, calm or windy, and still sho
         }
         try std.testing.expect(most > 0 and most <= source.most);
     };
+}
+
+// every patch of the view sampled, no tile skipped: what draw must match
+fn every_patch(clouds: *const WorldClouds, wolf: bool, cam: [2]f32, view: [2]f32) usize {
+    const patch: f32 = art_cloud.patch_px;
+    var n: usize = 0;
+    var y = @floor(cam[1] / patch) * patch;
+    while (y < cam[1] + view[1]) : (y += patch) {
+        var x = @floor(cam[0] / patch) * patch;
+        while (x < cam[0] + view[0]) : (x += patch) {
+            for (std.enums.values(WorldClouds.Kind)) |kind| {
+                if (looks.get(kind) == null or (kind == .musk and !wolf)) continue;
+                const density = clouds.sample(kind, .{ x + patch / 2, y + patch / 2 });
+                n += @intFromBool(density >= faint_density);
+            }
+        }
+    }
+    return n;
+}
+
+test "skipping the tiles without a seen cloud draws every patch a full sweep draws" {
+    const open: world_grid.Tiles.Solid = @splat(false);
+    const bodies: WorldClouds.Bodies = .empty;
+    var clouds: WorldClouds = .{};
+    const sources = [_]struct { WorldClouds.Kind, [2]f32 }{
+        .{ .dust, .{ 300, 200 } },
+        .{ .smoke, .{ 8, 8 } },
+        .{ .scent, .{ 600, 400 } },
+        .{ .musk, .{ 700, 300 } },
+        .{ .chaff, .{ 1530, 1020 } },
+    };
+    for (sources) |source| clouds.add(&open, source[0], source[1], WorldClouds.most);
+    for (1..61) |tick| clouds.step(.{
+        .tick = @intCast(tick),
+        .strength = 1,
+        .at = .{ 600, 400 },
+        .cover = &open,
+        .bodies = &bodies,
+    });
+    var player = Player.init(.{ 0, 0 });
+    var buf: [2048]engine_shader_layout.Sprite = undefined;
+    const view = [2]f32{ 329, 180 };
+    var drawn_any: usize = 0;
+    for ([_]bool{ false, true }) |wolf| {
+        player.form = if (wolf) .wolf else .human;
+        var y: f32 = -150;
+        while (y < world_grid.h * engine_shader_layout.tile_px) : (y += 43) {
+            var x: f32 = -300;
+            while (x < world_grid.w * engine_shader_layout.tile_px) : (x += 61) {
+                const want = every_patch(&clouds, wolf, .{ x, y }, view);
+                try std.testing.expectEqual(want, draw(&buf, &clouds, &player, .{ x, y }, view));
+                drawn_any += want;
+            }
+        }
+    }
+    try std.testing.expect(drawn_any > 0);
 }

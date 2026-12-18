@@ -73,17 +73,6 @@ pub fn shake(juice: *const FxJuice) [2]f32 {
     return .{ side, if (juice.shake > 3) side * 0.5 else 0 };
 }
 
-// FIXME perf: decision (the user 2026-12-18): with uncapped frames the view rebuilds every sprite
-//   from tick only state fps / 60 times a tick (50 identical rebuilds a tick at 3000 fps): the
-//   scene build (0.055 ms) becomes the main cpu cost of a window frame
-//   fix: build the tick only sprites (world, mobs, shots, effects, ui that reads tick state) once a
-//   tick into a list kept on View, keyed by the tick; each frame copies that list and adds only the
-//   interpolated parts (player blend, afterimages, rain, leaves, fireflies, the camera's sub pixel
-//   offset), then sorts; the light list the same way (view/world/light.zig); after the art
-//   resolution change, check what still moves between ticks; dump and restore never store the cache
-//   (rebuilt on the next frame)
-//   gain: the scene part at high fps drops to the per frame share; measure a window run's scene
-//   part avg and p99 at uncapped fps before and after
 pub fn sprites(
     out: []engine_shader_layout.Sprite,
     game: *const Game,

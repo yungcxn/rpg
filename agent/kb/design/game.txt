@@ -27,8 +27,10 @@ design game: the user's decisions on what the game is and how it looks
   at the refresh like mailbox, no gain). A hidden window (iconified, other workspace) waits
   1/60 s for events a frame; ticks and sound go on (2026-12-18). Hidden is glfw's iconify or,
   without focus, the x11 map state read 4 times a second (i3 withdraws a window on another
-  workspace, which glfw reports nowhere; libX11 linked, the user 2026-12-18). The view builds
-  the tick only sprites once a tick; a frame redoes only the interpolated parts (2026-12-18).
+  workspace, which glfw reports nowhere; libX11 linked, the user 2026-12-18). No per tick
+  sprite cache: every frame builds the whole list (the user 2026-12-18, reversing the cache
+  of the same day: after the cloud skip the scene is ~4 us of a 35 us window frame, present
+  21; the cache would save ~2.5 us for a camera range cull, a rebuild key, reblessed captures).
 - sound latency (2026-12-18): the alsa buffer is 24 ms (was 40), inside the decided ~16-24 ms
   after the xrun counter showed none under a build (kb/perf.txt); back to 40 ms if it crackles.
 - whole pixels (2026-12-18, "render original resolution and stretch all at end", "whole game
