@@ -104,3 +104,17 @@ test "chaff scatters a counting tripod's lock round the target; clear air holds 
     mobs.air[0] = .{ .chaff = WorldClouds.most };
     try t.expect(!mobs.chaffed(0));
 }
+
+test "a tripod's plan picks the same tile with the casts bounded by the best as with every score" {
+    var cover: world_grid.Tiles.Solid = @splat(false);
+    for (0..world_grid.w) |x| if (x % 5 != 0) {
+        cover[27 * world_grid.w + x] = true;
+    };
+    var mobs = lone(.tripod);
+    var scores: world_grid.Sight.Scores = undefined;
+    const spots = [_]@Vector(2, f32){ .{ 400, 340 }, .{ 470, 520 }, .{ 300, 480 }, .{ 520, 400 } };
+    for (spots) |target| {
+        const full = mobs.plan(0, target, &open_ground, &cover, &scores);
+        try t.expectEqual(full, mobs.plan(0, target, &open_ground, &cover, null));
+    }
+}

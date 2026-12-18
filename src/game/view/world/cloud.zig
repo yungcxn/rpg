@@ -39,19 +39,12 @@ pub fn draw(
         var x = @floor(cam[0] / patch) * patch;
         while (x < cam[0] + view[0]) : (x += patch) {
             const mid = [2]f32{ x + patch / 2, y + patch / 2 };
-            if (!clouds.any_near(mid)) continue;
+            const near = clouds.patch(mid);
+            if (near.empty()) continue;
             for (std.enums.values(WorldClouds.Kind)) |kind| {
-                const look = looks.get(kind) orelse continue;
+                const look = looks.getPtrConst(kind).* orelse continue;
                 if (kind == .musk and !wolf) continue;
-                // FIXME perf: per cloudy patch any_near reads 4 bounds checked cells, then each of
-                //   the 4-5 drawn kinds reads the same 4 words again and redoes the floor, u and v:
-                //   20-24 reads where 4 do
-                //   fix: read the 4 words once a patch (any_near becomes c00|c10|c01|c11 == 0),
-                //   unpack to @Vector(8, f32), lerp once, the kind loop an inline for
-                //   gain: measured 32.1k -> 21.7k tsc over 1190 patches
-                //   (probe/micro-view/world/cloud_fused.zig), byte identical: ~3 us a heavy cloud
-                //   frame
-                const density = clouds.sample(kind, mid);
+                const density = near.sample(kind);
                 if (density < faint_density) continue;
                 if (n == out.len) return n;
                 const cell = art_cloud.patch(look, level_of(density, look.levels), frame);

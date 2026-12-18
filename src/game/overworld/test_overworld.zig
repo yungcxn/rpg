@@ -249,3 +249,14 @@ test "forest floor: no meadow grass under the south band, the meadow edge row ab
         if (y < floor_top - 1) try t.expect(!floor and !edge);
     };
 }
+
+test "props run by bottom and trees by y: the view and the crowns band them (cull.band, air.zig)" {
+    const props = overworld.baked.props;
+    for (props[1..], props[0 .. props.len - 1]) |prop, before| {
+        try std.testing.expect(engine_cull.bottom(prop) >= engine_cull.bottom(before));
+    }
+    const trees = overworld.baked.trees;
+    for (trees[1..], trees[0 .. trees.len - 1]) |tree, before| {
+        try std.testing.expect(tree[1] >= before[1]);
+    }
+}

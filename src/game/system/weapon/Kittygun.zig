@@ -23,6 +23,11 @@ const Kittygun = @This();
 // half angle and the ticks its pellets skip (a tile less flight a level below the top)
 const pull_degrees = [3]f32{ 30, 45, 60 };
 const cone_degrees = [3]f32{ 24, 18, 12 };
+const pull_cos = blk: {
+    var out: [pull_degrees.len]f32 = undefined;
+    for (&out, pull_degrees) |*least, degrees| least.* = @cos(std.math.degreesToRadians(degrees));
+    break :blk out;
+};
 const pellet_skip = [3]u16{ 8, 4, 0 };
 pub const pellets = 7;
 
@@ -80,7 +85,7 @@ const round_lead = 6;
 pub fn blade(self: *Kittygun, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
-    const shooting = player.fighter() == .kittygun and player.mode == .attack;
+    const shooting = context.held == .kittygun and player.mode == .attack;
     if (!shooting) return box;
 
     const spec = player.spec();
@@ -115,12 +120,7 @@ pub fn last_round(player: *const Player) ?Fired {
 fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
-    // FIXME perf: cos of a constant per level at run time (a cosf per round); entity/Mobs.zig
-    //   in_blast the same with blast.cone (3 cosf sites in mob_turn.step: body_blows per bang tick,
-    //   blast per mob)
-    //   fix: comptime `pull_cos: [3]f32`; a comptime cone_cos field in kind.Blast set in kind_row
-    //   gain: ~20 ns a call; comptime and runtime cos agreed bit for bit in the trig probe
-    const least = @cos(std.math.degreesToRadians(pull_degrees[gain]));
+    const least = pull_cos[gain];
     const prey = aim.nearest_ahead(scene, least, bullet_flight);
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
@@ -180,7 +180,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
 pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
-    const holding = player.fighter() == .kittygun;
+    const holding = context.held == .kittygun;
     if (holding and player.mode != .attack) {
         player.niche.volley_levels = scene.skilltree.blade_gain(.kittygun);
     }

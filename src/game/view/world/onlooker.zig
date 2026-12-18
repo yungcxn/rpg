@@ -7,6 +7,7 @@ const art_onlooker = @import("../../art/onlooker.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
+const engine_cull = @import("engine:cull.zig");
 const system_world_interact = @import("../../system/world/interact.zig");
 const player_look = @import("../../player/look.zig");
 const Player = @import("../../Player.zig");
@@ -15,15 +16,13 @@ const ui_dialogue_reaction = @import("../../ui/dialogue/reaction.zig");
 
 const bubble_dy = 4;
 
-// FIXME perf: the princess and her bubble go into the sorted list unculled every frame, after a
-//   sprite_at of the player and a sqrt
-//   fix: return when her spot fails casts_in; her facing from player.pos
-//   gain: tiny, one instance fewer
 pub fn add_princess(
     sorted: *EngineSorted,
     looker: *const EntityOnlooker,
     player: *const Player,
     talk_open: bool,
+    cam: [2]f32,
+    view: [2]f32,
 ) void {
     const spot = overworld.baked.princess;
     const player_at = player_look.sprite(player);
@@ -36,7 +35,9 @@ pub fn add_princess(
     const y = spot[1] - toward[1] / len * back + startle[1];
     const seen_stance = ui_dialogue_reaction.stance(.princess, looker.seen);
     const faces = if (looker.turned(seen_stance)) to_player.opposite() else to_player;
-    sorted.add(engine_sheet_cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2));
+    const princess = engine_sheet_cell.sprite(x, y, art_onlooker.princess.get(faces), 1, 2);
+    if (!engine_cull.casts_in(princess, cam, view)) return;
+    sorted.add(princess);
 
     if (!talk_open and system_world_interact.can_talk(player)) {
         sorted.add(engine_sheet_cell.sprite(x, y + bubble_dy, art_hud.talk_bubble, 1, 1));

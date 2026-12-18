@@ -9,6 +9,7 @@ const EngineSorted = @import("engine:Sorted.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const SystemWeaponZaps = @import("../../system/weapon/Zaps.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub const most_dots = 300;
 pub const max_sprites = SystemWeaponZaps.max * most_dots;
@@ -70,10 +71,6 @@ pub fn line(
     const steps: usize = @intFromFloat(@max(@abs(to[0] - from[0]), @abs(to[1] - from[1]), 1));
     for (0..steps) |step| {
         if (dots.* == most_dots) return;
-        // FIXME perf: a divss per dot, up to 300 a frame (also wellchain.zig, kite.zig, glove
-        //   smear)
-        //   fix: the reciprocal once per line
-        //   gain: 0.1-0.2 us; an @round edge px may move: goldens
         const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
         const x = @round(from[0] + (to[0] - from[0]) * share) - fx_particle.origin[0];
         const y = @round(from[1] + (to[1] - from[1]) * share) - fx_particle.origin[1];
@@ -85,7 +82,7 @@ pub fn line(
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
 fn branch(arc: SystemWeaponZaps.Arc, from: [2]f32) [2]f32 {
     const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
-    const len = @max(std.math.hypot(along[0], along[1]), 1);
+    const len = @max(engine_vecmath.len(along), 1);
     const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
     const unit = [2]f32{ along[0] / len, along[1] / len };
     return .{
@@ -104,7 +101,7 @@ pub fn light(arc: SystemWeaponZaps.Arc) ?engine_shader_layout.Light {
 // and age (a new fork every other tick); the joint count
 fn path(arc: SystemWeaponZaps.Arc, out: *[most_joints + 1][2]f32) usize {
     const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
-    const len = @max(std.math.hypot(along[0], along[1]), 1);
+    const len = @max(engine_vecmath.len(along), 1);
     const across = [2]f32{ -along[1] / len, along[0] / len };
     const fit: usize = @intFromFloat(len / joint_px);
     const segments = std.math.clamp(fit, 2, most_joints);

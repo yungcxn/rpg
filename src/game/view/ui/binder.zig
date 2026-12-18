@@ -242,7 +242,7 @@ fn words(
     }
     n += lettering.text_at(
         out[n..],
-        ui_text.lang.card_texts.get(id).name,
+        ui_text.lang.card_texts.getPtrConst(id).name,
         x,
         y,
         .{ .plain = .gild },
@@ -367,7 +367,7 @@ comptime {
             if (ui_text.layout.line_px(kind) > card_text.about_space.w) {
                 @compileError("kind line too wide: " ++ kind);
             }
-            const name = lang.card_texts.get(id).name;
+            const name = lang.card_texts.getPtrConst(id).name;
             if (ui_text.layout.line_px_from(name, .bold) > band_px) {
                 @compileError("card name too wide for the band: " ++ name);
             }

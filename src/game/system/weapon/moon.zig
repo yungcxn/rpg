@@ -14,7 +14,7 @@ const Context = @import("Context.zig");
 pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
     const scene = context.scene;
     shed_wakes(scene);
-    if (scene.player.fighter() != .moon or scene.blade_was_out) return;
+    if (context.held != .moon or scene.blade_was_out) return;
     const box = blade_box orelse return;
     leave_mist(scene, box);
     slam(scene, box);

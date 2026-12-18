@@ -136,9 +136,9 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
         _ = game.inventory.add(.apple, 2);
         menus.eat(game.menu_context(), 0);
         try t.expectEqual(full, game.vitals.health);
-        const left = game.inventory.count_of(.apple);
+        const left = game.inventory.counts().get(.apple);
         menus.eat(game.menu_context(), 0);
-        try t.expectEqual(left, game.inventory.count_of(.apple));
+        try t.expectEqual(left, game.inventory.counts().get(.apple));
         try t.expectEqual(full, game.vitals.health);
 
         game.hurt(full, .{ 0, 0 });

@@ -202,7 +202,8 @@ pub const table = blk: {
 };
 
 pub fn info(node: Id) Info {
-    return table.get(node);
+    // getPtrConst: EnumArray.get takes the table by value, a copy of every node a call
+    return table.getPtrConst(node).*;
 }
 
 pub const total_cost = blk: {

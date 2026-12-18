@@ -18,6 +18,7 @@ const fight_form_cyborg = @import("fight/form/cyborg.zig");
 const world_grid = @import("world/grid.zig");
 const fight_branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -166,7 +167,7 @@ const flinch_knock = 0.2;
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
     const went = self.pos - self.prev_pos;
-    self.last_px = std.math.hypot(went[0], went[1]);
+    self.last_px = engine_vecmath.len(went);
     self.prev_pos = self.pos;
 
     self.events = .{};
@@ -667,16 +668,6 @@ fn carry_on(
     self.move_by(.{ ahead[0] * step_px, ahead[1] * step_px }, solid);
 }
 
-// FIXME perf: not inlined (108 call sites: weapon.step 25, view.scene.sprites 19, step_weapons 9,
-//   step_player 7, mob_turn 6, strike 5); each runs fighter(), the class lookup, a 92 B return and
-//   whirled/volleyed/hastened (a runtime u16 div and a divss), though the answer changes only at
-//   begin, charging, leveling, set_mode and niche writes; same scope repeats: Glowy.zig lets_go,
-//   weapon.zig strike (rebuilds what sword_box built), Wellchain.zig head and line_tip, Kittygun
-//   last_round, Reach (6 a rake tick, FIXME there)
-//   fix: a resolved `current: Spec` on Player set at those 5 writers (a test asserts it equals the
-//   computed spec after every tick of the attack goldens); until then callers take it once per
-//   scope and pass it
-//   gain: ~0.3-0.5 us an attack tick release after the class.zig fix; more in debug
 pub fn spec(self: *const Player) fight_combat.Spec {
     var move_spec = fight_class.spec(self.fighter(), self.move);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
@@ -717,15 +708,6 @@ pub fn follow(self: *Player, move: fight_combat.Move) void {
     self.hold = false;
 }
 
-// FIXME perf: 96 instructions, never inlined, 58 call sites; equal calls in one scope are not
-//   merged (Game.zig blade_look then look.zig draws_own_blade; Game.zig step_player 4 in one block;
-//   system/player/sound.zig 3; strip 3); and ~14 class hooks call it before their cheap test every
-//   idle tick (Glowy, Shears x2, Kittygun x2, Ebur x2, Boulderhead, fallow, Fire, moon, Reach,
-//   Thunder, Wellchain)
-//   fix: a `held: Weapon` in system/weapon.zig Context computed once in weapon.step (fallow and
-//   Kittygun need it anyway), hooks test mode, move or `blade_box orelse return` first; elsewhere
-//   `const weapon = player.fighter();` once per scope
-//   gain: ~11 calls fewer an idle tick, 0.05-0.2 us release, several times that in debug
 pub fn fighter(self: *const Player) fight_combat.Weapon {
     const own_form = self.shape();
     if (own_form.arms) return fight_form_cyborg.weapon(

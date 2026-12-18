@@ -101,18 +101,30 @@ pub fn add_vessel_piece(self: *Skilltree) void {
 }
 
 pub fn level(self: *const Skilltree, track: skilltree_node.Track) u3 {
-    var best = skilltree_node.base_level.get(track);
-    var owned_nodes = self.owned.iterator();
-    while (owned_nodes.next()) |node| {
-        switch (skilltree_node.info(node).unlocks) {
-            .level => |unlock| if (unlock.track == track) {
-                best = @max(best, unlock.at);
-            },
-            .rule, .class_rule, .class_art => {},
-        }
+    const base = skilltree_node.base_level.getPtrConst(track).*;
+    for (track_steps.getPtrConst(track).*) |step| {
+        if (self.owned.contains(step.node)) return @max(base, step.at);
     }
-    return best;
+    return base;
 }
+
+// each track's level nodes, the highest level first
+const Step = struct { node: skilltree_node.Id, at: u3 };
+const track_steps = blk: {
+    var out: std.EnumArray(skilltree_node.Track, []const Step) = .initFill(&.{});
+    for (std.enums.values(skilltree_node.Id)) |node| switch (skilltree_node.info(node).unlocks) {
+        .level => |unlock| {
+            const steps = out.get(unlock.track);
+            var at = 0;
+            while (at < steps.len and steps[at].at >= unlock.at) at += 1;
+            const step: Step = .{ .node = node, .at = unlock.at };
+            out.set(unlock.track, steps[0..at] ++ &[_]Step{step} ++ steps[at..]);
+        },
+        .rule, .class_rule, .class_art => {},
+    };
+    const final = out;
+    break :blk final;
+};
 
 /// each levelled weapon's twig, its nodes <weapon>_rule (blade level 2) and <weapon>_art (3);
 /// null: no levels (scrolls, the forms' own)
@@ -215,6 +227,33 @@ test "levels read the highest owned node over the base" {
     try t.expectEqual(Buy.bought, skilltree.buy(.glowy_art));
     try t.expectEqual(@as(u2, 3), skilltree.blade_level(.glowy));
     try t.expectEqual(@as(u2, 1), skilltree.blade_level(.hedgecutter));
+}
+
+test "a level is the highest owned of its track's nodes over the base, for every owned subset" {
+    for (std.enums.values(skilltree_node.Track)) |track| {
+        var nodes: [8]skilltree_node.Id = undefined;
+        var ats: [8]u3 = undefined;
+        var n: usize = 0;
+        for (std.enums.values(skilltree_node.Id)) |node| {
+            switch (skilltree_node.info(node).unlocks) {
+                .level => |unlock| if (unlock.track == track) {
+                    nodes[n] = node;
+                    ats[n] = unlock.at;
+                    n += 1;
+                },
+                .rule, .class_rule, .class_art => {},
+            }
+        }
+        for (0..@as(usize, 1) << @intCast(n)) |mask| {
+            var skilltree: Skilltree = .{};
+            var want = skilltree_node.base_level.get(track);
+            for (nodes[0..n], ats[0..n], 0..) |node, at, k| if (mask >> @intCast(k) & 1 == 1) {
+                skilltree.owned.insert(node);
+                want = @max(want, at);
+            };
+            try std.testing.expectEqual(want, skilltree.level(track));
+        }
+    }
 }
 
 test "pieces combine: 4 a heart, 4 a vessel, with caps" {

@@ -204,14 +204,6 @@ fn settle(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
-// FIXME perf: every box test walks all of overworld.baked.obj_pos (gone.isSet plus object_box per
-//   object): per player shot per tick here (32 shots: ~928 box tests a tick with the mobs),
-//   weapon.zig strike (every blade out tick), Boulderhead.zig spike_strike (per rising spike),
-//   carry.zig cut_bush_ahead (every roll tick), hit.zig burst_at, Wellchain.zig, carry.zig interact
-//   fix: a baked per tile object index ([w * h]u8, 0xff none, 6 KB beside Solid): test only the 3x3
-//   tiles under the box, in ascending object index (dummy, mobs, objects keep their order:
-//   swing.rang, the first rock); optionally the mob body boxes built once a tick into [16][4]f32
-//   gain: 0.5-1 us a tick at 32 shots, ~0.1 us a blade or spike tick; near 0 at typical counts
 pub fn target(scene: Scene, area: [4]f32, struck: EntityShots.Struck) ?hit.Target {
     const on_dummy = !struck.isSet(EntityShots.dummy_bit) and
         engine_vecmath.overlaps(area, EntityDummy.body(overworld.baked.dummy));

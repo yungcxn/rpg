@@ -102,14 +102,9 @@ const blink_ticks = 16;
 
 pub fn fps(out: []engine_shader_layout.Sprite, view_w: f32, rate: f32) usize {
     var buf: [16]u8 = undefined;
-    // FIXME perf: every windowed frame in every build, the player release too (Session.zig sets
-    //   look.fps when not paused and not windowless): the float formatter runs
-    //   (fmt.float.binaryToDecimal and formatDecimal, 2 memcpy, 2 indirect Writer drain calls),
-    //   then line_px and lettering
-    //   fix: format the rounded integer ({d} of a u16), and lay out the text only when that integer
-    //   changes (keep the u16 and its sprites in View)
-    //   gain: guess 0.1-0.3 us a frame (371 + 911 instructions in the float routines)
-    const line = std.fmt.bufPrint(&buf, "{d:.0} fps", .{rate}) catch return 0;
+    // an integer: the float formatter is ~1300 instructions, run every windowed frame
+    const whole: u16 = @intFromFloat(@min(@round(rate), std.math.maxInt(u16)));
+    const line = std.fmt.bufPrint(&buf, "{d} fps", .{whole}) catch return 0;
     const width: f32 = @floatFromInt(ui_text.layout.line_px(line));
     return lettering.text_at(out, line, view_w - hud_margin - width, hud_margin, .{});
 }
@@ -135,7 +130,7 @@ pub fn sign_cell(
     skilltree: *const Skilltree,
     pose: ui_motion.Pose,
 ) ?u32 {
-    const levels = signs.get(weapon) orelse return null;
+    const levels = signs.getPtrConst(weapon).* orelse return null;
     return levels[skilltree.blade_gain(weapon)][@backingInt(pose)];
 }
 
@@ -211,13 +206,9 @@ pub fn draw(
     }
 
     const minis_x: f32 = @floatFromInt(minis_x_for(hearts, vessel));
-    // FIXME perf: card.Worn.context (2 fmodf, a key walk, wade_at, fighter) is built before minis'
-    //   own worn_count == 0 return, every field frame; the sim builds Context 4 times a tick
-    //   (system/card/worn.zig); and left_x_for, sign_x_for and minis_x_for each rerun bars_x_for
-    //   and bars_w_for (bar_pieces 5 times a frame) for inputs that change on skilltree events only
-    //   fix: test worn_count first; one Context a tick; chain left_x, then sign_x, then minis_x
-    //   gain: 30-80 ns release, 1-2 us debug; simpler
-    n += minis(out[n..], &game.cards, game.card_context(), minis_x);
+    if (game.cards.worn_count() > 0) {
+        n += minis(out[n..], &game.cards, game.card_context(), minis_x);
+    }
     n += toast(out[n..], &game.ui, game.tick, view_h);
     n += hint(out[n..], game.hint, game.hint_t, game.tick, glyphs);
     return n;
@@ -244,7 +235,7 @@ fn left_hand(
     if (inventory.held()) |held| if (!blink) {
         out[n] = engine_sheet_cell.hud(left_x, row_y + shadow_dy, art_hud.ground_shadow[1]);
         n += 1;
-        n += stack(out[n..], left_x, row_y, held, inventory.count_of(held), 0);
+        n += stack(out[n..], left_x, row_y, held, inventory.counts().get(held), 0);
     };
     for (inventory.left, 0..) |slot, index| {
         const active = index == inventory.active_quickslot;
@@ -290,6 +281,7 @@ fn hint(
     tick: u32,
     glyphs: bool,
 ) usize {
+    if (hint_t >= ui_motion.toast_ticks) return 0;
     const act = hint_keys.get(shown_hint);
     const words = ui_text.lang.hints.get(shown_hint);
     const key_w: u32 = if (act) |action|
@@ -316,7 +308,6 @@ fn minis(
     ctx: CardBinder.Context,
     left_x: f32,
 ) usize {
-    if (binder.worn_count() == 0) return 0;
     for (0..CardBinder.slots) |slot| {
         const x = left_x + @as(f32, @floatFromInt(slot * mini_pitch));
         const y: f32 = row_y + mini_dy;
@@ -508,11 +499,6 @@ comptime {
 
 // the bag covers the toast's place under the hearts, so with the bag out the toast sits in
 // the view's lower left corner, under the bag's lowest edge
-// FIXME perf: toast (and hint above, fn hint) format and measure their text before toast_out_px or
-//   slide_px return null; both are hidden except 102 ticks after a pickup or hint, so ~45 glyph
-//   lookups and a bufPrint run every field frame for nothing
-//   fix: first line `if (ui.hud.toast_t >= ui_motion.toast_ticks) return 0;`, the same on hint_t
-//   gain: debug ~10 us, release ~0.1 us; simpler
 pub fn toast(
     out: []engine_shader_layout.Sprite,
     ui: *const ui_motion.State,
@@ -520,9 +506,10 @@ pub fn toast(
     view_h: f32,
 ) usize {
     const hud = &ui.hud;
+    if (hud.toast_t >= ui_motion.toast_ticks) return 0;
     const id = hud.toast_item;
     var buf: [32]u8 = undefined;
-    const name = ui_text.lang.item_texts.get(id).name;
+    const name = ui_text.lang.item_texts.getPtrConst(id).name;
     const line = std.fmt.bufPrint(
         &buf,
         ui_text.lang.bag.toast,

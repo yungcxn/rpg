@@ -38,12 +38,6 @@ pub fn add(sorted: *Sorted, sprite: shader_layout.Sprite) void {
     sorted.add_keyed(sprite, cull.bottom(sprite));
 }
 
-// FIXME perf: through the pointer the non inlined drawers (view/mob.zig poise_bar, fight
-//   fatigue.add, status.add, wellchain.add_links, numbers.add, glove) reload items, load and store
-//   n and load len per add: a ~5 cycle store forward chain per sprite; inlined adds into the local
-//   sorted do not pay it
-//   fix: drawers take a `sorted.room(k)` slice, write locally and commit n once
-//   gain: ~100-300 adds a frame, 0.2-0.3 us
 pub fn add_keyed(sorted: *Sorted, sprite: shader_layout.Sprite, key: f32) void {
     if (sorted.n == sorted.items.len) return;
     sorted.items[sorted.n] = .{ .s = sprite, .key = key };

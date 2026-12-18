@@ -23,6 +23,7 @@ const EntityMobs = @import("../../entity/Mobs.zig");
 const glove_path = @import("Glove/path.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const recipe = @import("recipe");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Glove = @This();
 
@@ -140,12 +141,12 @@ pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target
     const dummy = EntityDummy.feet(overworld.baked.dummy);
     if (in_ring(dummy, feet)) {
         best = .dummy;
-        best_px = std.math.hypot(dummy[0] - feet[0], dummy[1] - feet[1]);
+        best_px = engine_vecmath.distance(dummy, feet);
     }
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const mob_feet = mobs.feet(i);
-        const distance = std.math.hypot(mob_feet[0] - feet[0], mob_feet[1] - feet[1]);
+        const distance = engine_vecmath.distance(mob_feet, feet);
         if (!in_ring(mob_feet, feet) or distance >= best_px) continue;
         best = .{ .mob = @intCast(i) };
         best_px = distance;

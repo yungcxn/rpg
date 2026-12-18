@@ -111,37 +111,52 @@ pub fn add(
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
 // the clouds' patches are drawn by
 pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
+    return self.patch(spot).sample(kind);
+}
+
+/// the four tiles round a world px, read once for every kind's sample there
+pub fn patch(self: *const Clouds, spot: [2]f32) Patch {
     const u = spot[0] / engine_shader_layout.tile_px - 0.5;
     const v = spot[1] / engine_shader_layout.tile_px - 0.5;
     const tx: i32 = @intFromFloat(@floor(u));
     const ty: i32 = @intFromFloat(@floor(v));
-    const fx = u - @floor(u);
-    const fy = v - @floor(v);
-    const top = engine_ease.lerp(self.corner(kind, tx, ty), self.corner(kind, tx + 1, ty), fx);
-    const bottom = engine_ease.lerp(
-        self.corner(kind, tx, ty + 1),
-        self.corner(kind, tx + 1, ty + 1),
-        fx,
-    );
-    return engine_ease.lerp(top, bottom, fy);
+    return .{
+        .corners = .{
+            self.cell_at(tx, ty),
+            self.cell_at(tx + 1, ty),
+            self.cell_at(tx, ty + 1),
+            self.cell_at(tx + 1, ty + 1),
+        },
+        .fx = u - @floor(u),
+        .fy = v - @floor(v),
+    };
 }
 
-// any cloud in the four tiles round a world px
-pub fn any_near(self: *const Clouds, spot: [2]f32) bool {
-    const tx: i32 = @intFromFloat(@floor(spot[0] / engine_shader_layout.tile_px - 0.5));
-    const ty: i32 = @intFromFloat(@floor(spot[1] / engine_shader_layout.tile_px - 0.5));
-    return self.cell_at(tx, ty) | self.cell_at(tx + 1, ty) | self.cell_at(tx, ty + 1) |
-        self.cell_at(tx + 1, ty + 1) != 0;
-}
+const Patch = struct {
+    // top left, top right, bottom left, bottom right
+    corners: [4]u32,
+    fx: f32,
+    fy: f32,
+
+    pub fn empty(self: Patch) bool {
+        return self.corners[0] | self.corners[1] | self.corners[2] | self.corners[3] == 0;
+    }
+
+    pub fn sample(self: Patch, kind: Kind) f32 {
+        const top = engine_ease.lerp(self.corner(0, kind), self.corner(1, kind), self.fx);
+        const bottom = engine_ease.lerp(self.corner(2, kind), self.corner(3, kind), self.fx);
+        return engine_ease.lerp(top, bottom, self.fy);
+    }
+
+    fn corner(self: Patch, at: usize, kind: Kind) f32 {
+        return @floatFromInt(density(self.corners[at], kind));
+    }
+};
 
 fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
     const off_map = tx < 0 or ty < 0 or tx >= grid.w or ty >= grid.h;
     if (off_map) return 0;
     return self.cells[index_of(@intCast(tx), @intCast(ty))];
-}
-
-fn corner(self: *const Clouds, kind: Kind, tx: i32, ty: i32) f32 {
-    return @floatFromInt(density(self.cell_at(tx, ty), kind));
 }
 
 pub fn clear_tile(self: *Clouds, tile: usize) void {
@@ -222,11 +237,7 @@ pub fn step(self: *Clouds, now: Now) void {
     var next: Cells = @splat(0);
     self.live = false;
     const beat = now.tick / engine_shader_wind.wind_ticks;
-    // FIXME perf: on a cloudy beat a 24 KB memset (next) and `self.cells = next` another 24 KB,
-    //   in a 48 KB stack frame (an empty grid skips the beat: live); skipping all zero chunks with
-    //   a @Vector(16, u32) @reduce(.Or) gave 0.87 -> 0.51 us release but is slower in debug: only
-    //   with an A/B
-    //   gain: ~0.5 us every 6th cloudy tick
+    var wind: engine_shader_wind.Memo = .init(now.tick);
     for (&self.cells, 0..) |*held, tile| {
         const cell = held.*;
         if (cell == 0) continue;
@@ -243,7 +254,7 @@ pub fn step(self: *Clouds, now: Now) void {
                 @floatFromInt(ty),
             ) * engine_shader_layout.tile_px + engine_shader_layout.tile_px / 2,
         };
-        const carry = carry_of(engine_particle.wind_speed_at(now.tick, mid, now.strength));
+        const carry = carry_of(engine_particle.wind_speed_in(&wind, mid, now.strength));
         const parts = split(unpack(cell), carry, hash(beat, @intCast(tile)));
         spill(&next, now, tile, parts);
     }

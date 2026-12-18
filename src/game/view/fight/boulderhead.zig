@@ -41,7 +41,7 @@ fn add_spikes(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    for (boulder.spikes.items) |spike| {
+    for (&boulder.spikes.items) |*spike| {
         if (!spike.up()) continue;
         const frame, const lift = spike.frame();
         const look = art_prop.things.spike(spike.level, spike.size, frame);

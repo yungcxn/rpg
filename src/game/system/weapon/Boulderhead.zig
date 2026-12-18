@@ -113,7 +113,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
     self.roll_on(scene, knocks);
 
     const player = scene.player;
-    if (player.fighter() != .boulderhead or player.mode != .attack) return;
+    if (context.held != .boulderhead or player.mode != .attack) return;
     const spec = player.spec();
     if (fight_weapon_boulderhead.pendulum(player.move) and spec.out(player.mode_ticks)) {
         const side = swing_side(player.dir, spec.motion);
@@ -197,14 +197,11 @@ const toppling: EntityMobFatigue.Blow = .{ .way = .in, .heavy = true };
 
 // the crack ends once its last spikes are up (`rise_ticks`)
 pub fn run_crack(self: *Boulderhead, scene: Scene) void {
-    const crack = &(self.crack orelse return);
+    if (self.crack == null) return;
+    const crack = &self.crack.?;
     defer {
         const spent = crack.run >= fight_weapon_boulderhead.crack_px and crack.rise_ticks == 0;
-        // FIXME perf: copies the 44 B payload onto itself every crack tick (the same for the 40 B
-        //   Roll in roll_on's defer; debug lists run_crack's copies)
-        //   fix: `if (spent) self.crack = null;`, the same for roll
-        //   gain: debug one copy a tick; simpler
-        self.crack = if (spent) null else crack.*;
+        if (spent) self.crack = null;
     }
     if (crack.run >= fight_weapon_boulderhead.crack_px) {
         crack.rise_ticks -|= 1;
@@ -221,8 +218,8 @@ pub fn run_crack(self: *Boulderhead, scene: Scene) void {
         if (open < next) meets_wall(scene, crack.*, open);
         crack.run = if (open < next) fight_weapon_boulderhead.crack_px else next;
     }
-    for (self.spikes.items) |spike| {
-        if (spike.up() and spike.age < spike_hits) spike_strike(scene, crack, spike);
+    for (&self.spikes.items) |*spike| {
+        if (spike.up() and spike.age < spike_hits) spike_strike(scene, crack, spike.*);
     }
 }
 
@@ -335,13 +332,6 @@ fn raise(
 }
 
 fn age_spikes(self: *Boulderhead, scene: Scene) void {
-    // FIXME perf: fixed pools walked every tick with nothing live: here (24 spikes), Thunder.zig
-    //   echoes and strikes (8 + 4), Zaps.zig (8 arcs), Hedgecutter.zig walls (4, 2-3 walks a tick),
-    //   Glove.zig claps (16 bytes); ~70 slot tests an idle tick, and the view walks them again
-    //   every frame
-    //   fix: a `live` bit set per pool (set in take, cleared at expiry) so an empty pool returns at
-    //   once; Glove.claps becomes a Mobs.Set
-    //   gain: 20-40 ns a tick, the same a frame; guess
     for (&self.spikes.items) |*spike| {
         if (!spike.up()) continue;
         spike.age += 1;
@@ -369,8 +359,11 @@ pub fn rolling(self: *const Boulderhead, player: *const Player) bool {
 
 // each mob it meets once: a blow of its own, then a knock away from its line
 fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
-    const roll = &(self.roll orelse return);
-    defer self.roll = if (roll.back and roll.out <= 0) null else roll.*;
+    if (self.roll == null) return;
+    const roll = &self.roll.?;
+    defer if (roll.back and roll.out <= 0) {
+        self.roll = null;
+    };
     if (roll.back) {
         roll.out = @max(0, roll.out - fight_weapon_boulderhead.reel_speed);
         if (roll.out == 0) scene.play_at(.boulderhead_clink, roll.from[0]);

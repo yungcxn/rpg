@@ -100,12 +100,6 @@ pub fn sprites(
     if (game.windows.open(.cards)) {
         return out[0..ui_binder.draw(out, &game.windows.cards, &game.cards, view)];
     }
-    // FIXME perf: 116316 B of buffers: debug fills them with 0xaa every frame (~1.7 us,
-    //   probe/micro-view/own), release opens a 121 KB stack frame; most_sorted (5175) is above what
-    //   the frame can ever send (layout.max_sprites 4096 minus max_ui and cut_in_most)
-    //   fix: a file level static var (sprites() is not reentrant, like Session.sprite_buf) and
-    //   most_sorted capped at the reachable room
-    //   gain: ~1.7 us a debug frame; release a smaller stack
     var buffers: EngineSorted.Buffers(most_sorted, most_ground) = .{};
     var sorted = buffers.sorted();
     const fight_seen = fight.seen(game, cam, view);
@@ -124,11 +118,18 @@ pub fn sprites(
     world_thing.add_pickups(&sorted, &game.progress, cam, view);
     world_thing.add_laid(&sorted, &game.uses, cam, view);
     world_thing.add_heart_pieces(&sorted, &game.progress, cam, view);
-    world_onlooker.add_princess(&sorted, &game.princess, &game.player, game.talk != null);
+    world_onlooker.add_princess(
+        &sorted,
+        &game.princess,
+        &game.player,
+        game.talk != null,
+        cam,
+        view,
+    );
     sorted.sort();
 
     const room = out.len - max_ui - fight_glove.cut_in_most;
-    const sky = game.weather();
+    const sky = fight_seen.weather;
     var n = merge_world(
         out[0..room],
         &sorted,
@@ -159,12 +160,6 @@ pub fn sprites(
     return out[0..n];
 }
 
-// FIXME perf: flashed, limp_dy (a find), mob.sprite (kind switch, strips, runtime divs) and tinted
-//   (6 finds) run for every mob before the casts_in cull below, though only a few of the up to 16
-//   are near the view (the per tick list, FIXME at sprites, makes this once a tick)
-//   fix: cull first from mobs.pos and a comptime per kind box, then build, tint and sag
-//   gain: ~70 finds a frame for ~12 mobs off view: ~2.4 us release today, 0.1-0.2 us after the
-//   Status fix
 fn add_mobs(sorted: *EngineSorted, game: *const Game, cam: [2]f32, view: [2]f32) void {
     for (0..game.mobs.n) |i| {
         const flashed = game.runs.dreck.flashes(i);
@@ -221,18 +216,16 @@ fn add_fireflies(sorted: *EngineSorted, hour: f32, tick: u32, look: View) void {
     }
 }
 
-// FIXME perf: all 1037 baked props are walked twice a frame (flats, then standing), each paying
-//   is_flat (an unpredictable branch: flats and standing interleave in bottom order) and casts_in,
-//   though only 167-431 are in reach; the props are sorted by bottom already (overworld/bake.zig);
-//   measured 1.1 us release, 16 us debug
-//   fix: bake.zig writes flat_props and standing_props, each sorted by bottom; merge_world takes
-//   each one's band: std.sort.partitionPoint for the first bottom past cam_y - cast_reach_y, stop
-//   at bottom >= cam_y + view_y + reach_y + the tallest prop (80, asserted at bake); the merge
-//   stays; add_blocks below walks all terrain blocks every frame: sort them by y once and band them
-//   too; flats are culled with casts_in's 400 x 128 px reach though a flat's shadow reaches ~12 px:
-//   cull flats by the view grown one tile (96-264 flats sent where 20-75 would do; the sprite list
-//   in goldens changes, pixels not)
-//   gain: 0.5-1 us release, 6-10 us debug; fewer instances in both passes
+// the tallest baked prop, px: how far below the view's reach a prop's bottom may still cast in
+const tallest_prop = blk: {
+    @setEvalBranchQuota(20 * overworld.baked.props.len);
+    var most: u32 = 0;
+    for (overworld.baked.props) |prop| {
+        most = @max(most, @as(engine_shader_layout.Size, @bitCast(prop.size)).h);
+    }
+    break :blk most * engine_shader_layout.tile_px;
+};
+
 fn merge_world(
     out: []engine_shader_layout.Sprite,
     sorted: *const EngineSorted,
@@ -246,7 +239,8 @@ fn merge_world(
 ) usize {
     var n: usize = 0;
     var next_sorted: usize = 0;
-    for (overworld.baked.props) |prop| {
+    const props = engine_cull.band(overworld.baked.props, cam, view, tallest_prop);
+    for (props) |prop| {
         if (n == out.len) break;
         if (!engine_cull.is_flat(prop) or !engine_cull.casts_in(prop, cam, view)) continue;
         out[n] = prop;
@@ -261,7 +255,7 @@ fn merge_world(
     n += world_rain.splashes(out[n..], rain, tick, cam, view);
     n += world_rain.puddles(out[n..], wetness, cam, view);
 
-    for (overworld.baked.props) |prop| {
+    for (props) |prop| {
         if (n == out.len) break;
         if (engine_cull.is_flat(prop) or !engine_cull.casts_in(prop, cam, view)) continue;
         const drawn = world_flora.shown(prop, wade) orelse continue;

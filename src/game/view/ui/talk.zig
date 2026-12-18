@@ -69,7 +69,7 @@ pub fn box(
     n += lettering.text_at(out[n..], page, text_x, text_y, style);
 
     const arrow_lit = tick / arrow_blink_ticks % 2 == 0;
-    const waits_on_next = talk.done(speech) and !talk.last_page(speech);
+    const waits_on_next = !talk.last_page(speech) and talk.done(speech);
     if (waits_on_next and arrow_lit) n += arrow(out[n..], at, size.w, 0);
 
     return n;

@@ -21,6 +21,13 @@ negative when the thread is preempted inside a lap: laps are wall time).
   0.30-0.38 (Status held sets, table copies), gpu_shadow 0.57-0.87 (ubos in the bar), gpu_light
   0.80-0.99, audio 0.72-0.86 where voices play; canary 0.95-0.97 (two binaries). particles and
   world moved apart: a lap(.world) now ends input and menus before step_props.
+- perf ab (2026-12-18, perf-micro batch 1, 15 rounds fast, base HEAD e703963a): player 0.92-0.96,
+  world 0.89-0.92, ambience 0.90-0.94, mobs 0.94-0.98, scene 0.82-0.97 where it left 1; cpu B/A
+  0.86-0.98 with every interval crossing 1. particles 1.07-1.15 slower: the wind memo in the
+  pool step (an ab of only that: 1.08-1.12); reverted there, kept for the clouds' beat.
+- wind memo bench (2026-12-18, release, one p core): 8 spots a tick equal (151 vs 145 ns), 40
+  spots 748 -> 507 ns, 160 spots 2944 -> 1842 ns; a tick's particles ride the wind in single
+  digits, a cloud beat in hundreds of cells.
 - debug timing runs go without the validation layer (RPG_NO_VALIDATION, perf.zig sets it;
   2026-12-18): debug cpu min field_noon 0.41 -> 0.23 ms, the others alike; baseline reblessed.
 No stress run (a heavy one crashed the user's system): plain scenes only;
@@ -34,6 +41,9 @@ method (what a number must survive before it counts):
   one after the other); agent/tool/perf.zig ab (shuffled rounds, bootstrap interval of B/A).
   Two trees are two binaries and layout alone moves timings (Mytkowicz 2009: link order 2-8 %
   median, environment size up to 33 %): an A/A run (one tree built twice) is the noise floor.
+- ab trees are frozen copies (base: git archive HEAD; B: git ls-files | tar into
+  agent/scratch/ab/b): perf ab builds both at its start, and an edit or build in the checkout
+  meanwhile broke one run (2026-12-18) and adds noise to the rounds it overlaps.
 - statistics: 3 medians give no usable interval (Georges 2007): 10-20 short rounds and a
   bootstrap interval of the ratio, repeated at the level that varies most (runs and builds, not
   frames; Kalibera 2013, 2020); min or p10 beside the median for fixed cost parts (Chen 2016).
@@ -151,6 +161,22 @@ night); spray's sine table (moves the sim, 0.5 us on burst ticks); a joystick ca
 pad slot (0.1 us a tick, a global the library copy never sees); mob_turn's sleeping rest and
 repeated status finds (ns after the held sets). Not exact, so not done: riposte_ok computed only
 on a light press (Player.update feeds buffered = .light from let_go and chains after the input).
+
+FIXMEs dropped in perf-micro (2026-12-18; the user: drop the weak ones, build the ones with
+good reasoning and the ones that remove a smell): a cached Player spec (stale at 5 writers;
+callers take it once a scope), a Shown passed to ~25 look callers (look.zig works spec and strip
+out once a call), per tick hour and weather on Game, Talk typed state, the Fire flames table,
+ambience Heard by out param, add_mobs culled before build, one Status walk a mob in the view,
+keycap width tables, a comptime cos for the blast cone, beam_line stored a tick, worn stood built
+on a roll only, Sorted room slices, the sprite buffers as a static, ambience bed's near values
+once, one card Context a tick, audio micro (Mixer slot layout, gain folds, debug clamps, bed svf
+fma: each under 0.01 % of a core), Numbers small buffers, Mobs.update's own asleep check (the mob
+tests drive update directly), Shots live kind sets, Glowy steering by dot and rotate, a per tile
+object index for box tests, live bits for idle pools, the Spec field order, the particle divide
+and sinf (goldens), glove Place kept for the view, zap reciprocals, Remaps built at init, tripod
+chunk divides, the cloud beat memset (slower in debug), the vampire eye tables (a guess), Worn
+counters over binder.down (more code than the 23 loads), the bag and carry repeats (a few ns
+over 4 files), the Game wall buffer (its pointer outlives the branch: the fix cannot work).
 
 not worth it here (researched 2026-12-18; do not research again): threads or jobs for the sim (a
 futex wake and answer of a thread idle 1 ms measured 100-180 us median, 300 us p99 here

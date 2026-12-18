@@ -28,15 +28,21 @@ caught: EntityMobs.Set = .empty,
 pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
-    const no_rake = box == null or player.fighter() != .reach or player.move != .charged;
+    const no_rake = box == null or context.held != .reach or player.move != .charged;
     if (no_rake) return box;
-    const passed = player.mode_ticks - player.spec().windup;
+    const spec = player.spec();
+    const passed = player.mode_ticks - spec.windup;
     if (passed == 0) self.caught = .empty;
     const radius = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
     const mid = player.feet_middle();
     var low = mid;
     var high = mid;
-    for ([_]f32{ rake_angle(scene, passed), rake_angle(scene, passed + 1) }) |angle| {
+    const start = player.dir.angle();
+    const turns = [_]f32{
+        rake_angle(start, spec.active, passed),
+        rake_angle(start, spec.active, passed + 1),
+    };
+    for (turns) |angle| {
         const tip = @Vector(2, f32){ mid[0] + @cos(angle) * radius, mid[1] + @sin(angle) * radius };
         low = @min(low, tip);
         high = @max(high, tip);
@@ -45,15 +51,9 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
 }
 
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
-// FIXME perf: each rake tick runs 6 spec() (blade 1 plus 2 via rake_angle, step 3) and rake()
-//   redoes blade's passed + 1 angle (one more sincosf), each rake_angle also pays Dir.angle
-//   fix: rake_angle(start, active, passed) with start = dir.angle() and active read once per hook;
-//   blade stores the passed + 1 tip for rake(); spec once per hook
-//   gain: 0.1-0.2 us a rake tick release, more in debug
-fn rake_angle(scene: Scene, passed: u32) f32 {
-    const active: f32 = @floatFromInt(scene.player.spec().active);
-    const share = @as(f32, @floatFromInt(passed)) / active;
-    return scene.player.dir.angle() + std.math.tau * fight_weapon_reach.rake_rounds * share;
+fn rake_angle(start: f32, active: u16, passed: u32) f32 {
+    const share = @as(f32, @floatFromInt(passed)) / @as(f32, @floatFromInt(active));
+    return start + std.math.tau * fight_weapon_reach.rake_rounds * share;
 }
 
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
@@ -176,7 +176,7 @@ fn harm_of(scene: Scene) u16 {
 pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
-    if (player.fighter() != .reach or player.mode != .attack) return;
+    if (context.held != .reach or player.mode != .attack) return;
     if (player.move == .reach_run and heavy_ahead(scene)) {
         player.move = .run_hop;
         player.mode_ticks = 0;
@@ -187,7 +187,7 @@ pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
 
     const spec = player.spec();
     if (player.move == .charged and spec.out(player.mode_ticks)) {
-        self.rake(scene, player.mode_ticks - spec.windup + 1);
+        self.rake(scene, spec.active, player.mode_ticks - spec.windup + 1);
     }
 
     const hop = player.hop_back(spec, scene.solid) orelse return;
@@ -240,13 +240,13 @@ const heap_stagger = 30;
 // pitch each round of the rake whooshes higher than the one before
 const round_pitch = 6;
 
-fn rake(self: *Reach, scene: Scene, passed: u32) void {
+fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     const into = passed - 1;
     if (into > 0 and into % fight_weapon_reach.rake_round == 0) {
         const round: i8 = @intCast(into / fight_weapon_reach.rake_round);
         scene.sounds.put(.reach_rake, EngineAudioMixer.full, 0, round * round_pitch);
     }
-    const angle = rake_angle(scene, passed);
+    const angle = rake_angle(scene.player.dir.angle(), active, passed);
     const out = @Vector(2, f32){ @cos(angle), @sin(angle) };
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
@@ -274,6 +274,6 @@ fn rake(self: *Reach, scene: Scene, passed: u32) void {
         };
         mobs.reel_to(i, to, drag_step, drag_steps, heap_stagger, scene.solid);
     }
-    if (passed < scene.player.spec().active) return;
+    if (passed < active) return;
     for (0..mobs.n) |i| if (scene.swing.mobs.isSet(i)) draw_onto(scene, i, stacks(scene));
 }

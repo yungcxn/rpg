@@ -22,14 +22,11 @@ pub const Vitals = struct {
     health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,
     stamina: f32 = Skilltree.start_vessel,
-    // FIXME perf: stamina_rest holds at most 40 and winded (u16) at most 180
-    //   fix: u8 for both (Vitals 28 -> 24 B; the dump layout stamp changes)
-    //   gain: rule only (smallest int)
-    stamina_rest: u32 = 0,
+    stamina_rest: u8 = 0,
     mana: f32 = Skilltree.start_vessel,
     form_time: f32 = form_max,
     wetness: f32 = 0,
-    winded: u16 = 0,
+    winded: u8 = 0,
 
     pub fn spend(self: *Vitals, cost: f32) void {
         self.stamina = @max(0, self.stamina - cost);

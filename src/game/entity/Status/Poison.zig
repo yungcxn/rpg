@@ -2,6 +2,7 @@
 const std = @import("std");
 const carrier = @import("carrier.zig");
 const fight_hp = @import("../../fight/hp.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Poison = @This();
 
@@ -24,7 +25,7 @@ pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, f32)) u16 {
         self.walked[slot] = 0;
         return 0;
     }
-    const moved = std.math.hypot(at[0] - from[0], at[1] - from[1]);
+    const moved = engine_vecmath.distance(at, from);
     self.walked[slot] += moved * @as(f32, @floatFromInt(stacks));
     const steps = @floor(self.walked[slot] / px);
     self.walked[slot] -= steps * px;

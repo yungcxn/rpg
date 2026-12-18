@@ -128,6 +128,17 @@ fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
     return before < stream_speed and after >= stream_speed;
 }
 
+/// the trees (by y, the bake's bottom order) whose y may lie between `top` and `bottom`: a px
+/// more each side, so a caller's own test decides the edges
+pub fn trees_between(trees: []const [2]f32, top: f32, bottom: f32) []const [2]f32 {
+    const after = trees[std.sort.partitionPoint([2]f32, trees, top - 1, above)..];
+    return after[0..std.sort.partitionPoint([2]f32, after, bottom + 1, above)];
+}
+
+fn above(y: f32, spot: [2]f32) bool {
+    return spot[1] < y;
+}
+
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
     return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }
@@ -152,44 +163,35 @@ fn crowns(
 ) Crowns {
     var heard: Crowns = .{};
     const wind_changed = now.tick % engine_shader_wind.wind_ticks == 0;
-    var leaves: usize = 0;
-    for (pool.kind[0..pool.n]) |kind| leaves += @intFromBool(crown_leaf(kind));
-    const sheds = wind_changed and pool.n < room and leaves < max_leaves;
+    var sheds = wind_changed and pool.n < room;
+    if (sheds) {
+        var leaves: usize = 0;
+        for (pool.kind[0..pool.n]) |kind| leaves += @intFromBool(crown_leaf(kind));
+        sheds = leaves < max_leaves;
+    }
     const walk: Walk = .{
         .now = now,
         .strength = strength,
         .wind_changed = wind_changed,
         .sheds = sheds,
     };
-    // FIXME perf: every tick crowns() calls the non inlined crown for all 108 trees (and the rim
-    //   spots), re-storing the 30 B by value Walk per call, though crown returns after ~13
-    //   instructions for any tree out of crown_reach; system/fx/particle.zig spawn_drips walks the
-    //   same 108 on every wet tick; the leaf count above runs over all 160 pool kinds every tick
-    //   though it is read only when wind_changed, and fluff() runs pool.count(.fluff) on every day
-    //   tick before its 8 meadow check; leans_further and picks_up call shader_wind.blow twice per
-    //   crown and per stream spot per beat, the "before" value being last beat's "now" (the
-    //   engine/particle.zig wind memo FIXME; also ambience.zig, Clouds.zig and
-    //   system/world/cloud.zig mist_carry, one each a tick)
-    //   fix: the trees are sorted by y (bake order): std.sort.partitionPoint on y within
-    //   +-(crown_reach + 48) leaves ~10-25 trees (same order, golden safe), Walk by *const; count
-    //   leaves only `if (wind_changed and pool.n < room)`; test meadows first in fluff; the wind
-    //   memo for tick and tick - wind_ticks
-    //   gain: ~0.2-0.3 us a tick release, 1-3 us debug; 0.4-0.8 us a beat near the forest from the
-    //   memo
-    for (land.trees) |top_left| crown(pool, &heard, walk, top_left, lone);
+    const middle_y = now.at[1] - crown_middle[1];
+    const reach_y = crown_reach[1];
+    const near_trees = trees_between(land.trees, middle_y - reach_y, middle_y + reach_y);
+    for (near_trees) |top_left| crown(pool, &heard, &walk, top_left, lone);
 
     const listener = now.at;
     const band: f32 = grid.forest_band * engine_shader_layout.tile_px;
     var rim_x = @floor((listener[0] - crown_reach[0]) / rim_step) * rim_step;
     while (rim_x < listener[0] + crown_reach[0]) : (rim_x += rim_step) {
         if (rim_x < band or rim_x + prop_px > map[0] - band) continue;
-        crown(pool, &heard, walk, .{ rim_x, 0 }, north_rim);
+        crown(pool, &heard, &walk, .{ rim_x, 0 }, north_rim);
     }
     var rim_y = @floor((listener[1] - crown_reach[1]) / rim_step) * rim_step;
     while (rim_y < listener[1] + crown_reach[1]) : (rim_y += rim_step) {
         if (rim_y < 0 or rim_y >= map[1] - band) continue;
-        crown(pool, &heard, walk, .{ band - prop_px, rim_y }, west_rim);
-        crown(pool, &heard, walk, .{ map[0] - band, rim_y }, east_rim);
+        crown(pool, &heard, &walk, .{ band - prop_px, rim_y }, west_rim);
+        crown(pool, &heard, &walk, .{ map[0] - band, rim_y }, east_rim);
     }
     if (heard.around > 0) heard.side /= heard.around;
     return heard;
@@ -201,7 +203,7 @@ const Walk = struct { now: Now, strength: f32, wind_changed: bool, sheds: bool }
 fn crown(
     pool: *fx_particle.Pool,
     heard: *Crowns,
-    walk: Walk,
+    walk: *const Walk,
     top_left: [2]f32,
     shape: Crown,
 ) void {
@@ -255,11 +257,10 @@ fn fluff(
     now: Now,
     strength: f32,
 ) void {
-    if (pool.count(.fluff) >= max_fluff) return;
     const meadow = for (land.meadows) |spot| {
         if (close_by(spot, now.at, meadow_reach)) break true;
     } else false;
-    if (!meadow or !pool.chance(fluff_every)) return;
+    if (!meadow or pool.count(.fluff) >= max_fluff or !pool.chance(fluff_every)) return;
     const at = in_view(pool, now.at, fluff_box);
     const blown = engine_particle.wind_speed_at(now.tick, at, strength);
     const drift = [3]f32{ blown, pool.range(-0.03, 0.03), 0 };

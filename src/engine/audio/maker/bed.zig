@@ -121,15 +121,6 @@ pub const State = struct {
             for (0..channels) |channel| {
                 const v0 = (common * shared + st.noise() * own) * norm;
                 const v3 = v0 - st.ic2[channel];
-                // FIXME perf: the state variable filter's loop carried chain plus the ic1/ic2 spill
-                //   bound each noise bed at ~21 cycles a frame; above, per spec constants are
-                //   recomputed each block per bed (a tanf for a constant fc in the 4 beds with
-                //   sweep 0, 1/q, 1/sqrt, ~8 divss)
-                //   fix: the state in locals updated as one fused @mulAdd step (fma: the x86_64_v3
-                //   floor has it); the constants in State.init, g recomputed only when sweep != 0
-                //   gain: non flutter beds 1.3 -> 0.9 us a block (busy scene 19.4 -> 17.75 us, -9
-                //   %), up to 0.2 us for the constants; the fma changes rounding: listen and bless
-                //   the sound lines
                 const v1 = a1 * st.ic1[channel] + a2 * v3;
                 const v2 = st.ic2[channel] + a2 * st.ic1[channel] + a3 * v3;
                 st.ic1[channel] = 2 * v1 - st.ic1[channel];

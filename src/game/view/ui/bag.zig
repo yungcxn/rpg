@@ -121,12 +121,6 @@ pub fn bag(out: []engine_shader_layout.Sprite, game: *const Game, view: [2]f32) 
         const line_y = inner_y + UiBag.grid_y + 2;
         n += lettering.text_at(out[n..], line.name, line_x, line_y, gild);
         n += lettering.text_at(out[n..], line.about, line_x, line_y + window.bag_about_dy, .{});
-        // FIXME perf: small repeats: about_rows std.mem.count of "\n" on a comptime string every
-        //   bag frame (store the row count in window.Line); window.zig and plate.zig call shape()
-        //   twice; view/player/carry.zig computes frame() twice; art/base/digits.zig shape returns
-        //   the 184 B Shape by value 2-3 times per digit (debug ~1 us a frame: return *const);
-        //   window.zig and control.zig take View (20 B) by value for pad_glyphs
-        //   gain: each tiny; together ~1-2 us debug a menu frame
         const rows: f32 = @floatFromInt(about_rows(line.about));
         const where = where_of(shown_place);
         const where_y = line_y + window.bag_about_dy + rows * art_font.line;
@@ -179,9 +173,9 @@ const blade_names = names: {
 
 pub fn line_of(thing: PlayerInventory.Thing) window.Line {
     return switch (thing) {
-        .item => |item| window.item_lines.get(item),
+        .item => |item| window.item_lines.getPtrConst(item).*,
         .weapon => |weapon| if (item_catalog.scroll_of(weapon)) |item|
-            window.item_lines.get(item)
+            window.item_lines.getPtrConst(item).*
         else
             .{ .name = blade_names.get(weapon).? },
     };

@@ -3,7 +3,6 @@
 // kb/design/combat.txt magic round 3: a fork leaps from the hands to the nearest mob ahead at once
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
-const std = @import("std");
 const engine_ease = @import("engine:ease.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
@@ -23,6 +22,7 @@ const fight_weapon_thunder = @import("../../fight/weapon/thunder.zig");
 const echo_salt = 0x200;
 
 const Context = @import("Context.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 const Thunder = @This();
 
@@ -147,7 +147,7 @@ fn ahead(scene: Scene) ?fight_hit.Target {
 // px from `from` to `to` when inside the cone and `reach`
 fn in_cone(from: @Vector(2, f32), way: @Vector(2, f32), to: @Vector(2, f32), reach: f32) ?f32 {
     const offset = to - from;
-    const distance = std.math.hypot(offset[0], offset[1]);
+    const distance = engine_vecmath.len(offset);
     if (distance > reach or distance < 1) return null;
     if (@reduce(.Add, offset * way) / distance < fork_cone) return null;
     return distance;

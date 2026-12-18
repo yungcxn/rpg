@@ -23,7 +23,7 @@ carry_left: f32 = 0,
 pub fn blade(self: *Shears, context: Context, box: ?[4]f32) ?[4]f32 {
     self.lead(context.scene);
     const player = context.scene.player;
-    return if (player.fighter() == .shears) player.sword_box() else box;
+    return if (context.held == .shears) player.sword_box() else box;
 }
 
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the

@@ -31,19 +31,19 @@ pub fn give(game: *Game, list: []const u8) Error!void {
             1;
         if (std.meta.stringToEnum(item.Id, name)) |id| {
             if (!game.inventory.add(id, count)) return error.BagFull;
-            game.ui.hud.counts.set(id, game.inventory.count_of(id));
+            game.ui.hud.counts.set(id, game.inventory.counts().get(id));
         } else if (std.meta.stringToEnum(card.Id, name)) |id| {
             game.cards.owned.insert(id);
         } else return error.UnknownName;
     }
-    system_menus.sync_forms(&game.skilltree, &game.inventory);
+    system_menus.sync_forms(&game.skilltree, &game.inventory.counts());
 }
 
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {
     const t = std.testing;
     var game = Game.init_plain();
     try give(&game, "apple=9,moon_ring,haki");
-    try t.expectEqual(@as(u8, 9), game.inventory.count_of(.apple));
+    try t.expectEqual(@as(u8, 9), game.inventory.counts().get(.apple));
     try t.expect(game.cards.owned.contains(.haki) and game.skilltree.branch_open(.wolf));
     try t.expectError(error.UnknownName, give(&game, "sword"));
     try t.expectError(error.BadCount, give(&game, "apple=lots"));

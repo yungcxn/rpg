@@ -190,15 +190,9 @@ pub fn ui(context: Context) void {
     screen.hud.hearts(context.vitals.health);
     screen.hud.wield(context.player.weapon);
     context.hint_t.* +|= 1;
-    // FIXME perf: sync_forms and the hud.stock loop run every tick (step_tick's defer): 4 has() and
-    //   13 count_of() calls, each scanning up to 21 slots
-    //   fix: one pass over the bag into an EnumArray of counts, read by both
-    //   gain: ~0.1 us release, 1-2 us debug; simpler code
-    sync_forms(context.skilltree, context.inventory);
-    for (std.enums.values(item.Id)) |id| screen.hud.stock(
-        id,
-        context.inventory.count_of(id),
-    );
+    const counts = context.inventory.counts();
+    sync_forms(context.skilltree, &counts);
+    for (std.enums.values(item.Id)) |id| screen.hud.stock(id, counts.getPtrConst(id).*);
 }
 
 fn arrows_moved(prev: input_control.Actions, actions: input_control.Actions) [2]i8 {
@@ -224,8 +218,9 @@ pub fn eat(context: Context, slot: u8) void {
 }
 
 // the skill tree opens a form's branch once its ring is owned
-pub fn sync_forms(skilltree: *Skilltree, inventory: *const PlayerInventory) void {
+pub fn sync_forms(skilltree: *Skilltree, counts: *const std.EnumArray(item.Id, u8)) void {
     for (fight_form.non_human) |form| {
-        skilltree.owned_forms.setPresent(form, inventory.has(item_catalog.ring_of(form).?));
+        const owned = counts.getPtrConst(item_catalog.ring_of(form).?).* > 0;
+        skilltree.owned_forms.setPresent(form, owned);
     }
 }

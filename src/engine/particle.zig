@@ -51,6 +51,11 @@ pub fn wind_speed_at(tick: u32, at: [2]f32, strength: f32) f32 {
     return shader_wind.blow(tick, at[0], at[1], strength) * wind_px;
 }
 
+/// wind_speed_at for many spots of one tick (`memo` holds the tick)
+pub fn wind_speed_in(memo: *shader_wind.Memo, at: [2]f32, strength: f32) f32 {
+    return memo.blow(at[0], at[1], strength) * wind_px;
+}
+
 // where a leaf is in its swing, a 1/256 turn: 0 the middle going right, 64 the right end
 pub fn swing(age: u8, vary: u8) u8 {
     return vary +% age *% swing_step;
@@ -157,18 +162,8 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
             self.tick = tick;
         }
 
-        // FIXME perf: shader_wind.blow costs 26-28 ns a call release (82 debug): ~36 float
-        //   divisions (unit() by 15, 255, 3, four gust slots rehashed and rederived each call); it
-        //   runs for every airborne wind riding particle every tick: pool step with 160 particles
-        //   0.43 us without wind, 4.37 us all windy (wind is 90 % of the step); Clouds.step calls
-        //   it per live cell on every wind beat (200 cells 7.6 us, 600 cells 17 us: the kb's 0.133
-        //   ms cloud max sits on a beat tick)
-        //   fix: a per tick memo in engine/shader/wind.zig: Memo.init(tick) precomputes the gust
-        //   records (on, start, up, down, top, band middle, half; ~40 slot indices) and the knots
-        //   once (~90 ns); particles and Clouds.step call memo.calm_blow(x, y); steps changes only
-        //   every 6 ticks; the shader keeps its own copy; probe/sim/wind/memo.zig: 0 bit mismatches
-        //   over 2048x1024 x 200 ticks, 26 -> 13 ns a call
-        //   gain: ~1-2 us a windy leafy tick, up to ~8 us on a cloud heavy beat; bit exact
+        // no wind memo here: a tick moves only a few riders, fewer than its setup pays for
+        // (perf ab 2026-12-18: particles 7-12 % slower with it)
         fn wind_speed(self: *const Self, i: usize) i32 {
             return to_vel(wind_speed_at(self.tick, self.ground(i), self.gusts));
         }

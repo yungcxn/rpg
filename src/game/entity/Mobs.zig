@@ -41,8 +41,24 @@ pub fn push_for(px: f32) f32 {
     ));
 }
 const bounce = 0.5;
-pub const angle_steps = 628;
-pub const angle_steps_per_radian = 100.0;
+const angle_steps = 628;
+const angle_steps_per_radian = 100.0;
+
+/// the unit way of a hashed angle, one of `angle_steps` round the circle (wander, lock_on)
+pub fn way_of(hash: u32) @Vector(2, f32) {
+    return ways[hash % angle_steps];
+}
+
+// compile time: the same bits as @cos and @sin at run time (a test walks all of them)
+const ways = blk: {
+    @setEvalBranchQuota(100 * angle_steps);
+    var out: [angle_steps]@Vector(2, f32) = undefined;
+    for (&out, 0..) |*way, k| {
+        const angle = @as(f32, @floatFromInt(k)) / angle_steps_per_radian;
+        way.* = .{ @cos(angle), @sin(angle) };
+    }
+    break :blk out;
+};
 // a lock in chaff jumps to a new point round its target every `lock_jump_ticks`, up to
 // `scatter_px` from it per step of chaff density
 const lock_jump_ticks = 8;
@@ -146,10 +162,9 @@ pub fn chaffed(self: *const Mobs, i: usize) bool {
 pub fn lock_on(self: *const Mobs, i: usize, target: @Vector(2, f32), tick: u32) @Vector(2, f32) {
     if (!self.chaffed(i)) return target;
     const chaff: f32 = @floatFromInt(@max(self.air[i].chaff, self.target_air.chaff));
-    const hash = EngineRng.mix(tick / lock_jump_ticks, @intCast(i));
-    const angle = @as(f32, @floatFromInt(hash % angle_steps)) / angle_steps_per_radian;
+    const way = way_of(EngineRng.mix(tick / lock_jump_ticks, @intCast(i)));
     const reach = chaff * scatter_px;
-    return .{ target[0] + @cos(angle) * reach, target[1] + @sin(angle) * reach };
+    return .{ target[0] + way[0] * reach, target[1] + way[1] * reach };
 }
 
 pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, f32)) mob.Event {
@@ -342,12 +357,6 @@ pub fn beam_line(
         feet_at[0] + dir[0] * beam.length,
         feet_at[1] + dir[1] * beam.length,
     };
-    // FIXME perf: beam_line's ray cast (Sight.cast, 260 instructions plus a ~20 tile walk with an
-    //   fdiv a step) runs 3-5 times a tick plus frame on unchanged state: mob_turn.zig twice a
-    //   tick, view/mob/tripod.zig beam_sprites every frame (twice in burst), lights twice
-    //   fix: compute the end once a tick in mob_turn and store it with the tripod (+8 B dump); the
-    //   view reads it
-    //   gain: ~0.1-0.2 us a frame per beaming tripod
     const clear_part = world_grid.Sight.cast(cover, feet_at, far) orelse 1;
     return .{ feet_at, .{
         feet_at[0] + (far[0] - feet_at[0]) * clear_part,
@@ -363,11 +372,6 @@ pub fn update(
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
 ) ?mob.Event {
-    // FIXME perf: mob_turn already tested asleep; update is not inlined in release (18 KB), so
-    //   middle() and the 2 band holds run twice per awake mob a tick
-    //   fix: delete this check (the only other caller is the view/mob.zig test, where the band
-    //   covers everything)
-    //   gain: ~5-10 ns per awake mob a tick; a deletion
     if (self.asleep(i)) {
         self.rest(i);
         return null;
@@ -536,24 +540,13 @@ pub fn nearest(
     comptime skip: fn (@TypeOf(context), usize) bool,
 ) ?usize {
     var best: ?usize = null;
-    var best_distance = reach;
+    var best_squared = reach * reach;
     for (0..self.n) |j| {
         if (skip(context, j) or !self.alive(j)) continue;
-        const mid = self.middle(j);
-        // FIXME perf: std.math.hypot on f32 runs in f64 with inf and nan checks (hypot.zig: f64 fma
-        //   and sqrt) where engine_vecmath.len and distance exist (one implementation per concern);
-        //   here a nearest search needs no root at all; other sites: Glove.zig nearest (per mob
-        //   before the in_ring test, per frame from view/fight/glove.zig while held), Thunder.zig
-        //   in_cone, Glowy.zig (homing, swing, press), Player.zig last_px (every tick, read only by
-        //   begin()), fx/particle.zig line, view/fight/zap.zig, Status/Poison.zig,
-        //   view/form/vampire.zig, engine/particle.zig
-        //   fix: compares on squared distances (Glove: in_ring first), vecmath.len elsewhere;
-        //   Player keeps `went` and takes its length in begin()
-        //   gain: 23 -> 4.8 ns a 16 mob scan (probe/micro-fight/weapon/bench.zig); per frame while
-        //   the glove is out; goldens may move an ulp where a direction is normalized: check
-        const distance = std.math.hypot(mid[0] - from[0], mid[1] - from[1]);
-        if (distance > best_distance) continue;
-        best_distance = distance;
+        const off = self.middle(j) - from;
+        const squared = @reduce(.Add, off * off);
+        if (squared > best_squared) continue;
+        best_squared = squared;
         best = j;
     }
     return best;
@@ -733,16 +726,13 @@ pub fn move(
     solid: *const world_grid.Tiles.Solid,
 ) void {
     inline for (0..2) |axis| {
-        const before = self.pos[i][axis];
-        self.pos[i][axis] += step[axis];
-        // FIXME perf: move scans the solid grid for an axis that does not move: with step[axis] ==
-        //   0 the revert is a no-op; recovering mobs call move(i, aim) every tick with aim {0, 0}
-        //   after landed, stall, pin and reel: two empty scans a tick per such mob
-        //   fix: `if (step[axis] == 0) continue;` first
-        //   gain: ~10-20 ns per zero axis; identical
-        if (world_grid.Tiles.first_solid_in(solid, self.base_of(i)) != null) {
-            self.pos[i][axis] = before;
-        } else if (step[axis] != 0) self.walked[i] = true;
+        if (step[axis] != 0) {
+            const before = self.pos[i][axis];
+            self.pos[i][axis] += step[axis];
+            if (world_grid.Tiles.first_solid_in(solid, self.base_of(i)) != null) {
+                self.pos[i][axis] = before;
+            } else self.walked[i] = true;
+        }
     }
 }
 
@@ -758,12 +748,7 @@ pub const Lookout = struct {
     const sees_ahead = 40;
     pub const closing = -1_000_000;
 
-    // FIXME perf: a tripod replan (entity/mob/act.zig, every 12 ticks while chasing, several ticks
-    //   in a row when stale) casts sight from ~101-115 cells: 2-4 us release, 35-48 us debug
-    //   fix: pass the best score so far and skip both casts when the non cast terms cannot beat it
-    //   (only when out == null; the pick stays identical); take Lookout by *const
-    //   gain: debug worst frames (probe: casts 101 -> 1 on open ground, debug seek 48 -> 27 us)
-    pub fn cell(self: Lookout, tile: [2]i32, steps: u8) ?i32 {
+    pub fn cell(self: *const Lookout, tile: [2]i32, steps: u8, beat: ?i32) ?i32 {
         const at = tile_mid(tile);
         const beam = self.beam;
         const distance = engine_vecmath.distance(at, self.ear);
@@ -771,13 +756,15 @@ pub const Lookout = struct {
             return closing - @as(i32, @intFromFloat(engine_vecmath.distance(at, self.ahead)));
         }
         var score: i32 = 0;
-        if (world_grid.Sight.clear(self.cover, at, self.ear)) {
-            score += sees_ear;
-        } else if (world_grid.Sight.clear(self.cover, at, self.ahead)) score += sees_ahead;
         score -= @intFromFloat(@abs(distance - beam.prefer) / 4);
         if (distance < beam.near) score -= 60;
         score -= 6 * @as(i32, steps);
         if (std.meta.eql(tile, self.goal)) score += 10;
+        // the sight casts are the cost: skipped when even a clear view cannot top the best
+        if (beat) |best| if (score + sees_ear <= best) return score;
+        if (world_grid.Sight.clear(self.cover, at, self.ear)) {
+            score += sees_ear;
+        } else if (world_grid.Sight.clear(self.cover, at, self.ahead)) score += sees_ahead;
         return score;
     }
 };
@@ -803,6 +790,15 @@ pub fn tile_mid(tile: [2]i32) @Vector(2, f32) {
 
 fn tile_at(pos: @Vector(2, f32)) [2]i32 {
     return .{ @intFromFloat(@floor(pos[0] / tile_px)), @intFromFloat(@floor(pos[1] / tile_px)) };
+}
+
+test "the way table holds the run time cos and sin of every step" {
+    for (ways, 0..) |way, k| {
+        var angle = @as(f32, @floatFromInt(k)) / angle_steps_per_radian;
+        _ = &angle;
+        try std.testing.expectEqual(@as(u32, @bitCast(@cos(angle))), @as(u32, @bitCast(way[0])));
+        try std.testing.expectEqual(@as(u32, @bitCast(@sin(angle))), @as(u32, @bitCast(way[1])));
+    }
 }
 
 test {

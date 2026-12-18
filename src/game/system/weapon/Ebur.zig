@@ -36,7 +36,7 @@ riposted: ?u8 = null,
 pub fn blade(self: *Ebur, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
-    const shooting = player.fighter() == .ebur and player.mode == .attack;
+    const shooting = context.held == .ebur and player.mode == .attack;
     if (!shooting) return box;
 
     const spec = player.spec();
@@ -109,7 +109,7 @@ fn skipped(kind: EntityShots.Kind, reach: f32) u16 {
 pub fn step(self: *Ebur, context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
-    const attacking = player.fighter() == .ebur and player.mode == .attack;
+    const attacking = context.held == .ebur and player.mode == .attack;
     const move = if (attacking) player.move else null;
 
     if (move == .charge) self.drawn = player.mode_ticks else if (move != .charged) self.drawn = 0;

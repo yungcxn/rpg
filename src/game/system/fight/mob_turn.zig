@@ -248,11 +248,8 @@ fn poison(scene: Scene) void {
     for (0..scene.mobs.n) |i| {
         const at = scene.mobs.middle(i);
         const hp = scene.statuses.drain(EntityStatus.Carrier.mob(i), at);
-        if (hp > 0) scene.play_at(.sap_drip, at[0]);
-        // FIXME perf: hit.drain runs for every mob every tick even with hp 0: a middle(), a style
-        //   hash, Numbers.add and two Scene copies in debug, 26 empty calls a tick
-        //   fix: `if (hp == 0) continue;` before it (after the sap_drip line)
-        //   gain: ~0.3 us release, a few us debug
+        if (hp == 0) continue;
+        scene.play_at(.sap_drip, at[0]);
         _ = hit.drain(scene, i, hp, .poison);
     }
 }

@@ -81,6 +81,9 @@ pub fn Sight(comptime G: type) type {
             return cast(cover, a, b) == null;
         }
 
+        /// `score.cell(tile, steps, beat)` rates a reached tile, null for none; `beat` is the best
+        /// so far when no Scores list is kept: a tile that cannot top it may return any value at
+        /// or under it, so a costly term is skipped (the pick stays the same)
         pub fn seek(walk: *const Grid, from: [2]i32, score: anytype, out: ?*Scores) ?Pick {
             var steps: [nodes]u8 = @splat(unseen);
             var first: [nodes]u16 = undefined;
@@ -98,7 +101,8 @@ pub fn Sight(comptime G: type) type {
                 if (head == queued) break;
                 const at = queue[head];
                 const tile = [2]i32{ origin[0] + at % side, origin[1] + at / side };
-                if (score.cell(tile, steps[at])) |value| {
+                const beat = if (out == null and best != null) best.?.score else null;
+                if (score.cell(tile, steps[at], beat)) |value| {
                     if (out) |scores| {
                         scores.tile[scores.n] = tile;
                         scores.score[scores.n] = value;
@@ -337,7 +341,7 @@ const Near = struct {
     cover: *const tested.Grid,
     to: [2]f32,
     goal: ?[2]i32 = null,
-    fn cell(self: Near, tile: [2]i32, steps: u8) ?i32 {
+    fn cell(self: Near, tile: [2]i32, steps: u8, _: ?i32) ?i32 {
         const at = mid(@floatFromInt(tile[0]), @floatFromInt(tile[1]));
         if (!tested.clear(self.cover, at, self.to)) return null;
         const kept = if (self.goal) |goal| std.meta.eql(goal, tile) else false;

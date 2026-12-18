@@ -9,6 +9,7 @@ const art_base_sheet = @import("../art/base/sheet.zig");
 const engine_particle = @import("engine:particle.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const engine_vecmath = @import("engine:vecmath.zig");
 
 pub const max = 160;
 
@@ -79,19 +80,10 @@ fn pose(age: u8, vary: u8) Pose {
 pub const Pool = engine_particle.Pool(particle_kind.Id, particle_kind.specs, max);
 
 // on whole art px, its key the ground y
-// FIXME perf: `age * steps.len / life` below: a runtime integer divide per particle per frame (asm:
-//   div rcx with a 32 bit bypass), also at the two other `/ pool.life[i]` sites in this file
-//   fix: a comptime u32 reciprocal table over life (u8): (n * recip[life]) >> 20, exact for n <
-//   4096 (assert the bound, test every life and age); or a step index advanced in the tick
-//   gain: 0.3-0.5 us a frame at 160 particles
 pub fn sprite(pool: *const Pool, i: usize) engine_shader_layout.Sprite {
-    const spec = particle_kind.specs.get(pool.kind[i]);
+    const spec = particle_kind.specs.getPtrConst(pool.kind[i]);
     const age: f32 = @floatFromInt(pool.age[i]);
     const phase: f32 = @floatFromInt(pool.vary[i]);
-    // FIXME perf: a sinf per swaying particle per frame, up to 160; engine/particle.zig has a 256
-    //   step sine table
-    //   fix: use that table (the phase rounds slightly: particle goldens may move)
-    //   gain: under 0.5 us typical, ~2 us with a full pool
     const wobble = if (spec.sway > 0) @sin(age * sway_rate + phase) * spec.sway else 0;
     const ground_xy = pool.ground(i);
     const x = @floor(ground_xy[0] + wobble);
@@ -197,14 +189,14 @@ pub fn rays(
 
 /// particle i as a line, null for a kind that draws one shape
 pub fn line(pool: *const Pool, i: usize) ?Line {
-    const spec = particle_kind.specs.get(pool.kind[i]);
+    const spec = particle_kind.specs.getPtrConst(pool.kind[i]);
     if (spec.line == 0) return null;
     const ground_xy = pool.ground(i);
     const head = [2]f32{ @floor(ground_xy[0]), @floor(ground_xy[1] - pool.height(i)) };
     const one: f32 = engine_particle.vel_one;
     const across = @as(f32, @floatFromInt(pool.vx[i])) / one;
     const down = @as(f32, @floatFromInt(@as(i32, pool.vy[i]) - pool.vz[i])) / one;
-    const speed = std.math.hypot(across, down);
+    const speed = engine_vecmath.len(.{ across, down });
     const at = @as(usize, pool.age[i]) * spec.steps.len / pool.life[i];
     const color = spec.steps[@min(at, spec.steps.len - 1)].color;
     const cell = shape_cell(.dot, color, spec.glow);

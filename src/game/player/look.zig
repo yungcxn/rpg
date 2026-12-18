@@ -29,7 +29,7 @@ pub fn strip(player: *const Player) EngineSheetStrip {
         .walk => (if (holds_cat(player)) art_player.kitty.move_body else look.move).get(player.dir),
         .run => (if (holds_cat(player)) art_player.kitty.run_body else look.run).get(player.dir),
         .roll => look.roll.get(player.dir),
-        .attack => attack_body(player).get(shown_dir(player)),
+        .attack => attack_strip(player, player.spec()),
         .morph => unreachable,
     };
 }
@@ -42,10 +42,13 @@ fn holds_cat(player: *const Player) bool {
 /// the facing drawn: the body's own, or the quarter a round move has turned to (from the facing
 /// clockwise back to it, as the rake strikes)
 pub fn shown_dir(player: *const Player) EngineSheetStrip.Dir {
-    const rounds = pose(player).rounds;
-    if (player.mode != .attack or rounds == 0) return player.dir;
+    if (player.mode != .attack) return player.dir;
     const move_spec = player.spec();
-    if (!move_spec.out(player.mode_ticks)) return player.dir;
+    return turned(player, move_spec, Pose.poses.getPtrConst(move_spec.motion).rounds);
+}
+
+fn turned(player: *const Player, move_spec: fight_combat.Spec, rounds: u8) EngineSheetStrip.Dir {
+    if (rounds == 0 or !move_spec.out(player.mode_ticks)) return player.dir;
     const clockwise = [_]EngineSheetStrip.Dir{ .right, .down, .left, .up };
     const from = std.mem.indexOfScalar(EngineSheetStrip.Dir, &clockwise, player.dir).?;
     const passed = player.mode_ticks - move_spec.windup;
@@ -53,9 +56,10 @@ pub fn shown_dir(player: *const Player) EngineSheetStrip.Dir {
     return clockwise[(from + quarters) % 4];
 }
 
-fn attack_body(player: *const Player) EngineSheetStrip.Strips {
-    const own = player.shape().cells(player.scariness).bodies.getPtrConst(player.spec().motion).*;
-    return own orelse pose(player).body;
+fn attack_strip(player: *const Player, move_spec: fight_combat.Spec) EngineSheetStrip {
+    const move_pose = Pose.poses.getPtrConst(move_spec.motion);
+    const own = player.shape().cells(player.scariness).bodies.getPtrConst(move_spec.motion).*;
+    return (own orelse move_pose.body).get(turned(player, move_spec, move_pose.rounds));
 }
 
 pub fn pose(player: *const Player) *const Pose {
@@ -63,11 +67,12 @@ pub fn pose(player: *const Player) *const Pose {
 }
 
 pub fn blade_block(player: *const Player) art_player.sword.Source {
-    if (player.spec().motion == .pounce) return art_player.sword.pounce;
+    const move_spec = player.spec();
+    if (move_spec.motion == .pounce) return art_player.sword.pounce;
     const class = blade_class(player);
-    const whirling = player.mode == .attack and player.spec().whirling(player.mode_ticks);
+    const whirling = player.mode == .attack and move_spec.whirling(player.mode_ticks);
     if (whirling) if (art_player.sword.whirl(class)) |whirl| return whirl;
-    return art_player.sword.block(class, pose(player).arc);
+    return art_player.sword.block(class, Pose.poses.getPtrConst(move_spec.motion).arc);
 }
 
 pub fn blade_class(player: *const Player) u8 {
@@ -92,64 +97,59 @@ pub fn off_blade(player: *const Player) ?art_player.sword.Source {
 }
 
 /// the fighter draws its own blade art (its level looks and hits), not a borrowed one
-pub fn draws_own_blade(player: *const Player) bool {
-    return fight_class.by_weapon.getPtrConst(player.fighter()).kind == .blade;
+pub fn draws_own_blade(weapon: fight_combat.Weapon) bool {
+    return fight_class.by_weapon.getPtrConst(weapon).kind == .blade;
 }
 
 // the move's own crescent, when its class has one drawn
 pub fn smeared(player: *const Player) ?art_player.sword.Source {
-    if (player.spec().motion == .pounce) return null;
-    return art_player.sword.smeared(blade_class(player), player.spec().smear);
+    const move_spec = player.spec();
+    if (move_spec.motion == .pounce) return null;
+    return art_player.sword.smeared(blade_class(player), move_spec.smear);
 }
 
 pub fn frame(player: *const Player) u32 {
+    return frame_of(player, strip(player));
+}
+
+fn frame_of(player: *const Player, body: EngineSheetStrip) u32 {
     const per: u32 = switch (player.mode) {
         .idle => player.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,
         .run => Player.run_frame_ticks,
-        .roll => return player.mode_ticks * strip(player).frames / player.rolling.ticks,
+        .roll => return player.mode_ticks * body.frames / player.rolling.ticks,
         .attack => {
-            const move_pose = pose(player);
+            const move_spec = player.spec();
+            const move_pose = Pose.poses.getPtrConst(move_spec.motion);
             if (!move_pose.strides) {
-                return move_pose.frames[fight_combat.phase(player.spec(), player.mode_ticks)];
+                return move_pose.frames[fight_combat.phase(move_spec, player.mode_ticks)];
             }
             if (player.niche.run_ticks == 0) return 0;
-            const stride_frames = strip(player).frames - 1;
+            const stride_frames = body.frames - 1;
             return 1 + player.niche.run_ticks / Player.run_frame_ticks % stride_frames;
         },
         .morph => {
             if (player.change_beats()) |beats| {
                 return beats[EngineSheetStrip.beat_at(beats, player.mode_ticks -| 1)].frame;
             }
-            const frames = strip(player).frames;
+            const frames = body.frames;
             const index = player.mode_ticks * frames / player.morph_len();
             return if (player.morph_to == .human) frames - 1 - index else index;
         },
     };
-    return (player.mode_ticks / per) % strip(player).frames;
+    return (player.mode_ticks / per) % body.frames;
 }
 
 pub fn sprite(player: *const Player) engine_shader_layout.Sprite {
     return sprite_at(player, 1);
 }
 
-// FIXME perf: the player's look is worked out again at every call: sprite_at runs strip() directly
-//   and again inside frame(), drawn() a third time; in attack mode each strip() calls Player.spec()
-//   2-4 times (attack_body, pose, shown_dir, rounds), frame() adds 4 runtime u32 divisions; callers
-//   a frame: view/camera.zig, view/world/light.zig, view/player.zig (x2), look.zig blade, and
-//   kittygun, carry, onlooker, lantern, form/vampire; a tick: Game.zig step_player (x2),
-//   system/card/worn.zig (x2), sound.footfalls (release asm: view.scene.sprites has 19 Player.spec
-//   and 12 Player.fighter calls)
-//   fix: one `Shown` (strip, frame, dir, *const Pose, motion) built from a single spec() value: the
-//   view builds it once a frame into Seen (beside blade_look, view/fight.zig) and the tick once
-//   after Player.update; sprite_at, drawn, blade_block and smeared take it
-//   gain: an attack frame ~30-60 spec() calls: ~3-6 us release before the class.zig fix, 0.5-1 us
-//   after; idle 10-20 strip() and 20-40 divisions (~0.1 us); debug ~10x
 pub fn sprite_at(player: *const Player, alpha: f32) engine_shader_layout.Sprite {
     const x = player.prev_pos[0] + (player.pos[0] - player.prev_pos[0]) * alpha;
     const y = player.prev_pos[1] + (player.pos[1] - player.prev_pos[1]) * alpha;
 
-    const cell = strip(player).cell(frame(player));
+    const body = strip(player);
+    const cell = body.cell(frame_of(player, body));
     return engine_sheet_cell.sprite(
         x - overhang(player),
         y,

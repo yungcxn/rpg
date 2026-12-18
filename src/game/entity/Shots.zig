@@ -263,7 +263,7 @@ const kitty_up = 6;
 /// px a kind flies its whole curve
 pub fn flight(kind: Kind) f32 {
     var px: f32 = 0;
-    for (specs.get(kind).speeds) |speed| px += speed;
+    for (specs.getPtrConst(kind).speeds) |speed| px += speed;
     return px;
 }
 
@@ -391,16 +391,12 @@ pub fn spawn(
     self.dir[self.n] = dir;
     self.age[self.n] = 0;
     self.damage[self.n] = damage;
-    self.pierce[self.n] = specs.get(kind).pierce;
+    self.pierce[self.n] = specs.getPtrConst(kind).pierce;
     self.struck[self.n] = .empty;
     self.n += 1;
 }
 
 /// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on
-// FIXME perf: specs.get copies the 80 B Spec (debug 37-39 ns against 4.3 with getPtrConst; release
-//   folds it); also at the other specs.get in this file and system/fight/shot.zig
-//   fix: getPtrConst, the helpers take *const Spec as Mobs.row does
-//   gain: debug only, up to ~7 us with 32 shots
 pub fn fly(self: *Shots) void {
     var i: usize = 0;
     while (i < self.n) {
@@ -429,18 +425,18 @@ pub fn speed_at(spec: *const Spec, age: u16) f32 {
 }
 
 pub fn homing(self: *const Shots, i: usize) bool {
-    const spec = specs.get(self.kind[i]);
+    const spec = specs.getPtrConst(self.kind[i]);
     return spec.home.len > 0 and self.age[i] >= spec.speeds.len + spec.hang;
 }
 
 /// a returning shot stops where it is and rests, then homes
 pub fn rest(self: *Shots, i: usize) void {
-    self.age[i] = @intCast(specs.get(self.kind[i]).speeds.len);
+    self.age[i] = @intCast(specs.getPtrConst(self.kind[i]).speeds.len);
 }
 
 /// a returning shot turns home at once
 pub fn recall(self: *Shots, i: usize) void {
-    const spec = specs.get(self.kind[i]);
+    const spec = specs.getPtrConst(self.kind[i]);
     self.age[i] = @max(self.age[i], @as(u16, @intCast(spec.speeds.len + spec.hang)));
 }
 
@@ -464,7 +460,7 @@ pub fn kill(self: *Shots, i: usize) void {
 
 /// its box in the air: `along` on the axis it mostly flies
 pub fn box(self: *const Shots, i: usize) [4]f32 {
-    const spec = specs.get(self.kind[i]);
+    const spec = specs.getPtrConst(self.kind[i]);
     const level = @abs(self.dir[i][0]) >= @abs(self.dir[i][1]);
     const width = if (level) spec.along else spec.across;
     const height = if (level) spec.across else spec.along;
@@ -475,7 +471,7 @@ pub fn box(self: *const Shots, i: usize) [4]f32 {
 /// where a wall stops it, its reach passing wall edges: on the ground line a level flight runs
 /// along, at its drawn middle up or down the screen (it stops where it is seen to reach)
 pub fn core(self: *const Shots, i: usize) [4]f32 {
-    const spec = specs.get(self.kind[i]);
+    const spec = specs.getPtrConst(self.kind[i]);
     const level = @abs(self.dir[i][0]) >= @abs(self.dir[i][1]);
     const drop: f32 = if (level) spec.up else 0;
     const x = self.pos[i][0] - spec.along / 2;

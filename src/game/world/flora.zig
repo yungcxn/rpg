@@ -28,7 +28,7 @@ fn hash(tile_x: i32, tile_y: i32) u32 {
 }
 
 pub fn stand(kind: art_ground.flora.Plant, tile_x: i32, tile_y: i32) engine_shader_layout.Sprite {
-    const cells = art_ground.flora.tall_plants.get(kind).stand;
+    const cells = art_ground.flora.tall_plants.getPtrConst(kind).stand;
     const roll = hash(tile_x, tile_y);
     const nudge: i32 = @as(i32, @intCast(roll % (2 * most_nudge + 1))) - most_nudge;
 
@@ -93,7 +93,7 @@ pub fn shown(prop: engine_shader_layout.Sprite, wade: Wade) ?engine_shader_layou
 fn lean_of(cell: u32) u32 {
     for (std.enums.values(art_ground.flora.Plant)) |kind| {
         if (kind == .none) continue;
-        const plant = art_ground.flora.tall_plants.get(kind);
+        const plant = art_ground.flora.tall_plants.getPtrConst(kind);
         for (plant.stand) |stand_cell| if (stand_cell == cell) return plant.lean;
     }
     return cell;
@@ -101,14 +101,14 @@ fn lean_of(cell: u32) u32 {
 
 pub fn parted(wade: Wade) engine_shader_layout.Sprite {
     var sprite = stand(wade.kind, wade.tx, wade.ty);
-    sprite.cell = art_ground.flora.tall_plants.get(wade.kind).parted;
+    sprite.cell = art_ground.flora.tall_plants.getPtrConst(wade.kind).parted;
     return sprite;
 }
 
 // the band of stalks over the legs of a body `tiles` wide whose sprite's left edge is `x`
 // and feet are at `feet_y`, frame `step` of the walk's two steps
 pub fn front(wade: Wade, x: f32, feet_y: f32, step: u1) engine_shader_layout.Sprite {
-    const cell = art_ground.flora.tall_plants.get(wade.kind).front[step];
+    const cell = art_ground.flora.tall_plants.getPtrConst(wade.kind).front[step];
     return engine_sheet_cell.sprite(x, feet_y - engine_shader_layout.tile_px, cell, 1, 1);
 }
 

@@ -1,5 +1,6 @@
 //! which sprites the view and its sun shadows reach, where a sprite stands and its y sort
 
+const std = @import("std");
 const shader_layout = @import("engine:shader/layout.zig");
 
 pub fn visible(sprite: shader_layout.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -11,6 +12,29 @@ pub fn casts_in(sprite: shader_layout.Sprite, cam: [2]f32, view: [2]f32) bool {
     const right = cam[0] + view[0] + reach[0];
     const lowest = cam[1] + view[1] + reach[1];
     return overlaps(sprite, .{ cam[0] - reach[0], cam[1] - reach[1], right, lowest });
+}
+
+/// the run of `sorted` (by bottom, none taller than `tallest` px) that casts_in may pass
+pub fn band(
+    sorted: []const shader_layout.Sprite,
+    cam: [2]f32,
+    view: [2]f32,
+    tallest: f32,
+) []const shader_layout.Sprite {
+    const Sprite = shader_layout.Sprite;
+    const reach = shader_layout.cast_reach;
+    const first = std.sort.partitionPoint(Sprite, sorted, cam[1] - reach[1], at_or_above);
+    const lowest = cam[1] + view[1] + reach[1] + tallest;
+    const after = sorted[first..];
+    return after[0..std.sort.partitionPoint(Sprite, after, lowest, above)];
+}
+
+fn at_or_above(y: f32, sprite: shader_layout.Sprite) bool {
+    return bottom(sprite) <= y;
+}
+
+fn above(y: f32, sprite: shader_layout.Sprite) bool {
+    return bottom(sprite) < y;
 }
 
 pub fn block_casts_in(block: shader_layout.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -67,5 +91,26 @@ pub fn sort_by_bottom(sprites: []shader_layout.Sprite) void {
             sprites[j] = sprites[j - 1];
         }
         sprites[j] = held;
+    }
+}
+
+test "band holds every sprite casts_in passes and walks no further than the tallest" {
+    var sprites: [400]shader_layout.Sprite = undefined;
+    for (&sprites, 0..) |*sprite, i| {
+        const size: shader_layout.Size = .{ .w = 1, .h = @intCast(1 + i % 5) };
+        const y: f32 = @floatFromInt(i * 7 % 2000);
+        sprite.* = .{ .x = @floatFromInt(i * 13 % 900), .y = y, .cell = 0, .size = @bitCast(size) };
+    }
+    sort_by_bottom(&sprites);
+    const tallest = 5 * shader_layout.tile_px;
+    for ([_][2]f32{ .{ 0, -500 }, .{ 100, 0 }, .{ 300, 700 }, .{ 0, 1900 }, .{ 0, 3000 } }) |cam| {
+        const view = [2]f32{ 427, 240 };
+        const kept = band(&sprites, cam, view, tallest);
+        const start = kept.ptr - @as([*]const shader_layout.Sprite, &sprites);
+        for (sprites, 0..) |sprite, i| {
+            const inside = i >= start and i < start + kept.len;
+            if (casts_in(sprite, cam, view)) try std.testing.expect(inside);
+        }
+        try std.testing.expect(kept.len < sprites.len / 2);
     }
 }

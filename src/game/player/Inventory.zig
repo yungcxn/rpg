@@ -59,30 +59,21 @@ fn place_of(self: *const Inventory, thing: Thing) u8 {
     };
 }
 
-fn shown(grid_things: []const ?Thing, thing: Thing) bool {
-    for (grid_things) |g| if (g) |there| if (std.meta.eql(there, thing)) return true;
-    return false;
-}
-
 /// the kept things at their grid places: where the bag set each down, the others in the first
 /// free places, items first
-// FIXME perf: loop 2 calls shown(), which scans all 40 entries with std.meta.eql (up to ~1120
-//   compares), and kept() runs twice per thing (a catalog get each, 364 B in debug); separate from
-//   how often grid() is called (view/ui/bag.zig FIXME)
-//   fix: kept once per thing into a StaticBitSet; a `placed` bit set from loop 1 replaces shown()
-//   (delete shown)
-//   gain: most of grid()'s 0.25 us release, 3.4 us debug; same output and order
 pub fn grid(self: *const Inventory) [grid_n]?Thing {
     var out: [grid_n]?Thing = @splat(null);
-    for (things) |thing| {
+    var unplaced: std.StaticBitSet(things.len) = .empty;
+    for (things, 0..) |thing, k| {
+        if (!self.kept(thing)) continue;
         const place = self.place_of(thing);
-        if (self.kept(thing) and place < grid_n and out[place] == null) out[place] = thing;
+        if (place < grid_n and out[place] == null) out[place] = thing else unplaced.set(k);
     }
     var free: usize = 0;
-    for (things) |thing| {
-        if (!self.kept(thing) or shown(&out, thing)) continue;
+    var rest = unplaced.iterator(.{});
+    while (rest.next()) |k| {
         while (out[free] != null) free += 1;
-        out[free] = thing;
+        out[free] = things[k];
     }
     return out;
 }
@@ -181,16 +172,23 @@ fn take_one(self: *Inventory, id: item.Id) bool {
     return false;
 }
 
-// how many of an item: a key item 1 when owned, a consumable over all its stacks
-pub fn count_of(self: *const Inventory, id: item.Id) u8 {
-    const key = item_catalog.table.getPtrConst(id).kind == .key;
-    if (key) return @intFromBool(self.keys.contains(id));
-    var total: u8 = 0;
+/// how many of each item: a key item 1 when owned, a consumable over all its stacks
+pub fn counts(self: *const Inventory) std.EnumArray(item.Id, u8) {
+    var out: std.EnumArray(item.Id, u8) = .initFill(0);
     for (self.bag_item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
-        total += if (slot_item == id) slot_count else 0;
+        out.getPtr(slot_item).* += slot_count;
     }
-    return total;
+    inline for (key_items) |id| out.set(id, @intFromBool(self.keys.contains(id)));
+    return out;
 }
+
+const key_items = blk: {
+    var ids: []const item.Id = &.{};
+    for (std.enums.values(item.Id)) |id| {
+        if (item_catalog.table.getPtrConst(id).kind == .key) ids = ids ++ &[_]item.Id{id};
+    }
+    break :blk ids;
+};
 
 /// the bag well formed: its used slots each a whole stack or less, none past; every quickslot
 /// item owned, none twice
@@ -387,7 +385,7 @@ test "left hand consumables: a new kind takes a free quickslot, the last one tak
     inv.cycle_held();
     inv.cycle_held();
     try t.expectEqual(@as(?item.Id, .scare_em), inv.held());
-    try t.expectEqual(@as(u8, 2), inv.count_of(.scare_em));
+    try t.expectEqual(@as(u8, 2), inv.counts().get(.scare_em));
     try t.expect(inv.take(.scare_em) and inv.slotted(.scare_em));
     try t.expect(inv.take(.scare_em) and !inv.slotted(.scare_em));
     try t.expectEqual(@as(?item.Id, null), inv.held());
@@ -415,8 +413,8 @@ test "the bag stacks consumables and refuses when full" {
     try t.expectEqual(@as(u8, 2), inv.len);
     try t.expectEqual([2]u8{ 9, 2 }, inv.count[0..2].*);
     try t.expect(inv.has(.apple) and inv.held() == null);
-    try t.expectEqual(@as(u8, 11), inv.count_of(.apple));
-    try t.expectEqual(@as(u8, 0), inv.count_of(.lantern));
+    try t.expectEqual(@as(u8, 11), inv.counts().get(.apple));
+    try t.expectEqual(@as(u8, 0), inv.counts().get(.lantern));
     try t.expect(inv.add(.apple, 9 * (bag_slots - 2) + 7));
     try t.expectEqual(@as(u8, bag_slots), inv.len);
     try t.expect(!inv.add(.apple, 1));
@@ -435,11 +433,11 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
         var inv: Inventory = .{};
         for (0..4000) |_| {
             const id = consumables[random.uintLessThan(usize, consumables.len)];
-            const before = inv.count_of(id);
+            const before = inv.counts().get(id);
             const stack = item_catalog.table.get(id).stack;
             if (random.uintLessThan(u8, 4) == 0) {
                 inv.put_left_at(id, random.uintLessThan(u8, Inventory.quickslots));
-                try std.testing.expectEqual(before, inv.count_of(id));
+                try std.testing.expectEqual(before, inv.counts().get(id));
             } else if (random.boolean()) {
                 const amount = random.uintLessThan(u8, 2 * stack);
                 var room: u16 = (Inventory.bag_slots - @as(u16, inv.len)) * stack;
@@ -448,11 +446,11 @@ test "bag ops: add all or nothing, take one, stacks whole, a quickslot only whil
                 }
                 const took = inv.add(id, amount);
                 try std.testing.expectEqual(room >= amount, took);
-                try std.testing.expectEqual(before + if (took) amount else 0, inv.count_of(id));
+                try std.testing.expectEqual(before + if (took) amount else 0, inv.counts().get(id));
             } else {
                 const took = inv.take(id);
                 try std.testing.expectEqual(before > 0, took);
-                try std.testing.expectEqual(before - @intFromBool(took), inv.count_of(id));
+                try std.testing.expectEqual(before - @intFromBool(took), inv.counts().get(id));
             }
             try std.testing.expect(inv.sound());
         }

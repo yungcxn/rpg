@@ -47,7 +47,7 @@ pub fn blade(self: *Wellchain, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
     const line = box orelse return null;
-    if (player.fighter() != .wellchain or player.move != .heavy) return line;
+    if (context.held != .wellchain or player.move != .heavy) return line;
     const spec = player.spec();
     if (player.mode_ticks == spec.windup) self.aim(scene, line);
     const flown: f32 =
@@ -110,7 +110,7 @@ pub fn step(self: *Wellchain, context: Context, box: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
     if (self.flight > 0) return self.fly(scene);
-    if (player.fighter() != .wellchain or player.mode != .attack) {
+    if (context.held != .wellchain or player.mode != .attack) {
         self.* = .{};
         return;
     }

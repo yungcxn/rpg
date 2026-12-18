@@ -96,14 +96,10 @@ pub const Runs = runs: {
     break :runs @Struct(.auto, null, &names, &types, &attrs);
 };
 
-fn context(scene: Scene, runs: *Runs) WeaponContext {
-    return .{ .scene = scene, .knocks = &runs.knocks };
-}
-
 /// the blade the player's swing holds out this tick (each class may move or reshape it), struck
 /// before the systems step
 pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
-    const hooks = context(scene, runs);
+    const hooks: WeaponContext = .of(scene, &runs.knocks);
     var blade = scene.player.sword_box();
     inline for (weapons) |weapon| {
         if (comptime !has(weapon, "blade")) continue;
@@ -117,9 +113,9 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
 }
 
 pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
-    const hooks = context(scene, runs);
+    const hooks: WeaponContext = .of(scene, &runs.knocks);
     const spec = scene.player.spec();
-    const weapon = scene.player.fighter();
+    const weapon = hooks.held;
     const had = scene.swing.landed or scene.swing.mobs.count() != 0;
     const honed = fight_combat.leveled(
         spec.damage,
@@ -208,17 +204,19 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
 
 /// a respawn: every class's system starts over
 pub fn reset(scene: Scene, runs: *Runs) void {
+    const hooks: WeaponContext = .of(scene, &runs.knocks);
     inline for (weapons) |weapon| {
         if (comptime has(weapon, "reset"))
-            @field(runs, @tagName(weapon)).reset(context(scene, runs));
+            @field(runs, @tagName(weapon)).reset(hooks);
     }
 }
 
 /// after the mobs moved: what each class's system leaves standing in the world ages
 pub fn after_mobs(scene: Scene, runs: *Runs) void {
+    const hooks: WeaponContext = .of(scene, &runs.knocks);
     inline for (weapons) |weapon| {
         if (comptime has(weapon, "after_mobs"))
-            @field(runs, @tagName(weapon)).after_mobs(context(scene, runs));
+            @field(runs, @tagName(weapon)).after_mobs(hooks);
     }
 }
 

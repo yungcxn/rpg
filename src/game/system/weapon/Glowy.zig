@@ -60,12 +60,6 @@ catch_cut: Cut = .open,
 // px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
 flown: f32 = 0,
 
-// FIXME perf: shot kind scans per class every tick: here (from Glowy.step, from Glowy.bare every
-//   tick via Game.zig before it looks at the press, and twice a frame from the view), Fire.zig
-//   bounces (every tick) and trail (every other), moon.zig shed_wakes
-//   fix: Glowy.bare switches on the press first; Shots keeps a per kind live count (or EnumSet)
-//   updated at spawn and kill, so an absent kind returns at once
-//   gain: 50-100 ns a tick at 32 shots
 pub fn thrown(shots: *const EntityShots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
         if (kind == .glowy) break i;
@@ -82,17 +76,18 @@ pub fn hand(player: *const Player) @Vector(2, f32) {
 pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
     const scene = context.scene;
     const player = scene.player;
-    const throwing = player.fighter() == .glowy and player.mode == .attack and
+    const throwing = context.held == .glowy and player.mode == .attack and
         player.move == .charged;
     if (!throwing) return box;
 
-    const lets_go = box != null and player.mode_ticks == player.spec().windup and
+    const spec = player.spec();
+    const lets_go = box != null and player.mode_ticks == spec.windup and
         thrown(scene.shots) == null;
     if (lets_go) {
         const ahead = player.dir.ahead();
         const lead: @Vector(2, f32) = @splat(throw_lead);
         const damage = fight_combat.leveled(
-            player.spec().damage,
+            spec.damage,
             scene.skilltree.blade_gain(.glowy),
         );
         fight_shot.shoot(scene, .glowy, .player, hand(scene.player) + ahead * lead, ahead, damage);
@@ -104,12 +99,13 @@ pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
 /// while the blade flies the hands are bare: a light calls it home, or close to the hand arms
 /// the catch's cut; the heavy, the parry and the spell do nothing, the roll goes on
 pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.Press {
-    const i = thrown(scene.shots) orelse return press;
+    // the press first: most ticks press nothing, and that needs no scan for the thrown blade
     switch (press) {
         .none, .roll => return press,
-        .light => {},
-        .heavy, .parry, .spell => return .none,
+        .light, .heavy, .parry, .spell => {},
     }
+    const i = thrown(scene.shots) orelse return press;
+    if (press != .light) return .none;
     const shots = scene.shots;
     if (!shots.homing(i)) {
         shots.recall(i);
@@ -134,7 +130,7 @@ pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
         return;
     }
     const to = hand(scene.player) - shots.pos[i];
-    const left = std.math.hypot(to[0], to[1]);
+    const left = engine_vecmath.len(to);
     const glowy = EntityShots.specs.getPtrConst(.glowy);
     const next_speed = EntityShots.speed_at(glowy, shots.age[i] +| 1);
     if (left <= next_speed) return self.catch_it(scene, i);
@@ -173,7 +169,7 @@ fn shed(scene: Scene, box: [4]f32) void {
     const feet = scene.player.feet_middle();
     const reach_x = @max(@abs(box[0] - feet[0]), @abs(box[0] + box[2] - feet[0]));
     const reach_y = @max(@abs(box[1] - feet[1]), @abs(box[1] + box[3] - feet[1]));
-    const far = std.math.hypot(reach_x, reach_y);
+    const far = engine_vecmath.len(.{ reach_x, reach_y });
     for (0..total) |k| {
         const in_box = @Vector(2, f32){
             box[0] + parts.range(0, box[2]),
@@ -231,11 +227,6 @@ fn stick(scene: Scene) ?@Vector(2, f32) {
 }
 
 // `dir` turned toward `way` by at most `most` radians
-// FIXME perf: atan2, a clamp and sincosf on every steering tick of the level 2 blade
-//   fix: for unit vectors `if (dot >= comptime @cos(most)) return way`, else rotate by +-most with
-//   comptime cos and sin, the sign from the cross product
-//   gain: ~50-80 ns a steering tick; inside the cone the result is exactly `way`: check test_glowy
-//   and the goldens
 fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32) {
     const cross = dir[0] * way[1] - dir[1] * way[0];
     const dot = dir[0] * way[0] + dir[1] * way[1];
@@ -256,7 +247,7 @@ pub fn reset(self: *Glowy, context: Context) void {
 fn near_hand(scene: Scene, i: usize) bool {
     const shots = scene.shots;
     const to = hand(scene.player) - shots.pos[i];
-    var left = std.math.hypot(to[0], to[1]);
+    var left = engine_vecmath.len(to);
     var age = shots.age[i];
     for (0..cut_window) |_| {
         age +|= 1;

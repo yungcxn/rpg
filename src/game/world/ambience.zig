@@ -316,11 +316,6 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         for (&out.levels.values) |*l| l.gain = muffled(l.gain, keep);
         for (out.calls.items[0..out.calls.len]) |*call| call.gain = muffled(call.gain, keep);
     }
-    // FIXME perf: the 308 B Heard is copied every tick (memcpy 0x134) and Game.step_ambience copies
-    //   levels, room and calls again and re-puts every shot; Heard.shots is a full 32 entry Sounds
-    //   for ~5 shots
-    //   fix: sounds(where, out: *Heard), or write straight into game.sounds, beds, room and calls
-    //   gain: 10-20 ns a tick release, more in debug
     return out;
 }
 

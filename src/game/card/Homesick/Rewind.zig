@@ -82,31 +82,26 @@ pub fn head(self: *const Rewind, k: u8) @Vector(2, f32) {
 }
 
 pub fn length(self: *const Rewind) f32 {
+    const points = self.path[0..self.len];
     var sum: f32 = 0;
-    for (self.path[0 .. self.len -
-        1], self.path[1..self.len]) |a, b| sum += engine_vecmath.distance(
-        a,
-        b,
-    );
+    for (points[0 .. points.len - 1], points[1..]) |a, b| sum += engine_vecmath.distance(a, b);
     return sum;
 }
 
 // the point `fraction` of the trail's length from where the rewind began; home exactly at 1
 pub fn along(self: *const Rewind, fraction: f32) @Vector(2, f32) {
-    var out: Line = undefined;
-    const drawn = self.upto(fraction, &out);
-    return drawn[drawn.len - 1];
+    if (fraction >= 1) return self.home();
+    const points = self.path[0..self.len];
+    var left = fraction * self.length();
+    for (points[0 .. points.len - 1], points[1..]) |a, b| {
+        const segment = engine_vecmath.distance(a, b);
+        if (left < segment) return engine_vecmath.lerp(a, b, left / segment);
+        left -= segment;
+    }
+    return self.home();
 }
 
 // the trail from where the rewind began to the point `fraction` of its length, corners kept
-// FIXME perf: every along(), head() and upto() calls length() (up to 59 sqrt) then walks again with
-//   a sqrt per segment; line() runs every frame of the 24 tick trace: ~270 sqrt a frame; along()
-//   builds a 496 B Line to read its last point and at fraction >= 1 copies the whole path; and
-//   view/fight/rewind.zig add fills ~3.6 KB of undefined locals every frame with no rewind (debug)
-//   fix: a [60]f32 prefix sum of segment lengths built in begin(), the segment found by compare (no
-//   sqrt); along(f >= 1) returns home(), along() returns the lerped point; view add returns first
-//   when rewind.age == null
-//   gain: ~0.3-0.5 us release, ~5 us debug a trace frame; check the rewind goldens
 fn upto(self: *const Rewind, fraction: f32, out: *Line) []const @Vector(2, f32) {
     const points = self.path[0..self.len];
     out[0] = points[0];
@@ -255,5 +250,28 @@ test "random trails: every head lies on the trail, the line ends where the playe
             }
         }
         try t.expectEqual(@as(usize, n), r.line(&out, 0.5).len);
+    }
+}
+
+test "along is the last point of the trail drawn up to the same fraction, still ticks too" {
+    var prng: std.Random.DefaultPrng = .init(0xa10e6);
+    const rand = prng.random();
+    for (0..200) |_| {
+        var trail: [Homesick.back_ticks]@Vector(2, f32) = undefined;
+        const n = rand.intRangeAtMost(usize, 1, Homesick.back_ticks);
+        var at = @Vector(2, f32){ 200, 200 };
+        for (trail[0..n]) |*p| {
+            if (rand.boolean()) {
+                at += .{ (rand.float(f32) - 0.5) * 12, (rand.float(f32) - 0.5) * 12 };
+            }
+            p.* = at;
+        }
+        const r = begun(trail[0..n]);
+        var out: Line = undefined;
+        for (0..trace_ticks + 1) |k| {
+            const fraction = share(@intCast(k));
+            const drawn = r.upto(fraction, &out);
+            try std.testing.expectEqual(drawn[drawn.len - 1], r.along(fraction));
+        }
     }
 }

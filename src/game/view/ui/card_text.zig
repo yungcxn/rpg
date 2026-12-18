@@ -78,7 +78,7 @@ fn name_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id, []c
     var table: std.EnumArray(card.Id, []const u8) = .initUndefined();
     var bad: []const u8 = "";
     for (std.enums.values(card.Id)) |id| {
-        const words = lang.card_texts.get(id);
+        const words = lang.card_texts.getPtrConst(id);
         const plate = plates.get(id);
         const look = name_look(card.info(id).gold);
         const strict: ui_text.layout.Space = .{ .w = plate.w, .h = plate.h };
@@ -151,7 +151,7 @@ fn about_lines_of(comptime lang: *const UiTextStrings) std.EnumArray(card.Id, []
     const from: u16 = about_pad;
     const about_y = about_at[1] - about_box.y + 2 * art_font.line;
     for (std.enums.values(card.Id)) |id| {
-        const words = lang.card_texts.get(id);
+        const words = lang.card_texts.getPtrConst(id);
         const body = about_space.wrap(words.about, .{}, from, about_rows);
         const full = if (card.info(id).gold)
             body ++ "\n" ++ about_space.wrap(words.catch_line, .{}, from, about_rows)

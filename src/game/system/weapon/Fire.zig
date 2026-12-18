@@ -82,14 +82,6 @@ pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(
     for (&out, 0..) |*flame, k| {
         const share = @as(f32, @floatFromInt(k)) / circle_flames;
         const angle = std.math.tau * (turn / circle_turn + share);
-        // FIXME perf: flames() runs 12 sincosf: view/fight/fire.zig builds all 12 every frame
-        //   (uncapped) while the circle burns, and Fire.step builds all 12 every 4th tick to use
-        //   one (`flames(..)[tick / 4 % 12]`)
-        //   fix: every angle is tau * (turn + 20k) / 240: a comptime [240][2]f32 of (cos *
-        //   circle_px, sin * circle_px_y), flame k = mid + table[(turn + 20k) % 240]; Fire.step
-        //   reads its one entry; a unit test over the 240 entries against the runtime values
-        //   gain: 46 -> 4 ns a flames() call (probe/micro-fight/weapon/bench.zig), per frame while
-        //   it burns
         flame.* = .{ mid[0] + @cos(angle) * circle_px, mid[1] + @sin(angle) * circle_px_y };
     }
     return out;
@@ -110,7 +102,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
     bounces(scene);
     if (!circle.on) return;
     const draw: f32 = @as(f32, circle_mana_s) / engine_shader_layout.ticks_per_second;
-    if (scene.player.fighter() != .fire or scene.vitals.mana < draw) {
+    if (context.held != .fire or scene.vitals.mana < draw) {
         toggle(circle, scene);
         return;
     }

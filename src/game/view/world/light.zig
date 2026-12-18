@@ -222,14 +222,14 @@ pub fn lights(
 
     for (0..game.shots.n) |i| {
         const kind = game.shots.kind[i];
-        if (shot_lights.get(kind).radius == 0) continue;
+        if (shot_lights.getPtrConst(kind).radius == 0) continue;
         const lift = EntityShots.specs.getPtrConst(kind).up;
         const pos = game.shots.pos[i];
         lit.add(.{
             .x = pos[0],
             .y = pos[1] + lift,
-            .radius = shot_lights.get(kind).radius,
-            .color = shot_lights.get(kind).color,
+            .radius = shot_lights.getPtrConst(kind).radius,
+            .color = shot_lights.getPtrConst(kind).color,
             .height = lift,
         });
     }

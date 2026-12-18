@@ -19,7 +19,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
     const t = std.testing;
     var game = Game.init_plain();
     beside_princess(&game);
-    const apples = game.inventory.count_of(.apple);
+    const apples = game.inventory.counts().get(.apple);
     for (std.enums.values(fight_form.Id)) |form| {
         game.player.form = form;
         try t.expect(interact.can_talk(&game.player));
@@ -31,10 +31,10 @@ test "talk: the princess says the table's line for the form, the apple comes onc
         game.talk = null;
         game.step(.empty);
     }
-    try t.expectEqual(apples + 1, game.inventory.count_of(.apple));
+    try t.expectEqual(apples + 1, game.inventory.counts().get(.apple));
     game.player.form = .leopard;
     game.step(test_util.press(.interact));
-    try t.expectEqual(apples + 1, game.inventory.count_of(.apple));
+    try t.expectEqual(apples + 1, game.inventory.counts().get(.apple));
 }
 
 test "stance: near in the form she steps back, startles and turns as the table says" {

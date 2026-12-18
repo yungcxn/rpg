@@ -67,7 +67,7 @@ fn item_lines_of(comptime lang: *const UiTextStrings) std.enums.EnumArray(item.I
     var out: std.enums.EnumArray(item.Id, Line) = undefined;
     const space: ui_text.layout.Space = .{ .w = UiBag.line_w, .edge = 0 };
     for (std.enums.values(item.Id)) |id| {
-        const words = lang.item_texts.get(id);
+        const words = lang.item_texts.getPtrConst(id);
         const about = space.wrap(words.about, .{}, null, bag_about_rows);
         out.set(id, .{ .name = words.name, .about = about });
     }

@@ -43,12 +43,6 @@ pub const Bed = union(enum) {
     cricket: maker_cricket.Spec,
     rustle: maker_rustle.Spec,
 };
-// FIXME perf: layout: 124 B a slot because of rustle (1612 B in all against ~570 B needed);
-//   call.Voice.on is scanned at a 104 B stride (a u16 live mask would do); Mixer.speed is [16]u32
-//   for 128..383; Voice k and dry_share i32 for values up to 256
-//   fix: rustle's state beside the union (a niche table), a live mask, u16 and u16 or i16 fields
-//   gain: none measurable; rule (smallest int, niche tables); @Vector here is slower in debug (the
-//   self hosted backend: 143 -> 292 us a block for one variant): prefer scalar fixes
 const BedState = union(enum) {
     noise: maker_bed.State,
     cricket: maker_cricket.State,
@@ -176,34 +170,29 @@ fn mix_block(self: *Mixer, out: []i16) void {
         sound,
     | {
         if (pos.* >> frac_bits >= stream.len) continue;
-        // FIXME perf: the voice frame loop reads and writes pos.* and stream.* through self every
-        //   frame and the dry store may alias them (the exe asm reloads both per frame)
-        //   fix: locals with a defer write back
-        //   gain: 14.7 -> 14.1 us a block at 16 voices, bit identical (small: after the adpcm fix)
+        // locals: stores into dry would otherwise reload both through self every frame
+        var at = pos.*;
+        var decoder = stream.*;
+        defer {
+            pos.* = at;
+            stream.* = decoder;
+        }
         const data = self.tables.clips[sound].data;
         for (0..frames) |frame| {
-            const sample_at = pos.* >> frac_bits;
-            if (sample_at >= stream.len) break;
-            const frac: i32 = @intCast(pos.* & (pitch_unit - 1));
-            const two = stream.pair(data, sample_at);
+            const sample_at = at >> frac_bits;
+            if (sample_at >= decoder.len) break;
+            const frac: i32 = @intCast(at & (pitch_unit - 1));
+            const two = decoder.pair(data, sample_at);
             const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
             for (0..channels) |channel| {
                 dry[frame * channels + channel] += value * side_gain[channel] >> 16;
             }
-            pos.* += speed;
+            at += speed;
         }
     }
 
     var send: [synth.block_frames]i32 = @splat(0);
     var wild: [synth.block_frames * channels]i32 = @splat(0);
-    // FIXME perf: every block zeroes wild (2 KB) and wild_send (1 KB) and runs 768 scalar int to
-    //   float, mul, round, float to int steps (scaled()) to apply ambience_gain, even in silence;
-    //   debug 768 roundf a block
-    //   fix: fold ambience_gain into the integer gains where they are set (call.zig, cricket.zig,
-    //   rustle.zig: widen gain to u32), the makers add straight into dry and send; delete both
-    //   buffers, both loops and scaled()
-    //   gain: bus 2.2 -> 1.75 us every block, debug 13.5 -> 11.0; less code; up to 1 lsb moves:
-    //   golden sound lines may move 0.0x db
     var wild_send: [synth.block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
         if (voice.on) voice.add(self.tables.calls, wild[0..out.len], wild_send[0..frames]);
@@ -241,15 +230,6 @@ fn mix_block(self: *Mixer, out: []i16) void {
             state.* += lowpass * (input - state.*);
         }
 
-        // FIXME perf: debug only: std.math.clamp is a real call with an assert per sample here, at
-        //   the clamp below and in adpcm.zig decode; the by value loop operands in start() (1280 B
-        //   + 64 B + 3 x 80 B a play()), the bus loop over speed, gain and clip (224 B a block,
-        //   release too) and the bed loop (Bed, payload, Spec, ~1.1 KB a block); ~20 divss a block
-        //   by constants (/255, / full * gain, / panning.side); the bus runs ~1.6 us a block with
-        //   every input and state at 0
-        //   fix: @max(lo, @min(x, hi)); &field with |*x| and *const Spec; comptime reciprocals; a
-        //   quiet flag that skips the bus loop
-        //   gain: debug 16 voices 160 -> 152 us a block; release ~0.01-0.2 us
         const glide = std.math.clamp(
             want - self.echo_delay_samples,
             -delay_glide,

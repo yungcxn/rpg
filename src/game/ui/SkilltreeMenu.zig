@@ -55,15 +55,6 @@ pub const Events = struct {
     bought: ?skilltree_node.Id = null,
 };
 
-// FIXME perf: debug copies of big tables by value in the ui (the class.zig FIXME's pattern; 43-53
-//   ns against 5-12 ns a call, probe/micro-view/ui/getcopy.zig): spots.get here (1512 B, 63 calls a
-//   tree frame), skilltree/node.zig info (693 B, ~250 a tree frame), view/ui/hud.zig signs.get (880
-//   B), item_catalog and lang.item_texts gets, binder.zig card_texts.get (1344 B),
-//   skilltree_menu.zig lang.tree.get (2016 B), bag.zig item_lines.get, view/world/thing.zig,
-//   world/flora.zig tall_plants, view/world/cloud.zig looks, view/world/light.zig and
-//   view/fight/effect.zig Shots specs.get and shot_lights.get (the Shots.zig fly FIXME)
-//   fix: getPtrConst at each
-//   gain: ~7 us a debug tree frame, ~2-4 us with 32 shots, ~0.5 us a field frame
 pub fn spot_of(node: skilltree_node.Id) [2]f32 {
     const spot = skilltree_spot.spots.getPtrConst(node);
     return .{ @floatFromInt(spot.x), @floatFromInt(spot.y) };
@@ -73,16 +64,17 @@ pub fn status(skilltree: *const Skilltree, node: skilltree_node.Id) Status {
     const about = skilltree_node.info(node);
     if (!skilltree.branch_open(about.branch)) return .dark;
     if (!skilltree.needs_met(about.needs)) return .no_tool;
-    switch (skilltree.can_buy(node)) {
+    const buy = skilltree.can_buy(node);
+    switch (buy) {
         .owned => return .owned,
         .locked => return .locked,
         .too_dear, .bought => {},
     }
-    switch (skilltree_node.info(node).needs) {
+    switch (about.needs) {
         .tool => |tool| if (!skilltree.tools.contains(tool)) return .no_tool,
         .none, .any_form => {},
     }
-    return if (skilltree.can_buy(node) == .too_dear) .too_dear else .buyable;
+    return if (buy == .too_dear) .too_dear else .buyable;
 }
 
 pub fn open(self: *Menu) void {

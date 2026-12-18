@@ -19,7 +19,7 @@ const WeaponBlow = @import("weapon/Blow.zig");
 const WeaponContext = @import("weapon/Context.zig");
 
 pub fn context(game: *Game) WeaponContext {
-    return .{ .scene = game.make_scene(), .knocks = &game.runs.knocks };
+    return .of(game.make_scene(), &game.runs.knocks);
 }
 
 /// as a cut hook gets it

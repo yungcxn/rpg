@@ -22,6 +22,7 @@ const world_cloud = @import("../world/cloud.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const player_look = @import("../../player/look.zig");
 const fight_status = @import("../../fight/status.zig");
+const world_air = @import("../../world/air.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
 const crown_bottom = 31;
@@ -107,7 +108,7 @@ fn contact(at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) Contact {
 // with the bits its look throws (kb/design/weapons.txt blade levels)
 pub fn blade_hit(scene: Scene, at: @Vector(2, f32), foot: f32, from: @Vector(2, f32)) void {
     const class = scene.player.fighter();
-    if (!player_look.draws_own_blade(scene.player)) return;
+    if (!player_look.draws_own_blade(class)) return;
     const look = scene.skilltree.blade_gain(class);
     const touch = contact(at, foot, from);
     const ground = touch.ground;
@@ -257,7 +258,13 @@ pub fn spawn_cable_sparks(
 /// as `wet` as the rain or the player
 pub fn spawn_drips(parts: *fx_particle.Pool, player_at: @Vector(2, f32), wet: f32) void {
     if (wet <= 0) return;
-    for (overworld.baked.trees) |tree| {
+    const crown_y = player_at[1] - 3 * engine_shader_layout.tile_px;
+    const trees = world_air.trees_between(
+        overworld.baked.trees,
+        crown_y - drip_reach[1],
+        crown_y + drip_reach[1],
+    );
+    for (trees) |tree| {
         const crown = @Vector(2, f32){
             tree[0] + engine_shader_layout.tile_px,
             tree[1] + 3 * engine_shader_layout.tile_px,
@@ -368,15 +375,10 @@ pub fn spawn_status_parts(
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const carrier = EntityStatus.Carrier.mob(i);
-        const body = mobs.body_of(i);
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);
-            // FIXME perf: two hardware divides per held status per mob per tick, and body_of(i)
-            //   above is computed for every living mob before any status test
-            //   fix: inline for over status_parts and a switch on stacks 1..7, so every divisor is
-            //   comptime; take body_of after the first stack > 0
-            //   gain: ~0.1-0.2 us a tick in fights with statuses
             if (stacks == 0 or (tick + i * rule.phase) % (rule.every / stacks) != 0) continue;
+            const body = mobs.body_of(i);
             const across = parts.range(rule.inset, body[2] - rule.inset);
             const at = @Vector(2, f32){ body[0] + across, body[1] + body[3] };
             if (rule.burst) {

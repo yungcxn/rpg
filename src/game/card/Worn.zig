@@ -54,10 +54,6 @@ pub fn fire(self: *Worn, binder: *Binder, id: card.Id) void {
 }
 
 pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) Out {
-    // FIXME perf: all 23 down_left counters are walked every tick; only cards in binder.down count,
-    //   usually none
-    //   fix: iterate binder.down (collect the ids first: ready() changes the set); same enum order
-    //   gain: ~30 ns release, 0.3-0.5 us debug a tick
     for (std.enums.values(card.Id)) |id| {
         const left = self.down_left.getPtr(id);
         if (left.* == 0) continue;

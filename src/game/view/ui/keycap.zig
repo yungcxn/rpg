@@ -114,12 +114,6 @@ fn keycaps(
     var n: usize = 0;
     var x = start_x;
     for (keys) |key| {
-        // FIXME perf: comptime constant strings (key names of menu_groups and menu_footer; card
-        //   name_lines in binder.zig by card.Id) are walked three times a frame: width, indent,
-        //   draw
-        //   fix: comptime widths and indents next to where Entry and name_lines are built
-        //   gain: debug ~40 us (controls menu) and ~25 us (binder), a quarter of that after the
-        //   font table; release under 0.5 us
         const width = key_w(key);
         n += plate.strip(out[n..], art_hud.plate.key, x, y, width);
         const space: ui_text.layout.Space = .{ .w = width };

@@ -36,7 +36,7 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
 pub fn step(_: *@This(), context: Context, _: ?[4]f32) void {
     const scene = context.scene;
     const player = scene.player;
-    if (player.fighter() != .fallow) return;
+    if (context.held != .fallow) return;
     const spinning = player.mode == .attack and player.move == .charged;
     if (!spinning) player.niche.whirl_levels = scene.skilltree.blade_gain(.fallow);
     if (player.mode != .attack) return;

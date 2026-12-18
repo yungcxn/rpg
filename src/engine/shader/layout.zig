@@ -228,10 +228,6 @@ pub const Remaps = extern struct {
     warm: Remap,
     tints: [tints_max]Remap,
 
-    // FIXME perf: Remaps (144 B) is rebuilt every frame (Renderer.zig) from the constant warm map
-    //   and tints fixed at init, then written into the ubo
-    //   fix: build it at init and at a tint change and write it into both flight slots once
-    //   gain: ~0.4 us a debug frame (probe/micro-engine/remaps.zig), 9 ns release
     pub fn of(warm: *const [16]u4, tints: *const [tints_max][16]u4) Remaps {
         var r: Remaps = .{ .warm = .of(warm), .tints = undefined };
         for (&r.tints, tints) |*t, to| t.* = .of(&to);

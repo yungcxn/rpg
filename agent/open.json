@@ -24,7 +24,7 @@
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
       "state": "ready",
-      "at": "2026-12-18 10:40",
+      "at": "2026-12-18 15:27",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -48,9 +48,9 @@
           "title": "measure follow ups: faults in a run, paced clock, timestamp bits, call voices",
           "state": "ready",
           "notes": [
-            "minflt=11 in a 300 frame debug run after load (field_noon): find the faulting pages",
-            "paced runs let the core clock down (canary 0.005-0.028 ms): decide paced or unpaced runs",
-            "timestampValidBits unchecked; Mixer.play_call with no free voice counted nowhere"
+            "minflt=11 a run after load; paced vs unpaced clock; timestampValidBits; call voices",
+            "Audio.zig 16-24 ms latency once xruns show 0 under a build; SCHED_FIFO (Audio.zig)",
+            "pad poll cost with a pad (Platform.zig); quiet metric needs perf (paranoid 3: lap.zig)"
           ]
         },
         {
@@ -95,10 +95,11 @@
         {
           "id": "perf-micro",
           "title": "the rest of the micro FIXMEs by gain",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "sim, view, engine and audio; debug only ones ranked lower",
-            "from perf-sure: wind memo, props band, Player current spec, look Shown, fireflies"
+            "built ~30 micro fixes (agent/scratch/perf-micro); ab vs base runs on frozen trees",
+            "dropped with reasons: agent/scratch/perf-micro/dropped.txt, to kb/perf.txt at the end",
+            "~20 sub-noise FIXMEs left: ask the user drop or build (microdebt sums up)"
           ]
         },
         {

@@ -40,13 +40,13 @@ test "slowheal: refused at full health; then a half heart a second, six, through
     var game = quiet_game();
     try holding(&game, .slowheal, 2);
     press_interact(&game);
-    try t.expect(!use.mending(game.make_scene()) and game.inventory.count_of(.slowheal) == 2);
+    try t.expect(!use.mending(game.make_scene()) and game.inventory.counts().get(.slowheal) == 2);
     game.vitals.health = 1;
     press_interact(&game);
     try t.expect(use.mending(game.make_scene()) and game.sounds.contains(.slowheal));
-    try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
+    try t.expectEqual(@as(u8, 1), game.inventory.counts().get(.slowheal));
     press_interact(&game);
-    try t.expectEqual(@as(u8, 1), game.inventory.count_of(.slowheal));
+    try t.expectEqual(@as(u8, 1), game.inventory.counts().get(.slowheal));
     var gained_at: [use.mend_halves]u32 = undefined;
     var gains: usize = 0;
     var was = game.vitals.health;
@@ -75,7 +75,7 @@ test "the last one used leaves its quickslot empty; nothing held, E does nothing
     var game = quiet_game();
     try holding(&game, .ragebait, 1);
     press_interact(&game);
-    try t.expectEqual(@as(u8, 0), game.inventory.count_of(.ragebait));
+    try t.expectEqual(@as(u8, 0), game.inventory.counts().get(.ragebait));
     try t.expectEqual(@as(?item.Id, null), game.inventory.held());
     try t.expect(game.uses.bait.left > 0 and game.sounds.contains(.bait_drop));
     const at = game.uses.bait.at;
@@ -114,7 +114,7 @@ test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning 
     for (0..3) |_| press_interact(&game);
     for (game.uses.flares.items) |flare| try t.expect(flare.left > 0);
     press_interact(&game);
-    try t.expectEqual(@as(u8, 0), game.inventory.count_of(.scare_em));
+    try t.expectEqual(@as(u8, 0), game.inventory.counts().get(.scare_em));
     try t.expectEqual(@as(u16, use.flare_ticks - 1), game.uses.flares.items[0].left);
     for (game.uses.flares.items[1..]) |flare| try t.expect(flare.left < use.flare_ticks - 1);
     for (0..use.flare_ticks) |_| game.step(.empty);

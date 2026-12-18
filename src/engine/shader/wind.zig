@@ -78,19 +78,93 @@ fn gusts(steps: u32, ahead: f32, across: f32) f32 {
     var most: f32 = 0;
     inline for (0..slots_back) |b| {
         const back: u32 = b;
-        const h = hash.scramble((at.index -% back) ^ gust_salt);
-        if (h & 63 < occupied) {
-            const since = at.into + @as(f32, b) * slot_s - unit(h, 8, 255) * slot_s;
-            const up = rise[0] + (rise[1] - rise[0]) * unit(h, 16, 15);
-            const down = fall[0] + (fall[1] - fall[0]) * unit(h, 20, 15);
-            const p = unit(h, 24, 15);
-            const top = peak[0] + (peak[1] - peak[0]) * p * p;
-            const env = if (since < up) ease.smoothstep(since / up) else fade((since - up) / down);
-            most = @max(most, top * env * band(across, h));
-        }
+        const h = slot_hash(at.index -% back);
+        if (h & 63 < occupied) most = @max(most, Gust.of(h).blow(at.into + back_s(b), across));
     }
     return most;
 }
+
+fn slot_hash(index: u32) u32 {
+    return hash.scramble(index ^ gust_salt);
+}
+
+fn back_s(comptime b: u32) f32 {
+    return @as(f32, b) * slot_s;
+}
+
+// a slot's gust as its hash draws it
+const Gust = struct {
+    start: f32,
+    up: f32,
+    down: f32,
+    top: f32,
+    middle: f32,
+    half: f32,
+
+    fn of(h: u32) Gust {
+        const p = unit(h, 24, 15);
+        return .{
+            .start = unit(h, 8, 255) * slot_s,
+            .up = rise[0] + (rise[1] - rise[0]) * unit(h, 16, 15),
+            .down = fall[0] + (fall[1] - fall[0]) * unit(h, 20, 15),
+            .top = peak[0] + (peak[1] - peak[0]) * p * p,
+            .middle = unit(h, 28, 15) * band_px,
+            .half = (width[0] + (width[1] - width[0]) * unit(h, 6, 3)) * band_px,
+        };
+    }
+
+    // `into` s into its slot, at row `across`
+    fn blow(self: Gust, into: f32, across: f32) f32 {
+        const since = into - self.start;
+        const env = if (since < self.up)
+            ease.smoothstep(since / self.up)
+        else
+            fade((since - self.up) / self.down);
+        return self.top * env * band(across, self);
+    }
+};
+
+/// calm_blow at many spots of one tick (the clouds' beat, hundreds of cells): each gust slot is
+/// drawn once (they are a pure function of the slot), the same bits as calm_blow
+pub const Memo = struct {
+    steps: u32,
+    // the slot held in each place (index % memo_places), null none yet
+    held: [memo_places]?u32 = @splat(null),
+    gusts: [memo_places]?Gust = undefined,
+
+    const memo_places = 64;
+
+    pub fn init(tick: u32) Memo {
+        return .{ .steps = tick / wind_ticks };
+    }
+
+    pub fn calm_blow(self: *Memo, wx: f32, wy: f32) f32 {
+        const ahead = (wx + slant * wy) / roll_px_s;
+        const at = span(self.steps, ahead, slot_steps);
+        var most: f32 = 0;
+        inline for (0..slots_back) |b| {
+            const back: u32 = b;
+            if (self.slot(at.index -% back)) |gust| {
+                most = @max(most, gust.blow(at.into + back_s(b), wy));
+            }
+        }
+        return -(drift(self.steps, ahead) + most);
+    }
+
+    pub fn blow(self: *Memo, wx: f32, wy: f32, strength: f32) f32 {
+        return self.calm_blow(wx, wy) * strength;
+    }
+
+    fn slot(self: *Memo, index: u32) ?Gust {
+        const place = index % memo_places;
+        if (self.held[place] != index) {
+            const h = slot_hash(index);
+            self.held[place] = index;
+            self.gusts[place] = if (h & 63 < occupied) Gust.of(h) else null;
+        }
+        return self.gusts[place];
+    }
+};
 
 // 0..1 from `mask` bits of `h` at `shift`
 fn unit(h: u32, comptime shift: u5, comptime mask: u32) f32 {
@@ -105,11 +179,9 @@ fn fade(x0: f32) f32 {
 
 // how much of a gust reaches row `across`: full at its band's middle, none past its half
 // width (the band repeats every `band_px`)
-fn band(across: f32, h: u32) f32 {
-    const middle = unit(h, 28, 15) * band_px;
-    const half = (width[0] + (width[1] - width[0]) * unit(h, 6, 3)) * band_px;
-    const q = (across - middle) / band_px + 0.5;
-    const off = (q - @floor(q) - 0.5) * band_px / half;
+fn band(across: f32, gust: Gust) f32 {
+    const q = (across - gust.middle) / band_px + 0.5;
+    const off = (q - @floor(q) - 0.5) * band_px / gust.half;
     const k = @max(0.0, 1 - off * off);
     return k * k;
 }
@@ -228,5 +300,18 @@ test "a gust rolls west: the wind 40 px east blows a second earlier" {
         const t: u32 = @intCast(i * wind_ticks + 600);
         const here = calm_blow(t, 500, 300);
         try std.testing.expectApproxEqAbs(here, calm_blow(t - 60, 500 + roll_px_s, 300), 1e-3);
+    }
+}
+
+test "the memo blows the same bits as calm_blow, slots wrapping at tick 0 and far apart" {
+    for ([_]u32{ 0, 5, 6, 179, 180, 123_456 }) |tick| {
+        var memo: Memo = .init(tick);
+        var x: f32 = -300;
+        while (x < 9000) : (x += 37.5) {
+            for ([_]f32{ -40, 0, 333.3, 2900 }) |y| {
+                const want: u32 = @bitCast(calm_blow(tick, x, y));
+                try std.testing.expectEqual(want, @as(u32, @bitCast(memo.calm_blow(x, y))));
+            }
+        }
     }
 }

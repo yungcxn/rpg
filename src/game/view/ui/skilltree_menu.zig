@@ -66,21 +66,18 @@ fn branch_of(node: skilltree_node.Id) u8 {
     return @intCast(@backingInt(skilltree_node.info(node).branch));
 }
 
-// FIXME perf: walks all 63 nodes every frame; buds calls status() twice a visible bud and status
-//   calls can_buy twice
-//   fix: a comptime EnumSet per branch, then owned.intersectWith(set).count(); one `const state =
-//   status(...)` per bud
-//   gain: release under 0.5 us, debug ~10 us; simpler code
 fn owned_in(skilltree: *const Skilltree, branch: skilltree_node.Branch) [2]u32 {
-    var have: u32 = 0;
-    var all: u32 = 0;
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        if (skilltree_node.info(node).branch != branch) continue;
-        all += 1;
-        have += @intFromBool(skilltree.owned.contains(node));
-    }
-    return .{ have, all };
+    const all = branch_nodes.getPtrConst(branch);
+    return .{ @intCast(skilltree.owned.intersectWith(all.*).count()), @intCast(all.count()) };
 }
+
+const branch_nodes = blk: {
+    var out: std.EnumArray(skilltree_node.Branch, Skilltree.Owned) = .initFill(.empty);
+    for (std.enums.values(skilltree_node.Id)) |node| {
+        out.getPtr(skilltree_node.info(node).branch).insert(node);
+    }
+    break :blk out;
+};
 
 pub fn draw(
     out: []engine_shader_layout.Sprite,
@@ -122,7 +119,8 @@ fn buds(
         const off_x = screen_x < -20 or screen_x > view[0] + 20;
         if (off_x or screen_y < -30 or screen_y > view[1] + 20) continue;
         const branch = branch_of(node);
-        if (UiSkilltreeMenu.status(skilltree, node) == .dark) continue;
+        const state = UiSkilltreeMenu.status(skilltree, node);
+        if (state == .dark) continue;
         const slot: u8 = blk: {
             const ring = ring_of(node);
             const settled = if (ring == 0)
@@ -134,7 +132,7 @@ fn buds(
                 if (stage == UiSkilltreeMenu.stages - 1) break :blk settled;
                 break :blk art_menu_skilltree.stage_slot(stage);
             };
-            break :blk switch (UiSkilltreeMenu.status(skilltree, node)) {
+            break :blk switch (state) {
                 .owned => settled,
                 .dark, .locked, .no_tool => art_menu_skilltree.slot_locked,
                 .too_dear => art_menu_skilltree.slot_dear,
@@ -321,7 +319,7 @@ fn board(
     out[0] = art_menu_skilltree.board(board_x, board_y);
     var n: usize = 1;
     const node = menu.node;
-    const words = ui_text.lang.tree.get(node);
+    const words = ui_text.lang.tree.getPtrConst(node);
     const state = UiSkilltreeMenu.status(skilltree, node);
     const text_x = board_x + art_menu_skilltree.board_text_x[0];
     const name_y = board_y + art_menu_skilltree.board_name_y;
@@ -333,11 +331,6 @@ fn board(
     const held = ui_text.lang.tree_menu.enhancers;
     const have = std.fmt.bufPrint(&have_buf, held, .{skilltree.enhancers}) catch unreachable;
     const have_x = text_x + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
-    // FIXME perf: extent(have) is computed twice for one value (here and below); small ints
-    //   formatted every frame with std.fmt (binder.zig pockets "{d}" 4 a frame, binder band count
-    //   0..3, this file twice)
-    //   fix: reuse the extent; comptime string tables like binder.zig pages_line
-    //   gain: ~50 ns release, ~1.5 us debug a menu frame
     const have_left = have_x + @as(f32, @floatFromInt(ui_text.layout.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, name_y, .{});
     const held_x = text_x + @as(f32, @floatFromInt(plank.w)) - 2;
@@ -376,12 +369,12 @@ fn refusal(
     return switch (why) {
         .locked => if (info.alt) |alt|
             std.fmt.bufPrint(buf, menu_words.needs_two, .{
-                lang.tree.get(info.parent.?).name,
-                lang.tree.get(alt).name,
+                lang.tree.getPtrConst(info.parent.?).name,
+                lang.tree.getPtrConst(alt).name,
             }) catch unreachable
         else
             std.fmt.bufPrint(buf, menu_words.needs_one, .{
-                lang.tree.get(info.parent.?).name,
+                lang.tree.getPtrConst(info.parent.?).name,
             }) catch unreachable,
         .dark => menu_words.find_its_ring,
         .no_tool => switch (info.needs) {

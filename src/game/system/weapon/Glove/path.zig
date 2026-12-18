@@ -181,21 +181,19 @@ fn heading(a: Spot, b: Spot) u8 {
     const dy = (b[1] - b[2]) - (a[1] - a[2]);
     if (dx == 0 and dy == 0) return 0;
     const deg = std.math.radiansToDegrees(std.math.atan2(-dx, -dy));
-    // FIXME perf: an f32 @mod is an fmodf call (4 sites here); flight() below builds 3 arcs (3
-    //   sinf) and uses the current one plus one neighbour; per frame during every glove flight
-    //   fix: `if (deg < 0) deg + 360 else deg` (atan2's range is [-180, 180]); build only the arc
-    //   used
-    //   gain: 20-40 ns a frame in flight; identical values
-    const step: i32 = @intFromFloat(@round(@mod(deg, 360) / 22.5));
+    // atan2 spans -180..180: one add, not an fmodf call
+    const turned = if (deg < 0) deg + 360 else deg;
+    const step: i32 = @intFromFloat(@round(turned / 22.5));
     return @intCast(@mod(step, 16));
 }
 
 // a flight `ticks` into `of` from `a` to `b`: the knife hand turned along it
 fn flight(a: Spot, b: Spot, ticks: u16, of: u16, lift: f32) Place {
     const now = arc(a, b, ease(share(ticks, of)), lift);
-    const before = arc(a, b, ease(share(ticks -| 1, of)), lift);
-    const ahead = arc(a, b, ease(share(@min(ticks + 1, of), of)), lift);
-    const way = if (ticks == 0) heading(now, ahead) else heading(before, now);
+    const way = if (ticks == 0)
+        heading(now, arc(a, b, ease(share(@min(ticks + 1, of), of)), lift))
+    else
+        heading(arc(a, b, ease(share(ticks - 1, of)), lift), now);
     return .{ .at = now, .look = art_glove.fly, .frame = way, .phase = .fly, .into = ticks };
 }
 

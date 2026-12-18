@@ -177,7 +177,7 @@ pub const Reader = struct {
         const down = self.held_controls(pad);
         if (self.fresh) self.spent = down;
         if (context != self.ctx_was) {
-            const moved = changes.get(self.ctx_was).get(context);
+            const moved = changes.getPtrConst(self.ctx_was).getPtrConst(context).*;
             self.spent = self.spent.unionWith(down.intersectWith(self.held).intersectWith(moved));
         }
         self.spent = self.spent.intersectWith(down);
@@ -194,15 +194,7 @@ pub const Reader = struct {
         const bound = binds.getPtrConst(context);
         for (std.enums.values(control.Action)) |action| {
             const by_stick = live.contains(.stick) and self.stick.contains(action);
-            // FIXME perf: bound is *const Binds and .get copies the whole 320 B (20 actions x 16 B
-            //   slices) per action: 20 x 320 B = 6.4 KB every tick while a pad is plugged in
-            //   (rpg_frame: mov edx,0x140; call memcpy inside the 20 action loop); the context
-            //   change path above has the same pattern
-            //   fix: a comptime [Context][Control]control.Actions table (actions_of exists at
-            //   comptime) and OR the masks of the live controls (the loop goes); at least
-            //   `bound.getPtrConst(action).*`
-            //   gain: 20 memcpy calls a tick, ~0.2-0.4 us release with a pad, more in debug
-            for (bound.get(action)) |pad_control| switch (pad_control) {
+            for (bound.getPtrConst(action).*) |pad_control| switch (pad_control) {
                 .circle => {},
                 .stick => if (by_stick) out.insert(action),
                 else => if (live.contains(pad_control)) out.insert(action),

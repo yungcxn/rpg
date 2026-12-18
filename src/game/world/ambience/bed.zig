@@ -243,15 +243,6 @@ pub fn set_crickets(out: *Heard, where: Where, snapped: bool) void {
         water_bed_heard,
     );
     const sing = nightness(where.hour) * dry * (1 - 0.5 * pond);
-    // FIXME perf: values recomputed every tick whose inputs change on a tile change or slowly with
-    //   the hour: this cosf even by day with sing = 0; set_crickets 5 hashes a tick for a 90 s
-    //   epoch; Heard closeness and falloff ~10 times a tick (2 divss each, all from where.near);
-    //   nightness twice, weather.rain() 3 times; caller.zig a `per_minute / 3600` divss per caller
-    //   (20 a tick) and percent for non steady callers too
-    //   fix: derive the near based values once per sounds() call; skip warmth when sing == 0 (check
-    //   the listen tests); the / 3600 x 2^32 scale into the comptime table (may move a borderline
-    //   roll: goldens)
-    //   gain: 50-100 ns a tick; simpler
     const drive = dolbear(warmth(where.hour, rain));
     const epoch = where.tick / cricket_epoch;
     for (crickets, 0..) |bed, index| {

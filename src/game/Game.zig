@@ -173,11 +173,6 @@ pub fn menu_context(self: *Game) system_menus.Context {
 }
 
 /// the clock read once
-// FIXME perf: make_scene runs ~15 times a tick, plus 4 direct weather() calls; each weather() is
-//   two spell_of() with float divisions by 255, and stores through other pointers between calls
-//   keep llvm from merging them
-//   fix: compute hour and weather once a tick in step_clock (two Game fields) and read those
-//   gain: under 1 us; simpler code
 pub fn make_scene(self: *Game) SystemScene {
     return .{
         .player = &self.player,
@@ -241,7 +236,7 @@ fn dev_items(self: *Game) void {
     };
     for (all) |id| _ = self.inventory.add(id, 1);
     for (fight_class.all_blades) |weapon| self.inventory.own(weapon);
-    system_menus.sync_forms(&self.skilltree, &self.inventory);
+    system_menus.sync_forms(&self.skilltree, &self.inventory.counts());
     for (all) |id| self.ui.hud.counts.set(id, 1);
 }
 
@@ -475,15 +470,6 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         self.player.move
     else
         null;
-    // FIXME perf: Skilltree.level walks every owned node (up to ~63) per call, 2-4 calls a tick
-    //   here and in system/form/cyborg.zig levels (which then zeroes all three arms when `drawn` is
-    //   empty; llvm keeps the loops), plus view/form/vampire.zig level(.eyes) every frame; the
-    //   values change only on a buy; dev runs own no nodes, so no perf scene shows it
-    //   fix: set player.scariness and the arm levels on a buy (and on restore) only, or a comptime
-    //   (node, level) list per track checked highest first; cyborg.levels calls level() only for
-    //   drawn arms (`if (comptime drawn.contains(arm))`); Skilltree.zig is the other session's file
-    //   today
-    //   gain: ~0.5 us a tick release late game, ~10-15 us debug (estimate)
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     system_card_worn.roll_out(scene, input.press);
@@ -546,8 +532,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.events.swapped) self.sounds.insert(.switch_item);
     if (self.player.events.started) |move| {
         const spec = self.player.spec();
-        const own = system_form.release_sound(self.player.fighter(), move);
-        const swing = own orelse system_fight_hit.swing_of(self.player.fighter(), spec.motion);
+        const weapon = self.player.fighter();
+        const own = system_form.release_sound(weapon, move);
+        const swing = own orelse system_fight_hit.swing_of(weapon, spec.motion);
         const again = striding == move;
         if (move != .parry and spec.cast == .none and !again) {
             const strike = kit.strike.getPtrConst(move);
@@ -556,10 +543,10 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             burn.own = null;
             burn.layer = null;
             if (SystemWeaponGlowy.fire(scene, swing)) |flame| scene.cue(flame, burn, 0);
-            const layer = system_fight_hit.layer_of(scene, self.player.fighter()).swing;
+            const layer = system_fight_hit.layer_of(scene, weapon).swing;
             if (layer) |level_swing| scene.cue(level_swing, burn, 0);
         }
-        self.edge.started(self.player.fighter(), move);
+        self.edge.started(weapon, move);
         if (self.player.events.spend > 0) self.vitals.spend(self.player.events.spend);
         self.swing = .{};
     }
@@ -626,11 +613,6 @@ fn step_mobs(self: *Game) void {
     const scene = self.make_scene();
     const runs = &self.runs;
     runs.knocks.step(scene);
-    // FIXME perf: in debug the 6144 B buffer is memset to 0xaa every tick even when no wall holds
-    //   (asm checked)
-    //   fix: declare it inside the holding branch (keep the copy itself: an overlay query costs
-    //   more inside the seek bfs)
-    //   gain: debug only, ~0.1-0.2 us
     var fenced: world_grid.Tiles.Solid = undefined;
     system_fight_mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
     system_weapon.after_mobs(scene, runs);
@@ -716,7 +698,7 @@ pub fn card_context(self: *const Game) CardBinder.Context {
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
 pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
     const weapon = self.player.fighter();
-    if (!player_look.draws_own_blade(&self.player)) return 0;
+    if (!player_look.draws_own_blade(weapon)) return 0;
     return self.skilltree.blade_gain(weapon);
 }
 
