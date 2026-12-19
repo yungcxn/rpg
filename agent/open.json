@@ -24,7 +24,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-18 09:36",
       "after": [],
       "notes": [
@@ -74,11 +74,13 @@
         {
           "id": "ebur-twig-arrow",
           "title": "twig round 2: the arrow alone (round 1 read as a blob), page, then bake menu.png",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "the user 2026-12-18: arrow on ebur; tree_menu.py EBUR_LOOK c, render.sh in scratch",
-            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full"
-          ]
+            "page: a shot into the twig, b hung level, c hung head down (cream shaft, red barbs)",
+            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full",
+            "LOOKS=<pick> bash agent/scratch/ebur-tree/render.sh (blender ~3 min a look)"
+          ],
+          "page": "2026-12-19-ebur-arrow"
         },
         {
           "id": "ebur-art",
@@ -126,6 +128,15 @@
           "notes": [
             "ctl --float: wait max 27 ms, submit max 25 ms at load 4 to 9, cpu 0.4 ms",
             "measure a window alone (no build running) to see the load share"
+          ]
+        },
+        {
+          "id": "perf-record-drift",
+          "title": "perf: record p50 6.4 -> 8.5 us in every fast scene, baseline 3e9630db to 163775fd",
+          "state": "idea",
+          "notes": [
+            "one run each side, untraced; the reconcile ab saw only 1.03-1.05: ab first (A/A 4 %)",
+            "also field noon gpu_scene +0.1 us (kb/perf.txt batch ab), debug menu scene 9 -> 29 us"
           ]
         }
       ]

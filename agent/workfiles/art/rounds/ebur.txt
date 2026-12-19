@@ -19,3 +19,14 @@ round 1 (2026-12-17, concept, page 2026-12-17-ebur):
   layout per facing (the user 2026-12-18: "its nice"); round 2 must split the warm glow from
   the ivory hue (critic) without leaving warm sand.
 - never again: a bow too small for the 16 px body (round 1 try 1, 13 px tip to tip: a line).
+
+twig round 2 (2026-12-19, the arrow alone, page 2026-12-19-ebur-arrow):
+- round 1's arrow read as a blob: its shaft (arrow_shaft wine rust) melted into the bark, its
+  head (navy sky) into the sky, the head sat behind the twig: only the fletch egg showed.
+- tree_menu.py ebur_arrow: shaft "ivory" (cream on sky), head a cone 6 long r 2.8, fletching
+  two paint_red barbs a side (a lit sphere vane renders a snow egg), span 30; a into the twig
+  from below, b level on a 20 cord, c head down on a 7 cord (shorter cords hit the twig tip).
+- critic: b and c show head, shaft and fletch whole; a shows shaft and fletch, the head buried
+  (the story: a shot that stuck). Px structure passed in the bake. No ink outline on the shaft,
+  like the twig's other hung things.
+- never again: a thin part in a material near its backdrop (bark brown on bark, sky on sky).

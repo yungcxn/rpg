@@ -980,39 +980,41 @@ def kittygun_twig(name, main, Lm):
                          add(low, (1.6, -0.4, -4.0))], 0.5, 0.45, "paint_red", bark=0, seed=115)
 
 
-# Ebur's twig (round 2 options, EBUR_LOOK a b c), hung under the twig in the open sky left of the
-# moon's crescent: a the cream ivory bow hung upright by a cord off its top tip, b the bow of
-# light hung the same way, c an arrow shot up through the twig, head out on top, fletching below
+# Ebur's twig: an arrow (the user 2026-12-18), round 2 options EBUR_LOOK a b c: a shot into the
+# twig from below, b hung level by a cord, c hung head down by a cord at its nock; a cream shaft,
+# not the bark's brown, so the whole arrow reads on the sky
+def ebur_arrow(name, tip, way, span):
+    back = mul(way, -1.0)
+    neck = add(tip, mul(back, 6.0))
+    nock = add(tip, mul(back, span))
+    cone(f"{name}_head", neck, tip, 2.8, "arrow_head")
+    rod(f"{name}_shaft", neck, nock, 0.6, "ivory")
+    side = norm(cross(way, (0, 1, 0)))
+    for k, sg in enumerate((1, -1)):
+        for j, at in enumerate((2.5, 5.5)):
+            root = add(nock, mul(way, at))
+            barb = add(add(root, mul(back, 2.4)), mul(side, 2.4 * sg))
+            rod(f"{name}_barb{k}{j}", root, barb, 0.55, "paint_red")
+    return nock
+
+
 def ebur_twig(name, main, Lm):
     look = os.environ.get("EBUR_LOOK", "a")
     hang = 0.7
-    q, tt = at_s(main, Lm * hang)
+    q, _ = at_s(main, Lm * hang)
     r = 6.5 - 4.9 * hang
     peg = add(q, (0, -0.4, -r + 0.4))
-    if look in ("a", "b"):
-        limb, grip, string = ("ivory", "ivory_grip", "bow_string") if look == "a" else (
-            "light_warm", "light_warm", "light_warm")
-        top = add(peg, (0.6, -0.6, -4.5))
-        half, belly = 11.0, 6.5
-        bow = [add(top, (belly * math.cos(math.pi / 2 * u) - 1.2 * u ** 4, 0,
-                         -half * (u + 1))) for u in [k / 6 - 1 for k in range(13)]]
-        tube(f"{name}_limb0", bow[:7], 0.8, 1.3, limb, bark=0, seed=120)
-        tube(f"{name}_limb1", bow[6:], 1.3, 0.8, limb, bark=0, seed=121)
-        mid = bow[6]
-        rod(f"{name}_grip", add(mid, (0, 0, -2.0)), add(mid, (0, 0, 2.0)), 1.7, grip)
-        rod(f"{name}_string", add(bow[0], (0, -0.4, 0)), add(bow[-1], (0, -0.4, 0)), 0.4, string)
-        rod(f"{name}_cord", add(peg, (0, -0.6, 0)), bow[0], 0.4, "bow_string")
+    span = 30.0
+    if look == "a":
+        ebur_arrow(name, add(q, (0, -0.4, 0)), norm((0.3, 0, 0.95)), span)
+    elif look == "b":
+        low = add(peg, (0, -0.6, -20.0))
+        rod(f"{name}_cord", peg, low, 0.4, "bow_string")
+        ebur_arrow(name, add(low, (-span * 0.45, 0, -0.6)), (-1.0, 0, 0), span)
     else:
-        way = norm((0.4, -0.1, -0.92))
-        head = add(q, mul(way, -r - 1.5))
-        nock = add(head, mul(way, 24.0))
-        rod(f"{name}_shaft", head, nock, 0.6, "arrow_shaft")
-        cone(f"{name}_head", head, add(head, mul(way, -3.0)), 1.5, "arrow_head")
-        side = norm(cross(way, (0, 1, 0)))
-        for k, sg in enumerate((1, -1)):
-            c = add(add(nock, mul(way, -3.0)), mul(side, 1.3 * sg))
-            PARTS.append((f"{name}_vane{k}", "root", "sphere", (1.3, 0.4, 3.6), c, euler_to(way),
-                          "arrow_fletch", None))
+        top = add(peg, (0, -0.6, -7.0))
+        rod(f"{name}_cord", peg, top, 0.4, "bow_string")
+        ebur_arrow(name, add(top, (0, 0, -span)), (0, 0, -1.0), span)
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):
