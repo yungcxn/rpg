@@ -24,8 +24,8 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "review",
-      "at": "2026-12-19 20:00",
+      "state": "idea",
+      "at": "2026-12-19 21:15",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -94,21 +94,29 @@
         {
           "id": "ebur-l2",
           "title": "level 2 apart from level 3: variants of the ivory bow waking, page",
-          "state": "review",
+          "state": "done",
           "notes": [
             "today | ember vein (orange, ramp red orange orange); level 2 shimmer 1 px in 3",
             "cut: lit tips, lit middle, thin orange line (each read as level 1 at 1x)",
             "after: L2_LOOK default ember in bow.py, drop vein; page3 halo per level"
-          ],
-          "page": "2026-12-19-ebur-l2"
+          ]
         },
         {
           "id": "ebur-bake",
           "title": "bake the pick: strips rows 126+, Pose ebur_* per level, glow cells, tests, goldens",
+          "state": "done",
+          "notes": [
+            "baked: agent/workfiles/art/player/bow.txt at 169,98 (bodies, glow 16 rows under)",
+            "px rasterize halo option; Player.gain, look.glow, Pose windup_frames, ebur_release",
+            "side hold floor -0.5 keeps the tips in the 32 px cell; tall 3 was never needed"
+          ]
+        },
+        {
+          "id": "ebur-carry",
+          "title": "the bow in hand at idle, walk, run and roll (today the bare body; Kittygun has its own)",
           "state": "idea",
           "notes": [
-            "look.strip swaps the level's row; view/fight/ebur.zig draws the glow cell (glow bit)",
-            "facing right: the lower tip passes the 48 px cell bottom (cut): pad or lift"
+            "bow.py: carry shots per facing and level, like kitty idle_body and move_body"
           ]
         },
         {

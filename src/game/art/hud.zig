@@ -73,7 +73,7 @@ pub const weapon_sign = .{
     .wellchain = sign_at(116),
     // the cat each level carries: the black tom, the ginger, the snow kitten
     .kittygun = [3][3]u32{ sign_at(119), sign_at(122), sign_at(125) },
-    // shortcut: the Hedgecutter's sign stands in for the bow's, until ebur-art
+    // shortcut: the Hedgecutter's sign stands in for the bow's, until ebur-sign
     .ebur = sign_at(83),
     .thunder = sign_at(92),
     .fire = sign_at(95),

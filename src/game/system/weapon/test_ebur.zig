@@ -6,7 +6,7 @@ const Game = @import("../../Game.zig");
 const Ebur = @import("Ebur.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
-const ebur = @import("../../fight/weapon/ebur.zig");
+const weapon_ebur = @import("../../fight/weapon/ebur.zig");
 const test_util = @import("../test_util.zig");
 const Shots = @import("../../entity/Shots.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -73,7 +73,7 @@ fn flown(level: u2, move: combat.Move) !f32 {
 test "ebur: an arrow reaches about its range, a tile further each level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         const reach = try flown(level, .light1);
-        const range = ebur.range + tile * @as(f32, @floatFromInt(level - 1));
+        const range = weapon_ebur.range + tile * @as(f32, @floatFromInt(level - 1));
         try t.expect(reach <= range and reach >= range - 2 * Shots.arrow_speed);
     }
 }

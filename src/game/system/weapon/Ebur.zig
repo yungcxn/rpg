@@ -5,7 +5,7 @@ const fight_shot = @import("../fight/shot.zig");
 const fight_hit = @import("../fight/hit.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
-const ebur = @import("../../fight/weapon/ebur.zig");
+const weapon_ebur = @import("../../fight/weapon/ebur.zig");
 const Scene = @import("../Scene.zig");
 const Shots = @import("../../entity/Shots.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -69,7 +69,7 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
 
     // a volley's arrows aim evenly across the sweep at the move's reach: the shares and the reach
     // all times `last`, so no divide
-    const count: i32 = ebur.arrows(move, gain);
+    const count: i32 = weapon_ebur.arrows(move, gain);
     const last = @max(1, count - 1);
     const far = fixed.scale(way, spec.reach * fixed.one * last);
     const across = @Vector(2, i32){ -way[1], way[0] };
@@ -138,8 +138,8 @@ pub fn reset(self: *Ebur, _: Context) void {
 // the arrows reach their top level's flight
 comptime {
     const top = 2 * tile;
-    if (Shots.flight(.arrow) < fixed.sub(ebur.range + top))
+    if (Shots.flight(.arrow) < fixed.sub(weapon_ebur.range + top))
         @compileError("arrows fall short");
-    if (Shots.flight(.piercing) < fixed.sub(ebur.pierce_range + top))
+    if (Shots.flight(.piercing) < fixed.sub(weapon_ebur.pierce_range + top))
         @compileError("the piercing shot falls short");
 }

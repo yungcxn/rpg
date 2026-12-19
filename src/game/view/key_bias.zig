@@ -13,3 +13,5 @@ pub const overhead: f32 = 1e6;
 pub const tripod_head: f32 = 0.01;
 pub const tripod_lens: f32 = 0.02;
 pub const muzzle_flash: f32 = 0.01;
+// a body's own light over it (Ebur's bow)
+pub const lit: f32 = 0.01;

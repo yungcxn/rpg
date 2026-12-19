@@ -335,6 +335,34 @@ pub const kitty = struct {
     }
 };
 
+// Ebur's bow is in the body (agent/workfiles/art/player/bow.txt): the loose (nock, half, full,
+// loose, follow, rest) and the drawn walk (the full draw standing, six strides), a level's bodies
+// `level_rows` under the one before; levels 2 and 3 light their bow by a glow strip `glow_rows`
+// under the body, the light alone and its shimmer
+pub const ebur = struct {
+    pub const loose = bows(169, 6);
+    pub const walk = bows(187, 7);
+    pub const level_rows = 8;
+    pub const glow_rows = 2 * level_rows;
+
+    /// the body of a level `gain` levels over the first, from the first's
+    pub fn leveled(strip: SheetStrip, gain: u2) SheetStrip {
+        var out = strip;
+        out.ty += @as(u8, gain) * level_rows;
+        return out;
+    }
+
+    fn bows(tx: u8, frames: u8) SheetStrip.Strips {
+        const top = 98;
+        return .init(.{
+            .down = .{ .tx = tx, .ty = top, .frames = frames, .w = 3 },
+            .up = .{ .tx = tx, .ty = top + 2, .frames = frames, .w = 3 },
+            .right = .{ .tx = tx, .ty = top + 4, .frames = frames, .w = 3 },
+            .left = .{ .tx = tx, .ty = top + 6, .frames = frames, .w = 3 },
+        });
+    }
+};
+
 fn row4(tx: u8) SheetStrip {
     return .{ .tx = tx, .ty = 4, .frames = 4 };
 }

@@ -133,6 +133,8 @@ ledge_hop: ?Hop = null,
 grip: ?i32 = null,
 form: fight_form.Id = .human,
 scariness: u3 = 0,
+// the held weapon's levels over its first, set by the game: its body's look (player/look.zig)
+gain: u2 = 0,
 morph_to: fight_form.Id = .human,
 trail: [trail_ticks]@Vector(2, i32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,

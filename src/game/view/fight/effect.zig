@@ -101,7 +101,7 @@ const headed = std.EnumArray(Shots.Kind, ?SheetStrip).init(.{
     .bullet = art_fx.bullet,
     .pellet = art_fx.pellet,
     .slug = art_fx.slug,
-    // shortcut: Kittygun's slug and tracer stand in for the arrows, until ebur-art
+    // shortcut: Kittygun's slug and tracer stand in for the arrows, until ebur-arrows
     .arrow = art_fx.slug,
     .arrow_slow = art_fx.slug,
     .light_arrow = art_fx.bullet,

@@ -474,6 +474,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     else
         null;
     self.player.scariness = self.skilltree.level(.scariness);
+    self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);

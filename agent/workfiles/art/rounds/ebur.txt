@@ -64,7 +64,7 @@ round 3 (2026-12-19, motion back, page 2026-12-19-ebur-bow-r3):
 level 2 round (2026-12-19, page 2026-12-19-ebur-l2): the user: more difference between levels 2
 and 3, level 2 changed, level 3 kept; round 3's motion, facing up over the head and the shimmer
 done.
-- bow.py L2_LOOK: vein (round 3) | ember (the vein in material ember, red orange orange, r 0.26);
+- bow.py: vein (round 3) | ember (the vein in material ember, red orange orange, r 0.26);
   the page draws level 2's shimmer 1 px in 3 (level 3 two in 3). Scratch agent/scratch/ebur-l2/
   (render.sh <looks>, page.py).
 - 1x px differing from level 3 a frame: today 29 to 53, ember 48 to 74; from level 1 both 20-26.
@@ -73,3 +73,8 @@ done.
   12 to 22 from level 1), a lit middle (9 to 15 from level 1), a thin orange line r 0.15 (a few
   orange px, read as level 1 with a sparkle).
 - never again: a level told by white against cream on a 2 px limb; split levels by hue.
+- the user: "ember vein bow is a nice idea": ember baked as level 2 (bow.py, L2_LOOK dropped).
+bake (2026-12-19, ebur-bake): the strips are 32 px high (the "tall 3" of the pages was spare
+  room: the bow over the head tops out 2 px under the cell top); the side hold's lower tip
+  dipped 1 to 3 px past the cell bottom, so bow.py lifts the side bow to a floor (z -0.5)
+  instead of a deeper cell; the halo is baked by px rasterize halo (page.py's rule).

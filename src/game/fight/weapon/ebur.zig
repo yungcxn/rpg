@@ -80,7 +80,12 @@ const draw_cycle = 30;
 
 pub const moves = .{
     .light1 = drawn_on(shot(5, 12, 8, arrow_stamina)),
-    .light2 = drawn_on(shot(3, 12, 8, arrow_stamina)),
+    // loosed off the drawn walk: from the full draw
+    .light2 = blk: {
+        var out = drawn_on(shot(3, 12, 8, arrow_stamina));
+        out.motion = .ebur_release;
+        break :blk out;
+    },
     .light3 = blk: {
         var out = shot(8, 16, 14, arrow_stamina);
         out.poise = 2;
@@ -120,12 +125,12 @@ pub const moves = .{
         out.niche.back_hop = fixed.sub(tile);
         break :blk out;
     },
-    // the piercing shot: one long arrow through every machine on its line
+    // the piercing shot: one long arrow through every machine on its line, off the held draw
     .charged = .{
         .windup = 4,
         .active = 2,
         .recover = 16,
-        .motion = .ebur_loose,
+        .motion = .ebur_release,
         .damage = 24,
         .poise = 6,
         .reach = pierce_range,

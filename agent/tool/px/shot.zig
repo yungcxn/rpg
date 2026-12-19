@@ -279,7 +279,51 @@ pub fn raster_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8)
     return error.Structure;
 }
 
-const SpecLine = struct { shot: []const u8, x: usize, y: usize, opts: []const []const u8 };
+// a glow line: its shot is the light parts alone, kept where the body line's px show them, the
+// shimmer `on` px in 3 beside them (kb/design/weapons.txt Ebur)
+const Halo = struct { body: []const u8, on: u8 };
+
+const SpecLine = struct {
+    shot: []const u8,
+    x: usize,
+    y: usize,
+    opts: []const []const u8,
+    halo: ?Halo = null,
+};
+
+const halo_color = @backingInt(palette.Color.sand);
+
+// the light px the body shows and the shimmer around them, its px on per 3 by the cell's x + y
+// and the frame
+fn halo(light: art.Grid, body: art.Grid, cell_w: usize, on: u8) void {
+    const lit = struct {
+        fn at(l: art.Grid, b: art.Grid, x: usize, y: usize) bool {
+            return l.at(x, y) != 0 and l.at(x, y) == b.at(x, y);
+        }
+    }.at;
+    for (0..light.h) |y| for (0..light.w) |x| {
+        const out = &light.px[y * light.w + x];
+        if (lit(light, body, x, y)) continue;
+        out.* = 0;
+        const frame = x / cell_w;
+        if (body.at(x, y) != 0 or (x % cell_w + y + frame) % 3 >= on) continue;
+        const left = x % cell_w > 0 and lit(light, body, x - 1, y);
+        const right = (x + 1) % cell_w > 0 and lit(light, body, x + 1, y);
+        const up = y > 0 and lit(light, body, x, y - 1);
+        const down = y + 1 < light.h and lit(light, body, x, y + 1);
+        if (left or right or up or down) out.* = halo_color;
+    };
+}
+
+test "halo: the light the body shows, the shimmer beside it, nothing past the cell" {
+    // two 3 px cells; the body hides the light at (2, 0)
+    var light_px = [_]u8{ 0, 9, 9, 0, 9, 0 };
+    var body_px = [_]u8{ 0, 9, 4, 0, 9, 0 };
+    const light: art.Grid = .{ .w = 6, .h = 1, .px = &light_px };
+    halo(light, .{ .w = 6, .h = 1, .px = &body_px }, 3, 3);
+    const want = [_]u8{ halo_color, 9, 0, halo_color, 9, halo_color };
+    try std.testing.expectEqualSlices(u8, &want, &light_px);
+}
 
 fn spec_lines(arena: std.mem.Allocator, spec: []const u8) ![]SpecLine {
     var list: std.ArrayList(SpecLine) = .empty;
@@ -298,11 +342,17 @@ fn spec_lines(arena: std.mem.Allocator, spec: []const u8) ![]SpecLine {
             shift = .{ try art.cli.number(usize, opts[1]), try art.cli.number(usize, opts[2]) };
             opts = opts[3..];
         }
+        var glow: ?Halo = null;
+        if (opts.len >= 3 and std.mem.eql(u8, opts[0], "halo")) {
+            glow = .{ .body = opts[1], .on = try art.cli.number(u8, opts[2]) };
+            opts = opts[3..];
+        }
         try list.append(arena, .{
             .shot = fields[0],
             .x = try art.cli.number(usize, fields[1]) * art.Grid.tile_px + shift[0],
             .y = try art.cli.number(usize, fields[2]) * art.Grid.tile_px + shift[1],
             .opts = opts,
+            .halo = glow,
         });
     }
     return list.items;
@@ -319,6 +369,7 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
     var maps: ?[2]png.Rgba = null;
     for (lines) |line| {
         const result = try raster_shot(ctx, text, line.shot, line.opts, .fail, true);
+        try glow_over(ctx, lines, line, result.grid, result.shot.tris.len);
         try px_sheet.write(try ctx.read_sheet(), line.x, line.y, result.grid);
         if (result.relief) |relief| {
             if (maps == null) {
@@ -337,6 +388,22 @@ pub fn rasterize_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const 
     };
     try ctx.save_sheet();
     try out.print("rasterized {d} shots into the sheet\n", .{lines.len});
+}
+
+// a halo line's light against its body line, read off the sheet where that line put it
+fn glow_over(
+    ctx: *Ctx,
+    lines: []const SpecLine,
+    line: SpecLine,
+    grid: art.Grid,
+    frames: usize,
+) !void {
+    const glow = line.halo orelse return;
+    const body_line = for (lines) |other| {
+        if (std.mem.eql(u8, other.shot, glow.body)) break other;
+    } else return error.NoHaloBody;
+    const rect: art.Rect = .{ .x = body_line.x, .y = body_line.y, .w = grid.w, .h = grid.h };
+    halo(grid, try px_sheet.read(ctx.arena, try ctx.read_sheet(), rect), grid.w / frames, glow.on);
 }
 
 fn painted_later(later: []const SpecLine, grids: []const art.Grid, x: usize, y: usize) bool {
@@ -358,7 +425,9 @@ pub fn patch_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
     const lines = try spec_lines(arena, spec);
     const grids = try arena.alloc(art.Grid, lines.len);
     for (lines, grids) |line, *grid| {
-        grid.* = (try raster_shot(ctx, text, line.shot, line.opts, .off, false)).grid;
+        const result = try raster_shot(ctx, text, line.shot, line.opts, .off, false);
+        try glow_over(ctx, lines, line, result.grid, result.shot.tris.len);
+        grid.* = result.grid;
     }
     try cwd.createDirPath(io, words[2]);
     const img = try ctx.read_sheet();
@@ -392,8 +461,10 @@ pub const commands = [_]PxCommand{
         .name = "rasterize",
         .args = "<file.tri> <spec>",
         .help =
-        \\render and put many shots: spec lines `<shot> <tx> <ty> [shift <px> <px>] [raster
-        \\options]`; patch <file> lays a recorded hand fix over the render (px patch)
+        \\render and put many shots: spec lines `<shot> <tx> <ty> [shift <px> <px>] [halo
+        \\<body shot> <on>] [raster options]`; patch <file> lays a recorded hand fix over the
+        \\render (px patch); halo: the shot is a light mask, kept where the body line (put
+        \\before it) shows it, a shimmer of <on> px in 3 beside it
         ,
         .run = rasterize_command,
     },

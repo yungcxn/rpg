@@ -20,6 +20,10 @@ held: bool = false,
 strides: bool = false,
 // times the body turns through the facings while the blade is out (Reach's rake)
 rounds: u8 = 0,
+// the wind up runs through this many frames from frames[0] by time (Ebur's draw)
+windup_frames: u8 = 1,
+// a body per weapon level (art/player.zig ebur.leveled), the first level's named here
+leveled: bool = false,
 // which side of the body the wound up blade lies on: behind it seen from the side, or always
 // before it (a levelled haft) or behind it (a haft over the shoulder)
 blade_side: enum { side, before, behind } = .side,
@@ -152,15 +156,26 @@ const others = struct {
     pub const kitty_burst: Pose = kitty(.{ 0, 1, 1, 4, 4 });
     pub const kitty_blast: Pose = kitty(.{ 0, 1, 1, 2, 4 });
     pub const kitty_release: Pose = kitty(.{ 0, 3, 3, 3, 3 });
-    // shortcut: Ebur borrows the thrust until its draw and loose bodies (ebur-art)
-    pub const ebur_loose: Pose = .{ .body = art_player.arcs.get(.thrust), .arc = .thrust };
+    // Ebur's loose (art/player.zig ebur: nock, half, full, loose, follow, rest): the wind up
+    // draws, the arrow leaves; out of a held draw the release starts drawn
+    pub const ebur_loose: Pose = .{
+        .body = art_player.ebur.loose,
+        .frames = .{ 0, 3, 3, 4, 5 },
+        .windup_frames = 3,
+        .leveled = true,
+    };
+    pub const ebur_release: Pose = .{
+        .body = art_player.ebur.loose,
+        .frames = .{ 2, 3, 3, 4, 5 },
+        .leveled = true,
+    };
     // the drawn walk strides on unheard, its draw sound once (Game.zig striding)
     pub const ebur_draw: Pose = .{
-        .body = art_player.arcs.get(.thrust),
+        .body = art_player.ebur.walk,
         .frames = still,
-        .arc = .thrust,
         .held = true,
         .strides = true,
+        .leveled = true,
     };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{

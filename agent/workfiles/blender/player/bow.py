@@ -29,10 +29,8 @@ DEPTH = 3.0
 SEGMENTS = 6
 ARROW_AHEAD = 2.8
 VEIN_OUT = 0.45
-VEIN_R = 0.32
 EMBER_R = 0.26
 UP_HOLD = os.environ.get("UP_HOLD", "over")
-L2_LOOK = os.environ.get("L2_LOOK", "vein")
 
 
 def vec(env, default):
@@ -49,10 +47,12 @@ def turn(v, axis, deg):
 # per hold (rest space, facing -y, z up): the grip, the limbs' axis, the arrow's way, the draws
 # (brace, full: the nock's way back from the grip), the torso's twist (deg, the bow shoulder to
 # the target) and the arms' stretch (bow arm, draw arm; 1: none, over the head the fists rise
-# past their reach), raised: the ik seeds lift the arms
+# past their reach), raised: the ik seeds lift the arms, floor: the lowest a tip dips (rest
+# space z) before the bow is lifted, so it stays in the cell
 HOLDS = {
     "side": dict(grip=vec("SIDE_G", "0,-7.4,8.4"), limb=(0, 0, 1), ahead=(0, -1, 0),
-                 brace=2.0, full=7.2, twist=-80.0, stretch=(1, 1)),
+                 brace=2.0, full=7.2, twist=-80.0, stretch=(1, 1),
+                 floor=float(os.environ.get("SIDE_FLOOR", "-0.5"))),
     "down": dict(grip=vec("DOWN_G", "0.6,-4.6,6.6"), limb=(1, 0, 0),
                  ahead=S.unit((0, -0.35, -1)), brace=2.0, full=4.6, twist=0.0, stretch=(1, 1)),
     # seen from behind: the side archer turned away, the bow canted at the shoulders so its
@@ -101,6 +101,9 @@ def bow_of(hold, frame):
     limb = turn(limb, ahead, frame["roll"])
     fwd, up = frame["grip"]
     grip = S.add(hold["grip"], S.mul(ahead, fwd), (0, 0, up))
+    if "floor" in hold:
+        tips = (limb_point(grip, limb, ahead, frame["bend"], t)[2] for t in (-1, 1))
+        grip = S.add(grip, (0, 0, max(0.0, hold["floor"] - min(tips))))
     draw = hold["brace"] + frame["draw"] * (hold["full"] - hold["brace"])
     nock = S.add(grip, S.mul(ahead, -draw))
     return grip, limb, ahead, nock
@@ -128,13 +131,12 @@ def build(level, hold_name, k, frame):
         r = 0.62 if abs(mid) < 0.8 else 0.5
         lit = level == 3 and abs(mid) > 0.12
         S.rod(f"bow_limb{i}.{tag}", "bow", a, b, r, LIGHT if lit else "ivory")
-        if level == 2 and L2_LOOK in ("vein", "ember") and 0.15 < abs(mid) < 0.9:
-            # on both broad faces of the limb: the one the view sees carries it
-            vein, radius = (LIGHT, VEIN_R) if L2_LOOK == "vein" else ("ember", EMBER_R)
+        if level == 2 and 0.15 < abs(mid) < 0.9:
+            # an ember vein on both broad faces of the limb: the one the view sees carries it
             for j, side in enumerate((-1, 1)):
                 face = S.mul(S.unit(S.cross(limb, ahead)), VEIN_OUT * side)
-                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), radius,
-                      vein)
+                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), EMBER_R,
+                      "ember")
     S.rod(f"bow_grip.{tag}", "bow", S.add(grip, S.mul(limb, -1.0)), S.add(grip, limb), 0.8,
           "ivory_grip")
     string = LIGHT if level == 3 else "bow_string"

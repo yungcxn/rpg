@@ -490,3 +490,47 @@ test "Fallow's charged spin draws its whirl's ring on every turn, the spin's fra
     player.weapon = .hedgecutter;
     try testing.expectEqual(null, art_player.sword.whirl(player_look.blade_class(&player)));
 }
+
+test "ebur: the bow body by level, its light over it past the first, none while flinching" {
+    const testing = std.testing;
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.weapon = .ebur;
+    player.mode = .attack;
+    player.move = .light1;
+    player.dir = .right;
+    const first = art_player.ebur.loose.get(.right);
+    try testing.expectEqual(first, player_look.strip(&player));
+    try testing.expectEqual(null, player_look.glow(&player, player_look.sprite(&player)));
+    player.gain = 2;
+    const top = player_look.strip(&player);
+    const placed = player_look.sprite(&player);
+    try testing.expectEqual(first.ty + 2 * art_player.ebur.level_rows, top.ty);
+    const lit: layout.Cell = @bitCast(player_look.glow(&player, placed).?.cell);
+    try testing.expect(lit.glow);
+    try testing.expectEqual(@as(u32, top.ty) + art_player.ebur.glow_rows, lit.ty);
+    player.knock = .{ fixed.sub(4.0), 0 };
+    try testing.expect(player.flinching());
+    try testing.expectEqual(null, player_look.glow(&player, placed));
+}
+
+test "ebur: the wind up draws nock, half, full; off a held draw the release starts full" {
+    const testing = std.testing;
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.weapon = .ebur;
+    player.mode = .attack;
+    player.move = .light1;
+    const windup = player.spec().windup;
+    var last: u32 = 0;
+    for (0..windup) |tick| {
+        player.mode_ticks = @intCast(tick);
+        const shown = player_look.frame(&player);
+        try testing.expect(shown >= last and shown <= 2);
+        last = shown;
+    }
+    try testing.expectEqual(@as(u32, 2), last);
+    player.mode_ticks = windup;
+    try testing.expectEqual(@as(u32, 3), player_look.frame(&player));
+    player.move = .light2;
+    player.mode_ticks = 0;
+    try testing.expectEqual(@as(u32, 2), player_look.frame(&player));
+}

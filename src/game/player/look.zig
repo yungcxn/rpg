@@ -60,7 +60,21 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
     const own = player.shape().cells(player.scariness).bodies.getPtrConst(move_spec.motion).*;
-    return (own orelse move_pose.body).get(turned(player, move_spec, move_pose.rounds));
+    const body = (own orelse move_pose.body).get(turned(player, move_spec, move_pose.rounds));
+    return if (move_pose.leveled) art_player.ebur.leveled(body, player.gain) else body;
+}
+
+/// the light of a body drawn per level (Ebur's bow) over the `body` sprite, its shimmer around
+/// it; none at the first level
+pub fn glow(player: *const Player, body: layout.Sprite) ?layout.Sprite {
+    const own_body = player.mode == .attack and player.grip == null and !player.flinching();
+    if (!own_body or !pose(player).leveled or player.gain == 0) return null;
+    var lit: layout.Cell = @bitCast(body.cell);
+    lit.ty += art_player.ebur.glow_rows;
+    lit.glow = true;
+    var out = body;
+    out.cell = @bitCast(lit);
+    return out;
 }
 
 pub fn pose(player: *const Player) *const Pose {
@@ -123,7 +137,17 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
             if (!move_pose.strides) {
-                return move_pose.frames[combat.phase(move_spec, player.mode_ticks)];
+                const at = combat.phase(move_spec, player.mode_ticks);
+                if (at == 0 and move_pose.windup_frames > 1) {
+                    // the k-th frame once k shares of the wind up have passed
+                    const scaled = player.mode_ticks * move_pose.windup_frames;
+                    var drawn_to: u32 = 0;
+                    for (1..move_pose.windup_frames) |k| {
+                        drawn_to += @intFromBool(scaled >= k * move_spec.windup);
+                    }
+                    return move_pose.frames[0] + drawn_to;
+                }
+                return move_pose.frames[at];
             }
             if (player.niche.run_ticks == 0) return 0;
             const stride_frames = body.frames - 1;

@@ -1,0 +1,46 @@
+# Ebur's bow on the sheet: `zig build px -- rasterize agent/scratch/bow.tri
+# agent/workfiles/art/player/bow.txt` after exporting agent/workfiles/blender/player/bow.py
+# (playbooks/3d-pixel.txt). Per level 8 rows from 98: a facing a row pair (down, up, right,
+# left), the loose (6 frames) at 169, the drawn walk (7) at 187, wide 3 (art/player.zig ebur);
+# the glow of levels 2 and 3 16 rows under its body: the light alone, a shimmer 1 px in 3 at
+# level 2, two at level 3 (halo, px rasterize)
+bow_l1_down 169 98 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_walk_l1_down 187 98 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_l1_up 169 100 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_walk_l1_up 187 100 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_l1_right 169 102 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_walk_l1_right 187 102 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_l1_left 169 104 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+bow_walk_l1_left 187 104 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+bow_l2_down 169 106 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_walk_l2_down 187 106 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_l2_up 169 108 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_walk_l2_up 187 108 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_l2_right 169 110 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_walk_l2_right 187 110 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_l2_left 169 112 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+bow_walk_l2_left 187 112 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+bow_l3_down 169 114 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_walk_l3_down 187 114 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
+bow_l3_up 169 116 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_walk_l3_up 187 116 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
+bow_l3_right 169 118 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_walk_l3_right 187 118 wide 3 paste neck agent/workfiles/art/player/head_right.txt 8 11
+bow_l3_left 169 120 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+bow_walk_l3_left 187 120 wide 3 paste neck agent/workfiles/art/player/head_left.txt 8 11
+glow_bow_l2_down 169 122 halo bow_l2_down 1 wide 3
+glow_bow_walk_l2_down 187 122 halo bow_walk_l2_down 1 wide 3
+glow_bow_l2_up 169 124 halo bow_l2_up 1 wide 3
+glow_bow_walk_l2_up 187 124 halo bow_walk_l2_up 1 wide 3
+glow_bow_l2_right 169 126 halo bow_l2_right 1 wide 3
+glow_bow_walk_l2_right 187 126 halo bow_walk_l2_right 1 wide 3
+glow_bow_l2_left 169 128 halo bow_l2_left 1 wide 3
+glow_bow_walk_l2_left 187 128 halo bow_walk_l2_left 1 wide 3
+glow_bow_l3_down 169 130 halo bow_l3_down 2 wide 3
+glow_bow_walk_l3_down 187 130 halo bow_walk_l3_down 2 wide 3
+glow_bow_l3_up 169 132 halo bow_l3_up 2 wide 3
+glow_bow_walk_l3_up 187 132 halo bow_walk_l3_up 2 wide 3
+glow_bow_l3_right 169 134 halo bow_l3_right 2 wide 3
+glow_bow_walk_l3_right 187 134 halo bow_walk_l3_right 2 wide 3
+glow_bow_l3_left 169 136 halo bow_l3_left 2 wide 3
+glow_bow_walk_l3_left 187 136 halo bow_walk_l3_left 2 wide 3

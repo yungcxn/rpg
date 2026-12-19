@@ -31,6 +31,7 @@ comptime {
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
         .scariness = "the wolf's cells: drawing only",
+        .gain = "the held weapon's body row (Ebur's bow): drawing only",
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",

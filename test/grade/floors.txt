@@ -402,6 +402,14 @@ art.player.kitty.cats.2.down 60
 art.player.kitty.cats.2.up 84
 art.player.kitty.cats.2.right 76
 art.player.kitty.cats.2.left 44
+art.player.ebur.loose.down 100
+art.player.ebur.loose.up 94
+art.player.ebur.loose.right 100
+art.player.ebur.loose.left 96
+art.player.ebur.walk.down 100
+art.player.ebur.walk.up 94
+art.player.ebur.walk.right 100
+art.player.ebur.walk.left 100
 art.player.look.idle.down 100
 art.player.look.idle.up 94
 art.player.look.idle.right 100

@@ -65,6 +65,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             figure,
         ) orelse player_look.drawn(&game.player, figure);
         sorted.add_keyed(body, feet_key);
+        const bow_light = player_look.glow(&game.player, body);
+        if (bow_light) |light| sorted.add_keyed(light, feet_key + key_bias.lit);
         view_form.add(sorted, game, look.draw_t, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
         const side = dir == .left or dir == .right;

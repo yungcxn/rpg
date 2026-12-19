@@ -220,7 +220,7 @@ const slowing: Inflict = .{
     .max = Status.rules.get(.slow).max,
 };
 
-// shortcut: the claw's rake and Kittygun's sparks stand in for the arrows' own, until ebur-art
+// shortcut: the claw's rake and Kittygun's sparks stand in for the arrows' own, until ebur-arrows
 // and ebur-sounds
 fn arrow_of(status: ?Inflict) Spec {
     return .{

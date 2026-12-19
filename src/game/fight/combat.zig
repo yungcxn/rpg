@@ -243,8 +243,10 @@ pub const Motion = enum(u8) {
     kitty_burst,
     kitty_blast,
     kitty_release,
-    // Ebur's: the arrow loosed, the draw held (the drawn walk, the charge)
+    // Ebur's: the arrow drawn and loosed, loosed from a held draw, the draw held (the drawn walk,
+    // the charge)
     ebur_loose,
+    ebur_release,
     ebur_draw,
     // the cyborg's: the cannon's aim and recoil, the overdrive punch's lunge
     shoot,

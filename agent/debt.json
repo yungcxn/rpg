@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-19 20:24",
-      "secs": 23.11559218,
+      "at": "2026-12-19 21:02",
+      "secs": 29.984,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-19 20:24",
-      "secs": 23.053965222,
+      "at": "2026-12-19 21:11",
+      "secs": 64.639578884,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-19 16:12",
-      "secs": 23.642,
+      "at": "2026-12-19 21:05",
+      "secs": 21.377,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -161,7 +161,7 @@
     },
     {
       "at": "2026-12-18 09:40",
-      "what": "shortcut: Ebur's stand-ins until ebur-art and ebur-sounds: the thrust pose (Pose ebur_*), Kittygun's slug cells for arrows, the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
+      "what": "shortcut: Ebur's stand-ins until ebur-arrows, ebur-sign and ebur-sounds: Kittygun's slug cells for arrows, the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
       "note": ""
     },
     {

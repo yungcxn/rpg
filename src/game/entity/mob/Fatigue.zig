@@ -137,6 +137,7 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .kitty_blast,
         .kitty_release,
         .ebur_loose,
+        .ebur_release,
         .ebur_draw,
         .guard,
         .fallow_guard,
