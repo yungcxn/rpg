@@ -22,7 +22,7 @@ fn cross(first: @Vector(2, f32), second: @Vector(2, f32)) f32 {
 
 const Run = struct { end: @Vector(2, f32), bulge: f32, length: f32, ticks: usize };
 
-fn drive_run(chord: engine_fixed.Vec, drift: engine_fixed.Vec) !Run {
+fn drive_run(chord: @Vector(2, i32), drift: @Vector(2, i32)) !Run {
     var mobs = Mobs.init(&.{home}, &.{.collie});
     mobs.state[0] = .windup;
     mobs.timer[0] = 1;
@@ -67,7 +67,7 @@ test "the drive curves out to the side the player heads for and ends on its lock
 }
 
 test "a still player gets a fixed side per collie; a straight attack never bends" {
-    const chord = engine_fixed.Vec{ engine_fixed.one, 0 };
+    const chord = @Vector(2, i32){ engine_fixed.one, 0 };
     try t.expectEqual(1, collie_drive.side(chord, .{ 0, 0 }, 0));
     try t.expectEqual(-1, collie_drive.side(chord, .{ 0, 0 }, 1));
     try t.expectEqual(1, collie_drive.side(chord, .{ 3 * engine_fixed.one, 0 }, 0));
@@ -98,20 +98,18 @@ test "every herd size gets its own beds on a ring behind the collie, clear of it
         var mobs = herd_of(size);
         mobs.quiet = true;
         try t.expectEqual(engine_fixed.from_px(home), mobs.herd.bed(&mobs, 0).?);
-        const body = engine_fixed.box_to_float(mobs.body_of(0));
-        const behind = engine_fixed.float_of(Herd.bed_behind);
-        const ring = @Vector(2, f32){ home[0] + 16, home[1] + 16 - behind };
+        const body = mobs.body_of(0);
+        const ring = mobs.home_middle(0) - @Vector(2, i32){ 0, Herd.bed_behind };
         for (1..size + 1) |i| {
-            const bed = engine_fixed.to_float(mobs.herd.bed(&mobs, i).?);
-            const half = mobs.size_px(i) / 2;
-            const distance = std.math.hypot(bed[0] + half - ring[0], bed[1] + half - ring[1]);
-            try t.expectApproxEqAbs(Herd.bed_ring_px, distance, 0.01);
+            const bed = mobs.herd.bed(&mobs, i).?;
+            const bed_middle = bed + mobs.home_middle(i) - mobs.home[i];
+            const off_ring = engine_fixed.distance(bed_middle, ring) - Herd.bed_ring;
+            try t.expect(@abs(off_ring) <= 1);
             const own_body = mobs.row(i).body;
-            const bottom: f32 = @floatFromInt(own_body[1] + own_body[3]);
-            try t.expect(bed[1] + bottom < body[1] + body[3]);
+            try t.expect(engine_fixed.px(bed)[1] + own_body[1] + own_body[3] < body[1] + body[3]);
             for (1..i) |j| {
-                const other_bed = engine_fixed.to_float(mobs.herd.bed(&mobs, j).?);
-                try t.expect(std.math.hypot(bed[0] - other_bed[0], bed[1] - other_bed[1]) > 8);
+                const other_bed = mobs.herd.bed(&mobs, j).?;
+                try t.expect(!engine_fixed.within(bed, other_bed, 8 * engine_fixed.one));
             }
         }
     }
@@ -133,7 +131,7 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
     }
     const near = mobs.middle(0) + engine_fixed.from_px(.{ 0, 60 });
     try t.expectEqual(mob.Event.alert, mobs.update(0, near, 600, &open_field, &open_field).?);
-    try t.expectEqual(@as(?engine_fixed.Vec, null), mobs.herd.bed(&mobs, 1));
+    try t.expectEqual(@as(?@Vector(2, i32), null), mobs.herd.bed(&mobs, 1));
     mobs = herd_of(4);
     mobs.quiet = true;
     for (0..600) |k| for (0..mobs.n) |i| {
@@ -151,9 +149,9 @@ test "at night the herd beds down, the collie lies at home watching; day wakes t
 test "a grazer with no leader never beds; a lone one or a scattered herd wanders on" {
     var mobs = Mobs.init(&.{home}, &.{.grazer});
     mobs.quiet = true;
-    try t.expectEqual(@as(?engine_fixed.Vec, null), mobs.herd.bed(&mobs, 0));
+    try t.expectEqual(@as(?@Vector(2, i32), null), mobs.herd.bed(&mobs, 0));
     var herd_mobs = herd_of(2);
     herd_mobs.quiet = true;
     herd_mobs.state[0] = .down;
-    try t.expectEqual(@as(?engine_fixed.Vec, null), herd_mobs.herd.bed(&herd_mobs, 1));
+    try t.expectEqual(@as(?@Vector(2, i32), null), herd_mobs.herd.bed(&herd_mobs, 1));
 }

@@ -20,11 +20,11 @@ const lawn = grazer.lawn.?;
 const roll = crab.freewheel.?;
 const shed = collie.shed.?;
 
-fn at_x(mobs: *const Mobs, px_away: i32) engine_fixed.Vec {
+fn at_x(mobs: *const Mobs, px_away: i32) @Vector(2, i32) {
     return mobs.middle(0) + engine_fixed.from_px(.{ px_away, 0 });
 }
 
-fn at_y(mobs: *const Mobs, px_away: i32) engine_fixed.Vec {
+fn at_y(mobs: *const Mobs, px_away: i32) @Vector(2, i32) {
     return mobs.middle(0) + engine_fixed.from_px(.{ 0, px_away });
 }
 
@@ -204,7 +204,7 @@ test "a fetch that never reaches its stray ends after its time, the stray goes l
     try t.expectEqual(@as(?usize, null), mobs.herd.leader(&mobs, 1));
 }
 
-fn side_of_banger(mobs: *const Mobs, from_east: bool) engine_fixed.Vec {
+fn side_of_banger(mobs: *const Mobs, from_east: bool) @Vector(2, i32) {
     return at_x(mobs, if (from_east) 30 else -30);
 }
 
@@ -217,11 +217,11 @@ fn braced_banger() Mobs {
 test "a side hit turns a braced banger away from the hitter, a front hit does not" {
     var east = braced_banger();
     try t.expectEqual(mob.Hit.turned, east.hit(0, side_of_banger(&east, true), 10, 1));
-    try t.expectEqual(engine_fixed.Vec{ -engine_fixed.one, 0 }, east.blasters.cone(0));
+    try t.expectEqual(@Vector(2, i32){ -engine_fixed.one, 0 }, east.blasters.cone(0));
     try t.expectEqual(mob.State.turn, east.state[0]);
     var west = braced_banger();
     try t.expectEqual(mob.Hit.turned, west.hit(0, side_of_banger(&west, false), 10, 1));
-    try t.expectEqual(engine_fixed.Vec{ engine_fixed.one, 0 }, west.blasters.cone(0));
+    try t.expectEqual(@Vector(2, i32){ engine_fixed.one, 0 }, west.blasters.cone(0));
     var front = braced_banger();
     try t.expectEqual(mob.Hit.chip, front.hit(0, at_y(&front, 30), 10, 1));
     var venting = braced_banger();
@@ -235,7 +235,7 @@ test "a turned banger keeps its new face through the turn and braces again" {
     const turn_ticks = kind.table.get(.banger).blast.?.turn;
     for (0..turn_ticks + 2) |k| _ = mobs.update(0, far, @intCast(k), &open_field, &open_field);
     try t.expectEqual(mob.State.brace, mobs.state[0]);
-    try t.expectEqual(engine_fixed.Vec{ -engine_fixed.one, 0 }, mobs.blasters.cone(0));
+    try t.expectEqual(@Vector(2, i32){ -engine_fixed.one, 0 }, mobs.blasters.cone(0));
 }
 
 fn walking_tripod() Mobs {

@@ -110,8 +110,8 @@ fn start_of(k: sim.entity_mob.Kind) sim.EntityMobs {
 
 var last_hit: sim.entity_mob.Hit = .none;
 
-const view = [2]f32{ 420, 240 };
-const sleep = engine_fixed.sub(view[0] / 2 + sim.entity_mob.band_padding_px);
+const view = [2]i32{ 420, 240 };
+const sleep = (view[0] / 2 + sim.entity_mob.band_padding_px) * engine_fixed.one;
 
 const Bands = struct {
     all: [8]i32 = undefined,
@@ -210,16 +210,16 @@ fn mob_key(mobs: *const sim.EntityMobs) MobKey {
 
 const Blow = struct { damage: u16 = 0, poise: u8 = 0, side: Side = .front };
 
-fn mob_target(mobs: *const sim.EntityMobs, band: i32) engine_fixed.Vec {
+fn mob_target(mobs: *const sim.EntityMobs, band: i32) @Vector(2, i32) {
     var next = mobs.*;
     next.pos[0] = engine_fixed.from_px(mob_home);
-    return next.middle(0) + engine_fixed.Vec{ band, 0 };
+    return next.middle(0) + @Vector(2, i32){ band, 0 };
 }
 
-fn mob_tick(mobs: sim.EntityMobs, at: engine_fixed.Vec, scene: Scene) sim.EntityMobs {
+fn mob_tick(mobs: sim.EntityMobs, at: @Vector(2, i32), scene: Scene) sim.EntityMobs {
     var next = mobs;
-    const at_px = engine_fixed.to_float(at);
-    const cam = [2]f32{ at_px[0] - view[0] / 2, at_px[1] - view[1] / 2 };
+    const at_px = engine_fixed.px(at);
+    const cam = [2]i32{ at_px[0] - view[0] / 2, at_px[1] - view[1] / 2 };
     next.awake_band = EngineTileBand.of_view(cam, view, sim.entity_mob.band_padding_px);
     next.pos[0] = engine_fixed.from_px(mob_home);
     switch (scene.place) {
@@ -252,7 +252,7 @@ fn mob_tick(mobs: sim.EntityMobs, at: engine_fixed.Vec, scene: Scene) sim.Entity
     return next;
 }
 
-fn mob_sees(mobs: sim.EntityMobs, at: engine_fixed.Vec) bool {
+fn mob_sees(mobs: sim.EntityMobs, at: @Vector(2, i32)) bool {
     var next = mobs;
     next.pos[0] = engine_fixed.from_px(mob_home);
     return next.sees(0, at, &walk.empty);
@@ -260,7 +260,7 @@ fn mob_sees(mobs: sim.EntityMobs, at: engine_fixed.Vec) bool {
 
 fn mob_event(
     mobs: sim.EntityMobs,
-    at: engine_fixed.Vec,
+    at: @Vector(2, i32),
     event: MobEvent,
     blow: Blow,
 ) sim.EntityMobs {
@@ -271,7 +271,7 @@ fn mob_event(
         .hit => if (next.alive(0)) {
             const middle = next.middle(0);
             const face = next.face[0];
-            const way: engine_fixed.Vec = switch (blow.side) {
+            const way: @Vector(2, i32) = switch (blow.side) {
                 .front => face,
                 .back => -face,
                 .flank => .{ -face[1], face[0] },
@@ -880,9 +880,7 @@ test "mob abstraction: every concrete step of the grazer has its twin in the mai
     try std.testing.expectEqual(grazer_exact_states, reached);
 }
 
-const LegPair = [2]u8;
-
-fn legs_rule(footing: sim.entity_mob_kind.Footing, pair: LegPair, hit: bool) LegPair {
+fn legs_rule(footing: sim.entity_mob_kind.Footing, pair: [2]u8, hit: bool) [2]u8 {
     if (hit) {
         if (pair[0] + 1 >= footing.legs) return .{ 0, 0 };
         return .{ pair[0] + 1, footing.window };
@@ -894,9 +892,9 @@ fn legs_rule(footing: sim.entity_mob_kind.Footing, pair: LegPair, hit: bool) Leg
 
 fn explore_legs(gpa: std.mem.Allocator) !usize {
     const footing = sim.entity_mob_kind.table.get(.tripod).footing.?;
-    var seen: std.AutoHashMapUnmanaged(LegPair, void) = .empty;
+    var seen: std.AutoHashMapUnmanaged([2]u8, void) = .empty;
     defer seen.deinit(gpa);
-    var queue: std.ArrayList(LegPair) = .empty;
+    var queue: std.ArrayList([2]u8) = .empty;
     defer queue.deinit(gpa);
     try seen.put(gpa, .{ 0, 0 }, {});
     try queue.append(gpa, .{ 0, 0 });
@@ -909,10 +907,10 @@ fn explore_legs(gpa: std.mem.Allocator) !usize {
             mobs.tripods.at(0).leg_clock = from[1];
             if (hit) {
                 mobs.walked[0] = true;
-                const struck_from = engine_fixed.from_px(mob_home) + engine_fixed.Vec{ hitter, 0 };
+                const struck_from = engine_fixed.from_px(mob_home) + @Vector(2, i32){ hitter, 0 };
                 _ = mobs.hit(0, struck_from, 0, 0);
             } else sim.entity_mob_special.tick_legs(&mobs, 0);
-            const to = LegPair{ mobs.tripods.of(0).legs, mobs.tripods.of(0).leg_clock };
+            const to = [2]u8{ mobs.tripods.of(0).legs, mobs.tripods.of(0).leg_clock };
             if (!std.meta.eql(to, legs_rule(footing, from, hit))) {
                 std.debug.print("legs: {any} hit {} gave {any}\n", .{ from, hit, to });
                 return error.Invariant;

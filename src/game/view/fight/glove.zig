@@ -336,7 +336,7 @@ fn add_print(sorted: *EngineSorted, print: SystemWeaponGlove.Print) void {
         1 => art_glove.prints.one,
         2, 3 => art_glove.prints.two,
     };
-    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(print.at) + engine_fixed.Vec{ 0, 1 });
+    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(print.at) + @Vector(2, i32){ 0, 1 });
     const sprite = engine_sheet_cell.flat(centred(look, 0, at, false));
     const faded = print.age >= print_faded_ticks;
     const green = @backingInt(palette.Color.green);

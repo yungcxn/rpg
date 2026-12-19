@@ -8,7 +8,7 @@ const Blasters = @This();
 
 const no_slot = 255;
 // ways `one` long
-const faces = [4]engine_fixed.Vec{
+const faces = [4]@Vector(2, i32){
     .{ 0, engine_fixed.one },
     .{ -engine_fixed.one, 0 },
     .{ 0, -engine_fixed.one },
@@ -29,7 +29,7 @@ pub fn has(self: *const Blasters, i: usize) bool {
     return self.slot[i] != no_slot;
 }
 
-pub fn cone(self: *const Blasters, i: usize) engine_fixed.Vec {
+pub fn cone(self: *const Blasters, i: usize) @Vector(2, i32) {
     return faces[if (self.slot[i] == no_slot) 0 else self.quarter[self.slot[i]]];
 }
 
@@ -41,7 +41,7 @@ pub fn set_quarter(self: *Blasters, i: usize, quarter: u2) void {
     self.quarter[self.slot[i]] = quarter;
 }
 
-pub fn face_toward(self: *Blasters, i: usize, direction: engine_fixed.Vec) void {
+pub fn face_toward(self: *Blasters, i: usize, direction: @Vector(2, i32)) void {
     var best: u2 = 0;
     var most: i64 = std.math.minInt(i64);
     for (faces, 0..) |face, quarter| {

@@ -13,7 +13,7 @@ const home_margin = engine_fixed.sub(6);
 const topple_push = engine_fixed.sub(1.8);
 pub const stray_dot_ticks = 3;
 
-pub const Ring = struct { center: engine_fixed.Vec, radius: i32 };
+pub const Ring = struct { center: @Vector(2, i32), radius: i32 };
 
 pub fn lawn(mobs: *const Mobs, i: usize) Ring {
     const lawn_rules = mobs.row(i).lawn.?;
@@ -29,7 +29,7 @@ pub fn outside(mobs: *const Mobs, i: usize) bool {
     return !engine_fixed.within(mobs.middle(i), ring.center, ring.radius);
 }
 
-pub fn lawn_blocks(mobs: *const Mobs, i: usize, step: engine_fixed.Vec) bool {
+pub fn lawn_blocks(mobs: *const Mobs, i: usize, step: @Vector(2, i32)) bool {
     const ring = lawn(mobs, i);
     const mid = mobs.middle(i);
     const next = engine_fixed.squared(mid + step - ring.center);
@@ -139,7 +139,7 @@ fn gap_ahead(
     return 0;
 }
 
-pub fn roll_start(mobs: *Mobs, i: usize, freewheel: kind.Freewheel, away: engine_fixed.Vec) void {
+pub fn roll_start(mobs: *Mobs, i: usize, freewheel: kind.Freewheel, away: @Vector(2, i32)) void {
     const across = @abs(away[0]) >= @abs(away[1]);
     const along = if (across) away[0] else away[1];
     const speed = if (along >= 0) freewheel.speed else -freewheel.speed;
@@ -161,7 +161,7 @@ pub fn rolling(
     const speed = freewheel.speed;
     const roll_step = Roll.step(speed, gap_ahead(mobs, i, axis, sign, speed, solid));
     const moved = sign * roll_step.moved * engine_fixed.one;
-    mobs.pos[i] += if (axis == 0) engine_fixed.Vec{ moved, 0 } else .{ 0, moved };
+    mobs.pos[i] += if (axis == 0) @Vector(2, i32){ moved, 0 } else .{ 0, moved };
     mobs.walked[i] = roll_step.moved > 0;
     const mid = mobs.middle(i);
     for (0..mobs.n) |j| {
@@ -184,7 +184,7 @@ fn stop(
     mobs: *Mobs,
     i: usize,
     freewheel: kind.Freewheel,
-    mid: engine_fixed.Vec,
+    mid: @Vector(2, i32),
     ticks: u16,
     event: mob.Event,
 ) mob.Event {
@@ -204,7 +204,7 @@ pub fn rolled_into(mobs: *Mobs, i: usize, recover: u16) void {
 }
 
 /// ways `one` long whose dot (a share of `one` squared) is within `limit` of square
-pub fn side_of(away: engine_fixed.Vec, face: engine_fixed.Vec, limit: f32) bool {
+pub fn side_of(away: @Vector(2, i32), face: @Vector(2, i32), limit: f32) bool {
     const dot: f32 = @floatFromInt(engine_fixed.dot(away, face));
     return @abs(dot) <= limit * engine_fixed.one * engine_fixed.one;
 }
@@ -214,16 +214,16 @@ pub fn turnabout(
     i: usize,
     turn_rules: kind.Turnabout,
     blast: kind.Blast,
-    away: engine_fixed.Vec,
+    away: @Vector(2, i32),
 ) bool {
     if (mobs.state[i] != .brace and mobs.state[i] != .hiss) return false;
     const cone = mobs.blasters.cone(i);
     if (!side_of(away, cone, turn_rules.side)) return false;
-    const turn_left = engine_fixed.Vec{ -cone[1], cone[0] };
+    const turn_left = @Vector(2, i32){ -cone[1], cone[0] };
     const to = if (engine_fixed.dot(turn_left, -away) < 0)
         turn_left
     else
-        engine_fixed.Vec{ cone[1], -cone[0] };
+        @Vector(2, i32){ cone[1], -cone[0] };
     mobs.blasters.face_toward(i, to);
     mobs.face[i] = to;
     mobs.state[i] = .turn;
@@ -236,7 +236,7 @@ pub fn footing(
     i: usize,
     foot_rules: kind.Footing,
     kind_row: *const kind.KindRow,
-    away: engine_fixed.Vec,
+    away: @Vector(2, i32),
 ) ?mob.Hit {
     if (!mobs.walked[i]) return null;
     const row = mobs.tripods.at(i);

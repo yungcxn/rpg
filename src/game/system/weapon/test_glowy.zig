@@ -21,7 +21,7 @@ fn field() Game {
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const below_dummy = engine_fixed.Vec{ 0, 4 * engine_shader_layout.tile_px };
+    const below_dummy = @Vector(2, i32){ 0, 4 * engine_shader_layout.tile_px };
     test_util.feet_at(&game, @floatFromInt(overworld.baked.dummy + below_dummy));
     game.player.weapon = .glowy;
     game.player.dir = .right;
@@ -239,7 +239,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     const tile = engine_shader_layout.tile_px;
     try throw(&game);
     const at = engine_fixed.px(game.shots.ground(Glowy.thrown(&game.shots).?));
-    game.solid[overworld.tile_index(at + engine_fixed.Vec{ 2 * tile, 0 })] = true;
+    game.solid[overworld.tile_index(at + @Vector(2, i32){ 2 * tile, 0 })] = true;
     const spec = EntityShots.specs.get(.glowy);
     var clang = false;
     while (game.shots.age[Glowy.thrown(&game.shots).?] < spec.speeds.len) {
@@ -248,7 +248,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     }
     const stopped = engine_fixed.px(game.shots.pos[Glowy.thrown(&game.shots).?]);
     try t.expect(stopped[0] < at[0] + 2 * tile and clang);
-    const ahead = engine_fixed.px(Glowy.hand(&game.player)) + engine_fixed.Vec{ tile, 0 };
+    const ahead = engine_fixed.px(Glowy.hand(&game.player)) + @Vector(2, i32){ tile, 0 };
     game.solid[overworld.tile_index(ahead)] = true;
     for (0..60) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);

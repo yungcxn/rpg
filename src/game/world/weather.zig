@@ -93,8 +93,6 @@ pub fn at(day: u32, hour: f32) State {
     return best;
 }
 
-const Rgb = [3]f32;
-
 // overcast: how much rain and storm dim and gray the sky and hide the sun
 // (rain and storm keep the sky in the one step darker band at any daylight hour)
 const rain_dim = 0.15;
@@ -102,12 +100,12 @@ const storm_dim = 0.22;
 const fog_dim = 0.15;
 const gray_share = 0.6;
 const fog_cover_share = 0.5;
-const flash_sky: Rgb = .{ 0.95, 0.95, 1.0 };
+const flash_sky: [3]f32 = .{ 0.95, 0.95, 1.0 };
 
-pub const Light = struct { sky: Rgb, sun: Rgb };
+pub const Light = struct { sky: [3]f32, sun: [3]f32 };
 
 // the day's light under the weather; a lightning flash lights everything for a moment
-pub fn light(state: State, tick: u32, sky: Rgb, sun: Rgb) Light {
+pub fn light(state: State, tick: u32, sky: [3]f32, sun: [3]f32) Light {
     const dim = state.of(.rain) * rain_dim + state.of(.storm) * storm_dim +
         state.of(.fog) * fog_dim;
     const cover = state.rain() + state.of(.fog) * fog_cover_share;
@@ -188,8 +186,8 @@ test "fog lies in the morning" {
 
 test "rain dims and grays the sky and hides the sun, clear weather changes nothing" {
     const t = std.testing;
-    const sky: Rgb = .{ 0.62, 0.64, 0.78 };
-    const sun: Rgb = .{ 0.5, 0.45, 0.35 };
+    const sky: [3]f32 = .{ 0.62, 0.64, 0.78 };
+    const sun: [3]f32 = .{ 0.5, 0.45, 0.35 };
     const clear = light(.{}, 0, sky, sun);
     try t.expectEqual(sky, clear.sky);
     try t.expectEqual(sun, clear.sun);

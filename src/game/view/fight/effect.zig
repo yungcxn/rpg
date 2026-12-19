@@ -255,7 +255,7 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {
     var game = Game.init_plain();
-    const headings = [_]engine_fixed.Vec{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
+    const headings = [_]@Vector(2, i32){ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for ([_]EntityShots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
         game.shots.n = 0;
         const at = engine_fixed.from_px(.{ 200, 200 });
@@ -279,7 +279,7 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
 test "effects: a round shows the cell of its heading, mirrored flying left" {
     var game = Game.init_plain();
     const one = engine_fixed.one;
-    const cases = [_]struct { dir: engine_fixed.Vec, heading: u32, flip: bool }{
+    const cases = [_]struct { dir: @Vector(2, i32), heading: u32, flip: bool }{
         .{ .dir = .{ 0, -one }, .heading = 0, .flip = false },
         .{ .dir = .{ 181, -181 }, .heading = 2, .flip = false },
         .{ .dir = .{ -one, 0 }, .heading = 4, .flip = true },

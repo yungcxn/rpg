@@ -81,7 +81,7 @@ test "the post grips the player, shakes it for its harm once, throws it 64 px, l
     try t.expect(game.grip != null);
     try t.expect(game.player.grip != null);
     try t.expect(game.player.invulnerable());
-    var at_throw: engine_fixed.Vec = undefined;
+    var at_throw: @Vector(2, i32) = undefined;
     const throw_tick = PlayerGrip.hoist_ticks + PlayerGrip.shake_ticks;
     while (game.grip) |held| {
         if (held.tick == throw_tick) at_throw = game.player.pos;

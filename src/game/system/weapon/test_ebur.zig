@@ -112,7 +112,7 @@ test "ebur: a volley's arrows fan evenly across its sweep, the middle one straig
     const game = try loose(1, .heavy);
     const count = game.shots.n;
     const ways = game.shots.dir[0..count];
-    try t.expectEqual(engine_fixed.Vec{ engine_fixed.one, 0 }, ways[count / 2]);
+    try t.expectEqual(@Vector(2, i32){ engine_fixed.one, 0 }, ways[count / 2]);
     for (ways, 0..) |way, k| {
         try t.expectEqual(way[0], ways[count - 1 - k][0]);
         try t.expectEqual(way[1], -ways[count - 1 - k][1]);

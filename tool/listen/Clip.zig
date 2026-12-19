@@ -178,7 +178,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
         while (lines.next()) |raw| {
             const line = sim.DevControl.script_command(raw) orelse continue;
             const v: sim.DevControl.View = .{
-                .cam = sim.overworld.camera(sim.view_camera.focus(&game.player, .{}), view),
+                .cam = sim.view_camera.corner(&game.player, .{}, view),
                 .size = view,
             };
             if (ctl.command(line, &game, v, &buf)) |reply| {
@@ -268,7 +268,7 @@ fn place(game: *sim.Game, at: Place) void {
         .hazard => for (world.hazards) |box| {
             const middle = @divFloor(
                 engine_fixed.px(engine_fixed.middle(box)),
-                @as(engine_fixed.Vec, @splat(engine_shader_layout.tile_px)),
+                @as(@Vector(2, i32), @splat(engine_shader_layout.tile_px)),
             );
             const tx: usize = @intCast(middle[0]);
             const ty: usize = @intCast(middle[1]);

@@ -25,7 +25,7 @@
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
       "state": "ready",
-      "at": "2026-12-19 01:36",
+      "at": "2026-12-19 03:45",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -235,8 +235,32 @@
         {
           "id": "fp-mob-turn",
           "title": "mob_turn, Annoy, carry, grip: the floats left after the points and boxes",
+          "state": "done",
+          "notes": [
+            "built: Band+camera px, sight px, beam px walk, cone cos, fade table, herd, kite",
+            "circle ints, misfire percent, Grip heights table; test-quick green, no golden",
+            "left: gate --gpu --full and perf ab (with no-type-alias), work done"
+          ]
+        },
+        {
+          "id": "no-type-alias",
+          "title": "cut engine_fixed.Vec and every name for a builtin type; style.zig refuses them",
+          "state": "done",
+          "notes": [
+            "the user 2026-12-19: \"aliasing core language features horrible\" (taste.txt)",
+            "built: Vec and 16 more cut; style.zig type_names refuses them; sized arrays kept (user)",
+            "left: gate --gpu --full (with fp-mob-turn), work done"
+          ]
+        },
+        {
+          "id": "import-stem-names",
+          "title": "import names: the shortest unique tail of the path over every tracked .zig (Q&A done)",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "decided 2026-12-19 (kb/design/code.txt import names): stem, else folder_stem, ...",
+            "engine alike; case twins one name, illegal in one module; a clashing local is renamed",
+            "build: layer.zig expected name + case twin check, rename sweep; hard clashes: ask user"
+          ]
         },
         {
           "id": "fp-vitals",
@@ -250,7 +274,9 @@
           "id": "fp-fx",
           "title": "particles, Numbers, Spray, Clouds slide, air, ambience spots: stored floats fixed",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "mob_turn, carry, grip end, hit wreck: particle feeds take px (fp-mob-turn)"
+          ]
         },
         {
           "id": "fp-sweep",
@@ -269,6 +295,30 @@
           "notes": [
             "kb/perf.txt hot.zig: after the fp subs (they rewrite the float paths); --list, then ab",
             "per frame: leaf and firefly sins, particle sway (an engine sine table?), Clouds.step"
+          ]
+        },
+        {
+          "id": "wpx-mark",
+          "title": "whole px audit 1: every smell, game bug, math slip since art-res 3e9630db a FIXME",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-19: A code smells, B in game bugs (ctl runs), C math slips",
+            "C: units, rounding, overflow, signs; each FIXME says problem and fix"
+          ]
+        },
+        {
+          "id": "wpx-fix",
+          "title": "whole px audit 2: fix every audit FIXME, a test per bug, goldens reviewed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "perf-reconcile",
+          "title": "perf-perfection: reconcile a992d193..HEAD, each miss or mess a detailed sub",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-19: no FIXMEs; plan vs built, kb/perf.txt numbers, ab",
+            "its subs worked at once, before ebur resumes (ebur-bow sorts after)"
           ]
         }
       ]
@@ -674,30 +724,6 @@
       ]
     },
     {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
-      ],
-      "est": 300
-    },
-    {
-      "id": "turtle-form",
-      "title": "half turtle form: horns, shell to move in, breath, tree levels",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-07 18:49",
-      "after": [],
-      "notes": [
-        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
-      ],
-      "est": 300
-    },
-    {
       "id": "cyborg-punch-game",
       "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
       "topic": "forms",
@@ -724,6 +750,72 @@
         "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
       ],
       "est": 300
+    },
+    {
+      "id": "morph-inspirations",
+      "title": "morph inspirations: collect creative sources for every new morph first",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-19 02:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-19: for all new morphs collect the most creative inspirations first",
+        "the lists land in agent/scratch/morph-inspirations/ (git ignored), with the images",
+        "each form's job opens with its list; fighter, turtle, dragon, alien, spider"
+      ],
+      "est": 120,
+      "subs": [
+        {
+          "id": "insp-fighter",
+          "title": "inspirations for the fighter morph from games and tv",
+          "state": "ready",
+          "notes": [
+            "as many and as wild as fit: games, anime, tv, film; each with what to take",
+            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
+            "study only, never copy; no previews before the list and images exist"
+          ]
+        },
+        {
+          "id": "insp-turtle",
+          "title": "inspirations for the turtle morph from games and tv",
+          "state": "ready",
+          "notes": [
+            "as many and as wild as fit: games, anime, tv, film; each with what to take",
+            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
+            "study only, never copy; no previews before the list and images exist"
+          ]
+        },
+        {
+          "id": "insp-dragon",
+          "title": "inspirations for the dragon morph from games and tv",
+          "state": "ready",
+          "notes": [
+            "as many and as wild as fit: games, anime, tv, film; each with what to take",
+            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
+            "study only, never copy; no previews before the list and images exist"
+          ]
+        },
+        {
+          "id": "insp-alien",
+          "title": "inspirations for the alien morph from games and tv",
+          "state": "ready",
+          "notes": [
+            "as many and as wild as fit: games, anime, tv, film; each with what to take",
+            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
+            "study only, never copy; no previews before the list and images exist"
+          ]
+        },
+        {
+          "id": "insp-spider",
+          "title": "inspirations for the spider morph from games and tv",
+          "state": "ready",
+          "notes": [
+            "as many and as wild as fit: games, anime, tv, film; each with what to take",
+            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
+            "study only, never copy; no previews before the list and images exist"
+          ]
+        }
+      ]
     },
     {
       "id": "item-sprites",
@@ -1594,6 +1686,110 @@
       "est": 180
     },
     {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "morph-inspirations"
+      ],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits"
+      ],
+      "est": 300
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-07 18:49",
+      "after": [
+        "morph-inspirations"
+      ],
+      "notes": [
+        "original twist (not Bowser's spiked shell and fire); get creative; ideas first"
+      ],
+      "est": 300
+    },
+    {
+      "id": "love-in-detail",
+      "title": "love in detail: what lacks its own animation and sound, then add it",
+      "topic": "detail",
+      "state": "idea",
+      "at": "2026-12-13 01:10",
+      "after": [
+        "tree-node-effects",
+        "skill-tree-redo"
+      ],
+      "notes": [
+        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
+        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+      ],
+      "subs": [
+        {
+          "id": "detail-audit",
+          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
+          "state": "idea",
+          "notes": [
+            "sweep the code (events without a cue or particle) and play each system via ctl",
+            "compare against references (kb/references.txt); each gap becomes a subjob here"
+          ]
+        },
+        {
+          "id": "detail-quality",
+          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
+          "state": "idea",
+          "notes": [
+            "review pages for what the user's eye and ear decide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "difficulty",
+      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
+      "topic": "difficulty",
+      "state": "ready",
+      "at": "2026-12-07 02:40",
+      "after": [
+        "skill-tree-redo"
+      ],
+      "notes": [],
+      "est": 420,
+      "subs": [
+        {
+          "id": "health-quarters",
+          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
+          "state": "idea",
+          "notes": [
+            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
+            "plans/ui.txt hearts as numbers inside; then both gold perks"
+          ]
+        },
+        {
+          "id": "weapon-balance",
+          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "state": "ready",
+          "notes": [
+            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
+            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
+          ]
+        },
+        {
+          "id": "mob-hp-up",
+          "title": "mobs much tougher: raise every mob's hp by a lot",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
+            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+          ]
+        }
+      ]
+    },
+    {
       "id": "scroll-levels",
       "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
       "topic": "weapons",
@@ -1707,77 +1903,73 @@
       ]
     },
     {
-      "id": "love-in-detail",
-      "title": "love in detail: what lacks its own animation and sound, then add it",
-      "topic": "detail",
-      "state": "idea",
-      "at": "2026-12-13 01:10",
+      "id": "alien-form",
+      "title": "grey alien form: tentacle leap as its roll, brainstormed by previews",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-19 02:30",
       "after": [
-        "tree-node-effects",
-        "skill-tree-redo"
+        "dragon-form",
+        "morph-inspirations"
       ],
       "notes": [
-        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
-        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
+        "creative brainstorming via previews: several fully distinct idea trees, not variants",
+        "original look; ask at start: ring, moves, level count, palette within the 16, tree nodes"
       ],
+      "est": 600,
       "subs": [
         {
-          "id": "detail-audit",
-          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
-          "state": "idea",
+          "id": "alien-trees",
+          "title": "alien: 4+ fully distinct idea trees as preview pages (look, leap, moves)",
+          "state": "ready",
           "notes": [
-            "sweep the code (events without a cue or particle) and play each system via ctl",
-            "compare against references (kb/references.txt); each gap becomes a subjob here"
+            "from insp-alien; each tree its own concept (body, tentacles, leap read, weapon)",
+            "pages per playbooks/review.txt: trees side by side, 1x and 8x; the user picks"
           ]
         },
         {
-          "id": "detail-quality",
-          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
-          "state": "idea",
+          "id": "alien-build",
+          "title": "alien: the picked tree built (morph in and back, leap, moves, tree, sounds)",
+          "state": "ready",
           "notes": [
-            "review pages for what the user's eye and ear decide"
+            "opens after the pick; morph decisions per plans/forms.txt, the vampire round sets the bar"
           ]
         }
       ]
     },
     {
-      "id": "difficulty",
-      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
-      "topic": "difficulty",
+      "id": "spider-form",
+      "title": "real spider form: many legs, brainstormed by previews",
+      "topic": "forms",
       "state": "ready",
-      "at": "2026-12-07 02:40",
+      "at": "2026-12-19 02:30",
       "after": [
-        "skill-tree-redo"
+        "alien-form",
+        "morph-inspirations"
       ],
-      "notes": [],
-      "est": 420,
+      "notes": [
+        "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
+        "a real spider, not a human with spider parts; eight legs at sprite size: first test",
+        "ask at start: ring, moves, level count, palette within the 16, tree nodes"
+      ],
+      "est": 600,
       "subs": [
         {
-          "id": "health-quarters",
-          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
-          "state": "idea",
+          "id": "spider-trees",
+          "title": "spider: 4+ fully distinct idea trees as preview pages (body, legs, moves)",
+          "state": "ready",
           "notes": [
-            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
-            "plans/ui.txt hearts as numbers inside; then both gold perks"
+            "from insp-spider; each tree its own concept (stance, web or not, bite, leg read)",
+            "pages per playbooks/review.txt: trees side by side, 1x and 8x; the user picks"
           ]
         },
         {
-          "id": "weapon-balance",
-          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "id": "spider-build",
+          "title": "spider: the picked tree built (morph in and back, moves, tree, sounds)",
           "state": "ready",
           "notes": [
-            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
-            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
-          ]
-        },
-        {
-          "id": "mob-hp-up",
-          "title": "mobs much tougher: raise every mob's hp by a lot",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+            "opens after the pick; morph decisions per plans/forms.txt"
           ]
         }
       ]

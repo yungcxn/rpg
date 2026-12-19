@@ -125,7 +125,7 @@ pub fn roll_out(scene: Scene, press: fight_combat.Press) void {
 }
 
 // a hit aimed at the player: true when a perk takes it instead
-pub fn soaks(scene: Scene, from: engine_fixed.Vec) bool {
+pub fn soaks(scene: Scene, from: @Vector(2, i32)) bool {
     const at = scene.worn.soul.middle();
     switch (scene.worn.take_hit(scene.cards)) {
         .none => return false,

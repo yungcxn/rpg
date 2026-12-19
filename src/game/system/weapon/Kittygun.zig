@@ -32,7 +32,7 @@ const pellet_skip = [3]u16{ 8, 4, 0 };
 pub const pellets = 7;
 // each pellet's turn off the aim, spread evenly over the cone
 const pellet_turns = blk: {
-    var out: [cone_degrees.len][pellets]engine_fixed.Vec = undefined;
+    var out: [cone_degrees.len][pellets]@Vector(2, i32) = undefined;
     for (&out, cone_degrees) |*turns, degrees| for (turns, 0..) |*turn, k| {
         const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
         turn.* = engine_fixed.turn_of(share * std.math.degreesToRadians(degrees));
@@ -57,7 +57,7 @@ pub const Leap = enum { home, out, rake, back };
 // the cat out of the arms: where it is (in the air, as a shot's middle), the facing it leapt
 // at and what it rakes
 leap: Leap = .home,
-pos: engine_fixed.Vec = .{ 0, 0 },
+pos: @Vector(2, i32) = .{ 0, 0 },
 dir: EngineSheetStrip.Dir = .down,
 prey: ?aim.Prey = null,
 ticks: u16 = 0,
@@ -68,7 +68,7 @@ riposted: ?u8 = null,
 
 /// the cat's mouth, where its rounds go out and its leap starts: its firing cell's flash point
 /// (art_player.kitty.flash_at), the cell's middle over the feet's, its top on the body's
-pub fn mouth(player: *const Player, level: u2) engine_fixed.Vec {
+pub fn mouth(player: *const Player, level: u2) @Vector(2, i32) {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
     const feet_x = engine_fixed.middle(player.feet())[0];
@@ -77,13 +77,13 @@ pub fn mouth(player: *const Player, level: u2) engine_fixed.Vec {
     return .{ x, (top + at[1]) * engine_fixed.one };
 }
 
-fn held_mouth(scene: Scene) engine_fixed.Vec {
+fn held_mouth(scene: Scene) @Vector(2, i32) {
     return mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
 }
 
 // a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the
 // flash shows over the head and the round rises from behind it
-fn round_from(scene: Scene, kind: EntityShots.Kind) engine_fixed.Vec {
+fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, i32) {
     const from = held_mouth(scene);
     const up = EntityShots.specs.getPtrConst(kind).up;
     const lowest = scene.player.feet_middle()[1] - (round_lead + up) * engine_fixed.one;

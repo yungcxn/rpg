@@ -19,11 +19,9 @@ const fleck_period = 29;
 w: usize,
 h: usize,
 px: []u8,
-remap: ?*const Remap = null,
+remap: ?*const [16]palette.Color = null,
 
 /// a color swap per palette color (a cannon level's look)
-pub const Remap = [16]palette.Color;
-
 const clear = @backingInt(palette.Color.clear);
 const ink = @backingInt(palette.Color.ink);
 

@@ -1,7 +1,6 @@
 //! the lane ahead of the player's facing: the body Shears' run aims past
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
@@ -100,7 +99,7 @@ pub fn passed(lane: Lane, body: [4]i32) bool {
 
 /// the player moved by `by` subpixels; the dummy's foot tile opens for the steps past it when it
 /// is the target
-pub fn carry(scene: Scene, target: ?fight_hit.Target, by: engine_fixed.Vec) void {
+pub fn carry(scene: Scene, target: ?fight_hit.Target, by: @Vector(2, i32)) void {
     const through = if (target) |aim| aim == .dummy else false;
     const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
     if (through) scene.solid[foot] = false;

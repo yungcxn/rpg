@@ -1,5 +1,4 @@
 atan2 src/game/entity/mob/Reel.zig entity.mob.Reel.face_angle 1
-atan2 src/game/entity/mob/Reel.zig entity.mob.Reel.swept 1
 atan2 src/game/system/fight/grip.zig system.fight.grip.step 1
 atan2 src/game/system/fight/mob_turn.zig system.fight.mob_turn.blast 1
 atan2 src/game/system/fx/particle.zig system.fx.particle.behind_roll 1
@@ -13,7 +12,6 @@ atan2 src/game/system/weapon/Glove/path.zig system.weapon.Glove.path.heading 1
 atan2 src/game/system/weapon/moon.zig system.weapon.moon.slam 1
 atan2 src/game/system/world/cloud.zig system.world.cloud.bang 1
 atan2 src/game/view/fight/effect.zig view.fight.effect.add_headed 1
-cosf src/game/entity/Mobs.zig entity.Mobs.in_blast 1
 cosf src/game/world/ambience/bed.zig world.ambience.bed.warmth 1
 div src/engine/audio/maker/call.zig call.Voice.again 1
 div src/engine/audio/maker/call.zig call.Voice.next 1
@@ -58,12 +56,9 @@ div src/game/view/player.zig view.player.add 1
 div src/game/world/ambience/caller.zig world.ambience.caller.callers 2
 exp2f src/engine/audio/Mixer.zig Mixer.pitch_of 1
 exp2f src/engine/ease.zig ease.out 1
-expf src/game/entity/Mobs.zig entity.Mobs.pull 1
 expm1 src/engine/audio/Limiter.zig Limiter.knee 1
-fmodf src/game/entity/mob/Reel.zig entity.mob.Reel.swept 1
 fmodf src/game/view/world/leaf.zig view.world.leaf.leaves 2
 fmodf src/game/view/world/rain.zig view.world.rain.drops 2
-ldexp src/game/entity/Mobs.zig entity.Mobs.pull 1
 memcpy src/engine/audio/Mixer.zig Mixer.init 2
 memcpy src/engine/Audio.zig Audio.run 1
 memcpy src/engine/Audio.zig Audio.sink_write 1
@@ -113,7 +108,6 @@ sincosf src/engine/particle.zig particle.Pool.fling 1
 sincosf src/engine/particle.zig particle.Pool.ring 1
 sincosf src/engine/particle.zig particle.Pool.spray 1
 sincosf src/game/entity/mob/collie_drive.zig entity.mob.collie_drive.turn 1
-sincosf src/game/entity/mob/Herd.zig entity.mob.Herd.bed 1
 sincosf src/game/entity/mob/Reel.zig entity.mob.Reel.flight 1
 sincosf src/game/system/fight/mob_turn.zig system.fight.mob_turn.blast 1
 sincosf src/game/system/fight/mob_turn.zig system.fight.mob_turn.special_effects 1
@@ -131,7 +125,6 @@ sincosf src/game/view/fight/wellchain.zig view.fight.wellchain.grip_at 1
 sinf src/game/entity/Shots.zig entity.Shots.hop 1
 sinf src/game/entity/Shots.zig entity.Shots.lob 1
 sinf src/game/fx/particle.zig fx.particle.sprite 1
-sinf src/game/player/Grip.zig player.Grip.height 1
 sinf src/game/Player.zig Player.hop_lift 1
 sinf src/game/system/weapon/Glove/path.zig system.weapon.Glove.path.arc 1
 sinf src/game/system/weapon/Glove/path.zig system.weapon.Glove.path.hovering 1

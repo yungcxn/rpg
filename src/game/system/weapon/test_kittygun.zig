@@ -117,7 +117,7 @@ fn dummy_field(below: f32, across: f32) Game {
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const dummy: @Vector(2, f32) = @floatFromInt(@as(engine_fixed.Vec, overworld.baked.dummy));
+    const dummy: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), overworld.baked.dummy));
     test_util.feet_at(&game, dummy + @Vector(2, f32){ across, below });
     game.player.weapon = .kittygun;
     game.player.dir = .up;

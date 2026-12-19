@@ -154,7 +154,7 @@ pub const Row = struct {
     count: u8 = 0,
     lost: u8 = 0,
     // where the beam points, in subpixels
-    beam: engine_fixed.Vec = .{ 0, 0 },
+    beam: @Vector(2, i32) = .{ 0, 0 },
     goal: u16 = 0,
     step: u16 = 0,
     spent: bool = false,

@@ -7,16 +7,17 @@ const blob = @import("blob");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_tile_grid = @import("engine:tile/grid.zig");
 
-/// the camera over the map: centered on the target, clamped to the map, centered when wider
-pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
+/// the camera's corner over the map in whole px: centered on the target, clamped to the map,
+/// centered when wider
+pub fn camera(target: [2]i32, view: [2]i32) [2]i32 {
     const tile = engine_shader_layout.tile_px;
-    const map_px = [2]f32{ world_grid.w * tile, world_grid.h * tile };
-    var corner: [2]f32 = undefined;
+    const map_px = [2]i32{ world_grid.w * tile, world_grid.h * tile };
+    var corner: [2]i32 = undefined;
     inline for (0..2) |i| {
         corner[i] = if (view[i] >= map_px[i])
-            (map_px[i] - view[i]) / 2
+            @divFloor(map_px[i] - view[i], 2)
         else
-            std.math.clamp(target[i] - view[i] / 2, 0, map_px[i] - view[i]);
+            std.math.clamp(target[i] - @divFloor(view[i], 2), 0, map_px[i] - view[i]);
     }
 
     return corner;

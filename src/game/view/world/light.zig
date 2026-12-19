@@ -73,7 +73,7 @@ const flare_rate = 0.23;
 const flare_phase = 37;
 
 // the whole px a sim point lies in
-fn whole(at: engine_fixed.Vec) @Vector(2, f32) {
+fn whole(at: @Vector(2, i32)) @Vector(2, f32) {
     return @floatFromInt(engine_fixed.px(at));
 }
 

@@ -302,7 +302,7 @@ fn boxed(
 // the sprite's feet fields hold the feet's offset from the box's middle and bottom: a box too far
 // off them takes empty tiles on its feet side until they fit
 fn grow_feet(lo: *[2]usize, hi: *[2]usize) !void {
-    const x_most = std.math.maxInt(pack.FeetX);
+    const x_most = std.math.maxInt(i5);
     while (true) {
         const middle: i32 = @intCast((lo[0] + hi[0]) * art.Grid.tile_px / 2);
         const off = blade_room.feet[0] - middle;
@@ -313,11 +313,11 @@ fn grow_feet(lo: *[2]usize, hi: *[2]usize) !void {
             lo[0] -= 1;
         } else return error.FeetPastBox;
     }
-    while (feet_up(hi[1]) < std.math.minInt(pack.FeetUp)) {
+    while (feet_up(hi[1]) < std.math.minInt(i6)) {
         if (hi[1] == cell_tiles[1]) return error.FeetPastBox;
         hi[1] += 1;
     }
-    if (feet_up(hi[1]) > std.math.maxInt(pack.FeetUp)) return error.FeetPastBox;
+    if (feet_up(hi[1]) > std.math.maxInt(i6)) return error.FeetPastBox;
 }
 
 // px the feet stand above a box ending at tile row `bottom` of the cell
@@ -376,9 +376,9 @@ test "a box far right of the feet grows left until the feet offset fits" {
     var hi = [2]usize{ cell_tiles[0], 1 };
     try grow_feet(&lo, &hi);
     const middle: i32 = @intCast((lo[0] + hi[0]) * art.Grid.tile_px / 2);
-    try std.testing.expect(@abs(blade_room.feet[0] - middle) <= std.math.maxInt(pack.FeetX));
+    try std.testing.expect(@abs(blade_room.feet[0] - middle) <= std.math.maxInt(i5));
     try std.testing.expectEqual(cell_tiles[0], hi[0]);
-    try std.testing.expect(feet_up(hi[1]) >= std.math.minInt(pack.FeetUp));
+    try std.testing.expect(feet_up(hi[1]) >= std.math.minInt(i6));
 }
 
 test "a frame's box is its inked tiles, at their place in the cell" {

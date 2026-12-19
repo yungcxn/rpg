@@ -19,8 +19,6 @@ const EntityMobReel = @import("../entity/mob/Reel.zig");
 const WorldClouds = @import("../world/Clouds.zig");
 const Player = @import("../Player.zig");
 
-const Box = [4]f32;
-
 const hurt: palette.Color = .sky;
 const collide: palette.Color = .lime;
 const striking: palette.Color = .red;
@@ -436,13 +434,20 @@ fn beam_kind(
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
     const range = engine_fixed.float_of(beam.range);
     if (@reduce(.Add, delta * delta) <= range * range) {
-        if (world_grid.Sight.cast(&overworld.baked.cover, feet, target)) |clear_part| {
-            const at = [2]f32{ feet[0] + delta[0] * clear_part, feet[1] + delta[1] * clear_part };
+        const from_px = engine_fixed.px(mobs.feet(mob));
+        const target_at: @Vector(2, f32) = target;
+        const target_px: @Vector(2, i32) = @intFromFloat(@floor(target_at));
+        const cover = &overworld.baked.cover;
+        if (world_grid.Sight.clear(cover, from_px, target_px)) {
+            canvas.line(feet, target, sees);
+        } else {
+            const last_px: @Vector(2, i32) = world_grid.Sight.last_clear(cover, from_px, target_px);
+            const at: [2]f32 = @as(@Vector(2, f32), @floatFromInt(last_px));
             canvas.line(feet, at, blocked);
             const len = @max(engine_vecmath.len(delta), 1);
             const inside = [2]f32{ at[0] + delta[0] / len, at[1] + delta[1] / len };
             canvas.rect(tile_around(inside), blocked);
-        } else canvas.line(feet, target, sees);
+        }
     }
     switch (mobs.state[mob]) {
         .count, .burst => canvas.plus(engine_fixed.to_float(mobs.tripods.of(mob).beam), beam_end),
@@ -457,8 +462,8 @@ fn beam_kind(
                     middle,
                     if (world_grid.Sight.clear(
                         &overworld.baked.cover,
-                        middle,
-                        target,
+                        engine_fixed.px(EntityMobs.tile_mid(rated_tile)),
+                        engine_fixed.px(target_at),
                     )) sees else spots,
                 );
             }
@@ -477,7 +482,8 @@ fn the_player(canvas: *Canvas, player: *const Player, look: View) void {
     const lag = [2]f32{ drawn.x - now.x, drawn.y - now.y };
     const feet = moved(engine_fixed.box_to_float(player.feet()), lag);
     const top = drawn.y + body_top;
-    const body: Box = .{ feet[0] - body_pad, top, feet[2] + 2 * body_pad, feet[1] + feet[3] - top };
+    const bottom = feet[1] + feet[3];
+    const body: [4]f32 = .{ feet[0] - body_pad, top, feet[2] + 2 * body_pad, bottom - top };
     if (player.parrying()) {
         canvas.rect(body, parry);
     } else if (player.invulnerable()) canvas.rect(body, safe);
@@ -547,11 +553,11 @@ fn ear(player: *const Player) [2]f32 {
     return engine_fixed.to_float(engine_fixed.middle(player.feet()));
 }
 
-fn tile(pos: [2]f32) Box {
+fn tile(pos: [2]f32) [4]f32 {
     return .{ pos[0], pos[1], engine_shader_layout.tile_px, engine_shader_layout.tile_px };
 }
 
-fn tile_around(pos: [2]f32) Box {
+fn tile_around(pos: [2]f32) [4]f32 {
     return tile(
         .{
             @floor(pos[0] / engine_shader_layout.tile_px) * engine_shader_layout.tile_px,
@@ -560,7 +566,7 @@ fn tile_around(pos: [2]f32) Box {
     );
 }
 
-fn moved(box: Box, offset: [2]f32) Box {
+fn moved(box: [4]f32, offset: [2]f32) [4]f32 {
     return .{ box[0] + offset[0], box[1] + offset[1], box[2], box[3] };
 }
 
@@ -614,7 +620,7 @@ const Canvas = struct {
         }
     }
 
-    fn rect(self: *Canvas, box: Box, color: palette.Color) void {
+    fn rect(self: *Canvas, box: [4]f32, color: palette.Color) void {
         if (box[2] < 1 or box[3] < 1) return;
         if (!self.shows(box[0] - self.cam[0], box[1] - self.cam[1], box[2], box[3])) return;
         self.run(.{ box[0], box[1] }, box[2], false, color);
@@ -625,7 +631,7 @@ const Canvas = struct {
         if (box[2] >= 2) self.run(.{ box[0] + box[2] - 1, box[1] + 1 }, box[3] - 2, true, color);
     }
 
-    fn bold(self: *Canvas, box: Box, color: palette.Color) void {
+    fn bold(self: *Canvas, box: [4]f32, color: palette.Color) void {
         self.rect(box, color);
         self.rect(.{ box[0] + 1, box[1] + 1, box[2] - 2, box[3] - 2 }, color);
     }

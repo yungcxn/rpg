@@ -57,6 +57,12 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
 - perf ab (2026-12-19, fp-baked and fp-weapons together, 15 rounds fast combat_full, base HEAD
   2ac7403d): cpu B/A 0.979 [0.953, 1.006] same; world time 0.84 faster with its instructions
   +1 % (layout); hot.zig: 4 libm calls gone (atan2, sincosf in Reach, Wellchain), no new divide.
+- perf ab (2026-12-19, fp-mob-turn and no-type-alias, 15 rounds fast combat_full, base HEAD
+  be15e372): cpu B/A 0.996 [0.967, 1.025] same; ins mobs 0.986 (sight on whole px, no float
+  bridges), scene flat; hot.zig: 7 libm calls gone (atan2, fmodf in Reel, cosf, expf, ldexp in
+  Mobs, sincosf in Herd, sinf in Grip). The first try walked the tripod beam px by px in every
+  beam_line call: ins scene +2.9 % (the view calls it twice a frame); Sight.last_clear now takes
+  the tile walk first and walks px only when a tile blocks.
 - wind memo bench (2026-12-18, release, one p core): 8 spots a tick equal (151 vs 145 ns), 40
   spots 748 -> 507 ns, 160 spots 2944 -> 1842 ns; a tick's particles ride the wind in single
   digits, a cloud beat in hundreds of cells.

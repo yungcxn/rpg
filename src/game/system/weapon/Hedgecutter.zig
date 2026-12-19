@@ -88,7 +88,7 @@ pub fn fenced(
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
-    const tile_size: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
+    const tile_size: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
     const center = @divFloor(engine_fixed.px(engine_fixed.middle(box)), tile_size);
     const across: [2]i32 = switch (scene.player.dir) {
         .left, .right => .{ 0, 1 },
@@ -151,7 +151,7 @@ fn mob_on(scene: Scene, wall: *Wall, box: [4]i32) bool {
     return found;
 }
 
-fn snag(scene: Scene, i: usize, from: engine_fixed.Vec) void {
+fn snag(scene: Scene, i: usize, from: @Vector(2, i32)) void {
     const middle = scene.mobs.middle(i);
     const shown = engine_fixed.to_float(middle);
     const foot = engine_fixed.float_of(scene.mobs.foot_y(i));
@@ -194,7 +194,7 @@ pub fn tile_box(at: [2]u8) [4]i32 {
 
 // where a bramble's bits burst from: its tile's foot, a px above the tile's bottom
 fn bramble_foot(box: [4]i32) @Vector(2, f32) {
-    return @floatFromInt(engine_fixed.Vec{ box[0] + half_tile, box[1] + 15 });
+    return @floatFromInt(@Vector(2, i32){ box[0] + half_tile, box[1] + 15 });
 }
 
 fn grown(box: [4]i32) [4]i32 {

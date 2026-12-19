@@ -100,24 +100,23 @@ fn channel(word: ?[]const u8) !Channel {
     return error.Bvh;
 }
 
-const Mat = [3][3]f64;
-const identity: Mat = .{ .{ 1, 0, 0 }, .{ 0, 1, 0 }, .{ 0, 0, 1 } };
+const identity: [3][3]f64 = .{ .{ 1, 0, 0 }, .{ 0, 1, 0 }, .{ 0, 0, 1 } };
 
-fn mul(a: Mat, b: Mat) Mat {
-    var out: Mat = undefined;
+fn mul(a: [3][3]f64, b: [3][3]f64) [3][3]f64 {
+    var out: [3][3]f64 = undefined;
     for (0..3) |r| for (0..3) |c| {
         out[r][c] = a[r][0] * b[0][c] + a[r][1] * b[1][c] + a[r][2] * b[2][c];
     };
     return out;
 }
 
-fn apply(m: Mat, v: [3]f64) [3]f64 {
+fn apply(m: [3][3]f64, v: [3]f64) [3]f64 {
     var out: [3]f64 = undefined;
     for (0..3) |r| out[r] = m[r][0] * v[0] + m[r][1] * v[1] + m[r][2] * v[2];
     return out;
 }
 
-fn rotation(axis: Channel, deg: f64) Mat {
+fn rotation(axis: Channel, deg: f64) [3][3]f64 {
     const a = deg * std.math.pi / 180;
     const c = @cos(a);
     const s = @sin(a);
@@ -144,7 +143,7 @@ pub fn rest_positions(gpa: std.mem.Allocator, motion: Motion) ![][3]f64 {
 
 fn solve(gpa: std.mem.Allocator, motion: Motion, v: []const f64) ![][3]f64 {
     const out = try gpa.alloc([3]f64, motion.joints.len);
-    const rot = try gpa.alloc(Mat, motion.joints.len);
+    const rot = try gpa.alloc([3][3]f64, motion.joints.len);
     defer gpa.free(rot);
     for (motion.joints, 0..) |j, i| {
         var local = identity;

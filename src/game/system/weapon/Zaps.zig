@@ -19,8 +19,8 @@ const sparks = 6;
 
 pub const Arc = struct {
     // its ends in subpixels
-    from: engine_fixed.Vec = .{ 0, 0 },
-    to: engine_fixed.Vec = .{ 0, 0 },
+    from: @Vector(2, i32) = .{ 0, 0 },
+    to: @Vector(2, i32) = .{ 0, 0 },
     age: u8 = ticks,
     seed: u16 = 0,
     // a strike's column: drawn two px wide
@@ -46,7 +46,7 @@ pub fn step(self: *Zaps, scene: Scene) void {
     }
 }
 
-fn nearest(scene: Scene, i: usize, from: engine_fixed.Vec, reach: f32) ?usize {
+fn nearest(scene: Scene, i: usize, from: @Vector(2, i32), reach: f32) ?usize {
     return scene.mobs.nearest(from, engine_fixed.from_float(reach), i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
@@ -59,15 +59,15 @@ fn nearest(scene: Scene, i: usize, from: engine_fixed.Vec, reach: f32) ?usize {
 pub fn arc(
     self: *Zaps,
     scene: Scene,
-    from: engine_fixed.Vec,
-    to: engine_fixed.Vec,
+    from: @Vector(2, i32),
+    to: @Vector(2, i32),
     bold: bool,
 ) void {
     const seed: u16 = @truncate(EngineRng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
     self.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
-fn strike(self: *Zaps, scene: Scene, from: engine_fixed.Vec, j: usize) void {
+fn strike(self: *Zaps, scene: Scene, from: @Vector(2, i32), j: usize) void {
     const to_at = scene.mobs.middle(j);
     const to = engine_fixed.to_float(to_at);
     self.arc(scene, from, to_at, false);

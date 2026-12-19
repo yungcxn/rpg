@@ -29,7 +29,7 @@ fn patrol_once(
     var mobs = lone(mob_kind);
     mobs.air[0] = own;
     mobs.target_air = target;
-    const at = mobs.middle(0) + engine_fixed.Vec{ dx, 0 };
+    const at = mobs.middle(0) + @Vector(2, i32){ dx, 0 };
     const event = mobs.update(0, at, 0, &open_ground, &open_ground);
     return .{ .state = mobs.state[0], .event = event };
 }
@@ -67,7 +67,7 @@ test "a tracked nose keeps the chase past its give up; out of the scent it lets 
     var mobs = lone(.grazer);
     mobs.state[0] = .chase;
     mobs.air[0] = tracked;
-    const far = mobs.middle(0) + engine_fixed.Vec{ kind.table.get(.grazer).senses.give_up * 2, 0 };
+    const far = mobs.middle(0) + @Vector(2, i32){ kind.table.get(.grazer).senses.give_up * 2, 0 };
     _ = mobs.update(0, far, 0, &open_ground, &open_ground);
     try t.expectEqual(mob.State.chase, mobs.state[0]);
     mobs.air[0] = .{};

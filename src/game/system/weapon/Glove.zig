@@ -79,7 +79,7 @@ const rubble_gains = [4]u8{ 0, 150, 210, 255 };
 const stack_pitches = [3]i8{ 0, 66, 127 };
 
 /// the stomp's hand pressed in the ground with cracks run out of it
-pub const Print = struct { at: engine_fixed.Vec, count: u2, age: u16 = 0 };
+pub const Print = struct { at: @Vector(2, i32), count: u2, age: u16 = 0 };
 
 /// what the glove does: home by the shoulder, counting over the head, or sent
 act: glove_path.Act = .home,
@@ -112,7 +112,7 @@ claps: [entity_mob.max]u8 = @splat(0),
 wag: u8 = 0,
 
 // `feet` in the ring of `reach_x` by `reach_y` px round `from`, both in subpixels
-fn in_ring(from: engine_fixed.Vec, feet: engine_fixed.Vec) bool {
+fn in_ring(from: @Vector(2, i32), feet: @Vector(2, i32)) bool {
     const off: @Vector(2, i64) = feet - from;
     const across: i64 = reach_x * engine_fixed.one;
     const down: i64 = reach_y * engine_fixed.one;
@@ -122,7 +122,7 @@ fn in_ring(from: engine_fixed.Vec, feet: engine_fixed.Vec) bool {
         across * across * down * down;
 }
 
-fn feet_of(scene: Scene, target: fight_hit.Target) engine_fixed.Vec {
+fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, i32) {
     return switch (target) {
         .mob => |i| scene.mobs.feet(i),
         .dummy => EntityDummy.feet(overworld.baked.dummy),
@@ -494,13 +494,13 @@ fn burst_rays(
 }
 
 // shortcut: the path (Glove/path.zig) eases in floats, stored as subpixels; fp-sweep ports it
-fn sub_spot(at: glove_path.Spot) @Vector(3, i32) {
-    return @intFromFloat(@round(at * @as(glove_path.Spot, @splat(engine_fixed.one))));
+fn sub_spot(at: @Vector(3, f32)) @Vector(3, i32) {
+    return @intFromFloat(@round(at * @as(@Vector(3, f32), @splat(engine_fixed.one))));
 }
 
-fn float_spot(at: @Vector(3, i32)) glove_path.Spot {
-    const exact: glove_path.Spot = @floatFromInt(at);
-    return exact / @as(glove_path.Spot, @splat(engine_fixed.one));
+fn float_spot(at: @Vector(3, i32)) @Vector(3, f32) {
+    const exact: @Vector(3, f32) = @floatFromInt(at);
+    return exact / @as(@Vector(3, f32), @splat(engine_fixed.one));
 }
 
 /// a respawn: the glove home, no clap coming

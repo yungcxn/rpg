@@ -67,7 +67,7 @@ fn bite(
     weapon: fight_combat.Weapon,
     base: u16,
     mob: ?usize,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
 ) WeaponBite {
     return switch (weapon) {
         inline else => |held| if (comptime has(held, "bite"))

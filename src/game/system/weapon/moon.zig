@@ -30,7 +30,7 @@ fn leave_mist(scene: Scene, reach: [4]i32) void {
         // the reach is a ground box: a level crescent keeps its own height over the feet
         const up = EntityShots.specs.getPtrConst(.moon).up;
         const level_y = scene.player.feet_middle()[1] - up * engine_fixed.one;
-        const from: engine_fixed.Vec = .{ middle[0], if (dir[1] == 0) level_y else middle[1] };
+        const from: @Vector(2, i32) = .{ middle[0], if (dir[1] == 0) level_y else middle[1] };
         const damage = fight_combat.leveled(
             scene.player.spec().damage,
             scene.skilltree.blade_gain(.moon),

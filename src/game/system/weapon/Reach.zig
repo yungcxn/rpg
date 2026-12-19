@@ -44,13 +44,13 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]i32) ?[4]i32 {
         high = @max(high, tip);
     }
     const corner = engine_fixed.px(low);
-    const far = engine_fixed.px(high + @as(engine_fixed.Vec, @splat(engine_fixed.one - 1)));
+    const far = engine_fixed.px(high + @as(@Vector(2, i32), @splat(engine_fixed.one - 1)));
     return .{ corner[0], corner[1], far[0] - corner[0], far[1] - corner[1] };
 }
 
 // the rake's turn from the facing at each tick of a round
 const rake_turns = turns: {
-    var turns: [fight_weapon_reach.rake_round]engine_fixed.Vec = undefined;
+    var turns: [fight_weapon_reach.rake_round]@Vector(2, i32) = undefined;
     for (&turns, 0..) |*turn, tick| {
         const share = @as(f32, @floatFromInt(tick)) / fight_weapon_reach.rake_round;
         turn.* = engine_fixed.turn_of(std.math.tau * share);
@@ -60,7 +60,7 @@ const rake_turns = turns: {
 
 // the way the rake points `passed` ticks into its rounds, `one` long: from the facing `way` (whole
 // px) round the feet
-fn rake_way(way: engine_fixed.Vec, passed: u32) engine_fixed.Vec {
+fn rake_way(way: @Vector(2, i32), passed: u32) @Vector(2, i32) {
     return engine_fixed.rotate(engine_fixed.from_px(way), rake_turns[passed % rake_turns.len]);
 }
 
@@ -108,7 +108,7 @@ const later_stop = 1;
 /// what a Reach blow sounds on a mob: the thrust drives the point in, the run shoulders with
 /// the haft, the heavies ring the crook's bell by blade level, the rake's crook catches; null
 /// for the jabs (the class's own hit)
-pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: engine_fixed.Vec) Bite {
+pub fn bite(_: *Reach, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
     return .{ .damage = base, .sound = hit_sound(context.scene) };
 }
 
@@ -168,7 +168,7 @@ fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
     const ahead = engine_fixed.from_px(scene.player.dir.way());
     const off = scene.mobs.middle(i) - scene.player.feet_middle();
     const side: i32 = if (engine_fixed.dot(.{ -ahead[1], ahead[0] }, off) >= 0) 1 else -1;
-    const out = engine_fixed.Vec{ -ahead[1] * side, ahead[0] * side };
+    const out = @Vector(2, i32){ -ahead[1] * side, ahead[0] * side };
     const lean = engine_fixed.hundredths(ahead, fight_weapon_reach.aside_ahead);
     const way = engine_fixed.unit(out + lean);
     knocks.hurl(scene, i, way, fight_weapon_reach.aside_knock, harm_of(scene));
@@ -206,7 +206,7 @@ pub fn step(self: *Reach, context: Context, _: ?[4]i32) void {
 
 // a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches
 fn heavy_ahead(scene: Scene) bool {
-    const gap: engine_fixed.Vec = @splat(fight_weapon_reach.bump_px);
+    const gap: @Vector(2, i32) = @splat(fight_weapon_reach.bump_px);
     const box = engine_fixed.stretched(scene.player.feet(), scene.player.dir.way() * gap);
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
@@ -271,7 +271,7 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
         const row: i32 = place / 3;
         const deep = fight_weapon_reach.heap_px + row * fight_weapon_reach.heap_behind;
         place += 1;
-        const beside = engine_fixed.Vec{ -out[1], out[0] };
+        const beside = @Vector(2, i32){ -out[1], out[0] };
         const to_at = feet + engine_fixed.scale(out, deep * engine_fixed.one) +
             engine_fixed.scale(beside, across * engine_fixed.one);
         mobs.reel_to(i, to_at, drag_step, drag_steps, heap_stagger, scene.solid);

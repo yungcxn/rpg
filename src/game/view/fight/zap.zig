@@ -100,7 +100,7 @@ pub fn light(arc: SystemWeaponZaps.Arc) ?engine_shader_layout.Light {
 }
 
 // the whole px an end lies in
-fn end(at: engine_fixed.Vec) @Vector(2, f32) {
+fn end(at: @Vector(2, i32)) @Vector(2, f32) {
     return @floatFromInt(engine_fixed.px(at));
 }
 

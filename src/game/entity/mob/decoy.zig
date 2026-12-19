@@ -5,11 +5,11 @@ const mob = @import("../mob.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 
-pub fn mouth(mobs: *const Mobs, i: usize, decoy: kind.Decoy) engine_fixed.Vec {
+pub fn mouth(mobs: *const Mobs, i: usize, decoy: kind.Decoy) @Vector(2, i32) {
     return mobs.middle(i) + engine_fixed.scale(mobs.face[i], decoy.mouth_out);
 }
 
-fn in_mouth(mobs: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
+fn in_mouth(mobs: *const Mobs, i: usize, at: @Vector(2, i32)) bool {
     const decoy = mobs.row(i).decoy orelse return false;
     if (!mobs.alive(i) or mobs.state[i] != .windup) return false;
     const off = at - mouth(mobs, i, decoy);
@@ -17,13 +17,13 @@ fn in_mouth(mobs: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
 }
 
 // a thing at `at` thrown from `from`: caught and filed when it flies into the open V
-pub fn catches(mobs: *Mobs, i: usize, at: engine_fixed.Vec, from: engine_fixed.Vec) ?mob.Event {
+pub fn catches(mobs: *Mobs, i: usize, at: @Vector(2, i32), from: @Vector(2, i32)) ?mob.Event {
     if (!in_mouth(mobs, i, at)) return null;
     return file(mobs, i, mobs.row(i).decoy.?, from);
 }
 
 // the rule: filing for its whole time, the back to the thrower, standing still
-pub fn file(mobs: *Mobs, i: usize, decoy: kind.Decoy, from: engine_fixed.Vec) mob.Event {
+pub fn file(mobs: *Mobs, i: usize, decoy: kind.Decoy, from: @Vector(2, i32)) mob.Event {
     const mid = mobs.middle(i);
     const away = engine_fixed.unit(mid - from);
     mobs.state[i] = .file;

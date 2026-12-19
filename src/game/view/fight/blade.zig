@@ -21,10 +21,10 @@ const player_look = @import("../../player/look.zig");
 const frame_offset = [2]f32{ -engine_shader_layout.tile_px, -engine_shader_layout.tile_px / 2 };
 
 comptime {
-    if (art_base_blade_pack.FeetX != @FieldType(engine_shader_layout.Size, "feet_x")) {
+    if (i5 != @FieldType(engine_shader_layout.Size, "feet_x")) {
         @compileError("pack feet x: Size's");
     }
-    if (art_base_blade_pack.FeetUp != @FieldType(engine_shader_layout.Size, "feet_up")) {
+    if (i6 != @FieldType(engine_shader_layout.Size, "feet_up")) {
         @compileError("pack feet up: Size's");
     }
 }
@@ -96,7 +96,7 @@ pub fn framed(
     const y = corner[1] + @as(f32, @floatFromInt(shown.at[1])) + @round(shift[1]);
     const sprite = engine_sheet_cell.sprite(x, y, @bitCast(cell), shown.w, shown.h);
     const feet = box_feet(shown);
-    const feet_x: art_base_blade_pack.FeetX = @intCast(if (cell.flip) -feet[0] else feet[0]);
+    const feet_x: i5 = @intCast(if (cell.flip) -feet[0] else feet[0]);
     return engine_sheet_cell.feet_x(engine_sheet_cell.feet_up(sprite, @intCast(feet[1])), feet_x);
 }
 
@@ -196,10 +196,10 @@ test "every packed blade frame's feet fit the sprite's feet fields, either facin
             ) orelse
                 continue;
             const feet = box_feet(shown);
-            const x_most = std.math.maxInt(art_base_blade_pack.FeetX);
+            const x_most = std.math.maxInt(i5);
             try std.testing.expect(feet[0] >= -x_most and feet[0] <= x_most);
-            try std.testing.expect(feet[1] >= std.math.minInt(art_base_blade_pack.FeetUp));
-            try std.testing.expect(feet[1] <= std.math.maxInt(art_base_blade_pack.FeetUp));
+            try std.testing.expect(feet[1] >= std.math.minInt(i6));
+            try std.testing.expect(feet[1] <= std.math.maxInt(i6));
         }
     };
 }

@@ -162,7 +162,7 @@ fn lighting_flare(
 
 /// by night a burning flare lighting mob i or the player `me` scares a shy one off: the
 /// point it flees to
-pub fn shied(scene: Scene, i: usize, player_at: engine_fixed.Vec) ?engine_fixed.Vec {
+pub fn shied(scene: Scene, i: usize, player_at: @Vector(2, i32)) ?@Vector(2, i32) {
     const mobs = scene.mobs;
     if (!mobs.row(i).shies_light or !world_lighting.is_night(scene.hour)) return null;
     const mid = engine_fixed.to_float(mobs.middle(i));

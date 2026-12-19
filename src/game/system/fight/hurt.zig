@@ -18,12 +18,12 @@ pub fn allowed(scene: Scene) bool {
 }
 
 /// a mob's hit aimed at the player: a worn perk may take it instead
-pub fn by_mob(scene: Scene, hp: u16, from: engine_fixed.Vec) void {
+pub fn by_mob(scene: Scene, hp: u16, from: @Vector(2, i32)) void {
     if (card_worn.soaks(scene, from)) return;
     take(scene, hp, from);
 }
 
-pub fn take(scene: Scene, hp: u16, from: engine_fixed.Vec) void {
+pub fn take(scene: Scene, hp: u16, from: @Vector(2, i32)) void {
     const vitals = scene.vitals;
     const player = scene.player;
     const middle = player.feet_middle();

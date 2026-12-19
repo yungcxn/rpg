@@ -141,11 +141,11 @@ test "a mob pushed into a wall is caught" {
         }
     }
     const tile = engine_shader_layout.tile_px;
-    const at = engine_fixed.Vec{
+    const at = @Vector(2, i32){
         @as(i32, @intCast(wall % sim.world_grid.w)) * tile,
         @as(i32, @intCast(wall / sim.world_grid.w)) * tile,
     };
     const base = game.mobs.base_of(0);
-    game.mobs.pos[0] += engine_fixed.from_px(at - engine_fixed.Vec{ base[0], base[1] });
+    game.mobs.pos[0] += engine_fixed.from_px(at - @Vector(2, i32){ base[0], base[1] });
     try std.testing.expectError(error.FeetInSolid, mobs(&game));
 }

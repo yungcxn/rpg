@@ -2,22 +2,21 @@
 
 const std = @import("std");
 
-pub const Rgb = [3]f32;
-pub const dark: Rgb = .{ 0, 0, 0 };
+pub const dark: [3]f32 = .{ 0, 0, 0 };
 pub const hours_per_day = 24;
 
 /// sky light everywhere and sunlight where nothing blocks it, at an hour
-pub const Key = struct { hour: f32, sky: Rgb, sun: Rgb };
+pub const Key = struct { hour: f32, sky: [3]f32, sun: [3]f32 };
 
 /// `field` (sky or sun) at `hour` in [0, 24]: linear between keys (the first at 0, the last at 24)
-pub fn at(comptime keys: []const Key, hour: f32, comptime field: []const u8) Rgb {
+pub fn at(comptime keys: []const Key, hour: f32, comptime field: []const u8) [3]f32 {
     std.debug.assert(hour >= 0 and hour <= hours_per_day);
     for (keys[1..], 1..) |next, index| {
         if (hour <= next.hour) {
             const prev = keys[index - 1];
             const blend = (hour - prev.hour) / (next.hour - prev.hour);
 
-            var out: Rgb = undefined;
+            var out: [3]f32 = undefined;
             for (&out, @field(prev, field), @field(next, field)) |*channel, from, to| {
                 channel.* = from + (to - from) * blend;
             }
@@ -60,13 +59,13 @@ const luma_green = 0.59;
 const luma_blue = 0.11;
 const channel_max = 255;
 
-pub fn luma(c: Rgb) f32 {
+pub fn luma(c: [3]f32) f32 {
     return c[0] * luma_red + c[1] * luma_green + c[2] * luma_blue;
 }
 
 /// a carried light's color under `sunlight`: full in the dark, fading out as the sun comes
 /// up, so it does not wash out the shadows of the day
-pub fn by_night(color: u32, sunlight: Rgb) u32 {
+pub fn by_night(color: u32, sunlight: [3]f32) u32 {
     const burn = 1 - std.math.clamp(luma(sunlight) / off_in_sun, 0, 1);
 
     var out: u32 = 0;

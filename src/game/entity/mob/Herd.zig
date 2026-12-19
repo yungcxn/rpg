@@ -13,9 +13,9 @@ pub const placed = engine_fixed.sub(10);
 pub const call_ticks = 24;
 pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
-pub const bed_ring_px = 20.0;
+pub const bed_ring = engine_fixed.sub(20);
 pub const bed_behind = engine_fixed.sub(34);
-pub const watch = engine_fixed.Vec{ 0, engine_fixed.one };
+pub const watch = @Vector(2, i32){ 0, engine_fixed.one };
 
 const Row = struct {
     mob: u8 = 0,
@@ -125,9 +125,9 @@ pub fn spot(
     self: *const Herd,
     mobs: anytype,
     lead: usize,
-    target: engine_fixed.Vec,
-) ?engine_fixed.Vec {
-    var sum: engine_fixed.Vec = .{ 0, 0 };
+    target: @Vector(2, i32),
+) ?@Vector(2, i32) {
+    var sum: @Vector(2, i32) = .{ 0, 0 };
     var count: i32 = 0;
     for (self.slots.used()) |*row| if (member(mobs, row, lead)) {
         sum += mobs.middle(row.mob);
@@ -135,11 +135,11 @@ pub fn spot(
     };
     if (count == 0) return null;
     // the way from the members' middle, scaled by their count: no divide
-    const away = engine_fixed.unit(target * @as(engine_fixed.Vec, @splat(count)) - sum);
+    const away = engine_fixed.unit(target * @as(@Vector(2, i32), @splat(count)) - sum);
     return target + engine_fixed.scale(away, circle);
 }
 
-pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: engine_fixed.Vec) bool {
+pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, i32)) bool {
     var pick: ?*Row = null;
     var near: i64 = std.math.maxInt(i64);
     for (self.slots.used()) |*row| {
@@ -172,21 +172,32 @@ pub fn scatter_from(self: *Herd, mobs: anytype, lead: usize) void {
 }
 
 // the night: the herd beds in a ring behind its leader's home, the leader at the edge watching
-pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?engine_fixed.Vec {
+pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, i32) {
     if (mobs.row(i).herd == .leader) return mobs.home[i];
     const lead = self.leader(mobs, i) orelse return null;
     if (mobs.state[lead] != .patrol) return null;
-    var place: f32 = 0;
-    var count: f32 = 0;
+    var place: usize = 0;
+    var count: usize = 0;
     for (self.slots.used()) |row| {
         if (row.lead != lead or row.lone) continue;
         if (row.mob == i) place = count;
         count += 1;
     }
     const ring = mobs.home_middle(lead) - engine_fixed.scale(watch, bed_behind);
-    const angle = 2 * std.math.pi * (place + 0.5) / count;
-    const way = @Vector(2, f32){ @cos(angle), @sin(angle) };
-    const round = way * @as(@Vector(2, f32), @splat(bed_ring_px));
     const own = mobs.home_middle(i) - mobs.home[i];
-    return ring + engine_fixed.from_floats(round) - own;
+    return ring + bed_spots[count][place] - own;
 }
+
+// a herd of `count` beds evenly round the ring, place k at (k + 1/2) / count of the turn
+const bed_spots = blk: {
+    @setEvalBranchQuota(10 * mob.max * mob.max);
+    var out: [mob.max + 1][mob.max]@Vector(2, i32) = @splat(@splat(.{ 0, 0 }));
+    for (1..mob.max + 1) |count| for (0..count) |place| {
+        const share = (@as(f64, @floatFromInt(place)) + 0.5) / @as(f64, @floatFromInt(count));
+        const angle = 2 * std.math.pi * share;
+        const ring: f64 = @floatFromInt(bed_ring);
+        const way = @Vector(2, f64){ @cos(angle), @sin(angle) };
+        out[count][place] = @intFromFloat(@round(way * @as(@Vector(2, f64), @splat(ring))));
+    };
+    break :blk out;
+};

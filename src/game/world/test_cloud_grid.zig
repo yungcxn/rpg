@@ -11,12 +11,12 @@ const no_bodies: Clouds.Bodies = .empty;
 
 test "a share never takes more than there is: every density, share and draw (walked whole)" {
     for (0..Clouds.most + 1) |x| for (0..257) |k| for (0..256) |r| {
-        const lanes: Clouds.Lanes = @splat(@intCast(x));
+        const lanes: @Vector(Clouds.slots, u16) = @splat(@intCast(x));
         const got = Clouds.share(lanes, @splat(@intCast(k)), @intCast(r));
         try t.expect(@reduce(.And, got <= lanes));
     };
     for (0..Clouds.most + 1) |x| for (0..2) |odd| {
-        const lanes: Clouds.Lanes = @splat(@intCast(x));
+        const lanes: @Vector(Clouds.slots, u16) = @splat(@intCast(x));
         try t.expect(@reduce(.And, Clouds.half(lanes, @intCast(odd)) <= lanes));
     };
 }
@@ -24,7 +24,7 @@ test "a share never takes more than there is: every density, share and draw (wal
 test "a split keeps every kind's mass: its five parts add up to at most what came in" {
     for (0..Clouds.most + 1) |density| for (0..256) |carry| for (0..64) |draw| {
         const r: u32 = @truncate(draw *% 0x4F1BBCDD);
-        var lanes: Clouds.Lanes = @splat(0);
+        var lanes: @Vector(Clouds.slots, u16) = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = @intCast(density);
         const parts = Clouds.split(lanes, @intCast(carry), r);
         const out = parts.stay + parts.west + parts.east + parts.north + parts.south;
@@ -33,7 +33,7 @@ test "a split keeps every kind's mass: its five parts add up to at most what cam
             if (k >= Clouds.kinds) try t.expectEqual(@as(u16, 0), out[k]);
         }
         if (carry == 0) try t.expect(
-            @reduce(.And, parts.west <= parts.east + @as(Clouds.Lanes, @splat(1))),
+            @reduce(.And, parts.west <= parts.east + @as(@Vector(Clouds.slots, u16), @splat(1))),
         );
     };
 }
@@ -60,7 +60,7 @@ fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill 
         f.cover[i] = rand.int(u8) < cover_share;
         if (rand.int(u8) < body_share) f.bodies.set(i);
         if (f.cover[i] or rand.int(u8) >= busy_share) continue;
-        var lanes: Clouds.Lanes = @splat(0);
+        var lanes: @Vector(Clouds.slots, u16) = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = rand.uintAtMost(u16, Clouds.most);
         f.clouds.cells[i] = Clouds.pack(lanes);
     }

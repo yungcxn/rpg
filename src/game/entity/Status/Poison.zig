@@ -11,12 +11,12 @@ const drained_hp = fight_hp.half_heart;
 
 // where each carrier stood last tick, and the poisoned subpixels times stacks not yet drained;
 // a carrier freshly poisoned is unplaced until its next drain notes where it stands
-last: [carrier.count]engine_fixed.Vec = @splat(.{ 0, 0 }),
+last: [carrier.count]@Vector(2, i32) = @splat(.{ 0, 0 }),
 walked: [carrier.count]i32 = @splat(0),
 unplaced: std.StaticBitSet(carrier.count) = .empty,
 
 /// the hp carrier `slot` loses moving to `at` with `stacks` of poison
-pub fn drain(self: *Poison, slot: usize, stacks: u3, at: engine_fixed.Vec) u16 {
+pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, i32)) u16 {
     const from = self.last[slot];
     self.last[slot] = at;
     const placed = !self.unplaced.isSet(slot);

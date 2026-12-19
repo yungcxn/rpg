@@ -140,7 +140,7 @@ const swing_steps = 4;
 // the round's turn from the facing after each of its active ticks, a whole turn at the last
 const swing_turns = turns: {
     const active = fight_class.spec(.wellchain, .heavy2).active;
-    var turns: [active]engine_fixed.Vec = undefined;
+    var turns: [active]@Vector(2, i32) = undefined;
     for (&turns, 1..) |*turn, swung| {
         const share = @as(f32, @floatFromInt(swung)) / active;
         turn.* = engine_fixed.turn_of(std.math.tau * share);
@@ -172,7 +172,7 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
     scene.swing.mobs.set(i);
 
     const way = player.dir.way();
-    const arm = engine_fixed.from_px(way * @as(engine_fixed.Vec, @splat(swing_px)));
+    const arm = engine_fixed.from_px(way * @as(@Vector(2, i32), @splat(swing_px)));
     const swung = if (ticks < spec.windup) arm else turned: {
         const last = swing_turns.len - 1;
         const turn = swing_turns[@min(ticks - spec.windup, last)];
@@ -185,7 +185,7 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
 
     const mid = mobs.middle(i);
     if (ticks + 1 != spec.windup + spec.active) return;
-    mobs.aim[i] = way * @as(engine_fixed.Vec, @splat(fling));
+    mobs.aim[i] = way * @as(@Vector(2, i32), @splat(fling));
     mobs.timer[i] = fling_stagger;
     self.flight = fling_ticks;
     scene.play_at(.throw, mid[0]);
@@ -264,7 +264,7 @@ fn fling_pot(scene: Scene, i: u16) bool {
     scene.carrying.shot = .{
         .obj = i,
         .pos = from,
-        .vel = @divTrunc(to - from, @as(engine_fixed.Vec, @splat(ticks))),
+        .vel = @divTrunc(to - from, @as(@Vector(2, i32), @splat(ticks))),
         .z = height,
         .vz = @divTrunc(fight_carry.throw_gravity * fallen_ticks - height, ticks),
     };
@@ -302,7 +302,7 @@ fn leap(self: *Wellchain, scene: Scene) void {
     const left = out_to(scene, box) - leap_gap;
     if (left <= 0) return;
     const stride = @min(left, leap_step) * engine_fixed.one;
-    player.move_by(player.dir.way() * @as(engine_fixed.Vec, @splat(stride)), scene.solid);
+    player.move_by(player.dir.way() * @as(@Vector(2, i32), @splat(stride)), scene.solid);
 }
 
 /// where the hook is past the move's own frames: the cast's line tip, the reeled catch, the big
@@ -366,7 +366,7 @@ fn caught_at(
         .object => {
             const feet = engine_fixed.middle(player.feet());
             const shot = carrying.shot orelse return engine_fixed.to_float(feet);
-            return engine_fixed.to_float(shot.pos - engine_fixed.Vec{ 0, shot.z });
+            return engine_fixed.to_float(shot.pos - @Vector(2, i32){ 0, shot.z });
         },
         .dummy, .mob => engine_fixed.to_float(hold.middle(mobs)),
     };

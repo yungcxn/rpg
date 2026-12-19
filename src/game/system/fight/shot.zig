@@ -22,8 +22,8 @@ pub fn shoot(
     scene: Scene,
     kind: EntityShots.Kind,
     side: EntityShots.Side,
-    at: engine_fixed.Vec,
-    dir: engine_fixed.Vec,
+    at: @Vector(2, i32),
+    dir: @Vector(2, i32),
     damage: u16,
 ) void {
     scene.shots.spawn(kind, side, at, dir, damage);

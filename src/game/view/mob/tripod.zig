@@ -170,18 +170,19 @@ pub fn beam_sprites(
     const flickered_off = mobs.tripods.of(i).lost > 0 and tick % 2 == 1;
     if (phase == .blink or flickered_off) return .{ 0, 0 };
     const line = mobs.beam_line(i, &overworld.baked.cover);
-    const feet = line[0];
+    const feet: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[0]));
+    const end: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]));
     const lens = entity_mob_tripod.lens_at(mobs, i) + @Vector(2, f32){ 0, sag };
     const lift = feet[1] - lens[1];
     const aimed = engine_fixed.to_float(mobs.tripods.of(i).beam);
     const reach = engine_vecmath.distance(feet, aimed);
-    const far = engine_vecmath.distance(feet, line[1]);
+    const far = engine_vecmath.distance(feet, end);
     const end_h = if (reach < 1) chest else lift + (chest - lift) * far / reach;
     const on_end = [2]f32{ aimed[0], aimed[1] - chest };
     const lands = if (end_h < 0) lift * reach / (lift - chest) / far else 1;
     const past = [2]f32{
-        feet[0] + (line[1][0] - feet[0]) * lands,
-        feet[1] + (line[1][1] - feet[1]) * lands - @max(0, end_h),
+        feet[0] + (end[0] - feet[0]) * lands,
+        feet[1] + (end[1] - feet[1]) * lands - @max(0, end_h),
     };
     var chunk_index: u32 = 0;
     const count = mobs.tripods.of(i).count;
@@ -337,7 +338,8 @@ pub fn lights(
         .height = feet[1] - lens[1],
     };
     if (phase != .burst or out.len < 2) return 1;
-    const end = mobs.beam_line(i, &overworld.baked.cover)[1];
+    const end: @Vector(2, f32) =
+        @floatFromInt(@as(@Vector(2, i32), mobs.beam_line(i, &overworld.baked.cover)[1]));
     out[1] = .{ .x = end[0], .y = end[1], .radius = flash_radius, .color = color, .height = chest };
     return 2;
 }

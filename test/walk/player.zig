@@ -694,7 +694,7 @@ fn explore_grip() !usize {
             .throw = g.throw,
         }).beat())) return error.Invariant;
         var p = sim.Player.init(center);
-        p.grip = engine_fixed.from_float(g.height());
+        p.grip = g.height();
         for (0..input_count()) |k| {
             const in = input_at(k);
             const n = step(p, in);

@@ -108,7 +108,7 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     game.mobs.n = 0;
     game.player.weapon = .shears;
     const body = EntityDummy.body(overworld.baked.dummy);
-    const start = engine_fixed.Vec{ body[0] - 30, body[1] + body[3] - 4 };
+    const start = @Vector(2, i32){ body[0] - 30, body[1] + body[3] - 4 };
     test_util.feet_at(&game, @floatFromInt(start));
     game.player.dir = .right;
     charged_run(&game);

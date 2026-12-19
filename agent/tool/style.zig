@@ -73,7 +73,7 @@ fn check(
     defer gpa.free(names);
     const hits = try self_types(out, path, &tree, names);
     try enum_elses(arena, path, &tree, elses);
-    return hits + try if_values(gpa, out, path, &tree);
+    return hits + try if_values(gpa, out, path, &tree) + try type_names(out, path, &tree);
 }
 
 // the name each container is bound to (const Name = struct {...}), null when unnamed; the root
@@ -216,6 +216,46 @@ fn if_values(
     return hits;
 }
 
+// kb/design/code.txt imports: a const that names a builtin type (@Vector, a primitive, an array
+// of a plain number of items) hides the type the reader knows; it is spelled at every use; an
+// array sized by named constants keeps its name, it holds the size (the user 2026-12-19)
+fn type_names(out: *std.Io.Writer, path: []const u8, tree: *const Ast) !usize {
+    var hits: usize = 0;
+    for (0..tree.nodes.len) |index| {
+        const node: Ast.Node.Index = @fromBackingInt(@intCast(index));
+        const decl = tree.fullVarDecl(node) orelse continue;
+        if (tree.tokenTag(decl.ast.mut_token) != .keyword_const) continue;
+        const value = decl.ast.init_node.unwrap() orelse continue;
+        if (!builtin_type(tree, value)) continue;
+        const location = tree.tokenLocation(0, decl.ast.mut_token);
+        try out.print("{s}:{d}: a name for a builtin type: spell the type at each use\n", .{
+            path,
+            location.line + 1,
+        });
+        hits += 1;
+    }
+    return hits;
+}
+
+fn builtin_type(tree: *const Ast, node: Ast.Node.Index) bool {
+    const tag = tree.nodeTag(node);
+    const name = tree.tokenSlice(tree.nodeMainToken(node));
+    if (tree.fullArrayType(node)) |array| {
+        return tree.nodeTag(array.ast.elem_count) == .number_literal;
+    }
+    if (tag == .identifier) return std.zig.primitives.isPrimitive(name) and !is_value(name);
+    const builtin = tag == .builtin_call_two or tag == .builtin_call_two_comma or
+        tag == .builtin_call or tag == .builtin_call_comma;
+    return builtin and std.mem.eql(u8, name, "@Vector");
+}
+
+fn is_value(name: []const u8) bool {
+    for ([_][]const u8{ "true", "false", "null", "undefined" }) |value| {
+        if (std.mem.eql(u8, name, value)) return true;
+    }
+    return false;
+}
+
 // a statement's if and loop bodies are statements too
 fn mark_statement(tree: *const Ast, statement: []bool, node: Ast.Node.Index) void {
     statement[@backingInt(node)] = true;
@@ -305,6 +345,31 @@ test "self of a free function and a 3+ branch if value are reported, statements 
     try std.testing.expectEqual(2, try check(gpa, arena, &out, "x/play.zig", source, &elses));
     try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "play.zig:2: self") != null);
     try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "play.zig:10: if-else") != null);
+}
+
+test "a name for @Vector, a primitive or a plain number array is reported, a sized one is not" {
+    const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
+    var buffer: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buffer);
+    const source =
+        \\pub const Vec = @Vector(2, i32);
+        \\const Small = i5;
+        \\const Rgb = [3]f32;
+        \\const cells = 8;
+        \\const Cells = [cells]u32;
+        \\const at = @Vector(2, f32){ 3, 4 };
+        \\const on = true;
+        \\const table = [_]u8{ 1, 2 };
+    ;
+    const arena = state.allocator();
+    try std.testing.expectEqual(3, try check(gpa, arena, &out, "x/types.zig", source, &elses));
+    for ([_]u8{ '1', '2', '3' }) |line| {
+        const hit = [_]u8{ ':', line, ':', ' ', 'a' };
+        try std.testing.expect(std.mem.indexOf(u8, out.buffered(), &hit) != null);
+    }
 }
 
 test "a TitleCase file's root functions may take self of the file's type" {

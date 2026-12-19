@@ -54,7 +54,7 @@ pub fn step(scene: Scene) void {
                 scene.player.set_mode(.idle);
             }
             const jolt: i32 = if (grip.tick / 2 % 2 == 0) engine_fixed.one else -engine_fixed.one;
-            go_to(scene, at_tongs + engine_fixed.Vec{ jolt, 0 });
+            go_to(scene, at_tongs + @Vector(2, i32){ jolt, 0 });
             grip.from = scene.player.pos;
         },
         .fly => {
@@ -63,7 +63,7 @@ pub fn step(scene: Scene) void {
             go_to(scene, grip.part(grip.from, grip.from + grip.throw));
         },
     }
-    scene.player.grip = engine_fixed.from_float(grip.height());
+    scene.player.grip = grip.height();
     if (grip.tick < PlayerGrip.total) return;
     scene.grip.* = null;
     scene.player.grip = null;
@@ -82,6 +82,6 @@ pub fn step(scene: Scene) void {
 }
 
 // the held body moves as feet do: walls and solid things stop it, never let it pass them
-fn go_to(scene: Scene, to: engine_fixed.Vec) void {
+fn go_to(scene: Scene, to: @Vector(2, i32)) void {
     scene.player.move_by(to - scene.player.pos, scene.solid);
 }

@@ -375,8 +375,8 @@ n: u8 = 0,
 kind: [max]Kind = undefined,
 side: [max]Side = undefined,
 // its middle in the air in subpixels, its way `one` long
-pos: [max]engine_fixed.Vec = undefined,
-dir: [max]engine_fixed.Vec = undefined,
+pos: [max]@Vector(2, i32) = undefined,
+dir: [max]@Vector(2, i32) = undefined,
 age: [max]u16 = undefined,
 // the hp it takes from what it strikes
 damage: [max]u16 = undefined,
@@ -388,8 +388,8 @@ pub fn spawn(
     self: *Shots,
     kind: Kind,
     side: Side,
-    at: engine_fixed.Vec,
-    dir: engine_fixed.Vec,
+    at: @Vector(2, i32),
+    dir: @Vector(2, i32),
     damage: u16,
 ) void {
     if (self.n == max) self.kill(0);
@@ -465,7 +465,7 @@ pub fn kill(self: *Shots, i: usize) void {
 }
 
 /// the ground under its middle, in subpixels
-pub fn ground(self: *const Shots, i: usize) engine_fixed.Vec {
+pub fn ground(self: *const Shots, i: usize) @Vector(2, i32) {
     return self.pos[i] + engine_fixed.from_px(.{ 0, specs.getPtrConst(self.kind[i]).up });
 }
 
@@ -473,7 +473,7 @@ pub fn ground(self: *const Shots, i: usize) engine_fixed.Vec {
 /// mostly flies
 pub fn box(self: *const Shots, i: usize) [4]i32 {
     const spec = specs.getPtrConst(self.kind[i]);
-    const size: engine_fixed.Vec =
+    const size: @Vector(2, i32) =
         if (self.level(i)) .{ spec.along, spec.across } else .{ spec.across, spec.along };
     return engine_fixed.box_about(self.pos[i], size);
 }
@@ -492,7 +492,7 @@ fn level(self: *const Shots, i: usize) bool {
 }
 
 /// where the shot came from this tick: hits push away from it
-pub fn back(self: *const Shots, i: usize) engine_fixed.Vec {
+pub fn back(self: *const Shots, i: usize) @Vector(2, i32) {
     const speed = @max(engine_fixed.one, speed_at(specs.getPtrConst(self.kind[i]), self.age[i]));
     return self.pos[i] - engine_fixed.scale(self.dir[i], speed);
 }
@@ -505,7 +505,7 @@ test "shots: a steady one flies straight and runs out, the oldest makes room" {
     shots.spawn(.fire_ball, .player, .{ 10 * one, 10 * one }, .{ one, 0 }, 10);
     shots.fly();
     const speed = specs.get(.fire_ball).speeds[1];
-    try t.expectEqual(engine_fixed.Vec{ 10 * one + speed, 10 * one }, shots.pos[0]);
+    try t.expectEqual(@Vector(2, i32){ 10 * one + speed, 10 * one }, shots.pos[0]);
     for (0..specs.get(.fire_ball).speeds.len) |_| shots.fly();
     try t.expectEqual(@as(usize, 0), shots.n);
 

@@ -22,6 +22,10 @@ pub fn focus(the_player: *const Player, look: View) [2]f32 {
 /// following the player as drawn, on whole art px: the player drawn on whole art px then
 /// stands still on the screen (a fraction would wobble it by up to 1 art px)
 pub fn corner(the_player: *const Player, look: View, size: [2]f32) [2]f32 {
-    const at = overworld.camera(focus(the_player, look), size);
-    return .{ @floor(at[0]), @floor(at[1]) };
+    const at: @Vector(2, f32) = focus(the_player, look);
+    const whole: @Vector(2, i32) = @intFromFloat(@floor(at));
+    const size_px: @Vector(2, f32) = size;
+    const view: @Vector(2, i32) = @intFromFloat(size_px);
+    const cam: @Vector(2, i32) = overworld.camera(whole, view);
+    return @as(@Vector(2, f32), @floatFromInt(cam));
 }

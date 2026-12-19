@@ -40,8 +40,9 @@ design game: the user's decisions on what the game is and how it looks
   player wobbled 3 screen px), so only shake moves by a fraction; built 2026-12-18 (art-res).
   Then the sim's positions as i32 fixed point, 8 fraction bits, collision stepped per whole px
   (no tunneling), no float in stored state (the session's pick on the user's ask; FIXME at
-  entity/Mobs.zig pos). Typed as raw @Vector(2, i32) subpixels with engine fns (the user
-  2026-12-18, over a wrapper struct: plain operators; a px/subpixel mixup is 256x off and
+  entity/Mobs.zig pos). Typed as raw @Vector(2, i32) subpixels with engine fns, spelled out at
+  every use, never a name for it (the user 2026-12-18, over a wrapper struct: plain operators;
+  2026-12-19 the engine_fixed.Vec alias was "horrible", cut); a px/subpixel mixup is 256x off and
   shows in the golden diffs reviewed each step). Built for the player, the mobs, the fight
   points (hits, knocks, Boulderhead, Thunder, the cat), the shots (speeds in subpixels, box
   sizes whole px, boxes about the px the middle lies in; turns as comptime cos, sin vectors, no
@@ -50,10 +51,10 @@ design game: the user's decisions on what the game is and how it looks
   dummy, object and interactable spots and tile_index (whole px, 2026-12-19): ways and
   facings one px long, mobs slide snug like the player, a mob row's or a spec's px literal left
   unwrapped fails at comptime (check_units over fixed.zig check_length, check_speed); an int
-  literal or a comptime float vector of whole values written to a Vec compiles silently, so each
-  step greps its literal writes and calls (fp-mobs found 25). The view reads whole px (the feet
-  box), never a sim point's fraction. Moves cover their way like the classic pixel games
-  (the user 2026-12-19, "mimic other pixel games"): a fixed speed a tick from a comptime
+  literal or a comptime float vector of whole values written to a subpixel vector compiles
+  silently, so each step greps its literal writes and calls (fp-mobs found 25). The view reads
+  whole px (the feet box), never a sim point's fraction. Moves cover their way like the classic
+  pixel games (the user 2026-12-19, "mimic other pixel games"): a fixed speed a tick from a comptime
   constant (subpixels where a fraction is needed, as the Boulderhead drag's 0.75 px), the last
   step clamped at the goal, never a runtime split of the way left over the ticks left (Shears
   run past 10 px a tick, its dash 4; the Wellchain reel at its cast speed 6, its leap 5).

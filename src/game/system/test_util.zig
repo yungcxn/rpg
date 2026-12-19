@@ -134,7 +134,7 @@ pub fn by_well() @Vector(2, f32) {
     const at = std.mem.indexOfScalar(entity_interactable.Interactable, kinds, .well).?;
     const well_foot = entity_interactable.foot(.well, overworld.baked.interactable_pos[at]);
     const middle = well_foot[0] + @divFloor(well_foot[2], 2);
-    const below = engine_fixed.Vec{ middle, well_foot[1] + well_foot[3] + 4 };
+    const below = @Vector(2, i32){ middle, well_foot[1] + well_foot[3] + 4 };
     return @floatFromInt(below);
 }
 
@@ -152,8 +152,8 @@ pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Hea
 }
 
 // a wall tile `tiles` tiles from mob 0's middle along `way`
-pub fn wall_by(game: *Game, way: engine_fixed.Vec, tiles: i32) void {
-    const by = way * @as(engine_fixed.Vec, @splat(tiles * engine_shader_layout.tile_px));
+pub fn wall_by(game: *Game, way: @Vector(2, i32), tiles: i32) void {
+    const by = way * @as(@Vector(2, i32), @splat(tiles * engine_shader_layout.tile_px));
     game.solid[overworld.tile_index(engine_fixed.px(game.mobs.middle(0)) + by)] = true;
 }
 

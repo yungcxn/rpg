@@ -180,7 +180,7 @@ pub const tints_max = 8;
 
 // a palette swap: index i's counterpart in 4 bits of word i / 8 (16 bytes: std140 strides
 // arrays by 16, so the cpu lays it out alike)
-pub const Remap = extern struct {
+const Remap = extern struct {
     // plain fields: an array member would need 16 byte alignment in a uniform block
     lo: u32 = 0,
     hi: u32 = 0,

@@ -32,7 +32,7 @@ pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
-pub const misfire_share = [_]f32{ 0, 0.5, 0.75, 1 };
+pub const misfire_percent = [_]u16{ 0, 50, 75, 100 };
 /// a hamstrung mob's next wind up acts one tick in this many, so it runs this many times long
 pub const limp_stretch = 2;
 /// px a mob turns on an annoying source from, by its stacks
@@ -174,7 +174,7 @@ pub fn clear(self: *Status, carrier: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(self: *Status, carrier: Carrier, at: engine_fixed.Vec) u16 {
+pub fn drain(self: *Status, carrier: Carrier, at: @Vector(2, i32)) u16 {
     return self.poison.drain(@backingInt(carrier), self.stacks(carrier, .poison), at);
 }
 

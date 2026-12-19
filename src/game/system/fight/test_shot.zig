@@ -12,10 +12,10 @@ const overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 const one = engine_fixed.one;
-const rightward = engine_fixed.Vec{ one, 0 };
+const rightward = @Vector(2, i32){ one, 0 };
 
 // the first mob's middle
-fn two_grazers(game: *Game) engine_fixed.Vec {
+fn two_grazers(game: *Game) @Vector(2, i32) {
     _ = test_util.mob_target(game, 70);
     game.mobs.n = 2;
     game.mobs.kind[1] = game.mobs.kind[0];
@@ -93,7 +93,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         test_util.still(&game, mob);
         const dx = random.intRangeAtMost(i32, -60 * one, 60 * one);
         const dy = random.intRangeAtMost(i32, -40 * one, 40 * one);
-        game.mobs.pos[mob] = around + engine_fixed.Vec{ dx, dy };
+        game.mobs.pos[mob] = around + @Vector(2, i32){ dx, dy };
     }
 
     const kinds = std.enums.values(EntityShots.Kind);
@@ -101,7 +101,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
         if (tick % 3 == 0) {
             const way = engine_fixed.turn_of(random.float(f32) * std.math.tau);
             const dx = random.intRangeAtMost(i32, -20 * one, 20 * one);
-            const at = around + engine_fixed.Vec{ dx, -10 * one };
+            const at = around + @Vector(2, i32){ dx, -10 * one };
             const kind = kinds[random.uintLessThan(usize, kinds.len)];
             game.shots.spawn(kind, .player, at, way, 10);
         }

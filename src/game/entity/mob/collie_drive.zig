@@ -3,12 +3,12 @@ const engine_fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 
 /// the turn by `angle` radians: its cos and sin times `one` (engine/fixed.zig rotate)
-pub fn turn(angle: f32) engine_fixed.Vec {
+pub fn turn(angle: f32) @Vector(2, i32) {
     const way = @Vector(2, f32){ @cos(angle), @sin(angle) };
     return @intFromFloat(@round(way * @as(@Vector(2, f32), @splat(engine_fixed.one))));
 }
 
-pub fn side(aim: engine_fixed.Vec, drift: engine_fixed.Vec, i: usize) i32 {
+pub fn side(aim: @Vector(2, i32), drift: @Vector(2, i32), i: usize) i32 {
     const cross = @as(i64, aim[0]) * drift[1] - @as(i64, aim[1]) * drift[0];
     if (cross != 0) return if (cross > 0) 1 else -1;
     return if (i % 2 == 0) 1 else -1;

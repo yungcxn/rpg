@@ -58,7 +58,7 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
         fight_hit.deepen(scene, .big, 0);
     }
 
-    const ahead = player.dir.way() * @as(engine_fixed.Vec, @splat(bow_ahead));
+    const ahead = player.dir.way() * @as(@Vector(2, i32), @splat(bow_ahead));
     const ground = player.feet_middle() + engine_fixed.from_px(ahead);
     const up = EntityShots.specs.getPtrConst(kind).up;
     const from = ground - engine_fixed.from_px(.{ 0, up });
@@ -72,7 +72,7 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
     const count: i32 = fight_weapon_ebur.arrows(move, gain);
     const last = @max(1, count - 1);
     const far = engine_fixed.scale(way, spec.reach * engine_fixed.one * last);
-    const across = engine_fixed.Vec{ -way[1], way[0] };
+    const across = @Vector(2, i32){ -way[1], way[0] };
     const half_sweep = spec.sweep * (engine_fixed.one / 2);
     for (0..@intCast(count)) |k| {
         const share = if (count == 1) 0 else 2 * @as(i32, @intCast(k)) - last;

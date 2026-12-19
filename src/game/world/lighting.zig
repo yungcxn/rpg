@@ -12,9 +12,9 @@ const engine_daylight = @import("engine:daylight.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 
 const engine_vecmath = @import("engine:vecmath.zig");
-const night: engine_daylight.Rgb = .{ 0.22, 0.25, 0.45 };
-const day_sky: engine_daylight.Rgb = .{ 0.62, 0.64, 0.78 };
-const day_sun: engine_daylight.Rgb = .{ 0.5, 0.45, 0.35 };
+const night: [3]f32 = .{ 0.22, 0.25, 0.45 };
+const day_sky: [3]f32 = .{ 0.62, 0.64, 0.78 };
+const day_sun: [3]f32 = .{ 0.5, 0.45, 0.35 };
 
 // by day sky + sun is full light (the art as painted), sky alone is one ramp step darker, so
 // shadows read as shadows
@@ -42,11 +42,11 @@ pub fn hour_of(day_tick: u32) f32 {
     return @as(f32, @floatFromInt(day_tick % ticks_per_day)) / ticks_per_hour;
 }
 
-pub fn ambient(hour: f32) engine_daylight.Rgb {
+pub fn ambient(hour: f32) [3]f32 {
     return engine_daylight.at(&keys, hour, "sky");
 }
 
-pub fn sun(hour: f32) engine_daylight.Rgb {
+pub fn sun(hour: f32) [3]f32 {
     return engine_daylight.at(&keys, hour, "sun");
 }
 
@@ -67,7 +67,7 @@ const dark_hours: [2]f32 = dark_hours: {
     break :dark_hours .{ keys[lit_first - 1].hour, keys[lit_last + 1].hour };
 };
 
-fn is_dark(color: engine_daylight.Rgb) bool {
+fn is_dark(color: [3]f32) bool {
     return std.mem.eql(f32, &color, &engine_daylight.dark);
 }
 

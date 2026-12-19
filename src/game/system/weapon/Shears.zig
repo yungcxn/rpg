@@ -56,7 +56,7 @@ fn lead(self: *Shears, scene: Scene) void {
         else
             fight_weapon_shears.dash_speed;
         self.carry_left -= stride;
-        Lane.carry(scene, self.past, player.dir.way() * @as(engine_fixed.Vec, @splat(stride)));
+        Lane.carry(scene, self.past, player.dir.way() * @as(@Vector(2, i32), @splat(stride)));
     }
     if (player.mode_ticks != spec.windup + spec.active) return;
     const past = self.past orelse return;
@@ -79,14 +79,14 @@ fn plan(scene: Scene) Shears {
 
 /// `mob` null: the dummy; a snip's second cut a bit weaker, one in the back (before the blow
 /// turns it round) twice as deep
-pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: engine_fixed.Vec) Bite {
+pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(2, i32)) Bite {
     const first = if (context.scene.swing.second) fight_weapon_shears.second(base) else base;
     const i = mob orelse return .{ .damage = first };
     const back = behind(context.scene, i, from);
     return .{ .damage = if (back) first *| 2 else first, .back = back };
 }
 
-fn behind(scene: Scene, i: usize, from: engine_fixed.Vec) bool {
+fn behind(scene: Scene, i: usize, from: @Vector(2, i32)) bool {
     const off = scene.mobs.middle(i) - from;
     const away = engine_fixed.unit_or(off, .{ 0, 0 });
     return EntityMobFatigue.face_of(away, scene.mobs.face[i]) == .back;

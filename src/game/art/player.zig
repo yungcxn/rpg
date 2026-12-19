@@ -200,12 +200,11 @@ fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, Engine
 // strip per level in 32 px cells on the body's ground point, nudged per body frame by the
 // export's cat mark (the aim frames are the cat's own, no nudge)
 pub const kitty = struct {
-    const Nudge = [2]i8;
     pub const CatFrame = enum(u8) { aim, fire, kick, leap, rake };
     // a cat cell is square, its middle drawn over the body's
     pub const cell_tiles = 2;
     pub const cell_px = cell_tiles * engine_shader_layout.tile_px;
-    pub const Held = struct { cat: CatFrame, nudge: Nudge, flash: bool = false };
+    pub const Held = struct { cat: CatFrame, nudge: [2]i8, flash: bool = false };
 
     pub const idle_body = narrow(0, 2);
     pub const move_body = narrow(8, 6);
@@ -215,19 +214,19 @@ pub const kitty = struct {
     pub const cats = [3]EngineSheetStrip.Strips{ cat_row(0), cat_row(40), cat_row(80) };
 
     const aim_cats = [5]?CatFrame{ .aim, .fire, .kick, null, .aim };
-    const idle_nudge = [2]Nudge{ .{ 0, 0 }, .{ 0, 1 } };
+    const idle_nudge = [2][2]i8{ .{ 0, 0 }, .{ 0, 1 } };
     const move_nudge = strides(.{ 0, 0 }, .{ 0, 1 }, .{ 0, 0 });
     // the roll: the cat springs off the crouch, leaps over the tumbling body and drops back into
     // the arms as it stands; the flinch: the startled cat clings on, head thrown back
     const roll_cats = [9]CatFrame{ .aim, .leap, .leap, .leap, .leap, .leap, .leap, .leap, .aim };
-    const roll_nudge = [9]Nudge{
+    const roll_nudge = [9][2]i8{
         .{ 0, 3 },   .{ 0, -4 }, .{ 0, -8 }, .{ 0, -11 }, .{ 0, -12 },
         .{ 0, -11 }, .{ 0, -8 }, .{ 0, -4 }, .{ 0, 0 },
     };
-    const hurt_nudge: Nudge = .{ 0, 1 };
+    const hurt_nudge: [2]i8 = .{ 0, 1 };
     // per level the px of a cat's firing cell its muzzle flash leaves from: one past the mouth
     // (the cells' mouths, the left ones drawn on their own); from the back over the player's head
-    pub const flash_at = [3]std.enums.EnumArray(EngineSheetStrip.Dir, Nudge){
+    pub const flash_at = [3]std.enums.EnumArray(EngineSheetStrip.Dir, [2]i8){
         flashes(.{ 14, 25 }, .{ 18, 9 }, .{ 28, 22 }, .{ 3, 21 }),
         flashes(.{ 13, 26 }, .{ 18, 9 }, .{ 26, 22 }, .{ 5, 21 }),
         flashes(.{ 13, 24 }, .{ 18, 9 }, .{ 25, 22 }, .{ 6, 21 }),
@@ -236,15 +235,15 @@ pub const kitty = struct {
     pub const kick_mouth = flashes(.{ 0, -3 }, .{ 0, -2 }, .{ -1, -2 }, .{ 1, -2 });
 
     fn flashes(
-        down: Nudge,
-        up: Nudge,
-        right: Nudge,
-        left: Nudge,
-    ) std.enums.EnumArray(EngineSheetStrip.Dir, Nudge) {
+        down: [2]i8,
+        up: [2]i8,
+        right: [2]i8,
+        left: [2]i8,
+    ) std.enums.EnumArray(EngineSheetStrip.Dir, [2]i8) {
         return .init(.{ .down = down, .up = up, .right = right, .left = left });
     }
 
-    const run_nudge = std.enums.EnumArray(EngineSheetStrip.Dir, [6]Nudge).init(.{
+    const run_nudge = std.enums.EnumArray(EngineSheetStrip.Dir, [6][2]i8).init(.{
         .down = strides(.{ 0, 2 }, .{ 0, 1 }, .{ 0, -1 }),
         .up = strides(.{ 0, 1 }, .{ 0, 1 }, .{ 0, -1 }),
         .right = strides(.{ 1, 2 }, .{ 1, 1 }, .{ 0, -1 }),
@@ -304,8 +303,8 @@ pub const kitty = struct {
     }
 
     // both feet's strides of a six frame step strip
-    fn strides(plant: Nudge, pass: Nudge, rise: Nudge) [6]Nudge {
-        const stride = [3]Nudge{ plant, pass, rise };
+    fn strides(plant: [2]i8, pass: [2]i8, rise: [2]i8) [6][2]i8 {
+        const stride = [3][2]i8{ plant, pass, rise };
         return stride ++ stride;
     }
 

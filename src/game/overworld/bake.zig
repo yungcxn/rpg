@@ -39,7 +39,7 @@ pub fn finish(
     spawn: [2]i32,
     princess: [2]i32,
 ) !baked.Overworld {
-    const tile_px: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
+    const tile_px: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
     field.decorate(builder);
     var out: baked.Overworld = .{
         .cells = undefined,
@@ -48,7 +48,7 @@ pub fn finish(
         .props = undefined,
         .stamps = undefined,
         .houses = undefined,
-        .spawn = engine_fixed.from_px(@as(engine_fixed.Vec, spawn) * tile_px),
+        .spawn = engine_fixed.from_px(@as(@Vector(2, i32), spawn) * tile_px),
         .princess = .{
             engine_tile_grid.tile_pos(princess[0]),
             engine_tile_grid.tile_pos(princess[1]),

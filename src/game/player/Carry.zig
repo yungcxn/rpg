@@ -1,19 +1,18 @@
 //! the player's carrying: the held and the thrown object, lift and throw poses, apples lying about
 const item = @import("../item.zig");
-const engine_fixed = @import("engine:fixed.zig");
 
 /// in subpixels (engine/fixed.zig), z the height over the ground
 pub const Shot = struct {
     obj: u16,
-    pos: engine_fixed.Vec,
-    vel: engine_fixed.Vec,
+    pos: @Vector(2, i32),
+    vel: @Vector(2, i32),
     z: i32,
     vz: i32,
 };
 
 /// pos: the top left in subpixels
 pub const Drop = struct {
-    pos: engine_fixed.Vec = .{ 0, 0 },
+    pos: @Vector(2, i32) = .{ 0, 0 },
     item: item.Id = .apple,
     alive: bool = false,
 

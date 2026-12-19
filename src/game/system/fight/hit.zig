@@ -9,7 +9,7 @@ pub const Target = union(enum) {
     mob: u8,
     object: u16,
 
-    pub fn middle(self: Target, mobs: *const EntityMobs) engine_fixed.Vec {
+    pub fn middle(self: Target, mobs: *const EntityMobs) @Vector(2, i32) {
         return switch (self) {
             .mob => |i| mobs.middle(i),
             .dummy => engine_fixed.middle(EntityDummy.body(overworld.baked.dummy)),
@@ -118,7 +118,7 @@ pub fn hit_mob(
     weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
     sound: recipe.Id,
 ) u16 {
     return hit_mob_plain(scene, i, .push, weight, damage, poise, from, sound);
@@ -131,7 +131,7 @@ pub fn hit_mob_plain(
     weight: fight_combat.Weight,
     damage: u16,
     poise: u8,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
     sound: recipe.Id,
 ) u16 {
     const middle = scene.mobs.middle(i);
@@ -179,7 +179,7 @@ pub fn hit_mob_plain(
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
 /// felled it falls as a player's blow would fell it
-pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: engine_fixed.Vec, sparks: usize) void {
+pub fn mob_blow(scene: Scene, j: usize, harm: u16, from: @Vector(2, i32), sparks: usize) void {
     const mobs = scene.mobs;
     if (!mobs.alive(j)) return;
     const at = mobs.middle(j);
@@ -226,9 +226,9 @@ pub fn wreck(scene: Scene, i: usize) void {
 fn plate_off(
     scene: Scene,
     news: EntityMobFatigue.Mark,
-    middle: engine_fixed.Vec,
+    middle: @Vector(2, i32),
     foot: i32,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
 ) void {
     switch (news) {
         .cracked, .crazed => {
@@ -298,7 +298,7 @@ test "exhaustive: guard break: only a class's heavies into a tuck or brace break
 /// the dummy, the mobs, the objects; returns the mobs still standing after it, as bits
 pub fn burst_at(
     scene: Scene,
-    at: engine_fixed.Vec,
+    at: @Vector(2, i32),
     radius: i32,
     damage: u16,
     poise: u8,
@@ -316,7 +316,7 @@ pub fn burst_at(
         if (scene.mobs.alive(i)) standing.set(i);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
-        const middle = engine_fixed.from_px(spot + engine_fixed.Vec{ half_tile, 10 });
+        const middle = engine_fixed.from_px(spot + @Vector(2, i32){ half_tile, 10 });
         if (scene.progress.gone.isSet(i) or !engine_fixed.within(middle, at, radius)) continue;
         _ = hit_object(scene, i);
     }
@@ -352,7 +352,7 @@ pub fn hit_object(scene: Scene, i: usize) bool {
             const shards = corner + engine_fixed.from_px(.{ half_tile, 10 });
             fx_particle.burst_off(scene.parts, .shard, shards, foot, 6, 1);
             const ground: @Vector(2, f32) =
-                @floatFromInt(spot + engine_fixed.Vec{ half_tile, engine_shader_layout.tile_px });
+                @floatFromInt(spot + @Vector(2, i32){ half_tile, engine_shader_layout.tile_px });
             scene.parts.burst(.dust, ground, 1, 3, 0.4, 0.2);
             scene.sounds.insert(.shatter);
         },
@@ -368,8 +368,8 @@ pub fn hit_object(scene: Scene, i: usize) bool {
 }
 
 /// the box of an object at the baked whole px `spot`
-pub fn object_box(spot: engine_fixed.Vec) [4]i32 {
-    const inset: engine_fixed.Vec = @splat(object_inset);
+pub fn object_box(spot: @Vector(2, i32)) [4]i32 {
+    const inset: @Vector(2, i32) = @splat(object_inset);
     const corner = spot + inset;
     return .{ corner[0], corner[1], object_size, object_size };
 }

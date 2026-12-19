@@ -28,14 +28,13 @@ pub const Clip = struct {
 };
 
 // last two decoded samples, newest first; zero at the start of a sound
-const History = [2]i32;
 
-fn predict(filter: u2, history: History) i32 {
+fn predict(filter: u2, history: [2]i32) i32 {
     const weights = filters[filter];
     return (history[0] * weights[0] - history[1] * weights[1]) >> 6;
 }
 
-fn step(filter: u2, shift: u4, nibble: i4, history: *History) i16 {
+fn step(filter: u2, shift: u4, nibble: i4, history: *[2]i32) i16 {
     const delta = (@as(i32, nibble) << shift) >> 1;
     const predicted = predict(filter, history.*);
     const sample: i16 = @intCast(std.math.clamp(predicted + delta, -32768, 32767));
@@ -47,7 +46,7 @@ fn step(filter: u2, shift: u4, nibble: i4, history: *History) i16 {
 
 fn decode_block(
     bytes: *const [block_bytes]u8,
-    history: *History,
+    history: *[2]i32,
     out: *[block_samples]i16,
 ) void {
     const filter: u2 = @truncate(bytes[0]);
@@ -69,7 +68,7 @@ fn nibble_for(want: i32, shift: u4) i4 {
 }
 
 // the shift whose nibble range just holds the block's largest open loop residual
-fn fitting_shift(filter: u2, in: *const [block_samples]i16, history: History) u4 {
+fn fitting_shift(filter: u2, in: *const [block_samples]i16, history: [2]i32) u4 {
     var past = history;
     var most: i32 = 0;
     for (in) |sample| {
@@ -86,7 +85,7 @@ fn fitting_shift(filter: u2, in: *const [block_samples]i16, history: History) u4
 // one block, the pick of filter and shift with the least squared error (closed loop); per
 // filter only the shifts next to the fitting one (all 14: a 1.8 s bake, these 0.5 s, the same
 // snr, 2026-12-06)
-fn encode_block(in: *const [block_samples]i16, history: *History, out: *[block_bytes]u8) void {
+fn encode_block(in: *const [block_samples]i16, history: *[2]i32, out: *[block_bytes]u8) void {
     var best_error: u64 = std.math.maxInt(u64);
     var best: [block_bytes]u8 = undefined;
     var best_history = history.*;
@@ -126,7 +125,7 @@ fn encode_block(in: *const [block_samples]i16, history: *History, out: *[block_b
 // one sound, its history starting at zero; the last block padded with silence
 pub fn encode(pcm: []const i16, out: []u8) void {
     std.debug.assert(out.len == bytes_of(pcm.len));
-    var history: History = .{ 0, 0 };
+    var history: [2]i32 = .{ 0, 0 };
     for (0..blocks_of(pcm.len)) |block_index| {
         var block: [block_samples]i16 = @splat(0);
         const from = block_index * block_samples;
@@ -143,7 +142,7 @@ pub const Stream = struct {
     // block index of `window[0]`
     base: u32 = 0,
     window: [2 * block_samples]i16 = @splat(0),
-    history: History = .{ 0, 0 },
+    history: [2]i32 = .{ 0, 0 },
 
     pub fn init(clip: Clip) Stream {
         var stream: Stream = .{ .len = clip.len };
@@ -175,7 +174,7 @@ pub const Stream = struct {
 };
 
 pub fn decode_all(data: []const u8, out: []i16) void {
-    var history: History = .{ 0, 0 };
+    var history: [2]i32 = .{ 0, 0 };
     var block: [block_samples]i16 = undefined;
     for (0..blocks_of(out.len)) |block_index| {
         decode_block(data[block_index * block_bytes ..][0..block_bytes], &history, &block);
@@ -185,10 +184,10 @@ pub fn decode_all(data: []const u8, out: []i16) void {
 }
 
 test "the history keeps the sample before the last" {
-    var history: History = .{ 0, 0 };
+    var history: [2]i32 = .{ 0, 0 };
     _ = step(0, 12, 1, &history);
     _ = step(0, 12, 2, &history);
-    try std.testing.expectEqual(History{ 4096, 2048 }, history);
+    try std.testing.expectEqual([2]i32{ 4096, 2048 }, history);
 }
 
 test "silence stays exact, a 9/32 size" {
@@ -229,7 +228,7 @@ test "a sine and a full scale pulse come back close, the stream reads what decod
 test "every nibble, shift and filter stays inside i16 from any history" {
     for ([_]i32{ -32768, -1, 0, 1, 32767 }) |a| for ([_]i32{ -32768, 0, 32767 }) |b| {
         for (0..4) |f| for (0..max_shift + 1) |sh| for (0..16) |n| {
-            var h: History = .{ a, b };
+            var h: [2]i32 = .{ a, b };
             const nib: i4 = @bitCast(@as(u4, @intCast(n)));
             _ = step(@intCast(f), @intCast(sh), nib, &h);
         };

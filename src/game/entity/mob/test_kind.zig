@@ -140,14 +140,14 @@ test "a kind_row row is the grazer with its deltas, senses field by field" {
 }
 
 const crab = kind.table.get(.crab);
-const crab_side = engine_fixed.Vec{ engine_fixed.sub(20), 0 };
+const crab_side = @Vector(2, i32){ engine_fixed.sub(20), 0 };
 const crab_front = crab_middle() + crab_side;
 const crab_back = crab_middle() - crab_side;
 
-fn crab_middle() engine_fixed.Vec {
+fn crab_middle() @Vector(2, i32) {
     const corner = engine_fixed.from_px(.{ 200 + crab.body[0], 200 + crab.body[1] });
     const size = engine_fixed.from_px(.{ crab.body[2], crab.body[3] });
-    return corner + size / engine_fixed.Vec{ 2, 2 };
+    return corner + size / @Vector(2, i32){ 2, 2 };
 }
 
 fn lone_crab() Mobs {
@@ -156,7 +156,7 @@ fn lone_crab() Mobs {
     return mobs;
 }
 
-fn ticks_in(mobs: *Mobs, state: mob.State, at: engine_fixed.Vec) u32 {
+fn ticks_in(mobs: *Mobs, state: mob.State, at: @Vector(2, i32)) u32 {
     var ticks: u32 = 0;
     while (mobs.state[0] == state and ticks < 1000) : (ticks += 1) {
         _ = mobs.update(0, at, ticks, &open_field, &open_field);
@@ -180,13 +180,13 @@ test "every kind's attacks keep their row's wind up, lock, blow, gap, second blo
                 mobs.state[0] = .windup;
                 mobs.timer[0] = attack.windup;
                 const mid = mobs.middle(0);
-                const ahead = mid + engine_fixed.Vec{ engine_fixed.sub(30), 0 };
+                const ahead = mid + @Vector(2, i32){ engine_fixed.sub(30), 0 };
                 var ticks: u32 = 0;
                 while (ticks < attack.lock) : (ticks += 1) {
                     _ = mobs.update(0, ahead, ticks, &open_field, &open_field);
                 }
                 const aim = mobs.aim[0];
-                const below = mid + engine_fixed.Vec{ 0, engine_fixed.sub(30) };
+                const below = mid + @Vector(2, i32){ 0, engine_fixed.sub(30) };
                 while (mobs.state[0] == .windup and ticks < 1000) : (ticks += 1) {
                     try t.expectEqual(aim, mobs.aim[0]);
                     _ = mobs.update(0, below, ticks, &open_field, &open_field);
@@ -236,7 +236,7 @@ test "a crab's chain: the second hit tucks it, front lights clink off, a heavy g
     try t.expect(mobs.state[0] == .guard);
     try t.expect(mobs.timer[0] == crab.guard.?.ticks);
     try t.expect(mobs.poise[0] == 3);
-    try t.expectEqual(engine_fixed.Vec{ -engine_fixed.one, 0 }, mobs.face[0]);
+    try t.expectEqual(@Vector(2, i32){ -engine_fixed.one, 0 }, mobs.face[0]);
     const hp = mobs.hp[0];
     try t.expectEqual(mob.Hit.clink, mobs.hit(0, crab_back, 10, 1));
     try t.expectEqual(mob.Hit.clink, mobs.hit(0, crab_back, 30, 3));
@@ -304,7 +304,7 @@ test "a crab goes down with its death's ticks to play; back at home it is whole"
 
 const collie = kind.table.get(.collie);
 
-fn lone_collie(px_away: i32) struct { Mobs, engine_fixed.Vec } {
+fn lone_collie(px_away: i32) struct { Mobs, @Vector(2, i32) } {
     var mobs = Mobs.init(&.{.{ 200, 200 }}, &.{.collie});
     mobs.state[0] = .chase;
     return .{ mobs, mobs.middle(0) + engine_fixed.from_px(.{ px_away, 0 }) };
@@ -350,7 +350,7 @@ test "grazers near a collie's home join its herd and wander around it" {
     for (0..mobs.n) |i| try t.expectEqual(mob.State.patrol, mobs.state[i]);
 }
 
-fn herd_fight(mobs: *Mobs, player: engine_fixed.Vec, ticks: u32) ![2]u32 {
+fn herd_fight(mobs: *Mobs, player: @Vector(2, i32), ticks: u32) ![2]u32 {
     const t = std.testing;
     var calls: u32 = 0;
     var strikes: u32 = 0;
@@ -402,7 +402,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     const t = std.testing;
     var mobs = with_herd();
     const mid = mobs.middle(1);
-    const beside_one = mid + engine_fixed.Vec{ engine_fixed.sub(20), 0 };
+    const beside_one = mid + @Vector(2, i32){ engine_fixed.sub(20), 0 };
     try t.expectEqual(mob.Hit.chip, mobs.hit(1, beside_one, 10, 1));
     try t.expectEqual(mob.State.alert, mobs.state[0]);
     try t.expectEqual(@as(u8, Herd.call_ticks + 1), mobs.herd.call_of(1));
@@ -419,7 +419,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     const after = engine_fixed.distance(mobs.middle(2), mobs.middle(0));
     try t.expect(after > before + engine_fixed.sub(100));
     for (1..4) |j| try t.expectEqual(@as(u8, 0), mobs.herd.scatter_of(j));
-    const near = mobs.middle(2) + engine_fixed.Vec{ engine_fixed.sub(40), 0 };
+    const near = mobs.middle(2) + @Vector(2, i32){ engine_fixed.sub(40), 0 };
     _ = mobs.update(2, near, Herd.scatter_ticks, &open_field, &open_field);
     try t.expectEqual(mob.State.alert, mobs.state[2]);
 }
@@ -445,7 +445,7 @@ test "a sleeping collie stays home and whole while a member in the band wanders"
     }
     try t.expect(moved);
     const mid = mobs.middle(1);
-    const beside_it = mid + engine_fixed.Vec{ engine_fixed.sub(20), 0 };
+    const beside_it = mid + @Vector(2, i32){ engine_fixed.sub(20), 0 };
     if (!mobs.asleep(1)) try t.expectEqual(mob.Hit.chip, mobs.hit(1, beside_it, 10, 1));
     _ = mobs.update(0, player, 120, &open_field, &open_field);
     try t.expectEqual(mob.State.patrol, mobs.state[0]);
@@ -473,7 +473,7 @@ test "a banger braces, hisses, bangs, vents and turns a quarter clockwise, on it
     var mobs = lone_banger();
     try t.expect(mobs.state[0] == .brace and mobs.timer[0] >= bang_of.wait);
     try t.expect(mobs.timer[0] <= bang_of.wait + bang_of.jitter);
-    try t.expectEqual(engine_fixed.Vec{ 0, engine_fixed.one }, mobs.face[0]);
+    try t.expectEqual(@Vector(2, i32){ 0, engine_fixed.one }, mobs.face[0]);
     const wait = mobs.timer[0];
     try t.expectEqual(@as(u32, wait), ticks_in(&mobs, .brace, banger_away));
     try t.expectEqual(@as(u32, bang_of.hiss), ticks_in(&mobs, .hiss, banger_away));
@@ -483,9 +483,9 @@ test "a banger braces, hisses, bangs, vents and turns a quarter clockwise, on it
     try t.expect(mobs.state[0] == .brace);
     try t.expect(mobs.blasters.cone(0)[0] == -engine_fixed.one);
     try t.expect(mobs.face[0][0] == -engine_fixed.one);
-    const ways = [_]engine_fixed.Vec{ .{ 0, -1 }, .{ 1, 0 }, .{ 0, 1 } };
+    const ways = [_]@Vector(2, i32){ .{ 0, -1 }, .{ 1, 0 }, .{ 0, 1 } };
     for (ways) |way| {
-        const next = way * engine_fixed.Vec{ engine_fixed.one, engine_fixed.one };
+        const next = way * @Vector(2, i32){ engine_fixed.one, engine_fixed.one };
         while (mobs.state[0] != .turn) _ = mobs.update(0, banger_away, 0, &open_field, &open_field);
         _ = ticks_in(&mobs, .turn, banger_away);
         try t.expect(mobs.blasters.cone(0)[0] == next[0] and mobs.blasters.cone(0)[1] == next[1]);
@@ -599,7 +599,7 @@ fn lone_tripod() Mobs {
     return Mobs.init(&.{.{ 200, 200 }}, &.{.tripod});
 }
 
-fn beside(mobs: *const Mobs, px_away: i32) engine_fixed.Vec {
+fn beside(mobs: *const Mobs, px_away: i32) @Vector(2, i32) {
     return mobs.feet(0) + engine_fixed.from_px(.{ px_away, 0 });
 }
 

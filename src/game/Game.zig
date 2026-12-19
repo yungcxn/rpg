@@ -707,7 +707,7 @@ pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
 }
 
 // the px a row past the one just under the feet box, at its middle
-fn below_feet(player: *const Player) engine_fixed.Vec {
+fn below_feet(player: *const Player) @Vector(2, i32) {
     const feet = player.feet();
     return .{ feet[0] + @divFloor(feet[2], 2), feet[1] + feet[3] + 1 };
 }
@@ -723,13 +723,13 @@ fn ledge_hop(self: *Game) void {
 }
 
 /// a mob's hit from outside the tick (dev, tests): a death respawns at once
-pub fn mob_hit(self: *Game, hp: u16, from: engine_fixed.Vec) void {
+pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, i32)) void {
     system_fight_hurt.by_mob(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }
 
 /// a hurt from outside the tick (dev, tests): a death respawns at once
-pub fn hurt(self: *Game, hp: u16, from: engine_fixed.Vec) void {
+pub fn hurt(self: *Game, hp: u16, from: @Vector(2, i32)) void {
     system_fight_hurt.take(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }
@@ -770,8 +770,8 @@ pub fn set_hour(self: *Game, hours: f32) void {
 }
 
 pub fn teleport(self: *Game, tile_x: i32, tile_y: i32) void {
-    const tile: engine_fixed.Vec = .{ tile_x, tile_y };
-    const tile_px: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
+    const tile: @Vector(2, i32) = .{ tile_x, tile_y };
+    const tile_px: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
     self.player.place(engine_fixed.from_px(tile * tile_px));
 }
 

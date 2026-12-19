@@ -6,12 +6,12 @@ const Dummy = @This();
 
 const wobble_ticks = 18;
 // whole px from where it stands: where blows land, the ground its straw falls to
-const hit_at = engine_fixed.Vec{ 8, 14 };
+const hit_at = @Vector(2, i32){ 8, 14 };
 const foot_dy = 2 * engine_shader_layout.tile_px - 1;
 /// its solid foot tile's offset in whole px from where it stands (the head tile over it is free)
-pub const foot_tile = engine_fixed.Vec{ 0, engine_shader_layout.tile_px };
-const inset = engine_fixed.Vec{ 3, 4 };
-const size = engine_fixed.Vec{ 10, 26 };
+pub const foot_tile = @Vector(2, i32){ 0, engine_shader_layout.tile_px };
+const inset = @Vector(2, i32){ 3, 4 };
+const size = @Vector(2, i32){ 10, 26 };
 // px over its body's bottom edge the middle of its foot sits
 const foot_up = 4;
 
@@ -20,23 +20,23 @@ side: i8 = 1,
 hits: u32 = 0,
 
 /// its body in whole px standing at `at`, the baked whole px it stands on
-pub fn body(at: engine_fixed.Vec) [4]i32 {
+pub fn body(at: @Vector(2, i32)) [4]i32 {
     const corner = at + inset;
     return .{ corner[0], corner[1], size[0], size[1] };
 }
 
 /// where a blow lands on it standing at `at`, in subpixels
-pub fn hit_point(at: engine_fixed.Vec) engine_fixed.Vec {
+pub fn hit_point(at: @Vector(2, i32)) @Vector(2, i32) {
     return engine_fixed.from_px(at + hit_at);
 }
 
 /// the ground its straw falls to standing at `at`, in subpixels
-pub fn ground(at: engine_fixed.Vec) i32 {
+pub fn ground(at: @Vector(2, i32)) i32 {
     return (at[1] + foot_dy) * engine_fixed.one;
 }
 
 /// the middle of its foot standing at `at`, in subpixels: where blasts, rings and bolts find it
-pub fn feet(at: engine_fixed.Vec) engine_fixed.Vec {
+pub fn feet(at: @Vector(2, i32)) @Vector(2, i32) {
     const box = body(at);
     return .{ engine_fixed.middle(box)[0], (box[1] + box[3] - foot_up) * engine_fixed.one };
 }

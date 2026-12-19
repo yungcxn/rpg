@@ -91,7 +91,7 @@ pub fn cut(scene: Scene, box: [4]i32) void {
     while (y < box[1] + box[3]) : (y += tile) {
         var x = @divFloor(box[0], tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
-            const middle = engine_fixed.Vec{ x + tile / 2, y + tile / 2 };
+            const middle = @Vector(2, i32){ x + tile / 2, y + tile / 2 };
             const mid: @Vector(2, f32) = @floatFromInt(middle);
             const t = WorldClouds.tile_at(mid) orelse continue;
             if (overworld.baked.tall[t] == .none) continue;

@@ -113,7 +113,7 @@ pub fn shown(self: Fatigue) ?Face {
 
 /// the face a blow lands on, from the way it travels (`away`, attacker to mob) and the
 /// mob's facing; screen y points down, so a mob facing east has its left to the north
-pub fn face_of(away: engine_fixed.Vec, facing: engine_fixed.Vec) Face {
+pub fn face_of(away: @Vector(2, i32), facing: @Vector(2, i32)) Face {
     const along = engine_fixed.dot(away, facing);
     const across = @as(i64, facing[0]) * away[1] - @as(i64, facing[1]) * away[0];
     if (@abs(along) >= @abs(across)) return if (along > 0) .back else .front;

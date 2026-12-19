@@ -17,8 +17,7 @@ pub const cells_n = grid.w * grid.h;
 pub const Kind = enum(u3) { smoke, dust, mist, chaff, scent, musk };
 pub const kinds = std.enums.values(Kind).len;
 // a tile holds every kind's density in a nibble of one u32; the free slots stay 0
-const slots = 8;
-pub const Lanes = @Vector(slots, u16);
+pub const slots = 8;
 const nibble_shift: @Vector(slots, u5) = .{ 0, 4, 8, 12, 16, 20, 24, 28 };
 pub const most = 15;
 pub const Cells = [cells_n]u32;
@@ -27,8 +26,8 @@ pub const Bodies = std.StaticBitSet(cells_n);
 // the clouds move once a wind step (engine_shader_wind.wind_ticks), the wind's own beat
 // what a kind loses a step, in 256ths (half lives about 6 s smoke, 3 s dust, 4 s mist, 3.5 s
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
-const thin_256: Lanes = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
-const spread_256: Lanes = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
+const thin_256: @Vector(slots, u16) = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
+const spread_256: @Vector(slots, u16) = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
 // a cloud holds still under this much wind (px a tick, engine_particle.wind_speed_at): the calm
 // day's breeze barely stirs it, a gust or a windy spell carries it
 const hold_px = 0.1;
@@ -58,12 +57,12 @@ pub const Air = packed struct(u8) {
     }
 };
 
-pub fn unpack(cell: u32) Lanes {
+pub fn unpack(cell: u32) @Vector(slots, u16) {
     const all: @Vector(slots, u32) = @splat(cell);
     return @intCast(all >> nibble_shift & @as(@Vector(slots, u32), @splat(most)));
 }
 
-pub fn pack(lanes: Lanes) u32 {
+pub fn pack(lanes: @Vector(slots, u16)) u32 {
     const wide: @Vector(slots, u32) = lanes;
     return @reduce(.Or, wide << nibble_shift);
 }
@@ -107,8 +106,8 @@ pub fn holding(self: *const Clouds, shown: u32, window: [2][2]i32) ?[2][2]i32 {
     return held;
 }
 
-fn add_lanes(a: Lanes, b: Lanes) Lanes {
-    return @min(a + b, @as(Lanes, @splat(most)));
+fn add_lanes(a: @Vector(slots, u16), b: @Vector(slots, u16)) @Vector(slots, u16) {
+    return @min(a + b, @as(@Vector(slots, u16), @splat(most)));
 }
 
 pub fn index_of(tx: usize, ty: usize) usize {
@@ -221,9 +220,15 @@ pub fn air(self: *const Clouds, spot: [2]f32) Air {
 // one tile's split in a step: what thins away, what the wind carries west, what spreads to
 // the four sides, what stays. every share rounds by a draw from `r`, so on average a share is
 // exact and small densities still move
-pub const Split = struct { stay: Lanes, west: Lanes, east: Lanes, north: Lanes, south: Lanes };
+pub const Split = struct {
+    stay: @Vector(slots, u16),
+    west: @Vector(slots, u16),
+    east: @Vector(slots, u16),
+    north: @Vector(slots, u16),
+    south: @Vector(slots, u16),
+};
 
-pub fn split(lanes: Lanes, carry_256: u16, bits: u32) Split {
+pub fn split(lanes: @Vector(slots, u16), carry_256: u16, bits: u32) Split {
     const kept = lanes - share(lanes, thin_256, bits);
     const carried = share(kept, @splat(carry_256), bits >> 8);
     const left = kept - carried;
@@ -242,13 +247,13 @@ pub fn split(lanes: Lanes, carry_256: u16, bits: u32) Split {
 }
 
 // `x` times `k` / 256, rounded up when the draw's low byte says so
-pub fn share(x: Lanes, k: Lanes, bits: u32) Lanes {
-    const draw: Lanes = @splat(@intCast(bits & 255));
+pub fn share(x: @Vector(slots, u16), k: @Vector(slots, u16), bits: u32) @Vector(slots, u16) {
+    const draw: @Vector(slots, u16) = @splat(@intCast(bits & 255));
     return (x * k + draw) >> @splat(8);
 }
 
-pub fn half(x: Lanes, bits: u32) Lanes {
-    const odd: Lanes = @splat(@intCast(bits & 1));
+pub fn half(x: @Vector(slots, u16), bits: u32) @Vector(slots, u16) {
+    const odd: @Vector(slots, u16) = @splat(@intCast(bits & 1));
     return (x + odd) >> @splat(1);
 }
 
@@ -327,7 +332,7 @@ fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
     put(next, tile, stay);
 }
 
-fn put(next: *Cells, tile: usize, more: Lanes) void {
+fn put(next: *Cells, tile: usize, more: @Vector(slots, u16)) void {
     next[tile] = pack(add_lanes(unpack(next[tile]), more));
 }
 

@@ -19,13 +19,13 @@ pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
 }
 
 /// the whole px a hand reaches ahead of the feet
-pub fn reach_px(player: *const Player) engine_fixed.Vec {
-    const reach = player.dir.way() * @as(engine_fixed.Vec, @splat(talk_reach_px));
+pub fn reach_px(player: *const Player) @Vector(2, i32) {
+    const reach = player.dir.way() * @as(@Vector(2, i32), @splat(talk_reach_px));
     return engine_fixed.px(player.feet_middle() + engine_fixed.from_px(reach));
 }
 
 /// the whole px `at` inside the tile whose corner is the whole px `corner`
-pub fn on_tile(at: engine_fixed.Vec, corner: [2]i32) bool {
+pub fn on_tile(at: @Vector(2, i32), corner: [2]i32) bool {
     const tile = engine_shader_layout.tile_px;
     return engine_fixed.overlaps(.{ corner[0], corner[1], tile, tile }, .{ at[0], at[1], 1, 1 });
 }

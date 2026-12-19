@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const shader_layout = @import("engine:shader/layout.zig");
-const fixed = @import("engine:fixed.zig");
+const Bresenham = @import("engine:Bresenham.zig");
 
 // a tile in half px
 const span_half = 2 * shader_layout.tile_px;
@@ -15,19 +15,17 @@ pub fn Sight(comptime G: type) type {
         pub const nodes = search_nodes;
         pub const Pick = Found;
         pub const Scores = Rated;
-        pub const enters = segment_enters;
 
-        // where the segment from `a` to `b` (world px) first touches a tile of `cover`, as a
-        // share of its length (0: it starts in one); null: it sees through. outside the map blocks
-        // the ray walks the tiles it touches in integers (amanatides and woo): points in half px
-        // are odd, so none lies on a tile border and the walk is exact and symmetric; a ray
-        // through a tile corner is blocked by either side tile (no sight between two trunks)
-        pub fn cast(cover: *const Grid, a: [2]f32, b: [2]f32) ?f32 {
+        // whether the segment from `a` to `b` (whole px) touches no tile of `cover`; outside the
+        // map blocks. the ray walks the tiles it touches in integers (amanatides and woo): points
+        // in half px are odd, so none lies on a tile border and the walk is exact and symmetric;
+        // a ray through a tile corner is blocked by either side tile (no sight between two trunks)
+        pub fn clear(cover: *const Grid, a: [2]i32, b: [2]i32) bool {
             const from = half(a);
             const to = half(b);
             var tile = tile_of(from);
             const end = tile_of(to);
-            if (G.is_solid_in(cover, tile[0], tile[1])) return 0;
+            if (G.is_solid_in(cover, tile[0], tile[1])) return false;
 
             const delta = [2]i64{ to[0] - from[0], to[1] - from[1] };
             const length = [2]i64{ @intCast(@abs(delta[0])), @intCast(@abs(delta[1])) };
@@ -57,9 +55,6 @@ pub fn Sight(comptime G: type) type {
                     if (length[1] == 0) break :order .lt;
                     break :order std.math.order(next[0] * length[1], next[1] * length[0]);
                 };
-                // the border crossed, made a share only where the ray stops
-                const axis: usize = if (order == .gt) 1 else 0;
-                const crossed = next[axis];
                 switch (order) {
                     .lt => tile[0] += sign[0],
                     .gt => tile[1] += sign[1],
@@ -67,19 +62,34 @@ pub fn Sight(comptime G: type) type {
                         // an exact corner: both tiles beside it touch the ray
                         const side_blocks = G.is_solid_in(cover, tile[0] + sign[0], tile[1]) or
                             G.is_solid_in(cover, tile[0], tile[1] + sign[1]);
-                        if (side_blocks) return share(crossed, length[axis]);
+                        if (side_blocks) return false;
                         tile = .{ tile[0] + sign[0], tile[1] + sign[1] };
                     },
                 }
                 if (order != .gt) next[0] += span_half;
                 if (order != .lt) next[1] += span_half;
-                if (G.is_solid_in(cover, tile[0], tile[1])) return share(crossed, length[axis]);
+                if (G.is_solid_in(cover, tile[0], tile[1])) return false;
             }
-            return null;
+            return true;
         }
 
-        pub fn clear(cover: *const Grid, a: [2]f32, b: [2]f32) bool {
-            return cast(cover, a, b) == null;
+        /// `b` when the segment from `a` (whole px) sees it (the tile walk of clear), else the
+        /// last px of the line (engine Bresenham) before a tile of `cover`, `a` when in one
+        pub fn last_clear(cover: *const Grid, a: [2]i32, b: [2]i32) [2]i32 {
+            if (clear(cover, a, b)) return b;
+            var line: Bresenham = .init(a, b);
+            var last = line.next().?;
+            if (solid_px(cover, last)) return last;
+            while (line.next()) |point| {
+                if (solid_px(cover, point)) return last;
+                last = point;
+            }
+            return last;
+        }
+
+        fn solid_px(cover: *const Grid, point: [2]i32) bool {
+            const tile = tile_of(half(point));
+            return G.is_solid_in(cover, tile[0], tile[1]);
         }
 
         /// `score.cell(tile, steps, beat)` rates a reached tile, null for none; `beat` is the best
@@ -148,41 +158,13 @@ pub fn Sight(comptime G: type) type {
     };
 }
 
-fn share(part: i64, whole: i64) f32 {
-    return @as(f32, @floatFromInt(part)) / @as(f32, @floatFromInt(whole));
-}
-
-// a world px point in half px: the middle of its px, an odd number
-fn half(point: [2]f32) [2]i64 {
-    const x: i64 = @intFromFloat(@floor(point[0]));
-    const y: i64 = @intFromFloat(@floor(point[1]));
-    return .{ 2 * x + 1, 2 * y + 1 };
+// a whole px in half px: the middle of its px, an odd number
+fn half(point: [2]i32) [2]i64 {
+    return .{ 2 * @as(i64, point[0]) + 1, 2 * @as(i64, point[1]) + 1 };
 }
 
 fn tile_of(point: [2]i64) [2]i32 {
     return .{ @intCast(@divFloor(point[0], span_half)), @intCast(@divFloor(point[1], span_half)) };
-}
-
-// where the segment from `a` to `b` enters a box of whole px (x, y, w, h, closed), as a share
-// of its length; null: it misses
-fn segment_enters(a: [2]f32, b: [2]f32, whole: [4]i32) ?f32 {
-    const box = fixed.box_to_float(whole);
-    var lo: f32 = 0;
-    var hi: f32 = 1;
-    inline for (0..2) |k| {
-        const delta = b[k] - a[k];
-        const min = box[k];
-        const max = box[k] + box[k + 2];
-        if (delta == 0) {
-            if (a[k] < min or a[k] > max) return null;
-        } else {
-            const at_min = (min - a[k]) / delta;
-            const at_max = (max - a[k]) / delta;
-            lo = @max(lo, @min(at_min, at_max));
-            hi = @min(hi, @max(at_min, at_max));
-        }
-    }
-    return if (lo <= hi) lo else null;
 }
 
 // the search: tiles a walker reaches in `reach` steps (8 neighbours, no corner cut past a
@@ -218,7 +200,7 @@ fn block(grid: *tested.Grid, x: usize, y: usize) void {
     grid[y * test_grid.w + x] = true;
 }
 
-fn mid(tile_x: f32, tile_y: f32) [2]f32 {
+fn mid(tile_x: i32, tile_y: i32) [2]i32 {
     return .{ tile_x * shader_layout.tile_px + 8, tile_y * shader_layout.tile_px + 8 };
 }
 
@@ -228,11 +210,7 @@ test "sight: open ground sees, a tile on the line blocks, one beside it does not
     block(&g, 15, 10);
     try testing.expect(!tested.clear(&g, mid(10, 10), mid(20, 10)));
     try testing.expect(tested.clear(&g, mid(10, 11), mid(20, 11)));
-    try testing.expectEqual(@as(?f32, 0), tested.cast(&g, mid(15, 10), mid(20, 10)));
     try testing.expect(!tested.clear(&g, mid(20, 10), mid(15, 10)));
-    // where it touches: the near border of tile 15, 4.5 tiles of 10 along
-    const at = tested.cast(&g, mid(10, 10), mid(20, 10)).?;
-    try testing.expectApproxEqAbs(@as(f32, 72.5 / 160.0), at, 0.01);
     // outside the map blocks
     try testing.expect(!tested.clear(&g, mid(1, 1), .{ -20, 8 }));
 }
@@ -253,16 +231,16 @@ test "sight: symmetric for every pair of points on a lattice over a seeded patte
     var g = open_grid();
     var rng = std.Random.DefaultPrng.init(17);
     for (8..14) |y| for (8..14) |x| if (rng.random().uintLessThan(u8, 4) == 0) block(&g, x, y);
-    var x0: f32 = 128;
+    var x0: i32 = 128;
     while (x0 < 224) : (x0 += 11) {
-        var y0: f32 = 128;
+        var y0: i32 = 128;
         while (y0 < 224) : (y0 += 11) {
-            var x1: f32 = 128;
+            var x1: i32 = 128;
             while (x1 < 224) : (x1 += 13) {
-                var y1: f32 = 128;
+                var y1: i32 = 128;
                 while (y1 < 224) : (y1 += 13) {
-                    const a = [2]f32{ x0, y0 };
-                    const b = [2]f32{ x1, y1 };
+                    const a = [2]i32{ x0, y0 };
+                    const b = [2]i32{ x1, y1 };
                     try testing.expectEqual(tested.clear(&g, a, b), tested.clear(&g, b, a));
                 }
             }
@@ -271,7 +249,7 @@ test "sight: symmetric for every pair of points on a lattice over a seeded patte
 }
 
 // the twin: the segment meets a cover tile's closed square, every tile tried, in exact integers
-fn brute(cover: *const tested.Grid, a: [2]f32, b: [2]f32) bool {
+fn brute(cover: *const tested.Grid, a: [2]i32, b: [2]i32) bool {
     const p = half(a);
     const q = half(b);
     const lo = tile_of(.{ @min(p[0], q[0]), @min(p[1], q[1]) });
@@ -313,11 +291,11 @@ test "sight: the walk blocks exactly where a cover tile's closed square meets th
     var rng = std.Random.DefaultPrng.init(29);
     for (8..15) |y| for (8..15) |x| if (rng.random().uintLessThan(u8, 3) == 0) block(&g, x, y);
     // tile middles (exact corner passes on the diagonals) and an odd lattice between them
-    var points: [64][2]f32 = undefined;
+    var points: [64][2]i32 = undefined;
     var n: usize = 0;
     for (0..4) |j| for (0..4) |i| {
-        const k: f32 = @floatFromInt(i);
-        const l: f32 = @floatFromInt(j);
+        const k: i32 = @intCast(i);
+        const l: i32 = @intCast(j);
         points[n] = mid(8 + 2 * k, 8 + 2 * l);
         points[n + 1] = .{ 130 + 23 * k, 131 + 19 * l };
         points[n + 2] = .{ 128 + 16 * k, 136 + 32 * l };
@@ -329,22 +307,23 @@ test "sight: the walk blocks exactly where a cover tile's closed square meets th
     };
 }
 
-test "enters: a segment's share where it meets a box, null past it" {
-    const box = [4]i32{ 40, 0, 10, 10 };
-    const part = tested.enters(.{ 0, 5 }, .{ 100, 5 }, box).?;
-    try testing.expectApproxEqAbs(@as(f32, 0.4), part, 1e-5);
-    try testing.expectEqual(@as(?f32, null), tested.enters(.{ 0, 15 }, .{ 100, 15 }, box));
-    try testing.expectEqual(@as(?f32, null), tested.enters(.{ 0, 5 }, .{ 30, 5 }, box));
-    try testing.expectEqual(@as(?f32, 0), tested.enters(.{ 45, 5 }, .{ 100, 5 }, box));
+test "last_clear: the last px before a cover tile, the start in one, the end when clear" {
+    var g = open_grid();
+    try testing.expectEqual(mid(20, 10), tested.last_clear(&g, mid(10, 10), mid(20, 10)));
+    block(&g, 15, 10);
+    const before_tile = [2]i32{ 15 * shader_layout.tile_px - 1, mid(0, 10)[1] };
+    try testing.expectEqual(before_tile, tested.last_clear(&g, mid(10, 10), mid(20, 10)));
+    try testing.expectEqual(mid(15, 10), tested.last_clear(&g, mid(15, 10), mid(20, 10)));
+    try testing.expectEqual([2]i32{ 0, 8 }, tested.last_clear(&g, mid(1, 0), .{ -20, 8 }));
 }
 
 // rates a tile by how near it is to `to`, only tiles that see it
 const Near = struct {
     cover: *const tested.Grid,
-    to: [2]f32,
+    to: [2]i32,
     goal: ?[2]i32 = null,
     fn cell(self: Near, tile: [2]i32, steps: u8, _: ?i32) ?i32 {
-        const at = mid(@floatFromInt(tile[0]), @floatFromInt(tile[1]));
+        const at = mid(tile[0], tile[1]);
         if (!tested.clear(self.cover, at, self.to)) return null;
         const kept = if (self.goal) |goal| std.meta.eql(goal, tile) else false;
         return 10 * @as(i32, @intFromBool(kept)) - steps;
@@ -367,7 +346,7 @@ test "seek: bounded, deterministic, a seeing tile within reach wins, walls are w
         try testing.expect(@abs(tl[0] - 17) <= search_reach and @abs(tl[1] - 10) <= search_reach);
     }
     // the nearest tiles that see past the wall's end, the first step toward them
-    const goal_mid = mid(@floatFromInt(p.goal[0]), @floatFromInt(p.goal[1]));
+    const goal_mid = mid(p.goal[0], p.goal[1]);
     try testing.expect(tested.clear(&cover, goal_mid, target));
     try testing.expectEqual(1, @max(@abs(p.first[0] - 17), @abs(p.first[1] - 10)));
     for (out.tile[0..out.n], out.score[0..out.n]) |tl, v| {

@@ -153,9 +153,6 @@ pub fn source(comptime name: []const u8) Source {
 
 /// the sprite's feet fields (engine:shader/layout.zig Size): a box's feet offsets must fit
 /// them, so the pack grows a box toward the feet until they do
-pub const FeetX = i5;
-pub const FeetUp = i6;
-
 /// a frame's box: sheet tile x, y and its size in tiles (w 0: nothing inked), its tile offset
 /// in the blade cell and the blade's tip there (px; the inked px farthest from the hand)
 pub const Frame = struct {

@@ -140,7 +140,7 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
 
 test "fire: the bomb's blast spares what stands outside it; a banger never burns" {
     var far = scroll_at(30, .grazer);
-    const outside = engine_fixed.Vec{ fight_burn.bomb_radius + engine_fixed.sub(4), 0 };
+    const outside = @Vector(2, i32){ fight_burn.bomb_radius + engine_fixed.sub(4), 0 };
     fight_burn.blast(far.make_scene(), far.mobs.middle(0) + outside, 4);
     try t.expectEqual(0, burn_of(&far));
     try t.expectEqual(@as(u16, 1000), far.mobs.hp[0]);

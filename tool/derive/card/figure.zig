@@ -4,20 +4,18 @@ const std = @import("std");
 const art = @import("art");
 const palette = @import("palette");
 
-pub const V = [2]f32;
-
 pub const Pose = struct {
-    head: V,
-    shoulder: V,
-    hip: V,
-    elbow_a: V,
-    hand_a: V,
-    elbow_b: V,
-    hand_b: V,
-    knee_a: V,
-    foot_a: V,
-    knee_b: V,
-    foot_b: V,
+    head: [2]f32,
+    shoulder: [2]f32,
+    hip: [2]f32,
+    elbow_a: [2]f32,
+    hand_a: [2]f32,
+    elbow_b: [2]f32,
+    hand_b: [2]f32,
+    knee_a: [2]f32,
+    foot_a: [2]f32,
+    knee_b: [2]f32,
+    foot_b: [2]f32,
 };
 
 const head_r = 2.5;
@@ -177,7 +175,7 @@ pub fn draw(canvas: art.Grid, pose: Pose, color: palette.Color) void {
     canvas.capsule(pose.elbow_a, pose.hand_a, arm_r, color);
     canvas.capsule(pose.shoulder, pose.elbow_b, arm_r, color);
     canvas.capsule(pose.elbow_b, pose.hand_b, arm_r, color);
-    for ([_]V{ pose.foot_a, pose.foot_b }) |foot| {
+    for ([_][2]f32{ pose.foot_a, pose.foot_b }) |foot| {
         canvas.rect(@intFromFloat(foot[0] - 1), @intFromFloat(foot[1] - 0.5), 3, 1, color);
     }
 }

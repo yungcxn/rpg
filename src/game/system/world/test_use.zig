@@ -92,12 +92,12 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     const feet_px = engine_fixed.px(game.player.feet_middle());
     try holding(&game, .ragebait, 2);
     for (0..use.toss_px + 1) |down| {
-        game.solid[overworld.tile_index(feet_px + engine_fixed.Vec{ 0, @intCast(down) })] = false;
+        game.solid[overworld.tile_index(feet_px + @Vector(2, i32){ 0, @intCast(down) })] = false;
     }
     press_interact(&game);
     try t.expectEqual(@as(f32, use.toss_px), engine_vecmath.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
-    game.solid[overworld.tile_index(feet_px + engine_fixed.Vec{ 0, use.toss_px })] = true;
+    game.solid[overworld.tile_index(feet_px + @Vector(2, i32){ 0, use.toss_px })] = true;
     press_interact(&game);
     const tossed = engine_vecmath.distance(game.uses.bait.at, feet);
     try t.expect(tossed >= interact.talk_reach_px and tossed < use.toss_px);

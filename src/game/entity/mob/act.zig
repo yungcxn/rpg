@@ -25,10 +25,10 @@ const Turn = struct {
     mobs: *Mobs,
     i: usize,
     attack: *const kind.Attack,
-    mid: engine_fixed.Vec,
-    to: engine_fixed.Vec,
+    mid: @Vector(2, i32),
+    to: @Vector(2, i32),
     dist: i32,
-    target: engine_fixed.Vec,
+    target: @Vector(2, i32),
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
 };
@@ -38,7 +38,7 @@ pub fn act(
     mobs: *Mobs,
     comptime row: kind.KindRow,
     i: usize,
-    target: engine_fixed.Vec,
+    target: @Vector(2, i32),
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
@@ -143,7 +143,7 @@ pub fn act(
 pub fn wander(
     mobs: *Mobs,
     i: usize,
-    center: engine_fixed.Vec,
+    center: @Vector(2, i32),
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
 ) void {
@@ -157,7 +157,7 @@ fn stalk(
     comptime row: kind.KindRow,
     beam: kind.Beam,
     i: usize,
-    target: engine_fixed.Vec,
+    target: @Vector(2, i32),
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
@@ -267,7 +267,7 @@ fn stalk(
     return null;
 }
 
-pub fn plant(mobs: *Mobs, i: usize, beam: kind.Beam, to: engine_fixed.Vec) mob.Event {
+pub fn plant(mobs: *Mobs, i: usize, beam: kind.Beam, to: @Vector(2, i32)) mob.Event {
     mobs.state[i] = .plant;
     mobs.timer[i] = beam.plant;
     mobs.face[i] = engine_fixed.unit(to);
@@ -299,7 +299,7 @@ pub fn braced(
     comptime row: kind.KindRow,
     blast: kind.Blast,
     i: usize,
-    to: engine_fixed.Vec,
+    to: @Vector(2, i32),
     dist: i32,
     tick: u32,
 ) ?mob.Event {
@@ -338,8 +338,8 @@ pub fn braced(
 pub fn circle(
     mobs: *Mobs,
     i: usize,
-    target: engine_fixed.Vec,
-    spot: engine_fixed.Vec,
+    target: @Vector(2, i32),
+    spot: @Vector(2, i32),
     speed: i32,
     solid: *const world_grid.Tiles.Solid,
 ) void {
@@ -351,23 +351,23 @@ pub fn circle(
         mobs.move(i, engine_fixed.scale(engine_fixed.unit(spot - mid), speed), solid);
         return;
     }
-    // the heading's blend of round and in as a float temporary, a way `one` long after
-    const away = engine_fixed.to_float(engine_fixed.unit(mid - target));
-    const to_spot = engine_fixed.to_float(engine_fixed.unit(spot - target));
-    const turn: f32 = if (away[0] * to_spot[1] - away[1] * to_spot[0] >= 0) 1 else -1;
-    const ring: f32 = @floatFromInt(Herd.circle);
-    const inward = (ring - @as(f32, @floatFromInt(distance))) / ring * circle_steer;
-    const heading = engine_fixed.unit(engine_fixed.from_floats(.{
-        -away[1] * turn + away[0] * inward,
-        away[0] * turn + away[1] * inward,
-    }));
+    // round the target toward the spot's side, steered back to the ring: the blend times the
+    // ring, as only its way counts
+    const away = engine_fixed.unit(mid - target);
+    const to_spot = engine_fixed.unit(spot - target);
+    const turn: i32 = if (engine_fixed.cross(away, to_spot) >= 0) 1 else -1;
+    const round_by: @Vector(2, i32) = @splat(turn * Herd.circle);
+    const inward_by: @Vector(2, i32) = @splat((Herd.circle - distance) * circle_steer);
+    const round = @Vector(2, i32){ -away[1], away[0] } * round_by;
+    const inward = away * inward_by;
+    const heading = engine_fixed.unit(round + inward);
     mobs.move(i, engine_fixed.scale(heading, @min(speed, left)), solid);
 }
 
 fn lie(
     mobs: *Mobs,
     i: usize,
-    bed: engine_fixed.Vec,
+    bed: @Vector(2, i32),
     solid: *const world_grid.Tiles.Solid,
 ) void {
     step_toward(mobs, i, bed, patrol_speed, solid);
@@ -377,7 +377,7 @@ fn lie(
 fn step_toward(
     mobs: *Mobs,
     i: usize,
-    goal: engine_fixed.Vec,
+    goal: @Vector(2, i32),
     speed: i32,
     solid: *const world_grid.Tiles.Solid,
 ) void {
@@ -391,7 +391,7 @@ pub fn stride(
     mobs: *Mobs,
     comptime row: kind.KindRow,
     i: usize,
-    step: engine_fixed.Vec,
+    step: @Vector(2, i32),
     solid: *const world_grid.Tiles.Solid,
 ) void {
     if (row.lawn != null and special.lawn_blocks(mobs, i, step)) return;
@@ -417,7 +417,7 @@ fn patrol(turn: Turn, comptime row: kind.KindRow) ?mob.Event {
         if (mobs.herd.call_of(i) == 1) mobs.state[i] = .chase;
         return null;
     }
-    const half_size: engine_fixed.Vec = @splat(row.size * engine_fixed.one / 2);
+    const half_size: @Vector(2, i32) = @splat(row.size * engine_fixed.one / 2);
     const center = if (herd) |leader| mobs.middle(leader) - half_size else mobs.home[i];
     const bed = if (mobs.quiet) mobs.herd.bed(mobs, i) else null;
     if (bed) |spot| {

@@ -14,7 +14,7 @@ pub const bomb_stacks = 2;
 const bomb_embers = 8;
 
 /// the bomb comes down: every mob left standing in the blast burns two stacks
-pub fn blast(scene: Scene, at: engine_fixed.Vec, damage: u16) void {
+pub fn blast(scene: Scene, at: @Vector(2, i32), damage: u16) void {
     const poise = fight_class.spec(.fire, .charged).poise;
     const ground = engine_fixed.to_float(at);
     scene.ring.start(ground, .fire);

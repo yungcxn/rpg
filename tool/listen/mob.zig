@@ -137,7 +137,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     var mobs: sim.EntityMobs = .init(world.mob_homes[0..1], &.{move.kind});
     mobs.state[0] = move.state;
     mobs.timer[0] = move.timer;
-    const at = mobs.middle(0) + engine_fixed.Vec{ engine_fixed.from_float(move.dx), 0 };
+    const at = mobs.middle(0) + @Vector(2, i32){ engine_fixed.from_float(move.dx), 0 };
     var mixer: EngineAudioMixer = .init(sim.world_ambience_table.no_beds);
     var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
     var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);

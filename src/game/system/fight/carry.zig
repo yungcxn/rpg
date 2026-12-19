@@ -60,7 +60,7 @@ pub fn throw(scene: Scene) void {
     scene.carrying.shot = .{
         .obj = i,
         .pos = from,
-        .vel = scene.player.dir.way() * @as(engine_fixed.Vec, @splat(throw_speed)),
+        .vel = scene.player.dir.way() * @as(@Vector(2, i32), @splat(throw_speed)),
         .z = release_height,
         .vz = throw_lift,
     };
@@ -109,7 +109,7 @@ fn step_shot(scene: Scene) void {
 }
 
 /// an item dropped with its sprite's corner at `at` subpixels
-pub fn spawn_drop(scene: Scene, at: engine_fixed.Vec, id: item.Id) void {
+pub fn spawn_drop(scene: Scene, at: @Vector(2, i32), id: item.Id) void {
     const slot = scene.carrying.drops.take_free() orelse return;
     slot.* = .{ .pos = at, .item = id, .alive = true };
 }

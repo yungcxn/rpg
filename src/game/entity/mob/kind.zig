@@ -51,7 +51,7 @@ pub const Beam = struct {
     range: i32,
     near: i32,
     prefer: i32,
-    view: engine_fixed.Vec,
+    view: @Vector(2, i32),
     lens: i32,
     plant: u16,
     count: u8,
@@ -207,7 +207,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         const told_short = !attack.parry and attack.windup < roll_only_told;
         if (told_short) @compileError("a roll only attack told short");
     }
-    const in_padding = senses.give_up <= engine_fixed.sub(mob.band_padding_px);
+    const in_padding = senses.give_up <= mob.band_padding_px * engine_fixed.one;
     const ordered = near < senses.spot and senses.spot < senses.give_up and in_padding;
     if (!(kind.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
@@ -227,7 +227,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
     if (kind.beam) |beam| check_beam(kind, beam);
     if (kind.lawn) |lawn| {
         const lawns_ordered = lawn.lone > 0 and lawn.lone < lawn.herd and
-            lawn.herd < engine_fixed.sub(mob.band_padding_px);
+            lawn.herd < mob.band_padding_px * engine_fixed.one;
         if (!lawns_ordered) @compileError("lawns out of order: lone < herd < the load padding");
         const timed = lawn.brake > 0 and lawn.blind > 0 and lawn.turn_ticks > 0;
         if (!timed) @compileError("a lawn without its brake, blind or turn time");

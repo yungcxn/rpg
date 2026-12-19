@@ -18,7 +18,7 @@ pub fn lost(
     i: usize,
     source: FxNumbers.Source,
     hp: u16,
-    away: engine_fixed.Vec,
+    away: @Vector(2, i32),
 ) void {
     const middle = scene.mobs.middle(i);
     const style = FxNumbers.style_of(i, engine_fixed.to_float(scene.mobs.home[i]));

@@ -11,13 +11,13 @@ const entity_mob = @import("../../entity/mob.zig");
 const Annoy = @This();
 
 /// `away`: a point away from a flare's light
-pub const Aim = union(enum) { player, away: engine_fixed.Vec, bait, mob: u8 };
+pub const Aim = union(enum) { player, away: @Vector(2, i32), bait, mob: u8 };
 
 const max_sources = entity_mob.max + 1;
 const bait_source = std.math.maxInt(u8);
 
 // the sources this tick: where each is, how far it reaches, which mob (or the bait)
-at: [max_sources]engine_fixed.Vec = undefined,
+at: [max_sources]@Vector(2, i32) = undefined,
 reach: [max_sources]i32 = undefined,
 who: [max_sources]u8 = undefined,
 n: u8 = 0,
@@ -36,7 +36,7 @@ pub fn gather(scene: Scene) Annoy {
     return sources;
 }
 
-fn put(self: *Annoy, at: engine_fixed.Vec, stacks: u3, who: u8) void {
+fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {
     self.at[self.n] = at;
     self.reach[self.n] = EntityStatus.annoy_reach[stacks];
     self.who[self.n] = who;
@@ -46,7 +46,7 @@ fn put(self: *Annoy, at: engine_fixed.Vec, stacks: u3, who: u8) void {
 // the light first (a scared mob swings at nothing), then a source in reach of it or of the
 // collie it follows; an annoying one goes for another annoying one in reach, else it takes the
 // blows and keeps on the player
-pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: engine_fixed.Vec) Aim {
+pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, i32)) Aim {
     if (world_use.shied(scene, i, player_at)) |away| return .{ .away = away };
     const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
@@ -59,7 +59,7 @@ pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: engine_fixed.V
     return if (self.who[index] == bait_source) .bait else .{ .mob = self.who[index] };
 }
 
-pub fn point(scene: Scene, at: Aim, player_at: engine_fixed.Vec) engine_fixed.Vec {
+pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, i32)) @Vector(2, i32) {
     return switch (at) {
         .player => player_at,
         .away => |spot| spot,
@@ -69,7 +69,7 @@ pub fn point(scene: Scene, at: Aim, player_at: engine_fixed.Vec) engine_fixed.Ve
 }
 
 // shortcut: the item uses keep px floats until fp-sweep
-pub fn bait_at(scene: Scene) engine_fixed.Vec {
+pub fn bait_at(scene: Scene) @Vector(2, i32) {
     return engine_fixed.from_floats(scene.uses.bait.at);
 }
 
@@ -78,7 +78,7 @@ fn annoying(self: *const Annoy, i: usize) bool {
 }
 
 // the nearest source reaching `at`, never the asking mob itself
-fn nearest(self: *const Annoy, at: engine_fixed.Vec, asker: usize) ?usize {
+fn nearest(self: *const Annoy, at: @Vector(2, i32), asker: usize) ?usize {
     var best: ?usize = null;
     var best_distance: i64 = std.math.maxInt(i64);
     for (0..self.n) |k| {
@@ -109,13 +109,13 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
         const count = rand.uintAtMost(usize, max_sources);
         for (0..count) |k| {
             const x = rand.intRangeLessThan(i32, 0, span);
-            const at = engine_fixed.Vec{ x, rand.intRangeLessThan(i32, 0, span) };
+            const at = @Vector(2, i32){ x, rand.intRangeLessThan(i32, 0, span) };
             const who: u8 =
                 if (rand.boolean()) bait_source else @intCast(k % entity_mob.max);
             sources.put(at, rand.intRangeAtMost(u3, 1, 3), who);
         }
         const from_x = rand.intRangeLessThan(i32, 0, span);
-        const from = engine_fixed.Vec{ from_x, rand.intRangeLessThan(i32, 0, span) };
+        const from = @Vector(2, i32){ from_x, rand.intRangeLessThan(i32, 0, span) };
         const asker = rand.uintLessThan(usize, entity_mob.max);
         const got = sources.nearest(from, asker);
         for (0..sources.n) |k| {

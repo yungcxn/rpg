@@ -25,8 +25,8 @@ const Boulderhead = @This();
 /// the earthquake drop's crack, from just short of the stone along `way` (`one` long); `run`:
 /// subpixels its front has run, `rise_ticks`: the last spikes still rise after the run ends
 const Crack = struct {
-    at: engine_fixed.Vec,
-    way: engine_fixed.Vec,
+    at: @Vector(2, i32),
+    way: @Vector(2, i32),
     run: i32 = 0,
     damage: u16,
     gain: u16,
@@ -39,7 +39,7 @@ const Crack = struct {
 
 /// `age` in ticks
 pub const Spike = struct {
-    at: engine_fixed.Vec = .{ 0, 0 },
+    at: @Vector(2, i32) = .{ 0, 0 },
     size: u2 = 0,
     level: u2 = 0,
     flip: bool = false,
@@ -77,14 +77,14 @@ const max_spikes = 24;
 /// Millstone roll (class level 3 perk, kb/design/weapons.txt class perks): the drop lets the
 /// stone off the mast on its rope, it rolls the crack's run and is reeled back
 pub const Roll = struct {
-    from: engine_fixed.Vec,
-    way: engine_fixed.Vec,
+    from: @Vector(2, i32),
+    way: @Vector(2, i32),
     out: i32 = 0,
     back: bool = false,
     struck: EntityMobs.Set = .empty,
     harm: u16,
 
-    pub fn at(self: Roll) engine_fixed.Vec {
+    pub fn at(self: Roll) @Vector(2, i32) {
         return self.from + engine_fixed.scale(self.way, self.out);
     }
 
@@ -150,7 +150,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]i32) void {
 
 /// a pendulum swing throws sideways along its arc, leaning ahead; any other blow away from `from`
 /// a way `one` long
-pub fn knock_way(scene: Scene, i: usize, from: engine_fixed.Vec) engine_fixed.Vec {
+pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, i32)) @Vector(2, i32) {
     const player = scene.player;
     const ahead = engine_fixed.from_px(player.dir.way());
     if (player.fighter() == .boulderhead and fight_weapon_boulderhead.pendulum(player.move)) {
@@ -162,13 +162,13 @@ pub fn knock_way(scene: Scene, i: usize, from: engine_fixed.Vec) engine_fixed.Ve
 }
 
 // the forehand runs toward the player's left, the back swing right; `one` long
-fn swing_side(dir: EngineSheetStrip.Dir, motion: fight_combat.Motion) engine_fixed.Vec {
+fn swing_side(dir: EngineSheetStrip.Dir, motion: fight_combat.Motion) @Vector(2, i32) {
     const ahead = dir.way();
     const sign: i32 = if (motion == .boulderhead_back) -1 else 1;
     return engine_fixed.from_px(.{ ahead[1] * sign, -ahead[0] * sign });
 }
 
-fn crush(scene: Scene, knocks: *Knocks, at: engine_fixed.Vec, spec: fight_combat.Spec) void {
+fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, i32), spec: fight_combat.Spec) void {
     const mobs = scene.mobs;
     const ahead = engine_fixed.from_px(scene.player.dir.way());
     for (0..mobs.n) |i| {
@@ -216,7 +216,7 @@ pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     }
 }
 
-fn front_of(crack: Crack, along: i32) engine_fixed.Vec {
+fn front_of(crack: Crack, along: i32) @Vector(2, i32) {
     return crack.at + engine_fixed.scale(crack.way, along);
 }
 
@@ -270,7 +270,7 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
 // one on the line (a px to either side by turns), a smaller pair either side every third spot;
 // mid sized past a third of the run, tall past two thirds
 fn raise_spikes(self: *Boulderhead, scene: Scene, crack: Crack, to: i32) void {
-    const across = engine_fixed.Vec{ -crack.way[1], crack.way[0] };
+    const across = @Vector(2, i32){ -crack.way[1], crack.way[0] };
     const run = fight_weapon_boulderhead.crack_run;
     var k: i32 = 0;
     while (true) : (k += 1) {
@@ -303,7 +303,7 @@ fn raise_spikes(self: *Boulderhead, scene: Scene, crack: Crack, to: i32) void {
 fn raise(
     self: *Boulderhead,
     scene: Scene,
-    spot: engine_fixed.Vec,
+    spot: @Vector(2, i32),
     size: u2,
     level: u2,
     flip: bool,
@@ -378,7 +378,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
         scene.parts.burst(.tuft, engine_fixed.to_float(at), 1, 2, 0.6, 0.6);
     }
     const box = roll.box();
-    const across = engine_fixed.Vec{ -roll.way[1], roll.way[0] };
+    const across = @Vector(2, i32){ -roll.way[1], roll.way[0] };
     const mobs = scene.mobs;
     var met = mobs.meet(box, .base, &roll.struck);
     while (met.next()) |i| {
@@ -395,7 +395,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
             .boulderhead_hit,
         );
         const lean = engine_fixed.hundredths(roll.way, fight_weapon_boulderhead.roll_lean);
-        const aside = across * @as(engine_fixed.Vec, @splat(side)) + lean;
+        const aside = across * @as(@Vector(2, i32), @splat(side)) + lean;
         knocks.hurl(
             scene,
             i,
@@ -413,7 +413,7 @@ const wall_clods = 4;
 // beside it the other way round: a zig-zag two px wide
 const crack_step = 2;
 
-fn ground_blow(scene: Scene, spot: engine_fixed.Vec, clods: usize, jolt: u8) void {
+fn ground_blow(scene: Scene, spot: @Vector(2, i32), clods: usize, jolt: u8) void {
     const at = engine_fixed.to_float(spot);
     fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, at, 0, std.math.pi * 2, clods);
     scene.parts.burst(.clod, at, 1, clods, 1.4, 1.4);
@@ -423,7 +423,7 @@ fn ground_blow(scene: Scene, spot: engine_fixed.Vec, clods: usize, jolt: u8) voi
 
 fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
     const step_by = crack_step * engine_fixed.one;
-    const half: engine_fixed.Vec = @splat(engine_fixed.one / 2);
+    const half: @Vector(2, i32) = @splat(engine_fixed.one / 2);
     const way = engine_fixed.to_float(crack.way);
     var k: i32 = std.math.divCeil(i32, crack.run, step_by) catch unreachable;
     while (k * step_by < to) : (k += 1) {

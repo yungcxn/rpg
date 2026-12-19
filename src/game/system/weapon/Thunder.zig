@@ -54,7 +54,7 @@ pub const echo_stray = engine_fixed.sub(6);
 pub const echo_late = [_]u8{ 1, 3 };
 
 pub const Echo = struct {
-    at: engine_fixed.Vec = .{ 0, 0 },
+    at: @Vector(2, i32) = .{ 0, 0 },
     left: u8 = 0,
 
     pub fn live(self: Echo) bool {
@@ -63,7 +63,7 @@ pub const Echo = struct {
 };
 
 const Strike = struct {
-    at: engine_fixed.Vec = .{ 0, 0 },
+    at: @Vector(2, i32) = .{ 0, 0 },
     left: u8 = 0,
     // 0 to `full`, sets its reach and width
     charge: u16 = 0,
@@ -80,7 +80,7 @@ const Strike = struct {
 strikes: @import("engine:data/Pool.zig").Pool(Strike, max) = .{},
 echoes: @import("engine:data/Pool.zig").Pool(Echo, max * echo_most) = .{},
 // flash_left: ticks the last strike's flash still lights
-flash_at: engine_fixed.Vec = .{ 0, 0 },
+flash_at: @Vector(2, i32) = .{ 0, 0 },
 flash_left: u8 = 0,
 // the held heavy's charge so far, 0 to `full` (kept through the release for the call)
 held: u16 = 0,
@@ -143,7 +143,7 @@ fn ahead(scene: Scene) ?fight_hit.Target {
 }
 
 // subpixels from `from` to `to` when inside the cone and `reach`; `way` `one` long
-fn in_cone(from: engine_fixed.Vec, way: engine_fixed.Vec, to: engine_fixed.Vec, reach: i32) ?i32 {
+fn in_cone(from: @Vector(2, i32), way: @Vector(2, i32), to: @Vector(2, i32), reach: i32) ?i32 {
     const offset = to - from;
     const distance = engine_fixed.len(offset);
     if (distance > reach or distance < engine_fixed.one) return null;
@@ -202,7 +202,7 @@ pub fn charge(scene: Scene, i: usize, stacks: u3) void {
 }
 
 /// further ahead of the feet the longer the hold
-pub fn mark(player: *const Player, held: u16) engine_fixed.Vec {
+pub fn mark(player: *const Player, held: u16) @Vector(2, i32) {
     const way = engine_fixed.from_px(player.dir.way());
     const distance = lerp_charge(reach_least, reach_most, held);
     return player.feet_middle() + engine_fixed.scale(way, distance);
@@ -299,12 +299,12 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
         const stray: u32 = echo_stray;
         const dx = @as(i32, @intCast(hash % (2 * stray + 1))) - echo_stray;
         const dy = @as(i32, @intCast((hash >> 8) % (stray + 1))) - echo_stray / 2;
-        slot.* = .{ .at = strike.at + engine_fixed.Vec{ dx, dy }, .left = echo_late[placed] };
+        slot.* = .{ .at = strike.at + @Vector(2, i32){ dx, dy }, .left = echo_late[placed] };
     }
 }
 
 // no harm
-fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: engine_fixed.Vec) void {
+fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: @Vector(2, i32)) void {
     const at = engine_fixed.to_float(spot);
     zaps.arc(scene, spot - column, spot, true);
     scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
@@ -340,7 +340,7 @@ pub fn marker(
     self: *const Thunder,
     player: *const Player,
     weather: world_weather.State,
-) ?struct { at: engine_fixed.Vec, radius: i32 } {
+) ?struct { at: @Vector(2, i32), radius: i32 } {
     const charging = player.fighter() == .thunder and player.mode == .attack and
         player.move == .charge;
     if (!charging) return null;

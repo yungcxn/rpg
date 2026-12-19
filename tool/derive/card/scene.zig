@@ -56,7 +56,7 @@ fn star(canvas: art.Grid, cx: i32, cy: i32, r: i32, color: palette.Color) void {
     canvas.put(cx + d, cy + d, color);
 }
 
-fn blade(canvas: art.Grid, from: figure.V, to: figure.V) void {
+fn blade(canvas: art.Grid, from: [2]f32, to: [2]f32) void {
     canvas.capsule(from, to, 0.9, .ink);
 }
 
@@ -203,7 +203,7 @@ fn grain_against(_: std.mem.Allocator, canvas: art.Grid) !void {
 fn hand_me_down(_: std.mem.Allocator, canvas: art.Grid) !void {
     const pose = figure.lunge(12);
     figure.draw(canvas, pose, .ink);
-    const tip: figure.V = .{ pose.hand_a[0] + 9, pose.hand_a[1] - 4.5 };
+    const tip: [2]f32 = .{ pose.hand_a[0] + 9, pose.hand_a[1] - 4.5 };
     blade(canvas, pose.hand_a, tip);
     canvas.capsule(.{ tip[0] - 3.5, tip[1] - 2.5 }, .{ tip[0] + 0.5, tip[1] + 4 }, 2.4, .purple);
     canvas.capsule(.{ tip[0] - 3, tip[1] - 2 }, .{ tip[0], tip[1] + 3 }, 0.8, .pink);
@@ -309,7 +309,7 @@ fn tinder(_: std.mem.Allocator, canvas: art.Grid) !void {
 fn haki(_: std.mem.Allocator, canvas: art.Grid) !void {
     const pose = figure.lunge(11);
     figure.draw(canvas, pose, .ink);
-    const tip: figure.V = .{ pose.hand_a[0] + 5, pose.hand_a[1] - 2.5 };
+    const tip: [2]f32 = .{ pose.hand_a[0] + 5, pose.hand_a[1] - 2.5 };
     blade(canvas, pose.hand_a, tip);
     canvas.arc(14, 19, 15, -1.6, -0.1, .blue);
     canvas.arc(14, 19, 14, -1.6, -0.1, .blue);

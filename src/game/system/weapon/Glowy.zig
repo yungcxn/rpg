@@ -69,7 +69,7 @@ pub fn thrown(shots: *const EntityShots) ?usize {
 }
 
 /// in the air, as the shot's middle
-pub fn hand(player: *const Player) engine_fixed.Vec {
+pub fn hand(player: *const Player) @Vector(2, i32) {
     const up = EntityShots.specs.getPtrConst(.glowy).up;
     return player.feet_middle() - engine_fixed.from_px(.{ 0, up });
 }
@@ -139,7 +139,7 @@ pub fn step(self: *Glowy, context: Context, blade_box: ?[4]i32) void {
     }
 
     const home = engine_fixed.unit(to);
-    const bow = if (steer) |way| engine_fixed.scale(way, home_bow) else engine_fixed.Vec{ 0, 0 };
+    const bow = if (steer) |way| engine_fixed.scale(way, home_bow) else @Vector(2, i32){ 0, 0 };
     shots.dir[i] = engine_fixed.unit_or(home + bow, home);
 }
 
@@ -225,7 +225,7 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
 }
 
 // `one` long, null when let go
-fn stick(scene: Scene) ?engine_fixed.Vec {
+fn stick(scene: Scene) ?@Vector(2, i32) {
     const x: i32 = input_control.axis(scene.held, .empty, .left, .right);
     const y: i32 = input_control.axis(scene.held, .empty, .up, .down);
     if (x == 0 and y == 0) return null;
@@ -233,11 +233,11 @@ fn stick(scene: Scene) ?engine_fixed.Vec {
 }
 
 // `dir` turned toward `way` (both `one` long) by at most the turn `most`
-fn turned(dir: engine_fixed.Vec, way: engine_fixed.Vec, most: engine_fixed.Vec) engine_fixed.Vec {
+fn turned(dir: @Vector(2, i32), way: @Vector(2, i32), most: @Vector(2, i32)) @Vector(2, i32) {
     if (engine_fixed.dot(dir, way) >= @as(i64, most[0]) * engine_fixed.one) return way;
     const cross = @as(i64, dir[0]) * way[1] - @as(i64, dir[1]) * way[0];
     const side: i32 = if (cross < 0) -1 else 1;
-    return engine_fixed.unit(engine_fixed.rotate(dir, most * engine_fixed.Vec{ 1, side }));
+    return engine_fixed.unit(engine_fixed.rotate(dir, most * @Vector(2, i32){ 1, side }));
 }
 
 /// a respawn puts the blade back in the hand

@@ -117,23 +117,23 @@ pub const Events = struct {
 };
 
 // positions, steps and heights in subpixels (engine/fixed.zig)
-pos: engine_fixed.Vec,
-prev_pos: engine_fixed.Vec,
+pos: @Vector(2, i32),
+prev_pos: @Vector(2, i32),
 dir: EngineSheetStrip.Dir = .down,
 mode: Mode = .idle,
 mode_ticks: u32 = 0,
-roll_vel: engine_fixed.Vec = .{ 0, 0 },
+roll_vel: @Vector(2, i32) = .{ 0, 0 },
 // how far the body went last tick; a sprint or roll attack enters its wind up at that speed
 last_step: i32 = 0,
 entry_step: i32 = 0,
-knock: engine_fixed.Vec = .{ 0, 0 },
+knock: @Vector(2, i32) = .{ 0, 0 },
 ledge_hop: ?Hop = null,
 // held by a mob (player/Grip.zig): the height it holds the body at; no input acts
 grip: ?i32 = null,
 form: fight_form.Id = .human,
 scariness: u3 = 0,
 morph_to: fight_form.Id = .human,
-trail: [trail_ticks]engine_fixed.Vec = @splat(.{ 0, 0 }),
+trail: [trail_ticks]@Vector(2, i32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: fight_combat.Weapon = .hedgecutter,
 arms: Arms = .{},
@@ -158,7 +158,7 @@ rolling: fight_combat.Roll = .{
 niche: Niche = .{},
 events: Events = .{},
 
-pub fn init(pos: engine_fixed.Vec) Player {
+pub fn init(pos: @Vector(2, i32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
 
@@ -186,8 +186,8 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     if (@reduce(.Add, @abs(self.knock)) > knock_stop) {
         self.move_by(self.knock, solid);
         if (@reduce(.Add, @abs(self.knock)) > knock_control) input = .{};
-        const kept = self.knock * @as(engine_fixed.Vec, @splat(knock_keep_fifths));
-        self.knock = @divTrunc(kept, @as(engine_fixed.Vec, @splat(5)));
+        const kept = self.knock * @as(@Vector(2, i32), @splat(knock_keep_fifths));
+        self.knock = @divTrunc(kept, @as(@Vector(2, i32), @splat(5)));
     }
 
     const let_go = self.charge_step(raw_input);
@@ -200,7 +200,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     switch (self.mode) {
         .roll => {
             player_bound.step(self, input.x, input.y);
-            self.move_by(self.roll_vel + engine_fixed.Vec{ input.carry, 0 }, solid);
+            self.move_by(self.roll_vel + @Vector(2, i32){ input.carry, 0 }, solid);
             self.remember_trail();
             self.mode_ticks += 1;
             if (self.mode_ticks < self.rolling.ticks) return;
@@ -223,7 +223,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
 
 // newest first
 fn remember_trail(self: *Player) void {
-    std.mem.copyBackwards(engine_fixed.Vec, self.trail[1..], self.trail[0 .. trail_ticks - 1]);
+    std.mem.copyBackwards(@Vector(2, i32), self.trail[1..], self.trail[0 .. trail_ticks - 1]);
     self.trail[0] = self.pos;
     self.trail_len = @min(self.trail_len + 1, trail_ticks);
 }
@@ -410,7 +410,7 @@ fn branch_row(self: *const Player, input: Input) ?fight_branch.Branch {
 // the stick against the facing, by the part of the stick along the facing
 pub fn stick(self: *const Player, input: Input) fight_branch.Stick {
     if (input.x == 0 and input.y == 0) return .none;
-    const forward = @reduce(.Add, self.dir.way() * engine_fixed.Vec{ input.x, input.y });
+    const forward = @reduce(.Add, self.dir.way() * @Vector(2, i32){ input.x, input.y });
     if (forward > 0) return .forward;
     if (forward < 0) return .back;
     return .side;
@@ -599,7 +599,7 @@ fn begin(
         self.set_mode(.roll);
         self.events.rolled = true;
         self.roll_vel = stride(input.x, input.y, self.dir, self.rolling.speed);
-        self.move_by(self.roll_vel + engine_fixed.Vec{ input.carry, 0 }, solid);
+        self.move_by(self.roll_vel + @Vector(2, i32){ input.carry, 0 }, solid);
         self.mode_ticks = 1;
         return true;
     };
@@ -784,15 +784,15 @@ fn waded(pace: i32, wade: bool) i32 {
     return if (wade) @divTrunc(pace * wade_hundredths, 100) else pace;
 }
 
-fn along(way: engine_fixed.Vec, length: i32) engine_fixed.Vec {
-    return way * @as(engine_fixed.Vec, @splat(length));
+fn along(way: @Vector(2, i32), length: i32) @Vector(2, i32) {
+    return way * @as(@Vector(2, i32), @splat(length));
 }
 
 const diagonal_share = engine_fixed.sub(std.math.sqrt1_2);
 
 /// `pace` subpixels along the stick (eight ways, a diagonal as long as a straight step), the
 /// facing with the stick let go
-pub fn stride(x: i2, y: i2, dir: EngineSheetStrip.Dir, pace: i32) engine_fixed.Vec {
+pub fn stride(x: i2, y: i2, dir: EngineSheetStrip.Dir, pace: i32) @Vector(2, i32) {
     if (x == 0 and y == 0) return along(dir.way(), pace);
     const diagonal = x != 0 and y != 0;
     const length = if (diagonal) @divTrunc(pace * diagonal_share, engine_fixed.one) else pace;
@@ -817,7 +817,7 @@ fn facing(current: EngineSheetStrip.Dir, x: i2, y: i2) EngineSheetStrip.Dir {
     return horizontal orelse vertical.?;
 }
 
-pub fn move_by(self: *Player, step: engine_fixed.Vec, solid: *const world_grid.Tiles.Solid) void {
+pub fn move_by(self: *Player, step: @Vector(2, i32), solid: *const world_grid.Tiles.Solid) void {
     self.pos = world_grid.Tiles.slide(solid, self.pos, step, box).pos;
 }
 
@@ -826,7 +826,7 @@ pub fn drawn_at(self: *const Player, alpha: f32) @Vector(2, f32) {
     return between(self.prev_pos, self.pos, alpha);
 }
 
-fn between(from: engine_fixed.Vec, to: engine_fixed.Vec, alpha: f32) @Vector(2, f32) {
+fn between(from: @Vector(2, i32), to: @Vector(2, i32), alpha: f32) @Vector(2, f32) {
     const was: @Vector(2, f32) = @floatFromInt(engine_fixed.px(from));
     const now: @Vector(2, f32) = @floatFromInt(engine_fixed.px(to));
     return was + (now - was) * @as(@Vector(2, f32), @splat(alpha));
@@ -839,7 +839,7 @@ pub fn feet(self: *const Player) [4]i32 {
 }
 
 /// the feet box's middle in subpixels
-pub fn feet_middle(self: *const Player) engine_fixed.Vec {
+pub fn feet_middle(self: *const Player) @Vector(2, i32) {
     return self.pos + engine_fixed.middle(box);
 }
 
@@ -847,12 +847,12 @@ pub fn feet_middle(self: *const Player) engine_fixed.Vec {
 const hands_out = 6;
 pub const hands_up = 10;
 
-pub fn hands(self: *const Player) engine_fixed.Vec {
+pub fn hands(self: *const Player) @Vector(2, i32) {
     return self.hands_ground() - engine_fixed.from_px(.{ 0, hands_up });
 }
 
-pub fn hands_ground(self: *const Player) engine_fixed.Vec {
-    const out = self.dir.way() * @as(engine_fixed.Vec, @splat(hands_out));
+pub fn hands_ground(self: *const Player) @Vector(2, i32) {
+    const out = self.dir.way() * @as(@Vector(2, i32), @splat(hands_out));
     return self.feet_middle() + engine_fixed.from_px(out);
 }
 
@@ -875,7 +875,7 @@ pub fn reach_box(self: *const Player, move_spec: fight_combat.Spec) [4]i32 {
     const sweep = move_spec.sweep;
     const area = move_spec.niche.area;
     if (area > 0) {
-        const center = mid + self.dir.way() * @as(engine_fixed.Vec, @splat(reach));
+        const center = mid + self.dir.way() * @as(@Vector(2, i32), @splat(reach));
         return .{ center[0] - area, center[1] - area, area * 2, area * 2 };
     }
 
@@ -951,7 +951,7 @@ pub fn charge_footfall(self: *const Player) ?u1 {
     return @intCast(step % 2);
 }
 
-pub fn place(self: *Player, pos: engine_fixed.Vec) void {
+pub fn place(self: *Player, pos: @Vector(2, i32)) void {
     self.pos = pos;
     self.prev_pos = pos;
 }

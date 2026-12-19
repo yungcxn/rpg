@@ -318,14 +318,12 @@ test "props just outside the view stay in the list for their sun shadows" {
 
 test "camera clamps and centers" {
     const t = std.testing;
-    const map_w: f32 = world_grid.w * engine_shader_layout.tile_px;
-    try t.expectEqual([2]f32{ 0, 0 }, overworld.camera(.{ 10, 10 }, .{ 320, 180 }));
-    try t.expectEqual([2]f32{ map_w - 320, 0 }, overworld.camera(.{ map_w, 0 }, .{ 320, 180 }));
-    try t.expectEqual(
-        [2]f32{ 500.5 - 160, 400 - 90 },
-        overworld.camera(.{ 500.5, 400 }, .{ 320, 180 }),
-    );
-    try t.expectEqual((map_w - 4000) / 2, overworld.camera(.{ 0, 0 }, .{ 4000, 180 })[0]);
+    const map_w: i32 = world_grid.w * engine_shader_layout.tile_px;
+    try t.expectEqual([2]i32{ 0, 0 }, overworld.camera(.{ 10, 10 }, .{ 320, 180 }));
+    try t.expectEqual([2]i32{ map_w - 320, 0 }, overworld.camera(.{ map_w, 0 }, .{ 320, 180 }));
+    const view = [2]i32{ 320, 180 };
+    try t.expectEqual([2]i32{ 500 - 160, 400 - 90 }, overworld.camera(.{ 500, 400 }, view));
+    try t.expectEqual(@divFloor(map_w - 4001, 2), overworld.camera(.{ 0, 0 }, .{ 4001, 180 })[0]);
 }
 
 // a calm scene has no flat sprite drawn after the ground part (particles, rain, leaves): one

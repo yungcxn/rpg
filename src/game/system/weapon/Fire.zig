@@ -47,10 +47,10 @@ pub fn twin(scene: Scene) void {
     const way = scene.player.dir.way();
     const at = thrown_from(scene, .fire_ball);
     for ([_]i32{ -1, 1 }) |side| {
-        const turn = twin_turn * engine_fixed.Vec{ 1, side };
+        const turn = twin_turn * @Vector(2, i32){ 1, side };
         const dir = engine_fixed.rotate(engine_fixed.from_px(way), turn);
         const apart = side * engine_fixed.sub(twin_apart);
-        const from = at + engine_fixed.Vec{ -way[1] * apart, way[0] * apart };
+        const from = at + @Vector(2, i32){ -way[1] * apart, way[0] * apart };
         fight_shot.shoot(scene, .fire_ball, .player, from, dir, scene.player.spec().damage);
     }
 }
@@ -58,7 +58,7 @@ pub fn twin(scene: Scene) void {
 const twin_turn = engine_fixed.turn_of(twin_spread);
 
 // its middle in the air `bomb_out` px ahead of the feet
-fn thrown_from(scene: Scene, kind: EntityShots.Kind) engine_fixed.Vec {
+fn thrown_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, i32) {
     const way = scene.player.dir.way();
     const up = EntityShots.specs.getPtrConst(kind).up;
     const ahead = engine_fixed.scale(engine_fixed.from_px(way), engine_fixed.sub(bomb_out));
@@ -98,7 +98,7 @@ const ring_both: f64 = @floatFromInt(ring_wide * ring_wide * ring_high * ring_hi
 const ring_inner: i64 = @intFromFloat((1 - circle_band) * (1 - circle_band) * ring_both);
 const ring_outer: i64 = @intFromFloat((1 + circle_band) * (1 + circle_band) * ring_both);
 
-fn in_ring(mid: engine_fixed.Vec, feet: engine_fixed.Vec) bool {
+fn in_ring(mid: @Vector(2, i32), feet: @Vector(2, i32)) bool {
     const off: @Vector(2, i64) = feet - mid;
     // outside the ring's box: far off the squares below would overflow
     if (@abs(off[0]) > 2 * ring_wide or @abs(off[1]) > 2 * ring_high) return false;

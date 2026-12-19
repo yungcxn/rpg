@@ -29,7 +29,7 @@ pub fn struck(
     scene: Scene,
     i: usize,
     spec: fight_combat.Spec,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
 ) void {
     if (spec.knock == 0) return;
     const way = Boulderhead.knock_way(scene, i, from);
@@ -42,7 +42,7 @@ pub fn hurl(
     self: *Knocks,
     scene: Scene,
     i: usize,
-    way: engine_fixed.Vec,
+    way: @Vector(2, i32),
     speed: i32,
     harm: u16,
 ) void {
@@ -104,12 +104,12 @@ fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
 }
 
 // the whole px mob i's boxes move on this tick's flight
-fn flown_px(mobs: *const EntityMobs, i: usize) engine_fixed.Vec {
+fn flown_px(mobs: *const EntityMobs, i: usize) @Vector(2, i32) {
     return engine_fixed.px(mobs.pos[i] + mobs.aim[i]) - engine_fixed.px(mobs.pos[i]);
 }
 
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
-fn into_wall(scene: Scene, i: usize) ?engine_fixed.Vec {
+fn into_wall(scene: Scene, i: usize) ?@Vector(2, i32) {
     const mobs = scene.mobs;
     const velocity = mobs.aim[i];
     const moved = flown_px(mobs, i);

@@ -19,6 +19,7 @@ const ItemUses = @import("../../item/Uses.zig");
 const world_use = @import("../world/use.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const EngineRng = @import("engine:Rng.zig");
+const EngineBresenham = @import("engine:Bresenham.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
@@ -55,10 +56,9 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
     scene.mobs.track(player_at);
-    const view =
-        @Vector(2, f32){ engine_shader_layout.max_view[0], engine_shader_layout.max_view[1] };
+    const view = [2]i32{ engine_shader_layout.max_view[0], engine_shader_layout.max_view[1] };
     scene.mobs.awake_band = .of_view(
-        overworld.camera(engine_fixed.to_float(player_at), view),
+        overworld.camera(engine_fixed.px(player_at), view),
         view,
         entity_mob.band_padding_px,
     );
@@ -102,7 +102,7 @@ fn voice(
     scene: Scene,
     i: usize,
     event: ?entity_mob.Event,
-    player_at: engine_fixed.Vec,
+    player_at: @Vector(2, i32),
 ) void {
     if (entity_mob_cue.mob_sound(scene.mobs, i, event, scene.tick + 1)) |heard| {
         const offset = engine_fixed.to_float(scene.mobs.middle(i) - player_at);
@@ -117,7 +117,7 @@ fn voice(
 }
 
 // a crab rolling into the player or a banger's bang over it: true when its turn ends here
-fn body_blows(scene: Scene, i: usize, player_at: engine_fixed.Vec) bool {
+fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, i32)) bool {
     if (scene.mobs.state[i] == .roll) {
         if (!engine_fixed.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
         if (!hurt.allowed(scene)) return true;
@@ -207,7 +207,7 @@ const huff_over = 2;
 
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
-fn meets(scene: Scene, i: usize, at: engine_fixed.Vec, box: [4]i32) bool {
+fn meets(scene: Scene, i: usize, at: @Vector(2, i32), box: [4]i32) bool {
     if (scene.mobs.row(i).winding) return EntityMobReel.sweeps(scene.mobs, i, at);
     return engine_fixed.overlaps(scene.mobs.strike_box(i), box);
 }
@@ -225,21 +225,20 @@ const attack_events: std.EnumSet(entity_mob.Event) = .initMany(&.{ .lunge, .bang
 
 // a gunked mob's attack misfires as it starts (a lunge, a bang, a tripod's beam): it stalls in
 // sparks and its own blow lands on itself, a share by the stacks it held (entity/Status.zig
-// misfire_share); one stack spent
+// misfire_percent); one stack spent
 fn misfire(scene: Scene, i: usize, fired: entity_mob.Event) bool {
     const held = scene.statuses.spend(EntityStatus.Carrier.mob(i), .gunk);
     if (held == 0) return false;
-    const shares = EntityStatus.misfire_share;
-    const share = shares[@min(held, shares.len - 1)];
+    const shares = EntityStatus.misfire_percent;
+    const share: u32 = shares[@min(held, shares.len - 1)];
     const blow = if (fired == .burst) scene.mobs.row(i).beam.?.harm else scene.mobs.strike(i).harm;
-    const harm: f32 = @floatFromInt(blow);
     scene.mobs.stall(i);
     const middle = scene.mobs.middle(i);
     const shown = engine_fixed.to_float(middle);
     const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
     scene.parts.burst(.spark, .{ shown[0], shown[1] + dy }, dy, 8, 1.4, 1.2);
     scene.play_at(.gunk_misfire, middle[0]);
-    _ = hit.drain(scene, i, @intFromFloat(@round(harm * share)), .gunk);
+    _ = hit.drain(scene, i, @intCast((blow * share + 50) / 100), .gunk);
     return true;
 }
 
@@ -394,55 +393,63 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (!mobs.tripods.of(i).spent) tripod_hit(scene, i);
     if (event != .burst) return;
     const line = mobs.beam_line(i, &overworld.baked.cover);
-    const delta = line[1] - line[0];
+    const from: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[0]));
+    const to: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]));
+    const delta = to - from;
     const len = engine_vecmath.len(delta);
     var along: f32 = tripod_dust_px;
     while (along < len) : (along += tripod_dust_px) {
-        const at = @Vector(2, f32){
-            line[0][0] + delta[0] * along / len,
-            line[0][1] + delta[1] * along / len,
-        };
+        const at = from + delta * @as(@Vector(2, f32), @splat(along / len));
         parts.emit(.dust, at, 1, .{ delta[0] / len * 0.3, delta[1] / len * 0.2, 0.12 });
     }
-    parts.burst(.spark, line[1], 2, 10, 1.6, 1.2);
+    parts.burst(.spark, to, 2, 10, 1.6, 1.2);
     parts.burst(.zap, .{ feet[0], feet[1] }, height, 6, 1.2, 0.4);
     scene.juice.shake = hit.shake_ticks;
 }
 
+// the beam walks its line px by px: the first live mob body or the player (a little wider)
+// it meets takes the blow, a mob before the player on the same px; the beam then ends there
 fn tripod_hit(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
-    const mob_feet = mobs.feet(i);
     const line = mobs.beam_line(i, &overworld.baked.cover);
-    var first: f32 = 2;
-    var struck: ?usize = null;
+    const ends = [2]@Vector(2, i32){ line[0], line[1] };
+    const lo = @min(ends[0], ends[1]);
+    const hi = @max(ends[0], ends[1]);
+    const line_box = [4]i32{ lo[0], lo[1], hi[0] - lo[0] + 1, hi[1] - lo[1] + 1 };
+    var near: [entity_mob.max]u8 = undefined;
+    var near_n: usize = 0;
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        const entry = world_grid.Sight.enters(line[0], line[1], mobs.body_of(j)) orelse continue;
-        if (entry >= first) continue;
-        first = entry;
-        struck = j;
+        if (!engine_fixed.overlaps(mobs.body_of(j), line_box)) continue;
+        near[near_n] = @intCast(j);
+        near_n += 1;
     }
     const feet = scene.player.feet();
-    const hurtable = hurt.allowed(scene);
     const grown = [4]i32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
-    const on_player = if (hurtable) world_grid.Sight.enters(line[0], line[1], grown) else null;
-    const hits_player = if (on_player) |entry| entry < first else false;
-    if (!hits_player and struck == null) return;
-    const delta = line[1] - line[0];
-    const at_share = if (hits_player) on_player.? else first;
-    mobs.tripods.at(i).beam = engine_fixed.from_floats(.{
-        line[0][0] + delta[0] * at_share,
-        line[0][1] + delta[1] * at_share,
-    });
+    const player_near = hurt.allowed(scene) and engine_fixed.overlaps(grown, line_box);
+    if (near_n == 0 and !player_near) return;
+
+    var line_px: EngineBresenham = .init(line[0], line[1]);
+    const Struck = struct { mob: ?usize, at: [2]i32 };
+    const struck: Struck = walk: while (line_px.next()) |point| {
+        const dot = [4]i32{ point[0], point[1], 1, 1 };
+        for (near[0..near_n]) |j| {
+            const on_mob = engine_fixed.overlaps(mobs.body_of(j), dot);
+            if (on_mob) break :walk .{ .mob = j, .at = point };
+        }
+        const on_player = player_near and engine_fixed.overlaps(grown, dot);
+        if (on_player) break :walk .{ .mob = null, .at = point };
+    } else return;
+    mobs.tripods.at(i).beam = engine_fixed.from_px(struck.at);
     mobs.tripods.at(i).spent = true;
-    if (hits_player) {
-        const player_at = scene.player.feet_middle();
-        scene.parts.burst(.spark, engine_fixed.to_float(player_at), tripod_chest, 8, 1.4, 1);
-        const from = player_at - engine_fixed.unit_or(engine_fixed.from_floats(delta), .{ 0, 0 });
-        hurt.by_mob(scene, entity_mob_tripod.beam.harm, from);
+    if (struck.mob) |j| {
+        hit.mob_blow(scene, j, entity_mob_tripod.beam.harm, mobs.feet(i), beam_sparks);
         return;
     }
-    hit.mob_blow(scene, struck.?, entity_mob_tripod.beam.harm, mob_feet, beam_sparks);
+    const player_at = scene.player.feet_middle();
+    scene.parts.burst(.spark, engine_fixed.to_float(player_at), tripod_chest, 8, 1.4, 1);
+    const way = engine_fixed.unit_or(@as(@Vector(2, i32), line[1]) - line[0], .{ 0, 0 });
+    hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way);
 }
 
 const beam_sparks = 8;

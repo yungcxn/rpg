@@ -61,16 +61,23 @@ fn rig_of(env: Env, look: Look, part: []const u8) !Rig {
     return env.rig(name, Env.vampire_spec);
 }
 
-const Cloud = [3]palette.Color;
-
-fn cloud_colors(look: Look) Cloud {
+fn cloud_colors(look: Look) [3]palette.Color {
     return switch (look) {
         .cold => .{ .navy, .ink, .ink },
         .dusk => .{ .purple, .ink, .navy },
     };
 }
 
-fn dark_cloud(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, i: usize, g: Cloud) void {
+fn dark_cloud(
+    c: Canvas,
+    cx: f64,
+    cy: f64,
+    w: f64,
+    h: f64,
+    keep: f64,
+    i: usize,
+    g: [3]palette.Color,
+) void {
     const y0: i64 = @intFromFloat(@trunc(cy - h));
     const x0: i64 = @intFromFloat(@trunc(cx - w));
     var y = y0;

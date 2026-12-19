@@ -62,7 +62,7 @@ pub const cable_end = @Vector(2, f32){ 5, 4 };
 pub fn burst_off(
     parts: *fx_particle.Pool,
     kind: fx_particle_kind.Id,
-    at_sub: engine_fixed.Vec,
+    at_sub: @Vector(2, i32),
     foot_sub: i32,
     count: usize,
     speed: f32,
@@ -75,9 +75,9 @@ pub fn burst_off(
 pub fn spray_off(
     parts: *fx_particle.Pool,
     kind: fx_particle_kind.Id,
-    at_sub: engine_fixed.Vec,
+    at_sub: @Vector(2, i32),
     foot_sub: i32,
-    from_sub: engine_fixed.Vec,
+    from_sub: @Vector(2, i32),
     count: usize,
 ) void {
     const at = engine_fixed.to_float(at_sub);
@@ -89,9 +89,9 @@ pub fn spray_off(
 
 pub fn spark_off(
     parts: *fx_particle.Pool,
-    at: engine_fixed.Vec,
+    at: @Vector(2, i32),
     foot: i32,
-    from: engine_fixed.Vec,
+    from: @Vector(2, i32),
     count: usize,
 ) void {
     const touch = contact(at, foot, from);
@@ -103,7 +103,7 @@ pub fn spark_off(
 // meeting point, its height over it and the blow's angle
 const Contact = struct { ground: @Vector(2, f32), z: f32, dir: f32 };
 
-fn contact(at_sub: engine_fixed.Vec, foot_sub: i32, from_sub: engine_fixed.Vec) Contact {
+fn contact(at_sub: @Vector(2, i32), foot_sub: i32, from_sub: @Vector(2, i32)) Contact {
     const at = engine_fixed.to_float(at_sub);
     const foot = engine_fixed.float_of(foot_sub);
     const from = engine_fixed.to_float(from_sub);
@@ -116,7 +116,7 @@ fn contact(at_sub: engine_fixed.Vec, foot_sub: i32, from_sub: engine_fixed.Vec) 
 }
 
 // with the bits its look throws (kb/design/weapons.txt blade levels)
-pub fn blade_hit(scene: Scene, at: engine_fixed.Vec, foot: i32, from: engine_fixed.Vec) void {
+pub fn blade_hit(scene: Scene, at: @Vector(2, i32), foot: i32, from: @Vector(2, i32)) void {
     const class = scene.player.fighter();
     if (!player_look.draws_own_blade(class)) return;
     const look = scene.skilltree.blade_gain(class);
@@ -142,7 +142,7 @@ pub fn poison_spurts(
     parts: *fx_particle.Pool,
     mobs: *const EntityMobs,
     i: usize,
-    from_at: engine_fixed.Vec,
+    from_at: @Vector(2, i32),
     level: u2,
 ) void {
     const from = engine_fixed.to_float(from_at);
@@ -244,7 +244,7 @@ pub fn graze(scene: Scene, box: [4]i32) void {
     scene.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(parts: *fx_particle.Pool, spot: engine_fixed.Vec) void {
+pub fn bush_bits(parts: *fx_particle.Pool, spot: @Vector(2, i32)) void {
     const corner = engine_fixed.from_px(spot);
     const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
     const at = corner + engine_fixed.from_px(.{ half_tile, 9 });

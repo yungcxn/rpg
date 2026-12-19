@@ -21,7 +21,7 @@ pub const Body = struct {
         return .{ .feet = feet, .half = half, .face = feet[1] - top + face_px };
     }
 
-    fn at(body: Body, side: f32, out: f32, height: f32) Spot {
+    fn at(body: Body, side: f32, out: f32, height: f32) @Vector(3, f32) {
         return .{ body.feet[0] + side * out, body.feet[1], height };
     }
 };
@@ -30,8 +30,6 @@ const flank_px = 4;
 const face_px = 2;
 
 /// x, the ground's y under the glove and its height over that ground (the palm's middle)
-pub const Spot = @Vector(3, f32);
-
 /// what the drawn glove does now: the view adds its smears, stars and puffs by it
 pub const Phase = enum {
     hover,
@@ -60,7 +58,7 @@ pub const Phase = enum {
 };
 
 pub const Place = struct {
-    at: Spot,
+    at: @Vector(3, f32),
     look: EngineSheetStrip,
     frame: u8 = 0,
     flip: bool = false,
@@ -78,7 +76,7 @@ pub const State = struct {
     side: f32,
     count: u2,
     // where the act began (the last act's place as it was left)
-    from: Spot,
+    from: @Vector(3, f32),
     // the act before this one (the slaps turn on the level from one into the next)
     was: Act,
     cut_in: bool,
@@ -88,8 +86,8 @@ pub const State = struct {
 pub const Around = struct {
     body: Body,
     // the glove's rest by the player's shoulder and its spot over the head while counting
-    hover: Spot,
-    head: Spot,
+    hover: @Vector(3, f32),
+    head: @Vector(3, f32),
     // the hold's ticks (the count's fingers pop as each is reached)
     held: u32,
     tick: u32,
@@ -172,13 +170,13 @@ fn share(ticks: u16, of: u16) f32 {
 }
 
 // an arc from `a` to `b`, `e` of the way (eased), lifted in its middle
-fn arc(a: Spot, b: Spot, e: f32, lift: f32) Spot {
-    const out = a + (b - a) * @as(Spot, @splat(e));
-    return out + Spot{ 0, 0, lift * @sin(std.math.pi * e) };
+fn arc(a: @Vector(3, f32), b: @Vector(3, f32), e: f32, lift: f32) @Vector(3, f32) {
+    const out = a + (b - a) * @as(@Vector(3, f32), @splat(e));
+    return out + @Vector(3, f32){ 0, 0, lift * @sin(std.math.pi * e) };
 }
 
 // the knife hand along the screen's way from `a` to `b`: a fly frame, 22.5 deg a step
-fn heading(a: Spot, b: Spot) u8 {
+fn heading(a: @Vector(3, f32), b: @Vector(3, f32)) u8 {
     const dx = b[0] - a[0];
     const dy = (b[1] - b[2]) - (a[1] - a[2]);
     if (dx == 0 and dy == 0) return 0;
@@ -190,7 +188,7 @@ fn heading(a: Spot, b: Spot) u8 {
 }
 
 // a flight `ticks` into `of` from `a` to `b`: the knife hand turned along it
-fn flight(a: Spot, b: Spot, ticks: u16, of: u16, lift: f32) Place {
+fn flight(a: @Vector(3, f32), b: @Vector(3, f32), ticks: u16, of: u16, lift: f32) Place {
     const now = arc(a, b, ease(share(ticks, of)), lift);
     const way = if (ticks == 0)
         heading(now, arc(a, b, ease(share(@min(ticks + 1, of), of)), lift))
@@ -199,9 +197,9 @@ fn flight(a: Spot, b: Spot, ticks: u16, of: u16, lift: f32) Place {
     return .{ .at = now, .look = art_glove.fly, .frame = way, .phase = .fly, .into = ticks };
 }
 
-fn hovering(around: Around) Spot {
+fn hovering(around: Around) @Vector(3, f32) {
     const bob = @sin(@as(f32, @floatFromInt(around.tick)) / bob_ticks) * bob_px;
-    return around.hover + Spot{ 0, 0, bob };
+    return around.hover + @Vector(3, f32){ 0, 0, bob };
 }
 
 fn home(state: State, around: Around) Place {
@@ -238,9 +236,9 @@ fn count(state: State, around: Around) Place {
     const e = ease(share(@min(state.ticks, count_rise_ticks), count_rise_ticks));
     const into = count_into(around.held);
     const pop: f32 = if (state.count > 0 and into < count_pop_ticks) 1 else 0;
-    const at = state.from + (around.head - state.from) * @as(Spot, @splat(e));
+    const at = state.from + (around.head - state.from) * @as(@Vector(3, f32), @splat(e));
     return .{
-        .at = at + Spot{ 0, 0, pop },
+        .at = at + @Vector(3, f32){ 0, 0, pop },
         .look = art_glove.count,
         .frame = state.count,
         .phase = .count,
@@ -250,10 +248,10 @@ fn count(state: State, around: Around) Place {
 
 // a swing's travel to `to`: on the level out of the slap before (the old swing's through, edge
 // on, then `look`'s first frame on its own side: no hop), or an arc flown
-fn travel(state: State, to: Spot, look: EngineSheetStrip) Place {
+fn travel(state: State, to: @Vector(3, f32), look: EngineSheetStrip) Place {
     if (state.was != .slap) return flight(state.from, to, state.ticks, fly_ticks, fly_lift);
     const e = ease(share(state.ticks + 1, fly_ticks));
-    const at = state.from + (to - state.from) * @as(Spot, @splat(e));
+    const at = state.from + (to - state.from) * @as(@Vector(3, f32), @splat(e));
     // the slap before came from the other side
     const old_flip = state.side > 0;
     return switch (state.ticks * 4 / fly_ticks) {
@@ -271,7 +269,8 @@ fn slap(state: State, body: Body) Place {
     const t = state.ticks;
     if (t < fly_ticks) return travel(state, cock_at, art_glove.slap);
     if (t < fly_ticks + cock_ticks) {
-        const wound = cock_at + Spot{ s * @as(f32, @floatFromInt((t - fly_ticks) / 2)), 0, 0 };
+        const back: f32 = @floatFromInt((t - fly_ticks) / 2);
+        const wound = cock_at + @Vector(3, f32){ s * back, 0, 0 };
         return .{ .at = wound, .look = art_glove.slap, .flip = flip, .phase = .cock };
     }
     if (t < contact) return .{
@@ -321,7 +320,7 @@ fn flick(state: State, body: Body) Place {
     if (t < fly_ticks) return travel(state, aim, art_glove.flick);
     if (t < contact) return .{ .at = aim, .look = art_glove.flick, .flip = flip, .phase = .load };
     const after = t - contact;
-    const pulled = aim - Spot{ s * flick_pull, 0, 0 };
+    const pulled = aim - @Vector(3, f32){ s * flick_pull, 0, 0 };
     if (after < flicked_ticks) return .{
         .at = pulled,
         .look = art_glove.flick,
@@ -334,7 +333,7 @@ fn flick(state: State, body: Body) Place {
     const back: f32 = @floatFromInt(@min(knock / 2, 3));
     const big = knock < knock_big_ticks;
     return .{
-        .at = pulled + Spot{ s * back, 0, 0 },
+        .at = pulled + @Vector(3, f32){ s * back, 0, 0 },
         .look = if (big) art_glove.flick else art_glove.knocked,
         .frame = @intFromBool(big),
         .flip = flip,
@@ -361,26 +360,28 @@ fn stomp(state: State, body: Body) Place {
     const contact = fight_weapon_glove.stomp_contact;
     const full = n == 3;
     if (full and t < rise_ticks) {
-        return .{ .at = over + Spot{ 0, 0, form_height }, .look = look, .phase = .form, .into = t };
+        const at = over + @Vector(3, f32){ 0, 0, form_height };
+        return .{ .at = at, .look = look, .phase = .form, .into = t };
     }
     if (t < rise_ticks) {
         const e = ease(share(t, rise_ticks));
-        const risen = over + Spot{ 0, 0, rise_height[n] };
-        const at = state.from + (risen - state.from) * @as(Spot, @splat(e));
+        const risen = over + @Vector(3, f32){ 0, 0, rise_height[n] };
+        const at = state.from + (risen - state.from) * @as(@Vector(3, f32), @splat(e));
         const small = e <= 0.5;
         return .{ .at = at, .look = if (small) art_glove.back else look, .phase = .rise };
     }
     if (t < contact) {
         const high = t < rise_ticks + (contact - rise_ticks) / 2;
         const height = if (high) drop_height[n] else drop_low;
-        return .{ .at = over + Spot{ 0, 0, height }, .look = look, .frame = 1, .phase = .drop };
+        const at = over + @Vector(3, f32){ 0, 0, height };
+        return .{ .at = at, .look = look, .frame = 1, .phase = .drop };
     }
     const after = t - contact;
     if (after < landed_ticks) {
         const first = after < landed_ticks / 2;
         const height: f32 = if (first) (if (full) 6 else 4) else 8;
         return .{
-            .at = over + Spot{ 0, 0, height },
+            .at = over + @Vector(3, f32){ 0, 0, height },
             .look = look,
             .frame = if (first) 2 else 1,
             .phase = .landed,
@@ -391,7 +392,7 @@ fn stomp(state: State, body: Body) Place {
         const k: f32 = @floatFromInt((after - landed_ticks) / 2);
         const climb: f32 = if (full) 6 else 4;
         return .{
-            .at = over + Spot{ 0, 0, 8 + climb * k },
+            .at = over + @Vector(3, f32){ 0, 0, 8 + climb * k },
             .look = look,
             .frame = 1,
             .phase = .lift,
@@ -434,12 +435,12 @@ test "the slap's spots: cocked out on its side, through the body, followed out t
         .was = .home,
         .cut_in = false,
     };
-    try std.testing.expectEqual(Spot{ 134, 50, 14 }, slap(state, body).at);
+    try std.testing.expectEqual(@Vector(3, f32){ 134, 50, 14 }, slap(state, body).at);
     state.ticks = fight_weapon_glove.slap_contact;
     try std.testing.expectEqual(Phase.contact, slap(state, body).phase);
-    try std.testing.expectEqual(Spot{ 109, 50, 11 }, slap(state, body).at);
+    try std.testing.expectEqual(@Vector(3, f32){ 109, 50, 11 }, slap(state, body).at);
     state.ticks += slap_after - 1;
-    try std.testing.expectEqual(Spot{ 74, 50, 15 }, slap(state, body).at);
+    try std.testing.expectEqual(@Vector(3, f32){ 74, 50, 15 }, slap(state, body).at);
 }
 
 test "the double clap: gone while popping in and parting, met at the contact, either side" {
@@ -448,7 +449,7 @@ test "the double clap: gone while popping in and parting, met at the contact, ei
     try std.testing.expectEqual(null, clapping(body, clap_ticks, true));
     const right = clapping(body, 12, false).?;
     const left = clapping(body, 12, true).?;
-    try std.testing.expectEqual(Spot{ 109, 50, 14 }, right.at);
-    try std.testing.expectEqual(Spot{ 91, 50, 14 }, left.at);
+    try std.testing.expectEqual(@Vector(3, f32){ 109, 50, 14 }, right.at);
+    try std.testing.expectEqual(@Vector(3, f32){ 91, 50, 14 }, left.at);
     try std.testing.expect(left.flip and right.frame == 1);
 }

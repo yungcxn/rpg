@@ -37,7 +37,7 @@ const swaps = [5][]const [2]palette.Color{
 };
 
 pub const maps = blk: {
-    var out: [5]Canvas.Remap = undefined;
+    var out: [5][16]palette.Color = undefined;
     for (&out, swaps) |*map, level_swaps| {
         for (map, 0..) |*color, i| color.* = @fromBackingInt(i);
         for (level_swaps) |swap| map[@backingInt(swap[0])] = swap[1];

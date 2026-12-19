@@ -9,7 +9,7 @@ const overworld = @import("../../overworld.zig");
 pub const Prey = union(enum) { mob: u8, dummy };
 
 /// where prey stands: its middle over its feet, the line a shot's ground track must meet
-pub fn ground(scene: Scene, body: Prey) engine_fixed.Vec {
+pub fn ground(scene: Scene, body: Prey) @Vector(2, i32) {
     return switch (body) {
         .mob => |i| .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) },
         .dummy => EntityDummy.feet(overworld.baked.dummy),
@@ -17,7 +17,7 @@ pub fn ground(scene: Scene, body: Prey) engine_fixed.Vec {
 }
 
 /// its body's middle, where a claw or a blow meets it
-pub fn middle(scene: Scene, body: Prey) engine_fixed.Vec {
+pub fn middle(scene: Scene, body: Prey) @Vector(2, i32) {
     return switch (body) {
         .mob => |i| scene.mobs.middle(i),
         .dummy => EntityDummy.hit_point(overworld.baked.dummy),
@@ -51,7 +51,7 @@ pub fn nearest_ahead(scene: Scene, least: f32, reach: i32) ?Prey {
 
 /// onto the prey's ground from `from` (the ground under the shot's start), else along the
 /// facing: a way `one` long
-pub fn toward(scene: Scene, body: ?Prey, from: engine_fixed.Vec) engine_fixed.Vec {
+pub fn toward(scene: Scene, body: ?Prey, from: @Vector(2, i32)) @Vector(2, i32) {
     const facing = engine_fixed.from_px(scene.player.dir.way());
     const target = body orelse return facing;
     return engine_fixed.unit(ground(scene, target) - from);

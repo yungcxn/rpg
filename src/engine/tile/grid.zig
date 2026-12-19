@@ -33,14 +33,19 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
         }
 
         /// where a slide ends, in subpixels, and the axes a wall stopped
-        const Slid = struct { pos: fixed.Vec, blocked: [2]bool };
+        const Slid = struct { pos: @Vector(2, i32), blocked: [2]bool };
 
         /// a box (x and y from the position's px, w and h, in px, each at least 1) moved by
         /// `step` subpixels: px by px along the line (engine Bresenham), an axis stopping at
         /// the first px whose leading edge enters a solid tile, snug against it; an axis never
         /// stopped keeps its subpixels; only entered tiles are tested, so nothing tunnels and a
         /// box overlapping a wall can still leave it (proofs/Proofs/Slide.lean)
-        pub fn slide(solid: *const Solid, pos: fixed.Vec, step: fixed.Vec, box: [4]i32) Slid {
+        pub fn slide(
+            solid: *const Solid,
+            pos: @Vector(2, i32),
+            step: @Vector(2, i32),
+            box: [4]i32,
+        ) Slid {
             const target = pos + step;
             var at = fixed.px(pos);
             var blocked = [2]bool{ false, false };
@@ -70,7 +75,7 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
         // column or row lies in a tile the box did not cover and that tile is solid
         fn enters_solid(
             solid: *const Solid,
-            at: fixed.Vec,
+            at: @Vector(2, i32),
             comptime axis: usize,
             delta: i32,
             box: [4]i32,
@@ -119,13 +124,14 @@ test "a slide stops snug at a wall, keeps the free axis and tunnels through noth
 
     const fast = Small.slide(&solid, start, .{ 3 * tile * fixed.one, 5 }, box);
     try std.testing.expectEqual([2]bool{ true, false }, fast.blocked);
-    try std.testing.expectEqual(fixed.Vec{ 2 * tile - 8, tile }, fixed.px(fast.pos));
+    try std.testing.expectEqual(@Vector(2, i32){ 2 * tile - 8, tile }, fixed.px(fast.pos));
     try std.testing.expectEqual(fixed.one - 1, @mod(fast.pos[0], fixed.one));
     try std.testing.expectEqual(start[1] + 5, fast.pos[1]);
 
     const free = Small.slide(&solid, start, .{ -fixed.sub(3.5), fixed.sub(20.25) }, box);
     try std.testing.expectEqual([2]bool{ false, false }, free.blocked);
-    try std.testing.expectEqual(start + fixed.Vec{ -fixed.sub(3.5), fixed.sub(20.25) }, free.pos);
+    const free_way = @Vector(2, i32){ -fixed.sub(3.5), fixed.sub(20.25) };
+    try std.testing.expectEqual(start + free_way, free.pos);
 
     const stuck = fixed.from_px(.{ 2 * tile + 2, tile + 2 });
     const out = Small.slide(&solid, stuck, .{ 0, fixed.sub(3) }, box);
