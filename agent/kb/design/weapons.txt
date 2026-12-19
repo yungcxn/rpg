@@ -358,6 +358,17 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   ember of the level 2 vein with embers trailing, level 3 a snow bolt with a warm sand chevron
   and sparks, no vanes; the piercing shot the same three twice as long on 32 px cells. The
   ivory arrow does not glow at night, ember and light do.
+  The draw's look (page 2026-12-19-ebur-charge, rounds 1-5, the user 2026-12-20: "perfect.
+  done"): a thin star on the nocked arrow's tip (1 px past it; facing right on the 2 px head's
+  upper row): a dot from charge 15, a plus from 30, at full the star for exactly the perfect
+  release window (flashing), then a steady point while held. Level 1 sand with a snow centre,
+  level 2 an ember star (orange, red tips) dripping embers, level 3 the white star swelling
+  before full, popping with long rays and a ring, turning + and x through the window, twinkling
+  after, its accents warm sand and peach round the white (the user: "warm color ... mixed in").
+  Motes spiral in from a ring and vanish into the star while the draw builds (level 1 four sand
+  specks, 2 six embers, 3 eight white with sand trails), bursting out once as a ring at full;
+  rings centred on the star to the px. Shapes and timings: agent/scratch/ebur-charge/gen.py.
+  Dropped for Ebur: the aim line, the ground ring; the wind drawn in went to the cyborg blast.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

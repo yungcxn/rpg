@@ -941,3 +941,19 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   white star, the rest you must think through also for the other levels all in relation. the
   white star for level 3 is not the only specialty for level 3"; around the player: "you suggest
   visually" (a page of options)
+2026-12-20 page 2026-12-19-ebur-charge (1 the arrowhead star per level; 2 around: a motes, b aim
+  line, c ring, d wind): "pls keep the wind drawn in idea for the cyborg ... for the cyborg blast.
+  then: id like the motes drawn in, its brilliant, but around the star pls that makes more sense.
+  and exaggerate the level 3 star animation pls the idea is good, the effects around it are good,
+  dont replace them extend them" (1 kept, level 3 exaggerated on top; 2 a, gathering on the star)
+2026-12-20 page 2026-12-19-ebur-charge round 2 (motes into the star; level 3 round 1 | round 2):
+  "now nice, i guess still misaligned isnt it? check really. and i guess the level 3 effects
+  should have some of that warm color aswell it needs to be mixed in. another round" (round 2
+  kept; the star sat a row low with a 1 px gap off the 2 px tall head: round 3 on the tip, level
+  3's sky accents warm)
+2026-12-20 round 3: "nah, the star was good as it was! the circles around the star were
+  misaligned! now the star is weird. i mean maybe the position is better, make just the star
+  thinner?" (round 4: round 2's thin star at round 3's spot on the tip; the rings and motes
+  rounded to the nearest px, they leaned up left of the star)
+2026-12-20 round 4: "a pixel higher?" (round 5: the star on the head's upper row facing right)
+2026-12-20 round 5: "perfect. done" (step 1 as shown; step 2 the warm level 3)

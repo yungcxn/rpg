@@ -1,4 +1,3 @@
-{"at":"2026-12-17 01:38","id":"glove-icon","title":"the hud sign (turning) and the bag icon a glove, not a roll","how":"built in main (hand drawn 16 px glove: full, half, edge on at 128,45; bag icon 11,47)"}
 {"at":"2026-12-17 02:00","id":"glove-art-page-2","title":"page round 2: clap, rays, the cut in, the long count, the icons in game","how":"answered (taste.txt 2026-12-17 round 2; next: glove-round-3)"}
 {"at":"2026-12-17 02:00","id":"glove-round-3","title":"round 2 answers: icon thumb, count 0.6/1.2/1.8 s, the forming cloud after the banner","how":"built in main (form phase, cut_in cleared after the stop, charge 36/108/228, icon thumb)"}
 {"at":"2026-12-17 02:04","id":"glove-art-page-3","title":"page round 3: the forming cloud, the shorter count, the icon","how":"answered (thumb a px shorter and in, the rest good; next: glove-round-3)"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-19 22:36","id":"ebur-carry","title":"the bow in hand at idle, walk, run and roll (today the bare body; Kittygun has its own)","how":"answered (carry and roll bow kept as built; nothing to build)"}
 {"at":"2026-12-19 23:08","id":"ebur-arrows","title":"arrow cells per heading and kind (ivory, slowing, light), effect.zig, page","how":"answered (fan as arcs, way slower, out at the bow; next: ebur-fan)"}
 {"at":"2026-12-19 23:18","id":"ebur-fan","title":"fan and volley as real arcs (quarter, half circle), arrows slower, out at the bow","how":"built in main (fan 90, volley 180, arrows 3/2/6 px, out at the bow)"}
+{"at":"2026-12-20 00:21","id":"ebur-charge-look","title":"page: the held heavy's charge per level (level 3 full: a white star, more), around","how":"answered (round 5 picked, warm level 3; next: ebur-charge-build)"}

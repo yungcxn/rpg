@@ -24,7 +24,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-19 23:05",
       "after": [],
       "notes": [
@@ -143,13 +143,22 @@
         {
           "id": "ebur-charge-look",
           "title": "page: the held heavy's charge per level (level 3 full: a white star, more), around",
-          "state": "review",
+          "state": "done",
           "notes": [
-            "1 the star ladder (agent's pick): dot, plus, star = the perfect window, then a point",
-            "2 around: a motes, b aim line, c closing ring, d wind; tabs per level",
+            "round 1 answered: motes (around the star), level 3 star extended; wind -> cyborg",
+            "round 5: thin star on the tip (upper row), rings centred (rounding), level 3 sky | warm",
             "mockups: scratch/ebur-charge gen.py over cap.txt frames; after: build the pick in view"
-          ],
-          "page": "2026-12-19-ebur-charge"
+          ]
+        },
+        {
+          "id": "ebur-charge-build",
+          "title": "build the draw's look: star on the tip, motes into it, per level, goldens",
+          "state": "ready",
+          "notes": [
+            "kb/design/weapons.txt Ebur draw's look; shapes and timings scratch/ebur-charge/gen.py",
+            "tip per facing and pose (right 171,94, down 160,102 at tp 40 29); left, up unmeasured",
+            "blades' glint: view/fight/blade.zig charge_glint; window = Ebur.perfect_ticks"
+          ]
         },
         {
           "id": "ebur-sign",
@@ -331,7 +340,7 @@
           "notes": [
             "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
             "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
-            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+            "pages lost: rebuild mockups with px page tools; charge look: wind drawn in (12-20)"
           ]
         },
         {
