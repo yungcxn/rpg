@@ -3,7 +3,9 @@
 # (playbooks/3d-pixel.txt). Per level 8 rows from 98: a facing a row pair (down, up, right,
 # left), the loose (6 frames) at 169, the drawn walk (7) at 187, wide 3 (art/player.zig ebur);
 # the glow of levels 2 and 3 16 rows under its body: the light alone, a shimmer 1 px in 3 at
-# level 2, two at level 3 (halo, px rasterize)
+# level 2, two at level 3 (halo, px rasterize). The carry the same way from 104,82, wide 2:
+# idle 104, walk 108, hurt 120 and its flash 122 (no glow), run 124, the roll's bow alone 136
+# (drawn over the drawn roll; none facing left, the right's flipped)
 bow_l1_down 169 98 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 bow_walk_l1_down 187 98 wide 3 paste neck agent/workfiles/art/player/head_down.txt 8 11
 bow_l1_up 169 100 wide 3 paste neck agent/workfiles/art/player/head_up.txt 8 11
@@ -44,3 +46,102 @@ glow_bow_l3_right 169 134 halo bow_l3_right 2 wide 3
 glow_bow_walk_l3_right 187 134 halo bow_walk_l3_right 2 wide 3
 glow_bow_l3_left 169 136 halo bow_l3_left 2 wide 3
 glow_bow_walk_l3_left 187 136 halo bow_walk_l3_left 2 wide 3
+carry_idle_l1_down 104 82 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_walk_l1_down 108 82 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l1_down 120 82 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l1_down 122 82 flash wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_run_l1_down 124 82 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_roll_l1_down 136 82 wide 2
+carry_idle_l1_up 104 84 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_walk_l1_up 108 84 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l1_up 120 84 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l1_up 122 84 flash wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_run_l1_up 124 84 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_roll_l1_up 136 84 wide 2
+carry_idle_l1_right 104 86 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_walk_l1_right 108 86 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l1_right 120 86 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l1_right 122 86 flash wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_run_l1_right 124 86 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_roll_l1_right 136 86 wide 2
+carry_idle_l1_left 104 88 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_walk_l1_left 108 88 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l1_left 120 88 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l1_left 122 88 flash wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_run_l1_left 124 88 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_idle_l2_down 104 90 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_walk_l2_down 108 90 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l2_down 120 90 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l2_down 122 90 flash wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_run_l2_down 124 90 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_roll_l2_down 136 90 wide 2
+carry_idle_l2_up 104 92 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_walk_l2_up 108 92 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l2_up 120 92 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l2_up 122 92 flash wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_run_l2_up 124 92 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_roll_l2_up 136 92 wide 2
+carry_idle_l2_right 104 94 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_walk_l2_right 108 94 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l2_right 120 94 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l2_right 122 94 flash wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_run_l2_right 124 94 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_roll_l2_right 136 94 wide 2
+carry_idle_l2_left 104 96 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_walk_l2_left 108 96 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l2_left 120 96 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l2_left 122 96 flash wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_run_l2_left 124 96 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_idle_l3_down 104 98 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_walk_l3_down 108 98 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l3_down 120 98 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_hurt_l3_down 122 98 flash wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_run_l3_down 124 98 wide 2 paste neck agent/workfiles/art/player/head_down.txt 8 11
+carry_roll_l3_down 136 98 wide 2
+carry_idle_l3_up 104 100 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_walk_l3_up 108 100 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l3_up 120 100 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_hurt_l3_up 122 100 flash wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_run_l3_up 124 100 wide 2 paste neck agent/workfiles/art/player/head_up.txt 8 11
+carry_roll_l3_up 136 100 wide 2
+carry_idle_l3_right 104 102 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_walk_l3_right 108 102 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l3_right 120 102 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_hurt_l3_right 122 102 flash wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_run_l3_right 124 102 wide 2 paste neck agent/workfiles/art/player/head_right.txt 8 11
+carry_roll_l3_right 136 102 wide 2
+carry_idle_l3_left 104 104 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_walk_l3_left 108 104 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l3_left 120 104 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_hurt_l3_left 122 104 flash wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+carry_run_l3_left 124 104 wide 2 paste neck agent/workfiles/art/player/head_left.txt 8 11
+glow_carry_idle_l2_down 104 106 halo carry_idle_l2_down 1 wide 2
+glow_carry_walk_l2_down 108 106 halo carry_walk_l2_down 1 wide 2
+glow_carry_run_l2_down 124 106 halo carry_run_l2_down 1 wide 2
+glow_carry_roll_l2_down 136 106 halo carry_roll_l2_down 1 wide 2
+glow_carry_idle_l2_up 104 108 halo carry_idle_l2_up 1 wide 2
+glow_carry_walk_l2_up 108 108 halo carry_walk_l2_up 1 wide 2
+glow_carry_run_l2_up 124 108 halo carry_run_l2_up 1 wide 2
+glow_carry_roll_l2_up 136 108 halo carry_roll_l2_up 1 wide 2
+glow_carry_idle_l2_right 104 110 halo carry_idle_l2_right 1 wide 2
+glow_carry_walk_l2_right 108 110 halo carry_walk_l2_right 1 wide 2
+glow_carry_run_l2_right 124 110 halo carry_run_l2_right 1 wide 2
+glow_carry_roll_l2_right 136 110 halo carry_roll_l2_right 1 wide 2
+glow_carry_idle_l2_left 104 112 halo carry_idle_l2_left 1 wide 2
+glow_carry_walk_l2_left 108 112 halo carry_walk_l2_left 1 wide 2
+glow_carry_run_l2_left 124 112 halo carry_run_l2_left 1 wide 2
+glow_carry_idle_l3_down 104 114 halo carry_idle_l3_down 2 wide 2
+glow_carry_walk_l3_down 108 114 halo carry_walk_l3_down 2 wide 2
+glow_carry_run_l3_down 124 114 halo carry_run_l3_down 2 wide 2
+glow_carry_roll_l3_down 136 114 halo carry_roll_l3_down 2 wide 2
+glow_carry_idle_l3_up 104 116 halo carry_idle_l3_up 2 wide 2
+glow_carry_walk_l3_up 108 116 halo carry_walk_l3_up 2 wide 2
+glow_carry_run_l3_up 124 116 halo carry_run_l3_up 2 wide 2
+glow_carry_roll_l3_up 136 116 halo carry_roll_l3_up 2 wide 2
+glow_carry_idle_l3_right 104 118 halo carry_idle_l3_right 2 wide 2
+glow_carry_walk_l3_right 108 118 halo carry_walk_l3_right 2 wide 2
+glow_carry_run_l3_right 124 118 halo carry_run_l3_right 2 wide 2
+glow_carry_roll_l3_right 136 118 halo carry_roll_l3_right 2 wide 2
+glow_carry_idle_l3_left 104 120 halo carry_idle_l3_left 2 wide 2
+glow_carry_walk_l3_left 108 120 halo carry_walk_l3_left 2 wide 2
+glow_carry_run_l3_left 124 120 halo carry_run_l3_left 2 wide 2

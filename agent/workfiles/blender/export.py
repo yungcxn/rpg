@@ -191,6 +191,11 @@ def key_reaches(ch, arm):
         ik.keyframe_insert("influence", frame=ticks[0] - 1)
         for tick in ticks:
             point = reach[tick].get(bone)
+            if tick - 1 not in reach:
+                # the key's interpolation may not hold (a background run keeps bezier): off
+                # right before, so no ramp from the last reach reaches a frame between
+                ik.influence = 0.0
+                ik.keyframe_insert("influence", frame=tick - 1)
             ik.influence = 0.0 if point is None else 1.0
             ik.keyframe_insert("influence", frame=tick)
             if point is not None:

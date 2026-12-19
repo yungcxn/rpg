@@ -338,12 +338,16 @@ pub const kitty = struct {
 // Ebur's bow is in the body (agent/workfiles/art/player/bow.txt): the loose (nock, half, full,
 // loose, follow, rest) and the drawn walk (the full draw standing, six strides), a level's bodies
 // `level_rows` under the one before; levels 2 and 3 light their bow by a glow strip `glow_rows`
-// under the body, the light alone and its shimmer
+// under the body, the light alone and its shimmer; out of its moves the bow is carried in hand
+// (`in_hand`, the look's bodies frame for frame), over the drawn roll the bow alone (`roll_bow`)
 pub const ebur = struct {
-    pub const loose = bows(169, 6);
-    pub const walk = bows(187, 7);
+    pub const loose = bows(169, 98, 6, 3);
+    pub const walk = bows(187, 98, 7, 3);
     pub const level_rows = 8;
     pub const glow_rows = 2 * level_rows;
+    pub const in_hand = [3]SheetStrip.Look{ carried(0), carried(1), carried(2) };
+    pub const roll_bow = flipped_left(bows(136, carry_top, 9, 2));
+    const carry_top = 82;
 
     /// the body of a level `gain` levels over the first, from the first's
     pub fn leveled(strip: SheetStrip, gain: u2) SheetStrip {
@@ -352,14 +356,52 @@ pub const ebur = struct {
         return out;
     }
 
-    fn bows(tx: u8, frames: u8) SheetStrip.Strips {
-        const top = 98;
+    fn carried(gain: u2) SheetStrip.Look {
+        var out = look;
+        out.idle = level_all(bows(104, carry_top, 2, 2), gain);
+        out.move = level_all(bows(108, carry_top, 6, 2), gain);
+        out.hurt = level_all(bows(120, carry_top, 1, 2), gain);
+        out.hurt_flash = level_all(bows(122, carry_top, 1, 2), gain);
+        out.run = level_all(bows(124, carry_top, 6, 2), gain);
+        return out;
+    }
+
+    fn level_all(strips: SheetStrip.Strips, gain: u2) SheetStrip.Strips {
+        var out = strips;
+        for (&out.values) |*strip| strip.* = leveled(strip.*, gain);
+        return out;
+    }
+
+    // the left is the right's flipped (as the drawn roll's)
+    fn flipped_left(strips: SheetStrip.Strips) SheetStrip.Strips {
+        var out = strips;
+        var left = strips.get(.right);
+        left.flip = true;
+        out.set(.left, left);
+        return out;
+    }
+
+    fn bows(tx: u8, top: u8, frames: u8, w: u8) SheetStrip.Strips {
         return .init(.{
-            .down = .{ .tx = tx, .ty = top, .frames = frames, .w = 3 },
-            .up = .{ .tx = tx, .ty = top + 2, .frames = frames, .w = 3 },
-            .right = .{ .tx = tx, .ty = top + 4, .frames = frames, .w = 3 },
-            .left = .{ .tx = tx, .ty = top + 6, .frames = frames, .w = 3 },
+            .down = .{ .tx = tx, .ty = top, .frames = frames, .w = w },
+            .up = .{ .tx = tx, .ty = top + 2, .frames = frames, .w = w },
+            .right = .{ .tx = tx, .ty = top + 4, .frames = frames, .w = w },
+            .left = .{ .tx = tx, .ty = top + 6, .frames = frames, .w = w },
         });
+    }
+
+    // the carry stands in for the look's bodies frame for frame, the roll's bow over its body
+    comptime {
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
+            const first = in_hand[0];
+            const same = first.idle.get(dir).frames == idle.get(dir).frames and
+                first.move.get(dir).frames == move.get(dir).frames and
+                first.run.get(dir).frames == run.get(dir).frames and
+                first.hurt.get(dir).frames == hurt.get(dir).frames and
+                roll_bow.get(dir).frames == roll.get(dir).frames and
+                roll_bow.get(dir).flip == roll.get(dir).flip;
+            if (!same) @compileError("an Ebur carry strip's frames differ from the look's");
+        }
     }
 };
 

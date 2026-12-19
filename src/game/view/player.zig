@@ -70,7 +70,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
         view_form.add(sorted, game, look.draw_t, body, feet_key);
         const dir = player_look.shown_dir(&game.player);
         const side = dir == .left or dir == .right;
-        const wound_up = game.player.swing_phase() == 0;
+        // out of a move the last move's spec is stale: no wind up holds a blade behind
+        const wound_up = game.player.mode == .attack and game.player.swing_phase() == 0;
         const blade_behind = switch (player_look.pose(&game.player).blade_side) {
             .side => side,
             .before => false,

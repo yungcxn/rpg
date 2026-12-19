@@ -19,7 +19,7 @@ pub fn strip(player: *const Player) SheetStrip {
         const cells = player.drawn_form().cells(player.scariness);
         return cells.morph orelse cells.look.idle.get(.down);
     }
-    const look = player.shape().cells(player.scariness).look;
+    const look = held_look(player);
     if (player.grip != null) return look.hurt_flash.get(player.dir);
     if (player.flinching()) {
         const flash = @reduce(.Add, @abs(player.knock)) > flash_knock;
@@ -33,6 +33,12 @@ pub fn strip(player: *const Player) SheetStrip {
         .attack => attack_strip(player, player.spec()),
         .morph => unreachable,
     };
+}
+
+// Ebur's bow carried in hand: its bodies per level stand in for the look's
+fn held_look(player: *const Player) *const SheetStrip.Look {
+    if (player.fighter() == .ebur) return &art_player.ebur.in_hand[player.gain];
+    return &player.shape().cells(player.scariness).look;
 }
 
 // Kittygun's cat in the arms: its bodies stand in for the look's
@@ -64,16 +70,25 @@ fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     return if (move_pose.leveled) art_player.ebur.leveled(body, player.gain) else body;
 }
 
-/// the light of a body drawn per level (Ebur's bow) over the `body` sprite, its shimmer around
-/// it; none at the first level
+/// the light of a body drawn per level (Ebur's bow, in a move or carried) over the `body`
+/// sprite, its shimmer around it; none at the first level
 pub fn glow(player: *const Player, body: layout.Sprite) ?layout.Sprite {
-    const own_body = player.mode == .attack and player.grip == null and !player.flinching();
-    if (!own_body or !pose(player).leveled or player.gain == 0) return null;
-    var lit: layout.Cell = @bitCast(body.cell);
-    lit.ty += art_player.ebur.glow_rows;
-    lit.glow = true;
-    var out = body;
-    out.cell = @bitCast(lit);
+    if (player.gain == 0 or player.grip != null or player.flinching()) return null;
+    const lit_body = switch (player.mode) {
+        .attack => pose(player).leveled,
+        .idle, .walk, .run => player.fighter() == .ebur,
+        .roll, .morph => false,
+    };
+    return if (lit_body) lit(body) else null;
+}
+
+/// the glow strip's sprite over a leveled bow sprite
+pub fn lit(bow: layout.Sprite) layout.Sprite {
+    var light: layout.Cell = @bitCast(bow.cell);
+    light.ty += art_player.ebur.glow_rows;
+    light.glow = true;
+    var out = bow;
+    out.cell = @bitCast(light);
     return out;
 }
 

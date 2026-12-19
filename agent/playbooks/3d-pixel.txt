@@ -12,6 +12,8 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    SHOTS (action, facing, the ticks the game shows, parts hidden per shot or per frame;
    every action keys one timeline, so each needs its own ticks: export.py warns on a clash),
    MARKS (bone heads written per frame: a hand for blade specs, a neck for heads).
+   REACH (ik per tick): export.py keys its influence off right before and after each reach
+   (2026-12-19: a background run keeps bezier keys, the roll's ik bled into the carry frames).
 2. Export: blender -b --factory-startup -P agent/workfiles/blender/export.py --
    agent/workfiles/blender/<name>.py agent/scratch/<name>.tri
    [--blend agent/scratch/<name>.blend] (seconds; the .blend opens in blender to look at the rig
@@ -23,15 +25,17 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    drawn heads, poses (keys, timing), then materials (ramps and base in px/raster/Material.zig),
    lines (inked pairs). Fix the tool when a rule is wrong for every frame, the model
    when one shape is wrong.
-5. Sheet: zig build px -- free <w> <h> for space, a spec like agent/workfiles/art/player/
-   sheet.txt (<shot> <tx> <ty> [options]), zig build px -- rasterize agent/scratch/<name>.tri
-   <spec>, then the strips in the actor's src/game/art/ file. A pose past its cell (the clip
-   ratchet, test/grade/clipped.txt) gets a wider or taller strip (EngineSheetStrip w, h; offsets
-   in whole tiles), never a moved figure: either wide 3 or tall 3 on the spec line (the export's
-   cell padded at the sides or on top, agent/workfiles/art/player/sheet.txt) or a bigger export cell
-   cut per strip with cell <w> <h> (same ground point, agent/workfiles/art/wolf/sheet.txt).
-   An outline touching the cell edge is no cut (2026-12-08: a strict edge rule flagged 91
-   frames, 87 fit exactly): px raster the shot wide 5 tall 4 and look for ink past the cell.
+5. Sheet: zig build px -- free <w> <h> for space (it counts another sprite's empty cell margin
+   as free: check the strips in src/game/art around the rect; 2026-12-19 the crab's), a spec
+   like agent/workfiles/art/player/sheet.txt (<shot> <tx> <ty> [options]), zig build px --
+   rasterize agent/scratch/<name>.tri <spec>, then the strips in the actor's src/game/art/ file.
+   A pose past its cell (the clip ratchet, test/grade/clipped.txt) gets a wider or taller strip
+   (EngineSheetStrip w, h; offsets in whole tiles), never a moved figure: either wide 3 or tall
+   3 on the spec line (the export's cell padded at the sides or on top,
+   agent/workfiles/art/player/sheet.txt) or a bigger export cell cut per strip with cell <w> <h>
+   (same ground point, agent/workfiles/art/wolf/sheet.txt). An outline touching the cell edge is
+   no cut (2026-12-08: a strict edge rule flagged 91 frames, 87 fit exactly): px raster the shot
+   wide 5 tall 4 and look for ink past the cell.
 5a. The png is the source (kb/design/dev.txt game sources): before a rerun over drawn tiles, px
    patch records the hand edits against a fresh render; lay them back (patch on the line).
 5b. Regenerate after a model or export change (all shots and the 27 arc blades; the swing

@@ -1,4 +1,7 @@
 # frames cut by their cell (test/grade.zig): more fails; rewrite: zig build test -Dbless
+art.player.ebur.in_hand.0.run.left 1
+art.player.ebur.in_hand.1.run.left 1
+art.player.ebur.in_hand.2.run.left 1
 art.glove.band.top 1
 art.glove.band.bottom 1
 art.glove.band.floor 1

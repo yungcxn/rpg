@@ -513,6 +513,36 @@ test "ebur: the bow body by level, its light over it past the first, none while 
     try testing.expectEqual(null, player_look.glow(&player, placed));
 }
 
+test "ebur: carried at idle, walk, run and the flinch per level, lit past the first; bare else" {
+    const testing = std.testing;
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
+    player.weapon = .ebur;
+    player.dir = .left;
+    const in_hand = &art_player.ebur.in_hand;
+    try testing.expectEqual(in_hand[0].idle.get(.left), player_look.strip(&player));
+    try testing.expectEqual(null, player_look.glow(&player, player_look.sprite(&player)));
+    player.gain = 1;
+    player.mode = .walk;
+    try testing.expectEqual(in_hand[1].move.get(.left), player_look.strip(&player));
+    try testing.expectEqual(
+        in_hand[0].move.get(.left).ty + art_player.ebur.level_rows,
+        player_look.strip(&player).ty,
+    );
+    try testing.expect(player_look.glow(&player, player_look.sprite(&player)) != null);
+    player.mode = .run;
+    try testing.expectEqual(in_hand[1].run.get(.left), player_look.strip(&player));
+    player.mode = .roll;
+    try testing.expectEqual(art_player.roll.get(.left), player_look.strip(&player));
+    try testing.expectEqual(null, player_look.glow(&player, player_look.sprite(&player)));
+    player.mode = .idle;
+    player.knock = .{ fixed.sub(4.0), 0 };
+    try testing.expectEqual(in_hand[1].hurt_flash.get(.left), player_look.strip(&player));
+    try testing.expectEqual(null, player_look.glow(&player, player_look.sprite(&player)));
+    player.knock = .{ 0, 0 };
+    player.weapon = .hedgecutter;
+    try testing.expectEqual(art_player.idle.get(.left), player_look.strip(&player));
+}
+
 test "ebur: the wind up draws nock, half, full; off a held draw the release starts full" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));

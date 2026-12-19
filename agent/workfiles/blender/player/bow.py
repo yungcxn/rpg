@@ -121,7 +121,11 @@ def limb_point(grip, limb, ahead, bend, t):
 def build(level, hold_name, k, frame):
     tag = f"l{level}_{hold_name}_{k}"
     grip, limb, ahead, nock = bow_of(HOLDS[hold_name], frame)
-    bend = frame["bend"]
+    strung(tag, "bow", level, grip, limb, ahead, nock, frame["bend"], frame["arrow"])
+    return tag
+
+
+def strung(tag, bone, level, grip, limb, ahead, nock, bend, arrow):
     for i in range(SEGMENTS * 2):
         t0 = -1 + i / SEGMENTS
         t1 = t0 + 1 / SEGMENTS
@@ -130,35 +134,85 @@ def build(level, hold_name, k, frame):
         mid = (t0 + t1) / 2
         r = 0.62 if abs(mid) < 0.8 else 0.5
         lit = level == 3 and abs(mid) > 0.12
-        S.rod(f"bow_limb{i}.{tag}", "bow", a, b, r, LIGHT if lit else "ivory")
+        S.rod(f"bow_limb{i}.{tag}", bone, a, b, r, LIGHT if lit else "ivory")
         if level == 2 and 0.15 < abs(mid) < 0.9:
             # an ember vein on both broad faces of the limb: the one the view sees carries it
             for j, side in enumerate((-1, 1)):
                 face = S.mul(S.unit(S.cross(limb, ahead)), VEIN_OUT * side)
-                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), EMBER_R,
+                S.rod(f"bow_vein{i}_{j}.{tag}", bone, S.add(a, face), S.add(b, face), EMBER_R,
                       "ember")
-    S.rod(f"bow_grip.{tag}", "bow", S.add(grip, S.mul(limb, -1.0)), S.add(grip, limb), 0.8,
+    S.rod(f"bow_grip.{tag}", bone, S.add(grip, S.mul(limb, -1.0)), S.add(grip, limb), 0.8,
           "ivory_grip")
     string = LIGHT if level == 3 else "bow_string"
     for end in (-1, 1):
-        S.rod(f"bow_string{end + 1}.{tag}", "bow", limb_point(grip, limb, ahead, bend, end),
+        S.rod(f"bow_string{end + 1}.{tag}", bone, limb_point(grip, limb, ahead, bend, end),
               nock, 0.28, string)
-    if frame["arrow"]:
+    if arrow:
         tip = S.add(grip, S.mul(ahead, ARROW_AHEAD))
-        S.rod(f"arrow.{tag}", "bow", nock, tip, 0.3,
+        S.rod(f"arrow.{tag}", bone, nock, tip, 0.3,
               "arrow_light" if level == 3 else "arrow_shaft")
-        S.rod(f"arrow_head.{tag}", "bow", tip, S.add(tip, ahead), 0.55,
+        S.rod(f"arrow_head.{tag}", bone, tip, S.add(tip, ahead), 0.55,
               "arrow_light" if level > 1 else "arrow_head", "cone")
-        S.rod(f"arrow_fletch.{tag}", "bow", nock, S.add(nock, ahead), 0.5,
+        S.rod(f"arrow_fletch.{tag}", bone, nock, S.add(nock, ahead), 0.5,
               "arrow_light" if level == 3 else "arrow_fletch")
+
+
+# the carry (kb/design/weapons.txt Ebur, the carry): braced, no arrow, a diagonal held in one
+# hand (the drawn heads hide anything upright over the shoulders); it rides the hand bone, so
+# it swings with the arm. Per facing the hand and the lean: facing down across the body (the
+# upper tip in to the chest), facing up out beside the head, from a side in the near hand
+# along the body (the upper tip behind, the lower ahead)
+CARRY_GRIP = vec("CARRY_G", "4.1,-0.45,4.4")
+CARRY_BRACE = 3.4
+
+
+# per facing: the lean (out of upright, deg) and its way, the hand, the bow arm's upper arm and
+# forearm (deg forward, the fist's height), the choke (px the bow rides up through the fist,
+# so a tip clears the ground through the stride). The bow is built against the arm's lift
+# forward, so it leans as told once held
+def hold(facing, lean, way, hand, arm, fore, choke):
+    k = facing.upper()
+    return D(lean=vec(f"LEAN_{k}", str(lean))[0], way=way, hand=hand,
+             arm=vec(f"ARM_{k}", str(arm))[0], fore=vec(f"FORE_{k}", str(fore))[0],
+             choke=vec(f"CHOKE_{k}", str(choke))[0])
+
+
+CARRY_HOLDS = {
+    "down": hold("down", 38, "in", "L", -10, -60, 2.0),
+    "up": hold("up", 50, "out", "L", -10, -60, 0),
+    "right": hold("right", 62, "side", "R", -25, -60, 1.5),
+    "left": hold("left", 62, "side", "L", -25, -60, 1.5),
+}
+
+
+def build_carry(level, facing):
+    h = CARRY_HOLDS[facing]
+    tag = f"c{level}_{facing}"
+    sign = 1 if h["hand"] == "L" else -1
+    across = (1, 0, 0)
+    grip = (sign * CARRY_GRIP[0], CARRY_GRIP[1], CARRY_GRIP[2])
+    if h["way"] == "side":
+        limb = turn((0, 0, 1), across, -h["lean"])
+        ahead = turn((0, -1, 0), across, -h["lean"])
+    else:
+        out = sign if h["way"] == "out" else -sign
+        limb = turn((0, 0, 1), (0, 1, 0), out * h["lean"])
+        ahead = turn((out, 0, 0), (0, 1, 0), out * h["lean"])
+    lift = -(h["arm"] + h["fore"])
+    limb, ahead = (turn(v, across, lift) for v in (limb, ahead))
+    grip = S.add(grip, S.mul(limb, h["choke"]))
+    nock = S.add(grip, S.mul(ahead, -CARRY_BRACE))
+    strung(tag, f"hand.{h['hand']}", level, grip, limb, ahead, nock, 0.0, False)
     return tag
 
 
 HOLD_NAMES = sorted(set(HOLD_OF.values()))
 TAGS = {(level, h, k): build(level, h, k, f) for level in (1, 2, 3) for h in HOLD_NAMES
         for k, f in enumerate(LOOSE_FRAMES)}
+CARRIES = {(level, facing): build_carry(level, facing) for level in (1, 2, 3)
+           for facing in CARRY_HOLDS}
 PARTS = list(P.PARTS) + S.PARTS
-BOW = {t: [] for t in TAGS.values()}
+BOW = {t: [] for t in list(TAGS.values()) + list(CARRIES.values())}
 for n, *_ in PARTS:
     if n.startswith(("bow_", "arrow")):
         BOW[n.split(".", 1)[1]].append(n)
@@ -270,3 +324,97 @@ for fi, facing in enumerate(FACINGS):
             if level > 1:
                 SHOTS.append((f"glow_{shot}_l{level}_{facing}", f"bow_{facing}", facing,
                               ticks[sl], [glow(t) for t in tags[sl]]))
+
+
+# the carry per facing: the base idle, walk, run and flinch with the bow arm's swing damped
+# (the bow's weight) and its fist lifted a little so the lower tip clears the ground
+CARRY_BASE = 70000
+# per part its first key, frames, ticks apart, the share of the bow arm's swing kept and the
+# bow arm raised further forward from a side (deg: the run's low stance frames)
+CARRY_PARTS = (("idle", P.IDLE, 2, 40, 0.5, 0), ("walk", P.WALK, 6, 8, 0.4, 0),
+               ("hurt", P.HURT, 1, 0, 0.5, 0),
+               ("run", P.RUN, 6, P.run_frame, 0.15, vec("RUN_RAISE", "12")[0]))
+
+
+def carried(p, facing, share, raise_deg=0.0):
+    h = CARRY_HOLDS[facing]
+    side = h["hand"]
+    q = dict(p)
+    swing = p.get(f"upperarm.{side}", (0, 0, 0))
+    # only the forward swing: swung back the bow would dip its lower tip into the ground
+    q[f"upperarm.{side}"] = (h["arm"] - raise_deg + min(0.0, swing[0]) * share, 0, 0)
+    q[f"forearm.{side}"] = (h["fore"], 0, 0)
+    return q
+
+
+# the roll (the drawn body, art/player.zig roll; the left is the right flipped): the bow alone
+# drawn over it, turning with a tucked body on the pivot as the drawing tumbles; per frame
+# the turn (deg forward) and the drawn ball's middle (cell px down, measured on the sheet;
+# None standing)
+ROLL = {
+    "right": ((0, None), (20, None), (110, 23.8), (180, 20.3), (250, 22.4), (320, 23.5),
+              (360, None), (360, None), (360, None)),
+    "down": ((60, 18.6), (90, 18.8), (135, 20.9), (180, 22.3), (225, 22.9), (270, 24.7),
+             (300, 24.8), (340, 21.0), (360, None)),
+    "up": ((0, None), (45, 18.5), (90, 19.0), (135, 21.3), (180, 22.7), (225, 22.0),
+           (270, 24.0), (315, 20.2), (360, None)),
+}
+TUCK = P.pose(spine=(35, 0, 0), neck=(20, 0, 0), thigh_L=(-90, 0, 0), thigh_R=(-90, 0, 0),
+              shin_L=(110, 0, 0), shin_R=(110, 0, 0), cape=(10, 0, 0))
+# tumbling, the bow fist hugs the ball's middle (ik): the grip turns with the drawing, it
+# does not swing round it
+ROLL_ARM = D(upperarm=(-50, 0, 0), forearm=(-70, 0, 0))
+ROLL_FIST = vec("ROLL_FIST", "1.2,-2.0,1.0")
+
+
+def roll(facing, side, start, keys):
+    ticks = []
+    sign = 1 if side == "L" else -1
+    for i, (turn_deg, middle) in enumerate(ROLL[facing]):
+        tick = start + 4 * i
+        if middle is None:
+            pose = carried(P.pose(), facing, 0.0)
+        else:
+            pose = dict(TUCK)
+            pose.update({f"{b}.{side}": v for b, v in ROLL_ARM.items()})
+            pose["pivot"] = (turn_deg % 360, 0, 0)
+            height = P.GROUND[1] - middle
+            pose["root"] = ("loc", 0, 0, max(0.0, height - 4.6))
+            fist = (sign * ROLL_FIST[0], ROLL_FIST[1], height + ROLL_FIST[2])
+            REACH.setdefault(tick, {})[f"forearm.{side}"] = fist
+        for b, *_ in BONES:
+            pose.setdefault(b, (0, 0, 0))
+        keys.append((tick, pose))
+        ticks.append(tick)
+    alone = set(EVERYTHING)
+    for level in (1, 2, 3):
+        tag = CARRIES[(level, facing)]
+        bow_only = sorted(alone - set(BOW[tag]))
+        name = f"carry_roll_l{level}_{facing}"
+        SHOTS.append((name, f"carry_{facing}", facing, ticks, bow_only))
+        if level > 1:
+            SHOTS.append((f"glow_{name}", f"carry_{facing}", facing, ticks,
+                          sorted(set(bow_only) | (alone - LIT))))
+
+
+for fi, facing in enumerate(FACINGS):
+    side = CARRY_HOLDS[facing]["hand"]
+    keys = []
+    for pi, (part, at, frames, every, share, raise_deg) in enumerate(CARRY_PARTS):
+        posed = dict(P.ACTIONS[part])
+        ticks = [CARRY_BASE + 1000 * fi + 200 * pi + every * i for i in range(frames)]
+        for tick, i in zip(ticks, range(frames)):
+            lift = raise_deg if CARRY_HOLDS[facing]["way"] == "side" else 0.0
+            pose = carried(posed[at + every * i], facing, share, lift)
+            for b, *_ in BONES:
+                pose.setdefault(b, (0, 0, 0))
+            keys.append((tick, pose))
+        for level in (1, 2, 3):
+            tag = CARRIES[(level, facing)]
+            name = f"carry_{part}_l{level}_{facing}"
+            SHOTS.append((name, f"carry_{facing}", facing, ticks, hidden(tag)))
+            if level > 1:
+                SHOTS.append((f"glow_{name}", f"carry_{facing}", facing, ticks, glow(tag)))
+    if facing != "left":
+        roll(facing, side, CARRY_BASE + 1000 * fi + 200 * len(CARRY_PARTS), keys)
+    ACTIONS[f"carry_{facing}"] = keys

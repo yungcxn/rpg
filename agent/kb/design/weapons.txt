@@ -338,6 +338,14 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   at level 3, none at level 1; baked as a glow strip drawn over the body (the light shines at
   night, the ivory does not). The loose's wind up runs nock, half, full; off a held draw (the
   release, the piercing shot) it starts full.
+  The carry (q and a, the user 2026-12-19): the bow in the bow hand at idle, walk, run and roll,
+  each level's look shown (over slung on the back, or bare like the blade classes).
+  As built (the agent's picks 2026-12-19, ebur-carry): a diagonal in one hand (the drawn heads
+  hide anything upright over the shoulders), across the body facing down, out beside the head
+  facing up, along the body in the near hand from a side (SoM's bow walk studied); it rides the
+  hand bone, only the forward arm swing kept; over the drawn roll the bow alone tumbles with the
+  ball (behind it facing up). Level 3's light bow grades low (pillow shading: its white core,
+  as approved for the loose), blessed in test/grade.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

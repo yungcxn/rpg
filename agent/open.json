@@ -24,8 +24,8 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-19 21:15",
+      "state": "review",
+      "at": "2026-12-19 23:05",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -114,10 +114,13 @@
         {
           "id": "ebur-carry",
           "title": "the bow in hand at idle, walk, run and roll (today the bare body; Kittygun has its own)",
-          "state": "idea",
+          "state": "review",
           "notes": [
-            "bow.py: carry shots per facing and level, like kitty idle_body and move_body"
-          ]
+            "page: 1 the carry (idle, walk, run; levels side by side), 2 the roll's bow",
+            "built and gated: carry block 104,82 wide 2, bow.py CARRY_HOLDS, fight/ebur.zig",
+            "after: a rework per answer (bow.py holds, try.sh/depth.sh in scratch), rebake"
+          ],
+          "page": "2026-12-19-ebur-carry"
         },
         {
           "id": "ebur-arrows",
