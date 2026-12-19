@@ -127,8 +127,8 @@ pub fn rotate(v: @Vector(2, f32), radians: f32) @Vector(2, f32) {
     return .{ v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos };
 }
 
-/// `v` (0 or more) into [0, span), given 1 / span: one floor where @mod calls fmodf, whose loop
-/// grows with v
+/// `v` (0 or more) into [0, span) up to rounding (a hair under 0 can come out), given 1 / span:
+/// one floor where @mod calls fmodf, whose loop grows with v
 pub fn wrap(v: f32, span: f32, per_span: f32) f32 {
     return v - @floor(v * per_span) * span;
 }

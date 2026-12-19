@@ -31,13 +31,15 @@ down_left: std.EnumArray(game_card.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
-    // the body as it stood when a roll began now
-    rolled: ?layout.Sprite = null,
+    rolled: ?Roll = null,
     roll_ticks: u16 = Player.roll_ticks,
     // subpixels
     at: @Vector(2, i32) = .{ 0, 0 },
     lost_health: bool = false,
 };
+
+// a roll begun now: the body as it stood, the moment the cards are armed in
+pub const Roll = struct { image: layout.Sprite, ctx: Binder.Context };
 
 pub const Out = struct {
     // Homesick: put the player here, subpixels
@@ -55,7 +57,7 @@ pub fn fire(self: *Worn, binder: *Binder, id: game_card.Id) void {
     if (binder.is_down(id)) self.down_left.set(id, face_down_ticks);
 }
 
-pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) Out {
+pub fn tick(self: *Worn, binder: *Binder, events: Events) Out {
     for (std.enums.values(game_card.Id)) |id| {
         const left = self.down_left.getPtr(id);
         if (left.* == 0) continue;
@@ -65,12 +67,14 @@ pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) O
     var out: Out = .{};
     self.soul.step();
     if (binder.slot_of(.slow_soul) == null) self.soul = .{};
-    if (events.rolled) |image| if (armed(binder, .slow_soul, ctx)) {
-        self.soul.leave(image, events.roll_ticks);
+    if (events.rolled) |roll| if (armed(binder, .slow_soul, roll.ctx)) {
+        self.soul.leave(roll.image, events.roll_ticks);
     };
     self.home.step(events.at, events.lost_health);
-    const heads_home = events.rolled != null and armed(binder, .homesick, ctx) and
-        self.home.open();
+    const heads_home = if (events.rolled) |roll|
+        armed(binder, .homesick, roll.ctx) and self.home.open()
+    else
+        false;
     if (heads_home) {
         out.home = self.home.back();
         self.home.spend();

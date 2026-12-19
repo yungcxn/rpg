@@ -155,8 +155,8 @@ fn apply(w: *Overworld, in: Input) Step {
         .none, .roll, .hit, .roll_hit, .parry => {
             const rolled = in == .roll or in == .roll_hit;
             var s: Step = .{};
-            s.out = w.worn.tick(c, .{}, .{
-                .rolled = if (rolled) image_stub else null,
+            s.out = w.worn.tick(c, .{
+                .rolled = if (rolled) .{ .image = image_stub, .ctx = .{} } else null,
                 .lost_health = w.pending,
             });
             w.pending = false;

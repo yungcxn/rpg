@@ -64,6 +64,31 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
   beam_line call: ins scene +2.9 % (the view calls it twice a frame); Sight.last_clear now takes
   the tile walk first and walks px only when a tile blocks; since wpx-fix a px step across
   both tile borders also tests the two side tiles (clear's corner rule), two lookups, no walk.
+- perf ab (2026-12-19, wpx-fix, 15 rounds fast, all scenes, base 206eb77d): cpu same in five
+  scenes (B/A 0.990-1.015, intervals over 1), skilltree_menu 1.019 [1.007, 1.031] (scene 1.04,
+  record 1.02; wpx-fix left the menu untouched); world 1.10-1.12 in every scene (+0.03 us of
+  0.3) and scene 1.01-1.03: no instruction counts (perf_event_paranoid was 3 after a reboot), so
+  layout and code are not told apart; under 0.1 us a frame. One B round of combat_full
+  audio_block 3.2 ms (audio untouched; a machine event as before).
+- perf ab (2026-12-19, perf-reconcile batch vs HEAD e6917c5d, 15 rounds fast, 7 scenes): scene
+  0.82-0.94 in every world scene (flats and standing baked apart, flats culled by flat_reach:
+  ~220 sprites fewer a frame, 680 -> 460 at field noon, images the same), particles 0.92-0.97
+  (Touches by out param, 962 B memcpy gone), world 0.83-0.93, gpu_shadow 0.87-0.98; cpu 0.95 in
+  the bag, 0.98 in the dash, the rest same. gpu_scene at field noon mean 1.5 -> 1.6 us (three
+  runs each, deterministic; p50 sits on a 1.02 us stamp step, so 2x there), not traced: under
+  the shadow pass's 0.6 us gain. record 1.03-1.05 slower in three scenes (renderer untouched).
+- A/A floor (2026-12-19, perf ab of two trees whose cpu code is the same, the B tree's gbuf and
+  lit targets on load op DONT_CARE; 15 rounds fast, 7 scenes): 3 of 107 intervals left 1
+  (audio_block 1.13 and 0.95, gpu_shadow 0.87 in the menu), as 95 % intervals should; cpu B/A
+  0.978-1.013, each interval about +-4 %: a part's call counts only on the parts a change
+  touches, a cpu total under ~4 % is none. The same run is the DONT_CARE bound: gpu_scene and
+  gpu_light the same in every scene (a clear on this desktop gpu is near free): not built.
+- font glyph lookup (2026-12-19, perf ab 15 rounds fast skilltree_menu, scan vs a comptime
+  [256]u8 table): scene 0.7 -> 0.8 us with the table in every round, the rest same; the table
+  gained only debug (50-100 us a menu frame): std.mem.indexOfScalar kept (art/font.zig).
+- hidden window (2026-12-19, debug, ctl --float on i3, 5 s each, sim running): visible 82 % of
+  a core, moved to another workspace 5 %; 300 and 301 ticks: nvidia's mailbox present on the
+  unmapped window never blocks, the sim and sound go on (kb/design/game.txt hidden windows).
 - hot list (the user 2026-12-19, wpx-fix): 3 integer divides allowed where float divides were
   (Player.carry_on, Rewind.partway, special.fetching; a few ticks each, off the frame path);
   atan2 and sincosf moved into fixed.angle_of and turn_of, 6 atan2 sites gone.
@@ -166,8 +191,8 @@ levers, zig:
 - modes: debug costs ~2.7x cpu over fast (measured below); safe vs fast not measured here.
   inline fn and inline for are no hints: each call or element is analyzed and emitted again
   (langref): code size and compile time.
-- target: zig build without -Dtarget builds for this cpu (avx2); a build leaving this machine
-  pins -Dcpu=x86_64_v3 (or v2), or it dies with an illegal instruction.
+- target: dev builds are for this cpu; the player release (-Ddev=false) defaults to x86_64_v3
+  (avx2, fma; build.zig, kb/design/dev.txt); -Dtarget or -Dcpu overrides both.
 - -fincremental still lists miscompilations (0.16 notes): gate and perf builds never come from
   an incremental compile.
 
@@ -226,8 +251,8 @@ levers, gpu (the style is the lever: an art pixel is scale x scale identical scr
 levers, frame, audio, game:
 - fixed tick: accumulator, interpolation, a capped catch up (Fiedler 2004): engine/pace.zig.
 - audio thread: no lock, allocation, log or unbounded work per block (Bencina 2011); the worst
-  block counts, xruns and drops in atomics; SCHED_FIFO with an RLIMIT_RTTIME budget where the
-  system allows (rtkit), else silently normal: the user builds while playing.
+  block counts, xruns and drops in atomics. SCHED_FIFO through rtkit is not built (audio
+  latency below: no run counts an xrun).
 - small counts: at 16 mobs brute force pairs beat any spatial structure (Nystrom); a grid pays
   at hundreds; no small n ecs benchmark exists. Pools: a dense live prefix, swap remove in a
   fixed order (goldens), a stated full pool rule. More mobs: tick far ones by (tick + id) mod a
@@ -249,16 +274,25 @@ good reasoning and the ones that remove a smell): a cached Player spec (stale at
 callers take it once a scope), a Shown passed to ~25 look callers (look.zig works spec and strip
 out once a call), per tick hour and weather on Game, Talk typed state, the Fire flames table,
 ambience Heard by out param, add_mobs culled before build, one Status walk a mob in the view,
-keycap width tables, a comptime cos for the blast cone, beam_line stored a tick, worn stood built
+keycap width tables, beam_line stored a tick, worn stood built
 on a roll only, Sorted room slices, the sprite buffers as a static, ambience bed's near values
 once, one card Context a tick, audio micro (Mixer slot layout, gain folds, debug clamps, bed svf
 fma: each under 0.01 % of a core), Numbers small buffers, Mobs.update's own asleep check (the mob
-tests drive update directly), Shots live kind sets, Glowy steering by dot and rotate, a per tile
+tests drive update directly), Shots live kind sets, a per tile
 object index for box tests, live bits for idle pools, the Spec field order, the particle divide
 and sinf (goldens), glove Place kept for the view, zap reciprocals, Remaps built at init, tripod
 chunk divides, the cloud beat memset (slower in debug), the vampire eye tables (a guess), Worn
 counters over binder.down (more code than the 23 loads), the bag and carry repeats (a few ns
 over 4 files), the Game wall buffer (its pointer outlives the branch: the fix cannot work).
+
+FIXMEs reconciled (2026-12-19, perf-reconcile: the 155 of 18501112 against the code) and
+dropped: Rewind's prefix sum (a rare card's ~40 frames, 3 walks of 60 segments; the view returns
+when none runs), one Numbers walk (24 checks a tick; the end spot needs the mobs, a part above
+fx), the onlooker culled before its sprite (one entity, ~20 ns), most_sorted capped at the
+frame's room (the sum is the no overflow proof; the fill is debug only), the hud fps text kept
+between frames (~0.1 us after the integer format), trig tables for event sites (stray dots, lob
+and hop shots, the cyborg's dash ring, stream motes: sinf 3.1 ns, hot-hits), the status parts'
+every / stacks divide (a held stack's tick, like the runtime divisors above).
 
 not worth it here (researched 2026-12-18; do not research again): threads or jobs for the sim (a
 futex wake and answer of a thread idle 1 ms measured 100-180 us median, 300 us p99 here
@@ -276,17 +310,14 @@ top). ReleaseFast (2026-12-12): field noon cpu 0.14-0.15 ms (scene 0.055, submit
 under 1 % of a 60 hz frame on cpu in release, 2.5 % in debug, 1-2 % on gpu.
 - offscreen and window draw identical frames at equal size and cost the same (0.148 ms).
 
-gpu (2026-11-28 stress at 2560x1440, 8 layers of overdraw, 32 lights, palette lock): forward
+gpu (2026-11-28, before art-res, its numbers above supersede these; stress at 2560x1440, 8
+layers of overdraw, 32 lights, palette lock): forward
 4000 sprites 13.3 ms; deferred (scene pass, then the light pass once per screen px) 3.27 ms.
 Cost scales with overdraw; the 16 color snap per pixel is the visible extra of lock mode; zig
 debug shaders cost nothing. A 16x32 sprite ~0.85 us at 1280x720 (a full particle pool of 160
 under 0.1 ms).
 - sun: the shadow map 0.08-0.10 ms against the old 64 step march 0.30-0.37; soft shadows (9
   taps, 9 more in penumbras) 0.11-0.48 ms by the plateaus.
-- light pass at 2560x1440 (2026-12-12, offscreen, night at the lantern, stress 0 32): 0.47 ms
-  plain, 1.0-1.1 with 32 lights, 0.87 with shadows off: the per light march (12 steps) is
-  ~0.55 ms at worst, 6 % of a 60 hz frame at low clocks.
-- light pass on luma and rg16 gbuf and shadow map (2026-12-03): light_fx 0.12-0.14 -> 0.09-0.11.
 - menu atlas: a second image (binding 7, 4 bit indices) over a texture array or a sheet taller
   than 4096: no layer index in the Cell (no free bit), no new vertex data, Size.menu picks it.
 - clouds (2026-12-07, a worst case of 12 per view tile): particles 0.009 -> 0.016 ms avg, max
@@ -300,8 +331,9 @@ shipped. SCHED_FIFO through rtkit dropped: nothing to fix while no run counts an
 perf verb fails on one).
 
 audio (2026-12-06, ReleaseFast mixer bench, the 16 longest sounds): sfx 2.5 MB pcm -> 0.7 MB
-adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal. A voice costs
-~1.6 us a tick more than pcm (16 voices 26 -> 52 us: under 0.3 % of a core): kept. An integer
+adpcm (brr style, 16 samples in 9 bytes), snr 23-58 db (median 33), clicks equal. A voice cost
+~1.6 us a tick more than pcm (16 voices 26 -> 52 us), kept; since the history fix the 16 voice
+bench is 14.6 us a block (perf ab 2026-12-18 above), pcm not remeasured. An integer
 bus (q15 low pass, i16 echo ring, int limiter) ran the same as float: dropped (both scalar, see
 simd; the float bus's echo and low pass tails decay into denormals: see denormals). The bake
 tries only the shifts next to the fitting one (1.8 s -> 0.5 s, same size and snr).

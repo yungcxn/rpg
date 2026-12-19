@@ -40,8 +40,6 @@ pub const chaffed_at = 3;
 pub const tracked_at = 3;
 
 cells: Cells = @splat(0),
-// a cell may hold cloud: false (the common case) skips the beat's spread and the draw
-live: bool = false,
 // subpixels the wind slid the clouds' dither west at the listener, kept under a dither period
 slide: i32 = 0,
 pub const slide_period = 8;
@@ -145,7 +143,6 @@ pub fn add(
     if (cover[tile]) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
     self.cells[tile] = pack(add_lanes(unpack(self.cells[tile]), unpack(more)));
-    self.live = self.live or amount > 0;
 }
 
 // a kind's density at a world px, bilinear between the tile middles (none off the map): what
@@ -285,15 +282,13 @@ pub fn step(self: *Clouds, now: Now) void {
     const blown_here = engine_particle.wind_speed_at(now.tick, now.at, now.strength);
     const west = fixed.from_float(@max(0, -(blown_here + hold_px)));
     self.slide = @mod(self.slide + west, slide_period * fixed.one);
-    if (now.tick % wind.wind_ticks != 0 or !self.live) return;
+    if (now.tick % wind.wind_ticks != 0) return;
     var next: Cells = @splat(0);
-    self.live = false;
     const beat = now.tick / wind.wind_ticks;
     var wind_memo: wind.Memo = .init(now.tick);
     for (&self.cells, 0..) |*held, tile| {
         const cell = held.*;
         if (cell == 0) continue;
-        self.live = true;
         const tx = tile % world_grid.w;
         const ty = tile / world_grid.w;
         const mid = [2]f32{

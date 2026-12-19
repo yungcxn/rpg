@@ -254,7 +254,7 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]i32) void {
         strike.left -= 1;
         if (strike.left == 0) self.land(scene, zaps, strike.*);
     }
-    self.marking(scene);
+    self.marking(scene, context.held);
 }
 
 // two charge stacks from the charged strike
@@ -317,10 +317,9 @@ fn charge_of(ticks: u32) u16 {
     return @intCast(@min((ticks - wind) * full / (combat.charge_full - wind), full));
 }
 
-fn marking(self: *Thunder, scene: Scene) void {
+fn marking(self: *Thunder, scene: Scene, held: combat.Weapon) void {
     const player = scene.player;
-    const charging = player.fighter() == .thunder and player.mode == .attack and
-        player.move == .charge;
+    const charging = player.mode == .attack and player.move == .charge and held == .thunder;
     if (!charging) return;
     self.held = charge_of(player.mode_ticks);
     const spot = mark(scene.player, self.held);
@@ -338,8 +337,8 @@ pub fn marker(
     player: *const Player,
     sky: weather.State,
 ) ?struct { at: @Vector(2, i32), radius: i32 } {
-    const charging = player.fighter() == .thunder and player.mode == .attack and
-        player.move == .charge;
+    const charging = player.mode == .attack and player.move == .charge and
+        player.fighter() == .thunder;
     if (!charging) return null;
     const held = self.held;
     return .{ .at = mark(player, held), .radius = radius(sky, held) };

@@ -139,7 +139,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
 
         // a step's touchdowns: falls and bounces reaching the ground, at ground x, y
         pub const Touch = struct { x: u16, y: u16, kind: Id };
-        const Touches = struct {
+        pub const Touches = struct {
             at: [max]Touch = undefined,
             n: u8 = 0,
 
@@ -332,10 +332,9 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
 
         // one tick in integers (the wind aside): move, ride the wind, swing, fall, bounce,
         // age; the dead leave (the rest keep their order), drops that landed burst into flecks;
-        // what touched down this tick; `gusts` the weather's wind strength
-        pub fn step(self: *Self, gusts: f32) Touches {
-            // undefined plus n, never .{}: that memsets the whole 962 B
-            var touches: Touches = undefined;
+        // what touched down this tick into `touches` (the caller's: a returned 962 B is a copy a
+        // tick); `gusts` the weather's wind strength
+        pub fn step(self: *Self, gusts: f32, touches: *Touches) void {
             touches.n = 0;
             var keep: u8 = 0;
 
@@ -398,6 +397,12 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
                 self.put(splash_kind, touch.x, touch.y, 0, .{ -fleck_speed, 0, fleck_up });
                 self.put(splash_kind, touch.x, touch.y, 0, .{ fleck_speed, 0, fleck_up });
             }
+        }
+
+        // a test's tick: the touchdowns by value
+        pub fn stepped(self: *Self, gusts: f32) Touches {
+            var touches: Touches = undefined;
+            self.step(gusts, &touches);
             return touches;
         }
 
@@ -442,8 +447,8 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     b.burst(.spark, fixed.from_px(.{ 100, 100 }), 4, 200, 1.5, 1);
     try t.expectEqual(@as(usize, test_max), a.n);
     for (0..40) |_| {
-        _ = a.step(1);
-        _ = b.step(1);
+        _ = a.stepped(1);
+        _ = b.stepped(1);
         try t.expectEqual(a.n, b.n);
         for (0..a.n) |i| try t.expectEqual(a.ground(i), b.ground(i));
     }
@@ -461,7 +466,7 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     pool.emit(.mote, fixed.from_px(.{ 1, 0 }), 9, .{ 0, 0, 0 });
     pool.emit(.fleck, fixed.from_px(.{ 2, 0 }), 9, .{ 0, 0, 0 });
     pool.emit(.ember, fixed.from_px(.{ 3, 0 }), 9, .{ 0, 0, 0 });
-    for (0..10) |_| _ = pool.step(1);
+    for (0..10) |_| _ = pool.stepped(1);
     try t.expectEqual(@as(usize, 2), pool.n);
     try t.expectEqual(TestId.mote, pool.kind[0]);
     try t.expectEqual(TestId.ember, pool.kind[1]);
@@ -479,7 +484,7 @@ test "light things ride the one wind: west on the breeze, faster in a gust" {
         pool.seed(tick);
         const at = fixed.from_px(.{ 300 + @as(i32, @intCast(tick % 400)), 200 });
         pool.emit(.speck, at, 10, .{ 0, 0, 0 });
-        _ = pool.step(1);
+        _ = pool.stepped(1);
         const want = wind_speed_at(tick, pool.ground(0), 1);
         try t.expect(want < 0);
         if (want < -0.1) try t.expect(pool.vx[0] < 0);
@@ -500,7 +505,7 @@ test "a fling lines its drops up fastest first, and they come down the slowest f
     // a drop bursts as it lands (its flecks are no drops): the slowest leaves first
     var slowest_before: i32 = 0;
     for (0..200) |_| {
-        _ = pool.step(1);
+        _ = pool.stepped(1);
         var slowest_flying: i32 = std.math.maxInt(i32);
         var drops: usize = 0;
         for (0..pool.n) |i| if (pool.kind[i] == .drop) {
@@ -550,7 +555,7 @@ test "particles fall, bounce smaller, settle; drops burst into flecks; embers ri
     for (0..40) |_| {
         const before = pool.vz[0];
         const up = pool.height(0) > 0;
-        const touched = pool.step(1).n;
+        const touched = pool.stepped(1).n;
         if (before < 0 and pool.vz[0] > 0) bounced = true;
         if (bounced) peak_after = @max(peak_after, pool.height(0));
         falls += @intFromBool(up and pool.height(0) == 0);
@@ -559,12 +564,12 @@ test "particles fall, bounce smaller, settle; drops burst into flecks; embers ri
     try t.expect(bounced and peak_after > 0 and peak_after < 10);
     try t.expect(falls >= 2);
     try t.expectEqual(falls, touches);
-    try t.expectEqual(@as(u8, 0), pool.step(1).n);
+    try t.expectEqual(@as(u8, 0), pool.stepped(1).n);
     var drop_pool: TestPool = .{};
     drop_pool.emit(.drop, fixed.from_px(.{ 5, 5 }), 2, .{ 0, 0, 0 });
     touches = 0;
     for (0..6) |_| {
-        const landed = drop_pool.step(1);
+        const landed = drop_pool.stepped(1);
         touches += landed.n;
         if (landed.n > 0) try t.expectEqual(TestId.drop, landed.at[0].kind);
     }
@@ -574,7 +579,7 @@ test "particles fall, bounce smaller, settle; drops burst into flecks; embers ri
     var embers: TestPool = .{};
     embers.emit(.ember, fixed.from_px(.{ 5, 5 }), 2, .{ 0, 0, 0.1 });
     for (0..20) |_| {
-        try t.expectEqual(@as(u8, 0), embers.step(1).n);
+        try t.expectEqual(@as(u8, 0), embers.stepped(1).n);
     }
     try t.expect(embers.height(0) > 2);
 }

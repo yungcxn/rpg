@@ -307,7 +307,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
                 rightmost = @max(rightmost, pool.ground(0)[0]);
             } else if (landed == null) landed = pool.age[0];
             // still air: only its own swing moves it
-            _ = pool.step(0);
+            _ = pool.stepped(0);
             if (pool.n == 1 and pool.height(0) > z and z > 0) rose = true;
             if (landed != null and pool.n == 1) try t.expect(pool.height(0) == 0);
         }
@@ -346,7 +346,7 @@ test "a ray draws as a line back along its motion, shaded below; it shortens as 
         try t.expectEqual(@as(f32, 0), right.back[1]);
         try t.expectEqual(@as(f32, 1), right.side[1]);
         length.* = right.len;
-        _ = pool.step(1);
+        _ = pool.stepped(1);
     }
     try t.expect(lengths[9] < lengths[0]);
     const most = particle_kind.specs.get(.ray).line;

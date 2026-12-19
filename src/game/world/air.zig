@@ -334,7 +334,7 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
     for (0..ticks) |i| {
         const tick: u32 = @intCast(i);
         pool.seed(tick);
-        _ = pool.step(conditions.gusts());
+        _ = pool.stepped(conditions.gusts());
         const kept = pool.n;
         const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = conditions };
         _ = spawn(&pool, land, now);
@@ -348,6 +348,22 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
         out.burst = @max(out.burst, motes);
     }
     return out;
+}
+
+test "trees_between keeps every baked tree a full walk keeps (the bake's y order: test_overworld)" {
+    const t = std.testing;
+    const trees = @import("../overworld.zig").built.trees;
+    var top: f32 = -layout.tile_px;
+    while (top < map[1]) : (top += 7) {
+        const bottom = top + 3 * layout.tile_px;
+        const band = trees_between(trees, top, bottom);
+        const first = (@intFromPtr(band.ptr) - @intFromPtr(trees.ptr)) / @sizeOf([2]f32);
+        for (trees, 0..) |tree, i| {
+            const inside = i >= first and i < first + band.len;
+            if (tree[1] >= top and tree[1] <= bottom) try t.expect(inside);
+            if (inside) try t.expect(tree[1] >= top - 1 and tree[1] <= bottom + 1);
+        }
+    }
 }
 
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {

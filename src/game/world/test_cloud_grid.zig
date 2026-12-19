@@ -65,7 +65,6 @@ fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill 
         inline for (0..Clouds.kinds) |k| lanes[k] = rand.uintAtMost(u16, Clouds.most);
         f.clouds.cells[i] = Clouds.pack(lanes);
     }
-    f.clouds.live = true;
     return f;
 }
 

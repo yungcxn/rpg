@@ -9,6 +9,7 @@ const test_util = @import("../test_util.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cull = @import("engine:cull.zig");
+const lighting = @import("../../world/lighting.zig");
 const recipe = @import("recipe");
 const fight_form = @import("../../fight/form.zig");
 const player_look = @import("../../player/look.zig");
@@ -32,7 +33,7 @@ fn watch(game: *Game) Seen {
         seen.frames.set(player_look.frame(&game.player));
         if (view_form_vampire.light(
             &game.player,
-            game.hour(),
+            lighting.sun(game.hour()),
             player_look.sprite(&game.player),
         )) |lit| {
             if (lit.radius > 20) seen.flash_lit = true else seen.eyes_lit = true;
@@ -94,7 +95,7 @@ test "the vampire's change is untouchable and the wolf's change keeps its own cu
     try t.expect(
         view_form_vampire.light(
             &with_ring.player,
-            with_ring.hour(),
+            lighting.sun(with_ring.hour()),
             player_look.sprite(&with_ring.player),
         ) == null,
     );

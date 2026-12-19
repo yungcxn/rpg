@@ -56,7 +56,6 @@ memcpy src/engine/Audio.zig Audio.run 1
 memcpy src/engine/Audio.zig Audio.sink_write 1
 memcpy src/engine/Audio.zig Audio.start 1
 memcpy src/engine/Audio.zig Audio.start_sink 2
-memcpy src/engine/particle.zig particle.Pool.step 1
 memcpy src/engine/Renderer/Base.zig Base.instance_extensions 1
 memcpy src/engine/Renderer/mem.zig mem.FrameUbo.write 1
 memcpy src/engine/Renderer/Probe.zig Probe.finish 1
@@ -69,7 +68,6 @@ memcpy src/game/Game.zig Game.init_with 1
 memcpy src/game/main.zig main.main 3
 memcpy src/game/Session.zig Session.init 1
 memcpy src/game/system/weapon/Hedgecutter.zig system.weapon.Hedgecutter.fenced 1
-memcpy src/game/system/weapon/Shears.zig system.weapon.Shears.lead 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.band 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.pockets 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.words 1

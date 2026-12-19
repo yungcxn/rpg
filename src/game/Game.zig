@@ -356,7 +356,8 @@ fn step_props(self: *Game) void {
     self.dummy.step();
     system_world_onlooker.step(self.make_scene(), &self.princess);
     self.parts.seed(self.tick);
-    const touches = self.parts.step(self.weather_now().gusts());
+    var touches: game_fx_particle.Pool.Touches = undefined;
+    self.parts.step(self.weather_now().gusts(), &touches);
     particle_sound.hear(self.make_scene(), touches.slice());
     fx_numbers.step(self.make_scene());
     fx_combo.step(self.make_scene());
@@ -428,8 +429,9 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     }
     if (self.carry.held != null) input.press = .none;
     input.press = self.runs.glowy.bare(self.make_scene(), input.press);
-    input.press = self.runs.kittygun.bare(self.player.fighter(), input.press);
-    input = self.runs.glove.hands(self.make_scene(), input);
+    const held = self.player.fighter();
+    input.press = self.runs.kittygun.bare(held, input.press);
+    input = self.runs.glove.hands(self.make_scene(), held, input);
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina == 0;

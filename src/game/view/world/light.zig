@@ -184,7 +184,7 @@ pub fn lights(
     }
     for (game.runs.thunder.zaps.arcs.items) |arc| if (zap.light(arc)) |light| lit.add(light);
     inline for (comptime std.enums.values(fight_form.Id)) |form_id| {
-        if (view_form.light(form_id, &game.player, hour, figure)) |light| lit.add(light);
+        if (view_form.light(form_id, &game.player, sun, figure)) |light| lit.add(light);
     }
 
     const flying = Glowy.thrown(&game.shots);
@@ -253,9 +253,9 @@ pub fn lights(
         const mob_table = &game.mobs;
         const awake = !game.statuses.is_stunned(.mob(i));
         if (mob_table.row(i).beam != null and awake) {
-            lit.n += view_mob_tripod.lights(lit.out[lit.n..], mob_table, i, hour);
+            lit.n += view_mob_tripod.lights(lit.out[lit.n..], mob_table, i, sun);
         }
-        lit.add(view_mob.eye_light(&game.mobs, &game.statuses, hour, i) orelse continue);
+        lit.add(view_mob.eye_light(&game.mobs, &game.statuses, sun, i) orelse continue);
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;
@@ -270,7 +270,7 @@ pub fn lights(
     }
 
     const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
-    if (sunflower_color != 0) for (game_overworld.built.props) |prop| {
+    if (sunflower_color != 0) for (game_overworld.built.standing) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
         if (!sunflower or !cull.visible(prop, cam, view)) continue;
         lit.add(.{

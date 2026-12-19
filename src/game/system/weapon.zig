@@ -105,15 +105,15 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]i32 {
         if (comptime !has(weapon, "blade")) continue;
         blade = @field(runs, @tagName(weapon)).blade(hooks, blade);
     }
-    if (blade) |box| strike(scene, runs, box);
+    if (blade) |box| strike(runs, hooks, box);
     inline for (weapons) |weapon| {
         if (comptime has(weapon, "step")) @field(runs, @tagName(weapon)).step(hooks, blade);
     }
     return blade;
 }
 
-pub fn strike(scene: Scene, runs: *Runs, box: [4]i32) void {
-    const hooks: Context = .of(scene, &runs.knocks);
+fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
+    const scene = hooks.scene;
     const spec = scene.player.spec();
     const weapon = hooks.held;
     const had = scene.swing.landed or scene.swing.mobs.count() != 0;

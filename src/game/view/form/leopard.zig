@@ -3,7 +3,7 @@
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Sorted = @import("engine:Sorted.zig");
-const lighting = @import("../../world/lighting.zig");
+const daylight = @import("engine:daylight.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 
@@ -22,7 +22,7 @@ pub fn add(
 
 pub fn light(
     player: *const Player,
-    hour: f32,
+    sun: [3]f32,
     sprite: layout.Sprite,
 ) ?layout.Light {
     if (player.form != .leopard or player.mode == .morph) return null;
@@ -30,7 +30,7 @@ pub fn light(
         .x = sprite.x + layout.tile_px / 2,
         .y = cull.bottom(sprite) - 1,
         .radius = eyes_radius,
-        .color = lighting.by_night(eyes_color, hour),
+        .color = daylight.by_night(eyes_color, sun),
         .height = eyes_up,
     };
 }

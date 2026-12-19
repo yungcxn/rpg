@@ -1,0 +1,17 @@
+# perf scene: the bag open and settled (the world waits), the cursor on a row
+pause
+fx impact off
+weather clear
+clock 11
+tp 40 30
+step 2
+give apple 3
+step 1
+tap bag
+step 30
+tap down
+step 30
+expect window=bag
+perf 300
+expect window=bag
+quit

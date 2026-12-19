@@ -27,7 +27,8 @@ const delay_glide: f32 = 4.0 / @as(f32, audio_synth.block_frames);
 const room_glide_s = 1.0;
 
 pub const full = 255;
-const q16_one = 1 << 16;
+const q16_bits = 16;
+const q16_one = 1 << q16_bits;
 const ambience_lu = 5.0;
 const ambience_gain: f32 = @exp(ambience_lu * @log(10.0) / 20.0);
 // playback speed in 1/`pitch_unit` steps: `pitch` p plays at (pitch_unit + p) / pitch_unit
@@ -186,7 +187,7 @@ fn mix_block(self: *Mixer, out: []i16) void {
             const two = decoder.pair(data, sample_at);
             const value = two[0] + ((two[1] - two[0]) * frac >> frac_bits);
             for (0..channels) |channel| {
-                dry[frame * channels + channel] += value * side_gain[channel] >> 16;
+                dry[frame * channels + channel] += value * side_gain[channel] >> q16_bits;
             }
             at += speed;
         }

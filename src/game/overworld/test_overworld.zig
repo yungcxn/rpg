@@ -31,9 +31,6 @@ test "map invariants" {
         const ground: layout.Cell = @bitCast(sheet_cell[0]);
         try t.expect(ground.present);
     }
-    for (1..world.props.len) |i| try t.expect(
-        cull.bottom(world.props[i - 1]) <= cull.bottom(world.props[i]),
-    );
     try t.expectEqual(cell.at(64, 33), world.cells[31 * world_grid.w + 40][0]);
     try t.expectEqual(cell.at(69, 33), world.cells[33 * world_grid.w + 72][0]);
     try t.expectEqual(cell.at(72, 33), world.cells[30 * world_grid.w + 69][0]);
@@ -185,12 +182,10 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
             const x1 = tile_grid.tile_pos(stamp_at.x + pattern.w);
             const y0 = tile_grid.tile_pos(stamp_at.y);
             const y1 = tile_grid.tile_pos(door[1] + 1);
-            for (world.props) |placed_prop| {
-                const size: layout.Size = @bitCast(placed_prop.size);
+            for (world.standing) |placed_prop| {
                 const in_x = placed_prop.x >= x0 and placed_prop.x < x1;
                 const bottom = cull.bottom(placed_prop);
-                const inside = in_x and bottom > y0 and bottom <= y1;
-                try t.expect(size.flat or !inside);
+                try t.expect(!(in_x and bottom > y0 and bottom <= y1));
             }
             const top = stamp_top(pattern);
             var highest: u32 = 0;
@@ -249,10 +244,15 @@ test "forest floor: no meadow grass under the south band, the meadow edge row ab
     };
 }
 
-test "props run by bottom and trees by y: the view and the crowns band them (cull.band, air.zig)" {
-    const props = game_overworld.built.props;
-    for (props[1..], props[0 .. props.len - 1]) |placed_prop, before| {
-        try std.testing.expect(cull.bottom(placed_prop) >= cull.bottom(before));
+test "flat and standing props run by bottom, trees by y: the view and the crowns band them" {
+    const built = game_overworld.built;
+    const lists = [_][]const layout.Sprite{ built.flats, built.standing };
+    for (lists, [_]bool{ true, false }) |props, flat| {
+        try std.testing.expect(props.len > 0);
+        for (props) |placed_prop| try std.testing.expectEqual(flat, cull.is_flat(placed_prop));
+        for (props[1..], props[0 .. props.len - 1]) |placed_prop, before| {
+            try std.testing.expect(cull.bottom(placed_prop) >= cull.bottom(before));
+        }
     }
     const trees = game_overworld.built.trees;
     for (trees[1..], trees[0 .. trees.len - 1]) |tree, before| {

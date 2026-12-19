@@ -14,7 +14,7 @@ pub fn add(
 ) void {}
 pub fn light(
     _: *const Player,
-    _: f32,
+    _: [3]f32,
     _: layout.Sprite,
 ) ?layout.Light {
     return null;

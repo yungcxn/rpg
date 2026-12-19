@@ -16,13 +16,14 @@ pub const drawn: std.EnumSet(fight_form_cyborg.Arm) = .empty;
 // the skill tree's levels: the saber and the punch only with their tools, the cannon comes with the
 // form; an arm not drawn yet is not owned
 pub fn levels(tree: *const Skilltree) fight_form_cyborg.Levels {
-    var out: fight_form_cyborg.Levels = .init(.{
-        .saber = if (tree.tools.contains(.beam_saber)) tree.level(.saber) else 0,
-        .cannon = tree.level(.cannon),
-        .punch = if (tree.tools.contains(.overdrive_punch)) tree.level(.punch) else 0,
+    const saber = comptime drawn.contains(.saber);
+    const cannon = comptime drawn.contains(.cannon);
+    const punch = comptime drawn.contains(.punch);
+    return .init(.{
+        .saber = if (saber and tree.tools.contains(.beam_saber)) tree.level(.saber) else 0,
+        .cannon = if (cannon) tree.level(.cannon) else 0,
+        .punch = if (punch and tree.tools.contains(.overdrive_punch)) tree.level(.punch) else 0,
     });
-    for (std.enums.values(fight_form_cyborg.Arm)) |arm| if (!drawn.contains(arm)) out.set(arm, 0);
-    return out;
 }
 
 const cannon_sounds = [fight_form_cyborg.charge_levels]recipe.Id{

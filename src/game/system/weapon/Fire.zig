@@ -110,7 +110,7 @@ fn in_ring(mid: @Vector(2, i32), feet: @Vector(2, i32)) bool {
 /// the lit circle goes out when the scroll leaves the hand or the mana runs dry
 pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
-    charging(scene);
+    charging(scene, context.held);
     trail(scene);
     bounces(scene);
     if (!circle.on) return;
@@ -151,10 +151,9 @@ fn bounces(scene: Scene) void {
     }
 }
 
-fn charging(scene: Scene) void {
+fn charging(scene: Scene, held: combat.Weapon) void {
     const player = scene.player;
-    const gathering = player.fighter() == .fire and player.mode == .attack and
-        player.move == .charge;
+    const gathering = player.mode == .attack and player.move == .charge and held == .fire;
     if (!gathering) return;
     const hands = player.hands_ground();
     if (player.mode_ticks == combat.charge_full) {

@@ -123,7 +123,7 @@ pub fn bare(self: *Glowy, scene: Scene, press: combat.Press) combat.Press {
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
 pub fn step(self: *Glowy, context: Context, blade_box: ?[4]i32) void {
     const scene = context.scene;
-    if (blade_box) |box| shed(scene, box);
+    if (blade_box) |box| if (context.held == .glowy) shed(scene, box);
     const i = thrown(scene.shots) orelse return;
     self.spin(scene, i);
     const shots = scene.shots;
@@ -162,7 +162,6 @@ const flame_drift = 0.35;
 const trail_every = 2;
 
 fn shed(scene: Scene, blade_box: [4]i32) void {
-    if (scene.player.fighter() != .glowy) return;
     const box = fixed.box_to_float(blade_box);
     const parts = scene.parts;
     const each = sheds[scene.skilltree.blade_gain(.glowy)];
@@ -269,7 +268,8 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     self.catch_cut = .open;
     const player = scene.player;
     const busy = player.mode == .morph or player.ledge_hop != null or scene.grip.* != null;
-    const cuts = cut_armed and player.fighter() == .glowy and !busy;
+    const own = player.fighter() == .glowy and !busy;
+    const cuts = cut_armed and own;
     scene.play_at(if (cuts) .glowy_catch_cut else .glowy_catch, at);
     system_fx_particle.burst_off(
         scene.parts,
@@ -279,7 +279,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
         catch_glints,
         0.7,
     );
-    if (player.fighter() != .glowy or busy) return;
+    if (!own) return;
     if (cuts) {
         start(scene, .catch_cut);
         const full = health.in_parts(scene.skilltree.vessel);

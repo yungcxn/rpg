@@ -392,8 +392,7 @@ test "measure.runs_around matches the proven lean walks on every grid" {
     try std.testing.expect(n >= 800);
 }
 
-test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.Roll;
+test "Roll.step, travelled and slam_tick match the proven lean model of the roll" {
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;
@@ -403,13 +402,13 @@ test "Knock.step, travelled and slam_tick match the proven lean model of the rol
         var args: [6]i32 = undefined;
         for (&args) |*arg| arg.* = try std.fmt.parseInt(i32, fields.next().?, 10);
         const speed, const gap, const ticks, const total, const left, const slam = args;
-        try std.testing.expectEqual(total, knock.travelled(speed, gap, ticks));
+        try std.testing.expectEqual(total, sim.Roll.travelled(speed, gap, ticks));
         try std.testing.expectEqual(gap - total, left);
-        try std.testing.expectEqual(slam, knock.slam_tick(speed, gap));
+        try std.testing.expectEqual(slam, sim.Roll.slam_tick(speed, gap));
         var rest = gap;
         var k: i32 = 0;
         while (k < slam + 3) : (k += 1) {
-            const stepped = knock.step(speed, rest);
+            const stepped = sim.Roll.step(speed, rest);
             try std.testing.expectEqual(k >= slam, stepped.stopped);
             if (k > slam) try std.testing.expectEqual(@as(i32, 0), stepped.moved);
             rest -= stepped.moved;

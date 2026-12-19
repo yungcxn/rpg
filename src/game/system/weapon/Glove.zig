@@ -166,17 +166,16 @@ fn aim(self: *const Glove, scene: Scene) ?fight_hit.Target {
     return nearest(scene.player, scene.mobs);
 }
 
-fn counting(player: *const Player) bool {
-    const charge = player.mode == .attack and player.move == .charge;
-    return charge and player.fighter() == .glove;
+fn counting(player: *const Player, held: combat.Weapon) bool {
+    return player.mode == .attack and player.move == .charge and held == .glove;
 }
 
 /// the keys as the glove takes them: a light or heavy with nobody in reach does nothing but the
 /// glove's "no", and a count whose mob left the ring is let go
-pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
-    if (scene.player.fighter() != .glove) return given;
+pub fn hands(self: *Glove, scene: Scene, held: combat.Weapon, given: Player.Input) Player.Input {
+    if (held != .glove) return given;
     var input = given;
-    if (counting(scene.player)) {
+    if (counting(scene.player, held)) {
         const kept = if (self.target) |target| reached(scene, target) else false;
         if (!kept) input.heavy_held = false;
         return input;
@@ -217,7 +216,7 @@ pub fn step(self: *Glove, context: Context, _: ?[4]i32) void {
         if (print.age >= print_ticks) self.print = null;
     }
     self.let_go = 0;
-    if (counting(scene.player)) {
+    if (counting(scene.player, context.held)) {
         if (self.act == .count) {
             self.ticks +|= 1;
         } else {

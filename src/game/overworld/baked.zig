@@ -26,7 +26,9 @@ pub const Overworld = struct {
     cells: [world_grid.w * world_grid.h][2]u32,
     solid: world_grid.Tiles.Solid,
     cover: world_grid.Tiles.Solid,
-    props: []const layout.Sprite,
+    // the props by bottom, the flat ones apart: a frame draws each kind in its own pass
+    flats: []const layout.Sprite,
+    standing: []const layout.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
     // whole px, the tile corners below as well: where the player starts

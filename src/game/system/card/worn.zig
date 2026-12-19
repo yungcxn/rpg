@@ -24,9 +24,11 @@ pub fn after_update(scene: Scene) void {
     const player = scene.player;
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
     const pose = worn.stood orelse player_look.drawn(player, player_look.sprite_at(player, 0));
-    const moment = Worn.context(scene.player, scene.inventory, scene.hour);
-    const out = worn.tick(scene.cards, moment, .{
-        .rolled = if (player.events.rolled) pose else null,
+    const out = worn.tick(scene.cards, .{
+        .rolled = if (player.events.rolled) .{
+            .image = pose,
+            .ctx = Worn.context(player, scene.inventory, scene.hour),
+        } else null,
         .roll_ticks = player.rolling.ticks,
         .at = player.pos,
         .lost_health = scene.vitals.health < worn.health_was,

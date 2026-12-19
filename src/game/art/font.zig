@@ -31,19 +31,10 @@ fn widths(face: font_face.Face) [chars.len]u8 {
 }
 
 pub fn glyph_index(ch: u8) ?u8 {
-    const i = index_of[ch];
-    return if (i == no_glyph) null else i;
+    // a scan, not a [256]u8 table: the table was slower in release (kb/perf.txt font lookup)
+    const i = std.mem.indexOfScalar(u8, chars, ch) orelse return null;
+    return @intCast(i);
 }
-
-const no_glyph = 0xff;
-const index_of = blk: {
-    std.debug.assert(chars.len < no_glyph);
-    var out: [256]u8 = @splat(no_glyph);
-    for (chars, 0..) |ch, i| {
-        if (out[ch] == no_glyph) out[ch] = i;
-    }
-    break :blk out;
-};
 
 pub fn glyph(i: u8, face: font_face.Face) u32 {
     return cell.at(i, rows.get(face));

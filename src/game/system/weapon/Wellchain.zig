@@ -315,7 +315,7 @@ pub fn head(
     skilltree: *const Skilltree,
     carrying: *const Carry,
 ) ?@Vector(2, f32) {
-    if (player.fighter() != .wellchain or player.mode != .attack) return null;
+    if (player.mode != .attack or player.fighter() != .wellchain) return null;
     const spec = player.spec();
     const ticks = player.mode_ticks;
     return switch (player.move) {

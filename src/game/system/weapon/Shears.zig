@@ -8,6 +8,7 @@ const Status = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
 const class = @import("../../fight/class.zig");
+const combat = @import("../../fight/combat.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
@@ -29,7 +30,7 @@ carry_left: i32 = 0,
 
 /// the blade drawn after the off hand and the run through moved the player (lead)
 pub fn blade(self: *Shears, context: Context, box: ?[4]i32) ?[4]i32 {
-    self.lead(context.scene);
+    self.lead(context.scene, context.held);
     const player = context.scene.player;
     return if (context.held == .shears) player.sword_box() else box;
 }
@@ -37,15 +38,15 @@ pub fn blade(self: *Shears, context: Context, box: ?[4]i32) ?[4]i32 {
 /// the off hand's blade on a snip and the run through: a snip's second blade cuts again what the
 /// first one cut; the run measures the mob ahead as its blades come out, carries the player
 /// past it and turns round behind it (with none in reach a plain dash, no turn)
-fn lead(self: *Shears, scene: Scene) void {
+fn lead(self: *Shears, scene: Scene, held: combat.Weapon) void {
     const player = scene.player;
-    if (player.fighter() != .shears or player.mode != .attack) return;
+    if (player.mode != .attack or held != .shears) return;
     const spec = player.spec();
     if (fight_weapon_shears.snips(player.move) and player.mode_ticks == spec.windup +
         fight_weapon_shears.second_cut)
     {
         scene.swing.* = .{ .second = true };
-        const strike = scene.kit().strike.get(player.move);
+        const strike = scene.kit().strike.getPtrConst(player.move).*;
         scene.cue(.shears_snip_off, strike, 0);
     }
     if (player.move != .charged) return;

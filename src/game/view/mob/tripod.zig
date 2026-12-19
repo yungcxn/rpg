@@ -8,7 +8,7 @@ const particle_kind = @import("../../fx/particle/kind.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const game_overworld = @import("../../overworld.zig");
 const entity_mob_tripod = @import("../../entity/mob/tripod.zig");
-const lighting = @import("../../world/lighting.zig");
+const daylight = @import("engine:daylight.zig");
 const timing = @import("../timing.zig");
 const chunk = @import("../../art/base/chunk.zig");
 const art_mob_tripod = @import("../../art/mob/tripod.zig");
@@ -312,7 +312,7 @@ pub fn lights(
     out: []layout.Light,
     mobs: *const Mobs,
     i: usize,
-    hour: f32,
+    sun: [3]f32,
 ) usize {
     const phase = entity_mob_tripod.phase(mobs, i) orelse return 0;
     if (phase == .blink) return 0;
@@ -323,7 +323,7 @@ pub fn lights(
         .snow => snow_glow,
         .blink, .burst => flash_glow,
     };
-    const color = lighting.by_night(glow, hour);
+    const color = daylight.by_night(glow, sun);
     if (color == 0 or out.len == 0) return 0;
     const radius: f32 = switch (phase) {
         .sight, .focus => lens_radius,

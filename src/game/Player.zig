@@ -465,8 +465,9 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
 
     if (into != self.charge_from) {
         self.events.started = into;
-        const paid = class.spec(self.fighter(), self.charge_from).stamina;
-        self.events.spend = class.spec(self.fighter(), into).stamina -| paid;
+        const weapon = self.fighter();
+        const paid = class.spec(weapon, self.charge_from).stamina;
+        self.events.spend = class.spec(weapon, into).stamina -| paid;
     }
     return true;
 }

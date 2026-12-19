@@ -7,6 +7,7 @@ const Player = @import("../../Player.zig");
 const system_form_vampire = @import("../../system/form/vampire.zig");
 const cull = @import("engine:cull.zig");
 const lighting = @import("../../world/lighting.zig");
+const daylight = @import("engine:daylight.zig");
 const game_fx_particle = @import("../../fx/particle.zig");
 const Sorted = @import("engine:Sorted.zig");
 const base_sheet = @import("../../art/base/sheet.zig");
@@ -248,7 +249,7 @@ fn flashing(shown: art_form_vampire.Frame) bool {
 // white on the flashes, the eyes' red from the flare on (into the form)
 pub fn light(
     player: *const Player,
-    hour: f32,
+    sun: [3]f32,
     sprite: layout.Sprite,
 ) ?layout.Light {
     if (!system_form_vampire.own_change(player)) return null;
@@ -270,7 +271,7 @@ pub fn light(
         .x = ground[0],
         .y = ground[1],
         .radius = eyes_radius,
-        .color = lighting.by_night(eyes_color, hour),
+        .color = daylight.by_night(eyes_color, sun),
         .height = eyes_up_px,
     };
 }

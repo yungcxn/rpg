@@ -22,6 +22,7 @@ pub const max_sprites = 2 * max_pairs + 1;
 const hot_px = 40;
 
 pub fn add(sorted: *Sorted, rewind: *const Rewind, draw_t: f32) void {
+    if (rewind.age == null) return;
     var out: [max_sprites]layout.Sprite = undefined;
     for (sprites(rewind, draw_t, &out)) |sprite| sorted.add_ground(sprite);
 }

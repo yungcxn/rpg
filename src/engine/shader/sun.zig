@@ -12,7 +12,7 @@ comptime {
 // a receiver counts as shadowed when a point higher than itself by this lands on it
 pub const above = 1.0;
 // flat sprites (grass on the ground) throw shadows as if this much of their height stood
-const flat_cast = 0.15;
+pub const flat_cast = 0.15;
 
 // the height a sprite pixel throws its shadow from
 pub fn cast_lift(lift: f32, flat: bool) f32 {

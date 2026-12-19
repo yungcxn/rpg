@@ -117,8 +117,8 @@ pub const Fired = struct { kind: Shots.Kind, ticks: u16 };
 /// the round a firing move let go last and the ticks since (its muzzle flash); none before the
 /// first or in the pounce
 pub fn last_round(player: *const Player) ?Fired {
-    const firing = player.fighter() == .kittygun and player.mode == .attack and
-        player.move != .charged;
+    const firing = player.mode == .attack and player.move != .charged and
+        player.fighter() == .kittygun;
     if (!firing) return null;
     const spec = player.spec();
     if (player.mode_ticks < spec.windup or spec.niche.rounds == 0) return null;

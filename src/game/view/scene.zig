@@ -206,15 +206,13 @@ fn add_fireflies(sorted: *Sorted, hour: f32, tick: u32, look: GameView) void {
     }
 }
 
-// the tallest baked prop, px: how far below the view's reach a prop's bottom may still cast in
-const tallest_prop = blk: {
-    @setEvalBranchQuota(20 * game_overworld.built.props.len);
+// the tallest of baked props, px: how far below the view's reach a prop's bottom may still cast in
+fn tallest(comptime props: []const layout.Sprite) f32 {
+    @setEvalBranchQuota(20 * props.len);
     var most: u32 = 0;
-    for (game_overworld.built.props) |placed_prop| {
-        most = @max(most, @as(layout.Size, @bitCast(placed_prop.size)).h);
-    }
-    break :blk most * layout.tile_px;
-};
+    for (props) |placed_prop| most = @max(most, @as(layout.Size, @bitCast(placed_prop.size)).h);
+    return most * layout.tile_px;
+}
 
 fn merge_world(
     out: []layout.Sprite,
@@ -229,10 +227,11 @@ fn merge_world(
 ) usize {
     var n: usize = 0;
     var next_sorted: usize = 0;
-    const props = cull.band(game_overworld.built.props, cam, view, tallest_prop);
-    for (props) |placed_prop| {
+    const built = game_overworld.built;
+    const flats = cull.band(built.flats, cam, view, cull.flat_reach, comptime tallest(built.flats));
+    for (flats) |placed_prop| {
         if (n == out.len) break;
-        if (!cull.is_flat(placed_prop) or !cull.casts_in(placed_prop, cam, view)) continue;
+        if (!cull.flat_casts_in(placed_prop, cam, view)) continue;
         out[n] = placed_prop;
         n += 1;
     }
@@ -245,9 +244,16 @@ fn merge_world(
     n += rain.splashes(out[n..], rain_amount, tick, cam, view);
     n += rain.puddles(out[n..], wetness, cam, view);
 
-    for (props) |placed_prop| {
+    const standing = cull.band(
+        built.standing,
+        cam,
+        view,
+        layout.cast_reach,
+        comptime tallest(built.standing),
+    );
+    for (standing) |placed_prop| {
         if (n == out.len) break;
-        if (cull.is_flat(placed_prop) or !cull.casts_in(placed_prop, cam, view)) continue;
+        if (!cull.casts_in(placed_prop, cam, view)) continue;
         const drawn = world_flora.shown(placed_prop, wade) orelse continue;
         while (next_sorted < sorted.n and n < out.len and
             sorted.items[next_sorted].key <= cull.bottom(placed_prop))

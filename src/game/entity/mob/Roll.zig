@@ -1,11 +1,11 @@
 //! the integer rule of a roll: whole pixels a tick, cut short by the gap ahead
 
-const Knock = @This();
+const Roll = @This();
 
 moved: i32,
 stopped: bool,
 
-pub fn step(speed: i32, gap: i32) Knock {
+pub fn step(speed: i32, gap: i32) Roll {
     return .{ .moved = @min(speed, @max(gap, 0)), .stopped = gap < speed };
 }
 

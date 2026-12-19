@@ -43,7 +43,6 @@ pub fn draw(
     const wolf = player.form == .wolf;
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;
-    if (!clouds.live) return 0;
     const seen = seen_kinds | if (wolf) Clouds.nibble(.musk) else 0;
     const first = [2]f32{ @floor(cam[0] / patch) * patch, @floor(cam[1] / patch) * patch };
     const window = [2][2]i32{

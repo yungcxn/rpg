@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const layout = @import("engine:shader/layout.zig");
+const sun = @import("engine:shader/sun.zig");
 
 // in the art image: the view from the camera's whole px on, one px wider and taller
 pub fn visible(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
@@ -9,8 +10,22 @@ pub fn visible(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
     return overlaps(sprite, .{ at[0], at[1], at[0] + view[0] + 1, at[1] + view[1] + 1 });
 }
 
+// a flat sprite's shadow is flat_cast as long as a standing one's of its height
+pub const flat_reach = [2]f32{
+    layout.cast_reach[0] * sun.flat_cast,
+    layout.cast_reach[1] * sun.flat_cast,
+};
+
+/// a standing sprite or its shadow may reach the view
 pub fn casts_in(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
-    const reach = layout.cast_reach;
+    return reaches(sprite, cam, view, layout.cast_reach);
+}
+
+pub fn flat_casts_in(sprite: layout.Sprite, cam: [2]f32, view: [2]f32) bool {
+    return reaches(sprite, cam, view, flat_reach);
+}
+
+fn reaches(sprite: layout.Sprite, cam: [2]f32, view: [2]f32, reach: [2]f32) bool {
     const right = cam[0] + view[0] + reach[0];
     const lowest = cam[1] + view[1] + reach[1];
     return overlaps(sprite, .{ cam[0] - reach[0], cam[1] - reach[1], right, lowest });
@@ -21,10 +36,10 @@ pub fn band(
     sorted: []const layout.Sprite,
     cam: [2]f32,
     view: [2]f32,
+    reach: [2]f32,
     tallest: f32,
 ) []const layout.Sprite {
     const Sprite = layout.Sprite;
-    const reach = layout.cast_reach;
     const first = std.sort.partitionPoint(Sprite, sorted, cam[1] - reach[1], at_or_above);
     const lowest = cam[1] + view[1] + reach[1] + tallest;
     const after = sorted[first..];
@@ -118,7 +133,7 @@ test "band holds every sprite casts_in passes and walks no further than the tall
     const tallest = 5 * layout.tile_px;
     for ([_][2]f32{ .{ 0, -500 }, .{ 100, 0 }, .{ 300, 700 }, .{ 0, 1900 }, .{ 0, 3000 } }) |cam| {
         const view = [2]f32{ 427, 240 };
-        const kept = band(&sprites, cam, view, tallest);
+        const kept = band(&sprites, cam, view, layout.cast_reach, tallest);
         const start = kept.ptr - @as([*]const layout.Sprite, &sprites);
         for (sprites, 0..) |sprite, i| {
             const inside = i >= start and i < start + kept.len;

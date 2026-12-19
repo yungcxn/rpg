@@ -153,7 +153,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]i32) void {
 pub fn knock_way(scene: Scene, i: usize, from: @Vector(2, i32)) @Vector(2, i32) {
     const player = scene.player;
     const ahead = fixed.from_px(player.dir.way());
-    if (player.fighter() == .boulderhead and fight_weapon_boulderhead.pendulum(player.move)) {
+    if (fight_weapon_boulderhead.pendulum(player.move) and player.fighter() == .boulderhead) {
         const side = swing_side(player.dir, player.spec().motion);
         const lean = fixed.hundredths(ahead, fight_weapon_boulderhead.knock_ahead);
         return fixed.unit_or(side + lean, ahead);

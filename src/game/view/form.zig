@@ -33,11 +33,11 @@ pub fn add(
 pub fn light(
     form: fight_form.Id,
     player: *const Player,
-    hour: f32,
+    sun: [3]f32,
     figure: layout.Sprite,
 ) ?layout.Light {
     return switch (form) {
-        inline else => |each| files.get(each).light(player, hour, figure),
+        inline else => |each| files.get(each).light(player, sun, figure),
     };
 }
 

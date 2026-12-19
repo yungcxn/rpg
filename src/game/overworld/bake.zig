@@ -44,7 +44,8 @@ pub fn finish(
         .cells = undefined,
         .solid = undefined,
         .cover = undefined,
-        .props = undefined,
+        .flats = undefined,
+        .standing = undefined,
         .stamps = undefined,
         .houses = undefined,
         .spawn = @as(@Vector(2, i32), spawn) * tile_px,
@@ -150,7 +151,19 @@ pub fn finish(
     out.map_hash = draw.content_hash(world_grid.w, world_grid.h, map_texels);
     const sorted = try gpa.dupe(layout.Sprite, builder.props[0..builder.n_props]);
     cull.sort_by_bottom(sorted);
-    out.props = sorted;
+    const flats = try gpa.alloc(layout.Sprite, sorted.len);
+    const standing = try gpa.alloc(layout.Sprite, sorted.len);
+    var n_flats: usize = 0;
+    var n_standing: usize = 0;
+    for (sorted) |sprite| if (cull.is_flat(sprite)) {
+        flats[n_flats] = sprite;
+        n_flats += 1;
+    } else {
+        standing[n_standing] = sprite;
+        n_standing += 1;
+    };
+    out.flats = flats[0..n_flats];
+    out.standing = standing[0..n_standing];
     // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
     var trees: std.ArrayList([2]f32) = .empty;
     for (sorted) |sprite| if (sprite.cell == art_ground.props.tree or is_ramp_tree(sprite.cell)) {

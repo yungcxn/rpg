@@ -3,7 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const lighting = @import("../world/lighting.zig");
+const daylight = @import("engine:daylight.zig");
 const game_overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const game_fx_particle = @import("../fx/particle.zig");
@@ -366,7 +366,7 @@ test "the whirr spans the spin's wind up and turn, the hubcap lands on the death
 pub fn eye_light(
     mobs: *const Mobs,
     statuses: *const Status,
-    hour: f32,
+    sun: [3]f32,
     i: usize,
 ) ?layout.Light {
     if (statuses.is_stunned(.mob(i))) return null;
@@ -381,8 +381,8 @@ pub fn eye_light(
     const at = eye.get(mobs.kind[i]);
     const lamp_color: u32 = if (flash) view_mob_banger.flash_color else view_mob_banger.snow_color;
     const color: u32 = color: {
-        if (snow or flash) break :color lighting.by_night(lamp_color, hour);
-        if (watching) break :color lighting.by_night(eye_color, hour);
+        if (snow or flash) break :color daylight.by_night(lamp_color, sun);
+        if (watching) break :color daylight.by_night(eye_color, sun);
         if (winding and !mobs.strike(i).parry) break :color snow_color;
         break :color eye_color;
     };
