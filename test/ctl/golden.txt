@@ -335,3 +335,28 @@ status 0 slow 2
 status 0 poison 2
 step 13
 golden status_piles
+# Ebur's draw (view/fight/ebur.zig): level 3 facing right in the perfect window, the star's pop
+# and the motes' burst ring; level 2 facing left held past it, the ember star dripping
+clock 12
+weather clear
+weapon ebur
+tp 40 30
+level ebur 3
+step 60
+tap right
+step 30
+hold heavy
+step 48
+golden ebur_draw_pop
+release
+step 60
+tp 40 28
+level ebur 2
+step 60
+tap left
+step 30
+hold heavy
+step 62
+golden ebur_draw_embers
+release
+step 60

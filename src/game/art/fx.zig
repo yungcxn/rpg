@@ -69,6 +69,10 @@ pub const arrow_light: SheetStrip = .{ .tx = 59, .ty = 37, .frames = 9, .h = 1, 
 pub const piercing: SheetStrip = .{ .tx = 41, .ty = 35, .frames = 9, .w = 2 };
 pub const piercing_ember: SheetStrip = .{ .tx = 59, .ty = 35, .frames = 9, .w = 2, .glow = true };
 pub const piercing_light: SheetStrip = .{ .tx = 41, .ty = 2, .frames = 9, .w = 2, .glow = true };
+// Ebur's draw star on the nocked arrow's tip, its middle at the cell's (agent/workfiles/art/ebur/
+// star.txt): levels 1 and 2 four steps each, level 3 eight (view/fight/ebur.zig)
+pub const ebur_star: SheetStrip = .{ .tx = 0, .ty = 63, .frames = 16, .w = 2, .glow = true };
+pub const ebur_star_middle = 16;
 
 // the flash at the cat's mouth as a round goes: a burst's strobe, a blast's plume (its core
 // leaving, then embers)

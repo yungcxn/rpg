@@ -108,6 +108,15 @@ art (the game is a commercial release; art quality is the top priority):
   alone. References are never asked: the session draws from as many files in agent/reference as fit
   (find agent/reference -ipath '*<word>*'; kb/references.txt) and names them on the page. Study
   only, never copy (no recreation).
+- creative work (a new look, texture, effect, sound, mechanic, name; the user 2026-12-20): when
+  the ask and its context (the entry, kb/design, a picked look, a verdict naming the change) do
+  not fix what to make, the user always gets several distinct ideas, three or more (a b c),
+  shown as below (the Q&A tool only where nothing is seen or heard). Distinct is another
+  concept, not one idea in other colours or numbers; a "style" option is another drawing
+  technique. How an idea is made (overlay or baked, the tool path) stays the session's call:
+  build the best, the user rates (2026-12-16). Ideas that need knowledge first get a research
+  prerun: references, the real subject, how other games solve it, notes in
+  agent/scratch/research/<topic>.txt; the ideas come from it, lasting findings go to the kb.
 - before a page goes up: the pick and the game frame at 8x side by side, every element.
 - visual and sound choices: a local page (127.0.0.1), one numbered step at a time, LEFT |
   RIGHT for before | after, all options of a slot side by side (a, b, c), the answer in chat.

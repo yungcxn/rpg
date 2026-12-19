@@ -16,7 +16,6 @@ agent/workfiles/art/rounds/<asset>.txt
    separation) and check every variant against that range; the asset's kept features
    (round log kept list) and part separation are checks too. A failing variant never
    reaches a page; a page that loses a kept feature is redone.
-   Variants asked as "styles" differ by drawing technique, never only by colour.
    Self review (the user 2026-12-06: "force the drawer to review better ... without making the
    whole setup more complex"; no reviewer job): in the critic role the session walks a
    checklist from the round log (kept list, never again list) and the asset's taste.txt

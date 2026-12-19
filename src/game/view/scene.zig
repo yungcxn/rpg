@@ -15,6 +15,7 @@ const input_control = @import("../input/control.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const world_flora = @import("../world/flora.zig");
 const view_mob_tripod = @import("mob/tripod.zig");
+const fight_ebur = @import("fight/ebur.zig");
 const fight_glove = @import("fight/glove.zig");
 const zap = @import("fight/zap.zig");
 const fight_thunder = @import("fight/thunder.zig");
@@ -61,7 +62,7 @@ const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + zap.max_sprites + fight_wellchain.max_sprites +
-    fight_glove.max_sprites + fight_numbers.max_sprites;
+    fight_glove.max_sprites + fight_numbers.max_sprites + fight_ebur.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
 
 comptime {

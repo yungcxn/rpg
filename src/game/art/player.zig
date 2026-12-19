@@ -342,12 +342,22 @@ pub const kitty = struct {
 // (`in_hand`, the look's bodies frame for frame), over the drawn roll the bow alone (`roll_bow`)
 pub const ebur = struct {
     pub const loose = bows(169, 98, 6, 3);
-    pub const walk = bows(187, 98, 7, 3);
+    pub const walk = bows(187, 98, walk_frames, 3);
     pub const level_rows = 8;
     pub const glow_rows = 2 * level_rows;
     pub const in_hand = [3]SheetStrip.Look{ carried(0), carried(1), carried(2) };
     pub const roll_bow = flipped_left(bows(136, carry_top, 9, 2));
     const carry_top = 82;
+    /// the draw star's middle in the drawn walk's body cell per facing, its row per frame: a px
+    /// past the arrow's head (its upper row facing a side), every level's arrow alike
+    pub const star_at = std.EnumArray(SheetStrip.Dir, StarSpot).init(.{
+        .down = .{ .x = 24, .y = .{ 29, 29, 30, 29, 29, 30, 29 } },
+        .up = .{ .x = 23, .y = .{ 1, 1, 2, 0, 1, 2, 0 } },
+        .right = .{ .x = 36, .y = .{ 20, 20, 21, 20, 20, 21, 20 } },
+        .left = .{ .x = 11, .y = .{ 20, 20, 21, 20, 20, 21, 20 } },
+    });
+    const StarSpot = struct { x: u8, y: [walk_frames]u8 };
+    const walk_frames = 7;
 
     /// the body of a level `gain` levels over the first, from the first's
     pub fn leveled(strip: SheetStrip, gain: u2) SheetStrip {

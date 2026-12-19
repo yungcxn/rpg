@@ -367,7 +367,9 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   after, its accents warm sand and peach round the white (the user: "warm color ... mixed in").
   Motes spiral in from a ring and vanish into the star while the draw builds (level 1 four sand
   specks, 2 six embers, 3 eight white with sand trails), bursting out once as a ring at full;
-  rings centred on the star to the px. Shapes and timings: agent/scratch/ebur-charge/gen.py.
+  rings centred on the star to the px. Built (2026-12-20): view/fight/ebur.zig, the star cells
+  agent/workfiles/art/ebur/star.txt; the ticks count the heavy's 10 tick wind up, so the star's
+  window is the perfect release's to the tick (the mockup ran 11 ticks late, same steps to full).
   Dropped for Ebur: the aim line, the ground ring; the wind drawn in went to the cyborg blast.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):

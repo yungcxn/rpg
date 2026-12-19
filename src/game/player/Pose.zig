@@ -169,13 +169,15 @@ const others = struct {
         .frames = .{ 2, 3, 3, 4, 5 },
         .leveled = true,
     };
-    // the drawn walk strides on unheard, its draw sound once (Game.zig striding)
+    // the drawn walk strides on unheard, its draw sound once (Game.zig striding); the arrow's
+    // star before the body but from the back
     pub const ebur_draw: Pose = .{
         .body = art_player.ebur.walk,
         .frames = still,
         .held = true,
         .strides = true,
         .leveled = true,
+        .blade_side = .before,
     };
     // the cyborg draws its own (Form.Cells.bodies); no human body reaches them
     pub const shoot: Pose = .{

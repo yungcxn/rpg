@@ -24,7 +24,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "ready",
+      "state": "idea",
       "at": "2026-12-19 23:05",
       "after": [],
       "notes": [
@@ -153,11 +153,29 @@
         {
           "id": "ebur-charge-build",
           "title": "build the draw's look: star on the tip, motes into it, per level, goldens",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "kb/design/weapons.txt Ebur draw's look; shapes and timings scratch/ebur-charge/gen.py",
             "tip per facing and pose (right 171,94, down 160,102 at tp 40 29); left, up unmeasured",
             "blades' glint: view/fight/blade.zig charge_glint; window = Ebur.perfect_ticks"
+          ]
+        },
+        {
+          "id": "ebur-star-ground",
+          "title": "the draw star vanishes on the dirt road: level 1 sand, level 2 orange on its colors",
+          "state": "idea",
+          "notes": [
+            "seen 2026-12-20 on the golden's road (tp 40 30 facing down); grass reads well",
+            "a look choice: distinct ideas on a page (rules.txt creative work), with ebur-sign"
+          ]
+        },
+        {
+          "id": "ebur-lantern",
+          "title": "the held lantern covers the bow and the arrow's star while drawing (left, down)",
+          "state": "idea",
+          "notes": [
+            "seen 2026-12-20 (hand=lantern at noon); a drawn bow needs both hands: hang it?",
+            "check Kittygun's aim too; a design question for the user, ask with the page"
           ]
         },
         {
