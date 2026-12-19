@@ -192,9 +192,11 @@
         },
         {
           "id": "fp-shots",
-          "title": "Shots, shot, Knocks, Lane, Zaps: stored positions, ways, speeds, sizes in subpixels",
-          "state": "ready",
-          "notes": []
+          "title": "Shots, shot, Zaps arcs, Glowy flown: stored positions, ways, speeds in subpixels",
+          "state": "done",
+          "notes": [
+            "sizes and up whole px i32 (like mob rows); Knocks and Lane are box math: fp-boxes"
+          ]
         },
         {
           "id": "fp-specs",
@@ -204,9 +206,11 @@
         },
         {
           "id": "fp-boxes",
-          "title": "boxes as whole px [4]i32: overlaps, first_solid_in, body_of, base_of, feet, reach_box",
+          "title": "boxes whole px [4]i32: overlaps, first_solid_in, body_of, base_of, feet, reach_box",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "also Lane (Shears) and Knocks into_mob: pure box math, moved from fp-shots"
+          ]
         },
         {
           "id": "fp-weapons",

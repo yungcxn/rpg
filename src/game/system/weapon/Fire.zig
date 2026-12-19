@@ -44,28 +44,31 @@ dummy_next_catch: u32 = 0,
 
 /// the attack key
 pub fn twin(scene: Scene) void {
-    const way = scene.player.dir.ahead();
-    const mid = engine_fixed.to_float(scene.player.feet_middle());
-    const up = EntityShots.specs.getPtrConst(.fire_ball).up;
-    const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
-    const angle = std.math.atan2(way[1], way[0]);
-    for ([_]f32{ -1, 1 }) |side| {
-        const off = side * twin_spread;
-        const dir = @Vector(2, f32){ @cos(angle + off), @sin(angle + off) };
-        const from: @Vector(2, f32) = .{
-            at[0] - way[1] * side * twin_apart,
-            at[1] + way[0] * side * twin_apart,
-        };
+    const way = scene.player.dir.way();
+    const at = thrown_from(scene, .fire_ball);
+    for ([_]i32{ -1, 1 }) |side| {
+        const turn = twin_turn * engine_fixed.Vec{ 1, side };
+        const dir = engine_fixed.rotate(engine_fixed.from_px(way), turn);
+        const apart = side * engine_fixed.sub(twin_apart);
+        const from = at + engine_fixed.Vec{ -way[1] * apart, way[0] * apart };
         fight_shot.shoot(scene, .fire_ball, .player, from, dir, scene.player.spec().damage);
     }
 }
 
+const twin_turn = engine_fixed.turn_of(twin_spread);
+
+// its middle in the air `bomb_out` px ahead of the feet
+fn thrown_from(scene: Scene, kind: EntityShots.Kind) engine_fixed.Vec {
+    const way = scene.player.dir.way();
+    const up = EntityShots.specs.getPtrConst(kind).up;
+    const ahead = engine_fixed.scale(engine_fixed.from_px(way), engine_fixed.sub(bomb_out));
+    return scene.player.feet_middle() + ahead - engine_fixed.from_px(.{ 0, up });
+}
+
 /// held past a full charge and let go
 pub fn throw(scene: Scene) void {
-    const way = scene.player.dir.ahead();
-    const mid = engine_fixed.to_float(scene.player.feet_middle());
-    const up = EntityShots.specs.getPtrConst(.inferno).up;
-    const at = @Vector(2, f32){ mid[0] + way[0] * bomb_out, mid[1] - up + way[1] * bomb_out };
+    const way = engine_fixed.from_px(scene.player.dir.way());
+    const at = thrown_from(scene, .inferno);
     fight_shot.shoot(scene, .inferno, .player, at, way, scene.player.spec().damage);
 }
 
@@ -135,11 +138,7 @@ fn bounces(scene: Scene) void {
     const shots = scene.shots;
     for (0..shots.n) |i| {
         if (shots.kind[i] != .fire_ball or shots.age[i] % EntityShots.hop_ticks != 0) continue;
-        const ground: @Vector(2, f32) = .{
-            shots.pos[i][0],
-            shots.pos[i][1] + EntityShots.specs.getPtrConst(.fire_ball).up,
-        };
-        scene.parts.burst(.flame, ground, 1, 2, 0.5, 0.6);
+        scene.parts.burst(.flame, engine_fixed.to_float(shots.ground(i)), 1, 2, 0.5, 0.6);
     }
 }
 
@@ -166,8 +165,9 @@ fn trail(scene: Scene) void {
     for (0..shots.n) |i| {
         if (shots.kind[i] != .inferno) continue;
         const spec = EntityShots.specs.getPtrConst(.inferno);
-        const height = spec.up + EntityShots.lob(shots.age[i], spec.speeds.len);
+        const up: f32 = @floatFromInt(spec.up);
+        const height = up + EntityShots.lob(shots.age[i], spec.speeds.len);
         const velocity = [3]f32{ scene.parts.range(-0.1, 0.1), 0, scene.parts.range(0.2, 0.5) };
-        scene.parts.emit(.flame, .{ shots.pos[i][0], shots.pos[i][1] + spec.up }, height, velocity);
+        scene.parts.emit(.flame, engine_fixed.to_float(shots.ground(i)), height, velocity);
     }
 }

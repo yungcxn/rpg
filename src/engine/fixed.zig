@@ -71,6 +71,12 @@ pub fn toward(from: Vec, to: Vec, most: i32) Vec {
     return from + scale(unit(to - from), most);
 }
 
+/// the turn by `radians` for `rotate`: cos and sin times `one`
+pub fn turn_of(radians: f32) Vec {
+    const turned: @Vector(2, f32) = .{ @cos(radians), @sin(radians) };
+    return @intFromFloat(@round(turned * @as(@Vector(2, f32), @splat(one))));
+}
+
 /// `way` turned by `turn` (cos and sin times `one`)
 pub fn rotate(way: Vec, turn: Vec) Vec {
     const wide: Wide = way;
@@ -129,7 +135,8 @@ test "lengths, ways and turns in subpixels" {
     try std.testing.expectEqual(Vec{ -82, 41 }, hundredths(.{ -100, 50 }, 82));
     try std.testing.expectEqual(Vec{ 0, 2 * one }, toward(.{ 0, 0 }, .{ 0, 9 * one }, 2 * one));
     try std.testing.expectEqual(Vec{ 0, 9 }, toward(.{ 0, 0 }, .{ 0, 9 }, 2 * one));
-    const quarter = Vec{ 0, one };
+    const quarter = turn_of(std.math.pi / 2.0);
+    try std.testing.expectEqual(Vec{ 0, one }, quarter);
     try std.testing.expectEqual(Vec{ 0, one }, rotate(.{ one, 0 }, quarter));
     try std.testing.expectEqual(Vec{ -one, 0 }, rotate(.{ 0, one }, quarter));
 }

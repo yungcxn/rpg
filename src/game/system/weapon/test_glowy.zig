@@ -35,7 +35,8 @@ fn throw(game: *Game) !void {
 }
 
 fn out_px(game: *const Game) f32 {
-    return game.shots.pos[Glowy.thrown(&game.shots).?][0] - Glowy.hand(&game.player)[0];
+    const at = game.shots.pos[Glowy.thrown(&game.shots).?];
+    return engine_fixed.float_of(at[0] - Glowy.hand(&game.player)[0]);
 }
 
 test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests and comes home" {
@@ -210,7 +211,8 @@ test "glowy: each half turn at speed whooshes past, often while fast, never at r
 
 test "glowy: it stops at the first mob, a heavy blow, and home strikes each it passes once" {
     var game = field();
-    const mob_at = test_util.mob_target(&game, 30);
+    _ = test_util.mob_target(&game, 30);
+    const mob_x = game.mobs.middle(0)[0];
     game.player.weapon = .glowy;
     game.mobs.n = 2;
     game.mobs.kind[1] = game.mobs.kind[0];
@@ -223,7 +225,7 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
     const blow = game.shots.damage[Glowy.thrown(&game.shots).?];
     try t.expectEqual(hp - blow, game.mobs.hp[0]);
     try t.expectEqual(hp, game.mobs.hp[1]);
-    try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < mob_at[0] + 8);
+    try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < mob_x + 8 * engine_fixed.one);
 
     game.mobs.pos[1] = game.mobs.pos[0] - engine_fixed.from_px(.{ 16, 0 });
     for (0..40) |_| game.step(.empty);
@@ -236,18 +238,20 @@ test "glowy: a wall stops it going out, home it passes walls" {
     var game = field();
     const tile = engine_shader_layout.tile_px;
     try throw(&game);
-    const at = game.shots.pos[Glowy.thrown(&game.shots).?];
-    const ground_y = at[1] + EntityShots.specs.get(.glowy).up;
-    game.solid[overworld.tile_index(.{ at[0] + 2 * tile, ground_y })] = true;
+    const at = engine_fixed.px(game.shots.ground(Glowy.thrown(&game.shots).?));
+    const wall: @Vector(2, f32) = @floatFromInt(at + engine_fixed.Vec{ 2 * tile, 0 });
+    game.solid[overworld.tile_index(wall)] = true;
     const spec = EntityShots.specs.get(.glowy);
     var clang = false;
     while (game.shots.age[Glowy.thrown(&game.shots).?] < spec.speeds.len) {
         game.step(.empty);
         clang = clang or game.sounds.contains(.glowy_wall);
     }
-    try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < at[0] + 2 * tile and clang);
-    const ahead = Glowy.hand(&game.player) + @Vector(2, f32){ tile, 0 };
-    game.solid[overworld.tile_index(ahead)] = true;
+    const stopped = engine_fixed.px(game.shots.pos[Glowy.thrown(&game.shots).?]);
+    try t.expect(stopped[0] < at[0] + 2 * tile and clang);
+    const ahead = engine_fixed.px(Glowy.hand(&game.player)) + engine_fixed.Vec{ tile, 0 };
+    const ahead_at: @Vector(2, f32) = @floatFromInt(ahead);
+    game.solid[overworld.tile_index(ahead_at)] = true;
     for (0..60) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
 }
@@ -259,7 +263,7 @@ fn steered_y(level: u2) !f32 {
     try throw(&game);
     const from_y = game.shots.pos[Glowy.thrown(&game.shots).?][1];
     for (0..10) |_| game.step(test_util.press(.down));
-    return game.shots.pos[Glowy.thrown(&game.shots).?][1] - from_y;
+    return engine_fixed.float_of(game.shots.pos[Glowy.thrown(&game.shots).?][1] - from_y);
 }
 
 test "glowy: from level 2 the stick steers the thrown blade, below it flies straight" {

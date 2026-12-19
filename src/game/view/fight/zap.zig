@@ -3,6 +3,7 @@
 // re-forked every other tick and dark on some ticks, so it flickers; snow while fresh, sky as
 // it fades
 const std = @import("std");
+const engine_fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
 const fx_particle = @import("../../fx/particle.zig");
 const EngineSorted = @import("engine:Sorted.zig");
@@ -33,7 +34,7 @@ pub fn add(sorted: *EngineSorted, zaps: *const SystemWeaponZaps) void {
         const fresh = arc.age < fresh_ticks or (arc.bold and arc.age < 2 * fresh_ticks);
         const color: palette.Color = if (fresh) .snow else .sky;
         const cell = fx_particle.shape_cell(.dot, color, true);
-        const key = @max(arc.from[1], arc.to[1]) + over_px;
+        const key = @max(end(arc.from)[1], end(arc.to)[1]) + over_px;
         var dots: usize = 0;
         for (joints[0..segments], joints[1 .. segments + 1], 0..) |from, to, segment| {
             line(sorted, from, to, cell, key, &dots);
@@ -81,7 +82,7 @@ pub fn line(
 
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
 fn branch(arc: SystemWeaponZaps.Arc, from: [2]f32) [2]f32 {
-    const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
+    const along = end(arc.to) - end(arc.from);
     const len = @max(engine_vecmath.len(along), 1);
     const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
     const unit = [2]f32{ along[0] / len, along[1] / len };
@@ -94,13 +95,20 @@ fn branch(arc: SystemWeaponZaps.Arc, from: [2]f32) [2]f32 {
 /// the light a fresh arc throws where it lands, none once it fades
 pub fn light(arc: SystemWeaponZaps.Arc) ?engine_shader_layout.Light {
     if (!arc.live() or arc.age >= fresh_ticks) return null;
-    return .{ .x = arc.to[0], .y = arc.to[1], .radius = light_radius, .color = light_color };
+    const to = end(arc.to);
+    return .{ .x = to[0], .y = to[1], .radius = light_radius, .color = light_color };
+}
+
+// the whole px an end lies in
+fn end(at: engine_fixed.Vec) @Vector(2, f32) {
+    return @floatFromInt(engine_fixed.px(at));
 }
 
 // the arc's joints, its ends fixed, the ones between strayed off the line by a hash of its seed
 // and age (a new fork every other tick); the joint count
 fn path(arc: SystemWeaponZaps.Arc, out: *[most_joints + 1][2]f32) usize {
-    const along = [2]f32{ arc.to[0] - arc.from[0], arc.to[1] - arc.from[1] };
+    const from = end(arc.from);
+    const along = end(arc.to) - from;
     const len = @max(engine_vecmath.len(along), 1);
     const across = [2]f32{ -along[1] / len, along[0] / len };
     const fit: usize = @intFromFloat(len / joint_px);
@@ -114,7 +122,7 @@ fn path(arc: SystemWeaponZaps.Arc, out: *[most_joints + 1][2]f32) usize {
         const wobble: i32 = @intCast((hash >> 7) % (2 * reach + 1));
         const strayed = wobble - @as(i32, @intCast(reach));
         const off: f32 = if (joint == 0 or joint == segments) 0 else @floatFromInt(strayed);
-        const at = [2]f32{ arc.from[0] + along[0] * share, arc.from[1] + along[1] * share };
+        const at = [2]f32{ from[0] + along[0] * share, from[1] + along[1] * share };
         out[joint] = .{ at[0] + across[0] * off, at[1] + across[1] * off };
     }
     return segments;
@@ -124,15 +132,15 @@ test "an arc's ends sit on the two mobs, its joints stray at most 3 px, it re-fo
     const t = std.testing;
     var joints: [most_joints + 1][2]f32 = undefined;
     const arc: SystemWeaponZaps.Arc = .{
-        .from = .{ 100, 100 },
-        .to = .{ 160, 100 },
+        .from = engine_fixed.from_px(.{ 100, 100 }),
+        .to = engine_fixed.from_px(.{ 160, 100 }),
         .age = 0,
         .seed = 77,
     };
     const segments = path(arc, &joints);
     try t.expectEqual(@as(usize, 10), segments);
-    try t.expectEqual(arc.from, joints[0]);
-    try t.expectEqual(arc.to, joints[segments]);
+    try t.expectEqual([2]f32{ 100, 100 }, joints[0]);
+    try t.expectEqual([2]f32{ 160, 100 }, joints[segments]);
     for (joints[0 .. segments + 1]) |joint| try t.expect(@abs(joint[1] - 100) <= stray);
     var later = arc;
     later.age = 2;

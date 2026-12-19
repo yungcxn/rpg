@@ -18,8 +18,9 @@ pub const charge_hp = 10;
 const sparks = 6;
 
 pub const Arc = struct {
-    from: @Vector(2, f32) = .{ 0, 0 },
-    to: @Vector(2, f32) = .{ 0, 0 },
+    // its ends in subpixels
+    from: engine_fixed.Vec = .{ 0, 0 },
+    to: engine_fixed.Vec = .{ 0, 0 },
     age: u8 = ticks,
     seed: u16 = 0,
     // a strike's column: drawn two px wide
@@ -58,8 +59,8 @@ fn nearest(scene: Scene, i: usize, from: engine_fixed.Vec, reach: f32) ?usize {
 pub fn arc(
     self: *Zaps,
     scene: Scene,
-    from: @Vector(2, f32),
-    to: @Vector(2, f32),
+    from: engine_fixed.Vec,
+    to: engine_fixed.Vec,
     bold: bool,
 ) void {
     const seed: u16 = @truncate(EngineRng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
@@ -69,7 +70,7 @@ pub fn arc(
 fn strike(self: *Zaps, scene: Scene, from: engine_fixed.Vec, j: usize) void {
     const to_at = scene.mobs.middle(j);
     const to = engine_fixed.to_float(to_at);
-    self.arc(scene, engine_fixed.to_float(from), to, false);
+    self.arc(scene, from, to_at, false);
     const foot = engine_fixed.float_of(scene.mobs.foot_y(j));
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });

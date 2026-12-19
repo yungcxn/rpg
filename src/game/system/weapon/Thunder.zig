@@ -98,13 +98,13 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
     const target = ahead(scene) orelse {
         const way = engine_fixed.from_px(scene.player.dir.way());
         const ground = scene.player.feet_middle() + engine_fixed.scale(way, fizzle);
-        zaps.arc(scene, engine_fixed.to_float(from), engine_fixed.to_float(ground), false);
+        zaps.arc(scene, from, ground, false);
         scene.parts.burst(.zap, engine_fixed.to_float(ground), 1, 6, 1.0, 1.2);
         scene.play_at(.fork_crackle, ground[0]);
         return;
     };
     const to = target.middle(scene.mobs);
-    zaps.arc(scene, engine_fixed.to_float(from), engine_fixed.to_float(to), false);
+    zaps.arc(scene, from, to, false);
     scene.play_at(.fork_crackle, to[0]);
     switch (target) {
         .mob => |i| {
@@ -161,8 +161,7 @@ pub fn jump(scene: Scene, zaps: *Zaps, from: usize, jumps: u2, damage: u16) void
         const to = nearest_charged(scene, at, struck) orelse return;
         struck.set(to);
         const origin = mobs.middle(at);
-        const end = engine_fixed.to_float(mobs.middle(to));
-        zaps.arc(scene, engine_fixed.to_float(origin), end, false);
+        zaps.arc(scene, origin, mobs.middle(to), false);
         _ = fight_hit.hit_mob(
             scene,
             to,
@@ -255,7 +254,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.weather, strike.charge);
     const charged = strike.charged;
     const at = engine_fixed.to_float(strike.at);
-    zaps.arc(scene, engine_fixed.to_float(strike.at - column), at, true);
+    zaps.arc(scene, strike.at - column, strike.at, true);
     self.flash_at = strike.at;
     self.flash_left = flash_ticks;
     scene.parts.burst(.spark, at, 1, 12, 1.8, 2.0);
@@ -299,7 +298,7 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
 // no harm
 fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: engine_fixed.Vec) void {
     const at = engine_fixed.to_float(spot);
-    zaps.arc(scene, engine_fixed.to_float(spot - column), at, true);
+    zaps.arc(scene, spot - column, spot, true);
     scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
     self.flash_at = spot;
     self.flash_left = flash_ticks;

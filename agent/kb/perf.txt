@@ -44,6 +44,9 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
   5a5e7aaf): cpu B/A 1.014 [0.989, 1.037] same; ins player 0.947, mobs 0.991; particles 1.036
   and scene 1.022 slower with their instructions flat (layout). One B round: audio_block 3.97 ms
   and 5 minflt (audio code untouched; a machine event, not rerun).
+- fp-shots (2026-12-19): no ab, no perf scene fires a shot (layout noise only); hot.zig: the
+  release lib lost 6 libm calls (atan2, sincosf in Fire.twin, Glowy.turned, Ebur.loose,
+  vecmath.rotate): turns are comptime vectors, Ebur's volley aims across its sweep instead.
 - wind memo bench (2026-12-18, release, one p core): 8 spots a tick equal (151 vs 145 ns), 40
   spots 748 -> 507 ns, 160 spots 2944 -> 1842 ns; a tick's particles ride the wind in single
   digits, a cloud beat in hundreds of cells.

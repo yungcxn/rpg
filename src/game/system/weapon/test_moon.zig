@@ -73,12 +73,13 @@ test "moon: at level 3 the heavy shoots the crescent, a light does not" {
 
 test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
     var game = Game.init_plain();
-    const mob_at = test_util.mob_target(&game, 22);
+    _ = test_util.mob_target(&game, 22);
     const hp = game.mobs.hp[0];
-    game.shots.spawn(.mist, .player, .{ mob_at[0] - 20, mob_at[1] }, .{ 1, 0 }, 9);
+    const from = game.mobs.middle(0) - engine_fixed.from_px(.{ 20, 0 });
+    game.shots.spawn(.mist, .player, from, .{ engine_fixed.one, 0 }, 9);
     const life = EntityShots.specs.get(.mist).speeds.len;
     var x = game.shots.pos[0][0];
-    var step_before: f32 = std.math.inf(f32);
+    var step_before: i32 = std.math.maxInt(i32);
     for (0..life / 2) |_| {
         fight_shot.step(game.make_scene());
         const moved = game.shots.pos[0][0] - x;
@@ -150,7 +151,7 @@ test "moon: the crescent leaves from the middle of the swing, past the body, eve
         while (count(&game, .moon) == 0) game.step(.empty);
         // the body stands 16 px wide and 32 tall over the feet; the crescent's middle leaves it
         // (going up it leaves from behind the head), and stays within the swing's reach
-        const out = game.shots.pos[0] - engine_fixed.to_float(game.player.feet_middle());
+        const out = engine_fixed.to_float(game.shots.pos[0] - game.player.feet_middle());
         const past: f32 = switch (facing) {
             .right => out[0] - 8,
             .left => -out[0] - 8,

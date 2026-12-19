@@ -31,6 +31,15 @@ const pull_cos = blk: {
 };
 const pellet_skip = [3]u16{ 8, 4, 0 };
 pub const pellets = 7;
+// each pellet's turn off the aim, spread evenly over the cone
+const pellet_turns = blk: {
+    var out: [cone_degrees.len][pellets]engine_fixed.Vec = undefined;
+    for (&out, cone_degrees) |*turns, degrees| for (turns, 0..) |*turn, k| {
+        const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
+        turn.* = engine_fixed.turn_of(share * std.math.degreesToRadians(degrees));
+    };
+    break :blk out;
+};
 
 // the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
 const leap_speed = engine_fixed.sub(4);
@@ -74,10 +83,10 @@ fn held_mouth(scene: Scene) engine_fixed.Vec {
 
 // a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the
 // flash shows over the head and the round rises from behind it
-fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, f32) {
-    const from = mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
+fn round_from(scene: Scene, kind: EntityShots.Kind) engine_fixed.Vec {
+    const from = held_mouth(scene);
     const up = EntityShots.specs.getPtrConst(kind).up;
-    const lowest = engine_fixed.float_of(scene.player.feet_middle()[1]) - round_lead - up;
+    const lowest = scene.player.feet_middle()[1] - (round_lead + up) * engine_fixed.one;
     return .{ from[0], @max(from[1], lowest) };
 }
 
@@ -123,24 +132,24 @@ fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
     const damage = fight_combat.leveled(spec.damage, gain);
     const least = pull_cos[gain];
-    const prey = aim.nearest_ahead(scene, least, engine_fixed.from_float(bullet_flight));
+    const prey = aim.nearest_ahead(scene, least, bullet_flight);
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
-    const ground = from + @Vector(2, f32){ 0, EntityShots.specs.getPtrConst(kind).up };
-    const way = engine_fixed.to_float(aim.toward(scene, prey, engine_fixed.from_floats(ground)));
+    const ground = from + engine_fixed.from_px(.{ 0, EntityShots.specs.getPtrConst(kind).up });
+    const way = aim.toward(scene, prey, ground);
     if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
-    const cone = std.math.degreesToRadians(cone_degrees[gain]);
-    for (0..pellets) |k| {
-        const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
-        const turned = engine_vecmath.rotate(way, share * cone);
+    for (pellet_turns[gain]) |turn| {
+        const turned = engine_fixed.rotate(way, turn);
         fight_shot.shoot(scene, .pellet, .player, from, turned, damage);
         scene.shots.skip(scene.shots.n - 1, pellet_skip[gain]);
     }
 }
+
+const bullet_flight = EntityShots.flight(.bullet);
 
 /// what a move fires: the blasts pellets, level 3's heavy round a slug, the rest bullets
 fn round_of(move: fight_combat.Move) EntityShots.Kind {
@@ -154,8 +163,6 @@ fn round_of(move: fight_combat.Move) EntityShots.Kind {
         .catch_cut, .level1, .level2, .level3, .level4, .level5 => .bullet,
     };
 }
-
-const bullet_flight = EntityShots.flight(.bullet);
 
 fn voice(scene: Scene) fight_weapon_kittygun.Calls {
     return fight_weapon_kittygun.calls[scene.skilltree.blade_gain(.kittygun)];

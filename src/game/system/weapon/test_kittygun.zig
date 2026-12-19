@@ -230,7 +230,7 @@ fn blast_spread(level: u2) [2]f32 {
     const edge = game.shots.dir[0];
     var flown: u16 = 0;
     while (game.shots.n > 0) : (flown += 1) game.step(.empty);
-    return .{ @abs(edge[1]), @floatFromInt(flown) };
+    return .{ @floatFromInt(@abs(edge[1])), @floatFromInt(flown) };
 }
 
 test "kittygun: the shotgun's cone tightens and reaches further a level" {
@@ -295,10 +295,9 @@ test "kittygun: a round leaves the cat's mouth, from the back it rises from behi
         game.step(test_util.press(.attack));
         while (game.shots.n == 0) game.step(.empty);
         const speed = EntityShots.specs.get(.bullet).speeds[0];
-        const flown: f32 = @as(f32, @floatFromInt(game.shots.age[0])) * speed;
-        const way = game.shots.dir[0] * @as(@Vector(2, f32), @splat(flown));
-        const from = game.shots.pos[0] - way;
-        const mouth = Kittygun.mouth(&game.player, 0);
+        const flown = @as(i32, game.shots.age[0]) * speed;
+        const from = game.shots.pos[0] - engine_fixed.scale(game.shots.dir[0], flown);
+        const mouth = engine_fixed.from_floats(Kittygun.mouth(&game.player, 0));
         if (facing == .right) try t.expectEqual(mouth, from) else try t.expect(from[1] > mouth[1]);
     }
 }

@@ -23,15 +23,15 @@ pub fn shoot(
     scene: Scene,
     kind: EntityShots.Kind,
     side: EntityShots.Side,
-    at: @Vector(2, f32),
-    dir: @Vector(2, f32),
+    at: engine_fixed.Vec,
+    dir: engine_fixed.Vec,
     damage: u16,
 ) void {
     scene.shots.spawn(kind, side, at, dir, damage);
     const launch = EntityShots.specs.getPtrConst(kind).launch orelse return;
     switch (side) {
         .player => scene.sounds.insert(launch),
-        .mob => scene.play_at(launch, engine_fixed.from_float(at[0])),
+        .mob => scene.play_at(launch, at[0]),
     }
 }
 
@@ -49,8 +49,7 @@ pub fn step(scene: Scene) void {
             parts.range(-0.1, 0.1),
             parts.range(-0.1, 0.1),
         };
-        const ground = [2]f32{ shots.pos[i][0], shots.pos[i][1] + spec.up };
-        parts.emit(spec.trail, ground, spec.glow_z, velocity);
+        parts.emit(spec.trail, engine_fixed.to_float(shots.ground(i)), spec.glow_z, velocity);
     };
 
     var i: usize = 0;
@@ -60,18 +59,18 @@ pub fn step(scene: Scene) void {
             continue;
         }
         const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
-        const at = shots.pos[i];
-        const ground = @Vector(2, f32){ at[0], at[1] + spec.up };
+        const ground_at = shots.ground(i);
         if (spec.blast) {
             const damage = shots.damage[i];
             shots.kill(i);
-            burn.blast(scene, engine_fixed.from_floats(ground), damage);
+            burn.blast(scene, ground_at, damage);
             continue;
         }
+        const ground = engine_fixed.to_float(ground_at);
         scene.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
         scene.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
         if (spec.impact) |pop| scene.parts.emit(pop, ground, spec.glow_z, .{ 0, 0, 0 });
-        if (spec.hit) |sound| scene.play_at(sound, engine_fixed.from_float(at[0]));
+        if (spec.hit) |sound| scene.play_at(sound, ground_at[0]);
         shots.kill(i);
     }
 }
@@ -111,12 +110,9 @@ fn strike(scene: Scene, i: usize) bool {
             },
             .mob => |mob| {
                 const damage = shots.damage[i];
-                const from = engine_fixed.from_floats(shots.back(i));
+                const from = shots.back(i);
                 _ = hit.hit_mob(scene, mob, spec.weight, damage, spec.poise, from, spec.hit.?);
-                if (spec.shove > 0) {
-                    const shove = -engine_fixed.from_float(spec.shove);
-                    scene.mobs.pull(mob, from, shove);
-                }
+                if (spec.shove > 0) scene.mobs.pull(mob, from, -spec.shove);
                 _ = inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
             },
@@ -134,9 +130,10 @@ fn strike_returning(scene: Scene, i: usize, spec: *const EntityShots.Spec) void 
     const out = shots.age[i] < spec.speeds.len;
     if (out and world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
         shots.rest(i);
-        const ground = shots.pos[i] + @Vector(2, f32){ 0, spec.up };
-        scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
-        scene.play_at(.glowy_wall, engine_fixed.from_float(ground[0]));
+        const ground = shots.ground(i);
+        const sparks_at = engine_fixed.to_float(ground);
+        scene.parts.burst(spec.shards, sparks_at, spec.glow_z, wall_sparks, 1, 0.8);
+        scene.play_at(.glowy_wall, ground[0]);
         return;
     }
     if (!out and !shots.homing(i)) return;
@@ -156,8 +153,7 @@ fn strike_returning(scene: Scene, i: usize, spec: *const EntityShots.Spec) void 
             },
             .mob => |mob| {
                 const bite: recipe.Id = if (out) .glowy_stick else spec.hit.?;
-                const from = engine_fixed.from_floats(shots.back(i));
-                _ = hit.hit_mob(scene, mob, weight, damage, spec.poise, from, bite);
+                _ = hit.hit_mob(scene, mob, weight, damage, spec.poise, shots.back(i), bite);
                 shots.struck[i].set(mob);
                 // Glowy's level 3: what the thrown blade strikes burns
                 if (scene.skilltree.has_class_art(.glowy)) {
@@ -176,11 +172,12 @@ fn strike_returning(scene: Scene, i: usize, spec: *const EntityShots.Spec) void 
 fn strike_player(scene: Scene, i: usize, spec: *const EntityShots.Spec) bool {
     const shots = scene.shots;
     const bounds = shots.box(i);
-    const ground = [4]f32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
+    const up: f32 = @floatFromInt(spec.up);
+    const ground = [4]f32{ bounds[0], bounds[1] + up, bounds[2], bounds[3] };
     if (!engine_vecmath.overlaps(ground, scene.player.feet())) return false;
     if (!hurt.allowed(scene)) return false;
 
-    hurt.by_mob(scene, shots.damage[i], engine_fixed.from_floats(shots.back(i)));
+    hurt.by_mob(scene, shots.damage[i], shots.back(i));
     if (spec.status) |status| scene.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
 }

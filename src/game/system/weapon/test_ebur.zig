@@ -67,7 +67,7 @@ fn flown(level: u2, move: fight_combat.Move) !f32 {
         last = game.shots.pos[0][0];
         game.step(.empty);
     }
-    return last - from;
+    return engine_fixed.float_of(last - from);
 }
 
 test "ebur: an arrow reaches about its range, a tile further each level" {
@@ -80,6 +80,12 @@ test "ebur: an arrow reaches about its range, a tile further each level" {
 
 // arrows the move looses at once (a fan after the first two lights)
 fn loosed(level: u2, move: fight_combat.Move) !u8 {
+    const game = try loose(level, move);
+    return game.shots.n;
+}
+
+// the game once `move` has loosed its arrows facing right, no mob ahead
+fn loose(level: u2, move: fight_combat.Move) !Game {
     var game = bow_game(-4 * tile, level);
     run(&game, 2);
     const key = test_util.press(if (move == .heavy) .heavy else .attack);
@@ -92,7 +98,7 @@ fn loosed(level: u2, move: fight_combat.Move) !u8 {
         game.step(key);
     }
     try until_shot(&game);
-    return game.shots.n;
+    return game;
 }
 
 test "ebur: the fan looses 3 arrows and the volley 5; each level two more" {
@@ -100,6 +106,21 @@ test "ebur: the fan looses 3 arrows and the volley 5; each level two more" {
         try t.expectEqual(fan, try loosed(level, .light3));
         try t.expectEqual(volley, try loosed(level, .heavy));
     }
+}
+
+test "ebur: a volley's arrows fan evenly across its sweep, the middle one straight ahead" {
+    const game = try loose(1, .heavy);
+    const count = game.shots.n;
+    const ways = game.shots.dir[0..count];
+    try t.expectEqual(engine_fixed.Vec{ engine_fixed.one, 0 }, ways[count / 2]);
+    for (ways, 0..) |way, k| {
+        try t.expectEqual(way[0], ways[count - 1 - k][0]);
+        try t.expectEqual(way[1], -ways[count - 1 - k][1]);
+        if (k > 0) try t.expect(way[1] > ways[k - 1][1]);
+    }
+    const spec = fight_class.spec(.ebur, .heavy);
+    const edge = engine_fixed.to_float(ways[count - 1]);
+    try t.expectApproxEqAbs(spec.sweep / 2 / spec.reach, edge[1] / edge[0], 1.0 / 64.0);
 }
 
 test "ebur: the held light keeps the draw, walking slowly facing ahead; let go it looses" {

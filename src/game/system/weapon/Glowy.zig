@@ -1,6 +1,5 @@
 //! Glowy in play: throw, recall, the way home, the catch and its cut (flight: Shots' glowy kind)
 
-const std = @import("std");
 const engine_fixed = @import("engine:fixed.zig");
 const fight_shot = @import("../fight/shot.zig");
 const input_control = @import("../../input/control.zig");
@@ -24,18 +23,20 @@ const Glowy = @This();
 pub const cut_window = 8;
 // px ahead of the hand the blade leaves it
 pub const throw_lead = 8;
-// level 2: radians a tick the stick turns it going out, and how far it bows the way home
-const steer_turn = 0.12;
-const home_bow = 0.6;
+// level 2: the turn a tick the stick gives it going out (0.12 radians), and how far it bows the
+// way home
+const steer_turn = engine_fixed.turn_of(0.12);
+const home_bow = engine_fixed.sub(0.6);
 // px the thrown blade flies for one whole turn (the view draws the turns between); each half
 // turn at speed, an edge whooshes past
 pub const turn_px = 42;
-const whoosh_px = turn_px / 2;
-// px a tick it seems to fly at rest, so it still turns slowly
-const idle_px = 0.6;
-// px a tick below which a turn makes no whoosh, and at which its pitch and gain are highest
-const whoosh_from = 2;
-const whoosh_top = 10;
+const whoosh = engine_fixed.sub(turn_px / 2);
+// subpixels a tick it seems to fly at rest, so it still turns slowly
+const idle = engine_fixed.sub(0.6);
+// subpixels a tick below which a turn makes no whoosh, and at which its pitch and gain are
+// highest
+const whoosh_from = engine_fixed.sub(2);
+const whoosh_top = engine_fixed.sub(10);
 const catch_glints = 5;
 
 pub const Cut = enum { open, armed, missed };
@@ -58,8 +59,8 @@ pub fn fire(scene: Scene, swing: recipe.Id) ?recipe.Id {
 }
 
 catch_cut: Cut = .open,
-// px flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
-flown: f32 = 0,
+// subpixels flown so far plus the slow turn at rest; it stands while the blade is stuck in a body
+flown: i32 = 0,
 
 pub fn thrown(shots: *const EntityShots) ?usize {
     return for (shots.kind[0..shots.n], 0..) |kind, i| {
@@ -68,9 +69,9 @@ pub fn thrown(shots: *const EntityShots) ?usize {
 }
 
 /// in the air, as the shot's middle
-pub fn hand(player: *const Player) @Vector(2, f32) {
-    const feet = engine_fixed.to_float(player.feet_middle());
-    return .{ feet[0], feet[1] - EntityShots.specs.getPtrConst(.glowy).up };
+pub fn hand(player: *const Player) engine_fixed.Vec {
+    const up = EntityShots.specs.getPtrConst(.glowy).up;
+    return player.feet_middle() - engine_fixed.from_px(.{ 0, up });
 }
 
 /// the charged heavy throws the blade; it strikes nothing itself
@@ -85,13 +86,13 @@ pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
     const lets_go = box != null and player.mode_ticks == spec.windup and
         thrown(scene.shots) == null;
     if (lets_go) {
-        const ahead = player.dir.ahead();
-        const lead: @Vector(2, f32) = @splat(throw_lead);
+        const ahead = engine_fixed.from_px(player.dir.way());
+        const lead = engine_fixed.scale(ahead, throw_lead * engine_fixed.one);
         const damage = fight_combat.leveled(
             spec.damage,
             scene.skilltree.blade_gain(.glowy),
         );
-        fight_shot.shoot(scene, .glowy, .player, hand(scene.player) + ahead * lead, ahead, damage);
+        fight_shot.shoot(scene, .glowy, .player, hand(scene.player) + lead, ahead, damage);
         self.* = .{};
     }
     return null;
@@ -110,7 +111,7 @@ pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.
     const shots = scene.shots;
     if (!shots.homing(i)) {
         shots.recall(i);
-        scene.play_at(.glowy_recall, engine_fixed.from_float(shots.pos[i][0]));
+        scene.play_at(.glowy_recall, shots.pos[i][0]);
         return .none;
     }
     if (self.catch_cut == .open) self.catch_cut = if (near_hand(scene, i)) .armed else .missed;
@@ -131,15 +132,15 @@ pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
         return;
     }
     const to = hand(scene.player) - shots.pos[i];
-    const left = engine_vecmath.len(to);
     const glowy = EntityShots.specs.getPtrConst(.glowy);
     const next_speed = EntityShots.speed_at(glowy, shots.age[i] +| 1);
-    if (left <= next_speed) return self.catch_it(scene, i);
+    if (engine_fixed.within(hand(scene.player), shots.pos[i], next_speed)) {
+        return self.catch_it(scene, i);
+    }
 
-    const home = to / @as(@Vector(2, f32), @splat(left));
-    const bend: f32 = if (steer != null) home_bow else 0;
-    const bow = (steer orelse home) * @as(@Vector(2, f32), @splat(bend));
-    shots.dir[i] = engine_vecmath.unit_or(home + bow, home);
+    const home = engine_fixed.unit(to);
+    const bow = if (steer) |way| engine_fixed.scale(way, home_bow) else engine_fixed.Vec{ 0, 0 };
+    shots.dir[i] = engine_fixed.unit_or(home + bow, home);
 }
 
 // by blade level (the user 2026-12-14: "the sword seems boring without such", "especially when
@@ -200,42 +201,42 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
     if (resting and shots.struck[i].count() > 0) return;
     if (scene.skilltree.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
-        const ground = [2]f32{ shots.pos[i][0], shots.pos[i][1] + spec.up };
+        const ground = engine_fixed.to_float(shots.ground(i));
         const rise = scene.parts.range(flame_rise[0], flame_rise[1]);
-        scene.parts.emit(.flame, ground, spec.up, .{ 0, 0, rise });
+        scene.parts.emit(.flame, ground, @floatFromInt(spec.up), .{ 0, 0, rise });
     }
 
     const speed = EntityShots.speed_at(spec, shots.age[i]);
-    const before = @floor(self.flown / whoosh_px);
-    self.flown += speed + idle_px;
-    if (speed < whoosh_from or @floor(self.flown / whoosh_px) == before) return;
+    const before = @divFloor(self.flown, whoosh);
+    self.flown += speed + idle;
+    if (speed < whoosh_from or @divFloor(self.flown, whoosh) == before) return;
 
-    const share = std.math.clamp((speed - whoosh_from) / (whoosh_top - whoosh_from), 0, 1);
+    // a float temporary: the whoosh's gain and pitch curve
+    const over: f32 = @floatFromInt(@min(speed, whoosh_top) - whoosh_from);
+    const share = over / (whoosh_top - whoosh_from);
     const gain: u8 = @intFromFloat(@round(EngineAudioMixer.full * (0.45 + 0.55 * share)));
     const pitch: i8 = @intFromFloat(@round(-40 + 90 * share));
-    const x = engine_fixed.from_float(shots.pos[i][0]);
+    const x = shots.pos[i][0];
     scene.play_pitched(.glowy_spin, x, gain, pitch);
     if (fire(scene, .glowy_spin)) |burning| {
         scene.play_pitched(burning, x, gain, pitch);
     }
 }
 
-// a unit vector, null when let go
-fn stick(scene: Scene) ?@Vector(2, f32) {
-    const x: f32 = @floatFromInt(input_control.axis(scene.held, .empty, .left, .right));
-    const y: f32 = @floatFromInt(input_control.axis(scene.held, .empty, .up, .down));
+// `one` long, null when let go
+fn stick(scene: Scene) ?engine_fixed.Vec {
+    const x: i32 = input_control.axis(scene.held, .empty, .left, .right);
+    const y: i32 = input_control.axis(scene.held, .empty, .up, .down);
     if (x == 0 and y == 0) return null;
-    return engine_vecmath.unit_or(.{ x, y }, .{ x, y });
+    return engine_fixed.unit(.{ x, y });
 }
 
-// `dir` turned toward `way` by at most `most` radians
-fn turned(dir: @Vector(2, f32), way: @Vector(2, f32), most: f32) @Vector(2, f32) {
-    const cross = dir[0] * way[1] - dir[1] * way[0];
-    const dot = dir[0] * way[0] + dir[1] * way[1];
-    const angle = std.math.clamp(std.math.atan2(cross, dot), -most, most);
-    const c = @cos(angle);
-    const s = @sin(angle);
-    return .{ dir[0] * c - dir[1] * s, dir[0] * s + dir[1] * c };
+// `dir` turned toward `way` (both `one` long) by at most the turn `most`
+fn turned(dir: engine_fixed.Vec, way: engine_fixed.Vec, most: engine_fixed.Vec) engine_fixed.Vec {
+    if (engine_fixed.dot(dir, way) >= @as(i64, most[0]) * engine_fixed.one) return way;
+    const cross = @as(i64, dir[0]) * way[1] - @as(i64, dir[1]) * way[0];
+    const side: i32 = if (cross < 0) -1 else 1;
+    return engine_fixed.unit(engine_fixed.rotate(dir, most * engine_fixed.Vec{ 1, side }));
 }
 
 /// a respawn puts the blade back in the hand
@@ -248,8 +249,7 @@ pub fn reset(self: *Glowy, context: Context) void {
 // whether it reaches the hand within the cut window, flying on at its speeds
 fn near_hand(scene: Scene, i: usize) bool {
     const shots = scene.shots;
-    const to = hand(scene.player) - shots.pos[i];
-    var left = engine_vecmath.len(to);
+    var left = engine_fixed.distance(hand(scene.player), shots.pos[i]);
     var age = shots.age[i];
     for (0..cut_window) |_| {
         age +|= 1;
@@ -262,7 +262,7 @@ fn near_hand(scene: Scene, i: usize) bool {
 // caught armed it goes straight into the cut and the throw's stamina comes back; caught plain
 // it costs a short recovery (a roll runs on); in another class, a morph or a hop it only lands
 fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
-    const at = engine_fixed.from_float(scene.shots.pos[i][0]);
+    const at = scene.shots.pos[i][0];
     scene.shots.kill(i);
     const cut_armed = self.catch_cut == .armed;
     self.catch_cut = .open;
@@ -273,7 +273,7 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     fx_particle.burst_off(
         scene.parts,
         .glint,
-        engine_fixed.from_floats(hand(scene.player)),
+        hand(scene.player),
         player.feet_middle()[1],
         catch_glints,
         0.7,

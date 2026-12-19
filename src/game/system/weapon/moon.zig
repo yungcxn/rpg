@@ -24,15 +24,13 @@ pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
 /// a level 3 heavy shoots the crescent from the middle of its reach (the user 2026-12-13: the
 /// tip too far, the feet in the body); any other swing leaves mist ahead (level 1 a thin one)
 fn leave_mist(scene: Scene, reach: [4]f32) void {
-    const dir = scene.player.dir.ahead();
+    const dir = engine_fixed.from_px(scene.player.dir.way());
+    const middle = engine_fixed.from_floats(.{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 });
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
-        const feet_y = engine_fixed.float_of(scene.player.feet_middle()[1]);
-        const level_y = feet_y - EntityShots.specs.getPtrConst(.moon).up;
-        const from: @Vector(2, f32) = .{
-            reach[0] + reach[2] / 2,
-            if (dir[1] == 0) level_y else reach[1] + reach[3] / 2,
-        };
+        const up = EntityShots.specs.getPtrConst(.moon).up;
+        const level_y = scene.player.feet_middle()[1] - up * engine_fixed.one;
+        const from: engine_fixed.Vec = .{ middle[0], if (dir[1] == 0) level_y else middle[1] };
         const damage = fight_combat.leveled(
             scene.player.spec().damage,
             scene.skilltree.blade_gain(.moon),
@@ -44,10 +42,8 @@ fn leave_mist(scene: Scene, reach: [4]f32) void {
     const kind: EntityShots.Kind =
         if (scene.skilltree.blade_gain(.moon) == 0) .mist_thin else .mist;
     const up = EntityShots.specs.getPtrConst(kind).up;
-    const at = @Vector(2, f32){
-        reach[0] + reach[2] / 2 + dir[0] * mist_out,
-        reach[1] + reach[3] / 2 - up + dir[1] * mist_out,
-    };
+    const out = engine_fixed.scale(dir, mist_out * engine_fixed.one);
+    const at = middle + out - engine_fixed.from_px(.{ 0, up });
     scene.shots.spawn(kind, .player, at, dir, 0);
 }
 
@@ -68,8 +64,8 @@ fn shed_wakes(scene: Scene) void {
     for (0..before) |i| {
         if (shots.kind[i] != .moon or shots.age[i] % wake_every != 0) continue;
         const dir = shots.dir[i];
-        const half_wake: @Vector(2, f32) = @splat(EntityShots.specs.getPtrConst(.wake).along / 2);
-        const at = shots.pos[i] - dir * half_wake;
+        const half_wake = EntityShots.specs.getPtrConst(.wake).along * (engine_fixed.one / 2);
+        const at = shots.pos[i] - engine_fixed.scale(dir, half_wake);
         const struck = shots.struck[i];
         shots.spawn(.wake, .player, at, dir, 0);
         shots.struck[shots.n - 1] = struck;

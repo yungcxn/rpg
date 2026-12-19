@@ -9,10 +9,7 @@ atan2 src/game/system/fx/particle.zig system.fx.particle.spray_off 1
 atan2 src/game/system/player/sound.zig system.player.sound.footfalls 1
 atan2 src/game/system/weapon/Boulderhead.zig system.weapon.Boulderhead.lay_crack 1
 atan2 src/game/system/weapon/Boulderhead.zig system.weapon.Boulderhead.meets_wall 1
-atan2 src/game/system/weapon/Ebur.zig system.weapon.Ebur.loose 1
-atan2 src/game/system/weapon/Fire.zig system.weapon.Fire.twin 1
 atan2 src/game/system/weapon/Glove/path.zig system.weapon.Glove.path.heading 1
-atan2 src/game/system/weapon/Glowy.zig system.weapon.Glowy.turned 1
 atan2 src/game/system/weapon/moon.zig system.weapon.moon.slam 1
 atan2 src/game/system/weapon/Wellchain.zig system.weapon.Wellchain.swing_round 1
 atan2 src/game/system/world/cloud.zig system.world.cloud.bang 1
@@ -116,7 +113,6 @@ sincosf src/engine/daylight.zig daylight.sun_shadow 1
 sincosf src/engine/particle.zig particle.Pool.fling 1
 sincosf src/engine/particle.zig particle.Pool.ring 1
 sincosf src/engine/particle.zig particle.Pool.spray 1
-sincosf src/engine/vecmath.zig vecmath.rotate 1
 sincosf src/game/entity/mob/collie_drive.zig entity.mob.collie_drive.turn 1
 sincosf src/game/entity/mob/Herd.zig entity.mob.Herd.bed 1
 sincosf src/game/entity/mob/Reel.zig entity.mob.Reel.flight 1
@@ -128,8 +124,6 @@ sincosf src/game/system/fx/particle.zig system.fx.particle.dust_wave 1
 sincosf src/game/system/fx/particle.zig system.fx.particle.kick_up_ground 1
 sincosf src/game/system/fx/particle.zig system.fx.particle.poison_spurts 1
 sincosf src/game/system/weapon/Fire.zig system.weapon.Fire.flames 1
-sincosf src/game/system/weapon/Fire.zig system.weapon.Fire.twin 1
-sincosf src/game/system/weapon/Glowy.zig system.weapon.Glowy.turned 1
 sincosf src/game/system/weapon/Reach.zig system.weapon.Reach.blade 1
 sincosf src/game/system/weapon/Reach.zig system.weapon.Reach.rake 1
 sincosf src/game/system/weapon/Wellchain.zig system.weapon.Wellchain.swing_round 1

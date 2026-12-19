@@ -15,6 +15,7 @@ const FxRing = @import("../../fx/Ring.zig");
 const art_player = @import("../../art/player.zig");
 const blade_room = @import("blade_room");
 const Skilltree = @import("../../Skilltree.zig");
+const engine_fixed = @import("engine:fixed.zig");
 
 const nova_lift = 10;
 const shot_frame_ticks = 4;
@@ -53,14 +54,24 @@ pub fn add_shots(sorted: *EngineSorted, game: *const Game) void {
             if (spec.bounce) break :arc EntityShots.hop(age, life);
             break :arc 0;
         };
-        const center = shots.pos[i];
+        const center = drawn(shots, i);
         const at = [2]f32{
             center[0] - engine_shader_layout.tile_px / 2,
             center[1] - engine_shader_layout.tile_px / 2 - arc,
         };
         const frame = frames[game.tick / shot_frame_ticks % frames.len];
-        sorted.add_keyed(engine_sheet_cell.sprite(at[0], at[1], frame, 1, 1), center[1] + spec.up);
+        sorted.add_keyed(engine_sheet_cell.sprite(at[0], at[1], frame, 1, 1), ground_key(shots, i));
     }
+}
+
+// the whole px its middle lies in, where it is drawn
+fn drawn(shots: *const EntityShots, i: usize) @Vector(2, f32) {
+    return @floatFromInt(engine_fixed.px(shots.pos[i]));
+}
+
+// it sorts by the ground under it
+fn ground_key(shots: *const EntityShots, i: usize) f32 {
+    return @floatFromInt(engine_fixed.px(shots.ground(i))[1]);
 }
 
 // Kittygun's tracer, slug and pellet: the cell of the heading nearest its flight, up to down by
@@ -71,15 +82,15 @@ fn add_headed(
     i: usize,
     headings: EngineSheetStrip,
 ) void {
-    const dir = shots.dir[i];
+    const dir = engine_fixed.to_float(shots.dir[i]);
     const degrees = std.math.radiansToDegrees(std.math.atan2(dir[1], @abs(dir[0])));
     const heading: u32 = @intFromFloat(@round((degrees + 90) / heading_degrees));
     var cell: engine_shader_layout.Cell = @bitCast(headings.cell(heading));
     cell.flip = dir[0] < 0;
-    const at = shots.pos[i];
+    const at = drawn(shots, i);
     const half = engine_shader_layout.tile_px / 2;
     const sprite = engine_sheet_cell.sprite(at[0] - half, at[1] - half, @bitCast(cell), 1, 1);
-    sorted.add_keyed(sprite, at[1] + EntityShots.specs.getPtrConst(shots.kind[i]).up);
+    sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
 const heading_degrees = 22.5;
@@ -106,9 +117,8 @@ const headed = std.EnumArray(EntityShots.Kind, ?EngineSheetStrip).init(.{
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
-    const up = EntityShots.specs.getPtrConst(.moon).up;
     const dir = shots.dir[i];
-    const at = shots.pos[i];
+    const at = drawn(shots, i);
     const level = @abs(dir[0]) >= @abs(dir[1]);
     const crescent = art_fx.moon_crescent;
     const sprite = if (level) level: {
@@ -133,7 +143,7 @@ fn add_crescent(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void
             1,
         );
     };
-    sorted.add_keyed(sprite, at[1] + up);
+    sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
 // Glowy thrown: its turns about the middle drawn by the px it has flown
@@ -147,8 +157,8 @@ fn add_thrown(
     skilltree: *const Skilltree,
 ) void {
     const spec = EntityShots.specs.getPtrConst(.glowy);
-    const turn_px = SystemWeaponGlowy.turn_px / @as(f32, thrown_turns);
-    const turn = @as(u32, @intFromFloat(glowy.flown / turn_px)) % thrown_turns;
+    const turn_length = comptime engine_fixed.sub(SystemWeaponGlowy.turn_px) / thrown_turns;
+    const turn = @as(u32, @intCast(@divFloor(glowy.flown, turn_length))) % thrown_turns;
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
 
     const facings = [_]EngineSheetStrip.Dir{ .right, .down, .up };
@@ -156,20 +166,20 @@ fn add_thrown(
     const look = skilltree.blade_gain(.glowy);
     const sword = art_player.sword;
     const facing = facings[turn / per_facing];
-    const fast = !resting and EntityShots.speed_at(spec, shots.age[i]) >= thrown_fast_px;
+    const fast = !resting and EntityShots.speed_at(spec, shots.age[i]) >= thrown_fast;
     const turns = if (fast) sword.thrown_fast else sword.thrown;
     const frame = sword.frame(turns, null, look, facing, turn % per_facing) orelse return;
     const room = blade_room.room;
-    const at = shots.pos[i];
+    const at = drawn(shots, i);
     const box = [2]f32{ @floatFromInt(frame.at[0]), @floatFromInt(frame.at[1]) };
     const x = at[0] - thrown_middle - @as(f32, @floatFromInt(room.left)) + box[0];
     const y = at[1] - thrown_middle - @as(f32, @floatFromInt(room.up)) + box[1];
-    const sprite = engine_sheet_cell.sprite(@round(x), @round(y), frame.cell, frame.w, frame.h);
-    sorted.add_keyed(sprite, at[1] + spec.up);
+    const sprite = engine_sheet_cell.sprite(x, y, frame.cell, frame.w, frame.h);
+    sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
 const thrown_turns = 12;
-const thrown_fast_px = 4;
+const thrown_fast = engine_fixed.sub(4);
 // the blade's middle in its spec frames (assets/blades/glowy/thrown_<facing>.txt)
 const thrown_middle = 24;
 
@@ -183,9 +193,10 @@ fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
     const wake = shots.kind[i] == .wake;
     const puffs: usize = if (wake) wake_specks else mist_puffs;
     const sizes: usize = if (wake) 2 else 3;
-    const spot: u32 = @bitCast(shots.pos[i][0] + shots.pos[i][1]);
+    const spot: u32 = @bitCast(shots.pos[i][0] +% shots.pos[i][1]);
     const seed: u32 = if (wake) engine_shader_hash.lowbias32(spot) else 0;
-    const dir = shots.dir[i];
+    const dir = engine_fixed.to_float(shots.dir[i]);
+    const up: f32 = @floatFromInt(spec.up);
     const count: f32 = @floatFromInt(puffs);
     for (0..puffs) |puff| {
         const place: f32 = @floatFromInt(puff);
@@ -201,7 +212,7 @@ fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
         const stage: usize = @intFromFloat(@min(2, age * 3 + from_middle * 0.1));
         const cell = art_fx.moon_mist[stage][(puff + seed) % sizes];
         const half = engine_shader_layout.tile_px / 2;
-        sorted.add_keyed(engine_sheet_cell.sprite(x - half, y - half, cell, 1, 1), y + spec.up);
+        sorted.add_keyed(engine_sheet_cell.sprite(x - half, y - half, cell, 1, 1), y + up);
     }
 }
 
@@ -244,10 +255,11 @@ const shot_frames = std.EnumArray(EntityShots.Kind, []const u32).init(.{
 
 test "effects: a flying shot is drawn on its box, every heading (the crescent sat 8 px over it)" {
     var game = Game.init_plain();
-    const headings = [_]@Vector(2, f32){ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
+    const headings = [_]engine_fixed.Vec{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
     for ([_]EntityShots.Kind{ .moon, .fire_ball, .inferno }) |kind| for (headings) |dir| {
         game.shots.n = 0;
-        game.shots.spawn(kind, .player, .{ 200, 200 }, dir, 10);
+        const at = engine_fixed.from_px(.{ 200, 200 });
+        game.shots.spawn(kind, .player, at, engine_fixed.from_px(dir), 10);
         var buffers: EngineSorted.Buffers(64, 0) = .{};
         var sorted = buffers.sorted();
         add_shots(&sorted, &game);
@@ -256,27 +268,28 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
         const tile: f32 = engine_shader_layout.tile_px;
         const width: f32 = @floatFromInt(size.w);
         const height: f32 = @floatFromInt(size.h);
-        const drawn = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };
+        const middle = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };
         const box = game.shots.box(0);
-        try std.testing.expectEqual(box[0] + box[2] / 2, drawn[0]);
-        try std.testing.expectEqual(box[1] + box[3] / 2, drawn[1]);
+        try std.testing.expectEqual(@floor(box[0] + box[2] / 2), middle[0]);
+        try std.testing.expectEqual(@floor(box[1] + box[3] / 2), middle[1]);
     };
 }
 
 test "effects: a round shows the cell of its heading, mirrored flying left" {
     var game = Game.init_plain();
-    const cases = [_]struct { dir: @Vector(2, f32), heading: u32, flip: bool }{
-        .{ .dir = .{ 0, -1 }, .heading = 0, .flip = false },
-        .{ .dir = .{ 0.7071, -0.7071 }, .heading = 2, .flip = false },
-        .{ .dir = .{ -1, 0 }, .heading = 4, .flip = true },
-        .{ .dir = .{ -0.9239, 0.3827 }, .heading = 5, .flip = true },
-        .{ .dir = .{ 0, 1 }, .heading = 8, .flip = false },
+    const one = engine_fixed.one;
+    const cases = [_]struct { dir: engine_fixed.Vec, heading: u32, flip: bool }{
+        .{ .dir = .{ 0, -one }, .heading = 0, .flip = false },
+        .{ .dir = .{ 181, -181 }, .heading = 2, .flip = false },
+        .{ .dir = .{ -one, 0 }, .heading = 4, .flip = true },
+        .{ .dir = .{ -237, 98 }, .heading = 5, .flip = true },
+        .{ .dir = .{ 0, one }, .heading = 8, .flip = false },
     };
     const rounds = [_]EntityShots.Kind{ .bullet, .pellet };
     const strips = [_]EngineSheetStrip{ art_fx.bullet, art_fx.pellet };
     for (rounds, strips) |kind, strip| for (cases) |case| {
         game.shots.n = 0;
-        game.shots.spawn(kind, .player, .{ 200, 200 }, case.dir, 10);
+        game.shots.spawn(kind, .player, engine_fixed.from_px(.{ 200, 200 }), case.dir, 10);
         var buffers: EngineSorted.Buffers(8, 0) = .{};
         var sorted = buffers.sorted();
         add_shots(&sorted, &game);

@@ -9,7 +9,6 @@ const fight_weapon_ebur = @import("../../fight/weapon/ebur.zig");
 const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const Context = @import("Context.zig");
 const aim = @import("aim.zig");
 
@@ -51,7 +50,7 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
     const move = player.move;
     const gain = scene.skilltree.blade_gain(.ebur);
     const kind = arrow_of(move, gain);
-    const reach = spec.reach + tile * @as(f32, @floatFromInt(gain));
+    const reach = engine_fixed.from_float(spec.reach + tile * @as(f32, @floatFromInt(gain)));
 
     var damage = fight_combat.leveled(spec.damage, gain);
     if (move == .charged and self.released_perfect()) {
@@ -62,18 +61,22 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
     const ahead = player.dir.way() * @as(engine_fixed.Vec, @splat(bow_ahead));
     const ground = player.feet_middle() + engine_fixed.from_px(ahead);
     const up = EntityShots.specs.getPtrConst(kind).up;
-    const from = engine_fixed.to_float(ground) - @Vector(2, f32){ 0, up };
+    const from = ground - engine_fixed.from_px(.{ 0, up });
     const least = @cos(std.math.degreesToRadians(@as(f32, pull_degrees)));
-    const prey = aim.nearest_ahead(scene, least, engine_fixed.from_float(reach));
+    const prey = aim.nearest_ahead(scene, least, reach);
     if (move == .riposte) self.riposted = aim.mob(prey);
-    const way = engine_fixed.to_float(aim.toward(scene, prey, ground));
+    const way = aim.toward(scene, prey, ground);
 
-    const count = fight_weapon_ebur.arrows(move, gain);
-    const spread = std.math.atan2(spec.sweep / 2, spec.reach);
-    const last: f32 = @floatFromInt(@max(1, count - 1));
-    for (0..count) |k| {
-        const share = if (count == 1) 0 else @as(f32, @floatFromInt(k)) / last * 2 - 1;
-        const turned = engine_vecmath.rotate(way, share * spread);
+    // a volley's arrows aim evenly across the sweep at the move's reach: the shares and the reach
+    // all times `last`, so no divide
+    const count: i32 = fight_weapon_ebur.arrows(move, gain);
+    const last = @max(1, count - 1);
+    const far = engine_fixed.scale(way, engine_fixed.from_float(spec.reach) * last);
+    const across = engine_fixed.Vec{ -way[1], way[0] };
+    const half_sweep = engine_fixed.from_float(spec.sweep / 2);
+    for (0..@intCast(count)) |k| {
+        const share = if (count == 1) 0 else 2 * @as(i32, @intCast(k)) - last;
+        const turned = engine_fixed.unit(far + engine_fixed.scale(across, half_sweep * share));
         fight_shot.shoot(scene, kind, .player, from, turned, damage);
         scene.shots.skip(scene.shots.n - 1, skipped(kind, reach));
     }
@@ -101,9 +104,11 @@ pub fn arrow_of(move: fight_combat.Move, gain: u2) EntityShots.Kind {
 
 // the ticks of flight an arrow skips so it reaches `reach` px: its kind flies its farthest at the
 // top level
-fn skipped(kind: EntityShots.Kind, reach: f32) u16 {
+fn skipped(kind: EntityShots.Kind, reach: i32) u16 {
     const speed = EntityShots.specs.getPtrConst(kind).speeds[0];
-    return @intFromFloat(@max(0, EntityShots.flight(kind) - reach) / speed);
+    // a float temporary: a divide by the kind's speed
+    const left: f32 = @floatFromInt(@max(0, EntityShots.flight(kind) - reach));
+    return @intFromFloat(left / @as(f32, @floatFromInt(speed)));
 }
 
 /// the draw counted while the charge holds; the second heavy steps back a tile as it looses; the
@@ -133,8 +138,8 @@ pub fn reset(self: *Ebur, _: Context) void {
 // the arrows reach their top level's flight
 comptime {
     const top = 2 * tile;
-    if (EntityShots.flight(.arrow) < fight_weapon_ebur.range + top)
+    if (EntityShots.flight(.arrow) < engine_fixed.sub(fight_weapon_ebur.range + top))
         @compileError("arrows fall short");
-    if (EntityShots.flight(.piercing) < fight_weapon_ebur.pierce_range + top)
+    if (EntityShots.flight(.piercing) < engine_fixed.sub(fight_weapon_ebur.pierce_range + top))
         @compileError("the piercing shot falls short");
 }

@@ -73,6 +73,11 @@ const flare_flicker = 0.06;
 const flare_rate = 0.23;
 const flare_phase = 37;
 
+// the whole px a sim point lies in
+fn whole(at: engine_fixed.Vec) @Vector(2, f32) {
+    return @floatFromInt(engine_fixed.px(at));
+}
+
 fn arc_flash(tick: u32) ?f32 {
     for (1..arc_flash_ticks + 1) |ago| if (world_ambience.cable_spark(tick -% @as(
         u32,
@@ -190,14 +195,11 @@ pub fn lights(
     const flying = SystemWeaponGlowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {
         // the lamp flies with the thrown blade, lighting the ground under it (it scouts the dark)
-        const held = [2]f32{
+        const held = @Vector(2, f32){
             figure.x + engine_shader_layout.tile_px / 2,
             engine_cull.bottom(figure) - foot_row,
         };
-        const at = if (flying) |shot| [2]f32{
-            game.shots.pos[shot][0],
-            game.shots.pos[shot][1] + EntityShots.specs.getPtrConst(.glowy).up,
-        } else held;
+        const at = if (flying) |shot| whole(game.shots.ground(shot)) else held;
         lit.add(.{
             .x = at[0],
             .y = at[1],
@@ -226,11 +228,11 @@ pub fn lights(
     for (0..game.shots.n) |i| {
         const kind = game.shots.kind[i];
         if (shot_lights.getPtrConst(kind).radius == 0) continue;
-        const lift = EntityShots.specs.getPtrConst(kind).up;
-        const pos = game.shots.pos[i];
+        const lift: f32 = @floatFromInt(EntityShots.specs.getPtrConst(kind).up);
+        const ground = whole(game.shots.ground(i));
         lit.add(.{
-            .x = pos[0],
-            .y = pos[1] + lift,
+            .x = ground[0],
+            .y = ground[1],
             .radius = shot_lights.getPtrConst(kind).radius,
             .color = shot_lights.getPtrConst(kind).color,
             .height = lift,
@@ -370,7 +372,8 @@ test "lights: Glowy's lamp glows from the player at night, every shot in flight"
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
     game.player.weapon = .glowy;
-    game.shots.spawn(.fire_ball, .player, .{ 100, 100 }, .{ 1, 0 }, 10);
+    const at = engine_fixed.from_px(.{ 100, 100 });
+    game.shots.spawn(.fire_ball, .player, at, .{ engine_fixed.one, 0 }, 10);
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 2, lit.len);
     var lamp = false;
