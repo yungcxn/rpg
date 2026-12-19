@@ -34,7 +34,7 @@ pub fn struck(
 ) void {
     if (spec.knock == 0) return;
     const way = Boulderhead.knock_way(scene, i, from);
-    self.hurl(scene, i, way, engine_fixed.from_float(spec.knock), slam_harm(spec.damage));
+    self.hurl(scene, i, way, spec.knock, slam_harm(spec.damage));
 }
 
 /// mob i thrown along `way` (`one` long) at `speed` subpixels a tick; what it meets in flight

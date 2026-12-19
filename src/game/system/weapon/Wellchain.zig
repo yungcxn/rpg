@@ -51,16 +51,16 @@ pub fn blade(self: *Wellchain, context: Context, box: ?[4]f32) ?[4]f32 {
     if (context.held != .wellchain or player.move != .heavy) return line;
     const spec = player.spec();
     if (player.mode_ticks == spec.windup) self.aim(scene, line);
-    const flown: f32 =
-        @floatFromInt((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
+    const flown: i32 =
+        @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     var short = spec;
-    short.reach = @min(flown, self.stop);
+    short.reach = @min(flown, @as(i32, @intFromFloat(self.stop)));
     return player.reach_box(short);
 }
 
 // the nearest mob, the dummy, a pot or a rock the whole line meets; bushes it cuts through
 fn aim(self: *Wellchain, scene: Scene, line: [4]f32) void {
-    self.* = .{ .stop = scene.player.spec().reach };
+    self.* = .{ .stop = @floatFromInt(scene.player.spec().reach) };
     for (0..scene.mobs.n) |i| {
         const body = scene.mobs.body_of(i);
         if (!scene.mobs.alive(i) or !engine_vecmath.overlaps(line, body)) continue;
@@ -337,10 +337,10 @@ pub fn head(
 // the far end of the cast's line this tick, across its middle
 fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
     const spec = player.spec();
-    const flown: f32 =
-        @floatFromInt((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
+    const flown: i32 =
+        @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     var short = spec;
-    short.reach = @min(flown, self.stop);
+    short.reach = @min(flown, @as(i32, @intFromFloat(self.stop)));
     const box = player.reach_box(short);
     const mid = engine_vecmath.middle(box);
     return switch (player.dir) {

@@ -10,7 +10,7 @@ const bridgebreaker = @import("bridgebreaker.zig");
 // guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
 const pace = 1.25;
 const shorter = 2;
-const carry = 1.5;
+const carry_halves = 3;
 
 pub const class: combat.Class = .{ .lights = 2, .bag = true, .roll = combat.heavy_roll };
 pub const moves = bridgebreaker.moves;
@@ -50,7 +50,7 @@ fn heavies(comptime base: combat.Class) combat.Class {
         move_spec.chain_from += later;
         move_spec.cancel_from += later;
         if (move_spec.cancel_hit != combat.never) move_spec.cancel_hit += later;
-        move_spec.step *= carry;
+        move_spec.step = @divTrunc(move_spec.step * carry_halves, 2);
     }
     return out;
 }

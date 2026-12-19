@@ -316,45 +316,39 @@ fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
 fn check_units(comptime kind: KindRow) void {
     const lengths = .{ kind.senses.spot, kind.senses.give_up };
     const speeds = .{kind.run};
-    inline for (lengths) |length| check_length(length);
-    inline for (speeds) |speed| check_speed(speed);
+    inline for (lengths) |length| engine_fixed.check_length(length);
+    inline for (speeds) |speed| engine_fixed.check_speed(speed);
     for (kind.attacks) |attack| check_attack_units(attack);
     if (kind.guard) |guard| check_attack_units(guard.then);
     if (kind.blast) |blast| inline for (.{ blast.depth, blast.hush, blast.ring }) |length| {
-        check_length(length);
+        engine_fixed.check_length(length);
     };
     if (kind.beam) |beam| {
         const beam_lengths = .{
             beam.range, beam.near,   beam.prefer,    beam.view[0], beam.view[1],
             beam.lens,  beam.length, beam.lead_most, beam.wake,
         };
-        inline for (beam_lengths) |length| check_length(length);
-        check_speed(beam.follow);
+        inline for (beam_lengths) |length| engine_fixed.check_length(length);
+        engine_fixed.check_speed(beam.follow);
     }
-    if (kind.lawn) |lawn| inline for (.{ lawn.lone, lawn.herd }) |length| check_length(length);
+    if (kind.lawn) |lawn| inline for (.{ lawn.lone, lawn.herd }) |length| {
+        engine_fixed.check_length(length);
+    };
     if (kind.shed) |shed| {
-        check_length(shed.reach);
-        check_speed(shed.speed);
+        engine_fixed.check_length(shed.reach);
+        engine_fixed.check_speed(shed.speed);
     }
     if (kind.decoy) |decoy| {
-        inline for (.{ decoy.mouth, decoy.mouth_out }) |length| check_length(length);
-        check_speed(decoy.knocked);
+        inline for (.{ decoy.mouth, decoy.mouth_out }) |length| {
+            engine_fixed.check_length(length);
+        }
+        engine_fixed.check_speed(decoy.knocked);
     }
 }
 
 fn check_attack_units(comptime attack: Attack) void {
-    inline for (.{ attack.reach, attack.claw }) |length| check_length(length);
-    check_speed(attack.speed);
-}
-
-fn check_length(comptime length: i32) void {
-    if (length != 0 and @abs(length) < engine_fixed.one)
-        @compileError("a length under 1 px: a px literal without engine_fixed.sub");
-}
-
-fn check_speed(comptime speed: i32) void {
-    if (speed != 0 and @abs(speed) < engine_fixed.sub(0.1))
-        @compileError("a speed under 0.1 px a tick: a px literal without engine_fixed.sub");
+    inline for (.{ attack.reach, attack.claw }) |length| engine_fixed.check_length(length);
+    engine_fixed.check_speed(attack.speed);
 }
 
 fn check(comptime attack: Attack) void {

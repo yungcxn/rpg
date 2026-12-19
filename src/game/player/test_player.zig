@@ -375,7 +375,7 @@ test "sprint and roll attacks carry the speed through the wind up into their ste
         try testing.expectEqual(fight_combat.Move.sprint_attack, player.move);
         try testing.expectEqual(run, sprint[0]);
         const move_spec = player.spec();
-        const own = engine_fixed.from_float(move_spec.step);
+        const own = move_spec.step;
         for (sprint[0..move_spec.windup], sprint[1 .. move_spec.windup + 1]) |a, b| {
             try testing.expect(b > 0 and (b - a) * (own - run) >= 0);
         }

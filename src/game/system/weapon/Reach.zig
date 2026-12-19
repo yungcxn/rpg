@@ -34,7 +34,8 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
     const spec = player.spec();
     const passed = player.mode_ticks - spec.windup;
     if (passed == 0) self.caught = .empty;
-    const radius = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
+    const level = scene.skilltree.blade_gain(.reach);
+    const radius: f32 = @floatFromInt(fight_weapon_reach.rake_reach[level]);
     const mid = engine_fixed.to_float(player.feet_middle());
     var low = mid;
     var high = mid;
@@ -143,7 +144,8 @@ fn draw_onto(scene: Scene, i: usize, count: u3) void {
 fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
     const way = engine_fixed.from_px(scene.player.dir.way());
     const want = scene.player.spec().reach - fight_weapon_reach.bay_short;
-    const gap = engine_fixed.from_float(want - Wellchain.out_to(scene, scene.mobs.body_of(i)));
+    const out = Wellchain.out_to(scene, scene.mobs.body_of(i));
+    const gap = engine_fixed.from_float(@as(f32, @floatFromInt(want)) - out);
     if (gap <= 0) return;
     knocks.hurl(scene, i, way, EntityMobs.push_for(gap), harm_of(scene));
 }
@@ -245,7 +247,8 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     const out = @Vector(2, f32){ @cos(angle), @sin(angle) };
     const feet = engine_fixed.to_float(scene.player.feet_middle());
     const mobs = scene.mobs;
-    const wide = fight_weapon_reach.rake_reach[scene.skilltree.blade_gain(.reach)];
+    const level = scene.skilltree.blade_gain(.reach);
+    const wide: f32 = @floatFromInt(fight_weapon_reach.rake_reach[level]);
     const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
     fx_particle.kick_up_ground(
         scene.parts,

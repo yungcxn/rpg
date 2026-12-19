@@ -49,7 +49,8 @@ test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     const jab_reach = fight_class.spec(.reach, .light1).reach;
     try t.expect(game.mobs.hp[0] < 2000);
     const gap = Wellchain.out_to(game.make_scene(), game.mobs.body_of(0));
-    try t.expectApproxEqAbs(jab_reach - fight_weapon_reach.bay_short, gap, 3);
+    const held_at: f32 = @floatFromInt(jab_reach - fight_weapon_reach.bay_short);
+    try t.expectApproxEqAbs(held_at, gap, 3);
     var big = reach_at(.banger, 22, 1);
     const home = engine_fixed.to_float(big.mobs.middle(0));
     hold(&big, .attack, 1, 30);

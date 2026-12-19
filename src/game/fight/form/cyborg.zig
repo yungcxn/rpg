@@ -1,5 +1,6 @@
 //! the cyborg's arms: the beam saber at its three levels, the arm cannon, the overdrive punch
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const engine_ease = @import("engine:ease.zig");
 const combat = @import("../combat.zig");
@@ -107,9 +108,9 @@ const Beam = struct {
     recover: u16,
     damage: u16,
     poise: u8,
-    reach: f32,
-    sweep: f32,
-    lance: f32,
+    reach: i32,
+    sweep: i32,
+    lance: i32,
     ease: engine_ease.Curve,
     stamina: f32,
 };
@@ -122,7 +123,7 @@ const blue: Beam = .{
     .poise = 1,
     .reach = 22,
     .sweep = 28,
-    .lance = 14,
+    .lance = engine_fixed.sub(14),
     .ease = .cubic,
     .stamina = 4,
 };
@@ -134,7 +135,7 @@ const red: Beam = .{
     .poise = 2,
     .reach = 26,
     .sweep = 32,
-    .lance = 22,
+    .lance = engine_fixed.sub(22),
     .ease = .quart,
     .stamina = 4,
 };
@@ -146,7 +147,7 @@ const green: Beam = .{
     .poise = 3,
     .reach = 30,
     .sweep = 36,
-    .lance = 32,
+    .lance = engine_fixed.sub(32),
     .ease = .expo,
     .stamina = 5,
 };
@@ -177,14 +178,15 @@ fn chop(beam: Beam, more: u8) combat.Spec {
         .poise = beam.poise * (1 + 2 * more),
         .reach = beam.reach,
         .sweep = beam.sweep,
-        .step = 0.6,
+        .step = engine_fixed.sub(0.6),
         .stamina = beam.stamina + @as(f32, @floatFromInt(more)) * 12,
         .chain_from = beam.windup + more * 4 + beam.active + 2,
         .cancel_from = beam.windup + more * 4 + beam.active + 4,
     };
 }
 
-// the lance: the blade out the whole dash, the body eased forward `lance` px over it
+// the lance: the blade out the whole dash, the body eased forward `lance` subpixels over it, a
+// quarter longer a level
 fn thrust(beam: Beam, more: u8) combat.Spec {
     const windup = beam.windup + 1 + more * 4;
     const active = beam.active + 2 + more * 2;
@@ -202,7 +204,7 @@ fn thrust(beam: Beam, more: u8) combat.Spec {
         .stamina = beam.stamina + 6 + more_levels * 12,
         .chain_from = windup + active + 2,
         .cancel_from = windup + active + 5,
-        .niche = .{ .lance = beam.lance * (1 + 0.25 * more_levels), .ease = beam.ease },
+        .niche = .{ .lance = beam.lance + @divExact(beam.lance * more, 4), .ease = beam.ease },
     };
 }
 
@@ -224,7 +226,7 @@ fn beam_moves(comptime beam: Beam) struct {
     var roll = thrust(beam, 0);
     roll.chain = .light1;
     var sprint = thrust(beam, 0);
-    sprint.niche.lance += 6;
+    sprint.niche.lance += engine_fixed.sub(6);
     sprint.chain = .light1;
     var riposte = thrust(beam, 1);
     riposte.invulnerable = true;
@@ -291,7 +293,10 @@ pub const punch = struct {
 };
 const punch_moves = blk: {
     var out: @TypeOf(cannon_moves) = undefined;
-    const lunge = [charge_levels]f32{ 10, 18, 28, 40, 54 };
+    const lunge = [charge_levels]i32{
+        engine_fixed.sub(10), engine_fixed.sub(18), engine_fixed.sub(28),
+        engine_fixed.sub(40), engine_fixed.sub(54),
+    };
     const lunge_ticks = [charge_levels]u16{ 6, 9, 12, 15, 18 };
     const windup = [charge_levels]u16{ 3, 4, 5, 6, 8 };
     const recover = [charge_levels]u16{ 12, 14, 18, 22, 28 };
@@ -306,8 +311,8 @@ const punch_moves = blk: {
             .motion = .punch,
             .damage = damage[k],
             .poise = poise[k],
-            .reach = 16 + 2 * @as(f32, @floatFromInt(k)),
-            .sweep = 18 + 2 * @as(f32, @floatFromInt(k)),
+            .reach = 16 + 2 * @as(i32, k),
+            .sweep = 18 + 2 * @as(i32, k),
             .step = 0,
             .stamina = stamina[k],
             .cancel_from = windup[k] + lunge_ticks[k] + recover[k] / 2,

@@ -14,6 +14,18 @@ pub fn sub(comptime px_amount: f64) i32 {
     return @intFromFloat(@round(px_amount * one));
 }
 
+/// a comptime length under 1 px is a px literal left without `sub`
+pub fn check_length(comptime length: i32) void {
+    if (length != 0 and @abs(length) < one)
+        @compileError("a length under 1 px: a px literal without engine_fixed.sub");
+}
+
+/// a comptime speed under 0.1 px a tick is a px literal left without `sub`
+pub fn check_speed(comptime speed: i32) void {
+    if (speed != 0 and @abs(speed) < sub(0.1))
+        @compileError("a speed under 0.1 px a tick: a px literal without engine_fixed.sub");
+}
+
 const Wide = @Vector(2, i64);
 
 pub fn squared(v: Vec) i64 {

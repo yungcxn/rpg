@@ -328,8 +328,8 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         self.carry_on(move_spec, self.mode_ticks + 1, solid);
     }
     if (move_spec.out(self.mode_ticks)) {
-        const step_px = move_spec.step + move_spec.lance_step(self.mode_ticks);
-        self.move_by(along(self.dir.way(), engine_fixed.from_float(step_px)), solid);
+        const step = move_spec.step + move_spec.lance_step(self.mode_ticks);
+        self.move_by(along(self.dir.way(), step), solid);
     }
 
     // a steered run goes on along the facing with no stick held (Reach's levelled run)
@@ -339,8 +339,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
     }
     if (walking) {
-        const pace = engine_fixed.from_float(move_spec.niche.walk);
-        self.move_by(stride(input.x, input.y, self.dir, pace), solid);
+        self.move_by(stride(input.x, input.y, self.dir, move_spec.niche.walk), solid);
         if (move_spec.niche.steers and steered) self.dir = facing(self.dir, input.x, input.y);
     }
 
@@ -654,9 +653,9 @@ fn carry_on(
     // done is past 0 only inside a wind up, so a move with none never divides
     const windup: f32 = @floatFromInt(move_spec.windup);
     const share = if (done == 0) 0 else @as(f32, @floatFromInt(done)) / windup;
-    const entry = @as(f32, @floatFromInt(self.entry_step)) / engine_fixed.one;
-    const step_px = std.math.lerp(entry, move_spec.step, share);
-    self.move_by(along(self.dir.way(), engine_fixed.from_float(step_px)), solid);
+    const entry: f32 = @floatFromInt(self.entry_step);
+    const step = std.math.lerp(entry, @as(f32, @floatFromInt(move_spec.step)), share);
+    self.move_by(along(self.dir.way(), @intFromFloat(@round(step))), solid);
 }
 
 pub fn spec(self: *const Player) fight_combat.Spec {
@@ -684,7 +683,7 @@ pub fn hop_back(
     solid: *const world_grid.Tiles.Solid,
 ) ?u32 {
     const hop = move_spec.hopped(self.mode_ticks) orelse return null;
-    const leap = engine_fixed.from_float(move_spec.niche.back_hop / fight_combat.back_hop_ticks);
+    const leap = @divTrunc(move_spec.niche.back_hop, fight_combat.back_hop_ticks);
     self.move_by(along(self.dir.way(), -leap), solid);
     return hop;
 }
@@ -873,9 +872,9 @@ pub fn sword_box(self: *const Player) ?[4]f32 {
 pub fn reach_box(self: *const Player, move_spec: fight_combat.Spec) [4]f32 {
     const feet_box = self.feet();
     const mid = @Vector(2, f32){ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
-    const reach = move_spec.reach;
-    const sweep = move_spec.sweep;
-    const area = move_spec.niche.area;
+    const reach: f32 = @floatFromInt(move_spec.reach);
+    const sweep: f32 = @floatFromInt(move_spec.sweep);
+    const area: f32 = @floatFromInt(move_spec.niche.area);
     if (area > 0) {
         const ahead = self.dir.ahead();
         const center = @Vector(2, f32){ mid[0] + ahead[0] * reach, mid[1] + ahead[1] * reach };

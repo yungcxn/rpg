@@ -140,8 +140,7 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
                 n += 1;
             }
         }
-        const went = @as(f32, @floatFromInt(player.pos[0] - x0)) / engine_fixed.one;
-        try std.testing.expectApproxEqAbs(move_spec.niche.lance, went, 0.05);
+        try std.testing.expectEqual(move_spec.niche.lance, player.pos[0] - x0);
         try std.testing.expect(steps[0] > 3 * steps[n - 1]);
         for (steps[1..n], steps[0 .. n - 1]) |b, a| try std.testing.expect(b <= a);
     }

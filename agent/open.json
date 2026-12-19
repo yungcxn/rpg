@@ -201,15 +201,21 @@
         {
           "id": "fp-specs",
           "title": "combat Spec lengths (reach, sweep, step, lance, hops, area, knock), balance, cyborg",
-          "state": "ready",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "reach, sweep, area whole px i32 (box sizes); step, knock, walk, lance, hops subpx",
+            "Spec.check_units at comptime (fixed.zig check_length/speed); lance steps sum whole",
+            "left: goldens read and reblessed, gate --gpu --full"
+          ]
         },
         {
           "id": "fp-boxes",
           "title": "boxes whole px [4]i32: overlaps, first_solid_in, body_of, base_of, feet, reach_box",
           "state": "ready",
           "notes": [
-            "also Lane (Shears) and Knocks into_mob: pure box math, moved from fp-shots"
+            "also Lane (Shears) and Knocks into_mob: pure box math, moved from fp-shots",
+            "plan: fixed.zig Box [4]i32 whole px + overlaps, middle (subpx); grid first_solid_in",
+            "~45 files hold [4]f32 sim boxes (grep minus view, Renderer, ui); weapon floats bridge"
           ]
         },
         {

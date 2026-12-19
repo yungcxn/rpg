@@ -1,5 +1,6 @@
 //! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
 
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const BranchRow = @import("../BranchRow.zig");
 const Sounds = @import("../Sounds.zig");
@@ -28,7 +29,7 @@ const strike_moves = .{
         .damage = 20,
         .reach = 24,
         .sweep = 24,
-        .step = 1.6,
+        .step = engine_fixed.sub(1.6),
         .stamina = 4,
         .chain_from = 12,
         .cancel_from = 14,
@@ -43,7 +44,7 @@ const strike_moves = .{
         .motion = .sweep,
         .reach = 28,
         .sweep = 28,
-        .step = 2.4,
+        .step = engine_fixed.sub(2.4),
         .stamina = 9,
     },
     .roll_attack = .{
@@ -53,7 +54,7 @@ const strike_moves = .{
         .motion = .sweep,
         .reach = 24,
         .sweep = 22,
-        .step = 2.2,
+        .step = engine_fixed.sub(2.2),
         .stamina = 3,
         .chain_from = 8,
         .cancel_from = 11,
@@ -65,7 +66,7 @@ const strike_moves = .{
         .motion = .thrust,
         .reach = 22,
         .sweep = 18,
-        .step = 2.4,
+        .step = engine_fixed.sub(2.4),
         .stamina = 4,
         .chain_from = 10,
         .cancel_from = 13,
@@ -84,7 +85,7 @@ fn jab(comptime reach: f32) combat.Spec {
         .poise = 1,
         .reach = reach,
         .sweep = 16,
-        .step = 1.0,
+        .step = engine_fixed.sub(1.0),
         .stamina = 2,
         .chain_from = 7,
         .cancel_from = 9,
@@ -101,7 +102,7 @@ fn big_kick(comptime windup: u16, comptime next: combat.Move) combat.Spec {
         .poise = 3,
         .reach = 26,
         .sweep = 26,
-        .step = 2.0,
+        .step = engine_fixed.sub(2.0),
         .stamina = 6,
         .chain_from = 18,
         .cancel_from = 22,

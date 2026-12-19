@@ -68,8 +68,9 @@ test "kittygun: the light held after the burst fires on, walking slowly with the
     }
     try t.expectEqual(fight_combat.Move.flurry, game.player.move);
     try t.expect(shots >= 3);
-    const walked = engine_fixed.float_of(game.player.feet_middle()[1] - from[1]);
-    try t.expect(walked > 4 and walked < 30 * fight_class.spec(.kittygun, .flurry).niche.walk + 1);
+    const walked = game.player.feet_middle()[1] - from[1];
+    const most = 30 * fight_class.spec(.kittygun, .flurry).niche.walk + engine_fixed.one;
+    try t.expect(walked > engine_fixed.sub(4) and walked < most);
 }
 
 test "kittygun: the heavy blasts its pellets at once in a cone" {
@@ -91,7 +92,7 @@ test "kittygun: the second heavy's kick hops the player back" {
     try t.expectEqual(fight_combat.Move.heavy2, game.player.move);
     const from = engine_fixed.to_float(game.player.feet_middle())[0];
     while (game.player.mode == .attack) game.step(.empty);
-    const back = fight_class.spec(.kittygun, .heavy2).niche.back_hop;
+    const back = engine_fixed.float_of(fight_class.spec(.kittygun, .heavy2).niche.back_hop);
     try t.expectApproxEqAbs(from - back, engine_fixed.to_float(game.player.feet_middle())[0], 2);
 }
 

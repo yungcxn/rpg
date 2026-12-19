@@ -105,7 +105,9 @@ test "fallow: the charged spin reaps at its start and each later turn, a turn an
         try t.expectEqual(.charged, game.player.move);
         try t.expectEqual(want, reaps);
         const spec = game.player.spec();
-        try t.expectApproxEqAbs(spin_px, spec.step * @as(f32, @floatFromInt(spec.active)), 1e-3);
+        const ticks: f32 = @floatFromInt(spec.active);
+        const spun = engine_fixed.float_of(spec.step * @as(i32, spec.active));
+        try t.expectApproxEqAbs(spin_px, spun, ticks / engine_fixed.one);
     }
 }
 

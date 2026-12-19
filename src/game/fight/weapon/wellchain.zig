@@ -1,4 +1,5 @@
 //! Well Chain, the chain: momentum lashes, the whirl, the cast
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -45,7 +46,7 @@ pub const moves = .{
         .motion = .wellchain_lash,
         .reach = 30,
         .sweep = 36,
-        .step = 0.3,
+        .step = engine_fixed.sub(0.3),
         .stamina = 6,
         .chain_from = 13,
         .cancel_from = 18,
@@ -57,7 +58,7 @@ pub const moves = .{
         .motion = .wellchain_back,
         .reach = 30,
         .sweep = 36,
-        .step = 0.3,
+        .step = engine_fixed.sub(0.3),
         .stamina = 6,
         .chain_from = 12,
         .cancel_from = 17,
@@ -70,7 +71,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 32,
         .sweep = 40,
-        .step = 0.4,
+        .step = engine_fixed.sub(0.4),
         .stamina = 7,
         .chain_from = 16,
         .cancel_from = 22,
@@ -89,7 +90,7 @@ pub const moves = .{
         .stamina = whirl_stamina,
         .chain_from = 11,
         .cancel_from = 11,
-        .niche = .{ .area = 26, .walk = 0.5, .held = .whirl },
+        .niche = .{ .area = 26, .walk = engine_fixed.sub(0.5), .held = .whirl },
     },
     .heavy = .{
         .windup = 12,
@@ -128,7 +129,7 @@ pub const moves = .{
         .reach = 14,
         .sweep = 20,
         .step = 0,
-        .knock = 1.2,
+        .knock = engine_fixed.sub(1.2),
         .chain = .light1,
         .chain_from = 17,
         .cancel_from = 22,
@@ -142,7 +143,7 @@ pub const moves = .{
         .reach = 0,
         .step = 0,
         .stamina = 9,
-        .knock = 1.0,
+        .knock = engine_fixed.sub(1.0),
         .chain_from = 22,
         .cancel_from = 26,
         .niche = .{ .area = 34 },
@@ -156,7 +157,7 @@ pub const moves = .{
         .reach = cast_speed * 8,
         .step = 0,
         .stamina = 10,
-        .knock = 1.4,
+        .knock = engine_fixed.sub(1.4),
         .cancel_from = 30,
         .niche = .{ .area = 16 },
     },

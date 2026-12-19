@@ -252,11 +252,11 @@ pub const Motion = enum(u8) {
 };
 
 pub const Niche = struct {
-    // px per tick the stick walks the body while the move runs (Well Chain's whirl)
-    walk: f32 = 0,
-    // px half a side of a blow that lands only around the reach's end (the slam's shock ring);
-    // with no reach it lands all around the feet (the whirl); 0: the plain reach box
-    area: f32 = 0,
+    // subpixels per tick the stick walks the body while the move runs (Well Chain's whirl)
+    walk: i32 = 0,
+    // whole px half a side of a blow that lands only around the reach's end (the slam's shock
+    // ring); with no reach it lands all around the feet (the whirl); 0: the plain reach box
+    area: i32 = 0,
     // the stance a held light turns into (Reach levels for its run)
     stance: Move = .charge,
     // the move a light key still held at `chain_from` goes on into (Dreck's flurry)
@@ -269,21 +269,21 @@ pub const Niche = struct {
     // ticks a landed blade stays stuck in the mob at its end, waiting for the heavy press that
     // rips it out (`.rip`, Dreck's twist and rip); 0: it never sticks
     stick: u16 = 0,
-    // px the body dashes ahead over the active part, fast first, slowing by `ease` (the
+    // subpixels the body dashes ahead over the active part, fast first, slowing by `ease` (the
     // cyborg's lance and punch)
-    lance: f32 = 0,
-    // px the body hops back out of reach once the blade is done (the spear's heavies), over
-    // `back_hop_ticks` from `hop_wait` after its end
-    back_hop: f32 = 0,
-    // px per tick the body steps while the blade is out, in place of `step`, when the move
-    // before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
-    spring: f32 = 0,
+    lance: i32 = 0,
+    // subpixels the body hops back out of reach once the blade is done (the spear's heavies),
+    // over `back_hop_ticks` from `hop_wait` after its end
+    back_hop: i32 = 0,
+    // subpixels per tick the body steps while the blade is out, in place of `step`, when the
+    // move before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
+    spring: i32 = 0,
     ease: engine_ease.Curve = .cubic,
     // whole turns the body and blade make while the blade is out, through the facing's own
     // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
     whirls: u8 = 0,
-    // px each turn a level adds to a whirl carries the body further (`whirled`)
-    turn_px: f32 = 0,
+    // subpixels each turn a level adds to a whirl carries the body further (`whirled`)
+    turn_carry: i32 = 0,
     // Kittygun's: the rounds the move fires over its active part, one each `round_ticks`, and
     // the rounds each level adds (`volleyed`)
     rounds: u8 = 0,
@@ -301,11 +301,11 @@ pub const Spec = struct {
     // chips off the mob's bar
     damage: u16 = 0,
     poise: u8 = 0,
-    // how far past the feet box the blade reaches and how wide it sweeps, px
-    reach: f32 = 18,
-    sweep: f32 = 26,
-    // px per tick the player steps forward while the blade is out
-    step: f32 = 0.5,
+    // how far past the feet box the blade reaches and how wide it sweeps, whole px
+    reach: i32 = 18,
+    sweep: i32 = 26,
+    // subpixels per tick the player steps forward while the blade is out
+    step: i32 = engine_fixed.sub(0.5),
     stamina: f32 = 0,
     mana: f32 = 0,
     cast: Cast = .none,
@@ -322,8 +322,8 @@ pub const Spec = struct {
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
     smear: EngineSheetStrip.Smear = .baked,
-    // px per tick a struck mob is pushed past its own stagger, 0: only the stagger
-    knock: f32 = 0,
+    // subpixels per tick a struck mob is pushed past its own stagger, 0: only the stagger
+    knock: i32 = 0,
     niche: Niche = .{},
 
     pub fn total(self: Spec) u16 {
@@ -354,15 +354,27 @@ pub const Spec = struct {
         return self.damage > 0 and self.cast == .none;
     }
 
-    // px the lance carries the body from tick `ticks` of the move to the next
-    pub fn lance_step(self: Spec, ticks: u32) f32 {
+    // subpixels the lance carries the body from tick `ticks` of the move to the next; the steps
+    // add up to the whole lance
+    pub fn lance_step(self: Spec, ticks: u32) i32 {
         if (self.niche.lance == 0 or !self.out(ticks)) return 0;
-        const tick_out: f32 = @floatFromInt(ticks - self.windup);
-        const active_ticks: f32 = @floatFromInt(self.active);
-        const ease = self.niche.ease;
-        const carried = engine_ease.out(ease, (tick_out + 1) / active_ticks);
-        const carried_before = engine_ease.out(ease, tick_out / active_ticks);
-        return self.niche.lance * (carried - carried_before);
+        const tick_out: u32 = ticks - self.windup;
+        return self.lanced(tick_out + 1) - self.lanced(tick_out);
+    }
+
+    fn lanced(self: Spec, ticks_out: u32) i32 {
+        const share = @as(f32, @floatFromInt(ticks_out)) / @as(f32, @floatFromInt(self.active));
+        const lance: f32 = @floatFromInt(self.niche.lance);
+        return @intFromFloat(@round(lance * engine_ease.out(self.niche.ease, share)));
+    }
+
+    pub fn check_units(comptime self: Spec) void {
+        inline for (.{ self.step, self.knock, self.niche.walk, self.niche.spring }) |speed| {
+            engine_fixed.check_speed(speed);
+        }
+        inline for (.{ self.niche.lance, self.niche.back_hop, self.niche.turn_carry }) |length| {
+            engine_fixed.check_length(length);
+        }
     }
 };
 
@@ -455,21 +467,22 @@ pub fn hastened(light: Spec, steps: u2) Spec {
     out.chain_from -|= if (light.chain_from == never) 0 else sooner;
     out.cancel_from -|= if (light.cancel_from == never) 0 else sooner;
     out.cancel_hit -|= if (light.cancel_hit == never) 0 else sooner;
-    out.reach += @as(f32, @floatFromInt(steps)) * momentum_px;
+    out.reach += @as(i32, steps) * momentum_px;
     return out;
 }
 
-/// a whirl `more` turns longer at the same pace, its carry `Niche.turn_px` further a turn
+/// a whirl `more` turns longer at the same pace, its carry `Niche.turn_carry` further a turn
 pub fn whirled(whirl: Spec, more: u2) Spec {
     const quarter_ticks = whirl.active / (whirl_turn_quarters * whirl.niche.whirls + 1);
     const added: u16 = @intCast(whirl_turn_quarters * more * quarter_ticks);
-    const active: f32 = @floatFromInt(whirl.active);
-    const carry = whirl.step * active + whirl.niche.turn_px * @as(f32, more);
+    const carry = whirl.step * @as(i32, whirl.active) + whirl.niche.turn_carry * @as(i32, more);
 
     var out = whirl;
     out.niche.whirls += more;
     out.active += added;
-    out.step = carry / @as(f32, @floatFromInt(out.active));
+    // a float temporary: the release lib takes no runtime integer divide (agent/tool/hot.zig)
+    const ticks: f32 = @floatFromInt(out.active);
+    out.step = @intFromFloat(@as(f32, @floatFromInt(carry)) / ticks);
     out.cancel_from +|= if (whirl.cancel_from == never) 0 else added;
     out.cancel_hit +|= if (whirl.cancel_hit == never) 0 else added;
     out.chain_from +|= if (whirl.chain_from == never) 0 else added;
@@ -482,17 +495,18 @@ test "a whirl a level longer: a turn more at the same pace, carried a turn's px 
         .active = 18,
         .recover = 22,
         .motion = .spin,
-        .step = 80.0 / 18.0,
+        .step = engine_fixed.sub(80.0 / 18.0),
         .cancel_from = 36,
-        .niche = .{ .whirls = 2, .turn_px = 20 },
+        .niche = .{ .whirls = 2, .turn_carry = engine_fixed.sub(20) },
     };
     try std.testing.expectEqual(whirl, whirled(whirl, 0));
-    for ([_]u2{ 1, 2 }, [_]u16{ 26, 34 }, [_]f32{ 100, 120 }) |more, active, px| {
+    const carries = [_]i32{ engine_fixed.sub(100), engine_fixed.sub(120) };
+    for ([_]u2{ 1, 2 }, [_]u16{ 26, 34 }, carries) |more, active, carry| {
         const longer = whirled(whirl, more);
         try std.testing.expectEqual(active, longer.active);
         try std.testing.expectEqual(2 + @as(u8, more), longer.niche.whirls);
-        const active_ticks: f32 = @floatFromInt(longer.active);
-        try std.testing.expectApproxEqAbs(px, longer.step * active_ticks, 1e-3);
+        const carried = longer.step * @as(i32, longer.active);
+        try std.testing.expect(@abs(carried - carry) < longer.active);
         try std.testing.expectEqual(whirl.cancel_from + active - whirl.active, longer.cancel_from);
         var turns: u32 = 0;
         for (0..longer.windup + longer.active) |k| {

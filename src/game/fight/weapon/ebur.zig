@@ -1,4 +1,5 @@
 //! Ebur, the ivory bow turning to light: far arrows, the fan, the volley, the piercing shot
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -96,7 +97,7 @@ pub const moves = .{
         .step = 0,
         .chain_from = draw_cycle - 1,
         .cancel_from = 0,
-        .niche = .{ .walk = 0.5, .held = .flurry, .let_go = .light2 },
+        .niche = .{ .walk = engine_fixed.sub(0.5), .held = .flurry, .let_go = .light2 },
     },
     .heavy = blk: {
         var out = shot(10, 18, 9, 10);
@@ -116,7 +117,7 @@ pub const moves = .{
         out.chain = .light1;
         out.chain_from = 12;
         out.cancel_from = 16;
-        out.niche.back_hop = tile;
+        out.niche.back_hop = engine_fixed.sub(tile);
         break :blk out;
     },
     // the piercing shot: one long arrow through every machine on its line

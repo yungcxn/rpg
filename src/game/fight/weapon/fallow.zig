@@ -1,5 +1,6 @@
 //! Fallow, the scythe: low wide reaps, the hook and the reaping dash
 
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -36,7 +37,7 @@ pub const moves = .{
         .motion = .reap,
         .reach = 16,
         .sweep = 46,
-        .step = 0.6,
+        .step = engine_fixed.sub(0.6),
         .stamina = 6,
         .chain_from = 14,
         .cancel_from = 18,
@@ -48,7 +49,7 @@ pub const moves = .{
         .motion = .back_reap,
         .reach = 16,
         .sweep = 44,
-        .step = 0.6,
+        .step = engine_fixed.sub(0.6),
         .stamina = 6,
         .chain_from = 13,
         .cancel_from = 17,
@@ -74,7 +75,7 @@ pub const moves = .{
         .motion = .dash,
         .reach = 14,
         .sweep = 30,
-        .step = dash_px / 12,
+        .step = engine_fixed.sub(dash_px / 12),
         .stamina = 9,
         .chain_from = 24,
         .cancel_from = 28,
@@ -87,7 +88,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 14,
         .sweep = 30,
-        .step = -dash_px / 12,
+        .step = -engine_fixed.sub(dash_px / 12),
         .stamina = 9,
         .chain_from = 20,
         .cancel_from = 26,
@@ -99,15 +100,21 @@ pub const moves = .{
         .motion = .spin,
         .reach = 16,
         .sweep = 32,
-        .step = 80.0 / 18.0,
-        .niche = .{ .whirls = 2, .turn_px = 20 },
+        .step = engine_fixed.sub(80.0 / 18.0),
+        .niche = .{ .whirls = 2, .turn_carry = engine_fixed.sub(20) },
         .stamina = 11,
         .cancel_from = 36,
     },
     .charge = .{ .motion = .spin },
     .parry = .{ .motion = .fallow_guard },
     .riposte = .{ .motion = .dash },
-    .roll_attack = .{ .motion = .reap, .reach = 16, .sweep = 40, .step = 1.2, .stamina = 6 },
+    .roll_attack = .{
+        .motion = .reap,
+        .reach = 16,
+        .sweep = 40,
+        .step = engine_fixed.sub(1.2),
+        .stamina = 6,
+    },
     .sprint_attack = .{
         .windup = 6,
         .active = 8,
@@ -115,7 +122,7 @@ pub const moves = .{
         .motion = .reap,
         .reach = 16,
         .sweep = 44,
-        .step = 2.2,
+        .step = engine_fixed.sub(2.2),
         .stamina = 8,
     },
 };

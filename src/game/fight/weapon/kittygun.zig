@@ -1,4 +1,5 @@
 //! Kittygun, the cat that shoots: bursts, full auto, the shotgun blast, the recoil hop, the pounce
+const engine_fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -127,7 +128,7 @@ pub const moves = .{
         .stamina = round_stamina,
         .chain_from = combat.round_ticks + 3,
         .cancel_from = combat.round_ticks + 3,
-        .niche = .{ .rounds = 1, .walk = 0.5, .held = .flurry },
+        .niche = .{ .rounds = 1, .walk = engine_fixed.sub(0.5), .held = .flurry },
     },
     .heavy = blk: {
         var out = blast(10, 18);
@@ -136,7 +137,7 @@ pub const moves = .{
     },
     .heavy2 = blk: {
         var out = blast(8, 18);
-        out.niche.back_hop = 16;
+        out.niche.back_hop = engine_fixed.sub(16);
         break :blk out;
     },
     // the release: the cat leaps out of the arms; `damage` and `poise` are each rake's

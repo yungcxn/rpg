@@ -106,7 +106,7 @@ comptime {
 
 // `deltas`: per move, the fields that differ from the hedgecutter's
 fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
-    @setEvalBranchQuota(40_000);
+    @setEvalBranchQuota(60_000);
     const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
@@ -135,6 +135,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         if (!base.uses(move)) continue;
         const move_spec = out.moves.getPtr(move);
         const name = @tagName(move);
+        move_spec.check_units();
         if (move_spec.blade() and move != .riposte) {
             const finisher = switch (move) {
                 .heavy, .heavy2, .charged, .late_heavy, .lunge, .finisher => true,

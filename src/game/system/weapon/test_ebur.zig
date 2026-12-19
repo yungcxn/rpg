@@ -120,7 +120,8 @@ test "ebur: a volley's arrows fan evenly across its sweep, the middle one straig
     }
     const spec = fight_class.spec(.ebur, .heavy);
     const edge = engine_fixed.to_float(ways[count - 1]);
-    try t.expectApproxEqAbs(spec.sweep / 2 / spec.reach, edge[1] / edge[0], 1.0 / 64.0);
+    const spread = @as(f32, @floatFromInt(spec.sweep)) / 2 / @as(f32, @floatFromInt(spec.reach));
+    try t.expectApproxEqAbs(spread, edge[1] / edge[0], 1.0 / 64.0);
 }
 
 test "ebur: the held light keeps the draw, walking slowly facing ahead; let go it looses" {
@@ -135,8 +136,9 @@ test "ebur: the held light keeps the draw, walking slowly facing ahead; let go i
     try t.expectEqual(fight_combat.Move.flurry, game.player.move);
     try t.expectEqual(.right, game.player.dir);
     try t.expectEqual(@as(u8, 0), game.shots.n);
-    const walked = engine_fixed.float_of(game.player.feet_middle()[1] - from[1]);
-    try t.expect(walked > 10 and walked <= 60 * fight_class.spec(.ebur, .flurry).niche.walk + 1);
+    const walked = game.player.feet_middle()[1] - from[1];
+    const most = 60 * fight_class.spec(.ebur, .flurry).niche.walk + engine_fixed.one;
+    try t.expect(walked > engine_fixed.sub(10) and walked <= most);
     game.step(.empty);
     try t.expectEqual(fight_combat.Move.light2, game.player.move);
     game.shots.n = 0;

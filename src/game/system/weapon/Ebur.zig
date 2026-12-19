@@ -50,7 +50,7 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
     const move = player.move;
     const gain = scene.skilltree.blade_gain(.ebur);
     const kind = arrow_of(move, gain);
-    const reach = engine_fixed.from_float(spec.reach + tile * @as(f32, @floatFromInt(gain)));
+    const reach = (spec.reach + tile * @as(i32, gain)) * engine_fixed.one;
 
     var damage = fight_combat.leveled(spec.damage, gain);
     if (move == .charged and self.released_perfect()) {
@@ -71,9 +71,9 @@ fn loose(self: *Ebur, scene: Scene, spec: fight_combat.Spec) void {
     // all times `last`, so no divide
     const count: i32 = fight_weapon_ebur.arrows(move, gain);
     const last = @max(1, count - 1);
-    const far = engine_fixed.scale(way, engine_fixed.from_float(spec.reach) * last);
+    const far = engine_fixed.scale(way, spec.reach * engine_fixed.one * last);
     const across = engine_fixed.Vec{ -way[1], way[0] };
-    const half_sweep = engine_fixed.from_float(spec.sweep / 2);
+    const half_sweep = spec.sweep * (engine_fixed.one / 2);
     for (0..@intCast(count)) |k| {
         const share = if (count == 1) 0 else 2 * @as(i32, @intCast(k)) - last;
         const turned = engine_fixed.unit(far + engine_fixed.scale(across, half_sweep * share));

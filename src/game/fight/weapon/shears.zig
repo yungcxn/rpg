@@ -1,5 +1,6 @@
 //! Shears, the twin daggers: snip pairs, the scissor snap, the run (kb/design/weapons.txt)
 
+const engine_fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const FxSpray = @import("../../fx/Spray.zig");
@@ -65,7 +66,7 @@ pub const moves = .{
         .motion = .shears_cross,
         .reach = 14,
         .sweep = 20,
-        .step = 0.5,
+        .step = engine_fixed.sub(0.5),
         .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
@@ -77,7 +78,7 @@ pub const moves = .{
         .motion = .shears_back,
         .reach = 14,
         .sweep = 20,
-        .step = 0.5,
+        .step = engine_fixed.sub(0.5),
         .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
@@ -89,7 +90,7 @@ pub const moves = .{
         .motion = .shears_cross,
         .reach = 14,
         .sweep = 22,
-        .step = 0.5,
+        .step = engine_fixed.sub(0.5),
         .stamina = 4,
         .chain_from = 12,
         .cancel_from = 15,
@@ -103,7 +104,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 16,
         .sweep = 18,
-        .step = 0.8,
+        .step = engine_fixed.sub(0.8),
         .stamina = 6,
         .chain_from = 14,
         .cancel_from = 20,
@@ -117,7 +118,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 16,
         .sweep = 22,
-        .step = 0.4,
+        .step = engine_fixed.sub(0.4),
         .stamina = 8,
         .chain_from = 18,
         .cancel_from = 24,
@@ -131,7 +132,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 16,
         .sweep = 22,
-        .step = 0.4,
+        .step = engine_fixed.sub(0.4),
         .stamina = 8,
         .chain_from = 16,
         .cancel_from = 24,
@@ -151,8 +152,18 @@ pub const moves = .{
         .invulnerable = true,
         .cancel_from = 30,
     },
-    .roll_attack = .{ .motion = .shears_cross, .reach = 14, .sweep = 18, .step = 1.0 },
-    .sprint_attack = .{ .motion = .shears_run, .reach = 16, .sweep = 16, .step = 2.0 },
+    .roll_attack = .{
+        .motion = .shears_cross,
+        .reach = 14,
+        .sweep = 18,
+        .step = engine_fixed.sub(1.0),
+    },
+    .sprint_attack = .{
+        .motion = .shears_run,
+        .reach = 16,
+        .sweep = 16,
+        .step = engine_fixed.sub(2.0),
+    },
     .riposte = .{ .motion = .shears_snap },
 };
 

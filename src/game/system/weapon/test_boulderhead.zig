@@ -97,7 +97,8 @@ test "boulderhead: the crush shoves a mob near its impact outward, unhurt outsid
     var game = Game.init_plain();
     boulderhead_at(&game, 60);
     const spec = fight_class.spec(.boulderhead, .heavy);
-    const impact_x = engine_fixed.to_float(game.player.feet_middle())[0] + spec.reach;
+    const reach: f32 = @floatFromInt(spec.reach);
+    const impact_x = engine_fixed.to_float(game.player.feet_middle())[0] + reach;
     const crush_edge = impact_x + engine_fixed.float_of(fight_weapon_boulderhead.crush_radius) - 4;
     const shift = crush_edge - engine_fixed.to_float(game.mobs.middle(0))[0];
     game.mobs.pos[0][0] += engine_fixed.from_float(shift);
@@ -174,7 +175,8 @@ test "boulderhead: the drop raises spikes along the crack from short of the ston
     };
     try t.expect(up >= 9);
     const spec = fight_class.spec(.boulderhead, .charged);
-    const crack_from = spec.reach - engine_fixed.float_of(fight_weapon_boulderhead.crack_back);
+    const reach: f32 = @floatFromInt(spec.reach);
+    const crack_from = reach - engine_fixed.float_of(fight_weapon_boulderhead.crack_back);
     const first = engine_fixed.float_of(fight_weapon_boulderhead.spike_first);
     try t.expect(nearest < crack_from + first + 1);
     run(&game, Boulderhead.spike_life + 1);
