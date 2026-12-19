@@ -42,9 +42,21 @@ round 2 (2026-12-19, the bodies, page 2026-12-19-ebur-bow):
   r2.sh renders, page.py builds the page (scratch agent/scratch/ebur-art/).
 - level 2: the vein inside the limb showed 0 to 2 px at 1x (round 1 judged it on zoomed
   close-ups); on both limb faces now 7 to 13 px a frame.
-- glow split tries (page step 2): kept, rose ivory, hot light, pale ivory; each moves 12 to 15
-  px of the bow line a frame. Materials ivory_rose, ivory_pale, light_hot are a shortcut in
-  Material.zig until the pick.
 - critic: specks 0, structure clean on all 8 strips; weak: the side cape shows less with the
   twist, facing down the string still lies on the dark tunic.
 - never again: a level look judged on a zoomed tab; count its px at 1x first.
+- the user: round 2 lost round 1's motion (one body per facing, three frames read as two),
+  facing up held wrong; the glow pick meant round 1's warm shimmer outside the sprite, not a
+  warmer bow (split tries dropped with light_cold).
+
+round 3 (2026-12-19, motion back, page 2026-12-19-ebur-bow-r3):
+- bow.py: a bow per loose frame (pitch, roll, draw, limb bend, grip offset) and a body per
+  frame (lean, twist share, cape, ik seeds), 6 frames nock half full loose follow rest; hands
+  still by REACH. export.py ("stretch", s, rx, ry, rz) keys the seed with the stretch (round 2's
+  stretch key replaced every arm seed, on every facing).
+- facing up holds: over (the references' way, OVER_S 3.5,2.9) and back (canted at the
+  shoulders, twist -72); back hides most of the bow behind head and cape (also tried at the
+  face, 13 high: hidden). The halo: page3.py, sand beside visible light px, every 3rd off.
+- critic: 6 distinct frames on the sides and down, structure clean; weak: nock and rest
+  frames alike (a loop seam, fine), facing down the full draw's limbs flare like wings.
+- r3.sh renders (glow_* masks of levels 2, 3), page3.py builds the page.

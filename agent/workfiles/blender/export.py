@@ -20,8 +20,9 @@
 #           at: rest world position; shade: None or a rest world point: normals point away
 #           from it, so a whole mass (hair, cape) shades as one smooth shape (proxy normals)
 #   ACTIONS = {name: [(tick, {bone: (rx, ry, rz) deg | ("loc", x, y, z) (character axes) |
-#                                  ("scale", s) | ("stretch", s) (along the bone only, its
-#                                  children keep their size: a chibi arm reaching far)}), ...]}
+#                                  ("scale", s) | ("stretch", s[, rx, ry, rz]) (along the bone
+#                                  only, its children keep their size: a chibi arm reaching
+#                                  far; the euler keyed with it)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
 #           hidden: part names to leave out, one list for all frames or a list per frame
 #   WELD = {part: group | (group, ...)}  optional: parts sharing a group grow together, no
@@ -162,6 +163,9 @@ def key_actions(ch, arm):
                 elif value[0] == "stretch":
                     pb.scale = Vector((1.0, value[1], 1.0))
                     pb.keyframe_insert("scale", frame=tick)
+                    if len(value) > 2:
+                        pb.rotation_euler = [math.radians(v) for v in value[2:]]
+                        pb.keyframe_insert("rotation_euler", frame=tick)
                     for child in pb.bone.children:
                         child.inherit_scale = "NONE"
                 else:

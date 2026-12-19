@@ -25,7 +25,7 @@
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
       "state": "review",
-      "at": "2026-12-18 09:36",
+      "at": "2026-12-19 20:00",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -83,14 +83,14 @@
         },
         {
           "id": "ebur-art",
-          "title": "round 2 page: loose and drawn walk bodies per facing and level, the glow split",
+          "title": "round 3 page: round 1 motion with ik hands, facing up held anew, warm halo",
           "state": "review",
           "notes": [
-            "1 round 1 | round 2 bodies (hands by ik, frieze sides, left, drawn walk)",
-            "2 the light against the ivory: a kept, b rose ivory, c hot light, d pale ivory",
-            "after: bake per ebur-bake; drop the unpicked materials (Material.zig shortcut)"
+            "1 round 1 | round 3 motion; 2 facing up: left over the head, right before face",
+            "3 the warm shimmer (round 1 halo) on levels 1-3; the bow sprite kept",
+            "after: bake per ebur-bake; renders bash agent/scratch/ebur-art/r3.sh"
           ],
-          "page": "2026-12-19-ebur-bow"
+          "page": "2026-12-19-ebur-bow-r3"
         },
         {
           "id": "ebur-bake",
@@ -105,7 +105,8 @@
           "title": "arrow cells per heading and kind (ivory, slowing, light), effect.zig, page",
           "state": "idea",
           "notes": [
-            "replaces Kittygun's slug and tracer stand-in (view/fight/effect.zig)"
+            "replaces Kittygun's slug and tracer stand-in (view/fight/effect.zig)",
+            "arrow_light is sky and snow (cold), the bow's light warm: match it"
           ]
         },
         {

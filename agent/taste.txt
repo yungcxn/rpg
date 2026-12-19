@@ -916,3 +916,11 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   head down): "arrow head hung down" (c)
 2026-12-19 code, the engine_fixed.Vec alias of @Vector(2, i32): "this is horrible! why would Vec
   be exported from engine somehow? ... just aliasing core language features horrible"
+2026-12-19 page 2026-12-19-ebur-bow (1 round 1 | round 2 bodies; 2 the glow split: kept, rose
+  ivory, hot light, pale ivory): "i want more movement for the player like in 1 and we had more
+  frames having a bigger movement difference between them, your new ones fixed misalignment but
+  made 2 distinct frames for 3 different frames ... you removed from the player movement, not
+  that he hold the bow so wrong at e.g. the facing up"; "i did not mean the bow sprite that was
+  nice, i meant that external shimmer ... i wanted the warm light. not a warmer bow sprite"
+  (round 3: round 1's motion with the ik hands, facing up held anew; the bow kept, the warm
+  halo of round 1 around the light)

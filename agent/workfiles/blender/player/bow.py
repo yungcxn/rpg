@@ -1,11 +1,13 @@
 # Ebur (kb/design/weapons.txt Ebur): a bow of ivory that turns into a bow of light over 3
 # levels. Each facing holds its own bow (a top down read, the references' way): facing a side
 # upright before the face, the torso turned open to the viewer with the bow arm out to the
-# target (a frieze archer, mirrored for the left), facing down flat at the chest with the arrow
-# down the screen, facing up flat over the head. The hands reach grip and nock by ik (export.py
-# REACH); the string is a cord per draw. BOW_LOOK picks the level 2 line (vein kept, round 1),
-# BOW_LIGHT the light's material.
+# target (a frieze archer, mirrored for the left), facing down flat at the waist with the arrow
+# down the screen, facing up over the head or before the face (UP_HOLD). The hands reach
+# grip and nock by ik (export.py REACH). Every frame of the loose has its own bow (pitch, roll,
+# draw, bend) and its own body (lean, twist, cape, arm seeds): round 2's one body per facing
+# read as two frames (taste.txt 2026-12-19).
 import importlib.util
+import math
 import os
 import sys
 
@@ -21,125 +23,150 @@ BONES = list(P.BONES)
 WELD = dict(P.WELD)
 MARKS = dict(P.MARKS)
 
-LINE = os.environ.get("BOW_LOOK", "vein")
-LIGHT = "light_" + os.environ.get("BOW_LIGHT", "warm")
-IVORY = os.environ.get("BOW_IVORY", "ivory")
-STRING = os.environ.get("BOW_STRING", "bow_string")
-
+LIGHT = "light_warm"
 HALF = 9.5
 DEPTH = 3.0
 SEGMENTS = 6
 ARROW_AHEAD = 2.8
-VEIN_OUT = float(os.environ.get("VEIN_OUT", "0.45"))
-VEIN_R = float(os.environ.get("VEIN_R", "0.32"))
+VEIN_OUT = 0.45
+VEIN_R = 0.32
+UP_HOLD = os.environ.get("UP_HOLD", "over")
 
 
 def vec(env, default):
     return tuple(float(v) for v in os.environ.get(env, default).split(","))
 
 
-# per hold: the grip, the limbs' axis, the arrow's way (rest space, facing -y, z up), the draws
-# (brace, half, full: the nock's way back from the grip) and the torso's twist (deg, the bow
-# shoulder to the target)
+def turn(v, axis, deg):
+    # v about the unit axis (rodrigues)
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return S.add(S.mul(v, c), S.mul(S.cross(axis, v), s), S.mul(axis, S.dot(axis, v) * (1 - c)))
+
+
+# per hold (rest space, facing -y, z up): the grip, the limbs' axis, the arrow's way, the draws
+# (brace, full: the nock's way back from the grip), the torso's twist (deg, the bow shoulder to
+# the target) and the arms' stretch (bow arm, draw arm; 1: none, over the head the fists rise
+# past their reach), raised: the ik seeds lift the arms
 HOLDS = {
-    "side": (vec("SIDE_G", "0,-7.4,8.4"), (0, 0, 1), (0, -1, 0),
-             {"brace": 2.0, "half": 4.4, "full": 7.2}, float(os.environ.get("TWIST", "-80"))),
-    "down": (vec("DOWN_G", "0.6,-4.6,6.6"), (1, 0, 0), S.unit((0, -0.35, -1)),
-             {"brace": 2.0, "half": 3.2, "full": 4.6}, 0.0),
-    "up": (vec("UP_G", "0.6,-1.0,22.5"), (1, 0, 0), S.unit((0, -0.35, 1)),
-           {"brace": 2.0, "half": 3.6, "full": 5.2}, 0.0),
+    "side": dict(grip=vec("SIDE_G", "0,-7.4,8.4"), limb=(0, 0, 1), ahead=(0, -1, 0),
+                 brace=2.0, full=7.2, twist=-80.0, stretch=(1, 1)),
+    "down": dict(grip=vec("DOWN_G", "0.6,-4.6,6.6"), limb=(1, 0, 0),
+                 ahead=S.unit((0, -0.35, -1)), brace=2.0, full=4.6, twist=0.0, stretch=(1, 1)),
+    # seen from behind: the side archer turned away, the bow canted at the shoulders so its
+    # limbs clear the head and cape (raised to the face they hid behind the hair)
+    "back": dict(grip=vec("BACK_G", "1.0,-5.0,10.0"), limb=S.unit(vec("BACK_L", "1,0,0.5")),
+                 ahead=S.unit((0, -1, 0.2)), brace=2.0, full=6.4, twist=-72.0,
+                 stretch=vec("BACK_S", "1.5,1.5")),
+    # over the head (the references' way): the bow level above it, the arrow up the screen,
+    # the bow fist on the grip, the draw fist low on the string by the hair
+    "over": dict(grip=vec("OVER_G", "0.6,-1.0,22.5"), limb=(1, 0, 0),
+                 ahead=S.unit((0, -0.35, 1)), brace=2.0, full=5.2, twist=0.0,
+                 stretch=vec("OVER_S", "3.5,2.9"), raised=True),
 }
-HOLD_OF = {"right": "side", "left": "side", "down": "down", "up": "up"}
+HOLD_OF = {"right": "side", "left": "side", "down": "down", "up": UP_HOLD}
 # the bow rides the root: the torso's twist turns the body, never the bow
 BONES.append(("bow", "root", (0, 0, 8), (0, -1, 8)))
 
+D = dict
+# the loose's frames (nock, half, full, loose, follow, rest): the draw (0 brace, 1 full, below
+# 0 the string snapped past brace), the arrow on it, the grip's offset (along the aim, up), the
+# bow's pitch (deg, + tips the aim down) and roll, the limbs' bend, the draw hand flung off the
+# nock (back, up), the body: spine lean (+ forward), the twist's share, the cape's swing and the
+# draw arm's ik seed
+LOOSE_FRAMES = [
+    D(draw=0.0, arrow=True, grip=(-1.4, -1.8), pitch=34, roll=14, bend=0.0,
+      fling=None, lean=8, open=0.8, cape=2, seed=((-70, 0, 34), (-40, 0, 20))),
+    D(draw=0.5, arrow=True, grip=(-0.4, -0.4), pitch=10, roll=5, bend=0.5,
+      fling=None, lean=2, open=0.92, cape=5, seed=((-74, 0, 44), (-90, 0, 30))),
+    D(draw=1.0, arrow=True, grip=(0.0, 0.0), pitch=0, roll=0, bend=1.0,
+      fling=None, lean=-6, open=1.0, cape=8, seed=((-78, 0, 54), (-130, 0, 30))),
+    D(draw=-0.12, arrow=False, grip=(0.9, 0.5), pitch=-6, roll=-4, bend=-0.25,
+      fling=(3.2, 1.6), lean=-2, open=1.05, cape=16, seed=((-70, 0, 40), (-60, 0, 50))),
+    D(draw=0.0, arrow=False, grip=(0.4, -0.5), pitch=14, roll=-8, bend=0.0,
+      fling=(2.6, -0.4), lean=4, open=0.95, cape=11, seed=((-60, 0, 30), (-50, 0, 40))),
+    D(draw=0.0, arrow=False, grip=(-1.2, -2.2), pitch=40, roll=16, bend=0.0,
+      fling=None, lean=7, open=0.8, cape=4, seed=((-50, 0, 24), (-30, 0, 10))),
+]
+FULL = LOOSE_FRAMES[2]
 
-def limb_point(hold, t):
-    # t in -1..1 along the bow (0 the grip): the limbs sweep back to the archer, the tips curl
-    # forward again (a recurve)
-    grip, limb, ahead = hold[:3]
+
+def bow_of(hold, frame):
+    # the frame's bow in rest space: grip, limb axis, aim, nock
+    aim = S.unit(S.cross(hold["ahead"], (0, 0, 1)))
+    limb = turn(hold["limb"], aim, frame["pitch"])
+    ahead = turn(hold["ahead"], aim, frame["pitch"])
+    limb = turn(limb, ahead, frame["roll"])
+    fwd, up = frame["grip"]
+    grip = S.add(hold["grip"], S.mul(ahead, fwd), (0, 0, up))
+    draw = hold["brace"] + frame["draw"] * (hold["full"] - hold["brace"])
+    nock = S.add(grip, S.mul(ahead, -draw))
+    return grip, limb, ahead, nock
+
+
+def limb_point(grip, limb, ahead, bend, t):
+    # t in -1..1 along the bow (0 the grip): the limbs sweep back to the archer, more at a
+    # deeper draw, the tips curl forward again (a recurve)
     a = abs(t)
-    back = DEPTH * a * a - (0.7 * max(0.0, a - 0.8) / 0.2) ** 2 * 0.6
+    depth = DEPTH * (1 + 0.4 * bend)
+    back = depth * a * a - (0.7 * max(0.0, a - 0.8) / 0.2) ** 2 * 0.6
     return S.add(grip, S.mul(limb, HALF * t), S.mul(ahead, -back))
 
 
-def nock_at(hold, draw):
-    grip, _limb, ahead, draws = hold[:4]
-    return S.add(grip, S.mul(ahead, -draws[draw]))
-
-
-def lit(level, t):
-    a = abs(t)
-    if level == 1:
-        return False
-    if level == 3:
-        return a > 0.12
-    if LINE == "grip":
-        return 0.12 < a < 0.6
-    if LINE == "tips":
-        return a > 0.65
-    return False
-
-
-def build(level, name):
-    tag = f"l{level}_{name}"
-    hold = HOLDS[name]
-    grip, limb, ahead, draws = hold[:4]
+def build(level, hold_name, k, frame):
+    tag = f"l{level}_{hold_name}_{k}"
+    grip, limb, ahead, nock = bow_of(HOLDS[hold_name], frame)
+    bend = frame["bend"]
     for i in range(SEGMENTS * 2):
         t0 = -1 + i / SEGMENTS
         t1 = t0 + 1 / SEGMENTS
-        a, b = limb_point(hold, t0), limb_point(hold, t1)
+        a = limb_point(grip, limb, ahead, bend, t0)
+        b = limb_point(grip, limb, ahead, bend, t1)
         mid = (t0 + t1) / 2
         r = 0.62 if abs(mid) < 0.8 else 0.5
-        S.rod(f"bow_limb{i}.{tag}", "bow", a, b, r, LIGHT if lit(level, mid) else IVORY)
-        if LINE == "vein" and level == 2 and 0.15 < abs(mid) < 0.9:
-            # on both broad faces of the limb: the one the view sees carries it (inside the
-            # limb a 0.3 vein showed 0 to 2 px at 1x)
-            for k, side in enumerate((-1, 1)):
+        lit = level == 3 and abs(mid) > 0.12
+        S.rod(f"bow_limb{i}.{tag}", "bow", a, b, r, LIGHT if lit else "ivory")
+        if level == 2 and 0.15 < abs(mid) < 0.9:
+            # on both broad faces of the limb: the one the view sees carries it
+            for j, side in enumerate((-1, 1)):
                 face = S.mul(S.unit(S.cross(limb, ahead)), VEIN_OUT * side)
-                S.rod(f"bow_vein{i}_{k}.{tag}", "bow", S.add(a, face), S.add(b, face), VEIN_R,
+                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), VEIN_R,
                       LIGHT)
     S.rod(f"bow_grip.{tag}", "bow", S.add(grip, S.mul(limb, -1.0)), S.add(grip, limb), 0.8,
           "ivory_grip")
-    string = LIGHT if level == 3 else STRING
-    for draw in draws:
-        nock = nock_at(hold, draw)
-        for end in (-1, 1):
-            S.rod(f"bow_string_{draw}{end + 1}.{tag}", "bow", limb_point(hold, end), nock, 0.28,
-                  string)
+    string = LIGHT if level == 3 else "bow_string"
+    for end in (-1, 1):
+        S.rod(f"bow_string{end + 1}.{tag}", "bow", limb_point(grip, limb, ahead, bend, end),
+              nock, 0.28, string)
+    if frame["arrow"]:
         tip = S.add(grip, S.mul(ahead, ARROW_AHEAD))
-        S.rod(f"arrow_{draw}.{tag}", "bow", nock, tip, 0.3,
+        S.rod(f"arrow.{tag}", "bow", nock, tip, 0.3,
               "arrow_light" if level == 3 else "arrow_shaft")
-        S.rod(f"arrow_head_{draw}.{tag}", "bow", tip, S.add(tip, ahead), 0.55,
+        S.rod(f"arrow_head.{tag}", "bow", tip, S.add(tip, ahead), 0.55,
               "arrow_light" if level > 1 else "arrow_head", "cone")
-        S.rod(f"arrow_fletch_{draw}.{tag}", "bow", nock, S.add(nock, ahead), 0.5,
+        S.rod(f"arrow_fletch.{tag}", "bow", nock, S.add(nock, ahead), 0.5,
               "arrow_light" if level == 3 else "arrow_fletch")
     return tag
 
 
-TAGS = {(level, name): build(level, name) for level in (1, 2, 3) for name in HOLDS}
+HOLD_NAMES = sorted(set(HOLD_OF.values()))
+TAGS = {(level, h, k): build(level, h, k, f) for level in (1, 2, 3) for h in HOLD_NAMES
+        for k, f in enumerate(LOOSE_FRAMES)}
 PARTS = list(P.PARTS) + S.PARTS
-BOW = {t: [n for n, *_ in PARTS if n.startswith(("bow_", "arrow_")) and n.endswith("." + t)]
-       for t in TAGS.values()}
+BOW = {t: [] for t in TAGS.values()}
+for n, *_ in PARTS:
+    if n.startswith(("bow_", "arrow")):
+        BOW[n.split(".", 1)[1]].append(n)
 ALL_BOW = [n for names in BOW.values() for n in names]
-
-D = dict
+LIGHTS = (LIGHT, "arrow_light")
+LIT = {n for n, _b, _s, _z, _a, _r, mat, _h in PARTS if mat in LIGHTS}
+EVERYTHING = [n for n, *_ in PARTS]
 HEAD = P.HEAD
 
-# a frame: the string's draw, the arrow on it, where the draw hand is (the nock, or a px offset
-# off the full nock: flung back on the loose) and the bow arm's euler seed
 LEGS = D(thigh_L=(-14, 0, 0), shin_L=(10, 0, 0), thigh_R=(10, 0, 0), shin_R=(6, 0, 0))
-LOOSE_FRAMES = [
-    ("half", True, None),
-    ("full", True, None),
-    ("brace", False, (0, 2.0, 0.6)),
-    ("brace", False, (0, 3.0, 1.4)),
-    ("brace", False, (0, 1.2, -1.6)),
-]
-SEED = D(upperarm_L=(-80, 0, -18), forearm_L=(-6, 0, 0), upperarm_R=(-78, 0, 54),
-         forearm_R=(-110, 0, 30))
-RAISE = D(upperarm_L=(-165, 0, -14), forearm_L=(-10, 0, 0), upperarm_R=(-165, 0, 14),
-          forearm_R=(-20, 0, 0))
+BOW_ARM = D(upperarm_L=(-80, 0, -18), forearm_L=(-6, 0, 0))
+RAISE = D(upperarm_L=(-165, 0, -14), forearm_L=(-10, 0, 0), upperarm_R=(-150, 0, 24),
+          forearm_R=(-40, 0, 0))
 
 
 def bones(d):
@@ -155,43 +182,37 @@ def hands(facing):
     return ("forearm.R", "forearm.L") if facing == "left" else ("forearm.L", "forearm.R")
 
 
-def body(facing, base):
+def body(facing, base, frame):
     hold = HOLDS[HOLD_OF[facing]]
-    twist = hold[4] * (-1 if facing == "left" else 1)
+    twist = hold["twist"] * frame["open"] * (-1 if facing == "left" else 1)
+    upper, fore = frame["seed"]
+    arms = RAISE if hold.get("raised") else D(BOW_ARM, upperarm_R=upper, forearm_R=fore)
+    if facing == "left":
+        arms = {k.translate(str.maketrans("LR", "RL")): (v[0], -v[1], -v[2])
+                for k, v in arms.items()}
     p = dict(base)
-    p.update(bones(RAISE if facing == "up" else SEED))
-    p["spine"] = (base.get("spine", (0, 0, 0))[0], twist, 0)
-    p["cape"] = (6, 0, 0)
+    p.update(bones(arms))
+    lean = base.get("spine", (0, 0, 0))[0] + frame["lean"]
+    p["spine"] = (lean, twist, 0)
+    p["cape"] = (frame["cape"], 0, 0)
+    # every facing keys the stretch (1 where none): a scale key holds until the next one
+    bow_side, draw_side = ("R", "L") if facing == "left" else ("L", "R")
+    for side, stretch in zip((bow_side, draw_side), hold["stretch"]):
+        for bone in (f"upperarm.{side}", f"forearm.{side}"):
+            p[bone] = ("stretch", stretch, *p[bone])
     return p
 
 
 def reach(facing, frame, rise):
     hold = HOLDS[HOLD_OF[facing]]
-    draw, _arrow, flung = frame
-    grip = hold[0]
-    nock = nock_at(hold, "full") if flung else nock_at(hold, draw)
-    if flung:
-        nock = S.add(nock, S.mul(S.unit(S.mul(hold[2], -1)), flung[1]), (0, 0, flung[2]))
+    grip, _limb, ahead, nock = bow_of(hold, frame)
+    if frame["fling"]:
+        back, up = frame["fling"]
+        nock = S.add(bow_of(hold, FULL)[3], S.mul(ahead, -back), (0, 0, up))
     lift = (0, 0, rise)
     bow_hand, draw_hand = hands(facing)
     side = mirrored if facing == "left" else (lambda v: v)
     return {bow_hand: side(S.add(grip, lift)), draw_hand: side(S.add(nock, lift))}
-
-
-ARM = 3.77
-
-
-def stretches(facing, targets, rise):
-    # facing up the fists rise to the bow over the head: arms longer along themselves only
-    out = {}
-    for hand, point in targets.items():
-        side = hand.split(".")[1]
-        shoulder = ((3.9 if side == "L" else -3.9), 0, 8.6 + rise)
-        far = sum((a - b) ** 2 for a, b in zip(point, shoulder)) ** 0.5
-        s = max(1.0, far / ARM * 1.04) if facing == "up" else 1.0
-        out[f"upperarm.{side}"] = ("stretch", s)
-        out[f"forearm.{side}"] = ("stretch", s)
-    return out
 
 
 def bob(p):
@@ -205,40 +226,42 @@ BASE = 64000
 STEP = 4
 ACTIONS, REACH, SHOTS = {}, {}, []
 FACINGS = ("down", "up", "right", "left")
+LOOSE = len(LOOSE_FRAMES)
 
 
-def hidden(tag, frame):
-    draw, arrow, _flung = frame
-    drop = [n for n in ALL_BOW if not n.endswith("." + tag)]
-    drop += [n for n in BOW[tag] if n.startswith("bow_string_") and draw not in n]
-    drop += [n for n in BOW[tag] if n.startswith("arrow_") and (not arrow or f"_{draw}." not in n)]
-    return HEAD + drop
+def hidden(tag):
+    return HEAD + [n for n in ALL_BOW if not n.endswith("." + tag)]
 
 
-# one action per facing (the twist and the reach differ): the loose strip, then the drawn walk
-# (frame 0 stands at full draw, 1 to 6 stride on the walk's legs)
+def glow(tag):
+    # the light parts alone: the mask the warm halo grows from
+    return sorted(set(hidden(tag)) | (set(EVERYTHING) - LIT))
+
+
+# one action per facing: the loose strip, then the drawn walk (frame 0 stands at full draw,
+# 1 to 6 stride on the walk's legs)
 for fi, facing in enumerate(FACINGS):
     start = BASE + 200 * fi
-    frames = LOOSE_FRAMES + [("full", True, None)] * 7
-    bases = [STAND] * 6 + WALKS
+    frames = LOOSE_FRAMES + [FULL] * 7
+    bases = [STAND] * (LOOSE + 1) + WALKS
     keys = []
     for k, (frame, base) in enumerate(zip(frames, bases)):
         tick = start + STEP * k
         pose = P.pose()
         pose.update(base)
-        pose = body(facing, pose)
+        pose = body(facing, pose, frame)
         for b, *_ in BONES:
             pose.setdefault(b, (0, 0, 0))
-        targets = reach(facing, frame, bob(base))
-        pose.update(stretches(facing, targets, bob(base)))
+        REACH.setdefault(tick, {}).update(reach(facing, frame, bob(base)))
         keys.append((tick, pose))
-        REACH.setdefault(tick, {}).update(targets)
     ACTIONS[f"bow_{facing}"] = keys
     ticks = [t for t, _ in keys]
-    for (level, name), tag in TAGS.items():
-        if name != HOLD_OF[facing]:
-            continue
-        per = [hidden(tag, f) for f in frames]
-        SHOTS.append((f"bow_l{level}_{facing}", f"bow_{facing}", facing, ticks[:5], per[:5]))
-        SHOTS.append((f"bow_walk_l{level}_{facing}", f"bow_{facing}", facing, ticks[5:],
-                      per[5:]))
+    hold = HOLD_OF[facing]
+    for level in (1, 2, 3):
+        tags = [TAGS[(level, hold, LOOSE_FRAMES.index(f))] for f in frames]
+        for shot, sl in (("bow", slice(0, LOOSE)), ("bow_walk", slice(LOOSE, None))):
+            SHOTS.append((f"{shot}_l{level}_{facing}", f"bow_{facing}", facing, ticks[sl],
+                          [hidden(t) for t in tags[sl]]))
+            if level > 1:
+                SHOTS.append((f"glow_{shot}_l{level}_{facing}", f"bow_{facing}", facing,
+                              ticks[sl], [glow(t) for t in tags[sl]]))

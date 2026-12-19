@@ -448,26 +448,9 @@ pub const table = [_]Material{
     .{ .name = "ivory", .ramp = tones(&.{ .rust, .sand, .snow }), .base = 0.5 },
     .{ .name = "ivory_grip", .ramp = tones(&.{ .wine, .rust, .sand }), .base = 0.5 },
     .{
-        .name = "light_cold",
-        .ramp = tones(&.{ .sky, .snow, .snow }),
-        .base = 0.8,
-        .detail = true,
-        .free = true,
-    },
-    .{
         .name = "light_warm",
         .ramp = tones(&.{ .sand, .snow, .snow }),
         .base = 0.8,
-        .detail = true,
-        .free = true,
-    },
-    // shortcut: round 2's glow split tries (ivory rose or pale, the light hot), until the pick
-    .{ .name = "ivory_rose", .ramp = tones(&.{ .pink, .peach, .snow }), .base = 0.5 },
-    .{ .name = "ivory_pale", .ramp = tones(&.{ .sky, .snow, .snow }), .base = 0.5 },
-    .{
-        .name = "light_hot",
-        .ramp = tones(&.{ .orange, .sand, .snow }),
-        .base = 0.6,
         .detail = true,
         .free = true,
     },
