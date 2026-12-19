@@ -117,7 +117,8 @@ fn dummy_field(below: f32, across: f32) Game {
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    test_util.feet_at(&game, overworld.baked.dummy + @Vector(2, f32){ across, below });
+    const dummy: @Vector(2, f32) = @floatFromInt(@as(engine_fixed.Vec, overworld.baked.dummy));
+    test_util.feet_at(&game, dummy + @Vector(2, f32){ across, below });
     game.player.weapon = .kittygun;
     game.player.dir = .up;
     return game;
@@ -298,7 +299,7 @@ test "kittygun: a round leaves the cat's mouth, from the back it rises from behi
         const speed = EntityShots.specs.get(.bullet).speeds[0];
         const flown = @as(i32, game.shots.age[0]) * speed;
         const from = game.shots.pos[0] - engine_fixed.scale(game.shots.dir[0], flown);
-        const mouth = engine_fixed.from_floats(Kittygun.mouth(&game.player, 0));
+        const mouth = Kittygun.mouth(&game.player, 0);
         if (facing == .right) try t.expectEqual(mouth, from) else try t.expect(from[1] > mouth[1]);
     }
 }

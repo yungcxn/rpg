@@ -51,7 +51,7 @@ fn ground_of(surface: world_ground.Surface, wet: bool, shallow: bool) audio_kit.
 pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
-    const tile = overworld.tile_index(engine_fixed.to_float(scene.player.feet_middle()));
+    const tile = overworld.tile_index(engine_fixed.px(scene.player.feet_middle()));
     const wet = scene.vitals.wetness > player_health.wet_ground;
     const ground = ground_of(
         overworld.baked.surface[tile],

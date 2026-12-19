@@ -38,10 +38,10 @@ pub fn step(scene: Scene) void {
 }
 
 pub fn object_in_reach(scene: Scene) ?usize {
-    const ahead = world_interact.feet_and_reach(scene.player)[1];
+    const ahead = world_interact.reach_px(scene.player);
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
         if (scene.progress.gone.isSet(i) or !kind.liftable()) continue;
-        if (world_interact.in_tile(ahead, spot)) return i;
+        if (world_interact.on_tile(ahead, spot)) return i;
     }
     return null;
 }
@@ -97,7 +97,7 @@ fn step_shot(scene: Scene) void {
         scene.carrying.shot = null;
         return;
     };
-    if (shot.z > 0 and !scene.solid[overworld.tile_index(at)]) return;
+    if (shot.z > 0 and !scene.solid[overworld.tile_index(engine_fixed.px(shot.pos))]) return;
     const kind = overworld.baked.obj_kind[shot.obj];
     scene.parts.burst(.shard, at, 1, 6, 1, 1.2);
     scene.parts.burst(.dust, at, 1, 3, 0.4, 0.2);
@@ -119,14 +119,14 @@ pub fn cut_bush(scene: Scene, i: usize) void {
     remove_object(scene, i);
     fx_particle.bush_bits(scene.parts, spot);
     scene.hit_cue(.rustle, scene.kit().hit.get(.bush), 0);
-    if (i % apple_every_bush == 0) spawn_drop(scene, engine_fixed.from_floats(spot), .apple);
+    if (i % apple_every_bush == 0) spawn_drop(scene, engine_fixed.from_px(spot), .apple);
 }
 
 pub fn cut_bush_ahead(scene: Scene) void {
-    const ahead = world_interact.feet_and_reach(scene.player)[1];
+    const ahead = world_interact.reach_px(scene.player);
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |spot, kind, i| {
         const passed = kind != .bush or scene.progress.gone.isSet(i) or
-            !world_interact.in_tile(ahead, spot);
+            !world_interact.on_tile(ahead, spot);
         if (passed) continue;
         cut_bush(scene, i);
     }

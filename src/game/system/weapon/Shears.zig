@@ -7,6 +7,7 @@ const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
+const fight_class = @import("../../fight/class.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
@@ -14,10 +15,17 @@ const Lane = @import("Lane.zig");
 
 const Shears = @This();
 
-// the run through under way: a plain dash's px a tick, or the mob or dummy it runs past
-dash_px: f32 = 0,
+comptime {
+    const active = fight_class.spec(.shears, .charged).active;
+    if (fight_weapon_shears.run_speed * active < fight_weapon_shears.run_most) {
+        @compileError("the run through cannot reach its most in its active ticks");
+    }
+}
+
+// the run through under way: the mob or dummy it runs past (none: a plain dash), the
+// subpixels it may still carry the player
 past: ?fight_hit.Target = null,
-carry_left: f32 = 0,
+carry_left: i32 = 0,
 
 /// the blade drawn after the off hand and the run through moved the player (lead)
 pub fn blade(self: *Shears, context: Context, box: ?[4]i32) ?[4]i32 {
@@ -41,35 +49,32 @@ fn lead(self: *Shears, scene: Scene) void {
         scene.cue(.shears_snip_off, strike, 0);
     }
     if (player.move != .charged) return;
-    if (player.mode_ticks == spec.windup) self.* = plan(scene, spec.active);
+    if (player.mode_ticks == spec.windup) self.* = plan(scene);
     if (spec.out(player.mode_ticks)) {
-        const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
         const stride = if (self.past) |target|
-            self.to_past(scene, target) / ticks_left
+            @min(self.to_past(scene, target), fight_weapon_shears.run_speed)
         else
-            self.dash_px;
-        const ahead = player.dir.ahead();
+            fight_weapon_shears.dash_speed;
         self.carry_left -= stride;
-        Lane.carry(scene, self.past, .{ ahead[0] * stride, ahead[1] * stride });
+        Lane.carry(scene, self.past, player.dir.way() * @as(engine_fixed.Vec, @splat(stride)));
     }
     if (player.mode_ticks != spec.windup + spec.active) return;
     const past = self.past orelse return;
     if (Lane.of(player).passed(Lane.body_of(scene, past))) player.dir = player.dir.opposite();
 }
 
-// px still to run to end `run_past` beyond the far edge of what the run aims past where it
-// stands now, never back and never past the run's most
-fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) f32 {
+// subpixels still to run to end `run_past` px beyond the far edge of what the run aims past
+// where it stands now, never back and never past the run's most
+fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) i32 {
     const far = Lane.of(scene.player).to_far(Lane.body_of(scene, past));
-    const beyond: f32 = @floatFromInt(far + fight_weapon_shears.run_past);
+    const beyond = (far + fight_weapon_shears.run_past) * engine_fixed.one;
     return std.math.clamp(beyond, 0, self.carry_left);
 }
 
 // the nearest body in the run's reach (the run then aims past it); none, a plain dash
-fn plan(scene: Scene, ticks: u16) Shears {
+fn plan(scene: Scene) Shears {
     const past = Lane.of(scene.player).nearest(scene, fight_weapon_shears.run_reach);
-    const plain = fight_weapon_shears.run_px / @as(f32, @floatFromInt(ticks));
-    return .{ .dash_px = plain, .past = past, .carry_left = fight_weapon_shears.run_most };
+    return .{ .past = past, .carry_left = fight_weapon_shears.run_most };
 }
 
 /// `mob` null: the dummy; a snip's second cut a bit weaker, one in the back (before the blow

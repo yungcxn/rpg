@@ -308,7 +308,7 @@ pub fn talk_tick(
 }
 
 fn tile_under_feet(self: *const Game) usize {
-    return overworld.tile_index(engine_fixed.to_float(self.player.feet_middle()));
+    return overworld.tile_index(engine_fixed.px(self.player.feet_middle()));
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
@@ -574,7 +574,7 @@ fn step_weapons(self: *Game) void {
     }
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
-        const paws = below_feet(&self.player);
+        const paws: @Vector(2, f32) = @floatFromInt(below_feet(&self.player));
         system_fx_particle.kick_up_ground(
             &self.parts,
             self.vitals.wetness,
@@ -707,10 +707,9 @@ pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
 }
 
 // the px a row past the one just under the feet box, at its middle
-fn below_feet(player: *const Player) @Vector(2, f32) {
+fn below_feet(player: *const Player) engine_fixed.Vec {
     const feet = player.feet();
-    const below = engine_fixed.Vec{ feet[0] + @divFloor(feet[2], 2), feet[1] + feet[3] + 1 };
-    return @floatFromInt(below);
+    return .{ feet[0] + @divFloor(feet[2], 2), feet[1] + feet[3] + 1 };
 }
 
 fn ledge_hop(self: *Game) void {

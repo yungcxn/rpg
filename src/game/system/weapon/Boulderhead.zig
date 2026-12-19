@@ -116,9 +116,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]i32) void {
     const spec = player.spec();
     if (fight_weapon_boulderhead.pendulum(player.move) and spec.out(player.mode_ticks)) {
         const side = swing_side(player.dir, spec.motion);
-        const drag = engine_fixed.float_of(fight_weapon_boulderhead.drag);
-        const each = engine_fixed.from_float(drag / @as(f32, @floatFromInt(spec.active)));
-        player.move_by(engine_fixed.scale(side, each), scene.solid);
+        player.move_by(engine_fixed.scale(side, fight_weapon_boulderhead.drag), scene.solid);
     }
 
     const blow_box = box orelse return;

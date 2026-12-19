@@ -18,6 +18,18 @@ pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
     return .{ mid, .{ mid[0] + dir[0] * talk_reach_px, mid[1] + dir[1] * talk_reach_px } };
 }
 
+/// the whole px a hand reaches ahead of the feet
+pub fn reach_px(player: *const Player) engine_fixed.Vec {
+    const reach = player.dir.way() * @as(engine_fixed.Vec, @splat(talk_reach_px));
+    return engine_fixed.px(player.feet_middle() + engine_fixed.from_px(reach));
+}
+
+/// the whole px `at` inside the tile whose corner is the whole px `corner`
+pub fn on_tile(at: engine_fixed.Vec, corner: [2]i32) bool {
+    const tile = engine_shader_layout.tile_px;
+    return engine_fixed.overlaps(.{ corner[0], corner[1], tile, tile }, .{ at[0], at[1], 1, 1 });
+}
+
 pub fn in_tile(point: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
     return point[0] >= top_left[0] and point[0] < top_left[0] + engine_shader_layout.tile_px and
         point[1] >= top_left[1] and point[1] < top_left[1] + engine_shader_layout.tile_px;
@@ -51,7 +63,7 @@ pub fn pickup_in_reach(player: *const Player, progress: *const EntityProgress) ?
 }
 
 pub fn interactable_in_reach(player: *const Player) ?usize {
-    const ahead = engine_fixed.px(engine_fixed.from_floats(feet_and_reach(player)[1]));
+    const ahead = reach_px(player);
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |spot, kind, i| {
         const foot = entity_interactable.foot(kind, spot);
         if (engine_fixed.overlaps(foot, .{ ahead[0], ahead[1], 1, 1 })) return i;

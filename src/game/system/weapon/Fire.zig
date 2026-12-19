@@ -91,11 +91,19 @@ pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(
     return out;
 }
 
-fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
-    const x = (feet[0] - mid[0]) / circle_px;
-    const y = (feet[1] - mid[1]) / circle_px_y;
-    const distance = @sqrt(x * x + y * y);
-    return distance > 1 - circle_band and distance < 1 + circle_band;
+// the ring's band about `mid`, in subpixels squared and scaled by both radii squared
+const ring_wide: i64 = circle_px * engine_fixed.one;
+const ring_high: i64 = circle_px_y * engine_fixed.one;
+const ring_both: f64 = @floatFromInt(ring_wide * ring_wide * ring_high * ring_high);
+const ring_inner: i64 = @intFromFloat((1 - circle_band) * (1 - circle_band) * ring_both);
+const ring_outer: i64 = @intFromFloat((1 + circle_band) * (1 + circle_band) * ring_both);
+
+fn in_ring(mid: engine_fixed.Vec, feet: engine_fixed.Vec) bool {
+    const off: @Vector(2, i64) = feet - mid;
+    // outside the ring's box: far off the squares below would overflow
+    if (@abs(off[0]) > 2 * ring_wide or @abs(off[1]) > 2 * ring_high) return false;
+    const out = off[0] * off[0] * ring_high * ring_high + off[1] * off[1] * ring_wide * ring_wide;
+    return out > ring_inner and out < ring_outer;
 }
 
 /// the lit circle goes out when the scroll leaves the hand or the mana runs dry
@@ -122,16 +130,16 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     const spec = fight_class.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or scene.tick < circle.next_catch[i]) continue;
-        if (!in_ring(mid, engine_fixed.to_float(scene.mobs.feet(i)))) continue;
+        if (!in_ring(mid_at, scene.mobs.feet(i))) continue;
         circle.next_catch[i] = scene.tick + circle_again;
         _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid_at, .clank);
         fight_burn.ignite(scene, i, 1);
     }
-    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
-    if (scene.tick < circle.dummy_next_catch or !in_ring(mid, dummy)) return;
+    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    if (scene.tick < circle.dummy_next_catch or !in_ring(mid_at, dummy)) return;
     circle.dummy_next_catch = scene.tick + circle_again;
-    fight_hit.hit_dummy(scene, if (dummy[0] < mid[0]) -1 else 1, spec.damage, .graze);
-    scene.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
+    fight_hit.hit_dummy(scene, if (dummy[0] < mid_at[0]) -1 else 1, spec.damage, .graze);
+    scene.parts.burst(.flame, engine_fixed.to_float(dummy), 3, 5, 0.8, 1.0);
 }
 
 fn bounces(scene: Scene) void {

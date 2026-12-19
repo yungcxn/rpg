@@ -183,7 +183,7 @@ pub fn kick_up_ground(
     spread: f32,
     count: usize,
 ) void {
-    const tile = overworld.tile_index(at);
+    const tile = overworld.tile_index(engine_fixed.px(engine_fixed.from_floats(at)));
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
     const heel = @Vector(2, f32){ at[0] + @cos(dir) * lead, at[1] + @sin(dir) * lead / 2 };
@@ -215,7 +215,7 @@ pub fn dust_wave(
     motes: usize,
     speed: f32,
 ) void {
-    const tile = overworld.tile_index(at);
+    const tile = overworld.tile_index(engine_fixed.px(engine_fixed.from_floats(at)));
     if (overworld.baked.shallow[tile] or wetness > player_health.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
@@ -232,7 +232,7 @@ pub fn behind_roll(player: *const Player) f32 {
 
 pub fn graze(scene: Scene, box: [4]i32) void {
     const at = engine_fixed.to_float(engine_fixed.middle(box));
-    const tile = overworld.tile_index(at);
+    const tile = overworld.tile_index(engine_fixed.px(engine_fixed.middle(box)));
     if (scene.solid[tile] or overworld.baked.shallow[tile]) return;
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
@@ -244,8 +244,8 @@ pub fn graze(scene: Scene, box: [4]i32) void {
     scene.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
-pub fn bush_bits(parts: *fx_particle.Pool, spot: @Vector(2, f32)) void {
-    const corner = engine_fixed.from_floats(spot);
+pub fn bush_bits(parts: *fx_particle.Pool, spot: engine_fixed.Vec) void {
+    const corner = engine_fixed.from_px(spot);
     const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
     const at = corner + engine_fixed.from_px(.{ half_tile, 9 });
     burst_off(parts, .leaf, at, foot, 6, 1);

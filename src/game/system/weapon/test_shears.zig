@@ -124,10 +124,11 @@ test "shears: with no mob in reach the run through is a plain dash, no turn" {
     var game = Game.init_plain();
     shears_at(&game, 30, .{ -1, 0 });
     game.mobs.n = 0;
-    const start_x = engine_fixed.to_float(game.player.pos)[0];
+    const start_x = game.player.pos[0];
     charged_run(&game);
-    const ran = engine_fixed.to_float(game.player.pos)[0];
-    try t.expectApproxEqAbs(start_x + fight_weapon_shears.run_px, ran, 1);
+    const ran = game.player.pos[0] - start_x;
+    const active = fight_class.spec(.shears, .charged).active;
+    try t.expectEqual(fight_weapon_shears.dash_speed * active, ran);
     try t.expectEqual(.right, game.player.dir);
 }
 

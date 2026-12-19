@@ -117,6 +117,13 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     try t.expect(!game.runs.fire.on);
 }
 
+test "fire: the lit ring spares a mob far across the map, its squares in range" {
+    var game = scroll_at(4000, .grazer);
+    game.step(test_util.press(.heavy));
+    for (0..90) |_| game.step(.empty);
+    try t.expect(game.runs.fire.on and game.mobs.hp[0] == 1000);
+}
+
 test "fire: the ring catches the dummy standing in it, then not again for a while" {
     var game = Game.init_plain();
     game.mobs.n = 0;

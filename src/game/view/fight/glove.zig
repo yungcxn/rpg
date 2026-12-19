@@ -7,6 +7,7 @@ const palette = @import("palette");
 const EngineSorted = @import("engine:Sorted.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_cull = @import("engine:cull.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 const engine_sheet_cell = @import("engine:sheet/cell.zig");
 const art_glove = @import("../../art/glove.zig");
@@ -335,7 +336,7 @@ fn add_print(sorted: *EngineSorted, print: SystemWeaponGlove.Print) void {
         1 => art_glove.prints.one,
         2, 3 => art_glove.prints.two,
     };
-    const at = [2]f32{ print.at[0], print.at[1] + 1 };
+    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(print.at) + engine_fixed.Vec{ 0, 1 });
     const sprite = engine_sheet_cell.flat(centred(look, 0, at, false));
     const faded = print.age >= print_faded_ticks;
     const green = @backingInt(palette.Color.green);

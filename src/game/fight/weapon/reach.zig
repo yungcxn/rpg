@@ -24,9 +24,9 @@ pub const rake_reach = [3]i32{ 34, 48, 48 };
 pub const rake_rounds = 4;
 pub const rake_round = 24;
 const rake_windup = 8;
-pub const heap_px = 24.0;
-pub const heap_across = 10.0;
-pub const heap_behind = 8.0;
+pub const heap_px = 24;
+pub const heap_across = 10;
+pub const heap_behind = 8;
 // stamina each stride of the held run
 const ram_stamina = 1;
 

@@ -86,7 +86,8 @@ fn landing(scene: Scene) @Vector(2, f32) {
     var d: f32 = interact.talk_reach_px + toss_step;
     while (d <= toss_px) : (d += toss_step) {
         const next = @Vector(2, f32){ from[0] + dir[0] * d, from[1] + dir[1] * d };
-        if (scene.solid[overworld.tile_index(next)]) break;
+        const tile = overworld.tile_index(engine_fixed.px(engine_fixed.from_floats(next)));
+        if (scene.solid[tile]) break;
         at = next;
     }
     return at;

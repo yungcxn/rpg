@@ -177,8 +177,7 @@ test "houses: the door is used from the tile below, no prop inside, blocks under
             try t.expect(!world.is_solid(door[0], door[1] + 1));
             var used = false;
             for (world.interactable_pos, world.interactable_kind) |pos, kind| {
-                const at_door = pos[0] == engine_tile_grid.tile_pos(door[0]) and
-                    pos[1] == engine_tile_grid.tile_pos(door[1]);
+                const at_door = std.meta.eql(pos, engine_tile_grid.corner_of(door));
                 used = used or (kind == .door and at_door);
             }
             try t.expect(used);

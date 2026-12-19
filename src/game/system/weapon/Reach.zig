@@ -34,23 +34,34 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]i32) ?[4]i32 {
     const passed = player.mode_ticks - spec.windup;
     if (passed == 0) self.caught = .empty;
     const level = scene.skilltree.blade_gain(.reach);
-    const radius: f32 = @floatFromInt(fight_weapon_reach.rake_reach[level]);
-    const mid = engine_fixed.to_float(player.feet_middle());
+    const radius = fight_weapon_reach.rake_reach[level] * engine_fixed.one;
+    const mid = player.feet_middle();
     var low = mid;
     var high = mid;
-    const start = player.dir.angle();
-    const turns = [_]f32{
-        rake_angle(start, spec.active, passed),
-        rake_angle(start, spec.active, passed + 1),
-    };
-    for (turns) |angle| {
-        const tip = @Vector(2, f32){ mid[0] + @cos(angle) * radius, mid[1] + @sin(angle) * radius };
+    for ([_]u32{ passed, passed + 1 }) |tick| {
+        const tip = mid + engine_fixed.scale(rake_way(player.dir.way(), tick), radius);
         low = @min(low, tip);
         high = @max(high, tip);
     }
-    const corner: engine_fixed.Vec = @intFromFloat(@floor(low));
-    const far: engine_fixed.Vec = @intFromFloat(@ceil(high));
+    const corner = engine_fixed.px(low);
+    const far = engine_fixed.px(high + @as(engine_fixed.Vec, @splat(engine_fixed.one - 1)));
     return .{ corner[0], corner[1], far[0] - corner[0], far[1] - corner[1] };
+}
+
+// the rake's turn from the facing at each tick of a round
+const rake_turns = turns: {
+    var turns: [fight_weapon_reach.rake_round]engine_fixed.Vec = undefined;
+    for (&turns, 0..) |*turn, tick| {
+        const share = @as(f32, @floatFromInt(tick)) / fight_weapon_reach.rake_round;
+        turn.* = engine_fixed.turn_of(std.math.tau * share);
+    }
+    break :turns turns;
+};
+
+// the way the rake points `passed` ticks into its rounds, `one` long: from the facing `way` (whole
+// px) round the feet
+fn rake_way(way: engine_fixed.Vec, passed: u32) engine_fixed.Vec {
+    return engine_fixed.rotate(engine_fixed.from_px(way), rake_turns[passed % rake_turns.len]);
 }
 
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
@@ -238,12 +249,12 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
         scene.sounds.put(.reach_rake, EngineAudioMixer.full, 0, round * round_pitch);
     }
     const angle = rake_angle(scene.player.dir.angle(), active, passed);
-    const out = @Vector(2, f32){ @cos(angle), @sin(angle) };
-    const feet = engine_fixed.to_float(scene.player.feet_middle());
+    const out = rake_way(scene.player.dir.way(), passed);
+    const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
     const level = scene.skilltree.blade_gain(.reach);
-    const wide: f32 = @floatFromInt(fight_weapon_reach.rake_reach[level]);
-    const tip = @Vector(2, f32){ feet[0] + out[0] * wide, feet[1] + out[1] * wide };
+    const wide = fight_weapon_reach.rake_reach[level] * engine_fixed.one;
+    const tip = engine_fixed.to_float(feet + engine_fixed.scale(out, wide));
     fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
@@ -256,15 +267,13 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     var place: u8 = 0;
     while (left.next()) |i| {
         if (!mobs.alive(i)) continue;
-        const across = (@as(f32, @floatFromInt(place % 3)) - 1) * fight_weapon_reach.heap_across;
-        const row: f32 = @floatFromInt(place / 3);
+        const across = (@as(i32, place % 3) - 1) * fight_weapon_reach.heap_across;
+        const row: i32 = place / 3;
         const deep = fight_weapon_reach.heap_px + row * fight_weapon_reach.heap_behind;
         place += 1;
-        const to = @Vector(2, f32){
-            feet[0] + out[0] * deep - out[1] * across,
-            feet[1] + out[1] * deep + out[0] * across,
-        };
-        const to_at = engine_fixed.from_floats(to);
+        const beside = engine_fixed.Vec{ -out[1], out[0] };
+        const to_at = feet + engine_fixed.scale(out, deep * engine_fixed.one) +
+            engine_fixed.scale(beside, across * engine_fixed.one);
         mobs.reel_to(i, to_at, drag_step, drag_steps, heap_stagger, scene.solid);
     }
     if (passed < active) return;

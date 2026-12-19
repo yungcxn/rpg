@@ -20,7 +20,7 @@ pub fn ground(scene: Scene, body: Prey) engine_fixed.Vec {
 pub fn middle(scene: Scene, body: Prey) engine_fixed.Vec {
     return switch (body) {
         .mob => |i| scene.mobs.middle(i),
-        .dummy => engine_fixed.from_floats(overworld.baked.dummy + EntityDummy.hit_at),
+        .dummy => EntityDummy.hit_point(overworld.baked.dummy),
     };
 }
 

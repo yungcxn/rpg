@@ -89,20 +89,20 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     var game = quiet_game();
     game.player.dir = .down;
     const feet = engine_fixed.to_float(game.player.feet_middle());
+    const feet_px = engine_fixed.px(game.player.feet_middle());
     try holding(&game, .ragebait, 2);
     for (0..use.toss_px + 1) |down| {
-        const spot = @Vector(2, f32){ feet[0], feet[1] + @as(f32, @floatFromInt(down)) };
-        game.solid[overworld.tile_index(spot)] = false;
+        game.solid[overworld.tile_index(feet_px + engine_fixed.Vec{ 0, @intCast(down) })] = false;
     }
     press_interact(&game);
     try t.expectEqual(@as(f32, use.toss_px), engine_vecmath.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
-    const wall = @Vector(2, f32){ feet[0], feet[1] + use.toss_px };
-    game.solid[overworld.tile_index(wall)] = true;
+    game.solid[overworld.tile_index(feet_px + engine_fixed.Vec{ 0, use.toss_px })] = true;
     press_interact(&game);
     const tossed = engine_vecmath.distance(game.uses.bait.at, feet);
     try t.expect(tossed >= interact.talk_reach_px and tossed < use.toss_px);
-    try t.expect(!game.solid[overworld.tile_index(game.uses.bait.at)]);
+    const bait_px = engine_fixed.px(engine_fixed.from_floats(game.uses.bait.at));
+    try t.expect(!game.solid[overworld.tile_index(bait_px)]);
 }
 
 test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning out" {

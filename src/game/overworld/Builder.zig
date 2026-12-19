@@ -47,13 +47,13 @@ dummy_at: [2]i32 = .{ 0, 0 },
 mob_at: [max_mobs][2]i32 = undefined,
 mob_kind: [max_mobs]entity_mob.Kind = undefined,
 n_mobs: usize = 0,
-obj_pos: [max_objects][2]f32 = undefined,
+obj_pos: [max_objects][2]i32 = undefined,
 obj_kind: [max_objects]entity_object.Object = undefined,
 n_objs: usize = 0,
 ledge: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 shallow: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 wood: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
-interactable_pos: [max_interactables][2]f32 = undefined,
+interactable_pos: [max_interactables][2]i32 = undefined,
 interactable_kind: [max_interactables]entity_interactable.Interactable = undefined,
 interactable_arg: [max_interactables]u8 = undefined,
 n_interactables: usize = 0,
@@ -194,8 +194,7 @@ pub fn heart_piece(self: *Builder, x: i32, y: i32) void {
 
 pub fn interactable(self: *Builder, x: i32, y: i32, placed: entity_interactable.Placed) void {
     if (self.n_interactables == max_interactables) fail("too many entities_interactables", .{});
-    const pos: [2]f32 = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
-    self.interactable_pos[self.n_interactables] = pos;
+    self.interactable_pos[self.n_interactables] = engine_tile_grid.corner_of(.{ x, y });
     self.interactable_kind[self.n_interactables] = placed;
     self.interactable_arg[self.n_interactables] = placed.arg();
     self.n_interactables += 1;
@@ -305,7 +304,7 @@ pub fn dummy(self: *Builder, x: i32, y: i32) void {
 pub fn object(self: *Builder, x: i32, y: i32, kind: entity_object.Object) void {
     if (self.n_objs == max_objects) fail("too many entities_objects", .{});
     self.require_free(x, y);
-    self.obj_pos[self.n_objs] = .{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
+    self.obj_pos[self.n_objs] = engine_tile_grid.corner_of(.{ x, y });
     self.obj_kind[self.n_objs] = kind;
     self.n_objs += 1;
 }
@@ -406,10 +405,10 @@ pub fn occupied(self: *const Builder, x: i32, y: i32) bool {
     for (self.heart_piece_tile[0..self.n_heart_pieces]) |tile| {
         if (std.meta.eql(tile, here)) return true;
     }
-    const at = [2]f32{ engine_tile_grid.tile_pos(x), engine_tile_grid.tile_pos(y) };
+    const at = engine_tile_grid.corner_of(.{ x, y });
     const count = self.n_interactables;
     for (self.interactable_pos[0..count], self.interactable_kind[0..count]) |pos, kind| {
-        const below: f32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
+        const below: i32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
         const on_row = pos[1] + below == at[1] or pos[1] == at[1];
         if (pos[0] == at[0] and on_row) return true;
     }

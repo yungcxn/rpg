@@ -5,6 +5,7 @@ const world_grid = @import("world/grid.zig");
 const overworld_baked = @import("overworld/baked.zig");
 const blob = @import("blob");
 const engine_shader_layout = @import("engine:shader/layout.zig");
+const engine_tile_grid = @import("engine:tile/grid.zig");
 
 /// the camera over the map: centered on the target, clamped to the map, centered when wider
 pub fn camera(target: [2]f32, view: [2]f32) [2]f32 {
@@ -43,11 +44,9 @@ test {
     _ = @import("overworld/test_overworld.zig");
 }
 
-/// clamped onto the map
-pub fn tile_index(pos: [2]f32) usize {
-    const tx: usize = @intFromFloat(@max(pos[0], 0) / engine_shader_layout.tile_px);
-    const ty: usize = @intFromFloat(@max(pos[1], 0) / engine_shader_layout.tile_px);
-    const row: usize = @min(ty, world_grid.h - 1);
-    const col: usize = @min(tx, world_grid.w - 1);
-    return row * world_grid.w + col;
+/// the tile a whole px lies in, clamped onto the map
+pub fn tile_index(at: [2]i32) usize {
+    const col = std.math.clamp(engine_tile_grid.tile_of(at[0]), 0, world_grid.w - 1);
+    const row = std.math.clamp(engine_tile_grid.tile_of(at[1]), 0, world_grid.h - 1);
+    return @intCast(row * world_grid.w + col);
 }

@@ -138,9 +138,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]i32) void {
         const damage = bite(runs, hooks, weapon, honed, null, from).damage;
         fight_hit.hit_dummy(scene, side, damage, fight_combat.weight(scene.player.move));
         const dummy = overworld.baked.dummy;
-        const at = engine_fixed.from_floats(dummy + EntityDummy.hit_at);
-        const foot = engine_fixed.from_float(dummy[1] + EntityDummy.foot_dy);
-        fx_particle.blade_hit(scene, at, foot, from);
+        fx_particle.blade_hit(scene, EntityDummy.hit_point(dummy), EntityDummy.ground(dummy), from);
         scene.player.landed = true;
     }
     var met = scene.mobs.meet(box, .body, &scene.swing.mobs);
@@ -194,7 +192,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]i32) void {
         if (overworld.baked.obj_kind[i] == .rock) {
             if (scene.swing.rang) continue;
             scene.swing.rang = true;
-            const corner = engine_fixed.from_floats(spot);
+            const corner = engine_fixed.from_px(spot);
             const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
             const middle = corner + engine_fixed.from_px(@splat(half_tile));
             fx_particle.blade_hit(scene, middle, foot, scene.player.feet_middle());

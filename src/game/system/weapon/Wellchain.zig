@@ -132,11 +132,21 @@ pub fn step(self: *Wellchain, context: Context, box: ?[4]i32) void {
 // px from the feet the catch swings round at, px a tick it is flung, the ticks it flies and
 // the hp each mob it strikes takes (the round's own)
 pub const swing_px = 26;
-const fling_px = 4.5;
+const fling = engine_fixed.sub(4.5);
 const fling_ticks = 24;
 const fling_stagger = 40;
 const most_step = engine_fixed.sub(7);
 const swing_steps = 4;
+// the round's turn from the facing after each of its active ticks, a whole turn at the last
+const swing_turns = turns: {
+    const active = fight_class.spec(.wellchain, .heavy2).active;
+    var turns: [active]engine_fixed.Vec = undefined;
+    for (&turns, 1..) |*turn, swung| {
+        const share = @as(f32, @floatFromInt(swung)) / active;
+        turn.* = engine_fixed.turn_of(std.math.tau * share);
+    }
+    break :turns turns;
+};
 
 /// Wrecking ball: the reeled catch, when the perk is owned
 fn swinging(
@@ -161,24 +171,21 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
     const ticks = player.mode_ticks;
     scene.swing.mobs.set(i);
 
-    const ahead = player.dir.ahead();
-    const start = std.math.atan2(ahead[1], ahead[0]);
-    const share: f32 = share: {
-        if (ticks < spec.windup) break :share 0;
-        const swung: f32 = @floatFromInt(ticks - spec.windup + 1);
-        break :share swung / @as(f32, @floatFromInt(spec.active));
+    const way = player.dir.way();
+    const arm = engine_fixed.from_px(way * @as(engine_fixed.Vec, @splat(swing_px)));
+    const swung = if (ticks < spec.windup) arm else turned: {
+        const last = swing_turns.len - 1;
+        const turn = swing_turns[@min(ticks - spec.windup, last)];
+        break :turned engine_fixed.rotate(arm, turn);
     };
-    const turn = start + std.math.tau * @min(share, 1);
-    const feet = engine_fixed.to_float(player.feet_middle());
-    const to = @Vector(2, f32){ feet[0] + @cos(turn) * swing_px, feet[1] + @sin(turn) * swing_px };
     const mobs = scene.mobs;
-    const to_at = engine_fixed.from_floats(to);
+    const to_at = player.feet_middle() + swung;
     mobs.reel_to(i, to_at, most_step, swing_steps, reeled_stagger, scene.solid);
     self.strike_near(scene, i, spec.damage);
 
     const mid = mobs.middle(i);
     if (ticks + 1 != spec.windup + spec.active) return;
-    mobs.aim[i] = engine_fixed.from_floats(.{ ahead[0] * fling_px, ahead[1] * fling_px });
+    mobs.aim[i] = way * @as(engine_fixed.Vec, @splat(fling));
     mobs.timer[i] = fling_stagger;
     self.flight = fling_ticks;
     scene.play_at(.throw, mid[0]);
@@ -276,9 +283,8 @@ fn reel(self: *Wellchain, scene: Scene) void {
     if (!scene.mobs.alive(i) or !spec.out(player.mode_ticks)) return;
     const feet = player.feet_middle();
     const left = out_to(scene, scene.mobs.body_of(i)) - reel_gap;
-    const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
     if (left <= 0) return;
-    const length = engine_fixed.from_float(@as(f32, @floatFromInt(left)) / ticks_left);
+    const length = @min(left, fight_weapon_wellchain.cast_speed) * engine_fixed.one;
     scene.mobs.reel(i, feet, length, reeled_stagger, scene.solid);
 }
 
@@ -295,10 +301,8 @@ fn leap(self: *Wellchain, scene: Scene) void {
     };
     const left = out_to(scene, box) - leap_gap;
     if (left <= 0) return;
-    const ticks_left: f32 = @floatFromInt(spec.windup - player.mode_ticks);
-    const stride = @min(@as(f32, @floatFromInt(left)) / ticks_left, leap_step);
-    const dir = player.dir.ahead();
-    player.move_by(engine_fixed.from_floats(.{ dir[0] * stride, dir[1] * stride }), scene.solid);
+    const stride = @min(left, leap_step) * engine_fixed.one;
+    player.move_by(player.dir.way() * @as(engine_fixed.Vec, @splat(stride)), scene.solid);
 }
 
 /// where the hook is past the move's own frames: the cast's line tip, the reeled catch, the big

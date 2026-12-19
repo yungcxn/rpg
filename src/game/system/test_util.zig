@@ -91,9 +91,10 @@ pub fn first_object(kind: entity_object.Object) u16 {
 }
 
 // the player a tile below `spot`, facing up at it
-pub fn face_from_below(game: *Game, spot: @Vector(2, f32)) void {
+/// facing up at the tile whose corner is the whole px `spot`
+pub fn face_from_below(game: *Game, spot: [2]i32) void {
     const below = spot[1] + engine_shader_layout.tile_px - 24 + 1;
-    game.player.place(engine_fixed.from_floats(.{ spot[0], below }));
+    game.player.place(engine_fixed.from_px(.{ spot[0], below }));
     game.player.dir = .up;
 }
 
@@ -151,10 +152,9 @@ pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Hea
 }
 
 // a wall tile `tiles` tiles from mob 0's middle along `way`
-pub fn wall_by(game: *Game, way: @Vector(2, f32), tiles: f32) void {
-    const middle = engine_fixed.to_float(game.mobs.middle(0));
-    const px = tiles * engine_shader_layout.tile_px;
-    game.solid[overworld.tile_index(.{ middle[0] + way[0] * px, middle[1] + way[1] * px })] = true;
+pub fn wall_by(game: *Game, way: engine_fixed.Vec, tiles: i32) void {
+    const by = way * @as(engine_fixed.Vec, @splat(tiles * engine_shader_layout.tile_px));
+    game.solid[overworld.tile_index(engine_fixed.px(game.mobs.middle(0)) + by)] = true;
 }
 
 pub const night_walk_ticks = 300;

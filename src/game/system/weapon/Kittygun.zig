@@ -68,16 +68,17 @@ riposted: ?u8 = null,
 
 /// the cat's mouth, where its rounds go out and its leap starts: its firing cell's flash point
 /// (art_player.kitty.flash_at), the cell's middle over the feet's, its top on the body's
-pub fn mouth(player: *const Player, level: u2) @Vector(2, f32) {
+pub fn mouth(player: *const Player, level: u2) engine_fixed.Vec {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
-    const feet_x = engine_fixed.to_float(engine_fixed.middle(player.feet()))[0];
-    const corner: @Vector(2, f32) = .{ feet_x - cell_half, player.drawn_at(1)[1] };
-    return corner + @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
+    const feet_x = engine_fixed.middle(player.feet())[0];
+    const top = engine_fixed.px(player.pos)[1];
+    const x = feet_x + (@as(i32, at[0]) - cell_half) * engine_fixed.one;
+    return .{ x, (top + at[1]) * engine_fixed.one };
 }
 
 fn held_mouth(scene: Scene) engine_fixed.Vec {
-    return engine_fixed.from_floats(mouth(scene.player, scene.skilltree.blade_gain(.kittygun)));
+    return mouth(scene.player, scene.skilltree.blade_gain(.kittygun));
 }
 
 // a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the

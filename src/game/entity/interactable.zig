@@ -1,5 +1,4 @@
 //! what the use key works on where it stands: signs, chests, vending, wells, dishes, doors
-const engine_fixed = @import("engine:fixed.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
 
 pub const max = 32;
@@ -40,9 +39,8 @@ pub const Placed = union(Interactable) {
     }
 };
 
-/// its foot in whole px placed at `pos`, the baked px it stands on
-pub fn foot(kind: Interactable, pos: @Vector(2, f32)) [4]i32 {
-    const at = engine_fixed.px(engine_fixed.from_floats(pos));
+/// its foot in whole px placed at `at`, the baked whole px it stands on
+pub fn foot(kind: Interactable, at: [2]i32) [4]i32 {
     const tile = engine_shader_layout.tile_px;
     return switch (kind) {
         .sign, .chest, .door => .{ at[0], at[1], tile, tile },

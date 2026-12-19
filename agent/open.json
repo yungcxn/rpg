@@ -221,7 +221,7 @@
         {
           "id": "fp-baked",
           "title": "baked dummy, object and interactable spots and tile_index as whole px; their bridges cut",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "found in fp-boxes: Dummy.body, object_box, interactable foot, bait_box floor float spots"
           ]
@@ -229,7 +229,7 @@
         {
           "id": "fp-weapons",
           "title": "weapon state: Boulderhead, Glove path, Wellchain, Thunder, Glowy, Reach, Kittygun, rest",
-          "state": "ready",
+          "state": "done",
           "notes": []
         },
         {
@@ -258,7 +258,8 @@
           "state": "ready",
           "notes": [
             "shortcuts fixed.zig to_float/from_float(s); Homesick path and Rewind in floats",
-            "item Uses bait and flares (Annoy.bait_at), world use and interact, Thunder held share"
+            "item Uses bait and flares (Annoy.bait_at), world use and interact, Glove path floats",
+            "cut code made for partial px overlaps of the float era (user 2026-12-19): rounding, eps"
           ]
         },
         {

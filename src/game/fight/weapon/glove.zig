@@ -30,7 +30,7 @@ pub fn count_of(held: u32) u2 {
 
 // the stomp let go at count 0, 1, 2 (the full count is the charged): damage and px across
 pub const stomp_scale = [3]f32{ 1, 1.5, 2 };
-pub const stomp_radius = [4]f32{ 12, 16, 20, 28 };
+pub const stomp_radius = [4]i32{ 12, 16, 20, 28 };
 
 // the double clap a full clap stack brings after `clap_wait` ticks
 pub const clap_damage = 24;

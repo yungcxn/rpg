@@ -7,8 +7,8 @@ const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Boulderhead moves
 
 // lengths and speeds in subpixels (a tick), shares in hundredths
-// how far the stone's weight drags the player along a pendulum swing over its active part
-pub const drag = engine_fixed.sub(6);
+// subpixels a tick the stone's weight drags the player along a pendulum swing's active part
+pub const drag = engine_fixed.sub(0.75);
 // how far the pendulum's knock leans ahead against its sideways run (100: as much ahead)
 pub const knock_ahead = 50;
 // from the crush's impact every mob is shoved outward

@@ -80,9 +80,9 @@ test "thunder: with every strike slot pending a new call takes the oldest, never
 
 test "thunder: the charge pushes the mark out and widens it; the strike lands after its beat" {
     var game = scroll_with(Thunder.reach_most, 0);
-    try t.expect(Thunder.mark(&game.player, 0)[0] < Thunder.mark(&game.player, 1)[0]);
-    try t.expect(Thunder.radius(game.weather(), 0) < Thunder.radius(game.weather(), 1));
-    game.runs.thunder.held = 1;
+    try t.expect(Thunder.mark(&game.player, 0)[0] < Thunder.mark(&game.player, Thunder.full)[0]);
+    try t.expect(Thunder.radius(game.weather(), 0) < Thunder.radius(game.weather(), Thunder.full));
+    game.runs.thunder.held = Thunder.full;
     game.runs.thunder.call(game.make_scene(), true);
     for (0..Thunder.delay - 1) |_| game.runs.thunder.step(test_util.context(&game), null);
     try t.expectEqual(@as(u16, 1000), game.mobs.hp[0]);
@@ -102,10 +102,11 @@ test "thunder: the held heavy's charge is full, ready and charged on the one tic
     const hold = test_util.press(.heavy);
     game.step(hold);
     while (game.player.mode_ticks < fight_combat.charge_full) {
-        try t.expect(game.runs.thunder.held < 1 and !game.sounds.contains(.thunder_ready));
+        const ready = game.sounds.contains(.thunder_ready);
+        try t.expect(game.runs.thunder.held < Thunder.full and !ready);
         game.step(hold);
     }
-    try t.expectEqual(@as(f32, 1), game.runs.thunder.held);
+    try t.expectEqual(Thunder.full, game.runs.thunder.held);
     try t.expect(game.sounds.contains(.thunder_ready));
     game.step(.empty);
     try t.expectEqual(fight_combat.Move.charged, game.player.move);
@@ -132,13 +133,13 @@ test "thunder: the strike reaches wider in rain, wider still in a storm" {
 
 test "thunder: a full charge brings two echo bolts a little apart and later, a tap none" {
     var game = scroll_with(Thunder.reach_most, 0);
-    game.runs.thunder.held = 1;
+    game.runs.thunder.held = Thunder.full;
     game.runs.thunder.call(game.make_scene(), true);
     for (0..Thunder.delay) |_| game.runs.thunder.step(test_util.context(&game), null);
     var queued: usize = 0;
     for (game.runs.thunder.echoes.items) |pending| if (pending.left != 0) {
         queued += 1;
-        const spot = Thunder.mark(&game.player, 1);
+        const spot = Thunder.mark(&game.player, Thunder.full);
         try t.expect(@abs(pending.at[0] - spot[0]) <= Thunder.echo_stray);
         try t.expect(@abs(pending.at[1] - spot[1]) <= Thunder.echo_stray);
     };

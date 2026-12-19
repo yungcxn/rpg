@@ -115,7 +115,7 @@ test "the cat leaps out of the arms from where they held it, its rounds from its
         player.dir = facing;
         const on_body = corner_on(player_look.sprite_at(&player, 1));
         const at = art_player.kitty.flash_at[level].get(facing);
-        const mouth = SystemWeaponKittygun.mouth(&player, @intCast(level));
+        const mouth = engine_fixed.to_float(SystemWeaponKittygun.mouth(&player, @intCast(level)));
         const from = mouth - @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
         try std.testing.expectEqual(on_body, from);
     };

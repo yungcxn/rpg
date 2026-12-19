@@ -236,14 +236,14 @@ fn place(game: *sim.Game, at: Place) void {
         },
         .thing => |kind| for (world.obj_pos, world.obj_kind) |pos, thing_kind| {
             if (thing_kind != kind) continue;
-            const tx: usize = @intFromFloat(pos[0] / engine_shader_layout.tile_px);
-            const ty: usize = @intFromFloat(pos[1] / engine_shader_layout.tile_px);
+            const tx: usize = @intCast(@divExact(pos[0], engine_shader_layout.tile_px));
+            const ty: usize = @intCast(@divExact(pos[1], engine_shader_layout.tile_px));
             if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
-            const tx: usize = @intFromFloat(world.dummy[0] / engine_shader_layout.tile_px);
-            const ty: usize = @intFromFloat(world.dummy[1] / engine_shader_layout.tile_px);
+            const tx: usize = @intCast(@divExact(world.dummy[0], engine_shader_layout.tile_px));
+            const ty: usize = @intCast(@divExact(world.dummy[1], engine_shader_layout.tile_px));
             stand(game, tx - 1, ty + 1);
         },
         .mob => |dx| {

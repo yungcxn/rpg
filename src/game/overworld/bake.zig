@@ -58,10 +58,7 @@ pub fn finish(
         .heart_piece_pos = undefined,
         .map_hash = undefined,
         .water = undefined,
-        .dummy = .{
-            engine_tile_grid.tile_pos(builder.dummy_at[0]),
-            engine_tile_grid.tile_pos(builder.dummy_at[1]),
-        },
+        .dummy = engine_tile_grid.corner_of(builder.dummy_at),
         .mob_homes = undefined,
         .mob_kinds = undefined,
         .puddle_pos = undefined,
@@ -111,7 +108,7 @@ pub fn finish(
     out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
     out.mob_homes = try gpa.dupe([2]i32, builder.mob_at[0..builder.n_mobs]);
     out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kind[0..builder.n_mobs]);
-    out.obj_pos = try gpa.dupe([2]f32, builder.obj_pos[0..builder.n_objs]);
+    out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Object, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         out.ledge[y * world_grid.w + x] = builder.ledge[y][x];
@@ -120,7 +117,7 @@ pub fn finish(
     };
     out.hazards = try gpa.dupe([4]i32, builder.hazard[0..builder.n_hazards]);
     const placed_n = builder.n_interactables;
-    out.interactable_pos = try gpa.dupe([2]f32, builder.interactable_pos[0..placed_n]);
+    out.interactable_pos = try gpa.dupe([2]i32, builder.interactable_pos[0..placed_n]);
     out.interactable_kind = try gpa.dupe(
         entity_interactable.Interactable,
         builder.interactable_kind[0..placed_n],

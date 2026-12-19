@@ -103,6 +103,7 @@ test "a ring keeps its dots about a gap apart at every width, the widest within 
     try std.testing.expect(wide > dots_least);
     var storm = Game.init();
     storm.weather_forced = .{ .kind = .storm, .strength = 1 };
-    const widest = engine_fixed.float_of(SystemWeaponThunder.radius(storm.weather(), 1));
+    const full = SystemWeaponThunder.full;
+    const widest = engine_fixed.float_of(SystemWeaponThunder.radius(storm.weather(), full));
     try std.testing.expect(dots_of(widest) < dots_most);
 }

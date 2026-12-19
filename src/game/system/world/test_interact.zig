@@ -116,11 +116,11 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
     for ([_]entity_interactable.Interactable{ .sign, .chest, .vending }) |kind| {
         const i = std.mem.indexOfScalar(entity_interactable.Interactable, kinds, kind).?;
         const spot = overworld.baked.interactable_pos[i];
-        const below: f32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
+        const below: i32 = if (kind == .vending) engine_shader_layout.tile_px else 0;
         const foot_y = spot[1] + below;
         game.talk = null;
         const top = foot_y + engine_shader_layout.tile_px - 24;
-        game.player.place(engine_fixed.from_floats(.{ spot[0], top }));
+        game.player.place(engine_fixed.from_px(.{ spot[0], top }));
         game.player.dir = .up;
         try t.expectEqual(@as(?usize, i), interact.interactable_in_reach(&game.player));
         game.step(.empty);

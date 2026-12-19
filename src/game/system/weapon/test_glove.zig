@@ -324,3 +324,8 @@ test "glove: every moment is heard: the no, darts, blows, stacks, the clap, the 
         try t.expect(heard.contains(moment));
     }
 }
+
+test "glove: a mob far across the map is out of the ring, its squares in range" {
+    var game = glove_at(4000);
+    try t.expect(Glove.nearest(&game.player, &game.mobs) == null);
+}

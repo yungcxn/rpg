@@ -100,6 +100,11 @@ pub fn tile_of(px: i32) i32 {
     return @divFloor(px, shader_layout.tile_px);
 }
 
+/// a tile's top left corner in whole px
+pub fn corner_of(tile: [2]i32) [2]i32 {
+    return .{ tile[0] * shader_layout.tile_px, tile[1] * shader_layout.tile_px };
+}
+
 pub fn tile_pos(t: i32) f32 {
     return @floatFromInt(t * shader_layout.tile_px);
 }

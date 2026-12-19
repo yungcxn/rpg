@@ -2,6 +2,8 @@ verify: logic the tests can only sample gets checked for all cases
 
 reading a test run: judge it by the exit code and the Build Summary line, never by a grep for
 failing tests (2026-12-13: a grep for "^error: '" hid a compile error, so new tests never ran).
+a bug fix's test is run once without the fix: copy the file to agent/scratch, cut the fix, run,
+copy it back; never git stash a path (2026-12-19: it took every change in the file, not the fix).
 
 Decided by the user 2026-12-02: zig walks (test/walk/) + lean 4 core (no mathlib), floats by
 property and fuzz tests. Rocq and TLA+: no.

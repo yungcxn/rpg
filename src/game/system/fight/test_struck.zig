@@ -41,7 +41,7 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     for ([_]entity_object.Object{ .bush, .pot }) |kind| {
         const i = test_util.first_object(kind);
         const spot = overworld.baked.obj_pos[i];
-        game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+        game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
         game.player.dir = .right;
         game.step(.empty);
         game.step(test_util.press(.attack));
@@ -55,7 +55,7 @@ test "the sword rings off a rock: sparks, a clink and the look's hit, once a swi
     var game = Game.init_plain();
     const i = test_util.first_object(.rock);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+    game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     var sparks: usize = 0;
@@ -78,7 +78,7 @@ test "a bush is cut with no look's hit: soft things keep their own" {
     var game = Game.init_plain();
     const i = test_util.first_object(.bush);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_floats(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+    game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     for (0..test_util.light1.total() + 4) |_| {

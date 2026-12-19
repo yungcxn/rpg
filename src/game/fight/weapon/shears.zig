@@ -13,12 +13,14 @@ const second_tenths = 7;
 // ticks a mob the scissor snap caught stays gripped, standing where it is
 pub const grip_ticks = 20;
 // the run through (system/weapon/Shears.zig): a mob or the dummy whose near edge lies within
-// `run_reach` px ahead in the run's lane is run past, the player ending `run_past` px beyond its
-// far edge (at most `run_most`); with none it is a plain dash of `run_px`
-pub const run_px = 48.0;
+// `run_reach` px ahead in the run's lane is run past at `run_speed` a tick, the player ending
+// `run_past` px beyond its far edge (at most `run_most`); with none a plain dash at `dash_speed`
+// over the whole run (subpixels)
+pub const dash_speed = engine_fixed.sub(4);
+pub const run_speed = engine_fixed.sub(10);
 pub const run_reach = 40;
 pub const run_past = 4;
-pub const run_most = 112.0;
+pub const run_most = engine_fixed.sub(112);
 
 pub fn second(damage: u16) u16 {
     return @intCast((@as(u32, damage) * second_tenths + 5) / 10);

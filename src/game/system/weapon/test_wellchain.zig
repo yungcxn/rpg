@@ -136,12 +136,12 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     try t.expectApproxEqAbs(bite[1], centre[1], 0.5);
 }
 
-fn below(game: *Game, kind: entity_object.Object, tiles: f32) @Vector(2, f32) {
+fn below(game: *Game, kind: entity_object.Object, tiles: i32) [2]i32 {
     game.mobs.n = 0;
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);
     const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_floats(.{
+    game.player.place(engine_fixed.from_px(.{
         spot[0],
         spot[1] + engine_shader_layout.tile_px * (1 + tiles) - Player.box_y,
     }));

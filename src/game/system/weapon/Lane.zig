@@ -98,12 +98,12 @@ pub fn passed(lane: Lane, body: [4]i32) bool {
     return lane.to_far(body) < 0;
 }
 
-/// the player moved by `by`; the dummy's foot tile opens for the steps past it when it is the
-/// target
-pub fn carry(scene: Scene, target: ?fight_hit.Target, by: @Vector(2, f32)) void {
+/// the player moved by `by` subpixels; the dummy's foot tile opens for the steps past it when it
+/// is the target
+pub fn carry(scene: Scene, target: ?fight_hit.Target, by: engine_fixed.Vec) void {
     const through = if (target) |aim| aim == .dummy else false;
     const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
     if (through) scene.solid[foot] = false;
-    scene.player.move_by(engine_fixed.from_floats(by), scene.solid);
+    scene.player.move_by(by, scene.solid);
     if (through) scene.solid[foot] = true;
 }

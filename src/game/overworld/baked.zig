@@ -32,10 +32,11 @@ pub const Overworld = struct {
     // subpixels (engine/fixed.zig): where the player starts
     spawn: [2]i32,
     princess: [2]f32,
-    interactable_pos: []const [2]f32,
+    // whole px, as obj_pos and dummy
+    interactable_pos: []const [2]i32,
     interactable_kind: []const entity_interactable.Interactable,
     interactable_arg: []const u8,
-    obj_pos: []const [2]f32,
+    obj_pos: []const [2]i32,
     obj_kind: []const entity_object.Object,
     ledge: [world_grid.w * world_grid.h]bool,
     shallow: [world_grid.w * world_grid.h]bool,
@@ -48,7 +49,7 @@ pub const Overworld = struct {
     tall: [world_grid.w * world_grid.h]art_ground.flora.Plant,
     // whole px
     hazards: []const [4]i32,
-    dummy: [2]f32,
+    dummy: [2]i32,
     // whole px
     mob_homes: []const [2]i32,
     mob_kinds: []const entity_mob.Kind,

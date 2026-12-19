@@ -30,11 +30,11 @@ fn run(game: *Game, ticks: usize) void {
 
 // a row of wall tiles just above mob 0's base, the gap under a tile
 fn wall_above(game: *Game) void {
-    const base = engine_fixed.box_to_float(game.mobs.base_of(0));
-    const row = @floor(base[1] / engine_shader_layout.tile_px) - 1;
-    for ([_]f32{ -1, 0, 1, 2 }) |k| {
-        const x = base[0] + k * engine_shader_layout.tile_px;
-        game.solid[overworld.tile_index(.{ x, row * engine_shader_layout.tile_px })] = true;
+    const tile = engine_shader_layout.tile_px;
+    const base = game.mobs.base_of(0);
+    const row = @divFloor(base[1], tile) - 1;
+    for ([_]i32{ -1, 0, 1, 2 }) |k| {
+        game.solid[overworld.tile_index(.{ base[0] + k * tile, row * tile })] = true;
     }
 }
 

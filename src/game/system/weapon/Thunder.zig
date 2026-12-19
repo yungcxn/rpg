@@ -3,7 +3,6 @@
 // kb/design/combat.txt magic round 3: a fork leaps from the hands to the nearest mob ahead at once
 // and on to charged mobs near it; the held heavy pushes the mark out and widens it as the charge
 // grows, lightning strikes it a beat after the release, wider in rain and wider still in a storm
-const engine_ease = @import("engine:ease.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const FxJuice = @import("../../fx/Juice.zig");
 const EntityMobs = @import("../../entity/Mobs.zig");
@@ -37,6 +36,8 @@ pub const reach_least = 24;
 pub const reach_most = 88;
 pub const radius_least = 12;
 const radius_most = 32;
+// a hold's charge and a strike's: the share of a full hold, `full` the whole
+pub const full: u16 = engine_fixed.one;
 pub const delay = 18;
 const jump_reach = engine_fixed.sub(56);
 // how far over the ground the strike's column starts
@@ -64,8 +65,8 @@ pub const Echo = struct {
 const Strike = struct {
     at: engine_fixed.Vec = .{ 0, 0 },
     left: u8 = 0,
-    // 0 to 1, sets its reach and width
-    charge: f32 = 0,
+    // 0 to `full`, sets its reach and width
+    charge: u16 = 0,
     // the charged strike: the bigger jolt, hold, charge and echoes
     charged: bool = false,
     damage: u16 = 0,
@@ -81,8 +82,8 @@ echoes: @import("engine:data/Pool.zig").Pool(Echo, max * echo_most) = .{},
 // flash_left: ticks the last strike's flash still lights
 flash_at: engine_fixed.Vec = .{ 0, 0 },
 flash_left: u8 = 0,
-// the held heavy's charge so far, 0 to 1 (kept through the release for the call)
-held: f32 = 0,
+// the held heavy's charge so far, 0 to `full` (kept through the release for the call)
+held: u16 = 0,
 // also every arc drawn
 zaps: Zaps = .{},
 
@@ -201,16 +202,23 @@ pub fn charge(scene: Scene, i: usize, stacks: u3) void {
 }
 
 /// further ahead of the feet the longer the hold
-pub fn mark(player: *const Player, held: f32) engine_fixed.Vec {
+pub fn mark(player: *const Player, held: u16) engine_fixed.Vec {
     const way = engine_fixed.from_px(player.dir.way());
-    const distance = engine_fixed.from_float(engine_ease.lerp(reach_least, reach_most, held));
+    const distance = lerp_charge(reach_least, reach_most, held);
     return player.feet_middle() + engine_fixed.scale(way, distance);
 }
 
 /// in subpixels
-pub fn radius(weather: world_weather.State, held: f32) i32 {
+pub fn radius(weather: world_weather.State, held: u16) i32 {
     const wet = 1 + 0.5 * weather.rain() + 0.5 * weather.of(.storm);
-    return engine_fixed.from_float(engine_ease.lerp(radius_least, radius_most, held) * wet);
+    const dry = engine_fixed.float_of(lerp_charge(radius_least, radius_most, held));
+    return engine_fixed.from_float(dry * wet);
+}
+
+// least to most px by the charge, in subpixels
+fn lerp_charge(comptime least: i32, comptime most: i32, held: u16) i32 {
+    const gained = @divTrunc((most - least) * engine_fixed.one * @as(i32, held), full);
+    return least * engine_fixed.one + gained;
 }
 
 /// the heavy let go: the strike lands on the mark a beat later
@@ -283,7 +291,7 @@ fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
 
 // one from half a charge, two for the charged strike, strayed by a hash
 fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
-    const by_charge: usize = @intFromFloat(@round(strike.charge * echo_most));
+    const by_charge = (@as(usize, strike.charge) * echo_most + full / 2) / full;
     const count: usize = if (strike.charged) echo_most else @min(by_charge, echo_most - 1);
     for (0..count) |placed| {
         const slot = self.echoes.take_free() orelse return;
@@ -305,11 +313,10 @@ fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: engine_fixed.Vec) void 
 }
 
 // 0 to 1, `ticks` from the heavy's start
-fn charge_of(ticks: u32) f32 {
+fn charge_of(ticks: u32) u16 {
     const wind = fight_class.spec(.thunder, .heavy).windup;
     if (ticks <= wind) return 0;
-    const share = @as(f32, @floatFromInt(ticks - wind)) / (fight_combat.charge_full - wind);
-    return @min(share, 1);
+    return @intCast(@min((ticks - wind) * full / (fight_combat.charge_full - wind), full));
 }
 
 fn marking(self: *Thunder, scene: Scene) void {

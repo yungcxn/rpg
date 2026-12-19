@@ -11,7 +11,6 @@ atan2 src/game/system/weapon/Boulderhead.zig system.weapon.Boulderhead.lay_crack
 atan2 src/game/system/weapon/Boulderhead.zig system.weapon.Boulderhead.meets_wall 1
 atan2 src/game/system/weapon/Glove/path.zig system.weapon.Glove.path.heading 1
 atan2 src/game/system/weapon/moon.zig system.weapon.moon.slam 1
-atan2 src/game/system/weapon/Wellchain.zig system.weapon.Wellchain.swing_round 1
 atan2 src/game/system/world/cloud.zig system.world.cloud.bang 1
 atan2 src/game/view/fight/effect.zig view.fight.effect.add_headed 1
 cosf src/game/entity/Mobs.zig entity.Mobs.in_blast 1
@@ -124,9 +123,6 @@ sincosf src/game/system/fx/particle.zig system.fx.particle.dust_wave 1
 sincosf src/game/system/fx/particle.zig system.fx.particle.kick_up_ground 1
 sincosf src/game/system/fx/particle.zig system.fx.particle.poison_spurts 1
 sincosf src/game/system/weapon/Fire.zig system.weapon.Fire.flames 1
-sincosf src/game/system/weapon/Reach.zig system.weapon.Reach.blade 1
-sincosf src/game/system/weapon/Reach.zig system.weapon.Reach.rake 1
-sincosf src/game/system/weapon/Wellchain.zig system.weapon.Wellchain.swing_round 1
 sincosf src/game/system/world/cloud.zig system.world.cloud.bang 1
 sincosf src/game/view/fight/glove.zig view.fight.glove.add_effects 1
 sincosf src/game/view/fight/numbers.zig view.fight.numbers.shrapnel 1

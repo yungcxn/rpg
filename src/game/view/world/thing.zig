@@ -30,7 +30,8 @@ pub fn add_objects(
 ) void {
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |pos, kind, i| {
         if (progress.gone.isSet(i)) continue;
-        const sprite = engine_sheet_cell.sprite(pos[0], pos[1], timing.object_cell(kind), 1, 1);
+        const at: @Vector(2, f32) = @floatFromInt(@as(engine_fixed.Vec, pos));
+        const sprite = engine_sheet_cell.sprite(at[0], at[1], timing.object_cell(kind), 1, 1);
         if (engine_cull.casts_in(sprite, cam, view)) sorted.add(sprite);
     }
 
@@ -84,7 +85,8 @@ pub fn add_interactables(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |pos, kind, i| {
+    for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |spot, kind, i| {
+        const pos: @Vector(2, f32) = @floatFromInt(@as(engine_fixed.Vec, spot));
         const s = switch (kind) {
             .sign => engine_sheet_cell.sprite(pos[0], pos[1], art_prop.things.sign, 1, 1),
             .chest => chest: {
@@ -153,7 +155,7 @@ pub fn add_dummy(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    const dummy_at = overworld.baked.dummy;
+    const dummy_at: @Vector(2, f32) = @floatFromInt(@as(engine_fixed.Vec, overworld.baked.dummy));
     var cell: engine_shader_layout.Cell = @bitCast(art_dummy.stand);
     if (dummy.wobble >= dummy_back_from) {
         cell = @bitCast(art_dummy.lean);

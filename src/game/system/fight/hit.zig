@@ -102,8 +102,8 @@ pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: fight_combat.Weigh
     const dummy = overworld.baked.dummy;
     scene.dummy.hit(side);
     impact_by(scene, weight, false);
-    const at = engine_fixed.from_floats(dummy + EntityDummy.hit_at);
-    const foot = engine_fixed.from_float(dummy[1] + EntityDummy.foot_dy);
+    const at = EntityDummy.hit_point(dummy);
+    const foot = EntityDummy.ground(dummy);
     const from = at - engine_fixed.from_px(.{ side * engine_shader_layout.tile_px, 0 });
     const halves = damage / fight_hp.half_heart;
     fx_particle.spray_off(scene.parts, .straw, at, foot, from, 4 + 2 * @as(usize, halves));
@@ -316,7 +316,7 @@ pub fn burst_at(
         if (scene.mobs.alive(i)) standing.set(i);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
-        const middle = engine_fixed.from_floats(spot) + engine_fixed.from_px(.{ half_tile, 10 });
+        const middle = engine_fixed.from_px(spot + engine_fixed.Vec{ half_tile, 10 });
         if (scene.progress.gone.isSet(i) or !engine_fixed.within(middle, at, radius)) continue;
         _ = hit_object(scene, i);
     }
@@ -343,15 +343,16 @@ fn impact_by(scene: Scene, weight: fight_combat.Weight, felled: bool) void {
 
 pub fn hit_object(scene: Scene, i: usize) bool {
     const spot = overworld.baked.obj_pos[i];
-    const corner = engine_fixed.from_floats(spot);
-    const foot = corner[1] + engine_fixed.from_px(.{ 0, engine_shader_layout.tile_px - 1 })[1];
+    const corner = engine_fixed.from_px(spot);
+    const foot = corner[1] + (engine_shader_layout.tile_px - 1) * engine_fixed.one;
     switch (overworld.baked.obj_kind[i]) {
         .bush => carry.cut_bush(scene, i),
         .pot => {
             carry.remove_object(scene, i);
             const shards = corner + engine_fixed.from_px(.{ half_tile, 10 });
             fx_particle.burst_off(scene.parts, .shard, shards, foot, 6, 1);
-            const ground = [2]f32{ spot[0] + half_tile, spot[1] + engine_shader_layout.tile_px };
+            const ground: @Vector(2, f32) =
+                @floatFromInt(spot + engine_fixed.Vec{ half_tile, engine_shader_layout.tile_px });
             scene.parts.burst(.dust, ground, 1, 3, 0.4, 0.2);
             scene.sounds.insert(.shatter);
         },
@@ -366,9 +367,10 @@ pub fn hit_object(scene: Scene, i: usize) bool {
     return true;
 }
 
-pub fn object_box(spot: @Vector(2, f32)) [4]i32 {
+/// the box of an object at the baked whole px `spot`
+pub fn object_box(spot: engine_fixed.Vec) [4]i32 {
     const inset: engine_fixed.Vec = @splat(object_inset);
-    const corner = engine_fixed.px(engine_fixed.from_floats(spot)) + inset;
+    const corner = spot + inset;
     return .{ corner[0], corner[1], object_size, object_size };
 }
 
