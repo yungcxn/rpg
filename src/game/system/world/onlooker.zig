@@ -22,6 +22,8 @@ fn middle() @Vector(2, f32) {
 
 pub fn near(player: *const Player) bool {
     const offset = fixed.to_float(player.feet_middle()) - middle();
+    // FIXME wpx: the princess spot in float px; fix: a subpixel spot from built, fixed.within,
+    //   scene.pan_at for the pan
     return @reduce(.Add, offset * offset) < Onlooker.near_px * Onlooker.near_px;
 }
 

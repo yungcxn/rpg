@@ -73,6 +73,9 @@ pub fn Of(comptime G: type) type {
             return true;
         }
 
+        // FIXME wpx: a diagonal Bresenham step skips a tile the segment only grazes, which clear
+        //   blocks on: the walk returns b through a wall corner (a beam's end); fix: a diagonal
+        //   step also tests the x only and y only px as clear's corner rule, a test
         /// `b` when the segment from `a` (whole px) sees it (the tile walk of clear), else the
         /// last px of the line (engine Bresenham) before a tile of `cover`, `a` when in one
         pub fn last_clear(cover: *const Grid, a: [2]i32, b: [2]i32) [2]i32 {

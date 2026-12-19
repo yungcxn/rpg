@@ -2,6 +2,7 @@
 const fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 
+// FIXME wpx: the same as fixed.turn_of; fix: callers (start, test_collie, debug.zig) use it
 /// the turn by `angle` radians: its cos and sin times `one` (engine/fixed.zig rotate)
 pub fn turn(angle: f32) @Vector(2, i32) {
     const way = @Vector(2, f32){ @cos(angle), @sin(angle) };

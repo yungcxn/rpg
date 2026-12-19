@@ -312,7 +312,7 @@
         {
           "id": "wpx-mark",
           "title": "whole px audit 1: every smell, game bug, math slip since art-res 3e9630db a FIXME",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "the user 2026-12-19: A code smells, B in game bugs (ctl runs), C math slips (units...)",
             "range 3e9630db..HEAD: 419 src files, mostly renames; read only agents by area, FIXMEs mine",
@@ -323,7 +323,11 @@
           "id": "wpx-fix",
           "title": "whole px audit 2: fix every audit FIXME, a test per bug, goldens reviewed",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "66 FIXME wpx (grep); bugs first: nova ring and fire flash 256x off, sight corner leak",
+            "nova and fire flash get a frame test (no golden draws them); one fixed whole px fn",
+            "runtime splits (ledge hop, Grip, fling_pot): the rule's call; agent/scratch/wpx-mark"
+          ]
         },
         {
           "id": "perf-reconcile",

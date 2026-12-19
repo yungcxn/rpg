@@ -148,6 +148,7 @@ pub fn poison_spurts(
     const body = mobs.body_of(i);
     const half_width = @as(f32, @floatFromInt(body[2])) / 2;
     const tall: f32 = @floatFromInt(body[3]);
+    // FIXME wpx: from_px by hand
     const foot_middle = @Vector(2, i32){ fixed.middle(body)[0], (body[1] + body[3]) * fixed.one };
     const away = angle_of(foot_middle - from_at);
     for (0..spurts[level]) |_| {
@@ -223,6 +224,7 @@ pub fn dust_wave(
     }
 }
 
+// FIXME wpx: atan2 again; fix: angle_of(-player.roll_vel), the dir angle when still
 pub fn behind_roll(player: *const Player) f32 {
     const velocity: @Vector(2, f32) = @floatFromInt(player.roll_vel);
     if (velocity[0] == 0 and velocity[1] == 0) return player.dir.angle() + std.math.pi;

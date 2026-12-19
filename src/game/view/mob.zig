@@ -290,6 +290,7 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     try t.expectEqual(0, bar_dots(list, row, .ink));
 }
 
+// FIXME wpx: from_floats every tick; fix: take the i32 spot
 fn crab_heard(
     mobs: *Mobs,
     at: [2]f32,

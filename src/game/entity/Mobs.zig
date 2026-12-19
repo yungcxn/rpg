@@ -89,6 +89,9 @@ kind: [entity_mob.max]entity_mob.Kind = @splat(.grazer),
 // positions and steps in subpixels (engine/fixed.zig); aim a way `one` long or a push a tick,
 // face a way `one` long, bend the collie drive's turn a tick (mob/collie_drive.zig turn)
 home: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
+// FIXME wpx: stale, the migration is built and two of its points were decided against
+//   (u16 turns, no float in any state: kb/design/game.txt); fix: delete, the open lean
+//   models to perf-reconcile
 // FIXME perf: decision (the user 2026-12-18, "the whole game on full pixels, float coords removed,
 //   best for non clipping physics"): sim positions and velocities as i32 fixed point, 8 fraction
 //   bits (1/256 art px, snes style subpixels; range +-8.3M px), here and in Player, Shots, Carry,

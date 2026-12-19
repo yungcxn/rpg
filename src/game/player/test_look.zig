@@ -81,6 +81,8 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
             last = x;
         }
     }
+    // FIXME wpx: from_floats on whole px here and 10 more in this file, test_cyborg.zig 123,
+    //   test_card.zig 98 109 255 (230-276 round trips); fix: fixed.from_px
     player.place(fixed.from_floats(.{ 10, 20 }));
     try testing.expectEqual(@as(f32, 10), player_look.sprite_at(&player, 0).x);
 }

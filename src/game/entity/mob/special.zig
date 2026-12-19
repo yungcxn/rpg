@@ -110,6 +110,8 @@ pub fn fetching(
         mobs.state[stray] = .patrol;
         mobs.timer[stray] = 0;
         mobs.aim[stray] = fixed.unit(ring.center - stray_mid);
+        // FIXME wpx: a float ceil of two subpixel ints; fix:
+        //   @divFloor(@max(over, 0) + run - 1, run)
         const drive_ticks = @ceil(@as(f32, @floatFromInt(@max(over, 0))) / run);
         mobs.herd.drive(stray, @intFromFloat(@min(255, drive_ticks)));
     }
@@ -208,6 +210,8 @@ pub fn rolled_into(mobs: *Mobs, i: usize, recover: u16) void {
     mobs.aim[i] = .{ 0, 0 };
 }
 
+// FIXME wpx: float only because the sides are f32; fix: sides as fixed.sub(cos), compare
+//   @abs(dot) <= side * one in i64
 /// ways `one` long whose dot (a share of `one` squared) is within `limit` of square
 pub fn side_of(away: @Vector(2, i32), face: @Vector(2, i32), limit: f32) bool {
     const dot: f32 = @floatFromInt(fixed.dot(away, face));

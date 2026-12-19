@@ -344,6 +344,8 @@ test "the pips show the most cracked plated face, the last struck among equals" 
 
 test "a blow from in front, behind or either side lands on that face" {
     const t = std.testing;
+    // FIXME wpx: a comptime f32 vector into an i32 face is {1, 0} subpixels, the away literals
+    //   1/256 px too; fix: .{ fixed.one, 0 } and away literals scaled by fixed.one
     const east = @Vector(2, f32){ 1, 0 };
     try t.expectEqual(Face.front, face_of(.{ -1, 0 }, east));
     try t.expectEqual(Face.back, face_of(.{ 1, 0 }, east));

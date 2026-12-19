@@ -48,6 +48,8 @@ fn add_spikes(
         const look = prop.things.spike(spike.level, spike.size, frame);
         var sheet_cell: layout.Cell = @bitCast(look);
         sheet_cell.flip = spike.flip;
+        // FIXME wpx: @round of a float is nearest_px while every body floors (here and the roll at
+        //   the stone); fix: fixed.px for positions, the roll turn as an integer divide of roll.out
         const at = fixed.to_float(spike.at);
         const x = @round(at[0] - layout.tile_px / 2);
         const y = @round(at[1] - spike_foot - lift);

@@ -112,6 +112,8 @@ pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 
     const feet = fixed.to_float(player.feet_middle());
+    // FIXME wpx: float feet into wade_at; fix: wade_at takes whole px, @divFloor by tile_px
+    //   (as system/player/sound.zig tile_index)
     return world_flora.wade_at(&game_overworld.built.tall, world_grid.w, feet);
 }
 

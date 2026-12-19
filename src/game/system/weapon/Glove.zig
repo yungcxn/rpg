@@ -482,6 +482,7 @@ fn clap(scene: Scene, i: usize) void {
     burst_rays(scene, body.feet, body.face, clap_rays, .screen);
 }
 
+// FIXME wpx: land floats the spot and this rounds it back; fix: take the i32 spot
 fn burst_rays(
     scene: Scene,
     at: @Vector(2, f32),
@@ -494,6 +495,8 @@ fn burst_rays(
     scene.play_at(.glove_glint, fixed.from_float(at[0]));
 }
 
+// FIXME wpx: from and hover live in subpixels but are only read back as floats for the
+//   path; fix: keep them float path state (not positions), drop sub_spot and float_spot
 // the path (Glove/path.zig) eases in floats, stored as subpixels
 fn sub_spot(at: @Vector(3, f32)) @Vector(3, i32) {
     return @intFromFloat(@round(at * @as(@Vector(3, f32), @splat(fixed.one))));

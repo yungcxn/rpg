@@ -65,6 +65,9 @@ pub fn still(game: *Game, i: usize) void {
     game.mobs.timer[i] = 60_000;
 }
 
+// FIXME wpx: blow, mob_target, feet_at, ground_run, by_well take or give float px and
+//   every caller bridges (test_interact, test_onlooker, test_health, test_ground, test_special,
+//   test_mob, test_swing, heart_piece); fix: subpixel or whole px helpers, fixed.from_px
 // the player's feet middle on `at`
 pub fn feet_at(game: *Game, at: @Vector(2, f32)) void {
     game.player.place(fixed.from_floats(at));
@@ -92,6 +95,7 @@ pub fn first_object(kind: entity_object.Id) u16 {
     );
 }
 
+// FIXME wpx: a stale line above the doc comment; fix: delete it
 // the player a tile below `spot`, facing up at it
 /// facing up at the tile whose corner is the whole px `spot`
 pub fn face_from_below(game: *Game, spot: [2]i32) void {

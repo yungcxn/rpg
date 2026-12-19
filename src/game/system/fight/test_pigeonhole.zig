@@ -30,6 +30,8 @@ fn throw_at(game: *Game, to: @Vector(2, f32)) void {
     const offset = to - from;
     const len = vecmath.len(offset);
     const way = @Vector(2, f32){ offset[0] / len, offset[1] / len };
+    // FIXME wpx: rederives the throw speed in float px; fix: carry's throw_speed (pub) through
+    //   fixed.scale(fixed.unit(to - from), carry.throw_speed)
     const speed = 3.2;
     const vel = @Vector(2, f32){ way[0] * speed, way[1] * speed };
     const pot = test_util.first_object(.pot);

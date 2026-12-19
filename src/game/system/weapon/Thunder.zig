@@ -36,6 +36,7 @@ pub const reach_least = 24;
 pub const reach_most = 88;
 pub const radius_least = 12;
 const radius_most = 32;
+// FIXME wpx: a charge share borrowing the subpixel constant; fix: its own 256
 // a hold's charge and a strike's: the share of a full hold, `full` the whole
 pub const full: u16 = fixed.one;
 pub const delay = 18;
@@ -261,6 +262,8 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]i32) void {
 fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.sky, strike.charge);
     const charged = strike.charged;
+    // FIXME wpx: rename leftover aliases (here, 308, 329, Boulderhead raise and age_spikes); fix:
+    //   one name
     const at = strike.at;
     zaps.arc(scene, strike.at - column, strike.at, true);
     self.flash_at = strike.at;
@@ -312,6 +315,7 @@ fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: @Vector(2, i32)) void {
     self.flash_left = flash_ticks;
 }
 
+// FIXME wpx: the doc says 0 to 1, it is 0 to full; fix: the doc
 // 0 to 1, `ticks` from the heavy's start
 fn charge_of(ticks: u32) u16 {
     const wind = class.spec(.thunder, .heavy).windup;

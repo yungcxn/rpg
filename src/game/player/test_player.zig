@@ -363,6 +363,8 @@ test "a light attack right after a roll is a roll attack, after a sprint a sprin
 
 // the subpixels of each tick from the press to the end of the wind up
 fn carried(player: *Player, press: Player.Input) [16]i32 {
+    // FIXME wpx: px holds subpixels and the loop var `one` reads as fixed.one; fix: steps, a
+    //   plain name
     var px: [16]i32 = @splat(0);
     player.update(press, &overworld.solid);
     const windup = player.spec().windup;
@@ -621,6 +623,7 @@ test "a light held into the chain with the stick back flurries on, no branch wit
     var player = Player.init(overworld.spawn);
     player.weapon = .dreck;
     player.update(.{ .press = .light, .attack_held = true }, &overworld.solid);
+    // FIXME wpx: a float way and @intFromFloat; fix: .way() with @intCast
     const back = player.dir.opposite().ahead();
     const held: Player.Input = .{
         .x = @intFromFloat(back[0]),

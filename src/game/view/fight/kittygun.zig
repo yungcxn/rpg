@@ -28,6 +28,8 @@ pub fn add(sorted: *Sorted, seen: FightSeen) void {
     };
     const level = seen.skilltree.blade_gain(.kittygun);
     const mouth = art_player.kitty.flash_at[level].get(cat.dir);
+    // FIXME wpx: the raking cat sits on the prey's middle with its fraction, @round slips it
+    //   1 px against the floored mob; fix: @floatFromInt(fixed.px(cat.pos) - mouth)
     const at = fixed.to_float(cat.pos);
     const corner = at - @Vector(2, f32){ @floatFromInt(mouth[0]), @floatFromInt(mouth[1]) };
     const look = art_player.kitty.cats[level].get(dir);

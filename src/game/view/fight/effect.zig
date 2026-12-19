@@ -146,6 +146,7 @@ fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
     sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
+// FIXME wpx: flown is subpixels and the type is Glowy now; fix: the comment
 // Glowy thrown: its turns about the middle drawn by the px it has flown
 // (SystemWeaponGlowy.flown), so it spins with its speed, slowly at rest and not at all stuck
 // in a body; flying fast its tip's path trails it
@@ -220,6 +221,8 @@ pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
     if (ring.age >= Ring.ticks) return;
 
     const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
+    // FIXME wpx: bug, px() is whole px and to_float divides by 256 again: a nova or howl at
+    //   (1000, 600) draws near the map corner; fix: @floatFromInt(fixed.px(ring.at)), a test
     const center = fixed.to_float(fixed.px(ring.at));
     const at = [2]f32{
         center[0] - 1.5 * layout.tile_px,

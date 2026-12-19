@@ -102,6 +102,7 @@ pub fn arrow_of(move: combat.Move, gain: u2) Shots.Kind {
     };
 }
 
+// FIXME wpx: `reach` is subpixels; fix: the doc
 // the ticks of flight an arrow skips so it reaches `reach` px: its kind flies its farthest at the
 // top level
 fn skipped(kind: Shots.Kind, reach: i32) u16 {

@@ -76,6 +76,7 @@ pub fn use_held(scene: Scene) bool {
     return true;
 }
 
+// FIXME wpx: fixed.unit of an axis way and scale for way * n * one; fix: from_px(way * n)
 // where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
 fn landing(scene: Scene) @Vector(2, i32) {

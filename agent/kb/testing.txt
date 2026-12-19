@@ -41,3 +41,10 @@ The player walk keyed Well Chain's momentum and Dreck's stuck ticks once walks.c
 them (2026-12-12): 820k states, 1.0 G transitions, under its 2^21 cap.
 mob homes stay out of the listen spots' sight: the tripod at 51,52, the banger at 86,18 (nearer
 ones leaked into the clips and failed the clear places loudness test).
+behaviour diff across a rewrite (wpx-mark, 2026-12-19): git archive <base> into agent/scratch,
+zig build install there (27 s), then the same ctl script on both (ctl --launch --headless @file
+on the old, the staying game on the new) and a field by field diff of the state lines (x, y,
+hp, vitals, the nearest mob's state, timer, hp, poise). Over the fp rewrite it found only
+threshold cases (a side dot -0.697 vs -0.701 at 0.7; a 0.1 px graze of a wall); temporary
+std.debug.print lines in both trees name the cause. Blind spot: it sees no drawing; a view
+slip (the nova ring 256x off, 43a4b078) showed only in the read audit: no golden draws it.

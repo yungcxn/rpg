@@ -64,6 +64,8 @@ fn rake_way(way: @Vector(2, i32), passed: u32) @Vector(2, i32) {
     return fixed.rotate(fixed.from_px(way), rake_turns[passed % rake_turns.len]);
 }
 
+// FIXME wpx: the float twin of rake_way, right only while active is 96; fix: angle_of(out)
+//   - pi / 2 in rake, drop it and rake's active
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
 fn rake_angle(start: f32, active: u16, passed: u32) f32 {
     const share = @as(f32, @floatFromInt(passed)) / @as(f32, @floatFromInt(active));

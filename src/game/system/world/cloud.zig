@@ -82,6 +82,8 @@ fn feel(scene: Scene) void {
     }
 }
 
+// FIXME wpx: a whole px middle floated only for Clouds.tile_at and add; fix: a whole px
+//   tile index
 // the Hedgecutter through tall plants
 pub fn cut(scene: Scene, box: [4]i32) void {
     if (scene.player.fighter() != .hedgecutter) return;
@@ -102,6 +104,8 @@ pub fn cut(scene: Scene, box: [4]i32) void {
     if (cut_any) scene.play_at(.chaff_whisk, fixed.middle(box)[0]);
 }
 
+// FIXME wpx: the tile loop in float px, from_floats per tile and atan2 again; fix: a
+//   whole px loop as cut, angle_of(cone)
 // the bang blows its cone clear; its dust front settles at the cone's far edge
 pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;

@@ -550,6 +550,8 @@ fn corner(
     }
 }
 
+// FIXME wpx: a float target and from_floats back for plan, lookout and sight: drawn 1 px
+//   off the sim's target; fix: player.feet_middle() i32, float only to draw
 fn ear(player: *const Player) [2]f32 {
     return fixed.to_float(fixed.middle(player.feet()));
 }

@@ -163,12 +163,14 @@ pub fn init(pos: @Vector(2, i32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
 
+// FIXME wpx: the knock fade by hand; fix: fixed.hundredths(self.knock, 80), drop the const
 const knock_keep_fifths = 4;
 const knock_control = fixed.sub(0.6);
 const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
     const went: @Vector(2, i64) = self.pos - self.prev_pos;
+    // FIXME wpx: a hand rolled fixed.len that floors; fix: fixed.len(self.pos - self.prev_pos)
     self.last_step = @intCast(std.math.sqrt(@as(u64, @intCast(@reduce(.Add, went * went)))));
     self.prev_pos = self.pos;
 
@@ -178,6 +180,9 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     if (self.ledge_hop) |*hop| {
         hop.ticks -= 1;
         const gone: i32 = ledge_hop_ticks - hop.ticks;
+        // FIXME wpx: a runtime split of the hop's way over its ticks, against the classic move
+        //   rule (kb/design/game.txt whole pixels); fix: a comptime speed a tick, the last step
+        //   clamped, or the rule's exception noted (as Grip.part)
         self.pos[1] = hop.from + @divTrunc((hop.to - hop.from) * gone, ledge_hop_ticks);
         if (hop.ticks == 0) self.ledge_hop = null;
         return;
@@ -644,6 +649,8 @@ fn carries(move: combat.Move) bool {
     return move == .sprint_attack or move == .roll_attack;
 }
 
+// FIXME wpx: a float lerp for a subpixel step, a dead done == 0 guard and its comment;
+//   fix: entry_step + @divTrunc((spec.step - entry_step) * done, spec.windup)
 // `done` wind up ticks of the way from the entry speed to the move's own step, along the facing
 fn carry_on(
     self: *Player,
@@ -923,6 +930,7 @@ pub fn start_hop(self: *Player, to_y: i32) void {
 }
 
 pub fn hop_lift(self: *const Player) f32 {
+    // z| return @as(f32, @floatFromInt(z)) / fixed.one;|FIXME wpx: fixed.float_of(z)
     if (self.grip) |z| return @as(f32, @floatFromInt(z)) / fixed.one;
     // a thrown body's arc over the hop's even pace, down to the ground on its last tick
     if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {

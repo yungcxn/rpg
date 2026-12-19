@@ -172,6 +172,7 @@ pub fn sprites(
 fn dot(at: [2]f32, sheet_cell: u32) layout.Sprite {
     const origin = game_fx_particle.origin;
     return cell.flat(
+        // FIXME wpx: the sprite shader floors every top left; fix: drop the @floor
         cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], sheet_cell, 1, 1),
     );
 }

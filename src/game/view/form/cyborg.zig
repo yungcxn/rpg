@@ -33,6 +33,7 @@ pub fn add(
             width,
         );
         const age: f32 = @floatFromInt(i + 1);
+        // FIXME wpx: a lerp at alpha 1 for px(pos)[1]; fix: fixed.px(player.pos)[1]
         const key = feet_key + was[1] - player.drawn_at(1)[1] - behind_player * age;
         sorted.add_keyed(ghost, key);
     }

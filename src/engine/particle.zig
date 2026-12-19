@@ -83,6 +83,7 @@ fn pos_of(subpixels: i32) u16 {
     return @intCast(std.math.clamp(pos, 0, std.math.maxInt(u16)));
 }
 
+// FIXME wpx: the same as at + fixed.from_floats(px); fix: callers use that, drop it
 /// `at` moved by a float px offset (an effect's tuned spread), in subpixels
 pub fn shifted(at: @Vector(2, i32), px: @Vector(2, f32)) @Vector(2, i32) {
     const by: @Vector(2, i32) = @intFromFloat(@round(px * @as(@Vector(2, f32), @splat(fixed.one))));

@@ -252,6 +252,9 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
     scene.play_at(if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
 }
 
+// FIXME wpx: the last runtime split (way over the reel's 7 ticks, vz per throw): a
+//   ballistic throw; fix: a fixed fling speed with the last step clamped, or the exception
+//   noted in kb/design/game.txt
 // the hooked pot flies off its tile to break at the feet over the reel
 fn fling_pot(scene: Scene, i: u16) bool {
     if (scene.carrying.shot != null) return false;
@@ -380,6 +383,8 @@ pub const slam_bite_drop = 3;
 pub const slam_motes = 24;
 const slam_wave_speed = 2.6;
 
+// FIXME wpx: float ahead times whole px then shifted; fix: fixed.from_px of dir.way()
+//   times the bite ahead plus the drop
 fn slam(scene: Scene, box: [4]i32) void {
     const ahead = scene.player.dir.ahead();
     const bite = @Vector(2, f32){

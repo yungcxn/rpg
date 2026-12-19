@@ -72,6 +72,9 @@ const flare_flicker = 0.06;
 const flare_rate = 0.23;
 const flare_phase = 37;
 
+// FIXME wpx: whole px as float is written again in zap.zig end, effect.zig drawn,
+//   Mobs.drawn_at, thing.zig 40 and 56, light.zig 213 (add_nova slipped in one copy); fix: one
+//   fixed.zig fn the view shares
 // the whole px a sim point lies in
 fn whole(at: @Vector(2, i32)) @Vector(2, f32) {
     return @floatFromInt(fixed.px(at));
@@ -164,6 +167,8 @@ pub fn lights(
     };
 
     if (game.ring.kind == .fire and game.ring.age < fire_flash_ticks) {
+        // FIXME wpx: bug, the fire flash light 256x off at the map corner (as add_nova); fix:
+        //   @floatFromInt(fixed.px(game.ring.at)), a test
         const ring_at = fixed.to_float(fixed.px(game.ring.at));
         lit.add(.{
             .x = ring_at[0],

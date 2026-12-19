@@ -38,6 +38,8 @@ fn span(of: Beat) [2]u8 {
     };
 }
 
+// FIXME wpx: a runtime split over elapsed ticks (the throw is 64 px in 16 ticks): a fixed
+//   speed a tick with fixed.toward, or the rule's exception noted (as the ledge hop)
 /// as far from `from` to `to` as the beat has gone (a beat's length is comptime: no divide)
 pub fn part(self: Grip, from: @Vector(2, i32), to: @Vector(2, i32)) @Vector(2, i32) {
     return switch (self.beat()) {

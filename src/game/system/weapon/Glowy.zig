@@ -210,6 +210,8 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
 
     const speed = Shots.speed_at(spec, shots.age[i]);
     const before = @divFloor(self.flown, whoosh);
+    // FIXME wpx: a blade resting unstuck spins flown up for good, i32 overflow after ~64 h;
+    //   fix: @mod by the whoosh and turn period (10752 is a multiple of both)
     self.flown += speed + idle;
     if (speed < whoosh_from or @divFloor(self.flown, whoosh) == before) return;
 
@@ -233,6 +235,7 @@ fn stick(scene: Scene) ?@Vector(2, i32) {
     return fixed.unit(.{ x, y });
 }
 
+// FIXME wpx: the cross product inline; fix: fixed.cross(dir, way)
 // `dir` turned toward `way` (both `one` long) by at most the turn `most`
 fn turned(dir: @Vector(2, i32), way: @Vector(2, i32), most: @Vector(2, i32)) @Vector(2, i32) {
     if (fixed.dot(dir, way) >= @as(i64, most[0]) * fixed.one) return way;

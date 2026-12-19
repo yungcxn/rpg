@@ -103,6 +103,9 @@ pub fn phase(mobs: *const Mobs, i: usize) ?Phase {
     return if (count >= beam.focus) .focus else .sight;
 }
 
+// FIXME wpx: starts from the floored px(pos) while callers subtract it from the subpixel
+//   feet (mob_turn shoot, hit.zig zap): smoke and fleck heights wobble 0-1 px as it walks;
+//   fix: one basis, the callers take px(feet)
 /// in whole px (the view and the beam's draw)
 pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
     const core = lens_px.get(SheetStrip.facing(mobs.face[i]))[0] orelse lens_behind;

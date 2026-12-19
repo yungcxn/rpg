@@ -90,6 +90,8 @@ pub const Roll = struct {
     }
 
     pub fn box(self: Roll) [4]i32 {
+        // FIXME wpx: roll_reach is a box size declared in subpixels; fix: whole px 7, times one
+        //   for the tip
         const reach = comptime @divExact(fight_weapon_boulderhead.roll_reach, fixed.one);
         return fixed.box_about(self.at(), .{ 2 * reach, reach });
     }
@@ -426,6 +428,7 @@ fn ground_blow(scene: Scene, at: @Vector(2, i32), clods: usize, jolt: u8) void {
     scene.juice.shake = @max(scene.juice.shake, jolt);
 }
 
+// FIXME wpx: a float bridge for a whole subpixel offset; fix: at + @abs of the way across
 fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
     const step_by = crack_step * fixed.one;
     const half: @Vector(2, i32) = @splat(fixed.one / 2);

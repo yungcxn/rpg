@@ -108,6 +108,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
 
 pub fn add_ripple(sorted: *Sorted, player: *const Player, look: GameView) void {
     const figure = stance(player, look).figure;
+    // FIXME wpx: the ripple tile by float divide and clamp; fix: @divFloor of the px middle by
+    //   tile_px, an integer clamp
     const max_tile = [2]f32{ world_grid.w - 1, world_grid.h - 1 };
     const middle = fixed.to_float(fixed.middle(player.feet()));
     const feet_tile = [2]usize{

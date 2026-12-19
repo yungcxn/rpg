@@ -38,6 +38,7 @@ pub fn add_objects(
     if (carry.shot) |shot| {
         const sheet_cell = timing.object_cell(game_overworld.built.obj_kind[shot.obj]);
         const ground: @Vector(2, f32) = @floatFromInt(fixed.px(shot.pos));
+        // FIXME wpx: a vector to floor one scalar; fix: shot.z >> 8 or a scalar fixed fn
         const lift: f32 = @floatFromInt(fixed.px(.{ 0, shot.z })[1]);
         const at = [2]f32{
             ground[0] - layout.tile_px / 2,

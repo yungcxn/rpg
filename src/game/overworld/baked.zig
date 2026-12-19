@@ -29,6 +29,8 @@ pub const Overworld = struct {
     props: []const layout.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
+    // FIXME wpx: subpixels beside whole px fields, 256x apart by a comment; fix: bake whole px,
+    //   from_px in Game respawn, init and the tests
     // subpixels (engine/fixed.zig): where the player starts
     spawn: [2]i32,
     // whole px, the tile corners below as well

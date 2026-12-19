@@ -109,6 +109,7 @@ fn digits_of(amount: u16, out: *[max_digits]u8) usize {
     return n;
 }
 
+// FIXME wpx: an int to float cast named as fixed.px; fix: rename (float)
 fn px(count: anytype) f32 {
     return @floatFromInt(count);
 }
@@ -313,6 +314,9 @@ fn pool(
     tick: u32,
 ) void {
     const color = color_of(chain.source, chain.total);
+    // FIXME wpx: mob_table.middle keeps the sim fraction and the drips @round it: they jitter
+    //   1 px against the floored mob sprite; fix: fixed.middle(mob_table.body_of(i)), the same
+    //   for `now` in spot()
     const middle = fixed.to_float(if (chain.ended()) chain.at else mob_table.middle(chain.mob));
     const foot = middle[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
     const key = key_of(foot);

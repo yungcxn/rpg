@@ -140,6 +140,7 @@ pub fn phase_of(mobs: *const Mobs, i: usize) struct { Phase, f32 } {
     };
 }
 
+// FIXME wpx: repeats system/fx/particle.zig angle_of; fix: angle_of(mobs.face[i])
 pub fn face_angle(mobs: *const Mobs, i: usize) f32 {
     const face: @Vector(2, f32) = @floatFromInt(mobs.face[i]);
     return std.math.atan2(face[1], face[0]);

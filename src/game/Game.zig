@@ -515,6 +515,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             &self.parts,
             .tuft,
             fixed.from_floats(mid),
+            // FIXME wpx: the tuft spot through float sprite values; fix: whole px from_px
             fixed.from_float(cull.bottom(sprite)),
             10,
             0.8,
@@ -620,6 +621,7 @@ fn step_mobs(self: *Game) void {
     lap.end(.particles);
 }
 
+// FIXME wpx: to_float(feet_middle()) twice; fix: reuse feet
 // returns the crowns the air lifted this tick
 fn step_body(self: *Game, stride: Stride) air.Crowns {
     const busy = self.player.mode == .attack or self.player.mode == .roll;

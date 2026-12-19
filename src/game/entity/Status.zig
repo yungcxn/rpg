@@ -35,6 +35,7 @@ pub const rules = std.EnumArray(game_fight_status.Kind, Rule).init(.{
 pub const misfire_percent = [_]u16{ 0, 50, 75, 100 };
 /// a hamstrung mob's next wind up acts one tick in this many, so it runs this many times long
 pub const limp_stretch = 2;
+// FIXME wpx: the doc says px, the values are subpixels; fix: the doc
 /// px a mob turns on an annoying source from, by its stacks
 pub const annoy_reach = [_]i32{
     0,

@@ -373,6 +373,8 @@ test "sprites: a kite in the cast reach keeps its shadow and wire dots in the or
     const kite_at = for (game_overworld.built.mob_kinds, 0..) |kind, i| {
         if (kind == .kite) break fixed.to_float(game.mobs.middle(i));
     } else return error.NoKite;
+    // FIXME wpx: float round trips; fix: middle(i) + from_px(.{ 20, -26 }) (also mob.zig
+    //   278, debug.zig 924, cloud.zig 231, kittygun.zig 113)
     game.player.place(fixed.from_floats(.{ kite_at[0] + 20, kite_at[1] - 26 }));
     var buf: [2048]layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
