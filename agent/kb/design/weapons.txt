@@ -345,7 +345,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   facing up, along the body in the near hand from a side (SoM's bow walk studied); it rides the
   hand bone, only the forward arm swing kept; over the drawn roll the bow alone tumbles with the
   ball (behind it facing up). Level 3's light bow grades low (pillow shading: its white core,
-  as approved for the loose), blessed in test/grade.
+  as approved for the loose), blessed in test/grade. Approved as built (page
+  2026-12-19-ebur-carry, the user 2026-12-19: "review done really nice").
+  The arrows (the agent's picks 2026-12-19, ebur-arrows): level 1 the arrow nocked on the bow
+  (rust shaft, red vanes, a steel head edged in ink), level 2's slowing arrow its head in the
+  ember of the level 2 vein with embers trailing, level 3 a snow bolt with a warm sand chevron
+  and sparks, no vanes; the piercing shot the same three twice as long on 32 px cells. The
+  ivory arrow does not glow at night, ember and light do.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

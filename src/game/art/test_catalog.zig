@@ -1,4 +1,4 @@
-//! every strip an art file names shows art on every frame; no sprite bakes a ground shadow
+//! the art files' strips: art on every frame, tiles of their own, no baked ground shadow
 
 const std = @import("std");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -15,7 +15,7 @@ const sheet_rows: u8 = @intCast(base_sheet.colors.h / layout.tile_px);
 
 const files = art_catalog.sprites ++ art_catalog.scenery;
 
-fn check_strip(path: []const u8, strip: SheetStrip) !void {
+fn check_strip(_: void, path: []const u8, strip: SheetStrip) !void {
     for (0..strip.frames) |f| {
         const tx = strip.tx + f * strip.w;
         const ty: usize = strip.ty;
@@ -25,32 +25,72 @@ fn check_strip(path: []const u8, strip: SheetStrip) !void {
     }
 }
 
-const StripCheck = fn ([]const u8, SheetStrip) anyerror!void;
-
-fn check_catalog(comptime T: type, comptime path: []const u8, comptime check: StripCheck) !void {
+fn check_catalog(
+    comptime T: type,
+    comptime path: []const u8,
+    context: anytype,
+    comptime check: fn (@TypeOf(context), []const u8, SheetStrip) anyerror!void,
+) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
         const value = @field(T, name);
         const Value = @TypeOf(value);
         const decl_path = path ++ "." ++ name;
         if (Value == SheetStrip) {
-            try check(decl_path, value);
+            try check(context, decl_path, value);
         } else if (Value == SheetStrip.Strips) {
-            for (std.enums.values(SheetStrip.Dir)) |d| try check(decl_path, value.get(d));
+            for (std.enums.values(SheetStrip.Dir)) |d| try check(context, decl_path, value.get(d));
         } else if (Value == std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Strips)) {
             for (std.enums.values(
                 SheetStrip.Arc,
             )) |a| for (std.enums.values(SheetStrip.Dir)) |d| {
-                try check(decl_path, value.get(a).get(d));
+                try check(context, decl_path, value.get(a).get(d));
             };
         } else if (Value == type and @typeInfo(value) == .@"struct") {
             const nested = value != SheetStrip and value != layout.Cell;
-            if (nested) try check_catalog(value, decl_path, check);
+            if (nested) try check_catalog(value, decl_path, context, check);
         }
     }
 }
 
 test "every strip the art files name shows art on every frame" {
-    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], check_strip);
+    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], {}, check_strip);
+}
+
+// the tiles a strip's cells cover: px free sees only clear px, yet an empty corner of a cell is
+// still its strip's; tiles two strips share count once drawn
+const Claim = struct { path: []const u8, tx: u16, ty: u16, w: u16, h: u16 };
+
+fn claim(claims: *std.ArrayList(Claim), path: []const u8, strip: SheetStrip) !void {
+    const w = @as(u16, strip.frames) * strip.w;
+    try claims.append(std.testing.allocator, .{
+        .path = path,
+        .tx = strip.tx,
+        .ty = strip.ty,
+        .w = w,
+        .h = strip.h,
+    });
+}
+
+test "no two strips the art files name draw into the same tiles, unless they are one strip" {
+    var claims: std.ArrayList(Claim) = .empty;
+    defer claims.deinit(std.testing.allocator);
+    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], &claims, claim);
+    var clashes: usize = 0;
+    for (claims.items, 0..) |a, i| for (claims.items[i + 1 ..]) |b| {
+        const same = a.tx == b.tx and a.ty == b.ty and a.w == b.w and a.h == b.h;
+        const apart_x = a.tx + a.w <= b.tx or b.tx + b.w <= a.tx;
+        const apart_y = a.ty + a.h <= b.ty or b.ty + b.h <= a.ty;
+        if (same or apart_x or apart_y) continue;
+        const x = @max(a.tx, b.tx);
+        const y = @max(a.ty, b.ty);
+        const w = @min(a.tx + a.w, b.tx + b.w) - x;
+        const h = @min(a.ty + a.h, b.ty + b.h, sheet_rows) - y;
+        if (y >= sheet_rows or !base_sheet.block_drawn(x, y, w, h)) continue;
+        const message = "{s} and {s} draw into tiles {d},{d} {d}x{d}\n";
+        std.debug.print(message, .{ a.path, b.path, x, y, w, h });
+        clashes += 1;
+    };
+    try std.testing.expectEqual(0, clashes);
 }
 
 // the sun and lights throw the shadows (shader/sun.zig), a baked one doubles them
@@ -71,7 +111,7 @@ fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void
     return error.BakedShadow;
 }
 
-fn strip_shadow_free(path: []const u8, strip: SheetStrip) !void {
+fn strip_shadow_free(_: void, path: []const u8, strip: SheetStrip) !void {
     const h = @min(strip.h, sheet_rows - strip.ty);
     for (0..strip.frames) |f| try shadow_free(path, strip.tx + f * strip.w, strip.ty, strip.w, h);
 }
@@ -121,7 +161,7 @@ const sized_cells = [_]Sized{
 };
 
 test "no sprite an art file names bakes a ground shadow" {
-    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], strip_shadow_free);
+    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], {}, strip_shadow_free);
     for (sized_cells) |sized| {
         const cell: layout.Cell = @bitCast(sized.cell);
         for (0..@as(usize, cell.frames_minus1) + 1) |f| {

@@ -72,5 +72,5 @@ pub const star: SheetStrip = .{ .tx = 141, .ty = 54, .frames = 2, .h = 1 };
 pub const prints = struct {
     pub const none: SheetStrip = .{ .tx = 151, .ty = 68, .frames = 1, .w = 11, .h = 5 };
     pub const one: SheetStrip = .{ .tx = 151, .ty = 73, .frames = 1, .w = 12, .h = 5 };
-    pub const two: SheetStrip = .{ .tx = 151, .ty = 78, .frames = 1, .w = 14, .h = 6 };
+    pub const two: SheetStrip = .{ .tx = 76, .ty = 47, .frames = 1, .w = 14, .h = 6 };
 };

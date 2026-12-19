@@ -930,3 +930,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   pick: over the head kept, 3 kept; level 2 redone, level 3 as it is)
 2026-12-19 page 2026-12-19-ebur-l2 (level 2: left the white vein | right the ember vein): "ember
   vein bow is a nice idea, review done" (right: level 2's vein in ember, level 3 kept)
+2026-12-19 page 2026-12-19-ebur-carry (1 the carry at idle, walk, run, levels 1-3; 2 the roll's
+  bow over the drawn roll): "review done really nice" (both kept as built)

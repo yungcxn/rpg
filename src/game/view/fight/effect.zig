@@ -69,8 +69,8 @@ fn ground_key(shots: *const Shots, i: usize) f32 {
     return fixed.px_float(shots.ground(i))[1];
 }
 
-// Kittygun's tracer, slug and pellet: the cell of the heading nearest its flight, up to down by
-// `heading_degrees`, mirrored flying left
+// Kittygun's rounds and Ebur's arrows: the cell of the heading nearest its flight, up to down by
+// `heading_degrees`, mirrored flying left, centred on the shot
 fn add_headed(
     sorted: *Sorted,
     shots: *const Shots,
@@ -83,8 +83,9 @@ fn add_headed(
     var sheet_cell: layout.Cell = @bitCast(headings.cell(heading));
     sheet_cell.flip = dir[0] < 0;
     const at = fixed.px_float(shots.pos[i]);
-    const half = layout.tile_px / 2;
-    const sprite = cell.sprite(at[0] - half, at[1] - half, @bitCast(sheet_cell), 1, 1);
+    const tiles: @Vector(2, f32) = .{ @floatFromInt(headings.w), @floatFromInt(headings.h) };
+    const corner = at - tiles * @as(@Vector(2, f32), @splat(layout.tile_px / 2));
+    const sprite = cell.sprite(corner[0], corner[1], @bitCast(sheet_cell), headings.w, headings.h);
     sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
@@ -101,13 +102,12 @@ const headed = std.EnumArray(Shots.Kind, ?SheetStrip).init(.{
     .bullet = art_fx.bullet,
     .pellet = art_fx.pellet,
     .slug = art_fx.slug,
-    // shortcut: Kittygun's slug and tracer stand in for the arrows, until ebur-arrows
-    .arrow = art_fx.slug,
-    .arrow_slow = art_fx.slug,
-    .light_arrow = art_fx.bullet,
-    .piercing = art_fx.slug,
-    .piercing_slow = art_fx.slug,
-    .light_piercing = art_fx.bullet,
+    .arrow = art_fx.arrow,
+    .arrow_slow = art_fx.arrow_ember,
+    .light_arrow = art_fx.arrow_light,
+    .piercing = art_fx.piercing,
+    .piercing_slow = art_fx.piercing_ember,
+    .light_piercing = art_fx.piercing_light,
 });
 
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
@@ -285,7 +285,7 @@ test "effects: a nova, howl or fire ring is drawn about its spot (it drew 256x o
     }
 }
 
-test "effects: a round shows the cell of its heading, mirrored flying left" {
+test "effects: a round or arrow shows the cell of its heading, mirrored, centred on the shot" {
     var game = Game.init_plain();
     const one = fixed.one;
     const cases = [_]struct { dir: @Vector(2, i32), heading: u32, flip: bool }{
@@ -295,8 +295,14 @@ test "effects: a round shows the cell of its heading, mirrored flying left" {
         .{ .dir = .{ -237, 98 }, .heading = 5, .flip = true },
         .{ .dir = .{ 0, one }, .heading = 8, .flip = false },
     };
-    const rounds = [_]Shots.Kind{ .bullet, .pellet };
-    const strips = [_]SheetStrip{ art_fx.bullet, art_fx.pellet };
+    const rounds = [_]Shots.Kind{ .bullet, .pellet, .arrow, .light_arrow, .piercing_slow };
+    const strips = [_]SheetStrip{
+        art_fx.bullet,
+        art_fx.pellet,
+        art_fx.arrow,
+        art_fx.arrow_light,
+        art_fx.piercing_ember,
+    };
     for (rounds, strips) |kind, strip| for (cases) |case| {
         game.shots.n = 0;
         game.shots.spawn(kind, .player, fixed.from_px(.{ 200, 200 }), case.dir, 10);
@@ -307,5 +313,9 @@ test "effects: a round shows the cell of its heading, mirrored flying left" {
         const want: layout.Cell = @bitCast(strip.cell(case.heading));
         try std.testing.expectEqual(want.tx, sheet_cell.tx);
         try std.testing.expectEqual(case.flip, sheet_cell.flip);
+        const size: layout.Size = @bitCast(sorted.items[0].s.size);
+        try std.testing.expectEqual(strip.w, size.w);
+        const half: f32 = @floatFromInt(@as(u32, strip.w) * layout.tile_px / 2);
+        try std.testing.expectEqual(200 - half, sorted.items[0].s.x);
     };
 }

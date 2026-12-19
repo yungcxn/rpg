@@ -114,22 +114,23 @@
         {
           "id": "ebur-carry",
           "title": "the bow in hand at idle, walk, run and roll (today the bare body; Kittygun has its own)",
-          "state": "review",
+          "state": "done",
           "notes": [
             "page: 1 the carry (idle, walk, run; levels side by side), 2 the roll's bow",
             "built and gated: carry block 104,82 wide 2, bow.py CARRY_HOLDS, fight/ebur.zig",
             "after: a rework per answer (bow.py holds, try.sh/depth.sh in scratch), rebake"
-          ],
-          "page": "2026-12-19-ebur-carry"
+          ]
         },
         {
           "id": "ebur-arrows",
           "title": "arrow cells per heading and kind (ivory, slowing, light), effect.zig, page",
-          "state": "idea",
+          "state": "review",
           "notes": [
-            "replaces Kittygun's slug and tracer stand-in (view/fight/effect.zig)",
-            "arrow_light is sky and snow (cold), the bow's light warm: match it"
-          ]
+            "page: 1 the volley per level, 2 the piercing shot; tabs right, down, night",
+            "built: art/fx.zig arrow strips, grids workfiles/art/ebur, effect.zig sized",
+            "after: rework per answer (scratch ebur-arrows/assemble.py, px put, goldens)"
+          ],
+          "page": "2026-12-19-ebur-arrows"
         },
         {
           "id": "ebur-sign",

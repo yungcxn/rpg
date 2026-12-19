@@ -78,3 +78,16 @@ bake (2026-12-19, ebur-bake): the strips are 32 px high (the "tall 3" of the pag
   room: the bow over the head tops out 2 px under the cell top); the side hold's lower tip
   dipped 1 to 3 px past the cell bottom, so bow.py lifts the side bow to a floor (z -0.5)
   instead of a deeper cell; the halo is baked by px rasterize halo (page.py's rule).
+arrows (2026-12-19, ebur-arrows, page 2026-12-19-ebur-arrows): grids agent/workfiles/art/ebur/ (9
+  headings; right, 22.5 and 45 up drawn, the rest turned and mirrored; long arrows the back
+  moved 10 px along the stairs). References: Secret of Mana's bow projectile, Terraria's arrows.
+- rotsprite of the flat arrow kept the shaft stairs but lost head and vanes; a geometry
+  rasterizer gave soft heads; the hand drawn three plus exact turns won.
+- the light arrow with sand vanes read as a little sword (a cross guard): vanes dropped, a swept
+  chevron head; the 45 degree steel head as an ink bracket read as a corner: a rounded head.
+- the steel head's under shade navy failed the baked shadow check facing down: blue instead.
+- critic (headless shots, 2x and 4x): every heading reads as an arrow, levels apart by hue;
+  weak: the level 3 volley's nine warm lights merge into a dithered blob, the snow bolt fades
+  on the sand path (its light still shows), the 45 degree heads are 1 px smaller.
+- never again: px free as proof of a free spot (the piercing cells landed in the tripod's
+  fold cell; the carry's roll bow had landed in the glove's two count print).

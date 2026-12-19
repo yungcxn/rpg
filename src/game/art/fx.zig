@@ -56,9 +56,19 @@ pub const howl = [3]u32{
 // Kittygun's rounds per heading, up to down by 22.5 degrees (left mirrors them): the burst's
 // tracer, level 3's slug and the shotgun's pellet, each smeared back along its flight
 // (agent/workfiles/art/kittygun/)
-pub const bullet: SheetStrip = .{ .tx = 80, .ty = 0, .frames = 9, .glow = true };
-pub const slug: SheetStrip = .{ .tx = 89, .ty = 0, .frames = 9, .glow = true };
-pub const pellet: SheetStrip = .{ .tx = 131, .ty = 0, .frames = 9, .glow = true };
+pub const bullet: SheetStrip = .{ .tx = 80, .ty = 0, .frames = 9, .h = 1, .glow = true };
+pub const slug: SheetStrip = .{ .tx = 89, .ty = 0, .frames = 9, .h = 1, .glow = true };
+pub const pellet: SheetStrip = .{ .tx = 131, .ty = 0, .frames = 9, .h = 1, .glow = true };
+
+// Ebur's arrows per heading as the rounds, a strip a look: the steel tipped arrow nocked on the
+// bow, the slowing ember arrow of level 2, the arrow of light of level 3; the piercing shot's
+// long arrows on 32 px cells (agent/workfiles/art/ebur/)
+pub const arrow: SheetStrip = .{ .tx = 41, .ty = 37, .frames = 9, .h = 1 };
+pub const arrow_ember: SheetStrip = .{ .tx = 50, .ty = 37, .frames = 9, .h = 1, .glow = true };
+pub const arrow_light: SheetStrip = .{ .tx = 59, .ty = 37, .frames = 9, .h = 1, .glow = true };
+pub const piercing: SheetStrip = .{ .tx = 41, .ty = 35, .frames = 9, .w = 2 };
+pub const piercing_ember: SheetStrip = .{ .tx = 59, .ty = 35, .frames = 9, .w = 2, .glow = true };
+pub const piercing_light: SheetStrip = .{ .tx = 41, .ty = 2, .frames = 9, .w = 2, .glow = true };
 
 // the flash at the cat's mouth as a round goes: a burst's strobe, a blast's plume (its core
 // leaving, then embers)

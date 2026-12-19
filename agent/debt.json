@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-19 22:21",
-      "secs": 166.847,
+      "at": "2026-12-19 22:52",
+      "secs": 26.74,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-19 22:26",
-      "secs": 75.315636059,
+      "at": "2026-12-19 22:58",
+      "secs": 65.861258099,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -161,7 +161,7 @@
     },
     {
       "at": "2026-12-18 09:40",
-      "what": "shortcut: Ebur's stand-ins until ebur-arrows, ebur-sign and ebur-sounds: Kittygun's slug cells for arrows, the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
+      "what": "shortcut: Ebur's stand-ins until ebur-sign and ebur-sounds: the Hedgecutter's hud sign (bag golden blessed with it), the claw and rake sounds, no arrow launch sound",
       "note": ""
     },
     {

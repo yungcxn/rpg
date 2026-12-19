@@ -63,8 +63,11 @@ facts of this sheet:
   cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44 cols
   70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,
   static, heart chips and weapon signs 41-91, the moon sword's sign 98-100, Fallow's 101-103;
-  pad glyphs row 84 cols 90-97, row 85 cols 90-96. Row 43 cols 17-25: the moon mist puffs (3
-  stages x 3 sizes). Player wide strips (agent/workfiles/art/player/sheet.txt) up to rows
+  pad glyphs row 84 cols 90-97, row 85 cols 90-96. Ebur's arrows: rows 35-37 cols 41-76 and
+  rows 2-3 cols 41-58 (art/fx.zig); the glove's two count print rows 47-52 cols 76-89. A free
+  spot is one no strip's cell covers (px free sees clear px only; art test_catalog fails on two
+  strips drawing into one tile) and no derived region holds. Row 43 cols 17-25: the moon mist
+  puffs (3 stages x 3 sizes). Player wide strips (agent/workfiles/art/player/sheet.txt) up to rows
   13-16: the moon cleave at 116-163,13, its broad sweep 164-199,13 and 104,15.
   Free to grow into: row 43 from col 26, rows 41-42 from col 11, rows 74-75 cols 0-45, the
   unused art cleared 2026-12-12 (rows 35-36 cols 0-4, 37-38 cols 0-23, 41 cols 0-10, 59-62
