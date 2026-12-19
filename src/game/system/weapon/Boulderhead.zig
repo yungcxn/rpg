@@ -15,7 +15,6 @@ const EntityDummy = @import("../../entity/Dummy.zig");
 const fx_particle = @import("../fx/particle.zig");
 const overworld = @import("../../overworld.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const fight_weapon_boulderhead = @import("../../fight/weapon/boulderhead.zig");
 const fx_particle_kind = @import("../../fx/particle/kind.zig");
 
@@ -61,10 +60,9 @@ pub const Spike = struct {
     }
 
     /// what stands there is struck as it rises
-    pub fn foot(self: Spike) [4]f32 {
+    pub fn foot(self: Spike) [4]i32 {
         const width = fight_weapon_boulderhead.spike_widths[self.size];
-        const at = engine_fixed.to_float(self.at);
-        return .{ at[0] - width / 2, at[1] - 3, width, 6 };
+        return engine_fixed.box_about(self.at, .{ width, 6 });
     }
 };
 
@@ -90,10 +88,9 @@ pub const Roll = struct {
         return self.from + engine_fixed.scale(self.way, self.out);
     }
 
-    pub fn box(self: Roll) [4]f32 {
-        const middle = engine_fixed.to_float(self.at());
-        const reach = engine_fixed.float_of(fight_weapon_boulderhead.roll_reach);
-        return .{ middle[0] - reach, middle[1] - reach / 2, 2 * reach, reach };
+    pub fn box(self: Roll) [4]i32 {
+        const reach = comptime @divExact(fight_weapon_boulderhead.roll_reach, engine_fixed.one);
+        return engine_fixed.box_about(self.at(), .{ 2 * reach, reach });
     }
 };
 
@@ -107,7 +104,7 @@ pub fn reset(self: *Boulderhead, _: Context) void {
 }
 
 /// the crack and the roll run on after the move
-pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
+pub fn step(self: *Boulderhead, context: Context, box: ?[4]i32) void {
     const scene = context.scene;
     const knocks = context.knocks;
     self.age_spikes(scene);
@@ -126,7 +123,7 @@ pub fn step(self: *Boulderhead, context: Context, box: ?[4]f32) void {
 
     const blow_box = box orelse return;
     if (scene.blade_was_out) return;
-    const impact = engine_fixed.from_floats(engine_vecmath.middle(blow_box));
+    const impact = engine_fixed.middle(blow_box);
     if (spec.motion == .boulderhead_slam) {
         crush(scene, knocks, impact, spec);
         ground_blow(scene, impact, crush_clods, FxJuice.leap_shake);
@@ -230,8 +227,7 @@ fn open_to(scene: Scene, crack: Crack, to: i32) i32 {
     var along = crack.run;
     while (along < to) {
         const next = @min(along + engine_fixed.one, to);
-        const front = engine_fixed.to_float(front_of(crack, next));
-        const box = [4]f32{ front[0] - 1, front[1] - 1, 2, 2 };
+        const box = engine_fixed.box_about(front_of(crack, next), .{ 2, 2 });
         if (world_grid.Tiles.first_solid_in(scene.solid, box) != null) return along;
         along = next;
     }
@@ -261,13 +257,13 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
         const topple = @max(crack.poise, mobs.poise[i], holds);
         _ = fight_hit.hit_mob_plain(scene, i, toppling, .heavy, honed, topple, spike.at, sound);
     }
-    if (!crack.dummy and engine_vecmath.overlaps(box, EntityDummy.body(overworld.baked.dummy))) {
+    if (!crack.dummy and engine_fixed.overlaps(box, EntityDummy.body(overworld.baked.dummy))) {
         crack.dummy = true;
         fight_hit.hit_dummy(scene, if (crack.way[0] < 0) -1 else 1, honed, .heavy);
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or
-            !engine_vecmath.overlaps(box, fight_hit.object_box(spot));
+            !engine_fixed.overlaps(box, fight_hit.object_box(spot));
         if (missed) continue;
         _ = fight_hit.hit_object(scene, i);
     }
@@ -369,11 +365,9 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     }
     const next = roll.out + fight_weapon_boulderhead.roll_speed;
     const reach = next + fight_weapon_boulderhead.roll_reach;
-    const ahead = engine_fixed.to_float(roll.from + engine_fixed.scale(roll.way, reach));
-    const walled = world_grid.Tiles.first_solid_in(
-        scene.solid,
-        .{ ahead[0] - 1, ahead[1] - 1, 2, 2 },
-    ) != null;
+    const tip = roll.from + engine_fixed.scale(roll.way, reach);
+    const ahead = engine_fixed.box_about(tip, .{ 2, 2 });
+    const walled = world_grid.Tiles.first_solid_in(scene.solid, ahead) != null;
     if (walled or next > fight_weapon_boulderhead.crack_run) {
         roll.back = true;
         scene.play_at(.boulderhead_reel, roll.at()[0]);

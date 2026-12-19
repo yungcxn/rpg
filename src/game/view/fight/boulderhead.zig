@@ -1,5 +1,4 @@
 //! Boulderhead's spikes and its rolling stone as drawn
-const engine_vecmath = @import("engine:vecmath.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const wellchain = @import("wellchain.zig");
 const EngineSorted = @import("engine:Sorted.zig");
@@ -83,7 +82,7 @@ fn add_roll(
     const key = engine_fixed.float_of(roll.from[1]) + @max(0, way[1]) * run + roll_over_spikes;
     if (engine_cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, key);
 
-    const feet = engine_vecmath.middle(player.feet());
+    const feet = engine_fixed.to_float(engine_fixed.middle(player.feet()));
     const hands = [2]f32{ feet[0] + way[0] * rope_hand_px, feet[1] - rope_hand_up };
     const eye = [2]f32{ at[0], at[1] - roll_eye_up };
     const slack: f32 = if (roll.back) 0 else 1;

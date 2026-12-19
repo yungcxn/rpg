@@ -12,8 +12,6 @@ const fight_hit = @import("../fight/hit.zig");
 const art_ground = @import("../../art/ground.zig");
 const art_prop = @import("../../art/prop.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_tile_grid = @import("engine:tile/grid.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
 const Context = @import("Context.zig");
 
@@ -57,7 +55,7 @@ pub const Wall = struct {
 walls: @import("engine:data/Pool.zig").Pool(Wall, max) = .{},
 
 /// the swing's first blow landed: with the level 3 node a honing finisher raises the wall
-pub fn landed(self: *Hedgecutter, context: Context, box: [4]f32) void {
+pub fn landed(self: *Hedgecutter, context: Context, box: [4]i32) void {
     const scene = context.scene;
     if (scene.edge.honed and scene.skilltree.has_class_art(.hedgecutter)) self.raise(scene, box);
 }
@@ -89,9 +87,9 @@ pub fn fenced(
 
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
-pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]f32) void {
-    const mid = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
-    const center = [2]i32{ engine_tile_grid.tile_of(mid[0]), engine_tile_grid.tile_of(mid[1]) };
+pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
+    const tile_size: engine_fixed.Vec = @splat(engine_shader_layout.tile_px);
+    const center = @divFloor(engine_fixed.px(engine_fixed.middle(box)), tile_size);
     const across: [2]i32 = switch (scene.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
@@ -135,20 +133,20 @@ fn rise_clear(scene: Scene, wall: *Wall) void {
         wall.waiting.unset(k);
         wall.up.set(k);
         wall.rose[k] = wall.age;
-        scene.parts.burst(.clod, .{ box[0] + half_tile, box[1] + 15 }, 1, rise_clods, 1.2, 1.3);
-        scene.play_at(.hedge_rise, engine_fixed.from_float(box[0] + half_tile));
+        scene.parts.burst(.clod, bramble_foot(box), 1, rise_clods, 1.2, 1.3);
+        scene.play_at(.hedge_rise, (box[0] + half_tile) * engine_fixed.one);
     }
 }
 
 // snags each unsnagged mob whose feet touch `box`; true when one was there
-fn mob_on(scene: Scene, wall: *Wall, box: [4]f32) bool {
+fn mob_on(scene: Scene, wall: *Wall, box: [4]i32) bool {
     var found = false;
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !engine_vecmath.overlaps(box, scene.mobs.base_of(i))) continue;
+        if (!scene.mobs.alive(i) or !engine_fixed.overlaps(box, scene.mobs.base_of(i))) continue;
         found = true;
         if (wall.snagged.isSet(i)) continue;
         wall.snagged.set(i);
-        snag(scene, i, engine_fixed.from_floats(engine_vecmath.middle(box)));
+        snag(scene, i, engine_fixed.middle(box));
     }
     return found;
 }
@@ -167,12 +165,10 @@ fn snag(scene: Scene, i: usize, from: engine_fixed.Vec) void {
 fn wither(scene: Scene, wall: *const Wall) void {
     var up_tiles = wall.up.iterator(.{});
     while (up_tiles.next()) |k| {
-        const box = tile_box(wall.at[k]);
-        const foot = [2]f32{ box[0] + half_tile, box[1] + 15 };
-        scene.parts.burst(.leaf_rust, foot, 8, wither_bits, 0.5, 0.4);
+        scene.parts.burst(.leaf_rust, bramble_foot(tile_box(wall.at[k])), 8, wither_bits, 0.5, 0.4);
     }
     const first = wall.up.findFirstSet() orelse return;
-    scene.play_at(.hedge_wither, engine_fixed.from_float(tile_box(wall.at[first])[0] + half_tile));
+    scene.play_at(.hedge_wither, (tile_box(wall.at[first])[0] + half_tile) * engine_fixed.one);
 }
 
 /// the cell bramble `k` shows at its age; the middle one is mirrored
@@ -191,12 +187,17 @@ pub fn cell(wall: Wall, k: usize) u32 {
     return @bitCast(out);
 }
 
-pub fn tile_box(at: [2]u8) [4]f32 {
-    const px: f32 = engine_shader_layout.tile_px;
-    return .{ @as(f32, @floatFromInt(at[0])) * px, @as(f32, @floatFromInt(at[1])) * px, px, px };
+pub fn tile_box(at: [2]u8) [4]i32 {
+    const tile = engine_shader_layout.tile_px;
+    return .{ @as(i32, at[0]) * tile, @as(i32, at[1]) * tile, tile, tile };
 }
 
-fn grown(box: [4]f32) [4]f32 {
+// where a bramble's bits burst from: its tile's foot, a px above the tile's bottom
+fn bramble_foot(box: [4]i32) @Vector(2, f32) {
+    return @floatFromInt(engine_fixed.Vec{ box[0] + half_tile, box[1] + 15 });
+}
+
+fn grown(box: [4]i32) [4]i32 {
     return .{ box[0] - 1, box[1] - 1, box[2] + 2, box[3] + 2 };
 }
 

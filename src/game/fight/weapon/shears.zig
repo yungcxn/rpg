@@ -16,8 +16,8 @@ pub const grip_ticks = 20;
 // `run_reach` px ahead in the run's lane is run past, the player ending `run_past` px beyond its
 // far edge (at most `run_most`); with none it is a plain dash of `run_px`
 pub const run_px = 48.0;
-pub const run_reach = 40.0;
-pub const run_past = 4.0;
+pub const run_reach = 40;
+pub const run_past = 4;
 pub const run_most = 112.0;
 
 pub fn second(damage: u16) u16 {

@@ -98,7 +98,7 @@ test "every herd size gets its own beds on a ring behind the collie, clear of it
         var mobs = herd_of(size);
         mobs.quiet = true;
         try t.expectEqual(engine_fixed.from_px(home), mobs.herd.bed(&mobs, 0).?);
-        const body = mobs.body_of(0);
+        const body = engine_fixed.box_to_float(mobs.body_of(0));
         const behind = engine_fixed.float_of(Herd.bed_behind);
         const ring = @Vector(2, f32){ home[0] + 16, home[1] + 16 - behind };
         for (1..size + 1) |i| {

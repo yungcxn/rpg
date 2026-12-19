@@ -574,8 +574,7 @@ fn step_weapons(self: *Game) void {
     }
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
-        const feet = self.player.feet();
-        const paws = @Vector(2, f32){ feet[0] + feet[2] / 2, feet[1] + feet[3] + 1 };
+        const paws = below_feet(&self.player);
         system_fx_particle.kick_up_ground(
             &self.parts,
             self.vitals.wetness,
@@ -652,12 +651,9 @@ fn step_body(self: *Game, stride: Stride) world_air.Crowns {
 fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
     const scene = self.make_scene();
     const feet = self.player.feet();
-    const tile_x: usize = @intFromFloat(
-        std.math.clamp(feet[0] / engine_shader_layout.tile_px, 0, world_grid.w - 1),
-    );
-    const tile_y: usize = @intFromFloat(
-        std.math.clamp(feet[1] / engine_shader_layout.tile_px, 0, world_grid.h - 1),
-    );
+    const tile = engine_shader_layout.tile_px;
+    const tile_x: usize = @intCast(std.math.clamp(@divFloor(feet[0], tile), 0, world_grid.w - 1));
+    const tile_y: usize = @intCast(std.math.clamp(@divFloor(feet[1], tile), 0, world_grid.h - 1));
     const ear = engine_fixed.to_float(self.player.feet_middle());
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
         scene.put(.howl, echo_gain, system_world_listener.forest_side(tile_x, tile_y), echo_pitch);
@@ -674,7 +670,7 @@ fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
         .near = overworld.baked.near[tile_y * world_grid.w + tile_x],
         .forest_pan = system_world_listener.forest_side(tile_x, tile_y),
         .weather = self.weather(),
-        .at = .{ feet[0], feet[1] },
+        .at = .{ @floatFromInt(feet[0]), @floatFromInt(feet[1]) },
         .still = self.player.mode == .idle,
         .crowns = crowns,
         .scared = system_world_listener.scared(&self.hush, ear),
@@ -710,11 +706,16 @@ pub fn blade_look(self: *const Game) art_player.sword.BladeLook {
     return self.skilltree.blade_gain(weapon);
 }
 
+// the px a row past the one just under the feet box, at its middle
+fn below_feet(player: *const Player) @Vector(2, f32) {
+    const feet = player.feet();
+    const below = engine_fixed.Vec{ feet[0] + @divFloor(feet[2], 2), feet[1] + feet[3] + 1 };
+    return @floatFromInt(below);
+}
+
 fn ledge_hop(self: *Game) void {
     const scene = self.make_scene();
-    const feet = self.player.feet();
-    const below = @Vector(2, f32){ feet[0] + feet[2] / 2, feet[1] + feet[3] + 1 };
-    const index = overworld.tile_index(below);
+    const index = overworld.tile_index(below_feet(&self.player));
     if (!overworld.baked.ledge[index]) return;
     const row: i32 = @intCast(index / world_grid.w);
     const land_feet_top = (row + 1) * engine_shader_layout.tile_px + 1;

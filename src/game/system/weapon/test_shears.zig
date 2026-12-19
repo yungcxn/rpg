@@ -85,7 +85,7 @@ fn charged_run(game: *Game) void {
 }
 
 // px the player's back edge ended past mob 0's far edge, run toward the right
-fn beyond(game: *const Game) f32 {
+fn beyond(game: *const Game) i32 {
     const feet = game.player.feet();
     const body = game.mobs.body_of(0);
     return feet[0] - (body[0] + body[2]);
@@ -97,7 +97,7 @@ test "shears: the run through ends just past the mob ahead, however wide, and tu
         game.mobs.kind[0] = kind;
         shears_at(&game, 30, .{ -1, 0 });
         charged_run(&game);
-        try t.expectApproxEqAbs(fight_weapon_shears.run_past, beyond(&game), 1);
+        try t.expect(@abs(beyond(&game) - fight_weapon_shears.run_past) <= 1);
         try t.expectEqual(.left, game.player.dir);
         try t.expect(game.mobs.hp[0] < 2000);
     }
@@ -108,11 +108,12 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     game.mobs.n = 0;
     game.player.weapon = .shears;
     const body = EntityDummy.body(overworld.baked.dummy);
-    test_util.feet_at(&game, .{ body[0] - 30, body[1] + body[3] - 4 });
+    const start = engine_fixed.Vec{ body[0] - 30, body[1] + body[3] - 4 };
+    test_util.feet_at(&game, @floatFromInt(start));
     game.player.dir = .right;
     charged_run(&game);
     const feet = game.player.feet();
-    try t.expectApproxEqAbs(fight_weapon_shears.run_past, feet[0] - (body[0] + body[2]), 1);
+    try t.expect(@abs(feet[0] - (body[0] + body[2]) - fight_weapon_shears.run_past) <= 1);
     try t.expectEqual(.left, game.player.dir);
     try t.expect(game.dummy.hits >= 1);
     const dummy_foot = overworld.baked.dummy + EntityDummy.foot_tile;

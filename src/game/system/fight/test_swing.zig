@@ -36,7 +36,7 @@ test "a sword swing: wind up, the blade out for its middle ticks, then back to i
     for (0..test_util.light1.windup) |_| game.step(.empty);
     const box = game.player.sword_box().?;
     const feet = game.player.feet();
-    try t.expect(box[0] >= feet[0] + feet[2] - 0.01);
+    try t.expect(box[0] >= feet[0] + feet[2]);
 }
 
 test "stamina: swings and rolls spend it, an empty bar starts nothing, rest refills it" {

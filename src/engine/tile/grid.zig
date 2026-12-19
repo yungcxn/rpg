@@ -4,19 +4,18 @@ const Bresenham = @import("engine:Bresenham.zig");
 const fixed = @import("engine:fixed.zig");
 const shader_layout = @import("engine:shader/layout.zig");
 
-const edge_epsilon = 0.001;
-
 pub fn Grid(comptime width: u32, comptime height: u32) type {
     return struct {
         pub const w = width;
         pub const h = height;
         pub const Solid = [w * h]bool;
 
-        pub fn first_solid_in(solid: *const Solid, box: [4]f32) ?[2]i32 {
+        /// the first solid tile under a box of whole px, row by row
+        pub fn first_solid_in(solid: *const Solid, box: [4]i32) ?[2]i32 {
             const left = tile_of(box[0]);
             const top = tile_of(box[1]);
-            const right = tile_of(box[0] + box[2] - edge_epsilon);
-            const bottom = tile_of(box[1] + box[3] - edge_epsilon);
+            const right = tile_of(box[0] + box[2] - 1);
+            const bottom = tile_of(box[1] + box[3] - 1);
             var tile_y = top;
             while (tile_y <= bottom) : (tile_y += 1) {
                 var tile_x = left;
@@ -96,8 +95,9 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
     };
 }
 
-pub fn tile_of(px: f32) i32 {
-    return @intFromFloat(@floor(px / shader_layout.tile_px));
+/// the tile a whole px lies in
+pub fn tile_of(px: i32) i32 {
+    return @divFloor(px, shader_layout.tile_px);
 }
 
 pub fn tile_pos(t: i32) f32 {

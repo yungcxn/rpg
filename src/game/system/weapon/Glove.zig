@@ -120,7 +120,7 @@ fn in_ring(from: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 fn feet_of(scene: Scene, target: fight_hit.Target) @Vector(2, f32) {
     return switch (target) {
         .mob => |i| engine_fixed.to_float(scene.mobs.feet(i)),
-        .dummy => EntityDummy.feet(overworld.baked.dummy),
+        .dummy => engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy)),
         .object => unreachable,
     };
 }
@@ -140,7 +140,7 @@ pub fn nearest(player: *const Player, mobs: *const EntityMobs) ?fight_hit.Target
     const feet = engine_fixed.to_float(player.feet_middle());
     var best: ?fight_hit.Target = null;
     var best_px: f32 = std.math.inf(f32);
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
     if (in_ring(dummy, feet)) {
         best = .dummy;
         best_px = engine_vecmath.distance(dummy, feet);
@@ -191,7 +191,7 @@ pub fn hands(self: *Glove, scene: Scene, given: Player.Input) Player.Input {
     return input;
 }
 
-pub fn step(self: *Glove, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Glove, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     // the cut in's freeze is over: its stomp plays on in the world (the hand forms, falls)
     if (self.cut_in and scene.juice.hit_stop == 0) {
@@ -275,7 +275,7 @@ pub const Around = struct {
 /// the glove's place this tick: the view draws it, a new act starts from it
 pub fn place(self: *const Glove, around: Around) glove_path.Place {
     const player = around.player;
-    const feet = engine_vecmath.middle(player.feet());
+    const feet = engine_fixed.to_float(engine_fixed.middle(player.feet()));
     const wagged = if (self.wag == 0) 0 else no_wag[no_wag.len -| self.wag];
     const hover = feet + @Vector(2, f32){ self.hover + wagged, hover_front };
     const state: glove_path.State = .{
@@ -318,13 +318,13 @@ pub fn body_of(
 ) glove_path.Body {
     const aimed = target orelse {
         const ahead = player.dir.ahead() * @as(@Vector(2, f32), @splat(air_px));
-        const feet = engine_vecmath.middle(player.feet());
+        const feet = engine_fixed.to_float(engine_fixed.middle(player.feet()));
         return .{ .feet = feet + ahead, .half = air_half, .face = air_face };
     };
     const dummy = overworld.baked.dummy;
     return switch (aimed) {
         .mob => |i| .of(mobs.body_of(i), engine_fixed.to_float(mobs.feet(i))),
-        .dummy => .of(EntityDummy.body(dummy), EntityDummy.feet(dummy)),
+        .dummy => .of(EntityDummy.body(dummy), engine_fixed.to_float(EntityDummy.feet(dummy))),
         .object => unreachable,
     };
 }

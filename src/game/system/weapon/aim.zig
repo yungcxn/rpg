@@ -12,7 +12,7 @@ pub const Prey = union(enum) { mob: u8, dummy };
 pub fn ground(scene: Scene, body: Prey) engine_fixed.Vec {
     return switch (body) {
         .mob => |i| .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) },
-        .dummy => engine_fixed.from_floats(EntityDummy.feet(overworld.baked.dummy)),
+        .dummy => EntityDummy.feet(overworld.baked.dummy),
     };
 }
 

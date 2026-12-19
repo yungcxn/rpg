@@ -132,7 +132,9 @@ pub fn by_well() @Vector(2, f32) {
     const kinds = overworld.baked.interactable_kind;
     const at = std.mem.indexOfScalar(entity_interactable.Interactable, kinds, .well).?;
     const well_foot = entity_interactable.foot(.well, overworld.baked.interactable_pos[at]);
-    return .{ well_foot[0] + well_foot[2] / 2, well_foot[1] + well_foot[3] + 4 };
+    const middle = well_foot[0] + @divFloor(well_foot[2], 2);
+    const below = engine_fixed.Vec{ middle, well_foot[1] + well_foot[3] + 4 };
+    return @floatFromInt(below);
 }
 
 pub const Heard = std.enums.EnumArray(recipe.Id, u32);

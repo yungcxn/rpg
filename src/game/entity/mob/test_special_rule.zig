@@ -134,7 +134,7 @@ test "a bowled crab into a wall stops flush, both take the slam and it stands op
     const end, _ = rolled(&mobs, &solid);
     try t.expectEqual(@as(?mob.Event, .slam), end);
     const base = mobs.base_of(0);
-    try t.expectEqual(@as(f32, 15 * 16), base[1] + base[3]);
+    try t.expectEqual(15 * 16, base[1] + base[3]);
     try t.expectEqual(crab.hp - roll.slam_harm, mobs.hp[0]);
     try t.expectEqual(mob.State.open, mobs.state[0]);
     try t.expectEqual(roll.stun, mobs.timer[0]);

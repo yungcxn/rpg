@@ -385,7 +385,7 @@ test "hit sparks land on the tripod's own ground, not eleven px above it" {
     var game = Game.init_plain();
     lone_tripod(&game, .{ 0, 0 });
     game.mobs.hp[0] = 1000;
-    const base = game.mobs.base_of(0);
+    const base = engine_fixed.box_to_float(game.mobs.base_of(0));
     _ = hit.hit_mob(game.make_scene(), 0, .light, 1, 0, game.player.feet_middle(), .clank);
     var seen = false;
     for (0..game.parts.n) |i| {

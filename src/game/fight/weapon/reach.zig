@@ -15,7 +15,7 @@ pub const aside_ahead = 40;
 // the heavies hop back off a heavy body this far, and the px short of one that ends the run in a
 // hop back
 const hop = engine_fixed.sub(30);
-pub const bump_px = 4.0;
+pub const bump_px = 4;
 // the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
 // apart in the heap across and behind
 pub const rake_reach = [3]i32{ 34, 48, 48 };

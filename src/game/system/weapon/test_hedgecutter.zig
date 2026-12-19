@@ -50,7 +50,7 @@ fn grazer_by_wall(game: *Game) void {
     const base = game.mobs.base_of(0);
     const at = [2]u8{
         @intCast(engine_tile_grid.tile_of(base[0] + base[2]) + 1),
-        @intCast(engine_tile_grid.tile_of(base[1] + base[3] / 2)),
+        @intCast(engine_tile_grid.tile_of(base[1] + @divFloor(base[3], 2))),
     };
     var wall: Hedgecutter.Wall = .{ .age = 2 * Hedgecutter.rise_frame };
     wall.at[1] = at;

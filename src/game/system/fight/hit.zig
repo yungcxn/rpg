@@ -12,8 +12,8 @@ pub const Target = union(enum) {
     pub fn middle(self: Target, mobs: *const EntityMobs) engine_fixed.Vec {
         return switch (self) {
             .mob => |i| mobs.middle(i),
-            .dummy => box_middle(EntityDummy.body(overworld.baked.dummy)),
-            .object => |i| box_middle(object_box(overworld.baked.obj_pos[i])),
+            .dummy => engine_fixed.middle(EntityDummy.body(overworld.baked.dummy)),
+            .object => |i| engine_fixed.middle(object_box(overworld.baked.obj_pos[i])),
         };
     }
 };
@@ -36,7 +36,6 @@ const Scene = @import("../Scene.zig");
 const EntityDummy = @import("../../entity/Dummy.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const entity_mob_cue = @import("../../entity/mob/cue.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const test_util = @import("../test_util.zig");
@@ -305,7 +304,7 @@ pub fn burst_at(
     poise: u8,
     sound: recipe.Id,
 ) EntityMobs.Set {
-    const dummy = engine_fixed.from_floats(EntityDummy.feet(overworld.baked.dummy));
+    const dummy = EntityDummy.feet(overworld.baked.dummy);
     if (engine_fixed.within(dummy, at, radius)) {
         hit_dummy(scene, if (dummy[0] > at[0]) 1 else -1, damage, .heavy);
     }
@@ -367,19 +366,16 @@ pub fn hit_object(scene: Scene, i: usize) bool {
     return true;
 }
 
-// shortcut: the dummy's and objects' boxes stay px floats until fp-boxes
-fn box_middle(box: [4]f32) engine_fixed.Vec {
-    return engine_fixed.from_floats(engine_vecmath.middle(box));
-}
-
-pub fn object_box(spot: @Vector(2, f32)) [4]f32 {
-    return .{ spot[0] + object_inset, spot[1] + object_inset, object_size, object_size };
+pub fn object_box(spot: @Vector(2, f32)) [4]i32 {
+    const inset: engine_fixed.Vec = @splat(object_inset);
+    const corner = engine_fixed.px(engine_fixed.from_floats(spot)) + inset;
+    return .{ corner[0], corner[1], object_size, object_size };
 }
 
 pub fn riposte_target(scene: Scene) ?usize {
     const box = scene.player.reach_box(fight_class.spec(scene.player.fighter(), .riposte));
     for (0..scene.mobs.n) |i| {
-        if (scene.mobs.open(i) and engine_vecmath.overlaps(box, scene.mobs.body_of(i))) return i;
+        if (scene.mobs.open(i) and engine_fixed.overlaps(box, scene.mobs.body_of(i))) return i;
     }
     return null;
 }

@@ -266,8 +266,12 @@ fn place(game: *sim.Game, at: Place) void {
             game.player.dir = .left;
         },
         .hazard => for (world.hazards) |box| {
-            const tx: usize = @intFromFloat((box[0] + box[2] / 2) / engine_shader_layout.tile_px);
-            const ty: usize = @intFromFloat((box[1] + box[3] / 2) / engine_shader_layout.tile_px);
+            const middle = @divFloor(
+                engine_fixed.px(engine_fixed.middle(box)),
+                @as(engine_fixed.Vec, @splat(engine_shader_layout.tile_px)),
+            );
+            const tx: usize = @intCast(middle[0]);
+            const ty: usize = @intCast(middle[1]);
             if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
             return stand(game, tx - 1, ty);
         },

@@ -24,7 +24,8 @@ fn tall_tile() @Vector(2, f32) {
 
 test "the Hedgecutter through tall plants throws chaff and a whisk; other blades do not" {
     const at = tall_tile();
-    const box = [4]f32{ at[0] - 4, at[1] - 4, 8, 8 };
+    const corner: engine_fixed.Vec = @intFromFloat(at);
+    const box = [4]i32{ corner[0] - 4, corner[1] - 4, 8, 8 };
     var game = Game.init_plain();
     game.player.weapon = .bridgebreaker;
     cloud.cut(game.make_scene(), box);

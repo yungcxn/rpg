@@ -12,7 +12,6 @@ const player_sound = @import("../player/sound.zig");
 const Wellchain = @import("Wellchain.zig");
 const fight_weapon_reach = @import("../../fight/weapon/reach.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const recipe = @import("recipe");
 
 const Bite = @import("Bite.zig");
@@ -26,7 +25,7 @@ caught: EntityMobs.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
-pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Reach, context: Context, box: ?[4]i32) ?[4]i32 {
     const scene = context.scene;
     const player = scene.player;
     const no_rake = box == null or context.held != .reach or player.move != .charged;
@@ -49,7 +48,9 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]f32) ?[4]f32 {
         low = @min(low, tip);
         high = @max(high, tip);
     }
-    return .{ low[0], low[1], high[0] - low[0], high[1] - low[1] };
+    const corner: engine_fixed.Vec = @intFromFloat(@floor(low));
+    const far: engine_fixed.Vec = @intFromFloat(@ceil(high));
+    return .{ corner[0], corner[1], far[0] - corner[0], far[1] - corner[1] };
 }
 
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
@@ -145,7 +146,7 @@ fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
     const way = engine_fixed.from_px(scene.player.dir.way());
     const want = scene.player.spec().reach - fight_weapon_reach.bay_short;
     const out = Wellchain.out_to(scene, scene.mobs.body_of(i));
-    const gap = engine_fixed.from_float(@as(f32, @floatFromInt(want)) - out);
+    const gap = (want - out) * engine_fixed.one;
     if (gap <= 0) return;
     knocks.hurl(scene, i, way, EntityMobs.push_for(gap), harm_of(scene));
 }
@@ -170,7 +171,7 @@ fn harm_of(scene: Scene) u16 {
 /// after the blade's hits: the run stops short of a heavy body, the rake carries its catch round
 /// into one heap ahead and makes all it struck annoying, then a heavy that met a heavy body
 /// hops back out of reach
-pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Reach, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     const player = scene.player;
     if (context.held != .reach or player.mode != .attack) return;
@@ -194,19 +195,12 @@ pub fn step(self: *Reach, context: Context, _: ?[4]f32) void {
 
 // a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches
 fn heavy_ahead(scene: Scene) bool {
-    const feet = scene.player.feet();
-    const ahead = scene.player.dir.ahead();
-    const gap = fight_weapon_reach.bump_px;
-    const box = [4]f32{
-        feet[0] + @min(0, ahead[0] * gap),
-        feet[1] + @min(0, ahead[1] * gap),
-        feet[2] + @abs(ahead[0]) * gap,
-        feet[3] + @abs(ahead[1]) * gap,
-    };
+    const gap: engine_fixed.Vec = @splat(fight_weapon_reach.bump_px);
+    const box = engine_fixed.stretched(scene.player.feet(), scene.player.dir.way() * gap);
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or mobs.row(i).heft == .small) continue;
-        if (engine_vecmath.overlaps(box, mobs.body_of(i))) return true;
+        if (engine_fixed.overlaps(box, mobs.body_of(i))) return true;
     }
     return false;
 }

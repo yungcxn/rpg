@@ -188,7 +188,7 @@ const Place = struct {
     loudness: EngineDevMeter.Loudness,
     ticks: u32 = 0,
     moved: bool = false,
-    feet: [4]f32 = @splat(0),
+    feet: [4]i32 = @splat(0),
     name: []const u8 = "",
     hour: f32 = 0,
     weather: sim.world_weather.Kind = .clear,
@@ -218,7 +218,8 @@ const Place = struct {
 
 fn place_name(game: *const sim.Game) []const u8 {
     const feet = game.player.feet();
-    const near = sim.overworld.baked.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
+    const corner: @Vector(2, f32) = @floatFromInt(@Vector(2, i32){ feet[0], feet[1] });
+    const near = sim.overworld.baked.near[sim.overworld.tile_index(corner)];
     var best: ?usize = null;
     for (near, 0..) |distance, index| {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;

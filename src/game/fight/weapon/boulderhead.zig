@@ -26,7 +26,7 @@ pub const crack_speed = engine_fixed.sub(4);
 pub const spike_first = engine_fixed.sub(4);
 pub const spike_every = engine_fixed.sub(5);
 pub const spike_side = engine_fixed.sub(3);
-pub const spike_widths = [3]f32{ 7, 9, 11 };
+pub const spike_widths = [3]i32{ 7, 9, 11 };
 pub const spike_heights = [3]f32{ 12, 18, 26 };
 // Millstone roll: a tick the stone rolls out (with the crack's front) and is reeled back, a tick
 // it throws aside what it meets, how far it reaches round its middle on the ground

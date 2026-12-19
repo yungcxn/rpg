@@ -1,6 +1,6 @@
 //! Back To Ashes drawn: its fire circle of flames round the player, each flickering out of step
 
-const engine_vecmath = @import("engine:vecmath.zig");
+const engine_fixed = @import("engine:fixed.zig");
 const Seen = @import("Seen.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const art_fx = @import("../../art/fx.zig");
@@ -15,7 +15,7 @@ const flame_foot = 14;
 pub fn add(sorted: *EngineSorted, seen: Seen) void {
     const circle = &seen.runs.fire;
     if (!circle.on) return;
-    const feet = engine_vecmath.middle(seen.player.feet());
+    const feet = engine_fixed.to_float(engine_fixed.middle(seen.player.feet()));
     for (SystemWeaponFire.flames(circle, feet), 0..) |flame, index| {
         const frame = art_fx.flame[(seen.tick / circle_frame_ticks + index) % art_fx.flame.len];
         const sprite = engine_sheet_cell.sprite(

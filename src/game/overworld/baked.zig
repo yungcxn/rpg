@@ -46,7 +46,8 @@ pub const Overworld = struct {
     fireflies: []const [2]f32,
     trees: []const [2]f32,
     tall: [world_grid.w * world_grid.h]art_ground.flora.Plant,
-    hazards: []const [4]f32,
+    // whole px
+    hazards: []const [4]i32,
     dummy: [2]f32,
     // whole px
     mob_homes: []const [2]i32,

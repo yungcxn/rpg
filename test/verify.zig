@@ -34,7 +34,7 @@ fn finite_xy(point: [2]f32) Error!void {
     if (!std.math.isFinite(point[0]) or !std.math.isFinite(point[1])) return error.NotFinite;
 }
 
-fn map_px() [2]f32 {
+fn map_px() [2]i32 {
     return .{
         sim.world_grid.w * engine_shader_layout.tile_px,
         sim.world_grid.h * engine_shader_layout.tile_px,
@@ -45,7 +45,7 @@ pub fn on_map(game: *const sim.Game) Error!void {
     if (!inside(game.player.feet())) return error.OffMap;
 }
 
-fn inside(box: [4]f32) bool {
+fn inside(box: [4]i32) bool {
     const map = map_px();
     return box[0] >= 0 and box[1] >= 0 and box[0] + box[2] <= map[0] and box[1] + box[3] <= map[1];
 }
@@ -140,12 +140,12 @@ test "a mob pushed into a wall is caught" {
             break;
         }
     }
-    const tile: f32 = engine_shader_layout.tile_px;
-    const at = [2]f32{
-        @as(f32, @floatFromInt(wall % sim.world_grid.w)) * tile,
-        @as(f32, @floatFromInt(wall / sim.world_grid.w)) * tile,
+    const tile = engine_shader_layout.tile_px;
+    const at = engine_fixed.Vec{
+        @as(i32, @intCast(wall % sim.world_grid.w)) * tile,
+        @as(i32, @intCast(wall / sim.world_grid.w)) * tile,
     };
     const base = game.mobs.base_of(0);
-    game.mobs.pos[0] += engine_fixed.from_floats(.{ at[0] - base[0], at[1] - base[1] });
+    game.mobs.pos[0] += engine_fixed.from_px(at - engine_fixed.Vec{ base[0], base[1] });
     try std.testing.expectError(error.FeetInSolid, mobs(&game));
 }

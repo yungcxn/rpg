@@ -118,7 +118,7 @@ pub fn finish(
         out.shallow[y * world_grid.w + x] = builder.shallow[y][x];
         out.tall[y * world_grid.w + x] = builder.tall[y][x];
     };
-    out.hazards = try gpa.dupe([4]f32, builder.hazard[0..builder.n_hazards]);
+    out.hazards = try gpa.dupe([4]i32, builder.hazard[0..builder.n_hazards]);
     const placed_n = builder.n_interactables;
     out.interactable_pos = try gpa.dupe([2]f32, builder.interactable_pos[0..placed_n]);
     out.interactable_kind = try gpa.dupe(

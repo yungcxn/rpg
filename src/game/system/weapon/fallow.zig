@@ -36,7 +36,7 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
 /// the spin whirls a turn more a level (set outside the spin, never mid whirl); each new turn
 /// of the whirling spin reaps again; level 3: the heavy's own press carries on into the dash
 /// back as its chain opens
-pub fn step(_: *@This(), context: Context, _: ?[4]f32) void {
+pub fn step(_: *@This(), context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     const player = scene.player;
     if (context.held != .fallow) return;

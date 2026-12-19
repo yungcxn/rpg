@@ -1,6 +1,5 @@
 //! the frame's lights: lantern, lamps, windows, Glowy's lamp, flares, shots, cable, eyes, glows
 
-const engine_vecmath = @import("engine:vecmath.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const camera = @import("../camera.zig");
@@ -174,7 +173,7 @@ pub fn lights(
     }
     // the ring burns on: its glow fades in daylight as a lamp's does (at noon it dithered dots)
     if (game.runs.fire.on) {
-        const feet = engine_vecmath.middle(game.player.feet());
+        const feet = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
         const color = engine_daylight.by_night(fire_color, sun);
         lit.add(.{ .x = feet[0], .y = feet[1], .radius = circle_light_radius, .color = color });
     }
@@ -297,7 +296,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
-    const at = engine_vecmath.middle(game.player.feet());
+    const at = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
     game.uses.flares.items[2] = .{ .at = at, .left = 10 };
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 1, lit.len);
@@ -345,7 +344,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
         game.set_hour(hour);
         game.runs.fire.on = true;
         const cam = camera.corner(&game.player, .{}, view);
-        const at = engine_vecmath.middle(game.player.feet());
+        const at = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
         for (lights(&buf, &game, .{}, cam, view)) |light| {
             const here = light.x == at[0] and light.y == at[1];
             if (here and light.radius == circle_light_radius) color.* = light.color;

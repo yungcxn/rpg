@@ -25,7 +25,7 @@ fn glove_at(dx: f32) Game {
     test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.grazer});
     game.mobs.n = 1;
     test_util.still(&game, 0);
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 3 * Glove.reach_x, 0 });
     const feet = engine_fixed.to_float(game.player.feet_middle());
     const shift = feet + @Vector(2, f32){ dx, 0 } - engine_fixed.to_float(game.mobs.feet(0));

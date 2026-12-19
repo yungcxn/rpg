@@ -833,15 +833,14 @@ fn between(from: engine_fixed.Vec, to: engine_fixed.Vec, alpha: f32) @Vector(2, 
 }
 
 /// the feet's box in whole px, the box the slide moves
-pub fn feet(self: *const Player) [4]f32 {
-    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(self.pos));
+pub fn feet(self: *const Player) [4]i32 {
+    const at = engine_fixed.px(self.pos);
     return .{ at[0] + box_x, at[1] + box_y, box_w, box_h };
 }
 
 /// the feet box's middle in subpixels
 pub fn feet_middle(self: *const Player) engine_fixed.Vec {
-    return self.pos + engine_fixed.from_px(.{ box_x, box_y }) +
-        engine_fixed.from_px(.{ box_w, box_h }) / @as(engine_fixed.Vec, @splat(2));
+    return self.pos + engine_fixed.middle(box);
 }
 
 /// the casting hands: hands_out px ahead of the feet along the facing, hands_up px over them
@@ -862,26 +861,25 @@ pub fn flinching(self: *const Player) bool {
 }
 
 // the mode first: an idle tick needs no spec
-pub fn sword_box(self: *const Player) ?[4]f32 {
+pub fn sword_box(self: *const Player) ?[4]i32 {
     if (self.mode != .attack) return null;
     const move_spec = self.spec();
     if (!move_spec.blade() or !move_spec.out(self.mode_ticks)) return null;
     return self.reach_box(move_spec);
 }
 
-pub fn reach_box(self: *const Player, move_spec: fight_combat.Spec) [4]f32 {
+pub fn reach_box(self: *const Player, move_spec: fight_combat.Spec) [4]i32 {
     const feet_box = self.feet();
-    const mid = @Vector(2, f32){ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
-    const reach: f32 = @floatFromInt(move_spec.reach);
-    const sweep: f32 = @floatFromInt(move_spec.sweep);
-    const area: f32 = @floatFromInt(move_spec.niche.area);
+    const mid = engine_fixed.px(engine_fixed.middle(feet_box));
+    const reach = move_spec.reach;
+    const sweep = move_spec.sweep;
+    const area = move_spec.niche.area;
     if (area > 0) {
-        const ahead = self.dir.ahead();
-        const center = @Vector(2, f32){ mid[0] + ahead[0] * reach, mid[1] + ahead[1] * reach };
+        const center = mid + self.dir.way() * @as(engine_fixed.Vec, @splat(reach));
         return .{ center[0] - area, center[1] - area, area * 2, area * 2 };
     }
 
-    const half = sweep / 2;
+    const half = @divFloor(sweep, 2);
     return switch (self.dir) {
         .right => .{ feet_box[0] + feet_box[2], mid[1] - half - blade_rise_side, reach, sweep },
         .left => .{ feet_box[0] - reach, mid[1] - half - blade_rise_side, reach, sweep },

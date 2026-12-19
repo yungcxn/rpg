@@ -1,4 +1,5 @@
 //! Hedgecutter's wall of brambles as drawn
+const engine_fixed = @import("engine:fixed.zig");
 const Seen = @import("Seen.zig");
 const EngineSorted = @import("engine:Sorted.zig");
 const engine_cull = @import("engine:cull.zig");
@@ -11,7 +12,7 @@ pub fn add(sorted: *EngineSorted, seen: Seen) void {
         if (!wall.stands()) continue;
         var up_tiles = wall.up.iterator(.{});
         while (up_tiles.next()) |tile| {
-            const box = SystemWeaponHedgecutter.tile_box(wall.at[tile]);
+            const box = engine_fixed.box_to_float(SystemWeaponHedgecutter.tile_box(wall.at[tile]));
             const sprite = engine_sheet_cell.sprite(
                 box[0],
                 box[1],

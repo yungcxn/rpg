@@ -9,7 +9,6 @@ const overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const card_worn = @import("../card/worn.zig");
 const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 
 const knock_speed = engine_fixed.sub(3);
 
@@ -52,8 +51,8 @@ pub fn hazards(scene: Scene) void {
     if (scene.player.invulnerable()) return;
     const feet = scene.player.feet();
     for (overworld.baked.hazards) |box| {
-        if (!engine_vecmath.overlaps(feet, box)) continue;
-        take(scene, fight_hp.half_heart, engine_fixed.from_floats(engine_vecmath.middle(box)));
+        if (!engine_fixed.overlaps(feet, box)) continue;
+        take(scene, fight_hp.half_heart, engine_fixed.middle(box));
         return;
     }
 }

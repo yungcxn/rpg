@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-19 01:20",
-      "secs": 66.128086608,
+      "at": "2026-12-19 01:44",
+      "secs": 66.458511768,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -171,7 +171,7 @@
     },
     {
       "at": "2026-12-18 22:58",
-      "what": "shortcut: engine/fixed.zig to_float, float_of, from_float, from_floats bridge the subpixel sim to what is still float: Spec lengths (fp-specs), boxes (shot boxes too), Lane, dummy and object spots (fp-boxes), Glove path, Wellchain swing, Reach rake, Fire circle (fp-weapons), the fx helpers and pool (fp-fx), item Uses, world use, sight casts, Homesick trail (fp-sweep)",
+      "what": "shortcut: engine/fixed.zig to_float, float_of, from_float, from_floats, box_to_float bridge the subpixel sim to what is still float: baked dummy, object and interactable spots, tile_index (fp-baked), Glove path, Wellchain swing, Reach rake, Fire circle (fp-weapons), the fx helpers and pool (fp-fx), item Uses, world use, sight casts, Homesick trail (fp-sweep)",
       "note": ""
     },
     {

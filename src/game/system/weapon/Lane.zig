@@ -12,11 +12,11 @@ const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const Lane = @This();
 
 // the facing's axis (0 across the screen, 1 down it) and its sign; the player's feet across it
-// and along it
+// and along it, whole px
 along: usize,
-sign: f32,
-across: @Vector(2, f32),
-own: @Vector(2, f32),
+sign: i32,
+across: @Vector(2, i32),
+own: @Vector(2, i32),
 
 pub fn of(player: *const Player) Lane {
     const axis = axis_of(player.dir);
@@ -30,7 +30,7 @@ pub fn of(player: *const Player) Lane {
     };
 }
 
-fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: f32 } {
+fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: i32 } {
     return switch (dir) {
         .right => .{ .along = 0, .sign = 1 },
         .left => .{ .along = 0, .sign = -1 },
@@ -40,7 +40,7 @@ fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: f32 } {
 }
 
 // along the facing: a box's edge nearest and farthest ahead, as px along the lane
-fn span(box: [4]f32, axis: usize, sign: f32) @Vector(2, f32) {
+fn span(box: [4]i32, axis: usize, sign: i32) @Vector(2, i32) {
     const low = box[axis] * sign;
     const high = (box[axis] + box[axis + 2]) * sign;
     return .{ @min(low, high), @max(low, high) };
@@ -50,14 +50,9 @@ pub fn cross(lane: Lane) usize {
     return 1 - lane.along;
 }
 
-/// the player's feet middle across the lane
-pub fn middle(lane: Lane) f32 {
-    return (lane.across[0] + lane.across[1]) / 2;
-}
-
 // px from the player's front edge to `body`'s near edge when it stands in the lane ahead within
 // `reach` and nearer than `best`
-fn gap(lane: Lane, body: [4]f32, reach: f32, best: f32) ?f32 {
+fn gap(lane: Lane, body: [4]i32, reach: i32, best: i32) ?i32 {
     const side = lane.cross();
     const beside = body[side] >= lane.across[1] or body[side] + body[side + 2] <= lane.across[0];
     if (beside) return null;
@@ -69,9 +64,9 @@ fn gap(lane: Lane, body: [4]f32, reach: f32, best: f32) ?f32 {
 }
 
 /// the nearest live mob or the dummy whose near edge lies within `reach` px ahead in the lane
-pub fn nearest(lane: Lane, scene: Scene, reach: f32) ?fight_hit.Target {
+pub fn nearest(lane: Lane, scene: Scene, reach: i32) ?fight_hit.Target {
     var best: ?fight_hit.Target = null;
-    var best_gap = std.math.floatMax(f32);
+    var best_gap: i32 = std.math.maxInt(i32);
     if (lane.gap(EntityDummy.body(overworld.baked.dummy), reach, best_gap)) |distance| {
         best = .dummy;
         best_gap = distance;
@@ -85,7 +80,7 @@ pub fn nearest(lane: Lane, scene: Scene, reach: f32) ?fight_hit.Target {
 }
 
 /// the body aimed past: a mob's (a struck one is knocked on ahead) or the dummy's
-pub fn body_of(scene: Scene, target: fight_hit.Target) [4]f32 {
+pub fn body_of(scene: Scene, target: fight_hit.Target) [4]i32 {
     return switch (target) {
         .mob => |i| scene.mobs.body_of(i),
         .dummy => EntityDummy.body(overworld.baked.dummy),
@@ -94,12 +89,12 @@ pub fn body_of(scene: Scene, target: fight_hit.Target) [4]f32 {
 }
 
 /// px from the player's back edge to the far edge of `body` along the lane
-pub fn to_far(lane: Lane, body: [4]f32) f32 {
+pub fn to_far(lane: Lane, body: [4]i32) i32 {
     return span(body, lane.along, lane.sign)[1] - lane.own[0];
 }
 
 /// the player's back edge has gone past the far edge of `body`
-pub fn passed(lane: Lane, body: [4]f32) bool {
+pub fn passed(lane: Lane, body: [4]i32) bool {
     return lane.to_far(body) < 0;
 }
 

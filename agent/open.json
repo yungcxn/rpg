@@ -25,7 +25,7 @@
       "title": "perf: fix the 154 FIXME perf comments, measured one by one",
       "topic": "perf",
       "state": "ready",
-      "at": "2026-12-18 22:58",
+      "at": "2026-12-19 01:36",
       "after": [],
       "notes": [
         "grep -rn \"FIXME perf\" src build.zig agent/tool; each says problem, fix, gain, measure",
@@ -211,11 +211,19 @@
         {
           "id": "fp-boxes",
           "title": "boxes whole px [4]i32: overlaps, first_solid_in, body_of, base_of, feet, reach_box",
+          "state": "done",
+          "notes": [
+            "built: fixed.zig overlaps, middle, box_about, stretched; every sim box [4]i32",
+            "Lane, Wellchain stop, Knocks flight, hazards, grid and sight on whole px",
+            "test-quick green; left: gate, goldens if moved, ab perf"
+          ]
+        },
+        {
+          "id": "fp-baked",
+          "title": "baked dummy, object and interactable spots and tile_index as whole px; their bridges cut",
           "state": "ready",
           "notes": [
-            "also Lane (Shears) and Knocks into_mob: pure box math, moved from fp-shots",
-            "plan: fixed.zig Box [4]i32 whole px + overlaps, middle (subpx); grid first_solid_in",
-            "~45 files hold [4]f32 sim boxes (grep minus view, Renderer, ui); weapon floats bridge"
+            "found in fp-boxes: Dummy.body, object_box, interactable foot, bait_box floor float spots"
           ]
         },
         {

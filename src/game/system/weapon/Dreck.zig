@@ -100,7 +100,7 @@ pub fn flashes(self: *const Dreck, i: usize) bool {
 
 /// the full flash runs out; the twist stuck in its mobs: each struck one stands pinned on the
 /// blade while it waits
-pub fn step(self: *Dreck, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Dreck, context: Context, _: ?[4]i32) void {
     self.full_left -|= 1;
     const scene = context.scene;
     const player = scene.player;

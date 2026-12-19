@@ -87,8 +87,10 @@ pub fn overlay(
     var canvas: Canvas = .{ .out = out, .cam = cam, .view = view };
     if (layer != .actors) the_world(&canvas, game);
     if (layer != .world) {
-        canvas.rect(EntityDummy.body(overworld.baked.dummy), hurt);
-        for (0..game.shots.n) |i| canvas.bold(game.shots.box(i), striking);
+        canvas.rect(engine_fixed.box_to_float(EntityDummy.body(overworld.baked.dummy)), hurt);
+        for (0..game.shots.n) |i| {
+            canvas.bold(engine_fixed.box_to_float(game.shots.box(i)), striking);
+        }
         for (0..game.mobs.n) |i| mob_boxes(&canvas, game, i);
         the_player(&canvas, &game.player, look);
     }
@@ -104,11 +106,11 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     canvas.edges(&under, low);
     canvas.edges(&world.shallow, water);
     canvas.edges(&world.ledge, ledge);
-    for (world.hazards) |box| canvas.rect(box, hazard);
+    for (world.hazards) |box| canvas.rect(engine_fixed.box_to_float(box), hazard);
     clouds(canvas, &game.clouds);
     hedges(canvas, &game.runs.hedgecutter);
     for (world.interactable_pos, world.interactable_kind) |pos, kind| {
-        canvas.rect(entity_interactable.foot(kind, pos), reach);
+        canvas.rect(engine_fixed.box_to_float(entity_interactable.foot(kind, pos)), reach);
     }
     for (world.pickup_pos, 0..) |pos, i| {
         if (!game.progress.taken.isSet(i)) canvas.rect(tile(pos), reach);
@@ -126,15 +128,17 @@ fn hedges(canvas: *Canvas, hedge: *const SystemWeaponHedgecutter) void {
         if (!hedge_wall.stands()) continue;
         var up = hedge_wall.up.iterator(.{});
         while (up.next()) |tile_index| {
-            const box = SystemWeaponHedgecutter.tile_box(hedge_wall.at[tile_index]);
+            const tile_box = SystemWeaponHedgecutter.tile_box(hedge_wall.at[tile_index]);
+            const box = engine_fixed.box_to_float(tile_box);
             if (hedge_wall.holds()) canvas.bold(box, hazard) else canvas.rect(box, hazard);
         }
         var waiting = hedge_wall.waiting.iterator(.{});
         while (waiting.next()) |tile_index| {
-            canvas.rect(SystemWeaponHedgecutter.tile_box(hedge_wall.at[tile_index]), spots);
+            const tile_box = SystemWeaponHedgecutter.tile_box(hedge_wall.at[tile_index]);
+            canvas.rect(engine_fixed.box_to_float(tile_box), spots);
         }
         const middle_tile = hedge_wall.at[SystemWeaponHedgecutter.tiles / 2];
-        const box = SystemWeaponHedgecutter.tile_box(middle_tile);
+        const box = engine_fixed.box_to_float(SystemWeaponHedgecutter.tile_box(middle_tile));
         var row: [16]u8 = undefined;
         const left = SystemWeaponHedgecutter.ticks - hedge_wall.age;
         const words = std.fmt.bufPrint(&row, "hedge {d}", .{left}) catch "hedge";
@@ -211,7 +215,7 @@ const cloud_colors = std.EnumArray(WorldClouds.Kind, palette.Color).init(.{
 fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
     const mobs = &game.mobs;
     const mid = engine_fixed.to_float(mobs.middle(mob));
-    const head = [2]f32{ mid[0], mobs.body_of(mob)[1] - 1 };
+    const head = [2]f32{ mid[0], engine_fixed.box_to_float(mobs.body_of(mob))[1] - 1 };
     const state = mobs.state[mob];
     var more: Extra = .{};
     kind_view(canvas, mobs, &game.solid, ear(&game.player), mob, &more);
@@ -225,15 +229,15 @@ fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
     if (state == .patrol) {
         canvas.circle(mid, engine_fixed.float_of(mobs.spot_reach(mob)), spots);
     } else canvas.circle(mid, engine_fixed.float_of(senses.give_up), lets_go);
-    canvas.rect(mobs.base_of(mob), collide);
-    canvas.rect(mobs.body_of(mob), hurt);
+    canvas.rect(engine_fixed.box_to_float(mobs.base_of(mob)), collide);
+    canvas.rect(engine_fixed.box_to_float(mobs.body_of(mob)), hurt);
     const way = engine_fixed.to_float(mobs.aim[mob]);
     const aim = [2]f32{ mid[0] + way[0] * aim_px, mid[1] + way[1] * aim_px };
     if (mobs.lunging(mob)) {
-        canvas.bold(mobs.strike_box(mob), striking);
+        canvas.bold(engine_fixed.box_to_float(mobs.strike_box(mob)), striking);
         canvas.line(mid, aim, striking);
     } else if (state == .windup) {
-        canvas.rect(mobs.strike_box(mob), winding);
+        canvas.rect(engine_fixed.box_to_float(mobs.strike_box(mob)), winding);
         canvas.line(mid, aim, winding);
     } else if (state == .alert or state == .chase) canvas.line(mid, ear(&game.player), chases);
     var rows: [2][40]u8 = undefined;
@@ -471,7 +475,7 @@ fn the_player(canvas: *Canvas, player: *const Player, look: View) void {
     const now = player_look.sprite(player);
     const drawn = player_look.sprite_at(player, look.draw_t);
     const lag = [2]f32{ drawn.x - now.x, drawn.y - now.y };
-    const feet = moved(player.feet(), lag);
+    const feet = moved(engine_fixed.box_to_float(player.feet()), lag);
     const top = drawn.y + body_top;
     const body: Box = .{ feet[0] - body_pad, top, feet[2] + 2 * body_pad, feet[1] + feet[3] - top };
     if (player.parrying()) {
@@ -481,9 +485,9 @@ fn the_player(canvas: *Canvas, player: *const Player, look: View) void {
     if (player.mode == .attack) {
         const spec = player.spec();
         if (player.sword_box()) |sword| {
-            canvas.bold(moved(sword, lag), striking);
+            canvas.bold(moved(engine_fixed.box_to_float(sword), lag), striking);
         } else if (spec.blade() and player.mode_ticks < spec.windup) {
-            canvas.rect(moved(player.reach_box(spec), lag), winding);
+            canvas.rect(moved(engine_fixed.box_to_float(player.reach_box(spec)), lag), winding);
         }
     }
     var buf: [40]u8 = undefined;
@@ -540,8 +544,7 @@ fn corner(
 }
 
 fn ear(player: *const Player) [2]f32 {
-    const feet = player.feet();
-    return .{ feet[0] + feet[2] / 2, feet[1] + feet[3] / 2 };
+    return engine_fixed.to_float(engine_fixed.middle(player.feet()));
 }
 
 fn tile(pos: [2]f32) Box {
@@ -933,7 +936,7 @@ test "the pigeonhole's V is drawn in its own color while open" {
     const view = [2]f32{ 320, 180 };
     var game = Game.init_plain();
     system_test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.pigeonhole});
-    game.player.place(engine_fixed.from_floats(engine_fixed.to_float(game.mobs.middle(0))));
+    game.player.place(game.mobs.middle(0));
     const cam = view_camera.corner(&game.player, .{}, view);
     const open_dot = fx_particle.shape_cell(.dot, open_mouth, false);
     var seen: [2]usize = undefined;

@@ -6,7 +6,6 @@ const EntityProgress = @import("../../entity/Progress.zig");
 const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
 const Scene = @import("../Scene.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const entity_interactable = @import("../../entity/interactable.zig");
 const ui_dialogue_reaction = @import("../../ui/dialogue/reaction.zig");
 const EntityOnlooker = @import("../../entity/Onlooker.zig");
@@ -52,12 +51,10 @@ pub fn pickup_in_reach(player: *const Player, progress: *const EntityProgress) ?
 }
 
 pub fn interactable_in_reach(player: *const Player) ?usize {
-    const ahead = feet_and_reach(player)[1];
+    const ahead = engine_fixed.px(engine_fixed.from_floats(feet_and_reach(player)[1]));
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind, 0..) |spot, kind, i| {
         const foot = entity_interactable.foot(kind, spot);
-        const inside = ahead[0] >= foot[0] and ahead[0] < foot[0] + foot[2] and
-            ahead[1] >= foot[1] and ahead[1] < foot[1] + foot[3];
-        if (inside) return i;
+        if (engine_fixed.overlaps(foot, .{ ahead[0], ahead[1], 1, 1 })) return i;
     }
     return null;
 }
@@ -100,12 +97,11 @@ pub fn use_interactable(scene: Scene, talk: *?UiDialogueTalk, i: usize) void {
 
 /// a well within reach of the feet: the binder lets cards be changed there
 pub fn near_well(player: *const Player) bool {
-    const feet = engine_fixed.to_float(player.feet_middle());
+    const feet = player.feet_middle();
     for (overworld.baked.interactable_pos, overworld.baked.interactable_kind) |pos, kind| {
         if (kind != .well) continue;
-        const box = entity_interactable.foot(kind, pos);
-        const to_well = feet - engine_vecmath.middle(box);
-        if (@reduce(.Add, to_well * to_well) <= well_reach_px * well_reach_px) return true;
+        const well = engine_fixed.middle(entity_interactable.foot(kind, pos));
+        if (engine_fixed.within(feet, well, well_reach_px * engine_fixed.one)) return true;
     }
     return false;
 }

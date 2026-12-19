@@ -75,7 +75,7 @@ pub fn hand(player: *const Player) engine_fixed.Vec {
 }
 
 /// the charged heavy throws the blade; it strikes nothing itself
-pub fn blade(self: *Glowy, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Glowy, context: Context, box: ?[4]i32) ?[4]i32 {
     const scene = context.scene;
     const player = scene.player;
     const throwing = context.held == .glowy and player.mode == .attack and
@@ -120,7 +120,7 @@ pub fn bare(self: *Glowy, scene: Scene, press: fight_combat.Press) fight_combat.
 
 /// the homing blade turns to the hand, caught once it would reach it this tick; from level 2
 /// the stick steers it: going out it turns toward the stick, homing it bows that way
-pub fn step(self: *Glowy, context: Context, blade_box: ?[4]f32) void {
+pub fn step(self: *Glowy, context: Context, blade_box: ?[4]i32) void {
     const scene = context.scene;
     if (blade_box) |box| shed(scene, box);
     const i = thrown(scene.shots) orelse return;
@@ -160,8 +160,9 @@ const flame_drift = 0.35;
 // the thrown blade trails a lick of flame every this many ticks from level 2
 const trail_every = 2;
 
-fn shed(scene: Scene, box: [4]f32) void {
+fn shed(scene: Scene, blade_box: [4]i32) void {
     if (scene.player.fighter() != .glowy) return;
+    const box = engine_fixed.box_to_float(blade_box);
     const parts = scene.parts;
     const each = sheds[scene.skilltree.blade_gain(.glowy)];
     const facing = scene.player.dir.ahead();

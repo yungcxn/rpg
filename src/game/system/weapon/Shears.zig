@@ -20,7 +20,7 @@ past: ?fight_hit.Target = null,
 carry_left: f32 = 0,
 
 /// the blade drawn after the off hand and the run through moved the player (lead)
-pub fn blade(self: *Shears, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Shears, context: Context, box: ?[4]i32) ?[4]i32 {
     self.lead(context.scene);
     const player = context.scene.player;
     return if (context.held == .shears) player.sword_box() else box;
@@ -61,7 +61,8 @@ fn lead(self: *Shears, scene: Scene) void {
 // stands now, never back and never past the run's most
 fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) f32 {
     const far = Lane.of(scene.player).to_far(Lane.body_of(scene, past));
-    return std.math.clamp(far + fight_weapon_shears.run_past, 0, self.carry_left);
+    const beyond: f32 = @floatFromInt(far + fight_weapon_shears.run_past);
+    return std.math.clamp(beyond, 0, self.carry_left);
 }
 
 // the nearest body in the run's reach (the run then aims past it); none, a plain dash

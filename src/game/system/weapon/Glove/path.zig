@@ -15,8 +15,10 @@ pub const Body = struct {
     face: f32,
 
     /// a body box (x, y, w, h) standing on `feet`
-    pub fn of(box: [4]f32, feet: @Vector(2, f32)) Body {
-        return .{ .feet = feet, .half = box[2] / 2 + flank_px, .face = feet[1] - box[1] + face_px };
+    pub fn of(box: [4]i32, feet: @Vector(2, f32)) Body {
+        const top: f32 = @floatFromInt(box[1]);
+        const half = @as(f32, @floatFromInt(box[2])) / 2 + flank_px;
+        return .{ .feet = feet, .half = half, .face = feet[1] - top + face_px };
     }
 
     fn at(body: Body, side: f32, out: f32, height: f32) Spot {

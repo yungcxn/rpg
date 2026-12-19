@@ -56,7 +56,7 @@ test "thunder: a fork with only the dummy ahead strikes it" {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.weapon = .thunder;
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 40, 0 });
     game.player.dir = .right;
     Thunder.fork(game.make_scene(), &game.runs.thunder.zaps, 1);

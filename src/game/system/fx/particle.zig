@@ -146,7 +146,7 @@ pub fn poison_spurts(
     level: u2,
 ) void {
     const from = engine_fixed.to_float(from_at);
-    const body = mobs.body_of(i);
+    const body = engine_fixed.box_to_float(mobs.body_of(i));
     const half_width = body[2] / 2;
     const middle = body[0] + half_width;
     const foot = body[1] + body[3];
@@ -230,8 +230,8 @@ pub fn behind_roll(player: *const Player) f32 {
     return std.math.atan2(-velocity[1], -velocity[0]);
 }
 
-pub fn graze(scene: Scene, box: [4]f32) void {
-    const at = @Vector(2, f32){ box[0] + box[2] / 2, box[1] + box[3] / 2 };
+pub fn graze(scene: Scene, box: [4]i32) void {
+    const at = engine_fixed.to_float(engine_fixed.middle(box));
     const tile = overworld.tile_index(at);
     if (scene.solid[tile] or overworld.baked.shallow[tile]) return;
     const out = scene.player.dir.angle();
@@ -391,7 +391,7 @@ pub fn spawn_status_parts(
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);
             if (stacks == 0 or (tick + i * rule.phase) % (rule.every / stacks) != 0) continue;
-            const body = mobs.body_of(i);
+            const body = engine_fixed.box_to_float(mobs.body_of(i));
             const across = parts.range(rule.inset, body[2] - rule.inset);
             const at = @Vector(2, f32){ body[0] + across, body[1] + body[3] };
             if (rule.burst) {
@@ -414,7 +414,7 @@ fn close_by(point: @Vector(2, f32), center: @Vector(2, f32), box: @Vector(2, f32
 
 /// where a footfall's dust kicks up: beside the foot that lands, mirrored walking down
 pub fn dust_at(
-    feet: [4]f32,
+    feet: [4]i32,
     middle: @Vector(2, f32),
     dir: EngineSheetStrip.Dir,
     second: bool,
@@ -424,6 +424,6 @@ pub fn dust_at(
     const across = dir == .up or dir == .down;
     return .{
         middle[0] + (if (across) side else 0),
-        feet[1] + feet[3] - 1 + (if (across) 0 else side / 2),
+        @as(f32, @floatFromInt(feet[1] + feet[3] - 1)) + (if (across) 0 else side / 2),
     };
 }

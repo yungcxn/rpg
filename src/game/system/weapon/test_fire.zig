@@ -122,7 +122,7 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     game.mobs.n = 0;
     game.player.weapon = .fire;
     game.vitals.mana = @floatFromInt(game.skilltree.vessel);
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
     test_util.feet_at(&game, dummy - @Vector(2, f32){ Fire.circle_px, 0 });
     game.runs.fire.on = true;
     game.runs.fire.step(test_util.context(&game), null);

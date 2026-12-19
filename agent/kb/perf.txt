@@ -47,6 +47,10 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
 - fp-shots (2026-12-19): no ab, no perf scene fires a shot (layout noise only); hot.zig: the
   release lib lost 6 libm calls (atan2, sincosf in Fire.twin, Glowy.turned, Ebur.loose,
   vecmath.rotate): turns are comptime vectors, Ebur's volley aims across its sweep instead.
+- perf ab (2026-12-19, fp-boxes whole px [4]i32, 15 rounds fast combat_full, base HEAD
+  47606690): cpu B/A 1.033 [1.018, 1.049] with every part's instructions flat (mobs +0.1 %,
+  scene -0.2 %, ambience -1 %); parts the change barely reached (particles 1.08, world 1.08,
+  ambience 1.20) moved most: layout, no gain or loss to keep or revert.
 - wind memo bench (2026-12-18, release, one p core): 8 spots a tick equal (151 vs 145 ns), 40
   spots 748 -> 507 ns, 160 spots 2944 -> 1842 ns; a tick's particles ride the wind in single
   digits, a cloud beat in hundreds of cells.

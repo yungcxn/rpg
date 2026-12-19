@@ -33,7 +33,7 @@ drawn: u32 = 0,
 riposted: ?u8 = null,
 
 /// the arrows leave on the move's first active tick; no move strikes a blade
-pub fn blade(self: *Ebur, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Ebur, context: Context, box: ?[4]i32) ?[4]i32 {
     const scene = context.scene;
     const player = scene.player;
     const shooting = context.held == .ebur and player.mode == .attack;
@@ -113,7 +113,7 @@ fn skipped(kind: EntityShots.Kind, reach: i32) u16 {
 
 /// the draw counted while the charge holds; the second heavy steps back a tile as it looses; the
 /// riposted mob stays down past the riposte's end
-pub fn step(self: *Ebur, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Ebur, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     const player = scene.player;
     const attacking = context.held == .ebur and player.mode == .attack;

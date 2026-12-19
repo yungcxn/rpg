@@ -7,7 +7,6 @@ const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
 const Scene = @import("../Scene.zig");
 const EntityShots = @import("../../entity/Shots.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const EngineSheetStrip = @import("engine:sheet/Strip.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
@@ -72,7 +71,7 @@ riposted: ?u8 = null,
 pub fn mouth(player: *const Player, level: u2) @Vector(2, f32) {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
-    const feet_x = engine_vecmath.middle(player.feet())[0];
+    const feet_x = engine_fixed.to_float(engine_fixed.middle(player.feet()))[0];
     const corner: @Vector(2, f32) = .{ feet_x - cell_half, player.drawn_at(1)[1] };
     return corner + @Vector(2, f32){ @floatFromInt(at[0]), @floatFromInt(at[1]) };
 }
@@ -93,7 +92,7 @@ fn round_from(scene: Scene, kind: EntityShots.Kind) engine_fixed.Vec {
 const round_lead = 6;
 
 /// the rounds go out on their ticks and the release lets the cat go; no move strikes a blade
-pub fn blade(self: *Kittygun, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Kittygun, context: Context, box: ?[4]i32) ?[4]i32 {
     const scene = context.scene;
     const player = scene.player;
     const shooting = context.held == .kittygun and player.mode == .attack;
@@ -186,7 +185,7 @@ fn launch(self: *Kittygun, scene: Scene) void {
 
 /// the cat out: it leaps to its prey, rakes it, springs home to the arms; a level's longer bursts
 /// are set outside a move (Player.Niche.volley_levels); the second blast's kick hops back
-pub fn step(self: *Kittygun, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Kittygun, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     const player = scene.player;
     const holding = context.held == .kittygun;

@@ -16,7 +16,6 @@ const EntityDummy = @import("../../entity/Dummy.zig");
 const fx_particle = @import("../fx/particle.zig");
 const overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 
 const Context = @import("Context.zig");
 
@@ -34,7 +33,7 @@ const leap_step = 5;
 
 // stop: px out from the feet's front edge where the hook meets `target`
 target: ?fight_hit.Target = null,
-stop: f32 = 0,
+stop: i32 = 0,
 // the reel or the leap runs on it
 hooked: bool = false,
 // Wrecking ball (level 3 perk, kb/design/weapons.txt class perks): the mobs the swung catch
@@ -44,7 +43,7 @@ flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
 /// every other blow keeps its box
-pub fn blade(self: *Wellchain, context: Context, box: ?[4]f32) ?[4]f32 {
+pub fn blade(self: *Wellchain, context: Context, box: ?[4]i32) ?[4]i32 {
     const scene = context.scene;
     const player = scene.player;
     const line = box orelse return null;
@@ -54,24 +53,24 @@ pub fn blade(self: *Wellchain, context: Context, box: ?[4]f32) ?[4]f32 {
     const flown: i32 =
         @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     var short = spec;
-    short.reach = @min(flown, @as(i32, @intFromFloat(self.stop)));
+    short.reach = @min(flown, self.stop);
     return player.reach_box(short);
 }
 
 // the nearest mob, the dummy, a pot or a rock the whole line meets; bushes it cuts through
-fn aim(self: *Wellchain, scene: Scene, line: [4]f32) void {
-    self.* = .{ .stop = @floatFromInt(scene.player.spec().reach) };
+fn aim(self: *Wellchain, scene: Scene, line: [4]i32) void {
+    self.* = .{ .stop = scene.player.spec().reach };
     for (0..scene.mobs.n) |i| {
         const body = scene.mobs.body_of(i);
-        if (!scene.mobs.alive(i) or !engine_vecmath.overlaps(line, body)) continue;
+        if (!scene.mobs.alive(i) or !engine_fixed.overlaps(line, body)) continue;
         self.nearer(scene, .{ .mob = @intCast(i) }, body, 1);
     }
     const dummy = EntityDummy.body(overworld.baked.dummy);
-    if (engine_vecmath.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
+    if (engine_fixed.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
     for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or scene.progress.gone.isSet(i)) continue;
         const box = fight_hit.object_box(at);
-        if (engine_vecmath.overlaps(line, box)) self.nearer(
+        if (engine_fixed.overlaps(line, box)) self.nearer(
             scene,
             .{ .object = @intCast(i) },
             box,
@@ -86,8 +85,8 @@ fn nearer(
     self: *Wellchain,
     scene: Scene,
     thing: fight_hit.Target,
-    box: [4]f32,
-    into: f32,
+    box: [4]i32,
+    into: i32,
 ) void {
     const out = out_to(scene, box) + into;
     if (out >= self.stop) return;
@@ -96,7 +95,7 @@ fn nearer(
 }
 
 /// px from the feet's front edge along the facing to the near edge of `box`
-pub fn out_to(scene: Scene, box: [4]f32) f32 {
+pub fn out_to(scene: Scene, box: [4]i32) i32 {
     const feet = scene.player.feet();
     return switch (scene.player.dir) {
         .right => box[0] - (feet[0] + feet[2]),
@@ -107,7 +106,7 @@ pub fn out_to(scene: Scene, box: [4]f32) f32 {
 }
 
 /// runs after the blade's hits
-pub fn step(self: *Wellchain, context: Context, box: ?[4]f32) void {
+pub fn step(self: *Wellchain, context: Context, box: ?[4]i32) void {
     const scene = context.scene;
     const player = scene.player;
     if (self.flight > 0) return self.fly(scene);
@@ -208,7 +207,7 @@ fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
     for (0..mobs.n) |j| {
         const skip = j == i or self.struck.isSet(j) or !mobs.alive(j);
         if (skip) continue;
-        if (!engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
+        if (!engine_fixed.overlaps(body, mobs.body_of(j))) continue;
         self.struck.set(j);
         fight_hit.mob_blow(scene, j, harm, mobs.middle(i), fight_hit.crack_sparks);
         scene.play_at(.mob_clash, mobs.middle(j)[0]);
@@ -218,8 +217,8 @@ fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
 fn take_hold(self: *Wellchain, scene: Scene) void {
     const player = scene.player;
     const spec = player.spec();
-    const flown: f32 =
-        @floatFromInt((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
+    const flown: i32 =
+        @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     if (self.hooked or flown < self.stop) return;
     const hold = self.target orelse return;
     const into: fight_combat.Move = switch (hold) {
@@ -279,7 +278,7 @@ fn reel(self: *Wellchain, scene: Scene) void {
     const left = out_to(scene, scene.mobs.body_of(i)) - reel_gap;
     const ticks_left: f32 = @floatFromInt(spec.windup + spec.active - player.mode_ticks);
     if (left <= 0) return;
-    const length = engine_fixed.from_float(left / ticks_left);
+    const length = engine_fixed.from_float(@as(f32, @floatFromInt(left)) / ticks_left);
     scene.mobs.reel(i, feet, length, reeled_stagger, scene.solid);
 }
 
@@ -297,7 +296,7 @@ fn leap(self: *Wellchain, scene: Scene) void {
     const left = out_to(scene, box) - leap_gap;
     if (left <= 0) return;
     const ticks_left: f32 = @floatFromInt(spec.windup - player.mode_ticks);
-    const stride = @min(left / ticks_left, leap_step);
+    const stride = @min(@as(f32, @floatFromInt(left)) / ticks_left, leap_step);
     const dir = player.dir.ahead();
     player.move_by(engine_fixed.from_floats(.{ dir[0] * stride, dir[1] * stride }), scene.solid);
 }
@@ -323,7 +322,7 @@ pub fn head(
             break :leap engine_fixed.to_float(hold.middle(mobs));
         },
         .charged => if (ticks >= spec.windup)
-            engine_vecmath.middle(player.reach_box(spec))
+            engine_fixed.to_float(engine_fixed.middle(player.reach_box(spec)))
         else
             null,
         .heavy2 => if (self.swinging(mobs, skilltree)) |i|
@@ -340,9 +339,10 @@ fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
     const flown: i32 =
         @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     var short = spec;
-    short.reach = @min(flown, @as(i32, @intFromFloat(self.stop)));
-    const box = player.reach_box(short);
-    const mid = engine_vecmath.middle(box);
+    short.reach = @min(flown, self.stop);
+    const reach = player.reach_box(short);
+    const box = engine_fixed.box_to_float(reach);
+    const mid = engine_fixed.to_float(engine_fixed.middle(reach));
     return switch (player.dir) {
         .right => .{ box[0] + box[2], mid[1] },
         .left => .{ box[0], mid[1] },
@@ -360,7 +360,8 @@ fn caught_at(
 ) @Vector(2, f32) {
     return switch (hold) {
         .object => {
-            const shot = carrying.shot orelse return engine_vecmath.middle(player.feet());
+            const feet = engine_fixed.middle(player.feet());
+            const shot = carrying.shot orelse return engine_fixed.to_float(feet);
             return engine_fixed.to_float(shot.pos - engine_fixed.Vec{ 0, shot.z });
         },
         .dummy, .mob => engine_fixed.to_float(hold.middle(mobs)),
@@ -374,9 +375,9 @@ pub const slam_bite_drop = 3;
 pub const slam_motes = 24;
 const slam_wave_speed = 2.6;
 
-fn slam(scene: Scene, box: [4]f32) void {
+fn slam(scene: Scene, box: [4]i32) void {
     const ahead = scene.player.dir.ahead();
-    const middle = engine_vecmath.middle(box);
+    const middle = engine_fixed.to_float(engine_fixed.middle(box));
     const at = @Vector(2, f32){
         middle[0] + ahead[0] * slam_bite_ahead,
         middle[1] + ahead[1] * slam_bite_ahead + slam_bite_drop,

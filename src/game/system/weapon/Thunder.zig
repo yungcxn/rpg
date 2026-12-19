@@ -126,7 +126,7 @@ fn ahead(scene: Scene) ?fight_hit.Target {
     const feet = scene.player.feet_middle();
     var best: ?fight_hit.Target = null;
     var best_reach = fork_reach;
-    const dummy = engine_fixed.from_floats(EntityDummy.feet(overworld.baked.dummy));
+    const dummy = EntityDummy.feet(overworld.baked.dummy);
     if (in_cone(feet, way, dummy, best_reach)) |distance| {
         best = .dummy;
         best_reach = distance;
@@ -231,7 +231,7 @@ pub fn call(self: *Thunder, scene: Scene, charged: bool) void {
     scene.play_at(.strike_call, at[0]);
 }
 
-pub fn step(self: *Thunder, context: Context, _: ?[4]f32) void {
+pub fn step(self: *Thunder, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     const zaps = &self.zaps;
     self.flash_left -|= 1;

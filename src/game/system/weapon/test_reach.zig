@@ -4,7 +4,6 @@ const FightAnnoy = @import("../fight/Annoy.zig");
 const Game = @import("../../Game.zig");
 const Reach = @import("Reach.zig");
 const Wellchain = @import("Wellchain.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const fight_combat = @import("../../fight/combat.zig");
 const fight_class = @import("../../fight/class.zig");
@@ -49,8 +48,7 @@ test "reach: a jab holds a light mob off at the point, a heavy one stays" {
     const jab_reach = fight_class.spec(.reach, .light1).reach;
     try t.expect(game.mobs.hp[0] < 2000);
     const gap = Wellchain.out_to(game.make_scene(), game.mobs.body_of(0));
-    const held_at: f32 = @floatFromInt(jab_reach - fight_weapon_reach.bay_short);
-    try t.expectApproxEqAbs(held_at, gap, 3);
+    try t.expect(@abs(gap - (jab_reach - fight_weapon_reach.bay_short)) <= 3);
     var big = reach_at(.banger, 22, 1);
     const home = engine_fixed.to_float(big.mobs.middle(0));
     hold(&big, .attack, 1, 30);
@@ -357,7 +355,7 @@ test "reach: the run stops short of a heavy body and hops back, unhurt" {
     var hopped = false;
     for (0..120) |_| {
         game.step(test_util.press(.attack));
-        try t.expect(!engine_vecmath.overlaps(game.player.feet(), game.mobs.body_of(0)));
+        try t.expect(!engine_fixed.overlaps(game.player.feet(), game.mobs.body_of(0)));
         if (game.player.move == .run_hop) hopped = true;
         if (hopped) break;
     }

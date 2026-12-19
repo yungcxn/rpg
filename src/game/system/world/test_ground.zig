@@ -23,7 +23,8 @@ test "a ledge: walking south hops down it, from below it is a wall" {
     }
     try t.expect(hopped and engine_fixed.to_float(game.player.pos)[1] > ly);
     for (0..80) |_| game.step(test_util.press(.up));
-    try t.expect(game.player.feet()[1] >= ly + engine_shader_layout.tile_px - 0.01);
+    const feet_y: f32 = @floatFromInt(game.player.feet()[1]);
+    try t.expect(feet_y >= ly + engine_shader_layout.tile_px);
 }
 
 test "shallow water slows the player down" {

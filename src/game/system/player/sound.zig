@@ -164,7 +164,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: EngineSheet
 }
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
-    const feet = [4]f32{ 0, 0, 4, 4 };
+    const feet = [4]i32{ 0, 0, 4, 4 };
     const middle = @Vector(2, f32){ 10, 2 };
     try std.testing.expectEqual(@as(f32, 8), fx_particle.dust_at(feet, middle, .up, false)[0]);
     try std.testing.expectEqual(@as(f32, 12), fx_particle.dust_at(feet, middle, .up, true)[0]);

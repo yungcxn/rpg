@@ -20,7 +20,6 @@ const EntityDummy = @import("../entity/Dummy.zig");
 const EntityMobFatigue = @import("../entity/mob/Fatigue.zig");
 const overworld = @import("../overworld.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 
 const half_tile = engine_shader_layout.tile_px / 2;
 
@@ -99,7 +98,7 @@ pub const Runs = runs: {
 
 /// the blade the player's swing holds out this tick (each class may move or reshape it), struck
 /// before the systems step
-pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
+pub fn step(scene: Scene, runs: *Runs) ?[4]i32 {
     const hooks: WeaponContext = .of(scene, &runs.knocks);
     var blade = scene.player.sword_box();
     inline for (weapons) |weapon| {
@@ -113,7 +112,7 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]f32 {
     return blade;
 }
 
-pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
+pub fn strike(scene: Scene, runs: *Runs, box: [4]i32) void {
     const hooks: WeaponContext = .of(scene, &runs.knocks);
     const spec = scene.player.spec();
     const weapon = hooks.held;
@@ -127,7 +126,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
         fx_particle.graze(scene, box);
         world_cloud.cut(scene, box);
     }
-    const on_dummy = engine_vecmath.overlaps(box, EntityDummy.body(overworld.baked.dummy));
+    const on_dummy = engine_fixed.overlaps(box, EntityDummy.body(overworld.baked.dummy));
     if (!scene.swing.landed and on_dummy) {
         scene.swing.landed = true;
         const side: i8 = switch (scene.player.dir) {
@@ -190,7 +189,7 @@ pub fn strike(scene: Scene, runs: *Runs, box: [4]f32) void {
     }
     for (overworld.baked.obj_pos, 0..) |spot, i| {
         const missed = scene.progress.gone.isSet(i) or
-            !engine_vecmath.overlaps(box, fight_hit.object_box(spot));
+            !engine_fixed.overlaps(box, fight_hit.object_box(spot));
         if (missed) continue;
         if (overworld.baked.obj_kind[i] == .rock) {
             if (scene.swing.rang) continue;

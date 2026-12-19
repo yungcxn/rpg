@@ -471,32 +471,24 @@ pub fn ground(self: *const Shots, i: usize) engine_fixed.Vec {
 
 /// its box in the air in whole px about the px its middle lies in: `along` on the axis it
 /// mostly flies
-pub fn box(self: *const Shots, i: usize) [4]f32 {
+pub fn box(self: *const Shots, i: usize) [4]i32 {
     const spec = specs.getPtrConst(self.kind[i]);
     const size: engine_fixed.Vec =
         if (self.level(i)) .{ spec.along, spec.across } else .{ spec.across, spec.along };
-    return box_about(engine_fixed.px(self.pos[i]), size);
+    return engine_fixed.box_about(self.pos[i], size);
 }
 
 /// where a wall stops it, its reach passing wall edges: on the ground line a level flight runs
 /// along, at its drawn middle up or down the screen (it stops where it is seen to reach)
-pub fn core(self: *const Shots, i: usize) [4]f32 {
+pub fn core(self: *const Shots, i: usize) [4]i32 {
     const spec = specs.getPtrConst(self.kind[i]);
     const drop: i32 = if (self.level(i)) spec.up else 0;
-    const middle = engine_fixed.px(self.pos[i]) + engine_fixed.Vec{ 0, drop };
-    return box_about(middle, @splat(spec.along));
+    const middle = self.pos[i] + engine_fixed.from_px(.{ 0, drop });
+    return engine_fixed.box_about(middle, @splat(spec.along));
 }
 
 fn level(self: *const Shots, i: usize) bool {
     return @abs(self.dir[i][0]) >= @abs(self.dir[i][1]);
-}
-
-// shortcut: boxes stay float until fp-boxes makes them [4]i32
-fn box_about(middle: engine_fixed.Vec, size: engine_fixed.Vec) [4]f32 {
-    const corner = middle - (size >> @splat(1));
-    const placed: @Vector(4, i32) = .{ corner[0], corner[1], size[0], size[1] };
-    const out: @Vector(4, f32) = @floatFromInt(placed);
-    return out;
 }
 
 /// where the shot came from this tick: hits push away from it
@@ -537,8 +529,8 @@ test "shots: the moon slash slows down over its curve and lies across its flight
     try t.expect(shots.pos[0][1] - before < early);
 
     const bounds = shots.box(0);
-    try t.expectEqual(@as(f32, @floatFromInt(specs.get(.moon).across)), bounds[2]);
-    try t.expectEqual(@as(f32, @floatFromInt(specs.get(.moon).along)), bounds[3]);
+    try t.expectEqual(specs.get(.moon).across, bounds[2]);
+    try t.expectEqual(specs.get(.moon).along, bounds[3]);
 }
 
 test "shots: no kind moves further than its own box in a tick: none skips a thin wall" {

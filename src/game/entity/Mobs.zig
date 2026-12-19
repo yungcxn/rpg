@@ -17,7 +17,6 @@ const mob_kind = @import("mob/kind.zig");
 const WorldClouds = @import("../world/Clouds.zig");
 const EngineRng = @import("engine:Rng.zig");
 const EngineTileBand = @import("engine:tile/Band.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const engine_fixed = @import("engine:fixed.zig");
 const mob_tripod = @import("mob/tripod.zig");
 
@@ -213,38 +212,27 @@ pub fn strike(self: *const Mobs, i: usize) *const mob_kind.Attack {
 }
 
 /// the body's box in whole px, from the px the position lies in
-pub fn body_of(self: *const Mobs, i: usize) [4]f32 {
+pub fn body_of(self: *const Mobs, i: usize) [4]i32 {
     return self.box_at(i, self.row(i).body);
 }
 
 /// the base's box in whole px: the box a step slides
-pub fn base_of(self: *const Mobs, i: usize) [4]f32 {
+pub fn base_of(self: *const Mobs, i: usize) [4]i32 {
     return self.box_at(i, self.row(i).base);
 }
 
-fn box_at(self: *const Mobs, i: usize, box: [4]i32) [4]f32 {
+fn box_at(self: *const Mobs, i: usize, box: [4]i32) [4]i32 {
     const at = engine_fixed.px(self.pos[i]);
-    const placed: @Vector(4, i32) = .{ at[0] + box[0], at[1] + box[1], box[2], box[3] };
-    const out: @Vector(4, f32) = @floatFromInt(placed);
-    return out;
+    return .{ at[0] + box[0], at[1] + box[1], box[2], box[3] };
 }
 
-pub fn strike_box(self: *const Mobs, i: usize) [4]f32 {
-    const body = self.body_of(i);
-    const claw = engine_fixed.to_float(engine_fixed.scale(self.aim[i], self.strike(i).claw));
-    const x = body[0] + @min(0, claw[0]);
-    const y = body[1] + @min(0, claw[1]);
-    return .{ x, y, body[2] + @abs(claw[0]), body[3] + @abs(claw[1]) };
+pub fn strike_box(self: *const Mobs, i: usize) [4]i32 {
+    const claw = engine_fixed.scale(self.aim[i], self.strike(i).claw);
+    return engine_fixed.stretched(self.body_of(i), engine_fixed.nearest_px(claw));
 }
 
 pub fn middle(self: *const Mobs, i: usize) engine_fixed.Vec {
-    return self.pos[i] + box_middle(self.row(i).body);
-}
-
-/// a box's middle from its sprite's corner, in subpixels
-fn box_middle(box: [4]i32) engine_fixed.Vec {
-    const corner = engine_fixed.from_px(.{ box[0], box[1] });
-    return corner + engine_fixed.from_px(.{ box[2], box[3] }) / @as(engine_fixed.Vec, @splat(2));
+    return self.pos[i] + engine_fixed.middle(self.row(i).body);
 }
 
 /// the ground under the body's middle, in subpixels
@@ -299,7 +287,7 @@ pub fn in_ring(self: *const Mobs, i: usize, at: engine_fixed.Vec) bool {
 }
 
 pub fn feet(self: *const Mobs, i: usize) engine_fixed.Vec {
-    return self.pos[i] + box_middle(self.row(i).base);
+    return self.pos[i] + engine_fixed.middle(self.row(i).base);
 }
 
 pub fn track(self: *Mobs, target: engine_fixed.Vec) void {
@@ -426,7 +414,7 @@ pub fn asleep(self: *const Mobs, i: usize) bool {
 /// the middle of its sprite standing at home
 pub fn home_middle(self: *const Mobs, i: usize) engine_fixed.Vec {
     const size = self.row(i).size;
-    return self.home[i] + box_middle(.{ 0, 0, size, size });
+    return self.home[i] + engine_fixed.middle(.{ 0, 0, size, size });
 }
 
 pub fn rest(self: *Mobs, i: usize) void {
@@ -585,13 +573,13 @@ pub const Part = enum { body, base };
 
 /// the live mobs whose `part` the box meets and `struck` does not hold yet, each joining
 /// struck as it comes; checked one by one, so a blow on one counts before the next
-pub fn meet(self: *const Mobs, box: [4]f32, part: Part, struck: *Set) Meet {
+pub fn meet(self: *const Mobs, box: [4]i32, part: Part, struck: *Set) Meet {
     return .{ .r = self, .box = box, .part = part, .struck = struck };
 }
 
 const Meet = struct {
     r: *const Mobs,
-    box: [4]f32,
+    box: [4]i32,
     part: Part,
     struck: *Set,
     i: usize = 0,
@@ -602,7 +590,7 @@ const Meet = struct {
             self.i += 1;
             if (self.struck.isSet(i) or !self.r.alive(i)) continue;
             const part_box = if (self.part == .body) self.r.body_of(i) else self.r.base_of(i);
-            if (!engine_vecmath.overlaps(self.box, part_box)) continue;
+            if (!engine_fixed.overlaps(self.box, part_box)) continue;
             self.struck.set(i);
             return i;
         }

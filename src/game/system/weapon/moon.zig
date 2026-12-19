@@ -12,7 +12,7 @@ const Context = @import("Context.zig");
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
 /// each crescent in flight sheds its wake
-pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
+pub fn step(_: *@This(), context: Context, blade_box: ?[4]i32) void {
     const scene = context.scene;
     shed_wakes(scene);
     if (context.held != .moon or scene.blade_was_out) return;
@@ -23,9 +23,9 @@ pub fn step(_: *@This(), context: Context, blade_box: ?[4]f32) void {
 
 /// a level 3 heavy shoots the crescent from the middle of its reach (the user 2026-12-13: the
 /// tip too far, the feet in the body); any other swing leaves mist ahead (level 1 a thin one)
-fn leave_mist(scene: Scene, reach: [4]f32) void {
+fn leave_mist(scene: Scene, reach: [4]i32) void {
     const dir = engine_fixed.from_px(scene.player.dir.way());
-    const middle = engine_fixed.from_floats(.{ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 });
+    const middle = engine_fixed.middle(reach);
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
         const up = EntityShots.specs.getPtrConst(.moon).up;
@@ -72,10 +72,10 @@ fn shed_wakes(scene: Scene) void {
     }
 }
 
-pub fn slam(scene: Scene, reach: [4]f32) void {
+pub fn slam(scene: Scene, reach: [4]i32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();
-    const at = @Vector(2, f32){ reach[0] + reach[2] / 2, reach[1] + reach[3] / 2 };
+    const at = engine_fixed.to_float(engine_fixed.middle(reach));
     fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,

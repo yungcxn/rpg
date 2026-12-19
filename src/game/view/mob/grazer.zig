@@ -1,4 +1,5 @@
 //! the grazer as a sprite: its frames by what it does, facing the player or its lunge
+const engine_fixed = @import("engine:fixed.zig");
 const timing = @import("../timing.zig");
 const lamp = @import("lamp.zig");
 const art_mob = @import("../../art/mob.zig");
@@ -19,13 +20,13 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     const mobs = seen.mobs;
     const tick = seen.tick;
     const pos = mobs.drawn_at(i);
-    const feet = seen.player.feet();
+    const feet = engine_fixed.to_float(engine_fixed.middle(seen.player.feet()));
     const lunge_left = mobs.aim[i][0] < 0;
     const turning = tick / mobs.row(i).lawn.?.turn_ticks % 2 == 0;
     const left = switch (mobs.state[i]) {
         .lunge => lunge_left,
         .blind => turning,
-        else => feet[0] + feet[2] / 2 < pos[0] + grazer_center,
+        else => feet[0] < pos[0] + grazer_center,
     };
     const step = tick / timing.walk_ticks % art_mob.walk.len;
     const shiver = tick / timing.shiver_ticks % art_mob.windup.len;

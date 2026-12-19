@@ -119,7 +119,7 @@ fn voice(
 // a crab rolling into the player or a banger's bang over it: true when its turn ends here
 fn body_blows(scene: Scene, i: usize, player_at: engine_fixed.Vec) bool {
     if (scene.mobs.state[i] == .roll) {
-        if (!engine_vecmath.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
+        if (!engine_fixed.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
         if (!hurt.allowed(scene)) return true;
         hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i));
         const recover = scene.mobs.row(i).guard.?.then.recover;
@@ -207,9 +207,9 @@ const huff_over = 2;
 
 // mob i's blow under way meets a thing at `at`, `box` its body: a kite's wire sweeping
 // through the point, any other's strike box on the body
-fn meets(scene: Scene, i: usize, at: engine_fixed.Vec, box: [4]f32) bool {
+fn meets(scene: Scene, i: usize, at: engine_fixed.Vec, box: [4]i32) bool {
     if (scene.mobs.row(i).winding) return EntityMobReel.sweeps(scene.mobs, i, at);
-    return engine_vecmath.overlaps(scene.mobs.strike_box(i), box);
+    return engine_fixed.overlaps(scene.mobs.strike_box(i), box);
 }
 
 // a hamstrung mob winds up at a share of its pace (entity/Status.zig limp_stretch): it skips
@@ -424,7 +424,7 @@ fn tripod_hit(scene: Scene, i: usize) void {
     }
     const feet = scene.player.feet();
     const hurtable = hurt.allowed(scene);
-    const grown = [4]f32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
+    const grown = [4]i32{ feet[0] - 2, feet[1] - 2, feet[2] + 4, feet[3] + 4 };
     const on_player = if (hurtable) world_grid.Sight.enters(line[0], line[1], grown) else null;
     const hits_player = if (on_player) |entry| entry < first else false;
     if (!hits_player and struck == null) return;

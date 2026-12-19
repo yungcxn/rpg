@@ -9,7 +9,6 @@ const EntityDummy = @import("../../entity/Dummy.zig");
 const EntityStatus = @import("../../entity/Status.zig");
 const EntityShots = @import("../../entity/Shots.zig");
 const recipe = @import("recipe");
-const engine_vecmath = @import("engine:vecmath.zig");
 const burn = @import("burn.zig");
 const world_grid = @import("../../world/grid.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -172,9 +171,8 @@ fn strike_returning(scene: Scene, i: usize, spec: *const EntityShots.Spec) void 
 fn strike_player(scene: Scene, i: usize, spec: *const EntityShots.Spec) bool {
     const shots = scene.shots;
     const bounds = shots.box(i);
-    const up: f32 = @floatFromInt(spec.up);
-    const ground = [4]f32{ bounds[0], bounds[1] + up, bounds[2], bounds[3] };
-    if (!engine_vecmath.overlaps(ground, scene.player.feet())) return false;
+    const ground = [4]i32{ bounds[0], bounds[1] + spec.up, bounds[2], bounds[3] };
+    if (!engine_fixed.overlaps(ground, scene.player.feet())) return false;
     if (!hurt.allowed(scene)) return false;
 
     hurt.by_mob(scene, shots.damage[i], shots.back(i));
@@ -198,7 +196,7 @@ fn settle(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
     const area = shots.box(i);
     for (0..scene.mobs.n) |mob| {
         if (shots.struck[i].isSet(mob) or !scene.mobs.alive(mob)) continue;
-        if (!engine_vecmath.overlaps(area, scene.mobs.body_of(mob))) continue;
+        if (!engine_fixed.overlaps(area, scene.mobs.body_of(mob))) continue;
         shots.struck[i].set(mob);
         if (!inflict(scene, mob, spec)) continue;
         if (spec.hit) |sound| scene.play_at(sound, scene.mobs.middle(mob)[0]);
@@ -206,19 +204,19 @@ fn settle(scene: Scene, i: usize, spec: *const EntityShots.Spec) void {
 }
 
 /// the first body in `area` the shot has not hit yet: the dummy, a mob, a standing object
-pub fn target(scene: Scene, area: [4]f32, struck: EntityShots.Struck) ?hit.Target {
+pub fn target(scene: Scene, area: [4]i32, struck: EntityShots.Struck) ?hit.Target {
     const on_dummy = !struck.isSet(EntityShots.dummy_bit) and
-        engine_vecmath.overlaps(area, EntityDummy.body(overworld.baked.dummy));
+        engine_fixed.overlaps(area, EntityDummy.body(overworld.baked.dummy));
     if (on_dummy) return .dummy;
 
     for (0..scene.mobs.n) |mob| {
         if (struck.isSet(mob) or !scene.mobs.alive(mob)) continue;
-        const meets = engine_vecmath.overlaps(area, scene.mobs.body_of(mob));
+        const meets = engine_fixed.overlaps(area, scene.mobs.body_of(mob));
         if (meets) return .{ .mob = @intCast(mob) };
     }
     for (overworld.baked.obj_pos, 0..) |spot, object| {
         if (scene.progress.gone.isSet(object)) continue;
-        if (engine_vecmath.overlaps(area, hit.object_box(spot))) {
+        if (engine_fixed.overlaps(area, hit.object_box(spot))) {
             return .{ .object = @intCast(object) };
         }
     }

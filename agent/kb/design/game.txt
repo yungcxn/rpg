@@ -46,12 +46,12 @@ design game: the user's decisions on what the game is and how it looks
   points (hits, knocks, Boulderhead, Thunder, the cat), the shots (speeds in subpixels, box
   sizes whole px, boxes about the px the middle lies in; turns as comptime cos, sin vectors, no
   runtime trig) and the fight specs (reach, sweep, area whole px as box sizes; steps, knocks,
-  walks, lances, hops in subpixels): ways and facings one px long, mobs slide snug like the
-  player, a mob row's or a spec's px literal left unwrapped fails at comptime (check_units over
-  fixed.zig check_length, check_speed); an int literal or a comptime float vector of whole
-  values written to a Vec compiles silently, so each step greps its literal writes and calls
-  (fp-mobs found 25). The
-  view reads whole px (the feet box), never a sim point's fraction.
+  walks, lances, hops in subpixels) and every sim box (whole px [4]i32, 2026-12-19): ways and
+  facings one px long, mobs slide snug like the player, a mob row's or a spec's px literal left
+  unwrapped fails at comptime (check_units over fixed.zig check_length, check_speed); an int
+  literal or a comptime float vector of whole values written to a Vec compiles silently, so each
+  step greps its literal writes and calls (fp-mobs found 25). The view reads whole px (the feet
+  box), never a sim point's fraction.
 - the user's own pixel style and 16 color palette; every pixel stays on the palette, palette
   lock lighting only, freeblend removed as ugly (2026-11-28).
 - whole number scale, bars outside 4:3..21:9, the view keeps its 320 px width and 4:3 and

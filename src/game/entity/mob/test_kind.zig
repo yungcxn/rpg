@@ -223,7 +223,7 @@ test "a crab's claw reaches its row's claw past its body" {
     clawing.aim[0] = .{ engine_fixed.one, 0 };
     const box = clawing.strike_box(0);
     const reach = box[0] + box[2] - (clawing.body_of(0)[0] + clawing.body_of(0)[2]);
-    try t.expectEqual(engine_fixed.float_of(clawing.strike(0).claw), reach);
+    try t.expectEqual(clawing.strike(0).claw, reach * engine_fixed.one);
 }
 
 test "a crab's chain: the second hit tucks it, front lights clink off, a heavy goes through" {

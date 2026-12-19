@@ -188,7 +188,7 @@ const thrown_middle = 24;
 fn add_cloud(sorted: *EngineSorted, shots: *const EntityShots, i: usize) void {
     const spec = EntityShots.specs.getPtrConst(shots.kind[i]);
     const age = @as(f32, @floatFromInt(shots.age[i])) / @as(f32, @floatFromInt(spec.speeds.len));
-    const box = shots.box(i);
+    const box = engine_fixed.box_to_float(shots.box(i));
     const wide = box[2] >= box[3];
     const wake = shots.kind[i] == .wake;
     const puffs: usize = if (wake) wake_specks else mist_puffs;
@@ -269,9 +269,10 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
         const width: f32 = @floatFromInt(size.w);
         const height: f32 = @floatFromInt(size.h);
         const middle = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };
-        const box = game.shots.box(0);
-        try std.testing.expectEqual(@floor(box[0] + box[2] / 2), middle[0]);
-        try std.testing.expectEqual(@floor(box[1] + box[3] / 2), middle[1]);
+        const box_middle: @Vector(2, f32) =
+            @floatFromInt(engine_fixed.px(engine_fixed.middle(game.shots.box(0))));
+        try std.testing.expectEqual(box_middle[0], middle[0]);
+        try std.testing.expectEqual(box_middle[1], middle[1]);
     };
 }
 

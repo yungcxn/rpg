@@ -104,12 +104,40 @@ pub fn px(at: Vec) Vec {
     return at >> @splat(fraction_bits);
 }
 
+/// the whole art px nearest a length or a step, a half px rounding up
+pub fn nearest_px(at: Vec) Vec {
+    return px(at + @as(Vec, @splat(one / 2)));
+}
+
 /// whole art px as a position at the px's start
 pub fn from_px(at: Vec) Vec {
     return at << @splat(fraction_bits);
 }
 
-// shortcut: float views while mobs, shots, fight specs and the view stay float; fp-sweep cuts them
+/// boxes are whole art px: x, y, width, height
+pub fn overlaps(a: [4]i32, b: [4]i32) bool {
+    return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
+}
+
+/// the box's middle in subpixels: an odd side's middle lies halfway into a px
+pub fn middle(box: [4]i32) Vec {
+    return from_px(.{ box[0], box[1] }) + from_px(.{ box[2], box[3] }) / @as(Vec, @splat(2));
+}
+
+/// a box `size` px about the px `at` lies in, an odd side's extra px after it
+pub fn box_about(at: Vec, size: Vec) [4]i32 {
+    const corner = px(at) - (size >> @splat(1));
+    return .{ corner[0], corner[1], size[0], size[1] };
+}
+
+/// a box grown `by` px on the side `by` points to, per axis
+pub fn stretched(box: [4]i32, by: Vec) [4]i32 {
+    const corner = Vec{ box[0], box[1] } + @min(by, @as(Vec, @splat(0)));
+    const size = Vec{ box[2], box[3] } + @max(by, -by);
+    return .{ corner[0], corner[1], size[0], size[1] };
+}
+
+// shortcut: float bridges while baked spots, weapons, fx and the view stay float; fp-sweep cuts
 pub fn to_float(at: Vec) @Vector(2, f32) {
     return @as(@Vector(2, f32), @floatFromInt(at)) / @as(@Vector(2, f32), @splat(one));
 }
@@ -124,6 +152,21 @@ pub fn from_float(amount: f32) i32 {
 
 pub fn from_floats(at: @Vector(2, f32)) Vec {
     return @intFromFloat(@round(at * @as(@Vector(2, f32), @splat(one))));
+}
+
+pub fn box_to_float(box: [4]i32) [4]f32 {
+    const whole: @Vector(4, i32) = box;
+    const out: @Vector(4, f32) = @floatFromInt(whole);
+    return out;
+}
+
+test "boxes: edges touching do not overlap, an odd side's middle is half a px in" {
+    try std.testing.expect(overlaps(.{ 0, 0, 4, 4 }, .{ 3, 3, 4, 4 }));
+    try std.testing.expect(!overlaps(.{ 0, 0, 4, 4 }, .{ 4, 0, 4, 4 }));
+    try std.testing.expect(!overlaps(.{ 0, 0, 4, 4 }, .{ 0, -4, 4, 4 }));
+    try std.testing.expectEqual(Vec{ 2 * one, -3 * one - one / 2 }, middle(.{ 0, -5, 4, 3 }));
+    try std.testing.expectEqual([4]i32{ -2, 3, 7, 6 }, stretched(.{ 1, 3, 4, 4 }, .{ -3, 2 }));
+    try std.testing.expectEqual([4]i32{ 1, -3, 5, 4 }, box_about(.{ 777, -one }, .{ 5, 4 }));
 }
 
 test "px floors both ways and from_px is its inverse on a px's start" {

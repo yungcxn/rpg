@@ -1,5 +1,6 @@
 //! the player as sprites: body, its form's own, sword overlay, held lantern, carried thing, wading
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
@@ -107,9 +108,8 @@ pub fn add(sorted: *EngineSorted, game: *const Game, look: View, seen: FightSeen
 
 pub fn add_ripple(sorted: *EngineSorted, player: *const Player, look: View) void {
     const figure = stance(player, look).figure;
-    const feet_box = player.feet();
     const max_tile = [2]f32{ world_grid.w - 1, world_grid.h - 1 };
-    const middle = [2]f32{ feet_box[0] + feet_box[2] / 2, feet_box[1] + feet_box[3] / 2 };
+    const middle = engine_fixed.to_float(engine_fixed.middle(player.feet()));
     const feet_tile = [2]usize{
         @intFromFloat(std.math.clamp(middle[0] / engine_shader_layout.tile_px, 0, max_tile[0])),
         @intFromFloat(std.math.clamp(middle[1] / engine_shader_layout.tile_px, 0, max_tile[1])),

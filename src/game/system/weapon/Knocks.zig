@@ -10,7 +10,6 @@ const fight_hit = @import("../fight/hit.zig");
 const fight_mob_turn = @import("../fight/mob_turn.zig");
 const Boulderhead = @import("Boulderhead.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const fight_hp = @import("../../fight/hp.zig");
 
@@ -93,26 +92,32 @@ fn in_flight(mobs: *const EntityMobs, i: usize) bool {
 
 // the first other live mob mob i's body meets on this tick's flight
 fn into_mob(mobs: *const EntityMobs, i: usize) ?usize {
-    const velocity = engine_fixed.to_float(mobs.aim[i]);
+    const moved = flown_px(mobs, i);
     const body = mobs.body_of(i);
-    const next = [4]f32{ body[0] + velocity[0], body[1] + velocity[1], body[2], body[3] };
+    const next = [4]i32{ body[0] + moved[0], body[1] + moved[1], body[2], body[3] };
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        if (engine_vecmath.overlaps(body, mobs.body_of(j))) continue;
-        if (engine_vecmath.overlaps(next, mobs.body_of(j))) return j;
+        if (engine_fixed.overlaps(body, mobs.body_of(j))) continue;
+        if (engine_fixed.overlaps(next, mobs.body_of(j))) return j;
     }
     return null;
+}
+
+// the whole px mob i's boxes move on this tick's flight
+fn flown_px(mobs: *const EntityMobs, i: usize) engine_fixed.Vec {
+    return engine_fixed.px(mobs.pos[i] + mobs.aim[i]) - engine_fixed.px(mobs.pos[i]);
 }
 
 // where mob i's base meets a wall or rock on this tick's flight, on either axis
 fn into_wall(scene: Scene, i: usize) ?engine_fixed.Vec {
     const mobs = scene.mobs;
     const velocity = mobs.aim[i];
+    const moved = flown_px(mobs, i);
     const half_tile = engine_shader_layout.tile_px / 2 * engine_fixed.one;
     inline for (0..2) |axis| {
         if (@abs(velocity[axis]) >= slam_speed) {
             var base = mobs.base_of(i);
-            base[axis] += engine_fixed.float_of(velocity[axis]);
+            base[axis] += moved[axis];
             if (world_grid.Tiles.first_solid_in(scene.solid, base) != null) {
                 var at = mobs.middle(i);
                 at[axis] += std.math.sign(velocity[axis]) * half_tile;

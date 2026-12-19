@@ -61,7 +61,7 @@ lamp: [max_lamps][2]f32 = undefined,
 n_lamps: usize = 0,
 buzz: [max_buzz][2]f32 = undefined,
 n_buzz: usize = 0,
-hazard: [max_hazards][4]f32 = undefined,
+hazard: [max_hazards][4]i32 = undefined,
 n_hazards: usize = 0,
 pickup_tile: [EntityProgress.max_pickups][2]i32 = undefined,
 pickup_item: [EntityProgress.max_pickups]item.Id = undefined,
@@ -271,8 +271,8 @@ fn hazard_tile(self: *Builder, x: i32, y: i32) void {
     if (self.n_hazards == max_hazards) fail("too many hazards", .{});
     const pad = hazard_pad;
     self.hazard[self.n_hazards] = .{
-        engine_tile_grid.tile_pos(x) - pad,
-        engine_tile_grid.tile_pos(y) - pad,
+        x * engine_shader_layout.tile_px - pad,
+        y * engine_shader_layout.tile_px - pad,
         engine_shader_layout.tile_px + 2 * pad,
         engine_shader_layout.tile_px + 2 * pad,
     };

@@ -1,5 +1,6 @@
 //! status piles over a mob: a pile per status, its stacks piled upward, over the fatigue plate
 
+const engine_fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const EngineSorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
@@ -185,7 +186,7 @@ fn flames(
 ) void {
     const stacks = statuses.stacks(EntityStatus.Carrier.mob(i), .burn);
     if (stacks == 0) return;
-    const body = mob_table.body_of(i);
+    const body = engine_fixed.box_to_float(mob_table.body_of(i));
     for (0..stacks) |flame| {
         const share = (@as(f32, @floatFromInt(flame)) + 0.5) / @as(f32, @floatFromInt(stacks));
         const x = body[0] + body[2] * share - 8;

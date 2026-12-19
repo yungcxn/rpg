@@ -5,7 +5,6 @@ const mob = @import("../mob.zig");
 const kind = @import("kind.zig");
 const Roll = @import("Roll.zig");
 const engine_fixed = @import("engine:fixed.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const Mobs = @import("../Mobs.zig");
 
 // hundredths of a push (a stagger, a knock, a blind run) kept from one tick to the next
@@ -134,7 +133,7 @@ fn gap_ahead(
     var reach = speed;
     while (reach > 0) : (reach -= 1) {
         var moved = base;
-        moved[axis] += @floatFromInt(sign * reach);
+        moved[axis] += sign * reach;
         if (world_grid.Tiles.first_solid_in(solid, moved) == null) return reach;
     }
     return 0;
@@ -167,7 +166,7 @@ pub fn rolling(
     const mid = mobs.middle(i);
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
-        if (!engine_vecmath.overlaps(mobs.body_of(i), mobs.body_of(j))) continue;
+        if (!engine_fixed.overlaps(mobs.body_of(i), mobs.body_of(j))) continue;
         mobs.bump[i] = @intCast(j);
         _ = mobs.hit(j, mid, freewheel.slam_harm, freewheel.slam_poise);
         return stop(mobs, i, freewheel, mid, freewheel.stun, .bump);

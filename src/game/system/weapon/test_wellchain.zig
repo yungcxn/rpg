@@ -4,7 +4,6 @@ const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Wellchain = @import("Wellchain.zig");
 const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const entity_object = @import("../../entity/object.zig");
 const fight_combat = @import("../../fight/combat.zig");
@@ -99,7 +98,7 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     game.player.mode = .attack;
     game.player.mode_ticks = fight_class.spec(.wellchain, .whirl).windup;
     const box = game.player.sword_box().?;
-    try t.expect(engine_vecmath.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(engine_fixed.overlaps(box, game.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
@@ -108,7 +107,7 @@ test "wellchain: the slam lands far ahead, not at the feet" {
     game.player.mode = .attack;
     game.player.mode_ticks = fight_class.spec(.wellchain, .charged).windup;
     const box = game.player.sword_box().?;
-    try t.expect(!engine_vecmath.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(!engine_fixed.overlaps(box, game.mobs.body_of(0)));
     try t.expect(box[0] > game.player.feet()[0] + 20);
 }
 
@@ -118,7 +117,7 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     game.player.move = .charged;
     game.player.mode = .attack;
     game.player.mode_ticks = fight_class.spec(.wellchain, .charged).windup;
-    const middle = engine_vecmath.middle(game.player.sword_box().?);
+    const middle = engine_fixed.to_float(engine_fixed.middle(game.player.sword_box().?));
     game.runs.wellchain.step(test_util.context(&game), game.player.sword_box());
     var sum = @Vector(2, f32){ 0, 0 };
     var motes: f32 = 0;

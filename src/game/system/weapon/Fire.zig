@@ -99,7 +99,7 @@ fn in_ring(mid: @Vector(2, f32), feet: @Vector(2, f32)) bool {
 }
 
 /// the lit circle goes out when the scroll leaves the hand or the mana runs dry
-pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
+pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     const scene = context.scene;
     charging(scene);
     trail(scene);
@@ -127,7 +127,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]f32) void {
         _ = fight_hit.hit_mob(scene, i, .graze, spec.damage, spec.poise, mid_at, .clank);
         fight_burn.ignite(scene, i, 1);
     }
-    const dummy = EntityDummy.feet(overworld.baked.dummy);
+    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
     if (scene.tick < circle.dummy_next_catch or !in_ring(mid, dummy)) return;
     circle.dummy_next_catch = scene.tick + circle_again;
     fight_hit.hit_dummy(scene, if (dummy[0] < mid[0]) -1 else 1, spec.damage, .graze);

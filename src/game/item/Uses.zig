@@ -1,5 +1,6 @@
 //! the held consumables on the ground: flares burning, the bait (their use: system/world/use.zig)
 
+const engine_fixed = @import("engine:fixed.zig");
 const catalog = @import("catalog.zig");
 const EntityStatus = @import("../entity/Status.zig");
 
@@ -29,7 +30,6 @@ pub fn bait_stacks(self: *const Uses) u3 {
     return @intCast((self.bait.left + bait_stack_ticks - 1) / bait_stack_ticks);
 }
 
-pub fn bait_box(self: *const Uses) [4]f32 {
-    const half = bait_box_px / 2;
-    return .{ self.bait.at[0] - half, self.bait.at[1] - half, bait_box_px, bait_box_px };
+pub fn bait_box(self: *const Uses) [4]i32 {
+    return engine_fixed.box_about(engine_fixed.from_floats(self.bait.at), @splat(bait_box_px));
 }

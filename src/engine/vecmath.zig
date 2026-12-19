@@ -1,4 +1,4 @@
-//! 2d vector ops with logic on @Vector(2, f32), and box ops on [4]f32 (x, y, width, height)
+//! 2d vector ops with logic on @Vector(2, f32)
 
 const std = @import("std");
 
@@ -125,14 +125,6 @@ pub fn rotate(v: @Vector(2, f32), radians: f32) @Vector(2, f32) {
     const cos = @cos(radians);
     const sin = @sin(radians);
     return .{ v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos };
-}
-
-pub fn middle(box: [4]f32) @Vector(2, f32) {
-    return .{ box[0] + box[2] / 2, box[1] + box[3] / 2 };
-}
-
-pub fn overlaps(a: [4]f32, b: [4]f32) bool {
-    return a[0] < b[0] + b[2] and a[0] + a[2] > b[0] and a[1] < b[1] + b[3] and a[1] + a[3] > b[1];
 }
 
 /// `v` (0 or more) into [0, span), given 1 / span: one floor where @mod calls fmodf, whose loop

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const shader_layout = @import("engine:shader/layout.zig");
+const fixed = @import("engine:fixed.zig");
 
 // a tile in half px
 const span_half = 2 * shader_layout.tile_px;
@@ -162,9 +163,10 @@ fn tile_of(point: [2]i64) [2]i32 {
     return .{ @intCast(@divFloor(point[0], span_half)), @intCast(@divFloor(point[1], span_half)) };
 }
 
-// where the segment from `a` to `b` enters `box` (x, y, w, h, closed), as a share of its
-// length; null: it misses
-fn segment_enters(a: [2]f32, b: [2]f32, box: [4]f32) ?f32 {
+// where the segment from `a` to `b` enters a box of whole px (x, y, w, h, closed), as a share
+// of its length; null: it misses
+fn segment_enters(a: [2]f32, b: [2]f32, whole: [4]i32) ?f32 {
+    const box = fixed.box_to_float(whole);
     var lo: f32 = 0;
     var hi: f32 = 1;
     inline for (0..2) |k| {
@@ -328,7 +330,7 @@ test "sight: the walk blocks exactly where a cover tile's closed square meets th
 }
 
 test "enters: a segment's share where it meets a box, null past it" {
-    const box = [4]f32{ 40, 0, 10, 10 };
+    const box = [4]i32{ 40, 0, 10, 10 };
     const part = tested.enters(.{ 0, 5 }, .{ 100, 5 }, box).?;
     try testing.expectApproxEqAbs(@as(f32, 0.4), part, 1e-5);
     try testing.expectEqual(@as(?f32, null), tested.enters(.{ 0, 15 }, .{ 100, 15 }, box));

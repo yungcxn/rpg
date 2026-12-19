@@ -120,7 +120,7 @@ pub fn step(scene: Scene) void {
         }
     }
     if (mending(scene) and scene.tick % shimmer_every == 0) {
-        const feet = scene.player.feet();
+        const feet = engine_fixed.box_to_float(scene.player.feet());
         const at = @Vector(2, f32){ feet[0] + parts.range(0, feet[2]), feet[1] + feet[3] };
         parts.emit(.balm, at, parts.range(2, 14), .{ 0, 0, parts.range(0.1, 0.25) });
     }

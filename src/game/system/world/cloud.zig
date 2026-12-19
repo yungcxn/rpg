@@ -83,22 +83,23 @@ fn feel(scene: Scene) void {
 }
 
 // the Hedgecutter through tall plants
-pub fn cut(scene: Scene, box: [4]f32) void {
+pub fn cut(scene: Scene, box: [4]i32) void {
     if (scene.player.fighter() != .hedgecutter) return;
-    const tile: f32 = engine_shader_layout.tile_px;
+    const tile = engine_shader_layout.tile_px;
     var cut_any = false;
-    var y = @floor(box[1] / tile) * tile;
+    var y = @divFloor(box[1], tile) * tile;
     while (y < box[1] + box[3]) : (y += tile) {
-        var x = @floor(box[0] / tile) * tile;
+        var x = @divFloor(box[0], tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
-            const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
+            const middle = engine_fixed.Vec{ x + tile / 2, y + tile / 2 };
+            const mid: @Vector(2, f32) = @floatFromInt(middle);
             const t = WorldClouds.tile_at(mid) orelse continue;
             if (overworld.baked.tall[t] == .none) continue;
             scene.clouds.add(&overworld.baked.cover, .chaff, mid, chaff_cut);
             cut_any = true;
         }
     }
-    if (cut_any) scene.play_at(.chaff_whisk, engine_fixed.from_float(box[0] + box[2] / 2));
+    if (cut_any) scene.play_at(.chaff_whisk, engine_fixed.middle(box)[0]);
 }
 
 // the bang blows its cone clear; its dust front settles at the cone's far edge
