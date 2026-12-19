@@ -1,6 +1,5 @@
 //! the leopard on the world: a thump and dust where a bound lands and pushes
 
-const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const bound = @import("../../player/bound.zig");
 const system_fx_particle = @import("../fx/particle.zig");
@@ -8,7 +7,7 @@ const system_fx_particle = @import("../fx/particle.zig");
 pub fn step(scene: Scene, _: bool) void {
     const player = scene.player;
     if (player.form != .leopard or player.mode != .roll) return;
-    const at = fixed.to_float(player.feet_middle());
+    const at = player.feet_middle();
     if (player.mode_ticks == bound.first_landing) {
         scene.sounds.insert(.leo_thump);
         system_fx_particle.kick_up_ground(

@@ -1,6 +1,7 @@
 //! tests: the cloud grid's split, advection, thinning, lee and the statuses it gives
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const t = std.testing;
 const Clouds = @import("Clouds.zig");
 const world_grid = @import("grid.zig");
@@ -83,7 +84,7 @@ fn expect_step_holds(fill: *Fill, tick: u32, strength: f32) !void {
         if (k >= Clouds.kinds) try t.expectEqual(@as(u32, 0), a);
     }
     for (fill.clouds.cells, fill.cover) |c, covered| if (covered) try t.expectEqual(@as(u32, 0), c);
-    try t.expect(fill.clouds.slide >= 0 and fill.clouds.slide < Clouds.slide_period);
+    try t.expect(fill.clouds.slide >= 0 and fill.clouds.slide < Clouds.slide_period * fixed.one);
 }
 
 test "random grids a minute of steps, calm to windy: no mass made, cover and free slots empty" {

@@ -29,8 +29,9 @@ form: sim.fight_form.Id = .wolf,
 at: Place = .{ .ground = .grass },
 hour: f32 = 12,
 script: []const u8,
-gauge: f32 = sim.health.form_max,
-stamina: ?f32 = null,
+// form time and stamina in parts (player/health.zig)
+gauge: u32 = sim.health.form_max,
+stamina: ?u32 = null,
 health: ?u16 = null,
 human: bool = false,
 answered: bool = false,
@@ -165,7 +166,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     game.vitals.form_time = clip.gauge;
     if (clip.stamina) |stamina| game.vitals.stamina = stamina;
     if (clip.health) |health| game.vitals.health = health;
-    if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = 1;
+    if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = sim.weather.wet_full;
     place(&game, clip.at);
     var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;

@@ -112,7 +112,7 @@ const Beam = struct {
     sweep: i32,
     lance: i32,
     ease: ease.Curve,
-    stamina: f32,
+    stamina: u16,
 };
 
 const blue: Beam = .{
@@ -179,7 +179,7 @@ fn chop(beam: Beam, more: u8) combat.Spec {
         .reach = beam.reach,
         .sweep = beam.sweep,
         .step = fixed.sub(0.6),
-        .stamina = beam.stamina + @as(f32, @floatFromInt(more)) * 12,
+        .stamina = beam.stamina + @as(u16, more) * 12,
         .chain_from = beam.windup + more * 4 + beam.active + 2,
         .cancel_from = beam.windup + more * 4 + beam.active + 4,
     };
@@ -190,7 +190,6 @@ fn chop(beam: Beam, more: u8) combat.Spec {
 fn thrust(beam: Beam, more: u8) combat.Spec {
     const windup = beam.windup + 1 + more * 4;
     const active = beam.active + 2 + more * 2;
-    const more_levels: f32 = @floatFromInt(more);
     return .{
         .windup = windup,
         .active = active,
@@ -201,7 +200,7 @@ fn thrust(beam: Beam, more: u8) combat.Spec {
         .reach = beam.reach + 2,
         .sweep = 16,
         .step = 0,
-        .stamina = beam.stamina + 6 + more_levels * 12,
+        .stamina = beam.stamina + 6 + @as(u16, more) * 12,
         .chain_from = windup + active + 2,
         .cancel_from = windup + active + 5,
         .niche = .{ .lance = beam.lance + @divExact(beam.lance * more, 4), .ease = beam.ease },
@@ -302,7 +301,7 @@ const punch_moves = blk: {
     const recover = [charge_levels]u16{ 12, 14, 18, 22, 28 };
     const damage = [charge_levels]u16{ 20, 30, 40, 50, 70 };
     const poise = [charge_levels]u8{ 2, 4, 6, 8, 12 };
-    const stamina = [charge_levels]f32{ 3, 4, 5, 6, 8 };
+    const stamina = [charge_levels]u16{ 3, 4, 5, 6, 8 };
     for (0..charge_levels) |k| {
         @field(out, std.fmt.comptimePrint("level{d}", .{k + 1})) = .{
             .windup = windup[k],

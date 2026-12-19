@@ -164,9 +164,10 @@ pub fn lights(
     };
 
     if (game.ring.kind == .fire and game.ring.age < fire_flash_ticks) {
+        const ring_at = fixed.to_float(fixed.px(game.ring.at));
         lit.add(.{
-            .x = game.ring.at[0],
-            .y = game.ring.at[1],
+            .x = ring_at[0],
+            .y = ring_at[1],
             .radius = fire_light_radius,
             .color = fire_color,
         });

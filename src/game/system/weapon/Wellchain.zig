@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const engine_particle = @import("engine:particle.zig");
 const Juice = @import("../../fx/Juice.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
@@ -381,11 +382,11 @@ const slam_wave_speed = 2.6;
 
 fn slam(scene: Scene, box: [4]i32) void {
     const ahead = scene.player.dir.ahead();
-    const middle = fixed.to_float(fixed.middle(box));
-    const at = @Vector(2, f32){
-        middle[0] + ahead[0] * slam_bite_ahead,
-        middle[1] + ahead[1] * slam_bite_ahead + slam_bite_drop,
+    const bite = @Vector(2, f32){
+        ahead[0] * slam_bite_ahead,
+        ahead[1] * slam_bite_ahead + slam_bite_drop,
     };
+    const at = engine_particle.shifted(fixed.middle(box), bite);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
@@ -402,6 +403,6 @@ fn slam(scene: Scene, box: [4]i32) void {
         slam_wave_speed,
     );
     scene.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
-    scene.play_at(.wellchain_slam_land, fixed.from_float(at[0]));
+    scene.play_at(.wellchain_slam_land, at[0]);
     scene.juice.shake = @max(scene.juice.shake, Juice.leap_shake_charged);
 }

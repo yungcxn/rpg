@@ -1,6 +1,7 @@
 //! what the air carries near the player: leaves, seed fluff and motes, picked each tick
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const weather = @import("weather.zig");
 const engine_particle = @import("engine:particle.zig");
@@ -99,7 +100,6 @@ pub const Land = struct {
 
 pub fn spawn(pool: *game_fx_particle.Pool, land: Land, now: Now) Crowns {
     const strength = now.weather.gusts();
-    pool.gusts = strength;
     const heard = crowns(pool, land, now, strength);
     if (pool.n >= room) return heard;
     const wet = now.weather.rain() > 0;
@@ -238,7 +238,7 @@ fn shed(
         const z = at[1] - top_left[1] - pool.range(start_y[0], start_y[1]);
         const kind = leaf_kinds[pool.rand() % leaf_kinds.len];
         const drift = engine_particle.wind_speed_at(now.tick, at, strength) * leaf_wind_share;
-        pool.emit(kind, at, z, .{ drift, pool.range(-leaf_sway, leaf_sway), 0 });
+        pool.emit(kind, fixed.from_floats(at), z, .{ drift, pool.range(-leaf_sway, leaf_sway), 0 });
     }
 }
 
@@ -270,7 +270,8 @@ fn fluff(
     const at = in_view(pool, now.at, fluff_box);
     const blown = engine_particle.wind_speed_at(now.tick, at, strength);
     const drift = [3]f32{ blown, pool.range(-0.03, 0.03), 0 };
-    pool.emit(.fluff, at, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
+    const spot = fixed.from_floats(at);
+    pool.emit(.fluff, spot, pool.range(5, 14), .{ drift[0], drift[1], pool.range(-0.02, 0.02) });
 }
 
 fn specks(
@@ -285,7 +286,8 @@ fn specks(
     if (!open(land, at)) return;
     const drift = engine_particle.wind_speed_at(now.tick, at, strength);
     const height = pool.range(4, 16);
-    pool.emit(.speck, at, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
+    const spot = fixed.from_floats(at);
+    pool.emit(.speck, spot, height, .{ drift, pool.range(-0.02, 0.02), pool.range(-0.01, 0.015) });
 }
 
 fn streams(
@@ -310,11 +312,13 @@ fn streams(
             const at = [2]f32{ mote_x, head[1] + wave + pool.range(-1, 1) };
             const speed = drift * pool.range(0.85, 1.15);
             const z = height + float_index * stream_rise;
-            pool.emit(.speck, at, z, .{ speed, pool.range(-0.02, 0.02), pool.range(-0.01, 0.01) });
+            const spot = fixed.from_floats(at);
+            const velocity = .{ speed, pool.range(-0.02, 0.02), pool.range(-0.01, 0.01) };
+            pool.emit(.speck, spot, z, velocity);
             mote_x += back * pool.range(2, 4);
         }
         if (pool.chance(2) and pool.count(.fluff) < max_fluff) {
-            pool.emit(.fluff, head, height + 2, .{ drift, 0, 0 });
+            pool.emit(.fluff, fixed.from_floats(head), height + 2, .{ drift, 0, 0 });
         }
     }
 }
@@ -330,7 +334,7 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
     for (0..ticks) |i| {
         const tick: u32 = @intCast(i);
         pool.seed(tick);
-        _ = pool.step();
+        _ = pool.step(conditions.gusts());
         const kept = pool.n;
         const now: Now = .{ .tick = tick, .at = at, .hour = hour, .weather = conditions };
         _ = spawn(&pool, land, now);

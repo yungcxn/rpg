@@ -1,6 +1,7 @@
 //! clouds the one wind carries west: smoke, dust, mist, chaff and scents, 4 bits a kind a tile
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const world_grid = @import("grid.zig");
 const engine_particle = @import("engine:particle.zig");
 const ease = @import("engine:ease.zig");
@@ -41,8 +42,8 @@ pub const tracked_at = 3;
 cells: Cells = @splat(0),
 // a cell may hold cloud: false (the common case) skips the beat's spread and the draw
 live: bool = false,
-// px the wind slid the clouds' dither west at the listener, kept under a dither period
-slide: f32 = 0,
+// subpixels the wind slid the clouds' dither west at the listener, kept under a dither period
+slide: i32 = 0,
 pub const slide_period = 8;
 
 // what the air does to a body standing in it
@@ -277,7 +278,8 @@ pub const Now = struct {
 
 pub fn step(self: *Clouds, now: Now) void {
     const blown_here = engine_particle.wind_speed_at(now.tick, now.at, now.strength);
-    self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
+    const west = fixed.from_float(@max(0, -(blown_here + hold_px)));
+    self.slide = @mod(self.slide + west, slide_period * fixed.one);
     if (now.tick % wind.wind_ticks != 0 or !self.live) return;
     var next: Cells = @splat(0);
     self.live = false;

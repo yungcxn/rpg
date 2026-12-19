@@ -87,10 +87,10 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     scene.play_at(.gunk_full, at[0]);
     self.full_mob = @intCast(i);
     self.full_left = full_flash_ticks;
-    const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
-    const shown = fixed.to_float(at);
-    const feet = .{ shown[0], shown[1] + dy };
-    scene.parts.burst(.grime, feet, dy, full_clots, full_clot_speed, full_clot_lift);
+    const dy = scene.mobs.row(i).feet_dy;
+    const feet = @Vector(2, i32){ at[0], at[1] + dy * fixed.one };
+    const height: f32 = @floatFromInt(dy);
+    scene.parts.burst(.grime, feet, height, full_clots, full_clot_speed, full_clot_lift);
 }
 
 /// mob i flashes snow: a fill just gunked it full

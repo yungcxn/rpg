@@ -153,9 +153,9 @@ fn mob_on(scene: Scene, wall: *Wall, box: [4]i32) bool {
 
 fn snag(scene: Scene, i: usize, from: @Vector(2, i32)) void {
     const middle = scene.mobs.middle(i);
-    const shown = fixed.to_float(middle);
-    const foot = fixed.float_of(scene.mobs.foot_y(i));
-    scene.parts.burst(.leaf_rust, .{ shown[0], foot }, foot - shown[1], snag_bits, 1.1, 1.2);
+    const foot = scene.mobs.foot_y(i);
+    const height = fixed.float_of(foot - middle[1]);
+    scene.parts.burst(.leaf_rust, .{ middle[0], foot }, height, snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
     if (fight_hit.drain(scene, i, thorn_hp, .blow)) return;
     _ = scene.mobs.stagger(i, from);
@@ -193,8 +193,8 @@ pub fn tile_box(at: [2]u8) [4]i32 {
 }
 
 // where a bramble's bits burst from: its tile's foot, a px above the tile's bottom
-fn bramble_foot(box: [4]i32) @Vector(2, f32) {
-    return @floatFromInt(@Vector(2, i32){ box[0] + half_tile, box[1] + 15 });
+fn bramble_foot(box: [4]i32) @Vector(2, i32) {
+    return fixed.from_px(.{ box[0] + half_tile, box[1] + 15 });
 }
 
 fn grown(box: [4]i32) [4]i32 {

@@ -187,11 +187,11 @@ pub fn sprites(
     const vessel = game.skilltree.vessel;
     n += stamina_bar(out[n..], bars_x, row_y, &game.ui.hud, &game.vitals, vessel);
     n += mana_bar(out[n..], bars_x, row_y + bar_pitch, &game.ui.hud, &game.vitals, vessel);
-    const form_share = game.vitals.form_time / health.form_max;
     const form_y = row_y + 2 * bar_pitch;
     const form_box = art_hud.stamina.form_box;
     const form_fill = art_hud.stamina.form_fill;
-    n += gauge_in(out[n..], bars_x, form_y, bar_pieces(vessel), form_share, form_box, form_fill);
+    const form_time = game.vitals.form_time;
+    n += gauge_in(out[n..], bars_x, form_y, bar_pieces(vessel), form_time, form_box, form_fill);
 
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint_id, game.hint_t, left_x);
@@ -411,18 +411,17 @@ fn gauge_in(
     bars_x: i32,
     y: f32,
     pieces: usize,
-    share: f32,
+    form_time: u32,
     box: [3]u32,
     fill: [3]u32,
 ) usize {
-    const pieces_f: f32 = @floatFromInt(pieces);
     var n: usize = 0;
     var x: f32 = @floatFromInt(bars_x);
     for (0..pieces) |i| {
         const kind = Run.slot(i, pieces);
         out[n] = cell.hud(x, y, box[kind]);
         n += 1;
-        if (share * pieces_f >= @as(f32, @floatFromInt(i)) + 0.5) {
+        if (2 * form_time * pieces >= (2 * i + 1) * health.form_max) {
             out[n] = cell.hud(x, y, fill[kind]);
             n += 1;
         }
@@ -599,8 +598,7 @@ test "a bar per px: whole pieces, then the last one cut" {
     try t.expectEqual(@as(f32, @floatFromInt(stamina.width[0])), buf[1].x);
     try t.expectEqual(pieces, bar_px(&buf, pieces, 0, 0, total, stamina.fill, stamina.fill_cut));
     try t.expectEqual(stamina.fill[2], buf[pieces - 1].cell);
-    try t.expectEqual(total, health.bar_fill(vessel, vessel));
-    try t.expectEqual(@as(u8, 0), health.bar_fill(-1, vessel));
+    try t.expectEqual(total, health.bar_fill(health.in_parts(vessel), vessel));
 }
 
 test "stamina px: every vessel, whole bar at full, monotone, never past the bar" {
@@ -608,12 +606,13 @@ test "stamina px: every vessel, whole bar at full, monotone, never past the bar"
     var vessel: u16 = Skilltree.start_vessel;
     while (vessel <= Skilltree.vessel_cap) : (vessel += Skilltree.vessel_step) {
         const total = health.bar_fill_total(vessel);
-        try t.expectEqual(total, health.bar_fill(@floatFromInt(vessel), vessel));
+        const full = health.in_parts(vessel);
+        try t.expectEqual(total, health.bar_fill(full, vessel));
         try t.expectEqual(@as(u8, 0), health.bar_fill(0, vessel));
-        try t.expectEqual(total, health.bar_fill(@floatFromInt(vessel + 50), vessel));
+        try t.expectEqual(total, health.bar_fill(full + health.in_parts(50), vessel));
         var last: u8 = 0;
-        for (0..vessel + 1) |stamina| {
-            const px = health.bar_fill(@floatFromInt(stamina), vessel);
+        for (0..full + 1) |stamina| {
+            const px = health.bar_fill(@intCast(stamina), vessel);
             try t.expect(px >= last and px <= total);
             last = px;
         }
@@ -631,7 +630,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             game.skilltree.max_health = health_max;
             game.skilltree.vessel = vessel;
             game.vitals.health = health_max;
-            game.vitals.stamina = @floatFromInt(vessel);
+            game.vitals.stamina = health.in_parts(vessel);
             game.step(.empty);
             const pieces = bar_pieces(vessel);
 
@@ -648,7 +647,7 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
             try t.expect(fills >= pieces);
 
             game.hurt_player(hp.half_heart, .{ 0, 0 });
-            game.vitals.stamina = @as(f32, @floatFromInt(vessel)) / 2;
+            game.vitals.stamina = health.in_parts(vessel) / 2;
             game.step(.empty);
             game.ui.hud.red = 3;
             const part = buf[0..sprites(&buf, &game, false, camera.view_h)];

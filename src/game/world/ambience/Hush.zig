@@ -4,13 +4,14 @@ const std = @import("std");
 
 const Hush = @This();
 
-at: @Vector(2, f32) = .{ 0, 0 },
+// subpixels (engine/fixed.zig)
+at: @Vector(2, i32) = .{ 0, 0 },
 age: u16 = std.math.maxInt(u16),
 
 pub fn step(self: *Hush) void {
     self.age +|= 1;
 }
 
-pub fn start(self: *Hush, at: @Vector(2, f32)) void {
+pub fn start(self: *Hush, at: @Vector(2, i32)) void {
     self.* = .{ .at = at, .age = 0 };
 }

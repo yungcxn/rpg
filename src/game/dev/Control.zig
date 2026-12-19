@@ -17,6 +17,7 @@ const frame = @import("Control/frame.zig");
 const engine_input = @import("engine:input.zig");
 const layout = @import("engine:shader/layout.zig");
 const player_look = @import("../player/look.zig");
+const health = @import("../player/health.zig");
 const Mobs = @import("../entity/Mobs.zig");
 const Player = @import("../Player.zig");
 
@@ -185,9 +186,9 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         player.mode,
         player.move,
         player.weapon,
-        game.vitals.mana,
+        points(game.vitals.mana),
         player.form,
-        game.vitals.form_time,
+        points(game.vitals.form_time),
         player_look.frame(player),
         view.cam[0],
         view.cam[1],
@@ -199,8 +200,13 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         if (game.inventory.held()) |item| @tagName(item) else "-",
         game.inventory.len,
         game.vitals.health,
-        game.vitals.stamina,
+        points(game.vitals.stamina),
     });
+}
+
+// stamina and mana points, form time ticks, as the state line prints them
+fn points(parts: u32) f32 {
+    return @as(f32, @floatFromInt(parts)) / health.part;
 }
 
 // the state line plus the load (awake mobs, shots, particles), the window on top, the tick's

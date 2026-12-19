@@ -1,6 +1,8 @@
 //! Glowy in play: throw, recall, the way home, the catch and its cut (flight: Shots' glowy kind)
 
 const fixed = @import("engine:fixed.zig");
+const engine_particle = @import("engine:particle.zig");
+const health = @import("../../player/health.zig");
 const fight_shot = @import("../fight/shot.zig");
 const input_control = @import("../../input/control.zig");
 const combat = @import("../../fight/combat.zig");
@@ -184,7 +186,7 @@ fn shed(scene: Scene, blade_box: [4]i32) void {
         const out = any - facing * @as(@Vector(2, f32), @splat(2 * behind));
         const along = far * parts.range(edge_share[0], edge_share[1]);
         const edge = out * @as(@Vector(2, f32), @splat(along));
-        const at = [2]f32{ feet[0] + edge[0], feet[1] + edge[1] };
+        const at = engine_particle.shifted(scene.player.feet_middle(), edge);
         const height = parts.range(blade_z[0], blade_z[1]);
         const kind: particle_kind.Id = kind: {
             if (k < each.glints) break :kind .glint;
@@ -202,9 +204,8 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
     const resting = shots.age[i] >= spec.speeds.len and !shots.homing(i);
     if (resting and shots.struck[i].count() > 0) return;
     if (scene.skilltree.blade_gain(.glowy) > 0 and shots.age[i] % trail_every == 0) {
-        const ground = fixed.to_float(shots.ground(i));
         const rise = scene.parts.range(flame_rise[0], flame_rise[1]);
-        scene.parts.emit(.flame, ground, @floatFromInt(spec.up), .{ 0, 0, rise });
+        scene.parts.emit(.flame, shots.ground(i), @floatFromInt(spec.up), .{ 0, 0, rise });
     }
 
     const speed = Shots.speed_at(spec, shots.age[i]);
@@ -282,8 +283,8 @@ fn catch_it(self: *Glowy, scene: Scene, i: usize) void {
     if (player.fighter() != .glowy or busy) return;
     if (cuts) {
         start(scene, .catch_cut);
-        const full: f32 = @floatFromInt(scene.skilltree.vessel);
-        const back = class.spec(.glowy, .charged).stamina;
+        const full = health.in_parts(scene.skilltree.vessel);
+        const back = health.in_parts(class.spec(.glowy, .charged).stamina);
         scene.vitals.stamina = @min(full, scene.vitals.stamina + back);
     } else if (player.mode != .roll) start(scene, .caught);
 }

@@ -5,6 +5,7 @@
 // heavy lights or puts out a circle of flames turning round the player, drawing mana while it burns
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const health = @import("../../player/health.zig");
 const fight_shot = @import("../fight/shot.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
@@ -77,7 +78,7 @@ pub fn toggle(circle: *Fire, scene: Scene) void {
     circle.on = !circle.on;
     const mid = scene.player.feet_middle();
     scene.play_at(if (circle.on) .circle_on else .circle_off, mid[0]);
-    scene.parts.burst(.flame, fixed.to_float(mid), 2, if (circle.on) 10 else 5, 1.4, 0.8);
+    scene.parts.burst(.flame, mid, 2, if (circle.on) 10 else 5, 1.4, 0.8);
 }
 
 pub fn flames(circle: *const Fire, mid: @Vector(2, f32)) [circle_flames]@Vector(2, f32) {
@@ -113,7 +114,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     trail(scene);
     bounces(scene);
     if (!circle.on) return;
-    const draw: f32 = @as(f32, circle_mana_s) / layout.ticks_per_second;
+    const draw = @divExact(circle_mana_s * health.part, layout.ticks_per_second);
     if (context.held != .fire or scene.vitals.mana < draw) {
         toggle(circle, scene);
         return;
@@ -125,7 +126,7 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     const mid = fixed.to_float(mid_at);
     if (scene.tick % 4 == 0) {
         const flame = flames(circle, mid)[scene.tick / 4 % circle_flames];
-        scene.parts.emit(.flame, flame, 6, .{ 0, 0, 0.3 });
+        scene.parts.emit(.flame, fixed.from_floats(flame), 6, .{ 0, 0, 0.3 });
     }
     const spec = class.spec(.fire, .heavy);
     for (0..scene.mobs.n) |i| {
@@ -139,14 +140,14 @@ pub fn step(circle: *Fire, context: Context, _: ?[4]i32) void {
     if (scene.tick < circle.dummy_next_catch or !in_ring(mid_at, dummy)) return;
     circle.dummy_next_catch = scene.tick + circle_again;
     fight_hit.hit_dummy(scene, if (dummy[0] < mid_at[0]) -1 else 1, spec.damage, .graze);
-    scene.parts.burst(.flame, fixed.to_float(dummy), 3, 5, 0.8, 1.0);
+    scene.parts.burst(.flame, dummy, 3, 5, 0.8, 1.0);
 }
 
 fn bounces(scene: Scene) void {
     const shots = scene.shots;
     for (0..shots.n) |i| {
         if (shots.kind[i] != .fire_ball or shots.age[i] % Shots.hop_ticks != 0) continue;
-        scene.parts.burst(.flame, fixed.to_float(shots.ground(i)), 1, 2, 0.5, 0.6);
+        scene.parts.burst(.flame, shots.ground(i), 1, 2, 0.5, 0.6);
     }
 }
 
@@ -155,11 +156,10 @@ fn charging(scene: Scene) void {
     const gathering = player.fighter() == .fire and player.mode == .attack and
         player.move == .charge;
     if (!gathering) return;
-    const hands_at = player.hands_ground();
-    const hands = fixed.to_float(hands_at);
+    const hands = player.hands_ground();
     if (player.mode_ticks == combat.charge_full) {
         scene.parts.burst(.flame, hands, Player.hands_up, 12, 1.4, 1.8);
-        scene.play_at(.inferno_ready, hands_at[0]);
+        scene.play_at(.inferno_ready, hands[0]);
     } else if (player.mode_ticks % gather_every == 0) {
         const embers: usize = if (player.mode_ticks > combat.charge_full) 3 else 1;
         scene.parts.burst(.ember, hands, Player.hands_up, embers, 0.5, 0.6);
@@ -176,6 +176,6 @@ fn trail(scene: Scene) void {
         const up: f32 = @floatFromInt(spec.up);
         const height = up + Shots.lob(shots.age[i], spec.speeds.len);
         const velocity = [3]f32{ scene.parts.range(-0.1, 0.1), 0, scene.parts.range(0.2, 0.5) };
-        scene.parts.emit(.flame, fixed.to_float(shots.ground(i)), height, velocity);
+        scene.parts.emit(.flame, shots.ground(i), height, velocity);
     }
 }

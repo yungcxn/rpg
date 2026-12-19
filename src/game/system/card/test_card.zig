@@ -147,7 +147,7 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
         @as(u16, one_heart_down + Homesick.returns_hp),
         game.vitals.health,
     );
-    try t.expectEqual(@as(f32, 0), game.vitals.stamina);
+    try t.expectEqual(0, game.vitals.stamina);
     try t.expect(game.sounds.contains(.home_snap) and game.cards.is_down(.homesick));
     for (0..health.hurt_ticks) |_| game.step(.empty);
     game.hurt_player(hp.half_heart, .{ 0, 0 });

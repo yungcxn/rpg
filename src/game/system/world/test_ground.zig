@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const game_overworld = @import("../../overworld.zig");
 const lighting = @import("../../world/lighting.zig");
+const weather = @import("../../world/weather.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -48,10 +49,11 @@ test "the ground soaks up in rain and dries slowly after" {
     var game = Game.init_plain();
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..700) |_| game.step(.empty);
-    try t.expect(game.vitals.wetness > 0.95);
+    try t.expect(game.vitals.wetness > weather.wet_full * 95 / 100);
     game.weather_forced = .{};
     for (0..lighting.ticks_per_hour) |_| game.step(.empty);
-    try t.expect(game.vitals.wetness > 0.3 and game.vitals.wetness < 0.7);
+    const wetness = game.vitals.wetness;
+    try t.expect(wetness > weather.wet_full * 3 / 10 and wetness < weather.wet_full * 7 / 10);
     for (0..2 * lighting.ticks_per_hour) |_| game.step(.empty);
-    try t.expectEqual(@as(f32, 0), game.vitals.wetness);
+    try t.expectEqual(0, game.vitals.wetness);
 }

@@ -33,12 +33,14 @@ tiles_wide: u8,
 walk: i32,
 run: i32,
 dash: i32,
-dash_cost: f32,
+// whole stamina points
+dash_cost: u16,
 trail: Trail = .{},
 // the roll is two bounds, the second turning toward the stick (player/bound.zig)
 bounds: bool = false,
 idle_ticks: u32,
-drain: f32,
+// form time parts a tick, refilling when below 0 (player/health.zig)
+drain: i32,
 can_parry: bool,
 lantern: bool,
 digs: bool,

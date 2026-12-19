@@ -33,7 +33,7 @@ const clips = [_]Clip{
     .{ .name = "tired", .stamina = 0, .script = three_swipes },
     .{ .name = "idle", .script = "step 600" },
     .{ .name = "howl_night", .hour = 23, .answered = true, .script = "tap heavy\nstep 280" },
-    .{ .name = "forced_back", .gauge = 20, .script = "step 90" },
+    .{ .name = "forced_back", .gauge = sim.health.parts(20), .script = "step 90" },
     .{ .name = "cyborg_dash", .form = .cyborg, .at = .{ .ground = .path }, .script = dashes },
     .{ .name = "human_dash", .human = true, .at = .{ .ground = .path }, .script = dashes },
     .{ .name = "human_walk_grass", .human = true, .script = walk_legs },

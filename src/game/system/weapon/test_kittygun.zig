@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
+const health = @import("../../player/health.zig");
 const Kittygun = @import("Kittygun.zig");
 const aim = @import("aim.zig");
 const combat = @import("../../fight/combat.zig");
@@ -251,7 +252,7 @@ test "kittygun: at level 3 a light after the long burst fires the heavy round, t
     game.step(test_util.press(.attack));
     for ([_]combat.Move{ .light2, .light3, .finisher, .light1 }) |next| {
         while (game.player.mode_ticks < game.player.spec().chain_from) game.step(.empty);
-        game.vitals.stamina = @floatFromInt(game.skilltree.vessel);
+        game.vitals.stamina = health.in_parts(game.skilltree.vessel);
         game.step(test_util.press(.attack));
         try t.expectEqual(next, game.player.move);
     }

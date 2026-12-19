@@ -48,7 +48,7 @@ pub fn step(scene: Scene) void {
             parts.range(-0.1, 0.1),
             parts.range(-0.1, 0.1),
         };
-        parts.emit(spec.trail, fixed.to_float(shots.ground(i)), spec.glow_z, velocity);
+        parts.emit(spec.trail, shots.ground(i), spec.glow_z, velocity);
     };
 
     var i: usize = 0;
@@ -65,10 +65,9 @@ pub fn step(scene: Scene) void {
             burn.blast(scene, ground_at, damage);
             continue;
         }
-        const ground = fixed.to_float(ground_at);
-        scene.parts.burst(spec.trail, ground, spec.glow_z, 8, 1.2, 0);
-        scene.parts.burst(spec.shards, ground, spec.glow_z, 3, 1, 0.8);
-        if (spec.impact) |pop| scene.parts.emit(pop, ground, spec.glow_z, .{ 0, 0, 0 });
+        scene.parts.burst(spec.trail, ground_at, spec.glow_z, 8, 1.2, 0);
+        scene.parts.burst(spec.shards, ground_at, spec.glow_z, 3, 1, 0.8);
+        if (spec.impact) |pop| scene.parts.emit(pop, ground_at, spec.glow_z, .{ 0, 0, 0 });
         if (spec.hit) |sound| scene.play_at(sound, ground_at[0]);
         shots.kill(i);
     }
@@ -138,8 +137,7 @@ fn strike_returning(scene: Scene, i: usize, spec: *const Shots.Spec) void {
     if (out and world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) {
         shots.rest(i);
         const ground = shots.ground(i);
-        const sparks_at = fixed.to_float(ground);
-        scene.parts.burst(spec.shards, sparks_at, spec.glow_z, wall_sparks, 1, 0.8);
+        scene.parts.burst(spec.shards, ground, spec.glow_z, wall_sparks, 1, 0.8);
         scene.play_at(.glowy_wall, ground[0]);
         return;
     }

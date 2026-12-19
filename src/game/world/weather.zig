@@ -2,6 +2,20 @@
 
 const std = @import("std");
 const Rng = @import("engine:Rng.zig");
+const layout = @import("engine:shader/layout.zig");
+const lighting = @import("lighting.zig");
+
+/// the ground's wetness in ticks of drying: full dries in 2 hours, soaks up in 10 s
+pub const wet_full = 2 * lighting.ticks_per_hour;
+pub const soak_per_tick = @divExact(wet_full, 10 * layout.ticks_per_second);
+pub const dry_per_tick = 1;
+/// wet enough for splashes and wet steps
+pub const wet_ground = @divExact(3 * wet_full, 10);
+
+/// `wetness` as a share of full, 0 to 1 (what the view and the drips read)
+pub fn wet_share(wetness: u16) f32 {
+    return @as(f32, @floatFromInt(wetness)) / wet_full;
+}
 
 pub const Kind = enum { clear, rain, storm, fog, windy };
 

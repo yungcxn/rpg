@@ -1,19 +1,20 @@
 //! charge: the carrier zaps the nearest other mob, the stacks set how often and how far
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const carrier = @import("carrier.zig");
 
 const Charge = @This();
 
-/// a charged carrier's zaps by its stacks: ticks between and reach in px; the 4th a weak mob's
+/// a charged carrier's zaps by its stacks: ticks between, reach in subpixels; the 4th a weak mob's
 pub const every = [_]u16{ 0, 60, 30, 20, 15 };
-pub const reach = [_]f32{ 0, 32, 48, 64, 80 };
+pub const reach = [_]i32{ 0, fixed.sub(32), fixed.sub(48), fixed.sub(64), fixed.sub(80) };
 
 // ticks until a charged carrier's next zap
 zap_in: [carrier.count]u16 = @splat(0),
 
 /// carrier `slot` zaps this tick with `stacks` held: the reach, null between zaps; a fresh charge
 /// zaps on its first tick
-pub fn zap(self: *Charge, slot: usize, stacks: u3) ?f32 {
+pub fn zap(self: *Charge, slot: usize, stacks: u3) ?i32 {
     if (stacks == 0) {
         self.zap_in[slot] = 0;
         return null;
@@ -37,7 +38,7 @@ test "charge zaps on its first tick, then once, twice, three times a second, fur
         statuses.clear(mob_carrier);
         for (0..stacks) |_| statuses.add(mob_carrier, .charge, 6000, 3);
         var zaps: usize = 0;
-        var far: f32 = 0;
+        var far: i32 = 0;
         for (0..60) |_| if (statuses.zap(mob_carrier)) |zap_reach| {
             zaps += 1;
             far = zap_reach;

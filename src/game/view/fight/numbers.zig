@@ -169,8 +169,8 @@ fn number(
 fn spot(mob_table: *const Mobs, chain: Numbers.Chain, row: u8) [2]f32 {
     const plate = fight_fatigue.middle(mob_table, chain.mob);
     const still: @Vector(2, f32) = .{ 0, 0 };
-    const now = fixed.to_float(mob_table.middle(chain.mob));
-    const shift = if (chain.ended()) chain.at - now else still;
+    const now = mob_table.middle(chain.mob);
+    const shift = if (chain.ended()) fixed.to_float(chain.at - now) else still;
     const over = plate[1] - counter_lift_px + shift[1];
     if (chain.source == .blow) return .{ plate[0] + shift[0], over };
     const down: f32 = @floatFromInt(@as(u16, row) * status_row_px);
@@ -178,7 +178,7 @@ fn spot(mob_table: *const Mobs, chain: Numbers.Chain, row: u8) [2]f32 {
 }
 
 fn ground(mob_table: *const Mobs, chain: Numbers.Chain) f32 {
-    return chain.at[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
+    return fixed.float_of(chain.at[1]) + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
 }
 
 fn key_of(y: f32) f32 {
@@ -313,8 +313,7 @@ fn pool(
     tick: u32,
 ) void {
     const color = color_of(chain.source, chain.total);
-    const middle =
-        if (chain.ended()) chain.at else fixed.to_float(mob_table.middle(chain.mob));
+    const middle = fixed.to_float(if (chain.ended()) chain.at else mob_table.middle(chain.mob));
     const foot = middle[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
     const key = key_of(foot);
     if (chain.ended()) {
@@ -347,20 +346,22 @@ fn shrapnel(sorted: *Sorted, pop: Numbers.Pop, slot: usize) void {
     var ds: [max_digits]u8 = undefined;
     const n = digits_of(pop.amount, &ds);
     const a: f32 = @floatFromInt(pop.age);
-    const z0 = pop.foot_dy;
+    const z0 = fixed.float_of(pop.foot_dy);
     const land = (pop_rise + @sqrt(pop_rise * pop_rise + 2 * gravity * z0)) / gravity;
     const hop = 2 * pop_bounce / gravity;
     const flying = z0 + pop_rise * a - gravity * a * a / 2;
     const after = a - land;
     const hopping = pop_bounce * after - gravity * after * after / 2;
     const z = if (a < land) flying else @max(hopping, 0);
-    const floor = pop.at[1] + pop.foot_dy;
-    const left = pop.at[0] - width(face, n) / 2;
+    const at = fixed.to_float(pop.at);
+    const floor = at[1] + z0;
+    const left = at[0] - width(face, n) / 2;
     const turn: f32 = if (slot % 2 == 0) fan_turn else -fan_turn;
     const reach = 1 + fan_reach * px(slot % 3);
+    const way = fixed.to_float(pop.away);
     const away = @Vector(2, f32){
-        (pop.away[0] * @cos(turn) - pop.away[1] * @sin(turn)) * reach,
-        (pop.away[0] * @sin(turn) + pop.away[1] * @cos(turn)) * reach,
+        (way[0] * @cos(turn) - way[1] * @sin(turn)) * reach,
+        (way[0] * @sin(turn) + way[1] * @cos(turn)) * reach,
     };
     for (ds[0..n], 0..) |d, k| {
         const speed = pop_speed + pop_speed_step * @as(f32, @floatFromInt(k));
@@ -390,11 +391,11 @@ test "each style draws two sprites a digit; ends fall to the ground and are gone
     var numbers: Numbers = .{};
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    const at = fixed.to_float(mob_table.middle(0));
+    const at = mob_table.middle(0);
     for (std.enums.values(Numbers.Style)) |style| {
         numbers = .{};
-        numbers.add(0, style, .blow, 120, at, .{ -1, 0 }, 8);
-        numbers.add(0, style, .burn, 7, at, .{ 0, 0 }, 8);
+        numbers.add(0, style, .blow, 120, at, .{ -fixed.one, 0 }, fixed.sub(8));
+        numbers.add(0, style, .burn, 7, at, .{ 0, 0 }, fixed.sub(8));
         sorted.n = 0;
         add(&sorted, &mob_table, &numbers, 0);
         try t.expect(sorted.n >= 2 * (3 + 1));
@@ -410,8 +411,8 @@ test "an ejected digit never sinks under the ground" {
     var numbers: Numbers = .{};
     var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    numbers.add(0, .odometer, .blow, 9, fixed.to_float(mob_table.middle(0)), .{ 0, 0 }, 8);
-    numbers.end_mob(0, fixed.to_float(mob_table.middle(0)));
+    numbers.add(0, .odometer, .blow, 9, mob_table.middle(0), .{ 0, 0 }, fixed.sub(8));
+    numbers.end_mob(0, mob_table.middle(0));
     const floor = fixed.float_of(mob_table.foot_y(0));
     for (0..Numbers.end_ticks) |_| {
         sorted.n = 0;

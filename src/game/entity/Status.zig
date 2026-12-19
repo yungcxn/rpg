@@ -191,7 +191,7 @@ pub fn burning(self: *const Status, holder: Carrier) f32 {
 
 /// a charged carrier zaps this tick: the reach of the zap, null between zaps; a fresh charge
 /// zaps on its first tick, then by the stacks it holds then
-pub fn zap(self: *Status, holder: Carrier) ?f32 {
+pub fn zap(self: *Status, holder: Carrier) ?i32 {
     return self.charge.zap(@backingInt(holder), self.stacks(holder, .charge));
 }
 

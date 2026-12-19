@@ -1,6 +1,5 @@
 //! the grip's tick: a mob's tongs take the player, hoist, shake and throw (state: player/Grip.zig)
 
-const std = @import("std");
 const decoy = @import("../../entity/mob/decoy.zig");
 const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
@@ -69,13 +68,11 @@ pub fn step(scene: Scene) void {
     scene.player.grip = null;
     scene.vitals.hurt_cool = Grip.land_cool;
     scene.sounds.insert(.thud);
-    const feet = fixed.to_float(scene.player.feet_middle());
-    const thrown: @Vector(2, f32) = @floatFromInt(grip.throw);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
-        feet,
-        std.math.atan2(thrown[1], thrown[0]),
+        scene.player.feet_middle(),
+        system_fx_particle.angle_of(grip.throw),
         1.2,
         4,
     );

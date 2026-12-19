@@ -58,7 +58,8 @@ pub const Input = struct {
     riposte_ok: bool = false,
     // the blade of the running move landed a hit this tick
     landed: bool = false,
-    mana: f32 = 0,
+    // whole points
+    mana: u16 = 0,
     // the fire circle burns round the player: its heavy puts it out for free
     circle_lit: bool = false,
     // the right hand's cycle key
@@ -104,7 +105,7 @@ pub const Niche = struct {
 
 pub const Events = struct {
     started: ?combat.Move = null,
-    spend: f32 = 0,
+    spend: u16 = 0,
     denied: bool = false,
     // a cast or a charge refused for want of mana: the mana bar flashes, no tired sound
     no_mana: bool = false,
@@ -466,7 +467,7 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
     if (into != self.charge_from) {
         self.events.started = into;
         const paid = class.spec(self.fighter(), self.charge_from).stamina;
-        self.events.spend = @max(0, class.spec(self.fighter(), into).stamina - paid);
+        self.events.spend = class.spec(self.fighter(), into).stamina -| paid;
     }
     return true;
 }

@@ -9,27 +9,41 @@ const Skilltree = @import("../Skilltree.zig");
 
 // stamina and mana share the vessel: their max, raised by vessel pieces (Skilltree)
 
+/// stamina and mana points and form time ticks in parts: every rate a tick a whole number
+pub const part = 240;
+
+/// a comptime amount of points or ticks in parts; one off the part grid fails to compile
+pub fn parts(comptime amount: comptime_float) comptime_int {
+    const exact = amount * part;
+    if (@round(exact) != exact) @compileError("off the part grid");
+    return @intFromFloat(exact);
+}
+
+/// whole stamina or mana points in parts
+pub fn in_parts(points: u16) u32 {
+    return @as(u32, points) * part;
+}
+
 pub const hurt_ticks = 60;
-pub const form_max = 40.0 * 60.0;
-pub const form_min = form_max / 4.0;
-pub const wet_ground = 0.3;
+pub const form_max = parts(40 * 60);
+pub const form_min = form_max / 4;
 pub const stamina_rest_ticks = 40;
-const stamina_regen = 0.3;
-const mana_refill_ticks: f32 = combat.mana_refill_s * layout.ticks_per_second;
-const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
+const stamina_regen = parts(0.3);
+const mana_refill_ticks = combat.mana_refill_s * layout.ticks_per_second;
+const mana_per_tick = @divExact(Skilltree.start_vessel * part, mana_refill_ticks);
 
 pub const Vitals = struct {
     health: u16 = Skilltree.start_health,
     hurt_cool: u16 = 0,
-    stamina: f32 = Skilltree.start_vessel,
+    stamina: u32 = in_parts(Skilltree.start_vessel),
     stamina_rest: u8 = 0,
-    mana: f32 = Skilltree.start_vessel,
-    form_time: f32 = form_max,
-    wetness: f32 = 0,
+    mana: u32 = in_parts(Skilltree.start_vessel),
+    form_time: u32 = form_max,
+    wetness: u16 = 0,
     winded: u8 = 0,
 
-    pub fn spend(self: *Vitals, cost: f32) void {
-        self.stamina = @max(0, self.stamina - cost);
+    pub fn spend(self: *Vitals, points: u16) void {
+        self.stamina -|= in_parts(points);
         self.stamina_rest = stamina_rest_ticks;
     }
 
@@ -40,13 +54,11 @@ pub const Vitals = struct {
             self.stamina_rest -= 1;
             return;
         }
-        const full: f32 = @floatFromInt(vessel);
-        self.stamina = @min(full, self.stamina + stamina_regen);
+        self.stamina = @min(in_parts(vessel), self.stamina + stamina_regen);
     }
 
     pub fn regen_mana(self: *Vitals, vessel: u16) void {
-        const full: f32 = @floatFromInt(vessel);
-        self.mana = @min(full, self.mana + mana_per_tick);
+        self.mana = @min(in_parts(vessel), self.mana + mana_per_tick);
     }
 };
 
@@ -86,8 +98,10 @@ pub fn bar_fill_total(vessel: u16) u8 {
     return fill[0] + fill[2] + middles * fill[1];
 }
 
-pub fn bar_fill(points: f32, vessel: u16) u8 {
-    const share = std.math.clamp(points / @as(f32, @floatFromInt(vessel)), 0, 1);
+/// the bar's fill px for `points_parts` of `vessel`, rounded to the nearest
+pub fn bar_fill(points_parts: u32, vessel: u16) u8 {
+    const full = in_parts(vessel);
+    const share = @as(f32, @floatFromInt(@min(points_parts, full))) / @as(f32, @floatFromInt(full));
     return @intFromFloat(@round(share * @as(f32, @floatFromInt(bar_fill_total(vessel)))));
 }
 

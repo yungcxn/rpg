@@ -17,7 +17,7 @@ pub fn cut(_: *@This(), context: Context, blow: Blow) void {
     if (!collapses) return;
     scene.mobs.timer[i] *|= collapse_hold;
     const middle = scene.mobs.middle(i);
-    const dust = fixed.to_float(.{ middle[0], scene.mobs.foot_y(i) + fixed.one });
+    const dust = @Vector(2, i32){ middle[0], scene.mobs.foot_y(i) + fixed.one };
     scene.parts.burst(.dust, dust, 1, collapse_dust, 1.2, 0.3);
     scene.play_at(.long_collapse, middle[0]);
 }

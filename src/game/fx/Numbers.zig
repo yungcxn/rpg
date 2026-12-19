@@ -7,6 +7,7 @@
 
 const std = @import("std");
 const Rng = @import("engine:Rng.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Numbers = @This();
 
@@ -30,8 +31,9 @@ pub const Chain = struct {
     // the total before the last add (the odometer rolls from it)
     was: u16 = 0,
     since: u8 = 0,
-    // the mob's middle when the chain ended: its end plays there, the mob may walk on
-    at: @Vector(2, f32) = .{ 0, 0 },
+    // the mob's middle in subpixels when the chain ended: its end plays there, the mob may
+    // walk on
+    at: @Vector(2, i32) = .{ 0, 0 },
 
     pub fn ended(self: Chain) bool {
         return self.since >= chain_ticks;
@@ -47,19 +49,21 @@ pub const Pop = struct {
     amount: u16 = 0,
     source: Source = .blow,
     age: u8 = pop_ticks,
-    at: @Vector(2, f32) = .{ 0, 0 },
-    away: @Vector(2, f32) = .{ 0, 0 },
-    // the mob's feet below `at`: the ground its digits land on
-    foot_dy: f32 = 0,
+    // subpixels (engine/fixed.zig); away a way `one` long or zero
+    at: @Vector(2, i32) = .{ 0, 0 },
+    away: @Vector(2, i32) = .{ 0, 0 },
+    // the mob's feet below `at`, subpixels: the ground its digits land on
+    foot_dy: i32 = 0,
 };
 
 chains: [max_chains]Chain = @splat(.{}),
 pops: [max_pops]Pop = @splat(.{}),
 next_pop: u8 = 0,
 
-pub fn style_of(slot: usize, home: @Vector(2, f32)) Style {
-    const spot: u32 = @bitCast(@as(i32, @intFromFloat(home[0])) *% 31 +%
-        @as(i32, @intFromFloat(home[1])));
+/// `home` in subpixels
+pub fn style_of(slot: usize, home: @Vector(2, i32)) Style {
+    const home_px = fixed.px(home);
+    const spot: u32 = @bitCast(home_px[0] *% 31 +% home_px[1]);
     const roll = Rng.hash(spot, style_salt +% @as(u32, @intCast(slot)));
     return @fromBackingInt(@intCast(roll % 3));
 }
@@ -71,9 +75,9 @@ pub fn add(
     style: Style,
     source: Source,
     amount: u16,
-    at: @Vector(2, f32),
-    away: @Vector(2, f32),
-    foot_dy: f32,
+    at: @Vector(2, i32),
+    away: @Vector(2, i32),
+    foot_dy: i32,
 ) void {
     if (amount == 0) return;
     if (style == .shrapnel and source == .blow) {
@@ -130,7 +134,7 @@ pub fn just_ended(chain: Chain) bool {
 }
 
 /// mob `mob` fell: its live chains end at once where it lies
-pub fn end_mob(self: *Numbers, mob: u8, at: @Vector(2, f32)) void {
+pub fn end_mob(self: *Numbers, mob: u8, at: @Vector(2, i32)) void {
     for (&self.chains) |*chain| {
         if (chain.mob != mob or chain.ended()) continue;
         chain.since = chain_ticks;
@@ -141,17 +145,17 @@ pub fn end_mob(self: *Numbers, mob: u8, at: @Vector(2, f32)) void {
 test "a chain sums its adds per mob and source until it ends, then a new one starts" {
     const t = std.testing;
     var numbers: Numbers = .{};
-    numbers.add(3, .odometer, .blow, 10, .{ 0, 0 }, .{ 1, 0 }, 8);
-    numbers.add(3, .odometer, .blow, 20, .{ 0, 0 }, .{ 1, 0 }, 8);
-    numbers.add(3, .odometer, .burn, 1, .{ 0, 0 }, .{ 0, 0 }, 8);
-    numbers.add(4, .odometer, .blow, 5, .{ 0, 0 }, .{ 1, 0 }, 8);
+    numbers.add(3, .odometer, .blow, 10, .{ 0, 0 }, .{ fixed.one, 0 }, fixed.sub(8));
+    numbers.add(3, .odometer, .blow, 20, .{ 0, 0 }, .{ fixed.one, 0 }, fixed.sub(8));
+    numbers.add(3, .odometer, .burn, 1, .{ 0, 0 }, .{ 0, 0 }, fixed.sub(8));
+    numbers.add(4, .odometer, .blow, 5, .{ 0, 0 }, .{ fixed.one, 0 }, fixed.sub(8));
     try t.expectEqual(30, numbers.find(3, .blow).?.total);
     try t.expectEqual(10, numbers.find(3, .blow).?.was);
     try t.expectEqual(1, numbers.find(3, .burn).?.total);
     try t.expectEqual(5, numbers.find(4, .blow).?.total);
     for (0..chain_ticks) |_| numbers.step();
     try t.expect(numbers.find(3, .blow) == null);
-    numbers.add(3, .odometer, .blow, 7, .{ 0, 0 }, .{ 1, 0 }, 8);
+    numbers.add(3, .odometer, .blow, 7, .{ 0, 0 }, .{ fixed.one, 0 }, fixed.sub(8));
     try t.expectEqual(7, numbers.find(3, .blow).?.total);
     for (0..chain_ticks + end_ticks) |_| numbers.step();
     for (numbers.chains) |chain| try t.expectEqual(no_mob, chain.mob);
@@ -160,15 +164,15 @@ test "a chain sums its adds per mob and source until it ends, then a new one sta
 test "shrapnel throws blows as pops, pools its status ticks; a fall ends a mob's chains" {
     const t = std.testing;
     var numbers: Numbers = .{};
-    numbers.add(2, .shrapnel, .blow, 30, .{ 5, 6 }, .{ -1, 0 }, 9);
-    numbers.add(2, .shrapnel, .poison, 2, .{ 5, 6 }, .{ 0, 0 }, 9);
+    numbers.add(2, .shrapnel, .blow, 30, .{ 5, 6 }, .{ -fixed.one, 0 }, fixed.sub(9));
+    numbers.add(2, .shrapnel, .poison, 2, .{ 5, 6 }, .{ 0, 0 }, fixed.sub(9));
     try t.expectEqual(30, numbers.pops[0].amount);
     try t.expectEqual(0, numbers.pops[0].age);
     try t.expectEqual(2, numbers.find(2, .poison).?.total);
     numbers.end_mob(2, .{ 7, 8 });
     const chain = numbers.chains[0];
     try t.expect(just_ended(chain));
-    try t.expectEqual(@Vector(2, f32){ 7, 8 }, chain.at);
+    try t.expectEqual(@Vector(2, i32){ 7, 8 }, chain.at);
     try t.expect(numbers.find(2, .poison) == null);
 }
 
@@ -185,7 +189,7 @@ test "every chain slot taken: the chain furthest along makes room" {
 test "styles: a slot and home always roll the same, and all three come up" {
     var seen: [3]bool = @splat(false);
     for (0..40) |slot| {
-        const home: @Vector(2, f32) = .{ @floatFromInt(slot * 37), 300 };
+        const home = fixed.from_px(.{ @intCast(slot * 37), 300 });
         const style = style_of(slot, home);
         try std.testing.expectEqual(style, style_of(slot, home));
         seen[@backingInt(style)] = true;

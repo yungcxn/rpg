@@ -38,7 +38,7 @@ pub fn row(comptime weapon: combat.Weapon) Row {
         // a light goes on at its chain point; the finisher plays out whole
         out.chain_damage += float(cut_damage(weapon, move, spec.damage + class_row.mob_bonus));
         out.chain_ticks += if (last) float(spec.total()) else float(spec.chain_from);
-        out.chain_stamina += spec.stamina;
+        out.chain_stamina += float(spec.stamina);
         out.chain_area += spec.reach * spec.sweep / float(class_row.lights);
     }
     return out;

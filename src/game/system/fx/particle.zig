@@ -14,7 +14,7 @@ const Player = @import("../../Player.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const Clouds = @import("../../world/Clouds.zig");
 const game_overworld = @import("../../overworld.zig");
-const health = @import("../../player/health.zig");
+const weather = @import("../../world/weather.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const engine_particle = @import("engine:particle.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -58,33 +58,36 @@ const dusk_hour = 19.5;
 const dawn_hour = 5.5;
 pub const cable_end = @Vector(2, f32){ 5, 4 };
 
-// the off helpers take the sim's subpixels; the pool flies in px floats until fp-fx
+// the off helpers: a body's point `at` with its feet at `foot`, in subpixels
 pub fn burst_off(
     parts: *game_fx_particle.Pool,
     kind: particle_kind.Id,
-    at_sub: @Vector(2, i32),
-    foot_sub: i32,
+    at: @Vector(2, i32),
+    foot: i32,
     count: usize,
     speed: f32,
 ) void {
-    const at = fixed.to_float(at_sub);
-    const foot = fixed.float_of(foot_sub);
-    parts.burst(kind, .{ at[0], foot + 1 }, foot - at[1], count, speed, 1.2);
+    const height = fixed.float_of(foot - at[1]);
+    parts.burst(kind, .{ at[0], foot + fixed.one }, height, count, speed, 1.2);
 }
 
 pub fn spray_off(
     parts: *game_fx_particle.Pool,
     kind: particle_kind.Id,
-    at_sub: @Vector(2, i32),
-    foot_sub: i32,
-    from_sub: @Vector(2, i32),
+    at: @Vector(2, i32),
+    foot: i32,
+    from: @Vector(2, i32),
     count: usize,
 ) void {
-    const at = fixed.to_float(at_sub);
-    const foot = fixed.float_of(foot_sub);
-    const from = fixed.to_float(from_sub);
-    const dir = std.math.atan2(at[1] - from[1], at[0] - from[0]);
-    parts.spray(kind, .{ at[0], foot + 1 }, foot - at[1], count, dir, 0.9, 1.1, 1.2);
+    const height = fixed.float_of(foot - at[1]);
+    const dir = angle_of(at - from);
+    parts.spray(kind, .{ at[0], foot + fixed.one }, height, count, dir, 0.9, 1.1, 1.2);
+}
+
+/// the angle of a way in subpixels (radians, 0 = right, y down)
+pub fn angle_of(way: @Vector(2, i32)) f32 {
+    const float_way: @Vector(2, f32) = @floatFromInt(way);
+    return std.math.atan2(float_way[1], float_way[0]);
 }
 
 pub fn spark_off(
@@ -100,19 +103,15 @@ pub fn spark_off(
 }
 
 // where a blow from `from` meets a body at `at` with its feet at `foot`: the ground under the
-// meeting point, its height over it and the blow's angle
-const Contact = struct { ground: @Vector(2, f32), z: f32, dir: f32 };
+// meeting point in subpixels, its height over it in px and the blow's angle
+const Contact = struct { ground: @Vector(2, i32), z: f32, dir: f32 };
 
-fn contact(at_sub: @Vector(2, i32), foot_sub: i32, from_sub: @Vector(2, i32)) Contact {
-    const at = fixed.to_float(at_sub);
-    const foot = fixed.float_of(foot_sub);
-    const from = fixed.to_float(from_sub);
-    const dir = std.math.atan2(from[1] - at[1], from[0] - at[0]);
-    const meet: @Vector(2, f32) = .{
-        at[0] + @cos(dir) * contact_px,
-        at[1] + @sin(dir) * contact_px / 2,
-    };
-    return .{ .ground = .{ meet[0], foot + 3 }, .z = foot - meet[1], .dir = dir };
+fn contact(at: @Vector(2, i32), foot: i32, from: @Vector(2, i32)) Contact {
+    const dir = angle_of(from - at);
+    const toward = @Vector(2, f32){ @cos(dir) * contact_px, @sin(dir) * contact_px / 2 };
+    const meet = engine_particle.shifted(at, toward);
+    const ground = @Vector(2, i32){ meet[0], foot + 3 * fixed.one };
+    return .{ .ground = ground, .z = fixed.float_of(foot - meet[1]), .dir = dir };
 }
 
 // with the bits its look throws (kb/design/weapons.txt blade levels)
@@ -146,17 +145,16 @@ pub fn poison_spurts(
     from_at: @Vector(2, i32),
     level: u2,
 ) void {
-    const from = fixed.to_float(from_at);
-    const body = fixed.box_to_float(mobs.body_of(i));
-    const half_width = body[2] / 2;
-    const middle = body[0] + half_width;
-    const foot = body[1] + body[3];
-    const away = std.math.atan2(foot - from[1], middle - from[0]);
+    const body = mobs.body_of(i);
+    const half_width = @as(f32, @floatFromInt(body[2])) / 2;
+    const tall: f32 = @floatFromInt(body[3]);
+    const foot_middle = @Vector(2, i32){ fixed.middle(body)[0], (body[1] + body[3]) * fixed.one };
+    const away = angle_of(foot_middle - from_at);
     for (0..spurts[level]) |_| {
         const fan: f32 = if (parts.chance(spurt_anywhere)) std.math.pi else spurt_fan;
         const dir = away + parts.range(-fan, fan);
-        const at = [2]f32{ middle + @cos(dir) * half_width, foot };
-        const height = parts.range(body[3] * spurt_z[0], body[3] * spurt_z[1]);
+        const at = engine_particle.shifted(foot_middle, .{ @cos(dir) * half_width, 0 });
+        const height = parts.range(tall * spurt_z[0], tall * spurt_z[1]);
         const speed = parts.range(spurt_speed[0], spurt_speed[1]);
         const up = parts.range(spurt_up[0], spurt_up[1]);
         parts.fling(.poison_spurt, at, height, spurt_drops, dir, speed, spurt_tail, up);
@@ -178,22 +176,22 @@ const bell_look = 1;
 
 pub fn kick_up_ground(
     parts: *game_fx_particle.Pool,
-    wetness: f32,
-    at: @Vector(2, f32),
+    wetness: u16,
+    at: @Vector(2, i32),
     dir: f32,
     spread: f32,
     count: usize,
 ) void {
-    const tile = game_overworld.tile_index(fixed.px(fixed.from_floats(at)));
+    const tile = game_overworld.tile_index(fixed.px(at));
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
-    const heel = @Vector(2, f32){ at[0] + @cos(dir) * lead, at[1] + @sin(dir) * lead / 2 };
+    const heel = engine_particle.shifted(at, .{ @cos(dir) * lead, @sin(dir) * lead / 2 });
     if (game_overworld.built.shallow[tile]) {
         return parts.spray(.drop, heel, 1, count + 4, dir, spread + 0.9, 0.7, 1.8);
     }
     const under = game_overworld.built.surface[tile];
     if (under == .wood) return;
-    if (wetness > health.wet_ground) {
+    if (wetness > weather.wet_ground) {
         return parts.spray(.drop, heel, 0, count, dir, spread, 0.5, 0.9);
     }
     switch (under) {
@@ -211,13 +209,13 @@ pub fn kick_up_ground(
 /// none on water or wet ground
 pub fn dust_wave(
     parts: *game_fx_particle.Pool,
-    wetness: f32,
-    at: @Vector(2, f32),
+    wetness: u16,
+    at: @Vector(2, i32),
     motes: usize,
     speed: f32,
 ) void {
-    const tile = game_overworld.tile_index(fixed.px(fixed.from_floats(at)));
-    if (game_overworld.built.shallow[tile] or wetness > health.wet_ground) return;
+    const tile = game_overworld.tile_index(fixed.px(at));
+    if (game_overworld.built.shallow[tile] or wetness > weather.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine_particle.view_squash };
@@ -232,8 +230,8 @@ pub fn behind_roll(player: *const Player) f32 {
 }
 
 pub fn graze(scene: Scene, box: [4]i32) void {
-    const at = fixed.to_float(fixed.middle(box));
-    const tile = game_overworld.tile_index(fixed.px(fixed.middle(box)));
+    const at = fixed.middle(box);
+    const tile = game_overworld.tile_index(fixed.px(at));
     if (scene.solid[tile] or game_overworld.built.shallow[tile]) return;
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
@@ -263,8 +261,9 @@ pub fn spawn_cable_sparks(
     for (game_overworld.built.buzz) |buzz| {
         if (!close_by(buzz, player_at, drip_reach)) continue;
         const end = buzz + cable_end;
-        parts.emit(.arc, end, arc_z, .{ 0, 0, 0 });
-        parts.burst(.zap, end, arc_z, 4 + parts.rand() % (zap_extra + 1), 1, 2.3);
+        const spot = fixed.from_floats(end);
+        parts.emit(.arc, spot, arc_z, .{ 0, 0, 0 });
+        parts.burst(.zap, spot, arc_z, 4 + parts.rand() % (zap_extra + 1), 1, 2.3);
         system_world_cloud.puff(cloud_cover, .smoke, end, system_world_cloud.arc_smoke);
     }
 }
@@ -291,7 +290,7 @@ pub fn spawn_drips(parts: *game_fx_particle.Pool, player_at: @Vector(2, f32), we
             tree[0] + edge,
             tree[1] + parts.range(crown_drip_rows[0], crown_drip_rows[1]),
         };
-        parts.emit(.drip, at, at[1] - tree[1] - crown_bottom, .{ 0, 0, 0 });
+        parts.emit(.drip, fixed.from_floats(at), at[1] - tree[1] - crown_bottom, .{ 0, 0, 0 });
     }
 }
 
@@ -301,7 +300,7 @@ pub fn spawn_embers(scene: Scene) void {
     if (!dark or scene.tick % ember_every != 0) return;
     const flame = lantern.flame(scene.player, scene.inventory) orelse return;
     const velocity = [3]f32{ parts.range(-0.2, 0.2), 0, parts.range(0.25, 0.4) };
-    const at = [2]f32{ flame.at[0] + parts.range(-1, 1), flame.foot };
+    const at = fixed.from_floats(.{ flame.at[0] + parts.range(-1, 1), flame.foot });
     parts.emit(.ember, at, flame.foot - flame.at[1], velocity);
 }
 
@@ -392,18 +391,21 @@ pub fn spawn_status_parts(
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);
             if (stacks == 0 or (tick + i * rule.phase) % (rule.every / stacks) != 0) continue;
-            const body = fixed.box_to_float(mobs.body_of(i));
-            const across = parts.range(rule.inset, body[2] - rule.inset);
-            const at = @Vector(2, f32){ body[0] + across, body[1] + body[3] };
+            const body = mobs.body_of(i);
+            const wide: f32 = @floatFromInt(body[2]);
+            const tall: f32 = @floatFromInt(body[3]);
+            const across = parts.range(rule.inset, wide - rule.inset);
+            const base = fixed.from_px(.{ body[0], body[1] + body[3] });
+            const at = engine_particle.shifted(base, .{ across, 0 });
             if (rule.burst) {
-                const height = parts.range(body[3] * rule.z[0], body[3] * rule.z[1]);
+                const height = parts.range(tall * rule.z[0], tall * rule.z[1]);
                 parts.burst(rule.part, at, height, 2, 0.6, 1.0);
                 continue;
             }
             const drift = parts.range(-rule.drift, rule.drift);
             const rise: f32 = if (rule.rise) |up| parts.range(up[0], up[1]) else 0;
             const velocity = [3]f32{ drift, 0, if (rule.sinks) -rise else rise };
-            const height = parts.range(body[3] * rule.z[0], body[3] * rule.z[1]);
+            const height = parts.range(tall * rule.z[0], tall * rule.z[1]);
             parts.emit(rule.part, at, height, velocity);
         }
     }
@@ -413,18 +415,19 @@ fn close_by(point: @Vector(2, f32), center: @Vector(2, f32), box: @Vector(2, f32
     return @abs(point[0] - center[0]) < box[0] and @abs(point[1] - center[1]) < box[1];
 }
 
-/// where a footfall's dust kicks up: beside the foot that lands, mirrored walking down
+/// where a footfall's dust kicks up, in subpixels: beside the foot that lands, mirrored walking
+/// down; `middle` the feet's middle
 pub fn dust_at(
     feet: [4]i32,
-    middle: @Vector(2, f32),
+    middle: @Vector(2, i32),
     dir: SheetStrip.Dir,
     second: bool,
-) @Vector(2, f32) {
-    var side: f32 = if (second) 2 else -2;
+) @Vector(2, i32) {
+    var side: i32 = if (second) 2 * fixed.one else -2 * fixed.one;
     if (dir == .down) side = -side;
     const across = dir == .up or dir == .down;
     return .{
         middle[0] + (if (across) side else 0),
-        @as(f32, @floatFromInt(feet[1] + feet[3] - 1)) + (if (across) 0 else side / 2),
+        (feet[1] + feet[3] - 1) * fixed.one + (if (across) 0 else @divExact(side, 2)),
     };
 }

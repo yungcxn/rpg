@@ -22,7 +22,7 @@ pub fn touch(scene: Scene, skilltree: *Skilltree) void {
             spot[0] + layout.tile_px / 2,
             spot[1] + layout.tile_px / 2,
         };
-        scene.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
+        scene.parts.burst(.glint, fixed.from_floats(mid), glint_z, glints, glint_speed, 1.2);
     }
 }
 
@@ -38,7 +38,7 @@ pub fn add_vessel(skilltree: *Skilltree, vitals: *health.Vitals) void {
     const was = skilltree.vessel;
     skilltree.add_vessel_piece();
     if (skilltree.vessel == was) return;
-    const full: f32 = @floatFromInt(skilltree.vessel);
+    const full = health.in_parts(skilltree.vessel);
     vitals.stamina = full;
     vitals.mana = full;
 }

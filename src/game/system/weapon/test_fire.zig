@@ -6,6 +6,7 @@ const Shots = @import("../../entity/Shots.zig");
 const Status = @import("../../entity/Status.zig");
 const Scene = @import("../Scene.zig");
 const Game = @import("../../Game.zig");
+const health = @import("../../player/health.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
@@ -24,7 +25,7 @@ fn scroll_at(dx: f32, kind: entity_mob.Kind) Game {
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 1000;
     game.player.weapon = .fire;
-    game.vitals.mana = @floatFromInt(game.skilltree.vessel);
+    game.vitals.mana = health.in_parts(game.skilltree.vessel);
     return game;
 }
 
@@ -72,13 +73,13 @@ fn attack_held(game: *Game, held: usize) struct { bomb: bool, balls: bool } {
 test "fire: the bomb pays its own price as it goes; under it the charge never starts" {
     const price = class.spec(.fire, .charged).mana;
     var game = scroll_at(30, .grazer);
-    game.vitals.mana = price + 5;
+    game.vitals.mana = health.in_parts(price + 5);
     const full = attack_held(&game, combat.charge_full + 4);
     try t.expect(full.bomb);
     try t.expect(!full.balls);
-    try t.expect(game.vitals.mana < price);
+    try t.expect(game.vitals.mana < health.in_parts(price));
     var poor = scroll_at(30, .grazer);
-    poor.vitals.mana = price - 5;
+    poor.vitals.mana = health.in_parts(price - 5);
     const short = attack_held(&poor, combat.charge_full + 4);
     try t.expect(short.balls and !short.bomb);
 }
@@ -112,7 +113,7 @@ test "fire: the heavy lights the ring; it draws mana, catches a mob in it, goes 
     try t.expect(!game.runs.fire.on);
     game.step(test_util.press(.heavy));
     for (0..30) |_| game.step(.empty);
-    game.vitals.mana = 0.01;
+    game.vitals.mana = 1;
     game.step(.empty);
     try t.expect(!game.runs.fire.on);
 }
@@ -128,7 +129,7 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.player.weapon = .fire;
-    game.vitals.mana = @floatFromInt(game.skilltree.vessel);
+    game.vitals.mana = health.in_parts(game.skilltree.vessel);
     const dummy = fixed.to_float(Dummy.feet(game_overworld.built.dummy));
     test_util.feet_at(&game, dummy - @Vector(2, f32){ Fire.circle_px, 0 });
     game.runs.fire.on = true;

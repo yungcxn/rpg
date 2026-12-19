@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const engine_particle = @import("engine:particle.zig");
 const Juice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
@@ -234,12 +235,10 @@ fn open_to(scene: Scene, crack: Crack, to: i32) i32 {
 
 fn meets_wall(scene: Scene, crack: Crack, along: i32) void {
     const front = front_of(crack, along);
-    const at = fixed.to_float(front);
-    const way = fixed.to_float(crack.way);
-    const back = std.math.atan2(-way[1], -way[0]);
-    system_fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, at, back, 1.2, 4);
-    scene.parts.spray(.clod, at, 1, wall_clods, back, 1.0, 1.2, 1.4);
-    scene.parts.burst(.dust, at, 1, wall_clods, 0.8, 0.3);
+    const back = system_fx_particle.angle_of(-crack.way);
+    system_fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, front, back, 1.2, 4);
+    scene.parts.spray(.clod, front, 1, wall_clods, back, 1.0, 1.2, 1.4);
+    scene.parts.burst(.dust, front, 1, wall_clods, 0.8, 0.3);
     scene.play_at(.boulderhead_crack_wall, front[0]);
 }
 
@@ -309,7 +308,7 @@ fn raise(
     flip: bool,
 ) void {
     self.spikes.take().* = .{ .at = spot, .size = size, .level = level, .flip = flip, .age = 0 };
-    const at = fixed.to_float(spot);
+    const at = spot;
     const parts = scene.parts;
     switch (level) {
         0 => parts.burst(.clod, at, 1, 3, 1.0, 1.6),
@@ -327,7 +326,7 @@ fn age_spikes(self: *Boulderhead, scene: Scene) void {
         if (!spike.up()) continue;
         spike.age += 1;
         const tip = fight_weapon_boulderhead.spike_heights[spike.size];
-        const at = fixed.to_float(spike.at);
+        const at = spike.at;
         if (spike.age == spike_full) scene.parts.emit(.glint, at, tip, .{ 0, 0, 0 });
         if (spike.age == sink_from) scene.parts.burst(.dust, at, 1, 2, 0.5, 0.2);
         if (spike.age == spike_life) {
@@ -375,7 +374,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     const at = roll.at();
     const tuft_every = 8;
     if (@rem(@divTrunc(roll.out, fixed.one), tuft_every) == 0) {
-        scene.parts.burst(.tuft, fixed.to_float(at), 1, 2, 0.6, 0.6);
+        scene.parts.burst(.tuft, at, 1, 2, 0.6, 0.6);
     }
     const box = roll.box();
     const across = @Vector(2, i32){ -roll.way[1], roll.way[0] };
@@ -413,8 +412,7 @@ const wall_clods = 4;
 // beside it the other way round: a zig-zag two px wide
 const crack_step = 2;
 
-fn ground_blow(scene: Scene, spot: @Vector(2, i32), clods: usize, jolt: u8) void {
-    const at = fixed.to_float(spot);
+fn ground_blow(scene: Scene, at: @Vector(2, i32), clods: usize, jolt: u8) void {
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
@@ -435,17 +433,17 @@ fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
     var k: i32 = std.math.divCeil(i32, crack.run, step_by) catch unreachable;
     while (k * step_by < to) : (k += 1) {
         const piece = front_of(crack, k * step_by) + half;
-        const at: @Vector(2, f32) = @floatFromInt(fixed.px(piece));
-        const side = @Vector(2, f32){ at[0] + @abs(way[1]), at[1] + @abs(way[0]) };
+        const at = fixed.from_px(fixed.px(piece));
+        const side = engine_particle.shifted(at, .{ @abs(way[1]), @abs(way[0]) });
         scene.parts.emit(if (@rem(k, 2) == 0) .crack else .crack_up, at, 0, .{ 0, 0, 0 });
         scene.parts.emit(if (@rem(k, 2) == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
-    const front = fixed.to_float(front_of(crack, to));
+    const front = front_of(crack, to);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         front,
-        std.math.atan2(way[1], way[0]),
+        system_fx_particle.angle_of(crack.way),
         0.9,
         2,
     );

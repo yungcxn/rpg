@@ -15,11 +15,12 @@ const entity_mob_tripod = @import("../../entity/mob/tripod.zig");
 const Game = @import("../../Game.zig");
 const listener = @import("../world/listener.zig");
 const fight_hit = @import("hit.zig");
-const start_vessel: f32 = Skilltree.start_vessel;
+const start_parts = health.in_parts(Skilltree.start_vessel);
 const test_util = @import("../test_util.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const mob_kind = @import("../../entity/mob/kind.zig");
 const Skilltree = @import("../../Skilltree.zig");
+const health = @import("../../player/health.zig");
 
 test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     const t = std.testing;
@@ -71,7 +72,7 @@ test "four sword hits put a mob down with a clank each and a power down" {
         }
         game.player.place(fixed.from_floats(.{ middle[0] - 26, middle[1] - 26 }));
         game.player.dir = .right;
-        game.vitals.stamina = start_vessel;
+        game.vitals.stamina = start_parts;
         game.step(.empty);
         game.step(test_util.press(.attack));
         for (0..test_util.light1.total() + fight_hit.hit_stop_ticks) |_| {
@@ -308,12 +309,12 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
     game.mobs.timer[0] = 1;
     test_util.still(&game, 1);
     const hp = game.mobs.hp[1];
-    try t.expect(!listener.scared(&game.hush, feet_px(&game)));
+    try t.expect(!listener.scared(&game.hush, game.player.feet_middle()));
     bang(&game, false);
     try t.expect(game.mobs.open(1) and game.mobs.hp[1] == hp - banger_harm);
-    try t.expect(listener.scared(&game.hush, feet_px(&game)));
+    try t.expect(listener.scared(&game.hush, game.player.feet_middle()));
     game.hush.age = mob_kind.table.get(.banger).blast.?.hush_ticks;
-    try t.expect(!listener.scared(&game.hush, feet_px(&game)));
+    try t.expect(!listener.scared(&game.hush, game.player.feet_middle()));
 }
 
 test "at night a banger holds its fire" {
@@ -445,8 +446,4 @@ test "poison: a mob left behind rests at home fresh, its stacks gone, the trip n
     try t.expect(game.mobs.alive(0));
     try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
     try t.expectEqual(0, game.statuses.stacks(carrier, .poison));
-}
-
-fn feet_px(game: *const Game) @Vector(2, f32) {
-    return fixed.to_float(game.player.feet_middle());
 }

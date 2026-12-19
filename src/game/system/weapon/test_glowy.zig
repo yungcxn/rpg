@@ -4,6 +4,7 @@ const Shots = @import("../../entity/Shots.zig");
 const fixed = @import("engine:fixed.zig");
 const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
+const health = @import("../../player/health.zig");
 const Glowy = @import("Glowy.zig");
 const layout = @import("engine:shader/layout.zig");
 const combat = @import("../../fight/combat.zig");
@@ -159,14 +160,14 @@ test "glowy: switched away while it flies, a light still calls it home, the catc
 
 // caught after a light `before` ticks ahead of the catch (null: none): the move it lands in, the
 // stamina it gains on the catch and whether the catch rang the cut's chime
-fn caught_after(before: ?usize) !struct { combat.Move, f32, bool } {
+fn caught_after(before: ?usize) !struct { combat.Move, i64, bool } {
     var game = field();
     try throw(&game);
     var probe = game;
     var ticks: usize = 0;
     while (Glowy.thrown(&probe.shots) != null) : (ticks += 1) probe.step(.empty);
     const press_at = if (before) |early| ticks - early else ticks + 1;
-    var stamina: f32 = 0;
+    var stamina: u32 = 0;
     for (0..ticks) |k| {
         stamina = game.vitals.stamina;
         game.step(if (k == press_at) test_util.press(.attack) else .empty);
@@ -174,13 +175,14 @@ fn caught_after(before: ?usize) !struct { combat.Move, f32, bool } {
     try t.expect(Glowy.thrown(&game.shots) == null);
     try t.expect(game.sounds.contains(.glowy_catch_cut) != game.sounds.contains(.glowy_catch));
     const chimed = game.sounds.contains(.glowy_catch_cut);
-    return .{ game.player.move, game.vitals.stamina - stamina, chimed };
+    return .{ game.player.move, @as(i64, game.vitals.stamina) - stamina, chimed };
 }
 
 test "glowy: a light just before the catch cuts at once and gives the stamina back, early misses" {
     const cut, const gained, const chimed = try caught_after(Glowy.cut_window / 2);
     try t.expectEqual(combat.Move.catch_cut, cut);
-    try t.expect(gained >= class.spec(.glowy, .charged).stamina - 1 and chimed);
+    const back = health.in_parts(class.spec(.glowy, .charged).stamina);
+    try t.expect(gained >= back - health.part and chimed);
     const early, _, const early_chimed = try caught_after(Glowy.cut_window + 6);
     try t.expectEqual(combat.Move.caught, early);
     const plain, _, const plain_chimed = try caught_after(null);

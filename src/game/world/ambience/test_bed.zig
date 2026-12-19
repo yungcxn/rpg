@@ -255,7 +255,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
         for (0..60 * layout.ticks_per_second) |i| {
             where.tick = @intCast(i);
             p.seed(where.tick);
-            _ = p.step();
+            _ = p.step(where.weather.gusts());
             const kept = p.n;
             const now: air.Now = .{
                 .tick = where.tick,

@@ -75,7 +75,7 @@ fn shed_wakes(scene: Scene) void {
 pub fn slam(scene: Scene, reach: [4]i32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();
-    const at = fixed.to_float(fixed.middle(reach));
+    const at = fixed.middle(reach);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
@@ -85,7 +85,7 @@ pub fn slam(scene: Scene, reach: [4]i32) void {
         6,
     );
     scene.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
-    scene.play_at(.slam, fixed.from_float(at[0]));
+    scene.play_at(.slam, at[0]);
     const charged = scene.player.move == .charged;
     const jolt: u8 = if (charged) Juice.leap_shake_charged else Juice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);

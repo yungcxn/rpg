@@ -16,13 +16,13 @@ const bomb_embers = 8;
 /// the bomb comes down: every mob left standing in the blast burns two stacks
 pub fn blast(scene: Scene, at: @Vector(2, i32), damage: u16) void {
     const poise = class.spec(.fire, .charged).poise;
-    const ground = fixed.to_float(at);
-    scene.ring.start(ground, .fire);
-    scene.parts.burst(.flame, ground, 2, 24, 2.0, 2.4);
-    scene.parts.burst(.ember, ground, 2, bomb_embers, 1.2, 1.2);
-    scene.parts.burst(.spark, ground, 2, 12, 2.0, 1.6);
-    scene.parts.burst(.clod, ground, 1, 8, 1.6, 1.4);
-    system_world_cloud.puff(scene.clouds, .smoke, ground, system_world_cloud.arc_smoke * 3);
+    scene.ring.start(at, .fire);
+    scene.parts.burst(.flame, at, 2, 24, 2.0, 2.4);
+    scene.parts.burst(.ember, at, 2, bomb_embers, 1.2, 1.2);
+    scene.parts.burst(.spark, at, 2, 12, 2.0, 1.6);
+    scene.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
+    const smoke = system_world_cloud.arc_smoke * 3;
+    system_world_cloud.puff(scene.clouds, .smoke, fixed.to_float(at), smoke);
     scene.play_at(.inferno_blast, at[0]);
     scene.juice.shake = @max(scene.juice.shake, Juice.leap_shake_charged + 3);
     scene.juice.impact = fight_hit.impact_ticks;
@@ -45,6 +45,6 @@ pub fn ignite(scene: Scene, i: usize, stacks: u3) void {
     const most = Status.max_for(scene.mobs.kind[i], .burn);
     if (!scene.statuses.inflict(i, .burn, most, stacks)) return;
     const middle = scene.mobs.middle(i);
-    scene.parts.burst(.flame, fixed.to_float(middle), 4, 6, 0.8, 1.2);
+    scene.parts.burst(.flame, middle, 4, 6, 0.8, 1.2);
     scene.play_at(.ignite, middle[0]);
 }

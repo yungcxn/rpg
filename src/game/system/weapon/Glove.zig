@@ -489,7 +489,8 @@ fn burst_rays(
     rays: Rays,
     plane: engine_particle.Plane,
 ) void {
-    game_fx_particle.rays(scene.parts, at, height, rays.n, rays.start, rays.speed, plane);
+    const spot = fixed.from_floats(at);
+    game_fx_particle.rays(scene.parts, spot, height, rays.n, rays.start, rays.speed, plane);
     scene.play_at(.glove_glint, fixed.from_float(at[0]));
 }
 

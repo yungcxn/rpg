@@ -61,24 +61,21 @@ pub fn feet_clear(game: *const sim.Game) Error!void {
 }
 
 pub fn stats(game: *const sim.Game) Error!void {
-    const ok = game.vitals.health <= game.skilltree.max_health and
-        in(game.vitals.stamina, @floatFromInt(game.skilltree.vessel)) and
-        in(game.vitals.mana, @floatFromInt(game.skilltree.vessel)) and
-        in(game.vitals.form_time, sim.health.form_max);
-    if (!ok) {
-        std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
-            game.tick,
-            game.vitals.health,
-            game.vitals.stamina,
-            game.vitals.mana,
-            game.vitals.form_time,
-        });
-        return error.OutOfRange;
-    }
+    if (stats_in_range(game)) return;
+    std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
+        game.tick,
+        game.vitals.health,
+        game.vitals.stamina,
+        game.vitals.mana,
+        game.vitals.form_time,
+    });
+    return error.OutOfRange;
 }
 
-fn in(value: f32, max: f32) bool {
-    return std.math.isFinite(value) and value >= 0 and value <= max;
+fn stats_in_range(game: *const sim.Game) bool {
+    const full = sim.health.in_parts(game.skilltree.vessel);
+    return game.vitals.health <= game.skilltree.max_health and game.vitals.stamina <= full and
+        game.vitals.mana <= full and game.vitals.form_time <= sim.health.form_max;
 }
 
 pub fn bag(game: *const sim.Game) Error!void {
@@ -125,7 +122,8 @@ pub fn sounds(game: *const sim.Game) Error!void {
 test "a fresh game holds every invariant" {
     var game = sim.Game.init();
     try all(&game);
-    try std.testing.expect(!in(-1, 1) and !in(2, 1) and !in(std.math.nan(f32), 1));
+    game.vitals.stamina = sim.health.in_parts(game.skilltree.vessel) + 1;
+    try std.testing.expect(!stats_in_range(&game));
 }
 
 test "a mob pushed into a wall is caught" {

@@ -9,10 +9,9 @@ const Hush = @import("../../world/ambience/Hush.zig");
 const vecmath = @import("engine:vecmath.zig");
 const world_grid = @import("../../world/grid.zig");
 
-pub fn scared(hush: *const Hush, at: @Vector(2, f32)) bool {
+pub fn scared(hush: *const Hush, at: @Vector(2, i32)) bool {
     const blast = comptime mob_kind.table.get(.banger).blast.?;
-    const hush_px = @as(f32, blast.hush) / fixed.one;
-    return hush.age < blast.hush_ticks and vecmath.near(at, hush.at, hush_px);
+    return hush.age < blast.hush_ticks and fixed.within(at, hush.at, blast.hush);
 }
 
 pub fn forest_side(tile_x: usize, tile_y: usize) i8 {

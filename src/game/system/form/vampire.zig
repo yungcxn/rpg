@@ -65,12 +65,10 @@ pub fn step(scene: Scene, _: bool) void {
     const now = tick(scene.player);
     for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) scene.sounds.insert(cue.sfx);
 
-    const feet = fixed.to_float(scene.player.feet_middle());
+    const feet = scene.player.feet_middle();
     const shown = frame(scene.player);
-    const pool = @Vector(2, f32){
-        feet[0],
-        cull.bottom(player_look.sprite(scene.player)) + mist_front,
-    };
+    const front = cull.bottom(player_look.sprite(scene.player)) + mist_front;
+    const pool = @Vector(2, i32){ feet[0], fixed.from_float(front) };
     const pooling = shown == .curl or shown == .deep or (!into and shown == .deep_flash);
     if (pooling and now % pool_every == 0) scene.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
     if (into and now == flare_tick) {

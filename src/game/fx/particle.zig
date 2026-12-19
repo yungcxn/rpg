@@ -1,6 +1,7 @@
 //! short lived bits of the world in a fixed pool: dust, droplets, sparks, leaves, chips
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
 const particle_kind = @import("particle/kind.zig");
 const art_player = @import("../art/player.zig");
@@ -177,7 +178,7 @@ const ray_short = 0.6;
 /// ground (a slam), `speed` px a tick
 pub fn rays(
     pool: *Pool,
-    at: [2]f32,
+    at: @Vector(2, i32),
     z: f32,
     n: usize,
     start: f32,
@@ -234,7 +235,14 @@ pub fn line_dot(drawn: Line, k: usize, shaded: bool) layout.Sprite {
 const HitPick = packed struct(u8) { weapon: u4, level: u2, mirrored: bool, rest: u1 = 0 };
 
 // the pick holds the weapon, its look and the facing
-pub fn blade_hit(pool: *Pool, at: [2]f32, z: f32, weapon: u4, level: u2, mirrored: bool) void {
+pub fn blade_hit(
+    pool: *Pool,
+    at: @Vector(2, i32),
+    z: f32,
+    weapon: u4,
+    level: u2,
+    mirrored: bool,
+) void {
     if (pool.n == max) return;
     pool.emit(.blade_hit, at, z, .{ 0, 0, 0 });
     const hit: HitPick = .{ .weapon = weapon, .level = level, .mirrored = mirrored };
@@ -277,9 +285,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     const edge: layout.Cell = @bitCast(shape_cell(.edge, .sand, false));
     for ([_]u8{ 0, 1 }) |tumbler| {
         var pool: Pool = .{};
-        // still air: only its own swing moves it
-        pool.gusts = 0;
-        pool.emit(.leaf_sand, .{ 100, 100 }, 30, .{ 0, 0, 0 });
+        pool.emit(.leaf_sand, fixed.from_px(.{ 100, 100 }), 30, .{ 0, 0, 0 });
         pool.vary[0] = tumbler;
         const life = pool.life[0];
         var leftmost: f32 = 100;
@@ -300,7 +306,8 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
                 leftmost = @min(leftmost, pool.ground(0)[0]);
                 rightmost = @max(rightmost, pool.ground(0)[0]);
             } else if (landed == null) landed = pool.age[0];
-            _ = pool.step();
+            // still air: only its own swing moves it
+            _ = pool.step(0);
             if (pool.n == 1 and pool.height(0) > z and z > 0) rose = true;
             if (landed != null and pool.n == 1) try t.expect(pool.height(0) == 0);
         }
@@ -317,7 +324,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
     }
     // lying, then darker and smaller at the end
     var lying: Pool = .{};
-    lying.emit(.leaf_lime, .{ 50, 50 }, 0, .{ 0, 0, 0 });
+    lying.emit(.leaf_lime, fixed.from_px(.{ 50, 50 }), 0, .{ 0, 0, 0 });
     const first: layout.Cell = @bitCast(sprite(&lying, 0).cell);
     lying.age[0] = lying.life[0] - 1;
     const last: layout.Cell = @bitCast(sprite(&lying, 0).cell);
@@ -328,7 +335,7 @@ test "a leaf swings side to side as it sinks, turning; it lands, lies a while, t
 test "a ray draws as a line back along its motion, shaded below; it shortens as it slows" {
     const t = std.testing;
     var pool: Pool = .{};
-    rays(&pool, .{ 100, 100 }, 10, 4, 6, 4, .screen);
+    rays(&pool, fixed.from_px(.{ 100, 100 }), 10, 4, 6, 4, .screen);
     // the first ray starts 6 px out, right
     try t.expectEqual(@as(f32, 106), line(&pool, 0).?.head[0]);
     var lengths: [10]u8 = undefined;
@@ -339,20 +346,20 @@ test "a ray draws as a line back along its motion, shaded below; it shortens as 
         try t.expectEqual(@as(f32, 0), right.back[1]);
         try t.expectEqual(@as(f32, 1), right.side[1]);
         length.* = right.len;
-        _ = pool.step();
+        _ = pool.step(1);
     }
     try t.expect(lengths[9] < lengths[0]);
     const most = particle_kind.specs.get(.ray).line;
     for (lengths) |length| try t.expect(length >= 1 and length <= most);
     var dust: Pool = .{};
-    dust.emit(.dust, .{ 10, 10 }, 0, .{ 1, 0, 0 });
+    dust.emit(.dust, fixed.from_px(.{ 10, 10 }), 0, .{ 1, 0, 0 });
     try t.expectEqual(@as(?Line, null), line(&dust, 0));
 }
 
 test "a particle draws as its shape's cell, on whole px, origin pixel on its spot" {
     const t = std.testing;
     var pool: Pool = .{};
-    pool.emit(.dust, .{ 10.7, 20.2 }, 3.5, .{ 0, 0, 0 });
+    pool.emit(.dust, .{ fixed.sub(10.7), fixed.sub(20.2) }, 3.5, .{ 0, 0, 0 });
     const shown = sprite(&pool, 0);
     try t.expectEqual(@as(f32, 10 - origin[0]), shown.x);
     try t.expectEqual(@as(f32, 16 - origin[1]), shown.y);
@@ -363,7 +370,7 @@ test "a particle draws as its shape's cell, on whole px, origin pixel on its spo
     for (std.enums.values(particle_kind.Id)) |kind| {
         if (kind == .blade_hit) continue;
         var each: Pool = .{};
-        each.emit(kind, .{ 40, 40 }, 2, .{ 1, 1, 1 });
+        each.emit(kind, fixed.from_px(.{ 40, 40 }), 2, .{ 1, 1, 1 });
         for (0..256) |pick| {
             each.vary[0] = @intCast(pick);
             each.age[0] = @intCast(pick % each.life[0]);
@@ -392,7 +399,7 @@ test "a poison drop streaks the way it flies on screen, round when slow, mirrore
     };
     for (cases) |case| {
         var pool: Pool = .{};
-        pool.emit(.poison_spurt, .{ 100, 100 }, 10, case.vel);
+        pool.emit(.poison_spurt, fixed.from_px(.{ 100, 100 }), 10, case.vel);
         const shown: layout.Cell = @bitCast(sprite(&pool, 0).cell);
         const drawn: layout.Cell = @bitCast(art_fx.poison_drop.cell(case.frame));
         try t.expectEqual([3]u32{ drawn.tx, drawn.ty, @intFromBool(case.flip) }, [3]u32{
@@ -400,7 +407,7 @@ test "a poison drop streaks the way it flies on screen, round when slow, mirrore
         });
     }
     var pool: Pool = .{};
-    pool.emit(.poison_droplet, .{ 100, 100 }, 0, .{ -2, 0, 1 });
+    pool.emit(.poison_droplet, fixed.from_px(.{ 100, 100 }), 0, .{ -2, 0, 1 });
     const droplet: layout.Cell = @bitCast(sprite(&pool, 0).cell);
     try t.expectEqual(art_fx.poison_drop.tx + drop_droplet, droplet.tx);
 }

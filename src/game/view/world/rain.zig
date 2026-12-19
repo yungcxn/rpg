@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const game_overworld = @import("../../overworld.zig");
+const weather = @import("../../world/weather.zig");
 const Game = @import("../../Game.zig");
 const camera = @import("../camera.zig");
 const prop = @import("../../art/prop.zig");
@@ -182,9 +183,9 @@ test "puddles fill with the wet" {
     }.puddles_in;
     const dry = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
-    game.vitals.wetness = 0.5;
+    game.vitals.wetness = weather.wet_full / 2;
     const some = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    game.vitals.wetness = 1;
+    game.vitals.wetness = weather.wet_full;
     const all = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expect(some > 0 and some < all and all == game_overworld.built.puddle_pos.len);
 }

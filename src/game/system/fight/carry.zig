@@ -85,7 +85,7 @@ fn step_shot(scene: Scene) void {
     shot.pos = shot.pos + shot.vel;
     shot.z += shot.vz;
     shot.vz -= throw_gravity;
-    const at = fixed.to_float(shot.pos);
+    const at = shot.pos;
     const from = scene.player.feet_middle();
     for (0..scene.mobs.n) |mob| if (decoy.catches(
         scene.mobs,

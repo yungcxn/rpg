@@ -156,8 +156,7 @@ pub fn hit_mob_plain(
     };
     if (heard) |heard_id| scene.play_at(heard_id, middle[0]);
     if (hit == .rolled) {
-        const dust = fixed.to_float(.{ middle[0], foot + fixed.one });
-        scene.parts.burst(.dust, dust, 1, 6, 1.0, 0.2);
+        scene.parts.burst(.dust, .{ middle[0], foot + fixed.one }, 1, 6, 1.0, 0.2);
         scene.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
@@ -204,18 +203,17 @@ pub fn drain(scene: Scene, i: usize, drained: u16, source: Numbers.Source) bool 
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
-    scene.numbers.end_mob(@intCast(i), fixed.to_float(middle));
+    scene.numbers.end_mob(@intCast(i), middle);
     scene.put(.mob_down, Mixer.full, scene.pan_at(middle[0]), 0);
     system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
     system_fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
-    const at = fixed.to_float(middle);
-    const ground_y = fixed.float_of(foot);
-    scene.parts.burst(.spark, .{ at[0], ground_y + 1 }, ground_y - at[1], 10, 1.4, 1.6);
+    const height = fixed.float_of(foot - middle[1]);
+    scene.parts.burst(.spark, .{ middle[0], foot + fixed.one }, height, 10, 1.4, 1.6);
     const sound = cue.wreck_sound(scene.mobs.kind[i]);
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
-        const ground = fixed.to_float(scene.mobs.feet(i));
-        scene.parts.burst(.fleck, ground, ground[1] - lens[1], 9, 1.3, 1.2);
+        const ground = scene.mobs.feet(i);
+        scene.parts.burst(.fleck, ground, fixed.float_of(ground[1]) - lens[1], 9, 1.3, 1.2);
     }
     scene.play_at(sound, middle[0]);
     const drop = middle - fixed.from_px(@splat(8));
@@ -351,8 +349,7 @@ pub fn hit_object(scene: Scene, i: usize) bool {
             fight_carry.remove_object(scene, i);
             const shards = corner + fixed.from_px(.{ half_tile, 10 });
             system_fx_particle.burst_off(scene.parts, .shard, shards, foot, 6, 1);
-            const ground: @Vector(2, f32) =
-                @floatFromInt(spot + @Vector(2, i32){ half_tile, layout.tile_px });
+            const ground = fixed.from_px(spot + @Vector(2, i32){ half_tile, layout.tile_px });
             scene.parts.burst(.dust, ground, 1, 3, 0.4, 0.2);
             scene.sounds.insert(.shatter);
         },

@@ -86,8 +86,6 @@ const ambience_bed = @import("world/ambience/bed.zig");
 const Where = @import("world/ambience/Where.zig");
 const player_look = @import("player/look.zig");
 
-const soak_per_tick = 1.0 / 600.0;
-const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 const echo_ticks = 24;
 pub const echo_gain = 101;
 const echo_pitch = -15;
@@ -262,7 +260,7 @@ pub fn respawn(self: *Game) void {
     self.player = .init(game_overworld.built.spawn);
     self.player.weapon = weapon;
     self.vitals.health = self.skilltree.max_health;
-    self.vitals.mana = @floatFromInt(self.skilltree.vessel);
+    self.vitals.mana = health.in_parts(self.skilltree.vessel);
     self.vitals.form_time = health.form_max;
     self.statuses.clear(.player);
     system_weapon.reset(self.make_scene(), &self.runs);
@@ -285,8 +283,8 @@ fn init_with(skilltree: Skilltree) Game {
         .skilltree = skilltree,
         .vitals = .{
             .health = skilltree.max_health,
-            .stamina = @floatFromInt(skilltree.vessel),
-            .mana = @floatFromInt(skilltree.vessel),
+            .stamina = health.in_parts(skilltree.vessel),
+            .mana = health.in_parts(skilltree.vessel),
         },
     };
 }
@@ -358,7 +356,7 @@ fn step_props(self: *Game) void {
     self.dummy.step();
     system_world_onlooker.step(self.make_scene(), &self.princess);
     self.parts.seed(self.tick);
-    const touches = self.parts.step();
+    const touches = self.parts.step(self.weather_now().gusts());
     particle_sound.hear(self.make_scene(), touches.slice());
     fx_numbers.step(self.make_scene());
     fx_combo.step(self.make_scene());
@@ -434,8 +432,8 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     input = self.runs.glove.hands(self.make_scene(), input);
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
-    input.tired = self.vitals.stamina <= 0;
-    input.mana = self.vitals.mana;
+    input.tired = self.vitals.stamina == 0;
+    input.mana = @intCast(self.vitals.mana / health.part);
     input.circle_lit = self.runs.fire.on;
     input.riposte_ok = fight_hit.riposte_target(self.make_scene()) != null;
     return input;
@@ -454,7 +452,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         input.morph = false;
         scene.cue(.tired, scene.kit().tired, 0);
     }
-    const forced = changed and self.vitals.form_time <= 0 and self.player.mode != .morph;
+    const forced = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
     input.wade = game_overworld.built.shallow[self.tile_under_feet()];
     input.carry = system_world_cloud.mist_carry(scene);
@@ -497,11 +495,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.events.rolled) {
         scene.cue(.roll, kit.roll, 0);
         self.vitals.spend(self.player.rolling.stamina);
-        const feet = fixed.to_float(self.player.feet_middle());
+        const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
-        const feet = fixed.to_float(self.player.feet_middle());
+        const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.5, 1);
     }
@@ -523,9 +521,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         );
     }
     if (self.player.mode != .morph) {
-        const drain = self.player.shape().drain;
-        const left = self.vitals.form_time - drain;
-        self.vitals.form_time = std.math.clamp(left, 0, health.form_max);
+        const left = @as(i64, self.vitals.form_time) - self.player.shape().drain;
+        self.vitals.form_time = @intCast(std.math.clamp(left, 0, health.form_max));
     }
     if (self.player.events.denied) scene.cue(.tired, kit.tired, 0);
     if (self.player.events.no_ring) {
@@ -574,7 +571,7 @@ fn step_weapons(self: *Game) void {
     }
     const charging = self.player.move == .charge;
     if (self.blade_was_out and blade == null and pounce and !charging) {
-        const paws: @Vector(2, f32) = @floatFromInt(below_feet(&self.player));
+        const paws = fixed.from_px(below_feet(&self.player));
         system_fx_particle.kick_up_ground(
             &self.parts,
             self.vitals.wetness,
@@ -598,7 +595,7 @@ fn step_weapons(self: *Game) void {
     const cast = self.player.cast_now();
     if (cast != .none) {
         const price = combat.mana_price(self.player.spec(), self.runs.fire.on);
-        self.vitals.mana = @max(0, self.vitals.mana - price);
+        self.vitals.mana -|= health.in_parts(price);
     }
     system_weapon.cast(scene, &self.runs, cast);
     fight_shot.step(scene);
@@ -633,7 +630,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
     const feet = fixed.to_float(self.player.feet_middle());
     system_fx_particle.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
-    const wet = @max(scene.sky.rain(), self.vitals.wetness);
+    const wet = @max(scene.sky.rain(), weather.wet_share(self.vitals.wetness));
     system_fx_particle.spawn_drips(&self.parts, feet, wet);
     system_fx_particle.spawn_embers(scene);
     system_fx_particle.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
@@ -673,7 +670,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         .at = .{ @floatFromInt(feet[0]), @floatFromInt(feet[1]) },
         .still = self.player.mode == .idle,
         .crowns = crowns,
-        .scared = listener.scared(&self.hush, ear),
+        .scared = listener.scared(&self.hush, self.player.feet_middle()),
         .howled = if (self.ring.kind == .howl) self.ring.age else Where.long_ago,
     });
     for (heard.shots.slice()) |shot| {
@@ -690,9 +687,12 @@ fn step_clock(self: *Game) void {
     self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
     const rain = self.weather_now().rain();
-    const rate: f32 = if (rain > self.vitals.wetness) soak_per_tick else -dry_per_tick;
-    const vitals = &self.vitals;
-    vitals.wetness = std.math.clamp(vitals.wetness + rate, 0, @max(rain, vitals.wetness));
+    const soaked: u16 = @intFromFloat(@round(rain * weather.wet_full));
+    const wetness = &self.vitals.wetness;
+    wetness.* = if (soaked > wetness.*)
+        @min(soaked, wetness.* + weather.soak_per_tick)
+    else
+        wetness.* -| weather.dry_per_tick;
 }
 
 pub fn card_context(self: *const Game) Binder.Context {

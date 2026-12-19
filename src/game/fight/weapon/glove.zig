@@ -48,7 +48,7 @@ fn read(windup: u16, contact: u16, after: u16) combat.Spec {
     };
 }
 
-fn sent(spec: combat.Spec, cast: combat.Cast, damage: u16, poise: u8, mana: f32) combat.Spec {
+fn sent(spec: combat.Spec, cast: combat.Cast, damage: u16, poise: u8, mana: u16) combat.Spec {
     var out = spec;
     out.cast = cast;
     out.damage = damage;

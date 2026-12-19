@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
+const health = @import("../../player/health.zig");
 const Glove = @import("Glove.zig");
 const path = @import("Glove/path.zig");
 const Status = @import("../../entity/Status.zig");
@@ -33,7 +34,7 @@ fn glove_at(dx: f32) Game {
     game.mobs.hp[0] = hp;
     game.player.dir = .right;
     game.player.weapon = .glove;
-    game.vitals.mana = @floatFromInt(game.skilltree.vessel);
+    game.vitals.mana = health.in_parts(game.skilltree.vessel);
     return game;
 }
 

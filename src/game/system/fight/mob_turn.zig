@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const engine_particle = @import("engine:particle.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const cue = @import("../../entity/mob/cue.zig");
@@ -161,9 +162,9 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         scene.mobs.parried(i, scene.player.feet_middle());
         card_worn.parried(scene, i);
         scene.player.set_mode(.idle);
-        const shown = fixed.to_float(middle);
-        const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
-        scene.parts.burst(.spark, .{ shown[0], shown[1] + dy + 1 }, dy, 12, 1.8, 1.4);
+        const dy = scene.mobs.row(i).feet_dy;
+        const ground = @Vector(2, i32){ middle[0], middle[1] + (dy + 1) * fixed.one };
+        scene.parts.burst(.spark, ground, @floatFromInt(dy), 12, 1.8, 1.4);
         parry_sound(scene, middle[0]);
         scene.juice.hit_stop = parry_stop_ticks;
         scene.juice.shake = fight_hit.shake_ticks;
@@ -186,11 +187,11 @@ fn huff(scene: Scene, i: usize) void {
     const stacks = scene.statuses.stacks(Status.Carrier.mob(i), .annoying);
     if (stacks == 0 or scene.tick % huff_every[stacks] != 0) return;
     const mobs = scene.mobs;
-    const feet = fixed.to_float(.{ mobs.middle(i)[0], mobs.foot_y(i) });
+    const feet = @Vector(2, i32){ mobs.middle(i)[0], mobs.foot_y(i) };
     const top = @as(f32, @floatFromInt(mobs.row(i).body[3])) + huff_over;
     const parts = scene.parts;
     for ([_]f32{ -1, 1 }) |side| for (0..huff_puffs) |_| {
-        const at = @Vector(2, f32){ feet[0] + side * huff_apart + parts.range(-1, 1), feet[1] };
+        const at = engine_particle.shifted(feet, .{ side * huff_apart + parts.range(-1, 1), 0 });
         const velocity = [3]f32{
             side * parts.range(0.25, 0.5),
             parts.range(-0.05, 0.05),
@@ -234,9 +235,9 @@ fn misfire(scene: Scene, i: usize, fired: entity_mob.Event) bool {
     const blow = if (fired == .burst) scene.mobs.row(i).beam.?.harm else scene.mobs.strike(i).harm;
     scene.mobs.stall(i);
     const middle = scene.mobs.middle(i);
-    const shown = fixed.to_float(middle);
-    const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
-    scene.parts.burst(.spark, .{ shown[0], shown[1] + dy }, dy, 8, 1.4, 1.2);
+    const dy = scene.mobs.row(i).feet_dy;
+    const ground = @Vector(2, i32){ middle[0], middle[1] + dy * fixed.one };
+    scene.parts.burst(.spark, ground, @floatFromInt(dy), 8, 1.4, 1.2);
     scene.play_at(.gunk_misfire, middle[0]);
     _ = fight_hit.drain(scene, i, @intCast((blow * share + 50) / 100), .gunk);
     return true;
@@ -271,35 +272,34 @@ const crackle_every = 12;
 
 fn special_effects(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
-    const middle = fixed.to_float(mobs.middle(i));
-    const foot = fixed.float_of(mobs.foot_y(i));
+    const ground = @Vector(2, i32){ mobs.middle(i)[0], mobs.foot_y(i) };
     const parts = scene.parts;
     if (event) |fired| switch (fired) {
-        .brake => parts.burst(.dust, .{ middle[0], foot + 1 }, 1, 8, 1.2, 0.2),
-        .blind => parts.burst(.zap, .{ middle[0], foot }, lamp_z, 5, 1.2, 1.4),
+        .brake => parts.burst(.dust, ground + @Vector(2, i32){ 0, fixed.one }, 1, 8, 1.2, 0.2),
+        .blind => parts.burst(.zap, ground, lamp_z, 5, 1.2, 1.4),
         .slam, .bump => bumped(scene, i, fired == .bump),
         else => {},
     };
     if (mobs.state[i] == .blind and mobs.timer[i] % blind_spark_ticks == 0) {
-        parts.burst(.spark, .{ middle[0], foot }, lamp_z, 2, 0.8, 0.6);
+        parts.burst(.spark, ground, lamp_z, 2, 0.8, 0.6);
     }
     if (mobs.state[i] == .roll) {
         const aim = fixed.to_float(mobs.aim[i]);
         const back = @Vector(2, f32){ -aim[0] * 0.2, -aim[1] * 0.15 };
         const trail = [3]f32{ back[0], back[1], 0.1 };
-        if (scene.tick % roll_dust_ticks == 0) parts.emit(.dust, .{ middle[0], foot }, 1, trail);
+        if (scene.tick % roll_dust_ticks == 0) parts.emit(.dust, ground, 1, trail);
         if (scene.tick % roll_glint_ticks == 0) {
-            parts.emit(.glint, .{ middle[0], foot }, 8, .{ 0, 0, 0 });
+            parts.emit(.glint, ground, 8, .{ 0, 0, 0 });
         }
     }
     if (mobs.row(i).shed != null and scene.tick % entity_mob_special.stray_dot_ticks == 0) {
         if (mobs.herd.nearest_stray(mobs, i) == null) return;
         const ring = fixed.float_of(mob_kind.table.getPtrConst(.grazer).lawn.?.herd);
-        const home = fixed.to_float(mobs.home_middle(i));
         const dot: f32 =
             @floatFromInt(scene.tick / entity_mob_special.stray_dot_ticks % stray_dots);
         const angle = dot * std.math.tau / stray_dots;
-        const at = @Vector(2, f32){ home[0] + @cos(angle) * ring, home[1] + @sin(angle) * ring };
+        const round = @Vector(2, f32){ @cos(angle) * ring, @sin(angle) * ring };
+        const at = engine_particle.shifted(mobs.home_middle(i), round);
         parts.emit(.speck, at, 1, .{ 0, 0, 0 });
     }
 }
@@ -309,8 +309,7 @@ pub fn bumped(scene: Scene, i: usize, partner: bool) void {
     const middle = mobs.middle(i);
     const foot = mobs.foot_y(i);
     system_fx_particle.spark_off(scene.parts, middle, foot, middle, 6);
-    const dust = fixed.to_float(.{ middle[0], foot + fixed.one });
-    scene.parts.burst(.dust, dust, 1, 6, 1.0, 0.3);
+    scene.parts.burst(.dust, .{ middle[0], foot + fixed.one }, 1, 6, 1.0, 0.3);
     scene.juice.shake = fight_hit.shake_ticks;
     if (mobs.state[i] == .down) system_fx_particle.burst_off(
         scene.parts,
@@ -343,12 +342,11 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
         if (!caught) continue;
         fight_hit.mob_blow(scene, j, harm, middle_at, mob_blow_sparks);
     }
-    const middle = fixed.to_float(middle_at);
-    const foot = fixed.float_of(mobs.foot_y(i));
+    const ground = @Vector(2, i32){ middle_at[0], mobs.foot_y(i) };
     scene.juice.shake = fight_hit.shake_ticks;
     if (ring) {
-        scene.parts.burst(.dust, .{ middle[0], foot }, 1, 18, banger_dust_speed / 2, 0.3);
-        scene.parts.burst(.zap, .{ middle[0], foot }, banger_mouth_z / 2, 10, 1.6, 1.4);
+        scene.parts.burst(.dust, ground, 1, 18, banger_dust_speed / 2, 0.3);
+        scene.parts.burst(.zap, ground, banger_mouth_z / 2, 10, 1.6, 1.4);
         const in_ring = mobs.in_ring(i, scene.player.feet_middle());
         if (in_ring and hurt.allowed(scene)) hurt.by_mob(scene, harm, middle_at);
         return;
@@ -356,35 +354,34 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
     const cone = fixed.to_float(mobs.blasters.cone(i));
     const dir = std.math.atan2(cone[1], cone[0]);
     const half_cone_angle: f32 = std.math.pi / 4.0;
-    const mouth = @Vector(2, f32){
-        middle[0] + cone[0] * banger_mouth_px,
-        foot + cone[1] * banger_mouth_px,
-    };
+    const reach: @Vector(2, f32) = @splat(banger_mouth_px);
+    const mouth = engine_particle.shifted(ground, cone * reach);
     scene.parts.spray(.dust, mouth, 1, 8, dir, half_cone_angle, banger_dust_speed, 0.2);
     for (1..banger_front_rings + 1) |k| for (0..banger_front_rays) |j| {
         const out = fixed.float_of(rule.depth) * @as(f32, @floatFromInt(k)) /
             banger_front_rings;
         const spread = @as(f32, @floatFromInt(j)) / (banger_front_rays - 1) * 2 - 1;
         const angle = dir + spread * half_cone_angle;
-        const at = @Vector(2, f32){ middle[0] + @cos(angle) * out, foot + @sin(angle) * out * 0.6 };
+        const at = engine_particle.shifted(ground, .{ @cos(angle) * out, @sin(angle) * out * 0.6 });
         scene.parts.emit(.dust, at, 1, .{ @cos(angle) * 0.8, @sin(angle) * 0.5, 0.15 });
     };
     scene.parts.spray(.zap, mouth, banger_mouth_z, 10, dir, half_cone_angle * 0.5, 2.4, 0.6);
     scene.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
-    scene.hush.start(middle);
+    scene.hush.start(middle_at);
     system_world_cloud.bang(scene, i);
 }
 
 pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     const mobs = scene.mobs;
-    const feet = fixed.to_float(mobs.feet(i));
+    const feet_at = mobs.feet(i);
+    const feet = fixed.to_float(feet_at);
     const parts = scene.parts;
     if (event == .plant) for (entity_mob_tripod.feet_px) |offset| {
-        parts.burst(.dust, feet + offset, 1, 2, 0.35, 0.15);
+        parts.burst(.dust, engine_particle.shifted(feet_at, offset), 1, 2, 0.35, 0.15);
     };
     if (entity_mob_tripod.stepped(mobs, i, scene.tick + 1)) |leg| {
         const offset = entity_mob_tripod.feet_px[leg];
-        parts.burst(.dust, feet + offset, 1, 1, 0.3, 0.1);
+        parts.burst(.dust, engine_particle.shifted(feet_at, offset), 1, 1, 0.3, 0.1);
     }
     const lens = entity_mob_tripod.lens_at(mobs, i);
     const height = feet[1] - lens[1];
@@ -393,7 +390,8 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
         scene.tick % 5 == 0;
     if (smoking) {
         const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.3) };
-        parts.emit(.dust, .{ lens[0] + parts.range(-3, 3), feet[1] }, height + 4, velocity);
+        const at = fixed.from_floats(.{ lens[0] + parts.range(-3, 3), feet[1] });
+        parts.emit(.dust, at, height + 4, velocity);
         system_world_cloud.puff(
             scene.clouds,
             .smoke,
@@ -405,17 +403,17 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (!mobs.tripods.of(i).spent) tripod_hit(scene, i);
     if (event != .burst) return;
     const line = mobs.beam_line(i, &game_overworld.built.cover);
-    const from: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[0]));
-    const to: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]));
-    const delta = to - from;
+    const from = fixed.from_px(line[0]);
+    const to = fixed.from_px(line[1]);
+    const delta: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]) - line[0]);
     const len = vecmath.len(delta);
     var along: f32 = tripod_dust_px;
     while (along < len) : (along += tripod_dust_px) {
-        const at = from + delta * @as(@Vector(2, f32), @splat(along / len));
+        const at = engine_particle.shifted(from, delta * @as(@Vector(2, f32), @splat(along / len)));
         parts.emit(.dust, at, 1, .{ delta[0] / len * 0.3, delta[1] / len * 0.2, 0.12 });
     }
     parts.burst(.spark, to, 2, 10, 1.6, 1.2);
-    parts.burst(.zap, .{ feet[0], feet[1] }, height, 6, 1.2, 0.4);
+    parts.burst(.zap, feet_at, height, 6, 1.2, 0.4);
     scene.juice.shake = fight_hit.shake_ticks;
 }
 
@@ -459,7 +457,7 @@ fn tripod_hit(scene: Scene, i: usize) void {
         return;
     }
     const player_at = scene.player.feet_middle();
-    scene.parts.burst(.spark, fixed.to_float(player_at), tripod_chest, 8, 1.4, 1);
+    scene.parts.burst(.spark, player_at, tripod_chest, 8, 1.4, 1);
     const way = fixed.unit_or(@as(@Vector(2, i32), line[1]) - line[0], .{ 0, 0 });
     hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way);
 }
@@ -501,14 +499,12 @@ pub fn steam(scene: Scene, i: usize) void {
         else => return,
     };
     if (scene.tick % every != 0) return;
-    const middle = fixed.to_float(mobs.middle(i));
+    const middle = mobs.middle(i);
     const face = fixed.to_float(mobs.blasters.cone(i));
     const way = if (mobs.state[i] == .vent) @Vector(2, f32){ -face[0], -face[1] } else face;
     const out: f32 = if (mobs.state[i] == .down) 0 else banger_mouth_px;
-    const at = @Vector(2, f32){
-        middle[0] + way[0] * out,
-        middle[1] + @as(f32, @floatFromInt(mobs.row(i).feet_dy)) + way[1] * out,
-    };
+    const ground = @Vector(2, i32){ middle[0], middle[1] + mobs.row(i).feet_dy * fixed.one };
+    const at = engine_particle.shifted(ground, way * @as(@Vector(2, f32), @splat(out)));
     const parts = scene.parts;
     const velocity = [3]f32{
         way[0] * 0.4 + parts.range(-0.2, 0.2),
@@ -516,5 +512,5 @@ pub fn steam(scene: Scene, i: usize) void {
         parts.range(0.1, 0.3),
     };
     parts.emit(.dust, at, banger_mouth_z, velocity);
-    system_world_cloud.puff(scene.clouds, .mist, at, system_world_cloud.steam_puff);
+    system_world_cloud.puff(scene.clouds, .mist, fixed.to_float(at), system_world_cloud.steam_puff);
 }

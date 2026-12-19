@@ -184,7 +184,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big, .slap, .flick, .stomp, .stomp_full => true,
         };
-        if (spell and move_spec.mana <= 0) @compileError(name ++ ": a spell for free");
+        if (spell and move_spec.mana == 0) @compileError(name ++ ": a spell for free");
     }
 
     const opener = out.moves.get(.light1);

@@ -4,6 +4,7 @@ const Dummy = @import("../../entity/Dummy.zig");
 const fixed = @import("engine:fixed.zig");
 const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
+const health = @import("../../player/health.zig");
 const Thunder = @import("Thunder.zig");
 const combat = @import("../../fight/combat.zig");
 const std = @import("std");
@@ -30,7 +31,7 @@ fn scroll_with(dx: f32, gap: f32) Game {
         test_util.still(&game, i);
     }
     game.player.weapon = .thunder;
-    game.vitals.mana = @floatFromInt(game.skilltree.vessel);
+    game.vitals.mana = health.in_parts(game.skilltree.vessel);
     return game;
 }
 

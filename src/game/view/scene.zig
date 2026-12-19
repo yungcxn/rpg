@@ -125,7 +125,7 @@ pub fn sprites(
         &sorted,
         game.hour(),
         game.tick,
-        game.vitals.wetness,
+        weather.wet_share(game.vitals.wetness),
         wade,
         sky.rain(),
         cam,

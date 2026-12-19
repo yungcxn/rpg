@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
+const health = @import("../health.zig");
 const player_pace = @import("../pace.zig");
 const combat = @import("../../fight/combat.zig");
 const Kit = @import("../../audio/Kit.zig");
@@ -20,7 +21,7 @@ pub const row: Form = .{
     .dash_cost = 3,
     .bounds = true,
     .idle_ticks = player_pace.idle_frame_ticks,
-    .drain = 0.75,
+    .drain = health.parts(0.75),
     .can_parry = false,
     .lantern = false,
     .digs = false,

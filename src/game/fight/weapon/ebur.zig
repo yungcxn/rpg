@@ -44,7 +44,7 @@ pub fn arrows(move: combat.Move, gain: u2) u8 {
     };
 }
 
-fn shot(windup: u16, recover: u16, damage: u16, stamina: f32) combat.Spec {
+fn shot(windup: u16, recover: u16, damage: u16, stamina: u16) combat.Spec {
     const active = 2;
     return .{
         .windup = windup,

@@ -100,7 +100,7 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
         const way = fixed.from_px(scene.player.dir.way());
         const ground = scene.player.feet_middle() + fixed.scale(way, fizzle);
         zaps.arc(scene, from, ground, false);
-        scene.parts.burst(.zap, fixed.to_float(ground), 1, 6, 1.0, 1.2);
+        scene.parts.burst(.zap, ground, 1, 6, 1.0, 1.2);
         scene.play_at(.fork_crackle, ground[0]);
         return;
     };
@@ -115,7 +115,7 @@ pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {
         },
         .dummy => {
             fight_hit.hit_dummy(scene, if (to[0] < from[0]) -1 else 1, spec.damage, .light);
-            scene.parts.burst(.zap, fixed.to_float(to), 1, 4, 1.0, 1.2);
+            scene.parts.burst(.zap, to, 1, 4, 1.0, 1.2);
         },
         .object => unreachable,
     }
@@ -261,7 +261,7 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]i32) void {
 fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.sky, strike.charge);
     const charged = strike.charged;
-    const at = fixed.to_float(strike.at);
+    const at = strike.at;
     zaps.arc(scene, strike.at - column, strike.at, true);
     self.flash_at = strike.at;
     self.flash_left = flash_ticks;
@@ -305,7 +305,7 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
 
 // no harm
 fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: @Vector(2, i32)) void {
-    const at = fixed.to_float(spot);
+    const at = spot;
     zaps.arc(scene, spot - column, spot, true);
     scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
     self.flash_at = spot;
@@ -326,7 +326,7 @@ fn marking(self: *Thunder, scene: Scene) void {
     if (!charging) return;
     self.held = charge_of(player.mode_ticks);
     const spot = mark(scene.player, self.held);
-    const at = fixed.to_float(spot);
+    const at = spot;
     if (player.mode_ticks == combat.charge_full) {
         scene.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
         scene.play_at(.thunder_ready, spot[0]);

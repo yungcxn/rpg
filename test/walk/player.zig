@@ -127,7 +127,7 @@ const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard 
 // scroll's charge); both at once reads as the attack's for every class
 const Held = enum { none, attack, heavy };
 const helds = std.enums.values(Held);
-const Bars = struct { tired: bool, mana: f32 };
+const Bars = struct { tired: bool, mana: u16 };
 const bars = [_]Bars{
     .{ .tired = false, .mana = 100 },
     .{ .tired = true, .mana = 100 },
@@ -237,7 +237,6 @@ fn fail(
 fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fail!void {
     const unstarted_spend = now.events.started == null and now.events.spend != 0;
     if (unstarted_spend) return fail("spend without a start", was, input, now);
-    if (now.events.spend < 0) return fail("negative spend", was, input, now);
     if (input.tired and now.events.spend > 0) {
         return fail("stamina spent on an empty bar", was, input, now);
     }

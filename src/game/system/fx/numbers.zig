@@ -1,14 +1,13 @@
 //! the hit numbers' tick and their one way in: the hp a mob lost, by its source
 
 const Numbers = @import("../../fx/Numbers.zig");
-const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 
 pub fn step(scene: Scene) void {
     scene.numbers.step();
     for (&scene.numbers.chains) |*chain| {
         if (!Numbers.just_ended(chain.*)) continue;
-        chain.at = fixed.to_float(scene.mobs.middle(chain.mob));
+        chain.at = scene.mobs.middle(chain.mob);
     }
 }
 
@@ -21,10 +20,9 @@ pub fn lost(
     away: @Vector(2, i32),
 ) void {
     const middle = scene.mobs.middle(i);
-    const style = Numbers.style_of(i, fixed.to_float(scene.mobs.home[i]));
-    const foot_dy = fixed.float_of(scene.mobs.foot_y(i) - middle[1]);
-    const shown = fixed.to_float(middle);
-    scene.numbers.add(@intCast(i), style, source, hp, shown, fixed.to_float(away), foot_dy);
+    const style = Numbers.style_of(i, scene.mobs.home[i]);
+    const foot_dy = scene.mobs.foot_y(i) - middle[1];
+    scene.numbers.add(@intCast(i), style, source, hp, middle, away, foot_dy);
 }
 
 test "a blow and a burn reach a mob's numbers with the hp they took" {
@@ -40,7 +38,7 @@ test "a blow and a burn reach a mob's numbers with the hp they took" {
     for (0..test_util.light1.chain_from) |_| game.step(.empty);
     const blown = full - game.mobs.hp[0];
     try t.expect(blown > 0);
-    const style = Numbers.style_of(0, fixed.to_float(game.mobs.home[0]));
+    const style = Numbers.style_of(0, game.mobs.home[0]);
     var shown: u16 = 0;
     for (game.numbers.chains) |chain| {
         if (chain.mob == 0 and chain.source == .blow) shown += chain.total;

@@ -38,8 +38,8 @@ test "wolf time: a change needs a quarter, drains as a wolf, forces the change b
     try t.expect(game.player.form == .wolf);
     const before = game.vitals.form_time;
     for (0..60) |_| game.step(.empty);
-    try t.expectEqual(before - 60, game.vitals.form_time);
-    game.vitals.form_time = 1;
+    try t.expectEqual(before - health.parts(60), game.vitals.form_time);
+    game.vitals.form_time = health.part;
     game.step(.empty);
     game.step(.empty);
     try t.expect(game.player.mode == .morph and game.player.morph_to == .human);
@@ -179,7 +179,7 @@ test "the forced change back is torn, a chosen one is not" {
     const t = std.testing;
     var game = Game.init_plain();
     game.player.form = .wolf;
-    game.vitals.form_time = 1;
+    game.vitals.form_time = health.part;
     game.step(.empty);
     game.step(.empty);
     try t.expect(game.player.mode == .morph and game.sounds.contains(.wolf_torn));

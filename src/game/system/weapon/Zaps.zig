@@ -46,8 +46,8 @@ pub fn step(self: *Zaps, scene: Scene) void {
     }
 }
 
-fn nearest(scene: Scene, i: usize, from: @Vector(2, i32), reach: f32) ?usize {
-    return scene.mobs.nearest(from, fixed.from_float(reach), i, struct {
+fn nearest(scene: Scene, i: usize, from: @Vector(2, i32), reach: i32) ?usize {
+    return scene.mobs.nearest(from, reach, i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
         }
@@ -69,11 +69,12 @@ pub fn arc(
 
 fn strike(self: *Zaps, scene: Scene, from: @Vector(2, i32), j: usize) void {
     const to_at = scene.mobs.middle(j);
-    const to = fixed.to_float(to_at);
     self.arc(scene, from, to_at, false);
-    const foot = fixed.float_of(scene.mobs.foot_y(j));
-    scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
-    scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
+    const foot = scene.mobs.foot_y(j);
+    const ground = @Vector(2, i32){ to_at[0], foot };
+    const height = fixed.float_of(foot - to_at[1]);
+    scene.parts.burst(.zap, ground, height, sparks, 1.2, 1.8);
+    scene.parts.emit(.arc, ground, height, .{ 0, 0, 0 });
     scene.play_at(.charge_zap, to_at[0]);
     _ = fight_hit.drain(scene, j, charge_hp, .zap);
 }

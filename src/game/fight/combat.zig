@@ -306,8 +306,9 @@ pub const Spec = struct {
     sweep: i32 = 26,
     // subpixels per tick the player steps forward while the blade is out
     step: i32 = fixed.sub(0.5),
-    stamina: f32 = 0,
-    mana: f32 = 0,
+    // whole points
+    stamina: u16 = 0,
+    mana: u16 = 0,
     cast: Cast = .none,
     chain: ?Move = null,
     chain_heavy: Move = .heavy,
@@ -437,7 +438,7 @@ pub const Class = struct {
 };
 
 /// speed: subpixels a tick
-pub const Roll = struct { ticks: u16, speed: i32, stamina: f32 };
+pub const Roll = struct { ticks: u16, speed: i32, stamina: u16 };
 // the heavy classes roll shorter and slower (kb/design/combat.txt roll weight)
 pub const heavy_roll: Roll = .{ .ticks = 30, .speed = fixed.sub(2.1), .stamina = 6 };
 // a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
@@ -595,7 +596,7 @@ pub const Press = enum(u8) { none, light, heavy, roll, parry, spell };
 
 /// the mana a cast takes as it goes off (kb/design/combat.txt spell costs): a charged cast its
 /// whole price, never the pressed one's too; putting the lit fire circle out is free
-pub fn mana_price(move_spec: Spec, circle_lit: bool) f32 {
+pub fn mana_price(move_spec: Spec, circle_lit: bool) u16 {
     return if (move_spec.cast == .fire_circle and circle_lit) 0 else move_spec.mana;
 }
 // seconds the start's mana bar takes to fill by itself from empty (a bigger vessel the same

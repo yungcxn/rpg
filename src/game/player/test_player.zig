@@ -271,7 +271,7 @@ test "holding heavy: held past the wind up still the heavy, long a charged swing
         try testing.expectEqual(@as(u32, windup), player.mode_ticks);
         const paid = class.spec(.hedgecutter, .heavy).stamina;
         const extra = class.spec(.hedgecutter, c.want).stamina - paid;
-        try testing.expectEqual(if (c.want == .heavy) @as(f32, 0) else extra, player.events.spend);
+        try testing.expectEqual(if (c.want == .heavy) 0 else extra, player.events.spend);
     }
 }
 
@@ -329,7 +329,7 @@ test "a charge let go on an empty bar comes out as the heavy it started from, fo
     try std.testing.expectEqual(combat.Move.charge, player.move);
     player.update(.{ .tired = true }, &overworld.solid);
     try std.testing.expectEqual(combat.Move.heavy, player.move);
-    try std.testing.expectEqual(@as(f32, 0), player.events.spend);
+    try std.testing.expectEqual(0, player.events.spend);
     try std.testing.expectEqual(@as(?combat.Move, null), player.events.started);
 }
 

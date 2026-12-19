@@ -71,7 +71,7 @@ fn burst(windup: u16, rounds: u8, more_rounds: u8, recover: u16) combat.Spec {
         .reach = range,
         .sweep = pull_width,
         .step = 0,
-        .stamina = round_stamina * @as(f32, rounds),
+        .stamina = round_stamina * rounds,
         .chain_from = windup + active,
         .cancel_from = windup + active + 2,
         .charges = false,

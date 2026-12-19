@@ -14,7 +14,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const Scene = @import("../Scene.zig");
 const player_look = @import("../../player/look.zig");
-const health = @import("../../player/health.zig");
+const weather = @import("../../world/weather.zig");
 const test_util = @import("../test_util.zig");
 const game_overworld = @import("../../overworld.zig");
 const world_ground = @import("../../world/ground.zig");
@@ -52,7 +52,7 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
     const tile = game_overworld.tile_index(fixed.px(scene.player.feet_middle()));
-    const wet = scene.vitals.wetness > health.wet_ground;
+    const wet = scene.vitals.wetness > weather.wet_ground;
     const ground = ground_of(
         game_overworld.built.surface[tile],
         wet,
@@ -139,14 +139,13 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
     if (scene.player.charge_footfall()) |foot| {
         step_sound(scene, foot, charge_step_gain);
         const player = scene.player;
-        const feet = fixed.to_float(player.feet_middle());
+        const feet = player.feet_middle();
         const at = system_fx_particle.dust_at(player.feet(), feet, player.dir, foot == 1);
-        const back = fixed.to_float(player.prev_pos - player.pos);
         system_fx_particle.kick_up_ground(
             scene.parts,
             scene.vitals.wetness,
             at,
-            std.math.atan2(back[1], back[0]),
+            system_fx_particle.angle_of(player.prev_pos - player.pos),
             0.4,
             1,
         );
@@ -155,8 +154,8 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
         const second = stride == contacts[1];
         step_sound(scene, @intFromBool(second), Mixer.full);
         const player = scene.player;
-        const feet = fixed.to_float(player.feet_middle());
-        const foot = system_fx_particle.dust_at(player.feet(), feet, player.dir, second);
+        const middle = player.feet_middle();
+        const foot = system_fx_particle.dust_at(player.feet(), middle, player.dir, second);
         const back = scene.player.dir.angle() + std.math.pi;
         const motes: usize = if (scene.player.mode == .walk) 1 else 2;
         system_fx_particle.kick_up_ground(
@@ -172,21 +171,21 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
 
 test "step dust kicks from the side the foot is on, mirrored for walking down" {
     const feet = [4]i32{ 0, 0, 4, 4 };
-    const middle = @Vector(2, f32){ 10, 2 };
+    const middle = fixed.from_px(.{ 10, 2 });
     try std.testing.expectEqual(
-        @as(f32, 8),
+        fixed.sub(8),
         system_fx_particle.dust_at(feet, middle, .up, false)[0],
     );
     try std.testing.expectEqual(
-        @as(f32, 12),
+        fixed.sub(12),
         system_fx_particle.dust_at(feet, middle, .up, true)[0],
     );
     try std.testing.expectEqual(
-        @as(f32, 12),
+        fixed.sub(12),
         system_fx_particle.dust_at(feet, middle, .down, false)[0],
     );
     try std.testing.expectEqual(
-        @as(f32, 8),
+        fixed.sub(8),
         system_fx_particle.dust_at(feet, middle, .down, true)[0],
     );
 }

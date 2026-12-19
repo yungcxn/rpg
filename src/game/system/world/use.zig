@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const engine_particle = @import("engine:particle.zig");
 const item_catalog = @import("../../item/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const health = @import("../../player/health.zig");
@@ -56,7 +57,7 @@ pub fn use_held(scene: Scene) bool {
         .none => unreachable,
         .flare => {
             uses.flares.take().* = .{ .at = ahead, .left = flare_ticks };
-            scene.parts.burst(.zap, ahead, Uses.flare_height, 10, 1.4, 1.2);
+            scene.parts.burst(.zap, fixed.from_floats(ahead), Uses.flare_height, 10, 1.4, 1.2);
             scene.sounds.insert(.flare_strike);
         },
         .mend => {
@@ -65,12 +66,11 @@ pub fn use_held(scene: Scene) bool {
                 scene.statuses.add(.player, .mend, @intCast(every * k), mend_halves);
             }
             scene.sounds.insert(.slowheal);
-            const feet = fixed.to_float(scene.player.feet_middle());
-            scene.parts.burst(.balm, feet, 8, 8, 0.6, 0.4);
+            scene.parts.burst(.balm, scene.player.feet_middle(), 8, 8, 0.6, 0.4);
         },
         .bait => {
             uses.bait = .{ .at = ahead, .left = bait_ticks };
-            scene.parts.burst(.scent, ahead, 2, 6, 0.5, 0.4);
+            scene.parts.burst(.scent, fixed.from_floats(ahead), 2, 6, 0.5, 0.4);
             scene.sounds.insert(.bait_drop);
         },
     }
@@ -100,7 +100,7 @@ pub fn step(scene: Scene) void {
         flare.left -= 1;
         if (flare.left % ember_every == 0) {
             const velocity = [3]f32{ parts.range(-0.15, 0.15), 0, parts.range(0.3, 0.5) };
-            const at = [2]f32{ flare.at[0] + parts.range(-1, 1), flare.at[1] };
+            const at = fixed.from_floats(.{ flare.at[0] + parts.range(-1, 1), flare.at[1] });
             parts.emit(.ember, at, Uses.flare_height, velocity);
         }
         if (flare.left % spark_every == 0) {
@@ -109,20 +109,23 @@ pub fn step(scene: Scene) void {
                 parts.range(-0.3, 0.3),
                 parts.range(0.6, 1.1),
             };
-            parts.emit(.zap, flare.at, Uses.flare_height, velocity);
+            parts.emit(.zap, fixed.from_floats(flare.at), Uses.flare_height, velocity);
         }
     };
     if (uses.bait.left > 0) {
         uses.bait.left -= 1;
         if (uses.bait.left % scent_every == 0) {
             const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.25) };
-            const at = [2]f32{ uses.bait.at[0] + parts.range(-2, 2), uses.bait.at[1] };
+            const near = .{ uses.bait.at[0] + parts.range(-2, 2), uses.bait.at[1] };
+            const at = fixed.from_floats(near);
             parts.emit(.scent, at, 2, velocity);
         }
     }
     if (mending(scene) and scene.tick % shimmer_every == 0) {
-        const feet = fixed.box_to_float(scene.player.feet());
-        const at = @Vector(2, f32){ feet[0] + parts.range(0, feet[2]), feet[1] + feet[3] };
+        const feet = scene.player.feet();
+        const across = parts.range(0, @floatFromInt(feet[2]));
+        const heels = fixed.from_px(.{ feet[0], feet[1] + feet[3] });
+        const at = engine_particle.shifted(heels, .{ across, 0 });
         parts.emit(.balm, at, parts.range(2, 14), .{ 0, 0, parts.range(0.1, 0.25) });
     }
 }
@@ -136,13 +139,13 @@ pub fn dropped(scene: Scene, drop: Status.Drop) void {
     if (drop.kind != .mend or drop.carrier != .player) return;
     const healed = @as(u16, drop.n) * hp.half_heart;
     scene.vitals.health = health.heal(scene.vitals.health, healed, scene.skilltree.max_health);
-    scene.parts.burst(.balm, fixed.to_float(scene.player.feet_middle()), 10, 4, 0.5, 0.5);
+    scene.parts.burst(.balm, scene.player.feet_middle(), 10, 4, 0.5, 0.5);
 }
 
 // a mob's blow lands on the bait: it does nothing to it, only shakes the scent loose
 pub fn swatted(scene: Scene) void {
     const uses = scene.uses;
-    scene.parts.burst(.scent, uses.bait.at, 2, swat_wisps, 0.6, 0.5);
+    scene.parts.burst(.scent, fixed.from_floats(uses.bait.at), 2, swat_wisps, 0.6, 0.5);
     scene.play_at(.bait_swat, fixed.from_float(uses.bait.at[0]));
 }
 

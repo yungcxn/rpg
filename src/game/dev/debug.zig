@@ -182,7 +182,7 @@ fn scrolls_view(
     const burn = statuses.stacks(carrier, .burn);
     const charge = statuses.stacks(carrier, .charge);
     const at = fixed.to_float(mobs.middle(mob));
-    if (charge > 0) canvas.circle(at, Charge.reach[charge], zap_ring);
+    if (charge > 0) canvas.circle(at, fixed.float_of(Charge.reach[charge]), zap_ring);
     if (burn == 0 and charge == 0) return;
     more.add("burn {d} {d:.2} charge {d} zap {d}", .{
         burn,

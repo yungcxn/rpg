@@ -223,7 +223,7 @@ fn land(scene: Scene) void {
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
-        fixed.to_float(scene.player.feet_middle()),
+        scene.player.feet_middle(),
         0,
         std.math.pi,
         landing_dust,
@@ -254,7 +254,7 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     const mobs = scene.mobs;
     const level = scene.skilltree.blade_gain(.reach);
     const wide = fight_weapon_reach.rake_reach[level] * fixed.one;
-    const tip = fixed.to_float(feet + fixed.scale(out, wide));
+    const tip = feet + fixed.scale(out, wide);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,

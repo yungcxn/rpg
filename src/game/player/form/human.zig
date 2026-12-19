@@ -3,6 +3,7 @@
 const std = @import("std");
 const recipe = @import("recipe");
 const Form = @import("../Form.zig");
+const health = @import("../health.zig");
 const player_pace = @import("../pace.zig");
 const Kit = @import("../../audio/Kit.zig");
 const art_player = @import("../../art/player.zig");
@@ -17,7 +18,7 @@ pub const row: Form = .{
     .dash = player_pace.roll_speed,
     .dash_cost = 5,
     .idle_ticks = player_pace.idle_frame_ticks,
-    .drain = -1.0 / 3.0,
+    .drain = health.parts(-1.0 / 3.0),
     .can_parry = true,
     .lantern = true,
     .digs = false,

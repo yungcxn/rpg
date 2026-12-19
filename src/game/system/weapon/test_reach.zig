@@ -75,7 +75,7 @@ test "reach: a tap jabs, light held levels and runs while stamina lasts, let go 
         game.step(test_util.press(.attack));
         try t.expect(ticks < 2000);
     }
-    try t.expect(ticks > 120 and game.vitals.stamina <= 0);
+    try t.expect(ticks > 120 and game.vitals.stamina == 0);
 }
 
 test "reach: the run throws a light mob aside and passes, a heavy one is only struck" {

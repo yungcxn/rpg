@@ -220,7 +220,7 @@ pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
     if (ring.age >= Ring.ticks) return;
 
     const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
-    const center = ring.at;
+    const center = fixed.to_float(fixed.px(ring.at));
     const at = [2]f32{
         center[0] - 1.5 * layout.tile_px,
         center[1] - 1.5 * layout.tile_px - nova_lift,

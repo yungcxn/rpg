@@ -2,6 +2,7 @@
 
 const fixed = @import("engine:fixed.zig");
 const Form = @import("../Form.zig");
+const health = @import("../health.zig");
 const player_pace = @import("../pace.zig");
 const human = @import("human.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
@@ -17,7 +18,7 @@ pub const row: Form = .{
     .dash = fixed.sub(3.0),
     .dash_cost = 4,
     .idle_ticks = player_pace.idle_frame_ticks,
-    .drain = 1,
+    .drain = health.part,
     .can_parry = false,
     .lantern = false,
     .digs = false,

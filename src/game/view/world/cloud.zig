@@ -39,7 +39,7 @@ pub fn draw(
     cam: [2]f32,
     view: [2]f32,
 ) usize {
-    const frame: u8 = @intFromFloat(@floor(clouds.slide / art_cloud.slide_px));
+    const frame: u8 = @intCast(@divFloor(clouds.slide, art_cloud.slide_px * fixed.one));
     const wolf = player.form == .wolf;
     const patch: f32 = art_cloud.patch_px;
     var n: usize = 0;

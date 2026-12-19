@@ -56,10 +56,10 @@ test "touchdowns: a burst is one sound to its side, a lone one sometimes, far an
 test "touchdowns: a spark burst thrown up beside the player is heard as it lands" {
     var game = Game.init_plain();
     game.weather_forced = .{};
-    const feet = fixed.to_float(game.player.feet_middle());
+    const beside = game.player.feet_middle() + fixed.from_px(.{ 40, 0 });
     for (0..8) |i| {
         const spread: f32 = @floatFromInt(i);
-        game.parts.emit(.spark, .{ feet[0] + 40, feet[1] }, 6, .{ spread * 0.1 - 0.4, 0, 0.5 });
+        game.parts.emit(.spark, beside, 6, .{ spread * 0.1 - 0.4, 0, 0.5 });
     }
     var heard: u32 = 0;
     for (0..60) |_| {
