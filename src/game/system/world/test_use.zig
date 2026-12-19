@@ -9,7 +9,6 @@ const mend_every = Status.rules.get(.mend).ticks;
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
 const game_item = @import("../../item.zig");
-const vecmath = @import("engine:vecmath.zig");
 const test_util = @import("../test_util.zig");
 const Status = @import("../../entity/Status.zig");
 const use = @import("use.zig");
@@ -88,21 +87,21 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     const t = std.testing;
     var game = quiet_game();
     game.player.dir = .down;
-    const feet = fixed.to_float(game.player.feet_middle());
-    const feet_px = fixed.px(game.player.feet_middle());
+    const feet = game.player.feet_middle();
+    const feet_px = fixed.px(feet);
     try holding(&game, .ragebait, 2);
     for (0..use.toss_px + 1) |down| {
         const below = game_overworld.tile_index(feet_px + @Vector(2, i32){ 0, @intCast(down) });
         game.solid[below] = false;
     }
     press_interact(&game);
-    try t.expectEqual(@as(f32, use.toss_px), vecmath.distance(game.uses.bait.at, feet));
+    try t.expectEqual(use.toss_px * fixed.one, fixed.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
     game.solid[game_overworld.tile_index(feet_px + @Vector(2, i32){ 0, use.toss_px })] = true;
     press_interact(&game);
-    const tossed = vecmath.distance(game.uses.bait.at, feet);
-    try t.expect(tossed >= interact.talk_reach_px and tossed < use.toss_px);
-    const bait_px = fixed.px(fixed.from_floats(game.uses.bait.at));
+    const tossed = fixed.distance(game.uses.bait.at, feet);
+    try t.expect(tossed >= interact.talk_reach_px * fixed.one and tossed < use.toss_px * fixed.one);
+    const bait_px = fixed.px(game.uses.bait.at);
     try t.expect(!game.solid[game_overworld.tile_index(bait_px)]);
 }
 
@@ -133,15 +132,13 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
         var game = Game.init_plain();
         game.day_tick = if (night) 0 else noon;
         lone(&game, .crab);
-        const middle = fixed.to_float(game.mobs.middle(0));
-        game.player.place(fixed.from_floats(.{ middle[0] + 40, middle[1] - 26 }));
+        game.player.place(game.mobs.middle(0) + fixed.from_px(.{ 40, -26 }));
         for (0..120) |_| {
             if (game.mobs.state[0] == .chase) break;
             game.step(.empty);
         }
         try t.expectEqual(entity_mob.State.chase, game.mobs.state[0]);
-        const feet = fixed.to_float(game.player.feet_middle());
-        game.uses.flares.items[0] = .{ .at = feet, .left = 600 };
+        game.uses.flares.items[0] = .{ .at = game.player.feet_middle(), .left = 600 };
         // a lunge under way finishes first; after that a shied crab only wanders
         for (0..150) |_| game.step(.empty);
         var after: usize = 0;
@@ -161,22 +158,21 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = fixed.to_float(game.mobs.middle(0));
-    game.player.place(fixed.from_floats(.{ middle[0] + 60, middle[1] + 30 }));
-    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
-    const player_at = fixed.to_float(game.player.feet_middle());
+    const middle = game.mobs.middle(0);
+    game.player.place(middle + fixed.from_px(.{ 60, 30 }));
+    game.uses.bait = .{ .at = middle + fixed.from_px(.{ -40, 0 }), .left = use.bait_ticks };
+    const player_at = game.player.feet_middle();
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
-    var nearest: f32 = 1000;
+    var nearest: i32 = 1000 * fixed.one;
     var swings: usize = 0;
     var swats: usize = 0;
     while (game.uses.bait.left > 0) {
         game.step(.empty);
-        const at = fixed.to_float(game.mobs.middle(0));
-        nearest = @min(nearest, vecmath.distance(at, game.uses.bait.at));
+        nearest = @min(nearest, fixed.distance(game.mobs.middle(0), game.uses.bait.at));
         swings += @intFromBool(game.mobs.state[0] == .lunge);
         swats += @intFromBool(game.sounds.contains(.bait_swat));
     }
-    try t.expect(nearest < 20);
+    try t.expect(nearest < 20 * fixed.one);
     try t.expect(swings > 0);
     try t.expect(swats > 0);
     try t.expectEqual(Annoy.Aim.player, aim_of(&game, 0, player_at));
@@ -187,9 +183,9 @@ test "the bait's stacks drop on the status clock, its reach with them" {
     var game = Game.init_plain();
     game.day_tick = noon;
     lone(&game, .grazer);
-    const middle = fixed.to_float(game.mobs.middle(0));
-    const player_at = @Vector(2, f32){ 0, 0 };
-    game.uses.bait = .{ .at = .{ middle[0] - 56, middle[1] }, .left = use.bait_ticks };
+    const player_at = @Vector(2, i32){ 0, 0 };
+    const bait_at = game.mobs.middle(0) + fixed.from_px(.{ -56, 0 });
+    game.uses.bait = .{ .at = bait_at, .left = use.bait_ticks };
     const every = Status.rules.get(.annoying).ticks;
     for ([_]u3{ 3, 2, 1, 0 }) |stacks| {
         try t.expectEqual(stacks, game.uses.bait_stacks());
@@ -202,12 +198,12 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
     const t = std.testing;
     var game = Game.init_plain();
     const home = game_overworld.built.mob_homes[0];
-    const far = @Vector(2, f32){ home[0] + 140, home[1] };
+    const far = [2]i32{ home[0] + 140, home[1] };
     test_util.arena(&game, &.{ home, far }, &.{ .collie, .grazer });
     try t.expectEqual(@as(?usize, 0), game.mobs.herd.leader(&game.mobs, 1));
-    const middle = fixed.to_float(game.mobs.middle(0));
-    game.uses.bait = .{ .at = .{ middle[0] - 40, middle[1] }, .left = use.bait_ticks };
-    const player_at = @Vector(2, f32){ 0, 0 };
+    const bait_at = game.mobs.middle(0) + fixed.from_px(.{ -40, 0 });
+    game.uses.bait = .{ .at = bait_at, .left = use.bait_ticks };
+    const player_at = @Vector(2, i32){ 0, 0 };
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 0, player_at));
     try t.expectEqual(Annoy.Aim.bait, aim_of(&game, 1, player_at));
     game.mobs.state[0] = .down;
@@ -220,9 +216,8 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     game.day_tick = noon;
     const home = game_overworld.built.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
-    const middle = fixed.to_float(game.mobs.middle(0));
-    game.player.place(fixed.from_floats(.{ middle[0] - 50, middle[1] + 20 }));
-    const player_at = fixed.to_float(game.player.feet_middle());
+    game.player.place(game.mobs.middle(0) + fixed.from_px(.{ -50, 20 }));
+    const player_at = game.player.feet_middle();
     const annoying = Status.Carrier.mob(0);
     const full = game.mobs.hp[0];
     var opened = false;
@@ -245,7 +240,6 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
     try t.expectEqual(game.mobs.hp[1], game.mobs.row(1).hp);
 }
 
-fn aim_of(game: *Game, i: usize, player_at: @Vector(2, f32)) Annoy.Aim {
-    const at = fixed.from_floats(player_at);
-    return Annoy.gather(game.make_scene()).aim(game.make_scene(), i, at);
+fn aim_of(game: *Game, i: usize, player_at: @Vector(2, i32)) Annoy.Aim {
+    return Annoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
 }

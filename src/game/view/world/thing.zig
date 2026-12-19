@@ -112,8 +112,9 @@ pub fn add_pickups(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    for (game_overworld.built.pickup_pos, game_overworld.built.pickup_item, 0..) |pos, item, i| {
+    for (game_overworld.built.pickup_pos, game_overworld.built.pickup_item, 0..) |spot, item, i| {
         if (progress.taken.isSet(i)) continue;
+        const pos: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), spot));
         const sprite = cell.sprite(
             pos[0],
             pos[1],
@@ -134,7 +135,8 @@ pub fn add_laid(sorted: *Sorted, uses: *const Uses, cam: [2]f32, view: [2]f32) v
     if (uses.bait.left > 0) add_laid_one(sorted, uses.bait.at, prop.items.ragebait, cam, view);
 }
 
-fn add_laid_one(sorted: *Sorted, at: [2]f32, icon: u32, cam: [2]f32, view: [2]f32) void {
+fn add_laid_one(sorted: *Sorted, spot: @Vector(2, i32), icon: u32, cam: [2]f32, view: [2]f32) void {
+    const at: @Vector(2, f32) = @floatFromInt(fixed.px(spot));
     const sprite = cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
     if (cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }
@@ -145,8 +147,9 @@ pub fn add_heart_pieces(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    for (game_overworld.built.heart_piece_pos, 0..) |pos, i| {
+    for (game_overworld.built.heart_piece_pos, 0..) |spot, i| {
         if (progress.pieces_taken.isSet(i)) continue;
+        const pos: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), spot));
         const sprite = cell.sprite(pos[0], pos[1], art_hud.heart_full, 1, 1);
         if (!cull.casts_in(sprite, cam, view)) continue;
         sorted.add(sprite);

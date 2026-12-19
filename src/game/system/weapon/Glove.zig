@@ -494,7 +494,7 @@ fn burst_rays(
     scene.play_at(.glove_glint, fixed.from_float(at[0]));
 }
 
-// shortcut: the path (Glove/path.zig) eases in floats, stored as subpixels; fp-sweep ports it
+// the path (Glove/path.zig) eases in floats, stored as subpixels
 fn sub_spot(at: @Vector(3, f32)) @Vector(3, i32) {
     return @intFromFloat(@round(at * @as(@Vector(3, f32), @splat(fixed.one))));
 }

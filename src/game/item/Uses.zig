@@ -14,7 +14,8 @@ pub const bait_stack_ticks = Status.rules.get(.annoying).ticks;
 const bait_box_px = 6;
 
 pub const Spot = struct {
-    at: @Vector(2, f32) = .{ 0, 0 },
+    // subpixels
+    at: @Vector(2, i32) = .{ 0, 0 },
     left: u16 = 0,
 
     pub fn live(self: Spot) bool {
@@ -31,5 +32,5 @@ pub fn bait_stacks(self: *const Uses) u3 {
 }
 
 pub fn bait_box(self: *const Uses) [4]i32 {
-    return fixed.box_about(fixed.from_floats(self.bait.at), @splat(bait_box_px));
+    return fixed.box_about(self.bait.at, @splat(bait_box_px));
 }

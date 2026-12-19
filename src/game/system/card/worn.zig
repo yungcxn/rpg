@@ -28,7 +28,7 @@ pub fn after_update(scene: Scene) void {
     const out = worn.tick(scene.cards, moment, .{
         .rolled = if (player.events.rolled) pose else null,
         .roll_ticks = player.rolling.ticks,
-        .at = fixed.to_float(player.pos),
+        .at = player.pos,
         .lost_health = scene.vitals.health < worn.health_was,
     });
     if (out.home != null) {
@@ -36,7 +36,7 @@ pub fn after_update(scene: Scene) void {
         system_fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
         const feet = player.feet_middle();
-        worn.rewind.begin(&worn.home, fixed.to_float(feet - player.pos));
+        worn.rewind.begin(&worn.home, feet - player.pos);
         scene.juice.shake = 0;
         scene.sounds.insert(.home_freeze);
     }
@@ -63,7 +63,7 @@ pub fn rewinding(
     if (rewind.beat() == .trace) {
         if (rewind.traced() == 1) scene.sounds.insert(.home_rewind);
         player.prev_pos = player.pos;
-        player.pos = fixed.from_floats(rewind.head(rewind.traced()));
+        player.pos = rewind.head(rewind.traced());
     }
     if (rewind.landed()) {
         player.set_mode(.idle);

@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const Bresenham = @import("engine:Bresenham.zig");
+const fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
 const game_fx_particle = @import("../../fx/particle.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
@@ -72,22 +73,19 @@ fn tone(i: usize, fade: u8) Tone {
 
 // the line's px from its head (the last point) back to where it began, each next to the one
 // before, the feet added and at most max_px
-fn raster(line: []const @Vector(2, f32), feet: [2]f32, out: *[max_px][2]i32) []const [2]i32 {
-    out[0] = to_px(line[line.len - 1], feet);
+fn raster(
+    line: []const @Vector(2, i32),
+    feet: @Vector(2, i32),
+    out: *[max_px][2]i32,
+) []const [2]i32 {
+    out[0] = fixed.px(line[line.len - 1] + feet);
     var n: usize = 1;
     var point = line.len - 1;
     while (point > 0 and n < max_px) {
         point -= 1;
-        n = bresenham(out, n, to_px(line[point], feet));
+        n = bresenham(out, n, fixed.px(line[point] + feet));
     }
     return out[0..n];
-}
-
-fn to_px(point: [2]f32, feet: [2]f32) [2]i32 {
-    return .{
-        @intFromFloat(@floor(point[0] + feet[0])),
-        @intFromFloat(@floor(point[1] + feet[1])),
-    };
 }
 
 // appends the px from the last one in `out` to `to`, the last one not again
@@ -135,9 +133,10 @@ const covers = [_]struct { particle_kind.Shape, [2][2]i32 }{
     .{ .lash, .{ .{ 1, -1 }, .{ 0, 0 } } },
 };
 
-fn begun(trail: []const [2]f32) Rewind {
+// trail points in whole px
+fn begun(trail: []const [2]i32) Rewind {
     var homesick: Homesick = .{};
-    for (trail) |point| homesick.step(point, false);
+    for (trail) |point| homesick.step(fixed.from_px(point), false);
     var rewind: Rewind = .{};
     rewind.begin(&homesick, .{ 0, 0 });
     return rewind;

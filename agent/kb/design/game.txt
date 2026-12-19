@@ -39,10 +39,12 @@ design game: the user's decisions on what the game is and how it looks
   2026-12-18-ebur-twig step 2, the user: "camera whole px", over keeping its fraction: the
   player wobbled 3 screen px), so only shake moves by a fraction; built 2026-12-18 (art-res).
   Then the sim's positions as i32 fixed point, 8 fraction bits, collision stepped per whole px
-  (no tunneling), no float in stored state (the session's pick on the user's ask; FIXME at
-  entity/Mobs.zig pos). Typed as raw @Vector(2, i32) subpixels with engine fns, spelled out at
-  every use, never a name for it (the user 2026-12-18, over a wrapper struct: plain operators;
-  2026-12-19 the engine_fixed.Vec alias was "horrible", cut); a px/subpixel mixup is 256x off and
+  (no tunneling). No rule against floats (the user 2026-12-19: "i dont have a float-forbidden
+  rule", the goal is whole pixel graphics): positions take the sim's units, values that are no
+  position (the mixer room, weather strength, angles) stay float. Typed as raw @Vector(2, i32)
+  subpixels with engine fns, spelled out at every use, never a name for it (the user 2026-12-18,
+  over a wrapper struct: plain operators; 2026-12-19 the engine_fixed.Vec alias was "horrible",
+  cut); a px/subpixel mixup is 256x off and
   shows in the golden diffs reviewed each step). Built for the player, the mobs, the fight
   points (hits, knocks, Boulderhead, Thunder, the cat), the shots (speeds in subpixels, box
   sizes whole px, boxes about the px the middle lies in; turns as comptime cos, sin vectors, no

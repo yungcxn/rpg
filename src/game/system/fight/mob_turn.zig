@@ -149,7 +149,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         },
         .bait => {
             const uses = scene.uses;
-            if (!meets(scene, i, Annoy.bait_at(scene), Uses.bait_box(uses))) return;
+            if (!meets(scene, i, uses.bait.at, Uses.bait_box(uses))) return;
             use.swatted(scene);
             scene.mobs.landed(i);
             return;

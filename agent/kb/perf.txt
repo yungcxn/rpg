@@ -142,11 +142,14 @@ levers, cpu:
 - hot.zig lists every memcpy, memset, memmove, math routine call and integer divide of the
   optimized player release by repo line (std inlined into a line counts there; --list), a
   ratchet so none comes back. 2026-12-18 seed: 158 keys, 193 lines, most per event (a hit, a
-  spawn). Per frame: sinf a leaf (36), 3 a firefly (8), a swaying particle; Clouds.step 24 KB
-  memset and copy a beat (every 6th tick); each under ~1 us against parts of 4-10 us, so judged
-  after the fixed point subs rewrite those float paths. Audio.run's 36 KB memmove is the reload
-  and dump trade, not a block's. A call moved to another function (a shared helper, a split)
-  shows as new: its allow key moves with it, never a count added (fp-fx: 7 atan2 into angle_of).
+  spawn). Per frame: sinf a leaf (36), 3 a firefly (8), a swaying particle, 2 a flare;
+  Clouds.step 24 KB memset and copy a beat (every 6th tick, while clouds live). Judged
+  2026-12-19 (hot-hits, release bench on one p core): sinf 3.1 ns, the clouds' clear and copy
+  210 ns; the most a frame is ~0.1 us of a 17-19 us cpu frame, far inside the part noise: std
+  @sin and the plain grid stay (no sine table, no double buffer). Audio.run's 36 KB memmove is
+  the reload and dump trade, not a block's. A call moved to another function (a shared helper,
+  a split) shows as new: its allow key moves with it, never a count added (fp-fx: 7 atan2 into
+  angle_of).
 - clock: std.os.linux.clock_gettime is a real syscall here (77 ns, libc 10 ns; measured
   2026-12-18): with link_libc std's vdso lookup reads elf_aux_maybe, set only by zig's own
   _start; engine/perf.zig uses libc's (vdso).

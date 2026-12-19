@@ -110,13 +110,14 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     for (world.interactable_pos, world.interactable_kind) |pos, kind| {
         canvas.rect(fixed.box_to_float(interactable.foot(kind, pos)), reach);
     }
+    const tile_px = layout.tile_px;
     for (world.pickup_pos, 0..) |pos, i| {
-        if (!game.progress.taken.isSet(i)) canvas.rect(tile(pos), reach);
+        const box = fixed.box_to_float(.{ pos[0], pos[1], tile_px, tile_px });
+        if (!game.progress.taken.isSet(i)) canvas.rect(box, reach);
     }
-    canvas.rect(
-        tile(.{ world.princess[0], world.princess[1] + layout.tile_px }),
-        reach,
-    );
+    const princess = world.princess;
+    const talk_tile = [4]i32{ princess[0], princess[1] + tile_px, tile_px, tile_px };
+    canvas.rect(fixed.box_to_float(talk_tile), reach);
 }
 
 // the Hedgecutter's brambles: bold while they hold mobs, thin at the stubs, a waiting tile

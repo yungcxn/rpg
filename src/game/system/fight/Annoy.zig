@@ -32,7 +32,7 @@ pub fn gather(scene: Scene) Annoy {
         if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
     const bait = Uses.bait_stacks(scene.uses);
-    if (bait > 0) sources.put(bait_at(scene), bait, bait_source);
+    if (bait > 0) sources.put(scene.uses.bait.at, bait, bait_source);
     return sources;
 }
 
@@ -63,14 +63,9 @@ pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, i32)) @Vector(2, i32) 
     return switch (at) {
         .player => player_at,
         .away => |spot| spot,
-        .bait => bait_at(scene),
+        .bait => scene.uses.bait.at,
         .mob => |j| scene.mobs.middle(j),
     };
-}
-
-// shortcut: the item uses keep px floats until fp-sweep
-pub fn bait_at(scene: Scene) @Vector(2, i32) {
-    return fixed.from_floats(scene.uses.bait.at);
 }
 
 fn annoying(self: *const Annoy, i: usize) bool {

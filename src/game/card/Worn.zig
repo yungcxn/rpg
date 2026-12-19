@@ -34,13 +34,14 @@ pub const Events = struct {
     // the body as it stood when a roll began now
     rolled: ?layout.Sprite = null,
     roll_ticks: u16 = Player.roll_ticks,
-    at: @Vector(2, f32) = .{ 0, 0 },
+    // subpixels
+    at: @Vector(2, i32) = .{ 0, 0 },
     lost_health: bool = false,
 };
 
 pub const Out = struct {
-    // Homesick: put the player here
-    home: ?@Vector(2, f32) = null,
+    // Homesick: put the player here, subpixels
+    home: ?@Vector(2, i32) = null,
 };
 
 // a worn card, face up, live in this world context

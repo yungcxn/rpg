@@ -49,10 +49,7 @@ pub fn finish(
         .stamps = undefined,
         .houses = undefined,
         .spawn = fixed.from_px(@as(@Vector(2, i32), spawn) * tile_px),
-        .princess = .{
-            tile_grid.tile_pos(princess[0]),
-            tile_grid.tile_pos(princess[1]),
-        },
+        .princess = @as(@Vector(2, i32), princess) * tile_px,
         .pickup_pos = undefined,
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
@@ -189,11 +186,10 @@ pub fn finish(
     return out;
 }
 
-fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]f32 {
-    const pos = try gpa.alloc([2]f32, tiles.len);
-    for (pos, tiles) |*p, tile| {
-        p.* = .{ tile_grid.tile_pos(tile[0]), tile_grid.tile_pos(tile[1]) };
-    }
+fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]i32 {
+    const pos = try gpa.alloc([2]i32, tiles.len);
+    const tile_px: @Vector(2, i32) = @splat(layout.tile_px);
+    for (pos, tiles) |*p, tile| p.* = @as(@Vector(2, i32), tile) * tile_px;
     return pos;
 }
 

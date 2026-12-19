@@ -261,8 +261,8 @@ fn place(game: *sim.Game, at: Place) void {
             mobs.home[0] = mobs.pos[0];
         },
         .princess => {
-            const tx: usize = @intFromFloat(world.princess[0] / layout.tile_px);
-            const ty: usize = @intFromFloat(world.princess[1] / layout.tile_px);
+            const tx: usize = @intCast(@divExact(world.princess[0], layout.tile_px));
+            const ty: usize = @intCast(@divExact(world.princess[1], layout.tile_px));
             stand(game, tx + 4, ty + 1);
             game.player.dir = .left;
         },

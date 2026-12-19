@@ -12,17 +12,14 @@ const glint_speed = 0.6;
 const glint_z = 6;
 
 pub fn touch(scene: Scene, skilltree: *Skilltree) void {
-    const feet = fixed.to_float(scene.player.feet_middle());
+    const feet = fixed.px(scene.player.feet_middle());
     for (game_overworld.built.heart_piece_pos, 0..) |spot, i| {
-        if (scene.progress.pieces_taken.isSet(i) or !interact.in_tile(feet, spot)) continue;
+        if (scene.progress.pieces_taken.isSet(i) or !interact.on_tile(feet, spot)) continue;
         scene.progress.pieces_taken.set(i);
         add_heart(skilltree, scene.vitals);
         scene.sounds.insert(.heart_piece);
-        const mid = @Vector(2, f32){
-            spot[0] + layout.tile_px / 2,
-            spot[1] + layout.tile_px / 2,
-        };
-        scene.parts.burst(.glint, fixed.from_floats(mid), glint_z, glints, glint_speed, 1.2);
+        const mid = fixed.middle(.{ spot[0], spot[1], layout.tile_px, layout.tile_px });
+        scene.parts.burst(.glint, mid, glint_z, glints, glint_speed, 1.2);
     }
 }
 
@@ -50,11 +47,10 @@ test "walking onto a piece takes it once: a piece counted, chime, glints, no sec
     try std.testing.expect(game_overworld.built.heart_piece_pos.len > 0);
     const spot = game_overworld.built.heart_piece_pos[0];
     const before = game.skilltree.heart_pieces;
-    game.player.place(fixed.from_floats(spot));
-    const at = fixed.to_float(game.player.feet_middle());
-    const half = layout.tile_px / 2;
-    const centred = spot + @as(@Vector(2, f32), @splat(half)) - (at - spot);
-    game.player.place(fixed.from_floats(centred));
+    const corner = fixed.from_px(spot);
+    game.player.place(corner);
+    const tile_middle = fixed.middle(.{ spot[0], spot[1], layout.tile_px, layout.tile_px });
+    game.player.place(corner + tile_middle - game.player.feet_middle());
     touch(game.make_scene(), &game.skilltree);
     try std.testing.expect(game.progress.pieces_taken.isSet(0));
     try std.testing.expect(game.sounds.contains(.heart_piece));

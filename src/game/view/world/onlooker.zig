@@ -24,7 +24,8 @@ pub fn add_princess(
     cam: [2]f32,
     view: [2]f32,
 ) void {
-    const spot = game_overworld.built.princess;
+    const corner: @Vector(2, i32) = game_overworld.built.princess;
+    const spot: @Vector(2, f32) = @floatFromInt(corner);
     const player_at = player_look.sprite(player);
     const toward = [2]f32{ player_at.x - spot[0], player_at.y - spot[1] };
     const to_player = SheetStrip.facing(toward);

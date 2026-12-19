@@ -1,6 +1,7 @@
 //! the voices as clips for zig build listen, with typing timings for review pages
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Meter = @import("engine:dev/Meter.zig");
 const audio_synth = @import("engine:audio/synth.zig");
@@ -78,7 +79,7 @@ fn play(
     game.set_hour(12);
     game.weather_forced = .{ .kind = .clear, .strength = 1 };
     const pr = sim.overworld.built.princess;
-    game.player.pos = .{ pr[0] - 13, pr[1] };
+    game.player.pos = fixed.from_px(.{ pr[0] - 13, pr[1] });
     game.player.dir = .right;
     var mixer: Mixer = .init(sim.table.all);
     var alone: Mixer = .init(sim.table.no_beds);

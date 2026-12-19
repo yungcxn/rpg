@@ -119,29 +119,29 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
     try t.expect(game.sounds.contains(.soul_break));
 }
 
-fn walked_right(game: *Game, ticks: usize, trail: *[200]@Vector(2, f32)) void {
+fn walked_right(game: *Game, ticks: usize, trail: *[200]@Vector(2, i32)) void {
     for (0..ticks) |k| {
         game.step(test_util.press(.right));
-        trail[k] = fixed.to_float(game.player.pos);
+        trail[k] = game.player.pos;
     }
 }
 
 test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half heart back" {
     const t = std.testing;
     var game = wearing(.homesick);
-    var trail: [200]@Vector(2, f32) = undefined;
+    var trail: [200]@Vector(2, i32) = undefined;
     walked_right(&game, 80, &trail);
-    game.hurt_player(hp.heart, fixed.from_floats(trail[79] + @Vector(2, f32){ 20, 0 }));
+    game.hurt_player(hp.heart, trail[79] + fixed.from_px(.{ 20, 0 }));
     try t.expectEqual(@as(u16, one_heart_down), game.vitals.health);
     for (80..90) |k| {
         game.step(.empty);
-        trail[k] = fixed.to_float(game.player.pos);
+        trail[k] = game.player.pos;
     }
     game.step(test_util.press(.roll));
     try t.expect(game.sounds.contains(.home_freeze) and game.worn.rewind.holding());
     for (0..Rewind.held_ticks) |_| game.step(.empty);
     const home = trail[90 - (Homesick.back_ticks - 1)];
-    try t.expectEqual(home, fixed.to_float(game.player.pos));
+    try t.expectEqual(home, game.player.pos);
     try t.expect(game.player.mode != .roll);
     try t.expectEqual(
         @as(u16, one_heart_down + Homesick.returns_hp),
@@ -160,12 +160,12 @@ test "Homesick: a roll within 20 ticks of a hit snaps back a second, a half hear
 test "Homesick's rewind: the world holds still, the player rides the bent trail home, it runs on" {
     const t = std.testing;
     var game = wearing(.homesick);
-    var trail: [200]@Vector(2, f32) = undefined;
+    var trail: [200]@Vector(2, i32) = undefined;
     walked_right(&game, 70, &trail);
-    game.hurt_player(hp.half_heart, fixed.from_floats(trail[69] + @Vector(2, f32){ 20, 0 }));
+    game.hurt_player(hp.half_heart, trail[69] + fixed.from_px(.{ 20, 0 }));
     for (70..80) |k| {
         game.step(test_util.press(.down));
-        trail[k] = fixed.to_float(game.player.pos);
+        trail[k] = game.player.pos;
     }
     game.step(test_util.press(.roll));
     try t.expect(game.worn.rewind.holding());
@@ -184,14 +184,14 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
         for (0..parts.n) |i| try t.expectEqual(parts.ground(i), game.parts.ground(i));
         for (0..mobs.n) |i| try t.expectEqual(mobs.pos[i], game.mobs.pos[i]);
         const traced = k + 1 -| Rewind.freeze_ticks;
-        const head = fixed.from_floats(game.worn.rewind.head(@intCast(traced)));
+        const head = game.worn.rewind.head(@intCast(traced));
         const want = if (traced == 0) stood else head;
         try t.expectEqual(want, game.player.pos);
         if (traced == 1) try t.expect(game.sounds.contains(.home_rewind));
     }
     try t.expect(game.sounds.contains(.home_snap));
     const home = trail[80 - (Homesick.back_ticks - 1)];
-    try t.expectEqual(home, fixed.to_float(game.player.pos));
+    try t.expectEqual(home, game.player.pos);
     try t.expect(trail[79][1] > trail[69][1]);
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
     game.step(.empty);
@@ -202,7 +202,7 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
 test "Homesick: a roll past the 20 ticks, or with the card off, is a plain roll" {
     const t = std.testing;
     var game = wearing(.homesick);
-    var trail: [200]@Vector(2, f32) = undefined;
+    var trail: [200]@Vector(2, i32) = undefined;
     walked_right(&game, 80, &trail);
     game.hurt_player(hp.heart, .{ 0, 0 });
     for (0..Homesick.window_ticks + 1) |_| game.step(.empty);

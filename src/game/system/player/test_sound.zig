@@ -36,7 +36,7 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     try t.expect(game.sounds.contains(.switch_item));
     const i = std.mem.indexOfScalar(game_item.Id, game_overworld.built.pickup_item, .apple).?;
     const at = game_overworld.built.pickup_pos[i];
-    game.player.place(fixed.from_floats(.{ at[0] - 2, at[1] - 16 }));
+    game.player.place(fixed.from_px(.{ at[0] - 2, at[1] - 16 }));
     game.step(test_util.press(.interact));
     try t.expect(game.sounds.contains(.pickup));
 }

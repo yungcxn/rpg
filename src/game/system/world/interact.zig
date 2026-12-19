@@ -12,12 +12,6 @@ const Onlooker = @import("../../entity/Onlooker.zig");
 pub const talk_reach_px = 12;
 const well_reach_px = 40;
 
-pub fn feet_and_reach(player: *const Player) [2]@Vector(2, f32) {
-    const dir = player.dir.ahead();
-    const mid = fixed.to_float(player.feet_middle());
-    return .{ mid, .{ mid[0] + dir[0] * talk_reach_px, mid[1] + dir[1] * talk_reach_px } };
-}
-
 /// the whole px a hand reaches ahead of the feet
 pub fn reach_px(player: *const Player) @Vector(2, i32) {
     const reach = player.dir.way() * @as(@Vector(2, i32), @splat(talk_reach_px));
@@ -30,17 +24,9 @@ pub fn on_tile(at: @Vector(2, i32), corner: [2]i32) bool {
     return fixed.overlaps(.{ corner[0], corner[1], tile, tile }, .{ at[0], at[1], 1, 1 });
 }
 
-pub fn in_tile(point: @Vector(2, f32), top_left: @Vector(2, f32)) bool {
-    return point[0] >= top_left[0] and point[0] < top_left[0] + layout.tile_px and
-        point[1] >= top_left[1] and point[1] < top_left[1] + layout.tile_px;
-}
-
 pub fn can_talk(player: *const Player) bool {
     const princess = game_overworld.built.princess;
-    return in_tile(
-        feet_and_reach(player)[1],
-        .{ princess[0], princess[1] + layout.tile_px },
-    );
+    return on_tile(reach_px(player), .{ princess[0], princess[1] + layout.tile_px });
 }
 
 // one path for every speaker: the words for the player's form, a gift handed over once
@@ -54,10 +40,11 @@ pub fn talk_to(scene: Scene, talk: *?Talk, who: Onlooker.Person) void {
 }
 
 pub fn pickup_in_reach(player: *const Player, progress: *const Progress) ?usize {
-    const at = feet_and_reach(player);
+    const feet = fixed.px(player.feet_middle());
+    const ahead = reach_px(player);
     for (game_overworld.built.pickup_pos, 0..) |spot, i| {
         if (progress.taken.isSet(i)) continue;
-        if (in_tile(at[0], spot) or in_tile(at[1], spot)) return i;
+        if (on_tile(feet, spot) or on_tile(ahead, spot)) return i;
     }
     return null;
 }

@@ -292,18 +292,18 @@
         },
         {
           "id": "fp-sweep",
-          "title": "no float in stored state: a check over the dumped structs, the FIXME deleted",
-          "state": "ready",
+          "title": "sim positions still float: Uses, world use, sight casts, Homesick, baked spots",
+          "state": "done",
           "notes": [
-            "24 float paths in Game (scratch/floats.txt); Uses, Worn, skilltree cursor, room (audio)",
-            "baked float spots: trees, buzz, water, lamps, pickups, puddles, princess; fx from_floats",
-            "cut code made for partial px overlaps of the float era (user 2026-12-19): rounding, eps"
+            "no float rule (the user 2026-12-19): only positions; room, strength, angles stay float",
+            "built: Uses, toss, shy, Homesick, Rewind subpixels; princess, pickups, hearts whole px",
+            "one reach (reach_px) for talk and pickups; listen voice.zig px into pos fixed; gate left"
           ]
         },
         {
           "id": "hot-hits",
           "title": "the per frame hits of hot --list: each measured, fixed where it gains, allow list lowered",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "kb/perf.txt hot.zig: after the fp subs (they rewrite the float paths); --list, then ab",
             "per frame: leaf and firefly sins, particle sway (an engine sine table?), Clouds.step"
@@ -314,8 +314,8 @@
           "title": "whole px audit 1: every smell, game bug, math slip since art-res 3e9630db a FIXME",
           "state": "ready",
           "notes": [
-            "the user 2026-12-19: A code smells, B in game bugs (ctl runs), C math slips",
-            "C: units, rounding, overflow, signs; each FIXME says problem and fix",
+            "the user 2026-12-19: A code smells, B in game bugs (ctl runs), C math slips (units...)",
+            "range 3e9630db..HEAD: 419 src files, mostly renames; read only agents by area, FIXMEs mine",
             "seen: test_particle blade_hit literals .{ 200, 200 } are subpixels (0.8 px), not px"
           ]
         },

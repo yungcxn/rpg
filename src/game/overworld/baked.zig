@@ -31,8 +31,8 @@ pub const Overworld = struct {
     houses: []const PlacedHouse,
     // subpixels (engine/fixed.zig): where the player starts
     spawn: [2]i32,
-    princess: [2]f32,
-    // whole px, as obj_pos and dummy
+    // whole px, the tile corners below as well
+    princess: [2]i32,
     interactable_pos: []const [2]i32,
     interactable_kind: []const interactable.Kind,
     interactable_arg: []const u8,
@@ -56,9 +56,9 @@ pub const Overworld = struct {
     water: []const [2]f32,
     puddle_pos: []const [2]f32,
     puddle_fill: []const f32,
-    pickup_pos: []const [2]f32,
+    pickup_pos: []const [2]i32,
     pickup_item: []const game_item.Id,
-    heart_piece_pos: []const [2]f32,
+    heart_piece_pos: []const [2]i32,
     map_hash: u64,
 
     pub fn map_image(self: *const Overworld) draw.Image {

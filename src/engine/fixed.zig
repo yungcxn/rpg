@@ -140,7 +140,7 @@ pub fn stretched(box: [4]i32, by: @Vector(2, i32)) [4]i32 {
     return .{ corner[0], corner[1], size[0], size[1] };
 }
 
-// shortcut: float bridges while baked spots, weapons, fx and the view stay float; fp-sweep cuts
+// floats for what is no stored position: the view, sounds, eased and tuned math
 pub fn to_float(at: @Vector(2, i32)) @Vector(2, f32) {
     return @as(@Vector(2, f32), @floatFromInt(at)) / @as(@Vector(2, f32), @splat(one));
 }

@@ -211,14 +211,14 @@ pub fn lights(
 
     for (game.uses.flares.items, 0..) |flare, index| {
         const radius = Uses.flare_light.radius;
-        const burnt_out = flare.left == 0;
-        if (burnt_out or !cull.near(flare.at[0], flare.at[1], radius, cam, view)) continue;
+        const at: @Vector(2, f32) = @floatFromInt(fixed.px(flare.at));
+        if (flare.left == 0 or !cull.near(at[0], at[1], radius, cam, view)) continue;
         const phase: f32 = @floatFromInt(game.tick + index * flare_phase);
         const flicker = 1 + flare_flicker * @sin(phase * flare_rate) *
             @sin(phase * flare_rate * 2.7);
         lit.add(.{
-            .x = flare.at[0],
-            .y = flare.at[1],
+            .x = at[0],
+            .y = at[1],
             .radius = radius * flicker,
             .color = daylight.by_night(Uses.flare_light.color, sun),
             .height = Uses.flare_height,
@@ -297,8 +297,9 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
-    const at = fixed.to_float(fixed.middle(game.player.feet()));
-    game.uses.flares.items[2] = .{ .at = at, .left = 10 };
+    const spot = fixed.middle(game.player.feet());
+    game.uses.flares.items[2] = .{ .at = spot, .left = 10 };
+    const at: @Vector(2, f32) = @floatFromInt(fixed.px(spot));
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 1, lit.len);
     var found = false;
