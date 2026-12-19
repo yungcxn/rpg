@@ -24,7 +24,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "idea",
+      "state": "review",
       "at": "2026-12-18 09:36",
       "after": [],
       "notes": [
@@ -83,12 +83,36 @@
         },
         {
           "id": "ebur-art",
-          "title": "bow model, sheet strips, draw and loose bodies, view/fight/ebur.zig hand and arrows",
+          "title": "round 2 page: loose and drawn walk bodies per facing and level, the glow split",
+          "state": "review",
+          "notes": [
+            "1 round 1 | round 2 bodies (hands by ik, frieze sides, left, drawn walk)",
+            "2 the light against the ivory: a kept, b rose ivory, c hot light, d pale ivory",
+            "after: bake per ebur-bake; drop the unpicked materials (Material.zig shortcut)"
+          ],
+          "page": "2026-12-19-ebur-bow"
+        },
+        {
+          "id": "ebur-bake",
+          "title": "bake the pick: strips rows 126+, Pose ebur_* per level, glow cells, tests, goldens",
           "state": "idea",
           "notes": [
-            "round 2: draw/loose bodies (Pose ebur_* borrow thrust), arrow cells, hud sign",
-            "warm glow split from the ivory hue (critic round 1)"
+            "look.strip swaps the level's row; view/fight/ebur.zig draws the glow cell (glow bit)"
           ]
+        },
+        {
+          "id": "ebur-arrows",
+          "title": "arrow cells per heading and kind (ivory, slowing, light), effect.zig, page",
+          "state": "idea",
+          "notes": [
+            "replaces Kittygun's slug and tracer stand-in (view/fight/effect.zig)"
+          ]
+        },
+        {
+          "id": "ebur-sign",
+          "title": "hud sign per level (the Hedgecutter's sign_at(83) stands in, art/hud.zig)",
+          "state": "idea",
+          "notes": []
         },
         {
           "id": "ebur-sounds",

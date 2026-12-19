@@ -20,7 +20,8 @@
 #           at: rest world position; shade: None or a rest world point: normals point away
 #           from it, so a whole mass (hair, cape) shades as one smooth shape (proxy normals)
 #   ACTIONS = {name: [(tick, {bone: (rx, ry, rz) deg | ("loc", x, y, z) (character axes) |
-#                                  ("scale", s)}), ...]}
+#                                  ("scale", s) | ("stretch", s) (along the bone only, its
+#                                  children keep their size: a chibi arm reaching far)}), ...]}
 #   SHOTS = [(shot, action, facing, [ticks], hidden)]   facing: down up right left;
 #           hidden: part names to leave out, one list for all frames or a list per frame
 #   WELD = {part: group | (group, ...)}  optional: parts sharing a group grow together, no
@@ -29,6 +30,9 @@
 #   WORLD_SCALE = {tick: (x, y, z)}  optional: the whole rig scaled on that tick in character
 #                                 axes (a size per frame, squash and stretch); key every tick
 #                                 a shot shows
+#   REACH = {tick: {bone: (x, y, z)}}  optional: on that tick the bone's tail reaches the rest
+#                                 point (ik over the bone and its parent, the keyed pose seeds
+#                                 the bend; a hand on a grip without guessed angles)
 #   MARKS = {key: bone | (bone, part)}   per frame: the bone's head in cell px and its
 #                                 angle (deg, clockwise from the right, head to tail); with
 #                                 a part: only in frames that hide it (a drawn stand-in)
@@ -155,9 +159,43 @@ def key_actions(ch, arm):
                 elif value[0] == "scale":
                     pb.scale = Vector((value[1],) * 3)
                     pb.keyframe_insert("scale", frame=tick)
+                elif value[0] == "stretch":
+                    pb.scale = Vector((1.0, value[1], 1.0))
+                    pb.keyframe_insert("scale", frame=tick)
+                    for child in pb.bone.children:
+                        child.inherit_scale = "NONE"
                 else:
                     pb.rotation_euler = [math.radians(v) for v in value]
                     pb.keyframe_insert("rotation_euler", frame=tick)
+
+
+def key_reaches(ch, arm):
+    # constant keys: the reach holds only on its own ticks, off from the next tick on
+    reach = getattr(ch, "REACH", {})
+    ticks = sorted(reach)
+    keys = bpy.context.preferences.edit
+    was = keys.keyframe_new_interpolation_type
+    keys.keyframe_new_interpolation_type = "CONSTANT"
+    for bone in sorted({b for points in reach.values() for b in points}):
+        goal = bpy.data.objects.new(f"reach_{bone}", None)
+        bpy.context.scene.collection.objects.link(goal)
+        goal.parent = arm
+        ik = arm.pose.bones[bone].constraints.new("IK")
+        ik.target = goal
+        ik.chain_count = 2
+        ik.influence = 0.0
+        ik.keyframe_insert("influence", frame=ticks[0] - 1)
+        for tick in ticks:
+            point = reach[tick].get(bone)
+            ik.influence = 0.0 if point is None else 1.0
+            ik.keyframe_insert("influence", frame=tick)
+            if point is not None:
+                goal.location = Vector(point)
+                goal.keyframe_insert("location", frame=tick)
+            if tick + 1 not in reach:
+                ik.influence = 0.0
+                ik.keyframe_insert("influence", frame=tick + 1)
+    keys.keyframe_new_interpolation_type = was
 
 
 def to_screen(ch, p):
@@ -218,6 +256,7 @@ def main():
     arm = build_armature(ch)
     objs = build_parts(ch, arm)
     key_actions(ch, arm)
+    key_reaches(ch, arm)
     for tick, scale in getattr(ch, "WORLD_SCALE", {}).items():
         arm.scale = scale
         arm.keyframe_insert("scale", frame=tick)

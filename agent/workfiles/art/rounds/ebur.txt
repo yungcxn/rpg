@@ -30,3 +30,21 @@ twig round 2 (2026-12-19, the arrow alone, page 2026-12-19-ebur-arrow):
   (the story: a shot that stuck). Px structure passed in the bake. No ink outline on the shaft,
   like the twig's other hung things.
 - never again: a thin part in a material near its backdrop (bark brown on bark, sky on sky).
+
+round 2 (2026-12-19, the bodies, page 2026-12-19-ebur-bow):
+- hands: the rig's arms reach 3.8 px from shoulders 7.8 apart, so round 1's fists never met
+  the bow (up floated: structure failed). export.py REACH (ik to a rest point per tick) puts
+  the hands on grip and nock; ("stretch", s) lengthens a bone alone (ik stretch scaled the
+  whole chain: 7 px fists), used facing up to raise the fists to the bow over the head.
+- sides: the torso twists -80 (spine yaw), the bow arm out to the target, a frieze archer;
+  left mirrors it (the bow in the right hand). The bow rides the root, not the spine.
+- strips: loose 5 (half full loose follow rest), drawn walk 1+6 on the rig's walk legs;
+  r2.sh renders, page.py builds the page (scratch agent/scratch/ebur-art/).
+- level 2: the vein inside the limb showed 0 to 2 px at 1x (round 1 judged it on zoomed
+  close-ups); on both limb faces now 7 to 13 px a frame.
+- glow split tries (page step 2): kept, rose ivory, hot light, pale ivory; each moves 12 to 15
+  px of the bow line a frame. Materials ivory_rose, ivory_pale, light_hot are a shortcut in
+  Material.zig until the pick.
+- critic: specks 0, structure clean on all 8 strips; weak: the side cape shows less with the
+  twist, facing down the string still lies on the dark tunic.
+- never again: a level look judged on a zoomed tab; count its px at 1x first.
