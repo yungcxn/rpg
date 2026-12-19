@@ -60,3 +60,16 @@ round 3 (2026-12-19, motion back, page 2026-12-19-ebur-bow-r3):
 - critic: 6 distinct frames on the sides and down, structure clean; weak: nock and rest
   frames alike (a loop seam, fine), facing down the full draw's limbs flare like wings.
 - r3.sh renders (glow_* masks of levels 2, 3), page3.py builds the page.
+
+level 2 round (2026-12-19, page 2026-12-19-ebur-l2): the user: more difference between levels 2
+and 3, level 2 changed, level 3 kept; round 3's motion, facing up over the head and the shimmer
+done.
+- bow.py L2_LOOK: vein (round 3) | ember (the vein in material ember, red orange orange, r 0.26);
+  the page draws level 2's shimmer 1 px in 3 (level 3 two in 3). Scratch agent/scratch/ebur-l2/
+  (render.sh <looks>, page.py).
+- 1x px differing from level 3 a frame: today 29 to 53, ember 48 to 74; from level 1 both 20-26.
+- critic: ember reads as a heat ladder (cream, amber, white hot); the ivory shows only at the
+  grip and edges facing right. Cut: lit tips (outer 0.62 then 0.42: 31 to 45 px from level 3,
+  12 to 22 from level 1), a lit middle (9 to 15 from level 1), a thin orange line r 0.15 (a few
+  orange px, read as level 1 with a sparkle).
+- never again: a level told by white against cream on a 2 px limb; split levels by hue.

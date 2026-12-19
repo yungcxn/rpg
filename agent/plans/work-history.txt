@@ -1,0 +1,145 @@
+plan work-history: what was done, with its code and pictures, read live from git
+(job work-history in open.json; asked 2026-12-19, started right after ebur-bow)
+
+the wish (the user 2026-12-19): "i want a work history where you display what was done concised,
+which code in the diff was touched", code diffs to switch off while searching, the clicked file
+with highlighted code, "if always possible images" in "original low res and not the test display
+res", scaled nearest neighbour on the page, "as less as possible should be resaved". The last 100
+list (agent/done.jsonl) is "fully removed". The condition: git does not grow by it, its cost is
+the small images and a few lines of commit message.
+
+decided in the Q&A (2026-12-19):
+- git is the store. done.jsonl goes, no hash is saved anywhere: a commit cannot hold its own hash,
+  and hash, date, summary and diff are all in git log already (the hook has written the done
+  lines into the commit bodies since 2026-12-15).
+- a file list per finished step, noted by the tool itself: one commit often holds several steps
+  (163775fd holds 14), the page filters the commit's diff to them. A file two steps touched shows
+  in both.
+- images: after only, several are fine, short animations too "without exaggerating".
+- nothing seen in game (perf, refactors, tools): text and diff only, with a reason.
+- the tool refuses a close without an image or a reason.
+- an own page linked from the board's header; the board keeps only the last few.
+- the diff unified by default, a switch to side by side.
+- search over text by default, the changed lines only with the code switch on.
+- noise (worklog, goldens, vectors, sheets) folded at the end; changed pngs show old | new from
+  git, which costs nothing.
+- every commit since 2026-06-02 shows; one without done lines by its title and diff.
+- a summary is one plain sentence, the technical note folded under it.
+- grouped by job, the job with the newest finished step on top, its steps newest first with their
+  dates; finished but not committed work shows on top, marked so.
+- review pages stay git ignored and leave nothing in the history; what is no longer relevant in
+  them is deleted (step history-pages).
+set by the session, not asked (say so if it shows up wrong): 100 KB of images a step at most;
+120 characters for the plain sentence.
+
+1 history-store: the done lines without done.jsonl
+- work done <id> "<plain sentence>" "<note>" and one of --shot <png>.. or --no-shot "<reason>".
+  The plain sentence says what changed for a reader who does not know the code. The note keeps
+  today's content (built in main, answered, dropped, measurements, next: <id>); the check that a
+  judged step names its follow up stays, on the note.
+- the line waits in agent/pending.jsonl (git ignored): at, id, job, job title, plain, note, files,
+  no_shot. A closing job adds no line of its own ("subs done" goes): mark the last step instead.
+- files by itself: a git tree of the work tree at each work done (a copy of the index under
+  agent/scratch as GIT_INDEX_FILE, git add -A, git write-tree), then diff-tree --name-only against
+  the last pending line's tree, or HEAD's when none waits. The tree id stays in pending.jsonl
+  only. The real index is never touched. Two sessions in one checkout mix their files: accepted.
+- prepare-commit-msg writes the pending lines into the body and stops reading done.jsonl:
+    - <id> [<job>]: <plain sentence>
+      note: <note>
+      files: <path> <path> ..
+      no image: <reason>
+  files left out when the commit has one step (the whole commit is its diff); more than 40 paths
+  fold to their folders (a path ending in /). Merge, squash and amend keep their own message.
+- post-commit drops from pending.jsonl only the lines whose id stands in HEAD's message: an
+  aborted commit, an amend or a hand written message loses nothing.
+- one reader in zig (agent/tool/work/history.zig) parses bodies for every user of it: both the new
+  form and the old one "- id: title; how". Tests: both forms, a body with other bullets, quotes,
+  a close that is pending only, an amend.
+- the SessionStart hook's last 5 done: pending first, then git log, through that reader.
+- remove done.jsonl and all that knows it: work.zig (done_path, max_done, done_line, appended,
+  the 100 lines test), work/lint.zig lint_done (lint pending.jsonl instead), gate.zig status_files,
+  hook.zig, web/board.html, prepare-commit-msg, README, rules. git rm it in the same commit; the
+  history is never rewritten. Any line in it that no commit body holds yet goes to pending first.
+
+2 history-shots: the small images
+- agent/history/<id>-<n>.png, an animation <id>-<n>-<frames>f<fps>.png: one png strip, frames side
+  by side (no gif: the light gives more than its 256 colors a frame, and no second codec is
+  needed). Ids come back over the years: the page reads an image from its own commit, so a later
+  overwrite harms nothing. The message does not name images: the commit's diff does.
+- made by ctl --launch --headless shot: that is 320x180 already, one image px an art px. An image
+  from a bigger window is refused, never scaled down: since art-res the stretch shifts by the
+  camera's fraction, so its blocks sit off the grid. Check: at most 320x180 a frame.
+- --shot takes png paths (with an optional crop x,y,w,h to the subject), writes them through
+  tool/image and names them. A clip is a list of shots joined to a strip: 2 to 16 frames, only
+  where motion is the point (an attack, a morph, an effect).
+- over 100 KB for the step: refused with the sizes. Measure first: goldens are about 10 KB as 8
+  bit rgba; try an indexed png for frames of at most 256 colors in tool/image, keep it only if
+  it clearly shrinks them.
+- only this folder has the rule: the README's picture, goldens, sheets and reference stay as is.
+- gate and lint: every file in agent/history fits the name, size and dimensions rules.
+
+3 history-server: agent/tool/board.zig reads git
+- GET /git/log: every commit (hash, time, title, steps parsed, files with their status) as one
+  json, kept in memory until HEAD moves (measured 2026-12-19: git log with names 0.17 s, 0.9 MB
+  raw for 457 commits). Pending steps come first, with the work tree as their diff.
+- GET /git/diff?c=<hash>&f=<path>: one file's unified diff, with more context lines on request.
+  GET /git/file?c=<hash>&f=<path>: a blob (history images, changed pngs old and new).
+  GET /git/search?q=<text>: hashes and files whose changed lines hold the text (git log -G over
+  text paths, the text escaped; measured 0.8 s).
+- safety: git by argv, never a shell; a hash is 40 hex characters, a path must be in that commit's
+  own list, a search text follows -G in one argument; still 127.0.0.1 only and read only; refuse a
+  Host header that is not the loopback's. Tests for each refusal.
+- one slow git call must not block the board's 2 s poll: it serves one connection at a time today.
+- never a whole commit's diff at once: 7df1e121 alone is 3 MB.
+
+4 history-page: agent/web/history.html
+- linked in the board's header beside imports; the board's done section shrinks to the last few,
+  each linking to its step (history.html#<id>). It shares the board's colors; no library.
+- a job block: title, topic, from and to date, steps done. A step: plain sentence large, date,
+  short hash, images, then folded: note, files. Not committed yet: marked.
+- the job of old steps: the line has none, so it is looked up in the parent commit's open.json;
+  not found, the step stands alone. Commits without steps: one group a day by title.
+- images at a whole factor (image-rendering: pixelated), 3x by default, click for the largest
+  that fits; strips play only while on screen, at their fps, a click pauses.
+- loads only what is seen: steps in batches as the page scrolls, diffs on click. Deep links keep
+  the search, the switches and the open file in the address.
+- keys: / search, c code on or off, s side by side, arrows between steps.
+
+5 history-diff: the code view
+- click a file: its diff opens under it, lines numbered old and new, added green, removed red, the
+  changed part inside a line stronger; unchanged lines unfold on click, a chunk at a time.
+- zig colors by a small tokenizer of our own (keywords, types, strings, numbers, comments,
+  builtins), reused for lean, python, js and shell by word lists; unknown files plain. Multi line
+  strings (\\) and quotes inside comments are its tests (node is on the machine; no dependency).
+- side by side from the same data, removed beside added, long lines wrap.
+- order: src, tool, test code and docs first; then one closed group with a count: open.json,
+  debt.json, golden texts and frames, test/vector, floors. Changed pngs: old | new, scaled the
+  same way.
+- over 2000 lines: the first hunks, then a button.
+
+6 history-search
+- one box over plain sentences, notes, ids, job names, dates (2026-12, 2026-12-19) and file names,
+  in the browser over the loaded log; every word must hit, hits marked.
+- the code switch. Off: no file lists and no diffs anywhere, only sentences and images. On: also
+  the changed lines through /git/search, hits open at their line.
+- filters: topic, has images, dates from and to.
+
+7 history-rules: so every session works this way (only once 1 to 6 run)
+- rules.txt: every task 5 to 7 (work done's new form; before closing a step seen in game, take the
+  shot of what the player sees: the subject in the middle, its best moment, the hud only if it is
+  the point), the save point body, session start.
+- README: the status list (done.jsonl out, pending.jsonl and history/ in), hooks, board and work
+  lines, layout. playbooks next.txt (work 6), ctl.txt (how to take a history shot and a strip),
+  art.txt and review.txt where they name the done lines. work.zig's usage is the one place for the
+  command's form. Then this plan is cut.
+
+8 history-pages: review pages leave when they no longer matter
+- an answered page goes whole once its pick is built; while some steps still wait, the answered
+  ones (their panes, images, clips) go and the rest stays. playbooks/review.txt says so; the
+  hook's "stale review page" line asks for it already, work done of a page's step names the dir.
+
+9 history-check
+- run on the real repo: every commit since 73005bcc parses, the 67 commits with done lines show
+  their steps, opening the page under 0.5 s, a diff under 0.1 s. A headless firefox shot of the
+  page, judged in the critic role, then a review page entry for the user's eye.
+- size proof: git's growth of the first 10 steps stated in the kb (images plus message bytes).

@@ -84,20 +84,31 @@
         {
           "id": "ebur-art",
           "title": "round 3 page: round 1 motion with ik hands, facing up held anew, warm halo",
-          "state": "review",
+          "state": "done",
           "notes": [
             "1 round 1 | round 3 motion; 2 facing up: left over the head, right before face",
             "3 the warm shimmer (round 1 halo) on levels 1-3; the bow sprite kept",
             "after: bake per ebur-bake; renders bash agent/scratch/ebur-art/r3.sh"
+          ]
+        },
+        {
+          "id": "ebur-l2",
+          "title": "level 2 apart from level 3: variants of the ivory bow waking, page",
+          "state": "review",
+          "notes": [
+            "today | ember vein (orange, ramp red orange orange); level 2 shimmer 1 px in 3",
+            "cut: lit tips, lit middle, thin orange line (each read as level 1 at 1x)",
+            "after: L2_LOOK default ember in bow.py, drop vein; page3 halo per level"
           ],
-          "page": "2026-12-19-ebur-bow-r3"
+          "page": "2026-12-19-ebur-l2"
         },
         {
           "id": "ebur-bake",
           "title": "bake the pick: strips rows 126+, Pose ebur_* per level, glow cells, tests, goldens",
           "state": "idea",
           "notes": [
-            "look.strip swaps the level's row; view/fight/ebur.zig draws the glow cell (glow bit)"
+            "look.strip swaps the level's row; view/fight/ebur.zig draws the glow cell (glow bit)",
+            "facing right: the lower tip passes the 48 px cell bottom (cut): pad or lift"
           ]
         },
         {
@@ -121,14 +132,15 @@
           "state": "idea",
           "notes": [
             "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release",
-            "then perf scene agent/drafts/ebur_volley.txt to test/perf (expect shots>8)"
+            "then perf scene agent/drafts/ebur_volley.txt to test/perf (expect shots>8)",
+            "close it with \"next: work-history\": that job runs right after the bow"
           ]
         }
       ]
     },
     {
       "id": "perf-frames",
-      "title": "perf: the flat tick cost, window frames missing vsync",
+      "title": "perf: window frames missing vsync, the record p50 drift",
       "topic": "perf",
       "state": "idea",
       "at": "2026-12-06 15:10",
@@ -136,15 +148,6 @@
       "notes": [],
       "est": 105,
       "subs": [
-        {
-          "id": "perf-tick-flat",
-          "title": "perf: a tick costs 0.06 ms in debug and fast alike",
-          "state": "idea",
-          "notes": [
-            "debug equals ReleaseFast per part: a fixed cost (struct zeroing or copies) dominates",
-            "find it with ctl perf plus perf record on the headless step; kb/perf.txt"
-          ]
-        },
         {
           "id": "perf-window-frames",
           "title": "perf: window frames miss vsync under machine load",
@@ -193,15 +196,6 @@
             "grazer (bar 2): the 2nd light breaks it open, the 3rd press is a riposte, streak resets",
             "so the hone and Hedge wall never fire on it; crab, banger, tripod keep the chain",
             "ask: does a riposte count as the chain's finisher?"
-          ]
-        },
-        {
-          "id": "class-copy-cold",
-          "title": "hit.zig and Edge.zig read combat classes by value",
-          "state": "idea",
-          "notes": [
-            "classes.get(w) copies a whole Class on cold paths; getPtrConst like Player now",
-            "seen by lane cyborg-moves"
           ]
         }
       ]
@@ -292,7 +286,7 @@
     },
     {
       "id": "cyborg-form",
-      "title": "cyborg form detail: morph, afterimage tint, walk grade",
+      "title": "cyborg form: cannon, punch and saber in game, morph, walk grade",
       "topic": "forms",
       "state": "ready",
       "at": "2026-12-06 14:00",
@@ -300,21 +294,50 @@
       "notes": [],
       "subs": [
         {
+          "id": "cyborg-cannon-game",
+          "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
+          "state": "ready",
+          "notes": [
+            "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
+            "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
+            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+          ]
+        },
+        {
+          "id": "tree-cannon-laser-words",
+          "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
+          "state": "idea",
+          "notes": [
+            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+            "seen by lane cyborg-3"
+          ]
+        },
+        {
+          "id": "cyborg-punch-game",
+          "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
+          "state": "ready",
+          "notes": [
+            "kit punch cells, loading fx per level (px/form/punch.zig); .punch into drawn",
+            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
+            "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
+          ]
+        },
+        {
+          "id": "cyborg-saber-game",
+          "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
+          "state": "ready",
+          "notes": [
+            "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
+            "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/form/saber.zig); .saber drawn",
+            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+          ]
+        },
+        {
           "id": "morph-cyborg",
           "title": "cyborg morph in detail, in and back, effects and sounds",
           "state": "ready",
           "notes": [
             "plans/forms.txt morph decisions"
-          ]
-        },
-        {
-          "id": "cyborg-afterimage-tint",
-          "title": "cyborg dash afterimages in sky, blue, purple (the picked page)",
-          "state": "idea",
-          "notes": [
-            "picked page: sky, blue, purple afterimages; Cell has glow and (status) a cold bit",
-            "a recolor table like palette.cold (sky, blue, purple) on a Cell bit, or baked strips",
-            "now plain glowing copies: view/player.zig add_afterimages"
           ]
         },
         {
@@ -413,37 +436,6 @@
       ]
     },
     {
-      "id": "cyborg-cannon",
-      "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 20:40",
-      "after": [],
-      "notes": [],
-      "est": 300,
-      "subs": [
-        {
-          "id": "cyborg-cannon-game",
-          "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
-          "state": "ready",
-          "notes": [
-            "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
-            "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
-            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
-          ]
-        },
-        {
-          "id": "tree-cannon-laser-words",
-          "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
-          "state": "idea",
-          "notes": [
-            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
-            "seen by lane cyborg-3"
-          ]
-        }
-      ]
-    },
-    {
       "id": "form-gates",
       "title": "form gates: fire the werewolf runs through, mist only vampires pass",
       "topic": "forms",
@@ -454,34 +446,6 @@
         "design/forms.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
         "audit agent/drafts/lost-work.txt"
       ]
-    },
-    {
-      "id": "cyborg-punch-game",
-      "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-09 02:05",
-      "after": [],
-      "notes": [
-        "kit punch cells, loading fx per level (px/form/punch.zig); .punch into drawn",
-        "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
-        "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
-      ],
-      "est": 300
-    },
-    {
-      "id": "cyborg-saber-game",
-      "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-09 02:05",
-      "after": [],
-      "notes": [
-        "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
-        "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/form/saber.zig); .saber drawn",
-        "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
-      ],
-      "est": 300
     },
     {
       "id": "morph-inspirations",
@@ -919,7 +883,7 @@
     },
     {
       "id": "wind-drift",
-      "title": "wind and drift: drift sources, motes that follow the wind",
+      "title": "wind and drift: drift sources",
       "topic": "world",
       "state": "idea",
       "at": "2026-12-06 13:07",
@@ -935,14 +899,6 @@
             "concept S6: Boulderhead slam raises dust, Well Chain bucket throws spray (Doused later)",
             "cyborg vents smoke from a charge (the hold), the wolf's howl carries downwind",
             "the look accepted 12-09 (drift-smaller retunes the size)"
-          ]
-        },
-        {
-          "id": "motes-wind",
-          "title": "screen motes and leaves drift with the wind, not always left",
-          "state": "idea",
-          "notes": [
-            "ambience-5 lane: Game.zig motes ignore wind blow(x, y)"
           ]
         },
         {
@@ -971,7 +927,7 @@
     },
     {
       "id": "sound-tools",
-      "title": "sound tools: two voice synth, listen pairs, review audio tabs",
+      "title": "sound tools: two voice synth, listen pairs",
       "topic": "audio",
       "state": "idea",
       "at": "2026-12-06 21:40",
@@ -997,15 +953,6 @@
             "every sound lane hand rolls gain matching; scratch: agent/drafts/sound-match.zig",
             "joins solos in equal slots (one loop length), gains the before to the after's lufs"
           ]
-        },
-        {
-          "id": "review-audio-tabs",
-          "title": "review.js: a sound step shows only its first tab",
-          "state": "idea",
-          "notes": [
-            "show() takes qtabs[0].panes for audio, later tabs never show (cyborg-sounds-1)",
-            "cyborg-sounds put levels in a row in one clip instead"
-          ]
         }
       ]
     },
@@ -1025,7 +972,7 @@
           "state": "idea",
           "notes": [
             "px free: no reserved blank frames, 20 rects only; ctl cannot hide hud",
-            "ctl --launch leaves /tmp files; shot scripts need a creature hold",
+            "shot scripts need a creature hold",
             "-Dbless rewrites 8 passing goldens' sound lines; banger never at night"
           ]
         },
@@ -1036,6 +983,15 @@
           "notes": [
             "2026-12-13: dump with particle kind slow_mist added, reload HEAD lib, restore: panic",
             "dump.zig should drop or default a value the new enum lacks, never index with it"
+          ]
+        },
+        {
+          "id": "ctl-shot-dir",
+          "title": "ctl shot into a missing folder writes nothing and answers no err",
+          "state": "ready",
+          "notes": [
+            "seen 2026-12-17 (glove page): a whole run of shots lost, crop found no files",
+            "make the dir or answer err; a test in the ctl tests"
           ]
         },
         {
@@ -1062,15 +1018,8 @@
           "state": "idea",
           "notes": [
             "panes stack under ~1500 px: keep LEFT | RIGHT, scale down",
-            "review.js scenes mode; px grade lacks house stamps; no night or motion"
-          ]
-        },
-        {
-          "id": "review-pane-letters",
-          "title": "review.js letters panes a-d: take a pane label field",
-          "state": "idea",
-          "notes": [
-            "weapon-look page carries a wl_relabel helper for now / a / b / c"
+            "review.js scenes mode; px grade lacks house stamps; no night or motion",
+            "letters on panes a-d: take a pane label field (weapon-look's wl_relabel helper)"
           ]
         }
       ]
@@ -1087,31 +1036,12 @@
       "subs": [
         {
           "id": "px-free-reserved",
-          "title": "px free lists empty tiles that a block reserves (wolf claw frame 0)",
-          "state": "idea",
-          "notes": [
-            "sword.block(3) at 20,46: frame 0 cols 20-22 must stay empty (art.zig claw test)",
-            "px free 4 2 offered them; lane fatigue put pips there, the art test caught it",
-            "free could read reserved rects from the art tables, or the test name them"
-          ]
-        },
-        {
-          "id": "px-free-derived",
-          "title": "px free offers derive's sheet regions (beam chunks 82,34 17x8, afterimages)",
+          "title": "px free offers reserved tiles: blocks, derive's regions, tiles clear by rule",
           "state": "ready",
           "notes": [
-            "2026-12-16 glove-art: free 34 10 gave 63,34, the build's DerivedRegionDrawn caught it",
-            "the third reserve kind free misses (blocks, clear by rule): one reserved list for all"
-          ]
-        },
-        {
-          "id": "sheet-clear-blocks",
-          "title": "sheet: claimed and clear-by-rule tiles look free to px free and lanes",
-          "state": "idea",
-          "notes": [
-            "wolf claw blocks (20,46) and (74,46) 15x9 frames 0, 4 clear; pixel-art.txt free list stale",
-            "cyborg-2 and pigeonhole both claimed rows 29-31 cols 0-35 (2026-12-06 merge)",
-            "sheet grew to 126 rows for pigeonhole down; kb/art.txt wolf pounce rows 29-31 stale"
+            "one reserved list for all three; seen: beam chunks 82,34 17x8, rows 29-31 cols 0-35",
+            "wolf claw blocks 20,46 and 74,46 (15x9) keep frames 0 and 4 clear (the art test)",
+            "then pixel-art.txt's free list and kb/art.txt wolf pounce rows 29-31 are stale"
           ]
         },
         {
@@ -1144,79 +1074,6 @@
       ]
     },
     {
-      "id": "gate-flakes",
-      "title": "gate: name every flake, stale captures, bless drift",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-06 17:30",
-      "after": [],
-      "notes": [],
-      "est": 70,
-      "subs": [
-        {
-          "id": "gate-fail-log",
-          "title": "gate: keep the failing step's name and tail in a file per run",
-          "state": "ready",
-          "notes": [
-            "a full gate went red with the step hidden twice (12-08, 12-09), green on rerun",
-            "write agent/scratch/gate-last.txt (step, exit, tail) so a flake is named; debt.json flake"
-          ]
-        },
-        {
-          "id": "gpu-gate-socket-flake",
-          "title": "gate --gpu: every offscreen run failed to connect (socket missing)",
-          "state": "idea",
-          "notes": [
-            "twice after the card-perks merge (load 9, 15); alone, under heavy, two at once: ok",
-            "the third gate --gpu green with no change: a race in ctl --launch's socket wait?"
-          ]
-        },
-        {
-          "id": "test-failed-exit-0",
-          "title": "zig build test printed a failed command but exited 0",
-          "state": "idea",
-          "notes": [
-            "specialties-art lane: one run printed failed command .../test with heavy exit 0,",
-            "the rerun passed; a flaky test or a heavy exit code passed wrong; unchecked",
-            "again main 12-06; cyborg-3-5 12-07: explore binary failed, no name; seed alone passed"
-          ]
-        },
-        {
-          "id": "replay-stamp-stale",
-          "title": "replay: captures went stale with no asset edit after a green gate",
-          "state": "idea",
-          "notes": [
-            "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
-            "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
-            "find what the capture's asset stamp hashes (cache path? build order?)"
-          ]
-        },
-        {
-          "id": "golden-bless-drift",
-          "title": "goldens drift: a bless rewrites unrelated files, raises grades",
-          "state": "idea",
-          "notes": [
-            "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
-            "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
-            "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ctl-shot-dir",
-      "title": "ctl shot into a missing folder writes nothing and answers no err",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-17 01:08",
-      "after": [],
-      "notes": [
-        "seen 2026-12-17 (glove page): a whole run of shots lost, crop found no files",
-        "make the dir or answer err; a test in the ctl tests"
-      ],
-      "est": 30
-    },
-    {
       "id": "code-health",
       "title": "code health: dead code, unused cells, undefined fields, a lean bound",
       "topic": "tools",
@@ -1232,15 +1089,6 @@
           "state": "idea",
           "notes": [
             "animal-ring now changes into the leopard (leopard-game); test_cyborg checks the change"
-          ]
-        },
-        {
-          "id": "dashfx-line-dead",
-          "title": "DashFx ground line: no form sets Trail.line any more",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-04: the line is ugly; cyborg line off in lane cyborg-3",
-            "cut Trail.line and DashFx.line, or keep for a later form"
           ]
         },
         {
@@ -1287,7 +1135,7 @@
     },
     {
       "id": "test-speed",
-      "title": "test speed: per test timing, the slow bag walk, explorer numbers",
+      "title": "tests: a per test time guard, the bag walk's dedupe key",
       "topic": "tools",
       "state": "idea",
       "at": "2026-12-06 14:00",
@@ -1306,16 +1154,6 @@
           ]
         },
         {
-          "id": "bag-walk-slow",
-          "title": "the bag walked whole takes 655 s of the test binary (debug)",
-          "state": "idea",
-          "notes": [
-            "measured by lane consumables-3 under load: 556 tests, this one 655 s, all others < 60 s",
-            "Walk.check: shown_once calls thing_at and food_index per place, each runs cells()",
-            "cells once per checked state, or the walk in the explorer artifact (ReleaseSafe)"
-          ]
-        },
-        {
           "id": "bag-walk-shelf-key",
           "title": "bag state walk: its dedupe key leaves out Inventory.shelf and rack",
           "state": "idea",
@@ -1323,15 +1161,47 @@
             "small-game-1: the full key was judged too many states; placements may go unwalked",
             "find a reduced key that still covers a place per kept item (verify.txt finite tier)"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "gate-flakes",
+      "title": "gate: name every flake, stale captures, bless drift",
+      "topic": "tools",
+      "state": "idea",
+      "at": "2026-12-06 17:30",
+      "after": [],
+      "notes": [],
+      "est": 70,
+      "subs": [
         {
-          "id": "verify-explore-numbers",
-          "title": "kb: verify.txt player walk numbers are stale",
+          "id": "replay-stamp-stale",
+          "title": "replay: captures went stale with no asset edit after a green gate",
           "state": "idea",
           "notes": [
-            "verify.txt: the player walk is 552644 states, 347M transitions, 32 s (doc: 251k, 14 s)",
-            "2026-12-06 with the cyborg form; over 20 s: find a reduction",
-            "cyborg arms (12-09) slowed a step ~2x (lane: spear 1.8 to 3.3 s); profile; prints itself"
+            "12-08: gate green at cd4ce09 (wren), later replay 36/36 assets changed",
+            "between: only an old/new blade_looks swap and restore (same bytes); recaptured",
+            "find what the capture's asset stamp hashes (cache path? build order?)"
+          ]
+        },
+        {
+          "id": "golden-bless-drift",
+          "title": "goldens drift: a bless rewrites unrelated files, raises grades",
+          "state": "idea",
+          "notes": [
+            "lane combat-old3: bless rewrites sound rms/peak in 13 scenarios, drops kite grades",
+            "kite lane: wolf level_1 hurt_flash.down 90 -> 100 on bless (ratchet), reverted by hand",
+            "12-08 again: -Dbless rewrote 12 sound lines and cyborg grades 34 to 70; reverted"
+          ]
+        },
+        {
+          "id": "unexplained-flakes",
+          "title": "two unexplained flakes: offscreen runs not connecting, a failed test exiting 0",
+          "state": "idea",
+          "notes": [
+            "gate --gpu: every offscreen run failed to connect, twice (load 9, 15); ctl connect race?",
+            "zig build test printed a failed command, exit 0 (12-06, 12-07 the explore binary)",
+            "on the next one read agent/scratch/gate-fail/ first (whole outputs since 12-15)"
           ]
         }
       ]
@@ -1356,31 +1226,13 @@
           ]
         },
         {
-          "id": "design-cut-check",
-          "title": "check main's design.txt cut (2026-12-06) for dropped decision lines",
-          "state": "idea",
-          "notes": [
-            "209 lines of the 03eb82b design.txt are not verbatim in main's agent/ (158751b)",
-            "gone: first enemy 2026-11-29 (a full heart per hit, 4 sword hits), 5 user quotes",
-            "the quotes and how found: agent/drafts/agent-lean-audit.txt (noticed)"
-          ]
-        },
-        {
           "id": "kb-stale-lines",
-          "title": "stale or cut kb lines found by the lost-work audit",
+          "title": "docs against the code: cut stale lines, restore dropped decisions",
           "state": "idea",
           "notes": [
-            "mob-specialties, cards, hands-tree, forms-plan lines of the audit (numbers predate the",
-            "12-09 lean cut: find them by the audit's text); audit agent/drafts/lost-work.txt"
-          ]
-        },
-        {
-          "id": "morph-detail-stale",
-          "title": "plans/forms.txt: plans vs the built cyborg, vampire, leopard kits",
-          "state": "idea",
-          "notes": [
-            "the plans (2026-12-04) predate the built kits (player/form/, system/form/vampire.zig)",
-            "cut what the code says, keep the unbuilt cues as plans or move them to an entry"
+            "audit agent/drafts/lost-work.txt: mob-specialties, cards, hands-tree, forms-plan lines",
+            "plans/forms.txt (12-04) predates the built kits: cut what the code says, keep unbuilt cues",
+            "design.txt's cut lost 209 lines, 5 user quotes: agent/drafts/agent-lean-audit.txt"
           ]
         },
         {
@@ -1404,18 +1256,93 @@
       ]
     },
     {
-      "id": "tree-later-weapons",
-      "title": "tree round: twigs for Dreck, Ebur and the cat gun",
-      "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-08 17:00",
+      "id": "work-history",
+      "title": "work history page: what was done, its code and images, from git",
+      "topic": "dev-loop",
+      "state": "ready",
+      "at": "2026-12-19 20:40",
       "after": [
         "ebur-bow"
       ],
       "notes": [
-        "the same round as tree-new-weapons, once their weapons exist"
+        "the full spec with every answer of the user: agent/plans/work-history.txt (read it first)",
+        "the condition: git grows only by small images and a few message lines, no saved hashes",
+        "right after ebur-bow (the user 2026-12-19); the steps in order, the rules last"
       ],
-      "est": 180
+      "subs": [
+        {
+          "id": "history-store",
+          "title": "done.jsonl out: work done with a plain sentence and files, pending until the commit",
+          "state": "ready",
+          "notes": [
+            "spec 1; hooks write the commit body; one zig reader for old and new bodies"
+          ]
+        },
+        {
+          "id": "history-shots",
+          "title": "native 320x180 images and short strips in agent/history, refused when missing",
+          "state": "ready",
+          "notes": [
+            "spec 2; --shot or --no-shot \"<reason>\"; 100 KB a step; headless ctl shots, never scaled"
+          ]
+        },
+        {
+          "id": "history-server",
+          "title": "board.zig reads git: log, a file's diff, an image, a code search",
+          "state": "ready",
+          "notes": [
+            "spec 3; git by argv, hash and path checked; a slow call never blocks the board"
+          ]
+        },
+        {
+          "id": "history-page",
+          "title": "history.html: by job, newest active first, images nearest neighbour, linked on the board",
+          "state": "ready",
+          "notes": [
+            "spec 4; every commit since 2026-06-02; uncommitted work marked on top"
+          ]
+        },
+        {
+          "id": "history-diff",
+          "title": "click a file: highlighted diff, unified or side by side, noise folded at the end",
+          "state": "ready",
+          "notes": [
+            "spec 5; changed pngs old | new from git"
+          ]
+        },
+        {
+          "id": "history-search",
+          "title": "search over text; a code switch hides diffs or searches the changed lines too",
+          "state": "ready",
+          "notes": [
+            "spec 6"
+          ]
+        },
+        {
+          "id": "history-rules",
+          "title": "rules, README, playbooks: every session closes steps this way",
+          "state": "ready",
+          "notes": [
+            "spec 7; then the plan is cut"
+          ]
+        },
+        {
+          "id": "history-pages",
+          "title": "review pages: delete what is answered and built, keep only what still waits",
+          "state": "ready",
+          "notes": [
+            "spec 8; they stay git ignored and leave nothing in the history"
+          ]
+        },
+        {
+          "id": "history-check",
+          "title": "prove it on the real repo: every commit parses, speed, git growth, page shot",
+          "state": "ready",
+          "notes": [
+            "spec 9; then a review page for the user"
+          ]
+        }
+      ]
     },
     {
       "id": "fighter-form",
@@ -1506,7 +1433,7 @@
           "state": "ready",
           "notes": [
             "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet balance.zig: off_band saber dreck daggers (snips count twice), off_reach 4",
+            "ratchet balance.zig: off_band glowy dreck shears, off_reach bridgebreaker glowy moon",
             "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
           ]
         },
@@ -1552,8 +1479,7 @@
           "title": "forms lift pots with no carry frames: the pot floats over them",
           "state": "idea",
           "notes": [
-            "human-round-1: carry frames are human only; forms keep the old float",
-            "also: test/grade/floors.txt wolf hurt_flash.down stored 90, grades 100 now"
+            "human-round-1: carry frames are human only; forms keep the old float"
           ]
         },
         {
@@ -1602,7 +1528,6 @@
         "cyborg-form",
         "leopard-form",
         "wolf-form",
-        "cyborg-cannon",
         "form-gates",
         "fighter-form",
         "turtle-form"
@@ -1707,38 +1632,6 @@
       ]
     },
     {
-      "id": "reference",
-      "title": "the art reference folder: done by the user; a deep rescan later",
-      "topic": "kb",
-      "state": "idea",
-      "at": "2026-12-12 17:20",
-      "after": [],
-      "notes": [],
-      "postponed": "the rescan only when the user asks for a deep analysis (2026-12-10)",
-      "begun": "2026-12-06 01:55",
-      "subs": [
-        {
-          "id": "ref-redo",
-          "title": "you rebuild agent/reference by hand and write its catalog",
-          "state": "done",
-          "notes": [
-            "many done (the user 2026-12-06), the rest later",
-            "say \"art reference folder done\" when finished",
-            "keep kitframes/, README.txt, fetch.py"
-          ]
-        },
-        {
-          "id": "ref-rescan",
-          "title": "rescan agent/reference into a workable reference",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-10: not now; refs by file name until a deep analysis is asked",
-            "index per asset kind, crops, picks; kb/references.txt and churn refs"
-          ]
-        }
-      ]
-    },
-    {
       "id": "pad-poll-cost",
       "title": "pad poll cost: glfw 3.4 reads one event a read(), ioctls a sync",
       "topic": "perf",
@@ -1786,29 +1679,6 @@
         "plans/world.txt"
       ],
       "postponed": "the user assesses later"
-    },
-    {
-      "id": "tile-flags",
-      "title": "world tile flags as one table",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [],
-      "postponed": "only if a measurement of their readers shows a gain"
-    },
-    {
-      "id": "map-host-tool",
-      "title": "the map as a host tool running map.zig natively",
-      "topic": "tools",
-      "state": "idea",
-      "at": "2026-12-05 23:30",
-      "after": [],
-      "notes": [
-        "only if 11 s a map edit still hurts"
-      ],
-      "postponed": "only if a map edit still hurts (11 s)",
-      "est": 60
     },
     {
       "id": "house-shape-look",

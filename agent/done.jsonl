@@ -1,4 +1,3 @@
-{"at":"2026-12-17 00:59","id":"glove-cutin-puff","title":"bug: the stomp puff hangs frozen over the mob through the whole cut in","how":"built in main (path phase hidden while cut_in; test: hidden through the cut in)"}
 {"at":"2026-12-17 01:24","id":"glove-art-page","title":"page: the glove in game (combo, heavy, count 2, full count) beside the round 11 mock","how":"answered (taste.txt 2026-12-17; next: glove-clap-still)"}
 {"at":"2026-12-17 01:24","id":"glove-clap-still","title":"the double clap pushes nowhere (Mobs.hit_by: a blow from the middle has no way)","how":"built in main (Mobs.hit_by unit_or: no push from the middle; test: clap moves nothing)"}
 {"at":"2026-12-17 01:24","id":"glove-charge-long","title":"the count a second a count: a class charge (min, full, max), the glove 60/180/300","how":"built in main (combat.Charge per class; glove 60/180/300; Player reads it)"}
@@ -98,3 +97,4 @@
 {"at":"2026-12-19 18:35","id":"rc-measure","title":"measure: A/A noise floor, font index table ab, bag open perf scene","how":"built in main (A/A floor, font table reverted to the scan, hidden window 82 -> 5 % of a core with 60 ticks kept, bag_open scene, baseline reblessed; kb/perf.txt; nothing to build)"}
 {"at":"2026-12-19 18:35","id":"perf-fixmes","title":"perf: fix the 154 FIXME perf comments, measured one by one","how":"subs done"}
 {"at":"2026-12-19 19:19","id":"ebur-twig-arrow","title":"twig round 2: the arrow alone (round 1 read as a blob), page, then bake menu.png","how":"built in main (c: arrow hung head down baked into menu.png, EBUR_LOOK dropped; images same, menu atlas hash in 37 captures; next: ebur-art)"}
+{"at":"2026-12-19 20:44","id":"ebur-art","title":"round 3 page: round 1 motion with ik hands, facing up held anew, warm halo","how":"answered (motion r3, up over the head, shimmer kept; next: ebur-l2)"}

@@ -454,6 +454,7 @@ pub const table = [_]Material{
         .detail = true,
         .free = true,
     },
+    .{ .name = "ember", .ramp = tones(&.{ .red, .orange, .orange }), .base = 0.7, .detail = true },
     .{ .name = "bow_string", .ramp = tones(&.{.ink}), .detail = true, .bare = true },
     .{ .name = "arrow_shaft", .ramp = tones(&.{ .wine, .rust }), .detail = true },
     .{ .name = "arrow_head", .ramp = tones(&.{ .navy, .sky }), .detail = true },

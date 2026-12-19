@@ -30,7 +30,9 @@ SEGMENTS = 6
 ARROW_AHEAD = 2.8
 VEIN_OUT = 0.45
 VEIN_R = 0.32
+EMBER_R = 0.26
 UP_HOLD = os.environ.get("UP_HOLD", "over")
+L2_LOOK = os.environ.get("L2_LOOK", "vein")
 
 
 def vec(env, default):
@@ -126,12 +128,13 @@ def build(level, hold_name, k, frame):
         r = 0.62 if abs(mid) < 0.8 else 0.5
         lit = level == 3 and abs(mid) > 0.12
         S.rod(f"bow_limb{i}.{tag}", "bow", a, b, r, LIGHT if lit else "ivory")
-        if level == 2 and 0.15 < abs(mid) < 0.9:
+        if level == 2 and L2_LOOK in ("vein", "ember") and 0.15 < abs(mid) < 0.9:
             # on both broad faces of the limb: the one the view sees carries it
+            vein, radius = (LIGHT, VEIN_R) if L2_LOOK == "vein" else ("ember", EMBER_R)
             for j, side in enumerate((-1, 1)):
                 face = S.mul(S.unit(S.cross(limb, ahead)), VEIN_OUT * side)
-                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), VEIN_R,
-                      LIGHT)
+                S.rod(f"bow_vein{i}_{j}.{tag}", "bow", S.add(a, face), S.add(b, face), radius,
+                      vein)
     S.rod(f"bow_grip.{tag}", "bow", S.add(grip, S.mul(limb, -1.0)), S.add(grip, limb), 0.8,
           "ivory_grip")
     string = LIGHT if level == 3 else "bow_string"
@@ -158,7 +161,7 @@ for n, *_ in PARTS:
     if n.startswith(("bow_", "arrow")):
         BOW[n.split(".", 1)[1]].append(n)
 ALL_BOW = [n for names in BOW.values() for n in names]
-LIGHTS = (LIGHT, "arrow_light")
+LIGHTS = (LIGHT, "arrow_light", "ember")
 LIT = {n for n, _b, _s, _z, _a, _r, mat, _h in PARTS if mat in LIGHTS}
 EVERYTHING = [n for n, *_ in PARTS]
 HEAD = P.HEAD

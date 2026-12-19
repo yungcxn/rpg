@@ -1,9 +1,9 @@
 references: knowledge, which reference sheets to study per asset (study only, never copy:
 agent/reference/README.txt). The folder is complete (the user 2026-12-10, ~28,000 files: 52 games
 by site section, terraria and calamity by asset prefix): find candidates by file name (find
-agent/reference -ipath '*whip*'), analyse only the picked sheets; the deep pass is job
-ref-rescan. agent/reference/catalog.txt grades the 269 sheets of 2026-12-05 (A to C, the agent's
-judgement against taste.txt; grep a game or a grade).
+agent/reference -ipath '*whip*'), analyse only the picked sheets; a deep pass
+only when the user asks for one. agent/reference/catalog.txt grades the 269 sheets of 2026-12-05
+(A to C, the agent's judgement against taste.txt; grep a game or a grade).
 Measured: snes sprites use 7 to 20 colors each, the genre's sprites are 16 to 35 px tall (our
 player 16x32 sits in it); KI, DKC, Metal Warriors and Brutal Paws are 40 to 170 px: study their
 shading, not their size.
