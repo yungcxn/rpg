@@ -60,25 +60,25 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
 
     const ahead = player.dir.way() * @as(@Vector(2, i32), @splat(bow_ahead));
     const ground = player.feet_middle() + fixed.from_px(ahead);
-    const up = Shots.specs.getPtrConst(kind).up;
-    const from = ground - fixed.from_px(.{ 0, up });
+    const arrow = Shots.specs.getPtrConst(kind);
+    const bow = ground - fixed.from_px(.{ 0, arrow.up });
     const least = @cos(std.math.degreesToRadians(@as(f32, pull_degrees)));
     const prey = aim.nearest_ahead(scene, least, reach);
     if (move == .riposte) self.riposted = aim.mob(prey);
     const way = aim.toward(scene, prey, ground);
 
-    // a volley's arrows aim evenly across the sweep at the move's reach: the shares and the reach
-    // all times `last`, so no divide
-    const count: i32 = weapon_ebur.arrows(move, gain);
-    const last = @max(1, count - 1);
-    const far = fixed.scale(way, spec.reach * fixed.one * last);
-    const across = @Vector(2, i32){ -way[1], way[0] };
-    const half_sweep = spec.sweep * (fixed.one / 2);
-    for (0..@intCast(count)) |k| {
-        const share = if (count == 1) 0 else 2 * @as(i32, @intCast(k)) - last;
-        const turned = fixed.unit(far + fixed.scale(across, half_sweep * share));
-        fight_shot.shoot(scene, kind, .player, from, turned, damage);
-        scene.shots.skip(scene.shots.n - 1, skipped(kind, reach));
+    // the arrows leave evenly over the move's arc, the middle one on `way`, each a tick's flight
+    // short of the bow: they fly before they are first drawn, so they are first seen on the bow
+    const spread = weapon_ebur.spread(move, gain);
+    const skip = skipped(kind, reach);
+    const first = Shots.speed_at(arrow, skip + 1);
+    const last: f32 = @floatFromInt(spread.arrows - 1);
+    const apart = if (spread.arrows == 1) 0 else std.math.degreesToRadians(spread.degrees) / last;
+    for (0..spread.arrows) |k| {
+        const turn = (@as(f32, @floatFromInt(k)) - last / 2) * apart;
+        const turned = fixed.rotate(way, fixed.turn_of(turn));
+        fight_shot.shoot(scene, kind, .player, bow - fixed.scale(turned, first), turned, damage);
+        scene.shots.skip(scene.shots.n - 1, skip);
     }
 }
 
@@ -88,17 +88,18 @@ fn released_perfect(self: *const Ebur) bool {
 }
 
 /// what a move looses at a level: level 3 light arrows, level 2's volley and piercing shot slow,
-/// the piercing shot its long arrow
+/// the fan and the volley their slower arrows, the piercing shot its long arrow
 pub fn arrow_of(move: combat.Move, gain: u2) Shots.Kind {
     if (move == .charged) return switch (gain) {
         0 => .piercing,
         1 => .piercing_slow,
         2, 3 => .light_piercing,
     };
+    if (gain == 1 and move == .heavy) return .fan_ember_arrow;
+    const fanned = weapon_ebur.spread(move, gain).arrows > 1;
     return switch (gain) {
-        0 => .arrow,
-        1 => if (move == .heavy) .arrow_slow else .arrow,
-        2, 3 => .light_arrow,
+        0, 1 => if (fanned) .fan_arrow else .arrow,
+        2, 3 => if (fanned) .fan_light_arrow else .light_arrow,
     };
 }
 
@@ -138,8 +139,12 @@ pub fn reset(self: *Ebur, _: Context) void {
 // the arrows reach their top level's flight
 comptime {
     const top = 2 * tile;
-    if (Shots.flight(.arrow) < fixed.sub(weapon_ebur.range + top))
-        @compileError("arrows fall short");
+    const arrows = [_]Shots.Kind{
+        .arrow, .light_arrow, .fan_arrow, .fan_ember_arrow, .fan_light_arrow,
+    };
+    for (arrows) |kind|
+        if (Shots.flight(kind) < fixed.sub(weapon_ebur.range + top))
+            @compileError("arrows fall short");
     if (Shots.flight(.piercing) < fixed.sub(weapon_ebur.pierce_range + top))
         @compileError("the piercing shot falls short");
 }

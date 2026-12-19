@@ -324,10 +324,16 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   the tips in); level 3 the bow of light, a light string and light arrows; the glow warm sand
   round a white core (over cold sky). The ivory stays cream.
   As built (the agent's picks 2026-12-18, ebur-class): a single arrow bends onto prey within 20
-  degrees of the facing; the fan spreads 3 tiles at its reach, the volley 6; the held light's
-  drawn walk looses the second light on release; the perfect release is let go within 8 ticks
-  of the full draw, the world holding a big blow's stop as the arrow leaves; arrows fly 8 px a
-  tick, the piercing shot 16 through up to 15 bodies; +1 damage a level is the shared +10%.
+  degrees of the facing; the held light's drawn walk looses the second light on release; the
+  perfect release is let go within 8 ticks of the full draw, the world holding a big blow's stop
+  as the arrow leaves; the piercing shot passes up to 15 bodies; +1 damage a level is the shared
+  +10%. Reworked (page 2026-12-19-ebur-arrows, the user 2026-12-19: "a real half or quarter
+  circle", "WAY slower", "the fan even more slow", "should come out way closer"): the fan's
+  arrows spread evenly over a quarter circle, the volley's over a half (the agent's split: the
+  volley is the wide crowd shot), the heads on one arc; arrows fly 3 px a tick, the fan's and
+  the volley's 2, the piercing shot 6 (from 8, 8, 16); an arrow is first seen nocked on the bow,
+  6 px ahead of the feet. Level 3's fanned light arrows light a point each (radius 5 over 12):
+  nine full lights merged into one dithered band.
   Tree twig (page 2026-12-18-ebur-twig, the user 2026-12-18: "arrow on ebur"): an arrow hangs
   on the twig (over the ivory bow and the bow of light); round 1's arrow read as a blob. Round 2
   (page 2026-12-19-ebur-arrow, the user 2026-12-19: "arrow head hung down"): a cream shaft with

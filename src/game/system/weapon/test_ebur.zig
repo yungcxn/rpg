@@ -108,20 +108,31 @@ test "ebur: the fan looses 3 arrows and the volley 5; each level two more" {
     }
 }
 
-test "ebur: a volley's arrows fan evenly across its sweep, the middle one straight ahead" {
-    const game = try loose(1, .heavy);
-    const count = game.shots.n;
-    const ways = game.shots.dir[0..count];
-    try t.expectEqual(@Vector(2, i32){ fixed.one, 0 }, ways[count / 2]);
-    for (ways, 0..) |way, k| {
-        try t.expectEqual(way[0], ways[count - 1 - k][0]);
-        try t.expectEqual(way[1], -ways[count - 1 - k][1]);
-        if (k > 0) try t.expect(way[1] > ways[k - 1][1]);
+test "ebur: the fan's and the volley's arrows spread evenly over a quarter and a half circle" {
+    for ([_]combat.Move{ .light3, .heavy }) |move| {
+        const game = try loose(1, move);
+        const count = game.shots.n;
+        const ways = game.shots.dir[0..count];
+        try t.expectEqual(@Vector(2, i32){ fixed.one, 0 }, ways[count / 2]);
+        const degrees = weapon_ebur.spread(move, 0).degrees;
+        const last: f32 = @floatFromInt(count - 1);
+        const apart = std.math.degreesToRadians(degrees) / last;
+        for (ways, 0..) |way, k| {
+            try t.expectEqual(way[0], ways[count - 1 - k][0]);
+            try t.expectEqual(way[1], -ways[count - 1 - k][1]);
+            const turn = (@as(f32, @floatFromInt(k)) - last / 2) * apart;
+            try t.expectApproxEqAbs(turn, fixed.angle_of(way), 1.0 / 64.0);
+        }
     }
-    const spec = class.spec(.ebur, .heavy);
-    const edge = fixed.to_float(ways[count - 1]);
-    const spread = @as(f32, @floatFromInt(spec.sweep)) / 2 / @as(f32, @floatFromInt(spec.reach));
-    try t.expectApproxEqAbs(spread, edge[1] / edge[0], 1.0 / 64.0);
+}
+
+test "ebur: an arrow is first seen on the bow, a few px ahead of the feet" {
+    var game = bow_game(-4 * tile, 1);
+    run(&game, 2);
+    game.step(test_util.press(.attack));
+    try until_shot(&game);
+    const ground = game.shots.ground(0) - game.player.feet_middle();
+    try t.expectEqual(@Vector(2, i32){ fixed.sub(6), 0 }, ground);
 }
 
 test "ebur: the held light keeps the draw, walking slowly facing ahead; let go it looses" {

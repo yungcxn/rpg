@@ -1,4 +1,5 @@
 //! Ebur, the ivory bow turning to light: far arrows, the fan, the volley, the piercing shot
+const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -10,13 +11,11 @@ const layout = @import("engine:shader/layout.zig");
 
 const tile = layout.tile_px;
 // px an arrow flies at level 1 (each level a tile further), the volley's mid reach, the piercing
-// shot's long line; across: the fan's and the volley's spread at the reach's end
+// shot's long line
 pub const range = 8 * tile;
 const volley_range = 5 * tile;
 pub const pierce_range = 12 * tile;
 const arrow_width = 8;
-const fan_width = 3 * tile;
-const volley_width = 6 * tile;
 // stamina an arrow: range is paid for (fight/balance.zig)
 const arrow_stamina = 5;
 
@@ -29,19 +28,29 @@ pub const branches: []const BranchRow = &.{};
 pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = Spray.none;
 
-/// the arrows a move looses at once at `gain` levels over the first: the fan and the volley
-/// widen by two a level (kb/design/weapons.txt Ebur levels), the rest one
-pub fn arrows(move: combat.Move, gain: u2) u8 {
+/// the arrows a move looses at once and the arc they spread over, the heads on its circle
+pub const Spread = struct { arrows: u8 = 1, degrees: f32 = 0 };
+
+/// a move's spread at `gain` levels over the first: the fan a quarter circle, the volley a half
+/// (the user 2026-12-19: "a real half or quarter circle"), each two arrows more a level
+/// (kb/design/weapons.txt Ebur levels); the rest one arrow
+pub fn spread(move: combat.Move, gain: u2) Spread {
     const widened = 2 * @as(u8, gain);
     return switch (move) {
-        .light3 => 3 + widened,
-        .heavy => 5 + widened,
-        .light1, .light2, .light4, .heavy2, .charge, .charged, .roll_attack => 1,
-        .sprint_attack, .riposte, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => 1,
-        .reach_level, .reach_run, .run_hop, .late_light, .late_heavy, .lunge => 1,
-        .back_cut, .side_cut, .finisher, .caught, .catch_cut => 1,
-        .level1, .level2, .level3, .level4, .level5 => 1,
+        .light3 => .{ .arrows = 3 + widened, .degrees = 90 },
+        .heavy => .{ .arrows = 5 + widened, .degrees = 180 },
+        .light1, .light2, .light4, .heavy2, .charge, .charged, .roll_attack => .{},
+        .sprint_attack, .riposte, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => .{},
+        .reach_level, .reach_run, .run_hop, .late_light, .late_heavy, .lunge => .{},
+        .back_cut, .side_cut, .finisher, .caught, .catch_cut => .{},
+        .level1, .level2, .level3, .level4, .level5 => .{},
     };
+}
+
+// the ground across a move's arc at `reach`, its sweep (fight/balance.zig weighs it)
+fn chord(move: combat.Move, reach: i32) i32 {
+    const half = std.math.degreesToRadians(spread(move, 0).degrees) / 2;
+    return @intFromFloat(2 * @as(f32, reach) * @sin(half));
 }
 
 fn shot(windup: u16, recover: u16, damage: u16, stamina: u16) combat.Spec {
@@ -89,7 +98,7 @@ pub const moves = .{
     .light3 = blk: {
         var out = shot(8, 16, 14, arrow_stamina);
         out.poise = 2;
-        out.sweep = fan_width;
+        out.sweep = chord(.light3, range);
         break :blk out;
     },
     // the drawn walk: the arrow nocked and held, the body walking slowly with its facing kept;
@@ -108,7 +117,7 @@ pub const moves = .{
         var out = shot(10, 18, 9, 10);
         out.poise = 2;
         out.reach = volley_range;
-        out.sweep = volley_width;
+        out.sweep = chord(.heavy, volley_range);
         out.chain = .light1;
         out.chain_heavy = .heavy2;
         out.chain_from = 16;

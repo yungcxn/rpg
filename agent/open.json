@@ -124,13 +124,32 @@
         {
           "id": "ebur-arrows",
           "title": "arrow cells per heading and kind (ivory, slowing, light), effect.zig, page",
-          "state": "review",
+          "state": "done",
           "notes": [
             "page: 1 the volley per level, 2 the piercing shot; tabs right, down, night",
             "built: art/fx.zig arrow strips, grids workfiles/art/ebur, effect.zig sized",
             "after: rework per answer (scratch ebur-arrows/assemble.py, px put, goldens)"
+          ]
+        },
+        {
+          "id": "ebur-fan",
+          "title": "fan and volley as real arcs (quarter, half circle), arrows slower, out at the bow",
+          "state": "done",
+          "notes": [
+            "built: Spread (fan 90, volley 180), speeds 3/2/6 px, fan_* kinds, spawn at the bow",
+            "level 3 fanned lights radius 5 (12 merged); test_ebur arc and bow tests; gate green"
+          ]
+        },
+        {
+          "id": "ebur-charge-look",
+          "title": "page: the held heavy's charge per level (level 3 full: a white star, more), around",
+          "state": "review",
+          "notes": [
+            "1 the star ladder (agent's pick): dot, plus, star = the perfect window, then a point",
+            "2 around: a motes, b aim line, c closing ring, d wind; tabs per level",
+            "mockups: scratch/ebur-charge gen.py over cap.txt frames; after: build the pick in view"
           ],
-          "page": "2026-12-19-ebur-arrows"
+          "page": "2026-12-19-ebur-charge"
         },
         {
           "id": "ebur-sign",

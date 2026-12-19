@@ -41,9 +41,12 @@ const shot_lights = std.EnumArray(Shots.Kind, ShotLight).init(.{
     .pellet = .{ .radius = 0, .color = 0 },
     .slug = .{ .radius = 0, .color = 0 },
     .arrow = .{ .radius = 0, .color = 0 },
-    .arrow_slow = .{ .radius = 0, .color = 0 },
     // Ebur's light arrows glow warm sand (the user 2026-12-18, page ebur)
     .light_arrow = .{ .radius = 12, .color = 0xffd890 },
+    .fan_arrow = .{ .radius = 0, .color = 0 },
+    .fan_ember_arrow = .{ .radius = 0, .color = 0 },
+    // a point each, so the fan's lights stay apart along its arc
+    .fan_light_arrow = .{ .radius = 5, .color = 0xffd890 },
     .piercing = .{ .radius = 0, .color = 0 },
     .piercing_slow = .{ .radius = 0, .color = 0 },
     .light_piercing = .{ .radius = 18, .color = 0xffd890 },

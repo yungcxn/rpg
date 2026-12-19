@@ -38,11 +38,13 @@ pub const Kind = enum(u8) {
     bullet,
     pellet,
     slug,
-    // Ebur's: an arrow, slowing (the level 2 volley), of light (level 3, every arrow slows); the
-    // piercing shot by level alike
+    // Ebur's: an arrow, of light (level 3, every arrow slows); the fan's and the volley's slower,
+    // the level 2 volley's slowing (ember); the piercing shot by level alike
     arrow,
-    arrow_slow,
     light_arrow,
+    fan_arrow,
+    fan_ember_arrow,
+    fan_light_arrow,
     piercing,
     piercing_slow,
     light_piercing,
@@ -201,19 +203,27 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .impact = .round_hit,
         .glow_z = kitty_up,
     },
-    .arrow = arrow_of(null),
-    .arrow_slow = arrow_of(slowing),
-    .light_arrow = arrow_of(slowing),
+    .arrow = arrow_of(arrow_speed, arrow_ticks, null),
+    .light_arrow = arrow_of(arrow_speed, arrow_ticks, slowing),
+    .fan_arrow = arrow_of(fan_speed, fan_ticks, null),
+    .fan_ember_arrow = arrow_of(fan_speed, fan_ticks, slowing),
+    .fan_light_arrow = arrow_of(fan_speed, fan_ticks, slowing),
     .piercing = piercing_of(null),
     .piercing_slow = piercing_of(slowing),
     .light_piercing = piercing_of(slowing),
 });
 
-// Ebur's arrows fly at the bow's height; a level reaches a tile further by skipping less of the
-// flight (system/weapon/Ebur.zig); each stacks a slow up to `slowing.max`
+// Ebur's arrows fly at the bow's height, slow enough to follow (the user 2026-12-19: "WAY
+// slower", the fan slower still); a level reaches a tile further by skipping less of the flight,
+// the ticks cover the top level's (system/weapon/Ebur.zig checks); each stacks a slow up to
+// `slowing.max`
 const arrow_up = 8;
-pub const arrow_speed = 8;
-const piercing_speed = 16;
+pub const arrow_speed = 3;
+const arrow_ticks = 54;
+const fan_speed = 2;
+const fan_ticks = 80;
+const piercing_speed = 6;
+const piercing_ticks = 38;
 const slowing: Inflict = .{
     .kind = .slow,
     .ticks = Status.rules.get(.slow).ticks,
@@ -222,10 +232,10 @@ const slowing: Inflict = .{
 
 // shortcut: the claw's rake and Kittygun's sparks stand in for the arrows' own, until ebur-arrows
 // and ebur-sounds
-fn arrow_of(status: ?Inflict) Spec {
+fn arrow_of(comptime speed: f32, comptime ticks: usize, status: ?Inflict) Spec {
     return .{
-        .speeds = &steady(arrow_speed, 20),
-        .along = arrow_speed,
+        .speeds = &steady(speed, ticks),
+        .along = 8,
         .across = 3,
         .up = arrow_up,
         .poise = 1,
@@ -241,8 +251,8 @@ fn arrow_of(status: ?Inflict) Spec {
 // one long arrow through every body on its line, a heavy blow each
 fn piercing_of(status: ?Inflict) Spec {
     return .{
-        .speeds = &steady(piercing_speed, 15),
-        .along = piercing_speed,
+        .speeds = &steady(piercing_speed, piercing_ticks),
+        .along = 16,
         .across = 4,
         .up = arrow_up,
         .pierce = std.math.maxInt(u4),
