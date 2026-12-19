@@ -3,7 +3,7 @@
 const std = @import("std");
 const bvh = @import("bvh.zig");
 const BvhView = @import("bvh/View.zig");
-const stroke = @import("bvh/stroke.zig");
+const Stroke = @import("bvh/Stroke.zig");
 const Ctx = @import("Ctx.zig");
 const PxCommand = @import("Command.zig");
 const art = @import("art");
@@ -16,7 +16,7 @@ const pose_feet = [2]f64{ art.overlay.px / 2, art.overlay.feet };
 
 fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, motion: bvh.Motion, min: f64) !void {
     const hand = bvh.find(motion, "RightHand") orelse return error.Usage;
-    const found = try stroke.strokes(gpa, motion, hand, min);
+    const found = try Stroke.find(gpa, motion, hand, min);
     try out.print("# from to peak frames fast speed(h/s) forward right up (h) turn(deg, +left)" ++
         " way, hips step dip (h)\n", .{});
     const ways = [3][2][]const u8{ .{ "in", "out" }, .{ "left", "right" }, .{ "down", "up" } };

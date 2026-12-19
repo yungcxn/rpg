@@ -132,7 +132,7 @@ test "beds: air always, swelling with the gusts; the rest by place, night and ra
         try t.expect(probe.bed_gain(heard, .air) > 0);
         lo = @min(lo, heard.levels.get(.air).drive);
         hi = @max(hi, heard.levels.get(.air).drive);
-        for ([_]ambience_bed.Bed{ .rustle, .water, .insects, .cliff, .hum, .rain }) |b|
+        for ([_]ambience_bed.Id{ .rustle, .water, .insects, .cliff, .hum, .rain }) |b|
             try t.expectEqual(@as(u8, 0), probe.bed_gain(heard, b));
     }
     try t.expect(hi > lo + 60);

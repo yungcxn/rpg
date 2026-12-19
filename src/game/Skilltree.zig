@@ -3,7 +3,7 @@
 const std = @import("std");
 const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
-const skilltree_spot = @import("skilltree/spot.zig");
+const Spot = @import("skilltree/Spot.zig");
 
 const Skilltree = @This();
 
@@ -324,7 +324,7 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
 
 test "every node has a spot inside the atlas, on its twig's end" {
     for (std.enums.values(node.Id)) |node_id| {
-        const s = skilltree_spot.spots.getPtrConst(node_id);
+        const s = Spot.all.getPtrConst(node_id);
         try std.testing.expect(s.x < base_sheet.menu.w * 8 and s.y < base_sheet.menu.h);
         try std.testing.expect(s.twig.len >= 2);
         const end = s.twig[s.twig.len - 1];
@@ -333,7 +333,7 @@ test "every node has a spot inside the atlas, on its twig's end" {
 }
 
 test {
-    _ = skilltree_spot;
+    _ = Spot;
     _ = @import("ui/SkilltreeMenu.zig");
     _ = @import("ui/skilltree_word.zig");
 }

@@ -40,7 +40,7 @@ pub fn feet_cells(
     return out;
 }
 
-pub fn object_cell(object: entity_object.Object) u32 {
+pub fn object_cell(object: entity_object.Id) u32 {
     return switch (object) {
         .pot => prop.objects.pot,
         .rock => prop.objects.rock,

@@ -23,7 +23,7 @@ const cricket_salt = 60;
 const cricket_near = 0.35;
 pub const quiet_in_rain = 0.3;
 
-pub const Bed = enum {
+pub const Id = enum {
     air,
     whistle,
     rustle,
@@ -38,7 +38,7 @@ pub const Bed = enum {
     cricket_d,
     cricket_e,
 };
-pub const Levels = std.enums.EnumArray(Bed, Mixer.Level);
+pub const Levels = std.enums.EnumArray(Id, Mixer.Level);
 
 fn cricket(
     hz: u16,
@@ -57,9 +57,9 @@ fn cricket(
         .level = level,
     } };
 }
-pub const crickets = [_]Bed{ .cricket_a, .cricket_b, .cricket_c, .cricket_d, .cricket_e };
+pub const crickets = [_]Id{ .cricket_a, .cricket_b, .cricket_c, .cricket_d, .cricket_e };
 
-pub const beds = std.enums.EnumArray(Bed, Mixer.Bed).init(.{
+pub const beds = std.enums.EnumArray(Id, Mixer.Bed).init(.{
     .air = .{ .noise = .{
         .freq = 380,
         .q = 0.6,

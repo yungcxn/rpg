@@ -42,7 +42,7 @@ const Frames = struct {
 
 fn render_shot(ctx: *Ctx, shots: Shot.Shots, name: []const u8) !Frames {
     const shot = shots.get(name) orelse return error.NoSuchShot;
-    const px = try render.render(ctx.arena, shot, .{});
+    const px = try render.pixels(ctx.arena, shot, .{});
     return .{ .px = px, .cell_w = shot.w, .row = shot.w * shot.tris.len, .count = shot.tris.len };
 }
 

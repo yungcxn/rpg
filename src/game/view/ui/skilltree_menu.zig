@@ -4,7 +4,7 @@ const std = @import("std");
 const vecmath = @import("engine:vecmath.zig");
 const ease = @import("engine:ease.zig");
 const skilltree_word = @import("../../ui/skilltree_word.zig");
-const skilltree_spot = @import("../../skilltree/spot.zig");
+const Spot = @import("../../skilltree/Spot.zig");
 const node = @import("../../skilltree/node.zig");
 const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
 const Skilltree = @import("../../Skilltree.zig");
@@ -154,7 +154,7 @@ fn bloom(out: []layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usize {
     const branch = branch_of(anim.node);
     const middle_x, const middle_y = bud_middle(at, cam);
     if (SkilltreeMenu.light_of(anim)) |progress| {
-        const lead = skilltree_spot.spots.getPtrConst(anim.node).twig;
+        const lead = Spot.all.getPtrConst(anim.node).twig;
         const head = ease.smoothstep(progress) * vecmath.path_len(lead);
         for (trail) |step| {
             const along = head - @as(f32, @floatFromInt(step)) * twig_step;

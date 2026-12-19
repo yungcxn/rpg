@@ -4,7 +4,7 @@ const Bresenham = @import("engine:Bresenham.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 
-pub fn Grid(comptime width: u32, comptime height: u32) type {
+pub fn Of(comptime width: u32, comptime height: u32) type {
     return struct {
         pub const w = width;
         pub const h = height;
@@ -115,7 +115,7 @@ pub fn tile_pos(t: i32) f32 {
 }
 
 test "a slide stops snug at a wall, keeps the free axis and tunnels through nothing" {
-    const Small = Grid(4, 4);
+    const Small = Of(4, 4);
     var solid: Small.Solid = @splat(false);
     solid[1 * 4 + 2] = true;
     const box = [4]i32{ 0, 0, 8, 8 };

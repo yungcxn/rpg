@@ -180,7 +180,7 @@ pub fn pack_blades(
         const row: usize = comptime pack.source(name);
         grips[k][facing] = try grips_of(specs[row * pack.facings.len + facing]);
     };
-    const bytes = try blob.with_stamp(arena, pack.Pack{
+    const bytes = try blob.with_stamp(arena, pack.Blob{
         .blades = table,
         .hits = hits,
         .grips = grips,

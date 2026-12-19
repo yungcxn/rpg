@@ -86,9 +86,9 @@ pub const grazer = mob_kind.table.get(.grazer);
 
 pub const light1 = class.spec(.hedgecutter, .light1);
 
-pub fn first_object(kind: entity_object.Object) u16 {
+pub fn first_object(kind: entity_object.Id) u16 {
     return @intCast(
-        std.mem.indexOfScalar(entity_object.Object, game_overworld.built.obj_kind, kind).?,
+        std.mem.indexOfScalar(entity_object.Id, game_overworld.built.obj_kind, kind).?,
     );
 }
 

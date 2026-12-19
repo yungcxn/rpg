@@ -14,7 +14,7 @@ const art = @import("art");
 const zoom = 6;
 const taste_path = "agent/taste.txt";
 
-pub const Spot = struct {
+pub const Entry = struct {
     name: []const u8,
     strip: []const u8,
     cw: usize,
@@ -31,8 +31,8 @@ pub const Spot = struct {
 /// an asset's spots: `spot <asset> <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
 /// <the user's words>`, the words going on over lines indented by two spaces; rect in cell px;
 /// every other line is for people
-pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spot {
-    var list: std.ArrayList(Spot) = .empty;
+pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Entry {
+    var list: std.ArrayList(Entry) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     var words: std.ArrayList(u8) = .empty;
     while (lines.next()) |raw| {
@@ -71,7 +71,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spo
     return list.items;
 }
 
-fn blit(out: png.Rgba, strip: png.Rgba, s: Spot, at: usize) !void {
+fn blit(out: png.Rgba, strip: png.Rgba, s: Entry, at: usize) !void {
     if (s.x + s.w > s.cw or s.y + s.h > s.ch) return error.SpotOutsideCell;
     const left = s.frame * s.cw + s.x;
     if (left + s.w > strip.w or s.y + s.h > strip.h) return error.SpotOutsideStrip;
@@ -81,7 +81,7 @@ fn blit(out: png.Rgba, strip: png.Rgba, s: Spot, at: usize) !void {
 }
 
 /// one picture: the spot before, a gap, the spot after, both at 6x
-pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s: Spot) !png.Rgba {
+pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s: Entry) !png.Rgba {
     const w = s.w * zoom * 2 + pair.gap;
     const h = s.h * zoom;
     const px = try gpa.alloc(u8, w * h * 4);

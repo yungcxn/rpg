@@ -288,7 +288,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     const run_spots = run_tool(b, "spots", host_module(b, "tool/spot.zig", .debug, &.{
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "spot_layout", .module = b.createModule(.{
-            .root_source_file = b.path("src/game/skilltree/spot.zig"),
+            .root_source_file = b.path("src/game/skilltree/Spot.zig"),
             .imports = &.{.{ .name = "blob", .module = libs.blob }},
         }) },
     }));

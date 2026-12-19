@@ -444,7 +444,7 @@ test "frame.fit matches the proven lean model of the view fit" {
 }
 
 test "Grid.slide matches the proven lean model of the stepped mover" {
-    const Small = @import("engine:tile/grid.zig").Grid(6, 6);
+    const Small = @import("engine:tile/grid.zig").Of(6, 6);
     var lines = std.mem.splitScalar(u8, slide_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

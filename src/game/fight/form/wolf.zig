@@ -3,7 +3,7 @@
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const BranchRow = @import("../BranchRow.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 
 // the werewolf's howl: mobs around it stagger (it breaks a grazer's bar); it costs wolf
@@ -26,7 +26,7 @@ pub const claws = struct {
     pub const moves = claw_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: FightSounds = .{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape };
+    pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake, .clink = .wolf_scrape };
     pub const hit_sprays = Spray.none;
 };
 

@@ -53,7 +53,7 @@ const Phrase = struct {
     rest: u16 = 0,
 };
 
-pub const Call = struct {
+pub const Spec = struct {
     phrases: []const Phrase,
     // draws 0: the phrases in order; else this many drawn at random (a stream: lark, warbler)
     draws: [2]u8 = .{ 0, 0 },
@@ -66,7 +66,7 @@ pub const Call = struct {
     // loudness at full gain, of full scale (1/255)
     level: u8,
     // answers alternate between this call and its mate (an owl pair), or repeat it
-    mate: ?*const Call = null,
+    mate: ?*const Spec = null,
 };
 
 pub const Event = struct {
@@ -151,7 +151,7 @@ pub const Voice = struct {
         return r[0] + @as(u8, @intCast(v.rng.next() % (@as(u32, r[1] - r[0]) + 1)));
     }
 
-    pub fn start(v: *Voice, specs: []const Call, e: Event) void {
+    pub fn start(v: *Voice, specs: []const Spec, e: Event) void {
         v.* = .{
             .on = true,
             .call = e.call,
@@ -166,13 +166,13 @@ pub const Voice = struct {
         v.begin(specs);
     }
 
-    fn now(v: *const Voice, specs: []const Call) *const Call {
+    fn now(v: *const Voice, specs: []const Spec) *const Spec {
         const first = &specs[v.call];
         return if (v.mate_turn) first.mate.? else first;
     }
 
     // a new singer
-    fn begin(v: *Voice, specs: []const Call) void {
+    fn begin(v: *Voice, specs: []const Spec) void {
         const call = v.now(specs);
         v.pitch = @intCast(v.off(call.pitch));
         v.tempo = @intCast(v.off(call.tempo));
@@ -180,7 +180,7 @@ pub const Voice = struct {
         v.again(call);
     }
 
-    fn again(v: *Voice, call: *const Call) void {
+    fn again(v: *Voice, call: *const Spec) void {
         v.draws = if (call.draws[1] == 0) 0 else v.within(call.draws);
         v.phrase = if (v.draws == 0) 0 else @intCast(v.rng.next() % call.phrases.len);
         v.times = v.within(call.phrases[v.phrase].times);
@@ -220,7 +220,7 @@ pub const Voice = struct {
     }
 
     // the next note or silence; false when the call and its answers are over
-    fn next(v: *Voice, specs: []const Call) bool {
+    fn next(v: *Voice, specs: []const Spec) bool {
         const call = v.now(specs);
         const phrase = &call.phrases[v.phrase];
         if (v.at < phrase.notes.len) {
@@ -251,7 +251,7 @@ pub const Voice = struct {
         return true;
     }
 
-    fn answer(v: *Voice, specs: []const Call) bool {
+    fn answer(v: *Voice, specs: []const Spec) bool {
         if (v.answers == 0) return false;
         v.answers -= 1;
         v.mate_turn = !v.mate_turn and specs[v.call].mate != null;
@@ -265,7 +265,7 @@ pub const Voice = struct {
     }
 
     // adds the voice to `dry` (left, right pairs) and its echo send to `send` (one a frame)
-    pub fn add(v: *Voice, specs: []const Call, dry: []i32, send: []i32) void {
+    pub fn add(v: *Voice, specs: []const Spec, dry: []i32, send: []i32) void {
         const frames: u32 = @intCast(send.len);
         var k: u32 = 0;
         while (k < frames) {
@@ -331,7 +331,7 @@ pub const Voice = struct {
 };
 
 // a voice played alone until it ends (or the buffers are full)
-fn solo(specs: []const Call, e: Event, dry: []i32, send: []i32) usize {
+fn solo(specs: []const Spec, e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
     v.start(specs, e);
     var at: usize = 0;
@@ -354,7 +354,7 @@ fn mono(dry: []const i32, out: []i16) void {
     for (out, 0..) |*o, i| o.* = @intCast(@divTrunc(dry[2 * i] + dry[2 * i + 1], 2));
 }
 
-const two_notes: Call = .{
+const two_notes: Spec = .{
     .phrases = &.{.{ .notes = &.{
         .{ .wave = .pulse, .hz = 1000, .ms = 120, .gap = 40, .duty = 64 },
         .{ .hz = 2000, .to = 1500, .ms = 80 },
@@ -431,11 +431,11 @@ test "a far call plays duller and wetter" {
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
     const Meter = @import("engine:dev/Meter.zig");
-    const mate: Call = .{
+    const mate: Spec = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
     };
-    const first: Call = .{
+    const first: Spec = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 1500, .ms = 100 }} }},
         .level = 200,
         .mate = &mate,
@@ -475,7 +475,7 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
     const Meter = @import("engine:dev/Meter.zig");
-    const bubble: Call = .{
+    const bubble: Spec = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,
             .to = 8400,

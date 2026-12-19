@@ -413,7 +413,7 @@ pub fn update(
         return null;
     }
     switch (self.kind[i]) {
-        inline else => |k| return act.act(
+        inline else => |k| return act.by_state(
             self,
             mob_kind.table.get(k),
             i,

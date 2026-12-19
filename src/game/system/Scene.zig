@@ -35,7 +35,7 @@ const recipe = @import("recipe");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Rng = @import("engine:Rng.zig");
 const panning = @import("engine:audio/panning.zig");
-const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipe.Id);
+const Sounds = @import("engine:audio/sounds.zig").Of(recipe.Id);
 
 const Scene = @This();
 

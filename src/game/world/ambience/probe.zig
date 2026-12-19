@@ -27,7 +27,7 @@ pub fn heard(from: u32, ticks: u32, where: Where) std.enums.EnumArray(recipe.Id,
 
 pub const Counts = [call_id.table.len]u32;
 
-pub fn index_of(animal_call: *const maker_call.Call) usize {
+pub fn index_of(animal_call: *const maker_call.Spec) usize {
     return call_id.id(animal_call);
 }
 
@@ -42,11 +42,11 @@ pub fn called(from: u32, ticks: u32, where: Where) Counts {
     return counts;
 }
 
-pub fn count(counts: Counts, of: *const maker_call.Call) u32 {
+pub fn count(counts: Counts, of: *const maker_call.Spec) u32 {
     return counts[index_of(of)];
 }
 
-pub fn total(counts: Counts, of: []const *const maker_call.Call) u32 {
+pub fn total(counts: Counts, of: []const *const maker_call.Spec) u32 {
     var sum: u32 = 0;
     for (of) |animal_call| sum += counts[index_of(animal_call)];
     return sum;
@@ -84,17 +84,17 @@ pub fn at_hour(hour: f32, near: world_ground.Near) Where {
     return .{ .tick = 0, .hour = hour, .near = near, .at = @splat(0) };
 }
 
-pub fn bed_gain(sounds: Heard, which: ambience_bed.Bed) u8 {
+pub fn bed_gain(sounds: Heard, which: ambience_bed.Id) u8 {
     return sounds.levels.get(which).gain;
 }
 
-pub const day_birds = [_]*const maker_call.Call{
+pub const day_birds = [_]*const maker_call.Spec{
     &ambience_call.lark,      &ambience_call.yellowhammer,
     &ambience_call.wren,      &ambience_call.chaffinch,
     &ambience_call.great_tit, &ambience_call.blackbird,
     &ambience_call.pigeon,    &ambience_call.reed_warbler,
     &ambience_call.coot,      &ambience_call.crow,
 };
-pub const night_calls = [_]*const maker_call.Call{
+pub const night_calls = [_]*const maker_call.Spec{
     &ambience_call.owl, &ambience_call.ke_wick, &ambience_call.fox, &ambience_call.nightjar,
 };

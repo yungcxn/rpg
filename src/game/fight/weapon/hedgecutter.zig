@@ -2,7 +2,7 @@
 
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 const fight_form_wolf = @import("../form/wolf.zig");
@@ -21,7 +21,7 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
     .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
 };
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .swing,
     .hit = .clank,
     .motions = .{

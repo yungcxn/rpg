@@ -58,7 +58,7 @@ pub fn begin() void {
     laps.begin();
 }
 
-pub fn lap(part: Part) void {
+pub fn end(part: Part) void {
     if (!build_options.dev) return;
     laps.lap(part);
 }
@@ -261,7 +261,7 @@ test "the line names every part and every counter, and the worst numbers still f
         run = .{};
     }
     begin();
-    lap(.player);
+    end(.player);
     render(.{ .acquire_ns = 1, .queue_ns = 2, .present_ns = 3, .wait_ns = 4 });
     canary();
     end_frame(.{ 0.1, 0.2, 0.3, 0.4 }, .{
@@ -274,7 +274,7 @@ test "the line names every part and every counter, and the worst numbers still f
         .stolen_voices = 0,
     }, true);
     begin();
-    lap(.player);
+    end(.player);
     end_frame(.{ 0.1, 0.2, 0.3, 0.4 }, .{
         .mixed_ns = 5,
         .worst_block_ns = 5,

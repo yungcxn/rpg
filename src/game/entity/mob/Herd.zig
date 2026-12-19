@@ -26,7 +26,7 @@ const Row = struct {
     lone: bool = false,
 };
 
-slots: @import("engine:data/Slots.zig").Slots(Row, entity_mob.max) = .{},
+slots: @import("engine:data/slots.zig").Of(Row, entity_mob.max) = .{},
 
 pub fn join(self: *Herd, i: usize, lead: usize) void {
     self.slots.add(i);

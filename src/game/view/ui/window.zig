@@ -143,7 +143,7 @@ pub fn sprites(
     view: [2]f32,
 ) usize {
     var n: usize = 0;
-    if (game.ui.bag.shape(bag_size) != null) n += bag.bag(out[n..], game, view);
+    if (game.ui.bag.shape(bag_size) != null) n += bag.draw(out[n..], game, view);
     if (game.ui.talk.shape(talk_size) != null) {
         n += talk.talk_box(out[n..], game.talk, &game.ui.talk, game.tick, view);
     }

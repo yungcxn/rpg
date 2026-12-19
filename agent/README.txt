@@ -32,7 +32,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
-  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, Bank.zig
+  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, bank.zig
   a game's encoded sounds), dump.zig (the state dump by reflection), Host.zig (what an exe
   hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
   reach: what only checks; Reload.zig the library swap).
@@ -67,7 +67,7 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   working files behind the pngs (models, recipes, grids; the pngs stay the source).
   menu.png (the skill tree art) is the second atlas: tool/menu.zig bakes it, a Size.menu
   sprite samples it; menu_spots.txt the node spots (tool/spot.zig parses it into a blob
-  src/game/skilltree/spot.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
+  src/game/skilltree/Spot.zig reads; model: agent/workfiles/blender/tree_menu.py; layout:
   src/game/art/menu/skilltree.zig, a test checks).
   tool/sfx.zig renders src/game/audio/recipe.zig and encodes it adpcm in a build step (only on
   a sound change); the mixer decodes each voice as it plays.

@@ -1,30 +1,30 @@
 //! the fast strokes of a joint in a bvh motion (a swing's wind up, peak and follow through)
 
+const Stroke = @This();
+
 const std = @import("std");
 const bvh = @import("../bvh.zig");
 
 // a fast stretch of a joint's path against the root: from the speed low before its peak
 // to the one after; its travel in the body's axes at `from` (forward, right, up) in rest
 // heights, the hips' turn in degrees (+: to the body's left)
-pub const Stroke = struct {
-    from: usize,
-    peak: usize,
-    to: usize,
-    // rest heights per second, smoothed over 0.1 s
-    speed: f64,
-    // the frames around the peak at half its speed or more (a smear's frames)
-    fast: [2]usize,
-    travel: [3]f64,
-    turn: f64,
-    // the hips: ground travel forward, the lowest point under the start (rest heights)
-    step: f64,
-    dip: f64,
-};
+from: usize,
+peak: usize,
+to: usize,
+// rest heights per second, smoothed over 0.1 s
+speed: f64,
+// the frames around the peak at half its speed or more (a smear's frames)
+fast: [2]usize,
+travel: [3]f64,
+turn: f64,
+// the hips: ground travel forward, the lowest point under the start (rest heights)
+step: f64,
+dip: f64,
 
 // the strokes of `joint` whose speed peaks over `min` rest heights per second; a peak is
 // the fastest frame within 0.15 s, the stroke between it and its neighbours ends at the
 // slowest frame between them
-pub fn strokes(gpa: std.mem.Allocator, motion: bvh.Motion, joint: usize, min: f64) ![]Stroke {
+pub fn find(gpa: std.mem.Allocator, motion: bvh.Motion, joint: usize, min: f64) ![]Stroke {
     const n = motion.frames;
     const rel = try gpa.alloc([3]f64, n);
     defer gpa.free(rel);
@@ -130,7 +130,7 @@ test "strokes: one fast arm raise between still frames, its travel forward and u
     }
     motion.values = values;
     motion.frames = frames;
-    const s = try strokes(allocator, motion, bvh.find(motion, "RightHand").?, 0.5);
+    const s = try find(allocator, motion, bvh.find(motion, "RightHand").?, 0.5);
     try std.testing.expectEqual(@as(usize, 1), s.len);
     try std.testing.expect(s[0].from <= 20 and s[0].to >= 30);
     try std.testing.expect(s[0].peak > 20 and s[0].peak < 30);

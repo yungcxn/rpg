@@ -161,8 +161,8 @@ fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writ
         });
         work.tree(gpa, open, true, out) catch |err| try out.print("{s}\n", .{@errorName(err)});
     } else |err| try out.print("{s}: {s}\n", .{ work.open_path, @errorName(err) });
-    if (store.load(debt.Debt, io, gpa, root, debt.debt_path)) |debt_file| {
-        try out.print("== {s}\n", .{debt.debt_path});
+    if (store.load(debt.Entries, io, gpa, root, debt.path)) |debt_file| {
+        try out.print("== {s}\n", .{debt.path});
         for (debt_file.entries) |entry| if (entry.cmd) |cmd| {
             const secs = entry.secs orelse 0;
             try out.print("- slow {s}: {d:.0}s ({s})\n", .{ cmd, secs, entry.at[0..10] });

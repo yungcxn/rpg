@@ -26,7 +26,7 @@ const bag_mark_dy = 18;
 const bag_mark_dx = 6;
 const bag_rule_dy = 6;
 
-pub fn bag(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
+pub fn draw(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
     const bag_window = &game.ui.bag;
     const at = plate.window(out, bag_window.*, window.bag_size, view, @floor(view[1] / 2));
     var n = at.n;

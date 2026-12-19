@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Shot = @This();
-const material = @import("material.zig");
+const Material = @import("Material.zig");
 
 w: usize,
 h: usize,
@@ -118,7 +118,7 @@ pub fn parse_all(gpa: std.mem.Allocator, text: []const u8) !Shots {
             try cur_marks.append(gpa, .{ .key = key, .x = pose[0], .y = pose[1], .ang = pose[2] });
         } else if (std.mem.eql(u8, kind, "tri")) {
             const part = try std.fmt.parseInt(u16, words.next() orelse "", 10);
-            const mat = material.material_index(
+            const mat = Material.index_of(
                 words.next() orelse "",
             ) orelse return error.NoMaterial;
             var tri: Tri = .{ .part = part, .mat = mat, .v = undefined };
@@ -172,7 +172,7 @@ test "parse picks one shot's frames and marks, the part names and weld groups" {
     const s = try parse(arena.allocator(), text, "a");
     try t.expectEqual(@as(usize, 2), s.tris.len);
     try t.expectEqual(@as(f32, 30), s.marks[0][0].ang);
-    try t.expectEqual(material.material_index("hair").?, s.tris[1][0].mat);
+    try t.expectEqual(Material.index_of("hair").?, s.tris[1][0].mat);
     try t.expectEqualStrings("cap", s.parts[1].name);
     try t.expectEqual(@as(u64, 0), s.parts[1].weld);
     try t.expect(s.parts[0].weld & s.parts[2].weld != 0);

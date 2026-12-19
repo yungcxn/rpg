@@ -2,12 +2,12 @@
 
 pub const max = 64;
 
-pub const Object = enum(u8) {
+pub const Id = enum(u8) {
     pot,
     rock,
     bush,
 
-    pub fn liftable(self: Object) bool {
+    pub fn liftable(self: Id) bool {
         return self != .bush;
     }
 };

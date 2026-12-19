@@ -109,7 +109,7 @@ pub fn finish(
     out.mob_homes = try gpa.dupe([2]i32, builder.mob_at[0..builder.n_mobs]);
     out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kinds[0..builder.n_mobs]);
     out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
-    out.obj_kind = try gpa.dupe(entity_object.Object, builder.obj_kind[0..builder.n_objs]);
+    out.obj_kind = try gpa.dupe(entity_object.Id, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         out.ledge[y * world_grid.w + x] = builder.ledge[y][x];
         out.shallow[y * world_grid.w + x] = builder.shallow[y][x];

@@ -3,7 +3,7 @@
 const std = @import("std");
 const Mixer = @import("engine:audio/Mixer.zig");
 
-pub fn Sounds(comptime Sound: type) type {
+pub fn Of(comptime Sound: type) type {
     return struct {
         const Self = @This();
         pub const Set = std.EnumSet(Sound);

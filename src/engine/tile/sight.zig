@@ -8,7 +8,7 @@ const Bresenham = @import("engine:Bresenham.zig");
 const span_half = 2 * layout.tile_px;
 
 /// the sight over grid G (engine grid.Grid): cast, clear and seek read its cover and walls
-pub fn Sight(comptime G: type) type {
+pub fn Of(comptime G: type) type {
     return struct {
         pub const Grid = G.Solid;
         pub const reach = search_reach;
@@ -189,8 +189,8 @@ const Rated = struct {
 };
 
 const testing = std.testing;
-const test_grid = @import("engine:tile/grid.zig").Grid(96, 64);
-const tested = Sight(test_grid);
+const test_grid = @import("engine:tile/grid.zig").Of(96, 64);
+const tested = Of(test_grid);
 
 fn open_grid() tested.Grid {
     return @splat(false);

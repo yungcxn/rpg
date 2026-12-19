@@ -16,8 +16,8 @@ const usage =
 const cache_dir = ".zig-cache-decls";
 const default_max_ms = 2000;
 
-pub const Decl = struct { name: []const u8, file: []const u8, sema_ns: u64 };
-pub const Report = struct { sema_ns: u64, decls: []Decl };
+pub const Cost = struct { name: []const u8, file: []const u8, sema_ns: u64 };
+pub const Report = struct { sema_ns: u64, decls: []Cost };
 
 pub fn main(init: std.process.Init) !void {
     run(init) catch |err| return shell.end(err, usage);
@@ -66,7 +66,7 @@ fn run(init: std.process.Init) !void {
         std.debug.print("no time report: {s}\n", .{r.stderr});
         return error.NoReport;
     };
-    std.mem.sort(Decl, rep.decls, {}, slower);
+    std.mem.sort(Cost, rep.decls, {}, slower);
 
     var buf: [4096]u8 = undefined;
     var w = std.Io.File.stdout().writerStreaming(io, &buf);
@@ -85,11 +85,11 @@ fn run(init: std.process.Init) !void {
     if (over > 0) return error.Failed;
 }
 
-fn slower(_: void, a: Decl, b: Decl) bool {
+fn slower(_: void, a: Cost, b: Cost) bool {
     return a.sema_ns > b.sema_ns;
 }
 
-pub fn over_limit(decls: []const Decl, max_ms: u64) usize {
+pub fn over_limit(decls: []const Cost, max_ms: u64) usize {
     var n: usize = 0;
     for (decls) |d| n += @intFromBool(d.sema_ns > max_ms * std.time.ns_per_ms);
     return n;
@@ -168,7 +168,7 @@ fn report_of(gpa: std.mem.Allocator, body: []const u8) !Report {
         file.* = body[at..end];
         at = end + 1;
     }
-    const decls = try gpa.alloc(Decl, head.decls_len);
+    const decls = try gpa.alloc(Cost, head.decls_len);
     for (decls) |*decl| {
         const end = std.mem.indexOfScalarPos(u8, body, at, 0) orelse return error.Truncated;
         if (end + 1 + @sizeOf(DeclRecord) > body.len) return error.Truncated;

@@ -1,7 +1,7 @@
 //! A Billion Volt, the thunder scroll: forked bolts, the called strike (kb/design/combat.txt magic)
 
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
@@ -33,7 +33,7 @@ const fork2: combat.Spec = .{
 pub const class: combat.Class = .{ .kind = .scroll, .bag = true };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: FightSounds = .{ .swing = .claw, .hit = .rake };
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = Spray.none;
 
 // the big fork jumps twice, the heavy's strike lands a beat after (kb/design/combat.txt magic)

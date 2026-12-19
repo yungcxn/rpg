@@ -1,4 +1,4 @@
-//! checks the readability rules: self of its own type, no 3+ branch if value, no enum else
+//! the readability rules: self of its own type, no 3+ branch if value, no enum else, stutter, init
 
 // kb/design/code.txt readability and switches (the enum elses of wide enums ratchet against
 // allow_path); the rest of the style is the reviewer's eye
@@ -71,9 +71,11 @@ fn check(
 
     const names = try container_names(gpa, &tree);
     defer gpa.free(names);
-    const hits = try self_types(out, path, &tree, names);
+    const hits = try self_types(out, path, &tree, names) + try inits(out, path, &tree, names);
     try enum_elses(arena, path, &tree, elses);
-    return hits + try if_values(gpa, out, path, &tree) + try type_names(out, path, &tree);
+    const stutters = try own_names(out, path, &tree) + try import_stutters(out, path, &tree);
+    const readability = try if_values(gpa, out, path, &tree) + try type_names(out, path, &tree);
+    return hits + stutters + readability;
 }
 
 // the name each container is bound to (const Name = struct {...}), null when unnamed; the root
@@ -134,6 +136,103 @@ fn self_types(
 fn root_name(path: []const u8) ?[]const u8 {
     const stem = std.fs.path.stem(path);
     return if (std.ascii.isUpper(stem[0])) stem else null;
+}
+
+// kb/design/code.txt files and names: init builds an instance of its own type, deinit ends
+// one; a variant init_<what> sits beside an init or another variant, never alone
+fn inits(
+    out: *std.Io.Writer,
+    path: []const u8,
+    tree: *const Ast,
+    names: []const ?[]const u8,
+) !usize {
+    var hits: usize = 0;
+    for (0..tree.nodes.len) |index| {
+        const container: Ast.Node.Index = @fromBackingInt(@intCast(index));
+        var buffer: [2]Ast.Node.Index = undefined;
+        const members = members: {
+            if (container == .root) break :members tree.rootDecls();
+            const declaration = tree.fullContainerDecl(&buffer, container) orelse continue;
+            break :members declaration.ast.members;
+        };
+
+        const own_name = if (container == .root) root_name(path) else names[index];
+        var has_init = false;
+        var variants: usize = 0;
+        var variant_token: Ast.TokenIndex = 0;
+        for (members) |member| {
+            var proto_buffer: [1]Ast.Node.Index = undefined;
+            const proto = tree.fullFnProto(&proto_buffer, member) orelse continue;
+            const name_token = proto.name_token orelse continue;
+            const name = tree.tokenSlice(name_token);
+            const is_init = std.mem.eql(u8, name, "init");
+            const is_variant = std.mem.startsWith(u8, name, "init_");
+            const is_deinit = std.mem.eql(u8, name, "deinit");
+            if (is_init) has_init = true;
+            if (is_variant) {
+                variants += 1;
+                variant_token = name_token;
+            }
+
+            const location = tree.tokenLocation(0, name_token);
+            if (is_init or is_variant) {
+                if (builds_own(tree, members, own_name, proto)) continue;
+                try out.print("{s}:{d}: {s} builds no {s}: init is the constructor only\n", .{
+                    path,
+                    location.line + 1,
+                    name,
+                    own_name orelse "instance of its container",
+                });
+                hits += 1;
+            } else if (is_deinit) {
+                var parameters = proto.iterate(tree);
+                const first = parameters.next();
+                const type_node = if (first) |parameter| parameter.type_expr else null;
+                if (type_node) |node| {
+                    if (is_own_type(tree, members, own_name, base_type(tree, node))) continue;
+                }
+                try out.print("{s}:{d}: deinit ends no instance of its container: rename it\n", .{
+                    path,
+                    location.line + 1,
+                });
+                hits += 1;
+            }
+        }
+        if (variants == 1 and !has_init) {
+            const location = tree.tokenLocation(0, variant_token);
+            try out.print("{s}:{d}: {s} alone: name it init\n", .{
+                path,
+                location.line + 1,
+                tree.tokenSlice(variant_token),
+            });
+            hits += 1;
+        }
+    }
+    return hits;
+}
+
+// returns its container's type, or fills one in place through its first parameter
+fn builds_own(
+    tree: *const Ast,
+    members: []const Ast.Node.Index,
+    own_name: ?[]const u8,
+    proto: Ast.full.FnProto,
+) bool {
+    if (proto.ast.return_type.unwrap()) |returned| {
+        const value = base_type(tree, unwrapped(tree, returned));
+        if (is_own_type(tree, members, own_name, value)) return true;
+    }
+    var parameters = proto.iterate(tree);
+    const first = parameters.next() orelse return false;
+    const type_node = first.type_expr orelse return false;
+    return tree.fullPtrType(type_node) != null and
+        is_own_type(tree, members, own_name, base_type(tree, type_node));
+}
+
+// the payload of an error union return (E!T)
+fn unwrapped(tree: *const Ast, node: Ast.Node.Index) Ast.Node.Index {
+    if (tree.nodeTag(node) != .error_union) return node;
+    return tree.nodeData(node).node_and_node[1];
 }
 
 // the type under pointers and optionals
@@ -254,6 +353,96 @@ fn is_value(name: []const u8) bool {
         if (std.mem.eql(u8, name, value)) return true;
     }
     return false;
+}
+
+// kb/design/code.txt files and names: no pub decl is named as its file (x.X, x.x); a file's own
+// type function is Of
+fn own_names(out: *std.Io.Writer, path: []const u8, tree: *const Ast) !usize {
+    const stem = std.fs.path.stem(path);
+    var hits: usize = 0;
+    for (tree.rootDecls()) |member| {
+        const name_token = pub_name(tree, member) orelse continue;
+        const name = tree.tokenSlice(name_token);
+        if (!same_name(name, stem) or entry_point(name)) continue;
+        const location = tree.tokenLocation(0, name_token);
+        const fix = if (returns_type(tree, member)) "name it Of" else "name it for what it is";
+        try out.print("{s}:{d}: {s} stutters its file: {s}\n", .{
+            path,
+            location.line + 1,
+            name,
+            fix,
+        });
+        hits += 1;
+    }
+    return hits;
+}
+
+// an import bound to a name and read as Name.Name
+fn import_stutters(out: *std.Io.Writer, path: []const u8, tree: *const Ast) !usize {
+    var hits: usize = 0;
+    for (0..tree.nodes.len) |index| {
+        const node: Ast.Node.Index = @fromBackingInt(@intCast(index));
+        if (tree.nodeTag(node) != .field_access) continue;
+        const object, const field_token = tree.nodeData(node).node_and_token;
+        if (tree.nodeTag(object) != .identifier) continue;
+        const object_name = tree.tokenSlice(tree.nodeMainToken(object));
+        if (!same_name(object_name, tree.tokenSlice(field_token))) continue;
+        if (!bound_import(tree, object_name)) continue;
+        const location = tree.tokenLocation(0, field_token);
+        try out.print("{s}:{d}: {s}.{s} stutters: name the decl for what it is\n", .{
+            path,
+            location.line + 1,
+            object_name,
+            tree.tokenSlice(field_token),
+        });
+        hits += 1;
+    }
+    return hits;
+}
+
+fn pub_name(tree: *const Ast, member: Ast.Node.Index) ?Ast.TokenIndex {
+    if (tree.fullVarDecl(member)) |decl| {
+        return if (decl.visib_token == null) null else decl.ast.mut_token + 1;
+    }
+    var buffer: [1]Ast.Node.Index = undefined;
+    const proto = tree.fullFnProto(&buffer, member) orelse return null;
+    return if (proto.visib_token == null) null else proto.name_token;
+}
+
+fn returns_type(tree: *const Ast, member: Ast.Node.Index) bool {
+    var buffer: [1]Ast.Node.Index = undefined;
+    const proto = tree.fullFnProto(&buffer, member) orelse return false;
+    const return_type = proto.ast.return_type.unwrap() orelse return false;
+    return std.mem.eql(u8, tree.tokenSlice(tree.nodeMainToken(return_type)), "type");
+}
+
+fn bound_import(tree: *const Ast, name: []const u8) bool {
+    for (tree.rootDecls()) |member| {
+        const decl = tree.fullVarDecl(member) orelse continue;
+        if (!std.mem.eql(u8, tree.tokenSlice(decl.ast.mut_token + 1), name)) continue;
+        const value = decl.ast.init_node.unwrap() orelse return false;
+        return std.mem.eql(u8, tree.tokenSlice(tree.nodeMainToken(value)), "@import");
+    }
+    return false;
+}
+
+// zig's own entry points keep the names it looks for
+fn entry_point(name: []const u8) bool {
+    return std.mem.eql(u8, name, "main") or std.mem.eql(u8, name, "build");
+}
+
+// case blind and without underscores: MobRoll, mob_roll and mobroll are one name
+fn same_name(a: []const u8, b: []const u8) bool {
+    var i: usize = 0;
+    var j: usize = 0;
+    while (true) {
+        while (i < a.len and a[i] == '_') i += 1;
+        while (j < b.len and b[j] == '_') j += 1;
+        if (i == a.len or j == b.len) return i == a.len and j == b.len;
+        if (std.ascii.toLower(a[i]) != std.ascii.toLower(b[j])) return false;
+        i += 1;
+        j += 1;
+    }
 }
 
 // a statement's if and loop bodies are statements too
@@ -405,4 +594,89 @@ test "an else beside an enum literal prong is ratcheted; compile errors, ints, d
     try std.testing.expectEqualStrings("else x/f.zig", elses.items[0].key);
     try std.testing.expect(std.mem.startsWith(u8, elses.items[0].text, "x/f.zig:2: else"));
     try std.testing.expect(std.mem.startsWith(u8, elses.items[1].text, "x/f.zig:3: else"));
+}
+
+test "a pub decl named as its file stutters, a type function too; main and a private one do not" {
+    const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    const arena = state.allocator();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
+    var buffer: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buffer);
+    const stutters =
+        \\pub const MobRoll = struct {};
+        \\pub fn mob_roll() void {}
+        \\const mobroll = 1;
+        \\pub fn main() void {}
+    ;
+    try std.testing.expectEqual(2, try check(gpa, arena, &out, "x/mob_roll.zig", stutters, &elses));
+    try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "mob_roll.zig:1: MobRoll") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "mob_roll.zig:2: mob_roll") != null);
+
+    const generic = "pub fn Pool(comptime T: type) type {\n    return struct { t: T };\n}\n";
+    try std.testing.expectEqual(1, try check(gpa, arena, &out, "a/Pool.zig", generic, &elses));
+    const named_of = "Pool stutters its file: name it Of";
+    try std.testing.expect(std.mem.indexOf(u8, out.buffered(), named_of) != null);
+    const of = "pub fn Of(comptime T: type) type {\n    return struct { t: T };\n}\n";
+    try std.testing.expectEqual(0, try check(gpa, arena, &out, "a/pool.zig", of, &elses));
+}
+
+test "a bound import read as Name.Name stutters, a local's field does not" {
+    const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    const arena = state.allocator();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
+    var buffer: [512]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buffer);
+    const source =
+        \\const Bank = @import("Bank.zig");
+        \\const a = Bank.Bank(u8);
+        \\fn f(hit: Hit) u8 {
+        \\    return hit.hit;
+        \\}
+    ;
+    try std.testing.expectEqual(1, try check(gpa, arena, &out, "x/use.zig", source, &elses));
+    try std.testing.expect(std.mem.indexOf(u8, out.buffered(), "use.zig:2: Bank.Bank") != null);
+}
+
+test "init and deinit build and end their own type; one init_<what> alone is refused" {
+    const gpa = std.testing.allocator;
+    var state: std.heap.ArenaAllocator = .init(gpa);
+    defer state.deinit();
+    const arena = state.allocator();
+    var elses: std.ArrayList(Ratchet.Hit) = .empty;
+    var buffer: [1024]u8 = undefined;
+    var out: std.Io.Writer = .fixed(&buffer);
+    const good =
+        \\x: u8,
+        \\pub fn init() Pool { return .{ .x = 0 }; }
+        \\pub fn init_full() !Pool { return .{ .x = 9 }; }
+        \\pub fn fill(self: *Pool) void { self.x = 1; }
+        \\pub fn deinit(self: *Pool) void { self.x = 0; }
+        \\const Inner = struct {
+        \\    pub fn init_a() Inner { return .{}; }
+        \\    pub fn init_b() ?Inner { return null; }
+        \\};
+    ;
+    try std.testing.expectEqual(0, try check(gpa, arena, &out, "a/Pool.zig", good, &elses));
+    const in_place = "x: u8,\npub fn init(self: *Pool) void { self.x = 0; }\n";
+    try std.testing.expectEqual(0, try check(gpa, arena, &out, "a/Pool.zig", in_place, &elses));
+
+    const bad =
+        \\x: u8,
+        \\fn init_surface() u32 { return 0; }
+        \\pub fn deinit() void {}
+        \\const Inner = struct {
+        \\    pub fn init_only() Inner { return .{}; }
+        \\};
+    ;
+    try std.testing.expectEqual(4, try check(gpa, arena, &out, "a/Pool.zig", bad, &elses));
+    for ([_][]const u8{
+        "Pool.zig:2: init_surface builds no Pool",
+        "Pool.zig:2: init_surface alone",
+        "Pool.zig:3: deinit ends no instance",
+        "Pool.zig:5: init_only alone",
+    }) |hit| try std.testing.expect(std.mem.indexOf(u8, out.buffered(), hit) != null);
 }

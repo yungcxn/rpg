@@ -45,7 +45,7 @@ pub fn can_talk(player: *const Player) bool {
 
 // one path for every speaker: the words for the player's form, a gift handed over once
 pub fn talk_to(scene: Scene, talk: *?Talk, who: Onlooker.Person) void {
-    const response = reaction.reaction(who, scene.player.form);
+    const response = reaction.of(who, scene.player.form);
     talk.* = .{ .said = .{ .reply = .{ .who = who, .form = scene.player.form } } };
     const gift = response.gift orelse return;
     if (scene.progress.gifts.contains(who) or !scene.inventory.add(gift, 1)) return;

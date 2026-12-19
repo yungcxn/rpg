@@ -1,7 +1,19 @@
-//! the material table of the rasterizer: ink, snow and the shaded ramps
+//! a material of the rasterizer and their table: ink, snow and the shaded ramps
+const Material = @This();
 
 const std = @import("std");
 const palette = @import("palette");
+
+name: []const u8,
+ramp: []const u8,
+base: f32 = 0.55,
+detail: bool = false,
+recolors: ?[]const u8 = null,
+seam: bool = false,
+bare: bool = false,
+free: bool = false,
+clumps: bool = false,
+wood: bool = false,
 
 pub const ink = @backingInt(palette.Color.ink);
 pub const snow = @backingInt(palette.Color.snow);
@@ -49,19 +61,6 @@ pub fn is_inked(first: u8, second: u8) bool {
     }
     return false;
 }
-
-pub const Material = struct {
-    name: []const u8,
-    ramp: []const u8,
-    base: f32 = 0.55,
-    detail: bool = false,
-    recolors: ?[]const u8 = null,
-    seam: bool = false,
-    bare: bool = false,
-    free: bool = false,
-    clumps: bool = false,
-    wood: bool = false,
-};
 
 pub const table = [_]Material{
     .{ .name = "skin", .ramp = tones(&.{ .wine, .rust, .orange, .orange }), .base = 0.5 },
@@ -476,14 +475,14 @@ const by_name = blk: {
     break :blk std.StaticStringMap(u8).initComptime(entries);
 };
 
-pub fn material_index(name: []const u8) ?u8 {
+pub fn index_of(name: []const u8) ?u8 {
     return by_name.get(name);
 }
 
 pub const renders_as = blk: {
     @setEvalBranchQuota(100_000);
     var r: [table.len]u8 = undefined;
-    for (table, &r, 0..) |m, *as, i| as.* = if (m.recolors) |n| material_index(n).? else i;
+    for (table, &r, 0..) |m, *as, i| as.* = if (m.recolors) |n| index_of(n).? else i;
     break :blk r;
 };
 
@@ -495,17 +494,17 @@ test "the vampire's materials: dark ramps on the palette, their inked pairs" {
         "vampire_collar_red",
     };
     for (names) |n| {
-        const m = table[material_index(n).?];
+        const m = table[index_of(n).?];
         try t.expect(!m.detail);
         for (m.ramp) |c| try t.expect(c >= 1 and c <= snow);
         if (!std.mem.eql(u8, n, "vampire_skin")) try t.expectEqual(@as(u8, ink), m.ramp[0]);
     }
-    const hair = material_index("vampire_hair").?;
-    try t.expect(is_inked(hair, material_index("vampire_coat").?));
-    try t.expect(!is_inked(hair, material_index("vampire_ink").?));
-    try t.expect(is_inked(material_index("vampire_hair_dim").?, material_index("vampire_coat").?));
-    const red = material_index("vampire_collar_red").?;
-    try t.expect(is_inked(material_index("vampire_skin").?, red));
+    const hair = index_of("vampire_hair").?;
+    try t.expect(is_inked(hair, index_of("vampire_coat").?));
+    try t.expect(!is_inked(hair, index_of("vampire_ink").?));
+    try t.expect(is_inked(index_of("vampire_hair_dim").?, index_of("vampire_coat").?));
+    const red = index_of("vampire_collar_red").?;
+    try t.expect(is_inked(index_of("vampire_skin").?, red));
 }
 
 test "the vampire's cold and dusk looks keep the base look's inked pairs" {
@@ -514,8 +513,8 @@ test "the vampire's cold and dusk looks keep the base look's inked pairs" {
         const hair = try std.fmt.bufPrint(&buf[0], "vampire_{s}_hair", .{look});
         const coat = try std.fmt.bufPrint(&buf[1], "vampire_{s}_coat", .{look});
         const plain = try std.fmt.bufPrint(&buf[2], "vampire_{s}_ink", .{look});
-        try std.testing.expect(is_inked(material_index(hair).?, material_index(coat).?));
-        try std.testing.expect(!is_inked(material_index(hair).?, material_index(plain).?));
+        try std.testing.expect(is_inked(index_of(hair).?, index_of(coat).?));
+        try std.testing.expect(!is_inked(index_of(hair).?, index_of(plain).?));
     }
 }
 

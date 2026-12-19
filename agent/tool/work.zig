@@ -321,8 +321,8 @@ const short_ready = 8;
 fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     const open = try sorted(gpa, try store.load(Open, io, gpa, root, open_path));
     try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
-    const slow = try store.load(debt.Debt, io, gpa, root, debt.debt_path);
-    try root.writeFile(io, .{ .sub_path = debt.debt_path, .data = try store.render(gpa, slow) });
+    const slow = try store.load(debt.Entries, io, gpa, root, debt.path);
+    try root.writeFile(io, .{ .sub_path = debt.path, .data = try store.render(gpa, slow) });
     const budgets = try store.load(debt.Budgets, io, gpa, root, debt.budgets_path);
     try root.writeFile(io, .{
         .sub_path = debt.budgets_path,

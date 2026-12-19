@@ -1,7 +1,7 @@
 //! Well Chain, the chain: momentum lashes, the whirl, the cast
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Well Chain moves
@@ -16,7 +16,7 @@ pub const cast_speed = 6;
 pub const class: combat.Class = .{ .momentum = true, .bag = true };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .wellchain_lash,
     .hit = .wellchain_hit,
     .clink = .wellchain_clink,

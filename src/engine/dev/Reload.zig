@@ -36,7 +36,7 @@ pub const Error = error{ NoLibrary, NoEntry, EngineChanged };
 /// loads `path` from a hard link (an install writes a new file, so the link keeps this one), or
 /// from a copy when the file is the one `running` loaded (glibc would hand back its handle);
 /// `serial` names the link apart from earlier ones
-pub fn open(io: std.Io, path: []const u8, serial: u32, running: ?*const Reload) Error!Reload {
+pub fn init(io: std.Io, path: []const u8, serial: u32, running: ?*const Reload) Error!Reload {
     const cwd = std.Io.Dir.cwd();
     const stat = cwd.statFile(io, path, .{}) catch return error.NoLibrary;
     var name_buf: [128]u8 = undefined;
@@ -78,7 +78,7 @@ pub fn refuse(self: *Reload) void {
     self.seen_at = null;
 }
 
-pub fn close(self: *Reload) void {
+pub fn deinit(self: *Reload) void {
     self.lib.close();
 }
 

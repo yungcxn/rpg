@@ -5,7 +5,7 @@ const Canvas = @import("../Canvas.zig");
 const form_fx = @import("../fx.zig");
 const cannon = @import("../cannon.zig");
 
-pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void {
+pub fn frame(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void {
     const kf = form_fx.float(k);
     switch (level) {
         1 => switch (k) {
@@ -235,9 +235,9 @@ fn embers(canvas: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
         if (ey > form_fx.ground) continue;
-        const frame: usize = @intFromFloat(kf);
+        const frame_number: usize = @intFromFloat(kf);
         const color: @import("palette").Color = color: {
-            if ((e + frame) % 3 == 0) break :color .snow;
+            if ((e + frame_number) % 3 == 0) break :color .snow;
             if (e % 2 == 0) break :color .sand;
             break :color .orange;
         };

@@ -5,7 +5,7 @@ const art_ground = @import("../art/ground.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
-pub const Stress = struct {
+pub const Load = struct {
     sprites: u32 = 0,
     lights: u32 = 0,
 };

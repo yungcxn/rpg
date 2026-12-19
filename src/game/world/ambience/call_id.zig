@@ -6,19 +6,19 @@ const ambience_call = @import("call.zig");
 const names = blk: {
     var out: []const [:0]const u8 = &.{};
     for (@typeInfo(ambience_call).@"struct".decl_names) |n| {
-        if (@TypeOf(@field(ambience_call, n)) == maker_call.Call) out =
+        if (@TypeOf(@field(ambience_call, n)) == maker_call.Spec) out =
             out ++ [_][:0]const u8{n};
     }
     break :blk out;
 };
 
 pub const table = blk: {
-    var out: [names.len]maker_call.Call = undefined;
+    var out: [names.len]maker_call.Spec = undefined;
     for (names, &out) |field, *animal_call| animal_call.* = @field(ambience_call, field);
     break :blk out;
 };
 
-pub fn id(animal_call: *const maker_call.Call) u16 {
+pub fn id(animal_call: *const maker_call.Spec) u16 {
     inline for (names, 0..) |field, i| if (&@field(ambience_call, field) == animal_call) return i;
     unreachable;
 }

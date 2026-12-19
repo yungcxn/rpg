@@ -29,7 +29,7 @@ pub fn chorus(day_hour: f32) f32 {
 const Habitat = enum { field, forest, pond, any };
 
 const Caller = struct {
-    call: *const maker_call.Call,
+    call: *const maker_call.Spec,
     habitat: Habitat,
     per_minute: f32,
     far: [2]u8,

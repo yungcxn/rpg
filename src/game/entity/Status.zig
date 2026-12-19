@@ -181,7 +181,7 @@ pub fn drain(self: *Status, holder: Carrier, at: @Vector(2, i32)) u16 {
 /// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
 /// kept for the next (an unburnt carrier keeps none)
 pub fn burn(self: *Status, holder: Carrier) u16 {
-    return self.burns.burn(@backingInt(holder), self.stacks(holder, .burn));
+    return self.burns.tick(@backingInt(holder), self.stacks(holder, .burn));
 }
 
 /// the share of a hp burning off a carrier now, 0 to below 1 (the hp bar's smooth end)

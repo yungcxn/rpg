@@ -31,7 +31,7 @@ pub const Arc = struct {
     }
 };
 
-arcs: @import("engine:data/Pool.zig").Pool(Arc, max) = .{},
+arcs: @import("engine:data/pool.zig").Of(Arc, max) = .{},
 
 /// every charged mob whose zap comes due strikes the nearest other living mob in its reach
 pub fn step(self: *Zaps, scene: Scene) void {

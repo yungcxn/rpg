@@ -59,24 +59,24 @@ const Instructions = struct {
     events: [hybrid_types.len]Event = undefined,
     len: usize = 0,
 
-    pub fn open() ?Instructions {
+    pub fn init() ?Instructions {
         if (builtin.cpu.arch != .x86_64 or builtin.os.tag != .linux) return null;
         var counter: Instructions = .{};
         inline for (hybrid_types) |name| if (pmu_type(name)) |pmu| {
-            counter.events[counter.len] = Event.open(pmu) orelse {
-                counter.close();
+            counter.events[counter.len] = Event.init(pmu) orelse {
+                counter.deinit();
                 return null;
             };
             counter.len += 1;
         };
         if (counter.len > 0) return counter;
-        counter.events[0] = Event.open(0) orelse return null;
+        counter.events[0] = Event.init(0) orelse return null;
         counter.len = 1;
         return counter;
     }
 
-    pub fn close(self: Instructions) void {
-        for (self.events[0..self.len]) |event| event.close();
+    pub fn deinit(self: Instructions) void {
+        for (self.events[0..self.len]) |event| event.deinit();
     }
 
     pub fn read(self: Instructions) u64 {
@@ -93,7 +93,7 @@ const Event = struct {
     page: *const volatile linux.perf_event_mmap_page,
 
     // pmu 0: the one counter set of a cpu that is not hybrid
-    fn open(pmu: u64) ?Event {
+    fn init(pmu: u64) ?Event {
         var attr: linux.perf_event_attr = .{
             .type = .HARDWARE,
             .config = pmu << 32 | @backingInt(linux.PERF.COUNT.HW.INSTRUCTIONS),
@@ -110,13 +110,13 @@ const Event = struct {
         }
         const event: Event = .{ .fd = fd, .page = @ptrFromInt(mapped) };
         if (!event.page.capabilities.user_rdpmc) {
-            event.close();
+            event.deinit();
             return null;
         }
         return event;
     }
 
-    fn close(self: Event) void {
+    fn deinit(self: Event) void {
         _ = linux.munmap(@ptrCast(@volatileCast(self.page)), std.heap.pageSize());
         _ = linux.close(self.fd);
     }
@@ -316,7 +316,7 @@ pub fn Laps(comptime Part: type, comptime max_frames: usize) type {
         // the record is written now: a run's first frames would fault its pages in; the counter
         // counts the calling thread
         pub fn start_recording(self: *Self) void {
-            const counter = self.instructions orelse Instructions.open();
+            const counter = self.instructions orelse Instructions.init();
             self.* = .{
                 .on = true,
                 .recording = true,
@@ -329,7 +329,7 @@ pub fn Laps(comptime Part: type, comptime max_frames: usize) type {
 
         pub fn end_recording(self: *Self) void {
             self.recording = false;
-            if (self.instructions) |counter| counter.close();
+            if (self.instructions) |counter| counter.deinit();
             self.instructions = null;
         }
     };
@@ -401,8 +401,8 @@ test "the thread's usage grows with its own work" {
 }
 
 test "instructions count the thread's own work: twice the loop, twice the count" {
-    const counter = Instructions.open() orelse return error.SkipZigTest;
-    defer counter.close();
+    const counter = Instructions.init() orelse return error.SkipZigTest;
+    defer counter.deinit();
     const short = counted_loop(counter, 100_000);
     const long = counted_loop(counter, 200_000);
     try std.testing.expect(short >= 100_000);

@@ -11,11 +11,11 @@ const usage =
     \\
 ;
 
-pub const debt_path = "agent/debt.json";
+pub const path = "agent/debt.json";
 pub const budgets_path = "agent/budgets.json";
 
 /// a slow run (cmd, secs, budget) or a shortcut (what, note)
-pub const DebtEntry = struct {
+pub const Entry = struct {
     at: []const u8,
     secs: ?f64 = null,
     budget: ?f64 = null,
@@ -23,7 +23,7 @@ pub const DebtEntry = struct {
     what: ?[]const u8 = null,
     note: []const u8 = "",
 };
-pub const Debt = struct { entries: []const DebtEntry = &.{} };
+pub const Entries = struct { entries: []const Entry = &.{} };
 
 pub const BudgetLine = struct { prefix: []const u8, secs: u32 };
 pub const Budgets = struct { budgets: []const BudgetLine = &.{} };
@@ -159,9 +159,9 @@ pub fn note(
     secs: f64,
     budget: f64,
 ) !void {
-    const debt = store.load(Debt, io, gpa, root, debt_path) catch Debt{};
+    const debt = store.load(Entries, io, gpa, root, path) catch Entries{};
     const at = try store.now(io, gpa);
-    var entries: std.ArrayList(DebtEntry) = .empty;
+    var entries: std.ArrayList(Entry) = .empty;
     try entries.appendSlice(gpa, debt.entries);
     for (entries.items) |*entry| {
         const cmd = entry.cmd orelse continue;
@@ -171,8 +171,8 @@ pub fn note(
         entry.budget = budget;
         break;
     } else try entries.append(gpa, .{ .at = at, .secs = secs, .budget = budget, .cmd = key });
-    const text = try store.render(gpa, Debt{ .entries = entries.items });
-    try root.writeFile(io, .{ .sub_path = debt_path, .data = text });
+    const text = try store.render(gpa, Entries{ .entries = entries.items });
+    try root.writeFile(io, .{ .sub_path = path, .data = text });
 }
 
 test "budget: first matching prefix, star keys on three words, cd stripped" {
@@ -234,20 +234,20 @@ test "a slow command updates its debt entry in place" {
         .{ .prefix = "zig build", .secs = 5 },
     } });
     try tmp.dir.writeFile(io, .{ .sub_path = budgets_path, .data = budgets });
-    const other = try store.render(gpa, Debt{ .entries = &.{
+    const other = try store.render(gpa, Entries{ .entries = &.{
         .{ .at = "2026-12-01 10:00", .what = "other" },
     } });
-    try tmp.dir.writeFile(io, .{ .sub_path = debt_path, .data = other });
+    try tmp.dir.writeFile(io, .{ .sub_path = path, .data = other });
     try check(io, gpa, tmp.dir, "zig build", 4);
     try check(io, gpa, tmp.dir, "cd /x && zig build", 9);
     try check(io, gpa, tmp.dir, "zig build", 7.2);
-    const debt = try store.load(Debt, io, gpa, tmp.dir, debt_path);
+    const debt = try store.load(Entries, io, gpa, tmp.dir, path);
     try std.testing.expectEqual(2, debt.entries.len);
     try std.testing.expectEqualStrings("other", debt.entries[0].what.?);
     try std.testing.expectEqualStrings("zig build", debt.entries[1].cmd.?);
     try std.testing.expectEqual(7.2, debt.entries[1].secs.?);
     try std.testing.expectEqual(5, debt.entries[1].budget.?);
-    const text = try tmp.dir.readFileAlloc(io, debt_path, gpa, .unlimited);
+    const text = try tmp.dir.readFileAlloc(io, path, gpa, .unlimited);
     try std.testing.expect(std.mem.indexOf(u8, text, "\"secs\": 7.2,") != null);
 }
 

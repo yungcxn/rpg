@@ -48,7 +48,7 @@ mob_at: [max_mobs][2]i32 = undefined,
 mob_kinds: [max_mobs]entity_mob.Kind = undefined,
 n_mobs: usize = 0,
 obj_pos: [max_objects][2]i32 = undefined,
-obj_kind: [max_objects]entity_object.Object = undefined,
+obj_kind: [max_objects]entity_object.Id = undefined,
 n_objs: usize = 0,
 ledge: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
 shallow: [world_grid.h][world_grid.w]bool = @splat(@splat(false)),
@@ -308,7 +308,7 @@ pub fn dummy(self: *Builder, x: i32, y: i32) void {
     self.dummy_at = .{ x, y };
 }
 
-pub fn object(self: *Builder, x: i32, y: i32, kind: entity_object.Object) void {
+pub fn object(self: *Builder, x: i32, y: i32, kind: entity_object.Id) void {
     if (self.n_objs == max_objects) fail("too many entities_objects", .{});
     self.require_free(x, y);
     self.obj_pos[self.n_objs] = tile_grid.corner_of(.{ x, y });

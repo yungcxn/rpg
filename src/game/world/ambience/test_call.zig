@@ -55,7 +55,7 @@ test "species by place: lark over the field, wren in the forest, reed bird at th
         probe.count(field, &ambience_call.wren) + probe.count(field, &ambience_call.coot),
     );
     const woods = probe.called(0, ten, probe.at_hour(9, probe.near_to(.forest, 0)));
-    const forest_birds = [_]*const maker_call.Call{
+    const forest_birds = [_]*const maker_call.Spec{
         &ambience_call.wren,      &ambience_call.chaffinch, &ambience_call.great_tit,
         &ambience_call.blackbird, &ambience_call.pigeon,
     };
@@ -230,7 +230,7 @@ test "cicada calls never overlap each other" {
 }
 
 test "a cicada call ends before the next one of its chorus starts" {
-    for ([_]*const maker_call.Call{
+    for ([_]*const maker_call.Spec{
         &ambience_call.cicada,
         &ambience_call.cicada_abura,
         &ambience_call.higurashi,
@@ -336,7 +336,7 @@ test "a bang near: the day's birds keep quiet, the other sounds go on" {
 
 const ten_minutes = 10 * 60 * layout.ticks_per_second;
 
-fn live(s: ambience.RelicSound) *const maker_call.Call {
+fn live(s: ambience.RelicSound) *const maker_call.Spec {
     return switch (s) {
         .ping => &ambience_call.relic_ping,
         .creak => &ambience_call.relic_creak,

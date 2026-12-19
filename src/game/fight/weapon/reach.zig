@@ -2,7 +2,7 @@
 
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
@@ -36,7 +36,7 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 // the hits by move and level: system/weapon/Reach.zig hit_sound
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .reach_jab,
     .hit = .reach_stab,
     .clink = .reach_clink,

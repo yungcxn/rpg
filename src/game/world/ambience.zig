@@ -115,7 +115,7 @@ pub fn cable_spark(tick: u32) bool {
     return Rng.chance(tick, @backingInt(Salt.spark), spark_every);
 }
 
-pub fn cicada(tick: u32, day_hour: f32) ?*const maker_call.Call {
+pub fn cicada(tick: u32, day_hour: f32) ?*const maker_call.Spec {
     const dawn = day_hour >= hour.dawn_from and day_hour < hour.dawn_to;
     const dusk = day_hour >= hour.dusk_from and day_hour < hour.dusk_to;
     const warm = day_hour >= hour.warm_from and day_hour < hour.dusk_from;

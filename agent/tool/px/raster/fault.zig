@@ -4,7 +4,7 @@ const std = @import("std");
 const art = @import("art");
 const botany = @import("botany.zig");
 const Shot = @import("Shot.zig");
-const material = @import("material.zig");
+const Material = @import("Material.zig");
 
 pub const contact_depth = 2.5;
 pub const min_seam = 3;
@@ -112,7 +112,7 @@ pub fn islands(
     const free = try gpa.alloc(bool, part_count);
     defer gpa.free(free);
     for (parent, 0..) |*p, i| p.* = @intCast(i);
-    for (tris) |tri| free[tri.part] = material.table[tri.mat].free;
+    for (tris) |tri| free[tri.part] = Material.table[tri.mat].free;
 
     const w = seen.w;
     const frags = try fragments(gpa, tris, pad, w, h);
@@ -215,7 +215,7 @@ pub fn plants(
     var wood_tris: std.ArrayList(Shot.Tri) = .empty;
     defer wood_tris.deinit(gpa);
     for (tris) |tri| {
-        const surface = material.table[tri.mat];
+        const surface = Material.table[tri.mat];
         class_of[tri.part] = class: {
             if (surface.wood) break :class .wood;
             if (surface.clumps) break :class .leaf;

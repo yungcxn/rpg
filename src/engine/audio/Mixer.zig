@@ -52,7 +52,7 @@ const BedState = union(enum) {
 /// what a game hands its mixer once: sounds and calls a voice names by id, the beds by slot
 pub const Tables = struct {
     clips: []const adpcm.Clip = &.{},
-    calls: []const maker_call.Call = &.{},
+    calls: []const maker_call.Spec = &.{},
     beds: []const Bed = &.{},
     // the master bus level ahead of the limiter
     volume: f32 = 1,
@@ -427,7 +427,7 @@ test "a new sound takes the voice closest to its end when all are busy" {
 }
 
 test "a call with every call voice singing is not heard and counts" {
-    const calls = [_]maker_call.Call{.{
+    const calls = [_]maker_call.Spec{.{
         .phrases = &.{.{ .notes = &.{.{ .hz = 1500, .ms = 90 }} }},
         .level = 200,
     }};
@@ -557,7 +557,7 @@ test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds an
     for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
     const clips = [_]adpcm.Clip{encoded(&tone, &data)};
-    const calls = [_]maker_call.Call{.{
+    const calls = [_]maker_call.Spec{.{
         .phrases = &.{.{ .notes = &.{
             .{ .hz = 1500, .ms = 90, .gap = 30 },
             .{ .hz = 900, .ms = 60 },

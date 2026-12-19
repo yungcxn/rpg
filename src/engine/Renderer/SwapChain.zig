@@ -163,7 +163,7 @@ pub fn init(alloc: std.mem.Allocator, base: *const Base) vk_result.Error!SwapCha
         .handle = handle,
         .images = .{
             .imgs = imgs,
-            .views = try init_views(alloc, imgs, surface_format.format, device),
+            .views = try create_views(alloc, imgs, surface_format.format, device),
             .format = surface_format.format,
             .extent = extent,
             .readable = readable,
@@ -188,7 +188,7 @@ pub fn deinit(self: *SwapChain, alloc: std.mem.Allocator, device: c.VkDevice) vo
     self.support.deinit(alloc);
 }
 
-fn init_views(
+fn create_views(
     alloc: std.mem.Allocator,
     imgs: []const c.VkImage,
     format: c.VkFormat,

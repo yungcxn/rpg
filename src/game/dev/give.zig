@@ -20,7 +20,7 @@ fn names(comptime E: type) []const u8 {
 }
 
 /// adds each `name[=count]` of the comma list; a card is owned once whatever the count
-pub fn give(game: *Game, list: []const u8) Error!void {
+pub fn named(game: *Game, list: []const u8) Error!void {
     var entries = std.mem.tokenizeScalar(u8, list, ',');
     while (entries.next()) |entry| {
         const equals_index = std.mem.indexOfScalar(u8, entry, '=');
@@ -42,9 +42,9 @@ pub fn give(game: *Game, list: []const u8) Error!void {
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {
     const t = std.testing;
     var game = Game.init_plain();
-    try give(&game, "apple=9,moon_ring,haki");
+    try named(&game, "apple=9,moon_ring,haki");
     try t.expectEqual(@as(u8, 9), game.inventory.counts().get(.apple));
     try t.expect(game.cards.owned.contains(.haki) and game.skilltree.branch_open(.wolf));
-    try t.expectError(error.UnknownName, give(&game, "sword"));
-    try t.expectError(error.BadCount, give(&game, "apple=lots"));
+    try t.expectError(error.UnknownName, named(&game, "sword"));
+    try t.expectError(error.BadCount, named(&game, "apple=lots"));
 }

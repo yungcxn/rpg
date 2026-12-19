@@ -25,7 +25,7 @@ const Mobs = @import("../../entity/Mobs.zig");
 const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
-const FightSounds = @import("../../fight/Sounds.zig");
+const Sounds = @import("../../fight/Sounds.zig");
 const entity_mob_tripod = @import("../../entity/mob/tripod.zig");
 const system_fx_particle = @import("../fx/particle.zig");
 const fx_numbers = @import("../fx/numbers.zig");
@@ -59,14 +59,14 @@ const snap_scrap = 6;
 
 // the sounds of each weapon class (its fight file's `sounds`)
 const weapon_sounds = blk: {
-    var table: std.enums.EnumArray(combat.Weapon, FightSounds) = undefined;
+    var table: std.enums.EnumArray(combat.Weapon, Sounds) = undefined;
     for (std.enums.values(combat.Weapon)) |weapon| {
         table.set(weapon, class.files.get(weapon).sounds);
     }
     break :blk table;
 };
 
-pub fn sounds_of(weapon: combat.Weapon) *const FightSounds {
+pub fn sounds_of(weapon: combat.Weapon) *const Sounds {
     return weapon_sounds.getPtrConst(weapon);
 }
 
@@ -94,7 +94,7 @@ pub fn swing_of(weapon: combat.Weapon, motion: combat.Motion) recipe.Id {
 }
 
 /// what the blade level adds under the class's swings and blows
-pub fn layer_of(scene: Scene, weapon: combat.Weapon) FightSounds.Layer {
+pub fn layer_of(scene: Scene, weapon: combat.Weapon) Sounds.Layer {
     return sounds_of(weapon).levels[scene.skilltree.blade_gain(weapon)];
 }
 

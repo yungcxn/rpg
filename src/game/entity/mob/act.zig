@@ -34,7 +34,7 @@ const Turn = struct {
 };
 
 // the mob acts by its state; the big states have a fn each over the turn's view
-pub fn act(
+pub fn by_state(
     mobs: *Mobs,
     comptime row: mob_kind.KindRow,
     i: usize,

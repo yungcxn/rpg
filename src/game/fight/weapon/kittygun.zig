@@ -2,7 +2,7 @@
 const fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Kittygun; the rounds and the pounce: system/weapon/Kittygun.zig
@@ -23,7 +23,7 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
 // the rounds' reports and strikes are their own (entity/Shots.zig); `hit` is the pounce's rake
-pub const sounds: FightSounds = .{ .swing = .kitty_raise, .hit = .kitty_rake };
+pub const sounds: Sounds = .{ .swing = .kitty_raise, .hit = .kitty_rake };
 
 /// the cat's voice at each level (the black tom, the ginger, the snow kitten): the spit under a
 /// blast, the growl of the charge, the pounce's yowl, the chirp home in the arms, the idle purr

@@ -110,7 +110,7 @@ fn table_of(
     });
 }
 
-pub fn reaction(who: Onlooker.Person, form: fight_form.Id) *const Reaction {
+pub fn of(who: Onlooker.Person, form: fight_form.Id) *const Reaction {
     return switch (table.getPtrConst(who).getPtrConst(form).*) {
         .same => &table.getPtrConst(who).getPtrConst(.human).knows,
         .knows => |*known| known,
@@ -119,7 +119,7 @@ pub fn reaction(who: Onlooker.Person, form: fight_form.Id) *const Reaction {
 }
 
 pub fn stance(who: Onlooker.Person, form: fight_form.Id) Onlooker.Stance {
-    return reaction(who, form).stance;
+    return of(who, form).stance;
 }
 
 // the farthest any form makes the person step back
@@ -184,9 +184,9 @@ comptime {
 test "every person and form has a reaction, the same ones fall back to the human one" {
     var cells: usize = 0;
     for (std.enums.values(Onlooker.Person)) |who| {
-        const human = reaction(who, .human);
+        const human = of(who, .human);
         for (std.enums.values(fight_form.Id)) |form| {
-            const answer = reaction(who, form);
+            const answer = of(who, form);
             try std.testing.expect(answer.says.pages.len > 0);
             const same = table.get(who).get(form) == .same;
             try std.testing.expectEqual(same or form == .human, answer == human);

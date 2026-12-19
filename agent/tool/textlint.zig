@@ -36,7 +36,6 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
     const cwd = std.Io.Dir.cwd();
     const stat = try cwd.statFile(io, path, .{});
     if (stat.kind != .directory) return check(io, gpa, out, cwd, path, path);
-    const in_agent = std.mem.eql(u8, std.mem.trimEnd(u8, path, "/"), "agent");
 
     var dir = try cwd.openDir(io, path, .{ .iterate = true });
     defer dir.close(io);
@@ -48,10 +47,10 @@ fn scan(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, path: []const u
         .directory => if (!is_skipped(entry.basename))
             try walker.enter(io, entry),
         .file => if (has_ext(entry.basename)) {
-            const txt = std.mem.endsWith(u8, entry.basename, ".txt");
-            if (txt and !(in_agent and is_doc(entry.path))) continue;
             const full = try std.fs.path.join(gpa, &.{ path, entry.path });
             defer gpa.free(full);
+            const txt = std.mem.endsWith(u8, entry.basename, ".txt");
+            if (txt and !agent_doc(full)) continue;
             hits += try check(io, gpa, out, entry.dir, entry.basename, full);
         },
         else => {},
@@ -164,6 +163,13 @@ fn is_conflict(line: []const u8) bool {
 }
 
 /// a path below agent/: the txt files at the top (rules, README, taste), kb, playbooks, plans
+// a .txt under agent/ that is a doc, whichever folder the scan started from
+fn agent_doc(full: []const u8) bool {
+    const from_root = if (std.mem.startsWith(u8, full, "./")) full[2..] else full;
+    if (!std.mem.startsWith(u8, from_root, "agent/")) return false;
+    return is_doc(from_root["agent/".len..]);
+}
+
 fn is_doc(sub: []const u8) bool {
     if (std.mem.indexOfScalar(u8, sub, '/') == null) return true;
     for (doc_dirs) |dir| if (std.mem.startsWith(u8, sub, dir)) return true;
@@ -261,4 +267,12 @@ test "comment style: lower case, no full stop; names, ellipses and code untouche
     try t.expect(comment_problem("const x = 1; // The") == null);
     try t.expect(comment_problem("// A missing file") != null);
     try t.expect(comment_problem("//! A Billion Volt, the thunder scroll") == null);
+}
+
+test "agent docs are found from the repo root too, other text files are not docs" {
+    try std.testing.expect(agent_doc("agent/kb/perf.txt"));
+    try std.testing.expect(agent_doc("./agent/kb/design/code.txt"));
+    try std.testing.expect(agent_doc("agent/rules.txt"));
+    try std.testing.expect(!agent_doc("./test/golden/fight.txt"));
+    try std.testing.expect(!agent_doc("agent/reference/catalog/notes.txt"));
 }

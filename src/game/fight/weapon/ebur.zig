@@ -1,7 +1,7 @@
 //! Ebur, the ivory bow turning to light: far arrows, the fan, the volley, the piercing shot
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -26,7 +26,7 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
 // shortcut: the claw's whoosh and rake stand in for the bow's own, until ebur-sounds
-pub const sounds: FightSounds = .{ .swing = .claw, .hit = .rake };
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = Spray.none;
 
 /// the arrows a move looses at once at `gain` levels over the first: the fan and the volley

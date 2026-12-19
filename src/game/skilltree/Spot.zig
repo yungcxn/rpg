@@ -1,18 +1,18 @@
 //! the menu spots of the nodes: tool/spot.zig parses menu_spots.txt, the game reads its blob
 
+const Spot = @This();
+
 const std = @import("std");
 const blob = @import("blob");
 const node = @import("node.zig");
 
-pub const Spot = struct {
-    x: u16,
-    y: u16,
-    twig: []const [2]u16,
-};
+x: u16,
+y: u16,
+twig: []const [2]u16,
 
 const Spots = std.EnumArray(node.Id, Spot);
 
-pub const spots: Spots = blk: {
+pub const all: Spots = blk: {
     @setEvalBranchQuota(100_000);
     break :blk blob.read(Spots, @embedFile("spots"), null) catch |e|
         @compileError("spots.bin: " ++ @errorName(e) ++ ", rebuild tool/spot.zig");

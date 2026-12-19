@@ -41,7 +41,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const fits = shot.w == menu_atlas.w and shot.h == menu_atlas.tree_h;
     if (!fits or shot.tris.len != 1) return error.BadCell;
     var problems: std.ArrayList(fault.Problem) = .empty;
-    const px = try render.render(arena, shot, .{ .check = .{ .into = &problems } });
+    const px = try render.pixels(arena, shot, .{ .check = .{ .into = &problems } });
     if (problems.items.len != 0) {
         try out.flush();
         fault.print(problems.items, shot.parts);

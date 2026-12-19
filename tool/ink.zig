@@ -7,7 +7,7 @@ const png = @import("png");
 const art = @import("art");
 const art_ink = @import("art_ink");
 
-pub fn bake(gpa: std.mem.Allocator, sheet: art.Grid) !art_ink.Ink {
+pub fn bake(gpa: std.mem.Allocator, sheet: art.Grid) !art_ink.Blob {
     const tile = art_ink.tile_px;
     if (sheet.w % tile != 0 or sheet.h % tile != 0) return error.NotTiles;
     const tiles_w = sheet.w / tile;

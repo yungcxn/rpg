@@ -25,7 +25,7 @@ pub const Said = union(enum) {
 pub fn speech(self: Talk) *const dialogue.Speech {
     return switch (self.said) {
         .sign => |text_id| dialogue.signs.getPtrConst(text_id),
-        .reply => |reply| &reaction.reaction(reply.who, reply.form).says,
+        .reply => |reply| &reaction.of(reply.who, reply.form).says,
     };
 }
 

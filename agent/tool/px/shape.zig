@@ -4,7 +4,7 @@ const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const PxCommand = @import("Command.zig");
 const art = @import("art");
-const material = @import("raster/material.zig");
+const Material = @import("raster/Material.zig");
 const render = @import("raster/render.zig");
 
 pub const Pattern = enum { none, shingles, planks_v, planks_h, bricks, stones, leaves, noise };
@@ -152,7 +152,7 @@ fn parse_spec(
         }
         if (n_parts.* == parts.len) return error.TooManyParts;
         var part: Part = .{
-            .material = material.material_index(first) orelse return error.BadMaterial,
+            .material = Material.index_of(first) orelse return error.BadMaterial,
             .pattern = std.meta.stringToEnum(Pattern, words.next() orelse "") orelse
                 return error.BadPattern,
             .facing = std.meta.stringToEnum(Facing, words.next() orelse "") orelse
@@ -228,7 +228,7 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
     defer gpa.free(owner);
     @memset(owner, 255);
     for (parts[0..n_parts], 0..) |*part, part_index| {
-        const part_material = material.table[part.material];
+        const part_material = Material.table[part.material];
         const last: i32 = @intCast(part_material.ramp.len - 1);
         for (0..h) |y| for (0..w) |x| {
             const fx = @as(f32, @floatFromInt(x)) + 0.5;
@@ -252,14 +252,14 @@ pub fn render_shapes(gpa: std.mem.Allocator, text: []const u8) !art.Grid {
         const left = if (x > 0) owner[i - 1] else 255;
         const differs = (above != 255 and parts[above].material != mine) or
             (left != 255 and parts[left].material != mine);
-        if (differs) out[i] = material.table[mine].ramp[0];
+        if (differs) out[i] = Material.table[mine].ramp[0];
     };
     for (0..h) |y| for (0..w) |x| {
         const i = y * w + x;
         if (owner[i] == 255) continue;
         const edge = x == 0 or y == 0 or x + 1 == w or y + 1 == h or owner[i - 1] == 255 or
             owner[i + 1] == 255 or owner[i - w] == 255 or owner[i + w] == 255;
-        if (edge) out[i] = material.ink;
+        if (edge) out[i] = Material.ink;
     };
     gpa.free(px);
     return .{ .w = w, .h = h, .px = out };

@@ -180,13 +180,13 @@ pub const wellchain_specs = [_][]const u8{
 };
 pub const Grip = struct { x: i8, y: i8, ang: i16 };
 pub const Grips = [wellchain_specs.len][facings.len][max_frames]Grip;
-pub const Pack = struct { blades: Table, hits: Hits, grips: Grips };
+pub const Blob = struct { blades: Table, hits: Hits, grips: Grips };
 
 // a lazy decl, not a comptime block: tool/derive/blade_pack.zig imports this for the names and
 // the layout alone
-const pack: Pack = blk: {
+const pack: Blob = blk: {
     @setEvalBranchQuota(1_000_000);
-    break :blk blob.read(Pack, @embedFile("blade_pack"), null) catch |err|
+    break :blk blob.read(Blob, @embedFile("blade_pack"), null) catch |err|
         @compileError("blade_pack.bin: " ++ @errorName(err) ++ " (written for another layout?)");
 };
 

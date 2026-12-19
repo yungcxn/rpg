@@ -3,7 +3,7 @@
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const BranchRow = @import("../BranchRow.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 
 // the strikes, the leopard's class (fight/class.zig files)
@@ -12,7 +12,7 @@ pub const strikes = struct {
     pub const moves = strike_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: FightSounds = .{ .swing = .claw, .hit = .thwack };
+    pub const sounds: Sounds = .{ .swing = .claw, .hit = .thwack };
     pub const hit_sprays = Spray.none;
 };
 

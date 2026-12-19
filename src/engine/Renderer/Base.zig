@@ -40,14 +40,14 @@ pub fn init(
     var self: @This() = undefined;
     self.platform = platform;
     self.validate = validate;
-    self.vk_instance = try init_vk_instance(alloc, appname, platform.mode, validate);
+    self.vk_instance = try create_vk_instance(alloc, appname, platform.mode, validate);
 
     self.debug_messenger = if (validation_built and validate)
-        try debug.init_debug_messenger(self.vk_instance)
+        try debug.create_messenger(self.vk_instance)
     else
         null;
 
-    self.surface = try init_surface(self.vk_instance, platform);
+    self.surface = try create_surface(self.vk_instance, platform);
     const physdevices = try alloc_physdevice_slice(alloc, self.vk_instance);
     defer alloc.free(physdevices);
 
@@ -57,14 +57,14 @@ pub fn init(
     const picked = try pick_device(alloc, physdevices, family_lists, self.surface, platform.mode);
     self.phys_device = physdevices[picked];
     self.family_ids = family_lists[picked];
-    self.device = try init_device(self.phys_device, self.family_ids, platform.mode);
+    self.device = try create_device(self.phys_device, self.family_ids, platform.mode);
 
     return self;
 }
 
 pub fn deinit(self: *@This()) void {
     if (validation_built and self.validate) {
-        debug.deinit_debug_utils_messenger_ext(
+        debug.destroy_messenger(
             self.vk_instance,
             self.debug_messenger,
             null,
@@ -157,7 +157,7 @@ fn instance_extensions(
 }
 
 // the window's surface, a headless one, or none offscreen
-fn init_surface(
+fn create_surface(
     vk_instance: c.VkInstance,
     platform: *const Platform,
 ) vk_result.Error!c.VkSurfaceKHR {
@@ -181,7 +181,7 @@ fn init_surface(
     return surface;
 }
 
-fn init_device(
+fn create_device(
     physdevice: c.VkPhysicalDevice,
     family_ids: QueueFamilyIds,
     mode: Platform.Mode,
@@ -233,7 +233,7 @@ fn init_device(
     return device;
 }
 
-fn init_vk_instance(
+fn create_vk_instance(
     alloc: std.mem.Allocator,
     appname: [:0]const u8,
     mode: Platform.Mode,
@@ -333,7 +333,7 @@ const debug = struct {
         "VK_LAYER_KHRONOS_validation",
     };
 
-    fn init_debug_messenger(instance: c.VkInstance) vk_result.Error!c.VkDebugUtilsMessengerEXT {
+    fn create_messenger(instance: c.VkInstance) vk_result.Error!c.VkDebugUtilsMessengerEXT {
         var debug_messenger: c.VkDebugUtilsMessengerEXT = undefined;
 
         var dbg_create_info: c.VkDebugUtilsMessengerCreateInfoEXT =
@@ -349,7 +349,7 @@ const debug = struct {
         return debug_messenger;
     }
 
-    fn deinit_debug_utils_messenger_ext(
+    fn destroy_messenger(
         instance: c.VkInstance,
         debug_messenger: c.VkDebugUtilsMessengerEXT,
         p_allocator: ?*c.VkAllocationCallbacks,

@@ -3,7 +3,6 @@
 const std = @import("std");
 const recipe = @import("recipe");
 const Mixer = @import("engine:audio/Mixer.zig");
-const Bank = @import("engine:audio/Bank.zig");
 const panning = @import("engine:audio/panning.zig");
 const audio_synth = @import("engine:audio/synth.zig");
 
@@ -46,7 +45,11 @@ test "pan: middle at the listener, sides grow with the offset, capped" {
 }
 
 /// clips for the mixer, decoded samples for the tests and tools
-pub const bank = Bank.Bank(recipe.Id, &recipe.offsets, @embedFile("sfx_adpcm"));
+pub const bank = @import("engine:audio/bank.zig").Of(
+    recipe.Id,
+    &recipe.offsets,
+    @embedFile("sfx_adpcm"),
+);
 
 test "every sound has samples, all short but thunder, the tripod's wake, the glove's cut in" {
     for (std.enums.values(recipe.Id)) |sound| {

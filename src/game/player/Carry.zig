@@ -30,4 +30,4 @@ pub const Hold = struct { lift: u8 = 0, throw: u8 = 0 };
 held: ?u16 = null,
 shot: ?Shot = null,
 hold: Hold = .{},
-drops: @import("engine:data/Pool.zig").Pool(Drop, max_drops) = .{},
+drops: @import("engine:data/pool.zig").Of(Drop, max_drops) = .{},

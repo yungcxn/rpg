@@ -52,7 +52,7 @@ pub const arcs = std.enums.EnumArray(Weapon, Arcs).init(.{
     .wellchain = sword_arcs,
 });
 
-pub fn look(weapon: Weapon, level: blade_room.Look) *const paint.Look {
+pub fn of(weapon: Weapon, level: blade_room.Look) *const paint.Look {
     return switch (weapon) {
         inline else => |w| &@field(files, @tagName(w)).looks[level],
     };
@@ -72,7 +72,7 @@ test "every look draws a blade with its outline, longer for the great, the strok
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
-        const blade_look = look(weapon, @intCast(level));
+        const blade_look = of(weapon, @intCast(level));
         const grid = try Grid.init(arena, 48, 16);
         try paint.blade(arena, grid, blade_look, .{ .hand = .{ 6, 8 }, .deg = 0 });
         var right: usize = 0;
@@ -93,7 +93,7 @@ test "a shortened blade ends sooner, its hilt the same" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const blade_look = look(.bridgebreaker, 0);
+    const blade_look = of(.bridgebreaker, 0);
     const full = try Grid.init(arena, 48, 16);
     const short = try Grid.init(arena, 48, 16);
     try paint.blade(arena, full, blade_look, .{ .hand = .{ 6, 8 }, .deg = 0 });
@@ -113,7 +113,7 @@ test "a smear fills only its sweep, rim bright, none outside the tip's path" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
     for (std.enums.values(Weapon)) |weapon| for (0..blade_room.looks) |level| {
-        const blade_look = look(weapon, @intCast(level));
+        const blade_look = of(weapon, @intCast(level));
         const grid = try Grid.init(arena, 64, 64);
         try paint.smear(
             arena,
@@ -138,7 +138,7 @@ test "a thrust band lies along the blade and runs past the point" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const blade_look = look(.glowy, 2);
+    const blade_look = of(.glowy, 2);
     const grid = try Grid.init(arena, 48, 16);
     try paint.thrust(arena, grid, blade_look, .{ .hand = .{ 4, 8 }, .deg = 0 });
     var right: usize = 0;

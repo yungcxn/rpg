@@ -796,7 +796,6 @@ fn file_case(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
     const stem = std.fs.path.stem(path);
     const upper = std.ascii.isUpper(stem[0]);
     if (upper == has_fields(data)) return 0;
-    if (upper and returns_type(data, stem)) return 0;
     const want = if (upper) "lower case: no top level fields" else "TitleCase: top level fields";
     try out.print("{s}:1: name the file {s}\n", .{ path, want });
     return 1;
@@ -813,12 +812,6 @@ fn has_fields(data: []const u8) bool {
         } else return true;
     }
     return false;
-}
-
-fn returns_type(data: []const u8, stem: []const u8) bool {
-    var buf: [128]u8 = undefined;
-    const head = std.fmt.bufPrint(&buf, "\npub fn {s}(", .{stem}) catch return false;
-    return std.mem.indexOf(u8, data, head) != null;
 }
 
 fn unused(out: *std.Io.Writer, path: []const u8, data: []const u8) !usize {
@@ -1145,18 +1138,19 @@ test "unused: an alias no code names is reported (paths and comments are no use)
     try t.expect(std.mem.indexOf(u8, w.written(), "Vec2 is never used") != null);
 }
 
-test "file case: fields make a type, a type function keeps its name" {
+test "file case: fields make a type, a type function file is lower case (pool.Of)" {
     const t = std.testing;
     var w: std.Io.Writer.Allocating = .init(t.allocator);
     defer w.deinit();
     const fields = "const std = @import(\"std\");\nhp: u8 = 0,\npub fn hit() void {}\n";
     const namespace = "pub fn hit(g: *Game) void {\n    _ = g;\n}\n";
-    const maker = "const std = @import(\"std\");\npub fn Pool(comptime T: type) type {}\n";
+    const maker = "const std = @import(\"std\");\npub fn Of(comptime T: type) type {}\n";
     try t.expectEqual(@as(usize, 0), try file_case(&w.writer, "a/Mob.zig", fields));
     try t.expectEqual(@as(usize, 1), try file_case(&w.writer, "a/mob.zig", fields));
     try t.expectEqual(@as(usize, 0), try file_case(&w.writer, "a/hits.zig", namespace));
     try t.expectEqual(@as(usize, 1), try file_case(&w.writer, "a/Hits.zig", namespace));
-    try t.expectEqual(@as(usize, 0), try file_case(&w.writer, "a/Pool.zig", maker));
+    try t.expectEqual(@as(usize, 1), try file_case(&w.writer, "a/Pool.zig", maker));
+    try t.expectEqual(@as(usize, 0), try file_case(&w.writer, "a/pool.zig", maker));
 }
 
 test "x/x.zig is flagged, x.zig beside x/ and a module root's own file are not" {

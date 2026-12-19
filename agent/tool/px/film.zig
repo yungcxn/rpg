@@ -55,7 +55,7 @@ fn show(out: art.Grid, frame: art.Grid, x: usize, y: usize, scale: usize, behind
     };
 }
 
-pub fn film(
+pub fn strips(
     gpa: std.mem.Allocator,
     grid: art.Grid,
     cell_w: usize,
@@ -105,7 +105,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     const scale = if (rest.len > 3) try art.cli.number(usize, rest[3]) else default_scale;
     const cell_w = try art.cli.number(usize, rest[0]);
     const cell_h = try art.cli.number(usize, rest[1]);
-    const strip = try film(ctx.arena, grid, cell_w, cell_h, ground.px, scale);
+    const strip = try strips(ctx.arena, grid, cell_w, cell_h, ground.px, scale);
     const preview = try view.preview(ctx.arena, strip, 1, 1);
     try image.file.write_png(ctx.io, ctx.arena, rest[2], preview);
     try out.print("wrote {s} {d}x{d}\n", .{ rest[2], preview.w, preview.h });
@@ -121,7 +121,7 @@ test "film: the onion skin is the frame before on a checker, the rest the backdr
         \\rr..
     , &line);
     const grass: [16 * 16]u8 = @splat(@backingInt(palette.Color.green));
-    const out = try film(gpa, strip, 2, 2, &grass, 1);
+    const out = try strips(gpa, strip, 2, 2, &grass, 1);
     const onion_y = 2 + gap_px;
     const second_x = 2 + gap_px;
     const red = @backingInt(palette.Color.red);

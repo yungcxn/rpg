@@ -135,7 +135,7 @@ pub fn init(
     const timestamp_pool: c.VkQueryPool = if (timestamp_mask == 0)
         null
     else
-        try init_timestamp_pool(base.device, command, queue.graphics);
+        try create_timestamp_pool(base.device, command, queue.graphics);
     var props: c.VkPhysicalDeviceProperties = undefined;
     c.vkGetPhysicalDeviceProperties(base.phys_device, &props);
 
@@ -195,7 +195,7 @@ fn stamp_mask(phys_device: c.VkPhysicalDevice, graphics_family: u32) u64 {
     return (@as(u64, 1) << @intCast(bits)) - 1;
 }
 
-fn init_timestamp_pool(
+fn create_timestamp_pool(
     device: c.VkDevice,
     command: RendererCommand,
     queue: c.VkQueue,

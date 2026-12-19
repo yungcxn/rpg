@@ -52,7 +52,7 @@ perf_left: u32 = 0,
 perf_on: bool = false,
 // `perf open` to `perf close`: a window whose stepped frames are measured, one tick each
 perf_open: bool = false,
-stress_load: stress.Stress = .{},
+stress_load: stress.Load = .{},
 fx: view_scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,

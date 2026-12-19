@@ -1,14 +1,14 @@
 //! Back To Ashes, the fire scroll: fireballs, inferno bomb, fire circle (kb/design/combat.txt)
 
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{ .lights = 2, .kind = .scroll, .bag = true };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: FightSounds = .{ .swing = .claw, .hit = .rake };
+pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
 pub const hit_sprays = Spray.none;
 
 // the heavy lights or puts out the fire circle, its mana drawn while it burns

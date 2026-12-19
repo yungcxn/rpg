@@ -162,4 +162,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = @import("engine:data/Slots.zig").Slots(Row, entity_mob.max);
+pub const Tripods = @import("engine:data/slots.zig").Of(Row, entity_mob.max);

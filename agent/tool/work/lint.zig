@@ -35,7 +35,7 @@ pub fn all(
         hits += 1;
     }
     hits += try lint_pretty(work.Open, gpa, open_text, open_path, true, out);
-    hits += try lint_file(debt.Debt, io, gpa, root, debt.debt_path, out);
+    hits += try lint_file(debt.Entries, io, gpa, root, debt.path, out);
     hits += try lint_file(debt.Budgets, io, gpa, root, debt.budgets_path, out);
     hits += try lint_done(io, gpa, root, out);
     hits += try doc.lint(gpa, io, root, out);
@@ -241,7 +241,7 @@ fn lint_text(
 fn tmp_agent(io: std.Io) !std.testing.TmpDir {
     var tmp = t.tmpDir(.{});
     try tmp.dir.createDirPath(io, "agent");
-    try tmp.dir.writeFile(io, .{ .sub_path = debt.debt_path, .data = "{\n  \"entries\": []\n}\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = debt.path, .data = "{\n  \"entries\": []\n}\n" });
     const no_budgets = "{\n  \"budgets\": []\n}\n";
     try tmp.dir.writeFile(io, .{ .sub_path = debt.budgets_path, .data = no_budgets });
     return tmp;

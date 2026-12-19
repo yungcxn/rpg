@@ -93,7 +93,7 @@ pub fn main(init: std.process.Init) !void {
     defer platform.deinit();
 
     var lib: if (build_options.dev) Reload else void = undefined;
-    if (build_options.dev) lib = Reload.open(init.io, options.game, 0, null) catch |err| {
+    if (build_options.dev) lib = Reload.init(init.io, options.game, 0, null) catch |err| {
         const why = @errorName(err);
         refuse("game library {s}: {s} (zig build install writes it)", .{ options.game, why });
     };
@@ -157,7 +157,7 @@ pub fn main(init: std.process.Init) !void {
     try renderer.deinit();
     // the mix thread reads the library's sound tables: it stops before the library goes
     audio.stop();
-    if (build_options.dev) running.lib.close();
+    if (build_options.dev) running.lib.deinit();
 }
 
 var reply_buf: [256]u8 = undefined;
@@ -168,7 +168,7 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     const started = host.platform.seconds();
     running.serial += 1;
     const serial = running.serial;
-    var next = Reload.open(host.io, options.game, serial, &running.lib) catch |err| {
+    var next = Reload.init(host.io, options.game, serial, &running.lib) catch |err| {
         return switch (err) {
             error.EngineChanged => "err reload: the exe's engine changed (window, renderer, " ++
                 "audio or a type both sides share): restart",
@@ -178,11 +178,11 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     var bytes: Host.Bytes = .{};
     defer bytes.deinit(host.gpa);
     if (!running.api.keep(running.session.ptr, host, &bytes)) {
-        next.close();
+        next.deinit();
         return "err reload: out of memory for the dump";
     }
     const session = host.gpa.alignedAlloc(u8, session_align, next.api.session_size()) catch {
-        next.close();
+        next.deinit();
         return "err reload: out of memory for the session";
     };
     var fresh = options.*;
@@ -193,7 +193,7 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
         !next.api.put_back(session.ptr, host, &bytes, &report))
     {
         host.gpa.free(session);
-        next.close();
+        next.deinit();
         return "err reload: the new library refused the state (logged)";
     }
     var config: draw.Config = undefined;
@@ -204,7 +204,7 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     if (art) host.renderer.reload_art(config) catch |err| crash(err);
     running.api.finish(running.session.ptr);
     host.gpa.free(running.session);
-    running.lib.close();
+    running.lib.deinit();
     running.* = .{
         .api = next.api,
         .lib = next,

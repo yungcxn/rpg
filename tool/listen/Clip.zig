@@ -17,7 +17,7 @@ pub const Ground = enum { grass, path, sand, wood, wet, shallow };
 // out of her reach to her right, facing her
 pub const Place = union(enum) {
     ground: Ground,
-    thing: sim.entity_object.Object,
+    thing: sim.entity_object.Id,
     dummy,
     hazard,
     mob: f32,

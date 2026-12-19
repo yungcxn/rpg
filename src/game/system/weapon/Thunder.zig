@@ -77,8 +77,8 @@ const Strike = struct {
     }
 };
 
-strikes: @import("engine:data/Pool.zig").Pool(Strike, max) = .{},
-echoes: @import("engine:data/Pool.zig").Pool(Echo, max * echo_most) = .{},
+strikes: @import("engine:data/pool.zig").Of(Strike, max) = .{},
+echoes: @import("engine:data/pool.zig").Of(Echo, max * echo_most) = .{},
 // flash_left: ticks the last strike's flash still lights
 flash_at: @Vector(2, i32) = .{ 0, 0 },
 flash_left: u8 = 0,

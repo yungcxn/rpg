@@ -12,7 +12,7 @@ const art = @import("art");
 const image = @import("image");
 const render = @import("raster/render.zig");
 const Shot = @import("raster/Shot.zig");
-const material = @import("raster/material.zig");
+const Material = @import("raster/Material.zig");
 const fault = @import("raster/fault.zig");
 
 const Paste = struct {
@@ -76,7 +76,7 @@ fn paste_part(
         const col = frame_index * cell_w + @as(usize, @intCast(dest_x));
         const at = @as(usize, @intCast(dest_y)) * strip.w + col;
         strip.px[at] =
-            if (flash and value != material.ink) material.snow else value;
+            if (flash and value != Material.ink) Material.snow else value;
     };
 }
 
@@ -128,7 +128,7 @@ fn raster_shot(
         if (std.mem.eql(u8, words[i], "tex")) {
             if (i + 2 >= words.len or n_textures == max_textures) return error.BadTex;
             const mat =
-                material.material_index(words[i + 1]) orelse return error.NoMaterial;
+                Material.index_of(words[i + 1]) orelse return error.NoMaterial;
             textures[n_textures] = try texture_of(ctx.arena, mat, try ctx.grid_file(words[i + 2]));
             n_textures += 1;
             i += 2;
@@ -199,7 +199,7 @@ fn raster_shot(
         }
     }
     options.tex = textures[0..n_textures];
-    const px = try render.render(ctx.arena, shot, options);
+    const px = try render.pixels(ctx.arena, shot, options);
     const cell_w = shot.w + 2 * options.pad;
     const full: art.Grid = .{ .w = cell_w * shot.tris.len, .h = shot.h, .px = px };
     const pad: f32 = @floatFromInt(options.pad);

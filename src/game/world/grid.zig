@@ -8,5 +8,5 @@ pub const w = 96;
 pub const h = 64;
 pub const forest_band = 4;
 
-pub const Tiles = tile_grid.Grid(w, h);
-pub const Sight = sight.Sight(Tiles);
+pub const Tiles = tile_grid.Of(w, h);
+pub const Sight = sight.Of(Tiles);

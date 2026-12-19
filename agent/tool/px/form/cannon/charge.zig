@@ -6,7 +6,7 @@ const Canvas = @import("../Canvas.zig");
 const form_fx = @import("../fx.zig");
 const cannon = @import("../cannon.zig");
 
-pub fn charge(
+pub fn frame(
     canvas: Canvas,
     t: usize,
     c: usize,

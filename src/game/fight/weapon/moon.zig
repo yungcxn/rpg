@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const fight_weapon_bridgebreaker = @import("bridgebreaker.zig");
 
@@ -15,7 +15,7 @@ const carry_halves = 3;
 pub const class: combat.Class = .{ .lights = 2, .bag = true, .roll = combat.heavy_roll };
 pub const moves = fight_weapon_bridgebreaker.moves;
 pub const branches = fight_weapon_bridgebreaker.branches;
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .moon_swing,
     .hit = .moon_hit,
     .clink = .moon_clink,

@@ -67,7 +67,7 @@ fn by_relic(tiles: u8) sim.Where {
     return .{ .tick = 0, .hour = 12, .near = near, .at = .{ 0, 0 } };
 }
 
-fn live_call(relic: sim.ambience.RelicSound) *const maker_call.Call {
+fn live_call(relic: sim.ambience.RelicSound) *const maker_call.Spec {
     return switch (relic) {
         .ping => &sim.ambience_call.relic_ping,
         .creak => &sim.ambience_call.relic_creak,

@@ -170,7 +170,7 @@ pub fn standing(env: Env, level: usize) ![]Canvas {
         canvas.remap = if (charging) &maps[stage] else &maps[level_index];
         if (charging) aura_of(canvas.*, rig, body_frame, bx, form_fx.ground, t, stage);
         form_fx.body(canvas.*, rig, body_frame, bx, form_fx.ground, tint);
-        if (charging) charge.charge(canvas.*, t, c, stage, cpt[0], cpt[1], cx, form_fx.ground);
+        if (charging) charge.frame(canvas.*, t, c, stage, cpt[0], cpt[1], cx, form_fx.ground);
         if (t >= rel) {
             if (k < ol) {
                 if (level == 5) top_shot.swell(
@@ -178,7 +178,7 @@ pub fn standing(env: Env, level: usize) ![]Canvas {
                     k,
                     mx + lead[level_index],
                     my,
-                ) else open.open(canvas.*, level, k, mx, my, t);
+                ) else open.frame(canvas.*, level, k, mx, my, t);
             } else if (k - ol < fl) {
                 if (level == 5) {
                     top_shot.fly(canvas.*, k, sx, my, v);

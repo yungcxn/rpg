@@ -132,7 +132,7 @@ const Canvas = struct {
     }
 };
 
-pub fn pair(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
+pub fn picture(gpa: std.mem.Allocator, tabs: []const Tab, base: Base) !png.Rgba {
     const counts = try gpa.alloc(u32, tabs.len);
     const key_lists = try gpa.alloc([]u32, tabs.len);
     for (tabs, counts, key_lists) |t, *n, *k| {
@@ -198,7 +198,7 @@ pub fn run_pair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: [
             try tabs.append(gpa, sides.items);
         }
         if (tabs.items.len == 0) return error.Line;
-        const img = try pair(gpa, tabs.items, base);
+        const img = try picture(gpa, tabs.items, base);
         try image.file.write_png(io, gpa, path, img);
         try out.print("wrote {s} {d}x{d}\n", .{ path, img.w, img.h });
     }
@@ -220,11 +220,11 @@ test "pair: base bar sand, diff row checkers what stayed, fits the critic's size
     const gpa = arena.allocator();
     const a = try PxStrip.gray(gpa, &.{&.{ 10, 10, 10, 10 }}, 2, 2);
     const b = try PxStrip.gray(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
-    const img = try pair(gpa, &.{&.{ a, b }}, .right);
+    const img = try picture(gpa, &.{&.{ a, b }}, .right);
     try std.testing.expect(img.w <= max_w and img.w * img.h <= max_px);
     const wide_px: [300]u8 = @splat(0);
     const wide = try PxStrip.gray(gpa, &.{&wide_px}, 300, 1);
-    try std.testing.expect((try pair(gpa, &.{&.{ wide, wide }}, .none)).w <= max_w);
+    try std.testing.expect((try picture(gpa, &.{&.{ wide, wide }}, .none)).w <= max_w);
     const big_px: [96 * 96]u8 = @splat(0);
     var big_frames: [8][]const u8 = undefined;
     for (&big_frames, 0..) |*f, i| {
@@ -244,7 +244,7 @@ test "pair: base bar sand, diff row checkers what stayed, fits the critic's size
     try std.testing.expectEqualSlices(u8, &bg, img.at(right_x, diff_y + 8));
     try std.testing.expectEqualSlices(u8, &.{ 200, 200, 200, 255 }, img.at(right_x + 8, diff_y));
     try std.testing.expectEqualSlices(u8, &.{ 10, 10, 10, 255 }, img.at(8, diff_y));
-    try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try PxStrip.gray(
+    try std.testing.expectError(error.Cell, picture(gpa, &.{&.{ a, try PxStrip.gray(
         gpa,
         &.{&.{ 1, 1, 1 }},
         3,

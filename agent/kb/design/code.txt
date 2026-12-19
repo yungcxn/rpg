@@ -64,7 +64,17 @@ Decided 2026-12-02 to 2026-12-15.
 - files and names: one name per thing everywhere (code, tests, assets, tools). A file with top
   level fields is that struct, TitleCase; a namespace of functions is lowercase; a function
   returning a type is TitleCase. A file whose main content is one struct is that struct, its
-  side decls become members or go to their owner. No stutter (a.A, x/x.zig). An enum naming
+  side decls become members or go to their owner. No stutter (a.A, x/x.zig; the user's Q&A
+  2026-12-19, style.zig checks): no pub decl of any kind is named as its file, case blind
+  (dead.Dead, give.give, Burn.burn), zig's main and build aside; a prefix (wolf.wolf_roar) is
+  fixed where touched, not linted. A file's own type function is Of, the file lowercase
+  (pool.Of(Drop, 8), tile_grid.Of(w, h); the user 2026-12-19: "type construction is not init
+  and deinit"). init and deinit are reserved (the user 2026-12-19): init builds an instance of
+  its own type, deinit ends one, nothing else takes those names; variants are init_<what>,
+  allowed beside an init or as two or more, never one init_<what> alone (style.zig checks). A
+  type that acquires and releases (Reload's library, perf's counter fd) has init/deinit; a
+  factory keeps the verb saying how its value is made (Grid.parse, Ratchet.load, Pose.kitty;
+  the user's Q&A). An enum naming
   each single thing of a set is <set>.Id, a category enum is Kind (in a file not named kind);
   folder and file names singular, roots too (the user 2026-12-15: imports read WeaponGlowy, not
   WeaponsGlowy): system/, entity/, mob/, weapon/, item.zig + item/, test/, tool/,

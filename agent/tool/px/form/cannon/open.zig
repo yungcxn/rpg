@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Canvas = @import("../Canvas.zig");
 const form_fx = @import("../fx.zig");
 
-pub fn open(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
+pub fn frame(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, t: usize) void {
     const kf = form_fx.float(k);
     switch (level) {
         1 => if (k == 0) {

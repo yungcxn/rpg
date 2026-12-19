@@ -2,7 +2,7 @@
 
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
@@ -39,7 +39,7 @@ pub fn snips(move: combat.Move) bool {
 pub const class: combat.Class = .{ .lights = 4, .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .shears_snip,
     .hit = .shears_hit,
     .clink = .shears_clink,

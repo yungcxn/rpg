@@ -13,7 +13,7 @@ const call_id = @import("call_id.zig");
 
 const Heard = @This();
 
-shots: @import("engine:audio/Sounds.zig").Sounds(recipe.Id) = .empty,
+shots: @import("engine:audio/sounds.zig").Of(recipe.Id) = .empty,
 levels: ambience_bed.Levels = .initFill(.{}),
 room: Mixer.Room = .{},
 calls: Calls = .{},
@@ -37,13 +37,13 @@ pub fn add_at(self: *Heard, sound: recipe.Id, offset: [2]f32, reach: f32) void {
     self.add(sound, Mixer.falloff(distance, reach), audio_sfx.pan_of(offset[0]));
 }
 
-pub fn set_bed(self: *Heard, which: ambience_bed.Bed, share: f32, pan: i8) void {
+pub fn set_bed(self: *Heard, which: ambience_bed.Id, share: f32, pan: i8) void {
     self.levels.set(which, .{ .gain = Mixer.gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
     self: *Heard,
-    c: *const maker_call.Call,
+    c: *const maker_call.Spec,
     seed: u32,
     pan: i8,
     away: u8,

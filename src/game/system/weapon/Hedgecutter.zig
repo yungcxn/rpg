@@ -52,7 +52,7 @@ pub const Wall = struct {
     }
 };
 
-walls: @import("engine:data/Pool.zig").Pool(Wall, max) = .{},
+walls: @import("engine:data/pool.zig").Of(Wall, max) = .{},
 
 /// the swing's first blow landed: with the level 3 node a honing finisher raises the wall
 pub fn landed(self: *Hedgecutter, context: Context, box: [4]i32) void {

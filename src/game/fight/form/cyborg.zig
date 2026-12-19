@@ -6,7 +6,7 @@ const ease = @import("engine:ease.zig");
 const combat = @import("../combat.zig");
 const recipe = @import("recipe");
 const BranchRow = @import("../BranchRow.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
@@ -163,7 +163,7 @@ fn Saber(comptime beam: Beam, comptime swing: recipe.Id) type {
         pub const moves = beam_moves(beam);
         pub const finish = combat.Class.keeps_holds;
         pub const branches: []const BranchRow = &.{};
-        pub const sounds: FightSounds = .{ .swing = swing, .hit = .sizzle_hit };
+        pub const sounds: Sounds = .{ .swing = swing, .hit = .sizzle_hit };
         pub const hit_sprays = Spray.none;
     };
 }
@@ -252,7 +252,7 @@ pub const cannon = struct {
     pub const moves = cannon_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: FightSounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
+    pub const sounds: Sounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
     pub const hit_sprays = Spray.none;
 };
 const cannon_moves = blk: {
@@ -288,7 +288,7 @@ pub const punch = struct {
     pub const moves = punch_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: FightSounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
+    pub const sounds: Sounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
     pub const hit_sprays = Spray.none;
 };
 const punch_moves = blk: {

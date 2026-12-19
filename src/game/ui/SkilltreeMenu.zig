@@ -3,7 +3,7 @@
 const std = @import("std");
 const ease = @import("engine:ease.zig");
 const node = @import("../skilltree/node.zig");
-const skilltree_spot = @import("../skilltree/spot.zig");
+const Spot = @import("../skilltree/Spot.zig");
 const Skilltree = @import("../Skilltree.zig");
 const fight_form = @import("../fight/form.zig");
 
@@ -56,7 +56,7 @@ pub const Events = struct {
 };
 
 pub fn spot_of(node_id: node.Id) [2]f32 {
-    const spot = skilltree_spot.spots.getPtrConst(node_id);
+    const spot = Spot.all.getPtrConst(node_id);
     return .{ @floatFromInt(spot.x), @floatFromInt(spot.y) };
 }
 

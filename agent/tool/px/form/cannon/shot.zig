@@ -143,8 +143,8 @@ pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
             },
             else => {},
         },
-        3 => cannon_hit.hit(canvas, 3, k, x, y, 13),
-        4 => cannon_hit.hit(canvas, 4, k, x, y, 14),
+        3 => cannon_hit.frame(canvas, 3, k, x, y, 13),
+        4 => cannon_hit.frame(canvas, 4, k, x, y, 14),
         else => top_shot.end(canvas, k, x, y),
     }
 }

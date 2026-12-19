@@ -14,7 +14,7 @@ pub const Tile = struct { x0: u8, x1: u8, y0: u8, y1: u8, bright_w: u8 };
 
 /// the blob: each Tile field a byte per tile, row by row; per tile row a byte per pixel
 /// column, its first inked row in that tile (none when none is)
-pub const Ink = struct {
+pub const Blob = struct {
     tiles_w: u32,
     x0: []const u8,
     x1: []const u8,
@@ -25,9 +25,9 @@ pub const Ink = struct {
 };
 
 // a lazy decl, not a comptime block: the tool imports this file for the layout alone
-const ink: Ink = blk: {
+const ink: Blob = blk: {
     @setEvalBranchQuota(100_000);
-    break :blk blob.read(Ink, @embedFile("ink"), null) catch |e|
+    break :blk blob.read(Blob, @embedFile("ink"), null) catch |e|
         @compileError("ink.bin: " ++ @errorName(e) ++ ", rebuild tool/ink.zig");
 };
 

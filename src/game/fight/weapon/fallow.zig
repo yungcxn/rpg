@@ -2,14 +2,14 @@
 
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: FightSounds = .{
+pub const sounds: Sounds = .{
     .swing = .fallow_reap,
     .hit = .fallow_hit,
     .clink = .fallow_clink,

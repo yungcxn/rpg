@@ -38,7 +38,7 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
 test "the sword cuts bushes and breaks pots in its sweep" {
     const t = std.testing;
     var game = Game.init_plain();
-    for ([_]entity_object.Object{ .bush, .pot }) |kind| {
+    for ([_]entity_object.Id{ .bush, .pot }) |kind| {
         const i = test_util.first_object(kind);
         const spot = game_overworld.built.obj_pos[i];
         game.player.place(fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));

@@ -78,7 +78,7 @@ pub fn grid_file(ctx: Ctx, path: []const u8) !art.Grid {
     };
 }
 
-pub fn font_file(ctx: Ctx, path: []const u8) !px_font.Font {
+pub fn font_file(ctx: Ctx, path: []const u8) !px_font.Set {
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited);
     return px_font.parse(ctx.arena, text);
 }

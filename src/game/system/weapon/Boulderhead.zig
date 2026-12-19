@@ -96,7 +96,7 @@ pub const Roll = struct {
 
 crack: ?Crack = null,
 roll: ?Roll = null,
-spikes: @import("engine:data/Pool.zig").Pool(Spike, max_spikes) = .{},
+spikes: @import("engine:data/pool.zig").Of(Spike, max_spikes) = .{},
 
 /// a respawn stops a rolling boulder
 pub fn reset(self: *Boulderhead, _: Context) void {

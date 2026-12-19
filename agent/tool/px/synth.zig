@@ -19,7 +19,7 @@ fn weight(dx: isize, dy: isize) u32 {
 
 const Candidate = struct { src: usize, x: usize, y: usize };
 
-pub fn synth(gpa: std.mem.Allocator, target: art.Grid, sources: []const art.Grid, seed: u64) !void {
+pub fn fill(gpa: std.mem.Allocator, target: art.Grid, sources: []const art.Grid, seed: u64) !void {
     var candidates: std.ArrayList(Candidate) = .empty;
     defer candidates.deinit(gpa);
     for (sources, 0..) |source, source_index| {
@@ -31,11 +31,11 @@ pub fn synth(gpa: std.mem.Allocator, target: art.Grid, sources: []const art.Grid
     }
     if (candidates.items.len == 0) return error.NoSourcePixels;
 
-    const fill = try gpa.alloc(bool, target.px.len);
-    defer gpa.free(fill);
+    const to_fill = try gpa.alloc(bool, target.px.len);
+    defer gpa.free(to_fill);
     const known = try gpa.alloc(bool, target.px.len);
     defer gpa.free(known);
-    for (target.px, fill, known) |color, *is_fill, *is_known| {
+    for (target.px, to_fill, known) |color, *is_fill, *is_known| {
         is_fill.* = color == art.Grid.hole;
         is_known.* = color != art.Grid.hole;
     }
@@ -45,7 +45,7 @@ pub fn synth(gpa: std.mem.Allocator, target: art.Grid, sources: []const art.Grid
     for (0..1 + fix_passes) |pass| {
         for (0..target.h) |y| for (0..target.w) |x| {
             const i = y * target.w + x;
-            if (!fill[i]) continue;
+            if (!to_fill[i]) continue;
             target.px[i] = best_match(target, known, x, y, sources, candidates.items, random);
             if (pass == 0) known[i] = true;
         };
@@ -103,7 +103,7 @@ test "synth continues a stripe pattern seamlessly and keeps fixed pixels" {
     dst_px[0] = 8;
     dst_px[1] = 8;
     const target: art.Grid = .{ .w = 8, .h = 8, .px = &dst_px };
-    try synth(gpa, target, &.{src}, 7);
+    try fill(gpa, target, &.{src}, 7);
     for (0..8) |y| for (0..8) |x| {
         const want: u8 = if (x % 4 < 2) 8 else 6;
         try std.testing.expectEqual(want, target.at(x, y));
@@ -118,8 +118,8 @@ test "synth fills only holes and is deterministic per seed" {
     var a: [6 * 6]u8 = @splat(art.Grid.hole);
     a[7] = 0;
     var b = a;
-    try synth(gpa, .{ .w = 6, .h = 6, .px = &a }, &.{src}, 3);
-    try synth(gpa, .{ .w = 6, .h = 6, .px = &b }, &.{src}, 3);
+    try fill(gpa, .{ .w = 6, .h = 6, .px = &a }, &.{src}, 3);
+    try fill(gpa, .{ .w = 6, .h = 6, .px = &b }, &.{src}, 3);
     try std.testing.expectEqualSlices(u8, &a, &b);
     try std.testing.expectEqual(@as(u8, 0), a[7]);
     try std.testing.expect(std.mem.indexOfScalar(u8, &a, art.Grid.hole) == null);
@@ -137,7 +137,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             try px_sheet.read(arena, try ctx.read_sheet(), try px_args.rect(words[at..])),
         );
     }
-    try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));
+    try fill(arena, grid, sources.items, try art.cli.number(usize, words[1]));
     try art.Grid.print(out, grid);
 }
 

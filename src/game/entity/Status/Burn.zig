@@ -11,7 +11,7 @@ const unit = 60;
 burnt: [carrier.count]u16 = @splat(0),
 
 /// the whole hp carrier `slot` loses this tick with `stacks` burning; the rest kept for the next
-pub fn burn(self: *Burn, slot: usize, stacks: u3) u16 {
+pub fn tick(self: *Burn, slot: usize, stacks: u3) u16 {
     if (stacks == 0) {
         self.burnt[slot] = 0;
         return 0;

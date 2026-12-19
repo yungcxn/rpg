@@ -45,18 +45,18 @@ pub const Glyph = struct {
 // px each grid row of a cursive glyph moves right, top row first
 pub const Shear = [max_rows]u8;
 
-pub const Font = struct {
+pub const Set = struct {
     glyphs: []Glyph,
     // a `shear <px per row>` line, else 1 px per 2 rows up from the bottom
     shear: Shear,
 
-    pub fn find(self: Font, char: u8) ?*Glyph {
+    pub fn find(self: Set, char: u8) ?*Glyph {
         for (self.glyphs) |*glyph| if (glyph.ch == char) return glyph;
         return null;
     }
 };
 
-pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Font {
+pub fn parse(gpa: std.mem.Allocator, text: []const u8) !Set {
     var list: std.ArrayList(Glyph) = .empty;
     errdefer list.deinit(gpa);
     var lines = std.mem.splitScalar(u8, text, '\n');
@@ -219,7 +219,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     if (words.len < 2) return error.Usage;
     const font = try ctx.font_file(words[0]);
     const style = try art.cli.choice(font_face.Face, words[1]);
-    const redrawn: ?Font = if (words.len > 2) try ctx.font_file(words[2]) else null;
+    const redrawn: ?Set = if (words.len > 2) try ctx.font_file(words[2]) else null;
     const grid: art.Grid = .{
         .w = font.glyphs.len * art.Grid.tile_px,
         .h = art.Grid.tile_px,

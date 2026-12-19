@@ -264,12 +264,12 @@
         },
         {
           "id": "stutter-files",
-          "title": "x.X stutter: 20 files declaring their own name's type (kit.Kit, stamp.Stamp, hint.Hint)",
-          "state": "ready",
+          "title": "stutter and init lints: no pub decl named as its file; init/deinit reserved",
+          "state": "done",
           "notes": [
-            "the user 2026-12-19: kit.Kit \"illegal stutter\"; list agent/scratch/stutter.txt",
-            "done: Kit.zig, Stamp.zig, interactable.Kind, hint.Id, branch.Link; 15 left",
-            "per file: X.zig when it is that struct, else Id/Kind; then a lint (layer or style)"
+            "built: 33 renames, generic files lowercase with Of, Reload/perf init/deinit",
+            "style.zig: own_names, import_stutters, inits; layer file_case lost its exemption",
+            "the user 2026-12-19 Q&A in kb/design/code.txt; gate --gpu --full pending"
           ]
         },
         {

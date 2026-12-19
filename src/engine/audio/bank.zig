@@ -5,7 +5,7 @@ const adpcm = @import("engine:audio/adpcm.zig");
 
 /// `offsets`: each sound's first sample by its id's index, the total last; `data`: the sounds
 /// encoded one after another in id order
-pub fn Bank(comptime Id: type, comptime offsets: []const usize, comptime data: []const u8) type {
+pub fn Of(comptime Id: type, comptime offsets: []const usize, comptime data: []const u8) type {
     return struct {
         // where each sound's bytes start in `data`, one past the end last
         const starts = blk: {
@@ -65,7 +65,7 @@ test "a bank cuts its blob at the offsets and decodes each sound to its length" 
         adpcm.encode(pcm[20..], out[low_bytes..]);
         break :blk out;
     };
-    const Sounds = Bank(Id, &offsets, &data);
+    const Sounds = Of(Id, &offsets, &data);
     try std.testing.expectEqual(@as(u32, 20), Sounds.clips[0].len);
     try std.testing.expectEqual(@as(u32, 40), Sounds.clip(.high).len);
     var high: [40]i16 = undefined;

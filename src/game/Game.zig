@@ -65,7 +65,7 @@ const Kittygun = @import("system/weapon/Kittygun.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
-const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipe.Id);
+const Sounds = @import("engine:audio/sounds.zig").Of(recipe.Id);
 const Ring = @import("fx/Ring.zig");
 const Numbers = @import("fx/Numbers.zig");
 const Combo = @import("fx/Combo.zig");
@@ -324,7 +324,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
 
 // the tick in its phases, each with its perf lap; a menu, a hit stop or a rewind holds the world
 fn step_tick(self: *Game, actions: input_control.Actions) void {
-    defer lap.lap(.world);
+    defer lap.end(.world);
     defer menus.ui(self.menu_context());
     // a len store, not .empty: that would zero every entry each tick
     self.sounds.len = 0;
@@ -340,7 +340,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     }
     if (card_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
     // input, menus and the rewind check count as world, not as the particles lapped next
-    lap.lap(.world);
+    lap.end(.world);
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
@@ -362,7 +362,7 @@ fn step_props(self: *Game) void {
     particle_sound.hear(self.make_scene(), touches.slice());
     fx_numbers.step(self.make_scene());
     fx_combo.step(self.make_scene());
-    lap.lap(.particles);
+    lap.end(.particles);
 }
 
 // the player's input, emptied when the hands took the press
@@ -479,7 +479,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
     system_form.step(scene, rolling);
-    lap.lap(.player);
+    lap.end(.player);
     const kit = scene.kit();
     if (self.player.mode == .roll) fight_carry.cut_bush_ahead(scene);
     fight_carry.collect_drops(scene);
@@ -608,7 +608,7 @@ fn step_weapons(self: *Game) void {
         self.runs.glove.dropped(scene, drop);
     }
     use.step(scene);
-    lap.lap(.world);
+    lap.end(.world);
 }
 
 fn step_mobs(self: *Game) void {
@@ -618,9 +618,9 @@ fn step_mobs(self: *Game) void {
     var fenced: world_grid.Tiles.Solid = undefined;
     mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
     system_weapon.after_mobs(scene, runs);
-    lap.lap(.mobs);
+    lap.end(.mobs);
     system_world_cloud.step(self.make_scene());
-    lap.lap(.particles);
+    lap.end(.particles);
 }
 
 // returns the crowns the air lifted this tick
@@ -643,7 +643,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
         .hour = self.hour(),
         .weather = self.weather_now(),
     });
-    lap.lap(.particles);
+    lap.end(.particles);
     hurt.hazards(scene);
     return crowns;
 }
@@ -659,7 +659,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
         scene.put(.howl, echo_gain, listener.forest_side(tile_x, tile_y), echo_pitch);
     if (!self.ambience_on) {
         self.beds = .initFill(.{});
-        lap.lap(.ambience);
+        lap.end(.ambience);
         return;
     }
     const heard = ambience.sounds(.{
@@ -682,7 +682,7 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
     self.beds = heard.levels;
     self.room = heard.room;
     self.calls = heard.calls;
-    lap.lap(.ambience);
+    lap.end(.ambience);
 }
 
 fn step_clock(self: *Game) void {

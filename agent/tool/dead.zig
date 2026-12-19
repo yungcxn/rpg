@@ -27,7 +27,7 @@ const entry_points = [_][]const u8{ "main", "panic", "std_options", "build" };
 
 pub const Use = enum { nowhere, own_file };
 
-pub const Dead = struct { path: []const u8, line: usize, name: []const u8, use: Use };
+pub const Unused = struct { path: []const u8, line: usize, name: []const u8, use: Use };
 
 pub fn main(init: std.process.Init) !void {
     run(init) catch |err| return shell.end(err, usage);
@@ -71,7 +71,7 @@ fn run(init: std.process.Init) !void {
 }
 
 /// the pub decls in the decl roots whose name no other file names
-pub fn find(arena: std.mem.Allocator, all: []const sources.Source) ![]Dead {
+pub fn find(arena: std.mem.Allocator, all: []const sources.Source) ![]Unused {
     const Decl = struct {
         source: usize,
         offset: usize,
@@ -132,7 +132,7 @@ pub fn find(arena: std.mem.Allocator, all: []const sources.Source) ![]Dead {
         }
     }
 
-    var found: std.ArrayList(Dead) = .empty;
+    var found: std.ArrayList(Unused) = .empty;
     for (decls.items) |decl| {
         const uses = total.get(decl.name) orelse 0;
         if (uses > decl.own or reflected.contains(decl.name)) continue;

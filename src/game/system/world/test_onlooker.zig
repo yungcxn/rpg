@@ -26,7 +26,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
         try t.expect(interact.can_talk(&game.player));
         game.step(test_util.press(.interact));
         try t.expectEqual(
-            &reaction.reaction(.princess, form).says,
+            &reaction.of(.princess, form).says,
             game.talk.?.speech(),
         );
         game.talk = null;

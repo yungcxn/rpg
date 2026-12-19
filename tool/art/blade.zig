@@ -245,7 +245,7 @@ fn draw_parts(
         },
         .weapon => |weapon| weapon,
     };
-    const look = blade_look.look(weapon, level);
+    const look = blade_look.of(weapon, level);
     const arcs = blade_look.arcs.get(weapon);
     const full: f32 = @floatFromInt(arcs.len);
     const scale = @as(f32, @floatFromInt(parts.len orelse arcs.len)) / full;
@@ -284,7 +284,7 @@ pub fn reach_at(weapon: blade_look.Weapon, len: usize) f32 {
     const scale = @as(f32, @floatFromInt(len)) / full;
     var most: f32 = 0;
     for (0..blade_room.looks) |level| {
-        const look = blade_look.look(weapon, @intCast(level));
+        const look = blade_look.of(weapon, @intCast(level));
         const point = look.start + (paint.tip(look) - look.start) * scale;
         most = @max(most, point + @max(1, look.lead));
     }
@@ -295,7 +295,7 @@ pub fn reach_at(weapon: blade_look.Weapon, len: usize) f32 {
 pub fn hilt(weapon: blade_look.Weapon) f32 {
     var least = std.math.floatMax(f32);
     for (0..blade_room.looks) |level| {
-        least = @min(least, blade_look.look(weapon, @intCast(level)).start);
+        least = @min(least, blade_look.of(weapon, @intCast(level)).start);
     }
     return least;
 }

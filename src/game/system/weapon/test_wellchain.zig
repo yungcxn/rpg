@@ -136,7 +136,7 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     try t.expectApproxEqAbs(bite[1], centre[1], 0.5);
 }
 
-fn below(game: *Game, kind: entity_object.Object, tiles: i32) [2]i32 {
+fn below(game: *Game, kind: entity_object.Id, tiles: i32) [2]i32 {
     game.mobs.n = 0;
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);

@@ -159,7 +159,7 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     var count: usize = dialogue.signs.values.len + 2;
     for (std.enums.values(sim.Onlooker.Person)) |who| for (forms) |form| {
         if (form == .human or sim.reaction.table.get(who).get(form) == .same) continue;
-        all[count] = sim.reaction.reaction(who, form).says;
+        all[count] = sim.reaction.of(who, form).says;
         count += 1;
     };
     var people = [2]sim.speaker.Row{ sim.speaker.person, sim.speaker.person };

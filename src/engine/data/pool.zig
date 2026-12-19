@@ -3,7 +3,7 @@ const std = @import("std");
 // T has a default value and pub fn live(T) bool; slots are handed out from a ring, so with
 // equal lifetimes the ring's next slot is the oldest and a free one is found at once
 
-pub fn Pool(comptime T: type, comptime capacity: usize) type {
+pub fn Of(comptime T: type, comptime capacity: usize) type {
     if (capacity > 256) @compileError("a Pool's ring index is a u8");
     return struct {
         const Self = @This();
@@ -39,7 +39,7 @@ test "Pool: a free slot first, else the oldest; the ring goes on after the taken
             return self.left > 0;
         }
     };
-    var pool: Pool(Thing, 3) = .{};
+    var pool: Of(Thing, 3) = .{};
     for (0..3) |k| pool.take().* = .{ .left = @intCast(k + 1) };
     try std.testing.expectEqual(0, pool.next);
     pool.items[2].left = 0;

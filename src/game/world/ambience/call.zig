@@ -8,7 +8,7 @@ const audio_synth = @import("engine:audio/synth.zig");
 
 // the skylark, high over the field: a long warble of short varied syllables, runs of it with
 // a breath between, a song flight of half a minute or more
-pub const lark: maker_call.Call = .{
+pub const lark: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{ .hz = 2600, .to = 4300, .ms = 45, .gap = 10, .spread = 40 }} },
         .{ .notes = &.{.{ .hz = 4700, .to = 2900, .ms = 40, .gap = 12, .spread = 40 }} },
@@ -32,7 +32,7 @@ pub const lark: maker_call.Call = .{
 };
 
 // the yellowhammer on the field's edge: a run of quick high notes, then a long one
-pub const yellowhammer: maker_call.Call = .{
+pub const yellowhammer: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{
@@ -59,7 +59,7 @@ pub const yellowhammer: maker_call.Call = .{
 
 // the meadow pipit's song flight: thin tsips quickening as it climbs, a slowing trill as it
 // parachutes down
-pub const pipit: maker_call.Call = .{
+pub const pipit: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{ .hz = 5600, .to = 6100, .ms = 30, .gap = 150, .jitter = 20 }},
@@ -91,7 +91,7 @@ pub const pipit: maker_call.Call = .{
 };
 
 // the quail hidden in the field, by day, at dusk and at night: wet-my-lips, said a few times
-pub const quail: maker_call.Call = .{
+pub const quail: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{ .hz = 2900, .to = 3300, .ms = 60, .gap = 220, .rasp = 30, .attack = 4 },
@@ -114,7 +114,7 @@ pub const quail: maker_call.Call = .{
 };
 
 // the wren in the forest: loud and fast, high notes, a rattling trill, more notes, a trill
-pub const wren: maker_call.Call = .{
+pub const wren: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{
@@ -163,7 +163,7 @@ pub const wren: maker_call.Call = .{
 };
 
 // the chaffinch: a trill falling in steps, ending in a flourish
-pub const chaffinch: maker_call.Call = .{
+pub const chaffinch: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{ .hz = 5600, .to = 5000, .ms = 30, .gap = 45 }}, .times = .{ 4, 6 } },
         .{ .notes = &.{.{ .hz = 4600, .to = 4000, .ms = 32, .gap = 50 }}, .times = .{ 3, 5 } },
@@ -181,7 +181,7 @@ pub const chaffinch: maker_call.Call = .{
 };
 
 // the great tit: tea-cher pairs, one every half second
-pub const great_tit: maker_call.Call = .{
+pub const great_tit: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{ .hz = 4900, .to = 4800, .ms = 100, .gap = 60 },
@@ -197,7 +197,7 @@ pub const great_tit: maker_call.Call = .{
 };
 
 // the blackbird: slow fluted motifs, low and mellow, some ending in a high twitter
-pub const blackbird: maker_call.Call = .{
+pub const blackbird: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{
             .hz = 1700,
@@ -228,7 +228,7 @@ pub const blackbird: maker_call.Call = .{
 };
 
 // the wood pigeon: a soft five note verse with a long stressed second note, a few verses
-pub const pigeon: maker_call.Call = .{
+pub const pigeon: maker_call.Spec = .{
     .phrases = &.{.{ .notes = &.{
         .{ .hz = 460, .to = 440, .ms = 260, .gap = 110, .attack = 40, .lfo = 5, .fm = 3 },
         .{ .hz = 520, .to = 480, .ms = 480, .gap = 90, .attack = 50, .lfo = 5, .fm = 3 },
@@ -255,7 +255,7 @@ const churr: maker_call.Note = .{
 };
 
 // the reed warbler in the reeds: chattering units, each said two to four times
-pub const reed_warbler: maker_call.Call = .{
+pub const reed_warbler: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{churr}, .times = .{ 2, 4 } },
         .{
@@ -298,7 +298,7 @@ pub const reed_warbler: maker_call.Call = .{
 };
 
 // the coot on the pond: a loud kowk, a sharp pitt, a short kt
-pub const coot: maker_call.Call = .{
+pub const coot: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{
             .wave = .pulse,
@@ -337,7 +337,7 @@ pub const coot: maker_call.Call = .{
 };
 
 // the crow, anywhere: two to five hoarse caws near 600 hz, rough at about 50 hz
-pub const crow: maker_call.Call = .{
+pub const crow: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{.{
             .wave = .pulse,
@@ -362,7 +362,7 @@ pub const crow: maker_call.Call = .{
 };
 
 // the tawny owl: his long hoot, near four seconds of silence, a short hoo, a quavering hoot
-pub const owl: maker_call.Call = .{
+pub const owl: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{ .hz = 760, .to = 800, .ms = 720, .attack = 60, .lfo = 3, .fm = 5 }},
@@ -386,7 +386,7 @@ pub const owl: maker_call.Call = .{
 };
 
 // the female's ke-wick (1.2 down to 1, up to 1.4 khz); her mate hoots back
-pub const ke_wick: maker_call.Call = .{
+pub const ke_wick: maker_call.Spec = .{
     .phrases = &.{.{ .notes = &.{
         .{
             .wave = .pulse,
@@ -416,7 +416,7 @@ pub const ke_wick: maker_call.Call = .{
 };
 
 // a fox far off: a vixen's hoarse falling scream, or a run of wow barks
-pub const fox: maker_call.Call = .{
+pub const fox: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{
             .wave = .pulse,
@@ -457,7 +457,7 @@ pub const fox: maker_call.Call = .{
 
 // the nightjar over the field: a long churr of ~32 notes a second, its higher slower part
 // and lower faster part trading every second or two
-pub const nightjar: maker_call.Call = .{
+pub const nightjar: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{
             .hz = 1500,
@@ -485,7 +485,7 @@ pub const nightjar: maker_call.Call = .{
 };
 
 // something walking in the leaf litter off in the dark: crackling steps, one to three a second
-pub const steps: maker_call.Call = .{
+pub const steps: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{
@@ -520,7 +520,7 @@ pub const steps: maker_call.Call = .{
 };
 
 // a twig snapping: a sharp crack, sometimes a second one
-pub const twig: maker_call.Call = .{
+pub const twig: maker_call.Spec = .{
     .phrases = &.{.{ .notes = &.{
         .{
             .wave = .noise,
@@ -537,7 +537,7 @@ pub const twig: maker_call.Call = .{
 };
 
 // a trunk creaking in a gust: the wood slips in quick pulses on its own tone
-pub const trunk: maker_call.Call = .{
+pub const trunk: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{
@@ -577,7 +577,7 @@ pub const trunk: maker_call.Call = .{
 
 // bubbles at the shore (minnaert: about 3.3 khz at a 1 mm radius): a sine dying fast, its
 // pitch rising as the bubble nears the surface; now and then a little run of them
-pub const bubbles: maker_call.Call = .{
+pub const bubbles: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{.{
             .hz = 2200,
@@ -596,7 +596,7 @@ pub const bubbles: maker_call.Call = .{
 
 // the min-min cicada in the crowns: a buzz of about 45 pulses a second swelling in, a longer
 // one tailing off in pitch; each singer drifts in pitch and pace
-pub const cicada: maker_call.Call = .{
+pub const cicada: maker_call.Spec = .{
     .phrases = &.{
         .{ .notes = &.{.{
             .wave = .pulse,
@@ -628,7 +628,7 @@ pub const cicada: maker_call.Call = .{
 };
 
 // the abura cicada: a sizzle of noise high in the band, its rattle slow in and out
-pub const cicada_abura: maker_call.Call = .{
+pub const cicada_abura: maker_call.Spec = .{
     .phrases = &.{.{ .notes = &.{.{
         .wave = .noise,
         .hz = 13000,
@@ -643,7 +643,7 @@ pub const cicada_abura: maker_call.Call = .{
 };
 
 // the higurashi at dusk and dawn: ka-na-ka-na, each run lower than the last
-pub const higurashi: maker_call.Call = .{
+pub const higurashi: maker_call.Spec = .{
     .phrases = &.{
         .{
             .notes = &.{.{
@@ -687,7 +687,7 @@ pub const higurashi: maker_call.Call = .{
 };
 
 // a frog at the pond: a rasping croak or two, a throat swelling on a low note
-pub const frog: maker_call.Call = .{
+pub const frog: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{
@@ -725,7 +725,7 @@ pub const frog: maker_call.Call = .{
 };
 
 // a lower frog that trills: a quick run of soft pops
-pub const frog_trill: maker_call.Call = .{
+pub const frog_trill: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{.{
             .hz = 520,
@@ -746,7 +746,7 @@ pub const frog_trill: maker_call.Call = .{
 };
 
 // a woodpecker drumming: a dozen quick knocks on a hollow trunk, fading as it goes
-pub const woodpecker: maker_call.Call = .{
+pub const woodpecker: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{
@@ -777,7 +777,7 @@ pub const woodpecker: maker_call.Call = .{
 };
 
 // a relic's old metal settling: a tick, then a thin ring dying away, now and then a second
-pub const relic_ping: maker_call.Call = .{
+pub const relic_ping: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{
             .{ .wave = .noise, .hz = 9000, .ms = 8, .attack = 1, .decay = 4 },
@@ -800,7 +800,7 @@ pub const relic_ping: maker_call.Call = .{
 };
 
 // a relic's old metal creaking: a buzzing groan sliding down, wobbling as it gives
-pub const relic_creak: maker_call.Call = .{
+pub const relic_creak: maker_call.Spec = .{
     .phrases = &.{.{
         .notes = &.{.{
             .wave = .pulse,

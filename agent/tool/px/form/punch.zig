@@ -497,7 +497,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
                 if (p == stage and t % 2 == 0) .snow else cannon.ramps[stage][2],
             );
         };
-        if (charging) charge.charge(canvas.*, t, c, stage, fist.x, fist.y, bx, form_fx.ground);
+        if (charging) charge.frame(canvas.*, t, c, stage, fist.x, fist.y, bx, form_fx.ground);
         canvas.remap = &cannon.maps[level_index];
         if (t >= rel and da < 8) drive_flash(canvas.*, level, da, fist.x, fist.y);
         if (struck and k < 14) impact(canvas.*, level, k, target.hit[0], target.hit[1]);

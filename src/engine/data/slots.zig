@@ -1,6 +1,6 @@
 //! a sparse side table for the few entries of one kind in a table: a row each, found by index
 
-pub fn Slots(comptime Row: type, comptime capacity: usize) type {
+pub fn Of(comptime Row: type, comptime capacity: usize) type {
     return struct {
         const Self = @This();
         const no_slot = 255;

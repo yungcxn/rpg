@@ -20,7 +20,7 @@ not built, and why:
 - mob hot arrays as MultiArrayList: already struct of arrays at types.max 16, no allocator;
   MultiArrayList spells r.hp[i] as r.list.items(.hp)[i] at ~400 sites for the same layout, and
   mobs cost 0.017 ms a frame.
-- Blasters onto engine data/Slots.zig (Herd and tripod use it): ~8 lines, the cone methods stay.
+- Blasters onto engine data/slots.zig (Herd and tripod use it): ~8 lines, the cone methods stay.
 - view/mob.zig sprite() as one switch: the grazer body needs its own function, no gain.
 - per kind allowed State and Event sets instead of the unreachable lists (entity/mob/cue.zig,
   view/mob/): ~12 lines less but a set to keep.

@@ -37,7 +37,7 @@ pub const Overworld = struct {
     interactable_kind: []const interactable.Kind,
     interactable_arg: []const u8,
     obj_pos: []const [2]i32,
-    obj_kind: []const entity_object.Object,
+    obj_kind: []const entity_object.Id,
     ledge: [world_grid.w * world_grid.h]bool,
     shallow: [world_grid.w * world_grid.h]bool,
     surface: [world_grid.w * world_grid.h]world_ground.Surface,

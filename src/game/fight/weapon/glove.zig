@@ -1,7 +1,7 @@
 //! the hands scroll: a white glove's Backpfeifen, the flick, the stomp, the count (combat.txt)
 
 const combat = @import("../combat.zig");
-const FightSounds = @import("../Sounds.zig");
+const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
@@ -61,7 +61,7 @@ pub const class: combat.Class = .{ .kind = .scroll, .bag = true, .charge = charg
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 // every cast and blow names its own sound (system/weapon/Glove.zig)
-pub const sounds: FightSounds = .{ .swing = .glove_up, .hit = .glove_slap };
+pub const sounds: Sounds = .{ .swing = .glove_up, .hit = .glove_slap };
 pub const hit_sprays = Spray.none;
 
 // the slap from the near side, back from the far side, the flick; the held heavy counts

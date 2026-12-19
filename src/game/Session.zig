@@ -93,7 +93,7 @@ pub fn init(self: *Session, host: *Host, options: *const Options) Error!void {
         },
         .last = host.platform.seconds(),
     };
-    if (build_options.dev) sim.give.give(&self.game, options.give) catch |err| {
+    if (build_options.dev) sim.give.named(&self.game, options.give) catch |err| {
         std.log.err("--give {s}: {s} (items: {s}; cards: {s})", .{
             options.give, @errorName(err), sim.give.item_names, sim.give.card_names,
         });
@@ -264,7 +264,7 @@ pub fn frame(self: *Session, host: *Host) error{RenderFailed}!void {
         self.game.step(actions);
         self.clock_held = self.game.tick == tick_was;
         self.game.hear(host.audio);
-        sim.lap.lap(.ambience);
+        sim.lap.end(.ambience);
         if (build_options.dev and self.remote.ticked()) if (dev_ctl(host)) |ctl| {
             const control_view = self.remote_view(view);
             ctl.reply(sim.Control.state_line(
@@ -332,7 +332,7 @@ fn draw_frame(
         load,
     );
     if (build_options.dev and self.remote.debug.on) {
-        sim.lap.lap(.scene);
+        sim.lap.end(.scene);
         const paused: engine_pace.FrameTime = .{ .ms = null };
         const frame_time = if (self.remote.paused) paused else self.frame_time;
         const over = sprite_buf[sprites.len..];
@@ -347,7 +347,7 @@ fn draw_frame(
             frame_time,
         );
         sprites = sprite_buf[0 .. sprites.len + overlay_len];
-        sim.lap.lap(.overlay);
+        sim.lap.end(.overlay);
     }
     const own = light.lights(&light_buf, &self.game, self.look, cam, view);
     const more = if (build_options.dev)
@@ -356,7 +356,7 @@ fn draw_frame(
         0;
     const lit = light_buf[0 .. own.len + more];
     const frame_out = sim.view_scene.frame(&self.game, cam, sprites, lit, self.remote.fx);
-    sim.lap.lap(.scene);
+    sim.lap.end(.scene);
     renderer.timing = build_options.dev and sim.lap.laps.on;
     renderer.render(frame_out) catch |err| {
         std.log.err("render: {s}", .{@errorName(err)});
