@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
-const engine_particle = @import("engine:particle.zig");
 const item_catalog = @import("../../item/catalog.zig");
 const lighting = @import("../../world/lighting.zig");
 const health = @import("../../player/health.zig");
@@ -76,16 +75,15 @@ pub fn use_held(scene: Scene) bool {
     return true;
 }
 
-// FIXME wpx: fixed.unit of an axis way and scale for way * n * one; fix: from_px(way * n)
 // where a flare or the bait lands: a short toss ahead, kept off the hands so the mobs it
 // draws are not on you; short of the first wall on the way
 fn landing(scene: Scene) @Vector(2, i32) {
     const from = scene.player.feet_middle();
-    const way = fixed.unit(scene.player.dir.way());
-    var at = from + fixed.scale(way, interact.talk_reach_px * fixed.one);
+    const way = scene.player.dir.way();
+    var at = from + fixed.from_px(way * @as(@Vector(2, i32), @splat(interact.talk_reach_px)));
     var px_out: i32 = interact.talk_reach_px + toss_step;
     while (px_out <= toss_px) : (px_out += toss_step) {
-        const next = from + fixed.scale(way, px_out * fixed.one);
+        const next = from + fixed.from_px(way * @as(@Vector(2, i32), @splat(px_out)));
         if (scene.solid[game_overworld.tile_index(fixed.px(next))]) break;
         at = next;
     }
@@ -99,7 +97,7 @@ pub fn step(scene: Scene) void {
         flare.left -= 1;
         if (flare.left % ember_every == 0) {
             const velocity = [3]f32{ parts.range(-0.15, 0.15), 0, parts.range(0.3, 0.5) };
-            const at = engine_particle.shifted(flare.at, .{ parts.range(-1, 1), 0 });
+            const at = flare.at + fixed.from_floats(.{ parts.range(-1, 1), 0 });
             parts.emit(.ember, at, Uses.flare_height, velocity);
         }
         if (flare.left % spark_every == 0) {
@@ -115,7 +113,7 @@ pub fn step(scene: Scene) void {
         uses.bait.left -= 1;
         if (uses.bait.left % scent_every == 0) {
             const velocity = [3]f32{ parts.range(-0.1, 0.1), 0, parts.range(0.15, 0.25) };
-            const at = engine_particle.shifted(uses.bait.at, .{ parts.range(-2, 2), 0 });
+            const at = uses.bait.at + fixed.from_floats(.{ parts.range(-2, 2), 0 });
             parts.emit(.scent, at, 2, velocity);
         }
     }
@@ -123,7 +121,7 @@ pub fn step(scene: Scene) void {
         const feet = scene.player.feet();
         const across = parts.range(0, @floatFromInt(feet[2]));
         const heels = fixed.from_px(.{ feet[0], feet[1] + feet[3] });
-        const at = engine_particle.shifted(heels, .{ across, 0 });
+        const at = heels + fixed.from_floats(.{ across, 0 });
         parts.emit(.balm, at, parts.range(2, 14), .{ 0, 0, parts.range(0.1, 0.25) });
     }
 }

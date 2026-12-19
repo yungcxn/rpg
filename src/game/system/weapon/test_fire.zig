@@ -19,7 +19,7 @@ const game_overworld = @import("../../overworld.zig");
 const t = std.testing;
 
 // the fire scroll in hand, a mob `dx` px to the right, mana full
-fn scroll_at(dx: f32, kind: entity_mob.Kind) Game {
+fn scroll_at(dx: i32, kind: entity_mob.Kind) Game {
     var game = Game.init_plain();
     test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{kind});
     _ = test_util.mob_target(&game, dx);
@@ -130,8 +130,8 @@ test "fire: the ring catches the dummy standing in it, then not again for a whil
     game.mobs.n = 0;
     game.player.weapon = .fire;
     game.vitals.mana = health.in_parts(game.skilltree.vessel);
-    const dummy = fixed.to_float(Dummy.feet(game_overworld.built.dummy));
-    test_util.feet_at(&game, dummy - @Vector(2, f32){ Fire.circle_px, 0 });
+    const dummy = Dummy.feet(game_overworld.built.dummy);
+    test_util.feet_at(&game, dummy - fixed.from_px(.{ Fire.circle_px, 0 }));
     game.runs.fire.on = true;
     game.runs.fire.step(test_util.context(&game), null);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);

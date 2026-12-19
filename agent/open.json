@@ -322,11 +322,10 @@
         {
           "id": "wpx-fix",
           "title": "whole px audit 2: fix every audit FIXME, a test per bug, goldens reviewed",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "66 FIXME wpx (grep); bugs first: nova ring and fire flash 256x off, sight corner leak",
-            "nova and fire flash get a frame test (no golden draws them); one fixed whole px fn",
-            "runtime splits (ledge hop, Grip, fling_pot): the rule's call; agent/scratch/wpx-mark"
+            "66 FIXME wpx (grep); bugs first; nova, fire flash, px_float fixed with tests",
+            "bugs, sight leak, test slips done; splits: timed arc exception (kb); smells next"
           ]
         },
         {
@@ -334,8 +333,9 @@
           "title": "perf-perfection: reconcile a992d193..HEAD, each miss or mess a detailed sub",
           "state": "ready",
           "notes": [
-            "the user 2026-12-19: no FIXMEs; plan vs built, kb/perf.txt numbers, ab",
-            "its subs worked at once, before ebur resumes (ebur-bow sorts after)"
+            "the user 2026-12-19: no FIXMEs; plan vs built, kb/perf.txt numbers, ab (wpx-fix in)",
+            "its subs worked at once, before ebur resumes (ebur-bow sorts after)",
+            "proofs/ lean models checked against the sim's integers (old Mobs.zig FIXME)"
           ]
         }
       ]

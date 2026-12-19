@@ -106,14 +106,12 @@ pub fn fetching(
     if (mobs.alive(stray)) {
         mobs.herd.set_stray(stray, false);
         const over = fixed.distance(stray_mid, ring.center) - ring.radius + home_margin;
-        const run: f32 = @floatFromInt(mobs.row(stray).run);
+        const run = mobs.row(stray).run;
         mobs.state[stray] = .patrol;
         mobs.timer[stray] = 0;
         mobs.aim[stray] = fixed.unit(ring.center - stray_mid);
-        // FIXME wpx: a float ceil of two subpixel ints; fix:
-        //   @divFloor(@max(over, 0) + run - 1, run)
-        const drive_ticks = @ceil(@as(f32, @floatFromInt(@max(over, 0))) / run);
-        mobs.herd.drive(stray, @intFromFloat(@min(255, drive_ticks)));
+        const drive_ticks = @divFloor(@max(over, 0) + run - 1, run);
+        mobs.herd.drive(stray, @intCast(@min(255, drive_ticks)));
     }
     if (mobs.hit(i, stray_mid, shed.self_harm, 0) != .down) {
         mobs.state[i] = .recover;
@@ -210,12 +208,10 @@ pub fn rolled_into(mobs: *Mobs, i: usize, recover: u16) void {
     mobs.aim[i] = .{ 0, 0 };
 }
 
-// FIXME wpx: float only because the sides are f32; fix: sides as fixed.sub(cos), compare
-//   @abs(dot) <= side * one in i64
-/// ways `one` long whose dot (a share of `one` squared) is within `limit` of square
-pub fn side_of(away: @Vector(2, i32), face: @Vector(2, i32), limit: f32) bool {
-    const dot: f32 = @floatFromInt(fixed.dot(away, face));
-    return @abs(dot) <= limit * fixed.one * fixed.one;
+/// ways `one` long whose dot (a share of `one` squared) is within `limit` (a cos times `one`) of
+/// square
+pub fn side_of(away: @Vector(2, i32), face: @Vector(2, i32), limit: i32) bool {
+    return @abs(fixed.dot(away, face)) <= @as(i64, limit) * fixed.one;
 }
 
 pub fn turnabout(

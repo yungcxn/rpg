@@ -129,7 +129,7 @@ test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks
 }
 
 // a still mob `dx` px right of the player, facing it, deep in hp; Dreck in hand
-fn dreck_at(game: *Game, dx: f32) void {
+fn dreck_at(game: *Game, dx: i32) void {
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .dreck;
     game.mobs.hp[0] = 2000;

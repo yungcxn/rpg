@@ -93,11 +93,12 @@ fn length_part(self: *const Rewind, fraction: f32) i32 {
     return @intFromFloat(@round(fraction * @as(f32, @floatFromInt(self.length()))));
 }
 
-// FIXME wpx: float share between i32 points; fix: a + (b - a) * left / segment in i32
-//   (under 1536 squared), blend keeps float for draw_t only
 // `left` of the `segment` subpixels from a to b
 fn partway(a: @Vector(2, i32), b: @Vector(2, i32), left: i32, segment: i32) @Vector(2, i32) {
-    return blend(a, b, @as(f32, @floatFromInt(left)) / @as(f32, @floatFromInt(segment)));
+    const way: @Vector(2, i64) = b - a;
+    const scaled = way * @as(@Vector(2, i64), @splat(left));
+    const gone = @divTrunc(scaled, @as(@Vector(2, i64), @splat(segment)));
+    return a + @as(@Vector(2, i32), @intCast(gone));
 }
 
 // the point `fraction` of the trail's length from where the rewind began; home exactly at 1

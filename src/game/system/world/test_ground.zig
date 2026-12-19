@@ -38,7 +38,7 @@ test "shallow water slows the player down" {
     const start_x = fixed.to_float(game.player.pos)[0];
     for (0..10) |_| game.step(test_util.press(.right));
     const in_water = fixed.to_float(game.player.pos)[0] - start_x;
-    game.player.place(game_overworld.built.spawn);
+    game.player.place(fixed.from_px(game_overworld.built.spawn));
     const end_x = fixed.to_float(game.player.pos)[0];
     for (0..10) |_| game.step(test_util.press(.right));
     try t.expect(in_water < fixed.to_float(game.player.pos)[0] - end_x);

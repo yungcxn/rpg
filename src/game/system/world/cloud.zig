@@ -82,8 +82,6 @@ fn feel(scene: Scene) void {
     }
 }
 
-// FIXME wpx: a whole px middle floated only for Clouds.tile_at and add; fix: a whole px
-//   tile index
 // the Hedgecutter through tall plants
 pub fn cut(scene: Scene, box: [4]i32) void {
     if (scene.player.fighter() != .hedgecutter) return;
@@ -94,41 +92,39 @@ pub fn cut(scene: Scene, box: [4]i32) void {
         var x = @divFloor(box[0], tile) * tile;
         while (x < box[0] + box[2]) : (x += tile) {
             const middle = @Vector(2, i32){ x + tile / 2, y + tile / 2 };
-            const mid: @Vector(2, f32) = @floatFromInt(middle);
-            const t = Clouds.tile_at(mid) orelse continue;
+            const t = Clouds.tile_of(middle) orelse continue;
             if (game_overworld.built.tall[t] == .none) continue;
-            scene.clouds.add(&game_overworld.built.cover, .chaff, mid, chaff_cut);
+            const spot: @Vector(2, f32) = @floatFromInt(middle);
+            scene.clouds.add(&game_overworld.built.cover, .chaff, spot, chaff_cut);
             cut_any = true;
         }
     }
     if (cut_any) scene.play_at(.chaff_whisk, fixed.middle(box)[0]);
 }
 
-// FIXME wpx: the tile loop in float px, from_floats per tile and atan2 again; fix: a
-//   whole px loop as cut, angle_of(cone)
 // the bang blows its cone clear; its dust front settles at the cone's far edge
 pub fn bang(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
     const rule = mobs.row(i).blast.?;
-    const middle = fixed.to_float(mobs.middle(i));
-    const tile: f32 = layout.tile_px;
-    const depth = fixed.float_of(rule.depth);
-    var y = @floor((middle[1] - depth) / tile) * tile;
-    while (y <= middle[1] + depth) : (y += tile) {
-        var x = @floor((middle[0] - depth) / tile) * tile;
-        while (x <= middle[0] + depth) : (x += tile) {
-            const mid = @Vector(2, f32){ x + tile / 2, y + tile / 2 };
-            if (!mobs.in_blast(i, fixed.from_floats(mid))) continue;
-            if (Clouds.tile_at(mid)) |cell| scene.clouds.clear_tile(cell);
+    const center = fixed.px(mobs.middle(i));
+    const tile = layout.tile_px;
+    const depth = @divFloor(rule.depth, fixed.one);
+    var y = @divFloor(center[1] - depth, tile) * tile;
+    while (y <= center[1] + depth) : (y += tile) {
+        var x = @divFloor(center[0] - depth, tile) * tile;
+        while (x <= center[0] + depth) : (x += tile) {
+            const mid = @Vector(2, i32){ x + tile / 2, y + tile / 2 };
+            if (!mobs.in_blast(i, fixed.from_px(mid))) continue;
+            if (Clouds.tile_of(mid)) |cell| scene.clouds.clear_tile(cell);
         }
     }
-    const cone = fixed.to_float(mobs.blasters.cone(i));
-    const dir = std.math.atan2(cone[1], cone[0]);
+    const middle = fixed.to_float(mobs.middle(i));
+    const dir = fixed.angle_of(mobs.blasters.cone(i));
     const half_cone = std.math.degreesToRadians(rule.cone / 2);
     for (0..bang_rays) |k| {
         const spread = @as(f32, @floatFromInt(k)) / (bang_rays - 1) * 2 - 1;
         const angle = dir + spread * half_cone;
-        const reach = fixed.float_of(rule.depth) + tile / 2;
+        const reach = fixed.float_of(rule.depth) + layout.tile_px / 2;
         const at = @Vector(2, f32){
             middle[0] + @cos(angle) * reach,
             middle[1] + @sin(angle) * reach,

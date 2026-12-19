@@ -14,7 +14,7 @@ const layout = @import("engine:shader/layout.zig");
 const t = std.testing;
 const tile = layout.tile_px;
 
-fn bow_game(dx: f32, level: u2) Game {
+fn bow_game(dx: i32, level: u2) Game {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 1000;

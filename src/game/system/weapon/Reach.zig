@@ -64,14 +64,6 @@ fn rake_way(way: @Vector(2, i32), passed: u32) @Vector(2, i32) {
     return fixed.rotate(fixed.from_px(way), rake_turns[passed % rake_turns.len]);
 }
 
-// FIXME wpx: the float twin of rake_way, right only while active is 96; fix: angle_of(out)
-//   - pi / 2 in rake, drop it and rake's active
-// `passed` ticks into its rounds about the feet, from the facing back to it each round
-fn rake_angle(start: f32, active: u16, passed: u32) f32 {
-    const share = @as(f32, @floatFromInt(passed)) / @as(f32, @floatFromInt(active));
-    return start + std.math.tau * fight_weapon_reach.rake_rounds * share;
-}
-
 /// a Reach blow landed on mob i: a thrust holds a light one off at the point, the run throws
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck, and
 /// a heavy or the rake landed on it hops back out after
@@ -250,7 +242,6 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
         const round: i8 = @intCast(into / fight_weapon_reach.rake_round);
         scene.sounds.put(.reach_rake, Mixer.full, 0, round * round_pitch);
     }
-    const angle = rake_angle(scene.player.dir.angle(), active, passed);
     const out = rake_way(scene.player.dir.way(), passed);
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
@@ -261,7 +252,7 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
         scene.parts,
         scene.vitals.wetness,
         tip,
-        angle - std.math.pi / 2.0,
+        fixed.angle_of(out) - std.math.pi / 2.0,
         0.6,
         2,
     );

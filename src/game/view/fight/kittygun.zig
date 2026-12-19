@@ -28,14 +28,10 @@ pub fn add(sorted: *Sorted, seen: FightSeen) void {
     };
     const level = seen.skilltree.blade_gain(.kittygun);
     const mouth = art_player.kitty.flash_at[level].get(cat.dir);
-    // FIXME wpx: the raking cat sits on the prey's middle with its fraction, @round slips it
-    //   1 px against the floored mob; fix: @floatFromInt(fixed.px(cat.pos) - mouth)
-    const at = fixed.to_float(cat.pos);
-    const corner = at - @Vector(2, f32){ @floatFromInt(mouth[0]), @floatFromInt(mouth[1]) };
+    const corner: @Vector(2, f32) = @floatFromInt(fixed.px(cat.pos) - mouth);
     const look = art_player.kitty.cats[level].get(dir);
     const sheet_cell = look.cell(@backingInt(frame));
-    const top_left = @round(corner);
-    const sprite = cell.sprite(top_left[0], top_left[1], sheet_cell, cat_tiles, cat_tiles);
+    const sprite = cell.sprite(corner[0], corner[1], sheet_cell, cat_tiles, cat_tiles);
     if (cull.casts_in(sprite, seen.cam, seen.view)) {
         sorted.add_keyed(sprite, cull.bottom(sprite));
     }
@@ -112,7 +108,7 @@ fn corner_on(figure: layout.Sprite) @Vector(2, f32) {
 }
 
 test "the cat leaps out of the arms from where they held it, its rounds from its mouth" {
-    var player = Player.init(fixed.from_floats(.{ 37, 52 }));
+    var player = Player.init(fixed.from_px(.{ 37, 52 }));
     for (std.enums.values(SheetStrip.Dir)) |facing| for (0..3) |level| {
         player.dir = facing;
         const on_body = corner_on(player_look.sprite_at(&player, 1));

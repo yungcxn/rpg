@@ -85,7 +85,8 @@ pub const Freewheel = struct {
     // whole px a tick (mob/Roll.zig)
     speed: i32,
     ticks: u16,
-    side: f32,
+    // the side's edge as a cos times `one` (mob/special.zig side_of)
+    side: i32,
     slam_harm: u16,
     slam_poise: u8,
     hit_harm: u16,
@@ -106,7 +107,8 @@ pub const Footing = struct {
     window: u8,
 };
 
-pub const Turnabout = struct { side: f32 };
+// side: the side's edge as a cos times `one` (mob/special.zig side_of)
+pub const Turnabout = struct { side: i32 };
 
 pub const Decoy = struct {
     mouth: i32,
@@ -235,7 +237,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
     }
     if (kind.freewheel) |freewheel| {
         if (kind.guard == null) @compileError("a freewheel needs a tucked shell");
-        const side_in_range = freewheel.side > 0 and freewheel.side < 1;
+        const side_in_range = freewheel.side > 0 and freewheel.side < fixed.one;
         const moves = freewheel.speed > 0 and freewheel.ticks > 0;
         if (!moves or !side_in_range)
             @compileError("a roll that never moves or a side out of range");
@@ -271,7 +273,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         if (decoy.knocked <= 0) @compileError("a jam that every drift sets off");
     }
     if (kind.turnabout) |turnabout| {
-        const side_in_range = turnabout.side > 0 and turnabout.side < 1;
+        const side_in_range = turnabout.side > 0 and turnabout.side < fixed.one;
         if (kind.blast == null or !side_in_range)
             @compileError("turnabout needs a blast and a side in range");
     }

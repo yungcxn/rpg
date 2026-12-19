@@ -16,7 +16,7 @@ const game_overworld = @import("../../overworld.zig");
 const t = std.testing;
 
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
-fn boulderhead_at(game: *Game, dx: f32) void {
+fn boulderhead_at(game: *Game, dx: i32) void {
     game.solid = @splat(false);
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .boulderhead;

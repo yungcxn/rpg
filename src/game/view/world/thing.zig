@@ -37,9 +37,8 @@ pub fn add_objects(
 
     if (carry.shot) |shot| {
         const sheet_cell = timing.object_cell(game_overworld.built.obj_kind[shot.obj]);
-        const ground: @Vector(2, f32) = @floatFromInt(fixed.px(shot.pos));
-        // FIXME wpx: a vector to floor one scalar; fix: shot.z >> 8 or a scalar fixed fn
-        const lift: f32 = @floatFromInt(fixed.px(.{ 0, shot.z })[1]);
+        const ground = fixed.px_float(shot.pos);
+        const lift: f32 = @floatFromInt(@divFloor(shot.z, fixed.one));
         const at = [2]f32{
             ground[0] - layout.tile_px / 2,
             ground[1] - layout.tile_px - lift,
@@ -75,7 +74,7 @@ pub fn add_loose(
 
     for (carry.drops.items) |dropped| if (dropped.alive) {
         const icon = item_catalog.table.getPtrConst(dropped.item).icon;
-        const at: @Vector(2, f32) = @floatFromInt(fixed.px(dropped.pos));
+        const at = fixed.px_float(dropped.pos);
         sorted.add(cell.sprite(at[0], at[1], icon, 1, 1));
     };
 }
@@ -137,7 +136,7 @@ pub fn add_laid(sorted: *Sorted, uses: *const Uses, cam: [2]f32, view: [2]f32) v
 }
 
 fn add_laid_one(sorted: *Sorted, spot: @Vector(2, i32), icon: u32, cam: [2]f32, view: [2]f32) void {
-    const at: @Vector(2, f32) = @floatFromInt(fixed.px(spot));
+    const at = fixed.px_float(spot);
     const sprite = cell.sprite(at[0] - laid_foot[0], at[1] - laid_foot[1], icon, 1, 1);
     if (cull.casts_in(sprite, cam, view)) sorted.add(sprite);
 }

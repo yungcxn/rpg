@@ -20,7 +20,7 @@ const fight_weapon_kittygun = @import("../../fight/weapon/kittygun.zig");
 
 const t = std.testing;
 
-fn kitty_game(dx: f32) Game {
+fn kitty_game(dx: i32) Game {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 1000;
@@ -113,13 +113,13 @@ test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the a
 
 // an open field, the player holding Kittygun `below` px under the dummy and `across` px right
 // of it, facing up, no mobs
-fn dummy_field(below: f32, across: f32) Game {
+fn dummy_field(below: i32, across: i32) Game {
     var game = Game.init_plain();
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const dummy: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), game_overworld.built.dummy));
-    test_util.feet_at(&game, dummy + @Vector(2, f32){ across, below });
+    const dummy: @Vector(2, i32) = game_overworld.built.dummy;
+    test_util.feet_at(&game, fixed.from_px(dummy + @Vector(2, i32){ across, below }));
     game.player.weapon = .kittygun;
     game.player.dir = .up;
     return game;

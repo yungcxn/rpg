@@ -1,7 +1,6 @@
 //! Glowy in play: throw, recall, the way home, the catch and its cut (flight: Shots' glowy kind)
 
 const fixed = @import("engine:fixed.zig");
-const engine_particle = @import("engine:particle.zig");
 const health = @import("../../player/health.zig");
 const fight_shot = @import("../fight/shot.zig");
 const input_control = @import("../../input/control.zig");
@@ -186,7 +185,7 @@ fn shed(scene: Scene, blade_box: [4]i32) void {
         const out = any - facing * @as(@Vector(2, f32), @splat(2 * behind));
         const along = far * parts.range(edge_share[0], edge_share[1]);
         const edge = out * @as(@Vector(2, f32), @splat(along));
-        const at = engine_particle.shifted(scene.player.feet_middle(), edge);
+        const at = scene.player.feet_middle() + fixed.from_floats(edge);
         const height = parts.range(blade_z[0], blade_z[1]);
         const kind: particle_kind.Id = kind: {
             if (k < each.glints) break :kind .glint;
@@ -210,9 +209,8 @@ fn spin(self: *Glowy, scene: Scene, i: usize) void {
 
     const speed = Shots.speed_at(spec, shots.age[i]);
     const before = @divFloor(self.flown, whoosh);
-    // FIXME wpx: a blade resting unstuck spins flown up for good, i32 overflow after ~64 h;
-    //   fix: @mod by the whoosh and turn period (10752 is a multiple of both)
-    self.flown += speed + idle;
+    // kept within one spin, a whole number of whooshes: a blade at rest spins on for good
+    self.flown = @mod(self.flown + speed + idle, fixed.sub(turn_px));
     if (speed < whoosh_from or @divFloor(self.flown, whoosh) == before) return;
 
     // a float temporary: the whoosh's gain and pitch curve
@@ -235,12 +233,10 @@ fn stick(scene: Scene) ?@Vector(2, i32) {
     return fixed.unit(.{ x, y });
 }
 
-// FIXME wpx: the cross product inline; fix: fixed.cross(dir, way)
 // `dir` turned toward `way` (both `one` long) by at most the turn `most`
 fn turned(dir: @Vector(2, i32), way: @Vector(2, i32), most: @Vector(2, i32)) @Vector(2, i32) {
     if (fixed.dot(dir, way) >= @as(i64, most[0]) * fixed.one) return way;
-    const cross = @as(i64, dir[0]) * way[1] - @as(i64, dir[1]) * way[0];
-    const side: i32 = if (cross < 0) -1 else 1;
+    const side: i32 = if (fixed.cross(dir, way) < 0) -1 else 1;
     return fixed.unit(fixed.rotate(dir, most * @Vector(2, i32){ 1, side }));
 }
 

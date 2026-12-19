@@ -16,7 +16,7 @@ const test_util = @import("../test_util.zig");
 
 const t = std.testing;
 
-fn reach_at(kind: entity_mob.Kind, dx: f32, level: u2) Game {
+fn reach_at(kind: entity_mob.Kind, dx: i32, level: u2) Game {
     var game = Game.init_plain();
     game.mobs.kind[0] = kind;
     _ = test_util.mob_target(&game, dx);
@@ -336,7 +336,7 @@ test "reach: the heavy hops back off a heavy body with a scuff and lands on both
 }
 
 test "reach: the heavy stands its ground on a miss and off a light body: no hop" {
-    const Case = struct { entity_mob.Kind, f32 };
+    const Case = struct { entity_mob.Kind, i32 };
     const cases = [_]Case{ .{ .banger, 200 }, .{ .grazer, 22 } };
     for (cases) |case| {
         var game = reach_at(case[0], case[1], 1);

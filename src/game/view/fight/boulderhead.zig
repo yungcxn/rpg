@@ -48,11 +48,9 @@ fn add_spikes(
         const look = prop.things.spike(spike.level, spike.size, frame);
         var sheet_cell: layout.Cell = @bitCast(look);
         sheet_cell.flip = spike.flip;
-        // FIXME wpx: @round of a float is nearest_px while every body floors (here and the roll at
-        //   the stone); fix: fixed.px for positions, the roll turn as an integer divide of roll.out
-        const at = fixed.to_float(spike.at);
-        const x = @round(at[0] - layout.tile_px / 2);
-        const y = @round(at[1] - spike_foot - lift);
+        const at = fixed.px_float(spike.at);
+        const x = at[0] - layout.tile_px / 2;
+        const y = at[1] - spike_foot - lift;
         const sprite = cell.sprite(x, y, @bitCast(sheet_cell), 1, 2);
         if (cull.casts_in(sprite, cam, view)) sorted.add_keyed(sprite, at[1]);
     }
@@ -67,9 +65,9 @@ fn add_roll(
     view: [2]f32,
 ) void {
     const roll = boulder.roll orelse return;
-    const at = fixed.to_float(roll.at());
+    const at = fixed.px_float(roll.at());
     const way = fixed.to_float(roll.way);
-    const turn: usize = @intFromFloat(@abs(fixed.float_of(roll.out)) / roll_turn_px);
+    const turn: usize = @abs(roll.out) / @as(u32, roll_turn_px * fixed.one);
     const across = roll.way[0] != 0;
     const frame = if (across)
         prop.things.rolling[turn % prop.things.rolling.len]
@@ -77,8 +75,7 @@ fn add_roll(
         prop.things.rolling_edge[turn % prop.things.rolling_edge.len];
     var sheet_cell: layout.Cell = @bitCast(frame);
     sheet_cell.flip = roll.way[0] < 0;
-    const top =
-        [2]f32{ @round(at[0] - layout.tile_px / 2), @round(at[1] - roll_foot) };
+    const top = [2]f32{ at[0] - layout.tile_px / 2, at[1] - roll_foot };
     const sprite = cell.sprite(top[0], top[1], @bitCast(sheet_cell), 1, 1);
     const run = fixed.float_of(fight_weapon_boulderhead.crack_run);
     const key = fixed.float_of(roll.from[1]) + @max(0, way[1]) * run + roll_over_spikes;

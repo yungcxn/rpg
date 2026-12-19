@@ -50,9 +50,9 @@ test "the drive curves out to the side the player heads for and ends on its lock
     const speed = fixed.float_of(drive.speed);
     for (0..steps) |aim_step| for (0..steps) |drift_step| {
         const angle = 2 * std.math.pi * @as(f32, @floatFromInt(aim_step)) / steps;
-        const chord = collie_drive.turn(angle);
+        const chord = fixed.turn_of(angle);
         const drift_angle = 2 * std.math.pi * @as(f32, @floatFromInt(drift_step)) / steps;
-        const heads = fixed.rotate(chord, collie_drive.turn(drift_angle));
+        const heads = fixed.rotate(chord, fixed.turn_of(drift_angle));
         const drift = fixed.scale(heads, fixed.sub(1.2));
         const run = try drive_run(chord, drift);
         const way = fixed.to_float(chord);

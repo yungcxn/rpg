@@ -17,6 +17,12 @@ pub fn check_length(comptime length: i32) void {
         @compileError("a length under 1 px: a px literal without engine_fixed.sub");
 }
 
+/// a comptime whole px size of 256 px or more is a `sub` slipped onto a box size
+pub fn check_px(comptime size: i32) void {
+    if (@abs(size) >= one)
+        @compileError("a box size of 256 px or more: engine_fixed.sub on whole px");
+}
+
 /// a comptime speed under 0.1 px a tick is a px literal left without `sub`
 pub fn check_speed(comptime speed: i32) void {
     if (speed != 0 and @abs(speed) < sub(0.1))
@@ -106,6 +112,11 @@ pub fn px(at: @Vector(2, i32)) @Vector(2, i32) {
     return at >> @splat(fraction_bits);
 }
 
+/// the whole art px a position lies in as floats, where the view draws it
+pub fn px_float(at: @Vector(2, i32)) @Vector(2, f32) {
+    return @floatFromInt(px(at));
+}
+
 /// the whole art px nearest a length or a step, a half px rounding up
 pub fn nearest_px(at: @Vector(2, i32)) @Vector(2, i32) {
     return px(at + @as(@Vector(2, i32), @splat(one / 2)));
@@ -143,6 +154,12 @@ pub fn stretched(box: [4]i32, by: @Vector(2, i32)) [4]i32 {
 // floats for what is no stored position: the view, sounds, eased and tuned math
 pub fn to_float(at: @Vector(2, i32)) @Vector(2, f32) {
     return @as(@Vector(2, f32), @floatFromInt(at)) / @as(@Vector(2, f32), @splat(one));
+}
+
+/// the angle of a way in radians, atan2: the view's and the particle feeds' turn
+pub fn angle_of(way: @Vector(2, i32)) f32 {
+    const float_way: @Vector(2, f32) = @floatFromInt(way);
+    return std.math.atan2(float_way[1], float_way[0]);
 }
 
 pub fn float_of(amount: i32) f32 {

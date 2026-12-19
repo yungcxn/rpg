@@ -36,9 +36,8 @@ pub const reach_least = 24;
 pub const reach_most = 88;
 pub const radius_least = 12;
 const radius_most = 32;
-// FIXME wpx: a charge share borrowing the subpixel constant; fix: its own 256
 // a hold's charge and a strike's: the share of a full hold, `full` the whole
-pub const full: u16 = fixed.one;
+pub const full: u16 = 256;
 pub const delay = 18;
 const jump_reach = fixed.sub(56);
 // how far over the ground the strike's column starts
@@ -262,15 +261,12 @@ pub fn step(self: *Thunder, context: Context, _: ?[4]i32) void {
 fn land(self: *Thunder, scene: Scene, zaps: *Zaps, strike: Strike) void {
     const burst_radius = radius(scene.sky, strike.charge);
     const charged = strike.charged;
-    // FIXME wpx: rename leftover aliases (here, 308, 329, Boulderhead raise and age_spikes); fix:
-    //   one name
-    const at = strike.at;
     zaps.arc(scene, strike.at - column, strike.at, true);
     self.flash_at = strike.at;
     self.flash_left = flash_ticks;
-    scene.parts.burst(.spark, at, 1, 12, 1.8, 2.0);
-    scene.parts.burst(.zap, at, 2, 8, 1.4, 1.6);
-    scene.parts.burst(.clod, at, 1, 5, 1.2, 1.2);
+    scene.parts.burst(.spark, strike.at, 1, 12, 1.8, 2.0);
+    scene.parts.burst(.zap, strike.at, 2, 8, 1.4, 1.6);
+    scene.parts.burst(.clod, strike.at, 1, 5, 1.2, 1.2);
     scene.play_at(.lightning_strike, strike.at[0]);
     const jolt: u8 = if (charged) Juice.leap_shake_charged else Juice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);
@@ -308,15 +304,13 @@ fn echoes_of(self: *Thunder, scene: Scene, strike: Strike) void {
 
 // no harm
 fn echo(self: *Thunder, scene: Scene, zaps: *Zaps, spot: @Vector(2, i32)) void {
-    const at = spot;
     zaps.arc(scene, spot - column, spot, true);
-    scene.parts.burst(.zap, at, 2, 5, 1.2, 1.4);
+    scene.parts.burst(.zap, spot, 2, 5, 1.2, 1.4);
     self.flash_at = spot;
     self.flash_left = flash_ticks;
 }
 
-// FIXME wpx: the doc says 0 to 1, it is 0 to full; fix: the doc
-// 0 to 1, `ticks` from the heavy's start
+// 0 to `full`, `ticks` from the heavy's start
 fn charge_of(ticks: u32) u16 {
     const wind = class.spec(.thunder, .heavy).windup;
     if (ticks <= wind) return 0;
@@ -330,12 +324,11 @@ fn marking(self: *Thunder, scene: Scene) void {
     if (!charging) return;
     self.held = charge_of(player.mode_ticks);
     const spot = mark(scene.player, self.held);
-    const at = spot;
     if (player.mode_ticks == combat.charge_full) {
-        scene.parts.burst(.zap, at, 2, 8, 1.2, 1.4);
+        scene.parts.burst(.zap, spot, 2, 8, 1.2, 1.4);
         scene.play_at(.thunder_ready, spot[0]);
     } else if (player.mode_ticks % mark_every == 0) {
-        scene.parts.burst(.zap, at, 1, 2, 0.5, 0.8);
+        scene.parts.burst(.zap, spot, 1, 2, 0.5, 0.8);
     }
 }
 

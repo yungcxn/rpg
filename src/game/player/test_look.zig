@@ -21,7 +21,7 @@ const player_look = @import("look.zig");
 const overworld = &@import("../overworld.zig").built;
 
 test "walk animation cycles six frames" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     var seen: [6]bool = @splat(false);
     for (0..6 * Player.walk_frame_ticks) |_| {
         player.update(.{ .x = 1 }, &overworld.solid);
@@ -32,7 +32,7 @@ test "walk animation cycles six frames" {
 
 test "the run shows its own strip, six frames at five ticks, the walk its own" {
     const testing = std.testing;
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.update(.{ .x = 1, .run = true }, &overworld.solid);
     try testing.expectEqual(Player.Mode.run, player.mode);
     try testing.expectEqual(art_player.run.get(.right), player_look.strip(&player));
@@ -53,7 +53,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
 }
 
 test "the wolf idles slower than the traveler" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .wolf;
     player.mode = .idle;
     player.mode_ticks = player_pace.idle_frame_ticks;
@@ -67,7 +67,7 @@ test "the wolf idles slower than the traveler" {
 
 test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {
     const testing = std.testing;
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     var last: ?f32 = null;
     for (0..10) |_| {
         player.update(.{ .x = 1 }, &overworld.solid);
@@ -81,14 +81,12 @@ test "drawn between ticks: even steps on a 180 hz display, no blend across a jum
             last = x;
         }
     }
-    // FIXME wpx: from_floats on whole px here and 10 more in this file, test_cyborg.zig 123,
-    //   test_card.zig 98 109 255 (230-276 round trips); fix: fixed.from_px
-    player.place(fixed.from_floats(.{ 10, 20 }));
+    player.place(fixed.from_px(.{ 10, 20 }));
     try testing.expectEqual(@as(f32, 10), player_look.sprite_at(&player, 0).x);
 }
 
 test "a hit flashes white for its first ticks, then the flinch pose shows" {
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.knock = .{ fixed.sub(3), 0 };
     try std.testing.expectEqual(art_player.hurt_flash.get(.down).tx, player_look.strip(&player).tx);
     player.knock = .{ fixed.sub(1), 0 };
@@ -98,7 +96,7 @@ test "a hit flashes white for its first ticks, then the flinch pose shows" {
 }
 
 test "a swing shows wind up, then the lunge through slash and contact, then recovers" {
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     const move_spec = class.spec(.hedgecutter, .light1);
     const out_end = move_spec.windup + move_spec.active;
@@ -115,7 +113,7 @@ test "a swing shows wind up, then the lunge through slash and contact, then reco
 
 test "a wide or tall strip's body grows around the same feet and center" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .right;
     const sprite = player_look.sprite(&player);
@@ -149,7 +147,7 @@ test "a wide or tall strip's body grows around the same feet and center" {
 
 test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its claws" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .right;
     const shown = [_]SheetStrip.Arc{ .swing, .back, .chop, .thrust };
@@ -170,7 +168,7 @@ test "the chain shows its own arcs: swing, backhand, chop; the wolf keeps its cl
 
 test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.dir = .up;
     const cases = [_]struct {
@@ -209,7 +207,7 @@ test "own frames: the second heavy sweeps wide, Glowy's stab lunges" {
 
 test "the old blades' branch moves: their own bodies, blades and crescents" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     const cases = [_]struct {
         w: combat.Weapon,
@@ -343,7 +341,7 @@ fn cut_sides(shown: art_player.sword.Shown) [4]bool {
 
 test "no blade or smear any form or class shows is cut at its overlay cell's edge" {
     var hits: usize = 0;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     for (std.enums.values(fight_form.Id)) |id| for (std.enums.values(combat.Weapon)) |w| {
         player.form = id;
@@ -384,7 +382,7 @@ test "no blade or smear any form or class shows is cut at its overlay cell's edg
 
 test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears, then howls" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.weapon = .hedgecutter;
     player.move = .parry;
@@ -412,7 +410,7 @@ test "a parry holds the overlay's wind up; a cast reads, flares; the howl rears,
 
 test "the wolf's overlays: claws for its claws and howl, a two paw rake for the pounce" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.form = .wolf;
     for ([_]combat.Move{ .light1, .light2, .light3, .howl }) |m| {
@@ -435,7 +433,7 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
 test "the wolf draws the cells of the skill tree's scariness level in every action" {
     inline for (0..8) |scariness| {
         const cells = art_form_wolf.at(scariness);
-        var player = Player.init(overworld.spawn);
+        var player = Player.init(fixed.from_px(overworld.spawn));
         player.form = .wolf;
         player.scariness = scariness;
         player.mode = .idle;
@@ -456,7 +454,7 @@ test "the wolf draws the cells of the skill tree's scariness level in every acti
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
     for (std.enums.values(fight_form.Id)) |id| {
-        var player = Player.init(overworld.spawn);
+        var player = Player.init(fixed.from_px(overworld.spawn));
         player.form = id;
         player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
         var seen: [16]bool = @splat(false);
@@ -473,7 +471,7 @@ test "every mode of every form shows a frame its strip has, the whole dash throu
 
 test "Fallow's charged spin draws its whirl's ring on every turn, the spin's frames round it" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_floats(.{ 100, 100 }));
+    var player = Player.init(fixed.from_px(.{ 100, 100 }));
     player.mode = .attack;
     player.weapon = .fallow;
     player.move = .charged;

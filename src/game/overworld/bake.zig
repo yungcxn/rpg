@@ -1,7 +1,6 @@
 //! the builder's last step: the baked world, its distance fields and the tile hash
 
 const std = @import("std");
-const fixed = @import("engine:fixed.zig");
 const world_grid = @import("../world/grid.zig");
 const baked = @import("baked.zig");
 const world_ground = @import("../world/ground.zig");
@@ -48,7 +47,7 @@ pub fn finish(
         .props = undefined,
         .stamps = undefined,
         .houses = undefined,
-        .spawn = fixed.from_px(@as(@Vector(2, i32), spawn) * tile_px),
+        .spawn = @as(@Vector(2, i32), spawn) * tile_px,
         .princess = @as(@Vector(2, i32), princess) * tile_px,
         .pickup_pos = undefined,
         .pickup_item = undefined,

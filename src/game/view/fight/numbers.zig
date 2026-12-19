@@ -109,8 +109,7 @@ fn digits_of(amount: u16, out: *[max_digits]u8) usize {
     return n;
 }
 
-// FIXME wpx: an int to float cast named as fixed.px; fix: rename (float)
-fn px(count: anytype) f32 {
+fn float(count: anytype) f32 {
     return @floatFromInt(count);
 }
 
@@ -160,8 +159,8 @@ fn number(
     const n = digits_of(amount, &ds);
     const left = @round(x - width(face, n) / 2);
     for (ds[0..n], 0..) |d, k| {
-        const x_k = left + advance(face) * px(k);
-        digit(sorted, face, height, d, .{ x_k, bottom - px(height) + 1 }, color, key);
+        const x_k = left + advance(face) * float(k);
+        digit(sorted, face, height, d, .{ x_k, bottom - float(height) + 1 }, color, key);
     }
 }
 
@@ -170,7 +169,7 @@ fn number(
 fn spot(mob_table: *const Mobs, chain: Numbers.Chain, row: u8) [2]f32 {
     const plate = fight_fatigue.middle(mob_table, chain.mob);
     const still: @Vector(2, f32) = .{ 0, 0 };
-    const now = mob_table.middle(chain.mob);
+    const now = mob_table.drawn_middle(chain.mob);
     const shift = if (chain.ended()) fixed.to_float(chain.at - now) else still;
     const over = plate[1] - counter_lift_px + shift[1];
     if (chain.source == .blow) return .{ plate[0] + shift[0], over };
@@ -224,7 +223,7 @@ fn odometer(
             digit(sorted, face, s.h, d, .{ x, top }, color, key);
             continue;
         }
-        const bottom_of_new = top + px(s.h);
+        const bottom_of_new = top + float(s.h);
         // a digit with none before it on the drum grows at once
         const phase = if (old == null) chain.since + 1 else chain.since;
         switch (phase) {
@@ -234,7 +233,7 @@ fn odometer(
                 digit(sorted, face, 1, d, .{ x, bottom_of_new - 1 }, color, key);
             },
             else => {
-                const rising = bottom_of_new - px(squashed);
+                const rising = bottom_of_new - float(squashed);
                 digit(sorted, face, squashed, d, .{ x, rising }, color, key);
             },
         }
@@ -314,10 +313,8 @@ fn pool(
     tick: u32,
 ) void {
     const color = color_of(chain.source, chain.total);
-    // FIXME wpx: mob_table.middle keeps the sim fraction and the drips @round it: they jitter
-    //   1 px against the floored mob sprite; fix: fixed.middle(mob_table.body_of(i)), the same
-    //   for `now` in spot()
-    const middle = fixed.to_float(if (chain.ended()) chain.at else mob_table.middle(chain.mob));
+    const at = if (chain.ended()) chain.at else mob_table.drawn_middle(chain.mob);
+    const middle = fixed.to_float(at);
     const foot = middle[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
     const key = key_of(foot);
     if (chain.ended()) {
@@ -326,7 +323,7 @@ fn pool(
     }
     const face = face_of(chain.total);
     const s = base_digits.shape(face);
-    number(sorted, face, s.h, chain.total, middle[0], foot + 2 + px(s.h), color, key);
+    number(sorted, face, s.h, chain.total, middle[0], foot + 2 + float(s.h), color, key);
     if (chain.since >= drip_feeding) return;
     const drop = game_fx_particle.shape_cell(.dot, color, true);
     for (0..2) |k| {
@@ -361,7 +358,7 @@ fn shrapnel(sorted: *Sorted, pop: Numbers.Pop, slot: usize) void {
     const floor = at[1] + z0;
     const left = at[0] - width(face, n) / 2;
     const turn: f32 = if (slot % 2 == 0) fan_turn else -fan_turn;
-    const reach = 1 + fan_reach * px(slot % 3);
+    const reach = 1 + fan_reach * float(slot % 3);
     const way = fixed.to_float(pop.away);
     const away = @Vector(2, f32){
         (way[0] * @cos(turn) - way[1] * @sin(turn)) * reach,
@@ -370,9 +367,9 @@ fn shrapnel(sorted: *Sorted, pop: Numbers.Pop, slot: usize) void {
     for (ds[0..n], 0..) |d, k| {
         const speed = pop_speed + pop_speed_step * @as(f32, @floatFromInt(k));
         const run = speed * @min(a, land) + speed / 2 * std.math.clamp(a - land, 0, hop);
-        const gx = left + advance(face) * px(k) + away[0] * run;
+        const gx = left + advance(face) * float(k) + away[0] * run;
         const gy = floor + away[1] * run * ground_tilt;
-        digit(sorted, face, s.h, d, .{ gx, gy - z - px(s.h) }, color, key_of(gy));
+        digit(sorted, face, s.h, d, .{ gx, gy - z - float(s.h) }, color, key_of(gy));
     }
 }
 

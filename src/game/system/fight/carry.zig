@@ -13,7 +13,7 @@ const fixed = @import("engine:fixed.zig");
 
 // subpixels a tick (and a tick for the gravity); a release at the mouth starts low: the steeper
 // lift keeps the old 77 px range
-const throw_speed = fixed.sub(3.2);
+pub const throw_speed = fixed.sub(3.2);
 pub const throw_lift = fixed.sub(1.28);
 pub const release_height = fixed.sub(4.0);
 pub const throw_gravity = fixed.sub(0.12);

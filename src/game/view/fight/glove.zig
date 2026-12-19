@@ -343,7 +343,7 @@ fn add_print(sorted: *Sorted, print: Glove.Print) void {
         1 => art_glove.prints.one,
         2, 3 => art_glove.prints.two,
     };
-    const at: @Vector(2, f32) = @floatFromInt(fixed.px(print.at) + @Vector(2, i32){ 0, 1 });
+    const at = fixed.px_float(print.at + fixed.from_px(.{ 0, 1 }));
     const sprite = cell.flat(centred(look, 0, at, false));
     const faded = print.age >= print_faded_ticks;
     const green = @backingInt(palette.Color.green);

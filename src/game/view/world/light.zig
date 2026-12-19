@@ -72,14 +72,6 @@ const flare_flicker = 0.06;
 const flare_rate = 0.23;
 const flare_phase = 37;
 
-// FIXME wpx: whole px as float is written again in zap.zig end, effect.zig drawn,
-//   Mobs.drawn_at, thing.zig 40 and 56, light.zig 213 (add_nova slipped in one copy); fix: one
-//   fixed.zig fn the view shares
-// the whole px a sim point lies in
-fn whole(at: @Vector(2, i32)) @Vector(2, f32) {
-    return @floatFromInt(fixed.px(at));
-}
-
 fn arc_flash(tick: u32) ?f32 {
     for (1..arc_flash_ticks + 1) |ago| if (ambience.cable_spark(tick -% @as(
         u32,
@@ -167,9 +159,7 @@ pub fn lights(
     };
 
     if (game.ring.kind == .fire and game.ring.age < fire_flash_ticks) {
-        // FIXME wpx: bug, the fire flash light 256x off at the map corner (as add_nova); fix:
-        //   @floatFromInt(fixed.px(game.ring.at)), a test
-        const ring_at = fixed.to_float(fixed.px(game.ring.at));
+        const ring_at = fixed.px_float(game.ring.at);
         lit.add(.{
             .x = ring_at[0],
             .y = ring_at[1],
@@ -204,7 +194,7 @@ pub fn lights(
             figure.x + layout.tile_px / 2,
             cull.bottom(figure) - foot_row,
         };
-        const at = if (flying) |shot| whole(game.shots.ground(shot)) else held;
+        const at = if (flying) |shot| fixed.px_float(game.shots.ground(shot)) else held;
         lit.add(.{
             .x = at[0],
             .y = at[1],
@@ -216,7 +206,7 @@ pub fn lights(
 
     for (game.uses.flares.items, 0..) |flare, index| {
         const radius = Uses.flare_light.radius;
-        const at: @Vector(2, f32) = @floatFromInt(fixed.px(flare.at));
+        const at = fixed.px_float(flare.at);
         if (flare.left == 0 or !cull.near(at[0], at[1], radius, cam, view)) continue;
         const phase: f32 = @floatFromInt(game.tick + index * flare_phase);
         const flicker = 1 + flare_flicker * @sin(phase * flare_rate) *
@@ -234,7 +224,7 @@ pub fn lights(
         const kind = game.shots.kind[i];
         if (shot_lights.getPtrConst(kind).radius == 0) continue;
         const lift: f32 = @floatFromInt(Shots.specs.getPtrConst(kind).up);
-        const ground = whole(game.shots.ground(i));
+        const ground = fixed.px_float(game.shots.ground(i));
         lit.add(.{
             .x = ground[0],
             .y = ground[1],
@@ -304,7 +294,7 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     const without = lights(&buf, &game, .{}, cam, view).len;
     const spot = fixed.middle(game.player.feet());
     game.uses.flares.items[2] = .{ .at = spot, .left = 10 };
-    const at: @Vector(2, f32) = @floatFromInt(fixed.px(spot));
+    const at = fixed.px_float(spot);
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 1, lit.len);
     var found = false;
@@ -317,6 +307,22 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
     try std.testing.expect(found);
     game.uses.flares.items[2].left = 0;
     try std.testing.expectEqual(without, lights(&buf, &game, .{}, cam, view).len);
+}
+
+test "lights: a fire ring flashes where it burst (it lit 256x off, at the map corner)" {
+    var game = Game.init_plain();
+    var buf: [layout.max_lights]layout.Light = undefined;
+    const view = [2]f32{ 427, 180 };
+    const cam = camera.corner(&game.player, .{}, view);
+    const spot = fixed.middle(game.player.feet());
+    game.ring.start(spot, .fire);
+    const at = fixed.px_float(spot);
+    var found = false;
+    for (lights(&buf, &game, .{}, cam, view)) |light| {
+        const here = light.x == at[0] and light.y == at[1];
+        found = found or (here and light.radius == fire_light_radius);
+    }
+    try std.testing.expect(found);
 }
 
 test "lights: the lantern only while held, first; only visible sunflowers" {

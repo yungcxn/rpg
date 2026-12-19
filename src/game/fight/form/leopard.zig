@@ -75,8 +75,7 @@ const strike_moves = .{
     .parry = .{ .windup = 2, .recover = 22, .motion = .thrust },
 };
 
-// FIXME wpx: reach is whole px i32 in Spec; fix: comptime reach: i32
-fn jab(comptime reach: f32) combat.Spec {
+fn jab(comptime reach: i32) combat.Spec {
     return .{
         .windup = 3,
         .active = 4,

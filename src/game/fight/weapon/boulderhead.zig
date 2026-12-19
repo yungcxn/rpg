@@ -29,11 +29,12 @@ pub const spike_side = fixed.sub(3);
 pub const spike_widths = [3]i32{ 7, 9, 11 };
 pub const spike_heights = [3]f32{ 12, 18, 26 };
 // Millstone roll: a tick the stone rolls out (with the crack's front) and is reeled back, a tick
-// it throws aside what it meets, how far it reaches round its middle on the ground
+// it throws aside what it meets, how far it reaches round its middle on the ground (whole px, a
+// box size)
 pub const roll_speed = crack_speed;
 pub const reel_speed = fixed.sub(6);
 pub const roll_knock = fixed.sub(6);
-pub const roll_reach = fixed.sub(7);
+pub const roll_reach = 7;
 // how far its throw leans along the roll against the sideways throw (100: as much)
 pub const roll_lean = 30;
 

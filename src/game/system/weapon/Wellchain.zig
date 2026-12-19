@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
-const engine_particle = @import("engine:particle.zig");
 const Juice = @import("../../fx/Juice.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
@@ -252,10 +251,8 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
     scene.play_at(if (into == .reel) .wellchain_reel else .wellchain_leap, feet_x);
 }
 
-// FIXME wpx: the last runtime split (way over the reel's 7 ticks, vz per throw): a
-//   ballistic throw; fix: a fixed fling speed with the last step clamped, or the exception
-//   noted in kb/design/game.txt
-// the hooked pot flies off its tile to break at the feet over the reel
+// the hooked pot flies off its tile to break at the feet over the reel: a timed arc's move
+// (kb/design/game.txt whole pixels)
 fn fling_pot(scene: Scene, i: u16) bool {
     if (scene.carrying.shot != null) return false;
     const from = (fight_hit.Target{ .object = i }).middle(scene.mobs);
@@ -383,15 +380,10 @@ pub const slam_bite_drop = 3;
 pub const slam_motes = 24;
 const slam_wave_speed = 2.6;
 
-// FIXME wpx: float ahead times whole px then shifted; fix: fixed.from_px of dir.way()
-//   times the bite ahead plus the drop
 fn slam(scene: Scene, box: [4]i32) void {
-    const ahead = scene.player.dir.ahead();
-    const bite = @Vector(2, f32){
-        ahead[0] * slam_bite_ahead,
-        ahead[1] * slam_bite_ahead + slam_bite_drop,
-    };
-    const at = engine_particle.shifted(fixed.middle(box), bite);
+    const bite_ahead: @Vector(2, i32) = @splat(slam_bite_ahead);
+    const bite = scene.player.dir.way() * bite_ahead + @Vector(2, i32){ 0, slam_bite_drop };
+    const at = fixed.middle(box) + fixed.from_px(bite);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,

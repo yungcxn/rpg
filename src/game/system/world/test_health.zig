@@ -77,7 +77,7 @@ test "falling to 0 hearts: back at the start, full health" {
     }));
     game.step(.empty);
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
-    try t.expectEqual(game_overworld.built.spawn, game.player.pos);
+    try t.expectEqual(fixed.from_px(game_overworld.built.spawn), game.player.pos);
     try t.expect(game.sounds.contains(.respawn));
 }
 

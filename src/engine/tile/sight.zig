@@ -73,26 +73,29 @@ pub fn Of(comptime G: type) type {
             return true;
         }
 
-        // FIXME wpx: a diagonal Bresenham step skips a tile the segment only grazes, which clear
-        //   blocks on: the walk returns b through a wall corner (a beam's end); fix: a diagonal
-        //   step also tests the x only and y only px as clear's corner rule, a test
         /// `b` when the segment from `a` (whole px) sees it (the tile walk of clear), else the
-        /// last px of the line (engine Bresenham) before a tile of `cover`, `a` when in one
+        /// last px of the line (engine Bresenham) before a tile of `cover`, `a` when in one; a
+        /// diagonal step past a tile corner stops by clear's corner rule
         pub fn last_clear(cover: *const Grid, a: [2]i32, b: [2]i32) [2]i32 {
             if (clear(cover, a, b)) return b;
             var line: Bresenham = .init(a, b);
             var last = line.next().?;
-            if (solid_px(cover, last)) return last;
+            var last_tile = tile_of(half(last));
+            if (G.is_solid_in(cover, last_tile[0], last_tile[1])) return last;
             while (line.next()) |point| {
-                if (solid_px(cover, point)) return last;
+                const tile = tile_of(half(point));
+                if (G.is_solid_in(cover, tile[0], tile[1])) return last;
+                // a step across both tile borders passes the corner: either side tile blocks
+                const corner = tile[0] != last_tile[0] and tile[1] != last_tile[1];
+                if (corner) {
+                    const side_blocks = G.is_solid_in(cover, tile[0], last_tile[1]) or
+                        G.is_solid_in(cover, last_tile[0], tile[1]);
+                    if (side_blocks) return last;
+                }
                 last = point;
+                last_tile = tile;
             }
             return last;
-        }
-
-        fn solid_px(cover: *const Grid, point: [2]i32) bool {
-            const tile = tile_of(half(point));
-            return G.is_solid_in(cover, tile[0], tile[1]);
         }
 
         /// `score.cell(tile, steps, beat)` rates a reached tile, null for none; `beat` is the best
@@ -318,6 +321,14 @@ test "last_clear: the last px before a cover tile, the start in one, the end whe
     try testing.expectEqual(before_tile, tested.last_clear(&g, mid(10, 10), mid(20, 10)));
     try testing.expectEqual(mid(15, 10), tested.last_clear(&g, mid(15, 10), mid(20, 10)));
     try testing.expectEqual([2]i32{ 0, 8 }, tested.last_clear(&g, mid(1, 0), .{ -20, 8 }));
+}
+
+test "last_clear: a diagonal stops at a tile corner clear blocks (it ran on through the wall)" {
+    var g = open_grid();
+    block(&g, 11, 10);
+    const corner = 11 * layout.tile_px;
+    const before_corner = [2]i32{ corner - 1, corner - 1 };
+    try testing.expectEqual(before_corner, tested.last_clear(&g, mid(10, 10), mid(13, 13)));
 }
 
 // rates a tile by how near it is to `to`, only tiles that see it

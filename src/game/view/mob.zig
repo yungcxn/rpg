@@ -275,7 +275,8 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     const row = pos[1] + tops.get(game.mobs.kind[0]) - bar_dy;
     const unhit = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(0, bar_dots(unhit, row, .ink));
-    _ = game.mobs.hit(0, fixed.from_floats(.{ pos[0] - 20, pos[1] }), 0, 1);
+    const blow_from = fixed.from_px(fixed.px(game.mobs.pos[0]) - @Vector(2, i32){ 20, 0 });
+    _ = game.mobs.hit(0, blow_from, 0, 1);
     const whole: usize = game.mobs.row(0).poise;
     const fill = bar_w * (whole - 1) / whole;
     var list = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
@@ -290,17 +291,15 @@ test "a chipped mob shows its poise bar over it, dimming at the end, gone when w
     try t.expectEqual(0, bar_dots(list, row, .ink));
 }
 
-// FIXME wpx: from_floats every tick; fix: take the i32 spot
 fn crab_heard(
     mobs: *Mobs,
-    at: [2]f32,
+    target: @Vector(2, i32),
     until: entity_mob.State,
 ) [200]?recipe.Id {
     var out: [200]?recipe.Id = @splat(null);
     for (&out, 0..) |*slot, tick_index| {
         if (tick_index > 0 and mobs.state[0] == until) break;
         const tick: u32 = @intCast(tick_index);
-        const target = fixed.from_floats(at);
         const event = mobs.update(
             0,
             target,
@@ -317,9 +316,9 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     const t = std.testing;
     const home = game_overworld.built.mob_homes[0..1];
     var mobs: Mobs = .init(home, &.{.crab});
-    const middle = fixed.to_float(mobs.middle(0));
+    const middle = mobs.middle(0);
     mobs.state[0] = .chase;
-    var heard = crab_heard(&mobs, .{ middle[0] + 60, middle[1] }, .windup);
+    var heard = crab_heard(&mobs, middle + fixed.from_px(.{ 60, 0 }), .windup);
     for (heard[0..24], 0..) |sound, tick| try t.expectEqual(@as(?recipe.Id, switch (tick) {
         0, 12 => .crab_skitter,
         6, 18 => .crab_skitter_b,
@@ -327,7 +326,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     }), sound);
     mobs = .init(home, &.{.crab});
     mobs.state[0] = .chase;
-    heard = crab_heard(&mobs, .{ middle[0] + 12, middle[1] }, .chase);
+    heard = crab_heard(&mobs, middle + fixed.from_px(.{ 12, 0 }), .chase);
     const clamp = mob_kind.table.get(.crab).attacks[0];
     const second = clamp.windup + clamp.active + clamp.gap;
     for (heard, 0..) |sound, tick| {
@@ -340,7 +339,7 @@ test "the crab's sounds: a skitter a chase step, the clamp's two clacks, the spi
     mobs = .init(home, &.{.crab});
     mobs.state[0] = .guard;
     mobs.timer[0] = 1;
-    heard = crab_heard(&mobs, .{ middle[0] + 12, middle[1] }, .recover);
+    heard = crab_heard(&mobs, middle + fixed.from_px(.{ 12, 0 }), .recover);
     try t.expectEqual(@as(?recipe.Id, .crab_whirr), heard[0]);
     for (heard[1..]) |sound| try t.expectEqual(@as(?recipe.Id, null), sound);
 }

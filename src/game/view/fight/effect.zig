@@ -54,7 +54,7 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
             if (spec.bounce) break :arc Shots.hop(age, life);
             break :arc 0;
         };
-        const center = drawn(shots, i);
+        const center = fixed.px_float(shots.pos[i]);
         const at = [2]f32{
             center[0] - layout.tile_px / 2,
             center[1] - layout.tile_px / 2 - arc,
@@ -64,14 +64,9 @@ pub fn add_shots(sorted: *Sorted, game: *const Game) void {
     }
 }
 
-// the whole px its middle lies in, where it is drawn
-fn drawn(shots: *const Shots, i: usize) @Vector(2, f32) {
-    return @floatFromInt(fixed.px(shots.pos[i]));
-}
-
 // it sorts by the ground under it
 fn ground_key(shots: *const Shots, i: usize) f32 {
-    return @floatFromInt(fixed.px(shots.ground(i))[1]);
+    return fixed.px_float(shots.ground(i))[1];
 }
 
 // Kittygun's tracer, slug and pellet: the cell of the heading nearest its flight, up to down by
@@ -87,7 +82,7 @@ fn add_headed(
     const heading: u32 = @intFromFloat(@round((degrees + 90) / heading_degrees));
     var sheet_cell: layout.Cell = @bitCast(headings.cell(heading));
     sheet_cell.flip = dir[0] < 0;
-    const at = drawn(shots, i);
+    const at = fixed.px_float(shots.pos[i]);
     const half = layout.tile_px / 2;
     const sprite = cell.sprite(at[0] - half, at[1] - half, @bitCast(sheet_cell), 1, 1);
     sorted.add_keyed(sprite, ground_key(shots, i));
@@ -118,7 +113,7 @@ const headed = std.EnumArray(Shots.Kind, ?SheetStrip).init(.{
 // the moon slash: its crescent leading with the convex side, a cell turned per heading
 fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
     const dir = shots.dir[i];
-    const at = drawn(shots, i);
+    const at = fixed.px_float(shots.pos[i]);
     const level = @abs(dir[0]) >= @abs(dir[1]);
     const crescent = art_fx.moon_crescent;
     const sprite = if (level) level: {
@@ -146,9 +141,8 @@ fn add_crescent(sorted: *Sorted, shots: *const Shots, i: usize) void {
     sorted.add_keyed(sprite, ground_key(shots, i));
 }
 
-// FIXME wpx: flown is subpixels and the type is Glowy now; fix: the comment
-// Glowy thrown: its turns about the middle drawn by the px it has flown
-// (SystemWeaponGlowy.flown), so it spins with its speed, slowly at rest and not at all stuck
+// Glowy thrown: its turns about the middle drawn by the subpixels it has flown
+// (Glowy.flown), so it spins with its speed, slowly at rest and not at all stuck
 // in a body; flying fast its tip's path trails it
 fn add_thrown(
     sorted: *Sorted,
@@ -171,7 +165,7 @@ fn add_thrown(
     const turns = if (fast) sword.thrown_fast else sword.thrown;
     const frame = sword.frame(turns, null, look, facing, turn % per_facing) orelse return;
     const room = blade_room.room;
-    const at = drawn(shots, i);
+    const at = fixed.px_float(shots.pos[i]);
     const box = [2]f32{ @floatFromInt(frame.at[0]), @floatFromInt(frame.at[1]) };
     const x = at[0] - thrown_middle - @as(f32, @floatFromInt(room.left)) + box[0];
     const y = at[1] - thrown_middle - @as(f32, @floatFromInt(room.up)) + box[1];
@@ -221,9 +215,7 @@ pub fn add_nova(sorted: *Sorted, ring: *const Ring) void {
     if (ring.age >= Ring.ticks) return;
 
     const frame = @as(usize, ring.age) * art_fx.nova.len / Ring.ticks;
-    // FIXME wpx: bug, px() is whole px and to_float divides by 256 again: a nova or howl at
-    //   (1000, 600) draws near the map corner; fix: @floatFromInt(fixed.px(ring.at)), a test
-    const center = fixed.to_float(fixed.px(ring.at));
+    const center = fixed.px_float(ring.at);
     const at = [2]f32{
         center[0] - 1.5 * layout.tile_px,
         center[1] - 1.5 * layout.tile_px - nova_lift,
@@ -272,11 +264,25 @@ test "effects: a flying shot is drawn on its box, every heading (the crescent sa
         const width: f32 = @floatFromInt(size.w);
         const height: f32 = @floatFromInt(size.h);
         const middle = [2]f32{ sprite.x + tile * width / 2, sprite.y + tile * height / 2 };
-        const box_middle: @Vector(2, f32) =
-            @floatFromInt(fixed.px(fixed.middle(game.shots.box(0))));
+        const box_middle = fixed.px_float(fixed.middle(game.shots.box(0)));
         try std.testing.expectEqual(box_middle[0], middle[0]);
         try std.testing.expectEqual(box_middle[1], middle[1]);
     };
+}
+
+test "effects: a nova, howl or fire ring is drawn about its spot (it drew 256x off, at 0, 0)" {
+    const half_px: @Vector(2, i32) = @splat(fixed.one / 2);
+    const at = fixed.from_px(.{ 1000, 600 }) + half_px;
+    for (std.enums.values(Ring.Kind)) |kind| {
+        var ring: Ring = .{};
+        ring.start(at, kind);
+        var buffers: Sorted.Buffers(8, 0) = .{};
+        var sorted = buffers.sorted();
+        add_nova(&sorted, &ring);
+        const sprite = sorted.items[0].s;
+        try std.testing.expectEqual(1000 - 1.5 * layout.tile_px, sprite.x);
+        try std.testing.expectEqual(600 - 1.5 * layout.tile_px - nova_lift, sprite.y);
+    }
 }
 
 test "effects: a round shows the cell of its heading, mirrored flying left" {

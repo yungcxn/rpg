@@ -7,7 +7,7 @@ pub fn step(scene: Scene) void {
     scene.numbers.step();
     for (&scene.numbers.chains) |*chain| {
         if (!Numbers.just_ended(chain.*)) continue;
-        chain.at = scene.mobs.middle(chain.mob);
+        chain.at = scene.mobs.drawn_middle(chain.mob);
     }
 }
 

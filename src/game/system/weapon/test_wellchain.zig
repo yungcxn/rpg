@@ -15,7 +15,7 @@ const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
-fn wellchain_game(kind: entity_mob.Kind, dx: f32) Game {
+fn wellchain_game(kind: entity_mob.Kind, dx: i32) Game {
     var game = Game.init_plain();
     game.mobs.kind[0] = kind;
     _ = test_util.mob_target(&game, dx);

@@ -2,7 +2,6 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
-const engine_particle = @import("engine:particle.zig");
 const Juice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
@@ -90,9 +89,7 @@ pub const Roll = struct {
     }
 
     pub fn box(self: Roll) [4]i32 {
-        // FIXME wpx: roll_reach is a box size declared in subpixels; fix: whole px 7, times one
-        //   for the tip
-        const reach = comptime @divExact(fight_weapon_boulderhead.roll_reach, fixed.one);
+        const reach = fight_weapon_boulderhead.roll_reach;
         return fixed.box_about(self.at(), .{ 2 * reach, reach });
     }
 };
@@ -237,7 +234,7 @@ fn open_to(scene: Scene, crack: Crack, to: i32) i32 {
 
 fn meets_wall(scene: Scene, crack: Crack, along: i32) void {
     const front = front_of(crack, along);
-    const back = system_fx_particle.angle_of(-crack.way);
+    const back = fixed.angle_of(-crack.way);
     system_fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, front, back, 1.2, 4);
     scene.parts.spray(.clod, front, 1, wall_clods, back, 1.0, 1.2, 1.4);
     scene.parts.burst(.dust, front, 1, wall_clods, 0.8, 0.3);
@@ -310,17 +307,16 @@ fn raise(
     flip: bool,
 ) void {
     self.spikes.take().* = .{ .at = spot, .size = size, .level = level, .flip = flip, .age = 0 };
-    const at = spot;
     const parts = scene.parts;
     switch (level) {
-        0 => parts.burst(.clod, at, 1, 3, 1.0, 1.6),
+        0 => parts.burst(.clod, spot, 1, 3, 1.0, 1.6),
         1 => {
-            parts.burst(.shard, at, 1, 2, 1.0, 1.6);
-            parts.burst(.spark, at, 2, 2, 1.2, 1.4);
+            parts.burst(.shard, spot, 1, 2, 1.0, 1.6);
+            parts.burst(.spark, spot, 2, 2, 1.2, 1.4);
         },
-        else => parts.burst(.tuft, at, 2, 3, 0.8, 0.8),
+        else => parts.burst(.tuft, spot, 2, 3, 0.8, 0.8),
     }
-    parts.burst(.dust, at, 1, 2, 0.6, 0.3);
+    parts.burst(.dust, spot, 1, 2, 0.6, 0.3);
 }
 
 fn age_spikes(self: *Boulderhead, scene: Scene) void {
@@ -328,11 +324,10 @@ fn age_spikes(self: *Boulderhead, scene: Scene) void {
         if (!spike.up()) continue;
         spike.age += 1;
         const tip = fight_weapon_boulderhead.spike_heights[spike.size];
-        const at = spike.at;
-        if (spike.age == spike_full) scene.parts.emit(.glint, at, tip, .{ 0, 0, 0 });
-        if (spike.age == sink_from) scene.parts.burst(.dust, at, 1, 2, 0.5, 0.2);
+        if (spike.age == spike_full) scene.parts.emit(.glint, spike.at, tip, .{ 0, 0, 0 });
+        if (spike.age == sink_from) scene.parts.burst(.dust, spike.at, 1, 2, 0.5, 0.2);
         if (spike.age == spike_life) {
-            scene.parts.burst(rubble(spike.level), at, tip / 2, 4, 0.9, 0.8);
+            scene.parts.burst(rubble(spike.level), spike.at, tip / 2, 4, 0.9, 0.8);
         }
     }
 }
@@ -363,7 +358,7 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
         return;
     }
     const next = roll.out + fight_weapon_boulderhead.roll_speed;
-    const reach = next + fight_weapon_boulderhead.roll_reach;
+    const reach = next + fight_weapon_boulderhead.roll_reach * fixed.one;
     const tip = roll.from + fixed.scale(roll.way, reach);
     const ahead = fixed.box_about(tip, .{ 2, 2 });
     const walled = world_grid.Tiles.first_solid_in(scene.solid, ahead) != null;
@@ -428,16 +423,16 @@ fn ground_blow(scene: Scene, at: @Vector(2, i32), clods: usize, jolt: u8) void {
     scene.juice.shake = @max(scene.juice.shake, jolt);
 }
 
-// FIXME wpx: a float bridge for a whole subpixel offset; fix: at + @abs of the way across
 fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
     const step_by = crack_step * fixed.one;
     const half: @Vector(2, i32) = @splat(fixed.one / 2);
-    const way = fixed.to_float(crack.way);
+    const turned = @Vector(2, i32){ crack.way[1], crack.way[0] };
+    const across: @Vector(2, i32) = @intCast(@abs(turned));
     var k: i32 = std.math.divCeil(i32, crack.run, step_by) catch unreachable;
     while (k * step_by < to) : (k += 1) {
         const piece = front_of(crack, k * step_by) + half;
         const at = fixed.from_px(fixed.px(piece));
-        const side = engine_particle.shifted(at, .{ @abs(way[1]), @abs(way[0]) });
+        const side = at + across;
         scene.parts.emit(if (@rem(k, 2) == 0) .crack else .crack_up, at, 0, .{ 0, 0, 0 });
         scene.parts.emit(if (@rem(k, 2) == 0) .crack_up else .crack, side, 0, .{ 0, 0, 0 });
     }
@@ -446,7 +441,7 @@ fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
         scene.parts,
         scene.vitals.wetness,
         front,
-        system_fx_particle.angle_of(crack.way),
+        fixed.angle_of(crack.way),
         0.9,
         2,
     );

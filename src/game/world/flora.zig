@@ -47,11 +47,12 @@ pub const Wade = struct {
     pub const none: Wade = .{ .tx = -1, .ty = -1, .kind = .none };
 };
 
-pub fn wade_at(tall: []const art_ground.flora.Plant, map_width: usize, foot: [2]f32) Wade {
+/// `foot` in whole px
+pub fn wade_at(tall: []const art_ground.flora.Plant, map_width: usize, foot: @Vector(2, i32)) Wade {
     if (foot[0] < 0 or foot[1] < 0) return .none;
 
-    const tile_x: usize = @intFromFloat(foot[0] / layout.tile_px);
-    const tile_y: usize = @intFromFloat(foot[1] / layout.tile_px);
+    const tile_x: usize = @intCast(@divFloor(foot[0], layout.tile_px));
+    const tile_y: usize = @intCast(@divFloor(foot[1], layout.tile_px));
     if (tile_x >= map_width or tile_y * map_width + tile_x >= tall.len) return .none;
 
     const kind = tall[tile_y * map_width + tile_x];

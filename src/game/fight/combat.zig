@@ -369,9 +369,8 @@ pub const Spec = struct {
         return @intFromFloat(@round(lance * ease.out(self.niche.ease, share)));
     }
 
-    // FIXME wpx: no guard for the reverse slip, fixed.sub on reach, sweep or area (256x);
-    //   fix: a check_px failing at one or more, called on them
     pub fn check_units(comptime self: Spec) void {
+        inline for (.{ self.reach, self.sweep, self.niche.area }) |size| fixed.check_px(size);
         inline for (.{ self.step, self.knock, self.niche.walk, self.niche.spring }) |speed| {
             fixed.check_speed(speed);
         }
@@ -446,16 +445,13 @@ pub const heavy_roll: Roll = .{ .ticks = 30, .speed = fixed.sub(2.1), .stamina =
 // a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
 // so a run this many ticks back still counts
 pub const sprint_roll_grace = 20;
-// FIXME wpx: the pace went integer tenths, the length stayed float; fix: tenths 13, the
-//   ticks (roll.ticks * 13 + 5) / 10
-const sprint_roll_length = 1.3;
+const sprint_roll_length_tenths = 13;
 const sprint_roll_pace_tenths = 14;
 const sprint_roll_stamina = 2;
 
 pub fn sprinted(roll: Roll) Roll {
-    const ticks: f32 = @floatFromInt(roll.ticks);
     return .{
-        .ticks = @intFromFloat(@round(ticks * sprint_roll_length)),
+        .ticks = (roll.ticks * sprint_roll_length_tenths + 5) / 10,
         .speed = @divTrunc(roll.speed * sprint_roll_pace_tenths, 10),
         .stamina = roll.stamina + sprint_roll_stamina,
     };

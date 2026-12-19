@@ -9,7 +9,7 @@ const test_util = @import("../test_util.zig");
 const t = std.testing;
 
 // mob 0 `dx` px right of the player on open ground, at 2000 hp
-fn mob_ahead(game: *Game, dx: f32) void {
+fn mob_ahead(game: *Game, dx: i32) void {
     game.solid = @splat(false);
     _ = test_util.mob_target(game, dx);
     game.mobs.hp[0] = 2000;

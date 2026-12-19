@@ -1,7 +1,6 @@
 //! the player as sprites: body, its form's own, sword overlay, held lantern, carried thing, wading
 
 const fixed = @import("engine:fixed.zig");
-const std = @import("std");
 const game_overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const GameView = @import("../View.zig");
@@ -108,15 +107,12 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
 
 pub fn add_ripple(sorted: *Sorted, player: *const Player, look: GameView) void {
     const figure = stance(player, look).figure;
-    // FIXME wpx: the ripple tile by float divide and clamp; fix: @divFloor of the px middle by
-    //   tile_px, an integer clamp
-    const max_tile = [2]f32{ world_grid.w - 1, world_grid.h - 1 };
-    const middle = fixed.to_float(fixed.middle(player.feet()));
-    const feet_tile = [2]usize{
-        @intFromFloat(std.math.clamp(middle[0] / layout.tile_px, 0, max_tile[0])),
-        @intFromFloat(std.math.clamp(middle[1] / layout.tile_px, 0, max_tile[1])),
-    };
-    const wading = game_overworld.built.shallow[feet_tile[1] * world_grid.w + feet_tile[0]];
+    const middle = fixed.px(fixed.middle(player.feet()));
+    const tile = @divFloor(middle, @as(@Vector(2, i32), @splat(layout.tile_px)));
+    const last_tile = @Vector(2, i32){ world_grid.w - 1, world_grid.h - 1 };
+    const clamped = @min(@max(tile, @as(@Vector(2, i32), @splat(0))), last_tile);
+    const on_map: @Vector(2, usize) = @intCast(clamped);
+    const wading = game_overworld.built.shallow[on_map[1] * world_grid.w + on_map[0]];
 
     if (wading and player.ledge_hop == null) {
         const ripple = cell.sprite(

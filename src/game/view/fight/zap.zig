@@ -34,7 +34,7 @@ pub fn add(sorted: *Sorted, zaps: *const Zaps) void {
         const fresh = arc.age < fresh_ticks or (arc.bold and arc.age < 2 * fresh_ticks);
         const color: palette.Color = if (fresh) .snow else .sky;
         const sheet_cell = game_fx_particle.shape_cell(.dot, color, true);
-        const key = @max(end(arc.from)[1], end(arc.to)[1]) + over_px;
+        const key = @max(fixed.px_float(arc.from)[1], fixed.px_float(arc.to)[1]) + over_px;
         var dots: usize = 0;
         for (joints[0..segments], joints[1 .. segments + 1], 0..) |from, to, segment| {
             line(sorted, from, to, sheet_cell, key, &dots);
@@ -89,7 +89,7 @@ pub fn line(
 
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
 fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
-    const along = end(arc.to) - end(arc.from);
+    const along = fixed.px_float(arc.to) - fixed.px_float(arc.from);
     const len = @max(vecmath.len(along), 1);
     const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
     const unit = [2]f32{ along[0] / len, along[1] / len };
@@ -102,20 +102,15 @@ fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
 /// the light a fresh arc throws where it lands, none once it fades
 pub fn light(arc: Zaps.Arc) ?layout.Light {
     if (!arc.live() or arc.age >= fresh_ticks) return null;
-    const to = end(arc.to);
+    const to = fixed.px_float(arc.to);
     return .{ .x = to[0], .y = to[1], .radius = light_radius, .color = light_color };
-}
-
-// the whole px an end lies in
-fn end(at: @Vector(2, i32)) @Vector(2, f32) {
-    return @floatFromInt(fixed.px(at));
 }
 
 // the arc's joints, its ends fixed, the ones between strayed off the line by a hash of its seed
 // and age (a new fork every other tick); the joint count
 fn path(arc: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
-    const from = end(arc.from);
-    const along = end(arc.to) - from;
+    const from = fixed.px_float(arc.from);
+    const along = fixed.px_float(arc.to) - from;
     const len = @max(vecmath.len(along), 1);
     const across = [2]f32{ -along[1] / len, along[0] / len };
     const fit: usize = @intFromFloat(len / joint_px);

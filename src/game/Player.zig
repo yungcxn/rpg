@@ -163,15 +163,12 @@ pub fn init(pos: @Vector(2, i32)) Player {
     return .{ .pos = pos, .prev_pos = pos };
 }
 
-// FIXME wpx: the knock fade by hand; fix: fixed.hundredths(self.knock, 80), drop the const
-const knock_keep_fifths = 4;
+const knock_keep_hundredths = 80;
 const knock_control = fixed.sub(0.6);
 const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
-    const went: @Vector(2, i64) = self.pos - self.prev_pos;
-    // FIXME wpx: a hand rolled fixed.len that floors; fix: fixed.len(self.pos - self.prev_pos)
-    self.last_step = @intCast(std.math.sqrt(@as(u64, @intCast(@reduce(.Add, went * went)))));
+    self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
     self.events = .{};
@@ -180,9 +177,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     if (self.ledge_hop) |*hop| {
         hop.ticks -= 1;
         const gone: i32 = ledge_hop_ticks - hop.ticks;
-        // FIXME wpx: a runtime split of the hop's way over its ticks, against the classic move
-        //   rule (kb/design/game.txt whole pixels); fix: a comptime speed a tick, the last step
-        //   clamped, or the rule's exception noted (as Grip.part)
+        // a timed arc's move (kb/design/game.txt whole pixels)
         self.pos[1] = hop.from + @divTrunc((hop.to - hop.from) * gone, ledge_hop_ticks);
         if (hop.ticks == 0) self.ledge_hop = null;
         return;
@@ -192,8 +187,7 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     if (@reduce(.Add, @abs(self.knock)) > knock_stop) {
         self.move_by(self.knock, solid);
         if (@reduce(.Add, @abs(self.knock)) > knock_control) input = .{};
-        const kept = self.knock * @as(@Vector(2, i32), @splat(knock_keep_fifths));
-        self.knock = @divTrunc(kept, @as(@Vector(2, i32), @splat(5)));
+        self.knock = fixed.hundredths(self.knock, knock_keep_hundredths);
     }
 
     const let_go = self.charge_step(raw_input);
@@ -649,8 +643,6 @@ fn carries(move: combat.Move) bool {
     return move == .sprint_attack or move == .roll_attack;
 }
 
-// FIXME wpx: a float lerp for a subpixel step, a dead done == 0 guard and its comment;
-//   fix: entry_step + @divTrunc((spec.step - entry_step) * done, spec.windup)
 // `done` wind up ticks of the way from the entry speed to the move's own step, along the facing
 fn carry_on(
     self: *Player,
@@ -658,12 +650,12 @@ fn carry_on(
     done: u32,
     solid: *const world_grid.Tiles.Solid,
 ) void {
-    // done is past 0 only inside a wind up, so a move with none never divides
-    const windup: f32 = @floatFromInt(move_spec.windup);
-    const share = if (done == 0) 0 else @as(f32, @floatFromInt(done)) / windup;
-    const entry: f32 = @floatFromInt(self.entry_step);
-    const step = std.math.lerp(entry, @as(f32, @floatFromInt(move_spec.step)), share);
-    self.move_by(along(self.dir.way(), @intFromFloat(@round(step))), solid);
+    const entry = self.entry_step;
+    const windup: i32 = @intCast(move_spec.windup);
+    // the start passes 0, also for a move with no wind up
+    if (done == 0) return self.move_by(along(self.dir.way(), entry), solid);
+    const gained = @divTrunc((move_spec.step - entry) * @as(i32, @intCast(done)), windup);
+    self.move_by(along(self.dir.way(), entry + gained), solid);
 }
 
 pub fn spec(self: *const Player) combat.Spec {
@@ -835,8 +827,8 @@ pub fn drawn_at(self: *const Player, alpha: f32) @Vector(2, f32) {
 }
 
 fn between(from: @Vector(2, i32), to: @Vector(2, i32), alpha: f32) @Vector(2, f32) {
-    const was: @Vector(2, f32) = @floatFromInt(fixed.px(from));
-    const now: @Vector(2, f32) = @floatFromInt(fixed.px(to));
+    const was = fixed.px_float(from);
+    const now = fixed.px_float(to);
     return was + (now - was) * @as(@Vector(2, f32), @splat(alpha));
 }
 
@@ -930,8 +922,7 @@ pub fn start_hop(self: *Player, to_y: i32) void {
 }
 
 pub fn hop_lift(self: *const Player) f32 {
-    // z| return @as(f32, @floatFromInt(z)) / fixed.one;|FIXME wpx: fixed.float_of(z)
-    if (self.grip) |z| return @as(f32, @floatFromInt(z)) / fixed.one;
+    if (self.grip) |z| return fixed.float_of(z);
     // a thrown body's arc over the hop's even pace, down to the ground on its last tick
     if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {
         const share = @as(f32, @floatFromInt(n + 1)) / combat.back_hop_ticks;

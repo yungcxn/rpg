@@ -87,8 +87,8 @@ act: path.Act = .home,
 ticks: u16 = 0,
 // the act before and the spot the glove left it at (the next one flies, or turns, from there)
 was: path.Act = .home,
-// in subpixels: x, the ground's y, the height over it
-from: @Vector(3, i32) = .{ 0, 0, 0 },
+// px, the path's eased state (Glove/path.zig; no sim position): x, the ground's y, the height
+from: @Vector(3, f32) = .{ 0, 0, 0 },
 // the rest's subpixels across from the player's feet: eased to the side they face
 hover: i32 = hover_px * fixed.one,
 print: ?Print = null,
@@ -263,7 +263,7 @@ fn follow(self: *Glove, player: *const Player) void {
 
 // a new act from where the glove is now
 fn begin(self: *Glove, scene: Scene, act: path.Act) void {
-    self.from = sub_spot(self.place(around_of(scene)).at);
+    self.from = self.place(around_of(scene)).at;
     self.was = self.act;
     self.act = act;
     self.ticks = 0;
@@ -289,7 +289,7 @@ pub fn place(self: *const Glove, around: Around) path.Place {
         .ticks = self.ticks,
         .side = @floatFromInt(self.side),
         .count = self.count,
-        .from = float_spot(self.from),
+        .from = self.from,
         .was = self.was,
         .cut_in = self.cut_in,
     };
@@ -359,7 +359,7 @@ pub fn send(self: *Glove, scene: Scene, act: path.Act, full: bool) void {
     };
     // read before the struct is overwritten in place
     const was = self.act;
-    const from = sub_spot(self.place(around_of(scene)).at);
+    const from = self.place(around_of(scene)).at;
     self.* = .{
         .act = act,
         .target = target,
@@ -390,7 +390,6 @@ fn land(self: *Glove, scene: Scene) void {
     self.cut_in = false;
     const target = self.target orelse return;
     const spot = feet_of(scene, target);
-    const at = fixed.to_float(spot);
     const from = spot + fixed.from_px(.{ @as(i32, self.side) * 8, 0 });
     switch (self.act) {
         .home, .count => unreachable,
@@ -405,7 +404,7 @@ fn land(self: *Glove, scene: Scene) void {
                 if (self.act == .flick) {
                     const body = body_of(scene.mobs, scene.player, target);
                     const side: f32 = @floatFromInt(self.side);
-                    const flank = at + @Vector(2, f32){ side * body.half, 0 };
+                    const flank = spot + fixed.from_floats(.{ side * body.half, 0 });
                     burst_rays(scene, flank, body.face, flick_rays, .screen);
                 }
             },
@@ -429,7 +428,7 @@ fn land(self: *Glove, scene: Scene) void {
             _ = fight_hit.burst_at(scene, spot, reach, damage, self.poise, stomped);
             self.print = .{ .at = spot, .count = self.count };
             if (target == .mob) stack(scene, target.mob);
-            burst_rays(scene, at, 0, stomp_rays[self.count], .ground);
+            burst_rays(scene, spot, 0, stomp_rays[self.count], .ground);
             const jolt: u8 = if (full) Juice.leap_shake_charged else Juice.leap_shake;
             scene.juice.shake = @max(scene.juice.shake, jolt);
         },
@@ -479,32 +478,18 @@ fn clap(scene: Scene, i: usize) void {
     _ = fight_hit.hit_mob(scene, i, .big, damage, poise, middle, .glove_clap);
     scene.juice.impact = fight_hit.impact_ticks;
     const body = body_of(scene.mobs, scene.player, .{ .mob = @intCast(i) });
-    burst_rays(scene, body.feet, body.face, clap_rays, .screen);
+    burst_rays(scene, scene.mobs.feet(i), body.face, clap_rays, .screen);
 }
 
-// FIXME wpx: land floats the spot and this rounds it back; fix: take the i32 spot
 fn burst_rays(
     scene: Scene,
-    at: @Vector(2, f32),
+    at: @Vector(2, i32),
     height: f32,
     rays: Rays,
     plane: engine_particle.Plane,
 ) void {
-    const spot = fixed.from_floats(at);
-    game_fx_particle.rays(scene.parts, spot, height, rays.n, rays.start, rays.speed, plane);
-    scene.play_at(.glove_glint, fixed.from_float(at[0]));
-}
-
-// FIXME wpx: from and hover live in subpixels but are only read back as floats for the
-//   path; fix: keep them float path state (not positions), drop sub_spot and float_spot
-// the path (Glove/path.zig) eases in floats, stored as subpixels
-fn sub_spot(at: @Vector(3, f32)) @Vector(3, i32) {
-    return @intFromFloat(@round(at * @as(@Vector(3, f32), @splat(fixed.one))));
-}
-
-fn float_spot(at: @Vector(3, i32)) @Vector(3, f32) {
-    const exact: @Vector(3, f32) = @floatFromInt(at);
-    return exact / @as(@Vector(3, f32), @splat(fixed.one));
+    game_fx_particle.rays(scene.parts, at, height, rays.n, rays.start, rays.speed, plane);
+    scene.play_at(.glove_glint, at[0]);
 }
 
 /// a respawn: the glove home, no clap coming

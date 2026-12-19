@@ -203,7 +203,7 @@ pub fn drain(scene: Scene, i: usize, drained: u16, source: Numbers.Source) bool 
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
-    scene.numbers.end_mob(@intCast(i), middle);
+    scene.numbers.end_mob(@intCast(i), scene.mobs.drawn_middle(i));
     scene.put(.mob_down, Mixer.full, scene.pan_at(middle[0]), 0);
     system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
     system_fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
@@ -213,7 +213,7 @@ pub fn wreck(scene: Scene, i: usize) void {
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
         const ground = scene.mobs.feet(i);
-        scene.parts.burst(.fleck, ground, fixed.float_of(ground[1]) - lens[1], 9, 1.3, 1.2);
+        scene.parts.burst(.fleck, ground, fixed.px_float(ground)[1] - lens[1], 9, 1.3, 1.2);
     }
     scene.play_at(sound, middle[0]);
     const drop = middle - fixed.from_px(@splat(8));

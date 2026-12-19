@@ -21,16 +21,15 @@ const hp = 1000;
 
 // the hands scroll in hand far left of the dummy, a grazer `dx` px right of the feet on their
 // row, mana full
-fn glove_at(dx: f32) Game {
+fn glove_at(dx: i32) Game {
     var game = Game.init_plain();
     test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.grazer});
     game.mobs.n = 1;
     test_util.still(&game, 0);
-    const dummy = fixed.to_float(Dummy.feet(game_overworld.built.dummy));
-    test_util.feet_at(&game, dummy - @Vector(2, f32){ 3 * Glove.reach_x, 0 });
-    const feet = fixed.to_float(game.player.feet_middle());
-    const shift = feet + @Vector(2, f32){ dx, 0 } - fixed.to_float(game.mobs.feet(0));
-    game.mobs.pos[0] += fixed.from_floats(shift);
+    const dummy = Dummy.feet(game_overworld.built.dummy);
+    test_util.feet_at(&game, dummy - fixed.from_px(.{ 3 * Glove.reach_x, 0 }));
+    const beside = game.player.feet_middle() + fixed.from_px(.{ dx, 0 });
+    game.mobs.pos[0] += beside - game.mobs.feet(0);
     game.mobs.hp[0] = hp;
     game.player.dir = .right;
     game.player.weapon = .glove;

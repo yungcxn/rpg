@@ -6,8 +6,8 @@ const game_overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const Grip = @import("../../player/Grip.zig");
 const grip = @import("grip.zig");
+const fight_carry = @import("carry.zig");
 const decoy = @import("../../entity/mob/decoy.zig");
-const vecmath = @import("engine:vecmath.zig");
 const mob_kind = @import("../../entity/mob/kind.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const world_grid = @import("../../world/grid.zig");
@@ -17,28 +17,20 @@ const post = mob_kind.table.get(.pigeonhole).attacks[0];
 
 fn winding(game: *Game) void {
     test_util.arena(game, game_overworld.built.mob_homes[0..1], &.{.pigeonhole});
-    const middle = fixed.to_float(game.mobs.middle(0));
-    game.player.place(fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
+    game.player.place(game.mobs.middle(0) + fixed.from_px(.{ -8, 24 }));
     game.mobs.face[0] = .{ 0, fixed.one };
     game.mobs.state[0] = .windup;
     game.mobs.pick[0] = 0;
     game.mobs.timer[0] = post.windup;
 }
 
-fn throw_at(game: *Game, to: @Vector(2, f32)) void {
-    const from = fixed.to_float(game.player.feet_middle());
-    const offset = to - from;
-    const len = vecmath.len(offset);
-    const way = @Vector(2, f32){ offset[0] / len, offset[1] / len };
-    // FIXME wpx: rederives the throw speed in float px; fix: carry's throw_speed (pub) through
-    //   fixed.scale(fixed.unit(to - from), carry.throw_speed)
-    const speed = 3.2;
-    const vel = @Vector(2, f32){ way[0] * speed, way[1] * speed };
+fn throw_at(game: *Game, to: @Vector(2, i32)) void {
+    const from = game.player.feet_middle();
     const pot = test_util.first_object(.pot);
     game.carry.shot = .{
         .obj = pot,
-        .pos = game.player.feet_middle(),
-        .vel = fixed.from_floats(vel),
+        .pos = from,
+        .vel = fixed.scale(fixed.unit(to - from), fight_carry.throw_speed),
         .z = fixed.sub(18),
         .vz = 0,
     };
@@ -48,7 +40,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     const t = std.testing;
     var game = Game.init_plain();
     winding(&game);
-    throw_at(&game, fixed.to_float(decoy.mouth(&game.mobs, 0, pigeonhole_decoy)));
+    throw_at(&game, decoy.mouth(&game.mobs, 0, pigeonhole_decoy));
     for (0..12) |_| {
         game.step(.empty);
         if (game.mobs.state[0] == .file) break;
@@ -71,7 +63,7 @@ fn posting(game: *Game) void {
     game.solid = @splat(false);
     game.mobs.state[0] = .lunge;
     game.mobs.timer[0] = post.active;
-    test_util.feet_at(game, fixed.to_float(decoy.mouth(&game.mobs, 0, pigeonhole_decoy)));
+    test_util.feet_at(game, decoy.mouth(&game.mobs, 0, pigeonhole_decoy));
 }
 
 test "the post grips the player, shakes it for its harm once, throws it 64 px, lands untouchable" {
@@ -129,7 +121,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.pigeonhole});
         game.solid = @splat(false);
         const reach: @Vector(2, f32) = @splat(fixed.float_of(post.reach) - 0.5);
-        test_util.feet_at(&game, fixed.to_float(game.mobs.middle(0)) + side * reach);
+        test_util.feet_at(&game, game.mobs.middle(0) + fixed.from_floats(side * reach));
         game.mobs.state[0] = .chase;
         game.mobs.face[0] = fixed.from_floats(side);
         var ticks: u32 = 0;
@@ -162,7 +154,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
             wall_at[0] - @cos(turn) * near,
             wall_at[1] - @sin(turn) * near,
         };
-        test_util.feet_at(&game, feet);
+        test_util.feet_at(&game, fixed.from_floats(feet));
         if (world_grid.Tiles.first_solid_in(&game.solid, game.player.feet()) != null) continue;
         cases += 1;
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.pigeonhole});

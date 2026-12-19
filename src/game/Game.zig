@@ -257,7 +257,7 @@ pub fn step(self: *Game, raw: input_control.Actions) void {
 /// statuses on the player, no boulder rolling; progress (skill tree, bag, cards, world) stays
 pub fn respawn(self: *Game) void {
     const weapon = self.player.weapon;
-    self.player = .init(game_overworld.built.spawn);
+    self.player = .init(fixed.from_px(game_overworld.built.spawn));
     self.player.weapon = weapon;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = health.in_parts(self.skilltree.vessel);
@@ -277,7 +277,7 @@ fn init_with(skilltree: Skilltree) Game {
     for (world.obj_pos) |pos| solid[game_overworld.tile_index(pos)] = true;
     const mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
     return .{
-        .player = .init(world.spawn),
+        .player = .init(fixed.from_px(world.spawn)),
         .solid = solid,
         .mobs = mobs,
         .skilltree = skilltree,
@@ -507,16 +507,13 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const change: recipe.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
         self.sounds.insert((if (forced) kit.torn else null) orelse change);
         const sprite = player_look.sprite(&self.player);
-        const mid = @Vector(2, f32){
-            sprite.x + layout.tile_px / 2,
-            sprite.y + layout.tile_px,
-        };
+        const corner: @Vector(2, i32) = .{ @intFromFloat(sprite.x), @intFromFloat(sprite.y) };
+        const bottom: i32 = @intFromFloat(cull.bottom(sprite));
         system_fx_particle.burst_off(
             &self.parts,
             .tuft,
-            fixed.from_floats(mid),
-            // FIXME wpx: the tuft spot through float sprite values; fix: whole px from_px
-            fixed.from_float(cull.bottom(sprite)),
+            fixed.from_px(corner + @Vector(2, i32){ layout.tile_px / 2, layout.tile_px }),
+            bottom * fixed.one,
             10,
             0.8,
         );
@@ -621,7 +618,6 @@ fn step_mobs(self: *Game) void {
     lap.end(.particles);
 }
 
-// FIXME wpx: to_float(feet_middle()) twice; fix: reuse feet
 // returns the crowns the air lifted this tick
 fn step_body(self: *Game, stride: Stride) air.Crowns {
     const busy = self.player.mode == .attack or self.player.mode == .roll;
@@ -638,7 +634,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     system_fx_particle.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
     const crowns = air.spawn(&self.parts, game_overworld.built.air_land(), .{
         .tick = self.tick,
-        .at = fixed.to_float(self.player.feet_middle()),
+        .at = feet,
         .hour = self.hour(),
         .weather = self.weather_now(),
     });

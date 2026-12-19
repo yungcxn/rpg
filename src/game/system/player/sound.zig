@@ -145,7 +145,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
             scene.parts,
             scene.vitals.wetness,
             at,
-            system_fx_particle.angle_of(player.prev_pos - player.pos),
+            fixed.angle_of(player.prev_pos - player.pos),
             0.4,
             1,
         );

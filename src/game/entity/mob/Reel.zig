@@ -140,12 +140,6 @@ pub fn phase_of(mobs: *const Mobs, i: usize) struct { Phase, f32 } {
     };
 }
 
-// FIXME wpx: repeats system/fx/particle.zig angle_of; fix: angle_of(mobs.face[i])
-pub fn face_angle(mobs: *const Mobs, i: usize) f32 {
-    const face: @Vector(2, f32) = @floatFromInt(mobs.face[i]);
-    return std.math.atan2(face[1], face[0]);
-}
-
 /// the mobs' hook: the wire, sweeping, meets `at` within the tick's wedge (a tick either side,
 /// so the timer's order in the tick never lets it skip a body)
 pub fn sweeps(mobs: *const Mobs, i: usize, at: @Vector(2, i32)) bool {

@@ -94,8 +94,8 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
     const t = std.testing;
     var game = wearing(.slow_soul);
     const home = game_overworld.built.mob_homes[0];
-    const spot = @Vector(2, f32){ home[0] + 24, home[1] - 14 };
-    game.player.place(fixed.from_floats(spot));
+    const spot = fixed.from_px(.{ home[0] + 24, home[1] - 14 });
+    game.player.place(spot);
     var rolled = false;
     var back = false;
     for (0..300) |_| {
@@ -106,7 +106,7 @@ test "Slow Soul in a fight: a grazer's lunge just after a roll hits the image, n
         }
         const rolled_out = rolled and !back and game.player.mode != .roll;
         if (rolled_out) {
-            game.player.place(fixed.from_floats(spot));
+            game.player.place(spot);
             back = true;
         }
         game.step(.empty);
@@ -227,12 +227,8 @@ test "Ring True: a landed parry staggers a mob beside the player, then the card 
         test_util.arena(&game, &.{ homes[0], far }, &.{ .grazer, .crab });
         test_util.until_lunge(&game);
         try t.expectEqual(entity_mob.State.lunge, game.mobs.state[0]);
-        const player_at = fixed.to_float(game.player.feet_middle());
-        const middle = fixed.to_float(game.mobs.middle(1));
-        game.mobs.pos[1] += fixed.from_floats(.{
-            player_at[0] + 12 - middle[0],
-            player_at[1] - middle[1],
-        });
+        const beside = game.player.feet_middle() + fixed.from_px(.{ 12, 0 });
+        game.mobs.pos[1] += beside - game.mobs.middle(1);
         game.mobs.state[1] = .chase;
         game.step(test_util.press(.parry));
         for (0..20) |_| {
@@ -252,7 +248,7 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
     for (std.enums.values(entity_mob.Kind)) |kind| for (states) |state| {
         var game = Game.init_plain();
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{kind});
-        game.player.place(fixed.from_floats(.{ 0, 0 }));
+        game.player.place(fixed.from_px(.{ 0, 0 }));
         game.mobs.state[0] = state;
         game.mobs.timer[0] = 5;
         const row = game.mobs.row(0);
@@ -262,18 +258,18 @@ test "Ring True's stagger: plain kinds out of a free or attacking stance, chasin
             .patrol, .alert, .chase, .windup, .lunge, .recover => true,
             else => false,
         };
-        const middle = fixed.to_float(game.mobs.middle(0));
-        const left = fixed.from_floats(.{ middle[0] - 10, middle[1] });
+        const middle = game.mobs.middle(0);
+        const left = middle - fixed.from_px(.{ 10, 0 });
         try t.expectEqual(plain and free, game.mobs.stagger(0, left));
         if (!(plain and free)) {
             try t.expectEqual(state, game.mobs.state[0]);
             continue;
         }
-        try t.expect(fixed.to_float(game.mobs.middle(0))[0] == middle[0]);
+        try t.expectEqual(middle[0], game.mobs.middle(0)[0]);
         for (0..Mobs.stagger_ticks + 1) |_| game.step(.empty);
         const after = game.mobs.state[0];
         try t.expect(after != .stagger and after != .down);
-        try t.expect(fixed.to_float(game.mobs.middle(0))[0] > middle[0]);
+        try t.expect(game.mobs.middle(0)[0] > middle[0]);
     };
 }
 
@@ -345,7 +341,7 @@ test "away from the well the binder refuses a swap" {
     const t = std.testing;
     var game = Game.init_plain();
     game.cards = .dev();
-    test_util.feet_at(&game, test_util.by_well() + @Vector(2, f32){ 0, 200 });
+    test_util.feet_at(&game, test_util.by_well() + fixed.from_px(.{ 0, 200 }));
     try t.expect(!interact.near_well(&game.player));
     test_util.tap(&game, .menu);
     test_util.tap(&game, .cards);
@@ -392,11 +388,10 @@ test "card context: night is the lighting's night, tall plants are the tile unde
         }
     }
     const index = spot orelse return error.NoTallPlantInWorld;
-    const centre = @Vector(2, f32){
-        (@as(f32, @floatFromInt(index % world_grid.w)) + 0.5) * layout.tile_px,
-        (@as(f32, @floatFromInt(index / world_grid.w)) + 0.5) * layout.tile_px,
-    };
-    test_util.feet_at(&game, centre);
+    const tile = layout.tile_px;
+    const column: i32 = @intCast(index % world_grid.w);
+    const row: i32 = @intCast(index / world_grid.w);
+    test_util.feet_at(&game, fixed.from_px(.{ column * tile + tile / 2, row * tile + tile / 2 }));
     try t.expect(game.card_context().tall_plants);
     game.teleport(0, 0);
     try t.expect(!game.card_context().tall_plants);

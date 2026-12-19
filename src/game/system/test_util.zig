@@ -24,9 +24,9 @@ pub fn context(game: *Game) Context {
 }
 
 /// as a cut hook gets it
-pub fn blow(mob: u8, from: @Vector(2, f32)) Blow {
-    const at = fixed.from_floats(from);
-    return .{ .mob = mob, .from = at, .back = false, .taken = 1, .breaks = false };
+/// a blow from `from` (subpixels)
+pub fn blow(mob: u8, from: @Vector(2, i32)) Blow {
+    return .{ .mob = mob, .from = from, .back = false, .taken = 1, .breaks = false };
 }
 
 pub fn press(action: input_control.Action) input_control.Actions {
@@ -45,11 +45,11 @@ pub fn hold(game: *Game, id: game_item.Id) void {
     }
 }
 
-pub fn mob_target(game: *Game, dx: f32) @Vector(2, f32) {
+pub fn mob_target(game: *Game, dx: i32) @Vector(2, i32) {
     game.mobs.n = 1;
     still(game, 0);
-    const middle = fixed.to_float(game.mobs.middle(0));
-    game.player.place(fixed.from_floats(.{ middle[0] - dx, middle[1] - 26 }));
+    const middle = game.mobs.middle(0);
+    game.player.place(middle + fixed.from_px(.{ -dx, -26 }));
     game.player.dir = .right;
     return middle;
 }
@@ -65,14 +65,10 @@ pub fn still(game: *Game, i: usize) void {
     game.mobs.timer[i] = 60_000;
 }
 
-// FIXME wpx: blow, mob_target, feet_at, ground_run, by_well take or give float px and
-//   every caller bridges (test_interact, test_onlooker, test_health, test_ground, test_special,
-//   test_mob, test_swing, heart_piece); fix: subpixel or whole px helpers, fixed.from_px
-// the player's feet middle on `at`
-pub fn feet_at(game: *Game, at: @Vector(2, f32)) void {
-    game.player.place(fixed.from_floats(at));
-    const feet = fixed.to_float(game.player.feet_middle());
-    game.player.place(fixed.from_floats(at + at - feet));
+/// the player's feet middle on `at` (subpixels)
+pub fn feet_at(game: *Game, at: @Vector(2, i32)) void {
+    game.player.place(at);
+    game.player.place(at + at - game.player.feet_middle());
 }
 
 pub fn until_lunge(game: *Game) void {
@@ -95,8 +91,6 @@ pub fn first_object(kind: entity_object.Id) u16 {
     );
 }
 
-// FIXME wpx: a stale line above the doc comment; fix: delete it
-// the player a tile below `spot`, facing up at it
 /// facing up at the tile whose corner is the whole px `spot`
 pub fn face_from_below(game: *Game, spot: [2]i32) void {
     const below = spot[1] + layout.tile_px - 24 + 1;
@@ -114,7 +108,7 @@ pub const Ground = union(enum) { surface: world_ground.Surface, shallow };
 
 // the feet middle of the first tile starting `len` open tiles of `ground` to its right: tests
 // find their ground, so a map edit moves them and never breaks them
-pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, f32) {
+pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, i32) {
     const baked = &game_overworld.built;
     for (0..world_grid.h) |y| for (0..world_grid.w - len) |x| {
         const row = y * world_grid.w + x;
@@ -127,21 +121,21 @@ pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, f32)
             if (!ok) break false;
         } else true;
         if (!fits) continue;
-        const tile: f32 = layout.tile_px;
-        const at: @Vector(2, f32) = .{ @floatFromInt(x), @floatFromInt(y) };
-        return (at + @as(@Vector(2, f32), @splat(0.5))) * @as(@Vector(2, f32), @splat(tile));
+        const tile: @Vector(2, i32) = @splat(layout.tile_px);
+        const at: @Vector(2, i32) = .{ @intCast(x), @intCast(y) };
+        return fixed.from_px(at * tile + tile / @as(@Vector(2, i32), @splat(2)));
     };
     unreachable;
 }
 
 // the feet middle just below the well's foot, in its reach
-pub fn by_well() @Vector(2, f32) {
+pub fn by_well() @Vector(2, i32) {
     const kinds = game_overworld.built.interactable_kind;
     const at = std.mem.indexOfScalar(interactable.Kind, kinds, .well).?;
     const well_foot = interactable.foot(.well, game_overworld.built.interactable_pos[at]);
     const middle = well_foot[0] + @divFloor(well_foot[2], 2);
     const below = @Vector(2, i32){ middle, well_foot[1] + well_foot[3] + 4 };
-    return @floatFromInt(below);
+    return fixed.from_px(below);
 }
 
 pub const Heard = std.enums.EnumArray(recipe.Id, u32);

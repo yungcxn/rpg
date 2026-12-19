@@ -60,6 +60,11 @@ design game: the user's decisions on what the game is and how it looks
   constant (subpixels where a fraction is needed, as the Boulderhead drag's 0.75 px), the last
   step clamped at the goal, never a runtime split of the way left over the ticks left (Shears
   run past 10 px a tick, its dash 4; the Wellchain reel at its cast speed 6, its leap 5).
+  Exception, timed arcs (the session's call, the user 2026-12-19 "decide yourself"): a scripted
+  move under a height arc that lands on a set tick (ledge hop, Grip lift and throw, the
+  Wellchain pot fling) goes an integer share of its way a tick from fixed ends: one velocity
+  set at its start, even steps; the hop (one ledge row) and the throw (64 px) are near constant
+  ways, so constant speeds; a clamped fixed speed would land off the arc.
   Fractions stay where needed; code made for partial px overlaps of the float era goes (the
   user 2026-12-19). The vitals likewise (2026-12-19, the session's pick): stamina, mana and
   form time in parts, 240 a point or tick, the least grid where every rate a tick is whole
@@ -67,6 +72,8 @@ design game: the user's decisions on what the game is and how it looks
   whole points; wetness in ticks of drying. No golden moved. Particle feeds (the user
   2026-12-19 Q&A, over a whole integer api or float feeds): positions in subpixels, angles,
   speeds and spreads stay float tuning inputs, never stored (the pool stores fixed point).
+  The Glove's path state (from) stays float px: the view's easing, no sim position (wpx-fix).
+  Mob side limits (crab freewheel, banger turnabout) are cosines times one, compared in i64.
 - the user's own pixel style and 16 color palette; every pixel stays on the palette, palette
   lock lighting only, freeblend removed as ugly (2026-11-28).
 - whole number scale, bars outside 4:3..21:9, the view keeps its 320 px width and 4:3 and

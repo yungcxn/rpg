@@ -48,3 +48,7 @@ hp, vitals, the nearest mob's state, timer, hp, poise). Over the fp rewrite it f
 threshold cases (a side dot -0.697 vs -0.701 at 0.7; a 0.1 px graze of a wall); temporary
 std.debug.print lines in both trees name the cause. Blind spot: it sees no drawing; a view
 slip (the nova ring 256x off, 43a4b078) showed only in the read audit: no golden draws it.
+After wpx-fix the same script on HEAD before and after (new.out vs the fixed run): no field
+moved. A golden that moves by a px: bisect with the old images checked out (a blessed tree
+hides the diff); the capture bins name the sprite: same length, one 16 byte record (x, y,
+cell, size) differs, its cell tells the kind.

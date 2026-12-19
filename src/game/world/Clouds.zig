@@ -115,12 +115,17 @@ pub fn index_of(tx: usize, ty: usize) usize {
     return ty * world_grid.w + tx;
 }
 
+/// the tile the whole px `at` lies in, null off the map
+pub fn tile_of(at: @Vector(2, i32)) ?usize {
+    if (at[0] < 0 or at[1] < 0) return null;
+    const tile = @divFloor(at, @as(@Vector(2, i32), @splat(layout.tile_px)));
+    if (tile[0] >= world_grid.w or tile[1] >= world_grid.h) return null;
+    return index_of(@intCast(tile[0]), @intCast(tile[1]));
+}
+
 pub fn tile_at(at: [2]f32) ?usize {
     if (!(at[0] >= 0 and at[1] >= 0)) return null;
-    const tx: usize = @intFromFloat(at[0] / layout.tile_px);
-    const ty: usize = @intFromFloat(at[1] / layout.tile_px);
-    if (tx >= world_grid.w or ty >= world_grid.h) return null;
-    return index_of(tx, ty);
+    return tile_of(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
 }
 
 pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {

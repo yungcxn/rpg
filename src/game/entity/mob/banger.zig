@@ -22,7 +22,7 @@ pub const row = mob_kind.kind_row(.{
     .flip = 60,
     .death = 60,
     .blast = blast,
-    .turnabout = mob_kind.Turnabout{ .side = 0.7 },
+    .turnabout = mob_kind.Turnabout{ .side = fixed.sub(0.7) },
 });
 
 const shove: mob_kind.Attack = .{

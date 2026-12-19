@@ -26,7 +26,7 @@ fn change_into(player: *Player, target: fight_form.Id) void {
 }
 
 test "the cyborg draws its own cells in every mode and keeps the morph strip of its change" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     for (std.enums.values(SheetStrip.Dir)) |d| {
         player.dir = d;
@@ -48,7 +48,7 @@ test "the cyborg draws its own cells in every mode and keeps the morph strip of 
 }
 
 test "afterimages: three behind the cyborg's dash a stride apart, none for the others or at rest" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     var found: [Player.trail_ticks / Player.trail_gap]@Vector(2, f32) = undefined;
     player.form = .cyborg;
     try std.testing.expectEqual(@as(usize, 0), player.afterimages(&found, 1).len);
@@ -73,7 +73,7 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
     try std.testing.expectEqual(@as(usize, 3), most);
     try std.testing.expectEqual(@as(usize, 0), player.afterimages(&found, 1).len);
     for ([_]fight_form.Id{ .human, .wolf }) |id| {
-        var other = Player.init(overworld.spawn);
+        var other = Player.init(fixed.from_px(overworld.spawn));
         other.form = id;
         other.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
         run(&other, .{ .x = 1 }, 8);
@@ -82,7 +82,7 @@ test "afterimages: three behind the cyborg's dash a stride apart, none for the o
 }
 
 test "the cyborg stands as one tile wide and is drawn on its own 2 by 3 tile cell" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     const size: layout.Size =
         @bitCast(player_look.drawn(&player, player_look.sprite(&player)).size);
@@ -92,7 +92,7 @@ test "the cyborg stands as one tile wide and is drawn on its own 2 by 3 tile cel
 }
 
 test "the cyborg's attack keys: the saber chops, then thrusts; the dash works" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     try std.testing.expectEqual(combat.Weapon.beam_blue, player.fighter());
     player.update(.{ .press = .light }, &overworld.solid);
@@ -110,7 +110,7 @@ test "the cyborg's attack keys: the saber chops, then thrusts; the dash works" {
 }
 
 test "the saber's level is its blade: blue, red, green" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     for (fight_form_cyborg.beams, 1..) |w, level| {
         player.arms.levels.set(.saber, @intCast(level));
@@ -120,7 +120,7 @@ test "the saber's level is its blade: blue, red, green" {
 
 test "the lance: the body eases ahead its distance over the blade's time, fast first" {
     for (fight_form_cyborg.beams, 1..) |w, level| {
-        var player = Player.init(fixed.from_floats(.{ 30 * 16, 30 * 16 }));
+        var player = Player.init(fixed.from_px(.{ 30 * 16, 30 * 16 }));
         player.form = .cyborg;
         player.dir = .right;
         player.arms.levels.set(.saber, @intCast(level));
@@ -147,7 +147,7 @@ test "the lance: the body eases ahead its distance over the blade's time, fast f
 }
 
 test "cannon and punch: the attack key held charges in any mode, the release goes off" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     player.arms.levels = fight_form_cyborg.full;
     run(&player, .{ .cycle_right = true }, 1);
@@ -176,7 +176,7 @@ test "cannon and punch: the attack key held charges in any mode, the release goe
 }
 
 test "a hold let go mid dash goes off as the dash ends" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     player.arms.held = .punch;
     player.arms.levels = fight_form_cyborg.full;
@@ -193,7 +193,7 @@ test "a hold let go mid dash goes off as the dash ends" {
 }
 
 test "a hold never goes past the arm's level" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.form = .cyborg;
     player.arms.held = .cannon;
     player.arms.levels.set(.cannon, 2);
@@ -207,7 +207,7 @@ test "a hold never goes past the arm's level" {
 }
 
 test "the swap key cycles the cyborg's owned arms, never the human's; the human still swaps" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     change_into(&player, .cyborg);
     const kept = player.weapon;
     try std.testing.expect(player.armed() and player.arms.held == .saber);

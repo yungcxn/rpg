@@ -14,7 +14,7 @@ const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
-fn shears_at(game: *Game, dx: f32, mob_faces: @Vector(2, f32)) void {
+fn shears_at(game: *Game, dx: i32, mob_faces: @Vector(2, f32)) void {
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .shears;
     game.mobs.hp[0] = 2000;
@@ -109,7 +109,7 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     game.player.weapon = .shears;
     const body = Dummy.body(game_overworld.built.dummy);
     const start = @Vector(2, i32){ body[0] - 30, body[1] + body[3] - 4 };
-    test_util.feet_at(&game, @floatFromInt(start));
+    test_util.feet_at(&game, fixed.from_px(start));
     game.player.dir = .right;
     charged_run(&game);
     const feet = game.player.feet();

@@ -43,7 +43,7 @@ test "fallow: a cut spurts poison out of the body, more a level, most away from 
         _ = test_util.mob_target(&game, 20);
         game.mobs.kind[0] = kind;
         game.skilltree.set_blade_level(.fallow, @intCast(level));
-        const blow = test_util.blow(0, fixed.to_float(game.player.feet_middle()));
+        const blow = test_util.blow(0, game.player.feet_middle());
         game.runs.fallow.cut(test_util.context(&game), blow);
         const drops = game.parts.count(.poison_spurt);
         if (kind == .crab) {

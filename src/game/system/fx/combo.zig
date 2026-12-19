@@ -41,7 +41,7 @@ test "a swing's blow is the chain's first step; more climb the scale, a long one
     }
     try t.expectEqual(step_pitch[0], first);
 
-    const from = fixed.from_floats(middle - @Vector(2, f32){ 20, 0 });
+    const from = middle - fixed.from_px(.{ 20, 0 });
     for (1..Combo.cadence_from) |i| {
         _ = fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 0, from, .thwack);
         try t.expectEqual(step_pitch[i], game.sounds.of(.combo_step).?.pitch);

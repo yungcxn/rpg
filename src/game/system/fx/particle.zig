@@ -80,16 +80,11 @@ pub fn spray_off(
     count: usize,
 ) void {
     const height = fixed.float_of(foot - at[1]);
-    const dir = angle_of(at - from);
+    const dir = fixed.angle_of(at - from);
     parts.spray(kind, .{ at[0], foot + fixed.one }, height, count, dir, 0.9, 1.1, 1.2);
 }
 
 /// the angle of a way in subpixels (radians, 0 = right, y down)
-pub fn angle_of(way: @Vector(2, i32)) f32 {
-    const float_way: @Vector(2, f32) = @floatFromInt(way);
-    return std.math.atan2(float_way[1], float_way[0]);
-}
-
 pub fn spark_off(
     parts: *game_fx_particle.Pool,
     at: @Vector(2, i32),
@@ -107,9 +102,9 @@ pub fn spark_off(
 const Contact = struct { ground: @Vector(2, i32), z: f32, dir: f32 };
 
 fn contact(at: @Vector(2, i32), foot: i32, from: @Vector(2, i32)) Contact {
-    const dir = angle_of(from - at);
+    const dir = fixed.angle_of(from - at);
     const toward = @Vector(2, f32){ @cos(dir) * contact_px, @sin(dir) * contact_px / 2 };
-    const meet = engine_particle.shifted(at, toward);
+    const meet = at + fixed.from_floats(toward);
     const ground = @Vector(2, i32){ meet[0], foot + 3 * fixed.one };
     return .{ .ground = ground, .z = fixed.float_of(foot - meet[1]), .dir = dir };
 }
@@ -148,13 +143,13 @@ pub fn poison_spurts(
     const body = mobs.body_of(i);
     const half_width = @as(f32, @floatFromInt(body[2])) / 2;
     const tall: f32 = @floatFromInt(body[3]);
-    // FIXME wpx: from_px by hand
-    const foot_middle = @Vector(2, i32){ fixed.middle(body)[0], (body[1] + body[3]) * fixed.one };
-    const away = angle_of(foot_middle - from_at);
+    const across = fixed.middle(body)[0];
+    const foot_middle = @Vector(2, i32){ across, fixed.from_px(.{ 0, body[1] + body[3] })[1] };
+    const away = fixed.angle_of(foot_middle - from_at);
     for (0..spurts[level]) |_| {
         const fan: f32 = if (parts.chance(spurt_anywhere)) std.math.pi else spurt_fan;
         const dir = away + parts.range(-fan, fan);
-        const at = engine_particle.shifted(foot_middle, .{ @cos(dir) * half_width, 0 });
+        const at = foot_middle + fixed.from_floats(.{ @cos(dir) * half_width, 0 });
         const height = parts.range(tall * spurt_z[0], tall * spurt_z[1]);
         const speed = parts.range(spurt_speed[0], spurt_speed[1]);
         const up = parts.range(spurt_up[0], spurt_up[1]);
@@ -186,7 +181,7 @@ pub fn kick_up_ground(
     const tile = game_overworld.tile_index(fixed.px(at));
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
-    const heel = engine_particle.shifted(at, .{ @cos(dir) * lead, @sin(dir) * lead / 2 });
+    const heel = at + fixed.from_floats(.{ @cos(dir) * lead, @sin(dir) * lead / 2 });
     if (game_overworld.built.shallow[tile]) {
         return parts.spray(.drop, heel, 1, count + 4, dir, spread + 0.9, 0.7, 1.8);
     }
@@ -224,11 +219,10 @@ pub fn dust_wave(
     }
 }
 
-// FIXME wpx: atan2 again; fix: angle_of(-player.roll_vel), the dir angle when still
 pub fn behind_roll(player: *const Player) f32 {
-    const velocity: @Vector(2, f32) = @floatFromInt(player.roll_vel);
-    if (velocity[0] == 0 and velocity[1] == 0) return player.dir.angle() + std.math.pi;
-    return std.math.atan2(-velocity[1], -velocity[0]);
+    const still = @reduce(.And, player.roll_vel == @Vector(2, i32){ 0, 0 });
+    if (still) return player.dir.angle() + std.math.pi;
+    return fixed.angle_of(-player.roll_vel);
 }
 
 pub fn graze(scene: Scene, box: [4]i32) void {
@@ -398,7 +392,7 @@ pub fn spawn_status_parts(
             const tall: f32 = @floatFromInt(body[3]);
             const across = parts.range(rule.inset, wide - rule.inset);
             const base = fixed.from_px(.{ body[0], body[1] + body[3] });
-            const at = engine_particle.shifted(base, .{ across, 0 });
+            const at = base + fixed.from_floats(.{ across, 0 });
             if (rule.burst) {
                 const height = parts.range(tall * rule.z[0], tall * rule.z[1]);
                 parts.burst(rule.part, at, height, 2, 0.6, 1.0);

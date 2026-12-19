@@ -79,7 +79,7 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     try t.expect(blades >= 2);
     var cable_game = Game.init();
     cable_game.weather_forced = .{};
-    test_util.feet_at(&cable_game, game_overworld.built.buzz[0]);
+    test_util.feet_at(&cable_game, fixed.from_floats(game_overworld.built.buzz[0]));
     cable_game.mobs.n = 0;
     while (!ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
     cable_game.step(.empty);
@@ -95,7 +95,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
     const tree = game_overworld.built.trees[0];
     const tile = layout.tile_px;
-    test_util.feet_at(&game, .{ tree[0] + tile, tree[1] + 3 * tile });
+    test_util.feet_at(&game, fixed.from_px(.{ tree[0] + tile, tree[1] + 3 * tile }));
     for (0..480) |_| game.step(.empty);
     game.weather_forced = .{};
     var drips: usize = 0;
@@ -118,7 +118,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     try t.expect(embers > 0);
     var morning = Game.init();
     morning.weather_forced = .{};
-    test_util.feet_at(&morning, game_overworld.built.fireflies[0]);
+    test_util.feet_at(&morning, fixed.from_floats(game_overworld.built.fireflies[0]));
     morning.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
     try t.expect(morning.parts.count(.fluff) >= 3);
@@ -140,14 +140,17 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         game.player.weapon = w;
         game.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| game.skilltree.owned.insert(node);
-        // FIXME wpx: at, foot, from are subpixels now (0.8 px): the hit lands at x 0 on the
-        //   ground, the test proves no placement; fix: fixed.from_px(.{ 200, 200 }),
-        //   210 * fixed.one, fixed.from_px(.{ 180, 204 }) in all three calls, check the spot
-        system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+        system_fx_particle.blade_hit(game.make_scene(), hit_at, hit_foot, hit_from);
         try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
         while (game.parts.kind[i] != .blade_hit) i += 1;
+        // 6 px from the body toward the blow, on the ground 3 px under the feet
+        const ground = game.parts.ground(i);
+        try t.expect(ground[0] > 193 and ground[0] < 195);
+        try t.expectEqual(@as(f32, 213), ground[1]);
+        const height = game.parts.height(i);
+        try t.expect(height > 9 and height < 10);
         var cells: [art_player.sword.hit_frames]u32 = undefined;
         for (&cells, 0..) |*cell_slot, frame| {
             game.parts.age[i] = @intCast(frame * game.parts.life[i] / art_player.sword.hit_frames);
@@ -160,9 +163,13 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
     };
     var game = Game.init_plain();
     game.player.weapon = .fire;
-    system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+    system_fx_particle.blade_hit(game.make_scene(), hit_at, hit_foot, hit_from);
     try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
 }
+
+const hit_at = fixed.from_px(.{ 200, 200 });
+const hit_foot = 210 * fixed.one;
+const hit_from = fixed.from_px(.{ 180, 204 });
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;

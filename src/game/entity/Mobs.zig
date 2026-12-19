@@ -89,22 +89,6 @@ kind: [entity_mob.max]entity_mob.Kind = @splat(.grazer),
 // positions and steps in subpixels (engine/fixed.zig); aim a way `one` long or a push a tick,
 // face a way `one` long, bend the collie drive's turn a tick (mob/collie_drive.zig turn)
 home: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
-// FIXME wpx: stale, the migration is built and two of its points were decided against
-//   (u16 turns, no float in any state: kb/design/game.txt); fix: delete, the open lean
-//   models to perf-reconcile
-// FIXME perf: decision (the user 2026-12-18, "the whole game on full pixels, float coords removed,
-//   best for non clipping physics"): sim positions and velocities as i32 fixed point, 8 fraction
-//   bits (1/256 art px, snes style subpixels; range +-8.3M px), here and in Player, Shots, Carry,
-//   pickups and every stored position; collision moves per axis in whole px steps (a fast mover
-//   steps px by px, engine Bresenham, testing the solid grid at each, so nothing tunnels), the
-//   remainder kept as subpixels; boxes and tiles in whole px; distances in integer squares; angles
-//   as u16 turns with a sine table (engine/particle.zig has one); no float in any stored state; the
-//   draw takes pos >> 8 (whole art px)
-//   fix: its own job after the art resolution render (FIXME at shader/layout.zig Sprite), one
-//   entity group at a time with goldens re-blessed per step and the lean models (proofs/) moved to
-//   the same integers; dump layout stamps change
-//   gain: no float drift or tunneling, integer math in every hot loop; render snap already comes
-//   from the art resolution step, so this step is for physics and determinism, not the gpu
 pos: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
 state: [entity_mob.max]entity_mob.State = @splat(.patrol),
 timer: [entity_mob.max]u16 = @splat(0),
@@ -270,7 +254,12 @@ pub fn size_px(self: *const Mobs, i: usize) f32 {
 
 /// the sprite's corner in whole px, where the view draws it
 pub fn drawn_at(self: *const Mobs, i: usize) @Vector(2, f32) {
-    return @floatFromInt(fixed.px(self.pos[i]));
+    return fixed.px_float(self.pos[i]);
+}
+
+/// the body's middle in subpixels on the whole px it is drawn at: what rides on the sprite
+pub fn drawn_middle(self: *const Mobs, i: usize) @Vector(2, i32) {
+    return fixed.middle(self.body_of(i));
 }
 
 pub fn alive(self: *const Mobs, i: usize) bool {

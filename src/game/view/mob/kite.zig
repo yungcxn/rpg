@@ -62,7 +62,7 @@ pub fn add_flight(sorted: *Sorted, mobs: *const Mobs, tick: u32, i: usize) void 
     const from = fixed.to_float(mobs.middle(i));
     const flight = reel.flight(
         from,
-        Reel.wire_angle(Reel.face_angle(mobs, i), phase, progress),
+        Reel.wire_angle(fixed.angle_of(mobs.face[i]), phase, progress),
     );
     const time: f32 = @floatFromInt(tick);
     const still = reel.hold == .stalled;

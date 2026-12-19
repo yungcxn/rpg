@@ -74,13 +74,12 @@ fn shed_wakes(scene: Scene) void {
 
 pub fn slam(scene: Scene, reach: [4]i32) void {
     if (scene.player.spec().motion != .cleave) return;
-    const dir = scene.player.dir.ahead();
     const at = fixed.middle(reach);
     system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         at,
-        std.math.atan2(dir[1], dir[0]),
+        scene.player.dir.angle(),
         std.math.pi,
         6,
     );

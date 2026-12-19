@@ -23,7 +23,7 @@ fn field() Game {
     game.progress.gone = .full;
     game.mobs.n = 0;
     const below_dummy = @Vector(2, i32){ 0, 4 * layout.tile_px };
-    test_util.feet_at(&game, @floatFromInt(game_overworld.built.dummy + below_dummy));
+    test_util.feet_at(&game, fixed.from_px(game_overworld.built.dummy + below_dummy));
     game.player.weapon = .glowy;
     game.player.dir = .right;
     return game;
@@ -209,6 +209,15 @@ test "glowy: each half turn at speed whooshes past, often while fast, never at r
         if (before == 0 and after == 0) at_rest += heard;
     }
     try t.expect(early >= 2 and at_rest == 0);
+}
+
+test "glowy: its spin count stays inside one turn (at rest it overflowed after ~64 h)" {
+    var game = field();
+    try throw(&game);
+    game.runs.glowy.flown = fixed.sub(Glowy.turn_px) - 1;
+    for (0..4) |_| game.step(.empty);
+    const flown = game.runs.glowy.flown;
+    try t.expect(flown >= 0 and flown < fixed.sub(Glowy.turn_px));
 }
 
 test "glowy: it stops at the first mob, a heavy blow, and home strikes each it passes once" {

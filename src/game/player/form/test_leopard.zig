@@ -1,6 +1,7 @@
 //! tests: the leopard form: its strike chain, the two bound roll and the turn, its strips
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const bound = @import("../bound.zig");
@@ -12,7 +13,7 @@ const player_look = @import("../look.zig");
 const overworld = &@import("../../overworld.zig").built;
 
 fn leopard() Player {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.update(.{ .morph = true, .ring = .leopard }, &overworld.solid);
     while (player.mode == .morph) player.update(.{}, &overworld.solid);
     return player;
@@ -92,7 +93,7 @@ test "the second bound turns an eighth toward the stick, and nowhere else" {
 }
 
 test "the human's roll never turns" {
-    var player = Player.init(overworld.spawn);
+    var player = Player.init(fixed.from_px(overworld.spawn));
     player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
     const first = player.roll_vel;
     while (player.mode_ticks + 1 < Player.roll_ticks) player.update(.{ .y = 1 }, &overworld.solid);

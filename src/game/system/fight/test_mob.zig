@@ -218,7 +218,7 @@ test "a crab's first snap parried costs nothing, opens it and the second never c
 
 test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hurts" {
     const t = std.testing;
-    var player = Player.init(game_overworld.built.spawn);
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     player.update(.{ .press = .roll }, &game_overworld.built.solid);
     var safe: u32 = 0;
     for (0..Player.roll_ticks) |_| {
@@ -267,9 +267,9 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
 
 const banger_harm = mob_kind.table.get(.banger).blast.?.harm;
 
-fn lone_banger(game: *Game, offset: @Vector(2, f32)) void {
+fn lone_banger(game: *Game, offset: @Vector(2, i32)) void {
     test_util.arena(game, game_overworld.built.mob_homes[0..1], &.{.banger});
-    test_util.feet_at(game, fixed.to_float(game.mobs.middle(0)) + offset);
+    test_util.feet_at(game, game.mobs.middle(0) + fixed.from_px(offset));
     game.mobs.state[0] = .brace;
     game.mobs.timer[0] = 1;
 }
@@ -326,10 +326,10 @@ test "at night a banger holds its fire" {
     try t.expect(game.mobs.state[0] == .brace and game.vitals.health == Skilltree.start_health);
 }
 
-fn lone_tripod(game: *Game, offset: @Vector(2, f32)) void {
+fn lone_tripod(game: *Game, offset: @Vector(2, i32)) void {
     const k = std.mem.indexOfScalar(entity_mob.Kind, game_overworld.built.mob_kinds, .tripod).?;
     test_util.arena(game, game_overworld.built.mob_homes[k .. k + 1], &.{.tripod});
-    test_util.feet_at(game, fixed.to_float(game.mobs.feet(0)) + offset);
+    test_util.feet_at(game, game.mobs.feet(0) + fixed.from_px(offset));
     game.mobs.state[0] = .count;
     game.mobs.tripods.at(0).count = entity_mob_tripod.beam.count - 1;
     game.mobs.tripods.at(0).beam = game.player.feet_middle();

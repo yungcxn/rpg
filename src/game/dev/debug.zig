@@ -12,7 +12,6 @@ const game_fx_particle = @import("../fx/particle.zig");
 const camera = @import("../view/camera.zig");
 const ui_text = @import("../ui/text.zig");
 const lap = @import("../system/lap.zig");
-const collie_drive = @import("../entity/mob/collie_drive.zig");
 const entity_mob_special = @import("../entity/mob/special.zig");
 const decoy = @import("../entity/mob/decoy.zig");
 const Reel = @import("../entity/mob/Reel.zig");
@@ -238,7 +237,9 @@ fn mob_boxes(canvas: *Canvas, game: *const Game, mob: usize) void {
     } else if (state == .windup) {
         canvas.rect(fixed.box_to_float(mobs.strike_box(mob)), winding);
         canvas.line(mid, aim, winding);
-    } else if (state == .alert or state == .chase) canvas.line(mid, ear(&game.player), chases);
+    } else if (state == .alert or state == .chase) {
+        canvas.line(mid, fixed.to_float(ear(&game.player)), chases);
+    }
     var rows: [2][40]u8 = undefined;
     const name = @tagName(state);
     const now = if (mobs.timer[mob] == 0) name else std.fmt.bufPrint(&rows[0], "{s} {d}", .{
@@ -281,7 +282,7 @@ fn kind_view(
     canvas: *Canvas,
     mobs: *const Mobs,
     solid: *const world_grid.Tiles.Solid,
-    heard_at: [2]f32,
+    heard_at: @Vector(2, i32),
     mob: usize,
     more: *Extra,
 ) void {
@@ -348,7 +349,7 @@ fn tripod_view(
     canvas: *Canvas,
     mobs: *const Mobs,
     solid: *const world_grid.Tiles.Solid,
-    heard_at: [2]f32,
+    heard_at: @Vector(2, i32),
     mob: usize,
     more: *Extra,
 ) void {
@@ -409,14 +410,14 @@ fn blast_area(
     const dir = mobs.blasters.cone(mob);
     const depth = fixed.float_of(blast.depth);
     for ([2]f32{ -half, half }) |angle| {
-        const turned = fixed.rotate(dir, collie_drive.turn(angle));
+        const turned = fixed.rotate(dir, fixed.turn_of(angle));
         const ray = fixed.to_float(turned);
         canvas.line(mid, .{ mid[0] + ray[0] * depth, mid[1] + ray[1] * depth }, color);
     }
     const n = @max(2, @round(2 * half * depth / circle_gap));
     var k: f32 = 0;
     while (k <= n) : (k += 1) {
-        const turned = collie_drive.turn(-half + 2 * half * k / n);
+        const turned = fixed.turn_of(-half + 2 * half * k / n);
         const ray = fixed.to_float(fixed.rotate(dir, turned));
         canvas.dot(.{ @floor(mid[0] + ray[0] * depth), @floor(mid[1] + ray[1] * depth) }, color);
     }
@@ -426,18 +427,17 @@ fn beam_kind(
     canvas: *Canvas,
     mobs: *const Mobs,
     solid: *const world_grid.Tiles.Solid,
-    heard_at: [2]f32,
+    heard_at: @Vector(2, i32),
     mob: usize,
     beam: mob_kind.Beam,
 ) void {
     const feet = fixed.to_float(mobs.feet(mob));
-    const target = heard_at;
+    const target = fixed.to_float(heard_at);
     const delta: @Vector(2, f32) = .{ target[0] - feet[0], target[1] - feet[1] };
     const range = fixed.float_of(beam.range);
     if (@reduce(.Add, delta * delta) <= range * range) {
         const from_px = fixed.px(mobs.feet(mob));
-        const target_at: @Vector(2, f32) = target;
-        const target_px: @Vector(2, i32) = @intFromFloat(@floor(target_at));
+        const target_px = fixed.px(heard_at);
         const cover = &game_overworld.built.cover;
         if (world_grid.Sight.clear(cover, from_px, target_px)) {
             canvas.line(feet, target, sees);
@@ -454,7 +454,7 @@ fn beam_kind(
         .count, .burst => canvas.plus(fixed.to_float(mobs.tripods.of(mob).beam), beam_end),
         .chase => {
             var rated: world_grid.Sight.Scores = .{};
-            const target_at = fixed.from_floats(target);
+            const target_at = heard_at;
             _ = mobs.plan(mob, target_at, solid, &game_overworld.built.cover, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
                 if (score <= Mobs.Lookout.closing / 2) continue;
@@ -514,7 +514,7 @@ fn corner(
 ) void {
     var awake: usize = 0;
     for (0..game.mobs.n) |i| awake += @intFromBool(game.mobs.alive(i));
-    const heard = ear(&game.player);
+    const heard = fixed.to_float(ear(&game.player));
     const gust = wind.blow(game.tick, heard[0], heard[1], game.weather_now().gusts());
     var rate_buf: [24]u8 = undefined;
     const ms = frame_time.ms orelse 0;
@@ -550,10 +550,9 @@ fn corner(
     }
 }
 
-// FIXME wpx: a float target and from_floats back for plan, lookout and sight: drawn 1 px
-//   off the sim's target; fix: player.feet_middle() i32, float only to draw
-fn ear(player: *const Player) [2]f32 {
-    return fixed.to_float(fixed.middle(player.feet()));
+// the sim's target for the mobs, in subpixels
+fn ear(player: *const Player) @Vector(2, i32) {
+    return player.feet_middle();
 }
 
 fn tile(pos: [2]f32) [4]f32 {
@@ -923,8 +922,7 @@ test "every kind in every state, burning and charged, draws its view and changes
     for (std.enums.values(entity_mob.Kind)) |kind| {
         var game = Game.init_plain();
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{kind});
-        const middle = fixed.to_float(game.mobs.middle(0));
-        game.player.place(fixed.from_floats(.{ middle[0] - 8, middle[1] + 24 }));
+        game.player.place(game.mobs.middle(0) + fixed.from_px(.{ -8, 24 }));
         const cam = camera.corner(&game.player, .{}, view);
         for ([_]game_fight_status.Kind{ .burn, .charge }) |status_kind| {
             game.statuses.add(Status.Carrier.mob(0), status_kind, 600, 3);

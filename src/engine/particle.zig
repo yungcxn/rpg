@@ -83,13 +83,6 @@ fn pos_of(subpixels: i32) u16 {
     return @intCast(std.math.clamp(pos, 0, std.math.maxInt(u16)));
 }
 
-// FIXME wpx: the same as at + fixed.from_floats(px); fix: callers use that, drop it
-/// `at` moved by a float px offset (an effect's tuned spread), in subpixels
-pub fn shifted(at: @Vector(2, i32), px: @Vector(2, f32)) @Vector(2, i32) {
-    const by: @Vector(2, i32) = @intFromFloat(@round(px * @as(@Vector(2, f32), @splat(fixed.one))));
-    return at + by;
-}
-
 fn to_vel(px_per_tick: f32) i16 {
     const limit: f32 = std.math.maxInt(i16);
     return @intFromFloat(std.math.clamp(@round(px_per_tick * vel_one), -limit, limit));
@@ -275,7 +268,8 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
                     .screen => .{ way[0] * start, 0, -way[1] * start },
                     .ground => .{ way[0] * start, way[1] * start * view_squash, 0 },
                 };
-                self.emit(kind, shifted(at, .{ out[0], out[1] }), @max(0, z + out[2]), vel);
+                const spot = at + fixed.from_floats(.{ out[0], out[1] });
+                self.emit(kind, spot, @max(0, z + out[2]), vel);
             }
         }
 

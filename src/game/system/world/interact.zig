@@ -12,11 +12,10 @@ const Onlooker = @import("../../entity/Onlooker.zig");
 pub const talk_reach_px = 12;
 const well_reach_px = 40;
 
-// FIXME wpx: a subpixel round trip; fix: fixed.px(feet_middle()) + reach
 /// the whole px a hand reaches ahead of the feet
 pub fn reach_px(player: *const Player) @Vector(2, i32) {
     const reach = player.dir.way() * @as(@Vector(2, i32), @splat(talk_reach_px));
-    return fixed.px(player.feet_middle() + fixed.from_px(reach));
+    return fixed.px(player.feet_middle()) + reach;
 }
 
 /// the whole px `at` inside the tile whose corner is the whole px `corner`

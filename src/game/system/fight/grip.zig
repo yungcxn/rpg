@@ -72,7 +72,7 @@ pub fn step(scene: Scene) void {
         scene.parts,
         scene.vitals.wetness,
         scene.player.feet_middle(),
-        system_fx_particle.angle_of(grip.throw),
+        fixed.angle_of(grip.throw),
         1.2,
         4,
     );
