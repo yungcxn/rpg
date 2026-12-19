@@ -980,9 +980,8 @@ def kittygun_twig(name, main, Lm):
                          add(low, (1.6, -0.4, -4.0))], 0.5, 0.45, "paint_red", bark=0, seed=115)
 
 
-# Ebur's twig: an arrow (the user 2026-12-18), round 2 options EBUR_LOOK a b c: a shot into the
-# twig from below, b hung level by a cord, c hung head down by a cord at its nock; a cream shaft,
-# not the bark's brown, so the whole arrow reads on the sky
+# Ebur's twig: an arrow hung head down by a cord at its nock (the user 2026-12-19); a cream
+# shaft, not the bark's brown, so the whole arrow reads on the sky
 def ebur_arrow(name, tip, way, span):
     back = mul(way, -1.0)
     neck = add(tip, mul(back, 6.0))
@@ -995,26 +994,17 @@ def ebur_arrow(name, tip, way, span):
             root = add(nock, mul(way, at))
             barb = add(add(root, mul(back, 2.4)), mul(side, 2.4 * sg))
             rod(f"{name}_barb{k}{j}", root, barb, 0.55, "paint_red")
-    return nock
 
 
 def ebur_twig(name, main, Lm):
-    look = os.environ.get("EBUR_LOOK", "a")
     hang = 0.7
     q, _ = at_s(main, Lm * hang)
     r = 6.5 - 4.9 * hang
     peg = add(q, (0, -0.4, -r + 0.4))
     span = 30.0
-    if look == "a":
-        ebur_arrow(name, add(q, (0, -0.4, 0)), norm((0.3, 0, 0.95)), span)
-    elif look == "b":
-        low = add(peg, (0, -0.6, -20.0))
-        rod(f"{name}_cord", peg, low, 0.4, "bow_string")
-        ebur_arrow(name, add(low, (-span * 0.45, 0, -0.6)), (-1.0, 0, 0), span)
-    else:
-        top = add(peg, (0, -0.6, -7.0))
-        rod(f"{name}_cord", peg, top, 0.4, "bow_string")
-        ebur_arrow(name, add(top, (0, 0, -span)), (0, 0, -1.0), span)
+    top = add(peg, (0, -0.6, -7.0))
+    rod(f"{name}_cord", peg, top, 0.4, "bow_string")
+    ebur_arrow(name, add(top, (0, 0, -span)), (0, 0, -1.0), span)
 
 
 def cut_tube(name, path, s_cut, r0, r1, seed):

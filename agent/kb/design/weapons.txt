@@ -329,8 +329,9 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   of the full draw, the world holding a big blow's stop as the arrow leaves; arrows fly 8 px a
   tick, the piercing shot 16 through up to 15 bodies; +1 damage a level is the shared +10%.
   Tree twig (page 2026-12-18-ebur-twig, the user 2026-12-18: "arrow on ebur"): an arrow hangs
-  on the twig (over the ivory bow and the bow of light); round 1's arrow read as a blob: a new
-  round of the arrow alone.
+  on the twig (over the ivory bow and the bow of light); round 1's arrow read as a blob. Round 2
+  (page 2026-12-19-ebur-arrow, the user 2026-12-19: "arrow head hung down"): a cream shaft with
+  red barbs hung head down by a cord at its nock (over shot into the twig, hung level).
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

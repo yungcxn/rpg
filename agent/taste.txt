@@ -912,5 +912,7 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-18 page 2026-12-18-ebur-twig (1 the twig: a ivory bow, b bow of light, c arrow; 2 the
   run at art resolution: A today, B camera fraction, C camera whole px): "arrow on ebur, and then
   camera whole px" (1 c, 2 C)
+2026-12-19 page 2026-12-19-ebur-arrow (the twig arrow: a shot into the twig, b hung level, c hung
+  head down): "arrow head hung down" (c)
 2026-12-19 code, the engine_fixed.Vec alias of @Vector(2, i32): "this is horrible! why would Vec
   be exported from engine somehow? ... just aliasing core language features horrible"

@@ -24,7 +24,7 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "review",
+      "state": "idea",
       "at": "2026-12-18 09:36",
       "after": [],
       "notes": [
@@ -74,13 +74,12 @@
         {
           "id": "ebur-twig-arrow",
           "title": "twig round 2: the arrow alone (round 1 read as a blob), page, then bake menu.png",
-          "state": "review",
+          "state": "done",
           "notes": [
             "page: a shot into the twig, b hung level, c hung head down (cream shaft, red barbs)",
             "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full",
             "LOOKS=<pick> bash agent/scratch/ebur-tree/render.sh (blender ~3 min a look)"
-          ],
-          "page": "2026-12-19-ebur-arrow"
+          ]
         },
         {
           "id": "ebur-art",
