@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const Scene = @import("../Scene.zig");
-const EntityStatus = @import("../../entity/Status.zig");
-const ItemUses = @import("../../item/Uses.zig");
-const world_use = @import("../world/use.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const Status = @import("../../entity/Status.zig");
+const Uses = @import("../../item/Uses.zig");
+const use = @import("../world/use.zig");
+const fixed = @import("engine:fixed.zig");
 const entity_mob = @import("../../entity/mob.zig");
 
 const Annoy = @This();
@@ -28,17 +28,17 @@ pub fn gather(scene: Scene) Annoy {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const stacks = scene.statuses.stacks(EntityStatus.Carrier.mob(i), .annoying);
+        const stacks = scene.statuses.stacks(Status.Carrier.mob(i), .annoying);
         if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
     }
-    const bait = ItemUses.bait_stacks(scene.uses);
+    const bait = Uses.bait_stacks(scene.uses);
     if (bait > 0) sources.put(bait_at(scene), bait, bait_source);
     return sources;
 }
 
 fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {
     self.at[self.n] = at;
-    self.reach[self.n] = EntityStatus.annoy_reach[stacks];
+    self.reach[self.n] = Status.annoy_reach[stacks];
     self.who[self.n] = who;
     self.n += 1;
 }
@@ -47,7 +47,7 @@ fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {
 // collie it follows; an annoying one goes for another annoying one in reach, else it takes the
 // blows and keeps on the player
 pub fn aim(self: *const Annoy, scene: Scene, i: usize, player_at: @Vector(2, i32)) Aim {
-    if (world_use.shied(scene, i, player_at)) |away| return .{ .away = away };
+    if (use.shied(scene, i, player_at)) |away| return .{ .away = away };
     const mobs = scene.mobs;
     const own = self.nearest(mobs.middle(i), i);
     const lone = self.annoying(i) and (own == null or self.who[own.?] == bait_source);
@@ -70,7 +70,7 @@ pub fn point(scene: Scene, at: Aim, player_at: @Vector(2, i32)) @Vector(2, i32) 
 
 // shortcut: the item uses keep px floats until fp-sweep
 pub fn bait_at(scene: Scene) @Vector(2, i32) {
-    return engine_fixed.from_floats(scene.uses.bait.at);
+    return fixed.from_floats(scene.uses.bait.at);
 }
 
 fn annoying(self: *const Annoy, i: usize) bool {
@@ -83,7 +83,7 @@ fn nearest(self: *const Annoy, at: @Vector(2, i32), asker: usize) ?usize {
     var best_distance: i64 = std.math.maxInt(i64);
     for (0..self.n) |k| {
         if (self.who[k] == asker) continue;
-        const distance = engine_fixed.squared(self.at[k] - at);
+        const distance = fixed.squared(self.at[k] - at);
         const reach: i64 = self.reach[k];
         const passed = distance >= reach * reach or distance >= best_distance;
         if (passed) continue;
@@ -103,7 +103,7 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
     const t = std.testing;
     var prng = std.Random.DefaultPrng.init(0x5eed);
     const rand = prng.random();
-    const span = 200 * engine_fixed.one;
+    const span = 200 * fixed.one;
     for (0..4000) |_| {
         var sources: Annoy = .{};
         const count = rand.uintAtMost(usize, max_sources);
@@ -119,13 +119,13 @@ test "nearest, fuzzed: in reach, not itself, none closer; null only when none qu
         const asker = rand.uintLessThan(usize, entity_mob.max);
         const got = sources.nearest(from, asker);
         for (0..sources.n) |k| {
-            const distance = engine_fixed.squared(sources.at[k] - from);
+            const distance = fixed.squared(sources.at[k] - from);
             const reach: i64 = sources.reach[k];
             const fits = sources.who[k] != asker and distance < reach * reach;
             if (got) |best_index| {
                 if (k == best_index) try t.expect(fits);
                 if (fits) {
-                    const best = engine_fixed.squared(sources.at[best_index] - from);
+                    const best = fixed.squared(sources.at[best_index] - from);
                     try t.expect(best <= distance);
                 }
             } else try t.expect(!fits);

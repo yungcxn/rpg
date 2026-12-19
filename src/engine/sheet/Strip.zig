@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Strip = @This();
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 tx: u8,
 ty: u8,
@@ -190,7 +190,7 @@ pub fn cell(s: Strip, at: u32) u32 {
     // most callers pass a frame in range: the divide only when not
     const f: u8 = @intCast(if (at < s.frames) at else at % s.frames);
     return @bitCast(
-        shader_layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
+        layout.Cell{ .tx = s.tx + f * s.w, .ty = s.ty, .flip = s.flip, .glow = s.glow },
     );
 }
 

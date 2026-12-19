@@ -1,13 +1,13 @@
 //! who speaks how: a row per speaker for typing pace, blips, pitch and contour
 
 const std = @import("std");
-const text = @import("text.zig");
+const ui_text = @import("text.zig");
 const audio_sfx = @import("../audio/sfx.zig");
 const recipe = @import("recipe");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_shader_hash = @import("engine:shader/hash.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const shader_hash = @import("engine:shader/hash.zig");
 
 // ticks a letter types, ticks more after a comma and after . ! ? (the old timing as default)
 pub const Pace = struct { letter: u8 = 2, comma: u8 = 6, stop: u8 = 12 };
@@ -131,13 +131,13 @@ pub fn blip(row: *const Row, page: []const u8, i: usize) ?Blip {
     const style = style_at(page, i);
     if (style == .bold) gain *= 1.15;
     const semis = if (row.steps) |steps|
-        row.semis + steps[engine_shader_hash.scramble(page[i]) & 3]
+        row.semis + steps[shader_hash.scramble(page[i]) & 3]
     else
         row.semis + lilt(row, page, word, sentence, i, style);
     return .{
         .sound = said,
-        .gain = @intFromFloat(@min(@round(gain), EngineAudioMixer.full)),
-        .pitch = EngineAudioMixer.pitch_of(semis),
+        .gain = @intFromFloat(@min(@round(gain), Mixer.full)),
+        .pitch = Mixer.pitch_of(semis),
     };
 }
 
@@ -149,12 +149,12 @@ fn lilt(
     word: Word,
     sentence: Sentence,
     i: usize,
-    style: text.Style,
+    style: ui_text.Style,
 ) f32 {
     const levels = [4]f32{ -1, -1.0 / 3.0, 1.0 / 3.0, 1 };
     const hash = word.hash;
     const letter_in_word: u32 = @intCast(i - word.first);
-    const step_bits = engine_shader_hash.scramble(hash +% letter_in_word) & 3;
+    const step_bits = shader_hash.scramble(hash +% letter_in_word) & 3;
     const step = @as(f32, @floatFromInt(step_bits)) / 3 - 0.5;
     const span: f32 = @floatFromInt(@max(sentence.end - sentence.start, 1));
     const pos = @as(f32, @floatFromInt(i - sentence.start)) / span;
@@ -213,10 +213,10 @@ fn sentence_at(page: []const u8, i: usize) Sentence {
     return .{ .start = start, .end = end, .mark = if (end < page.len) page[end] else 0 };
 }
 
-fn style_at(page: []const u8, i: usize) text.Style {
-    var style: text.Style = .plain;
-    for (page[0..i]) |letter| if (text.marker(letter)) |mark| {
-        style = text.layout.toggle(style, mark);
+fn style_at(page: []const u8, i: usize) ui_text.Style {
+    var style: ui_text.Style = .plain;
+    for (page[0..i]) |letter| if (ui_text.marker(letter)) |mark| {
+        style = ui_text.layout.toggle(style, mark);
     };
     return style;
 }
@@ -278,7 +278,7 @@ test "same word, same mumble; a machine steps through its four pitches evenly" {
         const got = blip(&machine, &single, 0) orelse continue;
         var hit = false;
         for (row.steps.?, 0..) |step, k| {
-            if (got.pitch != EngineAudioMixer.pitch_of(row.semis + step)) continue;
+            if (got.pitch != Mixer.pitch_of(row.semis + step)) continue;
             seen[k] = true;
             hit = true;
         }
@@ -288,7 +288,7 @@ test "same word, same mumble; a machine steps through its four pitches evenly" {
 }
 
 test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a dish at c6" {
-    const rate = engine_audio_synth.rate;
+    const rate = audio_synth.rate;
     const e5 = recipe.voice_hz;
     const Note = struct { sound: recipe.Id, hz: f64 };
     const notes = [_]Note{
@@ -300,6 +300,6 @@ test "a person's vowels sing at e5 (i and u a little higher), a chirp at a6, a d
     for (notes) |note| {
         const samples = audio_sfx.bank.decoded(note.sound);
         const part = samples[samples.len / 8 .. samples.len * 7 / 8];
-        try t.expect(EngineDevMeter.pitch_margin(part, note.hz, rate) > 2);
+        try t.expect(Meter.pitch_margin(part, note.hz, rate) > 2);
     }
 }

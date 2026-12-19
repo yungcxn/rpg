@@ -1,10 +1,10 @@
 //! chip recipes of the Hedgecutter: its blade levels, the hedge wall rising, snagging, withering
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // soil breaks, the canes whip up scratching, two tips snap taut
-pub const hedge_rise: []const engine_audio_synth.Segment = &.{
+pub const hedge_rise: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 1400, .freq_end = 700, .vol = 0.3, .vol_end = 0.18 },
     .{
         .wave = .noise,
@@ -22,7 +22,7 @@ pub const hedge_rise: []const engine_audio_synth.Segment = &.{
 };
 
 // thorns rake a mob's shell: a rasp under a tearing hiss
-pub const thorn_snag: []const engine_audio_synth.Segment = &.{
+pub const thorn_snag: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 10000, .vol = 0.3, .attack = 0.0008 },
     .{
         .wave = .pulse,
@@ -45,7 +45,7 @@ pub const thorn_snag: []const engine_audio_synth.Segment = &.{
 };
 
 // the canes dry and crackle, fainter and further apart
-pub const hedge_wither: []const engine_audio_synth.Segment = &.{
+pub const hedge_wither: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 6000, .vol = 0.12, .soft = 0.4 },
     .{ .wave = .noise, .dur = 0.05, .freq = 6000, .vol = 0 },
     .{ .wave = .noise, .dur = 0.008, .freq = 5200, .vol = 0.1, .soft = 0.4 },
@@ -59,7 +59,7 @@ pub const hedge_wither: []const engine_audio_synth.Segment = &.{
 
 // the blade levels' layers (fight/weapon/hedgecutter.zig sounds.levels)
 // 1 the billhook: its hook catches in the plate and tears out, a short jagged metal scrape
-pub const hedge_hook_tear: []const engine_audio_synth.Segment = &.{
+pub const hedge_hook_tear: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.005, .freq = 9000, .vol = 0.253, .attack = 0.001 },
     .{
         .wave = .pulse,
@@ -76,7 +76,7 @@ pub const hedge_hook_tear: []const engine_audio_synth.Segment = &.{
     },
 };
 // 2 the wire slasher: the taut wire edge sings through the air
-pub const hedge_wire_whine: []const engine_audio_synth.Segment = &.{
+pub const hedge_wire_whine: []const audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.05,
@@ -100,7 +100,7 @@ pub const hedge_wire_whine: []const engine_audio_synth.Segment = &.{
     },
 };
 // the wire struck taut on a plate: a twang bending down into a wobbling ring
-pub const hedge_wire_twang: []const engine_audio_synth.Segment = &.{
+pub const hedge_wire_twang: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.005, .freq = 8000, .vol = 0.144, .attack = 0.001 },
     .{
         .wave = .pulse,
@@ -125,7 +125,7 @@ pub const hedge_wire_twang: []const engine_audio_synth.Segment = &.{
     },
 };
 // 3 the saw back: its teeth rasp through the air
-pub const hedge_saw_rasp: []const engine_audio_synth.Segment = &(engine_audio_segment.tremolo(.{
+pub const hedge_saw_rasp: []const audio_synth.Segment = &(segment.tremolo(.{
     .wave = .noise,
     .dur = 0.05,
     .freq = 3000,
@@ -133,7 +133,7 @@ pub const hedge_saw_rasp: []const engine_audio_synth.Segment = &(engine_audio_se
     .vol = 0.054,
     .vol_end = 0.216,
     .soft = 0.6,
-}, 42, 0.75) ++ engine_audio_segment.tremolo(.{
+}, 42, 0.75) ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.1,
     .freq = 4800,
@@ -142,9 +142,9 @@ pub const hedge_saw_rasp: []const engine_audio_synth.Segment = &(engine_audio_se
     .soft = 0.55,
 }, 42, 0.75));
 // the teeth bite and drag out: a tick, then two strokes of tearing rasp
-pub const hedge_saw_tear: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const hedge_saw_tear: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.005, .freq = 10000, .vol = 0.209, .attack = 0.001 },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.06,
     .freq = 5200,
@@ -152,7 +152,7 @@ pub const hedge_saw_tear: []const engine_audio_synth.Segment = &([_]engine_audio
     .vol = 0.226,
     .vol_end = 0.157,
     .soft = 0.6,
-}, 60, 0.8) ++ engine_audio_segment.tremolo(.{
+}, 60, 0.8) ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.1,
     .freq = 3600,

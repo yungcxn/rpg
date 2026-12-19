@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const sheet = @import("sheet.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const px_sheet = @import("sheet.zig");
+const px_args = @import("args.zig");
 const art = @import("art");
 
 const radius = 2;
@@ -134,14 +134,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     while (at < words.len) : (at += group_words) {
         try sources.append(
             arena,
-            try sheet.read(arena, try ctx.read_sheet(), try args.rect(words[at..])),
+            try px_sheet.read(arena, try ctx.read_sheet(), try px_args.rect(words[at..])),
         );
     }
     try synth(arena, grid, sources.items, try art.cli.number(usize, words[1]));
     try art.Grid.print(out, grid);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "synth",
         .args = "<grid> <seed> <src tx ty w h>...",

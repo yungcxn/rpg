@@ -1,6 +1,6 @@
 //! sheet cells of the clouds: 8 px dither patches (agent/workfiles/art/clouds.txt)
 
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const cell = @import("engine:sheet/cell.zig");
 
 const palette = @import("palette");
 
@@ -17,5 +17,5 @@ pub const Look = struct { first: u8, levels: u8, tint: palette.Color };
 
 // `level` runs 1..levels
 pub fn patch(look: Look, level: u8, frame: u8) u32 {
-    return engine_sheet_cell.at(col + look.first + level - 1, row + frame);
+    return cell.at(col + look.first + level - 1, row + frame);
 }

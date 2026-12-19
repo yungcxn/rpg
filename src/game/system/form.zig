@@ -3,7 +3,7 @@
 const std = @import("std");
 const Scene = @import("Scene.zig");
 const Player = @import("../Player.zig");
-const fight_combat = @import("../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const fight_form = @import("../fight/form.zig");
 const recipe = @import("recipe");
 
@@ -37,7 +37,7 @@ pub fn hold(scene: Scene) void {
 }
 
 /// the sound a move plays as it starts in place of its class's swing (null: the swing)
-pub fn release_sound(weapon: fight_combat.Weapon, move: fight_combat.Move) ?recipe.Id {
+pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipe.Id {
     inline for (forms) |form| {
         if (comptime !has(form, "release_sound")) continue;
         if (files.get(form).release_sound(weapon, move)) |sound| return sound;

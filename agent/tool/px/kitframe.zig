@@ -5,8 +5,8 @@
 // then px page agent/reference/kitframes <out dir> [strip ...]
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const shot = @import("shot.zig");
+const PxCommand = @import("Command.zig");
+const px_shot = @import("shot.zig");
 
 pub const out_dir = "agent/reference/kitframes";
 const vampire_face = "agent/workfiles/art/vampire/face_right.txt 2.9 0.4";
@@ -117,7 +117,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
             while (tokens.next()) |w| try words.append(arena, w);
             var grid: std.Io.Writer.Allocating = .init(arena);
             // the raster prints the whole grid, then fails on seam lint: the grid is kept, loudly
-            shot.raster_command(ctx, &grid.writer, words.items) catch |err| {
+            px_shot.raster_command(ctx, &grid.writer, words.items) catch |err| {
                 if (err != error.Structure) return err;
                 try out.print("WARNING px raster structure lint: {s} {s}\n", .{ job.name, s.shot });
             };
@@ -129,7 +129,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
     }
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "kitframes",
         .args = "[name ...]",

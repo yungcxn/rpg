@@ -1,10 +1,10 @@
 //! the leopard's strike chain: jab, jab, kick; a big kick for heavy and charged, the bound's kick
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const BranchRow = @import("../BranchRow.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 
 // the strikes, the leopard's class (fight/class.zig files)
 pub const strikes = struct {
@@ -12,8 +12,8 @@ pub const strikes = struct {
     pub const moves = strike_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: Sounds = .{ .swing = .claw, .hit = .thwack };
-    pub const hit_sprays = FxSpray.none;
+    pub const sounds: FightSounds = .{ .swing = .claw, .hit = .thwack };
+    pub const hit_sprays = Spray.none;
 };
 
 // no blade (claws stay in until a later level); jab bodies on thrust, kick bodies on sweep
@@ -29,7 +29,7 @@ const strike_moves = .{
         .damage = 20,
         .reach = 24,
         .sweep = 24,
-        .step = engine_fixed.sub(1.6),
+        .step = fixed.sub(1.6),
         .stamina = 4,
         .chain_from = 12,
         .cancel_from = 14,
@@ -44,7 +44,7 @@ const strike_moves = .{
         .motion = .sweep,
         .reach = 28,
         .sweep = 28,
-        .step = engine_fixed.sub(2.4),
+        .step = fixed.sub(2.4),
         .stamina = 9,
     },
     .roll_attack = .{
@@ -54,7 +54,7 @@ const strike_moves = .{
         .motion = .sweep,
         .reach = 24,
         .sweep = 22,
-        .step = engine_fixed.sub(2.2),
+        .step = fixed.sub(2.2),
         .stamina = 3,
         .chain_from = 8,
         .cancel_from = 11,
@@ -66,7 +66,7 @@ const strike_moves = .{
         .motion = .thrust,
         .reach = 22,
         .sweep = 18,
-        .step = engine_fixed.sub(2.4),
+        .step = fixed.sub(2.4),
         .stamina = 4,
         .chain_from = 10,
         .cancel_from = 13,
@@ -85,7 +85,7 @@ fn jab(comptime reach: f32) combat.Spec {
         .poise = 1,
         .reach = reach,
         .sweep = 16,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .stamina = 2,
         .chain_from = 7,
         .cancel_from = 9,
@@ -102,7 +102,7 @@ fn big_kick(comptime windup: u16, comptime next: combat.Move) combat.Spec {
         .poise = 3,
         .reach = 26,
         .sweep = 26,
-        .step = engine_fixed.sub(2.0),
+        .step = fixed.sub(2.0),
         .stamina = 6,
         .chain_from = 18,
         .cancel_from = 22,

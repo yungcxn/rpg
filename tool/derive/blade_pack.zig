@@ -13,8 +13,8 @@ comptime {
 }
 
 const cell_px = [2]usize{
-    art.blade_overlay.px + blade_room.room.left + blade_room.room.right,
-    art.blade_overlay.px + blade_room.room.up + blade_room.room.down,
+    art.overlay.px + blade_room.room.left + blade_room.room.right,
+    art.overlay.px + blade_room.room.up + blade_room.room.down,
 };
 const cell_tiles = [2]usize{ cell_px[0] / art.Grid.tile_px, cell_px[1] / art.Grid.tile_px };
 // tile coordinates are u8: the pack ends at row 255

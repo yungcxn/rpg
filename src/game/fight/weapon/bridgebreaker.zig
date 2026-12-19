@@ -1,10 +1,10 @@
 //! Bridgebreaker: slow and wide, hits hard and breaks bars
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const branch_move = @import("../branch_move.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{
@@ -21,7 +21,7 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
     .{ .from = .heavies, .press = .heavy, .at = 6, .to = .late_heavy },
 };
-pub const sounds: Sounds = .{
+pub const sounds: FightSounds = .{
     .swing = .swing_bridgebreaker,
     .hit = .clank_heavy,
     .motions = .{
@@ -35,10 +35,10 @@ pub const sounds: Sounds = .{
 };
 // the painted span's flakes: its hit stronger than the others (the user 2026-12-07)
 const span_flakes = 8;
-pub const hit_sprays: [3][]const FxSpray = .{
-    &.{FxSpray.of(.clod, 4, 1.0, 1.0, 1.6)},
-    &.{FxSpray.of(.spark, 2, 1.2, 1.6, 1.0)},
-    &.{ FxSpray.of(.paint, span_flakes, 1.4, 1.2, 1.4), FxSpray.of(.spark, 3, 0.8, 1.6, 1.2) },
+pub const hit_sprays: [3][]const Spray = .{
+    &.{Spray.of(.clod, 4, 1.0, 1.0, 1.6)},
+    &.{Spray.of(.spark, 2, 1.2, 1.6, 1.0)},
+    &.{ Spray.of(.paint, span_flakes, 1.4, 1.2, 1.4), Spray.of(.spark, 3, 0.8, 1.6, 1.2) },
 };
 
 pub const moves = .{
@@ -50,7 +50,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 26,
         .sweep = 36,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 8,
         .chain_from = 17,
         .cancel_from = 24,
@@ -63,7 +63,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 28,
         .sweep = 40,
-        .step = engine_fixed.sub(1.2),
+        .step = fixed.sub(1.2),
         .stamina = 9,
         .chain_from = 20,
         .cancel_from = 30,
@@ -76,7 +76,7 @@ pub const moves = .{
         .poise = 6,
         .reach = 28,
         .sweep = 40,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .stamina = 10,
         .chain_from = 30,
         .cancel_from = 36,
@@ -89,7 +89,7 @@ pub const moves = .{
         .poise = 6,
         .reach = 30,
         .sweep = 44,
-        .step = engine_fixed.sub(1.2),
+        .step = fixed.sub(1.2),
         .stamina = 10,
         .chain_from = 28,
         .cancel_from = 36,
@@ -102,7 +102,7 @@ pub const moves = .{
         .poise = 12,
         .reach = 32,
         .sweep = 44,
-        .step = engine_fixed.sub(1.8),
+        .step = fixed.sub(1.8),
         .stamina = 13,
         .cancel_from = 40,
     },
@@ -114,7 +114,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 24,
         .sweep = 24,
-        .step = engine_fixed.sub(1.6),
+        .step = fixed.sub(1.6),
         .stamina = 8,
         .chain_from = 13,
         .cancel_from = 22,
@@ -129,7 +129,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 26,
         .sweep = 30,
-        .step = engine_fixed.sub(2.2),
+        .step = fixed.sub(2.2),
         .stamina = 10,
         .chain_from = 19,
         .cancel_from = 28,

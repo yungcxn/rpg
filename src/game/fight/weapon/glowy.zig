@@ -1,10 +1,10 @@
 //! Glowy, the light blade: quick and light; its charged heavy throws it (system/weapon/Glowy.zig)
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const branch_move = @import("../branch_move.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{ .bag = true, .lights = 4 };
@@ -17,16 +17,16 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .last_light, .press = .heavy, .hit = true, .to = .finisher },
     .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
 };
-pub const sounds: Sounds = .{ .swing = .swing_glowy, .hit = .sizzle_hit, .motions = .{
+pub const sounds: FightSounds = .{ .swing = .swing_glowy, .hit = .sizzle_hit, .motions = .{
     .back_cut = .glowy_flick,
     .turn = .glowy_whirl,
     .held = .glowy_late,
     .glowy_throw = .glowy_throw,
 }, .levels = .{ .{}, .{ .hit = .glowy_gleam_2 }, .{ .hit = .glowy_gleam_3 } } };
-pub const hit_sprays: [3][]const FxSpray = .{
+pub const hit_sprays: [3][]const Spray = .{
     &.{},
     &.{},
-    &.{FxSpray.of(.ember, 3, 0.8, 0.5, 0.6)},
+    &.{Spray.of(.ember, 3, 0.8, 0.5, 0.6)},
 };
 
 // the full charge throws the blade; caught it costs a beat, caught with a light it cuts at once
@@ -36,7 +36,7 @@ pub const moves = .{
         .active = 5,
         .recover = 9,
         .reach = 20,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 4,
         .chain_from = 8,
         .cancel_from = 11,
@@ -46,7 +46,7 @@ pub const moves = .{
         .active = 5,
         .recover = 9,
         .reach = 20,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 4,
         .chain_from = 8,
         .cancel_from = 11,
@@ -59,7 +59,7 @@ pub const moves = .{
         .damage = 10,
         .reach = 20,
         .sweep = 26,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 4,
         .chain_from = 8,
         .cancel_from = 12,
@@ -91,7 +91,7 @@ pub const moves = .{
         .poise = 3,
         .reach = 26,
         .sweep = 20,
-        .step = engine_fixed.sub(1.4),
+        .step = fixed.sub(1.4),
         .stamina = 6,
         .chain_from = 15,
         .cancel_from = 20,
@@ -113,7 +113,7 @@ pub const moves = .{
         .active = 5,
         .recover = 12,
         .reach = 22,
-        .step = engine_fixed.sub(1.6),
+        .step = fixed.sub(1.6),
         .stamina = 4,
         .chain_from = 7,
         .cancel_from = 13,
@@ -124,7 +124,7 @@ pub const moves = .{
         .recover = 14,
         .poise = 1,
         .reach = 24,
-        .step = engine_fixed.sub(2.2),
+        .step = fixed.sub(2.2),
         .stamina = 6,
         .chain_from = 11,
         .cancel_from = 17,
@@ -139,7 +139,7 @@ pub const moves = .{
         .poise = 3,
         .reach = 22,
         .sweep = 30,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .cancel_from = 12,
     },
     .riposte = .{ .windup = 8, .recover = 18 },

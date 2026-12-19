@@ -1,8 +1,8 @@
 //! the skill tree menu's state: cursor, view glide, confirm hold, bloom and info line
 
 const std = @import("std");
-const engine_ease = @import("engine:ease.zig");
-const skilltree_node = @import("../skilltree/node.zig");
+const ease = @import("engine:ease.zig");
+const node = @import("../skilltree/node.zig");
 const skilltree_spot = @import("../skilltree/spot.zig");
 const Skilltree = @import("../Skilltree.zig");
 const fight_form = @import("../fight/form.zig");
@@ -31,9 +31,9 @@ const settled = 0.05;
 // it needs (a tool, or any ring) is missing
 pub const Status = enum { owned, dark, locked, no_tool, too_dear, buyable };
 
-pub const Anim = struct { node: skilltree_node.Id, t: u16 = 0 };
+pub const Anim = struct { node: node.Id, t: u16 = 0 };
 
-node: skilltree_node.Id = .blade_root,
+selected: node.Id = .blade_root,
 focus: [2]f32 = spot_of(.blade_root),
 cursor: [2]f32 = spot_of(.blade_root),
 hold: u8 = 0,
@@ -52,19 +52,19 @@ pub const Input = struct {
 pub const Events = struct {
     moved: bool = false,
     refused: bool = false,
-    bought: ?skilltree_node.Id = null,
+    bought: ?node.Id = null,
 };
 
-pub fn spot_of(node: skilltree_node.Id) [2]f32 {
-    const spot = skilltree_spot.spots.getPtrConst(node);
+pub fn spot_of(node_id: node.Id) [2]f32 {
+    const spot = skilltree_spot.spots.getPtrConst(node_id);
     return .{ @floatFromInt(spot.x), @floatFromInt(spot.y) };
 }
 
-pub fn status(skilltree: *const Skilltree, node: skilltree_node.Id) Status {
-    const about = skilltree_node.info(node);
+pub fn status(skilltree: *const Skilltree, node_id: node.Id) Status {
+    const about = node.info(node_id);
     if (!skilltree.branch_open(about.branch)) return .dark;
     if (!skilltree.needs_met(about.needs)) return .no_tool;
-    const buy = skilltree.can_buy(node);
+    const buy = skilltree.can_buy(node_id);
     switch (buy) {
         .owned => return .owned,
         .locked => return .locked,
@@ -80,8 +80,8 @@ pub fn status(skilltree: *const Skilltree, node: skilltree_node.Id) Status {
 pub fn open(self: *Menu) void {
     self.hold = 0;
     self.note = null;
-    self.node = .blade_root;
-    self.cursor = spot_of(self.node);
+    self.selected = .blade_root;
+    self.cursor = spot_of(self.selected);
     self.focus = .{ self.cursor[0], rise_from_y };
     self.rise_t = 0;
 }
@@ -92,27 +92,27 @@ pub fn rising(self: *const Menu) bool {
 
 pub fn rise_of(self: *const Menu) f32 {
     if (self.rise_t >= rise_ticks) return 1;
-    return engine_ease.smoothstep(@as(f32, @floatFromInt(self.rise_t)) / rise_ticks);
+    return ease.smoothstep(@as(f32, @floatFromInt(self.rise_t)) / rise_ticks);
 }
 
 pub fn slide_of(self: *const Menu) f32 {
     if (self.rise_t <= rise_ticks) return 0;
     if (self.rise_t >= open_ticks) return 1;
-    return engine_ease.smoothstep(@as(f32, @floatFromInt(self.rise_t - rise_ticks)) / slide_ticks);
+    return ease.smoothstep(@as(f32, @floatFromInt(self.rise_t - rise_ticks)) / slide_ticks);
 }
 
 fn rise(self: *Menu, input: Input) void {
     const pressed = input.dir[0] != 0 or input.dir[1] != 0 or input.confirm;
     if (pressed and self.rise_t < rise_ticks) {
         self.rise_t = open_ticks;
-        self.focus = spot_of(self.node);
+        self.focus = spot_of(self.selected);
         return;
     }
     self.rise_t += 1;
     if (self.rise_t <= rise_ticks) {
         const t = @as(f32, @floatFromInt(self.rise_t)) / rise_ticks;
-        const to = spot_of(self.node);
-        self.focus = .{ to[0], rise_from_y + (to[1] - rise_from_y) * engine_ease.smoothstep(t) };
+        const to = spot_of(self.selected);
+        self.focus = .{ to[0], rise_from_y + (to[1] - rise_from_y) * ease.smoothstep(t) };
     }
 }
 
@@ -132,8 +132,8 @@ pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
     if (self.note != null and self.note_t >= note_ticks) self.note = null;
 
     if (input.dir[0] != 0 or input.dir[1] != 0) {
-        if (neighbor(self.node, input.dir)) |next| {
-            self.node = next;
+        if (neighbor(self.selected, input.dir)) |next| {
+            self.selected = next;
             events.moved = true;
         }
         self.hold = 0;
@@ -143,7 +143,7 @@ pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
         self.hold = 0;
         return events;
     }
-    const state = status(skilltree, self.node);
+    const state = status(skilltree, self.selected);
     switch (state) {
         .owned => {},
         .dark, .locked, .no_tool, .too_dear => if (input.confirm_edge) {
@@ -155,10 +155,10 @@ pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
             self.hold += 1;
             if (self.hold >= hold_ticks) {
                 self.hold = 0;
-                _ = skilltree.buy(self.node);
-                self.anim = .{ .node = self.node };
+                _ = skilltree.buy(self.selected);
+                self.anim = .{ .node = self.selected };
                 self.note = null;
-                events.bought = self.node;
+                events.bought = self.selected;
             }
         },
     }
@@ -166,7 +166,7 @@ pub fn step(self: *Menu, skilltree: *Skilltree, input: Input) Events {
 }
 
 fn glide(self: *Menu) void {
-    const target = spot_of(self.node);
+    const target = spot_of(self.selected);
     for (&self.focus, target) |*f, t| {
         f.* += (t - f.*) / glide_div;
         if (@abs(t - f.*) < settled) f.* = t;
@@ -192,16 +192,16 @@ pub fn burst_of(anim: Anim) ?f32 {
     return @as(f32, @floatFromInt(anim.t - burst_from)) / burst_ticks;
 }
 
-pub fn waking(anim: Anim, child: skilltree_node.Id) ?f32 {
-    const about = skilltree_node.info(child);
+pub fn waking(anim: Anim, child: node.Id) ?f32 {
+    const about = node.info(child);
     if (about.parent != anim.node and about.alt != anim.node) return null;
     if (anim.t < bloom_ticks or anim.t >= bloom_ticks + wake_ticks) return null;
     return @as(f32, @floatFromInt(anim.t - bloom_ticks)) / wake_ticks;
 }
 
-pub fn linked(a: skilltree_node.Id, b: skilltree_node.Id) bool {
-    const about_a = skilltree_node.info(a);
-    const about_b = skilltree_node.info(b);
+pub fn linked(a: node.Id, b: node.Id) bool {
+    const about_a = node.info(a);
+    const about_b = node.info(b);
     const a_on_b = about_a.parent == b or about_a.alt == b;
     const b_on_a = about_b.parent == a or about_b.alt == a;
     return a_on_b or b_on_a;
@@ -216,13 +216,13 @@ fn dir_index(dir: [2]i8) ?usize {
 
 const table = blk: {
     @setEvalBranchQuota(1_000_000);
-    var out: std.EnumArray(skilltree_node.Id, [4]?skilltree_node.Id) = .initUndefined();
-    for (std.enums.values(skilltree_node.Id)) |from| {
+    var out: std.EnumArray(node.Id, [4]?node.Id) = .initUndefined();
+    for (std.enums.values(node.Id)) |from| {
         const from_spot = spot_of(from);
-        var row: [4]?skilltree_node.Id = @splat(null);
+        var row: [4]?node.Id = @splat(null);
         for (dirs, 0..) |dir, k| {
             var best: f32 = std.math.inf(f32);
-            for (std.enums.values(skilltree_node.Id)) |to| {
+            for (std.enums.values(node.Id)) |to| {
                 if (to == from) continue;
                 const to_spot = spot_of(to);
                 const dx = to_spot[0] - from_spot[0];
@@ -245,14 +245,14 @@ const table = blk: {
     break :blk out;
 };
 
-pub fn neighbor(from: skilltree_node.Id, dir: [2]i8) ?skilltree_node.Id {
+pub fn neighbor(from: node.Id, dir: [2]i8) ?node.Id {
     const index = dir_index(dir) orelse return null;
     return table.get(from)[index];
 }
 
 test "the cursor walks every node from the trunk's first bud" {
-    var seen: std.EnumSet(skilltree_node.Id) = .initOne(.blade_root);
-    var todo: [std.enums.values(skilltree_node.Id).len]skilltree_node.Id = undefined;
+    var seen: std.EnumSet(node.Id) = .initOne(.blade_root);
+    var todo: [std.enums.values(node.Id).len]node.Id = undefined;
     todo[0] = .blade_root;
     var head: usize = 0;
     var tail: usize = 1;
@@ -264,11 +264,11 @@ test "the cursor walks every node from the trunk's first bud" {
             tail += 1;
         };
     }
-    try std.testing.expectEqual(std.enums.values(skilltree_node.Id).len, seen.count());
+    try std.testing.expectEqual(std.enums.values(node.Id).len, seen.count());
 }
 
 test "every node has a way on, and a step sideways never lands on itself" {
-    for (std.enums.values(skilltree_node.Id)) |from| {
+    for (std.enums.values(node.Id)) |from| {
         var any = false;
         for (dirs) |dir| if (neighbor(from, dir)) |to| {
             any = true;
@@ -276,20 +276,20 @@ test "every node has a way on, and a step sideways never lands on itself" {
         };
         try std.testing.expect(any);
     }
-    try std.testing.expectEqual(@as(?skilltree_node.Id, null), neighbor(.blade_root, .{ 1, 1 }));
+    try std.testing.expectEqual(@as(?node.Id, null), neighbor(.blade_root, .{ 1, 1 }));
 }
 
 test "a step goes the way pressed, and a node's parent is one step back toward the trunk" {
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        const parent = skilltree_node.info(node).parent orelse continue;
-        const node_spot = spot_of(node);
+    for (std.enums.values(node.Id)) |node_id| {
+        const parent = node.info(node_id).parent orelse continue;
+        const node_spot = spot_of(node_id);
         const parent_spot = spot_of(parent);
         const offset = [2]f32{ parent_spot[0] - node_spot[0], parent_spot[1] - node_spot[1] };
         const away: [2]i8 = if (@abs(offset[0]) > @abs(offset[1]))
             .{ if (parent_spot[0] > node_spot[0]) 1 else -1, 0 }
         else
             .{ 0, if (parent_spot[1] > node_spot[1]) 1 else -1 };
-        if (neighbor(node, away)) |to| {
+        if (neighbor(node_id, away)) |to| {
             const step_spot = spot_of(to);
             const along = (step_spot[0] - node_spot[0]) * @as(f32, @floatFromInt(away[0])) +
                 (step_spot[1] - node_spot[1]) * @as(f32, @floatFromInt(away[1]));
@@ -301,15 +301,15 @@ test "a step goes the way pressed, and a node's parent is one step back toward t
 test "buying: a held confirm takes the cost on the 20th tick and starts the bloom" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var menu: Menu = .{ .node = .blade_root };
+    var menu: Menu = .{ .selected = .blade_root };
     const hold: Input = .{ .confirm = true, .confirm_edge = true };
     for (0..hold_ticks - 1) |_| {
         const events = menu.step(&skilltree, hold);
-        try t.expectEqual(@as(?skilltree_node.Id, null), events.bought);
+        try t.expectEqual(@as(?node.Id, null), events.bought);
     }
     try t.expectEqual(@as(u16, 3), skilltree.enhancers);
     const events = menu.step(&skilltree, hold);
-    try t.expectEqual(@as(?skilltree_node.Id, .blade_root), events.bought);
+    try t.expectEqual(@as(?node.Id, .blade_root), events.bought);
     try t.expectEqual(@as(u16, 2), skilltree.enhancers);
     try t.expect(skilltree.owned.contains(.blade_root));
     try t.expect(menu.anim != null);
@@ -318,7 +318,7 @@ test "buying: a held confirm takes the cost on the 20th tick and starts the bloo
 test "buying: letting go resets the hold, moving too" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var menu: Menu = .{ .node = .blade_root };
+    var menu: Menu = .{ .selected = .blade_root };
     for (0..10) |_| _ = menu.step(&skilltree, .{ .confirm = true });
     try t.expectEqual(@as(u8, 10), menu.hold);
     _ = menu.step(&skilltree, .{});
@@ -333,7 +333,7 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
     const t = std.testing;
     var skilltree: Skilltree = .{
         .enhancers = 200,
-        .tools = .initMany(std.enums.values(skilltree_node.Tool)),
+        .tools = .initMany(std.enums.values(node.Tool)),
     };
     try t.expectEqual(Status.dark, status(&skilltree, .claws_1));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
@@ -343,21 +343,21 @@ test "a form's branch stays dark until its ring is owned; any ring opens the for
     try t.expectEqual(Status.buyable, status(&skilltree, .claws_1));
     try t.expectEqual(Status.dark, status(&skilltree, .red_eyes));
     try t.expect(status(&skilltree, .change_fast) != .no_tool);
-    var menu: Menu = .{ .node = .red_eyes };
+    var menu: Menu = .{ .selected = .red_eyes };
     try t.expect(menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true }).refused);
     try t.expect(!skilltree.owned.contains(.red_eyes));
 }
 
 test "refusals name what is missing, once per press, for every node and state" {
     const t = std.testing;
-    for (std.enums.values(skilltree_node.Id)) |node| {
+    for (std.enums.values(node.Id)) |node_id| {
         var skilltree: Skilltree = .{
             .enhancers = 0,
-            .tools = .initMany(std.enums.values(skilltree_node.Tool)),
+            .tools = .initMany(std.enums.values(node.Tool)),
             .owned_forms = .initMany(fight_form.non_human),
         };
-        var menu: Menu = .{ .node = node };
-        const state = status(&skilltree, node);
+        var menu: Menu = .{ .selected = node_id };
+        const state = status(&skilltree, node_id);
         const events = menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
         try t.expect(state == .locked or state == .too_dear);
         try t.expect(events.refused);
@@ -372,15 +372,15 @@ test "status: every node in every reachable state of its chain" {
     const t = std.testing;
     var skilltree: Skilltree = .{
         .enhancers = 200,
-        .tools = .initMany(std.enums.values(skilltree_node.Tool)),
+        .tools = .initMany(std.enums.values(node.Tool)),
         .owned_forms = .initMany(fight_form.non_human),
     };
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        const before = status(&skilltree, node);
+    for (std.enums.values(node.Id)) |node_id| {
+        const before = status(&skilltree, node_id);
         try t.expect(before == .buyable or before == .locked);
         if (before == .buyable) {
-            _ = skilltree.buy(node);
-            try t.expectEqual(Status.owned, status(&skilltree, node));
+            _ = skilltree.buy(node_id);
+            try t.expectEqual(Status.owned, status(&skilltree, node_id));
         }
     }
     var poor: Skilltree = .{ .enhancers = 0 };
@@ -400,11 +400,11 @@ test "status: every node in every reachable state of its chain" {
 test "the view glides to the cursor's node without a snap and settles" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
-    var menu: Menu = .{ .node = .blade_root };
+    var menu: Menu = .{ .selected = .blade_root };
     menu.open();
     menu.rise_t = open_ticks;
     menu.focus = spot_of(.blade_root);
-    menu.node = .cannon_5;
+    menu.selected = .cannon_5;
     const goal = spot_of(.cannon_5);
     var last = std.math.inf(f32);
     var biggest_step: f32 = 0;
@@ -427,7 +427,7 @@ test "the view glides to the cursor's node without a snap and settles" {
 test "the bloom runs light, then seven stages, then the burst, and the children wake" {
     const t = std.testing;
     var skilltree: Skilltree = .{ .enhancers = 3 };
-    var menu: Menu = .{ .node = .blade_root };
+    var menu: Menu = .{ .selected = .blade_root };
     for (0..hold_ticks) |_| _ = menu.step(&skilltree, .{ .confirm = true, .confirm_edge = true });
     var seen_light = false;
     var top_stage: u3 = 0;
@@ -450,10 +450,10 @@ test "the bloom runs light, then seven stages, then the burst, and the children 
 test "the rise: eased from the roots, lands on the node, then the slide, input skips it" {
     const t = std.testing;
     var skilltree: Skilltree = .{};
-    var menu: Menu = .{ .node = .punch_2 };
+    var menu: Menu = .{ .selected = .punch_2 };
     menu.open();
     const to = spot_of(.blade_root);
-    try t.expectEqual(skilltree_node.Id.blade_root, menu.node);
+    try t.expectEqual(node.Id.blade_root, menu.selected);
     try t.expect(menu.rising() and menu.slide_of() == 0);
     try t.expectEqual(@as(f32, rise_from_y), menu.focus[1]);
     var last = menu.focus[1];
@@ -481,7 +481,7 @@ test "the rise: eased from the roots, lands on the node, then the slide, input s
     _ = menu.step(&skilltree, .{ .dir = .{ 1, 0 } });
     try t.expect(!menu.rising() and menu.slide_of() == 1);
     try t.expectEqual(to, menu.focus);
-    try t.expect(menu.node != .blade_root);
+    try t.expect(menu.selected != .blade_root);
 
     var fresh: Menu = .{};
     try t.expect(!fresh.rising() and fresh.slide_of() == 1);

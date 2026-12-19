@@ -1,42 +1,42 @@
 //! the player's items: owned keys and classes, the three left and three right slots, the bag
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
-const fight_class = @import("../fight/class.zig");
+const combat = @import("../fight/combat.zig");
+const class = @import("../fight/class.zig");
 const item_catalog = @import("../item/catalog.zig");
-const item = @import("../item.zig");
+const game_item = @import("../item.zig");
 
 const Inventory = @This();
 
-keys: std.EnumSet(item.Id) = .empty,
+keys: std.EnumSet(game_item.Id) = .empty,
 // lantern and rings
-left: [quickslots]?item.Id = @splat(null),
+left: [quickslots]?game_item.Id = @splat(null),
 active_quickslot: u8 = 0,
 // the item grid place a left item outside the quickslots was set down at (the bag reads
 // it; no_place: the first free place)
-shelf: std.EnumArray(item.Id, u8) = .initFill(no_place),
+shelf: std.EnumArray(game_item.Id, u8) = .initFill(no_place),
 // the classes owned: a player start the first six blades, a scroll once found
-owned: fight_combat.Arms = start_arms,
-right_hand: fight_combat.Cycle = .{},
+owned: combat.Arms = start_arms,
+right_hand: combat.Cycle = .{},
 // the grid place an owned class outside the right hand was set down at (no_place: the first
 // free place)
-rack: std.EnumArray(fight_combat.Weapon, u8) = .initFill(no_place),
+rack: std.EnumArray(combat.Weapon, u8) = .initFill(no_place),
 // consumables: slot s holds count[s] of item[s], slots 0..len are used
-bag_item: [bag_slots]item.Id = undefined,
+bag_item: [bag_slots]game_item.Id = undefined,
 count: [bag_slots]u8 = @splat(0),
 len: u8 = 0,
 
 /// what a bag place holds: an item or a class of the right hand
-pub const Thing = union(enum) { item: item.Id, weapon: fight_combat.Weapon };
+pub const Thing = union(enum) { item: game_item.Id, weapon: combat.Weapon };
 
-const start_arms: fight_combat.Arms = .initMany(&.{
+const start_arms: combat.Arms = .initMany(&.{
     .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck,
 });
 
 const things = blk: {
     var out: []const Thing = &.{};
-    for (std.enums.values(item.Id)) |it| out = out ++ .{Thing{ .item = it }};
-    for (std.enums.values(fight_combat.Weapon)[0..fight_class.in_hand]) |w| {
+    for (std.enums.values(game_item.Id)) |it| out = out ++ .{Thing{ .item = it }};
+    for (std.enums.values(combat.Weapon)[0..class.in_hand]) |w| {
         out = out ++ .{Thing{ .weapon = w }};
     }
     break :blk out;
@@ -91,22 +91,22 @@ pub fn set_place(self: *Inventory, thing: Thing, place: u8) void {
 }
 
 /// a class owned from now on, into the first free right slot
-pub fn own(self: *Inventory, weapon: fight_combat.Weapon) void {
+pub fn own(self: *Inventory, weapon: combat.Weapon) void {
     if (self.owned.contains(weapon)) return;
     self.owned.insert(weapon);
     const slots = &self.right_hand.slots;
-    const free = std.mem.indexOfScalar(?fight_combat.Weapon, slots, null) orelse return;
+    const free = std.mem.indexOfScalar(?combat.Weapon, slots, null) orelse return;
     slots[free] = weapon;
 }
 
 // all or nothing: false (and no change) when the bag has no room for all of amount
-pub fn add(self: *Inventory, id: item.Id, amount: u8) bool {
+pub fn add(self: *Inventory, id: game_item.Id, amount: u8) bool {
     const about = item_catalog.table.getPtrConst(id);
     if (about.kind == .key) {
         const new = !self.keys.contains(id);
         self.keys.insert(id);
         if (new and about.hand == .left) {
-            const free = std.mem.indexOfScalar(?item.Id, &self.left, null);
+            const free = std.mem.indexOfScalar(?game_item.Id, &self.left, null);
             if (free) |slot| self.left[slot] = id;
         }
         if (new and about.scroll != null) self.own(about.scroll.?);
@@ -121,7 +121,7 @@ pub fn add(self: *Inventory, id: item.Id, amount: u8) bool {
 
     const first_of_left_item = about.hand == .left and amount > 0 and !self.has(id);
     if (first_of_left_item) {
-        const free = std.mem.indexOfScalar(?item.Id, &self.left, null);
+        const free = std.mem.indexOfScalar(?game_item.Id, &self.left, null);
         if (free) |slot| self.left[slot] = id;
     }
 
@@ -145,15 +145,15 @@ pub fn add(self: *Inventory, id: item.Id, amount: u8) bool {
 
 // takes one consumable from the last stack holding it, false when there is none; the
 // last one gone leaves its quickslot empty
-pub fn take(self: *Inventory, id: item.Id) bool {
+pub fn take(self: *Inventory, id: game_item.Id) bool {
     if (!self.take_one(id)) return false;
     if (!self.has(id)) {
-        if (std.mem.indexOfScalar(?item.Id, &self.left, id)) |k| self.left[k] = null;
+        if (std.mem.indexOfScalar(?game_item.Id, &self.left, id)) |k| self.left[k] = null;
     }
     return true;
 }
 
-fn take_one(self: *Inventory, id: item.Id) bool {
+fn take_one(self: *Inventory, id: game_item.Id) bool {
     var slot: usize = self.len;
     while (slot > 0) {
         slot -= 1;
@@ -173,8 +173,8 @@ fn take_one(self: *Inventory, id: item.Id) bool {
 }
 
 /// how many of each item: a key item 1 when owned, a consumable over all its stacks
-pub fn counts(self: *const Inventory) std.EnumArray(item.Id, u8) {
-    var out: std.EnumArray(item.Id, u8) = .initFill(0);
+pub fn counts(self: *const Inventory) std.EnumArray(game_item.Id, u8) {
+    var out: std.EnumArray(game_item.Id, u8) = .initFill(0);
     for (self.bag_item[0..self.len], self.count[0..self.len]) |slot_item, slot_count| {
         out.getPtr(slot_item).* += slot_count;
     }
@@ -183,9 +183,9 @@ pub fn counts(self: *const Inventory) std.EnumArray(item.Id, u8) {
 }
 
 const key_items = blk: {
-    var ids: []const item.Id = &.{};
-    for (std.enums.values(item.Id)) |id| {
-        if (item_catalog.table.getPtrConst(id).kind == .key) ids = ids ++ &[_]item.Id{id};
+    var ids: []const game_item.Id = &.{};
+    for (std.enums.values(game_item.Id)) |id| {
+        if (item_catalog.table.getPtrConst(id).kind == .key) ids = ids ++ &[_]game_item.Id{id};
     }
     break :blk ids;
 };
@@ -205,14 +205,14 @@ pub fn sound(self: *const Inventory) bool {
     }
     for (self.left, 0..) |slot, k| if (slot) |id| {
         if (!self.has(id)) return false;
-        if (std.mem.indexOfScalar(?item.Id, self.left[k + 1 ..], id) != null) return false;
+        if (std.mem.indexOfScalar(?game_item.Id, self.left[k + 1 ..], id) != null) return false;
     };
     const right = &self.right_hand.slots;
     if (self.right_hand.filled() == 0) return false;
     for (right, 0..) |slot, k| if (slot) |weapon| {
         if (!self.owned.contains(weapon)) return false;
         if (std.mem.indexOfScalar(
-            ?fight_combat.Weapon,
+            ?combat.Weapon,
             right[k + 1 ..],
             weapon,
         ) != null) return false;
@@ -220,12 +220,12 @@ pub fn sound(self: *const Inventory) bool {
     return true;
 }
 
-pub fn has(self: *const Inventory, id: item.Id) bool {
+pub fn has(self: *const Inventory, id: game_item.Id) bool {
     if (item_catalog.table.getPtrConst(id).kind == .key) return self.keys.contains(id);
-    return std.mem.indexOfScalar(item.Id, self.bag_item[0..self.len], id) != null;
+    return std.mem.indexOfScalar(game_item.Id, self.bag_item[0..self.len], id) != null;
 }
 
-pub fn held(self: *const Inventory) ?item.Id {
+pub fn held(self: *const Inventory) ?game_item.Id {
     return self.left[self.active_quickslot];
 }
 
@@ -236,13 +236,13 @@ pub fn cycle_held(self: *Inventory) void {
 
 // an owned left item into quickslot k: out of the slot it was in, k's old item back to
 // the bag
-pub fn put_left_at(self: *Inventory, id: item.Id, k: u8) void {
+pub fn put_left_at(self: *Inventory, id: game_item.Id, k: u8) void {
     if (item_catalog.table.getPtrConst(id).hand != .left or !self.has(id)) return;
-    if (std.mem.indexOfScalar(?item.Id, &self.left, id)) |was| self.left[was] = null;
+    if (std.mem.indexOfScalar(?game_item.Id, &self.left, id)) |was| self.left[was] = null;
     self.left[k] = id;
 }
 
-pub fn put_left(self: *Inventory, id: item.Id) void {
+pub fn put_left(self: *Inventory, id: game_item.Id) void {
     self.put_left_at(id, self.active_quickslot);
 }
 
@@ -253,10 +253,10 @@ pub fn unslot(self: *Inventory, k: u8) void {
 
 // an owned class into right slot k: from another right slot the two change places, else k's
 // old class goes back to the bag
-pub fn put_right_at(self: *Inventory, weapon: fight_combat.Weapon, k: u8) void {
+pub fn put_right_at(self: *Inventory, weapon: combat.Weapon, k: u8) void {
     if (!self.owned.contains(weapon)) return;
     const slots = &self.right_hand.slots;
-    if (std.mem.indexOfScalar(?fight_combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
+    if (std.mem.indexOfScalar(?combat.Weapon, slots, weapon)) |was| slots[was] = slots[k];
     slots[k] = weapon;
 }
 
@@ -265,8 +265,8 @@ pub fn unslot_right(self: *Inventory, k: u8) void {
     self.right_hand.slots[k] = null;
 }
 
-pub fn slotted(self: *const Inventory, id: item.Id) bool {
-    return std.mem.indexOfScalar(?item.Id, &self.left, id) != null;
+pub fn slotted(self: *const Inventory, id: game_item.Id) bool {
+    return std.mem.indexOfScalar(?game_item.Id, &self.left, id) != null;
 }
 
 pub fn light(self: *const Inventory) ?item_catalog.Light {
@@ -285,7 +285,7 @@ pub const bag_slots = 21;
 // the left key items
 pub const kept_n = blk: {
     var n: comptime_int = 0;
-    for (std.enums.values(item.Id)) |it| {
+    for (std.enums.values(game_item.Id)) |it| {
         const about = item_catalog.table.getPtrConst(it);
         n += @intFromBool(about.hand == .left and about.kind == .key);
     }
@@ -294,7 +294,7 @@ pub const kept_n = blk: {
 // one grid place per left key item, per class the right hand can leave (it keeps one) and per
 // food stack (a left hand consumable is a food stack too), so taking anything out of a hand
 // always finds room; the kept things come first, the food stacks after them
-pub const grid_n = kept_n + fight_class.in_hand - 1 + bag_slots;
+pub const grid_n = kept_n + class.in_hand - 1 + bag_slots;
 
 pub const no_place = 255;
 
@@ -306,37 +306,39 @@ test "left items: owned once, into the first free quickslot; cycling walks the t
     try t.expect(inv.has(.lantern) and inv.held() == .lantern);
     try t.expect(inv.light() != null and inv.ring() == null);
     try t.expect(inv.add(.moon_ring, 1) and inv.add(.moon_ring, 1));
-    try t.expectEqual([3]?item.Id{ .lantern, .moon_ring, null }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .lantern, .moon_ring, null }, inv.left);
     inv.cycle_held();
-    try t.expectEqual(@as(?item.Id, .moon_ring), inv.held());
+    try t.expectEqual(@as(?game_item.Id, .moon_ring), inv.held());
     try t.expect(inv.light() == null and inv.ring().?.form == .wolf);
     inv.cycle_held();
-    try t.expectEqual(@as(?item.Id, null), inv.held());
+    try t.expectEqual(@as(?game_item.Id, null), inv.held());
     inv.cycle_held();
-    try t.expectEqual(@as(?item.Id, .lantern), inv.held());
+    try t.expectEqual(@as(?game_item.Id, .lantern), inv.held());
 }
 
 test "a fourth left item waits in the bag; put_left_at sets a slot, its old item out" {
     const t = std.testing;
     var inv: Inventory = .{};
-    for ([_]item.Id{ .moon_ring, .lantern, .plated_ring, .blood_ring }) |it| _ = inv.add(it, 1);
+    for (
+        [_]game_item.Id{ .moon_ring, .lantern, .plated_ring, .blood_ring },
+    ) |it| _ = inv.add(it, 1);
     try t.expect(!inv.slotted(.blood_ring) and inv.has(.blood_ring));
     inv.put_left_at(.blood_ring, 2);
-    try t.expectEqual([3]?item.Id{ .moon_ring, .lantern, .blood_ring }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .moon_ring, .lantern, .blood_ring }, inv.left);
     try t.expect(!inv.slotted(.plated_ring));
     inv.put_left_at(.blood_ring, 0);
-    try t.expectEqual([3]?item.Id{ .blood_ring, .lantern, null }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .blood_ring, .lantern, null }, inv.left);
     inv.unslot(1);
-    try t.expectEqual([3]?item.Id{ .blood_ring, null, null }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .blood_ring, null, null }, inv.left);
     inv.put_left_at(.apple, 1);
     inv.put_left_at(.thunder_scroll, 1);
-    try t.expectEqual([3]?item.Id{ .blood_ring, null, null }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .blood_ring, null, null }, inv.left);
 }
 
 test "the right hand: a player start owns the first six blades, holds two; a scroll joins" {
     const t = std.testing;
     var inv: Inventory = .{};
-    const W = fight_combat.Weapon;
+    const W = combat.Weapon;
     try t.expectEqual(@as(usize, 6), inv.owned.count());
     try t.expect(!inv.owned.contains(.reach) and !inv.owned.contains(.fire));
     try t.expectEqual([3]?W{ .hedgecutter, .moon, null }, inv.right_hand.slots);
@@ -375,20 +377,20 @@ test "the grid keeps the left items and the classes out of the hands, each where
 test "left hand consumables: a new kind takes a free quickslot, the last one taken leaves it" {
     const t = std.testing;
     var inv: Inventory = .{};
-    for ([_]item.Id{ .lantern, .moon_ring }) |it| _ = inv.add(it, 1);
+    for ([_]game_item.Id{ .lantern, .moon_ring }) |it| _ = inv.add(it, 1);
     try t.expect(inv.add(.ragebait, 0) and !inv.slotted(.ragebait));
     try t.expect(inv.add(.scare_em, 2) and inv.add(.apple, 1));
-    try t.expectEqual([3]?item.Id{ .lantern, .moon_ring, .scare_em }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .lantern, .moon_ring, .scare_em }, inv.left);
     try t.expect(inv.add(.slowheal, 1) and !inv.slotted(.slowheal));
     inv.put_left_at(.slowheal, 0);
-    try t.expectEqual([3]?item.Id{ .slowheal, .moon_ring, .scare_em }, inv.left);
+    try t.expectEqual([3]?game_item.Id{ .slowheal, .moon_ring, .scare_em }, inv.left);
     inv.cycle_held();
     inv.cycle_held();
-    try t.expectEqual(@as(?item.Id, .scare_em), inv.held());
+    try t.expectEqual(@as(?game_item.Id, .scare_em), inv.held());
     try t.expectEqual(@as(u8, 2), inv.counts().get(.scare_em));
     try t.expect(inv.take(.scare_em) and inv.slotted(.scare_em));
     try t.expect(inv.take(.scare_em) and !inv.slotted(.scare_em));
-    try t.expectEqual(@as(?item.Id, null), inv.held());
+    try t.expectEqual(@as(?game_item.Id, null), inv.held());
     try t.expect(!inv.take(.scare_em));
     inv.put_left_at(.scare_em, 2);
     try t.expect(!inv.slotted(.scare_em));
@@ -426,7 +428,7 @@ test "the bag stacks consumables and refuses when full" {
 }
 
 test "bag ops: add all or nothing, take one, stacks whole, a quickslot only while owned" {
-    const consumables = [_]item.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
+    const consumables = [_]game_item.Id{ .apple, .soda, .scare_em, .slowheal, .ragebait };
     for (0..8) |seed| {
         var rng: std.Random.DefaultPrng = .init(seed);
         const random = rng.random();

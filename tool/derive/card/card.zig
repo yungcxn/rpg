@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const palette = @import("palette");
-const scene = @import("scene.zig");
+const card_scene = @import("scene.zig");
 const card = @import("card");
 const card_row = @import("card_row");
 
@@ -52,9 +52,9 @@ pub fn face(arena: std.mem.Allocator, id: card.Id, kind: card.Kind) !art.Grid {
     canvas.rect(w - 3, 2, 1, h - 4, look.dark);
     canvas.rect(3, 3, w - 6, 28, .ink);
     canvas.rect(4, 4, 36, 26, look.plate);
-    const picture = try art.Grid.init(arena, scene.window_w, scene.window_h);
-    scene.ground(picture, look.ground);
-    try scene.scenes.get(id)(arena, picture);
+    const picture = try art.Grid.init(arena, card_scene.window_w, card_scene.window_h);
+    card_scene.ground(picture, look.ground);
+    try card_scene.scenes.get(id)(arena, picture);
     canvas.blit(picture, 4, 4);
     const rows: i32 = if (gold) card_row.gold_plate_h else card_row.plate_size[1];
     canvas.rect(plate_x - 1, plate_y - 1, plate_w + 2, rows + 2, .ink);

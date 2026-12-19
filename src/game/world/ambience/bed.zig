@@ -1,13 +1,13 @@
 //! the ambience beds: wind, water, rain, crickets and rustle, their levels per place
 
 const std = @import("std");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineRng = @import("engine:Rng.zig");
-const engine_audio_panning = @import("engine:audio/panning.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Rng = @import("engine:Rng.zig");
+const panning = @import("engine:audio/panning.zig");
+const layout = @import("engine:shader/layout.zig");
 const air = @import("../air.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
-const ground = @import("../ground.zig");
+const world_ground = @import("../ground.zig");
 const Heard = @import("Heard.zig");
 const Where = @import("Where.zig");
 const hour = @import("hour.zig");
@@ -18,7 +18,7 @@ pub const calm_blow = 0.25;
 const rustle_full = 1.5;
 const tip_swell = 1.5;
 const tip_drive = 0.6;
-pub const cricket_epoch = 90 * engine_shader_layout.ticks_per_second;
+pub const cricket_epoch = 90 * layout.ticks_per_second;
 const cricket_salt = 60;
 const cricket_near = 0.35;
 pub const quiet_in_rain = 0.3;
@@ -38,7 +38,7 @@ pub const Bed = enum {
     cricket_d,
     cricket_e,
 };
-pub const Levels = std.enums.EnumArray(Bed, EngineAudioMixer.Level);
+pub const Levels = std.enums.EnumArray(Bed, Mixer.Level);
 
 fn cricket(
     hz: u16,
@@ -47,7 +47,7 @@ fn cricket(
     every_ms: u8,
     pace: i8,
     level: u8,
-) EngineAudioMixer.Bed {
+) Mixer.Bed {
     return .{ .cricket = .{
         .hz = hz,
         .syllables = syllables,
@@ -59,7 +59,7 @@ fn cricket(
 }
 pub const crickets = [_]Bed{ .cricket_a, .cricket_b, .cricket_c, .cricket_d, .cricket_e };
 
-pub const beds = std.enums.EnumArray(Bed, EngineAudioMixer.Bed).init(.{
+pub const beds = std.enums.EnumArray(Bed, Mixer.Bed).init(.{
     .air = .{ .noise = .{
         .freq = 380,
         .q = 0.6,
@@ -119,20 +119,20 @@ const water_bed_heard = 7;
 const cliff_heard = 6;
 const hum_heard = 5;
 
-pub const meadow_room: EngineAudioMixer.Room = .{};
-const forest_room: EngineAudioMixer.Room = .{
+pub const meadow_room: Mixer.Room = .{};
+const forest_room: Mixer.Room = .{
     .delay_ms = 45,
     .feedback = 0.3,
     .wet = 0.25,
     .damp = 0.75,
 };
-const cliff_room: EngineAudioMixer.Room = .{
+const cliff_room: Mixer.Room = .{
     .delay_ms = 150,
     .feedback = 0.3,
     .wet = 0.35,
     .damp = 0.45,
 };
-const relic_room: EngineAudioMixer.Room = .{
+const relic_room: Mixer.Room = .{
     .delay_ms = 190,
     .feedback = 0.5,
     .wet = 0.35,
@@ -151,26 +151,26 @@ fn nightness(day_hour: f32) f32 {
     return 0;
 }
 
-pub fn room_of(near: ground.Near) EngineAudioMixer.Room {
-    const parts = [_]struct { EngineAudioMixer.Room, f32 }{
+pub fn room_of(near: world_ground.Near) Mixer.Room {
+    const parts = [_]struct { Mixer.Room, f32 }{
         .{
             forest_room,
-            Heard.closeness(near[@backingInt(ground.Place.forest)], forest_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.forest)], forest_room_heard),
         },
         .{
             cliff_room,
-            Heard.closeness(near[@backingInt(ground.Place.cliff)], cliff_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.cliff)], cliff_room_heard),
         },
         .{
             relic_room,
-            Heard.closeness(near[@backingInt(ground.Place.relic)], relic_room_heard),
+            Heard.closeness(near[@backingInt(world_ground.Place.relic)], relic_room_heard),
         },
     };
     var sum: f32 = 0;
     for (parts) |part| sum += part[1];
     const scale = if (sum > 1) 1 / sum else 1;
     const open = 1 - @min(sum, 1);
-    var room: EngineAudioMixer.Room = .{
+    var room: Mixer.Room = .{
         .delay_ms = meadow_room.delay_ms * open,
         .feedback = meadow_room.feedback * open,
         .wet = meadow_room.wet * open,
@@ -189,41 +189,41 @@ pub fn room_of(near: ground.Near) EngineAudioMixer.Room {
 pub fn set_beds(out: *Heard, where: Where, blow: f32) void {
     const rain = where.weather.rain();
     const near = where.near;
-    const water = Heard.closeness(near[@backingInt(ground.Place.water)], water_bed_heard);
-    const cliff = Heard.closeness(near[@backingInt(ground.Place.cliff)], cliff_heard);
-    const relic = Heard.closeness(near[@backingInt(ground.Place.relic)], hum_heard);
+    const water = Heard.closeness(near[@backingInt(world_ground.Place.water)], water_bed_heard);
+    const cliff = Heard.closeness(near[@backingInt(world_ground.Place.cliff)], cliff_heard);
+    const relic = Heard.closeness(near[@backingInt(world_ground.Place.relic)], hum_heard);
     const water_pan = if (where.water) |offset| audio_sfx.pan_of(offset[0]) else 0;
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const drive = wind_drive(blow);
     const whistle = (blow - whistle_from) / (gust_full - whistle_from);
-    out.levels.set(.air, .{ .gain = EngineAudioMixer.full, .drive = drive });
+    out.levels.set(.air, .{ .gain = Mixer.full, .drive = drive });
     out.levels.set(.whistle, .{
-        .gain = EngineAudioMixer.full,
-        .drive = EngineAudioMixer.gain_of(whistle),
+        .gain = Mixer.full,
+        .drive = Mixer.gain_of(whistle),
     });
     out.levels.set(.rustle, rustle(where.crowns, blow));
     out.set_bed(.water, water, water_pan);
     out.set_bed(.insects, nightness(where.hour) * dry * 0.6, 0);
-    out.levels.set(.cliff, .{ .gain = EngineAudioMixer.gain_of(cliff), .drive = drive });
+    out.levels.set(.cliff, .{ .gain = Mixer.gain_of(cliff), .drive = drive });
     out.set_bed(.hum, relic * 0.8, 0);
     out.set_bed(.rain, rain, 0);
 }
 
 pub fn wind_drive(blow: f32) u8 {
-    return EngineAudioMixer.gain_of(@sqrt(@min(blow, gust_full) / gust_full));
+    return Mixer.gain_of(@sqrt(@min(blow, gust_full) / gust_full));
 }
 
-pub fn rustle(crowns: air.Crowns, blow: f32) EngineAudioMixer.Level {
+pub fn rustle(crowns: air.Crowns, blow: f32) Mixer.Level {
     const wind_share = std.math.clamp((blow - calm_blow) / (rustle_full - calm_blow), 0, 1);
     const swell = @min(1, crowns.tipped * tip_swell) * tip_drive;
     return .{
-        .gain = EngineAudioMixer.gain_of(crowns.around),
+        .gain = Mixer.gain_of(crowns.around),
         .pan = @intFromFloat(std.math.clamp(
             crowns.side,
             -1,
             1,
-        ) * audio_sfx.widest * engine_audio_panning.side),
-        .drive = EngineAudioMixer.gain_of(wind_share * wind_share + swell),
+        ) * audio_sfx.widest * panning.side),
+        .drive = Mixer.gain_of(wind_share * wind_share + swell),
     };
 }
 
@@ -239,21 +239,21 @@ pub fn set_crickets(out: *Heard, where: Where, snapped: bool) void {
     const rain = where.weather.rain();
     const dry = 1 - std.math.clamp(rain / quiet_in_rain, 0, 1);
     const pond = Heard.closeness(
-        where.near[@backingInt(ground.Place.water)],
+        where.near[@backingInt(world_ground.Place.water)],
         water_bed_heard,
     );
     const sing = nightness(where.hour) * dry * (1 - 0.5 * pond);
     const drive = dolbear(warmth(where.hour, rain));
     const epoch = where.tick / cricket_epoch;
     for (crickets, 0..) |bed, index| {
-        const bits = EngineRng.hash(epoch, @intCast(cricket_salt + index));
+        const bits = Rng.hash(epoch, @intCast(cricket_salt + index));
         const away: f32 = @as(f32, @floatFromInt(bits % 100)) / 100;
         const hushed = snapped or (away < cricket_near and !where.still);
         const share = if (hushed) 0 else sing * (1 - 0.55 * away);
         out.levels.set(
             bed,
             .{
-                .gain = EngineAudioMixer.gain_of(share),
+                .gain = Mixer.gain_of(share),
                 .pan = Heard.scatter(bits >> 8),
                 .drive = drive,
             },

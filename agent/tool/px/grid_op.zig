@@ -3,7 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 
 pub fn turn_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
@@ -163,7 +163,7 @@ test "outline wraps the art, selective lightens the lit side" {
     try std.testing.expectEqual(@as(u8, 1), soft.px[5]);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "turn",
         .args = "<grid> <r90|r180|r270|flip>",

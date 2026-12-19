@@ -4,9 +4,9 @@
 // two ticks a mockup frame; spots measure out from the target's body box (the crab's gives the
 // mockup's px), so every mob is slapped at its own flank and face
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const art_glove = @import("../../../art/glove.zig");
-const fight_weapon_glove = @import("../../../fight/weapon/glove.zig");
+const weapon_glove = @import("../../../fight/weapon/glove.zig");
 
 /// the target as the glove measures it: its feet, half its width, its face's height over them
 pub const Body = struct {
@@ -59,7 +59,7 @@ pub const Phase = enum {
 
 pub const Place = struct {
     at: @Vector(3, f32),
-    look: EngineSheetStrip,
+    look: SheetStrip,
     frame: u8 = 0,
     flip: bool = false,
     phase: Phase,
@@ -226,7 +226,7 @@ fn home(state: State, around: Around) Place {
 /// the ticks into its count the hold has reached (the count's own ticks at count 0)
 fn count_into(held: u32) u16 {
     var at: u32 = 0;
-    for (fight_weapon_glove.count_starts) |start| {
+    for (weapon_glove.count_starts) |start| {
         if (held >= start) at = start;
     }
     return @intCast(@min(held - at, std.math.maxInt(u16)));
@@ -248,7 +248,7 @@ fn count(state: State, around: Around) Place {
 
 // a swing's travel to `to`: on the level out of the slap before (the old swing's through, edge
 // on, then `look`'s first frame on its own side: no hop), or an arc flown
-fn travel(state: State, to: @Vector(3, f32), look: EngineSheetStrip) Place {
+fn travel(state: State, to: @Vector(3, f32), look: SheetStrip) Place {
     if (state.was != .slap) return flight(state.from, to, state.ticks, fly_ticks, fly_lift);
     const e = ease(share(state.ticks + 1, fly_ticks));
     const at = state.from + (to - state.from) * @as(@Vector(3, f32), @splat(e));
@@ -264,7 +264,7 @@ fn travel(state: State, to: @Vector(3, f32), look: EngineSheetStrip) Place {
 fn slap(state: State, body: Body) Place {
     const s = state.side;
     const flip = s < 0;
-    const contact = fight_weapon_glove.slap_contact;
+    const contact = weapon_glove.slap_contact;
     const cock_at = body.at(s, body.half + cock_out, body.face + 1);
     const t = state.ticks;
     if (t < fly_ticks) return travel(state, cock_at, art_glove.slap);
@@ -314,7 +314,7 @@ fn slap(state: State, body: Body) Place {
 fn flick(state: State, body: Body) Place {
     const s = state.side;
     const flip = s < 0;
-    const contact = fight_weapon_glove.flick_contact;
+    const contact = weapon_glove.flick_contact;
     const aim = body.at(s, body.half + flick_out, body.face + 1);
     const t = state.ticks;
     if (t < fly_ticks) return travel(state, aim, art_glove.flick);
@@ -343,7 +343,7 @@ fn flick(state: State, body: Body) Place {
 }
 
 /// the stomp's look at the count reached: the full count lands at the biggest world size
-fn stomp_look(reached: u2) EngineSheetStrip {
+fn stomp_look(reached: u2) SheetStrip {
     return switch (reached) {
         0 => art_glove.stomp.none,
         1 => art_glove.stomp.one,
@@ -357,7 +357,7 @@ fn stomp(state: State, body: Body) Place {
     const over = body.at(0, 0, 0);
     if (state.cut_in) return .{ .at = over, .look = look, .phase = .hidden };
     const t = state.ticks;
-    const contact = fight_weapon_glove.stomp_contact;
+    const contact = weapon_glove.stomp_contact;
     const full = n == 3;
     if (full and t < rise_ticks) {
         const at = over + @Vector(3, f32){ 0, 0, form_height };
@@ -436,7 +436,7 @@ test "the slap's spots: cocked out on its side, through the body, followed out t
         .cut_in = false,
     };
     try std.testing.expectEqual(@Vector(3, f32){ 134, 50, 14 }, slap(state, body).at);
-    state.ticks = fight_weapon_glove.slap_contact;
+    state.ticks = weapon_glove.slap_contact;
     try std.testing.expectEqual(Phase.contact, slap(state, body).phase);
     try std.testing.expectEqual(@Vector(3, f32){ 109, 50, 11 }, slap(state, body).at);
     state.ticks += slap_after - 1;

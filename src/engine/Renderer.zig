@@ -5,19 +5,19 @@ const std = @import("std");
 const draw = @import("engine:draw.zig");
 const Platform = @import("engine:Platform.zig");
 const alloc = std.heap.page_allocator;
-const renderer_vk_result = @import("engine:Renderer/vk_result.zig");
-const RendererBase = @import("engine:Renderer/Base.zig");
-const RendererQueue = @import("engine:Renderer/Queue.zig");
-const RendererSwapChain = @import("engine:Renderer/SwapChain.zig");
-const RendererOffscreen = @import("engine:Renderer/Offscreen.zig");
-const RendererPipeline = @import("engine:Renderer/Pipeline.zig");
-const RendererSync = @import("engine:Renderer/Sync.zig");
+const vk_result = @import("engine:Renderer/vk_result.zig");
+const Base = @import("engine:Renderer/Base.zig");
+const Queue = @import("engine:Renderer/Queue.zig");
+const SwapChain = @import("engine:Renderer/SwapChain.zig");
+const Offscreen = @import("engine:Renderer/Offscreen.zig");
+const Pipeline = @import("engine:Renderer/Pipeline.zig");
+const Sync = @import("engine:Renderer/Sync.zig");
 const RendererCommand = @import("engine:Renderer/Command.zig");
-const RendererResources = @import("engine:Renderer/Resources.zig");
-const shader_layout = @import("engine:shader/layout.zig");
-const RendererProbe = @import("engine:Renderer/Probe.zig");
+const Resources = @import("engine:Renderer/Resources.zig");
+const layout = @import("engine:shader/layout.zig");
+const Probe = @import("engine:Renderer/Probe.zig");
 const frame_stats = @import("engine:frame_stats.zig");
-const perf = @import("engine:perf.zig");
+const engine_perf = @import("engine:perf.zig");
 
 const channel_max = 255;
 const rgb_mask = 0xffffff;
@@ -36,17 +36,17 @@ const ui_frag align(@alignOf(u32)) = @embedFile("ui_fragment_shader").*;
 const shadow_vert align(@alignOf(u32)) = @embedFile("shadow_vertex_shader").*;
 const shadow_frag align(@alignOf(u32)) = @embedFile("shadow_fragment_shader").*;
 
-base: RendererBase,
-queue: RendererQueue,
-output: union(enum) { chain: RendererSwapChain, offscreen: RendererOffscreen },
-shadow_pipeline: RendererPipeline,
-scene_pipeline: RendererPipeline,
-light_pipeline: RendererPipeline,
-stretch_pipeline: RendererPipeline,
-ui_pipeline: RendererPipeline,
+base: Base,
+queue: Queue,
+output: union(enum) { chain: SwapChain, offscreen: Offscreen },
+shadow_pipeline: Pipeline,
+scene_pipeline: Pipeline,
+light_pipeline: Pipeline,
+stretch_pipeline: Pipeline,
+ui_pipeline: Pipeline,
 command: RendererCommand,
-sync: RendererSync,
-resources: RendererResources,
+sync: Sync,
+resources: Resources,
 frame_counter: u32 = 0,
 resized: bool = false,
 next_frame_s: f64 = 0,
@@ -57,59 +57,59 @@ ms_per_timestamp_tick: f32,
 gpu_ms: [passes]f32 = @splat(0),
 timing: bool = false,
 split: Split = .{},
-probe: RendererProbe = .{},
-tints: [shader_layout.tints_max][16]u4,
+probe: Probe = .{},
+tints: [layout.tints_max][16]u4,
 
 /// validate: the vulkan validation layer, in a debug build only
 pub fn init(
     config: draw.Config,
     platform: *const Platform,
     validate: bool,
-) renderer_vk_result.Error!@This() {
-    const base = try RendererBase.init(alloc, platform, platform.title, validate);
-    const queue = try RendererQueue.init(&base);
+) vk_result.Error!@This() {
+    const base = try Base.init(alloc, platform, platform.title, validate);
+    const queue = try Queue.init(&base);
 
     const output: @FieldType(@This(), "output") = if (platform.mode == .offscreen)
-        .{ .offscreen = try RendererOffscreen.init(alloc, &base, RendererCommand.max_flightframes) }
+        .{ .offscreen = try Offscreen.init(alloc, &base, RendererCommand.max_flightframes) }
     else
-        .{ .chain = try RendererSwapChain.init(alloc, &base) };
+        .{ .chain = try SwapChain.init(alloc, &base) };
     const out_images = switch (output) {
         inline else => |target| target.images,
     };
 
     const command = try RendererCommand.init(base.device, base.family_ids);
-    const resources = try RendererResources.init(
+    const resources = try Resources.init(
         &base,
         queue.graphics,
         command,
         &config.atlases,
     );
 
-    const shadow_pipeline = try RendererPipeline.init(
+    const shadow_pipeline = try Pipeline.init(
         base.device,
-        RendererResources.shadow_format,
+        Resources.shadow_format,
         resources.pipeline_layout,
         &shadow_vert,
         &shadow_frag,
         .max,
     );
-    const scene_pipeline = try RendererPipeline.init(
+    const scene_pipeline = try Pipeline.init(
         base.device,
-        RendererResources.gbuf_format,
+        Resources.gbuf_format,
         resources.pipeline_layout,
         &scene_vert,
         &scene_frag,
         .none,
     );
-    const light_pipeline = try RendererPipeline.init(
+    const light_pipeline = try Pipeline.init(
         base.device,
-        RendererResources.lit_format,
+        Resources.lit_format,
         resources.pipeline_layout,
         &fill_vert,
         &light_frag,
         .none,
     );
-    const stretch_pipeline = try RendererPipeline.init(
+    const stretch_pipeline = try Pipeline.init(
         base.device,
         out_images.format,
         resources.pipeline_layout,
@@ -117,7 +117,7 @@ pub fn init(
         &stretch_frag,
         .none,
     );
-    const ui_pipeline = try RendererPipeline.init(
+    const ui_pipeline = try Pipeline.init(
         base.device,
         out_images.format,
         resources.pipeline_layout,
@@ -126,7 +126,7 @@ pub fn init(
         .premultiplied,
     );
 
-    const sync = try RendererSync.init(
+    const sync = try Sync.init(
         alloc,
         base.device,
         @intCast(out_images.imgs.len),
@@ -158,8 +158,8 @@ pub fn init(
     };
 }
 
-pub fn deinit(self: *@This()) renderer_vk_result.Error!void {
-    try renderer_vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
+pub fn deinit(self: *@This()) vk_result.Error!void {
+    try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
 
     self.probe.deinit(self.base.device);
     c.vkDestroyQueryPool(self.base.device, self.timestamp_pool, null);
@@ -178,8 +178,8 @@ pub fn deinit(self: *@This()) renderer_vk_result.Error!void {
 }
 
 /// a hot reload's new art: the atlases and tint maps change; device, targets and pipelines stay
-pub fn reload_art(self: *@This(), config: draw.Config) renderer_vk_result.Error!void {
-    try renderer_vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
+pub fn reload_art(self: *@This(), config: draw.Config) vk_result.Error!void {
+    try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
     try self.resources.reload_atlases(self.queue.graphics, self.command, &config.atlases);
     self.tints = config.tints;
 }
@@ -199,14 +199,14 @@ fn init_timestamp_pool(
     device: c.VkDevice,
     command: RendererCommand,
     queue: c.VkQueue,
-) renderer_vk_result.Error!c.VkQueryPool {
+) vk_result.Error!c.VkQueryPool {
     const create_info = c.VkQueryPoolCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO,
         .queryType = c.VK_QUERY_TYPE_TIMESTAMP,
         .queryCount = RendererCommand.stamps_per_frame * RendererCommand.max_flightframes,
     };
     var pool: c.VkQueryPool = null;
-    try renderer_vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
+    try vk_result.require_success(c.vkCreateQueryPool(device, &create_info, null, &pool));
     errdefer c.vkDestroyQueryPool(device, pool, null);
 
     const cmd = try command.begin_one_shot();
@@ -216,7 +216,7 @@ fn init_timestamp_pool(
 }
 
 // right after the slot's fence wait, so its last frame is complete
-fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
+fn read_stamps(self: *@This(), frame_index: u32) vk_result.Error!void {
     if (self.timestamp_pool == null) return;
     var stamps: [RendererCommand.stamps_per_frame]u64 = undefined;
     const read = c.vkGetQueryPoolResults(
@@ -230,7 +230,7 @@ fn read_stamps(self: *@This(), frame_index: u32) renderer_vk_result.Error!void {
         c.VK_QUERY_RESULT_64_BIT,
     );
     // not ready: the slot ran no frame since the pool was reset
-    if (try renderer_vk_result.check(read) != .Success) return;
+    if (try vk_result.check(read) != .Success) return;
     self.gpu_ms = pass_ms(stamps, self.timestamp_mask, self.ms_per_timestamp_tick);
 }
 
@@ -324,7 +324,7 @@ test "submit split" {
 
 // no clock read while timing is off
 fn lap(self: *@This(), comptime segment: std.meta.FieldEnum(SubmitSplit)) void {
-    if (self.timing) self.split.lap(segment, perf.now());
+    if (self.timing) self.split.lap(segment, engine_perf.now());
 }
 
 pub fn take_submit_split(self: *@This()) SubmitSplit {
@@ -332,7 +332,7 @@ pub fn take_submit_split(self: *@This()) SubmitSplit {
     return if (self.timing) self.split.spent else .{};
 }
 
-fn images(self: *const @This()) *const RendererSwapChain.Images {
+fn images(self: *const @This()) *const SwapChain.Images {
     return switch (self.output) {
         inline else => |*target| &target.images,
     };
@@ -362,15 +362,15 @@ fn rgb_word(rgb: [3]f32) u32 {
 
 fn draw_frame(
     self: *@This(),
-    push: *shader_layout.Push,
-    sprites: []const shader_layout.Sprite,
-    lights: []const shader_layout.Light,
-    remaps: shader_layout.Remaps,
+    push: *layout.Push,
+    sprites: []const layout.Sprite,
+    lights: []const layout.Light,
+    remaps: layout.Remaps,
     viewport: [4]f32,
     art: c.VkExtent2D,
     clear: [4]f32,
     readback: ?c.VkBuffer,
-) renderer_vk_result.Error!bool {
+) vk_result.Error!bool {
     const frame_index = self.frame_counter;
     self.lap(.record_ns);
     try self.sync.draw_fence_wait(frame_index);
@@ -388,11 +388,11 @@ fn draw_frame(
             acquired = self.acquire(frame_index, std.math.maxInt(u64), &image_index);
             self.lap(.wait_ns);
         }
-        if (renderer_vk_result.check(acquired)) |ok| switch (ok) {
+        if (vk_result.check(acquired)) |ok| switch (ok) {
             .Success, .SuboptimalKHR => {},
-            else => return renderer_vk_result.Error.Unhandled,
+            else => return vk_result.Error.Unhandled,
         } else |err| switch (err) {
-            renderer_vk_result.Error.ErrorOutOfDateKHR => {
+            vk_result.Error.ErrorOutOfDateKHR => {
                 std.log.debug("Swap chain out of date or surface lost - recreating", .{});
                 try self.recreate_swap_chain();
                 return false;
@@ -404,12 +404,12 @@ fn draw_frame(
     try self.sync.draw_fence_reset(frame_index);
 
     const resources = &self.resources;
-    const sprite_slot = resources.sprites.write(frame_index, shader_layout.Sprite, sprites);
-    var packed_lights: [shader_layout.max_lights]shader_layout.PackedLight = undefined;
-    const capped = packed_lights[0..@min(lights.len, shader_layout.max_lights)];
+    const sprite_slot = resources.sprites.write(frame_index, layout.Sprite, sprites);
+    var packed_lights: [layout.max_lights]layout.PackedLight = undefined;
+    const capped = packed_lights[0..@min(lights.len, layout.max_lights)];
     for (capped, lights[0..capped.len]) |*packed_light, light| packed_light.* = .of(light);
-    const light_slot = resources.lights.write(frame_index, shader_layout.PackedLight, capped);
-    const remaps_at = @offsetOf(shader_layout.Lights, "remaps");
+    const light_slot = resources.lights.write(frame_index, layout.PackedLight, capped);
+    const remaps_at = @offsetOf(layout.Lights, "remaps");
     resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
     push.light_count = light_slot[1];
 
@@ -455,7 +455,7 @@ fn draw_frame(
         .pSignalSemaphores = &self.sync.render_finished_sems[image_index],
     };
     self.lap(.record_ns);
-    try renderer_vk_result.require_success(
+    try vk_result.require_success(
         c.vkQueueSubmit(self.queue.graphics, 1, &submit_info, self.sync.draw_fences[frame_index]),
     );
     self.lap(.queue_ns);
@@ -474,7 +474,7 @@ fn draw_frame(
     };
 
     var resize = self.resized;
-    const presented = renderer_vk_result.check(c.vkQueuePresentKHR(
+    const presented = vk_result.check(c.vkQueuePresentKHR(
         self.queue.present,
         &present_info,
     ));
@@ -485,9 +485,9 @@ fn draw_frame(
             resize = true;
         },
         .Success => {},
-        else => return renderer_vk_result.Error.Unhandled,
+        else => return vk_result.Error.Unhandled,
     } else |err| switch (err) {
-        renderer_vk_result.Error.ErrorOutOfDateKHR => {
+        vk_result.Error.ErrorOutOfDateKHR => {
             std.log.debug("Swap chain out of date or surface lost - recreating", .{});
             resize = true;
         },
@@ -515,7 +515,7 @@ fn acquire(self: *const @This(), frame_index: u32, timeout: u64, image_index: *u
     );
 }
 
-fn recreate_swap_chain(self: *@This()) renderer_vk_result.Error!void {
+fn recreate_swap_chain(self: *@This()) vk_result.Error!void {
     try self.output.chain.reinit(alloc, &self.base);
     try self.sync.reinit(alloc, @intCast(self.images().imgs.len));
 }
@@ -527,8 +527,8 @@ fn pace_offscreen(self: *@This()) void {
         const wait_ns: u64 = @intFromFloat((self.next_frame_s - now) * std.time.ns_per_s);
         self.lap(.record_ns);
         if (self.timing) {
-            const until = perf.now() + wait_ns;
-            while (perf.now() < until) std.atomic.spinLoopHint();
+            const until = engine_perf.now() + wait_ns;
+            while (engine_perf.now() < until) std.atomic.spinLoopHint();
         } else {
             self.base.platform.io.sleep(.fromNanoseconds(wait_ns), .awake) catch {};
         }
@@ -537,8 +537,8 @@ fn pace_offscreen(self: *@This()) void {
     self.next_frame_s = @max(self.next_frame_s + offscreen_frame_s, now);
 }
 
-pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
-    if (self.timing) self.split.mark = perf.now();
+pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
+    if (self.timing) self.split.mark = engine_perf.now();
     defer self.lap(.record_ns);
     defer if (self.output == .offscreen) self.pace_offscreen();
     const framebuffer = self.base.platform.framebuffer_size();
@@ -558,28 +558,28 @@ pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
 
     var palette: [16]u32 = undefined;
     for (&palette, drawn.palette, drawn.ramps) |*entry, rgb, ramp| {
-        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << shader_layout.ramp_shift;
+        entry.* = rgb & rgb_mask | @as(u32, @as(u8, @bitCast(ramp))) << layout.ramp_shift;
     }
-    var push = shader_layout.Push{
+    var push = layout.Push{
         .palette = palette,
         .cam = drawn.cam,
         .view = fit_now.view,
         .map_size = self.resources.map_size,
         .time = drawn.time,
         .scale = fit_now.scale,
-        .ambient = shader_layout.luma_of(rgb_word(drawn.ambient)),
-        .sun = shader_layout.luma_of(rgb_word(drawn.sun)),
+        .ambient = layout.luma_of(rgb_word(drawn.ambient)),
+        .sun = layout.luma_of(rgb_word(drawn.sun)),
         .sun_shadow = drawn.sun_shadow,
         .light_count = 0,
-        .flags = @bitCast(shader_layout.Flags{
+        .flags = @bitCast(layout.Flags{
             .impact = drawn.impact,
             .no_shadows = !drawn.shadows,
             .no_normals = !drawn.normals,
             .no_clouds = !drawn.clouds,
             .no_wind = !drawn.wind,
-            .gust = @intCast(level(drawn.gust - 1, shader_layout.gust_levels)),
+            .gust = @intCast(level(drawn.gust - 1, layout.gust_levels)),
             .clear = drawn.clear_color,
-            .fog = @intCast(level(drawn.fog, shader_layout.fog_levels)),
+            .fog = @intCast(level(drawn.fog, layout.fog_levels)),
             .glow = drawn.glow,
         }),
         .viewport_x = fit_now.viewport[0],
@@ -597,7 +597,7 @@ pub fn render(self: *@This(), drawn: draw.Frame) renderer_vk_result.Error!void {
         &push,
         drawn.sprites,
         drawn.lights,
-        shader_layout.Remaps.of(drawn.warm, &self.tints),
+        layout.Remaps.of(drawn.warm, &self.tints),
         fit_now.viewport,
         .{
             .width = @as(u32, @intFromFloat(fit_now.view[0])) + 1,

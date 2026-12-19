@@ -1,16 +1,16 @@
 //! what people and machines say: marked up sentences wrapped at compile time into pages
 
 const std = @import("std");
-const text = @import("text.zig");
+const ui_text = @import("text.zig");
 const speaker = @import("speaker.zig");
-const TextStrings = @import("text/Strings.zig");
+const Strings = @import("text/Strings.zig");
 
 pub const width = 298;
 pub const rows = 3;
 const page_break = '\x0c';
 
 pub const Voice = enum { person, machine };
-const entity_interactable = @import("../entity/interactable.zig");
+const interactable = @import("../entity/interactable.zig");
 
 pub const Speech = struct {
     who: []const u8,
@@ -23,12 +23,12 @@ pub const Speech = struct {
     }
 };
 
-pub const princess = signs_and_people(text.lang).princess;
-pub const vending_empty = signs_and_people(text.lang).vending;
-pub const signs = signs_of(text.lang);
+pub const princess = signs_and_people(ui_text.lang).princess;
+pub const vending_empty = signs_and_people(ui_text.lang).vending;
+pub const signs = signs_of(ui_text.lang);
 
 // whose voice each of the world's texts is read in
-const sign_speakers = std.EnumArray(entity_interactable.Text, *const speaker.Row).init(.{
+const sign_speakers = std.EnumArray(interactable.Text, *const speaker.Row).init(.{
     .east_road = &speaker.sign,
     .live_cable = &speaker.sign,
     .thorns = &speaker.sign,
@@ -38,18 +38,18 @@ const sign_speakers = std.EnumArray(entity_interactable.Text, *const speaker.Row
 });
 
 /// what each of the world's texts says in a language
-pub fn signs_of(comptime strings: *const TextStrings) std.EnumArray(
-    entity_interactable.Text,
+pub fn signs_of(comptime strings: *const Strings) std.EnumArray(
+    interactable.Text,
     Speech,
 ) {
-    var out: std.EnumArray(entity_interactable.Text, Speech) = undefined;
-    for (std.enums.values(entity_interactable.Text)) |sign| {
+    var out: std.EnumArray(interactable.Text, Speech) = undefined;
+    for (std.enums.values(interactable.Text)) |sign| {
         out.set(sign, speech(strings.signs.get(sign), .machine, sign_speakers.get(sign)));
     }
     return out;
 }
 
-fn signs_and_people(comptime strings: *const TextStrings) struct {
+fn signs_and_people(comptime strings: *const Strings) struct {
     princess: Speech,
     vending: Speech,
 } {
@@ -62,7 +62,7 @@ fn signs_and_people(comptime strings: *const TextStrings) struct {
 pub const letter_ticks = (speaker.Pace{}).letter;
 
 pub fn cost(letter: u8, pace: speaker.Pace) u16 {
-    return if (text.marker(letter) != null) 0 else pace.letter;
+    return if (ui_text.marker(letter) != null) 0 else pace.letter;
 }
 
 pub fn pause(letter: u8, pace: speaker.Pace) u16 {
@@ -91,15 +91,15 @@ pub fn type_ticks(page: []const u8, pace: speaker.Pace) u16 {
     return total;
 }
 
-pub fn speech(comptime words: TextStrings.Said, ink: Voice, person: *const speaker.Row) Speech {
+pub fn speech(comptime words: Strings.Said, ink: Voice, person: *const speaker.Row) Speech {
     const who = words.who;
     const said = words.said;
     @setEvalBranchQuota(1_000_000);
-    text.layout.check(who);
+    ui_text.layout.check(who);
     if (banned(who)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ who);
     var out: []const []const u8 = &.{};
     for (said) |t| {
-        text.layout.check(t);
+        ui_text.layout.check(t);
         if (banned(t)) |word| @compileError("\"" ++ word ++ "\" breaks the hard rule in: " ++ t);
         out = out ++ wrap(t);
     }
@@ -131,12 +131,12 @@ fn wrap(comptime said: []const u8) []const []const u8 {
     comptime {
         @setEvalBranchQuota(100_000);
         var laid: []const u8 = "";
-        var placer: text.layout.Rows = .{ .limit = width, .max_rows = rows };
-        var style: text.Style = .plain;
+        var placer: ui_text.layout.Rows = .{ .limit = width, .max_rows = rows };
+        var style: ui_text.Style = .plain;
         var words = std.mem.tokenizeScalar(u8, said, ' ');
         while (words.next()) |word| {
             const before = style;
-            const word_width = text.layout.word_px(word, &style);
+            const word_width = ui_text.layout.word_px(word, &style);
             if (word_width > width) @compileError("word wider than a row in: " ++ said);
             switch (placer.place(word_width)) {
                 .first => {},
@@ -168,7 +168,7 @@ test "wrap: rows fit the width, words stay whole and in order, pages hold three 
         var split = std.mem.splitScalar(u8, page, '\n');
         var row_count: usize = 0;
         while (split.next()) |row| : (row_count += 1) {
-            try std.testing.expect(text.layout.line_px(row) <= width);
+            try std.testing.expect(ui_text.layout.line_px(row) <= width);
             for (row) |letter| {
                 joined[count] = letter;
                 count += 1;

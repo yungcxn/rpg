@@ -2,11 +2,11 @@
 
 // a step is made at the scale's top note, the mixer plays it down to the step's
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 const part = @import("part.zig");
 
-const Seg = engine_audio_synth.Segment;
+const Seg = audio_synth.Segment;
 
 // the key: the steps climb from e4 to e5 (fx/Combo.zig scale); under 700 hz a held tone does
 // not squeak (kb/sound.txt)
@@ -32,7 +32,7 @@ fn strike(comptime vol: f32) Seg {
 }
 
 fn bell(comptime hz: f32, comptime dur: f32, comptime vol: f32, comptime beat: f32) []const Seg {
-    return &([_]Seg{strike(vol * 0.35)} ++ engine_audio_segment.ring(.{
+    return &([_]Seg{strike(vol * 0.35)} ++ segment.ring(.{
         .wave = .triangle,
         .dur = dur,
         .freq = hz,
@@ -73,7 +73,7 @@ fn spin(comptime clicks: usize, comptime vol: f32) []const Seg {
     var out: []const Seg = &.{};
     var gap: f32 = 0.018;
     for (0..clicks) |_| {
-        out = out ++ part.relay(top * 2, vol) ++ [_]Seg{engine_audio_segment.rest(gap)};
+        out = out ++ part.relay(top * 2, vol) ++ [_]Seg{segment.rest(gap)};
         gap *= 1.35;
     }
     return out;

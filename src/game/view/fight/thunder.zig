@@ -1,50 +1,50 @@
 //! A Billion Volt's marks: a crackling ring where a strike is called and while the heavy is held
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 // a called strike's ring closes in from wider as its beat runs out; the held heavy's ring
 // pulses on the mark, growing with the charge
 const std = @import("std");
 const palette = @import("palette");
-const fx_particle = @import("../../fx/particle.zig");
+const game_fx_particle = @import("../../fx/particle.zig");
 const Game = @import("../../Game.zig");
-const Seen = @import("Seen.zig");
-const EngineSorted = @import("engine:Sorted.zig");
+const FightSeen = @import("Seen.zig");
+const Sorted = @import("engine:Sorted.zig");
 const zap = @import("zap.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const SystemWeaponThunder = @import("../../system/weapon/Thunder.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const Thunder = @import("../../system/weapon/Thunder.zig");
 
 // a ring's dots: one every `dot_gap` px of its length, never fewer than `dots_least` (a storm's
 // full ring reaches `dots_most`)
 const dot_gap = 4;
 const dots_least = 24;
 const dots_most = 96;
-pub const max_sprites = (SystemWeaponThunder.max + 1) * dots_most;
+pub const max_sprites = (Thunder.max + 1) * dots_most;
 const flicker_ticks = 3;
 
-pub fn add(sorted: *EngineSorted, seen: Seen) void {
+pub fn add(sorted: *Sorted, seen: FightSeen) void {
     const thunder = &seen.runs.thunder;
     zap.add(sorted, &thunder.zaps);
     for (thunder.strikes.items) |strike| {
         if (strike.left == 0) continue;
         // let go, the ring goes on from where and how wide the charge left it, then tightens
         // toward the beat, flickering faster as it closes
-        const wide = SystemWeaponThunder.radius(seen.weather, strike.charge);
-        const radius = engine_fixed.float_of(wide);
-        const closing = @as(f32, @floatFromInt(strike.left)) / SystemWeaponThunder.delay;
-        const beat: u32 = if (strike.left > SystemWeaponThunder.delay / 2) flicker_ticks else 1;
+        const wide = Thunder.radius(seen.sky, strike.charge);
+        const radius = fixed.float_of(wide);
+        const closing = @as(f32, @floatFromInt(strike.left)) / Thunder.delay;
+        const beat: u32 = if (strike.left > Thunder.delay / 2) flicker_ticks else 1;
         const shrunk = radius * (tight_share + (1 - tight_share) * closing);
-        ring(sorted, engine_fixed.to_float(strike.at), shrunk, lit_at(seen.tick, beat));
+        ring(sorted, fixed.to_float(strike.at), shrunk, lit_at(seen.tick, beat));
     }
-    if (thunder.marker(seen.player, seen.weather)) |mark| ring(
+    if (thunder.marker(seen.player, seen.sky)) |mark| ring(
         sorted,
-        engine_fixed.to_float(mark.at),
-        engine_fixed.float_of(mark.radius),
+        fixed.to_float(mark.at),
+        fixed.float_of(mark.radius),
         lit_at(seen.tick, flicker_ticks),
     );
 }
 
-pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
+pub fn hand(_: *Sorted, _: FightSeen, _: layout.Sprite, _: f32) bool {
     return false;
 }
 
@@ -58,27 +58,27 @@ const tight_share = 0.45;
 const flat_ratio = 0.6;
 
 // a ring of dots lying flat on the ground around `at`, as dense at every width
-fn ring(sorted: *EngineSorted, at: [2]f32, radius: f32, color: palette.Color) void {
+fn ring(sorted: *Sorted, at: [2]f32, radius: f32, color: palette.Color) void {
     dotted(sorted, at, .{ radius, radius * flat_ratio }, dots_of(radius), color);
 }
 
 /// `dots` dots spread evenly round the ellipse of `radii` lying flat on the ground around `at`
 pub fn dotted(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     at: [2]f32,
     radii: [2]f32,
     dots: usize,
     color: palette.Color,
 ) void {
-    const cell = fx_particle.shape_cell(.dot, color, true);
+    const sheet_cell = game_fx_particle.shape_cell(.dot, color, true);
     // one sincos for the step, each dot the last one turned by it
     const step = std.math.tau / @as(f32, @floatFromInt(dots));
     const turn = [2]f32{ @cos(step), @sin(step) };
     var way = [2]f32{ 1, 0 };
     for (0..dots) |_| {
-        const x = @round(at[0] + way[0] * radii[0]) - fx_particle.origin[0];
-        const y = @round(at[1] + way[1] * radii[1]) - fx_particle.origin[1];
-        sorted.add_ground(engine_sheet_cell.flat(engine_sheet_cell.sprite(x, y, cell, 1, 1)));
+        const x = @round(at[0] + way[0] * radii[0]) - game_fx_particle.origin[0];
+        const y = @round(at[1] + way[1] * radii[1]) - game_fx_particle.origin[1];
+        sorted.add_ground(cell.flat(cell.sprite(x, y, sheet_cell, 1, 1)));
         way = .{ way[0] * turn[0] - way[1] * turn[1], way[0] * turn[1] + way[1] * turn[0] };
     }
 }
@@ -103,7 +103,7 @@ test "a ring keeps its dots about a gap apart at every width, the widest within 
     try std.testing.expect(wide > dots_least);
     var storm = Game.init();
     storm.weather_forced = .{ .kind = .storm, .strength = 1 };
-    const full = SystemWeaponThunder.full;
-    const widest = engine_fixed.float_of(SystemWeaponThunder.radius(storm.weather(), full));
+    const full = Thunder.full;
+    const widest = fixed.float_of(Thunder.radius(storm.weather_now(), full));
     try std.testing.expect(dots_of(widest) < dots_most);
 }

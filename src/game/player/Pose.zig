@@ -1,20 +1,20 @@
 //! one body pose per combat motion: strips, frames and the blade's arc
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_form_wolf = @import("../art/form/wolf.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const art_base_swing_frame = @import("../art/base/swing_frame.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const swing_frame = @import("../art/base/swing_frame.zig");
 
 const Pose = @This();
 
-body: EngineSheetStrip.Strips,
+body: SheetStrip.Strips,
 // the strip frame per swing phase: a 4 frame strip holds its slash through the contact, a 5
 // frame strip draws each phase
-frames: [fight_combat.phases]u8 = art_base_swing_frame.four,
-arc: EngineSheetStrip.Arc = .swing,
+frames: [combat.phases]u8 = swing_frame.four,
+arc: SheetStrip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
 strides: bool = false,
@@ -24,15 +24,15 @@ rounds: u8 = 0,
 // before it (a levelled haft) or behind it (a haft over the shoulder)
 blade_side: enum { side, before, behind } = .side,
 
-const five = [fight_combat.phases]u8{ 0, 1, 2, 3, 4 };
-pub const still: [fight_combat.phases]u8 = @splat(0);
+const five = [combat.phases]u8{ 0, 1, 2, 3, 4 };
+pub const still: [combat.phases]u8 = @splat(0);
 // a scroll's cast: the wind up reads the open paper, it flares as the spell leaves (the active
 // part), flares out and settles; a held charge reads on throughout
-pub const read = [fight_combat.phases]u8{ 1, 2, 2, 3, 4 };
-const reading: [fight_combat.phases]u8 = @splat(1);
+pub const read = [combat.phases]u8{ 1, 2, 2, 3, 4 };
+const reading: [combat.phases]u8 = @splat(1);
 // the rake: wound back, held out all the way round, the hop, the landing
-pub const hauled = [fight_combat.phases]u8{ 0, 1, 1, 2, 3 };
-pub const pull = [fight_combat.phases]u8{ 2, 3, 3, 3, 3 };
+pub const hauled = [combat.phases]u8{ 0, 1, 1, 2, 3 };
+pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
 
 // a motion with an arc of its own name draws that arc's body and smear (built here by name);
 // only the motions that draw otherwise are listed
@@ -100,17 +100,17 @@ const others = struct {
     };
     pub const shears_cross: Pose = .{
         .body = art_player.arcs.get(.shears_cross),
-        .frames = art_base_swing_frame.snips,
+        .frames = swing_frame.snips,
         .arc = .shears_cross,
     };
     pub const shears_back: Pose = .{
         .body = art_player.arcs.get(.shears_back),
-        .frames = art_base_swing_frame.snips,
+        .frames = swing_frame.snips,
         .arc = .shears_back,
     };
     pub const plunge: Pose = .{
         .body = art_player.arcs.get(.plunge),
-        .frames = art_base_swing_frame.snips,
+        .frames = swing_frame.snips,
         .arc = .plunge,
     };
     pub const boulderhead_guard: Pose = .{
@@ -173,18 +173,18 @@ const others = struct {
 };
 
 // the cat held before the body, behind it only from the back (view/fight/kittygun.zig)
-fn kitty(frames: [fight_combat.phases]u8) Pose {
+fn kitty(frames: [combat.phases]u8) Pose {
     return .{ .body = art_player.kitty.aim_body, .frames = frames, .blade_side = .before };
 }
 
 pub const poses = blk: {
-    var t: std.EnumArray(fight_combat.Motion, Pose) = .initUndefined();
-    for (std.enums.values(fight_combat.Motion)) |m| {
+    var t: std.EnumArray(combat.Motion, Pose) = .initUndefined();
+    for (std.enums.values(combat.Motion)) |m| {
         const name = @tagName(m);
         if (@hasDecl(others, name)) {
             t.set(m, @field(others, name));
-        } else if (@hasField(EngineSheetStrip.Arc, name)) {
-            const a = @field(EngineSheetStrip.Arc, name);
+        } else if (@hasField(SheetStrip.Arc, name)) {
+            const a = @field(SheetStrip.Arc, name);
             t.set(m, .{ .body = art_player.arcs.get(a), .arc = a });
         } else @compileError(name ++ ": no arc of its name and no row in others");
     }
@@ -193,12 +193,12 @@ pub const poses = blk: {
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code
 comptime {
-    for (std.enums.values(fight_combat.Motion)) |m| {
+    for (std.enums.values(combat.Motion)) |m| {
         const p = poses.get(m);
         for (p.frames[1..], 0..) |f, k| {
             if (f < p.frames[k]) @compileError(@tagName(m) ++ ": its frames step back");
         }
-        for (p.body.values) |strip| if (p.frames[fight_combat.phases - 1] >= strip.frames)
+        for (p.body.values) |strip| if (p.frames[combat.phases - 1] >= strip.frames)
             @compileError(@tagName(m) ++ ": a phase past its strip's frames");
     }
 }

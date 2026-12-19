@@ -1,7 +1,7 @@
 //! one live field cricket: chirps at a pace the bed's drive sets
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 const panning = @import("engine:audio/panning.zig");
@@ -55,7 +55,7 @@ pub const State = struct {
         st.drift = std.math.clamp(st.drift + step - drift_step, -drift_most, drift_most);
         const off: i32 = @as(i32, @intCast(st.rng.next() % (2 * wobble + 1))) - wobble;
         const share: u32 = @intCast(256 + @as(i32, spec.pace) + st.drift + off);
-        return synth.rate * 60 / @as(u32, per_minute) * share / 256;
+        return audio_synth.rate * 60 / @as(u32, per_minute) * share / 256;
     }
 
     // adds the cricket to `dry` (left, right pairs): `gain` 0 hushes it, `per_minute` its pace
@@ -64,13 +64,13 @@ pub const State = struct {
             st.hushed = true;
         } else if (st.hushed) {
             st.hushed = false;
-            st.until = st.between(back_ms) * (synth.rate / 1000);
+            st.until = st.between(back_ms) * (audio_synth.rate / 1000);
         }
 
-        const on: u16 = @intCast(@as(u32, spec.on_ms) * synth.rate / 1000);
-        const every: u16 = @intCast(@as(u32, spec.every_ms) * synth.rate / 1000);
+        const on: u16 = @intCast(@as(u32, spec.on_ms) * audio_synth.rate / 1000);
+        const every: u16 = @intCast(@as(u32, spec.every_ms) * audio_synth.rate / 1000);
         const chirp: u32 = @as(u32, spec.syllables - 1) * every + on;
-        const inc: u32 = @intCast((@as(u64, spec.hz) << 32) / synth.rate);
+        const inc: u32 = @intCast((@as(u64, spec.hz) << 32) / audio_synth.rate);
         const frames: u32 = @intCast(dry.len / 2);
 
         var frame: u32 = 0;
@@ -109,7 +109,7 @@ pub const State = struct {
         st.phase +%= inc;
         if (st.at >= on) return 0;
         const edge: i32 = @min(st.at, on - 1 - st.at, ramp);
-        return @divTrunc(@as(i32, synth.sine[st.phase >> 24]) * edge, ramp);
+        return @divTrunc(@as(i32, audio_synth.sine[st.phase >> 24]) * edge, ramp);
     }
 };
 
@@ -117,10 +117,10 @@ const test_spec: Spec = .{ .hz = 4800, .level = 40 };
 
 // seconds of one cricket in blocks of 256 frames: the chirps it began, the frame each began
 fn sing(st: *State, seconds: u32, gain: u8, per_minute: u8, starts: ?[]u32) u32 {
-    var dry: [2 * synth.block_frames]i32 = undefined;
+    var dry: [2 * audio_synth.block_frames]i32 = undefined;
     var chirps: u32 = 0;
     var frame: u32 = 0;
-    while (frame < seconds * synth.rate) : (frame += synth.block_frames) {
+    while (frame < seconds * audio_synth.rate) : (frame += audio_synth.block_frames) {
         const was = st.sounding;
         @memset(&dry, 0);
         st.add(test_spec, &dry, gain, 0, per_minute);
@@ -154,22 +154,22 @@ test "hushed it falls silent; let sing again each waits its own while: one by on
         var at: [1]u32 = .{0};
         _ = sing(&st, 40, 255, 120, &at);
         f.* = at[0];
-        try t.expect(f.* >= synth.rate * back_ms[0] / 1000 - 256);
+        try t.expect(f.* >= audio_synth.rate * back_ms[0] / 1000 - 256);
     }
     std.mem.sort(u32, &firsts, {}, std.sort.asc(u32));
     for (firsts[0..4], firsts[1..]) |a, b| try t.expect(b > a);
-    try t.expect(firsts[4] - firsts[0] > 3 * synth.rate);
+    try t.expect(firsts[4] - firsts[0] > 3 * audio_synth.rate);
 }
 
 test "a cricket chorus is click free, its pace drifts" {
-    const DevMeter = @import("engine:dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var st: State = .init(7);
-    var meter: DevMeter = .init(synth.rate, 2);
-    var dry: [2 * synth.block_frames]i32 = undefined;
-    var out: [2 * synth.block_frames]i16 = undefined;
+    var meter: Meter = .init(audio_synth.rate, 2);
+    var dry: [2 * audio_synth.block_frames]i32 = undefined;
+    var out: [2 * audio_synth.block_frames]i16 = undefined;
     var periods: std.AutoHashMapUnmanaged(i16, void) = .empty;
     defer periods.deinit(std.testing.allocator);
-    for (0..30 * synth.rate / synth.block_frames) |_| {
+    for (0..30 * audio_synth.rate / audio_synth.block_frames) |_| {
         @memset(&dry, 0);
         st.add(test_spec, &dry, 255, 30, 100);
         for (&out, dry) |*o, d| o.* = @intCast(d);

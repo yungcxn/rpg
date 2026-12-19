@@ -3,10 +3,10 @@
 const std = @import("std");
 const palette = @import("palette");
 const Canvas = @import("../Canvas.zig");
-const fx = @import("../fx.zig");
+const form_fx = @import("../fx.zig");
 const top_shot = @import("top_shot.zig");
 const open = @import("open.zig");
-const hit = @import("hit.zig");
+const cannon_hit = @import("hit.zig");
 
 const pip_a = Canvas.rows(&.{
     "..ooss.",
@@ -33,19 +33,27 @@ fn trail(canvas: Canvas, x: f64, y: f64, v: f64, g: palette.Color) void {
 fn saw(canvas: Canvas, x: f64, y: f64, k: usize, v: f64) void {
     const r: f64 = 5;
     for (1..3) |b| {
-        const back = fx.float(b) * @max(2.5, v * 0.45);
-        fx.oval(canvas, x - back, y, r, r, if (b == 1) .blue else .navy, 0.5 - fx.float(b) * 0.15);
+        const back = form_fx.float(b) * @max(2.5, v * 0.45);
+        form_fx.oval(
+            canvas,
+            x - back,
+            y,
+            r,
+            r,
+            if (b == 1) .blue else .navy,
+            0.5 - form_fx.float(b) * 0.15,
+        );
     }
     canvas.disc(x, y, r + 1, .navy, 1.0);
     canvas.disc(x, y, r, .blue, 1.0);
-    fx.loop(canvas, x, y, r - 1.6, r - 1.6, .sky, 0, 0);
+    form_fx.loop(canvas, x, y, r - 1.6, r - 1.6, .sky, 0, 0);
     for (0..3) |q| {
-        const a = fx.float(k) * 0.8 + fx.float(q) * std.math.tau / 3;
-        fx.ray(canvas, x, y, a, r - 1.5, &.{ .snow, .sky });
+        const a = form_fx.float(k) * 0.8 + form_fx.float(q) * std.math.tau / 3;
+        form_fx.ray(canvas, x, y, a, r - 1.5, &.{ .snow, .sky });
     }
     canvas.disc(x, y, 1.2, .snow, 1.0);
     for (0..6) |q| {
-        const a = fx.float(k) * 0.8 + fx.float(q) * std.math.tau / 6;
+        const a = form_fx.float(k) * 0.8 + form_fx.float(q) * std.math.tau / 6;
         canvas.put(x + @cos(a) * (r + 1.6), y + @sin(a) * (r + 1.6), if (q == 0) .snow else .sky);
         canvas.put(x + @cos(a + 0.25) * (r + 0.8), y + @sin(a + 0.25) * (r + 0.8), .sky);
     }
@@ -55,16 +63,16 @@ pub fn fly(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, v: f64) void 
     switch (level) {
         1 => {
             trail(canvas, x - 1, y, v, .sand);
-            fx.stamp(canvas, if (k % 2 == 0) pip_a else pip_b, x, y, 1.0);
+            form_fx.stamp(canvas, if (k % 2 == 0) pip_a else pip_b, x, y, 1.0);
         },
         2 => saw(canvas, x, y, k, v),
         3 => {
             open.comet(canvas, x, y, k, 1.7, 14 + v * 3);
             for (0..10) |e| {
-                const age = fx.float((k + e * 2) % 7);
+                const age = form_fx.float((k + e * 2) % 7);
                 canvas.put(
-                    x - 10 - age * 3.5 - fx.float(e),
-                    y + age * 0.9 + (fx.noise(e, k) - 0.5) * 8,
+                    x - 10 - age * 3.5 - form_fx.float(e),
+                    y + age * 0.9 + (form_fx.noise(e, k) - 0.5) * 8,
                     if (e % 2 == 0) .sand else .orange,
                 );
             }
@@ -75,15 +83,15 @@ pub fn fly(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, v: f64) void 
 }
 
 pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
-    const kf = fx.float(k);
+    const kf = form_fx.float(k);
     switch (level) {
         1 => switch (k) {
             0 => {
-                fx.star(canvas, x, y, 4, 3, &.{ .snow, .sand, .orange });
+                form_fx.star(canvas, x, y, 4, 3, &.{ .snow, .sand, .orange });
                 canvas.disc(x, y, 1.2, .snow, 1.0);
             },
             1, 2, 3, 4 => for (0..3) |q| {
-                if (k < 3) fx.loop(
+                if (k < 3) form_fx.loop(
                     canvas,
                     x,
                     y,
@@ -94,8 +102,8 @@ pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
                     0,
                 );
                 canvas.put(
-                    x - 1 + fx.float(q) * 1.5,
-                    y - 1 + kf * 1.2 + fx.float(q % 2),
+                    x - 1 + form_fx.float(q) * 1.5,
+                    y - 1 + kf * 1.2 + form_fx.float(q % 2),
                     if (k < 3) .sand else .rust,
                 );
             },
@@ -104,10 +112,10 @@ pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
         2 => switch (k) {
             0 => {
                 canvas.disc(x, y, 4, .snow, 1.0);
-                fx.loop(canvas, x, y, 6, 6, .sky, 0, 0);
+                form_fx.loop(canvas, x, y, 6, 6, .sky, 0, 0);
             },
             1...7 => {
-                fx.loop(
+                form_fx.loop(
                     canvas,
                     x,
                     y,
@@ -118,11 +126,11 @@ pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
                     kf,
                 );
                 for (0..5) |q| {
-                    const a = fx.float(q) * std.math.tau / 5 + 0.4;
+                    const a = form_fx.float(q) * std.math.tau / 5 + 0.4;
                     const d = 3 + kf * 2.4;
                     const sx = x + @cos(a) * d;
                     const sy = y + @sin(a) * d + 0.18 * kf * kf;
-                    if (sy > fx.ground) continue;
+                    if (sy > form_fx.ground) continue;
                     canvas.line(
                         sx,
                         sy,
@@ -135,8 +143,8 @@ pub fn end(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
             },
             else => {},
         },
-        3 => hit.hit(canvas, 3, k, x, y, 13),
-        4 => hit.hit(canvas, 4, k, x, y, 14),
+        3 => cannon_hit.hit(canvas, 3, k, x, y, 13),
+        4 => cannon_hit.hit(canvas, 4, k, x, y, 14),
         else => top_shot.end(canvas, k, x, y),
     }
 }

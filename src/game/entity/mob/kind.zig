@@ -1,11 +1,11 @@
 //! the rows of the mob kinds, checked at comptime
 
 const std = @import("std");
-const fight_status = @import("../../fight/status.zig");
+const game_fight_status = @import("../../fight/status.zig");
 const recipe = @import("recipe");
-const mob = @import("../mob.zig");
+const entity_mob = @import("../mob.zig");
 const world_grid = @import("../../world/grid.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 
 const roll_only_told = 20;
 
@@ -137,7 +137,7 @@ pub const KindRow = struct {
     // its sounds fade with distance; grazer and crab ring at full
     sound_falls_off: bool = true,
     // how it stands against each status: weak takes a stack more, immune none
-    resist: fight_status.Resist = fight_status.resist(.{}),
+    resist: game_fight_status.Resist = game_fight_status.resist(.{}),
     attacks: []const Attack,
     guard: ?Guard = null,
     flip: u16 = 0,
@@ -145,8 +145,8 @@ pub const KindRow = struct {
     wreck_sound: recipe.Id = .scrap,
     // a blow its body turns aside rings with this
     clink_sound: recipe.Id = .clink,
-    run: i32 = engine_fixed.sub(0.7),
-    herd: mob.Role = .none,
+    run: i32 = fixed.sub(0.7),
+    herd: entity_mob.Role = .none,
     blast: ?Blast = null,
     beam: ?Beam = null,
     lawn: ?Lawn = null,
@@ -170,23 +170,23 @@ pub const base: KindRow = .{
     .hp = 40,
     .poise = 2,
     .rest = 90,
-    .senses = .{ .spot = engine_fixed.sub(72), .give_up = engine_fixed.sub(150) },
+    .senses = .{ .spot = fixed.sub(72), .give_up = fixed.sub(150) },
     .body = .{ 2, 3, 12, 13 },
     .base = .{ 3, 10, 10, 6 },
     .attacks = &.{.{
-        .reach = engine_fixed.sub(36),
+        .reach = fixed.sub(36),
         .windup = 26,
         .lock = 13,
         .active = 10,
         .recover = 34,
-        .speed = engine_fixed.sub(2.6),
+        .speed = fixed.sub(2.6),
         .harm = 20,
     }},
 };
 
 pub const table = table: {
-    var out: std.enums.EnumArray(mob.Kind, KindRow) = .initUndefined();
-    for (std.enums.values(mob.Kind)) |kind| out.set(kind, mob.kind_file(kind).row);
+    var out: std.enums.EnumArray(entity_mob.Kind, KindRow) = .initUndefined();
+    for (std.enums.values(entity_mob.Kind)) |kind| out.set(kind, entity_mob.kind_file(kind).row);
     break :table out;
 };
 
@@ -207,7 +207,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         const told_short = !attack.parry and attack.windup < roll_only_told;
         if (told_short) @compileError("a roll only attack told short");
     }
-    const in_padding = senses.give_up <= mob.band_padding_px * engine_fixed.one;
+    const in_padding = senses.give_up <= entity_mob.band_padding_px * fixed.one;
     const ordered = near < senses.spot and senses.spot < senses.give_up and in_padding;
     if (!(kind.attacks.len > 0 and ordered))
         @compileError("ranges out of order: reach < spot < give up <= the load padding");
@@ -227,7 +227,7 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
     if (kind.beam) |beam| check_beam(kind, beam);
     if (kind.lawn) |lawn| {
         const lawns_ordered = lawn.lone > 0 and lawn.lone < lawn.herd and
-            lawn.herd < mob.band_padding_px * engine_fixed.one;
+            lawn.herd < entity_mob.band_padding_px * fixed.one;
         if (!lawns_ordered) @compileError("lawns out of order: lone < herd < the load padding");
         const timed = lawn.brake > 0 and lawn.blind > 0 and lawn.turn_ticks > 0;
         if (!timed) @compileError("a lawn without its brake, blind or turn time");
@@ -305,7 +305,7 @@ fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
     const seen_in_range = beam.range <= kind.senses.give_up and kind.senses.spot <= beam.range;
     if (!(kick_first and ranges_ordered and seen_in_range))
         @compileError("beam ranges out of order: kick < near < prefer < range");
-    if (beam.range > engine_fixed.sub(world_grid.Sight.reach * 16 + 16))
+    if (beam.range > fixed.sub(world_grid.Sight.reach * 16 + 16))
         @compileError("a lock past what the search sees");
     const fires = beam.active > 0 and beam.cool > 0 and beam.harm > 0;
     const plans = beam.plan > 0 and beam.plant > 0;
@@ -316,39 +316,39 @@ fn check_beam(comptime kind: KindRow, comptime beam: Beam) void {
 fn check_units(comptime kind: KindRow) void {
     const lengths = .{ kind.senses.spot, kind.senses.give_up };
     const speeds = .{kind.run};
-    inline for (lengths) |length| engine_fixed.check_length(length);
-    inline for (speeds) |speed| engine_fixed.check_speed(speed);
+    inline for (lengths) |length| fixed.check_length(length);
+    inline for (speeds) |speed| fixed.check_speed(speed);
     for (kind.attacks) |attack| check_attack_units(attack);
     if (kind.guard) |guard| check_attack_units(guard.then);
     if (kind.blast) |blast| inline for (.{ blast.depth, blast.hush, blast.ring }) |length| {
-        engine_fixed.check_length(length);
+        fixed.check_length(length);
     };
     if (kind.beam) |beam| {
         const beam_lengths = .{
             beam.range, beam.near,   beam.prefer,    beam.view[0], beam.view[1],
             beam.lens,  beam.length, beam.lead_most, beam.wake,
         };
-        inline for (beam_lengths) |length| engine_fixed.check_length(length);
-        engine_fixed.check_speed(beam.follow);
+        inline for (beam_lengths) |length| fixed.check_length(length);
+        fixed.check_speed(beam.follow);
     }
     if (kind.lawn) |lawn| inline for (.{ lawn.lone, lawn.herd }) |length| {
-        engine_fixed.check_length(length);
+        fixed.check_length(length);
     };
     if (kind.shed) |shed| {
-        engine_fixed.check_length(shed.reach);
-        engine_fixed.check_speed(shed.speed);
+        fixed.check_length(shed.reach);
+        fixed.check_speed(shed.speed);
     }
     if (kind.decoy) |decoy| {
         inline for (.{ decoy.mouth, decoy.mouth_out }) |length| {
-            engine_fixed.check_length(length);
+            fixed.check_length(length);
         }
-        engine_fixed.check_speed(decoy.knocked);
+        fixed.check_speed(decoy.knocked);
     }
 }
 
 fn check_attack_units(comptime attack: Attack) void {
-    inline for (.{ attack.reach, attack.claw }) |length| engine_fixed.check_length(length);
-    engine_fixed.check_speed(attack.speed);
+    inline for (.{ attack.reach, attack.claw }) |length| fixed.check_length(length);
+    fixed.check_speed(attack.speed);
 }
 
 fn check(comptime attack: Attack) void {

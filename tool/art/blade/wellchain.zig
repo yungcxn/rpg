@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -82,7 +82,8 @@ fn crane_magnet(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.6 + 2.6 * std.math.pow(f32, t, 1.2);
     if ((d > -4 and d < -0.5 and t > 0.3) or (t < 0.5 and d > -0.5 and d < thick)) {
-        if (hash.at(x, @divFloor(yy, 2), 0) % 7 == 0) return if (@mod(yy, 2) == 0) .snow else .sky;
+        const speck = art_hash.at(x, @divFloor(yy, 2), 0) % 7 == 0;
+        if (speck) return if (@mod(yy, 2) == 0) .snow else .sky;
         return .clear;
     }
     if (d < -0.5 or d > thick) return .clear;
@@ -95,7 +96,7 @@ fn smear_drops(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
 fn smear_rust(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 0.8 + 4.2 * std.math.pow(f32, t, 1.2);
     if (d < -0.4 or d > thick) return .clear;
-    const fleck = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 == 0;
+    const fleck = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 == 0;
     if (t < 0.4) return if (fleck) .rust else .clear;
     if (d < 0.8) return .snow;
     if (d < 2.2) return .orange;
@@ -111,7 +112,7 @@ fn smear_filings(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 1.5 + 4.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
     if (d < 1 and t > 0.35) return .snow;
-    const hs = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+    const hs = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.45 and hs % 3 != 0) return .clear;
     return switch (hs % 4) {
         0 => .navy,

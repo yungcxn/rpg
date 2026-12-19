@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -80,7 +80,7 @@ fn smear_hook(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (len < 4.5) thick += 2.4 * (1 - len / 4.5);
     if (d < -0.5 or d > thick) return .clear;
     if (t < 0.4) {
-        if (hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 != 0) return .clear;
+        if (art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0) % 3 != 0) return .clear;
         return if (d < 1.5) .orange else .rust;
     }
     if (d < 0.6) return .snow;

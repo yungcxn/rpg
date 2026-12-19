@@ -12,9 +12,9 @@
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
 const std = @import("std");
 const palette = @import("palette");
-const engine_shader_normals = @import("engine:shader/normals.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_draw = @import("engine:draw.zig");
+const normals = @import("engine:shader/normals.zig");
+const layout = @import("engine:shader/layout.zig");
+const draw = @import("engine:draw.zig");
 const blob = @import("blob");
 
 const png = @import("png");
@@ -51,8 +51,8 @@ pub fn main(init: std.process.Init) !void {
     defer gpa.free(colors.texels);
     const mat = try pack_material(gpa, sheet, paint, lift);
     defer gpa.free(mat.texels);
-    try write(io, argv[4], engine_shader_layout.ColorTexel, colors);
-    try write(io, argv[5], engine_shader_layout.MaterialTexel, mat);
+    try write(io, argv[4], layout.ColorTexel, colors);
+    try write(io, argv[5], layout.MaterialTexel, mat);
 }
 
 pub fn write(io: std.Io, path: []const u8, comptime Texel: type, texels: Texels) !void {
@@ -63,14 +63,14 @@ pub fn write(io: std.Io, path: []const u8, comptime Texel: type, texels: Texels)
     try writer.interface.writeInt(u64, blob.stamp(Texel), .little);
     try writer.interface.writeInt(u32, texels.w_texels, .little);
     try writer.interface.writeInt(u32, texels.h, .little);
-    const hash = engine_draw.content_hash(texels.w_texels, texels.h, texels.texels);
+    const hash = draw.content_hash(texels.w_texels, texels.h, texels.texels);
     try writer.interface.writeInt(u64, hash, .little);
     try writer.interface.writeAll(std.mem.sliceAsBytes(texels.texels));
     try writer.interface.flush();
 }
 
 pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
-    const per = engine_shader_layout.color_px;
+    const per = layout.color_px;
     if (img.w % per != 0) return error.Unsupported;
     const texels = try gpa.alloc(u32, img.w / per * img.h);
     errdefer gpa.free(texels);
@@ -78,7 +78,7 @@ pub fn pack_colors(gpa: std.mem.Allocator, img: png.Rgba) Error!Texels {
         var t: u32 = 0;
         for (0..per) |k| {
             const index = try image.palette.index_of(img.at(tx * per + k, y));
-            t |= @as(u32, index) << @intCast(k * engine_shader_layout.color_bits);
+            t |= @as(u32, index) << @intCast(k * layout.color_bits);
         }
         texels[y * (img.w / per) + tx] = t;
     };
@@ -96,7 +96,7 @@ fn pack_material(
     if (lift.w != sheet.w or lift.h != paint.h) return error.SizeMismatch;
     if (sheet.w % art.Grid.tile_px != 0 or
         sheet.h % art.Grid.tile_px != 0) return error.Unsupported;
-    const per = engine_shader_layout.material_px;
+    const per = layout.material_px;
     const texels = try gpa.alloc(u32, sheet.w / per * sheet.h);
     @memset(texels, 0);
     var tile: [art.Grid.tile_px][art.Grid.tile_px]u8 = undefined;
@@ -110,8 +110,8 @@ fn pack_material(
             const lift_px = if (drawn) lift.at(sx, sy) else &[4]u8{ 0, 0, 0, 0 };
             const e: u32 = if (lift_px[3] == 0) 0 else @min(lift_px[0], max_elevation);
             const word =
-                m | engine_shader_layout.put(engine_shader_layout.Material, "elevation", e);
-            const shift = sx % per * @bitSizeOf(engine_shader_layout.Material);
+                m | layout.put(layout.Material, "elevation", e);
+            const shift = sx % per * @bitSizeOf(layout.Material);
             texels[sy * (sheet.w / per) + sx / per] |= word << @intCast(shift);
         };
     };
@@ -120,8 +120,8 @@ fn pack_material(
 
 // the low byte of a material: normal and height (elevation sits above it)
 fn normal_height(normal: u32, height: u32) u32 {
-    return engine_shader_layout.put(engine_shader_layout.Material, "normal", normal) |
-        engine_shader_layout.put(engine_shader_layout.Material, "height", height);
+    return layout.put(layout.Material, "normal", normal) |
+        layout.put(layout.Material, "height", height);
 }
 
 // a painted override: rgb is a normal map color, alpha 1..255 sets the height 0..3
@@ -133,7 +133,7 @@ fn painted(px: *const [4]u8) ?u8 {
         c.* /= len;
     };
     const height: u8 = @intFromFloat(@round(@as(f32, @floatFromInt(px[3])) / 255 * max_height));
-    return @intCast(normal_height(@intCast(engine_shader_normals.nearest(v)), height));
+    return @intCast(normal_height(@intCast(normals.nearest(v)), height));
 }
 
 fn capped(distance: art.Grid, x: usize, y: usize) f32 {
@@ -172,9 +172,9 @@ fn tile_material(
         const gx = capped(distance, @min(px + 1, tile - 1), py) - capped(distance, px -| 1, py);
         const gy = capped(distance, px, @min(py + 1, tile - 1)) - capped(distance, px, py -| 1);
         const normal = if (height == max_height)
-            engine_shader_normals.flat
+            normals.flat
         else
-            engine_shader_normals.index(-gx, -gy, height == 1);
+            normals.index(-gx, -gy, height == 1);
         out[py][px] = @intCast(normal_height(@intCast(normal), height));
     };
 }
@@ -218,11 +218,11 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     const left_edge = at(material.texels, art.Grid.tile_px + 4, 8);
     try t.expectEqual(
         1,
-        engine_shader_layout.get(engine_shader_layout.Material, "height", left_edge),
+        layout.get(layout.Material, "height", left_edge),
     );
     try t.expectEqual(
-        engine_shader_normals.index(-1, 0, true),
-        engine_shader_layout.get(engine_shader_layout.Material, "normal", left_edge),
+        normals.index(-1, 0, true),
+        layout.get(layout.Material, "normal", left_edge),
     );
     // square middle: height 3 plateau, flat
     try t.expectEqual(normal_height(0, 3), at(material.texels, art.Grid.tile_px + 8, 8));
@@ -241,9 +241,9 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     );
     defer gpa.free(m2.texels);
     const v = at(m2.texels, art.Grid.tile_px + 8, 8);
-    try t.expectEqual(3, engine_shader_layout.get(engine_shader_layout.Material, "height", v));
-    try t.expect(engine_shader_normals.vector(engine_shader_layout.get(
-        engine_shader_layout.Material,
+    try t.expectEqual(3, layout.get(layout.Material, "height", v));
+    try t.expect(normals.vector(layout.get(
+        layout.Material,
         "normal",
         v,
     ))[0] > 0.4);
@@ -262,24 +262,24 @@ test "material: opaque tiles are flat ground, silhouettes bevel" {
     }.f;
     try t.expectEqual(
         @as(u32, 40),
-        engine_shader_layout.get(
-            engine_shader_layout.Material,
+        layout.get(
+            layout.Material,
             "elevation",
             word(m3.texels, 5, 3),
         ),
     );
     try t.expectEqual(
         @as(u32, max_elevation),
-        engine_shader_layout.get(
-            engine_shader_layout.Material,
+        layout.get(
+            layout.Material,
             "elevation",
             word(m3.texels, 6, 3),
         ),
     );
     try t.expectEqual(
         @as(u32, 0),
-        engine_shader_layout.get(
-            engine_shader_layout.Material,
+        layout.get(
+            layout.Material,
             "elevation",
             word(m3.texels, 7, 3),
         ),
@@ -300,7 +300,7 @@ test "the pack's rows under the painted maps get the computed bevel and no eleva
     const word = material.texels[at * (art.Grid.tile_px / 2) + 4] & 0xffff;
     try t.expectEqual(
         0,
-        engine_shader_layout.get(engine_shader_layout.Material, "elevation", word),
+        layout.get(layout.Material, "elevation", word),
     );
-    try t.expectEqual(1, engine_shader_layout.get(engine_shader_layout.Material, "height", word));
+    try t.expectEqual(1, layout.get(layout.Material, "height", word));
 }

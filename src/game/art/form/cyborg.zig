@@ -1,8 +1,8 @@
 //! the cyborg's cells on the sheet: one band, three facings, left mirrors right
 
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
 const cyborg_band = @import("cyborg_band.zig");
 
 pub const dash_frames = 4;
@@ -20,17 +20,17 @@ fn part_at(part: Part) struct { tx: u8, frames: u8, w: u8 } {
     };
 }
 
-fn body(part: Part) EngineSheetStrip.Strips {
+fn body(part: Part) SheetStrip.Strips {
     const strip = part_at(part);
     const row = cyborg_band.band_row;
     const tiles = cyborg_band.facing_tiles;
-    return EngineSheetStrip.facings(
+    return SheetStrip.facings(
         .{ .tx = 0, .ty = 0, .frames = strip.frames, .w = strip.w, .h = cyborg_band.cell_h },
         .{ .{ strip.tx, row }, .{ tiles + strip.tx, row }, .{ 2 * tiles + strip.tx, row } },
     );
 }
 
-pub const look: EngineSheetStrip.Look = .{
+pub const look: SheetStrip.Look = .{
     .idle = body(.idle),
     .move = body(.move),
     .run = body(.move),
@@ -41,7 +41,7 @@ pub const look: EngineSheetStrip.Look = .{
     .steps = .{ 1, 4 },
 };
 
-pub const morph: EngineSheetStrip = .{
+pub const morph: SheetStrip = .{
     .tx = 96,
     .ty = cyborg_band.band_row,
     .frames = 4,
@@ -53,7 +53,7 @@ pub const morph: EngineSheetStrip = .{
 // kept, thinner with age; baked below the band by tool/derive/afterimage.zig
 pub const afterimage_w = cyborg_band.dash_w;
 
-pub fn afterimage(dir: EngineSheetStrip.Dir, age: usize) u32 {
+pub fn afterimage(dir: SheetStrip.Dir, age: usize) u32 {
     const block: u8 = switch (dir) {
         .down => 0,
         .up => 1,
@@ -61,7 +61,7 @@ pub fn afterimage(dir: EngineSheetStrip.Dir, age: usize) u32 {
     };
     const tint: u8 = @intCast(@min(age, cyborg_band.afterimage_ages - 1));
     const tx = (tint * 3 + block) * afterimage_w;
-    const cell: engine_shader_layout.Cell = .{
+    const cell: layout.Cell = .{
         .tx = tx,
         .ty = cyborg_band.afterimage_row,
         .flip = dir == .left,
@@ -71,21 +71,21 @@ pub fn afterimage(dir: EngineSheetStrip.Dir, age: usize) u32 {
 
 test "afterimages: each age and facing has its own cell under the band, left mirrors right" {
     var seen: [cyborg_band.afterimage_ages * 3]bool = @splat(false);
-    for (0..cyborg_band.afterimage_ages) |age| for ([_]EngineSheetStrip.Dir{
+    for (0..cyborg_band.afterimage_ages) |age| for ([_]SheetStrip.Dir{
         .down,
         .up,
         .right,
     }) |d| {
-        const cell: engine_shader_layout.Cell = @bitCast(afterimage(d, age));
+        const cell: layout.Cell = @bitCast(afterimage(d, age));
         const end = cyborg_band.afterimage_ages * 3 * afterimage_w;
         try std.testing.expect(cell.ty == cyborg_band.afterimage_row);
         try std.testing.expect(cell.tx + afterimage_w <= end);
         try std.testing.expect(cell.tx % afterimage_w == 0 and !cell.flip);
         seen[cell.tx / afterimage_w] = true;
-        const left: engine_shader_layout.Cell = @bitCast(afterimage(.left, age));
+        const left: layout.Cell = @bitCast(afterimage(.left, age));
         try std.testing.expect(
             left.flip and left.tx == @as(
-                engine_shader_layout.Cell,
+                layout.Cell,
                 @bitCast(afterimage(.right, age)),
             ).tx,
         );
@@ -94,7 +94,7 @@ test "afterimages: each age and facing has its own cell under the band, left mir
 }
 
 test "the cyborg's band stays inside the sheet's free rows and no strip overlaps another" {
-    const strips = [_]EngineSheetStrip.Strips{
+    const strips = [_]SheetStrip.Strips{
         look.idle,
         look.move,
         look.roll,
@@ -103,7 +103,7 @@ test "the cyborg's band stays inside the sheet's free rows and no strip overlaps
     };
     var rects: [strips.len * 3 + 1][4]usize = undefined;
     var n: usize = 0;
-    for (strips) |group| for ([_]EngineSheetStrip.Dir{ .down, .up, .right }) |d| {
+    for (strips) |group| for ([_]SheetStrip.Dir{ .down, .up, .right }) |d| {
         const s = group.get(d);
         rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
         n += 1;

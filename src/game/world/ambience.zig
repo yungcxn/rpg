@@ -1,29 +1,29 @@
 //! the sound of the land as the sim fires it: beds, calls and the room, by place and hour
 
 const std = @import("std");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineRng = @import("engine:Rng.zig");
-const engine_audio_maker_call = @import("engine:audio/maker/call.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_shader_wind = @import("engine:shader/wind.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Rng = @import("engine:Rng.zig");
+const maker_call = @import("engine:audio/maker/call.zig");
+const layout = @import("engine:shader/layout.zig");
+const wind = @import("engine:shader/wind.zig");
+const vecmath = @import("engine:vecmath.zig");
 const ambience_call = @import("ambience/call.zig");
 const audio_sfx = @import("../audio/sfx.zig");
 const weather = @import("weather.zig");
 
 const ambience_bed = @import("ambience/bed.zig");
-const ambience_caller = @import("ambience/caller.zig");
+const caller = @import("ambience/caller.zig");
 
-const AmbienceHeard = @import("ambience/Heard.zig");
+const Heard = @import("ambience/Heard.zig");
 const recipe = @import("recipe");
-const ground = @import("ground.zig");
-const ambience_call_id = @import("ambience/call_id.zig");
-const AmbienceWhere = @import("ambience/Where.zig");
-const ambience_hour = @import("ambience/hour.zig");
+const world_ground = @import("ground.zig");
+const call_id = @import("ambience/call_id.zig");
+const Where = @import("ambience/Where.zig");
+const hour = @import("ambience/hour.zig");
 const water_every = 2;
 const buzz_ticks = 24;
 const spark_every = 3;
-pub const chorus_ticks = 30 * engine_shader_layout.ticks_per_second;
+pub const chorus_ticks = 30 * layout.ticks_per_second;
 const chorus_percent = 45;
 pub const call_gap_ticks = 160;
 pub const chorus_calls_most = 5;
@@ -38,7 +38,7 @@ const bubbles_heard = 56.0;
 const bubbles_per_minute = 9;
 const bubbles_far = 160.0;
 const twig_heard = 8;
-const twig_slot = 40 * engine_shader_layout.ticks_per_second;
+const twig_slot = 40 * layout.ticks_per_second;
 const twig_percent = 55;
 pub const twig_hush = 45;
 const twig_far = 70;
@@ -63,7 +63,7 @@ const fox_wait = [2]u32{ 90, 190 };
 const fox_far = [2]u32{ 200, 240 };
 
 pub fn fox_answer(howl_tick: u32) ?u32 {
-    const roll = EngineRng.hash(howl_tick, @backingInt(Salt.fox));
+    const roll = Rng.hash(howl_tick, @backingInt(Salt.fox));
     if (roll % fox_odds != 0) return null;
     return fox_wait[0] + (roll >> 8) % (fox_wait[1] - fox_wait[0] + 1);
 }
@@ -108,19 +108,19 @@ pub fn relic_away(sound: RelicSound, tiles: u8) u8 {
 }
 
 pub fn call_name(id: u16) []const u8 {
-    return ambience_call_id.name(id);
+    return call_id.name(id);
 }
 
 pub fn cable_spark(tick: u32) bool {
-    return EngineRng.chance(tick, @backingInt(Salt.spark), spark_every);
+    return Rng.chance(tick, @backingInt(Salt.spark), spark_every);
 }
 
-pub fn cicada(tick: u32, hour: f32) ?*const engine_audio_maker_call.Call {
-    const dawn = hour >= ambience_hour.dawn_from and hour < ambience_hour.dawn_to;
-    const dusk = hour >= ambience_hour.dusk_from and hour < ambience_hour.dusk_to;
-    const warm = hour >= ambience_hour.warm_from and hour < ambience_hour.dusk_from;
+pub fn cicada(tick: u32, day_hour: f32) ?*const maker_call.Call {
+    const dawn = day_hour >= hour.dawn_from and day_hour < hour.dawn_to;
+    const dusk = day_hour >= hour.dusk_from and day_hour < hour.dusk_to;
+    const warm = day_hour >= hour.warm_from and day_hour < hour.dusk_from;
     if (!dawn and !dusk and !warm) return null;
-    const bits = EngineRng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_chorus));
+    const bits = Rng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_chorus));
     if (bits % 100 >= chorus_percent) return null;
     const count = 2 + (bits >> 8) % (chorus_calls_most - 1);
     const start = (bits >> 12) % (chorus_ticks - chorus_calls_most * call_gap_ticks);
@@ -131,59 +131,59 @@ pub fn cicada(tick: u32, hour: f32) ?*const engine_audio_maker_call.Call {
     return if (bits >> 20 & 1 == 0) &ambience_call.cicada else &ambience_call.cicada_abura;
 }
 
-pub fn sounds(where: AmbienceWhere) AmbienceHeard {
+pub fn sounds(where: Where) Heard {
     const tick = where.tick;
-    var out: AmbienceHeard = .{ .tick = tick };
-    const night = where.hour >= ambience_hour.dark_from or
-        where.hour < ambience_hour.night_calls_to;
-    const evening_on = where.hour >= ambience_hour.frogs_from or
-        where.hour < ambience_hour.frogs_to;
+    var out: Heard = .{ .tick = tick };
+    const night = where.hour >= hour.dark_from or
+        where.hour < hour.night_calls_to;
+    const evening_on = where.hour >= hour.frogs_from or
+        where.hour < hour.frogs_to;
     const rain = where.weather.rain();
     const windy = where.weather.of(.windy);
-    const around = AmbienceHeard.scatter(EngineRng.mix(tick, @backingInt(Salt.drip_pan)));
+    const around = Heard.scatter(Rng.mix(tick, @backingInt(Salt.drip_pan)));
     const hushed = rain >= ambience_bed.quiet_in_rain;
 
     if (!hushed and !where.scared) {
-        const chorus = ambience_caller.chorus(where.hour);
-        ambience_caller.callers(&out, where, &ambience_caller.day_callers, chorus, day_salt);
+        const chorus = caller.chorus(where.hour);
+        caller.callers(&out, where, &caller.day_callers, chorus, day_salt);
     }
-    const night_birds = night or where.hour >= ambience_hour.night_callers_from;
+    const night_birds = night or where.hour >= hour.night_callers_from;
     if (!hushed and night_birds) {
-        ambience_caller.callers(&out, where, &ambience_caller.night_callers, 1, night_salt);
+        caller.callers(&out, where, &caller.night_callers, 1, night_salt);
     }
 
     if (!hushed) if (cicada(tick, where.hour)) |cicada_call| {
-        const bits = EngineRng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_pan));
+        const bits = Rng.mix(tick / chorus_ticks, @backingInt(Salt.cicada_pan));
         const away: u8 = @intCast(cicada_far[0] + (bits >> 8) % (cicada_far[1] - cicada_far[0]));
-        const call_seed = EngineRng.hash(tick, @backingInt(Salt.cicada_call));
-        out.call_from(cicada_call, call_seed, AmbienceHeard.scatter(bits), away, 0);
+        const call_seed = Rng.hash(tick, @backingInt(Salt.cicada_call));
+        out.call_from(cicada_call, call_seed, Heard.scatter(bits), away, 0);
     };
 
-    if (AmbienceHeard.within(where.water, water_heard)) |offset| {
-        if (EngineRng.chance(tick, @backingInt(Salt.water), water_every)) {
+    if (Heard.within(where.water, water_heard)) |offset| {
+        if (Rng.chance(tick, @backingInt(Salt.water), water_every)) {
             out.add_at(.water, offset, water_heard);
         }
 
         const frogs = evening_on or hushed;
         const croak = if (hushed)
-            EngineRng.chance(tick, @backingInt(Salt.frog), 1)
+            Rng.chance(tick, @backingInt(Salt.frog), 1)
         else
-            EngineRng.chance(tick, @backingInt(Salt.frog), frog_every);
+            Rng.chance(tick, @backingInt(Salt.frog), frog_every);
         if (frogs and croak) {
-            const distance = engine_vecmath.len(offset);
+            const distance = vecmath.len(offset);
             const away: u8 = @intFromFloat(distance / water_heard * frog_far);
             const kind =
                 if (tick / 11 % 3 == 0) &ambience_call.frog_trill else &ambience_call.frog;
-            const seed = EngineRng.hash(tick, @backingInt(Salt.frog_call));
+            const seed = Rng.hash(tick, @backingInt(Salt.frog_call));
             out.call_from(kind, seed, audio_sfx.pan_of(offset[0]), away, 0);
         }
     }
 
-    if (AmbienceHeard.within(where.water, bubbles_heard)) |offset| {
-        if (EngineRng.poisson(tick, @backingInt(Salt.bubbles), bubbles_per_minute)) {
-            const distance = engine_vecmath.len(offset);
+    if (Heard.within(where.water, bubbles_heard)) |offset| {
+        if (Rng.poisson(tick, @backingInt(Salt.bubbles), bubbles_per_minute)) {
+            const distance = vecmath.len(offset);
             const away = distance / bubbles_heard * bubbles_far;
-            const seed = EngineRng.hash(tick, @backingInt(Salt.bubbles_call));
+            const seed = Rng.hash(tick, @backingInt(Salt.bubbles_call));
             out.call_from(
                 &ambience_call.bubbles,
                 seed,
@@ -194,95 +194,95 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         }
     }
 
-    if (AmbienceHeard.within(where.buzz, buzz_heard)) |offset| {
+    if (Heard.within(where.buzz, buzz_heard)) |offset| {
         if (tick % buzz_ticks == 0) {
-            const gain = EngineAudioMixer.falloff(engine_vecmath.len(offset), buzz_heard);
+            const gain = Mixer.falloff(vecmath.len(offset), buzz_heard);
             out.shots.put(.buzz, gain, audio_sfx.pan_of(offset[0]), 0);
         }
 
         if (cable_spark(tick)) out.add_at(.spark, offset, buzz_heard);
     }
 
-    const forest_tiles = where.near[@backingInt(ground.Place.forest)];
+    const forest_tiles = where.near[@backingInt(world_ground.Place.forest)];
 
-    const pecking_hours = where.hour >= ambience_hour.woodpecker_from and
-        where.hour < ambience_hour.woodpecker_to;
+    const pecking_hours = where.hour >= hour.woodpecker_from and
+        where.hour < hour.woodpecker_to;
     if (pecking_hours and !hushed and forest_tiles < woodpecker_heard and
-        EngineRng.chance(tick, @backingInt(Salt.woodpecker), woodpecker_every))
+        Rng.chance(tick, @backingInt(Salt.woodpecker), woodpecker_every))
     {
         const away: u8 = @intCast(woodpecker_near + forest_tiles * woodpecker_step);
-        const seed = EngineRng.hash(tick, @backingInt(Salt.woodpecker) + 100);
+        const seed = Rng.hash(tick, @backingInt(Salt.woodpecker) + 100);
         out.call_from(&ambience_call.woodpecker, seed, where.forest_pan, away, 0);
     }
 
     const depth: u32 = @min(forest_tiles, twig_heard);
     const snap = if (night and depth < twig_heard)
-        EngineRng.since_slotted(tick, @backingInt(Salt.twig), twig_slot, twig_percent)
+        Rng.since_slotted(tick, @backingInt(Salt.twig), twig_slot, twig_percent)
     else
         null;
 
     if (snap == 0) {
         const away: u8 = @intCast(twig_far + depth * 12);
-        const pan_seed = EngineRng.hash(tick, @backingInt(Salt.twig_pan));
-        const side = ambience_caller.side_of(.forest, where, pan_seed);
+        const pan_seed = Rng.hash(tick, @backingInt(Salt.twig_pan));
+        const side = caller.side_of(.forest, where, pan_seed);
         out.call_from(
             &ambience_call.twig,
-            EngineRng.hash(tick, @backingInt(Salt.twig_call)),
+            Rng.hash(tick, @backingInt(Salt.twig_call)),
             side,
             away,
             0,
         );
     }
 
-    const howling = where.howled < AmbienceWhere.long_ago;
+    const howling = where.howled < Where.long_ago;
     const crickets_hush = howling or if (snap) |s| s < twig_hush else false;
     if (!hushed) ambience_bed.set_crickets(&out, where, crickets_hush);
 
     const answer = if (night and !hushed and howling) fox_answer(tick -% where.howled) else null;
     if (answer) |wait| if (wait == where.howled) {
-        const bits = EngineRng.hash(tick, @backingInt(Salt.fox) + 1);
+        const bits = Rng.hash(tick, @backingInt(Salt.fox) + 1);
         const away: u8 = @intCast(fox_far[0] + bits % (fox_far[1] - fox_far[0] + 1));
-        const seed = EngineRng.hash(tick, @backingInt(Salt.fox) + 2);
-        out.call_from(&ambience_call.fox, seed, AmbienceHeard.scatter(bits >> 8), away, 0);
+        const seed = Rng.hash(tick, @backingInt(Salt.fox) + 2);
+        out.call_from(&ambience_call.fox, seed, Heard.scatter(bits >> 8), away, 0);
     };
 
     const blow =
-        @abs(engine_shader_wind.blow(tick, where.at[0], where.at[1], where.weather.gusts()));
+        @abs(wind.blow(tick, where.at[0], where.at[1], where.weather.gusts()));
     const gusting = (@min(1, blow) - ambience_bed.calm_blow) / (1 - ambience_bed.calm_blow);
 
     if (forest_tiles < creak_heard and blow > ambience_bed.calm_blow and
-        EngineRng.poisson(tick, @backingInt(Salt.trunk), creaks_per_minute * gusting))
+        Rng.poisson(tick, @backingInt(Salt.trunk), creaks_per_minute * gusting))
     {
         const away: u8 = @intCast(creak_far + @as(u32, forest_tiles) * 16);
-        const pan_seed = EngineRng.hash(tick, @backingInt(Salt.trunk_pan));
-        const side = ambience_caller.side_of(.forest, where, pan_seed);
+        const pan_seed = Rng.hash(tick, @backingInt(Salt.trunk_pan));
+        const side = caller.side_of(.forest, where, pan_seed);
         out.call_from(
             &ambience_call.trunk,
-            EngineRng.hash(tick, @backingInt(Salt.trunk_call)),
+            Rng.hash(tick, @backingInt(Salt.trunk_call)),
             side,
             away,
             0,
         );
     }
 
-    const relic_tiles = where.near[@backingInt(ground.Place.relic)];
+    const relic_tiles = where.near[@backingInt(world_ground.Place.relic)];
     if (relic_tiles < relic_heard) {
-        if (EngineRng.chance(tick, @backingInt(Salt.ping), ping_every)) {
-            const pan = AmbienceHeard.scatter(EngineRng.mix(tick, @backingInt(Salt.ping_pan)));
-            const seed = EngineRng.hash(tick, @backingInt(Salt.ping_call));
+        if (Rng.chance(tick, @backingInt(Salt.ping), ping_every)) {
+            const pan = Heard.scatter(Rng.mix(tick, @backingInt(Salt.ping_pan)));
+            const seed = Rng.hash(tick, @backingInt(Salt.ping_call));
             out.call_from(&ambience_call.relic_ping, seed, pan, relic_away(.ping, relic_tiles), 0);
         }
 
         const creak = if (windy > 0.3)
-            EngineRng.chance(tick, @backingInt(Salt.relic_creak), creak_every / 2)
+            Rng.chance(tick, @backingInt(Salt.relic_creak), creak_every / 2)
         else
-            EngineRng.chance(tick, @backingInt(Salt.relic_creak), creak_every);
+            Rng.chance(tick, @backingInt(Salt.relic_creak), creak_every);
         if (creak) {
-            const pan = AmbienceHeard.scatter(EngineRng.mix(
+            const pan = Heard.scatter(Rng.mix(
                 tick,
                 @backingInt(Salt.relic_creak_pan),
             ));
-            const seed = EngineRng.hash(tick, @backingInt(Salt.relic_creak_call));
+            const seed = Rng.hash(tick, @backingInt(Salt.relic_creak_call));
             out.call_from(
                 &ambience_call.relic_creak,
                 seed,
@@ -293,17 +293,17 @@ pub fn sounds(where: AmbienceWhere) AmbienceHeard {
         }
     }
 
-    if (rain > ambience_bed.quiet_in_rain and EngineRng.chance(
+    if (rain > ambience_bed.quiet_in_rain and Rng.chance(
         tick,
         @backingInt(Salt.drip),
         drip_every,
     ))
-        out.add(.drip, EngineAudioMixer.gain_of(rain), around);
+        out.add(.drip, Mixer.gain_of(rain), around);
 
     if (weather.thunder(where.weather, tick)) |near| {
         const s: recipe.Id = if (near > near_strike) .thunder_near else .thunder;
-        const pan = AmbienceHeard.scatter(EngineRng.mix(tick, @backingInt(Salt.thunder_pan)));
-        out.add(s, EngineAudioMixer.gain_of(0.5 + near * 0.5), pan);
+        const pan = Heard.scatter(Rng.mix(tick, @backingInt(Salt.thunder_pan)));
+        out.add(s, Mixer.gain_of(0.5 + near * 0.5), pan);
     }
 
     ambience_bed.set_beds(&out, where, blow);

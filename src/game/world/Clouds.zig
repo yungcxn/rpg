@@ -1,16 +1,16 @@
 //! clouds the one wind carries west: smoke, dust, mist, chaff and scents, 4 bits a kind a tile
 
 const std = @import("std");
-const grid = @import("grid.zig");
+const world_grid = @import("grid.zig");
 const engine_particle = @import("engine:particle.zig");
-const engine_ease = @import("engine:ease.zig");
-const engine_shader_hash = @import("engine:shader/hash.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_shader_wind = @import("engine:shader/wind.zig");
+const ease = @import("engine:ease.zig");
+const shader_hash = @import("engine:shader/hash.zig");
+const layout = @import("engine:shader/layout.zig");
+const wind = @import("engine:shader/wind.zig");
 
 const Clouds = @This();
 
-pub const cells_n = grid.w * grid.h;
+pub const cells_n = world_grid.w * world_grid.h;
 
 // smoke, dust and mist hide (Smoked); chaff scatters a lock (Chaffed); scent is the player's,
 // the mobs downwind smell it (Tracked); musk is the mobs', only the wolf smells it
@@ -80,8 +80,8 @@ pub fn nibble(kind: Kind) u32 {
 pub fn holding(self: *const Clouds, shown: u32, window: [2][2]i32) ?[2][2]i32 {
     const first_x = @max(window[0][0], 0);
     const first_y = @max(window[0][1], 0);
-    const last_x = @min(window[1][0], grid.w - 1);
-    const last_y = @min(window[1][1], grid.h - 1);
+    const last_x = @min(window[1][0], world_grid.w - 1);
+    const last_y = @min(window[1][1], world_grid.h - 1);
     if (first_x > last_x or first_y > last_y) return null;
     var held: ?[2][2]i32 = null;
     var ty = first_y;
@@ -111,14 +111,14 @@ fn add_lanes(a: @Vector(slots, u16), b: @Vector(slots, u16)) @Vector(slots, u16)
 }
 
 pub fn index_of(tx: usize, ty: usize) usize {
-    return ty * grid.w + tx;
+    return ty * world_grid.w + tx;
 }
 
 pub fn tile_at(at: [2]f32) ?usize {
     if (!(at[0] >= 0 and at[1] >= 0)) return null;
-    const tx: usize = @intFromFloat(at[0] / engine_shader_layout.tile_px);
-    const ty: usize = @intFromFloat(at[1] / engine_shader_layout.tile_px);
-    if (tx >= grid.w or ty >= grid.h) return null;
+    const tx: usize = @intFromFloat(at[0] / layout.tile_px);
+    const ty: usize = @intFromFloat(at[1] / layout.tile_px);
+    if (tx >= world_grid.w or ty >= world_grid.h) return null;
     return index_of(tx, ty);
 }
 
@@ -130,7 +130,7 @@ pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {
 // a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the map)
 pub fn add(
     self: *Clouds,
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
     kind: Kind,
     spot: [2]f32,
     amount: u4,
@@ -150,8 +150,8 @@ pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
 
 /// the four tiles round a world px, read once for every kind's sample there
 pub fn patch(self: *const Clouds, spot: [2]f32) Patch {
-    const u = spot[0] / engine_shader_layout.tile_px - 0.5;
-    const v = spot[1] / engine_shader_layout.tile_px - 0.5;
+    const u = spot[0] / layout.tile_px - 0.5;
+    const v = spot[1] / layout.tile_px - 0.5;
     const tx = first_tile(spot[0]);
     const ty = first_tile(spot[1]);
     return .{
@@ -168,7 +168,7 @@ pub fn patch(self: *const Clouds, spot: [2]f32) Patch {
 
 /// the top or left tile of the patch round a world px, on either axis
 pub fn first_tile(at: f32) i32 {
-    return @intFromFloat(@floor(at / engine_shader_layout.tile_px - 0.5));
+    return @intFromFloat(@floor(at / layout.tile_px - 0.5));
 }
 
 const Patch = struct {
@@ -182,9 +182,9 @@ const Patch = struct {
     }
 
     pub fn sample(self: Patch, kind: Kind) f32 {
-        const top = engine_ease.lerp(self.corner(0, kind), self.corner(1, kind), self.fx);
-        const bottom = engine_ease.lerp(self.corner(2, kind), self.corner(3, kind), self.fx);
-        return engine_ease.lerp(top, bottom, self.fy);
+        const top = ease.lerp(self.corner(0, kind), self.corner(1, kind), self.fx);
+        const bottom = ease.lerp(self.corner(2, kind), self.corner(3, kind), self.fx);
+        return ease.lerp(top, bottom, self.fy);
     }
 
     fn corner(self: Patch, at: usize, kind: Kind) f32 {
@@ -193,7 +193,7 @@ const Patch = struct {
 };
 
 fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
-    const off_map = tx < 0 or ty < 0 or tx >= grid.w or ty >= grid.h;
+    const off_map = tx < 0 or ty < 0 or tx >= world_grid.w or ty >= world_grid.h;
     if (off_map) return 0;
     return self.cells[index_of(@intCast(tx), @intCast(ty))];
 }
@@ -260,7 +260,7 @@ pub fn half(x: @Vector(slots, u16), bits: u32) @Vector(slots, u16) {
 // the wind's carry at a tile as a share of the tile a step, in 256ths: none under `hold_px`
 fn carry_of(blown: f32) u16 {
     const speed = @max(0, -blown - hold_px);
-    const part = speed * engine_shader_wind.wind_ticks / engine_shader_layout.tile_px * 256;
+    const part = speed * wind.wind_ticks / layout.tile_px * 256;
     return @intFromFloat(@min(part, share_most));
 }
 
@@ -270,7 +270,7 @@ pub const Now = struct {
     strength: f32,
     // the listener, where the dither's slide is read
     at: [2]f32,
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
     // tiles a body stands on: the wind parts around them, so the tile behind is in their lee
     bodies: *const Bodies,
 };
@@ -278,28 +278,28 @@ pub const Now = struct {
 pub fn step(self: *Clouds, now: Now) void {
     const blown_here = engine_particle.wind_speed_at(now.tick, now.at, now.strength);
     self.slide = @mod(self.slide - @min(0, blown_here + hold_px), slide_period);
-    if (now.tick % engine_shader_wind.wind_ticks != 0 or !self.live) return;
+    if (now.tick % wind.wind_ticks != 0 or !self.live) return;
     var next: Cells = @splat(0);
     self.live = false;
-    const beat = now.tick / engine_shader_wind.wind_ticks;
-    var wind: engine_shader_wind.Memo = .init(now.tick);
+    const beat = now.tick / wind.wind_ticks;
+    var wind_memo: wind.Memo = .init(now.tick);
     for (&self.cells, 0..) |*held, tile| {
         const cell = held.*;
         if (cell == 0) continue;
         self.live = true;
-        const tx = tile % grid.w;
-        const ty = tile / grid.w;
+        const tx = tile % world_grid.w;
+        const ty = tile / world_grid.w;
         const mid = [2]f32{
             @as(
                 f32,
                 @floatFromInt(tx),
-            ) * engine_shader_layout.tile_px + engine_shader_layout.tile_px / 2,
+            ) * layout.tile_px + layout.tile_px / 2,
             @as(
                 f32,
                 @floatFromInt(ty),
-            ) * engine_shader_layout.tile_px + engine_shader_layout.tile_px / 2,
+            ) * layout.tile_px + layout.tile_px / 2,
         };
-        const carry = carry_of(engine_particle.wind_speed_in(&wind, mid, now.strength));
+        const carry = carry_of(engine_particle.wind_speed_in(&wind_memo, mid, now.strength));
         const parts = split(unpack(cell), carry, hash(beat, @intCast(tile)));
         spill(&next, now, tile, parts);
     }
@@ -309,8 +309,8 @@ pub fn step(self: *Clouds, now: Now) void {
 // a split into the next grid: cover and the map's north, south and east edges send a share
 // back, the west edge lets it go, a body sends the westward share round itself
 fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
-    const tx = tile % grid.w;
-    const ty = tile / grid.w;
+    const tx = tile % world_grid.w;
+    const ty = tile / world_grid.w;
     var stay = parts.stay;
     var north = parts.north;
     var south = parts.south;
@@ -323,12 +323,12 @@ fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
     } else if (tx > 0) {
         if (now.cover[tile - 1]) stay += parts.west else put(next, tile - 1, parts.west);
     }
-    const east_blocked = tx == grid.w - 1 or now.cover[tile + 1];
+    const east_blocked = tx == world_grid.w - 1 or now.cover[tile + 1];
     if (east_blocked) stay += parts.east else put(next, tile + 1, parts.east);
-    const north_blocked = ty == 0 or now.cover[tile - grid.w];
-    if (north_blocked) stay += north else put(next, tile - grid.w, north);
-    const south_blocked = ty == grid.h - 1 or now.cover[tile + grid.w];
-    if (south_blocked) stay += south else put(next, tile + grid.w, south);
+    const north_blocked = ty == 0 or now.cover[tile - world_grid.w];
+    if (north_blocked) stay += north else put(next, tile - world_grid.w, north);
+    const south_blocked = ty == world_grid.h - 1 or now.cover[tile + world_grid.w];
+    if (south_blocked) stay += south else put(next, tile + world_grid.w, south);
     put(next, tile, stay);
 }
 
@@ -338,7 +338,7 @@ fn put(next: *Cells, tile: usize, more: @Vector(slots, u16)) void {
 
 // lowbias32 (Wellons) of the step and the tile: the rounding draws
 fn hash(beat: u32, tile: u32) u32 {
-    return engine_shader_hash.lowbias32((beat *% engine_shader_hash.golden) ^
+    return shader_hash.lowbias32((beat *% shader_hash.golden) ^
         (tile *% 0x85EBCA77));
 }
 

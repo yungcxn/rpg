@@ -1,10 +1,10 @@
 //! the kite's reel: hits turn the drum a notch, the notch sets the kite's height and sweep arc
 
 const std = @import("std");
-const mob = @import("../mob.zig");
+const entity_mob = @import("../mob.zig");
 const Mobs = @import("../Mobs.zig");
-const kind = @import("kind.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const mob_kind = @import("kind.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Reel = @This();
 
@@ -123,9 +123,9 @@ pub fn swept(
     at: @Vector(2, i32),
 ) bool {
     const offset = at - from;
-    const reach = (self.arc() + wire_slack) * engine_fixed.one;
-    if (!engine_fixed.within(offset, .{ 0, 0 }, reach)) return false;
-    return engine_fixed.cross(start, offset) >= 0 and engine_fixed.cross(offset, end) >= 0;
+    const reach = (self.arc() + wire_slack) * fixed.one;
+    if (!fixed.within(offset, .{ 0, 0 }, reach)) return false;
+    return fixed.cross(start, offset) >= 0 and fixed.cross(offset, end) >= 0;
 }
 
 /// the mob's wire phase and how far through it: the attack's timers drive the sweep
@@ -153,17 +153,17 @@ pub fn sweeps(mobs: *const Mobs, i: usize, at: @Vector(2, i32)) bool {
     const start = sweep_turns[@intCast(std.math.clamp(done - 1, 0, sweep_ticks))];
     const end = sweep_turns[@intCast(std.math.clamp(done + 1, 0, sweep_ticks))];
     const face = mobs.face[i];
-    const start_way = engine_fixed.rotate(face, start);
-    return mobs.reels[i].swept(mobs.middle(i), start_way, engine_fixed.rotate(face, end), at);
+    const start_way = fixed.rotate(face, start);
+    return mobs.reels[i].swept(mobs.middle(i), start_way, fixed.rotate(face, end), at);
 }
 
 // the reel mobs' sweep: its ticks, and the wire's turn off the facing after k of them
-const sweep_ticks = kind.table.get(.kite).attacks[0].active;
+const sweep_ticks = mob_kind.table.get(.kite).attacks[0].active;
 const sweep_turns = blk: {
     var out: [sweep_ticks + 1]@Vector(2, i32) = undefined;
     for (&out, 0..) |*turn, k| {
         const share = @as(f32, @floatFromInt(k)) / sweep_ticks;
-        turn.* = engine_fixed.turn_of(-spread + 2 * spread * share);
+        turn.* = fixed.turn_of(-spread + 2 * spread * share);
     }
     break :blk out;
 };
@@ -171,8 +171,8 @@ const sweep_turns = blk: {
 comptime {
     // a tick's wedge (a tick either side) stays under half a turn, and every reel mob sweeps alike
     std.debug.assert(2 * 2 * spread / @as(f32, sweep_ticks) < std.math.pi);
-    for (std.enums.values(mob.Kind)) |tag| {
-        const row = kind.table.get(tag);
+    for (std.enums.values(entity_mob.Kind)) |tag| {
+        const row = mob_kind.table.get(tag);
         const alike = row.attacks.len == 1 and row.attacks[0].active == sweep_ticks;
         if (row.winding and !alike) @compileError("a reel mob sweeping unlike the kite");
     }
@@ -180,7 +180,7 @@ comptime {
 
 /// the mobs' hook: a hit from behind (the crank's side) winds in, from the front pays out;
 /// a crack or a haul opens the reel for its hold
-pub fn wind(mobs: *Mobs, i: usize, behind: bool) ?mob.Hit {
+pub fn wind(mobs: *Mobs, i: usize, behind: bool) ?entity_mob.Hit {
     const outcome = mobs.reels[i].hit(if (behind) .crank else .far);
     if (outcome == .stuck) return null;
     if (outcome != .cracked and outcome != .hauled) return .wound;
@@ -331,14 +331,14 @@ test "two turns of direction crack and stall the drum, one way peens it after th
 
 test "a reel mob winds from behind, pays out from the front, opens on a crack" {
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
-    mobs.face[0] = .{ engine_fixed.one, 0 };
+    mobs.face[0] = .{ fixed.one, 0 };
     const mid = mobs.middle(0);
-    const behind = mid - @Vector(2, i32){ engine_fixed.sub(10), 0 };
-    const front = mid + @Vector(2, i32){ engine_fixed.sub(10), 0 };
-    try std.testing.expectEqual(mob.Hit.wound, mobs.hit(0, behind, 0, 0));
+    const behind = mid - @Vector(2, i32){ fixed.sub(10), 0 };
+    const front = mid + @Vector(2, i32){ fixed.sub(10), 0 };
+    try std.testing.expectEqual(entity_mob.Hit.wound, mobs.hit(0, behind, 0, 0));
     try std.testing.expectEqual(start_notch - 1, mobs.reels[0].notch);
-    try std.testing.expectEqual(mob.Hit.wound, mobs.hit(0, front, 0, 0));
-    try std.testing.expectEqual(mob.Hit.cracked, mobs.hit(0, behind, 0, 0));
+    try std.testing.expectEqual(entity_mob.Hit.wound, mobs.hit(0, front, 0, 0));
+    try std.testing.expectEqual(entity_mob.Hit.cracked, mobs.hit(0, behind, 0, 0));
     try std.testing.expect(mobs.open(0));
     try std.testing.expectEqual(@as(u16, stall_ticks), mobs.timer[0]);
 }
@@ -354,15 +354,15 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
         const before = std.enums.values(Phase)[k];
         try std.testing.expectApproxEqAbs(wire_angle(0, before, 1), wire_angle(0, p, 0), 0.0001);
     }
-    const face = @Vector(2, i32){ engine_fixed.one, 0 };
-    const start = engine_fixed.rotate(face, sweep_turns[0]);
-    const end = engine_fixed.rotate(face, sweep_turns[sweep_ticks]);
-    const from = engine_fixed.from_px(.{ 100, 100 });
-    const tip = from + engine_fixed.from_px(.{ reel.arc(), 0 });
-    const inside = from + engine_fixed.from_px(.{ 10, -5 });
-    const past_slack = from + engine_fixed.from_px(.{ reel.arc() + wire_slack + 1, 0 });
-    const behind = from + engine_fixed.from_px(.{ -10, 0 });
-    const late = from + engine_fixed.from_px(.{ 10, 5 });
+    const face = @Vector(2, i32){ fixed.one, 0 };
+    const start = fixed.rotate(face, sweep_turns[0]);
+    const end = fixed.rotate(face, sweep_turns[sweep_ticks]);
+    const from = fixed.from_px(.{ 100, 100 });
+    const tip = from + fixed.from_px(.{ reel.arc(), 0 });
+    const inside = from + fixed.from_px(.{ 10, -5 });
+    const past_slack = from + fixed.from_px(.{ reel.arc() + wire_slack + 1, 0 });
+    const behind = from + fixed.from_px(.{ -10, 0 });
+    const late = from + fixed.from_px(.{ 10, 5 });
     try std.testing.expect(reel.swept(from, start, end, tip));
     try std.testing.expect(reel.swept(from, start, end, inside));
     try std.testing.expect(!reel.swept(from, start, end, past_slack));
@@ -375,10 +375,10 @@ test "the wire trails behind at rest, sweeps the facing's wedge only, and only o
 
 test "a kite's sweep meets the player standing in front, not one behind the reel" {
     var mobs = Mobs.init(&.{.{ 64, 64 }}, &.{.kite});
-    mobs.face[0] = .{ engine_fixed.one, 0 };
+    mobs.face[0] = .{ fixed.one, 0 };
     mobs.state[0] = .lunge;
-    const front = mobs.middle(0) + engine_fixed.from_px(.{ 20, 0 });
-    const behind = mobs.middle(0) - engine_fixed.from_px(.{ 20, 0 });
+    const front = mobs.middle(0) + fixed.from_px(.{ 20, 0 });
+    const behind = mobs.middle(0) - fixed.from_px(.{ 20, 0 });
     var met = false;
     var ticks: u16 = mobs.strike(0).active;
     while (ticks > 0) : (ticks -= 1) {

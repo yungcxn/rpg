@@ -1,22 +1,22 @@
 //! the grip's tick: a mob's tongs take the player, hoist, shake and throw (state: player/Grip.zig)
 
 const std = @import("std");
-const entity_mob_decoy = @import("../../entity/mob/decoy.zig");
+const decoy = @import("../../entity/mob/decoy.zig");
 const Scene = @import("../Scene.zig");
 const hurt = @import("hurt.zig");
-const fx_particle = @import("../fx/particle.zig");
-const PlayerGrip = @import("../../player/Grip.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const system_fx_particle = @import("../fx/particle.zig");
+const Grip = @import("../../player/Grip.zig");
+const fixed = @import("engine:fixed.zig");
 
 pub fn grab(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
-    const grip: PlayerGrip = .{
+    const grip: Grip = .{
         .by = @intCast(i),
         .from = scene.player.pos,
-        .throw = engine_fixed.scale(mobs.face[i], engine_fixed.sub(PlayerGrip.throw_px)),
+        .throw = fixed.scale(mobs.face[i], fixed.sub(Grip.throw_px)),
     };
     mobs.state[i] = .recover;
-    mobs.timer[i] = PlayerGrip.total + mobs.strike(i).recover;
+    mobs.timer[i] = Grip.total + mobs.strike(i).recover;
     mobs.aim[i] = .{ 0, 0 };
     scene.player.set_mode(.idle);
     scene.player.knock = .{ 0, 0 };
@@ -33,19 +33,19 @@ pub fn step(scene: Scene) void {
     const mobs = scene.mobs;
     const holding = mobs.alive(grip.by) and mobs.state[grip.by] == .recover;
     if (grip.beat() != .fly and !holding) {
-        grip.tick = PlayerGrip.hoist_ticks + PlayerGrip.shake_ticks;
+        grip.tick = Grip.hoist_ticks + Grip.shake_ticks;
         grip.throw = .{ 0, 0 };
         grip.from = scene.player.pos;
     }
     grip.tick += 1;
     const lure = mobs.row(grip.by).decoy.?;
-    const tongs = entity_mob_decoy.mouth(mobs, grip.by, lure);
+    const tongs = decoy.mouth(mobs, grip.by, lure);
     const at_tongs = tongs + scene.player.pos - scene.player.feet_middle();
     switch (grip.beat()) {
         .lift => go_to(scene, grip.part(grip.from, at_tongs)),
         .shake => {
-            if (grip.tick == PlayerGrip.hoist_ticks) {
-                hurt.take(scene, PlayerGrip.harm, mobs.middle(grip.by));
+            if (grip.tick == Grip.hoist_ticks) {
+                hurt.take(scene, Grip.harm, mobs.middle(grip.by));
                 if (scene.player.grip == null) {
                     scene.grip.* = null;
                     return;
@@ -53,25 +53,25 @@ pub fn step(scene: Scene) void {
                 scene.player.knock = .{ 0, 0 };
                 scene.player.set_mode(.idle);
             }
-            const jolt: i32 = if (grip.tick / 2 % 2 == 0) engine_fixed.one else -engine_fixed.one;
+            const jolt: i32 = if (grip.tick / 2 % 2 == 0) fixed.one else -fixed.one;
             go_to(scene, at_tongs + @Vector(2, i32){ jolt, 0 });
             grip.from = scene.player.pos;
         },
         .fly => {
-            const thrown = grip.tick == PlayerGrip.hoist_ticks + PlayerGrip.shake_ticks;
+            const thrown = grip.tick == Grip.hoist_ticks + Grip.shake_ticks;
             if (thrown) scene.sounds.insert(.throw);
             go_to(scene, grip.part(grip.from, grip.from + grip.throw));
         },
     }
     scene.player.grip = grip.height();
-    if (grip.tick < PlayerGrip.total) return;
+    if (grip.tick < Grip.total) return;
     scene.grip.* = null;
     scene.player.grip = null;
-    scene.vitals.hurt_cool = PlayerGrip.land_cool;
+    scene.vitals.hurt_cool = Grip.land_cool;
     scene.sounds.insert(.thud);
-    const feet = engine_fixed.to_float(scene.player.feet_middle());
+    const feet = fixed.to_float(scene.player.feet_middle());
     const thrown: @Vector(2, f32) = @floatFromInt(grip.throw);
-    fx_particle.kick_up_ground(
+    system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         feet,

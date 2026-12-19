@@ -1,10 +1,10 @@
 //! the hands scroll's sounds: the glove's darts, Backpfeifen, flick, stomps, count, claps, cut in
 
 const std = @import("std");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
-const Seg = engine_audio_synth.Segment;
+const Seg = audio_synth.Segment;
 
 // a white noise clock: the register steps every sample
 const white = 32000;
@@ -57,8 +57,8 @@ fn to_contact(
     var length: f32 = 0;
     for (segments) |each| length += each.dur;
     std.debug.assert(at > length);
-    return engine_audio_segment.at_gain(segments, gain) ++
-        [_]Seg{engine_audio_segment.rest(at - length)};
+    return segment.at_gain(segments, gain) ++
+        [_]Seg{segment.rest(at - length)};
 }
 
 // the bare skin of a blow: a dry crack the ear takes for the contact
@@ -122,7 +122,7 @@ fn rush(
     comptime vol_end: f32,
     comptime attack: f32,
 ) Seg {
-    return engine_audio_segment.with(air(dur, mouth, vol, vol_end), .{
+    return segment.with(air(dur, mouth, vol, vol_end), .{
         .formant_q = 1,
         .attack = attack,
     });
@@ -144,7 +144,7 @@ fn boom(comptime from: f32, comptime to: f32, comptime dur: f32, comptime vol: f
 }
 
 // the glove's cuff and fingers fluttering as it darts out
-const flutter = engine_audio_segment.tremolo(air(0.09, .{ 900, 2200 }, 0.04, 0.1), 26, 0.6);
+const flutter = segment.tremolo(air(0.09, .{ 900, 2200 }, 0.04, 0.1), 26, 0.6);
 
 // the glove darts out, cocks and swings into the cheek right at the contact
 const dart_swing = [_]Seg{
@@ -154,32 +154,32 @@ const dart_swing = [_]Seg{
 pub const glove_dart: []const Seg = &to_contact(slap_contact, 1.2, flutter ++ dart_swing);
 
 // the glove darts out, turns and loads the finger against the thumb, a leathery stretch
-const stretch = engine_audio_segment.with(air(0.06, .{ 700, 1500 }, 0.015, 0.07), .{
+const stretch = segment.with(air(0.06, .{ 700, 1500 }, 0.015, 0.07), .{
     .freq = 2600,
     .formant_q = 2.5,
 });
 const load_stretch = [_]Seg{
     stretch,
-    engine_audio_segment.with(stretch, .{ .dur = 0.01, .vol = 0.07, .vol_end = 0, .attack = 0 }),
+    segment.with(stretch, .{ .dur = 0.01, .vol = 0.07, .vol_end = 0, .attack = 0 }),
 };
 pub const glove_load: []const Seg = &to_contact(flick_contact, 1, flutter ++ load_stretch);
 
 // the Backpfeife: a crack, the flat palm's smack on the cheek, the sting in the air after
-pub const glove_slap: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_slap: []const Seg = &segment.at_gain([_]Seg{
     crack(0.42),
     smack(150, .{ 1400, 3300 }, 0.35, 0.06, 0.42),
     air(0.07, .{ 1000, 2500 }, 0.09, 0),
 }, 0.72);
 
 // the backhand: the knuckles' side, thinner, higher and quicker
-pub const glove_slap_back: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_slap_back: []const Seg = &segment.at_gain([_]Seg{
     crack(0.4),
     smack(185, .{ 1500, 3400 }, 0.25, 0.045, 0.4),
     air(0.06, .{ 1300, 3200 }, 0.08, 0),
 }, 0.8);
 
 // the flick: the nail snaps out, a hollow knock on the skull, the weight sent through
-pub const glove_flick: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_flick: []const Seg = &segment.at_gain([_]Seg{
     crack(0.45),
     .{
         .wave = .pulse,
@@ -199,7 +199,7 @@ pub const glove_flick: []const Seg = &engine_audio_segment.at_gain([_]Seg{
 }, 0.85);
 
 // the gold rays out of a contact: a sparkle shimmering out, then a ring left hanging
-pub const glove_glint: []const Seg = &(engine_audio_segment.tremolo(.{
+pub const glove_glint: []const Seg = &(segment.tremolo(.{
     .wave = .noise,
     .dur = 0.11,
     .freq = white,
@@ -209,7 +209,7 @@ pub const glove_glint: []const Seg = &(engine_audio_segment.tremolo(.{
     .formant_q = 2,
     .soft = 0.5,
     .attack = 0.002,
-}, 34, 0.7) ++ engine_audio_segment.ring(.{
+}, 34, 0.7) ++ segment.ring(.{
     .wave = .triangle,
     .dur = 0.3,
     .freq = 1975.5,
@@ -229,7 +229,7 @@ pub const glove_armed: []const Seg = &([_]Seg{
     air(0.022, .{ 1600, 3800 }, 0.22, 0.03),
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.04, .freq = 1046.5, .vol = 0.07, .attack = 0.002 },
     .{ .wave = .pulse, .duty = 0.25, .dur = 0.04, .freq = 1318.5, .vol = 0.075, .attack = 0.002 },
-} ++ engine_audio_segment.ring(.{
+} ++ segment.ring(.{
     .wave = .pulse,
     .duty = 0.25,
     .dur = 0.24,
@@ -240,13 +240,13 @@ pub const glove_armed: []const Seg = &([_]Seg{
 }, 0, 0));
 
 // the two big gloves pop in out of their puffs, either side, and lean in for the clap
-const puff = engine_audio_segment.with(air(0.04, .{ 420, 1000 }, 0.2, 0), .{
+const puff = segment.with(air(0.04, .{ 420, 1000 }, 0.2, 0), .{
     .attack = 0.002,
     .soft = 0.45,
 });
 const clap_lean = [_]Seg{
     puff,
-    engine_audio_segment.rest(0.02),
+    segment.rest(0.02),
     puff,
     rush(0.08, .{ 1200, 3000 }, 0.02, 0.14, 0.01),
     rush(0.01, .{ 1400, 3400 }, 0.14, 0, 0),
@@ -261,12 +261,12 @@ pub const glove_clap: []const Seg = &.{
 };
 
 // the count begins: the glove flutters up over the head
-const up_swell = engine_audio_segment.with(air(0.12, .{ 700, 1700 }, 0.03, 0.14), .{
+const up_swell = segment.with(air(0.12, .{ 700, 1700 }, 0.03, 0.14), .{
     .attack = 0.01,
 });
 pub const glove_up: []const Seg = &.{
     up_swell,
-    engine_audio_segment.with(air(0.05, .{ 900, 2200 }, 0.14, 0), .{ .attack = 0 }),
+    segment.with(air(0.05, .{ 900, 2200 }, 0.14, 0), .{ .attack = 0 }),
 };
 
 // a finger pops up over the head: a plock falling (a rising one squeaks), a count higher each
@@ -292,7 +292,7 @@ pub const glove_count_1: []const Seg = &pop(900, 0.26);
 pub const glove_count_2: []const Seg = &pop(900 * 1.335, 0.27);
 // the third finger: the full count, the pop twice and a sparkle as the hand is ready
 pub const glove_count_3: []const Seg = &(pop(900 * 1.782, 0.24) ++ pop(900 * 2, 0.16) ++
-    engine_audio_segment.tremolo(.{
+    segment.tremolo(.{
         .wave = .noise,
         .dur = 0.12,
         .freq = white,
@@ -304,7 +304,7 @@ pub const glove_count_3: []const Seg = &(pop(900 * 1.782, 0.24) ++ pop(900 * 2, 
     }, 30, 0.7));
 
 // the stomp sent: the hand rises and grows in a swelling whoom, then rushes down to the contact
-const lift_swell = engine_audio_segment.with(air(stomp_rise, .{ 380, 900 }, 0.02, 0.13), .{
+const lift_swell = segment.with(air(stomp_rise, .{ 380, 900 }, 0.02, 0.13), .{
     .attack = 0.01,
 });
 const lift_rush = glide(lift_swell, 8, .{ 900, 2100 }, 1.5) ++ [_]Seg{
@@ -315,17 +315,17 @@ pub const glove_lift: []const Seg = &to_contact(stomp_contact, 1.2, lift_rush);
 
 // the stomp by the count let go: the palm flat in the ground, deeper and heavier each count
 // (the rubble under the higher ones is its own voice: glove_rubble)
-pub const glove_stomp_0: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_stomp_0: []const Seg = &segment.at_gain([_]Seg{
     crack(0.38),
     smack(125, .{ 600, 1500 }, 0.55, 0.06, 0.4),
     boom(78, 50, 0.12, 0.24),
 }, 0.8);
-pub const glove_stomp_1: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_stomp_1: []const Seg = &segment.at_gain([_]Seg{
     crack(0.42),
     smack(115, .{ 560, 1400 }, 0.6, 0.07, 0.42),
     boom(70, 42, 0.18, 0.3),
 }, 0.85);
-pub const glove_stomp_2: []const Seg = &engine_audio_segment.at_gain([_]Seg{
+pub const glove_stomp_2: []const Seg = &segment.at_gain([_]Seg{
     crack(0.45),
     smack(108, .{ 520, 1300 }, 0.6, 0.08, 0.44),
     boom(64, 36, 0.26, 0.36),
@@ -359,7 +359,7 @@ fn rubble() [2 * rubble_taps]Seg {
             .soft = 0.5,
             .attack = 0.001,
         };
-        out[2 * k + 1] = engine_audio_segment.rest(gaps[k]);
+        out[2 * k + 1] = segment.rest(gaps[k]);
     }
     return out;
 }
@@ -396,12 +396,12 @@ pub const glove_cut_in: []const Seg =
     &(to_contact(cut_in_length - cut_in_close, 1, cut_in_slam) ++ cut_in_shut);
 
 // after the cut in: a cloud billows up over the mob, the hand forms in it, then drops on them
-const cloud = engine_audio_segment.with(air(0.2, .{ 320, 820 }, 0.03, 0.17), .{
+const cloud = segment.with(air(0.2, .{ 320, 820 }, 0.03, 0.17), .{
     .soft = 0.5,
     .attack = 0.01,
 });
-const form_drop = engine_audio_segment.tremolo(cloud, 14, 0.35) ++ [_]Seg{
-    engine_audio_segment.with(cloud, .{
+const form_drop = segment.tremolo(cloud, 14, 0.35) ++ [_]Seg{
+    segment.with(cloud, .{
         .dur = 0.06,
         .formants = .{ 380, 900 },
         .vol = 0.17,
@@ -418,7 +418,7 @@ const tut: Seg = .{ .wave = .triangle, .dur = 0.05, .freq = 523, .vol = 0.095, .
 pub const glove_no: []const Seg = &.{
     air(0.018, .{ 2000, 4600 }, 0.19, 0),
     tut,
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     air(0.018, .{ 1800, 4200 }, 0.16, 0),
-    engine_audio_segment.with(tut, .{ .dur = 0.07, .freq = 440, .vol = 0.088, .vol_end = 0 }),
+    segment.with(tut, .{ .dur = 0.07, .freq = 440, .vol = 0.088, .vol_end = 0 }),
 };

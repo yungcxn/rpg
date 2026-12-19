@@ -1,6 +1,12 @@
-//! the sheet's ground stamps: a leaf the build's derive tool reads (plateaus get their elevation)
+//! a ground stamp of the sheet and the stamps the derive tool reads (plateaus get elevation)
 
-pub const Stamp = struct { tx: u8, ty: u8, w: u8, h: u8 };
+const Stamp = @This();
+
+tx: u8,
+ty: u8,
+w: u8,
+h: u8,
+
 pub const pond: Stamp = .{ .tx = 9, .ty = 0, .w = 3, .h = 6 };
 pub const puddle: Stamp = .{ .tx = 0, .ty = 57, .w = 4, .h = 2 };
 pub const ring: Stamp = .{ .tx = 13, .ty = 0, .w = 3, .h = 3 };

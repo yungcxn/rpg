@@ -1,7 +1,7 @@
 //! the gamepad as the same actions the keyboard gives, sampled once a tick
 
 const std = @import("std");
-const control = @import("control.zig");
+const input_control = @import("control.zig");
 const engine_input = @import("engine:input.zig");
 
 pub const Control = enum {
@@ -32,7 +32,7 @@ const button_of = blk: {
 
 pub const Context = enum { world, bag, menu, skilltree, cards };
 
-const Binds = std.enums.EnumArray(control.Action, []const Control);
+const Binds = std.enums.EnumArray(input_control.Action, []const Control);
 
 const world: Binds = .initDefault(@as([]const Control, &.{}), .{
     .up = &.{.stick},
@@ -83,7 +83,7 @@ fn with_skilltree(window: Binds) Binds {
     return out;
 }
 
-fn back_of(context: Context) control.Action {
+fn back_of(context: Context) input_control.Action {
     return switch (context) {
         .world => unreachable,
         .bag => .bag,
@@ -91,9 +91,9 @@ fn back_of(context: Context) control.Action {
     };
 }
 
-fn in_window(back: control.Action) Binds {
+fn in_window(back: input_control.Action) Binds {
     var window = world;
-    for (std.enums.values(control.Action)) |action| {
+    for (std.enums.values(input_control.Action)) |action| {
         var kept: []const Control = &.{};
         for (window.get(action)) |pad_control| {
             const keeps = switch (pad_control) {
@@ -105,10 +105,10 @@ fn in_window(back: control.Action) Binds {
         window.set(action, kept);
     }
     const dirs = .{
-        .{ control.Action.up, Control.dpad_up },
-        .{ control.Action.down, Control.dpad_down },
-        .{ control.Action.left, Control.dpad_left },
-        .{ control.Action.right, Control.dpad_right },
+        .{ input_control.Action.up, Control.dpad_up },
+        .{ input_control.Action.down, Control.dpad_down },
+        .{ input_control.Action.left, Control.dpad_left },
+        .{ input_control.Action.right, Control.dpad_right },
     };
     inline for (dirs) |dir| window.set(dir[0], window.get(dir[0]) ++ .{dir[1]});
     window.set(back, &[_]Control{.circle} ++ window.get(back));
@@ -129,9 +129,9 @@ const changes = blk: {
     break :blk out;
 };
 
-fn actions_of(context: Context, pad_control: Control) control.Actions {
-    var out: control.Actions = .empty;
-    for (std.enums.values(control.Action)) |action| {
+fn actions_of(context: Context, pad_control: Control) input_control.Actions {
+    var out: input_control.Actions = .empty;
+    for (std.enums.values(input_control.Action)) |action| {
         if (std.mem.indexOfScalar(Control, binds.get(context).get(action), pad_control) != null) {
             out.insert(action);
         }
@@ -149,7 +149,7 @@ pub const roll_ticks = 16;
 const Device = enum { keys, pad };
 
 pub const Reader = struct {
-    stick: control.Actions = .empty,
+    stick: input_control.Actions = .empty,
     l2: bool = false,
     r2: bool = false,
     circle: Circle(run_ticks, roll_ticks) = .{},
@@ -158,15 +158,15 @@ pub const Reader = struct {
     ctx_was: Context = .world,
     held: Controls = .empty,
     was: Controls = .empty,
-    keys_was: control.Actions = .empty,
+    keys_was: input_control.Actions = .empty,
     device: Device = .keys,
 
     pub fn sample(
         self: *Reader,
         source: ?engine_input.Pad,
         context: Context,
-        keys: control.Actions,
-    ) control.Actions {
+        keys: input_control.Actions,
+    ) input_control.Actions {
         const pad = source orelse {
             self.* = .{ .keys_was = keys };
             return .empty;
@@ -190,9 +190,9 @@ pub const Reader = struct {
         if (pad_new != keys_new) self.device = if (pad_new) .pad else .keys;
         self.was = live;
         self.keys_was = keys;
-        var out: control.Actions = .empty;
+        var out: input_control.Actions = .empty;
         const bound = binds.getPtrConst(context);
-        for (std.enums.values(control.Action)) |action| {
+        for (std.enums.values(input_control.Action)) |action| {
             const by_stick = live.contains(.stick) and self.stick.contains(action);
             for (bound.getPtrConst(action).*) |pad_control| switch (pad_control) {
                 .circle => {},
@@ -215,7 +215,7 @@ pub const Reader = struct {
             self.stick = .empty;
             return;
         }
-        const along = [_]struct { control.Action, f32 }{
+        const along = [_]struct { input_control.Action, f32 }{
             .{ .right, x },
             .{ .left, -x },
             .{ .down, y },
@@ -306,7 +306,7 @@ pub fn plugged(context: Context) Reader {
 }
 
 test "the layout: each control's action in the world, the d-pad and circle in windows" {
-    const cases = [_]struct { engine_input.PadButton, Context, ?control.Action }{
+    const cases = [_]struct { engine_input.PadButton, Context, ?input_control.Action }{
         .{ .r1, .world, .attack },           .{ .l1, .world, .parry },
         .{ .cross, .world, .interact },      .{ .cross, .bag, .interact },
         .{ .square, .world, .quit },         .{ .square, .menu, .quit },
@@ -322,7 +322,7 @@ test "the layout: each control's action in the world, the d-pad and circle in wi
     for (cases) |case| {
         var reader = plugged(case[1]);
         const got = reader.sample(engine_input.Pad.of(&.{case[0]}), case[1], .empty);
-        const want: control.Actions = if (case[2]) |action| .initOne(action) else .empty;
+        const want: input_control.Actions = if (case[2]) |action| .initOne(action) else .empty;
         try testing.expect(got.eql(want));
     }
     var pad: engine_input.Pad = .{};
@@ -486,7 +486,7 @@ test "circle at the shipped threshold: every press length in the world" {
 
 test "the last device used: the newest press, a pad pulled out gives the keys back" {
     var reader: Reader = .{};
-    const keys_up: control.Actions = .initOne(.up);
+    const keys_up: input_control.Actions = .initOne(.up);
     try testing.expectEqual(Device.keys, reader.device);
     _ = reader.sample(.{}, .world, .empty);
     try testing.expectEqual(Device.keys, reader.device);

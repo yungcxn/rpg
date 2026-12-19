@@ -3,36 +3,37 @@
 const std = @import("std");
 const bvh = @import("bvh.zig");
 const BvhView = @import("bvh/View.zig");
-const bvh_stroke = @import("bvh/stroke.zig");
+const stroke = @import("bvh/stroke.zig");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 
 const pose_height = 29;
 
 const default_min_speed = 0.8;
 
-const pose_feet = [2]f64{ art.blade_overlay.px / 2, art.blade_overlay.feet };
+const pose_feet = [2]f64{ art.overlay.px / 2, art.overlay.feet };
 
 fn print_strokes(gpa: std.mem.Allocator, out: *std.Io.Writer, motion: bvh.Motion, min: f64) !void {
     const hand = bvh.find(motion, "RightHand") orelse return error.Usage;
-    const found = try bvh_stroke.strokes(gpa, motion, hand, min);
+    const found = try stroke.strokes(gpa, motion, hand, min);
     try out.print("# from to peak frames fast speed(h/s) forward right up (h) turn(deg, +left)" ++
         " way, hips step dip (h)\n", .{});
     const ways = [3][2][]const u8{ .{ "in", "out" }, .{ "left", "right" }, .{ "down", "up" } };
-    for (found) |stroke| {
+    for (found) |bone_stroke| {
         var axis: usize = 0;
-        for (1..3) |i| if (@abs(stroke.travel[i]) > @abs(stroke.travel[axis])) {
+        for (1..3) |i| if (@abs(bone_stroke.travel[i]) > @abs(bone_stroke.travel[axis])) {
             axis = i;
         };
-        const way = ways[axis][@intFromBool(stroke.travel[axis] > 0)];
+        const way = ways[axis][@intFromBool(bone_stroke.travel[axis] > 0)];
         const fmt = "{d} {d} {d} {d} {d}-{d} {d:.2} {d:.2} {d:.2} {d:.2} {d:.0} {s}," ++
             " {d:.2} {d:.2}\n";
         try out.print(fmt, .{
-            stroke.from,      stroke.to,        stroke.peak,  stroke.to - stroke.from,
-            stroke.fast[0],   stroke.fast[1],   stroke.speed, stroke.travel[0],
-            stroke.travel[1], stroke.travel[2], stroke.turn,  way,
-            stroke.step,      stroke.dip,
+            bone_stroke.from,                  bone_stroke.to,        bone_stroke.peak,
+            bone_stroke.to - bone_stroke.from, bone_stroke.fast[0],   bone_stroke.fast[1],
+            bone_stroke.speed,                 bone_stroke.travel[0], bone_stroke.travel[1],
+            bone_stroke.travel[2],             bone_stroke.turn,      way,
+            bone_stroke.step,                  bone_stroke.dip,
         });
     }
 }
@@ -50,7 +51,7 @@ fn pose(
     try out.print("# source frames", .{});
     for (frames) |source_frame| try out.print(" {d}", .{source_frame});
     try out.print("\n", .{});
-    const cell = art.blade_overlay.px;
+    const cell = art.overlay.px;
     const strip = try art.Grid.init(gpa, cell * frames.len, cell);
     const frame = try art.Grid.init(gpa, cell, cell);
     const screen = try gpa.alloc([3]f64, motion.joints.len);
@@ -127,7 +128,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     try art.Grid.print(out, try pose(arena, out, motion, facing, sources, in_place));
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "pose",
         .args = "<bvh> info | <bvh> strokes [min] | <bvh> <down|up|right|left> <from> <to> " ++

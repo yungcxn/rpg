@@ -189,7 +189,7 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "art", .module = libs.art },
         .{ .name = "chunk", .module = file_module(b, "src/game/art/base/chunk.zig") },
         .{ .name = "digits", .module = file_module(b, "src/game/art/base/digits.zig") },
-        .{ .name = "stamp", .module = file_module(b, "src/game/art/base/stamp.zig") },
+        .{ .name = "Stamp", .module = file_module(b, "src/game/art/base/Stamp.zig") },
         engine.get("shader/dither.zig"),
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/form/cyborg_band.zig") },
         .{ .name = "card_row", .module = file_module(b, "src/game/art/menu/card_row.zig") },

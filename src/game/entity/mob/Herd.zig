@@ -1,21 +1,21 @@
 //! the herd table: the grazers that follow a leading mob, a slot each, in mob order
 
 const std = @import("std");
-const mob = @import("../mob.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const entity_mob = @import("../mob.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Herd = @This();
 
 // lengths in subpixels (engine/fixed.zig)
-pub const join_reach = engine_fixed.sub(160);
-pub const circle = engine_fixed.sub(40);
-pub const placed = engine_fixed.sub(10);
+pub const join_reach = fixed.sub(160);
+pub const circle = fixed.sub(40);
+pub const placed = fixed.sub(10);
 pub const call_ticks = 24;
 pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
-pub const bed_ring = engine_fixed.sub(20);
-pub const bed_behind = engine_fixed.sub(34);
-pub const watch = @Vector(2, i32){ 0, engine_fixed.one };
+pub const bed_ring = fixed.sub(20);
+pub const bed_behind = fixed.sub(34);
+pub const watch = @Vector(2, i32){ 0, fixed.one };
 
 const Row = struct {
     mob: u8 = 0,
@@ -26,7 +26,7 @@ const Row = struct {
     lone: bool = false,
 };
 
-slots: @import("engine:data/Slots.zig").Slots(Row, mob.max) = .{},
+slots: @import("engine:data/Slots.zig").Slots(Row, entity_mob.max) = .{},
 
 pub fn join(self: *Herd, i: usize, lead: usize) void {
     self.slots.add(i);
@@ -84,7 +84,7 @@ pub fn nearest_stray(self: *const Herd, mobs: anytype, lead: usize) ?usize {
         const j = row.mob;
         if (row.lead != lead or !row.stray) continue;
         if (!mobs.alive(j)) continue;
-        const squared = engine_fixed.squared(mobs.middle(j) - mobs.middle(lead));
+        const squared = fixed.squared(mobs.middle(j) - mobs.middle(lead));
         if (squared >= near) continue;
         near = squared;
         pick = j;
@@ -135,8 +135,8 @@ pub fn spot(
     };
     if (count == 0) return null;
     // the way from the members' middle, scaled by their count: no divide
-    const away = engine_fixed.unit(target * @as(@Vector(2, i32), @splat(count)) - sum);
-    return target + engine_fixed.scale(away, circle);
+    const away = fixed.unit(target * @as(@Vector(2, i32), @splat(count)) - sum);
+    return target + fixed.scale(away, circle);
 }
 
 pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, i32)) bool {
@@ -146,7 +146,7 @@ pub fn whistle(self: *Herd, mobs: anytype, lead: usize, target: @Vector(2, i32))
         const j = row.mob;
         if (!member(mobs, row, lead)) continue;
         if (mobs.state[j] != .patrol and mobs.state[j] != .chase) continue;
-        const squared = engine_fixed.squared(mobs.middle(j) - target);
+        const squared = fixed.squared(mobs.middle(j) - target);
         const reach = mobs.spot_reach(j);
         if (squared >= @as(i64, reach) * reach or squared >= near) continue;
         near = squared;
@@ -167,7 +167,7 @@ pub fn scatter_from(self: *Herd, mobs: anytype, lead: usize) void {
         mobs.state[j] = .patrol;
         row.call = 0;
         row.scatter = scatter_ticks;
-        mobs.aim[j] = engine_fixed.unit(mid - from);
+        mobs.aim[j] = fixed.unit(mid - from);
     };
 }
 
@@ -183,16 +183,16 @@ pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, i32) {
         if (row.mob == i) place = count;
         count += 1;
     }
-    const ring = mobs.home_middle(lead) - engine_fixed.scale(watch, bed_behind);
+    const ring = mobs.home_middle(lead) - fixed.scale(watch, bed_behind);
     const own = mobs.home_middle(i) - mobs.home[i];
     return ring + bed_spots[count][place] - own;
 }
 
 // a herd of `count` beds evenly round the ring, place k at (k + 1/2) / count of the turn
 const bed_spots = blk: {
-    @setEvalBranchQuota(10 * mob.max * mob.max);
-    var out: [mob.max + 1][mob.max]@Vector(2, i32) = @splat(@splat(.{ 0, 0 }));
-    for (1..mob.max + 1) |count| for (0..count) |place| {
+    @setEvalBranchQuota(10 * entity_mob.max * entity_mob.max);
+    var out: [entity_mob.max + 1][entity_mob.max]@Vector(2, i32) = @splat(@splat(.{ 0, 0 }));
+    for (1..entity_mob.max + 1) |count| for (0..count) |place| {
         const share = (@as(f64, @floatFromInt(place)) + 0.5) / @as(f64, @floatFromInt(count));
         const angle = 2 * std.math.pi * share;
         const ring: f64 = @floatFromInt(bed_ring);

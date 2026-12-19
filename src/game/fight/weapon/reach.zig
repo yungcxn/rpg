@@ -1,20 +1,20 @@
 //! Shepherd's Reach, the spear: thrusts, levelled run, bell strike, rake (kb/design/weapons.txt)
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 // px short of its full reach a thrust's point holds a light mob off at
 pub const bay_short = 4;
 // px a tick the levelled run throws a light mob aside, and how far that throw leans ahead
 // (1: as much ahead as aside)
-pub const aside_knock = engine_fixed.sub(4);
+pub const aside_knock = fixed.sub(4);
 pub const aside_ahead = 40;
 // the heavies hop back off a heavy body this far, and the px short of one that ends the run in a
 // hop back
-const hop = engine_fixed.sub(30);
+const hop = fixed.sub(30);
 pub const bump_px = 4;
 // the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
 // apart in the heap across and behind
@@ -36,7 +36,7 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
 // the hits by move and level: system/weapon/Reach.zig hit_sound
-pub const sounds: Sounds = .{
+pub const sounds: FightSounds = .{
     .swing = .reach_jab,
     .hit = .reach_stab,
     .clink = .reach_clink,
@@ -54,10 +54,10 @@ pub const sounds: Sounds = .{
 };
 // the plain crook kicks up dust, the bell's sparks of brass, the leaf blade steel and the
 // ribbon's flecks
-pub const hit_sprays: [3][]const FxSpray = .{
-    &.{FxSpray.of(.dust, 3, 1.2, 0.8, 0.6)},
-    &.{FxSpray.of(.spark, 3, 1.4, 1.0, 1.2)},
-    &.{ FxSpray.of(.spark, 3, 0.6, 1.8, 1.0), FxSpray.of(.paint, 3, 1.2, 1.0, 1.2) },
+pub const hit_sprays: [3][]const Spray = .{
+    &.{Spray.of(.dust, 3, 1.2, 0.8, 0.6)},
+    &.{Spray.of(.spark, 3, 1.4, 1.0, 1.2)},
+    &.{ Spray.of(.spark, 3, 0.6, 1.8, 1.0), Spray.of(.paint, 3, 1.2, 1.0, 1.2) },
 };
 pub const moves = .{
     .light1 = .{
@@ -67,7 +67,7 @@ pub const moves = .{
         .motion = .reach_jab,
         .reach = 28,
         .sweep = 12,
-        .step = engine_fixed.sub(0.5),
+        .step = fixed.sub(0.5),
         .stamina = 5,
         .chain_from = 13,
         .cancel_from = 16,
@@ -80,7 +80,7 @@ pub const moves = .{
         .motion = .reach_jab,
         .reach = 28,
         .sweep = 12,
-        .step = engine_fixed.sub(0.5),
+        .step = fixed.sub(0.5),
         .stamina = 5,
         .chain_from = 12,
         .cancel_from = 16,
@@ -93,7 +93,7 @@ pub const moves = .{
         .motion = .reach_thrust,
         .reach = 34,
         .sweep = 14,
-        .step = engine_fixed.sub(1.6),
+        .step = fixed.sub(1.6),
         .stamina = 6,
         .chain_from = 18,
         .cancel_from = 22,
@@ -120,7 +120,7 @@ pub const moves = .{
         .chain_from = 10,
         .cancel_from = 10,
         .niche = .{
-            .walk = engine_fixed.sub(1.6),
+            .walk = fixed.sub(1.6),
             .steers = true,
             .held = .reach_run,
             .let_go = .sprint_attack,
@@ -133,7 +133,7 @@ pub const moves = .{
         .motion = .reach_hook,
         .reach = 32,
         .sweep = 20,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 8,
         .charges = true,
         .chain_from = 36,
@@ -148,11 +148,11 @@ pub const moves = .{
         .motion = .reach_hook,
         .reach = 32,
         .sweep = 20,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 8,
         .chain_from = 34,
         .cancel_from = 22,
-        .niche = .{ .back_hop = hop, .spring = engine_fixed.sub(3.0) },
+        .niche = .{ .back_hop = hop, .spring = fixed.sub(3.0) },
     },
     .charge = .{ .motion = .reach_rake },
     // `area` is the widest level's ring; the rake itself strikes by `rake_reach`, lightly: at no

@@ -1,10 +1,10 @@
 //! chip recipes of Glowy: a courier's light blade, its hum, the boomerang throw and its catch
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // the swing: the hum, low and bending down as the blade passes
-pub const swing_glowy: []const engine_audio_synth.Segment = &.{
+pub const swing_glowy: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -20,7 +20,7 @@ pub const swing_glowy: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
 // Glowy's: its hum bent by the move (a quick rise, a doppler, a gathering)
-pub const glowy_flick: []const engine_audio_synth.Segment = &.{
+pub const glowy_flick: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -35,7 +35,7 @@ pub const glowy_flick: []const engine_audio_synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.04, .freq = 9000, .vol = 0.05, .soft = 0.5 },
 };
-pub const glowy_whirl: []const engine_audio_synth.Segment = &.{
+pub const glowy_whirl: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -62,7 +62,7 @@ pub const glowy_whirl: []const engine_audio_synth.Segment = &.{
     },
     .{ .wave = .noise, .dur = 0.05, .freq = 9000, .vol = 0.04, .soft = 0.5 },
 };
-pub const glowy_late: []const engine_audio_synth.Segment = &.{
+pub const glowy_late: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.5,
@@ -92,7 +92,7 @@ pub const glowy_late: []const engine_audio_synth.Segment = &.{
 
 // the throw: a grunt of effort under a rush of air, the hum dropping away as the blade leaves
 // the hand (a doppler)
-pub const glowy_throw: []const engine_audio_synth.Segment = &.{
+pub const glowy_throw: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 120, .freq_end = 70, .vol = 0.22, .attack = 0.002 },
     .{ .wave = .noise, .dur = 0.1, .freq = 3500, .freq_end = 900, .vol = 0.2, .soft = 0.4 },
     .{
@@ -110,7 +110,7 @@ pub const glowy_throw: []const engine_audio_synth.Segment = &.{
 };
 // one turn of the thrown blade past the ear: air swelling and falling over the hum (played a
 // turn at a time, pitch and gain by its speed: the wub of a boomerang)
-pub const glowy_spin: []const engine_audio_synth.Segment = &.{
+pub const glowy_spin: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.04,
@@ -123,7 +123,7 @@ pub const glowy_spin: []const engine_audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 2600, .freq_end = 1400, .vol = 0.13, .soft = 0.35 },
 };
 // the thrown blade bites into a body: a dull thunk, then the stuck blade quivering
-pub const glowy_stick: []const engine_audio_synth.Segment = &.{
+pub const glowy_stick: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 190, .freq_end = 60, .vol = 0.4, .attack = 0.001 },
     .{ .wave = .noise, .dur = 0.05, .freq = 1600, .freq_end = 400, .vol = 0.16, .soft = 0.3 },
     .{
@@ -140,7 +140,7 @@ pub const glowy_stick: []const engine_audio_synth.Segment = &.{
     },
 };
 // the thrown blade strikes a wall: a bright chip off stone, a short ring, the hum shaken
-pub const glowy_wall: []const engine_audio_synth.Segment = &.{
+pub const glowy_wall: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.02, .freq = 9000, .freq_end = 3000, .vol = 0.24, .soft = 0.7 },
     .{
         .wave = .triangle,
@@ -166,7 +166,7 @@ pub const glowy_wall: []const engine_audio_synth.Segment = &.{
     },
 };
 // the call home: a short rising whistle, the hum turning toward the hand
-pub const glowy_recall: []const engine_audio_synth.Segment = &.{
+pub const glowy_recall: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .duty = 0.125,
@@ -191,7 +191,7 @@ pub const glowy_recall: []const engine_audio_synth.Segment = &.{
     },
 };
 // the catch: the hilt slapped into the palm, the hum settling back in the hand
-pub const glowy_catch: []const engine_audio_synth.Segment = &.{
+pub const glowy_catch: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 4000, .vol = 0.36, .soft = 0.55, .attack = 0.001 },
     .{ .wave = .noise, .dur = 0.045, .freq = 1400, .freq_end = 600, .vol = 0.12, .soft = 0.3 },
     .{
@@ -209,7 +209,7 @@ pub const glowy_catch: []const engine_audio_synth.Segment = &.{
 };
 // the catch timed into the cut: the same slap, a bright chime for the skill (two rings a
 // fifth apart), the hum flung up into the cut
-pub const glowy_catch_cut: []const engine_audio_synth.Segment = &.{
+pub const glowy_catch_cut: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 4000, .vol = 0.36, .soft = 0.55, .attack = 0.001 },
     .{
         .wave = .triangle,
@@ -272,10 +272,10 @@ fn fire(
     comptime passes: []const Pass,
     comptime gain: f32,
     comptime lit: bool,
-) []const engine_audio_synth.Segment {
+) []const audio_synth.Segment {
     const hot = level == 3;
     const top = gain * flame_top[level - 2];
-    var out: []const engine_audio_synth.Segment = &.{};
+    var out: []const audio_synth.Segment = &.{};
     if (lit) out = out ++ glints(hot, top);
     const glint_count: f32 = if (hot) 2 else 1;
     const lit_s: f32 = if (lit) glint_count * glint_s else 0;
@@ -289,7 +289,7 @@ fn fire(
 }
 
 // the lamp's glint: a short bright fifth rising; 3 two of them, a fourth apart
-fn glints(comptime hot: bool, comptime top: f32) []const engine_audio_synth.Segment {
+fn glints(comptime hot: bool, comptime top: f32) []const audio_synth.Segment {
     const one = glint(2093, 0.7 * top);
     if (!hot) return &one;
     const two = glint(1568, 0.65 * top) ++ glint(2093, 0.75 * top);
@@ -298,7 +298,7 @@ fn glints(comptime hot: bool, comptime top: f32) []const engine_audio_synth.Segm
 
 const glint_s = 0.035;
 
-fn glint(comptime hz: f32, comptime vol: f32) [1]engine_audio_synth.Segment {
+fn glint(comptime hz: f32, comptime vol: f32) [1]audio_synth.Segment {
     return .{.{
         .wave = .triangle,
         .dur = glint_s,
@@ -317,10 +317,10 @@ fn breath(
     comptime hot: bool,
     comptime pass: Pass,
     comptime top: f32,
-) []const engine_audio_synth.Segment {
+) []const audio_synth.Segment {
     const low: f32 = if (hot) 0.72 else 1;
     const fall = if (hot) pass.fall * 1.6 else pass.fall;
-    const up: engine_audio_synth.Segment = .{
+    const up: audio_synth.Segment = .{
         .wave = .noise,
         .dur = pass.rise,
         .freq = 1800 * low,
@@ -330,7 +330,7 @@ fn breath(
         .soft = 0.4,
         .attack = 0.01,
     };
-    const down = engine_audio_segment.with(up, .{
+    const down = segment.with(up, .{
         .dur = fall,
         .freq = 5200 * low,
         .freq_end = 1400 * low,
@@ -339,14 +339,14 @@ fn breath(
         .attack = 0,
     });
     const flicker: f32 = if (hot) 14 else 11;
-    const out = engine_audio_segment.tremolo(up, flicker, 0.25) ++
-        engine_audio_segment.tremolo(down, flicker, 0.3);
+    const out = segment.tremolo(up, flicker, 0.25) ++
+        segment.tremolo(down, flicker, 0.3);
     return &out;
 }
 
 // embers ticking off after the flame dies, each further and fainter
-fn ember_tail(comptime vol: f32) [8]engine_audio_synth.Segment {
-    const ember: engine_audio_synth.Segment = .{
+fn ember_tail(comptime vol: f32) [8]audio_synth.Segment {
+    const ember: audio_synth.Segment = .{
         .wave = .noise,
         .dur = 0.012,
         .freq = 6000,
@@ -356,23 +356,23 @@ fn ember_tail(comptime vol: f32) [8]engine_audio_synth.Segment {
         .attack = 0.001,
     };
     return .{
-        engine_audio_segment.rest(0.03),
+        segment.rest(0.03),
         ember,
-        engine_audio_segment.rest(0.045),
+        segment.rest(0.045),
         fainter(ember, 7500, 0.7),
-        engine_audio_segment.rest(0.06),
+        segment.rest(0.06),
         fainter(ember, 5200, 0.5),
-        engine_audio_segment.rest(0.08),
+        segment.rest(0.08),
         fainter(ember, 8000, 0.3),
     };
 }
 
 fn fainter(
-    comptime ember: engine_audio_synth.Segment,
+    comptime ember: audio_synth.Segment,
     comptime hz: f32,
     comptime share: f32,
-) engine_audio_synth.Segment {
-    return engine_audio_segment.with(ember, .{
+) audio_synth.Segment {
+    return segment.with(ember, .{
         .freq = hz,
         .vol = share * ember.vol,
         .vol_end = share * ember.vol_end,
@@ -394,9 +394,9 @@ pub const glowy_fire_spin_3 = fire(3, &spin_fire, spin_gain, false);
 
 // the blade's hit by level: a short sear where the light touches, blooming into a warm note a
 // fifth wide; 3 a longer sear, a glint flung up, a low note a twelfth wide ringing long, embers
-pub const glowy_gleam_2: []const engine_audio_synth.Segment =
+pub const glowy_gleam_2: []const audio_synth.Segment =
     sear(0.05, 9000, 0.17) ++ &bloom(523, 702, 0.35, 0.2);
-pub const glowy_gleam_3: []const engine_audio_synth.Segment = sear(0.09, 8000, 0.24) ++
+pub const glowy_gleam_3: []const audio_synth.Segment = sear(0.09, 8000, 0.24) ++
     &glint(1568, 0.16) ++ &bloom(392, 1902, 0.6, 0.34) ++ &ember_tail(0.09);
 
 // a hot sear: a fluttering hiss, falling
@@ -404,8 +404,8 @@ fn sear(
     comptime dur: f32,
     comptime high: f32,
     comptime vol: f32,
-) []const engine_audio_synth.Segment {
-    const out = engine_audio_segment.tremolo(.{
+) []const audio_synth.Segment {
+    const out = segment.tremolo(.{
         .wave = .noise,
         .dur = dur,
         .freq = high,
@@ -423,8 +423,8 @@ fn bloom(
     comptime interval: f32,
     comptime dur: f32,
     comptime vol: f32,
-) [10]engine_audio_synth.Segment {
-    return engine_audio_segment.ring(.{
+) [10]audio_synth.Segment {
+    return segment.ring(.{
         .wave = .triangle,
         .dur = dur,
         .freq = hz,

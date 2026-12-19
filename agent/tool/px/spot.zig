@@ -4,8 +4,8 @@ const std = @import("std");
 const pair = @import("pair.zig");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const px_args = @import("args.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 const art = @import("art");
@@ -51,7 +51,7 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Spo
         const strip = tokens.next() orelse return error.Spot;
         const cw, const ch = try shell.size(usize, tokens.next() orelse return error.Spot);
         const frame = try art.cli.number(usize, tokens.next() orelse return error.Spot);
-        const v = try args.comma_rect(usize, tokens.next() orelse return error.Spot);
+        const v = try px_args.comma_rect(usize, tokens.next() orelse return error.Spot);
         const date = tokens.next() orelse return error.Spot;
         try list.append(gpa, .{
             .name = name,
@@ -138,7 +138,7 @@ test "a spot line is parsed with the user's words, a crop outside the cell fails
     try std.testing.expectError(error.SpotOutsideStrip, side_by_side(gpa, strip, strip, far));
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "spots",
         .args = "<asset> <before dir> <after dir> <out dir>",

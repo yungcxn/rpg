@@ -3,10 +3,10 @@
 const std = @import("std");
 const t = std.testing;
 const Clouds = @import("Clouds.zig");
-const grid = @import("grid.zig");
-const engine_shader_wind = @import("engine:shader/wind.zig");
+const world_grid = @import("grid.zig");
+const wind = @import("engine:shader/wind.zig");
 
-const no_cover: grid.Tiles.Solid = @splat(false);
+const no_cover: world_grid.Tiles.Solid = @splat(false);
 const no_bodies: Clouds.Bodies = .empty;
 
 test "a share never takes more than there is: every density, share and draw (walked whole)" {
@@ -50,7 +50,7 @@ fn mid_of(tx: usize, ty: usize) [2]f32 {
     return .{ @as(f32, @floatFromInt(tx)) * 16 + 8, @as(f32, @floatFromInt(ty)) * 16 + 8 };
 }
 
-const Fill = struct { cover: grid.Tiles.Solid, bodies: Clouds.Bodies, clouds: Clouds };
+const Fill = struct { cover: world_grid.Tiles.Solid, bodies: Clouds.Bodies, clouds: Clouds };
 
 fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill {
     var prng = std.Random.DefaultPrng.init(seed);
@@ -73,7 +73,7 @@ fn expect_step_holds(fill: *Fill, tick: u32, strength: f32) !void {
     fill.clouds.step(.{
         .tick = tick,
         .strength = strength,
-        .at = mid_of(grid.w / 2, grid.h / 2),
+        .at = mid_of(world_grid.w / 2, world_grid.h / 2),
         .cover = &fill.cover,
         .bodies = &fill.bodies,
     });
@@ -92,7 +92,7 @@ test "random grids a minute of steps, calm to windy: no mass made, cover and fre
         const rand = prng.random();
         var fill = random_fill(seed, rand.int(u8) / 4, rand.int(u8) / 8, rand.int(u8));
         const strength = 1 + @as(f32, @floatFromInt(rand.uintAtMost(u8, 10))) / 10;
-        var tick = rand.int(u32) / engine_shader_wind.wind_ticks * engine_shader_wind.wind_ticks;
+        var tick = rand.int(u32) / wind.wind_ticks * wind.wind_ticks;
         for (0..600) |_| {
             try expect_step_holds(&fill, tick, strength);
             tick +%= 1;
@@ -109,14 +109,14 @@ fn weigh(clouds: *const Clouds, kind: Clouds.Kind) Spot {
     for (clouds.cells, 0..) |cell, i| {
         const density = Clouds.density(cell, kind);
         mass += density;
-        x_sum += @as(f32, @floatFromInt(density)) * @as(f32, @floatFromInt(i % grid.w));
+        x_sum += @as(f32, @floatFromInt(density)) * @as(f32, @floatFromInt(i % world_grid.w));
     }
     return .{ .mass = mass, .x = if (mass > 0) x_sum / @as(f32, @floatFromInt(mass)) else 0 };
 }
 
 fn puff(
     clouds: *Clouds,
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
     kind: Clouds.Kind,
     tx: usize,
     ty: usize,
@@ -145,7 +145,7 @@ test "the wind carries a puff west, a windy spell far, a calm day holds it near;
     var calm_far: f32 = 0;
     var windy_far: f32 = 0;
     for (0..8) |k| {
-        const start: u32 = @intCast(k * 7919 * engine_shader_wind.wind_ticks);
+        const start: u32 = @intCast(k * 7919 * wind.wind_ticks);
         const calm = carried(start, 1, 5);
         const windy = carried(start, 2, 5);
         try t.expect(calm[1].x <= calm[0].x + 0.5 and windy[1].x <= windy[0].x + 0.5);
@@ -174,7 +174,7 @@ test "every kind thins away to nothing when nothing feeds it" {
 
 // a source feeding smoke at a tile for `secs` in a windy spell, then what reached `probe`
 fn fed(
-    cover: *const grid.Tiles.Solid,
+    cover: *const world_grid.Tiles.Solid,
     bodies: *const Clouds.Bodies,
     source: [2]usize,
     probe: [2]usize,
@@ -183,7 +183,7 @@ fn fed(
     var reached: u32 = 0;
     for (0..20 * 60) |i| {
         const tick: u32 = @intCast(i);
-        if (tick % engine_shader_wind.wind_ticks == 0) clouds.add(
+        if (tick % wind.wind_ticks == 0) clouds.add(
             cover,
             .smoke,
             mid_of(source[0], source[1]),

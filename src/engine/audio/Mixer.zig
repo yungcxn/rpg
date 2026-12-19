@@ -1,11 +1,11 @@
 //! sums the voices and beds into one stereo stream with a gliding room echo, pure, no allocation
 
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const maker_bed = @import("engine:audio/maker/bed.zig");
-const maker_cricket = @import("engine:audio/maker/cricket.zig");
-const maker_rustle = @import("engine:audio/maker/rustle.zig");
+const cricket = @import("engine:audio/maker/cricket.zig");
+const rustle = @import("engine:audio/maker/rustle.zig");
 const Limiter = @import("engine:audio/Limiter.zig");
 const panning = @import("engine:audio/panning.zig");
 const maker_call = @import("engine:audio/maker/call.zig");
@@ -16,13 +16,13 @@ const Mixer = @This();
 pub const voices = 16;
 pub const channels = 2;
 // the most frames one fixed tick renders (tick_frames), a buffer's size
-pub const tick_frames_most = synth.rate / shader_layout.ticks_per_second + 1;
+pub const tick_frames_most = audio_synth.rate / layout.ticks_per_second + 1;
 const lowpass_hz = 7000;
-const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, synth.rate));
+const lowpass = 1 - @exp(-std.math.tau * lowpass_hz / @as(f32, audio_synth.rate));
 const longest_echo_ms = 250;
-const echo_cap = synth.rate * longest_echo_ms / 1000;
+const echo_cap = audio_synth.rate * longest_echo_ms / 1000;
 // samples the echo delay may move per sample (a slight pitch bend, no clicks)
-const delay_glide: f32 = 4.0 / @as(f32, synth.block_frames);
+const delay_glide: f32 = 4.0 / @as(f32, audio_synth.block_frames);
 // seconds the other room values take to settle most of the way
 const room_glide_s = 1.0;
 
@@ -40,13 +40,13 @@ pub const Level = struct { gain: u8 = 0, pan: i8 = 0, drive: u8 = 0 };
 
 pub const Bed = union(enum) {
     noise: maker_bed.Spec,
-    cricket: maker_cricket.Spec,
-    rustle: maker_rustle.Spec,
+    cricket: cricket.Spec,
+    rustle: rustle.Spec,
 };
 const BedState = union(enum) {
     noise: maker_bed.State,
-    cricket: maker_cricket.State,
-    rustle: maker_rustle.State,
+    cricket: cricket.State,
+    rustle: rustle.State,
 };
 
 /// what a game hands its mixer once: sounds and calls a voice names by id, the beds by slot
@@ -81,7 +81,7 @@ echo_write_at: u32 = 0,
 echo_lowpass: f32 = 0,
 room: Room = .{},
 room_now: Room = .{},
-echo_delay_samples: f32 = 80.0 * synth.rate / 1000,
+echo_delay_samples: f32 = 80.0 * audio_synth.rate / 1000,
 bed_state: [maker_bed.max]BedState = undefined,
 bed_level: [maker_bed.max]Level = @splat(.{}),
 calls: [maker_call.voices]maker_call.Voice = @splat(.{}),
@@ -154,7 +154,7 @@ fn start(self: *Mixer, gain: u8, pan: i8, pitch: i8) usize {
 pub fn mix(self: *Mixer, out: []i16) void {
     var at: usize = 0;
     while (at < out.len) {
-        const count = @min(synth.block_frames * channels, out.len - at);
+        const count = @min(audio_synth.block_frames * channels, out.len - at);
         self.mix_block(out[at..][0..count]);
         at += count;
     }
@@ -162,7 +162,7 @@ pub fn mix(self: *Mixer, out: []i16) void {
 
 fn mix_block(self: *Mixer, out: []i16) void {
     const frames = out.len / channels;
-    var dry: [synth.block_frames * channels]i32 = @splat(0);
+    var dry: [audio_synth.block_frames * channels]i32 = @splat(0);
     for (&self.stream, &self.pos, self.speed, self.gain_q16, self.clip) |
         *stream,
         *pos,
@@ -192,14 +192,14 @@ fn mix_block(self: *Mixer, out: []i16) void {
         }
     }
 
-    var send: [synth.block_frames]i32 = @splat(0);
-    var wild: [synth.block_frames * channels]i32 = @splat(0);
-    var wild_send: [synth.block_frames]i32 = @splat(0);
+    var send: [audio_synth.block_frames]i32 = @splat(0);
+    var wild: [audio_synth.block_frames * channels]i32 = @splat(0);
+    var wild_send: [audio_synth.block_frames]i32 = @splat(0);
     for (&self.calls) |*voice| {
         if (voice.on) voice.add(self.tables.calls, wild[0..out.len], wild_send[0..frames]);
     }
 
-    var beds: [synth.block_frames * channels]f32 = @splat(0);
+    var beds: [audio_synth.block_frames * channels]f32 = @splat(0);
     const bed_count = self.tables.beds.len;
     for (self.tables.beds, self.bed_state[0..bed_count], self.bed_level[0..bed_count]) |
         spec,
@@ -278,12 +278,12 @@ fn echo_tap(self: *const Mixer) f32 {
 // glides the room values a block on, returns the delay the echo glides to
 fn glide_room(self: *Mixer, frames: usize) f32 {
     const target = self.room;
-    const settle = 1 - @exp(-@as(f32, @floatFromInt(frames)) / (room_glide_s * synth.rate));
+    const settle = 1 - @exp(-@as(f32, @floatFromInt(frames)) / (room_glide_s * audio_synth.rate));
     const now = &self.room_now;
     now.feedback += (target.feedback - now.feedback) * settle;
     now.wet += (target.wet - now.wet) * settle;
     now.damp += (target.damp - now.damp) * settle;
-    return std.math.clamp(target.delay_ms, 1, longest_echo_ms - 1) * synth.rate / 1000;
+    return std.math.clamp(target.delay_ms, 1, longest_echo_ms - 1) * audio_synth.rate / 1000;
 }
 
 // a test sound encoded into `data`; steady levels of n << shift >> 1 (n under 8) come back exact
@@ -295,8 +295,8 @@ fn encoded(pcm: []const i16, data: []u8) adpcm.Clip {
 
 // the whole frames fixed tick `tick` (from 1) renders: a second of ticks sums to the rate
 pub fn tick_frames(tick: u64) usize {
-    const end = tick * synth.rate / shader_layout.ticks_per_second;
-    const begin = (tick - 1) * synth.rate / shader_layout.ticks_per_second;
+    const end = tick * audio_synth.rate / layout.ticks_per_second;
+    const begin = (tick - 1) * audio_synth.rate / layout.ticks_per_second;
     return @intCast(end - begin);
 }
 
@@ -334,9 +334,9 @@ test "pitch steps: an octave down is half speed, up clamps at the voice's limit"
 
 test "a second of ticks renders exactly a second of sound" {
     var count: usize = 0;
-    for (1..shader_layout.ticks_per_second + 1) |tick| count += tick_frames(tick);
-    try std.testing.expectEqual(@as(usize, synth.rate), count);
-    for (1..shader_layout.ticks_per_second + 1) |tick| try std.testing.expect(
+    for (1..layout.ticks_per_second + 1) |tick| count += tick_frames(tick);
+    try std.testing.expectEqual(@as(usize, audio_synth.rate), count);
+    for (1..layout.ticks_per_second + 1) |tick| try std.testing.expect(
         tick_frames(tick) <= tick_frames_most,
     );
 }
@@ -361,7 +361,7 @@ test "mix sums voices on both sides and voices end" {
 
 test "a stack of loud sounds stays under the limiter's top, a quiet clip is untouched" {
     const t = std.testing;
-    const DevMeter = @import("engine:dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var tone: [3000]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @floatFromInt(i);
@@ -378,7 +378,7 @@ test "a stack of loud sounds stays under the limiter's top, a quiet clip is unto
     for (out) |s| loudest = @max(loudest, @abs(@as(i32, s)));
     try t.expect(loudest <= 30000);
     try t.expect(loudest > @as(u32, @intFromFloat(Limiter.ceiling)) - 1000);
-    var meter: DevMeter = .init(synth.rate, channels);
+    var meter: Meter = .init(audio_synth.rate, channels);
     meter.add(&out);
     try t.expectEqual(@as(u64, 0), meter.result().clicks);
     var quiet: Mixer = .init(.{ .clips = &clips });
@@ -393,7 +393,7 @@ test "a stack of loud sounds stays under the limiter's top, a quiet clip is unto
 
 test "the echo comes back late and softer" {
     const t = std.testing;
-    const echo_len = synth.rate * 80 / 1000;
+    const echo_len = audio_synth.rate * 80 / 1000;
     const click: [64]i16 = @splat(20480);
     var data: [adpcm.bytes_of(64)]u8 = undefined;
     const clips = [_]adpcm.Clip{encoded(&click, &data)};
@@ -499,7 +499,7 @@ test "beds join the mix at their gain, silent at 0" {
     const t = std.testing;
     const specs = [_]Bed{.{ .noise = .{ .freq = 600, .level = 0.3 } }};
     var m: Mixer = .init(.{ .beds = &specs });
-    var out: [synth.block_frames * channels]i16 = undefined;
+    var out: [audio_synth.block_frames * channels]i16 = undefined;
     m.mix(&out);
     for (out) |s| try t.expectEqual(@as(i16, 0), s);
     m.bed_level[0].gain = full;
@@ -516,17 +516,21 @@ test "the room glides: the delay moves a few samples a block toward its target" 
     var m: Mixer = .{};
     const before = m.echo_delay_samples;
     m.room = .{ .delay_ms = 200, .wet = 0.1 };
-    var out: [synth.block_frames * channels]i16 = undefined;
+    var out: [audio_synth.block_frames * channels]i16 = undefined;
     m.mix(&out);
-    try t.expectApproxEqAbs(before + delay_glide * synth.block_frames, m.echo_delay_samples, 1e-3);
+    try t.expectApproxEqAbs(
+        before + delay_glide * audio_synth.block_frames,
+        m.echo_delay_samples,
+        1e-3,
+    );
     for (0..2000) |_| m.mix(&out);
-    try t.expectApproxEqAbs(@as(f32, 200.0 * synth.rate / 1000), m.echo_delay_samples, 1e-3);
+    try t.expectApproxEqAbs(@as(f32, 200.0 * audio_synth.rate / 1000), m.echo_delay_samples, 1e-3);
     try t.expectApproxEqAbs(@as(f32, 0.1), m.room_now.wet, 1e-3);
 }
 
 test "an echo tail stays click free while its delay glides, in tick sized pieces" {
-    const DevMeter = @import("engine:dev/Meter.zig");
-    var tone: [synth.rate / 5]i16 = undefined;
+    const Meter = @import("engine:dev/Meter.zig");
+    var tone: [audio_synth.rate / 5]i16 = undefined;
     for (&tone, 0..) |*s, i| {
         const x: f32 = @as(f32, @floatFromInt(i)) / tone.len;
         const hann = 0.5 - 0.5 * @cos(std.math.tau * x);
@@ -538,7 +542,7 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
     m.room = .{ .delay_ms = 10, .feedback = 0.6, .wet = 1, .damp = 1 };
     m.room_now = m.room;
     m.play(0, full, 0, 0);
-    var meter: DevMeter = .init(synth.rate, channels);
+    var meter: Meter = .init(audio_synth.rate, channels);
     var out: [533 * channels]i16 = undefined;
     for (0..60) |_| {
         m.mix(&out);
@@ -549,7 +553,7 @@ test "an echo tail stays click free while its delay glides, in tick sized pieces
 
 test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds and echo" {
     const dump = @import("engine:dump.zig");
-    var tone: [synth.rate / 2]i16 = undefined;
+    var tone: [audio_synth.rate / 2]i16 = undefined;
     for (&tone, 0..) |*s, i| s.* = @intFromFloat(9000 * @sin(@as(f32, @floatFromInt(i)) * 0.03));
     var data: [adpcm.bytes_of(tone.len)]u8 = undefined;
     const clips = [_]adpcm.Clip{encoded(&tone, &data)};
@@ -568,8 +572,8 @@ test "a mixer dumped mid note mixes on sample for sample: voices, calls, beds an
     a.room = .{ .delay_ms = 120, .wet = 0.4 };
     a.play(0, full, 30, 20);
     a.play_call(.{ .call = 0, .seed = 7, .gain = 200, .pan = -40, .far = 90 });
-    var out_a: [synth.block_frames * channels]i16 = undefined;
-    var out_b: [synth.block_frames * channels]i16 = undefined;
+    var out_a: [audio_synth.block_frames * channels]i16 = undefined;
+    var out_b: [audio_synth.block_frames * channels]i16 = undefined;
     for (0..20) |_| a.mix(&out_a);
     const Root = struct { mixer: *Mixer };
     var buf: [dump.size(Root)]u8 = undefined;

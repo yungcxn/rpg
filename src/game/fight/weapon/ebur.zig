@@ -1,14 +1,14 @@
 //! Ebur, the ivory bow turning to light: far arrows, the fan, the volley, the piercing shot
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 // kb/design/weapons.txt Ebur; the arrows, the levels and the perfect release:
 // system/weapon/Ebur.zig
 
-const tile = engine_shader_layout.tile_px;
+const tile = layout.tile_px;
 // px an arrow flies at level 1 (each level a tile further), the volley's mid reach, the piercing
 // shot's long line; across: the fan's and the volley's spread at the reach's end
 pub const range = 8 * tile;
@@ -26,8 +26,8 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
 // shortcut: the claw's whoosh and rake stand in for the bow's own, until ebur-sounds
-pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
-pub const hit_sprays = FxSpray.none;
+pub const sounds: FightSounds = .{ .swing = .claw, .hit = .rake };
+pub const hit_sprays = Spray.none;
 
 /// the arrows a move looses at once at `gain` levels over the first: the fan and the volley
 /// widen by two a level (kb/design/weapons.txt Ebur levels), the rest one
@@ -97,7 +97,7 @@ pub const moves = .{
         .step = 0,
         .chain_from = draw_cycle - 1,
         .cancel_from = 0,
-        .niche = .{ .walk = engine_fixed.sub(0.5), .held = .flurry, .let_go = .light2 },
+        .niche = .{ .walk = fixed.sub(0.5), .held = .flurry, .let_go = .light2 },
     },
     .heavy = blk: {
         var out = shot(10, 18, 9, 10);
@@ -117,7 +117,7 @@ pub const moves = .{
         out.chain = .light1;
         out.chain_from = 12;
         out.cancel_from = 16;
-        out.niche.back_hop = engine_fixed.sub(tile);
+        out.niche.back_hop = fixed.sub(tile);
         break :blk out;
     },
     // the piercing shot: one long arrow through every machine on its line

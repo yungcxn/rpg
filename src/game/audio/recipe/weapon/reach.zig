@@ -1,10 +1,10 @@
 //! chip recipes of Shepherd's Reach: a long ash haft, a narrow point, the crook's bell
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // the haft slid through the hands: a dry knock of wood on the grip
-fn grip(comptime pitch: f32, comptime vol: f32) engine_audio_synth.Segment {
+fn grip(comptime pitch: f32, comptime vol: f32) audio_synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.018,
@@ -23,7 +23,7 @@ fn stab(
     comptime low: f32,
     comptime high: f32,
     comptime vol: f32,
-) [3]engine_audio_synth.Segment {
+) [3]audio_synth.Segment {
     return .{
         .{
             .wave = .noise,
@@ -55,8 +55,8 @@ fn stab(
 }
 
 // the jab: the haft knocks in the hands, the point flicks out and back
-pub const reach_jab: []const engine_audio_synth.Segment =
-    &([_]engine_audio_synth.Segment{grip(340, 0.07)} ++ stab(
+pub const reach_jab: []const audio_synth.Segment =
+    &([_]audio_synth.Segment{grip(340, 0.07)} ++ stab(
         0.1,
         3200,
         10500,
@@ -64,7 +64,7 @@ pub const reach_jab: []const engine_audio_synth.Segment =
     ));
 
 // the stepping thrust: the front foot plants, the haft slides long, the point drives through
-pub const reach_thrust: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const reach_thrust: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .triangle, .dur = 0.05, .freq = 140, .freq_end = 90, .vol = 0.16, .detune = 20 },
     .{
         .wave = .noise,
@@ -78,7 +78,7 @@ pub const reach_thrust: []const engine_audio_synth.Segment = &([_]engine_audio_s
 } ++ stab(0.17, 2200, 9500, 0.2));
 
 // Reach comes down level for the run: the grip settles, the long haft swings down low
-pub const reach_level: []const engine_audio_synth.Segment = &.{
+pub const reach_level: []const audio_synth.Segment = &.{
     grip(260, 0.08),
     .{
         .wave = .noise,
@@ -93,7 +93,7 @@ pub const reach_level: []const engine_audio_synth.Segment = &.{
 };
 
 // the bell on the crook jostled as the heavy swings: two small taps
-fn jingle(comptime pitch: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
+fn jingle(comptime pitch: f32, comptime vol: f32) [2]audio_synth.Segment {
     return .{
         .{ .wave = .pulse, .duty = 0.125, .dur = 0.035, .freq = pitch, .vol = vol, .detune = 25 },
         .{
@@ -109,7 +109,7 @@ fn jingle(comptime pitch: f32, comptime vol: f32) [2]engine_audio_synth.Segment 
 }
 
 // the heavy's arc: the crook swept round wide and low, the bell shaken on its end
-pub const reach_hook: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const reach_hook: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.09,
@@ -123,7 +123,7 @@ pub const reach_hook: []const engine_audio_synth.Segment = &([_]engine_audio_syn
 } ++ jingle(1900, 0.03));
 
 // the rake: the point swept a full round, tearing through the turf on the way, the air easing
-pub const reach_rake: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{.{
+pub const reach_rake: []const audio_synth.Segment = &([_]audio_synth.Segment{.{
     .wave = .noise,
     .dur = 0.1,
     .freq = 800,
@@ -131,7 +131,7 @@ pub const reach_rake: []const engine_audio_synth.Segment = &([_]engine_audio_syn
     .vol = 0.04,
     .vol_end = 0.15,
     .soft = 0.4,
-}} ++ engine_audio_segment.tremolo(.{
+}} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.18,
     .freq = 2600,
@@ -139,12 +139,12 @@ pub const reach_rake: []const engine_audio_synth.Segment = &([_]engine_audio_syn
     .vol = 0.15,
     .vol_end = 0.1,
     .soft = 0.55,
-}, 28, 0.55) ++ [_]engine_audio_synth.Segment{
+}, 28, 0.55) ++ [_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.1, .freq = 1700, .freq_end = 700, .vol = 0.1, .soft = 0.35 },
 });
 
 // the hop back: the front foot scuffs off, the body flies back through the air
-pub const reach_hop: []const engine_audio_synth.Segment = &.{
+pub const reach_hop: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.025, .freq = 2200, .freq_end = 700, .vol = 0.1, .soft = 0.5 },
     .{
         .wave = .noise,
@@ -158,7 +158,7 @@ pub const reach_hop: []const engine_audio_synth.Segment = &.{
 };
 
 // the hop lands: both feet together, a soft heavy thud with grit under it
-pub const reach_land: []const engine_audio_synth.Segment = &.{
+pub const reach_land: []const audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.06,
@@ -173,7 +173,7 @@ pub const reach_land: []const engine_audio_synth.Segment = &.{
 };
 
 // a jab's point into plate: a sharp tick, the plate punched, the point drawn back out
-pub const reach_stab: []const engine_audio_synth.Segment = &.{
+pub const reach_stab: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = 0.2, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -189,7 +189,7 @@ pub const reach_stab: []const engine_audio_synth.Segment = &.{
 };
 
 // the thrust's point drives in deep and shoves the body back
-pub const reach_pierce: []const engine_audio_synth.Segment = &.{
+pub const reach_pierce: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 7000, .vol = 0.24, .soft = 0.6 },
     .{
         .wave = .pulse,
@@ -214,7 +214,7 @@ pub const reach_pierce: []const engine_audio_synth.Segment = &.{
 };
 
 // the run's haft shoulders a mob out of the way: wood on plate, the plate scraping aside
-pub const reach_shove: []const engine_audio_synth.Segment = &.{
+pub const reach_shove: []const audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.05,
@@ -231,7 +231,7 @@ pub const reach_shove: []const engine_audio_synth.Segment = &.{
 // the crook's bell struck on a mob, by blade level: what turns it annoying (1 the plain
 // crook's iron sheep bell, a dull clonk; 2 the brass bell, a bright ring; 3 brass over the
 // leaf blade's steel, a long peal beating as it fades)
-pub const reach_bell_1: []const engine_audio_synth.Segment = &.{
+pub const reach_bell_1: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 3000, .freq_end = 1500, .vol = 0.22, .soft = 0.5 },
     // a cowbell's two partials (x1.48): the second voice 680 cents up
     .{
@@ -248,7 +248,7 @@ pub const reach_bell_1: []const engine_audio_synth.Segment = &.{
 };
 
 // a handbell's partial at x2.4: the second voice 1516 cents up
-pub const reach_bell_2: []const engine_audio_synth.Segment = &.{
+pub const reach_bell_2: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 9000, .vol = 0.18, .soft = 0.7 },
     .{
         .wave = .triangle,
@@ -263,7 +263,7 @@ pub const reach_bell_2: []const engine_audio_synth.Segment = &.{
     },
 };
 
-pub const reach_bell_3: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const reach_bell_3: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.008, .freq = 11000, .vol = 0.18, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -275,7 +275,7 @@ pub const reach_bell_3: []const engine_audio_synth.Segment = &([_]engine_audio_s
         .vol_end = 0.06,
         .detune = 18,
     },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .triangle,
     .dur = 0.44,
     .freq = 1760,
@@ -304,20 +304,20 @@ const ring_ring_share = 0.7;
 const click_s = 0.02;
 
 fn struck(
-    comptime bell: []const engine_audio_synth.Segment,
+    comptime bell: []const audio_synth.Segment,
     comptime force: f32,
     comptime ring: f32,
-) []const engine_audio_synth.Segment {
-    var out = engine_audio_segment.at_gain(bell[0..bell.len].*, force);
-    for (&out) |*segment| {
-        if (segment.dur > click_s) segment.dur *= ring;
+) []const audio_synth.Segment {
+    var out = segment.at_gain(bell[0..bell.len].*, force);
+    for (&out) |*piece| {
+        if (piece.dur > click_s) piece.dur *= ring;
     }
     const final = out;
     return &final;
 }
 
 // the crook catches a mob in the rake: a hooked scrape, rising as it drags
-pub const reach_catch: []const engine_audio_synth.Segment = &.{
+pub const reach_catch: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.03, .freq = 6000, .freq_end = 3000, .vol = 0.14, .soft = 0.5 },
     .{
         .wave = .pulse,
@@ -333,7 +333,7 @@ pub const reach_catch: []const engine_audio_synth.Segment = &.{
 };
 
 // a blow a guard turns: the point skids off plate, a thin rising squeal
-pub const reach_clink: []const engine_audio_synth.Segment = &.{
+pub const reach_clink: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 11000, .vol = 0.14, .soft = 0.7 },
     .{
         .wave = .pulse,
@@ -368,10 +368,10 @@ pub const reach_dang = bell_swing(.{ 1568, 0.24 }, .{ 392, 1516, 0.95, 2.5, 0.37
 pub const reach_dong = bell_swing(.{ 784, 0.3 }, .{ 196, 1902, 1.0, 1.8, 0.44 });
 
 // strike: its partial hz and loudness; hum: hz, the partial in cents, seconds, beat hz, loudness
-fn bell_swing(comptime strike: [2]f32, comptime hum: [5]f32) []const engine_audio_synth.Segment {
-    const out = [_]engine_audio_synth.Segment{
+fn bell_swing(comptime strike: [2]f32, comptime hum: [5]f32) []const audio_synth.Segment {
+    const out = [_]audio_synth.Segment{
         // after the jab's grip knock
-        engine_audio_segment.rest(0.04),
+        segment.rest(0.04),
         .{
             .wave = .noise,
             .dur = 0.008,
@@ -389,7 +389,7 @@ fn bell_swing(comptime strike: [2]f32, comptime hum: [5]f32) []const engine_audi
             .vol_end = 0.5 * strike[1],
             .detune = 1516,
         },
-    } ++ engine_audio_segment.ring(.{
+    } ++ segment.ring(.{
         .wave = .triangle,
         .dur = hum[2],
         .freq = hum[0],

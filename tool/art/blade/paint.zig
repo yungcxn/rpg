@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Grid = @import("../Grid.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const palette = @import("palette");
 
 // lit: the edge faces the upper left light; tick: the frame (the hum and the blink run on it);
@@ -202,7 +202,7 @@ fn glint_at(len: f32, frame: u32) f32 {
 // tongues lick up the screen whatever the blade's angle, so none ever hangs under the feet)
 fn tongue_at(along: f32, frame: u32) bool {
     const slot: i32 = @intFromFloat(@floor(along / 2.5));
-    return hash.at(slot, @intCast(frame), 0) % 3 == 0;
+    return art_hash.at(slot, @intCast(frame), 0) % 3 == 0;
 }
 
 // a 4 point sparkle at the blade's tip: a snow centre, arms in `arm`

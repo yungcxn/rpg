@@ -2,17 +2,17 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const fx_particle = @import("../../fx/particle.zig");
-const fx_particle_kind = @import("../../fx/particle/kind.zig");
-const EngineSorted = @import("engine:Sorted.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
-const Seen = @import("Seen.zig");
-const blade = @import("blade.zig");
+const game_fx_particle = @import("../../fx/particle.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
+const Sorted = @import("engine:Sorted.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const vecmath = @import("engine:vecmath.zig");
+const FightSeen = @import("Seen.zig");
+const fight_blade = @import("blade.zig");
 const Player = @import("../../Player.zig");
-const SystemWeaponWellchain = @import("../../system/weapon/Wellchain.zig");
-const art_base_blade_pack = @import("../../art/base/blade_pack.zig");
+const Wellchain = @import("../../system/weapon/Wellchain.zig");
+const base_blade_pack = @import("../../art/base/blade_pack.zig");
 const blade_room = @import("blade_room");
 const player_look = @import("../../player/look.zig");
 
@@ -33,12 +33,12 @@ pub const rope_look = 3;
 pub const Run = struct { hand: [2]f32, head: [2]f32, sag: f32 };
 
 /// `key`: the blade's sort key
-pub fn add_links(sorted: *EngineSorted, run: Run, look: u2, key: f32) void {
-    var out: [max_sprites]engine_shader_layout.Sprite = undefined;
+pub fn add_links(sorted: *Sorted, run: Run, look: u2, key: f32) void {
+    var out: [max_sprites]layout.Sprite = undefined;
     for (sprites(run, look, &out)) |sprite| sorted.add_keyed(sprite, key);
 }
 
-pub fn add(_: *EngineSorted, _: Seen) void {}
+pub fn add(_: *Sorted, _: FightSeen) void {}
 
 // the hand in a swing: the links from the hand along the frame's angle to the head, or to the
 // head the game holds (the cast's line, the catch, the leap's hold, the slam's ring), the
@@ -50,9 +50,9 @@ const slack = [_]f32{ 3, 1, 0, 2, 5 };
 const slam_rest_slack = 3;
 
 pub fn hand(
-    sorted: *EngineSorted,
-    seen: Seen,
-    figure: engine_shader_layout.Sprite,
+    sorted: *Sorted,
+    seen: FightSeen,
+    figure: layout.Sprite,
     key: f32,
 ) bool {
     const player = seen.player;
@@ -65,7 +65,7 @@ pub fn hand(
     var sag = slack[@min(phase, slack.len - 1)];
     var shift = [2]f32{ 0, 0 };
     var head_phase = phase;
-    if (SystemWeaponWellchain.head(
+    if (Wellchain.head(
         &seen.runs.wellchain,
         player,
         seen.mobs,
@@ -81,7 +81,7 @@ pub fn hand(
         shift = .{ head[0] - drawn[0], head[1] - drawn[1] };
     }
     add_links(sorted, .{ .hand = held.hand, .head = head, .sag = sag }, look, key);
-    const swung = blade.framed(
+    const swung = fight_blade.framed(
         player,
         player_look.blade_block(player),
         player_look.smeared(player),
@@ -91,14 +91,14 @@ pub fn hand(
         shift,
     );
     if (swung) |sprite| sorted.add_keyed(sprite, key);
-    if (blade.charge_glint(player, look, figure)) |glint| sorted.add_keyed(glint, key);
+    if (fight_blade.charge_glint(player, look, figure)) |glint| sorted.add_keyed(glint, key);
     return true;
 }
 
 // a chain frame's hand in the world and where its head starts, the left facing mirrored
 fn grip_at(
     player: *const Player,
-    figure: engine_shader_layout.Sprite,
+    figure: layout.Sprite,
     frame: u32,
 ) ?struct { hand: [2]f32, head: [2]f32 } {
     const facing: usize = switch (player.dir) {
@@ -107,9 +107,9 @@ fn grip_at(
         .up => 2,
     };
     const block = player_look.blade_block(player);
-    const grip = art_base_blade_pack.grip(block, facing, frame) orelse return null;
+    const grip = base_blade_pack.grip(block, facing, frame) orelse return null;
     const flip = player.dir == .left;
-    const corner = blade.cell_corner(player, figure);
+    const corner = fight_blade.cell_corner(player, figure);
     const cell_x = @as(f32, @floatFromInt(@as(i32, blade_room.room.left) + grip.x)) + 0.5;
     const cell_w: f32 = @floatFromInt(blade_room.cell_px[0]);
     const hand_at = [2]f32{
@@ -129,28 +129,28 @@ fn grip_at(
 pub fn sprites(
     run: Run,
     look: u2,
-    out: *[max_sprites]engine_shader_layout.Sprite,
-) []const engine_shader_layout.Sprite {
+    out: *[max_sprites]layout.Sprite,
+) []const layout.Sprite {
     const bend = [2]f32{
         (run.hand[0] + run.head[0]) / 2,
         (run.hand[1] + run.head[1]) / 2 + 2 * run.sag,
     };
     const along = [2]f32{ run.head[0] - run.hand[0], run.head[1] - run.hand[1] };
-    const len = engine_vecmath.len(along) + run.sag;
+    const len = vecmath.len(along) + run.sag;
     const links: usize = @min(@as(usize, @intFromFloat(len / link_gap)), max_links);
     if (links < 2) return out[0..0];
     var at: [max_links][2]f32 = undefined;
-    var shapes: [max_links]fx_particle_kind.Shape = undefined;
+    var shapes: [max_links]particle_kind.Shape = undefined;
     for (1..links) |link| {
         const share = @as(f32, @floatFromInt(link)) / @as(f32, @floatFromInt(links));
-        at[link] = engine_vecmath.bezier(run.hand, bend, run.head, share);
+        at[link] = vecmath.bezier(run.hand, bend, run.head, share);
         const flat = link % 2 == 0;
         shapes[link] = if (flat)
-            shape_along(engine_vecmath.bezier_tangent(run.hand, bend, run.head, share))
+            shape_along(vecmath.bezier_tangent(run.hand, bend, run.head, share))
         else
             .dot;
     }
-    const ink = fx_particle.shape_cell(.plus, .ink, false);
+    const ink = game_fx_particle.shape_cell(.plus, .ink, false);
     var n: usize = 0;
     for (1..links) |link| {
         const both = pixels(at[link], shapes[link]);
@@ -163,21 +163,21 @@ pub fn sprites(
     const tone = tones[look];
     for (1..links) |link| {
         const color = if (shapes[link] == .dot) tone[1] else tone[0];
-        out[n] = dot(at[link], fx_particle.shape_cell(shapes[link], color, false));
+        out[n] = dot(at[link], game_fx_particle.shape_cell(shapes[link], color, false));
         n += 1;
     }
     return out[0..n];
 }
 
-fn dot(at: [2]f32, cell: u32) engine_shader_layout.Sprite {
-    const origin = fx_particle.origin;
-    return engine_sheet_cell.flat(
-        engine_sheet_cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], cell, 1, 1),
+fn dot(at: [2]f32, sheet_cell: u32) layout.Sprite {
+    const origin = game_fx_particle.origin;
+    return cell.flat(
+        cell.sprite(@floor(at[0]) - origin[0], @floor(at[1]) - origin[1], sheet_cell, 1, 1),
     );
 }
 
 // a flat ring's 2 px shape along the chain: across, upright or on either diagonal
-fn shape_along(direction: [2]f32) fx_particle_kind.Shape {
+fn shape_along(direction: [2]f32) particle_kind.Shape {
     const run_x = @abs(direction[0]);
     const run_y = @abs(direction[1]);
     if (run_x >= 2 * run_y) return .wide;
@@ -186,7 +186,7 @@ fn shape_along(direction: [2]f32) fx_particle_kind.Shape {
 }
 
 // the px a shape inks put at `p` (particles' shape cells, from their origin px)
-fn pixels(at: [2]f32, shape: fx_particle_kind.Shape) [2][2]f32 {
+fn pixels(at: [2]f32, shape: particle_kind.Shape) [2][2]f32 {
     return switch (shape) {
         .wide => .{ at, .{ at[0] + 1, at[1] } },
         .tall => .{ at, .{ at[0], at[1] - 1 } },
@@ -197,17 +197,17 @@ fn pixels(at: [2]f32, shape: fx_particle_kind.Shape) [2][2]f32 {
 }
 
 test "chain: links run from the hand to the head, outlines first, a hanging run sags" {
-    var out: [max_sprites]engine_shader_layout.Sprite = undefined;
+    var out: [max_sprites]layout.Sprite = undefined;
     const taut = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 0 }, 0, &out);
     try std.testing.expect(taut.len >= 7 * 2);
-    const origin = fx_particle.origin;
+    const origin = game_fx_particle.origin;
     var lowest: f32 = 0;
     for (taut) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest <= 1);
-    var hung: [max_sprites]engine_shader_layout.Sprite = undefined;
+    var hung: [max_sprites]layout.Sprite = undefined;
     const sag = sprites(.{ .hand = .{ 0, 0 }, .head = .{ 20, 0 }, .sag = 4 }, 1, &hung);
     lowest = 0;
     for (sag) |sprite| lowest = @max(lowest, sprite.y + origin[1]);
     try std.testing.expect(lowest >= 3);
-    try std.testing.expectEqual(fx_particle.shape_cell(.plus, .ink, false), sag[0].cell);
+    try std.testing.expectEqual(game_fx_particle.shape_cell(.plus, .ink, false), sag[0].cell);
 }

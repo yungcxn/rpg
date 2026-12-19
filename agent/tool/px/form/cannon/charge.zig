@@ -3,7 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const Canvas = @import("../Canvas.zig");
-const fx = @import("../fx.zig");
+const form_fx = @import("../fx.zig");
 const cannon = @import("../cannon.zig");
 
 pub fn charge(
@@ -16,29 +16,29 @@ pub fn charge(
     bx: f64,
     gy: f64,
 ) void {
-    const cs = fx.float(c - cannon.reach[stage]);
+    const cs = form_fx.float(c - cannon.reach[stage]);
     switch (stage) {
         0 => {
             if (c >= 3) {
                 if (t % 2 == 0) canvas.put(x, y, .snow);
-                fx.converge(canvas, t, 3, 6, 9, x, y, 0, &.{.sky}, 1);
+                form_fx.converge(canvas, t, 3, 6, 9, x, y, 0, &.{.sky}, 1);
             }
         },
         1 => {
-            fx.converge(canvas, t, 8, 7, 18, x, y, 3, &.{ .sky, .snow, .sky }, 2);
+            form_fx.converge(canvas, t, 8, 7, 18, x, y, 3, &.{ .sky, .snow, .sky }, 2);
             canvas.disc(x, y, 1.3, .sky, 1.0);
             canvas.put(x, y, .snow);
         },
         2 => {
-            fx.converge(canvas, t, 5, 8, 22, x, y, 1, &.{ .orange, .sand }, 3);
-            fx.converge(canvas, t + 3, 5, 8, 18, x, y, 0, &.{ .sand, .snow }, 4);
+            form_fx.converge(canvas, t, 5, 8, 22, x, y, 1, &.{ .orange, .sand }, 3);
+            form_fx.converge(canvas, t + 3, 5, 8, 18, x, y, 0, &.{ .sand, .snow }, 4);
             for (0..9) |e| {
                 const climb = @mod(
-                    fx.float(t) * (1.2 + fx.noise(e, 21)) + fx.noise(e, 22) * 26,
+                    form_fx.float(t) * (1.2 + form_fx.noise(e, 21)) + form_fx.noise(e, 22) * 26,
                     26,
                 );
-                const ex = bx - 9 + fx.noise(e, 23) * 18 + @sin(
-                    fx.float(t) * 0.5 + fx.float(e),
+                const ex = bx - 9 + form_fx.noise(e, 23) * 18 + @sin(
+                    form_fx.float(t) * 0.5 + form_fx.float(e),
                 ) * 1.2;
                 canvas.put(
                     ex,
@@ -50,20 +50,20 @@ pub fn charge(
                     },
                 );
             }
-            const pulse = fx.float(t % 6) / 6.0;
-            fx.loop(canvas, bx, gy, 8 + pulse * 4, 2.2 + pulse, .orange, 0, 0);
-            if (t % 3 == 0) fx.ray(
+            const pulse = form_fx.float(t % 6) / 6.0;
+            form_fx.loop(canvas, bx, gy, 8 + pulse * 4, 2.2 + pulse, .orange, 0, 0);
+            if (t % 3 == 0) form_fx.ray(
                 canvas,
                 x,
                 y,
-                -std.math.pi / 2.0 + (fx.noise(t, 31) - 0.5) * 2,
+                -std.math.pi / 2.0 + (form_fx.noise(t, 31) - 0.5) * 2,
                 6,
                 &.{ .sand, .orange },
             );
             const grow = @min(1.4, cs * 0.06);
             const r: f64 = (if (t % 4 < 2) @as(f64, 3.4) else 2.8) + grow;
-            fx.ragged(canvas, x, y, r + 1.2, 0.8, .red, t, 1.0);
-            fx.orb(canvas, x, y, r, &.{ .orange, .sand, .snow }, 0.6);
+            form_fx.ragged(canvas, x, y, r + 1.2, 0.8, .red, t, 1.0);
+            form_fx.orb(canvas, x, y, r, &.{ .orange, .sand, .snow }, 0.6);
         },
         3 => {
             wind(
@@ -77,17 +77,19 @@ pub fn charge(
                 11,
             );
             for (0..5) |p| {
-                const lift = @mod(fx.float(t) * 0.7 + fx.noise(p, 13) * 8, 8);
+                const lift = @mod(form_fx.float(t) * 0.7 + form_fx.noise(p, 13) * 8, 8);
                 const color: palette.Color = if (p % 2 == 0) .rust else .wine;
-                canvas.put(bx - 12 + fx.noise(p, 14) * 26, gy - lift, color);
+                canvas.put(bx - 12 + form_fx.noise(p, 14) * 26, gy - lift, color);
             }
             for (0..2) |o| {
                 for (0..4) |j| {
-                    const a = fx.float(t) * 0.75 - fx.float(j) * 0.32 + fx.float(o) * std.math.pi;
+                    const a = form_fx.float(
+                        t,
+                    ) * 0.75 - form_fx.float(j) * 0.32 + form_fx.float(o) * std.math.pi;
                     const ox = x - 2 + @cos(a) * 10;
                     const oy = y + @sin(a) * 4.5;
                     if (j == 0) {
-                        fx.orb(canvas, ox, oy, 1.8, &.{ .pink, .peach, .snow }, 0);
+                        form_fx.orb(canvas, ox, oy, 1.8, &.{ .pink, .peach, .snow }, 0);
                     } else canvas.put(ox, oy, switch (j) {
                         1 => .peach,
                         2 => .pink,
@@ -95,14 +97,14 @@ pub fn charge(
                     });
                 }
             }
-            fx.converge(canvas, t, 6, 9, 27, x, y, 1, &.{ .pink, .peach }, 5);
-            fx.converge(canvas, t + 4, 6, 9, 22, x, y, 0, &.{ .peach, .snow }, 6);
+            form_fx.converge(canvas, t, 6, 9, 27, x, y, 1, &.{ .pink, .peach }, 5);
+            form_fx.converge(canvas, t + 4, 6, 9, 22, x, y, 0, &.{ .peach, .snow }, 6);
             if (t % 2 == 0) bolt(
                 canvas,
                 x,
                 y,
-                x + (fx.noise(t, 1) - 0.5) * 30,
-                y + 4 + fx.noise(t, 2) * 10,
+                x + (form_fx.noise(t, 1) - 0.5) * 30,
+                y + 4 + form_fx.noise(t, 2) * 10,
                 t,
                 &.{ .peach, .snow },
             );
@@ -110,26 +112,38 @@ pub fn charge(
                 canvas,
                 x,
                 y,
-                bx + (fx.noise(t, 8) - 0.5) * 24,
+                bx + (form_fx.noise(t, 8) - 0.5) * 24,
                 gy,
                 t + 5,
                 &.{ .pink, .snow },
             );
-            const pulse = fx.float(t % 6) / 6.0;
-            fx.loop(canvas, bx, gy, 10 + pulse * 5, 2.8 + pulse, .pink, 0, 0);
-            fx.loop(canvas, bx, gy, 7 + pulse * 3, 2 + pulse * 0.6, .purple, 6, fx.float(t) * 0.2);
+            const pulse = form_fx.float(t % 6) / 6.0;
+            form_fx.loop(canvas, bx, gy, 10 + pulse * 5, 2.8 + pulse, .pink, 0, 0);
+            form_fx.loop(
+                canvas,
+                bx,
+                gy,
+                7 + pulse * 3,
+                2 + pulse * 0.6,
+                .purple,
+                6,
+                form_fx.float(t) * 0.2,
+            );
             const grow = @min(3.0, cs * 0.1);
             const r = (if (t % 4 < 2) @as(f64, 4.6) else 4.0) + grow;
-            fx.ragged(canvas, x, y, r + 1.4, 1.0, .purple, t, 1.0);
-            fx.orb(canvas, x, y, r, &.{ .purple, .pink, .peach, .snow }, 0.6);
+            form_fx.ragged(canvas, x, y, r + 1.4, 1.0, .purple, t, 1.0);
+            form_fx.orb(canvas, x, y, r, &.{ .purple, .pink, .peach, .snow }, 0.6);
         },
         else => {
-            fx.loop(canvas, bx, gy - 12, 22, 17, .sky, 9, fx.float(t) * 0.12);
-            fx.loop(canvas, bx, gy - 12, 26, 20, .navy, 13, -fx.float(t) * 0.08);
+            form_fx.loop(canvas, bx, gy - 12, 22, 17, .sky, 9, form_fx.float(t) * 0.12);
+            form_fx.loop(canvas, bx, gy - 12, 26, 20, .navy, 13, -form_fx.float(t) * 0.08);
             for (0..14) |s| {
-                const sx = bx - 18 + fx.float(s) * 2.8 + (fx.noise(s, 9) - 0.5) * 2;
-                const len = 3 + fx.noise(s, 2) * 6;
-                const climb = @mod(fx.float(t) * (2.4 + fx.noise(s, 4)) + fx.noise(s, 7) * 40, 40);
+                const sx = bx - 18 + form_fx.float(s) * 2.8 + (form_fx.noise(s, 9) - 0.5) * 2;
+                const len = 3 + form_fx.noise(s, 2) * 6;
+                const climb = @mod(
+                    form_fx.float(t) * (2.4 + form_fx.noise(s, 4)) + form_fx.noise(s, 7) * 40,
+                    40,
+                );
                 const sy = gy - climb;
                 const g = cannon.prism[(s + t / 2) % cannon.prism.len];
                 var d: f64 = 0;
@@ -137,9 +151,9 @@ pub fn charge(
             }
             wind(canvas, t, x, y, 12, 56, &.{ .snow, .sky, .blue }, 17);
             for (0..8) |r| {
-                const a = fx.float(r) * std.math.tau / 8 + fx.float(t) * 0.18;
+                const a = form_fx.float(r) * std.math.tau / 8 + form_fx.float(t) * 0.18;
                 const len: f64 = if (r % 2 == 0) @as(f64, 11) else 6;
-                fx.ray(
+                form_fx.ray(
                     canvas,
                     x + @cos(a) * 4,
                     y + @sin(a) * 4,
@@ -148,14 +162,22 @@ pub fn charge(
                     if (r % 2 == 0) &.{ .snow, .sky, .blue } else &.{ .peach, .clear },
                 );
             }
-            fx.converge(canvas, t, 12, 8, 34, x, y, 2, &.{ .sky, .peach, .sand, .lime }, 7);
+            form_fx.converge(canvas, t, 12, 8, 34, x, y, 2, &.{ .sky, .peach, .sand, .lime }, 7);
             if (t % 2 == 0) {
                 const side: f64 = if (t % 4 == 0) -1 else 1;
-                bolt(canvas, bx + side * (10 + fx.noise(t, 5) * 8), gy, x, y, t, &.{ .sky, .snow });
+                bolt(
+                    canvas,
+                    bx + side * (10 + form_fx.noise(t, 5) * 8),
+                    gy,
+                    x,
+                    y,
+                    t,
+                    &.{ .sky, .snow },
+                );
             }
-            const pulse = fx.float(t % 4) / 4.0;
-            fx.loop(canvas, bx, gy, 13 + pulse * 6, 3.4 + pulse, .snow, 0, 0);
-            fx.loop(
+            const pulse = form_fx.float(t % 4) / 4.0;
+            form_fx.loop(canvas, bx, gy, 13 + pulse * 6, 3.4 + pulse, .snow, 0, 0);
+            form_fx.loop(
                 canvas,
                 bx,
                 gy,
@@ -163,21 +185,21 @@ pub fn charge(
                 2.4,
                 cannon.prism[t % cannon.prism.len],
                 5,
-                fx.float(t) * 0.3,
+                form_fx.float(t) * 0.3,
             );
             const grow = @min(4.0, cs * 0.16);
             const r = (if (t % 2 == 0) @as(f64, 6.2) else 5.4) + grow;
-            fx.ragged(canvas, x, y, r + 1.6, 1.0, .navy, t, 1.0);
-            fx.orb(canvas, x, y, r, &.{ .blue, .sky, .snow, .snow }, 0.8);
+            form_fx.ragged(canvas, x, y, r + 1.6, 1.0, .navy, t, 1.0);
+            form_fx.orb(canvas, x, y, r, &.{ .blue, .sky, .snow, .snow }, 0.8);
             canvas.put(x + 2, y - 1, .snow);
         },
     }
     for (cannon.reach[1..], 1..) |r, s| {
         if (s > stage or c < r or c - r > 6) continue;
-        const k = fx.float(c - r);
+        const k = form_fx.float(c - r);
         const ramp = cannon.ramps[s];
-        const big = 2.5 + fx.float(s) * (if (s >= 2) @as(f64, 2.4) else 1.6);
-        fx.loop(
+        const big = 2.5 + form_fx.float(s) * (if (s >= 2) @as(f64, 2.4) else 1.6);
+        form_fx.loop(
             canvas,
             x,
             y,
@@ -187,18 +209,27 @@ pub fn charge(
             if (k >= 3) 5 else 0,
             0,
         );
-        if (k < 3) fx.loop(canvas, x, y, 2 + k * big * 0.7, 1.5 + k * big * 0.5, ramp[3], 0, 0);
+        if (k < 3) form_fx.loop(
+            canvas,
+            x,
+            y,
+            2 + k * big * 0.7,
+            1.5 + k * big * 0.5,
+            ramp[3],
+            0,
+            0,
+        );
         if (k < 2) {
-            const w = 5 + fx.float(s) * 4 - k * 3;
-            fx.star(canvas, x, y, w, w * 0.7, &.{ .snow, .snow, ramp[2] });
+            const w = 5 + form_fx.float(s) * 4 - k * 3;
+            form_fx.star(canvas, x, y, w, w * 0.7, &.{ .snow, .snow, ramp[2] });
         }
         if (s >= 3 and k >= 1) {
-            fx.loop(
+            form_fx.loop(
                 canvas,
                 bx,
                 gy,
-                6 + k * fx.float(s) * 3,
-                2 + k * fx.float(s) * 0.7,
+                6 + k * form_fx.float(s) * 3,
+                2 + k * form_fx.float(s) * 0.7,
                 if (k < 3) .snow else ramp[2],
                 if (k > 3) 7 else 0,
                 0,
@@ -222,8 +253,8 @@ fn wind(
         const shifted = t + p * life / n;
         const age = shifted % life;
         const round = shifted / life;
-        const a = fx.noise(p + seed * 31, round) * std.math.tau;
-        const r = r0 * (1 - fx.float(age) / fx.float(life)) + 3;
+        const a = form_fx.noise(p + seed * 31, round) * std.math.tau;
+        const r = r0 * (1 - form_fx.float(age) / form_fx.float(life)) + 3;
         const len = 3 + r * 0.12;
         const ax = x + @cos(a) * r;
         const ay = y + @sin(a) * r * 0.75;
@@ -247,10 +278,10 @@ fn bolt(
     var px = ax;
     var py = ay;
     for (1..n + 1) |i| {
-        const u = fx.float(i) / fx.float(n);
-        const jitter = if (i == n) 0 else (fx.noise(i, t) - 0.5) * 6;
+        const u = form_fx.float(i) / form_fx.float(n);
+        const jitter = if (i == n) 0 else (form_fx.noise(i, t) - 0.5) * 6;
         const qx = ax + (bx - ax) * u + jitter;
-        const qy = ay + (by - ay) * u + (fx.noise(t, i) - 0.5) * 3;
+        const qy = ay + (by - ay) * u + (form_fx.noise(t, i) - 0.5) * 3;
         canvas.line(px, py, qx, qy, colors[i % colors.len .. i % colors.len + 1]);
         px = qx;
         py = qy;
@@ -259,8 +290,8 @@ fn bolt(
 
 pub fn gloom(canvas: Canvas, cx: f64, cy: f64, r: f64, amount: f64) void {
     for (0..canvas.h) |yi| for (0..canvas.w) |xi| {
-        const x = fx.float(xi);
-        const y = fx.float(yi);
+        const x = form_fx.float(xi);
+        const y = form_fx.float(yi);
         const d = std.math.hypot(x - cx, (y - cy) * 2.6) / r;
         if (d > 1) continue;
         const ground_index: u4 = @intCast(canvas.px[yi * canvas.w + xi]);
@@ -273,18 +304,18 @@ pub fn gloom(canvas: Canvas, cx: f64, cy: f64, r: f64, amount: f64) void {
 
 pub fn pool(canvas: Canvas, c: usize, stage: usize, cx: f64) void {
     if (stage == 4) {
-        const radius = @min(44.0, 18 + fx.float(c - cannon.reach[4]) * 1.8);
-        gloom(canvas, cx + 2, fx.ground - 1, radius, 1.0);
+        const radius = @min(44.0, 18 + form_fx.float(c - cannon.reach[4]) * 1.8);
+        gloom(canvas, cx + 2, form_fx.ground - 1, radius, 1.0);
     } else if (stage == 3 and c > 70) gloom(
         canvas,
         cx + 2,
-        fx.ground - 1,
-        @min(20.0, fx.float(c - 70)),
+        form_fx.ground - 1,
+        @min(20.0, form_fx.float(c - 70)),
         1.0,
     );
 }
 
-pub fn flash_of(stage: usize, t: usize, c: usize, x: f64, y: f64) ?fx.Tint {
+pub fn flash_of(stage: usize, t: usize, c: usize, x: f64, y: f64) ?form_fx.Tint {
     if (stage > 0 and c - cannon.reach[stage] < 2) return .{ .solid = .snow, .x = x, .y = y };
     return switch (stage) {
         0 => null,

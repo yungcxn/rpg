@@ -6,7 +6,7 @@ const std = @import("std");
 const debt = @import("debt.zig");
 const store = @import("store.zig");
 const shell = @import("shell.zig");
-const work_lint = @import("work/lint.zig");
+const lint = @import("work/lint.zig");
 
 pub const open_path = "agent/open.json";
 pub const done_path = "agent/done.jsonl";
@@ -110,7 +110,7 @@ fn run(init: std.process.Init) !void {
         try finish(io, arena, root, args[2], args[3]);
     } else if (std.mem.eql(u8, cmd, "lint")) {
         const pages = root.openDir(io, pages_path, .{}) catch null;
-        if (try work_lint.all(arena, io, root, pages, out) != 0) return error.Failed;
+        if (try lint.all(arena, io, root, pages, out) != 0) return error.Failed;
     } else return error.Usage;
 }
 
@@ -651,5 +651,5 @@ test "done: a judged job or sub names its follow up or says nothing to build" {
 }
 
 test {
-    _ = work_lint;
+    _ = lint;
 }

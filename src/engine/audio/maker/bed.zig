@@ -1,7 +1,7 @@
 //! a bed: a steady sound made live from shaped noise, so it never loops
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 // the game's bed count: Audio.start and set_levels take arrays of it, so a change fails the build
@@ -15,7 +15,7 @@ const drive_glide_s = 0.08;
 const turn_q32 = 4294967296.0;
 const quarter_turn: u32 = 1 << 30;
 const flutter_apart = [channels]u32{ 0, @intFromFloat(0.37 * turn_q32) };
-const top_hz = 0.45 * synth.rate;
+const top_hz = 0.45 * audio_synth.rate;
 
 pub const Spec = struct {
     // band center (or low pass corner) in hz and resonance
@@ -69,7 +69,7 @@ pub const State = struct {
     pub fn add(st: *State, spec: Spec, out: []f32, gain: f32, pan: f32, drive: u8) void {
         const frames = out.len / channels;
         const frames_float: f32 = @floatFromInt(frames);
-        const glide = 1 - @exp(-frames_float / (glide_s * synth.rate));
+        const glide = 1 - @exp(-frames_float / (glide_s * audio_synth.rate));
         const gain_from = st.gain;
         st.gain += (gain - gain_from) * glide;
         st.pan += (pan - st.pan) * glide;
@@ -78,12 +78,12 @@ pub const State = struct {
         const swell_from = st.swell_at;
         if (spec.driven) {
             const to = @as(f32, @floatFromInt(drive)) / 255;
-            const follow = 1 - @exp(-frames_float / (drive_glide_s * synth.rate));
+            const follow = 1 - @exp(-frames_float / (drive_glide_s * audio_synth.rate));
             st.swell_at += (to - swell_from) * follow;
         } else {
             if (st.swell_left == 0) {
                 st.swell_to = st.unit();
-                const hold = (0.5 + st.unit()) * synth.rate / @max(spec.swell_hz, 0.01);
+                const hold = (0.5 + st.unit()) * audio_synth.rate / @max(spec.swell_hz, 0.01);
                 st.swell_left = @intFromFloat(hold);
             }
             const step = @min(frames, st.swell_left);
@@ -99,7 +99,7 @@ pub const State = struct {
 
         const bend = 1 + spec.sweep * (st.swell_at - 0.5) * 2;
         const fc = std.math.clamp(spec.freq * bend, 10, top_hz);
-        const g = @tan(std.math.pi * fc / synth.rate);
+        const g = @tan(std.math.pi * fc / audio_synth.rate);
         const damp = 1 / spec.q;
         const a1 = 1 / (1 + g * (g + damp));
         const a2 = g * a1;
@@ -109,7 +109,7 @@ pub const State = struct {
         const own = spec.width;
         const shared = 1 - own;
         const norm = 1 / @sqrt(own * own + shared * shared);
-        const flutter_step: u32 = @intFromFloat(spec.flutter_hz / synth.rate * turn_q32);
+        const flutter_step: u32 = @intFromFloat(spec.flutter_hz / audio_synth.rate * turn_q32);
 
         for (0..frames) |i| {
             const t = @as(f32, @floatFromInt(i)) / frames_float;
@@ -128,7 +128,10 @@ pub const State = struct {
                 const shaped = if (spec.low) v2 else v1 * damp;
                 const flutter = if (spec.flutter == 0) 1 else blk: {
                     const turn = st.phase +% flutter_apart[channel] +% quarter_turn;
-                    const wave = @as(f32, @floatFromInt(synth.sine[turn >> 24])) / synth.full_scale;
+                    const wave = @as(
+                        f32,
+                        @floatFromInt(audio_synth.sine[turn >> 24]),
+                    ) / audio_synth.full_scale;
                     break :blk 1 - spec.flutter * (0.5 - 0.5 * wave);
                 };
                 out[i * channels + channel] += shaped * amp * flutter * sides[channel] * 32767;

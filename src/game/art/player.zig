@@ -1,45 +1,45 @@
 //! sheet strips of the player and the sword
 
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 
 const blade_room = @import("blade_room");
 const base_blade_pack = @import("base/blade_pack.zig");
 const base_sheet = @import("base/sheet.zig");
 
-pub const idle = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const idle = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = .{ .tx = 57, .ty = 0, .frames = 2 },
     .up = .{ .tx = 59, .ty = 0, .frames = 2 },
     .right = .{ .tx = 61, .ty = 0, .frames = 2 },
     .left = .{ .tx = 63, .ty = 0, .frames = 2 },
 });
-pub const move = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const move = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = .{ .tx = 33, .ty = 0, .frames = 6 },
     .up = .{ .tx = 39, .ty = 0, .frames = 6 },
     .right = .{ .tx = 45, .ty = 0, .frames = 6 },
     .left = .{ .tx = 51, .ty = 0, .frames = 6 },
 });
-pub const run = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const run = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = wide(10, 11, 6),
     .up = wide(28, 11, 6),
     .right = wide(46, 11, 6),
     .left = wide(64, 11, 6),
 });
-pub const swing = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const swing = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = wide(0, 15, 4),
     .up = wide(12, 15, 4),
     .right = wide(24, 15, 4),
     .left = wide(36, 15, 4),
 });
-pub const hurt = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const hurt = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = .{ .tx = 65, .ty = 0, .frames = 1 },
     .up = .{ .tx = 66, .ty = 0, .frames = 1 },
     .right = .{ .tx = 67, .ty = 0, .frames = 1 },
     .left = .{ .tx = 68, .ty = 0, .frames = 1 },
 });
-pub const hurt_flash = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const hurt_flash = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = .{ .tx = 69, .ty = 0, .frames = 1 },
     .up = .{ .tx = 70, .ty = 0, .frames = 1 },
     .right = .{ .tx = 71, .ty = 0, .frames = 1 },
@@ -48,14 +48,14 @@ pub const hurt_flash = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStri
 pub const lift = sideways(carrying(48, 2), 104);
 pub const carry = carrying(50, 6);
 pub const throw = sideways(carrying(56, 2), 110);
-pub const grip = engine_sheet_cell.at(88, 15);
-pub const roll = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const grip = cell.at(88, 15);
+pub const roll = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = .{ .tx = 9, .ty = 39, .frames = 9 },
     .up = .{ .tx = 0, .ty = 39, .frames = 9 },
     .right = .{ .tx = 18, .ty = 39, .frames = 9 },
     .left = .{ .tx = 18, .ty = 39, .frames = 9, .flip = true },
 });
-pub const arcs = std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Strips).init(.{
+pub const arcs = std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Strips).init(.{
     .swing = swing,
     .back = .init(.{
         .down = wide(0, 17, 4),
@@ -168,7 +168,7 @@ pub const arcs = std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Stri
     .glowy_catch = row(164, 15, 2),
 });
 // the late chop: a held coil, then the chop's own frames (its blade is the chop's)
-pub const held = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const held = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = wide(164, 11, 4),
     .up = wide(176, 11, 4),
     .right = wide(188, 11, 4),
@@ -180,14 +180,14 @@ pub const held = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).ini
 pub const read_fire = read_at(0, 4);
 pub const read_thunder = read_at(2, 6);
 // the hands scroll's (agent/workfiles/art/player/cast_hands.txt): in the free rows beside them
-pub const read_glove = std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip).init(.{
+pub const read_glove = std.enums.EnumArray(SheetStrip.Dir, SheetStrip).init(.{
     .down = wide(169, 4, 5),
     .up = wide(169, 6, 5),
     .right = wide(184, 4, 5),
     .left = wide(184, 6, 5),
 });
 
-fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip) {
+fn read_at(ty: u8, left_ty: u8) std.enums.EnumArray(SheetStrip.Dir, SheetStrip) {
     return .init(.{
         .down = wide(154, ty, 5),
         .up = wide(184, ty, 5),
@@ -203,7 +203,7 @@ pub const kitty = struct {
     pub const CatFrame = enum(u8) { aim, fire, kick, leap, rake };
     // a cat cell is square, its middle drawn over the body's
     pub const cell_tiles = 2;
-    pub const cell_px = cell_tiles * engine_shader_layout.tile_px;
+    pub const cell_px = cell_tiles * layout.tile_px;
     pub const Held = struct { cat: CatFrame, nudge: [2]i8, flash: bool = false };
 
     pub const idle_body = narrow(0, 2);
@@ -211,7 +211,7 @@ pub const kitty = struct {
     // aim, fire, kick, the release (the cat gone), aim again
     pub const aim_body = narrow(32, 5);
     pub const run_body = row(52, 76, 6);
-    pub const cats = [3]EngineSheetStrip.Strips{ cat_row(0), cat_row(40), cat_row(80) };
+    pub const cats = [3]SheetStrip.Strips{ cat_row(0), cat_row(40), cat_row(80) };
 
     const aim_cats = [5]?CatFrame{ .aim, .fire, .kick, null, .aim };
     const idle_nudge = [2][2]i8{ .{ 0, 0 }, .{ 0, 1 } };
@@ -226,7 +226,7 @@ pub const kitty = struct {
     const hurt_nudge: [2]i8 = .{ 0, 1 };
     // per level the px of a cat's firing cell its muzzle flash leaves from: one past the mouth
     // (the cells' mouths, the left ones drawn on their own); from the back over the player's head
-    pub const flash_at = [3]std.enums.EnumArray(EngineSheetStrip.Dir, [2]i8){
+    pub const flash_at = [3]std.enums.EnumArray(SheetStrip.Dir, [2]i8){
         flashes(.{ 14, 25 }, .{ 18, 9 }, .{ 28, 22 }, .{ 3, 21 }),
         flashes(.{ 13, 26 }, .{ 18, 9 }, .{ 26, 22 }, .{ 5, 21 }),
         flashes(.{ 13, 24 }, .{ 18, 9 }, .{ 25, 22 }, .{ 6, 21 }),
@@ -239,11 +239,11 @@ pub const kitty = struct {
         up: [2]i8,
         right: [2]i8,
         left: [2]i8,
-    ) std.enums.EnumArray(EngineSheetStrip.Dir, [2]i8) {
+    ) std.enums.EnumArray(SheetStrip.Dir, [2]i8) {
         return .init(.{ .down = down, .up = up, .right = right, .left = left });
     }
 
-    const run_nudge = std.enums.EnumArray(EngineSheetStrip.Dir, [6][2]i8).init(.{
+    const run_nudge = std.enums.EnumArray(SheetStrip.Dir, [6][2]i8).init(.{
         .down = strides(.{ 0, 2 }, .{ 0, 1 }, .{ 0, -1 }),
         .up = strides(.{ 0, 1 }, .{ 0, 1 }, .{ 0, -1 }),
         .right = strides(.{ 1, 2 }, .{ 1, 1 }, .{ 0, -1 }),
@@ -252,7 +252,7 @@ pub const kitty = struct {
 
     // the bodies stand in for the look's strips frame for frame
     comptime {
-        for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
             const same = idle_body.get(dir).frames == look.idle.get(dir).frames and
                 move_body.get(dir).frames == look.move.get(dir).frames and
                 run_body.get(dir).frames == look.run.get(dir).frames and
@@ -263,8 +263,8 @@ pub const kitty = struct {
 
     /// the cat a Kittygun body frame holds and where, the roll's leap and the flinch's clinging
     /// too; none on another body or past the release
-    pub fn carried(body: EngineSheetStrip, frame: u32) ?Held {
-        for (std.enums.values(EngineSheetStrip.Dir)) |dir| {
+    pub fn carried(body: SheetStrip, frame: u32) ?Held {
+        for (std.enums.values(SheetStrip.Dir)) |dir| {
             if (std.meta.eql(body, look.roll.get(dir))) {
                 return .{ .cat = roll_cats[frame], .nudge = roll_nudge[frame] };
             }
@@ -308,7 +308,7 @@ pub const kitty = struct {
         return stride ++ stride;
     }
 
-    fn narrow(tx: u8, frames: u8) EngineSheetStrip.Strips {
+    fn narrow(tx: u8, frames: u8) SheetStrip.Strips {
         return .init(.{
             .down = .{ .tx = tx, .ty = 76, .frames = frames },
             .up = .{ .tx = tx + frames, .ty = 76, .frames = frames },
@@ -317,34 +317,34 @@ pub const kitty = struct {
         });
     }
 
-    fn cat_row(tx: u8) EngineSheetStrip.Strips {
+    fn cat_row(tx: u8) SheetStrip.Strips {
         const frames = std.enums.values(CatFrame).len;
-        const cell: EngineSheetStrip = .{ .tx = tx, .ty = 78, .frames = frames, .w = cell_tiles };
+        const down_strip: SheetStrip = .{ .tx = tx, .ty = 78, .frames = frames, .w = cell_tiles };
         return .init(.{
-            .down = cell,
-            .up = shifted(cell, 1),
-            .right = shifted(cell, 2),
-            .left = shifted(cell, 3),
+            .down = down_strip,
+            .up = shifted(down_strip, 1),
+            .right = shifted(down_strip, 2),
+            .left = shifted(down_strip, 3),
         });
     }
 
-    fn shifted(cell: EngineSheetStrip, facings: u8) EngineSheetStrip {
-        var out = cell;
-        out.tx += facings * cell.frames * cell.w;
+    fn shifted(strip: SheetStrip, facings: u8) SheetStrip {
+        var out = strip;
+        out.tx += facings * strip.frames * strip.w;
         return out;
     }
 };
 
-fn row4(tx: u8) EngineSheetStrip {
+fn row4(tx: u8) SheetStrip {
     return .{ .tx = tx, .ty = 4, .frames = 4 };
 }
 
 // a 4 frame arc's facings side by side: down, up, right, left
-fn four(tx: u8, ty: u8) std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip) {
+fn four(tx: u8, ty: u8) std.enums.EnumArray(SheetStrip.Dir, SheetStrip) {
     return row(tx, ty, 4);
 }
 
-fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(EngineSheetStrip.Dir, EngineSheetStrip) {
+fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(SheetStrip.Dir, SheetStrip) {
     return .init(.{
         .down = wide(tx, ty, frames),
         .up = wide(tx + frames * 3, ty, frames),
@@ -353,11 +353,11 @@ fn row(tx: u8, ty: u8, frames: u8) std.enums.EnumArray(EngineSheetStrip.Dir, Eng
     });
 }
 
-fn wide(tx: u8, ty: u8, frames: u8) EngineSheetStrip {
+fn wide(tx: u8, ty: u8, frames: u8) SheetStrip {
     return .{ .tx = tx, .ty = ty, .frames = frames, .w = 3 };
 }
 
-pub const look: EngineSheetStrip.Look = .{
+pub const look: SheetStrip.Look = .{
     .idle = idle,
     .move = move,
     .run = run,
@@ -392,7 +392,7 @@ pub const sword = struct {
         std.debug.assert(std.mem.eql(u8, weapons[reach], "reach"));
         std.debug.assert(std.mem.eql(u8, weapons[shears], "shears"));
     }
-    const Blocks = std.enums.EnumArray(EngineSheetStrip.Arc, Source);
+    const Blocks = std.enums.EnumArray(SheetStrip.Arc, Source);
     const classes = blk: {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len + 1]Blocks = undefined;
@@ -416,7 +416,7 @@ pub const sword = struct {
     };
 
     // a class never shows the branch arcs it has no move for: those point at its nearest arc
-    const nearest = std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Arc).init(.{
+    const nearest = std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Arc).init(.{
         .swing = .swing,
         .back = .swing,
         .chop = .swing,
@@ -470,7 +470,7 @@ pub const sword = struct {
 
     fn blocks_of(comptime weapon: []const u8) Blocks {
         var out = Blocks.initFill(base_blade_pack.source(weapon ++ "/swing"));
-        for (std.enums.values(EngineSheetStrip.Arc)) |a| {
+        for (std.enums.values(SheetStrip.Arc)) |a| {
             const name = weapon ++ "/" ++ @tagName(a);
             const own = base_blade_pack.has(name);
             out.set(a, if (own) base_blade_pack.source(name) else out.get(nearest.get(a)));
@@ -481,27 +481,27 @@ pub const sword = struct {
     /// the wolf's claws
     pub const claws_class = weapons.len;
 
-    pub fn block(class: u8, arc: EngineSheetStrip.Arc) Source {
+    pub fn block(class: u8, arc: SheetStrip.Arc) Source {
         return classes[class].get(arc);
     }
 
     // Shears' off hand: its own blade per arc (shears/<arc>_off), none where it holds no cut
     const off_blocks = blk: {
         @setEvalBranchQuota(20_000);
-        var out = std.enums.EnumArray(EngineSheetStrip.Arc, ?Source).initFill(null);
-        for (std.enums.values(EngineSheetStrip.Arc)) |a| {
+        var out = std.enums.EnumArray(SheetStrip.Arc, ?Source).initFill(null);
+        for (std.enums.values(SheetStrip.Arc)) |a| {
             const name = "shears/" ++ @tagName(a) ++ "_off";
             if (base_blade_pack.has(name)) out.set(a, base_blade_pack.source(name));
         }
         break :blk out;
     };
 
-    pub fn off_hand(arc: EngineSheetStrip.Arc) ?Source {
+    pub fn off_hand(arc: SheetStrip.Arc) ?Source {
         return off_blocks.get(arc);
     }
 
     test "Shears' off hand: a blade on each of its arcs, none on any other" {
-        for (std.enums.values(EngineSheetStrip.Arc)) |a| {
+        for (std.enums.values(SheetStrip.Arc)) |a| {
             const shears_arc = std.mem.startsWith(u8, @tagName(a), "shears_");
             try std.testing.expectEqual(shears_arc, off_hand(a) != null);
         }
@@ -525,13 +525,13 @@ pub const sword = struct {
 
     // a move's own crescent redraws the slash and contact frames
     pub const smeared_phases = [2]u32{ 1, 2 };
-    const Sets = std.enums.EnumArray(EngineSheetStrip.Smear, ?Source);
+    const Sets = std.enums.EnumArray(SheetStrip.Smear, ?Source);
     const sets = blk: {
         @setEvalBranchQuota(100_000);
         var out: [weapons.len]Sets = undefined;
         for (weapons, &out) |weapon, *set| {
             set.* = .initFill(null);
-            for (std.enums.values(EngineSheetStrip.Smear)) |m| {
+            for (std.enums.values(SheetStrip.Smear)) |m| {
                 const name = weapon ++ "/smear_" ++ @tagName(m);
                 if (base_blade_pack.has(name)) set.set(m, base_blade_pack.source(name));
             }
@@ -539,7 +539,7 @@ pub const sword = struct {
         break :blk out;
     };
 
-    pub fn smeared(class: u8, smear: EngineSheetStrip.Smear) ?Source {
+    pub fn smeared(class: u8, smear: SheetStrip.Smear) ?Source {
         if (class >= sets.len) return null;
         return sets[class].get(smear);
     }
@@ -555,12 +555,12 @@ pub const sword = struct {
 
     fn shown(box: base_blade_pack.Frame) Shown {
         return .{
-            .cell = engine_sheet_cell.glowing(engine_sheet_cell.at(box.tx, box.ty)),
+            .cell = cell.glowing(cell.at(box.tx, box.ty)),
             .w = box.w,
             .h = box.h,
             .at = .{
-                @as(u32, box.cell_tx) * engine_shader_layout.tile_px,
-                @as(u32, box.cell_ty) * engine_shader_layout.tile_px,
+                @as(u32, box.cell_tx) * layout.tile_px,
+                @as(u32, box.cell_ty) * layout.tile_px,
             },
         };
     }
@@ -575,7 +575,7 @@ pub const sword = struct {
         block_source: Source,
         own: ?Source,
         blade_look: BladeLook,
-        dir: EngineSheetStrip.Dir,
+        dir: SheetStrip.Dir,
         phase: u32,
     ) ?Shown {
         const facing: usize = switch (dir) {
@@ -604,7 +604,7 @@ pub const sword = struct {
 
 // right and left past the 16 px cell (the hands reach 1 px over): wide 3 strips on row 1, the
 // left 12 tiles after the right
-fn sideways(strips: EngineSheetStrip.Strips, tx: u8) EngineSheetStrip.Strips {
+fn sideways(strips: SheetStrip.Strips, tx: u8) SheetStrip.Strips {
     var out = strips;
     const frames = strips.get(.right).frames;
     out.set(.right, .{ .tx = tx, .ty = 1, .frames = frames, .w = 3 });
@@ -612,7 +612,7 @@ fn sideways(strips: EngineSheetStrip.Strips, tx: u8) EngineSheetStrip.Strips {
     return out;
 }
 
-fn carrying(tx: u8, frames: u8) EngineSheetStrip.Strips {
+fn carrying(tx: u8, frames: u8) SheetStrip.Strips {
     const facing = 10;
     return .init(.{
         .down = .{ .tx = tx, .ty = 15, .frames = frames },
@@ -623,15 +623,15 @@ fn carrying(tx: u8, frames: u8) EngineSheetStrip.Strips {
 }
 
 test "every arc has drawn bodies and blades for every facing and weapon" {
-    for (std.enums.values(EngineSheetStrip.Arc)) |a| {
-        for (std.enums.values(EngineSheetStrip.Dir)) |d| {
+    for (std.enums.values(SheetStrip.Arc)) |a| {
+        for (std.enums.values(SheetStrip.Dir)) |d| {
             const s = arcs.get(a).get(d);
             for (0..s.frames) |f| {
                 try std.testing.expect(base_sheet.block_drawn(s.tx + f * s.w, s.ty, s.w, 2));
             }
         }
         for (0..3) |w| for (0..sword.looks) |blade_look| for (std.enums.values(
-            EngineSheetStrip.Dir,
+            SheetStrip.Dir,
         )) |d| {
             for (0..sword.frames) |f| {
                 const b = sword.block(@intCast(w), a);
@@ -639,7 +639,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
                 const bare = a == .glowy_throw and f > 0;
                 const shown = sword.frame(b, null, @intCast(blade_look), d, @intCast(f)) orelse
                     if (bare) continue else return error.NoBlade;
-                const c: engine_shader_layout.Cell = @bitCast(shown.cell);
+                const c: layout.Cell = @bitCast(shown.cell);
                 try std.testing.expect(base_sheet.block_drawn(c.tx, c.ty, shown.w, shown.h));
             }
         };
@@ -648,7 +648,7 @@ test "every arc has drawn bodies and blades for every facing and weapon" {
 
 test "the wolf's claw blocks: marks on strike, contact and fade, clear on wind up and recover" {
     const claws = [_]sword.Source{ sword.block(sword.claws_class, .swing), sword.pounce };
-    for (claws) |b| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
+    for (claws) |b| for (std.enums.values(SheetStrip.Dir)) |d| {
         for (0..sword.frames) |f| {
             const drawn = sword.frame(b, null, 0, d, @intCast(f)) != null;
             try std.testing.expectEqual(f > 0 and f < sword.frames - 1, drawn);

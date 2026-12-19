@@ -1,19 +1,19 @@
 //! the crab's rules: clamp, jab, the tucked spin and the freewheel; its skitter and clacks
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
-const fight_status = @import("../../fight/status.zig");
+const game_fight_status = @import("../../fight/status.zig");
 const cue = @import("cue.zig");
-const kind = @import("kind.zig");
-const mob = @import("../mob.zig");
+const mob_kind = @import("kind.zig");
+const entity_mob = @import("../mob.zig");
 
 pub const chase_ticks = 6;
 
 pub const Move = enum(u8) { clamp, jab, spin };
 
-pub const row = kind.kind_row(.{
-    .resist = fight_status.resist(.{
+pub const row = mob_kind.kind_row(.{
+    .resist = game_fight_status.resist(.{
         // many little sprung legs: the cold mist stiffens the springs
         .slow = .weak,
         // the shell seals the cuts: the poison never gets in
@@ -28,13 +28,13 @@ pub const row = kind.kind_row(.{
     .size = 32,
     .body = .{ 6, 12, 20, 14 },
     .base = .{ 7, 19, 18, 8 },
-    .attacks = &[_]kind.Attack{ clamp, jab },
-    .guard = kind.Guard{ .ticks = 40, .holds = 4, .then = spin },
+    .attacks = &[_]mob_kind.Attack{ clamp, jab },
+    .guard = mob_kind.Guard{ .ticks = 40, .holds = 4, .then = spin },
     .flip = 75,
     .death = 30,
     .wreck_sound = .crab_ring,
     .clink_sound = .crab_clink,
-    .freewheel = kind.Freewheel{
+    .freewheel = mob_kind.Freewheel{
         .speed = 2,
         .ticks = 120,
         .side = 0.7,
@@ -45,47 +45,47 @@ pub const row = kind.kind_row(.{
     },
 });
 
-const clamp: kind.Attack = .{
-    .reach = engine_fixed.sub(20),
+const clamp: mob_kind.Attack = .{
+    .reach = fixed.sub(20),
     .windup = 20,
     .lock = 14,
     .active = 4,
     .gap = 22,
     .again = 6,
     .recover = 30,
-    .speed = engine_fixed.sub(0.5),
+    .speed = fixed.sub(0.5),
     .harm = 20,
-    .claw = engine_fixed.sub(10),
+    .claw = fixed.sub(10),
 };
 
-const jab: kind.Attack = .{
-    .reach = engine_fixed.sub(32),
+const jab: mob_kind.Attack = .{
+    .reach = fixed.sub(32),
     .windup = 18,
     .lock = 12,
     .active = 6,
     .recover = 24,
-    .speed = engine_fixed.sub(1),
+    .speed = fixed.sub(1),
     .harm = 20,
-    .claw = engine_fixed.sub(14),
+    .claw = fixed.sub(14),
 };
 
-const spin: kind.Attack = .{
-    .reach = engine_fixed.sub(0),
+const spin: mob_kind.Attack = .{
+    .reach = fixed.sub(0),
     .windup = 14,
     .lock = 10,
     .active = 16,
     .recover = 24,
-    .speed = engine_fixed.sub(1.5),
+    .speed = fixed.sub(1.5),
     .harm = 20,
-    .claw = engine_fixed.sub(4),
+    .claw = fixed.sub(4),
     .parry = false,
 };
 
-pub fn sound(mobs: *const Mobs, i: usize, happened: ?mob.Event, tick: u32) ?cue.Heard {
+pub fn sound(mobs: *const Mobs, i: usize, happened: ?entity_mob.Event, tick: u32) ?cue.Heard {
     return cue.heard(recipe_of(mobs, i, happened, tick));
 }
 
-fn recipe_of(mobs: *const Mobs, i: usize, happened: ?mob.Event, tick: u32) ?recipe.Id {
+fn recipe_of(mobs: *const Mobs, i: usize, happened: ?entity_mob.Event, tick: u32) ?recipe.Id {
     const move: Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const event = happened orelse {
         if (mobs.state[i] != .chase or tick % chase_ticks != 0) return null;

@@ -1,13 +1,13 @@
 //! the cyborg's arms: the beam saber at its three levels, the arm cannon, the overdrive punch
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
-const engine_ease = @import("engine:ease.zig");
+const ease = @import("engine:ease.zig");
 const combat = @import("../combat.zig");
 const recipe = @import("recipe");
 const BranchRow = @import("../BranchRow.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 
 // the swap key cycles them in this order (kb/design/forms.txt cyborg 2026-12-04)
 pub const Arm = enum(u8) { saber, cannon, punch };
@@ -111,7 +111,7 @@ const Beam = struct {
     reach: i32,
     sweep: i32,
     lance: i32,
-    ease: engine_ease.Curve,
+    ease: ease.Curve,
     stamina: f32,
 };
 
@@ -123,7 +123,7 @@ const blue: Beam = .{
     .poise = 1,
     .reach = 22,
     .sweep = 28,
-    .lance = engine_fixed.sub(14),
+    .lance = fixed.sub(14),
     .ease = .cubic,
     .stamina = 4,
 };
@@ -135,7 +135,7 @@ const red: Beam = .{
     .poise = 2,
     .reach = 26,
     .sweep = 32,
-    .lance = engine_fixed.sub(22),
+    .lance = fixed.sub(22),
     .ease = .quart,
     .stamina = 4,
 };
@@ -147,7 +147,7 @@ const green: Beam = .{
     .poise = 3,
     .reach = 30,
     .sweep = 36,
-    .lance = engine_fixed.sub(32),
+    .lance = fixed.sub(32),
     .ease = .expo,
     .stamina = 5,
 };
@@ -163,8 +163,8 @@ fn Saber(comptime beam: Beam, comptime swing: recipe.Id) type {
         pub const moves = beam_moves(beam);
         pub const finish = combat.Class.keeps_holds;
         pub const branches: []const BranchRow = &.{};
-        pub const sounds: Sounds = .{ .swing = swing, .hit = .sizzle_hit };
-        pub const hit_sprays = FxSpray.none;
+        pub const sounds: FightSounds = .{ .swing = swing, .hit = .sizzle_hit };
+        pub const hit_sprays = Spray.none;
     };
 }
 
@@ -178,7 +178,7 @@ fn chop(beam: Beam, more: u8) combat.Spec {
         .poise = beam.poise * (1 + 2 * more),
         .reach = beam.reach,
         .sweep = beam.sweep,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = beam.stamina + @as(f32, @floatFromInt(more)) * 12,
         .chain_from = beam.windup + more * 4 + beam.active + 2,
         .cancel_from = beam.windup + more * 4 + beam.active + 4,
@@ -226,7 +226,7 @@ fn beam_moves(comptime beam: Beam) struct {
     var roll = thrust(beam, 0);
     roll.chain = .light1;
     var sprint = thrust(beam, 0);
-    sprint.niche.lance += engine_fixed.sub(6);
+    sprint.niche.lance += fixed.sub(6);
     sprint.chain = .light1;
     var riposte = thrust(beam, 1);
     riposte.invulnerable = true;
@@ -252,8 +252,8 @@ pub const cannon = struct {
     pub const moves = cannon_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: Sounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
-    pub const hit_sprays = FxSpray.none;
+    pub const sounds: FightSounds = .{ .swing = .cyborg_cannon_1, .hit = .clank_heavy };
+    pub const hit_sprays = Spray.none;
 };
 const cannon_moves = blk: {
     var out: struct {
@@ -288,14 +288,14 @@ pub const punch = struct {
     pub const moves = punch_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
-    pub const sounds: Sounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
-    pub const hit_sprays = FxSpray.none;
+    pub const sounds: FightSounds = .{ .swing = .cyborg_punch_1, .hit = .clank_heavy };
+    pub const hit_sprays = Spray.none;
 };
 const punch_moves = blk: {
     var out: @TypeOf(cannon_moves) = undefined;
     const lunge = [charge_levels]i32{
-        engine_fixed.sub(10), engine_fixed.sub(18), engine_fixed.sub(28),
-        engine_fixed.sub(40), engine_fixed.sub(54),
+        fixed.sub(10), fixed.sub(18), fixed.sub(28),
+        fixed.sub(40), fixed.sub(54),
     };
     const lunge_ticks = [charge_levels]u16{ 6, 9, 12, 15, 18 };
     const windup = [charge_levels]u16{ 3, 4, 5, 6, 8 };

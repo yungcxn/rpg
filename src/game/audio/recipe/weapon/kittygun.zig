@@ -1,9 +1,9 @@
 //! Kittygun's sounds: the rounds' reports and strikes, the claws, the cat's voice at each level
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
-const Seg = engine_audio_synth.Segment;
+const Seg = audio_synth.Segment;
 
 // a white noise clock: the register steps every sample
 const white = 32000;
@@ -25,7 +25,7 @@ fn voiced(
     comptime formants_end: [2]f32,
 ) [2 * pulses(base, hz)]Seg {
     const whole_hz = pulses(base, hz) / base.dur;
-    var out = engine_audio_segment.tremolo(base, whole_hz, depth);
+    var out = segment.tremolo(base, whole_hz, depth);
     const last: f32 = @floatFromInt(@max(out.len - 1, 1));
     for (&out, 0..) |*piece, i| {
         const share = @as(f32, @floatFromInt(i)) / last;
@@ -90,7 +90,7 @@ fn growl(comptime cat: Cat) []const Seg {
         .soft = 0.4,
         .attack = 0.05,
     };
-    const fall = engine_audio_segment.with(throat, .{
+    const fall = segment.with(throat, .{
         .dur = 0.2,
         .freq = 126 * cat.voice,
         .freq_end = 112 * cat.voice,
@@ -117,7 +117,7 @@ fn yowl(comptime cat: Cat) []const Seg {
         .chest = 0.15,
         .attack = 0.01,
     };
-    const rise = engine_audio_segment.with(roll, .{
+    const rise = segment.with(roll, .{
         .dur = 0.12 * cat.length,
         .freq = 330 * cat.voice,
         .freq_end = 700 * cat.voice,
@@ -130,7 +130,7 @@ fn yowl(comptime cat: Cat) []const Seg {
         .formants = mouth(cat, .{ 750, 1700 }),
         .attack = 0,
     });
-    const scream = engine_audio_segment.with(rise, .{
+    const scream = segment.with(rise, .{
         .dur = 0.3 * cat.length,
         .freq = 700 * cat.voice,
         .freq_end = 520 * cat.voice,
@@ -138,7 +138,7 @@ fn yowl(comptime cat: Cat) []const Seg {
         .vol_end = 0.1 * cat.vol,
         .formants = mouth(cat, .{ 1150, 2300 }),
     });
-    const close = engine_audio_segment.with(scream, .{
+    const close = segment.with(scream, .{
         .dur = 0.06 * cat.length,
         .freq = 520 * cat.voice,
         .freq_end = 470 * cat.voice,
@@ -166,7 +166,7 @@ fn chirp(comptime cat: Cat) []const Seg {
         .chest = 0.3,
         .attack = 0.01,
     };
-    const trill = engine_audio_segment.with(hum, .{
+    const trill = segment.with(hum, .{
         .duty = 0.3,
         .dur = 0.12 * cat.length,
         .freq = 430 * cat.voice,
@@ -177,7 +177,7 @@ fn chirp(comptime cat: Cat) []const Seg {
         .formants = mouth(cat, .{ 600, 1500 }),
         .attack = 0,
     });
-    const lips = engine_audio_segment.with(trill, .{
+    const lips = segment.with(trill, .{
         .dur = 0.04 * cat.length,
         .freq = 640 * cat.voice,
         .freq_end = 600 * cat.voice,
@@ -202,19 +202,19 @@ fn purr(comptime cat: Cat, comptime pulse_hz: f32) []const Seg {
         .soft = 0.5,
         .attack = 0.03,
     };
-    const fading = engine_audio_segment.with(out, .{
+    const fading = segment.with(out, .{
         .dur = 0.1,
         .vol = 0.37 * cat.vol,
         .vol_end = 0,
         .attack = 0,
     });
-    const in = engine_audio_segment.with(out, .{
+    const in = segment.with(out, .{
         .dur = 0.32,
         .vol = 0.03 * cat.vol,
         .vol_end = 0.24 * cat.vol,
         .formants = mouth(cat, .{ 190, 560 }),
     });
-    const ending = engine_audio_segment.with(in, .{
+    const ending = segment.with(in, .{
         .dur = 0.06,
         .vol = 0.24 * cat.vol,
         .vol_end = 0,
@@ -222,7 +222,7 @@ fn purr(comptime cat: Cat, comptime pulse_hz: f32) []const Seg {
     });
     return &(voiced(out, pulse_hz, 0.85, out.formants) ++
         voiced(fading, pulse_hz, 0.85, out.formants) ++
-        [_]Seg{engine_audio_segment.rest(0.06)} ++
+        [_]Seg{segment.rest(0.06)} ++
         voiced(in, pulse_hz * 0.9, 0.8, in.formants) ++
         voiced(ending, pulse_hz * 0.9, 0.8, in.formants));
 }
@@ -265,7 +265,7 @@ fn report(
             .soft = 0.55,
             .attack = 0,
         },
-    } ++ engine_audio_segment.tremolo(tail, echo, 0.25));
+    } ++ segment.tremolo(tail, echo, 0.25));
 }
 
 // a round struck: the tick of it, a thud into the body, the metal's ping
@@ -322,7 +322,7 @@ pub const kitty_rake: []const Seg = &([_]Seg{.{
     .vol = 0.25,
     .breath = 0.3,
     .soft = 0.6,
-}} ++ engine_audio_segment.tremolo(.{
+}} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.075,
     .freq = 14000,

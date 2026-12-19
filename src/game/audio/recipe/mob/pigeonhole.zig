@@ -1,11 +1,11 @@
 //! chip recipes of the pigeonhole: the catch, the filing shuffle and the jam
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const part = @import("../part.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // the tongs bite shut on the thing: a dry double clack, then the bell's one ding
-pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
+pub const pigeon_catch: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -15,7 +15,7 @@ pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    engine_audio_segment.rest(0.04),
+    segment.rest(0.04),
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -37,11 +37,11 @@ pub const pigeon_catch: []const engine_audio_synth.Segment = &.{
 };
 
 // paper and card slid into a slot: three soft brushes and the drum's notch clicking round
-pub const pigeon_file: []const engine_audio_synth.Segment = &.{
+pub const pigeon_file: []const audio_synth.Segment = &.{
     part.gust(2400, 0.07, 0.18, 0.05),
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     part.gust(2800, 0.06, 0.16, 0.04),
-    engine_audio_segment.rest(0.02),
+    segment.rest(0.02),
     part.gust(2100, 0.09, 0.2, 0.03),
     .{
         .wave = .pulse,
@@ -52,7 +52,7 @@ pub const pigeon_file: []const engine_audio_synth.Segment = &.{
         .vol_end = 0.01,
         .attack = 0.004,
     },
-    engine_audio_segment.rest(0.05),
+    segment.rest(0.05),
     .{
         .wave = .pulse,
         .dur = 0.02,
@@ -65,7 +65,7 @@ pub const pigeon_file: []const engine_audio_synth.Segment = &.{
 };
 
 // the tongs wrenched on a mob too big to file: a crunch, then a sprung rattle
-pub const pigeon_jam: []const engine_audio_synth.Segment = &.{
+pub const pigeon_jam: []const audio_synth.Segment = &.{
     part.gust(1400, 0.1, 0.5, 0.12),
     part.gust(3200, 0.12, 0.15, 0.02),
     .{

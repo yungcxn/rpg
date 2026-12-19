@@ -4,8 +4,8 @@ const std = @import("std");
 const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Strip = @import("Strip.zig");
-const fx = @import("fx.zig");
+const FormStrip = @import("Strip.zig");
+const form_fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 
 pub const width = 80;
@@ -70,7 +70,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
         try c.dummy(env.arena, dummy_x + stagger, ground - 11, .{ .flash = hit });
         const rig = if (beat.claw) claws else idle;
         const eye = eye_of(rig, beat.frame);
-        const flicker = 0.1 * fx.float(i % 3);
+        const flicker = 0.1 * form_fx.float(i % 3);
         if (look.glow) |glow| c.disc(eye[0] - 1, eye[1], 2.6, glow, 0.25 + flicker);
         if (look.wisp.len > 0) wisps(c.*, shoulder_of(rig, beat.frame), i, look.wisp);
         try rig.put(env.arena, c.*, beat.frame, body_x, ground, .{});
@@ -90,20 +90,20 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
 
 fn wisps(c: Canvas, at: Rig.Mark, i: usize, colors: []const palette.Color) void {
     for (0..5) |w| {
-        const phase = fx.float((i + w * 3) % 8) / 8.0;
-        const x = at.x + 1 - fx.float(w) * 1.4 - phase * 3;
-        const y = at.y - 9 - phase * 8 + fx.float(w % 2);
+        const phase = form_fx.float((i + w * 3) % 8) / 8.0;
+        const x = at.x + 1 - form_fx.float(w) * 1.4 - phase * 3;
+        const y = at.y - 9 - phase * 8 + form_fx.float(w % 2);
         const len: usize = if (phase < 0.6) 3 else 2;
         for (0..len) |j| {
             const color = colors[@min(colors.len - 1, j)];
-            const gx = x - fx.float(j) * 0.5;
-            const gy = y + fx.float(j);
+            const gx = x - form_fx.float(j) * 0.5;
+            const gy = y + form_fx.float(j);
             if (Canvas.keep_at(gx, gy, 0.9 - phase * 0.5)) c.put(gx, gy, color);
         }
     }
 }
 
-fn strip(comptime level: usize) Strip {
+fn strip(comptime level: usize) FormStrip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
             return level_frames(env, level);
@@ -113,4 +113,4 @@ fn strip(comptime level: usize) Strip {
     return .{ .name = name, .frames = frames, .make = make, .w = width, .h = height };
 }
 
-pub const strips = [_]Strip{ strip(1), strip(2), strip(3) };
+pub const strips = [_]FormStrip{ strip(1), strip(2), strip(3) };

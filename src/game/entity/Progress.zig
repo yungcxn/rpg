@@ -1,7 +1,7 @@
 //! what the world remembers of a run: objects gone, pickups taken, things used, gifts given
 
 const std = @import("std");
-const object = @import("object.zig");
+const entity_object = @import("object.zig");
 const interactable = @import("interactable.zig");
 const Onlooker = @import("Onlooker.zig");
 
@@ -9,7 +9,7 @@ const Onlooker = @import("Onlooker.zig");
 pub const max_pickups = 32;
 pub const max_heart_pieces = 8;
 
-gone: std.StaticBitSet(object.max) = .empty,
+gone: std.StaticBitSet(entity_object.max) = .empty,
 taken: std.StaticBitSet(max_pickups) = .empty,
 pieces_taken: std.StaticBitSet(max_heart_pieces) = .empty,
 used: std.StaticBitSet(interactable.max) = .empty,

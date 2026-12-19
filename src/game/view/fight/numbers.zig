@@ -1,20 +1,20 @@
 //! the hit numbers (fx/Numbers.zig) as digits: odometer, stretch and shrapnel, in closed form
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
-const FxNumbers = @import("../../fx/Numbers.zig");
-const EntityMobs = @import("../../entity/Mobs.zig");
-const fx_particle = @import("../../fx/particle.zig");
-const EngineSorted = @import("engine:Sorted.zig");
-const art_base_digits = @import("../../art/base/digits.zig");
+const Numbers = @import("../../fx/Numbers.zig");
+const Mobs = @import("../../entity/Mobs.zig");
+const game_fx_particle = @import("../../fx/particle.zig");
+const Sorted = @import("engine:Sorted.zig");
+const base_digits = @import("../../art/base/digits.zig");
 const key_bias = @import("../key_bias.zig");
-const mob = @import("../mob.zig");
-const fatigue = @import("fatigue.zig");
+const view_mob = @import("../mob.zig");
+const fight_fatigue = @import("fatigue.zig");
 const palette = @import("palette");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 
-const Face = art_base_digits.Face;
+const Face = base_digits.Face;
 
 // the amounts a number grows at: middle from `middle_at`, large and gold from `large_at`
 const middle_at = 25;
@@ -47,18 +47,18 @@ const drip_ticks = 12;
 const drip_feeding = 18;
 const max_digits = 5;
 
-pub const max_sprites = 2 * max_digits * (FxNumbers.max_chains + FxNumbers.max_pops) +
-    2 * FxNumbers.max_chains;
+pub const max_sprites = 2 * max_digits * (Numbers.max_chains + Numbers.max_pops) +
+    2 * Numbers.max_chains;
 
 pub fn add(
-    sorted: *EngineSorted,
-    mob_table: *const EntityMobs,
-    numbers: *const FxNumbers,
+    sorted: *Sorted,
+    mob_table: *const Mobs,
+    numbers: *const Numbers,
     tick: u32,
 ) void {
     var status_row: [256]u8 = @splat(0);
     for (&numbers.chains) |*chain| {
-        if (chain.mob == FxNumbers.no_mob) continue;
+        if (chain.mob == Numbers.no_mob) continue;
         var row: u8 = 0;
         if (chain.source != .blow) {
             row = status_row[chain.mob];
@@ -71,7 +71,7 @@ pub fn add(
         }
     }
     for (&numbers.pops, 0..) |*pop, slot| {
-        if (pop.age < FxNumbers.pop_ticks) shrapnel(sorted, pop.*, slot);
+        if (pop.age < Numbers.pop_ticks) shrapnel(sorted, pop.*, slot);
     }
 }
 
@@ -81,7 +81,7 @@ fn face_of(amount: u16) Face {
     return .large;
 }
 
-fn color_of(source: FxNumbers.Source, amount: u16) palette.Color {
+fn color_of(source: Numbers.Source, amount: u16) palette.Color {
     return switch (source) {
         .blow => if (amount >= large_at) .sand else .snow,
         .burn => .orange,
@@ -114,7 +114,7 @@ fn px(count: anytype) f32 {
 }
 
 fn advance(face: Face) f32 {
-    return @floatFromInt(art_base_digits.shape(face).w + 1);
+    return @floatFromInt(base_digits.shape(face).w + 1);
 }
 
 fn width(face: Face, n: usize) f32 {
@@ -123,7 +123,7 @@ fn width(face: Face, n: usize) f32 {
 
 /// one digit `height` px tall, its top left px at `at`: the ink outline, then the glyph
 fn digit(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     face: Face,
     height: u8,
     d: u8,
@@ -131,13 +131,13 @@ fn digit(
     color: palette.Color,
     key: f32,
 ) void {
-    const tile = art_base_digits.tile(face, height, d);
+    const tile = base_digits.tile(face, height, d);
     const x = @round(at[0]) - 1;
     const y = @round(at[1]) - 1;
     for ([2]u16{ 1, 0 }, [2]palette.Color{ .ink, color }) |dx, tint| {
-        const cell = engine_sheet_cell.at(@intCast(tile[0] + dx), @intCast(tile[1]));
-        var sprite = mob.hud(engine_sheet_cell.sprite(x, y, cell, 1, 1));
-        var size: engine_shader_layout.Size = @bitCast(sprite.size);
+        const sheet_cell = cell.at(@intCast(tile[0] + dx), @intCast(tile[1]));
+        var sprite = view_mob.hud(cell.sprite(x, y, sheet_cell, 1, 1));
+        var size: layout.Size = @bitCast(sprite.size);
         size.tint = @backingInt(tint);
         sprite.size = @bitCast(size);
         sorted.add_keyed(sprite, key);
@@ -146,7 +146,7 @@ fn digit(
 
 /// a number centred on `x`, its bottom row at `bottom`
 fn number(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     face: Face,
     height: u8,
     amount: u16,
@@ -166,10 +166,10 @@ fn number(
 
 // where a chain's number stands over its mob: a blow chain's middle bottom, a status chain's
 // left bottom
-fn spot(mob_table: *const EntityMobs, chain: FxNumbers.Chain, row: u8) [2]f32 {
-    const plate = fatigue.middle(mob_table, chain.mob);
+fn spot(mob_table: *const Mobs, chain: Numbers.Chain, row: u8) [2]f32 {
+    const plate = fight_fatigue.middle(mob_table, chain.mob);
     const still: @Vector(2, f32) = .{ 0, 0 };
-    const now = engine_fixed.to_float(mob_table.middle(chain.mob));
+    const now = fixed.to_float(mob_table.middle(chain.mob));
     const shift = if (chain.ended()) chain.at - now else still;
     const over = plate[1] - counter_lift_px + shift[1];
     if (chain.source == .blow) return .{ plate[0] + shift[0], over };
@@ -177,7 +177,7 @@ fn spot(mob_table: *const EntityMobs, chain: FxNumbers.Chain, row: u8) [2]f32 {
     return .{ plate[0] + status_dx + shift[0], plate[1] + down + shift[1] };
 }
 
-fn ground(mob_table: *const EntityMobs, chain: FxNumbers.Chain) f32 {
+fn ground(mob_table: *const Mobs, chain: Numbers.Chain) f32 {
     return chain.at[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
 }
 
@@ -188,13 +188,13 @@ fn key_of(y: f32) f32 {
 // a drum counter: changed digits roll (the old squashes up, the new grows from below); the
 // chain over, the digits pop off one by one and fall to the ground
 fn odometer(
-    sorted: *EngineSorted,
-    mob_table: *const EntityMobs,
-    chain: FxNumbers.Chain,
+    sorted: *Sorted,
+    mob_table: *const Mobs,
+    chain: Numbers.Chain,
     row: u8,
 ) void {
     const face = face_of(chain.total);
-    const s = art_base_digits.shape(face);
+    const s = base_digits.shape(face);
     const color = color_of(chain.source, chain.total);
     var ds: [max_digits]u8 = undefined;
     var olds: [max_digits]u8 = undefined;
@@ -241,23 +241,23 @@ fn odometer(
 }
 
 fn eject(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     face: Face,
     d: u8,
     from: [2]f32,
     k: usize,
     side: f32,
-    chain: FxNumbers.Chain,
+    chain: Numbers.Chain,
     floor: f32,
     color: palette.Color,
 ) void {
-    const s = art_base_digits.shape(face);
+    const s = base_digits.shape(face);
     const start: u16 = @intCast(eject_gap_ticks * k);
     const end_age = chain.end_age();
     const key = key_of(floor);
     if (end_age < start) return digit(sorted, face, s.h, d, from, color, key);
     const age = end_age - start;
-    if (!shown(age, FxNumbers.end_ticks - start)) return;
+    if (!shown(age, Numbers.end_ticks - start)) return;
     const a: f32 = @floatFromInt(age);
     const lowest = floor - @as(f32, @floatFromInt(s.h)) + 1;
     const y = @min(from[1] - eject_rise * a + gravity * a * a / 2, lowest);
@@ -267,7 +267,7 @@ fn eject(
     digit(sorted, face, s.h, d, .{ x, y }, color, key);
 }
 
-fn stretch_height(chain: FxNumbers.Chain) u8 {
+fn stretch_height(chain: Numbers.Chain) u8 {
     const base: u8 = switch (face_of(chain.total)) {
         .small => 5,
         .middle => 7,
@@ -280,9 +280,9 @@ fn stretch_height(chain: FxNumbers.Chain) u8 {
 // one number of narrow digits whose height grows with the total, up only; the chain over, it
 // squashes back step by step and drops to the ground
 fn stretch(
-    sorted: *EngineSorted,
-    mob_table: *const EntityMobs,
-    chain: FxNumbers.Chain,
+    sorted: *Sorted,
+    mob_table: *const Mobs,
+    chain: Numbers.Chain,
     row: u8,
 ) void {
     const color = color_of(chain.source, chain.total);
@@ -295,7 +295,7 @@ fn stretch(
         return number(sorted, .small, height, chain.total, x, at[1], color, key_of(at[1]));
     }
     const age = chain.end_age();
-    if (!shown(age, FxNumbers.end_ticks)) return;
+    if (!shown(age, Numbers.end_ticks)) return;
     const steps: u16 = (stretch_height(chain) - 5) / 2;
     const height: u8 = @intCast(stretch_height(chain) - 2 * @min(age / 2, steps));
     const falling: f32 = @floatFromInt(age -| 2 * steps);
@@ -307,42 +307,42 @@ fn stretch(
 // the status ticks of a shrapnel mob: drops fall from its middle to its feet while they come,
 // their total lies at the feet; the chain over, it blinks out
 fn pool(
-    sorted: *EngineSorted,
-    mob_table: *const EntityMobs,
-    chain: FxNumbers.Chain,
+    sorted: *Sorted,
+    mob_table: *const Mobs,
+    chain: Numbers.Chain,
     tick: u32,
 ) void {
     const color = color_of(chain.source, chain.total);
     const middle =
-        if (chain.ended()) chain.at else engine_fixed.to_float(mob_table.middle(chain.mob));
+        if (chain.ended()) chain.at else fixed.to_float(mob_table.middle(chain.mob));
     const foot = middle[1] + @as(f32, @floatFromInt(mob_table.row(chain.mob).feet_dy));
     const key = key_of(foot);
     if (chain.ended()) {
         const age = chain.end_age();
-        if (age >= FxNumbers.end_ticks / 2 or !shown(age, FxNumbers.end_ticks / 2)) return;
+        if (age >= Numbers.end_ticks / 2 or !shown(age, Numbers.end_ticks / 2)) return;
     }
     const face = face_of(chain.total);
-    const s = art_base_digits.shape(face);
+    const s = base_digits.shape(face);
     number(sorted, face, s.h, chain.total, middle[0], foot + 2 + px(s.h), color, key);
     if (chain.since >= drip_feeding) return;
-    const drop = fx_particle.shape_cell(.dot, color, true);
+    const drop = game_fx_particle.shape_cell(.dot, color, true);
     for (0..2) |k| {
         const age: f32 = @floatFromInt((tick + drip_every * k) % (2 * drip_every));
         if (age >= drip_ticks) continue;
         const wobble: f32 = @floatFromInt((tick / drip_every + k * 5 + chain.mob) % 7);
         const fall = (foot - middle[1]) * (age / drip_ticks) * (age / drip_ticks);
-        const x = @round(middle[0] + wobble - 3) - fx_particle.origin[0];
-        const y = @round(middle[1] + fall) - fx_particle.origin[1];
-        sorted.add_keyed(mob.hud(engine_sheet_cell.sprite(x, y, drop, 1, 1)), key);
+        const x = @round(middle[0] + wobble - 3) - game_fx_particle.origin[0];
+        const y = @round(middle[1] + fall) - game_fx_particle.origin[1];
+        sorted.add_keyed(view_mob.hud(cell.sprite(x, y, drop, 1, 1)), key);
     }
 }
 
 // a blow's digits fly off from the middle along the push, land at the feet, bounce once and lie;
 // the pops fan out by slot (turned left or right, three reaches) so a chain's never land as one
-fn shrapnel(sorted: *EngineSorted, pop: FxNumbers.Pop, slot: usize) void {
-    if (!shown(pop.age, FxNumbers.pop_ticks)) return;
+fn shrapnel(sorted: *Sorted, pop: Numbers.Pop, slot: usize) void {
+    if (!shown(pop.age, Numbers.pop_ticks)) return;
     const face = face_of(pop.amount);
-    const s = art_base_digits.shape(face);
+    const s = base_digits.shape(face);
     const color = color_of(pop.source, pop.amount);
     var ds: [max_digits]u8 = undefined;
     const n = digits_of(pop.amount, &ds);
@@ -386,19 +386,19 @@ test "digits of a number most significant first; faces and colours by the amount
 
 test "each style draws two sprites a digit; ends fall to the ground and are gone at the last" {
     const t = std.testing;
-    var mob_table = EntityMobs.init(&.{ .{ 64, 64 }, .{ 128, 64 } }, &.{ .crab, .crab });
-    var numbers: FxNumbers = .{};
-    var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
+    var mob_table = Mobs.init(&.{ .{ 64, 64 }, .{ 128, 64 } }, &.{ .crab, .crab });
+    var numbers: Numbers = .{};
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    const at = engine_fixed.to_float(mob_table.middle(0));
-    for (std.enums.values(FxNumbers.Style)) |style| {
+    const at = fixed.to_float(mob_table.middle(0));
+    for (std.enums.values(Numbers.Style)) |style| {
         numbers = .{};
         numbers.add(0, style, .blow, 120, at, .{ -1, 0 }, 8);
         numbers.add(0, style, .burn, 7, at, .{ 0, 0 }, 8);
         sorted.n = 0;
         add(&sorted, &mob_table, &numbers, 0);
         try t.expect(sorted.n >= 2 * (3 + 1));
-        for (0..FxNumbers.chain_ticks + FxNumbers.end_ticks) |_| numbers.step();
+        for (0..Numbers.chain_ticks + Numbers.end_ticks) |_| numbers.step();
         sorted.n = 0;
         add(&sorted, &mob_table, &numbers, 0);
         try t.expectEqual(0, sorted.n);
@@ -406,14 +406,14 @@ test "each style draws two sprites a digit; ends fall to the ground and are gone
 }
 
 test "an ejected digit never sinks under the ground" {
-    var mob_table = EntityMobs.init(&.{.{ 64, 64 }}, &.{.crab});
-    var numbers: FxNumbers = .{};
-    var buffers: EngineSorted.Buffers(max_sprites, 0) = .{};
+    var mob_table = Mobs.init(&.{.{ 64, 64 }}, &.{.crab});
+    var numbers: Numbers = .{};
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
     var sorted = buffers.sorted();
-    numbers.add(0, .odometer, .blow, 9, engine_fixed.to_float(mob_table.middle(0)), .{ 0, 0 }, 8);
-    numbers.end_mob(0, engine_fixed.to_float(mob_table.middle(0)));
-    const floor = engine_fixed.float_of(mob_table.foot_y(0));
-    for (0..FxNumbers.end_ticks) |_| {
+    numbers.add(0, .odometer, .blow, 9, fixed.to_float(mob_table.middle(0)), .{ 0, 0 }, 8);
+    numbers.end_mob(0, fixed.to_float(mob_table.middle(0)));
+    const floor = fixed.float_of(mob_table.foot_y(0));
+    for (0..Numbers.end_ticks) |_| {
         sorted.n = 0;
         add(&sorted, &mob_table, &numbers, 0);
         for (sorted.items[0..sorted.n]) |item| try std.testing.expect(item.s.y + 5 <= floor);

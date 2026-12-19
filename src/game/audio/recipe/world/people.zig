@@ -1,9 +1,9 @@
 //! chip recipes of the people's bodies: the princess's startled gasp, her skirt and her step
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
 // a voiced "oh!", the pitch jumping up and falling back
-pub const princess_gasp: []const engine_audio_synth.Segment = &.{
+pub const princess_gasp: []const audio_synth.Segment = &.{
     .{
         .wave = .pulse,
         .dur = 0.025,
@@ -28,7 +28,7 @@ pub const princess_gasp: []const engine_audio_synth.Segment = &.{
 };
 
 // the skirt swung back with her step: soft cloth air, swelling and gone
-pub const princess_swish: []const engine_audio_synth.Segment = &.{
+pub const princess_swish: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.07,
@@ -42,6 +42,6 @@ pub const princess_swish: []const engine_audio_synth.Segment = &.{
 };
 
 // her light step on the grass she stands on: a short soft brush, higher than the player's
-pub const princess_step: []const engine_audio_synth.Segment = &.{
+pub const princess_step: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.035, .freq = 6400, .freq_end = 3400, .vol = 0.18, .soft = 0.3 },
 };

@@ -5,11 +5,11 @@ const menu_atlas = @import("menu_atlas");
 const palette = @import("palette");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const image = @import("image");
-const RasterShot = @import("raster/Shot.zig");
-const raster_fault = @import("raster/fault.zig");
-const raster_render = @import("raster/render.zig");
+const Shot = @import("raster/Shot.zig");
+const fault = @import("raster/fault.zig");
+const render = @import("raster/render.zig");
 
 const sky = @backingInt(palette.Color.sky);
 const mist = @backingInt(palette.Color.snow);
@@ -37,14 +37,14 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) anyerr
     const arena = ctx.arena;
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, words[0], arena, .unlimited);
     const path = if (words.len > 1) words[1] else "assets/menu.png";
-    const shot = try RasterShot.parse(arena, text, "tree");
+    const shot = try Shot.parse(arena, text, "tree");
     const fits = shot.w == menu_atlas.w and shot.h == menu_atlas.tree_h;
     if (!fits or shot.tris.len != 1) return error.BadCell;
-    var problems: std.ArrayList(raster_fault.Problem) = .empty;
-    const px = try raster_render.render(arena, shot, .{ .check = .{ .into = &problems } });
+    var problems: std.ArrayList(fault.Problem) = .empty;
+    const px = try render.render(arena, shot, .{ .check = .{ .into = &problems } });
     if (problems.items.len != 0) {
         try out.flush();
-        raster_fault.print(problems.items, shot.parts);
+        fault.print(problems.items, shot.parts);
         return error.Structure;
     }
     const img = try image.file.read_png(ctx.io, arena, path);
@@ -71,7 +71,7 @@ test "sky is blue above the haze, mist below, and mixes in between" {
     try std.testing.expectEqual(sky_at(3, haze_first + 5), sky_at(7, haze_first + 5));
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "tree",
         .args = "<tree.tri> [atlas.png]",

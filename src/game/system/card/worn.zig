@@ -1,20 +1,20 @@
 //! what the worn cards do to the run: Homesick, Ring True, Featherweight, Slow Soul (card/Worn.zig)
 
 const Scene = @import("../Scene.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const CardWorn = @import("../../card/Worn.zig");
-const CardHomesick = @import("../../card/Homesick.zig");
-const CardHomesickRewind = @import("../../card/Homesick/Rewind.zig");
-const player_health = @import("../../player/health.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fx_particle = @import("../fx/particle.zig");
+const fixed = @import("engine:fixed.zig");
+const Worn = @import("../../card/Worn.zig");
+const Homesick = @import("../../card/Homesick.zig");
+const Rewind = @import("../../card/Homesick/Rewind.zig");
+const health = @import("../../player/health.zig");
+const combat = @import("../../fight/combat.zig");
+const system_fx_particle = @import("../fx/particle.zig");
 const recipe = @import("recipe");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const player_look = @import("../../player/look.zig");
-const WorldAmbienceHeard = @import("../../world/ambience/Heard.zig");
-const world_ambience_bed = @import("../../world/ambience/bed.zig");
+const Heard = @import("../../world/ambience/Heard.zig");
+const ambience_bed = @import("../../world/ambience/bed.zig");
 
-const clang_reach = engine_fixed.sub(24);
+const clang_reach = fixed.sub(24);
 const soak_sparks = 10;
 const stagger_sparks = 6;
 const snap_dust = 8;
@@ -24,19 +24,19 @@ pub fn after_update(scene: Scene) void {
     const player = scene.player;
     // the image takes the step before the roll, not its first frame (the user's pick, 2026-12-07)
     const pose = worn.stood orelse player_look.drawn(player, player_look.sprite_at(player, 0));
-    const moment = CardWorn.context(scene.player, scene.inventory, scene.hour);
+    const moment = Worn.context(scene.player, scene.inventory, scene.hour);
     const out = worn.tick(scene.cards, moment, .{
         .rolled = if (player.events.rolled) pose else null,
         .roll_ticks = player.rolling.ticks,
-        .at = engine_fixed.to_float(player.pos),
+        .at = fixed.to_float(player.pos),
         .lost_health = scene.vitals.health < worn.health_was,
     });
     if (out.home != null) {
         const left_from = player.feet_middle();
-        fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
+        system_fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
         const feet = player.feet_middle();
-        worn.rewind.begin(&worn.home, engine_fixed.to_float(feet - player.pos));
+        worn.rewind.begin(&worn.home, fixed.to_float(feet - player.pos));
         scene.juice.shake = 0;
         scene.sounds.insert(.home_freeze);
     }
@@ -48,8 +48,8 @@ pub fn after_update(scene: Scene) void {
 // particle and clock, the ambience hushed), the player riding the line home
 pub fn rewinding(
     scene: Scene,
-    calls: *WorldAmbienceHeard.Calls,
-    beds: *world_ambience_bed.Levels,
+    calls: *Heard.Calls,
+    beds: *ambience_bed.Levels,
 ) bool {
     const rewind = &scene.worn.rewind;
     if (rewind.beat() == .none) return false;
@@ -63,25 +63,25 @@ pub fn rewinding(
     if (rewind.beat() == .trace) {
         if (rewind.traced() == 1) scene.sounds.insert(.home_rewind);
         player.prev_pos = player.pos;
-        player.pos = engine_fixed.from_floats(rewind.head(rewind.traced()));
+        player.pos = fixed.from_floats(rewind.head(rewind.traced()));
     }
     if (rewind.landed()) {
         player.set_mode(.idle);
         const full = scene.skilltree.max_health;
-        const back = CardHomesick.returns_hp;
-        scene.vitals.health = player_health.heal(scene.vitals.health, back, full);
+        const back = Homesick.returns_hp;
+        scene.vitals.health = health.heal(scene.vitals.health, back, full);
         scene.vitals.stamina = 0;
         const feet = player.feet_middle();
-        fx_particle.burst_off(scene.parts, .dust, feet, feet[1], snap_dust, 0.6);
+        system_fx_particle.burst_off(scene.parts, .dust, feet, feet[1], snap_dust, 0.6);
         scene.sounds.insert(.home_snap);
     }
     return true;
 }
 
 comptime {
-    const per_tick = 1.0 / @as(f32, engine_shader_layout.ticks_per_second);
-    const freeze: f32 = CardHomesickRewind.freeze_ticks * per_tick;
-    const trace: f32 = CardHomesickRewind.trace_ticks * per_tick;
+    const per_tick = 1.0 / @as(f32, layout.ticks_per_second);
+    const freeze: f32 = Rewind.freeze_ticks * per_tick;
+    const trace: f32 = Rewind.trace_ticks * per_tick;
     const off = @abs(seconds(.home_freeze) - freeze) + @abs(seconds(.home_rewind) - trace);
     if (off > 1e-4) @compileError("Homesick's freeze and rewind sounds no longer last their beats");
 }
@@ -94,16 +94,22 @@ fn seconds(sound: recipe.Id) f32 {
 
 // after a landed parry opened mob `opened`: Ring True staggers the mobs near
 pub fn parried(scene: Scene, opened: usize) void {
-    const moment = CardWorn.context(scene.player, scene.inventory, scene.hour);
+    const moment = Worn.context(scene.player, scene.inventory, scene.hour);
     if (!scene.worn.clang(scene.cards, moment)) return;
     const player_at = scene.player.feet_middle();
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (i == opened) continue;
         const middle = mobs.middle(i);
-        if (!engine_fixed.within(middle, player_at, clang_reach)) continue;
+        if (!fixed.within(middle, player_at, clang_reach)) continue;
         if (!mobs.stagger(i, player_at)) continue;
-        fx_particle.spark_off(scene.parts, middle, mobs.foot_y(i), player_at, stagger_sparks);
+        system_fx_particle.spark_off(
+            scene.parts,
+            middle,
+            mobs.foot_y(i),
+            player_at,
+            stagger_sparks,
+        );
     }
 }
 
@@ -111,17 +117,17 @@ pub const feather_knock = 2;
 
 // the player was just knocked back by a hit: Featherweight doubles it
 pub fn knocked(scene: Scene) void {
-    const moment = CardWorn.context(scene.player, scene.inventory, scene.hour);
-    if (!CardWorn.armed(scene.cards, .featherweight, moment)) return;
+    const moment = Worn.context(scene.player, scene.inventory, scene.hour);
+    if (!Worn.armed(scene.cards, .featherweight, moment)) return;
     const knock = &scene.player.knock;
     knock.* = .{ knock[0] * feather_knock, knock[1] * feather_knock };
 }
 
 // before the player's update: Featherweight ends the flight so a roll starts at once
-pub fn roll_out(scene: Scene, press: fight_combat.Press) void {
+pub fn roll_out(scene: Scene, press: combat.Press) void {
     if (press != .roll or !scene.player.flinching()) return;
-    const moment = CardWorn.context(scene.player, scene.inventory, scene.hour);
-    if (CardWorn.armed(scene.cards, .featherweight, moment)) scene.player.knock = .{ 0, 0 };
+    const moment = Worn.context(scene.player, scene.inventory, scene.hour);
+    if (Worn.armed(scene.cards, .featherweight, moment)) scene.player.knock = .{ 0, 0 };
 }
 
 // a hit aimed at the player: true when a perk takes it instead
@@ -131,9 +137,9 @@ pub fn soaks(scene: Scene, from: @Vector(2, i32)) bool {
         .none => return false,
         .spared => return true,
         .took => {
-            const soul_at = engine_fixed.from_floats(at.?);
-            const foot = soul_at[1] + engine_fixed.sub(8);
-            fx_particle.spark_off(scene.parts, soul_at, foot, from, soak_sparks);
+            const soul_at = fixed.from_floats(at.?);
+            const foot = soul_at[1] + fixed.sub(8);
+            system_fx_particle.spark_off(scene.parts, soul_at, foot, from, soak_sparks);
             scene.play_at(.soul_break, soul_at[0]);
             return true;
         },

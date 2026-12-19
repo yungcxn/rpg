@@ -2,10 +2,10 @@
 
 // usage: menu <menu.png> <menu.bin>
 const std = @import("std");
-const sheet = @import("sheet.zig");
+const tool_sheet = @import("sheet.zig");
 const image = @import("image");
 const art = @import("art");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
@@ -13,12 +13,12 @@ pub fn main(init: std.process.Init) !void {
     const gpa = init.gpa;
     const img = try image.file.read_png(init.io, gpa, argv[1]);
     defer gpa.free(img.px);
-    const colors = sheet.pack_colors(gpa, img) catch |err| {
+    const colors = tool_sheet.pack_colors(gpa, img) catch |err| {
         std.log.err("{s}: {s}", .{ argv[1], @errorName(err) });
         return err;
     };
     defer gpa.free(colors.texels);
-    try sheet.write(init.io, argv[2], engine_shader_layout.ColorTexel, colors);
+    try tool_sheet.write(init.io, argv[2], layout.ColorTexel, colors);
 }
 
 test "the menu atlas is in the palette and fits a sprite" {
@@ -26,13 +26,13 @@ test "the menu atlas is in the palette and fits a sprite" {
     const bytes = @embedFile("menu_png");
     const img = try image.png.decode(gpa, bytes);
     defer gpa.free(img.px);
-    const colors = try sheet.pack_colors(gpa, img);
+    const colors = try tool_sheet.pack_colors(gpa, img);
     defer gpa.free(colors.texels);
-    try std.testing.expectEqual(img.w / engine_shader_layout.color_px, colors.w_texels);
+    try std.testing.expectEqual(img.w / layout.color_px, colors.w_texels);
     try std.testing.expect(img.w % art.Grid.tile_px == 0 and img.h % art.Grid.tile_px == 0);
     var seen: u16 = 0;
-    for (colors.texels) |t| for (0..engine_shader_layout.color_px) |k| {
-        seen |= @as(u16, 1) << @intCast(t >> @intCast(k * engine_shader_layout.color_bits) & 15);
+    for (colors.texels) |t| for (0..layout.color_px) |k| {
+        seen |= @as(u16, 1) << @intCast(t >> @intCast(k * layout.color_bits) & 15);
     };
     try std.testing.expect(seen & 1 != 0 and @popCount(seen) > 8);
 }

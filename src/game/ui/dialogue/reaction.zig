@@ -3,23 +3,23 @@
 const std = @import("std");
 const dialogue = @import("../dialogue.zig");
 const speaker = @import("../speaker.zig");
-const text = @import("../text.zig");
-const TextStrings = @import("../text/Strings.zig");
-const item = @import("../../item.zig");
+const ui_text = @import("../text.zig");
+const Strings = @import("../text/Strings.zig");
+const game_item = @import("../../item.zig");
 const fight_form = @import("../../fight/form.zig");
-const EntityOnlooker = @import("../../entity/Onlooker.zig");
+const Onlooker = @import("../../entity/Onlooker.zig");
 
 // a machine says its piece but has no body to step back or turn with
-const has_body = std.enums.EnumArray(EntityOnlooker.Person, bool).init(.{
+const has_body = std.enums.EnumArray(Onlooker.Person, bool).init(.{
     .princess = true,
     .vending = false,
 });
 
 const Reaction = struct {
     says: dialogue.Speech,
-    stance: EntityOnlooker.Stance = .{},
+    stance: Onlooker.Stance = .{},
     // handed over once, at the first talk in the form
-    gift: ?item.Id = null,
+    gift: ?game_item.Id = null,
 };
 
 const Mistake = struct {
@@ -36,18 +36,18 @@ pub const Take = union(enum) {
 
 pub const Row = std.enums.EnumArray(fight_form.Id, Take);
 
-pub const table = table_of(text.lang);
+pub const table = table_of(ui_text.lang);
 
 // how each person speaks: the ink of their words and the voice that blips them
 const Voicing = struct { voice: dialogue.Voice, speaker: *const speaker.Row };
-const voicing = std.enums.EnumArray(EntityOnlooker.Person, Voicing).init(.{
+const voicing = std.enums.EnumArray(Onlooker.Person, Voicing).init(.{
     .princess = .{ .voice = .person, .speaker = &speaker.person },
     .vending = .{ .voice = .machine, .speaker = &speaker.machine },
 });
 
 fn said(
-    comptime strings: *const TextStrings,
-    comptime who: EntityOnlooker.Person,
+    comptime strings: *const Strings,
+    comptime who: Onlooker.Person,
     comptime form: fight_form.Id,
 ) dialogue.Speech {
     const voiced = voicing.get(who);
@@ -57,9 +57,9 @@ fn said(
 }
 
 /// every words cell of a language as a speech, for fit checks
-pub fn replies_of(comptime strings: *const TextStrings) []const dialogue.Speech {
+pub fn replies_of(comptime strings: *const Strings) []const dialogue.Speech {
     var out: []const dialogue.Speech = &.{};
-    const people = std.enums.values(EntityOnlooker.Person);
+    const people = std.enums.values(Onlooker.Person);
     for (people) |who| for (std.enums.values(fight_form.Id)) |form| {
         if (strings.replies.get(who).get(form) != null) out = out ++ .{said(strings, who, form)};
     };
@@ -68,8 +68,8 @@ pub fn replies_of(comptime strings: *const TextStrings) []const dialogue.Speech 
 
 /// the table in a language: who says what is the same in every one, only the words differ
 fn table_of(
-    comptime strings: *const TextStrings,
-) std.enums.EnumArray(EntityOnlooker.Person, Row) {
+    comptime strings: *const Strings,
+) std.enums.EnumArray(Onlooker.Person, Row) {
     return .init(.{
         .princess = .init(.{
             .human = .{ .knows = .{ .says = said(strings, .princess, .human) } },
@@ -110,7 +110,7 @@ fn table_of(
     });
 }
 
-pub fn reaction(who: EntityOnlooker.Person, form: fight_form.Id) *const Reaction {
+pub fn reaction(who: Onlooker.Person, form: fight_form.Id) *const Reaction {
     return switch (table.getPtrConst(who).getPtrConst(form).*) {
         .same => &table.getPtrConst(who).getPtrConst(.human).knows,
         .knows => |*known| known,
@@ -118,12 +118,12 @@ pub fn reaction(who: EntityOnlooker.Person, form: fight_form.Id) *const Reaction
     };
 }
 
-pub fn stance(who: EntityOnlooker.Person, form: fight_form.Id) EntityOnlooker.Stance {
+pub fn stance(who: Onlooker.Person, form: fight_form.Id) Onlooker.Stance {
     return reaction(who, form).stance;
 }
 
 // the farthest any form makes the person step back
-pub fn most_back(who: EntityOnlooker.Person) u8 {
+pub fn most_back(who: Onlooker.Person) u8 {
     var most: u8 = 0;
     for (std.enums.values(fight_form.Id)) |form| most = @max(most, stance(who, form).back_px);
     return most;
@@ -143,7 +143,7 @@ fn changes_nothing(answer: Reaction, human: Reaction) bool {
 // the walk over every person and form: the human column knows the player, every other cell
 // is a deliberate same or a reaction that changes something, a mistake says what it takes the
 // player for, a bodiless speaker never moves, and a speaker keeps its own name and voice
-fn check(comptime strings: *const TextStrings, comptime who: EntityOnlooker.Person) void {
+fn check(comptime strings: *const Strings, comptime who: Onlooker.Person) void {
     const row = table_of(strings).get(who);
     const human = switch (row.get(.human)) {
         .knows => |answer| answer,
@@ -166,7 +166,7 @@ fn check(comptime strings: *const TextStrings, comptime who: EntityOnlooker.Pers
         if (form != .human and changes_nothing(answer, human)) {
             @compileError(where ++ ": changes nothing, write .same");
         }
-        if (!has_body.get(who) and !std.meta.eql(answer.stance, EntityOnlooker.Stance{})) {
+        if (!has_body.get(who) and !std.meta.eql(answer.stance, Onlooker.Stance{})) {
             @compileError(where ++ ": has no body to move");
         }
         const same_name = std.mem.eql(u8, answer.says.who, human.says.who);
@@ -177,13 +177,13 @@ fn check(comptime strings: *const TextStrings, comptime who: EntityOnlooker.Pers
 }
 
 comptime {
-    const people = std.enums.values(EntityOnlooker.Person);
-    for (text.languages) |strings| for (people) |who| check(strings, who);
+    const people = std.enums.values(Onlooker.Person);
+    for (ui_text.languages) |strings| for (people) |who| check(strings, who);
 }
 
 test "every person and form has a reaction, the same ones fall back to the human one" {
     var cells: usize = 0;
-    for (std.enums.values(EntityOnlooker.Person)) |who| {
+    for (std.enums.values(Onlooker.Person)) |who| {
         const human = reaction(who, .human);
         for (std.enums.values(fight_form.Id)) |form| {
             const answer = reaction(who, form);
@@ -194,7 +194,7 @@ test "every person and form has a reaction, the same ones fall back to the human
         }
     }
     try std.testing.expectEqual(
-        std.enums.values(EntityOnlooker.Person).len * std.enums.values(fight_form.Id).len,
+        std.enums.values(Onlooker.Person).len * std.enums.values(fight_form.Id).len,
         cells,
     );
 }

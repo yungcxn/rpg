@@ -3,10 +3,10 @@
 // kb/design/combat.txt magic: the stacks set how often and how far, only the zapped mob is hurt;
 // each zap leaves a lightning arc the view draws for a few ticks, re-forked as it flickers
 const Scene = @import("../Scene.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const fight_hit = @import("../fight/hit.zig");
-const EntityStatus = @import("../../entity/Status.zig");
-const EngineRng = @import("engine:Rng.zig");
+const Status = @import("../../entity/Status.zig");
+const Rng = @import("engine:Rng.zig");
 
 const arc_salt = 0x300;
 
@@ -39,7 +39,7 @@ pub fn step(self: *Zaps, scene: Scene) void {
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
-        const reach = scene.statuses.zap(EntityStatus.Carrier.mob(i)) orelse continue;
+        const reach = scene.statuses.zap(Status.Carrier.mob(i)) orelse continue;
         const from = mobs.middle(i);
         const j = nearest(scene, i, from, reach) orelse continue;
         self.strike(scene, from, j);
@@ -47,7 +47,7 @@ pub fn step(self: *Zaps, scene: Scene) void {
 }
 
 fn nearest(scene: Scene, i: usize, from: @Vector(2, i32), reach: f32) ?usize {
-    return scene.mobs.nearest(from, engine_fixed.from_float(reach), i, struct {
+    return scene.mobs.nearest(from, fixed.from_float(reach), i, struct {
         fn is_zapper(zapper: usize, j: usize) bool {
             return j == zapper;
         }
@@ -63,15 +63,15 @@ pub fn arc(
     to: @Vector(2, i32),
     bold: bool,
 ) void {
-    const seed: u16 = @truncate(EngineRng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
+    const seed: u16 = @truncate(Rng.hash(scene.tick, arc_salt +% @as(u32, self.arcs.next)));
     self.arcs.take().* = .{ .from = from, .to = to, .age = 0, .seed = seed, .bold = bold };
 }
 
 fn strike(self: *Zaps, scene: Scene, from: @Vector(2, i32), j: usize) void {
     const to_at = scene.mobs.middle(j);
-    const to = engine_fixed.to_float(to_at);
+    const to = fixed.to_float(to_at);
     self.arc(scene, from, to_at, false);
-    const foot = engine_fixed.float_of(scene.mobs.foot_y(j));
+    const foot = fixed.float_of(scene.mobs.foot_y(j));
     scene.parts.burst(.zap, .{ to[0], foot }, foot - to[1], sparks, 1.2, 1.8);
     scene.parts.emit(.arc, .{ to[0], foot }, foot - to[1], .{ 0, 0, 0 });
     scene.play_at(.charge_zap, to_at[0]);

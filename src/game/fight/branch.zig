@@ -8,8 +8,8 @@ const BranchRow = @import("BranchRow.zig");
 // the stick against the player's facing; a diagonal counts by its part along the facing
 pub const Stick = enum(u8) { none, forward, back, side };
 
-// one row seen from a single move: its tick is absolute
-pub const Branch = struct {
+// one row seen from a single move, the link to the move it starts: its tick is absolute
+pub const Link = struct {
     press: combat.Press,
     want: BranchRow.Want,
     from_tick: u16,
@@ -23,10 +23,10 @@ pub const max_per_move = 4;
 const min_window = 4;
 
 pub const List = struct {
-    items: [max_per_move]Branch = undefined,
+    items: [max_per_move]Link = undefined,
     len: u8 = 0,
 
-    pub fn slice(self: *const List) []const Branch {
+    pub fn slice(self: *const List) []const Link {
         return self.items[0..self.len];
     }
 };
@@ -67,7 +67,7 @@ fn build(comptime weapon: combat.Weapon) std.enums.EnumArray(combat.Move, List) 
             if (from + min_window > spec.total())
                 @compileError(@tagName(move) ++ ": a branch window shorter than its minimum");
 
-            const branch: Branch = .{
+            const branch: Link = .{
                 .press = row.press,
                 .want = row.want,
                 .from_tick = from,
@@ -87,7 +87,7 @@ fn build(comptime weapon: combat.Weapon) std.enums.EnumArray(combat.Move, List) 
 }
 
 // `earlier` fits whenever `later` fits
-fn shadows(earlier: Branch, later: Branch) bool {
+fn shadows(earlier: Link, later: Link) bool {
     const same_press = earlier.press == later.press;
     const stick = earlier.want == .any or earlier.want == later.want;
     const sooner = earlier.from_tick <= later.from_tick;
@@ -104,11 +104,11 @@ pub const table = blk: {
     break :blk by_weapon;
 };
 
-pub fn of(weapon: combat.Weapon, move: combat.Move) []const Branch {
+pub fn of(weapon: combat.Weapon, move: combat.Move) []const Link {
     return table.getPtrConst(weapon).getPtrConst(move).slice();
 }
 
-pub fn fits(branch: Branch, press: combat.Press, stick: Stick, ticks: u32, landed: bool) bool {
+pub fn fits(branch: Link, press: combat.Press, stick: Stick, ticks: u32, landed: bool) bool {
     const stick_ok = switch (branch.want) {
         .any => true,
         .forward => stick == .forward,
@@ -128,7 +128,7 @@ pub fn pick(
     stick: Stick,
     ticks: u32,
     landed: bool,
-) ?Branch {
+) ?Link {
     for (of(weapon, move)) |branch| if (fits(branch, press, stick, ticks, landed)) return branch;
     return null;
 }
@@ -147,7 +147,7 @@ test "every row's target is reachable from its sources, in a window with room to
 test "a late press comes after the chain window, an early one is the plain chain" {
     const t = std.testing;
     const at = class.spec(.hedgecutter, .light1).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .light1, .light, .none, at, false));
+    try t.expectEqual(@as(?Link, null), pick(.hedgecutter, .light1, .light, .none, at, false));
     const late = pick(.hedgecutter, .light1, .light, .none, at + 4, false).?;
     try t.expectEqual(combat.Move.late_light, late.to);
     try t.expectEqual(
@@ -167,7 +167,7 @@ test "a late press comes after the chain window, an early one is the plain chain
 test "a finisher needs a landed blow" {
     const t = std.testing;
     const at = class.spec(.hedgecutter, .heavy).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.hedgecutter, .heavy, .light, .none, at, false));
+    try t.expectEqual(@as(?Link, null), pick(.hedgecutter, .heavy, .light, .none, at, false));
     try t.expectEqual(
         combat.Move.finisher,
         pick(.hedgecutter, .heavy, .light, .none, at, true).?.to,
@@ -184,7 +184,7 @@ test "the claws have no rows, Glowy's forward light keeps the chain, forward hea
     for (std.enums.values(combat.Move)) |m| try t.expectEqual(@as(usize, 0), of(.claws, m).len);
 
     const at = class.spec(.glowy, .light1).chain_from;
-    try t.expectEqual(@as(?Branch, null), pick(.glowy, .light1, .light, .forward, at, false));
+    try t.expectEqual(@as(?Link, null), pick(.glowy, .light1, .light, .forward, at, false));
     for (combat.lights[0..class.by_weapon.getPtrConst(.glowy).lights]) |m| try t.expectEqual(
         combat.Move.lunge,
         pick(.glowy, m, .heavy, .forward, class.spec(.glowy, m).chain_from, false).?.to,

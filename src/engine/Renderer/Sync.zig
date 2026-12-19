@@ -3,11 +3,11 @@
 const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
-const Command = @import("engine:Renderer/Command.zig");
+const RendererCommand = @import("engine:Renderer/Command.zig");
 
-present_complete_sems: [Command.max_flightframes]c.VkSemaphore,
+present_complete_sems: [RendererCommand.max_flightframes]c.VkSemaphore,
 render_finished_sems: []c.VkSemaphore,
-draw_fences: [Command.max_flightframes]c.VkFence,
+draw_fences: [RendererCommand.max_flightframes]c.VkFence,
 device: c.VkDevice, // not needed inherently, but for helpers
 swap_chain_image_count: u32,
 
@@ -40,14 +40,14 @@ pub fn init(
         .flags = c.VK_FENCE_CREATE_SIGNALED_BIT,
     };
 
-    var present_complete_sems: [Command.max_flightframes]c.VkSemaphore = undefined;
-    var draw_fences: [Command.max_flightframes]c.VkFence = undefined;
+    var present_complete_sems: [RendererCommand.max_flightframes]c.VkSemaphore = undefined;
+    var draw_fences: [RendererCommand.max_flightframes]c.VkFence = undefined;
     var render_finished_sems: []c.VkSemaphore = alloc.alloc(
         c.VkSemaphore,
         swap_chain_image_count,
     ) catch return vk_result.Error.ErrorOutOfHostMemory;
 
-    for (0..Command.max_flightframes) |i| {
+    for (0..RendererCommand.max_flightframes) |i| {
         try vk_result.require_success(
             c.vkCreateSemaphore(device, &sem_info, null, &present_complete_sems[i]),
         );
@@ -86,7 +86,7 @@ pub fn deinit(self: @This(), alloc: std.mem.Allocator) void {
     }
     alloc.free(self.render_finished_sems);
 
-    for (0..Command.max_flightframes) |i| {
+    for (0..RendererCommand.max_flightframes) |i| {
         c.vkDestroyFence(self.device, self.draw_fences[i], null);
         c.vkDestroySemaphore(self.device, self.present_complete_sems[i], null);
     }

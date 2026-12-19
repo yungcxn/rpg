@@ -1,32 +1,32 @@
 //! one player form (human, wolf, cyborg, vampire or leopard) as data: weapon, cells, speeds, gauge
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
+const combat = @import("../fight/combat.zig");
 const fight_form = @import("../fight/form.zig");
-const audio_kit = @import("../audio/kit.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const Kit = @import("../audio/Kit.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 
 const Form = @This();
 
 // what the form draws at one scariness level: the look, the change into it, and the strips
 // that stand in for a motion's default body (the wolf's claws, pounce and howl)
 pub const Cells = struct {
-    look: EngineSheetStrip.Look,
-    morph: ?EngineSheetStrip = null,
+    look: SheetStrip.Look,
+    morph: ?SheetStrip = null,
     // timed frames of the morph strip into the form and back out (none: even frames)
-    change_in: ?[]const EngineSheetStrip.Beat = null,
-    change_out: ?[]const EngineSheetStrip.Beat = null,
-    bodies: std.enums.EnumArray(fight_combat.Motion, ?EngineSheetStrip.Strips) = .initFill(null),
+    change_in: ?[]const SheetStrip.Beat = null,
+    change_out: ?[]const SheetStrip.Beat = null,
+    bodies: std.enums.EnumArray(combat.Motion, ?SheetStrip.Strips) = .initFill(null),
 };
 
 // what a dash leaves behind: afterimages of the body (the landing ring: system/form/cyborg.zig)
 const Trail = struct { images: u8 = 0 };
 
-weapon: ?fight_combat.Weapon,
+weapon: ?combat.Weapon,
 armed: bool = true,
 // the swap key cycles the cyborg's own arms (fight/form/cyborg.zig), not the right hand's
 arms: bool = false,
-look: EngineSheetStrip.Look,
+look: SheetStrip.Look,
 levels: []const Cells,
 tiles_wide: u8,
 // subpixels a tick
@@ -42,7 +42,7 @@ drain: f32,
 can_parry: bool,
 lantern: bool,
 digs: bool,
-kit: *const audio_kit.Kit,
+kit: *const Kit,
 
 pub fn cells(self: *const Form, scariness: u3) *const Cells {
     return &self.levels[@min(scariness -| 1, self.levels.len - 1)];

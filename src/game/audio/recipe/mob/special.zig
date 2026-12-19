@@ -1,10 +1,10 @@
 //! chip recipes of the mob specialties: skid, roll, slam, turn, slip, bump
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const part = @import("../part.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const segment = @import("engine:audio/segment.zig");
 
-pub const grazer_skid: []const engine_audio_synth.Segment = &.{
+pub const grazer_skid: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.2,
@@ -17,11 +17,11 @@ pub const grazer_skid: []const engine_audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.12, .freq = 190, .freq_end = 120, .vol = 0.22, .vol_end = 0.02 },
 };
 
-pub const grazer_lost: []const engine_audio_synth.Segment = &.{
+pub const grazer_lost: []const audio_synth.Segment = &.{
     .{ .wave = .pulse, .dur = 0.07, .freq = 1500, .freq_end = 1480, .vol = 0.22, .duty = 0.25 },
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     .{ .wave = .pulse, .dur = 0.07, .freq = 1100, .freq_end = 1080, .vol = 0.2, .duty = 0.25 },
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     .{
         .wave = .pulse,
         .dur = 0.16,
@@ -33,7 +33,7 @@ pub const grazer_lost: []const engine_audio_synth.Segment = &.{
     },
 };
 
-pub const wheel_roll: []const engine_audio_synth.Segment = &.{
+pub const wheel_roll: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.05, .freq = 3800, .vol = 0.3, .vol_end = 0.1, .soft = 0.5 },
     part.ting(2300, 0.28),
     .{
@@ -47,7 +47,7 @@ pub const wheel_roll: []const engine_audio_synth.Segment = &.{
     },
 };
 
-pub const slam: []const engine_audio_synth.Segment = &.{
+pub const slam: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 9000, .vol = 0.45, .attack = 0.0008 },
     .{
         .wave = .noise,
@@ -61,7 +61,7 @@ pub const slam: []const engine_audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.12, .freq = 150, .freq_end = 70, .vol = 0.45, .vol_end = 0.02 },
 };
 
-pub const banger_turn: []const engine_audio_synth.Segment = &.{
+pub const banger_turn: []const audio_synth.Segment = &.{
     part.gust(900, 0.26, 0.1, 0.34),
     .{
         .wave = .triangle,
@@ -74,13 +74,13 @@ pub const banger_turn: []const engine_audio_synth.Segment = &.{
     },
 };
 
-pub const tripod_slip: []const engine_audio_synth.Segment =
-    &(part.relay(1500, 0.3) ++ [_]engine_audio_synth.Segment{
-        engine_audio_segment.rest(0.03),
+pub const tripod_slip: []const audio_synth.Segment =
+    &(part.relay(1500, 0.3) ++ [_]audio_synth.Segment{
+        segment.rest(0.03),
     } ++
         part.relay(1150, 0.34) ++
-        [_]engine_audio_synth.Segment{engine_audio_segment.rest(0.02)} ++
-        [_]engine_audio_synth.Segment{
+        [_]audio_synth.Segment{segment.rest(0.02)} ++
+        [_]audio_synth.Segment{
             .{
                 .wave = .noise,
                 .dur = 0.14,
@@ -92,7 +92,7 @@ pub const tripod_slip: []const engine_audio_synth.Segment =
             },
         });
 
-pub const collie_bump: []const engine_audio_synth.Segment = &.{
+pub const collie_bump: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.004, .freq = 8000, .vol = 0.4, .attack = 0.0008 },
     .{ .wave = .triangle, .dur = 0.08, .freq = 420, .freq_end = 260, .vol = 0.4, .vol_end = 0.02 },
     part.gust(1800, 0.06, 0.12, 0),

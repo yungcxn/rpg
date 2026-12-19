@@ -4,7 +4,7 @@ const std = @import("std");
 const palette = @import("palette");
 const film = @import("film.zig");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 
 const grass = @backingInt(palette.Color.green);
@@ -105,7 +105,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     }
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "grade",
         .args = "<area> <cell_w> <cell_h> [ground] [min] [anim|props|fx]",

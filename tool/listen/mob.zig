@@ -1,11 +1,11 @@
 //! the mobs' moves as clips for zig build listen, today's and new sounds
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const fixed = @import("engine:fixed.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const layout = @import("engine:shader/layout.zig");
 const sim = @import("sim");
 const wav = @import("wav.zig");
 
@@ -26,8 +26,8 @@ const Move = struct {
     blows: []const Blow = &.{},
 };
 
-const crab_hp = sim.entity_mob_kind.table.get(.crab).hp;
-const banger_hp = sim.entity_mob_kind.table.get(.banger).hp;
+const crab_hp = sim.mob_kind.table.get(.crab).hp;
+const banger_hp = sim.mob_kind.table.get(.banger).hp;
 const moves = [_]Move{
     // it spots the player 64 px off, skitters near and jabs from range
     .{ .kind = .crab, .name = "approach", .dx = 64, .state = .patrol, .ticks = 150 },
@@ -125,7 +125,7 @@ pub fn write(gpa: std.mem.Allocator, io: std.Io, out: std.Io.Dir, lines: *std.Io
 
 const Result = struct {
     lufs: f32,
-    sound: EngineDevMeter.Stretch,
+    sound: Meter.Stretch,
     played: std.EnumSet(sim.recipe.Id),
 };
 
@@ -133,18 +133,18 @@ const Result = struct {
 const no_cover: sim.world_grid.Tiles.Solid = @splat(false);
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
-    const world = &sim.overworld.baked;
-    var mobs: sim.EntityMobs = .init(world.mob_homes[0..1], &.{move.kind});
+    const world = &sim.overworld.built;
+    var mobs: sim.Mobs = .init(world.mob_homes[0..1], &.{move.kind});
     mobs.state[0] = move.state;
     mobs.timer[0] = move.timer;
-    const at = mobs.middle(0) + @Vector(2, i32){ engine_fixed.from_float(move.dx), 0 };
-    var mixer: EngineAudioMixer = .init(sim.world_ambience_table.no_beds);
-    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
-    var loud: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
-    var pcm: [EngineAudioMixer.tick_frames_most * EngineAudioMixer.channels]i16 = undefined;
+    const at = mobs.middle(0) + @Vector(2, i32){ fixed.from_float(move.dx), 0 };
+    var mixer: Mixer = .init(sim.table.no_beds);
+    var meter: Meter = .init(audio_synth.rate, Mixer.channels);
+    var loud: Meter.Loudness = .init(audio_synth.rate, Mixer.channels);
+    var pcm: [Mixer.tick_frames_most * Mixer.channels]i16 = undefined;
     var played: std.EnumSet(sim.recipe.Id) = .empty;
     var tick: u32 = 0;
-    while (tick < move.ticks + engine_shader_layout.ticks_per_second) : (tick += 1) {
+    while (tick < move.ticks + layout.ticks_per_second) : (tick += 1) {
         var heard: std.EnumSet(sim.recipe.Id) = .empty;
         if (tick < move.ticks) {
             for (move.blows) |blow| if (blow.tick == tick) {
@@ -157,7 +157,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                         heard.insert(.mob_down);
                         heard.insert(
                             if (side ==
-                                .new) sim.entity_mob_cue.wreck_sound(move.kind) else .scrap,
+                                .new) sim.cue.wreck_sound(move.kind) else .scrap,
                         );
                     },
                     .chip, .broke => heard.insert(.clank),
@@ -166,7 +166,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             const event = mobs.update(0, at, tick, &world.solid, &no_cover);
             const sound = switch (side) {
-                .new => if (sim.entity_mob_cue.mob_sound(&mobs, 0, event, tick + 1)) |cue|
+                .new => if (sim.cue.mob_sound(&mobs, 0, event, tick + 1)) |cue|
                     cue.sound
                 else
                     null,
@@ -174,12 +174,12 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
             };
             if (sound) |id| heard.insert(id);
         }
-        const pan = sim.audio_sfx.pan_of(engine_fixed.float_of(mobs.middle(0)[0] - at[0]));
+        const pan = sim.audio_sfx.pan_of(fixed.float_of(mobs.middle(0)[0] - at[0]));
         played.setUnion(heard);
         var sounds = heard.iterator();
-        while (sounds.next()) |sound| mixer.play(@backingInt(sound), EngineAudioMixer.full, pan, 0);
-        const frames = EngineAudioMixer.tick_frames(tick + 1);
-        const block = pcm[0 .. frames * EngineAudioMixer.channels];
+        while (sounds.next()) |sound| mixer.play(@backingInt(sound), Mixer.full, pan, 0);
+        const frames = Mixer.tick_frames(tick + 1);
+        const block = pcm[0 .. frames * Mixer.channels];
         mixer.mix(block);
         meter.add(block);
         loud.add(block);

@@ -1,23 +1,23 @@
 //! scripted play over the control socket: the command set, one reply line each
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Control = @This();
 const stress = @import("stress.zig");
-const card = @import("../card.zig");
-const CardBinder = @import("../card/Binder.zig");
+const game_card = @import("../card.zig");
+const Binder = @import("../card/Binder.zig");
 const input_control = @import("../input/control.zig");
 const Game = @import("../Game.zig");
 const view_scene = @import("../view/scene.zig");
-const system_lap = @import("../system/lap.zig");
+const lap = @import("../system/lap.zig");
 const control_input = @import("Control/input.zig");
-const control_world = @import("Control/world.zig");
+const world = @import("Control/world.zig");
 const control_player = @import("Control/player.zig");
 const control_mob = @import("Control/mob.zig");
-const control_frame = @import("Control/frame.zig");
+const frame = @import("Control/frame.zig");
 const engine_input = @import("engine:input.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const player_look = @import("../player/look.zig");
-const EntityMobs = @import("../entity/Mobs.zig");
+const Mobs = @import("../entity/Mobs.zig");
 const Player = @import("../Player.zig");
 
 pub const max_taps = 16;
@@ -56,7 +56,7 @@ stress_load: stress.Stress = .{},
 fx: view_scene.Fx = .{},
 debug: @import("debug.zig").Toggle = .{},
 probe_buf: [max_state]u8 = undefined,
-perf_buf: [system_lap.max_line]u8 = undefined,
+perf_buf: [lap.max_line]u8 = undefined,
 probe_len: usize = 0,
 last_center: ?f32 = null,
 
@@ -168,8 +168,8 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
     const player = &game.player;
     const sprite = player_look.sprite(player);
     const feet = [2]f32{
-        sprite.x + engine_shader_layout.tile_px / 2,
-        sprite.y + engine_shader_layout.tile_px * 1.5,
+        sprite.x + layout.tile_px / 2,
+        sprite.y + layout.tile_px * 1.5,
     };
     return fmt(buf, "tick={d} hour={d:.2} x={d} y={d} tile={d},{d} dir={t} mode={t} " ++
         "move={t} weapon={t} mana={d:.1} form={t} form_time={d:.0} " ++
@@ -177,10 +177,10 @@ pub fn state(game: *const Game, control: *const Control, view: View, buf: []u8) 
         "hand={s} bag={d} hp={d} stamina={d:.1}", .{
         game.tick,
         game.hour(),
-        engine_fixed.px(player.pos)[0],
-        engine_fixed.px(player.pos)[1],
-        @floor(feet[0] / engine_shader_layout.tile_px),
-        @floor(feet[1] / engine_shader_layout.tile_px),
+        fixed.px(player.pos)[0],
+        fixed.px(player.pos)[1],
+        @floor(feet[0] / layout.tile_px),
+        @floor(feet[1] / layout.tile_px),
         player.dir,
         player.mode,
         player.move,
@@ -230,19 +230,19 @@ pub fn state_line(game: *const Game, control: *const Control, view: View, buf: [
     return buf[0 .. line.len + fields.len];
 }
 
-fn awake_mobs(mobs: *const EntityMobs) usize {
+fn awake_mobs(mobs: *const Mobs) usize {
     var awake: usize = 0;
     for (0..mobs.n) |i| awake += @intFromBool(!mobs.asleep(i));
     return awake;
 }
 
-fn nearest_awake_mob(mobs: *const EntityMobs, player: *const Player) ?usize {
+fn nearest_awake_mob(mobs: *const Mobs, player: *const Player) ?usize {
     const feet = player.feet_middle();
     var best: ?usize = null;
     var best_distance: i64 = std.math.maxInt(i64);
     for (0..mobs.n) |i| {
         if (mobs.asleep(i)) continue;
-        const distance = engine_fixed.squared(mobs.middle(i) - feet);
+        const distance = fixed.squared(mobs.middle(i) - feet);
         if (distance < best_distance) {
             best = i;
             best_distance = distance;
@@ -301,27 +301,27 @@ pub fn eql(a: []const u8, b: []const u8) bool {
     return std.mem.eql(u8, a, b);
 }
 
-pub fn own_cards(binder: *CardBinder, args: *Args) []const u8 {
+pub fn own_cards(binder: *Binder, args: *Args) []const u8 {
     const first = args.peek() orelse return "err cards all, none or card names";
     if (eql(first, "all")) {
-        binder.owned = CardBinder.full();
+        binder.owned = Binder.full();
         return "ok";
     }
     if (eql(first, "none")) {
         binder.* = .{};
         return "ok";
     }
-    var named: CardBinder.Set = .empty;
+    var named: Binder.Set = .empty;
     while (args.next()) |name| {
-        named.insert(std.meta.stringToEnum(card.Id, name) orelse return "err no such card");
+        named.insert(std.meta.stringToEnum(game_card.Id, name) orelse return "err no such card");
     }
     binder.owned.setUnion(named);
     return "ok";
 }
 
-pub fn wear_card(binder: *CardBinder, args: *Args) []const u8 {
+pub fn wear_card(binder: *Binder, args: *Args) []const u8 {
     const name = args.next() orelse return "err wear <card> [slot]";
-    const id = std.meta.stringToEnum(card.Id, name) orelse return "err no such card";
+    const id = std.meta.stringToEnum(game_card.Id, name) orelse return "err no such card";
     const slot = std.fmt.parseInt(u8, args.next() orelse "0", 10) catch return "err slot 0..2";
     binder.owned.insert(id);
     return switch (binder.wear(id, slot, true)) {
@@ -342,9 +342,9 @@ test "wear puts a card on a slot anywhere, hit lands a mob's hit; bad words chan
     var buf: [512]u8 = undefined;
     const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
     try t.expectEqualStrings("ok", control.command("wear ring_true 2", &game, view, &buf).?);
-    try t.expectEqual(@as(?card.Id, .ring_true), game.cards.worn[2]);
+    try t.expectEqual(@as(?game_card.Id, .ring_true), game.cards.worn[2]);
     try t.expectEqualStrings("ok", control.command("wear slow_soul", &game, view, &buf).?);
-    try t.expectEqual(@as(?card.Id, .slow_soul), game.cards.worn[0]);
+    try t.expectEqual(@as(?game_card.Id, .slow_soul), game.cards.worn[0]);
     try t.expect(refused(control.command("wear joker", &game, view, &buf)));
     try t.expect(refused(control.command("wear haki 3", &game, view, &buf)));
     try t.expectEqual(@as(u8, 2), game.cards.worn_count());
@@ -386,8 +386,8 @@ test "cards owns every card, none, or the named ones; a bad name changes nothing
     _ = game.cards.wear(.short_fuse, 0, true);
     game.cards.fire(.short_fuse);
     try t.expectEqualStrings("ok", control.command("cards all", &game, view, &buf).?);
-    try t.expectEqual(card.count, game.cards.owned.count());
-    try t.expectEqual(@as(?card.Id, .short_fuse), game.cards.worn[0]);
+    try t.expectEqual(game_card.count, game.cards.owned.count());
+    try t.expectEqual(@as(?game_card.Id, .short_fuse), game.cards.worn[0]);
     try t.expectEqualStrings("ok", control.command("cards none", &game, view, &buf).?);
     try t.expectEqual(@as(u8, 0), game.cards.worn_count());
     try t.expectEqual(@as(usize, 0), game.cards.down.count());
@@ -451,7 +451,7 @@ test "commands drive the sim" {
     try t.expect(refused(control.command("expect magic=3", &game, view, &buf)));
     const perf_line = control.command("perf", &game, view, &buf).?;
     try t.expect(std.mem.startsWith(u8, perf_line, "perf frames="));
-    defer system_lap.set_on(false);
+    defer lap.set_on(false);
     try t.expect(refused(control.command("perf lots", &game, view, &buf)));
     try t.expect(refused(control.command("perf 0", &game, view, &buf)));
     try t.expect(control.command("perf 3", &game, view, &buf) == null);
@@ -558,7 +558,7 @@ test "spawn puts a fresh mob on a tile in the next slot or slot i, never past th
     try t.expectEqual(world_mobs + 1, game.mobs.n);
     const added = world_mobs;
     try t.expect(game.mobs.kind[added] == .tripod and game.mobs.tripods.has(added));
-    try t.expectEqual(engine_fixed.from_px(.{ 48, 64 }), game.mobs.pos[added]);
+    try t.expectEqual(fixed.from_px(.{ 48, 64 }), game.mobs.pos[added]);
     try t.expectEqual(game.mobs.row(added).hp, game.mobs.hp[added]);
     game.mobs.hp[0] = 1;
     _ = control.command("status 0 poison 2", &game, view, &buf);
@@ -692,7 +692,7 @@ pub const Call = struct {
 };
 const Handler = *const fn (Call) ?[]const u8;
 
-pub const Command = struct {
+const Command = struct {
     name: []const u8,
     usage: []const u8,
     // it changes the sim (a recording keeps it)
@@ -755,14 +755,14 @@ pub const commands = [_]Command{
         .scene = true,
         .usage = "tp <tx> <ty> move the player to a tile",
         .sim = true,
-        .run = control_world.cmd_tp,
+        .run = world.cmd_tp,
     },
     .{
         .name = "clock",
         .scene = true,
         .usage = "clock <hour> set the time of day, 0 to 24",
         .sim = true,
-        .run = control_world.cmd_clock,
+        .run = world.cmd_clock,
     },
     .{
         .name = "weather",
@@ -770,7 +770,7 @@ pub const commands = [_]Command{
         .usage = "weather <clear|rain|storm|fog|windy> [strength 0..1] | weather auto force the " ++
             "weather (full strength by default) or give it back to the day's own",
         .sim = true,
-        .run = control_world.cmd_weather,
+        .run = world.cmd_weather,
     },
     .{
         .name = "give",
@@ -865,7 +865,7 @@ pub const commands = [_]Command{
         .name = "cloud",
         .usage = "cloud <kind> <tx> <ty> [amount] more of a cloud kind (Clouds.Kind: smoke dust " ++
             "mist chaff scent musk) on a tile, 15 by default (review captures, tests)",
-        .run = control_world.cmd_cloud,
+        .run = world.cmd_cloud,
     },
     .{
         .name = "kind",
@@ -886,24 +886,24 @@ pub const commands = [_]Command{
         .usage = "ambience <on|off> the land's own sounds (beds, birds, calls): off is silence " ++
             "but for what the player and the mobs make (a perf scene's tail)",
         .sim = true,
-        .run = control_world.cmd_ambience,
+        .run = world.cmd_ambience,
     },
     .{
         .name = "stress",
         .usage = "stress <sprites> <lights> extra render load spread over the view (perf tests)",
-        .run = control_world.cmd_stress,
+        .run = world.cmd_stress,
     },
     .{
         .name = "fx",
         .usage = "fx <shadows|normals|sun|clouds|wind|impact> <on|off> switch an effect, for " ++
             "comparing frames",
-        .run = control_world.cmd_fx,
+        .run = world.cmd_fx,
     },
     .{
         .name = "debug",
         .usage = "debug [on|off|all|actors|world] the debug view (F3, debug.zig): on (the last " ++
             "layer, `debug` alone too), off, or on with that layer",
-        .run = control_frame.cmd_debug,
+        .run = frame.cmd_debug,
     },
     .{
         .name = "perf",
@@ -912,43 +912,43 @@ pub const commands = [_]Command{
             "ms per part and the run's counters; open measures each frame a step ticks (one " ++
             "tick a frame) until close replies the line, so taps and commands land inside; " ++
             "none: the run's line again",
-        .run = control_frame.cmd_perf,
+        .run = frame.cmd_perf,
     },
     .{
         .name = "probe",
         .usage = "probe stats of the next rendered frame (live game only): palette %, " ++
             "brightness overall, center, sides, % changed, center change since the last " ++
             "probe, gpu ms",
-        .run = control_frame.cmd_probe,
+        .run = frame.cmd_probe,
     },
     .{
         .name = "shot",
         .usage = "shot <path> probe, and write the frame as a png image (works with the window " ++
             "hidden: the game copies it, not the window manager)",
-        .run = control_frame.cmd_shot,
+        .run = frame.cmd_shot,
     },
     .{
         .name = "golden",
         .usage = "golden <name> probe, and hold the frame against test/golden/img/<name>.png " ++
             "and its render input against test/golden/frame/<name>.bin (headless runs on " ++
             "lavapipe only, `rpg --bless` rewrites both)",
-        .run = control_frame.cmd_golden,
+        .run = frame.cmd_golden,
     },
     .{
         .name = "expect",
         .usage = "expect <k=v|k<n|k>n..> check fields of the state line or the last probe, ok " ++
             "or fail",
-        .run = control_frame.cmd_expect,
+        .run = frame.cmd_expect,
     },
     .{
         .name = "quit",
         .usage = "quit close the game",
-        .run = control_frame.cmd_quit,
+        .run = frame.cmd_quit,
     },
     .{
         .name = "help",
         .usage = "help",
-        .run = control_frame.cmd_help,
+        .run = frame.cmd_help,
     },
 };
 

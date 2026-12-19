@@ -4,7 +4,7 @@ const std = @import("std");
 const Canvas = @import("Canvas.zig");
 const art = @import("art");
 const palette = @import("palette");
-const RasterShot = @import("../raster/Shot.zig");
+const Shot = @import("../raster/Shot.zig");
 
 const Rig = @This();
 
@@ -21,17 +21,17 @@ pub const Spec = struct {
 
 // a frame's rows of palette indices (the hole too)
 frames: []const []const []const u8,
-marks: []const RasterShot.MarkLine,
+marks: []const Shot.MarkLine,
 spec: Spec,
 
 pub const Put = struct { keep: f64 = 1.0, flip: bool = false, recolor: ?palette.Color = null };
 
 pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
     var rows: std.ArrayList([]const u8) = .empty;
-    var marks: std.ArrayList(RasterShot.MarkLine) = .empty;
+    var marks: std.ArrayList(Shot.MarkLine) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     while (lines.next()) |line| {
-        if (try RasterShot.MarkLine.parse(line)) |found| {
+        if (try Shot.MarkLine.parse(line)) |found| {
             try marks.append(arena, found);
         } else if (line.len > 0 and line[0] != '#') {
             const squeezed = try arena.alloc(u8, line.len);

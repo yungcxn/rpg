@@ -1,8 +1,8 @@
 //! the vampire's cells on the sheet (agent/workfiles/art/vampire/sheet.txt) and its change's timing
 
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
 const palette = @import("palette");
 
 const base_sheet = @import("../base/sheet.zig");
@@ -25,9 +25,9 @@ fn part_at(part: Part) struct { tx: u8, frames: u8 } {
     };
 }
 
-fn body(part: Part) EngineSheetStrip.Strips {
+fn body(part: Part) SheetStrip.Strips {
     const strip = part_at(part);
-    return EngineSheetStrip.facings(
+    return SheetStrip.facings(
         .{ .tx = 0, .ty = 0, .frames = strip.frames, .w = cell_w, .h = cell_h },
         .{
             .{ strip.tx, band_row },
@@ -37,7 +37,7 @@ fn body(part: Part) EngineSheetStrip.Strips {
     );
 }
 
-pub const look: EngineSheetStrip.Look = .{
+pub const look: SheetStrip.Look = .{
     .idle = body(.idle),
     .move = body(.move),
     .run = body(.move),
@@ -59,7 +59,7 @@ pub const Face = struct {
 };
 
 pub const cell_px =
-    [2]u8{ cell_w * engine_shader_layout.tile_px, cell_h * engine_shader_layout.tile_px };
+    [2]u8{ cell_w * layout.tile_px, cell_h * layout.tile_px };
 const face_rows = [2]u8{ 24, 34 };
 // no other vampire pixel is pink
 const eye_color = @backingInt(palette.Color.pink);
@@ -70,8 +70,8 @@ fn scan(tx: u8) Face {
     var sum = [2]f32{ 0, 0 };
     rows: for (face_rows[0]..face_rows[1]) |y| for (0..cell_px[0]) |x| {
         const pixel = [2]usize{
-            @as(usize, tx) * engine_shader_layout.tile_px + x,
-            band_row * engine_shader_layout.tile_px + y,
+            @as(usize, tx) * layout.tile_px + x,
+            band_row * layout.tile_px + y,
         };
         if (base_sheet.pixel(pixel[0], pixel[1]) != eye_color) continue;
         face.eyes[face.eye_count] = .{ @intCast(x), @intCast(y) };
@@ -97,7 +97,7 @@ fn part_of(local_tx: u8) ?Part {
 
 // the face of a drawn look cell; null for any other cell (the change, other forms)
 pub fn face_of(cell_bits: u32) ?Face {
-    const cell: engine_shader_layout.Cell = @bitCast(cell_bits);
+    const cell: layout.Cell = @bitCast(cell_bits);
     if (cell.ty != band_row or cell.tx >= 3 * facing_tiles) return null;
     const local = cell.tx % facing_tiles;
     const part = part_of(local) orelse return null;
@@ -128,7 +128,7 @@ pub const Frame = enum(u8) {
     flare_flash,
 };
 
-pub const morph: EngineSheetStrip = .{
+pub const morph: SheetStrip = .{
     .tx = 0,
     .ty = change_row,
     .frames = std.enums.values(Frame).len,
@@ -136,18 +136,18 @@ pub const morph: EngineSheetStrip = .{
     .h = cell_h,
 };
 
-pub fn frame_of(b: EngineSheetStrip.Beat) Frame {
+pub fn frame_of(b: SheetStrip.Beat) Frame {
     return @fromBackingInt(@intCast(b.frame));
 }
 
-fn beat(f: Frame, ticks: u8) EngineSheetStrip.Beat {
+fn beat(f: Frame, ticks: u8) SheetStrip.Beat {
     return .{ .frame = @backingInt(f), .ticks = ticks };
 }
 
 // the user's pick C flash flare, slowed to be felt (2026-12-06): curled under the coat, a
 // stutter of white, the white body rising into the flare, the coat held wide at its billow,
 // folding back through the rise to stand
-pub const change_in = [_]EngineSheetStrip.Beat{
+pub const change_in = [_]SheetStrip.Beat{
     beat(.curl, 12),       beat(.deep, 12),      beat(.deep_flash, 3),
     beat(.deep, 2),        beat(.deep_flash, 3), beat(.risen_flash, 4),
     beat(.flare_flash, 4), beat(.flare, 8),      beat(.billow, 10),
@@ -156,14 +156,14 @@ pub const change_in = [_]EngineSheetStrip.Beat{
 };
 
 // pick A sink: standing, it curls down into the coat through one flash, then the human
-pub const change_out = [_]EngineSheetStrip.Beat{
+pub const change_out = [_]SheetStrip.Beat{
     beat(.stand, 8), beat(.curl, 6), beat(.deep_flash, 4), beat(.deep, 12), beat(.curl, 6),
 };
 
 test "the change in lasts about 70 ticks and the sink back stays shorter" {
-    try std.testing.expectEqual(@as(u32, 70), EngineSheetStrip.ticks_of(&change_in));
-    try std.testing.expect(EngineSheetStrip.ticks_of(&change_out) <
-        EngineSheetStrip.ticks_of(&change_in));
+    try std.testing.expectEqual(@as(u32, 70), SheetStrip.ticks_of(&change_in));
+    try std.testing.expect(SheetStrip.ticks_of(&change_out) <
+        SheetStrip.ticks_of(&change_in));
     for (change_in ++ change_out) |b| {
         try std.testing.expect(b.frame < morph.frames and b.ticks > 0);
     }
@@ -180,25 +180,25 @@ test "the sink never flares: back is curl and flash only, ending curled" {
 
 test "beat_at walks the beats tick by tick and holds the last past the end" {
     var i: usize = 0;
-    for (0..EngineSheetStrip.ticks_of(&change_in)) |t| {
-        const at = EngineSheetStrip.beat_at(&change_in, @intCast(t));
+    for (0..SheetStrip.ticks_of(&change_in)) |t| {
+        const at = SheetStrip.beat_at(&change_in, @intCast(t));
         try std.testing.expect(at == i or at == i + 1);
         const starts: u32 = @intCast(t);
         if (at == i + 1) try std.testing.expectEqual(
             starts,
-            EngineSheetStrip.beat_start(&change_in, at),
+            SheetStrip.beat_start(&change_in, at),
         );
         i = at;
     }
-    try std.testing.expectEqual(change_in.len - 1, EngineSheetStrip.beat_at(&change_in, 500));
+    try std.testing.expectEqual(change_in.len - 1, SheetStrip.beat_at(&change_in, 500));
 }
 
 test "the vampire's band stays in rows 136-141, no strip overlaps another, left mirrors right" {
-    const strips = [_]EngineSheetStrip.Strips{ look.idle, look.move, look.hurt, look.hurt_flash };
+    const strips = [_]SheetStrip.Strips{ look.idle, look.move, look.hurt, look.hurt_flash };
     var rects: [strips.len * 3][4]usize = undefined;
     var n: usize = 0;
     for (strips) |group| {
-        for ([_]EngineSheetStrip.Dir{ .down, .up, .right }) |d| {
+        for ([_]SheetStrip.Dir{ .down, .up, .right }) |d| {
             const s = group.get(d);
             rects[n] = .{ s.tx, s.ty, s.frames * s.w, s.h };
             n += 1;
@@ -217,9 +217,9 @@ test "the vampire's band stays in rows 136-141, no strip overlaps another, left 
 
 test "every look frame facing down or sideways has its pink eyes, the flash none" {
     const t = std.testing;
-    const cell = EngineSheetStrip.cell;
-    const groups = [_]EngineSheetStrip.Strips{ look.idle, look.move, look.hurt };
-    for (groups) |group| for ([_]EngineSheetStrip.Dir{ .down, .right }) |d| {
+    const cell = SheetStrip.cell;
+    const groups = [_]SheetStrip.Strips{ look.idle, look.move, look.hurt };
+    for (groups) |group| for ([_]SheetStrip.Dir{ .down, .right }) |d| {
         const s = group.get(d);
         for (0..s.frames) |f| {
             const face = face_of(cell(s, @intCast(f))).?;
@@ -234,7 +234,7 @@ test "every look frame facing down or sideways has its pink eyes, the flash none
     try t.expectEqual(face_of(cell(look.idle.get(.down), 1)).?.mid, up.mid);
     try t.expectEqual(@as(u2, 0), up.eye_count);
     try t.expectEqual(@as(?Face, null), face_of(morph.cell(0)));
-    const Cell = engine_shader_layout.Cell;
+    const Cell = layout.Cell;
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 0, .ty = band_row + 1 })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 22, .ty = band_row })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 1, .ty = band_row })));

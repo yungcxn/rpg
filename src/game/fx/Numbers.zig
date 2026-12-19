@@ -6,7 +6,7 @@
 // a pop and pools its status ticks in a chain at the feet
 
 const std = @import("std");
-const EngineRng = @import("engine:Rng.zig");
+const Rng = @import("engine:Rng.zig");
 
 const Numbers = @This();
 
@@ -60,7 +60,7 @@ next_pop: u8 = 0,
 pub fn style_of(slot: usize, home: @Vector(2, f32)) Style {
     const spot: u32 = @bitCast(@as(i32, @intFromFloat(home[0])) *% 31 +%
         @as(i32, @intFromFloat(home[1])));
-    const roll = EngineRng.hash(spot, style_salt +% @as(u32, @intCast(slot)));
+    const roll = Rng.hash(spot, style_salt +% @as(u32, @intCast(slot)));
     return @fromBackingInt(@intCast(roll % 3));
 }
 

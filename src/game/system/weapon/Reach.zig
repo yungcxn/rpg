@@ -1,17 +1,17 @@
 //! Shepherd's Reach in play: the point's hold off, run, bell, rake (kb/design/weapons.txt)
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const EntityMobs = @import("../../entity/Mobs.zig");
+const fixed = @import("engine:fixed.zig");
+const combat = @import("../../fight/combat.zig");
+const Mobs = @import("../../entity/Mobs.zig");
 const Scene = @import("../Scene.zig");
-const fx_particle = @import("../fx/particle.zig");
+const system_fx_particle = @import("../fx/particle.zig");
 const Knocks = @import("Knocks.zig");
-const EntityStatus = @import("../../entity/Status.zig");
-const player_sound = @import("../player/sound.zig");
+const Status = @import("../../entity/Status.zig");
+const sound = @import("../player/sound.zig");
 const Wellchain = @import("Wellchain.zig");
 const fight_weapon_reach = @import("../../fight/weapon/reach.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 const recipe = @import("recipe");
 
 const Bite = @import("Bite.zig");
@@ -21,7 +21,7 @@ const Context = @import("Context.zig");
 const Reach = @This();
 
 // the light mobs the rake has caught this round
-caught: EntityMobs.Set = .empty,
+caught: Mobs.Set = .empty,
 
 /// the rake strikes by the slice it passes this tick, as wide as the blade level's ring; every
 /// other blow keeps its box
@@ -34,17 +34,17 @@ pub fn blade(self: *Reach, context: Context, box: ?[4]i32) ?[4]i32 {
     const passed = player.mode_ticks - spec.windup;
     if (passed == 0) self.caught = .empty;
     const level = scene.skilltree.blade_gain(.reach);
-    const radius = fight_weapon_reach.rake_reach[level] * engine_fixed.one;
+    const radius = fight_weapon_reach.rake_reach[level] * fixed.one;
     const mid = player.feet_middle();
     var low = mid;
     var high = mid;
     for ([_]u32{ passed, passed + 1 }) |tick| {
-        const tip = mid + engine_fixed.scale(rake_way(player.dir.way(), tick), radius);
+        const tip = mid + fixed.scale(rake_way(player.dir.way(), tick), radius);
         low = @min(low, tip);
         high = @max(high, tip);
     }
-    const corner = engine_fixed.px(low);
-    const far = engine_fixed.px(high + @as(@Vector(2, i32), @splat(engine_fixed.one - 1)));
+    const corner = fixed.px(low);
+    const far = fixed.px(high + @as(@Vector(2, i32), @splat(fixed.one - 1)));
     return .{ corner[0], corner[1], far[0] - corner[0], far[1] - corner[1] };
 }
 
@@ -53,7 +53,7 @@ const rake_turns = turns: {
     var turns: [fight_weapon_reach.rake_round]@Vector(2, i32) = undefined;
     for (&turns, 0..) |*turn, tick| {
         const share = @as(f32, @floatFromInt(tick)) / fight_weapon_reach.rake_round;
-        turn.* = engine_fixed.turn_of(std.math.tau * share);
+        turn.* = fixed.turn_of(std.math.tau * share);
     }
     break :turns turns;
 };
@@ -61,7 +61,7 @@ const rake_turns = turns: {
 // the way the rake points `passed` ticks into its rounds, `one` long: from the facing `way` (whole
 // px) round the feet
 fn rake_way(way: @Vector(2, i32), passed: u32) @Vector(2, i32) {
-    return engine_fixed.rotate(engine_fixed.from_px(way), rake_turns[passed % rake_turns.len]);
+    return fixed.rotate(fixed.from_px(way), rake_turns[passed % rake_turns.len]);
 }
 
 // `passed` ticks into its rounds about the feet, from the facing back to it each round
@@ -146,7 +146,7 @@ fn stacks(scene: Scene) u3 {
 /// mob i draws the others onto it: `count` stacks, dropping one every stack's time
 fn draw_onto(scene: Scene, i: usize, count: u3) void {
     if (!scene.mobs.alive(i)) return;
-    const each = EntityStatus.rules.get(.annoying).ticks;
+    const each = Status.rules.get(.annoying).ticks;
     for (1..@as(usize, count) + 1) |k| {
         scene.statuses.add(.mob(i), .annoying, each * @as(u16, @intCast(k)), count);
     }
@@ -154,23 +154,23 @@ fn draw_onto(scene: Scene, i: usize, count: u3) void {
 
 // thrown straight back until its near side stands at the point's end
 fn hold_off(scene: Scene, knocks: *Knocks, i: usize) void {
-    const way = engine_fixed.from_px(scene.player.dir.way());
+    const way = fixed.from_px(scene.player.dir.way());
     const want = scene.player.spec().reach - fight_weapon_reach.bay_short;
     const out = Wellchain.out_to(scene, scene.mobs.body_of(i));
-    const gap = (want - out) * engine_fixed.one;
+    const gap = (want - out) * fixed.one;
     if (gap <= 0) return;
-    knocks.hurl(scene, i, way, EntityMobs.push_for(gap), harm_of(scene));
+    knocks.hurl(scene, i, way, Mobs.push_for(gap), harm_of(scene));
 }
 
 // out of the run's way to the side it stands on, leaning ahead; with Black sheep (the level 3
 // node) the herd turns on it behind the player
 fn aside(scene: Scene, knocks: *Knocks, i: usize) void {
-    const ahead = engine_fixed.from_px(scene.player.dir.way());
+    const ahead = fixed.from_px(scene.player.dir.way());
     const off = scene.mobs.middle(i) - scene.player.feet_middle();
-    const side: i32 = if (engine_fixed.dot(.{ -ahead[1], ahead[0] }, off) >= 0) 1 else -1;
+    const side: i32 = if (fixed.dot(.{ -ahead[1], ahead[0] }, off) >= 0) 1 else -1;
     const out = @Vector(2, i32){ -ahead[1] * side, ahead[0] * side };
-    const lean = engine_fixed.hundredths(ahead, fight_weapon_reach.aside_ahead);
-    const way = engine_fixed.unit(out + lean);
+    const lean = fixed.hundredths(ahead, fight_weapon_reach.aside_ahead);
+    const way = fixed.unit(out + lean);
     knocks.hurl(scene, i, way, fight_weapon_reach.aside_knock, harm_of(scene));
     if (scene.skilltree.has_class_art(.reach)) draw_onto(scene, i, 1);
 }
@@ -201,29 +201,29 @@ pub fn step(self: *Reach, context: Context, _: ?[4]i32) void {
 
     const hop = player.hop_back(spec, scene.solid) orelse return;
     if (hop == 0) scene.sounds.insert(.reach_hop);
-    if (hop + 1 == fight_combat.back_hop_ticks) land(scene);
+    if (hop + 1 == combat.back_hop_ticks) land(scene);
 }
 
 // a body the run cannot throw aside within `bump_px` ahead of the feet, before it touches
 fn heavy_ahead(scene: Scene) bool {
     const gap: @Vector(2, i32) = @splat(fight_weapon_reach.bump_px);
-    const box = engine_fixed.stretched(scene.player.feet(), scene.player.dir.way() * gap);
+    const box = fixed.stretched(scene.player.feet(), scene.player.dir.way() * gap);
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i) or mobs.row(i).heft == .small) continue;
-        if (engine_fixed.overlaps(box, mobs.body_of(i))) return true;
+        if (fixed.overlaps(box, mobs.body_of(i))) return true;
     }
     return false;
 }
 
 // both feet come down together out of the hop
 fn land(scene: Scene) void {
-    player_sound.step_sound(scene, 0, EngineAudioMixer.full);
+    sound.step_sound(scene, 0, Mixer.full);
     scene.sounds.insert(.reach_land);
-    fx_particle.kick_up_ground(
+    system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
-        engine_fixed.to_float(scene.player.feet_middle()),
+        fixed.to_float(scene.player.feet_middle()),
         0,
         std.math.pi,
         landing_dust,
@@ -234,7 +234,7 @@ const landing_dust = 3;
 
 // px a step a caught mob is dragged at most (under half a tile: never past a wall), and the
 // steps a tick
-const drag_step = engine_fixed.sub(7);
+const drag_step = fixed.sub(7);
 const drag_steps = 4;
 // ticks the heap stays off balance once the rake lets go
 const heap_stagger = 30;
@@ -246,16 +246,16 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     const into = passed - 1;
     if (into > 0 and into % fight_weapon_reach.rake_round == 0) {
         const round: i8 = @intCast(into / fight_weapon_reach.rake_round);
-        scene.sounds.put(.reach_rake, EngineAudioMixer.full, 0, round * round_pitch);
+        scene.sounds.put(.reach_rake, Mixer.full, 0, round * round_pitch);
     }
     const angle = rake_angle(scene.player.dir.angle(), active, passed);
     const out = rake_way(scene.player.dir.way(), passed);
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
     const level = scene.skilltree.blade_gain(.reach);
-    const wide = fight_weapon_reach.rake_reach[level] * engine_fixed.one;
-    const tip = engine_fixed.to_float(feet + engine_fixed.scale(out, wide));
-    fx_particle.kick_up_ground(
+    const wide = fight_weapon_reach.rake_reach[level] * fixed.one;
+    const tip = fixed.to_float(feet + fixed.scale(out, wide));
+    system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         tip,
@@ -272,8 +272,8 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
         const deep = fight_weapon_reach.heap_px + row * fight_weapon_reach.heap_behind;
         place += 1;
         const beside = @Vector(2, i32){ -out[1], out[0] };
-        const to_at = feet + engine_fixed.scale(out, deep * engine_fixed.one) +
-            engine_fixed.scale(beside, across * engine_fixed.one);
+        const to_at = feet + fixed.scale(out, deep * fixed.one) +
+            fixed.scale(beside, across * fixed.one);
         mobs.reel_to(i, to_at, drag_step, drag_steps, heap_stagger, scene.solid);
     }
     if (passed < active) return;

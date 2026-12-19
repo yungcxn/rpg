@@ -1,17 +1,17 @@
 //! frames and timings the actors share
-const art_prop = @import("../art/prop.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const EntityMobHerd = @import("../entity/mob/Herd.zig");
+const prop = @import("../art/prop.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const Herd = @import("../entity/mob/Herd.zig");
 const entity_object = @import("../entity/object.zig");
 pub const walk_ticks = 8;
 pub const shiver_ticks = 3;
-pub const call_blink_ticks = EntityMobHerd.call_ticks / 4;
+pub const call_blink_ticks = Herd.call_ticks / 4;
 
-const feet_dirs = [_]EngineSheetStrip.Dir{ .down, .up, .right };
+const feet_dirs = [_]SheetStrip.Dir{ .down, .up, .right };
 
 fn feet_count(
-    comptime lone: []const EngineSheetStrip,
-    comptime sets: []const EngineSheetStrip.Strips,
+    comptime lone: []const SheetStrip,
+    comptime sets: []const SheetStrip.Strips,
 ) usize {
     var count: usize = 0;
     for (lone) |strip| count += strip.frames;
@@ -23,8 +23,8 @@ fn feet_count(
 
 // every cell the strips show on feet (left mirrors right), for the sprite's top ink row
 pub fn feet_cells(
-    comptime lone: []const EngineSheetStrip,
-    comptime sets: []const EngineSheetStrip.Strips,
+    comptime lone: []const SheetStrip,
+    comptime sets: []const SheetStrip.Strips,
 ) [feet_count(lone, sets)]u32 {
     @setEvalBranchQuota(100_000);
     var out: [feet_count(lone, sets)]u32 = undefined;
@@ -42,8 +42,8 @@ pub fn feet_cells(
 
 pub fn object_cell(object: entity_object.Object) u32 {
     return switch (object) {
-        .pot => art_prop.objects.pot,
-        .rock => art_prop.objects.rock,
-        .bush => art_prop.objects.bush,
+        .pot => prop.objects.pot,
+        .rock => prop.objects.rock,
+        .bush => prop.objects.bush,
     };
 }

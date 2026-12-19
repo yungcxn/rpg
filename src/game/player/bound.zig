@@ -3,7 +3,7 @@
 const std = @import("std");
 const Player = @import("../Player.zig");
 const art_form_leopard = @import("../art/form/leopard.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 
 const frames = art_form_leopard.frames_of(.roll);
 
@@ -38,7 +38,7 @@ pub fn turn(going: [2]i2, x: i2, y: i2) [2]i2 {
 }
 
 // the facing the bound's way shows (the longer axis wins, a diagonal keeps the old one)
-fn facing_of(going: [2]i2, current: EngineSheetStrip.Dir) EngineSheetStrip.Dir {
+fn facing_of(going: [2]i2, current: SheetStrip.Dir) SheetStrip.Dir {
     if (going[0] != 0 and going[1] != 0) return current;
     if (going[0] != 0) return if (going[0] > 0) .right else .left;
     return if (going[1] > 0) .down else .up;
@@ -71,7 +71,7 @@ test "every stick against every bound way: an eighth toward it at most, none let
 test "a bound right with the stick down turns down right and keeps facing right" {
     const out = turn(.{ 1, 0 }, 0, 1);
     try std.testing.expectEqual([2]i2{ 1, 1 }, out);
-    try std.testing.expectEqual(EngineSheetStrip.Dir.right, facing_of(out, .right));
+    try std.testing.expectEqual(SheetStrip.Dir.right, facing_of(out, .right));
     const down = facing_of(turn(.{ 0, 1 }, 0, 1), .right);
-    try std.testing.expectEqual(EngineSheetStrip.Dir.down, down);
+    try std.testing.expectEqual(SheetStrip.Dir.down, down);
 }

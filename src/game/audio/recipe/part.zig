@@ -1,14 +1,14 @@
 //! the game's chip timbres the recipes share: relay, ting, spool, gust and the note pitches
 
 const std = @import("std");
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
 pub const a5 = 880.0;
 pub const c6 = 1046.5;
 pub const a6 = 1760.0;
 pub const e6 = 1318.5;
 
-pub fn relay(comptime hz: f32, comptime vol: f32) [2]engine_audio_synth.Segment {
+pub fn relay(comptime hz: f32, comptime vol: f32) [2]audio_synth.Segment {
     return .{
         .{
             .wave = .noise,
@@ -29,7 +29,7 @@ pub fn relay(comptime hz: f32, comptime vol: f32) [2]engine_audio_synth.Segment 
         },
     };
 }
-pub fn ting(comptime hz: f32, comptime vol: f32) engine_audio_synth.Segment {
+pub fn ting(comptime hz: f32, comptime vol: f32) audio_synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.04,
@@ -48,9 +48,9 @@ pub fn spool(
     comptime vol: [2]f32,
     comptime tap_hz: f32,
     comptime tap_vol: f32,
-) [3 * taps]engine_audio_synth.Segment {
+) [3 * taps]audio_synth.Segment {
     @setEvalBranchQuota(100_000);
-    var out: [3 * taps]engine_audio_synth.Segment = undefined;
+    var out: [3 * taps]audio_synth.Segment = undefined;
     var sum: f32 = 0;
     var weight: f32 = 1;
     for (0..taps) |_| {
@@ -85,7 +85,7 @@ pub fn gust(
     comptime dur: f32,
     comptime vol: f32,
     comptime vol_end: f32,
-) engine_audio_synth.Segment {
+) audio_synth.Segment {
     return .{
         .wave = .pulse,
         .dur = dur,

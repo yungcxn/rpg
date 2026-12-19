@@ -3,15 +3,15 @@
 // kb/design/weapons.txt class perks: the brambles stand 5 s, mobs cannot pass them and snag on them
 // for thorn damage once a wall; the player walks through (the agent's pick, 2026-12-09)
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const EntityMobs = @import("../../entity/Mobs.zig");
-const half_tile = engine_shader_layout.tile_px / 2;
-const overworld = @import("../../overworld.zig");
+const fixed = @import("engine:fixed.zig");
+const Mobs = @import("../../entity/Mobs.zig");
+const half_tile = layout.tile_px / 2;
+const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const art_ground = @import("../../art/ground.zig");
-const art_prop = @import("../../art/prop.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const prop = @import("../../art/prop.zig");
+const layout = @import("engine:shader/layout.zig");
 const world_grid = @import("../../world/grid.zig");
 const Context = @import("Context.zig");
 
@@ -19,7 +19,7 @@ const Hedgecutter = @This();
 
 pub const max = 4;
 pub const tiles = 3;
-pub const ticks = 5 * engine_shader_layout.ticks_per_second;
+pub const ticks = 5 * layout.ticks_per_second;
 // the look by age: two rise frames, the bramble, then it dries, sags and leaves stubs
 pub const rise_frame = 4;
 const dry_from = ticks - 60;
@@ -39,7 +39,7 @@ pub const Wall = struct {
     // the wall's age as each bramble rose
     rose: [tiles]u16 = @splat(0),
     age: u16 = ticks,
-    snagged: EntityMobs.Set = .empty,
+    snagged: Mobs.Set = .empty,
 
     pub fn stands(self: Wall) bool {
         return self.age < ticks;
@@ -88,8 +88,8 @@ pub fn fenced(
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
 /// tiles; a bramble whose tile has a mob on it snags it and rises once it is knocked clear
 pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
-    const tile_size: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
-    const center = @divFloor(engine_fixed.px(engine_fixed.middle(box)), tile_size);
+    const tile_size: @Vector(2, i32) = @splat(layout.tile_px);
+    const center = @divFloor(fixed.px(fixed.middle(box)), tile_size);
     const across: [2]i32 = switch (scene.player.dir) {
         .left, .right => .{ 0, 1 },
         .up, .down => .{ 1, 0 },
@@ -104,7 +104,7 @@ pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
         const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!scene.solid[i] and !overworld.baked.shallow[i]) wall.waiting.set(k);
+        if (!scene.solid[i] and !game_overworld.built.shallow[i]) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
     rise_clear(scene, &wall);
@@ -134,7 +134,7 @@ fn rise_clear(scene: Scene, wall: *Wall) void {
         wall.up.set(k);
         wall.rose[k] = wall.age;
         scene.parts.burst(.clod, bramble_foot(box), 1, rise_clods, 1.2, 1.3);
-        scene.play_at(.hedge_rise, (box[0] + half_tile) * engine_fixed.one);
+        scene.play_at(.hedge_rise, (box[0] + half_tile) * fixed.one);
     }
 }
 
@@ -142,19 +142,19 @@ fn rise_clear(scene: Scene, wall: *Wall) void {
 fn mob_on(scene: Scene, wall: *Wall, box: [4]i32) bool {
     var found = false;
     for (0..scene.mobs.n) |i| {
-        if (!scene.mobs.alive(i) or !engine_fixed.overlaps(box, scene.mobs.base_of(i))) continue;
+        if (!scene.mobs.alive(i) or !fixed.overlaps(box, scene.mobs.base_of(i))) continue;
         found = true;
         if (wall.snagged.isSet(i)) continue;
         wall.snagged.set(i);
-        snag(scene, i, engine_fixed.middle(box));
+        snag(scene, i, fixed.middle(box));
     }
     return found;
 }
 
 fn snag(scene: Scene, i: usize, from: @Vector(2, i32)) void {
     const middle = scene.mobs.middle(i);
-    const shown = engine_fixed.to_float(middle);
-    const foot = engine_fixed.float_of(scene.mobs.foot_y(i));
+    const shown = fixed.to_float(middle);
+    const foot = fixed.float_of(scene.mobs.foot_y(i));
     scene.parts.burst(.leaf_rust, .{ shown[0], foot }, foot - shown[1], snag_bits, 1.1, 1.2);
     scene.play_at(.thorn_snag, middle[0]);
     if (fight_hit.drain(scene, i, thorn_hp, .blow)) return;
@@ -168,27 +168,27 @@ fn wither(scene: Scene, wall: *const Wall) void {
         scene.parts.burst(.leaf_rust, bramble_foot(tile_box(wall.at[k])), 8, wither_bits, 0.5, 0.4);
     }
     const first = wall.up.findFirstSet() orelse return;
-    scene.play_at(.hedge_wither, (tile_box(wall.at[first])[0] + half_tile) * engine_fixed.one);
+    scene.play_at(.hedge_wither, (tile_box(wall.at[first])[0] + half_tile) * fixed.one);
 }
 
 /// the cell bramble `k` shows at its age; the middle one is mirrored
 pub fn cell(wall: Wall, k: usize) u32 {
     const since_rose = wall.age - wall.rose[k];
     const look: u32 = look: {
-        if (since_rose < rise_frame) break :look art_prop.things.hedge_rise[0];
-        if (since_rose < 2 * rise_frame) break :look art_prop.things.hedge_rise[1];
+        if (since_rose < rise_frame) break :look prop.things.hedge_rise[0];
+        if (since_rose < 2 * rise_frame) break :look prop.things.hedge_rise[1];
         if (wall.age < dry_from) break :look art_ground.flora.brambles[0];
-        if (wall.age < sag_from) break :look art_prop.things.hedge_dry;
-        if (wall.age < stubs_from) break :look art_prop.things.hedge_sag;
-        break :look art_prop.things.hedge_stubs;
+        if (wall.age < sag_from) break :look prop.things.hedge_dry;
+        if (wall.age < stubs_from) break :look prop.things.hedge_sag;
+        break :look prop.things.hedge_stubs;
     };
-    var out: engine_shader_layout.Cell = @bitCast(look);
+    var out: layout.Cell = @bitCast(look);
     out.flip = k == tiles / 2;
     return @bitCast(out);
 }
 
 pub fn tile_box(at: [2]u8) [4]i32 {
-    const tile = engine_shader_layout.tile_px;
+    const tile = layout.tile_px;
     return .{ @as(i32, at[0]) * tile, @as(i32, at[1]) * tile, tile, tile };
 }
 

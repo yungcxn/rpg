@@ -1,7 +1,7 @@
 //! numbers about a rendered frame, so tests can check the look without screenshots
 
 const std = @import("std");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub const Stats = struct {
     // % of pixels exactly on a palette color (indices 1..15)
@@ -124,7 +124,7 @@ fn same_rgb(a: []const u8, b: []const u8) bool {
 
 fn luma(bgra: *const [4]u8) f64 {
     const rgb = @as(u32, bgra[2]) << 16 | @as(u32, bgra[1]) << 8 | bgra[0];
-    return shader_layout.luma_of(rgb);
+    return layout.luma_of(rgb);
 }
 
 fn mean(sum: f64, count: usize) f32 {

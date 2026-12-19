@@ -1,12 +1,12 @@
 //! Hedgecutter, the plain sword: the moves every class starts from
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
-const form_wolf = @import("../form/wolf.zig");
-const dreck = @import("dreck.zig");
+const fight_form_wolf = @import("../form/wolf.zig");
+const fight_weapon_dreck = @import("dreck.zig");
 const branch_move = @import("../branch_move.zig");
 
 pub const class: combat.Class = .{ .hone = 10, .bag = true };
@@ -21,7 +21,7 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .heavies, .press = .light, .hit = true, .to = .finisher },
     .{ .from = .early_lights, .press = .light, .at = 4, .to = .late_light },
 };
-pub const sounds: Sounds = .{
+pub const sounds: FightSounds = .{
     .swing = .swing,
     .hit = .clank,
     .motions = .{
@@ -35,8 +35,8 @@ pub const sounds: Sounds = .{
         .{ .swing = .hedge_saw_rasp, .hit = .hedge_saw_tear },
     },
 };
-pub const hit_sprays: [3][]const FxSpray = .{
-    &.{FxSpray.of(.spark, 3, 0.6, 1.4, 1.2)},
+pub const hit_sprays: [3][]const Spray = .{
+    &.{Spray.of(.spark, 3, 0.6, 1.4, 1.2)},
     &.{},
     &.{.{ .kind = .spark, .count = 3, .spread = 0.5, .speed = 0.8, .lift = 0.4, .up = true }},
 };
@@ -77,7 +77,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 1,
         .reach = 22,
         .sweep = 30,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .stamina = 6,
         .chain_from = 15,
         .cancel_from = 22,
@@ -93,7 +93,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 1,
         .reach = 24,
         .sweep = 20,
-        .step = engine_fixed.sub(1.2),
+        .step = fixed.sub(1.2),
         .stamina = 6,
         .chain_from = 12,
         .cancel_from = 20,
@@ -108,7 +108,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 4,
         .reach = 22,
         .sweep = 32,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 8,
         .chain = .light1,
         .chain_heavy = .heavy2,
@@ -124,7 +124,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 4,
         .reach = 22,
         .sweep = 36,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .stamina = 8,
         .chain = .light1,
         .chain_from = 23,
@@ -141,7 +141,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 8,
         .reach = 26,
         .sweep = 36,
-        .step = engine_fixed.sub(1.4),
+        .step = fixed.sub(1.4),
         .stamina = 10,
         .cancel_from = 30,
     },
@@ -154,7 +154,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 1,
         .reach = 20,
         .sweep = 18,
-        .step = engine_fixed.sub(1.5),
+        .step = fixed.sub(1.5),
         .stamina = 5,
         .chain = .light2,
         .chain_from = 9,
@@ -170,7 +170,7 @@ pub const base_moves = combat.Table.init(.{
         .poise = 2,
         .reach = 22,
         .sweep = 24,
-        .step = engine_fixed.sub(2.0),
+        .step = fixed.sub(2.0),
         .stamina = 8,
         .chain = .light2,
         .chain_from = 14,
@@ -183,7 +183,7 @@ pub const base_moves = combat.Table.init(.{
         .recover = 20,
         .motion = .thrust,
         .reach = 20,
-        .step = engine_fixed.sub(0.3),
+        .step = fixed.sub(0.3),
         .invulnerable = true,
     },
     // the parry window is the active part; a missed parry recovers in full (no cancel)
@@ -195,7 +195,7 @@ pub const base_moves = combat.Table.init(.{
         .step = 0,
         .stamina = 4,
     },
-    .howl = form_wolf.howl,
+    .howl = fight_form_wolf.howl,
     .flurry = .{
         .windup = 1,
         .active = 3,
@@ -205,8 +205,8 @@ pub const base_moves = combat.Table.init(.{
         .poise = 1,
         .reach = 14,
         .sweep = 16,
-        .step = engine_fixed.sub(0.2),
-        .stamina = dreck.flurry_stamina,
+        .step = fixed.sub(0.2),
+        .stamina = fight_weapon_dreck.flurry_stamina,
         .chain_from = 5,
         .cancel_from = 5,
         .niche = .{ .held = .flurry },

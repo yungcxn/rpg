@@ -2,11 +2,11 @@
 
 // the user 2026-12-09: "the sounds can be way more exaggerated": deep thumps under the roars,
 // long tails, crackle that keeps going
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // two fireballs leave the hands: a whumph, a ripping rush of flame, a crackle trailing
-pub const fire_ball_throw: []const engine_audio_synth.Segment = &.{
+pub const fire_ball_throw: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 160, .freq_end = 80, .vol = 0.36, .vol_end = 0.3 },
     .{
         .wave = .noise,
@@ -23,7 +23,7 @@ pub const fire_ball_throw: []const engine_audio_synth.Segment = &.{
 };
 
 // a fireball bursts on a shell: a hard pop, a roaring flare, sizzling out
-pub const fire_ball_hit: []const engine_audio_synth.Segment = &.{
+pub const fire_ball_hit: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.006, .freq = 9000, .vol = 0.42, .vol_end = 0.38, .attack = 0.0008 },
     .{ .wave = .triangle, .dur = 0.07, .freq = 120, .freq_end = 60, .vol = 0.38, .vol_end = 0.2 },
     .{
@@ -39,7 +39,7 @@ pub const fire_ball_hit: []const engine_audio_synth.Segment = &.{
 };
 
 // flames take hold of a shell: a big rising whoosh that bursts into a roar
-pub const ignite: []const engine_audio_synth.Segment = &.{
+pub const ignite: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.09, .freq = 700, .freq_end = 3600, .vol = 0.05, .vol_end = 0.3 },
     .{
         .wave = .noise,
@@ -53,9 +53,9 @@ pub const ignite: []const engine_audio_synth.Segment = &.{
 };
 
 // the bomb leaves the hands: a heavy heave, a deep fluttering roar going away
-pub const inferno_throw: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const inferno_throw: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .triangle, .dur = 0.06, .freq = 110, .freq_end = 70, .vol = 0.1, .vol_end = 0.38 },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.24,
     .freq = 600,
@@ -63,13 +63,13 @@ pub const inferno_throw: []const engine_audio_synth.Segment = &([_]engine_audio_
     .vol = 0.3,
     .vol_end = 0.16,
     .soft = 0.6,
-}, 18, 0.4) ++ [_]engine_audio_synth.Segment{
+}, 18, 0.4) ++ [_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.16, .freq = 1600, .freq_end = 700, .vol = 0.16, .vol_end = 0.02 },
 });
 
 // the bomb comes down: a crack, a huge boom falling into the ground, a long roar of fire,
 // embers ticking down after
-pub const inferno_blast: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const inferno_blast: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{
         .wave = .noise,
         .dur = 0.008,
@@ -79,7 +79,7 @@ pub const inferno_blast: []const engine_audio_synth.Segment = &([_]engine_audio_
         .attack = 0.0008,
     },
     .{ .wave = .triangle, .dur = 0.3, .freq = 95, .freq_end = 32, .vol = 0.45, .vol_end = 0.26 },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.42,
     .freq = 1700,
@@ -87,7 +87,7 @@ pub const inferno_blast: []const engine_audio_synth.Segment = &([_]engine_audio_
     .vol = 0.3,
     .vol_end = 0.1,
     .soft = 0.65,
-}, 11, 0.3) ++ [_]engine_audio_synth.Segment{
+}, 11, 0.3) ++ [_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.008, .freq = 7000, .vol = 0.12, .vol_end = 0.12, .soft = 0.3 },
     .{ .wave = .noise, .dur = 0.09, .freq = 900, .vol = 0.1, .vol_end = 0.08 },
     .{ .wave = .noise, .dur = 0.008, .freq = 6200, .vol = 0.09, .vol_end = 0.09, .soft = 0.3 },
@@ -97,7 +97,7 @@ pub const inferno_blast: []const engine_audio_synth.Segment = &([_]engine_audio_
 });
 
 // the charge is full: a crackle surging up to a bright roaring snap
-pub const inferno_ready: []const engine_audio_synth.Segment = &.{
+pub const inferno_ready: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.12, .freq = 900, .freq_end = 5200, .vol = 0.04, .vol_end = 0.26 },
     .{
         .wave = .pulse,
@@ -112,9 +112,9 @@ pub const inferno_ready: []const engine_audio_synth.Segment = &.{
 };
 
 // the fire circle lit: a whoosh spinning up round the player
-pub const circle_on: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const circle_on: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.08, .freq = 600, .freq_end = 2400, .vol = 0.04, .vol_end = 0.26 },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.26,
     .freq = 2400,
@@ -125,18 +125,18 @@ pub const circle_on: []const engine_audio_synth.Segment = &([_]engine_audio_synt
 }, 9, 0.4));
 
 // the fire circle put out: a whoosh falling and a hiss
-pub const circle_off: []const engine_audio_synth.Segment = &.{
+pub const circle_off: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.3, .freq = 2400, .freq_end = 400, .vol = 0.24, .vol_end = 0 },
 };
 
 // the circle burning on: a low roar swelling as the flames pass
-pub const circle_burn: []const engine_audio_synth.Segment = &(engine_audio_segment.tremolo(.{
+pub const circle_burn: []const audio_synth.Segment = &(segment.tremolo(.{
     .wave = .noise,
     .dur = 0.14,
     .freq = 700,
     .freq_end = 1100,
     .vol = 0.03,
     .vol_end = 0.1,
-}, 9, 0.4) ++ [_]engine_audio_synth.Segment{
+}, 9, 0.4) ++ [_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.18, .freq = 1100, .freq_end = 700, .vol = 0.1, .vol_end = 0.02 },
 });

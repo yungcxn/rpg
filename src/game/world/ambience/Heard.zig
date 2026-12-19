@@ -3,19 +3,19 @@
 const std = @import("std");
 const audio_sfx = @import("../../audio/sfx.zig");
 const recipe = @import("recipe");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineRng = @import("engine:Rng.zig");
-const engine_audio_maker_call = @import("engine:audio/maker/call.zig");
-const engine_audio_panning = @import("engine:audio/panning.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
-const bed = @import("bed.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Rng = @import("engine:Rng.zig");
+const maker_call = @import("engine:audio/maker/call.zig");
+const panning = @import("engine:audio/panning.zig");
+const vecmath = @import("engine:vecmath.zig");
+const ambience_bed = @import("bed.zig");
 const call_id = @import("call_id.zig");
 
 const Heard = @This();
 
 shots: @import("engine:audio/Sounds.zig").Sounds(recipe.Id) = .empty,
-levels: bed.Levels = .initFill(.{}),
-room: EngineAudioMixer.Room = .{},
+levels: ambience_bed.Levels = .initFill(.{}),
+room: Mixer.Room = .{},
 calls: Calls = .{},
 tick: u32 = 0,
 
@@ -24,26 +24,26 @@ pub fn add(self: *Heard, sound: recipe.Id, gain: u8, pan: i8) void {
 }
 
 fn add_pitched(self: *Heard, sound: recipe.Id, gain: u8, pan: i8, pitch: i32) void {
-    const bits = EngineRng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
+    const bits = Rng.mix(self.tick, @as(u32, @backingInt(sound)) + 100);
     const pitch_off: i32 = @as(i32, @intCast(bits % (2 * pitch_jitter + 1))) - pitch_jitter;
     const down = @as(f32, @floatFromInt(bits >> 8 & 255)) / 255 * gain_jitter;
-    const share = @as(f32, @floatFromInt(gain)) / EngineAudioMixer.full;
-    const jittered = EngineAudioMixer.gain_of(share * (1 - down));
+    const share = @as(f32, @floatFromInt(gain)) / Mixer.full;
+    const jittered = Mixer.gain_of(share * (1 - down));
     self.shots.put(sound, jittered, pan, @intCast(std.math.clamp(pitch + pitch_off, -127, 127)));
 }
 
 pub fn add_at(self: *Heard, sound: recipe.Id, offset: [2]f32, reach: f32) void {
-    const distance = engine_vecmath.len(offset);
-    self.add(sound, EngineAudioMixer.falloff(distance, reach), audio_sfx.pan_of(offset[0]));
+    const distance = vecmath.len(offset);
+    self.add(sound, Mixer.falloff(distance, reach), audio_sfx.pan_of(offset[0]));
 }
 
-pub fn set_bed(self: *Heard, which: bed.Bed, share: f32, pan: i8) void {
-    self.levels.set(which, .{ .gain = EngineAudioMixer.gain_of(share), .pan = pan });
+pub fn set_bed(self: *Heard, which: ambience_bed.Bed, share: f32, pan: i8) void {
+    self.levels.set(which, .{ .gain = Mixer.gain_of(share), .pan = pan });
 }
 
 pub fn call_from(
     self: *Heard,
-    c: *const engine_audio_maker_call.Call,
+    c: *const maker_call.Call,
     seed: u32,
     pan: i8,
     away: u8,
@@ -69,16 +69,16 @@ const gain_jitter = 0.25;
 const calls_per_tick_most = 4;
 
 pub const Calls = struct {
-    items: [calls_per_tick_most]engine_audio_maker_call.Event = undefined,
+    items: [calls_per_tick_most]maker_call.Event = undefined,
     len: u8 = 0,
 
-    pub fn slice(self: *const Calls) []const engine_audio_maker_call.Event {
+    pub fn slice(self: *const Calls) []const maker_call.Event {
         return self.items[0..self.len];
     }
 };
 
 pub fn scatter(bits: u32) i8 {
-    const spread: i32 = @intFromFloat(audio_sfx.widest * engine_audio_panning.side);
+    const spread: i32 = @intFromFloat(audio_sfx.widest * panning.side);
     const width: u32 = @intCast(2 * spread + 1);
     const offset: i32 = @intCast(bits % width);
     return @intCast(offset - spread);
@@ -90,6 +90,6 @@ pub fn within(offset: ?@Vector(2, f32), reach: f32) ?@Vector(2, f32) {
 }
 
 pub fn closeness(tiles: u8, reach: f32) f32 {
-    const gain = EngineAudioMixer.falloff(@floatFromInt(tiles), reach);
-    return @as(f32, @floatFromInt(gain)) / EngineAudioMixer.full;
+    const gain = Mixer.falloff(@floatFromInt(tiles), reach);
+    return @as(f32, @floatFromInt(gain)) / Mixer.full;
 }

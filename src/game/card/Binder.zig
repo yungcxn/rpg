@@ -1,16 +1,16 @@
 //! the card binder's rules: cards owned, worn slots, face down triggers, what is live
 
 const std = @import("std");
-const card = @import("../card.zig");
+const game_card = @import("../card.zig");
 
 const Binder = @This();
 
 pub const slots = 3;
 
-pub const Set = std.EnumSet(card.Id);
+pub const Set = std.EnumSet(game_card.Id);
 
 pub fn full() Set {
-    return .initMany(std.enums.values(card.Id));
+    return .initMany(std.enums.values(game_card.Id));
 }
 
 pub const Wear = enum { worn, not_owned, not_here, already, gold_taken, no_slot };
@@ -26,7 +26,7 @@ pub const Context = struct {
 };
 
 owned: Set = .empty,
-worn: [slots]?card.Id = @splat(null),
+worn: [slots]?game_card.Id = @splat(null),
 down: Set = .empty,
 
 /// a dev run's start: a hand of cards to wear
@@ -37,17 +37,17 @@ pub fn dev() Binder {
 fn gold_worn(self: *const Binder, except: ?u8) bool {
     for (self.worn, 0..) |w, i| {
         if (except != null and except.? == i) continue;
-        if (w) |id| if (card.info(id).gold) return true;
+        if (w) |id| if (game_card.info(id).gold) return true;
     }
     return false;
 }
 
 pub fn gold_slot(self: *const Binder) ?u8 {
-    for (self.worn, 0..) |w, i| if (w) |id| if (card.info(id).gold) return @intCast(i);
+    for (self.worn, 0..) |w, i| if (w) |id| if (game_card.info(id).gold) return @intCast(i);
     return null;
 }
 
-pub fn slot_of(self: *const Binder, id: card.Id) ?u8 {
+pub fn slot_of(self: *const Binder, id: game_card.Id) ?u8 {
     for (self.worn, 0..) |w, i| if (w == id) return @intCast(i);
     return null;
 }
@@ -63,16 +63,16 @@ pub fn free_slot(self: *const Binder) ?u8 {
     return null;
 }
 
-pub fn can_wear(self: *const Binder, id: card.Id, slot: u8, may_swap: bool) Wear {
+pub fn can_wear(self: *const Binder, id: game_card.Id, slot: u8, may_swap: bool) Wear {
     if (slot >= slots) return .no_slot;
     if (!self.owned.contains(id)) return .not_owned;
     if (!may_swap) return .not_here;
     if (self.slot_of(id) != null) return .already;
-    if (card.info(id).gold and self.gold_worn(slot)) return .gold_taken;
+    if (game_card.info(id).gold and self.gold_worn(slot)) return .gold_taken;
     return .worn;
 }
 
-pub fn wear(self: *Binder, id: card.Id, slot: u8, may_swap: bool) Wear {
+pub fn wear(self: *Binder, id: game_card.Id, slot: u8, may_swap: bool) Wear {
     const result = self.can_wear(id, slot, may_swap);
     if (result != .worn) return result;
     if (self.worn[slot]) |old| self.down.remove(old);
@@ -90,21 +90,21 @@ pub fn take_off(self: *Binder, slot: u8, may_swap: bool) Wear {
     return .worn;
 }
 
-pub fn fire(self: *Binder, id: card.Id) void {
+pub fn fire(self: *Binder, id: game_card.Id) void {
     if (self.slot_of(id) == null) return;
-    if (card.info(id).face_down) self.down.insert(id);
+    if (game_card.info(id).face_down) self.down.insert(id);
 }
 
-pub fn ready(self: *Binder, id: card.Id) void {
+pub fn ready(self: *Binder, id: game_card.Id) void {
     self.down.remove(id);
 }
 
-pub fn is_down(self: *const Binder, id: card.Id) bool {
+pub fn is_down(self: *const Binder, id: game_card.Id) bool {
     return self.down.contains(id);
 }
 
-pub fn live(id: card.Id, ctx: Context) bool {
-    return switch (card.info(id).rule) {
+pub fn live(id: game_card.Id, ctx: Context) bool {
+    return switch (game_card.info(id).rule) {
         .always, .fires => true,
         .field => |f| switch (f) {
             .tall_plants => ctx.tall_plants,
@@ -149,9 +149,9 @@ test "a swap only where the player may: nothing changes elsewhere" {
     _ = c.wear(.haki, 0, true);
     try t.expectEqual(Wear.not_here, c.take_off(0, false));
     try t.expectEqual(Wear.not_here, c.wear(.still_frame, 0, false));
-    try t.expectEqual(@as(?card.Id, .haki), c.worn[0]);
+    try t.expectEqual(@as(?game_card.Id, .haki), c.worn[0]);
     try t.expectEqual(Wear.worn, c.take_off(0, true));
-    try t.expectEqual(@as(?card.Id, null), c.worn[0]);
+    try t.expectEqual(@as(?game_card.Id, null), c.worn[0]);
     try t.expectEqual(Wear.no_slot, c.take_off(0, true));
 }
 
@@ -167,8 +167,8 @@ test "wearing into a taken slot swaps the old card out" {
 test "one gold card at a time, every pair of golds and every slot" {
     const t = std.testing;
     const golds = comptime blk: {
-        var out: []const card.Id = &.{};
-        for (std.enums.values(card.Id)) |id| if (card.info(id).gold) {
+        var out: []const game_card.Id = &.{};
+        for (std.enums.values(game_card.Id)) |id| if (game_card.info(id).gold) {
             out = out ++ .{id};
         };
         break :blk out;
@@ -189,7 +189,7 @@ test "one gold card at a time, every pair of golds and every slot" {
             }
             var gold: usize = 0;
             for (c.worn) |w| if (w) |id| {
-                gold += @intFromBool(card.info(id).gold);
+                gold += @intFromBool(game_card.info(id).gold);
             };
             try t.expect(gold <= 1);
         };
@@ -199,12 +199,12 @@ test "one gold card at a time, every pair of golds and every slot" {
 test "at most 3 worn however the full deck is thrown at the slots" {
     const t = std.testing;
     var c: Binder = .{ .owned = full() };
-    for (std.enums.values(card.Id)) |id| {
+    for (std.enums.values(game_card.Id)) |id| {
         for (0..slots) |s| _ = c.wear(id, @intCast(s), true);
         try t.expect(c.worn_count() <= slots);
         var gold: usize = 0;
         for (c.worn) |w| if (w) |worn| {
-            gold += @intFromBool(card.info(worn).gold);
+            gold += @intFromBool(game_card.info(worn).gold);
         };
         try t.expect(gold <= 1);
     }
@@ -235,7 +235,7 @@ test "only a worn trigger lies down after it fires, and a swap stands it up" {
 
 test "live: every card in every world condition, constants always, bound by form" {
     const t = std.testing;
-    for (std.enums.values(card.Id)) |id| {
+    for (std.enums.values(game_card.Id)) |id| {
         const on: Context = .{
             .night = true,
             .tall_plants = true,
@@ -246,7 +246,7 @@ test "live: every card in every world condition, constants always, bound by form
             .lantern = true,
         };
         try t.expect(live(id, on));
-        const i = card.info(id);
+        const i = game_card.info(id);
         const alive = live(id, .{});
         try t.expectEqual(i.rule == .always or i.rule == .fires, alive);
     }

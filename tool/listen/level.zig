@@ -26,8 +26,8 @@ const classes = [_]Class{
 // every level layer, muted for the clips of the class before its layers
 const layers: std.EnumSet(sim.recipe.Id) = blk: {
     var set: std.EnumSet(sim.recipe.Id) = .empty;
-    for (std.enums.values(sim.fight_combat.Weapon)) |weapon| {
-        for (sim.fight_class.files.get(weapon).sounds.levels) |layer| {
+    for (std.enums.values(sim.combat.Weapon)) |weapon| {
+        for (sim.class.files.get(weapon).sounds.levels) |layer| {
             if (layer.swing) |id| set.insert(id);
             if (layer.hit) |id| set.insert(id);
         }

@@ -4,8 +4,8 @@ const std = @import("std");
 const palette = @import("palette");
 
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const sheet = @import("sheet.zig");
+const PxCommand = @import("Command.zig");
+const px_sheet = @import("sheet.zig");
 const view = @import("view.zig");
 const art = @import("art");
 const image = @import("image");
@@ -101,7 +101,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     var rest: []const []const u8 = &.{};
     const grid = try ctx.area(words, &rest);
     if (rest.len < 3) return error.Usage;
-    const ground = try sheet.read(ctx.arena, try ctx.read_sheet(), art.Rect.tiles(1, 0, 1, 1));
+    const ground = try px_sheet.read(ctx.arena, try ctx.read_sheet(), art.Rect.tiles(1, 0, 1, 1));
     const scale = if (rest.len > 3) try art.cli.number(usize, rest[3]) else default_scale;
     const cell_w = try art.cli.number(usize, rest[0]);
     const cell_h = try art.cli.number(usize, rest[1]);
@@ -132,7 +132,7 @@ test "film: the onion skin is the frame before on a checker, the rest the backdr
     try std.testing.expectEqual(gap, out.at(2, 0));
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "film",
         .args = "<area> <cell_w> <cell_h> <out.png> [scale]",

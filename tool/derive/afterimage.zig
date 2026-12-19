@@ -11,7 +11,7 @@ const png = @import("png");
 const palette = @import("palette");
 const art = @import("art");
 const image = @import("image");
-const engine_shader_dither = @import("engine:shader/dither.zig");
+const dither = @import("engine:shader/dither.zig");
 const cyborg_band = @import("cyborg_band");
 
 const ages = cyborg_band.afterimage_ages;
@@ -26,7 +26,7 @@ const Facing = enum { down, up, right };
 fn threshold(x: usize, y: usize) f32 {
     return (@as(
         f32,
-        @floatFromInt(engine_shader_dither.bayer4(@intCast(x), @intCast(y))),
+        @floatFromInt(dither.bayer4(@intCast(x), @intCast(y))),
     ) + 0.5) / 16;
 }
 

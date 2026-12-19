@@ -4,15 +4,15 @@ const std = @import("std");
 const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Strip = @import("Strip.zig");
+const FormStrip = @import("Strip.zig");
 const Rig = @import("Rig.zig");
-const fx = @import("fx.zig");
+const form_fx = @import("fx.zig");
 const slash = @import("slash.zig");
 const art = @import("art");
-const engine_vecmath = @import("engine:vecmath.zig");
-const engine_ease = @import("engine:ease.zig");
+const vecmath = @import("engine:vecmath.zig");
+const ease = @import("engine:ease.zig");
 
-const floor = fx.ground - 1;
+const floor = form_fx.ground - 1;
 const rad = std.math.pi / 180.0;
 const tau = std.math.tau;
 
@@ -27,7 +27,7 @@ const Level = struct {
     ignite: usize,
     dash: f64,
     dash_frames: usize,
-    ease: engine_ease.Curve,
+    ease: ease.Curve,
     bands: []const palette.Color,
     lance: []const palette.Color,
     tip_round: usize,
@@ -105,7 +105,7 @@ fn timeline(level: Level, move: Move) [frames]Pose {
     var out: [frames]Pose = @splat(.{});
     var t: usize = 2;
     for (0..level.ignite) |i| {
-        out[t] = .{ .beam = fx.float(i + 1) / fx.float(level.ignite) };
+        out[t] = .{ .beam = form_fx.float(i + 1) / form_fx.float(level.ignite) };
         t += 1;
     }
     for (0..2) |_| {
@@ -114,7 +114,7 @@ fn timeline(level: Level, move: Move) [frames]Pose {
     }
     var dx: f64 = 0;
     if (move == .thrust) for (1..level.dash_frames) |i| {
-        dx = level.dash * engine_ease.out(level.ease, fx.float(i) / fx.float(level.dash_frames));
+        dx = level.dash * ease.out(level.ease, form_fx.float(i) / form_fx.float(level.dash_frames));
         out[t] = .{ .arc = true, .frame = 1, .phase = 1, .beam = 1, .smear = 0, .dash = dx };
         t += 1;
     };
@@ -152,10 +152,10 @@ const Phase = struct { hand: [2]f64, deg: f64 };
 
 fn phases(rig: Rig, cx: f64) [5]Phase {
     var hands: [4]Rig.Mark = undefined;
-    for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, fx.ground);
+    for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, form_fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
         (hands[1].y - hands[0].y) * @sin(hands[1].angle * rad);
-    const stab = @abs(engine_vecmath.turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
+    const stab = @abs(vecmath.turn(hands[0].angle, hands[1].angle)) < 40 and drive >= 3;
     const body = [5]usize{ 0, 1, 1, 2, 3 };
     var out: [5]Phase = undefined;
     for (&out, body, 0..) |*p, b, i| {
@@ -163,7 +163,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
         if (i == 2) deg = if (stab)
             @round(hands[1].angle)
         else
-            @round(hands[1].angle + engine_vecmath.turn(hands[1].angle, hands[2].angle) / 2);
+            @round(hands[1].angle + vecmath.turn(hands[1].angle, hands[2].angle) / 2);
         p.* = .{ .hand = .{ @round(hands[b].x), @round(hands[b].y) }, .deg = deg };
     }
     return out;
@@ -199,9 +199,9 @@ fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usi
     art.blade_saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = level.style });
     for (0..canvas.h) |y| for (0..canvas.w) |x| {
         const v = px[y * canvas.w + x];
-        if (fx.float(y) > floor) continue;
+        if (form_fx.float(y) > floor) continue;
         if (v != 0) {
-            canvas.put_raw(fx.float(x), fx.float(y), v);
+            canvas.put_raw(form_fx.float(x), form_fx.float(y), v);
             continue;
         }
         const g = level.glow orelse continue;
@@ -214,17 +214,17 @@ fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usi
             const n = px[@as(usize, @intCast(ny)) * canvas.w + @as(usize, @intCast(nx))];
             if (n == @backingInt(level.outline)) near = true;
         }
-        if (near) canvas.put_raw(fx.float(x), fx.float(y), @backingInt(g));
+        if (near) canvas.put_raw(form_fx.float(x), form_fx.float(y), @backingInt(g));
     };
 }
 
 fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
-    const kf = fx.float(k);
+    const kf = form_fx.float(k);
     switch (level_index) {
         0 => switch (k) {
-            0 => fx.star(canvas, x, y, 3, 3, &.{ .snow, .sky }),
+            0 => form_fx.star(canvas, x, y, 3, 3, &.{ .snow, .sky }),
             1, 2 => for (0..4) |q| {
-                const a = fx.float(q) * tau / 4 + 0.785;
+                const a = form_fx.float(q) * tau / 4 + 0.785;
                 const color: palette.Color = if (k == 1) .sky else .blue;
                 canvas.put(x + @cos(a) * (2 + kf), y + @sin(a) * (2 + kf), color);
             },
@@ -238,22 +238,22 @@ fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
                     canvas.disc(x, y, 1.5, .snow, 1.0);
                 },
                 1 => {
-                    fx.loop(canvas, x, y, 3.5, 3.5, .pink, 0, 0);
-                    for (0..4) |q| fx.ray(
+                    form_fx.loop(canvas, x, y, 3.5, 3.5, .pink, 0, 0);
+                    for (0..4) |q| form_fx.ray(
                         canvas,
                         x,
                         y,
-                        fx.float(q) * tau / 4 + 0.785,
+                        form_fx.float(q) * tau / 4 + 0.785,
                         6,
                         &.{ .snow, .pink },
                     );
                 },
-                2, 3 => fx.loop(canvas, x, y, 3 + kf, 3 + kf, .red, 4, kf),
+                2, 3 => form_fx.loop(canvas, x, y, 3 + kf, 3 + kf, .red, 4, kf),
                 else => {},
             }
             if (k >= 1 and k < 7) for (0..6) |e| {
-                const a = -std.math.pi * (0.1 + 0.8 * fx.noise(e, 21));
-                const v = 1.6 + fx.noise(21, e);
+                const a = -std.math.pi * (0.1 + 0.8 * form_fx.noise(e, 21));
+                const v = 1.6 + form_fx.noise(21, e);
                 const ex = x + @cos(a) * v * kf;
                 const ey = y + @sin(a) * v * kf + 0.3 * kf * kf;
                 if (ey < floor) canvas.put(ex, ey, if (k < 4) .pink else .red);
@@ -263,22 +263,22 @@ fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
             switch (k) {
                 0 => {
                     canvas.disc(x, y, 3, .snow, 1.0);
-                    for (0..8) |q| fx.ray(
+                    for (0..8) |q| form_fx.ray(
                         canvas,
                         x,
                         y,
-                        fx.float(q) * tau / 8 + 0.2,
+                        form_fx.float(q) * tau / 8 + 0.2,
                         10,
                         &.{ .snow, .snow, .lime },
                     );
                 },
                 1 => {
-                    fx.loop(canvas, x, y, 6, 6, .snow, 0, 0);
-                    fx.loop(canvas, x, y, 5, 5, .lime, 0, 0);
+                    form_fx.loop(canvas, x, y, 6, 6, .snow, 0, 0);
+                    form_fx.loop(canvas, x, y, 5, 5, .lime, 0, 0);
                     canvas.line(x - 7, y, x + 7, y, &.{.snow});
                     canvas.line(x, y - 7, x, y + 7, &.{.snow});
                 },
-                2, 3, 4 => fx.loop(
+                2, 3, 4 => form_fx.loop(
                     canvas,
                     x,
                     y,
@@ -291,7 +291,7 @@ fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
                 else => {},
             }
             if (k >= 1 and k < 10) for (0..8) |e| {
-                const a = fx.float(e) * tau / 8 + kf * 0.35;
+                const a = form_fx.float(e) * tau / 8 + kf * 0.35;
                 const d = 3 + kf * 1.8;
                 const ex = x + @cos(a) * d;
                 const ey = y + @sin(a) * d * 0.8 + 0.18 * kf * kf;
@@ -323,10 +323,10 @@ fn chop_smear(canvas: Canvas, level: Level, level_index: usize, sw: Swing, age: 
         .cx = c.hand[0],
         .cy = c.hand[1],
         .r0 = sw.r * 0.86,
-        .r1 = sw.r * (1 + 0.07 * fx.float(level_index)),
+        .r1 = sw.r * (1 + 0.07 * form_fx.float(level_index)),
         .a0 = sw.a0,
         .a1 = head[age],
-        .thick = level.thick * (1 - fx.float(age) * 0.22),
+        .thick = level.thick * (1 - form_fx.float(age) * 0.22),
         .bands = level.bands,
         .eat = eats[age],
         .floor = floor,
@@ -388,8 +388,10 @@ fn thrust_smear(
     if (layer == .behind) {
         const lines = level_index + 2;
         for (0..lines) |q| {
-            const y = tip[1] - 12 + fx.float(q) * 18 / fx.float(lines) + fx.float(q % 2);
-            const end = tip[0] - 24 - fx.float(q % 3) * 3;
+            const y = tip[1] - 12 + form_fx.float(q) * 18 / form_fx.float(
+                lines,
+            ) + form_fx.float(q % 2);
+            const end = tip[0] - 24 - form_fx.float(q % 3) * 3;
             const from = back + (end - back) * eat;
             if (end - from < 2) continue;
             const g = level.ghosts[@min(level.ghosts.len - 1, q % 2 + age)];
@@ -398,10 +400,10 @@ fn thrust_smear(
         return;
     }
     slash.lance(canvas, .{
-        .x0 = tip[0] - 14 - fx.float(level_index) * 4,
-        .x1 = tip[0] + lead * (1 - fx.float(age) * 0.3),
+        .x0 = tip[0] - 14 - form_fx.float(level_index) * 4,
+        .x1 = tip[0] + lead * (1 - form_fx.float(age) * 0.3),
         .y = tip[1],
-        .thick = level.thick * 0.75 * (1 - fx.float(age) * 0.2),
+        .thick = level.thick * 0.75 * (1 - form_fx.float(age) * 0.2),
         .bands = level.lance,
         .eat = eat,
         .breaks = @min(age, 1),
@@ -432,17 +434,17 @@ pub fn level_frames(env: Env, level_number: usize, move: Move) ![]Canvas {
         history[t] = pose.dash;
         const k = pose.hit;
         const struck = k != null and k.? <= level.stop;
-        if (level_index == 2 and k != null and k.? == 0) fx.dim(canvas.*);
+        if (level_index == 2 and k != null and k.? == 0) form_fx.dim(canvas.*);
         const shake: f64 = if (pose.frozen and t % 2 == 0) 1 else 0;
-        try canvas.dummy(env.arena, dummy_x + shake, fx.ground - 11, .{ .flash = struck });
+        try canvas.dummy(env.arena, dummy_x + shake, form_fx.ground - 11, .{ .flash = struck });
         if (level_index == 2 and move == .chop and k != null) cut_mark(
             canvas.*,
             k.?,
             dummy_x + 6,
-            fx.ground - 6,
+            form_fx.ground - 6,
         );
         const bx = cx + pose.dash;
-        fx.shade(canvas.*, bx, fx.ground + 1, 7);
+        form_fx.shade(canvas.*, bx, form_fx.ground + 1, 7);
         const fading = if (k) |kk| kk else 0;
         if (move == .thrust and pose.arc and pose.dash > 0 and fading < 3) {
             const count = ([3]usize{ 2, 3, 5 })[level_index] -| fading;
@@ -455,7 +457,7 @@ pub fn level_frames(env: Env, level_number: usize, move: Move) ![]Canvas {
                 const g = level.ghosts[@min(level.ghosts.len - 1, drawn)];
                 const gx = cx + history[back];
                 const fr = plan[back].frame;
-                fx.ghost(canvas.*, arc, fr, gx, fx.ground, g, 1.0);
+                form_fx.ghost(canvas.*, arc, fr, gx, form_fx.ground, g, 1.0);
                 drawn += 1;
             }
         }
@@ -468,17 +470,17 @@ pub fn level_frames(env: Env, level_number: usize, move: Move) ![]Canvas {
             }
         }
         const rig = if (pose.arc) arc else idle;
-        fx.body(canvas.*, rig, pose.frame, bx, fx.ground, null);
+        form_fx.body(canvas.*, rig, pose.frame, bx, form_fx.ground, null);
         if (smear) |age| if (move == .thrust) {
             thrust_smear(canvas.*, level, level_index, path, age, .front);
         };
-        const len: usize = @intFromFloat(@round(fx.float(level.len) * pose.beam));
+        const len: usize = @intFromFloat(@round(form_fx.float(level.len) * pose.beam));
         if (pose.phase) |p| {
             const hand = [2]f64{ ph[p].hand[0] + pose.dash, ph[p].hand[1] };
             const deg = floored(hand, ph[p].deg, reach(level, len));
             try beam(env, canvas.*, level, hand, deg, len);
         } else {
-            const m = idle.mark("hand", pose.frame, bx, fx.ground);
+            const m = idle.mark("hand", pose.frame, bx, form_fx.ground);
             const hand = .{ @round(m.x), @round(m.y) };
             try beam(env, canvas.*, level, hand, idle_angle[pose.frame], len);
             if (pose.beam > 0 and pose.beam < 1.01 and t >= 2 and t < 2 + level.ignite) {
@@ -494,19 +496,26 @@ fn ignite(canvas: Canvas, level_index: usize, i: usize, hand: [2]f64, deg: f64) 
     const at = tip_of(hand, deg, 4);
     switch (level_index) {
         0 => canvas.put(at[0], at[1], .snow),
-        1 => fx.star(canvas, at[0], at[1], 3 - fx.float(i), 3 - fx.float(i), &.{ .snow, .pink }),
+        1 => form_fx.star(
+            canvas,
+            at[0],
+            at[1],
+            3 - form_fx.float(i),
+            3 - form_fx.float(i),
+            &.{ .snow, .pink },
+        ),
         else => {
-            fx.loop(
+            form_fx.loop(
                 canvas,
                 at[0],
                 at[1],
-                3 + fx.float(i) * 2,
-                3 + fx.float(i) * 2,
+                3 + form_fx.float(i) * 2,
+                3 + form_fx.float(i) * 2,
                 if (i < 2) .snow else .lime,
                 0,
                 0,
             );
-            fx.star(canvas, at[0], at[1], 4, 4, &.{ .snow, .lime });
+            form_fx.star(canvas, at[0], at[1], 4, 4, &.{ .snow, .lime });
         },
     }
 }
@@ -523,7 +532,7 @@ test "the strip: ignite, a hit stop as long as the level, the beam off at the lo
     }
 }
 
-fn strip(comptime level: usize, comptime move: Move) Strip {
+fn strip(comptime level: usize, comptime move: Move) FormStrip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
             return level_frames(env, level, move);
@@ -533,7 +542,7 @@ fn strip(comptime level: usize, comptime move: Move) Strip {
     return .{ .name = name, .frames = frames, .make = make, .w = width };
 }
 
-pub const strips = [_]Strip{
+pub const strips = [_]FormStrip{
     strip(1, .chop),   strip(2, .chop),   strip(3, .chop),
     strip(1, .thrust), strip(2, .thrust), strip(3, .thrust),
 };

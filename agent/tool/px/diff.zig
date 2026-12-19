@@ -2,17 +2,17 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const Strip = @import("Strip.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const PxStrip = @import("Strip.zig");
+const px_args = @import("args.zig");
 const art = @import("art");
 
 pub const Change = struct { changed: u32 = 0, outside: u32 = 0, box: ?art.Rect = null };
 
 pub fn changes(
     gpa: std.mem.Allocator,
-    base: Strip,
-    cand: Strip,
+    base: PxStrip,
+    cand: PxStrip,
     allow: []const art.Rect,
 ) ![]Change {
     if (base.cw != cand.cw or base.ch != cand.ch) return error.Cell;
@@ -54,11 +54,11 @@ fn run_diff(
     a: []const []const u8,
 ) !bool {
     if (a.len < 3) return error.Usage;
-    const base = try Strip.load(io, gpa, a[0], a[2]);
-    const cand = try Strip.load(io, gpa, a[1], a[2]);
+    const base = try PxStrip.load(io, gpa, a[0], a[2]);
+    const cand = try PxStrip.load(io, gpa, a[1], a[2]);
     var allow: std.ArrayList(art.Rect) = .empty;
     for (a[3..]) |r| {
-        const v = try args.comma_rect(u32, r);
+        const v = try px_args.comma_rect(u32, r);
         try allow.append(gpa, .{ .x = v[0], .y = v[1], .w = v[2], .h = v[3] });
     }
     const found = try changes(gpa, base, cand, allow.items);
@@ -83,8 +83,8 @@ test "changes: counted per frame, outside the allowed rects flagged, box around 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const base = try Strip.gray(gpa, &.{ &.{ 0, 0, 0, 0 }, &.{ 0, 0, 0, 0 } }, 2, 2);
-    const cand = try Strip.gray(gpa, &.{ &.{ 0, 5, 0, 0 }, &.{ 5, 0, 0, 5 } }, 2, 2);
+    const base = try PxStrip.gray(gpa, &.{ &.{ 0, 0, 0, 0 }, &.{ 0, 0, 0, 0 } }, 2, 2);
+    const cand = try PxStrip.gray(gpa, &.{ &.{ 0, 5, 0, 0 }, &.{ 5, 0, 0, 5 } }, 2, 2);
     const c = try changes(gpa, base, cand, &.{.{ .x = 1, .y = 0, .w = 1, .h = 2 }});
     try std.testing.expectEqual(@as(u32, 1), c[0].changed);
     try std.testing.expectEqual(@as(u32, 0), c[0].outside);
@@ -99,7 +99,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     }
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "diff",
         .args = "<base.png> <cand.png> <cw>x<ch> [x,y,w,h ...]",

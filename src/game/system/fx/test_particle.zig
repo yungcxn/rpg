@@ -1,25 +1,25 @@
 //! tests: the particles the world and the player throw up
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
-const overworld = @import("../../overworld.zig");
-const world_lighting = @import("../../world/lighting.zig");
-const world_ambience = @import("../../world/ambience.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fx_particle = @import("../../fx/particle.zig");
+const game_overworld = @import("../../overworld.zig");
+const lighting = @import("../../world/lighting.zig");
+const ambience = @import("../../world/ambience.zig");
+const combat = @import("../../fight/combat.zig");
+const game_fx_particle = @import("../../fx/particle.zig");
 const Game = @import("../../Game.zig");
-const particle = @import("particle.zig");
+const system_fx_particle = @import("particle.zig");
 const test_util = @import("../test_util.zig");
 const art_player = @import("../../art/player.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const fx_particle_kind = @import("../../fx/particle/kind.zig");
+const layout = @import("engine:shader/layout.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
 
 // open tiles of one ground a run test needs ahead of it
 const run_tiles = 4;
 
 test "particles: a run kicks up the ground behind the feet, by what it is made of" {
     const t = std.testing;
-    const Case = struct { ground: test_util.Ground, kind: fx_particle_kind.Id };
+    const Case = struct { ground: test_util.Ground, kind: particle_kind.Id };
     for ([_]Case{
         .{ .ground = .{ .surface = .path }, .kind = .dust },
         .{ .ground = .{ .surface = .sand }, .kind = .grain },
@@ -36,7 +36,7 @@ test "particles: a run kicks up the ground behind the feet, by what it is made o
         for (0..60) |_| {
             game.step(run);
             seen = @max(seen, game.parts.count(case.kind));
-            const x = engine_fixed.to_float(game.player.feet_middle())[0];
+            const x = fixed.to_float(game.player.feet_middle())[0];
             for (0..game.parts.n) |i| {
                 const kind = game.parts.kind[i];
                 const kicked = kind == case.kind and kind != .drop;
@@ -79,22 +79,22 @@ test "particles: a pounce lands in earth, a swing cuts grass, the cable sparks w
     try t.expect(blades >= 2);
     var cable_game = Game.init();
     cable_game.weather_forced = .{};
-    test_util.feet_at(&cable_game, overworld.baked.buzz[0]);
+    test_util.feet_at(&cable_game, game_overworld.built.buzz[0]);
     cable_game.mobs.n = 0;
-    while (!world_ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
+    while (!ambience.cable_spark(cable_game.tick)) cable_game.step(.empty);
     cable_game.step(.empty);
     try t.expect(cable_game.sounds.contains(.spark));
     try t.expectEqual(@as(usize, 1), cable_game.parts.count(.arc));
     const zaps = cable_game.parts.count(.zap);
-    try t.expect(zaps >= 4 and zaps <= 4 + particle.zap_extra);
+    try t.expect(zaps >= 4 and zaps <= 4 + system_fx_particle.zap_extra);
 }
 
 test "particles: wet crowns drip after rain, the lantern spits embers after dark" {
     const t = std.testing;
     var game = Game.init();
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const tree = overworld.baked.trees[0];
-    const tile = engine_shader_layout.tile_px;
+    const tree = game_overworld.built.trees[0];
+    const tile = layout.tile_px;
     test_util.feet_at(&game, .{ tree[0] + tile, tree[1] + 3 * tile });
     for (0..480) |_| game.step(.empty);
     game.weather_forced = .{};
@@ -105,7 +105,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     }
     try t.expect(drips > 0);
     game.vitals.wetness = 0;
-    game.day_tick = 23 * world_lighting.ticks_per_hour;
+    game.day_tick = 23 * lighting.ticks_per_hour;
     for (0..60) |_| game.step(.empty);
     try t.expectEqual(@as(usize, 0), game.parts.count(.ember));
     _ = game.inventory.add(.lantern, 1);
@@ -118,8 +118,8 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     try t.expect(embers > 0);
     var morning = Game.init();
     morning.weather_forced = .{};
-    test_util.feet_at(&morning, overworld.baked.fireflies[0]);
-    morning.day_tick = 9 * world_lighting.ticks_per_hour;
+    test_util.feet_at(&morning, game_overworld.built.fireflies[0]);
+    morning.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
     try t.expect(morning.parts.count(.fluff) >= 3);
     morning.weather_forced = .{ .kind = .rain, .strength = 1 };
@@ -134,13 +134,13 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         .{ .bridgebreaker_rule, .bridgebreaker_art },
         .{ .glowy_rule, .glowy_art },
     };
-    const blades = [_]fight_combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
+    const blades = [_]combat.Weapon{ .hedgecutter, .bridgebreaker, .glowy };
     for (blades, twigs) |w, twig| for (0..3) |level| {
         var game = Game.init_plain();
         game.player.weapon = w;
         game.player.dir = if (level == 1) .left else .right;
         for (twig[0..level]) |node| game.skilltree.owned.insert(node);
-        particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+        system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         try t.expectEqual(@as(usize, 1), game.parts.count(.blade_hit));
         try t.expectEqual(w == .bridgebreaker and level == 2, game.parts.count(.paint) > 0);
         var i: usize = 0;
@@ -148,38 +148,38 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
         var cells: [art_player.sword.hit_frames]u32 = undefined;
         for (&cells, 0..) |*cell_slot, frame| {
             game.parts.age[i] = @intCast(frame * game.parts.life[i] / art_player.sword.hit_frames);
-            const cell: engine_shader_layout.Cell =
-                @bitCast(fx_particle.sprite(&game.parts, i).cell);
+            const cell: layout.Cell =
+                @bitCast(game_fx_particle.sprite(&game.parts, i).cell);
             try t.expectEqual(level == 1, cell.flip);
-            cell_slot.* = fx_particle.sprite(&game.parts, i).cell;
+            cell_slot.* = game_fx_particle.sprite(&game.parts, i).cell;
         }
         try t.expect(cells[0] != cells[1] and cells[1] != cells[2]);
     };
     var game = Game.init_plain();
     game.player.weapon = .fire;
-    particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+    system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
     try t.expectEqual(@as(usize, 0), game.parts.count(.blade_hit));
 }
 
 test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
     const t = std.testing;
     for (0..art_player.sword.looks) |level| for (
-        [_]fight_combat.Move{ .light1, .heavy, .heavy2 },
+        [_]combat.Move{ .light1, .heavy, .heavy2 },
     ) |move| {
         var game = Game.init_plain();
         game.player.weapon = .reach;
         game.player.move = move;
         game.player.dir = .right;
         game.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
+        system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
         var i: usize = 0;
         while (game.parts.kind[i] != .blade_hit) i += 1;
         const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: engine_shader_layout.Cell = @bitCast(fx_particle.sprite(
+        const shown: layout.Cell = @bitCast(game_fx_particle.sprite(
             &game.parts,
             i,
         ).cell);
-        const drawn: engine_shader_layout.Cell = @bitCast(
+        const drawn: layout.Cell = @bitCast(
             art_player.sword.hit(art_player.sword.reach, want, 0).cell,
         );
         try t.expectEqual([2]u32{ drawn.tx, drawn.ty }, [2]u32{ shown.tx, shown.ty });

@@ -3,22 +3,22 @@
 // re-forked every other tick and dark on some ticks, so it flickers; snow while fresh, sky as
 // it fades
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const palette = @import("palette");
-const fx_particle = @import("../../fx/particle.zig");
-const EngineSorted = @import("engine:Sorted.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const SystemWeaponZaps = @import("../../system/weapon/Zaps.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const game_fx_particle = @import("../../fx/particle.zig");
+const Sorted = @import("engine:Sorted.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const Zaps = @import("../../system/weapon/Zaps.zig");
+const vecmath = @import("engine:vecmath.zig");
 
 pub const most_dots = 300;
-pub const max_sprites = SystemWeaponZaps.max * most_dots;
+pub const max_sprites = Zaps.max * most_dots;
 // px between the arc's joints, and how far a joint strays off the straight line
 const joint_px = 6;
 const stray = 3;
 const most_joints = 16;
-const lit = [SystemWeaponZaps.ticks]bool{ true, true, false, true, true, false, true, false };
+const lit = [Zaps.ticks]bool{ true, true, false, true, true, false, true, false };
 const fresh_ticks = 3;
 // drawn over the bodies it joins
 const over_px = 12;
@@ -26,18 +26,18 @@ const branch_px = 4;
 const light_radius = 28;
 const light_color = 0xa8d8ff;
 
-pub fn add(sorted: *EngineSorted, zaps: *const SystemWeaponZaps) void {
+pub fn add(sorted: *Sorted, zaps: *const Zaps) void {
     for (zaps.arcs.items) |arc| {
         if (!arc.live() or !lit[arc.age]) continue;
         var joints: [most_joints + 1][2]f32 = undefined;
         const segments = path(arc, &joints);
         const fresh = arc.age < fresh_ticks or (arc.bold and arc.age < 2 * fresh_ticks);
         const color: palette.Color = if (fresh) .snow else .sky;
-        const cell = fx_particle.shape_cell(.dot, color, true);
+        const sheet_cell = game_fx_particle.shape_cell(.dot, color, true);
         const key = @max(end(arc.from)[1], end(arc.to)[1]) + over_px;
         var dots: usize = 0;
         for (joints[0..segments], joints[1 .. segments + 1], 0..) |from, to, segment| {
-            line(sorted, from, to, cell, key, &dots);
+            line(sorted, from, to, sheet_cell, key, &dots);
             if (!arc.bold) continue;
             // a strike's column: thick at the top where it leaves the sky, thinning to the ground
             const wide = width(segment, segments);
@@ -45,10 +45,17 @@ pub fn add(sorted: *EngineSorted, zaps: *const SystemWeaponZaps) void {
                 const side: f32 = if (strand % 2 == 1) 1 else -1;
                 const off = side * @as(f32, @floatFromInt((strand + 1) / 2));
                 const strand_from = [2]f32{ from[0] + off, from[1] };
-                line(sorted, strand_from, .{ to[0] + off, to[1] }, cell, key, &dots);
+                line(sorted, strand_from, .{ to[0] + off, to[1] }, sheet_cell, key, &dots);
             }
         }
-        line(sorted, joints[segments / 2], branch(arc, joints[segments / 2]), cell, key, &dots);
+        line(
+            sorted,
+            joints[segments / 2],
+            branch(arc, joints[segments / 2]),
+            sheet_cell,
+            key,
+            &dots,
+        );
     }
 }
 
@@ -62,10 +69,10 @@ const bold_top = 4;
 /// a line of `cell` dots from `from` to `to` sorted at `key`, counting them in `dots` (none past
 /// `most_dots`)
 pub fn line(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     from: [2]f32,
     to: [2]f32,
-    cell: u32,
+    sheet_cell: u32,
     key: f32,
     dots: *usize,
 ) void {
@@ -73,17 +80,17 @@ pub fn line(
     for (0..steps) |step| {
         if (dots.* == most_dots) return;
         const share = @as(f32, @floatFromInt(step)) / @as(f32, @floatFromInt(steps));
-        const x = @round(from[0] + (to[0] - from[0]) * share) - fx_particle.origin[0];
-        const y = @round(from[1] + (to[1] - from[1]) * share) - fx_particle.origin[1];
-        sorted.add_keyed(engine_sheet_cell.sprite(x, y, cell, 1, 1), key);
+        const x = @round(from[0] + (to[0] - from[0]) * share) - game_fx_particle.origin[0];
+        const y = @round(from[1] + (to[1] - from[1]) * share) - game_fx_particle.origin[1];
+        sorted.add_keyed(cell.sprite(x, y, sheet_cell, 1, 1), key);
         dots.* += 1;
     }
 }
 
 // a short side fork off the arc's middle joint, to one side or the other by the fork's hash
-fn branch(arc: SystemWeaponZaps.Arc, from: [2]f32) [2]f32 {
+fn branch(arc: Zaps.Arc, from: [2]f32) [2]f32 {
     const along = end(arc.to) - end(arc.from);
-    const len = @max(engine_vecmath.len(along), 1);
+    const len = @max(vecmath.len(along), 1);
     const side: f32 = if ((arc.seed +% arc.age / 2) & 1 == 0) 1 else -1;
     const unit = [2]f32{ along[0] / len, along[1] / len };
     return .{
@@ -93,7 +100,7 @@ fn branch(arc: SystemWeaponZaps.Arc, from: [2]f32) [2]f32 {
 }
 
 /// the light a fresh arc throws where it lands, none once it fades
-pub fn light(arc: SystemWeaponZaps.Arc) ?engine_shader_layout.Light {
+pub fn light(arc: Zaps.Arc) ?layout.Light {
     if (!arc.live() or arc.age >= fresh_ticks) return null;
     const to = end(arc.to);
     return .{ .x = to[0], .y = to[1], .radius = light_radius, .color = light_color };
@@ -101,15 +108,15 @@ pub fn light(arc: SystemWeaponZaps.Arc) ?engine_shader_layout.Light {
 
 // the whole px an end lies in
 fn end(at: @Vector(2, i32)) @Vector(2, f32) {
-    return @floatFromInt(engine_fixed.px(at));
+    return @floatFromInt(fixed.px(at));
 }
 
 // the arc's joints, its ends fixed, the ones between strayed off the line by a hash of its seed
 // and age (a new fork every other tick); the joint count
-fn path(arc: SystemWeaponZaps.Arc, out: *[most_joints + 1][2]f32) usize {
+fn path(arc: Zaps.Arc, out: *[most_joints + 1][2]f32) usize {
     const from = end(arc.from);
     const along = end(arc.to) - from;
-    const len = @max(engine_vecmath.len(along), 1);
+    const len = @max(vecmath.len(along), 1);
     const across = [2]f32{ -along[1] / len, along[0] / len };
     const fit: usize = @intFromFloat(len / joint_px);
     const segments = std.math.clamp(fit, 2, most_joints);
@@ -131,9 +138,9 @@ fn path(arc: SystemWeaponZaps.Arc, out: *[most_joints + 1][2]f32) usize {
 test "an arc's ends sit on the two mobs, its joints stray at most 3 px, it re-forks as it ages" {
     const t = std.testing;
     var joints: [most_joints + 1][2]f32 = undefined;
-    const arc: SystemWeaponZaps.Arc = .{
-        .from = engine_fixed.from_px(.{ 100, 100 }),
-        .to = engine_fixed.from_px(.{ 160, 100 }),
+    const arc: Zaps.Arc = .{
+        .from = fixed.from_px(.{ 100, 100 }),
+        .to = fixed.from_px(.{ 160, 100 }),
         .age = 0,
         .seed = 77,
     };

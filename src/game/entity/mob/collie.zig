@@ -1,35 +1,35 @@
 //! the collie's rules: the nip, the drive and the herd it sheds; its trot, whistle and snaps
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
-const fight_status = @import("../../fight/status.zig");
+const game_fight_status = @import("../../fight/status.zig");
 const cue = @import("cue.zig");
-const kind = @import("kind.zig");
-const mob = @import("../mob.zig");
+const mob_kind = @import("kind.zig");
+const entity_mob = @import("../mob.zig");
 
 pub const run_ticks = 4;
 
 pub const Move = enum(u8) { nip, drive };
 
-pub const row = kind.kind_row(.{
+pub const row = mob_kind.kind_row(.{
     // a lean runner: its lines run hot and carry the poison fast
-    .resist = fight_status.resist(.{ .poison = .weak }),
+    .resist = game_fight_status.resist(.{ .poison = .weak }),
     .sound_falls_off = true,
     .hp = 60,
     .poise = 3,
-    .senses = .{ .spot = engine_fixed.sub(88), .give_up = engine_fixed.sub(160), .nose = true },
+    .senses = .{ .spot = fixed.sub(88), .give_up = fixed.sub(160), .nose = true },
     .size = 32,
     .body = .{ 6, 12, 20, 14 },
     .base = .{ 8, 20, 16, 6 },
-    .attacks = &[_]kind.Attack{ nip, drive },
+    .attacks = &[_]mob_kind.Attack{ nip, drive },
     .death = 30,
-    .run = engine_fixed.sub(1.2),
+    .run = fixed.sub(1.2),
     .back = 2,
     .herd = .leader,
-    .shed = kind.Shed{
-        .speed = engine_fixed.sub(1.9),
-        .reach = engine_fixed.sub(18),
+    .shed = mob_kind.Shed{
+        .speed = fixed.sub(1.9),
+        .reach = fixed.sub(18),
         .ticks = 240,
         .stray_harm = 10,
         .self_harm = 10,
@@ -37,35 +37,35 @@ pub const row = kind.kind_row(.{
     },
 });
 
-const nip: kind.Attack = .{
-    .reach = engine_fixed.sub(46),
+const nip: mob_kind.Attack = .{
+    .reach = fixed.sub(46),
     .windup = 18,
     .lock = 10,
     .active = 6,
     .recover = 20,
-    .speed = engine_fixed.sub(4),
+    .speed = fixed.sub(4),
     .harm = 10,
-    .claw = engine_fixed.sub(4),
+    .claw = fixed.sub(4),
 };
 
-const drive: kind.Attack = .{
-    .reach = engine_fixed.sub(66),
+const drive: mob_kind.Attack = .{
+    .reach = fixed.sub(66),
     .windup = 24,
     .lock = 16,
     .active = 20,
     .recover = 30,
-    .speed = engine_fixed.sub(2.6),
+    .speed = fixed.sub(2.6),
     .harm = 20,
-    .claw = engine_fixed.sub(4),
+    .claw = fixed.sub(4),
     .parry = false,
     .curve = 0.7,
 };
 
-pub fn sound(mobs: *const Mobs, i: usize, happened: ?mob.Event, tick: u32) ?cue.Heard {
+pub fn sound(mobs: *const Mobs, i: usize, happened: ?entity_mob.Event, tick: u32) ?cue.Heard {
     return cue.heard(recipe_of(mobs, i, happened, tick));
 }
 
-fn recipe_of(mobs: *const Mobs, i: usize, happened: ?mob.Event, tick: u32) ?recipe.Id {
+fn recipe_of(mobs: *const Mobs, i: usize, happened: ?entity_mob.Event, tick: u32) ?recipe.Id {
     const move: Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const foot_ticks = 2 * run_ticks;
     const event = happened orelse {

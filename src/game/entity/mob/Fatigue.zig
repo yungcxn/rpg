@@ -1,8 +1,8 @@
 //! metal fatigue on a mob: per face a reversal cracks, the same way hardens, a heavy snaps
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_combat = @import("../../fight/combat.zig");
+const fixed = @import("engine:fixed.zig");
+const combat = @import("../../fight/combat.zig");
 
 const Fatigue = @This();
 
@@ -114,7 +114,7 @@ pub fn shown(self: Fatigue) ?Face {
 /// the face a blow lands on, from the way it travels (`away`, attacker to mob) and the
 /// mob's facing; screen y points down, so a mob facing east has its left to the north
 pub fn face_of(away: @Vector(2, i32), facing: @Vector(2, i32)) Face {
-    const along = engine_fixed.dot(away, facing);
+    const along = fixed.dot(away, facing);
     const across = @as(i64, facing[0]) * away[1] - @as(i64, facing[1]) * away[0];
     if (@abs(along) >= @abs(across)) return if (along > 0) .back else .front;
     return if (across > 0) .left else .right;
@@ -122,7 +122,7 @@ pub fn face_of(away: @Vector(2, i32), facing: @Vector(2, i32)) Face {
 
 /// the blow a player's move strikes: its body motion sets the way, chains of one motion swap
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
-pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
+pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
         .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
         .back, .back_cut, .boulderhead_back, .wellchain_back, .turn, .hamstring => .right,
@@ -194,7 +194,7 @@ pub fn blow_of(motion: fight_combat.Motion, move: fight_combat.Move) Blow {
         .left => .right,
         .none, .right, .in, .cross => base,
     } else base;
-    return .{ .way = way, .heavy = fight_combat.is_heavy(move) or move == .riposte };
+    return .{ .way = way, .heavy = combat.is_heavy(move) or move == .riposte };
 }
 
 const ways = std.enums.values(Way);

@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 const palette = @import("palette");
 
@@ -23,7 +23,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
         color.* = @fromBackingInt(@intCast(index));
     }
     const grid = try art.Grid.init(ctx.arena, @intFromFloat(f[0]), @intFromFloat(f[1]));
-    art.blade_paint.crescent(grid, .{
+    art.paint.crescent(grid, .{
         .cx = f[2],
         .cy = f[3],
         .radius = f[4],
@@ -41,7 +41,7 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     const gpa = std.testing.allocator;
     const grid = try art.Grid.init(gpa, 32, 32);
     defer gpa.free(grid.px);
-    art.blade_paint.crescent(grid, .{
+    art.paint.crescent(grid, .{
         .cx = 16,
         .cy = 16,
         .radius = 15,
@@ -61,7 +61,7 @@ test "smear: thick in the middle, thin at the trailing end, rim bright" {
     try std.testing.expectEqual(@backingInt(palette.Color.snow), grid.px[16 * 32 + 30]);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "smear",
         .args = "<w> <h> <cx> <cy> <radius> <from> <to> <thick> [peak] [lead] [bands]",

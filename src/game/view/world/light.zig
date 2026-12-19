@@ -1,34 +1,34 @@
 //! the frame's lights: lantern, lamps, windows, Glowy's lamp, flares, shots, cable, eyes, glows
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const camera = @import("../camera.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
-const View = @import("../../View.zig");
-const system_world_lantern = @import("../../system/world/lantern.zig");
-const form = @import("../form.zig");
+const GameView = @import("../../View.zig");
+const lantern = @import("../../system/world/lantern.zig");
+const view_form = @import("../form.zig");
 const fight_form = @import("../../fight/form.zig");
 const system_fx_particle = @import("../../system/fx/particle.zig");
-const fight_zap = @import("../fight/zap.zig");
-const world_lighting = @import("../../world/lighting.zig");
+const zap = @import("../fight/zap.zig");
+const lighting = @import("../../world/lighting.zig");
 const item_catalog = @import("../../item/catalog.zig");
-const world_ambience = @import("../../world/ambience.zig");
-const mob_tripod = @import("../mob/tripod.zig");
-const mob = @import("../mob.zig");
+const ambience = @import("../../world/ambience.zig");
+const view_mob_tripod = @import("../mob/tripod.zig");
+const view_mob = @import("../mob.zig");
 const night = @import("night.zig");
-const ItemUses = @import("../../item/Uses.zig");
+const Uses = @import("../../item/Uses.zig");
 const art_ground = @import("../../art/ground.zig");
-const engine_cull = @import("engine:cull.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_daylight = @import("engine:daylight.zig");
-const EntityShots = @import("../../entity/Shots.zig");
-const SystemWeaponGlowy = @import("../../system/weapon/Glowy.zig");
-const overworld_baked = @import("../../overworld/baked.zig");
+const cull = @import("engine:cull.zig");
+const layout = @import("engine:shader/layout.zig");
+const daylight = @import("engine:daylight.zig");
+const Shots = @import("../../entity/Shots.zig");
+const Glowy = @import("../../system/weapon/Glowy.zig");
+const baked = @import("../../overworld/baked.zig");
 const player_look = @import("../../player/look.zig");
 
 const ShotLight = struct { radius: f32, color: u32 };
-const shot_lights = std.EnumArray(EntityShots.Kind, ShotLight).init(.{
+const shot_lights = std.EnumArray(Shots.Kind, ShotLight).init(.{
     .moon = .{ .radius = 18, .color = 0xc8e0ff },
     .mist_thin = .{ .radius = 0, .color = 0 },
     .mist = .{ .radius = 0, .color = 0 },
@@ -74,11 +74,11 @@ const flare_phase = 37;
 
 // the whole px a sim point lies in
 fn whole(at: @Vector(2, i32)) @Vector(2, f32) {
-    return @floatFromInt(engine_fixed.px(at));
+    return @floatFromInt(fixed.px(at));
 }
 
 fn arc_flash(tick: u32) ?f32 {
-    for (1..arc_flash_ticks + 1) |ago| if (world_ambience.cable_spark(tick -% @as(
+    for (1..arc_flash_ticks + 1) |ago| if (ambience.cable_spark(tick -% @as(
         u32,
         @intCast(ago),
     ))) {
@@ -91,11 +91,11 @@ fn arc_flash(tick: u32) ?f32 {
 
 // the lights of one frame, dropping any past the room the frame has
 const List = struct {
-    out: []engine_shader_layout.Light,
+    out: []layout.Light,
     n: usize = 0,
 
     // a light out by day adds nothing: the shader would march its radius for 0
-    fn add(list: *List, light: engine_shader_layout.Light) void {
+    fn add(list: *List, light: layout.Light) void {
         if (light.color == 0 or list.n == list.out.len) return;
         list.out[list.n] = light;
         list.n += 1;
@@ -103,31 +103,31 @@ const List = struct {
 };
 
 pub fn lights(
-    out: []engine_shader_layout.Light,
+    out: []layout.Light,
     game: *const Game,
-    look: View,
+    look: GameView,
     cam: [2]f32,
     view: [2]f32,
-) []engine_shader_layout.Light {
+) []layout.Light {
     var lit: List = .{ .out = out };
     const hour = game.hour();
-    const sun = world_lighting.sun(hour);
+    const sun = lighting.sun(hour);
     const figure = player_look.sprite_at(&game.player, look.draw_t);
-    const lantern = if (game.player.shape().lantern) game.inventory.light() else null;
-    if (lantern) |held| {
+    const held_lantern = if (game.player.shape().lantern) game.inventory.light() else null;
+    if (held_lantern) |held| {
         const ground = [2]f32{
-            figure.x + engine_shader_layout.tile_px / 2,
-            engine_cull.bottom(figure) - foot_row,
+            figure.x + layout.tile_px / 2,
+            cull.bottom(figure) - foot_row,
         };
-        const height = if (system_world_lantern.held(
+        const height = if (lantern.held(
             &game.player,
             &game.inventory,
             figure,
         )) |held_sprite|
-            ground[1] - (held_sprite.y + system_world_lantern.flame_at[1])
+            ground[1] - (held_sprite.y + lantern.flame_at[1])
         else
-            engine_shader_layout.tile_px;
-        const color = engine_daylight.by_night(held.color, sun);
+            layout.tile_px;
+        const color = daylight.by_night(held.color, sun);
         lit.add(.{
             .x = ground[0],
             .y = ground[1],
@@ -137,28 +137,28 @@ pub fn lights(
         });
     }
 
-    for (overworld.baked.lamps) |lamp| {
-        if (!engine_cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
+    for (game_overworld.built.lamps) |lamp| {
+        if (!cull.near(lamp[0], lamp[1], night.lamp_light_radius, cam, view)) continue;
         lit.add(.{
             .x = lamp[0],
             .y = lamp[1],
             .radius = night.lamp_light_radius,
-            .color = engine_daylight.by_night(night.lamp_color, sun),
-            .height = overworld_baked.lamp_height,
+            .color = daylight.by_night(night.lamp_color, sun),
+            .height = baked.lamp_height,
         });
     }
 
-    for (overworld.baked.houses) |house| for (house.windows) |window| {
+    for (game_overworld.built.houses) |house| for (house.windows) |window| {
         const radius: f32 = @floatFromInt(window.radius);
         const x = house.at[0] + @as(f32, @floatFromInt(window.light[0]));
         const y = house.at[1] + @as(f32, @floatFromInt(window.light[1]));
         const light_height: f32 = @floatFromInt(window.light[2]);
-        if (!engine_cull.near_below(x, y, radius, light_height, cam, view)) continue;
+        if (!cull.near_below(x, y, radius, light_height, cam, view)) continue;
         lit.add(.{
             .x = x,
             .y = y,
             .radius = radius,
-            .color = engine_daylight.by_night(night.window_color, sun),
+            .color = daylight.by_night(night.window_color, sun),
             .height = @floatFromInt(window.light[2]),
         });
     };
@@ -173,12 +173,12 @@ pub fn lights(
     }
     // the ring burns on: its glow fades in daylight as a lamp's does (at noon it dithered dots)
     if (game.runs.fire.on) {
-        const feet = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
-        const color = engine_daylight.by_night(fire_color, sun);
+        const feet = fixed.to_float(fixed.middle(game.player.feet()));
+        const color = daylight.by_night(fire_color, sun);
         lit.add(.{ .x = feet[0], .y = feet[1], .radius = circle_light_radius, .color = color });
     }
     if (game.runs.thunder.flash_left > 0) {
-        const flash = engine_fixed.to_float(game.runs.thunder.flash_at);
+        const flash = fixed.to_float(game.runs.thunder.flash_at);
         lit.add(.{
             .x = flash[0],
             .y = flash[1],
@@ -186,32 +186,32 @@ pub fn lights(
             .color = strike_color,
         });
     }
-    for (game.runs.thunder.zaps.arcs.items) |arc| if (fight_zap.light(arc)) |light| lit.add(light);
+    for (game.runs.thunder.zaps.arcs.items) |arc| if (zap.light(arc)) |light| lit.add(light);
     inline for (comptime std.enums.values(fight_form.Id)) |form_id| {
-        if (form.light(form_id, &game.player, hour, figure)) |light| lit.add(light);
+        if (view_form.light(form_id, &game.player, hour, figure)) |light| lit.add(light);
     }
 
-    const flying = SystemWeaponGlowy.thrown(&game.shots);
+    const flying = Glowy.thrown(&game.shots);
     if (game.player.weapon == .glowy or flying != null) {
         // the lamp flies with the thrown blade, lighting the ground under it (it scouts the dark)
         const held = @Vector(2, f32){
-            figure.x + engine_shader_layout.tile_px / 2,
-            engine_cull.bottom(figure) - foot_row,
+            figure.x + layout.tile_px / 2,
+            cull.bottom(figure) - foot_row,
         };
         const at = if (flying) |shot| whole(game.shots.ground(shot)) else held;
         lit.add(.{
             .x = at[0],
             .y = at[1],
             .radius = glowy_light_radius,
-            .color = engine_daylight.by_night(glowy_color, sun),
-            .height = engine_shader_layout.tile_px,
+            .color = daylight.by_night(glowy_color, sun),
+            .height = layout.tile_px,
         });
     }
 
     for (game.uses.flares.items, 0..) |flare, index| {
-        const radius = ItemUses.flare_light.radius;
+        const radius = Uses.flare_light.radius;
         const burnt_out = flare.left == 0;
-        if (burnt_out or !engine_cull.near(flare.at[0], flare.at[1], radius, cam, view)) continue;
+        if (burnt_out or !cull.near(flare.at[0], flare.at[1], radius, cam, view)) continue;
         const phase: f32 = @floatFromInt(game.tick + index * flare_phase);
         const flicker = 1 + flare_flicker * @sin(phase * flare_rate) *
             @sin(phase * flare_rate * 2.7);
@@ -219,15 +219,15 @@ pub fn lights(
             .x = flare.at[0],
             .y = flare.at[1],
             .radius = radius * flicker,
-            .color = engine_daylight.by_night(ItemUses.flare_light.color, sun),
-            .height = ItemUses.flare_height,
+            .color = daylight.by_night(Uses.flare_light.color, sun),
+            .height = Uses.flare_height,
         });
     }
 
     for (0..game.shots.n) |i| {
         const kind = game.shots.kind[i];
         if (shot_lights.getPtrConst(kind).radius == 0) continue;
-        const lift: f32 = @floatFromInt(EntityShots.specs.getPtrConst(kind).up);
+        const lift: f32 = @floatFromInt(Shots.specs.getPtrConst(kind).up);
         const ground = whole(game.shots.ground(i));
         lit.add(.{
             .x = ground[0],
@@ -238,12 +238,12 @@ pub fn lights(
         });
     }
 
-    if (arc_flash(game.tick)) |radius| for (overworld.baked.buzz) |cable| {
+    if (arc_flash(game.tick)) |radius| for (game_overworld.built.buzz) |cable| {
         const end = [2]f32{
             cable[0] + system_fx_particle.cable_end[0],
             cable[1] + system_fx_particle.cable_end[1],
         };
-        if (!engine_cull.near(end[0], end[1], radius, cam, view)) continue;
+        if (!cull.near(end[0], end[1], radius, cam, view)) continue;
         lit.add(.{
             .x = end[0],
             .y = end[1],
@@ -257,9 +257,9 @@ pub fn lights(
         const mob_table = &game.mobs;
         const awake = !game.statuses.is_stunned(.mob(i));
         if (mob_table.row(i).beam != null and awake) {
-            lit.n += mob_tripod.lights(lit.out[lit.n..], mob_table, i, hour);
+            lit.n += view_mob_tripod.lights(lit.out[lit.n..], mob_table, i, hour);
         }
-        lit.add(mob.eye_light(&game.mobs, &game.statuses, hour, i) orelse continue);
+        lit.add(view_mob.eye_light(&game.mobs, &game.statuses, hour, i) orelse continue);
     }
 
     var flies: [night.max_fireflies][2]f32 = undefined;
@@ -273,15 +273,15 @@ pub fn lights(
         });
     }
 
-    const sunflower_color = engine_daylight.by_night(world_lighting.sunflower_glow.color, sun);
-    if (sunflower_color != 0) for (overworld.baked.props) |prop| {
+    const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
+    if (sunflower_color != 0) for (game_overworld.built.props) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
-        if (!sunflower or !engine_cull.visible(prop, cam, view)) continue;
+        if (!sunflower or !cull.visible(prop, cam, view)) continue;
         lit.add(.{
-            .x = prop.x + engine_shader_layout.tile_px / 2,
-            .y = engine_cull.bottom(prop) - foot_row,
+            .x = prop.x + layout.tile_px / 2,
+            .y = cull.bottom(prop) - foot_row,
             .height = sunflower_head_height,
-            .radius = world_lighting.sunflower_glow.radius,
+            .radius = lighting.sunflower_glow.radius,
             .color = sunflower_color,
         });
     };
@@ -292,18 +292,18 @@ pub fn lights(
 test "lights: a burning flare lights its spot by night, none once burnt out" {
     var game = Game.init_plain();
     game.day_tick = 0;
-    var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
+    var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
-    const at = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
+    const at = fixed.to_float(fixed.middle(game.player.feet()));
     game.uses.flares.items[2] = .{ .at = at, .left = 10 };
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 1, lit.len);
     var found = false;
     for (lit) |light| if (light.x == at[0] and light.y == at[1]) {
         found = true;
-        const radius = ItemUses.flare_light.radius;
+        const radius = Uses.flare_light.radius;
         const near_radius = light.radius > radius * 0.9 and light.radius < radius * 1.1;
         try std.testing.expect(near_radius and light.color != 0);
     };
@@ -314,8 +314,8 @@ test "lights: a burning flare lights its spot by night, none once burnt out" {
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
-    game.day_tick = 21 * world_lighting.ticks_per_hour;
-    var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
+    game.day_tick = 21 * lighting.ticks_per_hour;
+    var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
@@ -327,8 +327,8 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
     try std.testing.expect(lit.len >= 4);
     for (lit[1..]) |light| {
         const on_screen =
-            light.x > cam[0] - engine_shader_layout.tile_px and light.x < cam[0] + view[0] +
-                engine_shader_layout.tile_px;
+            light.x > cam[0] - layout.tile_px and light.x < cam[0] + view[0] +
+                layout.tile_px;
         try std.testing.expect(on_screen);
     }
     game.inventory.cycle_held();
@@ -336,7 +336,7 @@ test "lights: the lantern only while held, first; only visible sunflowers" {
 }
 
 test "lights: the fire circle glows by night, not at noon (it dithered dots on the ground)" {
-    var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
+    var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     var colors: [2]u32 = @splat(0);
     for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
@@ -344,7 +344,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
         game.set_hour(hour);
         game.runs.fire.on = true;
         const cam = camera.corner(&game.player, .{}, view);
-        const at = engine_fixed.to_float(engine_fixed.middle(game.player.feet()));
+        const at = fixed.to_float(fixed.middle(game.player.feet()));
         for (lights(&buf, &game, .{}, cam, view)) |light| {
             const here = light.x == at[0] and light.y == at[1];
             if (here and light.radius == circle_light_radius) color.* = light.color;
@@ -356,7 +356,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
 
 test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
     var tick: u32 = 0;
-    while (!world_ambience.cable_spark(tick)) tick += 1;
+    while (!ambience.cable_spark(tick)) tick += 1;
     try std.testing.expectEqual(null, arc_flash(tick));
     try std.testing.expectEqual(@as(?f32, arc_light_radius), arc_flash(tick + 1));
     try std.testing.expect(arc_flash(tick + arc_flash_ticks).? < arc_light_radius / 2);
@@ -365,14 +365,14 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 
 test "lights: Glowy's lamp glows from the player at night, every shot in flight" {
     var game = Game.init();
-    game.day_tick = 21 * world_lighting.ticks_per_hour;
-    var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
+    game.day_tick = 21 * lighting.ticks_per_hour;
+    var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const without = lights(&buf, &game, .{}, cam, view).len;
     game.player.weapon = .glowy;
-    const at = engine_fixed.from_px(.{ 100, 100 });
-    game.shots.spawn(.fire_ball, .player, at, .{ engine_fixed.one, 0 }, 10);
+    const at = fixed.from_px(.{ 100, 100 });
+    game.shots.spawn(.fire_ball, .player, at, .{ fixed.one, 0 }, 10);
     const lit = lights(&buf, &game, .{}, cam, view);
     try std.testing.expectEqual(without + 2, lit.len);
     var lamp = false;

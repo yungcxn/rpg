@@ -2,7 +2,7 @@
 const std = @import("std");
 
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 const palette = @import("palette");
 
@@ -376,7 +376,7 @@ fn expect_rows(want: []const u8, grid: art.Grid) !void {
     try std.testing.expectEqualStrings(want, out.written());
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "flora",
         .args = "patch <w> <h> <seed> <meadow|poppy|buttercup|lavender> | spikes <w> <h> <seed> " ++

@@ -1,19 +1,19 @@
 //! the controls menu: every action with its keys or pad glyphs, the footer
-const View = @import("../../View.zig");
+const GameView = @import("../../View.zig");
 const ui_text = @import("../../ui/text.zig");
-const ui_controls_menu = @import("../../ui/controls_menu.zig");
+const controls_menu = @import("../../ui/controls_menu.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const keycap = @import("keycap.zig");
-const input_pad = @import("../../input/pad.zig");
+const pad = @import("../../input/pad.zig");
 const window = @import("window.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const ui_motion = @import("../../ui/motion.zig");
+const layout = @import("engine:shader/layout.zig");
+const motion = @import("../../ui/motion.zig");
 
-pub fn controls_menu(
-    out: []engine_shader_layout.Sprite,
-    box: *const ui_motion.Window,
-    look: View,
+pub fn menu(
+    out: []layout.Sprite,
+    box: *const motion.Window,
+    look: GameView,
     view: [2]f32,
 ) usize {
     const at = plate.window(out, box.*, window.menu_size, view, @floor(view[1] / 2));
@@ -21,7 +21,7 @@ pub fn controls_menu(
     if (!box.ready()) return n;
     n += plate.tab(out[n..], at.x, at.y, ui_text.lang.controls.tab, false);
     var col_x = at.x + plate.inset;
-    for (ui_controls_menu.menu_groups, window.menu_col_w) |group, column_w| {
+    for (controls_menu.menu_groups, window.menu_col_w) |group, column_w| {
         n += lettering.text_at(
             out[n..],
             group.title,
@@ -49,7 +49,7 @@ pub fn controls_menu(
     const y = at.y + window.menu_footer_dy;
     n += footer(
         out[n..],
-        &ui_controls_menu.menu_footer,
+        &controls_menu.menu_footer,
         .menu,
         look.pad_glyphs,
         at.x + plate.inset,
@@ -59,9 +59,9 @@ pub fn controls_menu(
 }
 
 fn footer(
-    out: []engine_shader_layout.Sprite,
-    entries: []const ui_controls_menu.Entry,
-    ctx: input_pad.Context,
+    out: []layout.Sprite,
+    entries: []const controls_menu.Entry,
+    ctx: pad.Context,
     glyphs: bool,
     start_x: f32,
     y: f32,

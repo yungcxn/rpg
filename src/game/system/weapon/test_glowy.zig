@@ -1,17 +1,17 @@
 //! tests: Glowy: the throw, the recall, the way home, the catch
 
-const EntityShots = @import("../../entity/Shots.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const EntityStatus = @import("../../entity/Status.zig");
+const Shots = @import("../../entity/Shots.zig");
+const fixed = @import("engine:fixed.zig");
+const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
 const Glowy = @import("Glowy.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
+const layout = @import("engine:shader/layout.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
 const recipe = @import("recipe");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -21,22 +21,22 @@ fn field() Game {
     game.solid = @splat(false);
     game.progress.gone = .full;
     game.mobs.n = 0;
-    const below_dummy = @Vector(2, i32){ 0, 4 * engine_shader_layout.tile_px };
-    test_util.feet_at(&game, @floatFromInt(overworld.baked.dummy + below_dummy));
+    const below_dummy = @Vector(2, i32){ 0, 4 * layout.tile_px };
+    test_util.feet_at(&game, @floatFromInt(game_overworld.built.dummy + below_dummy));
     game.player.weapon = .glowy;
     game.player.dir = .right;
     return game;
 }
 
 fn throw(game: *Game) !void {
-    for (0..fight_combat.charge_full + 2) |_| game.step(test_util.press(.heavy));
+    for (0..combat.charge_full + 2) |_| game.step(test_util.press(.heavy));
     game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) != null);
 }
 
 fn out_px(game: *const Game) f32 {
     const at = game.shots.pos[Glowy.thrown(&game.shots).?];
-    return engine_fixed.float_of(at[0] - Glowy.hand(&game.player)[0]);
+    return fixed.float_of(at[0] - Glowy.hand(&game.player)[0]);
 }
 
 test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests and comes home" {
@@ -50,14 +50,14 @@ test "glowy: the full charge throws it 3.5 tiles, fast then slowing, it rests an
         far = @max(far, out_px(&game));
     }
     try t.expect(far > 56 and far < 56 + Glowy.throw_lead + 4);
-    const spec = EntityShots.specs.get(.glowy);
+    const spec = Shots.specs.get(.glowy);
     try t.expect(spec.speeds[1] > 4 * spec.speeds[spec.speeds.len - 1]);
     try t.expectEqual(spec.speeds.len - 1 + spec.hang, ticks);
 
     var home: usize = 0;
     while (Glowy.thrown(&game.shots) != null and home < 60) : (home += 1) game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null and home < 20);
-    try t.expectEqual(fight_combat.Move.caught, game.player.move);
+    try t.expectEqual(combat.Move.caught, game.player.move);
 }
 
 fn listen(game: *const Game, heard: *std.EnumSet(recipe.Id)) void {
@@ -108,7 +108,7 @@ test "glowy: the swing sheds light glints at level 1, fire from 2, more fire at 
         flames[level - 1] = parts.count(.flame);
         try t.expectEqual(level == 1, parts.count(.glint) > parts.count(.flame));
         for (parts.kind[0..parts.n], 0..) |kind, i| {
-            const feet_x = engine_fixed.float_of(game.player.feet_middle()[0]);
+            const feet_x = fixed.float_of(game.player.feet_middle()[0]);
             if (kind == .flame) try t.expect(parts.ground(i)[0] > feet_x);
         }
     }
@@ -126,7 +126,7 @@ test "glowy: the swing sheds light glints at level 1, fire from 2, more fire at 
 test "glowy: while it flies the hands are bare, a light calls it home at once" {
     var game = field();
     try throw(&game);
-    const throw_spec = fight_class.spec(.glowy, .charged);
+    const throw_spec = class.spec(.glowy, .charged);
     const throw_ticks = throw_spec.total() - throw_spec.windup;
     for (0..throw_ticks) |_| game.step(.empty);
     try t.expect(game.player.mode != .attack);
@@ -140,7 +140,7 @@ test "glowy: while it flies the hands are bare, a light calls it home at once" {
 test "glowy: switched away while it flies, a light still calls it home, the catch only lands" {
     var game = field();
     try throw(&game);
-    const throw_spec = fight_class.spec(.glowy, .charged);
+    const throw_spec = class.spec(.glowy, .charged);
     for (0..throw_spec.total() - throw_spec.windup) |_| game.step(.empty);
     game.player.weapon = .hedgecutter;
     game.step(test_util.press(.attack));
@@ -159,7 +159,7 @@ test "glowy: switched away while it flies, a light still calls it home, the catc
 
 // caught after a light `before` ticks ahead of the catch (null: none): the move it lands in, the
 // stamina it gains on the catch and whether the catch rang the cut's chime
-fn caught_after(before: ?usize) !struct { fight_combat.Move, f32, bool } {
+fn caught_after(before: ?usize) !struct { combat.Move, f32, bool } {
     var game = field();
     try throw(&game);
     var probe = game;
@@ -179,28 +179,28 @@ fn caught_after(before: ?usize) !struct { fight_combat.Move, f32, bool } {
 
 test "glowy: a light just before the catch cuts at once and gives the stamina back, early misses" {
     const cut, const gained, const chimed = try caught_after(Glowy.cut_window / 2);
-    try t.expectEqual(fight_combat.Move.catch_cut, cut);
-    try t.expect(gained >= fight_class.spec(.glowy, .charged).stamina - 1 and chimed);
+    try t.expectEqual(combat.Move.catch_cut, cut);
+    try t.expect(gained >= class.spec(.glowy, .charged).stamina - 1 and chimed);
     const early, _, const early_chimed = try caught_after(Glowy.cut_window + 6);
-    try t.expectEqual(fight_combat.Move.caught, early);
+    try t.expectEqual(combat.Move.caught, early);
     const plain, _, const plain_chimed = try caught_after(null);
-    try t.expectEqual(fight_combat.Move.caught, plain);
+    try t.expectEqual(combat.Move.caught, plain);
     try t.expect(!early_chimed and !plain_chimed);
 }
 
 test "glowy: each half turn at speed whooshes past, often while fast, never at rest" {
     var game = field();
     try throw(&game);
-    const spec = EntityShots.specs.getPtrConst(.glowy);
+    const spec = Shots.specs.getPtrConst(.glowy);
     var early: usize = 0;
     var at_rest: usize = 0;
     var ticks: usize = 0;
     while (Glowy.thrown(&game.shots)) |i| : (ticks += 1) {
-        const before = EntityShots.speed_at(spec, game.shots.age[i]);
+        const before = Shots.speed_at(spec, game.shots.age[i]);
         game.step(.empty);
         const heard = @intFromBool(game.sounds.contains(.glowy_spin));
         if (ticks < 8) early += heard;
-        const after = if (Glowy.thrown(&game.shots)) |j| EntityShots.speed_at(
+        const after = if (Glowy.thrown(&game.shots)) |j| Shots.speed_at(
             spec,
             game.shots.age[j],
         ) else before;
@@ -218,38 +218,38 @@ test "glowy: it stops at the first mob, a heavy blow, and home strikes each it p
     game.mobs.kind[1] = game.mobs.kind[0];
     game.mobs.hp[1] = game.mobs.hp[0];
     test_util.still(&game, 1);
-    game.mobs.pos[1] = game.mobs.pos[0] + engine_fixed.from_px(.{ 20, 0 });
+    game.mobs.pos[1] = game.mobs.pos[0] + fixed.from_px(.{ 20, 0 });
     const hp = game.mobs.hp[0];
     try throw(&game);
     for (0..10) |_| game.step(.empty);
     const blow = game.shots.damage[Glowy.thrown(&game.shots).?];
     try t.expectEqual(hp - blow, game.mobs.hp[0]);
     try t.expectEqual(hp, game.mobs.hp[1]);
-    try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < mob_x + 8 * engine_fixed.one);
+    try t.expect(game.shots.pos[Glowy.thrown(&game.shots).?][0] < mob_x + 8 * fixed.one);
 
-    game.mobs.pos[1] = game.mobs.pos[0] - engine_fixed.from_px(.{ 16, 0 });
+    game.mobs.pos[1] = game.mobs.pos[0] - fixed.from_px(.{ 16, 0 });
     for (0..40) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
     try t.expectEqual(hp - blow, game.mobs.hp[0]);
-    try t.expectEqual(hp - blow / EntityShots.home_share, game.mobs.hp[1]);
+    try t.expectEqual(hp - blow / Shots.home_share, game.mobs.hp[1]);
 }
 
 test "glowy: a wall stops it going out, home it passes walls" {
     var game = field();
-    const tile = engine_shader_layout.tile_px;
+    const tile = layout.tile_px;
     try throw(&game);
-    const at = engine_fixed.px(game.shots.ground(Glowy.thrown(&game.shots).?));
-    game.solid[overworld.tile_index(at + @Vector(2, i32){ 2 * tile, 0 })] = true;
-    const spec = EntityShots.specs.get(.glowy);
+    const at = fixed.px(game.shots.ground(Glowy.thrown(&game.shots).?));
+    game.solid[game_overworld.tile_index(at + @Vector(2, i32){ 2 * tile, 0 })] = true;
+    const spec = Shots.specs.get(.glowy);
     var clang = false;
     while (game.shots.age[Glowy.thrown(&game.shots).?] < spec.speeds.len) {
         game.step(.empty);
         clang = clang or game.sounds.contains(.glowy_wall);
     }
-    const stopped = engine_fixed.px(game.shots.pos[Glowy.thrown(&game.shots).?]);
+    const stopped = fixed.px(game.shots.pos[Glowy.thrown(&game.shots).?]);
     try t.expect(stopped[0] < at[0] + 2 * tile and clang);
-    const ahead = engine_fixed.px(Glowy.hand(&game.player)) + @Vector(2, i32){ tile, 0 };
-    game.solid[overworld.tile_index(ahead)] = true;
+    const ahead = fixed.px(Glowy.hand(&game.player)) + @Vector(2, i32){ tile, 0 };
+    game.solid[game_overworld.tile_index(ahead)] = true;
     for (0..60) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
 }
@@ -261,7 +261,7 @@ fn steered_y(level: u2) !f32 {
     try throw(&game);
     const from_y = game.shots.pos[Glowy.thrown(&game.shots).?][1];
     for (0..10) |_| game.step(test_util.press(.down));
-    return engine_fixed.float_of(game.shots.pos[Glowy.thrown(&game.shots).?][1] - from_y);
+    return fixed.float_of(game.shots.pos[Glowy.thrown(&game.shots).?][1] - from_y);
 }
 
 test "glowy: from level 2 the stick steers the thrown blade, below it flies straight" {
@@ -277,7 +277,7 @@ fn burn_after_throw(level: u2) !u3 {
     game.skilltree.set_blade_level(.glowy, level);
     try throw(&game);
     for (0..10) |_| game.step(.empty);
-    return game.statuses.stacks(EntityStatus.Carrier.mob(0), .burn);
+    return game.statuses.stacks(Status.Carrier.mob(0), .burn);
 }
 
 test "glowy: at level 3 what the thrown blade strikes burns" {

@@ -1,18 +1,18 @@
 //! sheet cells of the world: weather, items and objects
 
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const base_stamp = @import("base/stamp.zig");
+const cell = @import("engine:sheet/cell.zig");
+const Stamp = @import("base/Stamp.zig");
 
 pub const weather = struct {
-    pub const drop = engine_sheet_cell.at(3, 43);
+    pub const drop = cell.at(3, 43);
     pub const splash = [3]u32{
-        engine_sheet_cell.at(4, 43),
-        engine_sheet_cell.at(5, 43),
-        engine_sheet_cell.at(6, 43),
+        cell.at(4, 43),
+        cell.at(5, 43),
+        cell.at(6, 43),
     };
     pub const puddle = [2]u32{
-        engine_sheet_cell.shimmering(engine_sheet_cell.at(7, 43)),
-        engine_sheet_cell.shimmering(engine_sheet_cell.at(8, 43)),
+        cell.shimmering(cell.at(7, 43)),
+        cell.shimmering(cell.at(8, 43)),
     };
     pub const leaf_frames = 4;
     pub const leaf = [2]u8{ 9, 13 };
@@ -20,56 +20,56 @@ pub const weather = struct {
 };
 
 pub const items = struct {
-    pub const lantern = engine_sheet_cell.glowing(engine_sheet_cell.at(0, 47));
-    pub const apple = engine_sheet_cell.at(1, 47);
-    pub const lantern_held = engine_sheet_cell.glowing(engine_sheet_cell.at(2, 47));
-    pub const slot = engine_sheet_cell.at(3, 47);
-    pub const soda = engine_sheet_cell.at(4, 47);
-    pub const moon_ring = engine_sheet_cell.at(5, 47);
-    pub const plated_ring = engine_sheet_cell.at(6, 47);
-    pub const blood_ring = engine_sheet_cell.at(7, 47);
-    pub const animal_ring = engine_sheet_cell.at(8, 47);
-    pub const thunder_scroll = engine_sheet_cell.at(9, 47);
-    pub const fire_scroll = engine_sheet_cell.at(10, 47);
-    pub const hands_scroll = engine_sheet_cell.at(11, 47);
-    pub const scare_em = engine_sheet_cell.at(7, 48);
-    pub const slowheal = engine_sheet_cell.at(8, 48);
-    pub const ragebait = engine_sheet_cell.at(9, 48);
+    pub const lantern = cell.glowing(cell.at(0, 47));
+    pub const apple = cell.at(1, 47);
+    pub const lantern_held = cell.glowing(cell.at(2, 47));
+    pub const slot = cell.at(3, 47);
+    pub const soda = cell.at(4, 47);
+    pub const moon_ring = cell.at(5, 47);
+    pub const plated_ring = cell.at(6, 47);
+    pub const blood_ring = cell.at(7, 47);
+    pub const animal_ring = cell.at(8, 47);
+    pub const thunder_scroll = cell.at(9, 47);
+    pub const fire_scroll = cell.at(10, 47);
+    pub const hands_scroll = cell.at(11, 47);
+    pub const scare_em = cell.at(7, 48);
+    pub const slowheal = cell.at(8, 48);
+    pub const ragebait = cell.at(9, 48);
     // the left hand's quickslot marks under its icon: empty, filled, the active one
     pub const pips = [3]u32{
-        engine_sheet_cell.at(4, 48),
-        engine_sheet_cell.at(5, 48),
-        engine_sheet_cell.at(6, 48),
+        cell.at(4, 48),
+        cell.at(5, 48),
+        cell.at(6, 48),
     };
 };
 
 pub const objects = struct {
-    pub const pot = engine_sheet_cell.at(0, 55);
-    pub const rock = engine_sheet_cell.at(1, 55);
-    pub const bush = engine_sheet_cell.swaying(engine_sheet_cell.at(2, 55));
-    pub const leaf = engine_sheet_cell.at(3, 55);
-    pub const shard = engine_sheet_cell.at(4, 55);
-    pub const ripple = engine_sheet_cell.anim(5, 55, 2, 10, false);
+    pub const pot = cell.at(0, 55);
+    pub const rock = cell.at(1, 55);
+    pub const bush = cell.swaying(cell.at(2, 55));
+    pub const leaf = cell.at(3, 55);
+    pub const shard = cell.at(4, 55);
+    pub const ripple = cell.anim(5, 55, 2, 10, false);
     pub const fence = [3]u32{
-        engine_sheet_cell.at(7, 55),
-        engine_sheet_cell.at(8, 55),
-        engine_sheet_cell.at(9, 55),
+        cell.at(7, 55),
+        cell.at(8, 55),
+        cell.at(9, 55),
     };
     pub const ledge = [3]u32{
-        engine_sheet_cell.at(0, 56),
-        engine_sheet_cell.at(1, 56),
-        engine_sheet_cell.at(2, 56),
+        cell.at(0, 56),
+        cell.at(1, 56),
+        cell.at(2, 56),
     };
     pub const bridge = [3]u32{
-        engine_sheet_cell.at(3, 56),
-        engine_sheet_cell.at(4, 56),
-        engine_sheet_cell.at(5, 56),
+        cell.at(3, 56),
+        cell.at(4, 56),
+        cell.at(5, 56),
     };
-    pub const well = engine_sheet_cell.at(4, 57);
-    pub const dish = engine_sheet_cell.glowing(engine_sheet_cell.at(6, 57));
+    pub const well = cell.at(4, 57);
+    pub const dish = cell.glowing(cell.at(6, 57));
 };
 
-pub const House = struct { stamp: base_stamp.Stamp, door: u8, windows: []const Window };
+pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
 pub const Window = struct {
     tx: u8 = 0,
     ty: u8 = 0,
@@ -117,26 +117,26 @@ pub const houses = struct {
 };
 
 pub const things = struct {
-    pub const sign = engine_sheet_cell.at(0, 50);
-    pub const chest = engine_sheet_cell.at(1, 50);
-    pub const chest_open = engine_sheet_cell.at(2, 50);
-    pub const thorns = engine_sheet_cell.at(3, 50);
-    pub const mushrooms = engine_sheet_cell.glowing(engine_sheet_cell.at(4, 50));
-    pub const firefly = engine_sheet_cell.glowing(engine_sheet_cell.at(5, 50));
-    pub const cable = engine_sheet_cell.glowing(engine_sheet_cell.anim(6, 50, 2, 6, false));
+    pub const sign = cell.at(0, 50);
+    pub const chest = cell.at(1, 50);
+    pub const chest_open = cell.at(2, 50);
+    pub const thorns = cell.at(3, 50);
+    pub const mushrooms = cell.glowing(cell.at(4, 50));
+    pub const firefly = cell.glowing(cell.at(5, 50));
+    pub const cable = cell.glowing(cell.anim(6, 50, 2, 6, false));
     // the Hedgecutter's hedge wall around the bramble (flora.brambles[0]): it rises, then dries
-    pub const hedge_rise = [2]u32{ engine_sheet_cell.at(8, 50), engine_sheet_cell.at(9, 50) };
-    pub const hedge_dry = engine_sheet_cell.at(10, 50);
-    pub const hedge_sag = engine_sheet_cell.at(11, 50);
-    pub const hedge_stubs = engine_sheet_cell.at(12, 50);
-    pub const lamp = engine_sheet_cell.glowing(engine_sheet_cell.at(0, 51));
-    pub const vending = engine_sheet_cell.glowing(engine_sheet_cell.at(1, 51));
-    pub const pole = engine_sheet_cell.at(2, 51);
-    pub const car = engine_sheet_cell.at(3, 51);
+    pub const hedge_rise = [2]u32{ cell.at(8, 50), cell.at(9, 50) };
+    pub const hedge_dry = cell.at(10, 50);
+    pub const hedge_sag = cell.at(11, 50);
+    pub const hedge_stubs = cell.at(12, 50);
+    pub const lamp = cell.glowing(cell.at(0, 51));
+    pub const vending = cell.glowing(cell.at(1, 51));
+    pub const pole = cell.at(2, 51);
+    pub const car = cell.at(3, 51);
     // Boulderhead's drop: the rock spikes it raises (system/weapon/Boulderhead.zig), 1x2 tiles
     // each, per level (field stone earth, hooped stone rock, millstone pale), size and rise frame
     pub fn spike(level: u2, size: u2, frame: u2) u32 {
-        return engine_sheet_cell.at(
+        return cell.at(
             spike_tx + @as(u8, size) * spike_frames + frame,
             spike_ty + @as(u8, level) * 2,
         );
@@ -145,12 +145,12 @@ pub const things = struct {
     // Millstone roll: the stone rolling across the screen (its furrows turning) or up and down
     // it (the rivets on its rim running)
     pub const rolling = [4]u32{
-        engine_sheet_cell.at(199, 6),
-        engine_sheet_cell.at(200, 6),
-        engine_sheet_cell.at(201, 6),
-        engine_sheet_cell.at(202, 6),
+        cell.at(199, 6),
+        cell.at(200, 6),
+        cell.at(201, 6),
+        cell.at(202, 6),
     };
-    pub const rolling_edge = [2]u32{ engine_sheet_cell.at(203, 6), engine_sheet_cell.at(204, 6) };
+    pub const rolling_edge = [2]u32{ cell.at(203, 6), cell.at(204, 6) };
     const spike_tx = 199;
     const spike_ty = 0;
 };

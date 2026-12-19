@@ -2,15 +2,15 @@
 
 // health 0 is the death, Game.zig respawns at the tick's end
 
-const player_health = @import("../../player/health.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_hp = @import("../../fight/hp.zig");
-const overworld = @import("../../overworld.zig");
+const health = @import("../../player/health.zig");
+const fixed = @import("engine:fixed.zig");
+const hp = @import("../../fight/hp.zig");
+const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const card_worn = @import("../card/worn.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 
-const knock_speed = engine_fixed.sub(3);
+const knock_speed = fixed.sub(3);
 
 /// no hurt cool down running and no move that cannot be hit
 pub fn allowed(scene: Scene) bool {
@@ -18,24 +18,24 @@ pub fn allowed(scene: Scene) bool {
 }
 
 /// a mob's hit aimed at the player: a worn perk may take it instead
-pub fn by_mob(scene: Scene, hp: u16, from: @Vector(2, i32)) void {
+pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     if (card_worn.soaks(scene, from)) return;
-    take(scene, hp, from);
+    take(scene, harm, from);
 }
 
-pub fn take(scene: Scene, hp: u16, from: @Vector(2, i32)) void {
+pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const vitals = scene.vitals;
     const player = scene.player;
     const middle = player.feet_middle();
-    vitals.health = player_health.hit(vitals.health, hp).left;
-    vitals.hurt_cool = player_health.hurt_ticks;
+    vitals.health = health.hit(vitals.health, harm).left;
+    vitals.hurt_cool = health.hurt_ticks;
     scene.edge.hurt();
     const kit = scene.kit();
     scene.cue(.hurt, kit.hurt, 0);
-    const last = vitals.health > 0 and vitals.health <= fight_hp.heart;
-    if (last) if (kit.hurt_last) |last_sound| scene.put(last_sound, EngineAudioMixer.full, 0, 0);
+    const last = vitals.health > 0 and vitals.health <= hp.heart;
+    if (last) if (kit.hurt_last) |last_sound| scene.put(last_sound, Mixer.full, 0, 0);
 
-    player.knock = engine_fixed.scale(engine_fixed.unit_or(middle - from, .{ 0, 0 }), knock_speed);
+    player.knock = fixed.scale(fixed.unit_or(middle - from, .{ 0, 0 }), knock_speed);
     card_worn.knocked(scene);
     if (player.armored()) {
         player.knock = .{ 0, 0 };
@@ -50,9 +50,9 @@ pub fn hazards(scene: Scene) void {
     }
     if (scene.player.invulnerable()) return;
     const feet = scene.player.feet();
-    for (overworld.baked.hazards) |box| {
-        if (!engine_fixed.overlaps(feet, box)) continue;
-        take(scene, fight_hp.half_heart, engine_fixed.middle(box));
+    for (game_overworld.built.hazards) |box| {
+        if (!fixed.overlaps(feet, box)) continue;
+        take(scene, hp.half_heart, fixed.middle(box));
         return;
     }
 }

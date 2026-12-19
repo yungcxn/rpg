@@ -1,15 +1,15 @@
 //! Fallow, the scythe: low wide reaps, the hook and the reaping dash
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-pub const sounds: Sounds = .{
+pub const sounds: FightSounds = .{
     .swing = .fallow_reap,
     .hit = .fallow_hit,
     .clink = .fallow_clink,
@@ -25,7 +25,7 @@ pub const sounds: Sounds = .{
     },
 };
 // its poison spurts out of the body instead (system/fx/particle.zig poison_spurts)
-pub const hit_sprays = FxSpray.none;
+pub const hit_sprays = Spray.none;
 
 // kb/design/weapons.txt Fallow; the hook's drag: system/weapon/fallow.zig; the heavy carries
 // the player along the facing, the second dashes back; the charged whirls a turn more a level
@@ -37,7 +37,7 @@ pub const moves = .{
         .motion = .reap,
         .reach = 16,
         .sweep = 46,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 6,
         .chain_from = 14,
         .cancel_from = 18,
@@ -49,7 +49,7 @@ pub const moves = .{
         .motion = .back_reap,
         .reach = 16,
         .sweep = 44,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 6,
         .chain_from = 13,
         .cancel_from = 17,
@@ -75,7 +75,7 @@ pub const moves = .{
         .motion = .dash,
         .reach = 14,
         .sweep = 30,
-        .step = engine_fixed.sub(dash_px / 12),
+        .step = fixed.sub(dash_px / 12),
         .stamina = 9,
         .chain_from = 24,
         .cancel_from = 28,
@@ -88,7 +88,7 @@ pub const moves = .{
         .poise = 4,
         .reach = 14,
         .sweep = 30,
-        .step = -engine_fixed.sub(dash_px / 12),
+        .step = -fixed.sub(dash_px / 12),
         .stamina = 9,
         .chain_from = 20,
         .cancel_from = 26,
@@ -100,8 +100,8 @@ pub const moves = .{
         .motion = .spin,
         .reach = 16,
         .sweep = 32,
-        .step = engine_fixed.sub(80.0 / 18.0),
-        .niche = .{ .whirls = 2, .turn_carry = engine_fixed.sub(20) },
+        .step = fixed.sub(80.0 / 18.0),
+        .niche = .{ .whirls = 2, .turn_carry = fixed.sub(20) },
         .stamina = 11,
         .cancel_from = 36,
     },
@@ -112,7 +112,7 @@ pub const moves = .{
         .motion = .reap,
         .reach = 16,
         .sweep = 40,
-        .step = engine_fixed.sub(1.2),
+        .step = fixed.sub(1.2),
         .stamina = 6,
     },
     .sprint_attack = .{
@@ -122,7 +122,7 @@ pub const moves = .{
         .motion = .reap,
         .reach = 16,
         .sweep = 44,
-        .step = engine_fixed.sub(2.2),
+        .step = fixed.sub(2.2),
         .stamina = 8,
     },
 };

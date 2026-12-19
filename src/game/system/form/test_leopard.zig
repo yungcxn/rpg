@@ -1,11 +1,11 @@
 //! tests: the animal-ring changes into the leopard; its bounds, strikes and night eyes on the world
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_hp = @import("../../fight/hp.zig");
+const fixed = @import("engine:fixed.zig");
+const hp = @import("../../fight/hp.zig");
 const t = std.testing;
 const Game = @import("../../Game.zig");
-const player_bound = @import("../../player/bound.zig");
+const bound = @import("../../player/bound.zig");
 const view_form_leopard = @import("../../view/form/leopard.zig");
 const test_util = @import("../test_util.zig");
 const fight_form = @import("../../fight/form.zig");
@@ -38,8 +38,8 @@ test "the roll on the world: the push, a thump on the first landing, the second 
     while (game.player.mode == .roll) {
         game.step(.empty);
         const ticks = game.player.mode_ticks;
-        if (ticks == player_bound.first_landing) thumped = game.sounds.contains(.leo_thump);
-        if (ticks == player_bound.turn_tick) pushed = game.sounds.contains(.leo_bound);
+        if (ticks == bound.first_landing) thumped = game.sounds.contains(.leo_thump);
+        if (ticks == bound.turn_tick) pushed = game.sounds.contains(.leo_bound);
     }
     try t.expect(thumped and pushed);
 }
@@ -48,8 +48,8 @@ test "a jab plays the punch and draws no sword; a hit taken hisses" {
     var game = ring_worn();
     game.step(test_util.press(.attack));
     try t.expect(game.player.mode == .attack and game.sounds.contains(.leo_jab));
-    const behind = engine_fixed.to_float(game.player.pos) - @Vector(2, f32){ 8, 0 };
-    game.hurt(fight_hp.half_heart, engine_fixed.from_floats(behind));
+    const behind = fixed.to_float(game.player.pos) - @Vector(2, f32){ 8, 0 };
+    game.hurt_player(hp.half_heart, fixed.from_floats(behind));
     try t.expect(game.sounds.contains(.leo_hiss));
 }
 

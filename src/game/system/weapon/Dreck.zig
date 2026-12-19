@@ -1,11 +1,11 @@
 //! Dreck in play (kb/design/weapons.txt Dreck): gunk, the stuck twist, plunge, clinch, hamstring
 
-const EntityStatus = @import("../../entity/Status.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_combat = @import("../../fight/combat.zig");
+const Status = @import("../../entity/Status.zig");
+const fixed = @import("engine:fixed.zig");
+const combat = @import("../../fight/combat.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
-const EngineRng = @import("engine:Rng.zig");
+const Rng = @import("engine:Rng.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
 
@@ -30,7 +30,7 @@ const stab_percent = 20;
 const rip_back_percent = 35;
 const smear_percent = 50;
 
-fn percent_of(move: fight_combat.Move) u32 {
+fn percent_of(move: combat.Move) u32 {
     return switch (move) {
         .light4 => rip_back_percent,
         .heavy2 => smear_percent,
@@ -38,7 +38,7 @@ fn percent_of(move: fight_combat.Move) u32 {
     };
 }
 
-fn fills(move: fight_combat.Move) bool {
+fn fills(move: combat.Move) bool {
     return move == .rip;
 }
 
@@ -59,36 +59,36 @@ pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
     if (!scene.mobs.alive(i)) return;
     const level = 1 + @as(u3, scene.skilltree.blade_gain(.dreck));
     if (move == .charged) {
-        const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
+        const max = Status.max_for(scene.mobs.kind[i], .stun);
         _ = scene.statuses.stun(.mob(i), max, plunge_stun);
-        fight_hit.deepen(scene, fight_combat.weight(move), level - 1);
+        fight_hit.deepen(scene, combat.weight(move), level - 1);
     }
     if (move == .lunge) {
         scene.mobs.grab(i, blow.from, fight_weapon_dreck.clinch_ticks);
         scene.play_at(.dreck_grab, at[0]);
     }
     if (move == .back_cut) {
-        const limp = EntityStatus.max_for(scene.mobs.kind[i], .hamstrung);
+        const limp = Status.max_for(scene.mobs.kind[i], .hamstrung);
         if (scene.statuses.inflict(i, .hamstrung, limp, 1)) scene.play_at(.dreck_snap, at[0]);
     }
-    const most = EntityStatus.max_of(scene.mobs.kind[i], .gunk, level);
+    const most = Status.max_of(scene.mobs.kind[i], .gunk, level);
     if (most == 0) return;
     const smears = move == .heavy2;
     const rolls: u32 = if (fills(move)) most else @as(u32, 1) + @intFromBool(smears);
     var took = false;
     for (0..rolls) |k| {
-        const roll = EngineRng.hash(scene.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
+        const roll = Rng.hash(scene.tick, gunk_salt +% @as(u32, @intCast(i * 7 + k)));
         if (!fills(move) and roll % 100 >= percent_of(move)) continue;
         took = scene.statuses.inflict(i, .gunk, most, 1);
     }
     if (!took) return;
-    const full = scene.statuses.stacks(EntityStatus.Carrier.mob(i), .gunk) == most;
+    const full = scene.statuses.stacks(Status.Carrier.mob(i), .gunk) == most;
     if (!fills(move) or !full) return scene.play_at(.gunk_take, at[0]);
     scene.play_at(.gunk_full, at[0]);
     self.full_mob = @intCast(i);
     self.full_left = full_flash_ticks;
     const dy: f32 = @floatFromInt(scene.mobs.row(i).feet_dy);
-    const shown = engine_fixed.to_float(at);
+    const shown = fixed.to_float(at);
     const feet = .{ shown[0], shown[1] + dy };
     scene.parts.burst(.grime, feet, dy, full_clots, full_clot_speed, full_clot_lift);
 }

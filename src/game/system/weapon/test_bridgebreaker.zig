@@ -1,20 +1,20 @@
 //! tests: the plain blades' level 3 perks
 
 const Game = @import("../../Game.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const bridgebreaker = @import("bridgebreaker.zig");
+const fixed = @import("engine:fixed.zig");
+const system_weapon_bridgebreaker = @import("bridgebreaker.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 // a tucked crab facing the player takes Bridgebreaker's heavy: the open ticks as it breaks
 fn broken_open_ticks(blade: u2) !struct { u16, bool } {
     var game = Game.init_plain();
-    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.crab});
+    test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&game, 22);
     game.mobs.hp[0] = 1000;
     game.mobs.state[0] = .guard;
-    game.mobs.face[0] = .{ -engine_fixed.one, 0 };
+    game.mobs.face[0] = .{ -fixed.one, 0 };
     game.player.weapon = .bridgebreaker;
     game.skilltree.set_blade_level(.bridgebreaker, blade);
     game.step(test_util.press(.heavy));
@@ -31,5 +31,5 @@ test "Long collapse: a guard the Bridgebreaker's heavy breaks stays open twice a
     const long, const long_heard = try broken_open_ticks(3);
     try t.expect(!plain_heard and long_heard);
     // the mob's own tick runs one off after the hit set it
-    try t.expectEqual((plain + 1) * bridgebreaker.collapse_hold, long + 1);
+    try t.expectEqual((plain + 1) * system_weapon_bridgebreaker.collapse_hold, long + 1);
 }

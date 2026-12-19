@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
-const bridgebreaker = @import("bridgebreaker.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
+const fight_weapon_bridgebreaker = @import("bridgebreaker.zig");
 
 // Bridgebreaker's chain a quarter slower and 2 px shorter (broad, not long), no armor and no
 // guard break: its mist slows, not its hits (kb/design/weapons.txt moon sword)
@@ -13,9 +13,9 @@ const shorter = 2;
 const carry_halves = 3;
 
 pub const class: combat.Class = .{ .lights = 2, .bag = true, .roll = combat.heavy_roll };
-pub const moves = bridgebreaker.moves;
-pub const branches = bridgebreaker.branches;
-pub const sounds: Sounds = .{
+pub const moves = fight_weapon_bridgebreaker.moves;
+pub const branches = fight_weapon_bridgebreaker.branches;
+pub const sounds: FightSounds = .{
     .swing = .moon_swing,
     .hit = .moon_hit,
     .clink = .moon_clink,
@@ -28,7 +28,7 @@ pub const sounds: Sounds = .{
         .{ .swing = .moon_shimmer, .hit = .moon_chime_3 },
     },
 };
-pub const hit_sprays = FxSpray.none;
+pub const hit_sprays = Spray.none;
 
 pub fn finish(comptime built: combat.Class) combat.Class {
     return combat.Class.heavy_charges(heavies(slower(built)));

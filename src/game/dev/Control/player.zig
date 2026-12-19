@@ -1,22 +1,22 @@
 //! ctl commands that set the player: items, upgrades, cards, hits, statuses, class and form
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const skilltree_node = @import("../../skilltree/node.zig");
+const fixed = @import("engine:fixed.zig");
+const node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
 const Skilltree = @import("../../Skilltree.zig");
 
 const Control = @import("../Control.zig");
-const item = @import("../../item.zig");
-const EntityStatus = @import("../../entity/Status.zig");
+const game_item = @import("../../item.zig");
+const Status = @import("../../entity/Status.zig");
 const fight_form = @import("../../fight/form.zig");
-const fight_status = @import("../../fight/status.zig");
+const game_fight_status = @import("../../fight/status.zig");
 
 pub fn cmd_give(call: Control.Call) ?[]const u8 {
     const name = call.args.next() orelse "";
-    const id = std.meta.stringToEnum(item.Id, name) orelse return "err no such item";
+    const id = std.meta.stringToEnum(game_item.Id, name) orelse return "err no such item";
     const count = std.fmt.parseInt(u8, call.args.next() orelse "1", 10) catch
         return "err bad count";
     if (!call.game.inventory.add(id, count)) return "err the bag is full";
@@ -33,10 +33,10 @@ pub fn cmd_scariness(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_node(call: Control.Call) ?[]const u8 {
-    const node = std.meta.stringToEnum(skilltree_node.Id, call.args.next() orelse "") orelse
+    const node_id = std.meta.stringToEnum(node.Id, call.args.next() orelse "") orelse
         return "err no such node";
     const off = std.mem.eql(u8, call.args.next() orelse "", "off");
-    call.game.skilltree.owned.setPresent(node, !off);
+    call.game.skilltree.owned.setPresent(node_id, !off);
     return "ok";
 }
 
@@ -52,7 +52,7 @@ pub fn cmd_hit(call: Control.Call) ?[]const u8 {
     const damage = std.fmt.parseInt(u16, call.args.next() orelse "", 10) catch return "err bad hit";
     const dx = std.fmt.parseFloat(f32, call.args.next() orelse "8") catch return "err bad dx";
     const dy = std.fmt.parseFloat(f32, call.args.next() orelse "0") catch return "err bad dy";
-    const off = engine_fixed.from_floats(.{ dx, dy });
+    const off = fixed.from_floats(.{ dx, dy });
     call.game.mob_hit(damage, call.game.player.feet_middle() + off);
     return "ok";
 }
@@ -60,37 +60,37 @@ pub fn cmd_hit(call: Control.Call) ?[]const u8 {
 pub fn cmd_status(call: Control.Call) ?[]const u8 {
     const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
     if (mob >= call.game.mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(fight_status.Kind, call.args.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(game_fight_status.Kind, call.args.next() orelse "") orelse
         return "err no such status";
     const count = std.fmt.parseInt(u8, call.args.next() orelse "1", 10) catch
         return "err bad count";
-    const carrier = EntityStatus.Carrier.mob(mob);
-    const max = EntityStatus.max_for(call.game.mobs.kind[mob], kind);
-    const ticks = EntityStatus.rules.get(kind).ticks;
+    const carrier = Status.Carrier.mob(mob);
+    const max = Status.max_for(call.game.mobs.kind[mob], kind);
+    const ticks = Status.rules.get(kind).ticks;
     for (0..count) |_| call.game.statuses.add(carrier, kind, ticks, max);
     return "ok";
 }
 
 pub fn cmd_level(call: Control.Call) ?[]const u8 {
-    const class = std.meta.stringToEnum(fight_combat.Weapon, call.args.next() orelse "") orelse
+    const named_weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";
-    if (Skilltree.twigs.get(class) == null) return "err no levels";
+    if (Skilltree.twigs.get(named_weapon) == null) return "err no levels";
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
-    call.game.skilltree.set_blade_level(class, level);
+    call.game.skilltree.set_blade_level(named_weapon, level);
     return "ok";
 }
 
 pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
-    const weapon = std.meta.stringToEnum(fight_combat.Weapon, call.args.next() orelse "") orelse
+    const weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";
     // a class the bag holds comes into the right hand, in the slot of the one in hand
     const inventory = &call.game.inventory;
-    if (@backingInt(weapon) < fight_class.in_hand) {
+    if (@backingInt(weapon) < class.in_hand) {
         inventory.own(weapon);
         const slots = &inventory.right_hand.slots;
         const slot = std.mem.indexOfScalar(
-            ?fight_combat.Weapon,
+            ?combat.Weapon,
             slots,
             call.game.player.weapon,
         ) orelse 0;

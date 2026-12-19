@@ -3,7 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const Canvas = @import("Canvas.zig");
-const fx = @import("fx.zig");
+const form_fx = @import("fx.zig");
 
 const rad = std.math.pi / 180.0;
 
@@ -33,10 +33,10 @@ pub fn sweep(canvas: Canvas, s: Sweep) void {
     const steps: usize = @intFromFloat(@ceil(@abs(span) * rad * @max(s.r0, s.r1) * 2.5));
     const n: f64 = @floatFromInt(@max(steps, 2));
     for (0..steps + 1) |i| {
-        const t = fx.float(i) / n;
+        const t = form_fx.float(i) / n;
         if (t < s.eat) continue;
         if (s.breaks > 0 and t < 0.4) {
-            const cell = @trunc(t / 0.4 * fx.float(s.breaks * 2 + 1));
+            const cell = @trunc(t / 0.4 * form_fx.float(s.breaks * 2 + 1));
             if (@mod(cell, 2) == 1) continue;
         }
         const a = (s.a0 + span * t) * rad;
@@ -55,7 +55,7 @@ pub fn sweep(canvas: Canvas, s: Sweep) void {
             );
         }
         if (s.feather > 0 and i % s.feather == 0 and t > 0.25) {
-            const out = 1 + fx.float(i / s.feather % 3);
+            const out = 1 + form_fx.float(i / s.feather % 3);
             const back = (s.a0 + span * (t - 0.04)) * rad;
             const ex = s.cx + @cos(back) * (r + out);
             const ey = s.cy + @sin(back) * (r + out);
@@ -68,7 +68,7 @@ pub fn sweep(canvas: Canvas, s: Sweep) void {
 pub fn band_at(bands: []const palette.Color, d: f64, w: f64) palette.Color {
     if (bands.len < 3 or d < 1) return bands[if (d < 1 or bands.len == 1) 0 else bands.len - 1];
     if (d >= w - 1) return bands[bands.len - 1];
-    const middle = (d - 1) / @max(1.0, w - 2) * fx.float(bands.len - 2);
+    const middle = (d - 1) / @max(1.0, w - 2) * form_fx.float(bands.len - 2);
     return bands[1 + @min(bands.len - 3, @as(usize, @intFromFloat(@trunc(middle))))];
 }
 
@@ -79,16 +79,16 @@ pub fn put_above(canvas: Canvas, x: f64, y: f64, g: palette.Color, floor: f64) v
 
 pub fn speed_lines(canvas: Canvas, s: Sweep, n: usize, color: palette.Color) void {
     for (0..n) |q| {
-        const t = 0.15 + fx.float(q) * 0.22;
+        const t = 0.15 + form_fx.float(q) * 0.22;
         if (t < s.eat) continue;
         const a = (s.a0 + (s.a1 - s.a0) * t) * rad;
-        const r = s.r0 + (s.r1 - s.r0) * t + 3 + fx.float(q % 2) * 2;
+        const r = s.r0 + (s.r1 - s.r0) * t + 3 + form_fx.float(q % 2) * 2;
         const dir: f64 = if (s.a1 > s.a0) -1 else 1;
         const tx = -@sin(a) * dir;
         const ty = @cos(a) * dir;
         const x = s.cx + @cos(a) * r;
         const y = s.cy + @sin(a) * r;
-        const len = 5 + fx.float(q % 3) * 2;
+        const len = 5 + form_fx.float(q % 3) * 2;
         var d: f64 = 0;
         while (d < len) : (d += 0.5) put_above(canvas, x + tx * d, y + ty * d, color, s.floor);
     }
@@ -130,18 +130,18 @@ pub fn lance(canvas: Canvas, l: Lance) void {
         const t = (x - l.x0) / len;
         if (t < l.eat) continue;
         if (l.breaks > 0 and t < 0.6) {
-            const cell = @trunc(t / 0.6 * fx.float(l.breaks * 2 + 1));
+            const cell = @trunc(t / 0.6 * form_fx.float(l.breaks * 2 + 1));
             if (@mod(cell, 2) == 1) continue;
         }
         const from_tip = l.x1 - x;
-        const half = if (from_tip < fx.float(l.round))
-            @max(0.5, l.thick * std.math.pow(f64, (len - fx.float(l.round)) / len, 1.4) / 2 -
-                (fx.float(l.round) - @trunc(from_tip)))
+        const half = if (from_tip < form_fx.float(l.round))
+            @max(0.5, l.thick * std.math.pow(f64, (len - form_fx.float(l.round)) / len, 1.4) / 2 -
+                (form_fx.float(l.round) - @trunc(from_tip)))
         else
             @max(0.5, l.thick * std.math.pow(f64, t, 1.4) / 2);
         var d: f64 = 0;
         while (d <= half) : (d += 0.5) {
-            const depth = (1 - d / (half + 0.5)) * fx.float(l.bands.len);
+            const depth = (1 - d / (half + 0.5)) * form_fx.float(l.bands.len);
             const g = l.bands[@min(l.bands.len - 1, @as(usize, @intFromFloat(@trunc(depth))))];
             put_above(canvas, x, l.y - d, g, l.floor);
             put_above(canvas, x, l.y + d, g, l.floor);

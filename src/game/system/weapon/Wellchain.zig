@@ -1,20 +1,20 @@
 //! Well Chain: the cast's hook, the reel, the leap, the slam (kb/design/weapons.txt)
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const FxJuice = @import("../../fx/Juice.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
+const fixed = @import("engine:fixed.zig");
+const Juice = @import("../../fx/Juice.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
 const fight_weapon_wellchain = @import("../../fight/weapon/wellchain.zig");
-const EntityMobs = @import("../../entity/Mobs.zig");
+const Mobs = @import("../../entity/Mobs.zig");
 const Skilltree = @import("../../Skilltree.zig");
-const PlayerCarry = @import("../../player/Carry.zig");
+const Carry = @import("../../player/Carry.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_carry = @import("../fight/carry.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
-const fx_particle = @import("../fx/particle.zig");
-const overworld = @import("../../overworld.zig");
+const Dummy = @import("../../entity/Dummy.zig");
+const system_fx_particle = @import("../fx/particle.zig");
+const game_overworld = @import("../../overworld.zig");
 const Player = @import("../../Player.zig");
 
 const Context = @import("Context.zig");
@@ -38,7 +38,7 @@ stop: i32 = 0,
 hooked: bool = false,
 // Wrecking ball (level 3 perk, kb/design/weapons.txt class perks): the mobs the swung catch
 // has struck this round, and the ticks the flung one still flies
-struck: EntityMobs.Set = .empty,
+struck: Mobs.Set = .empty,
 flight: u8 = 0,
 
 /// the cast's line out to where the hook flies this tick, stopped at the first thing on it;
@@ -62,15 +62,15 @@ fn aim(self: *Wellchain, scene: Scene, line: [4]i32) void {
     self.* = .{ .stop = scene.player.spec().reach };
     for (0..scene.mobs.n) |i| {
         const body = scene.mobs.body_of(i);
-        if (!scene.mobs.alive(i) or !engine_fixed.overlaps(line, body)) continue;
+        if (!scene.mobs.alive(i) or !fixed.overlaps(line, body)) continue;
         self.nearer(scene, .{ .mob = @intCast(i) }, body, 1);
     }
-    const dummy = EntityDummy.body(overworld.baked.dummy);
-    if (engine_fixed.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
-    for (overworld.baked.obj_pos, overworld.baked.obj_kind, 0..) |at, kind, i| {
+    const dummy = Dummy.body(game_overworld.built.dummy);
+    if (fixed.overlaps(line, dummy)) self.nearer(scene, .dummy, dummy, 1);
+    for (game_overworld.built.obj_pos, game_overworld.built.obj_kind, 0..) |at, kind, i| {
         if (kind == .bush or scene.progress.gone.isSet(i)) continue;
         const box = fight_hit.object_box(at);
-        if (engine_fixed.overlaps(line, box)) self.nearer(
+        if (fixed.overlaps(line, box)) self.nearer(
             scene,
             .{ .object = @intCast(i) },
             box,
@@ -132,18 +132,18 @@ pub fn step(self: *Wellchain, context: Context, box: ?[4]i32) void {
 // px from the feet the catch swings round at, px a tick it is flung, the ticks it flies and
 // the hp each mob it strikes takes (the round's own)
 pub const swing_px = 26;
-const fling = engine_fixed.sub(4.5);
+const fling = fixed.sub(4.5);
 const fling_ticks = 24;
 const fling_stagger = 40;
-const most_step = engine_fixed.sub(7);
+const most_step = fixed.sub(7);
 const swing_steps = 4;
 // the round's turn from the facing after each of its active ticks, a whole turn at the last
 const swing_turns = turns: {
-    const active = fight_class.spec(.wellchain, .heavy2).active;
+    const active = class.spec(.wellchain, .heavy2).active;
     var turns: [active]@Vector(2, i32) = undefined;
     for (&turns, 1..) |*turn, swung| {
         const share = @as(f32, @floatFromInt(swung)) / active;
-        turn.* = engine_fixed.turn_of(std.math.tau * share);
+        turn.* = fixed.turn_of(std.math.tau * share);
     }
     break :turns turns;
 };
@@ -151,7 +151,7 @@ const swing_turns = turns: {
 /// Wrecking ball: the reeled catch, when the perk is owned
 fn swinging(
     self: *const Wellchain,
-    mobs: *const EntityMobs,
+    mobs: *const Mobs,
     skilltree: *const Skilltree,
 ) ?u8 {
     if (!self.hooked or !skilltree.has_class_art(.wellchain)) return null;
@@ -172,11 +172,11 @@ fn swing_round(self: *Wellchain, scene: Scene, i: u8) void {
     scene.swing.mobs.set(i);
 
     const way = player.dir.way();
-    const arm = engine_fixed.from_px(way * @as(@Vector(2, i32), @splat(swing_px)));
+    const arm = fixed.from_px(way * @as(@Vector(2, i32), @splat(swing_px)));
     const swung = if (ticks < spec.windup) arm else turned: {
         const last = swing_turns.len - 1;
         const turn = swing_turns[@min(ticks - spec.windup, last)];
-        break :turned engine_fixed.rotate(arm, turn);
+        break :turned fixed.rotate(arm, turn);
     };
     const mobs = scene.mobs;
     const to_at = player.feet_middle() + swung;
@@ -202,7 +202,7 @@ fn fly(self: *Wellchain, scene: Scene) void {
     if (scene.mobs.alive(i)) self.strike_near(
         scene,
         i,
-        fight_class.spec(.wellchain, .heavy2).damage,
+        class.spec(.wellchain, .heavy2).damage,
     );
     if (self.flight == 0) self.* = .{};
 }
@@ -214,7 +214,7 @@ fn strike_near(self: *Wellchain, scene: Scene, i: u8, harm: u16) void {
     for (0..mobs.n) |j| {
         const skip = j == i or self.struck.isSet(j) or !mobs.alive(j);
         if (skip) continue;
-        if (!engine_fixed.overlaps(body, mobs.body_of(j))) continue;
+        if (!fixed.overlaps(body, mobs.body_of(j))) continue;
         self.struck.set(j);
         fight_hit.mob_blow(scene, j, harm, mobs.middle(i), fight_hit.crack_sparks);
         scene.play_at(.mob_clash, mobs.middle(j)[0]);
@@ -228,7 +228,7 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
         @intCast((player.mode_ticks - spec.windup + 1) * fight_weapon_wellchain.cast_speed);
     if (self.hooked or flown < self.stop) return;
     const hold = self.target orelse return;
-    const into: fight_combat.Move = switch (hold) {
+    const into: combat.Move = switch (hold) {
         .mob => |i| into: {
             const struck = scene.swing.mobs.isSet(i);
             if (!struck or !scene.mobs.alive(i)) return;
@@ -238,7 +238,7 @@ fn take_hold(self: *Wellchain, scene: Scene) void {
             };
         },
         .dummy => if (scene.swing.landed) .leap else return,
-        .object => |i| if (overworld.baked.obj_kind[i] == .rock) .leap else into: {
+        .object => |i| if (game_overworld.built.obj_kind[i] == .rock) .leap else into: {
             if (!fling_pot(scene, i)) return;
             break :into .reel;
         },
@@ -257,7 +257,7 @@ fn fling_pot(scene: Scene, i: u16) bool {
     const from = (fight_hit.Target{ .object = i }).middle(scene.mobs);
     fight_carry.remove_object(scene, i);
     const to = scene.player.feet_middle();
-    const ticks: i32 = fight_class.spec(.wellchain, .reel).active;
+    const ticks: i32 = class.spec(.wellchain, .reel).active;
     const height = fight_carry.release_height;
     // the gravity's ticks summed over the reel: its fall when it lands on the player
     const fallen_ticks = @divExact(ticks * (ticks - 1), 2);
@@ -284,7 +284,7 @@ fn reel(self: *Wellchain, scene: Scene) void {
     const feet = player.feet_middle();
     const left = out_to(scene, scene.mobs.body_of(i)) - reel_gap;
     if (left <= 0) return;
-    const length = @min(left, fight_weapon_wellchain.cast_speed) * engine_fixed.one;
+    const length = @min(left, fight_weapon_wellchain.cast_speed) * fixed.one;
     scene.mobs.reel(i, feet, length, reeled_stagger, scene.solid);
 }
 
@@ -296,12 +296,12 @@ fn leap(self: *Wellchain, scene: Scene) void {
     const hold = self.target orelse return;
     const box = switch (hold) {
         .mob => |i| if (scene.mobs.alive(i)) scene.mobs.body_of(i) else return,
-        .dummy => EntityDummy.body(overworld.baked.dummy),
-        .object => |i| fight_hit.object_box(overworld.baked.obj_pos[i]),
+        .dummy => Dummy.body(game_overworld.built.dummy),
+        .object => |i| fight_hit.object_box(game_overworld.built.obj_pos[i]),
     };
     const left = out_to(scene, box) - leap_gap;
     if (left <= 0) return;
-    const stride = @min(left, leap_step) * engine_fixed.one;
+    const stride = @min(left, leap_step) * fixed.one;
     player.move_by(player.dir.way() * @as(@Vector(2, i32), @splat(stride)), scene.solid);
 }
 
@@ -310,9 +310,9 @@ fn leap(self: *Wellchain, scene: Scene) void {
 pub fn head(
     self: *const Wellchain,
     player: *const Player,
-    mobs: *const EntityMobs,
+    mobs: *const Mobs,
     skilltree: *const Skilltree,
-    carrying: *const PlayerCarry,
+    carrying: *const Carry,
 ) ?@Vector(2, f32) {
     if (player.fighter() != .wellchain or player.mode != .attack) return null;
     const spec = player.spec();
@@ -323,14 +323,14 @@ pub fn head(
         .leap => leap: {
             if (ticks >= spec.windup + spec.active) break :leap null;
             const hold = self.target orelse break :leap null;
-            break :leap engine_fixed.to_float(hold.middle(mobs));
+            break :leap fixed.to_float(hold.middle(mobs));
         },
         .charged => if (ticks >= spec.windup)
-            engine_fixed.to_float(engine_fixed.middle(player.reach_box(spec)))
+            fixed.to_float(fixed.middle(player.reach_box(spec)))
         else
             null,
         .heavy2 => if (self.swinging(mobs, skilltree)) |i|
-            engine_fixed.to_float(mobs.middle(i))
+            fixed.to_float(mobs.middle(i))
         else
             null,
         else => null,
@@ -345,8 +345,8 @@ fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
     var short = spec;
     short.reach = @min(flown, self.stop);
     const reach = player.reach_box(short);
-    const box = engine_fixed.box_to_float(reach);
-    const mid = engine_fixed.to_float(engine_fixed.middle(reach));
+    const box = fixed.box_to_float(reach);
+    const mid = fixed.to_float(fixed.middle(reach));
     return switch (player.dir) {
         .right => .{ box[0] + box[2], mid[1] },
         .left => .{ box[0], mid[1] },
@@ -358,17 +358,17 @@ fn line_tip(self: *const Wellchain, player: *const Player) @Vector(2, f32) {
 // the reeled catch: a mob where it is dragged, a pot in its flight
 fn caught_at(
     player: *const Player,
-    mobs: *const EntityMobs,
-    carrying: *const PlayerCarry,
+    mobs: *const Mobs,
+    carrying: *const Carry,
     hold: fight_hit.Target,
 ) @Vector(2, f32) {
     return switch (hold) {
         .object => {
-            const feet = engine_fixed.middle(player.feet());
-            const shot = carrying.shot orelse return engine_fixed.to_float(feet);
-            return engine_fixed.to_float(shot.pos - @Vector(2, i32){ 0, shot.z });
+            const feet = fixed.middle(player.feet());
+            const shot = carrying.shot orelse return fixed.to_float(feet);
+            return fixed.to_float(shot.pos - @Vector(2, i32){ 0, shot.z });
         },
-        .dummy, .mob => engine_fixed.to_float(hold.middle(mobs)),
+        .dummy, .mob => fixed.to_float(hold.middle(mobs)),
     };
 }
 
@@ -381,14 +381,27 @@ const slam_wave_speed = 2.6;
 
 fn slam(scene: Scene, box: [4]i32) void {
     const ahead = scene.player.dir.ahead();
-    const middle = engine_fixed.to_float(engine_fixed.middle(box));
+    const middle = fixed.to_float(fixed.middle(box));
     const at = @Vector(2, f32){
         middle[0] + ahead[0] * slam_bite_ahead,
         middle[1] + ahead[1] * slam_bite_ahead + slam_bite_drop,
     };
-    fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, at, 0, std.math.pi * 2, 10);
-    fx_particle.dust_wave(scene.parts, scene.vitals.wetness, at, slam_motes, slam_wave_speed);
+    system_fx_particle.kick_up_ground(
+        scene.parts,
+        scene.vitals.wetness,
+        at,
+        0,
+        std.math.pi * 2,
+        10,
+    );
+    system_fx_particle.dust_wave(
+        scene.parts,
+        scene.vitals.wetness,
+        at,
+        slam_motes,
+        slam_wave_speed,
+    );
     scene.parts.burst(.clod, at, 1, 8, 1.6, 1.4);
-    scene.play_at(.wellchain_slam_land, engine_fixed.from_float(at[0]));
-    scene.juice.shake = @max(scene.juice.shake, FxJuice.leap_shake_charged);
+    scene.play_at(.wellchain_slam_land, fixed.from_float(at[0]));
+    scene.juice.shake = @max(scene.juice.shake, Juice.leap_shake_charged);
 }

@@ -1,21 +1,21 @@
 //! the skill tree menu: the atlas as a view through the tree, nodes, bloom, cursor, board
 
 const std = @import("std");
-const engine_vecmath = @import("engine:vecmath.zig");
-const engine_ease = @import("engine:ease.zig");
-const ui_skilltree_word = @import("../../ui/skilltree_word.zig");
+const vecmath = @import("engine:vecmath.zig");
+const ease = @import("engine:ease.zig");
+const skilltree_word = @import("../../ui/skilltree_word.zig");
 const skilltree_spot = @import("../../skilltree/spot.zig");
-const skilltree_node = @import("../../skilltree/node.zig");
-const UiSkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
+const node = @import("../../skilltree/node.zig");
+const SkilltreeMenu = @import("../../ui/SkilltreeMenu.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const ui_text = @import("../../ui/text.zig");
-const UiTextStrings = @import("../../ui/text/Strings.zig");
+const Strings = @import("../../ui/text/Strings.zig");
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
-const art_base_sheet = @import("../../art/base/sheet.zig");
-const art_menu_skilltree = @import("../../art/menu/skilltree.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const base_sheet = @import("../../art/base/sheet.zig");
+const skilltree = @import("../../art/menu/skilltree.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 
 const atlas_w = 960;
 const atlas_h = 720;
@@ -31,145 +31,145 @@ const petals = 9;
 const capsule_pitch = 6;
 const tag_at = [2]f32{ 4, 3 };
 
-pub fn camera(menu: *const UiSkilltreeMenu, view: [2]f32) [2]f32 {
+pub fn camera(menu: *const SkilltreeMenu, view: [2]f32) [2]f32 {
     const x = std.math.clamp(menu.focus[0] - view[0] / 2, 0, @max(0, atlas_w - view[0]));
     const bottom = @max(0, atlas_h - view[1]);
     const y = std.math.clamp(menu.focus[1] - view_up, 0, bottom);
     if (!menu.rising()) return .{ @round(x), @round(y) };
-    const land = std.math.clamp(UiSkilltreeMenu.spot_of(menu.node)[1] - view_up, 0, bottom);
+    const land = std.math.clamp(SkilltreeMenu.spot_of(menu.selected)[1] - view_up, 0, bottom);
     return .{ @round(x), @round(bottom + (land - bottom) * menu.rise_of()) };
 }
 
 const ring_table = blk: {
-    var rings = std.EnumArray(skilltree_node.Id, u8).initFill(0);
-    var tops = std.EnumArray(skilltree_node.Track, u8).initFill(0);
-    for (std.enums.values(skilltree_node.Id)) |node| switch (skilltree_node.info(node).unlocks) {
+    var rings = std.EnumArray(node.Id, u8).initFill(0);
+    var tops = std.EnumArray(node.Track, u8).initFill(0);
+    for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
         .level => |level| tops.set(level.track, @max(tops.get(level.track), level.at)),
         .rule, .class_rule, .class_art => {},
     };
-    for (std.enums.values(skilltree_node.Id)) |node| switch (skilltree_node.info(node).unlocks) {
+    for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
         .level => |level| {
             const count = tops.get(level.track);
             const step: u8 = if (count <= 3) 2 else 1;
-            rings.set(node, art_menu_skilltree.level_rings - step * (count - level.at));
+            rings.set(node_id, skilltree.level_rings - step * (count - level.at));
         },
         .rule, .class_rule, .class_art => {},
     };
     break :blk rings;
 };
 
-pub fn ring_of(node: skilltree_node.Id) u8 {
-    return ring_table.get(node);
+pub fn ring_of(node_id: node.Id) u8 {
+    return ring_table.get(node_id);
 }
 
-fn branch_of(node: skilltree_node.Id) u8 {
-    return @intCast(@backingInt(skilltree_node.info(node).branch));
+fn branch_of(node_id: node.Id) u8 {
+    return @intCast(@backingInt(node.info(node_id).branch));
 }
 
-fn owned_in(skilltree: *const Skilltree, branch: skilltree_node.Branch) [2]u32 {
+fn owned_in(tree: *const Skilltree, branch: node.Branch) [2]u32 {
     const all = branch_nodes.getPtrConst(branch);
-    return .{ @intCast(skilltree.owned.intersectWith(all.*).count()), @intCast(all.count()) };
+    return .{ @intCast(tree.owned.intersectWith(all.*).count()), @intCast(all.count()) };
 }
 
 const branch_nodes = blk: {
-    var out: std.EnumArray(skilltree_node.Branch, Skilltree.Owned) = .initFill(.empty);
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        out.getPtr(skilltree_node.info(node).branch).insert(node);
+    var out: std.EnumArray(node.Branch, Skilltree.Owned) = .initFill(.empty);
+    for (std.enums.values(node.Id)) |node_id| {
+        out.getPtr(node.info(node_id).branch).insert(node_id);
     }
     break :blk out;
 };
 
 pub fn draw(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiSkilltreeMenu,
-    skilltree: *const Skilltree,
+    out: []layout.Sprite,
+    menu: *const SkilltreeMenu,
+    tree: *const Skilltree,
     view: [2]f32,
 ) usize {
     const cam = camera(menu, view);
     var n: usize = 0;
-    out[n] = engine_sheet_cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
+    out[n] = cell.menu_atlas(-cam[0], -cam[1], atlas_w, atlas_h);
     n += 1;
-    n += buds(out[n..], menu, skilltree, cam, view);
+    n += buds(out[n..], menu, tree, cam, view);
     if (menu.anim) |anim| n += bloom(out[n..], anim, cam);
     n += hold_ring(out[n..], menu, cam);
     if (!menu.rising()) n += cursor(out[n..], menu, cam);
     const slide = menu.slide_of();
     if (slide > 0) {
-        const tag_rise = art_menu_skilltree.tag_size[1] + tag_at[1];
-        n += tag(out[n..], skilltree, menu.node, @round((slide - 1) * tag_rise));
-        const board_drop = art_menu_skilltree.board_size[1] + board_gap;
-        n += board(out[n..], menu, skilltree, view, @round((1 - slide) * board_drop));
+        const tag_rise = skilltree.tag_size[1] + tag_at[1];
+        n += tag(out[n..], tree, menu.selected, @round((slide - 1) * tag_rise));
+        const board_drop = skilltree.board_size[1] + board_gap;
+        n += board(out[n..], menu, tree, view, @round((1 - slide) * board_drop));
     }
     return n;
 }
 
 fn buds(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiSkilltreeMenu,
-    skilltree: *const Skilltree,
+    out: []layout.Sprite,
+    menu: *const SkilltreeMenu,
+    tree: *const Skilltree,
     cam: [2]f32,
     view: [2]f32,
 ) usize {
     const breathe = menu.ticks / 15 % 2 == 0;
     var n: usize = 0;
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        const at = UiSkilltreeMenu.spot_of(node);
+    for (std.enums.values(node.Id)) |node_id| {
+        const at = SkilltreeMenu.spot_of(node_id);
         const screen_x = at[0] - cam[0];
         const screen_y = at[1] + bud_dy - cam[1];
         const off_x = screen_x < -20 or screen_x > view[0] + 20;
         if (off_x or screen_y < -30 or screen_y > view[1] + 20) continue;
-        const branch = branch_of(node);
-        const state = UiSkilltreeMenu.status(skilltree, node);
+        const branch = branch_of(node_id);
+        const state = SkilltreeMenu.status(tree, node_id);
         if (state == .dark) continue;
         const slot: u8 = blk: {
-            const ring = ring_of(node);
+            const ring = ring_of(node_id);
             const settled = if (ring == 0)
-                art_menu_skilltree.stage_slot(UiSkilltreeMenu.stages - 1)
+                skilltree.stage_slot(SkilltreeMenu.stages - 1)
             else
-                art_menu_skilltree.level_slot(ring);
-            if (menu.anim) |anim| if (anim.node == node) {
-                const stage = UiSkilltreeMenu.stage_of(anim) orelse 0;
-                if (stage == UiSkilltreeMenu.stages - 1) break :blk settled;
-                break :blk art_menu_skilltree.stage_slot(stage);
+                skilltree.level_slot(ring);
+            if (menu.anim) |anim| if (anim.node == node_id) {
+                const stage = SkilltreeMenu.stage_of(anim) orelse 0;
+                if (stage == SkilltreeMenu.stages - 1) break :blk settled;
+                break :blk skilltree.stage_slot(stage);
             };
             break :blk switch (state) {
                 .owned => settled,
-                .dark, .locked, .no_tool => art_menu_skilltree.slot_locked,
-                .too_dear => art_menu_skilltree.slot_dear,
+                .dark, .locked, .no_tool => skilltree.slot_locked,
+                .too_dear => skilltree.slot_dear,
                 .buyable => if (breathe)
-                    art_menu_skilltree.slot_rim
+                    skilltree.slot_rim
                 else
-                    art_menu_skilltree.stage_slot(0),
+                    skilltree.stage_slot(0),
             };
         };
-        out[n] = art_menu_skilltree.node(branch, slot, screen_x, screen_y);
+        out[n] = skilltree.node(branch, slot, screen_x, screen_y);
         n += 1;
     }
     return n;
 }
 
-fn bloom(out: []engine_shader_layout.Sprite, anim: UiSkilltreeMenu.Anim, cam: [2]f32) usize {
+fn bloom(out: []layout.Sprite, anim: SkilltreeMenu.Anim, cam: [2]f32) usize {
     var n: usize = 0;
-    const at = UiSkilltreeMenu.spot_of(anim.node);
+    const at = SkilltreeMenu.spot_of(anim.node);
     const branch = branch_of(anim.node);
     const middle_x, const middle_y = bud_middle(at, cam);
-    if (UiSkilltreeMenu.light_of(anim)) |progress| {
+    if (SkilltreeMenu.light_of(anim)) |progress| {
         const lead = skilltree_spot.spots.getPtrConst(anim.node).twig;
-        const head = engine_ease.smoothstep(progress) * engine_vecmath.path_len(lead);
+        const head = ease.smoothstep(progress) * vecmath.path_len(lead);
         for (trail) |step| {
             const along = head - @as(f32, @floatFromInt(step)) * twig_step;
             if (along < 0) break;
-            const spot = engine_vecmath.path_at(lead, along);
-            const which: art_menu_skilltree.Small = which: {
+            const spot = vecmath.path_at(lead, along);
+            const which: skilltree.Small = which: {
                 if (step < 3) break :which .light_big;
                 if (step < 9) break :which .light_mid;
                 break :which .light_dot;
             };
-            out[n] = art_menu_skilltree.small(which, spot[0] - cam[0], spot[1] - cam[1]);
+            out[n] = skilltree.small(which, spot[0] - cam[0], spot[1] - cam[1]);
             n += 1;
         }
     }
-    if (UiSkilltreeMenu.burst_of(anim)) |progress| {
+    if (SkilltreeMenu.burst_of(anim)) |progress| {
         for (0..petals) |step| {
             const index: f32 = @floatFromInt(step);
             const angle = index / petals * std.math.tau + 0.4;
@@ -179,13 +179,13 @@ fn bloom(out: []engine_shader_layout.Sprite, anim: UiSkilltreeMenu.Anim, cam: [2
             const petal_y = @round(middle_y + @sin(angle) * speed * progress * 0.8 + fall);
             if (progress < 0.9) {
                 const fresh = progress < 0.55;
-                out[n] = art_menu_skilltree.petal(branch, step % 2 == 1, fresh, petal_x, petal_y);
+                out[n] = skilltree.petal(branch, step % 2 == 1, fresh, petal_x, petal_y);
                 n += 1;
             }
         }
         if (progress < 0.3) {
             const radius: u8 = @intFromFloat(@round(9 + progress * 30));
-            out[n] = art_menu_skilltree.ring(radius, progress >= 0.15, middle_x, middle_y);
+            out[n] = skilltree.ring(radius, progress >= 0.15, middle_x, middle_y);
             n += 1;
         }
         if (progress < 0.6) {
@@ -194,26 +194,26 @@ fn bloom(out: []engine_shader_layout.Sprite, anim: UiSkilltreeMenu.Anim, cam: [2
                 if ((step + glint_index) % 3 == 0) continue;
                 const glint_x = @round(middle_x + glint[0]);
                 const glint_y = @round(middle_y + glint[1] - progress * 6);
-                out[n] = art_menu_skilltree.small(.glint, glint_x, glint_y);
+                out[n] = skilltree.small(.glint, glint_x, glint_y);
                 n += 1;
             }
         }
     }
-    for (std.enums.values(skilltree_node.Id)) |child| {
-        const progress = UiSkilltreeMenu.waking(anim, child) orelse continue;
-        const middle = bud_middle(UiSkilltreeMenu.spot_of(child), cam);
+    for (std.enums.values(node.Id)) |child| {
+        const progress = SkilltreeMenu.waking(anim, child) orelse continue;
+        const middle = bud_middle(SkilltreeMenu.spot_of(child), cam);
         const radius: u8 = @intFromFloat(@round(6 + progress * 10));
-        out[n] = art_menu_skilltree.ring(radius, progress >= 0.5, middle[0], middle[1]);
+        out[n] = skilltree.ring(radius, progress >= 0.5, middle[0], middle[1]);
         n += 1;
     }
     return n;
 }
 
-fn hold_ring(out: []engine_shader_layout.Sprite, menu: *const UiSkilltreeMenu, cam: [2]f32) usize {
+fn hold_ring(out: []layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     if (menu.hold == 0) return 0;
-    const middle = bud_middle(UiSkilltreeMenu.spot_of(menu.node), cam);
-    const frame = @min(menu.hold, art_menu_skilltree.arc_frames);
-    out[0] = art_menu_skilltree.arc(frame, middle[0], middle[1]);
+    const middle = bud_middle(SkilltreeMenu.spot_of(menu.selected), cam);
+    const frame = @min(menu.hold, skilltree.arc_frames);
+    out[0] = skilltree.arc(frame, middle[0], middle[1]);
     return 1;
 }
 
@@ -222,12 +222,12 @@ fn bud_middle(spot: [2]f32, cam: [2]f32) [2]f32 {
     return .{ spot[0] - cam[0], spot[1] + bud_dy - cam[1] - cursor_dy };
 }
 
-fn cursor(out: []engine_shader_layout.Sprite, menu: *const UiSkilltreeMenu, cam: [2]f32) usize {
+fn cursor(out: []layout.Sprite, menu: *const SkilltreeMenu, cam: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     return cursor_corners(out, bud_middle(menu.cursor, cam), breathe);
 }
 
-fn cursor_corners(out: []engine_shader_layout.Sprite, middle: [2]f32, breathe: f32) usize {
+fn cursor_corners(out: []layout.Sprite, middle: [2]f32, breathe: f32) usize {
     const size: f32 = art_hud.cursor_px;
     const left = middle[0] - cursor_half[0] - breathe;
     const right = middle[0] + cursor_half[0] + breathe - size;
@@ -239,8 +239,8 @@ fn cursor_corners(out: []engine_shader_layout.Sprite, middle: [2]f32, breathe: f
         .{ left, bottom },
         .{ right, bottom },
     };
-    for (art_hud.cursor, corners, 0..) |cell, corner, i| {
-        out[i] = engine_sheet_cell.hud(@round(corner[0]), @round(corner[1]), cell);
+    for (art_hud.cursor, corners, 0..) |sheet_cell, corner, i| {
+        out[i] = cell.hud(@round(corner[0]), @round(corner[1]), sheet_cell);
     }
     return 4;
 }
@@ -250,50 +250,50 @@ const tag_look: ui_text.Look = .{ .plain = .gild };
 const tag_middles = blk: {
     @setEvalBranchQuota(200_000);
     var widest: u32 = 0;
-    for (ui_text.languages) |lang| for (std.enums.values(skilltree_node.Branch)) |branch| {
+    for (ui_text.languages) |lang| for (std.enums.values(node.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const name = lang.tree_menu.branches.get(branch);
         const line = std.fmt.comptimePrint(lang.tree_menu.count, .{ name, all, all });
         widest = @max(widest, @as(u32, @intCast(ui_text.layout.extent(line, tag_look).width())));
     };
-    const room = art_menu_skilltree.tag_size[0] - 2 * art_menu_skilltree.tag_text_inset;
-    break :blk art_menu_skilltree.tag_middles + (widest -| room + 15) / 16;
+    const room = skilltree.tag_size[0] - 2 * skilltree.tag_text_inset;
+    break :blk skilltree.tag_middles + (widest -| room + 15) / 16;
 };
-const tag_w = 16 + tag_middles * 16 + art_menu_skilltree.tag_end_w;
+const tag_w = 16 + tag_middles * 16 + skilltree.tag_end_w;
 
 const plank: ui_text.layout.Space = .{
-    .w = art_menu_skilltree.board_text_x[1] - art_menu_skilltree.board_text_x[0],
+    .w = skilltree.board_text_x[1] - skilltree.board_text_x[0],
     .edge = 0,
 };
 const count_space: ui_text.layout.Space = .{ .w = plank.w - capsule_pitch, .edge = 0 };
 const board_name_look: ui_text.Look = .{ .plain = .gild };
 
-const tag_space: ui_text.layout.Space = .{ .w = tag_w, .edge = art_menu_skilltree.tag_text_inset };
+const tag_space: ui_text.layout.Space = .{ .w = tag_w, .edge = skilltree.tag_text_inset };
 
 fn tag(
-    out: []engine_shader_layout.Sprite,
-    skilltree: *const Skilltree,
-    node: skilltree_node.Id,
+    out: []layout.Sprite,
+    tree: *const Skilltree,
+    node_id: node.Id,
     dy: f32,
 ) usize {
-    const branch = skilltree_node.info(node).branch;
+    const branch = node.info(node_id).branch;
     const y = tag_at[1] + dy;
-    out[0] = art_menu_skilltree.tag_piece(tag_at[0], y, 0, 1);
+    out[0] = skilltree.tag_piece(tag_at[0], y, 0, 1);
     for (0..tag_middles) |middle| {
         const middle_x = tag_at[0] + 16 + @as(f32, @floatFromInt(middle * 16));
         const look = 1 + @as(u8, @intCast(middle % 2));
-        out[1 + middle] = art_menu_skilltree.tag_piece(middle_x, y, look, 1);
+        out[1 + middle] = skilltree.tag_piece(middle_x, y, look, 1);
     }
     const end_x = tag_at[0] + 16 + tag_middles * 16;
-    const end_look = 1 + art_menu_skilltree.tag_middles;
-    out[1 + tag_middles] = art_menu_skilltree.tag_piece(end_x, y, end_look, 3);
+    const end_look = 1 + skilltree.tag_middles;
+    out[1 + tag_middles] = skilltree.tag_piece(end_x, y, end_look, 3);
     var n: usize = 2 + tag_middles;
 
-    const count = owned_in(skilltree, branch);
+    const count = owned_in(tree, branch);
     var buf: [40]u8 = undefined;
     // a dark branch's tag: no name until its ring is found
     const menu_words = ui_text.lang.tree_menu;
-    const line = if (!skilltree.branch_open(branch))
+    const line = if (!tree.branch_open(branch))
         menu_words.unknown
     else
         std.fmt.bufPrint(&buf, menu_words.count, .{
@@ -302,55 +302,55 @@ fn tag(
             count[1],
         }) catch unreachable;
     const x = tag_at[0] + @as(f32, @floatFromInt(tag_space.x_of(line, tag_look, .center)));
-    const text_y = y + art_menu_skilltree.tag_text_y;
+    const text_y = y + skilltree.tag_text_y;
     n += lettering.text_at(out[n..], line, x, text_y, .{ .plain = .gild });
     return n;
 }
 
 fn board(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiSkilltreeMenu,
-    skilltree: *const Skilltree,
+    out: []layout.Sprite,
+    menu: *const SkilltreeMenu,
+    tree: *const Skilltree,
     view: [2]f32,
     dy: f32,
 ) usize {
-    const board_x = @floor((view[0] - art_menu_skilltree.board_size[0]) / 2);
-    const board_y = view[1] - art_menu_skilltree.board_size[1] - board_gap + dy;
-    out[0] = art_menu_skilltree.board(board_x, board_y);
+    const board_x = @floor((view[0] - skilltree.board_size[0]) / 2);
+    const board_y = view[1] - skilltree.board_size[1] - board_gap + dy;
+    out[0] = skilltree.board(board_x, board_y);
     var n: usize = 1;
-    const node = menu.node;
-    const words = ui_text.lang.tree.getPtrConst(node);
-    const state = UiSkilltreeMenu.status(skilltree, node);
-    const text_x = board_x + art_menu_skilltree.board_text_x[0];
-    const name_y = board_y + art_menu_skilltree.board_name_y;
-    const about_y = board_y + art_menu_skilltree.board_about_y;
+    const node_id = menu.selected;
+    const words = ui_text.lang.tree.getPtrConst(node_id);
+    const state = SkilltreeMenu.status(tree, node_id);
+    const text_x = board_x + skilltree.board_text_x[0];
+    const name_y = board_y + skilltree.board_name_y;
+    const about_y = board_y + skilltree.board_about_y;
     const dark = state == .dark;
     const name = if (dark) ui_text.lang.tree_menu.unknown else words.name;
     n += lettering.text_at(out[n..], name, text_x, name_y, .{ .plain = board_name_look.plain });
     var have_buf: [16]u8 = undefined;
     const held = ui_text.lang.tree_menu.enhancers;
-    const have = std.fmt.bufPrint(&have_buf, held, .{skilltree.enhancers}) catch unreachable;
+    const have = std.fmt.bufPrint(&have_buf, held, .{tree.enhancers}) catch unreachable;
     const have_x = text_x + @as(f32, @floatFromInt(count_space.x_of(have, .{}, .right)));
     const have_left = have_x + @as(f32, @floatFromInt(ui_text.layout.extent(have, .{}).left));
     n += lettering.text_at(out[n..], have, have_x, name_y, .{});
     const held_x = text_x + @as(f32, @floatFromInt(plank.w)) - 2;
-    out[n] = art_menu_skilltree.small(.capsule_pink, held_x, name_y + 5);
+    out[n] = skilltree.small(.capsule_pink, held_x, name_y + 5);
     n += 1;
     if (state != .owned) {
-        const cost = skilltree_node.info(node).cost;
+        const cost = node.info(node_id).cost;
         const first = have_left - 8 - @as(f32, @floatFromInt(@as(u32, cost) * capsule_pitch));
         for (0..cost) |capsule| {
-            const short = state == .too_dear and capsule >= skilltree.enhancers;
-            const which: art_menu_skilltree.Small = if (short) .capsule_red else .capsule_pink;
+            const short = state == .too_dear and capsule >= tree.enhancers;
+            const which: skilltree.Small = if (short) .capsule_red else .capsule_pink;
             const capsule_x: f32 = @floatFromInt(capsule * capsule_pitch);
-            out[n] = art_menu_skilltree.small(which, first + capsule_x + 3, name_y + 5);
+            out[n] = skilltree.small(which, first + capsule_x + 3, name_y + 5);
             n += 1;
         }
     }
     var note_buf: [64]u8 = undefined;
     const about = about: {
-        if (menu.note) |why| break :about refusal(ui_text.lang, &note_buf, skilltree, node, why);
-        if (dark) break :about refusal(ui_text.lang, &note_buf, skilltree, node, .dark);
+        if (menu.note) |why| break :about refusal(ui_text.lang, &note_buf, tree, node_id, why);
+        if (dark) break :about refusal(ui_text.lang, &note_buf, tree, node_id, .dark);
         break :about words.about;
     };
     n += lettering.text_at(out[n..], about, text_x, about_y, .{});
@@ -358,13 +358,13 @@ fn board(
 }
 
 fn refusal(
-    comptime lang: *const UiTextStrings,
+    comptime lang: *const Strings,
     buf: []u8,
-    skilltree: *const Skilltree,
-    node: skilltree_node.Id,
-    why: UiSkilltreeMenu.Status,
+    tree: *const Skilltree,
+    node_id: node.Id,
+    why: SkilltreeMenu.Status,
 ) []const u8 {
-    const info = skilltree_node.info(node);
+    const info = node.info(node_id);
     const menu_words = lang.tree_menu;
     return switch (why) {
         .locked => if (info.alt) |alt|
@@ -385,7 +385,7 @@ fn refusal(
             .none => menu_words.not_yet,
         },
         .too_dear => blk: {
-            const short = info.cost - @min(info.cost, skilltree.enhancers);
+            const short = info.cost - @min(info.cost, tree.enhancers);
             break :blk if (short == 1)
                 std.fmt.bufPrint(buf, menu_words.more_enhancers[0], .{short}) catch unreachable
             else
@@ -396,7 +396,7 @@ fn refusal(
 }
 
 test "the camera follows the focus and stays inside the atlas" {
-    var menu: UiSkilltreeMenu = .{};
+    var menu: SkilltreeMenu = .{};
     for ([_][2]f32{ .{ 0, 0 }, .{ 480, 360 }, .{ 960, 720 } }) |focus| {
         menu.focus = focus;
         for ([_][2]f32{ .{ 240, 180 }, .{ 320, 180 }, .{ 420, 180 } }) |view| {
@@ -409,12 +409,12 @@ test "the camera follows the focus and stays inside the atlas" {
 
 test "every refusal names what is missing and fits the board" {
     var buf: [64]u8 = undefined;
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        var skilltree: Skilltree = .{ .enhancers = 0 };
-        const why = UiSkilltreeMenu.status(&skilltree, node);
+    for (std.enums.values(node.Id)) |node_id| {
+        var tree: Skilltree = .{ .enhancers = 0 };
+        const why = SkilltreeMenu.status(&tree, node_id);
         if (why == .owned or why == .buyable) continue;
         inline for (ui_text.languages) |lang| {
-            const line = refusal(lang, &buf, &skilltree, node, why);
+            const line = refusal(lang, &buf, &tree, node_id, why);
             try std.testing.expect(line.len > 0);
             try std.testing.expect(plank.fits(line, .{}, .left));
         }
@@ -423,7 +423,7 @@ test "every refusal names what is missing and fits the board" {
 
 test "the tag's line fits between its nails at every branch's full count" {
     var buf: [40]u8 = undefined;
-    inline for (ui_text.languages) |lang| for (std.enums.values(skilltree_node.Branch)) |branch| {
+    inline for (ui_text.languages) |lang| for (std.enums.values(node.Branch)) |branch| {
         const all = owned_in(&.{}, branch)[1];
         const name = lang.tree_menu.branches.get(branch);
         const line = try std.fmt.bufPrint(&buf, lang.tree_menu.count, .{ name, all, all });
@@ -432,12 +432,12 @@ test "the tag's line fits between its nails at every branch's full count" {
 }
 
 test "the board's lines stay on the planks: about inside, the name clear of the cost" {
-    try std.testing.expect(ui_skilltree_word.max_about_px <= plank.w);
+    try std.testing.expect(skilltree_word.max_about_px <= plank.w);
     var have_buf: [16]u8 = undefined;
     inline for (ui_text.languages) |lang| {
         const have = try std.fmt.bufPrint(&have_buf, lang.tree_menu.enhancers, .{999});
-        for (std.enums.values(skilltree_node.Id)) |node| {
-            const cost: i32 = skilltree_node.info(node).cost;
+        for (std.enums.values(node.Id)) |node_id| {
+            const cost: i32 = node.info(node_id).cost;
             const left = count_space.x_of(
                 have,
                 .{},
@@ -445,7 +445,7 @@ test "the board's lines stay on the planks: about inside, the name clear of the 
             ) + ui_text.layout.extent(have, .{}).left;
             const room = left - 8 - cost * capsule_pitch - 4;
             const name_space: ui_text.layout.Space = .{ .w = @intCast(room), .edge = 0 };
-            const name = lang.tree.get(node).name;
+            const name = lang.tree.get(node_id).name;
             try std.testing.expect(name_space.fits(name, board_name_look, .left));
         }
     }
@@ -463,27 +463,27 @@ test "a chain's top level shows the full look and the lower ones spread evenly" 
     try t.expectEqual(@as(u8, 5), ring_of(.claws_2));
     try t.expectEqual(@as(u8, 5), ring_of(.red_eyes));
     try t.expectEqual(@as(u8, 0), ring_of(.blade_root));
-    for (std.enums.values(skilltree_node.Id)) |node| {
-        try t.expect(ring_of(node) <= art_menu_skilltree.level_rings);
+    for (std.enums.values(node.Id)) |node_id| {
+        try t.expect(ring_of(node_id) <= skilltree.level_rings);
     }
 }
 
 test "the rise moves the camera every tick in a tall view too and lands where it settles" {
     for ([_][2]f32{ .{ 320, 180 }, .{ 420, 360 }, .{ 640, 600 } }) |view| {
-        var skilltree: Skilltree = .{};
-        var menu: UiSkilltreeMenu = .{ .node = .punch_2 };
+        var tree: Skilltree = .{};
+        var menu: SkilltreeMenu = .{ .selected = .punch_2 };
         menu.open();
         const start = camera(&menu, view);
         var last = start;
         var stills: usize = 0;
-        for (0..UiSkilltreeMenu.rise_ticks) |_| {
-            _ = menu.step(&skilltree, .{});
+        for (0..SkilltreeMenu.rise_ticks) |_| {
+            _ = menu.step(&tree, .{});
             const cam = camera(&menu, view);
             try std.testing.expect(cam[1] <= last[1]);
             if (cam[1] == last[1]) stills += 1;
             last = cam;
         }
-        if (start[1] - last[1] > 4 * UiSkilltreeMenu.rise_ticks) try std.testing.expect(stills <=
+        if (start[1] - last[1] > 4 * SkilltreeMenu.rise_ticks) try std.testing.expect(stills <=
             2);
         try std.testing.expect(!menu.rising());
         try std.testing.expectEqual(last, camera(&menu, view));
@@ -492,39 +492,40 @@ test "the rise moves the camera every tick in a tall view too and lands where it
 
 test "the hold arc and every ring circle the middle the cursor frames" {
     const middle = bud_middle(.{ 200, 150 }, .{ 40, 30 });
-    var corners: [4]engine_shader_layout.Sprite = undefined;
+    var corners: [4]layout.Sprite = undefined;
     _ = cursor_corners(&corners, middle, 0);
     const size: f32 = art_hud.cursor_px;
     const framed = [2]f32{
         corners[0].x + corners[3].x + size,
         corners[0].y + corners[3].y + size,
     };
-    const full_arc = art_menu_skilltree.arc(art_menu_skilltree.arc_frames, middle[0], middle[1]);
+    const full_arc = skilltree.arc(skilltree.arc_frames, middle[0], middle[1]);
     try expect_ringed(framed, full_arc);
-    const first_radius = art_menu_skilltree.ring_first_radius;
-    for (first_radius..first_radius + art_menu_skilltree.ring_frames) |radius| {
+    const first_radius = skilltree.ring_first_radius;
+    for (first_radius..first_radius + skilltree.ring_frames) |radius| {
         for ([_]bool{ false, true }) |sand| {
-            const ring = art_menu_skilltree.ring(@intCast(radius), sand, middle[0], middle[1]);
+            const ring = skilltree.ring(@intCast(radius), sand, middle[0], middle[1]);
             try expect_ringed(framed, ring);
         }
     }
 }
 
 // within half a px: an odd wide ring has no middle on the even cursor frame
-fn expect_ringed(framed: [2]f32, sprite: engine_shader_layout.Sprite) !void {
+fn expect_ringed(framed: [2]f32, sprite: layout.Sprite) !void {
     const drawn = drawn_ends_sum(sprite);
     for (framed, drawn) |want, got| try std.testing.expect(@abs(want - got) <= 1);
 }
 
 // a menu sprite's drawn px on screen: left plus right edge, top plus bottom edge
-fn drawn_ends_sum(sprite: engine_shader_layout.Sprite) [2]f32 {
-    const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
-    const size: engine_shader_layout.Size = @bitCast(sprite.size);
-    const tile: usize = engine_shader_layout.tile_px;
+fn drawn_ends_sum(sprite: layout.Sprite) [2]f32 {
+    const sheet_cell: layout.Cell = @bitCast(sprite.cell);
+    const size: layout.Size = @bitCast(sprite.size);
+    const tile: usize = layout.tile_px;
     var low = [2]usize{ std.math.maxInt(usize), std.math.maxInt(usize) };
     var high = [2]usize{ 0, 0 };
     for (0..size.h * tile) |y| for (0..size.w * tile) |x| {
-        if (art_base_sheet.menu_pixel(cell.tx * tile + x, cell.ty * tile + y) == 0) continue;
+        const pixel = base_sheet.menu_pixel(sheet_cell.tx * tile + x, sheet_cell.ty * tile + y);
+        if (pixel == 0) continue;
         low = .{ @min(low[0], x), @min(low[1], y) };
         high = .{ @max(high[0], x + 1), @max(high[1], y + 1) };
     };

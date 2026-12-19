@@ -1,10 +1,10 @@
 //! chip recipes of the survey tripod: steps, spot, plant, whine, blink, crack
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const part = @import("../part.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const segment = @import("engine:audio/segment.zig");
 
-fn pole(comptime hz: f32, comptime rattle: f32) []const engine_audio_synth.Segment {
+fn pole(comptime hz: f32, comptime rattle: f32) []const audio_synth.Segment {
     return &.{
         .{
             .wave = .triangle,
@@ -28,12 +28,12 @@ fn pole(comptime hz: f32, comptime rattle: f32) []const engine_audio_synth.Segme
 pub const tripod_step = pole(230, 1900);
 pub const tripod_step_b = pole(205, 1720);
 
-pub const tripod_spot: []const engine_audio_synth.Segment =
-    &(part.relay(1400, 0.423) ++ [_]engine_audio_synth.Segment{
-        engine_audio_segment.rest(0.03),
+pub const tripod_spot: []const audio_synth.Segment =
+    &(part.relay(1400, 0.423) ++ [_]audio_synth.Segment{
+        segment.rest(0.03),
     } ++
         part.relay(1900, 0.465) ++
-        [_]engine_audio_synth.Segment{
+        [_]audio_synth.Segment{
             .{
                 .wave = .triangle,
                 .dur = 0.09,
@@ -55,7 +55,7 @@ pub const tripod_spot: []const engine_audio_synth.Segment =
             },
         });
 
-const foot_set: engine_audio_synth.Segment = .{
+const foot_set: audio_synth.Segment = .{
     .wave = .triangle,
     .dur = 0.022,
     .freq = 170,
@@ -63,18 +63,18 @@ const foot_set: engine_audio_synth.Segment = .{
     .vol = 0.2,
     .attack = 0.001,
 };
-const foot_gap: engine_audio_synth.Segment =
+const foot_gap: audio_synth.Segment =
     .{ .wave = .triangle, .dur = 0.02, .freq = 115, .vol = 0 };
-pub const tripod_plant: []const engine_audio_synth.Segment = &.{
+pub const tripod_plant: []const audio_synth.Segment = &.{
     foot_set,
     foot_gap,
-    engine_audio_segment.with(foot_set, .{ .freq = 185, .vol = 0.17 }),
+    segment.with(foot_set, .{ .freq = 185, .vol = 0.17 }),
     foot_gap,
-    engine_audio_segment.with(foot_set, .{ .freq = 160, .vol = 0.19 }),
+    segment.with(foot_set, .{ .freq = 160, .vol = 0.19 }),
     foot_gap,
     bob_ting,
 };
-const bob_ting: engine_audio_synth.Segment = .{
+const bob_ting: audio_synth.Segment = .{
     .wave = .triangle,
     .dur = 0.16,
     .freq = 2640,
@@ -85,7 +85,7 @@ const bob_ting: engine_audio_synth.Segment = .{
     .vibrato = 0.004,
 };
 
-pub const tripod_tick: []const engine_audio_synth.Segment = &.{
+pub const tripod_tick: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.004,
@@ -109,7 +109,7 @@ pub const tripod_tick: []const engine_audio_synth.Segment = &.{
 pub const tripod_whine_rise = 9.0 / 60.0;
 pub const tripod_blink = 2.0 / 60.0;
 pub const tripod_whine_last = 12.0 / 60.0;
-const whine_hum: engine_audio_synth.Segment = .{
+const whine_hum: audio_synth.Segment = .{
     .wave = .triangle,
     .dur = tripod_whine_rise,
     .freq = 220,
@@ -120,11 +120,11 @@ const whine_hum: engine_audio_synth.Segment = .{
     .soft = 0.6,
     .attack = 0.01,
 };
-pub const tripod_whine: []const engine_audio_synth.Segment = &[_]engine_audio_synth.Segment{
+pub const tripod_whine: []const audio_synth.Segment = &[_]audio_synth.Segment{
     whine_hum,
     .{ .wave = .triangle, .dur = tripod_blink, .freq = 262, .vol = 0 },
     .{ .wave = .noise, .dur = 0.004, .freq = 6000, .vol = 0.25, .soft = 0.7, .attack = 0.001 },
-    engine_audio_segment.with(whine_hum, .{
+    segment.with(whine_hum, .{
         .dur = tripod_whine_last - 0.004,
         .freq = 275,
         .freq_end = 345,
@@ -134,7 +134,7 @@ pub const tripod_whine: []const engine_audio_synth.Segment = &[_]engine_audio_sy
     }),
 };
 
-pub const tripod_crack: []const engine_audio_synth.Segment = &.{
+pub const tripod_crack: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 14000, .vol = 0.42, .vol_end = 0.3, .attack = 0.0008 },
     .{
         .wave = .noise,
@@ -157,8 +157,8 @@ pub const tripod_crack: []const engine_audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.11, .freq = 95, .freq_end = 48, .vol = 0.3 },
 };
 
-pub const tripod_lost: []const engine_audio_synth.Segment =
-    &(part.relay(900, 0.24) ++ [_]engine_audio_synth.Segment{
+pub const tripod_lost: []const audio_synth.Segment =
+    &(part.relay(900, 0.24) ++ [_]audio_synth.Segment{
         .{
             .wave = .triangle,
             .dur = 0.14,
@@ -169,10 +169,10 @@ pub const tripod_lost: []const engine_audio_synth.Segment =
             .soft = 0.6,
             .attack = 0.005,
         },
-        engine_audio_segment.rest(0.03),
+        segment.rest(0.03),
     } ++ part.relay(600, 0.133));
 
-const steam: engine_audio_synth.Segment = .{
+const steam: audio_synth.Segment = .{
     .wave = .noise,
     .dur = 0.12,
     .freq = 6500,
@@ -181,12 +181,12 @@ const steam: engine_audio_synth.Segment = .{
     .vol_end = 0.05,
     .soft = 0.35,
 };
-pub const tripod_cool: []const engine_audio_synth.Segment = &[_]engine_audio_synth.Segment{
-    engine_audio_segment.with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
+pub const tripod_cool: []const audio_synth.Segment = &[_]audio_synth.Segment{
+    segment.with(steam, .{ .vol = 0.023, .vol_end = 0.088, .attack = 0.03 }),
     part.ting(2100, 0.059),
-    engine_audio_segment.with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
+    segment.with(steam, .{ .vol = 0.059, .vol_end = 0.047 }),
     part.ting(1750, 0.047),
-    engine_audio_segment.with(steam, .{
+    segment.with(steam, .{
         .dur = 0.16,
         .freq = 4500,
         .freq_end = 3000,
@@ -195,8 +195,8 @@ pub const tripod_cool: []const engine_audio_synth.Segment = &[_]engine_audio_syn
     part.ting(2450, 0.035),
     .{ .wave = .triangle, .dur = 0.07, .freq = 150, .freq_end = 105, .vol = 0.117, .detune = 1758 },
 };
-pub const tripod_wake: []const engine_audio_synth.Segment =
-    &(part.relay(520, 0.578) ++ [_]engine_audio_synth.Segment{
+pub const tripod_wake: []const audio_synth.Segment =
+    &(part.relay(520, 0.578) ++ [_]audio_synth.Segment{
         .{
             .wave = .triangle,
             .dur = 0.07,
@@ -214,7 +214,7 @@ pub const tripod_wake: []const engine_audio_synth.Segment =
         .{ 0.096, 0.289 },
         700,
         0.386,
-    ) ++ [_]engine_audio_synth.Segment{
+    ) ++ [_]audio_synth.Segment{
         .{
             .wave = .triangle,
             .dur = 0.15,
@@ -237,26 +237,26 @@ pub const tripod_wake: []const engine_audio_synth.Segment =
         },
     });
 
-fn ratchet(comptime hz: f32) [2]engine_audio_synth.Segment {
+fn ratchet(comptime hz: f32) [2]audio_synth.Segment {
     return .{
         .{ .wave = .pulse, .duty = 0.125, .dur = 0.014, .freq = hz, .vol = 0.24, .attack = 0.001 },
         .{ .wave = .pulse, .dur = 0.041, .freq = hz, .vol = 0 },
     };
 }
-pub const tripod_cock: []const engine_audio_synth.Segment =
+pub const tripod_cock: []const audio_synth.Segment =
     &(ratchet(900) ++ ratchet(1010) ++ ratchet(1130) ++ ratchet(1270));
-pub const tripod_stab: []const engine_audio_synth.Segment = &.{
+pub const tripod_stab: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.05, .freq = 8000, .freq_end = 2400, .vol = 0.26, .soft = 0.6 },
     .{ .wave = .triangle, .dur = 0.035, .freq = 1800, .freq_end = 900, .vol = 0.15 },
 };
 
-fn pole_click(comptime hz: f32) [2]engine_audio_synth.Segment {
+fn pole_click(comptime hz: f32) [2]audio_synth.Segment {
     return .{
         .{ .wave = .pulse, .duty = 0.125, .dur = 0.012, .freq = hz, .vol = 0.08, .attack = 0.001 },
         .{ .wave = .pulse, .dur = 0.05, .freq = hz, .vol = 0 },
     };
 }
-const lens_power: engine_audio_synth.Segment = .{
+const lens_power: audio_synth.Segment = .{
     .wave = .pulse,
     .duty = 0.125,
     .dur = 0.15,
@@ -265,15 +265,15 @@ const lens_power: engine_audio_synth.Segment = .{
     .vol = 0.045,
     .soft = 0.6,
 };
-pub const tripod_fold: []const engine_audio_synth.Segment = &(pole_click(
+pub const tripod_fold: []const audio_synth.Segment = &(pole_click(
     1400,
 ) ++ pole_click(1100) ++ pole_click(850) ++
-    [_]engine_audio_synth.Segment{
+    [_]audio_synth.Segment{
         .{ .wave = .triangle, .dur = 0.08, .freq = 140, .freq_end = 90, .vol = 0.13 },
         lens_power,
     });
-pub const tripod_unfold: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
-    engine_audio_segment.with(lens_power, .{
+pub const tripod_unfold: []const audio_synth.Segment = &([_]audio_synth.Segment{
+    segment.with(lens_power, .{
         .freq = 200,
         .freq_end = 1200,
         .vol = 0.02,
@@ -282,7 +282,7 @@ pub const tripod_unfold: []const engine_audio_synth.Segment = &([_]engine_audio_
     }),
 } ++ pole_click(850) ++ pole_click(1100) ++ pole_click(1400));
 
-pub const tripod_death: []const engine_audio_synth.Segment = &.{
+pub const tripod_death: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 12500, .vol = 0.18, .attack = 0.0008 },
     .{
         .wave = .triangle,

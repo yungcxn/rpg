@@ -1,19 +1,19 @@
 //! what the game hands a mixer once: its sounds and calls by id, its beds
 
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const call_id = @import("call_id.zig");
-const bed = @import("bed.zig");
+const ambience_bed = @import("bed.zig");
 
 /// at unit volume, as tools and tests measure the mix
-pub const all: EngineAudioMixer.Tables = .{
+pub const all: Mixer.Tables = .{
     .clips = &audio_sfx.bank.clips,
     .calls = &call_id.table,
-    .beds = &bed.beds.values,
+    .beds = &ambience_bed.beds.values,
 };
 
 /// what the game plays: all of it at the master volume
-pub const played: EngineAudioMixer.Tables = .{
+pub const played: Mixer.Tables = .{
     .clips = all.clips,
     .calls = all.calls,
     .beds = all.beds,
@@ -21,7 +21,7 @@ pub const played: EngineAudioMixer.Tables = .{
 };
 
 /// sounds and calls without the beds under them (a voice or a mob heard alone)
-pub const no_beds: EngineAudioMixer.Tables = .{
+pub const no_beds: Mixer.Tables = .{
     .clips = &audio_sfx.bank.clips,
     .calls = &call_id.table,
 };

@@ -4,11 +4,11 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const px_args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
-const raster_render = @import("raster/render.zig");
+const render = @import("raster/render.zig");
 
 const max_free_listed = 20;
 
@@ -33,7 +33,7 @@ pub fn write_relief(
     x0: usize,
     y0: usize,
     w: usize,
-    relief: []const raster_render.Relief,
+    relief: []const render.Relief,
 ) !void {
     const elevation, const normal_map = maps;
     const h = relief.len / w;
@@ -54,7 +54,7 @@ test "relief: lifts into the elevation map, normals at full height, the rest cle
     var e: [3 * 4]u8 = @splat(9);
     var m: [3 * 4]u8 = @splat(9);
     const maps = [2]png.Rgba{ .{ .w = 3, .h = 1, .px = &e }, .{ .w = 3, .h = 1, .px = &m } };
-    const lifts = [_]raster_render.Relief{
+    const lifts = [_]render.Relief{
         .{ .drawn = true, .lift = 7, .normal = .{ 0, 1, 0 } },
         .{},
     };
@@ -118,7 +118,7 @@ test "free: a rect is clear only when every tile in it is" {
 
 pub fn get_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
-    const rect = try args.rect(words);
+    const rect = try px_args.rect(words);
     try out.print("# get {s} {s} {s} {s}\n", .{ words[0], words[1], words[2], words[3] });
     try print_legend(out);
     try art.Grid.print(out, try read(arena, try ctx.read_sheet(), rect));
@@ -170,7 +170,7 @@ pub fn grow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     try out.print("grew the sheet, normals and elevation to {d} px high\n", .{h});
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "get",
         .args = "<tx> <ty> <w> <h>",

@@ -1,52 +1,52 @@
 //! the windows over the world: pause menu, skill tree, binder, bag, their arrow keys, ui motion
 
 const std = @import("std");
-const UiWindows = @import("../ui/Windows.zig");
+const Windows = @import("../ui/Windows.zig");
 const Skilltree = @import("../Skilltree.zig");
 const Player = @import("../Player.zig");
-const PlayerInventory = @import("../player/Inventory.zig");
-const CardBinder = @import("../card/Binder.zig");
-const ui_motion = @import("../ui/motion.zig");
-const WorldAmbienceHeard = @import("../world/ambience/Heard.zig");
-const world_interact = @import("world/interact.zig");
+const Inventory = @import("../player/Inventory.zig");
+const Binder = @import("../card/Binder.zig");
+const motion = @import("../ui/motion.zig");
+const Heard = @import("../world/ambience/Heard.zig");
+const interact = @import("world/interact.zig");
 const recipe = @import("recipe");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipe.Id);
 const input_control = @import("../input/control.zig");
 const item_catalog = @import("../item/catalog.zig");
-const player_health = @import("../player/health.zig");
-const item = @import("../item.zig");
-const UiBag = @import("../ui/Bag.zig");
-const fight_combat = @import("../fight/combat.zig");
+const health = @import("../player/health.zig");
+const game_item = @import("../item.zig");
+const Bag = @import("../ui/Bag.zig");
+const combat = @import("../fight/combat.zig");
 const fight_form = @import("../fight/form.zig");
 
 pub const Context = struct {
-    windows: *UiWindows,
-    ui: *ui_motion.State,
+    windows: *Windows,
+    ui: *motion.State,
     prev: *input_control.Actions,
     skilltree: *Skilltree,
-    cards: *CardBinder,
-    inventory: *PlayerInventory,
+    cards: *Binder,
+    inventory: *Inventory,
     player: *Player,
-    vitals: *player_health.Vitals,
+    vitals: *health.Vitals,
     sounds: *Sounds,
-    calls: *WorldAmbienceHeard.Calls,
+    calls: *Heard.Calls,
     hint_t: *u8,
     talking: bool,
 };
 
 // the skill tree or the binder up, over the pause menu when it was up
-fn over(windows: *UiWindows, window: UiWindows.Id) void {
+fn over(windows: *Windows, window: Windows.Id) void {
     windows.menu_under = windows.top == .menu;
     windows.top = window;
 }
 
-fn close_over(windows: *UiWindows) void {
+fn close_over(windows: *Windows) void {
     windows.top = if (windows.menu_under) .menu else null;
     windows.menu_under = false;
 }
 
 // in a window the arrows browse, as the d-pad does; in the world up and down do nothing yet
-pub fn arrows(windows: *const UiWindows, raw: input_control.Actions) input_control.Actions {
+pub fn arrows(windows: *const Windows, raw: input_control.Actions) input_control.Actions {
     if (windows.top == null) return raw;
     var out = raw;
     if (raw.contains(.left_hand)) out.insert(.left);
@@ -66,14 +66,14 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
         context.sounds.insert(.bag_open);
         return;
     }
-    const was = UiBag.px_of(context.windows.bag.at);
+    const was = Bag.px_of(context.windows.bag.at);
     const right = context.inventory.right_hand;
     const held_at = std.mem.indexOfScalar(
-        ?fight_combat.Weapon,
+        ?combat.Weapon,
         &right.slots,
         context.player.weapon,
     );
-    const ev: UiBag.Event = ev: {
+    const ev: Bag.Event = ev: {
         if (key or esc) break :ev context.windows.bag.back();
         if (nav[0] != 0 or nav[1] != 0) break :ev context.windows.bag.nav(nav);
         if (use) break :ev context.windows.bag.press(context.inventory);
@@ -82,7 +82,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
     switch (ev) {
         .none => {},
         .moved => {
-            const now = UiBag.px_of(context.windows.bag.at);
+            const now = Bag.px_of(context.windows.bag.at);
             context.ui.cursor.glide(.{ now[0] - was[0], now[1] - was[1] });
         },
         .lifted, .dropped, .put_back => {
@@ -94,7 +94,7 @@ pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
             if (!right.holds(player.weapon)) player.weapon = there orelse right.next(player.weapon);
         },
         .refused => context.sounds.insert(.clunk),
-        .use => eat(context, UiBag.food_index(context.inventory, context.windows.bag.at).?),
+        .use => eat(context, Bag.food_index(context.inventory, context.windows.bag.at).?),
         .close => {
             context.windows.top = null;
             context.sounds.insert(.bag_close);
@@ -164,7 +164,7 @@ fn step_cards(context: Context, actions: input_control.Actions, leave: bool) voi
         return;
     }
     const confirm = actions.contains(.interact) and !context.prev.contains(.interact);
-    const event = context.windows.cards.step(context.cards, world_interact.near_well(
+    const event = context.windows.cards.step(context.cards, interact.near_well(
         context.player,
     ), .{
         .dir = arrows_moved(context.prev.*, actions),
@@ -184,7 +184,7 @@ pub fn ui(context: Context) void {
     screen.menu.set(context.windows.open(.menu));
     screen.step();
     const bar_max = context.skilltree.vessel;
-    const fill = player_health.bar_fill(context.vitals.stamina, bar_max);
+    const fill = health.bar_fill(context.vitals.stamina, bar_max);
     screen.hud.stamina(fill, bar_max, context.player.events.denied);
     screen.hud.mana(context.player.events.no_mana);
     screen.hud.hearts(context.vitals.health);
@@ -192,7 +192,7 @@ pub fn ui(context: Context) void {
     context.hint_t.* +|= 1;
     const counts = context.inventory.counts();
     sync_forms(context.skilltree, &counts);
-    for (std.enums.values(item.Id)) |id| screen.hud.stock(id, counts.getPtrConst(id).*);
+    for (std.enums.values(game_item.Id)) |id| screen.hud.stock(id, counts.getPtrConst(id).*);
 }
 
 fn arrows_moved(prev: input_control.Actions, actions: input_control.Actions) [2]i8 {
@@ -208,7 +208,7 @@ pub fn eat(context: Context, slot: u8) void {
     const full = context.vitals.health >= context.skilltree.max_health;
     const refused = info.heals == 0 or full or !context.inventory.take(id);
     if (refused) return;
-    context.vitals.health = player_health.heal(
+    context.vitals.health = health.heal(
         context.vitals.health,
         info.heals,
         context.skilltree.max_health,
@@ -218,7 +218,7 @@ pub fn eat(context: Context, slot: u8) void {
 }
 
 // the skill tree opens a form's branch once its ring is owned
-pub fn sync_forms(skilltree: *Skilltree, counts: *const std.EnumArray(item.Id, u8)) void {
+pub fn sync_forms(skilltree: *Skilltree, counts: *const std.EnumArray(game_item.Id, u8)) void {
     for (fight_form.non_human) |form| {
         const owned = counts.getPtrConst(item_catalog.ring_of(form).?).* > 0;
         skilltree.owned_forms.setPresent(form, owned);

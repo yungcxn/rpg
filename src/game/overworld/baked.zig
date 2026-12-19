@@ -1,22 +1,22 @@
 //! the baked map and what is placed on it
 
-const engine_draw = @import("engine:draw.zig");
+const draw = @import("engine:draw.zig");
 
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const item = @import("../item.zig");
+const layout = @import("engine:shader/layout.zig");
+const game_item = @import("../item.zig");
 const entity_mob = @import("../entity/mob.zig");
 const world_grid = @import("../world/grid.zig");
 const world_ground = @import("../world/ground.zig");
-const world_air = @import("../world/air.zig");
+const air = @import("../world/air.zig");
 const art_ground = @import("../art/ground.zig");
-const art_prop = @import("../art/prop.zig");
-const entity_interactable = @import("../entity/interactable.zig");
+const prop = @import("../art/prop.zig");
+const interactable = @import("../entity/interactable.zig");
 const entity_object = @import("../entity/object.zig");
-const art_base_stamp = @import("../art/base/stamp.zig");
+const Stamp = @import("../art/base/Stamp.zig");
 
-pub const Placed = struct { stamp: art_base_stamp.Stamp, x: i32, y: i32 };
+pub const Placed = struct { stamp: Stamp, x: i32, y: i32 };
 
-pub const PlacedHouse = struct { at: [2]f32, windows: []const art_prop.Window, stamp: u8 };
+pub const PlacedHouse = struct { at: [2]f32, windows: []const prop.Window, stamp: u8 };
 
 pub const max_houses = 8;
 
@@ -26,7 +26,7 @@ pub const Overworld = struct {
     cells: [world_grid.w * world_grid.h][2]u32,
     solid: world_grid.Tiles.Solid,
     cover: world_grid.Tiles.Solid,
-    props: []const engine_shader_layout.Sprite,
+    props: []const layout.Sprite,
     stamps: []const Placed,
     houses: []const PlacedHouse,
     // subpixels (engine/fixed.zig): where the player starts
@@ -34,7 +34,7 @@ pub const Overworld = struct {
     princess: [2]f32,
     // whole px, as obj_pos and dummy
     interactable_pos: []const [2]i32,
-    interactable_kind: []const entity_interactable.Interactable,
+    interactable_kind: []const interactable.Kind,
     interactable_arg: []const u8,
     obj_pos: []const [2]i32,
     obj_kind: []const entity_object.Object,
@@ -57,11 +57,11 @@ pub const Overworld = struct {
     puddle_pos: []const [2]f32,
     puddle_fill: []const f32,
     pickup_pos: []const [2]f32,
-    pickup_item: []const item.Id,
+    pickup_item: []const game_item.Id,
     heart_piece_pos: []const [2]f32,
     map_hash: u64,
 
-    pub fn map_image(self: *const Overworld) engine_draw.Image {
+    pub fn map_image(self: *const Overworld) draw.Image {
         const texels = map_texels(&self.cells);
         return .{ .w = world_grid.w, .h = world_grid.h, .texels = texels, .hash = self.map_hash };
     }
@@ -80,7 +80,7 @@ pub const Overworld = struct {
         return world_grid.Tiles.is_solid_in(&self.solid, tx, ty);
     }
 
-    pub fn air_land(self: *const Overworld) world_air.Land {
+    pub fn air_land(self: *const Overworld) air.Land {
         return .{
             .trees = self.trees,
             .solid = &self.solid,

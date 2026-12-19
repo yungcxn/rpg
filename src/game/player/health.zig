@@ -1,10 +1,10 @@
 //! the player's health in hp: hits, death, healing, a heart's look; the stamina and mana bars
 
 const std = @import("std");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const art_hud = @import("../art/hud.zig");
-const fight_combat = @import("../fight/combat.zig");
-const fight_hp = @import("../fight/hp.zig");
+const combat = @import("../fight/combat.zig");
+const hp = @import("../fight/hp.zig");
 const Skilltree = @import("../Skilltree.zig");
 
 // stamina and mana share the vessel: their max, raised by vessel pieces (Skilltree)
@@ -15,7 +15,7 @@ pub const form_min = form_max / 4.0;
 pub const wet_ground = 0.3;
 pub const stamina_rest_ticks = 40;
 const stamina_regen = 0.3;
-const mana_refill_ticks: f32 = fight_combat.mana_refill_s * engine_shader_layout.ticks_per_second;
+const mana_refill_ticks: f32 = combat.mana_refill_s * layout.ticks_per_second;
 const mana_per_tick = Skilltree.start_vessel / mana_refill_ticks;
 
 pub const Vitals = struct {
@@ -66,10 +66,10 @@ pub fn heal(health: u16, amount: u16, full: u16) u16 {
 pub const Look = enum { empty, cracked, half, full_cracked, full };
 
 pub fn look(health: u16, i: usize) Look {
-    const held = @min(fight_hp.heart, health -| @as(u16, @intCast(i * fight_hp.heart)));
-    if (held == fight_hp.heart) return .full;
-    if (held > fight_hp.half_heart) return .full_cracked;
-    if (held == fight_hp.half_heart) return .half;
+    const held = @min(hp.heart, health -| @as(u16, @intCast(i * hp.heart)));
+    if (held == hp.heart) return .full;
+    if (held > hp.half_heart) return .full_cracked;
+    if (held == hp.half_heart) return .half;
     return if (held > 0) .cracked else .empty;
 }
 
@@ -93,14 +93,14 @@ pub fn bar_fill(points: f32, vessel: u16) u8 {
 
 test "a fight_hp.heart's halves: full at 10 hp, cracked under that, empty at none" {
     const t = std.testing;
-    try t.expectEqual(.full, look(3 * fight_hp.heart, 2));
-    try t.expectEqual(.empty, look(3 * fight_hp.heart, 3));
-    try t.expectEqual(.half, look(fight_hp.heart + fight_hp.half_heart, 1));
-    try t.expectEqual(.cracked, look(fight_hp.heart + 1, 1));
-    try t.expectEqual(.cracked, look(fight_hp.heart + fight_hp.half_heart - 1, 1));
-    try t.expectEqual(.full_cracked, look(fight_hp.heart + fight_hp.half_heart + 1, 1));
-    try t.expectEqual(.full_cracked, look(2 * fight_hp.heart - 1, 1));
-    try t.expectEqual(.empty, look(fight_hp.heart, 1));
+    try t.expectEqual(.full, look(3 * hp.heart, 2));
+    try t.expectEqual(.empty, look(3 * hp.heart, 3));
+    try t.expectEqual(.half, look(hp.heart + hp.half_heart, 1));
+    try t.expectEqual(.cracked, look(hp.heart + 1, 1));
+    try t.expectEqual(.cracked, look(hp.heart + hp.half_heart - 1, 1));
+    try t.expectEqual(.full_cracked, look(hp.heart + hp.half_heart + 1, 1));
+    try t.expectEqual(.full_cracked, look(2 * hp.heart - 1, 1));
+    try t.expectEqual(.empty, look(hp.heart, 1));
     try t.expectEqual(.empty, look(0, 0));
     try t.expectEqual(.full, look(std.math.maxInt(u16), 7));
 }

@@ -3,12 +3,12 @@
 // a kind says how its shots fly and what a hit does; a shot runs its kind's speed curve, one
 // speed a tick, and is spent after the last (kb/design/combat.txt shots)
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const fx_particle_kind = @import("../fx/particle/kind.zig");
+const fixed = @import("engine:fixed.zig");
+const particle_kind = @import("../fx/particle/kind.zig");
 const recipe = @import("recipe");
-const fight_combat = @import("../fight/combat.zig");
-const mob = @import("mob.zig");
-const fight_status = @import("../fight/status.zig");
+const combat = @import("../fight/combat.zig");
+const entity_mob = @import("mob.zig");
+const game_fight_status = @import("../fight/status.zig");
 const Status = @import("Status.zig");
 
 const Shots = @This();
@@ -49,7 +49,7 @@ pub const Kind = enum(u8) {
 };
 
 /// a status a shot leaves on a body: `ticks` a stack, up to `max` (one more on a weak mob)
-const Inflict = struct { kind: fight_status.Kind, ticks: u16, max: u3 };
+const Inflict = struct { kind: game_fight_status.Kind, ticks: u16, max: u3 };
 
 pub const Spec = struct {
     // subpixels a tick over its life
@@ -76,15 +76,15 @@ pub const Spec = struct {
     // passes once, a light blow at `home_share` of the damage (caught: system/weapon/Glowy.zig)
     home: []const i32 = &.{},
     hang: u8 = 0,
-    weight: fight_combat.Weight = .light,
+    weight: combat.Weight = .light,
     // subpixels a struck mob is driven on along the flight (Kittygun's blast and heavy round)
     shove: i32 = 0,
     launch: ?recipe.Id = null,
     hit: ?recipe.Id = null,
-    trail: fx_particle_kind.Id,
-    shards: fx_particle_kind.Id,
+    trail: particle_kind.Id,
+    shards: particle_kind.Id,
     // one pop where it strikes, over the trail's burst and the shards
-    impact: ?fx_particle_kind.Id = null,
+    impact: ?particle_kind.Id = null,
     glow_z: f32,
 };
 
@@ -180,7 +180,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .across = 4,
         .up = kitty_up,
         .poise = 2,
-        .shove = engine_fixed.sub(6),
+        .shove = fixed.sub(6),
         .trail = .spark,
         .shards = .spark,
         .impact = .round_hit,
@@ -195,7 +195,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .up = kitty_up,
         .poise = 6,
         .weight = .heavy,
-        .shove = engine_fixed.sub(10),
+        .shove = fixed.sub(10),
         .trail = .spark,
         .shards = .spark,
         .impact = .round_hit,
@@ -303,7 +303,7 @@ fn eased(comptime px: f32, comptime ticks: usize) [ticks]i32 {
 fn subpixels(comptime ticks: usize, comptime px: [ticks]f32) [ticks]i32 {
     @setEvalBranchQuota(20 * ticks);
     var out: [ticks]i32 = undefined;
-    for (&out, px) |*speed, amount| speed.* = engine_fixed.sub(amount);
+    for (&out, px) |*speed, amount| speed.* = fixed.sub(amount);
     return out;
 }
 
@@ -356,7 +356,7 @@ fn rising(comptime top: f32, comptime ticks: usize) [ticks]i32 {
 }
 
 fn steady(comptime px: f32, comptime ticks: usize) [ticks]i32 {
-    return @splat(engine_fixed.sub(px));
+    return @splat(fixed.sub(px));
 }
 
 fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]i32 {
@@ -368,8 +368,8 @@ fn ramp(comptime from: f32, comptime to: f32, comptime ticks: usize) [ticks]i32 
 }
 
 /// the bodies a shot already hit: mob i at bit i, the dummy at `dummy_bit`
-pub const Struck = std.bit_set.Integer(mob.max + 1);
-pub const dummy_bit = mob.max;
+pub const Struck = std.bit_set.Integer(entity_mob.max + 1);
+pub const dummy_bit = entity_mob.max;
 
 n: u8 = 0,
 kind: [max]Kind = undefined,
@@ -416,7 +416,7 @@ pub fn fly(self: *Shots) void {
             continue;
         }
 
-        self.pos[i] += engine_fixed.scale(self.dir[i], speed_at(spec, self.age[i]));
+        self.pos[i] += fixed.scale(self.dir[i], speed_at(spec, self.age[i]));
         i += 1;
     }
 }
@@ -466,7 +466,7 @@ pub fn kill(self: *Shots, i: usize) void {
 
 /// the ground under its middle, in subpixels
 pub fn ground(self: *const Shots, i: usize) @Vector(2, i32) {
-    return self.pos[i] + engine_fixed.from_px(.{ 0, specs.getPtrConst(self.kind[i]).up });
+    return self.pos[i] + fixed.from_px(.{ 0, specs.getPtrConst(self.kind[i]).up });
 }
 
 /// its box in the air in whole px about the px its middle lies in: `along` on the axis it
@@ -475,7 +475,7 @@ pub fn box(self: *const Shots, i: usize) [4]i32 {
     const spec = specs.getPtrConst(self.kind[i]);
     const size: @Vector(2, i32) =
         if (self.level(i)) .{ spec.along, spec.across } else .{ spec.across, spec.along };
-    return engine_fixed.box_about(self.pos[i], size);
+    return fixed.box_about(self.pos[i], size);
 }
 
 /// where a wall stops it, its reach passing wall edges: on the ground line a level flight runs
@@ -483,8 +483,8 @@ pub fn box(self: *const Shots, i: usize) [4]i32 {
 pub fn core(self: *const Shots, i: usize) [4]i32 {
     const spec = specs.getPtrConst(self.kind[i]);
     const drop: i32 = if (self.level(i)) spec.up else 0;
-    const middle = self.pos[i] + engine_fixed.from_px(.{ 0, drop });
-    return engine_fixed.box_about(middle, @splat(spec.along));
+    const middle = self.pos[i] + fixed.from_px(.{ 0, drop });
+    return fixed.box_about(middle, @splat(spec.along));
 }
 
 fn level(self: *const Shots, i: usize) bool {
@@ -493,15 +493,15 @@ fn level(self: *const Shots, i: usize) bool {
 
 /// where the shot came from this tick: hits push away from it
 pub fn back(self: *const Shots, i: usize) @Vector(2, i32) {
-    const speed = @max(engine_fixed.one, speed_at(specs.getPtrConst(self.kind[i]), self.age[i]));
-    return self.pos[i] - engine_fixed.scale(self.dir[i], speed);
+    const speed = @max(fixed.one, speed_at(specs.getPtrConst(self.kind[i]), self.age[i]));
+    return self.pos[i] - fixed.scale(self.dir[i], speed);
 }
 
 const t = std.testing;
 
 test "shots: a steady one flies straight and runs out, the oldest makes room" {
     var shots: Shots = .{};
-    const one = engine_fixed.one;
+    const one = fixed.one;
     shots.spawn(.fire_ball, .player, .{ 10 * one, 10 * one }, .{ one, 0 }, 10);
     shots.fly();
     const speed = specs.get(.fire_ball).speeds[1];
@@ -520,7 +520,7 @@ test "shots: a steady one flies straight and runs out, the oldest makes room" {
 
 test "shots: the moon slash slows down over its curve and lies across its flight" {
     var shots: Shots = .{};
-    shots.spawn(.moon, .player, .{ 0, 0 }, .{ 0, engine_fixed.one }, 1);
+    shots.spawn(.moon, .player, .{ 0, 0 }, .{ 0, fixed.one }, 1);
     shots.fly();
     const early = shots.pos[0][1];
     for (0..10) |_| shots.fly();
@@ -537,7 +537,7 @@ test "shots: no kind moves further than its own box in a tick: none skips a thin
     for (std.enums.values(Kind)) |kind| {
         const spec = specs.get(kind);
         try t.expect(spec.speeds.len > 1);
-        const most = spec.along * engine_fixed.one;
+        const most = spec.along * fixed.one;
         for (spec.speeds) |speed| try t.expect(speed >= 0 and speed <= most);
         for (spec.home) |speed| try t.expect(speed > 0 and speed <= most);
     }

@@ -1,15 +1,15 @@
 //! tests: the leopard form: its strike chain, the two bound roll and the turn, its strips
 
 const std = @import("std");
-const fight_combat = @import("../../fight/combat.zig");
+const combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const bound = @import("../bound.zig");
 const art_form_leopard = @import("../../art/form/leopard.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const fight_form = @import("../../fight/form.zig");
-const look = @import("../look.zig");
+const player_look = @import("../look.zig");
 
-const overworld = &@import("../../overworld.zig").baked;
+const overworld = &@import("../../overworld.zig").built;
 
 fn leopard() Player {
     var player = Player.init(overworld.spawn);
@@ -25,13 +25,13 @@ fn run(player: *Player, input: Player.Input, n: usize) void {
 test "the animal ring's tap changes into the leopard, who fights with strikes and no blade" {
     const player = leopard();
     try std.testing.expectEqual(fight_form.Id.leopard, player.form);
-    try std.testing.expectEqual(fight_combat.Weapon.strikes, player.fighter());
+    try std.testing.expectEqual(combat.Weapon.strikes, player.fighter());
     try std.testing.expect(!player.shape().can_parry and player.shape().bounds);
 }
 
 test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
     var player = leopard();
-    const want = [_]struct { fight_combat.Move, EngineSheetStrip.Strips }{
+    const want = [_]struct { combat.Move, SheetStrip.Strips }{
         .{ .light1, art_form_leopard.jab },
         .{ .light2, art_form_leopard.jab },
         .{ .light3, art_form_leopard.kick },
@@ -41,7 +41,7 @@ test "the strike chain: jab, jab, kick, then a jab again, each its own body" {
         player.update(.{ .press = .light }, &overworld.solid);
         while (player.mode == .attack and player.move != w[0]) player.update(.{}, &overworld.solid);
         try std.testing.expect(player.mode == .attack and player.move == w[0]);
-        try std.testing.expectEqual(w[1].get(player.dir).tx, look.strip(&player).tx);
+        try std.testing.expectEqual(w[1].get(player.dir).tx, player_look.strip(&player).tx);
         while (player.mode == .attack and player.mode_ticks < player.spec().chain_from) {
             player.update(.{}, &overworld.solid);
         }
@@ -52,7 +52,7 @@ test "every strike frame stays inside its strip and the kick ends on the stance 
     var player = leopard();
     player.update(.{ .press = .light }, &overworld.solid);
     while (player.mode == .attack) {
-        try std.testing.expect(look.frame(&player) < look.strip(&player).frames);
+        try std.testing.expect(player_look.frame(&player) < player_look.strip(&player).frames);
         player.update(.{}, &overworld.solid);
     }
 }
@@ -63,10 +63,10 @@ test "the roll: gather, two bounds, the stance; the strip walks its frames in or
     try std.testing.expectEqual(Player.Mode.roll, player.mode);
     var last: u32 = 0;
     while (player.mode == .roll) {
-        const frame = look.frame(&player);
+        const frame = player_look.frame(&player);
         try std.testing.expect(frame >= last and frame < art_form_leopard.frames_of(.roll));
         const roll_tx = art_form_leopard.look.roll.get(player.dir).tx;
-        try std.testing.expectEqual(roll_tx, look.strip(&player).tx);
+        try std.testing.expectEqual(roll_tx, player_look.strip(&player).tx);
         last = frame;
         player.update(.{ .x = 1 }, &overworld.solid);
     }

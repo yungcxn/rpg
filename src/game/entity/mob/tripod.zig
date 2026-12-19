@@ -1,42 +1,42 @@
 //! the survey tripod in play: its beam row, count phases, lens, leg steps and sounds
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
 
-const fight_status = @import("../../fight/status.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const game_fight_status = @import("../../fight/status.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const cue = @import("cue.zig");
-const kind = @import("kind.zig");
-const mob = @import("../mob.zig");
+const mob_kind = @import("kind.zig");
+const entity_mob = @import("../mob.zig");
 
-pub const row = kind.kind_row(.{
+pub const row = mob_kind.kind_row(.{
     // three long jointed legs: the mist stiffens them, the grime clogs every knee, a knife finds
     // a tendon on each
-    .resist = fight_status.resist(.{ .slow = .weak, .gunk = .weak, .hamstrung = .weak }),
+    .resist = game_fight_status.resist(.{ .slow = .weak, .gunk = .weak, .hamstrung = .weak }),
     .heft = .big,
     .shies_light = false,
     .sound_falls_off = true,
     .hp = 80,
     .poise = 5,
     .back = 2,
-    .senses = .{ .spot = engine_fixed.sub(128), .give_up = engine_fixed.sub(224) },
+    .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(224) },
     .size = 48,
     .body = .{ 16, 6, 16, 38 },
     .base = .{ 17, 39, 14, 6 },
     .feet_dy = 17,
-    .attacks = &[_]kind.Attack{kick},
+    .attacks = &[_]mob_kind.Attack{kick},
     .flip = 75,
     .death = 45,
     .wreck_sound = .tripod_death,
-    .run = engine_fixed.sub(0.6),
-    .beam = kind.Beam{
-        .range = engine_fixed.sub(144),
-        .near = engine_fixed.sub(48),
-        .prefer = engine_fixed.sub(96),
-        .view = .{ engine_fixed.sub(152), engine_fixed.sub(82) },
-        .lens = engine_fixed.sub(36),
+    .run = fixed.sub(0.6),
+    .beam = mob_kind.Beam{
+        .range = fixed.sub(144),
+        .near = fixed.sub(48),
+        .prefer = fixed.sub(96),
+        .view = .{ fixed.sub(152), fixed.sub(82) },
+        .lens = fixed.sub(36),
         .plant = 8,
         .count = 150,
         .focus = 90,
@@ -44,30 +44,30 @@ pub const row = kind.kind_row(.{
         .blink = 136,
         .blink_ticks = 2,
         .grace = 8,
-        .follow = engine_fixed.sub(2.0),
+        .follow = fixed.sub(2.0),
         .active = 6,
         .cool = 90,
-        .length = engine_fixed.sub(160),
+        .length = fixed.sub(160),
         .harm = 30,
         .soft = 2,
         .plan = 12,
         .lead = 30,
-        .lead_most = engine_fixed.sub(48),
-        .wake = engine_fixed.sub(32),
+        .lead_most = fixed.sub(48),
+        .wake = fixed.sub(32),
     },
-    .footing = kind.Footing{ .legs = 2, .window = 90 },
+    .footing = mob_kind.Footing{ .legs = 2, .window = 90 },
 });
 pub const beam = row.beam.?;
 
-const kick: kind.Attack = .{
-    .reach = engine_fixed.sub(24),
+const kick: mob_kind.Attack = .{
+    .reach = fixed.sub(24),
     .windup = 16,
     .lock = 10,
     .active = 5,
     .recover = 24,
-    .speed = engine_fixed.sub(0.6),
+    .speed = fixed.sub(0.6),
     .harm = 10,
-    .claw = engine_fixed.sub(10),
+    .claw = fixed.sub(10),
 };
 
 comptime {
@@ -84,7 +84,7 @@ comptime {
 
 pub const seek_swing = 10;
 pub const wander_swing = 17;
-pub const lens_px = std.EnumArray(EngineSheetStrip.Dir, [3]?@Vector(2, f32)).init(.{
+pub const lens_px = std.EnumArray(SheetStrip.Dir, [3]?@Vector(2, f32)).init(.{
     .down = .{ .{ 24, 11 }, .{ 24, 16 }, .{ 24, 9 } },
     .up = .{ null, null, null },
     .right = .{ .{ 31, 8 }, null, .{ 29, 6 } },
@@ -105,12 +105,12 @@ pub fn phase(mobs: *const Mobs, i: usize) ?Phase {
 
 /// in whole px (the view and the beam's draw)
 pub fn lens_at(mobs: *const Mobs, i: usize) @Vector(2, f32) {
-    const core = lens_px.get(EngineSheetStrip.facing(mobs.face[i]))[0] orelse lens_behind;
-    const at: @Vector(2, f32) = @floatFromInt(engine_fixed.px(mobs.pos[i]));
+    const core = lens_px.get(SheetStrip.facing(mobs.face[i]))[0] orelse lens_behind;
+    const at: @Vector(2, f32) = @floatFromInt(fixed.px(mobs.pos[i]));
     return at + core;
 }
 
-pub fn sound(mobs: *const Mobs, i: usize, event: ?mob.Event, tick: u32) ?cue.Heard {
+pub fn sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, tick: u32) ?cue.Heard {
     if (event) |happened| return .{
         .sound = switch (happened) {
             .alert => .tripod_spot,
@@ -162,4 +162,4 @@ pub const Row = struct {
     leg_clock: u8 = 0,
 };
 
-pub const Tripods = @import("engine:data/Slots.zig").Slots(Row, mob.max);
+pub const Tripods = @import("engine:data/Slots.zig").Slots(Row, entity_mob.max);

@@ -1,10 +1,10 @@
 //! the classes drawn by the blade alone: no world sprites, the hand left to the blade
 
-const Seen = @import("Seen.zig");
-const EngineSorted = @import("engine:Sorted.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const FightSeen = @import("Seen.zig");
+const Sorted = @import("engine:Sorted.zig");
+const layout = @import("engine:shader/layout.zig");
 
-pub fn add(_: *EngineSorted, _: Seen) void {}
-pub fn hand(_: *EngineSorted, _: Seen, _: engine_shader_layout.Sprite, _: f32) bool {
+pub fn add(_: *Sorted, _: FightSeen) void {}
+pub fn hand(_: *Sorted, _: FightSeen, _: layout.Sprite, _: f32) bool {
     return false;
 }

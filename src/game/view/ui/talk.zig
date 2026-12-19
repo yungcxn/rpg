@@ -1,20 +1,20 @@
 //! the talk box: a speaker's page typed out on its plate, the arrow when it waits
-const UiDialogueTalk = @import("../../ui/dialogue/Talk.zig");
-const ui_dialogue = @import("../../ui/dialogue.zig");
-const ui_motion = @import("../../ui/motion.zig");
+const Talk = @import("../../ui/dialogue/Talk.zig");
+const dialogue = @import("../../ui/dialogue.zig");
+const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const window = @import("window.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 const arrow_blink_ticks = 20;
 const arrow_dx = 6;
 
 pub fn talk_box(
-    out: []engine_shader_layout.Sprite,
-    talk_now: ?UiDialogueTalk,
-    talk_window: *const ui_motion.Window,
+    out: []layout.Sprite,
+    talk_now: ?Talk,
+    talk_window: *const motion.Window,
     tick: u32,
     view: [2]f32,
 ) usize {
@@ -26,11 +26,11 @@ pub fn talk_box(
 }
 
 /// a talk with its speech given apart, so a test can type out a speech the game has not
-pub const Shown = struct { talk: UiDialogueTalk, speech: *const ui_dialogue.Speech };
+pub const Shown = struct { talk: Talk, speech: *const dialogue.Speech };
 
 pub fn box(
-    out: []engine_shader_layout.Sprite,
-    talk_window: *const ui_motion.Window,
+    out: []layout.Sprite,
+    talk_window: *const motion.Window,
     tick: u32,
     view: [2]f32,
     shown: ?Shown,
@@ -48,13 +48,13 @@ pub fn box(
     const text_y = at.y + window.talk_text_dy;
     if (talk.turning()) |turn_tick| {
         const old = speech.pages[talk.page - 1];
-        const scroll: u8 = if (turn_tick < ui_motion.dip_ticks)
+        const scroll: u8 = if (turn_tick < motion.dip_ticks)
             0
         else
-            (turn_tick - ui_motion.dip_ticks + 1) * ui_motion.scroll_px;
+            (turn_tick - motion.dip_ticks + 1) * motion.scroll_px;
         const style: lettering.Ink = .{ .tick = tick, .scroll = scroll };
         n += lettering.text_at(out[n..], old, text_x, text_y, style);
-        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < ui_motion.dip_ticks));
+        n += arrow(out[n..], at, size.w, @intFromBool(turn_tick < motion.dip_ticks));
         return n;
     }
 
@@ -75,9 +75,9 @@ pub fn box(
     return n;
 }
 
-pub fn arrow(out: []engine_shader_layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
+pub fn arrow(out: []layout.Sprite, at: plate.Placed, width: u32, dip: u1) usize {
     const x = at.x + @as(f32, @floatFromInt(width)) - plate.inset - arrow_dx;
     const y = at.y + @as(f32, window.talk_size.h) - plate.inset + @as(f32, @floatFromInt(dip));
-    out[0] = engine_sheet_cell.hud(x, y, art_hud.next_arrow);
+    out[0] = cell.hud(x, y, art_hud.next_arrow);
     return 1;
 }

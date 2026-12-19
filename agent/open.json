@@ -255,11 +255,21 @@
         {
           "id": "import-stem-names",
           "title": "import names: the shortest unique tail of the path over every tracked .zig (Q&A done)",
+          "state": "done",
+          "notes": [
+            "built: layer names, twins per folder, --fix (ast renamer, pub roots); ~2100 renamed",
+            "api clashes renamed (sky, sprites, built, hurt_player...), 89 locals; 120 lines wrapped",
+            "left: full gate running; then work done"
+          ]
+        },
+        {
+          "id": "stutter-files",
+          "title": "x.X stutter: 20 files declaring their own name's type (kit.Kit, stamp.Stamp, hint.Hint)",
           "state": "ready",
           "notes": [
-            "decided 2026-12-19 (kb/design/code.txt import names): stem, else folder_stem, ...",
-            "engine alike; case twins one name, illegal in one module; a clashing local is renamed",
-            "build: layer.zig expected name + case twin check, rename sweep; hard clashes: ask user"
+            "the user 2026-12-19: kit.Kit \"illegal stutter\"; list agent/scratch/stutter.txt",
+            "done: Kit.zig, Stamp.zig, interactable.Kind, hint.Id, branch.Link; 15 left",
+            "per file: X.zig when it is that struct, else Id/Kind; then a lint (layer or style)"
           ]
         },
         {

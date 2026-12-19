@@ -3,10 +3,10 @@
 const std = @import("std");
 const Mobs = @import("../Mobs.zig");
 const recipe = @import("recipe");
-const kind = @import("kind.zig");
-const mob = @import("../mob.zig");
+const mob_kind = @import("kind.zig");
+const entity_mob = @import("../mob.zig");
 
-pub const mob_sounds = std.EnumArray(mob.Event, recipe.Id).init(.{
+pub const mob_sounds = std.EnumArray(entity_mob.Event, recipe.Id).init(.{
     .alert = .mob_beep,
     .windup = .mob_whine,
     .lunge = .mob_lunge,
@@ -30,8 +30,8 @@ pub const mob_sounds = std.EnumArray(mob.Event, recipe.Id).init(.{
     .scent = .sniff,
 });
 
-pub fn wreck_sound(mob_kind: mob.Kind) recipe.Id {
-    return kind.table.get(mob_kind).wreck_sound;
+pub fn wreck_sound(kind_of_mob: entity_mob.Kind) recipe.Id {
+    return mob_kind.table.get(kind_of_mob).wreck_sound;
 }
 
 pub const Heard = struct { sound: recipe.Id, pitch: i8 = 0 };
@@ -41,12 +41,12 @@ pub fn heard(sound: ?recipe.Id) ?Heard {
 }
 
 /// the sound of each event and none between them, for a kind with no sounds of its own
-pub fn plain(_: *const Mobs, _: usize, event: ?mob.Event, _: u32) ?Heard {
+pub fn plain(_: *const Mobs, _: usize, event: ?entity_mob.Event, _: u32) ?Heard {
     return .{ .sound = mob_sounds.get(event orelse return null) };
 }
 
-pub fn mob_sound(mobs: *const Mobs, i: usize, event: ?mob.Event, tick: u32) ?Heard {
+pub fn mob_sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, tick: u32) ?Heard {
     return switch (mobs.kind[i]) {
-        inline else => |mob_kind| mob.kind_file(mob_kind).sound(mobs, i, event, tick),
+        inline else => |kind_of_mob| entity_mob.kind_file(kind_of_mob).sound(mobs, i, event, tick),
     };
 }

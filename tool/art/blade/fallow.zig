@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -107,16 +107,16 @@ fn scythe(comptime level: blade_room.Look) paint.BladeFn {
         fn blade_px(off: f32, half: f32, v: f32, c: paint.Shade) palette.Color {
             const edge = off < -half + 1;
             const spine = off > half - 0.9;
-            const bead = hash.at(paint.fl(v * 1.3), @as(i32, level) + 7, 0) % 4 == 0;
+            const bead = art_hash.at(paint.fl(v * 1.3), @as(i32, level) + 7, 0) % 4 == 0;
             switch (level) {
                 0 => {
                     if (edge) {
-                        if (hash.at(paint.fl(v * 1.1), 31, 0) % 4 == 0) return .rust;
+                        if (art_hash.at(paint.fl(v * 1.1), 31, 0) % 4 == 0) return .rust;
                         return if (c.lit or c.hone) .snow else .sand;
                     }
                     if (spine) return .wine;
                     if (bead and off < 0) return .lime;
-                    const fleck = hash.at(paint.fl(v), paint.fl(off + 3), 0) % 5 == 0;
+                    const fleck = art_hash.at(paint.fl(v), paint.fl(off + 3), 0) % 5 == 0;
                     return if (fleck) .orange else .rust;
                 },
                 1 => {
@@ -124,14 +124,15 @@ fn scythe(comptime level: blade_room.Look) paint.BladeFn {
                     if (spine) return .wine;
                     if (@abs(off - 0.2) < 0.45 and v < r_.reach - 1.5) return .green;
                     if (bead and off < 0.3) return .lime;
-                    const fleck = hash.at(paint.fl(v), paint.fl(off + 5), 0) % 6 == 0;
+                    const fleck = art_hash.at(paint.fl(v), paint.fl(off + 5), 0) % 6 == 0;
                     return if (fleck) .orange else .rust;
                 },
                 else => {
                     if (edge) return if (c.lit or c.hone) .snow else .lime;
                     if (spine) return .navy;
                     if (@abs(off - 0.3) < 0.4 and v < r_.reach - 1) return .lime;
-                    if (hash.at(paint.fl(v * 1.5), paint.fl(off + 11), 0) % 9 == 0) return .snow;
+                    const speck = art_hash.at(paint.fl(v * 1.5), paint.fl(off + 11), 0) % 9 == 0;
+                    if (speck) return .snow;
                     return .green;
                 },
             }
@@ -153,10 +154,10 @@ fn smear_sap(comptime level: blade_room.Look) paint.SmearFn {
         fn f(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
             const thick = 0.6 + (2.2 + @as(f32, level) * 0.8) * std.math.pow(f32, t, 1.2);
             if (d < -0.5 or d > thick) return .clear;
-            if (t < 0.25 and hash.at(x, yy, 0) % 3 != 0) return .clear;
+            if (t < 0.25 and art_hash.at(x, yy, 0) % 3 != 0) return .clear;
             if (d < 0.5 and t > 0.55) return rim[0];
             if (d < 1.4) return rim[1];
-            const notch = hash.at(@divFloor(x, 2), yy, 0) % 3 == 0;
+            const notch = art_hash.at(@divFloor(x, 2), yy, 0) % 3 == 0;
             if (level == 2 and d > thick - 1 and notch) return .clear;
             return rim[2];
         }

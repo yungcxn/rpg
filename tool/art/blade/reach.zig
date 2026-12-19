@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -132,7 +132,7 @@ fn smear_wool(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     var thick = 0.6 + 1.3 * std.math.pow(f32, t, 0.8);
     if (len < 3) thick += 1.4 * (1 - len / 3);
     if (d < -0.4 or d > thick) return .clear;
-    if (t < 0.3) return if (hash.at(x, yy, 0) % 3 == 0) .sand else .clear;
+    if (t < 0.3) return if (art_hash.at(x, yy, 0) % 3 == 0) .sand else .clear;
     return if (d < 0.7) .snow else .sand;
 }
 

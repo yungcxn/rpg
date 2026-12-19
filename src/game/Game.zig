@@ -1,93 +1,93 @@
 //! the whole game state of one run: player, world, mobs, menus and the tick that steps them
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
-const system_fight_shot = @import("system/fight/shot.zig");
-const overworld = @import("overworld.zig");
+const fixed = @import("engine:fixed.zig");
+const vecmath = @import("engine:vecmath.zig");
+const fight_shot = @import("system/fight/shot.zig");
+const game_overworld = @import("overworld.zig");
 const Player = @import("Player.zig");
 const player_pace = @import("player/pace.zig");
 const input_control = @import("input/control.zig");
-const input_pad = @import("input/pad.zig");
-const world_lighting = @import("world/lighting.zig");
+const pad = @import("input/pad.zig");
+const lighting = @import("world/lighting.zig");
 const item_catalog = @import("item/catalog.zig");
-const PlayerInventory = @import("player/Inventory.zig");
-const world_ambience = @import("world/ambience.zig");
-const world_weather = @import("world/weather.zig");
-const EntityMobs = @import("entity/Mobs.zig");
-const fight_combat = @import("fight/combat.zig");
-const fight_class = @import("fight/class.zig");
-const fx_particle = @import("fx/particle.zig");
-const world_air = @import("world/air.zig");
+const Inventory = @import("player/Inventory.zig");
+const ambience = @import("world/ambience.zig");
+const weather = @import("world/weather.zig");
+const Mobs = @import("entity/Mobs.zig");
+const combat = @import("fight/combat.zig");
+const class = @import("fight/class.zig");
+const game_fx_particle = @import("fx/particle.zig");
+const air = @import("world/air.zig");
 const entity_mob_tripod = @import("entity/mob/tripod.zig");
-const ui_motion = @import("ui/motion.zig");
+const motion = @import("ui/motion.zig");
 const Skilltree = @import("Skilltree.zig");
-const player_health = @import("player/health.zig");
-const PlayerSwing = @import("player/Swing.zig");
-const PlayerSteps = @import("player/Steps.zig");
-const PlayerCarry = @import("player/Carry.zig");
-const system_lap = @import("system/lap.zig");
-const CardBinder = @import("card/Binder.zig");
-const WorldClouds = @import("world/Clouds.zig");
-const CardWorn = @import("card/Worn.zig");
-const system_card_worn = @import("system/card/worn.zig");
+const health = @import("player/health.zig");
+const Swing = @import("player/Swing.zig");
+const Steps = @import("player/Steps.zig");
+const Carry = @import("player/Carry.zig");
+const lap = @import("system/lap.zig");
+const Binder = @import("card/Binder.zig");
+const Clouds = @import("world/Clouds.zig");
+const Worn = @import("card/Worn.zig");
+const card_worn = @import("system/card/worn.zig");
 
 const Game = @This();
-const UiWindows = @import("ui/Windows.zig");
-const EntityProgress = @import("entity/Progress.zig");
-const FxJuice = @import("fx/Juice.zig");
-const system_world_interact = @import("system/world/interact.zig");
+const Windows = @import("ui/Windows.zig");
+const Progress = @import("entity/Progress.zig");
+const Juice = @import("fx/Juice.zig");
+const interact = @import("system/world/interact.zig");
 const system_world_onlooker = @import("system/world/onlooker.zig");
-const system_player_sound = @import("system/player/sound.zig");
-const system_world_listener = @import("system/world/listener.zig");
-const system_menus = @import("system/menus.zig");
+const sound = @import("system/player/sound.zig");
+const listener = @import("system/world/listener.zig");
+const menus = @import("system/menus.zig");
 const system_weapon = @import("system/weapon.zig");
 const system_form = @import("system/form.zig");
 const system_form_cyborg = @import("system/form/cyborg.zig");
-const system_fight_hit = @import("system/fight/hit.zig");
-const SystemScene = @import("system/Scene.zig");
-const system_fight_hurt = @import("system/fight/hurt.zig");
+const fight_hit = @import("system/fight/hit.zig");
+const Scene = @import("system/Scene.zig");
+const hurt = @import("system/fight/hurt.zig");
 const system_fx_particle = @import("system/fx/particle.zig");
-const system_fx_numbers = @import("system/fx/numbers.zig");
-const system_fx_combo = @import("system/fx/combo.zig");
-const system_fx_particle_sound = @import("system/fx/particle_sound.zig");
-const system_fight_carry = @import("system/fight/carry.zig");
-const PlayerGrip = @import("player/Grip.zig");
-const system_world_heart_piece = @import("system/world/heart_piece.zig");
-const system_fight_mob_turn = @import("system/fight/mob_turn.zig");
-const ItemUses = @import("item/Uses.zig");
-const system_world_use = @import("system/world/use.zig");
-const EntityStatus = @import("entity/Status.zig");
-const EntityShots = @import("entity/Shots.zig");
+const fx_numbers = @import("system/fx/numbers.zig");
+const fx_combo = @import("system/fx/combo.zig");
+const particle_sound = @import("system/fx/particle_sound.zig");
+const fight_carry = @import("system/fight/carry.zig");
+const Grip = @import("player/Grip.zig");
+const heart_piece = @import("system/world/heart_piece.zig");
+const mob_turn = @import("system/fight/mob_turn.zig");
+const Uses = @import("item/Uses.zig");
+const use = @import("system/world/use.zig");
+const Status = @import("entity/Status.zig");
+const Shots = @import("entity/Shots.zig");
 const system_world_cloud = @import("system/world/cloud.zig");
-const SystemWeaponGlowy = @import("system/weapon/Glowy.zig");
-const SystemWeaponKittygun = @import("system/weapon/Kittygun.zig");
-const UiDialogueTalk = @import("ui/dialogue/Talk.zig");
-const ui_hint = @import("ui/hint.zig");
-const ui_dialogue = @import("ui/dialogue.zig");
+const Glowy = @import("system/weapon/Glowy.zig");
+const Kittygun = @import("system/weapon/Kittygun.zig");
+const Talk = @import("ui/dialogue/Talk.zig");
+const hint = @import("ui/hint.zig");
+const dialogue = @import("ui/dialogue.zig");
 const Sounds = @import("engine:audio/Sounds.zig").Sounds(recipe.Id);
-const FxRing = @import("fx/Ring.zig");
-const FxNumbers = @import("fx/Numbers.zig");
-const FxCombo = @import("fx/Combo.zig");
-const WorldAmbienceHush = @import("world/ambience/Hush.zig");
-const EntityDummy = @import("entity/Dummy.zig");
-const EntityOnlooker = @import("entity/Onlooker.zig");
+const Ring = @import("fx/Ring.zig");
+const Numbers = @import("fx/Numbers.zig");
+const Combo = @import("fx/Combo.zig");
+const Hush = @import("world/ambience/Hush.zig");
+const Dummy = @import("entity/Dummy.zig");
+const Onlooker = @import("entity/Onlooker.zig");
 const art_player = @import("art/player.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_cull = @import("engine:cull.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const cull = @import("engine:cull.zig");
+const layout = @import("engine:shader/layout.zig");
 const recipe = @import("recipe");
-const item = @import("item.zig");
+const game_item = @import("item.zig");
 const world_grid = @import("world/grid.zig");
-const FightEdge = @import("fight/Edge.zig");
-const WorldAmbienceHeard = @import("world/ambience/Heard.zig");
-const world_ambience_bed = @import("world/ambience/bed.zig");
-const WorldAmbienceWhere = @import("world/ambience/Where.zig");
+const Edge = @import("fight/Edge.zig");
+const Heard = @import("world/ambience/Heard.zig");
+const ambience_bed = @import("world/ambience/bed.zig");
+const Where = @import("world/ambience/Where.zig");
 const player_look = @import("player/look.zig");
 
 const soak_per_tick = 1.0 / 600.0;
-const dry_per_tick = 1.0 / (2.0 * world_lighting.ticks_per_hour);
+const dry_per_tick = 1.0 / (2.0 * lighting.ticks_per_hour);
 const echo_ticks = 24;
 pub const echo_gain = 101;
 const echo_pitch = -15;
@@ -95,7 +95,7 @@ const hop_height = 24;
 
 comptime {
     const follow = entity_mob_tripod.beam.follow;
-    const slowest_roll = @min(player_pace.roll_speed, fight_combat.heavy_roll.speed);
+    const slowest_roll = @min(player_pace.roll_speed, combat.heavy_roll.speed);
     if (!(follow > player_pace.run_speed and follow < slowest_roll))
         @compileError("the beam must outrun a run and lose every roll");
 }
@@ -103,62 +103,62 @@ const roll_kick_ticks = 4;
 
 solid: world_grid.Tiles.Solid,
 tick: u32 = 0,
-day_tick: u32 = world_lighting.start_hour * world_lighting.ticks_per_hour,
+day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
 day: u32 = 0,
-weather_forced: ?world_weather.State = null,
+weather_forced: ?weather.State = null,
 // off: the land is silent (ctl ambience; a perf scene's tail)
 ambience_on: bool = true,
 
 player: Player,
-vitals: player_health.Vitals = .{},
+vitals: health.Vitals = .{},
 prev: input_control.Actions = .empty,
-inventory: PlayerInventory = .{},
+inventory: Inventory = .{},
 skilltree: Skilltree = .{},
-cards: CardBinder = .{},
-worn: CardWorn = .{},
-progress: EntityProgress = .{},
+cards: Binder = .{},
+worn: Worn = .{},
+progress: Progress = .{},
 
-carry: PlayerCarry = .{},
-grip: ?PlayerGrip = null,
-steps: PlayerSteps = .{},
+carry: Carry = .{},
+grip: ?Grip = null,
+steps: Steps = .{},
 
 blade_was_out: bool = false,
-swing: PlayerSwing = .{},
-edge: FightEdge = .{},
-juice: FxJuice = .{},
+swing: Swing = .{},
+edge: Edge = .{},
+juice: Juice = .{},
 // a combat press tapped while the hit stop froze the hands: it goes in as the stop ends
-stop_press: fight_combat.Press = .none,
-statuses: EntityStatus = .{},
-uses: ItemUses = .{},
+stop_press: combat.Press = .none,
+statuses: Status = .{},
+uses: Uses = .{},
 
-shots: EntityShots = .{},
+shots: Shots = .{},
 runs: system_weapon.Runs = .{},
-ring: FxRing = .{},
-numbers: FxNumbers = .{},
-combo: FxCombo = .{},
-hush: WorldAmbienceHush = .{},
+ring: Ring = .{},
+numbers: Numbers = .{},
+combo: Combo = .{},
+hush: Hush = .{},
 
-mobs: EntityMobs = .{},
-dummy: EntityDummy = .{},
-princess: EntityOnlooker = .{},
-parts: fx_particle.Pool = .{},
-clouds: WorldClouds = .{},
+mobs: Mobs = .{},
+dummy: Dummy = .{},
+princess: Onlooker = .{},
+parts: game_fx_particle.Pool = .{},
+clouds: Clouds = .{},
 
-windows: UiWindows = .{},
-ui: ui_motion.State = .{},
-talk: ?UiDialogueTalk = null,
+windows: Windows = .{},
+ui: motion.State = .{},
+talk: ?Talk = null,
 // the one line hint under the pickup toast: what a new hand thing does, or why the morph key
 // did nothing; the teaching ones show once
-hint: ui_hint.Hint = .ring,
-hint_t: u8 = ui_motion.toast_ticks,
-taught: std.EnumSet(ui_hint.Hint) = .empty,
+hint_id: hint.Id = .ring,
+hint_t: u8 = motion.toast_ticks,
+taught: std.EnumSet(hint.Id) = .empty,
 
 sounds: Sounds = .empty,
-beds: world_ambience_bed.Levels = .initFill(.{}),
-room: EngineAudioMixer.Room = .{},
-calls: WorldAmbienceHeard.Calls = .{},
+beds: ambience_bed.Levels = .initFill(.{}),
+room: Mixer.Room = .{},
+calls: Heard.Calls = .{},
 
-pub fn menu_context(self: *Game) system_menus.Context {
+pub fn menu_context(self: *Game) menus.Context {
     return .{
         .windows = &self.windows,
         .ui = &self.ui,
@@ -176,7 +176,7 @@ pub fn menu_context(self: *Game) system_menus.Context {
 }
 
 /// the clock read once
-pub fn make_scene(self: *Game) SystemScene {
+pub fn make_scene(self: *Game) Scene {
     return .{
         .player = &self.player,
         .vitals = &self.vitals,
@@ -206,13 +206,13 @@ pub fn make_scene(self: *Game) SystemScene {
         .sounds = &self.sounds,
         .tick = self.tick,
         .hour = self.hour(),
-        .weather = self.weather(),
+        .sky = self.weather_now(),
         .held = self.prev,
         .blade_was_out = self.blade_was_out,
     };
 }
 
-pub fn pad_context(self: *const Game) input_pad.Context {
+pub fn pad_context(self: *const Game) pad.Context {
     const top = self.windows.top orelse return .world;
     return switch (top) {
         .bag => .bag,
@@ -233,37 +233,37 @@ pub fn init() Game {
 
 // every hand thing for play and tests, no toast for them
 fn dev_items(self: *Game) void {
-    const all = [_]item.Id{
+    const all = [_]game_item.Id{
         .moon_ring,   .plated_ring, .lantern,        .blood_ring,
         .animal_ring, .fire_scroll, .thunder_scroll, .hands_scroll,
     };
     for (all) |id| _ = self.inventory.add(id, 1);
-    for (fight_class.all_blades) |weapon| self.inventory.own(weapon);
-    system_menus.sync_forms(&self.skilltree, &self.inventory.counts());
+    for (class.all_blades) |weapon| self.inventory.own(weapon);
+    menus.sync_forms(&self.skilltree, &self.inventory.counts());
     for (all) |id| self.ui.hud.counts.set(id, 1);
 }
 
-fn teach(self: *Game, hint: ui_hint.Hint) void {
-    const once = hint != .no_ring and hint != .cold_ring;
-    if (once and self.taught.contains(hint)) return;
-    self.taught.insert(hint);
-    self.hint = hint;
+fn teach(self: *Game, lesson: hint.Id) void {
+    const once = lesson != .no_ring and lesson != .cold_ring;
+    if (once and self.taught.contains(lesson)) return;
+    self.taught.insert(lesson);
+    self.hint_id = lesson;
     self.hint_t = 0;
 }
 
 pub fn step(self: *Game, raw: input_control.Actions) void {
-    self.step_tick(system_menus.arrows(&self.windows, raw));
+    self.step_tick(menus.arrows(&self.windows, raw));
 }
 
 /// back at the spawn after a death: a fresh player keeping the weapon in hand, full vitals, no
 /// statuses on the player, no boulder rolling; progress (skill tree, bag, cards, world) stays
 pub fn respawn(self: *Game) void {
     const weapon = self.player.weapon;
-    self.player = .init(overworld.baked.spawn);
+    self.player = .init(game_overworld.built.spawn);
     self.player.weapon = weapon;
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = @floatFromInt(self.skilltree.vessel);
-    self.vitals.form_time = player_health.form_max;
+    self.vitals.form_time = health.form_max;
     self.statuses.clear(.player);
     system_weapon.reset(self.make_scene(), &self.runs);
     self.sounds.insert(.respawn);
@@ -274,10 +274,10 @@ pub fn init_plain() Game {
 }
 
 fn init_with(skilltree: Skilltree) Game {
-    const world = &overworld.baked;
+    const world = &game_overworld.built;
     var solid = world.solid;
-    for (world.obj_pos) |pos| solid[overworld.tile_index(pos)] = true;
-    const mobs: EntityMobs = .init(world.mob_homes, world.mob_kinds);
+    for (world.obj_pos) |pos| solid[game_overworld.tile_index(pos)] = true;
+    const mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
     return .{
         .player = .init(world.spawn),
         .solid = solid,
@@ -295,8 +295,8 @@ fn init_with(skilltree: Skilltree) Game {
 /// the listen tool types its own speeches through it
 pub fn talk_tick(
     self: *Game,
-    talk: *UiDialogueTalk,
-    speech: *const ui_dialogue.Speech,
+    talk: *Talk,
+    speech: *const dialogue.Speech,
     press: bool,
 ) bool {
     if (talk.step(speech)) |blip| self.sounds.put(blip.sound, blip.gain, 0, blip.pitch);
@@ -308,12 +308,12 @@ pub fn talk_tick(
 }
 
 fn tile_under_feet(self: *const Game) usize {
-    return overworld.tile_index(engine_fixed.px(self.player.feet_middle()));
+    return game_overworld.tile_index(fixed.px(self.player.feet_middle()));
 }
 
 pub fn hear(self: *const Game, sink: anytype) void {
-    const sound = &self.sounds;
-    var queued = sound.iterator();
+    const queued_sounds = &self.sounds;
+    var queued = queued_sounds.iterator();
     while (queued.next()) |entry| {
         sink.play(@backingInt(entry.sound), entry.gain, entry.pan, entry.pitch);
     }
@@ -324,12 +324,12 @@ pub fn hear(self: *const Game, sink: anytype) void {
 
 // the tick in its phases, each with its perf lap; a menu, a hit stop or a rewind holds the world
 fn step_tick(self: *Game, actions: input_control.Actions) void {
-    defer system_lap.lap(.world);
-    defer system_menus.ui(self.menu_context());
+    defer lap.lap(.world);
+    defer menus.ui(self.menu_context());
     // a len store, not .empty: that would zero every entry each tick
     self.sounds.len = 0;
     self.calls.len = 0;
-    if (system_menus.step(self.menu_context(), actions)) return;
+    if (menus.step(self.menu_context(), actions)) return;
     self.juice.impact -|= 1;
     if (self.juice.hit_stop > 0) {
         self.juice.hit_stop -= 1;
@@ -338,9 +338,9 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
         self.juice.shake -|= 1;
         return;
     }
-    if (system_card_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
+    if (card_worn.rewinding(self.make_scene(), &self.calls, &self.beds)) return;
     // input, menus and the rewind check count as world, not as the particles lapped next
-    system_lap.lap(.world);
+    lap.lap(.world);
     self.step_props();
     const stride = self.step_player(self.hands(actions));
     self.step_weapons();
@@ -359,15 +359,15 @@ fn step_props(self: *Game) void {
     system_world_onlooker.step(self.make_scene(), &self.princess);
     self.parts.seed(self.tick);
     const touches = self.parts.step();
-    system_fx_particle_sound.hear(self.make_scene(), touches.slice());
-    system_fx_numbers.step(self.make_scene());
-    system_fx_combo.step(self.make_scene());
-    system_lap.lap(.particles);
+    particle_sound.hear(self.make_scene(), touches.slice());
+    fx_numbers.step(self.make_scene());
+    fx_combo.step(self.make_scene());
+    lap.lap(.particles);
 }
 
 // the player's input, emptied when the hands took the press
 fn hands(self: *Game, actions: input_control.Actions) Player.Input {
-    const interact = actions.contains(.interact) and !self.prev.contains(.interact);
+    const interact_pressed = actions.contains(.interact) and !self.prev.contains(.interact);
     const cycle = actions.contains(.left_hand) and !self.prev.contains(.left_hand);
     const bag = actions.contains(.bag) and !self.prev.contains(.bag);
     const esc = actions.contains(.menu) and !self.prev.contains(.menu);
@@ -395,19 +395,19 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     }
     if (self.talk) |*talk| {
         input = .{};
-        if (!self.talk_tick(talk, talk.speech(), interact)) self.talk = null;
+        if (!self.talk_tick(talk, talk.speech(), interact_pressed)) self.talk = null;
     } else if (bag or self.windows.open(.bag)) {
         input = .{};
-        system_menus.bag(self.menu_context(), bag, esc, nav, interact);
-    } else if (interact and self.carry.held != null) {
-        system_fight_carry.throw(self.make_scene());
+        menus.bag(self.menu_context(), bag, esc, nav, interact_pressed);
+    } else if (interact_pressed and self.carry.held != null) {
+        fight_carry.throw(self.make_scene());
         input = .{};
-    } else if (interact) {
-        if (system_fight_carry.object_in_reach(self.make_scene())) |object| {
-            system_fight_carry.lift(self.make_scene(), object);
+    } else if (interact_pressed) {
+        if (fight_carry.object_in_reach(self.make_scene())) |object| {
+            fight_carry.lift(self.make_scene(), object);
             input = .{};
-        } else if (system_world_interact.pickup_in_reach(&self.player, &self.progress)) |pickup| {
-            const id = overworld.baked.pickup_item[pickup];
+        } else if (interact.pickup_in_reach(&self.player, &self.progress)) |pickup| {
+            const id = game_overworld.built.pickup_item[pickup];
             const about = item_catalog.table.getPtrConst(id);
             if (self.inventory.add(id, 1)) {
                 self.progress.taken.set(pickup);
@@ -417,14 +417,14 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
                 if (about.effect != .none) self.teach(.use);
             }
             input = .{};
-        } else if (system_world_interact.interactable_in_reach(&self.player)) |interactable| {
-            system_world_interact.use_interactable(self.make_scene(), &self.talk, interactable);
+        } else if (interact.interactable_in_reach(&self.player)) |interactable| {
+            interact.use_interactable(self.make_scene(), &self.talk, interactable);
             input = .{};
-        } else if (system_world_interact.can_talk(&self.player)) {
-            system_world_interact.talk_to(self.make_scene(), &self.talk, .princess);
+        } else if (interact.can_talk(&self.player)) {
+            interact.talk_to(self.make_scene(), &self.talk, .princess);
             self.sounds.insert(.page);
             input = .{};
-        } else if (system_world_use.use_held(self.make_scene())) {
+        } else if (use.use_held(self.make_scene())) {
             input = .{};
         }
     }
@@ -437,26 +437,26 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     input.tired = self.vitals.stamina <= 0;
     input.mana = self.vitals.mana;
     input.circle_lit = self.runs.fire.on;
-    input.riposte_ok = system_fight_hit.riposte_target(self.make_scene()) != null;
+    input.riposte_ok = fight_hit.riposte_target(self.make_scene()) != null;
     return input;
 }
 
 // the stride before the step, for the footfalls after it
-const Stride = struct { frame: u32, strode: bool, was_facing: EngineSheetStrip.Dir, ran: u16 };
+const Stride = struct { frame: u32, strode: bool, was_facing: SheetStrip.Dir, ran: u16 };
 
 // morph gates first
 fn step_player(self: *Game, given: Player.Input) Stride {
     const scene = self.make_scene();
     var input = given;
     const changed = self.player.form != .human;
-    const too_tired = self.vitals.form_time < player_health.form_min;
+    const too_tired = self.vitals.form_time < health.form_min;
     if (input.morph and !changed and input.ring != null and too_tired) {
         input.morph = false;
         scene.cue(.tired, scene.kit().tired, 0);
     }
     const forced = changed and self.vitals.form_time <= 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
-    input.wade = overworld.baked.shallow[self.tile_under_feet()];
+    input.wade = game_overworld.built.shallow[self.tile_under_feet()];
     input.carry = system_world_cloud.mist_carry(scene);
     const may_hop = input.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll;
     if (may_hop) self.ledge_hop();
@@ -467,7 +467,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     const hopping = self.player.ledge_hop != null;
     const ran = self.player.niche.run_ticks;
     // a striding move held on starts over each stride's time unheard: its footfalls carry it
-    const striding: ?fight_combat.Move = if (self.player.mode == .attack and player_look.pose(
+    const striding: ?combat.Move = if (self.player.mode == .attack and player_look.pose(
         &self.player,
     ).strides)
         self.player.move
@@ -475,33 +475,33 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         null;
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
-    system_card_worn.roll_out(scene, input.press);
+    card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
-    system_card_worn.after_update(scene);
+    card_worn.after_update(scene);
     system_form.step(scene, rolling);
-    system_lap.lap(.player);
+    lap.lap(.player);
     const kit = scene.kit();
-    if (self.player.mode == .roll) system_fight_carry.cut_bush_ahead(scene);
-    system_fight_carry.collect_drops(scene);
-    system_world_heart_piece.touch(scene, &self.skilltree);
-    system_fight_carry.step(scene);
+    if (self.player.mode == .roll) fight_carry.cut_bush_ahead(scene);
+    fight_carry.collect_drops(scene);
+    heart_piece.touch(scene, &self.skilltree);
+    fight_carry.step(scene);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;
-    if (kit.step_on_land and landed) system_player_sound.step_sound(
+    if (kit.step_on_land and landed) sound.step_sound(
         scene,
         1,
-        EngineAudioMixer.full,
+        Mixer.full,
     );
     if (dash_over) if (kit.dash_land) |dash_land| scene.cue(.thud, dash_land, 0);
     if (self.player.events.rolled) {
         scene.cue(.roll, kit.roll, 0);
         self.vitals.spend(self.player.rolling.stamina);
-        const feet = engine_fixed.to_float(self.player.feet_middle());
+        const feet = fixed.to_float(self.player.feet_middle());
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
-        const feet = engine_fixed.to_float(self.player.feet_middle());
+        const feet = fixed.to_float(self.player.feet_middle());
         const behind = system_fx_particle.behind_roll(&self.player);
         system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.5, 1);
     }
@@ -510,14 +510,14 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         self.sounds.insert((if (forced) kit.torn else null) orelse change);
         const sprite = player_look.sprite(&self.player);
         const mid = @Vector(2, f32){
-            sprite.x + engine_shader_layout.tile_px / 2,
-            sprite.y + engine_shader_layout.tile_px,
+            sprite.x + layout.tile_px / 2,
+            sprite.y + layout.tile_px,
         };
         system_fx_particle.burst_off(
             &self.parts,
             .tuft,
-            engine_fixed.from_floats(mid),
-            engine_fixed.from_float(engine_cull.bottom(sprite)),
+            fixed.from_floats(mid),
+            fixed.from_float(cull.bottom(sprite)),
             10,
             0.8,
         );
@@ -525,7 +525,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (self.player.mode != .morph) {
         const drain = self.player.shape().drain;
         const left = self.vitals.form_time - drain;
-        self.vitals.form_time = std.math.clamp(left, 0, player_health.form_max);
+        self.vitals.form_time = std.math.clamp(left, 0, health.form_max);
     }
     if (self.player.events.denied) scene.cue(.tired, kit.tired, 0);
     if (self.player.events.no_ring) {
@@ -537,7 +537,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         const spec = self.player.spec();
         const weapon = self.player.fighter();
         const own = system_form.release_sound(weapon, move);
-        const swing = own orelse system_fight_hit.swing_of(weapon, spec.motion);
+        const swing = own orelse fight_hit.swing_of(weapon, spec.motion);
         const again = striding == move;
         if (move != .parry and spec.cast == .none and !again) {
             const strike = kit.strike.getPtrConst(move);
@@ -545,8 +545,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
             var burn = strike.*;
             burn.own = null;
             burn.layer = null;
-            if (SystemWeaponGlowy.fire(scene, swing)) |flame| scene.cue(flame, burn, 0);
-            const layer = system_fight_hit.layer_of(scene, weapon).swing;
+            if (Glowy.fire(scene, swing)) |flame| scene.cue(flame, burn, 0);
+            const layer = fight_hit.layer_of(scene, weapon).swing;
             if (layer) |level_swing| scene.cue(level_swing, burn, 0);
         }
         self.edge.started(weapon, move);
@@ -567,9 +567,9 @@ fn step_weapons(self: *Game) void {
         const roar = if (self.player.move == .charged) kit.roar else null;
         if (roar) |roar_sound| scene.put(
             roar_sound,
-            EngineAudioMixer.full,
+            Mixer.full,
             0,
-            scene.wander(SystemScene.hit_wander),
+            scene.wander(Scene.hit_wander),
         );
     }
     const charging = self.player.move == .charge;
@@ -585,30 +585,30 @@ fn step_weapons(self: *Game) void {
         );
         self.parts.burst(.clod, paws, 1, 5, 1.3, 1.3);
         if (kit.landing) |landing| scene.cue(.thud, landing, 0);
-        if (kit.step_on_land) system_player_sound.step_sound(scene, 0, EngineAudioMixer.full);
+        if (kit.step_on_land) sound.step_sound(scene, 0, Mixer.full);
         const charged = self.player.move == .charged;
-        const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+        const jolt: u8 = if (charged) Juice.leap_shake_charged else Juice.leap_shake;
         self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
-    const growl = scene.kit().growl orelse SystemWeaponKittygun.growl(scene);
-    system_player_sound.charge_growl(scene, growl);
-    system_player_sound.charge_ready(scene);
+    const growl = scene.kit().growl orelse Kittygun.growl(scene);
+    sound.charge_growl(scene, growl);
+    sound.charge_ready(scene);
     system_form.hold(scene);
     const cast = self.player.cast_now();
     if (cast != .none) {
-        const price = fight_combat.mana_price(self.player.spec(), self.runs.fire.on);
+        const price = combat.mana_price(self.player.spec(), self.runs.fire.on);
         self.vitals.mana = @max(0, self.vitals.mana - price);
     }
     system_weapon.cast(scene, &self.runs, cast);
-    system_fight_shot.step(scene);
-    var drops: [EntityStatus.capacity]EntityStatus.Drop = undefined;
+    fight_shot.step(scene);
+    var drops: [Status.capacity]Status.Drop = undefined;
     for (self.statuses.tick(&drops)) |drop| {
-        system_world_use.dropped(scene, drop);
+        use.dropped(scene, drop);
         self.runs.glove.dropped(scene, drop);
     }
-    system_world_use.step(scene);
-    system_lap.lap(.world);
+    use.step(scene);
+    lap.lap(.world);
 }
 
 fn step_mobs(self: *Game) void {
@@ -616,65 +616,65 @@ fn step_mobs(self: *Game) void {
     const runs = &self.runs;
     runs.knocks.step(scene);
     var fenced: world_grid.Tiles.Solid = undefined;
-    system_fight_mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
+    mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
     system_weapon.after_mobs(scene, runs);
-    system_lap.lap(.mobs);
+    lap.lap(.mobs);
     system_world_cloud.step(self.make_scene());
-    system_lap.lap(.particles);
+    lap.lap(.particles);
 }
 
 // returns the crowns the air lifted this tick
-fn step_body(self: *Game, stride: Stride) world_air.Crowns {
+fn step_body(self: *Game, stride: Stride) air.Crowns {
     const busy = self.player.mode == .attack or self.player.mode == .roll;
     self.vitals.regen_stamina(busy, self.skilltree.vessel);
     self.vitals.regen_mana(self.skilltree.vessel);
     const scene = self.make_scene();
-    system_player_sound.breathe(scene, stride.ran);
-    system_player_sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
-    const feet = engine_fixed.to_float(self.player.feet_middle());
+    sound.breathe(scene, stride.ran);
+    sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
+    const feet = fixed.to_float(self.player.feet_middle());
     system_fx_particle.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
-    const wet = @max(scene.weather.rain(), self.vitals.wetness);
+    const wet = @max(scene.sky.rain(), self.vitals.wetness);
     system_fx_particle.spawn_drips(&self.parts, feet, wet);
     system_fx_particle.spawn_embers(scene);
     system_fx_particle.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
-    const crowns = world_air.spawn(&self.parts, overworld.baked.air_land(), .{
+    const crowns = air.spawn(&self.parts, game_overworld.built.air_land(), .{
         .tick = self.tick,
-        .at = engine_fixed.to_float(self.player.feet_middle()),
+        .at = fixed.to_float(self.player.feet_middle()),
         .hour = self.hour(),
-        .weather = self.weather(),
+        .weather = self.weather_now(),
     });
-    system_lap.lap(.particles);
-    system_fight_hurt.hazards(scene);
+    lap.lap(.particles);
+    hurt.hazards(scene);
     return crowns;
 }
 
-fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
+fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const scene = self.make_scene();
     const feet = self.player.feet();
-    const tile = engine_shader_layout.tile_px;
+    const tile = layout.tile_px;
     const tile_x: usize = @intCast(std.math.clamp(@divFloor(feet[0], tile), 0, world_grid.w - 1));
     const tile_y: usize = @intCast(std.math.clamp(@divFloor(feet[1], tile), 0, world_grid.h - 1));
-    const ear = engine_fixed.to_float(self.player.feet_middle());
+    const ear = fixed.to_float(self.player.feet_middle());
     if (self.ring.kind == .howl and self.ring.age == echo_ticks)
-        scene.put(.howl, echo_gain, system_world_listener.forest_side(tile_x, tile_y), echo_pitch);
+        scene.put(.howl, echo_gain, listener.forest_side(tile_x, tile_y), echo_pitch);
     if (!self.ambience_on) {
         self.beds = .initFill(.{});
-        system_lap.lap(.ambience);
+        lap.lap(.ambience);
         return;
     }
-    const heard = world_ambience.sounds(.{
+    const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .water = engine_vecmath.nearest_offset(overworld.baked.water, ear),
-        .buzz = engine_vecmath.nearest_offset(overworld.baked.buzz, ear),
-        .near = overworld.baked.near[tile_y * world_grid.w + tile_x],
-        .forest_pan = system_world_listener.forest_side(tile_x, tile_y),
-        .weather = self.weather(),
+        .water = vecmath.nearest_offset(game_overworld.built.water, ear),
+        .buzz = vecmath.nearest_offset(game_overworld.built.buzz, ear),
+        .near = game_overworld.built.near[tile_y * world_grid.w + tile_x],
+        .forest_pan = listener.forest_side(tile_x, tile_y),
+        .weather = self.weather_now(),
         .at = .{ @floatFromInt(feet[0]), @floatFromInt(feet[1]) },
         .still = self.player.mode == .idle,
         .crowns = crowns,
-        .scared = system_world_listener.scared(&self.hush, ear),
-        .howled = if (self.ring.kind == .howl) self.ring.age else WorldAmbienceWhere.long_ago,
+        .scared = listener.scared(&self.hush, ear),
+        .howled = if (self.ring.kind == .howl) self.ring.age else Where.long_ago,
     });
     for (heard.shots.slice()) |shot| {
         scene.put(shot.sound, shot.gain, shot.pan, shot.pitch);
@@ -682,21 +682,21 @@ fn step_ambience(self: *Game, crowns: world_air.Crowns) void {
     self.beds = heard.levels;
     self.room = heard.room;
     self.calls = heard.calls;
-    system_lap.lap(.ambience);
+    lap.lap(.ambience);
 }
 
 fn step_clock(self: *Game) void {
     self.tick += 1;
-    self.day_tick = (self.day_tick + 1) % world_lighting.ticks_per_day;
+    self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
     if (self.day_tick == 0) self.day += 1;
-    const rain = self.weather().rain();
+    const rain = self.weather_now().rain();
     const rate: f32 = if (rain > self.vitals.wetness) soak_per_tick else -dry_per_tick;
     const vitals = &self.vitals;
     vitals.wetness = std.math.clamp(vitals.wetness + rate, 0, @max(rain, vitals.wetness));
 }
 
-pub fn card_context(self: *const Game) CardBinder.Context {
-    return CardWorn.context(&self.player, &self.inventory, self.hour());
+pub fn card_context(self: *const Game) Binder.Context {
+    return Worn.context(&self.player, &self.inventory, self.hour());
 }
 
 /// the look the player's blade shows: its level's, where the weapon swings its own blade art
@@ -714,23 +714,23 @@ fn below_feet(player: *const Player) @Vector(2, i32) {
 
 fn ledge_hop(self: *Game) void {
     const scene = self.make_scene();
-    const index = overworld.tile_index(below_feet(&self.player));
-    if (!overworld.baked.ledge[index]) return;
+    const index = game_overworld.tile_index(below_feet(&self.player));
+    if (!game_overworld.built.ledge[index]) return;
     const row: i32 = @intCast(index / world_grid.w);
-    const land_feet_top = (row + 1) * engine_shader_layout.tile_px + 1;
-    self.player.start_hop((land_feet_top - hop_height) * engine_fixed.one);
+    const land_feet_top = (row + 1) * layout.tile_px + 1;
+    self.player.start_hop((land_feet_top - hop_height) * fixed.one);
     scene.cue(.hop, scene.kit().hop, 0);
 }
 
 /// a mob's hit from outside the tick (dev, tests): a death respawns at once
 pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, i32)) void {
-    system_fight_hurt.by_mob(self.make_scene(), hp, from);
+    hurt.by_mob(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }
 
 /// a hurt from outside the tick (dev, tests): a death respawns at once
-pub fn hurt(self: *Game, hp: u16, from: @Vector(2, i32)) void {
-    system_fight_hurt.take(self.make_scene(), hp, from);
+pub fn hurt_player(self: *Game, hp: u16, from: @Vector(2, i32)) void {
+    hurt.take(self.make_scene(), hp, from);
     self.respawn_if_dead();
 }
 
@@ -740,14 +740,14 @@ fn respawn_if_dead(self: *Game) void {
 }
 
 // this tick's press, else the one tapped in the hit stop just over
-fn next_press(self: *Game, actions: input_control.Actions) fight_combat.Press {
+fn next_press(self: *Game, actions: input_control.Actions) combat.Press {
     const now = self.pressed(actions);
     defer self.stop_press = .none;
     return if (now != .none) now else self.stop_press;
 }
 
-fn pressed(self: *const Game, actions: input_control.Actions) fight_combat.Press {
-    const order = [_]struct { input_control.Action, fight_combat.Press }{
+fn pressed(self: *const Game, actions: input_control.Actions) combat.Press {
+    const order = [_]struct { input_control.Action, combat.Press }{
         .{ .roll, .roll }, .{ .parry, .parry }, .{ .heavy, .heavy }, .{ .attack, .light },
     };
     for (order) |pair| {
@@ -757,25 +757,25 @@ fn pressed(self: *const Game, actions: input_control.Actions) fight_combat.Press
 }
 
 pub fn hour(self: *const Game) f32 {
-    return world_lighting.hour_of(self.day_tick);
+    return lighting.hour_of(self.day_tick);
 }
 
-pub fn weather(self: *const Game) world_weather.State {
-    return self.weather_forced orelse world_weather.at(self.day, self.hour());
+pub fn weather_now(self: *const Game) weather.State {
+    return self.weather_forced orelse weather.at(self.day, self.hour());
 }
 
 pub fn set_hour(self: *Game, hours: f32) void {
-    const ticks = @mod(hours, 24) * world_lighting.ticks_per_hour;
+    const ticks = @mod(hours, 24) * lighting.ticks_per_hour;
     self.day_tick = @intFromFloat(ticks);
 }
 
 pub fn teleport(self: *Game, tile_x: i32, tile_y: i32) void {
     const tile: @Vector(2, i32) = .{ tile_x, tile_y };
-    const tile_px: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
-    self.player.place(engine_fixed.from_px(tile * tile_px));
+    const tile_px: @Vector(2, i32) = @splat(layout.tile_px);
+    self.player.place(fixed.from_px(tile * tile_px));
 }
 
-const system_test_util = @import("system/test_util.zig");
+const test_util = @import("system/test_util.zig");
 
 // the system/ tests no tick code reaches; the rest come with the files the tick uses
 test {
@@ -823,11 +823,11 @@ test {
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {
-    var first = system_test_util.night_walk();
-    var second = system_test_util.night_walk();
-    for (0..system_test_util.night_walk_ticks) |i| {
-        first.step(system_test_util.night_walk_input(i));
-        second.step(system_test_util.night_walk_input(i));
+    var first = test_util.night_walk();
+    var second = test_util.night_walk();
+    for (0..test_util.night_walk_ticks) |i| {
+        first.step(test_util.night_walk_input(i));
+        second.step(test_util.night_walk_input(i));
         try std.testing.expect(std.meta.eql(first, second));
     }
 }
@@ -836,13 +836,13 @@ test "no ring in hand: the morph key huffs, the left slot blinks, a hint says wh
     const t = std.testing;
     var game = Game.init_plain();
     _ = game.inventory.add(.lantern, 1);
-    game.step(system_test_util.press(.morph));
+    game.step(test_util.press(.morph));
     try t.expect(game.player.mode != .morph and game.player.form == .human);
-    try t.expect(game.sounds.contains(.tired) and game.hint == .no_ring and game.hint_t <= 1);
+    try t.expect(game.sounds.contains(.tired) and game.hint_id == .no_ring and game.hint_t <= 1);
     _ = game.inventory.add(.animal_ring, 1);
-    game.step(system_test_util.press(.left_hand));
+    game.step(test_util.press(.left_hand));
     game.step(.empty);
-    game.step(system_test_util.press(.morph));
+    game.step(test_util.press(.morph));
     try t.expect(game.player.mode == .morph and game.player.morph_to == .leopard);
 }
 
@@ -852,9 +852,9 @@ test "dev start: every ring, scroll and class, the moon-ring active, their branc
     try t.expect(game.inventory.ring() == null and !game.skilltree.branch_open(.wolf));
     try t.expect(game.skilltree.branch_open(.blade) and !game.inventory.owned.contains(.shears));
     game.dev_items();
-    try t.expectEqual(@as(?item.Id, .moon_ring), game.inventory.held());
-    try t.expectEqual(@as(usize, fight_class.in_hand), game.inventory.owned.count());
-    const Weapon = fight_combat.Weapon;
+    try t.expectEqual(@as(?game_item.Id, .moon_ring), game.inventory.held());
+    try t.expectEqual(@as(usize, class.in_hand), game.inventory.owned.count());
+    const Weapon = combat.Weapon;
     try t.expectEqual([3]?Weapon{ .hedgecutter, .moon, .fire }, game.inventory.right_hand.slots);
     try t.expect(game.skilltree.branch_open(.vampire));
 }

@@ -31,7 +31,7 @@ const old_mute: std.EnumSet(sim.recipe.Id) = .initMany(&(.{
 
 const calls = blk: {
     var out: [15]sim.recipe.Id = undefined;
-    for (sim.fight_class.files.get(.kittygun).calls, 0..) |cat, level| {
+    for (sim.class.files.get(.kittygun).calls, 0..) |cat, level| {
         for (std.meta.fieldNames(@TypeOf(cat)), 0..) |name, i| {
             out[i * 3 + level] = @field(cat, name);
         }

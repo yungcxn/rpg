@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const png = @import("png");
-const font = @import("font.zig");
-const sheet = @import("sheet.zig");
-const args = @import("args.zig");
+const px_font = @import("font.zig");
+const px_sheet = @import("sheet.zig");
+const px_args = @import("args.zig");
 const art = @import("art");
 const image = @import("image");
 
@@ -14,7 +14,7 @@ io: std.Io,
 arena: std.mem.Allocator,
 environ: *const std.process.Environ.Map,
 img: ?png.Rgba = null,
-sheet_path: []const u8 = sheet.sheet_path,
+sheet_path: []const u8 = px_sheet.sheet_path,
 
 pub fn read_sheet(ctx: *Ctx) !png.Rgba {
     if (ctx.img == null) ctx.img = try image.file.read_png(ctx.io, ctx.arena, ctx.sheet_path);
@@ -78,9 +78,9 @@ pub fn grid_file(ctx: Ctx, path: []const u8) !art.Grid {
     };
 }
 
-pub fn font_file(ctx: Ctx, path: []const u8) !font.Font {
+pub fn font_file(ctx: Ctx, path: []const u8) !px_font.Font {
     const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited);
-    return font.parse(ctx.arena, text);
+    return px_font.parse(ctx.arena, text);
 }
 
 pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !art.Grid {
@@ -90,5 +90,5 @@ pub fn area(ctx: *Ctx, words: []const []const u8, rest: *[]const []const u8) !ar
         return ctx.grid_file(words[0]);
     };
     rest.* = words[@min(4, words.len)..];
-    return sheet.read(ctx.arena, try ctx.read_sheet(), try args.rect(words));
+    return px_sheet.read(ctx.arena, try ctx.read_sheet(), try px_args.rect(words));
 }

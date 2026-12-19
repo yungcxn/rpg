@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const c = @import("c_vk_glfw");
-const input = @import("engine:input.zig");
+const engine_input = @import("engine:input.zig");
 
 const Platform = @This();
 
@@ -148,8 +148,8 @@ pub fn seconds(self: *const Platform) f64 {
 }
 
 const key_codes = blk: {
-    var codes = std.enums.EnumArray(input.Key, c_int).initUndefined();
-    for (std.enums.values(input.Key)) |key| {
+    var codes = std.enums.EnumArray(engine_input.Key, c_int).initUndefined();
+    for (std.enums.values(engine_input.Key)) |key| {
         const name = @tagName(key);
         var upper: [name.len]u8 = undefined;
         for (&upper, name) |*out, char| out.* = std.ascii.toUpper(char);
@@ -158,12 +158,12 @@ const key_codes = blk: {
     break :blk codes;
 };
 
-pub fn key_down(self: *const Platform, key: input.Key) bool {
+pub fn key_down(self: *const Platform, key: engine_input.Key) bool {
     if (self.window == null) return false;
     return c.glfwGetKey(self.window, key_codes.get(key)) == c.GLFW_PRESS;
 }
 
-const pad_buttons = std.enums.EnumArray(input.PadButton, c_int).init(.{
+const pad_buttons = std.enums.EnumArray(engine_input.PadButton, c_int).init(.{
     .cross = c.GLFW_GAMEPAD_BUTTON_CROSS,
     .circle = c.GLFW_GAMEPAD_BUTTON_CIRCLE,
     .square = c.GLFW_GAMEPAD_BUTTON_SQUARE,
@@ -180,7 +180,7 @@ const pad_buttons = std.enums.EnumArray(input.PadButton, c_int).init(.{
     .dpad_down = c.GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
     .dpad_left = c.GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
 });
-const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
+const pad_axes = std.enums.EnumArray(engine_input.PadAxis, c_int).init(.{
     .lx = c.GLFW_GAMEPAD_AXIS_LEFT_X,
     .ly = c.GLFW_GAMEPAD_AXIS_LEFT_Y,
     .rx = c.GLFW_GAMEPAD_AXIS_RIGHT_X,
@@ -198,18 +198,18 @@ const pad_axes = std.enums.EnumArray(input.PadAxis, c_int).init(.{
 //   fix: measure first with a pad plugged in and the sticks moving (probe/frame/glfwcost.zig times
 //   this loop); if it shows, an evdev reader in Platform (one read of up to 64 events a tick, axes
 //   from the EV_ABS events, no ioctl) is the user's architecture call
-pub fn pad(self: *const Platform) ?input.Pad {
+pub fn pad(self: *const Platform) ?engine_input.Pad {
     if (self.window == null) return null;
     var state: c.GLFWgamepadstate = undefined;
     for (c.GLFW_JOYSTICK_1..c.GLFW_JOYSTICK_LAST + 1) |joystick| {
         if (c.glfwGetGamepadState(@intCast(joystick), &state) != c.GLFW_TRUE) continue;
 
-        var read: input.Pad = .{};
-        for (std.enums.values(input.PadButton)) |button| {
+        var read: engine_input.Pad = .{};
+        for (std.enums.values(engine_input.PadButton)) |button| {
             const down = state.buttons[@intCast(pad_buttons.get(button))] == c.GLFW_PRESS;
             read.buttons.setPresent(button, down);
         }
-        for (std.enums.values(input.PadAxis)) |axis| {
+        for (std.enums.values(engine_input.PadAxis)) |axis| {
             const value = state.axes[@intCast(pad_axes.get(axis))];
             const trigger = axis == .l2 or axis == .r2;
             read.axes.set(axis, if (trigger) (value + 1) / 2 else value);

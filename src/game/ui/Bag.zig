@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const item_catalog = @import("../item/catalog.zig");
-const fight_combat = @import("../fight/combat.zig");
-const fight_class = @import("../fight/class.zig");
-const PlayerInventory = @import("../player/Inventory.zig");
-const item = @import("../item.zig");
-const engine_dev_exhaustive = @import("engine:dev/exhaustive.zig");
+const combat = @import("../fight/combat.zig");
+const class = @import("../fight/class.zig");
+const Inventory = @import("../player/Inventory.zig");
+const game_item = @import("../item.zig");
+const exhaustive = @import("engine:dev/exhaustive.zig");
 
 const Bag = @This();
 
-pub const first_grid = PlayerInventory.quickslots + fight_combat.right_slots;
+pub const first_grid = Inventory.quickslots + combat.right_slots;
 pub const cols = 10;
-pub const grid_rows = PlayerInventory.grid_n / cols;
-pub const places = first_grid + PlayerInventory.grid_n;
+pub const grid_rows = Inventory.grid_n / cols;
+pub const places = first_grid + Inventory.grid_n;
 comptime {
-    if (grid_rows * cols != PlayerInventory.grid_n) @compileError(
+    if (grid_rows * cols != Inventory.grid_n) @compileError(
         "the item grid is not a full rectangle",
     );
 }
@@ -30,7 +30,7 @@ pub const line_w = 98;
 pub const inner_w = line_x + line_w;
 const hands_y = 11;
 pub const grid_y = 40;
-pub const right_x = inner_w - (fight_combat.right_slots - 1) * slot_pitch - slot_px;
+pub const right_x = inner_w - (combat.right_slots - 1) * slot_pitch - slot_px;
 
 pub const Row = enum { left, right, grid };
 pub const Event = enum { none, moved, lifted, dropped, put_back, refused, use, close };
@@ -40,14 +40,14 @@ at: u8 = first_grid,
 lift: ?u8 = null,
 
 pub fn row_of(place: u8) Row {
-    if (place < PlayerInventory.quickslots) return .left;
+    if (place < Inventory.quickslots) return .left;
     return if (place < first_grid) .right else .grid;
 }
 
 pub fn index_in_row(place: u8) u8 {
     const start: u8 = switch (row_of(place)) {
         .left => 0,
-        .right => PlayerInventory.quickslots,
+        .right => Inventory.quickslots,
         .grid => first_grid,
     };
     return place - start;
@@ -63,7 +63,7 @@ pub fn px_of(place: u8) [2]i16 {
 }
 
 // an inventory index: food fills the grid places the kept items leave free, in order
-pub fn food_index(inventory: *const PlayerInventory, place: u8) ?u8 {
+pub fn food_index(inventory: *const Inventory, place: u8) ?u8 {
     if (row_of(place) != .grid) return null;
     const grid_index = index_in_row(place);
     const kept = inventory.grid();
@@ -73,7 +73,7 @@ pub fn food_index(inventory: *const PlayerInventory, place: u8) ?u8 {
     return if (before < inventory.len) before else null;
 }
 
-pub fn thing_at(inventory: *const PlayerInventory, place: u8) ?PlayerInventory.Thing {
+pub fn thing_at(inventory: *const Inventory, place: u8) ?Inventory.Thing {
     const index = index_in_row(place);
     return switch (row_of(place)) {
         .left => if (inventory.left[index]) |id| .{ .item = id } else null,
@@ -87,10 +87,10 @@ pub fn thing_at(inventory: *const PlayerInventory, place: u8) ?PlayerInventory.T
 }
 
 /// a place's thing and, for food, its inventory index
-const Laid = struct { thing: ?PlayerInventory.Thing = null, food: ?u8 = null };
+const Laid = struct { thing: ?Inventory.Thing = null, food: ?u8 = null };
 
 /// thing_at and food_index of every place from one grid(): a bag frame's whole layout
-pub fn lay_out(inventory: *const PlayerInventory) [places]Laid {
+pub fn lay_out(inventory: *const Inventory) [places]Laid {
     const kept = inventory.grid();
     var out: [places]Laid = undefined;
     var free: u8 = 0;
@@ -99,8 +99,8 @@ pub fn lay_out(inventory: *const PlayerInventory) [places]Laid {
         laid.* = switch (row_of(@intCast(place))) {
             .left => .{ .thing = if (inventory.left[index]) |id| .{ .item = id } else null },
             .right => right: {
-                const class = inventory.right_hand.slots[index] orelse break :right .{};
-                break :right .{ .thing = .{ .weapon = class } };
+                const slot_weapon = inventory.right_hand.slots[index] orelse break :right .{};
+                break :right .{ .thing = .{ .weapon = slot_weapon } };
             },
             .grid => grid: {
                 if (kept[index]) |thing| break :grid .{ .thing = thing };
@@ -114,7 +114,7 @@ pub fn lay_out(inventory: *const PlayerInventory) [places]Laid {
 }
 
 // the cursor on opening: the first grid place holding something, else the first one
-pub fn opened(inventory: *const PlayerInventory) Bag {
+pub fn opened(inventory: *const Inventory) Bag {
     for (first_grid..places) |place| {
         if (thing_at(inventory, @intCast(place)) != null) return .{ .at = @intCast(place) };
     }
@@ -163,14 +163,14 @@ fn nearest(from: u8, count: u8, x: i16) u8 {
 }
 
 // food at a place the game eats on E; a left hand consumable is lifted like a kept item
-fn eaten_at(inventory: *const PlayerInventory, place: u8) bool {
+fn eaten_at(inventory: *const Inventory, place: u8) bool {
     const food = food_index(inventory, place) orelse return false;
     return item_catalog.table.getPtrConst(inventory.bag_item[food]).hand != .left;
 }
 
 // E / cross: lift what is under the cursor, or set the carried thing down here; food is
 // used instead (the game eats it)
-pub fn press(self: *Bag, inventory: *PlayerInventory) Event {
+pub fn press(self: *Bag, inventory: *Inventory) Event {
     const from = self.lift orelse {
         if (eaten_at(inventory, self.at)) return .use;
         if (thing_at(inventory, self.at) == null) return .none;
@@ -207,7 +207,7 @@ pub fn press(self: *Bag, inventory: *PlayerInventory) Event {
         // right hand keeps its last class)
         .grid => switch (carried) {
             .item => |id| if (item_catalog.table.getPtrConst(id).kind == .consumable) {
-                const slot = std.mem.indexOfScalar(?item.Id, &inventory.left, id);
+                const slot = std.mem.indexOfScalar(?game_item.Id, &inventory.left, id);
                 if (slot) |index| after.unslot(@intCast(index));
             } else {
                 if (row_of(from) == .left) after.unslot(index_in_row(from));
@@ -230,15 +230,15 @@ pub fn press(self: *Bag, inventory: *PlayerInventory) Event {
 // a kept thing set down at grid place `to`: what was kept there takes the carried thing's old
 // grid place, or the first free one when it came out of a hand
 fn set_down(
-    after: *PlayerInventory,
-    before: *const PlayerInventory,
-    carried: PlayerInventory.Thing,
+    after: *Inventory,
+    before: *const Inventory,
+    carried: Inventory.Thing,
     from: u8,
     to: u8,
 ) void {
     const there = before.kept_at(to);
     after.set_place(carried, to);
-    const back_to = if (row_of(from) == .grid) index_in_row(from) else PlayerInventory.no_place;
+    const back_to = if (row_of(from) == .grid) index_in_row(from) else Inventory.no_place;
     if (there) |other| after.set_place(other, back_to);
 }
 
@@ -256,7 +256,7 @@ const Walk = struct {
         .{ .nav = .{ 0, 1 } },  .{ .nav = .{ 1, 1 } }, .press,
         .back,
     };
-    const State = struct { inventory: PlayerInventory, bag: Bag };
+    const State = struct { inventory: Inventory, bag: Bag };
     const Part = enum { left, right };
     const no_lift = 63;
 
@@ -279,14 +279,14 @@ const Walk = struct {
     // every owned left key item once outside the right row, every food stack once with its
     // own item, a left hand consumable in at most one quickslot and only while owned, every
     // owned right class once in the right row
-    fn shown_once(inventory: *const PlayerInventory) !void {
+    fn shown_once(inventory: *const Inventory) !void {
         const t = std.testing;
         for (inventory.left, 0..) |slot, index| if (slot) |id| {
             try t.expect(inventory.has(id));
             const later = inventory.left[index + 1 ..];
-            try t.expect(std.mem.indexOfScalar(?item.Id, later, id) == null);
+            try t.expect(std.mem.indexOfScalar(?game_item.Id, later, id) == null);
         };
-        for (std.enums.values(item.Id)) |id| {
+        for (std.enums.values(game_item.Id)) |id| {
             const about = item_catalog.table.getPtrConst(id);
             if (about.hand != .left or about.kind != .key) continue;
             var count: usize = 0;
@@ -297,7 +297,7 @@ const Walk = struct {
             }
             try t.expectEqual(@as(usize, @intFromBool(inventory.keys.contains(id))), count);
         }
-        var stacks: [PlayerInventory.bag_slots]u8 = @splat(0);
+        var stacks: [Inventory.bag_slots]u8 = @splat(0);
         for (first_grid..places) |place| if (food_index(inventory, @intCast(place))) |food| {
             stacks[food] += 1;
             const thing = thing_at(inventory, @intCast(place)).?;
@@ -308,7 +308,7 @@ const Walk = struct {
         }
         // every owned class once, in the right hand or the grid; the right hand never empty
         try t.expect(inventory.right_hand.filled() > 0);
-        for (std.enums.values(fight_combat.Weapon)[0..fight_class.in_hand]) |weapon| {
+        for (std.enums.values(combat.Weapon)[0..class.in_hand]) |weapon| {
             var count: usize = 0;
             for (0..places) |place| {
                 if (row_of(@intCast(place)) == .left) continue;
@@ -371,14 +371,14 @@ const Walk = struct {
 
     const Seen = struct { states: usize, lefts: usize, rights: usize, eaten: usize };
 
-    fn run(start: PlayerInventory, part: Part) !Seen {
+    fn run(start: Inventory, part: Part) !Seen {
         const gpa = std.testing.allocator;
         var seen: std.AutoHashMapUnmanaged(u64, void) = .empty;
         defer seen.deinit(gpa);
-        var lefts: std.AutoHashMapUnmanaged([PlayerInventory.quickslots]?item.Id, void) = .empty;
+        var lefts: std.AutoHashMapUnmanaged([Inventory.quickslots]?game_item.Id, void) = .empty;
         defer lefts.deinit(gpa);
         var rights: std.AutoHashMapUnmanaged(
-            [fight_combat.right_slots]?fight_combat.Weapon,
+            [combat.right_slots]?combat.Weapon,
             void,
         ) = .empty;
         defer rights.deinit(gpa);
@@ -414,11 +414,11 @@ const Walk = struct {
     }
 
     // the left items of `list` and `stacks` food stacks; only the two classes in hand owned
-    fn owning(list: []const item.Id, stacks: u8) PlayerInventory {
-        var inventory: PlayerInventory = .{};
+    fn owning(list: []const game_item.Id, stacks: u8) Inventory {
+        var inventory: Inventory = .{};
         inventory.owned = .initMany(&.{ .hedgecutter, .moon });
         for (list) |id| _ = inventory.add(id, 1);
-        const foods = [_]item.Id{ .apple, .soda };
+        const foods = [_]game_item.Id{ .apple, .soda };
         for (0..stacks) |index| _ = inventory.add(foods[index % foods.len], 9);
         return inventory;
     }
@@ -426,12 +426,12 @@ const Walk = struct {
     // right slot fillings of `owned` classes, each once at most, at least one filled
     fn legal_rights(owned: usize) usize {
         var count: usize = 0;
-        for (1..fight_combat.right_slots + 1) |filled| {
+        for (1..combat.right_slots + 1) |filled| {
             if (filled > owned) continue;
             var ways: usize = 1;
             for (0..filled) |i| ways *= owned - i;
             var slots: usize = 1;
-            for (0..filled) |i| slots *= fight_combat.right_slots - i;
+            for (0..filled) |i| slots *= combat.right_slots - i;
             for (1..filled + 1) |i| slots /= i;
             count += ways * slots;
         }
@@ -441,12 +441,12 @@ const Walk = struct {
     // quickslot fillings with every owned left item once at most and the rest in the grid
     fn legal_lefts(owned: usize) usize {
         var count: usize = 0;
-        for (0..PlayerInventory.quickslots + 1) |filled| {
-            if (filled > owned or owned - filled > PlayerInventory.kept_n) continue;
+        for (0..Inventory.quickslots + 1) |filled| {
+            if (filled > owned or owned - filled > Inventory.kept_n) continue;
             var ways: usize = 1;
             for (0..filled) |i| ways *= owned - i;
             var slots: usize = 1;
-            for (0..filled) |i| slots *= PlayerInventory.quickslots - i;
+            for (0..filled) |i| slots *= Inventory.quickslots - i;
             for (1..filled + 1) |i| slots /= i;
             count += ways * slots;
         }
@@ -454,13 +454,13 @@ const Walk = struct {
     }
 };
 
-const all_left = [_]item.Id{ .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring };
+const all_left = [_]game_item.Id{ .lantern, .moon_ring, .plated_ring, .blood_ring, .animal_ring };
 
 test "exhaustive: the bag: every lift and drop keeps each thing once, reaches every order" {
-    try engine_dev_exhaustive.optimized_only();
+    try exhaustive.optimized_only();
     const t = std.testing;
-    const scrolls = [_]item.Id{ .thunder_scroll, .fire_scroll };
-    for ([_]u8{ 0, 1, PlayerInventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
+    const scrolls = [_]game_item.Id{ .thunder_scroll, .fire_scroll };
+    for ([_]u8{ 0, 1, Inventory.bag_slots }) |stacks| for (0..all_left.len + 1) |owned| {
         const left = try Walk.run(Walk.owning(all_left[0..owned], stacks), .left);
         try t.expectEqual(Walk.legal_lefts(owned), left.lefts);
         try t.expectEqual(@as(usize, stacks), left.eaten);
@@ -469,7 +469,7 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
     // each set down in hand or grid
     for (0..scrolls.len + 1) |owned| {
         var start = Walk.owning(&all_left, 1);
-        start.owned = .initMany(fight_class.all_blades[0..5]);
+        start.owned = .initMany(class.all_blades[0..5]);
         for (scrolls[0..owned]) |id| _ = start.add(id, 1);
         const right = try Walk.run(start, .right);
         try t.expectEqual(Walk.legal_rights(5 + owned), right.rights);
@@ -480,12 +480,12 @@ test "exhaustive: the bag: every lift and drop keeps each thing once, reaches ev
 // whenever k <= PlayerInventory.kept_n, so no filling is cut)
 fn fillings(count: usize) usize {
     var total: usize = 0;
-    const most: usize = @min(count, PlayerInventory.quickslots);
+    const most: usize = @min(count, Inventory.quickslots);
     for (0..most + 1) |filled| {
         var ways: usize = 1;
         for (0..filled) |i| ways *= count - i;
         var slots: usize = 1;
-        for (0..filled) |i| slots *= PlayerInventory.quickslots - i;
+        for (0..filled) |i| slots *= Inventory.quickslots - i;
         for (1..filled + 1) |i| slots /= i;
         total += ways * slots;
     }
@@ -493,9 +493,9 @@ fn fillings(count: usize) usize {
 }
 
 test "exhaustive: the bag, left hand consumables: lifted into any slot, never eaten there" {
-    try engine_dev_exhaustive.optimized_only();
+    try exhaustive.optimized_only();
     const t = std.testing;
-    const held = [_]item.Id{ .scare_em, .slowheal, .ragebait };
+    const held = [_]game_item.Id{ .scare_em, .slowheal, .ragebait };
     // a consumable alone, then one beside a key item and another consumable (every pair of
     // kinds swaps); the walk grows with the fillings: 34 at three things, 229 at six
     const mixes = [_][2]usize{ .{ 0, 1 }, .{ 1, 2 } };
@@ -520,36 +520,36 @@ test "the bag: lift a kept ring onto a filled slot, its ring goes back; Esc puts
     try t.expectEqual(@as(u8, 0), bag.at);
     try t.expectEqual(Event.moved, bag.nav(.{ 1, 0 }));
     try t.expectEqual(Event.dropped, bag.press(&inventory));
-    try t.expectEqual([3]?item.Id{ .lantern, .blood_ring, .plated_ring }, inventory.left);
-    try t.expectEqual(PlayerInventory.Thing{ .item = .moon_ring }, inventory.kept_at(0).?);
+    try t.expectEqual([3]?game_item.Id{ .lantern, .blood_ring, .plated_ring }, inventory.left);
+    try t.expectEqual(Inventory.Thing{ .item = .moon_ring }, inventory.kept_at(0).?);
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     try t.expectEqual(Event.put_back, bag.back());
     try t.expectEqual(Event.close, bag.back());
-    try t.expectEqual([3]?item.Id{ .lantern, .blood_ring, .plated_ring }, inventory.left);
+    try t.expectEqual([3]?game_item.Id{ .lantern, .blood_ring, .plated_ring }, inventory.left);
 }
 
 test "the bag: every left item out of the hand at once, all five in the grid, food after" {
     const t = std.testing;
-    var inventory = Walk.owning(&all_left, PlayerInventory.bag_slots);
+    var inventory = Walk.owning(&all_left, Inventory.bag_slots);
     var bag: Bag = .{};
-    for (0..PlayerInventory.quickslots) |index| {
+    for (0..Inventory.quickslots) |index| {
         bag.at = @intCast(index);
         try t.expectEqual(Event.lifted, bag.press(&inventory));
         bag.at = first_grid + @as(u8, @intCast(index));
         try t.expectEqual(Event.dropped, bag.press(&inventory));
     }
-    try t.expectEqual([PlayerInventory.quickslots]?item.Id{ null, null, null }, inventory.left);
-    for (0..PlayerInventory.kept_n) |index| {
+    try t.expectEqual([Inventory.quickslots]?game_item.Id{ null, null, null }, inventory.left);
+    for (0..Inventory.kept_n) |index| {
         try t.expect(inventory.kept_at(@intCast(index)) != null);
     }
-    const last_food = first_grid + PlayerInventory.kept_n + PlayerInventory.bag_slots - 1;
-    try t.expectEqual(@as(?u8, 0), food_index(&inventory, first_grid + PlayerInventory.kept_n));
-    try t.expectEqual(@as(?u8, PlayerInventory.bag_slots - 1), food_index(&inventory, last_food));
+    const last_food = first_grid + Inventory.kept_n + Inventory.bag_slots - 1;
+    try t.expectEqual(@as(?u8, 0), food_index(&inventory, first_grid + Inventory.kept_n));
+    try t.expectEqual(@as(?u8, Inventory.bag_slots - 1), food_index(&inventory, last_food));
 }
 
 test "the bag: lay_out is thing_at and food_index at every place" {
     const t = std.testing;
-    var lifted = Walk.owning(&all_left, PlayerInventory.bag_slots);
+    var lifted = Walk.owning(&all_left, Inventory.bag_slots);
     var bag: Bag = .{};
     for (0..2) |index| {
         bag.at = @intCast(index);
@@ -557,7 +557,7 @@ test "the bag: lay_out is thing_at and food_index at every place" {
         bag.at = first_grid + 3 * @as(u8, @intCast(index)) + 1;
         _ = bag.press(&lifted);
     }
-    const inventories = [_]PlayerInventory{ lifted, Walk.owning(&.{.lantern}, 3), .{} };
+    const inventories = [_]Inventory{ lifted, Walk.owning(&.{.lantern}, 3), .{} };
     for (&inventories) |*inventory| {
         const laid = lay_out(inventory);
         for (0..places) |place| {
@@ -574,8 +574,8 @@ test "the bag: a left item set down in the grid stays at that place, food shifts
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     bag.at = first_grid + 11;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
-    try t.expectEqual(@as(?PlayerInventory.Thing, .{ .item = .blood_ring }), inventory.kept_at(11));
-    try t.expectEqual(@as(?PlayerInventory.Thing, null), inventory.kept_at(0));
+    try t.expectEqual(@as(?Inventory.Thing, .{ .item = .blood_ring }), inventory.kept_at(11));
+    try t.expectEqual(@as(?Inventory.Thing, null), inventory.kept_at(0));
     try t.expectEqual(@as(?u8, 0), food_index(&inventory, first_grid));
     try t.expectEqual(@as(?u8, 1), food_index(&inventory, first_grid + 1));
     try t.expectEqual(@as(?u8, null), food_index(&inventory, first_grid + 11));
@@ -583,14 +583,14 @@ test "the bag: a left item set down in the grid stays at that place, food shifts
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     bag.at = first_grid + 11;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
-    try t.expectEqual(@as(?PlayerInventory.Thing, .{ .item = .lantern }), inventory.kept_at(11));
-    try t.expectEqual(@as(?PlayerInventory.Thing, .{ .item = .blood_ring }), inventory.kept_at(0));
+    try t.expectEqual(@as(?Inventory.Thing, .{ .item = .lantern }), inventory.kept_at(11));
+    try t.expectEqual(@as(?Inventory.Thing, .{ .item = .blood_ring }), inventory.kept_at(0));
     bag.at = first_grid;
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     bag.at = 1;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
-    try t.expectEqual(@as(?PlayerInventory.Thing, .{ .item = .moon_ring }), inventory.kept_at(0));
-    try t.expectEqual(@as(?item.Id, .blood_ring), inventory.left[1]);
+    try t.expectEqual(@as(?Inventory.Thing, .{ .item = .moon_ring }), inventory.kept_at(0));
+    try t.expectEqual(@as(?game_item.Id, .blood_ring), inventory.left[1]);
 }
 
 test "the bag: a ring refused on the right row, set down on food goes to the grid; E eats" {
@@ -598,32 +598,32 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
     var inventory = Walk.owning(&.{ .moon_ring, .thunder_scroll }, 2);
     var bag: Bag = .{ .at = 0 };
     try t.expectEqual(Event.lifted, bag.press(&inventory));
-    bag.at = PlayerInventory.quickslots;
+    bag.at = Inventory.quickslots;
     try t.expectEqual(Event.refused, bag.press(&inventory));
     bag.at = first_grid;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
-    try t.expectEqual(@as(?PlayerInventory.Thing, .{ .item = .moon_ring }), inventory.kept_at(0));
+    try t.expectEqual(@as(?Inventory.Thing, .{ .item = .moon_ring }), inventory.kept_at(0));
     bag.at = first_grid + 1;
     try t.expectEqual(Event.use, bag.press(&inventory));
     try t.expectEqual(@as(?u8, 0), food_index(&inventory, bag.at));
-    const W = fight_combat.Weapon;
+    const W = combat.Weapon;
     try t.expectEqual([3]?W{ .hedgecutter, .moon, .thunder }, inventory.right_hand.slots);
     bag.at = first_grid - 1;
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     bag.at = 0;
     try t.expectEqual(Event.refused, bag.press(&inventory));
-    bag.at = PlayerInventory.quickslots;
+    bag.at = Inventory.quickslots;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
     try t.expectEqual([3]?W{ .thunder, .moon, .hedgecutter }, inventory.right_hand.slots);
     for ([_]u8{ 2, 1 }) |index| {
-        bag.at = PlayerInventory.quickslots + index;
+        bag.at = Inventory.quickslots + index;
         try t.expectEqual(Event.lifted, bag.press(&inventory));
         bag.at = first_grid + 4 + index;
         try t.expectEqual(Event.dropped, bag.press(&inventory));
     }
     try t.expectEqual([3]?W{ .thunder, null, null }, inventory.right_hand.slots);
-    try t.expectEqual(PlayerInventory.Thing{ .weapon = .hedgecutter }, inventory.kept_at(6).?);
-    bag.at = PlayerInventory.quickslots;
+    try t.expectEqual(Inventory.Thing{ .weapon = .hedgecutter }, inventory.kept_at(6).?);
+    bag.at = Inventory.quickslots;
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     bag.at = first_grid + 7;
     try t.expectEqual(Event.refused, bag.press(&inventory));
@@ -631,15 +631,15 @@ test "the bag: a ring refused on the right row, set down on food goes to the gri
 
 test "the bag: a class from the grid onto a filled right slot, the old one takes its place" {
     const t = std.testing;
-    var inventory: PlayerInventory = .{};
-    const W = fight_combat.Weapon;
-    try t.expectEqual(PlayerInventory.Thing{ .weapon = .bridgebreaker }, inventory.kept_at(0).?);
+    var inventory: Inventory = .{};
+    const W = combat.Weapon;
+    try t.expectEqual(Inventory.Thing{ .weapon = .bridgebreaker }, inventory.kept_at(0).?);
     var bag: Bag = .{ .at = first_grid };
     try t.expectEqual(Event.lifted, bag.press(&inventory));
-    bag.at = PlayerInventory.quickslots + 1;
+    bag.at = Inventory.quickslots + 1;
     try t.expectEqual(Event.dropped, bag.press(&inventory));
     try t.expectEqual([3]?W{ .hedgecutter, .bridgebreaker, null }, inventory.right_hand.slots);
-    try t.expectEqual(PlayerInventory.Thing{ .weapon = .moon }, inventory.kept_at(0).?);
+    try t.expectEqual(Inventory.Thing{ .weapon = .moon }, inventory.kept_at(0).?);
 }
 
 test "the arrows: the hands row as one line, up and down to the nearest slot by x" {
@@ -648,12 +648,12 @@ test "the arrows: the hands row as one line, up and down to the nearest slot by 
     _ = bag.nav(.{ 0, -1 });
     // the grid's last column lies nearest the right hand's first slot
     try t.expect((cols - 1) * slot_pitch < right_x);
-    try t.expectEqual(@as(u8, PlayerInventory.quickslots), bag.at);
-    bag.at = PlayerInventory.quickslots;
+    try t.expectEqual(@as(u8, Inventory.quickslots), bag.at);
+    bag.at = Inventory.quickslots;
     _ = bag.nav(.{ -1, 0 });
-    try t.expectEqual(@as(u8, PlayerInventory.quickslots - 1), bag.at);
+    try t.expectEqual(@as(u8, Inventory.quickslots - 1), bag.at);
     _ = bag.nav(.{ 0, 1 });
-    try t.expectEqual(@as(u8, first_grid + PlayerInventory.quickslots - 1), bag.at);
+    try t.expectEqual(@as(u8, first_grid + Inventory.quickslots - 1), bag.at);
     bag.at = first_grid - 1;
     _ = bag.nav(.{ 0, 1 });
     try t.expectEqual(@as(u8, first_grid + cols - 1), bag.at);

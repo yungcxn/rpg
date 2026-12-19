@@ -1,59 +1,59 @@
 //! where the card binder's art sits in the menu atlas under the skill tree
 
 const std = @import("std");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const base_sheet = @import("../base/sheet.zig");
 const skilltree = @import("skilltree.zig");
 const card_row = @import("card_row.zig");
 
-fn part(x: f32, y: f32, place: card_row.Place) engine_shader_layout.Sprite {
+fn part(x: f32, y: f32, place: card_row.Place) layout.Sprite {
     const at_x = x - @as(f32, @floatFromInt(place.dx));
     const at_y = y - @as(f32, @floatFromInt(place.dy));
     const ty = card_row.first_ty + place.ty;
     return skilltree.part(at_x, at_y, @intCast(place.tx), @intCast(ty), place.w, place.h);
 }
 
-pub fn folio(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn folio(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.folio);
 }
 
-pub fn face(i: usize, x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn face(i: usize, x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.face(i));
 }
 
-pub fn half(i: usize, x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn half(i: usize, x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.half(i));
 }
 
-pub fn thumb(i: usize, x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn thumb(i: usize, x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.thumb(i));
 }
 
-pub fn edge(frame: usize, x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn edge(frame: usize, x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.edge(frame));
 }
 
-pub fn back(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn back(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.back);
 }
 
-pub fn back_thumb(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn back_thumb(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.back_thumb);
 }
 
-pub fn back_half(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn back_half(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.back_half);
 }
 
-pub fn mini(frame: usize, lit: bool, x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn mini(frame: usize, lit: bool, x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.mini(frame, lit));
 }
 
-pub fn mini_back(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn mini_back(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.mini_back);
 }
 
-pub fn mini_empty(x: f32, y: f32) engine_shader_layout.Sprite {
+pub fn mini_empty(x: f32, y: f32) layout.Sprite {
     return part(x, y, card_row.mini_empty);
 }
 

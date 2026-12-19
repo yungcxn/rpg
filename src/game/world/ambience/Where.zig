@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const air = @import("../air.zig");
-const ground = @import("../ground.zig");
+const world_ground = @import("../ground.zig");
 
 pub const long_ago = std.math.maxInt(u8);
 
@@ -10,7 +10,7 @@ tick: u32,
 hour: f32,
 water: ?@Vector(2, f32) = null,
 buzz: ?@Vector(2, f32) = null,
-near: ground.Near = @splat(ground.far),
+near: world_ground.Near = @splat(world_ground.far),
 forest_pan: i8 = 0,
 weather: @import("../weather.zig").State = .{},
 at: [2]f32,

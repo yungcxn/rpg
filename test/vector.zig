@@ -88,8 +88,8 @@ fn replay(cases: []const u8) !usize {
 
 fn table_header(buf: []u8) ![]const u8 {
     var len = (try std.fmt.bufPrint(buf, "# table", .{})).len;
-    for (std.enums.values(sim.skilltree_node.Id)) |node| {
-        const i = sim.skilltree_node.info(node);
+    for (std.enums.values(sim.node.Id)) |node| {
+        const i = sim.node.info(node);
         const parent: i32 = if (i.parent) |parent_id| @intCast(@backingInt(parent_id)) else -1;
         const alt: i32 = if (i.alt) |alt_id| @intCast(@backingInt(alt_id)) else -1;
         len += (try std.fmt.bufPrint(buf[len..], " {d},{d},{d}", .{ parent, alt, i.cost })).len;
@@ -124,7 +124,7 @@ test "skilltree.buy matches the proven lean model: codes, enhancers and owned se
             var nodes = std.mem.splitScalar(u8, buys, ',');
             while (nodes.next()) |token| {
                 const index = try std.fmt.parseInt(u8, token, 10);
-                const node: sim.skilltree_node.Id = @fromBackingInt(@intCast(index));
+                const node: sim.node.Id = @fromBackingInt(@intCast(index));
                 const result = skilltree.buy(node);
                 const step = steps.next().?;
                 try std.testing.expectEqual(step[0], buy_code(result));
@@ -156,7 +156,7 @@ test "heart and vessel pieces match the proven lean model after every piece" {
         "# per={d} heart cap={d} step={d} start={d} vessel cap={d} step={d} start={d}",
         .{
             Skilltree.pieces_per,       Skilltree.heart_cap,
-            sim.fight_hp.heart,         sim.Skilltree.start_health,
+            sim.hp.heart,               sim.Skilltree.start_health,
             Skilltree.vessel_cap,       Skilltree.vessel_step,
             sim.Skilltree.start_vessel,
         },
@@ -188,7 +188,7 @@ test "heart and vessel pieces match the proven lean model after every piece" {
 }
 
 test "health.hit and health.heal match the proven lean model" {
-    const health = sim.player_health;
+    const health = sim.health;
     var lines = std.mem.splitScalar(u8, health_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;
@@ -231,13 +231,13 @@ fn replay_game(events: []const u8, want: *std.mem.TokenIterator(u8, .any)) !void
     while (list.next()) |event| {
         const amount = if (event.len > 1) try std.fmt.parseInt(u16, event[1..], 10) else 0;
         switch (event[0]) {
-            'h' => game.hurt(amount, .{ 0, 0 }),
-            'a' => game.vitals.health = sim.player_health.heal(
+            'h' => game.hurt_player(amount, .{ 0, 0 }),
+            'a' => game.vitals.health = sim.health.heal(
                 game.vitals.health,
                 amount,
                 game.skilltree.max_health,
             ),
-            'p' => sim.system_world_heart_piece.add_heart(&game.skilltree, &game.vitals),
+            'p' => sim.heart_piece.add_heart(&game.skilltree, &game.vitals),
             else => return error.UnknownEvent,
         }
     }
@@ -381,7 +381,7 @@ test "measure.runs_around matches the proven lean walks on every grid" {
         const seed_x = try std.fmt.parseInt(usize, head.next().?, 10);
         const seed_y = try std.fmt.parseInt(usize, head.next().?, 10);
         const grid: Grid = .{ .cols = cols, .rows = rows, .cells = cells[0..len] };
-        const got = sim.art_base_measure.runs_around(grid, seed_x, seed_y);
+        const got = sim.measure.runs_around(grid, seed_x, seed_y);
         const want = try parse_ints(4, line[arrow + 4 ..]);
         try std.testing.expectEqual(want[0], got.x);
         try std.testing.expectEqual(want[1], got.y);
@@ -393,7 +393,7 @@ test "measure.runs_around matches the proven lean walks on every grid" {
 }
 
 test "Knock.step, travelled and slam_tick match the proven lean model of the roll" {
-    const knock = sim.EntityMobRoll;
+    const knock = sim.Roll;
     var lines = std.mem.splitScalar(u8, roll_cases, '\n');
     _ = lines.next().?;
     var n: usize = 0;

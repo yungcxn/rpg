@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const debug = @import("../debug.zig");
-const system_lap = @import("../../system/lap.zig");
+const lap = @import("../../system/lap.zig");
 
 const Control = @import("../Control.zig");
 
@@ -25,12 +25,12 @@ pub fn cmd_probe(call: Control.Call) ?[]const u8 {
 
 pub fn cmd_perf(call: Control.Call) ?[]const u8 {
     const control = call.control;
-    const word = call.args.next() orelse return system_lap.line(&control.perf_buf);
+    const word = call.args.next() orelse return lap.line(&control.perf_buf);
     if (Control.eql(word, "close")) {
         if (!control.perf_open) return "err no perf window open";
         control.perf_open = false;
-        system_lap.end_run();
-        return system_lap.line(&control.perf_buf);
+        lap.end_run();
+        return lap.line(&control.perf_buf);
     }
     if (control.perf_open) return "err a perf window is open: perf close";
     if (Control.eql(word, "off")) {
@@ -40,14 +40,14 @@ pub fn cmd_perf(call: Control.Call) ?[]const u8 {
     if (Control.eql(word, "open")) {
         control.perf_open = true;
         control.perf_on = true;
-        system_lap.start_run();
+        lap.start_run();
         return "ok";
     }
     const usage = "err perf frames|open|close|off";
     control.perf_left = std.fmt.parseInt(u32, word, 10) catch return usage;
     if (control.perf_left == 0) return usage;
     control.perf_on = true;
-    system_lap.start_run();
+    lap.start_run();
     return null;
 }
 

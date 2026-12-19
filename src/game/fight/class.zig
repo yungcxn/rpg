@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const combat = @import("combat.zig");
-const weapon_hedgecutter = @import("weapon/hedgecutter.zig");
-const form_wolf = @import("form/wolf.zig");
-const form_leopard = @import("form/leopard.zig");
-const form_cyborg = @import("form/cyborg.zig");
+const fight_weapon_hedgecutter = @import("weapon/hedgecutter.zig");
+const fight_form_wolf = @import("form/wolf.zig");
+const fight_form_leopard = @import("form/leopard.zig");
+const fight_form_cyborg = @import("form/cyborg.zig");
 
 // null: any, in enum order
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
@@ -43,7 +43,7 @@ pub fn last_light(weapon: combat.Weapon) combat.Move {
 // `finish` laid over the built class and its `branches` rows (fight/BranchRow.zig), in
 // priority order: the first row that fits wins, none fitting means the plain chain
 pub const files = std.EnumArray(combat.Weapon, type).init(.{
-    .hedgecutter = weapon_hedgecutter,
+    .hedgecutter = fight_weapon_hedgecutter,
     .bridgebreaker = @import("weapon/bridgebreaker.zig"),
     .glowy = @import("weapon/glowy.zig"),
     .moon = @import("weapon/moon.zig"),
@@ -58,13 +58,13 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .thunder = @import("weapon/thunder.zig"),
     .fire = @import("weapon/fire.zig"),
     .glove = @import("weapon/glove.zig"),
-    .claws = form_wolf.claws,
-    .strikes = form_leopard.strikes,
-    .beam_blue = form_cyborg.beam_blue,
-    .beam_red = form_cyborg.beam_red,
-    .beam_green = form_cyborg.beam_green,
-    .cannon = form_cyborg.cannon,
-    .punch = form_cyborg.punch,
+    .claws = fight_form_wolf.claws,
+    .strikes = fight_form_leopard.strikes,
+    .beam_blue = fight_form_cyborg.beam_blue,
+    .beam_red = fight_form_cyborg.beam_red,
+    .beam_green = fight_form_cyborg.beam_green,
+    .cannon = fight_form_cyborg.cannon,
+    .punch = fight_form_cyborg.punch,
 });
 
 pub const by_weapon = by_weapon: {
@@ -110,7 +110,7 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
     const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
-    out.moves = weapon_hedgecutter.base_moves;
+    out.moves = fight_weapon_hedgecutter.base_moves;
     for (std.meta.fieldNames(@TypeOf(deltas))) |move_name| {
         const delta = @field(deltas, move_name);
         const move_spec = out.moves.getPtr(@field(combat.Move, move_name));
@@ -316,7 +316,7 @@ test "the claws: quick, the spell key howls, more stamina for less, a pounce" {
 }
 
 test "a class takes the hedgecutter's base moves where its deltas are silent" {
-    const base = weapon_hedgecutter.base_moves.get(.light1);
+    const base = fight_weapon_hedgecutter.base_moves.get(.light1);
     const glowy_light = spec(.glowy, .light1);
     try std.testing.expectEqual(base.sweep, glowy_light.sweep);
     try std.testing.expectEqual(base.poise, glowy_light.poise);

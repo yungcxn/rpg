@@ -1,11 +1,11 @@
 //! the vampire's change in and back on the world: its cues on their ticks, mist, red, shake
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
 const Player = @import("../../Player.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_cull = @import("engine:cull.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const cull = @import("engine:cull.zig");
 const recipe = @import("recipe");
 const player_look = @import("../../player/look.zig");
 
@@ -55,7 +55,7 @@ fn tick(player: *const Player) u32 {
 
 pub fn frame(player: *const Player) art_form_vampire.Frame {
     const beats = player.change_beats().?;
-    return @fromBackingInt(@intCast(beats[EngineSheetStrip.beat_at(beats, tick(player))].frame));
+    return @fromBackingInt(@intCast(beats[SheetStrip.beat_at(beats, tick(player))].frame));
 }
 
 // after the player's update, every tick of a vampire change
@@ -65,11 +65,11 @@ pub fn step(scene: Scene, _: bool) void {
     const now = tick(scene.player);
     for (if (into) &in_cues else &out_cues) |cue| if (cue.tick == now) scene.sounds.insert(cue.sfx);
 
-    const feet = engine_fixed.to_float(scene.player.feet_middle());
+    const feet = fixed.to_float(scene.player.feet_middle());
     const shown = frame(scene.player);
     const pool = @Vector(2, f32){
         feet[0],
-        engine_cull.bottom(player_look.sprite(scene.player)) + mist_front,
+        cull.bottom(player_look.sprite(scene.player)) + mist_front,
     };
     const pooling = shown == .curl or shown == .deep or (!into and shown == .deep_flash);
     if (pooling and now % pool_every == 0) scene.parts.burst(.mist, pool, mist_up, 2, 0.35, 0.02);
@@ -84,8 +84,8 @@ pub fn step(scene: Scene, _: bool) void {
 
 // the cues sit inside their change, each sound plays once, the flare's on its frame's first tick
 comptime {
-    const in_len = EngineSheetStrip.ticks_of(&art_form_vampire.change_in);
-    const out_len = EngineSheetStrip.ticks_of(&art_form_vampire.change_out);
+    const in_len = SheetStrip.ticks_of(&art_form_vampire.change_in);
+    const out_len = SheetStrip.ticks_of(&art_form_vampire.change_out);
     for (in_cues) |cue| {
         if (cue.tick >= in_len) @compileError(@tagName(cue.sfx) ++ ": past the change");
     }
@@ -97,8 +97,8 @@ comptime {
         if (first.sfx == second.sfx) @compileError(@tagName(first.sfx) ++ ": cued twice");
     };
     const beats = &art_form_vampire.change_in;
-    const at = EngineSheetStrip.beat_at(beats, flare_tick);
+    const at = SheetStrip.beat_at(beats, flare_tick);
     const missed = art_form_vampire.frame_of(beats[at]) != .flare or
-        EngineSheetStrip.beat_start(beats, at) != flare_tick;
+        SheetStrip.beat_start(beats, at) != flare_tick;
     if (missed) @compileError("the flare's cues miss the flare frame's first tick");
 }

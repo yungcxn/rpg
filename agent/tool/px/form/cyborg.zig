@@ -4,8 +4,8 @@ const std = @import("std");
 const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Strip = @import("Strip.zig");
-const fx = @import("fx.zig");
+const FormStrip = @import("Strip.zig");
+const form_fx = @import("fx.zig");
 
 const dummy_top = Canvas.ground_y - 11;
 
@@ -34,7 +34,7 @@ pub fn ram(env: Env) ![]Canvas {
         }
         if (in_set(i, &.{ 1, 2, 3 })) c.jet(cx - 6, gy - 16, -1, 0.1, lengths[i - 1], 2.4);
         if (in_set(i, &.{ 5, 6, 7 })) c.jet(cx - 6, gy - 15, -1, 0.55, lengths[i - 5], 2.4);
-        if (i == 1) for (0..3) |k| c.disc(cx - 8 - fx.float(k) * 3, gy - 1, 1.2, .peach, 0.7);
+        if (i == 1) for (0..3) |k| c.disc(cx - 8 - form_fx.float(k) * 3, gy - 1, 1.2, .peach, 0.7);
         if (i == 3) c.spark(54, Canvas.ground_y - 8, 2);
         if (i == 4) c.spark(55, Canvas.ground_y - 7, 1);
     }
@@ -64,7 +64,7 @@ pub fn hover(env: Env) ![]Canvas {
             c.disc(cx + ox, Canvas.ground_y - 1, 1.3, .sand, 1.0);
             c.put(cx + ox, Canvas.ground_y, .orange);
         }
-        c.ring(cx - 1, Canvas.ground_y + 3, 8 + fx.float(i % 4) * 2, .snow, 0.6);
+        c.ring(cx - 1, Canvas.ground_y + 3, 8 + form_fx.float(i % 4) * 2, .snow, 0.6);
     }
     return out;
 }
@@ -93,8 +93,8 @@ pub fn rail(env: Env) ![]Canvas {
             var x: usize = 26;
             while (x < 64) : (x += 1) {
                 if (x % 3 == 0) continue;
-                c.put(fx.float(x), Canvas.ground_y - 14, .snow);
-                if (x % 2 != 0) c.put(fx.float(x), Canvas.ground_y - 15, .pink);
+                c.put(form_fx.float(x), Canvas.ground_y - 14, .snow);
+                if (x % 2 != 0) c.put(form_fx.float(x), Canvas.ground_y - 15, .pink);
             }
         } else {
             c.shadow(x1, Canvas.ground_y + 1);
@@ -108,7 +108,7 @@ pub fn rail(env: Env) ![]Canvas {
             );
             if (i == 3) {
                 c.spark(x1 + 4, Canvas.ground_y - 14, 3);
-                for (0..4) |k| c.put(x1 - 6 - fx.float(k), Canvas.ground_y - 14, .snow);
+                for (0..4) |k| c.put(x1 - 6 - form_fx.float(k), Canvas.ground_y - 14, .snow);
             }
         }
     }
@@ -142,7 +142,7 @@ pub fn saber(env: Env) ![]Canvas {
             if (sweep) |range| {
                 const n = 14;
                 for (0..n + 1) |k| {
-                    const sweep_angle = range[0] + (range[1] - range[0]) * fx.float(k) / n;
+                    const sweep_angle = range[0] + (range[1] - range[0]) * form_fx.float(k) / n;
                     const bands = [2]struct { f64, palette.Color }{
                         .{ length - 1, .pink },
                         .{ length - 3, .purple },
@@ -153,7 +153,11 @@ pub fn saber(env: Env) ![]Canvas {
                     }
                 }
             }
-            if (i == 7 or i == 8) for (0..4) |k| c.put(fist.x - 6 - fx.float(k) * 3, fist.y, .pink);
+            if (i == 7 or i == 8) for (0..4) |k| c.put(
+                fist.x - 6 - form_fx.float(k) * 3,
+                fist.y,
+                .pink,
+            );
             c.beam(fist.x, fist.y, angle[i], length, struck);
         }
         if (i == 2 or i == 5) c.spark(60, Canvas.ground_y - 8, 1);
@@ -183,8 +187,14 @@ pub fn cannon(env: Env) ![]Canvas {
             c.disc(mx + 1, my, 1.2, .snow, 1.0);
             c.spark(mx + 5, my, 2);
             for (0..3) |k| {
-                const rise = fx.float(k) * 2;
-                c.disc(fist.x - 2 + rise, fist.y - 6 - rise, 1.3 + fx.float(k) * 0.3, .snow, 0.8);
+                const rise = form_fx.float(k) * 2;
+                c.disc(
+                    fist.x - 2 + rise,
+                    fist.y - 6 - rise,
+                    1.3 + form_fx.float(k) * 0.3,
+                    .snow,
+                    0.8,
+                );
             }
         }
         const bolt: ?f64 = switch (i) {
@@ -195,19 +205,19 @@ pub fn cannon(env: Env) ![]Canvas {
         };
         if (bolt) |hx| {
             c.line(hx - 18, my, hx, my, &.{ .orange, .snow, .orange });
-            for (0..6) |k| if (k % 2 == 0) c.put(hx - 18 - fx.float(k) * 2, my, .sand);
+            for (0..6) |k| if (k % 2 == 0) c.put(hx - 18 - form_fx.float(k) * 2, my, .sand);
             c.disc(hx + 1, my, 1.6, .snow, 1.0);
             c.put(hx + 3, my, .sand);
         }
         if (i == 4 or i == 5) {
             for (0..3) |k| {
-                const rise = fx.float(k) * 3 + fx.float(i - 4) * 2;
-                const kf = fx.float(k);
+                const rise = form_fx.float(k) * 3 + form_fx.float(i - 4) * 2;
+                const kf = form_fx.float(k);
                 c.disc(fist.x + 1 + kf, fist.y - 8 - rise, 1.4 + 0.3 * kf, .snow, 0.7);
             }
         }
         if (i == 7) for (0..3) |k| {
-            const kf = fx.float(k);
+            const kf = form_fx.float(k);
             c.disc(fist.x - kf, fist.y - 8 - kf * 2, 1.2, .sky, 0.6);
         };
     }
@@ -237,12 +247,12 @@ pub fn punch(env: Env) ![]Canvas {
             c.ring(x, y + 1, r, .orange, 1.0);
             if (i >= 2) c.ring(x, y + 1, r - 2, .sand, 0.7);
             for (0..i * 3) |k| {
-                const angle = fx.float(k) * 2.3 + fx.float(i);
+                const angle = form_fx.float(k) * 2.3 + form_fx.float(i);
                 const px = x + @cos(angle) * (r + 2);
                 const py = y + 1 + @sin(angle) * (r + 2) * 0.7;
                 c.put(px, py, if (k % 2 == 1) .snow else .red);
             }
-            c.disc(x, y + 1, 1.2 + 0.6 * fx.float(i), if (i < 3) .sand else .snow, 1.0);
+            c.disc(x, y + 1, 1.2 + 0.6 * form_fx.float(i), if (i < 3) .sand else .snow, 1.0);
         }
         if (i == 4) {
             c.line(x - 10, y, x + 1, y, &.{ .red, .sand, .red });
@@ -259,15 +269,15 @@ pub fn punch(env: Env) ![]Canvas {
         }
         if (i == 8 or i == 9) {
             for (0..3) |k| {
-                const rise = fx.float(k) * 2 + fx.float(i - 8) * 2;
-                c.disc(x - 2 + fx.float(k) * 2, y - 7 - rise, 1.4, .snow, 0.7);
+                const rise = form_fx.float(k) * 2 + form_fx.float(i - 8) * 2;
+                c.disc(x - 2 + form_fx.float(k) * 2, y - 7 - rise, 1.4, .snow, 0.7);
             }
         }
     }
     return out;
 }
 
-pub const strips = [_]Strip{
+pub const strips = [_]FormStrip{
     .{ .name = "ram", .frames = 10, .make = ram },
     .{ .name = "hover", .frames = 10, .make = hover, .cycle = true },
     .{ .name = "rail", .frames = 10, .make = rail },

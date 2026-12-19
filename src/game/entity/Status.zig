@@ -3,21 +3,21 @@
 // a hit adds a stack, each stack runs its own clock and drops alone, so an effect fades step by
 // step (kb/design/combat.txt statuses); one table for every carrier, sized so it never runs full
 const std = @import("std");
-const fight_status = @import("../fight/status.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const game_fight_status = @import("../fight/status.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Status = @This();
-const status_carrier = @import("Status/carrier.zig");
-const StatusSlow = @import("Status/Slow.zig");
-const StatusPoison = @import("Status/Poison.zig");
-const StatusBurn = @import("Status/Burn.zig");
-const StatusCharge = @import("Status/Charge.zig");
-const StatusStun = @import("Status/Stun.zig");
-const mob = @import("mob.zig");
+const carrier = @import("Status/carrier.zig");
+const Slow = @import("Status/Slow.zig");
+const Poison = @import("Status/Poison.zig");
+const Burn = @import("Status/Burn.zig");
+const Charge = @import("Status/Charge.zig");
+const Stun = @import("Status/Stun.zig");
+const entity_mob = @import("mob.zig");
 const mob_kind = @import("mob/kind.zig");
 
 pub const Rule = struct { max: u3, ticks: u16 };
-pub const rules = std.EnumArray(fight_status.Kind, Rule).init(.{
+pub const rules = std.EnumArray(game_fight_status.Kind, Rule).init(.{
     .slow = .{ .max = 2, .ticks = 3 * 60 },
     .mend = .{ .max = 6, .ticks = 60 },
     .annoying = .{ .max = 3, .ticks = 3 * 60 },
@@ -38,12 +38,12 @@ pub const limp_stretch = 2;
 /// px a mob turns on an annoying source from, by its stacks
 pub const annoy_reach = [_]i32{
     0,
-    engine_fixed.sub(32),
-    engine_fixed.sub(48),
-    engine_fixed.sub(64),
+    fixed.sub(32),
+    fixed.sub(48),
+    fixed.sub(64),
 };
 comptime {
-    std.debug.assert(StatusCharge.every.len == rules.get(.charge).max + 2);
+    std.debug.assert(Charge.every.len == rules.get(.charge).max + 2);
     std.debug.assert(annoy_reach.len == rules.get(.annoying).max + 1);
 }
 const max_stacks = 6;
@@ -60,7 +60,7 @@ pub const Carrier = enum(u8) {
 
 const Entry = struct {
     carrier: Carrier = .player,
-    kind: fight_status.Kind = .slow,
+    kind: game_fight_status.Kind = .slow,
     stacks: u3 = 0,
     timers: [max_stacks]u16 = @splat(0),
     /// ticks since a stack last landed (added or started over), held at its top
@@ -68,31 +68,31 @@ const Entry = struct {
 };
 
 /// an entry for every carrier and kind, so it never runs full
-pub const capacity = status_carrier.count * std.enums.values(fight_status.Kind).len;
+pub const capacity = carrier.count * std.enums.values(game_fight_status.Kind).len;
 
 /// stacks that ran out on a tick
-pub const Drop = struct { carrier: Carrier, kind: fight_status.Kind, n: u3 };
+pub const Drop = struct { carrier: Carrier, kind: game_fight_status.Kind, n: u3 };
 
 entries: [capacity]Entry = @splat(.{}),
 // the kinds each carrier holds stacks of: most lookups miss and need no scan of the entries
-held: [status_carrier.count]std.EnumSet(fight_status.Kind) = @splat(.empty),
-slow: StatusSlow = .{},
-poison: StatusPoison = .{},
-burns: StatusBurn = .{},
-charge: StatusCharge = .{},
-stuns: StatusStun = .{},
+held: [carrier.count]std.EnumSet(game_fight_status.Kind) = @splat(.empty),
+slow: Slow = .{},
+poison: Poison = .{},
+burns: Burn = .{},
+charge: Charge = .{},
+stuns: Stun = .{},
 
-fn affinity(kind_of_mob: mob.Kind, kind: fight_status.Kind) fight_status.Affinity {
+fn affinity(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind) game_fight_status.Affinity {
     return mob_kind.table.get(kind_of_mob).resist.get(kind);
 }
 
 /// none immune, one more weak
-pub fn max_for(kind_of_mob: mob.Kind, kind: fight_status.Kind) u3 {
+pub fn max_for(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind) u3 {
     return max_of(kind_of_mob, kind, rules.get(kind).max);
 }
 
 /// where a source allows `max` (the moon sword's level 1 mist one)
-pub fn max_of(kind_of_mob: mob.Kind, kind: fight_status.Kind, max: u3) u3 {
+pub fn max_of(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind, max: u3) u3 {
     return switch (affinity(kind_of_mob, kind)) {
         .immune => 0,
         .normal => max,
@@ -101,34 +101,34 @@ pub fn max_of(kind_of_mob: mob.Kind, kind: fight_status.Kind, max: u3) u3 {
 }
 
 /// slowed it skips a share of ticks, so it moves and attacks slower alike
-pub fn acts(self: *Status, carrier: Carrier) bool {
-    if (self.stuns.left[@backingInt(carrier)] > 0) return false;
-    return self.slow.acts(@backingInt(carrier), self.pace(carrier));
+pub fn acts(self: *Status, holder: Carrier) bool {
+    if (self.stuns.left[@backingInt(holder)] > 0) return false;
+    return self.slow.acts(@backingInt(holder), self.pace(holder));
 }
 
-fn find(self: *const Status, carrier: Carrier, kind: fight_status.Kind) ?usize {
-    if (!self.held[@backingInt(carrier)].contains(kind)) return null;
+fn find(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) ?usize {
+    if (!self.held[@backingInt(holder)].contains(kind)) return null;
     for (&self.entries, 0..) |*entry, k| {
-        const held = entry.stacks > 0 and entry.carrier == carrier and entry.kind == kind;
+        const held = entry.stacks > 0 and entry.carrier == holder and entry.kind == kind;
         if (held) return k;
     }
     return null;
 }
 
-pub fn stacks(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u3 {
-    const index = self.find(carrier, kind) orelse return 0;
+pub fn stacks(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) u3 {
+    const index = self.find(holder, kind) orelse return 0;
     return self.entries[index].stacks;
 }
 
 /// ticks since the carrier's last stack of `kind` landed, held at its top (none: the top)
-pub fn landed_ago(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u8 {
-    const index = self.find(carrier, kind) orelse return std.math.maxInt(u8);
+pub fn landed_ago(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) u8 {
+    const index = self.find(holder, kind) orelse return std.math.maxInt(u8);
     return self.entries[index].landed_ago;
 }
 
 /// mob i takes `count` stacks of `kind` up to `most`, each lasting the rule's ticks; false when
 /// it can carry none (a status weapon's hit is this call)
-pub fn inflict(self: *Status, i: usize, kind: fight_status.Kind, most: u3, count: usize) bool {
+pub fn inflict(self: *Status, i: usize, kind: game_fight_status.Kind, most: u3, count: usize) bool {
     if (most == 0) return false;
     for (0..count) |_| self.add(.mob(i), kind, rules.get(kind).ticks, most);
     return true;
@@ -136,13 +136,13 @@ pub fn inflict(self: *Status, i: usize, kind: fight_status.Kind, most: u3, count
 
 /// a stack of `ticks`, up to `max` (the rule's, one more on a weak mob): past it the stack
 /// nearest its end starts over
-pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16, max: u3) void {
+pub fn add(self: *Status, holder: Carrier, kind: game_fight_status.Kind, ticks: u16, max: u3) void {
     if (max == 0 or ticks == 0) return;
-    const index = self.find(carrier, kind) orelse for (&self.entries, 0..) |*entry, free| {
+    const index = self.find(holder, kind) orelse for (&self.entries, 0..) |*entry, free| {
         if (entry.stacks == 0) {
-            entry.* = .{ .carrier = carrier, .kind = kind };
-            self.held[@backingInt(carrier)].insert(kind);
-            if (kind == .poison) self.poison.unplaced.set(@backingInt(carrier));
+            entry.* = .{ .carrier = holder, .kind = kind };
+            self.held[@backingInt(holder)].insert(kind);
+            if (kind == .poison) self.poison.unplaced.set(@backingInt(holder));
             break free;
         }
     } else unreachable;
@@ -158,9 +158,9 @@ pub fn add(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16,
 }
 
 /// every stack of a carrier gone (a respawned mob, the player's death)
-pub fn clear(self: *Status, carrier: Carrier) void {
-    const slot = @backingInt(carrier);
-    if (self.held[slot].count() > 0) for (&self.entries) |*entry| if (entry.carrier == carrier) {
+pub fn clear(self: *Status, holder: Carrier) void {
+    const slot = @backingInt(holder);
+    if (self.held[slot].count() > 0) for (&self.entries) |*entry| if (entry.carrier == holder) {
         entry.stacks = 0;
     };
     self.held[slot] = .empty;
@@ -174,48 +174,48 @@ pub fn clear(self: *Status, carrier: Carrier) void {
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
 /// pulls); called every tick for every carrier; a fresh poison counts from where its first
 /// drain finds the carrier
-pub fn drain(self: *Status, carrier: Carrier, at: @Vector(2, i32)) u16 {
-    return self.poison.drain(@backingInt(carrier), self.stacks(carrier, .poison), at);
+pub fn drain(self: *Status, holder: Carrier, at: @Vector(2, i32)) u16 {
+    return self.poison.drain(@backingInt(holder), self.stacks(holder, .poison), at);
 }
 
 /// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
 /// kept for the next (an unburnt carrier keeps none)
-pub fn burn(self: *Status, carrier: Carrier) u16 {
-    return self.burns.burn(@backingInt(carrier), self.stacks(carrier, .burn));
+pub fn burn(self: *Status, holder: Carrier) u16 {
+    return self.burns.burn(@backingInt(holder), self.stacks(holder, .burn));
 }
 
 /// the share of a hp burning off a carrier now, 0 to below 1 (the hp bar's smooth end)
-pub fn burning(self: *const Status, carrier: Carrier) f32 {
-    return self.burns.share(@backingInt(carrier));
+pub fn burning(self: *const Status, holder: Carrier) f32 {
+    return self.burns.share(@backingInt(holder));
 }
 
 /// a charged carrier zaps this tick: the reach of the zap, null between zaps; a fresh charge
 /// zaps on its first tick, then by the stacks it holds then
-pub fn zap(self: *Status, carrier: Carrier) ?f32 {
-    return self.charge.zap(@backingInt(carrier), self.stacks(carrier, .charge));
+pub fn zap(self: *Status, holder: Carrier) ?f32 {
+    return self.charge.zap(@backingInt(holder), self.stacks(holder, .charge));
 }
 
 /// a clockless kind's stack spent by the carrier's attack (a gunked one misfires, a hamstrung one
 /// winds up long); the stacks it held before (0: none spent)
-pub fn spend(self: *Status, carrier: Carrier, kind: fight_status.Kind) u3 {
-    std.debug.assert(fight_status.clockless(kind));
-    const index = self.find(carrier, kind) orelse return 0;
+pub fn spend(self: *Status, holder: Carrier, kind: game_fight_status.Kind) u3 {
+    std.debug.assert(game_fight_status.clockless(kind));
+    const index = self.find(holder, kind) orelse return 0;
     const held = self.entries[index].stacks;
     self.entries[index].stacks -= 1;
-    if (held == 1) self.held[@backingInt(carrier)].remove(kind);
+    if (held == 1) self.held[@backingInt(holder)].remove(kind);
     return held;
 }
 
 /// every stack of `kind` on the carrier ends in `ticks`, together (a full clap stack's wait)
-pub fn pin(self: *Status, carrier: Carrier, kind: fight_status.Kind, ticks: u16) void {
-    const index = self.find(carrier, kind) orelse return;
+pub fn pin(self: *Status, holder: Carrier, kind: game_fight_status.Kind, ticks: u16) void {
+    const index = self.find(holder, kind) orelse return;
     const entry = &self.entries[index];
     @memset(entry.timers[0..entry.stacks], ticks);
 }
 
 /// ticks until the carrier's last stack of `kind` runs out (a pinned stack's wait), 0: none
-pub fn ends_in(self: *const Status, carrier: Carrier, kind: fight_status.Kind) u16 {
-    const index = self.find(carrier, kind) orelse return 0;
+pub fn ends_in(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) u16 {
+    const index = self.find(holder, kind) orelse return 0;
     const entry = &self.entries[index];
     return std.mem.max(u16, entry.timers[0..entry.stacks]);
 }
@@ -227,7 +227,7 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     for (&self.entries) |*entry| {
         if (entry.stacks == 0) continue;
         entry.landed_ago +|= 1;
-        if (fight_status.clockless(entry.kind)) continue;
+        if (game_fight_status.clockless(entry.kind)) continue;
         var kept: u3 = 0;
         for (entry.timers[0..entry.stacks]) |left| if (left > 1) {
             entry.timers[kept] = left - 1;
@@ -245,21 +245,21 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
 
 /// `laid` stun stacks (up to `max`) and a stun as long as the stacks then held, unless the
 /// carrier stands stunned already; true when it took them
-pub fn stun(self: *Status, carrier: Carrier, max: u3, laid: u3) bool {
-    if (max == 0 or self.stuns.left[@backingInt(carrier)] > 0) return false;
-    for (0..laid) |_| self.add(carrier, .stun, rules.get(.stun).ticks, max);
-    const held: u16 = self.stacks(carrier, .stun);
-    self.stuns.left[@backingInt(carrier)] = StatusStun.ticks * held;
+pub fn stun(self: *Status, holder: Carrier, max: u3, laid: u3) bool {
+    if (max == 0 or self.stuns.left[@backingInt(holder)] > 0) return false;
+    for (0..laid) |_| self.add(holder, .stun, rules.get(.stun).ticks, max);
+    const held: u16 = self.stacks(holder, .stun);
+    self.stuns.left[@backingInt(holder)] = Stun.ticks * held;
     return true;
 }
 
-pub fn is_stunned(self: *const Status, carrier: Carrier) bool {
-    return self.stuns.left[@backingInt(carrier)] > 0;
+pub fn is_stunned(self: *const Status, holder: Carrier) bool {
+    return self.stuns.left[@backingInt(holder)] > 0;
 }
 
 /// the quarters of speed left: 4 with no slow, one less a stack
-pub fn pace(self: *const Status, carrier: Carrier) u8 {
-    return StatusSlow.pace(self.stacks(carrier, .slow));
+pub fn pace(self: *const Status, holder: Carrier) u8 {
+    return Slow.pace(self.stacks(holder, .slow));
 }
 
 const t = std.testing;
@@ -267,20 +267,20 @@ const t = std.testing;
 test "a hit adds a stack, each drops on its own clock, past the max the shortest starts over" {
     var statuses: Status = .{};
     var out: [capacity]Drop = undefined;
-    const carrier = Carrier.mob(3);
-    statuses.add(carrier, .slow, 4, 2);
+    const holder = Carrier.mob(3);
+    statuses.add(holder, .slow, 4, 2);
     for (0..2) |_| _ = statuses.tick(&out);
-    statuses.add(carrier, .slow, 4, 2);
-    try t.expectEqual(2, statuses.stacks(carrier, .slow));
-    try t.expectEqual(2, statuses.pace(carrier));
-    statuses.add(carrier, .slow, 4, 2);
-    try t.expectEqual(2, statuses.stacks(carrier, .slow));
+    statuses.add(holder, .slow, 4, 2);
+    try t.expectEqual(2, statuses.stacks(holder, .slow));
+    try t.expectEqual(2, statuses.pace(holder));
+    statuses.add(holder, .slow, 4, 2);
+    try t.expectEqual(2, statuses.stacks(holder, .slow));
     for (0..3) |_| try t.expectEqual(0, statuses.tick(&out).len);
     const drops = statuses.tick(&out);
     try t.expectEqual(1, drops.len);
-    try t.expectEqual(Drop{ .carrier = carrier, .kind = .slow, .n = 2 }, drops[0]);
-    try t.expectEqual(0, statuses.stacks(carrier, .slow));
-    try t.expectEqual(4, statuses.pace(carrier));
+    try t.expectEqual(Drop{ .carrier = holder, .kind = .slow, .n = 2 }, drops[0]);
+    try t.expectEqual(0, statuses.stacks(holder, .slow));
+    try t.expectEqual(4, statuses.pace(holder));
 }
 
 test "carriers and kinds keep apart; a cleared carrier keeps nothing; immune takes no stack" {
@@ -302,17 +302,17 @@ test "the held sets match the entries through adds, ticks, spends and clears" {
     var prng: std.Random.DefaultPrng = .init(5);
     const random = prng.random();
     for (0..4000) |_| {
-        const carrier: Carrier = @fromBackingInt(random.uintLessThan(u8, status_carrier.count));
-        const kind = random.enumValue(fight_status.Kind);
+        const holder: Carrier = @fromBackingInt(random.uintLessThan(u8, carrier.count));
+        const kind = random.enumValue(game_fight_status.Kind);
         switch (random.uintLessThan(u8, 8)) {
-            0...3 => statuses.add(carrier, kind, random.intRangeAtMost(u16, 1, 4), 3),
+            0...3 => statuses.add(holder, kind, random.intRangeAtMost(u16, 1, 4), 3),
             4, 5 => _ = statuses.tick(&out),
-            6 => if (fight_status.clockless(kind)) {
-                _ = statuses.spend(carrier, kind);
+            6 => if (game_fight_status.clockless(kind)) {
+                _ = statuses.spend(holder, kind);
             },
-            else => statuses.clear(carrier),
+            else => statuses.clear(holder),
         }
-        for (0..status_carrier.count) |slot| for (std.enums.values(fight_status.Kind)) |each| {
+        for (0..carrier.count) |slot| for (std.enums.values(game_fight_status.Kind)) |each| {
             var any = false;
             for (&statuses.entries) |*entry| {
                 const here = @backingInt(entry.carrier) == slot and entry.kind == each;
@@ -325,10 +325,10 @@ test "the held sets match the entries through adds, ticks, spends and clears" {
 
 test "the table holds every kind on every carrier at once" {
     var statuses: Status = .{};
-    for (0..mob.max + 1) |slot| for (std.enums.values(fight_status.Kind)) |kind| {
+    for (0..entity_mob.max + 1) |slot| for (std.enums.values(game_fight_status.Kind)) |kind| {
         statuses.add(@fromBackingInt(@intCast(slot)), kind, 9, rules.get(kind).max);
     };
-    for (0..mob.max + 1) |slot| for (std.enums.values(fight_status.Kind)) |kind| {
+    for (0..entity_mob.max + 1) |slot| for (std.enums.values(game_fight_status.Kind)) |kind| {
         try t.expectEqual(1, statuses.stacks(@fromBackingInt(@intCast(slot)), kind));
     };
 }
@@ -341,7 +341,7 @@ test "a fight_status entry walked whole: stacks in range, drops exactly at their
     defer seen.deinit(t.allocator);
     var todo: std.ArrayList(Status) = .empty;
     defer todo.deinit(t.allocator);
-    const carrier = Carrier.mob(0);
+    const holder = Carrier.mob(0);
     try todo.append(t.allocator, .{});
     var out: [capacity]Drop = undefined;
     while (todo.pop()) |state| {
@@ -358,11 +358,11 @@ test "a fight_status entry walked whole: stacks in range, drops exactly at their
         const at_end = std.mem.count(u16, entry.timers[0..entry.stacks], &.{1});
         const drops = next.tick(&out);
         try t.expectEqual(at_end, if (drops.len == 0) 0 else drops[0].n);
-        try t.expectEqual(entry.stacks - at_end, next.stacks(carrier, .slow));
+        try t.expectEqual(entry.stacks - at_end, next.stacks(holder, .slow));
         try todo.append(t.allocator, next);
         for (1..5) |ticks| {
             var added = state;
-            added.add(carrier, .slow, @intCast(ticks), 3);
+            added.add(holder, .slow, @intCast(ticks), 3);
             try todo.append(t.allocator, added);
         }
     }
@@ -372,30 +372,30 @@ test "a fight_status entry walked whole: stacks in range, drops exactly at their
 test "pinned stacks drop together on the pin's tick" {
     var statuses: Status = .{};
     var out: [capacity]Drop = undefined;
-    const carrier = Carrier.mob(2);
+    const holder = Carrier.mob(2);
     for (0..3) |_| {
-        statuses.add(carrier, .clap, rules.get(.clap).ticks, 3);
+        statuses.add(holder, .clap, rules.get(.clap).ticks, 3);
         _ = statuses.tick(&out);
     }
-    statuses.pin(carrier, .clap, 5);
-    try t.expectEqual(5, statuses.ends_in(carrier, .clap));
+    statuses.pin(holder, .clap, 5);
+    try t.expectEqual(5, statuses.ends_in(holder, .clap));
     for (0..4) |_| try t.expectEqual(0, statuses.tick(&out).len);
     const drops = statuses.tick(&out);
-    try t.expectEqual(Drop{ .carrier = carrier, .kind = .clap, .n = 3 }, drops[0]);
+    try t.expectEqual(Drop{ .carrier = holder, .kind = .clap, .n = 3 }, drops[0]);
 }
 
 test "gunk keeps no clock: the carrier's attacks spend it, a stack each, held counts first" {
     var statuses: Status = .{};
     var out: [capacity]Drop = undefined;
-    const carrier = Carrier.mob(1);
-    for (0..3) |_| statuses.add(carrier, .gunk, rules.get(.gunk).ticks, 3);
+    const holder = Carrier.mob(1);
+    for (0..3) |_| statuses.add(holder, .gunk, rules.get(.gunk).ticks, 3);
     for (0..600) |_| try t.expectEqual(0, statuses.tick(&out).len);
-    try t.expectEqual(3, statuses.stacks(carrier, .gunk));
-    try t.expectEqual(3, statuses.spend(carrier, .gunk));
-    try t.expectEqual(2, statuses.spend(carrier, .gunk));
-    try t.expectEqual(1, statuses.spend(carrier, .gunk));
-    try t.expectEqual(0, statuses.spend(carrier, .gunk));
-    try t.expectEqual(0, statuses.stacks(carrier, .gunk));
+    try t.expectEqual(3, statuses.stacks(holder, .gunk));
+    try t.expectEqual(3, statuses.spend(holder, .gunk));
+    try t.expectEqual(2, statuses.spend(holder, .gunk));
+    try t.expectEqual(1, statuses.spend(holder, .gunk));
+    try t.expectEqual(0, statuses.spend(holder, .gunk));
+    try t.expectEqual(0, statuses.stacks(holder, .gunk));
 }
 
 test "gunk: the tripod stacks one more, the kite none" {
@@ -406,18 +406,18 @@ test "gunk: the tripod stacks one more, the kite none" {
 
 test "a landing counts from 0 on every add, a full stack's start over too, a clockless one alike" {
     var status: Status = .{};
-    const carrier = Carrier.mob(0);
+    const holder = Carrier.mob(0);
     var out: [capacity]Drop = undefined;
-    try t.expectEqual(std.math.maxInt(u8), status.landed_ago(carrier, .slow));
-    status.add(carrier, .slow, 60, 1);
-    try t.expectEqual(0, status.landed_ago(carrier, .slow));
+    try t.expectEqual(std.math.maxInt(u8), status.landed_ago(holder, .slow));
+    status.add(holder, .slow, 60, 1);
+    try t.expectEqual(0, status.landed_ago(holder, .slow));
     _ = status.tick(&out);
     _ = status.tick(&out);
-    try t.expectEqual(2, status.landed_ago(carrier, .slow));
-    status.add(carrier, .slow, 60, 1);
-    try t.expectEqual(1, status.stacks(carrier, .slow));
-    try t.expectEqual(0, status.landed_ago(carrier, .slow));
-    status.add(carrier, .gunk, 1, 2);
+    try t.expectEqual(2, status.landed_ago(holder, .slow));
+    status.add(holder, .slow, 60, 1);
+    try t.expectEqual(1, status.stacks(holder, .slow));
+    try t.expectEqual(0, status.landed_ago(holder, .slow));
+    status.add(holder, .gunk, 1, 2);
     _ = status.tick(&out);
-    try t.expectEqual(1, status.landed_ago(carrier, .gunk));
+    try t.expectEqual(1, status.landed_ago(holder, .gunk));
 }

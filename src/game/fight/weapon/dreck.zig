@@ -1,9 +1,9 @@
 //! Dreck, the never washed knife: shivs, flurry, twist and rip, the plunge, clinch, hamstring
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 
 // kb/design/weapons.txt Dreck; the gunk: system/weapon/Dreck.zig; light held after the rip
@@ -19,7 +19,7 @@ pub const branches: []const BranchRow = &.{
     .{ .from = .lights, .press = .light, .want = .back, .to = .back_cut },
     .{ .from = .lights, .press = .heavy, .want = .forward, .to = .lunge },
 };
-pub const sounds: Sounds = .{
+pub const sounds: FightSounds = .{
     .swing = .dreck_shiv,
     .hit = .dreck_hit,
     .clink = .dreck_clink,
@@ -41,7 +41,7 @@ pub const sounds: Sounds = .{
         .{ .swing = .dreck_rot_whistle, .hit = .dreck_rot_tear },
     },
 };
-pub const hit_sprays = FxSpray.none;
+pub const hit_sprays = Spray.none;
 
 pub const moves = .{
     .light1 = .{
@@ -51,7 +51,7 @@ pub const moves = .{
         .motion = .shiv,
         .reach = 14,
         .sweep = 18,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
@@ -65,7 +65,7 @@ pub const moves = .{
         .motion = .shiv_low,
         .reach = 14,
         .sweep = 18,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
@@ -80,7 +80,7 @@ pub const moves = .{
         .damage = 10,
         .reach = 14,
         .sweep = 18,
-        .step = engine_fixed.sub(0.8),
+        .step = fixed.sub(0.8),
         .stamina = 3,
         .chain_from = 8,
         .cancel_from = 10,
@@ -96,7 +96,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 14,
         .sweep = 30,
-        .step = engine_fixed.sub(0.4),
+        .step = fixed.sub(0.4),
         .stamina = 5,
         .chain_from = 13,
         .cancel_from = 18,
@@ -112,7 +112,7 @@ pub const moves = .{
         .poise = 3,
         .reach = 14,
         .sweep = 18,
-        .step = engine_fixed.sub(1.0),
+        .step = fixed.sub(1.0),
         .stamina = 6,
         .chain_from = 12,
         .cancel_from = 22,
@@ -127,7 +127,7 @@ pub const moves = .{
         .poise = 3,
         .reach = 15,
         .sweep = 40,
-        .step = engine_fixed.sub(0.4),
+        .step = fixed.sub(0.4),
         .stamina = 8,
         .chain_from = 20,
         .cancel_from = 24,
@@ -144,7 +144,7 @@ pub const moves = .{
         .poise = 5,
         .reach = 16,
         .sweep = 14,
-        .step = engine_fixed.sub(0.6),
+        .step = fixed.sub(0.6),
         .stamina = 10,
         .cancel_from = 32,
     },
@@ -159,7 +159,7 @@ pub const moves = .{
         .poise = 2,
         .reach = 14,
         .sweep = 18,
-        .step = engine_fixed.sub(1.6),
+        .step = fixed.sub(1.6),
         .stamina = 6,
         .chain = .light1,
         .chain_from = 14,
@@ -175,7 +175,7 @@ pub const moves = .{
         .poise = 1,
         .reach = 14,
         .sweep = 22,
-        .step = engine_fixed.sub(-0.8),
+        .step = fixed.sub(-0.8),
         .stamina = 4,
         .chain = .light1,
         .chain_from = 10,

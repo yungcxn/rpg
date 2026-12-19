@@ -1,10 +1,10 @@
 //! invariants that must hold after every simulation tick, shared by all headless runs
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub const Error = error{
     FeetInSolid,
@@ -27,7 +27,7 @@ pub fn all(game: *const sim.Game) Error!void {
 }
 
 pub fn finite(game: *const sim.Game) Error!void {
-    try finite_xy(sim.view_camera.focus(&game.player, .{}));
+    try finite_xy(sim.camera.focus(&game.player, .{}));
 }
 
 fn finite_xy(point: [2]f32) Error!void {
@@ -36,8 +36,8 @@ fn finite_xy(point: [2]f32) Error!void {
 
 fn map_px() [2]i32 {
     return .{
-        sim.world_grid.w * engine_shader_layout.tile_px,
-        sim.world_grid.h * engine_shader_layout.tile_px,
+        sim.world_grid.w * layout.tile_px,
+        sim.world_grid.h * layout.tile_px,
     };
 }
 
@@ -64,7 +64,7 @@ pub fn stats(game: *const sim.Game) Error!void {
     const ok = game.vitals.health <= game.skilltree.max_health and
         in(game.vitals.stamina, @floatFromInt(game.skilltree.vessel)) and
         in(game.vitals.mana, @floatFromInt(game.skilltree.vessel)) and
-        in(game.vitals.form_time, sim.player_health.form_max);
+        in(game.vitals.form_time, sim.health.form_max);
     if (!ok) {
         std.log.err("tick {d}: hp {d} stamina {d} mana {d} wolf {d}", .{
             game.tick,
@@ -85,7 +85,7 @@ pub fn bag(game: *const sim.Game) Error!void {
     try bag_of(&game.inventory);
 }
 
-fn bag_of(inv: *const sim.PlayerInventory) Error!void {
+fn bag_of(inv: *const sim.Inventory) Error!void {
     if (!inv.sound()) return error.BadBag;
 }
 
@@ -106,11 +106,11 @@ pub fn mobs(game: *const sim.Game) Error!void {
 }
 
 pub fn lights(game: *const sim.Game) Error!void {
-    var buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
+    var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 320, 180 };
-    const focus = sim.view_camera.focus(&game.player, .{});
+    const focus = sim.camera.focus(&game.player, .{});
     const cam = [2]f32{ focus[0] - view[0] / 2, focus[1] - view[1] / 2 };
-    for (sim.view_world_light.lights(&buf, game, .{}, cam, view)) |light| {
+    for (sim.light.lights(&buf, game, .{}, cam, view)) |light| {
         const all_finite = std.math.isFinite(light.x) and std.math.isFinite(light.y) and
             std.math.isFinite(light.height) and std.math.isFinite(light.radius);
         const ok = all_finite and light.radius > 0;
@@ -119,7 +119,7 @@ pub fn lights(game: *const sim.Game) Error!void {
 }
 
 pub fn sounds(game: *const sim.Game) Error!void {
-    if (game.sounds.count() > EngineAudioMixer.voices) return error.TooManySounds;
+    if (game.sounds.count() > Mixer.voices) return error.TooManySounds;
 }
 
 test "a fresh game holds every invariant" {
@@ -140,12 +140,12 @@ test "a mob pushed into a wall is caught" {
             break;
         }
     }
-    const tile = engine_shader_layout.tile_px;
+    const tile = layout.tile_px;
     const at = @Vector(2, i32){
         @as(i32, @intCast(wall % sim.world_grid.w)) * tile,
         @as(i32, @intCast(wall / sim.world_grid.w)) * tile,
     };
     const base = game.mobs.base_of(0);
-    game.mobs.pos[0] += engine_fixed.from_px(at - @Vector(2, i32){ base[0], base[1] });
+    game.mobs.pos[0] += fixed.from_px(at - @Vector(2, i32){ base[0], base[1] });
     try std.testing.expectError(error.FeetInSolid, mobs(&game));
 }

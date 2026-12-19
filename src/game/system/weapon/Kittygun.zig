@@ -3,13 +3,13 @@ const std = @import("std");
 const recipe = @import("recipe");
 const fight_shot = @import("../fight/shot.zig");
 const fight_hit = @import("../fight/hit.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
 const Scene = @import("../Scene.zig");
-const EntityShots = @import("../../entity/Shots.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Shots = @import("../../entity/Shots.zig");
+const fixed = @import("engine:fixed.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
 
 const Context = @import("Context.zig");
 const Player = @import("../../Player.zig");
@@ -35,20 +35,20 @@ const pellet_turns = blk: {
     var out: [cone_degrees.len][pellets]@Vector(2, i32) = undefined;
     for (&out, cone_degrees) |*turns, degrees| for (turns, 0..) |*turn, k| {
         const share = @as(f32, @floatFromInt(k)) / (pellets - 1) * 2 - 1;
-        turn.* = engine_fixed.turn_of(share * std.math.degreesToRadians(degrees));
+        turn.* = fixed.turn_of(share * std.math.degreesToRadians(degrees));
     };
     break :blk out;
 };
 
 // the pounce: px a tick out and home, px from the hand it reaches at most, ticks between rakes
-const leap_speed = engine_fixed.sub(4);
-const home_speed = engine_fixed.sub(5);
-const leap_reach = engine_fixed.sub(64);
+const leap_speed = fixed.sub(4);
+const home_speed = fixed.sub(5);
+const leap_reach = fixed.sub(64);
 pub const rakes = 3;
 pub const rake_ticks = 8;
 
 // idle with the cat in the arms: ticks before it purrs, then a purr each cycle on and on, quiet
-const purr_after = 3 * engine_shader_layout.ticks_per_second;
+const purr_after = 3 * layout.ticks_per_second;
 const purr_cycle = 66;
 const purr_gain = 200;
 
@@ -58,7 +58,7 @@ pub const Leap = enum { home, out, rake, back };
 // at and what it rakes
 leap: Leap = .home,
 pos: @Vector(2, i32) = .{ 0, 0 },
-dir: EngineSheetStrip.Dir = .down,
+dir: SheetStrip.Dir = .down,
 prey: ?aim.Prey = null,
 ticks: u16 = 0,
 raked: u8 = 0,
@@ -71,10 +71,10 @@ riposted: ?u8 = null,
 pub fn mouth(player: *const Player, level: u2) @Vector(2, i32) {
     const at = art_player.kitty.flash_at[level].get(player.dir);
     const cell_half = art_player.kitty.cell_px / 2;
-    const feet_x = engine_fixed.middle(player.feet())[0];
-    const top = engine_fixed.px(player.pos)[1];
-    const x = feet_x + (@as(i32, at[0]) - cell_half) * engine_fixed.one;
-    return .{ x, (top + at[1]) * engine_fixed.one };
+    const feet_x = fixed.middle(player.feet())[0];
+    const top = fixed.px(player.pos)[1];
+    const x = feet_x + (@as(i32, at[0]) - cell_half) * fixed.one;
+    return .{ x, (top + at[1]) * fixed.one };
 }
 
 fn held_mouth(scene: Scene) @Vector(2, i32) {
@@ -83,10 +83,10 @@ fn held_mouth(scene: Scene) @Vector(2, i32) {
 
 // a round leaves the mouth, its ground at most `round_lead` px over the feet's: from the back the
 // flash shows over the head and the round rises from behind it
-fn round_from(scene: Scene, kind: EntityShots.Kind) @Vector(2, i32) {
+fn round_from(scene: Scene, kind: Shots.Kind) @Vector(2, i32) {
     const from = held_mouth(scene);
-    const up = EntityShots.specs.getPtrConst(kind).up;
-    const lowest = scene.player.feet_middle()[1] - (round_lead + up) * engine_fixed.one;
+    const up = Shots.specs.getPtrConst(kind).up;
+    const lowest = scene.player.feet_middle()[1] - (round_lead + up) * fixed.one;
     return .{ from[0], @max(from[1], lowest) };
 }
 
@@ -107,12 +107,12 @@ pub fn blade(self: *Kittygun, context: Context, box: ?[4]i32) ?[4]i32 {
         return null;
     }
     const since = ticks - spec.windup;
-    const round = since / fight_combat.round_ticks;
-    if (since % fight_combat.round_ticks == 0 and round < spec.niche.rounds) self.fire(scene, spec);
+    const round = since / combat.round_ticks;
+    if (since % combat.round_ticks == 0 and round < spec.niche.rounds) self.fire(scene, spec);
     return null;
 }
 
-pub const Fired = struct { kind: EntityShots.Kind, ticks: u16 };
+pub const Fired = struct { kind: Shots.Kind, ticks: u16 };
 
 /// the round a firing move let go last and the ticks since (its muzzle flash); none before the
 /// first or in the pounce
@@ -123,36 +123,36 @@ pub fn last_round(player: *const Player) ?Fired {
     const spec = player.spec();
     if (player.mode_ticks < spec.windup or spec.niche.rounds == 0) return null;
     const since = player.mode_ticks - spec.windup;
-    const fired = @min(since / fight_combat.round_ticks, spec.niche.rounds - 1);
-    const ticks = since - fired * fight_combat.round_ticks;
+    const fired = @min(since / combat.round_ticks, spec.niche.rounds - 1);
+    const ticks = since - fired * combat.round_ticks;
     return .{ .kind = round_of(player.move), .ticks = @intCast(ticks) };
 }
 
-fn fire(self: *Kittygun, scene: Scene, spec: fight_combat.Spec) void {
+fn fire(self: *Kittygun, scene: Scene, spec: combat.Spec) void {
     const gain = scene.skilltree.blade_gain(.kittygun);
-    const damage = fight_combat.leveled(spec.damage, gain);
+    const damage = combat.leveled(spec.damage, gain);
     const least = pull_cos[gain];
     const prey = aim.nearest_ahead(scene, least, bullet_flight);
     if (scene.player.move == .riposte) self.riposted = aim.mob(prey);
     const player = scene.player;
     const kind = round_of(player.move);
     const from = round_from(scene, kind);
-    const ground = from + engine_fixed.from_px(.{ 0, EntityShots.specs.getPtrConst(kind).up });
+    const ground = from + fixed.from_px(.{ 0, Shots.specs.getPtrConst(kind).up });
     const way = aim.toward(scene, prey, ground);
     if (kind != .bullet) scene.sounds.insert(voice(scene).hiss);
     if (kind != .pellet) return fight_shot.shoot(scene, kind, .player, from, way, damage);
 
     for (pellet_turns[gain]) |turn| {
-        const turned = engine_fixed.rotate(way, turn);
+        const turned = fixed.rotate(way, turn);
         fight_shot.shoot(scene, .pellet, .player, from, turned, damage);
         scene.shots.skip(scene.shots.n - 1, pellet_skip[gain]);
     }
 }
 
-const bullet_flight = EntityShots.flight(.bullet);
+const bullet_flight = Shots.flight(.bullet);
 
 /// what a move fires: the blasts pellets, level 3's heavy round a slug, the rest bullets
-fn round_of(move: fight_combat.Move) EntityShots.Kind {
+fn round_of(move: combat.Move) Shots.Kind {
     return switch (move) {
         .heavy, .heavy2, .riposte => .pellet,
         .finisher => .slug,
@@ -197,7 +197,7 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]i32) void {
     if (!riposting) self.riposted = null;
     if (riposting) if (self.riposted) |i| {
         const left: u16 = @intCast(player.spec().total() - player.mode_ticks);
-        scene.mobs.keep_down(i, left + fight_combat.riposte_lead);
+        scene.mobs.keep_down(i, left + combat.riposte_lead);
     };
     if (holding and player.mode == .attack and player.move == .heavy2) {
         player.niche.hops_back = true;
@@ -209,7 +209,7 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]i32) void {
         .rake => self.raking(scene),
         .back => {
             const hand = held_mouth(scene);
-            self.pos = engine_fixed.toward(self.pos, hand, home_speed);
+            self.pos = fixed.toward(self.pos, hand, home_speed);
             if (@reduce(.And, self.pos == hand)) {
                 self.* = .{};
                 scene.sounds.insert(voice(scene).chirp);
@@ -226,9 +226,9 @@ pub fn step(self: *Kittygun, context: Context, _: ?[4]i32) void {
 
 fn leaping(self: *Kittygun, scene: Scene) void {
     const prey = self.prey orelse {
-        const facing = engine_fixed.from_px(scene.player.dir.way());
-        const spot = held_mouth(scene) + engine_fixed.scale(facing, leap_reach);
-        self.pos = engine_fixed.toward(self.pos, spot, leap_speed);
+        const facing = fixed.from_px(scene.player.dir.way());
+        const spot = held_mouth(scene) + fixed.scale(facing, leap_reach);
+        self.pos = fixed.toward(self.pos, spot, leap_speed);
         if (@reduce(.And, self.pos == spot)) self.leap = .back;
         return;
     };
@@ -237,7 +237,7 @@ fn leaping(self: *Kittygun, scene: Scene) void {
         return;
     }
     const target = aim.middle(scene, prey);
-    self.pos = engine_fixed.toward(self.pos, target, leap_speed);
+    self.pos = fixed.toward(self.pos, target, leap_speed);
     if (!@reduce(.And, self.pos == target)) return;
     self.leap = .rake;
     self.ticks = 0;
@@ -255,8 +255,8 @@ fn raking(self: *Kittygun, scene: Scene) void {
     if (self.ticks % rake_ticks != 0) return;
 
     self.raked += 1;
-    const spec = fight_class.spec(.kittygun, .charged);
-    const damage = fight_combat.leveled(spec.damage, scene.skilltree.blade_gain(.kittygun));
+    const spec = class.spec(.kittygun, .charged);
+    const damage = combat.leveled(spec.damage, scene.skilltree.blade_gain(.kittygun));
     const from = scene.player.feet_middle();
     switch (prey) {
         .mob => |i| {
@@ -274,9 +274,9 @@ fn raking(self: *Kittygun, scene: Scene) void {
 /// another class in hand fights on
 pub fn bare(
     self: *const Kittygun,
-    fighter: fight_combat.Weapon,
-    press: fight_combat.Press,
-) fight_combat.Press {
+    fighter: combat.Weapon,
+    press: combat.Press,
+) combat.Press {
     if (self.leap == .home or fighter != .kittygun) return press;
     return switch (press) {
         .none, .roll => press,

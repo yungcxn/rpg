@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -109,7 +109,7 @@ fn millstone(uu: f32, v: f32, c: paint.Shade) palette.Color {
 fn smear_clods(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 6.5 * std.math.pow(f32, t, 1.1);
     if (d < -0.4 or d > thick) return .clear;
-    const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+    const noise = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.45) return if (noise % 3 == 0) clod(noise) else .clear;
     if (d < 0.8) return .sand;
     if (d < 3.0) return if (noise % 5 == 0) .wine else .orange;
@@ -128,7 +128,7 @@ fn clod(h: u32) palette.Color {
 fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick: f32 = 9;
     if (d < -0.4 or d > thick) return .clear;
-    const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+    const noise = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
     if (t < 0.5) {
         if (@mod(d, 2.5) > 1.0) return if (t < 0.35 and noise % 5 == 0) clod(noise) else .clear;
         if (t < 0.5 - 0.35 * (1 - d / thick)) return .clear;
@@ -147,7 +147,7 @@ fn smear_slab(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
 fn smear_mill(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     const thick = 2 + 9 * std.math.pow(f32, t, 0.9);
     if (t < 0.4 and d > -2.5 and d < thick + 1) {
-        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        const noise = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (noise % 3 != 0) return .clear;
         return if (noise % 2 == 0) .snow else .sand;
     }

@@ -60,9 +60,9 @@ fn inputs() [2 * std.enums.values(fight_form.Id).len]Input {
 
 // every state the princess can reach and every input from each, checked per transition
 test "onlooker: the whole reachable walk keeps the step, startle and turn rules" {
-    const ui_dialogue_reaction = @import("../ui/dialogue/reaction.zig");
+    const reaction = @import("../ui/dialogue/reaction.zig");
     const who: Person = .princess;
-    const most = ui_dialogue_reaction.most_back(who);
+    const most = reaction.most_back(who);
     var seen = std.AutoHashMap(Onlooker, void).init(std.testing.allocator);
     defer seen.deinit();
     var todo: std.ArrayList(Onlooker) = .empty;
@@ -73,7 +73,7 @@ test "onlooker: the whole reachable walk keeps the step, startle and turn rules"
     while (todo.pop()) |from| {
         for (inputs()) |input| {
             var to = from;
-            const stance = ui_dialogue_reaction.stance(who, input.form);
+            const stance = reaction.stance(who, input.form);
             to.step(stance, input.form, input.near);
             transitions += 1;
             const want: u8 = if (input.near) stance.back_px else 0;
@@ -87,7 +87,7 @@ test "onlooker: the whole reachable walk keeps the step, startle and turn rules"
             if (to.flinch > from.flinch) try std.testing.expect(startles);
             if (startles) try std.testing.expectEqual(flinch_ticks, to.flinch);
             if (!startles) try std.testing.expectEqual(from.flinch -| 1, to.flinch);
-            const seen_stance = ui_dialogue_reaction.stance(who, to.seen);
+            const seen_stance = reaction.stance(who, to.seen);
             try std.testing.expectEqual(input.near and stance.turns, to.turned(seen_stance));
             if (!seen.contains(to)) {
                 try seen.put(to, {});
@@ -98,7 +98,7 @@ test "onlooker: the whole reachable walk keeps the step, startle and turn rules"
     try std.testing.expect(seen.count() > 50);
     try std.testing.expect(transitions == seen.count() * inputs().len);
     var keys = seen.keyIterator();
-    const human_stance = ui_dialogue_reaction.stance(who, .human);
+    const human_stance = reaction.stance(who, .human);
     while (keys.next()) |start| {
         var settled = start.*;
         for (0..@max(most, flinch_ticks)) |_| settled.step(human_stance, .human, false);

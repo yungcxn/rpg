@@ -2,31 +2,31 @@
 
 const std = @import("std");
 const ui_text = @import("../../ui/text.zig");
-const UiTextStrings = @import("../../ui/text/Strings.zig");
+const Strings = @import("../../ui/text/Strings.zig");
 const input_control = @import("../../input/control.zig");
-const ui_controls_menu = @import("../../ui/controls_menu.zig");
-const input_pad = @import("../../input/pad.zig");
+const controls_menu = @import("../../ui/controls_menu.zig");
+const pad = @import("../../input/pad.zig");
 const lettering = @import("lettering.zig");
 const plate = @import("plate.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 
 const key_pad = 2;
 const key_rim = 2;
 const key_gap = 2;
 
 const pad_cells = blk: {
-    var out: std.enums.EnumArray(input_pad.Control, u32) = undefined;
-    for (std.enums.values(input_pad.Control)) |control| {
+    var out: std.enums.EnumArray(pad.Control, u32) = undefined;
+    for (std.enums.values(pad.Control)) |control| {
         out.set(control, @field(art_hud.pad, @tagName(control)));
     }
     break :blk out;
 };
 
 const pad_widths = blk: {
-    var out: std.enums.EnumArray(input_pad.Control, u8) = undefined;
-    for (std.enums.values(input_pad.Control)) |control| {
+    var out: std.enums.EnumArray(pad.Control, u8) = undefined;
+    for (std.enums.values(pad.Control)) |control| {
         out.set(control, art_hud.pad.width(pad_cells.get(control)));
     }
     break :blk out;
@@ -36,7 +36,7 @@ const pad_notes = pad_notes_of(ui_text.lang);
 
 const PadNotes = std.enums.EnumArray(input_control.Action, []const u8);
 
-fn pad_notes_of(comptime lang: *const UiTextStrings) PadNotes {
+fn pad_notes_of(comptime lang: *const Strings) PadNotes {
     return .initDefault("", .{ .run = lang.controls.hold, .roll = lang.controls.tap });
 }
 
@@ -54,12 +54,12 @@ comptime {
     };
 }
 
-pub fn caps_px(entry: ui_controls_menu.Entry, ctx: input_pad.Context, glyphs: bool) u16 {
+pub fn caps_px(entry: controls_menu.Entry, ctx: pad.Context, glyphs: bool) u16 {
     @setEvalBranchQuota(100_000);
     const action = entry.act orelse return keys_px(entry.keys);
     if (!glyphs) return keys_px(entry.keys);
     var width: u16 = 0;
-    for (input_pad.binds.get(ctx).get(action), 0..) |control, i| {
+    for (pad.binds.get(ctx).get(action), 0..) |control, i| {
         width += pad_widths.get(control) + @as(u16, if (i > 0) key_gap else 0);
     }
 
@@ -83,9 +83,9 @@ fn key_w(name: []const u8) u16 {
 }
 
 pub fn caps(
-    out: []engine_shader_layout.Sprite,
-    entry: ui_controls_menu.Entry,
-    ctx: input_pad.Context,
+    out: []layout.Sprite,
+    entry: controls_menu.Entry,
+    ctx: pad.Context,
     glyphs: bool,
     x: f32,
     y: f32,
@@ -93,8 +93,8 @@ pub fn caps(
     if (!glyphs or entry.act == null) return keycaps(out, entry.keys, x, y);
     var n: usize = 0;
     var glyph_x = x;
-    for (input_pad.binds.get(ctx).get(entry.act.?)) |control| {
-        out[n] = engine_sheet_cell.hud(glyph_x, y, pad_cells.get(control));
+    for (pad.binds.get(ctx).get(entry.act.?)) |control| {
+        out[n] = cell.hud(glyph_x, y, pad_cells.get(control));
         n += 1;
         glyph_x += @floatFromInt(pad_widths.get(control) + key_gap);
     }
@@ -106,7 +106,7 @@ pub fn caps(
 }
 
 fn keycaps(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     keys: []const []const u8,
     start_x: f32,
     y: f32,
@@ -129,12 +129,12 @@ fn keycaps(
 comptime {
     @setEvalBranchQuota(1_000_000);
     for (ui_text.languages) |lang| {
-        for (ui_controls_menu.menu_groups_of(lang)) |group| require_keycaps_fit(group.entries);
-        require_keycaps_fit(&ui_controls_menu.menu_footer_of(lang));
+        for (controls_menu.menu_groups_of(lang)) |group| require_keycaps_fit(group.entries);
+        require_keycaps_fit(&controls_menu.menu_footer_of(lang));
     }
 }
 
-fn require_keycaps_fit(comptime entries: []const ui_controls_menu.Entry) void {
+fn require_keycaps_fit(comptime entries: []const controls_menu.Entry) void {
     const look: ui_text.Look = .{ .plain = .dark };
     for (entries) |entry| for (entry.keys) |key| {
         const space: ui_text.layout.Space = .{ .w = key_w(key) - key_rim };

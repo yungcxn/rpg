@@ -2,20 +2,20 @@
 
 const std = @import("std");
 const Canvas = @import("../Canvas.zig");
-const fx = @import("../fx.zig");
+const form_fx = @import("../fx.zig");
 const cannon = @import("../cannon.zig");
 
 pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) void {
-    const kf = fx.float(k);
+    const kf = form_fx.float(k);
     switch (level) {
         1 => switch (k) {
             0 => {
-                fx.star(canvas, x - 2, y, 4, 3, &.{ .snow, .sand, .orange });
+                form_fx.star(canvas, x - 2, y, 4, 3, &.{ .snow, .sand, .orange });
                 canvas.disc(x - 2, y, 1.3, .snow, 1.0);
             },
             1, 2 => {
                 for (0..5) |q| {
-                    const a = -std.math.pi * (0.15 + 0.7 * fx.float(q) / 4) + std.math.pi;
+                    const a = -std.math.pi * (0.15 + 0.7 * form_fx.float(q) / 4) + std.math.pi;
                     const d = 2 + kf * 2;
                     canvas.put(
                         x - 2 + @cos(a) * d,
@@ -28,17 +28,17 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
         },
         2 => switch (k) {
             0, 1 => {
-                fx.oval(canvas, x - 3, y, 2 - kf, 5, .blue, 1.0);
-                fx.oval(canvas, x - 3, y, 1, 3.5, .snow, 1.0);
+                form_fx.oval(canvas, x - 3, y, 2 - kf, 5, .blue, 1.0);
+                form_fx.oval(canvas, x - 3, y, 1, 3.5, .snow, 1.0);
                 for (0..7) |q| {
-                    const a = -std.math.pi * (0.55 + 0.4 * fx.noise(q, seed + k));
-                    const d = 2 + fx.noise(seed, q + k) * 6;
-                    fx.ray(canvas, x - 3, y - 2, a, d, &.{ .snow, .sky });
+                    const a = -std.math.pi * (0.55 + 0.4 * form_fx.noise(q, seed + k));
+                    const d = 2 + form_fx.noise(seed, q + k) * 6;
+                    form_fx.ray(canvas, x - 3, y - 2, a, d, &.{ .snow, .sky });
                 }
             },
             2, 3, 4 => {
                 const s = kf - 2;
-                fx.loop(
+                form_fx.loop(
                     canvas,
                     x,
                     y,
@@ -49,9 +49,9 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                     s,
                 );
                 for (0..4) |q| {
-                    const a = fx.float(q) * std.math.tau / 4 + 0.6;
+                    const a = form_fx.float(q) * std.math.tau / 4 + 0.6;
                     const d = 3 + s * 3.5;
-                    fx.ray(
+                    form_fx.ray(
                         canvas,
                         x + @cos(a) * d,
                         y + @sin(a) * d,
@@ -69,14 +69,14 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                 canvas.disc(x, y, 7, .snow, 1.0);
             },
             1, 2, 3 => {
-                fx.ragged(canvas, x, y, 9 + kf * 2.6, 2.6, .red, seed + k, 1.0);
-                fx.ragged(canvas, x, y, 7 + kf * 2, 2.2, .orange, seed + k + 9, 1.0);
-                fx.ragged(canvas, x, y, 4 + kf * 1.2, 1.4, .sand, seed + k + 3, 1.0);
+                form_fx.ragged(canvas, x, y, 9 + kf * 2.6, 2.6, .red, seed + k, 1.0);
+                form_fx.ragged(canvas, x, y, 7 + kf * 2, 2.2, .orange, seed + k + 9, 1.0);
+                form_fx.ragged(canvas, x, y, 4 + kf * 1.2, 1.4, .sand, seed + k + 3, 1.0);
                 if (k == 1) canvas.disc(x, y, 2.4, .snow, 1.0);
-                fx.loop(
+                form_fx.loop(
                     canvas,
                     x,
-                    fx.ground - 1,
+                    form_fx.ground - 1,
                     6 + kf * 5,
                     1.6 + kf,
                     if (k < 3) .orange else .red,
@@ -87,7 +87,7 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
             },
             4, 5, 6, 7, 8 => {
                 const s = kf - 3;
-                fx.ragged(
+                form_fx.ragged(
                     canvas,
                     x - 1,
                     y - 3 - s * 2.4,
@@ -97,7 +97,7 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                     seed + 4,
                     1.0 - s * 0.16,
                 );
-                fx.ragged(
+                form_fx.ragged(
                     canvas,
                     x + 4,
                     y - 6 - s * 3,
@@ -107,7 +107,16 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                     seed + 5,
                     0.9 - s * 0.18,
                 );
-                if (k < 7) fx.ragged(canvas, x, y, 4.5 - s * 0.7, 1.2, .orange, seed + k, 0.75);
+                if (k < 7) form_fx.ragged(
+                    canvas,
+                    x,
+                    y,
+                    4.5 - s * 0.7,
+                    1.2,
+                    .orange,
+                    seed + k,
+                    0.75,
+                );
                 embers(canvas, x, y, kf, 14, seed);
             },
             else => {},
@@ -116,15 +125,15 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
             0 => {
                 canvas.disc(x, y, 7, .peach, 1.0);
                 canvas.disc(x, y, 5, .snow, 1.0);
-                fx.star(canvas, x, y, 21, 15, &.{ .snow, .snow, .peach, .pink });
+                form_fx.star(canvas, x, y, 21, 15, &.{ .snow, .snow, .peach, .pink });
             },
             1, 2, 3, 4, 5, 6 => {
                 if (k < 4) {
-                    fx.ragged(canvas, x, y, 12 - kf * 1.5, 2.8, .purple, seed + k, 1.0);
-                    fx.ragged(canvas, x, y, 9.5 - kf * 1.5, 2.2, .pink, seed + k + 7, 1.0);
-                    fx.ragged(canvas, x, y, 6 - kf, 1.6, .peach, seed + k + 3, 1.0);
+                    form_fx.ragged(canvas, x, y, 12 - kf * 1.5, 2.8, .purple, seed + k, 1.0);
+                    form_fx.ragged(canvas, x, y, 9.5 - kf * 1.5, 2.2, .pink, seed + k + 7, 1.0);
+                    form_fx.ragged(canvas, x, y, 6 - kf, 1.6, .peach, seed + k + 3, 1.0);
                 }
-                fx.loop(
+                form_fx.loop(
                     canvas,
                     x,
                     y,
@@ -134,34 +143,34 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                     if (k > 2) 7 else 0,
                     0,
                 );
-                fx.loop(
+                form_fx.loop(
                     canvas,
                     x,
-                    fx.ground - 1,
+                    form_fx.ground - 1,
                     6 + kf * 5,
                     1.5 + kf * 0.8,
                     if (k < 3) .peach else .purple,
                     if (k > 2) 7 else 0,
                     0,
                 );
-                if (k < 5) fx.loop(canvas, x, y, 3 + kf * 2.2, 2 + kf * 1.5, .purple, 5, kf);
+                if (k < 5) form_fx.loop(canvas, x, y, 3 + kf * 2.2, 2 + kf * 1.5, .purple, 5, kf);
                 const sw = 13 - kf * 2.2;
-                if (sw > 1) fx.star(canvas, x, y, sw, sw * 0.7, &.{ .snow, .peach, .pink });
+                if (sw > 1) form_fx.star(canvas, x, y, sw, sw * 0.7, &.{ .snow, .peach, .pink });
                 if (k < 3) canvas.disc(x, y, 3 - kf, .snow, 1.0);
                 for (0..6) |q| {
-                    const a = fx.float(q) * std.math.tau / 6 + 0.5;
+                    const a = form_fx.float(q) * std.math.tau / 6 + 0.5;
                     const d = 5 + kf * 4.6;
                     const px = x + @cos(a) * d;
                     const py = y + @sin(a) * d * 0.8;
                     if (k < 5) {
-                        fx.hoop(canvas, px, py, if (k < 3) .peach else .pink);
-                        fx.hoop(canvas, px, py, .pink);
+                        form_fx.hoop(canvas, px, py, if (k < 3) .peach else .pink);
+                        form_fx.hoop(canvas, px, py, .pink);
                         canvas.put(px, py, if (k < 3) .snow else .peach);
                     } else canvas.put(px, py, .purple);
                 }
                 for (0..8) |m| {
-                    const a = fx.noise(m, seed) * std.math.tau;
-                    const d = 4 + kf * (2 + fx.noise(seed, m) * 2);
+                    const a = form_fx.noise(m, seed) * std.math.tau;
+                    const d = 4 + kf * (2 + form_fx.noise(seed, m) * 2);
                     if (k > 1) canvas.put(
                         x + @cos(a) * d,
                         y + @sin(a) * d * 0.7 - kf * 0.6,
@@ -176,18 +185,18 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                 0 => {
                     canvas.disc(x, y, 10, .sky, 1.0);
                     canvas.disc(x, y, 8, .snow, 1.0);
-                    for (0..8) |q| fx.ray(
+                    for (0..8) |q| form_fx.ray(
                         canvas,
                         x,
                         y,
-                        fx.float(q) * std.math.tau / 8 + 0.2,
+                        form_fx.float(q) * std.math.tau / 8 + 0.2,
                         20,
                         &.{ .snow, .snow, .sky },
                     );
                 },
                 1...10 => {
                     const s = kf;
-                    fx.loop(
+                    form_fx.loop(
                         canvas,
                         x,
                         y + 2,
@@ -197,7 +206,7 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
                         if (k > 5) 9 else 0,
                         0,
                     );
-                    if (k >= 2) fx.loop(
+                    if (k >= 2) form_fx.loop(
                         canvas,
                         x,
                         y + 2,
@@ -221,11 +230,11 @@ pub fn hit(canvas: Canvas, level: usize, k: usize, x: f64, y: f64, seed: usize) 
 
 fn embers(canvas: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
-        const a = -std.math.pi * (0.1 + 0.8 * fx.noise(e, seed));
-        const v = 1.6 + fx.noise(seed, e) * 1.8;
+        const a = -std.math.pi * (0.1 + 0.8 * form_fx.noise(e, seed));
+        const v = 1.6 + form_fx.noise(seed, e) * 1.8;
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
-        if (ey > fx.ground) continue;
+        if (ey > form_fx.ground) continue;
         const frame: usize = @intFromFloat(kf);
         const color: @import("palette").Color = color: {
             if ((e + frame) % 3 == 0) break :color .snow;
@@ -238,11 +247,11 @@ fn embers(canvas: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
 
 fn sparks(canvas: Canvas, x: f64, y: f64, kf: f64, n: usize, seed: usize) void {
     for (0..n) |e| {
-        const a = -std.math.pi * (0.05 + 0.9 * fx.noise(e, seed));
-        const v = 2 + fx.noise(seed, e) * 2.2;
+        const a = -std.math.pi * (0.05 + 0.9 * form_fx.noise(e, seed));
+        const v = 2 + form_fx.noise(seed, e) * 2.2;
         const ex = x + @cos(a) * v * kf * 1.4;
         const ey = y + @sin(a) * v * kf + 0.25 * kf * kf;
-        if (ey > fx.ground) continue;
+        if (ey > form_fx.ground) continue;
         const g = if (e % 3 == 0) .snow else cannon.prism[
             (e + @as(
                 usize,

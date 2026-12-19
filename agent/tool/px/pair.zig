@@ -4,13 +4,13 @@ const std = @import("std");
 const png = @import("png");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const Strip = @import("Strip.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const PxStrip = @import("Strip.zig");
+const px_args = @import("args.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 
-pub const Tab = []const Strip;
+pub const Tab = []const PxStrip;
 pub const Base = enum { none, left, right };
 
 const max_w = 1560;
@@ -114,7 +114,7 @@ const Canvas = struct {
         };
     }
 
-    fn frames(c: Canvas, s: Strip, ks: []const u32, b: Block, at: [2]u32, other: ?Strip) void {
+    fn frames(c: Canvas, s: PxStrip, ks: []const u32, b: Block, at: [2]u32, other: ?PxStrip) void {
         const scale = b.w / (b.cols * s.cw);
         for (ks, 0..) |k, i| {
             const fx = at[0] + @as(u32, @intCast(i)) % b.cols * s.cw * scale;
@@ -189,9 +189,12 @@ pub fn run_pair(io: std.Io, gpa: std.mem.Allocator, out: *std.Io.Writer, list: [
         var tabs: std.ArrayList(Tab) = .empty;
         while (words.next()) |t| {
             const colon = std.mem.indexOfScalar(u8, t, ':') orelse return error.Line;
-            var sides: std.ArrayList(Strip) = .empty;
+            var sides: std.ArrayList(PxStrip) = .empty;
             var files = std.mem.tokenizeScalar(u8, t[colon + 1 ..], '+');
-            while (files.next()) |f| try sides.append(gpa, try Strip.load(io, gpa, f, t[0..colon]));
+            while (files.next()) |f| try sides.append(
+                gpa,
+                try PxStrip.load(io, gpa, f, t[0..colon]),
+            );
             try tabs.append(gpa, sides.items);
         }
         if (tabs.items.len == 0) return error.Line;
@@ -205,8 +208,8 @@ test "keys: held frames drop, a change on either side keeps the frame" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const a = try Strip.gray(gpa, &.{ &.{ 1, 1 }, &.{ 1, 1 }, &.{ 2, 1 }, &.{ 2, 1 } }, 2, 1);
-    const b = try Strip.gray(gpa, &.{ &.{ 1, 1 }, &.{ 1, 3 }, &.{ 1, 3 }, &.{ 1, 3 } }, 2, 1);
+    const a = try PxStrip.gray(gpa, &.{ &.{ 1, 1 }, &.{ 1, 1 }, &.{ 2, 1 }, &.{ 2, 1 } }, 2, 1);
+    const b = try PxStrip.gray(gpa, &.{ &.{ 1, 1 }, &.{ 1, 3 }, &.{ 1, 3 }, &.{ 1, 3 } }, 2, 1);
     try std.testing.expectEqualSlices(u32, &.{ 0, 2 }, try keys(gpa, &.{a}));
     try std.testing.expectEqualSlices(u32, &.{ 0, 1, 2 }, try keys(gpa, &.{ a, b }));
 }
@@ -215,12 +218,12 @@ test "pair: base bar sand, diff row checkers what stayed, fits the critic's size
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const a = try Strip.gray(gpa, &.{&.{ 10, 10, 10, 10 }}, 2, 2);
-    const b = try Strip.gray(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
+    const a = try PxStrip.gray(gpa, &.{&.{ 10, 10, 10, 10 }}, 2, 2);
+    const b = try PxStrip.gray(gpa, &.{&.{ 10, 200, 10, 10 }}, 2, 2);
     const img = try pair(gpa, &.{&.{ a, b }}, .right);
     try std.testing.expect(img.w <= max_w and img.w * img.h <= max_px);
     const wide_px: [300]u8 = @splat(0);
-    const wide = try Strip.gray(gpa, &.{&wide_px}, 300, 1);
+    const wide = try PxStrip.gray(gpa, &.{&wide_px}, 300, 1);
     try std.testing.expect((try pair(gpa, &.{&.{ wide, wide }}, .none)).w <= max_w);
     const big_px: [96 * 96]u8 = @splat(0);
     var big_frames: [8][]const u8 = undefined;
@@ -229,7 +232,7 @@ test "pair: base bar sand, diff row checkers what stayed, fits the critic's size
         px[i] = 9;
         f.* = px;
     }
-    const big = try Strip.gray(gpa, &big_frames, 96, 96);
+    const big = try PxStrip.gray(gpa, &big_frames, 96, 96);
     const p = plan(&.{&.{ big, big }}, &.{8}, true);
     try std.testing.expectEqual(@as(u32, min_zoom), p.zoom);
     try std.testing.expect(p.cap < 8 and p.w * p.h <= max_px);
@@ -241,7 +244,7 @@ test "pair: base bar sand, diff row checkers what stayed, fits the critic's size
     try std.testing.expectEqualSlices(u8, &bg, img.at(right_x, diff_y + 8));
     try std.testing.expectEqualSlices(u8, &.{ 200, 200, 200, 255 }, img.at(right_x + 8, diff_y));
     try std.testing.expectEqualSlices(u8, &.{ 10, 10, 10, 255 }, img.at(8, diff_y));
-    try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try Strip.gray(
+    try std.testing.expectError(error.Cell, pair(gpa, &.{&.{ a, try PxStrip.gray(
         gpa,
         &.{&.{ 1, 1, 1 }},
         3,
@@ -254,7 +257,7 @@ pub fn pair_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     try run_pair(ctx.io, ctx.arena, out, words[0]);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "pair",
         .args = "<list>",

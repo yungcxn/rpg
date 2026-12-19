@@ -1,11 +1,11 @@
 //! line of sight over a tile grid and a bounded search for a tile to see from
 
 const std = @import("std");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 
 // a tile in half px
-const span_half = 2 * shader_layout.tile_px;
+const span_half = 2 * layout.tile_px;
 
 /// the sight over grid G (engine grid.Grid): cast, clear and seek read its cover and walls
 pub fn Sight(comptime G: type) type {
@@ -201,7 +201,7 @@ fn block(grid: *tested.Grid, x: usize, y: usize) void {
 }
 
 fn mid(tile_x: i32, tile_y: i32) [2]i32 {
-    return .{ tile_x * shader_layout.tile_px + 8, tile_y * shader_layout.tile_px + 8 };
+    return .{ tile_x * layout.tile_px + 8, tile_y * layout.tile_px + 8 };
 }
 
 test "sight: open ground sees, a tile on the line blocks, one beside it does not" {
@@ -311,7 +311,7 @@ test "last_clear: the last px before a cover tile, the start in one, the end whe
     var g = open_grid();
     try testing.expectEqual(mid(20, 10), tested.last_clear(&g, mid(10, 10), mid(20, 10)));
     block(&g, 15, 10);
-    const before_tile = [2]i32{ 15 * shader_layout.tile_px - 1, mid(0, 10)[1] };
+    const before_tile = [2]i32{ 15 * layout.tile_px - 1, mid(0, 10)[1] };
     try testing.expectEqual(before_tile, tested.last_clear(&g, mid(10, 10), mid(20, 10)));
     try testing.expectEqual(mid(15, 10), tested.last_clear(&g, mid(15, 10), mid(20, 10)));
     try testing.expectEqual([2]i32{ 0, 8 }, tested.last_clear(&g, mid(1, 0), .{ -20, 8 }));

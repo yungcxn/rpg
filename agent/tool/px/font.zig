@@ -14,10 +14,10 @@ const std = @import("std");
 const font_face = @import("font_face");
 const palette = @import("palette");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const sheet = @import("sheet.zig");
+const PxCommand = @import("Command.zig");
+const px_sheet = @import("sheet.zig");
 const art = @import("art");
-const args = @import("args.zig");
+const px_args = @import("args.zig");
 
 pub const cell = art.Grid.tile_px;
 // a glyph row, one bit a cell px
@@ -234,11 +234,11 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
             @memcpy(dest, baked[y * art.Grid.tile_px ..][0..art.Grid.tile_px]);
         }
     }
-    try sheet.print_legend(out);
+    try px_sheet.print_legend(out);
     try art.Grid.print(out, grid);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "font",
         .args = "<font.txt> <style> [redrawn.txt]",

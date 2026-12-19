@@ -1,16 +1,16 @@
 //! tests: the player's own sounds in any form: steps, turns, rolls, hits, breath
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const overworld = @import("../../overworld.zig");
+const fixed = @import("engine:fixed.zig");
+const game_overworld = @import("../../overworld.zig");
 const audio_sfx = @import("../../audio/sfx.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
-const item = @import("../../item.zig");
+const game_item = @import("../../item.zig");
 const input_control = @import("../../input/control.zig");
 const sound = @import("sound.zig");
 const Scene = @import("../Scene.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 test "sounds: steps while walking, roll, pickup, bag, item switch" {
     const t = std.testing;
@@ -34,9 +34,9 @@ test "sounds: steps while walking, roll, pickup, bag, item switch" {
     _ = game.inventory.add(.lantern, 1);
     game.step(test_util.press(.left_hand));
     try t.expect(game.sounds.contains(.switch_item));
-    const i = std.mem.indexOfScalar(item.Id, overworld.baked.pickup_item, .apple).?;
-    const at = overworld.baked.pickup_pos[i];
-    game.player.place(engine_fixed.from_floats(.{ at[0] - 2, at[1] - 16 }));
+    const i = std.mem.indexOfScalar(game_item.Id, game_overworld.built.pickup_item, .apple).?;
+    const at = game_overworld.built.pickup_pos[i];
+    game.player.place(fixed.from_floats(.{ at[0] - 2, at[1] - 16 }));
     game.step(test_util.press(.interact));
     try t.expect(game.sounds.contains(.pickup));
 }
@@ -80,7 +80,7 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     var game = Game.init_plain();
     game.player.form = .wolf;
     game.mobs.n = 0;
-    const still = test_util.heard_over(&game, .empty, 10 * engine_shader_layout.ticks_per_second);
+    const still = test_util.heard_over(&game, .empty, 10 * layout.ticks_per_second);
     const breaths = still.get(.wolf_breath_in) + still.get(.wolf_breath_out);
     try t.expect(breaths >= 7 and still.get(.wolf_breath_out) >= 4);
     var run = input_control.Actions.empty;
@@ -91,6 +91,6 @@ test "the wolf breathes at rest, pants after a long run; the human is silent" {
     try t.expect(after.get(.wolf_pant) >= 8 and after.get(.wolf_breath_out) == 0);
     var human_game = Game.init_plain();
     const human =
-        test_util.heard_over(&human_game, .empty, 10 * engine_shader_layout.ticks_per_second);
+        test_util.heard_over(&human_game, .empty, 10 * layout.ticks_per_second);
     try t.expect(human.get(.wolf_breath_in) + human.get(.tired) == 0);
 }

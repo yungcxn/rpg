@@ -1,22 +1,22 @@
 //! the card binder menu: folio, worn slots, pockets, the lift and turn of a card, the cursor
 
 const std = @import("std");
-const engine_ease = @import("engine:ease.zig");
+const ease = @import("engine:ease.zig");
 const card_text = @import("card_text.zig");
-const card = @import("../../card.zig");
-const UiCardsMenu = @import("../../ui/CardsMenu.zig");
+const game_card = @import("../../card.zig");
+const CardsMenu = @import("../../ui/CardsMenu.zig");
 const Game = @import("../../Game.zig");
-const CardBinder = @import("../../card/Binder.zig");
+const Binder = @import("../../card/Binder.zig");
 const ui_text = @import("../../ui/text.zig");
-const art_base_measure = @import("../../art/base/measure.zig");
+const measure = @import("../../art/base/measure.zig");
 const lettering = @import("lettering.zig");
 const art_font = @import("../../art/font.zig");
 const art_hud = @import("../../art/hud.zig");
-const art_menu_card = @import("../../art/menu/card.zig");
-const art_menu_card_row = @import("../../art/menu/card_row.zig");
-const engine_draw = @import("engine:draw.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const menu_card = @import("../../art/menu/card.zig");
+const card_row = @import("../../art/menu/card_row.zig");
+const draw = @import("engine:draw.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 const engine_text = @import("engine:text.zig");
 
 const lift_px = 4;
@@ -29,31 +29,31 @@ const cursor_pad = 2;
 
 pub fn origin(view: [2]f32) [2]f32 {
     return .{
-        @floor((view[0] - art_menu_card_row.folio_w) / 2),
-        @floor((view[1] - art_menu_card_row.folio_h) / 2),
+        @floor((view[0] - card_row.folio_w) / 2),
+        @floor((view[1] - card_row.folio_h) / 2),
     };
 }
 
 fn pocket_pos(at: [2]f32, pocket: usize) [2]f32 {
-    const column: f32 = @floatFromInt(pocket % UiCardsMenu.cols);
-    const row: f32 = @floatFromInt(pocket / UiCardsMenu.cols);
+    const column: f32 = @floatFromInt(pocket % CardsMenu.cols);
+    const row: f32 = @floatFromInt(pocket / CardsMenu.cols);
     return .{
-        at[0] + art_menu_card_row.pocket_at[0] + art_menu_card_row.pocket_pitch[0] * column,
-        at[1] + art_menu_card_row.pocket_at[1] + art_menu_card_row.pocket_pitch[1] * row,
+        at[0] + card_row.pocket_at[0] + card_row.pocket_pitch[0] * column,
+        at[1] + card_row.pocket_at[1] + card_row.pocket_pitch[1] * row,
     };
 }
 
 fn slot_pos(at: [2]f32, slot: usize) [2]f32 {
     return .{
-        at[0] + art_menu_card_row.belt_at[0] + art_menu_card_row.belt_pitch * @as(
+        at[0] + card_row.belt_at[0] + card_row.belt_pitch * @as(
             f32,
             @floatFromInt(slot),
         ),
-        at[1] + art_menu_card_row.belt_at[1],
+        at[1] + card_row.belt_at[1],
     };
 }
 
-fn note_line(note: UiCardsMenu.Note) []const u8 {
+fn note_line(note: CardsMenu.Note) []const u8 {
     return switch (note) {
         .not_here => ui_text.lang.binder.not_here,
         .gold_taken => ui_text.lang.binder.gold_taken,
@@ -62,7 +62,7 @@ fn note_line(note: UiCardsMenu.Note) []const u8 {
 }
 
 fn centered(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     line: []const u8,
     center_x: f32,
     y: f32,
@@ -74,11 +74,11 @@ fn centered(
 
 const about_at = [2]f32{ card_text.about_at[0], card_text.about_at[1] };
 
-fn card_name(out: []engine_shader_layout.Sprite, id: card.Id, x: f32, y: f32) usize {
+fn card_name(out: []layout.Sprite, id: game_card.Id, x: f32, y: f32) usize {
     const lines = card_text.name_lines.get(id);
     const plate = card_text.plates.get(id);
     const space: ui_text.layout.Space = .{ .w = plate.w, .h = plate.h };
-    const look = card_text.name_look(card.info(id).gold);
+    const look = card_text.name_look(game_card.info(id).gold);
     const dy: f32 = @floatFromInt(plate.y + space.y_of(lines, look));
     const top = y + dy;
     const pitch: f32 = @floatFromInt(look.line);
@@ -94,13 +94,13 @@ fn card_name(out: []engine_shader_layout.Sprite, id: card.Id, x: f32, y: f32) us
     return n;
 }
 
-fn face_with_name(out: []engine_shader_layout.Sprite, id: card.Id, x: f32, y: f32) usize {
-    out[0] = art_menu_card.face(@backingInt(id), x, y);
+fn face_with_name(out: []layout.Sprite, id: game_card.Id, x: f32, y: f32) usize {
+    out[0] = menu_card.face(@backingInt(id), x, y);
     return 1 + card_name(out[1..], id, x, y);
 }
 
 fn corners(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     x: f32,
     y: f32,
     width: f32,
@@ -118,21 +118,21 @@ fn corners(
         .{ left, bottom },
         .{ right, bottom },
     };
-    for (art_hud.cursor, spots, 0..) |cell, spot, i| {
-        out[i] = engine_sheet_cell.hud(@round(spot[0]), @round(spot[1]), cell);
+    for (art_hud.cursor, spots, 0..) |sheet_cell, spot, i| {
+        out[i] = cell.hud(@round(spot[0]), @round(spot[1]), sheet_cell);
     }
     return 4;
 }
 
-pub fn draw(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiCardsMenu,
-    binder: *const CardBinder,
+pub fn sprites(
+    out: []layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
     view: [2]f32,
 ) usize {
     const at = origin(view);
     var n: usize = 0;
-    out[n] = art_menu_card.folio(at[0], at[1]);
+    out[n] = menu_card.folio(at[0], at[1]);
     n += 1;
     n += band(out[n..], menu, binder, at);
     n += belt(out[n..], menu, binder, at);
@@ -147,9 +147,9 @@ pub fn draw(
 
 fn pages_line(page: u8) []const u8 {
     const lines = comptime blk: {
-        var table: [UiCardsMenu.pages][]const u8 = undefined;
+        var table: [CardsMenu.pages][]const u8 = undefined;
         for (&table, 0..) |*line, i| {
-            line.* = std.fmt.comptimePrint(ui_text.lang.binder.page, .{ i + 1, UiCardsMenu.pages });
+            line.* = std.fmt.comptimePrint(ui_text.lang.binder.page, .{ i + 1, CardsMenu.pages });
         }
         break :blk table;
     };
@@ -157,9 +157,9 @@ fn pages_line(page: u8) []const u8 {
 }
 
 fn band(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiCardsMenu,
-    binder: *const CardBinder,
+    out: []layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
     at: [2]f32,
 ) usize {
     var buf: [32]u8 = undefined;
@@ -168,31 +168,31 @@ fn band(
     else
         std.fmt.bufPrint(&buf, ui_text.lang.binder.worn, .{
             binder.worn_count(),
-            CardBinder.slots,
+            Binder.slots,
         }) catch unreachable;
     const x = at[0] + band_at[0];
     return lettering.text_at(out, line, x, at[1] + band_at[1], .{ .plain = .gild });
 }
 
 fn belt(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiCardsMenu,
-    binder: *const CardBinder,
+    out: []layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
     at: [2]f32,
 ) usize {
     var n: usize = 0;
-    for (0..CardBinder.slots) |slot| {
+    for (0..Binder.slots) |slot| {
         const spot = slot_pos(at, slot);
         const id = binder.worn[slot] orelse continue;
-        out[n] = art_menu_card.thumb(@backingInt(id), spot[0] + 1, spot[1] + 1);
+        out[n] = menu_card.thumb(@backingInt(id), spot[0] + 1, spot[1] + 1);
         n += 1;
     }
     if (menu.anim) |anim| {
         const snapping_on = anim.way == .wear and anim.phase() == .snap;
-        if (snapping_on and anim.t < UiCardsMenu.anim_ticks - 2) {
+        if (snapping_on and anim.t < CardsMenu.anim_ticks - 2) {
             const spot = slot_pos(at, anim.slot);
-            const frame = @backingInt(card.info(anim.card).frame());
-            out[n] = art_menu_card.edge(frame, spot[0] + 10, spot[1] + 1);
+            const frame = @backingInt(game_card.info(anim.card).frame());
+            out[n] = menu_card.edge(frame, spot[0] + 10, spot[1] + 1);
             n += 1;
         }
     }
@@ -200,16 +200,16 @@ fn belt(
 }
 
 fn pockets(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiCardsMenu,
-    binder: *const CardBinder,
+    out: []layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
     at: [2]f32,
 ) usize {
-    const first = @as(usize, menu.page()) * UiCardsMenu.per_page;
+    const first = @as(usize, menu.page()) * CardsMenu.per_page;
     var n: usize = 0;
-    for (0..UiCardsMenu.per_page) |nth| {
+    for (0..CardsMenu.per_page) |nth| {
         const index = first + nth;
-        const id = UiCardsMenu.card_at(@intCast(index)) orelse break;
+        const id = CardsMenu.card_at(@intCast(index)) orelse break;
         const spot = pocket_pos(at, nth);
         var buf: [4]u8 = undefined;
         const num = std.fmt.bufPrint(&buf, "{d}", .{index + 1}) catch unreachable;
@@ -223,14 +223,14 @@ fn pockets(
 }
 
 fn words(
-    out: []engine_shader_layout.Sprite,
-    menu: *const UiCardsMenu,
-    binder: *const CardBinder,
+    out: []layout.Sprite,
+    menu: *const CardsMenu,
+    binder: *const Binder,
     at: [2]f32,
 ) usize {
     const x = at[0] + about_at[0];
     var y = at[1] + about_at[1];
-    const id = UiCardsMenu.card_at(menu.pocket) orelse return 0;
+    const id = CardsMenu.card_at(menu.pocket) orelse return 0;
     var n: usize = 0;
     if (!binder.owned.contains(id)) {
         var buf: [16]u8 = undefined;
@@ -254,9 +254,9 @@ fn words(
     return n;
 }
 
-fn flying(out: []engine_shader_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f32) usize {
+fn flying(out: []layout.Sprite, anim: CardsMenu.Anim, at: [2]f32) usize {
     const index: usize = @backingInt(anim.card);
-    const nth = index % UiCardsMenu.per_page;
+    const nth = index % CardsMenu.per_page;
     const from = pocket_pos(at, nth);
     const start_x = from[0] + 1;
     const start_y = from[1] + 1;
@@ -264,69 +264,69 @@ fn flying(out: []engine_shader_layout.Sprite, anim: UiCardsMenu.Anim, at: [2]f32
     const code = @backingInt(anim.card);
     switch (anim.phase()) {
         .lift => {
-            const lifted = @as(f32, @floatFromInt(anim.t)) / UiCardsMenu.lift_ticks;
-            const up = lift_px * engine_ease.smoothstep(lifted);
+            const lifted = @as(f32, @floatFromInt(anim.t)) / CardsMenu.lift_ticks;
+            const up = lift_px * ease.smoothstep(lifted);
             return face_with_name(out, anim.card, start_x, start_y - 2 - up);
         },
         .turn => {
-            const tick = anim.t - UiCardsMenu.lift_ticks;
+            const tick = anim.t - CardsMenu.lift_ticks;
             const y = start_y - 2 - lift_px;
             switch (tick) {
                 0, 1 => return face_with_name(out, anim.card, start_x, y),
-                2, 3 => out[0] = art_menu_card.half(code, start_x + 11, y),
+                2, 3 => out[0] = menu_card.half(code, start_x + 11, y),
                 4 => {
-                    const frame = @backingInt(card.info(anim.card).frame());
-                    out[0] = art_menu_card.edge(frame, start_x + 20, y);
+                    const frame = @backingInt(game_card.info(anim.card).frame());
+                    out[0] = menu_card.edge(frame, start_x + 20, y);
                 },
-                5, 6 => out[0] = art_menu_card.back_half(start_x + 11, y),
-                else => out[0] = art_menu_card.back_thumb(start_x + 11, y + 15),
+                5, 6 => out[0] = menu_card.back_half(start_x + 11, y),
+                else => out[0] = menu_card.back_thumb(start_x + 11, y + 15),
             }
             return 1;
         },
         .slide => {
-            const slid = anim.t - UiCardsMenu.lift_ticks - UiCardsMenu.turn_ticks;
-            const share = @as(f32, @floatFromInt(slid)) / UiCardsMenu.slide_ticks;
-            const ease = engine_ease.smoothstep(share);
+            const slid = anim.t - CardsMenu.lift_ticks - CardsMenu.turn_ticks;
+            const share = @as(f32, @floatFromInt(slid)) / CardsMenu.slide_ticks;
+            const eased = ease.smoothstep(share);
             const from_x = start_x + 11;
             const from_y = start_y - 2 - lift_px + 15;
-            const x = from_x + (slot[0] + 1 - from_x) * ease;
-            const y = from_y + (slot[1] + 1 - from_y) * ease - arc_px * @sin(std.math.pi * share);
-            out[0] = art_menu_card.back_thumb(@round(x), @round(y));
+            const x = from_x + (slot[0] + 1 - from_x) * eased;
+            const y = from_y + (slot[1] + 1 - from_y) * eased - arc_px * @sin(std.math.pi * share);
+            out[0] = menu_card.back_thumb(@round(x), @round(y));
             return 1;
         },
         .snap => return 0,
         .pull, .beat => {
-            const ticks: f32 = @floatFromInt(@min(anim.t + 1, UiCardsMenu.pull_ticks));
-            const share = ticks / UiCardsMenu.pull_ticks;
-            const pulled = pull_px * engine_ease.smoothstep(share);
-            out[0] = art_menu_card.thumb(code, slot[0] + 1, slot[1] + 1 - pulled);
+            const ticks: f32 = @floatFromInt(@min(anim.t + 1, CardsMenu.pull_ticks));
+            const share = ticks / CardsMenu.pull_ticks;
+            const pulled = pull_px * ease.smoothstep(share);
+            out[0] = menu_card.thumb(code, slot[0] + 1, slot[1] + 1 - pulled);
             return 1;
         },
         .fly => {
-            const tick = anim.t - UiCardsMenu.pull_ticks - UiCardsMenu.beat_ticks;
-            const share = @as(f32, @floatFromInt(tick + 1)) / UiCardsMenu.fly_ticks;
-            const ease = engine_ease.smoothstep(share);
+            const tick = anim.t - CardsMenu.pull_ticks - CardsMenu.beat_ticks;
+            const share = @as(f32, @floatFromInt(tick + 1)) / CardsMenu.fly_ticks;
+            const eased = ease.smoothstep(share);
             const from_y = slot[1] + 1 - pull_px;
-            const x = slot[0] + 1 + (start_x + 11 - slot[0] - 1) * ease;
-            const flown_y = from_y + (start_y - 2 + 15 - from_y) * ease;
+            const x = slot[0] + 1 + (start_x + 11 - slot[0] - 1) * eased;
+            const flown_y = from_y + (start_y - 2 + 15 - from_y) * eased;
             const y = flown_y - arc_px * @sin(std.math.pi * share);
-            out[0] = art_menu_card.thumb(code, @round(x), @round(y));
+            out[0] = menu_card.thumb(code, @round(x), @round(y));
             return 1;
         },
         .flip => {
             const tick =
-                anim.t - UiCardsMenu.pull_ticks - UiCardsMenu.beat_ticks - UiCardsMenu.fly_ticks;
-            const frame = @backingInt(card.info(anim.card).frame());
+                anim.t - CardsMenu.pull_ticks - CardsMenu.beat_ticks - CardsMenu.fly_ticks;
+            const frame = @backingInt(game_card.info(anim.card).frame());
             out[0] = if (tick == 0)
-                art_menu_card.edge(frame, start_x + 20, start_y - 2)
+                menu_card.edge(frame, start_x + 20, start_y - 2)
             else
-                art_menu_card.half(code, start_x + 11, start_y - 2);
+                menu_card.half(code, start_x + 11, start_y - 2);
             return 1;
         },
     }
 }
 
-fn cursor(out: []engine_shader_layout.Sprite, menu: *const UiCardsMenu, at: [2]f32) usize {
+fn cursor(out: []layout.Sprite, menu: *const CardsMenu, at: [2]f32) usize {
     const breathe: f32 = @floatFromInt(menu.ticks / 20 % 2);
     if (menu.picking != null) {
         const spot = slot_pos(at, menu.slot);
@@ -334,19 +334,19 @@ fn cursor(out: []engine_shader_layout.Sprite, menu: *const UiCardsMenu, at: [2]f
             out,
             spot[0],
             spot[1],
-            art_menu_card_row.slot_w,
-            art_menu_card_row.slot_h,
+            card_row.slot_w,
+            card_row.slot_h,
             breathe,
         );
     }
-    const nth = menu.pocket % UiCardsMenu.per_page;
+    const nth = menu.pocket % CardsMenu.per_page;
     const spot = pocket_pos(at, nth);
     return corners(
         out,
         spot[0],
         spot[1],
-        art_menu_card_row.pocket_w,
-        art_menu_card_row.pocket_h,
+        card_row.pocket_w,
+        card_row.pocket_h,
         breathe,
     );
 }
@@ -356,13 +356,13 @@ comptime {
     @setEvalBranchQuota(10_000_000);
     for (ui_text.languages) |lang| {
         const binder = lang.binder;
-        const worn = std.fmt.comptimePrint(binder.worn, .{ CardBinder.slots, CardBinder.slots });
+        const worn = std.fmt.comptimePrint(binder.worn, .{ Binder.slots, Binder.slots });
         for ([_][]const u8{ binder.not_here, binder.gold_taken, binder.pick_slot, worn }) |line| {
             if (ui_text.layout.line_px(line) > band_px) @compileError("band line too wide: " ++
                 line);
         }
         const kinds = card_text.kind_lines_of(lang);
-        for (std.enums.values(card.Id)) |id| {
+        for (std.enums.values(game_card.Id)) |id| {
             const kind = kinds.get(id);
             if (ui_text.layout.line_px(kind) > card_text.about_space.w) {
                 @compileError("kind line too wide: " ++ kind);
@@ -375,45 +375,45 @@ comptime {
     }
 }
 
-const narrowest = [2]f32{ engine_draw.base_view[0], 180 };
+const narrowest = [2]f32{ draw.base_view[0], 180 };
 
 test "the folio fits the narrowest view and the pockets sit inside it" {
     const t = std.testing;
     const at = origin(narrowest);
     try t.expect(at[0] >= 0 and at[1] >= 0);
-    for (0..UiCardsMenu.per_page) |nth| {
+    for (0..CardsMenu.per_page) |nth| {
         const spot = pocket_pos(at, nth);
-        try t.expect(spot[0] + art_menu_card_row.pocket_w <= at[0] + art_menu_card_row.folio_w);
-        try t.expect(spot[1] + art_menu_card_row.pocket_h <= at[1] + art_menu_card_row.folio_h);
+        try t.expect(spot[0] + card_row.pocket_w <= at[0] + card_row.folio_w);
+        try t.expect(spot[1] + card_row.pocket_h <= at[1] + card_row.folio_h);
     }
-    for (0..CardBinder.slots) |slot| {
+    for (0..Binder.slots) |slot| {
         const spot = slot_pos(at, slot);
-        try t.expect(spot[0] + art_menu_card_row.slot_w <= at[0] + 116);
+        try t.expect(spot[0] + card_row.slot_w <= at[0] + 116);
     }
 }
 
 test "the binder draws every state inside the narrowest view" {
     const t = std.testing;
     var game = Game.init();
-    game.cards.owned = CardBinder.full();
+    game.cards.owned = Binder.full();
     game.windows.top = .cards;
-    var buf: [1024]engine_shader_layout.Sprite = undefined;
-    for (0..card.count) |i| {
+    var buf: [1024]layout.Sprite = undefined;
+    for (0..game_card.count) |i| {
         game.windows.cards.pocket = @intCast(i);
-        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
+        const n = sprites(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10 and n < 700);
         for (buf[0..n]) |sprite| {
             try t.expect(sprite.x < narrowest[0] + 8 and sprite.y < narrowest[1] + 8);
         }
     }
-    for (0..UiCardsMenu.anim_ticks) |tick| {
+    for (0..CardsMenu.anim_ticks) |tick| {
         game.windows.cards.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick) };
-        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
+        const n = sprites(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10);
     }
-    for (0..UiCardsMenu.off_ticks) |tick| {
+    for (0..CardsMenu.off_ticks) |tick| {
         game.windows.cards.anim = .{ .card = .haki, .slot = 1, .t = @intCast(tick), .way = .off };
-        const n = draw(&buf, &game.windows.cards, &game.cards, narrowest);
+        const n = sprites(&buf, &game.windows.cards, &game.cards, narrowest);
         try t.expect(n > 10);
         for (buf[0..n]) |sprite| {
             try t.expect(sprite.x < narrowest[0] + 8 and sprite.y < narrowest[1] + 8);
@@ -421,11 +421,11 @@ test "the binder draws every state inside the narrowest view" {
     }
 }
 
-fn glyph_bounds(list: []const engine_shader_layout.Sprite) [4]f32 {
+fn glyph_bounds(list: []const layout.Sprite) [4]f32 {
     var all = [4]f32{ 1e9, 1e9, -1e9, -1e9 };
     for (list) |sprite| {
         if (!art_font.is_glyph(sprite.cell)) continue;
-        const bounds = art_base_measure.px_bounds(sprite);
+        const bounds = measure.px_bounds(sprite);
         all = .{
             @min(all[0], bounds[0]),
             @min(all[1], bounds[1]),
@@ -438,8 +438,8 @@ fn glyph_bounds(list: []const engine_shader_layout.Sprite) [4]f32 {
 
 test "card names keep a px to their plate, every card" {
     const t = std.testing;
-    var buf: [64]engine_shader_layout.Sprite = undefined;
-    for (std.enums.values(card.Id)) |id| {
+    var buf: [64]layout.Sprite = undefined;
+    for (std.enums.values(game_card.Id)) |id| {
         const n = card_name(&buf, id, 100, 50);
         const bounds = glyph_bounds(buf[0..n]);
         const plate = card_text.plates.get(id);
@@ -457,11 +457,11 @@ test "card names keep a px to their plate, every card" {
 test "the card words keep a px to the left page, every card" {
     const t = std.testing;
     var game = Game.init();
-    game.cards.owned = CardBinder.full();
-    var buf: [512]engine_shader_layout.Sprite = undefined;
+    game.cards.owned = Binder.full();
+    var buf: [512]layout.Sprite = undefined;
     const box = card_text.about_box;
     var worst: f32 = 1e9;
-    for (std.enums.values(card.Id)) |id| {
+    for (std.enums.values(game_card.Id)) |id| {
         game.windows.cards.pocket = @intCast(@backingInt(id));
         const n = words(&buf, &game.windows.cards, &game.cards, .{ 0, 0 });
         const bounds = glyph_bounds(buf[0..n]);

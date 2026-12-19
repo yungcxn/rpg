@@ -2,14 +2,14 @@
 
 const std = @import("std");
 const Game = @import("../Game.zig");
-const item = @import("../item.zig");
-const card = @import("../card.zig");
-const system_menus = @import("../system/menus.zig");
+const game_item = @import("../item.zig");
+const game_card = @import("../card.zig");
+const menus = @import("../system/menus.zig");
 
 pub const Error = error{ UnknownName, BadCount, BagFull };
 
-pub const item_names = names(item.Id);
-pub const card_names = names(card.Id);
+pub const item_names = names(game_item.Id);
+pub const card_names = names(game_card.Id);
 
 fn names(comptime E: type) []const u8 {
     comptime var out: []const u8 = "";
@@ -29,14 +29,14 @@ pub fn give(game: *Game, list: []const u8) Error!void {
             std.fmt.parseInt(u8, entry[index + 1 ..], 10) catch return error.BadCount
         else
             1;
-        if (std.meta.stringToEnum(item.Id, name)) |id| {
+        if (std.meta.stringToEnum(game_item.Id, name)) |id| {
             if (!game.inventory.add(id, count)) return error.BagFull;
             game.ui.hud.counts.set(id, game.inventory.counts().get(id));
-        } else if (std.meta.stringToEnum(card.Id, name)) |id| {
+        } else if (std.meta.stringToEnum(game_card.Id, name)) |id| {
             game.cards.owned.insert(id);
         } else return error.UnknownName;
     }
-    system_menus.sync_forms(&game.skilltree, &game.inventory.counts());
+    menus.sync_forms(&game.skilltree, &game.inventory.counts());
 }
 
 test "give: items by count, cards owned, rings open their branch; bad names and counts fail" {

@@ -2,22 +2,22 @@
 
 const std = @import("std");
 const cull = @import("engine:cull.zig");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 const Sorted = @This();
-const Keyed = struct { s: shader_layout.Sprite, key: f32 };
+const Keyed = struct { s: layout.Sprite, key: f32 };
 
 // the room is the caller's, sized by the most every drawer adds
 items: []Keyed,
 n: usize = 0,
-ground: []shader_layout.Sprite,
+ground: []layout.Sprite,
 n_ground: usize = 0,
 
 /// room for `most` sorted and `ground_most` ground sprites
 pub fn Buffers(comptime most: usize, comptime ground_most: usize) type {
     return struct {
         items: [most]Keyed = undefined,
-        ground: [ground_most]shader_layout.Sprite = undefined,
+        ground: [ground_most]layout.Sprite = undefined,
 
         pub fn sorted(buffers: *@This()) Sorted {
             return .{ .items = &buffers.items, .ground = &buffers.ground };
@@ -27,18 +27,18 @@ pub fn Buffers(comptime most: usize, comptime ground_most: usize) type {
 
 /// a flat sprite lying on the ground or standing for it: drawn with the flat props, under
 /// every standing sprite, whatever its y
-pub fn add_ground(sorted: *Sorted, sprite: shader_layout.Sprite) void {
-    std.debug.assert(@as(shader_layout.Size, @bitCast(sprite.size)).flat);
+pub fn add_ground(sorted: *Sorted, sprite: layout.Sprite) void {
+    std.debug.assert(@as(layout.Size, @bitCast(sprite.size)).flat);
     if (sorted.n_ground == sorted.ground.len) return;
     sorted.ground[sorted.n_ground] = sprite;
     sorted.n_ground += 1;
 }
 
-pub fn add(sorted: *Sorted, sprite: shader_layout.Sprite) void {
+pub fn add(sorted: *Sorted, sprite: layout.Sprite) void {
     sorted.add_keyed(sprite, cull.bottom(sprite));
 }
 
-pub fn add_keyed(sorted: *Sorted, sprite: shader_layout.Sprite, key: f32) void {
+pub fn add_keyed(sorted: *Sorted, sprite: layout.Sprite, key: f32) void {
     if (sorted.n == sorted.items.len) return;
     sorted.items[sorted.n] = .{ .s = sprite, .key = key };
     sorted.n += 1;

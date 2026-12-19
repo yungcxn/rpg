@@ -1,9 +1,9 @@
 //! a ranged class's aim: the prey ahead it draws its shots onto, a living mob or the dummy
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
-const overworld = @import("../../overworld.zig");
+const Dummy = @import("../../entity/Dummy.zig");
+const game_overworld = @import("../../overworld.zig");
 
 /// the pull and Kittygun's pounce take the training dummy as prey like a mob
 pub const Prey = union(enum) { mob: u8, dummy };
@@ -12,7 +12,7 @@ pub const Prey = union(enum) { mob: u8, dummy };
 pub fn ground(scene: Scene, body: Prey) @Vector(2, i32) {
     return switch (body) {
         .mob => |i| .{ scene.mobs.middle(i)[0], scene.mobs.foot_y(i) },
-        .dummy => EntityDummy.feet(overworld.baked.dummy),
+        .dummy => Dummy.feet(game_overworld.built.dummy),
     };
 }
 
@@ -20,7 +20,7 @@ pub fn ground(scene: Scene, body: Prey) @Vector(2, i32) {
 pub fn middle(scene: Scene, body: Prey) @Vector(2, i32) {
     return switch (body) {
         .mob => |i| scene.mobs.middle(i),
-        .dummy => EntityDummy.hit_point(overworld.baked.dummy),
+        .dummy => Dummy.hit_point(game_overworld.built.dummy),
     };
 }
 
@@ -40,8 +40,8 @@ pub fn nearest_ahead(scene: Scene, least: f32, reach: i32) ?Prey {
         const body: Prey = if (i == scene.mobs.n) .dummy else .{ .mob = @intCast(i) };
         if (!alive(scene, body)) continue;
         const to = ground(scene, body) - scene.player.feet_middle();
-        const away = engine_fixed.len(to);
-        const along: f32 = @floatFromInt(engine_fixed.dot(to, scene.player.dir.way()));
+        const away = fixed.len(to);
+        const along: f32 = @floatFromInt(fixed.dot(to, scene.player.dir.way()));
         if (away > nearest or along <= least * @as(f32, @floatFromInt(away))) continue;
         nearest = away;
         best = body;
@@ -52,9 +52,9 @@ pub fn nearest_ahead(scene: Scene, least: f32, reach: i32) ?Prey {
 /// onto the prey's ground from `from` (the ground under the shot's start), else along the
 /// facing: a way `one` long
 pub fn toward(scene: Scene, body: ?Prey, from: @Vector(2, i32)) @Vector(2, i32) {
-    const facing = engine_fixed.from_px(scene.player.dir.way());
+    const facing = fixed.from_px(scene.player.dir.way());
     const target = body orelse return facing;
-    return engine_fixed.unit(ground(scene, target) - from);
+    return fixed.unit(ground(scene, target) - from);
 }
 
 /// the mob a body is, none for the dummy

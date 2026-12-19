@@ -1,16 +1,16 @@
 //! comptime shapes over chip segments: tremolo, a changed copy, a gain, a rest
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
 /// `base` cut into pieces at `hz`, every other one `depth` quieter; sweeps run on through
 pub fn tremolo(
-    comptime base: synth.Segment,
+    comptime base: audio_synth.Segment,
     comptime hz: f32,
     comptime depth: f32,
-) [pieces_of(base, hz)]synth.Segment {
+) [pieces_of(base, hz)]audio_synth.Segment {
     const count = pieces_of(base, hz);
-    var out: [count]synth.Segment = undefined;
+    var out: [count]audio_synth.Segment = undefined;
     const freq_last = base.freq_end orelse base.freq;
     const duty_last = base.duty_end orelse base.duty;
     for (&out, 0..) |*piece, i| {
@@ -36,12 +36,12 @@ pub fn tremolo(
 /// a chime's decay, not a straight line) from `vol` to `ring_floor` of it, then out; a beat of
 /// `beat_hz` swings every other piece `depth` quieter (0: no beat, `ring_pieces` pieces)
 pub fn ring(
-    comptime base: synth.Segment,
+    comptime base: audio_synth.Segment,
     comptime beat_hz: f32,
     comptime depth: f32,
-) [ring_count(base, beat_hz)]synth.Segment {
+) [ring_count(base, beat_hz)]audio_synth.Segment {
     const count = ring_count(base, beat_hz);
-    var out: [count]synth.Segment = undefined;
+    var out: [count]audio_synth.Segment = undefined;
     const freq_last = base.freq_end orelse base.freq;
     for (&out, 0..) |*piece, i| {
         const start_share = @as(f32, @floatFromInt(i)) / count;
@@ -65,11 +65,11 @@ pub fn ring(
 const ring_floor = 0.04;
 const ring_pieces = 10;
 
-fn ring_count(comptime base: synth.Segment, comptime beat_hz: f32) usize {
+fn ring_count(comptime base: audio_synth.Segment, comptime beat_hz: f32) usize {
     return if (beat_hz > 0) @max(2, pieces_in(base.dur, beat_hz)) else ring_pieces;
 }
 
-pub fn pieces_of(comptime base: synth.Segment, comptime hz: f32) usize {
+pub fn pieces_of(comptime base: audio_synth.Segment, comptime hz: f32) usize {
     return pieces_in(base.dur, hz);
 }
 
@@ -77,13 +77,13 @@ fn pieces_in(comptime dur: f32, comptime hz: f32) usize {
     return @max(1, @as(usize, @intFromFloat(@round(dur * hz * 2))));
 }
 
-pub fn with(comptime base: synth.Segment, comptime changes: anytype) synth.Segment {
+pub fn with(comptime base: audio_synth.Segment, comptime changes: anytype) audio_synth.Segment {
     var out = base;
     for (std.meta.fieldNames(@TypeOf(changes))) |name| @field(out, name) = @field(changes, name);
     return out;
 }
 
-pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]synth.Segment {
+pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]audio_synth.Segment {
     var out = segments;
     for (&out) |*each| {
         each.vol *= gain;
@@ -93,12 +93,12 @@ pub fn at_gain(comptime segments: anytype, comptime gain: f32) [segments.len]syn
 }
 
 /// silence for `dur` seconds
-pub fn rest(comptime dur: f32) synth.Segment {
+pub fn rest(comptime dur: f32) audio_synth.Segment {
     return .{ .wave = .noise, .dur = dur, .freq = 3000, .vol = 0 };
 }
 
 test "tremolo keeps the length and swings the volume" {
-    const base: synth.Segment = .{
+    const base: audio_synth.Segment = .{
         .wave = .pulse,
         .dur = 0.5,
         .freq = 4000,
@@ -114,7 +114,7 @@ test "tremolo keeps the length and swings the volume" {
 }
 
 test "tremolo carries a duty sweep through its pieces, no restart at a seam" {
-    const base: synth.Segment = .{
+    const base: audio_synth.Segment = .{
         .wave = .pulse,
         .dur = 0.5,
         .freq = 100,
@@ -132,7 +132,7 @@ test "tremolo carries a duty sweep through its pieces, no restart at a seam" {
 }
 
 test "ring falls by a constant share a piece, out at its end, its length kept" {
-    const base: synth.Segment = .{ .wave = .triangle, .dur = 0.5, .freq = 880, .vol = 0.2 };
+    const base: audio_synth.Segment = .{ .wave = .triangle, .dur = 0.5, .freq = 880, .vol = 0.2 };
     const pieces = comptime ring(base, 0, 0);
     var dur: f32 = 0;
     for (pieces) |piece| dur += piece.dur;

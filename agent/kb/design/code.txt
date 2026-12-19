@@ -34,25 +34,29 @@ Decided 2026-12-02 to 2026-12-15.
 - parameters: a function takes the state it needs, never a container much wider than it uses;
   a type's own methods take self. Where several kinds share one signature (kind rosters), one
   narrow context holds the union of what they read: the only wider input.
-- imports: every import is named by its path: the stem plus every folder below the folder the
-  importer and the file share, TitleCase joined for a TitleCase file, snake_case otherwise; a
-  module keeps its name, a module root names its own folder's files from inside. No top level
-  alias (const x = y.z), no name for a builtin type (const Vec = @Vector(2, i32), [3]f32, i5:
-  the user 2026-12-19, "aliasing core language features horrible"; style.zig checks; an array
-  sized by named constants keeps its name, as Solid = [w * h]bool: it holds the size), and no
-  pub re-export outside a module root, no method re-export: a
-  function in a split file is a free call on its file. A file of one type function is imported
-  at its use. An import used once may sit inline at its use. Test files are imported only from
-  test blocks; test imports are no dependency.
-- import names, decided 2026-12-19 (the user's Q&A; replaces the path rule above once job
-  import-stem-names is built): the shortest unique tail of the file's path, unique over every
-  git tracked .zig file: the stem alone, else its folder and stem, else one folder more, until
-  no other file shares it (nonunique/unique_folder_nonuniquefolder_nonuniquestem); never longer
-  for where the importer sits. Engine files alike (engine:fixed.zig is fixed, engine:tile/grid
-  .zig is tile_grid beside world/grid.zig). Stems differing only in case count as one name;
-  two such files in one module are illegal (layer.zig refuses). A local, param or decl that
-  clashes with the name is renamed, never the import; a hard clash in the sweep goes to the
-  user. Casing as before (TitleCase joined for a TitleCase file), module names stay.
+- imports: every import is named by its path (import names below); a module keeps its name. No
+  top level alias (const x = y.z), no name for a builtin type (const Vec = @Vector(2, i32),
+  [3]f32, i5: the user 2026-12-19, "aliasing core language features horrible"; style.zig checks;
+  an array sized by named constants keeps its name, as Solid = [w * h]bool: it holds the size),
+  and no pub re-export outside a module root (kept, the user 2026-12-19: zig lets a module reach
+  only files below its root, so sim.zig, art.zig and image.zig hand theirs to test/ and the
+  tools), no method re-export: a function in a split file is a free call on its file. A file of
+  one type function is imported at its use. An import used once may sit inline at its use. Test
+  files are imported only from test blocks; test imports are no dependency.
+- import names (the user's Q&A 2026-12-19, layer.zig checks, layer --fix renames): the shortest
+  unique tail of the file's path, unique over every git tracked .zig file: the stem alone, else
+  its folder and stem, else one folder more, until no other file shares it
+  (nonunique/unique_folder_nonuniquefolder_nonuniquestem); never longer for where the importer
+  sits. Engine files alike (engine:fixed.zig is fixed, engine:tile/grid.zig is tile_grid beside
+  world/grid.zig). Case counts: Player.zig is Player beside art/player.zig and view/player.zig
+  (art_player, view_player); stems differing only in case are illegal in one folder (the user:
+  "the upper case is unique, so it does not need its folders"). A module root's pub import drops
+  a leading folder naming the module (art.blade, sim.item, not art.art_blade). A roster member
+  (an import a nested container holds) is named for its tag. A local, param, field or decl that
+  clashes with the name is renamed, never the import, a top level decl or field too with all its
+  callers (the user 2026-12-19, option 2 over the import taking a folder more: Scene.weather,
+  the forms' kit, the views' draw); x.X is stutter (kit.Kit: "illegal"). Casing:
+  TitleCase joined for a TitleCase file (MobRoll), snake_case otherwise.
 - pub only what another file names (2026-12-15, the advanced refactor: 237 pubs dropped, 10 dead
   decls cut); a decl reflection walks from another file (declarations, @hasDecl by name) stays
   pub; dead.zig checks by name, its allow list keeps spares; a walked art decl it cut (wolf

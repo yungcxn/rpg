@@ -1,11 +1,11 @@
 //! a curved run (the collie's drive): it sets off toward the player's way out and turns back
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Mobs = @import("../Mobs.zig");
 
 /// the turn by `angle` radians: its cos and sin times `one` (engine/fixed.zig rotate)
 pub fn turn(angle: f32) @Vector(2, i32) {
     const way = @Vector(2, f32){ @cos(angle), @sin(angle) };
-    return @intFromFloat(@round(way * @as(@Vector(2, f32), @splat(engine_fixed.one))));
+    return @intFromFloat(@round(way * @as(@Vector(2, f32), @splat(fixed.one))));
 }
 
 pub fn side(aim: @Vector(2, i32), drift: @Vector(2, i32), i: usize) i32 {
@@ -25,10 +25,10 @@ pub fn start(mobs: *Mobs, i: usize, curve: f32, active: u16) void {
     const step_by = per_tick(curve, active);
     mobs.bend[i] = turn(-turn_side * step_by);
     const out = turn(turn_side * (curve + step_by / 2));
-    mobs.aim[i] = engine_fixed.unit(engine_fixed.rotate(mobs.aim[i], out));
+    mobs.aim[i] = fixed.unit(fixed.rotate(mobs.aim[i], out));
 }
 
 pub fn step(mobs: *Mobs, i: usize) void {
-    mobs.aim[i] = engine_fixed.unit(engine_fixed.rotate(mobs.aim[i], mobs.bend[i]));
+    mobs.aim[i] = fixed.unit(fixed.rotate(mobs.aim[i], mobs.bend[i]));
     mobs.face[i] = mobs.aim[i];
 }

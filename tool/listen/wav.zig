@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
-pub const frame_bytes = EngineAudioMixer.channels * 2;
+pub const frame_bytes = Mixer.channels * 2;
 pub const header_bytes = @sizeOf(Header);
 
 const Header = extern struct {
@@ -14,9 +14,9 @@ const Header = extern struct {
     wave_fmt: [8]u8 = "WAVEfmt ".*,
     fmt_size: u32 = 16,
     format: u16 = 1,
-    num_channels: u16 = EngineAudioMixer.channels,
-    sample_rate: u32 = engine_audio_synth.rate,
-    byte_rate: u32 = engine_audio_synth.rate * frame_bytes,
+    num_channels: u16 = Mixer.channels,
+    sample_rate: u32 = audio_synth.rate,
+    byte_rate: u32 = audio_synth.rate * frame_bytes,
     block_align: u16 = frame_bytes,
     bits_per_sample: u16 = 16,
     data: [4]u8 = "data".*,
@@ -51,7 +51,7 @@ pub fn header(data_size: usize) [header_bytes]u8 {
 
 test "the wav header: 44 bytes, s16 stereo at the game's rate, its sizes" {
     const t = std.testing;
-    const rate = engine_audio_synth.rate;
+    const rate = audio_synth.rate;
     const h = header(4 * rate);
     try t.expectEqual(44, h.len);
     try t.expectEqualStrings("RIFF", h[0..4]);

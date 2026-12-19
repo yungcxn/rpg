@@ -1,9 +1,9 @@
 //! Kittygun, the cat that shoots: bursts, full auto, the shotgun blast, the recoil hop, the pounce
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const recipe = @import("recipe");
 const combat = @import("../combat.zig");
-const Sounds = @import("../Sounds.zig");
-const FxSpray = @import("../../fx/Spray.zig");
+const FightSounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 // kb/design/weapons.txt Kittygun; the rounds and the pounce: system/weapon/Kittygun.zig
 
@@ -23,7 +23,7 @@ pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
 // the rounds' reports and strikes are their own (entity/Shots.zig); `hit` is the pounce's rake
-pub const sounds: Sounds = .{ .swing = .kitty_raise, .hit = .kitty_rake };
+pub const sounds: FightSounds = .{ .swing = .kitty_raise, .hit = .kitty_rake };
 
 /// the cat's voice at each level (the black tom, the ginger, the snow kitten): the spit under a
 /// blast, the growl of the charge, the pounce's yowl, the chirp home in the arms, the idle purr
@@ -57,7 +57,7 @@ pub const calls = [3]Calls{
         .purr = .kitty_purr_3,
     },
 };
-pub const hit_sprays = FxSpray.none;
+pub const hit_sprays = Spray.none;
 
 fn burst(windup: u16, rounds: u8, more_rounds: u8, recover: u16) combat.Spec {
     const active = rounds * combat.round_ticks;
@@ -128,7 +128,7 @@ pub const moves = .{
         .stamina = round_stamina,
         .chain_from = combat.round_ticks + 3,
         .cancel_from = combat.round_ticks + 3,
-        .niche = .{ .rounds = 1, .walk = engine_fixed.sub(0.5), .held = .flurry },
+        .niche = .{ .rounds = 1, .walk = fixed.sub(0.5), .held = .flurry },
     },
     .heavy = blk: {
         var out = blast(10, 18);
@@ -137,7 +137,7 @@ pub const moves = .{
     },
     .heavy2 = blk: {
         var out = blast(8, 18);
-        out.niche.back_hop = engine_fixed.sub(16);
+        out.niche.back_hop = fixed.sub(16);
         break :blk out;
     },
     // the release: the cat leaps out of the arms; `damage` and `poise` are each rake's

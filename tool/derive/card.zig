@@ -5,7 +5,7 @@ const std = @import("std");
 const menu_atlas = @import("menu_atlas");
 const png = @import("png");
 const card_card = @import("card/card.zig");
-const card_folio = @import("card/folio.zig");
+const folio = @import("card/folio.zig");
 const art = @import("art");
 const image = @import("image");
 const card = @import("card");
@@ -33,7 +33,7 @@ pub fn draw(arena: std.mem.Allocator, drawn: png.Rgba) !png.Rgba {
     @memcpy(px[0..drawn.px.len], drawn.px);
     const atlas: Atlas = .{ .img = .{ .w = menu_atlas.w, .h = total_h, .px = px } };
 
-    atlas.set(try card_folio.draw(arena), card_row.folio);
+    atlas.set(try folio.draw(arena), card_row.folio);
     const back = try card_card.back(arena);
     for (std.enums.values(card.Id), 0..) |id, i| {
         const kind = card.info(id).frame();

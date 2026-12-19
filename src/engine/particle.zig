@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const Rng = @import("engine:Rng.zig");
-const shader_wind = @import("engine:shader/wind.zig");
+const wind = @import("engine:shader/wind.zig");
 
 // fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
 // (u16 holds a 2048 x 2048 px map), speeds in 1/256 px a tick (i16, up to 128 px)
@@ -48,11 +48,11 @@ const rand_salt = 0x2545;
 
 // the wind the grass and crowns sway in (`shader_wind.blow`) at a world spot, px a tick (+ right)
 pub fn wind_speed_at(tick: u32, at: [2]f32, strength: f32) f32 {
-    return shader_wind.blow(tick, at[0], at[1], strength) * wind_px;
+    return wind.blow(tick, at[0], at[1], strength) * wind_px;
 }
 
 /// wind_speed_at for many spots of one tick (`memo` holds the tick)
-pub fn wind_speed_in(memo: *shader_wind.Memo, at: [2]f32, strength: f32) f32 {
+pub fn wind_speed_in(memo: *wind.Memo, at: [2]f32, strength: f32) f32 {
     return memo.blow(at[0], at[1], strength) * wind_px;
 }
 

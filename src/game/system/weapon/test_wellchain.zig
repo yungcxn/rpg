@@ -3,15 +3,15 @@
 const Game = @import("../../Game.zig");
 const Player = @import("../../Player.zig");
 const Wellchain = @import("Wellchain.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const entity_object = @import("../../entity/object.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -33,22 +33,22 @@ fn run(game: *Game, ticks: usize) void {
 
 test "wellchain: the cast reels a small mob in to the feet, staggered" {
     var game = wellchain_game(.grazer, 44);
-    const before = engine_fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
+    const before = fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
     hold_heavy(&game);
     var reeled = false;
     for (0..60) |_| {
         game.step(.empty);
         if (game.player.move == .reel) reeled = true;
     }
-    const after = engine_fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
+    const after = fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
     try t.expect(reeled);
     try t.expect(after < before - 16);
 }
 
 test "wellchain: the cast draws the player to a big mob, which stays put" {
     var game = wellchain_game(.banger, 44);
-    const home = engine_fixed.to_float(game.mobs.middle(0));
-    const from = engine_fixed.to_float(game.player.feet_middle())[0];
+    const home = fixed.to_float(game.mobs.middle(0));
+    const from = fixed.to_float(game.player.feet_middle())[0];
     hold_heavy(&game);
     var leapt = false;
     for (0..60) |_| {
@@ -56,8 +56,8 @@ test "wellchain: the cast draws the player to a big mob, which stays put" {
         if (game.player.move == .leap) leapt = true;
     }
     try t.expect(leapt);
-    try t.expect(engine_fixed.to_float(game.player.feet_middle())[0] > from + 16);
-    try t.expectApproxEqAbs(home[1], engine_fixed.to_float(game.mobs.middle(0))[1], 4);
+    try t.expect(fixed.to_float(game.player.feet_middle())[0] > from + 16);
+    try t.expectApproxEqAbs(home[1], fixed.to_float(game.mobs.middle(0))[1], 4);
 }
 
 test "wellchain: a cast that meets nothing takes no hold" {
@@ -83,7 +83,7 @@ test "wellchain: lights in a row quicken, a pause drops the momentum" {
         momentum.* = game.player.niche.momentum;
     }
     try t.expectEqualSlices(u2, &.{ 1, 2, 3 }, &steps);
-    const plain = fight_class.spec(.wellchain, game.player.move);
+    const plain = class.spec(.wellchain, game.player.move);
     try t.expect(game.player.spec().windup < plain.windup);
     run(&game, 90);
     game.step(test_util.press(.attack));
@@ -96,18 +96,18 @@ test "wellchain: the whirl hits all around the feet, behind too" {
     game.player.dir = .right;
     game.player.move = .whirl;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_class.spec(.wellchain, .whirl).windup;
+    game.player.mode_ticks = class.spec(.wellchain, .whirl).windup;
     const box = game.player.sword_box().?;
-    try t.expect(engine_fixed.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(fixed.overlaps(box, game.mobs.body_of(0)));
 }
 
 test "wellchain: the slam lands far ahead, not at the feet" {
     var game = wellchain_game(.grazer, 14);
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_class.spec(.wellchain, .charged).windup;
+    game.player.mode_ticks = class.spec(.wellchain, .charged).windup;
     const box = game.player.sword_box().?;
-    try t.expect(!engine_fixed.overlaps(box, game.mobs.body_of(0)));
+    try t.expect(!fixed.overlaps(box, game.mobs.body_of(0)));
     try t.expect(box[0] > game.player.feet()[0] + 20);
 }
 
@@ -116,8 +116,8 @@ test "wellchain: the slam's dust wave rings the claw's bite, not the blow's midd
     game.parts.n = 0;
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_class.spec(.wellchain, .charged).windup;
-    const middle = engine_fixed.to_float(engine_fixed.middle(game.player.sword_box().?));
+    game.player.mode_ticks = class.spec(.wellchain, .charged).windup;
+    const middle = fixed.to_float(fixed.middle(game.player.sword_box().?));
     game.runs.wellchain.step(test_util.context(&game), game.player.sword_box());
     var sum = @Vector(2, f32){ 0, 0 };
     var motes: f32 = 0;
@@ -140,10 +140,10 @@ fn below(game: *Game, kind: entity_object.Object, tiles: i32) [2]i32 {
     game.mobs.n = 0;
     game.player.weapon = .wellchain;
     const i = test_util.first_object(kind);
-    const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_px(.{
+    const spot = game_overworld.built.obj_pos[i];
+    game.player.place(fixed.from_px(.{
         spot[0],
-        spot[1] + engine_shader_layout.tile_px * (1 + tiles) - Player.box_y,
+        spot[1] + layout.tile_px * (1 + tiles) - Player.box_y,
     }));
     game.player.dir = .up;
     return spot;
@@ -162,16 +162,16 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
     }
     try t.expect(flew);
     try t.expect(broke);
-    try t.expect(!game.solid[overworld.tile_index(spot)]);
+    try t.expect(!game.solid[game_overworld.tile_index(spot)]);
 }
 
 test "wellchain: a hooked rock draws the player to it" {
     var game = Game.init_plain();
     _ = below(&game, .rock, 2);
-    const from = engine_fixed.to_float(game.player.feet_middle())[1];
+    const from = fixed.to_float(game.player.feet_middle())[1];
     hold_heavy(&game);
     run(&game, 60);
-    try t.expect(engine_fixed.to_float(game.player.feet_middle())[1] < from - 16);
+    try t.expect(fixed.to_float(game.player.feet_middle())[1] < from - 16);
 }
 
 test "wellchain: light held after the third whirls on, the stick walks it, stamina ends it" {
@@ -188,9 +188,9 @@ test "wellchain: light held after the third whirls on, the stick walks it, stami
     }
     var walk = test_util.press(.attack);
     walk.insert(.right);
-    const from = engine_fixed.to_float(game.player.feet_middle())[0];
+    const from = fixed.to_float(game.player.feet_middle())[0];
     for (0..30) |_| game.step(walk);
-    const feet_x = engine_fixed.float_of(game.player.feet_middle()[0]);
+    const feet_x = fixed.float_of(game.player.feet_middle()[0]);
     try t.expect(game.player.move == .whirl and feet_x > from + 8);
     for (0..600) |_| game.step(walk);
     try t.expect(game.player.mode != .attack or game.player.move != .whirl);
@@ -203,7 +203,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
         game.runs.wellchain.head(&game.player, &game.mobs, &game.skilltree, &game.carry),
     );
     hold_heavy(&game);
-    var last: f32 = engine_fixed.to_float(game.player.feet_middle())[0];
+    var last: f32 = fixed.to_float(game.player.feet_middle())[0];
     var flew = false;
     while (game.player.move == .heavy) {
         const chain = &game.runs.wellchain;
@@ -217,7 +217,7 @@ test "wellchain: the hook the game holds flies out along the line, then rides th
     }
     try t.expect(flew and game.player.move == .reel);
     try t.expectApproxEqAbs(
-        engine_fixed.to_float(game.mobs.middle(0))[0],
+        fixed.to_float(game.mobs.middle(0))[0],
         game.runs.wellchain.head(&game.player, &game.mobs, &game.skilltree, &game.carry).?[0],
         0.01,
     );
@@ -246,7 +246,7 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
     try t.expect(hooked and reeled);
     game.player.move = .charged;
     game.player.mode = .attack;
-    game.player.mode_ticks = fight_class.spec(.wellchain, .charged).windup;
+    game.player.mode_ticks = class.spec(.wellchain, .charged).windup;
     game.blade_was_out = false;
     game.runs.wellchain.step(test_util.context(&game), game.player.sword_box());
     try t.expect(game.sounds.contains(.wellchain_slam_land));
@@ -254,12 +254,12 @@ test "wellchain: its own sounds: the lash and its clank, the hook taking hold, t
 
 test "wellchain: a catch knocked blind stays blind on the reel, a standing one staggers" {
     var game = wellchain_game(.grazer, 44);
-    const feet = engine_fixed.to_float(game.player.feet_middle());
-    const to = engine_fixed.from_floats(feet);
-    game.mobs.reel(0, to, engine_fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
+    const feet = fixed.to_float(game.player.feet_middle());
+    const to = fixed.from_floats(feet);
+    game.mobs.reel(0, to, fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
     try t.expectEqual(entity_mob.State.stagger, game.mobs.state[0]);
     game.mobs.state[0] = .blind;
-    game.mobs.reel(0, to, engine_fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
+    game.mobs.reel(0, to, fixed.sub(2), Wellchain.reeled_stagger, &game.solid);
     try t.expectEqual(entity_mob.State.blind, game.mobs.state[0]);
 }
 
@@ -267,10 +267,10 @@ test "wellchain: a catch knocked blind stays blind on the reel, a standing one s
 fn reel_then_round(game: *Game) !void {
     hold_heavy(game);
     for (0..60) |_| if (game.player.move != .reel) game.step(.empty);
-    try t.expectEqual(fight_combat.Move.reel, game.player.move);
+    try t.expectEqual(combat.Move.reel, game.player.move);
     game.step(test_util.press(.heavy));
     for (0..30) |_| if (game.player.move != .heavy2) game.step(.empty);
-    try t.expectEqual(fight_combat.Move.heavy2, game.player.move);
+    try t.expectEqual(combat.Move.heavy2, game.player.move);
 }
 
 fn second_mob_above(game: *Game) void {
@@ -280,9 +280,9 @@ fn second_mob_above(game: *Game) void {
     mobs.state[1] = .recover;
     mobs.timer[1] = 60_000;
     mobs.hp[1] = 2000;
-    const feet = engine_fixed.to_float(game.player.feet_middle());
-    const middle = engine_fixed.to_float(mobs.middle(1));
-    mobs.pos[1] += engine_fixed.from_floats(.{
+    const feet = fixed.to_float(game.player.feet_middle());
+    const middle = fixed.to_float(mobs.middle(1));
+    mobs.pos[1] += fixed.from_floats(.{
         feet[0] - middle[0],
         feet[1] - Wellchain.swing_px - middle[1],
     });
@@ -296,24 +296,24 @@ test "wrecking ball: the round swings the reeled catch into a mob, then flings i
     second_mob_above(&game);
     var clashed = false;
     var angles: u32 = 0;
-    var last = engine_fixed.to_float(game.mobs.middle(0));
-    const round = fight_class.spec(.wellchain, .heavy2);
+    var last = fixed.to_float(game.mobs.middle(0));
+    const round = class.spec(.wellchain, .heavy2);
     var released: ?f32 = null;
     for (0..60) |_| {
         if (game.player.move != .heavy2 or game.player.mode != .attack) break;
         if (game.player.mode_ticks == round.windup + round.active) {
-            released = engine_fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
+            released = fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
         }
         game.step(.empty);
         clashed = clashed or game.sounds.contains(.mob_clash);
-        const now = engine_fixed.to_float(game.mobs.middle(0));
+        const now = fixed.to_float(game.mobs.middle(0));
         if (@abs(now[0] - last[0]) + @abs(now[1] - last[1]) > 4) angles += 1;
         last = now;
     }
     try t.expect(clashed and game.runs.wellchain.struck.isSet(1));
     try t.expect(angles >= 4);
     run(&game, 20);
-    const gap = engine_fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
+    const gap = fixed.float_of(game.mobs.middle(0)[0] - game.player.feet_middle()[0]);
     try t.expect(gap > released.? + 8);
 }
 
@@ -321,9 +321,9 @@ test "wrecking ball: without the perk the round leaves the catch where the reel 
     var game = wellchain_game(.grazer, 44);
     game.mobs.hp[0] = 2000;
     try reel_then_round(&game);
-    const at = engine_fixed.to_float(game.mobs.middle(0));
+    const at = fixed.to_float(game.mobs.middle(0));
     run(&game, 20);
-    const now = engine_fixed.to_float(game.mobs.middle(0));
+    const now = fixed.to_float(game.mobs.middle(0));
     try t.expect(@abs(now[1] - at[1]) < 6);
 }
 

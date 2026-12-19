@@ -1,13 +1,13 @@
 //! the cyborg in the game: its arms' tree levels, the hold's and releases' sounds, the dash ring
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
-const fight_combat = @import("../../fight/combat.zig");
+const combat = @import("../../fight/combat.zig");
 const Scene = @import("../Scene.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const recipe = @import("recipe");
 const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 
 // the arms whose moves are drawn (own body, effect and sound as accepted); the rest stay out
 // of the hand until their art lands, never fighting with a borrowed body
@@ -34,7 +34,7 @@ const punch_sounds = [fight_form_cyborg.charge_levels]recipe.Id{
 };
 
 // a release's own sound by its level (the user 2026-12-07: each punch level its own event)
-pub fn release_sound(weapon: fight_combat.Weapon, move: fight_combat.Move) ?recipe.Id {
+pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipe.Id {
     const level = fight_form_cyborg.level_of_move(move) orelse return null;
     return switch (weapon) {
         .cannon => cannon_sounds[level - 1],
@@ -53,14 +53,14 @@ pub fn hold(scene: Scene) void {
     const level = player.charge_level();
     if (level < 2 or player.arms.charge != fight_form_cyborg.charge_at[level - 1]) return;
     const pitch: i8 = @intCast(@as(i16, level - 2) * level_step);
-    scene.put(.cyborg_charge, EngineAudioMixer.full, 0, pitch);
+    scene.put(.cyborg_charge, Mixer.full, 0, pitch);
 }
 
 test "every release has its level's own sound, cannon and punch apart" {
     var seen: std.EnumSet(recipe.Id) = .empty;
     for (1..fight_form_cyborg.charge_levels + 1) |k| {
         const move = fight_form_cyborg.release(@intCast(k));
-        for ([_]fight_combat.Weapon{ .cannon, .punch }) |weapon| {
+        for ([_]combat.Weapon{ .cannon, .punch }) |weapon| {
             const sound = release_sound(weapon, move).?;
             try std.testing.expect(!seen.contains(sound));
             seen.insert(sound);
@@ -80,7 +80,7 @@ pub fn step(scene: Scene, was_rolling: bool) void {
     const player = scene.player;
     const landed = was_rolling and (player.mode != .roll or player.events.rolled);
     if (player.form != .cyborg or !landed) return;
-    const at = engine_fixed.to_float(player.feet_middle());
+    const at = fixed.to_float(player.feet_middle());
     for (0..ring_count) |i| {
         const turn = std.math.tau * @as(f32, @floatFromInt(i)) / ring_count;
         const vel = [3]f32{

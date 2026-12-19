@@ -1,10 +1,10 @@
 //! chip recipes of Fallow, the scythe of a field left to rest: dry stalks, old iron, poison
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_audio_segment = @import("engine:audio/segment.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const segment = @import("engine:audio/segment.zig");
 
 // the low wide reap: a long dry hiss through stalks, low and grassy, the iron ticks at its end
-pub const fallow_reap: []const engine_audio_synth.Segment = &.{
+pub const fallow_reap: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.09,
@@ -19,7 +19,7 @@ pub const fallow_reap: []const engine_audio_synth.Segment = &.{
 };
 
 // the backhand reap: the same stalks the other way, shorter and higher
-pub const fallow_back: []const engine_audio_synth.Segment = &.{
+pub const fallow_back: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -34,7 +34,7 @@ pub const fallow_back: []const engine_audio_synth.Segment = &.{
 };
 
 // the hook: a whip of the tip, then it catches and pulls (a dropping tug)
-pub const fallow_hook: []const engine_audio_synth.Segment = &.{
+pub const fallow_hook: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -49,7 +49,7 @@ pub const fallow_hook: []const engine_audio_synth.Segment = &.{
 };
 
 // the reaping dash: the body rushes, the blade trails low and scrapes the ground
-pub const fallow_dash: []const engine_audio_synth.Segment = &.{
+pub const fallow_dash: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.04, .freq = 150, .freq_end = 90, .vol = 0.2, .detune = 20 },
     .{
         .wave = .noise,
@@ -73,7 +73,7 @@ pub const fallow_dash: []const engine_audio_synth.Segment = &.{
 };
 
 // old iron biting a mob: a dull crack, a wet give, the poison in the cut
-pub const fallow_hit: []const engine_audio_synth.Segment = &.{
+pub const fallow_hit: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.02,
@@ -96,7 +96,7 @@ pub const fallow_hit: []const engine_audio_synth.Segment = &.{
 };
 
 // a blow a guard turns: dull pitted iron, lower and shorter than steel's clink
-pub const fallow_clink: []const engine_audio_synth.Segment = &.{
+pub const fallow_clink: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 7000, .vol = 0.14, .soft = 0.55 },
     .{
         .wave = .pulse,
@@ -110,7 +110,7 @@ pub const fallow_clink: []const engine_audio_synth.Segment = &.{
 };
 
 // the poison takes: a short hush, then a wet bubbling sinking low (plays under the hit)
-pub const poison_hiss: []const engine_audio_synth.Segment = &.{
+pub const poison_hiss: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.06, .freq = 2000, .vol = 0, .soft = 0.3 },
     .{
         .wave = .pulse,
@@ -128,13 +128,13 @@ pub const poison_hiss: []const engine_audio_synth.Segment = &.{
 };
 
 // the poison drains a hp: one thick drop falling
-pub const sap_drip: []const engine_audio_synth.Segment = &.{
+pub const sap_drip: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.07, .freq = 900, .freq_end = 420, .vol = 0.12 },
     .{ .wave = .noise, .dur = 0.04, .freq = 1500, .freq_end = 600, .vol = 0.03, .soft = 0.25 },
 };
 
 // the iron at a reap's end: a thin dry tick, quieter than steel's ring
-fn iron_tick(comptime vol: f32) engine_audio_synth.Segment {
+fn iron_tick(comptime vol: f32) audio_synth.Segment {
     return .{
         .wave = .pulse,
         .duty = 0.125,
@@ -148,17 +148,17 @@ fn iron_tick(comptime vol: f32) engine_audio_synth.Segment {
 
 // the blade levels' layers (fight/weapon/fallow.zig sounds.levels)
 // 2 sap in a vein: drops flung off the blade at the swing's end, each rising as it bursts
-pub const fallow_sap_fling: []const engine_audio_synth.Segment = &.{
-    engine_audio_segment.rest(0.05),
+pub const fallow_sap_fling: []const audio_synth.Segment = &.{
+    segment.rest(0.05),
     drop(0.4),
-    engine_audio_segment.rest(0.025),
+    segment.rest(0.025),
     drop(0.32),
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     drop(0.24),
 };
 // the cut squirts: sap spurting out of the plate in pulses
-pub const fallow_squirt: []const engine_audio_synth.Segment =
-    &engine_audio_segment.tremolo(.{
+pub const fallow_squirt: []const audio_synth.Segment =
+    &segment.tremolo(.{
         .wave = .noise,
         .dur = 0.12,
         .freq = 7000,
@@ -168,7 +168,7 @@ pub const fallow_squirt: []const engine_audio_synth.Segment =
         .soft = 0.45,
     }, 30, 0.7);
 // 3 green glass: the glass blade sings, its sap flung after
-pub const fallow_glass_sing: []const engine_audio_synth.Segment = &.{
+pub const fallow_glass_sing: []const audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.06,
@@ -187,11 +187,11 @@ pub const fallow_glass_sing: []const engine_audio_synth.Segment = &.{
         .detune = 1758,
     },
     drop(0.322),
-    engine_audio_segment.rest(0.03),
+    segment.rest(0.03),
     .{ .wave = .triangle, .dur = 0.018, .freq = 1100, .freq_end = 1800, .vol = 0.23 },
 };
 // the glass edge cracks on the plate and rings, the sap gushing after
-pub const fallow_glass_crack: []const engine_audio_synth.Segment = &([_]engine_audio_synth.Segment{
+pub const fallow_glass_crack: []const audio_synth.Segment = &([_]audio_synth.Segment{
     .{ .wave = .noise, .dur = 0.004, .freq = 11000, .vol = 0.24, .attack = 0.001 },
     .{
         .wave = .triangle,
@@ -202,7 +202,7 @@ pub const fallow_glass_crack: []const engine_audio_synth.Segment = &([_]engine_a
         .detune = 1758,
         .attack = 0.001,
     },
-} ++ engine_audio_segment.tremolo(.{
+} ++ segment.tremolo(.{
     .wave = .noise,
     .dur = 0.12,
     .freq = 5000,
@@ -213,7 +213,7 @@ pub const fallow_glass_crack: []const engine_audio_synth.Segment = &([_]engine_a
 }, 30, 0.7));
 
 // a sap drop flung off, rising as it bursts
-fn drop(comptime vol: f32) engine_audio_synth.Segment {
+fn drop(comptime vol: f32) audio_synth.Segment {
     return .{
         .wave = .triangle,
         .dur = 0.03,

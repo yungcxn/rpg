@@ -2,15 +2,15 @@
 
 const std = @import("std");
 const Game = @import("../Game.zig");
-const EngineSorted = @import("engine:Sorted.zig");
+const Sorted = @import("engine:Sorted.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_plain = @import("fight/plain.zig");
-const fight_combat = @import("../fight/combat.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const combat = @import("../fight/combat.zig");
+const layout = @import("engine:shader/layout.zig");
 
 // the drawing file of each class: add (its world sprites, every class each frame) and hand (asked
 // of the held class only: true when it drew the hand itself or left it bare)
-const files = std.EnumArray(fight_combat.Weapon, type).init(.{
+const files = std.EnumArray(combat.Weapon, type).init(.{
     .hedgecutter = @import("fight/hedgecutter.zig"),
     .bridgebreaker = fight_plain,
     .glowy = @import("fight/glowy.zig"),
@@ -46,7 +46,7 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
         .skilltree = &game.skilltree,
         .carry = &game.carry,
         .blade_look = game.blade_look(),
-        .weather = game.weather(),
+        .sky = game.weather_now(),
         .tick = game.tick,
         .cam = cam,
         .view = view,
@@ -54,17 +54,17 @@ pub fn seen(game: *const Game, cam: [2]f32, view: [2]f32) FightSeen {
 }
 
 /// every class's world sprites, in roster order
-pub fn add(sorted: *EngineSorted, fight_seen: FightSeen) void {
-    inline for (comptime std.enums.values(fight_combat.Weapon)) |weapon| {
+pub fn add(sorted: *Sorted, fight_seen: FightSeen) void {
+    inline for (comptime std.enums.values(combat.Weapon)) |weapon| {
         files.get(weapon).add(sorted, fight_seen);
     }
 }
 
 /// the held class draws the hand at `key` or leaves it bare (true), or leaves the blade (false)
 pub fn hand(
-    sorted: *EngineSorted,
+    sorted: *Sorted,
     fight_seen: FightSeen,
-    figure: engine_shader_layout.Sprite,
+    figure: layout.Sprite,
     key: f32,
 ) bool {
     return switch (fight_seen.player.fighter()) {
@@ -73,5 +73,5 @@ pub fn hand(
 }
 
 test {
-    inline for (comptime std.enums.values(fight_combat.Weapon)) |weapon| _ = files.get(weapon);
+    inline for (comptime std.enums.values(combat.Weapon)) |weapon| _ = files.get(weapon);
 }

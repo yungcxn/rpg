@@ -1,7 +1,7 @@
 //! what the game hands the renderer: sprites, lights, the frame, the start config, the view fit
 
 const std = @import("std");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub const Image = struct {
     w: u32,
@@ -25,22 +25,22 @@ pub const Atlases = std.EnumArray(Atlas, Image);
 pub const Config = struct {
     atlases: Atlases,
     // each palette index's counterpart under each status tint (Cell.tint): the game's maps
-    tints: [shader_layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
+    tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
 };
 
 pub const Frame = struct {
     cam: [2]f32,
     time: u32,
     palette: *const [16]u32,
-    ramps: *const [16]shader_layout.Ramp,
+    ramps: *const [16]layout.Ramp,
     glow: u16 = 0,
     warm: *const [16]u4,
     clear_color: u4,
-    sprites: []const shader_layout.Sprite,
+    sprites: []const layout.Sprite,
     ambient: [3]f32 = .{ 1, 1, 1 },
     sun: [3]f32 = .{ 0, 0, 0 },
     sun_shadow: [2]f32 = .{ 0, 0 },
-    lights: []const shader_layout.Light = &.{},
+    lights: []const layout.Light = &.{},
     shadows: bool = true,
     normals: bool = true,
     clouds: bool = true,
@@ -73,10 +73,10 @@ pub fn fit(extent: [2]u32) Fit {
     var rows_max = base_view[1];
     if (width / scale < base_view[0]) {
         scale = @max(width / base_view[0], 1);
-        rows_max = shader_layout.max_view[1];
+        rows_max = layout.max_view[1];
     }
 
-    const view_w = std.math.clamp(width / scale, base_view[0], shader_layout.max_view[0]);
+    const view_w = std.math.clamp(width / scale, base_view[0], layout.max_view[0]);
     const view_h = std.math.clamp(height / scale, min_view_h, rows_max);
     const bar_x = @divFloor(@as(i64, width) - view_w * scale, 2);
     const bar_y = @divFloor(@as(i64, height) - view_h * scale, 2);

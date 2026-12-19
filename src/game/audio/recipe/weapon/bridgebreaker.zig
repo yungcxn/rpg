@@ -1,9 +1,9 @@
 //! chip recipes of the Bridgebreaker's blade levels: girder rivets, the truss's lattice, the span
 
-const engine_audio_synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
 // 1 the girder: a rivet head struck, a sharp pop and a hard plate ring
-pub const bridge_rivet: []const engine_audio_synth.Segment = &.{
+pub const bridge_rivet: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.004, .freq = 10000, .vol = 0.25, .attack = 0.001 },
     .{
         .wave = .triangle,
@@ -16,7 +16,7 @@ pub const bridge_rivet: []const engine_audio_synth.Segment = &.{
     },
 };
 // 2 the truss: air hoots through its open lattice
-pub const bridge_truss_hoot: []const engine_audio_synth.Segment = &.{
+pub const bridge_truss_hoot: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.05,
@@ -36,7 +36,7 @@ pub const bridge_truss_hoot: []const engine_audio_synth.Segment = &.{
     },
 };
 // the lattice takes the blow and rings hollow, its bars beating out of tune
-pub const bridge_truss_ring: []const engine_audio_synth.Segment = &.{
+pub const bridge_truss_ring: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.008, .freq = 6000, .vol = 0.22, .attack = 0.001 },
     .{
         .wave = .triangle,
@@ -51,7 +51,7 @@ pub const bridge_truss_ring: []const engine_audio_synth.Segment = &.{
     },
 };
 // 3 the painted span: its steel groans under the weight hauled round
-pub const bridge_span_groan: []const engine_audio_synth.Segment = &.{
+pub const bridge_span_groan: []const audio_synth.Segment = &.{
     .{
         .wave = .triangle,
         .dur = 0.08,
@@ -76,7 +76,7 @@ pub const bridge_span_groan: []const engine_audio_synth.Segment = &.{
     },
 };
 // the span comes down: a crack, a deep boom, flakes of old paint ticking off after
-pub const bridge_span_boom: []const engine_audio_synth.Segment = &.{
+pub const bridge_span_boom: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.01, .freq = 4000, .vol = 0.336, .attack = 0.001 },
     .{ .wave = .triangle, .dur = 0.12, .freq = 150, .freq_end = 95, .vol = 0.403, .detune = 20 },
     .{ .wave = .noise, .dur = 0.004, .freq = 8000, .vol = 0.157 },

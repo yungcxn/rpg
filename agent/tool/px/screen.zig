@@ -3,7 +3,7 @@
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const art = @import("art");
 const image = @import("image");
 
@@ -63,7 +63,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void 
     return;
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "shots",
         .args = "<out.png> <x> <y> <size|WxH> <zoom> <in.png>...",

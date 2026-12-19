@@ -1,7 +1,7 @@
 //! the soft limiter on the master bus: untouched below the ceiling, a tanh knee above
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 
 const Limiter = @This();
 
@@ -15,7 +15,7 @@ const release = coefficient(release_ms);
 gain: f32 = 1,
 
 fn coefficient(ms: f32) f32 {
-    return 1 - @exp(-1000 / (ms * @as(f32, synth.rate)));
+    return 1 - @exp(-1000 / (ms * @as(f32, audio_synth.rate)));
 }
 
 // one frame in place (left, right)
@@ -62,7 +62,7 @@ test "a loud stack comes out under full scale, then the gain returns to 1" {
     }
     try std.testing.expect(loudest <= top);
     var pair = [2]f32{ 1000, 1000 };
-    for (0..synth.rate) |_| {
+    for (0..audio_synth.rate) |_| {
         pair = .{ 1000, 1000 };
         l.frame(&pair);
     }

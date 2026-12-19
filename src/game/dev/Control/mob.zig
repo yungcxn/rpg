@@ -1,10 +1,10 @@
 //! ctl commands that set the mobs: a state, a kind, a new one
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const engine_tile_grid = @import("engine:tile/grid.zig");
+const fixed = @import("engine:fixed.zig");
+const tile_grid = @import("engine:tile/grid.zig");
 const entity_mob = @import("../../entity/mob.zig");
-const EntityStatus = @import("../../entity/Status.zig");
+const Status = @import("../../entity/Status.zig");
 
 const Control = @import("../Control.zig");
 
@@ -58,9 +58,9 @@ pub fn cmd_spawn(call: Control.Call) ?[]const u8 {
     if (mob == entity_mob.max) return "err every mob slot is taken";
     mobs.n = @max(mobs.n, @as(u8, @intCast(mob + 1)));
     mobs.kind[mob] = kind;
-    mobs.home[mob] = engine_fixed.from_px(engine_tile_grid.corner_of(.{ tile_x, tile_y }));
+    mobs.home[mob] = fixed.from_px(tile_grid.corner_of(.{ tile_x, tile_y }));
     mobs.join_tables(mob);
     mobs.rest(mob);
-    call.game.statuses.clear(EntityStatus.Carrier.mob(mob));
+    call.game.statuses.clear(Status.Carrier.mob(mob));
     return "ok";
 }

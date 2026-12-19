@@ -1,22 +1,22 @@
 //! tests: the thunder charge zapping the nearest other mob
 
-const EntityStatus = @import("../../entity/Status.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const Status = @import("../../entity/Status.zig");
+const fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Zaps = @import("Zaps.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
 fn two_mobs(gap: f32) Game {
     var game = Game.init_plain();
-    test_util.arena(&game, overworld.baked.mob_homes[0..2], &.{ .grazer, .grazer });
-    const first = engine_fixed.to_float(game.mobs.middle(0));
-    const second = engine_fixed.to_float(game.mobs.middle(1));
+    test_util.arena(&game, game_overworld.built.mob_homes[0..2], &.{ .grazer, .grazer });
+    const first = fixed.to_float(game.mobs.middle(0));
+    const second = fixed.to_float(game.mobs.middle(1));
     const shift = @Vector(2, f32){ first[0] + gap - second[0], first[1] - second[1] };
-    game.mobs.pos[1] += engine_fixed.from_floats(shift);
+    game.mobs.pos[1] += fixed.from_floats(shift);
     for (0..2) |i| {
         game.mobs.hp[i] = 1000;
         test_util.still(&game, i);
@@ -26,7 +26,7 @@ fn two_mobs(gap: f32) Game {
 
 test "zaps: one charge stack zaps the mob 30 px off once a second, never itself, with an arc" {
     var game = two_mobs(30);
-    game.statuses.add(EntityStatus.Carrier.mob(0), .charge, 6000, 3);
+    game.statuses.add(Status.Carrier.mob(0), .charge, 6000, 3);
     game.sounds = .empty;
     game.runs.thunder.zaps.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000 - Zaps.charge_hp), game.mobs.hp[1]);
@@ -41,7 +41,7 @@ test "zaps: one charge stack zaps the mob 30 px off once a second, never itself,
 
 test "zaps: the reach grows with the stacks, 40 px needs two; nobody near, no zap" {
     var game = two_mobs(40);
-    const carrier = EntityStatus.Carrier.mob(0);
+    const carrier = Status.Carrier.mob(0);
     game.statuses.add(carrier, .charge, 6000, 3);
     for (0..60) |_| game.runs.thunder.zaps.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000), game.mobs.hp[1]);
@@ -52,7 +52,7 @@ test "zaps: the reach grows with the stacks, 40 px needs two; nobody near, no za
 
 test "zaps: three stacks zap three times a second; a zap can fell its target" {
     var game = two_mobs(20);
-    const carrier = EntityStatus.Carrier.mob(0);
+    const carrier = Status.Carrier.mob(0);
     for (0..3) |_| game.statuses.add(carrier, .charge, 6000, 3);
     for (0..60) |_| game.runs.thunder.zaps.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000 - 3 * Zaps.charge_hp), game.mobs.hp[1]);

@@ -1,36 +1,36 @@
 //! the builder's last step: the baked world, its distance fields and the tile hash
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const world_grid = @import("../world/grid.zig");
 const baked = @import("baked.zig");
 const world_ground = @import("../world/ground.zig");
 const Builder = @import("Builder.zig");
-const item = @import("../item.zig");
+const game_item = @import("../item.zig");
 const entity_mob = @import("../entity/mob.zig");
 
 const road = @import("road.zig");
 const field = @import("field.zig");
 const art_ground = @import("../art/ground.zig");
-const engine_cull = @import("engine:cull.zig");
-const engine_draw = @import("engine:draw.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const engine_tile_grid = @import("engine:tile/grid.zig");
-const entity_interactable = @import("../entity/interactable.zig");
+const cull = @import("engine:cull.zig");
+const draw = @import("engine:draw.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const tile_grid = @import("engine:tile/grid.zig");
+const interactable = @import("../entity/interactable.zig");
 const entity_object = @import("../entity/object.zig");
 
 const puddle_every = 9;
 pub const first_fill = 0.25;
 const firefly_spots = [_][2]f32{
-    .{ engine_tile_grid.tile_pos(47), engine_tile_grid.tile_pos(15) },
-    .{ engine_tile_grid.tile_pos(48), engine_tile_grid.tile_pos(19) },
-    .{ engine_tile_grid.tile_pos(55), engine_tile_grid.tile_pos(16) },
-    .{ engine_tile_grid.tile_pos(54), engine_tile_grid.tile_pos(21) },
-    .{ engine_tile_grid.tile_pos(35), engine_tile_grid.tile_pos(25) },
-    .{ engine_tile_grid.tile_pos(39), engine_tile_grid.tile_pos(24) },
-    .{ engine_tile_grid.tile_pos(28), engine_tile_grid.tile_pos(20) },
-    .{ engine_tile_grid.tile_pos(44), engine_tile_grid.tile_pos(34) },
+    .{ tile_grid.tile_pos(47), tile_grid.tile_pos(15) },
+    .{ tile_grid.tile_pos(48), tile_grid.tile_pos(19) },
+    .{ tile_grid.tile_pos(55), tile_grid.tile_pos(16) },
+    .{ tile_grid.tile_pos(54), tile_grid.tile_pos(21) },
+    .{ tile_grid.tile_pos(35), tile_grid.tile_pos(25) },
+    .{ tile_grid.tile_pos(39), tile_grid.tile_pos(24) },
+    .{ tile_grid.tile_pos(28), tile_grid.tile_pos(20) },
+    .{ tile_grid.tile_pos(44), tile_grid.tile_pos(34) },
 };
 
 pub fn finish(
@@ -39,7 +39,7 @@ pub fn finish(
     spawn: [2]i32,
     princess: [2]i32,
 ) !baked.Overworld {
-    const tile_px: @Vector(2, i32) = @splat(engine_shader_layout.tile_px);
+    const tile_px: @Vector(2, i32) = @splat(layout.tile_px);
     field.decorate(builder);
     var out: baked.Overworld = .{
         .cells = undefined,
@@ -48,17 +48,17 @@ pub fn finish(
         .props = undefined,
         .stamps = undefined,
         .houses = undefined,
-        .spawn = engine_fixed.from_px(@as(@Vector(2, i32), spawn) * tile_px),
+        .spawn = fixed.from_px(@as(@Vector(2, i32), spawn) * tile_px),
         .princess = .{
-            engine_tile_grid.tile_pos(princess[0]),
-            engine_tile_grid.tile_pos(princess[1]),
+            tile_grid.tile_pos(princess[0]),
+            tile_grid.tile_pos(princess[1]),
         },
         .pickup_pos = undefined,
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
         .map_hash = undefined,
         .water = undefined,
-        .dummy = engine_tile_grid.corner_of(builder.dummy_at),
+        .dummy = tile_grid.corner_of(builder.dummy_at),
         .mob_homes = undefined,
         .mob_kinds = undefined,
         .puddle_pos = undefined,
@@ -92,13 +92,13 @@ pub fn finish(
     var puddle_fill: [world_grid.w * world_grid.h]f32 = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         const bare_path =
-            builder.kind[y][x] == .path and builder.over[y][x] == engine_sheet_cell.empty;
+            builder.kind[y][x] == .path and builder.over[y][x] == cell.empty;
         const free = bare_path and !builder.solid[y][x] and !builder.wood[y][x];
         const roll = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
         if (!free or roll % puddle_every != 0) continue;
         puddle_pos[n_puddles] = .{
-            engine_tile_grid.tile_pos(@intCast(x)),
-            engine_tile_grid.tile_pos(@intCast(y)),
+            tile_grid.tile_pos(@intCast(x)),
+            tile_grid.tile_pos(@intCast(y)),
         };
         const share = @as(f32, @floatFromInt(roll / puddle_every % 100)) / 100;
         puddle_fill[n_puddles] = first_fill + share * (1 - first_fill - 0.1);
@@ -107,7 +107,7 @@ pub fn finish(
     out.puddle_pos = try gpa.dupe([2]f32, puddle_pos[0..n_puddles]);
     out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
     out.mob_homes = try gpa.dupe([2]i32, builder.mob_at[0..builder.n_mobs]);
-    out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kind[0..builder.n_mobs]);
+    out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kinds[0..builder.n_mobs]);
     out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Object, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
@@ -119,7 +119,7 @@ pub fn finish(
     const placed_n = builder.n_interactables;
     out.interactable_pos = try gpa.dupe([2]i32, builder.interactable_pos[0..placed_n]);
     out.interactable_kind = try gpa.dupe(
-        entity_interactable.Interactable,
+        interactable.Kind,
         builder.interactable_kind[0..placed_n],
     );
     out.interactable_arg = try gpa.dupe(u8, builder.interactable_arg[0..placed_n]);
@@ -129,16 +129,16 @@ pub fn finish(
     var water: [world_grid.w * world_grid.h][2]f32 = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         if (builder.over[y][x] != art_ground.water) continue;
-        const half = engine_shader_layout.tile_px / 2;
+        const half = layout.tile_px / 2;
         water[n_water] = .{
-            engine_tile_grid.tile_pos(@intCast(x)) + half,
-            engine_tile_grid.tile_pos(@intCast(y)) + half,
+            tile_grid.tile_pos(@intCast(x)) + half,
+            tile_grid.tile_pos(@intCast(y)) + half,
         };
         n_water += 1;
     };
     out.water = try gpa.dupe([2]f32, water[0..n_water]);
     out.pickup_pos = try tile_positions(gpa, builder.pickup_tile[0..builder.n_pickups]);
-    out.pickup_item = try gpa.dupe(item.Id, builder.pickup_item[0..builder.n_pickups]);
+    out.pickup_item = try gpa.dupe(game_item.Id, builder.pickup_item[0..builder.n_pickups]);
     const heart_tiles = builder.heart_piece_tile[0..builder.n_heart_pieces];
     out.heart_piece_pos = try tile_positions(gpa, heart_tiles);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
@@ -151,18 +151,18 @@ pub fn finish(
         out.cover[y * world_grid.w + x] = builder.solid[y][x] and !builder.low[y][x] and !pond;
     };
     const map_texels = baked.Overworld.map_texels(&out.cells);
-    out.map_hash = engine_draw.content_hash(world_grid.w, world_grid.h, map_texels);
-    const sorted = try gpa.dupe(engine_shader_layout.Sprite, builder.props[0..builder.n_props]);
-    engine_cull.sort_by_bottom(sorted);
+    out.map_hash = draw.content_hash(world_grid.w, world_grid.h, map_texels);
+    const sorted = try gpa.dupe(layout.Sprite, builder.props[0..builder.n_props]);
+    cull.sort_by_bottom(sorted);
     out.props = sorted;
     // a tree group counts as one 2x4 tree per two columns, standing on the group's foot row
     var trees: std.ArrayList([2]f32) = .empty;
     for (sorted) |sprite| if (sprite.cell == art_ground.props.tree or is_ramp_tree(sprite.cell)) {
-        const size: engine_shader_layout.Size = @bitCast(sprite.size);
-        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * engine_shader_layout.tile_px;
+        const size: layout.Size = @bitCast(sprite.size);
+        const foot = @as(f32, @floatFromInt(@as(i32, size.h) - 4)) * layout.tile_px;
         for (0..@max(1, size.w / 2)) |i| {
             const column_x =
-                sprite.x + @as(f32, @floatFromInt(2 * i)) * engine_shader_layout.tile_px;
+                sprite.x + @as(f32, @floatFromInt(2 * i)) * layout.tile_px;
             try trees.append(gpa, .{ column_x, sprite.y + foot });
         }
     };
@@ -192,7 +192,7 @@ pub fn finish(
 fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]f32 {
     const pos = try gpa.alloc([2]f32, tiles.len);
     for (pos, tiles) |*p, tile| {
-        p.* = .{ engine_tile_grid.tile_pos(tile[0]), engine_tile_grid.tile_pos(tile[1]) };
+        p.* = .{ tile_grid.tile_pos(tile[0]), tile_grid.tile_pos(tile[1]) };
     }
     return pos;
 }
@@ -244,8 +244,8 @@ pub fn hash(x: u32, y: u32) u32 {
     return v ^ (v >> 16);
 }
 
-fn is_ramp_tree(cell: u32) bool {
-    for (art_ground.flora.trees.values) |tree| if (tree == cell) return true;
-    for (art_ground.flora.forest_trees) |tree| if (tree == cell) return true;
+fn is_ramp_tree(sheet_cell: u32) bool {
+    for (art_ground.flora.trees.values) |tree| if (tree == sheet_cell) return true;
+    for (art_ground.flora.forest_trees) |tree| if (tree == sheet_cell) return true;
     return false;
 }

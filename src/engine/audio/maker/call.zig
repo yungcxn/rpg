@@ -1,7 +1,7 @@
 //! live calls (bird song, owl, fox, twig, bubble) played from data and a seed, integer only
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 pub const voices = 12;
@@ -86,17 +86,17 @@ const dull = blk: {
     var t: [16]u16 = undefined;
     for (&t, 0..) |*k, i| {
         const hz = near_hz * std.math.pow(f32, far_hz / near_hz, @as(f32, i) / 15);
-        k.* = @intFromFloat(@round((1 - @exp(-std.math.tau * hz / synth.rate)) * 256));
+        k.* = @intFromFloat(@round((1 - @exp(-std.math.tau * hz / audio_synth.rate)) * 256));
     }
     break :blk t;
 };
 
 fn inc_of(hz: u32) u32 {
-    return @intCast((@as(u64, @min(hz, synth.rate - 1)) << 32) / synth.rate);
+    return @intCast((@as(u64, @min(hz, audio_synth.rate - 1)) << 32) / audio_synth.rate);
 }
 
 fn samples_of(ms: u32) u32 {
-    return ms * synth.rate / 1000;
+    return ms * audio_synth.rate / 1000;
 }
 
 // a singer: its call by id and the note sounding as a copy, so the voice is a plain value (a
@@ -202,7 +202,7 @@ pub const Voice = struct {
         v.inc = inc_of(from);
         const sweep = @as(i64, inc_of(to)) - v.inc;
         v.step = @intCast(@divTrunc(sweep, @as(i64, v.left)));
-        v.lfo_inc = @intCast(@as(u32, note.lfo) * 65536 / synth.rate);
+        v.lfo_inc = @intCast(@as(u32, note.lfo) * 65536 / audio_synth.rate);
 
         const attack: i32 = @intCast(@max(samples_of(note.attack), 1));
         v.amp = 0;
@@ -291,7 +291,7 @@ pub const Voice = struct {
         const peak = one - v.rise;
         for (send, 0..) |*send_out, i| {
             v.lfo +%= v.lfo_inc;
-            var wobble: i32 = synth.sine[v.lfo >> 8];
+            var wobble: i32 = audio_synth.sine[v.lfo >> 8];
             if (note.square) wobble = std.math.clamp(wobble * 4, -one, one);
             const shade = one + 1 - (@as(i32, note.am) * (one - wobble) >> 9);
             const bend = @as(i64, v.inc) * note.fm * wobble >> 23;
@@ -300,11 +300,11 @@ pub const Voice = struct {
             const advance: u64 = @intCast(@as(i64, v.inc) + bend);
             v.phase +%= @truncate(advance);
             if (note.wave == .noise) {
-                if (v.phase < before) v.lfsr = synth.noise_step(v.lfsr);
-            } else if (note.rasp > 0) v.lfsr = synth.noise_step(v.lfsr);
+                if (v.phase < before) v.lfsr = audio_synth.noise_step(v.lfsr);
+            } else if (note.rasp > 0) v.lfsr = audio_synth.noise_step(v.lfsr);
             const noise: i32 = if (v.lfsr & 1 == 0) one else -one;
             var tone: i32 = switch (note.wave) {
-                .sine => synth.sine[v.phase >> 24],
+                .sine => audio_synth.sine[v.phase >> 24],
                 .pulse => if (v.phase >> 24 < note.duty) one else -one,
                 .noise => noise,
             };
@@ -335,8 +335,8 @@ fn solo(specs: []const Call, e: Event, dry: []i32, send: []i32) usize {
     var v: Voice = .{};
     v.start(specs, e);
     var at: usize = 0;
-    while (v.on and at + synth.block_frames <= send.len) : (at += synth.block_frames) {
-        const block = synth.block_frames;
+    while (v.on and at + audio_synth.block_frames <= send.len) : (at += audio_synth.block_frames) {
+        const block = audio_synth.block_frames;
         v.add(specs, dry[2 * at ..][0 .. 2 * block], send[at..][0..block]);
     }
     return at;
@@ -366,12 +366,12 @@ const two_notes: Call = .{
 
 test "a call plays and frees its voice; a seed is one singer, another seed another" {
     const t = std.testing;
-    var a: [2 * synth.rate]i32 = @splat(0);
-    var b: [2 * synth.rate]i32 = @splat(0);
-    var c: [2 * synth.rate]i32 = @splat(0);
-    var send: [synth.rate]i32 = @splat(0);
+    var a: [2 * audio_synth.rate]i32 = @splat(0);
+    var b: [2 * audio_synth.rate]i32 = @splat(0);
+    var c: [2 * audio_synth.rate]i32 = @splat(0);
+    var send: [audio_synth.rate]i32 = @splat(0);
     const e: Event = .{ .call = 0, .seed = 5, .gain = 255, .pan = 0 };
-    try t.expect(solo(&.{two_notes}, e, &a, &send) < synth.rate / 2);
+    try t.expect(solo(&.{two_notes}, e, &a, &send) < audio_synth.rate / 2);
     _ = solo(&.{two_notes}, e, &b, &send);
     try t.expectEqualSlices(i32, &a, &b);
     var other = e;
@@ -385,18 +385,18 @@ test "a call plays and frees its voice; a seed is one singer, another seed anoth
 
 test "a far call plays duller and wetter" {
     const t = std.testing;
-    const DevMeter = @import("engine:dev/Meter.zig");
-    var dry_n: [2 * synth.rate]i32 = @splat(0);
-    var send_n: [synth.rate]i32 = @splat(0);
-    var dry_f: [2 * synth.rate]i32 = @splat(0);
-    var send_f: [synth.rate]i32 = @splat(0);
+    const Meter = @import("engine:dev/Meter.zig");
+    var dry_n: [2 * audio_synth.rate]i32 = @splat(0);
+    var send_n: [audio_synth.rate]i32 = @splat(0);
+    var dry_f: [2 * audio_synth.rate]i32 = @splat(0);
+    var send_f: [audio_synth.rate]i32 = @splat(0);
     const e: Event = .{ .call = 0, .seed = 9, .gain = 255, .pan = 0 };
     _ = solo(&.{two_notes}, e, &dry_n, &send_n);
     var away = e;
     away.far = 255;
     _ = solo(&.{two_notes}, away, &dry_f, &send_f);
-    var near: [synth.rate / 8]i16 = undefined;
-    var far: [synth.rate / 8]i16 = undefined;
+    var near: [audio_synth.rate / 8]i16 = undefined;
+    var far: [audio_synth.rate / 8]i16 = undefined;
     mono(&dry_n, &near);
     mono(&dry_f, &far);
     // brightness: the strongest upper harmonic against the strongest root (the pitch is drawn)
@@ -404,10 +404,10 @@ test "a far call plays duller and wetter" {
     for ([_][]const i16{ &near, &far }, &brightness) |x, *bright| {
         var root: f64 = 0;
         var f: f64 = 700;
-        while (f < 1400) : (f += 10) root = @max(root, DevMeter.tone_power(x, f, synth.rate));
+        while (f < 1400) : (f += 10) root = @max(root, Meter.tone_power(x, f, audio_synth.rate));
         var top: f64 = 0;
         f = 3500;
-        while (f < 7000) : (f += 10) top = @max(top, DevMeter.tone_power(x, f, synth.rate));
+        while (f < 7000) : (f += 10) top = @max(top, Meter.tone_power(x, f, audio_synth.rate));
         bright.* = top / root;
     }
     const near_bright, const far_bright = brightness;
@@ -430,7 +430,7 @@ test "a far call plays duller and wetter" {
 
 test "an answer comes 0.4 to 2 s after the call, from the other side; a mate answers" {
     const t = std.testing;
-    const DevMeter = @import("engine:dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     const mate: Call = .{
         .phrases = &.{.{ .notes = &.{.{ .hz = 900, .ms = 100 }} }},
         .level = 200,
@@ -441,8 +441,8 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
         .mate = &mate,
     };
     for (1..9) |seed| {
-        var dry: [2 * 3 * synth.rate]i32 = @splat(0);
-        var send: [3 * synth.rate]i32 = @splat(0);
+        var dry: [2 * 3 * audio_synth.rate]i32 = @splat(0);
+        var send: [3 * audio_synth.rate]i32 = @splat(0);
         const e: Event = .{
             .call = 0,
             .seed = @intCast(seed),
@@ -451,31 +451,30 @@ test "an answer comes 0.4 to 2 s after the call, from the other side; a mate ans
             .answers = 1,
         };
         _ = solo(&.{first}, e, &dry, &send);
-        const call_end = synth.rate / 10;
+        const call_end = audio_synth.rate / 10;
         var answer_at: usize = call_end;
         while (dry[2 * answer_at] == 0 and dry[2 * answer_at + 1] == 0) answer_at += 1;
         const gap = answer_at - call_end;
-        try t.expect(
-            gap + 1 >= synth.rate * answer_ms[0] / 1000 and gap <= synth.rate * answer_ms[1] / 1000,
-        );
+        const per_ms = audio_synth.rate / 1000;
+        try t.expect(gap + 1 >= per_ms * answer_ms[0] and gap <= per_ms * answer_ms[1]);
         const before = sides_of(&dry, 0, call_end);
-        const after = sides_of(&dry, answer_at, answer_at + synth.rate / 10);
+        const after = sides_of(&dry, answer_at, answer_at + audio_synth.rate / 10);
         try t.expect(before[0] > before[1] and after[1] > after[0]);
-        var m: [synth.rate / 10]i16 = undefined;
+        var m: [audio_synth.rate / 10]i16 = undefined;
         mono(dry[2 * answer_at ..], &m);
         try t.expect(
-            DevMeter.tone_power(
+            Meter.tone_power(
                 &m,
                 900,
-                synth.rate,
-            ) > 10 * DevMeter.tone_power(&m, 1500, synth.rate),
+                audio_synth.rate,
+            ) > 10 * Meter.tone_power(&m, 1500, audio_synth.rate),
         );
     }
 }
 
 test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
     const t = std.testing;
-    const DevMeter = @import("engine:dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     const bubble: Call = .{
         .phrases = &.{.{ .notes = &.{.{
             .hz = 6000,
@@ -486,26 +485,26 @@ test "a bubble's pitch rises as it dies: goertzel at 6 khz early, higher late" {
         }} }},
         .level = 255,
     };
-    var dry: [2 * synth.rate / 10]i32 = @splat(0);
-    var send: [synth.rate / 10]i32 = @splat(0);
+    var dry: [2 * audio_synth.rate / 10]i32 = @splat(0);
+    var send: [audio_synth.rate / 10]i32 = @splat(0);
     _ = solo(&.{bubble}, .{ .call = 0, .seed = 3, .gain = 255, .pan = 0 }, &dry, &send);
-    const third = synth.rate * 45 / 1000 / 3;
+    const third = audio_synth.rate * 45 / 1000 / 3;
     var early: [third]i16 = undefined;
     var late: [third]i16 = undefined;
     mono(dry[0..], &early);
     mono(dry[2 * 2 * third ..], &late);
     try t.expect(
-        DevMeter.tone_power(
+        Meter.tone_power(
             &early,
             6200,
-            synth.rate,
-        ) > 4 * DevMeter.tone_power(&early, 8200, synth.rate),
+            audio_synth.rate,
+        ) > 4 * Meter.tone_power(&early, 8200, audio_synth.rate),
     );
     try t.expect(
-        DevMeter.tone_power(
+        Meter.tone_power(
             &late,
             8200,
-            synth.rate,
-        ) > 4 * DevMeter.tone_power(&late, 6200, synth.rate),
+            audio_synth.rate,
+        ) > 4 * Meter.tone_power(&late, 6200, audio_synth.rate),
     );
 }

@@ -2,13 +2,13 @@
 
 const Game = @import("../../Game.zig");
 const Hedgecutter = @import("Hedgecutter.zig");
-const art_prop = @import("../../art/prop.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_tile_grid = @import("engine:tile/grid.zig");
+const prop = @import("../../art/prop.zig");
+const layout = @import("engine:shader/layout.zig");
+const tile_grid = @import("engine:tile/grid.zig");
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 
@@ -17,8 +17,8 @@ fn chain_at_dummy(blade: u2) Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
     game.skilltree.set_blade_level(.hedgecutter, blade);
-    const dummy = overworld.baked.dummy;
-    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
+    const dummy = game_overworld.built.dummy;
+    game.player.place(fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
     game.player.dir = .right;
     for (0..240) |k| {
         game.step(if (k % 2 == 0) test_util.press(.attack) else .empty);
@@ -45,12 +45,12 @@ fn oldest_standing(hedge: *const Hedgecutter) usize {
 
 // one grazer and a wall of one bramble the tile right of its feet
 fn grazer_by_wall(game: *Game) void {
-    test_util.arena(game, overworld.baked.mob_homes[0..1], &.{.grazer});
+    test_util.arena(game, game_overworld.built.mob_homes[0..1], &.{.grazer});
     game.mobs.hp[0] = 1000;
     const base = game.mobs.base_of(0);
     const at = [2]u8{
-        @intCast(engine_tile_grid.tile_of(base[0] + base[2]) + 1),
-        @intCast(engine_tile_grid.tile_of(base[1] + @divFloor(base[3], 2))),
+        @intCast(tile_grid.tile_of(base[0] + base[2]) + 1),
+        @intCast(tile_grid.tile_of(base[1] + @divFloor(base[3], 2))),
     };
     var wall: Hedgecutter.Wall = .{ .age = 2 * Hedgecutter.rise_frame };
     wall.at[1] = at;
@@ -64,7 +64,7 @@ test "hedge wall: a mob cannot walk through, it snags once a wall for thorn dama
     var fenced = game.solid;
     game.runs.hedgecutter.fence(&fenced);
     const wall_x = Hedgecutter.tile_box(game.runs.hedgecutter.walls.items[0].at[1])[0];
-    for (0..40) |_| game.mobs.move(0, .{ engine_fixed.one, 0 }, &fenced);
+    for (0..40) |_| game.mobs.move(0, .{ fixed.one, 0 }, &fenced);
     const base = game.mobs.base_of(0);
     try t.expect(base[0] + base[2] <= wall_x and base[0] + base[2] > wall_x - 1);
     game.sounds = .empty;
@@ -81,41 +81,41 @@ test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile
     const base = game.mobs.base_of(0);
     var wall: Hedgecutter.Wall = .{ .age = 0 };
     wall.at[0] = .{
-        @intCast(engine_tile_grid.tile_of(base[0])),
-        @intCast(engine_tile_grid.tile_of(base[1])),
+        @intCast(tile_grid.tile_of(base[0])),
+        @intCast(tile_grid.tile_of(base[1])),
     };
     wall.waiting.set(0);
     game.runs.hedgecutter.walls.items[0] = wall;
     game.runs.hedgecutter.after_mobs(test_util.context(&game));
     try t.expect(!game.runs.hedgecutter.walls.items[0].up.isSet(0));
     try t.expectEqual(@as(u16, 1000 - Hedgecutter.thorn_hp), game.mobs.hp[0]);
-    game.mobs.pos[0][1] += engine_fixed.sub(3 * engine_shader_layout.tile_px);
+    game.mobs.pos[0][1] += fixed.sub(3 * layout.tile_px);
     game.sounds = .empty;
     game.runs.hedgecutter.after_mobs(test_util.context(&game));
     const risen = game.runs.hedgecutter.walls.items[0].up.isSet(0);
     try t.expect(risen and game.sounds.contains(.hedge_rise));
     const look = Hedgecutter.cell(game.runs.hedgecutter.walls.items[0], 0) & ~flip_bit;
-    try t.expectEqual(art_prop.things.hedge_rise[0], look);
+    try t.expectEqual(prop.things.hedge_rise[0], look);
 }
 
 const flip_bit: u32 = @bitCast(
-    engine_shader_layout.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
+    layout.Cell{ .tx = 0, .ty = 0, .present = false, .flip = true },
 );
 
 test "hedge wall: the player walks through the brambles" {
     var game = Game.init_plain();
     game.mobs.n = 0;
-    const dummy = overworld.baked.dummy;
-    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 64, dummy[1] + 24 }));
+    const dummy = game_overworld.built.dummy;
+    game.player.place(fixed.from_floats(.{ dummy[0] - 64, dummy[1] + 24 }));
     const feet = game.player.feet();
     var wall: Hedgecutter.Wall = .{ .age = 2 * Hedgecutter.rise_frame };
     wall.at[1] = .{
-        @intCast(engine_tile_grid.tile_of(feet[0] + feet[2]) + 1),
-        @intCast(engine_tile_grid.tile_of(feet[1])),
+        @intCast(tile_grid.tile_of(feet[0] + feet[2]) + 1),
+        @intCast(tile_grid.tile_of(feet[1])),
     };
     wall.up.set(1);
     game.runs.hedgecutter.walls.items[0] = wall;
-    const beyond = Hedgecutter.tile_box(wall.at[1])[0] + engine_shader_layout.tile_px;
+    const beyond = Hedgecutter.tile_box(wall.at[1])[0] + layout.tile_px;
     for (0..60) |_| game.step(test_util.press(.right));
     try t.expect(game.player.feet()[0] > beyond);
 }
@@ -134,7 +134,7 @@ test "hedge wall: the brambles dry, sag, stop holding at the stubs and are gone 
         const age = k + 1;
         try t.expectEqual(age < Hedgecutter.stubs_from, game.runs.hedgecutter.holding());
         const look = Hedgecutter.cell(game.runs.hedgecutter.walls.items[0], 1) & ~flip_bit;
-        if (age == Hedgecutter.sag_from) try t.expectEqual(art_prop.things.hedge_sag, look);
+        if (age == Hedgecutter.sag_from) try t.expectEqual(prop.things.hedge_sag, look);
     }
     try t.expect(heard_dry and !game.runs.hedgecutter.walls.items[0].stands());
 }

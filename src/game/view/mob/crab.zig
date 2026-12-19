@@ -4,10 +4,10 @@ const std = @import("std");
 const timing = @import("../timing.zig");
 const entity_mob_crab = @import("../../entity/mob/crab.zig");
 const art_mob_crab = @import("../../art/mob/crab.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const Seen = @import("Seen.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const MobSeen = @import("Seen.zig");
 
 const idle_ticks = 30;
 const spin_ticks = 2;
@@ -25,7 +25,7 @@ comptime {
     }
 }
 
-const guard_frame = std.EnumArray(EngineSheetStrip.Dir, u32).init(.{
+const guard_frame = std.EnumArray(SheetStrip.Dir, u32).init(.{
     .down = 0,
     .up = 2,
     .right = 1,
@@ -40,13 +40,13 @@ pub const on_feet = timing.feet_cells(&.{art_mob_crab.spin}, &.{
     art_mob_crab.hurt,
 });
 
-pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
+pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
     const mobs = seen.mobs;
     const tick = seen.tick;
-    const dir = EngineSheetStrip.facing(mobs.face[i]);
+    const dir = SheetStrip.facing(mobs.face[i]);
     const move: entity_mob_crab.Move = @fromBackingInt(@intCast(mobs.pick[i]));
     const shiver = tick / timing.shiver_ticks % 2;
-    const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: SheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => .{ art_mob_crab.walk.get(dir), tick / timing.walk_ticks },
         .chase => .{ art_mob_crab.walk.get(dir), tick / entity_mob_crab.chase_ticks },
         .alert => .{ art_mob_crab.idle.get(dir), tick / idle_ticks },
@@ -72,10 +72,10 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
         },
         .guard => .{ art_mob_crab.spin, guard_frame.get(dir) },
         .roll => .{ art_mob_crab.spin, tick / spin_ticks },
-        .flipped => .{ EngineSheetStrip.mirrored(art_mob_crab.back, dir), tick / kick_ticks },
+        .flipped => .{ SheetStrip.mirrored(art_mob_crab.back, dir), tick / kick_ticks },
         .down => .{
-            EngineSheetStrip.mirrored(art_mob_crab.death, dir),
-            EngineSheetStrip.countdown_frame(
+            SheetStrip.mirrored(art_mob_crab.death, dir),
+            SheetStrip.countdown_frame(
                 mobs.row(i).death,
                 mobs.timer[i],
                 art_mob_crab.death.frames,
@@ -90,10 +90,10 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     const side: f32 = if (shiver == 0) -spin_shiver_px else spin_shiver_px;
     const dx: f32 = if (spin_tell) side else 0;
     const x =
-        pos[0] + mobs.size_px(i) / 2 - art_mob_crab.w * engine_shader_layout.tile_px / 2 + dx;
-    const cell = anim.cell(frame);
-    return engine_sheet_cell.feet_up(
-        engine_sheet_cell.sprite(x, pos[1], cell, art_mob_crab.w, 2),
+        pos[0] + mobs.size_px(i) / 2 - art_mob_crab.w * layout.tile_px / 2 + dx;
+    const sheet_cell = anim.cell(frame);
+    return cell.feet_up(
+        cell.sprite(x, pos[1], sheet_cell, art_mob_crab.w, 2),
         art_mob_crab.feet_up,
     );
 }

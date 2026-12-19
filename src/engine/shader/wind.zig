@@ -1,7 +1,7 @@
 //! the one wind shared by shaders, particles and sound: pure math of tick and spot
 
 const layout = @import("engine:shader/layout.zig");
-const hash = @import("engine:shader/hash.zig");
+const shader_hash = @import("engine:shader/hash.zig");
 const ease = @import("engine:ease.zig");
 
 // a lean past this tips a row one art pixel
@@ -70,7 +70,7 @@ fn drift(steps: u32, ahead: f32) f32 {
 }
 
 fn knot(n: u32) f32 {
-    return base[0] + (base[1] - base[0]) * unit(hash.scramble(n ^ knot_salt), 0, 255);
+    return base[0] + (base[1] - base[0]) * unit(shader_hash.scramble(n ^ knot_salt), 0, 255);
 }
 
 // the strongest gust blowing here: a slot's hash draws whether it holds one, when in the
@@ -87,7 +87,7 @@ fn gusts(steps: u32, ahead: f32, across: f32) f32 {
 }
 
 fn slot_hash(index: u32) u32 {
-    return hash.scramble(index ^ gust_salt);
+    return shader_hash.scramble(index ^ gust_salt);
 }
 
 fn back_s(comptime b: u32) f32 {

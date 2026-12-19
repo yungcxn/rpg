@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -117,7 +117,7 @@ fn smear_snip(t: f32, d: f32, _: f32, _: i32, _: i32) palette.Color {
 // 2: the sliver, fleece shed off its tail
 fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.55 and d > -3.5 and d < 1) {
-        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        const noise = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (noise % 5 == 0) return if (noise % 2 == 0) .snow else .sand;
     }
     const thick = 0.6 + 2.0 * t;
@@ -128,7 +128,7 @@ fn smear_fleece(t: f32, d: f32, _: f32, x: i32, yy: i32) palette.Color {
 // 3: a jaw, a bright crescent closing to a snap at its head, more fleece shed off its tail
 fn smear_jaw(t: f32, d: f32, len: f32, x: i32, yy: i32) palette.Color {
     if (t < 0.6 and d > -4 and d < 0.5) {
-        const noise = hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
+        const noise = art_hash.at(@divFloor(x, 2), @divFloor(yy, 2), 0);
         if (noise % 4 == 0) return if (noise % 2 == 0) .snow else .sand;
     }
     var thick = 0.7 + 2.8 * std.math.pow(f32, t, 1.4);

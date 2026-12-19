@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const engine_input = @import("engine:input.zig");
-const text = @import("text.zig");
-const TextStrings = @import("text/Strings.zig");
+const ui_text = @import("text.zig");
+const Strings = @import("text/Strings.zig");
 const input_control = @import("../input/control.zig");
 
-fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key) []const u8 {
+fn key_name(comptime strings: *const Strings, comptime key: engine_input.Key) []const u8 {
     return switch (key) {
         .left_shift, .right_shift => strings.controls.shift,
         .escape => strings.controls.esc,
@@ -20,7 +20,7 @@ fn key_name(comptime strings: *const TextStrings, comptime key: engine_input.Key
 }
 
 fn keys_of(
-    comptime strings: *const TextStrings,
+    comptime strings: *const Strings,
     comptime action: input_control.Action,
 ) []const []const u8 {
     comptime var out: []const []const u8 = &.{};
@@ -57,7 +57,7 @@ pub const Entry = struct {
 pub const Group = struct { title: []const u8, entries: []const Entry };
 
 fn entries(
-    comptime strings: *const TextStrings,
+    comptime strings: *const Strings,
     comptime actions: []const input_control.Action,
 ) []const Entry {
     comptime var out: []const Entry = &.{};
@@ -65,7 +65,7 @@ fn entries(
     return out;
 }
 
-pub fn entry(comptime strings: *const TextStrings, comptime action: input_control.Action) Entry {
+pub fn entry(comptime strings: *const Strings, comptime action: input_control.Action) Entry {
     return .{
         .label = strings.controls.labels.get(action),
         .keys = keys_of(strings, action),
@@ -73,10 +73,10 @@ pub fn entry(comptime strings: *const TextStrings, comptime action: input_contro
     };
 }
 
-pub const menu_groups = menu_groups_of(text.lang);
-pub const menu_footer = menu_footer_of(text.lang);
+pub const menu_groups = menu_groups_of(ui_text.lang);
+pub const menu_footer = menu_footer_of(ui_text.lang);
 
-pub fn menu_groups_of(comptime strings: *const TextStrings) [2]Group {
+pub fn menu_groups_of(comptime strings: *const Strings) [2]Group {
     const words = strings.controls;
     // in the bag E lifts the thing under the cursor and sets it down on a slot
     const bag_lift: Entry = .{
@@ -104,7 +104,7 @@ pub fn menu_groups_of(comptime strings: *const TextStrings) [2]Group {
     };
 }
 
-pub fn menu_footer_of(comptime strings: *const TextStrings) [3]Entry {
+pub fn menu_footer_of(comptime strings: *const Strings) [3]Entry {
     return .{
         entry(strings, .menu),
         entry(strings, .quit),
@@ -128,7 +128,7 @@ test "the menu lists every action with its bound keys" {
             action,
         ) != null) continue;
         var found = false;
-        const label = text.lang.controls.labels.get(action);
+        const label = ui_text.lang.controls.labels.get(action);
         for (menu_groups) |group| for (group.entries) |entry_item| {
             found = found or std.mem.eql(u8, entry_item.label, label);
         };

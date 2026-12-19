@@ -1,7 +1,7 @@
 //! leaves rustling in the wind: live integer noise grains at a rate the bed's drive sets
 
 const std = @import("std");
-const synth = @import("engine:audio/synth.zig");
+const audio_synth = @import("engine:audio/synth.zig");
 const Rng = @import("engine:Rng.zig");
 
 const panning = @import("engine:audio/panning.zig");
@@ -66,7 +66,7 @@ pub const State = struct {
 
         // a start a sample with this chance in 2^32
         const per_second = @as(u64, st.pace) * spec.most;
-        const chance: u32 = @intCast((per_second << 32) / (255 * 256 * @as(u64, synth.rate)));
+        const chance: u32 = @intCast((per_second << 32) / (255 * 256 * @as(u64, audio_synth.rate)));
         for (0..frames) |frame| {
             if (gain > 0 and st.rng.next() < chance) st.start(spec, gain, pan);
             for (0..grains) |grain| if (st.left[grain] > 0) {
@@ -83,18 +83,18 @@ pub const State = struct {
         } else return;
         const roll = st.rng.next();
 
-        const short = @as(u32, spec.short_ms) * synth.rate / 1000;
-        const long = @as(u32, spec.long_ms) * synth.rate / 1000;
+        const short = @as(u32, spec.short_ms) * audio_synth.rate / 1000;
+        const long = @as(u32, spec.long_ms) * audio_synth.rate / 1000;
         const len = short + roll % (long - short + 1);
         st.left[grain] = @intCast(len);
         st.age[grain] = 0;
         st.fall[grain] = @intCast((1 << 16) / (len - attack));
 
         // the sine table's step for the band: 2 sin(pi fc / rate) is 2 sine[128 fc / rate]
-        const low_step = @as(u32, spec.lo_hz) * 128 / synth.rate;
-        const high_step = @as(u32, spec.hi_hz) * 128 / synth.rate;
+        const low_step = @as(u32, spec.lo_hz) * 128 / audio_synth.rate;
+        const high_step = @as(u32, spec.hi_hz) * 128 / audio_synth.rate;
         const step = low_step + (roll >> 10) % (high_step - low_step + 1);
-        st.tune[grain] = @intCast(2 * @as(i32, synth.sine[step]));
+        st.tune[grain] = @intCast(2 * @as(i32, audio_synth.sine[step]));
         st.low[grain] = 0;
         st.band[grain] = 0;
 
@@ -140,7 +140,7 @@ fn run(st: *State, seconds: f32, drive: u8, out: ?[]i32) Run {
     var r: Run = .{};
     var dry: [2 * 32]i32 = undefined;
     var last: ?u32 = null;
-    const calls: u32 = @intFromFloat(seconds * synth.rate / 32);
+    const calls: u32 = @intFromFloat(seconds * audio_synth.rate / 32);
     for (0..calls) |c| {
         const before = st.left;
         @memset(&dry, 0);
@@ -178,7 +178,7 @@ test "grains start at random samples, at the rate the drive sets" {
     const want = 10 * test_spec.most / 4;
     try t.expect(b.grains > want * 85 / 100 and b.grains < want * 115 / 100);
     // poisson: gaps of any length around the mean
-    const mean = 10 * synth.rate / b.grains;
+    const mean = 10 * audio_synth.rate / b.grains;
     try t.expect(b.shortest < mean / 4 and b.longest > 3 * mean);
 }
 
@@ -193,14 +193,14 @@ test "a spike of drive swells the rustle for a moment, then it dies away" {
 }
 
 test "click free and bounded, even with every grain at the band's top" {
-    const DevMeter = @import("engine:dev/Meter.zig");
+    const Meter = @import("engine:dev/Meter.zig");
     var st: State = .init(5);
     const seconds = 20;
-    const pcm = try std.testing.allocator.alloc(i32, seconds * synth.rate * 2);
+    const pcm = try std.testing.allocator.alloc(i32, seconds * audio_synth.rate * 2);
     defer std.testing.allocator.free(pcm);
     _ = run(&st, seconds, 255, pcm);
     var out: [2 * 32]i16 = undefined;
-    var meter: DevMeter = .init(synth.rate, 2);
+    var meter: Meter = .init(audio_synth.rate, 2);
     var i: usize = 0;
     while (i + out.len <= pcm.len) : (i += out.len) {
         for (&out, pcm[i..][0..out.len]) |*o, d| o.* = @intCast(d);

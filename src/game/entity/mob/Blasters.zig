@@ -1,24 +1,24 @@
 //! the blast table: the braced face of each blast kind as a quarter turn, a slot each
 
 const std = @import("std");
-const mob = @import("../mob.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const entity_mob = @import("../mob.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Blasters = @This();
 
 const no_slot = 255;
 // ways `one` long
 const faces = [4]@Vector(2, i32){
-    .{ 0, engine_fixed.one },
-    .{ -engine_fixed.one, 0 },
-    .{ 0, -engine_fixed.one },
-    .{ engine_fixed.one, 0 },
+    .{ 0, fixed.one },
+    .{ -fixed.one, 0 },
+    .{ 0, -fixed.one },
+    .{ fixed.one, 0 },
 };
 
 n: u8 = 0,
-quarter: [mob.max]u2 = @splat(0),
-spun: [mob.max]bool = @splat(false),
-slot: [mob.max]u8 = @splat(no_slot),
+quarter: [entity_mob.max]u2 = @splat(0),
+spun: [entity_mob.max]bool = @splat(false),
+slot: [entity_mob.max]u8 = @splat(no_slot),
 
 pub fn add(self: *Blasters, i: usize) void {
     self.slot[i] = self.n;
@@ -45,7 +45,7 @@ pub fn face_toward(self: *Blasters, i: usize, direction: @Vector(2, i32)) void {
     var best: u2 = 0;
     var most: i64 = std.math.minInt(i64);
     for (faces, 0..) |face, quarter| {
-        const dot = engine_fixed.dot(face, direction);
+        const dot = fixed.dot(face, direction);
         if (dot > most) {
             most = dot;
             best = @intCast(quarter);

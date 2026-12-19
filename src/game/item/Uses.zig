@@ -1,16 +1,16 @@
 //! the held consumables on the ground: flares burning, the bait (their use: system/world/use.zig)
 
-const engine_fixed = @import("engine:fixed.zig");
-const catalog = @import("catalog.zig");
-const EntityStatus = @import("../entity/Status.zig");
+const fixed = @import("engine:fixed.zig");
+const item_catalog = @import("catalog.zig");
+const Status = @import("../entity/Status.zig");
 
 const Uses = @This();
 
 const max_flares = 4;
-pub const flare_light: catalog.Light = .{ .radius = 80, .color = 0xff3820 };
+pub const flare_light: item_catalog.Light = .{ .radius = 80, .color = 0xff3820 };
 pub const flare_height = 5;
 // the bait's annoying stacks drop one by one on the status clock; how wide it is to a blow
-pub const bait_stack_ticks = EntityStatus.rules.get(.annoying).ticks;
+pub const bait_stack_ticks = Status.rules.get(.annoying).ticks;
 const bait_box_px = 6;
 
 pub const Spot = struct {
@@ -31,5 +31,5 @@ pub fn bait_stacks(self: *const Uses) u3 {
 }
 
 pub fn bait_box(self: *const Uses) [4]i32 {
-    return engine_fixed.box_about(engine_fixed.from_floats(self.bait.at), @splat(bait_box_px));
+    return fixed.box_about(fixed.from_floats(self.bait.at), @splat(bait_box_px));
 }

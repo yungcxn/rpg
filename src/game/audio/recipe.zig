@@ -1,59 +1,59 @@
 //! the game's sounds as chip segment recipes, collected into the build's sfx set
 
 const std = @import("std");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const mob_special = @import("recipe/mob/special.zig");
-const mob_banger = @import("recipe/mob/banger.zig");
-const mob_pigeonhole = @import("recipe/mob/pigeonhole.zig");
-const mob_collie = @import("recipe/mob/collie.zig");
-const mob_tripod = @import("recipe/mob/tripod.zig");
-const world_place = @import("recipe/world/place.zig");
-const mob_crab = @import("recipe/mob/crab.zig");
-const form_wolf = @import("recipe/form/wolf.zig");
-const form_cyborg = @import("recipe/form/cyborg.zig");
-const form_vampire = @import("recipe/form/vampire.zig");
-const form_leopard = @import("recipe/form/leopard.zig");
-const weapon_moon = @import("recipe/weapon/moon.zig");
-const weapon_fallow = @import("recipe/weapon/fallow.zig");
-const weapon_dreck = @import("recipe/weapon/dreck.zig");
-const weapon_shears = @import("recipe/weapon/shears.zig");
-const weapon_boulderhead = @import("recipe/weapon/boulderhead.zig");
-const weapon_reach = @import("recipe/weapon/reach.zig");
-const weapon_glowy = @import("recipe/weapon/glowy.zig");
-const weapon_wellchain = @import("recipe/weapon/wellchain.zig");
-const weapon_kittygun = @import("recipe/weapon/kittygun.zig");
-const mob = @import("recipe/mob.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const recipe_mob_special = @import("recipe/mob/special.zig");
+const recipe_mob_banger = @import("recipe/mob/banger.zig");
+const recipe_mob_pigeonhole = @import("recipe/mob/pigeonhole.zig");
+const recipe_mob_collie = @import("recipe/mob/collie.zig");
+const recipe_mob_tripod = @import("recipe/mob/tripod.zig");
+const place = @import("recipe/world/place.zig");
+const recipe_mob_crab = @import("recipe/mob/crab.zig");
+const recipe_form_wolf = @import("recipe/form/wolf.zig");
+const recipe_form_cyborg = @import("recipe/form/cyborg.zig");
+const recipe_form_vampire = @import("recipe/form/vampire.zig");
+const recipe_form_leopard = @import("recipe/form/leopard.zig");
+const recipe_weapon_moon = @import("recipe/weapon/moon.zig");
+const recipe_weapon_fallow = @import("recipe/weapon/fallow.zig");
+const recipe_weapon_dreck = @import("recipe/weapon/dreck.zig");
+const recipe_weapon_shears = @import("recipe/weapon/shears.zig");
+const recipe_weapon_boulderhead = @import("recipe/weapon/boulderhead.zig");
+const recipe_weapon_reach = @import("recipe/weapon/reach.zig");
+const recipe_weapon_glowy = @import("recipe/weapon/glowy.zig");
+const recipe_weapon_wellchain = @import("recipe/weapon/wellchain.zig");
+const recipe_weapon_kittygun = @import("recipe/weapon/kittygun.zig");
+const recipe_mob = @import("recipe/mob.zig");
 const mob_fatigue = @import("recipe/mob/fatigue.zig");
-const weapon_hedgecutter = @import("recipe/weapon/hedgecutter.zig");
-const weapon_bridgebreaker = @import("recipe/weapon/bridgebreaker.zig");
+const recipe_weapon_hedgecutter = @import("recipe/weapon/hedgecutter.zig");
+const recipe_weapon_bridgebreaker = @import("recipe/weapon/bridgebreaker.zig");
 const scroll_status = @import("recipe/scroll/status.zig");
 const scroll_fire = @import("recipe/scroll/fire.zig");
 const scroll_thunder = @import("recipe/scroll/thunder.zig");
 const scroll_glove = @import("recipe/scroll/glove.zig");
-const world_cloud = @import("recipe/world/cloud.zig");
-const weapon = @import("recipe/weapon.zig");
+const recipe_world_cloud = @import("recipe/world/cloud.zig");
+const recipe_weapon = @import("recipe/weapon.zig");
 const ui = @import("recipe/ui.zig");
-const item = @import("recipe/item.zig");
-const card = @import("recipe/card.zig");
+const recipe_item = @import("recipe/item.zig");
+const recipe_card = @import("recipe/card.zig");
 const world_object = @import("recipe/world/object.zig");
-const world_people = @import("recipe/world/people.zig");
+const people = @import("recipe/world/people.zig");
 const world_touch = @import("recipe/world/touch.zig");
 const speech = @import("recipe/speech.zig");
-const player = @import("recipe/player.zig");
+const recipe_player = @import("recipe/player.zig");
 const part = @import("recipe/part.zig");
-const combo = @import("recipe/combo.zig");
+const recipe_combo = @import("recipe/combo.zig");
 
-const Seg = engine_audio_synth.Segment;
+const Seg = audio_synth.Segment;
 pub const a5 = part.a5;
 pub const c6 = part.c6;
 pub const e6 = part.e6;
 pub const voice_hz = speech.voice_hz;
-pub const tripod_whine_rise = mob_tripod.tripod_whine_rise;
-pub const tripod_blink = mob_tripod.tripod_blink;
-pub const tripod_whine_last = mob_tripod.tripod_whine_last;
-pub const crab_spin_windup = mob_crab.crab_spin_windup;
-pub const crab_spin_active = mob_crab.crab_spin_active;
-pub const crab_cap_lands = mob_crab.crab_cap_lands;
+pub const tripod_whine_rise = recipe_mob_tripod.tripod_whine_rise;
+pub const tripod_blink = recipe_mob_tripod.tripod_blink;
+pub const tripod_whine_last = recipe_mob_tripod.tripod_whine_last;
+pub const crab_spin_windup = recipe_mob_crab.crab_spin_windup;
+pub const crab_spin_active = recipe_mob_crab.crab_spin_active;
+pub const crab_cap_lands = recipe_mob_crab.crab_cap_lands;
 
 // its recipe is a decl of that name in one family file (segments checks both ways); kept by
 // hand: the ambience's jitter seeds by an Id's index (kb sound)
@@ -486,45 +486,45 @@ pub const Id = enum {
 };
 
 const families = .{
-    combo,
-    player,
+    recipe_combo,
+    recipe_player,
     speech,
     ui,
-    item,
-    card,
+    recipe_item,
+    recipe_card,
     world_object,
-    world_people,
+    people,
     world_touch,
-    weapon,
-    mob,
+    recipe_weapon,
+    recipe_mob,
     mob_fatigue,
-    weapon_hedgecutter,
-    weapon_bridgebreaker,
+    recipe_weapon_hedgecutter,
+    recipe_weapon_bridgebreaker,
     scroll_status,
     scroll_fire,
     scroll_thunder,
     scroll_glove,
-    world_cloud,
-    form_wolf,
-    form_cyborg,
-    form_vampire,
-    form_leopard,
-    weapon_moon,
-    weapon_fallow,
-    weapon_dreck,
-    weapon_shears,
-    weapon_boulderhead,
-    weapon_reach,
-    weapon_glowy,
-    weapon_wellchain,
-    weapon_kittygun,
-    mob_crab,
-    world_place,
-    mob_tripod,
-    mob_collie,
-    mob_banger,
-    mob_special,
-    mob_pigeonhole,
+    recipe_world_cloud,
+    recipe_form_wolf,
+    recipe_form_cyborg,
+    recipe_form_vampire,
+    recipe_form_leopard,
+    recipe_weapon_moon,
+    recipe_weapon_fallow,
+    recipe_weapon_dreck,
+    recipe_weapon_shears,
+    recipe_weapon_boulderhead,
+    recipe_weapon_reach,
+    recipe_weapon_glowy,
+    recipe_weapon_wellchain,
+    recipe_weapon_kittygun,
+    recipe_mob_crab,
+    place,
+    recipe_mob_tripod,
+    recipe_mob_collie,
+    recipe_mob_banger,
+    recipe_mob_special,
+    recipe_mob_pigeonhole,
 };
 
 pub const segments = blk: {
@@ -557,7 +557,7 @@ pub const offsets = blk: {
     var o: [std.enums.values(Id).len + 1]usize = undefined;
     o[0] = 0;
     for (std.enums.values(Id), 0..) |s, i| o[i + 1] =
-        o[i] + engine_audio_synth.samples_of(segments.get(s));
+        o[i] + audio_synth.samples_of(segments.get(s));
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];

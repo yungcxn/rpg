@@ -4,8 +4,8 @@ const std = @import("std");
 const palette = @import("palette");
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Strip = @import("Strip.zig");
-const fx = @import("fx.zig");
+const FormStrip = @import("Strip.zig");
+const form_fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 const art = @import("art");
 
@@ -41,7 +41,7 @@ fn eye_at(rig: Rig, frame: usize, cx: f64) [2]f64 {
     for (rig.frames[frame], 0..) |row, y| for (row, 0..) |index, x| {
         if (index == @backingInt(
             palette.Color.orange,
-        )) return .{ ox + fx.float(x), oy + fx.float(y) };
+        )) return .{ ox + form_fx.float(x), oy + form_fx.float(y) };
     };
     return .{ cx, ground - 36 };
 }
@@ -89,7 +89,7 @@ fn dark_cloud(
             const ex = (xf - cx) / w;
             const ey = (yf - cy) / h;
             var e = ex * ex + ey * ey;
-            e += 0.18 * @sin(xf * 0.9 + fx.float(i)) * @cos(yf * 1.3 + fx.float(i) * 2);
+            e += 0.18 * @sin(xf * 0.9 + form_fx.float(i)) * @cos(yf * 1.3 + form_fx.float(i) * 2);
             if (e > 1) continue;
             const color = color: {
                 if (e < 0.3) break :color g[0];
@@ -106,7 +106,7 @@ fn dark_cloud(
 fn ribbon(c: Canvas, x0: f64, x1: f64, y: f64, phase: f64, thick: f64) void {
     const n: usize = 28;
     for (0..n) |k| {
-        const t = fx.float(k) / fx.float(n - 1);
+        const t = form_fx.float(k) / form_fx.float(n - 1);
         const yy = y + @sin(t * 9 + phase) * 2.2;
         c.disc(lerp(x0, x1, t), yy, 0.8 + (1 - @abs(t - 0.5) * 2) * thick, .red, 1.0);
     }
@@ -165,7 +165,7 @@ pub fn look_strip(env: Env, look: Look) ![]Canvas {
         const ry = @max(2.5, cloud[2] * 0.55);
         dark_cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, colors);
         if (cloud[1] > 9) {
-            ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, fx.float(i) * 1.3, 0.5);
+            ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, form_fx.float(i) * 1.3, 0.5);
             eyes_pair(c.*, cx + cloud[1] * 0.7, ground - 6);
             c.line(
                 cx - len * 1.2 - 8,
@@ -203,10 +203,10 @@ pub fn blend(env: Env, night: f64, from: usize) ![]Canvas {
 
 test "the dither shows exactly as many cells of a 4x4 block as the level says" {
     for (0..17) |level| {
-        const night = fx.float(level) / 16.0;
+        const night = form_fx.float(level) / 16.0;
         var shown: usize = 0;
         for (0..4) |y| for (0..4) |x| {
-            if (dusk_shows(fx.float(x), fx.float(y), night)) shown += 1;
+            if (dusk_shows(form_fx.float(x), form_fx.float(y), night)) shown += 1;
         };
         try std.testing.expectEqual(level, shown);
     }
@@ -214,10 +214,10 @@ test "the dither shows exactly as many cells of a 4x4 block as the level says" {
 
 test "every level keeps the cells of the level below: the blend only adds dusk" {
     for (0..16) |level| {
-        const low = fx.float(level) / 16.0;
-        const high = fx.float(level + 1) / 16.0;
+        const low = form_fx.float(level) / 16.0;
+        const high = form_fx.float(level + 1) / 16.0;
         for (0..4) |y| for (0..4) |x| {
-            const at = .{ fx.float(x), fx.float(y) };
+            const at = .{ form_fx.float(x), form_fx.float(y) };
             if (!dusk_shows(at[0], at[1], low)) continue;
             try std.testing.expect(dusk_shows(at[0], at[1], high));
         };
@@ -231,8 +231,8 @@ test "the factor is clamped: nothing below 0 or past 1, never a bad value" {
         try std.testing.expectEqual(@as(f64, 1), dusk_keep(night));
     }
     for (0..4) |y| for (0..4) |x| {
-        try std.testing.expect(!dusk_shows(fx.float(x), fx.float(y), std.math.nan(f64)));
-        try std.testing.expect(dusk_shows(fx.float(x), fx.float(y), 2));
+        try std.testing.expect(!dusk_shows(form_fx.float(x), form_fx.float(y), std.math.nan(f64)));
+        try std.testing.expect(dusk_shows(form_fx.float(x), form_fx.float(y), 2));
     };
 }
 
@@ -240,13 +240,13 @@ test "the dither runs the same across the whole canvas, 4 px blocks" {
     const night = 0.5;
     for (0..8) |y| for (0..8) |x| {
         try std.testing.expectEqual(
-            dusk_shows(fx.float(x), fx.float(y), night),
-            dusk_shows(fx.float(x % 4), fx.float(y % 4), night),
+            dusk_shows(form_fx.float(x), form_fx.float(y), night),
+            dusk_shows(form_fx.float(x % 4), form_fx.float(y % 4), night),
         );
     };
 }
 
-fn look_of(comptime look: Look) Strip {
+fn look_of(comptime look: Look) FormStrip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
             return look_strip(env, look);
@@ -256,7 +256,7 @@ fn look_of(comptime look: Look) Strip {
     return .{ .name = name, .frames = frames, .make = make, .w = width, .h = height };
 }
 
-fn blend_of(comptime percent: usize, comptime from: usize) Strip {
+fn blend_of(comptime percent: usize, comptime from: usize) FormStrip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
             return blend(env, @as(f64, percent) / 100.0, from);
@@ -271,7 +271,7 @@ fn blend_of(comptime percent: usize, comptime from: usize) Strip {
     };
 }
 
-pub const strips = [_]Strip{
+pub const strips = [_]FormStrip{
     look_of(.cold),    look_of(.dusk),
     blend_of(0, 0),    blend_of(50, 14),
     blend_of(100, 24),

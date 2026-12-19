@@ -1,14 +1,14 @@
 //! the collie as a sprite: its frames by what it does
-const EntityMobs = @import("../../entity/Mobs.zig");
+const Mobs = @import("../../entity/Mobs.zig");
 const timing = @import("../timing.zig");
 const entity_mob_collie = @import("../../entity/mob/collie.zig");
 const art_mob_collie = @import("../../art/mob/collie.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const EntityMobHerd = @import("../../entity/mob/Herd.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const Herd = @import("../../entity/mob/Herd.zig");
 const art_mob_crab = @import("../../art/mob/crab.zig");
-const Seen = @import("Seen.zig");
+const MobSeen = @import("Seen.zig");
 
 pub const eye = [3]f32{ 16, 25, 8 };
 pub const tiles = [2]usize{ art_mob_crab.w, 2 };
@@ -30,18 +30,18 @@ pub const on_feet = timing.feet_cells(&.{}, &.{
     art_mob_collie.whistle,
 });
 
-pub fn lamp_open(mobs: *const EntityMobs, i: usize) bool {
+pub fn lamp_open(mobs: *const Mobs, i: usize) bool {
     return mobs.kind[i] == .collie and mobs.quiet and mobs.state[i] == .patrol;
 }
 
-pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
+pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
     const mobs = seen.mobs;
     const tick = seen.tick;
-    const dir = EngineSheetStrip.facing(mobs.face[i]);
+    const dir = SheetStrip.facing(mobs.face[i]);
     const move: entity_mob_collie.Move = @fromBackingInt(@intCast(mobs.pick[i]));
-    const blink = (EntityMobHerd.call_ticks -| mobs.timer[i]) / timing.call_blink_ticks % 2;
+    const blink = (Herd.call_ticks -| mobs.timer[i]) / timing.call_blink_ticks % 2;
     const gallop = tick / gallop_ticks % 2;
-    const anim: EngineSheetStrip, const frame: u32 = switch (mobs.state[i]) {
+    const anim: SheetStrip, const frame: u32 = switch (mobs.state[i]) {
         .patrol => if (lamp_open(mobs, i) and !mobs.walked[i])
             .{ art_mob_collie.crouch.get(dir), 0 }
         else
@@ -70,8 +70,8 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
         .stagger => .{ art_mob_collie.hurt.get(dir), @backingInt(art_mob_collie.Hurt.hit) },
         .open => .{ art_mob_collie.hurt.get(dir), @backingInt(art_mob_collie.Hurt.dazed) },
         .down => .{
-            EngineSheetStrip.mirrored(art_mob_collie.death, dir),
-            EngineSheetStrip.countdown_frame(
+            SheetStrip.mirrored(art_mob_collie.death, dir),
+            SheetStrip.countdown_frame(
                 mobs.row(i).death,
                 mobs.timer[i],
                 art_mob_collie.death.frames,
@@ -82,11 +82,11 @@ pub fn sprite(seen: Seen, i: usize) engine_shader_layout.Sprite {
     };
 
     const x =
-        mobs.drawn_at(i)[0] + (mobs.size_px(i) - art_mob_crab.w * engine_shader_layout.tile_px) / 2;
-    const cell = anim.cell(frame);
+        mobs.drawn_at(i)[0] + (mobs.size_px(i) - art_mob_crab.w * layout.tile_px) / 2;
+    const sheet_cell = anim.cell(frame);
     const at = mobs.drawn_at(i)[1];
-    return engine_sheet_cell.feet_up(
-        engine_sheet_cell.sprite(x, at, cell, art_mob_crab.w, 2),
+    return cell.feet_up(
+        cell.sprite(x, at, sheet_cell, art_mob_crab.w, 2),
         art_mob_collie.feet_up,
     );
 }

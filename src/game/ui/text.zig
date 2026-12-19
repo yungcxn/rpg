@@ -3,9 +3,9 @@
 const std = @import("std");
 const engine_text = @import("engine:text.zig");
 const art_font = @import("../art/font.zig");
-const art_base_font_face = @import("../art/base/font_face.zig");
-const art_base_ink = @import("../art/base/ink.zig");
-const TextStrings = @import("text/Strings.zig");
+const font_face = @import("../art/base/font_face.zig");
+const base_ink = @import("../art/base/ink.zig");
+const Strings = @import("text/Strings.zig");
 const build_options = @import("build_options");
 
 pub const layout = engine_text.Layout(@This());
@@ -15,7 +15,7 @@ const files = .{@import("text/en.zig")};
 
 /// the fit checks hold over all of them
 pub const languages = blk: {
-    var out: [files.len]*const TextStrings = undefined;
+    var out: [files.len]*const Strings = undefined;
     for (files, &out) |file, *l| l.* = &file.strings;
     break :blk out;
 };
@@ -41,8 +41,8 @@ pub const glyph_count = art_font.chars.len;
 
 // the faces a box draws its plain and bold runs in; drop: letters may sink a px as they type
 pub const Look = struct {
-    plain: art_base_font_face.Face = .plain,
-    bold: art_base_font_face.Face = .bold,
+    plain: font_face.Face = .plain,
+    bold: font_face.Face = .bold,
     drop: bool = false,
     line: u8 = art_font.line,
 };
@@ -94,7 +94,7 @@ pub fn drop(look: Look) i32 {
 }
 
 // bold in the bold face glints gild along the run
-pub fn faces(style: Style, look: Look) [2]?art_base_font_face.Face {
+pub fn faces(style: Style, look: Look) [2]?font_face.Face {
     return switch (style) {
         .plain => .{ look.plain, null },
         .bold => .{ look.bold, if (look.bold == .bold) .gild else null },
@@ -106,11 +106,11 @@ const Inked = struct { x0: u8, x1: u8, y0: u8, y1: u8 };
 
 const inked = blk: {
     @setEvalBranchQuota(100_000);
-    var table: std.EnumArray(art_base_font_face.Face, [glyph_count]Inked) = .initUndefined();
-    for (std.enums.values(art_base_font_face.Face)) |face| {
+    var table: std.EnumArray(font_face.Face, [glyph_count]Inked) = .initUndefined();
+    for (std.enums.values(font_face.Face)) |face| {
         var row: [glyph_count]Inked = undefined;
         for (&row, 0..) |*box_of, i| {
-            const ink = art_base_ink.tile(i, art_font.rows.get(face));
+            const ink = base_ink.tile(i, art_font.rows.get(face));
             box_of.* = .{ .x0 = ink.x0, .x1 = ink.x1, .y0 = ink.y0, .y1 = ink.y1 };
         }
         table.set(face, row);
@@ -118,7 +118,7 @@ const inked = blk: {
     break :blk table;
 };
 
-pub fn box(face: art_base_font_face.Face, glyph: usize) Inked {
+pub fn box(face: font_face.Face, glyph: usize) Inked {
     return inked.getPtrConst(face)[glyph];
 }
 

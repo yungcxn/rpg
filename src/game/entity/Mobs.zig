@@ -6,21 +6,21 @@
 const std = @import("std");
 const Mobs = @This();
 const world_grid = @import("../world/grid.zig");
-const MobHerd = @import("mob/Herd.zig");
-const MobBlasters = @import("mob/Blasters.zig");
-const MobReel = @import("mob/Reel.zig");
-const MobFatigue = @import("mob/Fatigue.zig");
-const mob_special = @import("mob/special.zig");
-const mob = @import("mob.zig");
-const mob_act = @import("mob/act.zig");
+const Herd = @import("mob/Herd.zig");
+const Blasters = @import("mob/Blasters.zig");
+const Reel = @import("mob/Reel.zig");
+const Fatigue = @import("mob/Fatigue.zig");
+const entity_mob_special = @import("mob/special.zig");
+const entity_mob = @import("mob.zig");
+const act = @import("mob/act.zig");
 const mob_kind = @import("mob/kind.zig");
-const WorldClouds = @import("../world/Clouds.zig");
-const EngineRng = @import("engine:Rng.zig");
-const EngineTileBand = @import("engine:tile/Band.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const mob_tripod = @import("mob/tripod.zig");
+const Clouds = @import("../world/Clouds.zig");
+const Rng = @import("engine:Rng.zig");
+const Band = @import("engine:tile/Band.zig");
+const fixed = @import("engine:fixed.zig");
+const entity_mob_tripod = @import("mob/tripod.zig");
 
-pub const Set = std.StaticBitSet(mob.max);
+pub const Set = std.StaticBitSet(entity_mob.max);
 pub const no_bump = 255;
 
 // a misfired attack's extra stand on top of its recover
@@ -28,9 +28,9 @@ pub const stall_ticks = 24;
 
 pub const alert_ticks = 22;
 pub const stagger_ticks = 14;
-const stagger_push = engine_fixed.sub(1.8);
+const stagger_push = fixed.sub(1.8);
 pub const open_ticks = 60;
-const parry_push = engine_fixed.sub(1.2);
+const parry_push = fixed.sub(1.2);
 
 /// the push (subpixels a tick, fading) that carries a staggered mob `distance` subpixels before
 /// it stands again
@@ -48,7 +48,7 @@ fn push_over(distance: i32, ticks: u16) i32 {
 const fade_sum_bits = 16;
 // one over the fade's sum over 0..63 ticks in 1/65536; past that the sum stays (keep^64 ~ 0)
 const push_per_fade_sum = blk: {
-    const keep = @as(f64, mob_special.push_keep) / 100;
+    const keep = @as(f64, entity_mob_special.push_keep) / 100;
     var out: [64]i64 = undefined;
     out[0] = 0;
     var sum: f64 = 0;
@@ -75,20 +75,20 @@ const ways = blk: {
     var out: [angle_steps]@Vector(2, i32) = undefined;
     for (&out, 0..) |*way, k| {
         const angle = @as(f64, @floatFromInt(k)) / angle_steps_per_radian;
-        way.* = .{ engine_fixed.sub(@cos(angle)), engine_fixed.sub(@sin(angle)) };
+        way.* = .{ fixed.sub(@cos(angle)), fixed.sub(@sin(angle)) };
     }
     break :blk out;
 };
 // a lock in chaff jumps to a new point round its target every `lock_jump_ticks`, up to
 // `scatter` from it per step of chaff density
 const lock_jump_ticks = 8;
-const scatter = engine_fixed.sub(2);
+const scatter = fixed.sub(2);
 
 n: u8 = 0,
-kind: [mob.max]mob.Kind = @splat(.grazer),
+kind: [entity_mob.max]entity_mob.Kind = @splat(.grazer),
 // positions and steps in subpixels (engine/fixed.zig); aim a way `one` long or a push a tick,
 // face a way `one` long, bend the collie drive's turn a tick (mob/collie_drive.zig turn)
-home: [mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
+home: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
 // FIXME perf: decision (the user 2026-12-18, "the whole game on full pixels, float coords removed,
 //   best for non clipping physics"): sim positions and velocities as i32 fixed point, 8 fraction
 //   bits (1/256 art px, snes style subpixels; range +-8.3M px), here and in Player, Shots, Carry,
@@ -102,39 +102,39 @@ home: [mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
 //   the same integers; dump layout stamps change
 //   gain: no float drift or tunneling, integer math in every hot loop; render snap already comes
 //   from the art resolution step, so this step is for physics and determinism, not the gpu
-pos: [mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
-state: [mob.max]mob.State = @splat(.patrol),
-timer: [mob.max]u16 = @splat(0),
-hp: [mob.max]u16 = @splat(mob_kind.base.hp),
-poise: [mob.max]u8 = @splat(mob_kind.base.poise),
-poise_rest: [mob.max]u8 = @splat(0),
-pick: [mob.max]u8 = @splat(0),
-aim: [mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
-face: [mob.max]@Vector(2, i32) = @splat(.{ 0, engine_fixed.one }),
-bend: [mob.max]@Vector(2, i32) = @splat(.{ engine_fixed.one, 0 }),
-herd: MobHerd = .{},
-blasters: MobBlasters = .{},
-tripods: mob_tripod.Tripods = .{},
-reels: [mob.max]MobReel = @splat(.{}),
-fatigue: [mob.max]MobFatigue = @splat(.{}),
-walked: [mob.max]bool = @splat(false),
-bump: [mob.max]u8 = @splat(no_bump),
+pos: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
+state: [entity_mob.max]entity_mob.State = @splat(.patrol),
+timer: [entity_mob.max]u16 = @splat(0),
+hp: [entity_mob.max]u16 = @splat(mob_kind.base.hp),
+poise: [entity_mob.max]u8 = @splat(mob_kind.base.poise),
+poise_rest: [entity_mob.max]u8 = @splat(0),
+pick: [entity_mob.max]u8 = @splat(0),
+aim: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, 0 }),
+face: [entity_mob.max]@Vector(2, i32) = @splat(.{ 0, fixed.one }),
+bend: [entity_mob.max]@Vector(2, i32) = @splat(.{ fixed.one, 0 }),
+herd: Herd = .{},
+blasters: Blasters = .{},
+tripods: entity_mob_tripod.Tripods = .{},
+reels: [entity_mob.max]Reel = @splat(.{}),
+fatigue: [entity_mob.max]Fatigue = @splat(.{}),
+walked: [entity_mob.max]bool = @splat(false),
+bump: [entity_mob.max]u8 = @splat(no_bump),
 // gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
-held: std.StaticBitSet(mob.max) = .empty,
+held: std.StaticBitSet(entity_mob.max) = .empty,
 quiet: bool = false,
-awake_band: EngineTileBand = EngineTileBand.everywhere,
+awake_band: Band = Band.everywhere,
 // the target's step since last tick and where it was then (track sets them)
 target_drift: @Vector(2, i32) = .{ 0, 0 },
 target_was: ?@Vector(2, i32) = null,
 // the clouds each body stands in and the target's (system/world/cloud.zig sets them each tick)
-air: [mob.max]WorldClouds.Air = @splat(.{}),
-target_air: WorldClouds.Air = .{},
+air: [entity_mob.max]Clouds.Air = @splat(.{}),
+target_air: Clouds.Air = .{},
 
 /// homes in whole px
-pub fn init(homes: []const [2]i32, kind_list: []const mob.Kind) Mobs {
-    var out: Mobs = .{ .n = @min(homes.len, mob.max) };
+pub fn init(homes: []const [2]i32, kind_list: []const entity_mob.Kind) Mobs {
+    var out: Mobs = .{ .n = @min(homes.len, entity_mob.max) };
     for (homes[0..out.n], kind_list[0..out.n], 0..) |home, kind, i| {
-        out.home[i] = engine_fixed.from_px(home);
+        out.home[i] = fixed.from_px(home);
         out.pos[i] = out.home[i];
         out.kind[i] = kind;
         out.hp[i] = mob_kind.table.get(kind).hp;
@@ -142,10 +142,10 @@ pub fn init(homes: []const [2]i32, kind_list: []const mob.Kind) Mobs {
     }
     for (0..out.n) |i| {
         if (mob_kind.table.get(out.kind[i]).herd != .member) continue;
-        var near_squared = @as(i64, MobHerd.join_reach) * MobHerd.join_reach;
+        var near_squared = @as(i64, Herd.join_reach) * Herd.join_reach;
         var lead: ?usize = null;
         for (0..out.n) |other| {
-            const squared = engine_fixed.squared(out.home[other] - out.home[i]);
+            const squared = fixed.squared(out.home[other] - out.home[i]);
             const leads = mob_kind.table.get(out.kind[other]).herd == .leader;
             if (!leads or squared >= near_squared) continue;
             near_squared = squared;
@@ -178,7 +178,7 @@ pub fn tracked(self: *const Mobs, i: usize) bool {
 
 pub fn chaffed(self: *const Mobs, i: usize) bool {
     const chaff = @max(self.air[i].chaff, self.target_air.chaff);
-    return self.row(i).beam != null and chaff >= WorldClouds.chaffed_at;
+    return self.row(i).beam != null and chaff >= Clouds.chaffed_at;
 }
 
 // the point a lock follows: the target, or in chaff a point scattered round it
@@ -190,18 +190,18 @@ pub fn lock_on(
 ) @Vector(2, i32) {
     if (!self.chaffed(i)) return target;
     const chaff: i32 = @max(self.air[i].chaff, self.target_air.chaff);
-    const way = way_of(EngineRng.mix(tick / lock_jump_ticks, @intCast(i)));
-    return target + engine_fixed.scale(way, chaff * scatter);
+    const way = way_of(Rng.mix(tick / lock_jump_ticks, @intCast(i)));
+    return target + fixed.scale(way, chaff * scatter);
 }
 
-pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, i32)) mob.Event {
+pub fn smelled(self: *Mobs, i: usize, target: @Vector(2, i32)) entity_mob.Event {
     const event = self.spots(i, target);
     return if (self.row(i).herd == .leader) event else .scent;
 }
 
-pub fn spots(self: *Mobs, i: usize, target: @Vector(2, i32)) mob.Event {
+pub fn spots(self: *Mobs, i: usize, target: @Vector(2, i32)) entity_mob.Event {
     const mid = self.middle(i);
-    self.face[i] = engine_fixed.unit(target - mid);
+    self.face[i] = fixed.unit(target - mid);
     if (self.row(i).herd == .leader and self.herd.whistle(self, i, target)) return .alert;
     self.state[i] = .alert;
     self.timer[i] = alert_ticks;
@@ -214,12 +214,12 @@ pub fn wind_up(
     i: usize,
     attack: u8,
     to: @Vector(2, i32),
-) mob.Event {
+) entity_mob.Event {
     if (kind.herd == .member) self.herd.set_call(i, 0);
     self.pick[i] = attack;
     self.state[i] = .windup;
     self.timer[i] = kind.attacks[attack].windup;
-    self.aim[i] = engine_fixed.unit(to);
+    self.aim[i] = fixed.unit(to);
     self.face[i] = self.aim[i];
     return .windup;
 }
@@ -243,22 +243,22 @@ pub fn base_of(self: *const Mobs, i: usize) [4]i32 {
 }
 
 fn box_at(self: *const Mobs, i: usize, box: [4]i32) [4]i32 {
-    const at = engine_fixed.px(self.pos[i]);
+    const at = fixed.px(self.pos[i]);
     return .{ at[0] + box[0], at[1] + box[1], box[2], box[3] };
 }
 
 pub fn strike_box(self: *const Mobs, i: usize) [4]i32 {
-    const claw = engine_fixed.scale(self.aim[i], self.strike(i).claw);
-    return engine_fixed.stretched(self.body_of(i), engine_fixed.nearest_px(claw));
+    const claw = fixed.scale(self.aim[i], self.strike(i).claw);
+    return fixed.stretched(self.body_of(i), fixed.nearest_px(claw));
 }
 
 pub fn middle(self: *const Mobs, i: usize) @Vector(2, i32) {
-    return self.pos[i] + engine_fixed.middle(self.row(i).body);
+    return self.pos[i] + fixed.middle(self.row(i).body);
 }
 
 /// the ground under the body's middle, in subpixels
 pub fn foot_y(self: *const Mobs, i: usize) i32 {
-    return self.middle(i)[1] + self.row(i).feet_dy * engine_fixed.one;
+    return self.middle(i)[1] + self.row(i).feet_dy * fixed.one;
 }
 
 pub fn size_px(self: *const Mobs, i: usize) f32 {
@@ -267,7 +267,7 @@ pub fn size_px(self: *const Mobs, i: usize) f32 {
 
 /// the sprite's corner in whole px, where the view draws it
 pub fn drawn_at(self: *const Mobs, i: usize) @Vector(2, f32) {
-    return @floatFromInt(engine_fixed.px(self.pos[i]));
+    return @floatFromInt(fixed.px(self.pos[i]));
 }
 
 pub fn alive(self: *const Mobs, i: usize) bool {
@@ -294,29 +294,29 @@ pub fn open(self: *const Mobs, i: usize) bool {
 pub fn in_blast(self: *const Mobs, i: usize, at: @Vector(2, i32)) bool {
     const blast = self.row(i).blast orelse return false;
     const offset = at - self.middle(i);
-    if (!engine_fixed.within(offset, .{ 0, 0 }, blast.depth)) return false;
-    const len = engine_fixed.len(offset);
+    if (!fixed.within(offset, .{ 0, 0 }, blast.depth)) return false;
+    const len = fixed.len(offset);
     if (len == 0) return true;
-    const along = engine_fixed.dot(offset, self.blasters.cone(i));
+    const along = fixed.dot(offset, self.blasters.cone(i));
     return along >= @as(i64, half_cone_cos.get(self.kind[i])) * len;
 }
 
 // the cosine of half a blaster's cone times `one`, per kind (0 for a kind without a blast)
 const half_cone_cos = blk: {
-    var out: std.EnumArray(mob.Kind, i32) = .initFill(0);
-    for (std.enums.values(mob.Kind)) |kind| if (mob_kind.table.get(kind).blast) |blast| {
-        out.set(kind, engine_fixed.sub(@cos(std.math.degreesToRadians(blast.cone / 2))));
+    var out: std.EnumArray(entity_mob.Kind, i32) = .initFill(0);
+    for (std.enums.values(entity_mob.Kind)) |kind| if (mob_kind.table.get(kind).blast) |blast| {
+        out.set(kind, fixed.sub(@cos(std.math.degreesToRadians(blast.cone / 2))));
     };
     break :blk out;
 };
 
 pub fn in_ring(self: *const Mobs, i: usize, at: @Vector(2, i32)) bool {
     const blast = self.row(i).blast orelse return false;
-    return engine_fixed.within(self.middle(i), at, blast.ring);
+    return fixed.within(self.middle(i), at, blast.ring);
 }
 
 pub fn feet(self: *const Mobs, i: usize) @Vector(2, i32) {
-    return self.pos[i] + engine_fixed.middle(self.row(i).base);
+    return self.pos[i] + fixed.middle(self.row(i).base);
 }
 
 pub fn track(self: *Mobs, target: @Vector(2, i32)) void {
@@ -333,13 +333,13 @@ pub fn sees(
 ) bool {
     const beam = self.row(i).beam orelse return false;
     const feet_at = self.feet(i);
-    if (!self.alive(i) or !engine_fixed.within(feet_at, target, beam.range)) return false;
+    if (!self.alive(i) or !fixed.within(feet_at, target, beam.range)) return false;
     if (!in_view(beam, feet_at, target)) return false;
     return clear(cover, feet_at, target);
 }
 
 fn clear(cover: *const world_grid.Tiles.Solid, from: @Vector(2, i32), to: @Vector(2, i32)) bool {
-    return world_grid.Sight.clear(cover, engine_fixed.px(from), engine_fixed.px(to));
+    return world_grid.Sight.clear(cover, fixed.px(from), fixed.px(to));
 }
 
 pub fn beam_held(self: *const Mobs, i: usize) bool {
@@ -360,8 +360,8 @@ pub fn lookout(
     const kind = self.row(i);
     const beam = kind.beam.?;
     const lead = self.target_drift * @as(@Vector(2, i32), @splat(beam.lead));
-    const far = !engine_fixed.within(lead, .{ 0, 0 }, beam.lead_most);
-    const ahead = if (far) engine_fixed.scale(engine_fixed.unit(lead), beam.lead_most) else lead;
+    const far = !fixed.within(lead, .{ 0, 0 }, beam.lead_most);
+    const ahead = if (far) fixed.scale(fixed.unit(lead), beam.lead_most) else lead;
     return .{
         .cover = cover,
         .beam = beam,
@@ -393,11 +393,11 @@ pub fn plan(
 pub fn beam_line(self: *const Mobs, i: usize, cover: *const world_grid.Tiles.Solid) [2][2]i32 {
     const beam = self.row(i).beam.?;
     const feet_at = self.feet(i);
-    const from = engine_fixed.px(feet_at);
+    const from = fixed.px(feet_at);
     const aimed = self.tripods.of(i).beam;
-    if (self.tripods.of(i).spent) return .{ from, engine_fixed.px(aimed) };
-    const reach = engine_fixed.scale(engine_fixed.unit(aimed - feet_at), beam.length);
-    return .{ from, world_grid.Sight.last_clear(cover, from, engine_fixed.px(feet_at + reach)) };
+    if (self.tripods.of(i).spent) return .{ from, fixed.px(aimed) };
+    const reach = fixed.scale(fixed.unit(aimed - feet_at), beam.length);
+    return .{ from, world_grid.Sight.last_clear(cover, from, fixed.px(feet_at + reach)) };
 }
 
 pub fn update(
@@ -407,13 +407,13 @@ pub fn update(
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
-) ?mob.Event {
+) ?entity_mob.Event {
     if (self.asleep(i)) {
         self.rest(i);
         return null;
     }
     switch (self.kind[i]) {
-        inline else => |k| return mob_act.act(
+        inline else => |k| return act.act(
             self,
             mob_kind.table.get(k),
             i,
@@ -426,15 +426,15 @@ pub fn update(
 }
 
 pub fn asleep(self: *const Mobs, i: usize) bool {
-    const home = engine_fixed.px(self.home_middle(i));
-    const at = engine_fixed.px(self.middle(i));
+    const home = fixed.px(self.home_middle(i));
+    const at = fixed.px(self.middle(i));
     return !self.awake_band.holds(at) and !self.awake_band.holds(home);
 }
 
 /// the middle of its sprite standing at home
 pub fn home_middle(self: *const Mobs, i: usize) @Vector(2, i32) {
     const size = self.row(i).size;
-    return self.home[i] + engine_fixed.middle(.{ 0, 0, size, size });
+    return self.home[i] + fixed.middle(.{ 0, 0, size, size });
 }
 
 pub fn rest(self: *Mobs, i: usize) void {
@@ -470,7 +470,7 @@ pub fn landed(self: *Mobs, i: usize) void {
     }
     self.state[i] = .recover;
     self.timer[i] = attack.recover;
-    self.aim[i] = engine_fixed.scale(self.aim[i], -@divTrunc(attack.speed, bounce_divisor));
+    self.aim[i] = fixed.scale(self.aim[i], -@divTrunc(attack.speed, bounce_divisor));
 }
 
 /// held on a blade (Dreck's stuck twist, Shears' snap): a struck one stands where it is,
@@ -516,7 +516,7 @@ pub fn stagger(self: *Mobs, i: usize, from: @Vector(2, i32)) bool {
     self.held.unset(i);
     self.drop_count(i);
     self.timer[i] = stagger_ticks;
-    self.aim[i] = engine_fixed.scale(engine_fixed.unit(mid - from), stagger_push);
+    self.aim[i] = fixed.scale(fixed.unit(mid - from), stagger_push);
     return true;
 }
 /// thrown along `push` (subpixels a tick, fading as a stagger push) by a move's knock
@@ -547,10 +547,10 @@ pub fn parried(self: *Mobs, i: usize, from: @Vector(2, i32)) void {
     self.state[i] = .open;
     self.drop_count(i);
     self.timer[i] = open_ticks;
-    self.aim[i] = engine_fixed.scale(engine_fixed.unit(mid - from), parry_push);
+    self.aim[i] = fixed.scale(fixed.unit(mid - from), parry_push);
 }
 
-pub fn hit(self: *Mobs, i: usize, from: @Vector(2, i32), damage: u16, poise: u8) mob.Hit {
+pub fn hit(self: *Mobs, i: usize, from: @Vector(2, i32), damage: u16, poise: u8) entity_mob.Hit {
     return self.hit_by(i, from, damage, poise, .none);
 }
 
@@ -564,7 +564,7 @@ pub fn pull(self: *Mobs, i: usize, to: @Vector(2, i32), length: i32) void {
     const left = self.timer[i];
     if (left == 0) return;
     const push = push_over(length, left);
-    self.aim[i] = engine_fixed.scale(engine_fixed.unit(to - self.middle(i)), push);
+    self.aim[i] = fixed.scale(fixed.unit(to - self.middle(i)), push);
 }
 
 /// the live mob nearest `from` within `reach` that `skip(context, j)` lets through; a tie
@@ -580,7 +580,7 @@ pub fn nearest(
     var best_squared = @as(i64, reach) * reach;
     for (0..self.n) |j| {
         if (skip(context, j) or !self.alive(j)) continue;
-        const squared = engine_fixed.squared(self.middle(j) - from);
+        const squared = fixed.squared(self.middle(j) - from);
         if (squared > best_squared) continue;
         best_squared = squared;
         best = j;
@@ -609,7 +609,7 @@ const Meet = struct {
             self.i += 1;
             if (self.struck.isSet(i) or !self.r.alive(i)) continue;
             const part_box = if (self.part == .body) self.r.body_of(i) else self.r.base_of(i);
-            if (!engine_fixed.overlaps(self.box, part_box)) continue;
+            if (!fixed.overlaps(self.box, part_box)) continue;
             self.struck.set(i);
             return i;
         }
@@ -628,8 +628,8 @@ pub fn reel_to(
     solid: *const world_grid.Tiles.Solid,
 ) void {
     for (0..steps) |_| {
-        const far = engine_fixed.distance(to, self.middle(i));
-        if (far < engine_fixed.one / 2) return;
+        const far = fixed.distance(to, self.middle(i));
+        if (far < fixed.one / 2) return;
         self.reel(i, to, @min(far, step), ticks, solid);
     }
 }
@@ -651,7 +651,7 @@ pub fn reel(
     self.timer[i] = @max(self.timer[i], ticks);
     self.aim[i] = .{ 0, 0 };
     const mid = self.middle(i);
-    self.move(i, engine_fixed.scale(engine_fixed.unit(to - mid), length), solid);
+    self.move(i, fixed.scale(fixed.unit(to - mid), length), solid);
 }
 
 /// hp a status drains (poison): no blow, no poise or stagger; true when it falls
@@ -677,26 +677,26 @@ pub fn hit_by(
     from: @Vector(2, i32),
     damage: u16,
     poise: u8,
-    blow: MobFatigue.Blow,
-) mob.Hit {
+    blow: Fatigue.Blow,
+) entity_mob.Hit {
     if (!self.alive(i)) return .none;
     const kind = self.row(i);
     const mid = self.middle(i);
     // a blow from the middle itself (the double clap's palms from both sides, a burn) pushes
     // nowhere
-    const away = engine_fixed.unit_or(mid - from, .{ 0, 0 });
-    const behind = engine_fixed.dot(away, self.face[i]) > 0;
+    const away = fixed.unit_or(mid - from, .{ 0, 0 });
+    const behind = fixed.dot(away, self.face[i]) > 0;
     if (kind.freewheel) |freewheel| {
         const guarding = self.state[i] == .guard;
-        if (guarding and mob_special.side_of(away, self.face[i], freewheel.side)) {
-            mob_special.roll_start(self, i, freewheel, away);
+        if (guarding and entity_mob_special.side_of(away, self.face[i], freewheel.side)) {
+            entity_mob_special.roll_start(self, i, freewheel, away);
             return .rolled;
         }
     }
     if (self.state[i] == .roll) return .clink;
     const guard_holds = self.state[i] == .guard and !behind and poise < kind.guard.?.holds;
     if (guard_holds) return .clink;
-    self.hp[i] -|= self.fatigue[i].land(MobFatigue.face_of(away, self.face[i]), blow, damage);
+    self.hp[i] -|= self.fatigue[i].land(Fatigue.face_of(away, self.face[i]), blow, damage);
     if (self.hp[i] == 0) {
         self.fall(i);
         return .down;
@@ -733,12 +733,13 @@ pub fn hit_by(
             return .chip;
         };
         if (kind.turnabout) |turnabout| {
-            if (mob_special.turnabout(self, i, turnabout, kind.blast.?, away)) return .turned;
+            const turned = entity_mob_special.turnabout(self, i, turnabout, kind.blast.?, away);
+            if (turned) return .turned;
         }
         if (kind.footing) |footing| {
-            if (mob_special.footing(self, i, footing, kind, away)) |outcome| return outcome;
+            if (entity_mob_special.footing(self, i, footing, kind, away)) |outcome| return outcome;
         }
-        if (kind.winding) if (MobReel.wind(self, i, behind)) |outcome| return outcome;
+        if (kind.winding) if (Reel.wind(self, i, behind)) |outcome| return outcome;
         if (self.state[i] == .patrol or self.state[i] == .fold) self.state[i] = .chase;
         return .chip;
     }
@@ -749,7 +750,7 @@ pub fn hit_by(
         if (opens) break :reaction .{ .open, open_ticks };
         break :reaction .{ .stagger, stagger_ticks };
     };
-    self.aim[i] = engine_fixed.scale(away, stagger_push);
+    self.aim[i] = fixed.scale(away, stagger_push);
     self.drop_count(i);
     return if (broke) .broke else .chip;
 }
@@ -785,12 +786,12 @@ pub const Lookout = struct {
     pub fn cell(self: *const Lookout, tile: [2]i32, steps: u8, beat: ?i32) ?i32 {
         const at = tile_mid(tile);
         const beam = self.beam;
-        const distance = engine_fixed.distance(at, self.ear);
+        const distance = fixed.distance(at, self.ear);
         if (distance > beam.range or distance < self.kick or !in_view(beam, at, self.ear)) {
-            return closing - @divTrunc(engine_fixed.distance(at, self.ahead), engine_fixed.one);
+            return closing - @divTrunc(fixed.distance(at, self.ahead), fixed.one);
         }
         var score: i32 = 0;
-        score -= @intCast(@divTrunc(@abs(distance - beam.prefer), score_px * engine_fixed.one));
+        score -= @intCast(@divTrunc(@abs(distance - beam.prefer), score_px * fixed.one));
         if (distance < beam.near) score -= 60;
         score -= 6 * @as(i32, steps);
         if (std.meta.eql(tile, self.goal)) score += 10;
@@ -819,16 +820,16 @@ pub fn tile_xy(index: u16) [2]i32 {
 
 pub fn tile_mid(tile: [2]i32) @Vector(2, i32) {
     const corner = @as(@Vector(2, i32), tile) * @as(@Vector(2, i32), @splat(tile_px));
-    return engine_fixed.from_px(corner + @as(@Vector(2, i32), @splat(tile_px / 2)));
+    return fixed.from_px(corner + @as(@Vector(2, i32), @splat(tile_px / 2)));
 }
 
 fn tile_at(pos: @Vector(2, i32)) [2]i32 {
-    return @divFloor(engine_fixed.px(pos), @as(@Vector(2, i32), @splat(tile_px)));
+    return @divFloor(fixed.px(pos), @as(@Vector(2, i32), @splat(tile_px)));
 }
 
 test "every way of the table is one px long to a subpixel" {
     for (ways) |way| {
-        const off = engine_fixed.len(way) - engine_fixed.one;
+        const off = fixed.len(way) - fixed.one;
         try std.testing.expect(off >= -1 and off <= 1);
     }
 }
@@ -838,6 +839,6 @@ test {
     _ = @import("mob/test_special_rule.zig");
     _ = @import("mob/test_sense.zig");
     _ = @import("mob/Reel.zig");
-    _ = MobFatigue;
+    _ = Fatigue;
     _ = @import("mob/test_collie.zig");
 }

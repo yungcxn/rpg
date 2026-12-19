@@ -1,14 +1,14 @@
 //! glyph sprites of text: markup, word wrap, typing, static, glint and wave
 
 const std = @import("std");
-const ui_dialogue = @import("../../ui/dialogue.zig");
+const dialogue = @import("../../ui/dialogue.zig");
 const ui_text = @import("../../ui/text.zig");
 const art_font = @import("../../art/font.zig");
-const art_base_font_face = @import("../../art/base/font_face.zig");
+const font_face = @import("../../art/base/font_face.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const ui_speaker = @import("../../ui/speaker.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const speaker = @import("../../ui/speaker.zig");
 
 const drop_ticks = 2;
 
@@ -24,17 +24,17 @@ const wave_len = 2;
 pub const wave_every = 16;
 
 pub const Ink = struct {
-    plain: art_base_font_face.Face = .plain,
-    bold: art_base_font_face.Face = .bold,
+    plain: font_face.Face = .plain,
+    bold: font_face.Face = .bold,
     tick: u32 = 0,
     typing: ?Typing = null,
     scroll: u8 = 0,
 };
 
-pub const Typing = struct { ticks: u32, voice: ui_dialogue.Voice, pace: ui_speaker.Pace = .{} };
+pub const Typing = struct { ticks: u32, voice: dialogue.Voice, pace: speaker.Pace = .{} };
 
 pub fn text_at(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     words: []const u8,
     x: f32,
     y: f32,
@@ -49,9 +49,9 @@ pub fn text_at(
     while (walk.next()) |at| {
         var age: ?u32 = null;
         if (setting.typing) |typing| {
-            shows += ui_dialogue.cost(at.ch, typing.pace);
+            shows += dialogue.cost(at.ch, typing.pace);
             if (shows <= typing.ticks) age = typing.ticks - shows;
-            shows += ui_dialogue.pause(at.ch, typing.pace);
+            shows += dialogue.pause(at.ch, typing.pace);
         }
         const glyph_id = at.glyph orelse continue;
         const glyph_x = x + @as(f32, @floatFromInt(at.x));
@@ -64,7 +64,7 @@ pub fn text_at(
             ahead += 1;
             const static_at = setting.tick / static_ticks + @as(u32, @intCast(glyph_count));
             const static_frame = static_at % art_hud.static.len;
-            out[n] = engine_sheet_cell.hud(glyph_x, row_y, art_hud.static[static_frame]);
+            out[n] = cell.hud(glyph_x, row_y, art_hud.static[static_frame]);
             n += 1;
             continue;
         }
@@ -87,7 +87,7 @@ pub fn text_at(
         }
         const person = setting.typing != null and setting.typing.?.voice == .person;
         if (person and age.? < drop_ticks) draw_y += ui_text.drop_px;
-        out[n] = engine_sheet_cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
+        out[n] = cell.hud(draw_x, draw_y, art_font.glyph(glyph_id, face));
         n += 1;
     }
 
@@ -96,7 +96,7 @@ pub fn text_at(
 
 test "text: words where the pen puts them, cursive leaning left, markers drawn as nothing" {
     const t = std.testing;
-    var buf: [16]engine_shader_layout.Sprite = undefined;
+    var buf: [16]layout.Sprite = undefined;
     const n = text_at(&buf, "Ab _cd_ e", 10, 20, .{});
     try t.expectEqual(@as(usize, 5), n);
     const upper_a = art_font.glyph_index('A').?;
@@ -117,13 +117,13 @@ test "text: words where the pen puts them, cursive leaning left, markers drawn a
 
 test "text: a person's letters drop in, a mob's static runs ahead, a turn scrolls out" {
     const t = std.testing;
-    var buf: [32]engine_shader_layout.Sprite = undefined;
-    const person: Ink = .{ .typing = .{ .ticks = 2 * ui_dialogue.letter_ticks, .voice = .person } };
+    var buf: [32]layout.Sprite = undefined;
+    const person: Ink = .{ .typing = .{ .ticks = 2 * dialogue.letter_ticks, .voice = .person } };
     const shown = text_at(&buf, "Hello", 0, 0, person);
     try t.expectEqual(@as(usize, 2), shown);
     try t.expectEqual(@as(f32, 0), buf[0].y);
     try t.expectEqual(@as(f32, 1), buf[1].y);
-    const mob: Ink = .{ .typing = .{ .ticks = ui_dialogue.letter_ticks, .voice = .machine } };
+    const mob: Ink = .{ .typing = .{ .ticks = dialogue.letter_ticks, .voice = .machine } };
     const n = text_at(&buf, "Clunk sold", 0, 0, mob);
     try t.expectEqual(@as(usize, 1 + static_ahead), n);
     for (buf[1..n]) |sprite| {
@@ -145,7 +145,7 @@ test "fit's extent of every look matches the px these sprites draw" {
         .{ .plain = .dark },
         .{ .drop = true },
     };
-    var buf: [64]engine_shader_layout.Sprite = undefined;
+    var buf: [64]layout.Sprite = undefined;
     for (looks) |look| for (samples) |sample| {
         const setting: Ink = .{ .plain = look.plain, .bold = look.bold };
         const n = text_at(&buf, sample, 0, 0, setting);

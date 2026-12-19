@@ -4,17 +4,17 @@
 // rewrites it (kb/design/code.txt dev mode)
 
 const std = @import("std");
-const EngineAudio = @import("engine:Audio.zig");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineCtl = @import("engine:Ctl.zig");
-const EngineDevReload = @import("engine:dev/Reload.zig");
-const EngineHost = @import("engine:Host.zig");
-const EnginePlatform = @import("engine:Platform.zig");
-const EngineRenderer = @import("engine:Renderer.zig");
+const Audio = @import("engine:Audio.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Ctl = @import("engine:Ctl.zig");
+const Reload = @import("engine:dev/Reload.zig");
+const Host = @import("engine:Host.zig");
+const Platform = @import("engine:Platform.zig");
+const Renderer = @import("engine:Renderer.zig");
 const engine_args = @import("engine:args.zig");
-const engine_dev_capture = @import("engine:dev/capture.zig");
-const engine_dump = @import("engine:dump.zig");
-const engine_draw = @import("engine:draw.zig");
+const capture = @import("engine:dev/capture.zig");
+const dump = @import("engine:dump.zig");
+const draw = @import("engine:draw.zig");
 const build_options = @import("build_options");
 const Options = @import("Options.zig");
 
@@ -66,10 +66,10 @@ fn refuse(comptime fmt: []const u8, args: anytype) noreturn {
 
 // the game behind its entry points: its session memory, and in a dev build the loaded library
 const Running = struct {
-    api: EngineHost.Api,
-    lib: if (build_options.dev) EngineDevReload else void,
+    api: Host.Api,
+    lib: if (build_options.dev) Reload else void,
     session: []align(64) u8,
-    assets: if (build_options.dev) engine_dev_capture.Assets else void,
+    assets: if (build_options.dev) capture.Assets else void,
     serial: u32 = 0,
 };
 
@@ -82,7 +82,7 @@ pub fn main(init: std.process.Init) !void {
     };
     if (options.dev_only()) |flag| refuse("{s} is a dev build's (zig build -Ddev)", .{flag});
 
-    var platform = EnginePlatform.init(.{
+    var platform = Platform.init(.{
         .title = try arena.dupeSentinel(u8, options.title, 0),
         .io = init.io,
         .size = .{ options.width, options.height },
@@ -92,31 +92,31 @@ pub fn main(init: std.process.Init) !void {
     }) catch |err| crash(err);
     defer platform.deinit();
 
-    var lib: if (build_options.dev) EngineDevReload else void = undefined;
-    if (build_options.dev) lib = EngineDevReload.open(init.io, options.game, 0, null) catch |err| {
+    var lib: if (build_options.dev) Reload else void = undefined;
+    if (build_options.dev) lib = Reload.open(init.io, options.game, 0, null) catch |err| {
         const why = @errorName(err);
         refuse("game library {s}: {s} (zig build install writes it)", .{ options.game, why });
     };
     const api = if (build_options.dev) lib.api else in_place.api;
 
-    var config: engine_draw.Config = undefined;
+    var config: draw.Config = undefined;
     api.renderer_config(&config);
     // kb/design/dev.txt: dev builds validate, a timing run (agent/tool/perf.zig) does not
     const validate = build_options.dev and init.environ_map.get("RPG_NO_VALIDATION") == null;
-    var renderer = EngineRenderer.init(config, &platform, validate) catch |err| crash(err);
-    var tables: EngineAudioMixer.Tables = undefined;
+    var renderer = Renderer.init(config, &platform, validate) catch |err| crash(err);
+    var tables: Mixer.Tables = undefined;
     api.mixer_tables(&tables);
-    var audio: EngineAudio = .{};
+    var audio: Audio = .{};
     audio.start(tables, init.io, options.sound_file);
 
-    var ctl: ?EngineCtl = null;
+    var ctl: ?Ctl = null;
     if (build_options.dev and options.ctl.len > 0) {
         const path = try arena.dupeSentinel(u8, options.ctl, 0);
-        ctl = EngineCtl.init(path) catch |err| crash(err);
+        ctl = Ctl.init(path) catch |err| crash(err);
     }
     defer if (ctl) |*channel| channel.deinit();
 
-    var host: EngineHost = .{
+    var host: Host = .{
         .platform = &platform,
         .renderer = &renderer,
         .audio = &audio,
@@ -129,7 +129,7 @@ pub fn main(init: std.process.Init) !void {
         .api = api,
         .lib = lib,
         .session = gpa.alignedAlloc(u8, session_align, api.session_size()) catch |err| crash(err),
-        .assets = if (build_options.dev) engine_dev_capture.assets(&config.atlases) else {},
+        .assets = if (build_options.dev) capture.assets(&config.atlases) else {},
     };
     if (!api.init(running.session.ptr, &host, &options)) std.process.exit(2);
     touch_stack();
@@ -164,18 +164,18 @@ var reply_buf: [256]u8 = undefined;
 
 // the running game into a newly built library: its state dumped, a fresh session in the new
 // code loaded from it, the atlases re-uploaded when the art changed; a refusal keeps the old
-fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u8 {
+fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     const started = host.platform.seconds();
     running.serial += 1;
     const serial = running.serial;
-    var next = EngineDevReload.open(host.io, options.game, serial, &running.lib) catch |err| {
+    var next = Reload.open(host.io, options.game, serial, &running.lib) catch |err| {
         return switch (err) {
             error.EngineChanged => "err reload: the exe's engine changed (window, renderer, " ++
                 "audio or a type both sides share): restart",
             else => print("err reload: {s}", .{@errorName(err)}),
         };
     };
-    var bytes: EngineHost.Bytes = .{};
+    var bytes: Host.Bytes = .{};
     defer bytes.deinit(host.gpa);
     if (!running.api.keep(running.session.ptr, host, &bytes)) {
         next.close();
@@ -188,7 +188,7 @@ fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u
     var fresh = options.*;
     fresh.record = "";
     fresh.give = "";
-    var report: engine_dump.Report = .{};
+    var report: dump.Report = .{};
     if (!next.api.init(session.ptr, host, &fresh) or
         !next.api.put_back(session.ptr, host, &bytes, &report))
     {
@@ -196,9 +196,9 @@ fn swap(running: *Running, host: *EngineHost, options: *const Options) []const u
         next.close();
         return "err reload: the new library refused the state (logged)";
     }
-    var config: engine_draw.Config = undefined;
+    var config: draw.Config = undefined;
     next.api.renderer_config(&config);
-    const assets = engine_dev_capture.assets(&config.atlases);
+    const assets = capture.assets(&config.atlases);
     const tinted = !std.meta.eql(config.tints, host.renderer.tints);
     const art = tinted or !std.mem.eql(u64, &assets, &running.assets);
     if (art) host.renderer.reload_art(config) catch |err| crash(err);
@@ -229,6 +229,6 @@ test {
 }
 
 test "every src/game file's tests are compiled" {
-    const engine_dev_test_reach = @import("engine:dev/test_reach.zig");
-    try engine_dev_test_reach.check(@import("builtin").test_functions, "src/game", &.{});
+    const dev_test_reach = @import("engine:dev/test_reach.zig");
+    try dev_test_reach.check(@import("builtin").test_functions, "src/game", &.{});
 }

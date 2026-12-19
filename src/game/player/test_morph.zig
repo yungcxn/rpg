@@ -3,7 +3,7 @@
 const std = @import("std");
 const Player = @import("../Player.zig");
 const fight_form = @import("../fight/form.zig");
-const overworld = &@import("../overworld.zig").baked;
+const overworld = &@import("../overworld.zig").built;
 
 test "no ring in the left hand: the morph key changes nothing and says so" {
     var player = Player.init(overworld.spawn);

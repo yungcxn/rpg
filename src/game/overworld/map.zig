@@ -7,8 +7,8 @@ const road = @import("road.zig");
 const field = @import("field.zig");
 const bake = @import("bake.zig");
 const art_ground = @import("../art/ground.zig");
-const art_prop = @import("../art/prop.zig");
-const art_base_stamp = @import("../art/base/stamp.zig");
+const prop = @import("../art/prop.zig");
+const Stamp = @import("../art/base/Stamp.zig");
 
 pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     var builder: Builder = .{};
@@ -25,15 +25,15 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     road.way(&builder, 32, 52, 50, 53);
     builder.area(12, 8, 20, 14, .sand);
 
-    builder.stamp(art_base_stamp.pond, 50, 12);
-    builder.stamp(art_base_stamp.ring, 58, 42);
-    builder.stamp(art_base_stamp.gorge, 63, 42);
-    builder.stamp(art_base_stamp.plateau_ramps, 6, 40);
-    builder.stamp(art_base_stamp.plateau_1, 38, 38);
-    builder.stamp(art_base_stamp.plateau_2, 54, 50);
-    builder.stamp(art_base_stamp.plateau_3, 78, 6);
-    builder.stamp(art_base_stamp.plateau_4, 37, 4);
-    builder.stamp(art_base_stamp.plateau_5, 80, 44);
+    builder.stamp(Stamp.pond, 50, 12);
+    builder.stamp(Stamp.ring, 58, 42);
+    builder.stamp(Stamp.gorge, 63, 42);
+    builder.stamp(Stamp.plateau_ramps, 6, 40);
+    builder.stamp(Stamp.plateau_1, 38, 38);
+    builder.stamp(Stamp.plateau_2, 54, 50);
+    builder.stamp(Stamp.plateau_3, 78, 6);
+    builder.stamp(Stamp.plateau_4, 37, 4);
+    builder.stamp(Stamp.plateau_5, 80, 44);
 
     for ([_][2]i32{
         .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
@@ -107,16 +107,16 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     builder.mushrooms(60, 23);
     builder.mushrooms(55, 19);
 
-    builder.house(art_prop.houses.b, 25, 17, .locked_door);
-    builder.house(art_prop.houses.c, 85, 24, .locked_door);
-    builder.house(art_prop.houses.a, 33, 16, .locked_door);
-    builder.house(art_prop.houses.barn, 66, 19, .locked_door);
+    builder.house(prop.houses.b, 25, 17, .locked_door);
+    builder.house(prop.houses.c, 85, 24, .locked_door);
+    builder.house(prop.houses.a, 33, 16, .locked_door);
+    builder.house(prop.houses.barn, 66, 19, .locked_door);
     builder.fence(20, 22, 18);
     builder.fence(28, 30, 18);
     builder.object(21, 16, .pot);
     builder.object(29, 17, .pot);
     builder.object(30, 17, .pot);
-    builder.used_2x2(19, 19, art_prop.objects.well, .{ .well = .well });
+    builder.used_2x2(19, 19, prop.objects.well, .{ .well = .well });
     const bushes = [_][2]i32{
         .{ 12, 26 }, .{ 13, 26 }, .{ 12, 27 }, .{ 20, 29 }, .{ 33, 26 }, .{ 48, 26 },
     };
@@ -126,7 +126,7 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     builder.ledge_row(60, 66, 36);
     builder.puddle(33, 18);
     builder.bridge(50, 15);
-    builder.used_2x2(74, 20, art_prop.objects.dish, .{ .dish = .dish });
+    builder.used_2x2(74, 20, prop.objects.dish, .{ .dish = .dish });
 
     builder.dummy(44, 28);
     for ([_][2]i32{ .{ 20, 24 }, .{ 26, 35 }, .{ 18, 28 }, .{ 29, 24 } }) |r| {

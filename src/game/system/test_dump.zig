@@ -1,7 +1,7 @@
 //! tests: the state dump of a running game, back field for field and running on the same
 
 const std = @import("std");
-const engine_dump = @import("engine:dump.zig");
+const dump = @import("engine:dump.zig");
 const Game = @import("../Game.zig");
 const test_util = @import("test_util.zig");
 const input_control = @import("../input/control.zig");
@@ -9,9 +9,9 @@ const input_control = @import("../input/control.zig");
 const Root = struct { game: *Game };
 const cut = test_util.night_walk_ticks / 2;
 
-fn dump(game: *Game, buf: *[engine_dump.size(Root)]u8) []const u8 {
+fn dumped(game: *Game, buf: *[dump.size(Root)]u8) []const u8 {
     var w: std.Io.Writer = .fixed(buf);
-    engine_dump.write(&w, Root{ .game = game }) catch unreachable;
+    dump.write(&w, Root{ .game = game }) catch unreachable;
     return w.buffered();
 }
 
@@ -19,9 +19,9 @@ test "dump: a running game comes back field for field" {
     const t = std.testing;
     var original = test_util.night_walk();
     for (0..cut) |i| original.step(test_util.night_walk_input(i));
-    var buf: [engine_dump.size(Root)]u8 = undefined;
+    var buf: [dump.size(Root)]u8 = undefined;
     var restored = Game.init_plain();
-    const report = try engine_dump.read(dump(&original, &buf), Root{ .game = &restored });
+    const report = try dump.read(dumped(&original, &buf), Root{ .game = &restored });
     try t.expect(report.same());
     try t.expect(std.meta.eql(original, restored));
 }
@@ -30,9 +30,9 @@ test "dump: restored halfway, the run goes on tick for tick as the uninterrupted
     const t = std.testing;
     var original = test_util.night_walk();
     var restored = Game.init_plain();
-    var buf: [engine_dump.size(Root)]u8 = undefined;
+    var buf: [dump.size(Root)]u8 = undefined;
     for (0..test_util.night_walk_ticks) |i| {
-        if (i == cut) _ = try engine_dump.read(dump(&original, &buf), Root{ .game = &restored });
+        if (i == cut) _ = try dump.read(dumped(&original, &buf), Root{ .game = &restored });
         original.step(test_util.night_walk_input(i));
         if (i < cut) continue;
         restored.step(test_util.night_walk_input(i));
@@ -56,10 +56,10 @@ test "dump: a talk half typed and the open bag come back and run on as before" {
     var original = Game.init();
     original.talk = .{ .said = .{ .sign = .dish } };
     var restored = Game.init_plain();
-    var buf: [engine_dump.size(Root)]u8 = undefined;
+    var buf: [dump.size(Root)]u8 = undefined;
     for (0..240) |i| {
         if (i == 60 or i == 175) {
-            _ = try engine_dump.read(dump(&original, &buf), Root{ .game = &restored });
+            _ = try dump.read(dumped(&original, &buf), Root{ .game = &restored });
         }
         original.step(gui_input(i));
         if (i < 60) continue;

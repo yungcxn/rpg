@@ -2,11 +2,11 @@
 
 const std = @import("std");
 const Game = @import("../../Game.zig");
-const art_prop = @import("../../art/prop.zig");
-const EngineRng = @import("engine:Rng.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const prop = @import("../../art/prop.zig");
+const Rng = @import("engine:Rng.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const vecmath = @import("engine:vecmath.zig");
 
 const max_leaves = 36;
 const spread = 4096;
@@ -18,7 +18,7 @@ const fall_ratio = 6;
 const tumble_ticks = 5;
 
 pub fn leaves(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     windy: f32,
     time: f32,
     cam: [2]f32,
@@ -33,49 +33,49 @@ pub fn leaves(
     };
     for (out[0..count], 0..) |*sprite, i| {
         const phase: f32 = @floatFromInt(i);
-        const start_x: f32 = @floatFromInt(EngineRng.mix(@intCast(i), 3) % spread);
-        const start_y: f32 = @floatFromInt(EngineRng.mix(@intCast(i), 4) % spread);
-        const x = engine_vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
-        const fall = engine_vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
+        const start_x: f32 = @floatFromInt(Rng.mix(@intCast(i), 3) % spread);
+        const start_y: f32 = @floatFromInt(Rng.mix(@intCast(i), 4) % spread);
+        const x = vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
+        const fall = vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
         const y = fall + @sin(time * bob_rate + phase) * bob_px;
         const tumble = @as(usize, @intFromFloat(time)) / tumble_ticks;
-        const turn = (tumble + i) % art_prop.weather.leaf_frames;
-        const column = art_prop.weather.leaf[i % 2] + turn;
-        const leaf = engine_sheet_cell.at(@intCast(column), art_prop.weather.leaf_ty);
-        var cell: engine_shader_layout.Cell = @bitCast(leaf);
-        cell.flip = i % 3 == 0;
+        const turn = (tumble + i) % prop.weather.leaf_frames;
+        const column = prop.weather.leaf[i % 2] + turn;
+        const leaf = cell.at(@intCast(column), prop.weather.leaf_ty);
+        var sheet_cell: layout.Cell = @bitCast(leaf);
+        sheet_cell.flip = i % 3 == 0;
         const at = [2]f32{ @floor(cam[0] - margin + x), @floor(cam[1] - margin + y) };
         sprite.* =
-            engine_sheet_cell.flat(engine_sheet_cell.sprite(at[0], at[1], @bitCast(cell), 1, 1));
+            cell.flat(cell.sprite(at[0], at[1], @bitCast(sheet_cell), 1, 1));
     }
 
     return count;
 }
 
 test "leaves fly only in a windy spell" {
-    const scene = @import("../scene.zig");
+    const view_scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
     game.weather_forced = .{};
-    var buf: [2432]engine_shader_layout.Sprite = undefined;
+    var buf: [2432]layout.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {
-        fn leaves_in(list: []const engine_shader_layout.Sprite) usize {
+        fn leaves_in(list: []const layout.Sprite) usize {
             var found: usize = 0;
             for (list) |sprite| {
-                const cell: engine_shader_layout.Cell = @bitCast(sprite.cell);
-                const leaf_row = cell.ty == art_prop.weather.leaf_ty;
-                const in_strip = cell.tx >= art_prop.weather.leaf[0] and
-                    cell.tx < art_prop.weather.leaf[1] + art_prop.weather.leaf_frames;
+                const sheet_cell: layout.Cell = @bitCast(sprite.cell);
+                const leaf_row = sheet_cell.ty == prop.weather.leaf_ty;
+                const in_strip = sheet_cell.tx >= prop.weather.leaf[0] and
+                    sheet_cell.tx < prop.weather.leaf[1] + prop.weather.leaf_frames;
                 found += @intFromBool(leaf_row and in_strip);
             }
             return found;
         }
     }.leaves_in;
-    const calm = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    const calm = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expectEqual(@as(usize, 0), calm);
     game.weather_forced = .{ .kind = .windy, .strength = 1 };
-    const windy = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    const windy = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expectEqual(@as(usize, max_leaves), windy);
 }

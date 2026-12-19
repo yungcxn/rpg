@@ -1,38 +1,38 @@
 //! the worn cards' state, stepped and asked where each triggers (effects: system/card/worn.zig)
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const card = @import("../card.zig");
+const fixed = @import("engine:fixed.zig");
+const game_card = @import("../card.zig");
 const Binder = @import("Binder.zig");
 const Player = @import("../Player.zig");
 const SlowSoul = @import("SlowSoul.zig");
 const Homesick = @import("Homesick.zig");
-const HomesickRewind = @import("Homesick/Rewind.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const PlayerInventory = @import("../player/Inventory.zig");
+const Rewind = @import("Homesick/Rewind.zig");
+const layout = @import("engine:shader/layout.zig");
+const Inventory = @import("../player/Inventory.zig");
 const world_flora = @import("../world/flora.zig");
-const world_lighting = @import("../world/lighting.zig");
-const overworld = @import("../overworld.zig");
+const lighting = @import("../world/lighting.zig");
+const game_overworld = @import("../overworld.zig");
 const world_grid = @import("../world/grid.zig");
 
 const Worn = @This();
 
 // how long a fired trigger lies face down before it stands up again (open question:
 // plans/ui.txt says only "until ready"; one number for every trigger until the user picks)
-pub const face_down_ticks = 10 * engine_shader_layout.ticks_per_second;
+pub const face_down_ticks = 10 * layout.ticks_per_second;
 
 soul: SlowSoul = .{},
 home: Homesick = .{},
-rewind: HomesickRewind = .{},
+rewind: Rewind = .{},
 // the body as drawn the tick before, where a roll's image may take its pose from
-stood: ?engine_shader_layout.Sprite = null,
+stood: ?layout.Sprite = null,
 health_was: u16 = 0,
-down_left: std.EnumArray(card.Id, u16) = .initFill(0),
+down_left: std.EnumArray(game_card.Id, u16) = .initFill(0),
 
 // what happened to the player this tick, as the worn cards read it
 pub const Events = struct {
     // the body as it stood when a roll began now
-    rolled: ?engine_shader_layout.Sprite = null,
+    rolled: ?layout.Sprite = null,
     roll_ticks: u16 = Player.roll_ticks,
     at: @Vector(2, f32) = .{ 0, 0 },
     lost_health: bool = false,
@@ -44,18 +44,18 @@ pub const Out = struct {
 };
 
 // a worn card, face up, live in this world context
-pub fn armed(binder: *const Binder, id: card.Id, ctx: Binder.Context) bool {
+pub fn armed(binder: *const Binder, id: game_card.Id, ctx: Binder.Context) bool {
     if (binder.slot_of(id) == null or binder.is_down(id)) return false;
     return Binder.live(id, ctx);
 }
 
-pub fn fire(self: *Worn, binder: *Binder, id: card.Id) void {
+pub fn fire(self: *Worn, binder: *Binder, id: game_card.Id) void {
     binder.fire(id);
     if (binder.is_down(id)) self.down_left.set(id, face_down_ticks);
 }
 
 pub fn tick(self: *Worn, binder: *Binder, ctx: Binder.Context, events: Events) Out {
-    for (std.enums.values(card.Id)) |id| {
+    for (std.enums.values(game_card.Id)) |id| {
         const left = self.down_left.getPtr(id);
         if (left.* == 0) continue;
         left.* -= 1;
@@ -93,11 +93,11 @@ pub fn take_hit(self: *Worn, binder: *Binder) SlowSoul.Soak {
 
 pub fn context(
     player: *const Player,
-    inventory: *const PlayerInventory,
+    inventory: *const Inventory,
     hour: f32,
 ) Binder.Context {
     return .{
-        .night = world_lighting.is_night(hour),
+        .night = lighting.is_night(hour),
         .tall_plants = wade(player).kind != .none,
         .wolf = player.form == .wolf,
         .vampire = player.form == .vampire,
@@ -110,12 +110,12 @@ pub fn context(
 pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 
-    const feet = engine_fixed.to_float(player.feet_middle());
-    return world_flora.wade_at(&overworld.baked.tall, world_grid.w, feet);
+    const feet = fixed.to_float(player.feet_middle());
+    return world_flora.wade_at(&game_overworld.built.tall, world_grid.w, feet);
 }
 
 test {
     _ = SlowSoul;
     _ = Homesick;
-    _ = HomesickRewind;
+    _ = Rewind;
 }

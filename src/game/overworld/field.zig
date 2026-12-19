@@ -7,11 +7,11 @@ const Builder = @import("Builder.zig");
 
 const bake = @import("bake.zig");
 const art_ground = @import("../art/ground.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
-const patch_h = 2 * engine_shader_layout.tile_px;
+const patch_h = 2 * layout.tile_px;
 const patch_rows = 18;
-const patch_overlap = engine_shader_layout.tile_px;
+const patch_overlap = layout.tile_px;
 const hatch_cell = 7;
 const hatch_chance = 40;
 const hatch_radius = [_]i32{ 18, 30, 44, 60 };
@@ -36,29 +36,29 @@ pub fn flower_field(
         var tx = x0;
         while (tx <= x1) : (tx += 1) builder.require_free(tx, ty);
     }
-    const left = x0 * engine_shader_layout.tile_px;
-    const right = (x1 + 1) * engine_shader_layout.tile_px;
-    const bottom_px = (y1 + 1) * engine_shader_layout.tile_px;
-    var y = y0 * engine_shader_layout.tile_px;
+    const left = x0 * layout.tile_px;
+    const right = (x1 + 1) * layout.tile_px;
+    const bottom_px = (y1 + 1) * layout.tile_px;
+    var y = y0 * layout.tile_px;
     var row: u32 = 0;
     while (y + patch_h <= bottom_px) : ({
         y += patch_rows;
         row += 1;
     }) {
-        var x = left - @as(i32, @intCast(row % 2)) * engine_shader_layout.tile_px;
+        var x = left - @as(i32, @intCast(row % 2)) * layout.tile_px;
         while (x < right) {
             const roll = bake.hash(@bitCast(x), @bitCast(y));
             const patch = roll % art_ground.flora.patch_w.len;
             const patch_width =
-                @as(i32, art_ground.flora.patch_w[patch]) * engine_shader_layout.tile_px;
+                @as(i32, art_ground.flora.patch_w[patch]) * layout.tile_px;
             const jitter_x = @as(i32, @intCast(roll / 4 % jitter_span)) - jitter_span / 2;
             const jitter_y = @as(i32, @intCast(roll / 36 % 5)) - 2;
             const patch_x = std.math.clamp(x + jitter_x, left, right - patch_width);
-            const top = y0 * engine_shader_layout.tile_px;
+            const top = y0 * layout.tile_px;
             const patch_y = std.math.clamp(y + jitter_y, top, bottom_px - patch_h);
             if (patch_width <= right - left) {
-                const tiles_wide = @divTrunc(patch_width, engine_shader_layout.tile_px);
-                builder.prop(0, 0, art_ground.flora.patch(mix, patch), @intCast(tiles_wide), 2);
+                const tiles_wide = @divTrunc(patch_width, layout.tile_px);
+                builder.prop_at(0, 0, art_ground.flora.patch(mix, patch), @intCast(tiles_wide), 2);
                 flat_at(builder, patch_x, patch_y);
             }
             x += patch_width - patch_overlap;
@@ -95,7 +95,7 @@ pub fn ramp_tree(builder: *Builder, x: i32, y: i32, ramp: art_ground.flora.Ramp)
 
 pub fn rooted(builder: *Builder, x: i32, y: i32, cell: u32, tiles_wide: u8, tiles_high: u8) void {
     builder.require_free_box(x, y, tiles_wide, tiles_high);
-    builder.prop(x, y, cell, tiles_wide, tiles_high);
+    builder.prop_at(x, y, cell, tiles_wide, tiles_high);
     for (0..tiles_wide) |i| builder.set_solid(x + @as(i32, @intCast(i)), y + tiles_high - 1);
 }
 
@@ -115,7 +115,7 @@ pub fn forest(builder: *Builder) void {
             const edge = x < band or trunk < band or x >= band_east or trunk >= band_south;
             const inside_x = x >= band and x < band_east;
             const south = trunk >= band_south and inside_x;
-            if (edge and !south) builder.prop(x, y, art_ground.props.forest, 2, 4);
+            if (edge and !south) builder.prop_at(x, y, art_ground.props.forest, 2, 4);
         }
         if (y + 3 >= world_grid.h - world_grid.forest_band) south_row(builder, y);
     }
@@ -151,7 +151,7 @@ fn south_row(builder: *Builder, y: i32) void {
         const roll = bake.hash(@intCast(x), @intCast(y + 2));
         var group = groups[(roll >> species_shift) % groups.len];
         if (x + group.w > world_grid.w - world_grid.forest_band) group = groups[0];
-        builder.prop(x, y + 4 - group.h, group.cell, group.w, group.h);
+        builder.prop_at(x, y + 4 - group.h, group.cell, group.w, group.h);
         const nudge = @as(i32, @intCast(roll % nudge_span)) - nudge_span / 2;
         builder.props[builder.n_props - 1].x += @floatFromInt(nudge);
         builder.props[builder.n_props - 1].y -= @floatFromInt((roll / 7) % 6);
@@ -181,7 +181,7 @@ pub fn undergrowth(builder: *Builder) void {
             if (roll < stump_pct) break :cell art_ground.flora.stump;
             break :cell art_ground.flora.log;
         };
-        builder.prop(x, y, cell, @intCast(wide), 1);
+        builder.prop_at(x, y, cell, @intCast(wide), 1);
         builder.set_solid(x, y);
         if (wide == 2) builder.set_solid(x + 1, y);
         x += wide - 1;
@@ -214,7 +214,7 @@ pub fn decorate(builder: *Builder) void {
             if (roll < 13) break :cell flowers[roll % flowers.len];
             continue;
         };
-        builder.prop(@intCast(x), @intCast(y), cell, 1, 1);
+        builder.prop_at(@intCast(x), @intCast(y), cell, 1, 1);
         builder.flatten_last();
     };
 }
@@ -222,18 +222,18 @@ pub fn decorate(builder: *Builder) void {
 fn hatch_clusters(builder: *Builder) void {
     var under_patch: [world_grid.h][world_grid.w]bool = @splat(@splat(false));
     for (builder.props[0..builder.n_props]) |prop| {
-        const size: engine_shader_layout.Size = @bitCast(prop.size);
+        const size: layout.Size = @bitCast(prop.size);
         const single = size.w == 1 and size.h == 1;
         if (!size.flat or single) continue;
-        const x0: usize = @intFromFloat(@max(0, prop.x / engine_shader_layout.tile_px));
-        const y0: usize = @intFromFloat(@max(0, prop.y / engine_shader_layout.tile_px));
+        const x0: usize = @intFromFloat(@max(0, prop.x / layout.tile_px));
+        const y0: usize = @intFromFloat(@max(0, prop.y / layout.tile_px));
         const y1 = @min(world_grid.h, y0 + size.h + 1);
         const x1 = @min(world_grid.w, x0 + size.w + 1);
         for (y0..y1) |ty| for (x0..x1) |tx| {
             under_patch[ty][tx] = true;
         };
     }
-    const span = hatch_cell * engine_shader_layout.tile_px;
+    const span = hatch_cell * layout.tile_px;
     var cell_y: i32 = 0;
     while (cell_y * hatch_cell < world_grid.h) : (cell_y += 1) {
         var cell_x: i32 = 0;
@@ -274,7 +274,7 @@ fn hatch_cluster(
             if (distance_sq > radius * radius) continue;
             const keep = 100 - @divTrunc(distance_sq * hatch_rim_thin, radius * radius);
             if (@as(i32, @intCast(roll / 9 % 100)) >= keep) continue;
-            const half_tile = engine_shader_layout.tile_px / 2;
+            const half_tile = layout.tile_px / 2;
             hatch_at(builder, under, spot_x - half_tile, spot_y - half_tile);
         }
     }
@@ -287,8 +287,8 @@ fn hatch_at(
     y: i32,
 ) void {
     if (x < 0 or y < 0) return;
-    const tx0 = @divFloor(x, engine_shader_layout.tile_px);
-    const ty0 = @divFloor(y, engine_shader_layout.tile_px);
+    const tx0 = @divFloor(x, layout.tile_px);
+    const ty0 = @divFloor(y, layout.tile_px);
     for (0..2) |j| for (0..2) |i| {
         const tx = tx0 + @as(i32, @intCast(i));
         const ty = ty0 + @as(i32, @intCast(j));
@@ -299,6 +299,6 @@ fn hatch_at(
         if (builder.tall[row][column] != .none or under[row][column]) return;
         if (builder.occupied(tx, ty)) return;
     };
-    builder.prop(0, 0, art_ground.decor.tall_grass, 1, 1);
+    builder.prop_at(0, 0, art_ground.decor.tall_grass, 1, 1);
     flat_at(builder, x, y);
 }

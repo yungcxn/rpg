@@ -1,9 +1,9 @@
 //! the frame clock: real seconds into fixed ticks, and the smoothed frame time the fps shows
 
 const std = @import("std");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
-pub const tick_seconds = 1.0 / @as(f64, shader_layout.ticks_per_second);
+pub const tick_seconds = 1.0 / @as(f64, layout.ticks_per_second);
 // a stall (a breakpoint, a slow frame) runs this many ticks at once at most, the rest is dropped
 const max_catchup_ticks = 5;
 const frame_ms_follow = 0.1;

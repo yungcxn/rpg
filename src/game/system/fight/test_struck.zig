@@ -1,23 +1,23 @@
 //! tests: what the blade strikes besides mobs: the dummy, bushes, pots and rocks
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const overworld = @import("../../overworld.zig");
+const fixed = @import("engine:fixed.zig");
+const game_overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
-const hit = @import("hit.zig");
+const fight_hit = @import("hit.zig");
 const test_util = @import("../test_util.zig");
 const entity_object = @import("../../entity/object.zig");
 
 test "the sword hits the dummy once a swing: it leans, sheds straw, the world holds a moment" {
     const t = std.testing;
     var game = Game.init_plain();
-    const dummy = overworld.baked.dummy;
-    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
+    const dummy = game_overworld.built.dummy;
+    game.player.place(fixed.from_floats(.{ dummy[0] - 18, dummy[1] }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     var stops: u32 = 0;
     var heard_hit = false;
-    for (0..test_util.light1.total() + hit.hit_stop_ticks + 2) |_| {
+    for (0..test_util.light1.total() + fight_hit.hit_stop_ticks + 2) |_| {
         if (game.juice.hit_stop > 0) stops += 1;
         game.step(.empty);
         heard_hit = heard_hit or game.sounds.contains(.thwack);
@@ -25,11 +25,11 @@ test "the sword hits the dummy once a swing: it leans, sheds straw, the world ho
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
     try t.expect(heard_hit);
     try t.expectEqual(@as(i8, 1), game.dummy.side);
-    try t.expectEqual(@as(u32, hit.hit_stop_ticks), stops);
+    try t.expectEqual(@as(u32, fight_hit.hit_stop_ticks), stops);
     var straw: u32 = 0;
     straw += @intCast(game.parts.count(.straw));
     try t.expect(straw > 0);
-    game.player.place(engine_fixed.from_floats(.{ dummy[0] - 80, dummy[1] }));
+    game.player.place(fixed.from_floats(.{ dummy[0] - 80, dummy[1] }));
     game.step(test_util.press(.attack));
     for (0..test_util.light1.total() + 2) |_| game.step(.empty);
     try t.expectEqual(@as(u32, 1), game.dummy.hits);
@@ -40,12 +40,12 @@ test "the sword cuts bushes and breaks pots in its sweep" {
     var game = Game.init_plain();
     for ([_]entity_object.Object{ .bush, .pot }) |kind| {
         const i = test_util.first_object(kind);
-        const spot = overworld.baked.obj_pos[i];
-        game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+        const spot = game_overworld.built.obj_pos[i];
+        game.player.place(fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
         game.player.dir = .right;
         game.step(.empty);
         game.step(test_util.press(.attack));
-        for (0..test_util.light1.total() + hit.hit_stop_ticks) |_| game.step(.empty);
+        for (0..test_util.light1.total() + fight_hit.hit_stop_ticks) |_| game.step(.empty);
         try t.expect(game.progress.gone.isSet(i));
     }
 }
@@ -54,8 +54,8 @@ test "the sword rings off a rock: sparks, a clink and the look's hit, once a swi
     const t = std.testing;
     var game = Game.init_plain();
     const i = test_util.first_object(.rock);
-    const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+    const spot = game_overworld.built.obj_pos[i];
+    game.player.place(fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     var sparks: usize = 0;
@@ -77,8 +77,8 @@ test "a bush is cut with no look's hit: soft things keep their own" {
     const t = std.testing;
     var game = Game.init_plain();
     const i = test_util.first_object(.bush);
-    const spot = overworld.baked.obj_pos[i];
-    game.player.place(engine_fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
+    const spot = game_overworld.built.obj_pos[i];
+    game.player.place(fixed.from_px(.{ spot[0] - 16, spot[1] - 24 + 4 }));
     game.player.dir = .right;
     game.step(test_util.press(.attack));
     for (0..test_util.light1.total() + 4) |_| {
@@ -92,7 +92,7 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
     const t = std.testing;
     var game = Game.init_plain();
     const i = test_util.first_object(.bush);
-    const spot = overworld.baked.obj_pos[i];
+    const spot = game_overworld.built.obj_pos[i];
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.roll));
     var cut = game.sounds.contains(.rustle);
@@ -102,5 +102,5 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
     }
     try t.expect(cut);
     try t.expect(game.progress.gone.isSet(i));
-    try t.expect(!game.solid[overworld.tile_index(spot)]);
+    try t.expect(!game.solid[game_overworld.tile_index(spot)]);
 }

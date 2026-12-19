@@ -5,7 +5,7 @@
 const std = @import("std");
 const combat = @import("combat.zig");
 const class = @import("class.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub const Row = struct {
     weapon: combat.Weapon,
@@ -17,7 +17,7 @@ pub const Row = struct {
     chain_area: f32 = 0,
 
     fn chain_dps(self: Row) f32 {
-        return self.chain_damage / self.chain_ticks * engine_shader_layout.ticks_per_second;
+        return self.chain_damage / self.chain_ticks * layout.ticks_per_second;
     }
 
     fn stamina_per_hp(self: Row) f32 {
@@ -91,9 +91,9 @@ test "balance: the classes off the band and off the reach rule are the known one
 // what a move lands on each thing in its reach: Shears' snips cut twice, the second weaker;
 // Kittygun's every round
 fn cut_damage(weapon: combat.Weapon, move: combat.Move, damage: u16) u16 {
-    const weapon_shears = @import("weapon/shears.zig");
-    if (weapon == .shears and weapon_shears.snips(move))
-        return damage + weapon_shears.second(damage);
+    const fight_weapon_shears = @import("weapon/shears.zig");
+    if (weapon == .shears and fight_weapon_shears.snips(move))
+        return damage + fight_weapon_shears.second(damage);
     const rounds = class.spec(weapon, move).niche.rounds;
     return if (weapon == .kittygun) damage * rounds else damage;
 }

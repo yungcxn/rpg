@@ -2,18 +2,18 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_dev_test_reach = @import("engine:dev/test_reach.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const dev_test_reach = @import("engine:dev/test_reach.zig");
+const layout = @import("engine:shader/layout.zig");
 const runner = @import("runner");
 const listen = @import("listen");
 const test_options = @import("test_options");
 
 comptime {
     // the tools' tile size (art Grid) is the game's
-    std.debug.assert(@import("art").Grid.tile_px == engine_shader_layout.tile_px);
+    std.debug.assert(@import("art").Grid.tile_px == layout.tile_px);
 }
 
 fn scenario(comptime name: []const u8) !void {
@@ -23,7 +23,7 @@ fn scenario(comptime name: []const u8) !void {
 
 // the walks are their own root (build.zig walks), the runner and its invariants a twin
 test "every test/ file's tests are compiled" {
-    try engine_dev_test_reach.check(@import("builtin").test_functions, "test", &.{
+    try dev_test_reach.check(@import("builtin").test_functions, "test", &.{
         "walk", "runner.zig", "verify.zig",
     });
 }
@@ -68,7 +68,7 @@ test "a recorded session replays headless to the same tick and place" {
     for ([_]u64{ 7, 11, 23 }) |seed| {
         var out: std.Io.Writer.Allocating = .init(gpa);
         defer out.deinit();
-        var rec: sim.DevRecorder = .{ .out = &out.writer };
+        var rec: sim.Recorder = .{ .out = &out.writer };
         try rec.start();
         var prng = std.Random.DefaultPrng.init(seed);
         const rand = prng.random();
@@ -98,10 +98,10 @@ test "every sim command a live session uses replays to the same state" {
     };
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();
-    var rec: sim.DevRecorder = .{ .out = &out.writer };
+    var rec: sim.Recorder = .{ .out = &out.writer };
     try rec.start();
     var game = sim.Game.init();
-    var control: sim.DevControl = .{};
+    var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     const right: sim.input_control.Actions = .initMany(&.{.right});
     _ = control.command("hold right", &game, view_of(&game), &reply_buf);
@@ -115,7 +115,7 @@ test "every sim command a live session uses replays to the same state" {
         }
     }
     try rec.finish(&game.player, game.tick);
-    const live = sim.DevControl.state(&game, &control, view_of(&game), &reply_buf);
+    const live = sim.Control.state(&game, &control, view_of(&game), &reply_buf);
     const replay = try runner.run(gpa, "recorded commands", out.written());
     defer gpa.free(replay.trace);
     const last = std.mem.lastIndexOfScalar(u8, replay.trace[0 .. replay.trace.len - 1], '\n');
@@ -123,9 +123,9 @@ test "every sim command a live session uses replays to the same state" {
     try std.testing.expectEqualStrings(live, replayed);
 }
 
-fn view_of(game: *const sim.Game) sim.DevControl.View {
+fn view_of(game: *const sim.Game) sim.Control.View {
     const view = runner.view;
-    return .{ .cam = sim.view_camera.corner(&game.player, .{}, view), .size = view };
+    return .{ .cam = sim.camera.corner(&game.player, .{}, view), .size = view };
 }
 
 test "random walk keeps every invariant" {
@@ -150,19 +150,19 @@ test "random walk keeps every invariant" {
 
 test "voices: click free, under clipping, never piling up, the same every time" {
     const testing = std.testing;
-    const dialogue = sim.ui_dialogue;
+    const dialogue = sim.dialogue;
     const forms = std.enums.values(sim.fight_form.Id);
-    const cells = std.enums.values(sim.EntityOnlooker.Person).len * forms.len;
+    const cells = std.enums.values(sim.Onlooker.Person).len * forms.len;
     var all: [dialogue.signs.values.len + 6 + cells]dialogue.Speech = undefined;
     const named = [_]dialogue.Speech{ dialogue.princess, dialogue.vending_empty };
     for (dialogue.signs.values ++ named, 0..) |sign, index| all[index] = sign;
     var count: usize = dialogue.signs.values.len + 2;
-    for (std.enums.values(sim.EntityOnlooker.Person)) |who| for (forms) |form| {
-        if (form == .human or sim.ui_dialogue_reaction.table.get(who).get(form) == .same) continue;
-        all[count] = sim.ui_dialogue_reaction.reaction(who, form).says;
+    for (std.enums.values(sim.Onlooker.Person)) |who| for (forms) |form| {
+        if (form == .human or sim.reaction.table.get(who).get(form) == .same) continue;
+        all[count] = sim.reaction.reaction(who, form).says;
         count += 1;
     };
-    var people = [2]sim.ui_speaker.Row{ sim.ui_speaker.person, sim.ui_speaker.person };
+    var people = [2]sim.speaker.Row{ sim.speaker.person, sim.speaker.person };
     people[0].semis = -7;
     people[1].semis = 4;
     for (&people) |*who| {
@@ -183,17 +183,17 @@ test "voices: click free, under clipping, never piling up, the same every time" 
     }
 }
 
-const Voiced = struct { hash: u64, sound: EngineDevMeter.Stretch, most: u32 };
+const Voiced = struct { hash: u64, sound: Meter.Stretch, most: u32 };
 
 // the speech typed out alone, as the game's talk types it, its blips mixed tick by tick
-fn voiced(speech: *const sim.ui_dialogue.Speech) Voiced {
-    const rate = engine_audio_synth.rate;
-    const channels = EngineAudioMixer.channels;
-    const tps = engine_shader_layout.ticks_per_second;
-    const unit = EngineAudioMixer.pitch_unit;
-    var talk: ?sim.UiDialogueTalk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
-    var mixer: EngineAudioMixer = .init(sim.world_ambience_table.no_beds);
-    var meter: EngineDevMeter = .init(rate, channels);
+fn voiced(speech: *const sim.dialogue.Speech) Voiced {
+    const rate = audio_synth.rate;
+    const channels = Mixer.channels;
+    const tps = layout.ticks_per_second;
+    const unit = Mixer.pitch_unit;
+    var talk: ?sim.Talk = .{ .said = .{ .sign = .east_road }, .wait = 0 };
+    var mixer: Mixer = .init(sim.table.no_beds);
+    var meter: Meter = .init(rate, channels);
     var hash: std.hash.Wyhash = .init(0);
     var pcm: [(rate / tps + 1) * channels]i16 = undefined;
     var ends: [8]u64 = @splat(0);
@@ -205,7 +205,7 @@ fn voiced(speech: *const sim.ui_dialogue.Speech) Voiced {
     var tick: u64 = 0;
     while (tail < tps / 2) {
         tick += 1;
-        var blip: ?sim.ui_speaker.Blip = null;
+        var blip: ?sim.speaker.Blip = null;
         if (talk) |*t| {
             idle = if (t.done(speech)) idle + 1 else 0;
             blip = t.step(speech);
@@ -260,10 +260,10 @@ test "fuzz: control lines never crash" {
     try std.testing.fuzz({}, struct {
         fn one(_: void, smith: *std.testing.Smith) !void {
             var game = sim.Game.init();
-            var ctl: sim.DevControl = .{};
+            var ctl: sim.Control = .{};
             var line: [96]u8 = undefined;
             var reply: [512]u8 = undefined;
-            const view: sim.DevControl.View = .{ .cam = .{ 0, 0 }, .size = runner.view };
+            const view: sim.Control.View = .{ .cam = .{ 0, 0 }, .size = runner.view };
             while (!smith.eosWeightedSimple(7, 1)) {
                 const len = smith.slice(&line);
                 _ = ctl.command(line[0..len], &game, view, &reply);

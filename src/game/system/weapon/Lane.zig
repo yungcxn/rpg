@@ -3,10 +3,10 @@
 const std = @import("std");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
+const Dummy = @import("../../entity/Dummy.zig");
 const Player = @import("../../Player.zig");
-const overworld = @import("../../overworld.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const game_overworld = @import("../../overworld.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 
 const Lane = @This();
 
@@ -29,7 +29,7 @@ pub fn of(player: *const Player) Lane {
     };
 }
 
-fn axis_of(dir: EngineSheetStrip.Dir) struct { along: usize, sign: i32 } {
+fn axis_of(dir: SheetStrip.Dir) struct { along: usize, sign: i32 } {
     return switch (dir) {
         .right => .{ .along = 0, .sign = 1 },
         .left => .{ .along = 0, .sign = -1 },
@@ -66,7 +66,7 @@ fn gap(lane: Lane, body: [4]i32, reach: i32, best: i32) ?i32 {
 pub fn nearest(lane: Lane, scene: Scene, reach: i32) ?fight_hit.Target {
     var best: ?fight_hit.Target = null;
     var best_gap: i32 = std.math.maxInt(i32);
-    if (lane.gap(EntityDummy.body(overworld.baked.dummy), reach, best_gap)) |distance| {
+    if (lane.gap(Dummy.body(game_overworld.built.dummy), reach, best_gap)) |distance| {
         best = .dummy;
         best_gap = distance;
     }
@@ -82,7 +82,7 @@ pub fn nearest(lane: Lane, scene: Scene, reach: i32) ?fight_hit.Target {
 pub fn body_of(scene: Scene, target: fight_hit.Target) [4]i32 {
     return switch (target) {
         .mob => |i| scene.mobs.body_of(i),
-        .dummy => EntityDummy.body(overworld.baked.dummy),
+        .dummy => Dummy.body(game_overworld.built.dummy),
         .object => unreachable,
     };
 }
@@ -101,7 +101,7 @@ pub fn passed(lane: Lane, body: [4]i32) bool {
 /// is the target
 pub fn carry(scene: Scene, target: ?fight_hit.Target, by: @Vector(2, i32)) void {
     const through = if (target) |aim| aim == .dummy else false;
-    const foot = overworld.tile_index(overworld.baked.dummy + EntityDummy.foot_tile);
+    const foot = game_overworld.tile_index(game_overworld.built.dummy + Dummy.foot_tile);
     if (through) scene.solid[foot] = false;
     scene.player.move_by(by, scene.solid);
     if (through) scene.solid[foot] = true;

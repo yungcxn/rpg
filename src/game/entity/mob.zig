@@ -1,10 +1,10 @@
 //! the mob kinds, states, events and hit results
 
 const std = @import("std");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 // the band around the view mobs run in: the view plus 14 tiles all round
-pub const band_padding_px = 14 * engine_shader_layout.tile_px;
+pub const band_padding_px = 14 * layout.tile_px;
 
 pub const max = 16;
 pub const State = enum(u8) {

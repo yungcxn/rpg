@@ -1,10 +1,10 @@
 //! tests: the moon sword's mist and crescent
 
-const EntityShots = @import("../../entity/Shots.zig");
-const engine_fixed = @import("engine:fixed.zig");
-const EntityStatus = @import("../../entity/Status.zig");
+const Shots = @import("../../entity/Shots.zig");
+const fixed = @import("engine:fixed.zig");
+const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 const fight_shot = @import("../fight/shot.zig");
 const std = @import("std");
 const test_util = @import("../test_util.zig");
@@ -17,7 +17,7 @@ fn swing(game: *Game) void {
 }
 
 fn slowed(game: *const Game) u3 {
-    return game.statuses.stacks(EntityStatus.Carrier.mob(0), .slow);
+    return game.statuses.stacks(Status.Carrier.mob(0), .slow);
 }
 
 test "moon: a level 1 swing leaves thin mist: one stack, once a swing, however long it hangs" {
@@ -75,9 +75,9 @@ test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, 22);
     const hp = game.mobs.hp[0];
-    const from = game.mobs.middle(0) - engine_fixed.from_px(.{ 20, 0 });
-    game.shots.spawn(.mist, .player, from, .{ engine_fixed.one, 0 }, 9);
-    const life = EntityShots.specs.get(.mist).speeds.len;
+    const from = game.mobs.middle(0) - fixed.from_px(.{ 20, 0 });
+    game.shots.spawn(.mist, .player, from, .{ fixed.one, 0 }, 9);
+    const life = Shots.specs.get(.mist).speeds.len;
     var x = game.shots.pos[0][0];
     var step_before: i32 = std.math.maxInt(i32);
     for (0..life / 2) |_| {
@@ -89,12 +89,12 @@ test "moon: the mist harms nothing, drifts forward slowing down and fades out" {
     }
     for (0..life) |_| fight_shot.step(game.make_scene());
     try t.expectEqual(hp, game.mobs.hp[0]);
-    try t.expectEqual(@as(u3, 2), EntityStatus.max_of(game.mobs.kind[0], .slow, 2));
+    try t.expectEqual(@as(u3, 2), Status.max_of(game.mobs.kind[0], .slow, 2));
     try t.expectEqual(@as(u3, 1), slowed(&game));
     try t.expectEqual(@as(usize, 0), game.shots.n);
 }
 
-fn count(game: *const Game, kind: EntityShots.Kind) usize {
+fn count(game: *const Game, kind: Shots.Kind) usize {
     var total: usize = 0;
     for (game.shots.kind[0..game.shots.n]) |shot_kind| total += @intFromBool(shot_kind == kind);
     return total;
@@ -125,7 +125,7 @@ test "moon: a mob stepping into a crescent's wake is slowed" {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, 60);
     const home = game.mobs.pos[0];
-    game.mobs.pos[0] = home + engine_fixed.from_px(.{ 0, 200 });
+    game.mobs.pos[0] = home + fixed.from_px(.{ 0, 200 });
     game.player.weapon = .moon;
     game.skilltree.set_blade_level(.moon, 3);
     game.step(test_util.press(.heavy));
@@ -139,7 +139,7 @@ test "moon: a mob stepping into a crescent's wake is slowed" {
 }
 
 test "moon: the crescent leaves from the middle of the swing, past the body, every facing" {
-    for ([_]EngineSheetStrip.Dir{ .right, .left, .down, .up }) |facing| {
+    for ([_]SheetStrip.Dir{ .right, .left, .down, .up }) |facing| {
         var game = Game.init_plain();
         game.solid = @splat(false);
         game.progress.gone = .full;
@@ -151,7 +151,7 @@ test "moon: the crescent leaves from the middle of the swing, past the body, eve
         while (count(&game, .moon) == 0) game.step(.empty);
         // the body stands 16 px wide and 32 tall over the feet; the crescent's middle leaves it
         // (going up it leaves from behind the head), and stays within the swing's reach
-        const out = engine_fixed.to_float(game.shots.pos[0] - game.player.feet_middle());
+        const out = fixed.to_float(game.shots.pos[0] - game.player.feet_middle());
         const past: f32 = switch (facing) {
             .right => out[0] - 8,
             .left => -out[0] - 8,

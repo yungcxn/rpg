@@ -2,16 +2,16 @@
 
 const std = @import("std");
 const recipe = @import("recipe");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const sfx = @import("sfx.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const audio_sfx = @import("sfx.zig");
 
 // alone: lufs over its 400 ms blocks, a shorter one padded to one block (momentary loudness)
 fn lufs_of(sound: recipe.Id) f32 {
-    const block = engine_audio_synth.rate * 2 / 5;
-    const x = sfx.bank.decoded(sound);
+    const block = audio_synth.rate * 2 / 5;
+    const x = audio_sfx.bank.decoded(sound);
     const silence: [block]i16 = @splat(0);
-    var l: EngineDevMeter.Loudness = .init(engine_audio_synth.rate, 1);
+    var l: Meter.Loudness = .init(audio_synth.rate, 1);
     l.add(x);
     l.add(silence[0..block -| x.len]);
     return l.integrated().?;
@@ -92,7 +92,7 @@ test "the cyborg's sounds sit by the human's they stand in for" {
 }
 
 fn low_share(sound: recipe.Id, hz: f32) f32 {
-    return EngineDevMeter.low_share(sfx.bank.decoded(sound), hz, engine_audio_synth.rate);
+    return Meter.low_share(audio_sfx.bank.decoded(sound), hz, audio_synth.rate);
 }
 
 // the user 2026-12-07: the dash and the charge "quiking" (squeaky); round 3 had too little
@@ -114,8 +114,8 @@ test "the cyborg's dash, its servo and the charge carry their weight under 400 h
 
 // what the user heard as a squeak (round 3's charge ping 0.51)
 fn narrow_tone(sound: recipe.Id) f32 {
-    const samples = sfx.bank.decoded(sound);
-    return EngineDevMeter.narrow_tone(samples, engine_audio_synth.rate, 700, 5000);
+    const samples = audio_sfx.bank.decoded(sound);
+    return Meter.narrow_tone(samples, audio_synth.rate, 700, 5000);
 }
 
 // the charge an octave up keeps the squeak out: round 4's b measured 0.12, round 3 0.51
@@ -125,8 +125,8 @@ test "the cyborg's charge holds no narrow high tone" {
     return error.TestUnexpectedResult;
 }
 
-fn strikes(sound: recipe.Id) EngineDevMeter.Strikes {
-    return EngineDevMeter.strikes(sfx.bank.decoded(sound), engine_audio_synth.rate);
+fn strikes(sound: recipe.Id) Meter.Strikes {
+    return Meter.strikes(audio_sfx.bank.decoded(sound), audio_synth.rate);
 }
 
 // the charged arm moves grow with the level (the user 2026-12-04: each level changes
@@ -162,8 +162,8 @@ const punch_levels = [5]recipe.Id{
 test "the overdrive punch's levels are each their own event, level 5 two blows" {
     const t = std.testing;
     for (punch_levels[0..4], punch_levels[1..]) |a, b| {
-        const longer_by = sfx.bank.decoded(b).len -| sfx.bank.decoded(a).len;
-        try t.expect(longer_by > engine_audio_synth.rate / 20);
+        const longer_by = audio_sfx.bank.decoded(b).len -| audio_sfx.bank.decoded(a).len;
+        try t.expect(longer_by > audio_synth.rate / 20);
     }
     for (punch_levels, 0..) |sound, k| {
         const hit = strikes(sound);
@@ -182,11 +182,11 @@ test "the overdrive punch's levels are each their own event, level 5 two blows" 
 test "the cyborg's sabers: blue quick and light, red torn and green smooth, both mighty" {
     const t = std.testing;
     try t.expect(@abs(lufs_of(.cyborg_saber_1) - lufs_of(.swing_glowy)) < 1);
-    try t.expect(sfx.bank.decoded(.cyborg_saber_1).len < engine_audio_synth.rate * 3 / 10);
+    try t.expect(audio_sfx.bank.decoded(.cyborg_saber_1).len < audio_synth.rate * 3 / 10);
     for ([_]recipe.Id{ .cyborg_saber_2, .cyborg_saber_3 }) |sound| {
         const over = lufs_of(sound) - lufs_of(.cyborg_saber_1);
-        const blue = sfx.bank.decoded(.cyborg_saber_1).len;
-        const longer = sfx.bank.decoded(sound).len > blue + engine_audio_synth.rate / 5;
+        const blue = audio_sfx.bank.decoded(.cyborg_saber_1).len;
+        const longer = audio_sfx.bank.decoded(sound).len > blue + audio_synth.rate / 5;
         const sub = low_share(sound, 150) > 3 * low_share(.cyborg_saber_1, 150);
         if (over > 1.5 and over < 3 and longer and sub) continue;
         std.debug.print("{t}: {d:.1} lu over blue, {d:.2} under 150 hz\n", .{
@@ -246,7 +246,7 @@ test "the collie's and the banger's sounds sit where they should beside the mob 
 const voice_brightness = 0.05;
 
 fn brightness(sound: recipe.Id) f32 {
-    return EngineDevMeter.brightness(sfx.bank.decoded(sound));
+    return Meter.brightness(audio_sfx.bank.decoded(sound));
 }
 
 test "a voice carries no hiss: the roar and the growl stay dark" {
@@ -258,9 +258,9 @@ test "a voice carries no hiss: the roar and the growl stay dark" {
 }
 
 test "level up: a second long, nearly as loud as a pickup, no clipping, the knock softer" {
-    const x = sfx.bank.decoded(.level_up);
+    const x = audio_sfx.bank.decoded(.level_up);
     try std.testing.expect(
-        x.len > engine_audio_synth.rate * 8 / 10 and x.len < engine_audio_synth.rate * 12 / 10,
+        x.len > audio_synth.rate * 8 / 10 and x.len < audio_synth.rate * 12 / 10,
     );
     var peak: u16 = 0;
     for (x) |v| peak = @max(peak, @abs(v));

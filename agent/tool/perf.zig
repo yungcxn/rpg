@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const shell = @import("shell.zig");
-const perf_line = @import("perf/line.zig");
-const perf_bootstrap = @import("perf/bootstrap.zig");
+const line = @import("perf/line.zig");
+const bootstrap = @import("perf/bootstrap.zig");
 
 const usage =
     \\usage: zig run agent/tool/perf.zig -- check|bless|show [options]
@@ -185,10 +185,10 @@ fn run(init: std.process.Init) !void {
             const measured: Measured = .{
                 .mode = mode.name,
                 .scene = name,
-                .metrics = try perf_line.median(gpa, kept[plan.slot(0, scene)].items),
+                .metrics = try line.median(gpa, kept[plan.slot(0, scene)].items),
             };
             try out.print("{s} {s}", .{ measured.mode, measured.scene });
-            try perf_line.format(out, measured.metrics);
+            try line.format(out, measured.metrics);
             try out.writeAll("\n");
             try fresh.append(gpa, measured);
         }
@@ -355,9 +355,9 @@ fn play(
     plan: Plan,
     random: std.Random,
     out: *std.Io.Writer,
-) ![]std.ArrayList([]perf_line.Metric) {
+) ![]std.ArrayList([]line.Metric) {
     const slots = plan.trees.len * plan.scenes.len;
-    const kept = try gpa.alloc(std.ArrayList([]perf_line.Metric), slots);
+    const kept = try gpa.alloc(std.ArrayList([]line.Metric), slots);
     @memset(kept, .empty);
     const runs = try schedule(gpa, random, plan);
     for (runs, 0..) |one, i| {
@@ -405,14 +405,14 @@ fn scene_run(
     argv: []const []const u8,
     label: []const u8,
     out: *std.Io.Writer,
-) ![]perf_line.Metric {
+) ![]line.Metric {
     const result = try run_in(io, gpa, tree, argv);
     if (!result.ok) {
         try out.print("FAIL {s}: the ctl run failed\n", .{label});
         try failed_lines(out, result.out);
         return error.Failed;
     }
-    const metrics = perf_line.last(gpa, result.out) catch |err| {
+    const metrics = line.last(gpa, result.out) catch |err| {
         try out.print("FAIL {s}: perf line unreadable ({s}): a game before per frame stats?\n", .{
             label, @errorName(err),
         });
@@ -421,7 +421,7 @@ fn scene_run(
         try out.print("FAIL {s}: no perf line\n{s}\n", .{ label, shell.tail(result.out, 10) });
         return error.Failed;
     };
-    const frames = if (perf_line.find(metrics, "frames")) |value| perf_line.worst(value) else 0;
+    const frames = if (line.find(metrics, "frames")) |value| line.worst(value) else 0;
     if (frames < min_frames) {
         try out.print("FAIL {s}: frames={d} under {d}: the window is too short for a p99\n", .{
             label, frames, min_frames,
@@ -436,13 +436,17 @@ fn failed_lines(out: *std.Io.Writer, text: []const u8) !void {
     var command: []const u8 = "";
     var shown: usize = 0;
     var lines = std.mem.splitScalar(u8, text, '\n');
-    while (lines.next()) |line| {
-        const refused = std.mem.startsWith(u8, line, "fail") or std.mem.startsWith(u8, line, "err");
-        const live = std.mem.startsWith(u8, line, "live:");
-        if (refused) try out.print("  {s}: {s}\n", .{ command, line });
-        if (live) try out.print("  {s}\n", .{line});
+    while (lines.next()) |text_line| {
+        const refused = std.mem.startsWith(
+            u8,
+            text_line,
+            "fail",
+        ) or std.mem.startsWith(u8, text_line, "err");
+        const live = std.mem.startsWith(u8, text_line, "live:");
+        if (refused) try out.print("  {s}: {s}\n", .{ command, text_line });
+        if (live) try out.print("  {s}\n", .{text_line});
         if (refused or live) shown += 1;
-        if (std.mem.startsWith(u8, line, "> ")) command = line[2..];
+        if (std.mem.startsWith(u8, text_line, "> ")) command = text_line[2..];
     }
     if (shown == 0) try out.print("{s}\n", .{shell.tail(text, 10)});
 }
@@ -451,14 +455,14 @@ fn failed_lines(out: *std.Io.Writer, text: []const u8) !void {
 fn sound_alarms(
     out: *std.Io.Writer,
     label: []const u8,
-    rounds: []const []const perf_line.Metric,
+    rounds: []const []const line.Metric,
 ) !bool {
     var failed = false;
     for (alarms) |alarm| {
         var worst: f64 = 0;
         var hits: usize = 0;
         for (rounds) |metrics| {
-            const value = perf_line.worst(perf_line.find(metrics, alarm.key) orelse continue);
+            const value = line.worst(line.find(metrics, alarm.key) orelse continue);
             if (value <= alarm.above) continue;
             hits += 1;
             worst = @max(worst, value);
@@ -474,15 +478,15 @@ fn sound_alarms(
 }
 
 // a scene's numbers in a mode: the medians of a run, or a baseline line
-const Measured = struct { mode: []const u8, scene: []const u8, metrics: []perf_line.Metric };
+const Measured = struct { mode: []const u8, scene: []const u8, metrics: []line.Metric };
 
 /// `<mode> <scene> key=value ...`; null for a blank or `#` line
-fn parse_baseline_line(gpa: std.mem.Allocator, line: []const u8) !?Measured {
-    if (std.mem.startsWith(u8, line, "#")) return null;
-    var words = std.mem.tokenizeScalar(u8, line, ' ');
+fn parse_baseline_line(gpa: std.mem.Allocator, text_line: []const u8) !?Measured {
+    if (std.mem.startsWith(u8, text_line, "#")) return null;
+    var words = std.mem.tokenizeScalar(u8, text_line, ' ');
     const mode = words.next() orelse return null;
     const scene = words.next() orelse return null;
-    const metrics = try perf_line.parse_pairs(gpa, words.rest());
+    const metrics = try line.parse_pairs(gpa, words.rest());
     return .{ .mode = mode, .scene = scene, .metrics = metrics };
 }
 
@@ -496,8 +500,8 @@ fn check(
     for (fresh) |measured| {
         const label = try std.fmt.allocPrint(gpa, "{s} {s}", .{ measured.mode, measured.scene });
         var lines = std.mem.splitScalar(u8, base_text, '\n');
-        const base = while (lines.next()) |line| {
-            const baseline = try parse_baseline_line(gpa, line) orelse continue;
+        const base = while (lines.next()) |text_line| {
+            const baseline = try parse_baseline_line(gpa, text_line) orelse continue;
             const same_mode = std.mem.eql(u8, baseline.mode, measured.mode);
             if (same_mode and std.mem.eql(u8, baseline.scene, measured.scene)) break baseline;
         } else {
@@ -515,11 +519,11 @@ fn check(
 fn compare(
     out: *std.Io.Writer,
     label: []const u8,
-    base: []const perf_line.Metric,
-    got: []const perf_line.Metric,
+    base: []const line.Metric,
+    got: []const line.Metric,
 ) !Verdict {
-    const base_canary = perf_line.five(base, "canary");
-    const got_canary = perf_line.five(got, "canary");
+    const base_canary = line.five(base, "canary");
+    const got_canary = line.five(got, "canary");
     const drift: f64 = if (base_canary != null and got_canary != null)
         got_canary.?.p50 / base_canary.?.p50
     else
@@ -539,7 +543,7 @@ fn compare(
             .one => continue,
         };
         if (is_unchecked(metric.name)) continue;
-        const base_stats = perf_line.five(base, metric.name) orelse {
+        const base_stats = line.five(base, metric.name) orelse {
             try out.print("FAIL {s} {s}: no baseline (perf bless)\n", .{ label, metric.name });
             verdict = .red;
             continue;
@@ -562,7 +566,7 @@ fn compare(
         }
     }
     for (base) |metric| {
-        const measured = perf_line.find(got, metric.name) != null;
+        const measured = line.find(got, metric.name) != null;
         if (metric.value != .five or measured or is_unchecked(metric.name)) continue;
         try out.print("FAIL {s} {s}: in the baseline, not measured (perf bless)\n", .{
             label, metric.name,
@@ -581,21 +585,21 @@ fn bless(io: std.Io, gpa: std.mem.Allocator, base_text: []const u8, fresh: []con
 fn blessed(gpa: std.mem.Allocator, base_text: []const u8, fresh: []const Measured) ![]const u8 {
     var text: std.Io.Writer.Allocating = .init(gpa);
     var lines = std.mem.splitScalar(u8, base_text, '\n');
-    while (lines.next()) |line| {
-        if (std.mem.startsWith(u8, line, "#")) {
-            try text.writer.print("{s}\n", .{line});
+    while (lines.next()) |text_line| {
+        if (std.mem.startsWith(u8, text_line, "#")) {
+            try text.writer.print("{s}\n", .{text_line});
             continue;
         }
-        const baseline = try parse_baseline_line(gpa, line) orelse continue;
+        const baseline = try parse_baseline_line(gpa, text_line) orelse continue;
         const replaced = for (fresh) |measured| {
             const same_mode = std.mem.eql(u8, measured.mode, baseline.mode);
             if (same_mode and std.mem.eql(u8, measured.scene, baseline.scene)) break true;
         } else false;
-        if (!replaced) try text.writer.print("{s}\n", .{line});
+        if (!replaced) try text.writer.print("{s}\n", .{text_line});
     }
     for (fresh) |measured| {
         try text.writer.print("{s} {s}", .{ measured.mode, measured.scene });
-        try perf_line.format(&text.writer, measured.metrics);
+        try line.format(&text.writer, measured.metrics);
         try text.writer.writeAll("\n");
     }
     return text.written();
@@ -607,7 +611,7 @@ fn ab_report(
     random: std.Random,
     out: *std.Io.Writer,
     plan: Plan,
-    kept: []const std.ArrayList([]perf_line.Metric),
+    kept: []const std.ArrayList([]line.Metric),
 ) !void {
     try out.print("ab {s}: A {s}, B {s}; B/A of each round's p50, {d} rounds, 95 % interval\n", .{
         plan.mode, plan.trees[0], plan.trees[1], plan.rounds,
@@ -623,7 +627,7 @@ fn ab_report(
                 });
                 continue;
             };
-            const interval = try perf_bootstrap.ratio(gpa, random, ratios);
+            const interval = try bootstrap.ratio(gpa, random, ratios);
             const a_p50 = try p50_median(gpa, a, metric.name);
             const b_p50 = try p50_median(gpa, b, metric.name);
             const counted = std.mem.startsWith(u8, metric.name, instructions_prefix);
@@ -641,14 +645,14 @@ fn ab_report(
 // B/A of each round's p50; null when a round's p50 is 0 on either side (overlay off)
 fn p50_ratios(
     gpa: std.mem.Allocator,
-    a: []const []const perf_line.Metric,
-    b: []const []const perf_line.Metric,
+    a: []const []const line.Metric,
+    b: []const []const line.Metric,
     name: []const u8,
 ) !?[]f64 {
     const ratios = try gpa.alloc(f64, a.len);
     for (ratios, a, b) |*ratio, a_round, b_round| {
-        const a_stats = perf_line.five(a_round, name) orelse return error.PartMissing;
-        const b_stats = perf_line.five(b_round, name) orelse return error.PartMissing;
+        const a_stats = line.five(a_round, name) orelse return error.PartMissing;
+        const b_stats = line.five(b_round, name) orelse return error.PartMissing;
         if (a_stats.p50 <= 0 or b_stats.p50 <= 0) return null;
         ratio.* = b_stats.p50 / a_stats.p50;
     }
@@ -656,7 +660,7 @@ fn p50_ratios(
 }
 
 // slower or faster only when the whole interval is on one side of 1
-fn change(interval: perf_bootstrap.Interval) []const u8 {
+fn change(interval: bootstrap.Interval) []const u8 {
     if (interval.low > 1) return "slower";
     if (interval.high < 1) return "faster";
     return "same";
@@ -664,18 +668,18 @@ fn change(interval: perf_bootstrap.Interval) []const u8 {
 
 fn p50_median(
     gpa: std.mem.Allocator,
-    rounds: []const []const perf_line.Metric,
+    rounds: []const []const line.Metric,
     name: []const u8,
 ) !f64 {
     const column = try gpa.alloc(f64, rounds.len);
-    for (column, rounds) |*cell, metrics| cell.* = perf_line.five(metrics, name).?.p50;
+    for (column, rounds) |*cell, metrics| cell.* = line.five(metrics, name).?.p50;
     return shell.median(f64, column);
 }
 
 test {
     std.testing.refAllDecls(@This());
-    _ = perf_line;
-    _ = perf_bootstrap;
+    _ = line;
+    _ = bootstrap;
 }
 
 const t = std.testing;
@@ -719,10 +723,10 @@ test "a scene runs pinned through ctl on the tree's own build, the scene path ab
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const argv = try scene_argv(arena.allocator(), "2,5", "/repo/test/perf/field_noon.txt");
-    const line = try std.mem.join(arena.allocator(), " ", argv);
+    const text_line = try std.mem.join(arena.allocator(), " ", argv);
     try t.expectEqualStrings("env RPG_NO_VALIDATION=1 setarch -R taskset -c 2,5 zig run " ++
         "agent/tool/ctl.zig -- --launch " ++
-        "--offscreen --no-build @/repo/test/perf/field_noon.txt", line);
+        "--offscreen --no-build @/repo/test/perf/field_noon.txt", text_line);
 }
 
 fn test_plan(trees: []const []const u8, rounds: u8) Plan {
@@ -779,7 +783,7 @@ const base_line = "fast field_noon frames=300 dropped=0 " ++
 fn judged(gpa: std.mem.Allocator, edits: []const []const u8) !Verdict {
     var sink: std.Io.Writer.Discarding = .init(&.{});
     const base = (try parse_baseline_line(gpa, base_line)).?;
-    var got: std.ArrayList(perf_line.Metric) = .empty;
+    var got: std.ArrayList(line.Metric) = .empty;
     try got.appendSlice(gpa, base.metrics);
     for (edits) |edit| {
         if (edit[0] == '-') {
@@ -789,7 +793,7 @@ fn judged(gpa: std.mem.Allocator, edits: []const []const u8) !Verdict {
             _ = got.orderedRemove(gone);
             continue;
         }
-        const fresh = (try perf_line.parse_pairs(gpa, edit))[0];
+        const fresh = (try line.parse_pairs(gpa, edit))[0];
         for (got.items) |*metric| {
             if (!std.mem.eql(u8, metric.name, fresh.name)) continue;
             metric.value = fresh.value;
@@ -838,10 +842,10 @@ test "alarms: an xrun or a 2 ms block fails, a fault or a dropped frame is a fin
     const gpa = arena.allocator();
     var sink: std.Io.Writer.Discarding = .init(&.{});
     const block = "audio_block=0.1/0.2/0.2/0.4/1.9";
-    const quiet = try perf_line.parse_pairs(gpa, block ++ " audio_xruns=0 minflt=0 dropped=0");
-    const faulted = try perf_line.parse_pairs(gpa, block ++ " audio_xruns=0 minflt=4 dropped=9");
-    const xrun = try perf_line.parse_pairs(gpa, block ++ " audio_xruns=1");
-    const long_block = try perf_line.parse_pairs(gpa, "audio_xruns=0 audio_block=0/0/0/0.4/2.1");
+    const quiet = try line.parse_pairs(gpa, block ++ " audio_xruns=0 minflt=0 dropped=0");
+    const faulted = try line.parse_pairs(gpa, block ++ " audio_xruns=0 minflt=4 dropped=9");
+    const xrun = try line.parse_pairs(gpa, block ++ " audio_xruns=1");
+    const long_block = try line.parse_pairs(gpa, "audio_xruns=0 audio_block=0/0/0/0.4/2.1");
     try t.expect(!try sound_alarms(&sink.writer, "x", &.{ quiet, quiet }));
     try t.expect(!try sound_alarms(&sink.writer, "x", &.{ quiet, faulted }));
     try t.expect(try sound_alarms(&sink.writer, "x", &.{ quiet, xrun }));
@@ -863,24 +867,24 @@ test "bless replaces the scenes run, keeps the rest and the header; a line reads
     const fresh = [_]Measured{.{
         .mode = "fast",
         .scene = "a",
-        .metrics = try perf_line.parse_pairs(gpa, "frames=300 cpu=0.1/0.15/0.1525/0.25/0.4"),
+        .metrics = try line.parse_pairs(gpa, "frames=300 cpu=0.1/0.15/0.1525/0.25/0.4"),
     }};
     const want = "# perf bless writes this\ndebug a frames=1 cpu=2/2/2/2/2\n" ++
         "fast b frames=1 cpu=3/3/3/3/3\nfast a frames=300 cpu=0.1000/0.1500/0.1525/0.2500/0.4000\n";
     try t.expectEqualStrings(want, try blessed(gpa, old, &fresh));
     try t.expect(try parse_baseline_line(gpa, "# a header") == null);
     const back = (try parse_baseline_line(gpa, "fast a frames=300 cpu=0.1/0.15/0.1525/0.25/0.4")).?;
-    try t.expectEqual(@as(f64, 0.1525), perf_line.five(back.metrics, "cpu").?.mean);
+    try t.expectEqual(@as(f64, 0.1525), line.five(back.metrics, "cpu").?.mean);
 }
 
 test "ab ratios: B/A of each round's p50; a p50 of 0 gives none" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    const a1 = try perf_line.parse_pairs(gpa, "scene=1/2/2/3/4 overlay=0/0/0/0/0");
-    const a2 = try perf_line.parse_pairs(gpa, "scene=1/4/4/5/6 overlay=0/0/0/0/0");
-    const b1 = try perf_line.parse_pairs(gpa, "scene=1/3/3/3/4 overlay=0/0/0/0/0");
-    const b2 = try perf_line.parse_pairs(gpa, "scene=1/2/2/5/6 overlay=0/0/0/0/0");
+    const a1 = try line.parse_pairs(gpa, "scene=1/2/2/3/4 overlay=0/0/0/0/0");
+    const a2 = try line.parse_pairs(gpa, "scene=1/4/4/5/6 overlay=0/0/0/0/0");
+    const b1 = try line.parse_pairs(gpa, "scene=1/3/3/3/4 overlay=0/0/0/0/0");
+    const b2 = try line.parse_pairs(gpa, "scene=1/2/2/5/6 overlay=0/0/0/0/0");
     const ratios = (try p50_ratios(gpa, &.{ a1, a2 }, &.{ b1, b2 }, "scene")).?;
     try t.expectEqualSlices(f64, &.{ 1.5, 0.5 }, ratios);
     try t.expect(try p50_ratios(gpa, &.{ a1, a2 }, &.{ b1, b2 }, "overlay") == null);

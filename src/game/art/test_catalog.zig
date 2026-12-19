@@ -1,21 +1,21 @@
 //! every strip an art file names shows art on every frame; no sprite bakes a ground shadow
 
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const layout = @import("engine:shader/layout.zig");
 const art = @import("art");
 const base_sheet = @import("base/sheet.zig");
-const catalog = @import("catalog.zig");
-const onlooker = @import("onlooker.zig");
+const art_catalog = @import("catalog.zig");
+const art_onlooker = @import("onlooker.zig");
 const dummy = @import("dummy.zig");
-const ground = @import("ground.zig");
+const art_ground = @import("ground.zig");
 const prop = @import("prop.zig");
 
-const sheet_rows: u8 = @intCast(base_sheet.colors.h / engine_shader_layout.tile_px);
+const sheet_rows: u8 = @intCast(base_sheet.colors.h / layout.tile_px);
 
-const files = catalog.sprites ++ catalog.scenery;
+const files = art_catalog.sprites ++ art_catalog.scenery;
 
-fn check_strip(path: []const u8, strip: EngineSheetStrip) !void {
+fn check_strip(path: []const u8, strip: SheetStrip) !void {
     for (0..strip.frames) |f| {
         const tx = strip.tx + f * strip.w;
         const ty: usize = strip.ty;
@@ -25,25 +25,25 @@ fn check_strip(path: []const u8, strip: EngineSheetStrip) !void {
     }
 }
 
-const StripCheck = fn ([]const u8, EngineSheetStrip) anyerror!void;
+const StripCheck = fn ([]const u8, SheetStrip) anyerror!void;
 
 fn check_catalog(comptime T: type, comptime path: []const u8, comptime check: StripCheck) !void {
     inline for (comptime std.meta.declarations(T)) |name| {
         const value = @field(T, name);
         const Value = @TypeOf(value);
         const decl_path = path ++ "." ++ name;
-        if (Value == EngineSheetStrip) {
+        if (Value == SheetStrip) {
             try check(decl_path, value);
-        } else if (Value == EngineSheetStrip.Strips) {
-            for (std.enums.values(EngineSheetStrip.Dir)) |d| try check(decl_path, value.get(d));
-        } else if (Value == std.enums.EnumArray(EngineSheetStrip.Arc, EngineSheetStrip.Strips)) {
+        } else if (Value == SheetStrip.Strips) {
+            for (std.enums.values(SheetStrip.Dir)) |d| try check(decl_path, value.get(d));
+        } else if (Value == std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Strips)) {
             for (std.enums.values(
-                EngineSheetStrip.Arc,
-            )) |a| for (std.enums.values(EngineSheetStrip.Dir)) |d| {
+                SheetStrip.Arc,
+            )) |a| for (std.enums.values(SheetStrip.Dir)) |d| {
                 try check(decl_path, value.get(a).get(d));
             };
         } else if (Value == type and @typeInfo(value) == .@"struct") {
-            const nested = value != EngineSheetStrip and value != engine_shader_layout.Cell;
+            const nested = value != SheetStrip and value != layout.Cell;
             if (nested) try check_catalog(value, decl_path, check);
         }
     }
@@ -56,7 +56,7 @@ test "every strip the art files name shows art on every frame" {
 // the sun and lights throw the shadows (shader/sun.zig), a baked one doubles them
 fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void {
     const gpa = std.testing.allocator;
-    const tile_px = engine_shader_layout.tile_px;
+    const tile_px = layout.tile_px;
     var grid = try art.Grid.init(gpa, w * tile_px, h * tile_px);
     defer gpa.free(grid.px);
     for (0..grid.h) |y| for (0..grid.w) |x| {
@@ -71,7 +71,7 @@ fn shadow_free(path: []const u8, tx: usize, ty: usize, w: usize, h: usize) !void
     return error.BakedShadow;
 }
 
-fn strip_shadow_free(path: []const u8, strip: EngineSheetStrip) !void {
+fn strip_shadow_free(path: []const u8, strip: SheetStrip) !void {
     const h = @min(strip.h, sheet_rows - strip.ty);
     for (0..strip.frames) |f| try shadow_free(path, strip.tx + f * strip.w, strip.ty, strip.w, h);
 }
@@ -80,21 +80,21 @@ fn strip_shadow_free(path: []const u8, strip: EngineSheetStrip) !void {
 const Sized = struct { name: []const u8, cell: u32, w: u8 = 1, h: u8 = 1 };
 
 const sized_cells = [_]Sized{
-    .{ .name = "onlooker.princess.down", .cell = onlooker.princess.get(.down), .h = 2 },
-    .{ .name = "onlooker.princess.up", .cell = onlooker.princess.get(.up), .h = 2 },
-    .{ .name = "onlooker.princess.right", .cell = onlooker.princess.get(.right), .h = 2 },
-    .{ .name = "onlooker.princess.left", .cell = onlooker.princess.get(.left), .h = 2 },
+    .{ .name = "onlooker.princess.down", .cell = art_onlooker.princess.get(.down), .h = 2 },
+    .{ .name = "onlooker.princess.up", .cell = art_onlooker.princess.get(.up), .h = 2 },
+    .{ .name = "onlooker.princess.right", .cell = art_onlooker.princess.get(.right), .h = 2 },
+    .{ .name = "onlooker.princess.left", .cell = art_onlooker.princess.get(.left), .h = 2 },
     .{ .name = "dummy.stand", .cell = dummy.stand, .h = 2 },
     .{ .name = "dummy.lean", .cell = dummy.lean, .h = 2 },
     .{ .name = "dummy.lean_back", .cell = dummy.lean_back, .h = 2 },
-    .{ .name = "ground.decor.tall_grass", .cell = ground.decor.tall_grass },
-    .{ .name = "ground.decor.sprout", .cell = ground.decor.sprout },
-    .{ .name = "ground.decor.flowers[0]", .cell = ground.decor.flowers[0] },
-    .{ .name = "ground.decor.flowers[1]", .cell = ground.decor.flowers[1] },
-    .{ .name = "ground.decor.flowers[2]", .cell = ground.decor.flowers[2] },
-    .{ .name = "ground.props.sunflower", .cell = ground.props.sunflower, .h = 2 },
-    .{ .name = "ground.props.tree", .cell = ground.props.tree, .w = 2, .h = 4 },
-    .{ .name = "ground.props.forest", .cell = ground.props.forest, .w = 2, .h = 4 },
+    .{ .name = "ground.decor.tall_grass", .cell = art_ground.decor.tall_grass },
+    .{ .name = "ground.decor.sprout", .cell = art_ground.decor.sprout },
+    .{ .name = "ground.decor.flowers[0]", .cell = art_ground.decor.flowers[0] },
+    .{ .name = "ground.decor.flowers[1]", .cell = art_ground.decor.flowers[1] },
+    .{ .name = "ground.decor.flowers[2]", .cell = art_ground.decor.flowers[2] },
+    .{ .name = "ground.props.sunflower", .cell = art_ground.props.sunflower, .h = 2 },
+    .{ .name = "ground.props.tree", .cell = art_ground.props.tree, .w = 2, .h = 4 },
+    .{ .name = "ground.props.forest", .cell = art_ground.props.forest, .w = 2, .h = 4 },
     .{ .name = "props.items.lantern", .cell = prop.items.lantern },
     .{ .name = "props.items.apple", .cell = prop.items.apple },
     .{ .name = "props.items.lantern_held", .cell = prop.items.lantern_held },
@@ -123,7 +123,7 @@ const sized_cells = [_]Sized{
 test "no sprite an art file names bakes a ground shadow" {
     inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], strip_shadow_free);
     for (sized_cells) |sized| {
-        const cell: engine_shader_layout.Cell = @bitCast(sized.cell);
+        const cell: layout.Cell = @bitCast(sized.cell);
         for (0..@as(usize, cell.frames_minus1) + 1) |f| {
             const tx = cell.tx + if (cell.axis_y) 0 else f * sized.w;
             const ty = cell.ty + if (cell.axis_y) f * sized.h else 0;

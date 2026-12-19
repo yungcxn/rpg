@@ -2,8 +2,8 @@
 
 const Env = @import("Env.zig");
 const Canvas = @import("Canvas.zig");
-const Strip = @import("Strip.zig");
-const fx = @import("fx.zig");
+const FormStrip = @import("Strip.zig");
+const form_fx = @import("fx.zig");
 
 const dummy_top = Canvas.ground_y - 11;
 
@@ -32,7 +32,7 @@ pub fn shadow_step(env: Env) ![]Canvas {
             2 => c.mist(ax, Canvas.ground_y - 3, 7, 3, 0.55, 2),
             3 => {
                 c.mist(bx, Canvas.ground_y - 3, 6, 3, 0.7, 3);
-                for (0..7) |k| c.put(ax + 12 + fx.float(k) * 6, Canvas.ground_y - 1, .navy);
+                for (0..7) |k| c.put(ax + 12 + form_fx.float(k) * 6, Canvas.ground_y - 1, .navy);
             },
             4 => {
                 try left.put(env.arena, c.*, 4, bx, Canvas.ground_y, .{ .keep = 0.5 });
@@ -85,7 +85,7 @@ pub fn latch(env: Env) ![]Canvas {
             const from = [2]f64{ dx0 + 5, dy0 + 6 };
             const to = [2]f64{ neck.x + 2, neck.y + 6 };
             for (0..3) |k| {
-                const t = @mod(fx.float(i - 4) * 0.22 + fx.float(k) * 0.33, 1.0) + 0.05;
+                const t = @mod(form_fx.float(i - 4) * 0.22 + form_fx.float(k) * 0.33, 1.0) + 0.05;
                 c.wisp(from, to, t, .{ .trail = 3, .lift = 9 });
             }
         }
@@ -118,18 +118,22 @@ pub fn heal(env: Env) ![]Canvas {
         const chest = [2]f64{ neck.x + 2, neck.y + 6 };
         if (i == 3) {
             for (0..3) |k| {
-                const step = fx.float(k) * 3;
+                const step = form_fx.float(k) * 3;
                 c.line(
                     52 + step,
-                    Canvas.ground_y - 13 + fx.float(k),
+                    Canvas.ground_y - 13 + form_fx.float(k),
                     59 + step,
-                    Canvas.ground_y - 2 + fx.float(k),
+                    Canvas.ground_y - 2 + form_fx.float(k),
                     &.{ .red, .red },
                 );
             }
             c.spark(52, Canvas.ground_y - 7, 3);
             for (0..6) |k| {
-                c.put(48 + fx.float(k * 2 % 7), Canvas.ground_y - 15 + fx.float(k * 5 % 9), .red);
+                c.put(
+                    48 + form_fx.float(k * 2 % 7),
+                    Canvas.ground_y - 15 + form_fx.float(k * 5 % 9),
+                    .red,
+                );
             }
         }
         if (in_range(i, 4, 6)) {
@@ -148,7 +152,7 @@ pub fn heal(env: Env) ![]Canvas {
     return out;
 }
 
-pub const strips = [_]Strip{
+pub const strips = [_]FormStrip{
     .{ .name = "shadow", .frames = 8, .make = shadow_step },
     .{ .name = "latch", .frames = 10, .make = latch },
     .{ .name = "heal", .frames = 10, .make = heal },

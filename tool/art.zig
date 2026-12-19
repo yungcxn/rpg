@@ -9,10 +9,10 @@ pub const cli = @import("art/cli.zig");
 pub const normal_rgb = @import("art/normal_rgb.zig");
 pub const blade = @import("art/blade.zig");
 pub const grade = @import("art/grade.zig");
-pub const blade_overlay = @import("art/blade/overlay.zig");
+pub const overlay = @import("art/blade/overlay.zig");
 pub const blade_look = @import("art/blade/look.zig");
 pub const blade_saber = @import("art/blade/saber.zig");
-pub const blade_paint = @import("art/blade/paint.zig");
+pub const paint = @import("art/blade/paint.zig");
 
 test {
     @import("std").testing.refAllDecls(@This());

@@ -1,13 +1,13 @@
 //! Shears in play: the second snip, back hits, grip, the run through (kb/design/weapons.txt)
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
-const EntityMobFatigue = @import("../../entity/mob/Fatigue.zig");
-const EntityStatus = @import("../../entity/Status.zig");
+const Fatigue = @import("../../entity/mob/Fatigue.zig");
+const Status = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
-const fight_class = @import("../../fight/class.zig");
+const class = @import("../../fight/class.zig");
 const Bite = @import("Bite.zig");
 const Blow = @import("Blow.zig");
 const Context = @import("Context.zig");
@@ -16,7 +16,7 @@ const Lane = @import("Lane.zig");
 const Shears = @This();
 
 comptime {
-    const active = fight_class.spec(.shears, .charged).active;
+    const active = class.spec(.shears, .charged).active;
     if (fight_weapon_shears.run_speed * active < fight_weapon_shears.run_most) {
         @compileError("the run through cannot reach its most in its active ticks");
     }
@@ -67,7 +67,7 @@ fn lead(self: *Shears, scene: Scene) void {
 // where it stands now, never back and never past the run's most
 fn to_past(self: *Shears, scene: Scene, past: fight_hit.Target) i32 {
     const far = Lane.of(scene.player).to_far(Lane.body_of(scene, past));
-    const beyond = (far + fight_weapon_shears.run_past) * engine_fixed.one;
+    const beyond = (far + fight_weapon_shears.run_past) * fixed.one;
     return std.math.clamp(beyond, 0, self.carry_left);
 }
 
@@ -88,8 +88,8 @@ pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(
 
 fn behind(scene: Scene, i: usize, from: @Vector(2, i32)) bool {
     const off = scene.mobs.middle(i) - from;
-    const away = engine_fixed.unit_or(off, .{ 0, 0 });
-    return EntityMobFatigue.face_of(away, scene.mobs.face[i]) == .back;
+    const away = fixed.unit_or(off, .{ 0, 0 });
+    return Fatigue.face_of(away, scene.mobs.face[i]) == .back;
 }
 
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
@@ -104,7 +104,7 @@ pub fn cut(_: *Shears, context: Context, blow: Blow) void {
     const at = scene.mobs.middle(i)[0];
     if (back) scene.play_at(.shears_back, at);
     if (back and scene.skilltree.has_class_art(.shears)) {
-        const max = EntityStatus.max_for(scene.mobs.kind[i], .stun);
+        const max = Status.max_for(scene.mobs.kind[i], .stun);
         if (scene.statuses.stun(.mob(i), max, 1)) scene.play_at(.shears_stun, at);
     }
     const move = scene.player.move;

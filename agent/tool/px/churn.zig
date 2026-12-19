@@ -5,9 +5,9 @@
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const Strip = @import("Strip.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const PxStrip = @import("Strip.zig");
+const px_args = @import("args.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 const art = @import("art");
@@ -63,7 +63,7 @@ pub fn crop(gpa: std.mem.Allocator, img: png.Rgba, rect: art.Rect) !png.Rgba {
     return out;
 }
 
-pub fn strip_frames(gpa: std.mem.Allocator, strip: Strip) ![]Frame {
+pub fn strip_frames(gpa: std.mem.Allocator, strip: PxStrip) ![]Frame {
     const out = try gpa.alloc(Frame, strip.frames());
     for (out, 0..) |*frame, k| {
         frame.* = .{ .w = strip.cw, .h = strip.ch, .px = try gpa.alloc(u32, strip.cw * strip.ch) };
@@ -373,7 +373,7 @@ test "distinct: held frames and a last frame equal to the first are one pose" {
 const Mode = enum { strip, region, blobs, refs };
 
 fn rect_of(text: []const u8) !art.Rect {
-    const v = try args.comma_rect(u32, text);
+    const v = try px_args.comma_rect(u32, text);
     return .{ .x = v[0], .y = v[1], .w = v[2], .h = v[3] };
 }
 
@@ -483,7 +483,7 @@ fn print_refs(ctx: *Ctx, out: *std.Io.Writer, refs: []const Ref, bar: u32) !void
     }
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "churn",
         .args = "<strip --cell WxH | frame.png... | sheet --rect x,y,w,h --frames N | --refs>",

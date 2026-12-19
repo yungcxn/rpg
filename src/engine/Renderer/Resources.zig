@@ -4,9 +4,9 @@ const std = @import("std");
 const c = @import("c_vk_glfw");
 const vk_result = @import("engine:Renderer/vk_result.zig");
 const mem = @import("engine:Renderer/mem.zig");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 const Base = @import("engine:Renderer/Base.zig");
-const Command = @import("engine:Renderer/Command.zig");
+const RendererCommand = @import("engine:Renderer/Command.zig");
 const draw = @import("engine:draw.zig");
 
 pub const gbuf_format = c.VK_FORMAT_R32_UINT;
@@ -38,10 +38,10 @@ const atlas_formats = std.EnumArray(draw.Atlas, c.VkFormat).init(.{
     .menu = c.VK_FORMAT_R32_UINT,
 });
 const atlas_bindings = std.EnumArray(draw.Atlas, u32).init(.{
-    .sheet = shader_layout.binding_sheet,
-    .material = shader_layout.binding_material,
-    .map = shader_layout.binding_map,
-    .menu = shader_layout.binding_menu,
+    .sheet = layout.binding_sheet,
+    .material = layout.binding_material,
+    .map = layout.binding_map,
+    .menu = layout.binding_menu,
 });
 
 fn binding(
@@ -56,11 +56,11 @@ const bindings = blk: {
     var list: [atlas_bindings.values.len]c.VkDescriptorSetLayoutBinding = undefined;
     for (&list, atlas_bindings.values) |*b, slot| b.* = binding(slot, sampled, fragment);
     break :blk list ++ [_]c.VkDescriptorSetLayoutBinding{
-        binding(shader_layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
-        binding(shader_layout.binding_lights, dynamic_ubo, fragment),
-        binding(shader_layout.binding_gbuf, sampled, fragment),
-        binding(shader_layout.binding_shadow_map, sampled, fragment),
-        binding(shader_layout.binding_lit, sampled, fragment),
+        binding(layout.binding_sprites, dynamic_ubo, c.VK_SHADER_STAGE_VERTEX_BIT),
+        binding(layout.binding_lights, dynamic_ubo, fragment),
+        binding(layout.binding_gbuf, sampled, fragment),
+        binding(layout.binding_shadow_map, sampled, fragment),
+        binding(layout.binding_lit, sampled, fragment),
     };
 };
 
@@ -88,7 +88,7 @@ phys: c.VkPhysicalDevice,
 pub fn init(
     base: *const Base,
     queue: c.VkQueue,
-    command: Command,
+    command: RendererCommand,
     sources: *const draw.Atlases,
 ) vk_result.Error!@This() {
     const device = base.device;
@@ -98,22 +98,22 @@ pub fn init(
     errdefer for (atlases.values) |img| img.deinit(device);
 
     const target_usage = c.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | c.VK_IMAGE_USAGE_SAMPLED_BIT;
-    const art_w = shader_layout.max_art[0];
-    const art_h = shader_layout.max_art[1];
+    const art_w = layout.max_art[0];
+    const art_h = layout.max_art[1];
     const gbuf = try mem.Image.init(device, phys, gbuf_format, art_w, art_h, target_usage);
     errdefer gbuf.deinit(device);
     const lit = try mem.Image.init(device, phys, lit_format, art_w, art_h, target_usage);
     errdefer lit.deinit(device);
-    const shadow_w = shader_layout.shadow_w;
-    const shadow_h = shader_layout.shadow_h;
+    const shadow_w = layout.shadow_w;
+    const shadow_h = layout.shadow_h;
     const shadow_map =
         try mem.Image.init(device, phys, shadow_format, shadow_w, shadow_h, target_usage);
     errdefer shadow_map.deinit(device);
 
-    const frames = Command.max_flightframes;
-    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(shader_layout.Sprites), frames);
+    const frames = RendererCommand.max_flightframes;
+    const sprites = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Sprites), frames);
     errdefer sprites.deinit(device);
-    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(shader_layout.Lights), frames);
+    const lights = try mem.FrameUbo.init(device, phys, @sizeOf(layout.Lights), frames);
     errdefer lights.deinit(device);
 
     const layout_info = c.VkDescriptorSetLayoutCreateInfo{
@@ -130,7 +130,7 @@ pub fn init(
     const push_range = c.VkPushConstantRange{
         .stageFlags = c.VK_SHADER_STAGE_VERTEX_BIT | c.VK_SHADER_STAGE_FRAGMENT_BIT,
         .offset = 0,
-        .size = @sizeOf(shader_layout.Push),
+        .size = @sizeOf(layout.Push),
     };
     const pipeline_layout_info = c.VkPipelineLayoutCreateInfo{
         .sType = c.VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
@@ -204,7 +204,7 @@ pub fn deinit(self: @This()) void {
 pub fn reload_atlases(
     self: *@This(),
     queue: c.VkQueue,
-    command: Command,
+    command: RendererCommand,
     sources: *const draw.Atlases,
 ) vk_result.Error!void {
     const atlases = try make_atlases(self.device, self.phys, queue, command, sources);
@@ -219,7 +219,7 @@ fn make_atlases(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     queue: c.VkQueue,
-    command: Command,
+    command: RendererCommand,
     sources: *const draw.Atlases,
 ) vk_result.Error!std.EnumArray(draw.Atlas, mem.Image) {
     var atlases: std.EnumArray(draw.Atlas, mem.Image) = undefined;
@@ -252,9 +252,9 @@ fn write_set(self: @This()) void {
         img,
     | entry.* = .{ slot, img.view };
     images[atlas_bindings.values.len..].* = .{
-        .{ shader_layout.binding_gbuf, self.gbuf.view },
-        .{ shader_layout.binding_shadow_map, self.shadow_map.view },
-        .{ shader_layout.binding_lit, self.lit.view },
+        .{ layout.binding_gbuf, self.gbuf.view },
+        .{ layout.binding_shadow_map, self.shadow_map.view },
+        .{ layout.binding_lit, self.lit.view },
     };
 
     var image_infos: [images.len]c.VkDescriptorImageInfo = undefined;
@@ -275,14 +275,14 @@ fn write_set(self: @This()) void {
     };
     writes[images.len] = write(
         self.set,
-        shader_layout.binding_sprites,
+        layout.binding_sprites,
         dynamic_ubo,
         null,
         &sprites_info,
     );
     writes[images.len + 1] = write(
         self.set,
-        shader_layout.binding_lights,
+        layout.binding_lights,
         dynamic_ubo,
         null,
         &lights_info,
@@ -312,7 +312,7 @@ fn upload(
     device: c.VkDevice,
     phys: c.VkPhysicalDevice,
     queue: c.VkQueue,
-    command: Command,
+    command: RendererCommand,
     images: []const mem.Image,
     sources: []const draw.Image,
 ) vk_result.Error!void {
@@ -339,7 +339,7 @@ fn upload(
     const cmd = try command.begin_one_shot();
     offset = 0;
     for (images, sources) |img, source| {
-        Command.transition_image_layout(
+        RendererCommand.transition_image_layout(
             cmd,
             img.img,
             .{
@@ -358,7 +358,7 @@ fn upload(
         };
         const dst_layout = c.VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
         c.vkCmdCopyBufferToImage(cmd, staging.buf, img.img, dst_layout, 1, &region);
-        Command.transition_image_layout(
+        RendererCommand.transition_image_layout(
             cmd,
             img.img,
             .{

@@ -1,10 +1,10 @@
 //! the player's moves as data in ticks: wind up, active, recover, chains and weapon classes
 
 const std = @import("std");
-const engine_ease = @import("engine:ease.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const ease = @import("engine:ease.zig");
+const fixed = @import("engine:fixed.zig");
 
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
 
 // the bag's first, blades then scrolls (class.zig `blades` and `in_hand` count from the start),
 // the forms' own after; a blade's art row comes by name (player/look.zig)
@@ -278,7 +278,7 @@ pub const Niche = struct {
     // subpixels per tick the body steps while the blade is out, in place of `step`, when the
     // move before it hopped back (Reach's heavy2 springs in over the hop's ground); 0: `step`
     spring: i32 = 0,
-    ease: engine_ease.Curve = .cubic,
+    ease: ease.Curve = .cubic,
     // whole turns the body and blade make while the blade is out, through the facing's own
     // strip a quarter a frame (Fallow's spin); 0: the plain slash and contact
     whirls: u8 = 0,
@@ -305,7 +305,7 @@ pub const Spec = struct {
     reach: i32 = 18,
     sweep: i32 = 26,
     // subpixels per tick the player steps forward while the blade is out
-    step: i32 = engine_fixed.sub(0.5),
+    step: i32 = fixed.sub(0.5),
     stamina: f32 = 0,
     mana: f32 = 0,
     cast: Cast = .none,
@@ -321,7 +321,7 @@ pub const Spec = struct {
     armor: bool = false,
     // the key held through the wind up turns it into the charge stance
     charges: bool = false,
-    smear: EngineSheetStrip.Smear = .baked,
+    smear: SheetStrip.Smear = .baked,
     // subpixels per tick a struck mob is pushed past its own stagger, 0: only the stagger
     knock: i32 = 0,
     niche: Niche = .{},
@@ -365,15 +365,15 @@ pub const Spec = struct {
     fn lanced(self: Spec, ticks_out: u32) i32 {
         const share = @as(f32, @floatFromInt(ticks_out)) / @as(f32, @floatFromInt(self.active));
         const lance: f32 = @floatFromInt(self.niche.lance);
-        return @intFromFloat(@round(lance * engine_ease.out(self.niche.ease, share)));
+        return @intFromFloat(@round(lance * ease.out(self.niche.ease, share)));
     }
 
     pub fn check_units(comptime self: Spec) void {
         inline for (.{ self.step, self.knock, self.niche.walk, self.niche.spring }) |speed| {
-            engine_fixed.check_speed(speed);
+            fixed.check_speed(speed);
         }
         inline for (.{ self.niche.lance, self.niche.back_hop, self.niche.turn_carry }) |length| {
-            engine_fixed.check_length(length);
+            fixed.check_length(length);
         }
     }
 };
@@ -439,7 +439,7 @@ pub const Class = struct {
 /// speed: subpixels a tick
 pub const Roll = struct { ticks: u16, speed: i32, stamina: f32 };
 // the heavy classes roll shorter and slower (kb/design/combat.txt roll weight)
-pub const heavy_roll: Roll = .{ .ticks = 30, .speed = engine_fixed.sub(2.1), .stamina = 6 };
+pub const heavy_roll: Roll = .{ .ticks = 30, .speed = fixed.sub(2.1), .stamina = 6 };
 // a roll out of a run goes further, faster, dearer; the pad lets go of its run to tap the roll,
 // so a run this many ticks back still counts
 pub const sprint_roll_grace = 20;
@@ -495,12 +495,12 @@ test "a whirl a level longer: a turn more at the same pace, carried a turn's px 
         .active = 18,
         .recover = 22,
         .motion = .spin,
-        .step = engine_fixed.sub(80.0 / 18.0),
+        .step = fixed.sub(80.0 / 18.0),
         .cancel_from = 36,
-        .niche = .{ .whirls = 2, .turn_carry = engine_fixed.sub(20) },
+        .niche = .{ .whirls = 2, .turn_carry = fixed.sub(20) },
     };
     try std.testing.expectEqual(whirl, whirled(whirl, 0));
-    const carries = [_]i32{ engine_fixed.sub(100), engine_fixed.sub(120) };
+    const carries = [_]i32{ fixed.sub(100), fixed.sub(120) };
     for ([_]u2{ 1, 2 }, [_]u16{ 26, 34 }, carries) |more, active, carry| {
         const longer = whirled(whirl, more);
         try std.testing.expectEqual(active, longer.active);

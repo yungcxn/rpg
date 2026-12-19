@@ -1,7 +1,7 @@
 //! loud: how loud a raw s16le recording is, per stretch of time
 
 const std = @import("std");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
+const Meter = @import("engine:dev/Meter.zig");
 
 const usage =
     \\usage: zig build loud -- <file.raw> <rate> <channels> [secs per line]
@@ -10,13 +10,13 @@ const usage =
     \\
 ;
 
-const Report = struct { stretch: EngineDevMeter.Stretch, lufs: f32 };
+const Report = struct { stretch: Meter.Stretch, lufs: f32 };
 
 fn measure(samples: []const i16, rate: u32, channels: u32) Report {
-    var loudness: EngineDevMeter.Loudness = .init(rate, channels);
+    var loudness: Meter.Loudness = .init(rate, channels);
     loudness.add(samples);
     return .{
-        .stretch = EngineDevMeter.measure(samples, rate, channels),
+        .stretch = Meter.measure(samples, rate, channels),
         .lufs = loudness.integrated() orelse -std.math.inf(f32),
     };
 }

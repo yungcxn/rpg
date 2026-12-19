@@ -1,5 +1,5 @@
 //! the player's carrying: the held and the thrown object, lift and throw poses, apples lying about
-const item = @import("../item.zig");
+const game_item = @import("../item.zig");
 
 /// in subpixels (engine/fixed.zig), z the height over the ground
 pub const Shot = struct {
@@ -13,7 +13,7 @@ pub const Shot = struct {
 /// pos: the top left in subpixels
 pub const Drop = struct {
     pos: @Vector(2, i32) = .{ 0, 0 },
-    item: item.Id = .apple,
+    item: game_item.Id = .apple,
     alive: bool = false,
 
     pub fn live(self: Drop) bool {

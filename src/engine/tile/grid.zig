@@ -2,7 +2,7 @@
 const std = @import("std");
 const Bresenham = @import("engine:Bresenham.zig");
 const fixed = @import("engine:fixed.zig");
-const shader_layout = @import("engine:shader/layout.zig");
+const layout = @import("engine:shader/layout.zig");
 
 pub fn Grid(comptime width: u32, comptime height: u32) type {
     return struct {
@@ -83,11 +83,11 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
             const across = 1 - axis;
             const low = at[axis] + box[axis];
             const edge = if (delta > 0) low + box[2 + axis] - 1 else low;
-            const entered = @divFloor(edge + delta, shader_layout.tile_px);
-            if (entered == @divFloor(edge, shader_layout.tile_px)) return false;
+            const entered = @divFloor(edge + delta, layout.tile_px);
+            if (entered == @divFloor(edge, layout.tile_px)) return false;
             const side = at[across] + box[across];
-            const last = @divFloor(side + box[2 + across] - 1, shader_layout.tile_px);
-            var tile = @divFloor(side, shader_layout.tile_px);
+            const last = @divFloor(side + box[2 + across] - 1, layout.tile_px);
+            var tile = @divFloor(side, layout.tile_px);
             while (tile <= last) : (tile += 1) {
                 const hit = if (axis == 0)
                     is_solid_in(solid, entered, tile)
@@ -102,16 +102,16 @@ pub fn Grid(comptime width: u32, comptime height: u32) type {
 
 /// the tile a whole px lies in
 pub fn tile_of(px: i32) i32 {
-    return @divFloor(px, shader_layout.tile_px);
+    return @divFloor(px, layout.tile_px);
 }
 
 /// a tile's top left corner in whole px
 pub fn corner_of(tile: [2]i32) [2]i32 {
-    return .{ tile[0] * shader_layout.tile_px, tile[1] * shader_layout.tile_px };
+    return .{ tile[0] * layout.tile_px, tile[1] * layout.tile_px };
 }
 
 pub fn tile_pos(t: i32) f32 {
-    return @floatFromInt(t * shader_layout.tile_px);
+    return @floatFromInt(t * layout.tile_px);
 }
 
 test "a slide stops snug at a wall, keeps the free axis and tunnels through nothing" {
@@ -119,7 +119,7 @@ test "a slide stops snug at a wall, keeps the free axis and tunnels through noth
     var solid: Small.Solid = @splat(false);
     solid[1 * 4 + 2] = true;
     const box = [4]i32{ 0, 0, 8, 8 };
-    const tile = shader_layout.tile_px;
+    const tile = layout.tile_px;
     const start = fixed.from_px(.{ tile, tile });
 
     const fast = Small.slide(&solid, start, .{ 3 * tile * fixed.one, 5 }, box);

@@ -5,14 +5,14 @@
 // state left out, counters clamped where the logic stops telling them apart), so a pass is
 // a proof for the logic, not a sample
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
 const walk_options = @import("walk_options");
 const walk = @import("../walk.zig");
 
 // the player walk passed 2^20 with the moon sword (2026-12-08): every class walked whole
 const max_states = 1 << 21;
-const center = engine_fixed.from_floats(walk.center);
+const center = fixed.from_floats(walk.center);
 
 comptime {
     walk.covers(sim.Player, &.{
@@ -40,21 +40,21 @@ comptime {
 const Key = struct {
     mode: sim.Player.Mode,
     mode_ticks: u32,
-    move: sim.fight_combat.Move,
-    buffered: sim.fight_combat.Press,
+    move: sim.combat.Move,
+    buffered: sim.combat.Press,
     buffer_age: u8,
     buffer_waits: bool,
     hold: bool,
     hold_heavy: bool,
     landed: bool,
-    charge_from: sim.fight_combat.Move,
+    charge_from: sim.combat.Move,
     since_roll: u16,
     since_run: u16,
     roll_ticks: u16,
     running: u16,
     form: sim.fight_form.Id,
     morph_to: sim.fight_form.Id,
-    weapon: sim.fight_combat.Weapon,
+    weapon: sim.combat.Weapon,
     arm: sim.fight_form_cyborg.Arm,
     released: u3,
     momentum: u2,
@@ -70,23 +70,23 @@ fn key(player: *const sim.Player) Key {
         .buffered = player.buffered,
         .buffer_age = if (player.buffered == .none) 0 else @min(
             player.buffer_age,
-            sim.fight_combat.buffer_ticks + 1,
+            sim.combat.buffer_ticks + 1,
         ),
         .buffer_waits = player.buffered != .none and player.buffer_waits,
         .hold = attack and player.hold,
         .hold_heavy = attack and player.hold and player.hold_heavy,
         .landed = attack and player.landed,
         .charge_from = if (attack and player.move == .charge) player.charge_from else .light1,
-        .since_roll = @min(player.since_roll, sim.fight_combat.roll_attack_grace + 1),
+        .since_roll = @min(player.since_roll, sim.combat.roll_attack_grace + 1),
         // an attack or a roll starts the count over past the grace; a morph outlasts it
         .since_run = if (free(player.mode))
-            @min(player.since_run, sim.fight_combat.sprint_roll_grace + 1)
+            @min(player.since_run, sim.combat.sprint_roll_grace + 1)
         else
             0,
         // the roll's speed and stamina are position and the game's: only its length is logic
         .roll_ticks = if (player.mode == .roll) player.rolling.ticks else 0,
         .running = if (player.mode == .run)
-            @min(player.niche.run_ticks, sim.fight_combat.sprint_min)
+            @min(player.niche.run_ticks, sim.combat.sprint_min)
         else
             0,
         .form = player.form,
@@ -119,7 +119,7 @@ fn free(mode: sim.Player.Mode) bool {
 // it back: the facing is read only through `Player.stick`, and a diagonal counts by its part
 // along the facing, so these four stand for every stick): none, forward, back, side
 const dirs = [_][2]i2{ .{ 0, 0 }, .{ 0, 1 }, .{ 0, -1 }, .{ 1, 0 } };
-const presses = std.enums.values(sim.fight_combat.Press);
+const presses = std.enums.values(sim.combat.Press);
 // the ring is read only with the morph key, so it rides on it: no ring, the wolf's, the
 // cyborg's, the leopard's (a ring that cannot change yet reaches the player as no ring)
 const Extra = enum { none, swap, morph, morph_wolf, morph_cyborg, morph_leopard };
@@ -241,11 +241,11 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
     if (input.tired and now.events.spend > 0) {
         return fail("stamina spent on an empty bar", was, input, now);
     }
-    if (now.buffered != .none and now.buffer_age > sim.fight_combat.buffer_ticks)
+    if (now.buffered != .none and now.buffer_age > sim.combat.buffer_ticks)
         return fail("a press older than the buffer waits", was, input, now);
     if (now.mode == .attack) {
         const spec = now.spec();
-        const charge = sim.fight_class.by_weapon.getPtrConst(now.fighter()).charge;
+        const charge = sim.class.by_weapon.getPtrConst(now.fighter()).charge;
         const limit = if (now.move == .charge) charge.max else spec.total();
         if (now.mode_ticks >= limit) return fail("a move past its end", was, input, now);
         if (now.move == .parry and !now.shape().can_parry)
@@ -255,7 +255,7 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         return fail("a roll past its end", was, input, now);
     try check_forms(was, input, now);
     if (now.events.started) |move| {
-        const spec = sim.fight_class.spec(now.fighter(), move);
+        const spec = sim.class.spec(now.fighter(), move);
         const upgrade = was.mode == .attack and was.move == .charge;
         if (!upgrade and spec.mana > input.mana) {
             return fail("a spell without mana", was, input, now);
@@ -295,7 +295,7 @@ fn check_forms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.F
     if (now.casts()) {
         if (now.events.started != null and now.spec().cast == .none)
             return fail("a scroll started a blade move", was, input, now);
-        const from = sim.fight_class.spec(now.fighter(), now.charge_from);
+        const from = sim.class.spec(now.fighter(), now.charge_from);
         if (now.mode == .attack and now.move == .charge and !from.charges) {
             const why = "a scroll held into a charge from a move that does not charge";
             return fail(why, was, input, now);
@@ -338,21 +338,21 @@ fn check_arms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         return fail("a swap onto an arm not owned", was, input, now);
 }
 
-const weapons = std.enums.values(sim.fight_combat.Weapon);
-const moves = std.enums.values(sim.fight_combat.Move);
-const Cover = std.StaticBitSet(weapons.len * moves.len * sim.fight_branch.max_per_move);
+const weapons = std.enums.values(sim.combat.Weapon);
+const moves = std.enums.values(sim.combat.Move);
+const Cover = std.StaticBitSet(weapons.len * moves.len * sim.branch.max_per_move);
 
-fn cover_index(weapon: sim.fight_combat.Weapon, move: sim.fight_combat.Move, row: usize) usize {
+fn cover_index(weapon: sim.combat.Weapon, move: sim.combat.Move, row: usize) usize {
     return (@as(
         usize,
         @backingInt(weapon),
-    ) * moves.len + @backingInt(move)) * sim.fight_branch.max_per_move + row;
+    ) * moves.len + @backingInt(move)) * sim.branch.max_per_move + row;
 }
 
 fn rows_total() usize {
     var n: usize = 0;
     for (weapons) |weapon| for (moves) |move| {
-        n += sim.fight_branch.of(weapon, move).len;
+        n += sim.branch.of(weapon, move).len;
     };
     return n;
 }
@@ -367,7 +367,7 @@ fn check_branch(
     cover: *Cover,
 ) walk.Fail!void {
     const branch_start = if (now.events.started) |move|
-        std.mem.indexOfScalar(sim.fight_combat.Move, &sim.fight_branch.targets, move) != null
+        std.mem.indexOfScalar(sim.combat.Move, &sim.branch.targets, move) != null
     else
         false;
     const inside = was.mode == .attack and was.move != .charge;
@@ -375,7 +375,7 @@ fn check_branch(
         if (branch_start) return fail("a branch move outside a move", was, input, now);
         return;
     }
-    const waiting = was.buffer_waits or was.buffer_age < sim.fight_combat.buffer_ticks;
+    const waiting = was.buffer_waits or was.buffer_age < sim.combat.buffer_ticks;
     const press = press: {
         if (input.press != .none) break :press input.press;
         if (waiting) break :press was.buffered;
@@ -383,8 +383,8 @@ fn check_branch(
     };
     const landed = was.landed or input.landed;
     const weapon = was.fighter();
-    const row = for (sim.fight_branch.of(weapon, was.move), 0..) |branch, i| {
-        if (sim.fight_branch.fits(
+    const row = for (sim.branch.of(weapon, was.move), 0..) |branch, i| {
+        if (sim.branch.fits(
             branch,
             press,
             was.stick(input),
@@ -397,7 +397,7 @@ fn check_branch(
         if (branch_start) return fail("a branch move with no row that fits", was, input, now);
         return;
     }
-    const branch = sim.fight_branch.of(weapon, was.move)[row.?];
+    const branch = sim.branch.of(weapon, was.move)[row.?];
     if (started == null) return;
     const riposte = input.riposte_ok and press == .light;
     if (started.? == branch.to) {
@@ -411,12 +411,12 @@ fn check_branch(
 
 comptime {
     const shortest_morph = @min(sim.Player.morph_in_ticks, sim.Player.morph_out_ticks);
-    if (shortest_morph <= sim.fight_combat.sprint_roll_grace)
+    if (shortest_morph <= sim.combat.sprint_roll_grace)
         @compileError("the key drops since_run in a morph: a morph must outlast the grace");
 }
 
-const longest_roll: u32 = sim.fight_combat.sprinted(sim.fight_combat.heavy_roll).ticks;
-const busy_max = sim.fight_combat.charge_max + 200 + sim.Player.morph_in_ticks + longest_roll;
+const longest_roll: u32 = sim.combat.sprinted(sim.combat.heavy_roll).ticks;
+const busy_max = sim.combat.charge_max + 200 + sim.Player.morph_in_ticks + longest_roll;
 
 const KeySet = std.AutoHashMapUnmanaged(Key, void);
 
@@ -440,7 +440,7 @@ fn check_free_press(player: sim.Player) walk.Fail!void {
     for (presses) |press| {
         const no_parry = player.casts() or !player.shape().can_parry;
         if (press == .none or (press == .parry and no_parry)) continue;
-        const no_spell = sim.fight_class.by_weapon.get(player.fighter()).spell == null;
+        const no_spell = sim.class.by_weapon.get(player.fighter()).spell == null;
         if (press == .spell and no_spell) continue;
         if (press != .roll and !player.armed()) continue;
         // the attack keys of a class that releases charge it: the release starts the move
@@ -516,13 +516,13 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
     // the bag's classes in hands of three (the last holds what is left, a swap skips an empty
     // slot), each hand walked with its swaps; the first also morphs (a change back ends idle, a
     // state every hand's swaps reach)
-    const bag_classes = std.enums.values(sim.fight_combat.Weapon)[0..sim.fight_class.in_hand];
-    const slots = sim.fight_combat.right_slots;
+    const bag_classes = std.enums.values(sim.combat.Weapon)[0..sim.class.in_hand];
+    const slots = sim.combat.right_slots;
     var states: usize = 0;
     var steps: usize = 0;
     var first: usize = 0;
     while (first < bag_classes.len) : (first += slots) {
-        var hand: sim.fight_combat.Cycle = .{ .slots = @splat(null) };
+        var hand: sim.combat.Cycle = .{ .slots = @splat(null) };
         const held = @min(slots, bag_classes.len - first);
         for (bag_classes[first..][0..held], hand.slots[0..held]) |w, *slot| slot.* = w;
         var p = start;
@@ -601,7 +601,7 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
                 try t.expect(let_go.buffered == .none and let_go.events.started == null);
             } else if (mode == .idle) {
                 try t.expectEqual(
-                    @as(?sim.fight_combat.Move, sim.fight_form_cyborg.release(level)),
+                    @as(?sim.combat.Move, sim.fight_form_cyborg.release(level)),
                     let_go.events.started,
                 );
             } else {
@@ -623,7 +623,7 @@ const Walked = struct { states: usize, steps: usize };
 
 // what a walk's swaps go round, and whether it swaps and morphs at all
 const Hands = struct {
-    cycle: sim.fight_combat.Cycle = .{},
+    cycle: sim.combat.Cycle = .{},
     swaps: bool = false,
     morphs: bool = false,
 };
@@ -682,8 +682,8 @@ fn walk_from(start: sim.Player, hands: Hands, cover: *Cover) !Walked {
 // the grip walked whole: its beats run lift, shake, fly once each in their exact ticks, and at
 // every tick of it no input class moves the gripped player, starts a move, or opens it to harm
 fn explore_grip() !usize {
-    const Grip = sim.PlayerGrip;
-    var g: Grip = .{ .by = 0, .from = center, .throw = .{ Grip.throw_px * engine_fixed.one, 0 } };
+    const Grip = sim.Grip;
+    var g: Grip = .{ .by = 0, .from = center, .throw = .{ Grip.throw_px * fixed.one, 0 } };
     var beats: [3]u8 = @splat(0);
     while (g.tick < Grip.total) : (g.tick += 1) {
         beats[@backingInt(g.beat())] += 1;
@@ -702,7 +702,7 @@ fn explore_grip() !usize {
                 std.debug.print("grip tick {}: input {} moved the player\n", .{ g.tick, k });
                 return error.Invariant;
             }
-            const held = @as(f32, @floatFromInt(p.grip.?)) / engine_fixed.one;
+            const held = @as(f32, @floatFromInt(p.grip.?)) / fixed.one;
             if (!n.invulnerable() or n.hop_lift() != held) return error.Invariant;
         }
     }
@@ -712,5 +712,5 @@ fn explore_grip() !usize {
 }
 
 test "grip: every tick of the pigeonhole's hold keeps the player still, untouchable, in order" {
-    try std.testing.expectEqual(@as(usize, sim.PlayerGrip.total), try explore_grip());
+    try std.testing.expectEqual(@as(usize, sim.Grip.total), try explore_grip());
 }

@@ -1,15 +1,15 @@
 //! rain streaks and splashes, and puddles over the view
 
 const std = @import("std");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const camera = @import("../camera.zig");
-const art_prop = @import("../../art/prop.zig");
-const EngineRng = @import("engine:Rng.zig");
-const engine_cull = @import("engine:cull.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const engine_vecmath = @import("engine:vecmath.zig");
+const prop = @import("../../art/prop.zig");
+const Rng = @import("engine:Rng.zig");
+const cull = @import("engine:cull.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const vecmath = @import("engine:vecmath.zig");
 
 pub const max_drops = 90;
 pub const storm_pour = 1.6;
@@ -26,11 +26,11 @@ const splash_ticks = 8;
 const fall_px = 5.0;
 
 fn rain_hash(i: usize, salt: u32) u32 {
-    return EngineRng.mix(@intCast(i), salt);
+    return Rng.mix(@intCast(i), salt);
 }
 
 pub fn drops(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     rain: f32,
     time: f32,
     cam: [2]f32,
@@ -46,13 +46,13 @@ pub fn drops(
     for (out[0..count], 0..) |*sprite, i| {
         const start_x: f32 = @floatFromInt(rain_hash(i, 1) % rain_spread);
         const start_y: f32 = @floatFromInt(rain_hash(i, 2) % rain_spread);
-        const x = engine_vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
-        const y = engine_vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
+        const x = vecmath.wrap(start_x + drift[0], span[0], per_span[0]);
+        const y = vecmath.wrap(start_y + drift[1], span[1], per_span[1]);
         const at = [2]f32{ cam[0] - rain_margin + x, cam[1] - rain_margin + y };
-        sprite.* = engine_sheet_cell.flat(engine_sheet_cell.sprite(
+        sprite.* = cell.flat(cell.sprite(
             at[0],
             at[1],
-            art_prop.weather.drop,
+            prop.weather.drop,
             1,
             1,
         ));
@@ -62,7 +62,7 @@ pub fn drops(
 }
 
 pub fn splashes(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     rain: f32,
     tick: u32,
     cam: [2]f32,
@@ -71,8 +71,8 @@ pub fn splashes(
     if (rain <= 0) return 0;
     const cell_px: f32 = splash_cell;
     const first = [2]i32{
-        @intFromFloat(@floor((cam[0] - engine_shader_layout.tile_px) / cell_px)),
-        @intFromFloat(@floor((cam[1] - engine_shader_layout.tile_px) / cell_px)),
+        @intFromFloat(@floor((cam[0] - layout.tile_px) / cell_px)),
+        @intFromFloat(@floor((cam[1] - layout.tile_px) / cell_px)),
     };
 
     const last = [2]i32{
@@ -94,11 +94,11 @@ pub fn splashes(
             if (rain_hash(id, spot +% 13) % splash_scale >= share) continue;
             const x: f32 = @floatFromInt(rain_hash(id, spot) % splash_cell);
             const y: f32 = @floatFromInt(rain_hash(id, spot +% 7) % splash_cell);
-            const phase = life % splash_ticks * art_prop.weather.splash.len / splash_ticks;
+            const phase = life % splash_ticks * prop.weather.splash.len / splash_ticks;
             const corner = [2]f32{ @floatFromInt(column), @floatFromInt(row) };
             const at = [2]f32{ corner[0] * cell_px + x, corner[1] * cell_px + y };
-            out[n] = engine_sheet_cell.flat(
-                engine_sheet_cell.sprite(at[0], at[1], art_prop.weather.splash[phase], 1, 1),
+            out[n] = cell.flat(
+                cell.sprite(at[0], at[1], prop.weather.splash[phase], 1, 1),
             );
             n += 1;
         }
@@ -107,15 +107,15 @@ pub fn splashes(
     return n;
 }
 
-pub fn puddles(out: []engine_shader_layout.Sprite, wetness: f32, cam: [2]f32, view: [2]f32) usize {
+pub fn puddles(out: []layout.Sprite, wetness: f32, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
-    const baked = &overworld.baked;
+    const baked = &game_overworld.built;
     for (baked.puddle_pos, baked.puddle_fill, 0..) |pos, fill, i| {
         if (n == out.len) break;
         if (wetness < fill) continue;
-        const cell = art_prop.weather.puddle[i % art_prop.weather.puddle.len];
-        const sprite = engine_sheet_cell.flat(engine_sheet_cell.sprite(pos[0], pos[1], cell, 1, 1));
-        if (!engine_cull.visible(sprite, cam, view)) continue;
+        const sheet_cell = prop.weather.puddle[i % prop.weather.puddle.len];
+        const sprite = cell.flat(cell.sprite(pos[0], pos[1], sheet_cell, 1, 1));
+        if (!cull.visible(sprite, cam, view)) continue;
         out[n] = sprite;
         n += 1;
     }
@@ -124,35 +124,35 @@ pub fn puddles(out: []engine_shader_layout.Sprite, wetness: f32, cam: [2]f32, vi
 }
 
 test "rain falls as drops over the view and splashes on the ground, none when clear" {
-    const scene = @import("../scene.zig");
+    const view_scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
-    var buf: [2048]engine_shader_layout.Sprite = undefined;
+    var buf: [2048]layout.Sprite = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
     const count = struct {
-        fn cells_in(list: []const engine_shader_layout.Sprite, cell: u32) usize {
+        fn cells_in(list: []const layout.Sprite, sheet_cell: u32) usize {
             var found: usize = 0;
-            for (list) |sprite| found += @intFromBool(sprite.cell == cell);
+            for (list) |sprite| found += @intFromBool(sprite.cell == sheet_cell);
             return found;
         }
     }.cells_in;
     game.weather_forced = .{};
-    const dry = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
-    try t.expectEqual(@as(usize, 0), count(dry, art_prop.weather.drop));
+    const dry = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
+    try t.expectEqual(@as(usize, 0), count(dry, prop.weather.drop));
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
-    const wet = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
-    try t.expectEqual(@as(usize, max_drops), count(wet, art_prop.weather.drop));
+    const wet = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
+    try t.expectEqual(@as(usize, max_drops), count(wet, prop.weather.drop));
     var splashed: usize = 0;
-    for (art_prop.weather.splash) |cell| splashed += count(wet, cell);
+    for (prop.weather.splash) |sheet_cell| splashed += count(wet, sheet_cell);
     try t.expect(splashed > 20 and splashed < 100);
-    for (wet) |sprite| if (sprite.cell == art_prop.weather.drop) {
+    for (wet) |sprite| if (sprite.cell == prop.weather.drop) {
         const past_left = sprite.x >= cam[0] - rain_margin;
         try t.expect(past_left and sprite.x < cam[0] + view[0] + rain_margin);
-        try t.expect(engine_cull.is_flat(sprite));
+        try t.expect(cull.is_flat(sprite));
     };
-    var here_buf: [256]engine_shader_layout.Sprite = undefined;
-    var there_buf: [256]engine_shader_layout.Sprite = undefined;
+    var here_buf: [256]layout.Sprite = undefined;
+    var there_buf: [256]layout.Sprite = undefined;
     const here = here_buf[0..splashes(&here_buf, 1, 50, .{ 300, 300 }, view)];
     const there = there_buf[0..splashes(&there_buf, 1, 50, .{ 307, 296 }, view)];
     var kept: usize = 0;
@@ -164,27 +164,27 @@ test "rain falls as drops over the view and splashes on the ground, none when cl
 }
 
 test "puddles fill with the wet" {
-    const scene = @import("../scene.zig");
+    const view_scene = @import("../scene.zig");
     const t = std.testing;
     var game = Game.init();
     game.weather_forced = .{};
-    var buf: [2432]engine_shader_layout.Sprite = undefined;
+    var buf: [2432]layout.Sprite = undefined;
     const view = [2]f32{ 4000, 4000 };
     const cam = [2]f32{ 0, 0 };
     const count = struct {
-        fn puddles_in(list: []const engine_shader_layout.Sprite) usize {
+        fn puddles_in(list: []const layout.Sprite) usize {
             var found: usize = 0;
-            for (list) |sprite| for (art_prop.weather.puddle) |cell| {
-                found += @intFromBool(sprite.cell == cell);
+            for (list) |sprite| for (prop.weather.puddle) |sheet_cell| {
+                found += @intFromBool(sprite.cell == sheet_cell);
             };
             return found;
         }
     }.puddles_in;
-    const dry = scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
+    const dry = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
     game.vitals.wetness = 0.5;
-    const some = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    const some = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     game.vitals.wetness = 1;
-    const all = count(scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    try t.expect(some > 0 and some < all and all == overworld.baked.puddle_pos.len);
+    const all = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
+    try t.expect(some > 0 and some < all and all == game_overworld.built.puddle_pos.len);
 }

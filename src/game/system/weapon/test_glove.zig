@@ -1,17 +1,17 @@
 //! tests: the hands scroll's glove: reach, the combo's clap stacks, the double clap, the count
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const Game = @import("../../Game.zig");
 const Glove = @import("Glove.zig");
-const glove_path = @import("Glove/path.zig");
-const EntityStatus = @import("../../entity/Status.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fight_class = @import("../../fight/class.zig");
-const fight_weapon_glove = @import("../../fight/weapon/glove.zig");
+const path = @import("Glove/path.zig");
+const Status = @import("../../entity/Status.zig");
+const combat = @import("../../fight/combat.zig");
+const class = @import("../../fight/class.zig");
+const weapon_glove = @import("../../fight/weapon/glove.zig");
 const test_util = @import("../test_util.zig");
-const overworld = @import("../../overworld.zig");
-const EntityDummy = @import("../../entity/Dummy.zig");
+const game_overworld = @import("../../overworld.zig");
+const Dummy = @import("../../entity/Dummy.zig");
 const input_control = @import("../../input/control.zig");
 const recipe = @import("recipe");
 
@@ -22,14 +22,14 @@ const hp = 1000;
 // row, mana full
 fn glove_at(dx: f32) Game {
     var game = Game.init_plain();
-    test_util.arena(&game, overworld.baked.mob_homes[0..1], &.{.grazer});
+    test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.grazer});
     game.mobs.n = 1;
     test_util.still(&game, 0);
-    const dummy = engine_fixed.to_float(EntityDummy.feet(overworld.baked.dummy));
+    const dummy = fixed.to_float(Dummy.feet(game_overworld.built.dummy));
     test_util.feet_at(&game, dummy - @Vector(2, f32){ 3 * Glove.reach_x, 0 });
-    const feet = engine_fixed.to_float(game.player.feet_middle());
-    const shift = feet + @Vector(2, f32){ dx, 0 } - engine_fixed.to_float(game.mobs.feet(0));
-    game.mobs.pos[0] += engine_fixed.from_floats(shift);
+    const feet = fixed.to_float(game.player.feet_middle());
+    const shift = feet + @Vector(2, f32){ dx, 0 } - fixed.to_float(game.mobs.feet(0));
+    game.mobs.pos[0] += fixed.from_floats(shift);
     game.mobs.hp[0] = hp;
     game.player.dir = .right;
     game.player.weapon = .glove;
@@ -38,7 +38,7 @@ fn glove_at(dx: f32) Game {
 }
 
 fn claps_of(game: *const Game) u3 {
-    return game.statuses.stacks(EntityStatus.Carrier.mob(0), .clap);
+    return game.statuses.stacks(Status.Carrier.mob(0), .clap);
 }
 
 fn run(game: *Game, ticks: usize) void {
@@ -108,7 +108,7 @@ test "glove: slap, slap back, flick land three hits from alternating sides, a fu
     try t.expect(Glove.armed(&game.mobs, &game.statuses, 0));
 }
 
-fn place_of(game: *const Game) glove_path.Place {
+fn place_of(game: *const Game) path.Place {
     return game.runs.glove.place(.{
         .player = &game.player,
         .mobs = &game.mobs,
@@ -156,7 +156,7 @@ test "glove: the combo, the flight home and the stomp never jump past the slam's
         moved(&game, &last, &most);
     }
     // the count: risen over the head, then the stomp sent from there
-    const counted = fight_class.spec(.glove, .heavy).windup + fight_weapon_glove.charge.full - 6;
+    const counted = class.spec(.glove, .heavy).windup + weapon_glove.charge.full - 6;
     for (0..counted) |_| {
         game.step(test_util.press(.heavy));
         moved(&game, &last, &most);
@@ -174,7 +174,7 @@ test "glove: the combo, the flight home and the stomp never jump past the slam's
 test "glove: a full stack takes no more, waits out its pin, then the double clap lands" {
     var game = glove_at(40);
     const scene = game.make_scene();
-    const contact = fight_weapon_glove.slap_contact;
+    const contact = weapon_glove.slap_contact;
     for (0..2) |_| {
         game.runs.glove.send(scene, .slap, false);
         run(&game, contact + 10);
@@ -209,7 +209,7 @@ fn hold_heavy(game: *Game, held: usize, leave: ?usize) void {
     const key = test_util.press(.heavy);
     game.step(key);
     for (0..held) |tick| {
-        if (leave == tick) game.mobs.pos[0][0] += engine_fixed.sub(3 * Glove.reach_x);
+        if (leave == tick) game.mobs.pos[0][0] += fixed.sub(3 * Glove.reach_x);
         game.step(key);
     }
     game.step(.empty);
@@ -218,20 +218,20 @@ fn hold_heavy(game: *Game, held: usize, leave: ?usize) void {
 test "glove: the count rises over the head, one finger up at count 1" {
     var game = glove_at(40);
     const key = test_util.press(.heavy);
-    for (0..fight_weapon_glove.count_starts[1] - 2) |_| game.step(key);
+    for (0..weapon_glove.count_starts[1] - 2) |_| game.step(key);
     const place = place_of(&game);
-    try t.expectEqual(glove_path.Phase.count, place.phase);
+    try t.expectEqual(path.Phase.count, place.phase);
     try t.expectEqual(1, place.frame);
-    const feet = engine_fixed.to_float(game.player.feet_middle());
+    const feet = fixed.to_float(game.player.feet_middle());
     try t.expectApproxEqAbs(feet[0], place.at[0], 0.01);
-    try t.expectApproxEqAbs(glove_path.head_height, place.at[2], 0.01);
+    try t.expectApproxEqAbs(path.head_height, place.at[2], 0.01);
 }
 
 test "glove: walking out of the ring mid count lets the stomp go by the count reached" {
     var game = glove_at(40);
-    const left = fight_weapon_glove.count_starts[1] + 4;
+    const left = weapon_glove.count_starts[1] + 4;
     hold_heavy(&game, left + 4, left);
-    try t.expectEqual(fight_combat.Move.heavy, game.player.move);
+    try t.expectEqual(combat.Move.heavy, game.player.move);
     try t.expect(game.runs.glove.act == .stomp);
     try t.expectEqual(2, game.runs.glove.count);
     try t.expectEqual(0, game.juice.hit_stop);
@@ -239,8 +239,8 @@ test "glove: walking out of the ring mid count lets the stomp go by the count re
 
 test "glove: a tapped heavy stomps at count 0, never at an earlier hold's count" {
     var game = glove_at(40);
-    const windup = fight_class.spec(.glove, .heavy).windup;
-    hold_heavy(&game, fight_weapon_glove.charge.full - 6, null);
+    const windup = class.spec(.glove, .heavy).windup;
+    hold_heavy(&game, weapon_glove.charge.full - 6, null);
     try t.expectEqual(2, game.runs.glove.count);
     run(&game, 90);
     hold_heavy(&game, 1, null);
@@ -251,22 +251,22 @@ test "glove: a tapped heavy stomps at count 0, never at an earlier hold's count"
 
 test "glove: the full count freezes the world for the cut in, then the hand forms and lands" {
     var game = glove_at(40);
-    const windup = fight_class.spec(.glove, .heavy).windup;
-    hold_heavy(&game, windup + fight_weapon_glove.charge.full + 4, null);
-    try t.expectEqual(fight_combat.Move.charged, game.player.move);
+    const windup = class.spec(.glove, .heavy).windup;
+    hold_heavy(&game, windup + weapon_glove.charge.full + 4, null);
+    try t.expectEqual(combat.Move.charged, game.player.move);
     try t.expect(game.runs.glove.cut_in);
     try t.expectEqual(Glove.cut_in_ticks - 1, game.juice.hit_stop);
     for (0..Glove.cut_in_ticks - 1) |_| {
         // the cut in's own hand falls; the world's glove and its puff stay unseen
-        try t.expectEqual(glove_path.Phase.hidden, place_of(&game).phase);
+        try t.expectEqual(path.Phase.hidden, place_of(&game).phase);
         game.step(.empty);
     }
     try t.expectEqual(hp, game.mobs.hp[0]);
     // the world runs on: a cloud over the mob, the hand forms in it and falls
     game.step(.empty);
     try t.expect(!game.runs.glove.cut_in);
-    try t.expectEqual(glove_path.Phase.form, place_of(&game).phase);
-    run(&game, fight_weapon_glove.stomp_contact - 2);
+    try t.expectEqual(path.Phase.form, place_of(&game).phase);
+    run(&game, weapon_glove.stomp_contact - 2);
     try t.expectEqual(hp, game.mobs.hp[0]);
     game.step(.empty);
     try t.expect(game.mobs.hp[0] < hp);
@@ -304,14 +304,14 @@ test "glove: every moment is heard: the no, darts, blows, stacks, the clap, the 
     }
     for (0..Glove.clap_wait + 40) |_| step_heard(&game, .empty, &heard);
     const key = test_util.press(.heavy);
-    const windup = fight_class.spec(.glove, .heavy).windup;
+    const windup = class.spec(.glove, .heavy).windup;
     // a tapped heavy: the hand lifts and stomps at count 0
     var tapped = glove_at(40);
     step_heard(&tapped, key, &heard);
     for (0..60) |_| step_heard(&tapped, .empty, &heard);
     // the flick knocked it out of reach: the count on a fresh mob
     var counted = glove_at(40);
-    for (0..windup + fight_weapon_glove.charge.full + 6) |_| step_heard(&counted, key, &heard);
+    for (0..windup + weapon_glove.charge.full + 6) |_| step_heard(&counted, key, &heard);
     for (0..Glove.cut_in_ticks + 40) |_| step_heard(&counted, .empty, &heard);
     const moments = [_]recipe.Id{
         .glove_dart,    .glove_load,    .glove_flick,   .glove_glint, .glove_stack,

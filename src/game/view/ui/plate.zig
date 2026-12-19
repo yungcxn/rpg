@@ -1,37 +1,37 @@
 //! plates, bands, tabs and rules: the pieces windows are built from
 const ui_text = @import("../../ui/text.zig");
-const art_base_measure = @import("../../art/base/measure.zig");
-const ui_motion = @import("../../ui/motion.zig");
+const measure = @import("../../art/base/measure.zig");
+const motion = @import("../../ui/motion.zig");
 const lettering = @import("lettering.zig");
 const art_hud = @import("../../art/hud.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
-const EngineSheetRun = @import("engine:sheet/Run.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
+const Run = @import("engine:sheet/Run.zig");
 
 pub const Rims = struct { left: u16, top: u16, right: u16, bottom: u16 };
 
 pub const rim: Rims = blk: {
     const plate_art = art_hud.plate;
-    const mid = engine_shader_layout.tile_px / 2;
+    const mid = layout.tile_px / 2;
     const left =
-        art_base_measure.flat_rect(
+        measure.flat_rect(
             .sheet,
             plate_art.middle[0][0],
-            engine_shader_layout.tile_px - 1,
+            layout.tile_px - 1,
             mid,
         );
-    const right = art_base_measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
-    const top = art_base_measure.flat_rect(.sheet, plate_art.top[0], mid - 1, mid - 3);
-    const bottom = art_base_measure.flat_rect(.sheet, plate_art.bottom[0], mid, mid);
+    const right = measure.flat_rect(.sheet, plate_art.middle[0][2], 0, mid);
+    const top = measure.flat_rect(.sheet, plate_art.top[0], mid - 1, mid - 3);
+    const bottom = measure.flat_rect(.sheet, plate_art.bottom[0], mid, mid);
     break :blk .{
         .left = left.x,
         .top = top.y,
         .right = plate_art.right_in - (right.x + right.w),
-        .bottom = engine_shader_layout.tile_px - 2 - (bottom.y + bottom.h),
+        .bottom = layout.tile_px - 2 - (bottom.y + bottom.h),
     };
 };
 
-pub fn inner(size: ui_motion.Size) ui_text.layout.Space {
+pub fn inner(size: motion.Size) ui_text.layout.Space {
     return .{
         .w = @intCast(size.w - rim.left - rim.right),
         .h = @intCast(size.h - rim.top - rim.bottom),
@@ -57,9 +57,9 @@ pub fn even(value: u32) u32 {
 pub const Placed = struct { x: f32, y: f32, n: usize };
 
 pub fn window(
-    out: []engine_shader_layout.Sprite,
-    window_motion: ui_motion.Window,
-    full: ui_motion.Size,
+    out: []layout.Sprite,
+    window_motion: motion.Window,
+    full: motion.Size,
     view: [2]f32,
     mid: f32,
 ) Placed {
@@ -73,20 +73,20 @@ pub fn window(
 }
 
 pub fn draw(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     x: f32,
     y: f32,
-    size: ui_motion.Size,
+    size: motion.Size,
     glint: bool,
 ) usize {
     const plate_art = art_hud.plate;
     const width: f32 = @floatFromInt(size.w);
     if (size.h == 0) {
-        const line: EngineSheetRun = .{
+        const line: Run = .{
             .cells = plate_art.line,
-            .left_px = engine_shader_layout.tile_px,
-            .right_px = engine_shader_layout.tile_px,
-            .step_px = engine_shader_layout.tile_px,
+            .left_px = layout.tile_px,
+            .right_px = layout.tile_px,
+            .step_px = layout.tile_px,
         };
         return line.draw(out, x, y, width);
     }
@@ -108,22 +108,22 @@ pub fn draw(
     }
 
     n += band(out[n..], if (glint) plate_art.glint else plate_art.top, x, y, width);
-    n += band(out[n..], plate_art.bottom, x, y + height - engine_shader_layout.tile_px + 2, width);
+    n += band(out[n..], plate_art.bottom, x, y + height - layout.tile_px + 2, width);
     return n;
 }
 
-fn band(out: []engine_shader_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
-    const run: EngineSheetRun = .{
+fn band(out: []layout.Sprite, cells: [3]u32, x: f32, y: f32, width: f32) usize {
+    const run: Run = .{
         .cells = cells,
-        .left_px = engine_shader_layout.tile_px,
+        .left_px = layout.tile_px,
         .right_px = art_hud.plate.right_in,
-        .step_px = engine_shader_layout.tile_px,
+        .step_px = layout.tile_px,
     };
     return run.draw(out, x, y, width);
 }
 
-pub fn strip(out: []engine_shader_layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
-    const run: EngineSheetRun = .{
+pub fn strip(out: []layout.Sprite, cells: [3]u32, x: f32, y: f32, width: u16) usize {
+    const run: Run = .{
         .cells = cells,
         .left_px = art_hud.plate.end_px,
         .right_px = art_hud.plate.end_px,
@@ -133,7 +133,7 @@ pub fn strip(out: []engine_shader_layout.Sprite, cells: [3]u32, x: f32, y: f32, 
 }
 
 pub fn tab(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     x: f32,
     y: f32,
     label: []const u8,
@@ -148,8 +148,8 @@ pub fn tab(
     return n;
 }
 
-pub fn rule(out: []engine_shader_layout.Sprite, x: f32, y: f32, width: u32) usize {
-    return engine_sheet_cell.hud_row(out, x, y, width, art_hud.separator);
+pub fn rule(out: []layout.Sprite, x: f32, y: f32, width: u32) usize {
+    return cell.hud_row(out, x, y, width, art_hud.separator);
 }
 
 test "plate: the ink inside sits 5 px from every side, inside the wine hairline" {

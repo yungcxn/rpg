@@ -3,7 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const palette = @import("palette");
-const engine_shader_dither = @import("engine:shader/dither.zig");
+const dither = @import("engine:shader/dither.zig");
 
 const Canvas = @This();
 
@@ -68,7 +68,7 @@ pub fn init_size(arena: std.mem.Allocator, seed: usize, w: usize, h: usize) !Can
 pub fn keep_at(x: f64, y: f64, fraction: f64) bool {
     const column: u32 = @intCast(@mod(@as(i64, @intFromFloat(@trunc(x))), 4));
     const row: u32 = @intCast(@mod(@as(i64, @intFromFloat(@trunc(y))), 4));
-    return @as(f64, @floatFromInt(engine_shader_dither.bayer4(column, row))) < fraction * 16;
+    return @as(f64, @floatFromInt(dither.bayer4(column, row))) < fraction * 16;
 }
 
 /// a color through the remap; clear draws nothing

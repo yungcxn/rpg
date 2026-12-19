@@ -2,7 +2,7 @@
 
 const std = @import("std");
 const paint = @import("paint.zig");
-const hash = @import("../hash.zig");
+const art_hash = @import("../hash.zig");
 const Pen = @import("Pen.zig");
 const palette = @import("palette");
 const blade_room = @import("blade_room");
@@ -50,8 +50,8 @@ fn basalt(comptime level: blade_room.Look) paint.BladeFn {
             const limb = 0.8 + 1.6 * @sin(std.math.pi * @min(1, k / 0.9));
             if (v > width + 0.3 - limb) return if (v > width - 0.7 or c.lit) .snow else .sky;
             if (v > width + 0.3 - limb - 0.9) return .sky;
-            if (hash.at(paint.fl(t * 0.7), paint.fl(v + 9), 0) % 5 == 0) return .navy;
-            if (hash.at(paint.fl(t), paint.fl(v * 2 + 9), 0) % 23 == 0) return .snow;
+            if (art_hash.at(paint.fl(t * 0.7), paint.fl(v + 9), 0) % 5 == 0) return .navy;
+            if (art_hash.at(paint.fl(t), paint.fl(v * 2 + 9), 0) % 23 == 0) return .snow;
             return .blue;
         }
     }.f;

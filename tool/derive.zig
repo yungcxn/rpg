@@ -2,7 +2,7 @@
 
 // the beam chunks (derive/beam.zig), the hit number digits (derive/digits.zig), the cyborg's
 // afterimages (derive/afterimage.zig), flat normals under the rects of assets/derived.txt
-// (derive/flat_normals.zig), the plateau stamps' elevation (src/game/art/base/stamp.zig,
+// (derive/flat_normals.zig), the plateau stamps' elevation (src/game/art/base/Stamp.zig,
 // derive/elevate.zig), the card binder (derive/card.zig) under the menu's drawn rows and the blade
 // pack (derive/blade_pack.zig, assets/blades) under the sheet's; each region is build output: the
 // drawn pngs keep it empty, a drawn px there fails the build
@@ -11,15 +11,15 @@
 const std = @import("std");
 const png = @import("png");
 const art = @import("art");
-const stamp = @import("stamp");
+const Stamp = @import("Stamp");
 const cyborg_band = @import("cyborg_band");
-const derive_afterimage = @import("derive/afterimage.zig");
-const derive_beam = @import("derive/beam.zig");
+const afterimage = @import("derive/afterimage.zig");
+const beam = @import("derive/beam.zig");
 const derive_blade_pack = @import("derive/blade_pack.zig");
 const derive_card = @import("derive/card.zig");
 const derive_digits = @import("derive/digits.zig");
-const derive_elevate = @import("derive/elevate.zig");
-const derive_flat_normals = @import("derive/flat_normals.zig");
+const elevate = @import("derive/elevate.zig");
+const flat_normals = @import("derive/flat_normals.zig");
 
 const Paths = struct {
     sheet: []const u8,
@@ -46,9 +46,9 @@ const Plateau = struct { name: []const u8, rect: art.Rect };
 
 const plateaus = blk: {
     var out: []const Plateau = &.{};
-    for (std.meta.declarations(stamp)) |name| {
+    for (std.meta.declarations(Stamp)) |name| {
         if (!std.mem.startsWith(u8, name, "plateau")) continue;
-        const s = @field(stamp, name);
+        const s = @field(Stamp, name);
         out = out ++ .{Plateau{ .name = name, .rect = .tiles(s.tx, s.ty, s.w, s.h) }};
     }
     break :blk out;
@@ -70,23 +70,23 @@ pub fn main(init: std.process.Init) !void {
     }
     const sheet, const normals, const elevation, const menu = imgs;
     const derived = try cwd.readFileAlloc(io, paths.derived, arena, .unlimited);
-    const flats = try derive_flat_normals.rects(arena, derived);
+    const flats = try flat_normals.rects(arena, derived);
 
     for ([_]png.Rgba{ sheet, normals, elevation }, drawn[0..3]) |img, path| {
         try keep_empty(img, afterimage_rect, path, "the cyborg's afterimages");
     }
-    try keep_empty(sheet, derive_beam.rect, paths.sheet, "the beam chunks");
+    try keep_empty(sheet, beam.rect, paths.sheet, "the beam chunks");
     try keep_empty(sheet, derive_digits.rect, paths.sheet, "the hit number digits");
     for (flats) |rect| {
         try keep_empty(normals, rect, paths.normals, "flat normals (assets/derived.txt)");
     }
     for (plateaus) |plateau| try keep_empty(elevation, plateau.rect, paths.elevation, plateau.name);
 
-    derive_beam.draw(sheet);
+    beam.draw(sheet);
     derive_digits.draw(sheet);
-    try derive_afterimage.bake(arena, .{ sheet, normals, elevation });
-    for (flats) |rect| derive_flat_normals.flatten(sheet, normals, rect);
-    for (plateaus) |plateau| try derive_elevate.bake(arena, sheet, elevation, plateau.rect);
+    try afterimage.bake(arena, .{ sheet, normals, elevation });
+    for (flats) |rect| flat_normals.flatten(sheet, normals, rect);
+    for (plateaus) |plateau| try elevate.bake(arena, sheet, elevation, plateau.rect);
     const cards = try derive_card.draw(arena, menu);
     const blades = try derive_blade_pack.pack_blades(arena, io, sheet.w, sheet.h, paths.blades);
     const full = try derive_blade_pack.under(arena, sheet, blades.img);
@@ -177,9 +177,9 @@ test "a drawn px in a derived region is refused; paths by name, blades in order"
 }
 
 test {
-    _ = derive_afterimage;
-    _ = derive_beam;
+    _ = afterimage;
+    _ = beam;
     _ = derive_blade_pack;
-    _ = derive_elevate;
-    _ = derive_flat_normals;
+    _ = elevate;
+    _ = flat_normals;
 }

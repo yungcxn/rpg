@@ -1,35 +1,35 @@
 //! px: the pixel art tool, its commands in groups (each command file lists its own)
 
 const std = @import("std");
-const PxCtx = @import("px/Ctx.zig");
+const Ctx = @import("px/Ctx.zig");
 const shell = @import("shell.zig");
 const PxCommand = @import("px/Command.zig");
 const px_sheet = @import("px/sheet.zig");
 const px_shot = @import("px/shot.zig");
-const px_screen = @import("px/screen.zig");
-const px_rake = @import("px/rake.zig");
+const screen = @import("px/screen.zig");
+const rake = @import("px/rake.zig");
 const px_blade = @import("px/blade.zig");
-const px_pose = @import("px/pose.zig");
-const px_compose = @import("px/compose.zig");
-const px_page = @import("px/page.zig");
-const px_shape = @import("px/shape.zig");
+const pose = @import("px/pose.zig");
+const compose = @import("px/compose.zig");
+const page = @import("px/page.zig");
+const shape = @import("px/shape.zig");
 const px_synth = @import("px/synth.zig");
 const px_shadow = @import("px/shadow.zig");
-const px_view = @import("px/view.zig");
-const px_structure = @import("px/structure.zig");
-const px_film = @import("px/film.zig");
+const view = @import("px/view.zig");
+const structure = @import("px/structure.zig");
+const film = @import("px/film.zig");
 const px_grade = @import("px/grade.zig");
-const px_pair = @import("px/pair.zig");
-const px_diff = @import("px/diff.zig");
-const px_churn = @import("px/churn.zig");
-const px_smear = @import("px/smear.zig");
-const px_grid_op = @import("px/grid_op.zig");
+const pair = @import("px/pair.zig");
+const diff = @import("px/diff.zig");
+const churn = @import("px/churn.zig");
+const smear = @import("px/smear.zig");
+const grid_op = @import("px/grid_op.zig");
 const px_font = @import("px/font.zig");
-const px_tree_bud = @import("px/tree_bud.zig");
-const px_tree_bake = @import("px/tree_bake.zig");
+const tree_bud = @import("px/tree_bud.zig");
+const tree_bake = @import("px/tree_bake.zig");
 const px_spot = @import("px/spot.zig");
-const px_kink = @import("px/kink.zig");
-const px_kitframe = @import("px/kitframe.zig");
+const kink = @import("px/kink.zig");
+const kitframe = @import("px/kitframe.zig");
 const px_flora = @import("px/flora.zig");
 
 const Group = struct { title: []const u8, commands: []const PxCommand };
@@ -37,32 +37,32 @@ const Group = struct { title: []const u8, commands: []const PxCommand };
 const groups = [_]Group{
     .{
         .title = "sheet: read, write, turn and grow regions of the sheet",
-        .commands = &(px_sheet.commands ++ px_view.commands ++ px_grid_op.commands),
+        .commands = &(px_sheet.commands ++ view.commands ++ grid_op.commands),
     },
     .{
         .title = "drawn art: art made from specs and the user's pieces",
-        .commands = &(px_shape.commands ++ px_synth.commands ++ px_compose.commands ++
-            px_smear.commands ++
+        .commands = &(shape.commands ++ px_synth.commands ++ compose.commands ++
+            smear.commands ++
             px_flora.commands ++ px_font.commands),
     },
     .{
         .title = "critic: look at, grade and compare strips",
-        .commands = &(px_film.commands ++ px_grade.commands ++ px_pair.commands ++
+        .commands = &(film.commands ++ px_grade.commands ++ pair.commands ++
             px_spot.commands ++
-            px_kink.commands ++ px_diff.commands ++ px_churn.commands ++ px_structure.commands ++
-            px_shadow.commands ++ px_screen.commands),
+            kink.commands ++ diff.commands ++ churn.commands ++ structure.commands ++
+            px_shadow.commands ++ screen.commands),
     },
     .{
         .title = "weapons: blade, claw and pose specs from shot marks",
-        .commands = &(px_blade.commands ++ px_rake.commands ++ px_pose.commands),
+        .commands = &(px_blade.commands ++ rake.commands ++ pose.commands),
     },
     .{
         .title = "3d raster: blender kits to px frames and review strips",
-        .commands = &(px_shot.commands ++ px_kitframe.commands ++ px_page.commands),
+        .commands = &(px_shot.commands ++ kitframe.commands ++ page.commands),
     },
     .{
         .title = "menu: the skill tree atlas",
-        .commands = &(px_tree_bake.commands ++ px_tree_bud.commands),
+        .commands = &(tree_bake.commands ++ tree_bud.commands),
     },
 };
 
@@ -98,8 +98,8 @@ fn run(init: std.process.Init) !void {
         try print_usage(out, null);
         return if (argv.len < 2) error.Usage else {};
     }
-    const chosen = try PxCtx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
-    var ctx: PxCtx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };
+    const chosen = try Ctx.split_sheet(argv, init.environ_map.get("RPG_SHEET"));
+    var ctx: Ctx = .{ .io = init.io, .arena = arena, .environ = init.environ_map };
     if (chosen.sheet_path) |path| ctx.sheet_path = path;
     if (chosen.rest.len == 0) {
         try print_usage(out, null);

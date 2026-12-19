@@ -2,9 +2,9 @@
 
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
-const sheet = @import("sheet.zig");
-const args = @import("args.zig");
+const PxCommand = @import("Command.zig");
+const px_sheet = @import("sheet.zig");
+const px_args = @import("args.zig");
 const art = @import("art");
 
 const max_orphans_listed = 24;
@@ -52,8 +52,8 @@ pub fn audit_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) 
 pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     const arena = ctx.arena;
     if (words.len != 6) return error.Usage;
-    const rect = try args.rect(words);
-    const grid = try sheet.read(arena, try ctx.read_sheet(), rect);
+    const rect = try px_args.rect(words);
+    const grid = try px_sheet.read(arena, try ctx.read_sheet(), rect);
     const mask = try arena.alloc(bool, grid.px.len);
     const cell_w = try art.cli.number(usize, words[4]) * art.Grid.tile_px;
     const cell_h = try art.cli.number(usize, words[5]) * art.Grid.tile_px;
@@ -61,12 +61,12 @@ pub fn unshadow_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u
     for (grid.px, mask) |*pixel, masked| if (masked) {
         pixel.* = 0;
     };
-    try sheet.write(try ctx.read_sheet(), rect.x, rect.y, grid);
+    try px_sheet.write(try ctx.read_sheet(), rect.x, rect.y, grid);
     try ctx.save_sheet();
     try out.print("cleared {d} ground shadow px\n", .{n});
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "audit",
         .args = "<area> [cell_w cell_h]",

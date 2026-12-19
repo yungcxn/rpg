@@ -1,10 +1,10 @@
 //! zig build listen: the still scenes and every clip file's moments as wavs with loudness
 
 const std = @import("std");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const layout = @import("engine:shader/layout.zig");
 const runner = @import("runner");
 const Clip = @import("listen/Clip.zig");
 const wav = @import("listen/wav.zig");
@@ -94,19 +94,19 @@ pub fn main(init: std.process.Init) !void {
         defer gpa.free(result.places);
         const all = wav.finish(&samples);
         const pcm: []const i16 = @alignCast(std.mem.bytesAsSlice(i16, all[wav.header_bytes..]));
-        var loudness: EngineDevMeter.Loudness =
-            .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+        var loudness: Meter.Loudness =
+            .init(audio_synth.rate, Mixer.channels);
         loudness.add(pcm);
         const wav_name = try std.fmt.allocPrint(arena, "{s}.wav", .{name});
         try out.writeFile(io, .{ .sub_path = wav_name, .data = all });
         const at = lines.written().len;
         const ticks = (all.len - wav.header_bytes) / wav.frame_bytes *
-            engine_shader_layout.ticks_per_second / engine_audio_synth.rate;
-        const alike = try EngineDevMeter.likeness(
+            layout.ticks_per_second / audio_synth.rate;
+        const alike = try Meter.likeness(
             gpa,
             pcm,
-            engine_audio_synth.rate,
-            EngineAudioMixer.channels,
+            audio_synth.rate,
+            Mixer.channels,
             alike_ms,
         );
         const line = "{s} lufs={d:.1} peak_db={d:.1} clicks={d} alike={d:.2} mix_us={d:.1}{s}\n";

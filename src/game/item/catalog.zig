@@ -1,11 +1,11 @@
 //! what each item is: a comptime table, the ring of each form, the scroll of each weapon
 
 const std = @import("std");
-const fight_combat = @import("../fight/combat.zig");
-const fight_class = @import("../fight/class.zig");
+const combat = @import("../fight/combat.zig");
+const class = @import("../fight/class.zig");
 
-const item = @import("../item.zig");
-const art_prop = @import("../art/prop.zig");
+const game_item = @import("../item.zig");
+const prop = @import("../art/prop.zig");
 const fight_form = @import("../fight/form.zig");
 
 pub const Kind = enum { key, consumable };
@@ -36,48 +36,48 @@ pub const Info = struct {
     hand: Hand = .none,
     ring: ?Ring = null,
     // the weapon class a scroll is in the right hand
-    scroll: ?fight_combat.Weapon = null,
+    scroll: ?combat.Weapon = null,
     effect: Effect = .none,
 };
 
-pub const table = std.enums.EnumArray(item.Id, Info).init(.{
+pub const table = std.enums.EnumArray(game_item.Id, Info).init(.{
     .lantern = .{
-        .icon = art_prop.items.lantern,
+        .icon = prop.items.lantern,
         .kind = .key,
         .light = .{ .radius = 72, .color = 0xffb060 },
         .hand = .left,
     },
     .apple = .{
-        .icon = art_prop.items.apple,
+        .icon = prop.items.apple,
         .kind = .consumable,
         .stack = 9,
         .heals = 20,
     },
     // from the old vending machine, still fizzy
     .soda = .{
-        .icon = art_prop.items.soda,
+        .icon = prop.items.soda,
         .kind = .consumable,
         .stack = 9,
         .heals = 10,
     },
-    .moon_ring = ring(art_prop.items.moon_ring, .{
+    .moon_ring = ring(prop.items.moon_ring, .{
         .form = .wolf,
     }),
     .plated_ring = ring(
-        art_prop.items.plated_ring,
+        prop.items.plated_ring,
         .{ .form = .cyborg },
     ),
     .blood_ring = ring(
-        art_prop.items.blood_ring,
+        prop.items.blood_ring,
         .{ .form = .vampire },
     ),
     .animal_ring = ring(
-        art_prop.items.animal_ring,
+        prop.items.animal_ring,
         .{ .form = .leopard },
     ),
-    .thunder_scroll = scroll(.thunder, art_prop.items.thunder_scroll),
-    .fire_scroll = scroll(.fire, art_prop.items.fire_scroll),
-    .hands_scroll = scroll(.glove, art_prop.items.hands_scroll),
+    .thunder_scroll = scroll(.thunder, prop.items.thunder_scroll),
+    .fire_scroll = scroll(.fire, prop.items.fire_scroll),
+    .hands_scroll = scroll(.glove, prop.items.hands_scroll),
     .scare_em = held(.flare),
     .slowheal = held(.mend),
     .ragebait = held(.bait),
@@ -86,9 +86,9 @@ pub const table = std.enums.EnumArray(item.Id, Info).init(.{
 // a consumable used from the left hand: it sits in a quickslot, E uses one
 fn held(effect: Effect) Info {
     const icon = switch (effect) {
-        .flare => art_prop.items.scare_em,
-        .mend => art_prop.items.slowheal,
-        .bait => art_prop.items.ragebait,
+        .flare => prop.items.scare_em,
+        .mend => prop.items.slowheal,
+        .bait => prop.items.ragebait,
         .none => unreachable,
     };
     return .{
@@ -104,7 +104,7 @@ fn ring(icon: u32, ring_info: Ring) Info {
     return .{ .icon = icon, .kind = .key, .hand = .left, .ring = ring_info };
 }
 
-fn scroll(weapon: fight_combat.Weapon, icon: u32) Info {
+fn scroll(weapon: combat.Weapon, icon: u32) Info {
     return .{
         .icon = icon,
         .kind = .key,
@@ -115,13 +115,13 @@ fn scroll(weapon: fight_combat.Weapon, icon: u32) Info {
 
 /// the ring of each form, from the items' table (every form but the human has one: the build
 /// fails otherwise)
-pub fn ring_of(form: fight_form.Id) ?item.Id {
+pub fn ring_of(form: fight_form.Id) ?game_item.Id {
     return rings.get(form);
 }
 
 const rings = blk: {
-    var by_form: std.EnumArray(fight_form.Id, ?item.Id) = .initFill(null);
-    for (std.enums.values(item.Id)) |id| if (table.get(id).ring) |ring_info| {
+    var by_form: std.EnumArray(fight_form.Id, ?game_item.Id) = .initFill(null);
+    for (std.enums.values(game_item.Id)) |id| if (table.get(id).ring) |ring_info| {
         by_form.set(ring_info.form, id);
     };
     for (std.enums.values(fight_form.Id)) |form| {
@@ -132,20 +132,20 @@ const rings = blk: {
     break :blk by_form;
 };
 
-pub fn scroll_of(weapon: fight_combat.Weapon) ?item.Id {
+pub fn scroll_of(weapon: combat.Weapon) ?game_item.Id {
     return scrolls.get(weapon);
 }
 
 const scrolls = blk: {
-    var by_weapon: std.EnumArray(fight_combat.Weapon, ?item.Id) = .initFill(null);
-    for (std.enums.values(item.Id)) |id| {
+    var by_weapon: std.EnumArray(combat.Weapon, ?game_item.Id) = .initFill(null);
+    for (std.enums.values(game_item.Id)) |id| {
         if (table.get(id).scroll) |weapon| by_weapon.set(weapon, id);
     }
     break :blk by_weapon;
 };
 
 comptime {
-    for (std.enums.values(item.Id)) |id| {
+    for (std.enums.values(game_item.Id)) |id| {
         const about = table.get(id);
         const name = @tagName(id);
         const ring_or_scroll = about.ring != null or about.scroll != null;
@@ -153,7 +153,7 @@ comptime {
             @compileError(name ++ ": a ring or scroll is a key item");
         }
         if (about.ring != null and about.hand != .left) @compileError(name ++ ": a ring not left");
-        if (about.scroll) |weapon| if (!fight_class.is_scroll(weapon) or about.hand != .right) {
+        if (about.scroll) |weapon| if (!class.is_scroll(weapon) or about.hand != .right) {
             @compileError(name ++ ": a scroll that is no scroll class");
         };
         const left_consumable = about.kind == .consumable and about.hand == .left;

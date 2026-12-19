@@ -1,18 +1,18 @@
 //! tests: the princess takes the player by form: the table's line, the leopard's apple, her stance
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const overworld = @import("../../overworld.zig");
-const ui_dialogue_reaction = @import("../../ui/dialogue/reaction.zig");
+const fixed = @import("engine:fixed.zig");
+const game_overworld = @import("../../overworld.zig");
+const reaction = @import("../../ui/dialogue/reaction.zig");
 const Game = @import("../../Game.zig");
 const interact = @import("interact.zig");
-const onlooker = @import("onlooker.zig");
+const system_world_onlooker = @import("onlooker.zig");
 const test_util = @import("../test_util.zig");
 const fight_form = @import("../../fight/form.zig");
 
 fn beside_princess(game: *Game) void {
-    const princess = overworld.baked.princess;
-    game.player.place(engine_fixed.from_floats(.{ princess[0] - 13, princess[1] }));
+    const princess = game_overworld.built.princess;
+    game.player.place(fixed.from_floats(.{ princess[0] - 13, princess[1] }));
     game.player.dir = .right;
 }
 
@@ -26,7 +26,7 @@ test "talk: the princess says the table's line for the form, the apple comes onc
         try t.expect(interact.can_talk(&game.player));
         game.step(test_util.press(.interact));
         try t.expectEqual(
-            &ui_dialogue_reaction.reaction(.princess, form).says,
+            &reaction.reaction(.princess, form).says,
             game.talk.?.speech(),
         );
         game.talk = null;
@@ -43,14 +43,14 @@ test "stance: near in the form she steps back, startles and turns as the table s
     var game = Game.init_plain();
     for ([_]fight_form.Id{ .human, .wolf, .vampire, .leopard }) |form| {
         game.player.form = form;
-        const princess = overworld.baked.princess;
-        game.player.place(engine_fixed.from_floats(.{ princess[0] + 6 * 16, princess[1] }));
+        const princess = game_overworld.built.princess;
+        game.player.place(fixed.from_floats(.{ princess[0] + 6 * 16, princess[1] }));
         for (0..30) |_| game.step(.empty);
-        try t.expect(!onlooker.near(&game.player));
+        try t.expect(!system_world_onlooker.near(&game.player));
         try t.expectEqual(@as(u8, 0), game.princess.back);
         beside_princess(&game);
         game.step(.empty);
-        const stance = ui_dialogue_reaction.stance(.princess, form);
+        const stance = reaction.stance(.princess, form);
         try t.expectEqual(stance.flinch, game.princess.flinch > 0);
         for (0..20) |_| game.step(.empty);
         try t.expectEqual(stance.back_px, game.princess.back);
@@ -62,15 +62,18 @@ test "stance: near in the form she steps back, startles and turns as the table s
 test "sounds: a gasp on her startle, the swish and a foot on her step back, a foot once home" {
     const t = std.testing;
     var game = Game.init_plain();
-    const princess = overworld.baked.princess;
-    const feet_tile = overworld.tile_index(.{ princess[0] + 8, princess[1] + 24 });
+    const princess = game_overworld.built.princess;
+    const feet_tile = game_overworld.tile_index(.{ princess[0] + 8, princess[1] + 24 });
     // her step is a grass step (recipe/world/people.zig): other ground needs its own
-    try t.expectEqual(.grass, overworld.baked.surface[feet_tile]);
+    try t.expectEqual(.grass, game_overworld.built.surface[feet_tile]);
     for (std.enums.values(fight_form.Id)) |form| {
         game.player.form = form;
-        const stance = ui_dialogue_reaction.stance(.princess, form);
-        const far = .{ overworld.baked.princess[0] + 6 * 16, overworld.baked.princess[1] };
-        game.player.place(engine_fixed.from_floats(far));
+        const stance = reaction.stance(.princess, form);
+        const far = .{
+            game_overworld.built.princess[0] + 6 * 16,
+            game_overworld.built.princess[1],
+        };
+        game.player.place(fixed.from_floats(far));
         for (0..30) |_| game.step(.empty);
         var gasps: u8 = 0;
         var swishes: u8 = 0;
@@ -82,7 +85,7 @@ test "sounds: a gasp on her startle, the swish and a foot on her step back, a fo
             swishes += @intFromBool(game.sounds.contains(.princess_swish));
             feet += @intFromBool(game.sounds.contains(.princess_step));
         }
-        game.player.place(engine_fixed.from_floats(far));
+        game.player.place(fixed.from_floats(far));
         for (0..20) |_| {
             game.step(.empty);
             feet += @intFromBool(game.sounds.contains(.princess_step));

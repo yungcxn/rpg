@@ -1,13 +1,13 @@
 //! the moon sword's own: the mist its swings leave, the crescent its level 3 heavies shoot
 
-const engine_fixed = @import("engine:fixed.zig");
+const fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const fight_shot = @import("../fight/shot.zig");
-const FxJuice = @import("../../fx/Juice.zig");
+const Juice = @import("../../fx/Juice.zig");
 const Scene = @import("../Scene.zig");
-const EntityShots = @import("../../entity/Shots.zig");
-const fight_combat = @import("../../fight/combat.zig");
-const fx_particle = @import("../fx/particle.zig");
+const Shots = @import("../../entity/Shots.zig");
+const combat = @import("../../fight/combat.zig");
+const system_fx_particle = @import("../fx/particle.zig");
 const Context = @import("Context.zig");
 
 /// as a blow of the moon first comes out: its mist or its crescent, and its slam; every tick
@@ -24,14 +24,14 @@ pub fn step(_: *@This(), context: Context, blade_box: ?[4]i32) void {
 /// a level 3 heavy shoots the crescent from the middle of its reach (the user 2026-12-13: the
 /// tip too far, the feet in the body); any other swing leaves mist ahead (level 1 a thin one)
 fn leave_mist(scene: Scene, reach: [4]i32) void {
-    const dir = engine_fixed.from_px(scene.player.dir.way());
-    const middle = engine_fixed.middle(reach);
+    const dir = fixed.from_px(scene.player.dir.way());
+    const middle = fixed.middle(reach);
     if (shoots_crescent(scene)) {
         // the reach is a ground box: a level crescent keeps its own height over the feet
-        const up = EntityShots.specs.getPtrConst(.moon).up;
-        const level_y = scene.player.feet_middle()[1] - up * engine_fixed.one;
+        const up = Shots.specs.getPtrConst(.moon).up;
+        const level_y = scene.player.feet_middle()[1] - up * fixed.one;
         const from: @Vector(2, i32) = .{ middle[0], if (dir[1] == 0) level_y else middle[1] };
-        const damage = fight_combat.leveled(
+        const damage = combat.leveled(
             scene.player.spec().damage,
             scene.skilltree.blade_gain(.moon),
         );
@@ -39,11 +39,11 @@ fn leave_mist(scene: Scene, reach: [4]i32) void {
         return;
     }
 
-    const kind: EntityShots.Kind =
+    const kind: Shots.Kind =
         if (scene.skilltree.blade_gain(.moon) == 0) .mist_thin else .mist;
-    const up = EntityShots.specs.getPtrConst(kind).up;
-    const out = engine_fixed.scale(dir, mist_out * engine_fixed.one);
-    const at = middle + out - engine_fixed.from_px(.{ 0, up });
+    const up = Shots.specs.getPtrConst(kind).up;
+    const out = fixed.scale(dir, mist_out * fixed.one);
+    const at = middle + out - fixed.from_px(.{ 0, up });
     scene.shots.spawn(kind, .player, at, dir, 0);
 }
 
@@ -64,8 +64,8 @@ fn shed_wakes(scene: Scene) void {
     for (0..before) |i| {
         if (shots.kind[i] != .moon or shots.age[i] % wake_every != 0) continue;
         const dir = shots.dir[i];
-        const half_wake = EntityShots.specs.getPtrConst(.wake).along * (engine_fixed.one / 2);
-        const at = shots.pos[i] - engine_fixed.scale(dir, half_wake);
+        const half_wake = Shots.specs.getPtrConst(.wake).along * (fixed.one / 2);
+        const at = shots.pos[i] - fixed.scale(dir, half_wake);
         const struck = shots.struck[i];
         shots.spawn(.wake, .player, at, dir, 0);
         shots.struck[shots.n - 1] = struck;
@@ -75,8 +75,8 @@ fn shed_wakes(scene: Scene) void {
 pub fn slam(scene: Scene, reach: [4]i32) void {
     if (scene.player.spec().motion != .cleave) return;
     const dir = scene.player.dir.ahead();
-    const at = engine_fixed.to_float(engine_fixed.middle(reach));
-    fx_particle.kick_up_ground(
+    const at = fixed.to_float(fixed.middle(reach));
+    system_fx_particle.kick_up_ground(
         scene.parts,
         scene.vitals.wetness,
         at,
@@ -85,9 +85,9 @@ pub fn slam(scene: Scene, reach: [4]i32) void {
         6,
     );
     scene.parts.burst(.clod, at, 1, 6, 1.4, 1.4);
-    scene.play_at(.slam, engine_fixed.from_float(at[0]));
+    scene.play_at(.slam, fixed.from_float(at[0]));
     const charged = scene.player.move == .charged;
-    const jolt: u8 = if (charged) FxJuice.leap_shake_charged else FxJuice.leap_shake;
+    const jolt: u8 = if (charged) Juice.leap_shake_charged else Juice.leap_shake;
     scene.juice.shake = @max(scene.juice.shake, jolt);
 }
 

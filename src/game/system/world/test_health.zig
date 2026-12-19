@@ -1,9 +1,9 @@
 //! tests: the player's health: thorns, hits, hearts, the well, caps, falling to 0
 
 const std = @import("std");
-const engine_fixed = @import("engine:fixed.zig");
-const fight_hp = @import("../../fight/hp.zig");
-const overworld = @import("../../overworld.zig");
+const fixed = @import("engine:fixed.zig");
+const hp = @import("../../fight/hp.zig");
+const game_overworld = @import("../../overworld.zig");
 const Game = @import("../../Game.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const menus = @import("../menus.zig");
@@ -11,14 +11,14 @@ const Player = @import("../../Player.zig");
 const interact = @import("interact.zig");
 const heart_piece = @import("heart_piece.zig");
 const test_util = @import("../test_util.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const entity_interactable = @import("../../entity/interactable.zig");
+const layout = @import("engine:shader/layout.zig");
+const interactable = @import("../../entity/interactable.zig");
 
 test "rolling through thorns: the middle of the roll takes no harm" {
     const t = std.testing;
     var game = Game.init_plain();
-    const hazard = overworld.baked.hazards[0];
-    game.player.place(engine_fixed.from_floats(.{
+    const hazard = game_overworld.built.hazards[0];
+    game.player.place(fixed.from_floats(.{
         hazard[0] + hazard[2] / 2 - 8,
         hazard[1] + hazard[3] - 24 - 3,
     }));
@@ -32,13 +32,13 @@ test "rolling through thorns: the middle of the roll takes no harm" {
 test "thorns hurt: half a heart, knockback, blink, then hurt again; apples heal" {
     const t = std.testing;
     var game = Game.init_plain();
-    const hazard = overworld.baked.hazards[0];
-    game.player.place(engine_fixed.from_floats(.{
+    const hazard = game_overworld.built.hazards[0];
+    game.player.place(fixed.from_floats(.{
         hazard[0] + hazard[2] / 2 - 8,
         hazard[1] + hazard[3] - 24 - 3,
     }));
     game.step(.empty);
-    const left = Skilltree.start_health - fight_hp.half_heart;
+    const left = Skilltree.start_health - hp.half_heart;
     try t.expectEqual(@as(u16, left), game.vitals.health);
     try t.expect(game.sounds.contains(.hurt) and game.vitals.hurt_cool > 0);
     const before = game.player.pos;
@@ -58,8 +58,8 @@ test "a hit breaks a swing and the player flinches, then stands again" {
     var game = Game.init_plain();
     game.step(test_util.press(.attack));
     try t.expectEqual(Player.Mode.attack, game.player.mode);
-    const below = game.player.pos + engine_fixed.from_px(.{ 8, 40 });
-    game.hurt(fight_hp.half_heart, below);
+    const below = game.player.pos + fixed.from_px(.{ 8, 40 });
+    game.hurt_player(hp.half_heart, below);
     try t.expect(game.player.mode != .attack and game.player.flinching());
     for (0..20) |_| game.step(.empty);
     try t.expect(!game.player.flinching());
@@ -68,15 +68,15 @@ test "a hit breaks a swing and the player flinches, then stands again" {
 test "falling to 0 hearts: back at the start, full health" {
     const t = std.testing;
     var game = Game.init_plain();
-    const hazard = overworld.baked.hazards[0];
+    const hazard = game_overworld.built.hazards[0];
     game.vitals.health = 1;
-    game.player.place(engine_fixed.from_floats(.{
+    game.player.place(fixed.from_floats(.{
         hazard[0] + hazard[2] / 2 - 8,
         hazard[1] + hazard[3] - 24 - 3,
     }));
     game.step(.empty);
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
-    try t.expectEqual(overworld.baked.spawn, game.player.pos);
+    try t.expectEqual(game_overworld.built.spawn, game.player.pos);
     try t.expect(game.sounds.contains(.respawn));
 }
 
@@ -84,13 +84,13 @@ test "the well heals fully" {
     const t = std.testing;
     var game = Game.init_plain();
     const i = std.mem.indexOfScalar(
-        entity_interactable.Interactable,
-        overworld.baked.interactable_kind,
+        interactable.Kind,
+        game_overworld.built.interactable_kind,
         .well,
     ).?;
-    const spot = overworld.baked.interactable_pos[i];
+    const spot = game_overworld.built.interactable_pos[i];
     game.vitals.health = 1;
-    test_util.face_from_below(&game, .{ spot[0], spot[1] + engine_shader_layout.tile_px });
+    test_util.face_from_below(&game, .{ spot[0], spot[1] + layout.tile_px });
     game.step(test_util.press(.interact));
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
     try t.expect(game.sounds.contains(.bucket));
@@ -125,7 +125,7 @@ test "a whole new heart or vessel refills to the new max, the vessel both bars; 
 
 test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well, apple, regen" {
     const t = std.testing;
-    const kinds = overworld.baked.interactable_kind;
+    const kinds = game_overworld.built.interactable_kind;
     const well = for (kinds, 0..) |kind, i| {
         if (kind == .well) break i;
     } else unreachable;
@@ -152,7 +152,7 @@ test "health and stamina cap at the skill tree: pieces bought, hurt, heal, well,
         try t.expectEqual(left, game.inventory.counts().get(.apple));
         try t.expectEqual(full, game.vitals.health);
 
-        game.hurt(full, .{ 0, 0 });
+        game.hurt_player(full, .{ 0, 0 });
         try t.expectEqual(full, game.vitals.health);
 
         game.vitals.stamina = 0;

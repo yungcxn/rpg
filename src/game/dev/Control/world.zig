@@ -1,12 +1,12 @@
 //! ctl commands that set the world: tp, clock, weather, cloud, stress, fx, ambience
 
 const std = @import("std");
-const world_weather = @import("../../world/weather.zig");
-const WorldClouds = @import("../../world/Clouds.zig");
+const weather = @import("../../world/weather.zig");
+const Clouds = @import("../../world/Clouds.zig");
 
 const Control = @import("../Control.zig");
 const view_scene = @import("../../view/scene.zig");
-const overworld = @import("../../overworld.zig");
+const game_overworld = @import("../../overworld.zig");
 
 pub fn cmd_tp(call: Control.Call) ?[]const u8 {
     const x = std.fmt.parseInt(i32, call.args.next() orelse "", 10) catch return "err bad x";
@@ -27,7 +27,7 @@ pub fn cmd_weather(call: Control.Call) ?[]const u8 {
         call.game.weather_forced = null;
         return "ok";
     }
-    const kind = std.meta.stringToEnum(world_weather.Kind, name) orelse
+    const kind = std.meta.stringToEnum(weather.Kind, name) orelse
         return "err weather clear rain storm fog windy auto";
     const strength = std.fmt.parseFloat(f32, call.args.next() orelse "1") catch
         return "err bad strength";
@@ -36,14 +36,14 @@ pub fn cmd_weather(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_cloud(call: Control.Call) ?[]const u8 {
-    const kind = std.meta.stringToEnum(WorldClouds.Kind, call.args.next() orelse "") orelse
+    const kind = std.meta.stringToEnum(Clouds.Kind, call.args.next() orelse "") orelse
         return "err bad cloud kind";
     const tile_x = std.fmt.parseInt(i32, call.args.next() orelse "", 10) catch return "err bad tx";
     const tile_y = std.fmt.parseInt(i32, call.args.next() orelse "", 10) catch return "err bad ty";
     const amount = std.fmt.parseInt(u4, call.args.next() orelse "15", 10) catch
         return "err bad amount";
     const mid = [2]f32{ @floatFromInt(tile_x * 16 + 8), @floatFromInt(tile_y * 16 + 8) };
-    call.game.clouds.add(&overworld.baked.cover, kind, mid, amount);
+    call.game.clouds.add(&game_overworld.built.cover, kind, mid, amount);
     return "ok";
 }
 

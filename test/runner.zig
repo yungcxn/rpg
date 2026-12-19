@@ -2,26 +2,26 @@
 
 const std = @import("std");
 const sim = @import("sim");
-const EngineAudioMixer = @import("engine:audio/Mixer.zig");
-const EngineDevMeter = @import("engine:dev/Meter.zig");
-const engine_audio_synth = @import("engine:audio/synth.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
+const Meter = @import("engine:dev/Meter.zig");
+const audio_synth = @import("engine:audio/synth.zig");
+const layout = @import("engine:shader/layout.zig");
 const options = @import("test_options");
 pub const verify = @import("verify.zig");
 
 pub const view = [2]f32{ 320, 180 };
 const trace_every = 60;
-const frames_per_tick_max = engine_audio_synth.rate / engine_shader_layout.ticks_per_second + 1;
+const frames_per_tick_max = audio_synth.rate / layout.ticks_per_second + 1;
 const db_slack = 1.0;
 const silent_slack = 0.05;
 const lufs_slack = 0.5;
-const still_ticks = 3 * engine_shader_layout.ticks_per_second;
+const still_ticks = 3 * layout.ticks_per_second;
 const place_tiles = 6;
 const bless_hint = "intended? rewrite the golden files: zig build test -Dbless";
 
 pub const Outcome = struct {
     trace: []u8,
-    sound: EngineDevMeter.Stretch,
+    sound: Meter.Stretch,
     places: []u8,
     hash: u64,
     mix_ns: u64 = 0,
@@ -39,8 +39,8 @@ pub const Split = struct {
     foreground: Side = .{},
 
     pub const Side = struct {
-        loudness: EngineDevMeter.Loudness =
-            .init(engine_audio_synth.rate, EngineAudioMixer.channels),
+        loudness: Meter.Loudness =
+            .init(audio_synth.rate, Mixer.channels),
         peak: i32 = 0,
 
         fn add(self: *Side, out: []const i16) void {
@@ -53,7 +53,7 @@ pub const Split = struct {
 };
 
 const Part = struct {
-    mixer: *EngineAudioMixer,
+    mixer: *Mixer,
     ambient: bool,
 
     const ambient_sounds = [_]sim.recipe.Id{
@@ -94,27 +94,27 @@ pub fn run_into(
     sink: ?Sink,
 ) !Outcome {
     var game = sim.Game.init_plain();
-    var control: sim.DevControl = .{};
+    var control: sim.Control = .{};
     var reply_buf: [512]u8 = undefined;
     var trace: std.Io.Writer.Allocating = .init(gpa);
     errdefer trace.deinit();
     var places: std.Io.Writer.Allocating = .init(gpa);
     errdefer places.deinit();
-    var place: Place = .{ .loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels) };
-    var mixer: EngineAudioMixer = .init(sim.world_ambience_table.all);
-    var amb_mixer: EngineAudioMixer = .init(sim.world_ambience_table.all);
-    var fg_mixer: EngineAudioMixer = .init(sim.world_ambience_table.no_beds);
-    var split_pcm: [frames_per_tick_max * EngineAudioMixer.channels]i16 = undefined;
-    var meter: EngineDevMeter = .init(engine_audio_synth.rate, EngineAudioMixer.channels);
+    var place: Place = .{ .loudness = .init(audio_synth.rate, Mixer.channels) };
+    var mixer: Mixer = .init(sim.table.all);
+    var amb_mixer: Mixer = .init(sim.table.all);
+    var fg_mixer: Mixer = .init(sim.table.no_beds);
+    var split_pcm: [frames_per_tick_max * Mixer.channels]i16 = undefined;
+    var meter: Meter = .init(audio_synth.rate, Mixer.channels);
     var hash: std.hash.Wyhash = .init(0);
-    var pcm: [frames_per_tick_max * EngineAudioMixer.channels]i16 = undefined;
+    var pcm: [frames_per_tick_max * Mixer.channels]i16 = undefined;
     var mix_ns: u64 = 0;
 
     var lines = std.mem.splitScalar(u8, script, '\n');
     var line_no: usize = 0;
     while (lines.next()) |raw| {
         line_no += 1;
-        const line = sim.DevControl.script_command(raw) orelse continue;
+        const line = sim.Control.script_command(raw) orelse continue;
         if (scene_change(line)) try place.close(&places.writer);
         if (control.command(line, &game, view_of(&game), &reply_buf)) |reply| {
             if (std.mem.startsWith(u8, reply, "fail") or std.mem.startsWith(u8, reply, "err")) {
@@ -135,7 +135,7 @@ pub fn run_into(
             };
             game.hear(&mixer);
             const out =
-                pcm[0 .. EngineAudioMixer.tick_frames(game.tick) * EngineAudioMixer.channels];
+                pcm[0 .. Mixer.tick_frames(game.tick) * Mixer.channels];
             if (sink) |out_sink| {
                 const start = std.Io.Clock.awake.now(out_sink.io);
                 mixer.mix(out);
@@ -154,8 +154,8 @@ pub fn run_into(
             if (sink) |out_sink| try out_sink.pcm.writeAll(std.mem.sliceAsBytes(out));
             if (sink) |out_sink| if (out_sink.calls) |writer| for (game.calls.slice()) |call| {
                 const seconds =
-                    @as(f32, @floatFromInt(game.tick)) / engine_shader_layout.ticks_per_second;
-                const what = sim.world_ambience.call_name(call.call);
+                    @as(f32, @floatFromInt(game.tick)) / layout.ticks_per_second;
+                const what = sim.ambience.call_name(call.call);
                 try writer.print("{d:.1} {s} far={d} answers={d}\n", .{
                     seconds, what, call.far, call.answers,
                 });
@@ -181,17 +181,17 @@ pub fn run_into(
 
 fn scene_change(line: []const u8) bool {
     var tokens = std.mem.tokenizeScalar(u8, line, ' ');
-    return sim.DevControl.changes_scene(tokens.next() orelse return false);
+    return sim.Control.changes_scene(tokens.next() orelse return false);
 }
 
 const Place = struct {
-    loudness: EngineDevMeter.Loudness,
+    loudness: Meter.Loudness,
     ticks: u32 = 0,
     moved: bool = false,
     feet: [4]i32 = @splat(0),
     name: []const u8 = "",
     hour: f32 = 0,
-    weather: sim.world_weather.Kind = .clear,
+    weather: sim.weather.Kind = .clear,
 
     fn add(self: *Place, game: *const sim.Game, out: []const i16) void {
         const feet = game.player.feet();
@@ -199,7 +199,7 @@ const Place = struct {
             self.feet = feet;
             self.name = place_name(game);
             self.hour = game.hour();
-            self.weather = game.weather().kind;
+            self.weather = game.weather_now().kind;
         }
         self.ticks += 1;
         self.moved = self.moved or !std.meta.eql(feet, self.feet);
@@ -207,7 +207,7 @@ const Place = struct {
     }
 
     fn close(self: *Place, writer: *std.Io.Writer) !void {
-        defer self.* = .{ .loudness = .init(engine_audio_synth.rate, EngineAudioMixer.channels) };
+        defer self.* = .{ .loudness = .init(audio_synth.rate, Mixer.channels) };
         if (self.moved or self.ticks < still_ticks) return;
         const lufs = self.loudness.integrated() orelse return;
         try writer.print("loudness place={s} hour={d:.1} weather={t} lufs={d:.1}\n", .{
@@ -218,7 +218,7 @@ const Place = struct {
 
 fn place_name(game: *const sim.Game) []const u8 {
     const feet = game.player.feet();
-    const near = sim.overworld.baked.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
+    const near = sim.overworld.built.near[sim.overworld.tile_index(.{ feet[0], feet[1] })];
     var best: ?usize = null;
     for (near, 0..) |distance, index| {
         if (distance <= place_tiles and (best == null or distance < near[best.?])) best = index;
@@ -230,14 +230,14 @@ fn place_name(game: *const sim.Game) []const u8 {
 fn trace_line(
     writer: *std.Io.Writer,
     game: *const sim.Game,
-    control: *const sim.DevControl,
+    control: *const sim.Control,
     reply_buf: []u8,
 ) !void {
-    try writer.print("{s}\n", .{sim.DevControl.state(game, control, view_of(game), reply_buf)});
+    try writer.print("{s}\n", .{sim.Control.state(game, control, view_of(game), reply_buf)});
 }
 
-fn view_of(game: *const sim.Game) sim.DevControl.View {
-    return .{ .cam = sim.view_camera.corner(&game.player, .{}, view), .size = view };
+fn view_of(game: *const sim.Game) sim.Control.View {
+    return .{ .cam = sim.camera.corner(&game.player, .{}, view), .size = view };
 }
 
 fn golden(gpa: std.mem.Allocator, name: []const u8, outcome: Outcome) ![]u8 {

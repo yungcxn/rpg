@@ -2,10 +2,10 @@
 
 const std = @import("std");
 const palette = @import("palette");
-const art_dummy = @import("../../art/dummy.zig");
+const dummy = @import("../../art/dummy.zig");
 const art_fx = @import("../../art/fx.zig");
-const art_prop = @import("../../art/prop.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const prop = @import("../../art/prop.zig");
+const cell = @import("engine:sheet/cell.zig");
 // ticks a poison spurt's drop may fly: more than its arc, it bursts as it lands
 const spurt_life = 60;
 
@@ -90,7 +90,7 @@ pub fn look(color: palette.Color, shape: Shape) Step {
 // sideways; glow: lit at night. the rest move it (engine:particle.zig Pool says how)
 pub const Spec = struct {
     steps: []const Step = &.{},
-    cell: u32 = engine_sheet_cell.empty,
+    cell: u32 = cell.empty,
     life: [2]u8,
     gravity: f32 = 0.16,
     drag: f32 = 1,
@@ -324,7 +324,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 1,
     },
     .leaf = .{
-        .cell = art_prop.objects.leaf,
+        .cell = prop.objects.leaf,
         .life = .{ 26, 34 },
         .gravity = 0.08,
         .drag = 0.92,
@@ -334,9 +334,9 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
     .leaf_sand = leaf(.sand),
     .leaf_orange = leaf(.orange),
     .leaf_rust = leaf(.rust),
-    .shard = .{ .cell = art_prop.objects.shard, .life = .{ 26, 34 }, .bounce = 0.3, .grip = 0.4 },
+    .shard = .{ .cell = prop.objects.shard, .life = .{ 26, 34 }, .bounce = 0.3, .grip = 0.4 },
     .straw = .{
-        .cell = art_dummy.straw,
+        .cell = dummy.straw,
         .life = .{ 26, 34 },
         .gravity = 0.1,
         .drag = 0.94,

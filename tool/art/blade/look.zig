@@ -82,8 +82,8 @@ test "every look draws a blade with its outline, longer for the great, the strok
             if (pixel != 0) right = @max(right, px);
             outlined += @intFromBool(pixel == @backingInt(blade_look.outline));
         };
-        const reach: usize = @intFromFloat(paint.tip(blade_look));
-        try std.testing.expect(right >= 6 + reach - 1 and right <= 6 + reach + 2);
+        const blade_reach: usize = @intFromFloat(paint.tip(blade_look));
+        try std.testing.expect(right >= 6 + blade_reach - 1 and right <= 6 + blade_reach + 2);
         try std.testing.expect(outlined > 10);
         if (weapon == .bridgebreaker) try std.testing.expect(paint.tip(blade_look) > 20);
     };

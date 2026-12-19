@@ -1,8 +1,8 @@
 //! the player in a pigeonhole post's tongs: lifted, shaken, thrown along its facing (entity/mob)
 
 const std = @import("std");
-const EngineSheetStrip = @import("engine:sheet/Strip.zig");
-const engine_fixed = @import("engine:fixed.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+const fixed = @import("engine:fixed.zig");
 
 const Grip = @This();
 
@@ -26,7 +26,7 @@ pub const Beat = enum { lift, shake, fly };
 
 pub fn beat(self: Grip) Beat {
     const lengths = [_]u32{ hoist_ticks, shake_ticks, fly_ticks };
-    return EngineSheetStrip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
+    return SheetStrip.step_at(Beat, &.{ .lift, .shake, .fly }, &lengths, self.tick);
 }
 
 // the tick a beat starts on and its length
@@ -61,7 +61,7 @@ const heights = blk: {
         const start, const length = span(grip.beat());
         const t = @as(f64, @floatFromInt(tick - start)) / @as(f64, @floatFromInt(length));
         const shudder: f64 = if (tick / 2 % 2 == 0) 1 else -1;
-        at.* = engine_fixed.sub(switch (grip.beat()) {
+        at.* = fixed.sub(switch (grip.beat()) {
             .lift => tong_z * t,
             .shake => tong_z + shudder,
             .fly => tong_z * (1 - t) + @sin(t * std.math.pi) * fly_z,

@@ -6,7 +6,7 @@
 const std = @import("std");
 const png = @import("png");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const shell = @import("../shell.zig");
 const image = @import("image");
 const art = @import("art");
@@ -227,7 +227,7 @@ fn one(gpa: std.mem.Allocator, strip: png.Rgba, cw: usize, ch: usize) !Frame {
     return frame(gpa, try ground_of(gpa, strip, cw), strip, 0, cw, ch);
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "kinks",
         .args = "<strip.png> <cw>x<ch> [max specks]",

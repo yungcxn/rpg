@@ -3,11 +3,11 @@
 const std = @import("std");
 const art = @import("art");
 const blade_room = @import("blade_room");
-const engine_vecmath = @import("engine:vecmath.zig");
+const vecmath = @import("engine:vecmath.zig");
 const Ctx = @import("Ctx.zig");
-const Command = @import("Command.zig");
+const PxCommand = @import("Command.zig");
 const swing_frame = @import("swing_frame");
-const RasterShot = @import("raster/Shot.zig");
+const Shot = @import("raster/Shot.zig");
 
 const min_smear_deg = 40;
 
@@ -25,8 +25,8 @@ fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
         0.5 - @as(f32, @floatFromInt(room.up)),
     };
     const last = [2]f32{
-        @as(f32, @floatFromInt(art.blade_overlay.px + room.right)) - 1.5,
-        @as(f32, @floatFromInt(art.blade_overlay.px + room.down)) - 1.5,
+        @as(f32, @floatFromInt(art.overlay.px + room.right)) - 1.5,
+        @as(f32, @floatFromInt(art.overlay.px + room.down)) - 1.5,
     };
     var over: f32 = 0;
     for (0..2) |i| {
@@ -40,16 +40,16 @@ fn overflow(hand: [2]f32, dir: [2]f32, reach: f32) f32 {
 // a frame per body phase: the hand, the blade's angle and length, a streak or a smear
 fn blade_spec(
     gpa: std.mem.Allocator,
-    hands: [4]RasterShot.Mark,
+    hands: [4]Shot.Mark,
     weapon: art.blade_look.Weapon,
     body: [5]u8,
 ) !art.blade.Spec {
     const frames = try gpa.alloc(art.blade.Frame, body.len);
     const arcs = art.blade_look.arcs.get(weapon);
     const full = arcs.len;
-    const aim = engine_vecmath.heading(hands[1].ang);
+    const aim = vecmath.heading(hands[1].ang);
     const drive = (hands[1].x - hands[0].x) * aim[0] + (hands[1].y - hands[0].y) * aim[1];
-    const stab = @abs(engine_vecmath.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
+    const stab = @abs(vecmath.turn(hands[0].ang, hands[1].ang)) < min_smear_deg and
         drive >= min_stab_px;
     const reach = art.blade.reach_at(weapon, full);
     const grip = art.blade.hilt(weapon);
@@ -60,11 +60,11 @@ fn blade_spec(
         if (phase == phase_follow and held) ang = if (stab)
             @round(hands[1].ang)
         else
-            @round(hand_mark.ang + engine_vecmath.turn(hand_mark.ang, hands[2].ang) / 2);
-        const dir = engine_vecmath.heading(ang);
+            @round(hand_mark.ang + vecmath.turn(hand_mark.ang, hands[2].ang) / 2);
+        const dir = vecmath.heading(ang);
         const hand = [2]f32{
-            @round(hand_mark.x + art.blade_overlay.x),
-            @round(hand_mark.y + art.blade_overlay.y),
+            @round(hand_mark.x + art.overlay.x),
+            @round(hand_mark.y + art.overlay.y),
         };
         const over = if (stab) overflow(hand, dir, reach) else 0;
         const slide = @min(over, grip - 1);
@@ -79,19 +79,19 @@ fn blade_spec(
             .style = .{ .weapon = weapon },
             .streak = phase == phase_contact and stab,
         };
-        const swept = engine_vecmath.turn(hands[0].ang, hand_mark.ang);
+        const swept = vecmath.turn(hands[0].ang, hand_mark.ang);
         if (phase == phase_contact and @abs(swept) >= min_smear_deg) {
             const from = @round(hands[0].ang);
             parts.smear = .{ x, y, arcs.smear_radius, from, from + @round(swept), arcs.thick };
         }
         frame.* = .{ .marks = &.{}, .parts = parts };
     }
-    return .{ .w = art.blade_overlay.px, .h = art.blade_overlay.px, .frames = frames, .edge = 1 };
+    return .{ .w = art.overlay.px, .h = art.overlay.px, .frames = frames, .edge = 1 };
 }
 
 test "bladespec: a stab streaks its extension, holds its angle, stays off the cell's border" {
     const mark = struct {
-        fn at(x: f32, y: f32, ang: f32) RasterShot.Mark {
+        fn at(x: f32, y: f32, ang: f32) Shot.Mark {
             return .{ .key = "hand", .x = x, .y = y, .ang = ang };
         }
     }.at;
@@ -100,7 +100,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
     const arena = arena_state.allocator();
     var buf: [512]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
-    const hands = [4]RasterShot.Mark{
+    const hands = [4]Shot.Mark{
         mark(4, 21, 85), mark(7, 25, 90), mark(5, 23, 80), mark(4, 25, -90),
     };
     try art.blade.print(&w, try blade_spec(arena, hands, .bridgebreaker, swing_frame.four));
@@ -114,7 +114,7 @@ test "bladespec: a stab streaks its extension, holds its angle, stays off the ce
         \\
     , w.buffered());
 
-    const deep = [4]RasterShot.Mark{
+    const deep = [4]Shot.Mark{
         mark(4, 40, 90), mark(7, 48, 90), mark(24, 25, 0), mark(4, 25, -90),
     };
     for ([_]art.blade_look.Weapon{ .hedgecutter, .bridgebreaker, .glowy }) |weapon| {
@@ -165,7 +165,7 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     const cwd = std.Io.Dir.cwd();
     if (words.len < 3) return error.Usage;
     const text = try cwd.readFileAlloc(io, words[0], arena, .unlimited);
-    const shot = try RasterShot.parse(arena, text, words[1]);
+    const shot = try Shot.parse(arena, text, words[1]);
     const weapon = std.meta.stringToEnum(
         art.blade_look.Weapon,
         words[2],
@@ -175,7 +175,7 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     for (words[3..]) |word| {
         if (std.mem.eql(u8, word, "snips")) body = swing_frame.snips else key = word;
     }
-    var hands: [4]RasterShot.Mark = undefined;
+    var hands: [4]Shot.Mark = undefined;
     if (shot.marks.len != hands.len) return error.NeedFourFrames;
     for (shot.marks, &hands) |frame_marks, *slot| {
         for (frame_marks) |mark| if (std.mem.eql(u8, mark.key, key)) {
@@ -186,7 +186,7 @@ pub fn spec_command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !
     try art.blade.print(out, try blade_spec(arena, hands, weapon, body));
 }
 
-pub const commands = [_]Command{
+pub const commands = [_]PxCommand{
     .{
         .name = "blade",
         .args = "<spec> [level 1-3] [left right up down]",

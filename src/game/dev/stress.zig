@@ -2,8 +2,8 @@
 
 const std = @import("std");
 const art_ground = @import("../art/ground.zig");
-const engine_shader_layout = @import("engine:shader/layout.zig");
-const engine_sheet_cell = @import("engine:sheet/cell.zig");
+const layout = @import("engine:shader/layout.zig");
+const cell = @import("engine:sheet/cell.zig");
 
 pub const Stress = struct {
     sprites: u32 = 0,
@@ -17,11 +17,11 @@ const walk = [2]f32{ 97, 61 };
 
 /// `count` sunflowers on an 8 px grid over the view
 pub fn sprites(
-    out: []engine_shader_layout.Sprite,
+    out: []layout.Sprite,
     count: u32,
     cam: [2]f32,
     view: [2]f32,
-) []engine_shader_layout.Sprite {
+) []layout.Sprite {
     var n: usize = 0;
     const cols: u32 = @max(1, @as(u32, @intFromFloat(view[0])) / spacing);
     for (0..count) |i| {
@@ -29,7 +29,7 @@ pub fn sprites(
         const index: u32 = @intCast(i);
         const x: f32 = @floatFromInt(index % cols * spacing);
         const y: f32 = @floatFromInt(index / cols * spacing);
-        out[n] = engine_sheet_cell.sprite(
+        out[n] = cell.sprite(
             cam[0] + x,
             cam[1] + @mod(y, view[1]),
             art_ground.props.sunflower,
@@ -42,7 +42,7 @@ pub fn sprites(
 }
 
 /// `count` lights walked over the view after the frame's own, up to the cap
-pub fn lights(out: []engine_shader_layout.Light, count: u32, cam: [2]f32, view: [2]f32) usize {
+pub fn lights(out: []layout.Light, count: u32, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     for (0..count) |i| {
         if (n == out.len) break;
@@ -61,21 +61,21 @@ pub fn lights(out: []engine_shader_layout.Light, count: u32, cam: [2]f32, view: 
 test "stress sprites go before the hud, stress lights fill up to the cap" {
     const Game = @import("../Game.zig");
     const view_scene = @import("../view/scene.zig");
-    const view_camera = @import("../view/camera.zig");
-    const view_world_light = @import("../view/world/light.zig");
+    const camera = @import("../view/camera.zig");
+    const light = @import("../view/world/light.zig");
     const game = Game.init();
     const view = [2]f32{ 427, 180 };
-    const cam = view_camera.corner(&game.player, .{}, view);
-    var sprite_buf: [2048]engine_shader_layout.Sprite = undefined;
-    var load_buf: [100]engine_shader_layout.Sprite = undefined;
+    const cam = camera.corner(&game.player, .{}, view);
+    var sprite_buf: [2048]layout.Sprite = undefined;
+    var load_buf: [100]layout.Sprite = undefined;
     const plain = view_scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, &.{}).len;
     const load = sprites(&load_buf, 100, cam, view);
     const loaded = view_scene.sprites(&sprite_buf, &game, .{}, cam, view, &.{}, load);
     try std.testing.expectEqual(plain + 100, loaded.len);
-    const last: engine_shader_layout.Size = @bitCast(loaded[loaded.len - 1].size);
+    const last: layout.Size = @bitCast(loaded[loaded.len - 1].size);
     try std.testing.expect(last.screen);
-    var light_buf: [engine_shader_layout.max_lights]engine_shader_layout.Light = undefined;
-    const own = view_world_light.lights(&light_buf, &game, .{}, cam, view);
+    var light_buf: [layout.max_lights]layout.Light = undefined;
+    const own = light.lights(&light_buf, &game, .{}, cam, view);
     const more = lights(light_buf[own.len..], 99, cam, view);
-    try std.testing.expectEqual(engine_shader_layout.max_lights, own.len + more);
+    try std.testing.expectEqual(layout.max_lights, own.len + more);
 }
