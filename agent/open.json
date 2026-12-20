@@ -25,7 +25,7 @@
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
       "state": "idea",
-      "at": "2026-12-19 23:05",
+      "at": "2026-12-20 01:02",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -163,30 +163,61 @@
         {
           "id": "ebur-star-ground",
           "title": "the draw star vanishes on the dirt road: level 1 sand, level 2 orange on its colors",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "seen 2026-12-20 on the golden's road (tp 40 30 facing down); grass reads well",
-            "a look choice: distinct ideas on a page (rules.txt creative work), with ebur-sign"
+            "page step 1: a ink rim, b wine shadow, c dither pocket, d dark flicker; today e",
+            "mocks scratch/ebur-page/tool (starmock.py over f/today, f/bare grass masks; gen.py)",
+            "after: build the pick in view/fight/ebur.zig (star cells, motes), goldens"
           ]
         },
         {
           "id": "ebur-lantern",
           "title": "the held lantern covers the bow and the arrow's star while drawing (left, down)",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "seen 2026-12-20 (hand=lantern at noon); a drawn bow needs both hands: hang it?",
-            "check Kittygun's aim too; a design question for the user, ask with the page"
+            "page step 2: a belt, b under the grip, c set down, d gone (light stays); e today",
+            "ask with it: same for Kittygun's aim? (its cat covers the lamp facing down, right)",
+            "mock: scratch/ebur-page/tool/mock.patch (lantern.zig belt, ground; busy = ebur attack)"
           ]
         },
         {
           "id": "ebur-sign",
           "title": "hud sign per level (the Hedgecutter's sign_at(83) stands in, art/hud.zig)",
-          "state": "idea",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "page step 3: a the bow, b the arrow, c the drawn bow with the star; d today",
+            "mocks scratch/ebur-page/tool/signs.py (squashed turns); the pick drawn at row 45 col 131+",
+            "after: art/hud.zig .ebur = [3][3]u32 per level as Kittygun's, drop the shortcut debt line"
+          ]
+        },
+        {
+          "id": "ebur-star-rim",
+          "title": "the draw star's ink rim in its cells (star.txt), goldens",
+          "state": "done",
+          "notes": [
+            "built: star.txt rim round the body (loose dots bare), sheet 0,63, goldens ebur_draw_*"
+          ]
+        },
+        {
+          "id": "ebur-lantern-down",
+          "title": "the lantern set down at any Ebur or Kittygun shot, picked up at rest; light, tests",
+          "state": "done",
+          "notes": [
+            "kb/design/weapons.txt 2026-12-20: stays where set, light with it, Kittygun too",
+            "built: player/Lamp.zig, world/lantern.zig step (30 ticks rest), light, embers, respawn"
+          ]
+        },
+        {
+          "id": "ebur-sign-draw",
+          "title": "the bow sign per level, 3 turns, at row 45 col 131+, art/hud.zig per level",
+          "state": "done",
+          "notes": [
+            "built: workfiles/art/ui/signs/ebur.txt at row 45 col 131, hud.zig per level"
+          ]
         },
         {
           "id": "ebur-sounds",
-          "title": "Ebur sounds per level: draw, loose, arrow hits, the charged shot; listen page",
+          "title": "Ebur sounds per level: draw, loose, hits, charged shot, the lantern set down; listen",
           "state": "idea",
           "notes": [
             "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release",

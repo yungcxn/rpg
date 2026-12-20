@@ -93,6 +93,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
         if (lantern.held(
             &game.player,
             &game.inventory,
+            &game.lamp,
             figure,
         )) |lamp| sorted.add(lamp);
         if (game.carry.held) |object| player_carry.add_object(

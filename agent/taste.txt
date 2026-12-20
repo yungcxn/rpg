@@ -957,3 +957,9 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   rounded to the nearest px, they leaned up left of the star)
 2026-12-20 round 4: "a pixel higher?" (round 5: the star on the head's upper row facing right)
 2026-12-20 round 5: "perfect. done" (step 1 as shown; step 2 the warm level 3)
+2026-12-20 page 2026-12-20-ebur-looks (1 the draw star on the road: a ink rim, b shadow, c dark
+  pocket, d dark flicker; 2 the lantern while drawing: a belt, b under the grip, c set down, d
+  gone; 3 the hud sign: a the bow, b the arrow, c the drawn bow with the star): "ink rim. for 2,
+  set down. for 3: the bow." (1 a, 2 c, 3 a)
+2026-12-20 q and a (the set-down lantern): "i want an easy solution here. any shot" (down at any
+  shot); strafing: the lantern and its light stay where set; Kittygun the same rule

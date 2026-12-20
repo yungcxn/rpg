@@ -294,7 +294,7 @@ pub fn spawn_embers(scene: Scene) void {
     const parts = scene.parts;
     const dark = scene.hour >= dusk_hour or scene.hour < dawn_hour;
     if (!dark or scene.tick % ember_every != 0) return;
-    const flame = lantern.flame(scene.player, scene.inventory) orelse return;
+    const flame = lantern.flame(scene.player, scene.inventory, scene.lamp) orelse return;
     const velocity = [3]f32{ parts.range(-0.2, 0.2), 0, parts.range(0.25, 0.4) };
     const at = fixed.from_floats(.{ flame.at[0] + parts.range(-1, 1), flame.foot });
     parts.emit(.ember, at, flame.foot - flame.at[1], velocity);

@@ -26,6 +26,8 @@ const health = @import("player/health.zig");
 const Swing = @import("player/Swing.zig");
 const Steps = @import("player/Steps.zig");
 const Carry = @import("player/Carry.zig");
+const Lamp = @import("player/Lamp.zig");
+const lantern = @import("system/world/lantern.zig");
 const lap = @import("system/lap.zig");
 const Binder = @import("card/Binder.zig");
 const Clouds = @import("world/Clouds.zig");
@@ -117,6 +119,7 @@ worn: Worn = .{},
 progress: Progress = .{},
 
 carry: Carry = .{},
+lamp: Lamp = .{},
 grip: ?Grip = null,
 steps: Steps = .{},
 
@@ -190,6 +193,7 @@ pub fn make_scene(self: *Game) Scene {
         .solid = &self.solid,
         .clouds = &self.clouds,
         .carrying = &self.carry,
+        .lamp = &self.lamp,
         .grip = &self.grip,
         .uses = &self.uses,
         .swing = &self.swing,
@@ -254,11 +258,13 @@ pub fn step(self: *Game, raw: input_control.Actions) void {
 }
 
 /// back at the spawn after a death: a fresh player keeping the weapon in hand, full vitals, no
-/// statuses on the player, no boulder rolling; progress (skill tree, bag, cards, world) stays
+/// statuses on the player, no boulder rolling, the lantern in hand; progress (skill tree, bag,
+/// cards, world) stays
 pub fn respawn(self: *Game) void {
     const weapon = self.player.weapon;
     self.player = .init(fixed.from_px(game_overworld.built.spawn));
     self.player.weapon = weapon;
+    self.lamp = .{};
     self.vitals.health = self.skilltree.max_health;
     self.vitals.mana = health.in_parts(self.skilltree.vessel);
     self.vitals.form_time = health.form_max;
@@ -486,6 +492,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     fight_carry.collect_drops(scene);
     heart_piece.touch(scene, &self.skilltree);
     fight_carry.step(scene);
+    lantern.step(&self.lamp, &self.player, &self.inventory);
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;

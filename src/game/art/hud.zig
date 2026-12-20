@@ -73,8 +73,8 @@ pub const weapon_sign = .{
     .wellchain = sign_at(116),
     // the cat each level carries: the black tom, the ginger, the snow kitten
     .kittygun = [3][3]u32{ sign_at(119), sign_at(122), sign_at(125) },
-    // shortcut: the Hedgecutter's sign stands in for the bow's, until ebur-sign
-    .ebur = sign_at(83),
+    // the bow each level draws: ivory, the ember vein, the bow of light
+    .ebur = [3][3]u32{ sign_at(131), sign_at(134), sign_at(137) },
     .thunder = sign_at(92),
     .fire = sign_at(95),
     // the glove itself, turning (a scroll by kind, its own sign: the user 2026-12-17)

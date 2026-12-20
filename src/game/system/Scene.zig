@@ -9,6 +9,7 @@ const Inventory = @import("../player/Inventory.zig");
 const Swing = @import("../player/Swing.zig");
 const Steps = @import("../player/Steps.zig");
 const Carry = @import("../player/Carry.zig");
+const Lamp = @import("../player/Lamp.zig");
 const Mobs = @import("../entity/Mobs.zig");
 const Progress = @import("../entity/Progress.zig");
 const Status = @import("../entity/Status.zig");
@@ -56,6 +57,7 @@ progress: *Progress,
 solid: *world_grid.Tiles.Solid,
 clouds: *Clouds,
 carrying: *Carry,
+lamp: *Lamp,
 grip: *?Grip,
 uses: *Uses,
 swing: *Swing,

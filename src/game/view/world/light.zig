@@ -113,16 +113,17 @@ pub fn lights(
     const figure = player_look.sprite_at(&game.player, look.draw_t);
     const held_lantern = if (game.player.shape().lantern) game.inventory.light() else null;
     if (held_lantern) |held| {
-        const ground = [2]f32{
+        const lamp = lantern.held(&game.player, &game.inventory, &game.lamp, figure);
+        const set_down = if (game.lamp.spot != null) lamp else null;
+        const ground = if (set_down) |on_ground| [2]f32{
+            on_ground.x + lantern.flame_at[0],
+            cull.bottom(on_ground) - foot_row,
+        } else [2]f32{
             figure.x + layout.tile_px / 2,
             cull.bottom(figure) - foot_row,
         };
-        const height = if (lantern.held(
-            &game.player,
-            &game.inventory,
-            figure,
-        )) |held_sprite|
-            ground[1] - (held_sprite.y + lantern.flame_at[1])
+        const height = if (lamp) |shown|
+            ground[1] - (shown.y + lantern.flame_at[1])
         else
             layout.tile_px;
         const color = daylight.by_night(held.color, sun);

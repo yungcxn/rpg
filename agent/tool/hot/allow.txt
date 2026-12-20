@@ -85,7 +85,6 @@ memmove src/engine/Renderer/Base.zig Base.supports_dev_extensions 1
 memset src/engine/audio/Mixer.zig Mixer.init 1
 memset src/engine/audio/Mixer.zig Mixer.mix_block 5
 memset src/engine/Audio.zig Audio.start 1
-memset src/game/Game.zig Game.init_with 1
 memset src/game/main.zig main.main 1
 memset src/game/main.zig main.touch_stack 1
 memset src/game/overworld/terrain.zig overworld.terrain.column_heights 1

@@ -371,6 +371,13 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   agent/workfiles/art/ebur/star.txt; the ticks count the heavy's 10 tick wind up, so the star's
   window is the perfect release's to the tick (the mockup ran 11 ticks late, same steps to full).
   Dropped for Ebur: the aim line, the ground ring; the wind drawn in went to the cyborg blast.
+  Page 2026-12-20-ebur-looks (the user 2026-12-20): the star reads on every ground by an ink
+  rim round its cells (over a shadow, a dark pocket, a dark flicker; the motes stay bare); the
+  hud sign per level is the bow itself (ivory, the ember vein, the bow of light; over the arrow
+  and the drawn bow with the star). The lantern while shooting (also Kittygun, both hands on the
+  weapon): set down at any shot (the user: "an easy solution"), it and its light stay where set
+  while the player strafes, back in hand once the weapon rests a moment (over the belt, under
+  the grip, gone).
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

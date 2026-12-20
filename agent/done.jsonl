@@ -1,9 +1,3 @@
-{"at":"2026-12-17 02:00","id":"glove-round-3","title":"round 2 answers: icon thumb, count 0.6/1.2/1.8 s, the forming cloud after the banner","how":"built in main (form phase, cut_in cleared after the stop, charge 36/108/228, icon thumb)"}
-{"at":"2026-12-17 02:04","id":"glove-art-page-3","title":"page round 3: the forming cloud, the shorter count, the icon","how":"answered (thumb a px shorter and in, the rest good; next: glove-round-3)"}
-{"at":"2026-12-17 09:40","id":"glove-sounds","title":"glove sounds: clap, stacking, the heavy clap, the cast; listen page","how":"answered (taste.txt 2026-12-17: loved as built; nothing to build)"}
-{"at":"2026-12-17 09:44","id":"glove-ship","title":"owned at dev start, hand cycle, name and story, bag sign (a roll), goldens, kb","how":"built in main (name Magic Hand, kb combat.txt; cycle, dev start, icon already in)"}
-{"at":"2026-12-17 09:44","id":"hands-scroll","title":"hands scroll: a white glove hand doing unimaginable things","how":"subs done"}
-{"at":"2026-12-17 10:01","id":"dreck-moves","title":"in play: heavy charges the slip and shank, clinch and hamstring branches, tests","how":"built in main (slip in the charged's active part, clinch, hamstrung status, Lane shared with Shears)"}
 {"at":"2026-12-17 10:26","id":"dreck-bodies","title":"bodies: slip, clinch, hamstring, roll, sprint, riposte (rig actions, strips, Pose)","how":"built in main (six own bodies: slip, clinch, hamstring, shiv_rise, shiv_run, shove_stab; slide niche)"}
 {"at":"2026-12-17 10:34","id":"dreck-blades","title":"blade specs of each new arc in three facings, smears","how":"built in main (18 hand tuned specs from the new marks; pack lookup quota)"}
 {"at":"2026-12-17 11:03","id":"dreck-marks","title":"the hamstrung pip and limp look, the gunk-full flash on the shank","how":"built in main (pip, limp sag, oil leak, snow flash and grime clots on a fill; next: dreck-sounds)"}
@@ -98,3 +92,9 @@
 {"at":"2026-12-19 23:18","id":"ebur-fan","title":"fan and volley as real arcs (quarter, half circle), arrows slower, out at the bow","how":"built in main (fan 90, volley 180, arrows 3/2/6 px, out at the bow)"}
 {"at":"2026-12-20 00:21","id":"ebur-charge-look","title":"page: the held heavy's charge per level (level 3 full: a white star, more), around","how":"answered (round 5 picked, warm level 3; next: ebur-charge-build)"}
 {"at":"2026-12-20 00:45","id":"ebur-charge-build","title":"build the draw's look: star on the tip, motes into it, per level, goldens","how":"built in main (star cells 0,63, view/fight/ebur.zig tables, tip per stride, 2 goldens)"}
+{"at":"2026-12-20 01:09","id":"ebur-star-ground","title":"the draw star vanishes on the dirt road: level 1 sand, level 2 orange on its colors","how":"answered (ink rim; next: ebur-star-rim)"}
+{"at":"2026-12-20 01:09","id":"ebur-lantern","title":"the held lantern covers the bow and the arrow's star while drawing (left, down)","how":"answered (set down at any shot, Kittygun too; next: ebur-lantern-down)"}
+{"at":"2026-12-20 01:09","id":"ebur-sign","title":"hud sign per level (the Hedgecutter's sign_at(83) stands in, art/hud.zig)","how":"answered (the bow per level; next: ebur-sign-draw)"}
+{"at":"2026-12-20 01:23","id":"ebur-star-rim","title":"the draw star's ink rim in its cells (star.txt), goldens","how":"built in main (ink rim round the star's body, goldens)"}
+{"at":"2026-12-20 01:23","id":"ebur-lantern-down","title":"the lantern set down at any Ebur or Kittygun shot, picked up at rest; light, tests","how":"built in main (set down at any Ebur or Kittygun shot, light with it, 30 tick rest)"}
+{"at":"2026-12-20 01:23","id":"ebur-sign-draw","title":"the bow sign per level, 3 turns, at row 45 col 131+, art/hud.zig per level","how":"built in main (the bow per level, row 45 col 131)"}

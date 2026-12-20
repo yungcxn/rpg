@@ -66,9 +66,11 @@ test "a hit breaks a swing and the player flinches, then stands again" {
     try t.expect(!game.player.flinching());
 }
 
-test "falling to 0 hearts: back at the start, full health" {
+test "falling to 0 hearts: back at the start, full health, a set down lantern in hand" {
     const t = std.testing;
     var game = Game.init_plain();
+    test_util.hold(&game, .lantern);
+    game.lamp.spot = .{ 40, 60 };
     const hazard = game_overworld.built.hazards[0];
     game.vitals.health = 1;
     game.player.place(fixed.from_floats(.{
@@ -79,6 +81,7 @@ test "falling to 0 hearts: back at the start, full health" {
     try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
     try t.expectEqual(fixed.from_px(game_overworld.built.spawn), game.player.pos);
     try t.expect(game.sounds.contains(.respawn));
+    try t.expectEqual(null, game.lamp.spot);
 }
 
 test "the well heals fully" {
