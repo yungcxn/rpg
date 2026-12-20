@@ -28,6 +28,7 @@ comptime {
         .last_step = "last tick's travel, read only as a carried attack's speed: position only",
         .entry_step = "a carried attack's wind up speed: position only",
         .knock = "the walk hurts nothing: no knock ever starts",
+        .camera_lag = "the camera's trail, set by Game after the tick: the view only",
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
         .scariness = "the wolf's cells: drawing only",

@@ -18,6 +18,7 @@ const fight_form_cyborg = @import("fight/form/cyborg.zig");
 const world_grid = @import("world/grid.zig");
 const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
+const CameraLag = @import("player/CameraLag.zig");
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -128,6 +129,7 @@ roll_vel: @Vector(2, i32) = .{ 0, 0 },
 last_step: i32 = 0,
 entry_step: i32 = 0,
 knock: @Vector(2, i32) = .{ 0, 0 },
+camera_lag: CameraLag = .{},
 ledge_hop: ?Hop = null,
 // held by a mob (player/Grip.zig): the height it holds the body at; no input acts
 grip: ?i32 = null,
@@ -793,12 +795,19 @@ fn along(way: @Vector(2, i32), length: i32) @Vector(2, i32) {
 
 const diagonal_share = fixed.sub(std.math.sqrt1_2);
 
+// on whole quarter px a diagonal's px steps fall on a steady beat (walk 1 1 1 0), never uneven
+fn diagonal_pace(pace: i32) i32 {
+    const exact = @divTrunc(pace * diagonal_share, fixed.one);
+    const quarter = fixed.one / 4;
+    return @divTrunc(exact + quarter / 2, quarter) * quarter;
+}
+
 /// `pace` subpixels along the stick (eight ways, a diagonal as long as a straight step), the
 /// facing with the stick let go
 pub fn stride(x: i2, y: i2, dir: SheetStrip.Dir, pace: i32) @Vector(2, i32) {
     if (x == 0 and y == 0) return along(dir.way(), pace);
     const diagonal = x != 0 and y != 0;
-    const length = if (diagonal) @divTrunc(pace * diagonal_share, fixed.one) else pace;
+    const length = if (diagonal) diagonal_pace(pace) else pace;
     return along(.{ x, y }, length);
 }
 
@@ -820,8 +829,14 @@ fn facing(current: SheetStrip.Dir, x: i2, y: i2) SheetStrip.Dir {
     return horizontal orelse vertical.?;
 }
 
+/// a paced step: a diagonal's axes cross their px together (fixed.lockstep)
 pub fn move_by(self: *Player, step: @Vector(2, i32), solid: *const world_grid.Tiles.Solid) void {
-    self.pos = world_grid.Tiles.slide(solid, self.pos, step, box).pos;
+    self.pos = world_grid.Tiles.slide(solid, fixed.lockstep(self.pos, step), step, box).pos;
+}
+
+/// straight to `to` unless a wall stops it, landing on it exactly
+pub fn move_to(self: *Player, to: @Vector(2, i32), solid: *const world_grid.Tiles.Solid) void {
+    self.pos = world_grid.Tiles.slide(solid, self.pos, to - self.pos, box).pos;
 }
 
 /// where the body is drawn `alpha` of the way into this tick, between the whole px it stood on
@@ -966,4 +981,5 @@ test {
     _ = @import("player/test_look.zig");
     _ = @import("player/form/test_leopard.zig");
     _ = bound;
+    _ = CameraLag;
 }

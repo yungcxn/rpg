@@ -22,6 +22,71 @@
   ],
   "jobs": [
     {
+      "id": "motion-smooth",
+      "title": "smooth motion: diagonal lockstep, even cadence, a lagging camera",
+      "topic": "motion",
+      "state": "review",
+      "at": "2026-12-20 03:25",
+      "after": [],
+      "notes": [
+        "the user 2026-12-20: right after work-history; diagonals look very unsmooth, the player",
+        "worst: the whole world lags around it (the camera follows the drawn player px by px)",
+        "never subpixel drawing again (kb/design/game.txt whole pixels); measure before and after"
+      ],
+      "est": 300,
+      "begun": "2026-12-20 03:25",
+      "subs": [
+        {
+          "id": "motion-measure",
+          "title": "measure the stairs: player and camera px per tick and frame on a diagonal walk",
+          "state": "done",
+          "notes": [
+            "ctl run: walk, run, roll diagonally; log px x, y per tick and the camera per frame",
+            "count ticks where only one axis steps and uneven gaps; this number is the test's pin",
+            "also at a 144 Hz window: pace alpha vs whole px, does the drawn px jitter between ticks"
+          ]
+        },
+        {
+          "id": "diag-lockstep",
+          "title": "a diagonal moves both axes on the same tick, never x then y then x then y",
+          "state": "done",
+          "notes": [
+            "fixed.lockstep: |x|=|y| step lifts the trailing axis phase to the lead, inside the px",
+            "called before slide by Player.move_by and Mobs.move; slide and Slide.lean untouched",
+            "pin: player/test_motion.zig (now scratch): split ticks 0 after a wall or a straight run"
+          ]
+        },
+        {
+          "id": "even-cadence",
+          "title": "whole px steps spread evenly in time (a cadence per pace), no subpixel draw",
+          "state": "done",
+          "notes": [
+            "answered 2026-12-20: the session's call, a quarter px (Player.diagonal_pace), built",
+            "walk diagonal 0.75 px a tick (+6%), run within 1%; goldens rebless with motion-kb"
+          ]
+        },
+        {
+          "id": "lag-camera",
+          "title": "a camera trailing the player a little: small but noticeable, on whole art px",
+          "state": "review",
+          "notes": [
+            "the user: 160 ms (kept 90), but whole px make the settle stumble: page settle step",
+            "CameraLag.settle glide (rec.), beat, replay, decay; research/camera-settle.txt",
+            "after the pick: check a rewind, a grip throw, a respawn and the map edge in ctl"
+          ],
+          "page": "2026-12-20-motion"
+        },
+        {
+          "id": "motion-kb",
+          "title": "kb/design/game.txt the motion decisions, goldens re-blessed after the diff",
+          "state": "ready",
+          "notes": [
+            "sim and ctl goldens move with every step: look at the diff first (README goldens)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "perf-frames",
       "title": "perf: window frames missing vsync, the record p50 drift",
       "topic": "perf",
@@ -47,70 +112,6 @@
           "notes": [
             "one run each side, untraced; the reconcile ab saw only 1.03-1.05: ab first (A/A 4 %)",
             "also field noon gpu_scene +0.1 us (kb/perf.txt batch ab), debug menu scene 9 -> 29 us"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "motion-smooth",
-      "title": "smooth motion: diagonal lockstep, even cadence, a lagging camera",
-      "topic": "motion",
-      "state": "ready",
-      "at": "2026-12-20 03:25",
-      "after": [],
-      "notes": [
-        "the user 2026-12-20: right after work-history; diagonals look very unsmooth, the player",
-        "worst: the whole world lags around it (the camera follows the drawn player px by px)",
-        "never subpixel drawing again (kb/design/game.txt whole pixels); measure before and after"
-      ],
-      "est": 300,
-      "subs": [
-        {
-          "id": "motion-measure",
-          "title": "measure the stairs: player and camera px per tick and frame on a diagonal walk",
-          "state": "ready",
-          "notes": [
-            "ctl run: walk, run, roll diagonally; log px x, y per tick and the camera per frame",
-            "count ticks where only one axis steps and uneven gaps; this number is the test's pin",
-            "also at a 144 Hz window: pace alpha vs whole px, does the drawn px jitter between ticks"
-          ]
-        },
-        {
-          "id": "diag-lockstep",
-          "title": "a diagonal moves both axes on the same tick, never x then y then x then y",
-          "state": "ready",
-          "notes": [
-            "Player.zig:794 diagonal_share 0.707 px an axis; the x and y fractions differ (snug 255, 0)",
-            "so each axis crosses its px on other ticks: stairs; fix: one shared phase on a diagonal",
-            "same for mobs (Mobs.zig:758 slide) and any entity on 8 ways; sim test pins it"
-          ]
-        },
-        {
-          "id": "even-cadence",
-          "title": "whole px steps spread evenly in time (a cadence per pace), no subpixel draw",
-          "state": "ready",
-          "notes": [
-            "0.707 px a tick steps 1,1,0,1,1,0.. in uneven phase; run 1.75 gives 2,2,1,2 jitter",
-            "ask a b c: comptime px patterns per pace like classic games, rational speeds, else",
-            "the view draws whole px only; camera and player must step on the same frames"
-          ]
-        },
-        {
-          "id": "lag-camera",
-          "title": "a camera trailing the player a little: small but noticeable, on whole art px",
-          "state": "ready",
-          "notes": [
-            "view/camera.zig corner() locks to focus(); a damped follow (~80-150 ms) snapped to px",
-            "page: a b c lag strengths side by side as strips; stays whole px (2026-12-18), map clamp",
-            "shake stays on top; check warps, room cuts and respawn snap with no glide"
-          ]
-        },
-        {
-          "id": "motion-kb",
-          "title": "kb/design/game.txt the motion decisions, goldens re-blessed after the diff",
-          "state": "ready",
-          "notes": [
-            "sim and ctl goldens move with every step: look at the diff first (README goldens)"
           ]
         }
       ]

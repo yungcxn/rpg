@@ -107,6 +107,20 @@ pub fn rotate(way: @Vector(2, i32), turn: @Vector(2, i32)) @Vector(2, i32) {
     return @intCast(@divTrunc(turned, @as(@Vector(2, i64), @splat(one))));
 }
 
+/// `at` before a diagonal `step` (both axes as long): the trailing axis's subpixels lifted
+/// inside its px to the leading axis's way into its px, so both axes cross a px on the same
+/// ticks (a staircase otherwise: x, then y, then x)
+pub fn lockstep(at: @Vector(2, i32), step: @Vector(2, i32)) @Vector(2, i32) {
+    const diagonal = step[0] != 0 and @abs(step[0]) == @abs(step[1]);
+    if (!diagonal) return at;
+    const last: @Vector(2, i32) = @splat(one - 1);
+    const fraction = at & last;
+    const forward = step > @as(@Vector(2, i32), @splat(0));
+    const into_px = @select(i32, forward, fraction, last - fraction);
+    const lead: @Vector(2, i32) = @splat(@reduce(.Max, into_px));
+    return at - fraction + @select(i32, forward, lead, last - lead);
+}
+
 /// the whole art px a position lies in, floored: subpixel -1 is px -1
 pub fn px(at: @Vector(2, i32)) @Vector(2, i32) {
     return at >> @splat(fraction_bits);
@@ -216,4 +230,26 @@ test "lengths, ways and turns in subpixels" {
     try std.testing.expectEqual(@Vector(2, i32){ 0, one }, quarter);
     try std.testing.expectEqual(@Vector(2, i32){ 0, one }, rotate(.{ one, 0 }, quarter));
     try std.testing.expectEqual(@Vector(2, i32){ -one, 0 }, rotate(.{ 0, one }, quarter));
+}
+
+test "lockstep: every subpixel pair and way keeps its px, the lead and then steps both axes" {
+    const ways = [_]@Vector(2, i32){ .{ 1, 1 }, .{ 1, -1 }, .{ -1, 1 }, .{ -1, -1 } };
+    for (ways) |way| for (0..one) |x| for (0..one) |y| {
+        const into: @Vector(2, i32) = .{ @intCast(x), @intCast(y) };
+        const at = from_px(.{ 40, -9 }) + into;
+        const step = way * @as(@Vector(2, i32), @splat(sub(std.math.sqrt1_2)));
+        const locked = lockstep(at, step);
+        try std.testing.expectEqual(px(at), px(locked));
+        const never_back = (locked - at) * way >= @as(@Vector(2, i32), @splat(0));
+        try std.testing.expect(@reduce(.And, never_back));
+        var was = locked;
+        for (0..4) |_| {
+            const moved = px(was + step) - px(was);
+            try std.testing.expectEqual(@abs(moved[0]), @abs(moved[1]));
+            was += step;
+        }
+    };
+    const straight = @Vector(2, i32){ 3 * one + 7, 200 };
+    try std.testing.expectEqual(straight, lockstep(straight, .{ sub(1.75), 0 }));
+    try std.testing.expectEqual(straight, lockstep(straight, .{ sub(1.0), sub(0.5) }));
 }

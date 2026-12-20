@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 03:10",
-      "secs": 29.793,
+      "at": "2026-12-20 12:45",
+      "secs": 32.698,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 03:57",
-      "secs": 63.988383406,
+      "at": "2026-12-20 12:34",
+      "secs": 71.278077113,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-20 03:11",
-      "secs": 26.771,
+      "at": "2026-12-20 12:53",
+      "secs": 22.597,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -167,6 +167,11 @@
     {
       "at": "2026-12-18 23:59",
       "what": "perf: fast combat_full mobs 0.6 -> 0.8 us (B/A 1.30, ins only +2.6%) since fp-mobs: latency of unit's f64 sqrt, int float casts, px stepped slides; cpu total B/A 0.976; hot-hits looks at it",
+      "note": ""
+    },
+    {
+      "at": "2026-12-20 12:53",
+      "what": "shortcut: CameraLag.settle holds four settle options (glide built and blessed) for the motion page; keep the pick, cut the rest and the comment, re-bless if not glide (lag-camera)",
       "note": ""
     }
   ]

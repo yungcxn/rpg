@@ -755,7 +755,8 @@ pub fn move(
     solid: *const world_grid.Tiles.Solid,
 ) void {
     if (@reduce(.And, step == @Vector(2, i32){ 0, 0 })) return;
-    const slid = world_grid.Tiles.slide(solid, self.pos[i], step, self.row(i).base);
+    const from = fixed.lockstep(self.pos[i], step);
+    const slid = world_grid.Tiles.slide(solid, from, step, self.row(i).base);
     const went = slid.pos != self.pos[i];
     self.walked[i] = self.walked[i] or @reduce(.Or, went);
     self.pos[i] = slid.pos;

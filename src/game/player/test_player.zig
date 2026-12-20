@@ -37,8 +37,18 @@ test "walk, run and diagonal speed" {
     player.dir = .up;
     run_ticks(&player, .{ .x = 1, .y = -1 }, 4);
     try testing.expectEqual(SheetStrip.Dir.up, player.dir);
-    const diagonal = fixed.sub(std.math.sqrt1_2);
-    try testing.expectEqual(spawn_at[1] - 4 * diagonal, player.pos[1]);
+    const quarter_px_diagonal = fixed.sub(0.75);
+    try testing.expectEqual(spawn_at[1] - 4 * quarter_px_diagonal, player.pos[1]);
+}
+
+test "a diagonal after a straight run steps both axes on the same ticks" {
+    var player = Player.init(spawn_at);
+    run_ticks(&player, .{ .x = 1, .run = true }, 5);
+    for (0..40) |_| {
+        player.update(.{ .x = 1, .y = 1 }, &overworld.solid);
+        const moved = fixed.px(player.pos) - fixed.px(player.prev_pos);
+        try std.testing.expectEqual(@abs(moved[0]), @abs(moved[1]));
+    }
 }
 
 test "roll runs its full animation, then idles" {

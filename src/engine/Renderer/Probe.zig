@@ -102,5 +102,16 @@ pub fn finish(
 }
 
 fn shift_since(then: [2]f32, now: [2]f32) [2]i32 {
-    return .{ @intFromFloat(@round(then[0] - now[0])), @intFromFloat(@round(then[1] - now[1])) };
+    return image_offset(then) - image_offset(now);
+}
+
+/// where the stretch puts a camera's image in screen px: an art px starts at the first pixel
+/// centre past it (stretch_fragment.zig), so a fraction rounds half up, never to even
+fn image_offset(cam_px: @Vector(2, f32)) @Vector(2, i32) {
+    return @intFromFloat(@floor(cam_px + @as(@Vector(2, f32), @splat(0.5))));
+}
+
+test "the image offset follows the stretch: a camera fraction rounds half up" {
+    try std.testing.expectEqual(@Vector(2, i32){ 3, 2 }, image_offset(.{ 2.5, 1.6 }));
+    try std.testing.expectEqual([2]i32{ -1, 0 }, shift_since(.{ 1.4, 0 }, .{ 1.6, 0 }));
 }

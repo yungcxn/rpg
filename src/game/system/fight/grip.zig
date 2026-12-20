@@ -80,5 +80,5 @@ pub fn step(scene: Scene) void {
 
 // the held body moves as feet do: walls and solid things stop it, never let it pass them
 fn go_to(scene: Scene, to: @Vector(2, i32)) void {
-    scene.player.move_by(to - scene.player.pos, scene.solid);
+    scene.player.move_to(to, scene.solid);
 }
