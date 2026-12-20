@@ -495,8 +495,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     fight_carry.step(scene);
     switch (lantern.step(&self.lamp, &self.player, &self.inventory)) {
         .none => {},
-        .set_down => self.sounds.insert(.lantern_set_a),
-        .taken_up => self.sounds.insert(.lantern_lift_a),
+        .set_down => self.sounds.insert(.lantern_set),
+        .taken_up => self.sounds.insert(.lantern_lift),
     }
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
@@ -601,7 +601,7 @@ fn step_weapons(self: *Game) void {
         self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
-    const growl = scene.kit().growl orelse Kittygun.growl(scene) orelse Ebur.creak(scene);
+    const growl = scene.kit().growl orelse Kittygun.growl(scene) orelse Ebur.breath(scene);
     sound.charge_growl(scene, growl);
     sound.charge_ready(scene, Ebur.ready(scene));
     system_form.hold(scene);

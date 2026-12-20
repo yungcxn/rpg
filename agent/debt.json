@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 01:42",
-      "secs": 31.034,
+      "at": "2026-12-20 03:10",
+      "secs": 29.793,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 02:17",
-      "secs": 71.97621366,
+      "at": "2026-12-20 03:14",
+      "secs": 66.805580231,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -71,8 +71,8 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-20 01:41",
-      "secs": 27.7,
+      "at": "2026-12-20 03:11",
+      "secs": 26.771,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
@@ -157,11 +157,6 @@
       "secs": 58.08443658,
       "budget": 30,
       "cmd": "/home/can/.elan/bin/lake -d proofs",
-      "note": ""
-    },
-    {
-      "at": "2026-12-18 09:40",
-      "what": "shortcut: Ebur's arrows trail and shed Kittygun's sparks (entity/Shots.zig arrow_of) until ebur-arrow-fx",
       "note": ""
     },
     {

@@ -25,20 +25,20 @@ const arrow_stamina = 5;
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-// the nock and the draw's creak at a move's start, the fingers settling off a held draw; the
+// the nock and the limbs' first creak at a move's start, the fingers settling off a held draw; the
 // ember vein spits and the light rings in under the draw (kb/design/weapons.txt Ebur sounds)
 pub const sounds: Sounds = .{
-    .swing = .ebur_nock_a,
-    .hit = .ebur_hit_a,
-    .motions = .{ .ebur_release = .ebur_tense_a },
-    .levels = .{ .{}, .{ .swing = .ebur_glint_2_a }, .{ .swing = .ebur_glint_3_a } },
+    .swing = .ebur_nock,
+    .hit = .ebur_hit,
+    .motions = .{ .ebur_release = .ebur_tense },
+    .levels = .{ .{}, .{ .swing = .ebur_glint_2 }, .{ .swing = .ebur_glint_3 } },
 };
 
-/// the bow at each level (ivory, the ember vein, light): the limbs' creak while the draw is held,
+/// the bow at each level (ivory, the ember vein, light): the air drawn in while the draw is held,
 /// the ring as it comes full, the string's loose (the piercing shot's heavier) and the perfect
 /// release's ring over it
 pub const Bow = struct {
-    creak: recipe.Id,
+    breath: recipe.Id,
     ready: recipe.Id,
     loose: recipe.Id,
     loose_heavy: recipe.Id,
@@ -46,25 +46,25 @@ pub const Bow = struct {
 };
 pub const bows = [3]Bow{
     .{
-        .creak = .ebur_creak_1_a,
-        .ready = .ebur_ready_1_a,
-        .loose = .ebur_string_1_a,
-        .loose_heavy = .ebur_heavy_1_a,
-        .perfect = .ebur_perfect_1_a,
+        .breath = .ebur_breath_1,
+        .ready = .ebur_ready_1,
+        .loose = .ebur_string_1,
+        .loose_heavy = .ebur_heavy_1,
+        .perfect = .ebur_perfect_1,
     },
     .{
-        .creak = .ebur_creak_2_a,
-        .ready = .ebur_ready_2_a,
-        .loose = .ebur_string_2_a,
-        .loose_heavy = .ebur_heavy_2_a,
-        .perfect = .ebur_perfect_2_a,
+        .breath = .ebur_breath_2,
+        .ready = .ebur_ready_2,
+        .loose = .ebur_string_2,
+        .loose_heavy = .ebur_heavy_2,
+        .perfect = .ebur_perfect_2,
     },
     .{
-        .creak = .ebur_creak_3_a,
-        .ready = .ebur_ready_3_a,
-        .loose = .ebur_string_3_a,
-        .loose_heavy = .ebur_heavy_3_a,
-        .perfect = .ebur_perfect_3_a,
+        .breath = .ebur_breath_3,
+        .ready = .ebur_ready_3,
+        .loose = .ebur_string_3,
+        .loose_heavy = .ebur_heavy_3,
+        .perfect = .ebur_perfect_3,
     },
 };
 pub const hit_sprays = Spray.none;
@@ -72,20 +72,29 @@ pub const hit_sprays = Spray.none;
 /// the arrows a move looses at once and the arc they spread over, the heads on its circle
 pub const Spread = struct { arrows: u8 = 1, degrees: f32 = 0 };
 
-/// a move's spread at `gain` levels over the first: the fan a quarter circle, the volley a half
-/// (the user 2026-12-19: "a real half or quarter circle"), each two arrows more a level
-/// (kb/design/weapons.txt Ebur levels); the rest one arrow
+/// a move's spread at `gain` levels over the first: two arrows more a level (kb/design/weapons.txt
+/// Ebur levels), the arc growing with them to the top level's quarter circle for the fan, half
+/// for the volley (the user 2026-12-19: "a real half or quarter circle"; 2026-12-20: fewer
+/// arrows fanned out too far); the rest one arrow
 pub fn spread(move: combat.Move, gain: u2) Spread {
-    const widened = 2 * @as(u8, gain);
     return switch (move) {
-        .light3 => .{ .arrows = 3 + widened, .degrees = 90 },
-        .heavy => .{ .arrows = 5 + widened, .degrees = 180 },
+        .light3 => arc_of(3, 90, gain),
+        .heavy => arc_of(5, 180, gain),
         .light1, .light2, .light4, .heavy2, .charge, .charged, .roll_attack => .{},
         .sprint_attack, .riposte, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => .{},
         .reach_level, .reach_run, .run_hop, .late_light, .late_heavy, .lunge => .{},
         .back_cut, .side_cut, .finisher, .caught, .catch_cut => .{},
         .level1, .level2, .level3, .level4, .level5 => .{},
     };
+}
+
+// `first` arrows at level 1, as far apart at every level as the top level's spread over
+// `top_degrees`
+fn arc_of(comptime first: u8, comptime top_degrees: f32, gain: u2) Spread {
+    const top_gaps: f32 = first - 1 + 2 * (bows.len - 1);
+    const arrows = first + 2 * @as(u8, gain);
+    const gaps: f32 = @floatFromInt(arrows - 1);
+    return .{ .arrows = arrows, .degrees = top_degrees * gaps / top_gaps };
 }
 
 // the ground across a move's arc at `reach`, its sweep (fight/balance.zig weighs it)

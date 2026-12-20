@@ -421,6 +421,34 @@ test "Kittygun's cats call alike loud, the spit just under the blast, growl and 
 
 const cat_dark = 0.1;
 
+// Ebur's kit: a real bow drawn with air and whip (kb/design/weapons.txt Ebur sounds); the levels
+// add a part each, never loudness: each as loud as the ivory bow's
+const bow_levels = [_][3]recipe.Id{
+    .{ .ebur_breath_1, .ebur_breath_2, .ebur_breath_3 },
+    .{ .ebur_ready_1, .ebur_ready_2, .ebur_ready_3 },
+    .{ .ebur_string_1, .ebur_string_2, .ebur_string_3 },
+    .{ .ebur_heavy_1, .ebur_heavy_2, .ebur_heavy_3 },
+    .{ .ebur_perfect_1, .ebur_perfect_2, .ebur_perfect_3 },
+};
+
+// the ring at full over the creak (the cue to let go), the perfect just under the heavy loose
+// it rides on, the hit under the loose
+test "Ebur's bow: each level by the ivory's, the ring over the creak, the perfect on the loose" {
+    const levels = comptime blk: {
+        var out: []const Pin = &.{};
+        for (bow_levels) |row| out = out ++ [_]Pin{
+            .{ .sound = row[1], .like = row[0] },
+            .{ .sound = row[2], .like = row[0] },
+        };
+        break :blk out;
+    };
+    try pinned(levels ++ &[_]Pin{
+        .{ .sound = .ebur_ready_1, .like = .ebur_breath_1, .over = 2 },
+        .{ .sound = .ebur_perfect_1, .like = .ebur_heavy_1, .over = -2 },
+        .{ .sound = .ebur_hit, .like = .ebur_string_1, .over = -1.5 },
+    });
+}
+
 test "the glove's sounds: the blows by the plain hit, a ladder up the stomps, the air under" {
     try pinned(&.{
         .{ .sound = .glove_slap, .like = .thwack, .over = 0.5 },

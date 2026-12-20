@@ -44,7 +44,6 @@ pub fn step(scene: Scene) void {
     if (scene.tick % 2 == 0) for (0..shots.n) |i| {
         const spec = Shots.specs.getPtrConst(shots.kind[i]);
         if (spec.cloud or shots.lodged(i)) continue;
-        const trail = spec.trail orelse continue;
         const parts = scene.parts;
         const speed = Shots.speed_at(spec, shots.age[i]);
         const along = fixed.px_float(fixed.scale(shots.dir[i], speed)) *
@@ -54,7 +53,7 @@ pub fn step(scene: Scene) void {
             along[1] + parts.range(-0.1, 0.1),
             parts.range(-0.1, 0.1),
         };
-        parts.emit(trail, shots.ground(i), spec.glow_z, velocity);
+        parts.emit(spec.trail, shots.ground(i), spec.glow_z, velocity);
     };
 
     var i: usize = 0;
@@ -80,10 +79,11 @@ pub fn step(scene: Scene) void {
         if (lodging) {
             scene.parts.burst(spec.shards, ground_at, spec.glow_z, 1, 0.6, 0.5);
         } else {
-            if (spec.trail) |trail| scene.parts.burst(trail, ground_at, spec.glow_z, 8, 1.2, 0);
+            const burst = spec.burst orelse spec.trail;
+            scene.parts.burst(burst, ground_at, spec.glow_z, 8, 1.2, 0);
             shed(scene, i, spec, ground_at);
         }
-        if (spec.impact) |pop| scene.parts.emit(pop, ground_at, spec.glow_z, .{ 0, 0, 0 });
+        for (spec.impact) |pop| scene.parts.emit(pop, ground_at, spec.glow_z, .{ 0, 0, 0 });
         const heard = if (stop == .wall) spec.wall orelse spec.hit else spec.hit;
         if (heard) |sound| scene.play_at(sound, ground_at[0]);
         if (lodging) {

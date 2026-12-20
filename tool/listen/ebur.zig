@@ -1,4 +1,4 @@
-//! Ebur's sounds for zig build listen: fight, draw, rock, lantern a concept a level; each alone
+//! Ebur's sounds for zig build listen: fight, draw, rock a level, the lantern; each alone
 
 const std = @import("std");
 const Clip = @import("Clip.zig");
@@ -21,40 +21,23 @@ const wall = "tap attack\nstep 24\ntap attack\nstep 24\ntap attack\nstep 40\n";
 // the lantern in hand, set down at a shot, taken up once the bow rests
 const lantern = "give lantern\nstep 10\ntap attack\nstep 80\n";
 
-const concepts = "abc";
-
-// every sound of concept a heard as the same of `letter`'s
-fn swaps(comptime letter: u8) []const [2]Id {
-    @setEvalBranchQuota(100_000);
-    var out: []const [2]Id = &.{};
-    if (letter == 'a') return out;
-    for (std.meta.fieldNames(Id)) |name| {
-        if (!ours(name) or !std.mem.endsWith(u8, name, "_a")) continue;
-        const other = name[0 .. name.len - 1] ++ [1]u8{letter};
-        out = out ++ [_][2]Id{.{ @field(Id, name), @field(Id, other) }};
-    }
-    return out;
-}
-
 fn ours(comptime name: []const u8) bool {
     return std.mem.startsWith(u8, name, "ebur_") or std.mem.startsWith(u8, name, "lantern_");
 }
 
 fn clip(
     comptime name: []const u8,
-    comptime letter: u8,
     comptime level: u8,
     comptime at: Clip.Place,
     comptime script: []const u8,
 ) Clip {
     const ready = std.fmt.comptimePrint("weapon ebur\nstep 2\nlevel ebur {d}\n", .{level});
     return .{
-        .name = std.fmt.comptimePrint("{s}_{c}_{d}", .{ name, letter, level }),
+        .name = std.fmt.comptimePrint("{s}_{d}", .{ name, level }),
         .human = true,
         .at = at,
         .script = ready ++ (if (at == .mob) target else "") ++ script,
         .mute = Clip.not_the_weapon.unionWith(crab),
-        .swap = swaps(letter),
     };
 }
 
@@ -63,18 +46,18 @@ const rock: Clip.Place = .{ .thing = .rock };
 
 const all = blk: {
     var out: []const Clip = &.{};
-    for (concepts) |letter| for (1..4) |level| {
+    for (1..4) |level| {
         out = out ++ [_]Clip{
-            clip("fight", letter, level, mob, fight),
-            clip("draw", letter, level, mob, draw),
-            clip("wall", letter, level, rock, wall),
+            clip("fight", level, mob, fight),
+            clip("draw", level, mob, draw),
+            clip("wall", level, rock, wall),
         };
-    };
-    for (concepts) |letter| out = out ++ [_]Clip{clip("lantern", letter, 1, mob, lantern)};
+    }
+    out = out ++ [_]Clip{clip("lantern", 1, mob, lantern)};
     break :blk out[0..].*;
 };
 
-// every sound of the three concepts alone
+// every sound of Ebur and the lantern alone
 const solos = blk: {
     @setEvalBranchQuota(100_000);
     var out: []const Id = &.{};

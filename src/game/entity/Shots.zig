@@ -85,16 +85,18 @@ pub const Spec = struct {
     hit: ?recipe.Id = null,
     // a wall or an object stopping it (null: its hit)
     wall: ?recipe.Id = null,
-    trail: ?particle_kind.Id,
+    trail: particle_kind.Id,
     // the trail's start along the flight: this share of the shot's speed (a streak behind it)
     trail_follow: f32 = 0,
+    // what bursts all round where it strikes (null: its trail)
+    burst: ?particle_kind.Id = null,
     // ticks it sticks in a wall, quivering, instead of bursting there (Ebur's real arrows)
     lodge: u8 = 0,
     shards: particle_kind.Id,
     shards_n: u8 = 3,
     shards_back: bool = false,
-    // one pop where it strikes, over the trail's burst and the shards
-    impact: ?particle_kind.Id = null,
+    // the pops where it strikes, still, over the burst and the shards
+    impact: []const particle_kind.Id = &.{},
     glow_z: f32,
 };
 
@@ -179,7 +181,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .weight = .graze,
         .trail = .spark,
         .shards = .spark,
-        .impact = .round_hit,
+        .impact = &.{.round_hit},
         .glow_z = kitty_up,
     },
     .pellet = .{
@@ -193,7 +195,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .shove = fixed.sub(6),
         .trail = .spark,
         .shards = .spark,
-        .impact = .round_hit,
+        .impact = &.{.round_hit},
         .glow_z = kitty_up,
     },
     .slug = .{
@@ -208,7 +210,7 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .shove = fixed.sub(10),
         .trail = .spark,
         .shards = .spark,
-        .impact = .round_hit,
+        .impact = &.{.round_hit},
         .glow_z = kitty_up,
     },
     .arrow = arrow_of(arrow_speed, arrow_ticks, null, ivory_arrow, .ivory),
@@ -242,124 +244,83 @@ const slowing: Inflict = .{
 // the piercing shot's tear the air and punch through
 const ArrowSounds = struct { launch: recipe.Id, hit: recipe.Id, wall: recipe.Id };
 const ivory_arrow: ArrowSounds = .{
-    .launch = .ebur_fly_a,
-    .hit = .ebur_hit_a,
-    .wall = .ebur_wall_a,
+    .launch = .ebur_fly,
+    .hit = .ebur_hit,
+    .wall = .ebur_wall,
 };
 const light_arrow: ArrowSounds = .{
-    .launch = .ebur_fly_light_a,
-    .hit = .ebur_hit_light_a,
-    .wall = .ebur_wall_light_a,
+    .launch = .ebur_fly_light,
+    .hit = .ebur_hit_light,
+    .wall = .ebur_wall_light,
 };
 const ivory_fan: ArrowSounds = .{
-    .launch = .ebur_rush_a,
-    .hit = .ebur_hit_a,
-    .wall = .ebur_wall_a,
+    .launch = .ebur_rush,
+    .hit = .ebur_hit,
+    .wall = .ebur_wall,
 };
 const ember_fan: ArrowSounds = .{
-    .launch = .ebur_rush_ember_a,
-    .hit = .ebur_hit_ember_a,
-    .wall = .ebur_wall_a,
+    .launch = .ebur_rush_ember,
+    .hit = .ebur_hit_ember,
+    .wall = .ebur_wall,
 };
 const light_fan: ArrowSounds = .{
-    .launch = .ebur_rush_light_a,
-    .hit = .ebur_hit_light_a,
-    .wall = .ebur_wall_light_a,
+    .launch = .ebur_rush_light,
+    .hit = .ebur_hit_light,
+    .wall = .ebur_wall_light,
 };
 const ivory_bolt: ArrowSounds = .{
-    .launch = .ebur_bolt_a,
-    .hit = .ebur_pierce_hit_a,
-    .wall = .ebur_wall_a,
+    .launch = .ebur_bolt,
+    .hit = .ebur_pierce_hit,
+    .wall = .ebur_wall,
 };
 const ember_bolt: ArrowSounds = .{
-    .launch = .ebur_bolt_ember_a,
-    .hit = .ebur_pierce_hit_ember_a,
-    .wall = .ebur_wall_a,
+    .launch = .ebur_bolt_ember,
+    .hit = .ebur_pierce_hit_ember,
+    .wall = .ebur_wall,
 };
 const light_bolt: ArrowSounds = .{
-    .launch = .ebur_bolt_light_a,
-    .hit = .ebur_pierce_hit_light_a,
-    .wall = .ebur_wall_light_a,
+    .launch = .ebur_bolt_light,
+    .hit = .ebur_pierce_hit_light,
+    .wall = .ebur_wall_light,
 };
 
-// shortcut: ebur-arrow-fx's concepts side by side until the page picks one: a real arrow, b a
-// light trace, c motes and feathers
-const arrow_fx_concept: enum { a, b, c } = .c;
+// the arrows' own fx per look (kb/design/weapons.txt arrow fx): the ivory and ember arrows
+// shed motes and stick a while in a wall; the arrow of light draws a line and pops its star
 const ArrowLook = enum { ivory, ember, light };
 const ArrowFx = struct {
-    trail: ?particle_kind.Id,
+    trail: particle_kind.Id,
     trail_follow: f32 = 0,
+    burst: ?particle_kind.Id = null,
     lodge: u8 = 0,
     shards: particle_kind.Id,
-    shards_n: u8 = 3,
-    impact: ?particle_kind.Id,
+    shards_n: u8,
+    impact: []const particle_kind.Id,
 };
-fn arrow_fx(look: ArrowLook) ArrowFx {
-    return switch (arrow_fx_concept) {
-        .a => switch (look) {
-            .ivory => .{
-                .trail = null,
-                .lodge = 50,
-                .shards = .a_splinter,
-                .shards_n = 7,
-                .impact = .a_bite,
-            },
-            .ember => .{
-                .trail = .a_ember_drip,
-                .lodge = 50,
-                .shards = .a_splinter,
-                .shards_n = 7,
-                .impact = .a_bite,
-            },
-            .light => .{
-                .trail = .a_light_fleck,
-                .shards = .a_light_shard,
-                .shards_n = 7,
-                .impact = .a_bite,
-            },
-        },
-        .b => switch (look) {
-            .ivory => .{
-                .trail = .b_cut,
-                .trail_follow = 0.85,
-                .shards = .glint,
-                .impact = .b_star_ivory,
-            },
-            .ember => .{
-                .trail = .b_ember_line,
-                .trail_follow = 0.85,
-                .shards = .a_ember_drip,
-                .impact = .b_star_ember,
-            },
-            .light => .{
-                .trail = .b_light_line,
-                .trail_follow = 0.85,
-                .shards = .ray,
-                .impact = .b_star_light,
-            },
-        },
-        .c => switch (look) {
-            .ivory => .{
-                .trail = .c_chalk,
-                .shards = .c_feather,
-                .shards_n = 5,
-                .impact = .c_puff,
-            },
-            .ember => .{
-                .trail = .c_ember_mote,
-                .shards = .c_ember_flake,
-                .shards_n = 6,
-                .impact = .c_puff,
-            },
-            .light => .{
-                .trail = .c_light_mote,
-                .shards = .c_light_mote,
-                .shards_n = 8,
-                .impact = .c_puff,
-            },
-        },
-    };
-}
+const arrow_lodge_ticks = 50;
+const arrow_fx = std.EnumArray(ArrowLook, ArrowFx).init(.{
+    .ivory = .{
+        .trail = .chalk,
+        .lodge = arrow_lodge_ticks,
+        .shards = .feather,
+        .shards_n = 5,
+        .impact = &.{.arrow_puff},
+    },
+    .ember = .{
+        .trail = .ember_mote,
+        .lodge = arrow_lodge_ticks,
+        .shards = .ember_flake,
+        .shards_n = 6,
+        .impact = &.{.arrow_puff},
+    },
+    .light = .{
+        .trail = .light_line,
+        .trail_follow = 0.85,
+        .burst = .light_mote,
+        .shards = .ray,
+        .shards_n = 3,
+        .impact = &.{ .arrow_puff, .light_star },
+    },
+});
 
 fn arrow_of(
     comptime speed: f32,
@@ -368,7 +329,7 @@ fn arrow_of(
     sounds: ArrowSounds,
     look: ArrowLook,
 ) Spec {
-    const fx = arrow_fx(look);
+    const fx = arrow_fx.get(look);
     return .{
         .speeds = &steady(speed, ticks),
         .along = 8,
@@ -381,6 +342,7 @@ fn arrow_of(
         .wall = sounds.wall,
         .trail = fx.trail,
         .trail_follow = fx.trail_follow,
+        .burst = fx.burst,
         .lodge = fx.lodge,
         .shards = fx.shards,
         .shards_n = fx.shards_n,
@@ -392,7 +354,7 @@ fn arrow_of(
 
 // one long arrow through every body on its line, a heavy blow each
 fn piercing_of(status: ?Inflict, sounds: ArrowSounds, look: ArrowLook) Spec {
-    const fx = arrow_fx(look);
+    const fx = arrow_fx.get(look);
     return .{
         .speeds = &steady(piercing_speed, piercing_ticks),
         .along = 16,
@@ -407,6 +369,7 @@ fn piercing_of(status: ?Inflict, sounds: ArrowSounds, look: ArrowLook) Spec {
         .wall = sounds.wall,
         .trail = fx.trail,
         .trail_follow = fx.trail_follow,
+        .burst = fx.burst,
         .lodge = fx.lodge,
         .shards = fx.shards,
         .shards_n = fx.shards_n,
@@ -564,10 +527,11 @@ pub fn spawn(
     self.n += 1;
 }
 
-/// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on
 // a lodged shot's age counts up from here to its spec's `lodge` past it
 const lodged_from = std.math.maxInt(u16) - std.math.maxInt(u8);
 
+/// one tick of flight on each shot's curve; spent shots are gone, a returning one homes on, a
+/// lodged one stays until its `lodge` ticks are up
 pub fn fly(self: *Shots) void {
     var i: usize = 0;
     while (i < self.n) {
@@ -605,7 +569,6 @@ pub fn homing(self: *const Shots, i: usize) bool {
     return spec.home.len > 0 and self.age[i] >= spec.speeds.len + spec.hang;
 }
 
-/// a returning shot stops where it is and rests, then homes
 /// it sticks where it is, `sink` subpixels further on into what stopped it
 pub fn lodge(self: *Shots, i: usize, sink: i32) void {
     self.pos[i] += fixed.scale(self.dir[i], sink);
@@ -621,6 +584,7 @@ pub fn lodged_ticks(self: *const Shots, i: usize) u16 {
     return self.age[i] - lodged_from;
 }
 
+/// a returning shot stops where it is and rests, then homes
 pub fn rest(self: *Shots, i: usize) void {
     self.age[i] = @intCast(specs.getPtrConst(self.kind[i]).speeds.len);
 }

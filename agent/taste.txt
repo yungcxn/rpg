@@ -963,3 +963,10 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   set down. for 3: the bow." (1 a, 2 c, 3 a)
 2026-12-20 q and a (the set-down lantern): "i want an easy solution here. any shot" (down at any
   shot); strafing: the lantern and its light stay where set; Kittygun the same rule
+2026-12-20 page 2026-12-20-ebur-sounds (1-4 sounds a real bow, b chip harp, c air and whip;
+  5-7 arrow fx a real arrow, b light trace, c motes and feathers): "1) real bow, but 2) air and
+  whip. then about the trail: motes and feathers is really nice, but use light trace on level
+  3. and the real arrow somehow sticks a bit in targets, should then vanish, keep that!. and pls
+  if less arrows are in the fan make the radius smaller its too fanned out. and id like the
+  small star bling on light trace level 3 when the arrow collides, but also add to that effect
+  the puff from motes and feathers level 3 - i mean the puff particles. new round"

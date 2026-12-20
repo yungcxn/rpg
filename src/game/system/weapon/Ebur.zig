@@ -96,9 +96,9 @@ fn bow_of(scene: Scene) ?fight_weapon_ebur.Bow {
     return fight_weapon_ebur.bows[scene.skilltree.blade_gain(.ebur)];
 }
 
-/// the limbs' creak while the draw is held (system/player/sound.zig charge_growl)
-pub fn creak(scene: Scene) ?recipe.Id {
-    return if (bow_of(scene)) |bow| bow.creak else null;
+/// the air drawn in while the draw is held (system/player/sound.zig charge_growl)
+pub fn breath(scene: Scene) ?recipe.Id {
+    return if (bow_of(scene)) |bow| bow.breath else null;
 }
 
 /// the ring as the draw comes full, the star's (system/player/sound.zig charge_ready)

@@ -55,25 +55,14 @@ pub const Id = enum(u8) {
     crack_up,
     round_hit,
     ray,
-    // shortcut: ebur-arrow-fx's three concepts side by side (a real arrow, b light trace, c motes
-    // and feathers), until the page picks one
-    a_ember_drip,
-    a_light_fleck,
-    a_splinter,
-    a_light_shard,
-    a_bite,
-    b_cut,
-    b_ember_line,
-    b_light_line,
-    b_star_ivory,
-    b_star_ember,
-    b_star_light,
-    c_chalk,
-    c_ember_mote,
-    c_light_mote,
-    c_feather,
-    c_ember_flake,
-    c_puff,
+    chalk,
+    ember_mote,
+    light_mote,
+    feather,
+    ember_flake,
+    light_line,
+    light_star,
+    arrow_puff,
 };
 
 const mist_steps: []const Step = &.{
@@ -516,122 +505,11 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .bounce = 0.2,
         .grip = 0.3,
     },
-    // a: a real arrow; level 2's head drips embers that fall and go out, level 3's sheds light
-    // flecks; on a machine the shaft splinters (rust, tumbling, bouncing) and the steel head
-    // bites (a one frame spark); level 3 shatters into light
-    .a_ember_drip = .{
-        .steps = &.{
-            look(.orange, .tall), look(.orange, .dot), look(.red, .dot), look(.red, .dot),
-            look(.wine, .dot),
-        },
-        .life = .{ 18, 26 },
-        .gravity = 0.1,
-        .drag = 0.97,
-        .bounce = 0.2,
-        .grip = 0.6,
-        .glow = true,
-    },
-    .a_light_fleck = .{
-        .steps = &.{
-            look(.snow, .plus), look(.snow, .dot), look(.sand, .dot), look(.peach, .dot),
-        },
-        .life = .{ 12, 16 },
-        .gravity = 0.05,
-        .drag = 0.94,
-        .glow = true,
-    },
-    .a_splinter = .{
-        .steps = &.{
-            look(.sand, .slash), look(.peach, .tall), look(.sand, .lash), look(.rust, .wide),
-            look(.rust, .slash), look(.rust, .tall),  look(.rust, .lash), look(.wine, .wide),
-        },
-        .life = .{ 30, 40 },
-        .gravity = 0.16,
-        .drag = 0.97,
-        .bounce = 0.35,
-        .grip = 0.4,
-    },
-    .a_light_shard = .{
-        .steps = &.{
-            look(.snow, .slash), look(.snow, .lash), look(.sand, .slash), look(.sand, .lash),
-            look(.sand, .dot),   look(.peach, .dot),
-        },
-        .life = .{ 18, 26 },
-        .gravity = 0.14,
-        .drag = 0.96,
-        .bounce = 0.4,
-        .grip = 0.5,
-        .glow = true,
-    },
-    .a_bite = .{
-        .steps = &.{ look(.snow, .star), look(.snow, .plus), look(.sky, .plus), look(.sky, .dot) },
-        .life = .{ 8, 8 },
-        .gravity = 0,
-        .glow = true,
-    },
-    // b: a light trace: each arrow draws a thin streak behind it (an air cut, an ember line, a
-    // line of light) and the level's draw star pops where it strikes
-    .b_cut = .{
-        .steps = &.{ look(.snow, .dot), look(.sky, .dot), look(.sky, .dot) },
-        .life = .{ 8, 10 },
-        .gravity = 0,
-        .drag = 0.92,
-        .grip = 1,
-        .line = 8,
-        .trail = 4,
-    },
-    .b_ember_line = .{
-        .steps = &.{
-            look(.orange, .dot), look(.orange, .dot), look(.red, .dot), look(.wine, .dot),
-        },
-        .life = .{ 10, 12 },
-        .gravity = 0.02,
-        .drag = 0.92,
-        .grip = 1,
-        .glow = true,
-        .line = 10,
-        .trail = 4,
-    },
-    .b_light_line = .{
-        .steps = &.{ look(.snow, .dot), look(.snow, .dot), look(.sand, .dot), look(.peach, .dot) },
-        .life = .{ 12, 14 },
-        .gravity = 0,
-        .drag = 0.93,
-        .grip = 1,
-        .glow = true,
-        .line = 14,
-        .trail = 5,
-    },
-    .b_star_ivory = .{
-        .steps = &.{
-            look(.snow, .star), look(.sand, .star), look(.sand, .plus), look(.sand, .dot),
-        },
-        .life = .{ 10, 10 },
-        .gravity = 0,
-        .glow = true,
-    },
-    .b_star_ember = .{
-        .steps = &.{
-            look(.sand, .star), look(.orange, .star), look(.orange, .plus), look(.red, .plus),
-            look(.red, .dot),
-        },
-        .life = .{ 12, 12 },
-        .gravity = 0,
-        .glow = true,
-    },
-    .b_star_light = .{
-        .steps = &.{
-            look(.snow, .star), look(.snow, .star), look(.snow, .plus), look(.sand, .star),
-            look(.sand, .plus), look(.peach, .dot),
-        },
-        .life = .{ 16, 16 },
-        .gravity = 0,
-        .glow = true,
-    },
-    // c: motes and feathers: arrows shed motes that hang and drift (chalk off the ivory, rising
-    // embers, twinkling light); a machine struck sheds the red vanes fluttering down, embers
-    // swirling up, or light motes; a puff of dust where it strikes
-    .c_chalk = .{
+    // Ebur's arrows (kb/design/weapons.txt arrow fx): motes hang behind the ivory and ember
+    // arrows and drift (chalk, rising embers), a machine struck sheds the red vanes fluttering
+    // down or ember flakes swirling up, a puff of dust where they strike; the arrow of light
+    // draws a line of light and its star pops at the strike in a puff of light motes
+    .chalk = .{
         .steps = &.{
             look(.snow, .blob), look(.snow, .wide), look(.sand, .wide), look(.sand, .dot),
         },
@@ -640,7 +518,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .drag = 0.9,
         .sway = 1,
     },
-    .c_ember_mote = .{
+    .ember_mote = .{
         .steps = &.{
             look(.sand, .tall), look(.orange, .tall), look(.red, .tall), look(.orange, .dot),
             look(.red, .dot),   look(.wine, .dot),
@@ -651,7 +529,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .sway = 1.5,
     },
-    .c_light_mote = .{
+    .light_mote = .{
         .steps = &.{
             look(.snow, .plus), look(.snow, .blob), look(.sand, .dot), look(.snow, .plus),
             look(.sand, .blob), look(.peach, .dot),
@@ -662,7 +540,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .glow = true,
         .sway = 1,
     },
-    .c_feather = .{
+    .feather = .{
         .steps = &.{ look(.red, .leaf), look(.red, .leaf), look(.red, .tilt), look(.wine, .dot) },
         .life = .{ 60, 80 },
         .gravity = 0,
@@ -671,7 +549,7 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .flutter = 3.5,
         .fall = 0.25,
     },
-    .c_ember_flake = .{
+    .ember_flake = .{
         .steps = &.{
             look(.orange, .wide), look(.orange, .tall), look(.red, .wide), look(.red, .tall),
             look(.wine, .dot),
@@ -683,7 +561,26 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .sway = 2,
         .wind = 0.02,
     },
-    .c_puff = .{
+    .light_line = .{
+        .steps = &.{ look(.snow, .dot), look(.snow, .dot), look(.sand, .dot), look(.peach, .dot) },
+        .life = .{ 12, 14 },
+        .gravity = 0,
+        .drag = 0.93,
+        .grip = 1,
+        .glow = true,
+        .line = 14,
+        .trail = 5,
+    },
+    .light_star = .{
+        .steps = &.{
+            look(.snow, .star), look(.snow, .star), look(.snow, .plus), look(.sand, .star),
+            look(.sand, .plus), look(.peach, .dot),
+        },
+        .life = .{ 16, 16 },
+        .gravity = 0,
+        .glow = true,
+    },
+    .arrow_puff = .{
         .steps = &.{
             look(.snow, .blob), look(.snow, .blob), look(.snow, .blob), look(.sand, .blob),
             look(.sand, .wide), look(.sand, .dot),

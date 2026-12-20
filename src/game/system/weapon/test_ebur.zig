@@ -12,6 +12,7 @@ const Shots = @import("../../entity/Shots.zig");
 const layout = @import("engine:shader/layout.zig");
 const recipe = @import("recipe");
 const game_overworld = @import("../../overworld.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
 
 const t = std.testing;
 const tile = layout.tile_px;
@@ -110,7 +111,7 @@ test "ebur: the fan looses 3 arrows and the volley 5; each level two more" {
     }
 }
 
-test "ebur: the fan's and the volley's arrows spread evenly over a quarter and a half circle" {
+test "ebur: the fan's and the volley's arrows spread evenly over their arc" {
     for ([_]combat.Move{ .light3, .heavy }) |move| {
         const game = try loose(1, move);
         const count = game.shots.n;
@@ -125,6 +126,19 @@ test "ebur: the fan's and the volley's arrows spread evenly over a quarter and a
             const turn = (@as(f32, @floatFromInt(k)) - last / 2) * apart;
             try t.expectApproxEqAbs(turn, fixed.angle_of(way), 1.0 / 64.0);
         }
+    }
+}
+
+test "ebur: a level's arrows as far apart as the last's, the top a quarter and a half circle" {
+    for ([_]combat.Move{ .light3, .heavy }, [_]f32{ 90, 180 }) |move, top| {
+        const first = fight_weapon_ebur.spread(move, 0);
+        const apart = first.degrees / @as(f32, @floatFromInt(first.arrows - 1));
+        for ([_]u2{ 1, 2 }) |gain| {
+            const wider = fight_weapon_ebur.spread(move, gain);
+            const gaps: f32 = @floatFromInt(wider.arrows - 1);
+            try t.expectApproxEqAbs(apart, wider.degrees / gaps, 1e-4);
+        }
+        try t.expectEqual(top, fight_weapon_ebur.spread(move, 2).degrees);
     }
 }
 
@@ -236,6 +250,56 @@ fn heard(game: *Game, sound: recipe.Id, ticks: usize, input: Input) bool {
 
 const Input = @TypeOf(test_util.press(.heavy));
 
+// a light loosed at a wall 3 tiles ahead
+fn into_wall(level: u2) Game {
+    var game = bow_game(-4 * tile, level);
+    const feet = fixed.px(game.player.feet_middle());
+    game.solid[game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 })] = true;
+    game.step(test_util.press(.attack));
+    return game;
+}
+
+fn parts_of(game: *const Game, kind: particle_kind.Id) usize {
+    var found: usize = 0;
+    for (game.parts.kind[0..game.parts.n]) |each| found += @intFromBool(each == kind);
+    return found;
+}
+
+test "ebur: the ivory arrow sticks in a wall where it struck, still, then goes" {
+    var game = into_wall(1);
+    try until_shot(&game);
+    while (game.shots.n > 0 and !game.shots.lodged(0)) game.step(.empty);
+    try t.expect(game.shots.n == 1 and game.shots.lodged(0));
+    const stuck = game.shots.pos[0];
+    run(&game, Shots.specs.get(.arrow).lodge - 1);
+    try t.expectEqual(stuck, game.shots.pos[0]);
+    run(&game, 2);
+    try t.expectEqual(@as(u8, 0), game.shots.n);
+}
+
+test "ebur: the arrow of light never sticks: its star pops in a puff of light where it strikes" {
+    var game = into_wall(3);
+    try until_shot(&game);
+    while (game.shots.n > 0) {
+        try t.expect(!game.shots.lodged(0));
+        game.step(.empty);
+    }
+    try t.expect(parts_of(&game, .light_star) == 1 and parts_of(&game, .arrow_puff) == 1);
+    try t.expect(parts_of(&game, .light_mote) >= 8);
+}
+
+test "ebur: arrows shed their look's trail in flight: chalk, embers, a line of light" {
+    for ([_]u2{ 1, 2, 3 }, [_]combat.Move{ .light1, .heavy, .light1 }) |level, move| {
+        var game = bow_game(-4 * tile, level);
+        run(&game, 2);
+        game.step(test_util.press(if (move == .heavy) .heavy else .attack));
+        try until_shot(&game);
+        const trail = Shots.specs.get(game.shots.kind[0]).trail;
+        run(&game, 10);
+        try t.expect(parts_of(&game, trail) >= 4);
+    }
+}
+
 test "ebur sounds: a light looses its level's string and the arrow's flight, the hit on the mob" {
     for (fight_weapon_ebur.bows, 0..) |bow, gain| {
         var game = bow_game(4 * tile, @intCast(gain + 1));
@@ -247,17 +311,17 @@ test "ebur sounds: a light looses its level's string and the arrow's flight, the
     }
 }
 
-test "ebur sounds: the held draw creaks, rings once at full; let go there the perfect rings" {
+test "ebur sounds: the held draw breathes, rings once at full; let go there the perfect rings" {
     const bow = fight_weapon_ebur.bows[0];
     var game = bow_game(4 * tile, 1);
     const held = test_util.press(.heavy);
-    var creaked = false;
+    var breathed = false;
     for (0..combat.charge_full - 1) |_| {
         game.step(held);
-        creaked = creaked or game.sounds.contains(bow.creak);
+        breathed = breathed or game.sounds.contains(bow.breath);
         try t.expect(!game.sounds.contains(bow.ready));
     }
-    try t.expect(creaked);
+    try t.expect(breathed);
     try t.expect(heard(&game, bow.ready, 3, held));
     try t.expect(!heard(&game, bow.ready, 4, held));
     try t.expect(heard(&game, bow.perfect, 10, .empty));
@@ -280,6 +344,6 @@ test "ebur sounds: an arrow into a wall makes its wall sound, not its hit" {
 test "ebur sounds: the lantern in hand goes down with a sound at a shot, up with one at rest" {
     var game = bow_game(4 * tile, 1);
     _ = game.inventory.add(.lantern, 1);
-    try t.expect(heard(&game, .lantern_set_a, 2, test_util.press(.attack)));
-    try t.expect(heard(&game, .lantern_lift_a, 90, .empty));
+    try t.expect(heard(&game, .lantern_set, 2, test_util.press(.attack)));
+    try t.expect(heard(&game, .lantern_lift, 90, .empty));
 }

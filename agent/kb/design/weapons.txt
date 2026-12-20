@@ -378,6 +378,22 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   weapon): set down at any shot (the user: "an easy solution"), it and its light stay where set
   while the player strafes, back in hand once the weapon rests a moment (over the belt, under
   the grip, gone).
+  Sounds (page 2026-12-20-ebur-sounds, the user 2026-12-20: "1) real bow, but 2) air and
+  whip"): the shots, hits and walls are the real bow (creaking ivory, the gut string's snap and
+  thrum, a thock into steel); the draw, the full ring and the perfect release are air and whip
+  (a dry thwip, a whip of air); the level parts and the lantern, unanswered, follow the real
+  bow (the agent's reading). Over the chip harp. Built 2026-12-20 (audio/recipe/weapon/ebur.zig,
+  the draw's sound named breath): each level as loud as the ivory bow's, the ring 2 lu over the
+  breath, the perfect 2 under the heavy loose it rides on (audio/test_mix.zig pins).
+  Arrow fx (same page, steps 5-7): levels 1 and 2 motes and feathers (chalk off the ivory,
+  rising embers; a machine struck sheds red vanes fluttering down or ember flakes, a dust
+  puff); a's stuck arrow kept ("sticks a bit in targets, should then vanish, keep that"): in a
+  wall or object it stays 50 ticks, shaking, then goes (a mob takes the arrow). Level 3 the
+  light trace (a line of light behind it) and its star at the strike, with c's level 3 puff of
+  light motes round it and the dust puff; c's motes flung back hid the star in a white blob, so
+  b's three gold rays fly back (the agent's fix, round 2 page). The arcs: fewer arrows fanned
+  too far, so each arrow sits as far from the next as at level 3 (fan 15 degrees, volley 22.5):
+  fan 30, 60, 90, volley 90, 135, 180 by level.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the
