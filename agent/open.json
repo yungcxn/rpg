@@ -24,8 +24,8 @@
       "id": "ebur-bow",
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
-      "state": "idea",
-      "at": "2026-12-20 01:02",
+      "state": "review",
+      "at": "2026-12-20 01:47",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -217,12 +217,36 @@
         },
         {
           "id": "ebur-sounds",
-          "title": "Ebur sounds per level: draw, loose, hits, charged shot, the lantern set down; listen",
+          "title": "Ebur sounds page: 3 concepts (a gut bow, b chip harp, c air whip), each slot in play",
+          "state": "review",
+          "notes": [
+            "page: 1 shots lv1, 2 draw/full/perfect, 3 levels 2-3, 4 lantern; a b c each",
+            "wired: concept a ids (_a); b c by listen swaps; ebur_b.zig ebur_c.zig temporary",
+            "after: rename the pick's ids, delete the rest; scratch ebur-sounds/page.py clips"
+          ],
+          "page": "2026-12-20-ebur-sounds"
+        },
+        {
+          "id": "ebur-sounds-build",
+          "title": "build the picked kit: every slot per level, tests, mix pins, goldens, kb",
           "state": "idea",
           "notes": [
-            "replace stand-ins: Sounds claw/rake, arrow launch null, hit .rake; perfect release",
-            "then perf scene agent/drafts/ebur_volley.txt to test/perf (expect shots>8)",
-            "close it with \"next: work-history\": that job runs right after the bow"
+            "drop the claw/rake stand-ins and the debt line; Game.zig growl, charge_ready hook",
+            "close it with \"next: work-history\" once ebur-perf and ebur-arrow-fx are done"
+          ]
+        },
+        {
+          "id": "ebur-perf",
+          "title": "perf scene agent/drafts/ebur_volley.txt into test/perf (expect shots>8)",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "ebur-arrow-fx",
+          "title": "the arrows' own trail, shards and impact (Kittygun's sparks stand in, Shots.zig)",
+          "state": "idea",
+          "notes": [
+            "noticed 2026-12-20: Shots.zig arrow_of shortcut, not in debt; creative: a b c page"
           ]
         }
       ]

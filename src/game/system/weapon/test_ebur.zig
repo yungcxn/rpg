@@ -6,10 +6,12 @@ const Game = @import("../../Game.zig");
 const Ebur = @import("Ebur.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
-const weapon_ebur = @import("../../fight/weapon/ebur.zig");
+const fight_weapon_ebur = @import("../../fight/weapon/ebur.zig");
 const test_util = @import("../test_util.zig");
 const Shots = @import("../../entity/Shots.zig");
 const layout = @import("engine:shader/layout.zig");
+const recipe = @import("recipe");
+const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
 const tile = layout.tile_px;
@@ -73,7 +75,7 @@ fn flown(level: u2, move: combat.Move) !f32 {
 test "ebur: an arrow reaches about its range, a tile further each level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         const reach = try flown(level, .light1);
-        const range = weapon_ebur.range + tile * @as(f32, @floatFromInt(level - 1));
+        const range = fight_weapon_ebur.range + tile * @as(f32, @floatFromInt(level - 1));
         try t.expect(reach <= range and reach >= range - 2 * Shots.arrow_speed);
     }
 }
@@ -114,7 +116,7 @@ test "ebur: the fan's and the volley's arrows spread evenly over a quarter and a
         const count = game.shots.n;
         const ways = game.shots.dir[0..count];
         try t.expectEqual(@Vector(2, i32){ fixed.one, 0 }, ways[count / 2]);
-        const degrees = weapon_ebur.spread(move, 0).degrees;
+        const degrees = fight_weapon_ebur.spread(move, 0).degrees;
         const last: f32 = @floatFromInt(count - 1);
         const apart = std.math.degreesToRadians(degrees) / last;
         for (ways, 0..) |way, k| {
@@ -221,4 +223,63 @@ test "ebur: slowness: none at level 1, the volley and the piercing shot at 2, ev
     game.step(test_util.press(.attack));
     run(&game, 30);
     try t.expectEqual(@as(u3, 1), slowed(&game));
+}
+
+// steps with `input` held until `sound` is heard, at most `ticks`
+fn heard(game: *Game, sound: recipe.Id, ticks: usize, input: Input) bool {
+    for (0..ticks) |_| {
+        game.step(input);
+        if (game.sounds.contains(sound)) return true;
+    }
+    return false;
+}
+
+const Input = @TypeOf(test_util.press(.heavy));
+
+test "ebur sounds: a light looses its level's string and the arrow's flight, the hit on the mob" {
+    for (fight_weapon_ebur.bows, 0..) |bow, gain| {
+        var game = bow_game(4 * tile, @intCast(gain + 1));
+        const arrow = Shots.specs.get(Ebur.arrow_of(.light1, @intCast(gain)));
+        game.step(test_util.press(.attack));
+        try t.expect(heard(&game, bow.loose, 20, .empty));
+        try t.expect(game.sounds.contains(arrow.launch.?));
+        try t.expect(heard(&game, arrow.hit.?, 30, .empty));
+    }
+}
+
+test "ebur sounds: the held draw creaks, rings once at full; let go there the perfect rings" {
+    const bow = fight_weapon_ebur.bows[0];
+    var game = bow_game(4 * tile, 1);
+    const held = test_util.press(.heavy);
+    var creaked = false;
+    for (0..combat.charge_full - 1) |_| {
+        game.step(held);
+        creaked = creaked or game.sounds.contains(bow.creak);
+        try t.expect(!game.sounds.contains(bow.ready));
+    }
+    try t.expect(creaked);
+    try t.expect(heard(&game, bow.ready, 3, held));
+    try t.expect(!heard(&game, bow.ready, 4, held));
+    try t.expect(heard(&game, bow.perfect, 10, .empty));
+    try t.expect(game.sounds.contains(bow.loose_heavy));
+
+    var late = bow_game(4 * tile, 1);
+    _ = heard(&late, bow.perfect, combat.charge_full + Ebur.perfect_ticks + 4, held);
+    try t.expect(!heard(&late, bow.perfect, 10, .empty));
+}
+
+test "ebur sounds: an arrow into a wall makes its wall sound, not its hit" {
+    var game = bow_game(-4 * tile, 1);
+    const feet = fixed.px(game.player.feet_middle());
+    game.solid[game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 })] = true;
+    game.step(test_util.press(.attack));
+    try t.expect(heard(&game, Shots.specs.get(.arrow).wall.?, 40, .empty));
+    try t.expect(!heard(&game, Shots.specs.get(.arrow).hit.?, 20, .empty));
+}
+
+test "ebur sounds: the lantern in hand goes down with a sound at a shot, up with one at rest" {
+    var game = bow_game(4 * tile, 1);
+    _ = game.inventory.add(.lantern, 1);
+    try t.expect(heard(&game, .lantern_set_a, 2, test_util.press(.attack)));
+    try t.expect(heard(&game, .lantern_lift_a, 90, .empty));
 }

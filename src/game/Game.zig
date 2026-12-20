@@ -64,6 +64,7 @@ const Shots = @import("entity/Shots.zig");
 const system_world_cloud = @import("system/world/cloud.zig");
 const Glowy = @import("system/weapon/Glowy.zig");
 const Kittygun = @import("system/weapon/Kittygun.zig");
+const Ebur = @import("system/weapon/Ebur.zig");
 const Talk = @import("ui/dialogue/Talk.zig");
 const hint = @import("ui/hint.zig");
 const dialogue = @import("ui/dialogue.zig");
@@ -492,7 +493,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     fight_carry.collect_drops(scene);
     heart_piece.touch(scene, &self.skilltree);
     fight_carry.step(scene);
-    lantern.step(&self.lamp, &self.player, &self.inventory);
+    switch (lantern.step(&self.lamp, &self.player, &self.inventory)) {
+        .none => {},
+        .set_down => self.sounds.insert(.lantern_set_a),
+        .taken_up => self.sounds.insert(.lantern_lift_a),
+    }
     const dash_over = rolling and (self.player.mode != .roll or self.player.events.rolled);
     const hop_over = hopping and self.player.ledge_hop == null;
     const landed = dash_over or hop_over;
@@ -596,9 +601,9 @@ fn step_weapons(self: *Game) void {
         self.juice.shake = @max(self.juice.shake, jolt);
     }
     self.blade_was_out = blade != null;
-    const growl = scene.kit().growl orelse Kittygun.growl(scene);
+    const growl = scene.kit().growl orelse Kittygun.growl(scene) orelse Ebur.creak(scene);
     sound.charge_growl(scene, growl);
-    sound.charge_ready(scene);
+    sound.charge_ready(scene, Ebur.ready(scene));
     system_form.hold(scene);
     const cast = self.player.cast_now();
     if (cast != .none) {

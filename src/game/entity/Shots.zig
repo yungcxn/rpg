@@ -83,6 +83,8 @@ pub const Spec = struct {
     shove: i32 = 0,
     launch: ?recipe.Id = null,
     hit: ?recipe.Id = null,
+    // a wall or an object stopping it (null: its hit)
+    wall: ?recipe.Id = null,
     trail: particle_kind.Id,
     shards: particle_kind.Id,
     // one pop where it strikes, over the trail's burst and the shards
@@ -203,14 +205,14 @@ pub const specs = std.EnumArray(Kind, Spec).init(.{
         .impact = .round_hit,
         .glow_z = kitty_up,
     },
-    .arrow = arrow_of(arrow_speed, arrow_ticks, null),
-    .light_arrow = arrow_of(arrow_speed, arrow_ticks, slowing),
-    .fan_arrow = arrow_of(fan_speed, fan_ticks, null),
-    .fan_ember_arrow = arrow_of(fan_speed, fan_ticks, slowing),
-    .fan_light_arrow = arrow_of(fan_speed, fan_ticks, slowing),
-    .piercing = piercing_of(null),
-    .piercing_slow = piercing_of(slowing),
-    .light_piercing = piercing_of(slowing),
+    .arrow = arrow_of(arrow_speed, arrow_ticks, null, ivory_arrow),
+    .light_arrow = arrow_of(arrow_speed, arrow_ticks, slowing, light_arrow),
+    .fan_arrow = arrow_of(fan_speed, fan_ticks, null, ivory_fan),
+    .fan_ember_arrow = arrow_of(fan_speed, fan_ticks, slowing, ember_fan),
+    .fan_light_arrow = arrow_of(fan_speed, fan_ticks, slowing, light_fan),
+    .piercing = piercing_of(null, ivory_bolt),
+    .piercing_slow = piercing_of(slowing, ember_bolt),
+    .light_piercing = piercing_of(slowing, light_bolt),
 });
 
 // Ebur's arrows fly at the bow's height, slow enough to follow (the user 2026-12-19: "WAY
@@ -230,9 +232,57 @@ const slowing: Inflict = .{
     .max = Status.rules.get(.slow).max,
 };
 
-// shortcut: the claw's rake and Kittygun's sparks stand in for the arrows' own, until ebur-arrows
-// and ebur-sounds
-fn arrow_of(comptime speed: f32, comptime ticks: usize, status: ?Inflict) Spec {
+// an arrow's sounds: off the bow, into a machine, into a wall; a fan's arrows flutter off together,
+// the piercing shot's tear the air and punch through
+const ArrowSounds = struct { launch: recipe.Id, hit: recipe.Id, wall: recipe.Id };
+const ivory_arrow: ArrowSounds = .{
+    .launch = .ebur_fly_a,
+    .hit = .ebur_hit_a,
+    .wall = .ebur_wall_a,
+};
+const light_arrow: ArrowSounds = .{
+    .launch = .ebur_fly_light_a,
+    .hit = .ebur_hit_light_a,
+    .wall = .ebur_wall_light_a,
+};
+const ivory_fan: ArrowSounds = .{
+    .launch = .ebur_rush_a,
+    .hit = .ebur_hit_a,
+    .wall = .ebur_wall_a,
+};
+const ember_fan: ArrowSounds = .{
+    .launch = .ebur_rush_ember_a,
+    .hit = .ebur_hit_ember_a,
+    .wall = .ebur_wall_a,
+};
+const light_fan: ArrowSounds = .{
+    .launch = .ebur_rush_light_a,
+    .hit = .ebur_hit_light_a,
+    .wall = .ebur_wall_light_a,
+};
+const ivory_bolt: ArrowSounds = .{
+    .launch = .ebur_bolt_a,
+    .hit = .ebur_pierce_hit_a,
+    .wall = .ebur_wall_a,
+};
+const ember_bolt: ArrowSounds = .{
+    .launch = .ebur_bolt_ember_a,
+    .hit = .ebur_pierce_hit_ember_a,
+    .wall = .ebur_wall_a,
+};
+const light_bolt: ArrowSounds = .{
+    .launch = .ebur_bolt_light_a,
+    .hit = .ebur_pierce_hit_light_a,
+    .wall = .ebur_wall_light_a,
+};
+
+// shortcut: Kittygun's sparks stand in for the arrows' own trail and shards, until ebur-arrow-fx
+fn arrow_of(
+    comptime speed: f32,
+    comptime ticks: usize,
+    status: ?Inflict,
+    sounds: ArrowSounds,
+) Spec {
     return .{
         .speeds = &steady(speed, ticks),
         .along = 8,
@@ -240,7 +290,9 @@ fn arrow_of(comptime speed: f32, comptime ticks: usize, status: ?Inflict) Spec {
         .up = arrow_up,
         .poise = 1,
         .status = status,
-        .hit = .rake,
+        .launch = sounds.launch,
+        .hit = sounds.hit,
+        .wall = sounds.wall,
         .trail = .spark,
         .shards = .spark,
         .impact = .round_hit,
@@ -249,7 +301,7 @@ fn arrow_of(comptime speed: f32, comptime ticks: usize, status: ?Inflict) Spec {
 }
 
 // one long arrow through every body on its line, a heavy blow each
-fn piercing_of(status: ?Inflict) Spec {
+fn piercing_of(status: ?Inflict, sounds: ArrowSounds) Spec {
     return .{
         .speeds = &steady(piercing_speed, piercing_ticks),
         .along = 16,
@@ -259,7 +311,9 @@ fn piercing_of(status: ?Inflict) Spec {
         .poise = 6,
         .status = status,
         .weight = .heavy,
-        .hit = .rake,
+        .launch = sounds.launch,
+        .hit = sounds.hit,
+        .wall = sounds.wall,
         .trail = .spark,
         .shards = .spark,
         .impact = .round_hit,

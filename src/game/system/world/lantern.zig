@@ -32,24 +32,28 @@ const ground = std.enums.EnumArray(SheetStrip.Dir, @Vector(2, f32)).init(.{
 const both_hands = std.EnumSet(combat.Weapon).initMany(&.{ .ebur, .kittygun });
 const rest_ticks = 30;
 
-pub fn step(set: *Lamp, player: *const Player, inventory: *const Inventory) void {
+/// the lantern set down or taken up this tick (each its own sound)
+pub const Move = enum { none, set_down, taken_up };
+
+pub fn step(set: *Lamp, player: *const Player, inventory: *const Inventory) Move {
     const carried = inventory.held() == .lantern and player.shape().lantern;
     if (!carried) {
         set.* = .{};
-        return;
+        return .none;
     }
     const shooting = player.mode == .attack and both_hands.contains(player.fighter());
     if (shooting) {
         set.rested = 0;
-        if (set.spot == null) {
-            const figure = player_look.sprite(player);
-            set.spot = @Vector(2, f32){ figure.x, figure.y } + ground.get(player.dir);
-        }
-        return;
+        if (set.spot != null) return .none;
+        const figure = player_look.sprite(player);
+        set.spot = @Vector(2, f32){ figure.x, figure.y } + ground.get(player.dir);
+        return .set_down;
     }
-    if (set.spot == null) return;
+    if (set.spot == null) return .none;
     set.rested += 1;
-    if (set.rested >= rest_ticks) set.* = .{};
+    if (set.rested < rest_ticks) return .none;
+    set.* = .{};
+    return .taken_up;
 }
 
 pub const flame_at = @Vector(2, f32){ 3, 4 };
@@ -87,18 +91,21 @@ test "a weapon in both hands sets the lantern down at a shot; it stays put, then
         var set: Lamp = .{};
 
         player.set_mode(.attack);
-        step(&set, &player, &inventory);
+        try std.testing.expectEqual(Move.set_down, step(&set, &player, &inventory));
+        try std.testing.expectEqual(Move.none, step(&set, &player, &inventory));
         const figure = player_look.sprite(&player);
         const spot = @Vector(2, f32){ figure.x, figure.y } + ground.get(player.dir);
         try std.testing.expectEqual(spot, set.spot.?);
 
         player.pos += fixed.from_px(.{ 20, 0 });
         player.set_mode(.idle);
-        for (0..rest_ticks - 1) |_| step(&set, &player, &inventory);
+        for (0..rest_ticks - 1) |_| {
+            try std.testing.expectEqual(Move.none, step(&set, &player, &inventory));
+        }
         const standing = held(&player, &inventory, &set, player_look.sprite(&player)).?;
         try std.testing.expectEqual(spot, @Vector(2, f32){ standing.x, standing.y });
 
-        step(&set, &player, &inventory);
+        try std.testing.expectEqual(Move.taken_up, step(&set, &player, &inventory));
         try std.testing.expectEqual(null, set.spot);
         const moved = player_look.sprite(&player);
         const in_hand = held(&player, &inventory, &set, moved).?;
@@ -113,14 +120,14 @@ test "a one handed weapon keeps the lantern in hand; a ring in the hand clears a
     _ = inventory.add(.lantern, 1);
     var set: Lamp = .{};
     player.set_mode(.attack);
-    step(&set, &player, &inventory);
+    try std.testing.expectEqual(Move.none, step(&set, &player, &inventory));
     try std.testing.expectEqual(null, set.spot);
 
     player.weapon = .ebur;
-    step(&set, &player, &inventory);
+    _ = step(&set, &player, &inventory);
     try std.testing.expect(set.spot != null);
     _ = inventory.add(.moon_ring, 1);
     inventory.put_left(.moon_ring);
-    step(&set, &player, &inventory);
+    try std.testing.expectEqual(Move.none, step(&set, &player, &inventory));
     try std.testing.expectEqual(Lamp{}, set);
 }

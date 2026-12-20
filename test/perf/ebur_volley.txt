@@ -1,4 +1,5 @@
-# perf scene: Ebur at level 3 looses its volley (9 arrows) at a held banger as the window opens;
+# perf scene: Ebur at level 3 looses its volley (9 arrows) at a held banger as the window opens
+# (one tile right of the cliff: from 24 22 the bow stood in the wall and every arrow died);
 # its arrows fill the p99 and max, the p50 is the bow at rest (no ctl command presses a key
 # again inside a perf window)
 pause
@@ -11,13 +12,13 @@ tp 22 23
 step 2
 kind 0 banger 3000
 mob 0 recover 60000
-tp 24 22
+tp 23 23
 tap left
 step 30
 tap heavy
-step 12
+step 11
 expect weapon=ebur shots>8
-step 40
+step 41
 tap heavy
 perf 300
 quit

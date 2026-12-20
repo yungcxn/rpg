@@ -74,6 +74,7 @@ pub fn sounds_of(weapon: combat.Weapon) *const Sounds {
 // else the class's plain swing
 const Swings = std.enums.EnumArray(combat.Motion, recipe.Id);
 const swings = blk: {
+    @setEvalBranchQuota(10_000);
     var table: std.enums.EnumArray(combat.Weapon, Swings) = undefined;
     for (std.enums.values(combat.Weapon)) |weapon| {
         const pick = weapon_sounds.get(weapon);

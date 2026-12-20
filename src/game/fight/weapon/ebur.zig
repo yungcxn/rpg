@@ -3,6 +3,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
+const recipe = @import("recipe");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -24,8 +25,48 @@ const arrow_stamina = 5;
 pub const class: combat.Class = .{ .bag = true };
 pub const finish = combat.Class.heavy_charges;
 pub const branches: []const BranchRow = &.{};
-// shortcut: the claw's whoosh and rake stand in for the bow's own, until ebur-sounds
-pub const sounds: Sounds = .{ .swing = .claw, .hit = .rake };
+// the nock and the draw's creak at a move's start, the fingers settling off a held draw; the
+// ember vein spits and the light rings in under the draw (kb/design/weapons.txt Ebur sounds)
+pub const sounds: Sounds = .{
+    .swing = .ebur_nock_a,
+    .hit = .ebur_hit_a,
+    .motions = .{ .ebur_release = .ebur_tense_a },
+    .levels = .{ .{}, .{ .swing = .ebur_glint_2_a }, .{ .swing = .ebur_glint_3_a } },
+};
+
+/// the bow at each level (ivory, the ember vein, light): the limbs' creak while the draw is held,
+/// the ring as it comes full, the string's loose (the piercing shot's heavier) and the perfect
+/// release's ring over it
+pub const Bow = struct {
+    creak: recipe.Id,
+    ready: recipe.Id,
+    loose: recipe.Id,
+    loose_heavy: recipe.Id,
+    perfect: recipe.Id,
+};
+pub const bows = [3]Bow{
+    .{
+        .creak = .ebur_creak_1_a,
+        .ready = .ebur_ready_1_a,
+        .loose = .ebur_string_1_a,
+        .loose_heavy = .ebur_heavy_1_a,
+        .perfect = .ebur_perfect_1_a,
+    },
+    .{
+        .creak = .ebur_creak_2_a,
+        .ready = .ebur_ready_2_a,
+        .loose = .ebur_string_2_a,
+        .loose_heavy = .ebur_heavy_2_a,
+        .perfect = .ebur_perfect_2_a,
+    },
+    .{
+        .creak = .ebur_creak_3_a,
+        .ready = .ebur_ready_3_a,
+        .loose = .ebur_string_3_a,
+        .loose_heavy = .ebur_heavy_3_a,
+        .perfect = .ebur_perfect_3_a,
+    },
+};
 pub const hit_sprays = Spray.none;
 
 /// the arrows a move looses at once and the arc they spread over, the heads on its circle

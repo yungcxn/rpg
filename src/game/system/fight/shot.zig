@@ -53,7 +53,8 @@ pub fn step(scene: Scene) void {
 
     var i: usize = 0;
     while (i < shots.n) {
-        if (!strike(scene, i)) {
+        const stop = strike(scene, i);
+        if (stop == .flying) {
             i += 1;
             continue;
         }
@@ -68,45 +69,50 @@ pub fn step(scene: Scene) void {
         scene.parts.burst(spec.trail, ground_at, spec.glow_z, 8, 1.2, 0);
         scene.parts.burst(spec.shards, ground_at, spec.glow_z, 3, 1, 0.8);
         if (spec.impact) |pop| scene.parts.emit(pop, ground_at, spec.glow_z, .{ 0, 0, 0 });
-        if (spec.hit) |sound| scene.play_at(sound, ground_at[0]);
+        const heard = if (stop == .wall) spec.wall orelse spec.hit else spec.hit;
+        if (heard) |sound| scene.play_at(sound, ground_at[0]);
         shots.kill(i);
     }
 }
 
-/// what a shot hits; true when it stops
-fn strike(scene: Scene, i: usize) bool {
+const Stop = enum { flying, wall, body };
+
+/// what a shot hits, and what stops it
+fn strike(scene: Scene, i: usize) Stop {
     const shots = scene.shots;
     const spec = Shots.specs.getPtrConst(shots.kind[i]);
     const bounds = shots.box(i);
     if (spec.cloud) {
         settle(scene, i, spec);
-        return false;
+        return .flying;
     }
     if (spec.blast) {
-        if (shots.age[i] + 1 >= spec.speeds.len) return true;
+        if (shots.age[i] + 1 >= spec.speeds.len) return .body;
         const solid = scene.solid;
-        if (world_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return true;
-        return target(scene, bounds, shots.struck[i]) != null;
+        if (world_grid.Tiles.first_solid_in(solid, shots.core(i)) != null) return .wall;
+        return if (target(scene, bounds, shots.struck[i]) != null) .body else .flying;
     }
     if (spec.home.len > 0) {
         strike_returning(scene, i, spec);
-        return false;
+        return .flying;
     }
-    if (world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return true;
-    if (shots.side[i] == .mob) return strike_player(scene, i, spec);
+    if (world_grid.Tiles.first_solid_in(scene.solid, shots.core(i)) != null) return .wall;
+    if (shots.side[i] == .mob) return if (strike_player(scene, i, spec)) .body else .flying;
 
+    // an object or the straw dummy holds the shot as a wall does, a mob is a body
     while (target(scene, bounds, shots.struck[i])) |body| {
-        switch (body) {
+        const stop: Stop = switch (body) {
             .object => |object| {
-                if (!fight_hit.hit_object(scene, object) or spec.pierce == 0) return true;
+                if (!fight_hit.hit_object(scene, object) or spec.pierce == 0) return .wall;
                 continue;
             },
-            .dummy => {
+            .dummy => blk: {
                 const side: i8 = if (shots.dir[i][0] < 0) -1 else 1;
                 fight_hit.hit_dummy(scene, side, shots.damage[i], spec.weight);
                 shots.struck[i].set(Shots.dummy_bit);
+                break :blk .wall;
             },
-            .mob => |mob| {
+            .mob => |mob| blk: {
                 const damage = shots.damage[i];
                 const from = shots.back(i);
                 _ = fight_hit.hit_mob(
@@ -121,12 +127,13 @@ fn strike(scene: Scene, i: usize) bool {
                 if (spec.shove > 0) scene.mobs.pull(mob, from, -spec.shove);
                 _ = inflict(scene, mob, spec);
                 shots.struck[i].set(mob);
+                break :blk .body;
             },
-        }
-        if (shots.pierce[i] == 0) return true;
+        };
+        if (shots.pierce[i] == 0) return stop;
         shots.pierce[i] -= 1;
     }
-    return false;
+    return .flying;
 }
 
 // going out the first body or wall stops it (it rests there), a heavy blow; homing it passes

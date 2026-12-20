@@ -5,12 +5,13 @@ const fight_shot = @import("../fight/shot.zig");
 const fight_hit = @import("../fight/hit.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
-const weapon_ebur = @import("../../fight/weapon/ebur.zig");
+const fight_weapon_ebur = @import("../../fight/weapon/ebur.zig");
 const Scene = @import("../Scene.zig");
 const Shots = @import("../../entity/Shots.zig");
 const layout = @import("engine:shader/layout.zig");
 const Context = @import("Context.zig");
 const aim = @import("aim.zig");
+const recipe = @import("recipe");
 
 const Ebur = @This();
 
@@ -52,10 +53,13 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
     const kind = arrow_of(move, gain);
     const reach = (spec.reach + tile * @as(i32, gain)) * fixed.one;
 
+    const strings = fight_weapon_ebur.bows[gain];
+    scene.sounds.insert(if (move == .charged) strings.loose_heavy else strings.loose);
     var damage = combat.leveled(spec.damage, gain);
     if (move == .charged and self.released_perfect()) {
         damage *= perfect_damage;
         fight_hit.deepen(scene, .big, 0);
+        scene.sounds.insert(strings.perfect);
     }
 
     const ahead = player.dir.way() * @as(@Vector(2, i32), @splat(bow_ahead));
@@ -69,7 +73,7 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
 
     // the arrows leave evenly over the move's arc, the middle one on `way`, each a tick's flight
     // short of the bow: they fly before they are first drawn, so they are first seen on the bow
-    const spread = weapon_ebur.spread(move, gain);
+    const spread = fight_weapon_ebur.spread(move, gain);
     const skip = skipped(kind, reach);
     const first = Shots.speed_at(arrow, skip + 1);
     const last: f32 = @floatFromInt(spread.arrows - 1);
@@ -87,6 +91,21 @@ fn released_perfect(self: *const Ebur) bool {
     return self.drawn >= full and self.drawn < full + perfect_ticks;
 }
 
+fn bow_of(scene: Scene) ?fight_weapon_ebur.Bow {
+    if (scene.player.fighter() != .ebur) return null;
+    return fight_weapon_ebur.bows[scene.skilltree.blade_gain(.ebur)];
+}
+
+/// the limbs' creak while the draw is held (system/player/sound.zig charge_growl)
+pub fn creak(scene: Scene) ?recipe.Id {
+    return if (bow_of(scene)) |bow| bow.creak else null;
+}
+
+/// the ring as the draw comes full, the star's (system/player/sound.zig charge_ready)
+pub fn ready(scene: Scene) ?recipe.Id {
+    return if (bow_of(scene)) |bow| bow.ready else null;
+}
+
 /// what a move looses at a level: level 3 light arrows, level 2's volley and piercing shot slow,
 /// the fan and the volley their slower arrows, the piercing shot its long arrow
 pub fn arrow_of(move: combat.Move, gain: u2) Shots.Kind {
@@ -96,7 +115,7 @@ pub fn arrow_of(move: combat.Move, gain: u2) Shots.Kind {
         2, 3 => .light_piercing,
     };
     if (gain == 1 and move == .heavy) return .fan_ember_arrow;
-    const fanned = weapon_ebur.spread(move, gain).arrows > 1;
+    const fanned = fight_weapon_ebur.spread(move, gain).arrows > 1;
     return switch (gain) {
         0, 1 => if (fanned) .fan_arrow else .arrow,
         2, 3 => if (fanned) .fan_light_arrow else .light_arrow,
@@ -143,8 +162,8 @@ comptime {
         .arrow, .light_arrow, .fan_arrow, .fan_ember_arrow, .fan_light_arrow,
     };
     for (arrows) |kind|
-        if (Shots.flight(kind) < fixed.sub(weapon_ebur.range + top))
+        if (Shots.flight(kind) < fixed.sub(fight_weapon_ebur.range + top))
             @compileError("arrows fall short");
-    if (Shots.flight(.piercing) < fixed.sub(weapon_ebur.pierce_range + top))
+    if (Shots.flight(.piercing) < fixed.sub(fight_weapon_ebur.pierce_range + top))
         @compileError("the piercing shot falls short");
 }

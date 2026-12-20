@@ -48,4 +48,5 @@ const Motions = struct {
     wellchain_cast: ?recipe.Id = null,
     wellchain_slam: ?recipe.Id = null,
     glowy_throw: ?recipe.Id = null,
+    ebur_release: ?recipe.Id = null,
 };

@@ -8,6 +8,7 @@ const adpcm = @import("engine:audio/adpcm.zig");
 const recipe = @import("recipe");
 
 pub fn main(init: std.process.Init) !void {
+    @setEvalBranchQuota(10_000);
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
     if (argv.len != 2) return error.Usage;
     const gpa = init.arena.allocator();

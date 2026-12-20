@@ -33,6 +33,7 @@ const clip_files = .{
     @import("listen/reach.zig"),
     @import("listen/glowy.zig"),
     @import("listen/kittygun.zig"),
+    @import("listen/ebur.zig"),
     @import("listen/card.zig"),
     @import("listen/scroll.zig"),
     @import("listen/glove.zig"),

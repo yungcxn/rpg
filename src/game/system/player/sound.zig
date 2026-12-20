@@ -85,9 +85,9 @@ pub fn charge_growl(scene: Scene, voice: ?recipe.Id) void {
     scene.put(growl, growl_gain, 0, pitch);
 }
 
-// a blade's held charge comes full: a small ring (the view glints its tip)
-pub fn charge_ready(scene: Scene) void {
-    if (scene.player.charge_full_for() == 0) scene.sounds.insert(.blade_ready);
+// a blade's held charge comes full: a small ring (the view glints its tip), or a class's own
+pub fn charge_ready(scene: Scene, own: ?recipe.Id) void {
+    if (scene.player.charge_full_for() == 0) scene.sounds.insert(own orelse .blade_ready);
 }
 
 pub fn breathe(scene: Scene, ran: u16) void {

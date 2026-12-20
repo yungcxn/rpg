@@ -93,7 +93,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .boulderhead_swing, .boulderhead_hit, .boulderhead_hit },
         .{ .wellchain_lash, .wellchain_hit, .wellchain_hit },
         .{ .kitty_raise, .kitty_round_hit, .kitty_rake },
-        .{ .claw, .rake, .rake },
+        .{ .ebur_nock_a, .ebur_hit_a, .ebur_hit_a },
     };
     for (std.enums.values(combat.Weapon)[0..class.blades], want) |w, snd| {
         var game = Game.init_plain();
