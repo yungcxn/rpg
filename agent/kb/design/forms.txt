@@ -100,6 +100,19 @@ design forms: the user's decisions on the forms (morphs)
   sound; the heavy is the whirl of blades (thinner blades, levels 1 2 3, eased spin up, a quick
   vanish); the heavy hold is the whirl held longer with an extra move and particles (the
   exsanguinate holds dropped).
+  Set names (the user 2026-12-20, q and a): Slash&Drink (was talons: rake, bite, drain),
+  Batcall (bats), Veinleash (vein), Shadow, Bloodslash (blood magic); the hud font needs the &.
+  Round 6 verdict (the user 2026-12-20; round 7 page shows the changes): the drain (Slash&Drink
+  heavy hold) at level 2 lets the vampire walk while draining (the level 2 perk); the bite's
+  shield ellipse follows the head as the body lunges out. Batcall: the rush's focus is dusk;
+  night and blood read the same as dusk at 1x (made distinct for their moves); the bat trail
+  not sandy (round 7 asks a b c); the rush quicker, longer and faster by level. Veinleash as
+  drawn. Shadow: the fragmented crescent (more shadowy); the coat opens and becomes the wings,
+  held still while charging, one heavy beat on the shot, shadow clouds behind him; the abyss
+  dive and the beast redone: the beast leaps out like a fish and claps once on the ground.
+  Bloodslash: the swords swing in front of him in a fixed reach (no homing on a mob); the forge
+  grows whole (hilt, guard and blade) and dissolves in the air past its reach (no landing); the
+  held whirl ends with every blade shot out straight from where it orbits.
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

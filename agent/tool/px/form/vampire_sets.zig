@@ -460,24 +460,33 @@ pub fn body_above(
     }
 }
 
-/// the dark focus's three looks (round 5: black, a reddish and a purplish one): which colours
-/// the dither lays near the clear ring and far out
+/// the dark focus's three looks (round 5: black, a reddish and a purplish one; round 6: dusk
+/// for the bats' rush, night and blood read the same as dusk, so each now owns its field):
+/// which colours the dither lays near the clear ring, in the middle and far out
 pub const Focus = enum {
     night,
     blood,
     dusk,
 
-    fn colors(look: Focus) [2]palette.Color {
+    fn colors(look: Focus) [3]palette.Color {
         return switch (look) {
-            .night => .{ .ink, .ink },
-            .blood => .{ .wine, .ink },
-            .dusk => .{ .navy, .ink },
+            .night => .{ .ink, .ink, .ink },
+            .blood => .{ .red, .wine, .wine },
+            .dusk => .{ .navy, .navy, .ink },
         };
     }
 
-    fn rim(look: Focus) ?palette.Color {
+    fn density(look: Focus) f64 {
         return switch (look) {
-            .night => null,
+            .night => 1.3,
+            .blood => 1.0,
+            .dusk => 1.0,
+        };
+    }
+
+    fn rim(look: Focus) palette.Color {
+        return switch (look) {
+            .night => .snow,
             .blood => .red,
             .dusk => .purple,
         };
@@ -489,8 +498,8 @@ pub const focus_pad: f64 = 26;
 /// the dark focus of a full charge (round 5): the whole screen dithers dark round the vampire,
 /// he and a padding (`clear`; focus_pad round the vampire alone) stay clear; `strength` (0..1)
 /// both thickens the dither and pulls its edge in from past the screen to the padding, so the
-/// dark closes in as the charge fills; the clear ring's edge breathes, the tinted looks spark a
-/// few motes of their colour along it
+/// dark closes in as the charge fills; the clear ring's edge breathes and sparks a few motes;
+/// night lays still stars in its black
 pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, t: usize) void {
     if (strength <= 0.01) return;
     const pad = clear + (1 - strength) * 140;
@@ -505,17 +514,30 @@ pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, 
         const d = @sqrt(dx * dx + dy * dy) + breathe;
         if (d < 1) continue;
         const depth = std.math.clamp((d - 1) / 0.9, 0, 1);
-        if (!Canvas.keep_at(x, y, strength * (0.3 + 0.5 * depth))) continue;
-        const near = depth < 0.35 or (depth < 0.7 and Canvas.keep_at(x + 2, y + 1, 0.5));
-        c.set(col, row, if (near) colors[0] else colors[1]);
+        const keep = @min(0.95, strength * (0.3 + 0.5 * depth) * look.density());
+        if (!Canvas.keep_at(x, y, keep)) continue;
+        const dusk_near = depth < 0.35 or (depth < 0.7 and Canvas.keep_at(x + 2, y + 1, 0.5));
+        const band: usize = switch (look) {
+            .dusk => if (dusk_near) 0 else 2,
+            .night, .blood => @as(usize, @intFromBool(depth >= 0.06)) + @intFromBool(depth >= 0.55),
+        };
+        c.set(col, row, colors[band]);
     };
-    const color = look.rim() orelse return;
+    if (look == .night) for (0..14) |k| {
+        const sx = form_fx.noise(k, 71) * float(c.w);
+        const sy = form_fx.noise(k, 72) * float(c.h) * 0.7;
+        const dx = (sx - center[0]) / pad;
+        const dy = (sy - center[1]) / (pad * 0.8);
+        if (dx * dx + dy * dy < 1.4 or (t + k * 5) % 23 == 0) continue;
+        if (form_fx.noise(k, 73) < 1 - strength) continue;
+        c.put(sx, sy, if (k % 3 == 0) .sky else .navy);
+    };
     for (0..10) |k| {
         const a = float(k) / 10 * std.math.tau + float(t) * 0.05 + form_fx.noise(k, t / 8);
         const life = float((t + k * 3) % 8) / 8;
         const r = pad * (1.02 + life * 0.15);
         if (!Canvas.keep_at(float(k), float(t), strength * (1 - life))) continue;
-        c.put(center[0] + @cos(a) * r, center[1] + @sin(a) * r * 0.8, color);
+        c.put(center[0] + @cos(a) * r, center[1] + @sin(a) * r * 0.8, look.rim());
     }
 }
 
@@ -651,8 +673,14 @@ pub fn talon_cuts(c: Canvas, from: [2]f64, to: [2]f64, bow: f64, age: usize, cou
     }
 }
 
-/// a bat with its flight fx: its shadow on the ground below, a streak behind along its move
-/// (dx, dy: this frame's step), now and then a shed fleck drifting down and fading
+/// the bat trail's look (round 6: the thread of single motes read sandy; round 7 asks a b c)
+pub const Trail = enum { ribbon, echoes, wisps };
+pub var trail: Trail = .ribbon;
+
+const trail_reach: f64 = 22;
+
+/// a bat with its flight fx: its shadow on the ground below and its trail back along its move
+/// (dx, dy: this frame's step), solid shapes only, no scattered motes
 pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize, ground: f64) void {
     const height = ground - y;
     if (height > 3 and height < 48) {
@@ -664,25 +692,71 @@ pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize,
     }
     const len = std.math.hypot(dx, dy);
     if (len > 1.2) {
-        const ux = dx / len;
-        const uy = dy / len;
-        const reach = @min(6, len * 1.5);
-        var d: f64 = 4;
-        while (d < 4 + reach) : (d += 1) {
-            const color: palette.Color = if (d < 6) .purple else .navy;
-            if (Canvas.keep_at(x - ux * d, y - uy * d, 1.2 - (d - 4) / reach)) {
-                c.put(x - ux * d, y - uy * d, color);
-            }
+        const back = [2]f64{ -dx / len, -dy / len };
+        const reach = @min(trail_reach, len * 5);
+        switch (trail) {
+            .ribbon => ribbon(c, .{ x, y }, back, reach, t, seed),
+            .echoes => echoes(c, .{ x, y }, back, reach, t, seed),
+            .wisps => wisps(c, .{ x, y }, back, reach, t, seed),
         }
     }
-    for (0..2) |f| {
-        const age = (t + seed * 3 + f * 5) % 10;
-        if (age > 6) continue;
-        const fx = x - dx * float(age) * 0.4 + (form_fx.noise(seed, f + t / 10) - 0.5) * 6;
-        const fy = y + 2 + float(age) * 0.7;
-        if (Canvas.keep_at(fx, fy, 1 - float(age) / 7)) c.put(fx, fy, if (f == 0) .navy else .ink);
-    }
     bat(c, x, y, bat_beat(t, seed));
+}
+
+/// a: one unbroken line of night out of the bat's back, purple to navy to ink, its tail
+/// swaying with the wing beat
+fn ribbon(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
+    const normal = [2]f64{ -back[1], back[0] };
+    var d: f64 = 3;
+    while (d < 3 + reach) : (d += 0.5) {
+        const u = (d - 3) / reach;
+        const sway = @sin(d * 0.45 - float(t + seed) * 1.6) * u * 1.6;
+        const shades = [_]palette.Color{ .purple, .navy, .ink };
+        const color = shades[@as(usize, @intFromBool(u >= 0.3)) + @intFromBool(u >= 0.7)];
+        const off = [2]f64{ back[0] * d + normal[0] * sway, back[1] * d + normal[1] * sway };
+        c.put(at[0] + off[0], at[1] + off[1], color);
+    }
+}
+
+/// b: the bat's own shape left behind twice, a purple and a navy silhouette, no line
+fn echoes(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
+    const colors = [_]palette.Color{ .purple, .navy };
+    for (colors, 0..) |color, k| {
+        const d = reach * (0.4 + 0.45 * float(k));
+        if (d < 5) continue;
+        const rows = bat_rows[bat_beat(t + 4 - k * 2, seed)];
+        const left = @round(at[0] + back[0] * d - float(rows[0].len) / 2);
+        const top = @round(at[1] + back[1] * d - float(rows.len) / 2);
+        for (rows, 0..) |row, j| for (row, 0..) |g, i| {
+            if (g == @backingInt(palette.Color.clear)) continue;
+            c.put(left + float(i), top + float(j), color);
+        };
+    }
+}
+
+const puff_rows = [3][]const []const u8{
+    Canvas.rows(&.{ ".pn.", "pnnn", "nnnk", ".nk." }),
+    Canvas.rows(&.{ ".n.", "nnk", ".k." }),
+    Canvas.rows(&.{ "nk", "k." }),
+};
+
+/// c: puffs of dark mist shed behind, shrinking and rising as they age, a purple lit edge on
+/// the newest
+fn wisps(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
+    const normal = [2]f64{ -back[1], back[0] };
+    for (0..4) |k| {
+        const u = (float(k) + float((t + seed) % 2) * 0.5) / 4;
+        const d = 6 + u * reach;
+        const side = (form_fx.noise(k + seed, t / 2) - 0.5) * 2.5;
+        const px = at[0] + back[0] * d + normal[0] * side;
+        const py = at[1] + back[1] * d + normal[1] * side - u * 3;
+        puff(c, px, py, @as(usize, @intFromBool(u >= 0.3)) + @intFromBool(u >= 0.7));
+    }
+}
+
+/// a puff of dark mist, size 0 (the biggest, lit purple) to 2 (a speck)
+pub fn puff(c: Canvas, x: f64, y: f64, size: usize) void {
+    form_fx.stamp(c, puff_rows[@min(size, 2)], x, y, 1);
 }
 
 /// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks

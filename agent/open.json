@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 6: the round 5 verdict, dark focus, shadow shots, the whirl",
+          "title": "vampire weapons round 7: the round 6 verdict, set names, coat wings, fish leap",
           "state": "review",
           "notes": [
-            "round 6: whole review, 5 steps; asks: shadow shot a b c, rush focus colour",
-            "open next round: a level 3 finisher for the drain (talons heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r6/page.py"
+            "round 7: 4 steps; asks the bat trail a b c; the rest your look",
+            "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r7/page.py"
           ],
-          "page": "2026-12-20-vampire-sets-6"
+          "page": "2026-12-20-vampire-sets-7"
         },
         {
           "id": "vampire-set-mockups",

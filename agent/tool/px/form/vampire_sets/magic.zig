@@ -551,32 +551,29 @@ fn flight_smear(c: Canvas, keys: []const Key, t: f64, b: Blade) void {
 
 const light_frames = vampire_sets.frames;
 const light_cx: f64 = 40;
-const light_mob: f64 = 124;
-const strikes = [_]usize{ 15, 27, 37 };
+const light_mob: f64 = 76;
+const light_far: f64 = 142;
+const strikes = [_]usize{ 13, 21, 26 };
 
-/// the light's flight (the same for every level, so the levels compare; round 5: "too from
-/// above - uncanny"): it never climbs past the head; it rests at the shoulder, sweeps out flat,
-/// slashes across the crab, curls round behind it (higher on the screen: farther), comes back
-/// in a backhand, is drawn back level for the thrust, thrusts straight through, overshoots and
-/// swings home in a flat arc
+/// the light's swings (the same for every level, so the levels compare; round 5: never from
+/// above; round 6: "should not autotarget enemy and work in a certain range but swing in front
+/// of the player"): from the shoulder a slash down across the front, a curl up, a backhand, drawn
+/// back level, a thrust out to the reach's end (about 50 px), home; a crab past the reach is
+/// never touched
 const light_keys = [_]Key{
     .{ .t = 0, .x = light_cx - 10, .y = gy - 22 },
-    .{ .t = 5, .x = light_cx - 4, .y = gy - 26 },
-    .{ .t = 9, .x = light_cx + 28, .y = gy - 25 },
-    .{ .t = 12, .x = light_mob - 22, .y = gy - 23 },
-    .{ .t = 15, .x = light_mob - 6, .y = gy - 14 },
-    .{ .t = 18, .x = light_mob + 16, .y = gy - 11 },
-    .{ .t = 21, .x = light_mob + 26, .y = gy - 21 },
-    .{ .t = 24, .x = light_mob + 6, .y = gy - 28 },
-    .{ .t = 27, .x = light_mob - 8, .y = gy - 15 },
-    .{ .t = 31, .x = light_mob - 30, .y = gy - 18 },
-    .{ .t = 34, .x = light_mob - 44, .y = gy - 18 },
-    .{ .t = 37, .x = light_mob + 2, .y = gy - 15 },
-    .{ .t = 40, .x = light_mob + 24, .y = gy - 15 },
-    .{ .t = 45, .x = light_cx + 48, .y = gy - 27 },
-    .{ .t = 50, .x = light_cx + 4, .y = gy - 27 },
-    .{ .t = 54, .x = light_cx - 10, .y = gy - 22 },
-    .{ .t = 60, .x = light_cx - 10, .y = gy - 22 },
+    .{ .t = 5, .x = light_cx - 4, .y = gy - 27 },
+    .{ .t = 9, .x = light_cx + 12, .y = gy - 31 },
+    .{ .t = 12, .x = light_cx + 30, .y = gy - 18 },
+    .{ .t = 15, .x = light_cx + 44, .y = gy - 8 },
+    .{ .t = 18, .x = light_cx + 42, .y = gy - 27 },
+    .{ .t = 21, .x = light_cx + 28, .y = gy - 13 },
+    .{ .t = 24, .x = light_cx + 10, .y = gy - 19 },
+    .{ .t = 27, .x = light_cx + 46, .y = gy - 16 },
+    .{ .t = 29, .x = light_cx + 50, .y = gy - 16 },
+    .{ .t = 34, .x = light_cx + 22, .y = gy - 27 },
+    .{ .t = 39, .x = light_cx - 10, .y = gy - 22 },
+    .{ .t = 56, .x = light_cx - 10, .y = gy - 22 },
 };
 
 const light_pose = vampire_sets.timeline(&.{
@@ -609,6 +606,7 @@ fn living_sword(env: Env, comptime level: u2) ![]Canvas {
             .flash = cut == 0,
             .dark = 0.1 * cuts,
         });
+        try vampire_sets.crab(c.*, env.arena, cast, t, .{ .x = light_far, .gy = gy });
         const frame = light_pose[t];
         try cast.vampire.put(env.arena, c.*, frame, light_cx, gy, .{});
         const f = flight(&light_keys, tf, -1.57);
@@ -688,10 +686,64 @@ const forge_frames = 72;
 const forge_open = 4;
 const forge_full = 34;
 const forge_launch = 42;
-const forge_stick = 52;
-const forge_melt = 62;
+const forge_flight = 9;
+const forge_dissolve = 48;
 const forge_cx: f64 = 36;
-const forge_stick_x: f64 = 200;
+const forge_far_x: f64 = 168;
+
+/// the great sword scaled whole (round 6: "it could grow as a whole bigger and not just its
+/// blade longer"): grip, guard, width and length together
+fn scaled(b: Blade, size: f64) Blade {
+    var out = b;
+    out.length *= size;
+    out.width = @max(0.8, b.width * size);
+    out.guard *= size;
+    out.grip = @max(1.5, b.grip * size);
+    return out;
+}
+
+/// where the thrown great sword's hilt is `age` frames after the throw: flat at neck height
+/// through the crabs, tilting up into the sky as it slows
+fn forge_path(circle: [2]f64, age: usize) struct { at: [2]f64, angle: f64 } {
+    const u = std.math.clamp(float(age) / forge_flight, 0, 1);
+    const flown = 1 - (1 - u) * (1 - u);
+    const climb = std.math.clamp((flown - 0.55) / 0.45, 0, 1);
+    return .{
+        .at = .{ vampire_sets.lerp(circle[0], forge_far_x, flown), circle[1] - climb * climb * 26 },
+        .angle = -climb * 0.5,
+    };
+}
+
+/// the great sword coming apart in the air (round 6: "its landing should not be displayed, it
+/// should disintegrate in the sky"): the blade thins from the tip back while it sheds blood
+/// drops and motes that fly on, spread and fall, snow glints among them
+fn sword_dissolve(c: Canvas, at: [2]f64, angle: f64, b: Blade, age: usize, t: usize) void {
+    const a = float(age);
+    const left = 1 - std.math.clamp(a / 7, 0, 1);
+    if (left > 0) {
+        var part = b;
+        part.length *= left;
+        sword_art(c, at, angle, part, t, 0.5 + left * 0.5);
+    }
+    const dir = [2]f64{ @cos(angle), @sin(angle) };
+    for (0..26) |k| {
+        const d = noise(k, 3) * b.length;
+        const born = (1 - d / b.length) * 7;
+        if (a < born) continue;
+        const life = a - born;
+        if (life > 10) continue;
+        const start = along(at, dir, d, (noise(k, 4) - 0.5) * b.width * 2);
+        const vx = 1.2 + noise(k, 5) * 1.6;
+        const vy = (noise(k, 6) - 0.6) * 1.6;
+        const p = [2]f64{ start[0] + vx * life, start[1] + vy * life + 0.08 * life * life };
+        const shades = [_]palette.Color{ .pink, .red, .wine };
+        const color = shades[@as(usize, @intFromBool(life >= 3)) + @intFromBool(life >= 6)];
+        if (k % 7 == 0 and life < 4) {
+            form_fx.twinkle(c, p[0], p[1], .snow);
+        } else c.put(p[0], p[1], color);
+        if (k % 3 == 0 and life < 7) c.put(p[0] - 1, p[1], .wine);
+    }
+}
 
 /// the forge's circle: a ring of blood standing in front of the vampire at neck height, seen
 /// edge on (narrow), its eight runes lit one by one as the charge fills, a wine haze inside,
@@ -757,13 +809,12 @@ fn forge_bling(c: Canvas, hilt: [2]f64, circle: [2]f64, length: f64, age: usize)
     );
 }
 
-/// the great sword (light hold, full charge only; round 5: "not from above, it should shoot
-/// from neck height ... come out from a growing circle with effects in front of the player"):
-/// a circle of blood opens in front of him at neck height and grows, blood streaming into it
-/// from the shield and the grass; the hilt sits in it and the blade grows out of it forward, a
-/// spark at its growing tip, runes running along its core; full: the bling; let go, it shoots
-/// flat through the crabs at neck height, dips and buries itself beyond in a fan of thorns,
-/// the circle collapses behind it; it quivers and melts home
+/// the great sword (light hold, full charge only; round 5: from a circle at neck height; round
+/// 6: grows whole, no landing): a circle of blood opens in front of him at neck height and
+/// grows, blood streaming into it from the shield and the grass; the sword sits in it, small,
+/// and grows whole, a spark at its tip, runes along its core; full: the bling; let go, it
+/// shoots flat through the crabs, tilts up into the sky and comes apart there, its blood
+/// flying home
 fn forge(env: Env) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, "conduct");
     const out = try env.arena.alloc(Canvas, forge_frames);
@@ -788,52 +839,24 @@ fn forge(env: Env) ![]Canvas {
         if (vampire_sets.since(t, forge_launch)) |a| {
             circle_r *= 1 - vampire_sets.ease_in(std.math.clamp(float(a) / 5, 0, 1));
         }
-        var b = great_blade;
-        b.length = 3 + 37 * vampire_sets.ease_in(grow);
-        var at = circle;
+        const b = scaled(great_blade, 0.18 + 0.82 * grow * grow * (3 - 2 * grow));
+        var at = [2]f64{ circle[0] - b.grip * 0.2, circle[1] };
         var angle: f64 = 0;
-        var flown: f64 = 0;
-        const buried = [2]f64{ forge_stick_x - 33, gy - 21.6 };
-        if (vampire_sets.since(t, forge_launch)) |a| {
-            const u = std.math.clamp(float(a) / float(forge_stick - forge_launch), 0, 1);
-            flown = u * u;
-            const dip = std.math.clamp((flown - 0.6) / 0.4, 0, 1);
-            at = .{
-                vampire_sets.lerp(circle[0], buried[0], flown),
-                vampire_sets.lerp(circle[1], buried[1], dip),
-            };
-            angle = dip * 0.6;
-        }
-        const stuck = vampire_sets.since(t, forge_stick);
-        if (stuck) |a| {
-            at = buried;
-            angle = 0.6 + @sin(float(a) * 1.7) * 0.06 * @max(0, 1 - float(a) / 8);
+        const thrown = vampire_sets.since(t, forge_launch);
+        if (thrown) |a| {
+            const path = forge_path(circle, a);
+            at = path.at;
+            angle = path.angle;
         }
         const stacks: f64 = 3 - grow * 2;
         vampire_sets.shield(c.*, forge_cx, gy, stacks, t, .back);
         vampire_sets.fx_shadow(c.*, forge_cx, gy, 6);
-        if (stuck) |a| {
-            thorn_fan(c.*, forge_stick_x, a);
-            if (a < 7) form_fx.loop(
-                c.*,
-                forge_stick_x,
-                gy + 1,
-                6 + float(a) * 7,
-                1.5 + float(a) * 1.6,
-                if (a < 2) .snow else .red,
-                if (a < 2) 0 else 2,
-                0,
-            );
-            if (a < 10) vampire_sets.dust(c.*, forge_stick_x, gy, a, 18);
-        }
         for (crabs, 0..) |mx, k| {
             var struck: ?usize = null;
-            if (vampire_sets.since(t, forge_launch)) |a| {
+            if (thrown) |a| {
                 var s: usize = 0;
                 while (s <= a) : (s += 1) {
-                    const u = std.math.clamp(float(s) / float(forge_stick - forge_launch), 0, 1);
-                    const tip = vampire_sets.lerp(circle[0], buried[0], u * u) + 40;
-                    if (tip >= mx - 6) {
+                    if (forge_path(circle, s).at[0] + great_blade.length >= mx - 6) {
                         struck = a - s;
                         break;
                     }
@@ -870,22 +893,23 @@ fn forge(env: Env) ![]Canvas {
                 if (life < 6) c.put(p[0], p[1] + 1, .wine);
             }
         }
-        if (flown > 0 and stuck == null) {
+        if (thrown) |a| if (t < forge_dissolve + 2) {
             var x = circle[0] + 2;
             while (x < at[0]) : (x += 1) {
-                const keep = 0.95 - (at[0] - x) / 120;
+                const keep = (0.95 - (at[0] - x) / 120) * (1 - float(a) / 10);
                 put_keep(c.*, .{ x, circle[1] }, .red, keep);
                 put_keep(c.*, .{ x, circle[1] - 1 }, .pink, keep * 0.6);
                 put_keep(c.*, .{ x, circle[1] + 1 }, .wine, keep * 0.7);
             }
-        }
+        };
         if (t < forge_launch + 6) forge_circle(c.*, circle, circle_r, grow, t);
-        if (vampire_sets.since(t, forge_launch)) |a| if (a < 6) {
+        if (thrown) |a| if (a < 6) {
             form_fx.star(c.*, circle[0], circle[1], 6 - float(a), 9 - float(a), &.{ .snow, .pink });
             vampire_sets.spray(c.*, circle[0], circle[1], gy, a, 91, 8, -1.6, 1.4);
         };
-        const melt = if (vampire_sets.since(t, forge_melt)) |a| 1 - float(a) / 8 else 1;
-        if (melt > 0) sword_art(c.*, at, angle, b, t, melt);
+        if (vampire_sets.since(t, forge_dissolve)) |a| {
+            sword_dissolve(c.*, at, angle, b, a, t);
+        } else sword_art(c.*, at, angle, b, t, 1);
         if (t >= forge_open + 2 and t < forge_full) {
             const end = [2]f64{ at[0] + b.length, at[1] };
             for (0..4) |k| {
@@ -900,7 +924,7 @@ fn forge(env: Env) ![]Canvas {
             c.put(at[0] + rune, at[1], .snow);
         }
         if (vampire_sets.since(t, forge_full)) |a| forge_bling(c.*, at, circle, b.length, a);
-        if (vampire_sets.since(t, forge_melt)) |a| {
+        if (vampire_sets.since(t, forge_dissolve + 8)) |a| {
             var p: usize = 0;
             while (p < 5) : (p += 1) {
                 const u = vampire_sets.ease_in(std.math.clamp(
@@ -910,10 +934,10 @@ fn forge(env: Env) ![]Canvas {
                 ));
                 vampire_sets.drop_home(
                     c.*,
-                    .{ forge_stick_x - 10, gy - 14 },
+                    .{ forge_far_x + 10, circle[1] - 10 },
                     .{ forge_cx + 2, gy - 13 },
                     u,
-                    24,
+                    20,
                 );
             }
         }
@@ -922,36 +946,8 @@ fn forge(env: Env) ![]Canvas {
     return out;
 }
 
-fn thorn_color(rise: f64, height: f64) palette.Color {
-    if (rise > height - 1.5) return .snow;
-    return if (rise > height - 4) .pink else .red;
-}
-
-/// blood thorns bursting up round a buried blade, leaning out, lit at their tips, sinking back
-fn thorn_fan(c: Canvas, x: f64, age: usize) void {
-    if (age > 22) return;
-    const grow = @min(1, float(age) / 3) * (1 - std.math.clamp(float(age -| 14) / 8, 0, 1));
-    for (0..9) |k| {
-        const off = (float(k) - 4) * 5;
-        const height = (6 + noise(k, 41) * 10) * grow;
-        const lean = off * 0.06;
-        var rise: f64 = 0;
-        while (rise < height) : (rise += 1) {
-            const px = x + off + lean * rise;
-            const py = gy - rise;
-            c.put(
-                px,
-                py,
-                thorn_color(rise, height),
-            );
-            if (rise < height * 0.5) c.put(px + 1, py, .wine);
-        }
-    }
-}
-
-// round 6 (the user 2026-12-20, round 5 verdict): the heavy is the whirl of blades, thinner
-// blades, by level, better movement, an eased spin up, a quick vanish; the heavy hold is the
-// whirl held longer with an extra move and particles
+// the heavy is the whirl of blades by level (round 5); the heavy hold the whirl held longer, its
+// blades shot out at the end (round 6)
 const heavy_crabs = [_]f64{ 48, 72, 138, 162 };
 const heavy_cx: f64 = 104;
 const whirl_gather = 6;
@@ -1211,10 +1207,11 @@ fn heavy_whirl3(env: Env) ![]Canvas {
 
 const hold_frames = 104;
 const hold_full = 62;
-const hold_tighten = 64;
-const hold_fling = 70;
-const hold_burst = 82;
+const hold_fling = 66;
+const hold_burst = 78;
 const hold_blades_max = 9;
+/// the whirl's crabs and two farther out, past the orbit, for the blades shot out at the end
+const hold_crabs = heavy_crabs ++ [_]f64{ 20, 190 };
 
 /// the held whirl: a new blade joins every 7 frames while it charges, up to nine
 fn hold_blades(t: usize) usize {
@@ -1226,29 +1223,36 @@ const HoldWiden = struct {
     fn at(_: HoldWiden, t: usize) f64 {
         const span = float(hold_full - whirl_gather);
         const grow = std.math.clamp(float(t -| whirl_gather) / span, 0, 1);
-        if (t < hold_tighten) return 4 + grow * 14;
-        const u = vampire_sets.ease_in(std.math.clamp(float(t - hold_tighten) / 6, 0, 1));
-        return vampire_sets.lerp(18, -26, u);
+        return 4 + grow * 14;
     }
 };
 
-/// the held whirl's blade `k` flung out at the fling: tip first along the line from the middle
-/// out past its slot, fast, then stuck where it hit a crab or the ground
-fn flung_at(k: usize, t: usize, cx: f64) ?WhirlAt {
+/// the held whirl's blade `k` shot out at the fling (round 6: "the end should just shoot out in
+/// all directions where they were"): from its spot on the orbit straight outward, tip first,
+/// fast, stopped where it hits a crab, else on off the screen
+fn flung_at(whirl: Whirl, k: usize, t: usize, cx: f64) ?WhirlAt {
     const age = vampire_sets.since(t, hold_fling) orelse return null;
-    const a = float(k) / float(hold_blades_max) * tau + 0.3;
-    const dir = [2]f64{ @cos(a), @sin(a) * 0.3 };
-    const len = std.math.hypot(dir[0], dir[1]);
-    const ux = dir[0] / len;
-    const uy = dir[1] / len;
-    const fly = @min(110, vampire_sets.ease_out(std.math.clamp(float(age) / 6, 0, 1)) * 110);
-    var reach = fly;
-    for (heavy_crabs) |mx| {
-        const along_x = (mx - cx) / ux;
-        if (along_x > 8 and along_x < reach and @abs(cx + ux * along_x - mx) < 6) reach = along_x;
+    const from = whirl_blade_at(
+        whirl,
+        k,
+        float(hold_fling - whirl_gather),
+        (HoldWiden{}).at(hold_fling),
+        cx,
+    ).at;
+    const out = [2]f64{ from[0] - cx, from[1] - (gy - 13) };
+    const len = @max(0.001, std.math.hypot(out[0], out[1]));
+    const ux = out[0] / len;
+    const uy = out[1] / len;
+    var reach = vampire_sets.ease_in(std.math.clamp(float(age) / 5, 0, 1)) * 130;
+    for (hold_crabs) |mx| {
+        if (@abs(ux) < 0.2) continue;
+        const near_side: f64 = if (ux > 0) 4 else -4;
+        const along_x = (mx - near_side - from[0]) / ux;
+        const hit_y = from[1] + uy * along_x;
+        if (along_x > 0 and along_x < reach and @abs(hit_y - (gy - 10)) < 9) reach = along_x;
     }
     return .{
-        .at = .{ cx + ux * reach, gy - 13 + uy * reach },
+        .at = .{ from[0] + ux * reach, from[1] + uy * reach },
         .angle = std.math.atan2(uy, ux),
         .r = reach,
     };
@@ -1257,9 +1261,8 @@ fn flung_at(k: usize, t: usize, cx: f64) ?WhirlAt {
 /// the whirl held (heavy hold, level 3 look): the whirl keeps spinning while held, a blade joins
 /// every few frames (forged out of a drop from the shield) to nine, the orbit widens, he lifts
 /// off the ground and the red dark focus closes in; blood motes drawn in, the ground ring
-/// thickening; full: the bling; then the extra move: the blades draw in tight round him, spin
-/// faster, and are flung out tip first in every direction, impaling every crab in reach; they
-/// stand a moment and burst into drops that fly home
+/// thickening; full: the bling; then every blade shoots straight out from where it orbits, tip
+/// first, impaling the crabs in its line; they stand a moment and burst into drops that fly home
 fn whirl_hold(env: Env) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, "magic");
     const out = try env.arena.alloc(Canvas, hold_frames);
@@ -1279,8 +1282,7 @@ fn whirl_hold(env: Env) ![]Canvas {
         const lift: f64 = if (t >= 10 and t < hold_burst) 3 + @sin(float(t) * 0.3) * 1 else 0;
         const frame: usize = switch (t) {
             0...2 => 0,
-            3...hold_tighten - 1 => if ((t / 8) % 2 == 0) 4 else 9,
-            hold_tighten...hold_fling - 1 => 7,
+            3...hold_fling - 1 => if ((t / 8) % 2 == 0) 4 else 9,
             hold_fling...hold_fling + 10 => 8,
             else => 11,
         };
@@ -1303,15 +1305,15 @@ fn whirl_hold(env: Env) ![]Canvas {
             0.15 + charge * 0.25,
         );
         vampire_sets.fx_shadow(c.*, heavy_cx, gy, 6 - lift * 0.5);
-        for (heavy_crabs, 0..) |mx, k| {
+        for (hold_crabs, 0..) |mx, k| {
             const left = mx < heavy_cx;
-            const swept = whirl_struck(wide, t, mx, HoldWiden{}, hold_tighten, heavy_cx);
+            const swept = whirl_struck(wide, t, mx, HoldWiden{}, hold_fling, heavy_cx);
             var struck = swept.last;
             var impaled: ?usize = null;
-            for (0..hold_blades_max) |q| if (flung_at(q, t, heavy_cx)) |f| {
-                if (@abs(f.at[0] - mx) < 7 and f.r < 108) {
+            for (0..hold_blades_max) |q| if (flung_at(wide, q, t, heavy_cx)) |f| {
+                if (@abs(f.at[0] - mx) < 7 and f.r < 128) {
                     var first: usize = hold_fling;
-                    while (first <= t) : (first += 1) if (flung_at(q, first, heavy_cx)) |e| {
+                    while (first <= t) : (first += 1) if (flung_at(wide, q, first, heavy_cx)) |e| {
                         if (@abs(e.at[0] - mx) < 7) break;
                     };
                     impaled = t - first;
@@ -1344,7 +1346,15 @@ fn whirl_hold(env: Env) ![]Canvas {
             if (impaled) |a| if (a < 9) splash(c.*, x, gy - 11, a, k * 3 + 7, 1.2);
         }
 
-        vampire_sets.focus(c.*, .{ heavy_cx, gy - 14 }, 46, hold_focus_strength(t), .blood, t);
+        const opened = std.math.clamp(float(t -| hold_fling) / 4, 0, 1);
+        vampire_sets.focus(
+            c.*,
+            .{ heavy_cx, gy - 14 },
+            46 + 44 * opened,
+            hold_focus_strength(t),
+            .blood,
+            t,
+        );
 
         try cast.vampire.put(env.arena, c.*, frame, heavy_cx, gy - lift, .{});
         vampire_sets.eyes_flare(c.*, cast.vampire.mark("face", frame, heavy_cx, gy - lift), t);
@@ -1422,7 +1432,7 @@ fn whirl_hold(env: Env) ![]Canvas {
                 0,
             );
             for (0..hold_blades_max) |k| {
-                const f = flung_at(k, t, heavy_cx) orelse continue;
+                const f = flung_at(wide, k, t, heavy_cx) orelse continue;
                 if (t < hold_burst) {
                     var d: f64 = 6;
                     while (d < @min(f.r, 40)) : (d += 1) {
@@ -1442,7 +1452,7 @@ fn whirl_hold(env: Env) ![]Canvas {
             }
         }
         if (vampire_sets.since(t, hold_burst + 4)) |a| {
-            for (heavy_crabs, 0..) |mx, k| vampire_sets.drop_home(
+            for (hold_crabs, 0..) |mx, k| vampire_sets.drop_home(
                 c.*,
                 .{ mx, gy - 10 },
                 .{ heavy_cx, gy - 14 },

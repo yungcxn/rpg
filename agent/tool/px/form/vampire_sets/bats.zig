@@ -54,39 +54,11 @@ fn edge_tear(c: Canvas, from: [2]f64, age: usize, seed: usize) void {
     }
 }
 
-/// the wake of a bat flying in from the edge (round 5: the round 4 wake was too thick and hid
-/// the bat): a thin thread of night motes along the path it flew in its first `entry` frames,
-/// starting two frames behind it so the bat stays clear, a red spark now and then, the tear at
-/// the edge; `path.at(frame)` is where the bat was
-fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, entry: usize, seed: usize) void {
+/// the tear a bat breaks in through at the screen's edge (round 7: its trail is the flyer's
+/// own, the thread of motes along the whole path read sandy)
+fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, seed: usize) void {
     const age = vampire_sets.since(t, born) orelse return;
     if (age < 6) if (path.at(born)) |from| edge_tear(c, from, age, seed);
-    for (2..10) |k| {
-        if (k > age) break;
-        const then = t - k;
-        if (then >= born + entry) continue;
-        const at = path.at(then) orelse continue;
-        const next = path.at(then + 1) orelse continue;
-        const dx = next[0] - at[0];
-        const dy = next[1] - at[1];
-        const len = std.math.hypot(dx, dy);
-        if (len < 1.5) continue;
-        const nx = -dy / len;
-        const ny = dx / len;
-        const width = 0.5 + float(k) * 0.3;
-        const keep = 1 - float(k) / 10;
-        const count: usize = @intFromFloat(@round(len * 0.9));
-        for (0..count) |m| {
-            const along = (float(m) + noise(m, then + seed * 13)) / float(count);
-            const off = (noise(m + 40, then + seed * 13) - 0.5) * 2 * width;
-            const x = at[0] + dx * along + nx * off;
-            const y = at[1] + dy * along + ny * off + float(k) * 0.3;
-            if (!Canvas.keep_at(x, y, keep)) continue;
-            const spark = noise(m + 80, then + seed) > 0.85;
-            const body: palette.Color = if (k < 5) .purple else .navy;
-            c.put(x, y, if (spark) .red else body);
-        }
-    }
 }
 
 const flick_cycle = 18;
@@ -213,7 +185,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
             vampire_sets.eyes_flare(c.*, face, t);
         }
         for (live, 0..) |b, i| {
-            edge_wake(c.*, b, t, b.start, come, i + 3);
+            edge_wake(c.*, b, t, b.start, i + 3);
             if (vampire_sets.since(t, b.start + come)) |age| if (age < 5) {
                 vampire_sets.coat_burst(c.*, hand[0], hand[1], age, i + 1);
             };
@@ -416,7 +388,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
             if (level == 3) vampire_sets.coat_burst(c.*, cx + 8, gy - 10, age -| 2, 5);
         }
         for (0..count) |b| {
-            edge_wake(c.*, CloudPath{ .b = b, .how = how }, t, arrival(b, level), 6, b);
+            edge_wake(c.*, CloudPath{ .b = b, .how = how }, t, arrival(b, level), b);
             if (cloud_at(t, b, how)) |at| {
                 fly(c.*, at, cloud_at(t -| 1, b, how) orelse at, t, b);
             } else if (t < release) {
@@ -697,7 +669,7 @@ fn ward(env: Env) ![]Canvas {
             t,
         );
         for (bats) |bat| {
-            edge_wake(c.*, bat, t, ward_out + bat.b / 2, ward_entry, bat.b + 40);
+            edge_wake(c.*, bat, t, ward_out + bat.b / 2, bat.b + 40);
             const at = bat.at(t) orelse continue;
             if (at[1] >= center[1]) fly(c.*, at, bat.at(t -| 1) orelse at, t, bat.b);
         }
@@ -755,29 +727,49 @@ const hold_start = 5;
 const charge_full = 74;
 const gather_in = 80;
 const burst_at = 81;
-const rush_end = 97;
-const reform_at = 99;
 const hold_bats = 30;
 const hold_cx: f64 = 30;
 const hold_entry = 8;
-const rush_land: f64 = 186;
+
+/// the rush by level (round 6: quicker, longer and faster each level): where the colony lands
+/// and in how many frames it gets there
+const Rush = struct {
+    land: f64,
+    frames: usize,
+
+    fn of(level: u2) Rush {
+        return switch (level) {
+            0, 1 => .{ .land = 112, .frames = 6 },
+            2 => .{ .land = 136, .frames = 6 },
+            3 => .{ .land = 190, .frames = 6 },
+        };
+    }
+
+    fn end(r: Rush) usize {
+        return burst_at + r.frames;
+    }
+
+    fn reform(r: Rush) usize {
+        return r.end() + 2;
+    }
+};
 
 /// the frame ward bat `b` is born out of the coat while the heavy is held
 fn hold_born(b: usize) usize {
     return hold_start + 2 + b * (charge_full - hold_start - 10) / hold_bats;
 }
 
-/// the colony's front while it rushes (slow, then a rip through the crowd, then a brake)
-fn hold_front(t: usize) f64 {
-    const u = std.math.clamp(float(t -| burst_at) / float(rush_end - burst_at), 0, 1);
-    const eased = u * u * (3 - 2 * u);
-    return vampire_sets.lerp(hold_cx + 6, rush_land + 8, eased);
+/// the colony's front while it rushes: out at full speed at once, a short brake at the end
+fn hold_front(t: usize, rush: Rush) f64 {
+    const u = std.math.clamp(float(t -| burst_at) / float(rush.frames), 0, 1);
+    const eased = 1 - (1 - u) * (1 - u) * (1 - u);
+    return vampire_sets.lerp(hold_cx + 6, rush.land + 8, eased);
 }
 
 /// where held bat `b` is: born out of the coat into its ring (inner rings first, each ring
 /// wider, higher, turning the other way), drawn in tight at full charge, the arrowhead of the
 /// rush, then the spiral it reforms the body in
-fn hold_at(t: usize, b: usize) ?[2]f64 {
+fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
     const born = hold_born(b);
     if (t < born) return null;
     const ring = b / 10;
@@ -809,24 +801,25 @@ fn hold_at(t: usize, b: usize) ?[2]f64 {
     if (t < burst_at) return null;
     const row = float(b / 6);
     const col = float(b % 6) - 2.5;
-    const front = hold_front(t);
-    if (t < reform_at) {
+    const front = hold_front(t, rush);
+    if (t < rush.reform()) {
         const wobble = @sin(float(t) * 0.8 + float(b) * 1.7) * 1.5;
         return .{ front - row * 4 - @abs(col) * 3.5, gy - 13 + col * 2.6 + wobble };
     }
-    const u = vampire_sets.ease_in(float(t - reform_at) / 10);
+    const u = vampire_sets.ease_in(float(t - rush.reform()) / 10);
     if (u >= 1) return null;
     const spin = float(t) * 0.7 + float(b) * tau / 7;
     const r = (1 - u) * (8 + float(b % 5) * 2);
     const rise = float(b % 7) * 2 * (1 - u);
-    return .{ rush_land + @cos(spin) * r, gy - 11 - rise + @sin(spin) * r * 0.35 };
+    return .{ rush.land + @cos(spin) * r, gy - 11 - rise + @sin(spin) * r * 0.35 };
 }
 
 const HoldPath = struct {
     b: usize,
+    rush: Rush,
 
     fn at(p: HoldPath, t: usize) ?[2]f64 {
-        return hold_at(t, p.b);
+        return hold_at(t, p.b, p.rush);
     }
 };
 
@@ -853,8 +846,8 @@ fn sigil(c: Canvas, cx: f64, r: f64, t: usize, charge: f64) void {
 }
 
 /// the rush's scar: a furrow torn in the grass along the path, dark at the edges, drying
-fn rush_scar(c: Canvas, front: f64, t: usize) void {
-    const fade = 1 - std.math.clamp(float(t -| rush_end) / 26, 0, 1);
+fn rush_scar(c: Canvas, front: f64, t: usize, rush: Rush) void {
+    const fade = 1 - std.math.clamp(float(t -| rush.end()) / 26, 0, 1);
     var x = hold_cx + 6;
     while (x < front - 4) : (x += 1) {
         const seed: usize = @intFromFloat(x);
@@ -880,17 +873,17 @@ fn speed_lines(c: Canvas, front: f64, t: usize) void {
 
 /// the dark focus while the heavy is held: in from the screen's edges as the charge passes its
 /// half, closed at full, riding with the colony, gone after the reform
-fn hold_focus(t: usize) f64 {
+fn hold_focus(t: usize, rush: Rush) f64 {
     const half = (hold_start + charge_full) / 2;
     if (t < half) return 0;
     if (t < charge_full) return vampire_sets.ease_in(float(t - half) / float(charge_full - half));
-    if (t < reform_at + 8) return 1;
-    return 1 - std.math.clamp(float(t - reform_at - 8) / 14, 0, 1);
+    if (t < rush.reform() + 8) return 1;
+    return 1 - std.math.clamp(float(t - rush.reform() - 8) / 14, 0, 1);
 }
 
-fn hold_focus_center(t: usize) [2]f64 {
+fn hold_focus_center(t: usize, rush: Rush) [2]f64 {
     if (t < burst_at) return .{ hold_cx, gy - 12 };
-    return .{ std.math.clamp(hold_front(t) - 8, hold_cx, rush_land), gy - 12 };
+    return .{ std.math.clamp(hold_front(t, rush) - 8, hold_cx, rush.land), gy - 12 };
 }
 
 /// the heavy held (the bats' heavy hold, the user 2026-12-20): the ward grows while held, a
@@ -899,7 +892,8 @@ fn hold_focus_center(t: usize) [2]f64 {
 /// flash, every bat drawn in tight into the body, the body bursts into the colony in an
 /// arrowhead that tears through the crowd (wing streaks, a ribbon of night, shed motes, blood)
 /// and reforms at the far end in a spiral, the body growing out of a silhouette
-fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
+fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
+    const rush = Rush.of(level);
     const cast = try vampire_sets.Cast.load(env, "ward");
     const rush_rig = try env.rig("set_rush", Env.vampire_spec);
     const out = try env.arena.alloc(Canvas, hold_frames);
@@ -913,16 +907,16 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
             1,
         );
         var fed: f64 = 0;
-        const front = hold_front(t);
+        const front = hold_front(t, rush);
         var hit_at: [3]?usize = .{ null, null, null };
         for (crabs, 0..) |mx, k| {
             if (t < burst_at or front < mx - 4) continue;
             var at: usize = burst_at;
-            while (hold_front(at) < mx - 4) at += 1;
+            while (hold_front(at, rush) < mx - 4) at += 1;
             hit_at[k] = t - at;
             if (t - at > 16) fed += 1;
         }
-        const here = if (t < burst_at) hold_cx else rush_land;
+        const here = if (t < burst_at) hold_cx else rush.land;
         vampire_sets.shield(c.*, here, gy, fed, t, .back);
 
         // the charge: grass swirling round the feet, the glow under them, the rings' wind lines
@@ -946,11 +940,11 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
             sigil(c.*, hold_cx, 12 + 16 * charge, t, charge);
         }
         for (0..hold_bats) |b| {
-            const at = hold_at(t, b) orelse continue;
+            const at = hold_at(t, b, rush) orelse continue;
             if (t < gather_in and at[1] < gy - 12 - 2.5 * float(b / 10)) fly(
                 c.*,
                 at,
-                hold_at(t -| 1, b) orelse at,
+                hold_at(t -| 1, b, rush) orelse at,
                 t,
                 b,
             );
@@ -1003,7 +997,7 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
                 vampire_sets.drop_home(
                     c.*,
                     .{ mx + knock - 3, gy - 9 },
-                    .{ rush_land - 2, gy - 13 },
+                    .{ rush.land - 2, gy - 13 },
                     vampire_sets.ease_in(float(a -| 8) / 12),
                     12,
                 );
@@ -1012,10 +1006,10 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
 
         vampire_sets.focus(
             c.*,
-            hold_focus_center(t),
+            hold_focus_center(t, rush),
             vampire_sets.focus_pad,
-            hold_focus(t),
-            look,
+            hold_focus(t, rush),
+            .dusk,
             t,
         );
 
@@ -1046,28 +1040,28 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
             form_fx.ghost(c.*, rush_rig, 2, hold_cx, gy, .ink, 0.8 - float(age) * 0.25);
             vampire_sets.coat_burst(c.*, hold_cx, gy - 12, age, 11);
             vampire_sets.coat_burst(c.*, hold_cx + 4, gy - 6, age, 12);
-        } else if (vampire_sets.since(t, reform_at + 4)) |age| {
-            vampire_sets.fx_shadow(c.*, rush_land, gy, @min(6, 2 + float(age) * 0.6));
+        } else if (vampire_sets.since(t, rush.reform() + 4)) |age| {
+            vampire_sets.fx_shadow(c.*, rush.land, gy, @min(6, 2 + float(age) * 0.6));
             const frame: usize = switch (age) {
                 0...5 => 3,
                 6...13 => 4,
                 else => 5,
             };
             if (age < 4) {
-                vampire_sets.body_above(c.*, rush_rig, 3, rush_land, gy, gy + 2, .navy, true);
+                vampire_sets.body_above(c.*, rush_rig, 3, rush.land, gy, gy + 2, .navy, true);
                 try rush_rig.put(
                     env.arena,
                     c.*,
                     3,
-                    rush_land,
+                    rush.land,
                     gy,
                     .{ .flip = true, .keep = float(age) / 4 },
                 );
-            } else try rush_rig.put(env.arena, c.*, frame, rush_land, gy, .{ .flip = true });
-            if (age < 9) vampire_sets.coat_burst(c.*, rush_land, gy - 12, age, 14);
+            } else try rush_rig.put(env.arena, c.*, frame, rush.land, gy, .{ .flip = true });
+            if (age < 9) vampire_sets.coat_burst(c.*, rush.land, gy - 12, age, 14);
             if (age < 7) form_fx.loop(
                 c.*,
-                rush_land,
+                rush.land,
                 gy - 11,
                 4 + float(age) * 3,
                 3 + float(age) * 2,
@@ -1075,9 +1069,9 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
                 3,
                 float(t),
             );
-            if (age < 5) vampire_sets.dust(c.*, rush_land, gy, age, 12);
-            const face = rush_rig.mark("face", frame, rush_land, gy);
-            const eye_x = rush_land - (face.x - rush_land);
+            if (age < 5) vampire_sets.dust(c.*, rush.land, gy, age, 12);
+            const face = rush_rig.mark("face", frame, rush.land, gy);
+            const eye_x = rush.land - (face.x - rush.land);
             if (age < 10 and age % 3 != 2) {
                 c.put(eye_x - 1, face.y, .red);
                 c.put(eye_x - 2, face.y - 1, .pink);
@@ -1099,14 +1093,16 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
             if (age < 3) vampire_sets.hit(c.*, hold_cx, gy - 14, age, true);
         };
 
-        if (t >= burst_at and t < reform_at + 24) rush_scar(c.*, @min(front, rush_land), t);
-        if (t >= burst_at and t < rush_end + 2) speed_lines(c.*, front, t);
+        if (t >= burst_at and t < rush.reform() + 24) {
+            rush_scar(c.*, @min(front, rush.land), t, rush);
+        }
+        if (t >= burst_at and t < rush.end() + 2) speed_lines(c.*, front, t);
 
         // the rush trail: a ribbon of night along the path, its ground shadow, motes shed
-        if (t >= burst_at and t < reform_at + 16) {
-            const fade = 1 - std.math.clamp(float(t -| rush_end) / 14, 0, 1);
+        if (t >= burst_at and t < rush.reform() + 16) {
+            const fade = 1 - std.math.clamp(float(t -| rush.end()) / 14, 0, 1);
             var x = hold_cx + 4;
-            const tail_end = @min(front - 6, rush_land);
+            const tail_end = @min(front - 6, rush.land);
             while (x < tail_end) : (x += 1) {
                 const behind = (front - x) / 60;
                 const keep = (0.75 - behind * 0.6) * fade;
@@ -1128,29 +1124,17 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
             }
         }
         for (0..hold_bats) |b| {
-            const at = hold_at(t, b) orelse continue;
+            const at = hold_at(t, b, rush) orelse continue;
             if (t >= gather_in or at[1] >= gy - 12 - 2.5 * float(b / 10)) {
-                const before = hold_at(t -| 1, b) orelse .{ at[0] - 5, at[1] };
-                if (t >= burst_at and t < reform_at) {
-                    var d: f64 = 3;
-                    while (d < 11) : (d += 1) {
-                        const color: palette.Color = if (d < 6) .purple else .navy;
-                        if (Canvas.keep_at(
-                            at[0] - d,
-                            at[1],
-                            1.1 - d / 11,
-                        )) c.put(at[0] - d, at[1], color);
-                    }
-                }
+                const before = hold_at(t -| 1, b, rush) orelse .{ at[0] - 5, at[1] };
                 fly(c.*, at, before, t, b);
             }
         }
         for (0..hold_bats) |b| edge_wake(
             c.*,
-            HoldPath{ .b = b },
+            HoldPath{ .b = b, .rush = rush },
             t,
             hold_born(b),
-            hold_entry,
             b + 60,
         );
 
@@ -1181,11 +1165,11 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
                 );
             }
         }
-        if (vampire_sets.since(t, reform_at + 4)) |age| {
+        if (vampire_sets.since(t, rush.reform() + 4)) |age| {
             var p: usize = 10;
             while (p < 40) : (p += 8) if (vampire_sets.since(age, p)) |pa| vampire_sets.pop(
                 c.*,
-                rush_land - 2,
+                rush.land - 2,
                 gy - 13,
                 pa,
             );
@@ -1195,16 +1179,30 @@ fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
     return out;
 }
 
-fn ward_hold(env: Env) ![]Canvas {
-    return ward_hold_strip(env, .dusk);
+fn rush1(env: Env) ![]Canvas {
+    return ward_hold_strip(env, 1);
 }
 
-fn ward_hold_night(env: Env) ![]Canvas {
-    return ward_hold_strip(env, .night);
+fn rush2(env: Env) ![]Canvas {
+    return ward_hold_strip(env, 2);
 }
 
-fn ward_hold_blood(env: Env) ![]Canvas {
-    return ward_hold_strip(env, .blood);
+fn rush3(env: Env) ![]Canvas {
+    return ward_hold_strip(env, 3);
+}
+
+fn with_trail(env: Env, look: vampire_sets.Trail) ![]Canvas {
+    vampire_sets.trail = look;
+    defer vampire_sets.trail = .ribbon;
+    return flick_strip(env, 3);
+}
+
+fn flick3_echoes(env: Env) ![]Canvas {
+    return with_trail(env, .echoes);
+}
+
+fn flick3_wisps(env: Env) ![]Canvas {
+    return with_trail(env, .wisps);
 }
 
 const w = vampire_sets.side_w;
@@ -1215,23 +1213,13 @@ pub const strips = [_]FormStrip{
     .{ .name = "set_flick", .frames = n, .make = flick, .w = w, .h = h },
     .{ .name = "set_flick2", .frames = n, .make = flick2, .w = w, .h = h },
     .{ .name = "set_flick3", .frames = n, .make = flick3, .w = w, .h = h },
+    .{ .name = "set_flick3_echoes", .frames = n, .make = flick3_echoes, .w = w, .h = h },
+    .{ .name = "set_flick3_wisps", .frames = n, .make = flick3_wisps, .w = w, .h = h },
     .{ .name = "set_cloud", .frames = n, .make = cloud, .w = w, .h = h },
     .{ .name = "set_cloud2", .frames = n, .make = cloud2, .w = w, .h = h },
     .{ .name = "set_cloud3", .frames = n, .make = cloud3, .w = w, .h = h },
     .{ .name = "set_ward", .frames = n, .make = ward, .w = w, .h = h },
-    .{ .name = "set_ward_hold", .frames = hold_frames, .make = ward_hold, .w = w, .h = h },
-    .{
-        .name = "set_ward_hold_night",
-        .frames = hold_frames,
-        .make = ward_hold_night,
-        .w = w,
-        .h = h,
-    },
-    .{
-        .name = "set_ward_hold_blood",
-        .frames = hold_frames,
-        .make = ward_hold_blood,
-        .w = w,
-        .h = h,
-    },
+    .{ .name = "set_rush1", .frames = hold_frames, .make = rush1, .w = w, .h = h },
+    .{ .name = "set_rush2", .frames = hold_frames, .make = rush2, .w = w, .h = h },
+    .{ .name = "set_rush3", .frames = hold_frames, .make = rush3, .w = w, .h = h },
 };

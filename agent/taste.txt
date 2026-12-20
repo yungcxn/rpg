@@ -1088,3 +1088,20 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   quickly vanish, but their spinning accel curve should be eased. lets have no heavy hold from
   yours, lets just enhance the length and an extra animation and particles of the whirl of
   blades". "show all again in a review, complete"
+2026-12-20 page 2026-12-20-vampire-sets-6 round 6: 1: "drain 2 makes sense if it allows moving.
+  that could be a nice perk for level 2! keep that in mind. for the heavy bite, the shield
+  should move with the head a bit, as the player clips out in that biting animation ... i dont
+  like the name talons, find better fitting name". 2: "dusk is nice. but i dont see a difference
+  to night and blood? i hope you use them for certain other stuff. and i still dont like the bat
+  line, its so sandy... and id like the rush to be a bit quicker and not so slow, you should
+  enlarge the length by levels a bit, and the speed. vein is good". 4: "fragmented crescent is
+  nice, they could be a bit more shadowy tho. and the wings should not wing while loading, and
+  their physically off, and the should stem from an opened cape. the coat should open and
+  transform into the wings, winging heavily once when shooting. and there should be shadow clouds
+  behind the player if fitting. then the abyss is still goofy, he just dips in the ground. and
+  the beast coming out is also extremely goofy. it should leap out like a fish clapping once on
+  the ground, a shadow beast not so goofy tho". 5: "should not autotarget enemy and work in a
+  certain range but swing in front of the player... then the forge blade loading is goofy, it
+  could grow as a whole bigger and not just its blade longer, and its landing should not be
+  displayed, it should disintegrate in the sky and the held full is extremely goofy, the end
+  should just shoot out in all directions where they were"

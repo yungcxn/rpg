@@ -220,6 +220,9 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
         const face = cast.vampire.mark("face", frame, cx, at);
         const neck = cast.vampire.mark("neck", frame, cx, at);
         const mouth = [2]f64{ face.x + 2, face.y + 3 };
+        const stand_face = cast.vampire.mark("face", 0, cx, at);
+        const shield_x = cx + (face.x - stand_face.x) * 0.8;
+        const shield_at = at + @max(0, face.y - stand_face.y) * 0.6;
         var drunk: f64 = 0;
         if (vampire_sets.since(t, bite_at)) |age| drunk = @min(3, float(age) / 5);
         if (t > 46) drunk = 3;
@@ -242,7 +245,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
         } else if (air and t >= bite_at) mob_lift = @min(6, float(t - bite_at) * 1.5);
         const dark = vampire_sets.lerp(0.1, 0.55, float(t -| bite_at) / 18);
 
-        vampire_sets.shield(c.*, cx, at, drunk, t, .back);
+        vampire_sets.shield(c.*, shield_x, shield_at, drunk, t, .back);
         vampire_sets.fx_shadow(c.*, cx, gy, @max(2, 6 - body.lift / 5));
         try vampire_sets.crab(c.*, env.arena, cast, t, .{
             .x = mob_x,
@@ -370,7 +373,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
             t,
             if (air) 38 else 40,
         )) |age| vampire_sets.dust(c.*, cx, gy, age, 8);
-        vampire_sets.shield(c.*, cx, at, drunk, t, .front);
+        vampire_sets.shield(c.*, shield_x, shield_at, drunk, t, .front);
     }
     return out;
 }
