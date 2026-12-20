@@ -96,9 +96,21 @@ move("drain", 43000, [
     (STAND, CLOSED), (K.RISE, OPEN), (K.PALM, OPEN), (K.PALM_B, OPEN), (K.PALM, OPEN),
     (K.PALM_B, OPEN), (K.PALM, OPEN), (K.RISE, OPEN), (K.SETTLE, OPEN), (STAND, CLOSED),
 ])
+# level 2 (round 4 verdict: the hands must differ far more): lifted off the ground, both arms
+# thrown up and wide, claws spread, legs hanging, the cape spread out behind
+HOVER_RISE = lean(root=("loc", 0, 0, 0.8), pivot=(4, 0, 0), neck=(-4, 0, 0),
+                  upperarm_R=(-70, 0, 10), forearm_R=(-40, 0, 0), upperarm_L=(-60, 0, -10),
+                  forearm_L=(-40, 0, 0), cape=(-30, 0, 0), drape=("scale", 1.08))
+HOVER = lean(root=("loc", 0, 0, 2.4), pivot=(3, 0, 0), spine=(-4, 0, 0), neck=(-8, 0, 0),
+             upperarm_R=(-104, 0, 10), forearm_R=(0, 0, 0), upperarm_L=(-76, 0, -10),
+             forearm_L=(0, 0, 0), thigh_L=(-6, 0, -3), shin_L=(16, 0, 0), thigh_R=(-2, 0, 3),
+             shin_R=(12, 0, 0), cape=(-56, 0, 0), cape_low=(-34, 0, 0), drape=("scale", 1.16))
+HOVER_B = dict(HOVER, root=("loc", 0, 0, 2.9), upperarm_R=(-110, 0, 12),
+               upperarm_L=(-72, 0, -12), cape=(-62, 0, 0), cape_low=(-40, 0, 0),
+               drape=("scale", 1.2))
 move("drain2", 44000, [
-    (STAND, CLOSED), (K.RISE, OPEN), (K.PALMS, OPEN), (K.PALMS_B, OPEN), (K.PALMS, OPEN),
-    (K.PALMS_B, OPEN), (K.PALMS, OPEN), (K.RISE, OPEN), (K.SETTLE, OPEN), (STAND, CLOSED),
+    (STAND, CLOSED), (HOVER_RISE, OPEN), (HOVER, OPEN), (HOVER_B, OPEN), (HOVER, OPEN),
+    (HOVER_B, OPEN), (HOVER, OPEN), (HOVER_RISE, OPEN), (K.SETTLE, OPEN), (STAND, CLOSED),
 ])
 
 # bats: the flick of a wrist; the gather under the coat and the throw; the beckon; the summon

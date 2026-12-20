@@ -1041,3 +1041,27 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   vampire and swing really nicely with smear, and the sword is just casted when charged fully as
   a big sword flying with its tip flying forward". "again try to overhaul effects for all, and
   show all in a big review so i know what we said. also show the blood shield generally"
+2026-12-20 page 2026-12-20-vampire-sets-4 round 4: 1 shield "nice". 2: "the hand difference of
+  level 1 and 2 must be more visible for drain, and id like bite a" (cling). 3: "every bat its own
+  hitbox". 4: "from the screen edges, but pls thicker particles and more for them when they come
+  from the screen edges". 5: "a bitter difference across levels pls for light. then heavy a AND
+  b, the attacking bats should not return back into the circle thats too op. as creating the
+  circle is a one time cost, not permanently. the heavy hold is perfect, could have more effects
+  tho". 6: "the heavy does not need to have the enemies to fly so high, a bit lower is okay, but
+  make the slam more dramatic with a print in the ground full of blood. the heavy mob tear out
+  is nice. the heavy and light mob animations here need to be made compatible to allow
+  different typed mobs here at the same time being attackable by the heavy. and i wanted your
+  heavy to be the heavy hold always if you have nobody veined ... its a situationed attack". 7:
+  "the eyes flicker weird for light hold jaws hold, and the heavy, i want the start of the hold
+  to be with the wings, then when you hold long enough that he flies head first into the shadow
+  whole in the ground, and from there leaps as a beast out. you just spawn a small doggo, no the
+  beast is outside of the shape with the vampire in it. and a beast not a doggo. and heavy
+  effects there ... maybe making that extreme heavy first in level 3 allowed? think about
+  leveling deeply, and everything before that should wing an crescent bat, but i both think the
+  wings and the crescent winged bat are way too boring. redo both". 8: "the sword looks nice per
+  se, but should move way more and cleaner and fly through the sky to a bit emit that it has its
+  own life. and it should change across levels, like our weapons change. the light hold is
+  boring, the sword aswell, we could create a thicker handle and a sword not just looking like a
+  popsicle. heavy and heavy hold are okay, id like the blood rain to have an origin graphics
+  wise, and id like somehow to have them redone to have more of that sword stuff in there.
+  suggest multiple ideas for both heavy and heavy hold to fit with the light ones"

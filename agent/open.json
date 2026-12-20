@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 20:25",
+      "at": "2026-12-20 21:30",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 4: the round 3 verdict, the agreed shield, all sets",
+          "title": "vampire weapons round 5: the round 4 verdict, shadow ladder, sword ideas, levels",
           "state": "review",
           "notes": [
-            "round 4: 8 steps, 35 strips; asks: bat hitbox, bat origin, bite, ward, shadow heavy",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r4/page.py",
-            "decisions so far: kb/design/forms.txt weapon sets 2026-12-20 rounds 2 and 3"
+            "round 5: 5 steps; asks: shadow wings a b c, magic heavy a b c, hold a b c",
+            "open next round: a level 3 finisher for the drain (talons heavy hold)",
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r5/page.py, view.py"
           ],
-          "page": "2026-12-20-vampire-sets-4"
+          "page": "2026-12-20-vampire-sets-5"
         },
         {
           "id": "vampire-set-mockups",
@@ -999,6 +999,15 @@
           "notes": [
             "tree-bake lane: a line wrap only, tri differs at line 178553 (bark ring 504,510)",
             "nondeterminism or an occluded part; px tree renders 0 px different"
+          ]
+        },
+        {
+          "id": "px-long-lines",
+          "title": "a wrap step for px mockup code: lines over 100 cols split by trailing commas",
+          "state": "idea",
+          "notes": [
+            "done by hand twice: agent/scratch/r4/wrap.py, r5/wrap2.py (vampire sets rounds 4 and 5)",
+            "zig fmt splits a call or literal only with a trailing comma; textlint fails the gate"
           ]
         }
       ]

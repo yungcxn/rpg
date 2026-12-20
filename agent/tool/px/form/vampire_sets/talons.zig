@@ -416,7 +416,7 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
     });
     const flow_from = 7;
     const flow_to = 46;
-    const every: usize = if (level == 1) 13 else 10;
+    const every: usize = if (level == 1) 13 else 9;
     const spawn: usize = if (level == 1) 3 else 2;
     const flight: usize = if (level == 1) 13 else 15;
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
@@ -434,7 +434,7 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
         const drunk = float(@min(t, flow_to) -| flow_from);
         const stacks = @floor(drunk / float(every));
         vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
-        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        vampire_sets.fx_shadow(c.*, cx, gy, if (level == 1) 6 else 4);
         const shake: f64 = if (flowing and t % 2 == 0) 1 else 0;
         try vampire_sets.crab(c.*, env.arena, cast, t, .{
             .x = mob_x + shake,
@@ -460,7 +460,10 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
                 if (age > flight) continue;
                 const k = born / spawn;
                 const from = sources[k % sources.len];
-                const lift = 3 + form_fx.noise(k, side) * 7;
+                const lift = if (level == 1)
+                    3 + form_fx.noise(k, side) * 7
+                else
+                    float(12 - side * 10) + form_fx.noise(k, side) * 3;
                 vampire_sets.drop_home(
                     c.*,
                     .{ from[0] + shake, from[1] },
@@ -470,6 +473,10 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
                 );
             }
             if (!flowing or lowered) continue;
+            if (level == 2) {
+                blood_claw(c.*, .{ palm[0] + 2, palm[1] }, .{ mob_x - 2, gy - 9 }, t + side * 3);
+                continue;
+            }
             form_fx.loop(
                 c.*,
                 palm[0],
@@ -496,6 +503,34 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
         vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
     }
     return out;
+}
+
+/// level 2's hand: three hooked talons of blood, twice the hand's size, spread from the palm
+/// toward the mob, breathing in length, lit on top and at the tips, a dark ring round the hand
+fn blood_claw(c: Canvas, palm: [2]f64, toward: [2]f64, t: usize) void {
+    const base = std.math.atan2(toward[1] - palm[1], toward[0] - palm[0]);
+    const reach = 8 + float(t % 6) / 2;
+    const r = 3 + float(t % 4) * 0.5;
+    var a: f64 = 0;
+    while (a < std.math.tau) : (a += 0.35) {
+        if (!Canvas.keep_at(palm[0] + @cos(a) * r, palm[1], 0.6)) continue;
+        c.put(palm[0] + @cos(a) * r, palm[1] + @sin(a) * r * 0.8, .wine);
+    }
+    for (0..3) |k| {
+        const spread = (float(k) - 1) * 0.8;
+        var s: f64 = 1;
+        while (s <= reach) : (s += 0.5) {
+            const u = s / reach;
+            const bend = spread * (1 - 0.25 * u) + u * u * 0.45;
+            const x = palm[0] + @cos(base + bend) * s;
+            const y = palm[1] + @sin(base + bend) * s;
+            const root: palette.Color = if (u < 0.3) .wine else .red;
+            const lit: palette.Color = if (u > 0.6) .pink else root;
+            const color: palette.Color = if (u > 0.85) .snow else lit;
+            c.put(x, y, color);
+        }
+    }
+    c.put(palm[0], palm[1], .snow);
 }
 
 fn drain(env: Env) ![]Canvas {

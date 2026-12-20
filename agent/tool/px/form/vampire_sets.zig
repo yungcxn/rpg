@@ -551,13 +551,14 @@ pub fn smear(c: Canvas, points: []const [2]f64, age: usize) void {
     }
 }
 
-/// the vampire's eyes flaring while it feeds: a pink glint and a red halo px round the face
+/// the vampire's eyes flaring while it feeds: a pink glint on the eye, steady (the round 4
+/// halo blinked every 2 frames off the face: "the eyes flicker weird"), a slow red trail
+/// drifting off it
 pub fn eyes_flare(c: Canvas, face: Rig.Mark, t: usize) void {
+    c.put(face.x, face.y, .red);
     c.put(face.x + 1, face.y, .pink);
-    if (t % 4 < 2) {
-        c.put(face.x + 2, face.y - 1, .red);
-        c.put(face.x + 2, face.y + 1, .red);
-    }
+    const drift = float(t % 12) / 4;
+    if (drift < 2) c.put(face.x + 2 + drift, face.y - drift * 0.5, .red);
 }
 
 /// talon cuts for the exaggerated rake: lines a gap apart with clear grass between, fresh a

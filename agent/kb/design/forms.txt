@@ -72,6 +72,25 @@ design forms: the user's decisions on the forms (morphs)
   blade, crescent, shadow bat. Blood magic: light a flying blood sword (never in hand) with
   smears, light hold the great sword at full charge only, heavy nova, heavy hold exsanguinate
   in the nova's style.
+  Round 4 verdict (the user 2026-12-20; round 5 page shows the changes): the shield as drawn;
+  talons the cling bite (a), the drain's level 2 told by its hands far more; bats: every bat its
+  own hitbox, all bats stream in from the screen edges (thick, many particles), the light moves
+  differ far more by level, the ward both nips what walks in and darts out at mobs in reach, a
+  bat that strikes is spent (the ring is a one time cost and thins), the rush keeps its look with
+  more effects. Vein: the haul lifts lower, the slam leaves a print of blood in the ground; one
+  heavy hauls the light veined and tears the heavy veined at once; with no mob veined the heavy
+  is always the crimson reel's hold (situational). Shadow: jaws stays (the hold's eye flicker
+  fixed); one charge ladder for the heavy: the wings open at the hold's start, a release before
+  level 3 throws the shadow projectile (wings and projectile redone, round 5 asks), held to full
+  at level 3 the vampire dives head first into the hole and leaps out as a big beast himself.
+  Blood magic: the sword gets a thick hilt and lives (flies arcs through the sky, cleaner), its
+  look grows by level; great sword, heavy and heavy hold redone with more sword in them, the
+  blood rain from a seen source (round 5 asks).
+  Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
+  first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
+  finisher and the level 3 look; every move grows a bit each level. All five sets stay (the
+  user 2026-12-20, q and a): one from the start, four found or earned in the tree; the 2 or 3
+  weapon rule below holds for the other forms.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does
