@@ -969,9 +969,11 @@ pub fn charge_footfall(self: *const Player) ?u1 {
     return @intCast(step % 2);
 }
 
+/// a warp: the camera cuts to the player, no glide from where it stood
 pub fn place(self: *Player, pos: @Vector(2, i32)) void {
     self.pos = pos;
     self.prev_pos = pos;
+    self.camera_lag = .{};
 }
 
 test {

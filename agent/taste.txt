@@ -972,3 +972,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   the puff from motes and feathers level 3 - i mean the puff particles. new round"
 2026-12-20 page 2026-12-20-ebur-arrow-fx round 2 (1 the arcs by level; 2 levels 1-2 motes and
   feathers, a's stuck arrow; 3 level 3 light trace and star, c's puff, b's rays): "perfect - done"
+2026-12-20 page 2026-12-20-motion (the camera lag's settle on whole px: a glide, b beat, c replay,
+  d today): "do what you recommend is cleanest" (a glide)

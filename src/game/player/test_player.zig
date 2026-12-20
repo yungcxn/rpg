@@ -41,6 +41,17 @@ test "walk, run and diagonal speed" {
     try testing.expectEqual(spawn_at[1] - 4 * quarter_px_diagonal, player.pos[1]);
 }
 
+test "a warp cuts the camera's trail, no glide from where it stood" {
+    var player = Player.init(spawn_at);
+    for (0..30) |_| {
+        run_ticks(&player, .{ .x = 1, .run = true }, 1);
+        player.camera_lag.follow(player.pos - player.prev_pos);
+    }
+    try std.testing.expect(player.camera_lag.drawn(1)[0] > 8);
+    player.place(spawn_at);
+    try std.testing.expectEqual(@Vector(2, f32){ 0, 0 }, player.camera_lag.drawn(0.5));
+}
+
 test "a diagonal after a straight run steps both axes on the same ticks" {
     var player = Player.init(spawn_at);
     run_ticks(&player, .{ .x = 1, .run = true }, 5);

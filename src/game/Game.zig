@@ -351,7 +351,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.step_weapons();
     self.step_mobs();
     const crowns = self.step_body(stride);
-    self.player.camera_lag.follow(self.player.pos, self.player.pos - self.player.prev_pos);
+    self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
     self.step_ambience(crowns);
     self.step_clock();
     self.respawn_if_dead();

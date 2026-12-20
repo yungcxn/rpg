@@ -37,7 +37,17 @@ design game: the user's decisions on what the game is and how it looks
   on full pixels"): scene and light at view art size, one nearest stretch shifted by the
   camera's fraction; sprites at whole art px; the follow camera on whole art px too (page
   2026-12-18-ebur-twig step 2, the user: "camera whole px", over keeping its fraction: the
-  player wobbled 3 screen px), so only shake moves by a fraction; built 2026-12-18 (art-res).
+  player wobbled 3 screen px), so only shake and the camera lag move by a fraction; built
+  2026-12-18 (art-res). Motion (2026-12-20, motion-smooth; measured: a diagonal moved one axis
+  alone on up to 57% of steps, the stairs): a diagonal steps both axes on the same ticks
+  (fixed.lockstep), at a speed of whole quarter px a tick so the px steps fall on an even beat
+  (Player.diagonal_pace, the session's call); the camera trails the player by about 160 ms (the
+  user), the lag keeping its fraction for the stretch shift (page 2026-12-20-motion, a glide,
+  over a whole px beat, a replay of the player's path or a whole px decay: an eased curve on
+  whole px lands its last px further and further apart, the world stumbles 1 art px at a
+  time); its own fraction is constant while the speed holds, so the player stays still on the
+  screen, unlike the 12-18 follow. A warp (Player.place) cuts it; it steps with the world's
+  clock (a rewind's trace holds it).
   Then the sim's positions as i32 fixed point, 8 fraction bits, collision stepped per whole px
   (no tunneling). No rule against floats (the user 2026-12-19: "i dont have a float-forbidden
   rule", the goal is whole pixel graphics): positions take the sim's units, values that are no
