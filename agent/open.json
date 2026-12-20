@@ -25,7 +25,7 @@
       "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
       "topic": "weapons",
       "state": "review",
-      "at": "2026-12-20 01:47",
+      "at": "2026-12-20 02:20",
       "after": [],
       "notes": [
         "study archer patterns (volley, slow, charged shot), no copy; concept page first",
@@ -244,10 +244,13 @@
         {
           "id": "ebur-arrow-fx",
           "title": "the arrows' own trail, shards and impact (Kittygun's sparks stand in, Shots.zig)",
-          "state": "idea",
+          "state": "review",
           "notes": [
-            "noticed 2026-12-20: Shots.zig arrow_of shortcut, not in debt; creative: a b c page"
-          ]
+            "page steps 5-7 (levels 1-3): a real arrow (splinters, lodges), b light trace, c motes",
+            "built behind Shots.arrow_fx_concept (temp kinds a_ b_ c_ in particle/kind.zig)",
+            "after: keep the pick, drop the rest; scratch ebur-arrow-fx cap.sh, page.py"
+          ],
+          "page": "2026-12-20-ebur-sounds"
         }
       ]
     },
@@ -1095,7 +1098,8 @@
           "state": "ready",
           "notes": [
             "2026-12-13: dump with particle kind slow_mist added, reload HEAD lib, restore: panic",
-            "dump.zig should drop or default a value the new enum lacks, never index with it"
+            "dump.zig should drop or default a value the new enum lacks, never index with it",
+            "again 2026-12-20: hot reload after particle Id grew 45 to 62: index 170, len 62"
           ]
         },
         {

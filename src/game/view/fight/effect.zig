@@ -82,11 +82,23 @@ fn add_headed(
     const heading: u32 = @intFromFloat(@round((degrees + 90) / heading_degrees));
     var sheet_cell: layout.Cell = @bitCast(headings.cell(heading));
     sheet_cell.flip = dir[0] < 0;
-    const at = fixed.px_float(shots.pos[i]);
+    const at = fixed.px_float(shots.pos[i]) + quiver(shots, i, dir);
     const tiles: @Vector(2, f32) = .{ @floatFromInt(headings.w), @floatFromInt(headings.h) };
     const corner = at - tiles * @as(@Vector(2, f32), @splat(layout.tile_px / 2));
     const sprite = cell.sprite(corner[0], corner[1], @bitCast(sheet_cell), headings.w, headings.h);
     sorted.add_keyed(sprite, ground_key(shots, i));
+}
+
+// a lodged arrow shakes a px across its flight, every `quiver_ticks`, for its first
+// `quiver_span` ticks
+const quiver_ticks = 2;
+const quiver_span = 16;
+
+fn quiver(shots: *const Shots, i: usize, dir: @Vector(2, f32)) @Vector(2, f32) {
+    if (!shots.lodged(i)) return @splat(0);
+    const ticks = shots.lodged_ticks(i);
+    if (ticks >= quiver_span or ticks / quiver_ticks % 2 == 0) return @splat(0);
+    return @round(@Vector(2, f32){ -dir[1], dir[0] });
 }
 
 const heading_degrees = 22.5;

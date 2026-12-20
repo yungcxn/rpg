@@ -16,6 +16,8 @@ const combat = @import("../../fight/combat.zig");
 // sparks the thrown blade strikes off a wall
 const wall_sparks = 4;
 const art_burn = 1;
+// a lodged arrow's head sinks this far into what stopped it
+const lodge_sink = fixed.sub(3);
 
 /// a shot from the player or a mob, with its launch sound
 pub fn shoot(
@@ -41,18 +43,26 @@ pub fn step(scene: Scene) void {
 
     if (scene.tick % 2 == 0) for (0..shots.n) |i| {
         const spec = Shots.specs.getPtrConst(shots.kind[i]);
-        if (spec.cloud) continue;
+        if (spec.cloud or shots.lodged(i)) continue;
+        const trail = spec.trail orelse continue;
         const parts = scene.parts;
+        const speed = Shots.speed_at(spec, shots.age[i]);
+        const along = fixed.px_float(fixed.scale(shots.dir[i], speed)) *
+            @as(@Vector(2, f32), @splat(spec.trail_follow));
         const velocity = [3]f32{
-            parts.range(-0.2, 0.2),
-            parts.range(-0.1, 0.1),
+            along[0] + parts.range(-0.2, 0.2),
+            along[1] + parts.range(-0.1, 0.1),
             parts.range(-0.1, 0.1),
         };
-        parts.emit(spec.trail, shots.ground(i), spec.glow_z, velocity);
+        parts.emit(trail, shots.ground(i), spec.glow_z, velocity);
     };
 
     var i: usize = 0;
     while (i < shots.n) {
+        if (shots.lodged(i)) {
+            i += 1;
+            continue;
+        }
         const stop = strike(scene, i);
         if (stop == .flying) {
             i += 1;
@@ -66,13 +76,31 @@ pub fn step(scene: Scene) void {
             burn.blast(scene, ground_at, damage);
             continue;
         }
-        scene.parts.burst(spec.trail, ground_at, spec.glow_z, 8, 1.2, 0);
-        scene.parts.burst(spec.shards, ground_at, spec.glow_z, 3, 1, 0.8);
+        const lodging = stop == .wall and spec.lodge > 0;
+        if (lodging) {
+            scene.parts.burst(spec.shards, ground_at, spec.glow_z, 1, 0.6, 0.5);
+        } else {
+            if (spec.trail) |trail| scene.parts.burst(trail, ground_at, spec.glow_z, 8, 1.2, 0);
+            shed(scene, i, spec, ground_at);
+        }
         if (spec.impact) |pop| scene.parts.emit(pop, ground_at, spec.glow_z, .{ 0, 0, 0 });
         const heard = if (stop == .wall) spec.wall orelse spec.hit else spec.hit;
         if (heard) |sound| scene.play_at(sound, ground_at[0]);
+        if (lodging) {
+            shots.lodge(i, lodge_sink);
+            i += 1;
+            continue;
+        }
         shots.kill(i);
     }
+}
+
+// its shards all round where it stops, or flung back the way it came off the struck face
+fn shed(scene: Scene, i: usize, spec: *const Shots.Spec, at: @Vector(2, i32)) void {
+    const parts = scene.parts;
+    if (!spec.shards_back) return parts.burst(spec.shards, at, spec.glow_z, spec.shards_n, 1, 0.8);
+    const back = fixed.angle_of(-scene.shots.dir[i]);
+    parts.spray(spec.shards, at, spec.glow_z, spec.shards_n, back, 1.2, 1.1, 1);
 }
 
 const Stop = enum { flying, wall, body };
