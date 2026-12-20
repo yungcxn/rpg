@@ -82,36 +82,61 @@ pub fn ease_in(t: f64) f64 {
     return u * u;
 }
 
-/// the blood shield (kb/design/forms.txt): an airy red rim around the body growing with the
-/// stacks; the half behind the body first, the half in front after it; a fresh stack pops
+/// the blood shield as agreed 2026-12-04/05 (kb/design/forms.txt): a faint sphere of light
+/// round the vampire, its circle in perspective on the ground, a green heart going red to the
+/// rim, airy and transparent; its size the stacks (the armor), thinning as it fades; the back
+/// pass draws the ground circle's far half, the front pass the sphere and the near half
 pub const Half = enum { back, front };
+
+const Zone = struct { color: palette.Color, keep: f64 };
+
+/// the sphere's ramp by the distance from its middle (0..1): a dense red rim lit pink at the
+/// top left, a thin red band, sparse pink, the green heart
+fn shield_zone(d: f64, lit: bool) Zone {
+    if (d > 0.88) return .{ .color = if (lit) .pink else .red, .keep = 0.3 };
+    if (d > 0.7) return .{ .color = .red, .keep = 0.1 };
+    if (d > 0.42) return .{ .color = .pink, .keep = 0.05 };
+    return .{ .color = .lime, .keep = 0.07 };
+}
 
 pub fn shield(c: Canvas, cx: f64, gy: f64, stacks: f64, t: usize, half: Half) void {
     if (stacks <= 0.05) return;
-    const rx = 7 + 1.6 * stacks;
-    const ry = 3.2 + 0.7 * stacks;
-    const mid_y = gy - 12 - 0.4 * stacks;
-    const dots: usize = @intFromFloat(@round(34 + 8 * stacks));
-    for (0..dots) |i| {
-        const a = float(i) / float(dots) * std.math.tau + float(t) * 0.035;
-        const front = @sin(a) > 0;
-        if (front != (half == .front)) continue;
-        if ((i + t / 3) % 2 == 1) continue;
-        const x = cx + @cos(a) * rx;
-        const y = mid_y + @sin(a) * ry;
-        const lit = @cos(a) < -0.3 and @sin(a) < 0;
-        c.put(x, y, if (lit) .pink else .red);
+    const fade = std.math.clamp(stacks, 0, 1);
+    const r = 9 + 1.5 * stacks;
+    const vr = r * 1.08;
+    const mid_y = gy - 11 - 0.3 * stacks;
+    const shimmer = float(t / 3 % 4);
+    const ring_ry = r * 0.34;
+    const steps: usize = @intFromFloat(@round(r * 7));
+    for (0..steps) |i| {
+        const a = float(i) / float(steps) * std.math.tau + float(t) * 0.02;
+        const near = @sin(a) > 0;
+        if (near != (half == .front)) continue;
+        const x = cx + @cos(a) * r;
+        const y = gy + @sin(a) * ring_ry;
+        const density: f64 = if (near) 0.75 else 0.45;
+        if (!Canvas.keep_at(x + shimmer, y, density * fade)) continue;
+        c.put(x, y, if (near and @cos(a) < -0.4) .pink else .red);
     }
-    const arc_dots: usize = @intFromFloat(@round(22 + 6 * stacks));
-    for (0..arc_dots) |i| {
-        const a = float(i) / float(arc_dots) * std.math.pi;
-        const x = cx + @cos(a) * rx;
-        const y = mid_y - @sin(a) * (12 + 1.3 * stacks);
-        if (half == .front and @abs(@cos(a)) < 0.55) continue;
-        if (half == .back and @abs(@cos(a)) >= 0.55) continue;
-        if ((i + t / 4) % 3 == 0) continue;
-        c.put(x, y, if (@cos(a) < -0.2) .pink else .red);
+    if (half == .back) return;
+    var y = @floor(mid_y - vr);
+    while (y <= mid_y + vr) : (y += 1) {
+        var x = @floor(cx - r);
+        while (x <= cx + r) : (x += 1) {
+            const dx = (x - cx) / r;
+            const dy = (y - mid_y) / vr;
+            const d = @sqrt(dx * dx + dy * dy);
+            if (d > 1) continue;
+            const lit = dx < -0.2 and dy < -0.2;
+            const zone = shield_zone(d, lit);
+            if (Canvas.keep_at(x + shimmer, y + float(t / 5 % 4), zone.keep * fade)) {
+                c.put(x, y, zone.color);
+            }
+        }
     }
+    const glint_a = 3.75 + @sin(float(t) * 0.15) * 0.1;
+    c.put(cx + @cos(glint_a) * r * 0.78, mid_y + @sin(glint_a) * vr * 0.78, .snow);
+    if (stacks >= 3) c.put(cx + @cos(glint_a) * r * 0.66, mid_y + @sin(glint_a) * vr * 0.7, .snow);
 }
 
 /// a stack gained: a ring of pink and snow sparks flying out of the rim for a few frames
@@ -437,19 +462,6 @@ pub fn body_above(
 
 pub const strips = talons.strips ++ bats.strips ++ blood.strips ++
     vampire_sets_shadow.strips ++ magic.strips;
-
-/// drops caught but not yet a stack (3 make one): beads circling the chest
-pub fn pending(c: Canvas, cx: f64, gy: f64, count: usize, t: usize) void {
-    for (0..count) |k| {
-        const a = float(t) * 0.22 + float(k) * std.math.tau / 3;
-        const x = cx + @cos(a) * 9;
-        const y = gy - 13 + @sin(a) * 3;
-        c.put(x, y, .red);
-        c.put(x + 1, y, .red);
-        c.put(x, y + 1, .wine);
-        c.put(x, y - 1, .pink);
-    }
-}
 
 /// a drop flying home in the heal hit's style, a size smaller: a red head with a pink heart and
 /// a snow glint, its trail thinning to wine along the bowed path

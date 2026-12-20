@@ -1310,11 +1310,407 @@ fn nightfall(env: Env) ![]Canvas {
     return out;
 }
 
+// round 4 heavies (the user 2026-12-20: "night blade, the crescent and shadow bat ... mix and
+// match ... additional ideas, way more polished"): a the night blade's swing tears its
+// crescent free as a skimming wave; b the crescent breaks into a flock of shadow bats; c the
+// wing beat throws a shadow bat whose wings are crescent blades; d the blade curls into an
+// eclipse, a disc of night thrown low that carves the ground and comes back
+const Heavy = enum { wave, flock, winged, eclipse };
+const heavy_swing = 16;
+const heavy_crabs = [_]f64{ 104, 146 };
+
+const heavy_blade_keys = vampire_sets.timeline(&.{
+    .{ 0, 3 }, .{ 1, 13 }, .{ 2, 3 }, .{ 3, 10 }, .{ 10, 12 }, .{ 11, 1 },
+});
+const heavy_eclipse_keys = vampire_sets.timeline(&.{
+    .{ 0, 3 }, .{ 7, 13 }, .{ 8, 4 }, .{ 9, 6 }, .{ 10, 22 }, .{ 9, 4 }, .{ 11, 1 },
+});
+
+/// the charge before a heavy: ground darkening under the feet into a small pool, motes drawn
+/// to the hand, purple sparks off it, the eyes lit
+fn heavy_charge(c: Canvas, cx: f64, hand: [2]f64, t: usize, until: usize) void {
+    if (t < 3 or t >= until) return;
+    const u = float(t - 3) / float(until - 3);
+    form_fx.oval(c, cx, gy + 1, 5 + 8 * u, 1.5 + 2 * u, .ink, 0.3 + 0.4 * u);
+    for (0..@as(usize, @intFromFloat(6 + u * 10))) |k| {
+        const life = (t + k * 3) % 8;
+        const a = noise(k, (t + k * 3) / 8) * tau;
+        const r = 22 * (1 - float(life) / 8) + 2;
+        c.put(
+            hand[0] + @cos(a) * r,
+            hand[1] + @sin(a) * r * 0.6,
+            if (k % 3 == 0) .purple else .navy,
+        );
+    }
+    if (t % 3 == 0) form_fx.twinkle(c, hand[0] + 2, hand[1] - 3, .purple);
+}
+
+/// an ink burst where shadow strikes: a ragged blot growing, purple flecks flung, smoke
+fn ink_burst(c: Canvas, x: f64, y: f64, age: usize, seed: usize) void {
+    if (age > 9) return;
+    const t = float(age);
+    vampire_sets.murk(c, x, y, 3 + t * 1.3, 2 + t * 0.9, 0.95 - t * 0.09, float(seed));
+    for (0..8) |k| {
+        const a = noise(k, seed) * tau;
+        const v = 1.2 + noise(k + 2, seed) * 1.5;
+        c.put(
+            x + @cos(a) * v * t,
+            y + @sin(a) * v * t * 0.7 + 0.1 * t * t,
+            if (k % 2 == 0) .purple else .ink,
+        );
+    }
+}
+
+/// a crab struck by shadow: knocked, flashed, hurt, blackened, motes and blood
+fn shadow_crab(
+    c: Canvas,
+    env: Env,
+    cast: vampire_sets.Cast,
+    t: usize,
+    mx: f64,
+    struck: ?usize,
+    k: usize,
+) !void {
+    try vampire_sets.crab(c, env.arena, cast, t, .{
+        .x = mx + (if (struck) |a| vampire_sets.ease_out(float(a) / 5) * 9 else 0),
+        .gy = gy,
+        .hurt = if (struck) |a| (if (a < 10) a / 3 else null) else null,
+        .flash = struck == 0,
+        .dark = if (struck) |a| @min(0.45, 0.2 + float(a) * 0.01) else 0,
+    });
+    if (struck) |a| {
+        vampire_sets.hit(c, mx - 4, gy - 10, a, true);
+        if (a < 14) motes(c, mx, 8, t, 6, 23 + k);
+        vampire_sets.spray(c, mx - 4, gy - 10, gy, a, k * 9 + 51, 7, -0.7, 1.7);
+    }
+}
+
+fn heavy4(env: Env, comptime kind: Heavy) ![]Canvas {
+    const rig_name = switch (kind) {
+        .wave, .flock => "rake",
+        .winged => "wingshot",
+        .eclipse => "rake",
+    };
+    const cast = try vampire_sets.Cast.load(env, rig_name);
+    const out = try env.arena.alloc(Canvas, vampire_sets.frames);
+    const cx: f64 = 44;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(61);
+        const frame: usize = switch (kind) {
+            .wave, .flock => heavy_blade_keys[t],
+            .winged => shot_keys[t],
+            .eclipse => heavy_eclipse_keys[t],
+        };
+        const lift: f64 = if (kind == .winged) switch (frame) {
+            2 => 1,
+            3, 4, 5, 6 => 3,
+            7 => 1,
+            else => 0,
+        } else 0;
+        const body_y = gy - lift;
+        const hand_mark = cast.vampire.mark("hand", frame, cx, body_y);
+        const hand = [2]f64{ hand_mark.x, hand_mark.y };
+        const go = vampire_sets.since(t, if (kind == .winged) shot_beat else heavy_swing);
+
+        // where the thrown shadow is and which crabs it struck when
+        var head: f64 = -100;
+        var back: f64 = -100;
+        switch (kind) {
+            .wave => if (go) |a| {
+                head = cx + 14 + float(a) * 3 + float(a * a) * 0.18;
+            },
+            .flock => {},
+            .winged => if (go) |a| {
+                head = cx + 16 + float(a) * 6.5;
+            },
+            .eclipse => if (go) |a| {
+                const u = @min(1, float(a) / 14);
+                const ret = std.math.clamp(float(a -| 16) / 14, 0, 1);
+                head = vampire_sets.lerp(cx + 12, 178, vampire_sets.ease_out(u));
+                if (a >= 16) {
+                    back = head;
+                    head = vampire_sets.lerp(178, hand[0] + 4, vampire_sets.ease_in(ret));
+                }
+            },
+        }
+        var struck: [2]?usize = .{ null, null };
+        for (heavy_crabs, 0..) |mx, k| {
+            if (go == null) continue;
+            const a = go.?;
+            var at: usize = 0;
+            var found: ?usize = null;
+            while (at <= a) : (at += 1) {
+                const reach: f64 = switch (kind) {
+                    .wave => cx + 14 + float(at) * 3 + float(at * at) * 0.18,
+                    .winged => cx + 16 + float(at) * 6.5,
+                    .eclipse => vampire_sets.lerp(
+                        cx + 12,
+                        178,
+                        vampire_sets.ease_out(@min(1, float(at) / 14)),
+                    ),
+                    .flock => cx + 20 + float(at) * (4 + float(k) * 1.5),
+                };
+                if (reach >= mx - 8) {
+                    found = a - at;
+                    break;
+                }
+            }
+            struck[k] = found;
+            if (kind == .eclipse and a >= 16) {
+                const ret = std.math.clamp(float(a - 16) / 14, 0, 1);
+                const pos = vampire_sets.lerp(178, hand[0] + 4, vampire_sets.ease_in(ret));
+                if (pos <= mx + 2) {
+                    var at2: usize = 16;
+                    while (at2 <= a) : (at2 += 1) {
+                        const r2 = std.math.clamp(float(at2 - 16) / 14, 0, 1);
+                        if (vampire_sets.lerp(
+                            178,
+                            hand[0] + 4,
+                            vampire_sets.ease_in(r2),
+                        ) <= mx + 2) break;
+                    }
+                    struck[k] = a - at2;
+                }
+            }
+        }
+
+        heavy_charge(c.*, cx, hand, t, if (kind == .winged) shot_beat else heavy_swing);
+        if (kind == .eclipse) if (go) |a| {
+            var x = cx + 12;
+            const far = if (back > 0) back else head;
+            while (x < far) : (x += 1) {
+                const keep = 0.8 - float(a) * 0.015;
+                if (Canvas.keep_at(x, gy + 1, keep)) c.put(x, gy + 1, .ink);
+                if (Canvas.keep_at(x, gy, keep * 0.4)) c.put(x, gy, .navy);
+                if (@mod(x, 9) < 1 and a < 30) c.put(x, gy - 1, .sand);
+            }
+        };
+        if (kind == .wave) if (go) |a| {
+            var x = cx + 16;
+            while (x < head - 6) : (x += 1) {
+                if (Canvas.keep_at(x, gy + 1, 0.6 - float(a) * 0.015)) c.put(x, gy + 1, .navy);
+                if (@mod(x + float(t) * 2, 11) < 1) vampire_sets.murk(
+                    c.*,
+                    x,
+                    gy - 8 - float(a % 4),
+                    2,
+                    1.5,
+                    0.5,
+                    float(t),
+                );
+            }
+        };
+        vampire_sets.fx_shadow(c.*, cx, gy, 6 - lift);
+        for (heavy_crabs, struck, 0..) |mx, a, k| try shadow_crab(c.*, env, cast, t, mx, a, k);
+        try cast.vampire.put(env.arena, c.*, frame, cx, body_y, .{});
+        if (t >= 3 and go == null) vampire_sets.eyes_flare(
+            c.*,
+            cast.vampire.mark("face", frame, cx, body_y),
+            t,
+        );
+
+        switch (kind) {
+            .wave, .flock => {
+                const grown = std.math.clamp(float(t -| 3) / 10, 0, 1);
+                switch (frame) {
+                    1 => shadow_blade(c.*, hand, -2.0, 6 + 22 * grown, t),
+                    2 => shadow_blade(c.*, hand, 0.2, 28, t),
+                    3 => if (go) |a| (if (a < 6) shadow_blade(
+                        c.*,
+                        hand,
+                        1.4,
+                        26 - float(a) * 4,
+                        t,
+                    )),
+                    else => {},
+                }
+                if (go) |a| {
+                    blade_sweep(c.*, cx + 2, gy - 14, 30, -1.9, 1.2, a, t);
+                    if (a > 2 and a < 10) motes(c.*, hand[0], 4, t, 5, 17);
+                }
+            },
+            .winged => {
+                const neck = cast.vampire.mark("neck", frame, cx, body_y);
+                shadow_wings(c.*, .{ neck.x, neck.y + 2 }, frame, t);
+            },
+            .eclipse => {
+                const grown = std.math.clamp(float(t -| 3) / 12, 0, 1);
+                const top = [2]f64{ hand[0], hand[1] - 4 };
+                if (go == null and t >= 3) {
+                    night_orb(c.*, top[0], top[1], 1.5 + 4 * grown, t);
+                    form_fx.loop(
+                        c.*,
+                        top[0],
+                        top[1],
+                        3 + 5 * grown,
+                        3 + 5 * grown,
+                        .purple,
+                        3,
+                        float(t) * 0.4,
+                    );
+                    if (grown > 0.6) c.put(top[0] - 4 * grown, top[1] - 4 * grown, .snow);
+                }
+            },
+        }
+
+        if (go) |a| switch (kind) {
+            .wave => if (head < 214) {
+                const grow = 1 + @min(0.6, float(a) * 0.04);
+                crescent_big(c.*, head, gy - 11, grow, t);
+            },
+            .flock => {
+                if (a >= 2) for (0..5) |b| {
+                    const k = b % 2;
+                    const target = [2]f64{ heavy_crabs[k] - 6, gy - 12 };
+                    const born = [2]f64{ cx + 22 + float(b) * 2, gy - 26 + float(b) * 6 };
+                    const speed = 4 + float(k) * 1.5;
+                    const dist = std.math.hypot(target[0] - born[0], target[1] - born[1]);
+                    const u = float(a - 2) * speed / dist;
+                    if (u < 1) {
+                        const at = vampire_sets.arc_at(born, target, 6 + float(b) * 2, u);
+                        const span: f64 = 7;
+                        vampire_sets.great_bat(
+                            c.*,
+                            at[0],
+                            at[1],
+                            span,
+                            if ((t + b) % 4 < 2) -0.8 else 0.6,
+                            1,
+                        );
+                        for (1..4) |d| c.put(
+                            at[0] - 6 - float(d) * 2,
+                            at[1] + @sin(float(t + d + b)) * 1.5,
+                            if (d == 1) .purple else .navy,
+                        );
+                    } else {
+                        const age: usize = @intFromFloat((u - 1) * dist / speed);
+                        ink_burst(
+                            c.*,
+                            target[0] + float(b % 3) * 2,
+                            target[1] + float(b) - 2,
+                            age,
+                            b + 40,
+                        );
+                    }
+                };
+                if (a < 4) for (0..10) |k| {
+                    const ang = -1.4 + float(k) * 0.26;
+                    c.put(
+                        cx + 2 + @cos(ang) * (30 + float(a) * 2),
+                        gy - 14 + @sin(ang) * 22,
+                        if (k % 2 == 0) .purple else .ink,
+                    );
+                };
+            },
+            .winged => if (head < 214) {
+                const y = gy - 15 + @sin(float(a) * 0.7) * 2;
+                const beat: f64 = if ((t / 2) % 2 == 0) -0.7 else 0.5;
+                vampire_sets.great_bat(c.*, head, y, 13, beat, 1);
+                for (0..2) |side| {
+                    const sgn: f64 = if (side == 0) -1 else 1;
+                    var d: f64 = 4;
+                    while (d < 14) : (d += 1) {
+                        const wx = head - d * 0.5;
+                        const wy = y + sgn * d * (0.55 + beat * 0.1);
+                        c.put(wx + 2, wy, .purple);
+                        if (d > 9) c.put(wx + 3, wy, .snow);
+                    }
+                }
+                var x = cx + 16;
+                while (x < head - 10) : (x += 1) {
+                    if (Canvas.keep_at(x, y, 0.45 - float(a) * 0.012)) c.put(
+                        x,
+                        y + @sin(x * 0.3) * 2,
+                        .navy,
+                    );
+                    if (@mod(x, 7) < 1) c.put(x, y + 4 + @mod(x + float(t), 5), .purple);
+                }
+            } else ink_burst(c.*, 206, gy - 15, @intFromFloat((head - 214) / 6.5), 77),
+            .eclipse => if (a < 34) {
+                const spin = float(t) * 0.9;
+                night_orb(c.*, head, gy - 8, 6.5, t);
+                for (0..6) |k| {
+                    const ang = spin + float(k) * tau / 6;
+                    c.put(head + @cos(ang) * 8, gy - 8 + @sin(ang) * 8, .purple);
+                    c.put(head + @cos(ang + 0.2) * 9, gy - 8 + @sin(ang + 0.2) * 9, .snow);
+                }
+                form_fx.loop(c.*, head, gy - 8, 10, 10, .navy, 4, spin);
+                for (0..3) |k| {
+                    const life = (t + k * 2) % 6;
+                    const dir: f64 = if (a < 16) -1 else 1;
+                    c.put(
+                        head + dir * (8 + float(life) * 2),
+                        gy - float(life) - float(k),
+                        if (life < 3) .sand else .lime,
+                    );
+                }
+            } else if (a < 38) {
+                form_fx.loop(
+                    c.*,
+                    hand[0],
+                    hand[1],
+                    3 + float(a - 34) * 2,
+                    3 + float(a - 34) * 2,
+                    .purple,
+                    3,
+                    0,
+                );
+            },
+        };
+    }
+    return out;
+}
+
+/// the blade's crescent torn free, bigger as it goes: a tall arc of night skimming the ground,
+/// a snow glint on its leading edge, purple behind it, ink, flecks peeling off
+fn crescent_big(c: Canvas, x: f64, y: f64, grow: f64, t: usize) void {
+    var a: f64 = -1.3;
+    while (a <= 1.3) : (a += 0.04) {
+        const thick = @cos(a) * 6 * grow;
+        var k: f64 = 0;
+        while (k < thick) : (k += 1) {
+            const px = x + @cos(a) * (12 * grow - k);
+            const py = y + @sin(a) * 12 * grow;
+            const deep: palette.Color = if (k < 4) .navy else .ink;
+            const inner: palette.Color = if (k < 2.5) .purple else deep;
+            c.put(px, py, if (k < 1) (if (@abs(a) < 0.5) .snow else .pink) else inner);
+        }
+    }
+    for (0..7) |k| {
+        const age = (t + k * 2) % 7;
+        c.put(
+            x - 6 - float(age) * 2.5,
+            y + (float(k) - 3) * 3.5 - float(age) * 0.5,
+            if (age < 3) .purple else .navy,
+        );
+    }
+}
+
+fn heavy_wave(env: Env) ![]Canvas {
+    return heavy4(env, .wave);
+}
+
+fn heavy_flock(env: Env) ![]Canvas {
+    return heavy4(env, .flock);
+}
+
+fn heavy_winged(env: Env) ![]Canvas {
+    return heavy4(env, .winged);
+}
+
+fn heavy_eclipse(env: Env) ![]Canvas {
+    return heavy4(env, .eclipse);
+}
+
 const w = vampire_sets.side_w;
 const h = vampire_sets.side_h;
 const n = vampire_sets.frames;
 
 pub const strips = [_]FormStrip{
+    .{ .name = "set_heavy_wave", .frames = n, .make = heavy_wave, .w = w, .h = h },
+    .{ .name = "set_heavy_flock", .frames = n, .make = heavy_flock, .w = w, .h = h },
+    .{ .name = "set_heavy_winged", .frames = n, .make = heavy_winged, .w = w, .h = h },
+    .{ .name = "set_heavy_eclipse", .frames = n, .make = heavy_eclipse, .w = w, .h = h },
     .{ .name = "set_jaws", .frames = n, .make = jaws, .w = w, .h = h },
     .{ .name = "set_jaws_hold", .frames = n, .make = jaws_hold, .w = w, .h = h },
     .{ .name = "set_hands", .frames = n, .make = hands, .w = w, .h = h },

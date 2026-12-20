@@ -61,10 +61,12 @@ const cyborg_shots = blk: {
 
 const set_shots = blk: {
     const side = [_][]const u8{
-        "rake",     "bite", "drain", "drain2", "flick", "cloud", "point", "canopy", "lash",
-        "sever",    "bind", "swipe", "sink",   "walk",  "ward",  "bomb",  "vortex", "rush",
-        "heave",    "slam", "reel",  "lance",  "web",   "kneel", "shade", "magic",  "wingshot",
-        "greatbat",
+        "rake",  "bite",   "drain",    "drain2",   "flick",      "cloud",
+        "point", "canopy", "lash",     "sever",    "bind",       "swipe",
+        "sink",  "walk",   "ward",     "bomb",     "vortex",     "rush",
+        "heave", "slam",   "reel",     "lance",    "web",        "kneel",
+        "shade", "magic",  "wingshot", "greatbat", "leap_cling", "leap_air",
+        "tear",  "haul",   "conduct",
     };
     const front = [_][]const u8{"burst"};
     const down = "paste face agent/workfiles/art/vampire/face_down.txt 5 1.4";

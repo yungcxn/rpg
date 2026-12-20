@@ -395,3 +395,85 @@ move("magic", 68000, [
     (K.SETTLE, OPEN), (READY, ARMS),
 ])
 SHOTS.append(("set_walk", "walk", "right", [V.WALK + 8 * i for i in range(6)], CLOSED))
+
+# round 4: the leaping bite clinging on the shell (a) or fully in the air (b); the vein torn out
+# of a heavy mob (the strain, the slip, the rip) and the haul up and slam of a light one; the
+# blood sword conducted by the hand
+LEAP = lean(root=("loc", 0, 0, 0.4), pivot=(60, 0, 0), neck=(-34, 0, 0),
+            upperarm_R=(-70, 0, 6), forearm_R=(-10, 0, 0), upperarm_L=(-64, 0, -6),
+            forearm_L=(-10, 0, 0), thigh_L=(60, 0, 0), shin_L=(50, 0, 0), thigh_R=(74, 0, 0),
+            shin_R=(30, 0, 0), cape=(-60, 0, 0), cape_low=(-30, 0, 0), drape=("scale", 1.08))
+CLING = lean(root=("loc", 0, 0, 0.2), pivot=(64, 0, 0), neck=(-40, 0, 0),
+             upperarm_R=(-70, 0, 10), forearm_R=(-30, 0, 0), upperarm_L=(-70, 0, -10),
+             forearm_L=(-30, 0, 0), thigh_L=(-60, 0, 0), shin_L=(100, 0, 0),
+             thigh_R=(-50, 0, 0), shin_R=(100, 0, 0), cape=(-50, 0, 0), cape_low=(-30, 0, 0))
+CLING_BITE = dict(CLING, neck=(-12, 0, 0), pivot=(70, 0, 0), cape=(-56, 0, 0))
+CLING_BITE2 = dict(CLING, neck=(-2, 0, 0), pivot=(74, 0, 0), cape=(-44, 0, 0))
+KICK = lean(root=("loc", 0, 0, 0.6), pivot=(-30, 0, 0), spine=(-10, 0, 0), neck=(10, 0, 0),
+            upperarm_R=(30, 0, 20), forearm_R=(-20, 0, 0), upperarm_L=(30, 0, -20),
+            forearm_L=(-20, 0, 0), thigh_L=(-80, 0, 0), shin_L=(10, 0, 0), thigh_R=(-60, 0, 0),
+            shin_R=(30, 0, 0), cape=(30, 0, 0), cape_low=(14, 0, 0))
+move("leap_cling", 69000, [
+    (STAND, CLOSED), (K.COIL, ARMS), (LEAP, ARMS), (CLING, ARMS), (CLING_BITE, ARMS),
+    (CLING_BITE2, ARMS), (KICK, ARMS), (CROUCH, ARMS), (READY, ARMS), (STAND, CLOSED),
+])
+
+UP_W = lean(root=("loc", 0, 0, 1.0), pivot=(20, 0, 0), spine=(-10, 0, 0),
+            upperarm_L=(-30, 0, -120), upperarm_R=(-30, 0, 120), forearm_L=(0, 0, -10),
+            forearm_R=(0, 0, 10), thigh_L=(-50, 0, 0), shin_L=(80, 0, 0), thigh_R=(-20, 0, 0),
+            shin_R=(60, 0, 0), cape=(-40, 0, 0), drape=("scale", 1.12))
+APEX_W = dict(UP_W, pivot=(40, 0, 0), neck=(-20, 0, 0), upperarm_L=(-60, 0, -140),
+              upperarm_R=(-60, 0, 140), cape=(-50, 0, 0))
+DIVE = lean(pivot=(70, 0, 0), neck=(-44, 0, 0), upperarm_R=(-70, 0, 30),
+            forearm_R=(-20, 0, 0), upperarm_L=(-64, 0, -30), forearm_L=(-20, 0, 0),
+            thigh_L=(60, 0, 0), shin_L=(40, 0, 0), thigh_R=(74, 0, 0), shin_R=(20, 0, 0),
+            cape=(-70, 0, 0), cape_low=(-40, 0, 0), drape=("scale", 1.1))
+AIR_BITE = dict(DIVE, neck=(-20, 0, 0), upperarm_R=(-40, 0, 20), upperarm_L=(-40, 0, -20),
+                forearm_R=(-60, 0, 0), forearm_L=(-60, 0, 0))
+PULL_UP = lean(root=("loc", 0, 0, 0.6), pivot=(10, 0, 0), spine=(-14, 0, 0), neck=(-10, 0, 0),
+               upperarm_L=(-20, 0, -110), upperarm_R=(-20, 0, 110), thigh_L=(-60, 0, 0),
+               shin_L=(70, 0, 0), thigh_R=(-60, 0, 0), shin_R=(70, 0, 0), cape=(-30, 0, 0),
+               drape=("scale", 1.1))
+move("leap_air", 70000, [
+    (STAND, CLOSED), (K.COIL, ARMS), (UP_W, OPEN), (APEX_W, OPEN), (DIVE, OPEN),
+    (AIR_BITE, OPEN), (PULL_UP, OPEN), (CROUCH, ARMS), (READY, ARMS), (STAND, CLOSED),
+])
+
+SLIP = lean(root=("loc", 0, 0, -0.6), pivot=(26, 0, 0), neck=(-12, 0, 0),
+            upperarm_R=(-100, 0, 6), forearm_R=(0, 0, 0), upperarm_L=(-100, 0, -6),
+            forearm_L=(0, 0, 0), thigh_L=(-40, 0, 0), shin_L=(30, 0, 0), thigh_R=(30, 0, 0),
+            shin_R=(10, 0, 0), cape=(-20, 0, 0))
+BRACE = dict(HEAVE2, pivot=(-30, 0, 0), spine=(-20, 0, 0), root=("loc", 0, 0, -1.1),
+             thigh_L=(-50, 0, 0), shin_L=(10, 0, 0), thigh_R=(40, 0, 0), shin_R=(40, 0, 0))
+RIP = lean(root=("loc", 0, 0, 0.2), pivot=(-40, 0, 0), spine=(-16, 0, 0), neck=(10, 0, 0),
+           upperarm_R=(-170, 0, 30), forearm_R=(-10, 0, 0), upperarm_L=(-160, 0, -30),
+           forearm_L=(-10, 0, 0), thigh_L=(-70, 0, 0), shin_L=(20, 0, 0), thigh_R=(20, 0, 0),
+           shin_R=(30, 0, 0), cape=(40, 0, 0), cape_low=(20, 0, 0))
+STAGGER = dict(READY, pivot=(-12, 0, 0), spine=(-6, 0, 0), thigh_R=(24, 0, 0))
+move("tear", 71000, [
+    (STAND, CLOSED), (GRIP, ARMS), (HEAVE, ARMS), (HEAVE2, ARMS), (SLIP, ARMS), (BRACE, ARMS),
+    (RIP, ARMS), (STAGGER, ARMS), (READY, ARMS), (STAND, CLOSED),
+])
+
+HAUL = lean(root=("loc", 0, 0, 0.6), pivot=(-18, 0, 0), spine=(-12, 0, 0), neck=(6, 0, 0),
+            upperarm_R=(-168, 0, 10), forearm_R=(-20, 0, 0), upperarm_L=(10, 0, -14),
+            thigh_L=(-20, 0, 0), shin_L=(10, 0, 0), thigh_R=(30, 0, 0), shin_R=(20, 0, 0),
+            cape=(16, 0, 0))
+move("haul", 72000, [
+    (STAND, CLOSED), (LASH_CRACK, ARMS), (HAUL, ARMS), (FIST_UP, ARMS), (SLAM_FIST, ARMS),
+    (K.SETTLE, OPEN), (READY, ARMS), (STAND, CLOSED),
+])
+
+C_RAISE = lean(root=("loc", 0, 0, 0.2), pivot=(-4, 0, 0), spine=(-6, 0, 0),
+               upperarm_R=(-150, 0, 20), forearm_R=(-20, 0, 0), upperarm_L=(10, 0, -10))
+C_CUT = lean(root=("loc", 0, 0, -0.4), pivot=(14, 0, 0), neck=(-6, 0, 0),
+             upperarm_R=(-40, 0, 10), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -10),
+             thigh_L=(-20, 0, 0), shin_L=(14, 0, 0), cape=(-16, 0, 0))
+C_BACK = lean(root=("loc", 0, 0, -0.2), pivot=(8, 0, 0), upperarm_R=(-110, 0, -30),
+              forearm_R=(-30, 0, 0), cape=(-10, 0, 0))
+HURL_POINT = dict(POINT, root=("loc", 0, 0, -0.6), pivot=(22, 0, 0), thigh_L=(-30, 0, 0),
+                  shin_L=(20, 0, 0), cape=(-26, 0, 0), cape_low=(-12, 0, 0))
+move("conduct", 73000, [
+    (STAND, CLOSED), (C_RAISE, ARMS), (C_CUT, ARMS), (C_BACK, ARMS), (READY, ARMS),
+    (LIFTUP, ARMS), (HURL_POINT, ARMS), (STAND, CLOSED),
+])

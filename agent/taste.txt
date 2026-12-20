@@ -1013,3 +1013,31 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   eating-its-environment way for drama. and the attack could be a shadow monster leaping out and
   hitting with additional effects". 5 (new): "blood magic. suggest many different things for
   this. blood magic with exsanguinate as its fully loaded heavy"
+2026-12-20 page 2026-12-20-vampire-sets-3 round 3: 1: "rake chain is okay, the blood sprinkles
+  from the body, make them better. they just sprinkle at the enemies back currently. then the
+  heavy latched bite is a bit boring. it should be a flying move ... either by being with hands
+  and fit on the enemy of fully in the air animationwise. the heavy hold drain is nice, but ...
+  when the hand is down, the blood drops should not be retrieved from the player soo low, but
+  higher up. and i saw that you did not use the blood shield exactly like we agreed upon". 2:
+  "really think about the bat hitbox, its important. ... idk what those two flying red dots are
+  arount the head. and id like more particles for the charging. and id like to have small
+  particles for bats where they come from, its a bit boring they just get created ... try
+  different stuff. for heavy id like the whirl ward, but with the feature of either enemies
+  walking into it and then hitting, or them shooting at the next enemies in some broader range.
+  it should ... when hold spawn more and more ... ofc costing. and making the circle thicker
+  with bats. and when fully charging full with all bats ... the bat rush, with all bats coming
+  cleanly together ... even more detailed trail and re-transformation ... no bats be shooted
+  while charging". 3: "the light lash is perfect. but id like it more like a weapon and not
+  like an auto target ... you press and either it hits or not, and when it hits we do that vein
+  pumping. with a clean transition. the heavy should do something with those veins ...
+  throwing them in the sky and slamming them to the ground if their not heavy, and if heavy,
+  forcefully tearing out the vein ... with a small too-hard-to-pull animation. the heavy hold
+  should be crimson reel, but only if fully charged, before that nothing should happen to be
+  rewarding". 4: "id like the jaws to be the light attacks, and heavy should be overworked. i
+  really liked night blade, the crescent and shadow bat, and the heavy hold, but that needs a
+  new round ... mix and match ... additional ideas with way more polished animations". 5: "the
+  heavy is nova, the heavy hold is the exsanguite, but that one should be made even better to
+  fit nova style. the light should be a sword ... it should fly so not be in the hand of the
+  vampire and swing really nicely with smear, and the sword is just casted when charged fully as
+  a big sword flying with its tip flying forward". "again try to overhaul effects for all, and
+  show all in a big review so i know what we said. also show the blood shield generally"

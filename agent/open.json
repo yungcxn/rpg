@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 19:20",
+      "at": "2026-12-20 20:25",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 3: 5 sets, the user's round 2 verdict applied",
+          "title": "vampire weapons round 4: the round 3 verdict, the agreed shield, all sets",
           "state": "review",
           "notes": [
-            "round 3: 5 sets, 45 strips; picks per slot (a b c), light sets d a-e",
-            "px kitframes vampire_sets (cold look, game face 5.9), r3 page.py in scratch/r3",
-            "decisions so far: kb/design/forms.txt weapon sets 2026-12-20"
+            "round 4: 8 steps, 35 strips; asks: bat hitbox, bat origin, bite, ward, shadow heavy",
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r4/page.py",
+            "decisions so far: kb/design/forms.txt weapon sets 2026-12-20 rounds 2 and 3"
           ],
-          "page": "2026-12-20-vampire-sets-3"
+          "page": "2026-12-20-vampire-sets-4"
         },
         {
           "id": "vampire-set-mockups",
@@ -65,8 +65,8 @@
           "title": "blood stacks 0-5 on the vampire, their fade, the passive shield ellipse",
           "state": "idea",
           "notes": [
-            "10 % soak a stack, a hit pops one; the agreed ellipse look (design/forms.txt)",
-            "shown on the vampire itself; fed and spent by the picked sets"
+            "the agreed sphere: green heart to red rim, ground circle, airy (design/forms.txt)",
+            "10 % soak a stack, a hit pops one, fades; drained drops feed it (no beads)"
           ]
         },
         {

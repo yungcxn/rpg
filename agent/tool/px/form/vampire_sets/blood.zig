@@ -433,8 +433,8 @@ fn heave(env: Env) ![]Canvas {
                 c.*,
                 .{ 80, gy - 12 },
                 .{ cx + 2, gy - 13 },
-                14,
                 vampire_sets.ease_in(float(a -| 2) / 12),
+                14,
             );
             if (vampire_sets.since(a, 14)) |p| vampire_sets.pop(c.*, cx + 2, gy - 13, p);
             if (a > 4 and a < 30) for (0..3) |k| {
@@ -654,8 +654,8 @@ fn reel(env: Env) ![]Canvas {
                 c.*,
                 chest,
                 .{ cx + 2, gy - 13 },
-                12,
                 vampire_sets.ease_in(float(a - 3) / 12),
+                12,
             );
         }
         vampire_sets.shield(c.*, cx, gy, if (swept) |a| (if (a > 12) 2 else 0) else 0, t, .front);
@@ -760,7 +760,7 @@ fn lance(env: Env) ![]Canvas {
                 grown,
             );
             form_fx.converge(c.*, t, 10, 5, 12, grip[0], grip[1], 0, &.{ .red, .pink }, 8);
-            vampire_sets.drop_home(c.*, hand, grip, 4, float(t % 5) / 5);
+            vampire_sets.drop_home(c.*, hand, grip, float(t % 5) / 5, 4);
         }
         if (flying) |a| {
             const y = release.y - 1;
@@ -894,8 +894,8 @@ fn web(env: Env) ![]Canvas {
                         c.*,
                         chest,
                         hand,
-                        4,
                         vampire_sets.ease_in(float(pull_age -| lag) / 10),
+                        4,
                     );
                     if (pull_age < 10 and pull_age >= 1) vampire_sets.gout(
                         c.*,
@@ -925,11 +925,575 @@ fn web(env: Env) ![]Canvas {
     return out;
 }
 
+// round 4 (the user 2026-12-20): the lash is a weapon, not a lock on: a press swings a fixed
+// arc; it hits what is in reach or cracks in the air
+const lash4_keys = vampire_sets.timeline(&.{
+    .{ 0, 3 }, .{ 1, 4 },  .{ 2, 2 }, .{ 3, 4 }, .{ 7, 7 }, .{ 0, 7 }, .{ 1, 4 }, .{ 2, 2 },
+    .{ 3, 4 }, .{ 7, 19 },
+});
+const swing_miss = 7;
+const swing_hit = 31;
+const lash_reach: f64 = 54;
+
+/// the whip's heading and length through one swing, `age` frames from its start (wind 0..3,
+/// the sweep 4..5 cracking at 5, the follow 6..8)
+fn swing_pose(age: usize) struct { angle: f64, length: f64 } {
+    return switch (age) {
+        0...3 => .{ .angle = -2.4 + float(age) * 0.05, .length = 18 + float(age) },
+        4 => .{ .angle = -0.9, .length = lash_reach * 0.8 },
+        5 => .{ .angle = -0.05, .length = lash_reach },
+        else => .{ .angle = 0.3 + float(age - 6) * 0.12, .length = lash_reach * 0.92 },
+    };
+}
+
+/// the sweep's smear: a thin crescent the whip's tip end cut, pink at its lead, red, then
+/// wine at its tail
+fn lash_smear(c: Canvas, hand: [2]f64, from: f64, to: f64, length: f64, age: usize) void {
+    if (age > 1) return;
+    var a = from;
+    while (a <= to) : (a += 0.025) {
+        const lead = (a - from) / @max(0.01, to - from);
+        const thick = 1 + lead * 2;
+        var r = length - thick;
+        while (r <= length) : (r += 1) {
+            const x = hand[0] + @cos(a) * r;
+            const y = hand[1] + @sin(a) * r * 0.7;
+            if (age == 1 and !Canvas.keep_at(x, y, 0.5)) continue;
+            const tail: palette.Color = if (lead > 0.35) .red else .wine;
+            const color: palette.Color = if (lead > 0.8) .pink else tail;
+            c.put(x, y, color);
+        }
+    }
+}
+
+/// a press is a swing of fixed reach, no lock on: the first is swung at a crab standing just
+/// out of reach and cracks in the air (a puff of blood, the whip recoils into the hand); the
+/// crab walks in, the second sweeps through it, cracks on it, and the whip goes slack into
+/// the vein (its overshoot curls into the shell), pumping into the hand
+fn lash4(env: Env) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, "lash");
+    const out = try env.arena.alloc(Canvas, vampire_sets.frames);
+    const cx: f64 = 44;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(31);
+        const frame = lash4_keys[t];
+        const struck = vampire_sets.since(t, swing_hit + 5);
+        const walk = std.math.clamp(float(t -| 16) / 12, 0, 1);
+        const mob_x = vampire_sets.lerp(
+            128,
+            100,
+            walk,
+        ) + (if (struck) |a| @min(3, float(a)) else 0);
+        const stacks: f64 = if (struck) |a| @min(1, float(a) / 16) else 0;
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        const walking = walk > 0 and walk < 1;
+        try vampire_sets.crab(c.*, env.arena, cast, t, .{
+            .x = mob_x,
+            .gy = gy - (if (walking and t % 4 < 2) @as(f64, 1) else 0),
+            .hurt = if (struck) |a| (if (a < 6) a / 2 else null) else null,
+            .flash = struck == 0,
+            .pale = if (struck) |a| @min(0.3, float(a) / 60) else 0,
+        });
+        try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
+        const hand_mark = cast.vampire.mark("hand", frame, cx, gy);
+        const hand = [2]f64{ hand_mark.x + 1, hand_mark.y };
+        const chest = [2]f64{ mob_x - 6, gy - 9 };
+
+        for ([2]usize{ swing_miss, swing_hit }, 0..) |start, k| {
+            const age = vampire_sets.since(t, start) orelse continue;
+            if (age > 8 or (k == 0 and age > 5) or (k == 1 and age > 5)) continue;
+            const pose = swing_pose(age);
+            if (age == 5 or age == 6) lash_smear(c.*, hand, -1.0, pose.angle, pose.length, age - 5);
+            whip(
+                c.*,
+                hand,
+                pose.angle,
+                pose.length,
+                if (age < 4) 2.5 else 1.2,
+                float(t) * 1.4,
+                if (age < 4) -2 else 1,
+                age == 5,
+            );
+        }
+        if (vampire_sets.since(t, swing_miss + 5)) |age| {
+            const tip = [2]f64{ hand[0] + lash_reach * 0.99, hand[1] - 2 };
+            if (age < 3) vampire_sets.hit(c.*, tip[0], tip[1], age, false);
+            if (age < 16) vampire_sets.spray(c.*, tip[0], tip[1], gy, age, 61, 7, -1.6, 1.1);
+            if (age >= 1 and age < 9) {
+                const back = vampire_sets.ease_in(float(age - 1) / 8);
+                whip(
+                    c.*,
+                    hand,
+                    0.2 + back * 0.9,
+                    lash_reach * (1 - back) + 2,
+                    3 * (1 - back),
+                    float(t) * 1.8,
+                    5 * (1 - back),
+                    false,
+                );
+            }
+            if (age < 5) {
+                var d: f64 = 0;
+                while (d < 4) : (d += 1) {
+                    c.put(tip[0] + 3 + d, tip[1] - 3 - d, .snow);
+                    c.put(tip[0] + 3 + d, tip[1] + 3 + d, .snow);
+                }
+            }
+        }
+        if (struck) |a| {
+            if (a < 4) {
+                const grow = float(a) / 4;
+                const over = lash_reach * (1 - grow) * 0.25;
+                const dir = std.math.atan2(chest[1] - hand[1], chest[0] - hand[0]);
+                const len = std.math.hypot(chest[0] - hand[0], chest[1] - hand[1]);
+                whip(c.*, hand, dir, len + over, 1.5 * (1 - grow), float(t) * 1.4, 1, false);
+                vampire_sets.vein(c.*, chest, hand, 1 + grow * 2, t, grow, 0);
+            } else settled(c.*, chest, hand, a - 3, t, 3);
+            vampire_sets.crack(c.*, chest[0] - 2, chest[1] - 1, gy, a, 3);
+            if (a > 6) {
+                const u = @mod(float(a - 6) * 0.07, 1.0);
+                vampire_sets.drop_home(c.*, chest, hand, vampire_sets.ease_in(u), 3);
+            }
+        }
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
+    }
+    return out;
+}
+
+const haul_keys = vampire_sets.timeline(&.{
+    .{ 6, 6 }, .{ 1, 4 }, .{ 2, 6 }, .{ 3, 4 }, .{ 4, 10 }, .{ 5, 6 }, .{ 6, 14 }, .{ 7, 6 },
+});
+const haul_up = 10;
+const haul_top = 16;
+const haul_slam = 20;
+const haul_land = 22;
+
+/// the heavy on a light mob: the veined crab is hauled up off its feet into the sky on its
+/// vein, hangs kicking at the top, then is slammed down before the vampire: dust, a split in
+/// the ground, a burst of blood; the vein stays and pumps harder
+fn haul(env: Env) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, "haul");
+    const out = try env.arena.alloc(Canvas, vampire_sets.frames);
+    const cx: f64 = 52;
+    const mob_home: f64 = 112;
+    const slam_x: f64 = 82;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(32);
+        const frame = haul_keys[t];
+        var mob_x = mob_home;
+        var lift: f64 = 0;
+        if (t >= haul_up and t < haul_top) {
+            const u = vampire_sets.ease_out(float(t - haul_up) / float(haul_top - haul_up));
+            mob_x = vampire_sets.lerp(mob_home, slam_x + 6, u);
+            lift = u * 46;
+        } else if (t >= haul_top and t < haul_slam) {
+            mob_x = slam_x + 6 - float(t - haul_top);
+            lift = 46 + @sin(float(t - haul_top) / 4 * std.math.pi) * 3;
+        } else if (t >= haul_slam and t < haul_land) {
+            mob_x = slam_x;
+            lift = 46 * (1 - float(t - haul_slam + 1) / 2);
+        } else if (t >= haul_land) mob_x = slam_x;
+        const landed = vampire_sets.since(t, haul_land);
+        const stacks: f64 = if (landed) |a| @min(2, float(a) / 12) else 0.5;
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        if (landed) |a| if (a < 40) ground_split(c.*, slam_x, gy, a);
+        try vampire_sets.crab(c.*, env.arena, cast, t, .{
+            .x = mob_x,
+            .gy = gy,
+            .lift = lift,
+            .hurt = haul_hurt(t, landed),
+            .flash = landed == 0,
+            .pale = 0.2,
+            .dark = if (landed) |a| @min(0.4, 0.15 + float(a) / 60) else 0.15,
+        });
+        try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
+        const hand_mark = cast.vampire.mark("hand", frame, cx, gy);
+        const hand = [2]f64{ hand_mark.x + 1, hand_mark.y };
+        const chest = [2]f64{ mob_x - 6, gy - lift - 9 };
+        const taut = t >= haul_up - 4 and t < haul_land + 2;
+        vampire_sets.vein(c.*, chest, hand, if (taut) 0 else 3, t, 1, if (taut) 0.6 else 0);
+        if (t >= haul_up and t < haul_land) {
+            const rise = float(t - haul_up);
+            for (0..4) |k| c.put(
+                mob_x - 4 + float(k) * 3,
+                gy - lift + 3 + @mod(rise + float(k) * 2, 6),
+                if (k % 2 == 0) .sand else .lime,
+            );
+        }
+        if (t >= haul_slam and t < haul_land) {
+            for (0..5) |k| {
+                const lx = mob_x - 9 + float(k) * 4;
+                var d: f64 = 0;
+                while (d < 10 + float(k % 2) * 6) : (d += 1) {
+                    c.put(
+                        lx,
+                        gy - lift - 14 - d - float(k % 3) * 2,
+                        if (k % 2 == 0) .snow else .sky,
+                    );
+                }
+            }
+        }
+        if (landed) |a| {
+            vampire_sets.dust(c.*, slam_x, gy, a, 18);
+            if (a < 3) vampire_sets.hit(c.*, slam_x - 2, gy - 6, a, true);
+            if (a < 16) vampire_sets.spray(c.*, slam_x, gy - 6, gy, a, 71, 14, -1.57, 2.4);
+            if (a < 10) vampire_sets.gout(c.*, slam_x - 4, gy - 8, gy, a, 4, 1.3);
+            var d: usize = 0;
+            while (d < 3) : (d += 1) {
+                const u = @mod(float(a) * 0.1 + float(d) / 3, 1.0);
+                vampire_sets.drop_home(c.*, chest, hand, vampire_sets.ease_in(u), 4);
+            }
+        }
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
+    }
+    return out;
+}
+
+/// the hauled crab's hurt frame: kicking in the air, then flat a while after the slam
+fn haul_hurt(t: usize, landed: ?usize) ?usize {
+    if (t >= haul_up and t < haul_land) return (t / 2) % 3;
+    const a = landed orelse return null;
+    return if (a < 10) 2 else null;
+}
+
+/// a split in the ground where a mob was slammed: ink cracks running out, sand lifted at their
+/// edges, closing to a scar
+fn ground_split(c: Canvas, x: f64, gy_: f64, age: usize) void {
+    const open = @min(1, float(age) / 3);
+    for (0..5) |k| {
+        const a = std.math.pi * (float(k) / 4) + 0.1;
+        const len = (6 + noise(k, 7) * 8) * open;
+        var d: f64 = 0;
+        while (d < len) : (d += 1) {
+            const px = x + @cos(a) * d * 1.4;
+            const py = gy_ + 1 + @sin(a) * d * 0.25 + @sin(d * 1.3 + float(k)) * 0.5;
+            c.put(px, py, .ink);
+            if (age < 12 and @mod(d, 3) < 1) c.put(px, py - 1, .sand);
+        }
+    }
+}
+
+const tear_keys = vampire_sets.timeline(&.{
+    .{ 0, 2 }, .{ 1, 5 }, .{ 2, 5 }, .{ 3, 6 }, .{ 4, 4 }, .{ 5, 10 }, .{ 6, 6 }, .{ 7, 8 },
+    .{ 8, 8 }, .{ 9, 2 },
+});
+const tear_pull = 7;
+const tear_slip = 18;
+const tear_brace = 22;
+const tear_rip = 32;
+
+pub const banger_spec: @import("../Rig.zig").Spec = .{
+    .frame_w = 64,
+    .center = 32,
+    .ground = 30,
+    .mark_dx = 0,
+    .mark_dy = 0,
+};
+
+/// the heavy on a heavy mob (the banger): it will not come; the vampire hauls, strains, is
+/// dragged a step toward it (too hard to pull), plants its feet, the vein bulging and
+/// glowing, and tears it out of the banger: a burst of blood, the banger reels, the torn vein
+/// whips back and the vampire staggers
+fn tear(env: Env) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, "tear");
+    const banger = try env.rig("banger_walk", banger_spec);
+    const banger_hurt = try env.rig("banger_hurt", banger_spec);
+    const out = try env.arena.alloc(Canvas, vampire_sets.frames);
+    const mob_x: f64 = 132;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(33);
+        const frame = tear_keys[t];
+        var cx: f64 = 54;
+        if (vampire_sets.since(t, tear_slip)) |a| cx += vampire_sets.ease_out(float(a) / 3) * 7;
+        if (vampire_sets.since(t, tear_rip)) |a| cx -= vampire_sets.ease_out(float(a) / 5) * 13;
+        const ripped = vampire_sets.since(t, tear_rip);
+        const strain = t >= tear_pull and ripped == null;
+        const stacks: f64 = if (ripped) |a| @min(2, float(a) / 8) else 0.5;
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        vampire_sets.fx_shadow(c.*, mob_x, gy, 10);
+        const reel_back = if (ripped) |a| vampire_sets.ease_out(float(a) / 5) * 5 else 0;
+        const lean: f64 = if (t >= tear_brace and ripped == null) 1 else 0;
+        if (ripped) |a| {
+            if (a < 9) {
+                try banger_hurt.put(
+                    env.arena,
+                    c.*,
+                    0,
+                    mob_x + reel_back,
+                    gy,
+                    .{ .flip = true, .recolor = if (a < 2) .snow else null },
+                );
+            } else try banger.put(env.arena, c.*, 0, mob_x + reel_back, gy, .{ .flip = true });
+        } else try banger.put(
+            env.arena,
+            c.*,
+            if (strain) (t / 3) % 2 else 0,
+            mob_x - lean,
+            gy,
+            .{ .flip = true },
+        );
+        try cast.vampire.put(
+            env.arena,
+            c.*,
+            frame,
+            cx + (if (strain and t % 2 == 0) @as(f64, 1) else 0),
+            gy,
+            .{},
+        );
+        const hand_mark = cast.vampire.mark("hand", frame, cx, gy);
+        const hand = [2]f64{ hand_mark.x + 1, hand_mark.y };
+        const chest = [2]f64{ mob_x - 4 - lean, gy - 17 };
+        if (ripped) |a| {
+            if (a < 10) {
+                const back = vampire_sets.ease_out(float(a) / 8);
+                const end = [2]f64{ vampire_sets.lerp(
+                    chest[0],
+                    hand[0] + 8,
+                    back,
+                ), vampire_sets.lerp(chest[1], hand[1] - 6, back) + @sin(float(a)) * 4 };
+                whip(
+                    c.*,
+                    hand,
+                    std.math.atan2(end[1] - hand[1], end[0] - hand[0]),
+                    std.math.hypot(end[0] - hand[0], end[1] - hand[1]),
+                    3 * (1 - back),
+                    float(t) * 2,
+                    2,
+                    false,
+                );
+            }
+            if (a < 3) vampire_sets.hit(c.*, chest[0] + reel_back, chest[1], a, true);
+            if (a < 18) vampire_sets.spray(
+                c.*,
+                chest[0] + reel_back,
+                chest[1],
+                gy,
+                a,
+                91,
+                16,
+                -0.4,
+                2.6,
+            );
+            if (a < 12) vampire_sets.gout(
+                c.*,
+                chest[0] + reel_back + 1,
+                chest[1] + 1,
+                gy,
+                a,
+                6,
+                1.6,
+            );
+            if (a > 2) vampire_sets.wound(c.*, chest[0] + reel_back, chest[1] + 2, gy, t, 9);
+            var p: usize = 8;
+            while (p < 30) : (p += 8) if (vampire_sets.since(a, p)) |pa| vampire_sets.pop(
+                c.*,
+                cx + 2,
+                gy - 13,
+                pa,
+            );
+        } else {
+            const thrum: f64 = if (strain) @sin(float(t) * 2.2) * (if (t >= tear_brace) @as(
+                f64,
+                1.3,
+            ) else 0.7) else 0;
+            vampire_sets.vein(c.*, chest, hand, if (t < tear_pull) 3 else thrum, t, 1, 0);
+            if (t >= tear_brace) {
+                const glow = float(t - tear_brace) / float(tear_rip - tear_brace);
+                const len = std.math.hypot(chest[0] - hand[0], chest[1] - hand[1]);
+                var d: f64 = 3;
+                while (d < len - 3) : (d += 1) {
+                    const u = d / len;
+                    const x = vampire_sets.lerp(hand[0], chest[0], u);
+                    const y = vampire_sets.lerp(
+                        hand[1],
+                        chest[1],
+                        u,
+                    ) + thrum * @sin(u * std.math.pi);
+                    if (Canvas.keep_at(x, y - 1, glow * 0.8)) c.put(x, y - 1, .pink);
+                    if (Canvas.keep_at(x + 1, y + 2, glow * 0.5)) c.put(x, y + 2, .red);
+                }
+                for (0..3) |k| {
+                    const life = (t + k * 3) % 7;
+                    c.put(
+                        chest[0] + 2 + float(life),
+                        chest[1] - 3 + float(k) * 2 - float(life) * 0.6,
+                        .red,
+                    );
+                }
+            }
+            if (strain) {
+                const face = cast.vampire.mark("face", frame, cx, gy);
+                if ((t / 3) % 2 == 0) {
+                    c.put(face.x - 3, face.y - 4, .snow);
+                    c.put(face.x - 4, face.y - 6, .sky);
+                    c.put(face.x + 3, face.y - 5, .snow);
+                }
+                const feet = cx - 2;
+                if (t % 3 == 0) {
+                    c.put(feet - 3 - float(t % 5), gy, .sand);
+                    c.put(feet - 5 - float(t % 4), gy - 1, .sand);
+                }
+            }
+        }
+        if (vampire_sets.since(t, tear_slip)) |a| if (a < 6) vampire_sets.dust(
+            c.*,
+            cx - 2,
+            gy,
+            a,
+            7,
+        );
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
+    }
+    return out;
+}
+
+const reel4_frames = 72;
+
+/// the reel's rig frame: stand, ready, the lasso turning while held; let go early, ready then
+/// stand; at full the sweep, the follow, stand
+fn reel_frame(t: usize, let_go: usize, full: bool) usize {
+    if (t < 2) return 0;
+    if (t < 4) return 1;
+    if (t < let_go) return 2 + (t / 3) % 2;
+    const after = t - let_go;
+    if (!full) return if (after < 10) 1 else 6;
+    if (after < 3) return 4;
+    return if (after < 14) 5 else 6;
+}
+const reel4_full = 44;
+const reel4_early = 26;
+
+/// the crimson reel, only at full charge (the user 2026-12-20: "before that nothing should
+/// happen, to be rewarding"): the whip circles overhead, the loop widening, drops drawn into
+/// it, the ring brightening; let go early it slows, sags and coils back into the hand: nothing;
+/// held to full: a flash, then the full ring sweep round the body, a vein into every crab
+fn reel4(env: Env, comptime full: bool) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, "reel");
+    const out = try env.arena.alloc(Canvas, reel4_frames);
+    const cx: f64 = 104;
+    const crabs = [_]f64{ 40, 66, 146, 172 };
+    const let_go: usize = if (full) reel4_full + 2 else reel4_early;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(37);
+        const frame = reel_frame(t, let_go, full);
+        const swept = if (full) vampire_sets.since(t, let_go + 1) else null;
+        const ring_r = if (swept) |a| vampire_sets.ease_out(float(a) / reel_wide) * 72 else 0;
+        const fed: f64 = if (swept) |a| (if (a > 14) 2 else 0) else 0;
+        vampire_sets.shield(c.*, cx, gy, fed, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        var hit_at: [4]?usize = .{ null, null, null, null };
+        for (crabs, 0..) |mx, k| {
+            const reach = @abs(mx - cx) - 8;
+            if (swept) |a| {
+                var at: usize = 0;
+                while (at <= a) : (at += 1) {
+                    if (vampire_sets.ease_out(float(at) / reel_wide) * 72 >= reach) {
+                        hit_at[k] = a - at;
+                        break;
+                    }
+                }
+            }
+            const left = mx < cx;
+            try vampire_sets.crab(c.*, env.arena, cast, t, .{
+                .x = mx + (if (hit_at[k]) |a| (if (left) -@min(
+                    3,
+                    float(a),
+                ) else @min(3, float(a))) else 0),
+                .gy = gy,
+                .flip = !left,
+                .hurt = if (hit_at[k]) |a| (if (a < 6) a / 2 else null) else null,
+                .flash = hit_at[k] == 0,
+            });
+        }
+        if (swept) |a| if (a < reel_wide + 2) ring(c.*, cx, gy - 8, ring_r, 9, t, .back);
+        try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
+        const hand_mark = cast.vampire.mark("hand", frame, cx, gy);
+        const hand = [2]f64{ hand_mark.x, hand_mark.y };
+        const charge = std.math.clamp(float(t -| 4) / float(reel4_full - 4), 0, 1);
+        if (t >= 4 and t < let_go) {
+            const r = 6 + charge * 12;
+            ring(c.*, hand[0] - 2, hand[1] - 3, r, 2.5 + charge, t, .whole);
+            if (charge > 0.5) ring(c.*, hand[0] - 2, hand[1] - 4, r - 2, 2 + charge, t + 3, .front);
+            for (0..@as(usize, @intFromFloat(4 + charge * 8))) |k| {
+                const life = (t + k * 3) % 8;
+                const a = noise(k, (t + k * 3) / 8) * std.math.tau;
+                const d = 26 * (1 - float(life) / 8) + 2;
+                c.put(
+                    hand[0] - 2 + @cos(a) * d,
+                    hand[1] - 3 + @sin(a) * d * 0.5,
+                    if (k % 3 == 0) .pink else .red,
+                );
+            }
+            if (charge > 0.3) vampire_sets.eyes_flare(
+                c.*,
+                cast.vampire.mark("face", frame, cx, gy),
+                t,
+            );
+            for (0..3) |k| {
+                const rise = float((t + k * 4) % 10);
+                c.put(cx - 4 + float(k) * 4, gy - rise * 0.8, if (rise < 5) .wine else .red);
+            }
+        }
+        if (full) if (vampire_sets.since(t, reel4_full)) |a| if (a < 5) {
+            form_fx.loop(
+                c.*,
+                hand[0] - 2,
+                hand[1] - 3,
+                8 + float(a) * 5,
+                4 + float(a) * 2.5,
+                if (a < 2) .snow else .pink,
+                if (a < 2) 0 else 3,
+                0,
+            );
+            if (a < 3) vampire_sets.hit(c.*, hand[0] - 2, hand[1] - 4, a, true);
+        };
+        if (!full) if (vampire_sets.since(t, let_go)) |a| if (a < 12) {
+            const sag = vampire_sets.ease_in(float(a) / 12);
+            const r = (6 + charge * 12) * (1 - sag);
+            ring(c.*, hand[0] - 2, hand[1] - 3 + sag * 8, r, 2 * (1 - sag) + 0.5, t, .whole);
+            if (a < 8) vampire_sets.spray(c.*, hand[0], hand[1], gy, a, 7, 4, 1.4, 0.6);
+        };
+        if (swept) |a| if (a < reel_wide + 2) ring(c.*, cx, gy - 8, ring_r, 9, t, .front);
+        for (crabs, hit_at, 0..) |mx, struck, k| {
+            const a = struck orelse continue;
+            const left = mx < cx;
+            const chest = [2]f64{ mx + (if (left) @as(f64, 6) else -6), gy - 9 };
+            vampire_sets.crack(c.*, chest[0], chest[1], gy, a, k + 30);
+            settled(c.*, chest, hand, a, t + k * 2, 4);
+            if (a > 3) vampire_sets.drop_home(
+                c.*,
+                chest,
+                .{ cx + 2, gy - 13 },
+                vampire_sets.ease_in(float(a - 3) / 12),
+                12,
+            );
+        }
+        vampire_sets.shield(c.*, cx, gy, fed, t, .front);
+    }
+    return out;
+}
+
+fn reel_full(env: Env) ![]Canvas {
+    return reel4(env, true);
+}
+
+fn reel_early(env: Env) ![]Canvas {
+    return reel4(env, false);
+}
+
 const w = vampire_sets.side_w;
 const h = vampire_sets.side_h;
 const n = vampire_sets.frames;
 
 pub const strips = [_]FormStrip{
+    .{ .name = "set_lash4", .frames = vampire_sets.frames, .make = lash4, .w = w, .h = h },
+    .{ .name = "set_haul", .frames = vampire_sets.frames, .make = haul, .w = w, .h = h },
+    .{ .name = "set_tear", .frames = vampire_sets.frames, .make = tear, .w = w, .h = h },
+    .{ .name = "set_reel_full", .frames = reel4_frames, .make = reel_full, .w = w, .h = h },
+    .{ .name = "set_reel_early", .frames = reel4_frames, .make = reel_early, .w = w, .h = h },
     .{ .name = "set_lash", .frames = n, .make = lash, .w = w, .h = h },
     .{ .name = "set_sever", .frames = n, .make = sever, .w = w, .h = h },
     .{ .name = "set_bind", .frames = n, .make = bind, .w = w, .h = h },

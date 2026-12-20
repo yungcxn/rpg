@@ -60,6 +60,18 @@ design forms: the user's decisions on the forms (morphs)
   keeps nightfall: no hitbox while sunk, motes rising, the pool eating its ground, a beast
   of shadow leaps out to strike; the wing beat becomes a shadow projectile. A fifth set,
   blood magic, is the spender; exsanguinate is its full charge heavy hold.
+  Round 3 verdict (the user 2026-12-20; round 4 page shows them): talons rake (blood out of
+  the cuts), heavy a flying bite (cling or in the air: round 4 asks), the drain's drops land
+  high once the hand drops. Bats: flick, sent cloud; heavy the whirl ward (contact or darting:
+  round 4 asks); heavy hold grows the ward while held (a bat each costs, rings thicken, none
+  leaves while charging), full charge the bat rush and reform; drops feed the shield (no
+  beads); hitbox and spawn origin asked in round 4. Vein: the lash a fixed arc weapon (hit or
+  miss, no lock on), sever dropped (no light hold); heavy on a veined mob: light ones hauled up
+  and slammed, heavy ones have the vein torn out; heavy hold the crimson reel at full charge
+  only. Shadow: jaws the light set, nightfall the heavy hold, the heavy a new round mixing night
+  blade, crescent, shadow bat. Blood magic: light a flying blood sword (never in hand) with
+  smears, light hold the great sword at full charge only, heavy nova, heavy hold exsanguinate
+  in the nova's style.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does

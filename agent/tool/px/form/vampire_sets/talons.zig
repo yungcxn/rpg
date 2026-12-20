@@ -45,20 +45,6 @@ fn rake(env: Env) ![]Canvas {
             flash = flash or age == 0;
         };
         const mob_x = 84 + knock;
-        for (rake_cuts, 0..) |cut, k| if (vampire_sets.since(t, cut + 1)) |age| {
-            const power: f64 = if (k == 2) 2.6 else 1.9;
-            vampire_sets.spray(
-                c.*,
-                mob_x - 2,
-                gy - 10,
-                gy,
-                age,
-                k * 13 + 1,
-                7 + k * 3,
-                -0.5,
-                power,
-            );
-        };
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
         try vampire_sets.crab(c.*, env.arena, cast, t, .{
             .x = mob_x,
@@ -111,10 +97,50 @@ fn rake(env: Env) ![]Canvas {
             cut_marks(c.*, .{ mob_x - 17, gy - 23 }, .{ mob_x - 9, gy - 1 }, -3, age);
             cut_marks(c.*, .{ mob_x - 5, gy - 24 }, .{ mob_x + 3, gy - 1 }, -3, age);
             vampire_sets.hit(c.*, mob_x - 5, gy - 11, age, true);
-            if (age < 9) vampire_sets.gout(c.*, mob_x - 6, gy - 10, gy, age, 5, 1.2);
+        }
+        for (rake_cuts, rake_lines, 0..) |cut, line, k| {
+            const age = vampire_sets.since(t, cut) orelse continue;
+            const x0 = mob_x + line[0];
+            const x1 = mob_x + line[1];
+            bleed(c.*, x0, x1, gy, age, k, if (k == 2) 1.5 else 1.0, knock - knock_at[k]);
         }
     }
     return out;
+}
+
+// where each rake opened the crab's near side (x from and to, from the crab's middle)
+const rake_lines = [_][2]f64{ .{ -11, -4 }, .{ -12, -5 }, .{ -14, -2 } };
+// the crab's knock back once each rake landed (the jets leave from where it stood then)
+const knock_at = [_]f64{ 2.5, 5, 10 };
+
+/// blood out of the cuts themselves: beads well up along the cut on the crab's near side,
+/// then spurt out of it in short jets toward the vampire and up, fall and fleck the grass;
+/// a thin run trickles down the shell into a pool
+fn bleed(c: Canvas, x0: f64, x1: f64, gy_: f64, age: usize, k: usize, power: f64, moved: f64) void {
+    const top = gy_ - 18;
+    const spots = 4;
+    for (0..spots) |i| {
+        const u = (float(i) + 0.5) / spots;
+        const x = vampire_sets.lerp(x0, x1, u);
+        const y = vampire_sets.lerp(top, gy_ - 5, u);
+        if (age >= 1 and age < 4) {
+            c.put(x, y, .red);
+            c.put(x + 1, y + 1, .wine);
+            if (age == 1) c.put(x - 1, y, .snow);
+        }
+        if (age >= 2 and i % 2 == 0 and age < 30) {
+            const run = @min(float(age - 2) * 0.5, @min(6, gy_ - y - 1));
+            var d: f64 = 0;
+            while (d < run) : (d += 1) c.put(x, y + d, if (d + 1 >= run) .red else .wine);
+        }
+        const jet_age = vampire_sets.since(age, 1 + i % 2) orelse continue;
+        if (jet_age > 22 or (i == 3 and k < 2)) continue;
+        const dir = -2.0 - form_fx.noise(i, k + 3) * 0.9;
+        const count = 3 + @as(usize, @intFromFloat(power * 2));
+        const seed = k * 31 + i * 7 + 2;
+        vampire_sets.spray(c, x - moved, y, gy_, jet_age, seed, count, dir, 1.25 * power);
+    }
+    if (age > 3) vampire_sets.splat(c, x0 + 2, gy_ + 1, 1.2 + @min(2.0, float(age) * 0.05), age);
 }
 
 /// four talon cuts, longer than the crab
@@ -122,173 +148,239 @@ fn cut_marks(c: Canvas, from: [2]f64, to: [2]f64, bow: f64, age: usize) void {
     vampire_sets.talon_cuts(c, from, to, bow, age, 4);
 }
 
-const bite_keys = vampire_sets.timeline(&.{
-    .{ 0, 3 }, .{ 1, 6 }, .{ 2, 3 }, .{ 3, 3 }, .{ 4, 4 }, .{ 5, 2 }, .{ 6, 3 }, .{ 5, 2 },
-    .{ 6, 3 }, .{ 5, 2 }, .{ 6, 5 }, .{ 7, 5 }, .{ 8, 5 }, .{ 9, 1 },
-});
-const bite_lunge = 9;
-const bite_catch = 12;
-const bite_raise = 15;
-const bite_at = 19;
-const bite_shove = 36;
-// the crab's two open wounds (from rakes before) burst while it is bitten
-const wound_bursts = [_]usize{ 22, 26 };
-const home_frames = 8;
+/// a key of the leaping bite: from a strip frame on, the rig frame, the body's x and lift
+const Key = struct { t: usize, frame: usize, x: f64, lift: f64 };
 
-/// the latched bite: coiled, the lunge (afterimages, mist), the catch by the shell, the crab
-/// raised to the mouth, one bite: a snow crunch, a gout from the bite and from each open wound,
-/// the drops fly home into the mouth as small heal wisps (a stack each), the crab blackens; it
-/// is shoved off and lands bleeding
-fn bite(env: Env) ![]Canvas {
-    const cast = try vampire_sets.Cast.load(env, "bite");
+/// the body at a strip frame between two keys (eased), and the key's rig frame
+fn along(keys: []const Key, t: usize) struct { frame: usize, x: f64, lift: f64, k: usize } {
+    var k: usize = 0;
+    while (k + 1 < keys.len and keys[k + 1].t <= t) k += 1;
+    const a = keys[k];
+    if (k + 1 == keys.len) return .{ .frame = a.frame, .x = a.x, .lift = a.lift, .k = k };
+    const b = keys[k + 1];
+    const u = float(t - a.t) / float(b.t - a.t);
+    return .{
+        .frame = a.frame,
+        .x = vampire_sets.lerp(a.x, b.x, u),
+        .lift = vampire_sets.lerp(a.lift, b.lift, u),
+        .k = k,
+    };
+}
+
+const crab_home: f64 = 118;
+// a: the leap lands on the crab's shell, the hands grip it, the bite, a kick off back home
+const cling_keys = [_]Key{
+    .{ .t = 0, .frame = 0, .x = 40, .lift = 0 },
+    .{ .t = 3, .frame = 1, .x = 38, .lift = 0 },
+    .{ .t = 11, .frame = 2, .x = 40, .lift = 2 },
+    .{ .t = 13, .frame = 2, .x = 70, .lift = 15 },
+    .{ .t = 15, .frame = 2, .x = 96, .lift = 13 },
+    .{ .t = 16, .frame = 3, .x = 106, .lift = 10 },
+    .{ .t = 19, .frame = 4, .x = 107, .lift = 9 },
+    .{ .t = 35, .frame = 6, .x = 104, .lift = 10 },
+    .{ .t = 37, .frame = 6, .x = 84, .lift = 16 },
+    .{ .t = 39, .frame = 6, .x = 64, .lift = 8 },
+    .{ .t = 40, .frame = 7, .x = 58, .lift = 0 },
+    .{ .t = 44, .frame = 8, .x = 58, .lift = 0 },
+    .{ .t = 50, .frame = 9, .x = 58, .lift = 0 },
+};
+// b: up on spread wings, a dive head first, the bite in the air, pulled over, landing behind
+const air_keys = [_]Key{
+    .{ .t = 0, .frame = 0, .x = 34, .lift = 0 },
+    .{ .t = 3, .frame = 1, .x = 32, .lift = 0 },
+    .{ .t = 10, .frame = 2, .x = 36, .lift = 3 },
+    .{ .t = 15, .frame = 3, .x = 66, .lift = 24 },
+    .{ .t = 19, .frame = 4, .x = 86, .lift = 27 },
+    .{ .t = 23, .frame = 5, .x = 110, .lift = 12 },
+    .{ .t = 31, .frame = 6, .x = 118, .lift = 13 },
+    .{ .t = 35, .frame = 6, .x = 140, .lift = 16 },
+    .{ .t = 38, .frame = 7, .x = 152, .lift = 0 },
+    .{ .t = 43, .frame = 8, .x = 152, .lift = 0 },
+    .{ .t = 50, .frame = 9, .x = 152, .lift = 0 },
+};
+
+/// the leaping bite (heavy): coiled, a leap with afterimages and a cape of murk; a clings to
+/// the shell by the hands and bites, b bites on the wing and is carried over; the crunch, a
+/// gout out of the bite and the old wounds, the drops jump into the mouth and fill the shield
+fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, if (air) "leap_air" else "leap_cling");
+    const keys: []const Key = if (air) &air_keys else &cling_keys;
+    const bite_at: usize = if (air) 23 else 19;
+    const bite_end: usize = if (air) 31 else 35;
+    const launch: usize = if (air) 10 else 11;
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
-    const start: f64 = 38;
-    const reach: f64 = 74;
-    const mob_start: f64 = 104;
     for (out, 0..) |*c, t| {
-        c.* = try env.canvas(12);
-        const frame = bite_keys[t];
-        const travel = vampire_sets.ease_out(float(t -| bite_lunge) / 3);
-        const cx = if (t < bite_lunge) start else vampire_sets.lerp(start, reach, travel);
-        const hand = cast.vampire.mark("hand", frame, cx, gy);
-        const neck = cast.vampire.mark("neck", frame, cx, gy);
-        const face = cast.vampire.mark("face", frame, cx, gy);
-        const mouth = [2]f64{ face.x + 1, face.y + 3 };
+        c.* = try env.canvas(if (air) 16 else 15);
+        const body = along(keys, t);
+        var frame = body.frame;
+        if (!air and t >= bite_at and t < bite_end) frame = 4 + (t / 2) % 2;
+        const behind = air and t >= 36;
+        const cx = body.x;
+        const at = gy - body.lift;
+        const face = cast.vampire.mark("face", frame, cx, at);
+        const neck = cast.vampire.mark("neck", frame, cx, at);
+        const mouth = [2]f64{ face.x + 2, face.y + 3 };
         var drunk: f64 = 0;
-        if (t >= bite_at + home_frames) drunk += 1;
-        for (wound_bursts) |b| if (t >= b + 2 + home_frames) {
-            drunk += 1;
-        };
-        vampire_sets.shield(c.*, cx, gy, drunk, t, .back);
-        if (t >= bite_lunge and t < bite_lunge + 5) {
+        if (vampire_sets.since(t, bite_at)) |age| drunk = @min(3, float(age) / 5);
+        if (t > 46) drunk = 3;
+
+        // the crab: gripped and squashed (a), snatched up a little (b), then thrown or dropped
+        var mob_x = crab_home;
+        var mob_lift: f64 = 0;
+        var hurt: ?usize = null;
+        if (t >= bite_at and t < bite_end) hurt = (t / 3) % 3;
+        if (!air and t >= 16 and t < bite_at) hurt = 0;
+        if (vampire_sets.since(t, bite_end)) |age| {
+            const u = @min(1, float(age) / 6);
+            if (air) {
+                mob_lift = if (age < 4) 6 * (1 - float(age) / 4) else 0;
+            } else {
+                mob_x = crab_home + vampire_sets.ease_out(u) * 22;
+                mob_lift = @sin(u * std.math.pi) * 7;
+            }
+            if (age < 10) hurt = 2;
+        } else if (air and t >= bite_at) mob_lift = @min(6, float(t - bite_at) * 1.5);
+        const dark = vampire_sets.lerp(0.1, 0.55, float(t -| bite_at) / 18);
+
+        vampire_sets.shield(c.*, cx, at, drunk, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, @max(2, 6 - body.lift / 5));
+        try vampire_sets.crab(c.*, env.arena, cast, t, .{
+            .x = mob_x,
+            .gy = gy,
+            .lift = mob_lift,
+            .hurt = hurt,
+            .flash = t == bite_at,
+            .dark = dark,
+        });
+        if (t < bite_at) for (0..2) |k| vampire_sets.wound(
+            c.*,
+            mob_x - 6 + float(k) * 6,
+            gy - mob_lift - 8,
+            gy,
+            t,
+            k,
+        );
+
+        // the coil: motes drawn into the body, the eyes lit, the cape stirring the grass
+        if (t >= 3 and t < launch) {
+            const u = float(t - 3) / float(launch - 3);
+            for (0..7) |k| {
+                const a = float(k) / 7 * std.math.tau + float(t) * 0.5;
+                const r = 16 * (1 - u) + 3;
+                const color: palette.Color = if (k % 3 == 0) .red else .navy;
+                c.put(cx + @cos(a) * r, gy - 10 + @sin(a) * r * 0.6, color);
+            }
+            vampire_sets.eyes_flare(c.*, face, t);
+        }
+        if (vampire_sets.since(t, launch)) |age| vampire_sets.dust(c.*, keys[1].x + 2, gy, age, 9);
+
+        // the flight: afterimages and murk behind, wing streaks for b
+        const flying = t >= launch and t < (if (air) 38 else 16);
+        const flying_back = !air and t >= 35 and t < 40;
+        if (flying or flying_back) {
             for (1..3) |k| {
-                const back = vampire_sets.lerp(
-                    start,
-                    reach,
-                    vampire_sets.ease_out(float(t -| (bite_lunge + k)) / 3),
-                );
-                if (back + 2 < cx) form_fx.ghost(
-                    c.*,
-                    cast.vampire,
-                    2,
-                    back,
-                    gy,
-                    if (k == 1) .purple else .navy,
-                    1,
-                );
+                if (t < launch + k * 2) continue;
+                const was = along(keys, t - k * 2);
+                if (@abs(was.x - cx) + @abs(was.lift - body.lift) < 5) continue;
+                const color: palette.Color = if (k == 1) .purple else .navy;
+                const keep: f64 = if (k == 1) 0.85 else 0.5;
+                form_fx.ghost(c.*, cast.vampire, was.frame, was.x, gy - was.lift, color, keep);
             }
-            for (0..6) |k| vampire_sets.murk(
-                c.*,
-                cx - 10 - float(k) * 7,
-                gy - 4,
-                4,
-                2,
-                0.5,
-                float(t + k),
-            );
+            const prev = along(keys, t -| 3);
+            vampire_sets.murk(c.*, prev.x - 3, gy - prev.lift - 10, 3, 2, 0.4, float(t));
+            if (air) for (0..3) |k| {
+                const seed = t * 3 + k;
+                const fx = cx - 6 - form_fx.noise(seed, 1) * 14;
+                const fy = at - 18 + form_fx.noise(seed, 2) * 10;
+                c.put(fx, fy, .navy);
+                c.put(fx + 1, fy, if (k == 0) .purple else .ink);
+            };
         }
-        vampire_sets.fx_shadow(c.*, cx, gy, 6);
-        try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
-        const dark = vampire_sets.lerp(0.1, 0.55, float(t -| bite_at) / 20);
-        var crab_at = [2]f64{ mob_start, gy - 9 };
-        if (t < bite_catch) {
-            try vampire_sets.crab(
-                c.*,
-                env.arena,
-                cast,
-                t,
-                .{ .x = mob_start, .gy = gy, .dark = 0.1 },
-            );
-            for (0..2) |k| vampire_sets.wound(c.*, mob_start - 6 + float(k) * 6, gy - 8, gy, t, k);
-        } else if (t < bite_shove) {
-            const raised = t >= bite_raise;
-            const shake: f64 = if (t >= bite_at and t % 2 == 0) 1 else 0;
-            const x = if (raised) mouth[0] + 11 + shake else hand.x + 9;
-            const lift = if (raised) gy - mouth[1] - 13 else 2;
-            crab_at = .{ x, gy - lift - 10 };
-            try vampire_sets.crab(c.*, env.arena, cast, t, .{
-                .x = x,
-                .gy = gy,
-                .lift = lift,
-                .hurt = if (t >= bite_at) (t / 3) % 3 else 0,
-                .flash = t == bite_at,
-                .dark = if (t >= bite_at) dark else 0.1,
-            });
-            for (0..2) |k| if (t < wound_bursts[k]) vampire_sets.wound(
-                c.*,
-                x - 6 + float(k) * 6,
-                gy - lift - 8,
-                gy,
-                t,
-                k,
-            );
-        } else {
-            const age = t - bite_shove;
-            const flight = @min(1, float(age) / 6);
-            const x = vampire_sets.lerp(
-                mouth[0] + 12,
-                mouth[0] + 44,
-                vampire_sets.ease_out(flight),
-            );
-            const lift = if (age < 6) (gy - mouth[1] - 13) * (1 - flight) + @sin(
-                flight * std.math.pi,
-            ) * 6 else 0;
-            crab_at = .{ x, gy - lift - 10 };
-            try vampire_sets.crab(c.*, env.arena, cast, t, .{
-                .x = x,
-                .gy = gy,
-                .lift = lift,
-                .hurt = if (age < 12) 2 else null,
-                .dark = 0.55,
-            });
-            if (vampire_sets.since(age, 6)) |landed| {
-                vampire_sets.dust(c.*, x, gy, landed, 10);
-                vampire_sets.spray(c.*, x - 2, gy - 6, gy, landed, 77, 8, -1.9, 1.4);
-                for (0..2) |k| vampire_sets.wound(c.*, x - 6 + float(k) * 6, gy - 8, gy, t, k + 2);
-            }
-        }
-        if (vampire_sets.since(t, bite_catch)) |age| if (age < 2) {
-            vampire_sets.hit(c.*, hand.x + 4, hand.y - 2, age, false);
+
+        try cast.vampire.put(env.arena, c.*, frame, cx, at, .{ .flip = behind });
+
+        // the grip (a): talons dig in with snow scratches on the shell
+        if (!air) if (vampire_sets.since(t, 16)) |age| if (age < 3) {
+            vampire_sets.hit(c.*, mob_x - 8, gy - 16, age, true);
+            vampire_sets.dust(c.*, mob_x, gy, age, 12);
         };
+        if (!air and t >= 16 and t < bite_end) for (0..2) |k| {
+            const hand = cast.vampire.mark(if (k == 0) "hand" else "hand_l", frame, cx, at);
+            c.put(hand.x + 1, hand.y + 1, .snow);
+            c.put(hand.x + 2, hand.y + 2, .pink);
+        };
+
         if (vampire_sets.since(t, bite_at)) |age| {
-            if (age < 3) crunch(c.*, mouth[0] + 3, mouth[1], age);
-            if (age < 10) vampire_sets.gout(c.*, crab_at[0] - 4, crab_at[1] - 2, gy, age, 9, 0.9);
-            if (t < bite_shove) vampire_sets.eyes_flare(c.*, face, t);
-            if (age > 4) chin_drip(c.*, mouth, age);
-            vampire_sets.drop_home(
-                c.*,
-                .{ crab_at[0] - 4, crab_at[1] },
-                mouth,
-                vampire_sets.ease_in(float(age) / home_frames),
-                6,
-            );
-            if (vampire_sets.since(age, home_frames)) |p| vampire_sets.pop(
+            const bite_x = mouth[0] + 3;
+            const bite_y = mouth[1] + 1;
+            if (age < 3) crunch(c.*, bite_x, bite_y, age);
+            if (age < 12) {
+                const dir: f64 = if (air) -0.4 else -2.3;
+                vampire_sets.spray(
+                    c.*,
+                    bite_x,
+                    bite_y,
+                    gy,
+                    age,
+                    41,
+                    10,
+                    dir,
+                    if (air) 2.4 else 1.8,
+                );
+                vampire_sets.gout(c.*, bite_x + 1, bite_y, gy, age, 9, 1.0);
+            }
+            if (t < bite_end) {
+                vampire_sets.eyes_flare(c.*, face, t);
+                var d: usize = 0;
+                while (d < 4) : (d += 1) {
+                    const u = @mod(float(age) * 0.22 + float(d) * 0.25, 1.0);
+                    vampire_sets.drop_home(
+                        c.*,
+                        .{ bite_x + 3, bite_y + 4 },
+                        mouth,
+                        u,
+                        3 + float(d),
+                    );
+                }
+            }
+            if (age > 4 and age < 30) chin_drip(c.*, mouth, age);
+            var p: usize = 5;
+            while (p <= 15) : (p += 5) if (vampire_sets.since(age, p)) |pa| vampire_sets.pop(
                 c.*,
                 neck.x + 2,
                 neck.y + 6,
-                p,
+                pa,
             );
         }
-        for (wound_bursts, 0..) |b, k| if (vampire_sets.since(t, b)) |age| {
-            const wx = crab_at[0] - 6 + float(k) * 6;
-            if (age < 10) vampire_sets.gout(c.*, wx, crab_at[1] + 1, gy, age, k * 7 + 3, 0.8);
-            for (0..3) |d| vampire_sets.drop_home(
-                c.*,
-                .{ wx, crab_at[1] + 1 },
-                mouth,
-                vampire_sets.ease_in(float(age -| d * 2) / home_frames),
-                8 + float(d) * 3,
-            );
-            if (vampire_sets.since(age, home_frames + 2)) |p| vampire_sets.pop(
-                c.*,
-                neck.x + 2,
-                neck.y + 6,
-                p,
-            );
-        };
-        vampire_sets.shield(c.*, cx, gy, drunk, t, .front);
+        if (vampire_sets.since(t, bite_end)) |age| {
+            if (age < 2) vampire_sets.hit(c.*, mob_x - 4, gy - mob_lift - 12, age, false);
+            if (age >= 6 or air) if (vampire_sets.since(age, if (air) 4 else 6)) |landed| {
+                vampire_sets.dust(c.*, mob_x, gy, landed, 10);
+                for (0..2) |k| vampire_sets.wound(
+                    c.*,
+                    mob_x - 6 + float(k) * 6,
+                    gy - 8,
+                    gy,
+                    t,
+                    k + 2,
+                );
+            };
+        }
+        if (vampire_sets.since(
+            t,
+            if (air) 38 else 40,
+        )) |age| vampire_sets.dust(c.*, cx, gy, age, 8);
+        vampire_sets.shield(c.*, cx, at, drunk, t, .front);
     }
     return out;
+}
+
+fn leap_cling(env: Env) ![]Canvas {
+    return leap_bite(env, false);
+}
+
+fn leap_air(env: Env) ![]Canvas {
+    return leap_bite(env, true);
 }
 
 /// the bite's crunch: a snow fang flash with pink chips flying off
@@ -358,7 +450,10 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
         const hands = [2][]const u8{ "hand", "hand_l" };
         for (hands[0..level], 0..) |name, side| {
             const hand = cast.vampire.mark(name, frame, cx, gy);
-            const palm = [2]f64{ hand.x + 2, hand.y };
+            const neck = cast.vampire.mark("neck", frame, cx, gy);
+            const lowered = hand.y > neck.y + 7;
+            const chest = [2]f64{ neck.x + 3, neck.y + 4 };
+            const palm = if (lowered) chest else [2]f64{ hand.x + 2, hand.y };
             var born: usize = flow_from + side;
             while (born < flow_to) : (born += spawn) {
                 const age = vampire_sets.since(t, born) orelse break;
@@ -374,7 +469,7 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
                     lift,
                 );
             }
-            if (!flowing) continue;
+            if (!flowing or lowered) continue;
             form_fx.loop(
                 c.*,
                 palm[0],
@@ -411,12 +506,126 @@ fn drain2(env: Env) ![]Canvas {
     return drain_strip(env, 2);
 }
 
+const shield_frames = 84;
+
+/// the blood shield alone, as agreed 2026-12-04/05: drained drops feed it (a stack each, the
+/// sphere swells with a pop), a crab's jab from behind lands on it: the shield flares, one
+/// stack bursts off in shards and the jab is softened; then it thins and shrinks as it fades
+fn shield_strip(env: Env) ![]Canvas {
+    const cast = try vampire_sets.Cast.load(env, "drain");
+    const keys = comptime blk: {
+        var k: [shield_frames]u8 = undefined;
+        for (&k, 0..) |*f, t| f.* = switch (t) {
+            0...3 => 0,
+            4...6 => 1,
+            7...34 => 2 + @as(u8, @intCast((t / 4) % 2)),
+            35...38 => 7,
+            39...42 => 8,
+            else => 9,
+        };
+        break :blk k;
+    };
+    const fed = [_]usize{ 12, 18, 24, 30 };
+    const jab_at = 50;
+    const out = try env.arena.alloc(Canvas, shield_frames);
+    const cx: f64 = 92;
+    const mob_x: f64 = 160;
+    for (out, 0..) |*c, t| {
+        c.* = try env.canvas(17);
+        const frame = keys[t];
+        var stacks: f64 = 0;
+        for (fed) |f| {
+            if (vampire_sets.since(t, f)) |age| stacks += @min(1, float(age) / 3);
+        }
+        if (vampire_sets.since(t, jab_at)) |age| stacks -= @min(1, float(age) / 2);
+        if (vampire_sets.since(t, jab_at + 10)) |age| stacks -= @min(1.6, float(age) * 0.07);
+        const flare = if (vampire_sets.since(t, jab_at)) |age| age < 3 else false;
+
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
+        vampire_sets.fx_shadow(c.*, cx, gy, 6);
+        try vampire_sets.crab(c.*, env.arena, cast, t, .{
+            .x = mob_x,
+            .gy = gy,
+            .dark = @min(0.4, float(t -| 7) / 60),
+            .hurt = if (t >= 7 and t < 35 and (t / 4) % 3 == 0) 0 else null,
+        });
+        for (0..2) |k| vampire_sets.wound(c.*, mob_x - 6 + float(k) * 6, gy - 9, gy, t, k);
+
+        // the jabbing crab walks in from behind, jabs into the shield, is held off
+        const jab_frame: usize = switch (t) {
+            0...jab_at - 5 => 0,
+            jab_at - 4...jab_at - 1 => 1,
+            jab_at...jab_at + 3 => 2,
+            else => 3,
+        };
+        const walk_in = vampire_sets.ease_out(float(t) / float(jab_at - 4));
+        const back_off = if (vampire_sets.since(
+            t,
+            jab_at,
+        )) |age| vampire_sets.ease_out(float(age) / 6) * 6 else 0;
+        const jab_x = vampire_sets.lerp(16, cx - 33, walk_in) - back_off;
+        vampire_sets.fx_shadow(c.*, jab_x, gy, 7);
+        try cast.jab.put(
+            env.arena,
+            c.*,
+            jab_frame,
+            jab_x,
+            gy,
+            .{ .flip = false, .recolor = if (flare) .snow else null },
+        );
+
+        try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
+        const hand = cast.vampire.mark("hand", frame, cx, gy);
+        const neck = cast.vampire.mark("neck", frame, cx, gy);
+        if (t >= 7 and t < 33) {
+            var d: usize = 0;
+            while (d < 3) : (d += 1) {
+                const u = @mod(float(t - 7) * 0.12 + float(d) / 3, 1.0);
+                vampire_sets.drop_home(
+                    c.*,
+                    .{ mob_x - 6, gy - 10 },
+                    .{ hand.x + 2, hand.y },
+                    vampire_sets.ease_in(u),
+                    4 + float(d) * 2,
+                );
+            }
+        }
+        for (fed) |f| if (vampire_sets.since(t, f)) |age| vampire_sets.pop(
+            c.*,
+            neck.x + 2,
+            neck.y + 6,
+            age,
+        );
+        if (vampire_sets.since(t, jab_at)) |age| {
+            const r = 9 + 1.5 * 4;
+            const hit_x = cx - r;
+            const hit_y = gy - 11;
+            if (age < 3) vampire_sets.hit(c.*, hit_x, hit_y, age, true);
+            if (age < 9) for (0..10) |k| {
+                const a = std.math.pi + (form_fx.noise(k, 3) - 0.5) * 2.2;
+                const d = 2 + float(age) * (1.2 + form_fx.noise(k, 5));
+                const color: palette.Color = switch (age) {
+                    0...2 => .snow,
+                    else => if (k % 2 == 0) .pink else .red,
+                };
+                c.put(hit_x + @cos(a) * d, hit_y + @sin(a) * d + float(age * age) * 0.05, color);
+            };
+            if (age < 4) form_fx.loop(c.*, cx, hit_y, r + 1, (r + 1) * 1.08, .pink, 4, float(t));
+        }
+        vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
+    }
+    return out;
+}
+
 const w = vampire_sets.side_w;
+const n_frames = vampire_sets.frames;
 const h = vampire_sets.side_h;
 
 pub const strips = [_]FormStrip{
+    .{ .name = "set_shield", .frames = shield_frames, .make = shield_strip, .w = w, .h = h },
     .{ .name = "set_rake", .frames = vampire_sets.frames, .make = rake, .w = w, .h = h },
-    .{ .name = "set_bite", .frames = vampire_sets.frames, .make = bite, .w = w, .h = h },
+    .{ .name = "set_leap_cling", .frames = n_frames, .make = leap_cling, .w = w, .h = h },
+    .{ .name = "set_leap_air", .frames = n_frames, .make = leap_air, .w = w, .h = h },
     .{ .name = "set_drain", .frames = vampire_sets.frames, .make = drain, .w = w, .h = h },
     .{ .name = "set_drain2", .frames = vampire_sets.frames, .make = drain2, .w = w, .h = h },
 };
