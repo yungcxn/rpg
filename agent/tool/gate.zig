@@ -40,6 +40,8 @@ const docs = [_][]const u8{
     "zig run agent/tool/style.zig",
     "zig run agent/tool/dead.zig",
 };
+// the board pages' own scripts (highlight.js): node runs their tests, the glob its own
+const web_tests = "node --test agent/web/*.test.js";
 const structure = [_][]const u8{
     "zig build px -- structure assets/menu.png 0 0 960 720 13 15",
     "zig build px -- structure assets/menu.png 0 0 960 470 13 15 wood 2 5 leaf 6 8 9 edge 1 3",
@@ -61,7 +63,7 @@ const gpu_live = [_][]const u8{
 };
 
 const status_files = [_][]const u8{
-    "agent/debt.json", "agent/done.jsonl", "agent/open.json", "agent/taste.txt",
+    "agent/debt.json", "agent/open.json", "agent/taste.txt",
 };
 
 const Step = struct {
@@ -215,6 +217,7 @@ fn plan(
     var compiled = false;
     var menu_art = false;
     var lean = false;
+    var web = false;
     for (changed) |path| {
         app = app or starts(path, &.{ "src/", "assets/", "test/" });
         const tool_test = for (tool_tests) |t| {
@@ -225,6 +228,7 @@ fn plan(
         menu_art = menu_art or std.mem.eql(u8, path, "assets/menu.png") or
             starts(path, &.{"agent/tool/px"});
         lean = lean or starts(path, &.{ "proofs/", "test/vector/" });
+        web = web or starts(path, &.{"agent/web/"});
     }
 
     var path: Plan = .{};
@@ -233,6 +237,7 @@ fn plan(
     if (o.full or compiled) try path.parallel.appendSlice(arena, &releases);
     try path.parallel.appendSlice(arena, &docs);
     if (o.full or menu_art) try path.parallel.appendSlice(arena, &structure);
+    if (o.full or web) try path.parallel.append(arena, web_tests);
     for (tool_tests) |t|
         try path.parallel.append(arena, try std.fmt.allocPrint(arena, "zig test {s}", .{t}));
     const with_lean = o.proofs and (o.full or lean);
@@ -401,7 +406,9 @@ test "each step runs only when its inputs changed, --full runs every step" {
     try std.testing.expectEqual(docs.len, (try plan(arena, &docs_only, &.{}, o)).len());
     const all = try plan(arena, &docs_only, &.{}, full);
     try std.testing.expectEqualStrings(full_build, all.parallel.items[0]);
-    try std.testing.expectEqual(2 + releases.len + docs.len + structure.len + 2, all.len());
+    try std.testing.expectEqual(3 + releases.len + docs.len + structure.len + 2, all.len());
+    const web_plan = try plan(arena, &.{"agent/web/highlight.js"}, &.{}, o);
+    try std.testing.expectEqualStrings(web_tests, web_plan.parallel.items[docs.len]);
 
     const game = [_][]const u8{ "src/game/Game.zig", "agent/tool/work.zig" };
     const game_plan = try plan(arena, &game, &.{"agent/tool/work.zig"}, o);

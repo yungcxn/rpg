@@ -393,7 +393,8 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
   light motes round it and the dust puff; c's motes flung back hid the star in a white blob, so
   b's three gold rays fly back (the agent's fix, round 2 page). The arcs: fewer arrows fanned
   too far, so each arrow sits as far from the next as at level 3 (fan 15 degrees, volley 22.5):
-  fan 30, 60, 90, volley 90, 135, 180 by level.
+  fan 30, 60, 90, volley 90, 135, 180 by level. Round 2 page (the user 2026-12-20: "perfect -
+  done"): kept as built.
 - Kittygun: a cat that shoots bullets (modern, ak47 like): light mid range bursts, heavy a
   shotgun; levels change its color or shrink it toward a kitten. Q and a (the user 2026-12-15):
   the name Kittygun (the user's own, over Mouser); a real barn cat carried like a rifle, the

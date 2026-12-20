@@ -1,4 +1,4 @@
-//! work: the worklog as json, jobs and their subs, sections, done history; lint in work/
+//! work: the worklog as json, jobs and their subs, sections, closing steps; lint in work/
 
 // the fields and sections: agent/README.txt status; fmt keeps open.json in board order, so the
 // board only groups it
@@ -7,10 +7,9 @@ const debt = @import("debt.zig");
 const store = @import("store.zig");
 const shell = @import("shell.zig");
 const lint = @import("work/lint.zig");
+const history = @import("work/history.zig");
 
 pub const open_path = "agent/open.json";
-pub const done_path = "agent/done.jsonl";
-pub const max_done = 100;
 pub const max_title = 70;
 pub const max_sub_title = 90;
 pub const max_note = 90;
@@ -73,14 +72,21 @@ fn ticked(job: Job) usize {
     return n;
 }
 
-pub const Done = struct { at: []const u8, id: []const u8, title: []const u8, how: []const u8 };
-
 const usage =
-    \\usage: zig run agent/tool/work.zig -- lint | fmt | tree [--short] | done <id> <how> | now
+    \\usage: zig run agent/tool/work.zig -- lint | fmt | tree [--short] | now
+    \\         | done <id> "<plain>" "<note>" (--shot <png>.. | --no-shot "<reason>")
+    \\         | body <file> | committed
     \\  lint: the worklog and the agent docs (work/lint.zig, work/doc.zig); exit 1 on a problem
     \\  fmt: open.json in board order, debt.json and budgets.json pretty, one field a line
-    \\  tree: the work tree (--short: the hook's view); done: ticks a sub or job off with how;
-    \\  now: the local time stamp
+    \\  tree: the work tree (--short: the hook's view); now: the local time stamp
+    \\  done: ticks a sub or job off; the step waits in agent/pending.jsonl with the files
+    \\        changed since the last step until the commit. plain: one sentence (120 chars) on
+    \\        what changed for a reader who does not know the code; note: built in main,
+    \\        answered, dropped, measurements; a judged step names "next: <id>" or "nothing to
+    \\        build"; --shot: the step's images from zig build shot (agent/history/<id>-*,
+    \\        100 KB at most); --no-shot: why none (nothing seen in game: perf, refactors, tools)
+    \\  body: appends the pending steps to a commit message file (prepare-commit-msg)
+    \\  committed: drops the pending steps HEAD's message holds (post-commit)
     \\
 ;
 
@@ -106,8 +112,20 @@ fn run(init: std.process.Init) !void {
         try tree(arena, try store.load(Open, io, arena, root, open_path), short, out);
     } else if (std.mem.eql(u8, cmd, "fmt")) {
         try format(io, arena, root);
-    } else if (std.mem.eql(u8, cmd, "done") and args.len == 4) {
-        try finish(io, arena, root, args[2], args[3]);
+    } else if (std.mem.eql(u8, cmd, "done") and args.len >= 7) {
+        const id = args[2];
+        const flag = args[5];
+        const no_shot = std.mem.eql(u8, flag, "--no-shot");
+        if (no_shot and args.len != 7) return error.Usage;
+        if (!no_shot and !std.mem.eql(u8, flag, "--shot")) return error.Usage;
+        if (!no_shot) try check_shots(io, arena, root, id, args[6..]);
+        var step = try finish(io, arena, root, id, args[3], args[4]);
+        if (no_shot) step.no_shot = args[6];
+        try record(io, arena, root, init.environ_map, step);
+    } else if (std.mem.eql(u8, cmd, "body") and args.len == 3) {
+        try history.append_body(io, arena, root, args[2]);
+    } else if (std.mem.eql(u8, cmd, "committed")) {
+        try history.drop_committed(io, arena, root);
     } else if (std.mem.eql(u8, cmd, "lint")) {
         const pages = root.openDir(io, pages_path, .{}) catch null;
         if (try lint.all(arena, io, root, pages, out) != 0) return error.Failed;
@@ -330,23 +348,31 @@ fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     });
 }
 
-/// a sub is ticked done (its line joins done.jsonl); the last open one closes its job; a job
-/// closes whole only when no sub is open, or dropped with them; a closed job leaves open.json
-/// and every after list
+/// a sub is ticked done; the last open one closes its job; a job closes whole only when no sub
+/// is open, or dropped with them; a closed job leaves open.json and every after list; returns
+/// the step for record, its files and image still unset
 pub fn finish(
     io: std.Io,
     gpa: std.mem.Allocator,
     root: std.Io.Dir,
     id: []const u8,
+    plain: []const u8,
     how: []const u8,
-) !void {
+) !history.Pending {
     const open = try store.load(Open, io, gpa, root, open_path);
     const place = find(open.jobs, id) orelse return error.UnknownId;
     const job = open.jobs[place.job];
-    const state, const title = if (place.sub) |k|
-        .{ subs_of(job)[k].state, subs_of(job)[k].title }
-    else
-        .{ job.state, job.title };
+    const state = if (place.sub) |k| subs_of(job)[k].state else job.state;
+    const page = if (place.sub) |k| subs_of(job)[k].page else job.page;
+    const plain_length = try std.unicode.utf8CountCodepoints(plain);
+    if (plain_length == 0 or plain_length > history.max_plain) {
+        const say = "work done {s}: the plain sentence has {d} chars, 1 to {d}\n";
+        std.debug.print(say, .{ id, plain_length, history.max_plain });
+        return error.PlainLength;
+    }
+    // a body holds a step's sentence and note one line each
+    if (std.mem.indexOfScalar(u8, plain, '\n') != null or
+        std.mem.indexOfScalar(u8, how, '\n') != null) return error.Newline;
     if (!follow_up_named(open.jobs, id, state, how)) {
         std.debug.print(
             "work done {s}: a judged job or sub names what gets built next: \"... next: <id>\" " ++
@@ -356,9 +382,6 @@ pub fn finish(
         );
         return error.FollowUpMissing;
     }
-    var lines: std.ArrayList([]const u8) = .empty;
-    const at = try store.now(io, gpa);
-    try lines.append(gpa, try done_line(gpa, at, id, title, how));
     const jobs = try gpa.dupe(Job, open.jobs);
     var closing = place.sub == null;
     if (place.sub) |k| {
@@ -369,8 +392,6 @@ pub fn finish(
         jobs[place.job].subs = subs;
         if (jobs[place.job].begun == null) jobs[place.job].begun = job.at;
         closing = ticked(jobs[place.job]) == subs.len;
-        const closed = try done_line(gpa, at, job.id, job.title, "subs done");
-        if (closing) try lines.append(gpa, closed);
     } else if (ticked(job) != subs_of(job).len and !std.mem.startsWith(u8, how, "dropped")) {
         const say = "work done {s}: open subs left; tick them or close \"dropped ...\"\n";
         std.debug.print(say, .{id});
@@ -389,22 +410,79 @@ pub fn finish(
         copy.after = after.items;
         try keep.append(gpa, copy);
     }
-    var text: []const u8 = root.readFileAlloc(io, done_path, gpa, .unlimited) catch "";
-    for (lines.items) |line| text = try appended(gpa, text, line);
     const updated = try sorted(gpa, .{ .topics = open.topics, .jobs = keep.items });
-    try root.writeFile(io, .{ .sub_path = done_path, .data = text });
     try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, updated) });
+    // pages stay out of the history: answered steps go now, the dir once its pick is built
+    if (page) |dir| {
+        const say = "work done {s}: its page {s}/{s}: trash the answered steps now, the whole " ++
+            "dir once its pick is built (playbooks/review.txt)\n";
+        std.debug.print(say, .{ id, pages_path, dir });
+    }
+    return .{
+        .at = try store.now(io, gpa),
+        .id = id,
+        .job = job.id,
+        .job_title = job.title,
+        .plain = plain,
+        .note = how,
+        .closes = closing,
+    };
 }
 
-fn done_line(
+/// the step's images: in agent/history, named for the step, frames native, 100 KB together
+fn check_shots(
+    io: std.Io,
     gpa: std.mem.Allocator,
-    at: []const u8,
+    root: std.Io.Dir,
     id: []const u8,
-    title: []const u8,
-    how: []const u8,
-) ![]const u8 {
-    const line: Done = .{ .at = at, .id = id, .title = title, .how = how };
-    return std.json.Stringify.valueAlloc(gpa, line, .{});
+    paths: []const []const u8,
+) !void {
+    var bytes: usize = 0;
+    for (paths) |path| {
+        const name = std.fs.path.basename(path);
+        const folder = std.fs.path.dirname(path) orelse "";
+        const image = history.image_of(name);
+        const named = image != null and std.mem.eql(u8, image.?.id, id);
+        if (!named or !std.mem.eql(u8, folder, history.history_dir)) {
+            const say = "work done {s}: {s} is no image of this step (zig build shot -- {s})\n";
+            std.debug.print(say, .{ id, path, id });
+            return error.Failed;
+        }
+        const png = try root.readFileAlloc(io, path, gpa, .unlimited);
+        if (history.image_problem(name, try shell.png_size(png))) |problem| {
+            std.debug.print("work done {s}: {s}: {s}\n", .{ id, path, problem });
+            return error.Failed;
+        }
+        bytes += png.len;
+    }
+    if (bytes > history.max_step_bytes) {
+        const say = "work done {s}: the images are {d} KB, at most {d}: crop or fewer frames\n";
+        std.debug.print(say, .{ id, bytes / 1024, history.max_step_bytes / 1024 });
+        return error.Failed;
+    }
+}
+
+/// the step joins agent/pending.jsonl with the files changed since the step before (or HEAD)
+fn record(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    env: *const std.process.Environ.Map,
+    step: history.Pending,
+) !void {
+    const lines = try history.load_pending(io, gpa, root);
+    const last_tree = if (lines.len == 0) "" else lines[lines.len - 1].tree;
+    const before = if (last_tree.len == 0) null else last_tree;
+    var line = step;
+    // open.json is ticked already: a failed snapshot keeps the step, without its files
+    if (history.snapshot(io, gpa, root, env, before)) |snap| {
+        line.tree = snap.tree;
+        line.files = snap.files;
+    } else |err| {
+        std.debug.print("work done {s}: no file list ({s})\n", .{ step.id, @errorName(err) });
+    }
+    const all = try std.mem.concat(gpa, history.Pending, &.{ lines, &.{line} });
+    try history.save_pending(io, gpa, root, all);
 }
 
 /// the ids a close names after "next: "
@@ -435,21 +513,6 @@ fn follow_up_named(jobs: []const Job, id: []const u8, state: State, how: []const
         named = true;
     }
     return named;
-}
-
-/// the lines plus one more, the newest last, only the last max_done kept
-fn appended(gpa: std.mem.Allocator, text: []const u8, line: []const u8) ![]u8 {
-    var lines: std.ArrayList([]const u8) = .empty;
-    var tokens = std.mem.tokenizeScalar(u8, text, '\n');
-    while (tokens.next()) |kept| try lines.append(gpa, kept);
-    try lines.append(gpa, line);
-    const from = lines.items.len -| max_done;
-    var out: std.ArrayList(u8) = .empty;
-    for (lines.items[from..]) |kept| {
-        try out.appendSlice(gpa, kept);
-        try out.append(gpa, '\n');
-    }
-    return out.items;
 }
 
 const t = std.testing;
@@ -595,16 +658,6 @@ test "render: one field a line, null fields left out, round trip" {
     try t.expectEqualStrings("a1", subs_of(back.jobs[0])[0].id);
 }
 
-test "done history keeps the newest 100 lines" {
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    const gpa = arena.allocator();
-    var text: []const u8 = "";
-    for (0..103) |i| text = try appended(gpa, text, try std.fmt.allocPrint(gpa, "{{{d}}}", .{i}));
-    try t.expectEqual(100, std.mem.count(u8, text, "\n"));
-    try t.expect(std.mem.startsWith(u8, text, "{3}\n") and std.mem.endsWith(u8, text, "{102}\n"));
-}
-
 test "done ticks a sub, the last tick closes the job and frees the after lists" {
     const io = t.io;
     var tmp = t.tmpDir(.{});
@@ -617,21 +670,23 @@ test "done ticks a sub, the last tick closes the job and frees the after lists" 
     jobs[0].subs = &.{ sub_of("a1", .ready), sub_of("a2", .ready) };
     const open: Open = .{ .topics = &.{"a"}, .jobs = &jobs };
     try tmp.dir.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
-    try t.expectError(error.OpenSubs, finish(io, gpa, tmp.dir, "a", "built in main"));
-    try finish(io, gpa, tmp.dir, "a1", "built in main");
+    const said = "the bow shines";
+    try t.expectError(error.OpenSubs, finish(io, gpa, tmp.dir, "a", said, "built in main"));
+    try t.expectError(error.PlainLength, finish(io, gpa, tmp.dir, "a1", "", "built in main"));
+    try t.expectError(error.Newline, finish(io, gpa, tmp.dir, "a1", said, "built\nin main"));
+    const first = try finish(io, gpa, tmp.dir, "a1", said, "built in main");
+    try t.expect(!first.closes and std.mem.eql(u8, first.job, "a"));
     var now_open = try store.load(Open, io, gpa, tmp.dir, open_path);
     try t.expectEqual(.done, subs_of(now_open.jobs[0])[0].state);
     try t.expect(now_open.jobs[0].begun != null);
-    try finish(io, gpa, tmp.dir, "a2", "built in main");
+    const last = try finish(io, gpa, tmp.dir, "a2", said, "built in main");
+    try t.expect(last.closes);
     now_open = try store.load(Open, io, gpa, tmp.dir, open_path);
     try expect_ids(now_open.jobs, &.{"b"});
     try t.expectEqual(0, now_open.jobs[0].after.len);
-    const done = try tmp.dir.readFileAlloc(io, done_path, gpa, .unlimited);
-    try t.expectEqual(3, std.mem.count(u8, done, "\n"));
-    const closed = "\"id\":\"a\",\"title\":\"t\",\"how\":\"subs done\"";
-    try t.expect(std.mem.indexOf(u8, done, closed) != null);
-    try t.expectError(error.UnknownId, finish(io, gpa, tmp.dir, "a", "x"));
-    try finish(io, gpa, tmp.dir, "b", "dropped: gone");
+    try t.expectError(error.UnknownId, finish(io, gpa, tmp.dir, "a", said, "x"));
+    const job = try finish(io, gpa, tmp.dir, "b", said, "dropped: gone");
+    try t.expect(job.closes and std.mem.eql(u8, job.job, "b"));
 }
 
 test "done: a judged job or sub names its follow up or says nothing to build" {
@@ -652,4 +707,5 @@ test "done: a judged job or sub names its follow up or says nothing to build" {
 
 test {
     _ = lint;
+    _ = history;
 }

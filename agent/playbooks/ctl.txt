@@ -111,3 +111,13 @@ zig run agent/tool/ctl.zig -- --launch --headless @<file> runs the game on lavap
 gpu or window manager is unwell. Frames render only for probes. golden <name> lines
 check frames there (test/ctl/golden.txt); shot works the same. Probe numbers can
 differ from the gpu's a little; the live gates are meant for the gpu.
+
+history shots (rules.txt every task 6): always --headless, its 320x180 frame is one image px
+an art px; a window or --offscreen shot is bigger and zig build shot refuses it (never scaled:
+the camera's fraction would shift the blocks off the grid). Script: pause, set up the scene
+(tp, the class and level, the mob), step to the best moment, probe, shot
+agent/scratch/history/<id>-a.png. A strip: pause, then probe and shot a frame every 2 to 4
+ticks with step between (2 to 16 frames, the motion's whole arc, nothing idle before or
+after). Then zig build shot -- <id> <png>[@x,y,w,h].. (a still each) or --fps <n> <frames>..
+(one strip; fps = 60 / the ticks between frames); crop to the subject when the rest is empty
+ground; it prints the paths for work done --shot (100 KB a step).

@@ -6,8 +6,10 @@ const debt = @import("debt.zig");
 const shell = @import("shell.zig");
 const store = @import("store.zig");
 const work = @import("work.zig");
+const history = @import("work/history.zig");
 
 const done_tail = 5;
+const note_shown = 96;
 const board_url = std.fmt.comptimePrint(
     "http://127.0.0.1:{d}/web/board.html",
     .{board.port},
@@ -31,7 +33,7 @@ const Input = struct {
 const usage =
     \\usage: zig run agent/tool/hook.zig -- start|post|stop < hook json
     \\  start: the status as short context (work tree --short, debt one line an entry, the last
-    \\         done lines; the files hold the rest); brings up board.zig serving agent/ on its
+    \\         done steps: pending, then git log); brings up board.zig serving agent/ on its
     \\         port (the board and the review pages under agent/pages), opens the board once
     \\         when it was down
     \\  post:  a Bash call over its budget becomes debt (debt.zig), from the hook's duration_ms;
@@ -171,12 +173,18 @@ fn start(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writ
     for (try unlisted_pages(io, gpa, root)) |page| {
         try out.print("stale review page (no entry): {s}/{s}\n", .{ work.pages_path, page });
     }
-    const done = root.readFileAlloc(io, work.done_path, gpa, .unlimited) catch return;
-    try out.print("== {s} (last {d})\n", .{ work.done_path, done_tail });
-    var lines = std.mem.tokenizeScalar(u8, shell.tail(done, done_tail), '\n');
-    while (lines.next()) |line| {
-        const done_entry = std.json.parseFromSliceLeaky(work.Done, gpa, line, .{}) catch continue;
-        try out.print("{s} {s} ({s})\n", .{ done_entry.at, done_entry.title, done_entry.how });
+    const steps = history.recent(io, gpa, root, done_tail) catch |err| {
+        try out.print("done steps: {s}\n", .{@errorName(err)});
+        return;
+    };
+    try out.print("== done (last {d}, pending then git log)\n", .{done_tail});
+    var i = steps.len;
+    while (i > 0) : (i -= 1) {
+        const dated = steps[i - 1];
+        const mark = if (dated.pending) " pending" else "";
+        const step = dated.step;
+        const said = .{ dated.at, mark, step.id, step.plain, clip(step.note, note_shown) };
+        try out.print("{s}{s} {s}: {s} · {s}\n", said);
     }
 }
 

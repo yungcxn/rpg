@@ -1,15 +1,15 @@
-//! work lint: open.json, done.jsonl, debt.json and budgets.json against their rules, the docs
+//! work lint: open.json, pending.jsonl, debt.json and budgets.json against their rules, the docs
 
 const std = @import("std");
 const work = @import("../work.zig");
 const debt = @import("../debt.zig");
 const store = @import("../store.zig");
 const doc = @import("doc.zig");
+const history = @import("history.zig");
+const shell = @import("../shell.zig");
 
 const open_path = work.open_path;
-const done_path = work.done_path;
 const pages_path = work.pages_path;
-const max_done = work.max_done;
 const max_title = work.max_title;
 const max_sub_title = work.max_sub_title;
 const max_note = work.max_note;
@@ -37,7 +37,8 @@ pub fn all(
     hits += try lint_pretty(work.Open, gpa, open_text, open_path, true, out);
     hits += try lint_file(debt.Entries, io, gpa, root, debt.path, out);
     hits += try lint_file(debt.Budgets, io, gpa, root, debt.budgets_path, out);
-    hits += try lint_done(io, gpa, root, out);
+    hits += try lint_pending(io, gpa, root, out);
+    hits += try lint_history(io, gpa, root, out);
     hits += try doc.lint(gpa, io, root, out);
     return hits;
 }
@@ -76,23 +77,47 @@ fn lint_pretty(
     return 1;
 }
 
-fn lint_done(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !usize {
-    const text = root.readFileAlloc(io, done_path, gpa, .unlimited) catch return 0;
+// each step parses, its plain sentence 1 to max_plain chars (work done checks it as it writes)
+fn lint_pending(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !usize {
+    const path = history.pending_path;
+    const text = root.readFileAlloc(io, path, gpa, .unlimited) catch return 0;
     var hits: usize = 0;
     var n: usize = 0;
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
         n += 1;
-        _ = std.json.parseFromSliceLeaky(work.Done, gpa, line, .{}) catch |err| {
-            try out.print("{s}:{d}: {s}\n", .{ done_path, n, @errorName(err) });
+        const step = std.json.parseFromSliceLeaky(history.Pending, gpa, line, .{}) catch |err| {
+            try out.print("{s}:{d}: {s}\n", .{ path, n, @errorName(err) });
             hits += 1;
+            continue;
         };
-    }
-    if (n > max_done) {
-        try out.print("{s}: {d} lines, at most {d}\n", .{ done_path, n, max_done });
+        const length = std.unicode.utf8CountCodepoints(step.plain) catch 0;
+        if (length != 0 and length <= history.max_plain) continue;
+        try out.print("{s}:{d}: plain 1 to {d} chars\n", .{ path, n, history.max_plain });
         hits += 1;
     }
     return hits;
+}
+
+// every image in agent/history: named for its step, frames native, no bigger than a step's share
+fn lint_history(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, out: *std.Io.Writer) !usize {
+    var dir = root.openDir(io, history.history_dir, .{ .iterate = true }) catch return 0;
+    defer dir.close(io);
+    var hits: usize = 0;
+    var entries = dir.iterate();
+    while (try entries.next(io)) |entry| {
+        const bytes = try dir.readFileAlloc(io, entry.name, gpa, .unlimited);
+        const said = file_problem(entry.name, bytes) orelse continue;
+        try out.print("{s}/{s}: {s}\n", .{ history.history_dir, entry.name, said });
+        hits += 1;
+    }
+    return hits;
+}
+
+fn file_problem(name: []const u8, bytes: []const u8) ?[]const u8 {
+    if (bytes.len > history.max_step_bytes) return "past a step's 100 KB";
+    const size = shell.png_size(bytes) catch return "not a png";
+    return history.image_problem(name, size);
 }
 
 fn lint_jobs(
@@ -301,6 +326,28 @@ test "lint checks a sub's page in the pages dir" {
         .jobs = &paged,
     });
     try t.expect(std.mem.indexOf(u8, text, "a1: page gone is not in agent/pages") != null);
+}
+
+test "lint_history names a bad image name, a frame past 320x180 and a non png" {
+    const io = t.io;
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    try tmp.dir.createDirPath(io, history.history_dir);
+    const head = "\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR";
+    const native = head ++ "\x00\x00\x01\x40\x00\x00\x00\xb4";
+    const wide = head ++ "\x00\x00\x05\x00\x00\x00\x02\xd0";
+    const files = [_][2][]const u8{
+        .{ "a-1.png", native }, .{ "a.png", native }, .{ "a-2.png", wide }, .{ "a-3.png", "text" },
+    };
+    for (files) |file| {
+        const path = try std.fs.path.join(arena.allocator(), &.{ history.history_dir, file[0] });
+        try tmp.dir.writeFile(io, .{ .sub_path = path, .data = file[1] });
+    }
+    var buf: [1024]u8 = undefined;
+    var w: std.Io.Writer = .fixed(&buf);
+    try t.expectEqual(3, try lint_history(io, arena.allocator(), tmp.dir, &w));
 }
 
 test "stamps and ids" {

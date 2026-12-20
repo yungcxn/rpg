@@ -73,6 +73,25 @@ pub fn size(comptime T: type, text: []const u8) ![2]T {
     };
 }
 
+/// a png's width and height from its header: the signature, then the IHDR chunk's length and
+/// name, then the two sizes
+pub fn png_size(bytes: []const u8) ![2]u32 {
+    const signature = "\x89PNG\r\n\x1a\n";
+    const size_at = 16;
+    if (bytes.len < size_at + 8 or !std.mem.startsWith(u8, bytes, signature)) return error.NotPng;
+    return .{
+        std.mem.readInt(u32, bytes[size_at..][0..4], .big),
+        std.mem.readInt(u32, bytes[size_at + 4 ..][0..4], .big),
+    };
+}
+
+test "png_size reads the header" {
+    const head = "\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x05\x00\x00\x00\x02\xd0";
+    try std.testing.expectEqual([2]u32{ 1280, 720 }, try png_size(head));
+    const not_png = "P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d";
+    try std.testing.expectError(error.NotPng, png_size(not_png));
+}
+
 test "argv splits on runs of spaces" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();

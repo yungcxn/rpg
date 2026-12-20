@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const shell = @import("shell.zig");
+const git = @import("board/git.zig");
 
 pub const port = 47320;
 const max_body = 4096;
@@ -10,7 +11,9 @@ const usage =
     \\usage: zig run agent/tool/board.zig -- <dir>
     \\  serves <dir> on 127.0.0.1 only (a path ending in / lists its subdirs); a post to
     \\  <path>/answer appends its body as one line to <path>/answers.txt for the agent
-    \\  (the hook starts it on agent/)
+    \\  (the hook starts it on agent/); /git/log, /git/diff, /git/file and /git/search read
+    \\  the work history from the repo it runs in (board/git.zig); each connection runs on
+    \\  its own, so a slow git call never holds the board's poll
     \\
 ;
 
@@ -33,11 +36,19 @@ fn run(init: std.process.Init) !void {
     const addr = try std.Io.net.IpAddress.parseIp4("127.0.0.1", port);
     var server = try addr.listen(io, .{ .reuse_address = true });
     std.debug.print("board: http://127.0.0.1:{d}/ serving {s}\n", .{ port, args[1] });
+    var cache: git.Cache = .{};
+    // never awaited: the server runs until killed, each finished task frees itself
+    var group: std.Io.Group = .init;
     while (true) {
         const stream = try server.accept(io);
-        defer stream.close(io);
-        serve(io, dir, stream) catch |err| std.debug.print("board: {s}\n", .{@errorName(err)});
+        group.concurrent(io, handle, .{ io, dir, stream, &cache }) catch
+            handle(io, dir, stream, &cache);
     }
+}
+
+fn handle(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream, cache: *git.Cache) void {
+    defer stream.close(io);
+    serve(io, dir, stream, cache) catch |err| std.debug.print("board: {s}\n", .{@errorName(err)});
 }
 
 const Request = std.http.Server.Request;
@@ -47,7 +58,7 @@ fn refuse(req: *Request, status: std.http.Status, text: []const u8) !void {
     return req.respond(text, .{ .status = status, .keep_alive = false });
 }
 
-fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream) !void {
+fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream, cache: *git.Cache) !void {
     var in_buf: [8192]u8 = undefined;
     var out_buf: [8192]u8 = undefined;
     var reader = stream.reader(io, &in_buf);
@@ -59,6 +70,26 @@ fn serve(io: std.Io, dir: std.Io.Dir, stream: std.Io.net.Stream) !void {
     const arena = arena_state.allocator();
 
     const target = req.head.target;
+    var host: ?[]const u8 = null;
+    var headers = req.iterateHeaders();
+    while (headers.next()) |header| {
+        if (std.ascii.eqlIgnoreCase(header.name, "host")) host = header.value;
+    }
+    if (!git.loopback(host, port)) return refuse(&req, .forbidden, "host");
+    if (req.head.method == .GET and std.mem.startsWith(u8, target, "/git/")) {
+        const reply = git.answer(io, arena, cache, target) catch |err| switch (err) {
+            error.BadQuery => return refuse(&req, .bad_request, "query"),
+            else => return refuse(&req, .internal_server_error, @errorName(err)),
+        };
+        return req.respond(reply.body, .{
+            .status = reply.status,
+            .keep_alive = false,
+            .extra_headers = &.{
+                .{ .name = "content-type", .value = reply.kind },
+                .{ .name = "cache-control", .value = "no-store" },
+            },
+        });
+    }
     if (req.head.method == .POST and std.mem.endsWith(u8, target, "/answer")) {
         const answer_dir = answer_dir_of(target) orelse return refuse(&req, .not_found, "");
         const len = req.head.content_length orelse
@@ -266,6 +297,10 @@ test "ranges: from, bounded, suffix, past the end, junk" {
     try t.expect(parse_range("bytes=1-2,4-5", 100) == .whole);
     const capped = parse_range("bytes=0-", 100 << 20).part;
     try t.expectEqual(@as(u64, max_part), capped.end);
+}
+
+test {
+    _ = git;
 }
 
 test "answers go to the posted page's dir" {

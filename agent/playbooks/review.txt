@@ -27,9 +27,12 @@ light) by a temporary env driven patch, reverted after the capture; hit stop rep
    One review open at a time (the user 2026-12-17: "dont have multiple reviews opened"): one
    page dir and one entry in review state; a new ask goes onto that page, never a second one.
    A page lives only while its review entry waits (the user 2026-12-04: "old reviews should
-   not be kept"): answered, its dir goes to the trash (gio trash); when its subject changes
-   (a later round, a merge), reshoot it the same step or drop the entry and trash it. The
-   start hook lists pages no entry names.
+   not be kept"; 2026-12-19: pages leave nothing in the history, they stay git ignored): once
+   its pick is built the dir goes whole to the trash (gio trash); while some of its steps
+   still wait, the answered ones (their panes, strips, clips) go and the rest stays. work
+   done of an entry with a page names its dir. When its subject changes (a later round, a
+   merge), reshoot it the same step or drop the entry and trash it. The start hook lists
+   pages no entry names.
 sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
 page dir (zig build listen writes today's ambience and the voices, kb/sound.txt); a voice
 pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the

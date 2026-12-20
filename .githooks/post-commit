@@ -4,6 +4,10 @@
 # the next build starts clean, deleted in the background; the gate stamps stay. Not
 # .zig-cache-watch (a running watcher owns it).
 cd "$(git rev-parse --show-toplevel)" || exit 1
+# the steps HEAD's message holds leave agent/pending.jsonl (an aborted commit or a hand written
+# message loses none)
+zig run agent/tool/work.zig -- committed ||
+	echo "post-commit: pending steps not dropped (zig run agent/tool/work.zig -- committed)" >&2
 # every 20th commit retakes the README's picture, before any cache clear (it goes in next commit)
 zig run agent/tool/screenshot.zig -- --due >/dev/null 2>&1 ||
 	echo "post-commit: the README screenshot failed (zig run agent/tool/screenshot.zig)" >&2

@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rpg · history</title>
+<style>
+:root {
+  --bg: #0e0f13; --panel: #16181e; --line: #262a33; --text: #e6e8ee; --mute: #8b92a1;
+  --dim: #5d6472; --accent: #8fa8ff; --good: #7ad3a0; --warm: #ffb86b;
+  --add: #12261b; --add-x: #1f5a36; --del: #2b1518; --del-x: #6b2a31;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 28px;
+  border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg);
+  z-index: 2;
+}
+header h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+header a { color: var(--accent); text-decoration: none; font-size: 12px; }
+header label { color: var(--mute); font-size: 12px; display: flex; gap: 4px; align-items: center; }
+header input, header select {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 3px 8px; font: inherit; font-size: 12px;
+}
+#q { width: 280px; }
+#count { color: var(--dim); font-size: 12px; margin-left: auto; }
+main { display: flex; flex-direction: column; gap: 14px; padding: 22px 28px 60px;
+  max-width: 1180px; margin: 0 auto; }
+.block { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 16px; }
+.block > .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.block > .head .title { font-weight: 600; flex: 1; min-width: 0; }
+.meta { color: var(--dim); font: 11px ui-monospace, monospace; }
+.chip { font-size: 11px; border-radius: 99px; padding: 0 8px; white-space: nowrap;
+  color: var(--mute); background: #20232b; }
+.chip.pending { color: var(--warm); background: color-mix(in srgb, var(--warm) 16%, transparent); }
+.chip.closed { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.step { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; scroll-margin-top: 90px; }
+.step.focus { box-shadow: -4px 0 0 var(--accent); }
+.step .plain { font-size: 16px; line-height: 1.4; }
+.step.commit .plain { font-size: 14px; color: var(--mute); }
+.step .line { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-top: 2px; }
+.step details { margin-top: 4px; color: var(--mute); font-size: 12.5px; }
+.step summary { cursor: pointer; color: var(--dim); font-size: 11.5px; list-style: none; }
+.step summary::before { content: '▸ '; }
+.step details[open] > summary::before { content: '▾ '; }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+.shots img, .shots canvas { image-rendering: pixelated; border-radius: 4px; cursor: zoom-in;
+  background: #000; max-width: 100%; }
+.shots .big { cursor: zoom-out; }
+.shots canvas.paused { outline: 2px solid var(--warm); }
+mark { background: #5a4a22; color: inherit; border-radius: 2px; }
+.files { margin: 4px 0 0; padding: 0; list-style: none; font: 12px ui-monospace, monospace; }
+.files li > .row { display: flex; gap: 8px; cursor: pointer; padding: 1px 4px; border-radius: 4px; }
+.files li > .row:hover { background: #1c2029; }
+.files .st { width: 12px; color: var(--dim); }
+.files .st.A { color: var(--good); } .files .st.D { color: #e06c75; } .files .st.M { color: var(--accent); }
+.files .hit::after { content: 'hit'; margin-left: 6px; color: var(--warm); }
+.noise > summary { margin-top: 4px; }
+.diff { margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.diff table { border-collapse: collapse; width: 100%; font: 12px/1.45 ui-monospace, monospace;
+  table-layout: fixed; }
+.diff td { padding: 0 6px; vertical-align: top; }
+.diff td.no { width: 52px; color: var(--dim); text-align: right; user-select: none; }
+.diff td.code { white-space: pre-wrap; word-break: break-all; color: #cfd3dc; }
+.diff tr.add td.code, .diff tr .add { background: var(--add); }
+.diff tr.del td.code, .diff tr .del { background: var(--del); }
+.diff tr.add td.no { background: #0f1f16; } .diff tr.del td.no { background: #22121499; }
+.diff mark.x { background: var(--add-x); }
+.diff tr.del mark.x, .diff td.del mark.x { background: var(--del-x); }
+.diff tr.gap td { background: #141820; color: var(--accent); cursor: pointer; font-size: 11px;
+  padding: 2px 8px; }
+.diff tr.hitline td.code { outline: 1px solid var(--warm); }
+.diff .sign { color: var(--dim); user-select: none; }
+.diff .note { padding: 6px 10px; color: var(--mute); font-size: 12px; }
+.diff button { margin: 6px 10px; }
+.k { color: #c792ea; } .t { color: #ffcb6b; } .s { color: #c3e88d; } .n { color: #f78c6c; }
+.c { color: #697098; font-style: italic; } .b { color: #82aaff; }
+.pair { display: flex; gap: 8px; padding: 8px; overflow-x: auto; }
+.pair figure { margin: 0; }
+.pair figcaption { color: var(--dim); font-size: 11px; }
+.pair img { image-rendering: pixelated; background: #000; }
+#more { height: 40px; }
+.empty { color: var(--dim); text-align: center; padding: 40px; }
+button { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; font-size: 12px; padding: 2px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <a href="board.html">board</a>
+  <h1>rpg · history</h1>
+  <input id="q" placeholder="search steps, notes, ids, jobs, dates, files  ( / )" autocomplete="off">
+  <label><input type="checkbox" id="code"> code (c)</label>
+  <label><input type="checkbox" id="sbs"> side by side (s)</label>
+  <select id="topic"><option value="">every topic</option></select>
+  <label><input type="checkbox" id="imgs"> has images</label>
+  <label>from <input type="date" id="from"></label>
+  <label>to <input type="date" id="to"></label>
+  <span id="count"></span>
+</header>
+<main id="main"><div class="empty">loading git log …</div></main>
+<div id="more"></div>
+<script src="highlight.js"></script>
+<script>
+// the work history (kb/design/dev.txt): /git/log from board.zig grouped by job, the job with
+// the newest step on top, its steps newest first; uncommitted steps marked. Diffs load on click,
+// steps render in batches as the page scrolls; the address keeps search, switches and the open
+// file. Keys: / search, c code, s side by side, arrows between steps
+'use strict';
+const batch = 40;
+const scale = 3;
+const max_rows = 2000;
+const unfold = 20;
+const noise_paths = ['agent/open.json', 'agent/debt.json', 'agent/done.jsonl',
+  'agent/budgets.json', 'test/vector/', 'test/grade/', 'agent/history/'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const short = hash => hash === 'work' ? 'not committed' : hash.slice(0, 8);
+const file_url = (hash, path, side) => `/git/file?c=${hash}&f=${encodeURIComponent(path)}` +
+  (side ? `&side=${side}` : '');
+
+let blocks = [];        // every block, newest first
+let entries = [];       // every entry, by id order of blocks
+let shown = [];         // the entries passing the filter, in render order
+let rendered = 0;
+let focus = -1;
+let code_hits = null;   // hash -> Set of files whose changed lines hold the search text
+const state = { q: '', code: false, sbs: false, topic: '', imgs: false, from: '', to: '',
+  step: '', file: '' };
+
+// ---- data ---------------------------------------------------------------------------------
+const is_noise = p => noise_paths.some(n => n.endsWith('/') ? p.startsWith(n) : p === n) ||
+  /(^|\/)golden\//.test(p);
+const rank = p => p.startsWith('src/') ? 0 : p.startsWith('tool/') || p === 'build.zig' ||
+  p.startsWith('agent/tool/') ? 1 : p.startsWith('test/') ? 2 : 3;
+
+function image_of(path) {
+  const m = path.match(/^agent\/history\/([a-z0-9-]+)-(\d+)(?:-(\d+)f(\d+))?\.png$/);
+  if (!m) return null;
+  return { id: m[1], frames: m[3] ? +m[3] : 1, fps: m[4] ? +m[4] : 0 };
+}
+
+// a step's own files: the commit's, cut to the step's list (a path ending in / a folder)
+function own_files(all, mine) {
+  if (!mine?.length) return all;
+  return all.filter(([, p]) => mine.some(f => f.endsWith('/') ? p.startsWith(f) : p === f));
+}
+
+function build(log) {
+  const by_key = new Map();
+  const add = (key, make, entry) => {
+    if (!by_key.has(key)) by_key.set(key, make());
+    by_key.get(key).entries.push(entry);
+  };
+  const step_entry = (s, hash, at, files, title) => {
+    const own = own_files(files, s.files);
+    return {
+      kind: 'step', id: s.id, at, hash, step: s, files: own, title,
+      images: own.filter(([st, p]) => st !== 'D' && image_of(p)?.id === s.id).map(([, p]) => p),
+    };
+  };
+  const job_block = (s) => () => ({
+    key: s.job ? 'job:' + s.job : 'solo:' + s.id,
+    title: s.job_title || s.job || s.plain, job: s.job, topic: s.topic || '', entries: [],
+  });
+  for (const s of [...log.pending.steps].reverse()) {
+    const e = step_entry(s, 'work', s.at, log.pending.files, 'not committed');
+    add(s.job ? 'job:' + s.job : 'solo:' + s.id, job_block(s), e);
+  }
+  for (const c of log.commits) {
+    if (!c.steps.length) {
+      const day = c.at.slice(0, 10);
+      add('day:' + day, () => ({ key: 'day:' + day, title: 'commits of ' + day, topic: '',
+        entries: [] }), { kind: 'commit', id: c.hash, at: c.at, hash: c.hash, files: c.files,
+        title: c.title, images: [] });
+      continue;
+    }
+    for (const s of [...c.steps].reverse()) {
+      add(s.job ? 'job:' + s.job : 'solo:' + s.id, job_block(s),
+        step_entry(s, c.hash, c.at, c.files, c.title));
+    }
+  }
+  blocks = [...by_key.values()];
+  for (const b of blocks) {
+    b.entries.sort((x, y) => (y.hash === 'work') - (x.hash === 'work') || (x.at < y.at) - (x.at > y.at));
+    b.newest = b.entries[0].at;
+    b.oldest = b.entries[b.entries.length - 1].at;
+    if (!b.topic) b.topic = b.entries.find(e => e.step?.topic)?.step.topic || '';
+    for (const e of b.entries) {
+      e.block = b;
+      e.hay = [e.step?.plain, e.step?.note, e.id, b.job, b.title, e.at, e.title, short(e.hash),
+        ...e.files.map(f => f[1])].join('\n').toLowerCase();
+    }
+  }
+  const pending_first = b => b.entries.some(e => e.hash === 'work');
+  blocks.sort((x, y) => pending_first(y) - pending_first(x) || (x.newest < y.newest) - (x.newest > y.newest));
+  entries = blocks.flatMap(b => b.entries);
+  const topics = [...new Set(blocks.map(b => b.topic).filter(Boolean))].sort();
+  $('topic').innerHTML = '<option value="">every topic</option>' +
+    topics.map(t => `<option>${esc(t)}</option>`).join('');
+  $('topic').value = state.topic;
+}
+
+// ---- filter -------------------------------------------------------------------------------
+const words = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
+
+function code_hit_files(e) {
+  const hit = code_hits?.get(e.hash);
+  return hit ? e.files.filter(([, p]) => hit.has(p)).map(([, p]) => p) : [];
+}
+
+function passes(e) {
+  if (state.topic && e.block.topic !== state.topic) return false;
+  if (state.imgs && !e.images.length) return false;
+  const day = e.at.slice(0, 10);
+  if (state.from && day < state.from) return false;
+  if (state.to && day > state.to) return false;
+  const ws = words();
+  if (!ws.length) return true;
+  if (ws.every(w => e.hay.includes(w))) return true;
+  return state.code && code_hit_files(e).length > 0;
+}
+
+function apply() {
+  shown = entries.filter(passes);
+  rendered = 0;
+  focus = -1;
+  $('main').innerHTML = shown.length ? '' : '<div class="empty">nothing matches</div>';
+  const steps = shown.filter(e => e.kind === 'step').length;
+  $('count').textContent = `${steps} steps · ${shown.length - steps} commits without steps` +
+    (code_hits ? ` · code hits in ${code_hits.size} commits` : '');
+  more();
+  if (state.step) reveal(state.step);
+  save();
+}
+
+// ---- render -------------------------------------------------------------------------------
+function marked(text) {
+  const ws = words().map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!ws.length) return esc(text);
+  const re = new RegExp(`(${ws.join('|')})`, 'gi');
+  return String(text ?? '').split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>`
+    : esc(part)).join('');
+}
+
+function more() {
+  const main = $('main');
+  let block_el = main.lastElementChild?.classList.contains('block') ? main.lastElementChild : null;
+  const end = Math.min(shown.length, rendered + batch);
+  for (; rendered < end; rendered++) {
+    const e = shown[rendered];
+    if (!block_el || block_el.dataset.key !== e.block.key) {
+      block_el = document.createElement('section');
+      block_el.className = 'block';
+      block_el.dataset.key = e.block.key;
+      block_el.innerHTML = block_head(e.block);
+      main.appendChild(block_el);
+    }
+    block_el.appendChild(entry_el(e, rendered));
+  }
+}
+
+function block_head(b) {
+  const steps = b.entries.filter(e => e.kind === 'step');
+  const closed = steps.some(e => e.step.closes);
+  const dates = b.oldest.slice(0, 10) === b.newest.slice(0, 10) ? b.newest.slice(0, 10) :
+    `${b.oldest.slice(0, 10)} → ${b.newest.slice(0, 10)}`;
+  return `<div class="head"><span class="title">${marked(b.title)}</span>` +
+    (b.topic ? `<span class="chip">${esc(b.topic)}</span>` : '') +
+    (closed ? '<span class="chip closed">job done</span>' : '') +
+    `<span class="meta">${dates} · ${steps.length || b.entries.length} ` +
+    `${steps.length ? 'steps' : 'commits'}${b.job ? ' · ' + esc(b.job) : ''}</span></div>`;
+}
+
+function entry_el(e, index) {
+  const el = document.createElement('div');
+  el.className = 'step' + (e.kind === 'commit' ? ' commit' : '');
+  el.id = 's-' + e.id;
+  el.dataset.index = index;
+  const s = e.step;
+  const pending = e.hash === 'work' ? '<span class="chip pending">not committed</span>' : '';
+  const plain = s ? s.plain : e.title;
+  let html = `<div class="plain">${marked(plain)}</div><div class="line">` +
+    `<span class="meta">${esc(e.at)}${pending ? '' : ' · ' + short(e.hash)}` +
+    `${s ? ' · ' + marked(e.id) : ''}` +
+    `${s && e.title && e.hash !== 'work' ? ' · ' + esc(e.title) : ''}</span>${pending}</div>`;
+  if (e.images.length) html += `<div class="shots"></div>`;
+  if (s?.note || s?.no_shot) {
+    html += `<details><summary>note</summary>${marked(s.note)}` +
+      (s.no_shot ? `<div>no image: ${esc(s.no_shot)}</div>` : '') + `</details>`;
+  }
+  el.innerHTML = html;
+  if (e.images.length) shots(el.querySelector('.shots'), e);
+  if (state.code && e.files.length) el.appendChild(files_el(e));
+  return el;
+}
+
+// ---- images: whole factors, nearest neighbour; strips play while on screen ---------------
+const strips = new Set();
+const watcher = new IntersectionObserver(seen => {
+  for (const s of seen) s.target.visible = s.isIntersecting;
+});
+
+function biggest(w, h) {
+  const room = Math.min($('main').clientWidth - 64, window.innerWidth - 64);
+  return Math.max(1, Math.floor(Math.min(room / w, (window.innerHeight - 120) / h)));
+}
+
+function shots(holder, e) {
+  for (const path of e.images) {
+    const { frames, fps } = image_of(path);
+    const img = new Image();
+    img.src = file_url(e.hash, path);
+    if (frames === 1) {
+      img.onload = () => { img.style.width = img.naturalWidth * scale + 'px'; };
+      img.onclick = () => {
+        img.classList.toggle('big');
+        const factor = img.classList.contains('big') ?
+          biggest(img.naturalWidth, img.naturalHeight) : scale;
+        img.style.width = img.naturalWidth * factor + 'px';
+      };
+      holder.appendChild(img);
+      continue;
+    }
+    const canvas = document.createElement('canvas');
+    const strip = { canvas, img, frames, fps, factor: scale, frame: 0, last: 0 };
+    img.onload = () => size_strip(strip);
+    canvas.onclick = () => { canvas.classList.toggle('paused'); };
+    canvas.ondblclick = () => {
+      canvas.classList.toggle('big');
+      strip.factor = canvas.classList.contains('big') ?
+        biggest(img.naturalWidth / frames, img.naturalHeight) : scale;
+      size_strip(strip);
+    };
+    strips.add(strip);
+    watcher.observe(canvas);
+    holder.appendChild(canvas);
+  }
+}
+
+function size_strip(s) {
+  const w = s.img.naturalWidth / s.frames;
+  s.canvas.width = w * s.factor;
+  s.canvas.height = s.img.naturalHeight * s.factor;
+  draw_strip(s);
+}
+
+function draw_strip(s) {
+  if (!s.img.naturalWidth) return;
+  const ctx = s.canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const w = s.img.naturalWidth / s.frames;
+  ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
+  ctx.drawImage(s.img, s.frame * w, 0, w, s.img.naturalHeight, 0, 0, s.canvas.width, s.canvas.height);
+}
+
+function play(now) {
+  for (const s of strips) {
+    if (!s.canvas.isConnected) { strips.delete(s); continue; }
+    if (!s.canvas.visible || s.canvas.classList.contains('paused')) continue;
+    if (now - s.last < 1000 / s.fps) continue;
+    s.last = now;
+    s.frame = (s.frame + 1) % s.frames;
+    draw_strip(s);
+  }
+  requestAnimationFrame(play);
+}
+requestAnimationFrame(play);
+
+// ---- files and diffs ----------------------------------------------------------------------
+function files_el(e) {
+  const hits = new Set(code_hit_files(e));
+  const sorted = [...e.files].sort((x, y) => rank(x[1]) - rank(y[1]) || (x[1] > y[1]) - (x[1] < y[1]));
+  const main = sorted.filter(f => !is_noise(f[1]));
+  const noise = sorted.filter(f => is_noise(f[1]));
+  const list = fs => `<ul class="files">${fs.map(([st, p]) => `<li data-path="${esc(p)}" ` +
+    `data-st="${st}"><div class="row"><span class="st ${st}">${st}</span>` +
+    `<span class="${hits.has(p) ? 'hit' : ''}">${marked(p)}</span></div></li>`).join('')}</ul>`;
+  const el = document.createElement('div');
+  el.innerHTML = `<details class="filelist" open><summary>${e.files.length} files</summary>` +
+    list(main) + (noise.length ? `<details class="noise"><summary>${noise.length} ` +
+    `worklog, golden and image files</summary>${list(noise)}</details>` : '') + `</details>`;
+  for (const li of el.querySelectorAll('li')) {
+    li.firstElementChild.onclick = () => toggle_diff(e, li);
+  }
+  if (state.file) {
+    const [hash, path] = [state.file.slice(0, state.file.indexOf(':')),
+      state.file.slice(state.file.indexOf(':') + 1)];
+    const li = [...el.querySelectorAll('li')].find(l => l.dataset.path === path);
+    if (li && hash === e.hash) setTimeout(() => toggle_diff(e, li), 0);
+  }
+  return el;
+}
+
+async function toggle_diff(e, li) {
+  const open = li.querySelector('.diff');
+  if (open) { open.remove(); state.file = ''; save(); return; }
+  const path = li.dataset.path;
+  const view = document.createElement('div');
+  view.className = 'diff';
+  view.innerHTML = '<div class="note">loading …</div>';
+  li.appendChild(view);
+  state.file = e.hash + ':' + path;
+  save();
+  if (path.endsWith('.png')) return pngs(view, e.hash, path, li.dataset.st);
+  const text = await (await fetch(`/git/diff?c=${e.hash}&f=${encodeURIComponent(path)}`)).text();
+  const d = { e, path, st: li.dataset.st, rows: parse(text), all: false, new_lines: null };
+  view.diff = d;
+  draw_diff(view);
+  const ws = words();
+  if (ws.length) {
+    const row = [...view.querySelectorAll('tr')].find(r =>
+      ws.some(w => r.textContent.toLowerCase().includes(w)));
+    if (row) { row.classList.add('hitline'); row.scrollIntoView({ block: 'center' }); }
+  }
+}
+
+function pngs(view, hash, path, st) {
+  const sides = [['old', st !== 'A'], ['new', st !== 'D']].filter(([, has]) => has);
+  view.innerHTML = `<div class="pair">${sides.map(([side]) => `<figure><figcaption>${side}` +
+    `</figcaption><img data-side="${side}" src="${file_url(hash, path, side)}"></figure>`)
+    .join('')}</div>`;
+  const imgs = [...view.querySelectorAll('img')];
+  let left = imgs.length;
+  for (const img of imgs) img.onload = () => {
+    if (--left) return;
+    const w = Math.max(...imgs.map(i => i.naturalWidth));
+    const h = Math.max(...imgs.map(i => i.naturalHeight));
+    const room = (view.clientWidth - 24) / imgs.length;
+    const factor = Math.max(1, Math.min(scale, Math.floor(room / w), Math.floor(600 / h)));
+    for (const i of imgs) i.style.width = i.naturalWidth * factor + 'px';
+  };
+}
+
+// unified diff text to rows: ctx, del, add with their line numbers; gaps between hunks
+function parse(text) {
+  const rows = [];
+  let old_no = 0;
+  let new_no = 0;
+  let started = false;
+  for (const line of text.split('\n')) {
+    const hunk = line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (hunk) {
+      const o = +hunk[1];
+      const n = +hunk[2];
+      const from = started ? new_no : 1;
+      if (n > from) rows.push({ type: 'gap', from, to: n - 1, delta: o - n });
+      old_no = o;
+      new_no = n;
+      started = true;
+      continue;
+    }
+    if (!started || line.startsWith('\\')) continue;
+    const sign = line[0];
+    const body = line.slice(1);
+    if (sign === '+') rows.push({ type: 'add', new: new_no++, text: body });
+    else if (sign === '-') rows.push({ type: 'del', old: old_no++, text: body });
+    else if (sign === ' ') rows.push({ type: 'ctx', old: old_no++, new: new_no++, text: body });
+  }
+  // a last hunk with fewer context lines than git's 3 ends at the file's end
+  let tail = 0;
+  while (tail < rows.length && rows[rows.length - 1 - tail].type === 'ctx') tail++;
+  if (started && tail >= 3) rows.push({ type: 'gap', from: new_no, to: Infinity, delta: old_no - new_no });
+  if (!started && text.trim()) rows.push({ type: 'note', text: text.includes('Binary files') ?
+    'binary file' : text.trim().split('\n').pop() });
+  if (!started && !text.trim()) rows.push({ type: 'note', text: 'no text change' });
+  return rows;
+}
+
+// the changed middle of paired removed and added lines (common prefix and suffix cut away)
+function mark_pairs(rows) {
+  for (let i = 0; i < rows.length;) {
+    if (rows[i].type !== 'del') { i++; continue; }
+    let j = i;
+    while (j < rows.length && rows[j].type === 'del') j++;
+    let k = j;
+    while (k < rows.length && rows[k].type === 'add') k++;
+    for (let p = 0; p < Math.min(j - i, k - j); p++) {
+      const a = rows[i + p].text;
+      const b = rows[j + p].text;
+      let pre = 0;
+      while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+      let suf = 0;
+      while (suf < a.length - pre && suf < b.length - pre &&
+        a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+      if (pre === 0 && suf === 0) continue;
+      rows[i + p].mark = [pre, a.length - suf];
+      rows[j + p].mark = [pre, b.length - suf];
+    }
+    i = k;
+  }
+}
+
+function highlight(rows, path) {
+  const lang = langOf(path);
+  let old_state = null;
+  let new_state = null;
+  for (const r of rows) {
+    if (r.type === 'gap' || r.type === 'note') { old_state = new_state = null; continue; }
+    const before = r.type === 'add' ? new_state : old_state;
+    const out = tokenize(r.text, lang, before);
+    if (r.type !== 'add') old_state = out.state;
+    if (r.type !== 'del') new_state = out.state;
+    r.html = html(out.tokens, ...(r.mark ?? [-1, -1]));
+  }
+}
+
+function gap_text(g) {
+  if (g.to === Infinity) return '⋯ more lines below';
+  return `⋯ ${g.to - g.from + 1} unchanged lines`;
+}
+
+function draw_diff(view) {
+  const d = view.diff;
+  mark_pairs(d.rows);
+  highlight(d.rows, d.path);
+  const total = d.rows.filter(r => r.type !== 'gap').length;
+  let rows = d.rows;
+  if (!d.all && total > max_rows) {
+    let seen = 0;
+    rows = rows.filter(r => r.type === 'gap' || seen++ < max_rows);
+  }
+  const deleted = d.st === 'D';
+  const gap = (g, i, span) => deleted || (g.to === Infinity && d.new_lines &&
+    g.from > d.new_lines.length) ? '' :
+    `<tr class="gap" data-i="${i}"><td colspan="${span}">${gap_text(g)}</td></tr>`;
+  let body = '';
+  if (state.sbs) {
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r.type === 'note') { body += `<tr><td colspan="4" class="note">${esc(r.text)}</td></tr>`; continue; }
+      if (r.type === 'gap') { body += gap(r, d.rows.indexOf(r), 4); continue; }
+      if (r.type === 'ctx') {
+        body += `<tr><td class="no">${r.old}</td><td class="code">${r.html}</td>` +
+          `<td class="no">${r.new}</td><td class="code">${r.html}</td></tr>`;
+        continue;
+      }
+      const dels = [];
+      const adds = [];
+      while (i < rows.length && rows[i].type === 'del') dels.push(rows[i++]);
+      while (i < rows.length && rows[i].type === 'add') adds.push(rows[i++]);
+      i--;
+      for (let k = 0; k < Math.max(dels.length, adds.length); k++) {
+        const a = dels[k];
+        const b = adds[k];
+        body += `<tr><td class="no">${a ? a.old : ''}</td><td class="code${a ? ' del' : ''}">` +
+          `${a ? a.html : ''}</td><td class="no">${b ? b.new : ''}</td>` +
+          `<td class="code${b ? ' add' : ''}">${b ? b.html : ''}</td></tr>`;
+      }
+    }
+  } else {
+    for (const r of rows) {
+      if (r.type === 'note') { body += `<tr><td colspan="3" class="note">${esc(r.text)}</td></tr>`; continue; }
+      if (r.type === 'gap') { body += gap(r, d.rows.indexOf(r), 3); continue; }
+      const sign = r.type === 'add' ? '+' : r.type === 'del' ? '-' : ' ';
+      body += `<tr class="${r.type}"><td class="no">${r.old ?? ''}</td>` +
+        `<td class="no">${r.new ?? ''}</td><td class="code"><span class="sign">${sign}</span>` +
+        `${r.html}</td></tr>`;
+    }
+  }
+  const cols = state.sbs ? '<col style="width:52px"><col><col style="width:52px"><col>' :
+    '<col style="width:52px"><col style="width:52px"><col>';
+  view.innerHTML = `<table>${cols}${body}</table>` + (rows.length < d.rows.length ?
+    `<button>show all ${total} lines</button>` : '');
+  const all = view.querySelector('button');
+  if (all) all.onclick = () => { d.all = true; draw_diff(view); };
+  for (const tr of view.querySelectorAll('tr.gap')) tr.onclick = () => open_gap(view, +tr.dataset.i);
+}
+
+// a click on a gap shows the next unfold lines of it from the new side's file
+async function open_gap(view, i) {
+  const d = view.diff;
+  if (!d.new_lines) {
+    const text = await (await fetch(file_url(d.e.hash, d.path))).text();
+    d.new_lines = text.split('\n');
+    if (d.new_lines[d.new_lines.length - 1] === '') d.new_lines.pop();
+  }
+  const g = d.rows[i];
+  const last = Math.min(g.to, d.new_lines.length);
+  // the gap before the first hunk opens from its bottom, the others from their top
+  const from_bottom = i === 0 && g.to !== Infinity;
+  const take = Math.min(unfold, last - g.from + 1);
+  const start = from_bottom ? last - take + 1 : g.from;
+  const lines = [];
+  for (let n = start; n < start + take; n++) {
+    lines.push({ type: 'ctx', old: n + g.delta, new: n, text: d.new_lines[n - 1] ?? '' });
+  }
+  const rest = [];
+  if (from_bottom && start > g.from) rest.push({ ...g, to: start - 1 });
+  if (!from_bottom && start + take <= last) rest.push({ ...g, from: start + take });
+  const replaced = from_bottom ? [...rest, ...lines] : [...lines, ...rest];
+  d.rows.splice(i, 1, ...replaced);
+  draw_diff(view);
+}
+
+// ---- search, switches, address, keys --------------------------------------------------------
+let search_timer = 0;
+async function code_search() {
+  code_hits = null;
+  if (!state.code || !state.q.trim()) return apply();
+  const reply = await fetch('/git/search?q=' + encodeURIComponent(state.q.trim().slice(0, 200)));
+  if (reply.ok) {
+    code_hits = new Map((await reply.json()).map(h => [h.hash, new Set(h.files)]));
+  }
+  apply();
+}
+
+function save() {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(state)) if (v) p.set(k, v === true ? '1' : v);
+  history.replaceState(null, '', '#' + p.toString());
+}
+
+function load_address() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  if (raw && !raw.includes('=')) { state.step = raw; return; }
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const k of Object.keys(state)) {
+    if (!p.has(k)) continue;
+    state[k] = typeof state[k] === 'boolean' ? p.get(k) === '1' : p.get(k);
+  }
+}
+
+function sync_inputs() {
+  $('q').value = state.q;
+  $('code').checked = state.code;
+  $('sbs').checked = state.sbs;
+  $('imgs').checked = state.imgs;
+  $('from').value = state.from;
+  $('to').value = state.to;
+  $('topic').value = state.topic;
+}
+
+// renders batches until the step is in, then brings it on screen
+function reveal(id) {
+  const index = shown.findIndex(e => e.id === id);
+  if (index < 0) return;
+  while (rendered <= index) more();
+  const el = $('main').querySelector(`[data-index="${index}"]`);
+  set_focus(index);
+  el?.scrollIntoView({ block: 'start' });
+}
+
+function set_focus(index) {
+  $('main').querySelector('.step.focus')?.classList.remove('focus');
+  focus = index;
+  while (rendered <= index && rendered < shown.length) more();
+  const el = $('main').querySelector(`[data-index="${index}"]`);
+  el?.classList.add('focus');
+  return el;
+}
+
+for (const id of ['q', 'topic', 'from', 'to']) {
+  $(id).addEventListener('input', () => {
+    state[id] = $(id).value;
+    state.step = '';
+    if (id === 'q' && state.code) {
+      clearTimeout(search_timer);
+      search_timer = setTimeout(code_search, 350);
+    }
+    apply();
+  });
+}
+for (const id of ['code', 'sbs', 'imgs']) {
+  $(id).addEventListener('change', () => {
+    state[id] = $(id).checked;
+    if (id === 'code') return code_search();
+    if (id === 'sbs') {
+      for (const view of document.querySelectorAll('.diff')) if (view.diff) draw_diff(view);
+      return save();
+    }
+    apply();
+  });
+}
+
+document.addEventListener('keydown', ev => {
+  if (ev.target.matches?.('input, select')) {
+    if (ev.key === 'Escape') ev.target.blur();
+    return;
+  }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === '/') { ev.preventDefault(); $('q').focus(); $('q').select(); return; }
+  if (ev.key === 'c' || ev.key === 's') {
+    const box = $(ev.key === 'c' ? 'code' : 'sbs');
+    box.checked = !box.checked;
+    box.dispatchEvent(new Event('change'));
+    return;
+  }
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    const next = Math.max(0, Math.min(shown.length - 1, focus + (ev.key === 'ArrowDown' ? 1 : -1)));
+    set_focus(next)?.scrollIntoView({ block: 'start' });
+  }
+});
+
+new IntersectionObserver(seen => {
+  if (seen.some(s => s.isIntersecting) && rendered < shown.length) more();
+}, { rootMargin: '800px' }).observe($('more'));
+
+window.addEventListener('hashchange', () => {
+  const before = state.step;
+  load_address();
+  if (state.step && state.step !== before) reveal(state.step);
+});
+
+(async () => {
+  load_address();
+  sync_inputs();
+  const t0 = performance.now();
+  const log = await (await fetch('/git/log')).json();
+  build(log);
+  sync_inputs();
+  if (state.code && state.q) await code_search(); else apply();
+  document.title = `rpg · history (${Math.round(performance.now() - t0)} ms)`;
+  window.history_ready = Math.round(performance.now() - t0);
+})();
+</script>
+</body>
+</html>

@@ -168,6 +168,41 @@ pub fn encode(gpa: std.mem.Allocator, img: Rgba) Error![]u8 {
     return file_of(gpa, ihdr, "", "", raw) catch return error.OutOfMemory;
 }
 
+/// an 8 bit palette png of an image of at most 256 colors (game frames: 5.6 KB against encode's
+/// 9.8 KB on the 39 goldens, 2026-12-20), null past 256; rows unfiltered (the spec's advice
+/// for palettes), tRNS only when a color is not opaque
+pub fn encode_indexed(gpa: std.mem.Allocator, img: Rgba) Error!?[]u8 {
+    var slots: std.AutoArrayHashMapUnmanaged([4]u8, void) = .empty;
+    defer slots.deinit(gpa);
+    const raw = try gpa.alloc(u8, (img.w + 1) * img.h);
+    defer gpa.free(raw);
+    var opaque_only = true;
+    for (0..img.h) |y| {
+        const line = raw[y * (img.w + 1) ..][0 .. img.w + 1];
+        line[0] = 0;
+        for (line[1..], 0..) |*index, x| {
+            const color = img.at(x, y).*;
+            const slot = try slots.getOrPut(gpa, color);
+            if (slot.index > 255) return null;
+            opaque_only = opaque_only and color[3] == 255;
+            index.* = @intCast(slot.index);
+        }
+    }
+    const colors = slots.keys();
+    var plte: [256 * 3]u8 = undefined;
+    var trns: [256]u8 = undefined;
+    for (colors, 0..) |color, i| {
+        plte[i * 3 ..][0..3].* = color[0..3].*;
+        trns[i] = color[3];
+    }
+    var ihdr: [13]u8 = undefined;
+    std.mem.writeInt(u32, ihdr[0..4], img.w, .big);
+    std.mem.writeInt(u32, ihdr[4..8], img.h, .big);
+    ihdr[8..13].* = .{ 8, @backingInt(Color.palette), 0, 0, 0 };
+    const alpha = if (opaque_only) "" else trns[0..colors.len];
+    return file_of(gpa, ihdr, plte[0 .. colors.len * 3], alpha, raw) catch error.OutOfMemory;
+}
+
 // the png file of filtered rows: their zlib stream, the header and the optional palette chunks
 fn file_of(
     gpa: std.mem.Allocator,
@@ -221,6 +256,27 @@ test "encode then decode gives the same pixels" {
     defer gpa.free(back.px);
     try std.testing.expectEqual(@as(u32, 5), back.w);
     try std.testing.expectEqualSlices(u8, &px, back.px);
+}
+
+test "encode_indexed: the same pixels back, trns only with alpha, null past 256 colors" {
+    const gpa = std.testing.allocator;
+    var px: [4 * 2 * 4]u8 = undefined;
+    for (0..8) |i| px[i * 4 ..][0..4].* = .{ @intCast(i % 3), 7, 9, 255 };
+    const flat = (try encode_indexed(gpa, .{ .w = 4, .h = 2, .px = &px })).?;
+    defer gpa.free(flat);
+    try std.testing.expect(std.mem.indexOf(u8, flat, "tRNS") == null);
+    const back = try decode(gpa, flat);
+    defer gpa.free(back.px);
+    try std.testing.expectEqualSlices(u8, &px, back.px);
+    px[3] = 0;
+    const clear = (try encode_indexed(gpa, .{ .w = 4, .h = 2, .px = &px })).?;
+    defer gpa.free(clear);
+    const seen = try decode(gpa, clear);
+    defer gpa.free(seen.px);
+    try std.testing.expectEqualSlices(u8, &px, seen.px);
+    var many: [257 * 4]u8 = undefined;
+    for (0..257) |i| many[i * 4 ..][0..4].* = .{ @truncate(i), @intCast(i / 256), 0, 255 };
+    try std.testing.expect(try encode_indexed(gpa, .{ .w = 257, .h = 1, .px = &many }) == null);
 }
 
 test "palette (4 bit, trns) and rgb (sub filter) decode to rgba" {

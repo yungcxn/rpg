@@ -128,10 +128,11 @@ gates (all green before done): zig run agent/tool/gate.zig
   (rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
   or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layer,
   style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
-  .githooks; prepare-commit-msg adds the staged done.jsonl lines as the commit's body;
-  post-commit retakes docs/screenshot.png (README.md's picture) every 20th commit (tool
-  screenshot) and clears .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps
-  stay; the next build is cold). A test walking every state calls
+  .githooks; prepare-commit-msg adds the pending steps (pending.jsonl) as the commit's body;
+  post-commit drops the steps HEAD's message holds from pending.jsonl, retakes
+  docs/screenshot.png (README.md's picture) every 20th commit (tool screenshot) and clears
+  .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build
+  is cold). A test walking every state calls
   src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
   gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
@@ -161,7 +162,7 @@ gates (all green before done): zig run agent/tool/gate.zig
   crashed the user's system once).
 
 hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints work tree --short,
-debt and the last done lines and brings up the board; PostToolUse notes slow Bash calls as debt;
+debt and the last done steps and brings up the board; PostToolUse notes slow Bash calls as debt;
 Stop sends the agent back while a review page in agent/pages has no open.json entry (pages were
 forgotten); no gate check there (the session runs the gate itself, rules.txt every task 7).
 
@@ -175,9 +176,12 @@ a tool's folder by its tool, shell.zig and store.zig the libs they share.
 - decl, perf, pointers, dupes, release, hot: compile time, frame time, stored pointers,
   repeated code, the player release free of dev code, its memcpy, math calls and divides
   (kb/perf.txt).
-- board: serves agent/ on 127.0.0.1:47320; agent/web/board.html shows open.json and the newest
-  done lines, review pages under agent/pages/ (playbooks/review.txt).
+- board: serves agent/ on 127.0.0.1:47320; agent/web/board.html shows open.json and the last
+  done steps, review pages under agent/pages/ (playbooks/review.txt); agent/web/history.html
+  the work history read from git (board/git.zig: /git/log, diff, file, search;
+  kb/design/dev.txt work history); highlight.js has node tests (a gate step).
 - screenshot: README.md's picture, docs/screenshot.png (post-commit).
+- shot (zig build shot): a finished step's images in agent/history for work done --shot.
 - px (zig build px): pixel art on the sheets (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
 - sound/refsound: cc0 recordings to study (the token in ~/.config/rpg/freesound.token, never
   printed; manifest agent/reference/sounds.txt); zig build loud and zig build listen measure
@@ -199,8 +203,10 @@ status (agent/):
   waits jobs keep after empty (lint). Sorted by section and depth, begun jobs oldest first
   with what they wait on, what waits on the user, topic, state, time; est never sorts. Edit it
   by hand (never a sed range: one flipped 33 states once), then work fmt; the gate runs work lint.
-- done.jsonl: one finished entry a line (at, id, title, how: built in main, answered,
-  dropped), the newest 100; details live in commit messages, whys in the kb.
+- pending.jsonl (git ignored): the steps work done closed since the last commit, with the files
+  each changed; the commit body holds them after (work/history.zig reads both forms of body),
+  whys live in the kb. history/: their images (shot; work lint checks names, native frames,
+  100 KB).
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
   command prefix before it is debt (first match wins; tight on purpose: slow is debt, also
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
@@ -220,4 +226,4 @@ critic lessons, mocap, 3d to pixel, tools), sound (checks, the mix, the land, ch
 lessons, chip references, reference recordings), references (picks per asset from agent/reference,
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
-plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas, work-history.
+plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas.

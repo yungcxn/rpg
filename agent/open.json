@@ -2,6 +2,7 @@
   "topics": [
     "perf",
     "dev-loop",
+    "motion",
     "combat-fix",
     "code-style",
     "weapons",
@@ -20,250 +21,6 @@
     "kb"
   ],
   "jobs": [
-    {
-      "id": "ebur-bow",
-      "title": "Ebur: ivory bow turning into a bow of light over 3 levels",
-      "topic": "weapons",
-      "state": "review",
-      "at": "2026-12-20 02:59",
-      "after": [],
-      "notes": [
-        "study archer patterns (volley, slow, charged shot), no copy; concept page first",
-        "mirrors cat-gun's steps (Kittygun, the other ranged class)"
-      ],
-      "est": 900,
-      "begun": "2026-12-17 19:00",
-      "subs": [
-        {
-          "id": "ebur-moves",
-          "title": "q and a: lights, held light, heavy, heavy2, charged shot, the skill, levels",
-          "state": "done",
-          "notes": [
-            "moon owns slowness, Kittygun the spray and the back hop: Ebur is the far precise shot"
-          ]
-        },
-        {
-          "id": "ebur-concept",
-          "title": "concept page: the bow per level (ivory grip to light), drawn and loosing in game",
-          "state": "done",
-          "notes": [
-            "1 the level line: a grip out, b tips in, c a vein; 2 the glow: cold or warm",
-            "model agent/workfiles/blender/player/bow.py; log rounds/ebur.txt"
-          ]
-        },
-        {
-          "id": "ebur-class",
-          "title": "the class: moves, arrow Shots kinds, levels; tests",
-          "state": "done",
-          "notes": [
-            "built: fight/weapon/ebur.zig, system/weapon/Ebur.zig + prey.zig (shared w/ Kittygun)",
-            "Shots arrow kinds x6, test_ebur.zig; stand-ins: claw sounds, slug cells, sword sign",
-            "agent picks: 20 deg pull, perfect window 8 ticks, hit stop on release, bag_slots 21"
-          ]
-        },
-        {
-          "id": "ebur-tree",
-          "title": "tree twig ebur_rule and _art: words, menu model, spots, menu.png; level tests",
-          "state": "done",
-          "notes": [
-            "built: ebur nodes, words, lean table, 108 enhancers, level tests (test-quick green)",
-            "page: a ivory bow, b bow of light, c arrow (weak); EBUR_LOOK, render.sh in scratch",
-            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full"
-          ]
-        },
-        {
-          "id": "ebur-twig-arrow",
-          "title": "twig round 2: the arrow alone (round 1 read as a blob), page, then bake menu.png",
-          "state": "done",
-          "notes": [
-            "page: a shot into the twig, b hung level, c hung head down (cream shaft, red barbs)",
-            "after the pick: drop EBUR_LOOK, bake menu.png, ctl shot, goldens, gate --gpu --full",
-            "LOOKS=<pick> bash agent/scratch/ebur-tree/render.sh (blender ~3 min a look)"
-          ]
-        },
-        {
-          "id": "ebur-art",
-          "title": "round 3 page: round 1 motion with ik hands, facing up held anew, warm halo",
-          "state": "done",
-          "notes": [
-            "1 round 1 | round 3 motion; 2 facing up: left over the head, right before face",
-            "3 the warm shimmer (round 1 halo) on levels 1-3; the bow sprite kept",
-            "after: bake per ebur-bake; renders bash agent/scratch/ebur-art/r3.sh"
-          ]
-        },
-        {
-          "id": "ebur-l2",
-          "title": "level 2 apart from level 3: variants of the ivory bow waking, page",
-          "state": "done",
-          "notes": [
-            "today | ember vein (orange, ramp red orange orange); level 2 shimmer 1 px in 3",
-            "cut: lit tips, lit middle, thin orange line (each read as level 1 at 1x)",
-            "after: L2_LOOK default ember in bow.py, drop vein; page3 halo per level"
-          ]
-        },
-        {
-          "id": "ebur-bake",
-          "title": "bake the pick: strips rows 126+, Pose ebur_* per level, glow cells, tests, goldens",
-          "state": "done",
-          "notes": [
-            "baked: agent/workfiles/art/player/bow.txt at 169,98 (bodies, glow 16 rows under)",
-            "px rasterize halo option; Player.gain, look.glow, Pose windup_frames, ebur_release",
-            "side hold floor -0.5 keeps the tips in the 32 px cell; tall 3 was never needed"
-          ]
-        },
-        {
-          "id": "ebur-carry",
-          "title": "the bow in hand at idle, walk, run and roll (today the bare body; Kittygun has its own)",
-          "state": "done",
-          "notes": [
-            "page: 1 the carry (idle, walk, run; levels side by side), 2 the roll's bow",
-            "built and gated: carry block 104,82 wide 2, bow.py CARRY_HOLDS, fight/ebur.zig",
-            "after: a rework per answer (bow.py holds, try.sh/depth.sh in scratch), rebake"
-          ]
-        },
-        {
-          "id": "ebur-arrows",
-          "title": "arrow cells per heading and kind (ivory, slowing, light), effect.zig, page",
-          "state": "done",
-          "notes": [
-            "page: 1 the volley per level, 2 the piercing shot; tabs right, down, night",
-            "built: art/fx.zig arrow strips, grids workfiles/art/ebur, effect.zig sized",
-            "after: rework per answer (scratch ebur-arrows/assemble.py, px put, goldens)"
-          ]
-        },
-        {
-          "id": "ebur-fan",
-          "title": "fan and volley as real arcs (quarter, half circle), arrows slower, out at the bow",
-          "state": "done",
-          "notes": [
-            "built: Spread (fan 90, volley 180), speeds 3/2/6 px, fan_* kinds, spawn at the bow",
-            "level 3 fanned lights radius 5 (12 merged); test_ebur arc and bow tests; gate green"
-          ]
-        },
-        {
-          "id": "ebur-charge-look",
-          "title": "page: the held heavy's charge per level (level 3 full: a white star, more), around",
-          "state": "done",
-          "notes": [
-            "round 1 answered: motes (around the star), level 3 star extended; wind -> cyborg",
-            "round 5: thin star on the tip (upper row), rings centred (rounding), level 3 sky | warm",
-            "mockups: scratch/ebur-charge gen.py over cap.txt frames; after: build the pick in view"
-          ]
-        },
-        {
-          "id": "ebur-charge-build",
-          "title": "build the draw's look: star on the tip, motes into it, per level, goldens",
-          "state": "done",
-          "notes": [
-            "kb/design/weapons.txt Ebur draw's look; shapes and timings scratch/ebur-charge/gen.py",
-            "tip per facing and pose (right 171,94, down 160,102 at tp 40 29); left, up unmeasured",
-            "blades' glint: view/fight/blade.zig charge_glint; window = Ebur.perfect_ticks"
-          ]
-        },
-        {
-          "id": "ebur-star-ground",
-          "title": "the draw star vanishes on the dirt road: level 1 sand, level 2 orange on its colors",
-          "state": "done",
-          "notes": [
-            "page step 1: a ink rim, b wine shadow, c dither pocket, d dark flicker; today e",
-            "mocks scratch/ebur-page/tool (starmock.py over f/today, f/bare grass masks; gen.py)",
-            "after: build the pick in view/fight/ebur.zig (star cells, motes), goldens"
-          ]
-        },
-        {
-          "id": "ebur-lantern",
-          "title": "the held lantern covers the bow and the arrow's star while drawing (left, down)",
-          "state": "done",
-          "notes": [
-            "page step 2: a belt, b under the grip, c set down, d gone (light stays); e today",
-            "ask with it: same for Kittygun's aim? (its cat covers the lamp facing down, right)",
-            "mock: scratch/ebur-page/tool/mock.patch (lantern.zig belt, ground; busy = ebur attack)"
-          ]
-        },
-        {
-          "id": "ebur-sign",
-          "title": "hud sign per level (the Hedgecutter's sign_at(83) stands in, art/hud.zig)",
-          "state": "done",
-          "notes": [
-            "page step 3: a the bow, b the arrow, c the drawn bow with the star; d today",
-            "mocks scratch/ebur-page/tool/signs.py (squashed turns); the pick drawn at row 45 col 131+",
-            "after: art/hud.zig .ebur = [3][3]u32 per level as Kittygun's, drop the shortcut debt line"
-          ]
-        },
-        {
-          "id": "ebur-star-rim",
-          "title": "the draw star's ink rim in its cells (star.txt), goldens",
-          "state": "done",
-          "notes": [
-            "built: star.txt rim round the body (loose dots bare), sheet 0,63, goldens ebur_draw_*"
-          ]
-        },
-        {
-          "id": "ebur-lantern-down",
-          "title": "the lantern set down at any Ebur or Kittygun shot, picked up at rest; light, tests",
-          "state": "done",
-          "notes": [
-            "kb/design/weapons.txt 2026-12-20: stays where set, light with it, Kittygun too",
-            "built: player/Lamp.zig, world/lantern.zig step (30 ticks rest), light, embers, respawn"
-          ]
-        },
-        {
-          "id": "ebur-sign-draw",
-          "title": "the bow sign per level, 3 turns, at row 45 col 131+, art/hud.zig per level",
-          "state": "done",
-          "notes": [
-            "built: workfiles/art/ui/signs/ebur.txt at row 45 col 131, hud.zig per level"
-          ]
-        },
-        {
-          "id": "ebur-sounds",
-          "title": "Ebur sounds page: 3 concepts (a gut bow, b chip harp, c air whip), each slot in play",
-          "state": "done",
-          "notes": [
-            "page: 1 shots lv1, 2 draw/full/perfect, 3 levels 2-3, 4 lantern; a b c each",
-            "wired: concept a ids (_a); b c by listen swaps; ebur_b.zig ebur_c.zig temporary",
-            "after: rename the pick's ids, delete the rest; scratch ebur-sounds/page.py clips"
-          ]
-        },
-        {
-          "id": "ebur-sounds-build",
-          "title": "build the picked kit: every slot per level, tests, mix pins, goldens, kb",
-          "state": "done",
-          "notes": [
-            "pick: a real bow for all, c air and whip for creak, ready, perfect (kb weapons)",
-            "drop the claw/rake stand-ins and the debt line; Game.zig growl, charge_ready hook",
-            "close it with \"next: work-history\" once ebur-perf and ebur-arrow-fx are done"
-          ]
-        },
-        {
-          "id": "ebur-perf",
-          "title": "perf scene agent/drafts/ebur_volley.txt into test/perf (expect shots>8)",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "ebur-arrow-fx",
-          "title": "the arrows' own trail, shards and impact (Kittygun's sparks stand in, Shots.zig)",
-          "state": "done",
-          "notes": [
-            "page steps 5-7 (levels 1-3): a real arrow (splinters, lodges), b light trace, c motes",
-            "built behind Shots.arrow_fx_concept (temp kinds a_ b_ c_ in particle/kind.zig)",
-            "after: keep the pick, drop the rest; scratch ebur-arrow-fx cap.sh, page.py"
-          ]
-        },
-        {
-          "id": "ebur-arrow-fx-r2",
-          "title": "round 2 page: c with a's lodge at levels 1-2, b's line and star in c's puff at 3, arcs",
-          "state": "review",
-          "notes": [
-            "page 1 the arcs (fan 30/60/90, volley 90/135/180), 2 levels 1-2, 3 level 3",
-            "built in Shots.zig arrow_fx (kinds renamed), shot.zig burst, ebur.zig arc_of, tests",
-            "after: goldens, gate --gpu --full; scratch ebur-arrow-fx cap2.sh page2.py"
-          ],
-          "page": "2026-12-20-ebur-arrow-fx"
-        }
-      ]
-    },
     {
       "id": "perf-frames",
       "title": "perf: window frames missing vsync, the record p50 drift",
@@ -290,6 +47,70 @@
           "notes": [
             "one run each side, untraced; the reconcile ab saw only 1.03-1.05: ab first (A/A 4 %)",
             "also field noon gpu_scene +0.1 us (kb/perf.txt batch ab), debug menu scene 9 -> 29 us"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion-smooth",
+      "title": "smooth motion: diagonal lockstep, even cadence, a lagging camera",
+      "topic": "motion",
+      "state": "ready",
+      "at": "2026-12-20 03:25",
+      "after": [],
+      "notes": [
+        "the user 2026-12-20: right after work-history; diagonals look very unsmooth, the player",
+        "worst: the whole world lags around it (the camera follows the drawn player px by px)",
+        "never subpixel drawing again (kb/design/game.txt whole pixels); measure before and after"
+      ],
+      "est": 300,
+      "subs": [
+        {
+          "id": "motion-measure",
+          "title": "measure the stairs: player and camera px per tick and frame on a diagonal walk",
+          "state": "ready",
+          "notes": [
+            "ctl run: walk, run, roll diagonally; log px x, y per tick and the camera per frame",
+            "count ticks where only one axis steps and uneven gaps; this number is the test's pin",
+            "also at a 144 Hz window: pace alpha vs whole px, does the drawn px jitter between ticks"
+          ]
+        },
+        {
+          "id": "diag-lockstep",
+          "title": "a diagonal moves both axes on the same tick, never x then y then x then y",
+          "state": "ready",
+          "notes": [
+            "Player.zig:794 diagonal_share 0.707 px an axis; the x and y fractions differ (snug 255, 0)",
+            "so each axis crosses its px on other ticks: stairs; fix: one shared phase on a diagonal",
+            "same for mobs (Mobs.zig:758 slide) and any entity on 8 ways; sim test pins it"
+          ]
+        },
+        {
+          "id": "even-cadence",
+          "title": "whole px steps spread evenly in time (a cadence per pace), no subpixel draw",
+          "state": "ready",
+          "notes": [
+            "0.707 px a tick steps 1,1,0,1,1,0.. in uneven phase; run 1.75 gives 2,2,1,2 jitter",
+            "ask a b c: comptime px patterns per pace like classic games, rational speeds, else",
+            "the view draws whole px only; camera and player must step on the same frames"
+          ]
+        },
+        {
+          "id": "lag-camera",
+          "title": "a camera trailing the player a little: small but noticeable, on whole art px",
+          "state": "ready",
+          "notes": [
+            "view/camera.zig corner() locks to focus(); a damped follow (~80-150 ms) snapped to px",
+            "page: a b c lag strengths side by side as strips; stays whole px (2026-12-18), map clamp",
+            "shake stays on top; check warps, room cuts and respawn snap with no glide"
+          ]
+        },
+        {
+          "id": "motion-kb",
+          "title": "kb/design/game.txt the motion decisions, goldens re-blessed after the diff",
+          "state": "ready",
+          "notes": [
+            "sim and ctl goldens move with every step: look at the diff first (README goldens)"
           ]
         }
       ]
@@ -1378,95 +1199,6 @@
           "notes": [
             "levels, statuses, progression, forms, magic, defeat, hands: the rules set so far",
             "the user 12-07: keep the picture clear, intuitive, never exaggerated"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "work-history",
-      "title": "work history page: what was done, its code and images, from git",
-      "topic": "dev-loop",
-      "state": "ready",
-      "at": "2026-12-19 20:40",
-      "after": [
-        "ebur-bow"
-      ],
-      "notes": [
-        "the full spec with every answer of the user: agent/plans/work-history.txt (read it first)",
-        "the condition: git grows only by small images and a few message lines, no saved hashes",
-        "right after ebur-bow (the user 2026-12-19); the steps in order, the rules last"
-      ],
-      "subs": [
-        {
-          "id": "history-store",
-          "title": "done.jsonl out: work done with a plain sentence and files, pending until the commit",
-          "state": "ready",
-          "notes": [
-            "spec 1; hooks write the commit body; one zig reader for old and new bodies"
-          ]
-        },
-        {
-          "id": "history-shots",
-          "title": "native 320x180 images and short strips in agent/history, refused when missing",
-          "state": "ready",
-          "notes": [
-            "spec 2; --shot or --no-shot \"<reason>\"; 100 KB a step; headless ctl shots, never scaled"
-          ]
-        },
-        {
-          "id": "history-server",
-          "title": "board.zig reads git: log, a file's diff, an image, a code search",
-          "state": "ready",
-          "notes": [
-            "spec 3; git by argv, hash and path checked; a slow call never blocks the board"
-          ]
-        },
-        {
-          "id": "history-page",
-          "title": "history.html: by job, newest active first, images nearest neighbour, linked on the board",
-          "state": "ready",
-          "notes": [
-            "spec 4; every commit since 2026-06-02; uncommitted work marked on top"
-          ]
-        },
-        {
-          "id": "history-diff",
-          "title": "click a file: highlighted diff, unified or side by side, noise folded at the end",
-          "state": "ready",
-          "notes": [
-            "spec 5; changed pngs old | new from git"
-          ]
-        },
-        {
-          "id": "history-search",
-          "title": "search over text; a code switch hides diffs or searches the changed lines too",
-          "state": "ready",
-          "notes": [
-            "spec 6"
-          ]
-        },
-        {
-          "id": "history-rules",
-          "title": "rules, README, playbooks: every session closes steps this way",
-          "state": "ready",
-          "notes": [
-            "spec 7; then the plan is cut"
-          ]
-        },
-        {
-          "id": "history-pages",
-          "title": "review pages: delete what is answered and built, keep only what still waits",
-          "state": "ready",
-          "notes": [
-            "spec 8; they stay git ignored and leave nothing in the history"
-          ]
-        },
-        {
-          "id": "history-check",
-          "title": "prove it on the real repo: every commit parses, speed, git growth, page shot",
-          "state": "ready",
-          "notes": [
-            "spec 9; then a review page for the user"
           ]
         }
       ]

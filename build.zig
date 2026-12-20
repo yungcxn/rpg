@@ -87,6 +87,7 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.ink, optimize),
         twin(b, on_demand.listen, optimize),
         twin(b, on_demand.loud, optimize),
+        twin(b, on_demand.shot, optimize),
         twin(b, runner, optimize),
     };
     // each engine file with tests is a test root of its own (tool/engine.zig Table.tested)
@@ -451,6 +452,7 @@ const OnDemand = struct {
     px: *std.Build.Module,
     loud: *std.Build.Module,
     listen: *std.Build.Module,
+    shot: *std.Build.Module,
 };
 
 fn tools(
@@ -496,7 +498,13 @@ fn tools(
         engine.host.get("dev/Meter.zig"),
     });
     tool_step(b, "loud", loud, "Loudness of a raw recording, see agent/tool/sound/loud.zig");
-    return .{ .px = px, .loud = loud, .listen = listen };
+
+    // a finished step's images for the work history: zig build shot -- <id> <png>..
+    const shot = host_module(b, "agent/tool/shot.zig", .debug, &.{
+        .{ .name = "image", .module = libs.image },
+    });
+    tool_step(b, "shot", shot, "Work history images, see agent/tool/shot.zig");
+    return .{ .px = px, .loud = loud, .listen = listen, .shot = shot };
 }
 
 // the exhaustive walks (test/walk.zig): optimized, safety checks kept, in three shards side by

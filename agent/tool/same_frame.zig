@@ -20,8 +20,6 @@ const offscreen_copy = ".zig-cache/same_frame_offscreen.png";
 const ctl = [_][]const u8{ "zig", "run", "agent/tool/ctl.zig", "--", "--launch" };
 
 const Shot = struct { w: u32, h: u32, bytes: []const u8 };
-// a png's signature, then its IHDR chunk's length and name: width and height follow
-const size_at = 16;
 
 pub fn main(init: std.process.Init) !void {
     run(init) catch |err| return shell.end(err, usage);
@@ -82,18 +80,6 @@ fn read_shot(io: std.Io, arena: std.mem.Allocator, path: []const u8) !Shot {
 }
 
 fn parse_shot(bytes: []const u8) !Shot {
-    const signature = "\x89PNG\r\n\x1a\n";
-    if (bytes.len < size_at + 8 or !std.mem.startsWith(u8, bytes, signature)) return error.NotPng;
-    const w = std.mem.readInt(u32, bytes[size_at..][0..4], .big);
-    const h = std.mem.readInt(u32, bytes[size_at + 4 ..][0..4], .big);
+    const w, const h = try shell.png_size(bytes);
     return .{ .w = w, .h = h, .bytes = bytes };
-}
-
-test "a shot's size from its png header" {
-    const t = std.testing;
-    const head = "\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x05\x00\x00\x00\x02\xd0";
-    const shot = try parse_shot(head);
-    try t.expectEqual(@as(u32, 1280), shot.w);
-    try t.expectEqual(@as(u32, 720), shot.h);
-    try t.expectError(error.NotPng, parse_shot("P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
 }

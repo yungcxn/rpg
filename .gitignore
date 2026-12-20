@@ -18,4 +18,5 @@ agent/scratch/
 !agent/reference/fetch.py
 agent/pages/
 agent/handoff.txt
+agent/pending.jsonl
 .claude/

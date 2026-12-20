@@ -970,3 +970,5 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   if less arrows are in the fan make the radius smaller its too fanned out. and id like the
   small star bling on light trace level 3 when the arrow collides, but also add to that effect
   the puff from motes and feathers level 3 - i mean the puff particles. new round"
+2026-12-20 page 2026-12-20-ebur-arrow-fx round 2 (1 the arcs by level; 2 levels 1-2 motes and
+  feathers, a's stuck arrow; 3 level 3 light trace and star, c's puff, b's rays): "perfect - done"

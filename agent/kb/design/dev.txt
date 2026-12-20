@@ -60,3 +60,21 @@ what the code cannot say by itself.
 - builds (the user 2026-12-18): the vulkan validation layer only in a zig debug build that is
   also a dev build (-Ddev), off for ctl perf timing runs; the player release (-Ddev=false)
   pins its cpu floor at x86_64_v3 (avx2, fma), dev builds stay native.
+- work history (the user 2026-12-19, job work-history 2026-12-20): git is the store, nothing else
+  grows: done.jsonl is gone and no hash is saved anywhere (a commit cannot hold its own hash).
+  work done notes a step (a plain sentence, the note, the files changed since the step before,
+  images or the reason for none) in agent/pending.jsonl until the commit; prepare-commit-msg
+  writes the steps into the body, post-commit drops those HEAD holds (an aborted commit or a
+  hand written message loses none); work/history.zig reads both body forms (the old "- id:
+  title; how" since 2026-12-15). Images: agent/history, native 320x180 frames from ctl
+  --headless, never scaled, a short strip only for motion, 100 KB a step (the session's
+  numbers, not asked; so is 120 chars for the sentence). Review pages stay git ignored.
+  agent/web/history.html (from the board's header): grouped by job, the newest on top, steps
+  newest first, not committed ones marked; images at a whole factor (3x); code switch off
+  shows only sentences and images, on the files and diffs (unified, s side by side) and a code
+  search; noise (worklog, goldens, vectors, floors, images) folded last.
+  Measured 2026-12-20: log of 468 commits 0.27 s built, 9 ms cached (1.1 MB json), page ready
+  under 0.5 s, a file's diff 3 ms, a code search 1 s (the board serves each connection on its
+  own, so the poll is not held); indexed png 5.6 KB against 9.8 KB rgba on the goldens; the
+  body about 420 bytes a step with its file list, so a step seen in game grows git by about
+  0.4 KB text plus its images (a still 6 KB, a 4 frame 160x90 strip 6 KB).

@@ -45,7 +45,7 @@ session; a begun job is finished whole before another starts (begun sorts it fir
    conflicting ones (the newer decision wins, kb/design/<system>.txt), fix wrong after lists;
    anything unclear is one question, never a stop.
 After every step the subjob's state and notes are updated (running while the session works
-on it); a finished one is ticked by work done <id> <how>.
+on it); a finished one is ticked by work done (its usage: zig run agent/tool/work.zig -- --help).
 1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
@@ -53,11 +53,11 @@ on it); a finished one is ticked by work done <id> <how>.
 5. a review entry when the user's eye or ear decides (art, sound); feel (timing, reach, how a
    move plays) the session checks itself with ctl runs, never a play test for the user
    (the user 2026-12-08: "i dont like playtests").
-6. work done <id> "<how>" (built in main, answered, dropped); a judged subjob (review, waits) or
-   an answer names what gets built: "next: <id>" (open the subjob first) or "nothing to build";
-   work.zig refuses otherwise (the user 2026-12-07: never lose work; accepted previews were
-   closed with no build entry); a save point only when work stops anyway (rules.txt every
-   task 7).
+6. work done <id> "<plain sentence>" "<note>" (note: built in main, answered, dropped); a judged
+   subjob (review, waits) or an answer names what gets built: "next: <id>" (open the subjob
+   first) or "nothing to build"; work.zig refuses otherwise (the user 2026-12-07: never lose
+   work; accepted previews were closed with no build entry); a save point only when work stops
+   anyway (rules.txt every task 7).
 7. challenge: one line on what the session would do differently, as a waits entry only if it
    changes the plan.
 

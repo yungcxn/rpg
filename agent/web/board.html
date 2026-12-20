@@ -85,14 +85,17 @@ a.open {
 }
 .log { padding: 4px 2px; border-bottom: 1px solid #1d2028; display: flex; gap: 12px; }
 .log .id { color: var(--dim); font: 12px ui-monospace, monospace; flex: 0 0 auto; }
-.log .t { color: var(--mute); }
+.log .t { color: var(--mute); text-decoration: none; flex: 1; }
+.log a.t:hover { color: var(--text); }
+main > h2 a.count { text-decoration: none; }
 </style>
 </head>
 <body>
 <header>
   <span class="dot" id="dot"></span>
   <h1>rpg · worklog</h1>
-  <span class="sub" id="sub">agent/open.json · done.jsonl</span>
+  <span class="sub" id="sub">agent/open.json · git log</span>
+  <a class="sub" href="history.html">history</a>
   <a class="sub" href="graph.html">imports</a>
   <span class="you" id="you"></span>
 </header>
@@ -100,9 +103,12 @@ a.open {
 <script>
 // the board: agent/open.json top to bottom in its file order (work fmt sorts it), grouped as
 // work.zig's sections with a divider per topic, each job with its subs as a checklist, then
-// done.jsonl's newest lines; read every 2 s, nothing written back
-const files = ['open.json', 'done.jsonl'];
-const done_shown = 15;
+// the last few done steps (board.zig's /git/log: not committed first, then the commits'), each
+// linking to the history page; open.json read every 2 s, the log every 20 s, nothing written back
+const files = ['open.json'];
+const done_shown = 8;
+const log_every_ms = 20000;
+let recent = [];
 const you = ['review', 'waits'];
 const sections = [['next', 'next'], ['future', 'future work'], ['postponed', 'postponed']];
 let last = '';
@@ -159,17 +165,16 @@ function waiting(jobs) {
     `${page(x.page)}</div>`).join('')}</div>`;
 }
 
-function render(open, done) {
+function render(open) {
   const data = JSON.parse(open || '{"jobs": []}');
   const jobs = data.jobs ?? [];
   const subs = jobs.flatMap(j => j.subs ?? []);
   const asks = jobs.filter(j => !j.subs && you.includes(j.state)).length +
     subs.filter(s => you.includes(s.state)).length;
   document.getElementById('you').textContent = asks ? `${asks} wait on you` : '';
-  const dones = done.trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
-  const recent = dones.slice(-done_shown).reverse().map(d =>
-    `<div class="log"><span class="id">${esc(d.at)}</span>` +
-    `<span class="t">${esc(d.title)} · ${esc(d.how)}</span></div>`);
+  const done_rows = recent.map(d => `<div class="log"><span class="id">${esc(d.at)}</span>` +
+    `<a class="t" href="history.html#${encodeURIComponent(d.id)}">${esc(d.plain)}</a>` +
+    `${d.pending ? '<span class="chip review">not committed</span>' : ''}</div>`);
   const open_subs = subs.filter(s => s.state !== 'done').length;
   let html = waiting(jobs);
   for (const [key, name] of sections) {
@@ -184,8 +189,8 @@ function render(open, done) {
     }
   }
   document.getElementById('main').innerHTML = html +
-    `<h2>done, newest first<span class="count">${dones.length} kept</span></h2>` +
-    recent.join('');
+    `<h2>done, newest first<a class="count" href="history.html">whole history</a></h2>` +
+    done_rows.join('');
   document.getElementById('sub').textContent = `${jobs.length} jobs · ${open_subs} open ` +
     `subjobs · changed ${new Date().toLocaleTimeString()}`;
 }
@@ -210,8 +215,26 @@ async function tick() {
   }
 }
 
+async function load_log() {
+  try {
+    const log = await (await fetch('/git/log', { cache: 'no-store' })).json();
+    const steps = [...log.pending.steps].reverse().map(s => ({ ...s, pending: true }));
+    for (const c of log.commits) {
+      for (const s of [...c.steps].reverse()) steps.push({ ...s, at: c.at });
+      if (steps.length >= done_shown) break;
+    }
+    recent = steps.slice(0, done_shown);
+    last = '';
+    tick();
+  } catch {
+    recent = [];
+  }
+}
+
 tick();
+load_log();
 setInterval(tick, 2000);
+setInterval(load_log, log_every_ms);
 </script>
 </body>
 </html>
