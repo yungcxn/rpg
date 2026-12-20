@@ -407,7 +407,8 @@ fn chin_drip(c: Canvas, mouth: [2]f64, age: usize) void {
 
 /// the hand drain (the 12-04 reach kits): the palm out, small heal wisps leave the crab's
 /// wounds and bow into the palm, the crab blackens, bleeds and trembles; level 2 both arms,
-/// longer reach, twice the drops
+/// longer reach, twice the drops, flown nearly straight into the claws' cups, which clench on
+/// each catch
 fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, if (level == 1) "drain" else "drain2");
     const keys = comptime vampire_sets.timeline(&.{
@@ -417,8 +418,8 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
     const flow_from = 7;
     const flow_to = 46;
     const every: usize = if (level == 1) 13 else 9;
-    const spawn: usize = if (level == 1) 3 else 2;
-    const flight: usize = if (level == 1) 13 else 15;
+    const spawn: usize = if (level == 1) 3 else 4;
+    const flight: usize = if (level == 1) 13 else 10;
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
     const cx: f64 = 44;
     const mob_x: f64 = if (level == 1) 104 else 124;
@@ -454,27 +455,37 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
             const lowered = hand.y > neck.y + 7;
             const chest = [2]f64{ neck.x + 3, neck.y + 4 };
             const palm = if (lowered) chest else [2]f64{ hand.x + 2, hand.y };
+            const claw_root = [2]f64{ palm[0] + 2, palm[1] + float(side) * 5 - 2 };
+            const claw_to = [2]f64{ mob_x - 2, gy - 9 };
+            const clawed = level == 2 and flowing and !lowered;
+            const cup = if (clawed) claw_cup(claw_root, claw_to) else palm;
+            var caught: ?usize = null;
             var born: usize = flow_from + side;
             while (born < flow_to) : (born += spawn) {
                 const age = vampire_sets.since(t, born) orelse break;
+                if (age >= flight and age < flight + 4) {
+                    caught = if (caught) |c_age| @min(c_age, age - flight) else age - flight;
+                }
                 if (age > flight) continue;
                 const k = born / spawn;
                 const from = sources[k % sources.len];
                 const lift = if (level == 1)
                     3 + form_fx.noise(k, side) * 7
                 else
-                    float(12 - side * 10) + form_fx.noise(k, side) * 3;
+                    float(6 - side * 9) + form_fx.noise(k, side) * 2;
+                const u = float(age) / float(flight);
                 vampire_sets.drop_home(
                     c.*,
                     .{ from[0] + shake, from[1] },
-                    palm,
-                    vampire_sets.ease_in(float(age) / float(flight)),
+                    cup,
+                    if (level == 1) vampire_sets.ease_in(u) else u,
                     lift,
                 );
             }
             if (!flowing or lowered) continue;
             if (level == 2) {
-                blood_claw(c.*, .{ palm[0] + 2, palm[1] }, .{ mob_x - 2, gy - 9 }, t + side * 3);
+                blood_claw(c.*, claw_root, claw_to, t + side * 3, caught);
+                if (caught) |age| catch_splash(c.*, cup, age);
                 continue;
             }
             form_fx.loop(
@@ -505,11 +516,33 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
     return out;
 }
 
-/// level 2's hand: three hooked talons of blood, twice the hand's size, spread from the palm
-/// toward the mob, breathing in length, lit on top and at the tips, a dark ring round the hand
-fn blood_claw(c: Canvas, palm: [2]f64, toward: [2]f64, t: usize) void {
+const claw_reach: f64 = 8;
+
+/// where level 2's drops land: between the talons, a third of their reach out
+fn claw_cup(palm: [2]f64, toward: [2]f64) [2]f64 {
     const base = std.math.atan2(toward[1] - palm[1], toward[0] - palm[0]);
-    const reach = 8 + float(t % 6) / 2;
+    return .{ palm[0] + @cos(base) * claw_reach * 0.4, palm[1] + @sin(base) * claw_reach * 0.4 };
+}
+
+/// a drop caught in the cup: a snow flash, a ring of pink flung out, a red bead left a frame
+fn catch_splash(c: Canvas, at: [2]f64, age: usize) void {
+    if (age == 0) c.put(at[0], at[1], .snow);
+    const r = 1.5 + float(age) * 1.2;
+    for (0..6) |k| {
+        const a = float(k) / 6 * std.math.tau + float(age);
+        if (age > 2 and k % 2 == 0) continue;
+        c.put(at[0] + @cos(a) * r, at[1] + @sin(a) * r * 0.7, if (age < 2) .pink else .red);
+    }
+    if (age < 2) c.put(at[0], at[1] + 1, .red);
+}
+
+/// level 2's hand: three hooked talons of blood, twice the hand's size, spread open from the
+/// palm toward the mob, breathing in length, lit on top and at the tips, a dark ring round the
+/// hand; a catch (`caught`: frames since the last drop landed) clenches them in for 2 frames
+fn blood_claw(c: Canvas, palm: [2]f64, toward: [2]f64, t: usize, caught: ?usize) void {
+    const base = std.math.atan2(toward[1] - palm[1], toward[0] - palm[0]);
+    const clench: f64 = if (caught) |age| (if (age < 2) 0.45 else 0) else 0;
+    const reach = claw_reach + float(t % 6) / 2 - clench * 4;
     const r = 3 + float(t % 4) * 0.5;
     var a: f64 = 0;
     while (a < std.math.tau) : (a += 0.35) {
@@ -517,11 +550,12 @@ fn blood_claw(c: Canvas, palm: [2]f64, toward: [2]f64, t: usize) void {
         c.put(palm[0] + @cos(a) * r, palm[1] + @sin(a) * r * 0.8, .wine);
     }
     for (0..3) |k| {
-        const spread = (float(k) - 1) * 0.8;
+        const spread = (float(k) - 1) * (0.8 - clench);
         var s: f64 = 1;
         while (s <= reach) : (s += 0.5) {
             const u = s / reach;
-            const bend = spread * (1 - 0.25 * u) + u * u * 0.45;
+            const hook = (float(k) - 1) * u * u * -0.9 * (1 + clench * 2);
+            const bend = spread * (1 - 0.25 * u) + hook + u * u * 0.2;
             const x = palm[0] + @cos(base + bend) * s;
             const y = palm[1] + @sin(base + bend) * s;
             const root: palette.Color = if (u < 0.3) .wine else .red;

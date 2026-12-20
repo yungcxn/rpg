@@ -1065,3 +1065,26 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   popsicle. heavy and heavy hold are okay, id like the blood rain to have an origin graphics
   wise, and id like somehow to have them redone to have more of that sword stuff in there.
   suggest multiple ideas for both heavy and heavy hold to fit with the light ones"
+2026-12-20 page 2026-12-20-vampire-sets-5 round 5: 1: "the hand idea is nice for level 2, have it
+  more like receiving the blood drops directly". 2: "the bat particles from the screen edges are
+  too thick and hide the bat. sadly. change that. and level 2 could be 2, level 3 3 bats and an
+  extra hop to an enemy that may stand near the other should be leveled. 2 hops level 2. three
+  level 3. the heavy hold rush is nice, can we maybe add a screen effect that blackens out
+  dithered the whole map but not the player with a reasonable padding as a dark focus? we can
+  use that for some more fully heavy charged attacks where it makes sense, also with a reddish or
+  purplish variant making it 3 different dark-dither focus screen effects for vampire". 3: "vein
+  is perfect". 4: "lets use wings, but refine them. not so huge to the sky, make them more moving
+  broader, and then it should shoot something like in c, but different and distinct from what
+  you suggested now i dont like those three. the heavy could shoot another fragmented crescent?
+  with many effects? or many single shadow beams? and the held full is fully fucked and the
+  dragon is ugly and looking weird. make it a shadow beast, not a cute dragon like you did. that
+  crawls out of the hole visually. yours just leaps out without any animation". 5: "the swords
+  are really nice, their movement is too from above - uncanny. but dont change the swords again
+  i love them. the charged forge should also not come from above, it should shoot from neck
+  height of the player, and the loading animations is extremely weird, make it come out form a
+  growing circle with effects in front of the player. end full charged is an extra bling effect
+  with extra sound aswell. whirl of blades is what i want for heavy, but the blades are too thick
+  there. we need leveled variants for the whirl and better movement, and they should more
+  quickly vanish, but their spinning accel curve should be eased. lets have no heavy hold from
+  yours, lets just enhance the length and an extra animation and particles of the whirl of
+  blades". "show all again in a review, complete"

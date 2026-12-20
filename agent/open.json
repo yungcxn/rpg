@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 21:30",
+      "at": "2026-12-20 22:20",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 5: the round 4 verdict, shadow ladder, sword ideas, levels",
+          "title": "vampire weapons round 6: the round 5 verdict, dark focus, shadow shots, the whirl",
           "state": "review",
           "notes": [
-            "round 5: 5 steps; asks: shadow wings a b c, magic heavy a b c, hold a b c",
+            "round 6: whole review, 5 steps; asks: shadow shot a b c, rush focus colour",
             "open next round: a level 3 finisher for the drain (talons heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r5/page.py, view.py"
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r6/page.py"
           ],
-          "page": "2026-12-20-vampire-sets-5"
+          "page": "2026-12-20-vampire-sets-6"
         },
         {
           "id": "vampire-set-mockups",
@@ -83,7 +83,7 @@
           "state": "idea",
           "notes": [
             "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)",
+            "sounds: the forge's full charge bling (3 ideas), cyborg-3 dash for bats",
             "crabs are machines (combat.txt: robots bleed oil): blood or oil? ask at build"
           ]
         },

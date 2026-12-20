@@ -54,13 +54,14 @@ fn edge_tear(c: Canvas, from: [2]f64, age: usize, seed: usize) void {
     }
 }
 
-/// the wake of a bat flying in from the edge (the user: "thicker particles and more"): a band
-/// of night motes along the path it flew in its first `entry` frames, widening and thinning
-/// behind it, red sparks in it, the tear at the edge; `path.at(frame)` is where the bat was
+/// the wake of a bat flying in from the edge (round 5: the round 4 wake was too thick and hid
+/// the bat): a thin thread of night motes along the path it flew in its first `entry` frames,
+/// starting two frames behind it so the bat stays clear, a red spark now and then, the tear at
+/// the edge; `path.at(frame)` is where the bat was
 fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, entry: usize, seed: usize) void {
     const age = vampire_sets.since(t, born) orelse return;
     if (age < 6) if (path.at(born)) |from| edge_tear(c, from, age, seed);
-    for (1..11) |k| {
+    for (2..10) |k| {
         if (k > age) break;
         const then = t - k;
         if (then >= born + entry) continue;
@@ -72,34 +73,18 @@ fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, entry: usize, seed
         if (len < 1.5) continue;
         const nx = -dy / len;
         const ny = dx / len;
-        const width = 2.2 + float(k) * 0.8;
-        const keep = 1.1 - float(k) / 11;
-        if (k % 2 == 0) vampire_sets.murk(
-            c,
-            at[0],
-            at[1] + float(k) * 0.25,
-            1.5 + float(k) * 0.5,
-            1 + float(k) * 0.3,
-            0.7 - float(k) * 0.06,
-            float(then + seed),
-        );
-        const count: usize = @intFromFloat(@round(len * (3.2 - float(k) * 0.2)));
+        const width = 0.5 + float(k) * 0.3;
+        const keep = 1 - float(k) / 10;
+        const count: usize = @intFromFloat(@round(len * 0.9));
         for (0..count) |m| {
             const along = (float(m) + noise(m, then + seed * 13)) / float(count);
             const off = (noise(m + 40, then + seed * 13) - 0.5) * 2 * width;
             const x = at[0] + dx * along + nx * off;
-            const y = at[1] + dy * along + ny * off + float(k) * 0.25;
+            const y = at[1] + dy * along + ny * off + float(k) * 0.3;
             if (!Canvas.keep_at(x, y, keep)) continue;
-            const spark = noise(m + 80, then + seed) > 0.9;
-            const core = @abs(off) < width * 0.35;
-            const body: palette.Color = if (k < 4) .purple else .navy;
-            const band: palette.Color = if (core) body else .ink;
-            const color: palette.Color = if (spark) .red else band;
-            c.put(x, y, color);
-            if (k < 5 and m % 3 == 0) {
-                c.put(x + 1, y, color);
-                c.put(x, y + 1, .ink);
-            }
+            const spark = noise(m + 80, then + seed) > 0.85;
+            const body: palette.Color = if (k < 5) .purple else .navy;
+            c.put(x, y, if (spark) .red else body);
         }
     }
 }
@@ -114,7 +99,7 @@ const home = 9;
 const hop = 4;
 
 /// a flicked bat: in from the edge to the hand, flung on an arc at the first target, a nip at
-/// each target (a hop between: level 3's chain), then off and away
+/// each target with a hop between (one target a level), then off and away
 const Flick = struct {
     start: usize,
     edge: [2]f64,
@@ -147,8 +132,8 @@ const Flick = struct {
                 return .{ target[0] + @cos(a) * 3, target[1] + 2 + @sin(a) * 2 };
             }
             if (k + 1 < f.targets.len) {
-                const u = float(step - nip_frames) / hop;
-                return vampire_sets.arc_at(target, f.targets[k + 1], 7, u);
+                const u = vampire_sets.ease_out(float(step - nip_frames) / hop);
+                return vampire_sets.arc_at(target, f.targets[k + 1], 9, u);
             }
         }
         const last = f.targets[f.targets.len - 1];
@@ -158,38 +143,44 @@ const Flick = struct {
     }
 };
 
-/// the flick by level (the user 2026-12-20: the light must differ far more by level): level 1
-/// one bat a flick; level 2 three bats from three edges fanned onto the crab; level 3 one blood
-/// bat, bigger, red eyed, chaining through three crabs; every bat comes in from the screen's
-/// edge to the hand, is flung, nips, its drop flies home in the heal style
+/// the flick by level (round 5: level 2 two bats, level 3 three, each hopping on to a mob
+/// standing near): a flick sends `level` bats in from the screen's edges to the hand, each is
+/// flung at its own first crab and hops through the others, `level` nips a bat; every nip's
+/// drop flies home in the heal style
 fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, "flick");
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
     const cx: f64 = 40;
-    const crabs: []const f64 = if (level == 3) &.{ 104, 138, 172 } else &.{134};
-    const flicks: usize = if (level == 3) 2 else 3;
-    const cycle: usize = if (level == 3) 28 else flick_cycle;
-    const per_flick: usize = if (level == 2) 3 else 1;
-    var targets: [3][2]f64 = undefined;
-    for (crabs, 0..) |mx, k| targets[k] = .{ mx - 6, gy - 14 };
+    const crabs: []const [2]f64 = switch (level) {
+        0, 1 => &.{.{ 134, gy }},
+        2 => &.{ .{ 122, gy }, .{ 150, gy - 6 } },
+        3 => &.{ .{ 112, gy }, .{ 140, gy - 6 }, .{ 166, gy + 2 } },
+    };
+    const flicks: usize = if (level == 1) 3 else 2;
+    const cycle: usize = if (level == 1) flick_cycle else 28;
+    const per_flick: usize = level;
     const hand_mark = cast.vampire.mark("hand", 2, cx, gy);
     const hand = [2]f64{ hand_mark.x + 2, hand_mark.y };
     const chest = [2]f64{ cx + 2, gy - 13 };
-    var bats_out: [9]Flick = undefined;
-    var spread: [9][1][2]f64 = undefined;
+    var bats_out: [6]Flick = undefined;
+    var routes: [6][3][2]f64 = undefined;
     for (0..flicks) |k| for (0..per_flick) |p| {
         const i = k * per_flick + p;
-        const fan = (float(p) - float(per_flick - 1) / 2) * 3;
-        spread[i][0] = .{ targets[0][0] + fan, targets[0][1] + fan * 0.6 };
+        for (0..level) |hit_k| {
+            const crab_at = crabs[(p + hit_k) % crabs.len];
+            const fan = (float(p) - float(per_flick - 1) / 2) * 2;
+            routes[i][hit_k] = .{ crab_at[0] - 6 + fan, crab_at[1] - 14 + fan * 0.5 };
+        }
         bats_out[i] = .{
-            .start = k * cycle + flick_out - come + p,
+            .start = k * cycle + flick_out - come + p * 2,
             .edge = edge_point(k * 3 + p + level),
             .hand = hand,
-            .targets = if (level == 3) targets[0..3] else spread[i][0..1],
-            .lift = if (level == 2) 4 + float(p) * 7 else 10,
+            .targets = routes[i][0..level],
+            .lift = 6 + float(p) * 6,
         };
     };
     const live = bats_out[0 .. flicks * per_flick];
+    const nips_total = float(live.len * level);
     for (out, 0..) |*c, t| {
         c.* = try env.canvas(21);
         const k_cycle: usize = @min(t / cycle, flicks - 1);
@@ -197,18 +188,20 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
         const frame: usize = if (local < flick_cycle) flick_frames[local] else 5;
         var caught: f64 = 0;
         for (live) |b| for (0..b.targets.len) |k| if (t >= b.nip_at(k) + 12) {
-            caught += 1.0 / 3.0;
+            caught += 3 / nips_total;
         };
         vampire_sets.shield(c.*, cx, gy, caught, t, .back);
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
-        for (crabs, 0..) |mx, ci| {
+        for (crabs, 0..) |crab_at, ci| {
             var struck: ?usize = null;
-            for (live) |b| if (ci < b.targets.len) if (vampire_sets.since(t, b.nip_at(ci))) |a| {
+            for (live, 0..) |b, i| for (0..b.targets.len) |k| {
+                if ((i % per_flick + k) % crabs.len != ci) continue;
+                const a = vampire_sets.since(t, b.nip_at(k)) orelse continue;
                 if (a < nip_frames + 2) struck = a;
             };
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
-                .x = mx,
-                .gy = gy,
+                .x = crab_at[0],
+                .gy = crab_at[1],
                 .hurt = if (struck) |a| (if (a < 4) a / 2 else null) else null,
                 .flash = struck == 0,
                 .dark = @min(0.4, 0.1 * caught),
@@ -226,11 +219,19 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
             };
             const at = b.at(t) orelse continue;
             const before = b.at(t -| 1) orelse at;
-            if (level == 3) blood_bat(c.*, at, before, t, i) else fly(c.*, at, before, t, i);
+            fly(c.*, at, before, t, i);
         }
         for (live, 0..) |b, i| for (b.targets, 0..) |target, k| {
             const bit = vampire_sets.since(t, b.nip_at(k)) orelse continue;
-            if (bit < 12) vampire_sets.nip(c.*, target[0] + 1, target[1] + 5, gy, bit, i * 5 + k);
+            const ground = crabs[(i % per_flick + k) % crabs.len][1];
+            if (bit < 12) vampire_sets.nip(
+                c.*,
+                target[0] + 1,
+                target[1] + 5,
+                ground,
+                bit,
+                i * 5 + k,
+            );
             vampire_sets.drop_home(
                 c.*,
                 .{ target[0], target[1] + 6 },
@@ -243,37 +244,6 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
         vampire_sets.shield(c.*, cx, gy, caught, t, .front);
     }
     return out;
-}
-
-const blood_bat_rows = [3][]const []const u8{
-    Canvas.rows(&.{
-        "w....k.k....w", "rw...krk...wr", ".rww.kkk.wwr.", "..rwwkkkwwr..", "......k......",
-    }),
-    Canvas.rows(&.{
-        ".....k.k.....", "..wwwkrkwww..", "rrwwwkkkwwwrr", "r..w..k..w..r", ".............",
-    }),
-    Canvas.rows(&.{
-        ".....k.k.....", ".....krk.....", "...wwkkkww...", ".rww.kkk.wwr.", "rw....k....wr",
-    }),
-};
-
-/// level 3's flicked bat: twice a bat's span, blood red wings, burning eyes, a red wake
-fn blood_bat(c: Canvas, at: [2]f64, before: [2]f64, t: usize, seed: usize) void {
-    const dx = at[0] - before[0];
-    const dy = at[1] - before[1];
-    const len = std.math.hypot(dx, dy);
-    if (len > 1) {
-        var d: f64 = 4;
-        while (d < 4 + @min(12, len * 2)) : (d += 1) {
-            const x = at[0] - dx / len * d;
-            const y = at[1] - dy / len * d + @sin(d + float(t)) * 0.8;
-            if (Canvas.keep_at(x, y, 1.1 - d / 15)) c.put(x, y, if (d < 7) .red else .wine);
-            if (Canvas.keep_at(x, y + 1, 0.6 - d / 20)) c.put(x, y + 1, .wine);
-        }
-    }
-    form_fx.stamp(c, blood_bat_rows[vampire_sets.bat_beat(t, seed)], at[0], at[1], 1);
-    c.put(at[0] - 1, at[1] - 1, .pink);
-    c.put(at[0] + 1, at[1] - 1, .pink);
 }
 
 fn flick(env: Env) ![]Canvas {
@@ -882,27 +852,6 @@ fn sigil(c: Canvas, cx: f64, r: f64, t: usize, charge: f64) void {
     }
 }
 
-/// the night closing in at full charge: ink creeping in from every screen edge, then pulled
-/// back as the colony bursts out
-fn night_closing(c: Canvas, age: usize) void {
-    const peak: f64 = 6;
-    const a = float(age);
-    const depth = if (a < peak) a * 2.2 else @max(0, (peak * 2 - a) * 2.2);
-    if (depth <= 0) return;
-    const width = float(vampire_sets.side_w);
-    const height = float(vampire_sets.side_h);
-    var y: f64 = 0;
-    while (y < height) : (y += 1) {
-        var x: f64 = 0;
-        while (x < width) : (x += 1) {
-            const edge = @min(@min(x, width - 1 - x), @min(y, height - 1 - y) * 1.6);
-            const ragged = 0.4 + 1.2 * noise(@intFromFloat(x / 3), @intFromFloat(y / 3 + 50));
-            if (edge > depth * ragged) continue;
-            if (Canvas.keep_at(x, y, 0.9 - edge / (depth + 1))) c.put(x, y, .ink);
-        }
-    }
-}
-
 /// the rush's scar: a furrow torn in the grass along the path, dark at the edges, drying
 fn rush_scar(c: Canvas, front: f64, t: usize) void {
     const fade = 1 - std.math.clamp(float(t -| rush_end) / 26, 0, 1);
@@ -929,13 +878,28 @@ fn speed_lines(c: Canvas, front: f64, t: usize) void {
     }
 }
 
+/// the dark focus while the heavy is held: in from the screen's edges as the charge passes its
+/// half, closed at full, riding with the colony, gone after the reform
+fn hold_focus(t: usize) f64 {
+    const half = (hold_start + charge_full) / 2;
+    if (t < half) return 0;
+    if (t < charge_full) return vampire_sets.ease_in(float(t - half) / float(charge_full - half));
+    if (t < reform_at + 8) return 1;
+    return 1 - std.math.clamp(float(t - reform_at - 8) / 14, 0, 1);
+}
+
+fn hold_focus_center(t: usize) [2]f64 {
+    if (t < burst_at) return .{ hold_cx, gy - 12 };
+    return .{ std.math.clamp(hold_front(t) - 8, hold_cx, rush_land), gy - 12 };
+}
+
 /// the heavy held (the bats' heavy hold, the user 2026-12-20): the ward grows while held, a
 /// bat born out of the coat every few frames (each one costs), the ring thickening into three;
 /// no bat leaves the ring while charging; charge particles drawn in, grass swirling; full: a
 /// flash, every bat drawn in tight into the body, the body bursts into the colony in an
 /// arrowhead that tears through the crowd (wing streaks, a ribbon of night, shed motes, blood)
 /// and reforms at the far end in a spiral, the body growing out of a silhouette
-fn ward_hold(env: Env) ![]Canvas {
+fn ward_hold_strip(env: Env, look: vampire_sets.Focus) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, "ward");
     const rush_rig = try env.rig("set_rush", Env.vampire_spec);
     const out = try env.arena.alloc(Canvas, hold_frames);
@@ -1045,6 +1009,15 @@ fn ward_hold(env: Env) ![]Canvas {
                 );
             }
         }
+
+        vampire_sets.focus(
+            c.*,
+            hold_focus_center(t),
+            vampire_sets.focus_pad,
+            hold_focus(t),
+            look,
+            t,
+        );
 
         // the body: the ward pose trembling as it fills, crouched and darkening at full,
         // gone in the burst, then grown back out of a silhouette in the spiral
@@ -1180,7 +1153,6 @@ fn ward_hold(env: Env) ![]Canvas {
             hold_entry,
             b + 60,
         );
-        if (t >= charge_full and t < burst_at + 8) night_closing(c.*, t - charge_full);
 
         // charge motes drawn in from far out, more and faster as it fills
         if (charging) {
@@ -1223,6 +1195,18 @@ fn ward_hold(env: Env) ![]Canvas {
     return out;
 }
 
+fn ward_hold(env: Env) ![]Canvas {
+    return ward_hold_strip(env, .dusk);
+}
+
+fn ward_hold_night(env: Env) ![]Canvas {
+    return ward_hold_strip(env, .night);
+}
+
+fn ward_hold_blood(env: Env) ![]Canvas {
+    return ward_hold_strip(env, .blood);
+}
+
 const w = vampire_sets.side_w;
 const h = vampire_sets.side_h;
 const n = vampire_sets.frames;
@@ -1236,4 +1220,18 @@ pub const strips = [_]FormStrip{
     .{ .name = "set_cloud3", .frames = n, .make = cloud3, .w = w, .h = h },
     .{ .name = "set_ward", .frames = n, .make = ward, .w = w, .h = h },
     .{ .name = "set_ward_hold", .frames = hold_frames, .make = ward_hold, .w = w, .h = h },
+    .{
+        .name = "set_ward_hold_night",
+        .frames = hold_frames,
+        .make = ward_hold_night,
+        .w = w,
+        .h = h,
+    },
+    .{
+        .name = "set_ward_hold_blood",
+        .frames = hold_frames,
+        .make = ward_hold_blood,
+        .w = w,
+        .h = h,
+    },
 };

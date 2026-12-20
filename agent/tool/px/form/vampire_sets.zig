@@ -460,6 +460,65 @@ pub fn body_above(
     }
 }
 
+/// the dark focus's three looks (round 5: black, a reddish and a purplish one): which colours
+/// the dither lays near the clear ring and far out
+pub const Focus = enum {
+    night,
+    blood,
+    dusk,
+
+    fn colors(look: Focus) [2]palette.Color {
+        return switch (look) {
+            .night => .{ .ink, .ink },
+            .blood => .{ .wine, .ink },
+            .dusk => .{ .navy, .ink },
+        };
+    }
+
+    fn rim(look: Focus) ?palette.Color {
+        return switch (look) {
+            .night => null,
+            .blood => .red,
+            .dusk => .purple,
+        };
+    }
+};
+
+pub const focus_pad: f64 = 26;
+
+/// the dark focus of a full charge (round 5): the whole screen dithers dark round the vampire,
+/// he and a padding (`clear`; focus_pad round the vampire alone) stay clear; `strength` (0..1)
+/// both thickens the dither and pulls its edge in from past the screen to the padding, so the
+/// dark closes in as the charge fills; the clear ring's edge breathes, the tinted looks spark a
+/// few motes of their colour along it
+pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, t: usize) void {
+    if (strength <= 0.01) return;
+    const pad = clear + (1 - strength) * 140;
+    const colors = look.colors();
+    for (0..c.h) |row| for (0..c.w) |col| {
+        const x = float(col);
+        const y = float(row);
+        const dx = (x - center[0]) / pad;
+        const dy = (y - center[1]) / (pad * 0.8);
+        const angle = std.math.atan2(dy, dx);
+        const breathe = 0.05 * @sin(angle * 5 + float(t) * 0.25);
+        const d = @sqrt(dx * dx + dy * dy) + breathe;
+        if (d < 1) continue;
+        const depth = std.math.clamp((d - 1) / 0.9, 0, 1);
+        if (!Canvas.keep_at(x, y, strength * (0.3 + 0.5 * depth))) continue;
+        const near = depth < 0.35 or (depth < 0.7 and Canvas.keep_at(x + 2, y + 1, 0.5));
+        c.set(col, row, if (near) colors[0] else colors[1]);
+    };
+    const color = look.rim() orelse return;
+    for (0..10) |k| {
+        const a = float(k) / 10 * std.math.tau + float(t) * 0.05 + form_fx.noise(k, t / 8);
+        const life = float((t + k * 3) % 8) / 8;
+        const r = pad * (1.02 + life * 0.15);
+        if (!Canvas.keep_at(float(k), float(t), strength * (1 - life))) continue;
+        c.put(center[0] + @cos(a) * r, center[1] + @sin(a) * r * 0.8, color);
+    }
+}
+
 pub const strips = talons.strips ++ bats.strips ++ blood.strips ++
     vampire_sets_shadow.strips ++ magic.strips;
 
@@ -656,67 +715,6 @@ pub fn nip(c: Canvas, x: f64, y: f64, gy: f64, age: usize, seed: usize) void {
         c.put(x, y + 1, .red);
     }
     spray(c, x, y, gy, age, seed, 4, -1.4 - form_fx.noise(seed, 1) * 0.6, 1.3);
-}
-
-/// a big bat drawn whole (the colony merged): body, two scalloped wings by the beat (-1 up,
-/// 0 level, 1 down), an ink rim with a purple top edge, navy inside, red eyes
-pub fn great_bat(c: Canvas, x: f64, y: f64, span: f64, beat: f64, facing: f64) void {
-    var py = @floor(y - span * 0.6);
-    while (py <= y + span * 0.5) : (py += 1) {
-        var px = @floor(x - span - 1);
-        while (px <= x + span + 1) : (px += 1) {
-            if (!great_bat_in(px - x, py - y, span, beat)) continue;
-            const top = !great_bat_in(px - x, py - 1 - y, span, beat);
-            const rim = top or !great_bat_in(px - x, py + 1 - y, span, beat) or
-                !great_bat_in(px + 1 - x, py - y, span, beat) or
-                !great_bat_in(px - 1 - x, py - y, span, beat);
-            const inner: palette.Color = if (Canvas.keep_at(px, py, 0.5)) .navy else .ink;
-            const edge: palette.Color = if (rim) .ink else inner;
-            c.put(px, py, if (top) .purple else edge);
-        }
-    }
-    c.put(x + facing * 1, y - 3, .red);
-    c.put(x + facing * 3, y - 3, .red);
-    c.put(x + facing * 2, y - 1, .snow);
-}
-
-/// the great bat's wings alone (on the vampire's shoulders), drawn like great_bat's
-pub fn great_bat_wings(c: Canvas, x: f64, y: f64, span: f64, beat: f64) void {
-    var py = @floor(y - span * 0.6);
-    while (py <= y + span * 0.5) : (py += 1) {
-        var px = @floor(x - span - 1);
-        while (px <= x + span + 1) : (px += 1) {
-            if (!wing_in(px - x, py - y, span, beat)) continue;
-            const top = !wing_in(px - x, py - 1 - y, span, beat);
-            const rim = top or !wing_in(px - x, py + 1 - y, span, beat) or
-                !wing_in(
-                    px + 1 - x,
-                    py - y,
-                    span,
-                    beat,
-                ) or !wing_in(px - 1 - x, py - y, span, beat);
-            const inner: palette.Color = if (Canvas.keep_at(px, py, 0.5)) .navy else .ink;
-            const edge: palette.Color = if (rim) .ink else inner;
-            c.put(px, py, if (top) .purple else edge);
-        }
-    }
-}
-
-fn great_bat_in(dx: f64, dy: f64, span: f64, beat: f64) bool {
-    const body = (dx * dx) / 16 + (dy * dy) / 30 <= 1;
-    const ears = @abs(@abs(dx) - 2) < 1 and dy > -7 and dy < -4;
-    return body or ears or wing_in(dx, dy, span, beat);
-}
-
-fn wing_in(dx: f64, dy: f64, span: f64, beat: f64) bool {
-    const ax = @abs(dx);
-    if (ax < 3 or ax > span) return false;
-    const u = (ax - 3) / (span - 3);
-    const lift = beat * span * 0.35 * u;
-    const top = -2 - u * 3 + lift;
-    const scallop = @abs(@sin(u * std.math.pi * 3)) * 3;
-    const bottom = 4 - u * 2 + lift - scallop;
-    return dy >= top and dy <= bottom;
 }
 
 /// the vampire's dark mist: Canvas.mist's soft blob in purple at the heart, navy, an ink rim,
