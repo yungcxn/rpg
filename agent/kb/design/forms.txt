@@ -52,6 +52,14 @@ design forms: the user's decisions on the forms (morphs)
   dense) and grows with the stacks, gone at 0. Bat swarm: the sent cloud (out along the
   facing about 5 tiles, nips every mob it passes, poise hits; level 2 more, wider, further).
   Powers cost mana. Its weapons: fully distinct full sets proposed, the user mixes.
+  Weapon sets (the user 2026-12-20, round 2 verdict; picks wait on round 3): talons keep the
+  rake chain with no hold, the heavy is a latched single bite (its drops fly home in the heal
+  hit's style), the hand drain stays (its drops the same style, smaller); wounds bleed and
+  blacken the mob. Bats keep flick and the sent cloud, all bats and the vampire get far more
+  effects. The blood vein keeps lash (the whip turns into the vein) and sever. The shadow
+  keeps nightfall: no hitbox while sunk, motes rising, the pool eating its ground, a beast
+  of shadow leaps out to strike; the wing beat becomes a shadow projectile. A fifth set,
+  blood magic, is the spender; exsanguinate is its full charge heavy hold.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does

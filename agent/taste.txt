@@ -990,3 +990,26 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   think about mechanics a lot and do not double them"; "mechanics may overlap across sets, and
   across weapons and other morphs, but that should always be reasonable and with logic"; the
   agreed vampire rounds were 2026-12-03 to 12-06 (the page pasted one still sprite: no anim)
+2026-12-20 mixed page 2026-12-20-vampire-sets round 2 (a talons, b bats, c blood, d shadow): "the
+  player sprite glitches on animations, especially the head. the new sprite has his lower face
+  half too much forward-grown" (the sets pasted the face 3 px ahead of the game's, plain look).
+  1: "the rake chain is good, could be exaggerated a bit by effects. also the bleeding. but the
+  hit type and scratches as a mechanic are good. its hold is bad the latch does not fit. we could
+  keep the light of #1 unchargeable. the heavy hit should a latched single bit getting these
+  blood drops. i love their texture. and the hand drain is also nice as an idea, but the drops
+  moving from the enemy should be more in the style of the heal hit, maybe not so big, the small
+  dots you have are a bit ugly. and the blackening and bleeding is nice as effect on mobs".
+  2: "nice, the heavy hold carry needs to be reworked that does not fit. the bats should also in
+  general have way more effects and particles, also the player in such situations. and id like
+  to change the roost to something different aswell". 3: "the light lash is really nice. we
+  could change the animation to the lash transforming into the vein, and the veins having more
+  effects, but the core idea is nice and the lash base texture is nice. severe is also nice. bind
+  is also nice, but could be different. and exsanguinate should be not for 3 ... i love it.
+  player movement and outlines are nice, the attack effect per se is too boring". 4: "shadow
+  idea is really good, echo is boring and anchor aswell, suggest many different light sets for
+  this and i'll choose. wing beat base idea is nice but looks uncanny. should be some shadow
+  projectile. and the nightfall is perfect, charge also vanishes hitbox, we could add there also
+  particles flying a bit into the sky, and the circle growing more and more in a
+  eating-its-environment way for drama. and the attack could be a shadow monster leaping out and
+  hitting with additional effects". 5 (new): "blood magic. suggest many different things for
+  this. blood magic with exsanguinate as its fully loaded heavy"

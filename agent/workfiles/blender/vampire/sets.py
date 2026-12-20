@@ -1,4 +1,4 @@
-# the vampire weapon sets' moves (vampire-weapon-ideas round 2, page mockups): kits.py's rig and
+# the vampire weapon sets' moves (vampire-weapon-ideas round 3, page mockups): kits.py's rig and
 # poses, a shot per move facing right, each frame a pose 6 ticks apart; px kitframes
 # vampire_sets renders them, px page draws the effects (agent/tool/px/form/vampire_sets/)
 
@@ -75,30 +75,20 @@ move("rake", 40000, [
     (READY, ARMS), (STAND, CLOSED),
 ])
 
-# latch: coil, the lunge, the catch, lifted overhead, slammed down ahead
-LIFT = lean(root=("loc", 0, 0, 0.4), pivot=(-6, 0, 0), spine=(-10, 0, 0), neck=(8, 0, 0),
-            upperarm_R=(-128, 0, 0), forearm_R=(-20, 0, 0), upperarm_L=(-30, 0, -30),
-            forearm_L=(-40, 0, 0), thigh_L=(-16, 0, 0), shin_L=(10, 0, 0), cape=(10, 0, 0))
-SLAM = lean(root=("loc", 0, 0, -1.6), pivot=(36, 0, 0), neck=(-18, 0, 0),
-            upperarm_R=(-40, 0, 0), forearm_R=(-4, 0, 0), upperarm_L=(30, 0, -30),
-            forearm_L=(-30, 0, 0), thigh_L=(-60, 0, 0), shin_L=(36, 0, 0), thigh_R=(30, 0, 0),
-            shin_R=(22, 0, 0), cape=(-60, 0, 0), cape_low=(-30, 0, 0))
-move("latch", 41000, [
-    (STAND, CLOSED), (K.COIL, ARMS), (K.LUNGE, OPEN), (K.HOLD, OPEN), (K.HOLD2, OPEN),
-    (LIFT, ARMS), (LIFT, ARMS), (SLAM, OPEN), (dict(SLAM, pivot=(30, 0, 0)), OPEN),
-    (READY, ARMS), (STAND, CLOSED),
-])
-
-# heal hit: the 12-04 wind and rake, then the hand to the mouth while the wisps come home
-DRINK = lean(root=("loc", 0, 0, 0.2), pivot=(-4, 0, 0), spine=(-8, 0, 0), neck=(10, 0, 0),
-             upperarm_R=(-60, 0, 26), forearm_R=(-120, 0, 0), upperarm_L=(-10, 0, -10),
-             forearm_L=(-30, 0, 0), cape=(6, 0, 0))
-DRINK2 = dict(DRINK, neck=(14, 0, 0), spine=(-12, 0, 0), root=("loc", 0, 0, 0.5),
-              drape=("scale", 1.04))
-move("heal", 42000, [
-    (STAND, CLOSED), (K.WIND, ARMS), (K.RAKE, OPEN), (K.RAKE, OPEN),
-    (dict(K.RAKE, upperarm_R=(-80, 0, 0), pivot=(20, 0, 0)), OPEN), (READY, ARMS),
-    (DRINK, ARMS), (DRINK2, ARMS), (DRINK2, ARMS), (DRINK, ARMS), (STAND, CLOSED),
+# the latched bite: coil, the lunge, the catch, the mob raised to the mouth, the bite and its
+# shake, then shoved off
+RAISE = lean(root=("loc", 0, 0, -0.2), pivot=(6, 0, 0), neck=(-6, 0, 0),
+             upperarm_R=(-70, 0, 20), forearm_R=(-70, 0, 0), upperarm_L=(-44, 0, -20),
+             forearm_L=(-56, 0, 0), thigh_L=(-20, 0, 0), shin_L=(14, 0, 0), cape=(-10, 0, 0))
+BITE = dict(RAISE, root=("loc", 0, 0, -0.6), pivot=(14, 0, 0), spine=(4, 0, 0),
+            neck=(-22, 0, 0), cape=(-16, 0, 0))
+BITE2 = dict(BITE, neck=(-26, 0, 0), pivot=(16, 0, 0), cape=(-20, 0, 0))
+SHOVE = lean(root=("loc", 0, 0, -0.4), pivot=(-6, 0, 0), spine=(-6, 0, 0), neck=(8, 0, 0),
+             upperarm_R=(-84, 0, 10), forearm_R=(-6, 0, 0), upperarm_L=(-20, 0, -20),
+             forearm_L=(-30, 0, 0), thigh_R=(20, 0, 0), cape=(10, 0, 0), cape_low=(6, 0, 0))
+move("bite", 41000, [
+    (STAND, CLOSED), (K.COIL, ARMS), (K.LUNGE, OPEN), (K.HOLD, OPEN), (RAISE, ARMS),
+    (BITE, ARMS), (BITE2, ARMS), (SHOVE, ARMS), (READY, ARMS), (STAND, CLOSED),
 ])
 
 # the hand drain, one arm (level 1) and both (level 2): the 12-04 reach kits, the palm pulsing
@@ -141,7 +131,7 @@ BECKON = lean(pivot=(8, 0, 0), neck=(-6, 0, 0), upperarm_R=(-100, 0, 6), forearm
 POINT = lean(root=("loc", 0, 0, -0.2), pivot=(14, 0, 0), neck=(-8, 0, 0),
              upperarm_R=(-94, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -12),
              cape=(-16, 0, 0))
-move("roost", 47000, [
+move("point", 47000, [
     (STAND, CLOSED), (BECKON, ARMS), (POINT, ARMS), (POINT, ARMS), (READY, ARMS),
     (STAND, CLOSED),
 ])
@@ -156,7 +146,7 @@ COMMAND = lean(root=("loc", 0, 0, 0.4), pivot=(16, 0, 0), neck=(-10, 0, 0),
                upperarm_R=(-100, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(30, 0, -30),
                forearm_L=(-20, 0, 0), thigh_L=(-26, 0, 0), shin_L=(16, 0, 0),
                cape=(-30, 0, 0), cape_low=(-16, 0, 0))
-move("carry", 48000, [
+move("canopy", 48000, [
     (STAND, CLOSED), (READY, ARMS), (SUMMON, OPEN), (SUMMON2, OPEN), (SUMMON, OPEN),
     (COMMAND, OPEN), (COMMAND, OPEN), (K.SETTLE, OPEN), (STAND, CLOSED),
 ])
@@ -245,20 +235,163 @@ move("sink", 54000, [
 CROUCH = dict(K.HUNCH, root=("loc", 0, 0, -1.0), thigh_L=(-30, 0, -4), thigh_R=(-30, 0, 4),
               shin_L=(50, 0, 0), shin_R=(50, 0, 0))
 LEGS_HANG = dict(thigh_L=(-8, 0, -5), thigh_R=(-8, 0, 5), shin_L=(22, 0, 0), shin_R=(22, 0, 0))
-WINGS_UP = lean(root=("loc", 0, 0, 2.6), spine=(-8, 0, 0), neck=(4, 0, 0),
-                upperarm_L=(0, 0, -158), upperarm_R=(0, 0, 158), forearm_L=(0, 0, -10),
-                forearm_R=(0, 0, 10), cape=(-30, 0, 0), drape=("scale", 1.12), **LEGS_HANG)
-WINGS_OPEN = dict(WINGS_UP, upperarm_L=(0, 0, -118), upperarm_R=(0, 0, 118),
-                  root=("loc", 0, 0, 3.4))
-BEAT = lean(root=("loc", 0, 0, 5.4), spine=(6, 0, 0), neck=(-6, 0, 0),
-            upperarm_L=(0, 0, -66), upperarm_R=(0, 0, 66), forearm_L=(0, 0, 24),
-            forearm_R=(0, 0, -24), cape=(-12, 0, 0), cape_low=(-20, 0, 0),
-            drape=("scale", 1.08), **LEGS_HANG)
-HANG = dict(WINGS_OPEN, root=("loc", 0, 0, 5.0), upperarm_L=(0, 0, -100),
-            upperarm_R=(0, 0, 100))
-move("wingbeat", 55000, [
-    (STAND, CLOSED), (CROUCH, CLOSED), (WINGS_UP, OPEN), (WINGS_OPEN, OPEN), (BEAT, OPEN),
-    (BEAT, OPEN), (HANG, OPEN), (dict(HANG, root=("loc", 0, 0, 3.0)), OPEN), (K.SETTLE, OPEN),
+
+# the wing beat seen from the side: a small levitate, the wings raised, one beat forward that
+# throws the shadow projectile, the hang, the landing
+LIFT_W = lean(root=("loc", 0, 0, 1.0), spine=(-6, 0, 0), neck=(2, 0, 0),
+              upperarm_L=(-20, 0, -140), upperarm_R=(-20, 0, 140), forearm_L=(0, 0, -10),
+              forearm_R=(0, 0, 10), cape=(-20, 0, 0), drape=("scale", 1.1), **LEGS_HANG)
+LIFT_W2 = dict(LIFT_W, root=("loc", 0, 0, 1.6), upperarm_L=(-30, 0, -158),
+               upperarm_R=(-30, 0, 158), pivot=(-6, 0, 0))
+BEAT_W = lean(root=("loc", 0, 0, 2.0), pivot=(16, 0, 0), spine=(6, 0, 0), neck=(-8, 0, 0),
+              upperarm_L=(-80, 0, -60), upperarm_R=(-80, 0, 60), forearm_L=(0, 0, 20),
+              forearm_R=(0, 0, -20), cape=(-14, 0, 0), cape_low=(-10, 0, 0),
+              drape=("scale", 1.06), **LEGS_HANG)
+HANG_W = dict(LIFT_W, root=("loc", 0, 0, 1.6), upperarm_L=(-20, 0, -110),
+              upperarm_R=(-20, 0, 110))
+move("wingshot", 55000, [
+    (STAND, CLOSED), (CROUCH, CLOSED), (LIFT_W, OPEN), (LIFT_W2, OPEN), (BEAT_W, OPEN),
+    (BEAT_W, OPEN), (HANG_W, OPEN), (dict(HANG_W, root=("loc", 0, 0, 0.6)), OPEN),
+    (K.SETTLE, OPEN), (STAND, CLOSED),
+])
+
+# bats: the ward (the coat lifted, the bats whirl round); the bomb (cupped, wound back, tossed);
+# the vortex twirl; the rush (crouched, burst wide into the colony, reformed); the great bat
+WARD = lean(root=("loc", 0, 0, 0.4), spine=(-6, 0, 0), upperarm_L=(-40, 0, -60),
+            upperarm_R=(-40, 0, 60), forearm_L=(-40, 0, 0), forearm_R=(-40, 0, 0),
+            cape=(-10, 0, 0), drape=("scale", 1.08))
+WARD2 = dict(WARD, upperarm_L=(-30, 0, -80), upperarm_R=(-30, 0, 80), root=("loc", 0, 0, 0.7),
+             drape=("scale", 1.12))
+move("ward", 56000, [
+    (STAND, CLOSED), (K.HUNCH, CLOSED), (WARD, OPEN), (WARD2, OPEN), (WARD, OPEN),
+    (K.SETTLE, OPEN), (STAND, CLOSED),
+])
+CUP = lean(root=("loc", 0, 0, -0.3), pivot=(4, 0, 0), upperarm_R=(-60, 0, 10),
+           forearm_R=(-60, 0, 0), upperarm_L=(-60, 0, -10), forearm_L=(-60, 0, 0),
+           cape=(-4, 0, 0))
+WIND_BACK = lean(root=("loc", 0, 0, -0.2), pivot=(-10, 0, 0), spine=(-8, 0, 0),
+                 upperarm_R=(50, 0, 10), forearm_R=(-60, 0, 0), upperarm_L=(-60, 0, -10),
+                 forearm_L=(-20, 0, 0), thigh_R=(16, 0, 0), cape=(8, 0, 0))
+TOSS = lean(root=("loc", 0, 0, -0.4), pivot=(16, 0, 0), neck=(-6, 0, 0),
+            upperarm_R=(-120, 0, 0), forearm_R=(-10, 0, 0), upperarm_L=(20, 0, -14),
+            thigh_L=(-26, 0, 0), shin_L=(18, 0, 0), cape=(-20, 0, 0), cape_low=(-10, 0, 0))
+TOSS_END = dict(TOSS, upperarm_R=(-90, 0, 10), pivot=(12, 0, 0))
+move("bomb", 57000, [
+    (STAND, CLOSED), (CUP, ARMS), (WIND_BACK, ARMS), (TOSS, ARMS), (TOSS_END, ARMS),
+    (READY, ARMS), (STAND, CLOSED),
+])
+TWIRL = dict(POINT, forearm_R=(-34, 0, 0), upperarm_R=(-104, 0, 10))
+move("vortex", 58000, [
+    (STAND, CLOSED), (BECKON, ARMS), (POINT, ARMS), (TWIRL, ARMS), (READY, ARMS),
     (STAND, CLOSED),
-], "down")
+])
+CROUCH_S = lean(root=("loc", 0, 0, -1.0), pivot=(20, 0, 0), spine=(10, 0, 0),
+                upperarm_L=(-20, 0, -30), upperarm_R=(-20, 0, 30), cape=(-10, 0, 0),
+                drape=("scale", 1.1), thigh_L=(-40, 0, 0), shin_L=(40, 0, 0),
+                thigh_R=(10, 0, 0), shin_R=(30, 0, 0))
+SPRAY = lean(root=("loc", 0, 0, 0.4), pivot=(30, 0, 0), upperarm_L=(0, 0, -90),
+             upperarm_R=(0, 0, 90), cape=(-40, 0, 0), drape=("scale", 1.15))
+REFORM = dict(SPRAY, pivot=(10, 0, 0), root=("loc", 0, 0, 0.8))
+move("rush", 59000, [
+    (STAND, CLOSED), (CROUCH_S, CLOSED), (SPRAY, OPEN), (REFORM, OPEN), (K.SETTLE, OPEN),
+    (STAND, CLOSED),
+])
+FLING = lean(root=("loc", 0, 0, 0.6), pivot=(20, 0, 0), upperarm_L=(-90, 0, -40),
+             upperarm_R=(-90, 0, 40), cape=(-40, 0, 0), drape=("scale", 1.12),
+             thigh_L=(-30, 0, 0), shin_L=(20, 0, 0))
+FLING2 = dict(FLING, upperarm_L=(-80, 0, -60), upperarm_R=(-80, 0, 60), pivot=(24, 0, 0))
+move("greatbat", 60000, [
+    (STAND, CLOSED), (GATHER, CLOSED), (GATHER2, CLOSED), (FLING, OPEN), (FLING2, OPEN),
+    (K.SETTLE, OPEN), (STAND, CLOSED),
+])
+
+# blood: the heave (grip, haul back); the fist raised and slammed down; the lasso overhead and
+# its wide sweep; the lance drawn and thrown; the web (arms spread wide, then hauled taut)
+GRIP = lean(pivot=(8, 0, 0), upperarm_R=(-90, 0, -10), forearm_R=(-20, 0, 0),
+            upperarm_L=(-90, 0, 10), forearm_L=(-20, 0, 0), cape=(-6, 0, 0))
+HEAVE = lean(root=("loc", 0, 0, -0.6), pivot=(-18, 0, 0), spine=(-12, 0, 0), neck=(8, 0, 0),
+             upperarm_R=(-30, 0, 10), forearm_R=(-100, 0, 0), upperarm_L=(-30, 0, -10),
+             forearm_L=(-100, 0, 0), thigh_L=(-30, 0, 0), shin_L=(20, 0, 0),
+             thigh_R=(30, 0, 0), cape=(14, 0, 0))
+HEAVE2 = dict(HEAVE, pivot=(-24, 0, 0), spine=(-16, 0, 0), root=("loc", 0, 0, -0.9))
+move("heave", 61000, [
+    (STAND, CLOSED), (GRIP, ARMS), (HEAVE, ARMS), (HEAVE2, ARMS), (READY, ARMS),
+    (STAND, CLOSED),
+])
+FIST_UP = lean(root=("loc", 0, 0, 0.3), spine=(-6, 0, 0), neck=(4, 0, 0),
+               upperarm_R=(-150, 0, 0), forearm_R=(-30, 0, 0), upperarm_L=(10, 0, -10),
+               cape=(4, 0, 0))
+SLAM_FIST = lean(root=("loc", 0, 0, -1.0), pivot=(30, 0, 0), spine=(14, 0, 0),
+                 upperarm_R=(-40, 0, 0), forearm_R=(0, 0, 0), upperarm_L=(20, 0, -20),
+                 thigh_L=(-40, 0, 0), shin_L=(30, 0, 0), thigh_R=(20, 0, 0), cape=(-30, 0, 0),
+                 cape_low=(-14, 0, 0))
+move("slam", 62000, [
+    (STAND, CLOSED), (READY, ARMS), (FIST_UP, ARMS), (SLAM_FIST, ARMS), (K.SETTLE, OPEN),
+    (STAND, CLOSED),
+])
+LASSO = lean(root=("loc", 0, 0, 0.2), upperarm_R=(-160, 0, 20), forearm_R=(-20, 0, 0),
+             upperarm_L=(10, 0, -10), cape=(-4, 0, 0))
+LASSO2 = dict(LASSO, upperarm_R=(-150, 0, -20), forearm_R=(-40, 0, 0), pivot=(4, 0, 0))
+SWEEP = lean(root=("loc", 0, 0, -0.4), pivot=(10, 0, 0), upperarm_R=(-90, 0, 70),
+             upperarm_L=(20, 0, -10), cape=(-20, 0, 0), thigh_L=(-20, 0, 0), shin_L=(14, 0, 0))
+move("reel", 63000, [
+    (STAND, CLOSED), (READY, ARMS), (LASSO, ARMS), (LASSO2, ARMS), (SWEEP, ARMS),
+    (LASH_ACROSS, ARMS), (STAND, CLOSED),
+])
+DRAW = lean(root=("loc", 0, 0, -0.2), pivot=(-14, 0, 0), spine=(-10, 0, 0),
+            upperarm_R=(60, 0, 10), forearm_R=(-30, 0, 0), upperarm_L=(-80, 0, -10),
+            forearm_L=(-10, 0, 0), thigh_R=(16, 0, 0), cape=(10, 0, 0))
+HURL = lean(root=("loc", 0, 0, -0.6), pivot=(26, 0, 0), neck=(-8, 0, 0),
+            upperarm_R=(-110, 0, 0), upperarm_L=(30, 0, -10), thigh_L=(-36, 0, 0),
+            shin_L=(22, 0, 0), thigh_R=(22, 0, 0), cape=(-30, 0, 0), cape_low=(-16, 0, 0))
+move("lance", 64000, [
+    (STAND, CLOSED), (READY, ARMS), (DRAW, ARMS), (HURL, ARMS), (LASH_LOW, ARMS),
+    (STAND, CLOSED),
+])
+SPREAD = lean(root=("loc", 0, 0, 0.4), spine=(-8, 0, 0), upperarm_L=(-60, 0, -80),
+              upperarm_R=(-60, 0, 80), cape=(-16, 0, 0), drape=("scale", 1.08))
+move("web", 65000, [
+    (STAND, CLOSED), (READY, ARMS), (SPREAD, OPEN), (TAUT, ARMS), (TAUT2, ARMS),
+    (K.SETTLE, OPEN), (STAND, CLOSED),
+])
+
+# shadow light sets: kneel with a palm on the ground; the low fling; arms low and wide; the
+# horizontal reap; the yank back; both palms pushed out
+KNEEL = lean(root=("loc", 0, 0, -1.4), pivot=(24, 0, 0), spine=(16, 0, 0),
+             upperarm_R=(-40, 0, 0), upperarm_L=(10, 0, -20), forearm_L=(-30, 0, 0),
+             thigh_L=(-70, 0, 0), shin_L=(70, 0, 0), thigh_R=(20, 0, 0), shin_R=(80, 0, 0),
+             cape=(-10, 0, 0))
+move("kneel", 66000, [
+    (STAND, CLOSED), (K.HUNCH, CLOSED), (KNEEL, ARMS), (READY, ARMS), (STAND, CLOSED),
+])
+LOW_FLING = lean(root=("loc", 0, 0, -0.6), pivot=(22, 0, 0), upperarm_R=(-60, 0, 20),
+                 upperarm_L=(20, 0, -10), thigh_L=(-30, 0, 0), shin_L=(20, 0, 0),
+                 cape=(-20, 0, 0))
+LOW_WIDE = lean(root=("loc", 0, 0, -0.4), spine=(6, 0, 0), upperarm_L=(-30, 0, -60),
+                upperarm_R=(-30, 0, 60), cape=(-10, 0, 0), drape=("scale", 1.06))
+REAP_OUT = lean(root=("loc", 0, 0, -0.6), pivot=(10, 0, 0), upperarm_R=(-90, 0, 80),
+                cape=(-16, 0, 0), thigh_L=(-20, 0, 0), shin_L=(20, 0, 0))
+REAP_BACK = lean(root=("loc", 0, 0, -0.6), pivot=(14, 0, 0), upperarm_R=(-90, 0, -30),
+                 forearm_R=(-10, 0, 0), cape=(-10, 0, 0))
+YANK = lean(root=("loc", 0, 0, -0.2), pivot=(-14, 0, 0), spine=(-10, 0, 0),
+            upperarm_R=(-20, 0, 10), forearm_R=(-110, 0, 0), cape=(10, 0, 0), thigh_R=(20, 0, 0))
+PUSH = lean(root=("loc", 0, 0, -0.4), pivot=(20, 0, 0), upperarm_L=(-90, 0, -6),
+            upperarm_R=(-90, 0, 6), thigh_L=(-30, 0, 0), shin_L=(20, 0, 0), cape=(-30, 0, 0))
+move("shade", 67000, [
+    (STAND, CLOSED), (LOW_FLING, ARMS), (LOW_WIDE, OPEN), (REAP_OUT, ARMS), (REAP_BACK, ARMS),
+    (YANK, ARMS), (PUSH, ARMS), (READY, ARMS),
+])
+
+# blood magic: the palm raised from low; the palm cut and the hands spread; the side nova
+PALM_LOW = lean(pivot=(10, 0, 0), upperarm_R=(-40, 0, 10), forearm_R=(-40, 0, 0),
+                cape=(-4, 0, 0))
+LIFTUP = lean(root=("loc", 0, 0, 0.4), spine=(-6, 0, 0), upperarm_R=(-140, 0, 10),
+              forearm_R=(-20, 0, 0), cape=(-8, 0, 0))
+CUT = lean(upperarm_R=(-60, 0, 10), forearm_R=(-80, 0, 0), upperarm_L=(-60, 0, -10),
+           forearm_L=(-80, 0, 0), neck=(-6, 0, 0))
+move("magic", 68000, [
+    (STAND, CLOSED), (PALM_LOW, ARMS), (LIFTUP, ARMS), (CUT, ARMS), (SPREAD, OPEN),
+    (PUSH, ARMS), (K.HUNCH, CLOSED), (DEEP, CLOSED), (K.FLARE, OPEN), (BILLOW, OPEN),
+    (K.SETTLE, OPEN), (READY, ARMS),
+])
 SHOTS.append(("set_walk", "walk", "right", [V.WALK + 8 * i for i in range(6)], CLOSED))

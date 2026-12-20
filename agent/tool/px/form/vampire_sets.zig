@@ -1,4 +1,4 @@
-//! the vampire weapon sets' review strips: the stage every move is drawn on, the four sets
+//! the vampire weapon sets' review strips: the stage every move is drawn on, the five sets
 
 const std = @import("std");
 const palette = @import("palette");
@@ -11,7 +11,8 @@ const form_fx = @import("fx.zig");
 const talons = @import("vampire_sets/talons.zig");
 const bats = @import("vampire_sets/bats.zig");
 const blood = @import("vampire_sets/blood.zig");
-const wrong_shadow = @import("vampire_sets/wrong_shadow.zig");
+const vampire_sets_shadow = @import("vampire_sets/shadow.zig");
+const magic = @import("vampire_sets/magic.zig");
 
 pub const frames = 56;
 pub const side_w = 208;
@@ -165,14 +166,6 @@ pub fn drop(c: Canvas, x: f64, y: f64, dx: f64, dy: f64) void {
     c.put(x, y - 1, .pink);
 }
 
-/// a drop thrown from `from` landing on `to` along a lifted arc, at its fraction `u`
-pub fn arc_drop(c: Canvas, from: [2]f64, to: [2]f64, lift: f64, u: f64) void {
-    if (u < 0 or u > 1) return;
-    const at = arc_at(from, to, lift, u);
-    const ahead = arc_at(from, to, lift, @min(1, u + 0.05));
-    drop(c, at[0], at[1], ahead[0] - at[0], ahead[1] - at[1]);
-}
-
 pub fn arc_at(from: [2]f64, to: [2]f64, lift: f64, u: f64) [2]f64 {
     const x = lerp(from[0], to[0], u);
     const y = lerp(from[1], to[1], u) - @sin(u * std.math.pi) * lift;
@@ -220,15 +213,6 @@ pub const Ramp = struct {
     mid: palette.Color,
     mid_lit: palette.Color,
     old: palette.Color,
-};
-
-pub const blood_ramp: Ramp = .{
-    .edge = .snow,
-    .tail = .peach,
-    .under = .pink,
-    .mid = .red,
-    .mid_lit = .pink,
-    .old = .wine,
 };
 
 pub const night_ramp: Ramp = .{
@@ -367,37 +351,31 @@ pub const Mob = struct {
     hurt: ?usize = null,
     flash: bool = false,
     pale: f64 = 0,
+    dark: f64 = 0,
     lift: f64 = 0,
     flip: bool = true,
+    frame: ?usize = null,
+    shadow: bool = true,
 };
 
-/// a crab facing the vampire (left), its shadow, hurt frames while struck, paling while drained
+/// a crab facing the vampire (left), its shadow, hurt frames while struck, paled (wine) and
+/// blackened (ink) by dithers over the frame drawn, none on a flash
 pub fn crab(c: Canvas, arena: std.mem.Allocator, cast: Cast, t: usize, m: Mob) !void {
-    fx_shadow(c, m.x, m.gy, 7 - @min(4, m.lift / 6));
+    if (m.shadow) fx_shadow(c, m.x, m.gy, 7 - @min(4, m.lift / 6));
     const gy = m.gy - m.lift;
-    if (m.hurt) |frame| {
-        try cast.hurt.put(
-            arena,
-            c,
-            @min(2, frame),
-            m.x,
-            gy,
-            .{ .flip = m.flip, .recolor = flashed(m) },
-        );
-    } else {
-        try cast.crab.put(
-            arena,
-            c,
-            (t / 6) % 2,
-            m.x,
-            gy,
-            .{ .flip = m.flip, .recolor = flashed(m) },
-        );
-    }
-    if (m.pale > 0) try cast.crab.put(arena, c, 0, m.x, gy, .{
+    const rig = if (m.hurt != null) cast.hurt else cast.crab;
+    const frame = if (m.hurt) |hurt| @min(2, hurt) else m.frame orelse (t / 6) % 2;
+    try rig.put(arena, c, frame, m.x, gy, .{ .flip = m.flip, .recolor = flashed(m) });
+    if (m.flash) return;
+    if (m.pale > 0) try rig.put(arena, c, frame, m.x, gy, .{
         .flip = m.flip,
         .keep = m.pale,
         .recolor = .wine,
+    });
+    if (m.dark > 0) try rig.put(arena, c, frame, m.x, gy, .{
+        .flip = m.flip,
+        .keep = m.dark,
+        .recolor = .ink,
     });
 }
 
@@ -420,8 +398,10 @@ pub fn body_above(
     gy: f64,
     cut: f64,
     fill: ?palette.Color,
+    flip: bool,
 ) void {
     const rows = rig.frames[frame];
+    const w = rows[0].len;
     const ox = @round(cx - rig.spec.center);
     const oy = @round(gy - rig.spec.ground);
     const solid = struct {
@@ -434,7 +414,7 @@ pub fn body_above(
     for (rows, 0..) |row, j| for (row, 0..) |g, i| {
         const y = oy + float(j);
         if (y >= cut) continue;
-        const x = ox + float(i);
+        const x = ox + float(if (flip) w - 1 - i else i);
         if (g != @backingInt(palette.Color.clear) and g != art.Grid.hole) {
             if (fill) |color| {
                 const ii: i64 = @intCast(i);
@@ -455,36 +435,8 @@ pub fn body_above(
     }
 }
 
-/// the body laid flat on the ground away from a low sun: each px moved along the ground by
-/// its height times `length`, the body's width spread across the ground's depth; dithered
-/// dark with an ink rim
-pub fn long_shadow(
-    c: Canvas,
-    rig: Rig,
-    frame: usize,
-    cx: f64,
-    gy: f64,
-    length: f64,
-    color: palette.Color,
-) void {
-    const rows = rig.frames[frame];
-    const ox = @round(cx - rig.spec.center);
-    const oy = @round(gy - rig.spec.ground);
-    for (rows, 0..) |row, j| for (row, 0..) |g, i| {
-        if (g == @backingInt(palette.Color.clear) or g == art.Grid.hole) continue;
-        const height = gy - (oy + float(j));
-        if (height < 0) continue;
-        const across = (ox + float(i) - cx) * 0.45;
-        const sx = cx + height * length;
-        const sy = gy + 1 + across;
-        for (0..@as(usize, @intFromFloat(@ceil(length)))) |k| {
-            const px = sx - float(k);
-            c.put(px, sy, if (Canvas.keep_at(px, sy, 0.7)) color else .navy);
-        }
-    };
-}
-
-pub const strips = talons.strips ++ bats.strips ++ blood.strips ++ wrong_shadow.strips;
+pub const strips = talons.strips ++ bats.strips ++ blood.strips ++
+    vampire_sets_shadow.strips ++ magic.strips;
 
 /// drops caught but not yet a stack (3 make one): beads circling the chest
 pub fn pending(c: Canvas, cx: f64, gy: f64, count: usize, t: usize) void {
@@ -496,5 +448,383 @@ pub fn pending(c: Canvas, cx: f64, gy: f64, count: usize, t: usize) void {
         c.put(x + 1, y, .red);
         c.put(x, y + 1, .wine);
         c.put(x, y - 1, .pink);
+    }
+}
+
+/// a drop flying home in the heal hit's style, a size smaller: a red head with a pink heart and
+/// a snow glint, its trail thinning to wine along the bowed path
+pub fn drop_home(c: Canvas, from: [2]f64, to: [2]f64, u: f64, lift: f64) void {
+    if (u < 0 or u > 1) return;
+    const lags = [_]f64{ 0.24, 0.17, 0.1, 0.05 };
+    for (lags, 0..) |lag, k| {
+        if (u - lag < 0) continue;
+        const at = arc_at(from, to, lift, u - lag);
+        switch (k) {
+            0 => c.put(at[0], at[1], .wine),
+            1 => c.put(at[0], at[1], .red),
+            else => c.disc(at[0], at[1], 1.0, .red, 1.0),
+        }
+    }
+    const at = arc_at(from, to, lift, u);
+    c.disc(at[0], at[1], 1.7, .red, 1.0);
+    c.put(at[0], at[1], .pink);
+    c.put(at[0] + 1, at[1], .pink);
+    c.put(at[0], at[1] - 1, .snow);
+}
+
+/// blood thrown off a cut: drops fly out along `dir` (radians, y down) with spread, fall under
+/// gravity and lie on the ground as specks, red while fresh, then wine
+pub fn spray(
+    c: Canvas,
+    x: f64,
+    y: f64,
+    gy: f64,
+    age: usize,
+    seed: usize,
+    count: usize,
+    dir: f64,
+    speed: f64,
+) void {
+    const gravity = 0.24;
+    const t = float(age);
+    for (0..count) |k| {
+        const a = dir + (form_fx.noise(k, seed) - 0.5) * 1.3;
+        const v = speed * (0.45 + form_fx.noise(k + 17, seed));
+        const vx = @cos(a) * v;
+        const vy = @sin(a) * v;
+        const floor = gy + form_fx.noise(k + 5, seed) * 3 - 1;
+        const land = (-vy + @sqrt(vy * vy + 2 * gravity * @max(0, floor - y))) / gravity;
+        if (t >= land) {
+            const fresh = t - land < 12;
+            const lx = x + vx * land;
+            c.put(lx, floor, if (fresh) .red else .wine);
+            c.put(lx + 1, floor, .wine);
+            if (k % 3 == 0) c.put(lx - 1, floor, if (fresh) .red else .wine);
+            continue;
+        }
+        const px = x + vx * t;
+        const py = y + vy * t + 0.5 * gravity * t * t;
+        const fall = vy + gravity * t;
+        const len = @max(0.001, std.math.hypot(vx, fall));
+        const ux = vx / len;
+        const uy = fall / len;
+        if (k % 3 == 0) {
+            drop(c, px, py, vx, fall);
+            continue;
+        }
+        c.put(px, py, .red);
+        c.put(px + 1, py, .red);
+        c.put(px, py - 1, .pink);
+        c.put(px - ux * 1.5, py - uy * 1.5, .wine);
+    }
+}
+
+/// the hand's sweep behind a strike: a band through the hand's last marks, purple at the
+/// newest end, navy behind, thinning as it ages
+pub fn smear(c: Canvas, points: []const [2]f64, age: usize) void {
+    if (age > 2 or points.len < 2) return;
+    const keep = 1 - float(age) * 0.35;
+    for (points[0 .. points.len - 1], points[1..], 0..) |a, b, i| {
+        const newest = i + 2 == points.len;
+        const steps: usize = @intFromFloat(@ceil(std.math.hypot(b[0] - a[0], b[1] - a[1]) * 2));
+        for (0..steps + 1) |s| {
+            const u = float(s) / float(@max(1, steps));
+            const x = lerp(a[0], b[0], u);
+            const y = lerp(a[1], b[1], u);
+            if (!Canvas.keep_at(x, y, keep)) continue;
+            c.put(x, y + 1, .navy);
+            c.put(x, y, if (newest and age == 0) .purple else .navy);
+            if (newest and age == 0) c.put(x, y - 1, .pink);
+        }
+    }
+}
+
+/// the vampire's eyes flaring while it feeds: a pink glint and a red halo px round the face
+pub fn eyes_flare(c: Canvas, face: Rig.Mark, t: usize) void {
+    c.put(face.x + 1, face.y, .pink);
+    if (t % 4 < 2) {
+        c.put(face.x + 2, face.y - 1, .red);
+        c.put(face.x + 2, face.y + 1, .red);
+    }
+}
+
+/// talon cuts for the exaggerated rake: lines a gap apart with clear grass between, fresh a
+/// snow core fading to peach at the ends, then red with pink glints, then broken wine
+pub fn talon_cuts(c: Canvas, from: [2]f64, to: [2]f64, bow: f64, age: usize, count: usize) void {
+    if (age > 5) return;
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const len = std.math.hypot(dx, dy);
+    const nx = -dy / len;
+    const ny = dx / len;
+    const steps: usize = @intFromFloat(@round(len * 2));
+    for (0..count) |k| {
+        const off = (float(k) - float(count - 1) / 2) * 3;
+        const shorter = 0.1 * float(k % 2);
+        for (0..steps + 1) |s| {
+            const u = float(s) / float(steps);
+            if (u < shorter or u > 1 - shorter * 0.5) continue;
+            const swell = @sin(u * std.math.pi);
+            const x = from[0] + dx * u + nx * (off + bow * swell);
+            const y = from[1] + dy * u + ny * (off + bow * swell);
+            const color: ?palette.Color = switch (age) {
+                0, 1 => if (swell > 0.45) .snow else .peach,
+                2 => if (swell > 0.8) .pink else .red,
+                3 => if (swell > 0.3) .red else .wine,
+                else => if (Canvas.keep_at(x, y, 0.8 - float(age - 4) * 0.4)) .wine else null,
+            };
+            if (color) |shown| c.put(x, y, shown);
+            if (age < 2 and swell > 0.6) c.put(x + nx, y + ny, .pink);
+        }
+    }
+}
+
+/// a bat with its flight fx: its shadow on the ground below, a streak behind along its move
+/// (dx, dy: this frame's step), now and then a shed fleck drifting down and fading
+pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize, ground: f64) void {
+    const height = ground - y;
+    if (height > 3 and height < 48) {
+        const half: f64 = if (height < 16) 2 else 1;
+        var sx = -half;
+        while (sx <= half) : (sx += 1) {
+            if (Canvas.keep_at(x + sx, ground + 1, 0.7)) c.put(x + sx, ground + 1, .navy);
+        }
+    }
+    const len = std.math.hypot(dx, dy);
+    if (len > 1.2) {
+        const ux = dx / len;
+        const uy = dy / len;
+        const reach = @min(6, len * 1.5);
+        var d: f64 = 4;
+        while (d < 4 + reach) : (d += 1) {
+            const color: palette.Color = if (d < 6) .purple else .navy;
+            if (Canvas.keep_at(x - ux * d, y - uy * d, 1.2 - (d - 4) / reach)) {
+                c.put(x - ux * d, y - uy * d, color);
+            }
+        }
+    }
+    for (0..2) |f| {
+        const age = (t + seed * 3 + f * 5) % 10;
+        if (age > 6) continue;
+        const fx = x - dx * float(age) * 0.4 + (form_fx.noise(seed, f + t / 10) - 0.5) * 6;
+        const fy = y + 2 + float(age) * 0.7;
+        if (Canvas.keep_at(fx, fy, 1 - float(age) / 7)) c.put(fx, fy, if (f == 0) .navy else .ink);
+    }
+    bat(c, x, y, bat_beat(t, seed));
+}
+
+/// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks
+/// thrown off it, falling and fading
+pub fn coat_burst(c: Canvas, x: f64, y: f64, age: usize, seed: usize) void {
+    if (age > 9) return;
+    const t = float(age);
+    murk(c, x, y, 4 + t * 1.2, 2 + t * 0.6, 0.9 - t * 0.08, float(seed));
+    for (0..10) |k| {
+        const a = form_fx.noise(k, seed) * std.math.tau;
+        const v = 1.0 + form_fx.noise(k + 3, seed) * 1.6;
+        const px = x + @cos(a) * v * t;
+        const py = y + @sin(a) * v * t * 0.7 + 0.08 * t * t;
+        if (!Canvas.keep_at(px, py, 1 - t / 10)) continue;
+        const color: palette.Color = switch (k % 3) {
+            0 => .purple,
+            1 => .navy,
+            else => .ink,
+        };
+        c.put(px, py, color);
+    }
+    if (age < 2) c.put(x, y, .purple);
+}
+
+/// a bat's nip: a small bite mark (two pink fang px) and a few drops thrown off
+pub fn nip(c: Canvas, x: f64, y: f64, gy: f64, age: usize, seed: usize) void {
+    if (age < 3) {
+        c.put(x - 1, y, if (age == 0) .snow else .pink);
+        c.put(x + 1, y, if (age == 0) .snow else .pink);
+        c.put(x, y + 1, .red);
+    }
+    spray(c, x, y, gy, age, seed, 4, -1.4 - form_fx.noise(seed, 1) * 0.6, 1.3);
+}
+
+/// a big bat drawn whole (the colony merged): body, two scalloped wings by the beat (-1 up,
+/// 0 level, 1 down), an ink rim with a purple top edge, navy inside, red eyes
+pub fn great_bat(c: Canvas, x: f64, y: f64, span: f64, beat: f64, facing: f64) void {
+    var py = @floor(y - span * 0.6);
+    while (py <= y + span * 0.5) : (py += 1) {
+        var px = @floor(x - span - 1);
+        while (px <= x + span + 1) : (px += 1) {
+            if (!great_bat_in(px - x, py - y, span, beat)) continue;
+            const top = !great_bat_in(px - x, py - 1 - y, span, beat);
+            const rim = top or !great_bat_in(px - x, py + 1 - y, span, beat) or
+                !great_bat_in(px + 1 - x, py - y, span, beat) or
+                !great_bat_in(px - 1 - x, py - y, span, beat);
+            const inner: palette.Color = if (Canvas.keep_at(px, py, 0.5)) .navy else .ink;
+            const edge: palette.Color = if (rim) .ink else inner;
+            c.put(px, py, if (top) .purple else edge);
+        }
+    }
+    c.put(x + facing * 1, y - 3, .red);
+    c.put(x + facing * 3, y - 3, .red);
+    c.put(x + facing * 2, y - 1, .snow);
+}
+
+/// the great bat's wings alone (on the vampire's shoulders), drawn like great_bat's
+pub fn great_bat_wings(c: Canvas, x: f64, y: f64, span: f64, beat: f64) void {
+    var py = @floor(y - span * 0.6);
+    while (py <= y + span * 0.5) : (py += 1) {
+        var px = @floor(x - span - 1);
+        while (px <= x + span + 1) : (px += 1) {
+            if (!wing_in(px - x, py - y, span, beat)) continue;
+            const top = !wing_in(px - x, py - 1 - y, span, beat);
+            const rim = top or !wing_in(px - x, py + 1 - y, span, beat) or
+                !wing_in(
+                    px + 1 - x,
+                    py - y,
+                    span,
+                    beat,
+                ) or !wing_in(px - 1 - x, py - y, span, beat);
+            const inner: palette.Color = if (Canvas.keep_at(px, py, 0.5)) .navy else .ink;
+            const edge: palette.Color = if (rim) .ink else inner;
+            c.put(px, py, if (top) .purple else edge);
+        }
+    }
+}
+
+fn great_bat_in(dx: f64, dy: f64, span: f64, beat: f64) bool {
+    const body = (dx * dx) / 16 + (dy * dy) / 30 <= 1;
+    const ears = @abs(@abs(dx) - 2) < 1 and dy > -7 and dy < -4;
+    return body or ears or wing_in(dx, dy, span, beat);
+}
+
+fn wing_in(dx: f64, dy: f64, span: f64, beat: f64) bool {
+    const ax = @abs(dx);
+    if (ax < 3 or ax > span) return false;
+    const u = (ax - 3) / (span - 3);
+    const lift = beat * span * 0.35 * u;
+    const top = -2 - u * 3 + lift;
+    const scallop = @abs(@sin(u * std.math.pi * 3)) * 3;
+    const bottom = 4 - u * 2 + lift - scallop;
+    return dy >= top and dy <= bottom;
+}
+
+/// the vampire's dark mist: Canvas.mist's soft blob in purple at the heart, navy, an ink rim,
+/// airier than the light mist
+pub fn murk(c: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, seed: f64) void {
+    var y = @floor(cy - h);
+    while (y <= cy + h) : (y += 1) {
+        var x = @floor(cx - w);
+        while (x <= cx + w) : (x += 1) {
+            const ex = (x - cx) / w;
+            const ey = (y - cy) / h;
+            const e = ex * ex + ey * ey + 0.2 * @sin(x * 0.9 + seed) * @cos(y * 1.3 + seed * 2);
+            if (e > 1) continue;
+            if (!Canvas.keep_at(x, y, keep * (0.95 - 0.5 * e))) continue;
+            const outer: palette.Color = if (e < 0.75) .navy else .ink;
+            const color: palette.Color = if (e < 0.3) .purple else outer;
+            c.put(x, y, color);
+        }
+    }
+}
+
+/// a vein of blood from a mob to the hand (`from` the mob end): a thick red cord, wine under
+/// it, sagging; bulges pump along it toward the hand, drops bead at its low point and fall,
+/// capillaries fan into the mob; `grown` (0..1) grows it from the mob end, `wave` makes it
+/// writhe while it settles out of the lash
+pub fn vein(c: Canvas, from: [2]f64, to: [2]f64, sag: f64, t: usize, grown: f64, wave: f64) void {
+    if (grown <= 0) return;
+    const len = std.math.hypot(to[0] - from[0], to[1] - from[1]);
+    const steps: usize = @intFromFloat(@round(len * 1.5) + 2);
+    const nx = -(to[1] - from[1]) / len;
+    const ny = (to[0] - from[0]) / len;
+    for (0..steps + 1) |s| {
+        const u = float(s) / float(steps);
+        if (u > grown) break;
+        const writhe = @sin(u * 9 - float(t) * 1.3) * wave * (1 - u * 0.5);
+        const x = lerp(from[0], to[0], u) + nx * writhe;
+        const y = lerp(from[1], to[1], u) + @sin(u * std.math.pi) * sag + ny * writhe;
+        c.put(x, y + 1, .wine);
+        c.put(x, y, .red);
+        if (s % 5 == 2) c.put(x, y - 1, .wine);
+    }
+    for (0..3) |k| {
+        const pulse = 1 - @mod(float(t) * 0.07 + float(k) / 3, 1.0);
+        if (pulse > grown) continue;
+        const x = lerp(from[0], to[0], pulse);
+        const y = lerp(from[1], to[1], pulse) + @sin(pulse * std.math.pi) * sag;
+        c.disc(x, y, 1.3, .red, 1);
+        c.put(x, y, .pink);
+        c.put(x, y - 1, .snow);
+    }
+    if (grown >= 1 and sag > 1.5) {
+        const low = [2]f64{ lerp(from[0], to[0], 0.5), lerp(from[1], to[1], 0.5) + sag };
+        const fall = (t * 2 + @as(usize, @intFromFloat(@abs(from[0])))) % 16;
+        if (fall < 9) {
+            const fy = low[1] + 2 + float(fall * fall) * 0.25;
+            c.put(low[0], fy, .red);
+            c.put(low[0], fy - 1, .wine);
+        }
+    }
+    const seed: usize = @intFromFloat(@abs(from[0] * 3 + from[1]));
+    const spread = @min(1, grown * 1.5);
+    for (0..4) |k| {
+        const a = std.math.pi * (0.5 + float(k) * 0.33) + (form_fx.noise(k, seed) - 0.5) * 0.6;
+        const reach = (3 + form_fx.noise(k + 4, seed) * 3) * spread;
+        var d: f64 = 1;
+        while (d <= reach) : (d += 1) {
+            const bend = @sin(d * 0.9 + float(k)) * 0.6;
+            const x = from[0] - @cos(a) * d + bend;
+            const y = from[1] - @sin(a) * d * 0.6;
+            c.put(x, y, if (d < 2) .red else .wine);
+        }
+        if ((t / 2 + k) % 4 == 0 and reach > 2) c.put(
+            from[0] - @cos(a) * 2,
+            from[1] - @sin(a) * 1.2,
+            .pink,
+        );
+    }
+}
+
+/// a lash's crack on a mob: a snow star, a crescent splash of blood flung up both sides and a
+/// spray thrown off
+pub fn crack(c: Canvas, x: f64, y: f64, gy: f64, age: usize, seed: usize) void {
+    hit(c, x, y, age, true);
+    if (age < 5) {
+        const r = 3 + float(age) * 2.4;
+        var a: f64 = -2.6;
+        while (a <= -0.5) : (a += 0.18) {
+            const color: palette.Color = switch (age) {
+                0, 1 => .pink,
+                2, 3 => .red,
+                else => .wine,
+            };
+            c.put(x + @cos(a) * r, y + @sin(a) * r * 0.8, color);
+            c.put(x - @cos(a) * r * 0.6, y + @sin(a) * r * 0.5 + 1, .red);
+        }
+    }
+    spray(c, x, y, gy, age, seed, 7, -1.2, 1.7);
+}
+
+/// a pool of night on the ground: an inked dark oval, a purple rim dithered at its edge, a
+/// ring rippling out now and then, motes lifting off it
+pub fn pool_of_night(c: Canvas, cx: f64, ground: f64, rx: f64, t: usize) void {
+    if (rx < 1) return;
+    const ry = @max(1.5, rx * 0.3);
+    form_fx.oval(c, cx, ground, rx + 1, ry + 0.6, .purple, 0.45);
+    form_fx.oval(c, cx, ground, rx, ry, .navy, 1);
+    form_fx.oval(c, cx, ground, rx * 0.75, ry * 0.7, .ink, 1);
+    const ripple = float(t % 10) / 10;
+    if (rx > 6) form_fx.loop(
+        c,
+        cx,
+        ground,
+        rx * (0.4 + ripple * 0.5),
+        ry * (0.4 + ripple * 0.5),
+        .purple,
+        4,
+        float(t) * 0.1,
+    );
+    for (0..3) |k| {
+        const life = (t + k * 5) % 14;
+        const x = cx + (form_fx.noise(k, t / 14) - 0.5) * rx * 1.4;
+        c.put(x, ground - 1 - float(life) * 0.8, if (life < 7) .purple else .navy);
     }
 }

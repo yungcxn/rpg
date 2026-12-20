@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 15:30",
+      "at": "2026-12-20 19:20",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 2: polished sets, rig animated, the agreed base kept",
+          "title": "vampire weapons round 3: 5 sets, the user's round 2 verdict applied",
           "state": "review",
           "notes": [
-            "round 2: 4 sets (talons bats blood shadow), rig posed, the user mixes 2 or 3",
-            "px kitframes vampire_sets (blender vampire/sets.py), px page set_* (form/vampire_sets/)",
-            "agreed 12-04 kept: heal hit, latch no drain, hand drain 1/2 arms, swarm_2 return heal"
+            "round 3: 5 sets, 45 strips; picks per slot (a b c), light sets d a-e",
+            "px kitframes vampire_sets (cold look, game face 5.9), r3 page.py in scratch/r3",
+            "decisions so far: kb/design/forms.txt weapon sets 2026-12-20"
           ],
-          "page": "2026-12-20-vampire-sets"
+          "page": "2026-12-20-vampire-sets-3"
         },
         {
           "id": "vampire-set-mockups",
@@ -82,9 +82,9 @@
           "title": "vampire weapons in game: the picked sets' art, effects, sounds, levels",
           "state": "idea",
           "notes": [
-            "waits on vampire-weapon-ideas; previews only so far (vampire/kits.py)",
             "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)"
+            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)",
+            "crabs are machines (combat.txt: robots bleed oil): blood or oil? ask at build"
           ]
         },
         {

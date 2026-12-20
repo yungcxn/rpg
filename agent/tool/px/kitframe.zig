@@ -9,7 +9,7 @@ const PxCommand = @import("Command.zig");
 const px_shot = @import("shot.zig");
 
 pub const out_dir = "agent/reference/kitframes";
-const vampire_face = "agent/workfiles/art/vampire/face_right.txt 2.9 0.4";
+const vampire_face = "agent/workfiles/art/vampire/face_right.txt 5.9 0.4";
 const wolf_jaw = "0.5 9";
 
 const Shot = struct {
@@ -34,7 +34,13 @@ const jobs = [_]Job{
         .{ .shot = "kit_latch", .file = "latch", .options = face },
         .{ .shot = "kit_heal", .file = "heal", .options = face },
     } },
-    .{ .name = "vampire_sets", .script = "vampire/sets.py", .shots = &set_shots },
+    .{
+        .name = "vampire_sets",
+        .script = "vampire/sets.py",
+        .env_key = "KITS_VLOOK",
+        .env_value = "cold",
+        .shots = &set_shots,
+    },
     look_job("cold"),
     look_job("dusk"),
     wolf_job(1),
@@ -55,10 +61,12 @@ const cyborg_shots = blk: {
 
 const set_shots = blk: {
     const side = [_][]const u8{
-        "rake",  "latch", "heal",  "drain", "drain2", "flick", "cloud", "roost", "carry", "lash",
-        "sever", "bind",  "swipe", "sink",  "walk",
+        "rake",     "bite", "drain", "drain2", "flick", "cloud", "point", "canopy", "lash",
+        "sever",    "bind", "swipe", "sink",   "walk",  "ward",  "bomb",  "vortex", "rush",
+        "heave",    "slam", "reel",  "lance",  "web",   "kneel", "shade", "magic",  "wingshot",
+        "greatbat",
     };
-    const front = [_][]const u8{ "wingbeat", "burst" };
+    const front = [_][]const u8{"burst"};
     const down = "paste face agent/workfiles/art/vampire/face_down.txt 5 1.4";
     var shots: [side.len + front.len]Shot = undefined;
     for (shots[0..side.len], side) |*s, move| {
