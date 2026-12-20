@@ -77,6 +77,11 @@ pub fn ease_out(t: f64) f64 {
     return 1 - u * u * u;
 }
 
+pub fn ease_in_out(t: f64) f64 {
+    const u = std.math.clamp(t, 0, 1);
+    return u * u * (3 - 2 * u);
+}
+
 pub fn ease_in(t: f64) f64 {
     const u = std.math.clamp(t, 0, 1);
     return u * u;
@@ -632,14 +637,34 @@ pub fn smear(c: Canvas, points: []const [2]f64, age: usize) void {
     }
 }
 
-/// the vampire's eyes flaring while it feeds: a pink glint on the eye, steady (the round 4
-/// halo blinked every 2 frames off the face: "the eyes flicker weird"), a slow red trail
-/// drifting off it
-pub fn eyes_flare(c: Canvas, face: Rig.Mark, t: usize) void {
-    c.put(face.x, face.y, .red);
-    c.put(face.x + 1, face.y, .pink);
+/// how far round the face mark (2 px in front of the eyes) the rig's eye pixels are looked for
+const eye_reach_back: f64 = 5;
+const eye_reach_up: f64 = 3;
+
+/// the vampire's eyes flaring while it feeds, lit on the rig's own eye pixels where they show
+/// (round 8: the glow drawn at the face mark stuck out of the head as a red bar: "the eyes
+/// look weird"): their pink turns a peach core, steady (round 4: "the eyes flicker weird"),
+/// a red spark rising slowly off the front eye; none while a wing or the ground hides them
+pub fn eyes_flare(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64, t: usize) void {
+    const face = rig.mark("face", frame, cx, gy);
+    const rows = rig.frames[frame];
+    const origin_x: f64 = @floatFromInt(art.Grid.half_even(cx - rig.spec.center));
+    const origin_y: f64 = @floatFromInt(art.Grid.half_even(gy - rig.spec.ground));
+    const red = @backingInt(palette.Color.red);
+    const pink = @backingInt(palette.Color.pink);
+    var front: ?[2]f64 = null;
+    for (rows, 0..) |row, j| for (row, 0..) |index, i| {
+        if (index != red and index != pink) continue;
+        const x = origin_x + float(i);
+        const y = origin_y + float(j);
+        if (x < face.x - eye_reach_back or x > face.x or @abs(y - face.y) > eye_reach_up) continue;
+        if (c.index_at(x, y) != index) continue;
+        if (index == pink) c.put(x, y, .peach);
+        if (front == null or x > front.?[0]) front = .{ x, y };
+    };
+    const eye = front orelse return;
     const drift = float(t % 12) / 4;
-    if (drift < 2) c.put(face.x + 2 + drift, face.y - drift * 0.5, .red);
+    if (drift < 2) c.put(eye[0] + 1 + drift * 0.5, eye[1] - 1 - drift, .red);
 }
 
 /// talon cuts for the exaggerated rake: lines a gap apart with clear grass between, fresh a

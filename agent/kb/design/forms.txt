@@ -121,6 +121,11 @@ design forms: the user's decisions on the forms (morphs)
   lands on a set spot close in front (a splash area, no homing on a mob). Every move with a
   screen focus keeps its whole animation but cuts its start and end lag (snappy wind up and
   recovery, the focus no excuse for slowness).
+  Round 8 verdict (the user 2026-12-21; round 9 page shows the changes): the coat wings, the
+  crescent off the stroke and the less lag as drawn. The stroke's way back to spread jumped (a
+  wing turned ~100 degrees a frame): more in-betweens. The eyes looked weird where the page's
+  glow sat off the rig's own eyes (a red bar past the head): eyes glow only on the rig's eye
+  pixels. The abyss beast a bit fatter, and a clean way back from the beast to him.
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

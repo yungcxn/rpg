@@ -273,7 +273,6 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
                 const color: palette.Color = if (k % 3 == 0) .red else .navy;
                 c.put(cx + @cos(a) * r, gy - 10 + @sin(a) * r * 0.6, color);
             }
-            vampire_sets.eyes_flare(c.*, face, t);
         }
         if (vampire_sets.since(t, launch)) |age| vampire_sets.dust(c.*, keys[1].x + 2, gy, age, 9);
 
@@ -301,6 +300,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
         }
 
         try cast.vampire.put(env.arena, c.*, frame, cx, at, .{ .flip = behind });
+        if (t >= 3 and t < launch) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at, t);
 
         // the grip (a): talons dig in with snow scratches on the shell
         if (!air) if (vampire_sets.since(t, 16)) |age| if (age < 3) {
@@ -333,7 +333,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
                 vampire_sets.gout(c.*, bite_x + 1, bite_y, gy, age, 9, 1.0);
             }
             if (t < bite_end) {
-                vampire_sets.eyes_flare(c.*, face, t);
+                vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at, t);
                 var d: usize = 0;
                 while (d < 4) : (d += 1) {
                     const u = @mod(float(age) * 0.22 + float(d) * 0.25, 1.0);
@@ -449,8 +449,7 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
         });
         for (sources, 0..) |s, k| vampire_sets.wound(c.*, s[0] + shake, s[1], gy, t, k);
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
-        const face = cast.vampire.mark("face", frame, cx, gy);
-        if (flowing) vampire_sets.eyes_flare(c.*, face, t);
+        if (flowing) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         const hands = [2][]const u8{ "hand", "hand_l" };
         for (hands[0..level], 0..) |name, side| {
             const hand = cast.vampire.mark(name, frame, cx, gy);

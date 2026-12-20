@@ -271,10 +271,27 @@ BEAT_W = lean(root=("loc", 0, 0, -0.6), pivot=(18, 0, 0), spine=(6, 0, 0), neck=
               thigh_R=(14, 0, 0), shin_R=(8, 0, 0))
 FOLLOW_W = dict(BEAT_W, pivot=(12, 0, 0), upperarm_L=(-20, 0, -10), upperarm_R=(-20, 0, 10),
                 forearm_L=(-40, 0, 0), forearm_R=(-40, 0, 0))
+
+
+def mix(a, b, u):
+    pa, pb = V.pose(**a), V.pose(**b)
+    out = {}
+    for k, va in pa.items():
+        vb = pb[k]
+        head = va[:1] if isinstance(va[0], str) else ()
+        out[k.replace(".L", "_L").replace(".R", "_R")] = head + tuple(
+            x + (y - x) * u for x, y in zip(va[len(head):], vb[len(head):]))
+    return out
+
+
+# round 8: "frame 25 to 26 jump too much": in-betweens on the way back from the stroke and into
+# the closed coat
 move("wingshot", 55000, [
     (STAND, CLOSED), (GRIP, V.WINGS), (FLING, COATLESS), (HOLD_W, COATLESS),
-    (DRAW_W, COATLESS), (BEAT_W, COATLESS), (FOLLOW_W, COATLESS), (READY, COATLESS),
-    (K.SETTLE, CLOSED), (STAND, CLOSED),
+    (DRAW_W, COATLESS), (BEAT_W, COATLESS), (FOLLOW_W, COATLESS),
+    (mix(FOLLOW_W, READY, 1 / 3), COATLESS), (mix(FOLLOW_W, READY, 2 / 3), COATLESS),
+    (READY, COATLESS), (mix(READY, K.SETTLE, 0.5), CLOSED), (K.SETTLE, CLOSED),
+    (mix(K.SETTLE, STAND, 0.5), CLOSED), (STAND, CLOSED),
 ])
 
 # bats: the ward (the coat lifted, the bats whirl round); the bomb (cupped, wound back, tossed);

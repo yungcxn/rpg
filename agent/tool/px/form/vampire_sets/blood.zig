@@ -488,7 +488,7 @@ fn thorn(env: Env) ![]Canvas {
         const charging = t >= thorn_charge and t < thorn_slam;
         if (charging) {
             form_fx.converge(c.*, t, 8, 6, 10, hand[0], hand[1], 0, &.{ .red, .pink, .wine }, 5);
-            vampire_sets.eyes_flare(c.*, cast.vampire.mark("face", frame, cx, gy), t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         }
         for (crab_rows, 0..) |mx, k| {
             const chest = [2]f64{ mx - 6, gy - 9 };
@@ -1702,11 +1702,7 @@ fn reel4(env: Env, comptime full: bool) ![]Canvas {
                     if (k % 3 == 0) .pink else .red,
                 );
             }
-            if (charge > 0.3) vampire_sets.eyes_flare(
-                c.*,
-                cast.vampire.mark("face", frame, cx, gy),
-                t,
-            );
+            if (charge > 0.3) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
             for (0..3) |k| {
                 const rise = float((t + k * 4) % 10);
                 c.put(cx - 4 + float(k) * 4, gy - rise * 0.8, if (rise < 5) .wine else .red);

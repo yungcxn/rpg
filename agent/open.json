@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 8: coat wings, crescent off the stroke, abyss spot, less lag",
+          "title": "vampire weapons round 9: smooth wing return, eyes on the rig, fatter beast, rise",
           "state": "review",
           "notes": [
-            "round 8: 3 steps, your look; trail echoes picked, ribbon and wisps dropped",
+            "round 9: heavy return 8 frames, beast fatter rears into him; eyes on rig px",
             "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r8/page.py"
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r9/page.py"
           ],
-          "page": "2026-12-20-vampire-sets-8"
+          "page": "2026-12-21-vampire-sets-9"
         },
         {
           "id": "vampire-set-mockups",

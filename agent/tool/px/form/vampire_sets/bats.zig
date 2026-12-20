@@ -181,8 +181,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
         if (level == 3) {
-            const face = cast.vampire.mark("face", frame, cx, gy);
-            vampire_sets.eyes_flare(c.*, face, t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         }
         for (live, 0..) |b, i| {
             edge_wake(c.*, b, t, b.start, i + 3);
@@ -379,8 +378,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
         if (t >= gather_from and t < release) {
-            const face = cast.vampire.mark("face", frame, cx, gy);
-            vampire_sets.eyes_flare(c.*, face, t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         }
         if (vampire_sets.since(t, release)) |age| {
             vampire_sets.coat_burst(c.*, cx + 4, gy - 14, age, 3);
@@ -663,11 +661,7 @@ fn ward(env: Env) ![]Canvas {
             });
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
-        if (t >= ward_out) vampire_sets.eyes_flare(
-            c.*,
-            cast.vampire.mark("face", frame, cx, gy),
-            t,
-        );
+        if (t >= ward_out) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         for (bats) |bat| {
             edge_wake(c.*, bat, t, ward_out + bat.b / 2, bat.b + 40);
             const at = bat.at(t) orelse continue;
@@ -1027,15 +1021,14 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
             vampire_sets.fx_shadow(c.*, hold_cx, gy, 6);
             if (t < charge_full) {
                 try cast.vampire.put(env.arena, c.*, frame, hold_cx + shake, gy, .{});
+                if (t >= hold_start) {
+                    vampire_sets.eyes_flare(c.*, cast.vampire, frame, hold_cx + shake, gy, t);
+                }
             } else {
                 try rush_rig.put(env.arena, c.*, 1, hold_cx, gy, .{});
                 form_fx.ghost(c.*, rush_rig, 1, hold_cx, gy, .navy, float(t - charge_full) / 6);
+                vampire_sets.eyes_flare(c.*, rush_rig, 1, hold_cx, gy, t);
             }
-            if (t >= hold_start) vampire_sets.eyes_flare(
-                c.*,
-                cast.vampire.mark("face", @min(frame, 3), hold_cx, gy),
-                t,
-            );
         } else if (t < burst_at + 3) {
             const age = t - gather_in;
             form_fx.ghost(c.*, rush_rig, 2, hold_cx, gy, .ink, 0.8 - float(age) * 0.25);

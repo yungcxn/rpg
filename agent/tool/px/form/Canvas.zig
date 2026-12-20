@@ -92,6 +92,14 @@ pub fn put_raw(canvas: Canvas, x: f64, y: f64, index: u8) void {
     canvas.px[@as(usize, @intCast(cell_y)) * canvas.w + @as(usize, @intCast(cell_x))] = index;
 }
 
+/// the index at a point, null off the canvas
+pub fn index_at(canvas: Canvas, x: f64, y: f64) ?u8 {
+    const cell_x = art.Grid.half_even(x);
+    const cell_y = art.Grid.half_even(y);
+    if (cell_x < 0 or cell_y < 0 or cell_x >= canvas.w or cell_y >= canvas.h) return null;
+    return canvas.px[@as(usize, @intCast(cell_y)) * canvas.w + @as(usize, @intCast(cell_x))];
+}
+
 pub fn sprite(
     canvas: Canvas,
     sprite_rows: []const []const u8,

@@ -158,11 +158,9 @@ fn jaws(env: Env) ![]Canvas {
             vampire_sets.spray(c.*, mob_x - 3, gy - 6, gy, a, 17, 6, -1.57, 1.6);
         };
         try cast.vampire.put(env.arena, c.*, point_keys[t], cx, gy, .{});
-        if (t >= jaw_run and t < jaw_snap + 2) vampire_sets.eyes_flare(
-            c.*,
-            cast.vampire.mark("face", point_keys[t], cx, gy),
-            t,
-        );
+        if (t >= jaw_run and t < jaw_snap + 2) {
+            vampire_sets.eyes_flare(c.*, cast.vampire, point_keys[t], cx, gy, t);
+        }
     }
     return out;
 }
@@ -219,7 +217,7 @@ fn jaws_hold(env: Env) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
         if (held) {
-            vampire_sets.eyes_flare(c.*, cast.vampire.mark("face", frame, cx, gy), t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
             c.put(hand.x, hand.y + 1, .purple);
             c.put(hand.x + 1, hand.y + 1, .purple);
         }
@@ -347,8 +345,8 @@ fn fill_shape(
 // start; let go before level 3 and they throw the fragmented crescent (round 6 pick); held to
 // full at level 3 he dives into a pool of night and a shadow beast leaps out at the crabs
 const ladder_keys = vampire_sets.timeline(&.{
-    .{ 0, 2 }, .{ 1, 2 }, .{ 2, 2 }, .{ 3, 14 }, .{ 4, 1 }, .{ 5, 2 }, .{ 6, 2 }, .{ 7, 3 },
-    .{ 8, 2 }, .{ 9, 1 },
+    .{ 0, 2 }, .{ 1, 2 }, .{ 2, 2 },  .{ 3, 14 }, .{ 4, 1 },  .{ 5, 2 },  .{ 6, 3 }, .{ 7, 2 },
+    .{ 8, 2 }, .{ 9, 6 }, .{ 10, 1 }, .{ 11, 2 }, .{ 12, 1 }, .{ 13, 1 },
 });
 const wings_from = 4;
 const stage_full = 18;
@@ -364,8 +362,14 @@ const WingPose = struct { open: f64, wing: f64, stroke: f64 };
 /// the struck hold, the up stroke back to spread, the fold into the coat
 const shot_after = 2;
 
+/// the frames the wings take back over the top to spread, and to fold into the coat (round 8:
+/// "frame 25 to 26 jump too much": 3 and 3 turned a wing ~100 degrees a frame)
+const stroke_back = 8;
+const fold_frames = 5;
+
 /// the coat opens over 3 frames into wings held still while charging (no flapping); from
-/// `release` one heavy stroke (raised a frame, down in two), back up and folded into the coat
+/// `release` one heavy stroke (raised a frame, down in two), eased back up over the top, a
+/// beat spread, then folded into the coat (the rig's coat returns at the fold's end)
 fn coat_wings(t: usize, release: usize) WingPose {
     if (t < wings_from) return .{ .open = 0, .wing = 0, .stroke = 0 };
     const open = vampire_sets.ease_out(@min(1, float(t - wings_from) / 3));
@@ -375,10 +379,10 @@ fn coat_wings(t: usize, release: usize) WingPose {
         0 => -1,
         1 => 0.45,
         2, 3 => 1,
-        4, 5, 6 => 1 - vampire_sets.ease_out(float(after - 3) / 3),
-        else => 0,
+        else => 1 - vampire_sets.ease_in_out(float(after - 3) / stroke_back),
     };
-    const fold = std.math.clamp(float(after -| 6) / 3, 0, 1);
+    const fold_from = 4 + stroke_back;
+    const fold = vampire_sets.ease_in_out(float(after -| fold_from) / fold_frames);
     return .{ .open = 1 - fold, .wing = 1 - fold, .stroke = stroke };
 }
 
@@ -668,11 +672,7 @@ fn ladder(env: Env) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
         if (!striking) wing(c.*, shoulder, pose, t, false);
-        if (t >= wings_from) vampire_sets.eyes_flare(
-            c.*,
-            cast.vampire.mark("face", frame, cx, gy),
-            t,
-        );
+        if (t >= wings_from) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
         if (vampire_sets.since(t, stage_full)) |a| if (a < 2) {
             form_fx.loop(
                 c.*,
@@ -716,9 +716,12 @@ const Leaper = struct {
     angle: f64,
     bend: f64,
     jaw: f64,
+    /// drawn in on itself as it rears up into his wrapped shape
+    scale: f64 = 1,
 
     const half: f64 = 24;
-    const radii = [_]f64{ 0.8, 1.4, 2.2, 3.2, 4.4, 5.4, 6, 5.6, 4.2, 3.4, 4.2, 3.6, 2.2 };
+    /// round 8: "the fish like beast could be a bit fatter"
+    const radii = [_]f64{ 1, 1.9, 3, 4.3, 5.8, 7, 7.8, 7.3, 5.6, 4.5, 5.4, 4.6, 2.8 };
 
     fn spine(l: Leaper, u: f64) [2]f64 {
         return .{ u * half, -l.bend * half * (1 - u * u) };
@@ -731,13 +734,14 @@ const Leaper = struct {
     }
 
     fn screen(l: Leaper, at: [2]f64, p: [2]f64) [2]f64 {
-        const cos = @cos(l.angle);
-        const sin = @sin(l.angle);
+        const cos = @cos(l.angle) * l.scale;
+        const sin = @sin(l.angle) * l.scale;
         return .{ at[0] + p[0] * cos - p[1] * sin, at[1] + p[0] * sin + p[1] * cos };
     }
 
     fn in(l: Leaper, dx: f64, dy: f64) bool {
-        const p = l.local(dx, dy);
+        const turned = l.local(dx, dy);
+        const p = [2]f64{ turned[0] / l.scale, turned[1] / l.scale };
         const segments = radii.len - 1;
         for (0..segments) |k| {
             const from = float(k) / float(segments) * 2 - 1;
@@ -790,10 +794,9 @@ fn Above(comptime Shape: type) type {
     };
 }
 
-/// the beast at `at` with its eyes, fangs, claws and the vampire's eyes faint in its chest;
-/// `sink` lowers it into its pool (cut at the ground)
-fn leaper(c: Canvas, at: [2]f64, l: Leaper, sink: f64, t: usize) void {
-    const center = [2]f64{ at[0], at[1] + sink };
+/// the beast at `at` with its eyes, fangs, claws and the vampire's eyes faint in its chest,
+/// cut at the ground
+fn leaper(c: Canvas, center: [2]f64, l: Leaper, t: usize) void {
     const cut = gy + 1 - center[1];
     fill_shape(c, center[0], center[1], .{ -44, -40, 44, 40 }, Above(Leaper){
         .shape = l,
@@ -900,12 +903,12 @@ fn fin(c: Canvas, x: f64, t: usize) void {
 /// `angle`, rounded at the head, the two wing tips flared out at the tail
 const Dart = struct {
     angle: f64,
-
-    const len: f64 = 22;
+    /// the dive's dart; wrapped standing it is his height
+    len: f64 = 22,
 
     fn local(d: Dart, dx: f64, dy: f64) [2]f64 {
         const along = dx * @cos(d.angle) + dy * @sin(d.angle);
-        return .{ (along + len / 2) / len, -dx * @sin(d.angle) + dy * @cos(d.angle) };
+        return .{ (along + d.len / 2) / d.len, -dx * @sin(d.angle) + dy * @cos(d.angle) };
     }
 
     fn in(d: Dart, dx: f64, dy: f64) bool {
@@ -917,8 +920,24 @@ const Dart = struct {
     }
 
     fn at_head(d: Dart, at: [2]f64, back: f64) [2]f64 {
-        const r = len / 2 - back;
+        const r = d.len / 2 - back;
         return .{ at[0] + @cos(d.angle) * r, at[1] + @sin(d.angle) * r };
+    }
+
+    /// the dart cut at the ground, his pale hair at the head, an eye on the face side
+    fn draw(d: Dart, c: Canvas, at: [2]f64) void {
+        fill_shape(c, at[0], at[1], .{ -14, -14, 14, 14 }, Above(Dart){
+            .shape = d,
+            .cut = gy + 1 - at[1],
+        }, 0.1, 1);
+        for ([_]f64{ 0, 1, 2 }) |back| {
+            const hair = d.at_head(at, back);
+            if (hair[1] <= gy) c.put(hair[0], hair[1], if (back < 1) .snow else .sky);
+        }
+        const eye = d.at_head(at, 4);
+        const face_x = eye[0] - @sin(d.angle);
+        const face_y = eye[1] + @cos(d.angle);
+        if (face_y <= gy) c.put(face_x, face_y, .red);
     }
 };
 
@@ -929,8 +948,18 @@ const abyss_dart = 26;
 const abyss_entry = 30;
 const abyss_burst = 36;
 const abyss_clap = 44;
-const abyss_melt = 48;
-const abyss_rise = 52;
+/// the way back (round 8: "a cleaner back-animation from fish like beast to vamp"): the beast
+/// rears up and draws in to his size, stands a frame as the dart he dove in as, then the wings
+/// open off him and fold into the coat as after the heavy's stroke
+const abyss_rear = 47;
+const rear_frames = 5;
+const abyss_wrap = abyss_rear + rear_frames;
+/// the heavy's release this return is timed from: the wings stand struck round him at the wrap
+const back_release = abyss_wrap - 3;
+const back_end = back_release + 4 + stroke_back + fold_frames;
+/// wrapped he stands his own height; the wings open out of the hanging coat over 3 frames
+const wrap_len: f64 = 26;
+const unwrap_frames = 3;
 const cx_abyss: f64 = 44;
 const entry_x: f64 = 66;
 /// the splash area (round 7: "not with autotarget, a close splash area destination"): a set
@@ -943,8 +972,8 @@ const abyss_crabs = [_]f64{ 94, 116, 168 };
 fn abyss_focus(t: usize) f64 {
     if (t < 10) return 0;
     if (t < abyss_full) return vampire_sets.ease_in(float(t - 10) / float(abyss_full - 10));
-    if (t < abyss_rise + 4) return 1;
-    return 1 - std.math.clamp(float(t - abyss_rise - 4) / 8, 0, 1);
+    if (t < abyss_wrap + 4) return 1;
+    return 1 - std.math.clamp(float(t - abyss_wrap - 4) / 8, 0, 1);
 }
 
 /// the dive: sprung off the stroke in a low arc forward, head first into the ground at
@@ -1066,7 +1095,7 @@ fn abyss(env: Env) ![]Canvas {
             vampire_sets.fx_shadow(c.*, cx, gy, 6 - lift / 2);
             try cast.vampire.put(env.arena, c.*, frame, cx, gy - lift, .{});
             if (!striking) wing(c.*, shoulder, pose, t, false);
-            vampire_sets.eyes_flare(c.*, cast.vampire.mark("face", frame, cx, gy - lift), t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy - lift, t);
             if (t == abyss_release + 1) stroke_smear(c.*, shoulder, -1, pose.stroke);
         } else if (t < abyss_entry + 2) {
             const dive = dive_at(t);
@@ -1074,17 +1103,7 @@ fn abyss(env: Env) ![]Canvas {
                 const back = dive_at(t -| k);
                 if (back.at[1] < gy) vampire_sets.puff(c.*, back.at[0] - 4, back.at[1], k - 1);
             }
-            const dart = Dart{ .angle = dive.angle };
-            fill_shape(c.*, dive.at[0], dive.at[1], .{ -14, -14, 14, 14 }, Above(Dart){
-                .shape = dart,
-                .cut = gy + 1 - dive.at[1],
-            }, 0.1, 1);
-            for ([_]f64{ 0, 1, 2 }) |back| {
-                const hair = dart.at_head(dive.at, back);
-                if (hair[1] <= gy) c.put(hair[0], hair[1], if (back < 1) .snow else .sky);
-            }
-            const eye = dart.at_head(dive.at, 4);
-            if (eye[1] <= gy) c.put(eye[0], eye[1] + 1, .red);
+            (Dart{ .angle = dive.angle }).draw(c.*, dive.at);
             if (t <= abyss_dart + 1) vampire_sets.fx_shadow(c.*, dive.at[0], gy, 3);
         }
         if (vampire_sets.since(t, abyss_entry)) |a| splash(c.*, entry_x, a, 7, 0.8);
@@ -1102,16 +1121,29 @@ fn abyss(env: Env) ![]Canvas {
             form_fx.oval(c.*, splash_x, gy + 1, splash_r * grow, splash_r * grow * 0.22, .ink, 0.5);
         }
 
-        // the leap, the clap, the melt
-        if (t >= abyss_burst and t < abyss_rise + 4) {
+        // the pool the clap spreads, drawn back in under him as he comes back
+        if (clapped) |a| {
+            const spread = 8 + (splash_r - 8) * std.math.clamp(float(a) / 3, 0, 1);
+            const back = float(t -| abyss_rear) / float(back_end - abyss_rear);
+            hungry_pool(c.*, splash_x, spread * (1 - vampire_sets.ease_in_out(back)), t);
+        }
+
+        // the leap, the clap, the beast rearing up and drawn in to his size
+        if (t >= abyss_burst and t < abyss_wrap) {
             const leap = leap_at(t);
-            const melt = if (vampire_sets.since(t, abyss_melt)) |a| float(a) / 6 else 0;
-            const sink = vampire_sets.ease_in(@min(1, melt)) * 16;
-            if (clapped) |a| {
-                const spread_u = std.math.clamp(float(a) / 3, 0, 1);
-                hungry_pool(c.*, splash_x, 8 + (splash_r - 8) * spread_u * (1 - sink / 20), t);
+            var beast = leap.leaper;
+            var at = leap.at;
+            if (vampire_sets.since(t, abyss_rear)) |a| {
+                const u = vampire_sets.ease_in_out(float(a + 1) / (rear_frames + 1));
+                beast = .{
+                    .angle = vampire_sets.lerp(beast.angle, -std.math.pi / 2.0, u),
+                    .bend = vampire_sets.lerp(beast.bend, 0, u),
+                    .jaw = vampire_sets.lerp(beast.jaw, 0, u),
+                    .scale = vampire_sets.lerp(1, 0.6, u),
+                };
+                at = .{ splash_x, vampire_sets.lerp(at[1], gy - wrap_len / 2, u) };
             }
-            leaper(c.*, leap.at, leap.leaper, sink, t);
+            leaper(c.*, at, beast, t);
             if (t < abyss_clap) for (0..3) |k| {
                 const back = leap_at(t -| (k + 1));
                 const tail_x = back.at[0] - 18 - float(k) * 2;
@@ -1149,28 +1181,31 @@ fn abyss(env: Env) ![]Canvas {
             splash(c.*, splash_x + 10, a, 22, 1);
         }
 
-        // back: he rises out of the pool the beast melted into
-        if (vampire_sets.since(t, abyss_rise)) |a| {
-            const climb = vampire_sets.ease_out(@min(1, float(a) / 6));
-            const frame_back: usize = if (a < 8) 8 else 9;
-            const stand_gy = gy + (1 - climb) * 26;
-            vampire_sets.fx_shadow(c.*, splash_x, gy, 2 + 4 * climb);
-            vampire_sets.body_above(
-                c.*,
-                cast.vampire,
-                frame_back,
-                splash_x,
-                stand_gy,
-                gy + 1,
-                null,
-                false,
-            );
-            if (a < 6) ink_burst(c.*, splash_x, gy - 3, a, 33);
-            if (a < 16) vampire_sets.eyes_flare(
-                c.*,
-                cast.vampire.mark("face", frame_back, splash_x, stand_gy),
-                t,
-            );
+        // back: wrapped in his wings a frame, they open off him and fold into the coat
+        if (t == abyss_wrap) {
+            vampire_sets.fx_shadow(c.*, splash_x, gy, 4);
+            const wrapped = Dart{ .angle = -std.math.pi / 2.0, .len = wrap_len };
+            wrapped.draw(c.*, .{ splash_x, gy - wrap_len / 2 });
+        }
+        if (t > abyss_wrap) {
+            const after = t - back_release;
+            const frame_back = ladder_keys[@min(ladder_keys.len - 1, ladder_release + after)];
+            var back_pose = coat_wings(t, back_release);
+            const unwrap = vampire_sets.ease_out(float(t - abyss_wrap) / unwrap_frames);
+            back_pose.open = @min(back_pose.open, unwrap);
+            back_pose.wing = @min(back_pose.wing, unwrap);
+            const back_neck = cast.vampire.mark("neck", frame_back, splash_x, gy);
+            const back_shoulder = [2]f64{ back_neck.x - 1, back_neck.y + 3 };
+            const striking = back_pose.stroke > 0;
+            vampire_sets.fx_shadow(c.*, splash_x, gy, 6);
+            wing(c.*, back_shoulder, back_pose, t, true);
+            if (striking) wing(c.*, back_shoulder, back_pose, t, false);
+            try cast.vampire.put(env.arena, c.*, frame_back, splash_x, gy, .{});
+            if (!striking) wing(c.*, back_shoulder, back_pose, t, false);
+            if (t < abyss_wrap + 3) ink_burst(c.*, splash_x, gy - 12, t - abyss_wrap - 1, 33);
+            if (t < back_end) {
+                vampire_sets.eyes_flare(c.*, cast.vampire, frame_back, splash_x, gy, t);
+            }
         }
     }
     return out;
