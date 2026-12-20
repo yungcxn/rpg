@@ -1205,18 +1205,18 @@ fn heavy_whirl3(env: Env) ![]Canvas {
     return heavy_whirl_strip(env, 3);
 }
 
-const hold_frames = 104;
-const hold_full = 62;
-const hold_fling = 66;
-const hold_burst = 78;
+const hold_frames = 74;
+const hold_full = 42;
+const hold_fling = 44;
+const hold_burst = 54;
 const hold_blades_max = 9;
 /// the whirl's crabs and two farther out, past the orbit, for the blades shot out at the end
 const hold_crabs = heavy_crabs ++ [_]f64{ 20, 190 };
 
-/// the held whirl: a new blade joins every 7 frames while it charges, up to nine
+/// the held whirl: a new blade joins every 5 frames while it charges, up to nine
 fn hold_blades(t: usize) usize {
     if (t < whirl_gather) return 0;
-    return @min(hold_blades_max, 3 + (t - whirl_gather) / 7);
+    return @min(hold_blades_max, 3 + (t - whirl_gather) / 5);
 }
 
 const HoldWiden = struct {
@@ -1283,7 +1283,7 @@ fn whirl_hold(env: Env) ![]Canvas {
         const frame: usize = switch (t) {
             0...2 => 0,
             3...hold_fling - 1 => if ((t / 8) % 2 == 0) 4 else 9,
-            hold_fling...hold_fling + 10 => 8,
+            hold_fling...hold_fling + 6 => 8,
             else => 11,
         };
         const stacks: f64 = 3 - charge * 2;
@@ -1365,7 +1365,7 @@ fn whirl_hold(env: Env) ![]Canvas {
         if (t >= whirl_gather and t < hold_full) {
             var k: usize = 3;
             while (k < blades + 1 and k < hold_blades_max) : (k += 1) {
-                const born = whirl_gather + (k - 3) * 7 + 7;
+                const born = whirl_gather + (k - 3) * 5 + 5;
                 const age = vampire_sets.since(t + 4, born) orelse continue;
                 if (age > 4) continue;
                 const goal = whirl_blade_at(
@@ -1379,7 +1379,7 @@ fn whirl_hold(env: Env) ![]Canvas {
             }
         }
         if (t >= whirl_gather and t < hold_fling) for (0..blades) |k| {
-            const born = if (k < 3) whirl_gather else whirl_gather + (k - 3) * 7 + 7;
+            const born = if (k < 3) whirl_gather else whirl_gather + (k - 3) * 5 + 5;
             const age = t -| born;
             const p = whirl_blade_at(wide, k, s, widen, heavy_cx);
             if (age < 2) {
@@ -1471,7 +1471,7 @@ fn hold_focus_strength(t: usize) f64 {
     if (t < half) return 0;
     if (t < hold_full) return vampire_sets.ease_in(float(t - half) / float(hold_full - half));
     if (t < hold_burst) return 1;
-    return 1 - std.math.clamp(float(t - hold_burst) / 14, 0, 1);
+    return 1 - std.math.clamp(float(t - hold_burst) / 8, 0, 1);
 }
 
 const w = vampire_sets.side_w;

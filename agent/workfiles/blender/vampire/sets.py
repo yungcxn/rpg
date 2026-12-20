@@ -246,25 +246,35 @@ move("sink", 54000, [
 
 CROUCH = dict(K.HUNCH, root=("loc", 0, 0, -1.0), thigh_L=(-30, 0, -4), thigh_R=(-30, 0, 4),
               shin_L=(50, 0, 0), shin_R=(50, 0, 0))
-LEGS_HANG = dict(thigh_L=(-8, 0, -5), thigh_R=(-8, 0, 5), shin_L=(22, 0, 0), shin_R=(22, 0, 0))
 
-# the wing beat seen from the side: a small levitate, the wings raised, one beat forward that
-# throws the shadow projectile, the hang, the landing
-LIFT_W = lean(root=("loc", 0, 0, 1.0), spine=(-6, 0, 0), neck=(2, 0, 0),
-              upperarm_L=(-20, 0, -140), upperarm_R=(-20, 0, 140), forearm_L=(0, 0, -10),
-              forearm_R=(0, 0, 10), cape=(-20, 0, 0), drape=("scale", 1.1), **LEGS_HANG)
-LIFT_W2 = dict(LIFT_W, root=("loc", 0, 0, 1.6), upperarm_L=(-30, 0, -158),
-               upperarm_R=(-30, 0, 158), pivot=(-6, 0, 0))
-BEAT_W = lean(root=("loc", 0, 0, 2.0), pivot=(16, 0, 0), spine=(6, 0, 0), neck=(-8, 0, 0),
-              upperarm_L=(-80, 0, -60), upperarm_R=(-80, 0, 60), forearm_L=(0, 0, 20),
-              forearm_R=(0, 0, -20), cape=(-14, 0, 0), cape_low=(-10, 0, 0),
-              drape=("scale", 1.06), **LEGS_HANG)
-HANG_W = dict(LIFT_W, root=("loc", 0, 0, 1.6), upperarm_L=(-20, 0, -110),
-              upperarm_R=(-20, 0, 110))
+# the coat wings (round 7: "why is the vampire not opening his coat? i can still see his
+# collar"): the hands take the coat at the chest and fling it open, the coat (cloak, hem,
+# mantle, collar) is gone from the body, it is the wings px page draws from the shoulders;
+# the body stands slim, arms free; one beat leans him into the throw, the coat closes again
+COAT = ["cloak", "cloak_in", "hem", "mantle", "collar", "collar_in", "collar_point.L",
+        "collar_point.R", "collar_point_in.L", "collar_point_in.R"]
+COATLESS = V.WINGS + COAT
+GRIP = lean(root=("loc", 0, 0, -0.3), spine=(-4, 0, 0), upperarm_L=(-40, 0, -10),
+            upperarm_R=(-40, 0, 10), forearm_L=(-110, 0, 0), forearm_R=(-110, 0, 0),
+            cape=(4, 0, 0))
+FLING = lean(root=("loc", 0, 0, 0.2), spine=(-10, 0, 0), neck=(4, 0, 0),
+             upperarm_L=(30, 0, -35), upperarm_R=(30, 0, 35), forearm_L=(-20, 0, 0),
+             forearm_R=(-20, 0, 0))
+HOLD_W = lean(root=("loc", 0, 0, -0.4), pivot=(4, 0, 0), spine=(-6, 0, 0),
+              upperarm_L=(20, 0, -30), upperarm_R=(20, 0, 30), forearm_L=(-40, 0, 0),
+              forearm_R=(-40, 0, 0), thigh_L=(-14, 0, 0), shin_L=(10, 0, 0))
+DRAW_W = dict(HOLD_W, pivot=(-6, 0, 0), spine=(-10, 0, 0), upperarm_L=(40, 0, -30),
+              upperarm_R=(40, 0, 30))
+BEAT_W = lean(root=("loc", 0, 0, -0.6), pivot=(18, 0, 0), spine=(6, 0, 0), neck=(-10, 0, 0),
+              upperarm_L=(-50, 0, -15), upperarm_R=(-50, 0, 15), forearm_L=(-20, 0, 0),
+              forearm_R=(-20, 0, 0), thigh_L=(-30, 0, 0), shin_L=(20, 0, 0),
+              thigh_R=(14, 0, 0), shin_R=(8, 0, 0))
+FOLLOW_W = dict(BEAT_W, pivot=(12, 0, 0), upperarm_L=(-20, 0, -10), upperarm_R=(-20, 0, 10),
+                forearm_L=(-40, 0, 0), forearm_R=(-40, 0, 0))
 move("wingshot", 55000, [
-    (STAND, CLOSED), (CROUCH, CLOSED), (LIFT_W, OPEN), (LIFT_W2, OPEN), (BEAT_W, OPEN),
-    (BEAT_W, OPEN), (HANG_W, OPEN), (dict(HANG_W, root=("loc", 0, 0, 0.6)), OPEN),
-    (K.SETTLE, OPEN), (STAND, CLOSED),
+    (STAND, CLOSED), (GRIP, V.WINGS), (FLING, COATLESS), (HOLD_W, COATLESS),
+    (DRAW_W, COATLESS), (BEAT_W, COATLESS), (FOLLOW_W, COATLESS), (READY, COATLESS),
+    (K.SETTLE, CLOSED), (STAND, CLOSED),
 ])
 
 # bats: the ward (the coat lifted, the bats whirl round); the bomb (cupped, wound back, tossed);

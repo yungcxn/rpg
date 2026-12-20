@@ -722,11 +722,11 @@ fn ward(env: Env) ![]Canvas {
     return out;
 }
 
-const hold_frames = 132;
-const hold_start = 5;
-const charge_full = 74;
-const gather_in = 80;
-const burst_at = 81;
+const hold_frames = 92;
+const hold_start = 3;
+const charge_full = 46;
+const gather_in = 49;
+const burst_at = 50;
 const hold_bats = 30;
 const hold_cx: f64 = 30;
 const hold_entry = 8;
@@ -806,7 +806,7 @@ fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
         const wobble = @sin(float(t) * 0.8 + float(b) * 1.7) * 1.5;
         return .{ front - row * 4 - @abs(col) * 3.5, gy - 13 + col * 2.6 + wobble };
     }
-    const u = vampire_sets.ease_in(float(t - rush.reform()) / 10);
+    const u = vampire_sets.ease_in(float(t - rush.reform()) / 7);
     if (u >= 1) return null;
     const spin = float(t) * 0.7 + float(b) * tau / 7;
     const r = (1 - u) * (8 + float(b % 5) * 2);
@@ -877,8 +877,8 @@ fn hold_focus(t: usize, rush: Rush) f64 {
     const half = (hold_start + charge_full) / 2;
     if (t < half) return 0;
     if (t < charge_full) return vampire_sets.ease_in(float(t - half) / float(charge_full - half));
-    if (t < rush.reform() + 8) return 1;
-    return 1 - std.math.clamp(float(t - rush.reform() - 8) / 14, 0, 1);
+    if (t < rush.reform() + 4) return 1;
+    return 1 - std.math.clamp(float(t - rush.reform() - 4) / 8, 0, 1);
 }
 
 fn hold_focus_center(t: usize, rush: Rush) [2]f64 {
@@ -1022,7 +1022,8 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 hold_start...charge_full - 1 => 2 + (t / 4) % 2,
                 else => 1,
             };
-            const shake: f64 = if (t > 56 and t < charge_full and t % 2 == 0) 1 else 0;
+            const trembling = t > charge_full - 12 and t < charge_full and t % 2 == 0;
+            const shake: f64 = if (trembling) 1 else 0;
             vampire_sets.fx_shadow(c.*, hold_cx, gy, 6);
             if (t < charge_full) {
                 try cast.vampire.put(env.arena, c.*, frame, hold_cx + shake, gy, .{});
@@ -1040,11 +1041,11 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
             form_fx.ghost(c.*, rush_rig, 2, hold_cx, gy, .ink, 0.8 - float(age) * 0.25);
             vampire_sets.coat_burst(c.*, hold_cx, gy - 12, age, 11);
             vampire_sets.coat_burst(c.*, hold_cx + 4, gy - 6, age, 12);
-        } else if (vampire_sets.since(t, rush.reform() + 4)) |age| {
+        } else if (vampire_sets.since(t, rush.reform() + 2)) |age| {
             vampire_sets.fx_shadow(c.*, rush.land, gy, @min(6, 2 + float(age) * 0.6));
             const frame: usize = switch (age) {
-                0...5 => 3,
-                6...13 => 4,
+                0...3 => 3,
+                4...8 => 4,
                 else => 5,
             };
             if (age < 4) {
@@ -1191,20 +1192,6 @@ fn rush3(env: Env) ![]Canvas {
     return ward_hold_strip(env, 3);
 }
 
-fn with_trail(env: Env, look: vampire_sets.Trail) ![]Canvas {
-    vampire_sets.trail = look;
-    defer vampire_sets.trail = .ribbon;
-    return flick_strip(env, 3);
-}
-
-fn flick3_echoes(env: Env) ![]Canvas {
-    return with_trail(env, .echoes);
-}
-
-fn flick3_wisps(env: Env) ![]Canvas {
-    return with_trail(env, .wisps);
-}
-
 const w = vampire_sets.side_w;
 const h = vampire_sets.side_h;
 const n = vampire_sets.frames;
@@ -1213,8 +1200,6 @@ pub const strips = [_]FormStrip{
     .{ .name = "set_flick", .frames = n, .make = flick, .w = w, .h = h },
     .{ .name = "set_flick2", .frames = n, .make = flick2, .w = w, .h = h },
     .{ .name = "set_flick3", .frames = n, .make = flick3, .w = w, .h = h },
-    .{ .name = "set_flick3_echoes", .frames = n, .make = flick3_echoes, .w = w, .h = h },
-    .{ .name = "set_flick3_wisps", .frames = n, .make = flick3_wisps, .w = w, .h = h },
     .{ .name = "set_cloud", .frames = n, .make = cloud, .w = w, .h = h },
     .{ .name = "set_cloud2", .frames = n, .make = cloud2, .w = w, .h = h },
     .{ .name = "set_cloud3", .frames = n, .make = cloud3, .w = w, .h = h },

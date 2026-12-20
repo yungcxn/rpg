@@ -113,6 +113,14 @@ design forms: the user's decisions on the forms (morphs)
   Bloodslash: the swords swing in front of him in a fixed reach (no homing on a mob); the forge
   grows whole (hilt, guard and blade) and dissolves in the air past its reach (no landing); the
   held whirl ends with every blade shot out straight from where it orbits.
+  Round 7 verdict (the user 2026-12-20; round 8 page shows the changes): the bat trail is b,
+  echoes (two silhouettes, no line). Slash&Drink and Bloodslash as drawn. Shadow: the coat
+  truly opens (no collar left: the coat is the wings), the wings get a broad membrane with
+  short arms (area, not bone); the crescent leaves along the downstroke's arc; the clouds are
+  small loose particles in the air, never stuck to the body; the abyss dive less goofy, and it
+  lands on a set spot close in front (a splash area, no homing on a mob). Every move with a
+  screen focus keeps its whole animation but cuts its start and end lag (snappy wind up and
+  recovery, the focus no excuse for slowness).
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

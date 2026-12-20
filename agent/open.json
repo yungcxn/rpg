@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 22:20",
+      "at": "2026-12-20 23:32",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 7: the round 6 verdict, set names, coat wings, fish leap",
+          "title": "vampire weapons round 8: coat wings, crescent off the stroke, abyss spot, less lag",
           "state": "review",
           "notes": [
-            "round 7: 4 steps; asks the bat trail a b c; the rest your look",
+            "round 8: 3 steps, your look; trail echoes picked, ribbon and wisps dropped",
             "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r7/page.py"
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r8/page.py"
           ],
-          "page": "2026-12-20-vampire-sets-7"
+          "page": "2026-12-20-vampire-sets-8"
         },
         {
           "id": "vampire-set-mockups",

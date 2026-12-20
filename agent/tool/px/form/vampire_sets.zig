@@ -673,10 +673,6 @@ pub fn talon_cuts(c: Canvas, from: [2]f64, to: [2]f64, bow: f64, age: usize, cou
     }
 }
 
-/// the bat trail's look (round 6: the thread of single motes read sandy; round 7 asks a b c)
-pub const Trail = enum { ribbon, echoes, wisps };
-pub var trail: Trail = .ribbon;
-
 const trail_reach: f64 = 22;
 
 /// a bat with its flight fx: its shadow on the ground below and its trail back along its move
@@ -694,31 +690,13 @@ pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize,
     if (len > 1.2) {
         const back = [2]f64{ -dx / len, -dy / len };
         const reach = @min(trail_reach, len * 5);
-        switch (trail) {
-            .ribbon => ribbon(c, .{ x, y }, back, reach, t, seed),
-            .echoes => echoes(c, .{ x, y }, back, reach, t, seed),
-            .wisps => wisps(c, .{ x, y }, back, reach, t, seed),
-        }
+        echoes(c, .{ x, y }, back, reach, t, seed);
     }
     bat(c, x, y, bat_beat(t, seed));
 }
 
-/// a: one unbroken line of night out of the bat's back, purple to navy to ink, its tail
-/// swaying with the wing beat
-fn ribbon(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
-    const normal = [2]f64{ -back[1], back[0] };
-    var d: f64 = 3;
-    while (d < 3 + reach) : (d += 0.5) {
-        const u = (d - 3) / reach;
-        const sway = @sin(d * 0.45 - float(t + seed) * 1.6) * u * 1.6;
-        const shades = [_]palette.Color{ .purple, .navy, .ink };
-        const color = shades[@as(usize, @intFromBool(u >= 0.3)) + @intFromBool(u >= 0.7)];
-        const off = [2]f64{ back[0] * d + normal[0] * sway, back[1] * d + normal[1] * sway };
-        c.put(at[0] + off[0], at[1] + off[1], color);
-    }
-}
-
-/// b: the bat's own shape left behind twice, a purple and a navy silhouette, no line
+/// the bat's trail (round 7 pick, echoes): its own shape left behind twice, a purple and a navy
+/// silhouette, no line
 fn echoes(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
     const colors = [_]palette.Color{ .purple, .navy };
     for (colors, 0..) |color, k| {
@@ -739,20 +717,6 @@ const puff_rows = [3][]const []const u8{
     Canvas.rows(&.{ ".n.", "nnk", ".k." }),
     Canvas.rows(&.{ "nk", "k." }),
 };
-
-/// c: puffs of dark mist shed behind, shrinking and rising as they age, a purple lit edge on
-/// the newest
-fn wisps(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
-    const normal = [2]f64{ -back[1], back[0] };
-    for (0..4) |k| {
-        const u = (float(k) + float((t + seed) % 2) * 0.5) / 4;
-        const d = 6 + u * reach;
-        const side = (form_fx.noise(k + seed, t / 2) - 0.5) * 2.5;
-        const px = at[0] + back[0] * d + normal[0] * side;
-        const py = at[1] + back[1] * d + normal[1] * side - u * 3;
-        puff(c, px, py, @as(usize, @intFromBool(u >= 0.3)) + @intFromBool(u >= 0.7));
-    }
-}
 
 /// a puff of dark mist, size 0 (the biggest, lit purple) to 2 (a speck)
 pub fn puff(c: Canvas, x: f64, y: f64, size: usize) void {
