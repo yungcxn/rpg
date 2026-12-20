@@ -34,6 +34,7 @@ const jobs = [_]Job{
         .{ .shot = "kit_latch", .file = "latch", .options = face },
         .{ .shot = "kit_heal", .file = "heal", .options = face },
     } },
+    .{ .name = "vampire_sets", .script = "vampire/sets.py", .shots = &set_shots },
     look_job("cold"),
     look_job("dusk"),
     wolf_job(1),
@@ -49,6 +50,23 @@ const cyborg_shots = blk: {
     };
     var shots: [moves.len]Shot = undefined;
     for (&shots, moves) |*s, move| s.* = .{ .shot = "kit_" ++ move, .file = move, .options = "" };
+    break :blk shots;
+};
+
+const set_shots = blk: {
+    const side = [_][]const u8{
+        "rake",  "latch", "heal",  "drain", "drain2", "flick", "cloud", "roost", "carry", "lash",
+        "sever", "bind",  "swipe", "sink",  "walk",
+    };
+    const front = [_][]const u8{ "wingbeat", "burst" };
+    const down = "paste face agent/workfiles/art/vampire/face_down.txt 5 1.4";
+    var shots: [side.len + front.len]Shot = undefined;
+    for (shots[0..side.len], side) |*s, move| {
+        s.* = .{ .shot = "set_" ++ move, .file = "set_" ++ move, .options = face };
+    }
+    for (shots[side.len..], front) |*s, move| {
+        s.* = .{ .shot = "set_" ++ move, .file = "set_" ++ move, .options = down };
+    }
     break :blk shots;
 };
 
@@ -135,7 +153,7 @@ pub const commands = [_]PxCommand{
         .args = "[name ...]",
         .help =
         \\the forms' blender kits rendered to agent/reference/kitframes/r_<name>.txt for px page:
-        \\vampire, vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all)
+        \\vampire, vampire_sets, vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all)
         ,
         .run = command,
     },

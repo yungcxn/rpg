@@ -48,6 +48,10 @@ space stops. A louder clip wins an a/b by itself: match a pair within 1 lu or sa
 text. The look line says what to listen for. Check without sound: a scratch copy of the
 page whose AudioContext is an OfflineAudioContext (never a speaker) renders after a key,
 posts what it got to /answer; headless firefox as below (no --screenshot), timeout 12 s.
+a new round on a subject (the user 2026-12-20, vampire weapons: "use what we once agreed upon!"):
+first gather every earlier verdict on it (grep taste.txt, kb/design, git log -S over the old
+kits and pages) and build on what was agreed; a character's moves are mocked on its rig with a
+pose per frame (px kitframes, px page), never one still sprite pasted under the effects.
 what makes a page judgeable (the user 2026-12-02: "the previews are bad, idk what to look
 at"): per step one "look" line (what to look at, in plain words, before the images);
 motion animated, not image walls; no onion skins, no mixed zoom. A change must be visible

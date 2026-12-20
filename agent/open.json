@@ -22,6 +22,111 @@
   ],
   "jobs": [
     {
+      "id": "vampire-form",
+      "title": "vampire: moves in game, eye light, dusk look, kb drift",
+      "topic": "forms",
+      "state": "review",
+      "at": "2026-12-20 15:30",
+      "after": [],
+      "notes": [],
+      "est": 90,
+      "begun": "2026-12-20 13:29",
+      "subs": [
+        {
+          "id": "vampire-weapon-ideas",
+          "title": "vampire weapons round 2: polished sets, rig animated, the agreed base kept",
+          "state": "review",
+          "notes": [
+            "round 2: 4 sets (talons bats blood shadow), rig posed, the user mixes 2 or 3",
+            "px kitframes vampire_sets (blender vampire/sets.py), px page set_* (form/vampire_sets/)",
+            "agreed 12-04 kept: heal hit, latch no drain, hand drain 1/2 arms, swarm_2 return heal"
+          ],
+          "page": "2026-12-20-vampire-sets"
+        },
+        {
+          "id": "vampire-set-mockups",
+          "title": "vampire set mockups: rig posed moves and their effects for px page",
+          "state": "done",
+          "notes": [
+            "kits.py pose REACH read by export.py as the ik table (2026-12-19): renamed PALM"
+          ]
+        },
+        {
+          "id": "form-weapon-cycle",
+          "title": "swap cycles a form's 2 or 3 weapons in every form (the cyborg's arm cycle as the rule)",
+          "state": "idea",
+          "notes": [
+            "fight/form/cyborg.zig Arm, next, owned: generalize into the form's weapons",
+            "right hand sealed while morphed, the left hand stays (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-blood-stacks",
+          "title": "blood stacks 0-5 on the vampire, their fade, the passive shield ellipse",
+          "state": "idea",
+          "notes": [
+            "10 % soak a stack, a hit pops one; the agreed ellipse look (design/forms.txt)",
+            "shown on the vampire itself; fed and spent by the picked sets"
+          ]
+        },
+        {
+          "id": "vampire-mist-step",
+          "title": "the vampire's roll as the mist step: take c river, ribbon, eyes, no landing",
+          "state": "idea",
+          "notes": [
+            "design/forms.txt take c; plans/forms.txt the swell and cut sound, no landing"
+          ]
+        },
+        {
+          "id": "vampire-moves",
+          "title": "vampire weapons in game: the picked sets' art, effects, sounds, levels",
+          "state": "idea",
+          "notes": [
+            "waits on vampire-weapon-ideas; previews only so far (vampire/kits.py)",
+            "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
+            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)"
+          ]
+        },
+        {
+          "id": "vampire-change-eye-light",
+          "title": "the change's red eye light stops at its last frame (a pop at night?)",
+          "state": "idea",
+          "notes": [
+            "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
+            "the red_eyes glow (view/forms/vampire.zig) has no light: page b's spill not picked"
+          ]
+        },
+        {
+          "id": "dusk-mist-seam",
+          "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
+          "state": "idea",
+          "notes": [
+            "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
+            "px kitframes keeps the grid with a warning; fix the model or accept the seam"
+          ]
+        },
+        {
+          "id": "sprite-dither-keep",
+          "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
+          "state": "idea",
+          "notes": [
+            "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
+            "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
+          ]
+        },
+        {
+          "id": "vampire-kb-drift",
+          "title": "vampire kb lines that disagree with kb/design/forms.txt",
+          "state": "idea",
+          "notes": [
+            "plans/forms.txt 'no bats as particles' vs the sent bat swarm (design wins)",
+            "faces: red since lane vampire-eyes (2026-12-07), plans/forms.txt and plans/ui.txt too",
+            "plans/forms.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+          ]
+        }
+      ]
+    },
+    {
       "id": "perf-frames",
       "title": "perf: window frames missing vsync, the record p50 drift",
       "topic": "perf",
@@ -106,65 +211,6 @@
         "the user 2026-12-18: realistic physics blood (drops, sprays, pools) on hits and deaths",
         "who cannot bleed: oil for machines, or new fluids we invent per kind",
         "after the weapons (the user); ask: bleed table per kind, gore, stains fade?, sounds"
-      ]
-    },
-    {
-      "id": "vampire-form",
-      "title": "vampire: moves in game, eye light, dusk look, kb drift",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 00:30",
-      "after": [],
-      "notes": [],
-      "est": 90,
-      "subs": [
-        {
-          "id": "vampire-moves",
-          "title": "vampire moves in the game: drain, river, shield, bat swarm, levels",
-          "state": "ready",
-          "notes": [
-            "previews only so far (vampire/kits.py mockups); verdicts plans/forms.txt, taste 12-04/05",
-            "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-            "the cyborg-3 dash sound kept for its bat or change sounds (kb/sound.txt)"
-          ]
-        },
-        {
-          "id": "vampire-change-eye-light",
-          "title": "the change's red eye light stops at its last frame (a pop at night?)",
-          "state": "idea",
-          "notes": [
-            "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-            "the red_eyes glow (view/forms/vampire.zig) has no light: page b's spill not picked"
-          ]
-        },
-        {
-          "id": "dusk-mist-seam",
-          "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
-          "state": "idea",
-          "notes": [
-            "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-            "px kitframes keeps the grid with a warning; fix the model or accept the seam"
-          ]
-        },
-        {
-          "id": "sprite-dither-keep",
-          "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
-          "state": "idea",
-          "notes": [
-            "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
-            "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
-          ]
-        },
-        {
-          "id": "vampire-kb-drift",
-          "title": "vampire kb lines that disagree with kb/design/forms.txt",
-          "state": "idea",
-          "notes": [
-            "plans/forms.txt: no bats; design/forms.txt (later): a bat swarm, and the tree has swarm_2",
-            "faces: red since lane vampire-eyes (2026-12-07), plans/forms.txt and plans/ui.txt too",
-            "plans/forms.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
-          ]
-        }
       ]
     },
     {

@@ -974,3 +974,19 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   feathers, a's stuck arrow; 3 level 3 light trace and star, c's puff, b's rays): "perfect - done"
 2026-12-20 page 2026-12-20-motion (the camera lag's settle on whole px: a glide, b beat, c replay,
   d today): "do what you recommend is cleanest" (a glide)
+2026-12-20 page 2026-12-20-vampire-weapons (7 sets; reviewed 7 to 1): "7 does not fit. id like to
+  keep the c heavy: wing beat idea, but the visuals are horrible, this needs also proper player
+  animation, a small levitate etc. but 6 per se is also out ... i want that in game. the D heavy
+  hold sever at 5 - i want that also, the idea is nice, the visuals need more polishing and love
+  in detail, rest is trash. then 4: shadow per idea is really nice, but the ideas are wrong. play
+  differently with the shadow and suggest visually more appealing stuff ... then 3: exsanguinate
+  the blood lash are nice, keep them ... the others are bad and those i wanna keep miss visual
+  polishment, this looks extremely unready. then the bats: i hope its those we agreed upon ...
+  the bat flick and sent cloud is nice. think about other attacks here additionally. and again
+  visually unloved. then we had other talons and a really nice drain. where are those? therefore
+  1 is okay but too far from what we once agreed upon ... create new, visually much more
+  polished with player animations etc. rounds, full sets, maybe extended, maybe combined ... new
+  stacks or use existing stacks? ... use what we once agreed upon! ... as creative as possible.
+  think about mechanics a lot and do not double them"; "mechanics may overlap across sets, and
+  across weapons and other morphs, but that should always be reasonable and with logic"; the
+  agreed vampire rounds were 2026-12-03 to 12-06 (the page pasted one still sprite: no anim)

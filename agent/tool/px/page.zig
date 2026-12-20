@@ -14,10 +14,11 @@ const punch = @import("form/punch.zig");
 const form_saber = @import("form/saber.zig");
 const px_form_wolf = @import("form/wolf.zig");
 const vampire_night = @import("form/vampire_night.zig");
+const vampire_sets = @import("form/vampire_sets.zig");
 
 const strips =
     px_form_cyborg.strips ++ px_form_vampire.strips ++ cannon.strips ++ punch.strips ++
-    form_saber.strips ++ px_form_wolf.strips ++ vampire_night.strips;
+    form_saber.strips ++ px_form_wolf.strips ++ vampire_night.strips ++ vampire_sets.strips;
 
 fn padded(env: Env, strip: FormStrip) ![]const Canvas {
     const made = try strip.make(env);

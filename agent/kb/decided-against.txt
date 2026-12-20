@@ -93,3 +93,7 @@ code shapes not picked (cx-code 2026-12-11; the job never changes mechanics)
   (probe, random keys).
 - one motion table for every window: the tree's rise and the binder's card pulls are their own
   animations, not window unrolls; one table would carry three shapes for a visible risk.
+- vampire weapon sets (page 2026-12-20-vampire-weapons): seeds (arithmomania scatter) and the
+  coat set (only its wing beat heavy lives on); talons' crimson lunge and rip; the lash's hook
+  and spike line; threads' tag, reel, puppet (only sever lives on); the shadow set's claw, pin,
+  blink, decoy (the shadow idea lives on, other moves); bats' echo ping.

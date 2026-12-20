@@ -45,6 +45,22 @@ design forms: the user's decisions on the forms (morphs)
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at
   night; look unlit, a dither blend cold noble to violet dusk by lighting.by_night.
+  2026-12-20 (q and a): blood stacks 0 to 5, shown on the vampire, fed by attacks (each set
+  says what feeds and what spends them); the blood shield is passive: each stack cuts damage
+  taken 10 %, a hit taken pops one, they fade over time; the ellipse keeps the agreed look
+  (green heart to red rim, airy, transparent, the red circle of round 3's left side, not
+  dense) and grows with the stacks, gone at 0. Bat swarm: the sent cloud (out along the
+  facing about 5 tiles, nips every mob it passes, poise hits; level 2 more, wider, further).
+  Powers cost mana. Its weapons: fully distinct full sets proposed, the user mixes.
+- form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
+  swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
+  light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does
+  not charge, the cannon always charging in stages); the right hand is sealed while morphed,
+  the left hand stays, the roll stays the form's dash. A weapon may change only its light or
+  only its heavy and share the other across the form's weapons, or change both: whichever
+  gives the most original distinct mechanic. Wolf, leopard and cyborg sets in their own jobs.
+  Mechanics may overlap across sets, weapons and forms only where it is reasonable and logical
+  (the user 2026-12-20); within a form no two moves share a mechanic (repetition bores).
 - werewolf levels (2026-12-05): the mid level body (a bit smaller) for all 3 levels, never
   growing: look only; level 1 round 2's level 2 look, levels 2 and 3 add dusk with more
   brown (round 6 take b), claw smear on the paw, hunch counts as look; howl as shown. Upgrades
