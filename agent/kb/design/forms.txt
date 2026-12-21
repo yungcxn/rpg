@@ -160,12 +160,25 @@ design forms: the user's decisions on the forms (morphs)
   (no homing), latching onto the first mob met, held about half a second, then shoved off; no
   mob: he lands and bites air. It costs stamina like a heavy; its drops fill blood stacks only
   (up to 3), no hp: the drain stays the set's heal.
-  Blood stacks as built (2026-12-21, the session's numbers): a bite drop feeds a stack every
-  second sip; unfed 4 s, one fades, then the next 4 s on; the change back clears them.
+  As built (2026-12-21, the session's numbers, on page vampire-slash-drink): the bite feeds its
+  stacks one each 6 ticks while it clings; the change back clears them. The drain: the bite held
+  past its coil (a tap still bites), on the nearest wounded mob ahead within 64 px (80 at level
+  2), held still; a drop a hand every 6 ticks at three wounds (8 at level 2, both hands), slower
+  with fewer, flying 26 ticks (20); a caught drop drains 2 hp and heals 2, a stack every 4, a
+  mana point a drop; level 1 stands, level 2 walks (the talons' level is the drain track's).
+  Look: the mockups' own fx code drawn in game (src/game/art/form/vampire/ink.zig, px draws its
+  strips through it too, byte equal); its hits throw no generic sparks or oil balls.
   The drain (the user 2026-12-21, q and a): the drained mob is held still. Its target, cost and
-  gain wait on one blood economy over all five sets (the user's idea: his blood leaks; moves
-  that take blood work only where a stack lets them, wounds setting how fast): the plan is on
-  page 2026-12-21-vampire-rake steps 5 to 11, nothing of it built yet.
+  gain follow the blood economy below.
+  Blood economy (the user 2026-12-21, q and a on page vampire-rake steps 5 to 11): one stack
+  only, his blood (0 to 5, the shield). It leaks one stack every 4 s, always. A mob shows 0 to
+  3 wounds (the rake's marks, cutting moves set them); they time out after 5 s, drinking never
+  closes them (the user: "not too many different stacks", the session's call). Drinking moves
+  (bite, drain, the ward, the vein's pump, the tear) take blood only from a wounded mob, faster
+  the more wounds; the bite drinks one stack a wound, up to 3. Bloodslash spends stacks; with
+  none it spends his hp (the recommendation; the user did not answer, flagged on the page).
+  A vein on an unwounded mob forms dead, a bluish tint, pumps nothing, the heavy still works
+  through it (the user). Shadow's abyss beast costs mana only, drinks nothing.
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

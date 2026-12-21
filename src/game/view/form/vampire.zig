@@ -19,6 +19,9 @@ const fight_form = @import("../../fight/form.zig");
 const player_look = @import("../../player/look.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const blood_shield = @import("blood_shield.zig");
+const vampire_talons = @import("vampire/talons.zig");
+const bite = @import("vampire/bite.zig");
+const drain = @import("vampire/drain.zig");
 
 // its share of the dynamic sprites (a test walks every frame, pulse and facing)
 pub const max_sprites = 112;
@@ -227,6 +230,9 @@ pub fn add(
 ) void {
     if (game.player.form != .vampire) return;
     blood_shield.add(sorted, &game.player, game.tick, body, feet_key);
+    vampire_talons.add(sorted, game, feet_key);
+    bite.add(sorted, game, body, feet_key);
+    drain.add(sorted, game, body, feet_key);
     const face = art_form_vampire.face_of(body.cell) orelse return;
     const night = lighting.is_night(game.hour());
     var buf: [max_sprites]Placed = undefined;

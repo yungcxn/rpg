@@ -7,6 +7,7 @@ const Canvas = @import("../Canvas.zig");
 const FormStrip = @import("../Strip.zig");
 const form_fx = @import("../fx.zig");
 const vampire_sets = @import("../vampire_sets.zig");
+const ink = @import("vampire_ink");
 
 const float = form_fx.float;
 const noise = form_fx.noise;
@@ -17,8 +18,8 @@ const tau = std.math.tau;
 fn spend(c: Canvas, cx: f64, hand: [2]f64, age: usize) void {
     if (age > 8) return;
     const rim = [2]f64{ cx - 9, gy - 14 };
-    vampire_sets.drop_home(c, rim, hand, vampire_sets.ease_in(float(age) / 8), 6);
-    if (age < 3) vampire_sets.pop(c, rim[0], rim[1], age + 2);
+    ink.drop_home(c, rim, hand, ink.ease_in(float(age) / 8), 6);
+    if (age < 3) ink.pop(c, rim[0], rim[1], age + 2);
 }
 
 /// an orb of blood: a wine rim, red body, pink heart and a snow glint
@@ -32,7 +33,7 @@ fn orb(c: Canvas, x: f64, y: f64, r: f64) void {
 /// blood bursting off a hit: a crown of drops thrown up, a crack, splats
 fn splash(c: Canvas, x: f64, y: f64, age: usize, seed: usize, power: f64) void {
     vampire_sets.crack(c, x, y, gy, age, seed);
-    if (age < 10) vampire_sets.gout(c, x, y, gy, age, seed + 3, power);
+    if (age < 10) ink.gout(c, x, y, gy, age, seed + 3, power);
 }
 
 const nova_keys = vampire_sets.timeline(&.{
@@ -53,13 +54,13 @@ fn nova(env: Env) ![]Canvas {
     for (out, 0..) |*c, t| {
         c.* = try env.canvas(67);
         const frame = nova_keys[t];
-        const out_r = if (vampire_sets.since(t, nova_out)) |a| vampire_sets.ease_out(
+        const out_r = if (ink.since(t, nova_out)) |a| ink.ease_out(
             float(a) / 8,
         ) * 70 else 0;
-        const r = if (vampire_sets.since(
+        const r = if (ink.since(
             t,
             nova_back,
-        )) |a| (1 - vampire_sets.ease_in(float(a) / 8)) * 70 else out_r;
+        )) |a| (1 - ink.ease_in(float(a) / 8)) * 70 else out_r;
         const stacks: f64 = if (t >= nova_gather + 4) 1 else 3;
         vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
         if (r > 1) nova_ring(c.*, cx, r, t, .back);
@@ -68,16 +69,16 @@ fn nova(env: Env) ![]Canvas {
             const left = mx < cx;
             const reach = @abs(mx - cx) - 6;
             var struck: ?usize = null;
-            if (vampire_sets.since(t, nova_out)) |a| {
+            if (ink.since(t, nova_out)) |a| {
                 var at: usize = 0;
                 while (at <= a) : (at += 1) {
-                    if (vampire_sets.ease_out(float(at) / 8) * 70 >= reach) {
+                    if (ink.ease_out(float(at) / 8) * 70 >= reach) {
                         struck = a - at;
                         break;
                     }
                 }
             }
-            const push = if (struck) |a| vampire_sets.ease_out(float(a) / 6) * 10 else 0;
+            const push = if (struck) |a| ink.ease_out(float(a) / 6) * 10 else 0;
             const x = if (left) mx - push else mx + push;
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
                 .x = x,
@@ -88,8 +89,8 @@ fn nova(env: Env) ![]Canvas {
                 .dark = if (struck != null) 0.25 else 0,
             });
             if (struck) |a| {
-                vampire_sets.hit(c.*, x, gy - 10, a, true);
-                vampire_sets.spray(
+                ink.hit(c.*, x, gy - 10, a, true);
+                ink.spray(
                     c.*,
                     x,
                     gy - 10,
@@ -100,11 +101,11 @@ fn nova(env: Env) ![]Canvas {
                     if (left) -2.3 else -0.8,
                     1.7,
                 );
-                if (vampire_sets.since(t, nova_back)) |b| vampire_sets.drop_home(
+                if (ink.since(t, nova_back)) |b| ink.drop_home(
                     c.*,
                     .{ x, gy - 10 },
                     .{ cx, gy - 14 },
-                    vampire_sets.ease_in(float(b) / 10),
+                    ink.ease_in(float(b) / 10),
                     14,
                 );
             }
@@ -113,7 +114,7 @@ fn nova(env: Env) ![]Canvas {
             form_fx.aura(c.*, cast.vampire, frame, cx, gy, t, &.{ .red, .wine, .pink }, 1, 2, 0.6);
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
-        if (vampire_sets.since(t, nova_gather)) |a| {
+        if (ink.since(t, nova_gather)) |a| {
             const hand = cast.vampire.mark("hand", frame, cx, gy);
             spend(c.*, cx, .{ hand.x, hand.y }, a);
             spend(c.*, cx, .{ hand.x, hand.y }, a -| 3);
@@ -131,7 +132,7 @@ fn nova(env: Env) ![]Canvas {
             9,
         );
         if (r > 1) nova_ring(c.*, cx, r, t, .front);
-        if (vampire_sets.since(t, nova_back + 8)) |a| if (a < 10) {
+        if (ink.since(t, nova_back + 8)) |a| if (a < 10) {
             for (0..4) |k| {
                 const y = gy - 18 - float((a + k * 3) % 10);
                 form_fx.hoop(c.*, cx - 6 + float(k) * 4, y, .pink);
@@ -192,36 +193,36 @@ fn exsanguinate(env: Env) ![]Canvas {
         };
         const lift: f64 = if (t >= exs_burst and t < exs_home + 4) 3 else 0;
         var stacks: f64 = 5;
-        for (exs_pulses) |p| if (vampire_sets.since(t, p)) |a| {
+        for (exs_pulses) |p| if (ink.since(t, p)) |a| {
             stacks -= @min(1.66, float(a) / 4 * 1.66);
         };
         if (t >= exs_home + 8) stacks = @min(4, float(t - exs_home - 8) / 3);
-        const out_r = if (vampire_sets.since(
+        const out_r = if (ink.since(
             t,
             exs_burst,
-        )) |a| vampire_sets.ease_out(float(a) / 7) * exs_reach else 0;
-        const r = if (vampire_sets.since(
+        )) |a| ink.ease_out(float(a) / 7) * exs_reach else 0;
+        const r = if (ink.since(
             t,
             exs_home,
-        )) |a| (1 - vampire_sets.ease_in(float(a) / 8)) * exs_reach else out_r;
+        )) |a| (1 - ink.ease_in(float(a) / 8)) * exs_reach else out_r;
         vampire_sets.shield(c.*, cx, gy - lift, stacks, t, .back);
         var pulse_r: f64 = 0;
-        for (exs_pulses) |p| if (vampire_sets.since(t, p)) |a| if (a < 7) {
-            pulse_r = (1 - vampire_sets.ease_in(float(a) / 7)) * 60;
+        for (exs_pulses) |p| if (ink.since(t, p)) |a| if (a < 7) {
+            pulse_r = (1 - ink.ease_in(float(a) / 7)) * 60;
         };
         if (pulse_r > 2) nova_ring(c.*, cx, pulse_r, t, .back);
         if (r > 1) nova_ring(c.*, cx, r, t, .back);
-        const thorn_age = vampire_sets.since(t, exs_burst + 6);
+        const thorn_age = ink.since(t, exs_burst + 6);
         if (thorn_age) |a| if (t < exs_home) thorns(c.*, cx, exs_reach, a, t, .back);
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
         for (crabs, 0..) |mx, k| {
             const left = mx < cx;
             const reach = @abs(mx - cx) - 6;
             var struck: ?usize = null;
-            if (vampire_sets.since(t, exs_burst)) |a| {
+            if (ink.since(t, exs_burst)) |a| {
                 var at: usize = 0;
                 while (at <= a) : (at += 1) {
-                    if (vampire_sets.ease_out(float(at) / 7) * exs_reach >= reach) {
+                    if (ink.ease_out(float(at) / 7) * exs_reach >= reach) {
                         struck = a - at;
                         break;
                     }
@@ -232,7 +233,7 @@ fn exsanguinate(env: Env) ![]Canvas {
                 9 - float(t - exs_home) * 2,
             )) else 0;
             const near_ring = @abs(reach - exs_reach) < 30;
-            const push = if (struck) |a| vampire_sets.ease_out(float(a) / 6) * 6 else 0;
+            const push = if (struck) |a| ink.ease_out(float(a) / 6) * 6 else 0;
             const x = if (left) mx - push else mx + push;
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
                 .x = x,
@@ -245,8 +246,8 @@ fn exsanguinate(env: Env) ![]Canvas {
                 .pale = if (struck) |a| @min(0.4, float(a) * 0.02) else 0,
             });
             if (struck) |a| {
-                vampire_sets.hit(c.*, x, gy - 10, a, true);
-                vampire_sets.spray(
+                ink.hit(c.*, x, gy - 10, a, true);
+                ink.spray(
                     c.*,
                     x,
                     gy - 10 - speared,
@@ -257,12 +258,12 @@ fn exsanguinate(env: Env) ![]Canvas {
                     if (left) -2.2 else -0.9,
                     2.0,
                 );
-                if (a < 12) vampire_sets.gout(c.*, x, gy - 10 - speared, gy, a, k + 3, 1.2);
-                if (vampire_sets.since(t, exs_home)) |b| for (0..3) |d| vampire_sets.drop_home(
+                if (a < 12) ink.gout(c.*, x, gy - 10 - speared, gy, a, k + 3, 1.2);
+                if (ink.since(t, exs_home)) |b| for (0..3) |d| ink.drop_home(
                     c.*,
                     .{ x, gy - 10 - speared },
                     .{ cx, gy - 14 },
-                    vampire_sets.ease_in(float(b -| d * 2) / 10),
+                    ink.ease_in(float(b -| d * 2) / 10),
                     12 + float(d) * 4,
                 );
             }
@@ -293,16 +294,16 @@ fn exsanguinate(env: Env) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, cx, gy - lift, .{});
         const hand = cast.vampire.mark("hand", frame, cx, gy - lift);
-        for (exs_pulses) |p| if (vampire_sets.since(t, p)) |a| {
+        for (exs_pulses) |p| if (ink.since(t, p)) |a| {
             spend(c.*, cx, .{ hand.x, hand.y }, a);
             spend(c.*, cx, .{ hand.x, hand.y }, a -| 3);
-            if (a < 3) vampire_sets.hit(c.*, cx, gy - 14, a, false);
+            if (a < 3) ink.hit(c.*, cx, gy - 14, a, false);
         };
         if (t >= 7 and t < exs_burst) {
             form_fx.converge(c.*, t, 14, 7, 26, cx, gy - 14, 0, &.{ .red, .pink, .wine }, 9);
             vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy - lift);
         }
-        if (vampire_sets.since(t, exs_full)) |a| if (a < 5) {
+        if (ink.since(t, exs_full)) |a| if (a < 5) {
             form_fx.loop(
                 c.*,
                 cx,
@@ -313,12 +314,12 @@ fn exsanguinate(env: Env) ![]Canvas {
                 if (a < 2) 0 else 3,
                 0,
             );
-            vampire_sets.hit(c.*, cx, gy - 16, a, true);
+            ink.hit(c.*, cx, gy - 16, a, true);
         };
         if (pulse_r > 2) nova_ring(c.*, cx, pulse_r, t, .front);
         if (r > 1) nova_ring(c.*, cx, r, t, .front);
         if (thorn_age) |a| if (t < exs_home) thorns(c.*, cx, exs_reach, a, t, .front);
-        if (vampire_sets.since(t, exs_burst + 8)) |a| if (a < 22) for (0..14) |k| {
+        if (ink.since(t, exs_burst + 8)) |a| if (a < 22) for (0..14) |k| {
             const x = 8 + noise(k, 5) * 192;
             const fall = @mod(float(a) * 4 + noise(k, 6) * 60, 70);
             const y = fall + 4;
@@ -326,9 +327,9 @@ fn exsanguinate(env: Env) ![]Canvas {
                 c.put(x, y, .red);
                 c.put(x, y - 1, .wine);
                 c.put(x, y - 2, .wine);
-            } else vampire_sets.splat(c.*, x, gy + 1, 0.6, a);
+            } else ink.splat(c.*, x, gy + 1, 0.6, a);
         };
-        if (vampire_sets.since(t, exs_home + 8)) |a| if (a < 12) for (0..4) |k| {
+        if (ink.since(t, exs_home + 8)) |a| if (a < 12) for (0..4) |k| {
             const y = gy - 18 - float((a + k * 3) % 10);
             form_fx.hoop(c.*, cx - 6 + float(k) * 4, y, .pink);
         };
@@ -593,7 +594,7 @@ fn living_sword(env: Env, comptime level: u2) ![]Canvas {
         const tf = float(t);
         var cut: ?usize = null;
         var cuts: f64 = 0;
-        for (strikes) |s| if (vampire_sets.since(t, s)) |a| {
+        for (strikes) |s| if (ink.since(t, s)) |a| {
             cut = a;
             cuts += 1;
         };
@@ -622,7 +623,7 @@ fn living_sword(env: Env, comptime level: u2) ![]Canvas {
             const pulse = (t / 2) % 5;
             for (0..5) |k| {
                 const u = float(k) / 5;
-                const p = vampire_sets.arc_at(.{ hand.x + 2, hand.y }, f.at, -6, u);
+                const p = ink.arc_at(.{ hand.x + 2, hand.y }, f.at, -6, u);
                 if (k == pulse) c.put(p[0], p[1], .pink) else if (k % 2 == 0) put_keep(
                     c.*,
                     p,
@@ -643,9 +644,9 @@ fn living_sword(env: Env, comptime level: u2) ![]Canvas {
             if (y < ground_y) c.put(was[0], y, if (age < 4) .red else .wine);
         };
         sword_art(c.*, f.at, f.angle, b, t, 1);
-        for (strikes, 0..) |s, k| if (vampire_sets.since(t, s)) |a| {
-            vampire_sets.hit(c.*, light_mob - 6 + float(k), gy - 11, a, k == 2 or level == 3);
-            vampire_sets.spray(
+        for (strikes, 0..) |s, k| if (ink.since(t, s)) |a| {
+            ink.hit(c.*, light_mob - 6 + float(k), gy - 11, a, k == 2 or level == 3);
+            ink.spray(
                 c.*,
                 light_mob - 6,
                 gy - 10,
@@ -709,7 +710,7 @@ fn forge_path(circle: [2]f64, age: usize) struct { at: [2]f64, angle: f64 } {
     const flown = 1 - (1 - u) * (1 - u);
     const climb = std.math.clamp((flown - 0.55) / 0.45, 0, 1);
     return .{
-        .at = .{ vampire_sets.lerp(circle[0], forge_far_x, flown), circle[1] - climb * climb * 26 },
+        .at = .{ ink.lerp(circle[0], forge_far_x, flown), circle[1] - climb * climb * 26 },
         .angle = -climb * 0.5,
     };
 }
@@ -835,14 +836,14 @@ fn forge(env: Env) ![]Canvas {
             0,
             1,
         );
-        var circle_r = 2 + 9 * vampire_sets.ease_out(grow);
-        if (vampire_sets.since(t, forge_launch)) |a| {
-            circle_r *= 1 - vampire_sets.ease_in(std.math.clamp(float(a) / 5, 0, 1));
+        var circle_r = 2 + 9 * ink.ease_out(grow);
+        if (ink.since(t, forge_launch)) |a| {
+            circle_r *= 1 - ink.ease_in(std.math.clamp(float(a) / 5, 0, 1));
         }
         const b = scaled(great_blade, 0.18 + 0.82 * grow * grow * (3 - 2 * grow));
         var at = [2]f64{ circle[0] - b.grip * 0.2, circle[1] };
         var angle: f64 = 0;
-        const thrown = vampire_sets.since(t, forge_launch);
+        const thrown = ink.since(t, forge_launch);
         if (thrown) |a| {
             const path = forge_path(circle, a);
             at = path.at;
@@ -863,7 +864,7 @@ fn forge(env: Env) ![]Canvas {
                 }
             }
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
-                .x = mx + (if (struck) |a| vampire_sets.ease_out(float(a) / 5) * 8 else 0),
+                .x = mx + (if (struck) |a| ink.ease_out(float(a) / 5) * 8 else 0),
                 .gy = gy,
                 .hurt = if (struck) |a| (if (a < 10) a / 3 else null) else null,
                 .flash = struck == 0,
@@ -871,7 +872,7 @@ fn forge(env: Env) ![]Canvas {
             });
             if (struck) |a| {
                 splash(c.*, mx - 4, gy - 14, a, k * 11 + 5, 1.5);
-                vampire_sets.spray(c.*, mx - 2, gy - 14, gy, a, k * 7 + 81, 12, -0.4, 2.6);
+                ink.spray(c.*, mx - 2, gy - 14, gy, a, k * 7 + 81, 12, -0.4, 2.6);
             }
         }
         try cast.vampire.put(env.arena, c.*, frame, forge_cx, gy, .{});
@@ -888,7 +889,7 @@ fn forge(env: Env) ![]Canvas {
                     circle[0] + @cos(float(t) * 0.5 + float(k)) * circle_r * 0.42 * (1 - u),
                     circle[1] + @sin(float(t) * 0.5 + float(k)) * circle_r * (1 - u),
                 };
-                const p = vampire_sets.arc_at(from, swirl, 10, vampire_sets.ease_in(u));
+                const p = ink.arc_at(from, swirl, 10, ink.ease_in(u));
                 c.put(p[0], p[1], if (k % 3 == 0) .pink else .red);
                 if (life < 6) c.put(p[0], p[1] + 1, .wine);
             }
@@ -905,9 +906,9 @@ fn forge(env: Env) ![]Canvas {
         if (t < forge_launch + 6) forge_circle(c.*, circle, circle_r, grow, t);
         if (thrown) |a| if (a < 6) {
             form_fx.star(c.*, circle[0], circle[1], 6 - float(a), 9 - float(a), &.{ .snow, .pink });
-            vampire_sets.spray(c.*, circle[0], circle[1], gy, a, 91, 8, -1.6, 1.4);
+            ink.spray(c.*, circle[0], circle[1], gy, a, 91, 8, -1.6, 1.4);
         };
-        if (vampire_sets.since(t, forge_dissolve)) |a| {
+        if (ink.since(t, forge_dissolve)) |a| {
             sword_dissolve(c.*, at, angle, b, a, t);
         } else sword_art(c.*, at, angle, b, t, 1);
         if (t >= forge_open + 2 and t < forge_full) {
@@ -923,16 +924,16 @@ fn forge(env: Env) ![]Canvas {
             const rune = @mod(float(t) * 2, @max(1, b.length));
             c.put(at[0] + rune, at[1], .snow);
         }
-        if (vampire_sets.since(t, forge_full)) |a| forge_bling(c.*, at, circle, b.length, a);
-        if (vampire_sets.since(t, forge_dissolve + 8)) |a| {
+        if (ink.since(t, forge_full)) |a| forge_bling(c.*, at, circle, b.length, a);
+        if (ink.since(t, forge_dissolve + 8)) |a| {
             var p: usize = 0;
             while (p < 5) : (p += 1) {
-                const u = vampire_sets.ease_in(std.math.clamp(
+                const u = ink.ease_in(std.math.clamp(
                     (float(a) - float(p) * 2) / 12,
                     0,
                     1,
                 ));
-                vampire_sets.drop_home(
+                ink.drop_home(
                     c.*,
                     .{ forge_far_x + 10, circle[1] - 10 },
                     .{ forge_cx + 2, gy - 13 },
@@ -1030,7 +1031,7 @@ fn whirl_blade_at(whirl: Whirl, k: usize, s: f64, widen: f64, cx: f64) WhirlAt {
     const tier = whirl.tier(k);
     const turn = eased_turn(s, whirl.top_spin, 12) * tier.turn;
     const a = turn + tier.slot * tau;
-    const out = vampire_sets.ease_out(std.math.clamp(s / 12, 0, 1));
+    const out = ink.ease_out(std.math.clamp(s / 12, 0, 1));
     const r = (whirl.radius * tier.r + widen) * out + 6;
     const bob = @sin(s * 0.4 + float(k)) * 1.2;
     const at = [2]f64{ cx + @cos(a) * r, gy - 13 + @sin(a) * r * 0.3 + bob - float(k % 2) * 2 };
@@ -1056,7 +1057,7 @@ fn orbit_smear(c: Canvas, whirl: Whirl, k: usize, s: f64, widen: f64, cx: f64, b
 fn blade_burst(c: Canvas, p: WhirlAt, age: usize, seed: usize) void {
     if (age > 8) return;
     if (age < 2) form_fx.twinkle(c, p.at[0], p.at[1], .pink);
-    vampire_sets.spray(c, p.at[0], p.at[1], gy, age, seed, 6, p.angle, 1.6);
+    ink.spray(c, p.at[0], p.at[1], gy, age, seed, 6, p.angle, 1.6);
 }
 
 /// the ground under the whirl: a thin ring of blood turning, drops flung off it, grass flecks
@@ -1147,8 +1148,8 @@ fn heavy_whirl_strip(env: Env, comptime level: u2) ![]Canvas {
                 .dark = if (struck != null) 0.25 else 0,
             });
             if (struck) |a| {
-                vampire_sets.hit(c.*, x, gy - 10, a, level == 3);
-                vampire_sets.spray(
+                ink.hit(c.*, x, gy - 10, a, level == 3);
+                ink.spray(
                     c.*,
                     x,
                     gy - 10,
@@ -1162,7 +1163,7 @@ fn heavy_whirl_strip(env: Env, comptime level: u2) ![]Canvas {
             }
         }
         try cast.vampire.put(env.arena, c.*, frame, heavy_cx, gy, .{});
-        if (vampire_sets.since(t, whirl_gather)) |a| {
+        if (ink.since(t, whirl_gather)) |a| {
             const hand = cast.vampire.mark("hand", frame, heavy_cx, gy);
             spend(c.*, heavy_cx, .{ hand.x, hand.y }, a);
             if (a < 14) vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy);
@@ -1176,7 +1177,7 @@ fn heavy_whirl_strip(env: Env, comptime level: u2) ![]Canvas {
             const p = whirl_blade_at(whirl, k, s, 0, heavy_cx);
             sword_art(c.*, p.at, p.angle, b, t + k, 1);
         };
-        if (vampire_sets.since(t, end)) |a| for (0..whirl.blades) |k| {
+        if (ink.since(t, end)) |a| for (0..whirl.blades) |k| {
             blade_burst(
                 c.*,
                 whirl_blade_at(whirl, k, float(whirl.spin_for), 0, heavy_cx),
@@ -1227,7 +1228,7 @@ const HoldWiden = struct {
 /// all directions where they were"): from its spot on the orbit straight outward, tip first,
 /// fast, stopped where it hits a crab, else on off the screen
 fn flung_at(whirl: Whirl, k: usize, t: usize, cx: f64) ?WhirlAt {
-    const age = vampire_sets.since(t, hold_fling) orelse return null;
+    const age = ink.since(t, hold_fling) orelse return null;
     const from = whirl_blade_at(
         whirl,
         k,
@@ -1239,7 +1240,7 @@ fn flung_at(whirl: Whirl, k: usize, t: usize, cx: f64) ?WhirlAt {
     const len = @max(0.001, std.math.hypot(out[0], out[1]));
     const ux = out[0] / len;
     const uy = out[1] / len;
-    var reach = vampire_sets.ease_in(std.math.clamp(float(age) / 5, 0, 1)) * 130;
+    var reach = ink.ease_in(std.math.clamp(float(age) / 5, 0, 1)) * 130;
     for (hold_crabs) |mx| {
         if (@abs(ux) < 0.2) continue;
         const near_side: f64 = if (ux > 0) 4 else -4;
@@ -1318,7 +1319,7 @@ fn whirl_hold(env: Env) ![]Canvas {
             if (impaled) |a| struck = a;
             const first_hit = swept.first == 0 or impaled == 0;
             const nudge: f64 = if (struck != null) 3 else 0;
-            const push = if (impaled) |a| vampire_sets.ease_out(float(a) / 5) * 8 else nudge;
+            const push = if (impaled) |a| ink.ease_out(float(a) / 5) * 8 else nudge;
             const x = if (left) mx - push else mx + push;
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
                 .x = x,
@@ -1328,7 +1329,7 @@ fn whirl_hold(env: Env) ![]Canvas {
                 .flash = first_hit,
                 .dark = if (impaled != null) 0.4 else nudge * 0.07,
             });
-            if (struck) |a| vampire_sets.spray(
+            if (struck) |a| ink.spray(
                 c.*,
                 x,
                 gy - 10,
@@ -1355,14 +1356,14 @@ fn whirl_hold(env: Env) ![]Canvas {
         try cast.vampire.put(env.arena, c.*, frame, heavy_cx, gy - lift, .{});
         vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy - lift);
         const hand = cast.vampire.mark("hand", frame, heavy_cx, gy - lift);
-        if (vampire_sets.since(t, whirl_gather)) |a| spend(c.*, heavy_cx, .{ hand.x, hand.y }, a);
+        if (ink.since(t, whirl_gather)) |a| spend(c.*, heavy_cx, .{ hand.x, hand.y }, a);
 
         // a blade forged: a drop leaves the shield and opens into a blade on the orbit
         if (t >= whirl_gather and t < hold_full) {
             var k: usize = 3;
             while (k < blades + 1 and k < hold_blades_max) : (k += 1) {
                 const born = whirl_gather + (k - 3) * 5 + 5;
-                const age = vampire_sets.since(t + 4, born) orelse continue;
+                const age = ink.since(t + 4, born) orelse continue;
                 if (age > 4) continue;
                 const goal = whirl_blade_at(
                     wide,
@@ -1371,7 +1372,7 @@ fn whirl_hold(env: Env) ![]Canvas {
                     (HoldWiden{}).at(born),
                     heavy_cx,
                 );
-                vampire_sets.drop_home(c.*, .{ heavy_cx - 9, gy - 14 }, goal.at, float(age) / 4, 8);
+                ink.drop_home(c.*, .{ heavy_cx - 9, gy - 14 }, goal.at, float(age) / 4, 8);
             }
         }
         if (t >= whirl_gather and t < hold_fling) for (0..blades) |k| {
@@ -1401,7 +1402,7 @@ fn whirl_hold(env: Env) ![]Canvas {
                 c.put(heavy_cx + @cos(a) * r, gy - 14 + @sin(a) * r * 0.45, color);
             }
         }
-        if (vampire_sets.since(t, hold_full)) |a| if (a < 6) {
+        if (ink.since(t, hold_full)) |a| if (a < 6) {
             form_fx.loop(
                 c.*,
                 heavy_cx,
@@ -1412,11 +1413,11 @@ fn whirl_hold(env: Env) ![]Canvas {
                 if (a < 2) 0 else 4,
                 0,
             );
-            if (a < 3) vampire_sets.hit(c.*, heavy_cx, gy - 16, a, true);
+            if (a < 3) ink.hit(c.*, heavy_cx, gy - 16, a, true);
         };
 
         // the fling: every blade out tip first, a ring of light, the blades standing, bursting
-        if (vampire_sets.since(t, hold_fling)) |a| {
+        if (ink.since(t, hold_fling)) |a| {
             if (a < 5) form_fx.loop(
                 c.*,
                 heavy_cx,
@@ -1447,12 +1448,12 @@ fn whirl_hold(env: Env) ![]Canvas {
                 } else blade_burst(c.*, f, t - hold_burst, k * 7 + 1);
             }
         }
-        if (vampire_sets.since(t, hold_burst + 4)) |a| {
-            for (hold_crabs, 0..) |mx, k| vampire_sets.drop_home(
+        if (ink.since(t, hold_burst + 4)) |a| {
+            for (hold_crabs, 0..) |mx, k| ink.drop_home(
                 c.*,
                 .{ mx, gy - 10 },
                 .{ heavy_cx, gy - 14 },
-                vampire_sets.ease_in(std.math.clamp((float(a) - float(k) * 2) / 12, 0, 1)),
+                ink.ease_in(std.math.clamp((float(a) - float(k) * 2) / 12, 0, 1)),
                 14,
             );
         }
@@ -1465,7 +1466,7 @@ fn whirl_hold(env: Env) ![]Canvas {
 fn hold_focus_strength(t: usize) f64 {
     const half = (whirl_gather + hold_full) / 2;
     if (t < half) return 0;
-    if (t < hold_full) return vampire_sets.ease_in(float(t - half) / float(hold_full - half));
+    if (t < hold_full) return ink.ease_in(float(t - half) / float(hold_full - half));
     if (t < hold_burst) return 1;
     return 1 - std.math.clamp(float(t - hold_burst) / 8, 0, 1);
 }

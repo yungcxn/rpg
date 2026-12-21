@@ -7,6 +7,7 @@ const Canvas = @import("../Canvas.zig");
 const FormStrip = @import("../Strip.zig");
 const form_fx = @import("../fx.zig");
 const vampire_sets = @import("../vampire_sets.zig");
+const ink = @import("vampire_ink");
 
 const float = form_fx.float;
 const noise = form_fx.noise;
@@ -42,7 +43,7 @@ fn edge_tear(c: Canvas, from: [2]f64, age: usize, seed: usize) void {
     const x = std.math.clamp(from[0], 1, float(vampire_sets.side_w - 2));
     const y = std.math.clamp(from[1], 1, float(vampire_sets.side_h - 2));
     const a = float(age);
-    vampire_sets.murk(c, x, y, 5 - a * 0.7, 3.5 - a * 0.5, 0.95 - a * 0.15, float(seed));
+    ink.murk(c, x, y, 5 - a * 0.7, 3.5 - a * 0.5, 0.95 - a * 0.15, float(seed));
     for (0..7) |k| {
         const ang = noise(k, seed) * tau;
         const r = 2 + a * (1.2 + noise(k + 2, seed));
@@ -57,7 +58,7 @@ fn edge_tear(c: Canvas, from: [2]f64, age: usize, seed: usize) void {
 /// the tear a bat breaks in through at the screen's edge (round 7: its trail is the flyer's
 /// own, the thread of motes along the whole path read sandy)
 fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, seed: usize) void {
-    const age = vampire_sets.since(t, born) orelse return;
+    const age = ink.since(t, born) orelse return;
     if (age < 6) if (path.at(born)) |from| edge_tear(c, from, age, seed);
 }
 
@@ -84,15 +85,15 @@ const Flick = struct {
     }
 
     fn at(f: Flick, t: usize) ?[2]f64 {
-        const age = vampire_sets.since(t, f.start) orelse return null;
+        const age = ink.since(t, f.start) orelse return null;
         if (age < come) {
-            const u = vampire_sets.ease_in(float(age) / come);
-            return vampire_sets.arc_at(f.edge, f.hand, -8, u);
+            const u = ink.ease_in(float(age) / come);
+            return ink.arc_at(f.edge, f.hand, -8, u);
         }
         const out = age - come;
         if (out < flight) {
-            const u = vampire_sets.ease_out(float(out) / flight);
-            return vampire_sets.arc_at(f.hand, f.targets[0], f.lift, u);
+            const u = ink.ease_out(float(out) / flight);
+            return ink.arc_at(f.hand, f.targets[0], f.lift, u);
         }
         const chain = out - flight;
         const k = chain / (nip_frames + hop);
@@ -104,8 +105,8 @@ const Flick = struct {
                 return .{ target[0] + @cos(a) * 3, target[1] + 2 + @sin(a) * 2 };
             }
             if (k + 1 < f.targets.len) {
-                const u = vampire_sets.ease_out(float(step - nip_frames) / hop);
-                return vampire_sets.arc_at(target, f.targets[k + 1], 9, u);
+                const u = ink.ease_out(float(step - nip_frames) / hop);
+                return ink.arc_at(target, f.targets[k + 1], 9, u);
             }
         }
         const last = f.targets[f.targets.len - 1];
@@ -168,7 +169,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
             var struck: ?usize = null;
             for (live, 0..) |b, i| for (0..b.targets.len) |k| {
                 if ((i % per_flick + k) % crabs.len != ci) continue;
-                const a = vampire_sets.since(t, b.nip_at(k)) orelse continue;
+                const a = ink.since(t, b.nip_at(k)) orelse continue;
                 if (a < nip_frames + 2) struck = a;
             };
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
@@ -185,7 +186,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
         }
         for (live, 0..) |b, i| {
             edge_wake(c.*, b, t, b.start, i + 3);
-            if (vampire_sets.since(t, b.start + come)) |age| if (age < 5) {
+            if (ink.since(t, b.start + come)) |age| if (age < 5) {
                 vampire_sets.coat_burst(c.*, hand[0], hand[1], age, i + 1);
             };
             const at = b.at(t) orelse continue;
@@ -193,7 +194,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
             fly(c.*, at, before, t, i);
         }
         for (live, 0..) |b, i| for (b.targets, 0..) |target, k| {
-            const bit = vampire_sets.since(t, b.nip_at(k)) orelse continue;
+            const bit = ink.since(t, b.nip_at(k)) orelse continue;
             const ground = crabs[(i % per_flick + k) % crabs.len][1];
             if (bit < 12) vampire_sets.nip(
                 c.*,
@@ -203,14 +204,14 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
                 bit,
                 i * 5 + k,
             );
-            vampire_sets.drop_home(
+            ink.drop_home(
                 c.*,
                 .{ target[0], target[1] + 6 },
                 chest,
-                vampire_sets.ease_in(float(bit) / 12),
+                ink.ease_in(float(bit) / 12),
                 12 + float(k) * 4,
             );
-            if (vampire_sets.since(bit, 12)) |p| vampire_sets.pop(c.*, chest[0], chest[1], p);
+            if (ink.since(bit, 12)) |p| ink.pop(c.*, chest[0], chest[1], p);
         };
         vampire_sets.shield(c.*, cx, gy, caught, t, .front);
     }
@@ -264,7 +265,7 @@ fn arrival(b: usize, level: u2) usize {
 /// how far the cloud's front flies: 5 tiles, level 3 7 and more
 fn front_at(t: usize, how: Cloud) f64 {
     const reach: f64 = if (how.level == 3) 150 else 92;
-    return how.cx + 10 + vampire_sets.ease_out(float(t -| release) / sweep) * reach;
+    return how.cx + 10 + ink.ease_out(float(t -| release) / sweep) * reach;
 }
 
 /// where bat `b` of the cloud is at frame t: flying in from the edge, clinging (null: drawn
@@ -276,16 +277,16 @@ fn cloud_at(t: usize, b: usize, how: Cloud) ?[2]f64 {
     if (t < arrive) return null;
     if (t < release) {
         const perch = perches[b % perches.len];
-        const settle = vampire_sets.ease_out(float(t - arrive) / gather_flight);
+        const settle = ink.ease_out(float(t - arrive) / gather_flight);
         if (settle >= 1) return null;
         const from = stream_point(b, 1);
         const sway = @sin(settle * std.math.pi) * 10;
         return .{
-            vampire_sets.lerp(from[0], cx + perch[0], settle) + sway * (noise(b, 9) - 0.5),
-            vampire_sets.lerp(from[1], gy + perch[1], settle) - sway,
+            ink.lerp(from[0], cx + perch[0], settle) + sway * (noise(b, 9) - 0.5),
+            ink.lerp(from[1], gy + perch[1], settle) - sway,
         };
     }
-    const lead = vampire_sets.ease_out(float(t - release) / sweep);
+    const lead = ink.ease_out(float(t - release) / sweep);
     const spread = switch (how.level) {
         0, 1 => 6.0,
         2 => 6.0 + lead * 10,
@@ -304,12 +305,12 @@ fn cloud_at(t: usize, b: usize, how: Cloud) ?[2]f64 {
         return .{ x + away * (1.5 + noise(b, 4)), y - away * away * 0.18 * (0.6 + noise(b, 5)) };
     }
     if (how.level >= 2 and t > release + sweep - 2) {
-        const back = vampire_sets.ease_in(float(t - release - sweep + 2) / 14);
+        const back = ink.ease_in(float(t - release - sweep + 2) / 14);
         if (back >= 1) return null;
         const loop = back * std.math.pi;
         return .{
-            vampire_sets.lerp(x, cx + 2, back) + @sin(loop) * 10,
-            vampire_sets.lerp(y, gy - 12, back) - @sin(loop) * (16 + noise(b, 6) * 8),
+            ink.lerp(x, cx + 2, back) + @sin(loop) * 10,
+            ink.lerp(y, gy - 12, back) - @sin(loop) * (16 + noise(b, 6) * 8),
         };
     }
     return .{ x, y };
@@ -360,7 +361,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
         }
         for (crabs, passed) |mx, age| {
             const hurt: ?usize = if (age) |a| (if (a < 6) a / 2 else null) else null;
-            const thrown = if (level == 3) if (age) |a| vampire_sets.ease_out(
+            const thrown = if (level == 3) if (age) |a| ink.ease_out(
                 float(a) / 8,
             ) * 10 else 0 else 0;
             const lift = if (level == 3) if (age) |a| (if (a < 8)
@@ -380,7 +381,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
         if (t >= gather_from and t < release) {
             vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy);
         }
-        if (vampire_sets.since(t, release)) |age| {
+        if (ink.since(t, release)) |age| {
             vampire_sets.coat_burst(c.*, cx + 4, gy - 14, age, 3);
             vampire_sets.coat_burst(c.*, cx - 2, gy - 8, age -| 1, 4);
             if (level == 3) vampire_sets.coat_burst(c.*, cx + 8, gy - 10, age -| 2, 5);
@@ -410,14 +411,14 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
             const a = age orelse continue;
             if (a < 12) vampire_sets.nip(c.*, mx - 5, gy - 9, gy, a, k * 3 + 1);
             if (level == 3 and a < 12) vampire_sets.nip(c.*, mx + 1, gy - 12, gy, a, k * 3 + 2);
-            vampire_sets.drop_home(
+            ink.drop_home(
                 c.*,
                 .{ mx - 4, gy - 8 },
                 .{ cx + 2, gy - 13 },
-                vampire_sets.ease_in(float(a) / 12),
+                ink.ease_in(float(a) / 12),
                 14,
             );
-            if (a >= 12) vampire_sets.pop(c.*, cx + 2, gy - 13, a - 12);
+            if (a >= 12) ink.pop(c.*, cx + 2, gy - 13, a - 12);
         }
         if (level >= 2 and t > release + sweep + 8) {
             const heal = t - release - sweep - 8;
@@ -491,11 +492,11 @@ fn slot_at(t: usize, b: usize, center: [2]f64) ?[2]f64 {
     const ring = [2]f64{ center[0] + @cos(spin) * 18, center[1] + @sin(spin) * 6 + bob };
     const age = t - born;
     if (age >= ward_entry) return ring;
-    const u = vampire_sets.ease_out(float(age) / ward_entry);
+    const u = ink.ease_out(float(age) / ward_entry);
     const from = stream_point(b, 2);
     return .{
-        vampire_sets.lerp(from[0], ring[0], u),
-        vampire_sets.lerp(from[1], ring[1], u) - @sin(u * std.math.pi) * 8,
+        ink.lerp(from[0], ring[0], u),
+        ink.lerp(from[1], ring[1], u) - @sin(u * std.math.pi) * 8,
     };
 }
 
@@ -527,15 +528,15 @@ fn strike_len(kind: Strike) usize {
 /// the walker: in toward the ring, thrown back when nipped
 fn walker_x(t: usize) f64 {
     const touch = ward_events[3].t + strike_len(.contact);
-    if (t < touch) return vampire_sets.lerp(10, 36, float(t) / float(touch));
-    return vampire_sets.lerp(36, 18, vampire_sets.ease_out(float(t - touch) / 6));
+    if (t < touch) return ink.lerp(10, 36, float(t) / float(touch));
+    return ink.lerp(36, 18, ink.ease_out(float(t - touch) / 6));
 }
 
 fn shot_at(t: usize, center: [2]f64) ?[2]f64 {
     const caught = ward_events[1].t + strike_len(.shot);
     if (t < shot_from or t >= caught) return null;
     const u = float(t - shot_from) / float(caught - shot_from);
-    const sx = vampire_sets.lerp(ward_mobs[3] - 10, center[0] + 24, u);
+    const sx = ink.lerp(ward_mobs[3] - 10, center[0] + 24, u);
     return .{ sx, gy - 10 - @sin(u * std.math.pi) * 6 };
 }
 
@@ -562,11 +563,11 @@ const WardBat = struct {
         const age = t - e.t;
         if (age < len) {
             const from = slot_at(e.t, bat.b, bat.center) orelse goal;
-            return vampire_sets.arc_at(
+            return ink.arc_at(
                 from,
                 goal,
                 6,
-                vampire_sets.ease_in(float(age) / float(len)),
+                ink.ease_in(float(age) / float(len)),
             );
         }
         if (e.kind != .shot and age < len + 2) {
@@ -645,7 +646,7 @@ fn ward(env: Env) ![]Canvas {
         for (ward_mobs, 0..) |mob_x, m| {
             var struck: ?usize = null;
             for (ward_events) |e| if (e.mob == m and e.kind != .shot) {
-                if (vampire_sets.since(t, e.t + strike_len(e.kind))) |a| {
+                if (ink.since(t, e.t + strike_len(e.kind))) |a| {
                     if (a < 6) struck = a;
                 }
             };
@@ -681,7 +682,7 @@ fn ward(env: Env) ![]Canvas {
             c.put(s[0] + 4, s[1] + 1, .rust);
         }
         for (ward_events, 0..) |e, i| {
-            const age = vampire_sets.since(t, e.t + strike_len(e.kind)) orelse continue;
+            const age = ink.since(t, e.t + strike_len(e.kind)) orelse continue;
             const goal = strike_goal(e, center);
             switch (e.kind) {
                 .shot => {
@@ -695,19 +696,19 @@ fn ward(env: Env) ![]Canvas {
                             if (k % 2 == 0) .orange else .sand,
                         );
                     };
-                    vampire_sets.hit(c.*, goal[0], goal[1], age, false);
+                    ink.hit(c.*, goal[0], goal[1], age, false);
                 },
                 .dart, .contact => {
                     if (age >= 2) spent(c.*, goal, age - 2, i);
                     if (age < 12) vampire_sets.nip(c.*, goal[0], goal[1] + 3, gy, age, i * 7 + 2);
-                    vampire_sets.drop_home(
+                    ink.drop_home(
                         c.*,
                         .{ goal[0], goal[1] + 3 },
                         .{ cx + 2, gy - 13 },
-                        vampire_sets.ease_in(float(age) / 12),
+                        ink.ease_in(float(age) / 12),
                         10,
                     );
-                    if (vampire_sets.since(age, 12)) |p| vampire_sets.pop(c.*, cx + 2, gy - 13, p);
+                    if (ink.since(age, 12)) |p| ink.pop(c.*, cx + 2, gy - 13, p);
                 },
             }
         }
@@ -757,7 +758,7 @@ fn hold_born(b: usize) usize {
 fn hold_front(t: usize, rush: Rush) f64 {
     const u = std.math.clamp(float(t -| burst_at) / float(rush.frames), 0, 1);
     const eased = 1 - (1 - u) * (1 - u) * (1 - u);
-    return vampire_sets.lerp(hold_cx + 6, rush.land + 8, eased);
+    return ink.lerp(hold_cx + 6, rush.land + 8, eased);
 }
 
 /// where held bat `b` is: born out of the coat into its ring (inner rings first, each ring
@@ -776,20 +777,20 @@ fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
         var tight: f64 = 1;
         if (t >= charge_full) {
             const drawn = float(t - charge_full) / float(gather_in - charge_full);
-            tight = 1 - vampire_sets.ease_in(drawn);
+            tight = 1 - ink.ease_in(drawn);
         }
         const bob = @sin(float(t) * 0.5 + float(b)) * 1.2;
         const slot = [2]f64{
             hold_cx + @cos(a) * rx * tight,
-            vampire_sets.lerp(gy - 12, cy, tight) + @sin(a) * ry * tight + bob,
+            ink.lerp(gy - 12, cy, tight) + @sin(a) * ry * tight + bob,
         };
         const age = t - born;
         if (age >= hold_entry) return slot;
-        const u = vampire_sets.ease_out(float(age) / hold_entry);
+        const u = ink.ease_out(float(age) / hold_entry);
         const from = stream_point(b, 4);
         return .{
-            vampire_sets.lerp(from[0], slot[0], u),
-            vampire_sets.lerp(from[1], slot[1], u) - @sin(u * std.math.pi) * 10,
+            ink.lerp(from[0], slot[0], u),
+            ink.lerp(from[1], slot[1], u) - @sin(u * std.math.pi) * 10,
         };
     }
     if (t < burst_at) return null;
@@ -800,7 +801,7 @@ fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
         const wobble = @sin(float(t) * 0.8 + float(b) * 1.7) * 1.5;
         return .{ front - row * 4 - @abs(col) * 3.5, gy - 13 + col * 2.6 + wobble };
     }
-    const u = vampire_sets.ease_in(float(t - rush.reform()) / 7);
+    const u = ink.ease_in(float(t - rush.reform()) / 7);
     if (u >= 1) return null;
     const spin = float(t) * 0.7 + float(b) * tau / 7;
     const r = (1 - u) * (8 + float(b % 5) * 2);
@@ -870,7 +871,7 @@ fn speed_lines(c: Canvas, front: f64, t: usize) void {
 fn hold_focus(t: usize, rush: Rush) f64 {
     const half = (hold_start + charge_full) / 2;
     if (t < half) return 0;
-    if (t < charge_full) return vampire_sets.ease_in(float(t - half) / float(charge_full - half));
+    if (t < charge_full) return ink.ease_in(float(t - half) / float(charge_full - half));
     if (t < rush.reform() + 4) return 1;
     return 1 - std.math.clamp(float(t - rush.reform() - 4) / 8, 0, 1);
 }
@@ -964,7 +965,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
 
         // the crabs wait outside; the rush tears through them
         for (crabs, hit_at, 0..) |mx, struck, k| {
-            const knock = if (struck) |a| vampire_sets.ease_out(float(a) / 6) * 8 else 0;
+            const knock = if (struck) |a| ink.ease_out(float(a) / 6) * 8 else 0;
             const tossed = if (struck) |a| a < 8 else false;
             const lift = if (tossed) @sin(float(struck.?) / 8 * std.math.pi) * 6 else 0;
             try vampire_sets.crab(c.*, env.arena, cast, t, .{
@@ -976,7 +977,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 .dark = if (struck != null) 0.25 else 0,
             });
             if (struck) |a| {
-                if (a < 14) vampire_sets.spray(
+                if (a < 14) ink.spray(
                     c.*,
                     mx + knock - 2,
                     gy - 10 - lift,
@@ -987,12 +988,12 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                     -2.2,
                     1.9,
                 );
-                if (a < 3) vampire_sets.hit(c.*, mx - 3, gy - 11, a, true);
-                vampire_sets.drop_home(
+                if (a < 3) ink.hit(c.*, mx - 3, gy - 11, a, true);
+                ink.drop_home(
                     c.*,
                     .{ mx + knock - 3, gy - 9 },
                     .{ rush.land - 2, gy - 13 },
-                    vampire_sets.ease_in(float(a -| 8) / 12),
+                    ink.ease_in(float(a -| 8) / 12),
                     12,
                 );
             }
@@ -1034,7 +1035,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
             form_fx.ghost(c.*, rush_rig, 2, hold_cx, gy, .ink, 0.8 - float(age) * 0.25);
             vampire_sets.coat_burst(c.*, hold_cx, gy - 12, age, 11);
             vampire_sets.coat_burst(c.*, hold_cx + 4, gy - 6, age, 12);
-        } else if (vampire_sets.since(t, rush.reform() + 2)) |age| {
+        } else if (ink.since(t, rush.reform() + 2)) |age| {
             vampire_sets.fx_shadow(c.*, rush.land, gy, @min(6, 2 + float(age) * 0.6));
             const frame: usize = switch (age) {
                 0...3 => 3,
@@ -1063,7 +1064,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 3,
                 float(t),
             );
-            if (age < 5) vampire_sets.dust(c.*, rush.land, gy, age, 12);
+            if (age < 5) ink.dust(c.*, rush.land, gy, age, 12);
             const face = rush_rig.mark("face", frame, rush.land, gy);
             const eye_x = rush.land - (face.x - rush.land);
             if (age < 10 and age % 3 != 2) {
@@ -1073,7 +1074,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
         }
 
         // the full charge flash: a ring of light out of the body and a star
-        if (vampire_sets.since(t, charge_full)) |age| if (age < 6) {
+        if (ink.since(t, charge_full)) |age| if (age < 6) {
             form_fx.loop(
                 c.*,
                 hold_cx,
@@ -1084,7 +1085,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 if (age < 2) 0 else 4,
                 0,
             );
-            if (age < 3) vampire_sets.hit(c.*, hold_cx, gy - 14, age, true);
+            if (age < 3) ink.hit(c.*, hold_cx, gy - 14, age, true);
         };
 
         if (t >= burst_at and t < rush.reform() + 24) {
@@ -1159,9 +1160,9 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 );
             }
         }
-        if (vampire_sets.since(t, rush.reform() + 4)) |age| {
+        if (ink.since(t, rush.reform() + 4)) |age| {
             var p: usize = 10;
-            while (p < 40) : (p += 8) if (vampire_sets.since(age, p)) |pa| vampire_sets.pop(
+            while (p < 40) : (p += 8) if (ink.since(age, p)) |pa| ink.pop(
                 c.*,
                 rush.land - 2,
                 gy - 13,

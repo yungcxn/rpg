@@ -490,6 +490,7 @@ fn tools(
         engine.host.get("shader/dither.zig"),
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "font_face", .module = file_module(b, "src/game/art/base/font_face.zig") },
+        .{ .name = "vampire_ink", .module = file_module(b, "src/game/art/form/vampire/ink.zig") },
     });
     tool_step(b, "px", px, "Pixel art tool, see agent/tool/px.zig");
 

@@ -74,6 +74,8 @@ pub const Input = struct {
     ring: ?fight_form.Id = null,
     // subpixels a tick the wind adds along x to a dash (the vampire's mist step rides it)
     carry: i32 = 0,
+    // a held charge may walk (the vampire's drain only from its level 2)
+    charge_walks: bool = true,
 };
 
 const ledge_hop_ticks = 20;
@@ -450,7 +452,7 @@ fn leveling(self: *Player, input: Input) bool {
 
 fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
     self.mode_ticks += 1;
-    const walking = (input.x != 0 or input.y != 0) and !self.rooted();
+    const walking = (input.x != 0 or input.y != 0) and !self.rooted() and input.charge_walks;
     self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
     if (walking) {
         const pace = @divTrunc(self.shape().run * charge_walk_tenths, 10);

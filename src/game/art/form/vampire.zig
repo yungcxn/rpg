@@ -79,6 +79,74 @@ pub const bite = SheetStrip.facings(
 );
 pub const bite_mouth = [3][2]u8{ .{ 24, 44 }, .{ 24, 38 }, .{ 37, 42 } };
 
+// the drain (Slash&Drink's heavy hold) on its own band, 48 px cells: the rise, the palm out and
+// its pulse, the settle; level 2 lifted, both arms thrown wide (agent/workfiles/art/vampire/
+// sheet.txt)
+const drain_frames = 4;
+const drain_row = 78;
+fn drain_strip(level: u8) SheetStrip.Strips {
+    const tx = 119 + level * 3 * drain_frames * 3;
+    const facing = drain_frames * 3;
+    return SheetStrip.facings(
+        .{ .tx = 0, .ty = 0, .frames = drain_frames, .w = 3, .h = cell_h },
+        .{ .{ tx, drain_row }, .{ tx + facing, drain_row }, .{ tx + 2 * facing, drain_row } },
+    );
+}
+pub const drains = [2]SheetStrip.Strips{ drain_strip(0), drain_strip(1) };
+pub const drain_cell_px = 3 * layout.tile_px;
+
+// the palms of each drain frame, px in its cell: right hand then left, per level and facing
+// (down, up, right; left mirrors right): the export's hand marks less 24, 8 (px raster
+// vamp_drain<n>_<facing> cell 48 48)
+pub const drain_hands = [2][3][drain_frames][2][2]u8{
+    .{
+        // down
+        .{
+            .{ .{ 21, 41 }, .{ 29, 44 } },
+            .{ .{ 22, 40 }, .{ 31, 42 } },
+            .{ .{ 22, 39 }, .{ 31, 42 } },
+            .{ .{ 14, 34 }, .{ 35, 34 } },
+        },
+        // up
+        .{
+            .{ .{ 27, 37 }, .{ 19, 42 } },
+            .{ .{ 26, 35 }, .{ 17, 43 } },
+            .{ .{ 26, 35 }, .{ 17, 43 } },
+            .{ .{ 35, 34 }, .{ 14, 34 } },
+        },
+        // right
+        .{
+            .{ .{ 31, 40 }, .{ 27, 42 } },
+            .{ .{ 33, 38 }, .{ 24, 41 } },
+            .{ .{ 33, 38 }, .{ 24, 41 } },
+            .{ .{ 25, 37 }, .{ 25, 32 } },
+        },
+    },
+    .{
+        // down
+        .{
+            .{ .{ 22, 37 }, .{ 27, 38 } },
+            .{ .{ 22, 33 }, .{ 27, 36 } },
+            .{ .{ 22, 31 }, .{ 27, 36 } },
+            .{ .{ 14, 34 }, .{ 35, 34 } },
+        },
+        // up
+        .{
+            .{ .{ 27, 33 }, .{ 21, 34 } },
+            .{ .{ 26, 29 }, .{ 21, 33 } },
+            .{ .{ 26, 28 }, .{ 21, 33 } },
+            .{ .{ 35, 34 }, .{ 14, 34 } },
+        },
+        // right
+        .{
+            .{ .{ 31, 36 }, .{ 31, 35 } },
+            .{ .{ 31, 31 }, .{ 32, 34 } },
+            .{ .{ 31, 30 }, .{ 31, 34 } },
+            .{ .{ 25, 37 }, .{ 25, 32 } },
+        },
+    },
+};
+
 // the hands of each rake frame, px in its cell: right then left, per rake and facing (down, up,
 // right; left mirrors right), the marks of agent/workfiles/blender/vampire/game.py's export (px
 // raster vamp_rake<n>_<facing> cell 32 48: the # mark hand lines less 32, 8)

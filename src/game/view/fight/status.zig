@@ -8,7 +8,6 @@ const fight_fatigue = @import("fatigue.zig");
 const view_mob = @import("../mob.zig");
 const palette = @import("palette");
 const game_fx_particle = @import("../../fx/particle.zig");
-const particle_kind = @import("../../fx/particle/kind.zig");
 const art_fx = @import("../../art/fx.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -19,6 +18,8 @@ const Game = @import("../../Game.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const Glove = @import("../../system/weapon/Glove.zig");
 const base_ink = @import("../../art/base/ink.zig");
+const DotPen = @import("DotPen.zig");
+const vampire_ink = @import("../../art/form/vampire/ink.zig");
 
 pub const cells = struct {
     pub const annoying = cell.at(21, 48);
@@ -204,45 +205,37 @@ fn flames(
     }
 }
 
-// the rake's wounds on the body (kb/design/forms.txt): a short slash a wound, its lit end up the
-// cut, its ends and its underside ink, side by side over the body's middle, every other one a
-// little higher
-const Wound = enum { ink, dark, body, lit };
-const wound_px = [_]struct { [2]f32, Wound }{
-    .{ .{ -2, 2 }, .ink }, .{ .{ -1, 2 }, .dark }, .{ .{ -1, 1 }, .body }, .{ .{ 0, 0 }, .body },
-    .{ .{ 1, -1 }, .lit }, .{ .{ 2, -2 }, .ink },  .{ .{ 0, 1 }, .ink },
-};
-const wound_colors = std.EnumArray(particle_kind.Bleed, std.EnumArray(Wound, palette.Color)).init(.{
-    .blood = .init(.{ .ink = .ink, .dark = .wine, .body = .red, .lit = .pink }),
-    .oil = .init(.{ .ink = .ink, .dark = .ink, .body = .navy, .lit = .purple }),
-});
-const wound_first_share = 0.3;
-const wound_step_share = 0.2;
-const wound_rise_px = 2;
+// the rake's wounds on the body as the mockup drew them (kb/design/forms.txt): a short slash a
+// wound, its lit end up the cut, a drop running off it to the ground; side by side from the
+// body's middle, every other one a little higher, in the mockup's px of a size 32 crab
+const wound_from = [2]f32{ -7, -8 };
+const wound_step = 5;
+const wound_rise = 2;
+const crab_size = 32;
+const wound_frame_ticks = 2;
 const wound_over = 1;
 
 fn wounds(
     sorted: *Sorted,
     mob_table: *const Mobs,
     statuses: *const Status,
+    tick: u32,
     i: usize,
     key: f32,
 ) void {
     const stacks = statuses.stacks(Status.Carrier.mob(i), .wound);
     if (stacks == 0) return;
-    const body = fixed.box_to_float(mob_table.body_of(i));
-    const colors = wound_colors.getPtrConst(mob_table.row(i).bleeds);
+    const pen = DotPen.bleeding(sorted, key + wound_over, mob_table.row(i).bleeds);
+    const scale = mob_table.size_px(i) / crab_size;
+    const middle = fixed.float_of(mob_table.middle(i)[0]);
+    // the drawn feet (the sprite's sort key) are the mockup's ground
+    const ground = key;
     for (0..stacks) |k| {
         const step: f32 = @floatFromInt(k);
-        const x = body[0] + body[2] * (wound_first_share + wound_step_share * step);
-        const rise: f32 = if (k % 2 == 1) wound_rise_px else 0;
-        const y = body[1] + body[3] / 2 - rise;
-        for (wound_px) |dot| {
-            const sheet_cell = game_fx_particle.shape_cell(.dot, colors.get(dot[1]), false);
-            const at = @Vector(2, f32){ @round(x) + dot[0][0], @round(y) + dot[0][1] };
-            const corner = at - @as(@Vector(2, f32), game_fx_particle.origin);
-            sorted.add_keyed(cell.sprite(corner[0], corner[1], sheet_cell, 1, 1), key + wound_over);
-        }
+        const rise: f32 = if (k % 2 == 1) wound_rise else 0;
+        const x = middle + (wound_from[0] + wound_step * step) * scale;
+        const y = ground + (wound_from[1] - rise) * scale;
+        vampire_ink.wound(pen, x, y, ground, tick / wound_frame_ticks, k);
     }
 }
 
@@ -277,7 +270,7 @@ pub fn add(
     if (!mob_table.alive(i)) return;
     hp_bar(sorted, mob_table, statuses, i, key);
     flames(sorted, mob_table, statuses, tick, i, key);
-    wounds(sorted, mob_table, statuses, i, key);
+    wounds(sorted, mob_table, statuses, tick, i, key);
     piles(sorted, mob_table, statuses, tick, i, key + key_bias.overhead);
 }
 

@@ -1,7 +1,8 @@
-//! tests: the vampire's talons: the rake chain, its smear and cuts, the wounds and what bleeds
+//! tests: the vampire's talons: the rake chain, its sweep and marks, the wounds and what bleeds
 
 const std = @import("std");
 const Status = @import("../../entity/Status.zig");
+const input_control = @import("../../input/control.zig");
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
 const test_util = @import("../test_util.zig");
@@ -25,7 +26,6 @@ fn raking() Game {
 
 const Seen = struct {
     motions: std.EnumSet(combat.Motion) = .empty,
-    kinds: std.EnumSet(particle_kind.Id) = .empty,
     most_wounds: u3 = 0,
 };
 
@@ -36,7 +36,6 @@ fn rake(game: *Game, presses: usize) Seen {
         game.step(test_util.press(.attack));
         for (0..14) |_| {
             if (game.player.mode == .attack) seen.motions.insert(game.player.spec().motion);
-            for (0..game.parts.n) |i| seen.kinds.insert(game.parts.kind[i]);
             seen.most_wounds = @max(seen.most_wounds, wounds(game));
             game.step(.empty);
         }
@@ -54,24 +53,33 @@ test "talons: the rake chain swings right, left, then both hands, on the vampire
     try t.expect(game.mobs.hp[0] < 1000);
 }
 
-test "talons: the wind up glints, each rake smears its hands' path and tears four cuts" {
+fn marks_on(game: *const Game, mob: u8) usize {
+    var n: usize = 0;
+    for (game.runs.talons.marks) |mark| n += @intFromBool(mark.live and mark.mob == mob);
+    return n;
+}
+
+test "talons: each rake keeps its hands' sweep and, landed, a mark on the body it tore" {
     var game = raking();
-    const seen = rake(&game, 1);
-    try t.expect(seen.kinds.contains(.talon_glint));
-    try t.expect(seen.kinds.contains(.talon_smear));
-    try t.expect(seen.kinds.contains(.talon_cut));
+    _ = rake(&game, 1);
+    try t.expect(game.runs.talons.sweep.hands == 1);
+    try t.expectEqual(@as(usize, 1), marks_on(&game, 0));
+    _ = rake(&game, 2);
+    try t.expect(game.runs.talons.sweep.hands == 2);
+    try t.expectEqual(@as(usize, 3), marks_on(&game, 0));
 }
 
 test "talons: a machine bleeds oil, never blood; each landed rake a wound up to three" {
     var game = raking();
     const seen = rake(&game, 6);
-    try t.expect(seen.kinds.contains(.oil_drop));
-    try t.expect(!seen.kinds.contains(.blood_drop) and !seen.kinds.contains(.blood_drip));
+    for (game.runs.talons.marks) |mark| if (mark.live) {
+        try t.expectEqual(particle_kind.Bleed.oil, mark.bleeds);
+    };
     try t.expectEqual(Status.max_for(game.mobs.kind[0], .wound), seen.most_wounds);
     try t.expectEqual(@as(u3, 3), seen.most_wounds);
 }
 
-test "talons: the wounds darken the mob, drip what it bleeds, and close one by one" {
+test "talons: the wounds darken the mob and close one by one" {
     var game = raking();
     _ = rake(&game, 2);
     try t.expectEqual(@as(u3, 2), wounds(&game));
@@ -79,27 +87,25 @@ test "talons: the wounds darken the mob, drip what it bleeds, and close one by o
         .dark,
         view_fight_status.tint(&game.statuses, game.tick, 0),
     );
-    var dripped = false;
     var fell = false;
     var last = wounds(&game);
     for (0..Status.rules.get(.wound).ticks + 30) |_| {
         game.step(.empty);
-        for (0..game.parts.n) |i| dripped = dripped or game.parts.kind[i] == .oil_drip;
         const now = wounds(&game);
         try t.expect(now <= last);
         fell = fell or now == last - 1;
         last = now;
     }
-    try t.expect(dripped and fell);
+    try t.expect(fell);
     try t.expectEqual(@as(u3, 0), wounds(&game));
 }
 
-test "talons: a whiff tears nothing and wounds nothing" {
+test "talons: a whiff sweeps the hands but marks and wounds nothing" {
     var game = raking();
     game.player.dir = .left;
     const seen = rake(&game, 3);
-    try t.expect(!seen.kinds.contains(.talon_cut) and !seen.kinds.contains(.oil_drop));
-    try t.expect(seen.kinds.contains(.talon_smear));
+    try t.expectEqual(@as(usize, 0), marks_on(&game, 0));
+    try t.expect(game.runs.talons.sweep.hands > 0);
     try t.expectEqual(@as(u3, 0), seen.most_wounds);
 }
 
@@ -107,7 +113,8 @@ test "talons: a whiff tears nothing and wounds nothing" {
 const Bitten = struct {
     clung: bool = false,
     most_lift: f32 = 0,
-    sipped: bool = false,
+    // a blood stack gained while it clung
+    drank: bool = false,
     // the bitten mob stood where it was caught as long as he clung
     held: bool = true,
     thrown: bool = false,
@@ -128,24 +135,25 @@ fn bite_once(game: *Game) Bitten {
         seen.clung = seen.clung or game.player.niche.clings;
         seen.most_lift = @max(seen.most_lift, game.player.hop_lift());
         seen.thrown = seen.thrown or game.runs.knocks.flying.isSet(0);
-        for (0..game.parts.n) |i| seen.sipped = seen.sipped or game.parts.kind[i] == .oil_sip;
+        const before = game.player.blood.stacks;
         game.step(.empty);
+        seen.drank = seen.drank or (seen.clung and game.player.blood.stacks > before);
     }
     return seen;
 }
 
-test "talons: the bite leaps onto a mob ahead, clings and sips, then kicks it away" {
+test "talons: the bite leaps onto a mob ahead, clings and drinks, then kicks it away" {
     var game = Game.init_plain();
     game.player.form = .vampire;
     game.mobs.hp[0] = 1000;
     _ = test_util.mob_target(&game, 30);
     const seen = bite_once(&game);
-    try t.expect(seen.clung and seen.held and seen.sipped and seen.thrown);
+    try t.expect(seen.clung and seen.held and seen.drank and seen.thrown);
     try t.expect(seen.most_lift >= 9);
     try t.expect(game.mobs.hp[0] < 1000);
     try t.expectEqual(@as(u3, 1), wounds(&game));
     try t.expectEqual(@as(f32, 0), game.player.hop_lift());
-    try t.expectEqual(@as(u3, 3), game.player.blood.stacks);
+    try t.expectEqual(@as(u3, 1), game.player.blood.stacks);
 }
 
 test "talons: a bite with no mob in its leap lands and bites air: no cling, no hold" {
@@ -155,18 +163,78 @@ test "talons: a bite with no mob in its leap lands and bites air: no cling, no h
     game.player.dir = .left;
     const from = game.player.pos;
     const seen = bite_once(&game);
-    try t.expect(!seen.clung and !seen.sipped);
+    try t.expect(!seen.clung and !seen.drank);
     try t.expect(seen.most_lift > 0 and seen.most_lift < 13);
     try t.expect(game.player.pos[0] < from[0]);
     try t.expectEqual(@as(u3, 0), wounds(&game));
 }
 
-test "talons: the bite fills the blood stacks no further than three, the drain's share above" {
+test "talons: the bite drinks a stack a wound on its mob, its own bite one, three at most" {
+    for ([_]usize{ 0, 1, 2, 3 }, [_]u3{ 1, 2, 3, 3 }) |cuts, drunk| {
+        var game = Game.init_plain();
+        game.player.form = .vampire;
+        game.mobs.hp[0] = 1000;
+        _ = test_util.mob_target(&game, 30);
+        _ = game.statuses.inflict(0, .wound, 3, cuts);
+        _ = bite_once(&game);
+        try t.expectEqual(drunk, game.player.blood.stacks);
+    }
+}
+
+// the vampire facing a still crab of 1000 hp `dx` px ahead with `cuts` wounds, hurt
+fn drainable(dx: i32, cuts: usize) Game {
     var game = Game.init_plain();
     game.player.form = .vampire;
     game.mobs.hp[0] = 1000;
-    game.player.blood.stacks = 4;
-    _ = test_util.mob_target(&game, 30);
-    _ = bite_once(&game);
-    try t.expectEqual(@as(u3, 4), game.player.blood.stacks);
+    _ = test_util.mob_target(&game, dx);
+    _ = game.statuses.inflict(0, .wound, 3, cuts);
+    game.vitals.health = 40;
+    return game;
+}
+
+fn holding(also: ?input_control.Action) input_control.Actions {
+    var acts = test_util.press(.heavy);
+    if (also) |action| acts.insert(action);
+    return acts;
+}
+
+test "talons: the bite held drains a wounded mob ahead: held still, healing, stacks, mana" {
+    var game = drainable(40, 3);
+    const mana = game.vitals.mana;
+    const at = game.mobs.pos[0];
+    for (0..120) |_| {
+        game.step(holding(null));
+        try t.expect(@reduce(.And, game.mobs.pos[0] == at));
+    }
+    try t.expectEqual(combat.Move.charge, game.player.move);
+    try t.expectEqual(@as(u8, 0), game.runs.talons.drained);
+    try t.expect(game.mobs.hp[0] < 1000);
+    try t.expect(game.vitals.health > 40);
+    try t.expect(game.vitals.mana < mana);
+    try t.expect(game.player.blood.stacks > 0);
+    for (0..30) |_| game.step(.empty);
+    try t.expect(game.player.mode != .attack or game.player.move == .charged);
+}
+
+test "talons: the drain drinks faster the more wounds, nothing from an unwounded mob" {
+    var hp_after: [4]u16 = undefined;
+    for (0..4) |cuts| {
+        var game = drainable(40, cuts);
+        for (0..120) |_| game.step(holding(null));
+        hp_after[cuts] = game.mobs.hp[0];
+    }
+    try t.expectEqual(@as(u16, 1000), hp_after[0]);
+    try t.expect(hp_after[1] > hp_after[2] and hp_after[2] > hp_after[3]);
+}
+
+test "talons: the drain stands rooted at its level 1 and walks from level 2" {
+    for ([_]bool{ false, true }) |second| {
+        var game = drainable(40, 3);
+        if (second) game.skilltree.owned.insert(.vampire_drain);
+        for (0..20) |_| game.step(holding(null));
+        const from = game.player.pos;
+        for (0..30) |_| game.step(holding(.down));
+        try t.expectEqual(combat.Move.charge, game.player.move);
+        try t.expectEqual(second, game.player.pos[1] != from[1]);
+    }
 }

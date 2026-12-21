@@ -8,7 +8,13 @@ const Spray = @import("../../fx/Spray.zig");
 
 // the talons, the vampire's class (fight/class.zig files); no parry (player/form/vampire.zig)
 pub const talons = struct {
-    pub const class: combat.Class = .{ .kind = .form };
+    // the heavy held drains: let go past the coil it ends in the settle (a tap still bites), it
+    // ends by itself at its most
+    pub const class: combat.Class = .{
+        .kind = .form,
+        .own_hit_look = true,
+        .charge = .{ .min = 0, .full = bite.windup + 1, .max = drain_most },
+    };
     pub const moves = talon_moves;
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
@@ -39,15 +45,28 @@ const talon_moves = .{
         .chain_from = 13,
         .cancel_from = 17,
     },
-    // the heavy key bites (kb/design/forms.txt the bite); its hold stays plain until the drain
+    // the heavy key bites (kb/design/forms.txt the bite); held through its coil it drains
     .heavy = bite,
     .heavy2 = bite,
-    .charge = .{ .motion = .bite },
-    .charged = bite,
+    .charge = .{ .windup = drain_most, .active = 0, .recover = 0, .motion = .drain },
+    .charged = .{
+        .windup = 0,
+        .active = 0,
+        .recover = 12,
+        .motion = .drain,
+        .damage = 0,
+        .stamina = 0,
+        .charges = false,
+        .chain_from = 8,
+        .cancel_from = 10,
+    },
     .roll_attack = rake(.talon_right),
     .sprint_attack = rake(.talon_left),
     .riposte = .{ .windup = 8, .active = 6, .recover = 16, .motion = .talon_both, .reach = 20 },
 };
+
+// ticks the drain runs at most held (it ends by itself there)
+const drain_most = 600;
 
 // the bite: coiled, a fixed leap along the facing eased out (no homing), latched onto the first
 // mob met through the out part (system/weapon/Talons.zig), then kicked back off it
@@ -61,7 +80,7 @@ const bite = .{
     .sweep = 22,
     .step = 0,
     .stamina = 9,
-    .charges = false,
+    .charges = true,
     .chain_from = 46,
     .cancel_from = 50,
     .niche = .{ .lance = fixed.sub(30), .ease = .expo, .back_hop = fixed.sub(20) },

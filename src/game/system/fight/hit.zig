@@ -167,8 +167,10 @@ pub fn hit_mob_plain(
     if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);
     impact_by(scene, weight, down or hit == .broke);
     const halves = taken / hp.half_heart;
-    system_fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
-    system_fx_particle.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
+    if (!class.by_weapon.get(scene.player.fighter()).own_hit_look) {
+        system_fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
+        system_fx_particle.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
+    }
     if (!down) {
         scene.hit_cue(sound, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
         return taken;

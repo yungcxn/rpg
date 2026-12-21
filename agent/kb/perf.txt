@@ -89,6 +89,11 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
 - hidden window (2026-12-19, debug, ctl --float on i3, 5 s each, sim running): visible 82 % of
   a core, moved to another workspace 5 %; 300 and 301 ticks: nvidia's mailbox present on the
   unmapped window never blocks, the sim and sound go on (kb/design/game.txt hidden windows).
+- hot list (the user 2026-12-21, vampire fx: "try 100% accuracy without rule bypass"): no allow
+  added for the shared vampire fx; src/game/art/form/vampire/trig.zig ports compiler_rt's f64
+  sin and cos (musl kernels, rem_pio2 small and medium) and std's f64 atan2 and hypot, bit for
+  bit (its test sweeps 200 000 angles), so the fx call nothing; the loop's gap and the wound's
+  drip period count without a divide; the 44 mockup strips stay byte equal.
 - hot list (the user 2026-12-19, wpx-fix): 3 integer divides allowed where float divides were
   (Player.carry_on, Rewind.partway, special.fetching; a few ticks each, off the frame path);
   atan2 and sincosf moved into fixed.angle_of and turn_of, 6 atan2 sites gone.

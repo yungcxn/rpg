@@ -71,6 +71,11 @@ pub fn keep_at(x: f64, y: f64, fraction: f64) bool {
     return @as(f64, @floatFromInt(dither.bayer4(column, row))) < fraction * 16;
 }
 
+/// keep_at as the pen of the vampire's shared fx (src/game/art/form/vampire/ink.zig)
+pub fn kept(_: Canvas, x: f64, y: f64, fraction: f64) bool {
+    return keep_at(x, y, fraction);
+}
+
 /// a color through the remap; clear draws nothing
 pub fn put(canvas: Canvas, x: f64, y: f64, color: palette.Color) void {
     canvas.put_index(x, y, @backingInt(color));

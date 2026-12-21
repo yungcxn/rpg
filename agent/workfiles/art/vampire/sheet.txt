@@ -19,3 +19,21 @@ vamp_hurt_right 80 136 cell 32 48 paste face agent/workfiles/art/vampire/face_ri
 vamp_hurt_right 82 136 cell 32 48 flash paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
 vamp_change_down 0 139 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
 vamp_change_flash_down 21 139 cell 48 48 flash
+vamp_rake1_down 30 139 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_rake2_down 38 139 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_rake3_down 46 139 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_rake1_up 54 139 cell 32 48 
+vamp_rake2_up 62 139 cell 32 48 
+vamp_rake3_up 70 139 cell 32 48 
+vamp_rake1_right 78 139 cell 32 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_rake2_right 86 139 cell 32 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_rake3_right 94 139 cell 32 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_bite_down 150 61 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_bite_up 168 61 cell 48 48
+vamp_bite_right 186 61 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_drain_down 119 78 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_drain_up 131 78 cell 48 48
+vamp_drain_right 143 78 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_drain2_down 155 78 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_drain2_up 167 78 cell 48 48
+vamp_drain2_right 179 78 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4

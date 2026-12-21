@@ -151,6 +151,8 @@ pub const twigs = blk: {
 /// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with
 /// its second; a weapon without a twig stays 1
 fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
+    // the talons' level is the drain's track (kb/design/forms.txt levels: a level opens the hold)
+    if (class == .talons) return @intCast(@min(3, self.level(.drain)));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }

@@ -26,6 +26,12 @@ chews: bool = false,
 rounds: u8 = 0,
 // the wind up runs through this many frames from frames[0] by time (Ebur's draw)
 windup_frames: u8 = 1,
+// a held channel (the vampire's drain): frames[0] a while, then frames[1] and frames[2] in turn
+// while held, frames[3] once let go
+pulses: bool = false,
+// a body per level of the class (the drain's): the held weapon's gain picks one, the first named
+// in `body`
+levels: []const SheetStrip.Strips = &.{},
 // a body per weapon level (art/player.zig ebur.leveled), the first level's named here
 leveled: bool = false,
 // which side of the body the wound up blade lies on: behind it seen from the side, or always
@@ -83,6 +89,13 @@ const others = struct {
         .body = art_form_vampire.bite,
         .frames = .{ 0, 1, 2, 4, 5 },
         .chews = true,
+    };
+    // the drain: the rise, the palm pulsing while held, the settle; level 2 lifted, both arms
+    pub const drain: Pose = .{
+        .body = art_form_vampire.drains[0],
+        .frames = .{ 0, 1, 2, 3, 3 },
+        .pulses = true,
+        .levels = &art_form_vampire.drains,
     };
     pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };
     pub const held: Pose = .{ .body = art_player.held, .arc = .chop };

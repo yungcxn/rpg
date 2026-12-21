@@ -189,6 +189,8 @@ pub const Motion = enum(u8) {
     talon_both,
     // the vampire's leap and cling bite: coil, leap, the bites in turn, kick off, crouch
     bite,
+    // the vampire's hand drain (the bite held): the rise, the palm pulsing, the settle
+    drain,
     // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Pose.zig)
     back_cut,
     turn,
@@ -422,6 +424,9 @@ pub const Class = struct {
     roll: ?Roll = null,
     // its hold's times (the glove's count runs longer)
     charge: Charge = .{},
+    // its hits draw their own look (the talons as their mockup drew it): no sparks or oil
+    // thrown off them
+    own_hit_look: bool = false,
 
     // a light past the class's chain is never reached
     pub fn uses(self: Class, move: Move) bool {

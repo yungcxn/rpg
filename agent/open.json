@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-21 16:50",
+      "at": "2026-12-21 18:11",
       "after": [],
       "notes": [],
       "est": 90,
@@ -61,40 +61,11 @@
           ]
         },
         {
-          "id": "vampire-rake-review",
-          "title": "the vampire page: rake and bite in game, sound ideas, the blood economy plan; build",
-          "state": "review",
-          "notes": [
-            "steps 1-4: rake look, rake sound a b c, bite look (stacks fill), crunch a b c",
-            "steps 5-11: the blood economy over all sets, open choices in step 11",
-            "after the picks: drop the unpicked vamp_rake_*, crunch recipes, listen swaps"
-          ],
-          "page": "2026-12-21-vampire-rake"
-        },
-        {
           "id": "vampire-bite",
           "title": "Slash&Drink heavy: the leap and cling bite, its drops fly home in the heal style",
           "state": "done",
           "notes": [
             "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
-          ]
-        },
-        {
-          "id": "vampire-drain",
-          "title": "Slash&Drink heavy hold: the hand drain, drops into the claws, walk at level 2",
-          "state": "waits",
-          "notes": [
-            "the drained mob is held still (the user 2026-12-21)",
-            "target, cost, gain wait on the blood economy (page steps 5-11)",
-            "level 2: walks, both hands, drops into the claws (design/forms.txt)"
-          ]
-        },
-        {
-          "id": "vampire-drain-finisher",
-          "title": "the drain level 3 finisher: ideas a b c on a page, then build the pick",
-          "state": "idea",
-          "notes": [
-            "level 3 opens the full charge finisher (design/forms.txt levels); round 14 left it open"
           ]
         },
         {
@@ -107,100 +78,102 @@
           ]
         },
         {
-          "id": "vampire-mist-step",
-          "title": "the vampire's roll as the mist step: take c river, ribbon, eyes, no landing",
-          "state": "idea",
-          "notes": [
-            "design/forms.txt take c; plans/forms.txt the swell and cut sound, no landing"
-          ]
+          "id": "vampire-clips-clean",
+          "title": "the page clips play only the move: no combo ticks or mob beeps",
+          "state": "done",
+          "notes": []
         },
         {
-          "id": "form-weapon-cycle",
-          "title": "swap cycles a form's 2 or 3 weapons in every form (the cyborg's arm cycle as the rule)",
-          "state": "idea",
-          "notes": [
-            "fight/form/cyborg.zig Arm, next, owned: generalize into the form's weapons",
-            "right hand sealed while morphed, the left hand stays (design/forms.txt)",
-            "after the start set: the cycle is needed once a second set lands"
-          ]
+          "id": "vampire-fx-shared",
+          "title": "rake and bite drawn in game by the mockups' own fx code (shared, byte equal)",
+          "state": "done",
+          "notes": []
         },
         {
-          "id": "vampire-shadow",
-          "title": "Shadow in game: the jaws, the coat wings with the toss back, the abyss dive; levels",
-          "state": "idea",
+          "id": "vampire-drain-built",
+          "title": "the drain in game: the bite held, levels 1 and 2, from wounded mobs",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-economy-core",
+          "title": "blood economy core: the 4 s leak always, the bite a stack a wound",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-fx-no-calls",
+          "title": "the vampire fx with no math call or divide on the frame path, bit exact",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-slash-drink",
+          "title": "Slash&Drink to the mockups: rake, bite, the drain levels 1 2, clean sound clips",
+          "state": "review",
           "notes": [
-            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)",
-            "sounds: the forge full charge bling ideas, the crescent tear, the beast clap"
+            "page: rake, bite, drain beside the mockups; sounds a b c only the move; oil a b c",
+            "built: shared fx (art/form/vampire/ink.zig), drain levels 1 2, economy leak and bite",
+            "open after the page: the drain sound, level 3 finisher ideas, down and up checks"
+          ],
+          "page": "2026-12-21-vampire-slash-drink"
+        },
+        {
+          "id": "vampire-blood-economy",
+          "title": "blood economy: the leak, the wound gate, bite 1 a wound, dead vein, hp spend",
+          "state": "ready",
+          "notes": [
+            "built: leak 1 a 4 s always, bite a stack a wound (3 most), drain from wounds only",
+            "left: dead vein (Veinleash), Bloodslash hp spend (flagged), beast mana (Shadow)"
           ]
         },
         {
           "id": "vampire-batcall",
-          "title": "Batcall in game: flick, cloud, the ward, the rush (dusk focus), echo trail; levels",
-          "state": "idea",
+          "title": "Batcall in game: flick 1 2 3 hops, the cloud, the ward, the rush (dusk focus), echoes",
+          "state": "ready",
           "notes": [
-            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)",
-            "sounds: cyborg-3 dash for the bats"
+            "the spec: px page set_flick, set_flick3, set_cloud, set_ward, set_rush3 (design/forms.txt)"
           ]
         },
         {
           "id": "vampire-veinleash",
-          "title": "Veinleash in game: lash, sever, bind, heave, thorn, reel, lance, web, haul, tear",
-          "state": "idea",
+          "title": "Veinleash in game: the lash, the haul and the tear, the crimson reel",
+          "state": "ready",
           "notes": [
-            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)"
+            "the spec: px page set_lash, set_haul, set_tear, set_reel_full (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-shadow",
+          "title": "Shadow in game: the jaws, the coat wings and crescent, the toss back, the abyss dive",
+          "state": "ready",
+          "notes": [
+            "the spec: px page set_jaws, set_ladder, set_abyss (design/forms.txt, round 14 final)"
           ]
         },
         {
           "id": "vampire-bloodslash",
-          "title": "Bloodslash in game: the swords, the forge circle, the whirl of blades and its hold",
-          "state": "idea",
+          "title": "Bloodslash in game: the swords, the forge circle, the whirl and its held shot",
+          "state": "ready",
           "notes": [
-            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)"
+            "the spec: px page set_sword1, set_forge, set_whirl2, set_whirl_hold (design/forms.txt)"
           ]
         },
         {
-          "id": "vampire-set-names",
-          "title": "the five set names on the hud and in the tree (the hud font needs the &)",
-          "state": "idea",
+          "id": "vampire-rest",
+          "title": "the rest: mist step, weapon cycle, set names on hud and tree, eye light, dusk fixes",
+          "state": "ready",
           "notes": [
-            "Slash&Drink from the start, four found or earned in the tree (design/forms.txt)"
+            "subs folded in: mist-step, form-weapon-cycle, set-names, change-eye-light, dusk-mist-seam",
+            "sprite-dither-keep, vampire-kb-drift"
           ]
         },
         {
-          "id": "vampire-change-eye-light",
-          "title": "the change's red eye light stops at its last frame (a pop at night?)",
+          "id": "vampire-page",
+          "title": "one review page: a step per group above, the mockup beside the game at 8x",
           "state": "idea",
           "notes": [
-            "VampireChange.light: eyes light only flare..stand, then none; read in code, not seen",
-            "the red_eyes glow (view/forms/vampire.zig) has no light: page b's spill not picked"
-          ]
-        },
-        {
-          "id": "dusk-mist-seam",
-          "title": "vampire dusk look kit_mist: structure seam frames 2 and 5",
-          "state": "idea",
-          "notes": [
-            "px raster kit_mist KITS_VLOOK=dusk: seam at 28,30 to 29,32 (collar hair_back), 2 frames",
-            "px kitframes keeps the grid with a warning; fix the model or accept the seam"
-          ]
-        },
-        {
-          "id": "sprite-dither-keep",
-          "title": "a sprite drawn with a 4x4 dither share (vampire dusk)",
-          "state": "idea",
-          "notes": [
-            "layout.Sprite is x, y, cell, size: no share; px page vampire_night.zig dithers in 2d",
-            "engine change (renderer sprite field or cell bits + shader); the vampire lane waits on it"
-          ]
-        },
-        {
-          "id": "vampire-kb-drift",
-          "title": "vampire kb lines that disagree with kb/design/forms.txt",
-          "state": "idea",
-          "notes": [
-            "plans/forms.txt 'no bats as particles' vs the sent bat swarm (design wins)",
-            "faces: red since lane vampire-eyes (2026-12-07), plans/forms.txt and plans/ui.txt too",
-            "plans/forms.txt: sand or orange eyes, the drain grab latch; the user dropped the latch"
+            "the user 2026-12-21: build all, then show; sound picks and the finisher ideas on it"
           ]
         }
       ]

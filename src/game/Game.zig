@@ -443,6 +443,8 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina == 0;
+    const drain_walks = self.skilltree.blade_gain(.talons) >= 1;
+    input.charge_walks = self.player.fighter() != .talons or drain_walks;
     input.mana = @intCast(self.vitals.mana / health.part);
     input.circle_lit = self.runs.fire.on;
     input.riposte_ok = fight_hit.riposte_target(self.make_scene()) != null;

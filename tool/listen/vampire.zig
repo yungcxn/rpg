@@ -3,7 +3,7 @@
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
 
-// the rake chain twice on a still crab, the weapon alone (Clip.not_the_weapon)
+// the rake chain twice on a still crab, only the rake heard
 const rakes = Clip.times("tap attack\nstep 10\ntap attack\nstep 10\ntap attack\nstep 50\n", 2);
 const crab: Clip.Place = .{ .mob = 12 };
 
@@ -12,7 +12,7 @@ fn idea(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip
         .name = name,
         .form = .vampire,
         .at = crab,
-        .mute = Clip.not_the_weapon,
+        .only = .initMany(&.{ .vamp_rake_a, .vamp_rake_hit_a }),
         .swap = swap,
         .script = rakes,
     };
@@ -26,7 +26,10 @@ fn crunch(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Cl
         .name = name,
         .form = .vampire,
         .at = crab,
-        .mute = Clip.not_the_weapon,
+        .only = .initMany(&.{
+            .vamp_bite_coil, .vamp_bite_leap,  .vamp_bite_crunch_a,
+            .vamp_bite_gulp, .vamp_bite_shove,
+        }),
         .swap = swap,
         .script = bites,
     };
@@ -43,7 +46,7 @@ pub const clips = [_]Clip{
         .name = "wolf_claws",
         .form = .wolf,
         .at = crab,
-        .mute = Clip.not_the_weapon,
+        .only = .initMany(&.{ .claw, .rake }),
         .script = rakes,
     },
 };

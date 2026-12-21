@@ -63,36 +63,11 @@ pub const Id = enum(u8) {
     light_line,
     light_star,
     arrow_puff,
-    talon_glint,
-    talon_smear,
-    talon_cut,
-    blood_drop,
-    blood_drip,
-    blood_fleck,
-    oil_drop,
-    oil_drip,
-    oil_fleck,
-    blood_sip,
-    oil_sip,
-    bite_mote,
-    bite_murk,
-    bite_chip,
 };
 
 /// what a struck body bleeds (the mob row's `bleeds`): a machine oil, flesh blood, the same in
-/// all but colour (kb/design/forms.txt oil)
+/// all but colour (kb/design/forms.txt oil; view/fight/Pen.zig its colours)
 pub const Bleed = enum { oil, blood };
-const Bled = struct { drop: Id, drip: Id, fleck: Id, sip: Id };
-pub const bled = std.EnumArray(Bleed, Bled).init(.{
-    .oil = .{ .drop = .oil_drop, .drip = .oil_drip, .fleck = .oil_fleck, .sip = .oil_sip },
-    .blood = .{
-        .drop = .blood_drop,
-        .drip = .blood_drip,
-        .fleck = .blood_fleck,
-        .sip = .blood_sip,
-    },
-});
-
 const mist_steps: []const Step = &.{
     look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),
     look(.blue, .wide), look(.blue, .wide), look(.navy, .wide), look(.navy, .dot),
@@ -619,121 +594,4 @@ pub const specs = std.enums.EnumArray(Id, Spec).init(.{
         .gravity = -0.02,
         .drag = 0.88,
     },
-    // the vampire's talons shining as a rake winds up
-    .talon_glint = .{
-        .steps = &.{ look(.snow, .plus), look(.snow, .dot), look(.pink, .dot) },
-        .life = .{ 4, 5 },
-        .gravity = 0,
-        .grip = 1,
-        .glow = true,
-    },
-    // a rake's smear along the hand's path, its lead pink, going dark as the coat
-    .talon_smear = .{
-        .steps = &.{ look(.pink, .dot), look(.purple, .dot), look(.navy, .dot), look(.navy, .dot) },
-        .life = .{ 4, 4 },
-        .gravity = 0,
-        .drag = 0.45,
-        .grip = 1,
-        .line = 24,
-        .trail = 4,
-        .line_shade = .navy,
-    },
-    // a talon's cut torn across a struck body: bright, cooling to pink
-    .talon_cut = .{
-        .steps = &.{
-            look(.snow, .dot), look(.snow, .dot), look(.peach, .dot), look(.pink, .dot),
-            look(.pink, .dot),
-        },
-        .life = .{ 6, 7 },
-        .gravity = 0,
-        .drag = 0.8,
-        .grip = 1,
-        .line = 24,
-        .trail = 8,
-        .line_shade = .pink,
-    },
-    // blood out of a cut: jets that fly, fall and fleck the ground; a wound's slow drip
-    .blood_drop = bleed_drop(.{ .red, .red, .wine }, .blood_fleck),
-    .blood_drip = bleed_drip(.{ .pink, .red, .red }, .blood_fleck),
-    .blood_fleck = bleed_fleck(.{ .red, .wine, .wine }),
-    // a machine's oil, the same in all but colour: a purple sheen on navy, going black
-    .oil_drop = bleed_drop(.{ .purple, .navy, .navy }, .oil_fleck),
-    .oil_drip = bleed_drip(.{ .purple, .navy, .navy }, .oil_fleck),
-    .oil_fleck = bleed_fleck(.{ .navy, .navy, .ink }),
-    .blood_sip = bleed_sip(.{ .pink, .red }),
-    .oil_sip = bleed_sip(.{ .purple, .navy }),
-    // the bite's coil: red and dark motes drawn in to the body
-    .bite_mote = .{
-        .steps = &.{ look(.navy, .dot), look(.red, .dot), look(.red, .dot) },
-        .life = .{ 6, 7 },
-        .gravity = 0,
-        .grip = 1,
-    },
-    // the leap's murk: dark wisps left behind, thinning
-    .bite_murk = .{
-        .steps = &.{
-            look(.purple, .blob), look(.navy, .blob), look(.navy, .wide), look(.ink, .dot),
-        },
-        .life = .{ 10, 14 },
-        .gravity = -0.01,
-        .drag = 0.85,
-        .grip = 1,
-    },
-    // the crunch: fang white chips flying off the bite, going pink
-    .bite_chip = .{
-        .steps = &.{ look(.snow, .dot), look(.pink, .dot), look(.pink, .dot) },
-        .life = .{ 4, 5 },
-        .gravity = 0,
-        .drag = 0.7,
-        .grip = 1,
-    },
 });
-
-// a drop the bite draws out hopping up into the mouth, gone as it gets there (no splash)
-fn bleed_sip(colors: [2]palette.Color) Spec {
-    return .{
-        .steps = &.{ look(colors[0], .dot), look(colors[1], .dot) },
-        .life = .{ 7, 7 },
-        .gravity = 0.2,
-        .grip = 0,
-    };
-}
-
-fn bleed_drop(colors: [3]palette.Color, fleck: Id) Spec {
-    return .{
-        .steps = &.{ look(colors[0], .dot), look(colors[1], .dot), look(colors[2], .dot) },
-        .life = .{ 34, 44 },
-        .gravity = 0.24,
-        .grip = 0,
-        .streak = true,
-        .splash = fleck,
-    };
-}
-
-fn bleed_drip(colors: [3]palette.Color, fleck: Id) Spec {
-    return .{
-        .steps = &.{ look(colors[0], .dot), look(colors[1], .tall), look(colors[2], .tall) },
-        .life = .{ 40, 50 },
-        .gravity = 0.05,
-        .grip = 0,
-        .splash = fleck,
-    };
-}
-
-// lies where it lands a while, darkening
-fn bleed_fleck(colors: [3]palette.Color) Spec {
-    return .{
-        .steps = &.{ look(colors[0], .dot), look(colors[1], .dot), look(colors[2], .dot) },
-        .life = .{ 36, 50 },
-        .grip = 0,
-    };
-}
-
-test "what bleeds: each drop and drip splashes into its own fleck, oil and blood alike" {
-    for (bled.values) |bleeds| {
-        try std.testing.expectEqual(@as(?Id, bleeds.fleck), specs.get(bleeds.drop).splash);
-        try std.testing.expectEqual(@as(?Id, bleeds.fleck), specs.get(bleeds.drip).splash);
-        const oil = specs.get(bled.get(.oil).drop);
-        try std.testing.expectEqual(oil.gravity, specs.get(bleeds.drop).gravity);
-    }
-}

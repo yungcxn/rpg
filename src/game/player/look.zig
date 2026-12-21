@@ -67,7 +67,10 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
     const own = player.shape().cells(player.scariness).bodies.getPtrConst(move_spec.motion).*;
-    const body = (own orelse move_pose.body).get(turned(player, move_spec, move_pose.rounds));
+    const levels = move_pose.levels;
+    const by_level = if (levels.len > 0) levels[@min(player.gain, levels.len - 1)] else null;
+    const strips = by_level orelse own orelse move_pose.body;
+    const body = strips.get(turned(player, move_spec, move_pose.rounds));
     return if (move_pose.leveled) art_player.ebur.leveled(body, player.gain) else body;
 }
 
@@ -152,6 +155,7 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         .attack => {
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
+            if (move_pose.pulses) return pulsed(player, move_pose);
             if (!move_pose.strides) {
                 const at = combat.phase(move_spec, player.mode_ticks);
                 if (move_pose.chews and at >= 1) return chewed(player, move_pose, at);
@@ -180,6 +184,18 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         },
     };
     return (player.mode_ticks / per) % body.frames;
+}
+
+// a held channel: the rise for its first ticks, then the pulse in turn; the settle once let go
+const rise_ticks = 8;
+const pulse_ticks = 8;
+
+fn pulsed(player: *const Player, move_pose: *const Pose) u32 {
+    if (player.move != .charge) return move_pose.frames[3];
+    const pressed = class.spec(player.fighter(), player.charge_from);
+    const held = player.mode_ticks -| pressed.windup;
+    if (held < rise_ticks) return move_pose.frames[0];
+    return move_pose.frames[1] + held / pulse_ticks % 2;
 }
 
 // a bite past its wind up: the leap until it clings, then the bites in turn through the out

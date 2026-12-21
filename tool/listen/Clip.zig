@@ -38,6 +38,9 @@ answered: bool = false,
 // a/b pages: sounds left out, and sounds heard as others in their place
 mute: std.EnumSet(sim.recipe.Id) = .empty,
 swap: []const [2]sim.recipe.Id = &.{},
+// a/b pages of one move: only these are heard (the user 2026-12-21: combo ticks and mob beeps
+// left in read as ambience); taken before the swap
+only: ?std.EnumSet(sim.recipe.Id) = null,
 
 pub fn times(comptime text: []const u8, comptime count: usize) []const u8 {
     var out: []const u8 = "";
@@ -188,7 +191,8 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
             }
             while (true) {
                 game.step(ctl.actions());
-                game.sounds = game.sounds.without(ambient.unionWith(clip.mute));
+                const left_out = if (clip.only) |heard| heard.complement() else ambient;
+                game.sounds = game.sounds.without(left_out.unionWith(clip.mute));
                 for (clip.swap) |pair| for (game.sounds.entries[0..game.sounds.len]) |*entry| {
                     if (entry.sound == pair[0]) entry.sound = pair[1];
                 };
