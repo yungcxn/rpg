@@ -272,6 +272,43 @@ BEAT_W = lean(root=("loc", 0, 0, -0.6), pivot=(18, 0, 0), spine=(6, 0, 0), neck=
 FOLLOW_W = dict(BEAT_W, pivot=(12, 0, 0), upperarm_L=(-20, 0, -10), upperarm_R=(-20, 0, 10),
                 forearm_L=(-40, 0, 0), forearm_R=(-40, 0, 0))
 
+# round 13: "bring the player a bit in action he just sadly stands there": the rope is lashed
+# back with his whole body, the crack jolts him upright, he rises as it unrolls, then sinks into
+# a crouch gathering the charge in two steps
+LASH_W = lean(root=("loc", 0, 0, -0.5), pivot=(16, 0, 0), spine=(8, 0, 0), neck=(-14, 0, 0),
+              upperarm_L=(70, 0, -25), upperarm_R=(70, 0, 25), forearm_L=(-10, 0, 0),
+              forearm_R=(-10, 0, 0), thigh_L=(-26, 0, 0), shin_L=(18, 0, 0),
+              thigh_R=(20, 0, 0), shin_R=(12, 0, 0))
+CRACK_W = lean(root=("loc", 0, 0, 0.3), pivot=(-6, 0, 0), spine=(-14, 0, 0), neck=(-8, 0, 0),
+               upperarm_L=(45, 0, -35), upperarm_R=(45, 0, 35), forearm_L=(-30, 0, 0),
+               forearm_R=(-30, 0, 0), thigh_L=(-10, 0, 0), shin_L=(6, 0, 0))
+SPREAD_W = lean(root=("loc", 0, 0, 0.6), pivot=(2, 0, 0), spine=(-10, 0, 0), neck=(-6, 0, 0),
+                upperarm_L=(10, 0, -75), upperarm_R=(10, 0, 75), forearm_L=(-25, 0, 0),
+                forearm_R=(-25, 0, 0))
+GATHER_W = lean(root=("loc", 0, 0, -1.0), pivot=(10, 0, 0), spine=(10, 0, 0), neck=(-12, 0, 0),
+                upperarm_L=(25, 0, -40), upperarm_R=(25, 0, 40), forearm_L=(-60, 0, 0),
+                forearm_R=(-60, 0, 0), thigh_L=(-30, 0, 0), shin_L=(30, 0, 0),
+                thigh_R=(-12, 0, 0), shin_R=(24, 0, 0))
+GATHER_DEEP = dict(GATHER_W, root=("loc", 0, 0, -1.4), spine=(16, 0, 0), neck=(-16, 0, 0),
+                   forearm_L=(-80, 0, 0), forearm_R=(-80, 0, 0), thigh_L=(-40, 0, 0),
+                   shin_L=(40, 0, 0), thigh_R=(-18, 0, 0), shin_R=(32, 0, 0))
+# round 13: "between frame 11 and 12 we need more detailing its just jumping to the normal
+# idle": the coat lands on his back swung out behind, sways forward past him, he sets the
+# collar with one hand and tugs it straight
+COAT_ON = lean(root=("loc", 0, 0, 0.3), pivot=(4, 0, 0), spine=(-6, 0, 0), neck=(-4, 0, 0),
+               upperarm_L=(35, 0, -20), upperarm_R=(35, 0, 20), forearm_L=(-20, 0, 0),
+               forearm_R=(-20, 0, 0), cape=(30, 0, 0), cape_low=(18, 0, 0),
+               drape=("scale", 1.08))
+SWAY_ON = lean(root=("loc", 0, 0, -0.4), pivot=(2, 0, 0), spine=(4, 0, 0),
+               upperarm_L=(10, 0, -8), upperarm_R=(10, 0, 8), forearm_L=(-15, 0, 0),
+               forearm_R=(-15, 0, 0), cape=(-8, 0, 0), cape_low=(-10, 0, 0),
+               drape=("scale", 1.03))
+COLLAR = lean(root=("loc", 0, 0, 0.1), spine=(-4, 0, 0), neck=(-8, 0, 0),
+              upperarm_R=(-55, 0, 20), forearm_R=(-125, 0, 0), upperarm_L=(5, 0, -6),
+              cape=(6, 0, 0), cape_low=(4, 0, 0))
+TUG = lean(root=("loc", 0, 0, -0.1), neck=(2, 0, 0), upperarm_R=(-40, 0, 14),
+           forearm_R=(-100, 0, 0), cape=(-2, 0, 0), cape_low=(-2, 0, 0))
+
 
 def mix(a, b, u):
     pa, pb = V.pose(**a), V.pose(**b)
@@ -292,6 +329,9 @@ move("wingshot", 55000, [
     (DRAW_W, COATLESS), (BEAT_W, COATLESS), (FOLLOW_W, COATLESS),
     (mix(FOLLOW_W, K.SETTLE, 0.5), COATLESS), (K.SETTLE, CLOSED),
     (mix(K.SETTLE, STAND, 0.5), CLOSED), (STAND, CLOSED),
+    (LASH_W, COATLESS), (CRACK_W, COATLESS), (SPREAD_W, COATLESS), (GATHER_W, COATLESS),
+    (COAT_ON, CLOSED), (SWAY_ON, CLOSED), (COLLAR, CLOSED), (TUG, CLOSED),
+    (mix(TUG, STAND, 0.5), CLOSED), (GATHER_DEEP, COATLESS),
 ])
 # round 13, the way back as a turn: he spins once on the spot while the coat whirls round him,
 # the follow through's pose seen from the front, the left and the back
