@@ -45,6 +45,13 @@ agent/workfiles/art/rounds/<asset>.txt
   every rasterize, so a re-export keeps the hand px exact and only the render's own px move
   (wolf: agent/workfiles/art/wolf/patch, 492 px). Record before the next re-export, never after it.
 - the critic role gets the 6x crops of the named spots, the complaint list and taste.txt.
+- a verdict on a part reaches every move that shows it (the user 2026-12-21, "dont you verify":
+  the round 9 coat way back went into the abyss, the ladder kept its wings): grep the part's
+  code for every move that draws it; the page lists each one.
+- motion checked frame by frame on the strip, not from the code (same day, the leap): a body in
+  flight leads with its head along its path, down on the fall; it meets the ground with the
+  part that leads. Page text claims only what a named frame shows (round 11 said "nose first"
+  where the code flattened the beast before the landing).
 - the user does no visual work (no marking, no drawing): the agent locates every spot.
 
 1. brief (before any pixel):

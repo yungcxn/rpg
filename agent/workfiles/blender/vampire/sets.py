@@ -284,13 +284,13 @@ def mix(a, b, u):
     return out
 
 
-# round 8: "frame 25 to 26 jump too much": in-betweens on the way back from the stroke and into
-# the closed coat
+# round 11: "after the attack not back to wings but the coat thrown around the body and re
+# worn": from the stroke's follow through he settles into the coat thrown round him (the cloak
+# px page draws over his front), then stands
 move("wingshot", 55000, [
     (STAND, CLOSED), (GRIP, V.WINGS), (FLING, COATLESS), (HOLD_W, COATLESS),
     (DRAW_W, COATLESS), (BEAT_W, COATLESS), (FOLLOW_W, COATLESS),
-    (mix(FOLLOW_W, READY, 1 / 3), COATLESS), (mix(FOLLOW_W, READY, 2 / 3), COATLESS),
-    (READY, COATLESS), (mix(READY, K.SETTLE, 0.5), CLOSED), (K.SETTLE, CLOSED),
+    (mix(FOLLOW_W, K.SETTLE, 0.5), COATLESS), (K.SETTLE, CLOSED),
     (mix(K.SETTLE, STAND, 0.5), CLOSED), (STAND, CLOSED),
 ])
 

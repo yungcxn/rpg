@@ -40,8 +40,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-21 05:28",
-      "secs": 29.19,
+      "at": "2026-12-21 06:07",
+      "secs": 28.630681699,
       "budget": 20,
       "cmd": "zig build",
       "note": ""
@@ -52,8 +52,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 13:09",
-      "secs": 72.340678804,
+      "at": "2026-12-21 06:07",
+      "secs": 28.566359417,
       "budget": 20,
       "cmd": "zig build install test",
       "note": ""
@@ -67,12 +67,12 @@
     },
     {
       "at": "2026-12-07 19:25",
-      "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Again 2026-12-14: the art tools binary (art.cli tests), only its usage stderr and \"failed command\" shown (tail -15), green on the rerun. Again 2026-12-14 (tools pass): one test binary failed in test-quick beside two ReleaseFast builds, its output lost to a grep again; next runs green. Keep the full output next time (redirect to agent/scratch, never grep the live run).",
+      "what": "flake: the px test binary (test-quick) failed once on 2026-12-07 with no failing test kept in the output; it passed 3 times alone and in the next test-quick. Again 2026-12-08: two test binaries, output cut by a grep; next 3 runs green. Again 2026-12-14: the art tools binary (art.cli tests), only its usage stderr and \"failed command\" shown (tail -15), green on the rerun. Again 2026-12-14 (tools pass): one test binary failed in test-quick beside two ReleaseFast builds, its output lost to a grep again; next runs green. Again 2026-12-21: test-quick right after a file restore (cp), \"failed command\" only under tail -3, next 3 runs green. Keep the full output next time (redirect to agent/scratch, never grep the live run).",
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-20 13:04",
-      "secs": 71.315,
+      "at": "2026-12-21 06:03",
+      "secs": 44.039,
       "budget": 20,
       "cmd": "zig build test",
       "note": ""
