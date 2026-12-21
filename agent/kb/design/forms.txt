@@ -145,6 +145,12 @@ design forms: the user's decisions on the forms (morphs)
   Round 13 verdict (the user 2026-12-21; round 14 page shows the changes): the unfurl is the
   rope (calmer, he moves with it, never stands idle); the way back is toss or turn (both
   shown again, slower into the worn coat, the turn spinning less); the leap ends in the dive.
+  Round 14 verdict (the user 2026-12-21, the last round): the calmer rope with him in action
+  as drawn; the way back is the toss (the turn dropped). The mockups are final: the build
+  follows them (px page set_ladder, set_abyss and the other sets' strips).
+  Start set and oil (the user 2026-12-21, q and a): Slash&Drink is the set owned from the
+  start. A machine bleeds oil: "just a color change for blood, no different physics etc for
+  simplicity"; the drain pulls oil from machines the same way and heals the same.
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

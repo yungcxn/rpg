@@ -377,12 +377,6 @@ const struck_until = 3;
 /// bit more detailed and slower, it directly shows just the wings": 3 frames popped them in)
 const unfurl_frames = 8;
 
-/// how the coat is worn again after the stroke (round 12: "why does he hold it weirdly in
-/// front of him?"): toss, bunched and thrown up over his head, it falls down his back; turn,
-/// he spins once on the spot and the coat whirls round him like a cape, slowing into the coat
-/// (round 13: "turn aswell but less turns. also extended like toss")
-const Back = enum { toss, turn };
-
 /// the frames the drawn coat takes from the struck hold onto his back, where the rig's coat
 /// takes over and settles (round 13: "between frame 11 and 12 we need more detailing")
 const back_frames: f64 = 8;
@@ -404,7 +398,7 @@ const rope_ripple: f64 = 0.12;
 /// the coat unfurls into wings held still while charging (no flapping: the wave dies out two
 /// frames after the unroll); from `release` one heavy stroke (raised a frame, down in two),
 /// then the way back
-fn coat_wings(t: usize, release: usize, back: Back) WingPose {
+fn coat_wings(t: usize, release: usize) WingPose {
     if (t < wings_from) return .{ .open = 0, .wing = 0, .stroke = 0 };
     const since_from = float(t - wings_from);
     const open = @min(1, (since_from + 1) / (unfurl_frames + 1));
@@ -429,15 +423,12 @@ fn coat_wings(t: usize, release: usize, back: Back) WingPose {
         else => 1,
     };
     pose.back = std.math.clamp(float(after -| struck_until) / back_frames, 0, 1);
-    if (back == .toss) pose.ripple = 0.2 * @sin(std.math.pi * pose.back);
+    pose.ripple = 0.2 * @sin(std.math.pi * pose.back);
     return pose;
 }
 
-fn near_in_front(pose: WingPose, back: Back) bool {
-    if (pose.back > 0) return switch (back) {
-        .toss => pose.back < 0.3,
-        .turn => true,
-    };
+fn near_in_front(pose: WingPose) bool {
+    if (pose.back > 0) return pose.back < 0.3;
     return pose.stroke <= 0 and pose.open >= near_front_from;
 }
 
@@ -507,18 +498,13 @@ fn unfurled(k: usize, open: f64, to: [2]f64) [2]f64 {
     return turn(rope, to, back_out((open - rope_unroll[k]) / rope_unroll_len));
 }
 
-/// a wing point on the way back from the struck fan (`u` 0) to the hanging coat (1)
-fn worn(back: Back, k: usize, u: f64) [2]f64 {
-    const struck = wing_struck[k];
-    switch (back) {
-        .toss => {
-            const up = vampire_sets.ease_out(u / toss_up);
-            if (u < toss_up) return turn(struck, wing_tossed[k], up);
-            const fall = vampire_sets.ease_in_out((u - toss_up) / (1 - toss_up));
-            return turn(wing_tossed[k], wing_landed[k], fall);
-        },
-        .turn => return struck,
-    }
+/// a wing point on the way back from the struck fan (`u` 0) to the hanging coat (1): the toss
+/// (round 14 pick over the turn), bunched and thrown up over his head, it falls down his back
+fn worn(k: usize, u: f64) [2]f64 {
+    const up = vampire_sets.ease_out(u / toss_up);
+    if (u < toss_up) return turn(wing_struck[k], wing_tossed[k], up);
+    const fall = vampire_sets.ease_in_out((u - toss_up) / (1 - toss_up));
+    return turn(wing_tossed[k], wing_landed[k], fall);
 }
 
 /// the stroke turns each point round the shoulder (over the top, never straight across the
@@ -554,12 +540,7 @@ const Skeleton = struct { shoulder: [2]f64, points: [6][2]f64 };
 /// the far wing turned up behind the near one, so both read (a v of two wings)
 const far_turn: f64 = 0.42;
 
-fn wing_skeleton(
-    shoulder: [2]f64,
-    pose: WingPose,
-    back: Back,
-    far: bool,
-) Skeleton {
+fn wing_skeleton(shoulder: [2]f64, pose: WingPose, far: bool) Skeleton {
     var out: Skeleton = .{ .shoulder = shoulder, .points = undefined };
     for (&out.points, 0..) |*p, k| {
         const s0 = wing_spread[k];
@@ -571,7 +552,7 @@ fn wing_skeleton(
         const hem = [2]f64{ vampire_sets.lerp(s0[0], k0[0], @max(0, pose.stroke)), s0[1] };
         const flung = if (k == 5) hem else finger;
         const held = if (pose.open >= 1) flung else unfurled(k, pose.open, flung);
-        var q = if (pose.back > 0) worn(back, k, pose.back) else held;
+        var q = if (pose.back > 0) worn(k, pose.back) else held;
         if (far and k < 5) {
             const lift = far_turn * pose.open * (1 - pose.back);
             q = .{ q[0] * @cos(lift) - q[1] * @sin(lift), q[0] * @sin(lift) + q[1] * @cos(lift) };
@@ -616,14 +597,13 @@ const Membrane = struct {
     }
 };
 
-/// the scallops close as the coat is bunched, folded or worn again
-fn scallop_of(pose: WingPose, back: Back) f64 {
+/// the scallops close as the coat is bunched, by this share of the way back
+const scallop_shut: f64 = 0.35;
+
+/// the scallops close as the coat is bunched and worn again
+fn scallop_of(pose: WingPose) f64 {
     if (pose.back <= 0) return pose.wing;
-    const shut: f64 = switch (back) {
-        .toss => 0.35,
-        .turn => 0.2,
-    };
-    return pose.wing * (1 - std.math.clamp(pose.back / shut, 0, 1));
+    return pose.wing * (1 - std.math.clamp(pose.back / scallop_shut, 0, 1));
 }
 
 /// the opened coat as a wing: one broad membrane of night, its hem scalloped deep between the
@@ -633,19 +613,11 @@ fn scallop_of(pose: WingPose, back: Back) f64 {
 /// wing's edges and the far wing's inside, bands of it where the rope twists; struck, wind
 /// arcs off the tips and grass
 /// thrown
-fn wing(
-    c: Canvas,
-    shoulder: [2]f64,
-    pose: WingPose,
-    back: Back,
-    t: usize,
-    far: bool,
-) void {
+fn wing(c: Canvas, shoulder: [2]f64, pose: WingPose, t: usize, far: bool) void {
     if (pose.open <= 0 or pose.back >= 1) return;
-    if (back == .turn and pose.back > 0) return;
-    const sk = wing_skeleton(shoulder, pose, back, far);
+    const sk = wing_skeleton(shoulder, pose, far);
     const q = sk.points;
-    const shape = Membrane{ .sk = sk, .scallop = scallop_of(pose, back), .pose = pose };
+    const shape = Membrane{ .sk = sk, .scallop = scallop_of(pose), .pose = pose };
     const inside: palette.Color = if (far) .wine else .ink;
     var py = @floor(shoulder[1] - 34);
     while (py <= gy - ground_clear + 1) : (py += 1) {
@@ -726,106 +698,6 @@ fn unfurl_fx(c: Canvas, shoulder: [2]f64, q: [6][2]f64, pose: WingPose) void {
         const x = tip[0] + dir[0] * 4 + @cos(a) * 4;
         c.put(x, tip[1] + dir[1] * 4 + @sin(a) * 3, .sky);
     }
-}
-
-/// turn: the coat whirled round him as he spins, a cape flared from his shoulders into a cone,
-/// its hem lifted by the spin, the folds and the scallops of the hem running round it; `front`
-/// draws the near side over him, else the far side and the lining inside it behind him
-fn whirl(c: Canvas, shoulder: [2]f64, u: f64, front: bool) void {
-    const slow = vampire_sets.ease_out(u);
-    const rx = vampire_sets.lerp(16, 6, vampire_sets.ease_in_out(u));
-    const ry = rx * 0.4;
-    const rw: f64 = 3.5;
-    const cx = shoulder[0] - 1;
-    const top = shoulder[1] - 1;
-    const hem = gy - 1 - ry - (rx - 6) * 0.2;
-    const spin = slow * tau * 0.5;
-    const Cone = struct {
-        cx: f64,
-        top: f64,
-        hem: f64,
-        rx: f64,
-        ry: f64,
-        rw: f64,
-        spin: f64,
-
-        /// the hem's drop at `x`: the scallops between the fingers, running round as it spins
-        fn hem_at(k: @This(), x: f64, far: bool) f64 {
-            const across = std.math.clamp((x - k.cx) / k.rx, -1, 1);
-            const round = @sqrt(1 - across * across);
-            const angle = std.math.acos(across) * (if (far) @as(f64, -1) else 1);
-            const scallop = 1.8 * @max(0, @cos(6 * (angle - k.spin)));
-            return k.hem + (if (far) -k.ry else k.ry) * round - scallop;
-        }
-
-        fn side(k: @This(), x: f64, y: f64) bool {
-            const s = std.math.clamp((y - k.top) / (k.hem - k.top), 0, 1);
-            return @abs(x - k.cx) <= flare(k.rw, k.rx, s) and y >= k.top and y <= k.hem;
-        }
-
-        fn near(k: @This(), x: f64, y: f64) bool {
-            const below = y > k.hem and @abs(x - k.cx) <= k.rx;
-            return (k.side(x, y) or below) and y <= k.hem_at(x, false);
-        }
-
-        fn lining(k: @This(), x: f64, y: f64) bool {
-            return @abs(x - k.cx) <= k.rx and y >= k.hem_at(x, true) and y <= k.hem_at(x, false);
-        }
-    };
-    const cone = Cone{
-        .cx = cx,
-        .top = top,
-        .hem = hem,
-        .rx = rx,
-        .ry = ry,
-        .rw = rw,
-        .spin = spin,
-    };
-    var py = @floor(top);
-    while (py <= gy) : (py += 1) {
-        var px = @floor(cx - rx - 1);
-        while (px <= cx + rx + 1) : (px += 1) {
-            if (front) {
-                if (!cone.near(px, py)) continue;
-                const lit = !cone.near(px - 1, py) and px < cx;
-                const rim = !cone.near(px + 1, py) or !cone.near(px, py + 1);
-                const trim = !cone.near(px, py + 2);
-                const s = std.math.clamp((py - top) / (hem - top), 0, 1);
-                const across = std.math.clamp((px - cx) / flare(rw, rx, s), -1, 1);
-                const fold = @abs(@sin(6 * (std.math.acos(across) - spin) / 2)) < 0.2;
-                const color: palette.Color = blk: {
-                    if (lit) break :blk .purple;
-                    if (rim or fold) break :blk .navy;
-                    if (trim) break :blk .wine;
-                    break :blk .ink;
-                };
-                c.put(px, py, color);
-            } else {
-                const lining = cone.lining(px, py);
-                if (!lining and !cone.side(px, py)) continue;
-                const far_hem = lining and !cone.lining(px, py - 1);
-                const color: palette.Color = blk: {
-                    if (far_hem) break :blk .navy;
-                    if (lining) break :blk .wine;
-                    break :blk .ink;
-                };
-                c.put(px, py, color);
-            }
-        }
-    }
-}
-
-/// the cape's half width down from the shoulders (`s` 0) to the hem (1): a bell, narrow at
-/// the top, flared at the hem
-fn flare(top: f64, hem: f64, s: f64) f64 {
-    return top + (hem - top) * std.math.pow(f64, s, 1.5);
-}
-
-/// turn: him seen from the front, the left and the back as he spins (`u` the way back), a frame
-/// each, else null (his own side frames)
-fn turn_rig(turned: [3]Rig, u: f64) ?Rig {
-    if (u <= 0.1 or u >= 0.45) return null;
-    return turned[@min(2, @as(usize, @intFromFloat((u - 0.1) / 0.117)))];
 }
 
 /// the stroke's smear: the arc the wing's fingers sweep through this frame, round the shoulder
@@ -978,15 +850,12 @@ fn charge_keys(comptime release: u8) [11][2]u8 {
     });
 }
 
-/// the rig frames a strip frame shows: the charge, then the way back's own (the toss throws his
-/// arms up with the coat; the turn's own side frames under the whirl), the coat on the rig from
-/// the frame the drawn one lands, release + struck_until + back_frames: swung out behind, swaying
-/// forward past him, the collar set with one hand and tugged straight
-fn ladder_keys(comptime back: Back) [vampire_sets.frames]u8 {
-    const way_back = switch (back) {
-        .toss => keys(&.{ .{ .follow, 2 }, .{ .fling, 3 }, .{ .follow_settle, 3 } }),
-        .turn => keys(&.{ .{ .follow, 2 }, .{ .follow_settle, 6 }, .{ .follow_settle, 0 } }),
-    };
+/// the rig frames a strip frame shows: the charge, then the toss throwing his arms up with the
+/// coat, the coat on the rig from the frame the drawn one lands, release + struck_until +
+/// back_frames: swung out behind, swaying forward past him, the collar set with one hand and
+/// tugged straight
+fn ladder_keys() [vampire_sets.frames]u8 {
+    const way_back = keys(&.{ .{ .follow, 2 }, .{ .fling, 3 }, .{ .follow_settle, 3 } });
     const settle = keys(&.{
         .{ .coat_on, 2 }, .{ .sway_on, 2 },   .{ .collar, 3 },
         .{ .tug, 2 },     .{ .tug_stand, 2 }, .{ .stand_again, 1 },
@@ -997,35 +866,27 @@ fn ladder_keys(comptime back: Back) [vampire_sets.frames]u8 {
 /// the shadow's heavy below level 3: he takes the coat at the chest and flings it open, it
 /// becomes the wings and holds still while clouds of night gather in the air behind him; let
 /// go and the wings strike forward once, the crescent torn off the stroke, the clouds swept in;
-/// then the coat is worn again (`back`)
-fn ladder(env: Env, comptime back: Back) ![]Canvas {
+/// then the coat is tossed and worn again
+fn ladder(env: Env) ![]Canvas {
     const cast = try vampire_sets.Cast.load(env, "wingshot");
-    const turned = [3]Rig{
-        try env.rig("set_turn_down", Env.vampire_spec),
-        try env.rig("set_turn_left", Env.vampire_spec),
-        try env.rig("set_turn_up", Env.vampire_spec),
-    };
-    const frames = comptime ladder_keys(back);
+    const frames = comptime ladder_keys();
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
     const cx: f64 = 44;
     for (out, 0..) |*c, t| {
         c.* = try env.canvas(51);
-        const pose = coat_wings(t, ladder_release, back);
-        const spun = if (back == .turn) turn_rig(turned, pose.back) else null;
-        const body = spun orelse cast.vampire;
-        const frame: usize = if (spun != null) 0 else frames[t];
+        const pose = coat_wings(t, ladder_release);
+        const body = cast.vampire;
+        const frame: usize = frames[t];
         const neck = body.mark("neck", frame, cx, gy);
         const shoulder = [2]f64{ neck.x - 1, neck.y + 3 };
-        const hand_mark = cast.vampire.mark("hand", frames[t], cx, gy);
+        const hand_mark = body.mark("hand", frame, cx, gy);
         const span = float(stage_full - wings_from);
         const charge = std.math.clamp(float(t -| wings_from) / span, 0, 1);
-        const whirling = back == .turn and pose.back > 0 and pose.back < 1;
         shadow_clouds(c.*, cx, charge, vampire_sets.since(t, ladder_release + 1), t);
         heavy_charge(c.*, cx, .{ hand_mark.x, hand_mark.y }, t, stage_full + 1);
-        wing(c.*, shoulder, pose, back, t, true);
-        const near_front = near_in_front(pose, back);
-        if (!near_front) wing(c.*, shoulder, pose, back, t, false);
-        if (whirling) whirl(c.*, shoulder, pose.back, false);
+        wing(c.*, shoulder, pose, t, true);
+        const near_front = near_in_front(pose);
+        if (!near_front) wing(c.*, shoulder, pose, t, false);
 
         for (ladder_crabs, 0..) |mx, k| {
             const hit_age = ladder_struck(k, t, shoulder[0]);
@@ -1043,11 +904,8 @@ fn ladder(env: Env, comptime back: Back) ![]Canvas {
             }
         }
         try body.put(env.arena, c.*, frame, cx, gy, .{});
-        if (near_front) wing(c.*, shoulder, pose, back, t, false);
-        if (whirling) whirl(c.*, shoulder, pose.back, true);
-        if (t >= wings_from and spun == null) {
-            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy);
-        }
+        if (near_front) wing(c.*, shoulder, pose, t, false);
+        if (t >= wings_from) vampire_sets.eyes_flare(c.*, body, frame, cx, gy);
         if (vampire_sets.since(t, stage_full)) |a| if (a < 2) {
             form_fx.loop(
                 c.*,
@@ -1063,7 +921,7 @@ fn ladder(env: Env, comptime back: Back) ![]Canvas {
         if (t == ladder_release + 1 or t == ladder_release + 2) stroke_smear(
             c.*,
             shoulder,
-            coat_wings(t - 1, ladder_release, back).stroke,
+            coat_wings(t - 1, ladder_release).stroke,
             pose.stroke,
         );
         const age = vampire_sets.since(t, ladder_release + shot_after) orelse continue;
@@ -1456,7 +1314,7 @@ fn abyss(env: Env) ![]Canvas {
     for (out, 0..) |*c, t| {
         c.* = try env.canvas(52);
         const frame: usize = frames[@min(t, frames.len - 1)];
-        const pose = coat_wings(t, abyss_release, .toss);
+        const pose = coat_wings(t, abyss_release);
         const lift: f64 = switch (t) {
             abyss_release + 1 => 3,
             abyss_release + 2 => 7,
@@ -1524,12 +1382,12 @@ fn abyss(env: Env) ![]Canvas {
 
         // him: the coat wings held, the stroke that springs him, then the dart
         if (t < abyss_dart) {
-            const near_front = near_in_front(pose, .toss);
-            wing(c.*, shoulder, pose, .toss, t, true);
-            if (!near_front) wing(c.*, shoulder, pose, .toss, t, false);
+            const near_front = near_in_front(pose);
+            wing(c.*, shoulder, pose, t, true);
+            if (!near_front) wing(c.*, shoulder, pose, t, false);
             vampire_sets.fx_shadow(c.*, cx, gy, 6 - lift / 2);
             try cast.vampire.put(env.arena, c.*, frame, cx, gy - lift, .{});
-            if (near_front) wing(c.*, shoulder, pose, .toss, t, false);
+            if (near_front) wing(c.*, shoulder, pose, t, false);
             vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy - lift);
             if (t == abyss_release + 1) stroke_smear(c.*, shoulder, -1, pose.stroke);
         } else if (t < abyss_entry + 2) {
@@ -1621,15 +1479,6 @@ fn abyss(env: Env) ![]Canvas {
     return out;
 }
 
-/// a strip maker for one way back
-fn ladder_of(comptime back: Back) *const fn (Env) anyerror![]Canvas {
-    return struct {
-        fn make(env: Env) ![]Canvas {
-            return ladder(env, back);
-        }
-    }.make;
-}
-
 /// the prints lie a bit in front of the ground line, so the feet standing on it hide little
 const print_y = gy + 3;
 
@@ -1707,8 +1556,7 @@ const n = vampire_sets.frames;
 pub const strips = [_]FormStrip{
     .{ .name = "set_jaws", .frames = n, .make = jaws, .w = w, .h = h },
     .{ .name = "set_jaws_hold", .frames = n, .make = jaws_hold, .w = w, .h = h },
-    .{ .name = "set_ladder_toss", .frames = n, .make = ladder_of(.toss), .w = w, .h = h },
-    .{ .name = "set_ladder_turn", .frames = n, .make = ladder_of(.turn), .w = w, .h = h },
+    .{ .name = "set_ladder", .frames = n, .make = ladder, .w = w, .h = h },
     .{ .name = "set_abyss", .frames = abyss_frames, .make = abyss, .w = w, .h = h },
 };
 

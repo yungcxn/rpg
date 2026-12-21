@@ -68,20 +68,15 @@ const set_shots = blk: {
         "shade", "magic",  "wingshot", "greatbat", "leap_cling", "leap_air",
         "tear",  "haul",   "conduct",
     };
-    const front = [_][]const u8{ "burst", "turn_down" };
+    const front = [_][]const u8{"burst"};
     const down = "paste face agent/workfiles/art/vampire/face_down.txt 5 1.4";
-    const turned = [_]Shot{
-        .{ .shot = "set_turn_left", .file = "set_turn_left", .options = face ++ " turn flip" },
-        .{ .shot = "set_turn_up", .file = "set_turn_up", .options = "" },
-    };
-    var shots: [side.len + front.len + turned.len]Shot = undefined;
+    var shots: [side.len + front.len]Shot = undefined;
     for (shots[0..side.len], side) |*s, move| {
         s.* = .{ .shot = "set_" ++ move, .file = "set_" ++ move, .options = face };
     }
     for (shots[side.len..][0..front.len], front) |*s, move| {
         s.* = .{ .shot = "set_" ++ move, .file = "set_" ++ move, .options = down };
     }
-    shots[side.len + front.len ..].* = turned;
     break :blk shots;
 };
 

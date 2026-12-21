@@ -25,7 +25,7 @@
       "id": "vampire-form",
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
-      "state": "review",
+      "state": "idea",
       "at": "2026-12-21 05:40",
       "after": [],
       "notes": [],
@@ -35,13 +35,12 @@
         {
           "id": "vampire-weapon-ideas",
           "title": "vampire weapons round 14: rope calmer with him in action, toss and turn stretched out",
-          "state": "review",
+          "state": "done",
           "notes": [
             "round 13: rope, dive picked; toss and turn both shown again (the user)",
             "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
             "tooling: px kitframes vampire_sets, px page set_ladder_toss/turn, set_abyss"
-          ],
-          "page": "2026-12-21-vampire-sets-14"
+          ]
         },
         {
           "id": "vampire-set-mockups",
@@ -52,12 +51,37 @@
           ]
         },
         {
-          "id": "form-weapon-cycle",
-          "title": "swap cycles a form's 2 or 3 weapons in every form (the cyborg's arm cycle as the rule)",
+          "id": "vampire-rake",
+          "title": "Slash&Drink light: the rake chain in game, 3 facings from the rig, cuts bleed, sounds",
           "state": "idea",
           "notes": [
-            "fight/form/cyborg.zig Arm, next, owned: generalize into the form's weapons",
-            "right hand sealed while morphed, the left hand stays (design/forms.txt)"
+            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)",
+            "the talons class (fight/form like the wolf claws), Form.weapon .talons, armed",
+            "machines: oil is the blood recoloured, heals the same (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-bite",
+          "title": "Slash&Drink heavy: the leap and cling bite, its drops fly home in the heal style",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-drain",
+          "title": "Slash&Drink heavy hold: the hand drain, drops into the claws, walk at level 2",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-drain-finisher",
+          "title": "the drain level 3 finisher: ideas a b c on a page, then build the pick",
+          "state": "idea",
+          "notes": [
+            "level 3 opens the full charge finisher (design/forms.txt levels); round 14 left it open"
           ]
         },
         {
@@ -78,13 +102,55 @@
           ]
         },
         {
-          "id": "vampire-moves",
-          "title": "vampire weapons in game: the picked sets' art, effects, sounds, levels",
+          "id": "form-weapon-cycle",
+          "title": "swap cycles a form's 2 or 3 weapons in every form (the cyborg's arm cycle as the rule)",
           "state": "idea",
           "notes": [
-            "the form is in (morph-vampire merged); it has no weapon (Form.weapon null)",
-            "sounds: the forge's full charge bling (3 ideas), cyborg-3 dash for bats",
-            "crabs are machines (combat.txt: robots bleed oil): blood or oil? ask at build"
+            "fight/form/cyborg.zig Arm, next, owned: generalize into the form's weapons",
+            "right hand sealed while morphed, the left hand stays (design/forms.txt)",
+            "after the start set: the cycle is needed once a second set lands"
+          ]
+        },
+        {
+          "id": "vampire-shadow",
+          "title": "Shadow in game: the jaws, the coat wings with the toss back, the abyss dive; levels",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)",
+            "sounds: the forge full charge bling ideas, the crescent tear, the beast clap"
+          ]
+        },
+        {
+          "id": "vampire-batcall",
+          "title": "Batcall in game: flick, cloud, the ward, the rush (dusk focus), echo trail; levels",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)",
+            "sounds: cyborg-3 dash for the bats"
+          ]
+        },
+        {
+          "id": "vampire-veinleash",
+          "title": "Veinleash in game: lash, sever, bind, heave, thorn, reel, lance, web, haul, tear",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-bloodslash",
+          "title": "Bloodslash in game: the swords, the forge circle, the whirl of blades and its hold",
+          "state": "idea",
+          "notes": [
+            "the spec: px page set_<move> strips (round 14 final, design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-set-names",
+          "title": "the five set names on the hud and in the tree (the hud font needs the &)",
+          "state": "idea",
+          "notes": [
+            "Slash&Drink from the start, four found or earned in the tree (design/forms.txt)"
           ]
         },
         {
@@ -209,7 +275,7 @@
       "after": [],
       "notes": [
         "the user 2026-12-18: realistic physics blood (drops, sprays, pools) on hits and deaths",
-        "who cannot bleed: oil for machines, or new fluids we invent per kind",
+        "oil for machines: blood in another colour, same physics (the user 2026-12-21)",
         "after the weapons (the user); ask: bleed table per kind, gore, stains fade?, sounds"
       ]
     },
