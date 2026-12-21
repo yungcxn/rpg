@@ -293,6 +293,10 @@ move("wingshot", 55000, [
     (mix(FOLLOW_W, K.SETTLE, 0.5), COATLESS), (K.SETTLE, CLOSED),
     (mix(K.SETTLE, STAND, 0.5), CLOSED), (STAND, CLOSED),
 ])
+# round 13, the way back as a turn: he spins once on the spot while the coat whirls round him,
+# the follow through's pose seen from the front, the left and the back
+for _facing in ("down", "left", "up"):
+    SHOTS.append((f"set_turn_{_facing}", "wingshot", _facing, [55000 + 6 * 7], [COATLESS]))
 
 # bats: the ward (the coat lifted, the bats whirl round); the bomb (cupped, wound back, tossed);
 # the vortex twirl; the rush (crouched, burst wide into the colony, reformed); the great bat

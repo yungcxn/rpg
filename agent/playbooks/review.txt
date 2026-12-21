@@ -15,7 +15,9 @@ light) by a temporary env driven patch, reverted after the capture; hit stop rep
 2. one numbered step on screen, its panes playing in sync: two are LEFT | RIGHT (before |
    after), more are all the options of one slot side by side, lettered a b c (the user
    2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
-   facing. No form on the page: the user answers in chat ("1 b", "1 a c", "2 right").
+   facing. review.js letters the panes itself (a before pane is a) and numbers frames from 1:
+   pane labels carry no letters, the text names the page's letters and frame buttons. No form
+   on the page: the user answers in chat ("1 b", "1 a c", "2 right").
 3. show: the review server (board.zig on agent/, 127.0.0.1:47320, started by the
    SessionStart hook) serves every page at /pages/<dir>/index.html (a bare dir url is no
    page); a review entry in open.json names the page dir in its page field (the dir name

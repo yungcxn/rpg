@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 12: the unfurl (a b c), the coat worn again, the head first fall",
+          "title": "vampire weapons round 13: whip unfurls (b c d), the way back (b c d), leap stops (b c d)",
           "state": "review",
           "notes": [
-            "round 12: on an unfurl pick drop the Unfurl enum, the other two and their strips",
+            "on picks keep one Unfurl, Back, Landing branch each, drop the enums and other strips",
             "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r12/page.py"
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r13/page.py"
           ],
-          "page": "2026-12-21-vampire-sets-12"
+          "page": "2026-12-21-vampire-sets-13"
         },
         {
           "id": "vampire-set-mockups",
