@@ -5,6 +5,8 @@ bitten: u8 = 0,
 clung_at: u32 = 0,
 // the stacks this bite may still drink: a wound each on the mob it caught, three at most
 bite_share: u8 = 0,
+// times this bite sank in again
+chewed: u8 = 0,
 // the rakes landed lately, drawn as the mockups drew them (view/form/vampire/talons.zig); a new
 // one takes the oldest's place
 marks: [mark_most]Mark = @splat(.{}),
@@ -35,6 +37,9 @@ const Mobs = @import("../../entity/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const player_look = @import("../../player/look.zig");
+const recipe = @import("recipe");
+const Mixer = @import("engine:audio/Mixer.zig");
+const fight_form_vampire = @import("../../fight/form/vampire.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 const Blow = @import("Blow.zig");
@@ -141,6 +146,8 @@ const drop_hp = 2;
 const drops_a_stack = 4;
 const drop_mana = 1;
 const wounds_most = 3;
+// a sip's pitch strays this far either way (Scene.hit_wander's scale)
+const sip_wander = 12;
 
 pub fn drain_level(player: *const Player) DrainLevel {
     return drain_levels[@min(player.gain, drain_levels.len - 1)];
@@ -153,6 +160,7 @@ pub fn reset(self: *Talons, _: Context) void {
     self.sweep.hands = 0;
     self.drained = none_drained;
     self.bite_share = 0;
+    self.chewed = 0;
     self.drop_wait = .{ 0, 0 };
     self.dry = false;
 }
@@ -208,13 +216,14 @@ pub fn cut(self: *Talons, context: Context, blow: Blow) void {
 /// the bite crunches in with its own sound
 pub fn bite(_: *Talons, context: Context, base: u16, _: ?usize, _: @Vector(2, i32)) Bite {
     const bites = context.held == .talons and context.scene.player.spec().motion == .bite;
-    return .{ .damage = base, .sound = if (bites) .vamp_bite_crunch_a else null };
+    return .{ .damage = base, .sound = if (bites) .vamp_bite_crunch else null };
 }
 
 // the bite's timing past its catch, in ticks: the crunch, a stack fed every `feed_every`
 pub const crunch_at = 2;
 const feed_every = 6;
-const gulp_every = 9;
+// the sounds of the head sinking in again, in turn
+const chews = [_]recipe.Id{ .vamp_bite_chew_a, .vamp_bite_chew_b, .vamp_bite_chew_c };
 // the bite drinks a stack a wound on its mob, three at most (kb/design/forms.txt blood economy)
 const bite_stacks = 3;
 // px a tick the kick off throws the bitten mob, out of the cling
@@ -241,6 +250,7 @@ fn latch(self: *Talons, context: Context, blow: Blow) void {
     _ = scene.statuses.inflict(i, .wound, Status.max_for(scene.mobs.kind[i], .wound), 1);
     const wounds = scene.statuses.stacks(Status.Carrier.mob(i), .wound);
     self.bite_share = @min(bite_stacks, wounds);
+    self.chewed = 0;
 }
 
 /// the bite through its move (its look: view/form/vampire/bite.zig): the leap's start and trail,
@@ -254,7 +264,7 @@ fn biting(self: *Talons, context: Context) void {
     const at = fixed.to_float(feet);
     if (ticks < move_spec.windup) return;
     if (ticks == move_spec.windup) {
-        scene.play_at(.vamp_bite_leap, fixed.px(feet)[0]);
+        scene.play_at(.vamp_bite_leap, feet[0]);
         self.leap_from = at;
         self.leap_trail = @splat(at);
     }
@@ -268,10 +278,15 @@ fn biting(self: *Talons, context: Context) void {
     if (sips and age % feed_every == 0 and self.bite_share > 0) {
         if (player.blood.feed(Blood.max)) self.bite_share -= 1;
     }
-    if (sips and age % gulp_every == 0) scene.play_at(.vamp_bite_gulp, fixed.px(feet)[0]);
+    const sunk = fight_form_vampire.sunk(ticks);
+    if (sips and sunk != fight_form_vampire.sunk(ticks - 1)) {
+        const sound = if (sunk) chews[self.chewed % chews.len] else .vamp_bite_gulp;
+        scene.play_at(sound, feet[0]);
+        self.chewed += @intFromBool(sunk);
+    }
     if (ticks == kick_off and scene.mobs.alive(i)) {
         context.knocks.hurl(scene, i, facing_way(player), shove_speed, 0);
-        scene.play_at(.vamp_bite_shove, fixed.px(feet)[0]);
+        scene.play_at(.vamp_bite_shove, feet[0]);
     }
 }
 
@@ -285,6 +300,7 @@ fn draining(self: *Talons, context: Context) void {
         self.drained = nearest_wounded(scene.mobs, scene.statuses, player, level.reach);
         if (self.drained == none_drained) return;
         scene.mobs.grab(self.drained, player.feet_middle(), hold_ticks);
+        scene.play_at(.vamp_drain_draw_a, player.feet_middle()[0]);
         self.drop_wait = .{ 0, 2 };
     }
     const i = self.drained;
@@ -331,6 +347,12 @@ fn land_drops(self: *Talons, context: Context) void {
         const full = scene.skilltree.max_health;
         scene.vitals.health = health.heal(scene.vitals.health, drop_hp, full);
         self.caught +%= 1;
+        // a sip every second drop: level 2's two hands would rattle
+        if (self.caught % 2 == 0) {
+            const palm_x = scene.player.feet_middle()[0];
+            const pitch = scene.wander(sip_wander);
+            scene.play_pitched(.vamp_drain_drop_a, palm_x, Mixer.full, pitch);
+        }
         if (self.caught % drops_a_stack == 0) _ = scene.player.blood.feed(Blood.max);
     }
 }

@@ -224,57 +224,8 @@ pub const vamp_out_heart: []const audio_synth.Segment = &.{
     lub(60, 0.38),
 };
 
-// Slash&Drink's rake, three ideas for the page (vampire-rake): a the coat's whoosh and a thin
-// talon whistle, the hit a wet tear with a low squelch; b glass talons, two dry ticks and an
-// airy tail, the hit four talons ripping down in turn; c a breathy hiss over a low swish, the
-// hit a sharp slice and a gush
-pub const vamp_rake_a: []const audio_synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.05,
-        .freq = 700,
-        .freq_end = 1900,
-        .vol = 0.05,
-        .vol_end = 0.13,
-        .soft = 0.55,
-    },
-    .{
-        .wave = .pulse,
-        .duty = 0.125,
-        .dur = 0.045,
-        .freq = 2600,
-        .freq_end = 1700,
-        .vol = 0.05,
-        .vol_end = 0.01,
-    },
-};
-pub const vamp_rake_hit_a: []const audio_synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.03,
-        .freq = 6000,
-        .freq_end = 2500,
-        .vol = 0.17,
-        .vol_end = 0.12,
-        .soft = 0.6,
-    },
-    .{ .wave = .noise, .dur = 0.07, .freq = 1400, .freq_end = 500, .vol = 0.12, .soft = 0.4 },
-    .{ .wave = .triangle, .dur = 0.06, .freq = 210, .freq_end = 95, .vol = 0.1 },
-};
-pub const vamp_rake_b: []const audio_synth.Segment = &.{
-    .{ .wave = .noise, .dur = 0.012, .freq = 10000, .vol = 0.12 },
-    .{ .wave = .noise, .dur = 0.018, .freq = 3000, .vol = 0.02, .soft = 0.5 },
-    .{ .wave = .noise, .dur = 0.012, .freq = 11000, .vol = 0.12 },
-    .{ .wave = .noise, .dur = 0.06, .freq = 5000, .freq_end = 2000, .vol = 0.07, .soft = 0.6 },
-};
-pub const vamp_rake_hit_b: []const audio_synth.Segment = &.{
-    .{ .wave = .noise, .dur = 0.02, .freq = 7500, .vol = 0.16, .vol_end = 0.08, .soft = 0.75 },
-    .{ .wave = .noise, .dur = 0.02, .freq = 6200, .vol = 0.15, .vol_end = 0.07, .soft = 0.75 },
-    .{ .wave = .noise, .dur = 0.02, .freq = 5000, .vol = 0.14, .vol_end = 0.06, .soft = 0.75 },
-    .{ .wave = .noise, .dur = 0.03, .freq = 4000, .vol = 0.13, .soft = 0.7 },
-    .{ .wave = .triangle, .dur = 0.04, .freq = 160, .freq_end = 100, .vol = 0.07 },
-};
-pub const vamp_rake_c: []const audio_synth.Segment = &.{
+// Slash&Drink's rake: a breathy hiss over a low swish, the hit a sharp slice and a gush
+pub const vamp_rake: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.03,
@@ -294,7 +245,7 @@ pub const vamp_rake_c: []const audio_synth.Segment = &.{
         .attack = 0.02,
     },
 };
-pub const vamp_rake_hit_c: []const audio_synth.Segment = &.{
+pub const vamp_rake_hit: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.015, .freq = 9000, .vol = 0.19, .vol_end = 0.1 },
     .{
         .wave = .noise,
@@ -309,8 +260,8 @@ pub const vamp_rake_hit_c: []const audio_synth.Segment = &.{
 };
 
 // the bite: a breath drawn in with the coat gathered (the coil), the cloth's whoosh on the leap,
-// the crunch (three ideas for the page: a teeth through bone, a fangs punching metal, c a wet
-// chomp), a swallow while it clings, the kick off's thump
+// the crunch of fangs punching metal, a chew of its own each time the head sinks in again, a
+// swallow as it lifts, the kick off's thump
 pub const vamp_bite_coil: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
@@ -326,19 +277,38 @@ pub const vamp_bite_coil: []const audio_synth.Segment = &.{
 pub const vamp_bite_leap: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.1, .freq = 500, .freq_end = 1600, .vol = 0.12, .soft = 0.5 },
 };
-pub const vamp_bite_crunch_a: []const audio_synth.Segment = &.{
-    .{ .wave = .noise, .dur = 0.02, .freq = 3000, .vol = 0.2, .vol_end = 0.14 },
-    .{ .wave = .noise, .dur = 0.05, .freq = 1200, .freq_end = 600, .vol = 0.14, .soft = 0.6 },
-    .{ .wave = .triangle, .dur = 0.05, .freq = 150, .freq_end = 70, .vol = 0.12 },
-};
-pub const vamp_bite_crunch_b: []const audio_synth.Segment = &.{
+pub const vamp_bite_crunch: []const audio_synth.Segment = &.{
     .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1800, .freq_end = 900, .vol = 0.1 },
     .{ .wave = .noise, .dur = 0.02, .freq = 7000, .vol = 0.16, .vol_end = 0.1 },
     .{ .wave = .noise, .dur = 0.06, .freq = 2500, .freq_end = 800, .vol = 0.12, .soft = 0.5 },
 };
-pub const vamp_bite_crunch_c: []const audio_synth.Segment = &.{
-    .{ .wave = .triangle, .dur = 0.04, .freq = 260, .freq_end = 120, .vol = 0.16 },
-    .{ .wave = .noise, .dur = 0.09, .freq = 800, .freq_end = 300, .vol = 0.13, .soft = 0.35 },
+// both fangs through the plate a hair apart, then a creak as it bends
+pub const vamp_bite_chew_a: []const audio_synth.Segment = &.{
+    .{ .wave = .noise, .dur = 0.014, .freq = 7600, .vol = 0.14, .vol_end = 0.05 },
+    .{ .wave = .noise, .dur = 0.014, .freq = 6200, .vol = 0.13, .vol_end = 0.05 },
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.03, .freq = 1350, .freq_end = 720, .vol = 0.08 },
+    .{ .wave = .noise, .dur = 0.04, .freq = 1900, .freq_end = 900, .vol = 0.1, .soft = 0.5 },
+};
+// the bite goes deeper: a dull dent, the ring choked low, a long scrape
+pub const vamp_bite_chew_b: []const audio_synth.Segment = &.{
+    .{ .wave = .triangle, .dur = 0.03, .freq = 300, .freq_end = 150, .vol = 0.15 },
+    .{ .wave = .noise, .dur = 0.018, .freq = 5400, .vol = 0.14, .vol_end = 0.08, .soft = 0.7 },
+    .{ .wave = .noise, .dur = 0.075, .freq = 2100, .freq_end = 600, .vol = 0.12, .soft = 0.45 },
+};
+// the plate tears: a high ring, a snap, a rattle of splinters
+pub const vamp_bite_chew_c: []const audio_synth.Segment = &.{
+    .{ .wave = .pulse, .duty = 0.125, .dur = 0.02, .freq = 2300, .freq_end = 1500, .vol = 0.07 },
+    .{ .wave = .noise, .dur = 0.02, .freq = 8400, .vol = 0.13, .vol_end = 0.08 },
+    .{
+        .wave = .noise,
+        .dur = 0.075,
+        .freq = 3200,
+        .freq_end = 1300,
+        .vol = 0.1,
+        .soft = 0.55,
+        .vibrato_hz = 40,
+        .vibrato = 0.25,
+    },
 };
 pub const vamp_bite_gulp: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.05, .freq = 190, .freq_end = 120, .vol = 0.09 },
@@ -347,4 +317,56 @@ pub const vamp_bite_gulp: []const audio_synth.Segment = &.{
 pub const vamp_bite_shove: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.06, .freq = 120, .freq_end = 60, .vol = 0.14 },
     .{ .wave = .noise, .dur = 0.07, .freq = 600, .freq_end = 1500, .vol = 0.08, .soft = 0.5 },
+};
+
+// the drain, three ideas for the page (vampire-drain-rest), each a sound as it takes hold and one
+// as the drops land: a drunk through a straw, a long suck and wet sips; b the mob's own heart, a
+// low swell and a beat a sip; c a glass filling, a finger round its rim and ringing drips
+pub const vamp_drain_draw_a: []const audio_synth.Segment = &.{.{
+    .wave = .noise,
+    .dur = 0.26,
+    .freq = 900,
+    .freq_end = 3400,
+    .vol = 0.04,
+    .vol_end = 0.13,
+    .soft = 0.45,
+    .attack = 0.05,
+}};
+pub const vamp_drain_drop_a: []const audio_synth.Segment = &.{
+    .{
+        .wave = .noise,
+        .dur = 0.045,
+        .freq = 1100,
+        .freq_end = 2600,
+        .vol = 0.05,
+        .vol_end = 0.12,
+        .soft = 0.45,
+    },
+    .{ .wave = .triangle, .dur = 0.035, .freq = 260, .freq_end = 520, .vol = 0.12 },
+};
+pub const vamp_drain_draw_b: []const audio_synth.Segment = &.{.{
+    .wave = .triangle,
+    .dur = 0.3,
+    .freq = 74,
+    .freq_end = 98,
+    .vol = 0.08,
+    .vol_end = 0.208,
+    .attack = 0.08,
+}};
+pub const vamp_drain_drop_b: []const audio_synth.Segment = &.{
+    lub(84, 0.29),
+    .{ .wave = .noise, .dur = 0.03, .freq = 900, .freq_end = 600, .vol = 0.032, .soft = 0.35 },
+};
+pub const vamp_drain_draw_c: []const audio_synth.Segment = &.{.{
+    .wave = .triangle,
+    .dur = 0.4,
+    .freq = 880,
+    .freq_end = 900,
+    .vol = 0.116,
+    .detune = 12,
+    .attack = 0.1,
+}};
+pub const vamp_drain_drop_c: []const audio_synth.Segment = &.{
+    .{ .wave = .triangle, .dur = 0.02, .freq = 900, .freq_end = 1760, .vol = 0.198 },
+    .{ .wave = .triangle, .dur = 0.13, .freq = 1760, .vol = 0.165, .detune = 1210, .attack = 0 },
 };

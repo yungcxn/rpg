@@ -1,4 +1,4 @@
-//! the vampire's moves as clips for zig build listen (the review page's sound panes)
+//! the vampire's moves as clips for zig build listen (the review pages' sound panes)
 
 const sim = @import("sim");
 const Clip = @import("Clip.zig");
@@ -7,41 +7,49 @@ const Clip = @import("Clip.zig");
 const rakes = Clip.times("tap attack\nstep 10\ntap attack\nstep 10\ntap attack\nstep 50\n", 2);
 const crab: Clip.Place = .{ .mob = 12 };
 
-fn idea(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip {
-    return .{
-        .name = name,
-        .form = .vampire,
-        .at = crab,
-        .only = .initMany(&.{ .vamp_rake_a, .vamp_rake_hit_a }),
-        .swap = swap,
-        .script = rakes,
-    };
-}
-
 // the bite twice on a still crab: coil, leap, cling, kick off
 const bites = Clip.times("tap heavy\nstep 80\n", 2);
 
-fn crunch(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip {
+// the drain held on a crab with three wounds two tiles off
+const drained = "status 0 wound 3\nhold heavy\nstep 130\nrelease\nstep 50\n";
+
+fn drain(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip {
     return .{
         .name = name,
         .form = .vampire,
-        .at = crab,
-        .only = .initMany(&.{
-            .vamp_bite_coil, .vamp_bite_leap,  .vamp_bite_crunch_a,
-            .vamp_bite_gulp, .vamp_bite_shove,
-        }),
+        .at = .{ .mob = 32 },
+        .only = .initMany(&.{ .vamp_drain_draw_a, .vamp_drain_drop_a }),
         .swap = swap,
-        .script = bites,
+        .script = drained,
     };
 }
 
 pub const clips = [_]Clip{
-    crunch("bite_a", &.{}),
-    crunch("bite_b", &.{.{ .vamp_bite_crunch_a, .vamp_bite_crunch_b }}),
-    crunch("bite_c", &.{.{ .vamp_bite_crunch_a, .vamp_bite_crunch_c }}),
-    idea("rake_a", &.{}),
-    idea("rake_b", &.{ .{ .vamp_rake_a, .vamp_rake_b }, .{ .vamp_rake_hit_a, .vamp_rake_hit_b } }),
-    idea("rake_c", &.{ .{ .vamp_rake_a, .vamp_rake_c }, .{ .vamp_rake_hit_a, .vamp_rake_hit_c } }),
+    drain("drain_a", &.{}),
+    drain("drain_b", &.{
+        .{ .vamp_drain_draw_a, .vamp_drain_draw_b }, .{ .vamp_drain_drop_a, .vamp_drain_drop_b },
+    }),
+    drain("drain_c", &.{
+        .{ .vamp_drain_draw_a, .vamp_drain_draw_c }, .{ .vamp_drain_drop_a, .vamp_drain_drop_c },
+    }),
+    .{
+        .name = "bite",
+        .form = .vampire,
+        .at = crab,
+        .only = .initMany(&.{
+            .vamp_bite_coil,   .vamp_bite_leap,   .vamp_bite_crunch,
+            .vamp_bite_chew_a, .vamp_bite_chew_b, .vamp_bite_chew_c,
+            .vamp_bite_gulp,   .vamp_bite_shove,
+        }),
+        .script = bites,
+    },
+    .{
+        .name = "rake",
+        .form = .vampire,
+        .at = crab,
+        .only = .initMany(&.{ .vamp_rake, .vamp_rake_hit }),
+        .script = rakes,
+    },
     .{
         .name = "wolf_claws",
         .form = .wolf,

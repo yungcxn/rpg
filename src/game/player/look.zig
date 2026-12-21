@@ -200,11 +200,11 @@ fn pulsed(player: *const Player, move_pose: *const Pose) u32 {
 
 // a bite past its wind up: the leap until it clings, then the bites in turn through the out
 // part, the kick off and the crouch; a miss lands in the crouch
-const chew_ticks = 4;
-
 fn chewed(player: *const Player, move_pose: *const Pose, at: u32) u32 {
     if (at >= 3) return move_pose.frames[at];
-    if (player.niche.clings) return move_pose.frames[2] + player.mode_ticks / chew_ticks % 2;
+    if (player.niche.clings) {
+        return move_pose.frames[2] + @intFromBool(fight_form_vampire.sunk(player.mode_ticks));
+    }
     const into = player.mode_ticks - player.spec().windup;
     if (into < fight_form_vampire.leap_ticks) return move_pose.frames[1];
     return move_pose.frames[4];

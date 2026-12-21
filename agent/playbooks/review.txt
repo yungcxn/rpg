@@ -65,7 +65,8 @@ the 1x frames (nearest, on grass), the crop around the subject as measured in on
 a guessed rect (charge-cue 2026-12-13 cut the player off). Before opening it for the user:
 MOZ_CRASHREPORTER_DISABLE=1 timeout -k 5 45 /usr/bin/firefox.real --headless --no-remote
 --profile <kept dir> --screenshot <abs png> <url> (#n opens step n), and look at the shot (the
-firefox wrapper under a timeout left firefox.real hung on the profile lock, 2026-12-21). A
+firefox wrapper under a timeout left firefox.real hung on the profile lock, 2026-12-21). Run it
+after ulimit -c 0 and never beside a gate: killed under load it dumped a 500 MB core here. A
 fresh empty profile crashes at shutdown ("No database found") and its crash dumps and
 reporter land in the user's ~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox
 always crashs"): keep one profile dir (agent/scratch/ff-profile) and the env var always. Game

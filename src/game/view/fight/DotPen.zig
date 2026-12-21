@@ -15,12 +15,12 @@ const cell = @import("engine:sheet/cell.zig");
 const game_fx_particle = @import("../../fx/particle.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 
-/// blood's colors as a machine bleeds them: red the oil's purple body, wine its navy, pink a sky
-/// sheen (kb/design/forms.txt: a colour change only)
+/// blood's colors as a machine bleeds them: black oil, its dark navy, a sky sheen
+/// (kb/design/forms.txt: a colour change only)
 const oil = blk: {
     var map: [16]palette.Color = undefined;
     for (&map, 0..) |*to, i| to.* = @fromBackingInt(@intCast(i));
-    map[@backingInt(palette.Color.red)] = .purple;
+    map[@backingInt(palette.Color.red)] = .ink;
     map[@backingInt(palette.Color.wine)] = .navy;
     map[@backingInt(palette.Color.pink)] = .sky;
     break :blk map;

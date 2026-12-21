@@ -33,7 +33,9 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
     const level = Talons.drain_level(player);
     const level_index = @min(player.gain, Talons.drain_levels.len - 1);
     const frame = game.tick / tick_frames;
-    const pen: DotPen = .{ .sorted = sorted, .key = feet_key + over };
+    // facing up the hands reach away behind the body
+    const key = if (player.dir == .up) feet_key - over else feet_key + over;
+    const pen: DotPen = .{ .sorted = sorted, .key = key };
     const draining = player.move == .charge;
     const mobs = &game.mobs;
     const target = talons.drained;
@@ -47,9 +49,12 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
         if (!drop.live or !mobs.alive(drop.mob)) continue;
         const age = game.tick -% drop.born;
         if (age > level.flight) continue;
-        const blood = DotPen.bleeding(sorted, feet_key + over, mobs.row(drop.mob).bleeds);
+        const blood = DotPen.bleeding(sorted, key, mobs.row(drop.mob).bleeds);
         const from = wound_at(game, drop.mob, drop.source);
-        const to = cup(palms[drop.hand], drop.hand, toward, level_index, flowing);
+        const at = palms[drop.hand];
+        const root = claw_root(player, at, drop.hand);
+        const clawed = level_index > 0 and flowing;
+        const to = if (clawed) vampire_ink.claw_cup(root, toward) else at;
         const u = vampire_ink.float(age) / vampire_ink.float(level.flight);
         const seed: usize = drop.born;
         const lift = if (level_index == 0)
@@ -70,7 +75,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
             pen.put(at[0] + 1, at[1], .pink);
             continue;
         }
-        const root = claw_root(at, hand);
+        const root = claw_root(player, at, hand);
         const caught = caught_ago(game, talons, level, hand);
         vampire_ink.blood_claw(pen, root, toward, frame + hand * 3, caught);
         if (caught) |ago| vampire_ink.catch_splash(pen, vampire_ink.claw_cup(root, toward), ago);
@@ -88,20 +93,28 @@ fn palm(player: *const Player, body: layout.Sprite, level: usize, hand: usize) [
     const px = art_form_vampire.drain_hands[level][facing][frame][hand];
     const cell_w = art_form_vampire.drain_cell_px;
     const x: f64 = @floatFromInt(if (player.dir == .left) cell_w - 1 - px[0] else px[0]);
-    const lead: f64 = if (player.dir == .left) -2 else 2;
+    const lead: f64 = switch (player.dir) {
+        .right => 2,
+        .left => -2,
+        .up, .down => 0,
+    };
     return .{ body.x + x + lead, body.y + @as(f64, @floatFromInt(px[1])) };
 }
 
-// level 2's talons grow out of the palm, the left hand's a little lower
-fn claw_root(at: [2]f64, hand: usize) [2]f64 {
-    return .{ at[0] + 2, at[1] + vampire_ink.float(hand) * 5 - 2 };
+// level 2's talons grow out of the palm: from the side the left hand's a little lower, facing up
+// or down one off each side of the body (the right hand on the right only facing up)
+fn claw_root(player: *const Player, at: [2]f64, hand: usize) [2]f64 {
+    const lower = vampire_ink.float(hand) * 5 - 2;
+    const apart: f64 = if (hand == 0) claws_apart else -claws_apart;
+    return switch (player.dir) {
+        .right => .{ at[0] + 2, at[1] + lower },
+        .left => .{ at[0] - 2, at[1] + lower },
+        .up => .{ at[0] + apart, at[1] },
+        .down => .{ at[0] - apart, at[1] },
+    };
 }
 
-// where a drop lands: the palm (level 1) or the cup between level 2's talons
-fn cup(at: [2]f64, hand: usize, toward: [2]f64, level: usize, flowing: bool) [2]f64 {
-    if (level == 0 or !flowing) return at;
-    return vampire_ink.claw_cup(claw_root(at, hand), toward);
-}
+const claws_apart = 3;
 
 // the mob's point the claws reach for: its near middle, a little up
 fn mob_point(game: *const Game, i: u8) [2]f64 {
@@ -170,5 +183,40 @@ test "drain: its look draws through every frame of the bite and the drain withou
             var sorted = buffers.sorted();
             add(&sorted, &game, player_look.sprite(&game.player), 0);
         }
+    }
+}
+
+test "drain: up the hands draw behind the body, left mirrors right, the claws one off each side" {
+    const std = @import("std");
+    const test_util = @import("../../../system/test_util.zig");
+    var buffers: Sorted.Buffers(max_sprites, 0) = .{};
+    const aheads = [_]@Vector(2, i32){ .{ 0, 40 }, .{ 0, -40 }, .{ -40, 0 }, .{ 40, 0 } };
+    for ([_]@FieldType(Player, "dir"){ .down, .up, .left, .right }, aheads) |dir, ahead| {
+        var game = Game.init_plain();
+        game.player.form = .vampire;
+        game.skilltree.owned.insert(.vampire_drain);
+        game.mobs.hp[0] = 1000;
+        _ = test_util.mob_target(&game, 40);
+        const beside = fixed.from_px(.{ 40, 0 });
+        game.mobs.pos[0] += fixed.from_px(ahead) - beside;
+        game.player.dir = dir;
+        _ = game.statuses.inflict(0, .wound, 3, 3);
+        for (0..60) |_| game.step(test_util.press(.heavy));
+        var sorted = buffers.sorted();
+        add(&sorted, &game, player_look.sprite(&game.player), 0);
+        try std.testing.expect(sorted.n > 0);
+        for (sorted.items[0..sorted.n]) |dot| {
+            try std.testing.expectEqual(dir == .up, dot.key < 0);
+        }
+        const roots = [2][2]f64{
+            claw_root(&game.player, .{ 0, 0 }, 0), claw_root(&game.player, .{ 0, 0 }, 1),
+        };
+        const sides: [2]f64 = switch (dir) {
+            .down => .{ -claws_apart, claws_apart },
+            .up => .{ claws_apart, -claws_apart },
+            .left => .{ -2, -2 },
+            .right => .{ 2, 2 },
+        };
+        try std.testing.expectEqual(sides, [2]f64{ roots[0][0], roots[1][0] });
     }
 }

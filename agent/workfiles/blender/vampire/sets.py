@@ -556,3 +556,42 @@ move("conduct", 73000, [
     (STAND, CLOSED), (C_RAISE, ARMS), (C_CUT, ARMS), (C_BACK, ARMS), (READY, ARMS),
     (LIFTUP, ARMS), (HURL_POINT, ARMS), (STAND, CLOSED),
 ])
+
+# the drain's level 3 finishers (vampire-drain-rest, three ideas on one strip): out of the hover
+# a the grip (arms thrown wide, both fists snapped in and wrung), b the chalice (reached for,
+# drunk head back, the coat blown open), c the red rain (both palms raised, then thrown down)
+GRIP_WIDE = dict(HOVER, root=("loc", 0, 0, 3.2), pivot=(-6, 0, 0), spine=(-10, 0, 0),
+                 upperarm_R=(-96, 0, 60), upperarm_L=(-84, 0, -60), cape=(-66, 0, 0),
+                 cape_low=(-44, 0, 0), drape=("scale", 1.24))
+GRIP_SHUT = lean(root=("loc", 0, 0, 1.4), pivot=(22, 0, 0), spine=(10, 0, 0), neck=(-14, 0, 0),
+                 upperarm_R=(-64, 0, -14), forearm_R=(-74, 0, 0), upperarm_L=(-54, 0, 14),
+                 forearm_L=(-80, 0, 0), thigh_L=(-34, 0, 0), shin_L=(44, 0, 0),
+                 thigh_R=(-14, 0, 0), shin_R=(34, 0, 0), cape=(-14, 0, 0), cape_low=(-8, 0, 0))
+GRIP_WRUNG = dict(GRIP_SHUT, root=("loc", 0, 0, 1.0), pivot=(26, 0, 0), forearm_R=(-88, 0, 0),
+                  forearm_L=(-94, 0, 0), cape=(-20, 0, 0))
+CUP_TAKE = dict(HOVER, root=("loc", 0, 0, 2.0), pivot=(6, 0, 0), upperarm_R=(-84, 0, 0),
+                forearm_R=(-40, 0, 0), upperarm_L=(-10, 0, -20), forearm_L=(-20, 0, 0),
+                cape=(-36, 0, 0), cape_low=(-22, 0, 0))
+CUP_DRINK = lean(root=("loc", 0, 0, 1.8), pivot=(-12, 0, 0), spine=(-12, 0, 0),
+                 neck=(24, 0, 0), upperarm_R=(-112, 0, 0), forearm_R=(-88, 0, 0),
+                 upperarm_L=(14, 0, -30), forearm_L=(-16, 0, 0), thigh_L=(-8, 0, 0),
+                 shin_L=(20, 0, 0), shin_R=(14, 0, 0), cape=(-10, 0, 0), cape_low=(-6, 0, 0))
+BLOOM = lean(root=("loc", 0, 0, 3.0), pivot=(-10, 0, 0), spine=(-16, 0, 0), neck=(16, 0, 0),
+             upperarm_R=(-70, 0, 84), forearm_R=(0, 0, 0), upperarm_L=(-60, 0, -84),
+             forearm_L=(0, 0, 0), thigh_L=(-10, 0, -8), shin_L=(24, 0, 0), thigh_R=(4, 0, 8),
+             shin_R=(18, 0, 0), cape=(-60, 0, 0), cape_low=(-44, 0, 0), drape=("scale", 1.26))
+RAIN_LIFT = lean(root=("loc", 0, 0, 2.6), pivot=(4, 0, 0), spine=(-6, 0, 0), neck=(4, 0, 0),
+                 upperarm_R=(-136, 0, 6), forearm_R=(0, 0, 0), upperarm_L=(-122, 0, -6),
+                 forearm_L=(0, 0, 0), thigh_L=(-6, 0, 0), shin_L=(16, 0, 0), shin_R=(12, 0, 0),
+                 cape=(-12, 0, 0), cape_low=(-8, 0, 0), drape=("scale", 1.06))
+RAIN_LIFT_B = dict(RAIN_LIFT, root=("loc", 0, 0, 3.2), upperarm_R=(-142, 0, 8),
+                   upperarm_L=(-128, 0, -8), cape=(-18, 0, 0))
+RAIN_DOWN = lean(root=("loc", 0, 0, 0.6), pivot=(26, 0, 0), spine=(8, 0, 0), neck=(-16, 0, 0),
+                 upperarm_R=(-64, 0, 6), forearm_R=(0, 0, 0), upperarm_L=(-50, 0, -6),
+                 forearm_L=(0, 0, 0), thigh_L=(-22, 0, 0), shin_L=(18, 0, 0), thigh_R=(8, 0, 0),
+                 shin_R=(12, 0, 0), cape=(-4, 0, 0), cape_low=(-2, 0, 0))
+move("drain3", 74000, [
+    (STAND, CLOSED), (HOVER_RISE, OPEN), (HOVER, OPEN), (HOVER_B, OPEN), (GRIP_WIDE, OPEN),
+    (GRIP_SHUT, OPEN), (GRIP_WRUNG, OPEN), (CUP_TAKE, OPEN), (CUP_DRINK, OPEN), (BLOOM, OPEN),
+    (RAIN_LIFT, OPEN), (RAIN_LIFT_B, OPEN), (RAIN_DOWN, OPEN), (K.SETTLE, OPEN), (STAND, CLOSED),
+])

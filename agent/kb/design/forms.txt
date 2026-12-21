@@ -168,6 +168,9 @@ design forms: the user's decisions on the forms (morphs)
   mana point a drop; level 1 stands, level 2 walks (the talons' level is the drain track's).
   Look: the mockups' own fx code drawn in game (src/game/art/form/vampire/ink.zig, px draws its
   strips through it too, byte equal); its hits throw no generic sparks or oil balls.
+  Slash&Drink verdict (the user 2026-12-21, page vampire-slash-drink): the rake hisses and slices
+  (c); the bite is fangs punching metal (b), "multiple sounds per crunch": each time the head
+  sinks in again has a sound of its own, a swallow between; the oil is black, navy, a sky sheen.
   The drain (the user 2026-12-21, q and a): the drained mob is held still. Its target, cost and
   gain follow the blood economy below.
   Blood economy (the user 2026-12-21, q and a on page vampire-rake steps 5 to 11): one stack

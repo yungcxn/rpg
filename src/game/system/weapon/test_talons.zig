@@ -1,6 +1,8 @@
 //! tests: the vampire's talons: the rake chain, its sweep and marks, the wounds and what bleeds
 
 const std = @import("std");
+const recipe = @import("recipe");
+const fight_form_vampire = @import("../../fight/form/vampire.zig");
 const Status = @import("../../entity/Status.zig");
 const input_control = @import("../../input/control.zig");
 const Game = @import("../../Game.zig");
@@ -156,6 +158,35 @@ test "talons: the bite leaps onto a mob ahead, clings and drinks, then kicks it 
     try t.expectEqual(@as(u3, 1), game.player.blood.stacks);
 }
 
+test "talons: the bite crunches in, then each time the head sinks again, never one sound twice" {
+    var game = Game.init_plain();
+    game.player.form = .vampire;
+    game.mobs.hp[0] = 1000;
+    _ = test_util.mob_target(&game, 30);
+    const bites = [_]recipe.Id{
+        .vamp_bite_crunch, .vamp_bite_chew_a, .vamp_bite_chew_b, .vamp_bite_chew_c,
+    };
+    // out of his own body: never off to a side
+    const own = bites[1..] ++ [_]recipe.Id{ .vamp_bite_leap, .vamp_bite_gulp, .vamp_bite_shove };
+    var heard: [bites.len]u8 = @splat(0);
+    var last: usize = 0;
+    game.step(test_util.press(.heavy));
+    while (game.player.mode == .attack) : (game.step(.empty)) {
+        for (bites, &heard, 0..) |sound, *times, k| {
+            if (!game.sounds.contains(sound)) continue;
+            const sinks = fight_form_vampire.sunk(game.player.mode_ticks);
+            try t.expect(k == 0 or (k == last + 1 and sinks));
+            last = k;
+            times.* += 1;
+        }
+        for (own) |sound| {
+            const played = game.sounds.of(sound) orelse continue;
+            try t.expectEqual(@as(i8, 0), played.pan);
+        }
+    }
+    try t.expectEqual([bites.len]u8{ 1, 1, 1, 1 }, heard);
+}
+
 test "talons: a bite with no mob in its leap lands and bites air: no cling, no hold" {
     var game = Game.init_plain();
     game.player.form = .vampire;
@@ -214,6 +245,20 @@ test "talons: the bite held drains a wounded mob ahead: held still, healing, sta
     try t.expect(game.player.blood.stacks > 0);
     for (0..30) |_| game.step(.empty);
     try t.expect(game.player.mode != .attack or game.player.move == .charged);
+}
+
+test "talons: the drain sounds once as it takes hold, then a sip every second drop" {
+    var game = drainable(40, 3);
+    var draws: usize = 0;
+    var sips: usize = 0;
+    for (0..160) |_| {
+        game.step(holding(null));
+        draws += @intFromBool(game.sounds.contains(.vamp_drain_draw_a));
+        sips += @intFromBool(game.sounds.contains(.vamp_drain_drop_a));
+    }
+    try t.expectEqual(@as(usize, 1), draws);
+    try t.expectEqual(@as(usize, game.runs.talons.caught / 2), sips);
+    try t.expect(sips > 3);
 }
 
 test "talons: the drain drinks faster the more wounds, nothing from an unwounded mob" {

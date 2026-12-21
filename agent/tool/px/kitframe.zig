@@ -66,7 +66,7 @@ const set_shots = blk: {
         "sink",  "walk",   "ward",     "bomb",     "vortex",     "rush",
         "heave", "slam",   "reel",     "lance",    "web",        "kneel",
         "shade", "magic",  "wingshot", "greatbat", "leap_cling", "leap_air",
-        "tear",  "haul",   "conduct",
+        "tear",  "haul",   "conduct",  "drain3",
     };
     const front = [_][]const u8{"burst"};
     const down = "paste face agent/workfiles/art/vampire/face_down.txt 5 1.4";

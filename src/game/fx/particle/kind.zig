@@ -66,7 +66,7 @@ pub const Id = enum(u8) {
 };
 
 /// what a struck body bleeds (the mob row's `bleeds`): a machine oil, flesh blood, the same in
-/// all but colour (kb/design/forms.txt oil; view/fight/Pen.zig its colours)
+/// all but colour (kb/design/forms.txt oil; view/fight/DotPen.zig its colours)
 pub const Bleed = enum { oil, blood };
 const mist_steps: []const Step = &.{
     look(.snow, .blob), look(.sky, .blob),  look(.sky, .blob),  look(.sky, .wide),

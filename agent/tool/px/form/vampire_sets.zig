@@ -14,6 +14,7 @@ const bats = @import("vampire_sets/bats.zig");
 const blood = @import("vampire_sets/blood.zig");
 const vampire_sets_shadow = @import("vampire_sets/shadow.zig");
 const magic = @import("vampire_sets/magic.zig");
+const drain3 = @import("vampire_sets/drain3.zig");
 
 pub const frames = 56;
 pub const side_w = 208;
@@ -400,7 +401,7 @@ pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, 
 }
 
 pub const strips = vampire_sets_talons.strips ++ bats.strips ++ blood.strips ++
-    vampire_sets_shadow.strips ++ magic.strips;
+    vampire_sets_shadow.strips ++ magic.strips ++ drain3.strips;
 
 /// how far round the face mark (2 px in front of the eyes) the rig's eye pixels are looked for
 const eye_reach_back: f64 = 5;

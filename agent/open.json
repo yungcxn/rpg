@@ -110,13 +110,31 @@
         {
           "id": "vampire-slash-drink",
           "title": "Slash&Drink to the mockups: rake, bite, the drain levels 1 2, clean sound clips",
-          "state": "review",
+          "state": "done",
           "notes": [
             "page: rake, bite, drain beside the mockups; sounds a b c only the move; oil a b c",
             "built: shared fx (art/form/vampire/ink.zig), drain levels 1 2, economy leak and bite",
             "open after the page: the drain sound, level 3 finisher ideas, down and up checks"
+          ]
+        },
+        {
+          "id": "vampire-slash-picks",
+          "title": "Slash&Drink picks: the rake's hiss, a metal crunch a chew, black oil, sounds centred",
+          "state": "done",
+          "notes": [
+            "page answers: 2 c, 4 b with several sounds a crunch, 6 c (taste.txt 2026-12-21)"
+          ]
+        },
+        {
+          "id": "vampire-drain-rest",
+          "title": "the drain's rest: its sound, level 3 finisher ideas, down and up checks, oil balls",
+          "state": "review",
+          "notes": [
+            "page: 1 finisher a grip b chalice c rain, 2 sound a b c, 3 oil balls left | right",
+            "built: hands per facing (up behind the body), sound ideas in game (a plays)",
+            "after: drop the unpicked sounds; the finisher in game; black: px cell 14 42"
           ],
-          "page": "2026-12-21-vampire-slash-drink"
+          "page": "2026-12-21-vampire-drain-rest"
         },
         {
           "id": "vampire-blood-economy",

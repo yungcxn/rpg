@@ -19,8 +19,8 @@ pub const talons = struct {
     pub const finish = combat.Class.keeps_holds;
     pub const branches: []const BranchRow = &.{};
     pub const sounds: Sounds = .{
-        .swing = .vamp_rake_a,
-        .hit = .vamp_rake_hit_a,
+        .swing = .vamp_rake,
+        .hit = .vamp_rake_hit,
         .clink = .wolf_scrape,
         .motions = .{ .bite = .vamp_bite_coil },
     };
@@ -85,6 +85,14 @@ const bite = .{
     .cancel_from = 50,
     .niche = .{ .lance = fixed.sub(30), .ease = .expo, .back_hop = fixed.sub(20) },
 };
+// clinging the head sinks into the bite and lifts again, a frame each this long
+const chew_ticks = 4;
+
+/// whether the clinging head is sunk into the bite at tick `ticks` of its move
+pub fn sunk(ticks: u32) bool {
+    return ticks / chew_ticks % 2 == 1;
+}
+
 // px the body hangs over the ground clinging to a shell, at the top of the leap, at the top of
 // the kick off
 const cling_lift = 10;
