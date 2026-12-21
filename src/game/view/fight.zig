@@ -28,6 +28,7 @@ const files = std.EnumArray(combat.Weapon, type).init(.{
     .glove = @import("fight/glove.zig"),
     .claws = fight_plain,
     .strikes = fight_plain,
+    .talons = fight_plain,
     .beam_blue = fight_plain,
     .beam_red = fight_plain,
     .beam_green = fight_plain,

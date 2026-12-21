@@ -6,6 +6,7 @@ const recipe = @import("recipe");
 const entity_mob = @import("../mob.zig");
 const world_grid = @import("../../world/grid.zig");
 const fixed = @import("engine:fixed.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
 
 const roll_only_told = 20;
 
@@ -147,6 +148,8 @@ pub const KindRow = struct {
     wreck_sound: recipe.Id = .scrap,
     // a blow its body turns aside rings with this
     clink_sound: recipe.Id = .clink,
+    // what its cuts bleed: every machine oil
+    bleeds: particle_kind.Bleed = .oil,
     run: i32 = fixed.sub(0.7),
     herd: entity_mob.Role = .none,
     blast: ?Blast = null,

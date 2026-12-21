@@ -124,8 +124,9 @@ pub fn face_of(away: @Vector(2, i32), facing: @Vector(2, i32)) Face {
 /// sides on their even steps (paw, paw), the heavy key's moves and the riposte are heavy
 pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
     const base: Way = switch (motion) {
-        .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw => .left,
+        .swing, .sweep, .boulderhead_swing, .wellchain_lash, .claw, .talon_right => .left,
         .back, .back_cut, .boulderhead_back, .wellchain_back, .turn, .hamstring => .right,
+        .talon_left => .right,
         .shears_cross, .shears_back, .shears_snap, .shears_shear => .cross,
         .wellchain_whirl, .boulderhead_spin, .reach_rake => .cross,
         .chop,
@@ -184,6 +185,8 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .shove_stab,
         .shoot,
         .punch,
+        .talon_both,
+        .bite,
         => .in,
     };
     const alternates = switch (motion) {

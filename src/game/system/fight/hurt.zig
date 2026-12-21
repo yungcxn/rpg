@@ -27,7 +27,9 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const vitals = scene.vitals;
     const player = scene.player;
     const middle = player.feet_middle();
-    vitals.health = health.hit(vitals.health, harm).left;
+    // the vampire's blood stacks soak a share and one pops (kb/design/forms.txt)
+    const taken = if (player.form == .vampire) player.blood.soak(harm) else harm;
+    vitals.health = health.hit(vitals.health, taken).left;
     vitals.hurt_cool = health.hurt_ticks;
     scene.edge.hurt();
     const kit = scene.kit();

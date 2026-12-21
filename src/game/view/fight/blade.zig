@@ -74,9 +74,10 @@ pub fn framed(
     phase: u32,
     shift: [2]f32,
 ) ?layout.Sprite {
-    // a scroll is read aloud, no blade comes out (the body strips hold the roll)
-    const bladeless = player.mode != .attack or player.fighter() == .strikes or
-        player.shape().arms or player.casts();
+    // a scroll is read aloud, no blade comes out (the body strips hold the roll); the leopard
+    // strikes bare, the vampire's talons draw their own smear (system/weapon/Talons.zig)
+    const bare = player.fighter() == .strikes or player.fighter() == .talons;
+    const bladeless = player.mode != .attack or bare or player.shape().arms or player.casts();
     if (bladeless) return null;
     const shown = art_player.sword.frame(
         block,

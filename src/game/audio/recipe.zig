@@ -521,6 +521,19 @@ pub const Id = enum {
     ebur_wall_light,
     lantern_set,
     lantern_lift,
+    vamp_rake_a,
+    vamp_rake_hit_a,
+    vamp_rake_b,
+    vamp_rake_hit_b,
+    vamp_rake_c,
+    vamp_rake_hit_c,
+    vamp_bite_coil,
+    vamp_bite_leap,
+    vamp_bite_crunch_a,
+    vamp_bite_crunch_b,
+    vamp_bite_crunch_c,
+    vamp_bite_gulp,
+    vamp_bite_shove,
 };
 
 const families = .{

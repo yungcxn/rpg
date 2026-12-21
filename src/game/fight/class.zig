@@ -6,6 +6,7 @@ const fight_weapon_hedgecutter = @import("weapon/hedgecutter.zig");
 const fight_form_wolf = @import("form/wolf.zig");
 const fight_form_leopard = @import("form/leopard.zig");
 const fight_form_cyborg = @import("form/cyborg.zig");
+const fight_form_vampire = @import("form/vampire.zig");
 
 // null: any, in enum order
 fn listed(comptime kind: ?combat.Kind, comptime in_bag: ?bool) []const combat.Weapon {
@@ -60,6 +61,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .glove = @import("weapon/glove.zig"),
     .claws = fight_form_wolf.claws,
     .strikes = fight_form_leopard.strikes,
+    .talons = fight_form_vampire.talons,
     .beam_blue = fight_form_cyborg.beam_blue,
     .beam_red = fight_form_cyborg.beam_red,
     .beam_green = fight_form_cyborg.beam_green,
@@ -249,6 +251,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .glove = 3,
         .claws = 3,
         .strikes = 3,
+        .talons = 3,
         .beam_blue = 2,
         .beam_red = 2,
         .beam_green = 2,

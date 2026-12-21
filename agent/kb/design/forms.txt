@@ -151,6 +151,21 @@ design forms: the user's decisions on the forms (morphs)
   Start set and oil (the user 2026-12-21, q and a): Slash&Drink is the set owned from the
   start. A machine bleeds oil: "just a color change for blood, no different physics etc for
   simplicity"; the drain pulls oil from machines the same way and heals the same.
+  Rake wounds (the user 2026-12-21, q and a): look only, "no logical diff between blood and oil
+  at all only visual"; the wounds drip and blacken the mob as drawn, and blood is built beside
+  oil now for the flesh mobs to come (a mob row says which it bleeds). The blackening is the
+  stun's one dark step on any wounded mob, the wound marks show the count: graded steps by
+  baked frames or more tint maps (an engine bit) were "too much" (the user 2026-12-21).
+  The bite (the user 2026-12-21, q and a, confirmed): a fixed leap about 2 tiles along the facing
+  (no homing), latching onto the first mob met, held about half a second, then shoved off; no
+  mob: he lands and bites air. It costs stamina like a heavy; its drops fill blood stacks only
+  (up to 3), no hp: the drain stays the set's heal.
+  Blood stacks as built (2026-12-21, the session's numbers): a bite drop feeds a stack every
+  second sip; unfed 4 s, one fades, then the next 4 s on; the change back clears them.
+  The drain (the user 2026-12-21, q and a): the drained mob is held still. Its target, cost and
+  gain wait on one blood economy over all five sets (the user's idea: his blood leaks; moves
+  that take blood work only where a stack lets them, wounds setting how fast): the plan is on
+  page 2026-12-21-vampire-rake steps 5 to 11, nothing of it built yet.
   Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the

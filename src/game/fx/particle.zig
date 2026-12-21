@@ -201,7 +201,8 @@ pub fn line(pool: *const Pool, i: usize) ?Line {
     const at = @as(usize, pool.age[i]) * spec.steps.len / pool.life[i];
     const color = spec.steps[@min(at, spec.steps.len - 1)].color;
     const sheet_cell = shape_cell(.dot, color, spec.glow);
-    const shade = shape_cell(.dot, palette.ramps[@backingInt(color)].down, spec.glow);
+    const shade_color = spec.line_shade orelse palette.ramps[@backingInt(color)].down;
+    const shade = shape_cell(.dot, shade_color, spec.glow);
     const trail: f32 = @floatFromInt(spec.trail);
     const long = @min(@as(f32, @floatFromInt(spec.line)), @max(1, @round(speed * trail)));
     const back = if (speed == 0) [2]f32{ 0, 0 } else [2]f32{ -across / speed, -down / speed };

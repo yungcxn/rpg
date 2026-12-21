@@ -23,6 +23,7 @@ const Sorted = @import("engine:Sorted.zig");
 const key_bias = @import("key_bias.zig");
 const camera = @import("camera.zig");
 const view_form_vampire = @import("form/vampire.zig");
+const blood_shield = @import("form/blood_shield.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
 const rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
@@ -61,8 +62,9 @@ pub const max_ui = 980;
 const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most +
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + view_mob_tripod.max_sprites +
-    view_form_vampire.max_sprites + zap.max_sprites + fight_wellchain.max_sprites +
-    fight_glove.max_sprites + fight_numbers.max_sprites + fight_ebur.max_sprites;
+    view_form_vampire.max_sprites + blood_shield.max_sprites + zap.max_sprites +
+    fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
+    fight_ebur.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
 
 comptime {

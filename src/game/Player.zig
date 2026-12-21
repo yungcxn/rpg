@@ -15,10 +15,12 @@ const art_player = @import("art/player.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const fixed = @import("engine:fixed.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const fight_form_vampire = @import("fight/form/vampire.zig");
 const world_grid = @import("world/grid.zig");
 const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
 const CameraLag = @import("player/CameraLag.zig");
+const Blood = @import("player/Blood.zig");
 
 pub const morph_in_ticks = 40;
 pub const morph_out_ticks = 30;
@@ -102,6 +104,8 @@ pub const Niche = struct {
     whirl_levels: u2 = 0,
     volley_levels: u2 = 0,
     cat_out: bool = false,
+    // the vampire's bite latched onto a mob (system/weapon/Talons.zig): it leaps no further
+    clings: bool = false,
 };
 
 pub const Events = struct {
@@ -142,6 +146,8 @@ trail: [trail_ticks]@Vector(2, i32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
+// the vampire's blood stacks, none in any other form
+blood: Blood = .{},
 move: combat.Move = .light1,
 buffered: combat.Press = .none,
 buffer_age: u8 = 0,
@@ -629,6 +635,7 @@ fn begin(
     self.niche.stuck = 0;
     self.niche.after_hop = self.niche.hops_back;
     self.niche.hops_back = false;
+    self.niche.clings = false;
     self.events.started = move;
     self.events.spend = cost;
 
@@ -666,6 +673,7 @@ fn carry_on(
 pub fn spec(self: *const Player) combat.Spec {
     var move_spec = class.spec(self.fighter(), self.move);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
+    if (self.niche.clings) move_spec.niche.lance = 0;
     const sprung = self.niche.after_hop and move_spec.niche.spring > 0;
     if (sprung) move_spec.step = move_spec.niche.spring;
     if (move_spec.niche.whirls > 0) move_spec = combat.whirled(
@@ -941,6 +949,9 @@ pub fn start_hop(self: *Player, to_y: i32) void {
 
 pub fn hop_lift(self: *const Player) f32 {
     if (self.grip) |z| return fixed.float_of(z);
+    if (self.mode == .attack and self.spec().motion == .bite) {
+        return fight_form_vampire.bite_lift(self.spec(), self.mode_ticks, self.niche.clings);
+    }
     // a thrown body's arc over the hop's even pace, down to the ground on its last tick
     if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {
         const share = @as(f32, @floatFromInt(n + 1)) / combat.back_hop_ticks;

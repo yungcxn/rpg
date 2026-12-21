@@ -29,6 +29,7 @@ pub const rules = std.EnumArray(game_fight_status.Kind, Rule).init(.{
     .clap = .{ .max = 3, .ticks = 3 * 60 },
     .stun = .{ .max = 3, .ticks = 4 * 60 },
     .hamstrung = .{ .max = 2, .ticks = 1 },
+    .wound = .{ .max = 3, .ticks = 5 * 60 },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)

@@ -35,6 +35,8 @@ const status_bubble_every = 26;
 const status_ember_every = 9;
 const status_spark_every = 24;
 const status_leak_every = 34;
+// a wound drips this many ticks apart, a third of it with three
+const status_wound_every = 36;
 pub const zap_extra = 4;
 const arc_z = 5;
 const contact_px = 6;
@@ -302,10 +304,11 @@ pub fn spawn_embers(scene: Scene) void {
 
 // every `every` ticks over its stacks, offset by the mob's index times `phase`; a spray drifts
 // `drift`, rises (or sinks) in `rise`, starts at a share of the body's height in `z`; charge
-// bursts instead; burning's flames are drawn (view/fight/status.zig)
+// bursts instead; burning's flames are drawn (view/fight/status.zig); no part: the mob's own
+// bleed drips (its row's `bleeds`)
 const StatusParts = struct {
     status: game_fight_status.Kind,
-    part: particle_kind.Id,
+    part: ?particle_kind.Id,
     every: u32,
     phase: u32,
     inset: f32 = 0,
@@ -365,6 +368,15 @@ const status_parts = [_]StatusParts{
         .inset = 2,
         .z = .{ 0.1, 0.3 },
     },
+    // the rake's wounds drip what the body bleeds, faster the more cuts
+    .{
+        .status = .wound,
+        .part = null,
+        .every = status_wound_every,
+        .phase = 6,
+        .inset = 3,
+        .z = .{ 0.35, 0.65 },
+    },
     .{
         .status = .charge,
         .part = .zap,
@@ -393,16 +405,17 @@ pub fn spawn_status_parts(
             const across = parts.range(rule.inset, wide - rule.inset);
             const base = fixed.from_px(.{ body[0], body[1] + body[3] });
             const at = base + fixed.from_floats(.{ across, 0 });
+            const part = rule.part orelse particle_kind.bled.get(mobs.row(i).bleeds).drip;
             if (rule.burst) {
                 const height = parts.range(tall * rule.z[0], tall * rule.z[1]);
-                parts.burst(rule.part, at, height, 2, 0.6, 1.0);
+                parts.burst(part, at, height, 2, 0.6, 1.0);
                 continue;
             }
             const drift = parts.range(-rule.drift, rule.drift);
             const rise: f32 = if (rule.rise) |up| parts.range(up[0], up[1]) else 0;
             const velocity = [3]f32{ drift, 0, if (rule.sinks) -rise else rise };
             const height = parts.range(tall * rule.z[0], tall * rule.z[1]);
-            parts.emit(rule.part, at, height, velocity);
+            parts.emit(part, at, height, velocity);
         }
     }
 }

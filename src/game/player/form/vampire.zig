@@ -1,15 +1,17 @@
-//! the vampire: its cells and the timed change, speeds and gauge; the human's sounds
+//! the vampire: its cells and the timed change, its talons, speeds and gauge, and its sounds
 
+const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const combat = @import("../../fight/combat.zig");
+const Kit = @import("../../audio/Kit.zig");
+const Mixer = @import("engine:audio/Mixer.zig");
 const Form = @import("../Form.zig");
 const health = @import("../health.zig");
 const player_pace = @import("../pace.zig");
-const human = @import("human.zig");
 const art_form_vampire = @import("../../art/form/vampire.zig");
 
 pub const row: Form = .{
-    .weapon = null,
-    .armed = false,
+    .weapon = .talons,
     .look = art_form_vampire.look,
     .levels = &levels,
     .tiles_wide = 1,
@@ -22,7 +24,7 @@ pub const row: Form = .{
     .can_parry = false,
     .lantern = false,
     .digs = false,
-    .kit = &human.kit,
+    .kit = &kit,
 };
 
 const levels = [1]Form.Cells{.{
@@ -31,3 +33,18 @@ const levels = [1]Form.Cells{.{
     .change_in = &art_form_vampire.change_in,
     .change_out = &art_form_vampire.change_out,
 }};
+
+// the human's steps and voice; the rakes from alternate hands, the third with both hands a
+// step down and full
+pub const kit: Kit = .{
+    .strike = blk: {
+        var s: std.enums.EnumArray(combat.Move, Kit.Cue) = .initFill(.{});
+        s.set(.light1, .{ .pan = hand_side });
+        s.set(.light2, .{ .pitch = Mixer.pitch_of(1.5), .pan = -hand_side });
+        s.set(.light3, .{ .pitch = Mixer.pitch_of(-3) });
+        s.set(.roll_attack, .{ .pan = hand_side });
+        s.set(.sprint_attack, .{ .pitch = Mixer.pitch_of(1.5), .pan = -hand_side });
+        break :blk s;
+    },
+};
+const hand_side = 20;

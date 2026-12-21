@@ -2,6 +2,10 @@
 art.player.ebur.in_hand.0.run.left 1
 art.player.ebur.in_hand.1.run.left 1
 art.player.ebur.in_hand.2.run.left 1
+art.vampire.rakes.2.down 2
+art.vampire.bite.down 1
+art.vampire.bite.right 1
+art.vampire.bite.left 1
 art.glove.band.top 1
 art.glove.band.bottom 1
 art.glove.band.floor 1

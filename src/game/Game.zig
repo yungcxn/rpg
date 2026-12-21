@@ -834,6 +834,7 @@ test {
     _ = @import("system/weapon/test_moon.zig");
     _ = @import("system/weapon/test_bridgebreaker.zig");
     _ = @import("system/weapon/test_shears.zig");
+    _ = @import("system/weapon/test_talons.zig");
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {

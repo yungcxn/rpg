@@ -16,7 +16,7 @@ _spec.loader.exec_module(K)
 V = K.V
 
 CELL, GROUND, TILT, BONES, PARTS = K.CELL, K.GROUND, K.TILT, K.BONES, K.PARTS
-MARKS = {"face": "face"}
+MARKS = {"face": "face", "hand": "hand.R", "hand_l": "hand.L"}
 ACTIONS = dict(K.ACTIONS)
 
 SHOTS = list(V.SHOTS)
@@ -51,3 +51,35 @@ ACTIONS["hurt"] = [(HURT, V.pose(**RECOIL)), (HURT + STEP, V.pose(**RECOIL))]
 for f in ("down", "up", "right"):
     back = V.BACK if f == "up" else []
     SHOTS.append((f"vamp_hurt_{f}", "hurt", f, [HURT], V.HIDDEN + V.WINGS + back))
+
+# Slash&Drink's rake chain (the light taps, sets.py's final mockup poses): per rake the wind,
+# the cut, the follow and the ready stance it ends on; right hand, left hand, then both down
+_spec_sets = importlib.util.spec_from_file_location("sets_vampire",
+                                                    os.path.join(_here, "sets.py"))
+S = importlib.util.module_from_spec(_spec_sets)
+_spec_sets.loader.exec_module(S)
+RAKE = 4000
+RAKES = {
+    "rake1": [S.R1_WIND, S.R1_CUT, S.R1_FOLLOW, S.READY],
+    "rake2": [S.R2_WIND, S.R2_CUT, S.R2_FOLLOW, S.READY],
+    "rake3": [S.R3_WIND, S.R3_CUT, S.R3_HOLD, S.READY],
+}
+for i, (name, poses) in enumerate(RAKES.items()):
+    base = RAKE + 100 * i
+    ACTIONS[name] = [(base + STEP * k, V.pose(**p)) for k, p in enumerate(poses)]
+    open_coat = name == "rake3"
+    hidden = [[] if open_coat and k < 3 else V.WINGS for k in range(len(poses))]
+    for f in ("down", "up", "right"):
+        back = V.BACK if f == "up" else []
+        SHOTS.append((f"vamp_{name}_{f}", name, f, [base + STEP * k for k in range(len(poses))],
+                      [h + back for h in hidden]))
+
+# Slash&Drink's bite (the heavy, sets.py's leap and cling): the coil, the leap, the two bites
+# clinging on (chewed in turn), the kick off the shell, the crouch it lands in
+BITE = 4400
+BITE_POSES = [K.COIL, S.LEAP, S.CLING_BITE, S.CLING_BITE2, S.KICK, S.CROUCH]
+ACTIONS["bite"] = [(BITE + STEP * k, V.pose(**p)) for k, p in enumerate(BITE_POSES)]
+for f in ("down", "up", "right"):
+    back = V.BACK if f == "up" else []
+    SHOTS.append((f"vamp_bite_{f}", "bite", f, [BITE + STEP * k for k in range(len(BITE_POSES))],
+                  V.WINGS + back))

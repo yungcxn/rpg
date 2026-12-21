@@ -15,3 +15,5 @@ pub const tripod_lens: f32 = 0.02;
 pub const muzzle_flash: f32 = 0.01;
 // a body's own light over it (Ebur's bow)
 pub const lit: f32 = 0.01;
+// the vampire's bite clings over the mob it holds: in front of a body standing this far below
+pub const clinging: f32 = 32;

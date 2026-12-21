@@ -48,6 +48,112 @@ pub const look: SheetStrip.Look = .{
     .steps = .{ 1, 4 },
 };
 
+// the rake chain's strips (Slash&Drink's light taps: right hand, left hand, both down), 4 frames
+// each (wind, cut, follow, ready), on the change rows past the change's flashes
+const rake_frames = 4;
+const rake_tx = 30;
+const rake_facing_tiles = rake_frames * cell_w * 3;
+
+fn rake_strip(k: u8) SheetStrip.Strips {
+    const tx = rake_tx + k * rake_frames * cell_w;
+    return SheetStrip.facings(
+        .{ .tx = 0, .ty = 0, .frames = rake_frames, .w = cell_w, .h = cell_h },
+        .{
+            .{ tx, change_row },
+            .{ rake_facing_tiles + tx, change_row },
+            .{ 2 * rake_facing_tiles + tx, change_row },
+        },
+    );
+}
+
+pub const rakes = [3]SheetStrip.Strips{ rake_strip(0), rake_strip(1), rake_strip(2) };
+
+// the bite (Slash&Drink's heavy) on its own band, 48 px cells for the leap's reach: coil, leap,
+// the two bites, the kick off, the crouch; the mouth while it clings, px in its cell (down, up,
+// right), the export's face mark lowered to the lips
+const bite_frames = 6;
+pub const bite_cell_px = 3 * layout.tile_px;
+pub const bite = SheetStrip.facings(
+    .{ .tx = 0, .ty = 0, .frames = bite_frames, .w = 3, .h = cell_h },
+    .{ .{ 150, 61 }, .{ 168, 61 }, .{ 186, 61 } },
+);
+pub const bite_mouth = [3][2]u8{ .{ 24, 44 }, .{ 24, 38 }, .{ 37, 42 } };
+
+// the hands of each rake frame, px in its cell: right then left, per rake and facing (down, up,
+// right; left mirrors right), the marks of agent/workfiles/blender/vampire/game.py's export (px
+// raster vamp_rake<n>_<facing> cell 32 48: the # mark hand lines less 32, 8)
+pub const rake_hands = [3][3][rake_frames][2][2]u8{
+    .{
+        // down
+        .{
+            .{ .{ 15, 29 }, .{ 21, 42 } },
+            .{ .{ 13, 43 }, .{ 22, 42 } },
+            .{ .{ 12, 43 }, .{ 22, 41 } },
+            .{ .{ 13, 41 }, .{ 20, 43 } },
+        },
+        // up
+        .{
+            .{ .{ 17, 29 }, .{ 11, 42 } },
+            .{ .{ 19, 39 }, .{ 11, 43 } },
+            .{ .{ 20, 44 }, .{ 11, 43 } },
+            .{ .{ 20, 39 }, .{ 12, 40 } },
+        },
+        // right
+        .{
+            .{ .{ 17, 29 }, .{ 17, 41 } },
+            .{ .{ 24, 42 }, .{ 14, 41 } },
+            .{ .{ 16, 44 }, .{ 14, 41 } },
+            .{ .{ 22, 41 }, .{ 21, 40 } },
+        },
+    },
+    .{
+        // down
+        .{
+            .{ .{ 11, 43 }, .{ 17, 31 } },
+            .{ .{ 11, 42 }, .{ 19, 44 } },
+            .{ .{ 11, 41 }, .{ 20, 43 } },
+            .{ .{ 13, 41 }, .{ 20, 43 } },
+        },
+        // up
+        .{
+            .{ .{ 21, 43 }, .{ 15, 29 } },
+            .{ .{ 22, 43 }, .{ 13, 40 } },
+            .{ .{ 22, 43 }, .{ 12, 44 } },
+            .{ .{ 20, 39 }, .{ 12, 40 } },
+        },
+        // right
+        .{
+            .{ .{ 16, 44 }, .{ 20, 30 } },
+            .{ .{ 14, 44 }, .{ 24, 41 } },
+            .{ .{ 14, 43 }, .{ 15, 42 } },
+            .{ .{ 22, 41 }, .{ 21, 40 } },
+        },
+    },
+    .{
+        // down
+        .{
+            .{ .{ 15, 28 }, .{ 17, 28 } },
+            .{ .{ 12, 46 }, .{ 20, 46 } },
+            .{ .{ 12, 46 }, .{ 20, 46 } },
+            .{ .{ 13, 41 }, .{ 20, 43 } },
+        },
+        // up
+        .{
+            .{ .{ 17, 28 }, .{ 15, 28 } },
+            .{ .{ 20, 44 }, .{ 12, 44 } },
+            .{ .{ 20, 45 }, .{ 12, 45 } },
+            .{ .{ 20, 39 }, .{ 12, 40 } },
+        },
+        // right
+        .{
+            .{ .{ 16, 28 }, .{ 16, 28 } },
+            .{ .{ 21, 46 }, .{ 21, 44 } },
+            .{ .{ 18, 46 }, .{ 18, 44 } },
+            .{ .{ 22, 41 }, .{ 21, 40 } },
+        },
+    },
+};
+
 // a look frame's eye pixels (px in its cell, as the sheet has them: take c's pink eye, its red
 // px beside it) and the point its glows center on (the eyes' middle, facing up the down
 // frame's, in a white flash the hurt's)
@@ -213,6 +319,16 @@ test "the vampire's band stays in rows 136-141, no strip overlaps another, left 
         }
     }
     try std.testing.expect(morph.ty + morph.h <= 142 and morph.tx + morph.frames * morph.w <= 104);
+    const flashes_end = @backingInt(Frame.deep_flash) * change_w + 3 * change_w;
+    var rake_end: usize = flashes_end;
+    for (rakes) |group| for ([_]SheetStrip.Dir{ .down, .up, .right }) |d| {
+        const s = group.get(d);
+        try std.testing.expect(s.ty == change_row and s.tx >= flashes_end);
+        rake_end = @max(rake_end, s.tx + s.frames * s.w);
+        const left = group.get(.left);
+        try std.testing.expect(left.flip and left.tx == group.get(.right).tx);
+    };
+    try std.testing.expect(rake_end <= 104);
 }
 
 test "every look frame facing down or sideways has its pink eyes, the flash none" {
@@ -238,4 +354,18 @@ test "every look frame facing down or sideways has its pink eyes, the flash none
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 0, .ty = band_row + 1 })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 22, .ty = band_row })));
     try t.expectEqual(@as(?Face, null), face_of(@bitCast(Cell{ .tx = 1, .ty = band_row })));
+}
+
+test "every rake hand lies in its cell, and a rake's hand comes down from its wind to its cut" {
+    for (rake_hands, 0..) |facings, rake| for (facings) |frames| {
+        for (frames) |hands| for (hands) |hand| {
+            try std.testing.expect(hand[0] < cell_px[0] and hand[1] < cell_px[1]);
+        };
+        const raking: []const usize = switch (rake) {
+            0 => &.{0},
+            1 => &.{1},
+            else => &.{ 0, 1 },
+        };
+        for (raking) |h| try std.testing.expect(frames[1][h][1] > frames[0][h][1]);
+    };
 }

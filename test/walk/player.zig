@@ -36,6 +36,7 @@ comptime {
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",
+        .blood = "the vampire's stacks, fed and spent by systems outside Player.update",
     });
 }
 

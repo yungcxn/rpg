@@ -26,6 +26,7 @@ pub const Weapon = enum(u8) {
     glove,
     claws,
     strikes,
+    talons,
     beam_blue,
     beam_red,
     beam_green,
@@ -34,7 +35,7 @@ pub const Weapon = enum(u8) {
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// form: the claws, the strikes
+/// form: the claws, the strikes, the talons
 pub const Kind = enum { blade, scroll, form, cyborg_arm };
 
 /// as many as the left hand's
@@ -182,6 +183,12 @@ pub const Motion = enum(u8) {
     claw,
     pounce,
     howl,
+    // the vampire's rakes: the right hand, the left, both down (fight/form/vampire.zig)
+    talon_right,
+    talon_left,
+    talon_both,
+    // the vampire's leap and cling bite: coil, leap, the bites in turn, kick off, crouch
+    bite,
     // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Pose.zig)
     back_cut,
     turn,

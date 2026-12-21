@@ -8,6 +8,7 @@ const fight_fatigue = @import("fatigue.zig");
 const view_mob = @import("../mob.zig");
 const palette = @import("palette");
 const game_fx_particle = @import("../../fx/particle.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
 const art_fx = @import("../../art/fx.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -68,8 +69,8 @@ fn cell_of(kind: game_fight_status.Kind, tick: u32) ?u32 {
         .stun => turning(&cells.stun, turn_ticks, tick),
         .clap => cells.clap,
         .hamstrung => cells.hamstrung,
-        // the player's own: the balm shimmer shows it
-        .mend => null,
+        // the player's own: the balm shimmer shows it; the wounds' marks on the body show them
+        .mend, .wound => null,
     };
 }
 
@@ -84,6 +85,8 @@ fn tint_of(kind: game_fight_status.Kind) palette.Tint {
         .gunk => .grime,
         .burn => .burn,
         .charge => .charge,
+        // the rake's wounds blacken it one step (kb/design/forms.txt)
+        .wound => .dark,
         // dark only while it stands stunned (`tint`), not for the stacks held after
         .annoying, .mend, .stun, .clap, .hamstrung => .none,
     };
@@ -201,6 +204,48 @@ fn flames(
     }
 }
 
+// the rake's wounds on the body (kb/design/forms.txt): a short slash a wound, its lit end up the
+// cut, its ends and its underside ink, side by side over the body's middle, every other one a
+// little higher
+const Wound = enum { ink, dark, body, lit };
+const wound_px = [_]struct { [2]f32, Wound }{
+    .{ .{ -2, 2 }, .ink }, .{ .{ -1, 2 }, .dark }, .{ .{ -1, 1 }, .body }, .{ .{ 0, 0 }, .body },
+    .{ .{ 1, -1 }, .lit }, .{ .{ 2, -2 }, .ink },  .{ .{ 0, 1 }, .ink },
+};
+const wound_colors = std.EnumArray(particle_kind.Bleed, std.EnumArray(Wound, palette.Color)).init(.{
+    .blood = .init(.{ .ink = .ink, .dark = .wine, .body = .red, .lit = .pink }),
+    .oil = .init(.{ .ink = .ink, .dark = .ink, .body = .navy, .lit = .purple }),
+});
+const wound_first_share = 0.3;
+const wound_step_share = 0.2;
+const wound_rise_px = 2;
+const wound_over = 1;
+
+fn wounds(
+    sorted: *Sorted,
+    mob_table: *const Mobs,
+    statuses: *const Status,
+    i: usize,
+    key: f32,
+) void {
+    const stacks = statuses.stacks(Status.Carrier.mob(i), .wound);
+    if (stacks == 0) return;
+    const body = fixed.box_to_float(mob_table.body_of(i));
+    const colors = wound_colors.getPtrConst(mob_table.row(i).bleeds);
+    for (0..stacks) |k| {
+        const step: f32 = @floatFromInt(k);
+        const x = body[0] + body[2] * (wound_first_share + wound_step_share * step);
+        const rise: f32 = if (k % 2 == 1) wound_rise_px else 0;
+        const y = body[1] + body[3] / 2 - rise;
+        for (wound_px) |dot| {
+            const sheet_cell = game_fx_particle.shape_cell(.dot, colors.get(dot[1]), false);
+            const at = @Vector(2, f32){ @round(x) + dot[0][0], @round(y) + dot[0][1] };
+            const corner = at - @as(@Vector(2, f32), game_fx_particle.origin);
+            sorted.add_keyed(cell.sprite(corner[0], corner[1], sheet_cell, 1, 1), key + wound_over);
+        }
+    }
+}
+
 // the flames stand this far down the body, drawn this much over it
 const flame_down_share = 0.55;
 const flame_over = 2;
@@ -232,6 +277,7 @@ pub fn add(
     if (!mob_table.alive(i)) return;
     hp_bar(sorted, mob_table, statuses, i, key);
     flames(sorted, mob_table, statuses, tick, i, key);
+    wounds(sorted, mob_table, statuses, i, key);
     piles(sorted, mob_table, statuses, tick, i, key + key_bias.overhead);
 }
 

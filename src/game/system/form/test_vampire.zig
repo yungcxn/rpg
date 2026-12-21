@@ -1,4 +1,4 @@
-//! tests: the vampire's change in and back on the world: timing, cues, mist, red, light
+//! tests: the vampire on the world: its change (timing, cues, mist, red, light), its blood stacks
 
 const std = @import("std");
 const t = std.testing;
@@ -13,6 +13,7 @@ const lighting = @import("../../world/lighting.zig");
 const recipe = @import("recipe");
 const fight_form = @import("../../fight/form.zig");
 const player_look = @import("../../player/look.zig");
+const hp = @import("../../fight/hp.zig");
 
 const Seen = struct {
     sounds: std.EnumSet(recipe.Id) = .empty,
@@ -115,4 +116,17 @@ test "the change's mist is drawn in front of the body, not behind its opaque coa
         game.step(.empty);
     }
     try t.expect(fresh > 0);
+}
+
+test "the blood stacks soak 10 % a stack off a hit and pop one; changed back they are gone" {
+    var game = Game.init_plain();
+    game.player.form = .vampire;
+    game.player.blood.stacks = 3;
+    const before = game.vitals.health;
+    game.hurt_player(hp.heart, .{ 0, 0 });
+    try t.expectEqual(before - hp.heart * 7 / 10, game.vitals.health);
+    try t.expectEqual(@as(u3, 2), game.player.blood.stacks);
+    game.player.form = .human;
+    game.step(.empty);
+    try t.expectEqual(@as(u3, 0), game.player.blood.stacks);
 }

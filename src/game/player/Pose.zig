@@ -5,6 +5,7 @@ const combat = @import("../fight/combat.zig");
 const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_form_wolf = @import("../art/form/wolf.zig");
+const art_form_vampire = @import("../art/form/vampire.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const swing_frame = @import("../art/base/swing_frame.zig");
 
@@ -18,6 +19,9 @@ arc: SheetStrip.Arc = .swing,
 held: bool = false,
 // the strip's first frame stands, the rest run while the stick moves the body (Reach's run)
 strides: bool = false,
+// a bite: clinging (Player.niche.clings) its out part chews frames[2] and the next in turn; a
+// miss lands in frames[4] instead
+chews: bool = false,
 // times the body turns through the facings while the blade is out (Reach's rake)
 rounds: u8 = 0,
 // the wind up runs through this many frames from frames[0] by time (Ebur's draw)
@@ -69,6 +73,16 @@ const others = struct {
         .body = art_form_wolf.levels[0].howl,
         .frames = .{ 0, 1, 1, 1, 1 },
         .held = true,
+    };
+    // the vampire's rakes: wind, the cut held through the contact, the follow, the ready stance
+    pub const talon_right: Pose = .{ .body = art_form_vampire.rakes[0] };
+    pub const talon_left: Pose = .{ .body = art_form_vampire.rakes[1] };
+    pub const talon_both: Pose = .{ .body = art_form_vampire.rakes[2] };
+    // the bite: coil, leap, the bites chewed in turn, the kick off the shell, the crouch
+    pub const bite: Pose = .{
+        .body = art_form_vampire.bite,
+        .frames = .{ 0, 1, 2, 4, 5 },
+        .chews = true,
     };
     pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };
     pub const held: Pose = .{ .body = art_player.held, .arc = .chop };

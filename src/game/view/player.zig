@@ -30,7 +30,9 @@ fn stance(player: *const Player, look: GameView) Stance {
     const on_ground = player_look.sprite_at(player, look.draw_t);
     var figure = on_ground;
     figure.y -= player.hop_lift();
-    return .{ .figure = figure, .feet_key = cull.bottom(on_ground) };
+    const clings = player.mode == .attack and player.niche.clings;
+    const over: f32 = if (clings) key_bias.clinging else 0;
+    return .{ .figure = figure, .feet_key = cull.bottom(on_ground) + over };
 }
 
 pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) world_flora.Wade {

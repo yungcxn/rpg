@@ -44,6 +44,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .glove = Glove,
     .claws = none,
     .strikes = none,
+    .talons = @import("weapon/Talons.zig"),
     .beam_blue = none,
     .beam_red = none,
     .beam_green = none,

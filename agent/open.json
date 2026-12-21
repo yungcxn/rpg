@@ -25,8 +25,8 @@
       "id": "vampire-form",
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-21 05:40",
+      "state": "review",
+      "at": "2026-12-21 16:50",
       "after": [],
       "notes": [],
       "est": 90,
@@ -53,7 +53,7 @@
         {
           "id": "vampire-rake",
           "title": "Slash&Drink light: the rake chain in game, 3 facings from the rig, cuts bleed, sounds",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)",
             "the talons class (fight/form like the wolf claws), Form.weapon .talons, armed",
@@ -61,9 +61,20 @@
           ]
         },
         {
+          "id": "vampire-rake-review",
+          "title": "the vampire page: rake and bite in game, sound ideas, the blood economy plan; build",
+          "state": "review",
+          "notes": [
+            "steps 1-4: rake look, rake sound a b c, bite look (stacks fill), crunch a b c",
+            "steps 5-11: the blood economy over all sets, open choices in step 11",
+            "after the picks: drop the unpicked vamp_rake_*, crunch recipes, listen swaps"
+          ],
+          "page": "2026-12-21-vampire-rake"
+        },
+        {
           "id": "vampire-bite",
           "title": "Slash&Drink heavy: the leap and cling bite, its drops fly home in the heal style",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
           ]
@@ -71,9 +82,11 @@
         {
           "id": "vampire-drain",
           "title": "Slash&Drink heavy hold: the hand drain, drops into the claws, walk at level 2",
-          "state": "idea",
+          "state": "waits",
           "notes": [
-            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
+            "the drained mob is held still (the user 2026-12-21)",
+            "target, cost, gain wait on the blood economy (page steps 5-11)",
+            "level 2: walks, both hands, drops into the claws (design/forms.txt)"
           ]
         },
         {
@@ -87,7 +100,7 @@
         {
           "id": "vampire-blood-stacks",
           "title": "blood stacks 0-5 on the vampire, their fade, the passive shield ellipse",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "the agreed sphere: green heart to red rim, ground circle, airy (design/forms.txt)",
             "10 % soak a stack, a hit pops one, fades; drained drops feed it (no beads)"

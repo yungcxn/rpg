@@ -58,8 +58,10 @@ pub fn frame(player: *const Player) art_form_vampire.Frame {
     return @fromBackingInt(@intCast(beats[SheetStrip.beat_at(beats, tick(player))].frame));
 }
 
-// after the player's update, every tick of a vampire change
+// after the player's update, every tick: the blood stacks fade (none out of the form); a change
+// in or back plays its cues, mist, red and shake
 pub fn step(scene: Scene, _: bool) void {
+    if (scene.player.form == .vampire) scene.player.blood.step() else scene.player.blood = .{};
     if (!own_change(scene.player)) return;
     const into = scene.player.morph_to == .vampire;
     const now = tick(scene.player);

@@ -18,6 +18,7 @@ const cell = @import("engine:sheet/cell.zig");
 const fight_form = @import("../../fight/form.zig");
 const player_look = @import("../../player/look.zig");
 const Skilltree = @import("../../Skilltree.zig");
+const blood_shield = @import("blood_shield.zig");
 
 // its share of the dynamic sprites (a test walks every frame, pulse and facing)
 pub const max_sprites = 112;
@@ -225,6 +226,7 @@ pub fn add(
     feet_key: f32,
 ) void {
     if (game.player.form != .vampire) return;
+    blood_shield.add(sorted, &game.player, game.tick, body, feet_key);
     const face = art_form_vampire.face_of(body.cell) orelse return;
     const night = lighting.is_night(game.hour());
     var buf: [max_sprites]Placed = undefined;

@@ -26,6 +26,9 @@ pub const Kind = enum(u4) {
     stun,
     // Dreck's hamstring: no clock, the carrier's next wind ups spend it, each running long
     hamstrung,
+    // the vampire's rake: look only (kb/design/forms.txt), each stack a cut that drips its
+    // blood or oil and darkens the carrier
+    wound,
 };
 
 /// the kinds with no clock: the carrier's own attacks spend them (`Status.spend`)

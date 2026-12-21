@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../fight/combat.zig");
 const class = @import("../fight/class.zig");
+const fight_form_vampire = @import("../fight/form/vampire.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
 const art_player = @import("../art/player.zig");
@@ -153,6 +154,7 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
             if (!move_pose.strides) {
                 const at = combat.phase(move_spec, player.mode_ticks);
+                if (move_pose.chews and at >= 1) return chewed(player, move_pose, at);
                 if (at == 0 and move_pose.windup_frames > 1) {
                     // the k-th frame once k shares of the wind up have passed
                     const scaled = player.mode_ticks * move_pose.windup_frames;
@@ -178,6 +180,18 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         },
     };
     return (player.mode_ticks / per) % body.frames;
+}
+
+// a bite past its wind up: the leap until it clings, then the bites in turn through the out
+// part, the kick off and the crouch; a miss lands in the crouch
+const chew_ticks = 4;
+
+fn chewed(player: *const Player, move_pose: *const Pose, at: u32) u32 {
+    if (at >= 3) return move_pose.frames[at];
+    if (player.niche.clings) return move_pose.frames[2] + player.mode_ticks / chew_ticks % 2;
+    const into = player.mode_ticks - player.spec().windup;
+    if (into < fight_form_vampire.leap_ticks) return move_pose.frames[1];
+    return move_pose.frames[4];
 }
 
 pub fn sprite(player: *const Player) layout.Sprite {

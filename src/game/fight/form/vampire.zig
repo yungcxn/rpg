@@ -1,0 +1,118 @@
+//! the vampire's Slash&Drink: the rake chain of its talons (right hand, left hand, both down)
+
+const fixed = @import("engine:fixed.zig");
+const combat = @import("../combat.zig");
+const BranchRow = @import("../BranchRow.zig");
+const Sounds = @import("../Sounds.zig");
+const Spray = @import("../../fx/Spray.zig");
+
+// the talons, the vampire's class (fight/class.zig files); no parry (player/form/vampire.zig)
+pub const talons = struct {
+    pub const class: combat.Class = .{ .kind = .form };
+    pub const moves = talon_moves;
+    pub const finish = combat.Class.keeps_holds;
+    pub const branches: []const BranchRow = &.{};
+    pub const sounds: Sounds = .{
+        .swing = .vamp_rake_a,
+        .hit = .vamp_rake_hit_a,
+        .clink = .wolf_scrape,
+        .motions = .{ .bite = .vamp_bite_coil },
+    };
+    pub const hit_sprays = Spray.none;
+};
+
+// the rakes take no hold (kb/design/forms.txt); a step barely forward, the third rake heavier
+const talon_moves = .{
+    .light1 = rake(.talon_right),
+    .light2 = rake(.talon_left),
+    .light3 = .{
+        .windup = 7,
+        .active = 6,
+        .recover = 15,
+        .motion = .talon_both,
+        .reach = 20,
+        .sweep = 30,
+        .step = fixed.sub(0.5),
+        .stamina = 5,
+        .knock = fixed.sub(0.6),
+        .charges = false,
+        .chain_from = 13,
+        .cancel_from = 17,
+    },
+    // the heavy key bites (kb/design/forms.txt the bite); its hold stays plain until the drain
+    .heavy = bite,
+    .heavy2 = bite,
+    .charge = .{ .motion = .bite },
+    .charged = bite,
+    .roll_attack = rake(.talon_right),
+    .sprint_attack = rake(.talon_left),
+    .riposte = .{ .windup = 8, .active = 6, .recover = 16, .motion = .talon_both, .reach = 20 },
+};
+
+// the bite: coiled, a fixed leap along the facing eased out (no homing), latched onto the first
+// mob met through the out part (system/weapon/Talons.zig), then kicked back off it
+pub const leap_ticks = 8;
+const bite = .{
+    .windup = 10,
+    .active = 26,
+    .recover = combat.hop_wait + combat.back_hop_ticks + 4,
+    .motion = .bite,
+    .reach = 12,
+    .sweep = 22,
+    .step = 0,
+    .stamina = 9,
+    .charges = false,
+    .chain_from = 46,
+    .cancel_from = 50,
+    .niche = .{ .lance = fixed.sub(30), .ease = .expo, .back_hop = fixed.sub(20) },
+};
+// px the body hangs over the ground clinging to a shell, at the top of the leap, at the top of
+// the kick off
+const cling_lift = 10;
+const leap_height = 12;
+const kick_height = 6;
+
+/// px the bite lifts the body at tick `ticks` of its move: the leap's arc, the shell it clings to
+/// through the out part, the kick off's arc down from there
+pub fn bite_lift(move_spec: combat.Spec, ticks: u32, clings: bool) f32 {
+    if (ticks < move_spec.windup) return 0;
+    if (move_spec.hopped(ticks)) |n| {
+        const share = @as(f32, @floatFromInt(n + 1)) / combat.back_hop_ticks;
+        return cling_lift * (1 - share) + 4 * share * (1 - share) * kick_height;
+    }
+    const held = ticks < move_spec.windup + move_spec.active + combat.hop_wait;
+    if (clings and held) return cling_lift;
+    const into = ticks - move_spec.windup;
+    if (into >= leap_ticks) return 0;
+    const share = @as(f32, @floatFromInt(into + 1)) / leap_ticks;
+    return 4 * share * (1 - share) * leap_height;
+}
+
+// a light rake's delta over the hedgecutter's move (fight/class.zig class)
+const Rake = struct {
+    windup: u16 = 4,
+    active: u16 = 5,
+    recover: u16 = 9,
+    motion: combat.Motion,
+    sweep: i32 = 28,
+    step: i32 = fixed.sub(0.3),
+    stamina: @FieldType(combat.Spec, "stamina") = 3,
+    charges: bool = false,
+    chain_from: @FieldType(combat.Spec, "chain_from") = 9,
+    cancel_from: @FieldType(combat.Spec, "cancel_from") = 12,
+};
+
+fn rake(motion: combat.Motion) Rake {
+    return .{ .motion = motion };
+}
+
+test "the bite lifts: grounded coiled, an arc on a miss, the shell while clinging, down after" {
+    const t = @import("std").testing;
+    const spec = @import("../class.zig").spec(.talons, .heavy);
+    try t.expectEqual(@as(f32, 0), bite_lift(spec, 3, false));
+    const top = bite_lift(spec, spec.windup + leap_ticks / 2, false);
+    try t.expect(top > 10 and top <= leap_height);
+    try t.expectEqual(@as(f32, 0), bite_lift(spec, spec.windup + leap_ticks + 2, false));
+    try t.expectEqual(@as(f32, cling_lift), bite_lift(spec, spec.windup + 20, true));
+    try t.expectEqual(@as(f32, 0), bite_lift(spec, spec.total(), true));
+}
