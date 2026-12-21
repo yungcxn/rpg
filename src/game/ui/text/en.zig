@@ -444,6 +444,10 @@ pub const strings: Strings = .{
             .name = "Wide drain",
             .about = "The hand drain reaches further.",
         },
+        .drain_3 = .{
+            .name = "The grip",
+            .about = "Let a long drain go: every wound bursts.",
+        },
         .scariness_2 = .{
             .name = "Scariness 2 of 3",
             .about = "A scarier look, the base stats up a little.",

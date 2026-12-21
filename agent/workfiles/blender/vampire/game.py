@@ -85,11 +85,13 @@ for f in ("down", "up", "right"):
                   V.WINGS + back))
 
 # Slash&Drink's drain (the heavy hold, sets.py's drain and drain2): the rise, the palm out and its
-# pulse, the settle; level 2 lifted off the ground, both arms thrown wide, the cape spread
+# pulse, the settle; level 2 lifted off the ground, both arms thrown wide, the cape spread; level
+# 3's grip: the arms thrown wider, both fists snapped shut and wrung, the settle
 DRAIN = 4600
 DRAINS = {
     "drain": [K.RISE, K.PALM, K.PALM_B, K.SETTLE],
     "drain2": [S.HOVER_RISE, S.HOVER, S.HOVER_B, K.SETTLE],
+    "grip": [S.GRIP_WIDE, S.GRIP_SHUT, S.GRIP_WRUNG, K.SETTLE],
 }
 for i, (name, poses) in enumerate(DRAINS.items()):
     base = DRAIN + 100 * i
@@ -97,7 +99,7 @@ for i, (name, poses) in enumerate(DRAINS.items()):
     for f in ("down", "up", "right"):
         # from behind the open coat's wings seam over the back: hidden there; lifted (level 2)
         # the mantle seams under the collar: hidden too, the cloak covers its place
-        lifted = ["mantle"] if name == "drain2" else []
+        lifted = ["mantle"] if name != "drain" else []
         back = V.BACK + V.WINGS + lifted if f == "up" else []
         SHOTS.append((f"vamp_{name}_{f}", name, f, [base + STEP * k for k in range(len(poses))],
                       back))

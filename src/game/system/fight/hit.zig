@@ -167,7 +167,7 @@ pub fn hit_mob_plain(
     if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);
     impact_by(scene, weight, down or hit == .broke);
     const halves = taken / hp.half_heart;
-    if (!class.by_weapon.get(scene.player.fighter()).own_hit_look) {
+    if (!draws_own_hits(scene)) {
         system_fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
         system_fx_particle.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
     }
@@ -202,16 +202,23 @@ pub fn drain(scene: Scene, i: usize, drained: u16, source: Numbers.Source) bool 
     return fell;
 }
 
+fn draws_own_hits(scene: Scene) bool {
+    return class.by_weapon.getPtrConst(scene.player.fighter()).own_hit_look;
+}
+
 /// maybe a soda drops
 pub fn wreck(scene: Scene, i: usize) void {
     const middle = scene.mobs.middle(i);
     const foot = scene.mobs.foot_y(i);
     scene.numbers.end_mob(@intCast(i), scene.mobs.drawn_middle(i));
     scene.put(.mob_down, Mixer.full, scene.pan_at(middle[0]), 0);
-    system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
-    system_fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
-    const height = fixed.float_of(foot - middle[1]);
-    scene.parts.burst(.spark, .{ middle[0], foot + fixed.one }, height, 10, 1.4, 1.6);
+    // a class drawing its own hits bursts what it felled itself (kb/design/forms.txt)
+    if (!draws_own_hits(scene)) {
+        system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
+        system_fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
+        const height = fixed.float_of(foot - middle[1]);
+        scene.parts.burst(.spark, .{ middle[0], foot + fixed.one }, height, 10, 1.4, 1.6);
+    }
     const sound = cue.wreck_sound(scene.mobs.kind[i]);
     if (scene.mobs.row(i).beam != null) {
         const lens = entity_mob_tripod.lens_at(scene.mobs, i);
@@ -238,6 +245,9 @@ fn plate_off(
         },
         .snapped => {
             scene.play_at(.plate_snap, middle[0]);
+            if (draws_own_hits(scene)) {
+                return system_fx_particle.spark_off(scene.parts, middle, foot, from, crack_sparks);
+            }
             system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, snap_scrap, 1.3);
         },
         .none, .loaded, .hardened, .softened, .bare => {},

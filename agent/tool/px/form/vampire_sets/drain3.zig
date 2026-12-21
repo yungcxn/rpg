@@ -140,7 +140,7 @@ fn grip(env: Env) ![]Canvas {
                 const hand = hands[k % 2];
                 const at = wound_spot(x, 0, k);
                 const from = [2]f64{ hand.x + 2, hand.y };
-                vampire_sets.thread(c.*, from, at, 7 * (1 - pull) - 2, t * 3, pull > 0.6);
+                ink.thread(c.*, from, at, 7 * (1 - pull) - 2, t * 3, pull > 0.6);
                 c.disc(at[0], at[1], 1 + pull * 2.2, .red, 1);
                 c.put(at[0] - 1, at[1] - 1, .pink);
             }
@@ -152,7 +152,7 @@ fn grip(env: Env) ![]Canvas {
                 const late = ink.since(age, k * 3) orelse continue;
                 const at = wound_spot(mob_x + 2 + float(k) * 3, 3, k);
                 if (late < 4) ink.hit(c.*, at[0], at[1], late, true);
-                if (late < 7) spikes(c.*, at, late, k);
+                if (late < 7) ink.spikes(c.*, at, late, k);
                 const dir = -std.math.pi / 2.0 + (float(k) - 1) * 0.75;
                 ink.spray(c.*, at[0], at[1], gy, late, 61 + k, 13, dir, 2.0);
                 if (late < 14) ink.gout(c.*, at[0], at[1], gy, late, 23 + k, 1.5);
@@ -175,27 +175,6 @@ fn grip(env: Env) ![]Canvas {
         vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
     }
     return out;
-}
-
-// three spears of clotted blood out of a wound: out in two frames, held, then crumbling
-fn spikes(c: Canvas, at: [2]f64, age: usize, seed: usize) void {
-    const long = 15 * ink.ease_out(@min(1, float(age + 1) / 3));
-    for (0..3) |k| {
-        const a = -std.math.pi / 2.0 + (float(k) - 1) * 0.6 + (float(seed) - 1) * 0.5;
-        const reach = long * (0.7 + ink.noise(k, seed + 3) * 0.5);
-        for (0..@intFromFloat(reach * 2)) |n| {
-            const s = float(n) / 2;
-            const u = s / reach;
-            if (age > 4 and ink.noise(n, k + seed) > 0.45) continue;
-            const half = 1.6 * (1 - u);
-            const x = at[0] + @cos(a) * s;
-            const y = at[1] + @sin(a) * s;
-            c.put(x + half, y, .wine);
-            c.put(x - half, y, .red);
-            const lit: palette.Color = if (u > 0.8) .snow else .pink;
-            c.put(x, y, if (u > 0.55) lit else .red);
-        }
-    }
 }
 
 // the chalice's wave: a thick low ring of blood racing out over the ground, drops off its crest

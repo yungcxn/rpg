@@ -12,7 +12,7 @@ pub const Owned = std.EnumSet(node.Id);
 const base_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
 const hp = @import("fight/hp.zig");
-const world_enhancers = 108;
+const world_enhancers = 111;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * hp.heart;
 pub const start_health = 3 * hp.heart;
@@ -320,8 +320,8 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
         }
     }
     try t.expectEqual(@as(usize, 25), blade);
-    try t.expectEqual(@as(u32, 108), node.total_cost);
-    try t.expectEqual(@as(usize, 65), std.enums.values(node.Id).len);
+    try t.expectEqual(@as(u32, 111), node.total_cost);
+    try t.expectEqual(@as(usize, 66), std.enums.values(node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

@@ -50,4 +50,6 @@ const Motions = struct {
     glowy_throw: ?recipe.Id = null,
     ebur_release: ?recipe.Id = null,
     bite: ?recipe.Id = null,
+    drain: ?recipe.Id = null,
+    grip: ?recipe.Id = null,
 };

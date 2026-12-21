@@ -88,6 +88,7 @@ pub const Id = enum(u8) {
     swarm_2,
     shield_2,
     vampire_drain,
+    drain_3,
     scariness_2,
     scariness_3,
     howl_2,
@@ -190,6 +191,7 @@ pub const table = blk: {
     by_node.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
     by_node.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
     by_node.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .none));
+    by_node.set(.drain_3, level(.drain, 3, .vampire, .vampire_drain, 3, .none));
 
     const howl: Needs = .{ .tool = .howl };
     by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, .none));

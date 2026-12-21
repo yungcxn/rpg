@@ -108,6 +108,8 @@ pub const Niche = struct {
     cat_out: bool = false,
     // the vampire's bite latched onto a mob (system/weapon/Talons.zig): it leaps no further
     clings: bool = false,
+    // the vampire's drain pulls its threads taut (Talons.zig): let go it ends in the grip
+    taut: bool = false,
 };
 
 pub const Events = struct {
@@ -470,6 +472,7 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
     const into: combat.Move = into: {
         if (held < charge.min or input.tired or broke) break :into self.charge_from;
         if (held < charge.full) break :into short;
+        if (self.niche.taut) break :into .finisher;
         break :into .charged;
     };
     self.move = into;
@@ -638,6 +641,7 @@ fn begin(
     self.niche.after_hop = self.niche.hops_back;
     self.niche.hops_back = false;
     self.niche.clings = false;
+    self.niche.taut = false;
     self.events.started = move;
     self.events.spend = cost;
 

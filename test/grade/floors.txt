@@ -718,6 +718,10 @@ art.vampire.drains.1.down 96
 art.vampire.drains.1.up 100
 art.vampire.drains.1.right 94
 art.vampire.drains.1.left 94
+art.vampire.grip.down 94
+art.vampire.grip.up 94
+art.vampire.grip.right 90
+art.vampire.grip.left 90
 art.vampire.morph 84
 art.leopard.look.idle.down 100
 art.leopard.look.idle.up 100

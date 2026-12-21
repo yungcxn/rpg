@@ -12,26 +12,24 @@ const layout = @import("engine:shader/layout.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const DotPen = @import("../../fight/DotPen.zig");
 const view_mob = @import("../../mob.zig");
+const clench = @import("clench.zig");
 
 const tick_frames = 2;
 const over: f32 = 0.5;
-// the wounds the drops leave: the mockup's px off a size 32 crab's middle and ground (as
-// view/fight/status.zig draws them)
-const crab_size = 32.0;
-const wound_spots = [3][2]f64{ .{ -7, -8 }, .{ -2, -10 }, .{ 3, -8 } };
 // frames a cup shows its catch
 const catch_frames = 4;
 
-// the most dots a frame: sixteen drops home, two claws or a ring, the catches
-pub const max_sprites = 520;
+// the most dots a frame: sixteen drops home, two claws or a ring, the catches (the grip: its own)
+pub const max_sprites = 520 + clench.max_sprites;
 
 pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f32) void {
     const player = &game.player;
+    clench.add(sorted, game, feet_key);
     // the palms are the drain strip's: its drops show only while it does
     if (player.mode != .attack or player.spec().motion != .drain) return;
     const talons = &game.runs.talons;
     const level = Talons.drain_level(player);
-    const level_index = @min(player.gain, Talons.drain_levels.len - 1);
+    const level_index = @min(player.gain, art_form_vampire.drain_hands.len - 1);
     const frame = game.tick / tick_frames;
     // facing up the hands reach away behind the body
     const key = if (player.dir == .up) feet_key - over else feet_key + over;
@@ -39,6 +37,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
     const draining = player.move == .charge;
     const mobs = &game.mobs;
     const target = talons.drained;
+    const taut = draining and player.niche.taut;
     const flowing = draining and target != Talons.none_drained and mobs.alive(target);
     const toward: [2]f64 = if (flowing) mob_point(game, target) else .{ 0, 0 };
 
@@ -50,10 +49,10 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
         const age = game.tick -% drop.born;
         if (age > level.flight) continue;
         const blood = DotPen.bleeding(sorted, key, mobs.row(drop.mob).bleeds);
-        const from = wound_at(game, drop.mob, drop.source);
+        const from = clench.wound_at(game, drop.mob, drop.source);
         const at = palms[drop.hand];
         const root = claw_root(player, at, drop.hand);
-        const clawed = level_index > 0 and flowing;
+        const clawed = level_index > 0 and flowing and !taut;
         const to = if (clawed) vampire_ink.claw_cup(root, toward) else at;
         const u = vampire_ink.float(age) / vampire_ink.float(level.flight);
         const seed: usize = drop.born;
@@ -65,6 +64,10 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
         vampire_ink.drop_home(blood, from, to, eased, lift);
     }
     if (!flowing) return;
+    if (taut) {
+        const bleeds = mobs.row(target).bleeds;
+        return clench.threads(DotPen.bleeding(sorted, key, bleeds), game, palms);
+    }
     for (0..level.hands) |hand| {
         const at = palms[hand];
         if (level_index == 0) {
@@ -90,7 +93,12 @@ fn palm(player: *const Player, body: layout.Sprite, level: usize, hand: usize) [
         .right, .left => 2,
     };
     const frame = player_look.frame(player);
-    const px = art_form_vampire.drain_hands[level][facing][frame][hand];
+    const taut = player.niche.taut and player.move == .charge;
+    const hands = if (taut)
+        &art_form_vampire.grip_hands[facing]
+    else
+        &art_form_vampire.drain_hands[level][facing];
+    const px = hands[frame][hand];
     const cell_w = art_form_vampire.drain_cell_px;
     const x: f64 = @floatFromInt(if (player.dir == .left) cell_w - 1 - px[0] else px[0]);
     const lead: f64 = switch (player.dir) {
@@ -120,17 +128,6 @@ const claws_apart = 3;
 fn mob_point(game: *const Game, i: u8) [2]f64 {
     const ground = cull.feet(view_mob.sprite(game, i));
     return .{ fixed.float_of(game.mobs.middle(i)[0]) - 2, ground - 9 };
-}
-
-// a wound the drops leave, as the status view draws it on the mob
-fn wound_at(game: *const Game, i: u8, source: u8) [2]f64 {
-    const scale = game.mobs.size_px(i) / crab_size;
-    const ground = cull.feet(view_mob.sprite(game, i));
-    const spot = wound_spots[source % wound_spots.len];
-    return .{
-        fixed.float_of(game.mobs.middle(i)[0]) + spot[0] * scale,
-        ground + spot[1] * scale,
-    };
 }
 
 // frames since this hand's last drop landed, null past a catch's frames

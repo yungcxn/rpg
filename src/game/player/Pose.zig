@@ -32,6 +32,8 @@ pulses: bool = false,
 // a body per level of the class (the drain's): the held weapon's gain picks one, the first named
 // in `body`
 levels: []const SheetStrip.Strips = &.{},
+// the body whose frame 0 shows while a held channel is taut (Player.niche.taut)
+taut: ?*const SheetStrip.Strips = null,
 // a body per weapon level (art/player.zig ebur.leveled), the first level's named here
 leveled: bool = false,
 // which side of the body the wound up blade lies on: behind it seen from the side, or always
@@ -96,7 +98,10 @@ const others = struct {
         .frames = .{ 0, 1, 2, 3, 3 },
         .pulses = true,
         .levels = &art_form_vampire.drains,
+        .taut = &art_form_vampire.grip,
     };
+    // the grip: fists shut, wrung, the settle (frame 0, the arms wide, is the taut drain's)
+    pub const grip: Pose = .{ .body = art_form_vampire.grip, .frames = .{ 0, 1, 2, 3, 3 } };
     pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };
     pub const held: Pose = .{ .body = art_player.held, .arc = .chop };
     pub const brace: Pose = .{ .body = art_player.arcs.get(.swing), .frames = still, .held = true };

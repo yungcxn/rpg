@@ -531,12 +531,16 @@ pub const Id = enum {
     vamp_bite_chew_c,
     vamp_bite_gulp,
     vamp_bite_shove,
-    vamp_drain_draw_a,
-    vamp_drain_drop_a,
-    vamp_drain_draw_b,
-    vamp_drain_drop_b,
-    vamp_drain_draw_c,
-    vamp_drain_drop_c,
+    vamp_pull_a,
+    vamp_pull_b,
+    vamp_pull_c,
+    vamp_grip_taut,
+    vamp_grip_snap_a,
+    vamp_grip_burst_a,
+    vamp_grip_snap_b,
+    vamp_grip_burst_b,
+    vamp_grip_snap_c,
+    vamp_grip_burst_c,
 };
 
 const families = .{

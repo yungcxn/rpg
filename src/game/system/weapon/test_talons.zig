@@ -2,8 +2,10 @@
 
 const std = @import("std");
 const recipe = @import("recipe");
+const fixed = @import("engine:fixed.zig");
 const fight_form_vampire = @import("../../fight/form/vampire.zig");
 const Status = @import("../../entity/Status.zig");
+const Talons = @import("Talons.zig");
 const input_control = @import("../../input/control.zig");
 const Game = @import("../../Game.zig");
 const combat = @import("../../fight/combat.zig");
@@ -247,18 +249,90 @@ test "talons: the bite held drains a wounded mob ahead: held still, healing, sta
     try t.expect(game.player.mode != .attack or game.player.move == .charged);
 }
 
-test "talons: the drain sounds once as it takes hold, then a sip every second drop" {
-    var game = drainable(40, 3);
-    var draws: usize = 0;
-    var sips: usize = 0;
-    for (0..160) |_| {
-        game.step(holding(null));
-        draws += @intFromBool(game.sounds.contains(.vamp_drain_draw_a));
-        sips += @intFromBool(game.sounds.contains(.vamp_drain_drop_a));
+test "talons: the drain is heard as one slow pull after another, none with nothing to drink" {
+    for ([_]usize{ 3, 0 }) |cuts| {
+        var game = drainable(40, cuts);
+        var pulls: usize = 0;
+        for (0..Talons.pull_every * 3) |_| {
+            game.step(holding(null));
+            pulls += @intFromBool(game.sounds.contains(.vamp_pull_a));
+        }
+        try t.expectEqual(@as(usize, if (cuts > 0) 3 else 0), pulls);
     }
-    try t.expectEqual(@as(usize, 1), draws);
-    try t.expectEqual(@as(usize, game.runs.talons.caught / 2), sips);
-    try t.expect(sips > 3);
+}
+
+// steps the bursts' hit stops hold the tick still, at most
+const frozen = 60;
+
+fn taut(node: @import("../../skilltree/node.zig").Id) Game {
+    var game = drainable(40, 3);
+    game.skilltree.owned.insert(node);
+    for (0..Talons.taut_from + 20) |_| game.step(holding(null));
+    return game;
+}
+
+test "talons: at level 3 a long drain let go grips: a blow a wound, all closed, fed and healed" {
+    var game = taut(.drain_3);
+    try t.expect(game.player.niche.taut);
+    const before = game.mobs.hp[0];
+    game.player.blood = .{};
+    game.vitals.health = 10;
+    const at = game.mobs.pos[0];
+    game.step(.empty);
+    try t.expectEqual(combat.Move.finisher, game.player.move);
+    var bursts: usize = 0;
+    for (0..Talons.burst_ticks + frozen) |_| {
+        game.step(.empty);
+        bursts += @intFromBool(game.sounds.contains(.vamp_grip_burst_a));
+    }
+    try t.expectEqual(@as(usize, 3), bursts);
+    try t.expectEqual(@as(u3, 0), wounds(&game));
+    try t.expect(game.mobs.hp[0] + 3 * 12 <= before);
+    try t.expect(game.mobs.pos[0][0] > at[0]);
+    try t.expect(game.player.blood.stacks >= 2 and game.vitals.health > 10);
+    try t.expect(!game.runs.talons.burst.live and !game.player.niche.taut);
+}
+
+test "talons: a grip that fells its mob still sends the blood of every wound home" {
+    var game = taut(.drain_3);
+    game.mobs.hp[0] = 2;
+    game.player.blood = .{};
+    game.vitals.health = 10;
+    for (0..Talons.burst_ticks + frozen) |_| game.step(.empty);
+    try t.expect(!game.mobs.alive(0));
+    try t.expect(game.player.blood.stacks >= 2 and game.vitals.health >= 10 + 3 * 4);
+}
+
+test "talons: no grip below level 3, nor from a drain let go before its threads are taut" {
+    var second = taut(.vampire_drain);
+    try t.expect(!second.player.niche.taut);
+    second.step(.empty);
+    try t.expectEqual(combat.Move.charged, second.player.move);
+    var early = drainable(40, 3);
+    early.skilltree.owned.insert(.drain_3);
+    for (0..Talons.taut_from / 2) |_| early.step(holding(null));
+    early.step(.empty);
+    try t.expectEqual(combat.Move.charged, early.player.move);
+    try t.expectEqual(@as(u3, 3), wounds(&early));
+}
+
+test "talons: what he claws, bites or drains down throws no balls, its wounds burst instead" {
+    for ([_]input_control.Action{ .attack, .heavy, .heavy }, 0..) |action, k| {
+        const drains = k == 2;
+        var game = drainable(if (action == .attack) 20 else 40, 3);
+        game.mobs.hp[0] = 5;
+        if (action == .heavy and !drains) game.mobs.pos[0][0] -= fixed.from_px(.{ 10, 0 })[0];
+        var burst = false;
+        for (0..150) |tick| {
+            const held = drains or tick < 2;
+            game.step(if (held) test_util.press(action) else .empty);
+            burst = burst or game.runs.talons.burst.live;
+            for ([_]particle_kind.Id{ .oil, .scrap }) |ball| {
+                try t.expectEqual(@as(usize, 0), game.parts.count(ball));
+            }
+        }
+        try t.expect(burst and !game.mobs.alive(0));
+    }
 }
 
 test "talons: the drain drinks faster the more wounds, nothing from an unwounded mob" {

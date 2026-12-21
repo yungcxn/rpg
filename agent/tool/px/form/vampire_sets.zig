@@ -208,27 +208,6 @@ pub fn claws(
     }
 }
 
-/// a thread of blood between two points, sagging, a pulse running along it toward `to`
-pub fn thread(c: Canvas, from: [2]f64, to: [2]f64, sag: f64, t: usize, bright: bool) void {
-    const len = std.math.hypot(to[0] - from[0], to[1] - from[1]);
-    const steps: usize = @intFromFloat(@round(len * 1.5) + 1);
-    const pulse = @mod(float(t) * 0.09, 1.0);
-    for (0..steps + 1) |s| {
-        const u = float(s) / float(steps);
-        const x = ink.lerp(from[0], to[0], u);
-        const y = ink.lerp(from[1], to[1], u) + @sin(u * std.math.pi) * sag;
-        const near = @abs(u - pulse) < 0.06;
-        const lit: palette.Color = if (bright) .snow else .pink;
-        const body: palette.Color = if (bright) .red else .wine;
-        const color = if (near) lit else body;
-        if (!bright and !near and s % 2 == 1) {
-            c.put(x, y, .red);
-            continue;
-        }
-        c.put(x, y, color);
-    }
-}
-
 pub const Mob = struct {
     x: f64,
     gy: f64,

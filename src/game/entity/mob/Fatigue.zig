@@ -188,6 +188,7 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .talon_both,
         .bite,
         .drain,
+        .grip,
         => .in,
     };
     const alternates = switch (motion) {

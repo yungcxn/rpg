@@ -27,6 +27,10 @@ caught: u16 = 0,
 drop_wait: [2]u8 = .{ 0, 0 },
 next_source: u8 = 0,
 dry: bool = false,
+// ticks the drain has pulled on its mob (level 3: past `taut_from` its threads are taut)
+pulled: u16 = 0,
+// the wounds burst by the grip, or by a mob drained dry
+burst: Burst = .{},
 
 const Talons = @This();
 
@@ -129,11 +133,44 @@ const drop_most = 16;
 // the drain by its level (the talons' gain): its reach (px, feet to the mob's middle), the ticks
 // between a hand's drops by the mob's wounds (three: the mockup's pace, fewer slower), the ticks
 // one flies (the mockups' set_drain and set_drain2: level 2 both hands, further, straighter)
-pub const DrainLevel = struct { reach: f32, every: [wounds_most + 1]u8, flight: u32, hands: u8 };
-pub const drain_levels = [2]DrainLevel{
+pub const DrainLevel = struct {
+    reach: f32,
+    every: [wounds_most + 1]u8,
+    flight: u32,
+    hands: u8,
+    // held `taut_from` ticks the threads pull taut, let go then it ends in the grip
+    grips: bool = false,
+};
+const drain_levels = [3]DrainLevel{
     .{ .reach = 64, .every = paced(6), .flight = 26, .hands = 1 },
     .{ .reach = 80, .every = paced(8), .flight = 20, .hands = 2 },
+    .{ .reach = 88, .every = paced(7), .flight = 18, .hands = 2, .grips = true },
 };
+pub const taut_from = 60;
+
+// the grip on a mob: its wounds burst one after the other from `tick`; the blood of each flies
+// home, a blood stack and some hp each (`feeds`; a mob drained dry only bursts). x, ground: the
+// mob's middle and foot line while it stood (px)
+const Burst = struct {
+    tick: u32 = 0,
+    live: bool = false,
+    feeds: bool = false,
+    mob: u8 = 0,
+    wounds: u8 = 0,
+    x: f32 = 0,
+    ground: f32 = 0,
+    bleeds: particle_kind.Bleed = .blood,
+};
+// ticks from one wound's burst to the next, from the first to the first blood home, from one
+// home to the next, the whole
+pub const burst_every = 6;
+pub const home_after = 30;
+const home_every = 4;
+pub const burst_ticks = 60;
+// a wound's burst: hp (a tenth more a level, as a blade), the hp its blood heals
+const burst_hp = 12;
+const burst_poise = 2;
+const burst_heal = 4;
 
 fn paced(comptime at_most: u8) [wounds_most + 1]u8 {
     var out: [wounds_most + 1]u8 = undefined;
@@ -146,8 +183,9 @@ const drop_hp = 2;
 const drops_a_stack = 4;
 const drop_mana = 1;
 const wounds_most = 3;
-// a sip's pitch strays this far either way (Scene.hit_wander's scale)
-const sip_wander = 12;
+// the drain heard: a slow pull this often, its pitch straying this far (Scene.hit_wander's scale)
+pub const pull_every = 54;
+const pull_wander = 8;
 
 pub fn drain_level(player: *const Player) DrainLevel {
     return drain_levels[@min(player.gain, drain_levels.len - 1)];
@@ -163,6 +201,8 @@ pub fn reset(self: *Talons, _: Context) void {
     self.chewed = 0;
     self.drop_wait = .{ 0, 0 };
     self.dry = false;
+    self.pulled = 0;
+    self.burst.live = false;
 }
 
 /// the cut's first tick keeps each raking hand's path from the wind through the cut to the
@@ -172,8 +212,13 @@ pub fn step(self: *Talons, context: Context, _: ?[4]i32) void {
     const player = scene.player;
     if (context.held != .talons) return;
     self.land_drops(context);
+    self.bursting(context);
+    const drains = player.mode == .attack and player.spec().motion == .drain and
+        player.move == .charge;
+    if (drains) return self.draining(context);
+    player.niche.taut = false;
     if (player.mode != .attack) return;
-    if (player.spec().motion == .drain and player.move == .charge) return self.draining(context);
+    if (player.move == .finisher and player.mode_ticks == 0) self.snap(context);
     self.drained = none_drained;
     if (player.spec().motion == .bite) return self.biting(context);
     const rake = rake_of(player) orelse return;
@@ -194,6 +239,8 @@ pub fn step(self: *Talons, context: Context, _: ?[4]i32) void {
 pub fn cut(self: *Talons, context: Context, blow: Blow) void {
     if (blow.taken == 0) return;
     const scene = context.scene;
+    // felled by his claws or his bite, its wounds burst as it falls
+    if (!scene.mobs.alive(blow.mob)) self.open(context, blow.mob, false);
     if (scene.player.spec().motion == .bite) return self.latch(context, blow);
     const rake = rake_of(scene.player) orelse return;
     const i = blow.mob;
@@ -297,14 +344,24 @@ fn draining(self: *Talons, context: Context) void {
     const player = scene.player;
     const level = drain_level(player);
     if (!drinkable(scene.mobs, scene.statuses, player, self.drained, level.reach)) {
+        player.niche.taut = false;
+        self.pulled = 0;
         self.drained = nearest_wounded(scene.mobs, scene.statuses, player, level.reach);
         if (self.drained == none_drained) return;
         scene.mobs.grab(self.drained, player.feet_middle(), hold_ticks);
-        scene.play_at(.vamp_drain_draw_a, player.feet_middle()[0]);
         self.drop_wait = .{ 0, 2 };
     }
     const i = self.drained;
     scene.mobs.pin(i, hold_ticks);
+    if (self.pulled % pull_every == 0) {
+        const pitch = scene.wander(pull_wander);
+        scene.play_pitched(.vamp_pull_a, player.feet_middle()[0], Mixer.full, pitch);
+    }
+    self.pulled +|= 1;
+    if (level.grips and self.pulled == taut_from) {
+        player.niche.taut = true;
+        scene.play_at(.vamp_grip_taut, player.feet_middle()[0]);
+    }
     const wounds = scene.statuses.stacks(Status.Carrier.mob(i), .wound);
     for (self.drop_wait[0..level.hands], 0..) |*wait, hand| {
         if (wait.* > 0) {
@@ -334,6 +391,69 @@ fn draining(self: *Talons, context: Context) void {
 // ticks a drained mob is held past each tick of the drain
 const hold_ticks = 4;
 
+/// the drain let go taut: both fists shut, the drained mob's wounds close and burst in turn, it
+/// is thrown back off the threads
+fn snap(self: *Talons, context: Context) void {
+    const scene = context.scene;
+    const i = self.drained;
+    if (i == none_drained or !scene.mobs.alive(i)) return;
+    self.open(context, i, true);
+    scene.statuses.pin(Status.Carrier.mob(i), .wound, 1);
+}
+
+// mob i's wounds burst from this tick on
+fn open(self: *Talons, context: Context, i: u8, feeds: bool) void {
+    const scene = context.scene;
+    const mobs = scene.mobs;
+    // the grip's blood still flying home is never cut off by a mob falling meanwhile
+    if (!feeds and self.burst.live and self.burst.feeds) return;
+    self.burst = .{
+        .tick = scene.tick,
+        .live = true,
+        .feeds = feeds,
+        .mob = i,
+        .wounds = @max(1, scene.statuses.stacks(Status.Carrier.mob(i), .wound)),
+        .x = fixed.float_of(mobs.middle(i)[0]),
+        .ground = fixed.float_of(mobs.foot_y(i)),
+        .bleeds = mobs.row(i).bleeds,
+    };
+}
+
+/// the burst through its ticks: a blow a wound (the first heavy, throwing the mob), then the
+/// blood of each home: a stack and some hp
+fn bursting(self: *Talons, context: Context) void {
+    const burst = &self.burst;
+    if (!burst.live) return;
+    const scene = context.scene;
+    const player = scene.player;
+    const mobs = scene.mobs;
+    const i = burst.mob;
+    const age = scene.tick -% burst.tick;
+    if (age >= burst_ticks) {
+        burst.live = false;
+        return;
+    }
+    if (!burst.feeds) return;
+    for (0..burst.wounds) |wound| {
+        if (age == 1 + wound * burst_every and mobs.alive(i)) {
+            const weight: combat.Weight = if (wound == 0) .big else .light;
+            const hp = combat.leveled(burst_hp, player.gain);
+            const from = player.feet_middle();
+            const sound: recipe.Id = .vamp_grip_burst_a;
+            _ = fight_hit.hit_mob(scene, i, weight, hp, burst_poise, from, sound);
+            if (wound == 0) context.knocks.hurl(scene, i, facing_way(player), shove_speed, 0);
+        }
+        if (age == home_after + wound * home_every) {
+            _ = player.blood.feed(Blood.max);
+            const full = scene.skilltree.max_health;
+            scene.vitals.health = health.heal(scene.vitals.health, burst_heal, full);
+        }
+    }
+    if (!mobs.alive(i)) return;
+    burst.x = fixed.float_of(mobs.middle(i)[0]);
+    burst.ground = fixed.float_of(mobs.foot_y(i));
+}
+
 /// the drops that reach the palm: each drains the mob and heals as much, a blood stack every
 /// few; a drop whose mob fell meanwhile is gone
 fn land_drops(self: *Talons, context: Context) void {
@@ -343,16 +463,12 @@ fn land_drops(self: *Talons, context: Context) void {
         if (!drop.live or scene.tick -% drop.born < flight) continue;
         drop.live = false;
         if (!scene.mobs.alive(drop.mob)) continue;
+        // drained dry: its wounds burst where it falls
+        if (scene.mobs.hp[drop.mob] <= drop_hp) self.open(context, drop.mob, false);
         _ = fight_hit.drain(scene, drop.mob, drop_hp, .blow);
         const full = scene.skilltree.max_health;
         scene.vitals.health = health.heal(scene.vitals.health, drop_hp, full);
         self.caught +%= 1;
-        // a sip every second drop: level 2's two hands would rattle
-        if (self.caught % 2 == 0) {
-            const palm_x = scene.player.feet_middle()[0];
-            const pitch = scene.wander(sip_wander);
-            scene.play_pitched(.vamp_drain_drop_a, palm_x, Mixer.full, pitch);
-        }
         if (self.caught % drops_a_stack == 0) _ = scene.player.blood.feed(Blood.max);
     }
 }

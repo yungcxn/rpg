@@ -95,6 +95,14 @@ fn drain_strip(level: u8) SheetStrip.Strips {
 pub const drains = [2]SheetStrip.Strips{ drain_strip(0), drain_strip(1) };
 pub const drain_cell_px = 3 * layout.tile_px;
 
+// the drain's level 3 grip in the same cells: the arms thrown wide (held while the threads are
+// taut), the fists shut, wrung, the settle
+const grip_row = 6;
+pub const grip = SheetStrip.facings(
+    .{ .tx = 0, .ty = 0, .frames = drain_frames, .w = 3, .h = cell_h },
+    .{ .{ 100, grip_row }, .{ 112, grip_row }, .{ 124, grip_row } },
+);
+
 // the palms of each drain frame, px in its cell: right hand then left, per level and facing
 // (down, up, right; left mirrors right): the export's hand marks less 24, 8 (px raster
 // vamp_drain<n>_<facing> cell 48 48)
@@ -144,6 +152,31 @@ pub const drain_hands = [2][3][drain_frames][2][2]u8{
             .{ .{ 31, 30 }, .{ 31, 34 } },
             .{ .{ 25, 37 }, .{ 25, 32 } },
         },
+    },
+};
+
+// the hands of each grip frame as the palms above (px raster vamp_grip_<facing> cell 48 48)
+pub const grip_hands = [3][drain_frames][2][2]u8{
+    // down
+    .{
+        .{ .{ 23, 31 }, .{ 27, 32 } },
+        .{ .{ 21, 39 }, .{ 27, 39 } },
+        .{ .{ 21, 39 }, .{ 27, 39 } },
+        .{ .{ 14, 34 }, .{ 35, 34 } },
+    },
+    // up
+    .{
+        .{ .{ 25, 28 }, .{ 21, 29 } },
+        .{ .{ 27, 35 }, .{ 21, 35 } },
+        .{ .{ 27, 35 }, .{ 21, 36 } },
+        .{ .{ 35, 34 }, .{ 14, 34 } },
+    },
+    // right
+    .{
+        .{ .{ 30, 30 }, .{ 30, 30 } },
+        .{ .{ 32, 38 }, .{ 32, 37 } },
+        .{ .{ 32, 38 }, .{ 31, 37 } },
+        .{ .{ 25, 37 }, .{ 25, 32 } },
     },
 };
 

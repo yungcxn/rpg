@@ -462,6 +462,48 @@ pub fn blood_claw(pen: anytype, palm: [2]f64, toward: [2]f64, t: usize, caught: 
     pen.put(palm[0], palm[1], .snow);
 }
 
+/// a thread of blood pulled between two points, sagging `sag` px at its middle, a lit bead
+/// running along it; `bright` (drawn taut): solid red, the bead snow
+pub fn thread(pen: anytype, from: [2]f64, to: [2]f64, sag: f64, t: usize, bright: bool) void {
+    const len = trig.hypot(to[0] - from[0], to[1] - from[1]);
+    const steps: usize = @intFromFloat(@round(len * 1.5) + 1);
+    const pulse = @mod(float(t) * 0.09, 1.0);
+    for (0..steps + 1) |s| {
+        const u = float(s) / float(steps);
+        const x = lerp(from[0], to[0], u);
+        const y = lerp(from[1], to[1], u) + trig.sin(u * std.math.pi) * sag;
+        const near = @abs(u - pulse) < 0.06;
+        if (bright) {
+            if (near) pen.put(x, y, .snow) else pen.put(x, y, .red);
+        } else if (near) {
+            pen.put(x, y, .pink);
+        } else if (s % 2 == 1) pen.put(x, y, .red) else pen.put(x, y, .wine);
+    }
+}
+
+/// three spears of clotted blood out of a wound: out in two frames, held, then crumbling
+pub fn spikes(pen: anytype, at: [2]f64, age: usize, seed: usize) void {
+    const long = 15 * ease_out(@min(1, float(age + 1) / 3));
+    for (0..3) |k| {
+        const a = -std.math.pi / 2.0 + (float(k) - 1) * 0.6 + (float(seed) - 1) * 0.5;
+        const reach = long * (0.7 + noise(k, seed + 3) * 0.5);
+        const way = [2]f64{ trig.cos(a), trig.sin(a) };
+        for (0..@intFromFloat(reach * 2)) |n| {
+            const s = float(n) / 2;
+            const u = s / reach;
+            if (age > 4 and noise(n, k + seed) > 0.45) continue;
+            const half = 1.6 * (1 - u);
+            const x = at[0] + way[0] * s;
+            const y = at[1] + way[1] * s;
+            pen.put(x + half, y, .wine);
+            pen.put(x - half, y, .red);
+            if (u > 0.8) {
+                pen.put(x, y, .snow);
+            } else if (u > 0.55) pen.put(x, y, .pink) else pen.put(x, y, .red);
+        }
+    }
+}
+
 /// the bite's crunch: a snow fang flash with pink chips flying off
 pub fn crunch(pen: anytype, x: f64, y: f64, age: usize) void {
     const r = 2 + float(age) * 2;

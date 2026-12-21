@@ -848,7 +848,7 @@ fn web(env: Env) ![]Canvas {
             if (a > 4) {
                 const knit = std.math.clamp(float(a - 4) / 5, 0, 1);
                 for ([_][2]usize{ .{ 0, 1 }, .{ 2, 3 }, .{ 3, 4 } }) |pair| {
-                    vampire_sets.thread(c.*, chests[pair[0]], .{
+                    ink.thread(c.*, chests[pair[0]], .{
                         ink.lerp(chests[pair[0]][0], chests[pair[1]][0], knit),
                         ink.lerp(chests[pair[0]][1], chests[pair[1]][1], knit),
                     }, 5, t, false);

@@ -22,7 +22,11 @@ pub const talons = struct {
         .swing = .vamp_rake,
         .hit = .vamp_rake_hit,
         .clink = .wolf_scrape,
-        .motions = .{ .bite = .vamp_bite_coil },
+        .motions = .{
+            .bite = .vamp_bite_coil,
+            .drain = .vamp_bite_gulp,
+            .grip = .vamp_grip_snap_a,
+        },
     };
     pub const hit_sprays = Spray.none;
 };
@@ -59,6 +63,20 @@ const talon_moves = .{
         .charges = false,
         .chain_from = 8,
         .cancel_from = 10,
+    },
+    // the drain let go with its threads taut (Player.niche.taut): the fists shut, then wrung
+    .finisher = .{
+        .windup = 0,
+        .active = 28,
+        .recover = 10,
+        .motion = .grip,
+        .damage = 0,
+        .poise = 0,
+        .step = 0,
+        .stamina = 0,
+        .charges = false,
+        .chain_from = 28,
+        .cancel_from = 28,
     },
     .roll_attack = rake(.talon_right),
     .sprint_attack = rake(.talon_left),

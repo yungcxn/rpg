@@ -37,3 +37,6 @@ vamp_drain_right 143 78 cell 48 48 paste face agent/workfiles/art/vampire/face_r
 vamp_drain2_down 155 78 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
 vamp_drain2_up 167 78 cell 48 48
 vamp_drain2_right 179 78 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_grip_down 100 6 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_grip_up 112 6 cell 48 48
+vamp_grip_right 124 6 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4

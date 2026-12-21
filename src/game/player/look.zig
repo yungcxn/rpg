@@ -67,6 +67,7 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
     const own = player.shape().cells(player.scariness).bodies.getPtrConst(move_spec.motion).*;
+    if (is_taut(player)) if (move_pose.taut) |wide| return wide.get(player.dir);
     const levels = move_pose.levels;
     const by_level = if (levels.len > 0) levels[@min(player.gain, levels.len - 1)] else null;
     const strips = by_level orelse own orelse move_pose.body;
@@ -190,7 +191,12 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
 const rise_ticks = 8;
 const pulse_ticks = 8;
 
+fn is_taut(player: *const Player) bool {
+    return player.niche.taut and player.move == .charge;
+}
+
 fn pulsed(player: *const Player, move_pose: *const Pose) u32 {
+    if (is_taut(player)) return 0;
     if (player.move != .charge) return move_pose.frames[3];
     const pressed = class.spec(player.fighter(), player.charge_from);
     const held = player.mode_ticks -| pressed.windup;

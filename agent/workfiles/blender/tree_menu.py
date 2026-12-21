@@ -1225,7 +1225,8 @@ def vampire():
     tube("bough_vamp_dark", ctrl, 24, 7, "bark_dark", seed=150, flare=0.35, sink=4, power=0.6,
          gnarl=0.1, collar=0.0, grow=(out + 20, out + 50), taper=(26, 1.2))
     spurs = [("red_eyes", 74, (-6, -30)), ("vampire_drain", 108, (-2, -37)),
-             ("swarm_2", 134, (-2, -34)), ("shield_2", 196, (-8, -26))]
+             ("swarm_2", 134, (-2, -34)), ("shield_2", 196, (-8, -26)),
+             ("drain_3", 164, (-4, -31))]
     for nid, s, (ox, oy) in spurs:
         q, t = at_s(pts, s)
         end = add(q, (ox, -6, -oy))
@@ -1241,6 +1242,9 @@ def vampire():
             cone(f"vamp_{nid}_thorn{k}", add(c, mul(n, side * rr * 0.5)),
                  add(add(c, mul(n, side * (rr + 7))), add(mul(tt, 5), (0, -3, 0))), 2.2, "thorn")
         node(nid, "vampire", sp, Ls - 1)
+        # the finisher's light runs down the drain's spur, along the bough and up its own
+        if nid == "drain_3":
+            LEADS[nid] = LEADS["vampire_drain"][::-1] + LEADS[nid]
     L0 = length(pts)
     for k in range(int((L0 - out - 34) / 14) + 1):
         s = out + 30 + k * 14

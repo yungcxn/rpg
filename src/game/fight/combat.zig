@@ -91,7 +91,7 @@ pub const Move = enum(u8) {
     reach_level,
     reach_run,
     run_hop,
-    // only a branch reaches these (branch.zig)
+    // only a branch reaches these (branch.zig); the vampire's drain ends in its finisher
     late_light,
     late_heavy,
     lunge,
@@ -191,6 +191,8 @@ pub const Motion = enum(u8) {
     bite,
     // the vampire's hand drain (the bite held): the rise, the palm pulsing, the settle
     drain,
+    // the drain's level 3 finisher: both fists snapped shut and wrung, the settle
+    grip,
     // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Pose.zig)
     back_cut,
     turn,
