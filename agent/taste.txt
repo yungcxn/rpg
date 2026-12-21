@@ -1115,3 +1115,10 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   "dont make the attacks through this slow. reduce start and end lag without cutting animations
   to not remove fluidity just because we want animation. both should be possible". 1 and 4 not
   named (taken as accepted)
+2026-12-21 page 2026-12-21-vampire-sets-9 round 9: 1 (the abyss way back): "the coat should not
+  be thrown back to wings but back around him to smoothly get into the coat again. back to
+  wings again makes no sense". 2: "beast is now nice, id like a ground print like the other
+  prints but different this time fitting for the attack, where the beast dropped". 3: "that red
+  flying eye particle should also not belong there. i mean smearing for movement is okay wrt
+  where he came from, but that is bullshit". The heavy's slower wing return not named (taken
+  as accepted)

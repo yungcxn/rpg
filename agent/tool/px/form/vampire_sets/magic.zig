@@ -300,7 +300,7 @@ fn exsanguinate(env: Env) ![]Canvas {
         };
         if (t >= 7 and t < exs_burst) {
             form_fx.converge(c.*, t, 14, 7, 26, cx, gy - 14, 0, &.{ .red, .pink, .wine }, 9);
-            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy - lift, t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy - lift);
         }
         if (vampire_sets.since(t, exs_full)) |a| if (a < 5) {
             form_fx.loop(
@@ -876,7 +876,7 @@ fn forge(env: Env) ![]Canvas {
         }
         try cast.vampire.put(env.arena, c.*, frame, forge_cx, gy, .{});
         if (t >= 4 and t < forge_launch) {
-            vampire_sets.eyes_flare(c.*, cast.vampire, frame, forge_cx, gy, t);
+            vampire_sets.eyes_flare(c.*, cast.vampire, frame, forge_cx, gy);
             for (0..@as(usize, @intFromFloat(6 + grow * 12))) |k| {
                 const life = (t + k * 3) % 10;
                 const u = float(life) / 10;
@@ -1165,7 +1165,7 @@ fn heavy_whirl_strip(env: Env, comptime level: u2) ![]Canvas {
         if (vampire_sets.since(t, whirl_gather)) |a| {
             const hand = cast.vampire.mark("hand", frame, heavy_cx, gy);
             spend(c.*, heavy_cx, .{ hand.x, hand.y }, a);
-            if (a < 14) vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy, t);
+            if (a < 14) vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy);
         }
         if (t >= whirl_gather and t < end) for (0..whirl.blades) |k| {
             orbit_smear(c.*, whirl, k, s, 0, heavy_cx, b);
@@ -1353,7 +1353,7 @@ fn whirl_hold(env: Env) ![]Canvas {
         );
 
         try cast.vampire.put(env.arena, c.*, frame, heavy_cx, gy - lift, .{});
-        vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy - lift, t);
+        vampire_sets.eyes_flare(c.*, cast.vampire, frame, heavy_cx, gy - lift);
         const hand = cast.vampire.mark("hand", frame, heavy_cx, gy - lift);
         if (vampire_sets.since(t, whirl_gather)) |a| spend(c.*, heavy_cx, .{ hand.x, hand.y }, a);
 

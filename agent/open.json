@@ -26,7 +26,7 @@
       "title": "vampire: moves in game, eye light, dusk look, kb drift",
       "topic": "forms",
       "state": "review",
-      "at": "2026-12-20 23:32",
+      "at": "2026-12-21 01:10",
       "after": [],
       "notes": [],
       "est": 90,
@@ -34,14 +34,14 @@
       "subs": [
         {
           "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 9: smooth wing return, eyes on the rig, fatter beast, rise",
+          "title": "vampire weapons round 10: the abyss cloak back into the coat, its print, no eye spark",
           "state": "review",
           "notes": [
-            "round 9: heavy return 8 frames, beast fatter rears into him; eyes on rig px",
+            "round 10: cloak across the mouth into the coat; print a mould b hole c claws",
             "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r9/page.py"
+            "tooling: px kitframes vampire_sets, px page set_<name>, scratch/r10/page.py"
           ],
-          "page": "2026-12-21-vampire-sets-9"
+          "page": "2026-12-21-vampire-sets-10"
         },
         {
           "id": "vampire-set-mockups",

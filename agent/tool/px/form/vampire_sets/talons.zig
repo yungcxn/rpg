@@ -300,7 +300,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
         }
 
         try cast.vampire.put(env.arena, c.*, frame, cx, at, .{ .flip = behind });
-        if (t >= 3 and t < launch) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at, t);
+        if (t >= 3 and t < launch) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at);
 
         // the grip (a): talons dig in with snow scratches on the shell
         if (!air) if (vampire_sets.since(t, 16)) |age| if (age < 3) {
@@ -333,7 +333,7 @@ fn leap_bite(env: Env, comptime air: bool) ![]Canvas {
                 vampire_sets.gout(c.*, bite_x + 1, bite_y, gy, age, 9, 1.0);
             }
             if (t < bite_end) {
-                vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at, t);
+                vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, at);
                 var d: usize = 0;
                 while (d < 4) : (d += 1) {
                     const u = @mod(float(age) * 0.22 + float(d) * 0.25, 1.0);
@@ -449,7 +449,7 @@ fn drain_strip(env: Env, comptime level: u2) ![]Canvas {
         });
         for (sources, 0..) |s, k| vampire_sets.wound(c.*, s[0] + shake, s[1], gy, t, k);
         try cast.vampire.put(env.arena, c.*, frame, cx, gy, .{});
-        if (flowing) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy, t);
+        if (flowing) vampire_sets.eyes_flare(c.*, cast.vampire, frame, cx, gy);
         const hands = [2][]const u8{ "hand", "hand_l" };
         for (hands[0..level], 0..) |name, side| {
             const hand = cast.vampire.mark(name, frame, cx, gy);
