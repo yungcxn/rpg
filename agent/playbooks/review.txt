@@ -61,13 +61,15 @@ frames of a loop (the swing 2026-12-15: 3 of 13 frames, 100 ms: "no diff visible
 of only those frames, held, or is closed without a page. Build the strips with a script from
 the 1x frames (nearest, on grass), the crop around the subject as measured in one frame, never
 a guessed rect (charge-cue 2026-12-13 cut the player off). Before opening it for the user:
-MOZ_CRASHREPORTER_DISABLE=1 firefox --headless --no-remote --profile <kept dir> --screenshot
-<png> <url> (#n opens step n), and look at the shot. A fresh empty profile crashes at
-shutdown ("No database found") and its crash dumps and reporter land in the user's
-~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox always crashs"): keep one
-profile dir (agent/scratch/ff-profile) and the env var always. Game timing: per question ms (a frame
-at game speed) and hold (the last frame's extra ms; 0 for loops like breathing); a tab's
-cell can be bigger (the dodge crossing the ground at 2.5 px a tick).
+MOZ_CRASHREPORTER_DISABLE=1 timeout -k 5 45 /usr/bin/firefox.real --headless --no-remote
+--profile <kept dir> --screenshot <abs png> <url> (#n opens step n), and look at the shot (the
+firefox wrapper under a timeout left firefox.real hung on the profile lock, 2026-12-21). A
+fresh empty profile crashes at shutdown ("No database found") and its crash dumps and
+reporter land in the user's ~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox
+always crashs"): keep one profile dir (agent/scratch/ff-profile) and the env var always. Game
+timing: per question ms (a frame at game speed) and hold (the last frame's extra ms; 0 for
+loops like breathing); a tab's cell can be bigger (the dodge crossing the ground at 2.5 px a
+tick).
 in-game weapon shots (Dreck 2026-12-09): ctl --headless, dev resets between clips, swaps to
 the class, level <class> n, then kind 0 crab and mob 0 recover 6000 (robot 0's home is by
 tp 21 23: stand at 22 23 facing left). The crab is low (the player stays visible), melee, 10 hp;
