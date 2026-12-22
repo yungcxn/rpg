@@ -244,27 +244,31 @@ design forms: the user's decisions on the forms (morphs)
   red eyes (only the last), their rings, cloud and arrowhead wider so each is seen by itself; a tap
   calls one, two, three from the edge. 2) the jaws are never steered: they snap under the first foe
   met, 14, 16, 18 px either side; the held pool takes only what stands in a lane 24 px either side
-  of his way. 3) Bloodslash's light is a duel of two swords round one point before his chest: one
-  falls as the other rises, both up in chase, both thrust (14, 14, 20); from level 2 the storm
-  follows the third (or the riposte in its place) while he taps, 24 ticks a tap (5 a cut, every 5
-  ticks, 4 at level 3), a wide last cut closes it. The blade is the reach: the drawn tip and the
-  hit box come from one arm length a level (art/form/vampire/duel.zig: 33, 42, 52 px from his
-  middle). A stack a string, a stack a second of storm; empty it goes on dry. 4) the whirl: orbit
-  17, 29, 44 px, 28, 38, 52 ticks. The rest as built (2026-12-22, the session's calls, the user:
-  "answer on your own"): the roll is the mist step (take c, the river along his way in all four
-  facings), nothing touches it from its first tick to its last, a breath of a sound, no footfall.
-  The dusk look is a colour map dithered into his body by how far the day has gone (snow and navy
-  violet, sky navy), one map for every strip; from dusk on he and his sets' fx keep their own
-  colours whatever the light (lit, the night turned him all ink). The change's red eye light dies
-  down with it. The swap key cycles the sets found; the hud shows the set's sign where the human's
-  weapon sign stands and its name for 100 ticks after a swap. A set comes with its tool (Batcall
-  the bat swarm, Veinleash the vein leash, Shadow the abyss shadow, Bloodslash the blood forge),
-  its levels 2 and 3 are tree nodes. The dark focus is the light pass's: only the lit world
-  darkens, his fx and the hud stay clear. Levels (the user 2026-12-20, q and a): a level opens the
-  charge: level 1 the taps and the first hold stage, level 2 the second stage and a stronger look,
-  level 3 the full charge finisher and the level 3 look; every move grows a bit each level. All
-  five sets stay (the user 2026-12-20, q and a): one from the start, four found or earned in the
-  tree; the 2 or 3 weapon rule below holds for the other forms.
+  of his way. 3) Bloodslash's light: page 3 below; the blade is the reach: the drawn tip and the
+  hit box come from one arm length a level (art/form/vampire/flying_sword.zig: 33, 42, 52 px from
+  his middle). A stack a string, a stack a second of storm; empty it goes on dry. 4) the whirl:
+  orbit 17, 29, 44 px, 28, 38, 52 ticks. Page 3 verdict (the user 2026-12-22; the words:
+  taste.txt): one sword, never two. As built (the session's numbers): it falls, rises back on a
+  slant, wheels once over his head into the ground (14, 14, 20), every cut a broad smear that
+  hangs 14 ticks; from level 2 the storm follows the third (or the riposte in its place) while he
+  taps, 24 ticks a tap, one stroke into the next, 5 a cut, every 5 ticks (4 at level 3), a wide
+  last cut closes it. The smear and the bats' level sets are on trial (art/form/vampire/trial.zig),
+  page 4 asks: wet blood, dry brush, black wound; horned, fed, moonlit, beasts.
+  The rest as built (2026-12-22, the session's calls, the user: "answer on your own"): the roll is
+  the mist step (take c, the river along his way in all four facings), nothing touches it from its
+  first tick to its last, a breath of a sound, no footfall. The dusk look is a colour map dithered
+  into his body by how far the day has gone (snow and navy violet, sky navy), one map for every
+  strip; from dusk on he and his sets' fx keep their own colours whatever the light (lit, the night
+  turned him all ink). The change's red eye light dies down with it. The swap key cycles the sets
+  found; the hud shows the set's sign where the human's weapon sign stands and its name for 100
+  ticks after a swap. A set comes with its tool (Batcall the bat swarm, Veinleash the vein leash,
+  Shadow the abyss shadow, Bloodslash the blood forge), its levels 2 and 3 are tree nodes. The dark
+  focus is the light pass's: only the lit world darkens, his fx and the hud stay clear. Levels (the
+  user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the first hold stage,
+  level 2 the second stage and a stronger look, level 3 the full charge finisher and the level 3
+  look; every move grows a bit each level. All five sets stay (the user 2026-12-20, q and a): one
+  from the start, four found or earned in the tree; the 2 or 3 weapon rule below holds for the other
+  forms.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does

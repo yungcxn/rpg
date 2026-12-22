@@ -209,7 +209,7 @@ pub fn blow_of(motion: combat.Motion, move: combat.Move) Blow {
         .abyss,
         .blood_sword,
         .blood_sword_back,
-        .blood_thrust,
+        .blood_cleave,
         .blood_storm,
         .blood_last,
         .forge,

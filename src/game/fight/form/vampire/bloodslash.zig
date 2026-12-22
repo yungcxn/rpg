@@ -142,7 +142,7 @@ pub const moves = .{
         .windup = light_windup,
         .active = 6,
         .recover = 20,
-        .motion = .blood_thrust,
+        .motion = .blood_cleave,
         .reach = 34,
         .sweep = 30,
         .chain = .light1,
@@ -184,18 +184,18 @@ const second = .{
     .niche = .{ .stance = .channel },
 };
 const third = .{
-    .windup = 8,
+    .windup = 10,
     .active = 6,
     .recover = 20,
-    .motion = .blood_thrust,
+    .motion = .blood_cleave,
     .damage = 20,
     .poise = 2,
     .step = 0,
     .cast = .own,
     .stamina = 3,
     .charges = true,
-    .chain_from = 19,
-    .cancel_from = 20,
+    .chain_from = 20,
+    .cancel_from = 21,
     .niche = .{ .stance = .channel, .from_second = .flurry },
 };
 // its blades spin as long as their level's (art/form/vampire/blades.zig) through the recover; a

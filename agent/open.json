@@ -306,11 +306,36 @@
         {
           "id": "vampire-page-3",
           "title": "a short page: slashes and storm, bats by level, jaws, whirl, the blue swords told",
-          "state": "review",
+          "state": "done",
           "notes": [
             "7 steps, no picks: a look each; 6 tells the dry blade again (read as nothing before)"
+          ]
+        },
+        {
+          "id": "vampire-one-sword",
+          "title": "Bloodslash's light: one sword, three distinct slashes with real smears, one sword's storm",
+          "state": "done",
+          "notes": [
+            "built: wet smear in the game, brush and wound in slash.zig, switched by trial.zig"
+          ]
+        },
+        {
+          "id": "vampire-bat-sets",
+          "title": "the bats by level: several sets of 1 2 3, level 2 changes more, level 3 far more",
+          "state": "done",
+          "notes": [
+            "built: four sets in swarm.zig, horned in the game, switched by trial.zig"
+          ]
+        },
+        {
+          "id": "vampire-page-4",
+          "title": "a short page: the one sword's smears a b c, the bat level sets a b c d",
+          "state": "review",
+          "notes": [
+            "1 and 2 one pick (smear a b c), 3 the bats a b c d; made by agent/scratch/page4.py",
+            "after the picks: trial.zig and the looks not picked go, then the job closes"
           ],
-          "page": "2026-12-22-vampire-form-3"
+          "page": "2026-12-22-vampire-form-4"
         }
       ]
     },

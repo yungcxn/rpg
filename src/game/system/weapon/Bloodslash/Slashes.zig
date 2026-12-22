@@ -1,25 +1,28 @@
-//! the light: two swords duelling before him, three slashes, then the storm while he keeps tapping
+//! the light: one sword before him, three slashes, then the storm while he keeps tapping
 
 live: bool = false,
-// the level they were called at
+// the level it was called at
 level: u2 = 1,
-// called with no blood to pay them: pale, they cut half as deep
+// called with no blood to pay it: pale, it cuts half as deep
 dry: bool = false,
 dir: SheetStrip.Dir = .right,
 act: Act = .{ .swing = .first },
-// ticks into the act; let go, the ticks they have faded
+// ticks into the act; let go, the ticks it has faded
 k: u16 = 0,
 fading: u8 = 0,
-// where they were as the act began, and whether they came out of nothing then
-from: [2]duel.Pose = .{ .{}, .{} },
+// where it was as the act began, and whether it came out of nothing then
+from: flying_sword.Pose = .{},
 born: bool = true,
+// the swing before this one and the ticks it had run: its smear hangs on
+past: ?flying_sword.Swing = null,
+past_k: u16 = 0,
 // the storm: its stroke, the tick it began, ticks left until a tap is missed
 stroke: u16 = 0,
 began: u16 = 0,
 left: u8 = 0,
 struck: Shots.Struck = .empty,
 
-const Duel = @This();
+const Slashes = @This();
 
 const std = @import("std");
 const SheetStrip = @import("engine:sheet/Strip.zig");
@@ -30,7 +33,7 @@ const class = @import("../../../fight/class.zig");
 const fight_form_vampire_bloodslash = @import("../../../fight/form/vampire/bloodslash.zig");
 const Player = @import("../../../Player.zig");
 const Shots = @import("../../../entity/Shots.zig");
-const duel = @import("../../../art/form/vampire/duel.zig");
+const flying_sword = @import("../../../art/form/vampire/flying_sword.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const Scene = @import("../../Scene.zig");
 const Context = @import("../Context.zig");
@@ -38,10 +41,10 @@ const Bloodslash = @import("../Bloodslash.zig");
 
 const float = vampire_ink.float;
 
-pub const Act = union(enum) { swing: duel.Swing, storm };
+pub const Act = union(enum) { swing: flying_sword.Swing, storm };
 pub const fade_ticks = 10;
 
-pub fn side(self: *const Duel) duel.Side {
+pub fn side(self: *const Slashes) flying_sword.Side {
     return switch (self.dir) {
         .right, .left => .side,
         .down => .down,
@@ -49,7 +52,7 @@ pub fn side(self: *const Duel) duel.Side {
     };
 }
 
-pub fn storm(self: *const Duel) duel.Storm {
+pub fn storm(self: *const Slashes) flying_sword.Storm {
     return .{
         .level = self.level,
         .n = self.stroke,
@@ -58,33 +61,45 @@ pub fn storm(self: *const Duel) duel.Storm {
     };
 }
 
-/// the wind up and the cut of the swing under way
-pub fn time(self: *const Duel) duel.Time {
-    const spec = class.spec(.bloodslash, switch (self.act) {
-        .storm => .flurry,
-        .swing => |swing| switch (swing) {
-            .first => .light1,
-            .second => .light2,
-            .third => .light3,
-            .last => .finisher,
-        },
+/// the wind up and the cut of a swing as drawn: under way as the first tick that hits comes
+pub fn time(swing: flying_sword.Swing) flying_sword.Time {
+    const spec = class.spec(.bloodslash, switch (swing) {
+        .first => .light1,
+        .second => .light2,
+        .third => .light3,
+        .last => .finisher,
     });
-    return .{ .windup = float(spec.windup), .active = float(spec.active) };
+    return .{ .windup = float(spec.windup - cut_lead), .active = float(spec.active) };
 }
+const cut_lead = 2;
 
-/// sword `i`, `back` ticks ago in the same act
-pub fn pose(self: *const Duel, i: usize, back: u16) duel.Pose {
+/// where it is, `back` ticks ago in the same swing
+pub fn pose(self: *const Slashes, back: u16) flying_sword.Pose {
     const k = float(self.k -| back);
     return switch (self.act) {
-        .storm => self.storm().pose(i),
-        .swing => |swing| duel.swung(swing, i, self.level, self.time(), k, self.from[i]),
+        .storm => self.storm().pose(),
+        .swing => |swing| flying_sword.swung(swing, self.level, time(swing), k, self.from),
     };
+}
+
+/// the angle it turned in the last tick
+pub fn turned(self: *const Slashes) f64 {
+    if (self.k == 0) return 0;
+    switch (self.act) {
+        .swing => return self.pose(0).a - self.pose(1).a,
+        .storm => {
+            var was = self.storm();
+            const now = was.pose().a;
+            was.k = @max(0, was.k - 1);
+            return now - was.pose().a;
+        },
+    }
 }
 
 const acts = [_]struct { combat.Motion, Act }{
     .{ .blood_sword, .{ .swing = .first } },
     .{ .blood_sword_back, .{ .swing = .second } },
-    .{ .blood_thrust, .{ .swing = .third } },
+    .{ .blood_cleave, .{ .swing = .third } },
     .{ .blood_last, .{ .swing = .last } },
     .{ .blood_storm, .storm },
 };
@@ -94,12 +109,12 @@ fn act_of(motion: ?combat.Motion) ?Act {
     return null;
 }
 
-/// his taps call them and they cut before him, aimed at nobody; no move of theirs under way they
-/// come apart where they are
-pub fn duelling(run: *Bloodslash, context: Context, motion: ?combat.Motion) void {
+/// his taps call it and it cuts before him, aimed at nobody; no move of its own under way it comes
+/// apart where it is
+pub fn swinging(run: *Bloodslash, context: Context, motion: ?combat.Motion) void {
     const scene = context.scene;
     const player = scene.player;
-    const self = &run.duel;
+    const self = &run.slashes;
     const act = act_of(motion) orelse {
         if (run.forge.open) self.live = false;
         if (!self.live) return;
@@ -122,8 +137,8 @@ pub fn duelling(run: *Bloodslash, context: Context, motion: ?combat.Motion) void
     }
 }
 
-// a stack a string, the storm a stack a second on; with none left they are dry
-fn price(self: *Duel, run: *Bloodslash, scene: Scene) void {
+// a stack a string, the storm a stack a second on; with none left it is dry
+fn price(self: *Slashes, run: *Bloodslash, scene: Scene) void {
     if (scene.player.move == .riposte) {
         self.dry = false;
         return;
@@ -136,13 +151,14 @@ fn price(self: *Duel, run: *Bloodslash, scene: Scene) void {
     self.dry = !run.pay(scene, fight_form_vampire_bloodslash.swing_stacks);
 }
 
-// called to an act: from where they fly, or new out of the air before him
-fn call(self: *Duel, player: *const Player, act: Act) void {
+// called to an act: from where it flies, or new out of the air before him
+fn call(self: *Slashes, player: *const Player, act: Act) void {
     const flies = self.live and self.dir == player.dir;
-    const from: [2]duel.Pose = if (flies)
-        .{ self.pose(0, 0), self.pose(1, 0) }
-    else
-        .{ duel.drawn(0), duel.drawn(1) };
+    const from = if (flies) self.pose(0).unwound() else flying_sword.drawn;
+    const past: ?flying_sword.Swing = if (!flies) null else switch (self.act) {
+        .swing => |swing| swing,
+        .storm => null,
+    };
     self.* = .{
         .live = true,
         .level = Bloodslash.level_of(player),
@@ -151,16 +167,21 @@ fn call(self: *Duel, player: *const Player, act: Act) void {
         .act = act,
         .from = from,
         .born = !flies,
+        .past = past,
+        .past_k = self.k,
         .left = fight_form_vampire_bloodslash.storm_window,
     };
 }
 
-fn swing_on(self: *Duel, run: *Bloodslash, scene: Scene, swing: duel.Swing) void {
+fn swing_on(self: *Slashes, run: *Bloodslash, scene: Scene, swing: flying_sword.Swing) void {
     const player = scene.player;
     const spec = player.spec();
     const x = player.feet_middle()[0];
     if (self.k == spec.windup -| swish_lead) switch (swing) {
-        .third => scene.play_at(.vamp_blade_thrust, x),
+        .third => {
+            scene.play_at(.vamp_blade_thrust, x);
+            scene.play_pitched(.vamp_blade_over, x, Mixer.full, third_pitch);
+        },
         .first => scene.play_at(.vamp_blade_over, x),
         .second => scene.play_pitched(.vamp_blade_over, x, Mixer.full, second_pitch),
         .last => scene.play_pitched(.vamp_blade_over, x, Mixer.full, last_pitch),
@@ -174,13 +195,15 @@ fn swing_on(self: *Duel, run: *Bloodslash, scene: Scene, swing: duel.Swing) void
     self.sweep(run, scene, spec.damage, spec.poise, kind);
 }
 
-// ticks before the cut its swish starts; the second sings lower, the storm's last higher
+// ticks before the cut its swish starts; the second sings lower, the third lowest over a rush of
+// air, the storm's last higher
 const swish_lead = 4;
 const second_pitch = -24;
+const third_pitch = -60;
 const last_pitch = 36;
 
 // a tap keeps it going; missed for a while, or out of breath, it ends in its last cut
-fn storming(self: *Duel, run: *Bloodslash, scene: Scene) void {
+fn storming(self: *Slashes, run: *Bloodslash, scene: Scene) void {
     const player = scene.player;
     const rules = fight_form_vampire_bloodslash;
     if (player.buffered == .light) {
@@ -194,7 +217,7 @@ fn storming(self: *Duel, run: *Bloodslash, scene: Scene) void {
     if (self.k > 0 and self.k % rules.storm_paid_every == 0) {
         self.dry = !run.pay(scene, rules.swing_stacks);
     }
-    const long = duel.gap(self.level, self.stroke);
+    const long = flying_sword.gap(self.level, self.stroke);
     if (self.k - self.began >= long) {
         self.began = self.k;
         self.stroke += 1;
@@ -208,8 +231,8 @@ fn storming(self: *Duel, run: *Bloodslash, scene: Scene) void {
         const pitch = storm_notes[n % storm_notes.len];
         scene.play_pitched(.vamp_blade_over, x, storm_gain, pitch);
     }
-    // stroke n cuts as it crosses his way, half its two gaps in: as the next one starts
-    if (into != 0 or n == 0) return;
+    // it cuts as it crosses his way
+    if (into != flying_sword.gap(self.level, n) / 2) return;
     if (n % 4 == 1) Bloodslash.cut_things(scene, self.reach_box(player));
     // a third of its cuts jar: enough to keep a small foe from striking back, no more
     const jars = n % rules.storm_cuts_a_jar == 0;
@@ -226,12 +249,12 @@ const storm_notes = blk: {
 };
 const storm_gain = 150;
 
-/// the ground before him their level's blades pass over (px)
-pub fn reach_box(self: *const Duel, player: *const Player) [4]i32 {
+/// the ground before him its level's blade passes over (px)
+pub fn reach_box(self: *const Slashes, player: *const Player) [4]i32 {
     const at = fixed.px(player.feet_middle());
     const seen = self.side();
-    const reach = duel.reaches[self.level - 1].get(seen);
-    const wide = duel.widths[self.level - 1].get(seen);
+    const reach = flying_sword.reaches[self.level - 1].get(seen);
+    const wide = flying_sword.widths[self.level - 1].get(seen);
     const half = wide >> 1;
     return switch (self.dir) {
         .right => .{ at[0], at[1] - half, reach, wide },
@@ -242,7 +265,7 @@ pub fn reach_box(self: *const Duel, player: *const Player) [4]i32 {
 }
 
 fn sweep(
-    self: *Duel,
+    self: *Slashes,
     run: *Bloodslash,
     scene: Scene,
     damage: u16,

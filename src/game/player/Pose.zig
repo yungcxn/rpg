@@ -221,9 +221,9 @@ const others = struct {
         .body = strips.bloodslash.sword,
         .beats = &.{ held_for(2, 7), held_for(1, 6), held_for(3, 9), held_for(4, 1) },
     };
-    pub const blood_thrust: Pose = .{
+    pub const blood_cleave: Pose = .{
         .body = strips.bloodslash.sword,
-        .beats = &.{ held_for(0, 8), held_for(3, 16), held_for(4, 1) },
+        .beats = &.{ held_for(2, 3), held_for(0, 8), held_for(3, 16), held_for(4, 1) },
     };
     // his hands never rest while the storm goes on
     pub const blood_storm: Pose = .{

@@ -1,12 +1,13 @@
-//! the vampire's Bloodslash: the two swords' duel and storm, the great sword, the whirl of blades
+//! the vampire's Bloodslash: the flying sword, the great sword, the whirl of blades
 
 // every move is paid in blood stacks, never his own hp (fight/form/vampire/bloodslash.zig); the
-// drawn swords' ways are art/form/vampire/duel.zig's and blades.zig's, so a cut falls where one is
+// drawn swords' ways are art/form/vampire/flying_sword.zig's and
+// blades.zig's, so a cut falls where one is
 // seen
 
 // a move of this set was made since the last reset: only then anything here can be live
 awake: bool = false,
-duel: Duel = .{},
+slashes: Slashes = .{},
 // the circle he holds open, the great sword let fly out of it
 forge: Forge = .{},
 great: Great = .{},
@@ -42,7 +43,7 @@ const vampire_ink = @import("../../art/form/vampire/ink.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Blow = @import("Blow.zig");
-const Duel = @import("Bloodslash/Duel.zig");
+const Slashes = @import("Bloodslash/Slashes.zig");
 const Forge = @import("Bloodslash/Forge.zig");
 const Great = @import("Bloodslash/Great.zig");
 const Whirl = @import("Bloodslash/Whirl.zig");
@@ -80,7 +81,7 @@ pub const spend_ticks = 18;
 pub fn reset(self: *Bloodslash, context: Context) void {
     if (!self.awake) return;
     self.awake = false;
-    self.duel.live = false;
+    self.slashes.live = false;
     self.forge.open = false;
     self.forge.shut = Forge.shut_ticks;
     self.great.live = false;
@@ -111,7 +112,7 @@ pub fn step(self: *Bloodslash, context: Context, _: ?[4]i32) void {
     const motion = if (fights) player.spec().motion else null;
     Great.flying(self, context);
     Flung.all_flying(self, context);
-    Duel.duelling(self, context, motion);
+    Slashes.swinging(self, context, motion);
     // a move refused leaves him standing: the rest reads the same tick's move
     Forge.forging(self, context, motion);
     Whirl.whirling(self, context, motion);

@@ -232,7 +232,7 @@ pub const Motion = enum(u8) {
     abyss,
     blood_sword,
     blood_sword_back,
-    blood_thrust,
+    blood_cleave,
     blood_storm,
     blood_last,
     forge,

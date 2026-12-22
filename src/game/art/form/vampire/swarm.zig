@@ -25,12 +25,28 @@ fn Picture(comptime rows: []const []const u8) type {
                     'p' => .purple,
                     'r' => .red,
                     'w' => .wine,
+                    'b' => .blue,
+                    's' => .sky,
+                    'i' => .pink,
+                    'S' => .snow,
                     else => @compileError("a letter no picture uses"),
                 };
             };
             break :blk out;
         };
     };
+}
+
+/// a picture drawn as its left half and its middle column
+fn Half(comptime rows: []const []const u8) type {
+    comptime var whole: [rows.len][]const u8 = undefined;
+    inline for (rows, &whole) |row, *out| {
+        comptime var line = row;
+        inline for (2..row.len + 1) |back| line = line ++ row[row.len - back ..][0..1];
+        out.* = line;
+    }
+    const mirrored = whole;
+    return Picture(&mirrored);
 }
 
 fn stamp(pen: anytype, picture: type, x: f64, y: f64) void {
@@ -60,8 +76,8 @@ pub const Size = enum {
     pub fn apart(size: Size) f64 {
         return switch (size) {
             .small => 1,
-            .middle => 1.3,
-            .broad => 1.75,
+            .middle => 1.4,
+            .broad => 2.1,
         };
     }
 
@@ -75,37 +91,107 @@ pub const Size = enum {
     }
 };
 
-// the wing beat: up, level, down
+/// how the bats change by level, on trial: horns and fangs; fuller of blood; more of the moonlit
+/// night; another beast each level (level 1 is the small one in all of them, level 3 black with
+/// the red eyes)
+const Brood = enum { horned, fed, moonlit, beasts };
+const brood: Brood = @field(Brood, @import("trial.zig").bats);
+
+// the wing beat: up, level, down; the left half drawn, the last column the middle
 const drawn = struct {
     const small = .{
-        Picture(&.{ "k.....k", "kkk.kkk", ".kwkwk.", "...k..." }),
-        Picture(&.{ ".......", "..k.k..", "kkwkwkk", "k.kkk.k" }),
-        Picture(&.{ "..k.k..", ".kwkwk.", "kkkkkkk", "k.....k" }),
+        Half(&.{ "k...", "kkk.", ".kwk", "...k" }),
+        Half(&.{ "....", "..k.", "kkwk", "k.kk" }),
+        Half(&.{ "..k.", ".kwk", "kkkk", "k..." }),
     };
-    const middle = .{
-        Picture(&.{
-            "k.......k", "kk.k.k.kk", "knkkkkknk", ".nkwkwkn.", "..kkkkk..", "....k....",
-        }),
-        Picture(&.{
-            ".........", "...k.k...", ".kkkkkkk.", "knnwkwnnk", "kn.kkk.nk", "....k....",
-        }),
-        Picture(&.{
-            "...k.k...", "..kkkkk..", ".knwkwnk.", "knnkkknnk", "kn..k..nk", "k.......k",
-        }),
+    const middle = switch (brood) {
+        .horned => .{
+            Half(&.{ "k.....", "kk..k.", "knk.kk", "knnkwk", ".knnkk", "..kk.k" }),
+            Half(&.{ "......", "....k.", ".kk.kk", "knnkwk", "knnnkk", "kk.k.k" }),
+            Half(&.{ "....k.", ".kk.kk", "knnkwk", "knnnkk", "kn.k.k", "k....." }),
+        },
+        .fed => .{
+            Half(&.{ "k.....", "kk..k.", "kwk.kk", "kwwkwk", ".kwwkk", "..kkkr" }),
+            Half(&.{ "......", "....k.", ".kk.kk", "kwwkwk", "kwwwkk", "kk.kkr" }),
+            Half(&.{ "....k.", ".kk.kk", "kwwkwk", "kwwwkk", "kw.kkr", "k....." }),
+        },
+        .moonlit => .{
+            Half(&.{ "s.....", "kb..k.", "kpb.kk", "kppkwk", ".kppkk", "..kk.k" }),
+            Half(&.{ "......", "....k.", ".bb.kk", "bppkwk", "kpppkk", "kk.k.k" }),
+            Half(&.{ "....k.", ".bb.kk", "bppkwk", "kpppkk", "kp.k.k", "k....." }),
+        },
+        .beasts => .{
+            Half(&.{
+                "k.......", "kk......", ".kk...k.", ".knk..kk",
+                "..knkkwk", "...knkkk", ".....kkk", ".......k",
+            }),
+            Half(&.{
+                "........", "......k.", "......kk", ".kkkkkwk",
+                "kknnnkkk", "k..kkkkk", ".......k", "........",
+            }),
+            Half(&.{
+                "......k.", "......kk", "....kkwk", "..knnkkk",
+                ".knk.kkk", ".kk....k", "kk......", "k.......",
+            }),
+        },
     };
-    const broad = .{
-        Picture(&.{
-            "k...........k", "kk..k...k..kk", "knk.kkkkk.knk", "knnkkrkrkknnk", ".knnkkkkknnk.",
-            "..kk.kkk.kk..", "......k......",
-        }),
-        Picture(&.{
-            ".............", "....k...k....", ".kkkkkkkkkkk.", "knnnkrkrknnnk", "knnkkkkkkknnk",
-            "k.k..kkk..k.k", "......k......",
-        }),
-        Picture(&.{
-            "....k...k....", "....kkkkk....", ".kkkkrkrkkkk.", "knnnkkkkknnnk", "knnk.kkk.knnk",
-            "knk...k...knk", "k...........k",
-        }),
+    const broad = switch (brood) {
+        .horned => .{
+            Half(&.{
+                "k.........", "kk.....k..", "knk....k..", "knnk...kk.", "knnnk..kkk", ".knnnkkkrk",
+                ".kknnnkkkk", "...kknkkSk", "....k.kkkk", ".......kkk", "........k.",
+            }),
+            Half(&.{
+                ".......k..", "..k....k..", ".kkkkk.kk.", "knnnnk.kkk", "knnnnnkkrk",
+                "knnknnkkkk", "knk.kkkkSk", "kk....kkkk", "k......kkk", "........k.",
+            }),
+            Half(&.{
+                ".......k..", ".......k..", "..kkkk.kk.", ".knnnk.kkk", "knnnnnkkrk",
+                "knnnnnkkkk", "knk.nkkkSk", "kn...kkkkk", "kk.....kkk", "k.......k.",
+            }),
+        },
+        .fed => .{
+            Half(&.{
+                "k........", "kk....k..", "kwk...kk.", "krwk..kkk", "kwrwk.krk",
+                ".kwrwkkkk", ".kwwrkkri", "..kkwkkrr", "....k.kkr", ".......kk",
+            }),
+            Half(&.{
+                "......k..", "......kk.", ".kkkk.kkk", "kwrwwkkrk", "krwrwwkkk",
+                "kwwwrkkri", "kwkwkkkrr", "kk.k..kkr", "k......kk",
+            }),
+            Half(&.{
+                "......k..", "......kk.", "..kkk.kkk", ".kwrwkkrk", "kwrwrwkkk",
+                "krwwwkkri", "kwk.wkkrr", "kw...kkkr", "kk.....kk", "k........",
+            }),
+        },
+        .moonlit => .{
+            Half(&.{
+                "s........", "kb....k..", "kpb...kk.", "kppb..kkk", "kpkpb.krk",
+                ".kpkpbkkk", ".kppkpkkk", "..kkkpkkk", "....k..kk", "........k",
+            }),
+            Half(&.{
+                ".........", "......k..", ".sbbb.kk.", "bppkpbkkk", "kpppkpkrk",
+                "kpkppkkkk", "kpkpkpkkk", "kk.k..kkk", "k......kk", "........k",
+            }),
+            Half(&.{
+                "......k..", "......kk.", "..sbb.kkk", ".bpkpbkrk", "bppkppkkk",
+                "kpkppkkkk", "kpk.pkkkk", "kp...k.kk", "kk......k", "k........",
+            }),
+        },
+        .beasts => .{
+            Half(&.{
+                "kk.......", "knk...k..", "knnk..kk.", ".knnk.kkk", ".knnnkkrk", "..knnnkkk",
+                "..kknnkSk", "...k.kkww", "......kkw", ".......kk", ".......k.",
+            }),
+            Half(&.{
+                ".........", "......k..", "kkkk..kk.", "knnnkkkkk", ".knnnnkrk", ".kknnnkkk",
+                "..k.knkSk", "....k.kww", "......kkw", ".......kk", ".......k.",
+            }),
+            Half(&.{
+                "......k..", "......kk.", "...kkkkkk", "..knnnkrk", ".knnnnkkk", ".knnnnkSk",
+                ".knkn.kww", "knk.k.kkw", "kk.....kk", "k......k.", ".........",
+            }),
+        },
     };
 };
 const beats = drawn.small.len;
@@ -125,8 +211,13 @@ pub fn bat(pen: anytype, x: f64, y: f64, phase: usize, size: Size) void {
     }
 }
 
-pub fn beat(t: usize, seed: usize) usize {
-    return (t + seed) % 4 % beats;
+/// the drawing `t` frames on: up, level, down, level; the bigger ones beat half as fast
+pub fn beat(t: usize, seed: usize, size: Size) usize {
+    const slow: usize = switch (size) {
+        .small => 1,
+        .middle, .broad => 2,
+    };
+    return ([_]usize{ 0, 1, 2, 1 })[(t / slow + seed) % 4];
 }
 
 /// folded, holding on to the coat
@@ -162,7 +253,7 @@ pub fn flyer(
             if (pen.kept(x + sx, ground + 1, 0.7)) pen.put(x + sx, ground + 1, .navy);
         }
     }
-    bat(pen, x, y, beat(t, seed), size);
+    bat(pen, x, y, beat(t, seed, size), size);
 }
 
 /// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks

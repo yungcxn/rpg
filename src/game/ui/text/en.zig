@@ -466,11 +466,11 @@ pub const strings: Strings = .{
         },
         .forge_2 = .{
             .name = "Bloodslash 2 of 3",
-            .about = "Longer swords, and a storm while you tap on.",
+            .about = "A longer sword, and a storm while you tap on.",
         },
         .forge_3 = .{
             .name = "Bloodslash 3 of 3",
-            .about = "The longest swords, a whirl that shoots blades.",
+            .about = "The longest sword, a whirl that shoots blades.",
         },
         .shield_2 = .{
             .name = "Blood shield 2 of 2",

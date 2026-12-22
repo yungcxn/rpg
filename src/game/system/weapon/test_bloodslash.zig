@@ -9,7 +9,7 @@ const fight_form_vampire_bloodslash = @import("../../fight/form/vampire/bloodsla
 const input_control = @import("../../input/control.zig");
 const health = @import("../../player/health.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
-const duel = @import("../../art/form/vampire/duel.zig");
+const flying_sword = @import("../../art/form/vampire/flying_sword.zig");
 const blades = @import("../../art/form/vampire/blades.zig");
 const Game = @import("../../Game.zig");
 const test_util = @import("../test_util.zig");
@@ -52,7 +52,7 @@ fn hold_to(game: *Game, action: input_control.Action, ticks: u32) void {
 fn quiet(game: *const Game) bool {
     const state = &game.runs.bloodslash;
     for (state.shots) |shot| if (shot.state != .none) return false;
-    return !state.duel.live and !state.great.live and !state.whirl.live and !state.forge.open;
+    return !state.slashes.live and !state.great.live and !state.whirl.live and !state.forge.open;
 }
 
 fn wounds(game: *const Game) u3 {
@@ -82,12 +82,12 @@ test "bloodslash: a string of three slashes costs a stack, each cuts once and wo
 
 test "bloodslash: the slashes reach what their level's blades do, each way, never past it" {
     for ([_]u2{ 1, 2, 3 }) |level| for (std.enums.values(SheetStrip.Dir)) |dir| {
-        const side: duel.Side = switch (dir) {
+        const side: flying_sword.Side = switch (dir) {
             .right, .left => .side,
             .down => .down,
             .up => .up,
         };
-        const reach = duel.reaches[level - 1].get(side);
+        const reach = flying_sword.reaches[level - 1].get(side);
         for ([_]bool{ true, false }) |within| {
             var game = armed(level, 0);
             game.player.dir = dir;
@@ -143,12 +143,12 @@ test "bloodslash: the storm drinks a stack a second, runs on dry, half as deep, 
     game.mobs.pos[0][0] += fixed.from_px(.{ 300, 0 })[0];
     game.player.blood.stacks = 2;
     storm(&game, 2);
-    try t.expect(!game.runs.bloodslash.duel.dry);
+    try t.expect(!game.runs.bloodslash.slashes.dry);
     try t.expectEqual(@as(u3, 1), game.player.blood.stacks);
     const health_was = game.vitals.health;
     mash(&game, 18, 8);
     try t.expectEqual(combat.Move.flurry, game.player.move);
-    try t.expect(game.runs.bloodslash.duel.dry);
+    try t.expect(game.runs.bloodslash.slashes.dry);
     try t.expectEqual(@as(u3, 0), game.player.blood.stacks);
     try t.expectEqual(health_was, game.vitals.health);
     game.vitals.stamina = 0;

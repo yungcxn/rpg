@@ -28,7 +28,7 @@ const tick_frames = Bats.tick_frames;
 
 // the most sprites a frame: the rush's thirty bats, its ribbon, scar and the bodies it tore; the
 // bites on a crowd stop at it
-pub const max_sprites = 1350;
+pub const max_sprites = 1800;
 const bite_most = 60;
 
 // a fx on him sorts just before or behind his body, one on a mob over the mob it is on
@@ -611,6 +611,7 @@ test "bats: every move at level 3 draws every facing within its share of sprites
     const Way = @FieldType(Stage, "dir");
     var buffers: Sorted.Buffers(4 * max_sprites, 0) = .{};
     var most: usize = 0;
+    errdefer std.debug.print("most {d}\n", .{most});
     for (std.enums.values(Way)) |way| for ([_]usize{ 1, 60, 96 }) |ticks| {
         for ([_]input_control.Action{ .attack, .heavy }) |key| {
             var game = Game.init_plain();

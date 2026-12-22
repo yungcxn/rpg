@@ -1,7 +1,7 @@
 //! the vampire's Bloodslash as drawn, through a pen as ink.zig's fx (frames of two ticks)
 
-// a sword of blood, the great sword and its circle, the whirl of blades (the two that duel:
-// duel.zig). `way`: the unit way a move runs along on the screen
+// a sword of blood, the great sword and its circle, the whirl of blades (the one that
+// slashes: flying_sword.zig). `way`: the unit way a move runs along on the screen
 
 const std = @import("std");
 const palette = @import("palette");
