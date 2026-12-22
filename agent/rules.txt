@@ -21,17 +21,21 @@ no sub sessions. Quality is the goal, never speed: the user waits gladly for the
   fix); critic after visual or sound work (the result at 1x and 8x against taste.txt, the
   game sheet and the references, faults listed before any fix). A role reads the artifacts,
   never its memory of them.
-- agents (subagents) only when their benefit clearly beats one session's quality: a wide read
-  only sweep whose file dumps would flood the context, or a second opinion where anchoring on
-  the session's own view is the real risk. Then: 1) pick the model for the task and say why in
-  one line (opus where judgment or taste decides: art, sound, design, combat code; sonnet for
-  scans, measurements, mechanical ports; haiku for plain lookups); 2) a brief like for a peer
-  (goal, files to read, what is ruled out, what to return), never the whole context; 3) only
-  when the context is already extremely long (not merely long) and the handoff would cost a
-  lot: finish the step at hand, write the rest into the entry's notes and agent/scratch,
-  suggest /clear with a start text, and start the agent from the fresh session.
-- no edit agents (the user 2026-12-18, after one wave of parallel fix agents for the perf
-  FIXMEs): fixes and sweeps run in the session itself, one at a time.
+- agents (subagents) are never the standard (the user 2026-12-22): the session works in sequence,
+  roles included. Agents only when the user says so, or when the session finds, at low context,
+  that they bring real value sequential work does not: a wide read only sweep whose file dumps
+  would flood the context, a second opinion where anchoring on the session's own view is the real
+  risk (a fresh read only critic, as after the same complaint twice), or edit agents (below). In
+  doubt: sequential. Say in one line why, and the model (opus where judgment or taste decides:
+  art, sound, design, combat code; sonnet for scans, measurements, mechanical ports; haiku for
+  plain lookups); a brief like for a peer (goal, files to read, what is ruled out, what to
+  return), never the whole context.
+- edit agents (the user 2026-12-22, replaces the ban of 12-18): only for parts with files of their
+  own, one owner a file; the session alone edits shared files, runs the gate and reviews every diff.
+- agents and context (the user 2026-12-22: "only if context is not too huge. thats important to not
+  burn"): none starts while the session is past 250k tokens: finish the step, write the handoff,
+  suggest /clear, start them from the fresh session. An agent's part is cut to end under about
+  200k: the brief names the few files to read; one that grows past it hands back what is left.
 - playtests never by agents: the session plays them itself in consecutive rounds (a few classes a
   round, findings fixed, then the next round).
 
@@ -123,6 +127,10 @@ art (the game is a commercial release; art quality is the top priority):
   build the best, the user rates (2026-12-16). Ideas that need knowledge first get a research
   prerun: references, the real subject, how other games solve it, notes in
   agent/scratch/research/<topic>.txt; the ideas come from it, lasting findings go to the kb.
+- original (the user 2026-12-22: "as advanced and creative as possible, with both inspirations from
+  modern and retro games, but also distinct"): the ideas draw on both. Sometimes, not always, look
+  up how popular games do it and go fully against it for an idea of our own, or combine several
+  known ideas into a hybrid that is original as a whole.
 - before a page goes up: the pick and the game frame at 8x side by side, every element.
 - visual and sound choices: a local page (127.0.0.1), one numbered step at a time, LEFT |
   RIGHT for before | after, all options of a slot side by side (a, b, c), the answer in chat.

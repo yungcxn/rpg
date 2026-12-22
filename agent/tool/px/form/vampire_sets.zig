@@ -127,7 +127,7 @@ pub fn shield(c: Canvas, cx: f64, gy: f64, stacks: f64, t: usize, half: Half) vo
 
 /// a bat in flight, its wing beat by phase (0 up, 1 level, 2 down)
 pub fn bat(c: Canvas, x: f64, y: f64, phase: usize) void {
-    swarm.bat(c, x, y, phase, .broad);
+    swarm.bat(c, x, y, phase, .broad, .blood);
 }
 
 pub const bat_beat = swarm.beat;
@@ -401,7 +401,7 @@ pub fn eyes_flare(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64) void {
 
 /// a bat with its flight fx (src/game/art/form/vampire/swarm.zig)
 pub fn flyer(c: Canvas, x: f64, y: f64, t: usize, seed: usize, ground: f64) void {
-    swarm.flyer(c, x, y, t, seed, ground, .broad);
+    swarm.flyer(c, x, y, t, seed, ground, .{ .size = .broad, .coat = .blood });
 }
 
 pub fn puff(c: Canvas, x: f64, y: f64, size: usize) void {

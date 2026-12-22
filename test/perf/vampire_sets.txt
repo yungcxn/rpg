@@ -1,6 +1,7 @@
 # perf scene: the vampire's sets at level 3 in a crowd of sixteen, the frames with the most drawn fx:
 # thirty bats held then the rush, the whirl held then its blades shot, the swords' storm, the abyss
 pause
+tree bare
 fx impact off
 clock 12
 form vampire

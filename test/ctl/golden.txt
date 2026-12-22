@@ -8,6 +8,7 @@
 # pictures before committing them.
 # on a real gpu `golden` lines are skipped
 pause
+tree bare
 fx impact off
 weather clear
 clock 12

@@ -33,7 +33,7 @@ heart_pieces: u8 = 0,
 vessel: u16 = start_vessel,
 vessel_pieces: u8 = 0,
 
-/// a dev run's start (kb/design/code.txt dev mode): every weapon and upgrade
+/// a dev run's start (kb/design/code.txt dev mode): every weapon and upgrade, the tree bought out
 pub fn dev() Skilltree {
     var skilltree: Skilltree = .{};
     skilltree.dev_items();
@@ -41,13 +41,25 @@ pub fn dev() Skilltree {
 }
 
 fn dev_items(self: *Skilltree) void {
-    self.enhancers = world_enhancers;
     self.heart_pieces = 0;
     for (0..20) |_| self.add_heart_piece();
     const vessels = (vessel_cap - start_vessel) / vessel_step;
     for (0..vessels * pieces_per) |_| self.add_vessel_piece();
     self.tools = .initMany(std.enums.values(node.Tool));
     self.owned_forms = .initMany(fight_form.non_human);
+    self.buy_out();
+}
+
+/// every node bought from the world's count
+pub fn buy_out(self: *Skilltree) void {
+    self.owned = .full;
+    self.enhancers = world_enhancers - node.total_cost;
+}
+
+/// no node bought, the world's count to spend
+pub fn sell_out(self: *Skilltree) void {
+    self.owned = .empty;
+    self.enhancers = world_enhancers;
 }
 
 // a branch of a form stays blacked out (no name, no nodes) until its ring is owned
@@ -324,16 +336,18 @@ test "pieces combine: 4 a heart, 4 a vessel, with caps" {
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
 }
 
-test "the development start holds every upgrade item" {
+test "the development start holds every upgrade item and node, sold out it can buy again" {
     const t = std.testing;
-    const skilltree = dev();
-    try t.expectEqual(@as(u16, world_enhancers), skilltree.enhancers);
+    var skilltree = dev();
+    try t.expectEqual(Owned.full, skilltree.owned);
     try t.expectEqual(heart_cap, skilltree.max_health);
     try t.expectEqual(@as(u16, vessel_cap), skilltree.vessel);
     try t.expectEqual(
         @as(usize, std.enums.values(node.Tool).len),
         skilltree.tools.count(),
     );
+    skilltree.sell_out();
+    try t.expectEqual(Buy.bought, skilltree.buy(.blade_root));
 }
 
 test "the world's count buys the whole skill tree, parents first" {

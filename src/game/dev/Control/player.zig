@@ -93,6 +93,16 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
+pub fn cmd_tree(call: Control.Call) ?[]const u8 {
+    const to = std.meta.stringToEnum(enum { bare, full }, call.args.next() orelse "") orelse
+        return "err bare or full";
+    switch (to) {
+        .bare => call.game.skilltree.sell_out(),
+        .full => call.game.skilltree.buy_out(),
+    }
+    return "ok";
+}
+
 pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
     const weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";

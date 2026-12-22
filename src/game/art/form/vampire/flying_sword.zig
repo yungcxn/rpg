@@ -109,38 +109,36 @@ pub const Stroke = struct {
 pub const Swing = enum { first, second, third, last };
 pub const Time = struct { windup: f64, active: f64 };
 
-const high = -1.9;
-const low = 1.2;
-
-/// the cut of a swing: it falls; it rises back on a steep slant; it wheels round once over his
-/// head and comes down into the ground; from far behind him down through all of it
+/// the cut of a swing, its smear's heaviest part straight before him (the user 2026-12-22): it
+/// falls; it rises back; it wheels round once over his head and comes down into the ground; from
+/// far behind him down through all of it
 pub fn cut(swing: Swing, level: u2) Stroke {
     const arm = arms[level - 1];
     return switch (swing) {
         .first => .{
-            .from = .{ .a = high, .r = arm.out, .flat = 0.85, .roll = 0.15 },
-            .to = .{ .a = low, .r = arm.out, .flat = 0.85, .roll = 0.15 },
+            .from = .{ .a = -1.9, .r = arm.out, .flat = 0.85, .roll = -0.1 },
+            .to = .{ .a = 1.2, .r = arm.out, .flat = 0.85, .roll = -0.1 },
             .lunge = arm.lunge,
         },
         .second => .{
-            .from = .{ .a = 1.5, .r = arm.out, .flat = 0.5, .roll = -0.5 },
-            .to = .{ .a = -2, .r = arm.out, .flat = 0.5, .roll = -0.5 },
+            .from = .{ .a = 1.5, .r = arm.out, .flat = 0.5, .roll = 0.45 },
+            .to = .{ .a = -2, .r = arm.out, .flat = 0.5, .roll = 0.45 },
             .lunge = arm.lunge,
         },
         .third => .{
-            .from = .{ .a = high + std.math.tau, .r = arm.out },
+            .from = .{ .a = -1.4 + std.math.tau, .r = arm.out },
             .to = .{ .a = ground_angle + std.math.tau, .r = arm.out + arm.lunge },
         },
         .last => .{
-            .from = .{ .a = -2.5, .r = arm.out },
-            .to = .{ .a = 1.5, .r = arm.out },
+            .from = .{ .a = -2.7, .r = arm.out },
+            .to = .{ .a = 1.3, .r = arm.out },
             .lunge = arm.lunge,
         },
     };
 }
 
 // where the third ends: its tip in the ground before him
-const ground_angle = 0.42;
+const ground_angle = 0.6;
 
 /// the sword as it comes out of his hand's air
 pub const drawn: Pose = .{ .a = -0.9, .r = -6 };
@@ -221,12 +219,6 @@ pub const Storm = struct {
 };
 
 // what is drawn
-
-/// how the blade smears, on trial (the user 2026-12-22: "it should have smearing"): a wave of wet
-/// blood that tears and drips; a dry brush, every bristle its own stroke; a wound in the air, black
-/// inside, that closes
-const Smear = enum { wet, brush, wound };
-const smears: Smear = @field(Smear, @import("trial.zig").smear);
 
 /// ticks a cut's smear stays after it
 const linger = 14;
@@ -333,14 +325,9 @@ pub const Stage = struct {
                 .along = along,
                 .run = share * span * most,
             };
-            const deep = arm.length * of.heft;
-            switch (smears) {
-                .wet => wet_rib(pen, rib, deep, of.old),
-                .brush => brush_rib(pen, rib, deep, of.old),
-                .wound => wound_rib(pen, rib, deep, of.old),
-            }
+            wet_rib(pen, rib, arm.length * of.heft, of.old);
         }
-        if (smears == .wet and of.heft == 1) stage.drips(pen, of);
+        if (of.heft == 1) stage.drips(pen, of);
     }
 
     /// `after` ticks since the cut of `swing` began: its smear grows with it, then goes from its
@@ -354,12 +341,7 @@ pub const Stage = struct {
         });
         const old = (after - time.active) / linger;
         if (old >= 1) return;
-        const gone = switch (smears) {
-            .wet => old * old,
-            .brush => old * 0.6,
-            .wound => old * 0.3,
-        };
-        stage.smear(pen, .{ .stroke = stroke, .tail = gone, .head = 1, .old = old });
+        stage.smear(pen, .{ .stroke = stroke, .tail = old * old, .head = 1, .old = old });
     }
 
     /// the third's turn over his head before it falls: a thin ring behind the blade
@@ -495,8 +477,8 @@ fn dried(fresh: palette.Color, old: f64, steps: [3]f64) palette.Color {
     return if (old < steps[2]) fresh else .wine;
 }
 
-// a: broad at its head, a lit rim, a wet gloss inside, its inner edge torn into strands; old it
-// goes red to wine and comes apart in holes
+// wet blood: broad at its head, a lit rim, a wet gloss inside, its inner edge torn into strands;
+// old it goes red to wine and comes apart in holes
 fn wet_rib(pen: anytype, rib: Rib, deep: f64, old: f64) void {
     const strand: usize = @intFromFloat(rib.run / 3);
     const torn = noise(strand, 3);
@@ -513,44 +495,6 @@ fn wet_rib(pen: anytype, rib: Rib, deep: f64, old: f64) void {
         const fresh: palette.Color = if (gloss) .pink else inner;
         const color = dried(if (lit) .snow else fresh, old, .{ 0.12, 0.45, 0.55 });
         rib.put(pen, rib.rim - in, old * old * 5 * torn, color);
-    }
-}
-
-// b: bristles a px or two wide, each starting, breaking off and drying up by itself
-fn brush_rib(pen: anytype, rib: Rib, deep: f64, old: f64) void {
-    var in: f64 = 0;
-    while (in <= deep * 0.95) : (in += 0.7) {
-        const hair: usize = @intFromFloat(in / 1.4);
-        const own = noise(hair, 11);
-        const starts = 0.1 + 0.55 * own + 0.25 * in / deep;
-        if (rib.along < starts) continue;
-        const dab: usize = @intFromFloat((rib.run + own * 20) / 7);
-        const dry = (1 - rib.along) * 0.55 + old * 0.8 * (0.6 + own);
-        if (noise(hair, dab + 13) < dry) continue;
-        const tone = noise(hair, 17);
-        const own_tone = blades.banded(tone, &.{ 0.3, 0.72 }, &.{ .pink, .red, .wine });
-        const color = dried(if (hair == 0) .snow else own_tone, old, .{ 0.25, 0.7, 0.6 });
-        rib.put(pen, rib.rim - in, 0, color);
-    }
-}
-
-// c: a lens of night torn open along the cut, snow and pink at its lip, red under it; it closes to
-// a line of light
-fn wound_rib(pen: anytype, rib: Rib, deep: f64, old: f64) void {
-    const swell = trig.sin(@min(1, rib.along * 0.86 + 0.07) * pi);
-    const open = deep * 0.62 * swell * (1 - vampire_ink.ease_in_out(old * 1.35));
-    if (old > 0.75 and noise(@intFromFloat(rib.run / 4), 19) < (old - 0.75) * 4) return;
-    const lip = rib.rim - deep * 0.3 * (1 - swell) - (deep * 0.62 * swell - open) * 0.4;
-    var in: f64 = 0;
-    while (in <= open + 1) : (in += 0.7) {
-        const left = open + 1 - in;
-        const speck = noise(@intFromFloat(rib.run / 1.5), @as(usize, @intFromFloat(in)) + 31);
-        const night: palette.Color = if (speck > 0.985) .purple else .ink;
-        const shades = &.{ .red, .wine, night };
-        const lit: palette.Color = if (old < 0.7) .snow else .pink;
-        const inner = blades.banded(left, &.{ 1.8, 3.4 }, shades);
-        const color = blades.banded(in, &.{ 1.2, 2.2 }, &.{ lit, .pink, inner });
-        rib.put(pen, lip - in, 0, color);
     }
 }
 
@@ -575,6 +519,26 @@ test "flying sword: the drawn tip reaches each level's px, further every level" 
         if (level > 1) try std.testing.expect(reach > float(@intCast(
             reaches[level - 2].get(side),
         )) + 4);
+    };
+}
+
+test "flying sword: every cut's smear weighs straight before him, on neither side" {
+    for (1..4) |level| for (std.enums.values(Side)) |side| for (std.enums.values(Swing)) |swing| {
+        const stage: Stage = .{ .side = side, .level = @intCast(level), .feet = .{ 0, 0 } };
+        const stroke = cut(swing, stage.level);
+        var sum: [2]f64 = .{ 0, 0 };
+        // a wet smear is as broad as its share done
+        for (0..101) |s| {
+            const share = float(s) / 100;
+            const way = stage.way_of(stroke.at(share));
+            for (&sum, way) |*total, part| total.* += part * share;
+        }
+        const out, const aside = switch (side) {
+            .side => .{ sum[0], sum[1] },
+            .down => .{ sum[1], sum[0] },
+            .up => .{ -sum[1], sum[0] },
+        };
+        try std.testing.expect(@abs(aside) < out * 0.18);
     };
 }
 

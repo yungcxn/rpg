@@ -2,6 +2,7 @@
 # banger_turn.txt), then stands held while the mix's echo and low pass tails decay toward
 # denormals (kb/perf.txt) through the window, the land's own sounds off so nothing else plays
 pause
+tree bare
 fx impact off
 weather clear
 clock 12

@@ -833,6 +833,13 @@ pub const commands = [_]Command{
         .run = control_player.cmd_level,
     },
     .{
+        .name = "tree",
+        .usage = "tree <bare|full> no skill tree node bought and every enhancer to spend, or " ++
+            "all bought (the dev start)",
+        .sim = true,
+        .run = control_player.cmd_tree,
+    },
+    .{
         .name = "blood",
         .usage = "blood <0-5> the vampire holds that many blood stacks",
         .sim = true,

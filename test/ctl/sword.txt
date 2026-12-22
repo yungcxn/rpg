@@ -1,6 +1,7 @@
 # the sword (live): walk up to the training dummy, swing, it lands (stamina spent, the
 # frame changes), the bar refills after a rest (the dev start: 200 stamina, 160 hp)
 pause
+tree bare
 clock 11
 weather clear
 tp 42 28

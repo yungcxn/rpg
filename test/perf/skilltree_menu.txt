@@ -1,5 +1,6 @@
 # perf scene: the skill tree menu open and settled
 pause
+tree bare
 fx impact off
 weather clear
 clock 11

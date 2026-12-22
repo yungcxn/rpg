@@ -2,6 +2,7 @@
 # first mob a poisoned, slowed banger of 3000 hp, the far mobs and three more brought in; inside
 # the window the sword swings, rolls and hits heavy among them, splashes all along
 pause
+tree bare
 fx impact off
 weather rain
 clock 12

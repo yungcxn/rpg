@@ -34,6 +34,16 @@ fn Picture(comptime rows: []const []const u8) type {
             };
             break :blk out;
         };
+        // its outermost px: one beside it is clear or off the picture
+        pub const rim: [h][w]bool = blk: {
+            var out: [h][w]bool = undefined;
+            for (&out, 0..) |*row, y| for (row, 0..) |*edge, x| {
+                const outside = y == 0 or y + 1 == h or x == 0 or x + 1 == w;
+                edge.* = outside or px[y - 1][x] == .clear or px[y + 1][x] == .clear or
+                    px[y][x - 1] == .clear or px[y][x + 1] == .clear;
+            };
+            break :blk out;
+        };
     };
 }
 
@@ -53,12 +63,16 @@ fn stamp(pen: anytype, picture: type, x: f64, y: f64) void {
     const left = @round(x - @as(f64, @floatFromInt(picture.w)) / 2);
     const top = @round(y - @as(f64, @floatFromInt(picture.h)) / 2);
     for (picture.px, 0..) |row, j| for (row, 0..) |color, i| {
-        if (color != .clear) pen.put(left + float(i), top + float(j), color);
+        if (color == .clear) continue;
+        const px = [2]f64{ left + float(i), top + float(j) };
+        if (@hasDecl(@TypeOf(pen), "put_part")) {
+            pen.put_part(px[0], px[1], picture.rim[j][i]);
+        } else pen.put(px[0], px[1], color);
     };
 }
 
 /// a bat's drawing grows with the set's level: small, middle, then the broad black one, the only
-/// one whose eyes burn red (the user 2026-12-22)
+/// one whose eyes burn red; the bigger, the more horns, wing claws and fangs (the user 2026-12-22)
 pub const Size = enum {
     small,
     middle,
@@ -84,117 +98,76 @@ pub const Size = enum {
     /// px across, wing tip to wing tip
     pub fn across(size: Size) usize {
         return switch (size) {
-            .small => drawn.small[0].w,
-            .middle => drawn.middle[0].w,
-            .broad => drawn.broad[0].w,
+            .small => small[0].w,
+            .middle => drawn.blood.middle[0].w,
+            .broad => drawn.blood.broad[0].w,
         };
     }
 };
 
-/// how the bats change by level, on trial: horns and fangs; fuller of blood; more of the moonlit
-/// night; another beast each level (level 1 is the small one in all of them, level 3 black with
-/// the red eyes)
-const Brood = enum { horned, fed, moonlit, beasts };
-const brood: Brood = @field(Brood, @import("trial.zig").bats);
+/// whose swarm it is: by day full of blood, by night lit by the moon (the user 2026-12-22)
+const Coat = enum { blood, moon };
 
-// the wing beat: up, level, down; the left half drawn, the last column the middle
+/// the coat of bat `seed` as the day has gone `night` far into the night: they turn one by one
+pub fn coat_at(night: f64, seed: usize) Coat {
+    return if (night > 0 and noise(seed, 71) <= night) .moon else .blood;
+}
+
+/// how a bat is drawn; `spent`: frames since it can bite nobody any more, null while it can
+pub const Look = struct { size: Size, coat: Coat, spent: ?f64 = null };
+
+// the wing beat: up, level, down; the left half drawn, the last column the middle; both coats one
+// shape, the broad one's horns, wing claws and fangs too
+const small = .{
+    Half(&.{ "k...", "kkk.", ".kwk", "...k" }),
+    Half(&.{ "....", "..k.", "kkwk", "k.kk" }),
+    Half(&.{ "..k.", ".kwk", "kkkk", "k..." }),
+};
 const drawn = struct {
-    const small = .{
-        Half(&.{ "k...", "kkk.", ".kwk", "...k" }),
-        Half(&.{ "....", "..k.", "kkwk", "k.kk" }),
-        Half(&.{ "..k.", ".kwk", "kkkk", "k..." }),
-    };
-    const middle = switch (brood) {
-        .horned => .{
-            Half(&.{ "k.....", "kk..k.", "knk.kk", "knnkwk", ".knnkk", "..kk.k" }),
-            Half(&.{ "......", "....k.", ".kk.kk", "knnkwk", "knnnkk", "kk.k.k" }),
-            Half(&.{ "....k.", ".kk.kk", "knnkwk", "knnnkk", "kn.k.k", "k....." }),
-        },
-        .fed => .{
+    const blood = struct {
+        const middle = .{
             Half(&.{ "k.....", "kk..k.", "kwk.kk", "kwwkwk", ".kwwkk", "..kkkr" }),
             Half(&.{ "......", "....k.", ".kk.kk", "kwwkwk", "kwwwkk", "kk.kkr" }),
             Half(&.{ "....k.", ".kk.kk", "kwwkwk", "kwwwkk", "kw.kkr", "k....." }),
-        },
-        .moonlit => .{
+        };
+        const broad = .{
+            Half(&.{
+                "k.........", "kk.....k..", "kwk....k..", "krwk...kk.", "kwrwk..kkk", ".kwrwkkkrk",
+                ".kkwrwkkkk", "...kkwkkSk", "....k.kkri", ".......krr", "........k.",
+            }),
+            Half(&.{
+                ".......k..", "..k....k..", ".kkkkk.kk.", "kwrwwk.kkk", "krwrwwkkrk",
+                "kwwkwrkkkk", "kwk.kkkkSk", "kk....kkri", "k......krr", "........k.",
+            }),
+            Half(&.{
+                ".......k..", ".......k..", "..kkkk.kk.", ".kwrwk.kkk", "kwrwrwkkrk",
+                "krwwwrkkkk", "kwk.wkkkSk", "kw...kkkri", "kk.....krr", "k.......k.",
+            }),
+        };
+    };
+    const moon = struct {
+        const middle = .{
             Half(&.{ "s.....", "kb..k.", "kpb.kk", "kppkwk", ".kppkk", "..kk.k" }),
             Half(&.{ "......", "....k.", ".bb.kk", "bppkwk", "kpppkk", "kk.k.k" }),
             Half(&.{ "....k.", ".bb.kk", "bppkwk", "kpppkk", "kp.k.k", "k....." }),
-        },
-        .beasts => .{
+        };
+        const broad = .{
             Half(&.{
-                "k.......", "kk......", ".kk...k.", ".knk..kk",
-                "..knkkwk", "...knkkk", ".....kkk", ".......k",
+                "s.........", "kb.....k..", "kpb....k..", "kppb...kk.", "kpkpb..kkk", ".kpkpbkkrk",
+                ".kkpkpkkkk", "...kkpkkSk", "....k.kkkk", ".......kkk", "........k.",
             }),
             Half(&.{
-                "........", "......k.", "......kk", ".kkkkkwk",
-                "kknnnkkk", "k..kkkkk", ".......k", "........",
+                ".......k..", "..s....k..", ".sbbbb.kk.", "bppkpb.kkk", "kpppkpkkrk",
+                "kpkkppkkkk", "kpk.kkkkSk", "kk....kkkk", "k......kkk", "........k.",
             }),
             Half(&.{
-                "......k.", "......kk", "....kkwk", "..knnkkk",
-                ".knk.kkk", ".kk....k", "kk......", "k.......",
+                ".......k..", ".......k..", "..sbbb.kk.", ".bpkpb.kkk", "bppkppkkrk",
+                "kpkpppkkkk", "kpk.pkkkSk", "kp...kkkkk", "kk.....kkk", "k.......k.",
             }),
-        },
-    };
-    const broad = switch (brood) {
-        .horned => .{
-            Half(&.{
-                "k.........", "kk.....k..", "knk....k..", "knnk...kk.", "knnnk..kkk", ".knnnkkkrk",
-                ".kknnnkkkk", "...kknkkSk", "....k.kkkk", ".......kkk", "........k.",
-            }),
-            Half(&.{
-                ".......k..", "..k....k..", ".kkkkk.kk.", "knnnnk.kkk", "knnnnnkkrk",
-                "knnknnkkkk", "knk.kkkkSk", "kk....kkkk", "k......kkk", "........k.",
-            }),
-            Half(&.{
-                ".......k..", ".......k..", "..kkkk.kk.", ".knnnk.kkk", "knnnnnkkrk",
-                "knnnnnkkkk", "knk.nkkkSk", "kn...kkkkk", "kk.....kkk", "k.......k.",
-            }),
-        },
-        .fed => .{
-            Half(&.{
-                "k........", "kk....k..", "kwk...kk.", "krwk..kkk", "kwrwk.krk",
-                ".kwrwkkkk", ".kwwrkkri", "..kkwkkrr", "....k.kkr", ".......kk",
-            }),
-            Half(&.{
-                "......k..", "......kk.", ".kkkk.kkk", "kwrwwkkrk", "krwrwwkkk",
-                "kwwwrkkri", "kwkwkkkrr", "kk.k..kkr", "k......kk",
-            }),
-            Half(&.{
-                "......k..", "......kk.", "..kkk.kkk", ".kwrwkkrk", "kwrwrwkkk",
-                "krwwwkkri", "kwk.wkkrr", "kw...kkkr", "kk.....kk", "k........",
-            }),
-        },
-        .moonlit => .{
-            Half(&.{
-                "s........", "kb....k..", "kpb...kk.", "kppb..kkk", "kpkpb.krk",
-                ".kpkpbkkk", ".kppkpkkk", "..kkkpkkk", "....k..kk", "........k",
-            }),
-            Half(&.{
-                ".........", "......k..", ".sbbb.kk.", "bppkpbkkk", "kpppkpkrk",
-                "kpkppkkkk", "kpkpkpkkk", "kk.k..kkk", "k......kk", "........k",
-            }),
-            Half(&.{
-                "......k..", "......kk.", "..sbb.kkk", ".bpkpbkrk", "bppkppkkk",
-                "kpkppkkkk", "kpk.pkkkk", "kp...k.kk", "kk......k", "k........",
-            }),
-        },
-        .beasts => .{
-            Half(&.{
-                "kk.......", "knk...k..", "knnk..kk.", ".knnk.kkk", ".knnnkkrk", "..knnnkkk",
-                "..kknnkSk", "...k.kkww", "......kkw", ".......kk", ".......k.",
-            }),
-            Half(&.{
-                ".........", "......k..", "kkkk..kk.", "knnnkkkkk", ".knnnnkrk", ".kknnnkkk",
-                "..k.knkSk", "....k.kww", "......kkw", ".......kk", ".......k.",
-            }),
-            Half(&.{
-                "......k..", "......kk.", "...kkkkkk", "..knnnkrk", ".knnnnkkk", ".knnnnkSk",
-                ".knkn.kww", "knk.k.kkw", "kk.....kk", "k......k.", ".........",
-            }),
-        },
+        };
     };
 };
-const beats = drawn.small.len;
+const beats = small.len;
 const folded = Picture(&.{ "k.k", "krk", "nkn", ".n." });
 const puffs = .{
     Picture(&.{ ".pn.", "pnnn", "nnnk", ".nk." }),
@@ -202,13 +175,42 @@ const puffs = .{
     Picture(&.{ "nk", "k." }),
 };
 
-pub fn bat(pen: anytype, x: f64, y: f64, phase: usize, size: Size) void {
-    switch (size) {
-        inline else => |own| switch (phase % beats) {
-            inline 0...beats - 1 => |k| stamp(pen, @field(drawn, @tagName(own))[k], x, y),
-            else => unreachable,
+pub fn bat(pen: anytype, x: f64, y: f64, phase: usize, size: Size, coat: Coat) void {
+    switch (phase % beats) {
+        inline 0...beats - 1 => |k| switch (size) {
+            .small => stamp(pen, small[k], x, y),
+            inline .middle, .broad => |own| switch (coat) {
+                inline else => |worn| {
+                    const pictures = @field(@field(drawn, @tagName(worn)), @tagName(own));
+                    stamp(pen, pictures[k], x, y);
+                },
+            },
         },
+        else => unreachable,
     }
+}
+
+// a bat that can bite nobody any more (the user 2026-12-22: ash, but shadowy): its own shadow
+// flies on, no light, no eyes, flakes falling off it
+fn spent_bat(pen: anytype, x: f64, y: f64, phase: usize, look: Look, frames: f64) void {
+    bat(Shade(@TypeOf(pen)){ .pen = pen }, x, y, phase, look.size, look.coat);
+    for (0..2) |k| {
+        const age = frames + float(k) * 3;
+        const fall = age - @floor(age / 6) * 6;
+        const aside = (noise(phase, k + 81) - 0.5) * float(look.size.across());
+        if (fall > 1) pen.put(x + aside, y + 2 + fall * 1.2, .ink);
+    }
+}
+
+// a pen that leaves of a bat only its shape: ink, its edge navy
+fn Shade(comptime Pen: type) type {
+    return struct {
+        pen: Pen,
+
+        pub fn put_part(self: @This(), x: f64, y: f64, rim: bool) void {
+            self.pen.put(x, y, if (rim) .navy else .ink);
+        }
+    };
 }
 
 /// the drawing `t` frames on: up, level, down, level; the bigger ones beat half as fast
@@ -242,18 +244,21 @@ pub fn flyer(
     t: usize,
     seed: usize,
     ground: f64,
-    size: Size,
+    look: Look,
 ) void {
+    const phase = beat(t, seed, look.size);
+    // with nothing left to bite it casts no shadow
+    if (look.spent) |frames| return spent_bat(pen, x, y, phase, look, frames);
     const height = ground - y;
     if (height > 3 and height < 48) {
-        const wide: f64 = @floatFromInt(size.across() / 4 + 1);
+        const wide: f64 = @floatFromInt(look.size.across() / 4 + 1);
         const half = if (height < 16) wide else wide - 1;
         var sx = -half;
         while (sx <= half) : (sx += 1) {
             if (pen.kept(x + sx, ground + 1, 0.7)) pen.put(x + sx, ground + 1, .navy);
         }
     }
-    bat(pen, x, y, beat(t, seed, size), size);
+    bat(pen, x, y, phase, look.size, look.coat);
 }
 
 /// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks
@@ -872,4 +877,14 @@ pub fn leaving(from: [2]f64, b: usize, into: f64) [2]f64 {
     const across = side * (1.6 * into + 0.25 * into * into);
     const rise = into * (1 + noise(b, 42)) + into * into * 0.45;
     return .{ from[0] + across, from[1] - rise };
+}
+
+test "swarm: by day every bat is full of blood, by night moonlit, between they turn one by one" {
+    var moonlit: [3]usize = @splat(0);
+    for ([_]f64{ 0, 0.5, 1 }, &moonlit) |night, *count| {
+        for (0..200) |seed| count.* += @intFromBool(coat_at(night, seed) == .moon);
+    }
+    try std.testing.expectEqual(0, moonlit[0]);
+    try std.testing.expect(moonlit[1] > 60 and moonlit[1] < 140);
+    try std.testing.expectEqual(200, moonlit[2]);
 }

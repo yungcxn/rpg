@@ -50,6 +50,10 @@ pub const storm_strokes_a_point = 3;
 pub const storm_cuts_a_jar = 3;
 pub const storm_paid_every = 60;
 
+/// the stick walks him slowly, his facing kept, through every slash and the storm (the user
+/// 2026-12-22)
+const slow_walk = fixed.sub(0.5);
+
 /// a held whirl's cut (a pressed one deals its move's damage) and a blade shot out of it
 pub const hold_cut = 8;
 pub const shot_damage = 16;
@@ -88,7 +92,7 @@ pub const moves = .{
         .charges = false,
         .chain_from = 2,
         .cancel_from = 2,
-        .niche = .{ .walk = fixed.sub(0.5) },
+        .niche = .{ .walk = slow_walk },
     },
     // the storm's last cut
     .finisher = .{
@@ -104,6 +108,7 @@ pub const moves = .{
         .charges = false,
         .chain_from = 18,
         .cancel_from = 16,
+        .niche = .{ .walk = slow_walk },
     },
     .heavy = heavy,
     .heavy2 = heavy,
@@ -147,7 +152,7 @@ pub const moves = .{
         .sweep = 30,
         .chain = .light1,
         .chain_from = 19,
-        .niche = .{ .from_second = .flurry },
+        .niche = .{ .from_second = .flurry, .walk = slow_walk },
     },
 };
 
@@ -166,7 +171,7 @@ const first = .{
     .charges = true,
     .chain_from = 16,
     .cancel_from = 18,
-    .niche = .{ .stance = .channel },
+    .niche = .{ .stance = .channel, .walk = slow_walk },
 };
 const second = .{
     .windup = 7,
@@ -181,7 +186,7 @@ const second = .{
     .charges = true,
     .chain_from = 16,
     .cancel_from = 18,
-    .niche = .{ .stance = .channel },
+    .niche = .{ .stance = .channel, .walk = slow_walk },
 };
 const third = .{
     .windup = 10,
@@ -196,7 +201,7 @@ const third = .{
     .charges = true,
     .chain_from = 20,
     .cancel_from = 21,
-    .niche = .{ .stance = .channel, .from_second = .flurry },
+    .niche = .{ .stance = .channel, .from_second = .flurry, .walk = slow_walk },
 };
 // its blades spin as long as their level's (art/form/vampire/blades.zig) through the recover; a
 // roll or parry may cut them off once they are up to speed

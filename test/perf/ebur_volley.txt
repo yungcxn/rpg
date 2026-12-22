@@ -3,6 +3,7 @@
 # its arrows fill the p99 and max, the p50 is the bow at rest (no ctl command presses a key
 # again inside a perf window)
 pause
+tree bare
 fx impact off
 weather clear
 clock 12

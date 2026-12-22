@@ -252,8 +252,17 @@ design forms: the user's decisions on the forms (morphs)
   slant, wheels once over his head into the ground (14, 14, 20), every cut a broad smear that
   hangs 14 ticks; from level 2 the storm follows the third (or the riposte in its place) while he
   taps, 24 ticks a tap, one stroke into the next, 5 a cut, every 5 ticks (4 at level 3), a wide
-  last cut closes it. The smear and the bats' level sets are on trial (art/form/vampire/trial.zig),
-  page 4 asks: wet blood, dry brush, black wound; horned, fed, moonlit, beasts.
+  last cut closes it. Page 4 verdict (the user 2026-12-22; the words: taste.txt): the smear is wet
+  blood; every cut's heaviest part lies straight before him (the second had lain 60 degrees off his
+  way, the third 20; a test holds each within 10), the shapes kept; the stick walks him at half a px
+  a tick through every slash and the storm, his facing kept until the next slash. The bats have two
+  coats of one shape, the horned one's (its fangs, horns, wing claws): full of blood by day, lit by
+  the moon by night (the session's pick: at night the lit edge stands off the dark ground, the blood
+  one of level 2 is mud there), turning one by one as the night falls; level 1 is the small bat in
+  both. A bat that can bite nobody any more shows it from that very tick (flown on after its last
+  bite or its miss, the cloud past its sweep, a flock let go, the rush once landed): it turns into
+  its own shadow, ink with a navy edge, no eyes, flakes falling, and casts none (page 5, the user
+  2026-12-22: "ash", but "more shadowy"; not the outline, the mist or the lone eyes).
   The rest as built (2026-12-22, the session's calls, the user: "answer on your own"): the roll is
   the mist step (take c, the river along his way in all four facings), nothing touches it from its
   first tick to its last, a breath of a sound, no footfall. The dusk look is a colour map dithered

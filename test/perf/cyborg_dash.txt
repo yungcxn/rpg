@@ -1,5 +1,6 @@
 # perf scene: the cyborg dashing in a row, its afterimages and ring live
 pause
+tree bare
 fx impact off
 weather clear
 clock 12

@@ -153,7 +153,7 @@ fn sweep(self: *Cloud, bats: *Bats, context: Context) void {
     }
     self.home = self.way_home(fixed.to_float(scene.player.feet_middle()));
     if (age == home_ticks) self.come_home(scene);
-    if (age > sweep_ticks) return;
+    if (spent_for(age) != null) return;
     const out = Bats.frames_of(age);
     const clock = Bats.frames_of(scene.tick);
     for (0..path.count(self.stage)) |b| {
@@ -162,6 +162,11 @@ fn sweep(self: *Cloud, bats: *Bats, context: Context) void {
         const point: Bats.Point = .{ .x = at[0], .ground = at[1], .up = @floatCast(place.up) };
         self.pass(bats, context, point, b);
     }
+}
+
+/// ticks since the cloud `age` ticks after its release can bite nobody any more, null while it can
+pub fn spent_for(age: u32) ?u32 {
+    return if (age > sweep_ticks) age - sweep_ticks else null;
 }
 
 fn way_home(self: *const Cloud, feet: [2]f32) [2]f64 {

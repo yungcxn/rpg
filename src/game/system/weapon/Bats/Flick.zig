@@ -54,6 +54,11 @@ pub const Bat = struct {
     flight: u8 = flight_ticks,
     // where it is this tick
     at: Bats.Point = .{},
+
+    /// it can bite nobody any more
+    pub fn spent(bat: *const Bat) bool {
+        return bat.phase == .away;
+    }
 };
 
 /// px from his feet they hunt, on any side of him (the user 2026-12-22): what the screen shows

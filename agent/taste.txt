@@ -1190,3 +1190,16 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   boring, it should have smearing etc." (one sword before him, the first slash, two more, then the
   storm). The bats: "level 2 should have more change a bit, and level 3 even more suggest multiple
   level sets so 1 2 3 multiple times". "rest done" (jaws, whirl, blue swords, the storm's sound)
+2026-12-22 page 2026-12-22-vampire-form-4 (the vampire, round 4, 3 steps): 1 (the smear): "wet
+  blood, but id like you to adjust the angle where the slashes are. keep the slashes as is but i
+  fear the hits are too much angled to the side of the player and not to his front". 2 (the
+  storm): "is nice, and think about that i want to move slowly while slashing if possible". 3 (the
+  bats, right after, of horned, fed, moonlit, beasts): "id like to combine the blood and moonlit
+  vamps but idk how" (asked how: "blood at night or day? and the other on the other? you decide
+  which one looks better at night"), "the moonlit version should have exactly the fangs of horns
+  and fangs", "if the bats dont have a hitbox anymore at the end of attacks, they should visually
+  change somehow, grey out or whatever suggest different effects so player nows" (when: "after
+  attack but really when hitbox wont hit anymore so player sees hit window")
+2026-12-22 page 2026-12-22-vampire-form-5 (the vampire, round 5, 3 steps): 3 (a bat that can't hit,
+  of ash, empty outline, mist, only the eyes): "ash it is, but try different color? idk make it more
+  shadowy". 1, 2 not named (taken as accepted)

@@ -4,6 +4,7 @@
 # on tick 287 (ambience.cable_spark): six ticks on its sparks arc, 0.1% (0.07% of it the
 # sparks, 2026-12-02). at night the next crackle (tick 325) flashes its end: 2% of the frame
 pause
+tree bare
 fx impact off
 fx wind off
 fx clouds off

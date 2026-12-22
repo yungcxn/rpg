@@ -1,6 +1,7 @@
 # the cyborg form (live): walk, then the dash (a roll with its afterimages, line and ring)
 # and the walk after it; probe frames must draw (palette) and change while it dashes
 pause
+tree bare
 fx impact off
 weather clear
 clock 12

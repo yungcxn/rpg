@@ -107,6 +107,32 @@ test "bloodslash: the slashes reach what their level's blades do, each way, neve
     };
 }
 
+test "bloodslash: the stick walks him slowly through every slash and the storm, facing kept" {
+    var game = armed(3, 30);
+    game.mobs.pos[0][0] += fixed.from_px(.{ 300, 0 })[0];
+    var moves: std.EnumSet(combat.Move) = .empty;
+    for (0..160) |tick| {
+        // up and back down: he stays clear of what stands about
+        const down = tick / 20 % 2 == 1;
+        var input = test_util.press(if (down) .down else .up);
+        if (tick % 12 == 0) input.insert(.attack);
+        const was = game.player.feet_middle();
+        const fought = game.player.mode == .attack;
+        const move = game.player.move;
+        const dir = game.player.dir;
+        game.step(input);
+        if (!fought or game.player.mode != .attack or game.player.move != move) continue;
+        moves.insert(move);
+        const walked = game.player.feet_middle() - was;
+        const slow = fixed.sub(0.5);
+        try t.expectEqual(@Vector(2, i32){ 0, if (down) slow else -slow }, walked);
+        try t.expectEqual(dir, game.player.dir);
+    }
+    for ([_]combat.Move{ .light1, .light2, .light3, .flurry }) |move| {
+        try t.expect(moves.contains(move));
+    }
+}
+
 // a string and on into the storm, then `taps` more
 fn storm(game: *Game, taps: usize) void {
     mash(game, 4, 20);

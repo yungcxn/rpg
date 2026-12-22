@@ -15,6 +15,7 @@ const swarm = @import("../../../art/form/vampire/swarm.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const trig = @import("../../../art/form/vampire/trig.zig");
 const player_look = @import("../../../player/look.zig");
+const lighting = @import("../../../world/lighting.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Stage = @import("Stage.zig");
 const eyes = @import("eyes.zig");
@@ -28,7 +29,7 @@ const tick_frames = Bats.tick_frames;
 
 // the most sprites a frame: the rush's thirty bats, its ribbon, scar and the bodies it tore; the
 // bites on a crowd stop at it
-pub const max_sprites = 1800;
+pub const max_sprites = 2150;
 const bite_most = 60;
 
 // a fx on him sorts just before or behind his body, one on a mob over the mob it is on
@@ -105,6 +106,8 @@ const Seen = struct {
     t: f64,
     // one size for all his bats: the set's level
     size: swarm.Size,
+    // how far the day has gone into the night, 0 to 1
+    night: f64,
 
     fn of(
         sorted: *Sorted,
@@ -127,6 +130,7 @@ const Seen = struct {
             .frame = game.tick / tick_frames,
             .t = Bats.frames_of(game.tick),
             .size = .of(@as(usize, game.skilltree.blade_gain(.bats)) + 1),
+            .night = lighting.night_share(game.hour()),
         };
     }
 
@@ -168,7 +172,23 @@ const Seen = struct {
     }
 
     fn fly(seen: Seen, ink: anytype, at: [2]f64, seed: usize, ground: f64) void {
-        swarm.flyer(ink, at[0], at[1], seen.frame, seed, ground, seen.size);
+        seen.fly_on(ink, at, seed, ground, null);
+    }
+
+    // `spent`: ticks since it can bite nobody any more, null while it can
+    fn fly_on(
+        seen: Seen,
+        ink: anytype,
+        at: [2]f64,
+        seed: usize,
+        ground: f64,
+        spent_ticks: ?u32,
+    ) void {
+        swarm.flyer(ink, at[0], at[1], seen.frame, seed, ground, .{
+            .size = seen.size,
+            .coat = swarm.coat_at(seen.night, seed),
+            .spent = if (spent_ticks) |ticks| Bats.frames_of(ticks) else null,
+        });
     }
 
     // the ground's own blades: lit and dark
@@ -333,7 +353,7 @@ const Seen = struct {
             else
                 .{ feet[0] + perch[0], feet[1] + perch[1] };
             const at = swarm.leaving(from, b, into);
-            seen.fly(thin, at, b, feet[1]);
+            seen.fly_on(thin, at, b, feet[1], seen.since(off.tick));
         }
     }
 
@@ -348,8 +368,9 @@ const Seen = struct {
         const ink = seen.pen();
         const stage = stage_of(clouded);
         const level = clouded.stage;
-        const out = Bats.frames_of(seen.since(clouded.sent));
-        const age = seen.since(clouded.sent) / tick_frames;
+        const sent_for = seen.since(clouded.sent);
+        const out = Bats.frames_of(sent_for);
+        const age = sent_for / tick_frames;
         const sweeping = out < swarm.cloud.sweep;
         if (sweeping) swarm.cloud.dust(ink, stage, level, out, seen.frame, seen.turf());
         var lost = level == 1 and !sweeping;
@@ -360,9 +381,10 @@ const Seen = struct {
             const now = swarm.cloud.at(level, b, out, seen.t, clouded.home) orelse continue;
             const at = stage.beside(now.ahead, now.aside, now.up);
             const ground = stage.beside(now.ahead, now.aside, 0)[1];
-            if (!lost) seen.fly(ink, at, b, ground) else {
+            const spent_ticks = Cloud.spent_for(sent_for);
+            if (!lost) seen.fly_on(ink, at, b, ground, spent_ticks) else {
                 const thin: Thin = .{ .pen = ink, .share = 1.3 - gone };
-                seen.fly(thin, at, b, ground);
+                seen.fly_on(thin, at, b, ground, spent_ticks);
             }
         }
         if (level == 3 and age < swarm.cloud.sweep + 4) {
@@ -404,14 +426,15 @@ const Seen = struct {
             const to = @min(front - 6, rushed.dashed);
             swarm.rush.ribbon(ink, stage, front, to, seen.frame, fade);
         }
-        if (stood < Rush.reform_after) seen.colony(stage, front) else seen.reform(stood);
+        if (stood < Rush.reform_after) seen.colony(stage, front, rushed) else seen.reform(stood);
         const ground = stage.ground(rushed.dashed);
         // over a crowd either side of its way, not only the ones on it
         seen.put(@floatCast(ground + 2 * over_mob));
     }
 
     // the arrowhead, broader where the bats fly up or down the screen side by side
-    fn colony(seen: Seen, stage: Stage, front: f64) void {
+    fn colony(seen: Seen, stage: Stage, front: f64, rushed: *const Rush) void {
+        const spent_ticks = if (rushed.landed) |landed| seen.since(landed) else null;
         const loose: f64 = switch (stage.dir) {
             .left, .right => 0,
             .up, .down => 1,
@@ -419,7 +442,8 @@ const Seen = struct {
         for (0..swarm.rush.bats) |b| {
             const place = swarm.rush.at(b, front, seen.t, loose, seen.size);
             const at = stage.beside(place.ahead, place.aside, place.up);
-            seen.fly(seen.pen(), at, b, stage.beside(place.ahead, 0, 0)[1]);
+            const ground = stage.beside(place.ahead, 0, 0)[1];
+            seen.fly_on(seen.pen(), at, b, ground, spent_ticks);
         }
     }
 
@@ -458,7 +482,7 @@ const Seen = struct {
         }
         for (0..swarm.rush.bats) |b| {
             const at = swarm.rush.reforming(b, x, y, into, seen.t) orelse continue;
-            seen.fly(ink, at, b, y);
+            seen.fly_on(ink, at, b, y, stood);
         }
     }
 
@@ -506,7 +530,7 @@ const Seen = struct {
         const most: f64 = if (bat.lost) 0.75 else 1.5;
         const share = if (bat.phase == .away) most * (1 - float(age) / Flick.away_ticks) else 1;
         const thin: Thin = .{ .pen = ink, .share = share };
-        seen.fly(thin, at, bat.seed, ground);
+        seen.fly_on(thin, at, bat.seed, ground, if (bat.spent()) age else null);
         seen.put(seen.key_at(now.ground, bat.way));
     }
 
@@ -619,6 +643,8 @@ test "bats: every move at level 3 draws every facing within its share of sprites
             game.skilltree.set_blade_level(.bats, 3);
             game.player.sets.levels = game.skilltree.vampire_sets();
             game.player.sets.set = .batcall;
+            // the ring under both coats, the rest by day
+            if (ticks == 1) game.day_tick = 0;
             for (0..game.mobs.n) |i| {
                 game.mobs.pos[i] = game.player.pos;
                 game.mobs.pos[i] += way.way() * @as(@Vector(2, i32), @splat(fixed.sub(48)));

@@ -3,6 +3,7 @@
 # it again (run: ctl --launch --float @test/ctl/cards.txt); the world draws again as before
 # once it is closed
 pause
+tree bare
 fx impact off
 fx wind off
 fx clouds off

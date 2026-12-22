@@ -1,5 +1,6 @@
 # perf scene: the bag open and settled (the world waits), the cursor on a row
 pause
+tree bare
 fx impact off
 weather clear
 clock 11

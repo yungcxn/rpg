@@ -1,5 +1,6 @@
 {
   "topics": [
+    "setup",
     "perf",
     "dev-loop",
     "motion",
@@ -22,320 +23,208 @@
   ],
   "jobs": [
     {
-      "id": "vampire-form",
-      "title": "vampire: moves in game, eye light, dusk look, kb drift",
-      "topic": "forms",
-      "state": "review",
-      "at": "2026-12-21 18:11",
+      "id": "agent-setup",
+      "title": "agent setup: verdicts kept, native review images, gate, opus 5.6",
+      "topic": "setup",
+      "state": "ready",
+      "at": "2026-12-22 14:05",
       "after": [],
-      "notes": [],
-      "est": 90,
+      "notes": [
+        "the user 2026-12-22: as early as possible, right after vampire-form",
+        "setup-mock-rounds says \"ask first\": it changes how rounds run"
+      ],
+      "est": 600,
       "begun": "2026-12-20 13:29",
       "subs": [
         {
-          "id": "vampire-weapon-ideas",
-          "title": "vampire weapons round 14: rope calmer with him in action, toss and turn stretched out",
-          "state": "done",
+          "id": "setup-lints-first",
+          "title": "gate.zig: the six lints run first, alone; a red one stops before any build",
+          "state": "ready",
           "notes": [
-            "round 13: rope, dive picked; toss and turn both shown again (the user)",
-            "open next round: a level 3 finisher for the drain (Slash&Drink heavy hold)",
-            "tooling: px kitframes vampire_sets, px page set_ladder_toss/turn, set_abyss"
+            "63 of 138 red gates since 12-15 were lints alone; lints 4 s, build and test 76 s, hot 32 s",
+            "hook.zig post: textlint and zig fmt (0.3 s) after a call that changed files, hits told"
           ]
         },
         {
-          "id": "vampire-set-mockups",
-          "title": "vampire set mockups: rig posed moves and their effects for px page",
-          "state": "done",
+          "id": "setup-gate-full",
+          "title": "gate.zig --full really runs every step, keeps its own log, its stamp outlives a commit",
+          "state": "ready",
           "notes": [
-            "kits.py pose REACH read by export.py as the ik table (2026-12-19): renamed PALM"
+            "plan(): golden, replay, reload only if (app): a clean tree skips them; use o.full or app",
+            "the stamp hashes HEAD^{tree}, docs too: committing the same files asks a new full run",
+            "scratch/gate.sh (ulimit -c 0, log, red lines) goes into gate.zig; core.* to .gitignore"
           ]
         },
         {
-          "id": "vampire-rake",
-          "title": "Slash&Drink light: the rake chain in game, 3 facings from the rig, cuts bleed, sounds",
-          "state": "done",
+          "id": "setup-verdict-readback",
+          "title": "review.txt, next.txt: read the verdict back point by point before building",
+          "state": "ready",
           "notes": [
-            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)",
-            "the talons class (fight/form like the wolf claws), Form.weapon .talons, armed",
-            "machines: oil is the blood recoloured, heals the same (design/forms.txt)"
+            "the user's words | what gets built, in the notes; words and page differ: one Q&A first",
+            "\"not named\" is open, listed on the next page as taken as accepted, only then accepted",
+            "why: \"i did not want 2 swords, i never said that\"; the page said two, the answer one"
           ]
         },
         {
-          "id": "vampire-bite",
-          "title": "Slash&Drink heavy: the leap and cling bite, its drops fly home in the heal style",
-          "state": "done",
+          "id": "setup-review-native",
+          "title": "review captures stay in the native low res (1 px an art px), the page scales them up",
+          "state": "ready",
           "notes": [
-            "the spec: px page set_rake, set_leap_cling, set_drain, set_drain2 (design/forms.txt)"
+            "the user 2026-12-22: \"in original low render res to keep picks and all small in size\"",
+            "a frame past 320x180 or a scaled one is refused as in shot.zig; page4.py doubled set_*.png",
+            "indexed png: page 4 2.7 to 1.5 MB; review.js: whole zoom in device px, sharp at any dpr"
           ]
         },
         {
-          "id": "vampire-blood-stacks",
-          "title": "blood stacks 0-5 on the vampire, their fade, the passive shield ellipse",
-          "state": "done",
+          "id": "setup-page-tool",
+          "title": "one page tool (zig) builds a review page from captures, no new script a round",
+          "state": "ready",
           "notes": [
-            "the agreed sphere: green heart to red rim, ground circle, airy (design/forms.txt)",
-            "10 % soak a stack, a hit pops one, fades; drained drops feed it (no beads)"
+            "27 page.py in scratch, 200 KB written by hand; same cap, crop, strip, tab, step helpers",
+            "input: a short spec; checks: native frames, indexed png, every src there, headless shot",
+            "review.txt points at it, its python recipes go; review-nits (panes stack) fits here"
           ]
         },
         {
-          "id": "vampire-clips-clean",
-          "title": "the page clips play only the move: no combo ticks or mob beeps",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-fx-shared",
-          "title": "rake and bite drawn in game by the mockups' own fx code (shared, byte equal)",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-drain-built",
-          "title": "the drain in game: the bite held, levels 1 and 2, from wounded mobs",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-economy-core",
-          "title": "blood economy core: the 4 s leak always, the bite a stack a wound",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-fx-no-calls",
-          "title": "the vampire fx with no math call or divide on the frame path, bit exact",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-slash-drink",
-          "title": "Slash&Drink to the mockups: rake, bite, the drain levels 1 2, clean sound clips",
-          "state": "done",
+          "id": "setup-picks-kept",
+          "title": "the picked look is kept as a picture: agent/workfiles/art/picks/<asset>.png, committed",
+          "state": "ready",
           "notes": [
-            "page: rake, bite, drain beside the mockups; sounds a b c only the move; oil a b c",
-            "built: shared fx (art/form/vampire/ink.zig), drain levels 1 2, economy leak and bite",
-            "open after the page: the drain sound, level 3 finisher ideas, down and up checks"
+            "review.txt step 3 trashes the page: first copy the picked strip, native res, indexed",
+            "a later page on the asset shows it beside the new work; art.txt brief reads it first",
+            "why: \"the bats are not like we agreed on\", their picture was gone, redrawn from a note"
           ]
         },
         {
-          "id": "vampire-slash-picks",
-          "title": "Slash&Drink picks: the rake's hiss, a metal crunch a chew, black oil, sounds centred",
-          "state": "done",
+          "id": "setup-mock-rounds",
+          "title": "art.txt: no cap on mockup rounds, each piece goes in game once accepted (ask first)",
+          "state": "ready",
           "notes": [
-            "page answers: 2 c, 4 b with several sounds a crunch, 6 c (taste.txt 2026-12-21)"
+            "Veinleash \"perfect\" in round 5 waited for rounds 6 to 14, nearly all about the Shadow set",
+            "same complaint twice on a part: new concepts, no tweak (wings: rounds 4, 7, 10, 11, 12)",
+            "targeting, freezes, reach: judged in game only; a cap of 2 would have cut loved looks"
           ]
         },
         {
-          "id": "vampire-drain-rest",
-          "title": "the drain's rest: its sound, level 3 finisher ideas, down and up checks, oil balls",
-          "state": "done",
+          "id": "setup-visual-ambition",
+          "title": "art.txt: ask for more than asked in the brief, \"is it boring\" in the critic list",
+          "state": "ready",
           "notes": [
-            "page: 1 finisher a grip b chalice c rain, 2 sound a b c, 3 oil balls left | right",
-            "built: hands per facing (up behind the body), sound ideas in game (a plays)",
-            "after: drop the unpicked sounds; the finisher in game; black: px cell 14 42"
+            "opus 5.6 keeps visuals simple unless told (its guide: \"Make visuals look better.\")",
+            "brief: shape, smear, particles, secondary motion; critic: name its special thing or redo",
+            "\"boring\" stands 22 times in taste.txt, 10 of them on the vampire"
           ]
         },
         {
-          "id": "vampire-oil-balls",
-          "title": "no generic oil balls in the vampire's attacks, a kill with his own burst",
-          "state": "done",
+          "id": "setup-art-original",
+          "title": "art.txt: how original ideas are made, modern and retro, against the norm, hybrids",
+          "state": "ready",
           "notes": [
-            "the user: his attacks' animations were distinct; hit.zig wreck still throws them"
+            "the user 2026-12-22, rules.txt art \"original\"; art is \"extremely important to me\"",
+            "the brief notes how popular games do it (web search, references), then what we do instead",
+            "each idea names its source: a modern or retro game, the norm turned round, or a hybrid"
           ]
         },
         {
-          "id": "vampire-drain-grip",
-          "title": "the drain's level 3 finisher in game: the grip, its tree node, sound, levels",
-          "state": "done",
+          "id": "setup-context-line",
+          "title": "hook.zig post tells the context size past 250k and 400k, rules.txt names the numbers",
+          "state": "ready",
           "notes": [
-            "the spec: drain3.zig grip, poses sets.py drain3 (design/forms.txt drain verdict)"
+            "last usage in transcript_path; \"context N k: finish the subjob, handoff, suggest /clear\"",
+            "opus 5.6 grows 6.4k tokens a request (5.5: 1.7k), peaks 451k (249k); a fresh start is 45k",
+            "try also: a line after a command over 15 s, split it or run it in parallel (duration_ms)"
           ]
         },
         {
-          "id": "vampire-drain-sound",
-          "title": "the drain's sound again: blood pulled slowly, three ideas on a page",
-          "state": "done",
+          "id": "setup-agent-rules",
+          "title": "agents never the standard: the playbooks say when a critic or edit agent is worth it",
+          "state": "ready",
           "notes": [
-            "page: 1 the pull a b c, 2 grip mockup | game, 3 grip sound a b c, 4 kills",
-            "after: drop the unpicked vamp_pull_*, vamp_grip_*_b c and the listen swaps"
+            "the user 2026-12-22: sequential first; agents on their word or for real value",
+            "rules.txt says it; left: review.txt, art.txt (the role stays, a fresh critic at need)",
+            "12-21: 6 agents, 4 sets in 90 min, about $60 list price, contexts 236k to 649k: too big"
           ]
         },
         {
-          "id": "vampire-blood-economy",
-          "title": "blood economy: the leak, the wound gate, bite 1 a wound, dead vein, hp spend",
-          "state": "done",
+          "id": "setup-agent-files",
+          "title": ".claude/agents critic.md (opus, high) and scan.md (sonnet, medium), a brief template",
+          "state": "ready",
           "notes": [
-            "built: leak 1 a 4 s always, bite a stack a wound (3 most), drain from wounds only",
-            "left: dead vein (Veinleash), Bloodslash hp spend (flagged), beast mana (Shadow)"
+            "effort written in each: another model does not inherit it; tools: Read, Bash",
+            "scan returns file:line facts and what it did not read, no dumps",
+            "scratch/sets_brief.txt becomes playbooks/agent-brief.txt; needs setup-agent-rules"
           ]
         },
         {
-          "id": "vampire-batcall",
-          "title": "Batcall in game: flick 1 2 3 hops, the cloud, the ward, the rush (dusk focus), echoes",
-          "state": "done",
+          "id": "setup-effort",
+          "title": ".claude/settings.json: modelSettings opus 5.6 high, sonnet 5.6 medium for all accounts",
+          "state": "ready",
           "notes": [
-            "built and judged beside its mockup; left: the gate, work done"
+            "sonnet 5.6 has no entry in .claude, -kalo, -baba; the project file wins over the user file",
+            "then one mechanical job (px-tools) on opus at medium against high: quality, tokens, time"
           ]
         },
         {
-          "id": "vampire-veinleash",
-          "title": "Veinleash in game: the lash, the haul and the tear, the crimson reel",
-          "state": "done",
+          "id": "taste-shrink",
+          "title": "taste.txt split into agent/taste/<system>.txt, the standing patterns on one page on top",
+          "state": "ready",
           "notes": [
-            "built and judged beside its mockup; left: the gate, work done"
+            "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"; 100 KB, only grepped or tailed",
+            "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds",
+            "art.txt: read taste/<system>.txt whole; fix every path (gate.zig, README, playbooks)"
           ]
         },
         {
-          "id": "vampire-shadow",
-          "title": "Shadow in game: the jaws, the coat wings and crescent, the toss back, the abyss dive",
-          "state": "done",
+          "id": "setup-work-show",
+          "title": "work.zig show <id>: the job, its open subs, notes and page in a few lines",
+          "state": "ready",
           "notes": [
-            "built and judged beside its mockup; left: the gate, work done"
+            "sessions read raw open.json (64 KB) by sed, grep and python; next.txt points at show"
           ]
         },
         {
-          "id": "vampire-bloodslash",
-          "title": "Bloodslash in game: the swords, the forge circle, the whirl and its held shot",
-          "state": "done",
+          "id": "setup-start-load",
+          "title": "session start: rules.txt and README.txt in two calls, the skill a real folder",
+          "state": "ready",
           "notes": [
-            "built and judged beside its mockup; left: the gate, work done"
+            "CLAUDE.md says so: one cat is 33.5 KB, past the 30,000 character cap, cut and read again",
+            ".claude/skills/code-dev is a link to /home/can/.claude: dead on any other machine"
           ]
         },
         {
-          "id": "vampire-rest",
-          "title": "the rest: mist step, weapon cycle, set names on hud and tree, eye light, dusk fixes",
-          "state": "done",
+          "id": "setup-debt-signal",
+          "title": "debt says something again: the start hook prints a count and the last 3 days",
+          "state": "ready",
           "notes": [
-            "subs folded in: mist-step, form-weapon-cycle, set-names, change-eye-light, dusk-mist-seam",
-            "sprite-dither-keep, vampire-kb-drift"
+            "32 entries, 15 slow ones, most of the 3.8 KB the hook prints each session",
+            "budgets.json: build, tests 20 to 90 s, check 20 to 60, gate 60 to 90, blender 30 to 200"
           ]
         },
         {
-          "id": "vampire-page",
-          "title": "one review page: a step per group above, the mockup beside the game at 8x",
-          "state": "done",
+          "id": "setup-handoff-safe",
+          "title": "rules.txt: the handoff goes only once its content is in the worklog or the work",
+          "state": "ready",
           "notes": [
-            "25 steps: game beside mockup, all sets, levels, facings; sounds a b c; the taps' price",
-            "after: drop unpicked _b _c sounds and swap clips, trash the page"
+            "deleted at once today: an interrupted start loses it; move it to scratch/handoff-last.txt"
           ]
         },
         {
-          "id": "vampire-stops",
-          "title": "the impact freeze rethought over every vampire move, one rule, tested",
-          "state": "done",
+          "id": "setup-playbooks-lean",
+          "title": "playbooks: art.txt has three steps \"0\", verify.txt a done list, review.txt one offs",
+          "state": "ready",
           "notes": [
-            "only his own hand, teeth or body on a foe holds the world, once a move",
-            "what flies or runs out never does (reel ring, bats, crescent, blades)"
+            "renumber art.txt; single weapon recipes (Dreck shots) to ctl.txt or the kb, history out",
+            "64 dated notes in the playbooks: keep the rule, drop the story the rule already says"
           ]
         },
         {
-          "id": "vampire-vein-heart",
-          "title": "the vein sits in the mob's middle, a beating heart, and flows home to him",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-sounds-picked",
-          "title": "the picked sounds keep, the rest go; the rip is wet earth and cable in one",
-          "state": "done",
+          "id": "setup-scratch-clean",
+          "title": "agent/scratch: a closed job trashes its scratch folders, one sweep now",
+          "state": "ready",
           "notes": [
-            "flick b, cloud a, rush c; lash a, slam b, rip a+c; jaw c, crescent c, clap c",
-            "sword c, shot c, whirl a"
+            "11 GB, 715 entries (vamp 1.3, ebur-art 1.3, cat 1.1 GB); next.txt work 6 says it",
+            "look before trashing: open jobs name scratch files (page4.py, wrap.py, ff-profile)"
           ]
-        },
-        {
-          "id": "vampire-jaws-flick",
-          "title": "the jaws' shadow wider on its way; the bats' light no longer picks a near foe",
-          "state": "done",
-          "notes": [
-            "two moves of one form never share a mechanic (design/forms.txt)"
-          ]
-        },
-        {
-          "id": "vampire-no-own-blood",
-          "title": "Bloodslash never takes his own hp: an empty shield swings dry blades",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-whirl-fx",
-          "title": "the whirl and the held whirl with more effects on the swords",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-page-2",
-          "title": "a short page: bat looks a b c, constant slashes a b c, the changes before | after",
-          "state": "done",
-          "notes": [
-            "9 steps; picks: 1 bats a b c, 2 light left | right, 3 slashes a b c; the rest a look",
-            "after: swarm.zig Look and bat_look.zig to the pick only, Flick.zig hunts likewise"
-          ]
-        },
-        {
-          "id": "vampire-bats-levels",
-          "title": "one bat is one drawing: small, middle, broad with red eyes by level; no echoes",
-          "state": "done",
-          "notes": [
-            "the echoes read as small bats; Look, bat_look.zig and the thrown aim go (hunting picked)"
-          ]
-        },
-        {
-          "id": "vampire-slashes-build",
-          "title": "Bloodslash's light: three duel slashes before him, then the storm while he taps",
-          "state": "done",
-          "notes": [
-            "blade length = reach by level, one source; the storm from level 2, redrawn as the duel's",
-            "a stack a string, a stack a second of storm, dry (blue, half as deep) when empty"
-          ]
-        },
-        {
-          "id": "vampire-jaws-thrown",
-          "title": "the jaws run straight ahead and snap at the first foe they meet, a bigger jaw",
-          "state": "done",
-          "notes": [
-            "no aim (the user: not autotarget); the held pool keeps its reach ahead"
-          ]
-        },
-        {
-          "id": "vampire-whirl-levels",
-          "title": "the whirl smaller and shorter at levels 1 and 2",
-          "state": "done",
-          "notes": []
-        },
-        {
-          "id": "vampire-page-3",
-          "title": "a short page: slashes and storm, bats by level, jaws, whirl, the blue swords told",
-          "state": "done",
-          "notes": [
-            "7 steps, no picks: a look each; 6 tells the dry blade again (read as nothing before)"
-          ]
-        },
-        {
-          "id": "vampire-one-sword",
-          "title": "Bloodslash's light: one sword, three distinct slashes with real smears, one sword's storm",
-          "state": "done",
-          "notes": [
-            "built: wet smear in the game, brush and wound in slash.zig, switched by trial.zig"
-          ]
-        },
-        {
-          "id": "vampire-bat-sets",
-          "title": "the bats by level: several sets of 1 2 3, level 2 changes more, level 3 far more",
-          "state": "done",
-          "notes": [
-            "built: four sets in swarm.zig, horned in the game, switched by trial.zig"
-          ]
-        },
-        {
-          "id": "vampire-page-4",
-          "title": "a short page: the one sword's smears a b c, the bat level sets a b c d",
-          "state": "review",
-          "notes": [
-            "1 and 2 one pick (smear a b c), 3 the bats a b c d; made by agent/scratch/page4.py",
-            "after the picks: trial.zig and the looks not picked go, then the job closes"
-          ],
-          "page": "2026-12-22-vampire-form-4"
         }
       ]
     },
@@ -1368,7 +1257,7 @@
     },
     {
       "id": "kb-clean",
-      "title": "kb cleanup: taste shrink, stale lines, 12-06 leftovers, mechanics map",
+      "title": "kb cleanup: stale lines, 12-06 leftovers, mechanics map",
       "topic": "kb",
       "state": "ready",
       "at": "2026-12-06 02:40",
@@ -1376,15 +1265,6 @@
       "notes": [],
       "est": 90,
       "subs": [
-        {
-          "id": "taste-shrink",
-          "title": "shrink taste.txt: it got huge",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-07: \"shrink taste.txt as it got HUGE now\"",
-            "keep every live verdict in the user's words; drop superseded and shipped-and-closed rounds"
-          ]
-        },
         {
           "id": "kb-stale-lines",
           "title": "docs against the code: cut stale lines, restore dropped decisions",
@@ -1414,6 +1294,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "agent-setup-check",
+      "title": "agent setup: did it help, measured on the first job after it",
+      "topic": "setup",
+      "state": "ready",
+      "at": "2026-12-22 14:05",
+      "after": [
+        "agent-setup",
+        "cyborg-form"
+      ],
+      "notes": [
+        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
+        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
+        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
+      ],
+      "est": 60
     },
     {
       "id": "fighter-form",
@@ -1595,7 +1492,6 @@
       "state": "idea",
       "at": "2026-12-18 17:30",
       "after": [
-        "vampire-form",
         "cyborg-form",
         "leopard-form",
         "wolf-form",

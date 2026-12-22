@@ -2,6 +2,7 @@
 # cursor, let the view glide, buy a node by holding use and watch it bloom, close it again (run:
 # ctl --launch --float @test/ctl/menu.txt); the world draws again as before once it is closed
 pause
+tree bare
 fx impact off
 fx wind off
 fx clouds off

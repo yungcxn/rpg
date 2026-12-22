@@ -76,6 +76,7 @@ test "the controls menu lists a Tree row bound to the skilltree action" {
 test "the skill tree opens from the world and the controls menu, walks, refuses, buys and closes" {
     const t = std.testing;
     var game = Game.init();
+    game.skilltree.sell_out();
     test_util.tap(&game, .skilltree);
     try t.expect(game.windows.open(.skilltree) and !game.windows.open(.menu));
     try t.expectEqual(Player.Mode.idle, game.player.mode);
