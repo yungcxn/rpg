@@ -30,6 +30,7 @@ const Run = @import("engine:sheet/Run.zig");
 const game_item = @import("../../item.zig");
 const Form = @import("../../player/Form.zig");
 const fight_form = @import("../../fight/form.zig");
+const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const Inventory = @import("../../player/Inventory.zig");
 
 const max_hearts = Skilltree.heart_cap / hp.heart;
@@ -81,6 +82,9 @@ const shadow_dy = 14;
 const chip_v = [3][2]f32{ .{ -0.8, -1.6 }, .{ 0.9, -1.3 }, .{ 0.2, -2.0 } };
 const chip_fall = 0.22;
 
+const set_name_ticks = 100;
+const set_name_dy = layout.tile_px + 2;
+
 const mini_gap = 6;
 const mini_pitch = 12;
 const mini_dy = 1;
@@ -110,7 +114,8 @@ pub fn fps(out: []layout.Sprite, view_w: f32, rate: f32) usize {
 }
 
 /// each bag class's signs by its tag and level (art/hud.zig weapon_sign): full, half and edge
-/// on; a class drawn once shows it at every level; the forms' own classes have none
+/// on; a class drawn once shows it at every level; the vampire's sets have theirs, the other
+/// forms' own classes none
 const signs = signs: {
     const bag = std.enums.values(combat.Weapon)[0..class.in_hand];
     const drawn = std.meta.fieldNames(@TypeOf(art_hud.weapon_sign)).len;
@@ -121,10 +126,13 @@ const signs = signs: {
         const every_level: [3][3]u32 = if (@TypeOf(sign) == [3]u32) @splat(sign) else sign;
         out.set(weapon, every_level);
     }
+    for (std.meta.fieldNames(@TypeOf(art_hud.set_sign))) |set| {
+        out.set(@field(combat.Weapon, set), @splat(@field(art_hud.set_sign, set)));
+    }
     break :signs out;
 };
 
-/// the cell of `weapon`'s sign at its level in `pose`; null for the forms' own classes
+/// the cell of `weapon`'s sign at its level in `pose`; null for a class with none
 pub fn sign_cell(
     weapon: combat.Weapon,
     skilltree: *const Skilltree,
@@ -195,7 +203,7 @@ pub fn sprites(
 
     const left_x: f32 = @floatFromInt(left_x_for(hearts, vessel));
     n += left_hand(out[n..], &game.inventory, game.hint_id, game.hint_t, left_x);
-    const sign = hud.sign(game.player.weapon);
+    const sign = hud.sign(game.player.wielded());
     const shown = shows_sign(game.player.shape());
     const sheet_cell = if (shown) sign_cell(sign.class, &game.skilltree, sign.pose) else null;
     if (sheet_cell) |sign_now| {
@@ -203,6 +211,7 @@ pub fn sprites(
         out[n] = cell.hud(sign_x, row_y + shadow_dy, art_hud.ground_shadow[0]);
         out[n + 1] = cell.hud(sign_x, row_y, sign_now);
         n += 2;
+        n += set_name(out[n..], game, sign_x);
     }
 
     const minis_x: f32 = @floatFromInt(minis_x_for(hearts, vessel));
@@ -214,9 +223,18 @@ pub fn sprites(
     return n;
 }
 
-// only a form that holds the right hand's classes shows their sign: the wolf's claws are none
-// and the sword there would mislead
+// a vampire set just swapped to by its name under its sign, for a while
+fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
+    const set = weapon_set.id_of(game.player.wielded()) orelse return 0;
+    if (game.ui.hud.flip_t >= set_name_ticks) return 0;
+    const name = ui_text.lang.sets.get(set);
+    return lettering.text_at(out, name, x, row_y + set_name_dy, .{ .plain = .gild });
+}
+
+// a form that holds the right hand's classes shows their sign, the vampire his set's: the wolf's
+// claws are none and the sword there would mislead
 fn shows_sign(shape: *const Form) bool {
+    if (shape.sets) return true;
     return shape.armed and shape.weapon == null and !shape.arms;
 }
 
@@ -670,9 +688,31 @@ test "the hud at every max: hearts, bar pieces, trail, red box and flash at each
     }
 }
 
-test "the weapon sign only in a form that holds the right hand: human yes, wolf and cyborg no" {
+test "the weapon sign: the human's right hand, the vampire's set, none for wolf and cyborg" {
     for (std.enums.values(fight_form.Id)) |id| {
-        try std.testing.expectEqual(id == .human, shows_sign(Form.forms.getPtrConst(id)));
+        const shown = id == .human or id == .vampire;
+        try std.testing.expectEqual(shown, shows_sign(Form.forms.getPtrConst(id)));
+    }
+}
+
+test "a set swapped to: its sign and for a while its name, inside the view at every heart count" {
+    const t = std.testing;
+    var buf: [512]layout.Sprite = undefined;
+    for (std.enums.values(weapon_set.Id)) |set| {
+        var game = Game.init();
+        game.player.form = .vampire;
+        game.player.sets.set = set;
+        game.step(.empty);
+        game.ui.hud.flip_t = 0;
+        const named = sprites(&buf, &game, false, camera.view_h);
+        for (buf[0..named]) |sprite| try t.expect(sprite.x + layout.tile_px <= camera.min_view_w);
+        game.ui.hud.flip_t = set_name_ticks;
+        const plain = sprites(&buf, &game, false, camera.view_h);
+        try t.expectEqual(named, plain + ui_text.lang.sets.get(set).len);
+        const sign = sign_cell(game.player.fighter(), &game.skilltree, .full).?;
+        var shown = false;
+        for (buf[0..plain]) |sprite| shown = shown or sprite.cell == sign;
+        try t.expect(shown);
     }
 }
 

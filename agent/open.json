@@ -154,17 +154,16 @@
         {
           "id": "vampire-drain-sound",
           "title": "the drain's sound again: blood pulled slowly, three ideas on a page",
-          "state": "review",
+          "state": "done",
           "notes": [
             "page: 1 the pull a b c, 2 grip mockup | game, 3 grip sound a b c, 4 kills",
             "after: drop the unpicked vamp_pull_*, vamp_grip_*_b c and the listen swaps"
-          ],
-          "page": "2026-12-21-vampire-grip"
+          ]
         },
         {
           "id": "vampire-blood-economy",
           "title": "blood economy: the leak, the wound gate, bite 1 a wound, dead vein, hp spend",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "built: leak 1 a 4 s always, bite a stack a wound (3 most), drain from wounds only",
             "left: dead vein (Veinleash), Bloodslash hp spend (flagged), beast mana (Shadow)"
@@ -173,39 +172,39 @@
         {
           "id": "vampire-batcall",
           "title": "Batcall in game: flick 1 2 3 hops, the cloud, the ward, the rush (dusk focus), echoes",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the spec: px page set_flick, set_flick3, set_cloud, set_ward, set_rush3 (design/forms.txt)"
+            "built and judged beside its mockup; left: the gate, work done"
           ]
         },
         {
           "id": "vampire-veinleash",
           "title": "Veinleash in game: the lash, the haul and the tear, the crimson reel",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the spec: px page set_lash, set_haul, set_tear, set_reel_full (design/forms.txt)"
+            "built and judged beside its mockup; left: the gate, work done"
           ]
         },
         {
           "id": "vampire-shadow",
           "title": "Shadow in game: the jaws, the coat wings and crescent, the toss back, the abyss dive",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the spec: px page set_jaws, set_ladder, set_abyss (design/forms.txt, round 14 final)"
+            "built and judged beside its mockup; left: the gate, work done"
           ]
         },
         {
           "id": "vampire-bloodslash",
           "title": "Bloodslash in game: the swords, the forge circle, the whirl and its held shot",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "the spec: px page set_sword1, set_forge, set_whirl2, set_whirl_hold (design/forms.txt)"
+            "built and judged beside its mockup; left: the gate, work done"
           ]
         },
         {
           "id": "vampire-rest",
           "title": "the rest: mist step, weapon cycle, set names on hud and tree, eye light, dusk fixes",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "subs folded in: mist-step, form-weapon-cycle, set-names, change-eye-light, dusk-mist-seam",
             "sprite-dither-keep, vampire-kb-drift"
@@ -214,9 +213,73 @@
         {
           "id": "vampire-page",
           "title": "one review page: a step per group above, the mockup beside the game at 8x",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "the user 2026-12-21: build all, then show; sound picks and the finisher ideas on it"
+            "25 steps: game beside mockup, all sets, levels, facings; sounds a b c; the taps' price",
+            "after: drop unpicked _b _c sounds and swap clips, trash the page"
+          ]
+        },
+        {
+          "id": "vampire-stops",
+          "title": "the impact freeze rethought over every vampire move, one rule, tested",
+          "state": "done",
+          "notes": [
+            "only his own hand, teeth or body on a foe holds the world, once a move",
+            "what flies or runs out never does (reel ring, bats, crescent, blades)"
+          ]
+        },
+        {
+          "id": "vampire-vein-heart",
+          "title": "the vein sits in the mob's middle, a beating heart, and flows home to him",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-sounds-picked",
+          "title": "the picked sounds keep, the rest go; the rip is wet earth and cable in one",
+          "state": "done",
+          "notes": [
+            "flick b, cloud a, rush c; lash a, slam b, rip a+c; jaw c, crescent c, clap c",
+            "sword c, shot c, whirl a"
+          ]
+        },
+        {
+          "id": "vampire-jaws-flick",
+          "title": "the jaws' shadow wider on its way; the bats' light no longer picks a near foe",
+          "state": "done",
+          "notes": [
+            "two moves of one form never share a mechanic (design/forms.txt)"
+          ]
+        },
+        {
+          "id": "vampire-no-own-blood",
+          "title": "Bloodslash never takes his own hp: an empty shield swings dry blades",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-whirl-fx",
+          "title": "the whirl and the held whirl with more effects on the swords",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-page-2",
+          "title": "a short page: bat looks a b c, constant slashes a b c, the changes before | after",
+          "state": "review",
+          "notes": [
+            "9 steps; picks: 1 bats a b c, 2 light left | right, 3 slashes a b c; the rest a look",
+            "after: swarm.zig Look and bat_look.zig to the pick only, Flick.zig hunts likewise"
+          ],
+          "page": "2026-12-22-vampire-form-2"
+        },
+        {
+          "id": "vampire-slashes-build",
+          "title": "Bloodslash's light as the picked constant slashes, by level, all four facings",
+          "state": "ready",
+          "notes": [
+            "the spec: px page set_slash_duel, set_slash_storm, set_slash_script (slashes.zig)",
+            "singing blood a cut; paid by the string, dry when empty; Sword.zig is replaced"
           ]
         }
       ]
@@ -247,6 +310,14 @@
           "notes": [
             "one run each side, untraced; the reconcile ab saw only 1.03-1.05: ab first (A/A 4 %)",
             "also field noon gpu_scene +0.1 us (kb/perf.txt batch ab), debug menu scene 9 -> 29 us"
+          ]
+        },
+        {
+          "id": "perf-vampire-fx",
+          "title": "perf: the vampire sets' fx, worst scene frame 0.27 ms in release",
+          "state": "idea",
+          "notes": [
+            "test/perf/vampire_sets.txt; sort fixed (0.43 before), left: the px maths (f64, dither)"
           ]
         }
       ]

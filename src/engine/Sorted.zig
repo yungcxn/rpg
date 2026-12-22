@@ -46,12 +46,46 @@ pub fn add_keyed(sorted: *Sorted, sprite: layout.Sprite, key: f32) void {
 
 // insertion: the whole scene build with this sort measured 0.085 ms a frame (kb/perf.txt)
 // hold and shift, not std.sort.insertion's swaps: a 20 B swap stalls on store forwarding
+// a run at one key (an fx layer's hundreds, view/fight/Layer.zig) moves as one block
 pub fn sort(sorted: *Sorted) void {
     const items = sorted.items[0..sorted.n];
-    for (1..items.len) |i| {
+    var i: usize = 1;
+    while (i < items.len) {
         const held = items[i];
+        var run: usize = 1;
+        while (i + run < items.len and items[i + run].key == held.key) run += 1;
         var j = i;
-        while (j > 0 and items[j - 1].key > held.key) : (j -= 1) items[j] = items[j - 1];
-        items[j] = held;
+        if (run == 1) {
+            while (j > 0 and items[j - 1].key > held.key) : (j -= 1) items[j] = items[j - 1];
+            items[j] = held;
+        } else {
+            while (j > 0 and items[j - 1].key > held.key) j -= 1;
+            if (j < i) std.mem.rotate(Keyed, items[j .. i + run], i - j);
+        }
+        i += run;
+    }
+}
+
+test "sort: by key, equal keys in the order added, long runs at one key among single ones" {
+    const t = std.testing;
+    var buffers: Buffers(600, 0) = .{};
+    var rng = std.Random.DefaultPrng.init(7);
+    const random = rng.random();
+    for (0..200) |_| {
+        var sorted = buffers.sorted();
+        var added: f32 = 0;
+        while (sorted.n + 40 < sorted.items.len) {
+            const key: f32 = @floatFromInt(random.uintLessThan(u8, 30));
+            const run = if (random.uintLessThan(u8, 6) == 0) random.uintLessThan(usize, 40) else 1;
+            for (0..run) |_| {
+                sorted.add_keyed(.{ .x = added, .y = 0, .cell = 0, .size = 0 }, key);
+                added += 1;
+            }
+        }
+        sorted.sort();
+        for (sorted.items[1..sorted.n], sorted.items[0 .. sorted.n - 1]) |after, before| {
+            try t.expect(before.key < after.key or
+                (before.key == after.key and before.s.x < after.s.x));
+        }
     }
 }

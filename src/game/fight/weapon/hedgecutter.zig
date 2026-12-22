@@ -132,6 +132,9 @@ pub const base_moves = combat.Table.init(.{
     },
     // the stance while it charges; it ends by release
     .charge = .{ .windup = combat.charge_max, .active = 0, .recover = 0, .motion = .chop },
+    // the vampire's sets' own (fight/form/vampire/), no blade holds its light into them
+    .channel = .{ .windup = combat.charge_max, .active = 0, .recover = 0, .motion = .chop },
+    .channeled = .{ .windup = 0, .active = 0, .recover = 1, .motion = .chop },
     .charged = .{
         .windup = 14,
         .active = 8,

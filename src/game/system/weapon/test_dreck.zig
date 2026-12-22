@@ -10,7 +10,6 @@ const test_util = @import("../test_util.zig");
 const game_overworld = @import("../../overworld.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const combat = @import("../../fight/combat.zig");
-const fight_hit = @import("../fight/hit.zig");
 const input_control = @import("../../input/control.zig");
 const Dreck = @import("Dreck.zig");
 
@@ -183,7 +182,7 @@ test "dreck: the plunge flashes a tick longer a level up, shakes more, never fre
     try t.expectEqual(flashes[0] + 2, flashes[2]);
     try t.expect(shakes[0] < shakes[1] and shakes[1] < shakes[2]);
     try t.expect(stops[0] <= stops[1] and stops[1] <= stops[2]);
-    try t.expect(stops[2] <= fight_hit.max_stop);
+    try t.expect(stops[2] <= combat.max_stop);
 }
 
 fn branch(game: *Game, stick: input_control.Action, key: input_control.Action) void {

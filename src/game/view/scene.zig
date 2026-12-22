@@ -27,6 +27,8 @@ const blood_shield = @import("form/blood_shield.zig");
 const vampire_talons = @import("form/vampire/talons.zig");
 const bite = @import("form/vampire/bite.zig");
 const drain = @import("form/vampire/drain.zig");
+const focus = @import("fight/focus.zig");
+const sets = @import("form/vampire/sets.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
 const rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
@@ -66,7 +68,8 @@ const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
-    bite.max_sprites + drain.max_sprites + zap.max_sprites +
+    bite.max_sprites + drain.max_sprites + sets.max_sprites + focus.max_sprites +
+    zap.max_sprites +
     fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
     fight_ebur.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
@@ -123,6 +126,9 @@ pub fn sprites(
         cam,
         view,
     );
+    // last: hundreds at about one key, whatever came after them would be sorted past them all
+    sets.add(&sorted, game, look, cam);
+    focus.add(&sorted, &game.juice.focus, game.tick);
     sorted.sort();
 
     const room = out.len - max_ui - fight_glove.cut_in_most;
@@ -198,10 +204,19 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         if (!cull.casts_in(sprite, cam, view)) continue;
         const key = cull.feet(sprite);
         sprite.y += sag;
+        const standing = sprite.y;
+        sets.lift(game, i, &sprite);
+        sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         sorted.add_keyed(sprite, key);
+        const marks_from = sorted.n;
         view_mob.poise_bar(sorted, &game.mobs, i, key);
         fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
         view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
+        // its bar, signs and wounds go up with it
+        const lifted = standing - sprite.y;
+        if (lifted != 0) for (sorted.items[marks_from..sorted.n]) |*mark| {
+            mark.s.y -= lifted;
+        };
         if (game.mobs.row(i).winding) view_mob_kite.add_flight(sorted, &game.mobs, game.tick, i);
     }
 }
@@ -482,6 +497,7 @@ pub fn frame(
         .impact = fx.impact and game.juice.impact > 0,
         .fog = sky.of(.fog),
         .gust = sky.gusts(),
+        .veil = game.juice.focus.veil(game.tick),
     };
 }
 

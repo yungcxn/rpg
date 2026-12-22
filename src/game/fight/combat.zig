@@ -27,6 +27,10 @@ pub const Weapon = enum(u8) {
     claws,
     strikes,
     talons,
+    bats,
+    vein,
+    shadow,
+    bloodslash,
     beam_blue,
     beam_red,
     beam_green,
@@ -35,7 +39,7 @@ pub const Weapon = enum(u8) {
 };
 pub const Arms = std.EnumSet(Weapon);
 
-/// form: the claws, the strikes, the talons
+/// form: the claws, the strikes, the vampire's sets
 pub const Kind = enum { blade, scroll, form, cyborg_arm };
 
 /// as many as the left hand's
@@ -72,6 +76,9 @@ pub const Move = enum(u8) {
     heavy2,
     charge,
     charged,
+    // a held light's own charge stance and what it lets go into (the vampire's sets)
+    channel,
+    channeled,
     roll_attack,
     sprint_attack,
     riposte,
@@ -128,17 +135,26 @@ pub fn is_light(move: Move) bool {
 }
 
 // how hard a landed hit feels (hit stop, shake, flash: felt in system/fight/hit.zig), not by hp
-// taken (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand
-pub const Weight = enum(u2) { graze, light, heavy, big };
+// taken (kb/design/combat.txt playtest round 1); graze: a repeat that must not stall the hand;
+// flown: a blow that left him (a thrown blade, a bat, a ring running out): the struck mob jolts
+// alone, the world never holds for it
+pub const Weight = enum { graze, flown, light, heavy, big };
+
+/// ticks a landed blow may hold the world at most
+pub const max_stop = 9;
+
+/// how a class's blows hold the world: for so many ticks at most; `once`: a move's first bodies
+/// only, those it meets later jolt alone
+pub const Stop = struct { most: u8 = max_stop, once: bool = false };
 
 pub fn weight(move: Move) Weight {
     return switch (move) {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
         .back_cut, .side_cut, .whirl, .reel, .reach_level, .level1, .level2 => .light,
-        .parry, .charge, .howl, .run_hop, .caught => .light,
+        .parry, .charge, .channel, .howl, .run_hop, .caught => .light,
         .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .reach_run, .level3, .level4 => .heavy,
-        .catch_cut => .heavy,
+        .catch_cut, .channeled => .heavy,
         .charged, .riposte, .finisher, .level5 => .big,
     };
 }
@@ -150,6 +166,8 @@ pub const Cast = enum(u8) {
     fork_big,
     howl,
     shot,
+    // the class's own system does it (system/weapon/), off the move's ticks
+    own,
     twin_balls,
     fire_circle,
     inferno,
@@ -193,6 +211,32 @@ pub const Motion = enum(u8) {
     drain,
     // the drain's level 3 finisher: both fists snapped shut and wrung, the settle
     grip,
+    // the vampire's sets (fight/form/vampire/): Batcall, Veinleash, Shadow, Bloodslash
+    flick,
+    gather,
+    cloud,
+    ward,
+    ward_hold,
+    rush,
+    lash,
+    lash_across,
+    haul,
+    tear,
+    reel_hold,
+    reel,
+    jaws,
+    jaws_hold,
+    jaws_end,
+    wings,
+    stroke,
+    abyss,
+    blood_sword,
+    blood_sword_back,
+    forge,
+    forge_throw,
+    whirl_blades,
+    whirl_hold,
+    whirl_shot,
     // drawn by the class lanes; until then each borrows a Hedgecutter pose (player/Pose.zig)
     back_cut,
     turn,
@@ -285,6 +329,8 @@ pub const Niche = struct {
     // subpixels the body dashes ahead over the active part, fast first, slowing by `ease` (the
     // cyborg's lance and punch)
     lance: i32 = 0,
+    // subpixels the second and the third weapon level add to the lance (the vampire's rush)
+    lance_gains: [2]i32 = @splat(0),
     // subpixels the body hops back out of reach once the blade is done (the spear's heavies),
     // over `back_hop_ticks` from `hop_wait` after its end
     back_hop: i32 = 0,
@@ -429,6 +475,9 @@ pub const Class = struct {
     // its hits draw their own look (the talons as their mockup drew it): no sparks or oil
     // thrown off them
     own_hit_look: bool = false,
+    stop: Stop = .{},
+    // the weapon level from which its charge may walk (the drain's second), null: never
+    walks_from: ?u2 = 1,
 
     // a light past the class's chain is never reached
     pub fn uses(self: Class, move: Move) bool {

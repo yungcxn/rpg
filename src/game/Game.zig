@@ -278,22 +278,27 @@ pub fn init_plain() Game {
     return init_with(.{});
 }
 
+// a run before its first tick, copied whole: field by field the release filled it in pieces
+const unplayed: Game = .{
+    .player = .init(fixed.from_px(game_overworld.built.spawn)),
+    .solid = game_overworld.built.solid,
+    .mobs = undefined,
+    .skilltree = .{},
+    .vitals = .{ .health = 0, .stamina = 0, .mana = 0 },
+};
+
 fn init_with(skilltree: Skilltree) Game {
     const world = &game_overworld.built;
-    var solid = world.solid;
-    for (world.obj_pos) |pos| solid[game_overworld.tile_index(pos)] = true;
-    const mobs: Mobs = .init(world.mob_homes, world.mob_kinds);
-    return .{
-        .player = .init(fixed.from_px(world.spawn)),
-        .solid = solid,
-        .mobs = mobs,
-        .skilltree = skilltree,
-        .vitals = .{
-            .health = skilltree.max_health,
-            .stamina = health.in_parts(skilltree.vessel),
-            .mana = health.in_parts(skilltree.vessel),
-        },
+    var game = unplayed;
+    for (world.obj_pos) |pos| game.solid[game_overworld.tile_index(pos)] = true;
+    game.mobs = .init(world.mob_homes, world.mob_kinds);
+    game.skilltree = skilltree;
+    game.vitals = .{
+        .health = skilltree.max_health,
+        .stamina = health.in_parts(skilltree.vessel),
+        .mana = health.in_parts(skilltree.vessel),
     };
+    return game;
 }
 
 /// one tick of a talk: typing blips, a press turns the page (its sound) or ends it (false);
@@ -359,6 +364,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
 
 fn step_props(self: *Game) void {
     self.juice.shake -|= 1;
+    self.juice.focus.step();
     self.ring.step();
     self.hush.step();
     self.dummy.step();
@@ -443,8 +449,9 @@ fn hands(self: *Game, actions: input_control.Actions) Player.Input {
     if (self.grip != null) input = .{};
     if (self.carry.hold.lift > 0) input = .{ .x = 0, .y = 0, .wade = input.wade };
     input.tired = self.vitals.stamina == 0;
-    const drain_walks = self.skilltree.blade_gain(.talons) >= 1;
-    input.charge_walks = self.player.fighter() != .talons or drain_walks;
+    const walks_from = class.by_weapon.getPtrConst(self.player.fighter()).walks_from;
+    const level = 1 + self.skilltree.blade_gain(self.player.fighter());
+    input.charge_walks = if (walks_from) |from| level >= from else false;
     input.mana = @intCast(self.vitals.mana / health.part);
     input.circle_lit = self.runs.fire.on;
     input.riposte_ok = fight_hit.riposte_target(self.make_scene()) != null;
@@ -486,6 +493,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     self.player.scariness = self.skilltree.level(.scariness);
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
+    self.player.sets.levels = self.skilltree.vampire_sets();
     card_worn.roll_out(scene, input.press);
     self.player.update(input, &self.solid);
     card_worn.after_update(scene);
@@ -837,6 +845,11 @@ test {
     _ = @import("system/weapon/test_bridgebreaker.zig");
     _ = @import("system/weapon/test_shears.zig");
     _ = @import("system/weapon/test_talons.zig");
+    _ = @import("system/weapon/test_bats.zig");
+    _ = @import("system/weapon/test_vein.zig");
+    _ = @import("system/weapon/test_stops.zig");
+    _ = @import("system/weapon/test_shadow.zig");
+    _ = @import("system/weapon/test_bloodslash.zig");
 }
 
 test "same inputs, same game: every field of the whole state, particles, sounds and all" {

@@ -52,7 +52,8 @@ pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
 }
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
-// `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks
+// `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks; a still cell (one frame)
+// has no use for its ticks: there they are its mix, the 16ths of its px drawn in `Remaps.mix`
 pub const Cell = packed struct(u32) {
     tx: u8,
     ty: u8,
@@ -208,17 +209,47 @@ const Remap = extern struct {
 pub const Remaps = extern struct {
     warm: Remap,
     tints: [tints_max]Remap,
+    // a second look dithered into a still sprite by its cell's mix
+    mix: Remap,
 
-    pub fn of(warm: *const [16]u4, tints: *const [tints_max][16]u4) Remaps {
-        var r: Remaps = .{ .warm = .of(warm), .tints = undefined };
+    pub fn of(
+        warm: *const [16]u4,
+        tints: *const [tints_max][16]u4,
+        mix: *const [16]u4,
+    ) Remaps {
+        var r: Remaps = .{ .warm = .of(warm), .tints = undefined, .mix = .of(mix) };
         for (&r.tints, tints) |*t, to| t.* = .of(&to);
         return r;
     }
 };
 
+/// the lit world dithered into dark colors outside a clear ring round a point (a screen focus);
+/// `keep` 0: none; the ring breathes, five waves round it turned by the wave (their cos and sin)
+pub const Veil = extern struct {
+    // world art px, the ring's half width (its height `veil_squash` of it)
+    x: f32 = 0,
+    y: f32 = 0,
+    pad: f32 = 1,
+    // the share of px covered far out, times veil_near at the ring's edge
+    keep: f32 = 0,
+    wave_cos: f32 = 1,
+    wave_sin: f32 = 0,
+    // depths past the ring up to which the near color lies whole, then half dithered
+    near_to: f32 = 0,
+    blend_to: f32 = 0,
+    // palette indices
+    near: u32 = 0,
+    far: u32 = 0,
+    // the ubo's 16 byte steps (no array: its stride there would be 16)
+    pad_a: u32 = 0,
+    pad_b: u32 = 0,
+};
+pub const veil_squash = 0.8;
+
 pub const Lights = extern struct {
     items: [max_lights]PackedLight,
     remaps: Remaps,
+    veil: Veil,
 };
 
 // `Push.flags`, read in the shaders with get()
@@ -296,6 +327,9 @@ pub const max_sprite_tiles = (1 << @bitSizeOf(@FieldType(Quad, "w_tiles"))) - 1;
 // the scene's tint varying: the sprite's solid tint (Size.tint) in the low 4 bits, its status
 // tint (Cell.tint) from this bit up
 pub const status_shift = 4;
+// and the cell's mix above that
+pub const mix_shift = 7;
+pub const mix_whole = 16;
 
 // a sheet pixel's 16 bit material (tool/sheet.zig bakes it): the normal's index in the normal
 // table, the bevel height, and the art px a terrain pixel stands above its ground point
@@ -372,7 +406,7 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
     for (&t, 0..) |*v, i| v.* = @intCast(15 - i);
     var tints: [tints_max][16]u4 = @splat(std.simd.iota(u4, 16));
     tints[2] = t;
-    const r = Remaps.of(&t, &tints);
+    const r = Remaps.of(&t, &tints, &t);
     for (0..16) |i| {
         const shift: u5 = @intCast(i % 8 * 4);
         const want: u32 = 15 - @as(u32, @intCast(i));
@@ -383,5 +417,6 @@ test "the warm and tint maps pack 4 bits per index, 16 bytes a map" {
         try std.testing.expectEqual(@as(u32, @intCast(i)), same >> shift & 15);
         try std.testing.expectEqual(want, swapped >> shift & 15);
     }
-    try std.testing.expectEqual(16 * (1 + tints_max), @sizeOf(Remaps));
+    try std.testing.expectEqual(r.warm, r.mix);
+    try std.testing.expectEqual(16 * (2 + tints_max), @sizeOf(Remaps));
 }

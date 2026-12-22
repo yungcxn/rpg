@@ -17,7 +17,7 @@ what keeps the forms apart (the concept round 2026-12-04; the user picked along 
 - pace and sound: cyborg a deliberate machine rhythm (relay clacks, servo whine an octave off the
   mobs, a piston chunk on every jab; steam off the arm, exhaust puffs, no sparks as the main
   thing); vampire slippery and patient (breath and cloth, no footfall weight; low pale mist, cloth
-  wisps; no fire, no bats as particles); leopard quick (soft pad thumps, a tail swish, a rare saw
+  wisps; no fire); leopard quick (soft pad thumps, a tail swish, a rare saw
   rasp, no claw clicks; dust rings at each bound, fur motes); wolf brute.
 - silhouette: the wolf hunched and big, the cyborg the player with a machine arm, the vampire a
   coat, the leopard tall and lean with a spotted coat and a visible tail.
@@ -61,8 +61,7 @@ felt; order vampire, then wolf, cyborg, leopard)
   (red unlit dots), the collar flares with a cloth snap (noise 3 khz 15 ms); t36 the mist drains
   outward; the lantern fades out. Out: the heartbeat returns (1, then 2), a breath out. Kit: steps
   the human's -3 lu soft 0.6, a coat swish every second step; running coat flaps; the mist step a
-  breathy swell and a cut, no landing; talons a thin high swish (noise 9 -> 12 khz, 50 ms) and a
-  cloth snap; the drain a hum siphon (pulse 12.5 % 220 hz, 6 hz tremolo) rising as it heals; hurt
+  breathy swell and a cut, no landing; hurt
   a hiss, never a grunt; tired silent; idle no breath. No breath fog ever; by day faint smoke off
   the shoulders 1 in 20 ticks; quietest on wood; open: its sun shadow a step lighter (a shadow
   strength per sprite).

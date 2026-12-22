@@ -105,6 +105,16 @@ pub fn sprite(game: *const Game, i: usize) layout.Sprite {
     };
 }
 
+/// px a mob struck by what flew at it jumps aside, there and back: it takes the blow alone
+pub fn jolt(mobs: *const Mobs, i: usize, tick: u32) f32 {
+    const age = tick -% mobs.jolted[i];
+    if (mobs.jolted[i] == 0 or age >= jolts.len * jolt_step) return 0;
+    return jolts[age / jolt_step];
+}
+
+const jolt_step = 2;
+const jolts = [_]f32{ 2, -1, 1, -1 };
+
 /// a mob's bars, plate and piles: flat, in their drawn colours whatever the light or shade
 pub fn hud(sprite_in: layout.Sprite) layout.Sprite {
     return cell.unlit(cell.flat(sprite_in));

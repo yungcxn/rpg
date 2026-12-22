@@ -26,19 +26,30 @@ const oil = blk: {
     break :blk map;
 };
 
-pub fn bleeding(sorted: *Sorted, key: f32, bleeds: particle_kind.Bleed) DotPen {
-    return .{
-        .sorted = sorted,
-        .key = key,
-        .remap = switch (bleeds) {
-            .blood => null,
-            .oil => &oil,
-        },
+/// blood gone cold: a vein with no wound under it, a sword called with no blood to pay it
+pub const cold = blk: {
+    var map: [16]palette.Color = undefined;
+    for (&map, 0..) |*to, i| to.* = @fromBackingInt(@intCast(i));
+    map[@backingInt(palette.Color.red)] = .blue;
+    map[@backingInt(palette.Color.wine)] = .navy;
+    map[@backingInt(palette.Color.pink)] = .sky;
+    break :blk map;
+};
+
+/// what a mob bleeds as a pen's color swap, null: as drawn
+pub fn remap_of(bleeds: particle_kind.Bleed) ?*const [16]palette.Color {
+    return switch (bleeds) {
+        .blood => null,
+        .oil => &oil,
     };
 }
 
+pub fn bleeding(sorted: *Sorted, key: f32, bleeds: particle_kind.Bleed) DotPen {
+    return .{ .sorted = sorted, .key = key, .remap = remap_of(bleeds) };
+}
+
 // a point to its px, halves to the even side (as the mockups' canvas rounds)
-fn half_even(v: f64) f32 {
+pub fn half_even(v: f64) f32 {
     const even = if (@abs(v - @trunc(v)) == 0.5) 2 * @round(v / 2) else @round(v);
     return @floatCast(even);
 }

@@ -4,7 +4,9 @@
 # right 64; left mirrors right): idle 2 frames at 0, walk 6 at 4 (also the run), hurt at 16 and
 # its flash at 18; rows 139-141 the change facing down, 48x48: curl, deep curl, risen, flare,
 # billow, settle, stand at 0, then the flashes of the deep curl, the rise and the flare at 21;
-# red eyes in every frame (kb/design/forms.txt)
+# red eyes in every frame (kb/design/forms.txt). The other four weapon sets' strips
+# (src/game/art/form/vampire/strips.zig): 48x48 cells, one strip a move, rows 126, 129 and 132
+# down, up and right, the coat wings' strip at col 40 of rows 99, 102 and 123
 vamp_idle_down 0 136 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
 vamp_walk_down 4 136 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
 vamp_hurt_down 16 136 cell 32 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
@@ -40,3 +42,39 @@ vamp_drain2_right 179 78 cell 48 48 paste face agent/workfiles/art/vampire/face_
 vamp_grip_down 100 6 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
 vamp_grip_up 112 6 cell 48 48
 vamp_grip_right 124 6 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_flick_down 0 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_flick_up 0 129 cell 48 48
+vamp_flick_right 0 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_cloud_down 12 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_cloud_up 12 129 cell 48 48
+vamp_cloud_right 12 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_ward_down 30 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_ward_up 30 129 cell 48 48
+vamp_ward_right 30 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_lash_down 51 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_lash_up 51 129 cell 48 48
+vamp_lash_right 51 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_haul_down 63 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_haul_up 63 129 cell 48 48
+vamp_haul_right 63 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_tear_down 81 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_tear_up 81 129 cell 48 48
+vamp_tear_right 81 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_reel_down 105 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_reel_up 105 129 cell 48 48
+vamp_reel_right 105 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_jaws_down 120 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_jaws_up 120 129 cell 48 48
+vamp_jaws_right 120 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_jaws_hold_down 129 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_jaws_hold_up 129 129 cell 48 48
+vamp_jaws_hold_right 129 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_sword_down 138 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_sword_up 138 129 cell 48 48
+vamp_sword_right 138 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_whirl_down 153 126 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_whirl_up 153 129 cell 48 48
+vamp_whirl_right 153 132 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4
+vamp_wings_down 40 99 cell 48 48 paste face agent/workfiles/art/vampire/face_down.txt 5 1.4
+vamp_wings_up 40 102 cell 48 48
+vamp_wings_right 40 123 cell 48 48 paste face agent/workfiles/art/vampire/face_right.txt 5.9 0.4

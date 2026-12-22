@@ -19,7 +19,7 @@ comptime {
         "mode",         "mode_ticks", "move",       "buffered", "buffer_age",
         "buffer_waits", "hold",       "hold_heavy", "landed",   "charge_from",
         "since_roll",   "niche",      "form",       "morph_to", "weapon",
-        "arms",         "since_run",  "rolling",
+        "arms",         "since_run",  "rolling",    "sets",
     }, .{
         .pos = "every step starts at walks.center (step_held): the logic is position free",
         .prev_pos = "every step starts at walks.center (step_held)",
@@ -32,7 +32,7 @@ comptime {
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
         .scariness = "the wolf's cells: drawing only",
-        .gain = "the held weapon's body row (Ebur's bow): drawing only",
+        .gain = "the held weapon's body row (drawing) and the rush's length (position only)",
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",
@@ -59,6 +59,7 @@ const Key = struct {
     morph_to: sim.fight_form.Id,
     weapon: sim.combat.Weapon,
     arm: sim.fight_form_cyborg.Arm,
+    set: sim.weapon_set.Id,
     released: u3,
     momentum: u2,
     stuck: u16,
@@ -68,7 +69,7 @@ fn key(player: *const sim.Player) Key {
     const attack = player.mode == .attack;
     return .{
         .mode = player.mode,
-        .mode_ticks = if (free(player.mode)) 0 else player.mode_ticks,
+        .mode_ticks = if (free(player.mode)) 0 else ticks_told(player),
         .move = if (attack) player.move else .light1,
         .buffered = player.buffered,
         .buffer_age = if (player.buffered == .none) 0 else @min(
@@ -79,7 +80,7 @@ fn key(player: *const sim.Player) Key {
         .hold = attack and player.hold,
         .hold_heavy = attack and player.hold and player.hold_heavy,
         .landed = attack and player.landed,
-        .charge_from = if (attack and player.move == .charge) player.charge_from else .light1,
+        .charge_from = if (attack and holding(player.move)) player.charge_from else .light1,
         .since_roll = @min(player.since_roll, sim.combat.roll_attack_grace + 1),
         // an attack or a roll starts the count over past the grace; a morph outlasts it
         .since_run = if (free(player.mode))
@@ -101,6 +102,8 @@ fn key(player: *const sim.Player) Key {
         // read only in the cyborg form (fighter, the hold, the swap: all through `Form.arms`);
         // a change into it ends idle, a state its swaps reach with any arm
         .arm = if (player.form == .cyborg) player.arms.held else .saber,
+        // read only in the vampire form (fighter, the swap)
+        .set = if (player.form == .vampire) player.sets.set else .slash_drink,
         // read only by the pick of a waiting light press of a class that releases
         .released = if (player.buffered == .light and player.releases())
             player.arms.release_level
@@ -112,6 +115,31 @@ fn key(player: *const sim.Player) Key {
         // a sticking blade's ticks in its mob (stuck_in), reset by every new move
         .stuck = if (attack) player.niche.stuck else 0,
     };
+}
+
+// a hold's ticks are read only against its full charge and its most (`Player.charging`): past the
+// full one they are all one state up to the last, which the walk steps too (`ages_at`)
+fn ticks_told(player: *const sim.Player) u32 {
+    if (player.mode != .attack or !holding(player.move)) return player.mode_ticks;
+    const charge = sim.class.by_weapon.getPtrConst(player.fighter()).charge;
+    const last = charge.max - 1;
+    if (player.mode_ticks >= last) return player.mode_ticks;
+    return @min(player.mode_ticks, charge.full + 1);
+}
+
+// the ticks a state is stepped from: its own, and for a hold past its full charge its last
+fn ages_at(player: *const sim.Player, out: *[2]u32) []const u32 {
+    out[0] = player.mode_ticks;
+    if (player.mode != .attack or !holding(player.move)) return out[0..1];
+    const charge = sim.class.by_weapon.getPtrConst(player.fighter()).charge;
+    out[1] = charge.max - 1;
+    const folded = player.mode_ticks > charge.full and player.mode_ticks < out[1];
+    return out[0..if (folded) 2 else 1];
+}
+
+// a stance a held key charges in
+fn holding(move: sim.combat.Move) bool {
+    return move == .charge or move == .channel;
 }
 
 fn free(mode: sim.Player.Mode) bool {
@@ -219,7 +247,7 @@ fn releases_at(
 // landed blade only inside a move
 fn relevant(player: sim.Player, input: sim.Player.Input) bool {
     const attack = player.mode == .attack;
-    const unfinished = player.move == .charge or player.mode_ticks + 1 < player.spec().total();
+    const unfinished = holding(player.move) or player.mode_ticks + 1 < player.spec().total();
     const midway = (attack and unfinished) or player.mode == .morph;
     if (midway and (input.run or input.cycle_right or input.morph)) return false;
     return attack or !input.landed;
@@ -248,7 +276,7 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
     if (now.mode == .attack) {
         const spec = now.spec();
         const charge = sim.class.by_weapon.getPtrConst(now.fighter()).charge;
-        const limit = if (now.move == .charge) charge.max else spec.total();
+        const limit = if (holding(now.move)) charge.max else spec.total();
         if (now.mode_ticks >= limit) return fail("a move past its end", was, input, now);
         if (now.move == .parry and !now.shape().can_parry)
             return fail("a form parries that cannot", was, input, now);
@@ -258,7 +286,7 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
     try check_forms(was, input, now);
     if (now.events.started) |move| {
         const spec = sim.class.spec(now.fighter(), move);
-        const upgrade = was.mode == .attack and was.move == .charge;
+        const upgrade = was.mode == .attack and holding(was.move);
         if (!upgrade and spec.mana > input.mana) {
             return fail("a spell without mana", was, input, now);
         }
@@ -266,7 +294,8 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
             return fail("a paid move on an empty bar", was, input, now);
     }
     const freed = free(now.mode) or now.events.started != null or now.mode == .roll;
-    if (now.events.swapped and (was.shape().weapon != null or !freed))
+    const swaps_none = was.shape().weapon != null and !was.shape().sets;
+    if (now.events.swapped and (swaps_none or !freed))
         return fail("a swap outside a free stance", was, input, now);
 }
 
@@ -372,7 +401,7 @@ fn check_branch(
         std.mem.indexOfScalar(sim.combat.Move, &sim.branch.targets, move) != null
     else
         false;
-    const inside = was.mode == .attack and was.move != .charge;
+    const inside = was.mode == .attack and !holding(was.move);
     if (!inside) {
         if (branch_start) return fail("a branch move outside a move", was, input, now);
         return;
@@ -492,16 +521,20 @@ const Worker = struct {
                     (input.morph and !self.hands.morphs);
                 if (unusable) continue;
                 var holds: [sim.fight_form_cyborg.charge_levels + 1]u16 = undefined;
-                for (releases_at(player, input, &holds)) |held| {
-                    const next = step_held(player, input, held);
+                var ages: [2]u32 = undefined;
+                const aged = ages_at(&queued, &ages);
+                for (aged) |age| for (releases_at(player, input, &holds)) |held| {
+                    var from = player;
+                    from.mode_ticks = age;
+                    const next = step_held(from, input, held);
                     self.steps += 1;
-                    try check_step(player, input, next);
-                    try check_branch(player, input, next, &self.cover);
+                    try check_step(from, input, next);
+                    try check_branch(from, input, next, &self.cover);
                     const k = key(&next);
                     if (self.seen.contains(k)) continue;
                     const gop = try self.mine.getOrPut(gpa, k);
                     if (!gop.found_existing) try self.found.append(gpa, next);
-                }
+                };
             }
         }
     }
@@ -551,6 +584,17 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         var p = start;
         p.form = .cyborg;
         p.arms.levels.set(.saber, @intCast(level));
+        const own = try walk_from(p, .{}, &cover);
+        std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
+            p.fighter(), own.states, own.steps,
+        });
+    }
+    // the vampire with each of his sets in hand (which one the swap lands on: weapon_set.zig); his
+    // systems' own fields (taut, gone, held_ticks) are no input of a press
+    for (std.enums.values(sim.weapon_set.Id)) |set| {
+        var p = start;
+        p.form = .vampire;
+        p.sets = .{ .set = set, .levels = .initFill(3) };
         const own = try walk_from(p, .{}, &cover);
         std.debug.print("{t} walk: {d} states, {d} transitions\n", .{
             p.fighter(), own.states, own.steps,

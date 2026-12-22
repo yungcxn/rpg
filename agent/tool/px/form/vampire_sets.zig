@@ -8,13 +8,17 @@ const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");
 const FormStrip = @import("Strip.zig");
 const form_fx = @import("fx.zig");
-const ink = @import("vampire_ink");
+const vampire_drawn = @import("vampire_drawn");
+const ink = vampire_drawn.ink;
+const swarm = vampire_drawn.swarm;
+const vein_ink = vampire_drawn.art_form_vampire_vein;
 const vampire_sets_talons = @import("vampire_sets/talons.zig");
-const bats = @import("vampire_sets/bats.zig");
+const vampire_sets_bats = @import("vampire_sets/bats.zig");
 const blood = @import("vampire_sets/blood.zig");
 const vampire_sets_shadow = @import("vampire_sets/shadow.zig");
 const magic = @import("vampire_sets/magic.zig");
 const drain3 = @import("vampire_sets/drain3.zig");
+const slashes = @import("vampire_sets/slashes.zig");
 
 pub const frames = 56;
 pub const side_w = 208;
@@ -122,24 +126,15 @@ pub fn shield(c: Canvas, cx: f64, gy: f64, stacks: f64, t: usize, half: Half) vo
     if (stacks >= 3) c.put(cx + @cos(glint_a) * r * 0.66, mid_y + @sin(glint_a) * vr * 0.7, .snow);
 }
 
-const bat_rows = [3][]const []const u8{
-    Canvas.rows(&.{ "n..k.k..n", "kn.krk.nk", ".nkkkkkn.", "....k...." }),
-    Canvas.rows(&.{ "...k.k...", ".nnkrknn.", "nnkkkkknn", "k.n.k.n.k" }),
-    Canvas.rows(&.{ "...k.k...", "...krk...", ".nnkkknn.", "nk.n.n.kn" }),
-};
-const bat_folded = Canvas.rows(&.{ "k.k", "krk", "nkn", ".n." });
-
 /// a bat in flight, its wing beat by phase (0 up, 1 level, 2 down)
 pub fn bat(c: Canvas, x: f64, y: f64, phase: usize) void {
-    form_fx.stamp(c, bat_rows[phase % 3], x, y, 1);
+    swarm.bat(c, x, y, phase);
 }
 
-pub fn bat_beat(t: usize, seed: usize) usize {
-    return (t + seed) % 4 % 3;
-}
+pub const bat_beat = swarm.beat;
 
 pub fn bat_clinging(c: Canvas, x: f64, y: f64) void {
-    form_fx.stamp(c, bat_folded, x, y, 1);
+    swarm.clinging(c, x, y);
 }
 
 /// talon cuts side by side along a bowed path: fresh a snow edge with pink under it, then
@@ -379,8 +374,9 @@ pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, 
     }
 }
 
-pub const strips = vampire_sets_talons.strips ++ bats.strips ++ blood.strips ++
-    vampire_sets_shadow.strips ++ magic.strips ++ drain3.strips;
+pub const strips = vampire_sets_talons.strips ++ vampire_sets_bats.strips ++ blood.strips ++
+    vampire_sets_shadow.strips ++ magic.strips ++ drain3.strips ++
+    slashes.strips;
 
 /// how far round the face mark (2 px in front of the eyes) the rig's eye pixels are looked for
 const eye_reach_back: f64 = 5;
@@ -405,164 +401,31 @@ pub fn eyes_flare(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64) void {
     };
 }
 
-const trail_reach: f64 = 22;
-
-/// a bat with its flight fx: its shadow on the ground below and its trail back along its move
-/// (dx, dy: this frame's step), solid shapes only, no scattered motes
+/// a bat with its flight fx (src/game/art/form/vampire/swarm.zig)
 pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize, ground: f64) void {
-    const height = ground - y;
-    if (height > 3 and height < 48) {
-        const half: f64 = if (height < 16) 2 else 1;
-        var sx = -half;
-        while (sx <= half) : (sx += 1) {
-            if (Canvas.keep_at(x + sx, ground + 1, 0.7)) c.put(x + sx, ground + 1, .navy);
-        }
-    }
-    const len = std.math.hypot(dx, dy);
-    if (len > 1.2) {
-        const back = [2]f64{ -dx / len, -dy / len };
-        const reach = @min(trail_reach, len * 5);
-        echoes(c, .{ x, y }, back, reach, t, seed);
-    }
-    bat(c, x, y, bat_beat(t, seed));
+    swarm.flyer(c, x, y, dx, dy, t, seed, ground);
 }
 
-/// the bat's trail (round 7 pick, echoes): its own shape left behind twice, a purple and a navy
-/// silhouette, no line
-fn echoes(c: Canvas, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
-    const colors = [_]palette.Color{ .purple, .navy };
-    for (colors, 0..) |color, k| {
-        const d = reach * (0.4 + 0.45 * float(k));
-        if (d < 5) continue;
-        const rows = bat_rows[bat_beat(t + 4 - k * 2, seed)];
-        const left = @round(at[0] + back[0] * d - float(rows[0].len) / 2);
-        const top = @round(at[1] + back[1] * d - float(rows.len) / 2);
-        for (rows, 0..) |row, j| for (row, 0..) |g, i| {
-            if (g == @backingInt(palette.Color.clear)) continue;
-            c.put(left + float(i), top + float(j), color);
-        };
-    }
-}
-
-const puff_rows = [3][]const []const u8{
-    Canvas.rows(&.{ ".pn.", "pnnn", "nnnk", ".nk." }),
-    Canvas.rows(&.{ ".n.", "nnk", ".k." }),
-    Canvas.rows(&.{ "nk", "k." }),
-};
-
-/// a puff of dark mist, size 0 (the biggest, lit purple) to 2 (a speck)
 pub fn puff(c: Canvas, x: f64, y: f64, size: usize) void {
-    form_fx.stamp(c, puff_rows[@min(size, 2)], x, y, 1);
+    swarm.puff(c, x, y, size);
 }
 
-/// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks
-/// thrown off it, falling and fading
 pub fn coat_burst(c: Canvas, x: f64, y: f64, age: usize, seed: usize) void {
-    if (age > 9) return;
-    const t = float(age);
-    ink.murk(c, x, y, 4 + t * 1.2, 2 + t * 0.6, 0.9 - t * 0.08, float(seed));
-    for (0..10) |k| {
-        const a = ink.noise(k, seed) * std.math.tau;
-        const v = 1.0 + ink.noise(k + 3, seed) * 1.6;
-        const px = x + @cos(a) * v * t;
-        const py = y + @sin(a) * v * t * 0.7 + 0.08 * t * t;
-        if (!Canvas.keep_at(px, py, 1 - t / 10)) continue;
-        const color: palette.Color = switch (k % 3) {
-            0 => .purple,
-            1 => .navy,
-            else => .ink,
-        };
-        c.put(px, py, color);
-    }
-    if (age < 2) c.put(x, y, .purple);
+    swarm.coat_burst(c, x, y, age, seed);
 }
 
-/// a bat's nip: a small bite mark (two pink fang px) and a few drops thrown off
 pub fn nip(c: Canvas, x: f64, y: f64, gy: f64, age: usize, seed: usize) void {
-    if (age < 3) {
-        c.put(x - 1, y, if (age == 0) .snow else .pink);
-        c.put(x + 1, y, if (age == 0) .snow else .pink);
-        c.put(x, y + 1, .red);
-    }
-    ink.spray(c, x, y, gy, age, seed, 4, -1.4 - ink.noise(seed, 1) * 0.6, 1.3);
+    swarm.nip(c, x, y, gy, age, seed);
 }
 
-/// a vein of blood from a mob to the hand (`from` the mob end): a thick red cord, wine under
-/// it, sagging; bulges pump along it toward the hand, drops bead at its low point and fall,
-/// capillaries fan into the mob; `grown` (0..1) grows it from the mob end, `wave` makes it
-/// writhe while it settles out of the lash
+/// a vein of blood from a mob to the hand (src/game/art/form/vampire/vein.zig)
 pub fn vein(c: Canvas, from: [2]f64, to: [2]f64, sag: f64, t: usize, grown: f64, wave: f64) void {
-    if (grown <= 0) return;
-    const len = std.math.hypot(to[0] - from[0], to[1] - from[1]);
-    const steps: usize = @intFromFloat(@round(len * 1.5) + 2);
-    const nx = -(to[1] - from[1]) / len;
-    const ny = (to[0] - from[0]) / len;
-    for (0..steps + 1) |s| {
-        const u = float(s) / float(steps);
-        if (u > grown) break;
-        const writhe = @sin(u * 9 - float(t) * 1.3) * wave * (1 - u * 0.5);
-        const x = ink.lerp(from[0], to[0], u) + nx * writhe;
-        const y = ink.lerp(from[1], to[1], u) + @sin(u * std.math.pi) * sag + ny * writhe;
-        c.put(x, y + 1, .wine);
-        c.put(x, y, .red);
-        if (s % 5 == 2) c.put(x, y - 1, .wine);
-    }
-    for (0..3) |k| {
-        const pulse = 1 - @mod(float(t) * 0.07 + float(k) / 3, 1.0);
-        if (pulse > grown) continue;
-        const x = ink.lerp(from[0], to[0], pulse);
-        const y = ink.lerp(from[1], to[1], pulse) + @sin(pulse * std.math.pi) * sag;
-        c.disc(x, y, 1.3, .red, 1);
-        c.put(x, y, .pink);
-        c.put(x, y - 1, .snow);
-    }
-    if (grown >= 1 and sag > 1.5) {
-        const low = [2]f64{ ink.lerp(from[0], to[0], 0.5), ink.lerp(from[1], to[1], 0.5) + sag };
-        const fall = (t * 2 + @as(usize, @intFromFloat(@abs(from[0])))) % 16;
-        if (fall < 9) {
-            const fy = low[1] + 2 + float(fall * fall) * 0.25;
-            c.put(low[0], fy, .red);
-            c.put(low[0], fy - 1, .wine);
-        }
-    }
-    const seed: usize = @intFromFloat(@abs(from[0] * 3 + from[1]));
-    const spread = @min(1, grown * 1.5);
-    for (0..4) |k| {
-        const a = std.math.pi * (0.5 + float(k) * 0.33) + (ink.noise(k, seed) - 0.5) * 0.6;
-        const reach = (3 + ink.noise(k + 4, seed) * 3) * spread;
-        var d: f64 = 1;
-        while (d <= reach) : (d += 1) {
-            const bend = @sin(d * 0.9 + float(k)) * 0.6;
-            const x = from[0] - @cos(a) * d + bend;
-            const y = from[1] - @sin(a) * d * 0.6;
-            c.put(x, y, if (d < 2) .red else .wine);
-        }
-        if ((t / 2 + k) % 4 == 0 and reach > 2) c.put(
-            from[0] - @cos(a) * 2,
-            from[1] - @sin(a) * 1.2,
-            .pink,
-        );
-    }
+    vein_ink.cord(c, c, from, to, t, vein_ink.drawn_look(from, sag, t, grown, wave));
 }
 
-/// a lash's crack on a mob: a snow star, a crescent splash of blood flung up both sides and a
-/// spray thrown off
+/// a lash's crack on a mob (src/game/art/form/vampire/vein.zig)
 pub fn crack(c: Canvas, x: f64, y: f64, gy: f64, age: usize, seed: usize) void {
-    ink.hit(c, x, y, age, true);
-    if (age < 5) {
-        const r = 3 + float(age) * 2.4;
-        var a: f64 = -2.6;
-        while (a <= -0.5) : (a += 0.18) {
-            const color: palette.Color = switch (age) {
-                0, 1 => .pink,
-                2, 3 => .red,
-                else => .wine,
-            };
-            c.put(x + @cos(a) * r, y + @sin(a) * r * 0.8, color);
-            c.put(x - @cos(a) * r * 0.6, y + @sin(a) * r * 0.5 + 1, .red);
-        }
-    }
-    ink.spray(c, x, y, gy, age, seed, 7, -1.2, 1.7);
+    vein_ink.crack(c, c, x, y, gy, age, seed);
 }
 
 /// a pool of night on the ground: an inked dark oval, a purple rim dithered at its edge, a

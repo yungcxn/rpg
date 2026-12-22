@@ -89,7 +89,7 @@ memset src/game/main.zig main.main 1
 memset src/game/main.zig main.touch_stack 1
 memset src/game/overworld/terrain.zig overworld.terrain.column_heights 1
 memset src/game/Session.zig Session.finish 1
-memset src/game/Session.zig Session.init 4
+memset src/game/Session.zig Session.init 3
 memset src/game/system/world/cloud.zig system.world.cloud.step 1
 memset src/game/world/Clouds.zig world.Clouds.step 1
 sincosf src/engine/daylight.zig daylight.sun_shadow 1

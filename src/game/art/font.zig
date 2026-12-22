@@ -7,9 +7,9 @@ const cell = @import("engine:sheet/cell.zig");
 const base_ink = @import("base/ink.zig");
 const font_face = @import("base/font_face.zig");
 
-pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+";
+pub const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'-:+&";
 pub const rows = std.enums.EnumArray(font_face.Face, u8).init(.{
-    .plain = 44,
+    .plain = 81,
     .bold = 19,
     .cursive = 20,
     .gild = 95,

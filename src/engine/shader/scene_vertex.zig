@@ -7,7 +7,8 @@ const anim = @import("engine:shader/anim.zig");
 const push = @import("engine:shader/push.zig");
 const sprite = @import("engine:shader/sprite.zig");
 
-// the tint varying: the solid tint in its low 4 bits, the status tint (Cell.tint) above them
+// the tint varying: the solid tint in its low 4 bits, the status tint (Cell.tint) above them, then
+// a still cell's mix
 const tint_out = @extern(*addrspace(.output) u32, .{
     .name = "tint",
     .decoration = .{ .location = 4 },
@@ -41,6 +42,9 @@ export fn main() callconv(.spirv_vertex) void {
             "tint",
             s.size,
         ) | layout.get(layout.Cell, "tint", s.cell) << layout.status_shift;
+        if (layout.get(layout.Cell, "frames_minus1", s.cell) == 0) {
+            tint |= layout.get(layout.Cell, "ticks", s.cell) << layout.mix_shift;
+        }
         // screen sprites are the ui pass's (ui_vertex.zig)
         const skipped = layout.get(layout.Size, "block", s.size) != 0 or
             layout.get(layout.Size, "screen", s.size) != 0;

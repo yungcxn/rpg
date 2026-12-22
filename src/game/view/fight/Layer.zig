@@ -1,0 +1,123 @@
+//! an fx drawn px by px: each px kept once, the last color wins, put out as flat runs of sprites
+
+// a wing or a swarm drawn dot by dot is thousands of sprites (view/fight/DotPen.zig); a layer is a
+// run a color a row, filled one at a time: begin, draw through a Pen, put
+px: [rows][columns]u4 = undefined,
+// the columns drawn in each row, empty: untouched (its px are stale)
+spans: [rows]Span = @splat(.{}),
+corner: [2]i32 = .{ 0, 0 },
+
+const Layer = @This();
+
+const std = @import("std");
+const palette = @import("palette");
+const Sorted = @import("engine:Sorted.zig");
+const layout = @import("engine:shader/layout.zig");
+const dither = @import("engine:shader/dither.zig");
+const cell = @import("engine:sheet/cell.zig");
+const base_run = @import("../../art/base/run.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
+const DotPen = @import("DotPen.zig");
+
+const columns = layout.max_art[0];
+const rows = layout.max_art[1];
+const Span = struct { from: u16 = columns, to: u16 = 0 };
+
+/// a clean layer over the view whose top left world px is `cam`
+pub fn begin(self: *Layer, cam: [2]f32) void {
+    for (&self.spans) |*span| span.* = .{};
+    self.corner = .{ @intFromFloat(@floor(cam[0])), @intFromFloat(@floor(cam[1])) };
+}
+
+/// draws as art/form/vampire/ink.zig asks of a pen
+pub const Pen = struct {
+    layer: *Layer,
+    remap: ?*const [16]palette.Color = null,
+    // drawn as if he faced right, turned over about this x (he faces left)
+    mirror: ?f64 = null,
+
+    pub fn put(self: Pen, x: f64, y: f64, color: palette.Color) void {
+        const shown = if (self.remap) |map| map[@backingInt(color)] else color;
+        const across = if (self.mirror) |middle| 2 * middle - x else x;
+        self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown);
+    }
+
+    /// the 4x4 dither keeps `share` at a px
+    pub fn kept(_: Pen, x: f64, y: f64, share: f64) bool {
+        const column: u32 = @intCast(@mod(@as(i64, @intFromFloat(@trunc(x))), 4));
+        const row: u32 = @intCast(@mod(@as(i64, @intFromFloat(@trunc(y))), 4));
+        return @as(f64, @floatFromInt(dither.bayer4(column, row))) < share * 16;
+    }
+};
+
+pub fn pen(self: *Layer) Pen {
+    return .{ .layer = self };
+}
+
+/// a pen whose blood is what the mob bleeds
+pub fn bleeding(self: *Layer, bleeds: particle_kind.Bleed) Pen {
+    return .{ .layer = self, .remap = DotPen.remap_of(bleeds) };
+}
+
+fn set(self: *Layer, x: f32, y: f32, color: palette.Color) void {
+    if (color == .clear) return;
+    const column = @as(i32, @intFromFloat(x)) - self.corner[0];
+    const row = @as(i32, @intFromFloat(y)) - self.corner[1];
+    if (column < 0 or column >= columns or row < 0 or row >= rows) return;
+    const at: usize = @intCast(column);
+    const line = &self.px[@intCast(row)];
+    const span = &self.spans[@intCast(row)];
+    if (span.from > span.to) line.* = @splat(0);
+    span.from = @min(span.from, @as(u16, @intCast(at)));
+    span.to = @max(span.to, @as(u16, @intCast(at)));
+    line[at] = @backingInt(color);
+}
+
+/// the layer's runs on the sorted list at `key`
+pub fn put(self: *const Layer, sorted: *Sorted, key: f32) void {
+    for (&self.px, &self.spans, 0..) |*line, span, row| {
+        if (span.from > span.to) continue;
+        var x: usize = span.from;
+        while (x <= span.to) {
+            const color = line[x];
+            const most = @min(base_run.lengths, span.to + 1 - x);
+            var len: usize = 1;
+            while (len < most and line[x + len] == color) len += 1;
+            if (color != 0) sorted.add_keyed(self.sprite(x, row, len, color), key);
+            x += len;
+        }
+    }
+}
+
+fn sprite(self: *const Layer, x: usize, row: usize, len: usize, color: u4) layout.Sprite {
+    const left: f32 = @floatFromInt(self.corner[0] + @as(i32, @intCast(x)));
+    const top: f32 = @floatFromInt(self.corner[1] + @as(i32, @intCast(row)) - base_run.row);
+    const flat_run = cell.at(@intCast(base_run.tx + len - 1), base_run.ty);
+    // in its own color whatever the light, as his dusk body (view/player.zig): a river of night or
+    // blood lit by the night is all ink, and the dark focus leaves it be
+    return cell.unlit(cell.tinted(cell.sprite(left, top, flat_run, 1, 1), color));
+}
+
+test "layer: a px once in its last color, a flat row one sprite, off the view nothing" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(64, 0) = .{};
+    var sorted = buffers.sorted();
+    layer.begin(.{ 100.7, 50.2 });
+    const ink = layer.pen();
+    for (0..20) |x| ink.put(110 + @as(f64, @floatFromInt(x)), 60, .red);
+    ink.put(115, 60, .snow);
+    ink.put(90, 60, .red);
+    ink.put(110, 3000, .red);
+    layer.put(&sorted, 7);
+    // 5 red, 1 snow, 14 red
+    try t.expectEqual(@as(usize, 3), sorted.n);
+    const first = sorted.items[0].s;
+    try t.expectEqual([2]f32{ 110, 60 - base_run.row }, .{ first.x, first.y });
+    const cells: layout.Cell = @bitCast(first.cell);
+    try t.expectEqual(@as(u8, base_run.tx + 4), cells.tx);
+    layer.begin(.{ 0, 0 });
+    sorted.n = 0;
+    layer.put(&sorted, 7);
+    try t.expectEqual(@as(usize, 0), sorted.n);
+}

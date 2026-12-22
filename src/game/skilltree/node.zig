@@ -4,7 +4,16 @@ const std = @import("std");
 
 pub const Branch = enum(u4) { blade, body, signal, hands, forms, cyborg, vampire, wolf };
 
-pub const Tool = enum(u3) { overdrive_punch, beam_saber, bat_swarm, blood_shield, howl };
+pub const Tool = enum(u3) {
+    overdrive_punch,
+    beam_saber,
+    bat_swarm,
+    vein_leash,
+    abyss_shadow,
+    blood_forge,
+    blood_shield,
+    howl,
+};
 
 pub const Track = enum(u4) {
     cannon,
@@ -14,6 +23,9 @@ pub const Track = enum(u4) {
     howl,
     claws,
     swarm,
+    vein,
+    shadow,
+    forge,
     shield,
     eyes,
     drain,
@@ -85,10 +97,17 @@ pub const Id = enum(u8) {
     saber_2,
     saber_3,
     red_eyes,
-    swarm_2,
-    shield_2,
     vampire_drain,
     drain_3,
+    swarm_2,
+    swarm_3,
+    vein_2,
+    vein_3,
+    shadow_2,
+    shadow_3,
+    forge_2,
+    forge_3,
+    shield_2,
     scariness_2,
     scariness_3,
     howl_2,
@@ -114,6 +133,9 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .howl = 1,
     .claws = 0,
     .swarm = 1,
+    .vein = 1,
+    .shadow = 1,
+    .forge = 1,
     .shield = 1,
     .eyes = 0,
     .drain = 1,
@@ -188,10 +210,19 @@ pub const table = blk: {
     by_node.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
 
     by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .none));
-    by_node.set(.swarm_2, level(.swarm, 2, .vampire, null, 2, .{ .tool = .bat_swarm }));
     by_node.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
-    by_node.set(.vampire_drain, level(.drain, 2, .vampire, null, 2, .none));
-    by_node.set(.drain_3, level(.drain, 3, .vampire, .vampire_drain, 3, .none));
+    const sets = [_]struct { Track, [2]Id, Needs }{
+        .{ .drain, .{ .vampire_drain, .drain_3 }, .none },
+        .{ .swarm, .{ .swarm_2, .swarm_3 }, .{ .tool = .bat_swarm } },
+        .{ .vein, .{ .vein_2, .vein_3 }, .{ .tool = .vein_leash } },
+        .{ .shadow, .{ .shadow_2, .shadow_3 }, .{ .tool = .abyss_shadow } },
+        .{ .forge, .{ .forge_2, .forge_3 }, .{ .tool = .blood_forge } },
+    };
+    for (sets) |set| {
+        const track, const ids, const needs = set;
+        by_node.set(ids[0], level(track, 2, .vampire, null, 2, needs));
+        by_node.set(ids[1], level(track, 3, .vampire, ids[0], 3, needs));
+    }
 
     const howl: Needs = .{ .tool = .howl };
     by_node.set(.scariness_2, level(.scariness, 2, .wolf, null, 1, .none));

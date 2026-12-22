@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
+const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
 const Skilltree = @import("../../Skilltree.zig");
@@ -11,6 +12,7 @@ const Skilltree = @import("../../Skilltree.zig");
 const Control = @import("../Control.zig");
 const game_item = @import("../../item.zig");
 const Status = @import("../../entity/Status.zig");
+const Blood = @import("../../player/Blood.zig");
 const fight_form = @import("../../fight/form.zig");
 const game_fight_status = @import("../../fight/status.zig");
 
@@ -71,10 +73,20 @@ pub fn cmd_status(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
+pub fn cmd_blood(call: Control.Call) ?[]const u8 {
+    const stacks = std.fmt.parseInt(u3, call.args.next() orelse "", 10) catch
+        return "err bad count";
+    if (stacks > Blood.max) return "err too many stacks";
+    call.game.player.blood = .{ .stacks = stacks };
+    return "ok";
+}
+
 pub fn cmd_level(call: Control.Call) ?[]const u8 {
     const named_weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";
-    if (Skilltree.twigs.get(named_weapon) == null) return "err no levels";
+    const levels = Skilltree.twigs.get(named_weapon) != null or
+        weapon_set.id_of(named_weapon) != null;
+    if (!levels) return "err no levels";
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
     call.game.skilltree.set_blade_level(named_weapon, level);
@@ -84,6 +96,12 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
 pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
     const weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";
+    if (weapon_set.id_of(weapon)) |set| {
+        const skilltree = &call.game.skilltree;
+        if (skilltree.vampire_sets().get(set) == 0) skilltree.set_blade_level(weapon, 1);
+        call.game.player.sets = .{ .set = set, .levels = skilltree.vampire_sets() };
+        return "ok";
+    }
     // a class the bag holds comes into the right hand, in the slot of the one in hand
     const inventory = &call.game.inventory;
     if (@backingInt(weapon) < class.in_hand) {

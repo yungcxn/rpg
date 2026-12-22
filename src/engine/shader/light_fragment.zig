@@ -253,6 +253,36 @@ fn fogged(index: u32, steps: i32, p: @Vector(2, f32)) u32 {
     return ramp(haze_index, steps);
 }
 
+// a veil's cover at its ring's edge, what the depth past it adds, its most, the depth it is at its
+// thickest; how far the ring breathes
+const veil_near = 0.3;
+const veil_deeper = 0.5;
+const veil_most = 0.95;
+const veil_depth = 0.9;
+const veil_breath = 0.05;
+
+// the screen focus: the lit world dithered dark outside a breathing ring (layout.Veil)
+fn veiled(index: u32, p: @Vector(2, f32)) u32 {
+    const veil = &lights.buffer.veil;
+    if (veil.keep == 0) return index;
+    const dx = (p[0] - veil.x) / veil.pad;
+    const dy = (p[1] - veil.y) / (veil.pad * layout.veil_squash);
+    const far = @sqrt(dx * dx + dy * dy);
+    if (far < 1 - veil_breath) return index;
+    // sin and cos of five times the angle round the ring, by their polynomials
+    const c = dx / far;
+    const s = dy / far;
+    const sin5 = s * (5 + s * s * (16 * s * s - 20));
+    const cos5 = c * (5 + c * c * (16 * c * c - 20));
+    const edge = far + veil_breath * (sin5 * veil.wave_cos + cos5 * veil.wave_sin);
+    if (edge < 1) return index;
+    const depth = std.math.clamp((edge - 1) / veil_depth, 0, 1);
+    const cover = @min(veil_most, veil.keep * (veil_near + veil_deeper * depth));
+    if (bayer4_at(p) >= cover) return index;
+    const blends = depth < veil.blend_to and bayer4_at(p + @Vector(2, f32){ 2, 1 }) < 0.5;
+    return if (depth < veil.near_to or blends) veil.near else veil.far;
+}
+
 // -1.5..1.5 in quarters by art pixel parity, so band edges stipple on the ground
 fn bayer2(p: @Vector(2, f32)) f32 {
     const x = @mod(@floor(p[0]), 2.0);
@@ -313,7 +343,7 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
             const steps = ramp_steps(level + band_shift);
             out = shaded(index, steps, ground);
             if (light.warm * warm_max > bayer4_at(p)) out = lights.warm_of(out);
-            out = fogged(out, steps, p);
+            out = veiled(fogged(out, steps, p), p);
         }
     }
     out_color.* = color.out(out);

@@ -71,6 +71,11 @@ fn is_dark(color: [3]f32) bool {
     return std.mem.eql(f32, &color, &daylight.dark);
 }
 
+/// how far the day has gone into night, 0 by day .. 1 once the sun is dark
+pub fn night_share(hour: f32) f32 {
+    return @as(f32, @floatFromInt(by_night(0xff, hour))) / 0xff;
+}
+
 pub fn by_night(color: u32, hour: f32) u32 {
     return daylight.by_night(color, sun(hour));
 }

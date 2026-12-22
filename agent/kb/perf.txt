@@ -433,3 +433,8 @@ sources (2026-12-18; vendor guides by name above are their current web versions)
 - Fabian, Data-oriented design (sorting), dataorienteddesign.com/dodbook/
 - Marshall 2000, More AI in less processor time: egocentric AI, Game Developer
 - Panchenko 2019, BOLT, CGO, arxiv.org/abs/1807.06735
+
+vampire sets (2026-12-22, test/perf/vampire_sets.txt, release): scene p50 0.15 -> 0.058 ms, worst
+0.43 -> 0.27: Sorted.sort shifted each of an fx layer's hundreds at one key past every standing
+sprite alone, now a run moves as a block, and the layers are added last. view/fight/Layer.zig: an
+undefined layer (its default is a 100 KB copy), rows cleared as they are touched, flat runs tinted.

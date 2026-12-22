@@ -63,6 +63,20 @@ test "the vampire's chews sit just under the crunch they follow" {
     });
 }
 
+test "the vampire's mist step is a breath under the human's roll" {
+    try pinned(&.{.{ .sound = .vamp_mist, .like = .roll, .over = -5 }});
+}
+
+// the levels the user picked by ear: the creak under the crunch, the fist over it
+test "the vampire's drain and grip sit by his bite's crunch" {
+    try pinned(&.{
+        .{ .sound = .vamp_pull, .like = .vamp_bite_crunch },
+        .{ .sound = .vamp_grip_taut, .like = .vamp_bite_crunch, .over = -4 },
+        .{ .sound = .vamp_grip_snap, .like = .vamp_bite_crunch, .over = 2 },
+        .{ .sound = .vamp_grip_burst, .like = .vamp_bite_crunch, .over = -1 },
+    });
+}
+
 // lu against what they ride on or stand in for (plans/forms.txt loudness): a paw layer
 // about as loud as the step it rides on (heavy: the user 2026-12-04), the roar over a swipe,
 // what stands in for the human's a lu under it, the breath far under a step, the growl under
@@ -508,5 +522,30 @@ test "the combo's step sits under the hit it rides on, its cadence near it" {
     try pinned(&.{
         .{ .sound = .combo_step, .like = .thwack, .over = -5 },
         .{ .sound = .combo_end, .like = .thwack, .over = -1.4 },
+    });
+}
+
+// lu by the bite's crunch: a nip and a drop under it, what fills the screen over it; each main
+// sound's two other ideas as loud as the one that plays
+test "the vampire's bats sit by his bite's crunch, the cloud and the rush over it" {
+    try pinned(&.{
+        .{ .sound = .vamp_flick, .like = .vamp_bite_crunch },
+        .{ .sound = .vamp_nip, .like = .vamp_bite_crunch, .over = -3 },
+        .{ .sound = .vamp_sip, .like = .vamp_bite_crunch, .over = -6 },
+        .{ .sound = .vamp_bats_in, .like = .vamp_bite_crunch, .over = -6 },
+        .{ .sound = .vamp_bats_off, .like = .vamp_bite_crunch, .over = -2 },
+        .{ .sound = .vamp_gather, .like = .vamp_bite_crunch, .over = -2 },
+        .{ .sound = .vamp_gather_ready, .like = .vamp_bite_crunch, .over = -3 },
+        .{ .sound = .vamp_cloud, .like = .vamp_bite_crunch, .over = 4 },
+        .{ .sound = .vamp_cloud_bite, .like = .vamp_bite_crunch, .over = -1 },
+        .{ .sound = .vamp_cloud_home, .like = .vamp_bite_crunch, .over = -1 },
+        .{ .sound = .vamp_ward_wing, .like = .vamp_bite_crunch, .over = -5 },
+        .{ .sound = .vamp_ward_dart, .like = .vamp_bite_crunch, .over = -5 },
+        .{ .sound = .vamp_ward_fling, .like = .vamp_bite_crunch },
+        .{ .sound = .vamp_ward_catch, .like = .vamp_bite_crunch },
+        .{ .sound = .vamp_ward_full, .like = .vamp_bite_crunch, .over = 2 },
+        .{ .sound = .vamp_rush, .like = .vamp_bite_crunch, .over = 6 },
+        .{ .sound = .vamp_rush_tear, .like = .vamp_bite_crunch, .over = 3 },
+        .{ .sound = .vamp_rush_whole, .like = .vamp_bite_crunch },
     });
 }

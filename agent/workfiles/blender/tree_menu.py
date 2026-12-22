@@ -1217,35 +1217,46 @@ def wolf():
 
 
 def vampire():
-    ctrl = [M(444, 600, -10), M(380, 616, -14), M(310, 612, -18), M(250, 624, -20),
-            M(200, 646, -20)]
+    ctrl = [M(444, 600, -10), M(380, 616, -14), M(310, 612, -18), M(240, 624, -20),
+            M(180, 640, -20), M(138, 664, -20)]
     out = exit_s(spline(ctrl))
     pts = tube("bough_vamp", ctrl, 24, 7, "bark", seed=150, flare=0.35, sink=4, power=0.6,
                gnarl=0.1, taper=(26, 1.2))
     tube("bough_vamp_dark", ctrl, 24, 7, "bark_dark", seed=150, flare=0.35, sink=4, power=0.6,
          gnarl=0.1, collar=0.0, grow=(out + 20, out + 50), taper=(26, 1.2))
-    spurs = [("red_eyes", 74, (-6, -30)), ("vampire_drain", 108, (-2, -37)),
-             ("swarm_2", 134, (-2, -34)), ("shield_2", 196, (-8, -26)),
-             ("drain_3", 164, (-4, -31))]
-    for nid, s, (ox, oy) in spurs:
+    # a briar cane a weapon set, its level 2 on the way up, its level 3 at the tip
+    canes = [(("red_eyes",), 72, (-1, -34), -3), (("vampire_drain", "drain_3"), 106, (-17, -82), 3),
+             (("swarm_2", "swarm_3"), 143, (-19, -69), 2),
+             (("vein_2", "vein_3"), 177, (-18, -80), 3),
+             (("shadow_2", "shadow_3"), 214, (-20, -71), 2),
+             (("forge_2", "forge_3"), 249, (-19, -75), 3), (("shield_2",), 286, (-13, -34), 1)]
+    L0 = length(pts)
+    for ids, s, (ox, oy), bow in canes:
         q, t = at_s(pts, s)
         end = add(q, (ox, -6, -oy))
-        bow = 4 if ox < -4 else -3
-        sp = tube(f"vamp_{nid}", [q, add(q, (ox * 0.3 + bow, -3, -oy * 0.4)),
-                                  add(q, (ox * 0.7 + bow * 0.6, -5, -oy * 0.75)), end], 8.5, 2.6,
-                  "bark", seed=160 + s, flare=0.9, power=0.5, taper=(10, 0.8))
+        r0 = min(8.0, 0.6 * (24 + (7 - 24) * (s / L0) ** 0.6))
+        way = [q, add(q, (ox * 0.1 + bow, -3, -oy * 0.38)),
+               add(q, (ox * 0.45 + bow * 0.7, -5, -oy * 0.74)), end]
+        shape = {"seed": 160 + s, "flare": 0.8, "power": 0.6, "taper": (12, 0.8)}
+        pair = len(ids) == 2
+        # red_eyes stands where the bough is still trunk bark, the rest grow out of its dark
+        dark = ids[0] != "red_eyes"
+        sp = tube(f"vamp_{ids[0]}", way, r0, 2.2, "bark_dark" if dark else "bark", **shape)
+        if dark:
+            tube(f"vamp_{ids[0]}_light", way, r0, 2.2, "bark", collar=0.0, grow=(18, 40), **shape)
         Ls = length(sp)
-        for k, (f, side) in enumerate(((0.28, -1), (0.48, 1), (0.68, -1))):
+        thorns = 7 if pair else 3
+        for k in range(thorns):
+            f = 0.28 + (0.52 if pair else 0.4) * (k + 0.6 * hash1(k, s) - 0.3) / (thorns - 1)
+            side = 1 if (k + s) % 2 else -1
             c, tt = at_s(sp, Ls * f)
-            rr = 8.5 + (2.6 - 8.5) * f ** 0.5
+            rr = r0 + (2.2 - r0) * f ** 0.6
             n = norm(cross(tt, (0, 1, 0)))
-            cone(f"vamp_{nid}_thorn{k}", add(c, mul(n, side * rr * 0.5)),
+            cone(f"vamp_{ids[0]}_thorn{k}", add(c, mul(n, side * rr * 0.5)),
                  add(add(c, mul(n, side * (rr + 7))), add(mul(tt, 5), (0, -3, 0))), 2.2, "thorn")
-        node(nid, "vampire", sp, Ls - 1)
-        # the finisher's light runs down the drain's spur, along the bough and up its own
-        if nid == "drain_3":
-            LEADS[nid] = LEADS["vampire_drain"][::-1] + LEADS[nid]
-    L0 = length(pts)
+        if pair:
+            node(ids[0], "vampire", sp, Ls * 0.5)
+        node(ids[-1], "vampire", sp, Ls - 1, prev=ids[0] if pair else None)
     for k in range(int((L0 - out - 34) / 14) + 1):
         s = out + 30 + k * 14
         q, t = at_s(pts, s)
@@ -1254,9 +1265,8 @@ def vampire():
         r = 24 + (7 - 24) * ((s / L0) ** 0.6)
         cone(f"vamp_thorn{k}", add(q, mul(nrm, side * r * 0.75)), add(q, mul(nrm, side * (r + 6))),
              1.9, "thorn")
-    mass("vamp_a", 300, 576, 46, 40, "leaf_red", 630, clumps=4, wood="bark_dark")
-    mass("vamp_b", 196, 616, 32, 36, "leaf_red", 631, clumps=3, wood="bark_dark")
-    mass("vamp_c", 194, 650, 18, -12, "leaf_red", 632, start=pts[-1], clumps=3, wood="bark_dark")
+    mass("vamp_a", 114, 636, 36, 36, "leaf_red", 630, clumps=4, wood="bark_dark")
+    mass("vamp_b", 134, 670, 22, -12, "leaf_red", 632, start=pts[-1], clumps=3, wood="bark_dark")
 
 
 def build():

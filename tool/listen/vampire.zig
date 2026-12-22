@@ -15,39 +15,27 @@ const bites = Clip.times("tap heavy\nstep 80\n", 2);
 const drained = "status 0 wound 3\nhold heavy\nstep 200\nrelease\nstep 60\n";
 const gripped = "node drain_3\nstatus 0 wound 3\nhold heavy\nstep 90\nrelease\nstep 90\n";
 
-fn drain(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip {
-    return .{
-        .name = name,
-        .form = .vampire,
-        .at = .{ .mob = 32 },
-        .only = .initMany(&.{.vamp_pull_a}),
-        .swap = swap,
-        .script = drained,
-    };
-}
-
-fn grip(comptime name: []const u8, comptime swap: []const [2]sim.recipe.Id) Clip {
-    return .{
-        .name = name,
-        .form = .vampire,
-        .at = .{ .mob = 32 },
-        .only = .initMany(&.{ .vamp_grip_taut, .vamp_grip_snap_a, .vamp_grip_burst_a }),
-        .swap = swap,
-        .script = gripped,
-    };
-}
-
 pub const clips = [_]Clip{
-    drain("drain_a", &.{}),
-    drain("drain_b", &.{.{ .vamp_pull_a, .vamp_pull_b }}),
-    drain("drain_c", &.{.{ .vamp_pull_a, .vamp_pull_c }}),
-    grip("grip_a", &.{}),
-    grip("grip_b", &.{
-        .{ .vamp_grip_snap_a, .vamp_grip_snap_b }, .{ .vamp_grip_burst_a, .vamp_grip_burst_b },
-    }),
-    grip("grip_c", &.{
-        .{ .vamp_grip_snap_a, .vamp_grip_snap_c }, .{ .vamp_grip_burst_a, .vamp_grip_burst_c },
-    }),
+    .{
+        .name = "mist",
+        .form = .vampire,
+        .only = .initMany(&.{.vamp_mist}),
+        .script = Clip.times("hold right\ntap roll\nstep 60\n", 2),
+    },
+    .{
+        .name = "drain",
+        .form = .vampire,
+        .at = .{ .mob = 32 },
+        .only = .initMany(&.{.vamp_pull}),
+        .script = drained,
+    },
+    .{
+        .name = "grip",
+        .form = .vampire,
+        .at = .{ .mob = 32 },
+        .only = .initMany(&.{ .vamp_grip_taut, .vamp_grip_snap, .vamp_grip_burst }),
+        .script = gripped,
+    },
     .{
         .name = "bite",
         .form = .vampire,

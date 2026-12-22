@@ -2,6 +2,7 @@
 
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
+const weapon_set = @import("vampire/weapon_set.zig");
 const BranchRow = @import("../BranchRow.zig");
 const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
@@ -13,6 +14,8 @@ pub const talons = struct {
     pub const class: combat.Class = .{
         .kind = .form,
         .own_hit_look = true,
+        .stop = weapon_set.stop,
+        .walks_from = 2,
         .charge = .{ .min = 0, .full = bite.windup + 1, .max = drain_most },
     };
     pub const moves = talon_moves;
@@ -25,7 +28,7 @@ pub const talons = struct {
         .motions = .{
             .bite = .vamp_bite_coil,
             .drain = .vamp_bite_gulp,
-            .grip = .vamp_grip_snap_a,
+            .grip = .vamp_grip_snap,
         },
     };
     pub const hit_sprays = Spray.none;

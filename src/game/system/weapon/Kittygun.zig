@@ -161,6 +161,7 @@ fn round_of(move: combat.Move) Shots.Kind {
         .reach_level, .reach_run => .bullet,
         .run_hop, .late_light, .late_heavy, .lunge, .back_cut, .side_cut, .caught => .bullet,
         .catch_cut, .level1, .level2, .level3, .level4, .level5 => .bullet,
+        .channel, .channeled => .bullet,
     };
 }
 

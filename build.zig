@@ -190,6 +190,7 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "art", .module = libs.art },
         .{ .name = "chunk", .module = file_module(b, "src/game/art/base/chunk.zig") },
         .{ .name = "digits", .module = file_module(b, "src/game/art/base/digits.zig") },
+        .{ .name = "run", .module = file_module(b, "src/game/art/base/run.zig") },
         .{ .name = "Stamp", .module = file_module(b, "src/game/art/base/Stamp.zig") },
         engine.get("shader/dither.zig"),
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/form/cyborg_band.zig") },
@@ -478,6 +479,8 @@ fn tools(
     tool_step(b, "listen", listen, "Ambience clips as wav, see tool/listen.zig");
 
     // the pixel art tool: zig build px -- <cmd> (agent/tool/px.zig)
+    const vampire_drawn = file_module(b, "src/game/art/form/vampire/drawn.zig");
+    vampire_drawn.addImport("palette", libs.palette);
     const px = host_module(b, "agent/tool/px.zig", .fast, &.{
         .{ .name = "png", .module = libs.png },
         .{ .name = "image", .module = libs.image },
@@ -490,7 +493,7 @@ fn tools(
         engine.host.get("shader/dither.zig"),
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "font_face", .module = file_module(b, "src/game/art/base/font_face.zig") },
-        .{ .name = "vampire_ink", .module = file_module(b, "src/game/art/form/vampire/ink.zig") },
+        .{ .name = "vampire_drawn", .module = vampire_drawn },
     });
     tool_step(b, "px", px, "Pixel art tool, see agent/tool/px.zig");
 

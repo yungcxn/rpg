@@ -59,6 +59,7 @@ timing: bool = false,
 split: Split = .{},
 probe: Probe = .{},
 tints: [layout.tints_max][16]u4,
+mix: [16]u4,
 
 /// validate: the vulkan validation layer, in a debug build only
 pub fn init(
@@ -155,6 +156,7 @@ pub fn init(
         .timestamp_mask = timestamp_mask,
         .ms_per_timestamp_tick = props.limits.timestampPeriod / ns_per_ms,
         .tints = config.tints,
+        .mix = config.mix,
     };
 }
 
@@ -182,6 +184,7 @@ pub fn reload_art(self: *@This(), config: draw.Config) vk_result.Error!void {
     try vk_result.require_success(c.vkDeviceWaitIdle(self.base.device));
     try self.resources.reload_atlases(self.queue.graphics, self.command, &config.atlases);
     self.tints = config.tints;
+    self.mix = config.mix;
 }
 
 // the counter bits of the graphics queue's family, 0 for none
@@ -366,6 +369,7 @@ fn draw_frame(
     sprites: []const layout.Sprite,
     lights: []const layout.Light,
     remaps: layout.Remaps,
+    veil: layout.Veil,
     viewport: [4]f32,
     art: c.VkExtent2D,
     clear: [4]f32,
@@ -411,6 +415,8 @@ fn draw_frame(
     const light_slot = resources.lights.write(frame_index, layout.PackedLight, capped);
     const remaps_at = @offsetOf(layout.Lights, "remaps");
     resources.lights.write_at(frame_index, remaps_at, std.mem.asBytes(&remaps));
+    const veil_at = @offsetOf(layout.Lights, "veil");
+    resources.lights.write_at(frame_index, veil_at, std.mem.asBytes(&veil));
     push.light_count = light_slot[1];
 
     try self.command.record_command_buffer(
@@ -597,7 +603,8 @@ pub fn render(self: *@This(), drawn: draw.Frame) vk_result.Error!void {
         &push,
         drawn.sprites,
         drawn.lights,
-        layout.Remaps.of(drawn.warm, &self.tints),
+        layout.Remaps.of(drawn.warm, &self.tints, &self.mix),
+        drawn.veil,
         fit_now.viewport,
         .{
             .width = @as(u32, @intFromFloat(fit_now.view[0])) + 1,

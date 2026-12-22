@@ -432,21 +432,49 @@ pub const strings: Strings = .{
             .name = "Red eyes",
             .about = "Red eyes with a faint glow behind the head.",
         },
+        .vampire_drain = .{
+            .name = "Slash&Drink 2 of 3",
+            .about = "Walk while you drain, both hands, further.",
+        },
+        .drain_3 = .{
+            .name = "Slash&Drink 3 of 3",
+            .about = "The grip: let a long drain go, wounds burst.",
+        },
         .swarm_2 = .{
-            .name = "Bat swarm 2 of 2",
-            .about = "More bats in a wider fan that heal on return.",
+            .name = "Batcall 2 of 3",
+            .about = "Two bats that hop on, a wide cloud that heals.",
+        },
+        .swarm_3 = .{
+            .name = "Batcall 3 of 3",
+            .about = "Three bats, three hops, a cloud that throws.",
+        },
+        .vein_2 = .{
+            .name = "Veinleash 2 of 3",
+            .about = "A longer lash, and the veins pump harder.",
+        },
+        .vein_3 = .{
+            .name = "Veinleash 3 of 3",
+            .about = "Held to full, the reel veins all around you.",
+        },
+        .shadow_2 = .{
+            .name = "Shadow 2 of 3",
+            .about = "The wings throw a broken crescent, further.",
+        },
+        .shadow_3 = .{
+            .name = "Shadow 3 of 3",
+            .about = "Held to full, dive and leap out as the beast.",
+        },
+        .forge_2 = .{
+            .name = "Bloodslash 2 of 3",
+            .about = "A bigger sword, and the whirl can be held.",
+        },
+        .forge_3 = .{
+            .name = "Bloodslash 3 of 3",
+            .about = "A great sword, and the whirl shoots its blades.",
         },
         .shield_2 = .{
             .name = "Blood shield 2 of 2",
             .about = "A bigger sphere that fades slower and pushes.",
-        },
-        .vampire_drain = .{
-            .name = "Wide drain",
-            .about = "The hand drain reaches further.",
-        },
-        .drain_3 = .{
-            .name = "The grip",
-            .about = "Let a long drain go: every wound bursts.",
         },
         .scariness_2 = .{
             .name = "Scariness 2 of 3",
@@ -487,7 +515,10 @@ pub const strings: Strings = .{
         .tools = .init(.{
             .overdrive_punch = "Overdrive punch",
             .beam_saber = "Beam saber",
-            .bat_swarm = "Bat swarm",
+            .bat_swarm = "Batcall",
+            .vein_leash = "Veinleash",
+            .abyss_shadow = "Shadow",
+            .blood_forge = "Bloodslash",
             .blood_shield = "Blood shield",
             .howl = "Howl",
         }),
@@ -502,6 +533,13 @@ pub const strings: Strings = .{
         .not_yet = "Not yet",
         .more_enhancers = .{ "Needs {d} more enhancer", "Needs {d} more enhancers" },
     },
+    .sets = .init(.{
+        .slash_drink = "Slash&Drink",
+        .batcall = "Batcall",
+        .veinleash = "Veinleash",
+        .shadow = "Shadow",
+        .bloodslash = "Bloodslash",
+    }),
     .signs = .init(.{
         .east_road = .{
             .who = "Sign",

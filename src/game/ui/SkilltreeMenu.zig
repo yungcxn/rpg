@@ -397,6 +397,43 @@ test "status: every node in every reachable state of its chain" {
     try t.expectEqual(Status.buyable, status(&poor, .punch_2));
 }
 
+test "a vampire set's level 2 needs its tool, its level 3 its level 2, and up steps the cane" {
+    const t = std.testing;
+    const Set = struct { node.Track, ?node.Tool, node.Id, node.Id };
+    for ([_]Set{
+        .{ .drain, null, .vampire_drain, .drain_3 },
+        .{ .swarm, .bat_swarm, .swarm_2, .swarm_3 },
+        .{ .vein, .vein_leash, .vein_2, .vein_3 },
+        .{ .shadow, .abyss_shadow, .shadow_2, .shadow_3 },
+        .{ .forge, .blood_forge, .forge_2, .forge_3 },
+    }) |set| {
+        const track, const tool, const second, const third = set;
+        var skilltree: Skilltree = .{ .enhancers = 5, .owned_forms = .initOne(.vampire) };
+        if (tool) |needed| {
+            skilltree.tools = .full;
+            skilltree.tools.remove(needed);
+            try t.expectEqual(Status.no_tool, status(&skilltree, second));
+            hold_to_buy(&skilltree, second);
+            hold_to_buy(&skilltree, third);
+            try t.expectEqual(@as(u3, 1), skilltree.level(track));
+            skilltree.tools = .initOne(needed);
+        }
+        try t.expectEqual(Status.locked, status(&skilltree, third));
+        for ([_]node.Id{ third, second }) |node_id| hold_to_buy(&skilltree, node_id);
+        try t.expectEqual(@as(u3, 2), skilltree.level(track));
+        hold_to_buy(&skilltree, third);
+        try t.expectEqual(@as(u3, 3), skilltree.level(track));
+        try t.expectEqual(@as(u16, 0), skilltree.enhancers);
+        try t.expectEqual(@as(?node.Id, third), neighbor(second, .{ 0, -1 }));
+        try t.expectEqual(@as(?node.Id, second), neighbor(third, .{ 0, 1 }));
+    }
+}
+
+fn hold_to_buy(skilltree: *Skilltree, node_id: node.Id) void {
+    var menu: Menu = .{ .selected = node_id };
+    for (0..hold_ticks) |_| _ = menu.step(skilltree, .{ .confirm = true });
+}
+
 test "the view glides to the cursor's node without a snap and settles" {
     const t = std.testing;
     var skilltree: Skilltree = .{};

@@ -41,14 +41,15 @@ const entity_mob = @import("../../entity/mob.zig");
 const test_util = @import("../test_util.zig");
 const hp = @import("../../fight/hp.zig");
 const down_stop = 3;
-pub const max_stop = 9;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
 const feels = std.EnumArray(combat.Weight, Feel).init(.{
     .graze = .{ .stop = 0, .shake = 0, .flash = false },
+    .flown = .{ .stop = 0, .shake = flown_shake, .flash = false },
     .light = .{ .stop = hit_stop_ticks, .shake = shake_ticks, .flash = false },
     .heavy = .{ .stop = 5, .shake = 9, .flash = true },
     .big = .{ .stop = 7, .shake = 12, .flash = true },
 });
+const flown_shake = 3;
 const clink_stop_ticks = 2;
 // an object's hit box in its tile, px
 const object_inset = 2;
@@ -146,7 +147,7 @@ pub fn hit_mob_plain(
         const clink = own orelse scene.mobs.row(i).clink_sound;
         system_fx_particle.spark_off(scene.parts, middle, foot, from, 8);
         scene.play_at(clink, middle[0]);
-        scene.juice.hit_stop = clink_stop_ticks;
+        if (weight != .flown) scene.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
     const heard: ?recipe.Id = switch (hit) {
@@ -158,7 +159,7 @@ pub fn hit_mob_plain(
     if (heard) |heard_id| scene.play_at(heard_id, middle[0]);
     if (hit == .rolled) {
         scene.parts.burst(.dust, .{ middle[0], foot + fixed.one }, 1, 6, 1.0, 0.2);
-        scene.juice.hit_stop = clink_stop_ticks;
+        if (weight != .flown) scene.juice.hit_stop = clink_stop_ticks;
         return 0;
     }
     fx_combo.landed(scene, middle[0]);
@@ -166,6 +167,7 @@ pub fn hit_mob_plain(
     const plates = scene.mobs.fatigue[i];
     if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);
     impact_by(scene, weight, down or hit == .broke);
+    if (weight == .flown) scene.mobs.jolted[i] = scene.tick;
     const halves = taken / hp.half_heart;
     if (!draws_own_hits(scene)) {
         system_fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
@@ -335,19 +337,27 @@ pub fn burst_at(
 }
 
 /// a blow's impact held `ticks` longer than its weight's (Dreck's plunge by its level): the
-/// freeze never past `max_stop`, the shake `deepen_shake` px a tick more, the flash only on a
-/// weight that flashes
+/// freeze never past `combat.max_stop`, the shake `deepen_shake` px a tick more, the flash only
+/// on a weight that flashes
 pub fn deepen(scene: Scene, weight: combat.Weight, ticks: u8) void {
     const feel = feels.get(weight);
-    scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + ticks, max_stop));
+    scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + ticks, combat.max_stop));
     scene.juice.shake = @max(scene.juice.shake, feel.shake + deepen_shake * ticks);
     if (feel.flash) scene.juice.impact = @max(scene.juice.impact, impact_ticks + ticks);
 }
 
+/// the shake and flash of `weight` for a blow that flew: felt, the world never held
+pub fn jar(scene: Scene, weight: combat.Weight) void {
+    const feel = feels.get(weight);
+    scene.juice.shake = @max(scene.juice.shake, feel.shake);
+    if (feel.flash) scene.juice.impact = @max(scene.juice.impact, impact_ticks);
+}
+
 fn impact_by(scene: Scene, weight: combat.Weight, felled: bool) void {
     const feel = feels.get(weight);
-    const extra: u8 = if (felled) down_stop else 0;
-    scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + extra, max_stop));
+    const extra: u8 = if (felled and weight != .flown) down_stop else 0;
+    const most = class.by_weapon.getPtrConst(scene.player.fighter()).stop.most;
+    scene.juice.hit_stop = @max(scene.juice.hit_stop, @min(feel.stop + extra, most));
     scene.juice.shake = @max(scene.juice.shake, feel.shake);
     if (feel.flash) scene.juice.impact = impact_ticks;
 }

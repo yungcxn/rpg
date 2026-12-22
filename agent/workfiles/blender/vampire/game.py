@@ -16,7 +16,7 @@ _spec.loader.exec_module(K)
 V = K.V
 
 CELL, GROUND, TILT, BONES, PARTS = K.CELL, K.GROUND, K.TILT, K.BONES, K.PARTS
-MARKS = {"face": "face", "hand": "hand.R", "hand_l": "hand.L"}
+MARKS = {"face": "face", "neck": "neck", "hand": "hand.R", "hand_l": "hand.L"}
 ACTIONS = dict(K.ACTIONS)
 
 SHOTS = list(V.SHOTS)
@@ -103,3 +103,109 @@ for i, (name, poses) in enumerate(DRAINS.items()):
         back = V.BACK + V.WINGS + lifted if f == "up" else []
         SHOTS.append((f"vamp_{name}_{f}", name, f, [base + STEP * k for k in range(len(poses))],
                       back))
+
+# the other four weapon sets' moves, a strip each in play order: sets.py's own poses and hidden
+# parts by their move and frame there, the frames the final mockup strips show
+# (agent/tool/px/form/vampire_sets/); standing is the look's idle; the coat wings, the beast and
+# the crescent are drawn by code
+SETS = 5000
+SET_FRAMES = {
+    "flick": [("flick", k) for k in (1, 2, 3, 4)],
+    "cloud": [("cloud", k) for k in (1, 2, 3, 4, 6, 7)],
+    "ward": [("ward", k) for k in (1, 2, 3)] + [("rush", k) for k in (1, 2, 3, 4)],
+    "lash": [("lash", k) for k in (1, 2, 3, 7)],
+    "haul": [("haul", k) for k in (6, 1, 2, 3, 4, 5)],
+    "tear": [("tear", k) for k in (1, 2, 3, 4, 5, 6, 7, 8)],
+    "reel": [("reel", k) for k in (1, 2, 3, 4, 5)],
+    "jaws": [("point", k) for k in (1, 2, 4)],
+    "jaws_hold": [("kneel", k) for k in (1, 2, 3)],
+    "wings": [("wingshot", k) for k in (1, 2, 11, 12, 13, 3, 14, 20, 4, 5, 6, 7, 15, 16, 17, 18, 19,
+                                        8, 9)],
+    "sword": [("conduct", k) for k in (1, 2, 3, 6, 4)],
+    "whirl": [("magic", k) for k in (4, 5, 9, 8, 11)],
+}
+
+
+# an arm by its two joints: forward swing and sideways lift (90 out to the side, 180 overhead)
+def arm(swing, lift, bend=0, turn=0):
+    return {"upperarm.R": (swing, 0, lift), "forearm.R": (bend, 0, turn)}
+
+
+def arms(swing, lift, bend=0, turn=0):
+    left = {"upperarm.L": (swing, 0, -lift), "forearm.L": (bend, 0, -turn)}
+    return dict(arm(swing, lift, bend, turn), **left)
+
+
+# an arm driven straight ahead vanishes in front of the body (facing down) or behind it (facing
+# up): there it goes ahead and out to the side, low facing down, high facing up, so the hand
+# clears the coat (facing up the other hand stays under it, a lone px at the hem reads as dirt);
+# by the frame's place in its strip
+TUCKED = {"upperarm.L": (0, 0, 0), "forearm.L": (0, 0, 0)}
+COCKED = arm(0, 85, 0, 70)
+OUT = arm(0, 70, 0, 25)
+LOW = {"down": arm(-10, 52), "up": dict(arm(-10, 48), **TUCKED)}
+AHEAD = {"down": arm(-20, 64), "up": dict(arm(-20, 108), **TUCKED)}
+BOTH_AHEAD = {"down": arms(-20, 62), "up": arms(-20, 112)}
+COLLAR = {14: arm(0, 84, 0, 80), 15: arm(0, 62, 0, 100)}
+SET_TWEAKS = {
+    ("flick", "down"): {0: COCKED, 1: AHEAD["down"], 2: OUT},
+    ("flick", "up"): {0: COCKED, 1: AHEAD["up"], 2: OUT},
+    ("cloud", "down"): {2: BOTH_AHEAD["down"], 3: arms(-10, 75, 0, 25)},
+    ("cloud", "up"): {2: arms(-10, 112), 3: arms(-10, 75, 0, 25)},
+    ("ward", "down"): {1: arms(-25, 78), 2: arms(-10, 92, 0, 20), 4: {"root": ("loc", 0, 0, 1.6)}},
+    ("ward", "up"): {1: arms(-10, 72, 0, 20), 2: arms(-10, 92, 0, 20)},
+    ("lash", "down"): {0: COCKED, 1: AHEAD["down"], 2: LOW["down"]},
+    ("lash", "up"): {0: arm(0, 81, 0, 70), 1: AHEAD["up"], 2: dict(arm(-10, 52), **TUCKED)},
+    ("haul", "down"): {1: AHEAD["down"], 2: arm(0, 118), 3: arm(0, 136), 4: arm(-40, -20)},
+    ("haul", "up"): {1: AHEAD["up"], 2: arm(0, 118), 3: arm(0, 136),
+                     4: dict(arm(0, 66, 0, 25), pivot=(18, 0, 0), spine=(6, 0, 0), **TUCKED)},
+    ("tear", "down"): {0: arms(-45, 30, -20, -80), 1: arms(10, 70, -90), 2: arms(20, 80, -100),
+                       3: arms(-50, 25), 4: arms(20, 85, -100), 5: arms(0, 130),
+                       6: arms(0, 60)},
+    ("tear", "up"): {0: BOTH_AHEAD["up"], 1: arms(0, 85, 0, 60),
+                     2: dict(arms(20, 80, 0, 75), pivot=(-20, 0, 0), spine=(-12, 0, 0)),
+                     3: BOTH_AHEAD["up"], 4: arms(10, 80, 0, 80), 5: arms(0, 135),
+                     6: arms(0, 65)},
+    ("reel", "down"): {1: arm(0, 135), 2: arm(0, 112), 3: OUT, 4: LOW["down"]},
+    ("reel", "up"): {1: arm(0, 135), 2: arm(0, 112), 3: OUT, 4: LOW["up"]},
+    ("jaws", "down"): {0: COCKED, 1: AHEAD["down"]},
+    ("jaws", "up"): {0: COCKED, 1: AHEAD["up"]},
+    ("jaws_hold", "down"): {1: arm(-40, 40)},
+    ("jaws_hold", "up"): {1: dict(LOW["up"], pivot=(14, 0, 0), spine=(6, 0, 0))},
+    ("jaws_hold", "right"): {1: arm(-50, 0)},
+    ("wings", "down"): {3: arms(55, 35, -30), 4: arms(20, 36, 0, 55), 6: arms(25, 28, -60),
+                        9: arms(-35, 40), **COLLAR},
+    ("wings", "up"): {3: {"neck": (-2, 0, 0)}, 4: arms(20, 36, 0, 55), 6: arms(25, 28, -60),
+                      7: arms(35, 28, -80), 8: arms(50, 30, -40), 9: arms(-25, 45),
+                      **COLLAR},
+    ("wings", "right"): {3: arm(43, 39, -30), 8: arm(40, 26, -40)},
+    ("sword", "down"): {0: arm(0, 132), 1: LOW["down"], 2: COCKED, 3: AHEAD["down"]},
+    ("sword", "up"): {0: arm(0, 132), 1: LOW["up"], 2: COCKED,
+                      3: dict(arm(-20, 112), **TUCKED)},
+    ("whirl", "down"): {0: arms(0, 88, 0, 15), 1: BOTH_AHEAD["down"]},
+    ("whirl", "up"): {0: arms(0, 88, 0, 15), 1: BOTH_AHEAD["up"]},
+}
+# facing up: the coat covers the back hair (V.BACK), the mantle seams under the collar where the
+# body leaves its rest, the legs show as specks through the swung hem
+LEGS = [f"{part}.{side}" for part in ("shin", "boot") for side in ("L", "R")]
+SET_UP_HIDDEN = {"flick": ["mantle"], "reel": ["mantle"], "haul": LEGS, "tear": LEGS,
+                 "cloud": ["mantle"] + LEGS, "ward": ["mantle"] + LEGS}
+# the collar set and tugged: the hand the closed coat hides sideways shows facing down and up
+RIGHT_ARM = [part for part in V.ARMS if part.endswith(".R")]
+set_hidden = {shot[len("set_"):]: hidden for shot, _, _, _, hidden in S.SHOTS}
+for i, (name, picks) in enumerate(SET_FRAMES.items()):
+    for j, f in enumerate(("down", "up", "right")):
+        base = SETS + 200 * (3 * i + j)
+        ticks = [base + STEP * k for k in range(len(picks))]
+        tweaks = SET_TWEAKS.get((name, f), {})
+        ACTIONS[f"{name}_{f}"] = [
+            (tick, dict(S.ACTIONS[move][k][1], **tweaks.get(n, {})))
+            for n, (tick, (move, k)) in enumerate(zip(ticks, picks))]
+        hidden = [set_hidden[move][k] for move, k in picks]
+        if name == "wings" and f != "right":
+            for n in COLLAR:
+                hidden[n] = [part for part in hidden[n] if part not in RIGHT_ARM]
+        if f == "up":
+            hidden = [h if h is S.COATLESS else h + V.BACK + SET_UP_HIDDEN.get(name, [])
+                      for h in hidden]
+        SHOTS.append((f"vamp_{name}_{f}", f"{name}_{f}", f, ticks, hidden))

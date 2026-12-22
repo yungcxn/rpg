@@ -26,6 +26,9 @@ weapon: ?combat.Weapon,
 armed: bool = true,
 // the swap key cycles the cyborg's own arms (fight/form/cyborg.zig), not the right hand's
 arms: bool = false,
+// the swap key cycles the vampire's weapon sets (fight/form/vampire/weapon_set.zig), `weapon`
+// the first
+sets: bool = false,
 look: SheetStrip.Look,
 levels: []const Cells,
 tiles_wide: u8,
@@ -36,6 +39,8 @@ dash: i32,
 // whole stamina points
 dash_cost: u16,
 trail: Trail = .{},
+// its dash is mist (the vampire's): nothing touches it from its first tick to its last
+misty: bool = false,
 // the roll is two bounds, the second turning toward the stick (player/bound.zig)
 bounds: bool = false,
 idle_ticks: u32,

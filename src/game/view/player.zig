@@ -5,6 +5,8 @@ const game_overworld = @import("../overworld.zig");
 const Game = @import("../Game.zig");
 const GameView = @import("../View.zig");
 const Player = @import("../Player.zig");
+const mist_step = @import("form/vampire/mist_step.zig");
+const lighting = @import("../world/lighting.zig");
 const world_flora = @import("../world/flora.zig");
 const Sorted = @import("engine:Sorted.zig");
 const key_bias = @import("key_bias.zig");
@@ -65,8 +67,9 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             &game.player,
             &game.carry,
             figure,
-        ) orelse player_look.drawn(&game.player, figure);
-        sorted.add_keyed(body, feet_key);
+        ) orelse dusked(&game.player, player_look.drawn(&game.player, figure), game.hour());
+        const bodied = !game.player.niche.gone and mist_step.whole(&game.player);
+        if (bodied) sorted.add_keyed(body, feet_key);
         const bow_light = player_look.glow(&game.player, body);
         if (bow_light) |light| sorted.add_keyed(light, feet_key + key_bias.lit);
         view_form.add(sorted, game, look.draw_t, body, feet_key);
@@ -109,6 +112,18 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
     }
 
     return wade;
+}
+
+// the vampire's violet dusk dithered in as the night comes, in its own colours whatever the light
+// (lit, the night turned it all ink); his white flashes left alone
+fn dusked(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
+    if (player.form != .vampire or player.mode == .morph or player.flinching()) return body;
+    var night_cell: layout.Cell = @bitCast(body.cell);
+    night_cell.ticks = @intFromFloat(@round(lighting.night_share(hour) * layout.mix_whole));
+    if (night_cell.ticks == 0) return body;
+    var out = cell.unlit(body);
+    out.cell = @bitCast(night_cell);
+    return out;
 }
 
 pub fn add_ripple(sorted: *Sorted, player: *const Player, look: GameView) void {

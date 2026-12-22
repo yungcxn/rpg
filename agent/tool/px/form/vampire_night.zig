@@ -8,6 +8,7 @@ const FormStrip = @import("Strip.zig");
 const form_fx = @import("fx.zig");
 const Rig = @import("Rig.zig");
 const art = @import("art");
+const mist_fx = @import("vampire_drawn").mist;
 
 pub const width = 112;
 pub const blend_width = 48;
@@ -63,60 +64,9 @@ fn rig_of(env: Env, look: Look, part: []const u8) !Rig {
 
 fn cloud_colors(look: Look) [3]palette.Color {
     return switch (look) {
-        .cold => .{ .navy, .ink, .ink },
-        .dusk => .{ .purple, .ink, .navy },
+        .cold => mist_fx.cold,
+        .dusk => mist_fx.dusk,
     };
-}
-
-fn dark_cloud(
-    c: Canvas,
-    cx: f64,
-    cy: f64,
-    w: f64,
-    h: f64,
-    keep: f64,
-    i: usize,
-    g: [3]palette.Color,
-) void {
-    const y0: i64 = @intFromFloat(@trunc(cy - h));
-    const x0: i64 = @intFromFloat(@trunc(cx - w));
-    var y = y0;
-    while (y < y0 + @as(i64, @intFromFloat(h * 2)) + 2) : (y += 1) {
-        var x = x0;
-        while (x < x0 + @as(i64, @intFromFloat(w * 2)) + 2) : (x += 1) {
-            const xf: f64 = @floatFromInt(x);
-            const yf: f64 = @floatFromInt(y);
-            const ex = (xf - cx) / w;
-            const ey = (yf - cy) / h;
-            var e = ex * ex + ey * ey;
-            e += 0.18 * @sin(xf * 0.9 + form_fx.float(i)) * @cos(yf * 1.3 + form_fx.float(i) * 2);
-            if (e > 1) continue;
-            const color = color: {
-                if (e < 0.3) break :color g[0];
-                if (e < 0.7) break :color g[1];
-                break :color g[2];
-            };
-            if (e > 0.6 and !Canvas.keep_at(xf, yf, 0.8 - 0.3 * e)) continue;
-            if (keep < 1.0 and !Canvas.keep_at(xf + 1, yf + 2, keep)) continue;
-            c.put(xf, yf, color);
-        }
-    }
-}
-
-fn ribbon(c: Canvas, x0: f64, x1: f64, y: f64, phase: f64, thick: f64) void {
-    const n: usize = 28;
-    for (0..n) |k| {
-        const t = form_fx.float(k) / form_fx.float(n - 1);
-        const yy = y + @sin(t * 9 + phase) * 2.2;
-        c.disc(lerp(x0, x1, t), yy, 0.8 + (1 - @abs(t - 0.5) * 2) * thick, .red, 1.0);
-    }
-}
-
-fn eyes_pair(c: Canvas, x: f64, y: f64) void {
-    c.disc(x, y, 1.3, .red, 1.0);
-    c.disc(x + 4, y, 1.3, .red, 1.0);
-    c.put(x, y, .snow);
-    c.put(x + 4, y, .snow);
 }
 
 const Step = struct { body_x: ?f64, keep: f64, cloud: ?[4]f64 };
@@ -163,10 +113,12 @@ pub fn look_strip(env: Env, look: Look) ![]Canvas {
         const len = cloud[1] * 2.0;
         const rx = cloud[1] * 1.5;
         const ry = @max(2.5, cloud[2] * 0.55);
-        dark_cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, colors);
+        mist_fx.cloud(c.*, cx, ground - 4, rx, ry, cloud[3], i + 5, colors);
         if (cloud[1] > 9) {
-            ribbon(c.*, cx - len * 1.2, cx + len * 0.9, ground - 8, form_fx.float(i) * 1.3, 0.5);
-            eyes_pair(c.*, cx + cloud[1] * 0.7, ground - 6);
+            const tail = [2]f64{ cx - len * 1.2, ground - 8 };
+            const head = [2]f64{ cx + len * 0.9, ground - 8 };
+            mist_fx.ribbon(c.*, tail, head, form_fx.float(i) * 1.3, 0.5);
+            mist_fx.eyes(c.*, cx + cloud[1] * 0.7, ground - 6);
             c.line(
                 cx - len * 1.2 - 8,
                 ground - 8,

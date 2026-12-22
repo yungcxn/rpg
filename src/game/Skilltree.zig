@@ -3,6 +3,7 @@
 const std = @import("std");
 const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
+const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const Spot = @import("skilltree/Spot.zig");
 
 const Skilltree = @This();
@@ -12,7 +13,7 @@ pub const Owned = std.EnumSet(node.Id);
 const base_sheet = @import("art/base/sheet.zig");
 const combat = @import("fight/combat.zig");
 const hp = @import("fight/hp.zig");
-const world_enhancers = 111;
+const world_enhancers = 129;
 pub const pieces_per = 4;
 pub const heart_cap = 8 * hp.heart;
 pub const start_health = 3 * hp.heart;
@@ -151,10 +152,56 @@ pub const twigs = blk: {
 /// a weapon's blade level (kb/design/weapons.txt blade levels): 1, 2 with its rule node, 3 with
 /// its second; a weapon without a twig stays 1
 fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
-    // the talons' level is the drain's track (kb/design/forms.txt levels: a level opens the hold)
-    if (class == .talons) return @intCast(@min(3, self.level(.drain)));
+    // a set's level is its track's (kb/design/forms.txt levels: a level opens the hold)
+    if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
+}
+
+/// the vampire's weapon sets by level, 0 the ones whose tool is not found
+pub fn vampire_sets(self: *const Skilltree) weapon_set.Levels {
+    var out: weapon_set.Levels = undefined;
+    for (std.enums.values(weapon_set.Id)) |set| out.set(set, self.set_level(set));
+    return out;
+}
+
+// the tool a set comes with (none: his from the start) and its levels' track
+fn source_of(set: weapon_set.Id) struct { ?node.Tool, node.Track } {
+    return switch (set) {
+        .slash_drink => .{ null, .drain },
+        .batcall => .{ .bat_swarm, .swarm },
+        .veinleash => .{ .vein_leash, .vein },
+        .shadow => .{ .abyss_shadow, .shadow },
+        .bloodslash => .{ .blood_forge, .forge },
+    };
+}
+
+fn set_level(self: *const Skilltree, set: weapon_set.Id) u2 {
+    const tool, const track = source_of(set);
+    if (tool) |needed| if (!self.tools.contains(needed)) return 0;
+    return @intCast(self.level(track));
+}
+
+// 0: its tool not found
+fn put_set_level(self: *Skilltree, set: weapon_set.Id, to: u2) void {
+    const tool, const track = source_of(set);
+    if (tool) |needed| self.tools.setPresent(needed, to > 0);
+    for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
+        .level => |unlock| if (unlock.track == track) {
+            self.owned.setPresent(node_id, unlock.at <= to);
+        },
+        .rule, .class_rule, .class_art => {},
+    };
+}
+
+test "the vampire's sets: level 0 without their tool, then their track's, put as a dev asks" {
+    var skilltree: Skilltree = .{};
+    try std.testing.expectEqual(weapon_set.base, skilltree.vampire_sets());
+    for ([_]u2{ 2, 3, 1, 0 }) |want| {
+        skilltree.set_blade_level(.bats, want);
+        try std.testing.expectEqual(want, skilltree.vampire_sets().get(.batcall));
+        try std.testing.expectEqual(@as(u2, 1), skilltree.vampire_sets().get(.slash_drink));
+    }
 }
 
 /// the levels over the first: each a tenth more damage (fight_combat.leveled) and a look
@@ -163,6 +210,7 @@ pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
 }
 
 pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
+    if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);
@@ -320,8 +368,8 @@ test "the table: blade is a root plus a twig a bag blade, chains are contiguous,
         }
     }
     try t.expectEqual(@as(usize, 25), blade);
-    try t.expectEqual(@as(u32, 111), node.total_cost);
-    try t.expectEqual(@as(usize, 66), std.enums.values(node.Id).len);
+    try t.expectEqual(@as(u32, 129), node.total_cost);
+    try t.expectEqual(@as(usize, 73), std.enums.values(node.Id).len);
 }
 
 test "every node has a spot inside the atlas, on its twig's end" {

@@ -75,6 +75,7 @@ pub const world_ground = @import("world/ground.zig");
 pub const world_grid = @import("world/grid.zig");
 pub const light = @import("view/world/light.zig");
 pub const fight_form_cyborg = @import("fight/form/cyborg.zig");
+pub const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 pub const branch = @import("fight/branch.zig");
 pub const Grip = @import("player/Grip.zig");
 pub const Worn = @import("card/Worn.zig");

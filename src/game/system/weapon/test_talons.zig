@@ -255,7 +255,7 @@ test "talons: the drain is heard as one slow pull after another, none with nothi
         var pulls: usize = 0;
         for (0..Talons.pull_every * 3) |_| {
             game.step(holding(null));
-            pulls += @intFromBool(game.sounds.contains(.vamp_pull_a));
+            pulls += @intFromBool(game.sounds.contains(.vamp_pull));
         }
         try t.expectEqual(@as(usize, if (cuts > 0) 3 else 0), pulls);
     }
@@ -283,7 +283,7 @@ test "talons: at level 3 a long drain let go grips: a blow a wound, all closed, 
     var bursts: usize = 0;
     for (0..Talons.burst_ticks + frozen) |_| {
         game.step(.empty);
-        bursts += @intFromBool(game.sounds.contains(.vamp_grip_burst_a));
+        bursts += @intFromBool(game.sounds.contains(.vamp_grip_burst));
     }
     try t.expectEqual(@as(usize, 3), bursts);
     try t.expectEqual(@as(u3, 0), wounds(&game));

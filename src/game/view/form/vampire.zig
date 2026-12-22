@@ -228,7 +228,9 @@ pub fn add(
     body: layout.Sprite,
     feet_key: f32,
 ) void {
+    // gone into bats or the ground he wears no shield, face or glow, only what he left flies on
     if (game.player.form != .vampire) return;
+    if (game.player.niche.gone) return vampire_talons.add(sorted, game, feet_key);
     blood_shield.add(sorted, &game.player, game.tick, body, feet_key);
     vampire_talons.add(sorted, game, feet_key);
     bite.add(sorted, game, body, feet_key);
@@ -248,6 +250,7 @@ const eyes_up_px = 33;
 const flash_radius = 56;
 const flash_color = 0xd8e4ff;
 const eyes_radius = 12;
+const eyes_fade_ticks = 14;
 const eyes_color = 0xc01828;
 
 fn flashing(shown: art_form_vampire.Frame) bool {
@@ -275,10 +278,12 @@ pub fn light(
     };
     const lit = shown == .flare or shown == .billow or shown == .settle or shown == .stand;
     if (!lit or player.morph_to != .vampire) return null;
+    // it dies down with the change, no pop as he stands
+    const left: f32 = @floatFromInt(player.morph_len() - player.mode_ticks);
     return .{
         .x = ground[0],
         .y = ground[1],
-        .radius = eyes_radius,
+        .radius = eyes_radius * @min(1, left / eyes_fade_ticks),
         .color = daylight.by_night(eyes_color, sun),
         .height = eyes_up_px,
     };

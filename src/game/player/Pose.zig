@@ -6,6 +6,7 @@ const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_form_wolf = @import("../art/form/wolf.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
+const strips = @import("../art/form/vampire/strips.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const swing_frame = @import("../art/base/swing_frame.zig");
 
@@ -26,6 +27,10 @@ chews: bool = false,
 rounds: u8 = 0,
 // the wind up runs through this many frames from frames[0] by time (Ebur's draw)
 windup_frames: u8 = 1,
+// the strip's frames by the move's ticks (the vampire's sets, as their mockups time them): the last
+// `loops` beats go round, or the last one stands; a hold's ticks count from its press
+beats: []const SheetStrip.Beat = &.{},
+loops: u8 = 0,
 // a held channel (the vampire's drain): frames[0] a while, then frames[1] and frames[2] in turn
 // while held, frames[3] once let go
 pulses: bool = false,
@@ -49,6 +54,10 @@ const reading: [combat.phases]u8 = @splat(1);
 // the rake: wound back, held out all the way round, the hop, the landing
 pub const hauled = [combat.phases]u8{ 0, 1, 1, 2, 3 };
 pub const pull = [combat.phases]u8{ 2, 3, 3, 3, 3 };
+
+fn held_for(frame: u8, ticks: u8) SheetStrip.Beat {
+    return .{ .frame = frame, .ticks = ticks };
+}
 
 // a motion with an arc of its own name draws that arc's body and smear (built here by name);
 // only the motions that draw otherwise are listed
@@ -102,6 +111,137 @@ const others = struct {
     };
     // the grip: fists shut, wrung, the settle (frame 0, the arms wide, is the taut drain's)
     pub const grip: Pose = .{ .body = art_form_vampire.grip, .frames = .{ 0, 1, 2, 3, 3 } };
+    // the vampire's other sets
+    pub const flick: Pose = .{ .body = strips.bats.flick, .beats = &.{
+        .{ .frame = 0, .ticks = 10 },
+        .{ .frame = 1, .ticks = 4 },
+        .{ .frame = 2, .ticks = 6 },
+        .{ .frame = 3, .ticks = 1 },
+    } };
+    pub const gather: Pose = .{ .body = strips.bats.cloud, .beats = &.{
+        .{ .frame = 0, .ticks = 26 },
+        .{ .frame = 1, .ticks = 1 },
+    } };
+    pub const cloud: Pose = .{ .body = strips.bats.cloud, .beats = &.{
+        .{ .frame = 2, .ticks = 4 },
+        .{ .frame = 3, .ticks = 16 },
+        .{ .frame = 4, .ticks = 8 },
+        .{ .frame = 5, .ticks = 1 },
+    } };
+    pub const ward: Pose = .{ .body = strips.bats.ward, .beats = &.{
+        .{ .frame = 0, .ticks = 12 },
+        .{ .frame = 1, .ticks = 8 },
+        .{ .frame = 2, .ticks = 8 },
+        .{ .frame = 6, .ticks = 1 },
+    } };
+    pub const ward_hold: Pose = .{ .body = strips.bats.ward, .beats = &.{
+        .{ .frame = 0, .ticks = 12 },
+        .{ .frame = 1, .ticks = 8 },
+        .{ .frame = 2, .ticks = 8 },
+    }, .loops = 2 };
+    pub const rush: Pose = .{ .body = strips.bats.ward, .beats = &.{
+        .{ .frame = 3, .ticks = 6 },
+        .{ .frame = 4, .ticks = 20 },
+        .{ .frame = 5, .ticks = 10 },
+        .{ .frame = 6, .ticks = 1 },
+    } };
+    pub const lash: Pose = .{ .body = strips.vein.lash, .beats = &.{
+        .{ .frame = 0, .ticks = 8 }, .{ .frame = 1, .ticks = 8 },
+        .{ .frame = 2, .ticks = 8 }, .{ .frame = 3, .ticks = 1 },
+    } };
+    pub const lash_across: Pose = .{ .body = strips.vein.lash, .beats = &.{
+        .{ .frame = 2, .ticks = 8 }, .{ .frame = 1, .ticks = 10 },
+        .{ .frame = 0, .ticks = 6 }, .{ .frame = 3, .ticks = 1 },
+    } };
+    pub const haul: Pose = .{ .body = strips.vein.haul, .beats = &.{
+        .{ .frame = 1, .ticks = 8 },  .{ .frame = 2, .ticks = 12 }, .{ .frame = 3, .ticks = 8 },
+        .{ .frame = 4, .ticks = 14 }, .{ .frame = 5, .ticks = 8 },  .{ .frame = 0, .ticks = 1 },
+    } };
+    pub const tear: Pose = .{ .body = strips.vein.tear, .beats = &.{
+        .{ .frame = 0, .ticks = 6 },  .{ .frame = 1, .ticks = 6 },  .{ .frame = 2, .ticks = 8 },
+        .{ .frame = 3, .ticks = 6 },  .{ .frame = 4, .ticks = 14 }, .{ .frame = 5, .ticks = 8 },
+        .{ .frame = 6, .ticks = 12 }, .{ .frame = 7, .ticks = 1 },
+    } };
+    // held past the press the loop turns; let go too early it stands ready
+    pub const reel_hold: Pose = .{
+        .body = strips.vein.reel,
+        .beats = &.{
+            .{ .frame = 0, .ticks = 14 }, .{ .frame = 1, .ticks = 6 }, .{ .frame = 2, .ticks = 6 },
+        },
+        .loops = 2,
+    };
+    pub const reel: Pose = .{ .body = strips.vein.reel, .beats = &.{
+        .{ .frame = 0, .ticks = 4 }, .{ .frame = 1, .ticks = 5 },  .{ .frame = 2, .ticks = 5 },
+        .{ .frame = 3, .ticks = 6 }, .{ .frame = 4, .ticks = 22 }, .{ .frame = 0, .ticks = 1 },
+    } };
+    // Shadow (its strips' frames): the beckon, the point, ready; the hold hunched, then knelt
+    pub const jaws: Pose = .{
+        .body = strips.shadow.jaws,
+        .frames = still,
+        .beats = &.{ held_for(0, 8), held_for(1, 20), held_for(2, 1) },
+    };
+    pub const jaws_hold: Pose = .{
+        .body = strips.shadow.jaws_hold,
+        .frames = still,
+        .beats = &.{ held_for(0, 14), held_for(1, 1) },
+    };
+    pub const jaws_end: Pose = .{
+        .body = strips.shadow.jaws_hold,
+        .frames = still,
+        .beats = &.{ held_for(1, 4), held_for(2, 1) },
+    };
+    // the coat unfurled (the same in both), then held through the gather, or struck, the coat
+    // tossed, worn again and set straight
+    const unfurl = [_]SheetStrip.Beat{
+        held_for(0, 4), held_for(1, 2), held_for(2, 4), held_for(3, 2), held_for(4, 8),
+    };
+    pub const wings: Pose = .{
+        .body = strips.shadow.wings,
+        .beats = &(unfurl ++ .{ held_for(5, 2), held_for(6, 6), held_for(7, 1) }),
+    };
+    pub const stroke: Pose = .{
+        .body = strips.shadow.wings,
+        .beats = &(unfurl ++ .{
+            held_for(8, 2),  held_for(9, 4),  held_for(10, 4), held_for(1, 6),
+            held_for(11, 6), held_for(12, 4), held_for(13, 4), held_for(14, 6),
+            held_for(15, 4), held_for(16, 1),
+        }),
+    };
+    // the stroke that springs him off, gone (view/form/vampire/shadow.zig), risen out of the hole
+    pub const abyss: Pose = .{
+        .body = strips.shadow.wings,
+        .beats = &.{ held_for(8, 2), held_for(9, 4), held_for(17, 52), held_for(18, 1) },
+    };
+    // Bloodslash (its strips' frames): the hand raised and cut down, drawn back, cut and hurled
+    pub const blood_sword: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(0, 8), held_for(1, 10), held_for(4, 1) },
+    };
+    pub const blood_sword_back: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(2, 7), held_for(1, 6), held_for(3, 9), held_for(4, 1) },
+    };
+    pub const forge: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(0, 12), held_for(4, 1) },
+    };
+    pub const forge_throw: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(3, 20), held_for(4, 1) },
+    };
+    pub const whirl_blades: Pose = .{
+        .body = strips.bloodslash.whirl,
+        .beats = &.{ held_for(0, 20), held_for(1, 32), held_for(4, 1) },
+    };
+    pub const whirl_hold: Pose = .{
+        .body = strips.bloodslash.whirl,
+        .beats = &.{ held_for(0, 16), held_for(2, 16) },
+        .loops = 2,
+    };
+    pub const whirl_shot: Pose = .{
+        .body = strips.bloodslash.whirl,
+        .beats = &.{ held_for(3, 14), held_for(4, 1) },
+    };
     pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };
     pub const held: Pose = .{ .body = art_player.held, .arc = .chop };
     pub const brace: Pose = .{ .body = art_player.arcs.get(.swing), .frames = still, .held = true };
@@ -242,6 +382,7 @@ pub const poses = blk: {
 
 // every phase shows a frame its strip has, in order, so a strip of 4 or 5 needs no code
 comptime {
+    @setEvalBranchQuota(4000);
     for (std.enums.values(combat.Motion)) |m| {
         const p = poses.get(m);
         for (p.frames[1..], 0..) |f, k| {
@@ -249,5 +390,7 @@ comptime {
         }
         for (p.body.values) |strip| if (p.frames[combat.phases - 1] >= strip.frames)
             @compileError(@tagName(m) ++ ": a phase past its strip's frames");
+        for (p.beats) |beat| for (p.body.values) |strip| if (beat.frame >= strip.frames)
+            @compileError(@tagName(m) ++ ": a beat past its strip's frames");
     }
 }

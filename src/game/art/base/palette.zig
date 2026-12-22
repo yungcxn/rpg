@@ -61,6 +61,17 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
+// the vampire's cold noble at dusk (kb/design/forms.txt, the blend picked 2026-12-05): his lights
+// and his navy turn violet, sky to navy, all else stays. indexed by `Color`
+pub const dusk = blk: {
+    var out: [16]Color = undefined;
+    for (&out, 0..) |*to, i| to.* = @fromBackingInt(@intCast(i));
+    out[@backingInt(Color.snow)] = .purple;
+    out[@backingInt(Color.navy)] = .purple;
+    out[@backingInt(Color.sky)] = .navy;
+    break :blk out;
+};
+
 // status tints (kb/design/combat.txt status tints) and the hurt flash: each color of a tinted
 // sprite swaps for another of the 16, by the tint's map. a cell carries one in 3 bits (Cell.tint),
 // none draws it as is

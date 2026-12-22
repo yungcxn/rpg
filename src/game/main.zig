@@ -199,7 +199,8 @@ fn swap(running: *Running, host: *Host, options: *const Options) []const u8 {
     var config: draw.Config = undefined;
     next.api.renderer_config(&config);
     const assets = capture.assets(&config.atlases);
-    const tinted = !std.meta.eql(config.tints, host.renderer.tints);
+    const tinted = !std.meta.eql(config.tints, host.renderer.tints) or
+        !std.meta.eql(config.mix, host.renderer.mix);
     const art = tinted or !std.mem.eql(u64, &assets, &running.assets);
     if (art) host.renderer.reload_art(config) catch |err| crash(err);
     running.api.finish(running.session.ptr);

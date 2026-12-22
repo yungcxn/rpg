@@ -74,6 +74,13 @@ pub const tints: [1 << @bitSizeOf(palette.Tint)][16]u4 = blk: {
     break :blk out;
 };
 
+// the look a still sprite mixes in by its share (engine_draw.Config.mix): the vampire's dusk
+pub const dusk: [palette.dusk.len]u4 = blk: {
+    var out: [16]u4 = undefined;
+    for (&out, palette.dusk) |*o, c| o.* = @backingInt(c);
+    break :blk out;
+};
+
 pub const glow_mask: u16 = blk: {
     var m: u16 = 0;
     for (palette.glowing) |c| m |= @as(u16, 1) << @backingInt(c);

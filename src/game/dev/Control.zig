@@ -820,7 +820,8 @@ pub const commands = [_]Command{
     .{
         .name = "weapon",
         .usage = "weapon <class> the hand holds that class now (combat.Weapon tags); one the " ++
-            "bag holds is owned and takes the slot of the one in hand",
+            "bag holds is owned and takes the slot of the one in hand; a vampire set (talons, " ++
+            "bats, vein, shadow, bloodslash) is his",
         .sim = true,
         .run = control_player.cmd_weapon,
     },
@@ -830,6 +831,12 @@ pub const commands = [_]Command{
             "none past",
         .sim = true,
         .run = control_player.cmd_level,
+    },
+    .{
+        .name = "blood",
+        .usage = "blood <0-5> the vampire holds that many blood stacks",
+        .sim = true,
+        .run = control_player.cmd_blood,
     },
     .{
         .name = "status",

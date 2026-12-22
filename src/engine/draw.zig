@@ -26,6 +26,8 @@ pub const Config = struct {
     atlases: Atlases,
     // each palette index's counterpart under each status tint (Cell.tint): the game's maps
     tints: [layout.tints_max][16]u4 = @splat(std.simd.iota(u4, 16)),
+    // each index in the second look a still sprite may mix in (Cell.ticks)
+    mix: [16]u4 = std.simd.iota(u4, 16),
 };
 
 pub const Frame = struct {
@@ -48,6 +50,7 @@ pub const Frame = struct {
     impact: bool = false,
     fog: f32 = 0,
     gust: f32 = 1,
+    veil: layout.Veil = .{},
 };
 
 pub const Pixels = struct { bgra: []const u8, w: u32, h: u32 };

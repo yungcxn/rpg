@@ -7,6 +7,7 @@ const gbuf = @import("engine:shader/gbuf.zig");
 const lights = @import("engine:shader/lights.zig");
 const sprite = @import("engine:shader/sprite.zig");
 const push = @import("engine:shader/push.zig");
+const dither = @import("engine:shader/dither.zig");
 
 const map = @extern(*addrspace(.constant) fetch.Image(u32), .{
     .name = "map",
@@ -118,6 +119,15 @@ fn tinted(word: u32, tint_bits: u32) u32 {
     return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", tint);
 }
 
+// the texel in the second look where the 4x4 dither of the sprite's own px keeps its `mix`
+fn mixed(word: u32, x: i32, y: i32, mix: u32) u32 {
+    const column = @as(u32, @bitCast(x)) & 3;
+    const row = @as(u32, @bitCast(y)) & 3;
+    if (dither.bayer4(column, row) >= mix) return word;
+    const index = lights.buffer.remaps.mix.get(layout.get(Texel, "index", word));
+    return (word & ~layout.put(Texel, "index", 15)) | layout.put(Texel, "index", index);
+}
+
 // glow from the drawn index, the light pass sees it under the status tint (Cell.tint)
 fn surface_bits(word: u32, quad: u32, status: u32) u32 {
     const index = layout.get(Texel, "index", word);
@@ -142,7 +152,9 @@ export fn main() callconv(.{ .spirv_fragment = .{} }) void {
     // fragments are art pixel centers, every quad stands on whole art px
     const nx: i32 = @intFromFloat(@floor(p[0]));
     const ny: i32 = @intFromFloat(@floor(p[1]));
-    const near = tinted(texel(nx, ny, is_map, org, quad, base), tint_in.*);
+    const mix = tint_in.* >> layout.mix_shift;
+    const drawn = mixed(texel(nx, ny, is_map, org, quad, base), nx, ny, mix);
+    const near = tinted(drawn, tint_in.*);
 
     // a sprite's empty pixel leaves the gbuf as it is (no blend: alpha is only 0 or 1); the map
     // writes the clear's 0

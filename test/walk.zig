@@ -15,6 +15,7 @@ pub fn covers(
     comptime keyed: []const []const u8,
     comptime left_out: anytype,
 ) void {
+    @setEvalBranchQuota(4000);
     for (std.meta.fieldNames(T)) |f| {
         var placed = @hasField(@TypeOf(left_out), f);
         for (keyed) |k| placed = placed or std.mem.eql(u8, k, f);

@@ -181,8 +181,11 @@ design forms: the user's decisions on the forms (morphs)
   As built (2026-12-21, the session's numbers): held a second on its mob at level 3 the threads
   pull taut (it drinks on); let go the grip: 12 hp a wound and a tenth a level, 6 ticks apart,
   the mob thrown back, then a stack and 4 hp home a wound. Level 3 reaches 88 px. Tree node
-  drain_3, cost 3 (the world's enhancers 111). A mob he fells sheds no scrap, oil or sparks
+  drain_3, cost 3 (the world's enhancers 129). A mob he fells sheds no scrap, oil or sparks
   (they read as balls): its wounds burst in his own look.
+  Grip verdict (the user 2026-12-21, page vampire-grip): the drain pulls thick blood up a narrow
+  throat, gurgling, a swallow at the top; the grip is the crush, a fist cracking shut and a wet
+  pop a wound; the grip's look and the kills without balls accepted as built.
   Blood economy (the user 2026-12-21, q and a on page vampire-rake steps 5 to 11): one stack
   only, his blood (0 to 5, the shield). It leaks one stack every 4 s, always. A mob shows 0 to
   3 wounds (the rake's marks, cutting moves set them); they time out after 5 s, drinking never
@@ -192,7 +195,62 @@ design forms: the user's decisions on the forms (morphs)
   none it spends his hp (the recommendation; the user did not answer, flagged on the page).
   A vein on an unwounded mob forms dead, a bluish tint, pumps nothing, the heavy still works
   through it (the user). Shadow's abyss beast costs mana only, drinks nothing.
-  Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
+  Batcall as built (2026-12-22, the session's numbers): the flick 1, 2, 3 bats of 1, 2, 3 nips (5 a
+  nip, a hop only to another mob within 64 px; whom it goes for: page 2 below); the cloud held in
+  two stages (102 px, at level 3 160; 14 a mob, 12 mana), let go after the first it is level 1's;
+  the ward ten bats for 8 s (a dart every 20 ticks at 6, spent as it strikes, 10 mana), the hold
+  grows it to thirty (half a mana a bat: at one each the start bar never filled them), full it is
+  the rush (82, 106, 160 px, 40, untouched, he lands facing back). A nip on a mob with no wound
+  cuts one, on a wounded one it drinks: 1 hp a drop, a stack every third; the cloud home and the
+  rush 2 hp a wound. Veinleash as built (2026-12-22, the session's numbers): two lashes in a fixed
+  arc (58, 68, 72 px), the first strikes a narrow lane and roots a vein, the second sweeps wide and
+  cuts a wound first; up to 4 veins, 6 s and one more a level, they snap past 112 px. A vein with
+  no wound to drink from is dead: blue and still; a wound floods it red from the mob to his hand
+  (the cord is his whip, always red; what it pumps is the mob's, oil from a machine): 1 hp every
+  60, 44, 30 ticks by the wounds, a stack every third, 30 % quicker from level 2. A heavy with
+  veins out answers at once: the small ones and the crab are hauled up and slammed (26, 12 around),
+  out of the rest the vein is torn (34 and 8 a wound, a stack a wound). With none out it is the
+  crimson reel: a tap a short turn, held three stages (56, 72, 88 px) opened by the levels, 10
+  mana; at level 3 full it roots every mob in its ring and closes the blood focus.
+  Shadow as built (2026-12-22, the session's numbers): the jaws to the nearest mob ahead within 96
+  px (9, a wound, a short hold; through a tucked shell, it bites from below), held they keep 1, 2,
+  3 mobs by level (5 a bite twice a second, a mana every 12 ticks); the wings throw the crescent
+  by the hold's stage (16, 24, 34 at 90, 130, 155 px, the third from level 2, 6 mana); at level 3
+  held to full (72 ticks) the abyss: 60 in a set splash 80 px ahead, gone and untouched from the
+  dive to the rise, 24 mana (not 40: the first vessel holds 25), short of it the crescent flies.
+  Bloodslash as built (2026-12-22, the session's numbers): the spender. A pair of sword swings costs
+  a stack (14 each, 46, 52, 56 px, at level 3 the second runs on into a thrust), the forge one at
+  the press and one at the shot (50, piercing, 80, 120, 156 px, full at 68 ticks), the whirl one
+  (16 a turn), held one a second (8 a turn, 4 s at most, he floats 3 px and stands), its blades
+  shot out from level 2 (16 each). Never his own hp (page 2 below). Every hit wounds, it drinks
+  nothing. Page verdict (the user 2026-12-22, vampire-form 25 steps; the words: taste.txt), built
+  the same day: 1) stops: only his own hand, teeth or body on a foe holds the world (rake, bite,
+  lash, slam, rip, grip, the beast's clap), once a move, a tenth of a second at most, a kill's too;
+  what flies or runs out by itself (bats, reel ring, jaws, crescent, every blade) never does: its
+  foe jolts alone, the camera shakes. Before, the full reel held 20 of 23 ticks. A test drives every
+  move (system/weapon/test_stops.zig). 2) the vein sits in the middle of the mob in a beating heart,
+  its bulges leave on the beat and reach his hand as he is healed. 3) the jaws' shadow is a band
+  swelling to a round front. 4) no two moves of a form pick their foe the same way: the jaws take
+  the nearest ahead within 96 px, the bats' light either hunts any foe on the screen, behind him
+  too, or is thrown straight at nobody (page 2 asks). 5) Bloodslash is never paid with his own
+  blood: an empty shield swings a dry blade, blue as a dead vein, half as deep; the forge and the
+  whirl do not start, the empty shield blinks. 6) the whirl's blades cut a crescent, shed drops and
+  shadows; held, threads string them together, full they burn. 7) sounds: flick the call, cloud the
+  wall of wings, rush the torn cloth, lash the wet whip, slam the wet sack, rip wet earth and cable
+  in one, jaw the pit, crescent the flock, clap the flood, sword the singing blood, forge shot the
+  dam, whirl the thin blades. Page 2 asks: the bats' look (the 2026-12-04 swarm is lost, rebuilt
+  from its note: 7x4 px, red eyes), the light's aim, the sword's light as constant slashes (duel,
+  storm, script). The rest as built (2026-12-22, the session's calls, the user: "answer on your
+  own"): the roll is the mist step (take c, the river along his way in all four facings), nothing
+  touches it from its first tick to its last, a breath of a sound, no footfall. The dusk look is a
+  colour map dithered into his body by how far the day has gone (snow and navy violet, sky navy),
+  one map for every strip; from dusk on he and his sets' fx keep their own colours whatever the
+  light (lit, the night turned him all ink). The change's red eye light dies down with it. The swap
+  key cycles the sets found; the hud shows the set's sign where the human's weapon sign stands and
+  its name for 100 ticks after a swap. A set comes with its tool (Batcall the bat swarm, Veinleash
+  the vein leash, Shadow the abyss shadow, Bloodslash the blood forge), its levels 2 and 3 are tree
+  nodes. The dark focus is the light pass's: only the lit world darkens, his fx and the hud stay
+  clear. Levels (the user 2026-12-20, q and a): a level opens the charge: level 1 the taps and the
   first hold stage, level 2 the second stage and a stronger look, level 3 the full charge
   finisher and the level 3 look; every move grows a bit each level. All five sets stay (the
   user 2026-12-20, q and a): one from the start, four found or earned in the tree; the 2 or 3

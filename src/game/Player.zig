@@ -16,6 +16,8 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const fixed = @import("engine:fixed.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
 const fight_form_vampire = @import("fight/form/vampire.zig");
+const weapon_set = @import("fight/form/vampire/weapon_set.zig");
+const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
 const world_grid = @import("world/grid.zig");
 const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
@@ -108,8 +110,12 @@ pub const Niche = struct {
     cat_out: bool = false,
     // the vampire's bite latched onto a mob (system/weapon/Talons.zig): it leaps no further
     clings: bool = false,
-    // the vampire's drain pulls its threads taut (Talons.zig): let go it ends in the grip
+    // the vampire's hold is at its fullest (his sets' systems): let go it ends in the finisher
     taut: bool = false,
+    // the body is gone into bats or the ground (his sets' systems, set each tick): not drawn
+    gone: bool = false,
+    // ticks the last hold ran before it was let go
+    held_ticks: u16 = 0,
 };
 
 pub const Events = struct {
@@ -150,6 +156,7 @@ trail: [trail_ticks]@Vector(2, i32) = @splat(.{ 0, 0 }),
 trail_len: u8 = 0,
 weapon: combat.Weapon = .hedgecutter,
 arms: Arms = .{},
+sets: weapon_set.Held = .{},
 // the vampire's blood stacks, none in any other form
 blood: Blood = .{},
 move: combat.Move = .light1,
@@ -182,6 +189,7 @@ const knock_control = fixed.sub(0.6);
 const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
+    self.niche.gone = false;
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
@@ -334,7 +342,7 @@ fn next_move(
 }
 
 fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
-    if (self.move == .charge) return self.charging(input, solid);
+    if (self.move == .charge or self.move == .channel) return self.charging(input, solid);
     if (self.move == .reach_level) return self.leveling(input);
     const move_spec = self.spec();
 
@@ -465,15 +473,17 @@ fn charging(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) b
 
     self.niche.run_ticks = 0;
     const held = self.mode_ticks;
+    self.niche.held_ticks = @intCast(held);
     const broke = input.mana < self.charged_price(input);
     if (broke and held >= charge.full) self.events.no_mana = true;
-    // a blade's hold short of full is its heavy; a scroll's stays the spell it was pressed for
-    const short: combat.Move = if (self.casts()) self.charge_from else .heavy;
+    const channels = self.move == .channel;
+    // a blade's hold short of full is its heavy; a scroll's and a channel stay what was pressed
+    const short: combat.Move = if (self.casts() or channels) self.charge_from else .heavy;
     const into: combat.Move = into: {
         if (held < charge.min or input.tired or broke) break :into self.charge_from;
         if (held < charge.full) break :into short;
         if (self.niche.taut) break :into .finisher;
-        break :into .charged;
+        break :into if (channels) .channeled else .charged;
     };
     self.move = into;
     self.mode_ticks = self.spec().windup;
@@ -518,6 +528,11 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
             self.buffered = .none;
             self.events.swapped = true;
         }
+    } else if (input.cycle_right and self.shape().sets) {
+        const was = self.sets.set;
+        self.sets.cycle();
+        self.events.swapped = self.sets.set != was;
+        self.buffered = .none;
     } else if (input.cycle_right and swaps_weapon) {
         self.weapon = input.cycle.next(self.weapon);
         self.events.swapped = true;
@@ -642,6 +657,7 @@ fn begin(
     self.niche.hops_back = false;
     self.niche.clings = false;
     self.niche.taut = false;
+    self.niche.held_ticks = 0;
     self.events.started = move;
     self.events.spend = cost;
 
@@ -654,7 +670,9 @@ fn begin(
 }
 
 fn charged_price(self: *const Player, input: Input) f32 {
-    return combat.mana_price(class.spec(self.fighter(), .charged), input.circle_lit);
+    const channels = self.move == .channel or self.spec().niche.stance == .channel;
+    const into: combat.Move = if (channels and !self.hold_heavy) .channeled else .charged;
+    return combat.mana_price(class.spec(self.fighter(), into), input.circle_lit);
 }
 
 fn carries(move: combat.Move) bool {
@@ -680,6 +698,7 @@ pub fn spec(self: *const Player) combat.Spec {
     var move_spec = class.spec(self.fighter(), self.move);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
     if (self.niche.clings) move_spec.niche.lance = 0;
+    if (self.gain > 0) move_spec.niche.lance += move_spec.niche.lance_gains[self.gain - 1];
     const sprung = self.niche.after_hop and move_spec.niche.spring > 0;
     if (sprung) move_spec.step = move_spec.niche.spring;
     if (move_spec.niche.whirls > 0) move_spec = combat.whirled(
@@ -722,7 +741,13 @@ pub fn fighter(self: *const Player) combat.Weapon {
         self.in_hand() orelse .saber,
         self.arms.levels,
     );
+    if (own_form.sets) return self.sets.weapon();
     return own_form.weapon orelse self.weapon;
+}
+
+/// the class the hud shows as in hand: a set of the vampire's, else the right hand's
+pub fn wielded(self: *const Player) combat.Weapon {
+    return if (self.shape().sets) self.sets.weapon() else self.weapon;
 }
 
 // the form's own roll or a heavy class's; the human's goes further out of a run
@@ -928,6 +953,7 @@ pub fn invulnerable(self: *const Player) bool {
     if (self.grip != null) return true;
     if (self.mode == .morph) return true;
     if (self.mode == .attack) return self.spec().invulnerable;
+    if (self.mode == .roll and self.shape().misty) return true;
     const in_window = self.mode_ticks >= invulnerable_from_tick and
         self.mode_ticks < invulnerable_to_tick;
     return self.mode == .roll and in_window;
@@ -957,6 +983,9 @@ pub fn hop_lift(self: *const Player) f32 {
     if (self.grip) |z| return fixed.float_of(z);
     if (self.mode == .attack and self.spec().motion == .bite) {
         return fight_form_vampire.bite_lift(self.spec(), self.mode_ticks, self.niche.clings);
+    }
+    if (self.mode == .attack and self.move == .charge and self.fighter() == .bloodslash) {
+        return fight_form_vampire_bloodslash.hover(self.mode_ticks);
     }
     // a thrown body's arc over the hop's even pace, down to the ground on its last tick
     if (self.mode == .attack) if (self.spec().hopped(self.mode_ticks)) |n| {

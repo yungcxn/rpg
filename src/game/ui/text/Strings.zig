@@ -10,6 +10,7 @@ const fight_form = @import("../../fight/form.zig");
 const input_control = @import("../../input/control.zig");
 const class = @import("../../fight/class.zig");
 const hint = @import("../hint.zig");
+const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 
 item_texts: std.EnumArray(game_item.Id, Named),
 bag: Bag,
@@ -17,6 +18,8 @@ card_texts: std.EnumArray(game_card.Id, Card),
 binder: Binder,
 tree: std.EnumArray(node.Id, Named),
 tree_menu: TreeMenu,
+// the vampire's weapon sets
+sets: std.EnumArray(weapon_set.Id, []const u8),
 signs: std.EnumArray(interactable.Text, Said),
 // each person's words to the player in a form; null where the human column's words stand
 replies: std.EnumArray(Onlooker.Person, std.EnumArray(fight_form.Id, ?Said)),

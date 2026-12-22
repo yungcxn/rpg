@@ -1153,3 +1153,22 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
 2026-12-21 page 2026-12-21-vampire-drain-rest (the drain's finisher, its sound, the oil balls):
   "the grip is nice at 1), then 2): better slower pulling blood sounds id like. 3) leave such oil
   balls out of this the animations for vamp attacks were different and distinct!"
+2026-12-21 page 2026-12-21-vampire-grip (the drain's slow pull, the grip in game, its sound, kills
+  without balls): 1 "A thick blood", 2 (the grip in game beside its mockup) "done", 3 "crush",
+  4 (kills without balls) "right", "review done"
+2026-12-22 page 2026-12-22-vampire-form (the whole vampire, 25 steps): 7 (the ward): "the bats are
+  not like we agreed on - i mean the bat texture. this influences the rest aswell. and in general:
+  id want you to overthink where this impact freeze frame does not make sense... i fear sometimes
+  its enough or too long across the vampire attacks". 9 (read as the vein, 11): "try to keep the
+  vein to the center of the mob or more to the center since there is the heart". 10: "the call, a
+  wall of wings, cloth torn". 11: "the vein is animated to flow towards the mob but it should be
+  vice versa". 13 (the reel): "thats nice but here again the impact freeze is so long it more looks
+  like a ingame lag spike". 15: "wet whip. wet sack. wet earth and cable mixed pls in one sound.
+  and small ones ... its nice, especially the vein pump". 16: "shadow should be a bit wider when
+  traveling on the ground. and if this is auto-target in range, id like to have the bats light
+  changes to a non-target in range or we change that to a really wide range where its allowed to
+  have a difference". 19: "the pit, flock, flood". 20 (the flying sword): "this i wanna change, i
+  guess a auto-target does not make sense it should be multiple constant slashes. get creative".
+  22, 23 (the whirl): "id like more effects across the swords". 24 (the price): "not own blood".
+  25: "singing blood. the dam. thin blades". 1 to 6, 8, 12, 14, 17, 18, 21 not named (taken as
+  accepted). The next page "can be reduced - with only what i wanted from you now"

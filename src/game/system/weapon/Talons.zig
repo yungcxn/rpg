@@ -355,7 +355,7 @@ fn draining(self: *Talons, context: Context) void {
     scene.mobs.pin(i, hold_ticks);
     if (self.pulled % pull_every == 0) {
         const pitch = scene.wander(pull_wander);
-        scene.play_pitched(.vamp_pull_a, player.feet_middle()[0], Mixer.full, pitch);
+        scene.play_pitched(.vamp_pull, player.feet_middle()[0], Mixer.full, pitch);
     }
     self.pulled +|= 1;
     if (level.grips and self.pulled == taut_from) {
@@ -436,10 +436,10 @@ fn bursting(self: *Talons, context: Context) void {
     if (!burst.feeds) return;
     for (0..burst.wounds) |wound| {
         if (age == 1 + wound * burst_every and mobs.alive(i)) {
-            const weight: combat.Weight = if (wound == 0) .big else .light;
+            const weight: combat.Weight = if (wound == 0) .heavy else .flown;
             const hp = combat.leveled(burst_hp, player.gain);
             const from = player.feet_middle();
-            const sound: recipe.Id = .vamp_grip_burst_a;
+            const sound: recipe.Id = .vamp_grip_burst;
             _ = fight_hit.hit_mob(scene, i, weight, hp, burst_poise, from, sound);
             if (wound == 0) context.knocks.hurl(scene, i, facing_way(player), shove_speed, 0);
         }

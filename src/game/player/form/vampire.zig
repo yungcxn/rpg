@@ -12,6 +12,7 @@ const art_form_vampire = @import("../../art/form/vampire.zig");
 
 pub const row: Form = .{
     .weapon = .talons,
+    .sets = true,
     .look = art_form_vampire.look,
     .levels = &levels,
     .tiles_wide = 1,
@@ -19,6 +20,7 @@ pub const row: Form = .{
     .run = fixed.sub(2.0),
     .dash = fixed.sub(3.0),
     .dash_cost = 4,
+    .misty = true,
     .idle_ticks = player_pace.idle_frame_ticks,
     .drain = health.part,
     .can_parry = false,
@@ -37,6 +39,7 @@ const levels = [1]Form.Cells{.{
 // the human's steps and voice; the rakes from alternate hands, the third with both hands a
 // step down and full
 pub const kit: Kit = .{
+    .roll = .{ .gain = 0, .layer = .vamp_mist },
     .strike = blk: {
         var s: std.enums.EnumArray(combat.Move, Kit.Cue) = .initFill(.{});
         s.set(.light1, .{ .pan = hand_side });

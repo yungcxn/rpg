@@ -7,7 +7,7 @@ const Canvas = @import("../Canvas.zig");
 const FormStrip = @import("../Strip.zig");
 const form_fx = @import("../fx.zig");
 const vampire_sets = @import("../vampire_sets.zig");
-const ink = @import("vampire_ink");
+const ink = @import("vampire_drawn").ink;
 
 const float = form_fx.float;
 const gy = vampire_sets.side_ground;

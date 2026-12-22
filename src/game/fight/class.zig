@@ -62,6 +62,10 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .claws = fight_form_wolf.claws,
     .strikes = fight_form_leopard.strikes,
     .talons = fight_form_vampire.talons,
+    .bats = @import("form/vampire/bats.zig"),
+    .vein = @import("form/vampire/vein.zig"),
+    .shadow = @import("form/vampire/shadow.zig"),
+    .bloodslash = @import("form/vampire/bloodslash.zig"),
     .beam_blue = fight_form_cyborg.beam_blue,
     .beam_red = fight_form_cyborg.beam_red,
     .beam_green = fight_form_cyborg.beam_green,
@@ -179,10 +183,10 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         }
 
         // blade moves cost stamina, spells mana (the howl costs wolf time, `Game`)
-        if (move_spec.cast != .none and move_spec.stamina != 0)
+        if (move_spec.cast != .none and move_spec.cast != .own and move_spec.stamina != 0)
             @compileError(name ++ ": a cast for stamina");
         const spell = switch (move_spec.cast) {
-            .none, .howl, .shot => false,
+            .none, .howl, .shot, .own => false,
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big, .slap, .flick, .stomp, .stomp_full => true,
         };
@@ -228,7 +232,8 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
         try std.testing.expect(light.windup < heavy.windup and light.recover < heavy.recover);
         try std.testing.expect(light.damage <= heavy.damage and light.poise < heavy.poise);
         try std.testing.expectEqual(heavy.poise, spec(weapon, .heavy2).poise);
-        if (!light_charges(weapon)) continue;
+        // the vampire's sets pay their holds in mana or blood, not in stamina
+        if (!light_charges(weapon) or light.cast == .own) continue;
         // Reach's held heavy gathers a herd alive instead of felling it
         try std.testing.expect(heavy.damage < charged.damage or weapon == .reach);
         try std.testing.expect(heavy.poise < charged.poise);
@@ -252,6 +257,10 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .claws = 3,
         .strikes = 3,
         .talons = 3,
+        .bats = 2,
+        .vein = 2,
+        .shadow = 2,
+        .bloodslash = 2,
         .beam_blue = 2,
         .beam_red = 2,
         .beam_green = 2,

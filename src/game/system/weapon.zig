@@ -45,6 +45,10 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .claws = none,
     .strikes = none,
     .talons = @import("weapon/Talons.zig"),
+    .bats = @import("weapon/Bats.zig"),
+    .vein = @import("weapon/Vein.zig"),
+    .shadow = @import("weapon/Shadow.zig"),
+    .bloodslash = @import("weapon/Bloodslash.zig"),
     .beam_blue = none,
     .beam_red = none,
     .beam_green = none,
@@ -153,7 +157,8 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
         const blow = Fatigue.blow_of(spec.motion, scene.player.move);
         const middle = scene.mobs.middle(i);
         system_fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
-        const weight = combat.weight(scene.player.move);
+        const later = had and class.by_weapon.getPtrConst(weapon).stop.once;
+        const weight = if (later) .flown else combat.weight(scene.player.move);
         const taken =
             fight_hit.hit_mob_plain(scene, i, blow, weight, bitten.damage, poise, from, sound);
         if (scene.player.move == .riposte) {
@@ -223,7 +228,7 @@ pub fn after_mobs(scene: Scene, runs: *Runs) void {
 pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
     switch (spell) {
         // the cannon's shot flies with its art (form/cyborg.zig drawn); until then no arm casts it
-        .none, .shot => {},
+        .none, .shot, .own => {},
         .fork => Thunder.fork(scene, &runs.thunder.zaps, 1),
         .fork_big => Thunder.fork(scene, &runs.thunder.zaps, 2),
         .strike, .strike_big => runs.thunder.call(scene, spell == .strike_big),

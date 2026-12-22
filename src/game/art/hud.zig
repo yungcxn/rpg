@@ -81,6 +81,15 @@ pub const weapon_sign = .{
     .glove = sign_at(128),
 };
 
+// the vampire's weapon sets by their class, one sign each at every level
+pub const set_sign = .{
+    .talons = sign_at(20),
+    .bats = sign_at(23),
+    .vein = sign_at(26),
+    .shadow = sign_at(29),
+    .bloodslash = sign_at(32),
+};
+
 // a sign's three cells side by side on row 45 from column `x`
 fn sign_at(x: u8) [3]u32 {
     return .{

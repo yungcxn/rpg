@@ -84,7 +84,7 @@ pub fn spread(move: combat.Move, gain: u2) Spread {
         .sprint_attack, .riposte, .parry, .howl, .flurry, .rip, .whirl, .reel, .leap => .{},
         .reach_level, .reach_run, .run_hop, .late_light, .late_heavy, .lunge => .{},
         .back_cut, .side_cut, .finisher, .caught, .catch_cut => .{},
-        .level1, .level2, .level3, .level4, .level5 => .{},
+        .level1, .level2, .level3, .level4, .level5, .channel, .channeled => .{},
     };
 }
 

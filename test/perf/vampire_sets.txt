@@ -1,0 +1,43 @@
+# perf scene: the vampire's sets at level 3 in a crowd of sixteen, the frames with the most drawn fx:
+# thirty bats held then the rush, the whirl held then its blades shot, the abyss
+pause
+fx impact off
+clock 12
+form vampire
+weapon bats
+level bats 3
+level bloodslash 3
+level shadow 3
+tp 22 23
+step 2
+kind 0 banger 3000
+spawn crab 28 20 5
+spawn crab 19 21 6
+spawn banger 30 26 8
+spawn tripod 17 25 9
+spawn kite 27 27 11
+spawn kite 21 19 12
+spawn crab 31 22
+spawn grazer 18 23
+spawn collie 25 27
+tp 24 23
+tap left
+step 30
+expect mobs_awake=16
+perf open
+hold heavy
+step 110
+release
+step 60
+weapon bloodslash
+blood 5
+hold heavy
+step 110
+release
+step 50
+weapon shadow
+hold heavy
+step 90
+release
+step 80
+perf close

@@ -105,6 +105,8 @@ tripods: entity_mob_tripod.Tripods = .{},
 reels: [entity_mob.max]Reel = @splat(.{}),
 fatigue: [entity_mob.max]Fatigue = @splat(.{}),
 walked: [entity_mob.max]bool = @splat(false),
+// the tick each was last struck by a blow that flew (combat.Weight.flown), 0 never: the view's
+jolted: [entity_mob.max]u32 = @splat(0),
 bump: [entity_mob.max]u8 = @splat(no_bump),
 // gripped (grab): held through its stagger, it can't tuck into a guard; a fresh stagger lets go
 held: std.StaticBitSet(entity_mob.max) = .empty,

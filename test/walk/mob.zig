@@ -164,6 +164,7 @@ comptime {
         .face = "not proven: the facing a blow's side reads",
         .bend = "not proven: the collie drive's curve",
         .fatigue = "not proven here: Fatigue.zig walks its plates whole on its own",
+        .jolted = "only the view reads it",
         .walked = "not proven: a tripod's step this tick",
         .bump = "not proven: the mob a roll last bumped",
         .held = "not proven: a grab's hold (no grab here); test_dreck and test_shears hold it",

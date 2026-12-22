@@ -319,12 +319,11 @@ pub const vamp_bite_shove: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.07, .freq = 600, .freq_end = 1500, .vol = 0.08, .soft = 0.5 },
 };
 
-// the drain, three ideas for the page (vampire-drain-sound), one slow pull each while it holds:
-// a thick blood sucked up a narrow throat, gurgling, swallowed at the top; b a vein drawn taut, a
-// low groan straining up; c an undertow, a wave dragged back off the ground, swelling to its end
+// the drain, a slow pull each while it holds: thick blood sucked up a narrow throat, gurgling,
+// swallowed at the top
 const pull_pieces = 18;
 
-pub const vamp_pull_a: []const audio_synth.Segment = &(blk: {
+pub const vamp_pull: []const audio_synth.Segment = &(blk: {
     var out: [pull_pieces]audio_synth.Segment = undefined;
     // the gurgle: each piece's share of the swell, uneven as bubbles are
     const gurgle = [pull_pieces]f32{
@@ -352,62 +351,9 @@ pub const vamp_pull_a: []const audio_synth.Segment = &(blk: {
 } ++ [_]audio_synth.Segment{
     .{ .wave = .triangle, .dur = 0.07, .freq = 210, .freq_end = 105, .vol = 0.09, .attack = 0.01 },
 });
-pub const vamp_pull_b: []const audio_synth.Segment = &(segment.tremolo(.{
-    .wave = .triangle,
-    .dur = 0.62,
-    .freq = 74,
-    .freq_end = 139,
-    .vol = 0.05,
-    .vol_end = 0.24,
-    .detune = 35,
-    .vibrato_hz = 6,
-    .vibrato = 0.02,
-    .attack = 0.03,
-}, 13, 0.45) ++ [_]audio_synth.Segment{.{
-    .wave = .triangle,
-    .dur = 0.2,
-    .freq = 139,
-    .freq_end = 82,
-    .vol = 0.24,
-    .detune = 35,
-    .attack = 0,
-}});
-pub const vamp_pull_c: []const audio_synth.Segment = &.{
-    .{
-        .wave = .noise,
-        .dur = 0.42,
-        .freq = 700,
-        .freq_end = 1100,
-        .vol = 0.004,
-        .vol_end = 0.045,
-        .soft = 0.18,
-        .attack = 0.1,
-    },
-    .{
-        .wave = .noise,
-        .dur = 0.3,
-        .freq = 1100,
-        .freq_end = 2600,
-        .vol = 0.045,
-        .vol_end = 0.11,
-        .soft = 0.24,
-        .attack = 0,
-    },
-    .{
-        .wave = .noise,
-        .dur = 0.08,
-        .freq = 2600,
-        .freq_end = 900,
-        .vol = 0.11,
-        .soft = 0.2,
-        .attack = 0,
-    },
-};
 
-// the drain's level 3 grip: the threads creak as they come taut; then three ideas for the fists
-// shutting and each wound's burst: a the crush, a fist cracking shut and wet pops; b the strings,
-// the threads twang loose and each wound snaps a lower one; c the last beat, a gasp cut off and
-// the mob's heart bursting, thud by thud
+// the drain's level 3 grip: the threads creak as they come taut, a fist cracks shut, a wet pop a
+// wound
 pub const vamp_grip_taut: []const audio_synth.Segment = &(segment.tremolo(.{
     .wave = .triangle,
     .dur = 0.3,
@@ -425,49 +371,40 @@ pub const vamp_grip_taut: []const audio_synth.Segment = &(segment.tremolo(.{
     .detune = 40,
     .attack = 0,
 }});
-pub const vamp_grip_snap_a: []const audio_synth.Segment = &.{
+pub const vamp_grip_snap: []const audio_synth.Segment = &.{
     .{ .wave = .noise, .dur = 0.012, .freq = 6500, .vol = 0.198, .vol_end = 0.122 },
     .{ .wave = .noise, .dur = 0.05, .freq = 1900, .freq_end = 700, .vol = 0.167, .soft = 0.4 },
     .{ .wave = .triangle, .dur = 0.13, .freq = 150, .freq_end = 58, .vol = 0.228, .attack = 0.004 },
 };
-pub const vamp_grip_burst_a: []const audio_synth.Segment = &.{
+pub const vamp_grip_burst: []const audio_synth.Segment = &.{
     .{ .wave = .triangle, .dur = 0.03, .freq = 420, .freq_end = 130, .vol = 0.182 },
     .{ .wave = .noise, .dur = 0.11, .freq = 2600, .freq_end = 900, .vol = 0.152, .soft = 0.34 },
 };
-pub const vamp_grip_snap_b: []const audio_synth.Segment = &([_]audio_synth.Segment{
-    .{ .wave = .noise, .dur = 0.01, .freq = 7200, .vol = 0.18, .vol_end = 0.08 },
-} ++ segment.ring(.{
-    .wave = .triangle,
-    .dur = 0.34,
-    .freq = 392,
-    .freq_end = 370,
-    .vol = 0.26,
-    .detune = 45,
-}, 0, 0));
-pub const vamp_grip_burst_b: []const audio_synth.Segment = &([_]audio_synth.Segment{
-    .{ .wave = .noise, .dur = 0.012, .freq = 4800, .vol = 0.16, .vol_end = 0.08 },
-} ++ segment.ring(.{
-    .wave = .triangle,
-    .dur = 0.22,
-    .freq = 262,
-    .freq_end = 233,
-    .vol = 0.26,
-    .detune = 60,
-}, 0, 0));
-pub const vamp_grip_snap_c: []const audio_synth.Segment = &.{
+
+// the mist step: a breath drawn in as he comes apart, the river's rush, cut off where he stands
+// again (no footfall)
+pub const vamp_mist: []const audio_synth.Segment = &.{
     .{
         .wave = .noise,
         .dur = 0.09,
-        .freq = 1200,
-        .freq_end = 4800,
-        .vol = 0.023,
-        .vol_end = 0.167,
-        .soft = 0.45,
-        .attack = 0.02,
+        .freq = 900,
+        .freq_end = 2600,
+        .vol = 0.008,
+        .vol_end = 0.095,
+        .soft = 0.35,
+        .attack = 0.03,
     },
-    lub(98, 0.30),
-};
-pub const vamp_grip_burst_c: []const audio_synth.Segment = &.{
-    lub(118, 0.32),
-    .{ .wave = .noise, .dur = 0.1, .freq = 3000, .freq_end = 1400, .vol = 0.053, .soft = 0.35 },
+    .{
+        .wave = .noise,
+        .dur = 0.22,
+        .freq = 2600,
+        .freq_end = 1100,
+        .vol = 0.095,
+        .vol_end = 0.118,
+        .soft = 0.22,
+        .vibrato_hz = 9,
+        .vibrato = 0.12,
+        .attack = 0,
+    },
+    .{ .wave = .noise, .dur = 0.03, .freq = 1100, .freq_end = 3800, .vol = 0.118, .soft = 0.5 },
 };

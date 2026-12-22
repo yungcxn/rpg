@@ -33,6 +33,10 @@ test "juice: a hit feels its move's weight, never the hp it takes; heavier holds
             const one = felt(&game, weight, 10, dummy);
             try t.expectEqual(one, felt(&game, weight, 90, dummy));
             try t.expectEqual(weight == .heavy or weight == .big, one.flash);
+            if (weight == .flown) {
+                try t.expect(one.stop == 0 and one.shake > 0);
+                continue;
+            }
             if (last) |prev| try t.expect(one.stop > prev.stop and one.shake > prev.shake);
             last = one;
         }
@@ -72,7 +76,7 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
     _ = fight_hit.hit_mob(game.make_scene(), 0, .big, 1, 0, .{ 0, 0 }, .clank);
     try t.expect(!game.mobs.alive(0));
     try t.expect(game.juice.hit_stop > big.stop);
-    try t.expect(game.juice.hit_stop <= fight_hit.max_stop);
+    try t.expect(game.juice.hit_stop <= combat.max_stop);
     try t.expect(game.sounds.contains(.mob_down) and game.sounds.contains(.scrap));
     var scrap: usize = 0;
     scrap += game.parts.count(.scrap);

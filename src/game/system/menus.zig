@@ -188,7 +188,7 @@ pub fn ui(context: Context) void {
     screen.hud.stamina(fill, bar_max, context.player.events.denied);
     screen.hud.mana(context.player.events.no_mana);
     screen.hud.hearts(context.vitals.health);
-    screen.hud.wield(context.player.weapon);
+    screen.hud.wield(context.player.wielded());
     context.hint_t.* +|= 1;
     const counts = context.inventory.counts();
     sync_forms(context.skilltree, &counts);

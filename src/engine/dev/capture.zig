@@ -5,7 +5,7 @@ const builtin = @import("builtin");
 const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
 
-const version: u32 = 4;
+const version: u32 = 5;
 const magic = "rpgf".*;
 
 comptime {
@@ -34,6 +34,7 @@ pub const Head = extern struct {
     flags: Flags,
     ramps: [16]layout.Ramp,
     warm: [16]u8,
+    veil: layout.Veil,
 };
 
 pub const Flags = packed struct(u8) {
@@ -91,6 +92,7 @@ const Capture = struct {
             .impact = head.flags.impact,
             .fog = head.fog,
             .gust = head.gust,
+            .veil = head.veil,
         };
     }
 };
@@ -133,6 +135,7 @@ pub fn encode(
         },
         .ramps = drawn.ramps.*,
         .warm = undefined,
+        .veil = drawn.veil,
     };
     for (&head.warm, drawn.warm) |*out, warm| out.* = warm;
 

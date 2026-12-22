@@ -7,69 +7,60 @@ const Canvas = @import("../Canvas.zig");
 const FormStrip = @import("../Strip.zig");
 const form_fx = @import("../fx.zig");
 const vampire_sets = @import("../vampire_sets.zig");
-const ink = @import("vampire_ink");
+const vampire_drawn = @import("vampire_drawn");
+const ink = vampire_drawn.ink;
+const swarm = vampire_drawn.swarm;
 
 const float = form_fx.float;
 const noise = form_fx.noise;
 const gy = vampire_sets.side_ground;
-const tau = std.math.tau;
+// the edge's sides break open over the top of the strip
+const edge_band = 52;
+
+/// the strip's stage as the shared fx ask for it: he faces right, his feet at (x, gy)
+const Side = struct {
+    x: f64,
+
+    pub fn beside(side: Side, ahead: f64, aside: f64, up: f64) [2]f64 {
+        return .{ side.x + ahead, gy + aside - up };
+    }
+
+    fn at(side: Side, place: swarm.Place) [2]f64 {
+        return side.beside(place.ahead, place.aside, place.up);
+    }
+};
 
 /// a bat drawn with its flight fx, its step taken from where its path put it a frame before
 fn fly(c: Canvas, at: [2]f64, before: [2]f64, t: usize, seed: usize) void {
     vampire_sets.flyer(c, at[0], at[1], at[0] - before[0], at[1] - before[1], t, seed, gy);
 }
 
-/// a point on the screen's edge a bat breaks in from (the user 2026-12-20, round 4: every bat
-/// comes in from the edges): the left, the top or the right, by seed
 fn edge_point(seed: usize) [2]f64 {
-    return switch (seed % 3) {
-        0 => .{ -4, 6 + noise(seed, 1) * 52 },
-        1 => .{ 8 + noise(seed, 1) * 192, -4 },
-        else => .{ 212, 6 + noise(seed, 1) * 52 },
-    };
+    return swarm.edge_point(seed, vampire_sets.side_w, edge_band);
 }
 
-/// a bat of a group breaking in along one of three streams (left, top, right), a few px
-/// apart, so a crowd comes in as a few thick wakes, not a scatter
 fn stream_point(b: usize, salt: usize) [2]f64 {
-    const from = edge_point(b % 3 + salt * 3);
-    const jitter = (noise(b, salt + 20) - 0.5) * 8;
-    return if (b % 3 == 1) .{ from[0] + jitter, from[1] } else .{ from[0], from[1] + jitter };
-}
-
-/// the dark tear where a bat broke in at the screen's edge: a puff of night that closes, flecks
-/// thrown inward
-fn edge_tear(c: Canvas, from: [2]f64, age: usize, seed: usize) void {
-    const x = std.math.clamp(from[0], 1, float(vampire_sets.side_w - 2));
-    const y = std.math.clamp(from[1], 1, float(vampire_sets.side_h - 2));
-    const a = float(age);
-    ink.murk(c, x, y, 5 - a * 0.7, 3.5 - a * 0.5, 0.95 - a * 0.15, float(seed));
-    for (0..7) |k| {
-        const ang = noise(k, seed) * tau;
-        const r = 2 + a * (1.2 + noise(k + 2, seed));
-        const px = x + @cos(ang) * r;
-        const py = y + @sin(ang) * r;
-        if (!Canvas.keep_at(px, py, 1 - a / 6)) continue;
-        const fleck: palette.Color = if (k % 2 == 0) .purple else .navy;
-        c.put(px, py, if (k == 0) .red else fleck);
-    }
+    return swarm.stream_point(b, salt, vampire_sets.side_w, edge_band);
 }
 
 /// the tear a bat breaks in through at the screen's edge (round 7: its trail is the flyer's
 /// own, the thread of motes along the whole path read sandy)
 fn edge_wake(c: Canvas, path: anytype, t: usize, born: usize, seed: usize) void {
     const age = ink.since(t, born) orelse return;
-    if (age < 6) if (path.at(born)) |from| edge_tear(c, from, age, seed);
+    const from = path.at(born) orelse return;
+    const x = std.math.clamp(from[0], 1, float(vampire_sets.side_w - 2));
+    const y = std.math.clamp(from[1], 1, float(vampire_sets.side_h - 2));
+    swarm.edge_tear(c, x, y, age, seed);
 }
 
 const flick_cycle = 18;
 const flick_frames = [flick_cycle]u8{ 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5 };
 const flick_out = 5;
-const come = 5;
-const flight = 7;
-const nip_frames = 3;
-const home = 9;
-const hop = 4;
+const come = swarm.flick.come;
+const flight = swarm.flick.flight;
+const nip_frames = swarm.flick.nip;
+const home = swarm.flick.away;
+const hop = swarm.flick.hop;
 
 /// a flicked bat: in from the edge to the hand, flung on an arc at the first target, a nip at
 /// each target with a hop between (one target a level), then off and away
@@ -88,7 +79,7 @@ const Flick = struct {
         const age = ink.since(t, f.start) orelse return null;
         if (age < come) {
             const u = ink.ease_in(float(age) / come);
-            return ink.arc_at(f.edge, f.hand, -8, u);
+            return ink.arc_at(f.edge, f.hand, swarm.flick.come_lift, u);
         }
         const out = age - come;
         if (out < flight) {
@@ -101,18 +92,18 @@ const Flick = struct {
         if (k < f.targets.len) {
             const target = f.targets[k];
             if (step < nip_frames) {
-                const a = float(step) * 2.1;
-                return .{ target[0] + @cos(a) * 3, target[1] + 2 + @sin(a) * 2 };
+                return swarm.flick.nipping(target, float(step));
             }
             if (k + 1 < f.targets.len) {
                 const u = ink.ease_out(float(step - nip_frames) / hop);
-                return ink.arc_at(target, f.targets[k + 1], 9, u);
+                return ink.arc_at(target, f.targets[k + 1], swarm.flick.hop_lift, u);
             }
         }
         const last = f.targets[f.targets.len - 1];
         const back = float(t -| f.nip_at(f.targets.len - 1) -| nip_frames);
         if (back > home) return null;
-        return .{ last[0] + 6 + back * 3, last[1] - 4 - back * back * 0.5 };
+        const off = swarm.flick.leaving(back);
+        return .{ last[0] + off[0], last[1] - off[1] };
     }
 };
 
@@ -145,11 +136,11 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
             routes[i][hit_k] = .{ crab_at[0] - 6 + fan, crab_at[1] - 14 + fan * 0.5 };
         }
         bats_out[i] = .{
-            .start = k * cycle + flick_out - come + p * 2,
+            .start = k * cycle + flick_out - come + p * swarm.flick.apart,
             .edge = edge_point(k * 3 + p + level),
             .hand = hand,
             .targets = routes[i][0..level],
-            .lift = 6 + float(p) * 6,
+            .lift = swarm.flick.lift(p),
         };
     };
     const live = bats_out[0 .. flicks * per_flick];
@@ -237,83 +228,37 @@ const cloud_keys = vampire_sets.timeline(&.{
 const gather_from = 2;
 const stage_two = 10;
 const release = 20;
-const sweep = 18;
-const gather_flight = 7;
-
-// where a bat clings on the coat while the cloud gathers (dx, dy from the feet)
-const perches = [_][2]f64{
-    .{ -5, -14 }, .{ 4, -12 }, .{ -3, -6 }, .{ 5, -5 },  .{ -6, -9 },
-    .{ 2, -17 },  .{ 6, -9 },  .{ -1, -3 }, .{ 0, -10 },
-};
+const sweep = swarm.cloud.sweep;
+const gather_flight = swarm.cloud.gather_flight;
 
 const Cloud = struct { level: u2, cx: f64 };
-
-fn cloud_count(level: u2) usize {
-    return switch (level) {
-        0, 1 => 9,
-        2 => 14,
-        3 => 22,
-    };
-}
 
 /// the frame bat `b` breaks in at the edge: four in the first stage, the rest in the second
 fn arrival(b: usize, level: u2) usize {
     if (b < 4) return gather_from + b * 2;
-    return stage_two + (b - 4) * 4 / (cloud_count(level) - 4);
+    return stage_two + (b - 4) * 4 / (swarm.cloud.count(level) - 4);
 }
 
-/// how far the cloud's front flies: 5 tiles, level 3 7 and more
 fn front_at(t: usize, how: Cloud) f64 {
-    const reach: f64 = if (how.level == 3) 150 else 92;
-    return how.cx + 10 + ink.ease_out(float(t -| release) / sweep) * reach;
+    return how.cx + swarm.cloud.front(how.level, float(t -| release));
 }
 
 /// where bat `b` of the cloud is at frame t: flying in from the edge, clinging (null: drawn
 /// folded), out on the sweep, flying off (level 1) or looping home (levels 2 and 3, level 3
 /// churning as a column); gone is null too
 fn cloud_at(t: usize, b: usize, how: Cloud) ?[2]f64 {
-    const cx = how.cx;
     const arrive = arrival(b, how.level);
     if (t < arrive) return null;
     if (t < release) {
-        const perch = perches[b % perches.len];
         const settle = ink.ease_out(float(t - arrive) / gather_flight);
         if (settle >= 1) return null;
-        const from = stream_point(b, 1);
-        const sway = @sin(settle * std.math.pi) * 10;
-        return .{
-            ink.lerp(from[0], cx + perch[0], settle) + sway * (noise(b, 9) - 0.5),
-            ink.lerp(from[1], gy + perch[1], settle) - sway,
-        };
+        const perch = swarm.cloud.perch(b);
+        const coat = [2]f64{ how.cx + perch[0], gy + perch[1] };
+        return swarm.cloud.landing(stream_point(b, 1), coat, b, settle);
     }
-    const lead = ink.ease_out(float(t - release) / sweep);
-    const spread = switch (how.level) {
-        0, 1 => 6.0,
-        2 => 6.0 + lead * 10,
-        3 => 9.0 + lead * 10,
-    };
-    var x = front_at(t, how) - noise(b, 7) * (if (how.level == 3) @as(f64, 28) else 18);
-    const wobble = @sin(float(t) * 0.7 + float(b) * 1.9) * 2;
-    var y = gy - 14 + (noise(b, 3) - 0.5) * 2 * spread + wobble;
-    if (how.level == 3) {
-        const churn = float(t) * 0.55 + float(b) * 2.4;
-        x += @cos(churn) * 6;
-        y += @sin(churn) * 4 - 3;
-    }
-    if (how.level == 1 and t > release + sweep) {
-        const away = float(t - release - sweep);
-        return .{ x + away * (1.5 + noise(b, 4)), y - away * away * 0.18 * (0.6 + noise(b, 5)) };
-    }
-    if (how.level >= 2 and t > release + sweep - 2) {
-        const back = ink.ease_in(float(t - release - sweep + 2) / 14);
-        if (back >= 1) return null;
-        const loop = back * std.math.pi;
-        return .{
-            ink.lerp(x, cx + 2, back) + @sin(loop) * 10,
-            ink.lerp(y, gy - 12, back) - @sin(loop) * (16 + noise(b, 6) * 8),
-        };
-    }
-    return .{ x, y };
+    const out = float(t - release);
+    const place = swarm.cloud.at(how.level, b, out, float(t), .{ 0, 0 }) orelse return null;
+    return (Side{ .x = how.cx }).at(place);
 }
 
 const CloudPath = struct {
@@ -334,12 +279,11 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
     const out = try env.arena.alloc(Canvas, vampire_sets.frames);
     const cx: f64 = 34;
     const crabs = [_]f64{ 86, 118, 150 };
-    const count = cloud_count(level);
+    const count = swarm.cloud.count(level);
     const how: Cloud = .{ .level = level, .cx = cx };
     for (out, 0..) |*c, t| {
         c.* = try env.canvas(22);
         const frame = cloud_keys[t];
-        const front_x = front_at(t, how);
         const passed = [3]?usize{
             passing(t, crabs[0], how),
             passing(t, crabs[1], how),
@@ -352,12 +296,8 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
         vampire_sets.shield(c.*, cx, gy, stacks, t, .back);
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
         if (t >= release and t < release + sweep) {
-            const kicks: usize = 5 * @as(usize, level);
-            for (0..kicks) |k| {
-                const kick = float((t + k * 3) % 6);
-                const fx = front_x - 4 - float(k) * 4 - kick;
-                c.put(fx, gy - kick * 0.8 + 0.1 * kick * kick, if (k % 2 == 0) .lime else .green);
-            }
+            const flown = float(t - release);
+            swarm.cloud.dust(c.*, Side{ .x = cx }, level, flown, t, .{ .lime, .green });
         }
         for (crabs, passed) |mx, age| {
             const hurt: ?usize = if (age) |a| (if (a < 6) a / 2 else null) else null;
@@ -392,7 +332,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
                 fly(c.*, at, cloud_at(t -| 1, b, how) orelse at, t, b);
             } else if (t < release) {
                 if (t < arrival(b, level)) continue;
-                const perch = perches[b % perches.len];
+                const perch = swarm.cloud.perch(b);
                 vampire_sets.bat_clinging(c.*, cx + perch[0] + float(t % 3 / 2), gy + perch[1]);
             } else if (level >= 2 and t < release + sweep + 14) {
                 const back = t - (release + sweep + 12);
@@ -400,12 +340,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
             }
         }
         if (level == 3 and t >= release and t < release + sweep + 4) {
-            const core = front_x - 12;
-            for (0..3) |k| {
-                const a = float(t) * 0.55 + float(k) * tau / 3;
-                c.put(core + @cos(a) * 5, gy - 17 + @sin(a) * 3, .red);
-                c.put(core + @cos(a) * 5 + 1, gy - 17 + @sin(a) * 3, .red);
-            }
+            swarm.cloud.core(c.*, Side{ .x = cx }, float(t - release), t);
         }
         for (crabs, passed, 0..) |mx, age, k| {
             const a = age orelse continue;
@@ -421,15 +356,9 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
             if (a >= 12) ink.pop(c.*, cx + 2, gy - 13, a - 12);
         }
         if (level >= 2 and t > release + sweep + 8) {
-            const heal = t - release - sweep - 8;
-            for (0..4) |k| {
-                const y = gy - 18 - float((heal + k * 3) % 10);
-                const x = cx - 6 + float(k) * 4;
-                if ((heal + k) % 2 == 0) form_fx.hoop(c.*, x, y, .pink);
-                c.put(x, y, .snow);
-            }
+            swarm.cloud.healed(c.*, cx, gy, t - release - sweep - 8);
         }
-        if (t >= gather_from and t < release) gather_motes(c.*, t, cx);
+        if (t >= gather_from and t < release) swarm.cloud.motes(c.*, cx, gy, t);
         vampire_sets.shield(c.*, cx, gy, stacks, t, .front);
     }
     return out;
@@ -455,49 +384,27 @@ fn cloud3(env: Env) ![]Canvas {
     return cloud_strip(env, 3);
 }
 
-/// charge motes while the cloud gathers: specks of night drawn in to the coat from all round
-fn gather_motes(c: Canvas, t: usize, cx: f64) void {
-    for (0..10) |k| {
-        const life = (t + k * 3) % 9;
-        const a = noise(k, t / 9) * tau;
-        const r = 26 * (1 - float(life) / 9) + 4;
-        const x = cx + @cos(a) * r;
-        const y = gy - 12 + @sin(a) * r * 0.6;
-        const color: palette.Color = switch (k % 4) {
-            0 => .red,
-            1 => .purple,
-            else => .navy,
-        };
-        c.put(x, y, color);
-        if (life < 3) c.put(x + @cos(a), y + @sin(a) * 0.6, .ink);
-    }
-}
-
 const ward_keys = vampire_sets.timeline(&.{
     .{ 0, 3 }, .{ 1, 4 }, .{ 2, 4 }, .{ 3, 4 }, .{ 2, 4 }, .{ 3, 4 }, .{ 2, 4 }, .{ 3, 4 },
     .{ 2, 4 }, .{ 3, 4 }, .{ 2, 4 }, .{ 3, 4 }, .{ 5, 4 }, .{ 6, 1 },
 });
 const ward_out = 5;
 const ward_ring = 13;
-const ward_bats = 10;
-const ward_entry = 7;
+const ward_bats = swarm.ward.a_ring;
+const ward_entry = swarm.ward.entry;
 const ward_reach: f64 = 80;
 
 /// where ward bat `b` is: in from the screen's edge to its slot, then whirling on the ring
 fn slot_at(t: usize, b: usize, center: [2]f64) ?[2]f64 {
     const born = ward_out + b / 2;
     if (t < born) return null;
-    const spin = float(t) * 0.32 + float(b) * tau / ward_bats;
     const bob = @sin(float(t) * 0.5 + float(b)) * 1.5;
-    const ring = [2]f64{ center[0] + @cos(spin) * 18, center[1] + @sin(spin) * 6 + bob };
+    const whirl = swarm.ward.free_ring(0);
+    const a = swarm.ward.angle(b, float(t) * whirl.turn);
+    const ring = swarm.ward.slot(whirl, center[0], center[1] + 12, a, bob, 1);
     const age = t - born;
     if (age >= ward_entry) return ring;
-    const u = ink.ease_out(float(age) / ward_entry);
-    const from = stream_point(b, 2);
-    return .{
-        ink.lerp(from[0], ring[0], u),
-        ink.lerp(from[1], ring[1], u) - @sin(u * std.math.pi) * 8,
-    };
+    return ink.arc_at(stream_point(b, 2), ring, 8, ink.ease_out(float(age) / ward_entry));
 }
 
 /// how a ward bat strikes and is spent (the user 2026-12-20: a bat that strikes does not come
@@ -577,23 +484,6 @@ const WardBat = struct {
     }
 };
 
-/// a spent bat bursting where it struck: a puff of night, two wing flakes spinning down, a red
-/// fleck
-fn spent(c: Canvas, at: [2]f64, age: usize, seed: usize) void {
-    if (age > 10) return;
-    vampire_sets.coat_burst(c, at[0], at[1], age, seed + 30);
-    const a = float(age);
-    for (0..2) |k| {
-        const side: f64 = if (k == 0) -1 else 1;
-        const x = at[0] + side * (2 + a * 0.8) + @sin(a * 1.3 + side) * 1.5;
-        const y = at[1] + a * 1.1 + 0.05 * a * a;
-        if (y > gy + 1) continue;
-        c.put(x, y, if ((age + k) % 3 == 0) .purple else .navy);
-        c.put(x + side, y - float((age + k) % 2), .ink);
-    }
-    if (age < 4) c.put(at[0], at[1] - a, .red);
-}
-
 /// the whirl ward, heavy (the user 2026-12-20: a AND b): the bats break in from the screen's
 /// edges into a ring round the body; a bat darts out at a mob inside the reach (dotted), one
 /// nips the mob that walks into the ring and throws it back, one throws itself on a shot; every
@@ -628,13 +518,8 @@ fn ward(env: Env) ![]Canvas {
         };
         vampire_sets.shield(c.*, cx, gy, fed, t, .back);
         if (t >= ward_ring) {
-            const steps: usize = 90;
-            for (0..steps) |k| {
-                if ((k + t / 2) % 4 != 0) continue;
-                const a = float(k) / float(steps) * tau;
-                const x = cx + @cos(a) * ward_reach;
-                c.put(x, gy + 1 + @sin(a) * ward_reach * 0.22, .navy);
-            }
+            const squashed = ward_reach * swarm.ward.reach_squash;
+            swarm.ward.reach(c.*, cx, gy, ward_reach, squashed, t);
         }
         var bats: [ward_bats]WardBat = undefined;
         for (&bats, by_bat, 0..) |*bat, e, b| bat.* = .{ .b = b, .center = center, .event = e };
@@ -669,11 +554,7 @@ fn ward(env: Env) ![]Canvas {
             if (at[1] >= center[1]) fly(c.*, at, bat.at(t -| 1) orelse at, t, bat.b);
         }
         if (t >= ward_ring) {
-            for (0..18) |k| {
-                const a = float(k) / 18 * tau + float(t) * 0.32;
-                if ((k + t) % 3 != 0) continue;
-                c.put(center[0] + @cos(a) * 17, center[1] + @sin(a) * 5.5, .navy);
-            }
+            swarm.ward.wind(c.*, cx, gy, t);
         }
         if (shot_at(t, center)) |s| {
             c.disc(s[0], s[1], 1.5, .orange, 1);
@@ -686,20 +567,11 @@ fn ward(env: Env) ![]Canvas {
             const goal = strike_goal(e, center);
             switch (e.kind) {
                 .shot => {
-                    spent(c.*, goal, age, i);
-                    if (age < 8) for (0..8) |k| {
-                        const a = float(k) / 8 * tau;
-                        const r = 1 + float(age) * 1.6;
-                        c.put(
-                            goal[0] + @cos(a) * r,
-                            goal[1] + @sin(a) * r * 0.8 + float(age) * 0.3,
-                            if (k % 2 == 0) .orange else .sand,
-                        );
-                    };
-                    ink.hit(c.*, goal[0], goal[1], age, false);
+                    swarm.ward.spent(c.*, goal, gy, age, i);
+                    swarm.ward.quenched(c.*, goal, age);
                 },
                 .dart, .contact => {
-                    if (age >= 2) spent(c.*, goal, age - 2, i);
+                    if (age >= 2) swarm.ward.spent(c.*, goal, gy, age - 2, i);
                     if (age < 12) vampire_sets.nip(c.*, goal[0], goal[1] + 3, gy, age, i * 7 + 2);
                     ink.drop_home(
                         c.*,
@@ -722,9 +594,10 @@ const hold_start = 3;
 const charge_full = 46;
 const gather_in = 49;
 const burst_at = 50;
-const hold_bats = 30;
+const hold_bats = swarm.rush.bats;
 const hold_cx: f64 = 30;
 const hold_entry = 8;
+const hold_side: Side = .{ .x = hold_cx };
 
 /// the rush by level (round 6: quicker, longer and faster each level): where the colony lands
 /// and in how many frames it gets there
@@ -767,12 +640,8 @@ fn hold_front(t: usize, rush: Rush) f64 {
 fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
     const born = hold_born(b);
     if (t < born) return null;
-    const ring = b / 10;
-    const rx = 14 + 6 * float(ring);
-    const ry = 4.5 + 1.8 * float(ring);
-    const cy = gy - 11 - 2.5 * float(ring);
-    const turn: f64 = if (ring % 2 == 0) 1 else -1;
-    const a = float(t) * (0.3 - 0.05 * float(ring)) * turn + float(b % 10) * tau / 10 + float(ring);
+    const ring = swarm.ward.held_ring(b / 10);
+    const a = swarm.ward.angle(b, float(t) * ring.turn) + float(b / 10);
     if (t < gather_in) {
         var tight: f64 = 1;
         if (t >= charge_full) {
@@ -780,33 +649,17 @@ fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
             tight = 1 - ink.ease_in(drawn);
         }
         const bob = @sin(float(t) * 0.5 + float(b)) * 1.2;
-        const slot = [2]f64{
-            hold_cx + @cos(a) * rx * tight,
-            ink.lerp(gy - 12, cy, tight) + @sin(a) * ry * tight + bob,
-        };
+        const slot = swarm.ward.slot(ring, hold_cx, gy, a, bob, tight);
         const age = t - born;
         if (age >= hold_entry) return slot;
-        const u = ink.ease_out(float(age) / hold_entry);
-        const from = stream_point(b, 4);
-        return .{
-            ink.lerp(from[0], slot[0], u),
-            ink.lerp(from[1], slot[1], u) - @sin(u * std.math.pi) * 10,
-        };
+        return ink.arc_at(stream_point(b, 4), slot, 10, ink.ease_out(float(age) / hold_entry));
     }
     if (t < burst_at) return null;
-    const row = float(b / 6);
-    const col = float(b % 6) - 2.5;
-    const front = hold_front(t, rush);
     if (t < rush.reform()) {
-        const wobble = @sin(float(t) * 0.8 + float(b) * 1.7) * 1.5;
-        return .{ front - row * 4 - @abs(col) * 3.5, gy - 13 + col * 2.6 + wobble };
+        const tip = hold_front(t, rush) - hold_cx;
+        return hold_side.at(swarm.rush.at(b, tip, float(t), 0));
     }
-    const u = ink.ease_in(float(t - rush.reform()) / 7);
-    if (u >= 1) return null;
-    const spin = float(t) * 0.7 + float(b) * tau / 7;
-    const r = (1 - u) * (8 + float(b % 5) * 2);
-    const rise = float(b % 7) * 2 * (1 - u);
-    return .{ rush.land + @cos(spin) * r, gy - 11 - rise + @sin(spin) * r * 0.35 };
+    return swarm.rush.reforming(b, rush.land, gy, float(t - rush.reform()), float(t));
 }
 
 const HoldPath = struct {
@@ -817,54 +670,6 @@ const HoldPath = struct {
         return hold_at(t, p.b, p.rush);
     }
 };
-
-/// the charge's ground sigil: a rune ring turning under the feet, its ticks lit red one by one
-/// as the charge fills
-fn sigil(c: Canvas, cx: f64, r: f64, t: usize, charge: f64) void {
-    const steps: usize = @intFromFloat(@round(r * 5));
-    for (0..steps) |k| {
-        if ((k + t / 2) % 5 == 0) continue;
-        const a = float(k) / float(steps) * tau - float(t) * 0.06;
-        c.put(cx + @cos(a) * r, gy + 1 + @sin(a) * r * 0.24, .wine);
-    }
-    const ticks: usize = 8;
-    const lit: usize = @intFromFloat(@floor(charge * ticks));
-    for (0..ticks) |k| {
-        const a = float(k) / ticks * tau - float(t) * 0.06;
-        const x = cx + @cos(a) * r;
-        const y = gy + 1 + @sin(a) * r * 0.24;
-        const color: palette.Color = if (k < lit) .red else .navy;
-        c.put(x, y, color);
-        c.put(x, y - 1, color);
-        if (k < lit and (t + k) % 6 == 0) c.put(x, y - 2, .pink);
-    }
-}
-
-/// the rush's scar: a furrow torn in the grass along the path, dark at the edges, drying
-fn rush_scar(c: Canvas, front: f64, t: usize, rush: Rush) void {
-    const fade = 1 - std.math.clamp(float(t -| rush.end()) / 26, 0, 1);
-    var x = hold_cx + 6;
-    while (x < front - 4) : (x += 1) {
-        const seed: usize = @intFromFloat(x);
-        const wobble = noise(seed, 3) * 1.5;
-        if (Canvas.keep_at(x, gy + 2, 0.9 * fade)) c.put(x, gy + 2 + wobble * 0.3, .ink);
-        if (Canvas.keep_at(x, gy + 3, 0.5 * fade)) c.put(x, gy + 3 + wobble * 0.3, .wine);
-        if (seed % 5 == 0 and Canvas.keep_at(x, gy, 0.6 * fade)) c.put(x, gy + 1, .navy);
-    }
-}
-
-/// speed lines while the colony rips through: streaks of night along rows ahead and behind
-fn speed_lines(c: Canvas, front: f64, t: usize) void {
-    for (0..7) |k| {
-        const y = gy - 26 + float(k) * 4 + noise(k, t) * 2;
-        const start = front - 70 + noise(k + 7, t) * 50;
-        const len = 8 + noise(k + 3, t) * 16;
-        var x = start;
-        while (x < start + len) : (x += 1) {
-            if (Canvas.keep_at(x, y, 0.8)) c.put(x, y, if (k % 3 == 0) .purple else .navy);
-        }
-    }
-}
 
 /// the dark focus while the heavy is held: in from the screen's edges as the charge passes its
 /// half, closed at full, riding with the colony, gone after the reform
@@ -916,23 +721,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
 
         // the charge: grass swirling round the feet, the glow under them, the rings' wind lines
         if (charging) {
-            for (0..14) |k| {
-                const a = float(t) * 0.35 + float(k) * tau / 14;
-                const r = 10 + 12 * charge + float(k % 3) * 2;
-                const lift = float((t + k * 2) % 5) * charge;
-                const color: palette.Color = if (k % 3 == 0) .lime else .green;
-                c.put(hold_cx + @cos(a) * r, gy + 1 + @sin(a) * r * 0.25 - lift, color);
-            }
-            form_fx.oval(
-                c.*,
-                hold_cx,
-                gy + 1,
-                6 + 10 * charge,
-                1.5 + 2 * charge,
-                .wine,
-                0.12 + 0.2 * charge,
-            );
-            sigil(c.*, hold_cx, 12 + 16 * charge, t, charge);
+            swarm.charge.ground(c.*, hold_cx, gy, t, charge, .{ .lime, .green });
         }
         for (0..hold_bats) |b| {
             const at = hold_at(t, b, rush) orelse continue;
@@ -944,24 +733,9 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 b,
             );
         }
-        if (t >= hold_start + 6 and t < charge_full) for (0..3) |ring| {
-            const filled = charge * 3 - float(ring);
-            if (filled <= 0) continue;
-            const rx = 14 + 6 * float(ring);
-            const ry = 4.5 + 1.8 * float(ring);
-            const cy = gy - 11 - 2.5 * float(ring);
-            const turn: f64 = if (ring % 2 == 0) 1 else -1;
-            for (0..24) |k| {
-                if ((k + t) % 3 != 0) continue;
-                const a = float(k) / 24 * tau + float(t) * 0.3 * turn;
-                if (@sin(a) < 0) continue;
-                c.put(
-                    hold_cx + @cos(a) * rx,
-                    cy + @sin(a) * ry,
-                    if (k % 6 == 0) .purple else .navy,
-                );
-            }
-        };
+        if (t >= hold_start + 6 and t < charge_full) {
+            swarm.charge.wind(c.*, hold_cx, gy, t, charge);
+        }
 
         // the crabs wait outside; the rush tears through them
         for (crabs, hit_at, 0..) |mx, struck, k| {
@@ -1054,17 +828,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
                 );
             } else try rush_rig.put(env.arena, c.*, frame, rush.land, gy, .{ .flip = true });
             if (age < 9) vampire_sets.coat_burst(c.*, rush.land, gy - 12, age, 14);
-            if (age < 7) form_fx.loop(
-                c.*,
-                rush.land,
-                gy - 11,
-                4 + float(age) * 3,
-                3 + float(age) * 2,
-                if (age < 3) .pink else .purple,
-                3,
-                float(t),
-            );
-            if (age < 5) ink.dust(c.*, rush.land, gy, age, 12);
+            swarm.rush.whole(c.*, rush.land, gy, age, t);
             const face = rush_rig.mark("face", frame, rush.land, gy);
             const eye_x = rush.land - (face.x - rush.land);
             if (age < 10 and age % 3 != 2) {
@@ -1074,49 +838,22 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
         }
 
         // the full charge flash: a ring of light out of the body and a star
-        if (ink.since(t, charge_full)) |age| if (age < 6) {
-            form_fx.loop(
-                c.*,
-                hold_cx,
-                gy - 12,
-                6 + float(age) * 6,
-                4 + float(age) * 3,
-                if (age < 2) .snow else .pink,
-                if (age < 2) 0 else 4,
-                0,
-            );
-            if (age < 3) ink.hit(c.*, hold_cx, gy - 14, age, true);
-        };
+        if (ink.since(t, charge_full)) |age| swarm.charge.flash(c.*, hold_cx, gy, age);
 
+        const scarred = @min(front, rush.land) - hold_cx - 4;
         if (t >= burst_at and t < rush.reform() + 24) {
-            rush_scar(c.*, @min(front, rush.land), t, rush);
+            const dried = float(t -| rush.end()) / swarm.rush.scar_frames;
+            swarm.rush.scar(c.*, hold_side, scarred, 1 - std.math.clamp(dried, 0, 1));
         }
-        if (t >= burst_at and t < rush.end() + 2) speed_lines(c.*, front, t);
+        if (t >= burst_at and t < rush.end() + 2) {
+            swarm.rush.streaks(c.*, hold_side, front - hold_cx, t);
+        }
 
         // the rush trail: a ribbon of night along the path, its ground shadow, motes shed
         if (t >= burst_at and t < rush.reform() + 16) {
             const fade = 1 - std.math.clamp(float(t -| rush.end()) / 14, 0, 1);
-            var x = hold_cx + 4;
-            const tail_end = @min(front - 6, rush.land);
-            while (x < tail_end) : (x += 1) {
-                const behind = (front - x) / 60;
-                const keep = (0.75 - behind * 0.6) * fade;
-                if (keep <= 0) continue;
-                const y = gy - 13 + @sin(x * 0.18 - float(t) * 0.6) * 2.5;
-                if (Canvas.keep_at(x, y, keep)) c.put(x, y, .navy);
-                if (Canvas.keep_at(x, y - 1, keep * 0.6)) c.put(x, y - 1, .purple);
-                if (Canvas.keep_at(x, y + 2, keep * 0.5)) c.put(x, y + 2, .ink);
-                if (Canvas.keep_at(x + 1, gy + 1, keep * 0.6)) c.put(x, gy + 1, .navy);
-                const seed: usize = @intFromFloat(x);
-                if (seed % 6 == 0) {
-                    const fall = (front - x) * 0.25;
-                    if (fall < 12) c.put(
-                        x - fall * 0.3,
-                        y + 2 + fall,
-                        if (seed % 12 == 0) .red else .purple,
-                    );
-                }
-            }
+            const to = @min(front - 6, rush.land) - hold_cx;
+            swarm.rush.ribbon(c.*, hold_side, front - hold_cx, to, t, fade);
         }
         for (0..hold_bats) |b| {
             const at = hold_at(t, b, rush) orelse continue;
@@ -1135,30 +872,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
 
         // charge motes drawn in from far out, more and faster as it fills
         if (charging) {
-            const count: usize = 6 + @as(usize, @intFromFloat(charge * 14));
-            for (0..count) |k| {
-                const life = (t + k * 5) % 10;
-                const a = noise(k, (t + k * 5) / 10) * tau;
-                const r = (44 - 10 * charge) * (1 - float(life) / 10) + 3;
-                const x = hold_cx + @cos(a) * r;
-                const y = gy - 12 + @sin(a) * r * 0.55;
-                const color: palette.Color = switch (k % 5) {
-                    0 => .red,
-                    1 => .pink,
-                    2 => .purple,
-                    else => .navy,
-                };
-                c.put(x, y, color);
-                if (life < 4) c.put(x + @cos(a), y + @sin(a) * 0.55, .ink);
-            }
-            for (0..3) |k| {
-                const rise = float((t + k * 4) % 12);
-                c.put(
-                    hold_cx - 4 + float(k) * 4,
-                    gy - 6 - rise * 1.5,
-                    if (rise < 6) .red else .wine,
-                );
-            }
+            swarm.charge.motes(c.*, hold_cx, gy, t, charge);
         }
         if (ink.since(t, rush.reform() + 4)) |age| {
             var p: usize = 10;

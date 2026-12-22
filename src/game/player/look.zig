@@ -156,6 +156,7 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         .attack => {
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
+            if (move_pose.beats.len > 0) return timed(move_pose, player.mode_ticks);
             if (move_pose.pulses) return pulsed(player, move_pose);
             if (!move_pose.strides) {
                 const at = combat.phase(move_spec, player.mode_ticks);
@@ -185,6 +186,30 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         },
     };
     return (player.mode_ticks / per) % body.frames;
+}
+
+// the frame of a pose's beats at a tick of its move, the last `loops` of them going round
+fn timed(move_pose: *const Pose, ticks: u32) u32 {
+    const beats = move_pose.beats;
+    const once = SheetStrip.ticks_of(beats[0 .. beats.len - move_pose.loops]);
+    const round = SheetStrip.ticks_of(beats) - once;
+    var at = ticks;
+    // a hold goes round a few dozen times at most: cheaper than a divide
+    if (round > 0) while (at >= once + round) : (at -= round) {};
+    return beats[SheetStrip.beat_at(beats, at)].frame;
+}
+
+test "timed: a pose's beats run once, then its last ones go round" {
+    const t = @import("std").testing;
+    const beats = [_]SheetStrip.Beat{
+        .{ .frame = 4, .ticks = 3 }, .{ .frame = 1, .ticks = 2 }, .{ .frame = 2, .ticks = 2 },
+    };
+    var move_pose: Pose = .{ .body = undefined, .beats = &beats, .loops = 2 };
+    for ([_]u32{ 4, 4, 4, 1, 1, 2, 2, 1, 1, 2 }, 0..) |frame_now, ticks| {
+        try t.expectEqual(frame_now, timed(&move_pose, @intCast(ticks)));
+    }
+    move_pose.loops = 0;
+    try t.expectEqual(@as(u32, 2), timed(&move_pose, 90));
 }
 
 // a held channel: the rise for its first ticks, then the pulse in turn; the settle once let go
