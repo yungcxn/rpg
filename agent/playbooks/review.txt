@@ -26,6 +26,8 @@ what makes a page judgeable
 - two panes are LEFT | RIGHT (before | after), more are all options of one slot side by side; the
   page letters them a b c and numbers frames from 1, the text names those letters. Tabs per facing
   or level. An asset with a kept picture (workfiles/art/picks) shows it beside the new work.
+- four panes and more wrap into rows at 3x or bigger (agent/web/review.js fit); --check a step with
+  many panes: small ones were 1x and unreadable (2026-12-22).
 - per step one look line, what to look at in plain words (the user: "the previews are bad, idk what
   to look at"); motion animated, no image walls, no onion skins, no mixed zoom.
 - a change must be visible at 1x: measured per frame too. A change in a few frames of a loop gets a

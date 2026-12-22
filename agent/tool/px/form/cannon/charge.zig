@@ -238,7 +238,7 @@ pub fn frame(
     }
 }
 
-fn wind(
+pub fn wind(
     canvas: Canvas,
     t: usize,
     x: f64,

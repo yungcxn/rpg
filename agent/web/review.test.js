@@ -26,10 +26,13 @@ test('a narrow window lowers the zoom and keeps them side by side', () => {
   assert.deepStrictEqual(fit({ ...pane, width: 268 }), { row: 2, zoom: 1 });
 });
 
-test('fewer stand in a row only when even 1x is too wide', () => {
+test('two wrap only when even 1x is too wide, four and more to stay clear', () => {
   assert.deepStrictEqual(fit({ ...pane, width: 267 }), { row: 1, zoom: 2 });
-  const four = { count: 4, cell: [208, 120], width: 700, height: 960, dpr: 1 };
-  assert.deepStrictEqual(fit(four), { row: 2, zoom: 1 });
-  assert.deepStrictEqual(fit({ ...four, width: 900 }), { row: 4, zoom: 1 });
+  const four = { count: 4, cell: [208, 120], width: 1800, height: 960, dpr: 1 };
+  assert.deepStrictEqual(fit(four), { row: 2, zoom: 4 });
+  assert.deepStrictEqual(fit({ ...four, cell: [48, 48] }), { row: 4, zoom: 8 });
   assert.deepStrictEqual(fit({ ...four, width: 100 }), { row: 1, zoom: 1 });
+  const eight = { count: 8, cell: [176, 64], width: 1791, height: 620, dpr: 1 };
+  assert.deepStrictEqual(fit(eight), { row: 3, zoom: 3 });
+  assert.deepStrictEqual(fit({ ...eight, count: 3 }), { row: 3, zoom: 3 });
 });

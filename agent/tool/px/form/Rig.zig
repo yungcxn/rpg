@@ -45,6 +45,7 @@ pub fn load(arena: std.mem.Allocator, text: []const u8, spec: Spec) !Rig {
         }
     }
     if (rows.items.len == 0) return error.EmptyGrid;
+    if (rows.items[0].len % spec.frame_w != 0) return error.CellWidth;
     const count = rows.items[0].len / spec.frame_w;
     const frames = try arena.alloc([]const []const u8, count);
     for (frames, 0..) |*frame, i| {

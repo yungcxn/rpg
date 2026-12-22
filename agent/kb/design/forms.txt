@@ -41,6 +41,14 @@ design forms: the user's decisions on the forms (morphs)
   The charge look (the user 2026-12-20, from page 2026-12-19-ebur-charge option d): air streaks
   drawn in past the arm cannon's muzzle while the blast charges, more and brighter each level
   (that page's mockup: agent/scratch/ebur-charge/gen.py around_wind); kept for the cyborg, not Ebur.
+  The arm's state is the wheel (the user 2026-12-22, page cyborg-ideas; picture
+  workfiles/art/picks/cyborg-wheel.png): cuts wind it, moving keeps it, a tap throws it. It throws
+  rockets, never the fire ball, one after another with short gaps: 1, 3, 5 at the wheel's levels 1,
+  2, 3, with as many fins (the picture is level 2). Ghosts are the card Hitpast (combat.txt), not
+  the saber's heavy. Kept in the running, each beside new ideas: the hung ball (its own projectile,
+  never one of the charge levels', 3 permanent levels, no charge; struck by an ionized fist, no body
+  slam), the backblast, the arm let go. More weapons than the three are wanted; the 2 or 3 weapon
+  rule below waits on those picks.
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at

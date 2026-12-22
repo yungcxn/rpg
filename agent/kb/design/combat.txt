@@ -52,6 +52,9 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   before the roll and shields (takes the next machine hit aimed at you); a fired trigger card
   stands up after 10 s; Homesick (the rollback) wants a short freeze of all and a line tracing
   back the path (entry card-rollback-rewind).
+  Hitpast (the user 2026-12-22, wanted): the roll becomes a light hit, then the dash as shown on the
+  cyborg's ghosts, never the roll's animation, for a bit more stamina a roll; a ghost stays where
+  he stood and strikes (picture: agent/workfiles/art/picks/card-hitpast-dash.png).
 - hands (2026-12-04, its rings superseded by the 2026-12-06 hands line): the lantern a weak
   class (a torch trade at night); a consumable use committed 40 ticks, a hit before 28 cancels
   and keeps the item; the right hand per form as data.

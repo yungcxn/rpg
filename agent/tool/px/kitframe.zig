@@ -1,12 +1,13 @@
 //! px kitframes: renders the r_<name>.txt kit frames px page reads from the blender kits
 
-// names: vampire (plain kits), vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all);
-// one blender at a time. out: agent/reference/kitframes/ (gitignored with agent/reference/*),
-// then px page agent/reference/kitframes <out dir> [strip ...]
+// names: vampire (plain kits), vampire_cold, vampire_dusk, wolf_1..3, cyborg, cyborg_ideas
+// (default: all); one blender at a time. out: agent/reference/kitframes/ (gitignored with
+// agent/reference/*), then px page agent/reference/kitframes <out dir> [strip ...]
 const std = @import("std");
 const Ctx = @import("Ctx.zig");
 const PxCommand = @import("Command.zig");
 const px_shot = @import("shot.zig");
+const cyborg_arsenal = @import("form/cyborg_arsenal.zig");
 
 pub const out_dir = "agent/reference/kitframes";
 const vampire_face = "agent/workfiles/art/vampire/face_right.txt 5.9 0.4";
@@ -27,7 +28,8 @@ const Job = struct {
 };
 
 const face = "paste face " ++ vampire_face;
-const jobs = [_]Job{
+const jobs = own_jobs ++ arsenal_jobs;
+const own_jobs = [_]Job{
     .{ .name = "vampire", .script = "vampire/kits.py", .shots = &.{
         .{ .shot = "kit_shadow_r", .file = "shadow_r", .options = face },
         .{ .shot = "kit_shadow_l", .file = "shadow_l", .options = face ++ " turn flip" },
@@ -47,6 +49,31 @@ const jobs = [_]Job{
     wolf_job(2),
     wolf_job(3),
     .{ .name = "cyborg", .script = "cyborg/kits.py", .shots = &cyborg_shots },
+    .{ .name = "cyborg_ideas", .script = "cyborg/ideas.py", .shots = &cyborg_idea_shots },
+};
+
+// the strips' cells (Env.cyborg_spec) and the head as the sheet has it (cyborg/sheet.txt)
+const cyborg_wide = "wide 3";
+const cyborg_head = cyborg_wide ++ " paste neck agent/workfiles/art/cyborg/head_right.txt 8 11";
+
+// arsenal_<group>: the poses of cyborg/arsenal/<group>.py
+const arsenal_jobs = blk: {
+    var out: [cyborg_arsenal.groups.len]Job = undefined;
+    for (&out, cyborg_arsenal.groups) |*job, group| {
+        var shots: [group.poses.len]Shot = undefined;
+        for (&shots, group.poses) |*s, pose| s.* = .{
+            .shot = pose,
+            .file = "cy_" ++ pose,
+            .options = if (std.mem.startsWith(u8, pose, "arm_")) cyborg_wide else cyborg_head,
+        };
+        const final = shots;
+        job.* = .{
+            .name = "arsenal_" ++ group.name,
+            .script = "cyborg/arsenal/" ++ group.name ++ ".py",
+            .shots = &final,
+        };
+    }
+    break :blk out;
 };
 
 const cyborg_shots = blk: {
@@ -55,7 +82,27 @@ const cyborg_shots = blk: {
         "punch", "brace", "sab_chop", "sab_thrust", "sab_idle",
     };
     var shots: [moves.len]Shot = undefined;
-    for (&shots, moves) |*s, move| s.* = .{ .shot = "kit_" ++ move, .file = move, .options = "" };
+    for (&shots, moves) |*s, move| s.* = .{
+        .shot = "kit_" ++ move,
+        .file = move,
+        .options = cyborg_head,
+    };
+    break :blk shots;
+};
+
+const cyborg_idea_shots = blk: {
+    const moves = [_][]const u8{
+        "idle",        "walk",      "dash",      "chop",      "thrust",
+        "fist",        "cannon",    "brace",     "drag",      "rise",
+        "back",        "bare_idle", "bare_walk", "bare_dash", "bare_chop",
+        "bare_thrust", "bare_fist", "arm_fist",  "arm_idle",
+    };
+    var shots: [moves.len]Shot = undefined;
+    for (&shots, moves) |*s, move| s.* = .{
+        .shot = move,
+        .file = "cy_" ++ move,
+        .options = if (std.mem.startsWith(u8, move, "arm_")) cyborg_wide else cyborg_head,
+    };
     break :blk shots;
 };
 
@@ -128,7 +175,7 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
     const cwd = std.Io.Dir.cwd();
     try cwd.createDirPath(io, out_dir);
     for (jobs) |job| {
-        if (!wanted(names, job.name)) continue;
+        if (!wanted(names, job.name) or job.shots.len == 0) continue;
         var env = try ctx.environ.clone(arena);
         if (job.env_key.len > 0) try env.put(job.env_key, job.env_value);
         const tri = try std.fmt.allocPrint(arena, "{s}/{s}.tri", .{ out_dir, job.name });
@@ -163,7 +210,8 @@ pub const commands = [_]PxCommand{
         .args = "[name ...]",
         .help =
         \\the forms' blender kits rendered to agent/reference/kitframes/r_<name>.txt for px page:
-        \\vampire, vampire_sets, vampire_cold, vampire_dusk, wolf_1..3, cyborg (default: all)
+        \\vampire, vampire_sets, vampire_cold, vampire_dusk, wolf_1..3, cyborg,
+        \\cyborg_ideas, arsenal_<group> (default: all)
         ,
         .run = command,
     },

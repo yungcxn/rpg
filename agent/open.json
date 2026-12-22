@@ -23,6 +23,207 @@
   ],
   "jobs": [
     {
+      "id": "cyborg-form",
+      "title": "cyborg form: cannon, punch and saber in game, morph, walk grade",
+      "topic": "forms",
+      "state": "review",
+      "at": "2026-12-06 14:00",
+      "after": [],
+      "notes": [
+        "plans/form-cyborg.txt: the ideas, sources, cut ideas (12-22)",
+        "the wheel is picked and throws rockets 1, 3, 5; the heavies and weapons wait on the page"
+      ],
+      "begun": "2026-12-06 14:00",
+      "subs": [
+        {
+          "id": "cyborg-strips-kits",
+          "title": "px page cyborg strips index past today's cyborg kits (ram wants 10 frames, the kit has 6)",
+          "state": "done",
+          "notes": [
+            "kits changed since the strips (2026-12-04 mockups): refit or drop the strips",
+            "byte check harness pads kits x4: agent/scratch/pxcanvas.sh (scratch)"
+          ]
+        },
+        {
+          "id": "cyborg-ideas-page",
+          "title": "review page: what fills the arm, one heavy for each weapon, a b c to pick",
+          "state": "done",
+          "notes": [
+            "1 wheel, heat, magnet; 2 ghosts, lance, drag; 3 hung, backblast, none; 4 arm off, none",
+            "Q1 Q2 Q5 Q8 of plans/form-cyborg.txt; my picks: 1a 2a 3a 4 left",
+            "scenes: agent/tool/px/form/cyborg_ideas/, spec in scratch/cyborg-ideas"
+          ]
+        },
+        {
+          "id": "cyborg-arsenal-page",
+          "title": "big ideas page: rockets, saber heavies and sets, cannon, punch, new weapons",
+          "state": "review",
+          "notes": [
+            "8 steps: rockets, saber heavy, sets, hung ball, cannon, punch, machines, strange ones",
+            "my picks: 1a 2a 3a 5b 6b 7a 8a; reports, spec, strips in scratch/arsenal/",
+            "scenes: px/form/cyborg_arsenal/, poses cyborg/arsenal/; picked strips go to picks/"
+          ],
+          "page": "2026-12-22-cyborg-arsenal"
+        },
+        {
+          "id": "cyborg-ideas-page-2",
+          "title": "second ideas page: the rest of the questions, on what page one picked",
+          "state": "idea",
+          "notes": [
+            "Q3 Q4 Q6 Q7 Q9 Q10 Q11 of plans/form-cyborg.txt, after cyborg-ideas-page is answered",
+            "after cyborg-arsenal-page is answered; -Darsenal=<group> builds one group"
+          ]
+        },
+        {
+          "id": "cyborg-wheel",
+          "title": "a wheel in the arm: cuts wind it, motion keeps it, it throws rockets 1, 3, 5",
+          "state": "idea",
+          "notes": [
+            "picked 12-22; rockets one after another, their look from cyborg-arsenal-page",
+            "before cyborg-cannon-game: charge_step, swap; replaces the heat gauge",
+            "hub, fins 1, 3, 5 and hum per level; tests: feed, keep, run down"
+          ]
+        },
+        {
+          "id": "cyborg-cold-start",
+          "title": "a full blow stalls the arm, a dash bump starts it",
+          "state": "idea",
+          "notes": [
+            "after cyborg-wheel"
+          ]
+        },
+        {
+          "id": "cyborg-cannon-game",
+          "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
+          "state": "ready",
+          "notes": [
+            "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
+            "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
+            "pages lost: rebuild mockups with px page tools; charge look: wind drawn in (12-20)"
+          ]
+        },
+        {
+          "id": "cyborg-ball-struck",
+          "title": "his own cannonball can be punched faster or cut into pieces",
+          "state": "idea",
+          "notes": [
+            "extends cyborg-cannon-game; a player's blow on a Shots kind, swap from cancel_from"
+          ]
+        },
+        {
+          "id": "cyborg-ball-hung",
+          "title": "the cannon's heavy hangs the ball in the air until he strikes it",
+          "state": "idea",
+          "notes": [
+            "after cyborg-ball-struck; its own light, one at a time, 4 s"
+          ]
+        },
+        {
+          "id": "cyborg-wind-pull",
+          "title": "the wind drawn into the charging cannon really pulls light mobs",
+          "state": "idea",
+          "notes": [
+            "extends cyborg-cannon-game; the pull is the drawn cone"
+          ]
+        },
+        {
+          "id": "cyborg-punch-game",
+          "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
+          "state": "ready",
+          "notes": [
+            "kit punch cells, loading fx per level (px/form/punch.zig); .punch into drawn",
+            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
+            "kits.py PUNCH 4 to 6 hit the ground; straight arm and head: cyborg/ideas.py FIST"
+          ]
+        },
+        {
+          "id": "cyborg-pile-driver",
+          "title": "the punch pumps a stroke a level into what it hits, the last one throws",
+          "state": "idea",
+          "notes": [
+            "extends cyborg-punch-game and its rock tiers; one stop a move"
+          ]
+        },
+        {
+          "id": "cyborg-saber-game",
+          "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
+          "state": "ready",
+          "notes": [
+            "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
+            "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/form/saber.zig); .saber drawn",
+            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
+          ]
+        },
+        {
+          "id": "cyborg-ghost-cut",
+          "title": "the saber's heavy: ghosts left by dashes cut along, one more a level",
+          "state": "done",
+          "notes": [
+            "extends cyborg-saber-game; ready pose cells; check beside the card Slow Soul"
+          ]
+        },
+        {
+          "id": "cyborg-circuit",
+          "title": "saber level 3: three ghosts close to a triangle that strikes all inside",
+          "state": "done",
+          "notes": [
+            "after cyborg-ghost-cut; spends the wheel"
+          ]
+        },
+        {
+          "id": "cyborg-arm-away",
+          "title": "the punch's heavy: the arm stays, holds a mob and turns crank sockets",
+          "state": "idea",
+          "notes": [
+            "dearest: armless bodies in 3 facings, their look on a page first"
+          ]
+        },
+        {
+          "id": "cyborg-parry",
+          "title": "he catches a blow in the arm and it winds the wheel two levels",
+          "state": "idea",
+          "notes": [
+            "can_parry is false today, plans/forms.txt says he parries"
+          ]
+        },
+        {
+          "id": "morph-cyborg",
+          "title": "cyborg morph in detail, in and back, effects and sounds",
+          "state": "ready",
+          "notes": [
+            "plans/forms.txt morph decisions"
+          ]
+        },
+        {
+          "id": "cyborg-change-parts",
+          "title": "the change in and back as picked: plates open, land and rust",
+          "state": "idea",
+          "notes": [
+            "extends morph-cyborg; tree-cannon-laser-words gets the new level words"
+          ]
+        },
+        {
+          "id": "tree-cannon-laser-words",
+          "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
+          "state": "idea",
+          "notes": [
+            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
+            "seen by lane cyborg-3"
+          ]
+        },
+        {
+          "id": "cyborg-walk-right-grade",
+          "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
+          "state": "idea",
+          "notes": [
+            "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
+            "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
+            "then rerun blender cyborg/game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "perf-frames",
       "title": "perf: window frames missing vsync, the record p50 drift",
       "topic": "perf",
@@ -115,184 +316,6 @@
         "the user 2026-12-18: realistic physics blood (drops, sprays, pools) on hits and deaths",
         "oil for machines: blood in another colour, same physics (the user 2026-12-21)",
         "after the weapons (the user); ask: bleed table per kind, gore, stains fade?, sounds"
-      ]
-    },
-    {
-      "id": "cyborg-form",
-      "title": "cyborg form: cannon, punch and saber in game, morph, walk grade",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 14:00",
-      "after": [],
-      "notes": [
-        "plans/form-cyborg.txt: the ideas, their questions Q1 to Q11, sources, cut ideas (12-22)",
-        "idea builds open once the ideas page is answered; cannon, punch, saber stay as picked"
-      ],
-      "subs": [
-        {
-          "id": "cyborg-strips-kits",
-          "title": "px page cyborg strips index past today's cyborg kits (ram wants 10 frames, the kit has 6)",
-          "state": "ready",
-          "notes": [
-            "kits changed since the strips (2026-12-04 mockups): refit or drop the strips",
-            "byte check harness pads kits x4: agent/scratch/pxcanvas.sh (scratch)"
-          ]
-        },
-        {
-          "id": "cyborg-ideas-page",
-          "title": "review page: the wheel, the heavies and the change, a b c to pick",
-          "state": "ready",
-          "notes": [
-            "Q1 to Q11 of plans/form-cyborg.txt",
-            "first cyborg-strips-kits: px page crashes on cannon_5 (2026-12-22)"
-          ]
-        },
-        {
-          "id": "cyborg-wheel",
-          "title": "a wheel in the arm: cuts wind it, motion keeps it, a swap keeps the charge",
-          "state": "idea",
-          "notes": [
-            "before cyborg-cannon-game: charge_step, swap; replaces the heat gauge",
-            "hub, lifted plates and hum per level; tests: feed, keep, run down"
-          ]
-        },
-        {
-          "id": "cyborg-cold-start",
-          "title": "a full blow stalls the arm, a dash bump starts it",
-          "state": "idea",
-          "notes": [
-            "after cyborg-wheel"
-          ]
-        },
-        {
-          "id": "cyborg-cannon-game",
-          "title": "cyborg arm cannon in game: brace, charge look, shots, stamina",
-          "state": "ready",
-          "notes": [
-            "the user 12-08: 'cyborg is still not able to shoot': first; part 1 (classes, hold) in",
-            "Shots SoA by cannon.travel, comet+orbit lvl 5 (top_shot.zig), stamina per level (12-09)",
-            "pages lost: rebuild mockups with px page tools; charge look: wind drawn in (12-20)"
-          ]
-        },
-        {
-          "id": "cyborg-ball-struck",
-          "title": "his own cannonball can be punched faster or cut into pieces",
-          "state": "idea",
-          "notes": [
-            "extends cyborg-cannon-game; a player's blow on a Shots kind, swap from cancel_from"
-          ]
-        },
-        {
-          "id": "cyborg-ball-hung",
-          "title": "the cannon's heavy hangs the ball in the air until he strikes it",
-          "state": "idea",
-          "notes": [
-            "after cyborg-ball-struck; its own light, one at a time, 4 s"
-          ]
-        },
-        {
-          "id": "cyborg-wind-pull",
-          "title": "the wind drawn into the charging cannon really pulls light mobs",
-          "state": "idea",
-          "notes": [
-            "extends cyborg-cannon-game; the pull is the drawn cone"
-          ]
-        },
-        {
-          "id": "cyborg-punch-game",
-          "title": "cyborg overdrive punch in game, 5 levels, rock gates in 3 tiers",
-          "state": "ready",
-          "notes": [
-            "kit punch cells, loading fx per level (px/form/punch.zig); .punch into drawn",
-            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
-            "merged rock-tiers; page beside cyborg-levels-4 and saber-6 mockups (rebuilt)"
-          ]
-        },
-        {
-          "id": "cyborg-pile-driver",
-          "title": "the punch pumps a stroke a level into what it hits, the last one throws",
-          "state": "idea",
-          "notes": [
-            "extends cyborg-punch-game and its rock tiers; one stop a move"
-          ]
-        },
-        {
-          "id": "cyborg-saber-game",
-          "title": "cyborg beam saber in game: chop, lance thrust, 3 levels",
-          "state": "ready",
-          "notes": [
-            "bodies from kits_cyborg sab_chop/sab_thrust into free rows; beams via px bladespec",
-            "ribbon, lance, ghosts 2/3/5, ignite, sparks, hit stop (px/form/saber.zig); .saber drawn",
-            "accepted pages lost (trash emptied): rebuild mockups with px page tools as the bar"
-          ]
-        },
-        {
-          "id": "cyborg-ghost-cut",
-          "title": "the saber's heavy: ghosts left by dashes cut along, one more a level",
-          "state": "idea",
-          "notes": [
-            "extends cyborg-saber-game; ready pose cells; check beside the card Slow Soul"
-          ]
-        },
-        {
-          "id": "cyborg-circuit",
-          "title": "saber level 3: three ghosts close to a triangle that strikes all inside",
-          "state": "idea",
-          "notes": [
-            "after cyborg-ghost-cut; spends the wheel"
-          ]
-        },
-        {
-          "id": "cyborg-arm-away",
-          "title": "the punch's heavy: the arm stays, holds a mob and turns crank sockets",
-          "state": "idea",
-          "notes": [
-            "dearest: armless bodies in 3 facings, their look on a page first"
-          ]
-        },
-        {
-          "id": "cyborg-parry",
-          "title": "he catches a blow in the arm and it winds the wheel two levels",
-          "state": "idea",
-          "notes": [
-            "can_parry is false today, plans/forms.txt says he parries"
-          ]
-        },
-        {
-          "id": "morph-cyborg",
-          "title": "cyborg morph in detail, in and back, effects and sounds",
-          "state": "ready",
-          "notes": [
-            "plans/forms.txt morph decisions"
-          ]
-        },
-        {
-          "id": "cyborg-change-parts",
-          "title": "the change in and back as picked: plates open, land and rust",
-          "state": "idea",
-          "notes": [
-            "extends morph-cyborg; tree-cannon-laser-words gets the new level words"
-          ]
-        },
-        {
-          "id": "tree-cannon-laser-words",
-          "title": "tree words: cannon 5 says a beam crosses the view, against no laser",
-          "state": "idea",
-          "notes": [
-            "src/game/skilltree/words.zig cannon_5; verdict 2026-12-04 round 2 no laser",
-            "seen by lane cyborg-3"
-          ]
-        },
-        {
-          "id": "cyborg-walk-right-grade",
-          "title": "cyborg walk right grades 70 (pillow shading on the big arm plate)",
-          "state": "idea",
-          "notes": [
-            "art.cyborg.look.move.right grades 70 (floors.txt): pillow shading on the arm plate",
-            "from the side the guard arm is a flat slab: arm lower or a darker plate ramp",
-            "then rerun blender cyborg/game.py and px rasterize (agent/workfiles/art/cyborg/sheet.txt)"
-          ]
-        }
       ]
     },
     {
@@ -818,13 +841,23 @@
       "id": "card-perks-open",
       "title": "card perks: the open questions and the half built ones",
       "topic": "card-perks",
-      "state": "idea",
+      "state": "ready",
       "at": "2026-12-07 02:40",
       "after": [],
       "notes": [
         "the questions in one Q&A round first, then build per answer"
       ],
       "subs": [
+        {
+          "id": "card-hitpast",
+          "title": "card Hitpast: the roll becomes a light hit, then the dash, a ghost strikes",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-22: wants it done; a bit more stamina a roll, never the roll animation",
+            "picture: workfiles/art/picks/card-hitpast-dash.png; words: taste/mechanics.txt",
+            "needs the human in the dash and a hit pose, 4 facings; card face, text, sound, a test"
+          ]
+        },
         {
           "id": "afterclap-delay",
           "title": "Afterclap: how late do hits register, and what lands at once?",

@@ -483,7 +483,10 @@ fn tools(
     // the pixel art tool: zig build px -- <cmd> (agent/tool/px.zig)
     const vampire_drawn = file_module(b, "src/game/art/form/vampire/drawn.zig");
     vampire_drawn.addImport("palette", libs.palette);
-    const px = host_module(b, "agent/tool/px.zig", .fast, &.{
+    // one group of the cyborg's arsenal page alone (agent/tool/px/form/cyborg_arsenal.zig)
+    const arsenal = b.option([]const u8, "arsenal", "px: one idea group of the cyborg's " ++
+        "arsenal page alone, a debug build") orelse "";
+    const px = host_module(b, "agent/tool/px.zig", if (arsenal.len > 0) .debug else .fast, &.{
         .{ .name = "png", .module = libs.png },
         .{ .name = "image", .module = libs.image },
         .{ .name = "palette", .module = libs.palette },
@@ -497,6 +500,9 @@ fn tools(
         .{ .name = "font_face", .module = file_module(b, "src/game/art/base/font_face.zig") },
         .{ .name = "vampire_drawn", .module = vampire_drawn },
     });
+    const arsenal_options = b.addOptions();
+    arsenal_options.addOption([]const u8, "arsenal", arsenal);
+    px.addOptions("arsenal_options", arsenal_options);
     tool_step(b, "px", px, "Pixel art tool, see agent/tool/px.zig");
 
     // how loud a raw recording is: zig build loud -- <file.raw> <rate> <channels> [secs]

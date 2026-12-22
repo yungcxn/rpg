@@ -20,7 +20,7 @@ pub const Move = enum { chop, thrust };
 pub const frames = 26;
 pub const width = 150;
 
-const Level = struct {
+pub const Level = struct {
     style: art.blade_saber.Style,
     len: usize,
     stop: usize,
@@ -37,7 +37,7 @@ const Level = struct {
     thick: f64,
 };
 
-const levels = [3]Level{
+pub const levels = [3]Level{
     .{
         .style = .beam1,
         .len = 11,
@@ -88,7 +88,7 @@ const levels = [3]Level{
     },
 };
 
-const idle_angle = [2]f64{ -144, -146 };
+pub const idle_angle = [2]f64{ -144, -146 };
 
 const Pose = struct {
     arc: bool = false,
@@ -148,9 +148,9 @@ fn timeline(level: Level, move: Move) [frames]Pose {
     return out;
 }
 
-const Phase = struct { hand: [2]f64, deg: f64 };
+pub const Phase = struct { hand: [2]f64, deg: f64 };
 
-fn phases(rig: Rig, cx: f64) [5]Phase {
+pub fn phases(rig: Rig, cx: f64) [5]Phase {
     var hands: [4]Rig.Mark = undefined;
     for (&hands, 0..) |*h, i| h.* = rig.mark("hand", i, cx, form_fx.ground);
     const drive = (hands[1].x - hands[0].x) * @cos(hands[1].angle * rad) +
@@ -169,7 +169,7 @@ fn phases(rig: Rig, cx: f64) [5]Phase {
     return out;
 }
 
-fn reach(level: Level, len: usize) f64 {
+pub fn reach(level: Level, len: usize) f64 {
     return art.blade_saber.tip(.{
         .hand = .{ 0, 0 },
         .deg = 0,
@@ -187,13 +187,13 @@ fn floored(hand: [2]f64, deg_in: f64, length: f64) f64 {
     return deg;
 }
 
-fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
+pub fn tip_of(hand: [2]f64, deg: f64, length: f64) [2]f64 {
     return .{ hand[0] + @cos(deg * rad) * length, hand[1] + @sin(deg * rad) * length };
 }
 
 // the beam drawn alone first: its glow rings only the beam's own outline px, and nothing shows
 // below the floor
-fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usize) !void {
+pub fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usize) !void {
     const grid = try art.Grid.init(env.arena, canvas.w, canvas.h);
     const px = grid.px;
     art.blade_saber.blade(grid, .{ .hand = hand, .deg = deg, .len = len, .style = level.style });
@@ -218,7 +218,7 @@ fn beam(env: Env, canvas: Canvas, level: Level, hand: [2]f64, deg: f64, len: usi
     };
 }
 
-fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
+pub fn spark(canvas: Canvas, level_index: usize, k: usize, x: f64, y: f64) void {
     const kf = form_fx.float(k);
     switch (level_index) {
         0 => switch (k) {
@@ -313,9 +313,9 @@ fn cut_mark(canvas: Canvas, k: usize, x: f64, y: f64) void {
     canvas.line(x - 5, y - 4, x + 5, y + 3, g);
 }
 
-const Swing = struct { ph: [5]Phase, r: f64, a0: f64 };
+pub const Swing = struct { ph: [5]Phase, r: f64, a0: f64 };
 
-fn chop_smear(canvas: Canvas, level: Level, level_index: usize, sw: Swing, age: usize) void {
+pub fn chop_smear(canvas: Canvas, level: Level, level_index: usize, sw: Swing, age: usize) void {
     const c = sw.ph[1];
     const head = [4]f64{ sw.ph[1].deg + 12, sw.ph[2].deg, sw.ph[3].deg, sw.ph[3].deg };
     const eats = [4]f64{ 0, 0.4, 0.72, 0.9 };
@@ -373,7 +373,7 @@ fn chop_smear(canvas: Canvas, level: Level, level_index: usize, sw: Swing, age: 
 
 const Layer = enum { behind, front };
 
-fn thrust_smear(
+pub fn thrust_smear(
     canvas: Canvas,
     level: Level,
     level_index: usize,

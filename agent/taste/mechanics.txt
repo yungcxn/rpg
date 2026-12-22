@@ -25,3 +25,8 @@ built: kb/design/combat.txt, kb/design/game.txt; the patterns: agent/taste.txt.
   balanced. one thought already that huge weapons like boulderhead costs much stamina for that huge
   reach"
 2026-12-07 yes consumables (left quickslots, E uses, instant): "consumables done. looks nice"
+2026-12-22 wish card Hitpast (from the cyborg's ghosts, page cyborg-ideas): "ghost is a nice card
+  idea, it should be: Hitpast, that transforms the roll in such an animated light hit then dash with
+  a cost of a bit more stamina per roll, and its roll animation is not a roll but your shown dash.
+  keep that and its image in mind and add to the card job that i want that done" (the image:
+  workfiles/art/picks/card-hitpast-dash.png)

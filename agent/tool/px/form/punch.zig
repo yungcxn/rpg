@@ -152,7 +152,7 @@ fn dust(canvas: Canvas, x: f64, kf: f64, ramp: []const palette.Color, n: usize, 
 }
 
 // the trail behind a driving fist, per level
-fn drive_trail(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
+pub fn drive_trail(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
     const kf = form_fx.float(k);
     switch (level) {
         1 => {
@@ -242,7 +242,7 @@ fn drive_trail(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
 }
 
 // the flash on a driving fist, per level
-fn drive_flash(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
+pub fn drive_flash(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
     const kf = form_fx.float(k);
     switch (level) {
         1 => if (k <= 1) form_fx.star(canvas, x + 2, y, 3, 2, &.{ .snow, .sand }),
@@ -506,7 +506,7 @@ pub fn level_frames(env: Env, level: usize) ![]Canvas {
     return out;
 }
 
-fn impact(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
+pub fn impact(canvas: Canvas, level: usize, k: usize, x: f64, y: f64) void {
     const kf = form_fx.float(k);
     switch (level) {
         1 => if (k < 2) form_fx.star(canvas, x, y, 3 + kf, 2 + kf, &.{ .snow, .sand }),

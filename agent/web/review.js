@@ -23,13 +23,22 @@ const max_zoom = 8, pane_gap = 20;
 const around_stage = 114, words_w = 1120, around_pane = 460;
 
 // panes a row and their zoom in device px an art px: the biggest whole zoom at which all stand
-// side by side, fewer a row only when even 1x is too wide. width, height: css px free for them
+// side by side; two or three wrap only when even 1x is too wide, more once they are under
+// clear_zoom. width, height: css px free for them
+const clear_zoom = 3;
 function fit({ count, cell, width, height, dpr, zoom }) {
   const wanted = zoom ? Math.max(1, Math.round(zoom * dpr)) :
     Math.max(1, Math.min(Math.floor(max_zoom * dpr), Math.floor(height * dpr / cell[1])));
-  for (let row = count; ; row = Math.ceil(row / 2)) {
+  const clear = count > 3 ? Math.min(wanted, Math.ceil(clear_zoom * dpr)) : 1;
+  for (let row = count; ; row--) {
+    // three and one below reads as a leftover
+    if (count === 4 && row === 3) continue;
     const widest = Math.floor((width - pane_gap * (row - 1)) * dpr / (row * cell[0]));
-    if (widest >= 1 || row === 1) return { row, zoom: Math.max(1, Math.min(wanted, widest)) };
+    if (widest < clear && row > 1) continue;
+    const lines = Math.ceil(count / row);
+    const tall = Math.max(clear, Math.floor(height * dpr / (lines * cell[1])));
+    const most = lines > 1 ? Math.min(widest, tall) : widest;
+    return { row, zoom: Math.max(1, Math.min(wanted, most)) };
   }
 }
 

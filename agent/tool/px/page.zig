@@ -15,10 +15,13 @@ const form_saber = @import("form/saber.zig");
 const px_form_wolf = @import("form/wolf.zig");
 const vampire_night = @import("form/vampire_night.zig");
 const vampire_sets = @import("form/vampire_sets.zig");
+const cyborg_ideas = @import("form/cyborg_ideas.zig");
+const cyborg_arsenal = @import("form/cyborg_arsenal.zig");
 
 const strips =
     px_form_cyborg.strips ++ px_form_vampire.strips ++ cannon.strips ++ punch.strips ++
-    form_saber.strips ++ px_form_wolf.strips ++ vampire_night.strips ++ vampire_sets.strips;
+    form_saber.strips ++ px_form_wolf.strips ++ vampire_night.strips ++ vampire_sets.strips ++
+    cyborg_ideas.strips ++ cyborg_arsenal.strips;
 
 fn padded(env: Env, strip: FormStrip) ![]const Canvas {
     const made = try strip.make(env);
@@ -74,7 +77,8 @@ pub const commands = [_]PxCommand{
         .help =
         \\build the review strips s_<name>.txt of the forms kits (ram hover rail saber cannon punch
         \\mist shadow latch heal) and the cyborg levels (cannon_1..5, punch_1..5,
-        \\saber_<level>_<chop|thrust>) from the rendered frames r_<name>.txt of the blender kits
+        \\saber_<level>_<chop|thrust>), the cyborg's ideas (cy_*) from the rendered frames
+        \\r_<name>.txt of the blender kits
         \\(frames placed on grass with a target dummy and 2d overlays); `px view` makes the png
         ,
         .run = command,
