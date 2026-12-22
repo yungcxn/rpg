@@ -1,0 +1,39 @@
+work: the user's verdicts on how sessions work, review pages, tools and code, newest last. The rules
+they became: agent/rules.txt, playbooks/review.txt, playbooks/art.txt; the patterns:
+agent/taste.txt.
+
+2026-12-03 rule a harsh verdict is about the method: "when i tell you something like this you should
+  extremely worry about your graphical generation setup and make it way better"
+2026-12-04 rule pages: "i dont like the start stop button, when i click one of the buttons in review
+  it should autoplay"
+2026-12-04 no "the review 2026-12-02-chars does not show any change between the morphs. really bad
+  work here"; "old reviews should not be kept"
+2026-12-05 rule "i had many rpg windows at once open pls fix that such doesn ot happen anymore";
+  "reviews ofc should not be blocking tho so dont unnecessarily slow down lanes by serialing tests"
+2026-12-05 no work on an old state: "they all show certain old state graphic like the werewolf. i
+  thought we had a new werewolf? why whas there being worked on?"
+2026-12-05 no a comparison pane with the raw render: "where tf is my vampire face? why is it away in
+  the preview of leo"
+2026-12-06 no after playing: "the performance got horrible somehow. we need bettere overview of
+  where costs go"; "when i playtest, i want a full playtest on the particular thing"; "sometimes
+  what we agree upon differs on what you implement"; "i fear that you dont satisfy user experience
+  much"
+2026-12-06 no "log somewhere that buildtime is WAY too slow wtf?"
+2026-12-08 no broken pages: "either you messer up or review is bugged. just go next round and try
+  harder"; "i guess the review shows wrong images"
+2026-12-07 rule "i dont like that there is content in agent/ that would also need to be updated by a
+  dev when he works himself on the project"; "there should be agent tooling ofc, but not what a dev
+  would need to keep in sync"
+2026-12-08 rule "id like you to not work on something, then drop and context swithc. id like you to
+  work on similar jobs to finish a big topic alltogether ... much stuff is always half done / wip"
+2026-12-09 rule tints: "when a visual effect is used on a whole sprite ... it only makes sense to
+  apply those at comptime" (answered: live recolor kept)
+2026-12-13 rule references: "never asked and as much as possible from the references folder which
+  might fit is considered"
+2026-12-13 no a change nobody sees: "i dont get what changed"
+2026-12-17 rule "dont have multiple reviews opened!"
+2026-12-19 no an alias of @Vector(2, i32) exported by the engine: "this is horrible! why would Vec
+  be exported from engine somehow? ... just aliasing core language features horrible"
+2026-12-20 rule a big review shows all: "show all in a big review so i know what we said"
+2026-12-22 rule the next page after a big one "can be reduced - with only what i wanted from you
+  now"

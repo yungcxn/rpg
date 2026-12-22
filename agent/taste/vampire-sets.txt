@@ -1,0 +1,138 @@
+vampire-sets: the user's verdicts on the vampire's Batcall, Veinleash, Shadow and Bloodslash, newest
+last in each; the look, the rules for every set and Slash&Drink: vampire.txt (read it first). The
+patterns: agent/taste.txt; what was built: kb/design/forms.txt.
+
+Batcall (flick, cloud, ward, rush):
+2026-12-20 mixed "bat ideas are nice"; "the bat flick and sent cloud is nice ... and again visually
+  unloved"; "the bats should also in general have way more effects and particles, also the player in
+  such situations"
+2026-12-20 mixed "really think about the bat hitbox, its important"; "idk what those two flying red
+  dots are arount the head"; "id like to have small particles for bats where they come from, its a
+  bit boring they just get created"; the whirl ward: "either enemies walking into it and then
+  hitting, or them shooting at the next enemies in some broader range"; "making the circle thicker
+  with bats"; the rush: "with all bats coming cleanly together ... even more detailed trail and
+  re-transformation ... no bats be shooted while charging"
+2026-12-20 mixed "every bat its own hitbox"; "a bitter difference across levels pls for light"; "the
+  attacking bats should not return back into the circle thats too op. as creating the circle is a
+  one time cost, not permanently. the heavy hold is perfect, could have more effects tho"
+2026-12-20 mixed "the bat particles from the screen edges are too thick and hide the bat. sadly";
+  "level 2 could be 2, level 3 3 bats and an extra hop to an enemy that may stand near the other
+  should be leveled"; "i still dont like the bat line, its so sandy... and id like the rush to be a
+  bit quicker and not so slow, you should enlarge the length by levels a bit, and the speed"
+2026-12-22 mixed the bats' drawing: "the bats are not like we agreed on - i mean the bat texture.
+  this influences the rest aswell"; sounds: "the call, a wall of wings, cloth torn"
+2026-12-22 mixed "broad wings, but you have many smaller bats between them i hope these are not
+  individual bats ... level 1 is the smaller bat and the max is the red eyed black bat. and id like
+  to see individual bats and not bats as particles it makes it harder to see which one is where.
+  e.g. when you call one, only one should come from the screen edge"; the light: "hunting"
+2026-12-22 mixed the bats by level: "level 2 should have more change a bit, and level 3 even more
+  suggest multiple level sets so 1 2 3 multiple times"
+2026-12-22 yes the coats: "id like to combine the blood and moonlit vamps but idk how"; "blood at
+  night or day? and the other on the other? you decide which one looks better at night"; "the
+  moonlit version should have exactly the fangs of horns and fangs"
+2026-12-22 yes a bat that can bite nobody: "if the bats dont have a hitbox anymore at the end of
+  attacks, they should visually change somehow, grey out or whatever"; "after attack but really when
+  hitbox wont hit anymore so player sees hit window"; picked: "ash it is, but try different color?
+  idk make it more shadowy"
+
+Veinleash (lash, slam, rip, reel):
+2026-12-20 mixed "exsanguinate the blood lash are nice, keep them"; "we could change the animation
+  to the lash transforming into the vein, and the veins having more effects, but the core idea is
+  nice and the lash base texture is nice"; "player movement and outlines are nice, the attack effect
+  per se is too boring"
+2026-12-20 yes "the light lash is perfect. but id like it more like a weapon and not like an auto
+  target ... you press and either it hits or not, and when it hits we do that vein pumping. with a
+  clean transition"; the heavy: "throwing them in the sky and slamming them to the ground if their
+  not heavy, and if heavy, forcefully tearing out the vein ... with a small too-hard-to-pull
+  animation"; the reel "only if fully charged, before that nothing should happen to be rewarding"
+2026-12-20 yes "the heavy does not need to have the enemies to fly so high, a bit lower is okay, but
+  make the slam more dramatic with a print in the ground full of blood. the heavy mob tear out is
+  nice"; "the heavy and light mob animations here need to be made compatible to allow different
+  typed mobs here at the same time being attackable by the heavy"; "i wanted your heavy to be the
+  heavy hold always if you have nobody veined ... its a situationed attack"; then "vein is perfect",
+  "vein is good"
+2026-12-22 mixed "try to keep the vein to the center of the mob or more to the center since there is
+  the heart"; "the vein is animated to flow towards the mob but it should be vice versa"; sounds:
+  "wet whip. wet sack. wet earth and cable mixed pls in one sound. and small ones ... its nice,
+  especially the vein pump"; the rip a round later "is right"
+
+Shadow (jaws, wings and crescent, abyss):
+2026-12-20 mixed "shadow per idea is really nice, but the ideas are wrong. play differently with the
+  shadow"; "echo is boring and anchor aswell, suggest many different light sets for this and i'll
+  choose. wing beat base idea is nice but looks uncanny"; the abyss: "the nightfall is perfect";
+  "the circle growing more and more in a eating-its-environment way for drama. and the attack could
+  be a shadow monster leaping out"
+2026-12-20 mixed "id like the jaws to be the light attacks"; "the eyes flicker weird for light hold
+  jaws hold"; "when you hold long enough that he flies head first into the shadow whole in the
+  ground, and from there leaps as a beast out"; "you just spawn a small doggo, no the beast is
+  outside of the shape with the vampire in it. and a beast not a doggo"; "maybe making that extreme
+  heavy first in level 3 allowed?"; "the wings and the crescent winged bat are way too boring. redo
+  both"
+2026-12-20 no "lets use wings, but refine them. not so huge to the sky, make them more moving
+  broader"; "the held full is fully fucked and the dragon is ugly and looking weird. make it a
+  shadow beast, not a cute dragon like you did. that crawls out of the hole visually. yours just
+  leaps out without any animation"
+2026-12-20 mixed "fragmented crescent is nice, they could be a bit more shadowy tho. and the wings
+  should not wing while loading, and their physically off, and the should stem from an opened cape.
+  the coat should open and transform into the wings, winging heavily once when shooting"; "the abyss
+  is still goofy, he just dips in the ground ... it should leap out like a fish clapping once on the
+  ground, a shadow beast not so goofy tho"
+2026-12-20 no "wings are still horrible and why is the vampire not opening his coat? i can still see
+  his collar. and the wings look weird, they should have a bigger wing area, not so huge arms and
+  just small at the top. and the crescent needs to be better aligned with the wing slash animation.
+  and the clouds look of they should be smaller particles not baked to the player"; "the abyss pls
+  not with autotarget, it should have a close splash area destination"
+2026-12-21 mixed "beast is now nice, id like a ground print like the other prints but different this
+  time fitting for the attack, where the beast dropped" (a round later: "the hole"); "that red
+  flying eye particle should also not belong there. i mean smearing for movement is okay wrt where
+  he came from, but that is bullshit"
+2026-12-21 no the wings out of the coat: "make them not so boring, let them stem out clearer from
+  the coat, so make the coat to wing part a bit more detailed and slower, it directly shows just the
+  wings"; "i still want the wings to not just grow so boringly"; "whip but is still boring and
+  clipping the ground"
+2026-12-21 no the way back: "the coat should not be thrown back to wings but back around him to
+  smoothly get into the coat again. back to wings again makes no sense"; "the coat being thrown
+  around the body and clean and smoothly re worn"; "why does he hold it weirdly in front of him?"
+2026-12-21 no the beast's leap: "let it land where it lands but by shifting how much it swims under
+  water and how it jumps"; "the falling part is wrong, the head is up towards the maximum, but not
+  down towards hitting the ground cleanly. why do i need to tell you this dont you verify ?"; "the
+  jump is still uncanny and stopping its not clean at all"
+2026-12-21 yes "toss is nice, 1) rope, but its jiggling too much, good ideas tho. and bring the
+  player a bit in action he just sadly stands there. 2) but between frame 11 and 12 we need more
+  detailing its just jumping to the normal idle there. 3) dive is perfect"; then "everything finally
+  done. id like the toss in the review"
+2026-12-22 mixed the jaws: "shadow should be a bit wider when traveling on the ground"; "its not
+  autotarget i hope and hits when it reaches the first enemy in range. therefore make it bigger to
+  hit easier"; sounds: "the pit, flock, flood"
+
+Bloodslash (flying sword, forge, whirl):
+2026-12-20 wish the sword: "it should fly so not be in the hand of the vampire and swing really
+  nicely with smear"
+2026-12-20 mixed "the sword looks nice per se, but should move way more and cleaner and fly through
+  the sky to a bit emit that it has its own life. and it should change across levels, like our
+  weapons change"; "we could create a thicker handle and a sword not just looking like a popsicle";
+  "id like the blood rain to have an origin graphics wise"
+2026-12-20 mixed "the swords are really nice, their movement is too from above - uncanny. but dont
+  change the swords again i love them"; the forge: "it should shoot from neck height of the player,
+  and the loading animations is extremely weird, make it come out form a growing circle with effects
+  in front of the player. end full charged is an extra bling effect with extra sound aswell"; the
+  whirl: "the blades are too thick there. we need leveled variants for the whirl and better
+  movement, and they should more quickly vanish, but their spinning accel curve should be eased";
+  "lets just enhance the length and an extra animation and particles of the whirl of blades"
+2026-12-20 mixed "should not autotarget enemy and work in a certain range but swing in front of the
+  player... then the forge blade loading is goofy, it could grow as a whole bigger and not just its
+  blade longer, and its landing should not be displayed, it should disintegrate in the sky and the
+  held full is extremely goofy, the end should just shoot out in all directions where they were"
+2026-12-22 mixed "a auto-target does not make sense it should be multiple constant slashes. get
+  creative"; the whirl: "id like more effects across the swords"; the price: "not own blood";
+  sounds: "singing blood. the dam. thin blades"
+2026-12-22 mixed "align the sword better in front of the player, then use the first slash, add 2
+  more and after that the storm should play as long as i spam the key in some interval"; "id like to
+  scale the sword attack range visually on the sword with the swing and its hitbox across levels and
+  enable the sword storm in level 2"; the whirl: "better, keep range smaller and duration for lower
+  levels"
+2026-12-22 no "i did not want 2 swords, i never said that. redo what i wanted last review round. and
+  just a side ways slash is boring, it should have smearing etc."
+2026-12-22 yes "wet blood, but id like you to adjust the angle where the slashes are. keep the
+  slashes as is but i fear the hits are too much angled to the side of the player and not to his
+  front"; the storm "is nice, and think about that i want to move slowly while slashing if possible"

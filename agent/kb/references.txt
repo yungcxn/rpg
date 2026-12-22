@@ -88,7 +88,7 @@ old world machines as mobs
 
 houses
 - Zelda3Sheet3: plank roofs as 2 tone rows, arched doors, small windows, dark outline; the user
-  already likes the shape language (taste.txt houses).
+  already likes the shape language (taste/world.txt).
 - EarthBoundSheet1: a wooden house in oblique view with props (cactus, bed); flat fills.
 - EarthBoundSheet6: doors open and shut, signs, mailbox, bench, lamp: what small props make a
   house a home.

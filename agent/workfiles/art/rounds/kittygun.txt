@@ -1,4 +1,4 @@
-kittygun round log (art.txt step 0), open while cat-gun's art waits on its pages
+kittygun round log (art.txt step 1), open while cat-gun's art waits on its pages
 
 round 1 (2026-12-15, concept, page 2026-12-15-kittygun):
 - model: agent/workfiles/blender/player/cat.py on the player rig (kits.py's way), the cat on

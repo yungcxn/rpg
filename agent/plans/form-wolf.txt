@@ -1,0 +1,89 @@
+plan form-wolf: ideas for the werewolf (job wolf-form), 2026-12-22, nothing built or decided: every
+new mechanic is a question, (rec) the session's pick; numbers are proposals. The rounds:
+scratch/research/wolf-rounds.txt. The opposite form: plans/form-leopard.txt.
+In play: elsewhere the machines come at the player; from the werewolf they run. He scares them, runs
+them down, takes them from behind; each one raises his mane, and the higher it stands the bigger
+the things that run. At the top nothing stops him and nothing hurts: the harm waits on him as open
+scars, and what he has not torn shut when the mane falls lands at once. To a friend: "at the end
+even the tripod ran from me, and a minute later I fell over from its hits."
+state, one of them
+- a (rec) hackles 0 to 4: the mane behind head and shoulders: 0 flat, 1 a ridge, 2 spikes 2 px past
+  the outline, 3 breath steams, 4 the whole back up, the yellow eyes leave a streak. Up: the maul
+  1, the howl 1, a runner taken from behind 2; down one each 5 s without a landed blow. Each kind
+  has a nerve in its row (grazer 1; crab, pigeonhole, kite 2; collie, banger 3; tripod 4): at that
+  many hackles, seeing or smelling him within 72 px, it runs, 1.6 px a tick (he 2.4), 5 s at most.
+  Fair: its lamp flutters warm (hot and snow mean a blow), its plates rattle; with no way left it
+  turns, lamp hot, for one faster, harder blow. No status, no second stack.
+  At 4 the frenzy: hits neither stop nor hurt him, each opens a scar (pink, its hearts hollow in
+  the hud; a fifth hit hurts), a maul or bite closes one; mane down, the rest lands, may kill (rec).
+- b the moon in the fur: a lit edge creeps over him under open night sky, spent in one full strike.
+  Weaker: he waits instead of hunting, and Moon owns the look.
+- c the grudge: every hit taken stays as a scar and deepens the next maul, which closes it. Simple,
+  but he stands still to be hit.
+weapons, three (rec), names the user's
+1 claws, from the start, today's moves kept. Light: rakes, the third the maul; furrows stay in the
+  ground, longer by level. Light hold: he rips the ground up at them in a cone: sand blinds, stones
+  hit, water soaks, burning ground throws fire. Heavy standing: the howl tests every nerve in 56 to
+  72 px (5 s of form time as today) instead of only staggering. Heavy in a run: the pounce; into a
+  back it pins, he rides the body on through the grass, each light press a rake. Heavy hold: the
+  coil, three stages by level (48, 72, 100 px); the third bowls over what it passes, pins the last.
+2 jaws, found: the body in his teeth is the weapon. Light: a snap that keeps a small one; again: he
+  shakes it left and right into the others. Light hold: he runs on dragging it, it ploughs through
+  them. Heavy: flung, body into body hurts both (built). Heavy hold: paws on it, torn in two; who
+  sees it has one nerve less. Too big to lift: he hangs on and tears a plate off. Levels: carry;
+  drag, and a crab's weight; the tearing.
+3 found, play and look open
+  a (rec) the pack, never seen: parting grass, prints that land, breath, pairs of yellow eyes.
+  Light: a nip at the heel turns a runner a quarter: he steers. Light hold: a low stalk, they back
+  off a step for each of his. Heavy: a far call, 3, 5, 7 pairs of eyes in an arc 96 px out for 6 s,
+  no runner passes them. Heavy hold: the pack comes through, that many rows of prints from the
+  eyes to him, the prints the hit boxes, once a body.
+  b the trap: the iron jaws he once tore loose, on a chain at his wrist: swung slow and heavy, laid
+  in the grass where the runners will run. The hunted has the hunter's tool.
+  c uproot: he rips out what stands there, post, young tree, stone: each its reach and count of
+  blows, then it breaks. The most art.
+only this form (all rec)
+- his smell on the wind (built: Clouds scent; it always blows west): noses (grazer, collie) west of
+  him break one hackle earlier; from the west he comes unnoticed. The musk he sees is their trail.
+- a collie stands between him and the herd; once it breaks all run.
+- wet fur will not stand: wading keeps the mane at 1, and runners make for the water.
+- through fire (decided gate) he comes out with the mane burning 4 s: rakes burn, one nerve less.
+- a runner brought down gives 5 s of form time: he stays wolf as long as he hunts.
+- the card Hackles ("each hit adds 1"): one rake more in that maul; answers hackles-adds.
+- levels: the mane to 2, to 3, to 4 with the frenzy; scariness opens it; the body never grows.
+effects, light, sound
+- rake: three torn ribbons with gaps, earth in them; maul: they cross; pounce: grass pressed flat,
+  a long gouge where he rode. Jaws: sparks off the teeth, the held lamp swings its light about.
+- howl: no ring: grass and crowns bend away in one wave, leaves drop, it carries further west.
+- the summer goes quiet: each hackle takes a layer off the ambience (the hush is built), at 4 only
+  his breath and their rattle are left. His voice is a throat, never noise (it read as fire).
+- scars open with a dull tear, no cry; landing each has its beat and a yelp. At night only his eyes.
+the change (for morph-wolf, no score yet), ~64 ticks: t0 cicadas stop, the shadow on the ground is
+already the wolf's (an own sprite; at night two eyes in the hood); t8, 16, 24 three cracks, a limb
+each jumps to size; t30 the cape splits, rags go west; t38 on fours, claws in the ground; t50 steam,
+the eyes open; t58 head up, a short roar. Back, ~50: he shakes, fur leaves in tufts west, a man
+kneels, hands in the furrows, waiting scars land, a breath, one cicada.
+sources: Yellowstone studies (wolves chase what flees); Carrion (you are the monster); Bloodborne's
+beasthood, Earthblood's rage turned round (harm waits, the foes change); Talbain's howl of copies.
+cut: rage bar (all have it); prey marks (Glove, wounds, veins); fear as a stack (a second one);
+ghost wolves (the norm); shackles (Well Chain); quills (no wolf); red eyes, healing bites (the
+vampire's); losing control (no trust); marking ground (goofy); digging under fences (one use).
+subjobs, in build order (id; title; notes)
+- wolf-ideas-page; review page: state, third weapon, may the scars kill, the mane on the look
+  mane 0 to 4 on the accepted strips, all facings; plans/form-wolf.txt; before any build
+- wolf-nerve; mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn
+  new states in mob.zig, act.zig; grazer, crab, collie first; the session plays the chase first
+- wolf-hackles; the mane rises 0 to 4 on the body, and the summer goes quiet with it
+  a layer behind and over the body, no accepted px changed; ties to the scariness nodes
+- wolf-claws-deeper; claws: furrows, the ground ripped up, the howl's test, the pin and the ride
+  the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds
+- wolf-frenzy; at full mane harm waits as scars that a maul closes, the rest lands at the fall
+  hollow hearts in the hud; tests: no hit lost, none counted twice
+- wolf-jaws; weapon two: carries a mob in his teeth, shakes, drags, flings and tears it
+  must not read as the vampire's bite: no drinking, no healing
+- wolf-pack; weapon three: the unseen pack, eyes and prints in the grass that cut off the flight
+  or the trap or uproot, as picked; needs wolf-nerve
+- wolf-wind-water-fire; his smell on the west wind, wet fur, the burning mane, time by hunting
+  extends form-gates and drift-sources-now
+- wolf-tree-nodes; nodes for jaws and pack, levels 2 and 3, and the words that change
+  extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes

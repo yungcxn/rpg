@@ -7,9 +7,10 @@ the fastest never runs. Less code never means less effort: spend it on the elega
 Engineer the product as advanced as it can be. Love in the detail: every small thing the
 player sees, hears or feels gets its own effect, sound and polish, never a generic stand-in.
 
-session start (the hook prints the work tree, debt, the last done steps): agent/handoff.txt
-first when it exists (the last session's start text, git ignored): read it, delete it at once,
-follow it; then playbooks/next.txt (review pass, plan, work). Never read the log to start.
+session start (the hook prints the work tree, debt, the last done steps, the handoff): the
+handoff is the last session's start text: follow it, and write what it holds and the worklog does
+not into the worklog first (an interrupted start keeps it: scratch/handoff-last.txt); then
+playbooks/next.txt (review pass, plan, work). Never read the log to start.
 
 how work runs: one session, one job at a time (a feature; its steps are subjobs, follow ups become
 new subjobs of it: playbooks/next.txt), every step in order (plan, build, verify, gate, review in
@@ -18,7 +19,7 @@ no sub sessions. Quality is the goal, never speed: the user waits gladly for the
 - roles instead of agents: the session switches role itself and says so in one line. Planner
   before building (every place the change must reach); reviewer after code changes (reread the
   diff cold as if someone else wrote it: correctness, every caller, tests, these rules, then
-  fix); critic after visual or sound work (the result at 1x and 8x against taste.txt, the
+  fix); critic after visual or sound work (the result at 1x and 8x against taste, the
   game sheet and the references, faults listed before any fix). A role reads the artifacts,
   never its memory of them.
 - agents (subagents) are never the standard (the user 2026-12-22): the session works in sequence,
@@ -28,14 +29,15 @@ no sub sessions. Quality is the goal, never speed: the user waits gladly for the
   risk (a fresh read only critic, as after the same complaint twice), or edit agents (below). In
   doubt: sequential. Say in one line why, and the model (opus where judgment or taste decides:
   art, sound, design, combat code; sonnet for scans, measurements, mechanical ports; haiku for
-  plain lookups); a brief like for a peer (goal, files to read, what is ruled out, what to
-  return), never the whole context.
+  plain lookups); a brief like for a peer (playbooks/agent-brief.txt), never the whole context.
+  Ready made: .claude/agents critic (a cold look at art or sound) and scan (facts, no dumps).
 - edit agents (the user 2026-12-22, replaces the ban of 12-18): only for parts with files of their
   own, one owner a file; the session alone edits shared files, runs the gate and reviews every diff.
-- agents and context (the user 2026-12-22: "only if context is not too huge. thats important to not
-  burn"): none starts while the session is past 250k tokens: finish the step, write the handoff,
-  suggest /clear, start them from the fresh session. An agent's part is cut to end under about
-  200k: the brief names the few files to read; one that grows past it hands back what is left.
+- context: past 250k tokens the hook says so: finish the subjob, handoff, suggest /clear; past 400k
+  at the next step. No agent starts past 250k (the user 2026-12-22: "only if context is not too
+  huge. thats important to not burn"): they start from the fresh session. An agent's part is cut
+  to end under about 200k: the brief names the few files to read; one that grows past it hands
+  back what is left.
 - playtests never by agents: the session plays them itself in consecutive rounds (a few classes a
   round, findings fixed, then the next round).
 
@@ -81,7 +83,7 @@ every task:
    with a green gate and code or tool changes: the user commits (one author a commit, the org's
    co-author trailer would add a second); never commit or push. The session runs the full gate (zig
    run agent/tool/gate.zig -- --gpu --full, green) whenever work finishes, always before the line
-   (the commit hook does not gate, it only refuses files of 50 MB or more). The line:
+   (the commit hook only refuses files of 50 MB or more and hits of the fast lints). The line:
    ! bash -ic 'cd ~/Documents/rpg && xgit "<terse message>"' 2>&1 | tail -3
    The message is 5 to 7 words, never a list of everything done; the prepare-commit-msg hook
    adds the pending steps as the body. "proceed all" means take the stated
@@ -110,7 +112,7 @@ autonomy: the user drops wishes, answers questions and judges taste; the rest is
 
 art (the game is a commercial release; art quality is the top priority):
 - a harsh art verdict ("horrible", "fucked") is an alarm on the whole pipeline, not one
-  sprite: stop the method on the art entry, recalibrate the critic role against taste.txt,
+  sprite: stop the method on the art entry, recalibrate the critic role against taste,
   change only what the user named on the base they preferred.
 - never propose redesigning the user's own characters or palette (16 colors final); improve
   within their design: pose, motion, read.
@@ -144,7 +146,7 @@ art (the game is a commercial release; art quality is the top priority):
 
 context is cost: cut long output (builds, tests, logs, hooks) at its source to its tail or
 errors; read only the needed part of a file; art views downscaled or cropped frames. The
-session's own history is the biggest steady cost: suggest a fresh session when it grows.
+session's own history is the biggest steady cost (a fresh start is 45k tokens).
 
 before you write: research how others solve it, understand why, design the better fit; the
 toolchain's std source is the api truth; measure instead of guessing, results to the kb.

@@ -9,7 +9,7 @@ const skip_dirs = [_][]const u8{ ".git", ".zig-cache", "zig-out", "drafts", "scr
 const exts = [_][]const u8{ ".zig", ".zon", ".h", ".txt" };
 // agent docs are plain text: none of these (markdown costs tokens and invites formatting)
 const markdown = [_][]const u8{ "`", "**", "```" };
-const doc_dirs = [_][]const u8{ "kb/", "playbooks/", "plans/" };
+const doc_dirs = [_][]const u8{ "kb/", "playbooks/", "plans/", "taste/" };
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -162,7 +162,7 @@ fn is_conflict(line: []const u8) bool {
         std.mem.startsWith(u8, line, ">>>>>>> ") or std.mem.startsWith(u8, line, "||||||| ");
 }
 
-/// a path below agent/: the txt files at the top (rules, README, taste), kb, playbooks, plans
+/// a path below agent/: the txt files at the top (rules, README, taste) and doc_dirs
 // a .txt under agent/ that is a doc, whichever folder the scan started from
 fn agent_doc(full: []const u8) bool {
     const from_root = if (std.mem.startsWith(u8, full, "./")) full[2..] else full;

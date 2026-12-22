@@ -33,14 +33,14 @@ the device's own images (no surface, no swap chain, 60 frames a second by timer,
 --headless (lavapipe). Windows only for what needs one (resize, present timing) or the
 user's eyes. VK_DRIVER_FILES=<icd json> in front of ctl picks another driver for offscreen.
 
-Test windows never take the user's focus (the user asked, 2026-11-29) and run in the
-foreground (2026-12-02: visible, on the leftmost monitor, no hardcoded i3 setup). --float
+Test windows never take the user's focus and run in the foreground, visible, on the leftmost
+monitor, no hardcoded i3 setup (the user). --float
 starts the game with --quiet-window (GLFW: no focus on show, centered on the monitor with
 the smallest x) titled rpg-test (the user's RPG window rules stay out of it); ctl also
 reads the leftmost monitor from xrandr --listactivemonitors and on i3 floats the window
-there and hands the focus back (i3 mark rpg-prev). Checked 2026-12-02: the focus stayed on
-the user's window through a whole run. Pictures: probe then shot agent/scratch/x.png (the
-probed frame, png); never import or screen grabs. --size WxH opens the game at that size.
+there and hands the focus back (i3 mark rpg-prev). Pictures: probe then shot
+agent/scratch/x.png (the probed frame, png); never import or screen grabs. --size WxH opens the
+game at that size.
 
 1. start: ctl --launch does it (above). By hand on i3: pkill -x rpg (a leftover instance
   would answer on the socket), rm the socket, ./rpg --ctl <sock> &, wait for the window in
@@ -58,9 +58,7 @@ probed frame, png); never import or screen grabs. --size WxH opens the game at t
 - step rule: every tap is followed by a step. Taps with no step between them (tap a, tap b)
   union into the same next tick, and the same action tapped twice is one press. Press then
   release is two ticks: tap x, step 1 (the release tick), then the next tap. Scripts that
-  combine actions on purpose write one line (tap left attack). A rule, not a queue in
-  Control.zig (outside the cards lane; no script has back to back taps, so a queue would
-  also need a release gap tick per tap: a design call, 2026-12-05).
+  combine actions on purpose write one line (tap left attack). A rule, not a queue in Control.zig.
 - tap roll presses for exactly one tick. tp tx ty moves the player to a tile.
   pad circle lx=1 plugs in a fake pad holding those (pad: the buttons up, pad off: out);
   it goes through the same pad.Reader as a real one (kb/pad.txt).
@@ -111,6 +109,14 @@ zig run agent/tool/ctl.zig -- --launch --headless @<file> runs the game on lavap
 gpu or window manager is unwell. Frames render only for probes. golden <name> lines
 check frames there (test/ctl/golden.txt); shot works the same. Probe numbers can
 differ from the gpu's a little; the live gates are meant for the gpu.
+
+weapon and move shots for a page: headless, dev resets between clips, the class and its level
+(level <class> n), the target kept standing: mob <n> recover 60000 (an opened mob turns the next
+light into the riposte; grazers wander: every mob that could walk in). Crab 0 is low, so the player
+stays visible, melee, 10 hp; robot 0's home is by tp 21 23, stand at 22 23 facing left; the grazer
+dies in a chain, the banger is drawn over the player. Hold the stick 8 ticks before a stab, across
+the press for a branch. A shot every 2 ticks (ms 33), a state line before each gives cam= for a
+crop fixed to the world. Knockback carries a mob past a short reach: a later hit gets its own clip.
 
 history shots (rules.txt every task 6): always --headless, its 320x180 frame is one image px
 an art px; a window or --offscreen shot is bigger and zig build shot refuses it (never scaled:

@@ -1,0 +1,75 @@
+vampire: the user's verdicts on the vampire's look, on what holds for every set and on Slash&Drink,
+newest last in each part; the other four sets: vampire-sets.txt. The patterns over all systems:
+agent/taste.txt; what was built: kb/design/forms.txt.
+
+look, eyes, change, shield:
+2026-12-03 yes the count (A of three, then the player's hair, no fangs, the collar red inside): "a
+  is nice but needs to be smaller, not so tall"; "make the inside of the upper "kragen" in another
+  colour"; "all look really extremely nice"
+2026-12-04 mixed the eyes' glow: "back glow but not so extrem. not to the front as much"; "id like
+  weak glow but the far glow sometimes to appear thats nice, not always" (then: at night)
+2026-12-04 yes the mist step: "new mix of b and c"; "vamp c wide flat dark river is nice"
+2026-12-05 yes the blood shield: "circle must be red not blue"; "can we make it not so dense and
+  more transparent?"; "so airier it is"
+2026-12-05 yes the colours: "i wanna keep violet dusk AND cold noble. but how? propose ways to keep
+  both i love em"; "from the vampire unlit i like the snow blend really. ship them all now"
+2026-12-06 yes the change: "lets do vampire flesh flare, but slower i wanna feel that morph more.
+  change back just sink"
+2026-12-06 yes the form in game: "vampire review: extremely nice"
+2026-12-07 no, then yes the eyes in game: "the vampire eyes are off. the first on the head is
+  correct, the second one is fully misaligned? why? its not like back then where we settled on the
+  first reviews some days back"; "look at the eyes and the visuals. thats horrible. the two eye
+  pixels neetd to be fixed" (agreed was a lit pale face with two bright eye px, the check had
+  compared only the ring); "finally finished but the ring is at the back so it should be visible on
+  up sprites. dont change anything else please"
+2026-12-20 yes the shield in the sets: "i saw that you did not use the blood shield exactly like we
+  agreed upon"; a round later "nice"
+
+every set:
+2026-12-20 no the first seven sets: "the visuals are horrible, this needs also proper player
+  animation, a small levitate etc."; "those i wanna keep miss visual polishment, this looks
+  extremely unready"; "too far from what we once agreed upon ... create new, visually much more
+  polished with player animations etc."; "use what we once agreed upon! ... as creative as possible.
+  think about mechanics a lot and do not double them"; "mechanics may overlap across sets, and
+  across weapons and other morphs, but that should always be reasonable and with logic" (the page
+  had pasted one still sprite)
+2026-12-20 no the body in the mockups: "the player sprite glitches on animations, especially the
+  head. the new sprite has his lower face half too much forward-grown" (the sets pasted the face 3
+  px ahead of the game's)
+2026-12-20 yes the dark focus: "can we maybe add a screen effect that blackens out dithered the
+  whole map but not the player with a reasonable padding as a dark focus? we can use that for some
+  more fully heavy charged attacks where it makes sense, also with a reddish or purplish variant";
+  then "dusk is nice. but i dont see a difference to night and blood?"
+2026-12-20 rule, every move with a screen focus: "dont make the attacks through this slow. reduce
+  start and end lag without cutting animations to not remove fluidity just because we want
+  animation. both should be possible"
+2026-12-22 no the freezes: "id want you to overthink where this impact freeze frame does not make
+  sense... i fear sometimes its enough or too long across the vampire attacks"; on the reel: "the
+  impact freeze is so long it more looks like a ingame lag spike"
+2026-12-22 rule, two moves of one form never pick their foe the same way: "if this is auto-target in
+  range, id like to have the bats light changes to a non-target in range or we change that to a
+  really wide range where its allowed to have a difference"
+
+Slash&Drink (rake, bite, drain; once the talons):
+2026-12-04 yes the drain: "drain should be with hand. no latch drain anymore didnt like"; "the
+  vampire drain looks rly nice"
+2026-12-20 mixed "the rake chain is good, could be exaggerated a bit by effects. also the bleeding.
+  but the hit type and scratches as a mechanic are good. its hold is bad the latch does not fit";
+  the blood drops: "i love their texture"; "the drops moving from the enemy should be more in the
+  style of the heal hit, maybe not so big, the small dots you have are a bit ugly"; "the blackening
+  and bleeding is nice as effect on mobs"
+2026-12-20 mixed "the blood sprinkles from the body, make them better. they just sprinkle at the
+  enemies back currently"; "the heavy latched bite is a bit boring. it should be a flying move"; the
+  drain: "when the hand is down, the blood drops should not be retrieved from the player soo low,
+  but higher up"
+2026-12-20 mixed "the hand difference of level 1 and 2 must be more visible for drain, and id like
+  bite a" (the cling); "the hand idea is nice for level 2, have it more like receiving the blood
+  drops directly"; "drain 2 makes sense if it allows moving. that could be a nice perk for level
+  2!"; "for the heavy bite, the shield should move with the head a bit, as the player clips out in
+  that biting animation"; "i dont like the name talons, find better fitting name"
+2026-12-21 yes the sounds and the oil: the rake c (breathy hiss, sharp slice), the crunch "b but ofc
+  multiple sounds per crunch", a machine's oil black
+2026-12-21 mixed, then yes the drain's finisher: "the grip is nice at 1), then 2): better slower
+  pulling blood sounds id like. 3) leave such oil balls out of this the animations for vamp attacks
+  were different and distinct!"; then "A thick blood", the grip "done", its sound "crush", no balls
+  on kills "right"

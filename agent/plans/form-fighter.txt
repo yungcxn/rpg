@@ -1,0 +1,108 @@
+plan form-fighter: ideas for the martial artist (job fighter-form), 2026-12-22. All proposals, every
+mechanic a question to the user; numbers are the session's. Notes:
+scratch/research/fighter-rounds.txt
+
+the nine forms, nine opposite ways to play (the vampire as built; the others as recommended in
+agent/plans/form-<name>.txt, none decided yet)
+- werewolf: hunt what runs. Goes in first, scares, chases, pays for his frenzy afterwards.
+- vampire: be patient. Cut, drink, save blood, spend it on one great move.
+- cyborg: never stand still. Motion and cuts keep a wheel turning, cannon and punch throw it out.
+- leopard: let them miss. Provokes, dodges by a hair, the longest chain into the gap.
+- fighter: never strike the same way twice. Lights his limbs one by one, throws them all as fire.
+- turtle: get hit on purpose. Turns its back, keeps the blows, gives them back as one note.
+- dragon: own the ground. Turns slowly but every side bites; eats foes, walls the field with iron.
+- alien: hardly strike at all. Takes the weight off things, lets it all fall at once.
+- spider: win before it starts. Strings the field, waits, plucks.
+Nearest pairs, what keeps them apart: fighter stands and chooses each blow, leopard runs one chain
+by reflex; dragon is slow and holds room, werewolf is fast and chases; turtle wants the blows,
+vampire only softens them; spider's lines join places, the vampire's veins join a foe to his hand.
+
+in play: each different strike sets the limb that struck alight; a lit limb strikes on but adds
+nothing, so he looks for the next one. The fireball then carries all lit limbs across the field and
+strikes the foe with them again, in his order. Told to a friend: "My fireball hit it with my last
+five moves: palm, elbow, sweep, heel, braid, all made of fire."
+
+idea trees: silhouette, movement, state, moves, the moment (a recommended)
+- a the five limbs: lean, wrapped forearms and shins, shaved head, one long braid with a weight in
+  its end, wide trousers. Slides his feet, a short slip for a roll. State: which limbs burn. Below.
+- b the borrowed blow: a bent old man, wide sleeves, low stance, hardly walks. A blow taken does not
+  hurt yet: a lump of light runs shoulder, belly, fist within 40 ticks; struck out in time it is the
+  foe's, too late it is his. Fireball: the lump pushed out of the palms; uppercut: two lumps at
+  once. "I took the bull's charge in the chest and put it out through my fist." Near the turtle's
+  kept blows and the cyborg's parry.
+- c the falling man: long loose limbs, never upright; the state is the angle of his body, 0 to 60
+  degrees: the further he leans, the harder he hits, past the last step he falls (the fall strikes
+  too). Spits oil through a lit fist: the fireball; the uppercut is him swinging back upright. "He
+  only hits hard while he is falling over." The clearest state, may turn goofy; a's second weapon.
+- d the turning hands: a broad barrel of a man, thick belt, short steps. Never strikes: grips,
+  turns, lets go. State on the foe: how far it tilts, 0 to 3. Fireball: palms rubbed and clapped;
+  uppercut: a rising throw. "I never hit anyone, I threw the small one at the big one." Near the
+  wolf's jaws.
+
+state, a burning limbs (recommended): right palm, left elbow, right shin, left heel, braid: five
+places, each 3 to 4 px that glow under the wraps, no count to learn. Lit by a landed strike of that
+limb, out after 5 s (3 in rain, with a hiss). Spent all at once by ball or uppercut. Fair: what will
+hit is what burns on him. Other states: the travelling lump, the lean, the tilt.
+
+weapons (swap key); strikes go where the stick points, his facing is kept through the chain
+- Five Limbs, light: stick still the straight palm, along his way an elbow with a step, across a low
+  sweep, back a heel kick behind him. Four whole body poses, never one arm in four places. Heavy: he
+  throws his head and the weighted braid comes over and down (breaks poise).
+- light hold, the fireball: he breathes out, lit limbs go dark in turn, the ball leaves, bigger by
+  each. At the first foe it opens: a burning palm shoves, elbow breaks poise, sweep trips, heel
+  lifts, braid comes down, 5 ticks apart, in his order: the order is the player's own recipe. None
+  lit: smoke.
+- heavy hold, the rising flame uppercut: straight up 24 px, one turn a lit limb, each turn a blow
+  and a tongue of flame wound round the last; untouched going up, open coming down; small foes rise
+  too.
+- levels 3: 1 palm, elbow, sweep can burn; 2 the heel, limbs stay lit longer; 3 the braid, and all
+  five lit: the ball opens as a whole burning man of flame who does the chain, the uppercut sets the
+  grass alight in the print of his stamp. The fire grows, never the body.
+- the Falling Man (tree c, found), light: strikes with what tips first: shoulder, hip, back, knee;
+  the same places light. Light hold: leans further. Heavy: lets himself fall on it. Ball and
+  uppercut shared.
+
+mechanics: the slip (roll): 16 px any way, facing and chain kept: others break off, he goes on.
+World: a burning hand lights torches and fuses, at night his limbs are the lantern. His gate: an old
+strike post that gives way only to four different blows.
+
+effects: one drawn smear a limb (palm a flat wedge of split air, elbow a short hook, sweep a low
+crescent lifting dust, heel a thin line with a hooked end, braid a whip's curl); the braid lags a
+beat behind every turn. A lit limb leaves its smear burning for 6 ticks. The ball a knot in which
+the limbs show; the uppercut twisted tongues, torn off at the top. Sound: bare hands, cloth, breath;
+each limb catches with its own crackle; a repeat is a dry slap; the ball's blows are his own, an
+octave down.
+change in (~70 ticks): the cape tears into strips that wind round forearms, shins and into the
+braid, one stamp, a print of ash; back: the wraps unwind into the cape, steam off the skin.
+
+sources, strongest first (for insp-fighter)
+- Devil May Cry's style rank: a repeated move earns nothing; turned round: variety is fuel, not
+  score.
+- Sifu: whole body poses of close kung fu, focus from good play: study its silhouettes.
+- WoW brewmaster stagger and Nine Sols (tree b); Guilty Gear Strive: going forward pays.
+- film, from knowledge: 36 Chambers (limb by limb training, the braid), Drunken Master (tree c).
+- sheets: seiken-densetsu-3 Kevin.png, final-fantasy-4 Yang Fang Leiden.png, killer-instinct
+  Jago.png.
+cut: fast plain fireball, gi, headband (Street Fighter); a hanging ball he strikes again (Lethal
+League; the cyborg's hung shot has it); breath rhythm (needs a bar); pressure points (wounds and
+grip); a slab stamped up (a known show); coals as a plain count 0 to 5 (every form has one).
+
+asks: tree; ring (wrap-ring?); levels 3; palette (rust and peach skin, wine cloth, orange and sand
+fire); strikes by the stick or a fixed chain; does the slip dodge; the second weapon.
+
+subjobs
+- fighter-trees: fighter: the four idea trees as a page: silhouettes, state, one key move each
+  after insp-fighter; each at 1x and 8x beside the accepted forms; the user picks or mixes
+- fighter-body: fighter: the picked body modelled: idle, walk, slip in three facings
+  braid and the five places that burn as parts of their own; no small face
+- fighter-strikes: fighter: five different strikes by stick and heavy, their smears
+  whole body poses first as flat shapes; a landed one lights its limb
+- fighter-ball: fighter: the fireball that strikes again with the lit limbs, in his order
+  first a mockup of the five burning limbs at 1x, then in the game
+- fighter-uppercut: fighter: the rising flame uppercut, a turn and a tongue a lit limb
+- fighter-second: fighter: second weapon, the falling man: the lean, the falls
+  dark and dangerous, not a drunk clown; dropped if it stays goofy
+- fighter-morph: fighter: the change in and back, his sounds and step kit
+  extends plans/forms.txt morphs; ring item, hud sign
+- fighter-tree-nodes: fighter: levels in the skill tree and the strike post gate
+  the tree menu has no free spots (leopard-tree-nodes): solved for all five at once

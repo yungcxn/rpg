@@ -1,21 +1,45 @@
 // compare page for the user's visual choices (playbooks/review.txt). The user answers in
-// chat ("2 right", "3 left"), the page has no form. The page sets `title` and `questions`:
+// chat ("2 right", "3 left"), the page has no form. zig build page (agent/tool/page.zig)
+// writes the page, which sets `title` and `questions`:
 // { id, title, look, why, cell, frames, names, ms, hold, tabs: [{ name, cell, panes:
 // [{ label, src, text }] }] }. Every step is numbered; one step on screen, its panes
 // playing in sync: two are left | right, more are the options of one slot side by side,
 // lettered a, b, c (the user 2026-12-04: all options of a slot on one page); the flip
 // cycles through them in one spot. A pane is a strip of `frames` cells
 // (`cell` px square, 1x; a tab's cell wins). ms: a frame's time at game speed, hold: the
-// last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms, cols
-// (frames per strip row; strips wrap into rows) and zoom (a fixed integer zoom, 1 or the
-// game's; panes too wide to sit side by side stack). A sound pane is { label, audio: a wav,
-// text } (text: its lufs): the step's clips start together and loop, one heard at a time,
-// the flip swaps them at one instant; tabs swap the clips. A sound pane may set typing: a json
-// file (zig build listen writes voice_<name>.typing.json): its text types under the clip, in
-// time with it.
+// last frame's extra ms (350). cell may be [w, h]; a tab may set frames, ms, hold, cols
+// (frames per strip row; strips wrap into rows) and zoom (the biggest zoom wanted). An art px
+// is a whole number of device px, so it stays square and sharp at any browser zoom; panes
+// stay side by side at the biggest zoom that fits (fit below). A sound pane is { label,
+// audio: a wav, text } (text: its lufs): the step's clips start together and loop, one heard at
+// a time, the flip swaps them at one instant; tabs swap the clips. A sound pane may set typing:
+// a json file (zig build listen writes voice_<name>.typing.json): its text types under the clip,
+// in time with it. The url's #2.3.14 opens step 2 on its third tab, stopped at frame 14.
 const speeds = [['normal', 170], ['game speed', 100], ['slow', 400]];
 const hold_ms = 350, flip_ms = 600;
-const stage_w = () => Math.max(1020, Math.min(window.innerWidth - 112, 1800));
+const max_zoom = 8, pane_gap = 20;
+// css px: main's and the stage's padding and border; main's width for the words; the words over
+// a pane and the controls under it, so a step is seen whole
+const around_stage = 114, words_w = 1120, around_pane = 460;
+
+// panes a row and their zoom in device px an art px: the biggest whole zoom at which all stand
+// side by side, fewer a row only when even 1x is too wide. width, height: css px free for them
+function fit({ count, cell, width, height, dpr, zoom }) {
+  const wanted = zoom ? Math.max(1, Math.round(zoom * dpr)) :
+    Math.max(1, Math.min(Math.floor(max_zoom * dpr), Math.floor(height * dpr / cell[1])));
+  for (let row = count; ; row = Math.ceil(row / 2)) {
+    const widest = Math.floor((width - pane_gap * (row - 1)) * dpr / (row * cell[0]));
+    if (widest >= 1 || row === 1) return { row, zoom: Math.max(1, Math.min(wanted, widest)) };
+  }
+}
+
+// centered between device px the canvas would be resampled: moved onto them
+function snap(canvas, dpr) {
+  const at = canvas.getBoundingClientRect();
+  canvas.style.left = (Math.round(at.left * dpr) / dpr - at.left) + 'px';
+  canvas.style.top = (Math.round(at.top * dpr) / dpr - at.top) + 'px';
+}
+
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -144,21 +168,27 @@ function flatten() {
 const side_name = (i, count) => count === 2 ? (i ? 'right' : 'left') :
   String.fromCharCode(97 + i);
 
-let current = 0, timer = null;
+let current = 0, timer = null, resized = () => {};
 
-function show(si) {
+function show(si, first_tab = 0, stopped_at) {
   clearTimeout(timer);
   stop_sound();
+  resized = () => {};
   current = si;
-  history.replaceState(null, '', '#' + (si + 1));
+  const mark = (tab) => history.replaceState(null, '', `#${si + 1}${tab ? '.' + (tab + 1) : ''}`);
   const { q, tabs: qtabs, sub } = steps[si];
-  const st = { tab: 0, frame: 0, play: true, speed: 0, flip: false, side: 0 };
+  const start_tab = first_tab < qtabs.length ? first_tab : 0;
+  const playing = stopped_at === undefined;
+  const st = { tab: start_tab, frame: stopped_at ?? 0, play: playing, speed: 0, flip: false,
+    side: 0 };
   const speeds_of = (ms) => ms ? [['game speed', ms], ['slow', ms * 4]] : speeds;
-  let sp = speeds_of(q.ms);
-  const hold = q.hold ?? hold_ms;
+  let sp = speeds_of(qtabs[start_tab].ms ?? q.ms);
+  let hold = hold_ms;
   const main = document.querySelector('main') ||
     document.body.appendChild(document.createElement('main'));
   main.replaceChildren();
+  main.style.maxWidth = '';
+  mark(start_tab);
   dots();
   const head = el('div', 'head');
   const words = el('div');
@@ -170,14 +200,16 @@ function show(si) {
   if (sub?.text) main.append(el('p', 'cand', `right: ${sub.text}`));
   const tabs = el('div', 'tabs');
   if (qtabs.length > 1) main.append(tabs);
-  const stage = el('div', 'stage');
+  const sounds = !!qtabs[0].panes[0].audio;
+  const stage = el('div', sounds ? 'stage' : 'stage panes');
   const controls = el('div', 'controls');
   main.append(stage, controls);
-  if (qtabs[0].panes[0].audio) {
+  if (sounds) {
     // a tab swaps the clips heard (a fight, each sound alone: kb/sound.txt)
     let a = null;
     const hear_tab = (i) => {
       stop_sound();
+      mark(i);
       stage.replaceChildren();
       controls.replaceChildren();
       tabs.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === i));
@@ -188,7 +220,7 @@ function show(si) {
       b.onclick = () => hear_tab(i);
       tabs.append(b);
     });
-    hear_tab(0);
+    hear_tab(start_tab);
     const count = qtabs[0].panes.length;
     const hint = count > 2 ? `answer in chat: "${si + 1} b" (or several) · click one to ` +
       'hear it · f cycle · ' : count === 2 ? `answer in chat: "${si + 1} left" or ` +
@@ -212,34 +244,40 @@ function show(si) {
     n = t.frames ?? q.frames ?? 5;
     cols = t.cols ?? q.cols ?? n;
     sp = speeds_of(t.ms ?? q.ms);
+    hold = t.hold ?? q.hold ?? hold_ms;
     if (st.speed >= sp.length) st.speed = 0;
     if (st.frame >= n) st.frame = 0;
     fill_frames();
     const count = st.flip ? 1 : t.panes.length;
-    const zoom = t.zoom ?? Math.max(2, Math.min(8, Math.floor((stage_w() - 48 -
-      20 * (count - 1)) / (count * cell[0]))));
-    main.style.maxWidth = t.zoom ? 'none' : '';
+    const dpr = window.devicePixelRatio;
+    const { row, zoom } = fit({ count, cell, dpr, zoom: t.zoom,
+      width: document.documentElement.clientWidth - around_stage,
+      height: Math.max(window.innerHeight - around_pane, window.innerHeight / 2) });
+    const css_w = cell[0] * zoom / dpr, css_h = cell[1] * zoom / dpr;
+    const row_w = Math.ceil(row * css_w + pane_gap * (row - 1)) + around_stage;
+    main.style.maxWidth = Math.max(words_w, row_w) + 'px';
     const list = st.flip ? [t.panes[st.side]] : t.panes;
     const sides = st.flip ? [st.side] : list.map((_, i) => i);
     const imgs = await Promise.all(list.map(p => load(p.src)));
     stage.replaceChildren();
+    stage.style.gridTemplateColumns = `repeat(${row}, max-content)`;
     panes = [];
     for (const [i, p] of list.entries()) {
       const pane = el('div', 'pane');
+      pane.style.width = css_w + 'px';
       const tag = el('div', 'tag' + (sides[i] % 2 ? ' b' : ''));
       tag.append(el('b', null, side_name(sides[i], t.panes.length)), el('span', null, p.label));
       const c = el('canvas');
       c.width = cell[0] * zoom;
       c.height = cell[1] * zoom;
+      c.style.width = css_w + 'px';
+      c.style.height = css_h + 'px';
       pane.append(tag, c);
-      if (p.text) {
-        const note = el('p', 'note', p.text);
-        note.style.maxWidth = c.width + 'px';
-        pane.append(note);
-      }
+      if (p.text) pane.append(el('p', 'note', p.text));
       stage.append(pane);
       panes.push({ c, img: imgs[i], zoom });
     }
+    for (const p of panes) snap(p.c, dpr);
     draw();
   }
   function draw() {
@@ -270,15 +308,16 @@ function show(si) {
   }
 
   qtabs.forEach((t, i) => {
-    const b = el('button', i === 0 ? 'on' : '', t.name);
+    const b = el('button', i === start_tab ? 'on' : '', t.name);
     b.onclick = () => {
       st.tab = i;
+      mark(i);
       tabs.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === i));
       build().then(tick);
     };
     tabs.append(b);
   });
-  const play = el('button', 'ctl', '❚❚ pause');
+  const play = el('button', 'ctl', playing ? '❚❚ pause' : '▶ play');
   const toggle_play = () => {
     st.play = !st.play;
     play.textContent = st.play ? '❚❚ pause' : '▶ play';
@@ -333,9 +372,10 @@ function show(si) {
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       st.frame = (st.frame + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
       st.play = false; play.textContent = '▶ play'; draw(); tick();
-    } else if (e.key === 'f' && qtabs[0].panes.length === 2) flip.onclick();
+    } else if (e.key === 'f' && qtabs[0].panes.length >= 2) flip.onclick();
     else step_keys(e, prev, next);
   };
+  resized = build;
   build().then(tick);
 }
 
@@ -367,12 +407,18 @@ function dots() {
   }));
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function open_page() {
   flatten();
   document.title = title;
   const top = el('div', 'top');
   top.append(el('h1', null, title), el('div', 'dots'));
   document.body.prepend(top);
-  const n = parseInt(location.hash.slice(1), 10);
-  show(n >= 1 && n <= steps.length ? n - 1 : 0);
-});
+  const [step, tab, frame] = location.hash.slice(1).split('.').map(n => parseInt(n, 10));
+  show(step >= 1 && step <= steps.length ? step - 1 : 0, tab >= 1 ? tab - 1 : 0,
+    frame >= 1 ? frame - 1 : undefined);
+  // a browser zoom changes devicePixelRatio and fires resize too
+  window.addEventListener('resize', () => resized());
+}
+
+if (typeof module === 'object') module.exports = { fit };
+else document.addEventListener('DOMContentLoaded', open_page);

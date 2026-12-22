@@ -74,11 +74,15 @@ fn ticked(job: Job) usize {
 
 const usage =
     \\usage: zig run agent/tool/work.zig -- lint | fmt | tree [--short] | now
+    \\         | show [<id>]
     \\         | done <id> "<plain>" "<note>" (--shot <png>.. | --no-shot "<reason>")
     \\         | body <file> | committed
     \\  lint: the worklog and the agent docs (work/lint.zig, work/doc.zig); exit 1 on a problem
     \\  fmt: open.json in board order, debt.json and budgets.json pretty, one field a line
     \\  tree: the work tree (--short: the hook's view); now: the local time stamp
+    \\  show: a job, or the job of a sub (that sub marked >), with its notes and page, its open
+    \\        subs with theirs, the done ones as a count; no id: the job to work on, the first
+    \\        of next with a step that does not wait on the user
     \\  done: ticks a sub or job off; the step waits in agent/pending.jsonl with the files
     \\        changed since the last step until the commit. plain: one sentence (120 chars) on
     \\        what changed for a reader who does not know the code; note: built in main,
@@ -110,6 +114,16 @@ fn run(init: std.process.Init) !void {
     } else if (std.mem.eql(u8, cmd, "tree")) {
         const short = args.len > 2 and std.mem.eql(u8, args[2], "--short");
         try tree(arena, try store.load(Open, io, arena, root, open_path), short, out);
+    } else if (std.mem.eql(u8, cmd, "show") and args.len <= 3) {
+        const open = try store.load(Open, io, arena, root, open_path);
+        const id = if (args.len == 3) args[2] else null;
+        show(arena, open, id, out) catch |err| switch (err) {
+            error.UnknownId => {
+                std.debug.print("work show: no open job or sub has the id {s}\n", .{id.?});
+                return error.Failed;
+            },
+            else => return err,
+        };
     } else if (std.mem.eql(u8, cmd, "fmt")) {
         try format(io, arena, root);
     } else if (std.mem.eql(u8, cmd, "done") and args.len >= 7) {
@@ -335,6 +349,60 @@ fn print_sub(out: *std.Io.Writer, sub: Sub) !void {
 }
 
 const short_ready = 8;
+
+/// one job in a few lines: its own fields, then every open sub with its notes and page; the sub
+/// asked for is marked, a done one only then shown
+fn show(gpa: std.mem.Allocator, open: Open, id: ?[]const u8, out: *std.Io.Writer) !void {
+    const sort = try sorted(gpa, open);
+    const place = if (id) |asked|
+        find(sort.jobs, asked) orelse return error.UnknownId
+    else
+        Place{ .job = to_work_on(sort.jobs) orelse {
+            try out.writeAll("no job of next to work on\n");
+            return;
+        }, .sub = null };
+    const job = sort.jobs[place.job];
+    const subs = subs_of(job);
+
+    try out.print("{s} {s} {s} {s}, {s}: {s}\n", .{
+        @tagName(section(job)), @tagName(job.state), job.topic, job.id, job.at, job.title,
+    });
+    for (job.after) |after| try out.print("    after {s}\n", .{after});
+    if (job.postponed) |reason| try out.print("    postponed: {s}\n", .{reason});
+    try print_notes(out, job.notes, job.page);
+    if (subs.len == 0) return;
+
+    try out.print("subs: {d} done, {d} open\n", .{ ticked(job), subs.len - ticked(job) });
+    for (subs, 0..) |sub, i| {
+        const asked = place.sub == i;
+        if (sub.state == .done and !asked) continue;
+        const mark: u8 = if (asked) '>' else '-';
+        try out.print("{c} {s} {s}: {s}\n", .{ mark, @tagName(sub.state), sub.id, sub.title });
+        try print_notes(out, sub.notes orelse &.{}, sub.page);
+    }
+}
+
+fn print_notes(out: *std.Io.Writer, notes: []const []const u8, page: ?[]const u8) !void {
+    for (notes) |note| try out.print("    {s}\n", .{note});
+    if (page) |dir| try out.print("    page {s}/{s}\n", .{ pages_path, dir });
+}
+
+/// the first job of next, in board order, with a step that is no idea and not the user's turn
+fn to_work_on(jobs: []const Job) ?usize {
+    for (jobs, 0..) |job, i| {
+        if (section(job) != .next) continue;
+        if (job.subs == null and can_start(job.state)) return i;
+        for (subs_of(job)) |sub| if (can_start(sub.state)) return i;
+    }
+    return null;
+}
+
+fn can_start(state: State) bool {
+    return switch (state) {
+        .running, .ready => true,
+        .review, .waits, .idea, .done => false,
+    };
+}
 
 fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     const open = try sorted(gpa, try store.load(Open, io, gpa, root, open_path));
@@ -615,6 +683,41 @@ test "tree: one line a job with its ticks; short shows the open sub of what runs
         "  > ready   a2: s\n" ++
         "next ready: z\n";
     try t.expectEqualStrings(short, w.buffered());
+}
+
+test "show: a job with its open subs, a sub marked in its job, no id the job to work on" {
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    var jobs = [_]Job{ job_of("a", &.{}), job_of("b", &.{}), job_of("c", &.{"b"}) };
+    jobs[0].state = .waits;
+    jobs[1].notes = &.{"why b"};
+    var page = sub_of("b2", .review);
+    page.page = "2026-12-05-bow-1";
+    var noted = sub_of("b3", .ready);
+    noted.notes = &.{ "one", "two" };
+    jobs[1].subs = &.{ sub_of("b1", .done), page, noted };
+    const open: Open = .{ .topics = &.{"a"}, .jobs = &jobs };
+    var buf: [1024]u8 = undefined;
+    var w: std.Io.Writer = .fixed(&buf);
+    const head =
+        "next review a b, 2026-12-05 00:00: t\n" ++
+        "    why b\n" ++
+        "subs: 1 done, 2 open\n";
+    const second = " review b2: s\n    page agent/pages/2026-12-05-bow-1\n";
+    const third = " ready b3: s\n    one\n    two\n";
+    try show(gpa, open, null, &w);
+    try t.expectEqualStrings(head ++ "-" ++ second ++ "-" ++ third, w.buffered());
+    w = .fixed(&buf);
+    try show(gpa, open, "b3", &w);
+    try t.expectEqualStrings(head ++ "-" ++ second ++ ">" ++ third, w.buffered());
+    w = .fixed(&buf);
+    try show(gpa, open, "b1", &w);
+    try t.expectEqualStrings(head ++ "> done b1: s\n-" ++ second ++ "-" ++ third, w.buffered());
+    w = .fixed(&buf);
+    try show(gpa, open, "c", &w);
+    try t.expectEqualStrings("future idea a c, 2026-12-05 00:00: t\n    after b\n", w.buffered());
+    try t.expectError(error.UnknownId, show(gpa, open, "gone", &w));
 }
 
 test "render: one field a line, null fields left out, round trip" {

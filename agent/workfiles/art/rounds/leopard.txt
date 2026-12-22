@@ -1,5 +1,5 @@
 leopard round file: what the next leopard round needs (20 rounds 2026-12-05 to 07; the user's
-words in taste.txt, the design in kb/design/forms.txt). The form's art is accepted ("leo is done
+words in taste/leopard.txt, the design in kb/design/forms.txt). The form's art is accepted ("leo is done
 is nice", the roll "done and nice" 2026-12-07); open: the morph, the coat on sand paths, side
 checks (job leopard-form).
 

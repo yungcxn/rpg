@@ -1,4 +1,4 @@
-ebur round log (art.txt step 0), open while ebur-bow's art waits on its pages
+ebur round log (art.txt step 1), open while ebur-bow's art waits on its pages
 
 round 1 (2026-12-17, concept, page 2026-12-17-ebur):
 - model: agent/workfiles/blender/player/bow.py on the player rig (cat.py's way); a bow per

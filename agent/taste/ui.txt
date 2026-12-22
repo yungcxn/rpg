@@ -1,0 +1,37 @@
+ui: the user's verdicts on font, hud, bag, icons and cards, newest last. The skill tree:
+skill-tree.txt; signs over enemies: effects.txt; the patterns: agent/taste.txt; what was built:
+kb/design/ui.txt.
+
+2026-12-03 yes the font: a "was not that nice"; font b "still not readable its too concised; too
+  "eingequetscht""; "c: taller letters"
+2026-12-03 yes "the animated boldness is needed, animated cursive is nice"
+2026-12-05 yes the cards: "the cards should not have player sprits so when i change the player the
+  cards do not need a revamp. tin cards are nice. 3 cards and one may be gold of them. but gold
+  should be even more obv. the font should be gold as else its always white/silver. and B tan
+  stitched folio is really nice then again b tossed tug"; "a the whole body and c worn diamond
+  lattice"
+2026-12-05 no "i fear that the card texts are too huge and overflow i hate overflow"; "we have a
+  weapon besides the bars and a item hold. thats not really fitting to each other. the ui in general
+  should be overworked visually i dont like the blue bg"
+2026-12-05 rule "the text is in general too big. we could also read smaller sized texts"
+2026-12-05 no the ui looks: "your ui ideas are not good. i wanna keep the hearts, we could scale
+  them down a bit but the design i wanna keep. then the bars could also be made a bit thinner (not
+  so much), but them being in widgets is not good"
+2026-12-05 yes the hud and cards: "lets keep hearts and bars in one row, then sword and card in next
+  row. for font: c 2 cap 7 narrower is nice"; "then for cards: D navy"; "page text and the numbers
+  of the card slots are too much above"; "new ui is nice"
+2026-12-06 yes the hud: "the ingame hud has too much white space"; "i want left and right hand side
+  by side so hearts and stamina are first"; "hud finally really nice!"
+2026-12-06 yes the scroll icons: "the scrolls look bad i want more different than weirdly aligned
+  icons"; "the two rolls look nice and the turning aswell for rolls"
+2026-12-06 yes "the cards are really nice"; "card binder review: nice!"; "f3 is really nice. i want
+  its extension to be tracked if the game adds content that would require the f3 extension aswell"
+2026-12-06 no the bag: "the ui is a bit unsatisfying. i dont get why we split food and other items?
+  all can be just in a more concised field than now ... so we have even more slots"; "remove the
+  helper keys in the inv its ugly"
+2026-12-07 yes "okay ui review 8x3" (the bag b)
+2026-12-08 no "the notice text is way to huge on the left (the notification)"
+2026-12-13 yes the class signs: "nice! could they have their turn animation when selected or
+  hovered?"
+2026-12-14 yes hearts and bars: "ink crack. bars are nice"; "less space between hearts id like and
+  more to top all"; "gap 1 pls. review done"

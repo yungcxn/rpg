@@ -1,6 +1,6 @@
 art: knowledge for every visual (the method is playbooks/art.txt, 3d to pixel
   playbooks/3d-pixel.txt;
-the user's verdicts in their words: taste.txt)
+the user's verdicts in their words: taste.txt, taste/)
 
 the user's rules (distilled from every verdict to 2026-12-08; they outrank the craft rules below)
 - 3d renders of the user's design pass (werewolf, umber wolf, crab B, cyborg A); drawn stamps the

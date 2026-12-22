@@ -1,0 +1,25 @@
+effects: the user's verdicts on particles, impact, status signs and numbers, newest last. A weapon's
+or form's own effects: its file; the patterns: agent/taste.txt.
+
+2026-11-29 rule hit stop and screen shake: keep them subtle, dont exaggerate (later asked for on big
+  moments: a strike's freeze for drama, impact frames on claps; and against freezes that read as
+  lag, vampire.txt)
+2026-12-02 mixed particles: steps, hits, weather yes; "i dont get ambient" (a few 1 px dots in wide
+  crops)
+2026-12-04 wish "i want fatigue as stacking debufs visually displayed somehow. id also like combo
+  sounds and words like in comics that drop off and fall"
+2026-12-05 yes "fatigue looks nice"; "numbers, but not soo huge for the bigger ones"; "drift as a
+  natural effect is really extremely nice but i dont want placeable items for such"
+2026-12-09 mixed drift clouds: "its fine id like them smaller tho its quite big"; "less ground but
+  dont reduce too much"
+2026-12-09 yes the annoyance look (burst with shake specks, no tint): "review: burst, specks.
+  annoyed tint: left" (the specks the critic called clutter were the read the user wanted; single
+  puff particles read as 1 px dots at 1x, clusters do not)
+2026-12-17 yes the stun sign: "the stun stack does not fit at all, it should be white or yellow and
+  a whirl"; "stack yellow is nice, its too thick, and it could be animated a bit. introduce animated
+  stacks"; "no different colors for these differentz stacks, and their still a bit fat"; the thin
+  turning whirl: "stun done"
+2026-12-17 yes stacks over an enemy: "C: one plate is nice. could we do for the stacks overlaying
+  stacks growing to the top? on each other?"; "3 px up, newest on top"
+2026-12-17 yes the hit numbers: "review done, its good"
+2026-12-17 yes the status icons: "purple drop, hourglass" (poison, slow)

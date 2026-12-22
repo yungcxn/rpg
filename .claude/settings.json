@@ -1,5 +1,9 @@
 {
   "worktree": { "bgIsolation": "none" },
+  "modelSettings": {
+    "claude-opus-5-6": { "effortLevel": "high" },
+    "claude-sonnet-5-6": { "effortLevel": "medium" }
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -13,7 +17,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Edit|Write",
         "hooks": [
           {
             "type": "command",

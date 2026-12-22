@@ -3,6 +3,8 @@
   --muted: #8a92a6; --accent: #8aa4ff; --accent-dim: #8aa4ff22; --good: #6fcf97;
 }
 * { box-sizing: border-box; }
+/* the scrollbar always there: the panes' zoom is fitted to the width beside it */
+html { overflow-y: scroll; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
   font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 button { font: inherit; color: inherit; }
@@ -32,9 +34,10 @@ h2 { margin: 6px 0 8px; font-size: 26px; font-weight: 650; letter-spacing: -.2px
 
 .stage { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding: 24px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.stage.panes { display: grid; }
 .pane { position: relative; display: flex; flex-direction: column; align-items: center;
   gap: 10px; }
-.pane canvas { display: block; border-radius: 10px; image-rendering: pixelated; }
+.pane canvas { display: block; position: relative; image-rendering: pixelated; }
 .tag { font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase;
   padding: 3px 12px; border-radius: 99px; background: var(--raise); color: var(--muted); }
 .tag.b { background: var(--accent-dim); color: var(--accent); }

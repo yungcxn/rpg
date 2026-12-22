@@ -11,8 +11,8 @@ const usage =
     \\  without --fps each png is a still, <id>-<n>.png; with it the pngs are one clip's
     \\  frames (2 to 16 of one size, only where motion is the point), joined side by side
     \\  into <id>-<n>-<frames>f<fps>.png. @x,y,w,h crops a frame to its subject. Frames come
-    \\  from ctl --launch --headless shot (320x180, one image px an art px); a bigger one is
-    \\  refused, never scaled. Indexed png when 256 colors or fewer, else rgba
+    \\  from ctl --launch --headless shot (320x180, one image px an art px); a bigger one or
+    \\  one scaled up is refused, never scaled down. Indexed png when 256 colors or fewer, else rgba
     \\
 ;
 
@@ -61,26 +61,67 @@ fn frame_of(io: std.Io, gpa: std.mem.Allocator, input: []const u8) !image.Rgba {
     const at = std.mem.indexOfScalar(u8, input, '@');
     const whole = try image.file.read_png(io, gpa, input[0 .. at orelse input.len]);
     const frame = if (at) |i| try crop(gpa, whole, input[i + 1 ..]) else whole;
-    if (frame.w > history.max_frame[0] or frame.h > history.max_frame[1]) {
-        std.debug.print("{s}: {d}x{d}, past {d}x{d}\n", .{
-            input, frame.w, frame.h, history.max_frame[0], history.max_frame[1],
-        });
+    const fault = try oversize(gpa, .{ frame.w, frame.h }) orelse try upscaled(gpa, whole);
+    if (fault) |text| {
+        std.debug.print("{s}: {s}\n", .{ input, text });
         return error.Failed;
     }
     return frame;
 }
 
-fn crop(gpa: std.mem.Allocator, whole: image.Rgba, rect: []const u8) !image.Rgba {
-    var numbers: [4]u32 = undefined;
-    var parts = std.mem.splitScalar(u8, rect, ',');
-    for (&numbers) |*n| n.* = try std.fmt.parseInt(u32, parts.next() orelse return error.Usage, 10);
-    const x, const y, const w, const h = numbers;
+/// why a frame's size is not the game's own low resolution, null when it is
+pub fn oversize(gpa: std.mem.Allocator, size: [2]u32) !?[]const u8 {
+    const w, const h = size;
+    const native_w, const native_h = history.max_frame;
+    if (w <= native_w and h <= native_h) return null;
+    const scale = w / native_w;
+    if (scale > 1 and w == native_w * scale and h == native_h * scale) {
+        const say = "{d}x{d}, a {d}x scaled frame: shoot it native, {d}x{d}";
+        return try std.fmt.allocPrint(gpa, say, .{ w, h, scale, native_w, native_h });
+    }
+    const say = "{d}x{d}, past the native {d}x{d}";
+    return try std.fmt.allocPrint(gpa, say, .{ w, h, native_w, native_h });
+}
+
+/// why an image is no native art: every square block of 2x2 px or more is one color; null when
+/// it is, and for an image of one color
+pub fn upscaled(gpa: std.mem.Allocator, img: image.Rgba) !?[]const u8 {
+    const pixels = std.mem.bytesAsSlice([4]u8, img.px);
+    for (pixels) |px| {
+        if (!std.mem.eql(u8, &px, &pixels[0])) break;
+    } else return null;
+    // a bigger whole scale is a multiple of one of these
+    for ([_]u32{ 2, 3, 5, 7 }) |scale| if (is_scaled(img, scale)) {
+        const say = "scaled up {d}x: every {d}x{d} block is one color, one image px is one art px";
+        return try std.fmt.allocPrint(gpa, say, .{ scale, scale, scale });
+    };
+    return null;
+}
+
+fn is_scaled(img: image.Rgba, scale: u32) bool {
+    if (img.w % scale != 0 or img.h % scale != 0) return false;
+    for (0..img.h) |y| for (0..img.w) |x| {
+        const corner = img.at(x - x % scale, y - y % scale);
+        if (!std.mem.eql(u8, img.at(x, y), corner)) return false;
+    };
+    return true;
+}
+
+fn crop(gpa: std.mem.Allocator, whole: image.Rgba, text: []const u8) !image.Rgba {
+    var rect: [4]u32 = undefined;
+    var parts = std.mem.splitScalar(u8, text, ',');
+    for (&rect) |*n| n.* = try std.fmt.parseInt(u32, parts.next() orelse return error.Usage, 10);
+    if (parts.next() == null) if (try cut(gpa, whole, rect)) |part| return part;
+    std.debug.print("crop {s}: outside the {d}x{d} frame\n", .{ text, whole.w, whole.h });
+    return error.Failed;
+}
+
+/// the part of an image a rect (x, y, w, h) holds, null when it is empty or reaches outside
+pub fn cut(gpa: std.mem.Allocator, whole: image.Rgba, rect: [4]u32) !?image.Rgba {
+    const x, const y, const w, const h = rect;
     const inside = w != 0 and h != 0 and w <= whole.w and h <= whole.h and
         x <= whole.w - w and y <= whole.h - h;
-    if (parts.next() != null or !inside) {
-        std.debug.print("crop {s}: outside the {d}x{d} frame\n", .{ rect, whole.w, whole.h });
-        return error.Failed;
-    }
+    if (!inside) return null;
     const out: image.Rgba = .{ .w = w, .h = h, .px = try gpa.alloc(u8, w * h * 4) };
     for (0..h) |row| {
         const from = whole.px[((y + row) * whole.w + x) * 4 ..][0 .. w * 4];
@@ -89,28 +130,47 @@ fn crop(gpa: std.mem.Allocator, whole: image.Rgba, rect: []const u8) !image.Rgba
     return out;
 }
 
-// the frames side by side, all of one size
+// a clip's frames side by side
 fn strip(gpa: std.mem.Allocator, frames: []const image.Rgba) !image.Rgba {
     const count: u32 = @intCast(frames.len);
     if (count < history.clip_frames[0] or count > history.clip_frames[1]) {
         std.debug.print("a clip has 2 to 16 frames, not {d}\n", .{count});
         return error.Failed;
     }
-    const w = frames[0].w;
-    const h = frames[0].h;
-    for (frames) |frame| if (frame.w != w or frame.h != h) {
-        std.debug.print("a clip's frames share one size: {d}x{d} and {d}x{d}\n", .{
-            w, h, frame.w, frame.h,
+    return try join(gpa, frames, count) orelse {
+        std.debug.print("a clip's frames share one size, the first is {d}x{d}\n", .{
+            frames[0].w, frames[0].h,
         });
         return error.Failed;
     };
-    const out: image.Rgba = .{ .w = w * count, .h = h, .px = try gpa.alloc(u8, w * count * h * 4) };
-    const row_bytes = w * 4;
-    for (frames, 0..) |frame, i| for (0..h) |row| {
-        const to = out.px[(row * out.w + i * w) * 4 ..][0..row_bytes];
-        @memcpy(to, frame.px[row * row_bytes ..][0..row_bytes]);
+}
+
+/// frames in rows of `cols` cells, the last row's rest clear; null when their sizes differ
+pub fn join(gpa: std.mem.Allocator, frames: []const image.Rgba, cols: u32) !?image.Rgba {
+    const w = frames[0].w;
+    const h = frames[0].h;
+    const rows = std.math.divCeil(u32, @intCast(frames.len), cols) catch unreachable;
+    const out: image.Rgba = .{
+        .w = w * cols,
+        .h = h * rows,
+        .px = try gpa.alloc(u8, w * cols * h * rows * 4),
     };
+    @memset(out.px, 0);
+    const row_bytes = w * 4;
+    for (frames, 0..) |frame, i| {
+        if (frame.w != w or frame.h != h) return null;
+        for (0..h) |row| {
+            const y = i / cols * h + row;
+            const to = out.px[(y * out.w + i % cols * w) * 4 ..][0..row_bytes];
+            @memcpy(to, frame.px[row * row_bytes ..][0..row_bytes]);
+        }
+    }
     return out;
+}
+
+/// a png as small as it gets: indexed when 256 colors or fewer, else rgba
+pub fn encode(gpa: std.mem.Allocator, img: image.Rgba) ![]const u8 {
+    return try image.png.encode_indexed(gpa, img) orelse try image.png.encode(gpa, img);
 }
 
 fn write(
@@ -120,7 +180,7 @@ fn write(
     named: history.Image,
     img: image.Rgba,
 ) !void {
-    const bytes = try image.png.encode_indexed(gpa, img) orelse try image.png.encode(gpa, img);
+    const bytes = try encode(gpa, img);
     const name = try history.image_name(gpa, named);
     const path = try std.fs.path.join(gpa, &.{ history.history_dir, name });
     try root.writeFile(io, .{ .sub_path = path, .data = bytes });
@@ -146,4 +206,39 @@ test "crop and strip: the px land where they belong" {
     try std.testing.expectEqual(9, joined.at(4, 1)[0]);
     try std.testing.expectError(error.Failed, strip(gpa, &.{part}));
     try std.testing.expectError(error.Failed, strip(gpa, &.{ part, whole }));
+}
+
+test "join wraps into rows" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var px: [3][4]u8 = .{ .{ 1, 0, 0, 255 }, .{ 2, 0, 0, 255 }, .{ 3, 0, 0, 255 } };
+    var frames: [3]image.Rgba = undefined;
+    for (&frames, &px) |*frame, *one| frame.* = .{ .w = 1, .h = 1, .px = one };
+    const rows = (try join(arena.allocator(), &frames, 2)).?;
+    try std.testing.expectEqual([2]u32{ 2, 2 }, .{ rows.w, rows.h });
+    try std.testing.expectEqual(3, rows.at(0, 1)[0]);
+    try std.testing.expectEqual(0, rows.at(1, 1)[3]);
+}
+
+test "a frame past the native size or scaled up is named" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    try std.testing.expectEqual(null, try oversize(gpa, .{ 320, 180 }));
+    try std.testing.expect(std.mem.indexOf(u8, (try oversize(gpa, .{ 640, 360 })).?, "2x") != null);
+    try std.testing.expect(try oversize(gpa, .{ 321, 20 }) != null);
+
+    var px: [36 * 4]u8 = undefined;
+    const img: image.Rgba = .{ .w = 6, .h = 6, .px = &px };
+    for ([_]u32{ 2, 3 }) |scale| {
+        for (0..36) |i| {
+            const block = i / 6 / scale * 6 + i % 6 / scale;
+            img.at(i % 6, i / 6).* = .{ @intCast(block), 0, 0, 255 };
+        }
+        try std.testing.expect(try upscaled(gpa, img) != null);
+    }
+    img.at(5, 5)[1] = 9;
+    try std.testing.expectEqual(null, try upscaled(gpa, img));
+    @memset(&px, 7);
+    try std.testing.expectEqual(null, try upscaled(gpa, img));
 }

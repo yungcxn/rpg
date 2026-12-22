@@ -1,89 +1,65 @@
-review: visual choices for the user (rules.txt art): a local page to look at,
-the answers in chat. Never a text only page (the user 2026-12-13: "your reviews should never be
-only text based, either visual or with sound"): concepts and ideas get mockups first (in game
-shots with the idea drawn in, animated), a few text lines beside them at most. Saber concepts
-(2026-12-13): ctl clips per idea, overlays drawn palette exact by a scratch script from the
-shots' state lines (rx ry: a temporary state line field), what the renderer must show (a moving
-light) by a temporary env driven patch, reverted after the capture; hit stop repeats ticks.
+review: visual and sound choices for the user (rules.txt art): a local page, the answers in chat
 
-1. page dir agent/pages/<date>-<topic>/ (git ignored: pages never enter history): index.html sets
-   title and questions (id, title, look, why, cell, frames, names, ms, hold, tabs: name,
-   cell + panes: label, src, text (its caption);
-   review.js heads the schema), review.css and review.js
-   copied from agent/web/, 1x frame strips in strips/ (frames cells of cell px on
-   grass, one strip per pane).
-2. one numbered step on screen, its panes playing in sync: two are LEFT | RIGHT (before |
-   after), more are all the options of one slot side by side, lettered a b c (the user
-   2026-12-04: compare all on one page); the flip cycles them in one spot (f); tabs per
-   facing. review.js letters the panes itself (a before pane is a) and numbers frames from 1:
-   pane labels carry no letters, the text names the page's letters and frame buttons. No form
-   on the page: the user answers in chat ("1 b", "1 a c", "2 right").
-3. show: the review server (board.zig on agent/, 127.0.0.1:47320, started by the
-   SessionStart hook) serves every page at /pages/<dir>/index.html (a bare dir url is no
-   page); a review entry in open.json names the page dir in its page field (the dir name
-   alone) and the board links it. Never open firefox for the user (the user 2026-12-04: links
-   on the board instead); in chat a line
-   starting with an orange dot (🟠 waits on you: ...) says a new page is up. In the reply:
-   the steps in one line each (number, what left and right are). Record the chat answers
-   (taste.txt / kb/design/<system>.txt) and work done the entry.
-   One review open at a time (the user 2026-12-17: "dont have multiple reviews opened"): one
-   page dir and one entry in review state; a new ask goes onto that page, never a second one.
-   A page lives only while its review entry waits (the user 2026-12-04: "old reviews should
-   not be kept"; 2026-12-19: pages leave nothing in the history, they stay git ignored): once
-   its pick is built the dir goes whole to the trash (gio trash); while some of its steps
-   still wait, the answered ones (their panes, strips, clips) go and the rest stays. work
-   done of an entry with a page names its dir. When its subject changes (a later round, a
-   merge), reshoot it the same step or drop the entry and trash it. The start hook lists
-   pages no entry names.
-sound: a pane { label, audio: clips/<name>.wav, text: its lufs }, the wavs copied into the
-page dir (zig build listen writes today's ambience and the voices, kb/sound.txt); a voice
-pane also sets typing: clips/voice_<name>.typing.json, its text types in time with the
-clip (a page's own helpers must not reuse review.js names: clip, steps, show: a redeclared
-const stops review.js, the page stays empty). One step, its clips (left | right, or the
-options a b c): all start together and loop at the shortest's length (two paces: render the
-faster one on in ambience to the slower's length, or the slower loses its end), one heard
-at a time; tool/listen/Clip.zig mute and swap make an option's clip from the game's; a
-file:// screenshot shows the layout only, its clips "could not load"; f (or a click on a
-side) swaps the gains at one instant (3 ms glide, no click); a click on
-a side starts playing it, on the side playing stops (no play button: the user 2026-12-04);
-space stops. A louder clip wins an a/b by itself: match a pair within 1 lu or say the gap in the
-text. The look line says what to listen for. Check without sound: a scratch copy of the
-page whose AudioContext is an OfflineAudioContext (never a speaker) renders after a key,
-posts what it got to /answer; headless firefox as below (no --screenshot), timeout 12 s.
-a new round on a subject (the user 2026-12-20, vampire weapons: "use what we once agreed upon!"):
-first gather every earlier verdict on it (grep taste.txt, kb/design, git log -S over the old
-kits and pages) and build on what was agreed; a character's moves are mocked on its rig with a
-pose per frame (px kitframes, px page), never one still sprite pasted under the effects.
-what makes a page judgeable (the user 2026-12-02: "the previews are bad, idk what to look
-at"): per step one "look" line (what to look at, in plain words, before the images);
-motion animated, not image walls; no onion skins, no mixed zoom. A change must be visible
-at 1x: measure the changed pixels first (the palette try, 29 px of 28900: "literally no
-change visible"); show nothing the user can't see. Measure per frame too: a change in a few
-frames of a loop (the swing 2026-12-15: 3 of 13 frames, 100 ms: "no diff visible") gets a step
-of only those frames, held, or is closed without a page. Build the strips with a script from
-the 1x frames (nearest, on grass), the crop around the subject as measured in one frame, never
-a guessed rect (charge-cue 2026-12-13 cut the player off). Before opening it for the user:
-MOZ_CRASHREPORTER_DISABLE=1 timeout -k 5 45 /usr/bin/firefox.real --headless --no-remote
---profile <kept dir> --screenshot <abs png> <url> (#n opens step n), and look at the shot (the
-firefox wrapper under a timeout left firefox.real hung on the profile lock, 2026-12-21). Run it
-after ulimit -c 0 and never beside a gate: killed under load it dumped a 500 MB core here. A
-fresh empty profile crashes at shutdown ("No database found") and its crash dumps and
-reporter land in the user's ~/.mozilla/firefox/Crash Reports (the user 2026-12-03: "firefox
-always crashs"): keep one profile dir (agent/scratch/ff-profile) and the env var always. Game
-timing: per question ms (a frame at game speed) and hold (the last frame's extra ms; 0 for
-loops like breathing); a tab's cell can be bigger (the dodge crossing the ground at 2.5 px a
-tick).
-in-game weapon shots (Dreck 2026-12-09): ctl --headless, dev resets between clips, swaps to
-the class, level <class> n, then kind 0 crab and mob 0 recover 6000 (robot 0's home is by
-tp 21 23: stand at 22 23 facing left). The crab is low (the player stays visible), melee, 10 hp;
-the grazer dies in a chain, the banger is drawn over the player. A shot every 2 ticks (ms 33),
-crop 128x80 around the player; the page url ends in index.html#n (a dir url lists subdirs).
-Dreck round 2 (2026-12-17, agent/scratch/dreck/page/gen.py crop.py page.py): mob 1..39 recover
-6000 too (grazers wander over the crab); hold left 8 ticks first or the stab misses the crab; a
-branch holds its stick across the press (a tapped stick is gone when the buffered press picks);
-a state line before each shot gives cam= for a world fixed crop; firefox --screenshot takes
-absolute paths only.
-sound tabs: a step's tabs swap its clips (fight | swing alone | hit alone); judge alone first.
-listen clips (tool/listen/<class>.zig): an opened mob turns the next light into the riposte and the
-chain stops: mob 0 recover 60000 before each press keeps it standing; knockback carries the
-still mob past a short reach, so a later twist misses: show it in another clip.
+never a text only page (the user 2026-12-13: "your reviews should never be only text based, either
+visual or with sound"): ideas get mockups first (in game shots with the idea drawn in, animated), a
+few text lines beside them at most. A character's moves are mocked on its rig with a pose per frame
+(px kitframes, px page), never a still sprite under effects; what the renderer must show (a moving
+light) by a temporary env driven patch, reverted after the capture. Hit stop repeats ticks.
+
+building it
+1. captures in the game's native low resolution (ctl --launch --headless shot, 320x180, one image px
+   an art px; the user 2026-12-22), numbered <prefix>_000.png; the page scales them up. The crop
+   around the subject as measured in one frame, never a guessed rect. Weapon and move shots:
+   playbooks/ctl.txt.
+2. a spec agent/scratch/<topic>/<yyyy-mm-dd>-<topic>.txt (the format: zig build page -- --help),
+   then zig build page -- <spec> --check: it builds or updates agent/pages/<date>-<topic>/ (git
+   ignored), names every fault by its spec line and prints a screenshot a step: look at each
+   (--check 2.3.14: step 2, tab 3, frame 14). A warning (identical, faint or short change) is fixed
+   or the step dropped. Never beside a gate; "could not load" on clips there is normal. No page
+   script by hand: what the spec can not say goes into the tool.
+3. the critic role walks the finished page (playbooks/art.txt step 5).
+4. a review entry in open.json with the page's dir name in its page field: the board links it
+   (/pages/<dir>/index.html). Never open a browser. Chat gets one line starting "🟠 waits on you:"
+   and the steps in one line each (number, what left and right are).
+
+what makes a page judgeable
+- two panes are LEFT | RIGHT (before | after), more are all options of one slot side by side; the
+  page letters them a b c and numbers frames from 1, the text names those letters. Tabs per facing
+  or level. An asset with a kept picture (workfiles/art/picks) shows it beside the new work.
+- per step one look line, what to look at in plain words (the user: "the previews are bad, idk what
+  to look at"); motion animated, no image walls, no onion skins, no mixed zoom.
+- a change must be visible at 1x: measured per frame too. A change in a few frames of a loop gets a
+  step of only those frames, held, or is closed without a page. Show nothing the user can't see.
+- real timing: ms a frame at game speed (33: a shot every 2 ticks), hold for the last frame, 0 for
+  loops like breathing.
+
+one page, one entry in review state at a time (the user: "dont have multiple reviews opened"): a new
+ask goes onto that page. It lives only while it waits: once its pick is built the dir goes to the
+trash (gio trash); while some steps still wait, the answered ones go and the rest stays. Its subject
+changed: reshoot the step or drop it. The start hook lists pages no entry names.
+
+the answer (the user 2026-12-22: "i did not want 2 swords, i never said that")
+- before anything is built, read it back point by point, in the entry's notes and in chat: the
+  user's words | what gets built. Where the words and the page's text differ, or one point can mean
+  two things, one Q&A first, never the likelier reading.
+- a step not named in the answer is open, not accepted: the next page lists it as "taken as
+  accepted"; unanswered again, it is. A bare side ("right") answers every step.
+- a page holds only what is still open; what was accepted goes into the game now (playbooks/art.txt
+  rounds) and its picked strip to agent/workfiles/art/picks/<asset>-<move>.png, native px, before
+  the page is trashed: the next round on that asset shows it beside the new work.
+- a new round first gathers every earlier verdict (taste/<system>.txt, kb/design, git log -S over
+  the old kits) and builds on what was agreed.
+- recorded the same turn: the words to taste/<system>.txt, the decision to kb/design/<system>.txt,
+  the build subjob opened, then work done.
+
+sound
+- a pane takes a wav (zig build listen writes today's ambience and the voices, kb/sound.txt), its
+  text the lufs; the typing json of a voice clip comes along. Clips start together and loop at the
+  shortest's length (two paces: render the faster one on in ambience to the slower's length), one
+  heard at a time, f or a click on a side swaps, space stops.
+- a louder clip wins an a/b by itself: match a pair within 1 lu or say the gap. The look line says
+  what to listen for. Tabs swap a step's clips (fight | swing alone | hit alone): judge alone first.
+- checked without a speaker: a scratch copy of the page whose AudioContext is an
+  OfflineAudioContext renders after a key and posts what it got to /answer.
+- clips of a class: tool/listen/<class>.zig, Clip.zig mute and swap make an option's clip from the
+  game's; the mob's recover as in playbooks/ctl.txt.

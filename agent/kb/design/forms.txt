@@ -223,7 +223,7 @@ design forms: the user's decisions on the forms (morphs)
   the press and one at the shot (50, piercing, 80, 120, 156 px, full at 68 ticks), the whirl one
   (16 a turn), held one a second (8 a turn, 2, 3, 4 s at most, he floats 3 px and stands), its
   blades shot out from level 2 (16 each). Never his own hp (page 2 below). Every hit wounds, it
-  drinks nothing. Page verdict (the user 2026-12-22, vampire-form 25 steps; the words: taste.txt),
+  drinks nothing. Page verdict (the user 2026-12-22, vampire-form 25 steps; the words: taste/),
   built the same day: 1) stops: only his own hand, teeth or body on a foe holds the world (rake,
   bite, lash, slam, rip, grip, the beast's clap), once a move, a tenth of a second at most, a
   kill's too; what flies or runs out by itself (bats, reel ring, jaws, crescent, every blade) never
@@ -238,7 +238,7 @@ design forms: the user's decisions on the forms (morphs)
   full they burn. 7) sounds: flick the call, cloud the wall of wings, rush the torn cloth, lash the
   wet whip, slam the wet sack, rip wet earth and cable in one, jaw the pit, crescent the flock,
   clap the flood, sword the singing blood, forge shot the dam, whirl the thin blades. Page 2
-  verdict (the user 2026-12-22; the words: taste.txt), built the same day (the numbers the
+  verdict (the user 2026-12-22; the words: taste/), built the same day (the numbers the
   session's): 1) one drawing is one bat, nothing bat shaped trails it (its echoes read as more,
   smaller bats); the drawing grows by level: small 7x4, middle 9x6, broad 13x7 black with burning
   red eyes (only the last), their rings, cloud and arrowhead wider so each is seen by itself; a tap
@@ -248,11 +248,11 @@ design forms: the user's decisions on the forms (morphs)
   hit box come from one arm length a level (art/form/vampire/flying_sword.zig: 33, 42, 52 px from
   his middle). A stack a string, a stack a second of storm; empty it goes on dry. 4) the whirl:
   orbit 17, 29, 44 px, 28, 38, 52 ticks. Page 3 verdict (the user 2026-12-22; the words:
-  taste.txt): one sword, never two. As built (the session's numbers): it falls, rises back on a
+  taste/): one sword, never two. As built (the session's numbers): it falls, rises back on a
   slant, wheels once over his head into the ground (14, 14, 20), every cut a broad smear that
   hangs 14 ticks; from level 2 the storm follows the third (or the riposte in its place) while he
   taps, 24 ticks a tap, one stroke into the next, 5 a cut, every 5 ticks (4 at level 3), a wide
-  last cut closes it. Page 4 verdict (the user 2026-12-22; the words: taste.txt): the smear is wet
+  last cut closes it. Page 4 verdict (the user 2026-12-22; the words: taste/): the smear is wet
   blood; every cut's heaviest part lies straight before him (the second had lain 60 degrees off his
   way, the third 20; a test holds each within 10), the shapes kept; the stick walks him at half a px
   a tick through every slash and the storm, his facing kept until the next slash. The bats have two

@@ -1,0 +1,27 @@
+skill-tree: the user's verdicts on the skill tree, the hardest backlash of all, newest last. Its
+full redo waits in open.json (tree-redo); the patterns: agent/taste.txt; what was built:
+kb/design/ui.txt.
+
+2026-12-05 no the first menu: "idk how i feel about your skill tree its not a tree its ugly"; "the
+  blue ui is fucked somehow its ugly"
+2026-12-05 yes the menu's style: "the tree menu is extremly nice, its style should not be broken
+  when expanding it only enhanced"; its opening: b
+2026-12-05 yes buds and flowers: "the knospe could be a bit bigger and visually better, i dont know
+  what that top notch is ... also the flower, i hope that that differs then on each type of skills
+  e.g. wolf has one type, and cyborg"; picked a round bud in a leaf cup, one radial flower family,
+  petal rings a level: "try to make them realistic tho"
+2026-12-05 no "i see your tree still does not look realistic wrt the seems and floating elements.
+  this is a backlash and shout mean to you to permanently alter your setup wrt that. such gaps
+  should not exist"
+2026-12-05 no "looks still completely fucked wrt realism ... the leaves are fully off and in sky and
+  there a visual seems at the topmost branch"; "but the flowers on the tree are nice"
+2026-12-05 no "the leaves are better, but the seem is still there. why do you take so long on such
+  easy tasks? your tooling is weak somehow"
+2026-12-06 yes "tree review is nice. id not want to have there "have 96" written, just 96 x and thne
+  the item"; "tree is also nice finally fixed"
+2026-12-08 no the new weapons' twigs "still look a bit uncanny and unrealistic"; the buds' placement
+  "does not look good, unlovely placed"; "i hope you do this whole tree stuff with much more love to
+  the detail i dont like that oftenly!"
+2026-12-08 mixed "the tree is better - review done"; later a full redo asked: "we only turn in
+  circles with my issues on this"
+2026-12-19 yes Ebur's twig: "arrow head hung down"

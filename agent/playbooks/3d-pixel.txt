@@ -57,7 +57,7 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    by blade_room: 10 left, 12 up), so per phase a px compose frame of sheet <tx> <ty> 3 2 10
    20 (the wide 3 body frame of that phase) then the blade cell as grid <cell> 0 0.
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
-   on the films (playbooks/art.txt step 4), then the user.
+   on the films (playbooks/art.txt step 5), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the wolf levels): zig build px --
    kitframes [vampire vampire_cold wolf_2 ...] writes r_<name>.txt into
    agent/reference/kitframes (gitignored, 230 KB, one blender at a time); then px page

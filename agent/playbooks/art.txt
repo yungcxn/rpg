@@ -1,186 +1,143 @@
-art: every visual asset starts here (character, creature, prop, effect, tile)
+art: every visual asset starts here (character, creature, prop, effect, tile), sounds at the end
 
-The user's bar is a release title; the agent's own art has been judged far below it
-(taste.txt). The goal of this playbook: nothing reaches the user that the agent's own
-checks would reject, and every user verdict sharpens those checks.
+The bar is a release title; the agent's own art was judged far below it. Nothing reaches the user
+that the agent's own checks would reject, and every verdict sharpens those checks.
+Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whole, kb/art.txt top.
 
-0. round log (the user 2026-12-06): while a visual entry is open,
-agent/workfiles/art/rounds/<asset>.txt
-   logs every round in detail: drafts (paths), what changed and why, the user's verdict in
-   their words, the critic's verdict beside it, and the mistakes never to repeat. Every
-   round's brief reads it first. When the entry is done, its drafts, scratch, pages and the
-   round log go; only lasting lessons move to kb and taste.txt.
-0. fit and keep (the user 2026-12-06, leopard 11: "neither comic style nor fitting into the
-   game", "where are the leo dots"): before any variant, measure the game's accepted sprites
-   (tones per material, ink share, outline, light and gradient, cluster size, part
-   separation) and check every variant against that range; the asset's kept features
-   (round log kept list) and part separation are checks too. A failing variant never
-   reaches a page; a page that loses a kept feature is redone.
-   Self review (the user 2026-12-06: "force the drawer to review better ... without making the
-   whole setup more complex"; no reviewer job): in the critic role the session walks a
-   checklist from the round log (kept list, never again list) and the asset's taste.txt
-   lines, frame by frame at 4x beside the accepted sprites (shading, frame changes,
-   separation, kept features), and writes pass or fail per item in the round log; a fail is
-   fixed before a page exists. The same list is walked on the page before the user sees it.
-   The real thing first (the user 2026-12-06, leopard 13: "what about the shoulders and dots
-   around the edges? why do i need to tell you such?!"): before placing a pattern or detail,
-   write how the real subject shows it (where, how dense, how it meets the silhouette) and
-   check the result against that note; a check that a placement only has to "fit" is not one.
-0. the method (the user 2026-12-05, after the tree seam survived three rounds: "why do you
-   take so long on such easy tasks? your tooling is weak"; picks graded A to C in chat):
-- real references first: agent/reference holds many games' sheets (complete, kb/references.txt);
-  every brief finds its candidates by file name (game/section/sheet), picks with a reason, and
-  analyses the picked sheets before building on them.
-- every spot the user named is a check: spot lines per asset in taste.txt (asset, name, strip,
-  cell, frame, rect, date, the user's words; every new verdict adds its lines at once); each
-  spot before | after at 6x (px spots <asset> <before dir> <after dir> <out dir>), opened and
-  looked at before a page; a named spot not fixed is not done.
-- one defect, one small fix on that spot, never a whole new round.
-- every strip passes px kinks <strip> <cw>x<ch> before a critic sees it: specks (single ink px
-  inside a body, the leopard coat: 0 allowed), notches and steps per frame (the numbers of
-  round 8 are in kb/art.txt, no approved baseline yet); a speck is fixed first.
-- hand fixes on a rendered strip are a patch (built 2026-12-06): px patch <tri> <spec> <dir>
-  with the export the sheet came from records per spec line the px that differ from the
-  render into a grid (? keeps the render); patch <file> on the spec line lays it back on
-  every rasterize, so a re-export keeps the hand px exact and only the render's own px move
-  (wolf: agent/workfiles/art/wolf/patch, 492 px). Record before the next re-export, never after it.
-- the critic role gets the 6x crops of the named spots, the complaint list and taste.txt.
-- a verdict on a part reaches every move that shows it (the user 2026-12-21, "dont you verify":
-  the round 9 coat way back went into the abyss, the ladder kept its wings): grep the part's
-  code for every move that draws it; the page lists each one.
-- motion checked frame by frame on the strip, not from the code (same day, the leap): a body in
-  flight leads with its head along its path, down on the fall; it meets the ground with the
-  part that leads. Page text claims only what a named frame shows (round 11 said "nose first"
-  where the code flattened the beast before the landing).
-- the user does no visual work (no marking, no drawing): the agent locates every spot.
+1. before a round
+- the round log, agent/workfiles/art/rounds/<asset>.txt, while the entry is open: drafts (paths),
+  what changed and why, the user's verdict in their words, the critic's beside it, the kept list,
+  the never again list. Every round reads it first. When the entry closes, the log, drafts and
+  scratch go; lasting lessons move to kb and taste.
+- the kept pictures, agent/workfiles/art/picks/<asset>*.png (step 7): what the user picked, as they
+  saw it. New work is built against the picture, never against a note about it (2026-12-22 "the
+  bats are not like we agreed on": redrawn from a note, the picture was gone).
+- is it the asset the game shows, and the latest pick (kb/design/<system>.txt, taste, the sheet)? A
+  pick not yet in the game is ported first; brief and page say what the asset is and why it is
+  touched.
+- every spot the user named is a check: a spot line in taste (its format: taste.txt), before |
+  after at 6x (px spots), opened and looked at; a named spot not fixed is not done. The agent finds
+  every spot itself: the user never marks or draws. One defect, one small fix there, never a whole
+  new round.
+- a verdict on a part reaches every move that shows it: grep the part's code for every move that
+  draws it; the page lists each one.
 
-1. brief (before any pixel):
-- what it must say in play, its size, the cells it sits next to; for motion its timing
-  in ticks (the sim's constants) mapped to phases: anticipation, action (smear), contact
-  (held), follow through, recovery. Linger on extremes, rush in betweens.
-- check against kb/hard-rules.txt (hard rules: no polytheistic content, no angels) and the
-  direction (plans/ideas.txt C with A's mood, kb/design/game.txt).
-- pick every release quality reference that fits the problem (never asked, rules.txt art),
-  study what makes them read (proportion, silhouette, cluster size, timing), never copy.
-- read taste.txt and the user's rules (kb/art.txt top): what the user said about
-  similar work.
-- key poses or shapes as words first: line of action, where weight sits, what leads;
-  each pose differs in the whole body, not one part.
-- a change to approved art (the user picked it, drew it or loved it in game) starts from
-  that art, never from a new draw: its sheet cells, its blender export, its strip. Name
-  the parts that change (what the user asked for) as cell rects first; everything else
-  stays pixel for pixel. No fixes the user did not ask for (critics' weak spots lost
-  twice: cyborg2, crab2).
+2. brief (before any pixel)
+- what it must say in play, its size, its neighbours; motion: its ticks (the sim's constants) as
+  anticipation, action (smear), contact (held), follow through, recovery. Linger on extremes, rush
+  in betweens.
+- kb/hard-rules.txt and the direction (plans/ideas.txt C with A's mood, kb/design/game.txt).
+- references: agent/reference by file name (kb/references.txt), as many as fit, with a reason each;
+  study what makes them read (proportion, silhouette, clusters, timing), never copy, never ask.
+- the real thing: write how the real subject shows a pattern or detail (where, how dense, how it
+  meets the silhouette) before placing it, and check the result against that note.
+- more than was asked: write what the asset gets beyond the request, each on purpose: its shape,
+  its smear, its particles, its light, its secondary motion (what follows, settles, drips, glows
+  after), its sound. The first idea is usually the plain one: name it, then beat it. More means
+  richer, not louder: hard rules, subtle shake and clean pixels stay.
+- key poses or shapes as words: line of action, weight, what leads; each pose differs in the whole
+  body, not one part.
+- a change to approved art starts from that art (its cells, its export, its strip), never a new
+  draw: the parts that change as cell rects first, all else stays pixel for pixel. No fixes the
+  user did not ask for.
+- a new form, creature or character: a style study of the approved ones first (the morphs: 3d
+  heads, dark muted values, heavy natural anatomy), each take beside them at one scale, each shown
+  as the user picked it (the sheet, or px page's look with eyes and glow), never a raw render;
+  never a hand drawn face on a 3d body. A take below a hard rule (dark fantasy, not goofy; the
+  leopard is the comic form) is iterated, never shown with a caveat.
 
-- a new form, creature or character (the user 2026-12-05, leopard round 2 "horrible ... to
-  feminine ... more like a cat"): a style study of the approved ones first (the morphs: 3d
-  heads, dark muted values, heavy natural anatomy), every take shown beside them at the same
-  scale; never a hand drawn face pasted on a 3d body; a take the main session's own look
-  finds below a hard rule (dark fantasy, not goofy; the leopard is the comic form, the user
-  2026-12-05) is iterated, never shown with a caveat. Comparison panes show each approved
-  one as the user picked it (the game sheet, or px page's picked look with its 2d overlays:
-  eyes, glow), never a raw model render (leopard round 6 showed a faceless vampire, the
-  user 2026-12-05). Motion: the references' frame count per cycle, still parts pixel still,
-  changed px per frame step at most the references' median: px churn <strip> --cell WxH
-  says pass or over against agent/tool/px/churn-refs.txt, our numbers kb/art.txt (round 6 read as a
-  3d render).
-- before any art job (the user 2026-12-05, after the old wolf was polished while a newer pick
-  waited): check the asset is the one the game shows and still the latest pick
-  (kb/design/<system>.txt, taste.txt, the sheet); a pick not yet in the game is ported first; the
-  brief and the page say what the asset is and why it is touched. No tracking files for this.
-2. route:
-- character or creature: playbooks/3d-pixel.txt (blender model -> raster), drawn heads.
-- prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art.txt), kitbash
-  from the user's tiles first; redo props only where the user names them.
+3. ideas (when the look is open: rules.txt creative work; art matters most to the user)
+- the norm first: how do three or more popular games do this very thing, modern and retro (web
+  search, agent/reference)? One line each: what they do, why it works, what everybody repeats.
+- then away from it, three or more ideas, each another concept, each naming its source:
+  a game's idea carried over to our world (modern or retro); the norm turned round (what everybody
+  does, done the other way for a reason); a hybrid (two or three known ideas that make something
+  new together); the subject itself (its anatomy, material, story: what only this one could do).
+- each idea in one sentence a player would tell a friend. No such sentence: not an idea yet. An
+  idea that fits any other weapon or form as well is generic: drop it.
+- the notes go to agent/scratch/research/<topic>.txt, lasting findings to the kb.
+
+4. route
+- character or creature: playbooks/3d-pixel.txt (blender model, raster), drawn heads.
+- prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art.txt), kitbash from the
+  user's tiles first; redo props only where the user names them.
 - effect (slash, spark, particle): px smear, px blade, px rot, then hand cleanup.
 - tile or sheet edit: playbooks/pixel-art.txt (sheet facts, normals, elevation, grids).
+- hand fixes on a rendered strip are a patch: px patch <tri> <spec> <dir> with the export the sheet
+  came from, before the next re-export; patch <file> on the spec line lays it back on.
+Silhouettes first: each key pose as one flat colour, film at 1x on grass, fixed there before
+shading. Centers of mass and weapon tips travel on smooth curves.
 
-3. silhouettes first: each key pose as one flat color, film at 1x on grass; fix it there
-   before shading. Centers of mass and weapon tips travel on smooth curves.
+5. check, in the critic role (all before the user sees it)
+- is it boring? Name its one special thing in a sentence, and point at the frame that shows it.
+  None, or it only does what was asked: redo it, never ship it as fine.
+- structure, at 6x, word for word: where do two parts meet with a seam, which part floats? Joins
+  grow together, every part hangs on its parent, no island but free effects. px raster's structure
+  check and px structure on the final png; grade and goldens never measure this.
+- plants grow by rule: branches taper and never rejoin, foliage wraps the branch ends into one
+  crown, tips end inside foliage or taper out; judged whole beside reference trees.
+- fit: measure the game's accepted sprites (tones per material, ink share, outline, light, cluster
+  size, part separation); outside that range never reaches a page, nor does a lost kept feature.
+- motion frame by frame on the strip, never from the code: a body in flight leads with its head
+  along its path and lands on the part that leads; frames per cycle as the references, still parts
+  still, px churn <strip> --cell WxH under agent/tool/px/churn-refs.txt.
+- px film (every iteration), px grade at 90 (outline, noise, pillow, lumps, drift; not ideas), px
+  kinks (0 specks); zig build test holds the floors (test/grade/floors.txt, -Dbless after a look).
+- a score 1 to 5 each, under 4 is fixed: reads at 1x on grass; poses distinct; arcs and spacing;
+  weight and volume; clean pixels; match beside the user's art.
+- approved art changed: px view <area> agent/scratch/base.png 1 before, cand.png after, px diff
+  base cand <cw>x<ch> <x,y,w,h>...: a pixel changed outside the named parts is undone.
+- in game: ctl --launch --headless, probe and shot at the moments that matter, px shots for a 1x
+  strip of base and candidate on the real ground and light.
+- the round log's lists and the asset's taste lines, item by item, pass or fail written into the
+  log, at 4x beside accepted sprites; the same list walked on the finished page. Page text claims
+  only what a named frame shows.
+- the critic's bias (kb/art.txt: it picks the change every time): it never decides base against
+  candidate, it names defects in each; doubt or a tie keeps the base, the user decides.
+- the same session drew it: when a complaint came twice, or the session has argued for this look
+  over several rounds, a fresh critic (.claude/agents/critic.md) gets the strips, the kept list,
+  the user's words and taste, and nothing of what the session thinks (rules.txt agents).
 
-4. check (all before the user sees it):
-- structure (the user 2026-12-05, a backlash on the skill tree's seams and floating parts;
-  permanent): every render and every composed scene is physically whole before any look
-  check. Joins grow together (a bough flares into the trunk, a limb into the body: no ink
-  or dark line where two parts of one material meet without a real occlusion); every part
-  hangs on its parent (a leaf mass on a twig, a twig out of its bough's surface, a hand on
-  its arm): no island apart from the body unless it is a free effect (particles, smears).
-  Checked by px raster's structure check (islands, seams; fails the render) and px
-  structure on the final png; the critic role asks these two questions word for word
-  at fullscreen (6x) before anything else: where do two parts meet with a seam, which part
-  floats. Grade and goldens never measured this (the blind spot): never skip it.
-- botany, not only topology (the user 2026-12-05, a second tree backlash: leaves in the sky,
-  a seam at the top): a connectivity check is met by poles and sticks, which looks less real.
-  A tree or plant is grown by rule: branches taper and never rejoin, foliage wraps the branch
-  ends into one crown (no blob on a pole, no sky between a mass and its branch), tips end
-  inside foliage or taper out; measured on the render (no hole inside wood, no thin bare
-  stick over open sky leading to a mass, no tip ending in front of foliage) and judged whole
-  at 1x and fullscreen beside reference trees, the critic role asked: does it read as a
-  real tree.
-- zig build px -- film <area|grid> <cw> <ch> out.png [scale]: frames, onion skin, 2x and
-  1x on grass. Look every iteration.
-- zig build px -- grade <area|grid> <cw> <ch> [ground] 90 [props]: must pass 90 (catches
-  technique: outline, noise, pillow, lumps, volume drift, stiff frames; not ideas).
-  zig build test holds every catalog strip at or over its score in
-  test/grade/floors.txt (-Dbless after a look).
-- self critique, a score 1-5 each, fix anything under 4: reads at 1x on grass; poses
-  intentional and distinct; arcs and spacing; weight and volume; clean pixels; style
-  match next to the user's art.
-- guard, a change to approved art: zig build px -- view <area> agent/scratch/base.png 1 before the
-  edit, the same to agent/scratch/cand.png after, then zig build px -- diff agent/scratch/base.png
-  agent/scratch/cand.png <cw>x<ch> <x,y,w,h>... (the named parts, cell px): exit 1 when a pixel
-  outside them changed. Outside changes: undo them, or name them to the user as asked-for.
-- in game: ctl --launch --headless with probe + shot agent/scratch/<name>.png at the moments
-  that matter, zig build px -- shots <strip.png> <x> <y> <size> 1 <png>... for a 1x crop strip
-  of the base and of the candidate on the real ground and light; a golden frame when the
-  look should hold.
-- critic role, its known bias (kb/art.txt: a critic picks the change every time,
-  crab2, cyborg2): it never decides base against candidate. It names defects in each (cut
-  outlines, stray px, a part off the body, a kept feature lost), scored per line; grade must
-  pass; doubt or a tie keeps the base, the user decides the rest. Its fixes that the user
-  did not ask for are never a reason to change a picked look.
+6. rounds (the user 2026-12-22)
+- no cap on rounds: loved looks came late. But each piece goes into the game as soon as it is
+  accepted, on its own, while the others keep their rounds (Veinleash, "perfect" in round 5,
+  waited until round 14 on the Shadow set's rounds). The next page holds only what is still open.
+- the same complaint twice on a part: new concepts (step 3), never another tweak (the wings took
+  rounds 4, 7, 10, 11, 12).
+- targeting, freezes, reach, how a move answers the stick: judged in the game only, never on a
+  mockup.
+- the page, reading the answer back, what is still open: playbooks/review.txt.
 
-5. ship: art.zig cells and timing, px regions, live tests, a golden image if the look is
-   meant to stay. Then a review entry in open.json: what, how to see it (a page), the one
-   question. The verdict goes to taste.txt in the user's words.
+7. ship: art cells and timing, px regions, live tests, a golden image if the look should stay. The
+   picked strip goes to agent/workfiles/art/picks/<asset>-<move>.png as the user saw it (native
+   res, indexed; a new pick replaces the old). The verdict goes to taste/<system>.txt in the user's
+   words, the decision to kb/design/<system>.txt.
 
-6. learn: every verdict on a review page becomes a taste.txt line in the user's words. When
-   the critic role missed it, the miss goes to the round log's never again list and the
-   check that would have caught it into this playbook (rules.txt self improvement).
+8. learn: a miss of the critic goes to the never again list, the check that would have caught it
+   into this playbook; a pattern seen across systems into taste.txt.
 
-tools while drawing:
-- Grids by hand (px get, edit, put or keep as files). Copy the previous frame as the
-  start of the next so volume holds. Outline (px outline, then hand fix line runs),
-  fill, shade from the material ramp with the light upper left.
-- Effects: px smear for a slash crescent (head wide, tail narrow, bright rim), then fix
-  by hand: one clean shape, monotone curve runs, no stray px. px rot (rotsprite) for a
-  blade or prop at an angle, then clean. Effects erode from the tail over 2-3 frames.
-- Motion reference: zig build px -- pose <file.bvh> info (frames, joints), pose <bvh>
-  strokes (the hand's moves: frames, fast part, travel, hip turn), then pose <file.bvh>
-  <facing> keys <f1,f2,..> (one frame per phase) or <from> <to> <count> [inplace] >
-  agent/scratch/g.txt for stick figure guides at the game's scale (film them; grids of the four
-  facings stacked film as rows); its # frame hand .. ang .. lines are a first blade spec
-  (forearm angle: tune by eye). kb/art.txt has the studied clips.
-- Weapon overlays: a blade spec (assets/blades/<weapon>/*.txt, one line per frame: hand on the
-  body pose's hand, blade angle, length, optional band smear) and
-  zig build px -- blade <spec> > agent/scratch/o.txt && zig build px -- put <tx> <ty>
-  agent/scratch/o.txt.
-  Tune numbers, not pixels; hand fixes after put are lost on the next regeneration.
-- Composition as in the game: a compose spec (body + blade + effect at their offsets)
-  so the film shows what the player will see.
+tools while drawing
+- grids by hand (px get, edit, put or keep as files): the previous frame as the start of the next,
+  outline (px outline, then line runs by hand), fill, shade from the ramp, light upper left.
+- effects: px smear for a crescent (head wide, tail narrow, bright rim), then by hand: one clean
+  shape, monotone runs, no stray px; px rot for a blade at an angle. They erode from the tail over
+  2 to 3 frames.
+- motion reference: px pose <file.bvh> info | strokes (the hand's moves: frames, fast part, travel,
+  hip turn) | <facing> keys <f1,f2,..> | <from> <to> <count> [inplace] > agent/scratch/g.txt: stick
+  guides at the game's scale; the # frame hand .. ang .. lines are a first blade spec (tune by eye).
+  kb/art.txt has the studied clips.
+- weapon overlays: a blade spec (assets/blades/<weapon>/*.txt), px blade <spec> to preview. Tune
+  numbers, not pixels: hand fixes after put are lost on the next regeneration.
+- a compose spec (body, blade, effect at their offsets), so the film shows what the player sees.
 
-
-sounds (a chip sound effect; the critic role judges by ear on a listen page, kb/sound.txt
-techniques only):
-1. a name in recipes.Id (src/game/audio/recipe.zig) and its recipe in audio/recipe/<topic>.zig
-   (blocks in recipe/part.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise;
-   pitch and volume slide linearly per segment); tool/sfx.zig renders them at build. Every
-   sound reads 0 clicks (meter), held notes hit their pitch.
-2. punch: a short first segment louder than the next; arpeggio: a second segment at a pitch
-   factor (fourth x1.335, fifth x1.5); swell: rising volume first. Under 0.5 s; repeats in 2
-   variants a few % apart; each segment vol <= 0.45 so 3-4 at once stay below clipping.
-3. fire it where the event happens (Game.sounds.insert); ambient one shots through
-   ambience Heard.add (pitch and gain wander); a sound that should never repeat is a bed
-   (ambience/bed.zig, its level per tick in set_beds).
-4. hear it without ears first: a sim scene recording (zig build listen, zig build loud for rms,
-   peak, lufs, clicks; kb/sound.txt), then the listen page.
+sounds (chip; judged by ear on a listen page, kb/sound.txt techniques; steps 2, 3 and 6 hold too)
+1. a name in recipes.Id (src/game/audio/recipe.zig), its recipe in audio/recipe/<topic>.zig (blocks
+   in recipe/part.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise; pitch and
+   volume slide linearly). 0 clicks (meter), held notes hit their pitch.
+2. punch: a short first segment louder than the next; arpeggio: a second segment at a factor
+   (fourth x1.335, fifth x1.5); swell: rising volume first. Under 0.5 s; repeats in 2 variants a
+   few % apart; a segment's vol <= 0.45 so 3 or 4 at once stay below clipping.
+3. fire it where the event happens (Game.sounds.insert); ambient one shots through ambience
+   Heard.add; a sound that should never repeat is a bed (ambience/bed.zig, set_beds).
+4. a sim scene recording first (zig build listen, zig build loud: rms, peak, lufs, clicks), then
+   the listen page.

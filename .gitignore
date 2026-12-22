@@ -7,6 +7,9 @@ zig-out/
 # the game library a dev build installs beside ./rpg (hot reload)
 /librpg.so
 *.o
+# core dumps (kernel.core_pattern core, with or without the pid)
+/core
+core.[0-9]*
 .env
 __pycache__/
 proofs/.lake/
@@ -19,4 +22,7 @@ agent/scratch/
 agent/pages/
 agent/handoff.txt
 agent/pending.jsonl
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/agents/
+!.claude/skills/

@@ -1,5 +1,6 @@
 sound: knowledge for every sound (the method: playbooks/art.txt sounds; the code: engine/audio/,
-game/audio/; zig build listen and loud in README tools; the user's verdicts in taste.txt)
+game/audio/; zig build listen and loud in README tools; the user's verdicts in
+taste/sound.txt)
 
 checking without ears
 - record the sink while a scenario plays: parec -d "$(pactl get-default-sink).monitor"

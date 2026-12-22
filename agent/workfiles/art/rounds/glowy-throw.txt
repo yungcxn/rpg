@@ -1,4 +1,4 @@
-glowy-throw round log (saber-look, job saber-redo; playbooks/art.txt step 0)
+glowy-throw round log (saber-look, job saber-redo; playbooks/art.txt step 1)
 
 round 1 (2026-12-13), page 2026-12-13-glowy-look
 - drafts: rig.py glowy_throw (4 frames) and glowy_catch (2 frames), sheet.txt rows 15-16 cols

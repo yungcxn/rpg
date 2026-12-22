@@ -118,23 +118,23 @@ the dev start (weapons, upgrades, rings, scrolls, lantern, cards); -- --bare sta
 -Dlang=<code> picks the language shown (src/game/ui/text/<code>.zig; en by default).
 
 gates (all green before done): zig run agent/tool/gate.zig
-- runs in parallel, each step only when its inputs changed: zig build install test-quick (no
-  check: install does the same analysis), release and hot when compiled files changed, zig fmt
-  --check, textlint, work lint, layer, style, dead, the tests of changed agent tools, lake build
-  only on proofs/ or test/vector/, px structure only on menu.png or px; then the lean vectors
-  check, the headless golden run and its replay when src, assets or tests changed.
-- every test in the full gate, gate --gpu --full (zig build test: test-quick plus test/walk.zig in
-  three shards and the exhaustive walks optimized), run by the session whenever work finishes
-  (rules.txt every task 7). .githooks/pre-commit refuses a staged file of 50 MB
-  or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint, layer,
-  style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
+- the lints first (zig fmt --check, textlint, work lint, layer, style, dead): a red one ends the
+  gate before any build and names what did not run. Then in parallel, each step only when its inputs
+  changed: zig build install test-quick (no check: install does the same analysis), release and hot
+  when compiled files changed, the tests of changed agent tools, lake build only on proofs/ or
+  test/vector/, px structure only on menu.png or px; then the lean vectors check, the headless
+  golden run and its replay when src, assets or tests changed.
+- every step and every test, whatever changed, in the full gate, gate --gpu --full (zig build test:
+  test-quick plus test/walk.zig in three shards and the exhaustive walks optimized), run by the
+  session whenever work finishes (rules.txt every task 7). .githooks/pre-commit refuses a staged
+  file of 50 MB or more and any hit of the fast lints (zig fmt on the staged .zig files, textlint,
+  layer, style; about 2 s) with "you code wrong" and the hits; on with git config core.hooksPath
   .githooks; prepare-commit-msg adds the pending steps (pending.jsonl) as the commit's body;
-  post-commit drops the steps HEAD's message holds from pending.jsonl, retakes
-  docs/screenshot.png (README.md's picture) every 20th commit (tool screenshot) and clears
-  .zig-cache and .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build
-  is cold). A test walking every state calls
-  src/engine/dev/exhaustive.zig optimized_only() and its name starts "exhaustive: " (kb/perf.txt
-  gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
+  post-commit drops the steps HEAD's message holds from pending.jsonl, retakes docs/screenshot.png
+  (README.md's picture) every 20th commit (tool screenshot) and clears .zig-cache and
+  .zig-cache-decls once .zig-cache passes 10 GB (the stamps stay; the next build is cold). A test
+  walking every state calls src/engine/dev/exhaustive.zig optimized_only() and its name starts
+  "exhaustive: " (kb/perf.txt gate 2026-12-07: one such test in debug was 665 s of a 13 min gate).
 - the build step is one plain full build (kb/perf.txt compile loop: analysis was the whole
   cost; since bin-reps 2026-12-06 sema is about 3 s, a debug edit 3 s, a release fast edit
   20 s (llvm), a map edit 3 s debug, 22 s release fast (map-native); -fincremental only
@@ -153,16 +153,19 @@ gates (all green before done): zig run agent/tool/gate.zig
   window, 1280x720) in parallel. If the gpu is unwell, run them with
   --headless and say so. A window run (--float) only for the user's eyes; same_frame (a
   window once, then offscreen) proves both draw the same pixels.
-- prints one line per step and the tail of a failure; a green --gpu --full run stamps the
-  tree, so a full run on it again is skipped. Run it into agent/scratch/gate.log and read the
-  lines not starting ok (a tail over its output once hid the failing step); a failing step's
-  whole output stays in agent/scratch/gate-fail/ (a flake keeps its evidence). Over budget
-  (budgets.json): a debt entry by itself.
+- prints only the failing steps with their tails and the verdict; every step's line goes to
+  agent/scratch/gate.log by itself (never redirect into that file). A green --gpu --full run stamps
+  the content of the code, so a full run on the same content is skipped, committed or not, docs
+  edits aside. The steps dump no core. a failing step's whole output stays in
+  agent/scratch/gate-fail/ (a flake keeps its evidence). Over budget (budgets.json): a debt entry by
+  itself.
 - never run test/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system once).
 
-hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints work tree --short,
-debt and the last done steps and brings up the board; PostToolUse notes slow Bash calls as debt;
+hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints the handoff (moved to
+scratch/handoff-last.txt), work tree --short, the debt count with the last 3 days' entries and the
+last done steps, and brings up the board; PostToolUse tells zig fmt and textlint hits in the files a
+call changed and the context size past 250k and 400k, and notes slow Bash calls as debt;
 Stop sends the agent back while a review page in agent/pages has no open.json entry (pages were
 forgotten); no gate check there (the session runs the gate itself, rules.txt every task 7).
 
@@ -182,6 +185,7 @@ a tool's folder by its tool, shell.zig and store.zig the libs they share.
   kb/design/dev.txt work history); highlight.js has node tests (a gate step).
 - screenshot: README.md's picture, docs/screenshot.png (post-commit).
 - shot (zig build shot): a finished step's images in agent/history for work done --shot.
+- page (zig build page): a review page from a short spec and native captures (playbooks/review.txt).
 - px (zig build px): pixel art on the sheets (playbooks/pixel-art.txt, art.txt, 3d-pixel.txt).
 - sound/refsound: cc0 recordings to study (the token in ~/.config/rpg/freesound.token, never
   printed; manifest agent/reference/sounds.txt); zig build loud and zig build listen measure
@@ -208,17 +212,19 @@ status (agent/):
   whys live in the kb. history/: their images (shot; work lint checks names, native frames,
   100 KB).
 - debt.json: slow runtimes (written by debt.zig) and shortcuts. budgets.json: seconds per
-  command prefix before it is debt (first match wins; tight on purpose: slow is debt, also
+  command prefix before it is debt (first match wins; a normal run fits, past it is debt, also
   in tooling; a run beside a build shares the cpu: confirm a new slow entry alone).
-- taste.txt: the user's verdicts in their words (text: quotes). LICENSE-ponytail.txt: rules.txt's
+- taste.txt: the standing patterns of the user's verdicts, one page; taste/<system>.txt the verdicts
+  in their words. LICENSE-ponytail.txt: rules.txt's
   source license.
 - json files are pretty printed, one field a line, so diffs stay small.
 - drafts/: raw outputs of old jobs that open entries point at (textlint skips them).
+- agent/workfiles/art/picks/: the picked looks as the user saw them, native px (playbooks/art.txt).
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
 playbooks: next (the self-planning loop), art (every visual and sound, the critic role,
 guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify (walks, lean, fuzz),
-ctl (driving the live game), review (pages).
+ctl (driving the live game), review (pages), agent-brief (what an agent gets).
 
 kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: code (the general
 code rules) dev game sound combat weapons forms world ui): art (the user's rules, craft, grading,
@@ -226,4 +232,6 @@ critic lessons, mocap, 3d to pixel, tools), sound (checks, the mix, the land, ch
 lessons, chip references, reference recordings), references (picks per asset from agent/reference,
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
-plans (unbuilt work, cut as it ships): mobs, forms, combat, world, ui, sound, ideas.
+plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-leopard form-fighter
+form-turtle form-dragon form-alien form-spider (the ideas per morph), combat, world, ui, sound,
+ideas.

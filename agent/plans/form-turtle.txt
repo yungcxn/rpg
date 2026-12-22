@@ -1,0 +1,95 @@
+plan form-turtle: ideas for the half turtle (job turtle-form), 2026-12-22. All proposals, every
+mechanic a question to the user; numbers are the session's. Notes:
+scratch/research/turtle-rounds.txt. The nine forms side by side: form-fighter.txt.
+
+in play: he turns his shell to the foe and wants to be hit; every blow stays in the shell as a ring
+that hums, and when he turns round he breathes them all out as one low note that flattens the grass.
+Told to a friend: "The best thing you can do as the turtle is turn your back on five of them."
+
+idea trees: silhouette, movement, state, moves, the moment (a recommended)
+- a the bell: broad and low, a dome higher than his head, two horns curved back like a cow's, thick
+  plated forearms he leans on, a short spiked tail. Slowest walk of all; tucks in and slides like a
+  curling stone. State rings 0 to 5, kept blows. Worked out below.
+- b the walking hill: a tall dome grown over with turf, tiny legs under it, the head hardly seen.
+  State growth 0 to 5: bare, moss, grass, flowers, a bush; grows while he sits or stands in rain.
+  Full he is a hill, foes walk on to him; the neck strikes out of the grass. Breath: a cloud of
+  pollen that makes them drowsy. "I sat down, the meadow grew over me and the pack walked on to my
+  back." The loveliest still picture; slow, near the vampire's nightfall.
+- c the left house: two bodies: a thin quick soft one and the empty shell that stays where he left
+  it. Out: fast, one blow nearly kills; he kicks the shell, it bounces through them, he slips back
+  in on the far side. State: in or out, nothing else. Breath: only from inside, out of all five
+  holes. "I kicked my own house through five machines and got back in on the other side." The best
+  toy and the most unreal (a shell is the ribs): only if the user takes that liberty.
+- d the kettle: a round dark shell with a lifting rim. State pressure 0 to 5 while tucked: the rim
+  rattles, whistles, steam at the holes. The breath throws him backwards; tucked it jets out of the
+  leg holes. "He steams across the field like a kettle." Near a known monster film and our banger (a
+  boiler).
+
+state, a rings (recommended): 0 to 5. A blow on the shell does a quarter of its harm and stays as a
+ring: one more of the shell's plates lights at its seams from the rim up, the whole shell shivers 1
+px, the grass at his feet trembles outward. Each keeps the pitch of the blow that made it: full it
+is a chord. A ring fades every 4 s, never in rain (it drums on him). The front is soft: a blow there
+hurts in full and rings nothing. A sixth blow lets everything go at once, weak, and leaves him open
+1 s. Fair: what the sprite shows toward the foe, shell or face, is the rule.
+
+weapons (swap key); the heavy is the form's heart and shared by both
+- heavy, a tap: swings round and rams with the shell, 12 px, a shove. Heavy hold: stands back to the
+  foe (the up view drawn for a foe below, and so on: art we have), walks so slowly, takes blows as
+  rings. Let go: he swings round, breathes the rings out ahead, one wave a ring, 48 to 96 px.
+- Horns, light: the neck shoots out, horns first, 24 px in 5 ticks, back slowly: the slowest body
+  has the quickest blow. Light hold: hooks a small foe and throws it over his head on to his own
+  back: a ring; big ones he locks and shoves.
+- Tail (found): light a low sweep of the spiked tail round behind, good with the back turned; light
+  hold strikes his own shell with it: one ring by his own hand, for stamina. The let go heavy stamps
+  the rings into the ground all round him instead of ahead.
+- levels 3: 1 three rings, short breath; 2 four, the slide bounces twice; 3 five, the full note
+  cracks plates and shells, everything loose on the ground hops. The shell gets older plates, not
+  bigger.
+- the breath, three ideas: a the low note, sound made visible (recommended: the bell's own); b cold
+  pond breath, a fog that lies low and slows; c steam, short, scalding, pushes him back.
+
+mechanics: the slide (roll): tucked, 4 tiles, the stick only leans it, bounces off walls and big
+foes, each bounce a ring; covered on all sides but cannot stop. Deep water: he walks along the
+pond's floor, only a wake and bubbles above: his gate.
+
+
+effects: waves as torn arcs of flattened grass and lifted dust with a thin broken snow edge, never
+drawn circles; foes caught lean away and slide back. The slide: a groove in the grass, chips at each
+bounce. Neck strike: a straight blunt smear, a puff at the full stretch. Sound: every ring a struck
+bronze note under the blow, a beat between them as they add up; the breath a ship's horn far below
+speech; tucked the world's sound goes dull (inside the shell). His steps heavy and wet.
+change in (~70 ticks): he drops to his knuckles, the cape swells and hardens plate by plate into the
+shell, each plate a knock up a scale; horns push through the hood last. Back: the plates fold into
+cloth from the rim up, the last ring dies away.
+
+sources, strongest first (for insp-turtle)
+- Meiolania, an extinct horned land turtle: horns curved back, plated forelegs, a ringed spiked tail
+  ending in a club. Body and both weapons come from it (wikipedia Meiolania, Meiolaniidae).
+- snapping turtle: strike 78 ms (Lauder and Prendergast 1992); the only quick part of a slow body.
+- Another Crab's Treasure: the shell takes the harm, blocking made active; ours pays out.
+- Mario's kicked shell: bounces as play; turned round: he is inside. The struck bell itself.
+- sheets: mega-man-x Armored Armadillo.png (tuck and roll), chrono-trigger Nizbel & Nizbel II.png
+  (horned heavy walk), brutal-paws-of-fury for weight; mount/Mount_Turtle.png only for the dome.
+cut: spikes on the shell and fire (Bowser); spinning like a top (every turtle); lying on his back
+when broken (comic, the leopard's place); loose plates as life (a bar in disguise); sun warmth (the
+burning glass); a passive damage cut (the blood shield).
+
+asks: tree; ring (horn-ring?); breath a b c; is blow taking by the turned back wanted (the form's
+one guard); does the slide dodge; levels 3; palette (shell navy and green with sand seams, skin
+rust); deep water as his gate.
+
+subjobs
+- turtle-trees: turtle: the four idea trees as a page: silhouettes, state, one key move each
+  after insp-turtle; 1x and 8x beside the accepted forms; the user picks or mixes
+- turtle-breath-ideas: turtle: the breath as three ideas, moving: low note, pond cold, steam
+- turtle-body: turtle: the picked body modelled: idle, walk, tuck, turned back, three facings
+  not goofy: heavy natural weight; horns read from the front and the side
+- turtle-rings: turtle: rings in the shell, the turned back stance, the breath let out
+  the seams light on the shell, no bar; each ring keeps the blow's pitch
+- turtle-slide: turtle: the tucked slide, leaning, bounces that ring the shell
+  felt in the game first; walls, big foes, small foes
+- turtle-horns-tail: turtle: neck strike, hook and throw; the tail as found weapon
+- turtle-pond-walk: turtle: walks along the pond's floor, his gate, only the wake shows
+  beside job swim (its strips for the human)
+- turtle-morph: turtle: the change in and back, his sounds and step kit, tree nodes
+  extends plans/forms.txt morphs; ring item, hud sign

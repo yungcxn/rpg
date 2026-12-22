@@ -1,0 +1,23 @@
+style: the user's verdicts on palette, drawing and what fits the game as a whole, newest last. The
+rules they became: kb/hard-rules.txt, kb/art.txt; the patterns: agent/taste.txt.
+
+2026-11-28 no props drawn by the agent on grids: amateur next to the user's own art; the whole batch
+  of the day after (swing, robot, props, particles) below release
+2026-11-29 no the agent's animation batch (the head shifted 1 px, generated arcs, ellipse robots):
+  horrible; script derived poses read stiff
+2026-12-02 no sprites cut by their cell: the outlines are often times bugged out (fixed: "after" on
+  all 11)
+2026-12-02 no the wider palettes, five rounds: "literally no change visible lol; this does not make
+  any sense!"; "its too bluish"; "its really much often times the same color; use distinct special
+  colors; red is missing, i want it vibrant like currently; now its really green dominant; my greens
+  are nice"; "the 8 color clamp mode looks fucked lets drop that"
+2026-12-02 no the reshade by accent swaps per pixel: "horrible reshade, i meant really a redraw
+  colorwise, no big change tho. you dont even used colors well. is your tooling this bad?"
+2026-12-03 rule the palette: "alright no, lets keep my number of colors of my base 16 lets finish
+  that; so no reshade!"
+2026-12-03 no weak spots only the critic had named, fixed on a picked look (crab2): "old crab is
+  better"
+2026-12-03 rule the user's style: "i meant "in my style" as in size as sunflowers are huge and i
+  want alo many other flowers stylized and sized similar to them"
+2026-12-12 no the house as a px shape spec on the raster table: "the house is ugly"
+2026-12-20 yes the camera's settle on whole px (a glide): "do what you recommend is cleanest"

@@ -1,0 +1,29 @@
+agent brief: what an agent gets (when one is worth it: rules.txt agents)
+
+An agent knows only its brief. If it can not be written short and clear, the part is not cut yet.
+Under about 200k tokens of context for the whole part: a few files to read, one goal.
+
+every brief, in this order:
+1. who and where: an edit agent (or read only) on this repo; the model only when it is not the
+   session's own.
+2. read first: agent/rules.txt, the few files that matter, the spec (a kept picture, a mockup strip,
+   a kb page) named as the spec.
+3. it owns exactly: the files. Everything else belongs to others working at the same time.
+4. the goal and why, the user's own words where they decide, what is already ruled out or decided.
+5. how good: the check it must pass itself, and what must bite (a test, a frame by frame compare).
+6. what is unsafe or open: stop and say so in the report, never guess a mechanic or a design.
+7. the report: short; what is built, numbers, decisions and why, what is unchecked or below the
+   bar, the sentences in shared docs that are now wrong with their replacement.
+
+rules an edit agent gets word for word:
+- write only your own files; a shared file only as the brief allows, one small edit right before you
+  compile. Keep the tree compiling. An error in a file you do not own is transient: wait, retry,
+  never fix or revert it.
+- one build of your own at a time; no gate, no golden bless, no perf run, no --stay game (one
+  socket). ctl --launch --offscreen or --headless with --no-build after your own install.
+- no git writes, no network, no agents of your own. Delete only what you made; scratch only under
+  agent/scratch/<part>/.
+- zig fmt, textlint, style, layer, dead clean for your files; new logic ships with its tests.
+
+the session after: reads every diff cold in the reviewer role, edits the shared files, runs the
+gate, updates the worklog. A report says what an agent meant to do, the diff what it did.

@@ -33,29 +33,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-20 01:18",
-      "secs": 69.543,
-      "budget": 60,
-      "cmd": "zig run agent/tool/ctl.zig -- --launch --headless",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 14:44",
-      "secs": 30.608917154,
-      "budget": 20,
-      "cmd": "zig build",
-      "note": ""
-    },
-    {
       "at": "2026-12-06 00:00",
       "what": "shortcut: Featherweight's card name breaks as Feather/weight without a hyphen (player/cards/info.zig name_break): the hyphenated line is wider than its plate by the margin; a wider plate or a narrower hyphen in the font clears it (a test in view/ui/card_text.zig pins it)",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 14:44",
-      "secs": 76.240976432,
-      "budget": 20,
-      "cmd": "zig build install test",
       "note": ""
     },
     {
@@ -71,23 +50,9 @@
       "note": "2026-12-11: a \"+- run test stderr ... failed command\" block is no failure: zig 0.17 echoes the stderr of passing tests that print (art cli, px structure) once after a compile, exit 0 (checked); read the exit code, not that block"
     },
     {
-      "at": "2026-12-22 14:39",
-      "secs": 28.348,
-      "budget": 20,
-      "cmd": "zig build test",
-      "note": ""
-    },
-    {
       "at": "2026-12-08 11:42",
       "what": "flake: the pre-commit full gate (--gpu --full) went red once on 2026-12-08 with the step hidden (the save point line tails 3 lines); the same tree was green in gate --gpu and gate --gpu --full right after. The gate keeps no per step log: add one if it repeats.",
       "note": "again 2026-12-09 (docs only tree, the step cut by a tail; rerun green): entry gate-fail-log"
-    },
-    {
-      "at": "2026-12-18 10:16",
-      "secs": 194.514,
-      "budget": 180,
-      "cmd": "zig run agent/tool/gate.zig -- --gpu",
-      "note": ""
     },
     {
       "at": "2026-12-09 17:10",
@@ -95,29 +60,8 @@
       "note": ""
     },
     {
-      "at": "2026-12-21 22:57",
-      "secs": 178.254,
-      "budget": 30,
-      "cmd": "blender",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 12:29",
-      "secs": 75.385,
-      "budget": 60,
-      "cmd": "zig run agent/tool/gate.zig",
-      "note": ""
-    },
-    {
       "at": "2026-12-10 16:35",
       "what": "shortcut: the mast is not drawn while the millstone rolls (view/fight/boulderhead.zig hand); a mast alone look when the maul gets one",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 11:33",
-      "secs": 42.068,
-      "budget": 20,
-      "cmd": "zig build check",
       "note": ""
     },
     {
@@ -133,13 +77,6 @@
     {
       "at": "2026-12-12 18:14",
       "what": "shortcut: F2 or ctl restore during --record leaves the recording replaying wrong (the Recorder logs inputs, not the restore); record the restore or refuse it when a recording needs it",
-      "note": ""
-    },
-    {
-      "at": "2026-12-21 23:49",
-      "secs": 38.287,
-      "budget": 10,
-      "cmd": "zig fmt",
       "note": ""
     },
     {
@@ -167,27 +104,6 @@
     {
       "at": "2026-12-18 23:59",
       "what": "perf: fast combat_full mobs 0.6 -> 0.8 us (B/A 1.30, ins only +2.6%) since fp-mobs: latency of unit's f64 sqrt, int float casts, px stepped slides; cpu total B/A 0.976; hot-hits looks at it",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 14:44",
-      "secs": 30.64631647,
-      "budget": 30,
-      "cmd": "zig run agent/tool/release.zig",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 00:32",
-      "secs": 63.533,
-      "budget": 60,
-      "cmd": "zig run agent/tool/hot.zig",
-      "note": ""
-    },
-    {
-      "at": "2026-12-22 01:05",
-      "secs": 95.558,
-      "budget": 30,
-      "cmd": "bash agent/scratch/gate.sh",
       "note": ""
     }
   ]

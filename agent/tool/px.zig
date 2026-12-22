@@ -11,7 +11,7 @@ const rake = @import("px/rake.zig");
 const px_blade = @import("px/blade.zig");
 const pose = @import("px/pose.zig");
 const compose = @import("px/compose.zig");
-const page = @import("px/page.zig");
+const px_page = @import("px/page.zig");
 const shape = @import("px/shape.zig");
 const px_synth = @import("px/synth.zig");
 const px_shadow = @import("px/shadow.zig");
@@ -58,7 +58,7 @@ const groups = [_]Group{
     },
     .{
         .title = "3d raster: blender kits to px frames and review strips",
-        .commands = &(px_shot.commands ++ kitframe.commands ++ page.commands),
+        .commands = &(px_shot.commands ++ kitframe.commands ++ px_page.commands),
     },
     .{
         .title = "menu: the skill tree atlas",

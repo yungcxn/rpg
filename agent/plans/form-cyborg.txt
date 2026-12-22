@@ -1,0 +1,130 @@
+plan form-cyborg: ideas for the job cyborg-form, nothing built, every number a proposal. The settled
+picks (kb/design/forms.txt cyborg) stay, these extend them. Q: the user decides, r: the
+recommendation. The rounds behind it: agent/scratch/research/cyborg-rounds.txt.
+
+what it is: a swordsman whose machine arm holds a flywheel. Cutting winds it, moving keeps it
+turning, cannon and punch throw the whole turn out in one blow; a full blow stalls it, a dash bump
+starts it. Each weapon's heavy leaves a part of him on the field: a ghost that cuts, a ball that
+hangs, an arm that holds. The rule that changes the player: never stand still, be in several places.
+Told to a friend: "I left a cannonball hanging in the air, ran round it and punched it at the crab."
+
+state (Q1, r a)
+a) the wheel, 0 to 5: today's charge (arms.charge, charge_at), which no longer dies.
+- fed: the hold as settled (one a tick), half again while he runs; each landed cut of saber or ghost
+  24 ticks' worth (2 cuts level 2, 5 level 3, 8 level 4, 12 level 5).
+- kept while he walks, runs or dashes; standing without the hold it runs down after half a second,
+  twice as fast as the hold winds. Motion alone never winds it, or every walk ends at 5.
+- spent: a release of cannon or punch throws it, up to that arm's level (the better of the two caps
+  the wheel). A swap keeps it (today it drops to 0): one charge, two ways out, picked at the last
+  moment. A tap with a turning wheel fires at its level (settled so far: a tap is level 1), Q1 too.
+- cold: only a full blow (5) stalls it: the arm hangs, plates open, holding winds nothing, taps are
+  level 1. The next dash or lance bump starts it at level 1, else 3 s of standing do. A morph starts
+  cold, so the first dash teaches it.
+- seen: a sand hub in the shoulder plate, 5 px, one bright notch stepping round (every 8, 6, 4, 3, 2
+  ticks); from level 2 a plate a level lifts 1 px, the gap lit in the level's settled ramp; from 4
+  the cape stands off his back. No bar, no pips, no growth.
+- fair: it asks for what he does anyway; stamina (25, a dash 4, a chop 4) limits the winding.
+b) passed heat: the last weapon leaves the arm hot and the next one takes it (a hot blade flares
+  wider, a hot fist brands), vented as steam. The common idea; its glow fights the level colours.
+c) the magnet: scrap of wrecked machines clings to the arm, up to 5 plates; the cannon fires them as
+  shrapnel, the punch wears them. Flesh mobs give none.
+The heat gauge of plans/forms.txt goes: it punishes acting. The form's bar stays plain time.
+
+saber, the runner: many small cuts, always moving, winds the wheel
+- light: chop ribbon, then lance dash, as settled. Light hold: empty, a sword does not charge.
+- heavy (Q2, r a): a) ghost cut: a dash leaves the last of its picked afterimages standing where it
+  began, 2.5 s, dithering out; the heavy is the chop, and every ghost chops too, along its own
+  facing, 5 ticks apart, at half damage. 1, 2, 3 ghosts by level, so a level is seen from afar. It
+  stands blade up in two colours, never a copy of the run ("looks laggy", 12-06). b) today's charged
+  lance, half again as long. c) the blade dragged behind while held (near Reach's run).
+- heavy hold (Q3, level 3, r yes), the circuit: with three ghosts standing, arcs jump between their
+  blades at chest height (no line on the ground, 12-04) and everything in the triangle is struck by
+  the wheel's level, which it spends. He draws it with three dashes. Fewer ghosts: the heavy.
+
+cannon, the setter: slow and heavy, shapes the field
+- light tap and hold: 5 levels as settled.
+- the ball can be struck (Q4, r yes): a punch skips its slow part, top speed at once along his
+  facing, one mob more pierced. A saber cut splits it: 2 pieces, 3 from level 3, at 5 the moons fly
+  off too, 30 degrees apart, the damage shared. A ball just fired is for the skilled (on paper level
+  3 gives 3 ticks, 4 gives 6, 5 gives 9) and needs the swap let in from the release's cancel_from
+  (today only when free); levels 1 and 2 are gone too fast.
+- heavy (Q5, r a): a) the hung shot: the ball stays 16 px ahead, turning, lighting the ground, 4 s,
+  blinking in the last; it hurts what walks into it, once; struck, it flies where he faces. One at a
+  time, unstruck it bursts small. b) backblast: fired behind him, thrown ahead 20 to 90 px by level.
+  c) nothing, the user's own word (12-06, "like cyborg projectiles").
+- the wind is real (Q6, r yes): from level 3 the streaks pull light kinds (grazer, collie, kite) and
+  loose scrap half a px a tick inside the drawn cone, right into the blast.
+
+punch, the breaker: one committed blow, close, spends the wheel
+- light tap and hold: the lunge, 5 levels, rock tiers at 1, 3, 5, as settled.
+- the pile driver (Q7, r yes): the fist stays in and the arm pumps, a stroke a level, 4 ticks apart,
+  the mob jolted 3 px each, the level's damage shared out, the last stroke throws it and alone stops
+  the world. The level is counted by eye and ear; a rock cracks a step a stroke.
+- heavy (Q8, r a): a) the arm let go: it shoots 40 px and grips the first mob, a light one held
+  fast, a heavy one at half pace, 0.6 s a wheel level (at least one), a stroke each. He fights on
+  with the saber in the flesh hand, no cannon, no punch. Empty or called (heavy again) it drags
+  itself home, cold; a dash past it picks it up turning. Unlike Kittygun's pounce it stays, holds,
+  and he attacks meanwhile. The dearest idea: armless bodies (idle, walk, dash, chop, thrust, 3
+  facings), a render pass more, no new model. b) nothing.
+
+mechanics only he has
+- parry (Q9, r yes): plans/forms.txt makes him the one form that parries, the code says no
+  (can_parry false). The arm catches the blow and its force winds the wheel two levels.
+- crank sockets (Q10, r yes): old gates and lifts with a socket. The arm let go into one turns it as
+  long as the wheel lasts; he goes through one armed, the arm comes after. Beside the rock tiers.
+- night: the lens and lit gaps are his lamp; a hung ball lights a dark room or shows a night mob.
+
+effects, light, sound: one special thing a move, drawn and outlined shapes, no lone px
+- wheel: a hum in five low steps, a ratchet tick as a level is reached (no whine: 12-07 "quiking"),
+  slower and slower clacks as it runs down. Cold: two flat steam plumes, snow over sky, lying back
+  along his run; the start two coughs of soot and a red lens blink.
+- ghost: only the ribbon's rim, its swish drier and lower each. Circuit: three forked arcs, one tick
+  of dithered snow, the grass in it pressed outward; a relay clack a corner, one breaker thump.
+- ball struck: flat as a disc on the fist for 2 ticks, a ring of air left standing, a furrow in the
+  grass, an iron bell. Cut: a bright seam, the halves roll apart, cracking glass. Hung: grass and
+  leaves circle it, a slow beating hum.
+- pile driver: a sleeve in the forearm slides, each stroke a slab of dust out of the mob's far side;
+  piston chunks, each deeper, the last a boom. The arm: knuckles scuttling home.
+
+the change in and back (Q11, r a; the score in plans/forms.txt stays: clacks, servo, lens, chord)
+a) inside out: the sleeve splits, the arm turns outward plate by plate, shoulder to fist, each a
+  clack and a jolt; it hangs cold until the first dash. b) the drop: the arm falls from the sky into
+  the ground ahead, he puts the shoulder in, it bites shut. c) gathered: iron out of the ground
+  flies in on the wind and packs into the arm. Back: the wheel runs down, the plates let go one by
+  one, land with their own clank and sink into the grass as rust; forced at time 0 all drop at once.
+
+sources: mega man x3 (one charge through two weapons), zero 3 (a hit turns a rolling ball),
+ultrakill (punch your own shot), astral chain (draw round them), warframe's runner (motion as a
+battery; here thrown away, not armour), armored core 6 and guilty gear (heat as a brake: turned
+round). The subject: a stalled engine is push started.
+cut: heat lock (a wait); fuses, gears, a beat (need a hud); a seam the punch splits (the vampire's
+wounds); no flinch at a high wheel (his shield); saber length by speed (accepted looks); blade
+thrown, fist out and back (Glowy); plough into walls (the shared knock slam); ground wave
+(Boulderhead); magnet pull (Well Chain); torn off weapons (junk in zero 4); swallowing shots (too
+few); playing dead (the leopard's); laser (12-04).
+
+subjobs, in build order (id | title | notes)
+- cyborg-ideas-page | review page: the wheel, the heavies and the change, a b c to pick | Q1 to Q11
+  of plans/form-cyborg.txt | first cyborg-strips-kits: px page crashes on cannon_5 (2026-12-22)
+- cyborg-wheel | a wheel in the arm: cuts wind it, motion keeps it, a swap keeps the charge | before
+  cyborg-cannon-game: charge_step, swap; replaces the heat gauge | hub, lifted plates and hum per
+  level; tests: feed, keep, run down
+- cyborg-cold-start | a full blow stalls the arm, a dash bump starts it | after cyborg-wheel
+- cyborg-ball-struck | his own cannonball can be punched faster or cut into pieces | extends
+  cyborg-cannon-game; a player's blow on a Shots kind, swap from cancel_from
+- cyborg-ball-hung | the cannon's heavy hangs the ball in the air until he strikes it | after
+  cyborg-ball-struck; its own light, one at a time, 4 s
+- cyborg-wind-pull | the wind drawn into the charging cannon really pulls light mobs | extends
+  cyborg-cannon-game; the pull is the drawn cone
+- cyborg-pile-driver | the punch pumps a stroke a level into what it hits, the last one throws |
+  extends cyborg-punch-game and its rock tiers; one stop a move
+- cyborg-ghost-cut | the saber's heavy: ghosts left by dashes cut along, one more a level | extends
+  cyborg-saber-game; ready pose cells; check beside the card Slow Soul
+- cyborg-circuit | saber level 3: three ghosts close to a triangle that strikes all inside | after
+  cyborg-ghost-cut; spends the wheel
+- cyborg-arm-away | the punch's heavy: the arm stays, holds a mob and turns crank sockets | dearest:
+  armless bodies in 3 facings, their look on a page first
+- cyborg-parry | he catches a blow in the arm and it winds the wheel two levels | can_parry is false
+  today, plans/forms.txt says he parries
+- cyborg-change-parts | the change in and back as picked: plates open, land and rust | extends
+  morph-cyborg; tree-cannon-laser-words gets the new level words

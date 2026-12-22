@@ -1,0 +1,124 @@
+weapons: the user's verdicts on melee weapons (looks, levels, moves, their sounds), by weapon,
+newest last in each. Bow and rifle: ranged.txt; glove and scrolls: magic.txt; the patterns:
+agent/taste.txt; what was built: kb/design/weapons.txt.
+
+every weapon:
+2026-12-07 no the first blades: "the weapons look way to boring and some weapons just end
+  texturewise to the edges of the player sprite. sounds are okay but weapons need to be more
+  special"
+2026-12-07 yes three looks a class as its three levels: "you did a really good and creative job
+  here"; "weapon review is really nice and done"
+2026-12-07 rule a fix goes onto the picked looks: "cutoff is fixed that review is done but pls
+  reconcile with the weapon overhaul ... the weapon overhaul is what i want i liked that really"
+2026-12-07 mixed the swings by level: "the lights up slash is unrealistic and bugged, the end of the
+  animation displays the sword through the body. rest looks realistic and nice. and thge heavy heavy
+  up anims keep the sword after the hits at a weird angle"
+2026-12-07 yes the chop facing up: "looks now like a really short motion"; "the last frame where the
+  weapon looks like its under the right foot thats what i did not like"; picked C and B (the long
+  arc from the right shoulder over the top to the left, the blade at rest up left); "facing up now
+  is perfect review done"
+2026-12-08 rule a new weapon comes whole: "the new swords and stuff are incomplete and miss their
+  item slot look. and heavy?"
+2026-12-13 yes the charge cue (a star twinkles on the blade tip as the charge comes full, the ting):
+  "review done is nice"
+2026-12-15 yes a sound layer a blade level under the swing and the hit: "well done"; then "the rest?
+  like glowy"
+
+the wren (Glowy: fire, the throw):
+2026-12-08 yes the look: "a sword that just enhances in fire"; "level 3 sprite A with way more red
+  and fireish design than B"; "the shading of the wren can be improved, it does not look detailed
+  enoughand the fire swift is a bit boring sadly"; "wren: nice :) review done"
+2026-12-13 yes the boomerang throw (Errand): "i want that nice skilled and i want the throw be much
+  heavier and not so far, use a better acceleration curve there much nicer"
+2026-12-13 yes "the afters are really cool, but id like fire sounds worked in on slashing and
+  throwing, a real burn that is there at level 2 and even more advanced and exaggerated at 3"; "i
+  like the flare sounds" (the bright gas flare)
+2026-12-14 mixed the fire's sound sat under its hum: "did you work in what we said in the glowy
+  work? you miss the sounds still somehow?"; then "louder is nice. done"
+2026-12-14 yes "glowy misses swing particles especially when leveled. the sword seems boring without
+  such" (glints, flames, embers off the arc by level, the throw's flame trail: "both reviews nice")
+2026-12-15 yes the level sounds: "glowy must be changed it does not fit at all. make it way more
+  elegant and satisfying"; "glowy has a cannon like sound ... they dont fit the satisfying sound
+  that would fit the weapon looks and lore"; then "both glint flames, but exaggerate level 3 more"
+
+moon sword:
+2026-12-08 yes the look: "definitely B dark basalt, its perfect. effect is good but should include
+  purple only a bit as its signalising sleep"
+2026-12-08 yes "moon sword sounds are nice" (stone swing with the cold chime, mist hiss, crescent
+  glide); the heavies "moon sword got nice" (the hop, the long hang, the slower slam with the ground
+  kick, the wider sweep)
+2026-12-13 mixed the mist: "the mist slows, it should be ofset a bit more far away from the player
+  but its good how it is. but if the slash attack is done, the mist should not be from the sword
+  slash but be a trail behind the projectile slash"; "the flying crescent has somehow no real hitbox
+  its bugged"
+2026-12-13 yes the crescent's start: "the halfmoon projectile starts in the body and not correctly
+  at the swing mid or tip"; at the tip "still too far now"; at the swing's middle "now nice"; the
+  mist: "enhance duration of those slowness particles for longer, in every state globally they
+  vanish too quickly"
+2026-12-13 yes the cleave: the stone planted ahead kept ("i dont get what changed"); its rest
+  upright: "resting 1b nice"
+
+Fallow (poison scythe):
+2026-12-08 rule poison works on machines: "blood and poison is never decided against"
+2026-12-08 yes "sounds are nice. that review is done"; the slot signs "id want both Cs" (the moon
+  sword's bright crescent edge, Fallow's deeper hook)
+2026-12-08 yes the levels were "too boring" (more detail asked), then "now the levels look nice, but
+  i meant not the scythe it self shorter but the handle 2-3 pixels ... then its perfect no review
+  needed"
+2026-12-13 mixed charge, parry, riposte: "nice, but how do we parry again? and do we have a really
+  satisfying parry sound and nice parry window?"
+2026-12-14 yes the spin: "why is fallow still open? i said to you i want a spin"; "i want a
+  difference between levels that is more obvious somehow, spin length?" (2, 3, 4 turns over 80, 100,
+  120 px: "review is nice, done")
+2026-12-13 no the hit's poison: "it should really squirt poison particles not sap"; "its not a
+  squirt/spurt, its just circles. redo"
+2026-12-14 no the drawn jet: "the poison spurt idea becomes nice now but its fully physically wrong,
+  not making any sense. the poisoned effect walk is nice"; "its still fully offset, and the coloring
+  is a bit boring"; "how about you make spurts from the enemy, that are many, and not so huge?"
+2026-12-14 yes "stylize the new small spurts, they should also splash in more directions. with
+  stylize i mean not just not colors but proper outline etc. it does not fit the rest"; "purple
+  outline is nice"
+
+Boulderhead:
+2026-12-10 yes "graphics sounds and animation are really good. but the ground cracks can be way more
+  exaggerated with particles and a way better graphically displayed cracking with maybe artifacts
+  aswell aus dem boden rausragend"; the spikes: "b clearly. its really nice. but the crack should
+  start a bit nearer to the player, some pixels. and ofc the spikes must deal damage. so each spike
+  needs a hitbox"
+2026-12-13 yes the crack meeting a wall (its own thud and clods): "nice, done"
+
+Well Chain:
+2026-12-10 yes "review is really nice! but i fear the arm sprite is bugged: the "ärmel" is visible
+  while the hand is somewhere else ... every detail besides that is really nice - dont change much"
+  (a live drawn weapon needs the hand where the body shows it, in every facing)
+2026-12-13 yes the hook rests on the line; the slam: "dust wave, but should be aligned to hit
+  points, its a bit too much top/right"
+
+Shears:
+2026-12-10 yes "it got perfect, especially the sounds"; the run through: "do the length of the shear
+  dash through wrt the enemy hitbox so you dont stop inmidst of him if he is wide"; "else its just a
+  dash and not a look back additional hit"
+
+Shepherd's Reach (spear):
+2026-12-10 yes the moves: lights "keep at bay", the heavy "a hard long hit attack that applies that
+  annoyance buff"; not liked: the parting sweep, crook catch, leg sweep, vault, throw, brace; "can
+  we make the heavies such that at the end he hops back like in C heavy"
+2026-12-10 yes "its a bit long we could reduce it by 2px, and the jump back looks unsmooth. i dont
+  want to make it that op. but the length at the back is perfect"
+2026-12-14 yes "the shepheards weapon does a nice sound sadly only when hit heavy, a
+  lower-exaggerated sound should play when hitting light. i really like that heavy sound and want
+  similar ones for the whole weapon"; "the turn around from the charged shepheards heavy is too
+  slow, i want it turning around a bit faaster nd a lot more rounds, one turn is too boring" (four
+  rounds: nice)
+2026-12-15 yes "shepheards reach dongs are nice but can be made way more powerful, through levels
+  from a ding to a huge DONG"; "shepherd level 3 is horrible. the others also i cant hear clearly";
+  "i love the reach level 3 sounds you proposed. lets only use those 3 for the 3 levels. liked bell,
+  lower is level 1, great ball is level 2 and deepest is level 3"
+
+Dreck (knife):
+2026-12-17 yes the slip and shank: "slip and shank should choose closest side"; "and only a smaller
+  range"; "its still a back stab tho, maybe we remove that flight and do some stun and a special
+  stab anim? with a really dramatic sound. rest is nice"; "plunge but must not be the gut"
+2026-12-17 yes the plunge: "the plunge sound is horrible lets use a sound similar to scratching a
+  chalkboard" (the chatter picked); "the effects should also differ on level, e.g. the impact frame
+  duration, but do not prolong it too much"; then "its okay"

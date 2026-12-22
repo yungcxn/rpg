@@ -5,7 +5,7 @@
 # down the screen, facing up over the head or before the face (UP_HOLD). The hands reach
 # grip and nock by ik (export.py REACH). Every frame of the loose has its own bow (pitch, roll,
 # draw, bend) and its own body (lean, twist, cape, arm seeds): round 2's one body per facing
-# read as two frames (taste.txt 2026-12-19).
+# read as two frames (taste/ranged.txt).
 import importlib.util
 import math
 import os

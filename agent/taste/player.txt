@@ -1,0 +1,24 @@
+player: the user's verdicts on the human's body, roll, lift and drawn moves, newest last. Weapons:
+weapons.txt, ranged.txt, magic.txt; the patterns: agent/taste.txt.
+
+2026-12-02 no ai player concepts (chibi, realistic, small): "the recommendations are horrible, my
+  design is way better"
+2026-12-02 no the chop from mocap and the thrust's draw back: "before; i want the sprite not to be
+  bugged out on the right, the outlines are missing"
+2026-12-03 yes the roll: "the roll is extremely ugly" (a tuck ball); "the roll of the player is
+  extremely unsatisfying, id much rather have it in the og style meaning the move, but the side roll
+  was screwed dont forget that"; picked: the user's own crouch frames with the drawn head turned a
+  quarter a frame
+2026-12-03 yes own frames for the greatsword sweep, the saber's stab, the run: "the right side is
+  really good"
+2026-12-06 wish the lift: "could we somehow put the human lifts of stuff not on the top of the
+  sprite but more realistic?"; the throw's start: "lets keep it at mouth height circa"
+2026-12-06 yes the lift: "chest lift is what i want and right:after carry walk throw arms are nice";
+  the page's first half showed no carry: "its just a non carrying anything walk"
+2026-12-04 no human tools: traversal tools "all bad"; puzzle tools: "needs more thinking than such
+  this is lame"
+2026-12-09 mixed the read aloud (casting): "read aloud, but i hope not that face of the anim"; "the
+  read alout animation is nice but the hair is fully bugged and a pinkish spot appeared behind my
+  head"; "whats this pink square? remove that, no new round, we're done its nice"
+2026-12-09 rule casting: "what i fear the most is the player animation during usage of scrolls, it
+  should be really creative and never pointing a weapon or something like you showed in the review"

@@ -1,0 +1,20 @@
+creatures: the user's verdicts on animals, robots and people, their looks and sounds, newest last.
+What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/taste.txt.
+
+2026-12-03 yes the crab (the tall dome, the biggest claw): "crab got really nice!"; a later fix of
+  its shape: "old crab is better"
+2026-12-03 yes the crab's own sounds (skitter, clacks, shell clink) over stand ins: "new sounds i
+  choose"
+2026-12-04 yes the looks of collie B, banger B, kite B, pigeonhole B: "we can even get more creative
+  here with more mobs"; "collie looks nice"
+2026-12-03 yes the voices: "i choose babble for humans/princess but should be faster than the
+  preview" (30 letters a second: right)
+2026-12-04 mixed the tripod: "stalker is nice but laser pierces through.. and laser should be red
+  but design is nice. sound can start a sequence when awake like in botw"
+2026-12-04 no, then yes enemy sounds: "the enemy sounds are also too goofy in general"; direction a:
+  "#3 sounds are all really nice"; collie and banger: "the new sounds are nice!"
+2026-12-06 yes the kite: "stall kite is nice, dont calm and the flying is gust, dont dive"; "kite is
+  done and nice"
+2026-12-09 yes people reacting to the form: "review done is nice. will do some stuff building upon
+  those reaction stuff in the future"
+2026-12-12 yes the princess startles (the voiced "oh!", swish and steps)

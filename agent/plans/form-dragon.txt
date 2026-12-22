@@ -1,0 +1,96 @@
+plan form-dragon: ideas for the four legged dragon (job dragon-form), 2026-12-22. All proposals,
+every mechanic a question to the user; numbers are the session's. Notes:
+scratch/research/dragon-rounds.txt. The nine forms side by side: form-fighter.txt.
+
+in play: it breaks a machine, eats it (the lump slides down the neck), the belly lights up, and it
+breathes the machine out as molten iron that cools into walls: the field becomes its own. It turns
+slowly, but claw, wing and tail each guard a side. Told to a friend: "I ate the crab, watched it go
+down my own neck, and breathed it over the others."
+
+idea trees: silhouette, movement, state, moves, the moment (a recommended)
+- a the eater: on all fours, deep chest, long low neck, wings folded like a ragged coat, heavy
+  shoulders above the head. Walks, never runs; lunges. State the belly fire 0 to 5. Below.
+- b the hoarder: broad and flat, its belly crusted with stuck scrap, drags its tail like a sack.
+  State the scrap 0 to 5: every wreck it lies on sticks as a plate, each stops one blow; shaken off
+  they fly as shards, the bare patch shows. "Everything I kill ends up in my hide." The best armour
+  look, plain moves; the look may join a at old age.
+- c the ring: very long and low, short legs, no wings, a body of many joints that follows its head's
+  path. State how far the ring is closed: head to tail shut, all inside are squeezed. "I walked
+  round the whole pack and bit my own tail." The long body is a new kind of sprite; closing a shape
+  is near the spider's web.
+- d the gale: narrow body under huge wings. No fire: each beat is wind; state the air under the
+  wings 0 to 5 (they lift further open); beats throw foes, turn shots, fell smoke; full it rises and
+  drops. "One beat and the field was empty." Strong picture, pushes more than it hurts.
+
+state, a belly fire (recommended): 0 to 5, seen through the hide: a dull seam at the belly, the
+whole belly, the chest, half the neck, the jaws leak. Fed by eating: a wreck or a small foe whose
+poise is broken 2, scrap, hay, a fence 1; never by plain hits. Spent by breath, one a half second.
+At 0 it coughs smoke. A meal is a risk: 40 ticks with the head up. No healing (that is the
+vampire's). Fair: the swallowed lump and the glow say what comes next to friend and foe.
+
+weapons are parts of the body; the swap key raises the part that leads
+- heavy, shared: eats what lies broken before it; anything else gets the bite, held and shaken.
+- Jaws (from the start), light: left claw, right claw, a snap. Light hold: the paw stays down on a
+  small foe and pins it flat, poise running out, ready to be eaten. Heavy hold: the breath, as long
+  as the fire lasts; the feet stand, the head sweeps with the stick over a third of a circle. Iron
+  lies glowing (burns), after 1 s a dark crust that blocks foes and shots for 8 s; the dragon walks
+  through it and it bursts into shards.
+- Wings (second age), light: a wing's blow to the side the stick points, a gust that shoves. Light
+  hold: both wings open, a wall against shots. Heavy hold: a leap 3 tiles, its shadow shows where,
+  the landing presses all beneath.
+- Tail (third age), light: a low lash behind without turning. Light hold: the tail curls round a foe
+  and sets it before the jaws. Heavy hold: a whole turn of the tail that breaks crusts into shards.
+- the breath, three ideas: a molten iron that sets (recommended: nobody else, this world only); b
+  what it ate decides (oil sticks, hay smokes, a lamp blinds): richest, dearest; c plain fire in
+  pulses like a bombardier beetle: near the fire scroll and the fighter.
+
+levels are ages, each opens a part; the body stays the same size (rule: no body grows)
+- young: lean, smooth horns, clean hide, ink and wine; jaws; fire up to 3.
+- grown: neck spines, scarred chest, wings with holes; wings; fire up to 4.
+- old: one horn broken, wings in rags, hide cracked so the fire shows between the plates even at 1,
+  scrap grown into the belly (from b), pale eyes; tail; fire up to 5.
+The user's word is wanted: may the old one be longer in neck and tail (2 to 4 px), body the same?
+
+mechanics: turning takes 12 ticks, the head leads, the body follows: so the parts matter. No roll: a
+low lunge of 2 tiles that shoves small foes aside; not untouched, but nothing stops it and it takes
+half. Biggest body, so it is hit most. Its gate: iron doors, melted. Rain sets iron at once in a
+hiss of steam. By night throat and eyes are its light. It does not fly.
+
+effects: the lump travelling down the neck in 4 steps, a gulp; iron as one heavy sheet that sags and
+drips, sparks where it lands, a skin of ink creeping over it, steam; claw smears three torn lines;
+the gust as flattened grass and flying leaves. Sound: slow breath with a rattle, iron groaning in
+the belly, the breath a furnace door and pouring metal, cooling ticks; no lion roar (the werewolf
+has the roar).
+change in (~80 ticks): he falls on his hands, the cape splits into two wings, the spine pushes up
+ridge by ridge, the shadow has the tail before the body does; the first breath lights the face from
+below. Back: the fire goes out, the wings hang, fold and are cloth.
+
+sources, strongest first (for insp-dragon)
+- Monster Hunter: a beast read by its parts and facing (tail reach, side swipe); turned round: you
+  are the beast, slow turn included. Kirby: swallow, then spit; turned round: it leaves walls.
+- Lair and Dragon Rage: grab and drag, bite, stomp, tail.
+- Breath of Fire Dragon Quarter: a price for ever, the warning: players then never use it.
+- crocodile and monitor lizard: the high walk, the drag, the gulp with the head up (from knowledge).
+- sheets: killer-instinct Riptor.png, super-metroid Crocomire.png and Ridley.png, super-mario-rpg
+  Bahamutt.png, ogre-battle Dragon Classes.png, evo-search-for-eden Dragon.png (horns, neck line).
+cut: a round snout, short body, bright purple and gold (Spyro); flight; smoke to hide in
+(nightfall); foes that flee it, carrying one in the jaws (the werewolf's); fire balls (scrolls,
+fighter); a counter that ends the form for good.
+
+asks: tree; ring (scale-ring?); lunge instead of roll; three ages as three parts; growth of neck and
+tail; breath a b c; eating flesh foes later; palette (ink and wine hide, rust belly, orange and sand
+fire); does it fit doors and 3 tile paths (body about 44 x 26 px from the side).
+
+subjobs
+- dragon-trees: dragon: the four idea trees as a page: silhouettes, state, one key move each
+  after insp-dragon; four legs from the front first: the risky view
+- dragon-ages: dragon: the picked body at its three ages, still, side and front
+  far scarier, not cute; each age told by outline, not colour
+- dragon-body: dragon: model, idle, walk, slow turn; head and neck as a part of their own
+  the neck must show the swallowed lump and sweep alone
+- dragon-eat: dragon: eats what it broke, the lump, the belly fire on the body
+- dragon-breath: dragon: molten iron, its sweep, the cooling crust that blocks and bursts
+  a ground thing with a life: glows, sets, breaks; cap and overflow rule
+- dragon-parts: dragon: claws, wings and tail as the three weapons, the lunge
+- dragon-morph: dragon: the change in and back, voice, steps, iron door, tree nodes
+  extends plans/forms.txt morphs; ring item, hud sign

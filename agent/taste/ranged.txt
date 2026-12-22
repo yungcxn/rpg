@@ -1,0 +1,46 @@
+ranged: the user's verdicts on Ebur (the bow) and the Kittygun (the cat rifle), newest last in each.
+The patterns: agent/taste.txt; what was built: kb/design/weapons.txt.
+
+Kittygun:
+2026-12-15 yes "the cat change and design is really good. keep that. i want perfect sounds etc
+  aswell dont forget that. as realistic as possible cat sounds"
+2026-12-16 yes the shots: "shooting especially the pump like shot may have more smearing. but
+  overall really good"; with plume, embers and tracers: "after is nice, its decided"
+2026-12-16 yes "sounds are extremely nice, review done"
+2026-12-16 yes the sign's turn: "turn does make sense here it should be more 3d"; rendered from the
+  cat model: "okay this is nice"; "one sign for every level"
+
+Ebur:
+2026-12-19 yes "a vein of light, with warm glow. review done. its nice"; "arrow on ebur, and then
+  camera whole px"; the twig: "arrow head hung down"
+2026-12-19 no, then yes the draw: "i want more movement for the player like in 1 and we had more
+  frames having a bigger movement difference between them, your new ones fixed misalignment but made
+  2 distinct frames for 3 different frames ... you removed from the player movement"; "i did not
+  mean the bow sprite that was nice, i meant that external shimmer ... i wanted the warm light. not
+  a warmer bow sprite"; then "really nice. i want more difference between levels 2 and 3, change up
+  level 2 for that. rest is extremely done"
+2026-12-19 yes level 2: "ember vein bow is a nice idea, review done"; the carry and the roll's bow:
+  "review done really nice"
+2026-12-19 no the volley: "make the arrows more like a fächer, where the outer arrow edges form a
+  real half or quarter circle - then: make the arrows WAY slower! and the fan even more slow than
+  the normal arrow. then id like you to make the shot cleaner, it starts too far away from the
+  player, the arrow should come out way closer to the player, thats illogical"
+2026-12-19 rule the charge by level: "level 3 full charge is a white star, the rest you must think
+  through also for the other levels all in relation. the white star for level 3 is not the only
+  specialty for level 3"
+2026-12-20 yes the charge: "id like the motes drawn in, its brilliant, but around the star pls that
+  makes more sense. and exaggerate the level 3 star animation pls the idea is good, the effects
+  around it are good, dont replace them extend them"; "i guess still misaligned isnt it? check
+  really. and i guess the level 3 effects should have some of that warm color aswell it needs to be
+  mixed in"
+2026-12-20 yes the star's place: "nah, the star was good as it was! the circles around the star were
+  misaligned! now the star is weird. i mean maybe the position is better, make just the star
+  thinner?"; "a pixel higher?"; "perfect. done"
+2026-12-20 yes the star "ink rim", the lantern "set down" at any shot ("i want an easy solution
+  here. any shot"; the Kittygun the same), the hud sign "the bow"
+2026-12-20 mixed sounds and arrow fx: "1) real bow, but 2) air and whip. then about the trail: motes
+  and feathers is really nice, but use light trace on level 3. and the real arrow somehow sticks a
+  bit in targets, should then vanish, keep that!. and pls if less arrows are in the fan make the
+  radius smaller its too fanned out. and id like the small star bling on light trace level 3 when
+  the arrow collides"
+2026-12-20 yes the arcs and fx by level: "perfect - done"

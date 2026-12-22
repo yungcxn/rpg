@@ -1,4 +1,4 @@
-glove (hands scroll) round log (art.txt step 0), open while hands-scroll's art waits on pages
+glove (hands scroll) round log (art.txt step 1), open while hands-scroll's art waits on pages
 
 round 1 (2026-12-16, concept, page 2026-12-16-glove-concepts):
 - model: agent/workfiles/blender/glove.py, a pose library (one action, a pose a tick, LIB order);
@@ -14,7 +14,7 @@ round 1 (2026-12-16, concept, page 2026-12-16-glove-concepts):
   flick) reads as a hand appearing, not a snap; the tablecloth ripple is faint.
 - kept list: (none yet)
 - never again: a palm down pose with the cuff toward the view (reads as a red ball)
-- the user: round 1 answered (taste.txt 2026-12-16 glove-concepts); round 2 combines it.
+- the user: round 1 answered (taste/magic.txt 2026-12-16 glove-concepts); round 2 combines it.
 
 round 2 (2026-12-16, page 2026-12-16-glove-concepts-2):
 - poses snap_load, snapped (the snap), flick_side_load, flick_side (the flick, pointing right,
@@ -24,7 +24,7 @@ round 2 (2026-12-16, page 2026-12-16-glove-concepts-2):
 - critic: the count reads over the head (one, two, three); the snap reads by its crack rays
   more than by the hand; the flick reads side on; the speed lines of the knocked crab cross
   the returning glove (mockup only).
-- the user: round 2 answered (taste.txt 2026-12-16 glove-concepts-2): 3 a, 2 the stomp; the
+- the user: round 2 answered (taste/magic.txt 2026-12-16 glove-concepts-2): 3 a, 2 the stomp; the
   lights ugly (drawn from the front while moving sideways), the snap not readable as a snap.
 
 round 3 (2026-12-16, page 2026-12-16-glove-concepts-3):
@@ -36,7 +36,7 @@ round 3 (2026-12-16, page 2026-12-16-glove-concepts-3):
   white mob under the white glove hid the glove); the snap: the pinch held 6 frames with sparks,
   the crack, sound rings toward the mob, held 5 frames.
 - never again: the mob's white flash on the frame the glove lies on it
-- the user: round 3 answered (taste.txt 2026-12-16 glove-concepts-3): the slap "horrible ...
+- the user: round 3 answered (taste/magic.txt 2026-12-16 glove-concepts-3): the slap "horrible ...
   not a slap ... misaligned and in the direction of the player", the snap "false", the ring
   boring. Cause: the slap was posed from the flight (fingers leading, cocked toward the player)
   and the snap's index stood straight up (that is "one"); the real thing was never written.
@@ -61,7 +61,7 @@ round 4 (2026-12-16): the slap, the snap and the ring only; the rest stays as ro
   body height, the fingertip arc as smear, follow through); snap pass (pinch ring, then the
   thumb out, crack at the pinch); ring: ticks read as specks (redone as a gold loading arc on a
   dashed rim), the pool's dither is a stand in for a real light.
-- the user: round 4 answered (taste.txt 2026-12-16 glove-concepts-4): snap and slap better,
+- the user: round 4 answered (taste/magic.txt 2026-12-16 glove-concepts-4): snap and slap better,
   still bad; four methods each; the reach ring was right, the stomp's wave ring is the boring one.
 
 round 5 (2026-12-16, page 2026-12-16-glove-concepts-5; scratch mock5.py, page5.py):
@@ -79,7 +79,7 @@ round 5 (2026-12-16, page 2026-12-16-glove-concepts-5; scratch mock5.py, page5.p
   a tiny hand (flattened); the ground hand print hid under the mob as a blob (drawn as palm and
   fingers reaching toward the view). Weak: the squash slap's stretched swing frame is coarse
   (nearest scaling of a pixel sprite); in the game a stretch is its own render.
-- the user: round 5 answered (taste.txt 2026-12-16 glove-concepts-5): close ups on the slaps,
+- the user: round 5 answered (taste/magic.txt 2026-12-16 glove-concepts-5): close ups on the slaps,
   the impact frame on the third light, which is a flick (a Wegschnipser), the cut in on the full
   charge, squash and recoil, the prints in the hand's shape (the shell print was 180 deg off),
   the stomp's ground: the hand print and the cracks together.
@@ -96,7 +96,7 @@ round 6 (2026-12-16, page 2026-12-16-glove-concepts-6; scratch mock6.py, hprint.
   prints first stood off the shell like little hands; the 4.5 flattened palm in the cut in read
   as a disc (the squat slap pose instead); the stomp flew in again after the cut in (it lands as
   the band shuts now).
-- the user: round 6 answered (taste.txt 2026-12-16 glove-concepts-6): no prints on the body (the
+- the user: round 6 answered (taste/magic.txt 2026-12-16 glove-concepts-6): no prints on the body (the
   liked hand print was the ground's, 180 deg off there), the slaps and the double clap showed
   the back of the hand, the flick bad.
 
@@ -111,7 +111,7 @@ round 7 (2026-12-16, page 2026-12-16-glove-concepts-7; scratch mock7.py, page7.p
   shows them landing), thumb right, scaled with the stomp (1.2, 1.5, 1.85) so the fingers reach
   past the mob.
 - never again: a palm's side assumed from a twist's sign (render the curl to see it)
-- the user: round 7 answered (taste.txt 2026-12-16 glove-concepts-7): the lights are no real
+- the user: round 7 answered (taste/magic.txt 2026-12-16 glove-concepts-7): the lights are no real
   Backpfeife yet; the stomp good, add impact frames; the full count's cut in is the hand falling
   from above the screen.
 
@@ -131,7 +131,7 @@ round 8 (2026-12-16; scratch mock8.py):
 - critic: the first loops were too wide (the left one nearly left the frame); the 4.5 library
   was a stale render (the pose list had changed since): every size renders again after a pose
   list change; the fall started too high and showed one frame (it starts at the screen's top).
-- the user: round 8 answered (taste.txt 2026-12-16 glove-concepts-8): impact frames on the double
+- the user: round 8 answered (taste/magic.txt 2026-12-16 glove-concepts-8): impact frames on the double
   clap, the turns hopped, the full count is the banner with the hand falling in it.
 
 round 9 (2026-12-16, page 2026-12-16-glove-concepts-9; scratch mock9.py, page9.py):
@@ -141,13 +141,13 @@ round 9 (2026-12-16, page 2026-12-16-glove-concepts-9; scratch mock9.py, page9.p
   falls in from above its top in four frames (faster each) onto its floor, gold rays, held 3;
   the band shuts and the stomp has landed.
 - never again: a hop (a rise and fall) between two strikes reads as a jump, not a swing
-- the user: round 9 answered (taste.txt 2026-12-16 glove-concepts-9): the hand should fall from
+- the user: round 9 answered (taste/magic.txt 2026-12-16 glove-concepts-9): the hand should fall from
   outside the banner.
 
 round 10 (2026-12-16, page 2026-12-16-glove-concepts-10; scratch mock10.py, page10.py): the
   banner sits low (its top 36 px down), the hand is not cut at it: its bottom edge -6, 7, 27, 56
   over four frames (faster each), streaks above it, then on the banner's floor, gold rays.
-- the user: round 10 answered (taste.txt 2026-12-16 glove-concepts-10): lengthen the banner's
+- the user: round 10 answered (taste/magic.txt 2026-12-16 glove-concepts-10): lengthen the banner's
   fall and stay, then done. Built: the fall over seven frames (its bottom edge -22, -14, -2, 15,
   36, 63, 94), 13 on the floor plus 4 held. The concepts are done; the decided design is in
   kb/design/combat.txt magic; mock10.py holds the timings the build starts from.

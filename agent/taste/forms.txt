@@ -1,0 +1,99 @@
+forms: the user's verdicts on the werewolf, the cyborg and what every form shares, newest last in
+each part. The vampire and the leopard have their own files; the patterns: agent/taste.txt; what was
+built: kb/design/forms.txt.
+
+every form (levels, change):
+2026-12-04 rule, levels: "more difference in there between levels so a level up feels rewarding"
+2026-12-05 rule, werewolf levels: "the different levels do not grow him but enhance him visually and
+  make him more scaries, also change color. but no growth"
+2026-12-05 rule, the characters: "as wolf and vamp are more scary, the leo should be comic like and
+  exaggerated"
+2026-12-06 no the way of morphing: "why is it that the way of morphing is #1 undocumented #2 really
+  unintuitive?! that shouldve not happened"; "a worn item allowing that morph? ... and the morph is
+  then the left hand item"
+2026-12-06 wish every change: "i hope you have planned that the whole morph is way more detailed and
+  with effects etc to make it really nice! also with really nice extravagant morph sounds that fit
+  for each morph case. both the morph-into and morph-back"
+
+werewolf:
+2026-12-02 yes the umber wolf: "i want your umber wolf its really nice"; the one before it: way too
+  colored, the colors should stay accents
+2026-12-02 mixed the idle: "idle should be not that fast like in the preview" (the page's fault: 170
+  ms a frame)
+2026-12-02 mixed the attacks: the tuned claw swipe (paw out) lost to the old one, the pounce with
+  both paws raking won
+2026-12-03 yes the 3d wolf: "i love the werewolf and leap; top and bottom attack should cover the
+  whole faced side, not only left/right; a bit more detailed face" (built, picked)
+2026-12-03 no two px eyes at the head's edges: "eyes are too wide thats ugly" (one px eyes picked)
+2026-12-04 yes the sounds: paws "way harder and harsher as he weighs a lot"; "the werewolf roar
+  sounds like fire it should be deeper and more scary. that fire like sound is also overused ...
+  more varience in sound"; "i still dont hear roars. is your tooling bad?" (the synth had no mouth);
+  "NOW wolf sound review is nice, approved"
+2026-12-04 mixed the look a level: "nice but whats the big block? thats weird. and play more with
+  colors"; the howl "nice but should be more detailed!"
+2026-12-05 rule the body: "the mid level werewolf should be the werewolf of all 3 levels but a bit
+  smaller"; "i did not want the base werewolf tho! ... you chose base"
+2026-12-05 no the later levels: "the base eyes from A should be kept, the later werewolves somehow
+  look goofy and not dark fantasy. redo. play more with grey purple blue colors ofc brown should be
+  there but in starting levels"
+2026-12-05 yes the levels in dusk: "id like in both more brown aswell. more shading. but dark color
+  is really nice aswell as purple. only a bit more brown. so it doesn ot change fully between them";
+  then "werewrolf with brown, not lesser brown"
+2026-12-05 yes the face down: "the face is weird. not really like a face the eyes"; then "C is nice.
+  but change the color of the eye. i dont like the red sclera. only the sclera then were done with
+  it" (yellow)
+2026-12-05 yes in game: "wolf review is done - it looks really nice now"
+
+cyborg:
+2026-12-03 rule the concept: "the lens can be better and go over the whole eye; the arm is nice but
+  the colors are not really special; a cyborg like zero, not like megaman, only as inspo, no direct
+  copy"
+2026-12-03 no cyborg2 (an arm and beam stamps drawn over the 3d body): "looks extremely fucked. left
+  is better"; "when i tell you something like this you should extremely worry about your graphical
+  generation setup and make it way better"
+2026-12-03 yes dawn: "the dawn cyborg is the best but change lens to the other eye"; the other side
+  "only a tiny bit for the cyborg" (a shoulder cap)
+2026-12-04 no the weapon levels: "not nice sadly. its not as creative. the detailing is okay. but
+  its not really creative and inspired from mmx across the board"; "even the loading anim can be
+  more detailed. especially the projectile should also grow in size and be animated with higher
+  levels having different styles"; the end hits need "more and better detailing"; the punch's load
+  "is shaking at the end thats too much movement"
+2026-12-04 mixed the dash "is nice, should be faster and more after images. the line on the ground
+  is ugly and the circle should be there when landing not from start"; later its levels are speed,
+  not length
+2026-12-04 mixed the cannon: "levels need to be way longer. then no laser thats ugly. just a way
+  more exaggerated projectile. and it can be also nonlinearly animated and nonlinearly moving
+  forward (slow to fast to emphasize heavyness). and levels 4 and 5 can be chargedwise more
+  exaggerated"; the punch: "loading anims for it are really nice"
+2026-12-05 no the saber: "i want much more visual change than you did. especially the sword from x
+  to z saber should be more curved. z saber should be fully curved with a extreme visual
+  schmiereffekt"; "the sword is extremely screwed at end. look more at mmx!! not directly a copy but
+  inspired"; "sword still extremely odd. why? is something odd with your setup?" (it was: a free 2d
+  overlay, not the game's blade pipeline)
+2026-12-05 mixed "the cyborg loading should not need a bar at top thats ugly"; the charge colours:
+  "blue should not be top level ... purple x red should be 5 purple x blue should be 4"
+2026-12-05 mixed "cyborg weapons are nice now. id like the projectile to be more complex for level 5
+  and the saber levels to be blue, red, green. its still not really clean more like a banana. its
+  the smear thats looking the bend not the sword per se"
+2026-12-05 mixed the cannon settled ("a stylistic merge of comet and orbit"); "the sabers are still
+  extremly boring. no difference besides color somehow and the smear is just a circle... make it
+  better. the thrust should also be a moving dash hit thats a dash that starts off fast and goes
+  slower like a ease out speeded non linear fuunc"
+2026-12-05 yes the saber's levels: "ribbon and lance. but lance should not be so weird at the edge
+  so much. effects are enough. maybe one pixel distanz arrow like rounding, and for level 3 2
+  pixels. thats perfect"
+2026-12-06 no, then yes the dash's afterimages: "looks laggy and just copies the player sprite.
+  thats not what we agreed upon"; "should have maybe 2 afterimages or 3 not soo much. and dithered,
+  not just blue. and i hope ofc really satisfying sound - also when landing a small sfx"; "dash
+  afterimages of cyborg is nice"
+2026-12-07 no the sounds: "the weapon sounds and the load sound can be WAY nicer! more fitting into
+  the direction mega man x x3 and mega man zero goes"; "cyborg dash should be pitched down"; "dash
+  is still quiking thats bad and charge is still too quiking. the arm cannon can even be more
+  exaggerated really research mega man sounds! same for punch and saber"
+2026-12-07 yes the sounds: "really nice sounds: id say charge with octave up and rest is nice. could
+  we maybe differ the different saber sounds aswell make the others more mighty and i hope you also
+  have planned differing overdrive punch sounds"
+2026-12-08 yes the side arm (B): "i want the one shown in B" (the free arm swings 0.6 with the
+  stride)
+2026-12-20 wish the blast's charge: "pls keep the wind drawn in idea for the cyborg ... for the
+  cyborg blast"

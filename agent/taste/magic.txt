@@ -1,0 +1,66 @@
+magic: the user's verdicts on the scrolls (fire, lightning) and the white glove, newest last in
+each. The patterns: agent/taste.txt; what was built: kb/design/combat.txt,
+workfiles/art/rounds/glove.txt. Casting on the body: player.txt.
+
+scrolls:
+2026-12-09 mixed fire: "inferno bomb is nice, can be a bit steeper and curve extremer (slower
+  start/end) to display it heavier"; "the burning nova is sad, id say lets throw two small balls, no
+  ring. and that two small balls is the light attack, the bomb the heavy one"; "the inferno bomb
+  itself may burn a little"
+2026-12-09 mixed lightning: "lightning looks nice but burn effect is a bit boring. and the sounds
+  can be way more exaggerated. the called strike is nice,but the thunder can be made a bit thicker
+  at top and it should freeze the screen a bit for more drama. the forked bolts should not be
+  circles, they should be weirdly moving small lightings"; the strike's sound "could be way more
+  exaggerated and a thunder sound. its not really like a thunder"
+2026-12-09 mixed round 2: "i wanted the infernoball to be not thrown so much into the sky. i wanted
+  a real fire circle not fireballs around my head. the burning effect is messed up now and the
+  lighting fork is not a contiguous strike but a boring line. and its trail doesnt make sense. and i
+  would like to have a lightning strike to be chargeable and the charge determines the distance from
+  me to the striking point and the strike radius"
+2026-12-09 yes round 3: "sound are ok"; "okay scrolls 3 is done"; "make the charge and release
+  animation of the target circle smoothers its not smoothly going from the going-far-animation
+  over"; the charged thunder: "multiple them on spot with a bit of misalignment in spot and time
+  (better idea)"
+
+the white glove (slaps, flick, stomp, count):
+2026-12-13 wish "it stacks and stack 3 returns as a heavy clap with sound to the enemy"
+2026-12-16 mixed concepts: "out of the page is good, but not connected to the body, it should be
+  flying in some range but not so long thats too op"; "sleight per se is bad"; "keep the finger
+  counting as an idea ... but count as an attack is bad. the bottom stomp which is the end animation
+  of the count is as a standalone attack good as a heavy"; "we need extremely well designed sounds
+  here"
+2026-12-16 mixed "id like to allow counting only while the target is locked in in some given range,
+  a light circle should start and when i leave that the loading is exited. ofc i should be able to
+  end charging and hit wrt how high i counted up"; "the light hits are ugly and dont make sense, in
+  idle the hand is okay but when hitting the sprite needs to be calculated wrt from where to where
+  it moves. the angle is wrong. it moves sideways but is shown from the front"
+2026-12-16 no "the sideways slap is horrible and the snap is false. thats not a slap. its misaligned
+  and in the direction of the player somehow"; "snap is better, but still horrible, try way harder,
+  try different methods, suggest 4 animations"; "the ring that displays the attack range, that was
+  good like it was. i meant the ground pound wave ring, thats boring"
+2026-12-16 mixed "id like close ups for the claps, impact frame for the last of the light hits
+  (snap), and the cut in for the fully charged heavy ... i meant a flick not a snap, a wegschnipser
+  giving a bit knockback ... the squash and recoil is correct"; "hand print is really nice but in
+  the form of the hand, yours is 180 deg turned"; "we could overlay cracks and handprint ... combine
+  them"
+2026-12-16 no "you messed up. #1 why did you replace the stacks with hands on the body? no. #2 you
+  do 2 backhand slaps? instead of 2 correct claps. #3 your snip is bad and your big clap with both
+  hands from the 3rd stack looks like its the back hands"
+2026-12-16 mixed "clap is not a real backpfeife still ... it should be backpfeifen jamming a bit
+  through, the stomp is noice, lets have impact frames there aswell"; "where is the impact frame at
+  the double clap from 3rd stack? and i dont like that the hand inbetween the claps looks like
+  jumping"
+2026-12-16 yes the full count's cut in: "the hand comes from over the screen to where you currently
+  land it, fall fast for extra drama"; "the hand should fall from outside the banner in charged
+  heavy"; "you can lengthen the whole fall and stay animation of the banner, then we are done"
+2026-12-17 mixed in game: "knockback after the stacked double clap does not make sense physically
+  like in the 1) example. and id like the golden rays, this is an addition in the particle system
+  thats nice. then, the fully charged heavy does not play correctly fully like in the example"; "as
+  the charge is so special, the needed charge length across stages should be enlengthened so that
+  huge animation is in relation to wait effort"
+2026-12-17 yes the glove's sign: "magic weapons should not always be as items scrolls, they are
+  scrolls but may also show another icon"; "in the item icon the thumb is cut off"; "thumb is a
+  pixel too long its uncanny, and too far out. weird. but everythung else done"
+2026-12-17 mixed the count: "the loading is really too much lets to 0.6 1.2 and 1.8"; "the little
+  cloud where the hand forms from and then falls down, i miss that" (built)
+2026-12-17 yes the sounds: "i love the sounds"

@@ -1,0 +1,95 @@
+plan form-spider: ideas for the real spider (job spider-form), 2026-12-22. All proposals, every
+mechanic a question to the user; numbers are the session's. Notes:
+scratch/research/spider-rounds.txt. The nine forms side by side: form-fighter.txt.
+
+in play: it strings the field before the fight, each line paid with silk from its own belly; what
+runs in is held by one pluck, wrapped, drunk, and the belly is round again. Told to a friend: "I
+strung three lines between the trees, plucked one and waited."
+
+idea trees: silhouette, movement, state, moves, the moment (a recommended)
+- a the weaver: a big round belly, small front, eight long thin legs with knees above the back. Goes
+  eight ways without turning, twice as fast on its own silk. State silk 0 to 5: the belly's girth.
+  Below.
+- b the spring: slim, the front legs stretched far ahead, the belly a small drop. One line, itself
+  the arrow: it holds the line, walks backwards, the line goes taut; let go it shoots along it
+  through everything, bites, hangs on the far end. State the pull 0 to 5, seen in the line and the
+  legs. "I am the arrow." Near the leopard's bounds.
+- c the stalker: short thick furry legs, a square head, two great eyes. No web. It moves only while
+  nobody looks: a lamp turning its way freezes it as a tuft of grass; near enough, a leap on to the
+  back, and it rides the foe, biting. State how near it came unseen, 0 to 5, its body sinking lower.
+  "It froze every time the lamp turned." Tense alone, dull against five at once.
+- d the lid: stout, digging fangs, a hard blunt belly it shuts its hole with. Digs a burrow, a turf
+  lid, six lines out of it like spokes; feels who treads on which, bursts out, drags it down. State:
+  lines that tremble. "The grass opened and took it." Bound to one spot, near nightfall.
+- e the net thrower: stick thin, hangs high on its long legs, a small net held in the front four.
+  State the net's stretch. Drops it over one foe, pulls it shut. "It wears its web on its hands."
+  One strong move: better as a's second weapon.
+
+state, a silk (recommended): 0 to 5, the belly 6 px lean and dull at 0, 12 px round and glossy at 5,
+one step a line. Out: a line 1, a net 2. Back: a line taken in again 1, a wrapped foe drunk 2, a
+drop every 6 s. Fair: a thread is drawn whole, nothing hidden sticks; a foe on it is seen pulling.
+Drinking gives silk, no hp (the vampire's heal).
+
+weapons (swap key); the heavy plays the web and is shared
+- Thread, light: the two front legs stab, left, right, both. Light hold: fixes a line where it
+  stands and lets it out while it walks, up to 6 tiles; let go it is fixed there: ground, tree,
+  post, wall or a foe (two foes tied trip each other). At most 5 lines; three that meet fill with
+  web by themselves, strand by strand, and slow all within (the cyborg's circuit closes a triangle
+  too: keep one).
+- heavy: plucks the line it stands on: a wave runs along all joined lines, what touches one sticks
+  for 40 ticks. No line near: a stamp that calls the nearest awake foe (the lure).
+- heavy hold: gathers: all lines are pulled in, what hangs in them is dragged to the middle and
+  wrapped; the next heavy on the bundle bites and drinks. Big foes tear free after 90 ticks.
+- Net (tree e, found), light: a flick of the small net, takes a shot out of the air. Light hold: the
+  net stretches between the front legs while held, then falls over one spot ahead: small foes are
+  wrapped at once, big ones lose their legs for 2 s.
+- levels 3: 1 three lines; 2 four, the filled web; 3 five, the great pluck: a wave that runs twice,
+  every line flares and sings, wrapped foes burst. Look: marks on the belly, bristles; never bigger.
+
+mechanics: the dash runs along a line under it and is flung on past its end (tree b's spring),
+without a line a short sideways skitter. Lines tremble toward foes beyond the screen: it feels them.
+Fire runs along silk like a fuse (danger, and a weapon), thunder too. Dew in the morning fog and
+rain beads make the web shine. Its gate: a gap crossed on its own line, or on the wind by one long
+thread.
+
+legs at sprite size (the first test): a body of two masses in ink and wine, 10 to 12 px and 6 px;
+legs 1 px ink with one lit px at the knee, knees higher than the back, feet wide: 28 to 30 px
+across; four down, four up, 4 frames; it reads as spider only if the knees stand up (else our crab).
+
+effects: a line is snow with an ink shadow on the ground, sagging when slack, straight when taut;
+the pluck a bump running along it, drops flying off; wrapping as quick white turns round the shape
+until only the outline is left. Sound: every line a plucked string, short high, long low, so a web
+is an instrument and a full pluck its chord; dry legs, no hiss, no squeal; silence while it waits.
+change in (~70 ticks): the hooded one crouches, eight legs open out from under the cape like a hand,
+the cape draws tight and is the belly, its red stays as a mark. Back: the legs fold in under cloth.
+
+sources, strongest first (for insp-spider)
+- triangle weaver: pulls its own web taut and shoots with it (pbs.org nova); b, the dash.
+- net casting spider: a net in the front legs, dropped over walkers (Deinopis); e.
+- trapdoor spider: feels steps through ground and lines, not by sight (Latouchia study 2022); d, a.
+- portia: plans detours, plucks other webs (wikipedia Portia); c, the lure.
+- Webbed: silk placed fast and springy rather than exact. Silksong: silk as the one fuel.
+- sheets: zombies-ate-my-neighbors Dr. Tongue (Form 1, Giant Spider).png (eight legs from above, the
+  best read), donkey-kong-country-2 Squitter the Spider.png (gait), super-mario-rpg Arachne &
+  Spinthra.png, mega-man-x Bosspider.png (legs in two bones).
+cut: half human; a web ball that slows (every rpg, the moon sword); poison bite as its core (the
+scythe); brood (the bats); dropping from above (no ceiling); a shed skin as decoy (the Slow Soul
+card).
+
+asks: tree; ring (silk-ring?); levels 3; palette (ink and wine, snow silk, the red mark); may lines
+tie foes and trees; do foes avoid a web they saw; is the pylon spider mob (plans/ideas.txt) kept
+beside it.
+
+subjobs (spider-trees stays; the others replace spider-build)
+- spider-leg-test: spider: test first: eight legs at 28 px, still and walking, beside the crab
+  before spider-trees; three leg drawings, at 1x on grass
+- spider-thread-test: spider: test first: a one px thread on grass, day, night, fog, slack, taut
+  before spider-trees; with ink shadow, with dew
+- spider-body: spider: the picked body: eight way walk, stab, belly in its six girths
+  no turn for a side step
+- spider-lines: spider: lines laid by walking, ends on things and foes, the filled web
+  fixed cap, a stated rule at the sixth line; mobs caught by the drawn line only
+- spider-pluck: spider: pluck, lure, gather, wrap and drink; every line its own note
+- spider-net: spider: the net as found weapon; the dash along a line and past its end
+- spider-morph: spider: the change in and back, steps, gap gate, fire on silk, tree nodes
+  extends plans/forms.txt morphs; ring item, hud sign

@@ -1,0 +1,26 @@
+sound: the user's verdicts on ambience, the mix, music, the parry and combo sounds, newest last. The
+sounds of a weapon, a form or a creature: its file; techniques: kb/sound.txt; the patterns:
+agent/taste.txt.
+
+2026-12-03 yes the ambience: "sounds are really nice ... maybe even a layer more realistic, with
+  more sound variety, and the night a bit more creepy, in a natural way"; live birds, crickets,
+  night callers: "new sounds are better"
+2026-12-03 rule growl, thunder and creak may crackle: wanted crackle (the click meter exempts them)
+2026-12-04 yes the mix: "id like background sounds louder than currently ... the whole bing and
+  attack and foreground seems to overshadow the nice ambients"; ambience 5 lu up: "the lane mix
+  sounds really nice thats done"
+2026-12-04 no tension music: "extremely goofy"; "tension sound sequences are okay but nothing like
+  real beated music"
+2026-12-04 rule "that fire like sound is also overused ... more varience in sound"
+2026-12-05 yes the limiter: "the sounds are nice"
+2026-12-06 yes "new ambient sounds are extremely nice" (live cicadas, frogs, woodpecker)
+2026-12-07 yes relics ping and creak live: "all live pls"
+2026-12-12 mixed touchdowns: "all other sounds are nice ... i fear particle sounds (1) is not
+  hearable" (leaves 8 lu up)
+2026-12-13 yes the parry: "B ching is okay but i still dont like this sound its not creative nor
+  satisfying and sounding sad"; "could we use ting and shwing and whats in between flexibly
+  randomized?"
+2026-12-15 rule a listen page plays the sound alone: "the review shows sounds mixed with environment
+  here thats a bit misleading"
+2026-12-17 yes the combo's step and cadence: "the sounds are nice, combine all of them in the
+  review" (ratchet clack, blip, bell ring as one)

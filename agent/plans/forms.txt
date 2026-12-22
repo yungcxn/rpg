@@ -74,7 +74,7 @@ felt; order vampire, then wolf, cyborg, leopard)
   (noise 4 -> 7 khz, 0.12 s) into a snarl; tired a chuff pair; idle a tail flick, a rasp 1 in 10;
   paw prints rounder than the wolf's, no claw dots.
 
-art lessons (rounds 2026-12-03..06; study, the user's verdicts in taste.txt)
+art lessons (rounds 2026-12-03..06; study, the user's verdicts in taste/)
 - a lining needs its proxy shade center behind it (the shell() helper) or a cape's inside shades
   dark; a fan collar stands wider than the head and sits back, or it hides the head from behind;
   black hair on a navy collar merges from behind (a sheen ramp); wing points read as a hood with

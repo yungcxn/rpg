@@ -1,94 +1,60 @@
 verify: logic the tests can only sample gets checked for all cases
 
-reading a test run: judge it by the exit code and the Build Summary line, never by a grep for
-failing tests (2026-12-13: a grep for "^error: '" hid a compile error, so new tests never ran).
+reading a test run: by the exit code and the Build Summary line, never by a grep for failing tests
+(a grep for "^error: '" hid a compile error, so new tests never ran).
 a bug fix's test is run once without the fix: copy the file to agent/scratch, cut the fix, run,
-copy it back; never git stash a path (2026-12-19: it took every change in the file, not the fix).
+copy it back; never git stash a path (it takes every change in the file).
 
-Decided by the user 2026-12-02: zig walks (test/walk/) + lean 4 core (no mathlib), floats by
-property and fuzz tests. Rocq and TLA+: no.
+standing rule (the user 2026-12-05, permanent): as much as possible verified in lean wherever zig
+tests do not hold (a test samples cases; a proof covers every input). Every logic change gets its
+tier before it counts as done: lean for logic over unbounded input (integer math, wrap and fit,
+packing, orderings, rules over sequences, invariants of a table any content must keep); a zig walk
+or a comptime check only where the state space is finite and walked whole; tier 3 only for floats.
+Before done, in the reviewer role: the verify line per logic change, the model or walk exists, it
+bites (a planted bug fails it), the gate runs it. Tools (the user 2026-12-02): zig walks and lean 4
+core, no mathlib, no rocq, no tla+.
 
-standing rule (the user 2026-12-05, permanent): as much as possible verified in lean wherever
-zig tests do not hold (a test samples cases; a proof covers every input): every logic change
-gets its tier before it counts as done. Lean is
-the default for logic over unbounded input (integer math, wrap and fit, packing, orderings,
-rules over sequences, invariants of a table any content must keep); a zig walk or a
-comptime check only where the state space is finite and walked whole; tier 3 only for
-floats. Before done, in the reviewer role: the verify line per logic change, the model or
-walk exists, it bites (a planted bug fails it), the gate runs it. Missing: not done yet.
+when: new or changed logic where a wrong case would ship unnoticed: state machines (player moves,
+robots, menus, items, quests), timing tables, buffers and windows, integer math on any input, save
+formats. Not for: drawing, tuning numbers, code a scenario test already covers in full.
 
-when: new or changed logic where a wrong case would ship unnoticed: state machines
-(player moves, robots, menus, items, quests), timing tables, buffers and windows,
-integer math on any input (wrap, packing, raster rules, mixing bounds), save formats.
-Not for: drawing, tuning numbers, code a scenario test already covers in full.
+tier 1, finite logic: test/walk.zig (its own artifact, ReleaseSafe; it prints the state counts).
+- a Key of the logic state: drop what the logic never reads (position, drawing clocks), clamp
+  counters where the logic stops telling them apart, zero fields unused in a mode; each reduction's
+  reason in one line beside it. A wrong reduction hides states: argue it from the code (grep every
+  read of the field).
+- inputs as classes: one direction for all when the logic reads only "moving"; distance bands one
+  under each attack's reach; hits as damage class x poise x side where the row tells sides apart; a
+  rule that needs a place or a body is a class too, a scene per kind (the grazer at home, at the
+  line, over it; the crab on walled ground, low hp so a slam kills).
+- checks: invariants per transition, settles with no input, presses never dropped from a free
+  stance. A property for every bug fixed in that logic.
+- a counter read only as 0, 1 or more and written only to constants or one less (poise rest, hp,
+  the tripod's leg clock): the key keeps whether it runs, the walk pins it to its slowest value
+  after each step, a free event stands for the tick it runs out. Every concrete step then has a twin
+  in the pinned walk, so the checks hold on every run. Tie it to the code twice: an exact walk over
+  the counter's own machine (explore_legs), and one small row walked exactly with every step
+  checked against its twin. Limit: no check may need the counter's timing (a scenario does that).
+- over 20 s: find a reduction before adding inputs (pinning hp took the crab from 25907 states to
+  2759).
+- a new check must bite: plant the bug it is for once, see it caught, restore.
 
-tier 1, finite logic: test/walk.zig (own test artifact, ReleaseSafe).
-- a Key of the logic state: drop what the logic never reads (position, drawing clocks),
-  clamp counters where the logic stops telling them apart, zero fields unused in a mode;
-  write each reduction's reason in one line next to it. A wrong reduction hides states:
-  argue it from the code (grep every read of the field).
-- inputs as classes (one direction stands for all when the logic reads only "moving").
-- checks: per transition invariants, settles with no input, presses never dropped from a
-  free stance. Add a property for every bug fixed in that logic.
-- done: the player and the robots per kind (test/walk.zig prints the state counts): the
-  telegraph, the opening after a lunge, the bar never empty and chipped only while it rests, calming
-  down whole, per kind guards (a crab's second snap only after its whole gap, roll only attacks only
-  out of a whole guard); distance bands as inputs (one under each attack's reach), hits as damage
-  class x poise x side where the row tells sides apart (grazer 696 states 4 ms, crab 2759 states 64
-  ms with rest and hp pinned). Zig caches the result until sim code changes. Over 20 s: find a
-  reduction before adding inputs.
-- a counter read only where it runs out (the robots' poise rest and hp, 2026-12-03): the
-  key keeps whether it runs, the walk pins it to its slowest value after each step, a free
-  event stands for the tick it runs out (the rest: a refill; the hp: a hit taking none,
-  some or all of it). Sound when the step reads the counter only as 0, 1 or more and
-  writes it only to constants or one less: every concrete step then has a twin step in
-  the pinned walk (a simulation), so its checks hold on every concrete run. Tie it to the
-  code twice: a small exact walk over the counter's own machine (poise x rest, the rules
-  and every reachable pair), and one small row walked exactly with every step checked
-  against its twin (the grazer, 74k states, 0.46 s; the crab with hp exact and the rest
-  pinned once by hand, 25907 states, every step's twin there, 5.7 s). Limit: no check may
-  need the counter's timing (a two hit chain inside the rest always breaks): that needs
-  the exact clock, as a scenario. Pinning hp too cut the crab from 25907 states 3.7 s to
-  2759 in 64 ms, the grazer from 2418 to 696.
-- a new check must bite: plant the bug it is for once (a lunge half way through its wind
-  up was caught, 2026-12-02; an open robot reading the rest count and a rest one past the
-  row's were caught by the twins and the bar walk, the main walk blind, 2026-12-03; the
-  crab's checks each fired on its plant: a guard letting lights through, the spin picked
-  from the chase, the second snap 5 ticks early, a guard on the first hit, a parry
-  flipping it, 2026-12-03), then restore.
-
-- the specialties (lane specialties, 2026-12-05): every rule that needs a place or a body is an
-  input class of the walk (a scene per kind: the grazer at home, at the line, over it; the crab
-  on open or walled ground, a machine under it or not, low hp so a slam kills; the collie with no
-  stray, a far one, a touching one), hits as front, back or flank. Counters read only as 0, 1 or
-  more and written to constants or one less (the tripod's leg clock) are pinned to their slowest
-  value like the poise rest, with a refill variant for the tick they run out; tied to the code by
-  an exact walk over the counter's own machine (explore_legs: legs x clock, 91 pairs). The
-  roll's integer step is lean (proofs/Proofs/Roll.lean, vectors test/vector/roll.txt).
-  Found by the walks: a fetch that gave up on its last tick while touching the stray, a banger turn
-  flag left over after a broken turn.
-
-tier 2, unbounded integer logic: lean 4.36 core in proofs/ (lake, warnings are errors, so
-no sorry and no deprecated names pass). Facts and gotchas: kb/lean.txt.
-- an executable lean model of the zig function in proofs/Proofs/<Name>.lean (imported by
-  proofs/Proofs.lean), theorems over every input (omega, decide, bv_decide, grind,
-  fun_induction). First: Wrap.lean (dialogue.wrap by px width, 2026-12-03: the text Pen
-  over styled glyph widths, glyph boxes apart inside the word; rows fit, no word lost or
-  reordered, greedy breaks, pages of 1 to 3 rows).
+tier 2, unbounded integer logic: lean 4 core in proofs/ (lake, warnings are errors, so no sorry).
+Facts and gotchas: kb/lean.txt.
+- an executable model of the zig function in proofs/Proofs/<Name>.lean (imported by
+  proofs/Proofs.lean), theorems over every input (omega, decide, bv_decide, grind, fun_induction).
+  The pattern to follow: Wrap.lean (dialogue.wrap), Roll.lean.
 - the link to the code: proofs/Vectors.lean renders cases from the model into
-  test/vector/<name>.txt (edge cases + seeded random), test/vector.zig replays them
-  against the real zig function at runtime (comptime only code gets a runtime twin that
-  the comptime api calls, as the text layout's Pen and Rows under wrap: a comptime replay
-  cost 17 s a compile). A proof about a model that drifted from the code is worthless; the replay
-  catches drift, a tampered case fails the tests (checked 2026-12-02).
+  test/vector/<name>.txt (edge cases and seeded random), test/vector.zig replays them against the
+  real function at run time (comptime only code gets a runtime twin the comptime api calls: a
+  comptime replay cost 17 s a compile). A model that drifted from the code proves nothing; the
+  replay catches it.
 - build: ~/.elan/bin/lake -d proofs build; new vectors after a model change:
-  proofs/.lake/build/bin/vectors test/vector (look at the diff: it is the behavior
-  change). The gate runs the build and vectors check test/vector.
-- a long proof search the session runs itself, lake build in the loop; a subagent only per
-  rules.txt agents (a search whose dead ends would flood the context).
+  proofs/.lake/build/bin/vectors test/vector (the diff is the behaviour change).
+- a long proof search the session runs itself, lake build in the loop; an agent only per rules.txt.
 
-tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, deep
-with --fuzz) against invariants (test/verify.zig).
+tier 3, floats: property tests and std.testing.fuzz (bounded in zig build test, deep with --fuzz)
+against invariants (test/verify.zig).
 
-findings: a broken invariant in game logic is a bug (fix with a test); one that is a
-design gap (the rules allow something odd) goes to open.json as a waits entry.
+findings: a broken invariant is a bug (fix with a test); a design gap (the rules allow something
+odd) goes to open.json as a waits entry.

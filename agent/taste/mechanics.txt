@@ -1,0 +1,27 @@
+mechanics: the user's verdicts on how fights, tools, cards and levels work, newest last. What was
+built: kb/design/combat.txt, kb/design/game.txt; the patterns: agent/taste.txt.
+
+2026-12-03 yes poise and chain rules (a grazer shrugs off one light hit, the second opens a
+  riposte): souls-right, keep
+2026-12-04 wish elements: "i want a whole system thats also compliant with weaknesses and strengths,
+  buffs and debuffs ... many different fully original and crazy systems"
+2026-12-05 no affinity ideas: "hitchers is horrible idea idk its hard to do visually"; "glut is not
+  nice, id say weaknesses are better"; "quench is bad"; "kin hum is bad"
+2026-12-05 wish "how about a system where if i knock enemies into each other they also get damage?
+  or if they get knocked into me i get more damage? is more immersive"
+2026-12-05 yes "turnabout is nice"; "lets keep ballast not exaggerated like currently but base idea
+  is nice"; "i think every mob should have its own custom single special fighting specialty ...
+  thats a game gimmick now globally"; its preview: "mob specialties preview is nice"
+2026-12-05 yes cards: "a effect through a worn item ... 3 items at a time ... cards like from yu gi
+  oh or hunter x hunter"
+2026-12-06 rule two attack buttons are enough: "sometimes secondary button does nothing ofc. like
+  cyborg projectiles"
+2026-12-06 rule "whats weapon art? i dont get it. we have hits and heavy"; "no need to overload for
+  each weapon. either its loadable or not that is decided per attack type"
+2026-12-07 yes card perks: "card perks in play are nice, the rollback card where you rollback what
+  happened could have a small freeze all and then a line trace back animation"; "rollback is nice!
+  review done"
+2026-12-07 rule balance: "think about stats deeply and what makes sense and especially that its
+  balanced. one thought already that huge weapons like boulderhead costs much stamina for that huge
+  reach"
+2026-12-07 yes consumables (left quickslots, E uses, instant): "consumables done. looks nice"

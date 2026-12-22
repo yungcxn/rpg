@@ -1,4 +1,4 @@
-//! px spots: the user's named spots of an asset (agent/taste.txt), cropped before | after at 6x
+//! px spots: the user's named spots of an asset (agent/taste/), cropped before | after at 6x
 
 const std = @import("std");
 const pair = @import("pair.zig");
@@ -12,7 +12,6 @@ const art = @import("art");
 
 // a spot is cut small, so it shows at a fixed 6x on pair's ground and gap
 const zoom = 6;
-const taste_path = "agent/taste.txt";
 
 pub const Entry = struct {
     name: []const u8,
@@ -28,10 +27,10 @@ pub const Entry = struct {
     words: []const u8,
 };
 
-/// an asset's spots: `spot <asset> <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
+/// the spots of an asset's file: `spot <name> <strip> <cw>x<ch> <frame> <x>,<y>,<w>,<h> <date>
 /// <the user's words>`, the words going on over lines indented by two spaces; rect in cell px;
 /// every other line is for people
-pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Entry {
+pub fn parse(gpa: std.mem.Allocator, text: []const u8) ![]Entry {
     var list: std.ArrayList(Entry) = .empty;
     var lines = std.mem.splitScalar(u8, text, '\n');
     var words: std.ArrayList(u8) = .empty;
@@ -46,7 +45,6 @@ pub fn parse(gpa: std.mem.Allocator, text: []const u8, asset: []const u8) ![]Ent
         words = .empty;
         if (!std.mem.startsWith(u8, line, "spot ")) continue;
         var tokens = std.mem.tokenizeScalar(u8, line["spot ".len..], ' ');
-        if (!std.mem.eql(u8, tokens.next() orelse return error.Spot, asset)) continue;
         const name = tokens.next() orelse return error.Spot;
         const strip = tokens.next() orelse return error.Spot;
         const cw, const ch = try shell.size(usize, tokens.next() orelse return error.Spot);
@@ -95,8 +93,9 @@ pub fn side_by_side(gpa: std.mem.Allocator, before: png.Rgba, after: png.Rgba, s
 
 pub fn command(ctx: *Ctx, out: *std.Io.Writer, words: []const []const u8) !void {
     if (words.len != 4) return error.Usage;
-    const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, taste_path, ctx.arena, .unlimited);
-    const spots = try parse(ctx.arena, text, words[0]);
+    const path = try std.fmt.allocPrint(ctx.arena, "agent/taste/{s}.txt", .{words[0]});
+    const text = try std.Io.Dir.cwd().readFileAlloc(ctx.io, path, ctx.arena, .unlimited);
+    const spots = try parse(ctx.arena, text);
     if (spots.len == 0) return error.NoSpots;
     try std.Io.Dir.cwd().createDirPath(ctx.io, words[3]);
     for (spots) |s| {
@@ -119,12 +118,13 @@ test "a spot line is parsed with the user's words, a crop outside the cell fails
     defer arena.deinit();
     const gpa = arena.allocator();
     const text =
-        \\spot leo head idle_right 64x41 2 10,4,20,16 2026-12-06 it is screwed
+        \\spot head idle_right 64x41 2 10,4,20,16 2026-12-06 it is screwed
         \\  up
-        \\spot wolf tail idle_right 64x41 2 10,4,20,16 2026-12-06 not this one
+        \\2026-12-06 no the spot on the head: "not this one"
+        \\  spot
         \\
     ;
-    const list = try parse(gpa, text, "leo");
+    const list = try parse(gpa, text);
     try std.testing.expectEqual(@as(usize, 1), list.len);
     try std.testing.expectEqualStrings("it is screwed up", list[0].words);
     try std.testing.expectEqual(@as(usize, 20), list[0].w);
@@ -143,8 +143,8 @@ pub const commands = [_]PxCommand{
         .name = "spots",
         .args = "<asset> <before dir> <after dir> <out dir>",
         .help =
-        \\crop every spot the user named for the asset (spot lines in agent/taste.txt) of strips
-        \\before | after at 6x into out dir, one png per spot; prints the user's words and date
+        \\crop every spot the user named for the asset (spot lines in agent/taste/<asset>.txt) of
+        \\strips before | after at 6x into out dir, one png per spot; prints the words and the date
         ,
         .run = command,
     },

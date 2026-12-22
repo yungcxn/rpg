@@ -1,4 +1,4 @@
-wolf round log (art.txt step 0), open while werewolf-polish waits on its page
+wolf round log (art.txt step 1), open while werewolf-polish waits on its page
 
 round 1 (2026-12-06, lane werewolf-polish, page 2026-12-06-werewolf-polish):
 - up attack: own key poses for the up facing (wolf/rig.py claws_up, ticks 8000+): the right paw

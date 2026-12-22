@@ -16,7 +16,7 @@ our frame:
 - the ui sprite budget (scene.max_ui) is set by talk and menu together (929 measured 2026-12-07
   with the dish's 3 row page); the bag excludes both; window.zig tests hold it.
 
-the font (cap 7, x-height 5, line 10, the user's verdicts in taste.txt):
+the font (cap 7, x-height 5, line 10, the user's verdicts in taste/ui.txt):
 - x-height 4 cannot hold three horizontal strokes with gaps (5 rows): e a s g z ran together. A
   4 px cap collides E F P R B 8 and S 5. One more px of x-height turns a 10 px font from barely
   decodable to readable; light on dark looks bigger (compuphase.com/scrnfont.htm). m5x7 has

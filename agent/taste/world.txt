@@ -1,0 +1,23 @@
+world: the user's verdicts on ground, plants, trees, houses and the air, newest last. The skill
+tree: skill-tree.txt; ambient sound: sound.txt; the patterns: agent/taste.txt; what was built:
+kb/design/world.txt.
+
+2026-12-03 wish much more realism to ambient particles, smaller motes or wind and leaves falling or
+  whatever is also a big goal
+2026-12-03 yes ambient particles redone (leaves off crowns, sun motes, gust streams, fluff on the
+  wind; dust in tree shade gray blue over pink): "the new side is nice"; "wind new is nice"
+2026-12-03 no the first ground, in game: "grass is also a bit chunky, no variety, bigger or smaller
+  fields with better fade"; "the roads are way too small and no variety there"
+2026-12-04 no, then yes the ground redone: navy asphalt, grass kinds by noise, speckle tufts instead
+  of the user's hatch: "the other road review looks fucked"; the wide road from the user's own path
+  with hatch clusters: "both previews show nice stuff use them"
+2026-12-03 yes houses: "all houses are extremely cool, but the lesser pixels is i guess better?";
+  "the proposed houses all are nice and can be used"
+2026-12-04 yes flowers at the sunflower's size: "the new flowers and fields are nice"; "all proposed
+  flowers are nice"
+2026-12-06 yes "house at night is good"
+2026-12-06 mixed trees: "the new trees are nice but its extremely unrealistic that there is not a
+  "clustered" sprite variant so that trees cluster and dont have big air spaces in between. i like
+  all five renders, the willow should be overworked tho its unrealistic"
+2026-12-07 yes "trees are nice"; forest floor and shade rule c accepted
+2026-12-09 yes "hedge wall is nice, review done"
