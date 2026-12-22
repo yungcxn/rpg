@@ -30,9 +30,8 @@ const Side = struct {
     }
 };
 
-/// a bat drawn with its flight fx, its step taken from where its path put it a frame before
-fn fly(c: Canvas, at: [2]f64, before: [2]f64, t: usize, seed: usize) void {
-    vampire_sets.flyer(c, at[0], at[1], at[0] - before[0], at[1] - before[1], t, seed, gy);
+fn fly(c: Canvas, at: [2]f64, t: usize, seed: usize) void {
+    vampire_sets.flyer(c, at[0], at[1], t, seed, gy);
 }
 
 fn edge_point(seed: usize) [2]f64 {
@@ -181,8 +180,7 @@ fn flick_strip(env: Env, comptime level: u2) ![]Canvas {
                 vampire_sets.coat_burst(c.*, hand[0], hand[1], age, i + 1);
             };
             const at = b.at(t) orelse continue;
-            const before = b.at(t -| 1) orelse at;
-            fly(c.*, at, before, t, i);
+            fly(c.*, at, t, i);
         }
         for (live, 0..) |b, i| for (b.targets, 0..) |target, k| {
             const bit = ink.since(t, b.nip_at(k)) orelse continue;
@@ -329,7 +327,7 @@ fn cloud_strip(env: Env, comptime level: u2) ![]Canvas {
         for (0..count) |b| {
             edge_wake(c.*, CloudPath{ .b = b, .how = how }, t, arrival(b, level), b);
             if (cloud_at(t, b, how)) |at| {
-                fly(c.*, at, cloud_at(t -| 1, b, how) orelse at, t, b);
+                fly(c.*, at, t, b);
             } else if (t < release) {
                 if (t < arrival(b, level)) continue;
                 const perch = swarm.cloud.perch(b);
@@ -399,7 +397,7 @@ fn slot_at(t: usize, b: usize, center: [2]f64) ?[2]f64 {
     const born = ward_out + b / 2;
     if (t < born) return null;
     const bob = @sin(float(t) * 0.5 + float(b)) * 1.5;
-    const whirl = swarm.ward.free_ring(0);
+    const whirl = swarm.ward.free_ring(0, .broad);
     const a = swarm.ward.angle(b, float(t) * whirl.turn);
     const ring = swarm.ward.slot(whirl, center[0], center[1] + 12, a, bob, 1);
     const age = t - born;
@@ -525,7 +523,7 @@ fn ward(env: Env) ![]Canvas {
         for (&bats, by_bat, 0..) |*bat, e, b| bat.* = .{ .b = b, .center = center, .event = e };
         for (bats) |bat| {
             const at = bat.at(t) orelse continue;
-            if (at[1] < center[1]) fly(c.*, at, bat.at(t -| 1) orelse at, t, bat.b);
+            if (at[1] < center[1]) fly(c.*, at, t, bat.b);
         }
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
         for (ward_mobs, 0..) |mob_x, m| {
@@ -551,10 +549,10 @@ fn ward(env: Env) ![]Canvas {
         for (bats) |bat| {
             edge_wake(c.*, bat, t, ward_out + bat.b / 2, bat.b + 40);
             const at = bat.at(t) orelse continue;
-            if (at[1] >= center[1]) fly(c.*, at, bat.at(t -| 1) orelse at, t, bat.b);
+            if (at[1] >= center[1]) fly(c.*, at, t, bat.b);
         }
         if (t >= ward_ring) {
-            swarm.ward.wind(c.*, cx, gy, t);
+            swarm.ward.wind(c.*, cx, gy, t, .broad);
         }
         if (shot_at(t, center)) |s| {
             c.disc(s[0], s[1], 1.5, .orange, 1);
@@ -640,7 +638,7 @@ fn hold_front(t: usize, rush: Rush) f64 {
 fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
     const born = hold_born(b);
     if (t < born) return null;
-    const ring = swarm.ward.held_ring(b / 10);
+    const ring = swarm.ward.held_ring(b / 10, .broad);
     const a = swarm.ward.angle(b, float(t) * ring.turn) + float(b / 10);
     if (t < gather_in) {
         var tight: f64 = 1;
@@ -657,7 +655,7 @@ fn hold_at(t: usize, b: usize, rush: Rush) ?[2]f64 {
     if (t < burst_at) return null;
     if (t < rush.reform()) {
         const tip = hold_front(t, rush) - hold_cx;
-        return hold_side.at(swarm.rush.at(b, tip, float(t), 0));
+        return hold_side.at(swarm.rush.at(b, tip, float(t), 0, .broad));
     }
     return swarm.rush.reforming(b, rush.land, gy, float(t - rush.reform()), float(t));
 }
@@ -728,13 +726,12 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
             if (t < gather_in and at[1] < gy - 12 - 2.5 * float(b / 10)) fly(
                 c.*,
                 at,
-                hold_at(t -| 1, b, rush) orelse at,
                 t,
                 b,
             );
         }
         if (t >= hold_start + 6 and t < charge_full) {
-            swarm.charge.wind(c.*, hold_cx, gy, t, charge);
+            swarm.charge.wind(c.*, hold_cx, gy, t, charge, .broad);
         }
 
         // the crabs wait outside; the rush tears through them
@@ -858,8 +855,7 @@ fn ward_hold_strip(env: Env, comptime level: u2) ![]Canvas {
         for (0..hold_bats) |b| {
             const at = hold_at(t, b, rush) orelse continue;
             if (t >= gather_in or at[1] >= gy - 12 - 2.5 * float(b / 10)) {
-                const before = hold_at(t -| 1, b, rush) orelse .{ at[0] - 5, at[1] };
-                fly(c.*, at, before, t, b);
+                fly(c.*, at, t, b);
             }
         }
         for (0..hold_bats) |b| edge_wake(

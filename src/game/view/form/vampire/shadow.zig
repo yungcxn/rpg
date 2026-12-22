@@ -123,24 +123,26 @@ const Out = struct {
             const spot = [2]f64{ jaw.at[0], jaw.at[1] };
             const from = [2]f64{ jaw.from[0], jaw.from[1] };
             const age = out.now -% jaw.tick;
-            const snapped = if (age >= jaw.run) (age - jaw.run) / tick_frames else null;
-            const run = vampire_ink.ease_in(float(age) / float(@max(1, jaw.run)));
-            const runs = jaw.run > 0 and (snapped orelse 0) < 14;
+            const snapped = if (jaw.running) null else (age - jaw.run) / tick_frames;
+            const half: f64 = Shadow.jaw_halves[jaw.level - 1][0];
+            const runs = (jaw.running or jaw.run > 0) and (snapped orelse 0) < 14;
             if (runs) {
                 const tail = float(snapped orelse 0) / 10;
-                const head = between(from, spot, run);
-                art_form_vampire_shadow.streak(pen, between(from, spot, tail), head, out.t);
+                const start = between(from, spot, tail);
+                art_form_vampire_shadow.streak(pen, start, spot, half * 0.4, out.t);
                 out.put(@min(from[1], spot[1]) - 6);
             }
             const s = snapped orelse continue;
             if (s >= 16) continue;
-            const rx = if (s < 12) 10 else 10 - float(s - 12) * 2.5;
+            const wide = half + 1;
+            const rx = if (s < 12) wide else wide * (1 - float(s - 12) / 4);
             art_form_vampire_shadow.pool(pen, spot[0], spot[1] + 1, rx, out.t);
-            art_form_vampire_shadow.motes(pen, spot[0], spot[1], 8, out.t, if (s < 10) 8 else 3, 3);
+            const lifting: usize = if (s < 10) 10 else 3;
+            art_form_vampire_shadow.motes(pen, spot[0], spot[1], half, out.t, lifting, 3);
             out.put(spot[1] - 5);
             if (s >= 10) continue;
             const shut = if (s < 2) float(s) / 2 else 1 - float(s - 2) / 8;
-            art_form_vampire_shadow.jaw(pen, spot[0], spot[1], shut, out.t);
+            art_form_vampire_shadow.jaw(pen, spot[0], spot[1], half, shut, out.t);
             out.put(spot[1] + over);
         }
     }
@@ -160,7 +162,7 @@ const Out = struct {
             const closing = float(out.now -% pool.closed) / tick_frames;
             const shut = if (pool.closing) closing else 0;
             const share = vampire_ink.ease_out(float(age) / Shadow.spread_ticks);
-            art_form_vampire_shadow.streak(pen, root, between(root, spot, share), out.t);
+            art_form_vampire_shadow.streak(pen, root, between(root, spot, share), 3.5, out.t);
             out.put(@min(root[1], spot[1]) - 6);
             if (age + 4 < Shadow.spread_ticks) continue;
             art_form_vampire_shadow.pool(pen, spot[0], spot[1] + 1, 12 - shut * 2, out.t);

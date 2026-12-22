@@ -266,21 +266,51 @@
         {
           "id": "vampire-page-2",
           "title": "a short page: bat looks a b c, constant slashes a b c, the changes before | after",
-          "state": "review",
+          "state": "done",
           "notes": [
             "9 steps; picks: 1 bats a b c, 2 light left | right, 3 slashes a b c; the rest a look",
             "after: swarm.zig Look and bat_look.zig to the pick only, Flick.zig hunts likewise"
-          ],
-          "page": "2026-12-22-vampire-form-2"
+          ]
+        },
+        {
+          "id": "vampire-bats-levels",
+          "title": "one bat is one drawing: small, middle, broad with red eyes by level; no echoes",
+          "state": "done",
+          "notes": [
+            "the echoes read as small bats; Look, bat_look.zig and the thrown aim go (hunting picked)"
+          ]
         },
         {
           "id": "vampire-slashes-build",
-          "title": "Bloodslash's light as the picked constant slashes, by level, all four facings",
-          "state": "ready",
+          "title": "Bloodslash's light: three duel slashes before him, then the storm while he taps",
+          "state": "done",
           "notes": [
-            "the spec: px page set_slash_duel, set_slash_storm, set_slash_script (slashes.zig)",
-            "singing blood a cut; paid by the string, dry when empty; Sword.zig is replaced"
+            "blade length = reach by level, one source; the storm from level 2, redrawn as the duel's",
+            "a stack a string, a stack a second of storm, dry (blue, half as deep) when empty"
           ]
+        },
+        {
+          "id": "vampire-jaws-thrown",
+          "title": "the jaws run straight ahead and snap at the first foe they meet, a bigger jaw",
+          "state": "done",
+          "notes": [
+            "no aim (the user: not autotarget); the held pool keeps its reach ahead"
+          ]
+        },
+        {
+          "id": "vampire-whirl-levels",
+          "title": "the whirl smaller and shorter at levels 1 and 2",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "vampire-page-3",
+          "title": "a short page: slashes and storm, bats by level, jaws, whirl, the blue swords told",
+          "state": "review",
+          "notes": [
+            "7 steps, no picks: a look each; 6 tells the dry blade again (read as nothing before)"
+          ],
+          "page": "2026-12-22-vampire-form-3"
         }
       ]
     },

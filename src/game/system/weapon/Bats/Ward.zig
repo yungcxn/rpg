@@ -83,7 +83,8 @@ const loosen = 1.0 / 16.0;
 pub const reaches = [3][2]f32{ .{ 80, 60 }, .{ 88, 66 }, .{ 96, 72 } };
 const dart_every = 20;
 const spared_ticks = 26;
-const ring_half = @Vector(2, i32){ 48, 30 };
+// px about him a mob has walked into the ring, by its level (its bats further apart)
+const ring_sizes = [3]@Vector(2, i32){ .{ 48, 30 }, .{ 54, 34 }, .{ 66, 42 } };
 const throw_speed = fixed.sub(2.4);
 // a shot this near is met; one bat a shot
 const shot_reach = fixed.sub(52);
@@ -208,10 +209,14 @@ fn whirl(self: *Ward) void {
     }
 }
 
+fn size(self: *const Ward) swarm.Size {
+    return .of(self.level);
+}
+
 /// ring `k` between its held and its free shape
 pub fn ring(self: *const Ward, k: usize) path.Ring {
-    const held = path.held_ring(k);
-    const free = path.free_ring(k);
+    const held = path.held_ring(k, self.size());
+    const free = path.free_ring(k, self.size());
     return .{
         .rx = vampire_ink.lerp(held.rx, free.rx, self.loose),
         .ry = vampire_ink.lerp(held.ry, free.ry, self.loose),
@@ -220,18 +225,17 @@ pub fn ring(self: *const Ward, k: usize) path.Ring {
     };
 }
 
-/// ring bat `b`'s angle, `back` ticks ago
-pub fn angle(self: *const Ward, b: usize, back: u32) f64 {
+/// ring bat `b`'s angle
+pub fn angle(self: *const Ward, b: usize) f64 {
     const k = b / path.a_ring;
-    const turned = self.turned[k] - self.ring(k).turn * Bats.frames_of(back);
-    return path.angle(b, turned) + vampire_ink.float(k);
+    return path.angle(b, self.turned[k]) + vampire_ink.float(k);
 }
 
-/// ring bat `b` round `feet` (px), its bob `back` ticks ago
-pub fn slot(self: *const Ward, b: usize, feet: [2]f32, tick: u32, back: u32) [2]f64 {
-    const clock = Bats.frames_of(tick -% back);
+/// ring bat `b` round `feet` (px)
+pub fn slot(self: *const Ward, b: usize, feet: [2]f32, tick: u32) [2]f64 {
+    const clock = Bats.frames_of(tick);
     const bob = trig.sin(clock * 0.5 + vampire_ink.float(b)) * 1.4;
-    const a = self.angle(b, back);
+    const a = self.angle(b);
     return path.slot(self.ring(b / path.a_ring), feet[0], feet[1], a, bob, 1);
 }
 
@@ -239,7 +243,7 @@ pub fn slot(self: *const Ward, b: usize, feet: [2]f32, tick: u32, back: u32) [2]
 fn guard(self: *Ward, scene: Scene) void {
     const feet = scene.player.feet_middle();
     const mobs = scene.mobs;
-    const near = fixed.box_about(feet, ring_half);
+    const near = fixed.box_about(feet, ring_sizes[self.level - 1]);
     var dart: ?usize = null;
     var dart_far: f32 = 1;
     for (0..mobs.n) |i| {
@@ -309,14 +313,14 @@ fn send(self: *Ward, scene: Scene, kind: Strike, mob: u8, to: Bats.Point) void {
     var best_far: f64 = std.math.floatMax(f64);
     for (&self.bats, 0..) |*bat, b| {
         if (bat.phase != .ring or scene.tick -% bat.since < entry_ticks) continue;
-        const at = self.slot(b, feet, scene.tick, 0);
+        const at = self.slot(b, feet, scene.tick);
         const far = trig.hypot(at[0] - goal[0], at[1] - goal[1]);
         if (far >= best_far) continue;
         best = b;
         best_far = far;
     }
     const b = best orelse return;
-    const at = self.slot(b, feet, scene.tick, 0);
+    const at = self.slot(b, feet, scene.tick);
     const x: f32 = @floatCast(at[0]);
     const up: f32 = @floatCast(feet[1] - at[1]);
     self.bats[b] = .{

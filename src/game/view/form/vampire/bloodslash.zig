@@ -1,11 +1,11 @@
-//! the vampire's Bloodslash as its mockups drew it: the flying sword, the forge, the whirl
+//! the vampire's Bloodslash as drawn: the duelling swords, the storm, the forge, the whirl
 
 const std = @import("std");
 const palette = @import("palette");
 const Game = @import("../../../Game.zig");
 const Player = @import("../../../Player.zig");
 const Bloodslash = @import("../../../system/weapon/Bloodslash.zig");
-const Sword = @import("../../../system/weapon/Bloodslash/Sword.zig");
+const Duel = @import("../../../system/weapon/Bloodslash/Duel.zig");
 const Forge = @import("../../../system/weapon/Bloodslash/Forge.zig");
 const Whirl = @import("../../../system/weapon/Bloodslash/Whirl.zig");
 const Flung = @import("../../../system/weapon/Bloodslash/Flung.zig");
@@ -18,6 +18,7 @@ const cull = @import("engine:cull.zig");
 const fixed = @import("engine:fixed.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const blades = @import("../../../art/form/vampire/blades.zig");
+const duel = @import("../../../art/form/vampire/duel.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const trig = @import("../../../art/form/vampire/trig.zig");
 const strips = @import("../../../art/form/vampire/strips.zig");
@@ -108,7 +109,7 @@ pub fn add(
 
     layer.begin(cam);
     forge(layer, game, state, here);
-    sword(layer, game, state, here);
+    swords(layer, game, state, here);
     const ahead = if (game.player.dir == .up) -over else reach_key;
     layer.put(sorted, feet_key + ahead);
 
@@ -135,7 +136,9 @@ fn charging(player: *const Player) bool {
 }
 
 // the motions drawn from each of the set's two strips
-const sword_motions = [_]combat.Motion{ .blood_sword, .blood_sword_back, .forge, .forge_throw };
+const sword_motions = [_]combat.Motion{
+    .blood_sword, .blood_sword_back, .blood_thrust, .blood_storm, .blood_last, .forge, .forge_throw,
+};
 const whirl_motions = [_]combat.Motion{ .whirl_blades, .whirl_hold, .whirl_shot };
 
 // the casting hand of the drawn frame
@@ -172,44 +175,80 @@ fn spends(layer: *Layer, game: *const Game, state: *const Bloodslash, here: Stan
     }
 }
 
-fn sword(layer: *Layer, game: *const Game, state: *const Bloodslash, here: Stance) void {
-    const flown = &state.sword;
-    if (!flown.live) return;
-    var pen = pen_of(layer, mirror_of(flown.dir, @floatCast(here.feet[0])));
-    if (flown.dry) pen.remap = &DotPen.cold;
-    const flight = flown.flight(here.feet);
-    const now = flown.time();
-    const seen = flight.seen(now);
-    const look = blades.blade_of(flown.level);
-    const born = float(flown.k) / 5;
-    const gone = float(flown.fading) / Sword.fade_ticks;
-    const kept = @min(1, if (flown.off[0] == 0 and flown.off[1] == 0) born else 1) * (1 - gone);
-    const side = flown.dir == .right or flown.dir == .left;
-    const ground = if (side) here.feet[1] + 1 else seen.at[1] + sword_height;
-
-    if (ground > seen.at[1] + 4) {
-        blades.flight_shadow(pen, seen.at[0] + trig.cos(seen.angle) * look.length * 0.5, ground);
-    }
-    if (hand_of(game, here)) |hand| if (flown.fading == 0) {
-        blades.flight_thread(pen, .{ hand[0] + 2, hand[1] }, seen.at, here.frame);
+// the two swords before him: the crescents they cut, the storm's strokes still in the air, a star
+// where they cross; let go they come apart
+fn swords(layer: *Layer, game: *const Game, state: *const Bloodslash, here: Stance) void {
+    const state_duel = &state.duel;
+    if (!state_duel.live) return;
+    var pen = pen_of(layer, mirror_of(state_duel.dir, @floatCast(here.feet[0])));
+    if (state_duel.dry) pen.remap = &DotPen.cold;
+    const stage: duel.Stage = .{
+        .side = state_duel.side(),
+        .level = state_duel.level,
+        .feet = here.feet,
     };
-    if (kept >= 0.6) blades.flight_smear(pen, flight, now, look);
-    if (flown.level == 3 and flown.fading == 0) for ([_]f64{ 2, 1 }) |lag| {
-        const ghost = flight.seen(now - lag);
-        blades.sword(pen, ghost.at, ghost.angle, look, here.frame, 0.55 - lag * 0.2);
-    };
-    if (flown.level >= 2 and flown.fading == 0 and flown.k > 8) {
-        blades.flight_drips(pen, flight, now, here.frame, ground);
+    const now = [2]duel.Pose{ state_duel.pose(0, 0), state_duel.pose(1, 0) };
+    if (state_duel.fading > 0) {
+        for (now, 0..) |pose, i| {
+            const at = stage.point(pose, pose.r + duel.blade(stage.level).length / 2);
+            const age = state_duel.fading / tick_frames;
+            blades.blade_burst(pen, at, stage.angle(pose), here.feet[1], age, 5 + i * 8);
+            const kept = 1 - float(state_duel.fading) * 2 / Duel.fade_ticks;
+            if (kept > 0) stage.sword(pen, pose, here.frame, kept);
+        }
+        return;
     }
-    blades.sword(pen, seen.at, seen.angle, look, here.frame, kept);
-    if (flown.k < 3 and born < 1) blades.twinkle(pen, seen.at[0], seen.at[1], .pink);
-    if (flown.fading > 0) {
-        const age = flown.fading / tick_frames;
-        blades.blade_burst(pen, seen.at, seen.angle, here.feet[1], age, 5);
+    if (stage.side == .side) for (now) |pose| {
+        blades.flight_shadow(pen, stage.point(pose, pose.r + 8)[0], here.feet[1] + 1);
+    };
+    if (hand_of(game, here)) |hand| for (now) |pose| {
+        blades.flight_thread(pen, .{ hand[0] + 2, hand[1] }, stage.hilt(pose), here.frame);
+    };
+    const k = float(state_duel.k);
+    switch (state_duel.act) {
+        .storm => {
+            const storm = state_duel.storm();
+            stage.hanging(pen, storm);
+            for (0..2) |i| if (storm.wake(i)) |wake| stage.crescent(pen, wake[0], wake[1]);
+        },
+        .swing => |swing| {
+            const time = state_duel.time();
+            const back: u16 = @intFromFloat(std.math.clamp(k - time.windup, 0, duel.trail));
+            for (now, 0..) |pose, i| {
+                const tail = state_duel.pose(i, back);
+                if (swing == .third) stage.streak(pen, tail, pose) else {
+                    stage.crescent(pen, tail, pose);
+                }
+            }
+            crossed(pen, stage, swing, k - time.windup - time.active / 2);
+        },
+    }
+    const born = if (state_duel.born) @min(1, k / 5) else 1;
+    for (now) |pose| {
+        stage.sword(pen, pose, here.frame, born);
+        if (born < 0.6) {
+            const hilt = stage.hilt(pose);
+            blades.twinkle(pen, hilt[0], hilt[1], .pink);
+        }
+        if (state_duel.level >= 2 and born == 1) {
+            const fall = (state_duel.k + @as(usize, @intFromFloat(@abs(pose.a) * 8))) % 14;
+            const tip = stage.tip(pose);
+            pen.put(tip[0], tip[1] + float(fall * fall) * 0.12, if (fall < 7) .red else .wine);
+        }
     }
 }
 
-// px the flying sword hangs over its ground seen from before or behind him
+// steel on steel where the two cross, or where both thrusts end; `after` ticks since
+fn crossed(pen: Layer.Pen, stage: duel.Stage, swing: duel.Swing, after: f64) void {
+    if (swing == .third) stage.bow(pen, after);
+    if (swing == .second or after < 0 or after >= 6) return;
+    const length = duel.blade(stage.level).length;
+    const at = stage.point(.{ .a = 0 }, length + if (swing == .third) @as(f64, 11) else 4);
+    const size = float(stage.level) * 1.5 + 5 - after;
+    blades.star(pen, at, size, size * 0.8, &.{ .snow, .peach, .pink });
+}
+
+// px a flying sword hangs over its ground seen from before or behind him
 const sword_height = 14;
 
 fn screen_way(dir: SheetStrip.Dir) [2]f64 {
@@ -418,6 +457,17 @@ fn landed(layer: *Layer, game: *const Game, mark: *const Bloodslash.Mark) f32 {
             }
             vampire_ink.hit(pen, at[0], at[1], age, mark.kind == .thrust or level == 3);
         },
+        // many a second: a nick, a few drops, gone before the next few
+        .storm => {
+            if (age > 7) return ground + over + 1;
+            const at = [2]f64{
+                x + (vampire_ink.noise(seed, 3) - 0.5) * 14 * scale,
+                gy - (5 + vampire_ink.noise(seed, 4) * 12) * scale,
+            };
+            const thrown: f64 = if (mark.from_left) -1.0 else std.math.pi + 1.0;
+            vampire_ink.spray(blood, at[0], at[1], gy, age, seed, 3 + level, thrown, 1.9);
+            if (age < 3) blades.star(pen, at, 5 - float(age), 4 - float(age), &.{ .snow, .pink });
+        },
         .great => {
             blades.splash(blood, x + side * 4, gy - 14 * scale, gy, age, seed, 1.5);
             const on: f64 = if (mark.from_left) -0.4 else std.math.pi + 0.4;
@@ -442,10 +492,11 @@ fn landed(layer: *Layer, game: *const Game, mark: *const Bloodslash.Mark) f32 {
 test "bloodslash: every tick of every move fits its sprites, among mobs all round him" {
     const test_util = @import("../../../system/test_util.zig");
     const input_control = @import("../../../input/control.zig");
-    const Case = struct { action: input_control.Action, held: usize };
+    const Case = struct { action: input_control.Action, held: usize, every: usize = 20 };
     const cases = [_]Case{
-        .{ .action = .attack, .held = 1 }, .{ .action = .attack, .held = 80 },
-        .{ .action = .heavy, .held = 1 },  .{ .action = .heavy, .held = 160 },
+        .{ .action = .attack, .held = 1 },             .{ .action = .attack, .held = 80 },
+        .{ .action = .heavy, .held = 1 },              .{ .action = .heavy, .held = 160 },
+        .{ .action = .attack, .held = 1, .every = 8 },
     };
     var most: usize = 0;
     for (cases) |case| {
@@ -470,7 +521,7 @@ test "bloodslash: every tick of every move fits its sprites, among mobs all roun
         var drew: usize = 0;
         for (0..case.held + 260) |tick| {
             game.player.blood.stacks = 5;
-            const again = case.held == 1 and tick % 20 == 0 and tick < 100;
+            const again = case.held == 1 and tick % case.every == 0 and tick < 160;
             const pressed = tick < case.held or again;
             game.step(if (pressed) test_util.press(case.action) else .empty);
             var buffers: Sorted.Buffers(max_sprites + 400, 0) = .{};

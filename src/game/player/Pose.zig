@@ -221,6 +221,22 @@ const others = struct {
         .body = strips.bloodslash.sword,
         .beats = &.{ held_for(2, 7), held_for(1, 6), held_for(3, 9), held_for(4, 1) },
     };
+    pub const blood_thrust: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(0, 8), held_for(3, 16), held_for(4, 1) },
+    };
+    // his hands never rest while the storm goes on
+    pub const blood_storm: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{
+            held_for(1, 5), held_for(2, 4), held_for(3, 5), held_for(0, 4),
+        },
+        .loops = 4,
+    };
+    pub const blood_last: Pose = .{
+        .body = strips.bloodslash.sword,
+        .beats = &.{ held_for(0, 6), held_for(1, 14), held_for(4, 1) },
+    };
     pub const forge: Pose = .{
         .body = strips.bloodslash.sword,
         .beats = &.{ held_for(0, 12), held_for(4, 1) },

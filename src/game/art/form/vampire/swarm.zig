@@ -24,6 +24,7 @@ fn Picture(comptime rows: []const []const u8) type {
                     'n' => .navy,
                     'p' => .purple,
                     'r' => .red,
+                    'w' => .wine,
                     else => @compileError("a letter no picture uses"),
                 };
             };
@@ -40,41 +41,59 @@ fn stamp(pen: anytype, picture: type, x: f64, y: f64) void {
     };
 }
 
-// `flips`: turned to fly left (only a look from the side)
-fn silhouette(
-    pen: anytype,
-    picture: type,
-    left: f64,
-    top: f64,
-    color: ?palette.Color,
-    flips: bool,
-) void {
-    for (picture.px, 0..) |row, j| for (row, 0..) |own, i| {
-        const across = if (flips) row.len - 1 - i else i;
-        if (own != .clear) pen.put(left + float(across), top + float(j), color orelse own);
-    };
-}
+/// a bat's drawing grows with the set's level: small, middle, then the broad black one, the only
+/// one whose eyes burn red (the user 2026-12-22)
+pub const Size = enum {
+    small,
+    middle,
+    broad,
 
-/// the bat's look, on trial (the user 2026-12-22: "not like we agreed on"): the frayed one of the
-/// mockups; the swarm of 2026-12-04, small, solid, two red eyes; broad membranes; half turned into
-/// its way, the near wing the bigger
-const Look = enum { frayed, swarm, broad, turned };
-const look: Look = @field(Look, @import("bat_look.zig").name);
+    pub fn of(level: usize) Size {
+        return switch (level) {
+            0, 1 => .small,
+            2 => .middle,
+            else => .broad,
+        };
+    }
 
-// the wing beat: up, level, down; the small bat is every other look's echo: it shrinks behind it
-const small = .{
-    Picture(&.{ "k.....k", "kkk.kkk", ".krkrk.", "...k..." }),
-    Picture(&.{ ".......", "..k.k..", "kkrkrkk", "k.kkk.k" }),
-    Picture(&.{ "..k.k..", ".krkrk.", "kkkkkkk", "k.....k" }),
+    /// how much further apart than the small ones they fly, so each is seen by itself
+    pub fn apart(size: Size) f64 {
+        return switch (size) {
+            .small => 1,
+            .middle => 1.3,
+            .broad => 1.75,
+        };
+    }
+
+    /// px across, wing tip to wing tip
+    pub fn across(size: Size) usize {
+        return switch (size) {
+            .small => drawn.small[0].w,
+            .middle => drawn.middle[0].w,
+            .broad => drawn.broad[0].w,
+        };
+    }
 };
-const beats = switch (look) {
-    .frayed => .{
-        Picture(&.{ "n..k.k..n", "kn.krk.nk", ".nkkkkkn.", "....k...." }),
-        Picture(&.{ "...k.k...", ".nnkrknn.", "nnkkkkknn", "k.n.k.n.k" }),
-        Picture(&.{ "...k.k...", "...krk...", ".nnkkknn.", "nk.n.n.kn" }),
-    },
-    .swarm => small,
-    .broad => .{
+
+// the wing beat: up, level, down
+const drawn = struct {
+    const small = .{
+        Picture(&.{ "k.....k", "kkk.kkk", ".kwkwk.", "...k..." }),
+        Picture(&.{ ".......", "..k.k..", "kkwkwkk", "k.kkk.k" }),
+        Picture(&.{ "..k.k..", ".kwkwk.", "kkkkkkk", "k.....k" }),
+    };
+    const middle = .{
+        Picture(&.{
+            "k.......k", "kk.k.k.kk", "knkkkkknk", ".nkwkwkn.", "..kkkkk..", "....k....",
+        }),
+        Picture(&.{
+            ".........", "...k.k...", ".kkkkkkk.", "knnwkwnnk", "kn.kkk.nk", "....k....",
+        }),
+        Picture(&.{
+            "...k.k...", "..kkkkk..", ".knwkwnk.", "knnkkknnk", "kn..k..nk", "k.......k",
+        }),
+    };
+    const broad = .{
         Picture(&.{
             "k...........k", "kk..k...k..kk", "knk.kkkkk.knk", "knnkkrkrkknnk", ".knnkkkkknnk.",
             "..kk.kkk.kk..", "......k......",
@@ -87,25 +106,9 @@ const beats = switch (look) {
             "....k...k....", "....kkkkk....", ".kkkkrkrkkkk.", "knnnkkkkknnnk", "knnk.kkk.knnk",
             "knk...k...knk", "k...........k",
         }),
-    },
-    .turned => .{
-        Picture(&.{
-            "k.......k..", "kk.k.k.kk..", "knk.kkkknk.",
-            "knnkkrkrnk.", "knnnkkkkk..", ".kk.kkk....",
-            "..k..k.....",
-        }),
-        Picture(&.{
-            "...........", "....k.k....", ".kkkkkkkkk.",
-            "knnnkrkrknk", "knnnkkkkk.k", "k.kk.kk....",
-            "..k........",
-        }),
-        Picture(&.{
-            "....k.k....", "....kkkk...", ".kkkkrkrkk.",
-            "knnnkkkkknk", "knnk.kk..nk", "kn........k",
-            "k..........",
-        }),
-    },
+    };
 };
+const beats = drawn.small.len;
 const folded = Picture(&.{ "k.k", "krk", "nkn", ".n." });
 const puffs = .{
     Picture(&.{ ".pn.", "pnnn", "nnnk", ".nk." }),
@@ -113,15 +116,17 @@ const puffs = .{
     Picture(&.{ "nk", "k." }),
 };
 
-pub fn bat(pen: anytype, x: f64, y: f64, phase: usize) void {
-    switch (phase % beats.len) {
-        inline 0...beats.len - 1 => |k| stamp(pen, beats[k], x, y),
-        else => unreachable,
+pub fn bat(pen: anytype, x: f64, y: f64, phase: usize, size: Size) void {
+    switch (size) {
+        inline else => |own| switch (phase % beats) {
+            inline 0...beats - 1 => |k| stamp(pen, @field(drawn, @tagName(own))[k], x, y),
+            else => unreachable,
+        },
     }
 }
 
 pub fn beat(t: usize, seed: usize) usize {
-    return (t + seed) % 4 % 3;
+    return (t + seed) % 4 % beats;
 }
 
 /// folded, holding on to the coat
@@ -137,60 +142,27 @@ pub fn puff(pen: anytype, x: f64, y: f64, size: usize) void {
     }
 }
 
-const trail_reach: f64 = 22;
-
-/// a bat with its flight fx: its shadow on the `ground` below, its echoes back along its move
-/// (dx, dy: this frame's step)
+/// a bat in flight over its shadow on the `ground` below; nothing bat shaped trails it (its echoes
+/// read as more, smaller bats: the user 2026-12-22)
 pub fn flyer(
     pen: anytype,
     x: f64,
     y: f64,
-    dx: f64,
-    dy: f64,
     t: usize,
     seed: usize,
     ground: f64,
+    size: Size,
 ) void {
     const height = ground - y;
     if (height > 3 and height < 48) {
-        const half: f64 = if (height < 16) 2 else 1;
+        const wide: f64 = @floatFromInt(size.across() / 4 + 1);
+        const half = if (height < 16) wide else wide - 1;
         var sx = -half;
         while (sx <= half) : (sx += 1) {
             if (pen.kept(x + sx, ground + 1, 0.7)) pen.put(x + sx, ground + 1, .navy);
         }
     }
-    const len = trig.hypot(dx, dy);
-    if (len > 1.2) {
-        const back = [2]f64{ -dx / len, -dy / len };
-        echoes(pen, .{ x, y }, back, @min(trail_reach, len * 5), t, seed);
-    }
-    if (look != .turned) return bat(pen, x, y, beat(t, seed));
-    switch (beat(t, seed)) {
-        inline 0...beats.len - 1 => |k| {
-            const picture = beats[k];
-            const left = @round(x - @as(f64, @floatFromInt(picture.w)) / 2);
-            const top = @round(y - @as(f64, @floatFromInt(picture.h)) / 2);
-            silhouette(pen, picture, left, top, null, dx < 0);
-        },
-        else => unreachable,
-    }
-}
-
-// the trail (round 7 pick): its own shape left behind twice, purple then navy, no line
-fn echoes(pen: anytype, at: [2]f64, back: [2]f64, reach: f64, t: usize, seed: usize) void {
-    for ([_]palette.Color{ .purple, .navy }, 0..) |color, k| {
-        const d = reach * (0.4 + 0.45 * float(k));
-        if (d < 5) continue;
-        switch (beat(t + 4 - k * 2, seed)) {
-            inline 0...beats.len - 1 => |phase| {
-                const picture = if (look == .frayed) beats[phase] else small[phase];
-                const left = @round(at[0] + back[0] * d - @as(f64, @floatFromInt(picture.w)) / 2);
-                const top = @round(at[1] + back[1] * d - @as(f64, @floatFromInt(picture.h)) / 2);
-                silhouette(pen, picture, left, top, color, look == .turned and back[0] > 0);
-            },
-            else => unreachable,
-        }
-    }
+    bat(pen, x, y, beat(t, seed), size);
 }
 
 /// the coat letting bats out (or taking them back): a puff of dark mist and membrane flecks
@@ -343,8 +315,8 @@ pub const cloud = struct {
     pub fn count(level: usize) usize {
         return switch (level) {
             0, 1 => 9,
-            2 => 14,
-            else => 22,
+            2 => 12,
+            else => 16,
         };
     }
 
@@ -378,8 +350,8 @@ pub const cloud = struct {
         const lead = vampire_ink.ease_out(out / sweep);
         return switch (level) {
             0, 1 => 6,
-            2 => 6 + lead * 10,
-            else => 9 + lead * 10,
+            2 => 6 + lead * 12,
+            else => 10 + lead * 16,
         };
     }
 
@@ -387,7 +359,11 @@ pub const cloud = struct {
     /// sweep, then off (level 1) or in a loop home to him, `home` (ahead, aside) from where he
     /// let go; null once gone
     pub fn at(level: usize, b: usize, out: f64, t: f64, home: [2]f64) ?Place {
-        const deep: f64 = if (level >= 3) 28 else 18;
+        const deep: f64 = switch (level) {
+            0, 1 => 18,
+            2 => 26,
+            else => 44,
+        };
         var ahead = front(level, out) - noise(b, 7) * deep;
         const aside = (noise(b, 3) - 0.5) * 2 * spread(level, out);
         var up = 14 - trig.sin(t * 0.7 + float(b) * 1.9) * 2;
@@ -490,20 +466,27 @@ pub const ward = struct {
     pub const Ring = struct { rx: f64, ry: f64, up: f64, turn: f64 };
 
     /// the ward let out: the mockup's one ring, held wards wider ones round it
-    pub fn free_ring(k: usize) Ring {
+    pub fn free_ring(k: usize, size: Size) Ring {
         const n = float(k);
-        return .{ .rx = 18 + 6 * n, .ry = 6 + 1.8 * n, .up = 12 + 2.5 * n, .turn = 0.32 };
+        const wide = size.apart();
+        return .{
+            .rx = (18 + 6 * n) * wide,
+            .ry = (6 + 3 * n) * wide,
+            .up = 12 + 2.5 * n * wide,
+            .turn = 0.32 / wide,
+        };
     }
 
     /// the ward still held: tighter, each ring further out turning the other way
-    pub fn held_ring(k: usize) Ring {
+    pub fn held_ring(k: usize, size: Size) Ring {
         const n = float(k);
+        const wide = size.apart();
         const way: f64 = if (k % 2 == 0) 1 else -1;
         return .{
-            .rx = 14 + 6 * n,
-            .ry = 4.5 + 1.8 * n,
-            .up = 11 + 2.5 * n,
-            .turn = (0.3 - 0.05 * n) * way,
+            .rx = (14 + 6 * n) * wide,
+            .ry = (4.5 + 3.2 * n) * wide,
+            .up = 11 + 2.5 * n * wide,
+            .turn = (0.3 - 0.05 * n) * way / wide,
         };
     }
 
@@ -531,11 +514,13 @@ pub const ward = struct {
     }
 
     /// the wind the ring drags round
-    pub fn wind(pen: anytype, cx: f64, gy: f64, t: usize) void {
+    pub fn wind(pen: anytype, cx: f64, gy: f64, t: usize, size: Size) void {
+        const ring = free_ring(0, size);
         for (0..18) |k| {
             if ((k + t) % 3 != 0) continue;
-            const a = float(k) / 18 * tau + float(t) * 0.32;
-            pen.put(cx + trig.cos(a) * 17, gy - 12 + trig.sin(a) * 5.5, .navy);
+            const a = float(k) / 18 * tau + float(t) * ring.turn;
+            const y = gy - 12 + trig.sin(a) * (ring.ry - 0.5);
+            pen.put(cx + trig.cos(a) * (ring.rx - 1), y, .navy);
         }
     }
 
@@ -614,10 +599,10 @@ pub const charge = struct {
     }
 
     /// the wind the near side of each ring drags round once it fills
-    pub fn wind(pen: anytype, cx: f64, gy: f64, t: usize, filled: f64) void {
+    pub fn wind(pen: anytype, cx: f64, gy: f64, t: usize, filled: f64, size: Size) void {
         for (0..ward.rings) |k| {
             if (filled * ward.rings - float(k) <= 0) continue;
-            const ring = ward.held_ring(k);
+            const ring = ward.held_ring(k, size);
             const way: f64 = if (k % 2 == 0) 1 else -1;
             for (0..24) |dot| {
                 if ((dot + t) % 3 != 0) continue;
@@ -679,12 +664,13 @@ pub const rush = struct {
 
     /// bat `b` of the arrowhead whose tip is `front` px ahead; `loose`: 0 as seen from the side,
     /// 1 seen along its way, broader, deeper and ragged (the bats side by side, not stacked)
-    pub fn at(b: usize, front: f64, t: f64, loose: f64) Place {
-        const row = float(b / 6) * (1 + 0.6 * loose);
-        const col = float(b % 6) - 2.5;
+    pub fn at(b: usize, front: f64, t: f64, loose: f64, size: Size) Place {
+        const wide = size.apart();
+        const row = float(b / 6) * (1 + 0.6 * loose) * wide;
+        const col = (float(b % 6) - 2.5) * wide;
         return .{
-            .ahead = front - row * 4 - @abs(col) * 3.5 - loose * noise(b, 51) * 12,
-            .aside = col * 2.6 * (1 + loose) + loose * (noise(b, 52) - 0.5) * 16,
+            .ahead = front - row * 8 - @abs(col) * 3.5 - loose * noise(b, 51) * 12,
+            .aside = col * 4 * (1 + 0.4 * loose) + loose * (noise(b, 52) - 0.5) * 8,
             .up = 13 - trig.sin(t * 0.8 + float(b) * 1.7) * 1.5,
         };
     }

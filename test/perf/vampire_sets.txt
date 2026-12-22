@@ -1,5 +1,5 @@
 # perf scene: the vampire's sets at level 3 in a crowd of sixteen, the frames with the most drawn fx:
-# thirty bats held then the rush, the whirl held then its blades shot, the abyss
+# thirty bats held then the rush, the whirl held then its blades shot, the swords' storm, the abyss
 pause
 fx impact off
 clock 12
@@ -35,6 +35,42 @@ hold heavy
 step 110
 release
 step 50
+blood 5
+tap attack
+step 19
+tap attack
+step 19
+tap attack
+step 19
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+tap attack
+step 8
+step 40
 weapon shadow
 hold heavy
 step 90

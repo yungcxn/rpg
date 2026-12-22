@@ -157,13 +157,14 @@ pub fn hungry_pool(pen: anytype, cx: f64, ground: f64, rx: f64, t: usize) void {
 
 /// his shadow running along the ground from `tail` to its front at `head`: a band of night swelling
 /// from a thread to a round front, navy at its edges and rimmed purple where it leads, flecks
-/// thrown off it (points on the ground line)
-pub fn streak(pen: anytype, tail: [2]f64, head: [2]f64, t: usize) void {
+/// thrown off it (points on the ground line); `broad` px either side at its front as seen down the
+/// screen
+pub fn streak(pen: anytype, tail: [2]f64, head: [2]f64, broad: f64, t: usize) void {
     const run = [2]f64{ head[0] - tail[0], head[1] - tail[1] };
     const steep = @abs(run[1]) > @abs(run[0]);
     const long: usize = if (steep) 1 else 0;
     // the ground lies flat: a band down the screen shows its whole width, one across it less
-    const widest: f64 = if (steep) 3.5 else 2.6;
+    const widest: f64 = if (steep) broad else broad * 0.75;
     const px: usize = @intFromFloat(@round(@abs(run[long])));
     const onward: f64 = if (run[long] > 0) 1 else -1;
     for (0..px + 1) |k| {
@@ -203,14 +204,14 @@ fn square(v: f64) f64 {
 }
 
 /// a jaw of night snapping up out of the ground round a mob's legs: two fanged arcs closing,
-/// ink with a purple rim, snow fangs; `bite` 0 open .. 1 shut
-pub fn jaw(pen: anytype, x: f64, ground: f64, bite: f64, t: usize) void {
-    const gap = 9 * (1 - bite) + 2;
+/// ink with a purple rim, snow fangs, `half` px either side; `bite` 0 open .. 1 shut
+pub fn jaw(pen: anytype, x: f64, ground: f64, half: f64, bite: f64, t: usize) void {
+    const gap = half * (1 - bite) + 2;
     for (0..2) |side| {
         const upper = side == 0;
-        var dx: f64 = -9;
-        while (dx <= 9) : (dx += 1) {
-            const arc = (1 - (dx / 9) * (dx / 9)) * gap;
+        var dx: f64 = -half;
+        while (dx <= half) : (dx += 1) {
+            const arc = (1 - (dx / half) * (dx / half)) * gap;
             const y = ground - 2 - arc * 0.6 + (if (upper) -arc * 0.4 else 0);
             const px = x + dx * (if (upper) @as(f64, -1) else 1) * 0.95;
             pen.put(px, y, .ink);

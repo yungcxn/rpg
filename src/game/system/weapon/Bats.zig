@@ -17,6 +17,7 @@ const Blow = @import("Blow.zig");
 const Player = @import("../../Player.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const strips = @import("../../art/form/vampire/strips.zig");
+const swarm = @import("../../art/form/vampire/swarm.zig");
 const trig = @import("../../art/form/vampire/trig.zig");
 const player_look = @import("../../player/look.zig");
 const Flick = @import("Bats/Flick.zig");
@@ -56,12 +57,13 @@ pub const Point = struct {
     }
 
     /// a bat's own hit box there, over the ground it flies above
-    pub fn box(point: Point) [4]i32 {
+    pub fn box(point: Point, level: usize) [4]i32 {
         const middle = fixed.from_floats(.{ point.x, point.ground - bite_up });
-        return fixed.box_about(middle, bat_size);
+        const across: i32 = @intCast(swarm.Size.of(level).across());
+        return fixed.box_about(middle, .{ across + 2, bite_down });
     }
 };
-const bat_size = @Vector(2, i32){ 9, 10 };
+const bite_down = 10;
 const bite_up = 8;
 
 pub const Flock = struct {

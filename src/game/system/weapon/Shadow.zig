@@ -48,16 +48,20 @@ pub const none = std.math.maxInt(u8);
 // a drawn frame of the mockups
 const tick_frames = 2;
 
-// the jaws and the pools reach this far for a mob ahead; with none they open this far ahead (px,
-// his feet to its ground)
+// the held pools reach this far for a mob ahead; with none they open this far ahead (px, his feet
+// to its ground)
 const reach = 96;
 const bare_reach = 48;
 
-// his shadow on its way to a mob (`mob`, or none: a spot), then the jaw snapped up there
+// his shadow running straight ahead, never steered (the user 2026-12-22), then the jaw snapped up
+// under the first foe it met, or at its reach's end
 const Jaw = struct {
     tick: u32 = 0,
     live: bool = false,
-    // ticks it runs before it snaps
+    level: u2 = 1,
+    dir: SheetStrip.Dir = .right,
+    // still on its way; the ticks it ran once it snapped
+    running: bool = false,
     run: u8 = 0,
     mob: u8 = none,
     // it bit: the mob jolts and bleeds
@@ -85,13 +89,17 @@ const mark_most = 12;
 pub const mark_ticks = 48;
 // ticks past the snap its look is gone
 const jaw_ticks = 40;
-// px a tick it runs at its longest, and the least and most ticks it takes
+// px a tick it runs, from so far before his feet, px it runs at most by level
 const run_px = 7;
-const run_least = 6;
-const run_most = 14;
+const run_start = 10;
+const jaw_reaches = [3]f32{ 80, 94, 108 };
 const jaw_hold = 24;
-// half the jaw across, up and down: what stands in it is bitten when it ran for no mob
-const jaw_half = [2]f32{ 10, 8 };
+/// px either side of the jaw's middle, across the screen and up it, by level: what it bites
+pub const jaw_halves = [3][2]f32{ .{ 14, 10 }, .{ 16, 12 }, .{ 18, 14 } };
+// what stands in a held pool that opened on a spot is caught
+const pool_half = [2]f32{ 10, 8 };
+// px either side of his way a held pool spreads over
+const pool_lane = 24;
 
 // a pool the held palm sends: it spreads to a mob, sinks and holds it, or lies open for one
 pub const Pool = struct {
@@ -212,6 +220,7 @@ pub fn cut(self: *Shadow, context: Context, blow: Blow) void {
     self.open_jaw(.{
         .tick = scene.tick,
         .live = true,
+        .level = scene.player.gain + 1,
         .mob = blow.mob,
         .bit = true,
         .from = at,
@@ -228,21 +237,18 @@ fn open_jaw(self: *Shadow, jaw: Jaw) void {
     self.next_jaw = (self.next_jaw + 1) % jaw_most;
 }
 
-/// his shadow leaves his feet for the nearest mob ahead in sight, or a spot
+/// his shadow leaves his feet along his way
 fn send(self: *Shadow, scene: Scene) void {
     const from = feet_of(scene.player);
-    const mob = self.nearest_ahead(scene, 0);
-    const at = if (mob) |i| ground_of(scene.mobs, i) else bare_spot(scene, from);
-    const far = distance(from, at);
-    const ticks: u8 = @intFromFloat(std.math.clamp(@round(far / run_px), run_least, run_most));
     self.open_jaw(.{
         .tick = scene.tick,
         .live = true,
-        .run = ticks,
-        .mob = mob orelse none,
+        .level = scene.player.gain + 1,
+        .dir = scene.player.dir,
+        .running = true,
         .hp = combat.leveled(scene.player.spec().damage, scene.player.gain),
         .from = from,
-        .at = at,
+        .at = from,
     });
     scene.play_at(.vamp_shadow_run, scene.player.feet_middle()[0]);
 }
@@ -253,21 +259,48 @@ fn running(self: *Shadow, context: Context) void {
     for (&self.jaws) |*jaw| {
         if (!jaw.live) continue;
         const age = scene.tick -% jaw.tick;
+        if (jaw.running) {
+            self.run_on(scene, jaw, age);
+            continue;
+        }
         if (age >= jaw.run + @as(u32, jaw_ticks)) {
             jaw.live = false;
             continue;
         }
         const follows = jaw.mob != none and mobs.alive(jaw.mob);
         if (follows and age <= jaw.run + @as(u32, jaw_hold)) jaw.at = ground_of(mobs, jaw.mob);
-        if (age != jaw.run or jaw.bit) continue;
-        scene.play_at(.vamp_shadow_jaw, fixed.from_float(jaw.at[0]));
-        if (!follows) jaw.mob = in_jaw(mobs, jaw.at) orelse none;
-        cut_objects(scene, about(jaw.at, jaw_half));
-        if (jaw.mob == none) continue;
-        jaw.bit = true;
-        bite(scene, jaw.mob, jaw.hp, jaw_hold);
-        self.mark(scene, jaw.mob, .jaw);
     }
+}
+
+// a step further: it snaps on the first foe its front meets, before a wall or at its reach's end
+fn run_on(self: *Shadow, scene: Scene, jaw: *Jaw, age: u32) void {
+    const half = jaw_halves[jaw.level - 1];
+    const reached = jaw_reaches[jaw.level - 1];
+    const front = @min(reached, run_start + run_px * @as(f32, @floatFromInt(age)));
+    const next = on_way(jaw.dir, jaw.from, front);
+    const blocked = walled(next);
+    if (!blocked) jaw.at = next;
+    const met = in_jaw(scene.mobs, jaw.at, half, jaw.from);
+    const box = about(jaw.at, half);
+    const at_dummy = fixed.overlaps(box, Dummy.body(game_overworld.built.dummy));
+    if (met == null and !at_dummy and !blocked and front < reached) return;
+    jaw.running = false;
+    jaw.run = @intCast(age);
+    scene.play_at(.vamp_shadow_jaw, fixed.from_float(jaw.at[0]));
+    cut_objects(scene, box);
+    const i = met orelse {
+        if (at_dummy) {
+            const dummy = Dummy.feet(game_overworld.built.dummy);
+            const side: i8 = if (fixed.float_of(dummy[0]) < jaw.from[0]) -1 else 1;
+            fight_hit.hit_dummy(scene, side, jaw.hp, .flown);
+        }
+        return;
+    };
+    jaw.mob = i;
+    jaw.at = ground_of(scene.mobs, i);
+    jaw.bit = true;
+    bite(scene, i, jaw.hp, jaw_hold);
+    self.mark(scene, i, .jaw);
 }
 
 // from below no shell turns it: the mob is torn out of its guard first, then bitten and held
@@ -301,15 +334,22 @@ fn wound(scene: Scene, i: usize) void {
     _ = scene.statuses.inflict(i, .wound, Status.max_for(scene.mobs.kind[i], .wound), 1);
 }
 
-fn in_jaw(mobs: *const Mobs, at: [2]f32) ?u8 {
+// the mob standing within `half` px of `at`, the one nearest `from`
+fn in_jaw(mobs: *const Mobs, at: [2]f32, half: [2]f32, from: [2]f32) ?u8 {
+    var best: ?u8 = null;
+    var best_far = std.math.floatMax(f32);
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const ground = ground_of(mobs, i);
         const off = [2]f32{ @abs(ground[0] - at[0]), @abs(ground[1] - at[1]) };
-        const half = @as(f32, @floatFromInt(mobs.row(i).body[2])) / 2;
-        if (off[0] <= jaw_half[0] + half and off[1] <= jaw_half[1]) return @intCast(i);
+        const body = @as(f32, @floatFromInt(mobs.row(i).body[2])) / 2;
+        if (off[0] > half[0] + body or off[1] > half[1]) continue;
+        const far = distance(from, ground);
+        if (far >= best_far) continue;
+        best = @intCast(i);
+        best_far = far;
     }
-    return null;
+    return best;
 }
 
 // ---- the held palm
@@ -401,7 +441,7 @@ fn holding(self: *Shadow, scene: Scene, pool: *Pool, k: usize) void {
     const age = scene.tick -% pool.tick;
     if (pool.mob == none) {
         if (age < spread_ticks) return;
-        const i = in_jaw(mobs, pool.at) orelse return;
+        const i = in_jaw(mobs, pool.at, pool_half, pool.at) orelse return;
         for (self.pools) |other| if (other.live and other.mob == i) return;
         pool.mob = i;
         pool.tick = scene.tick -% spread_ticks;
@@ -737,8 +777,8 @@ fn nearest_ahead(_: *const Shadow, scene: Scene, taken: u32) ?u8 {
             .down => .{ off[1], @abs(off[0]) },
             .up => .{ -off[1], @abs(off[0]) },
         };
-        // a cone: no wider than it is far, with room for what stands right beside him
-        if (forward < 0 or across > forward + 12) continue;
+        // the lane before him, narrower right beside him: it spreads ahead, it seeks nobody
+        if (forward < 0 or across > @min(forward + 12, pool_lane)) continue;
         const far = @sqrt(off[0] * off[0] + off[1] * off[1]);
         if (far >= best_far) continue;
         const cover = &game_overworld.built.cover;

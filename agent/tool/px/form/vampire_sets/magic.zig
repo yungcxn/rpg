@@ -365,110 +365,6 @@ fn thorns(c: Canvas, cx: f64, r: f64, age: usize, t: usize, half: RingHalf) void
 // handle and a sword not just looking like a popsicle"; the great sword was boring; the heavy
 // and heavy hold get "more of that sword stuff", the blood rain a seen source
 
-const light_frames = vampire_sets.frames;
-const light_cx: f64 = 40;
-const light_mob: f64 = 76;
-const light_far: f64 = 142;
-const strikes = [_]usize{ 13, 21, 26 };
-
-/// the light's swings (the same for every level, so the levels compare; round 5: never from
-/// above; round 6: "should not autotarget enemy and work in a certain range but swing in front
-/// of the player"): from the shoulder a slash down across the front, a curl up, a backhand, drawn
-/// back level, a thrust out to the reach's end (about 50 px), home; a crab past the reach is
-/// never touched
-const light_flight: blades.Flight = .{
-    .keys = &blades.swings_right,
-    .origin = .{ light_cx, gy },
-};
-
-const light_pose = vampire_sets.timeline(&.{
-    .{ 0, 4 }, .{ 1, 9 }, .{ 2, 5 }, .{ 3, 8 }, .{ 2, 5 }, .{ 3, 4 }, .{ 6, 6 }, .{ 4, 10 },
-    .{ 7, 5 },
-});
-
-/// the living sword (light) by level: conducted, never in the hand; a thread of blood from the
-/// fingers to the hilt, drops shed along its flight; level 2 a drip trail, level 3 two ghosts
-/// of it following and a burning core
-fn living_sword(env: Env, comptime level: u2) ![]Canvas {
-    const cast = try vampire_sets.Cast.load(env, "conduct");
-    const out = try env.arena.alloc(Canvas, light_frames);
-    const b = blades.blade_of(level);
-    for (out, 0..) |*c, t| {
-        c.* = try env.canvas(81);
-        const tf = float(t);
-        var cut: ?usize = null;
-        var cuts: f64 = 0;
-        for (strikes) |s| if (ink.since(t, s)) |a| {
-            cut = a;
-            cuts += 1;
-        };
-        vampire_sets.shield(c.*, light_cx, gy, cuts / 3, t, .back);
-        vampire_sets.fx_shadow(c.*, light_cx, gy, 6);
-        try vampire_sets.crab(c.*, env.arena, cast, t, .{
-            .x = light_mob + cuts * 2 + (if (cut) |a| @min(2, float(a)) else 0),
-            .gy = gy,
-            .hurt = if (cut) |a| (if (a < 6) a / 2 else null) else null,
-            .flash = cut == 0,
-            .dark = 0.1 * cuts,
-        });
-        try vampire_sets.crab(c.*, env.arena, cast, t, .{ .x = light_far, .gy = gy });
-        const frame = light_pose[t];
-        try cast.vampire.put(env.arena, c.*, frame, light_cx, gy, .{});
-        const f = light_flight.seen(tf);
-        const ground_y = gy + 1;
-        if (f.at[1] < gy - 4) {
-            const sx = f.at[0] + @cos(f.angle) * b.length * 0.5;
-            blades.flight_shadow(c.*, sx, ground_y);
-        }
-        if (t >= 4 and t < 52) {
-            const hand = cast.vampire.mark("hand", frame, light_cx, gy);
-            blades.flight_thread(c.*, .{ hand.x + 2, hand.y }, f.at, t);
-        }
-        blades.flight_smear(c.*, light_flight, tf, b);
-        if (level == 3) for ([_]f64{ 2, 1 }) |lag| {
-            const ghost = light_flight.seen(tf - lag);
-            blades.sword(c.*, ghost.at, ghost.angle, b, t, 0.55 - lag * 0.2);
-        };
-        if (level >= 2) blades.flight_drips(c.*, light_flight, tf, t, ground_y);
-        blades.sword(c.*, f.at, f.angle, b, t, 1);
-        for (strikes, 0..) |s, k| if (ink.since(t, s)) |a| {
-            ink.hit(c.*, light_mob - 6 + float(k), gy - 11, a, k == 2 or level == 3);
-            ink.spray(
-                c.*,
-                light_mob - 6,
-                gy - 10,
-                gy,
-                a,
-                k * 13 + 3,
-                5 + 2 * @as(usize, level),
-                -1.2 - float(k) * 0.4,
-                1.8,
-            );
-            if (a < 3) blades.star(
-                c.*,
-                .{ light_mob - 6, gy - 11 },
-                4 + float(level) * 2,
-                3,
-                &.{ .snow, .pink, .red },
-            );
-        };
-        vampire_sets.shield(c.*, light_cx, gy, cuts / 3, t, .front);
-    }
-    return out;
-}
-
-fn sword1(env: Env) ![]Canvas {
-    return living_sword(env, 1);
-}
-
-fn sword2(env: Env) ![]Canvas {
-    return living_sword(env, 2);
-}
-
-fn sword3(env: Env) ![]Canvas {
-    return living_sword(env, 3);
-}
-
 const forge_frames = 72;
 const forge_open = 4;
 const forge_full = 34;
@@ -965,9 +861,6 @@ const h = vampire_sets.side_h;
 const n = vampire_sets.frames;
 
 pub const strips = [_]FormStrip{
-    .{ .name = "set_sword1", .frames = n, .make = sword1, .w = w, .h = h },
-    .{ .name = "set_sword2", .frames = n, .make = sword2, .w = w, .h = h },
-    .{ .name = "set_sword3", .frames = n, .make = sword3, .w = w, .h = h },
     .{ .name = "set_forge", .frames = forge_frames, .make = forge, .w = w, .h = h },
     .{ .name = "set_whirl1", .frames = n, .make = heavy_whirl1, .w = w, .h = h },
     .{ .name = "set_whirl2", .frames = n, .make = heavy_whirl2, .w = w, .h = h },

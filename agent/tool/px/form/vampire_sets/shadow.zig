@@ -43,7 +43,7 @@ fn jaws(env: Env) ![]Canvas {
                 mob_x - 10,
                 float(a) / 10,
             ) else cx + 4;
-            shadow.streak(c.*, .{ tail, gy }, .{ front, gy }, t);
+            shadow.streak(c.*, .{ tail, gy }, .{ front, gy }, 3.5, t);
         }
         if (snapped) |a| if (a < 16) {
             const rx = if (a < 12) 10 else 10 - float(a - 12) * 2.5;
@@ -63,7 +63,7 @@ fn jaws(env: Env) ![]Canvas {
         });
         if (snapped) |a| if (a < 10) {
             const shut = if (a < 2) float(a) / 2 else 1 - float(a - 2) / 8;
-            shadow.jaw(c.*, mob_x - 2, gy, shut, t);
+            shadow.jaw(c.*, mob_x - 2, gy, 9, shut, t);
             ink.hit(c.*, mob_x - 4, gy - 6, a, true);
             ink.spray(c.*, mob_x - 3, gy - 6, gy, a, 17, 6, -1.57, 1.6);
         };
@@ -101,7 +101,7 @@ fn jaws_hold(env: Env) ![]Canvas {
         vampire_sets.fx_shadow(c.*, cx, gy, 6);
         if (t >= hold_reach and t < hold_free + 6) {
             const front = ink.lerp(hand.x, mob_x - 2, reach);
-            shadow.streak(c.*, .{ hand.x, gy }, .{ front, gy }, t);
+            shadow.streak(c.*, .{ hand.x, gy }, .{ front, gy }, 3.5, t);
         }
         const bitten = held and (t - hold_sunk) % 9 < 2;
         try vampire_sets.crab(c.*, env.arena, cast, t, .{

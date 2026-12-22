@@ -52,14 +52,12 @@ pub const Bat = struct {
     lost: bool = false,
     // ticks it is in the air to its mob
     flight: u8 = flight_ticks,
-    // where it is this tick, last tick and the one before (its echoes' way)
-    trail: [3]Bats.Point = @splat(.{}),
+    // where it is this tick
+    at: Bats.Point = .{},
 };
 
-/// whether they hunt whatever is on the screen, on any side of him; else they are thrown straight
-/// ahead, at nobody, and bite what they meet
-const hunts = true;
-/// px from his feet the hunt reaches: what the screen shows (View.zig), across and down
+/// px from his feet they hunt, on any side of him (the user 2026-12-22): what the screen shows
+/// (View.zig), across and down
 const hunt = [2]f32{ 152, 84 };
 const hop_reach = fixed.sub(64);
 /// px a throw at nobody flies by its level
@@ -114,7 +112,7 @@ pub fn step(self: *Flick, bats: *Bats, context: Context) void {
                 continue;
             },
         }
-        remember(bat, scene.tick);
+        bat.at = point(bat, scene.tick);
     }
 }
 
@@ -140,7 +138,7 @@ pub fn call(self: *Flick, scene: Scene, phase: Phase) void {
         };
         if (phase == .come) continue;
         fling(scene, bat);
-        remember(bat, scene.tick);
+        bat.at = point(bat, scene.tick);
     }
     if (phase == .come) scene.play_at(.vamp_bats_in, scene.player.feet_middle()[0]);
 }
@@ -155,11 +153,6 @@ pub fn settle(self: *Flick) void {
 fn enter(bat: *Bat, tick: u32, phase: Phase) void {
     bat.phase = phase;
     bat.since = tick;
-}
-
-fn remember(bat: *Bat, tick: u32) void {
-    std.mem.copyBackwards(Bats.Point, bat.trail[1..], bat.trail[0..2]);
-    bat.trail[0] = point(bat, tick);
 }
 
 // where a bat out of the hand is at `tick`
@@ -190,9 +183,8 @@ fn point(bat: *const Bat, tick: u32) Bats.Point {
 fn fling(scene: Scene, bat: *Bat) void {
     const player = scene.player;
     bat.from = Bats.hand(player);
-    bat.trail = @splat(bat.from);
     bat.way = player.dir;
-    bat.mob = if (hunts) prey(scene, bat.lane) orelse nobody else nobody;
+    bat.mob = prey(scene, bat.lane) orelse nobody;
     bat.lost = bat.mob == nobody;
     bat.flight = flight_ticks;
     if (bat.lost) {
@@ -228,7 +220,6 @@ fn came_from(bat: *const Bat) @Vector(2, i32) {
 fn leave(scene: Scene, bat: *Bat) void {
     if (bat.phase == .come) {
         bat.from = Bats.hand(scene.player);
-        bat.trail = @splat(bat.from);
     } else bat.from = point(bat, scene.tick);
     enter(bat, scene.tick, .away);
 }
@@ -236,7 +227,7 @@ fn leave(scene: Scene, bat: *Bat) void {
 // out of the hand it bites the first body it meets, the one it was thrown at or not
 fn fly(self: *Flick, bats: *Bats, scene: Scene, bat: *Bat, age: u32) void {
     follow(scene, bat);
-    const box = point(bat, scene.tick).box();
+    const box = point(bat, scene.tick).box(bat.level);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or !fixed.overlaps(box, scene.mobs.body_of(i))) continue;
         bat.mob = @intCast(i);

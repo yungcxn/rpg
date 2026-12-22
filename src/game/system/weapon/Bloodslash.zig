@@ -1,12 +1,12 @@
-//! the vampire's Bloodslash: the flying sword, the forged great sword, the whirl of thin blades
+//! the vampire's Bloodslash: the two swords' duel and storm, the great sword, the whirl of blades
 
-// every move is paid in blood stacks, never his own hp (fight/form/vampire/
-// bloodslash.zig); the drawn swords' ways are art/form/vampire/blades.zig's, so a cut falls where
-// one is seen
+// every move is paid in blood stacks, never his own hp (fight/form/vampire/bloodslash.zig); the
+// drawn swords' ways are art/form/vampire/duel.zig's and blades.zig's, so a cut falls where one is
+// seen
 
 // a move of this set was made since the last reset: only then anything here can be live
 awake: bool = false,
-sword: Sword = .{},
+duel: Duel = .{},
 // the circle he holds open, the great sword let fly out of it
 forge: Forge = .{},
 great: Great = .{},
@@ -42,7 +42,7 @@ const vampire_ink = @import("../../art/form/vampire/ink.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Blow = @import("Blow.zig");
-const Sword = @import("Bloodslash/Sword.zig");
+const Duel = @import("Bloodslash/Duel.zig");
 const Forge = @import("Bloodslash/Forge.zig");
 const Great = @import("Bloodslash/Great.zig");
 const Whirl = @import("Bloodslash/Whirl.zig");
@@ -66,7 +66,7 @@ pub const Mark = struct {
     x: f32 = 0,
     ground: f32 = 0,
 
-    pub const Kind = enum { cut, thrust, great, whirl, shot };
+    pub const Kind = enum { cut, thrust, storm, great, whirl, shot };
 };
 const mark_most = 12;
 pub const mark_ticks = 100;
@@ -80,7 +80,7 @@ pub const spend_ticks = 18;
 pub fn reset(self: *Bloodslash, context: Context) void {
     if (!self.awake) return;
     self.awake = false;
-    self.sword.live = false;
+    self.duel.live = false;
     self.forge.open = false;
     self.forge.shut = Forge.shut_ticks;
     self.great.live = false;
@@ -111,7 +111,7 @@ pub fn step(self: *Bloodslash, context: Context, _: ?[4]i32) void {
     const motion = if (fights) player.spec().motion else null;
     Great.flying(self, context);
     Flung.all_flying(self, context);
-    Sword.swinging(self, context, motion);
+    Duel.duelling(self, context, motion);
     // a move refused leaves him standing: the rest reads the same tick's move
     Forge.forging(self, context, motion);
     Whirl.whirling(self, context, motion);

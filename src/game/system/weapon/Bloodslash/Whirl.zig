@@ -37,6 +37,8 @@ pub const gone_ticks = 18;
 const first_blades = 3;
 const join_every = 9;
 const part_ticks = 8;
+// ticks he settles after a pressed whirl
+const settle_ticks = 12;
 
 pub fn frames(self: Whirl) f64 {
     return float(self.k) / Bloodslash.tick_frames;
@@ -111,7 +113,10 @@ pub fn whirling(run: *Bloodslash, context: Context, motion: ?combat.Motion) void
     // a hold let go short of full goes on as the pressed whirl, from where it is
     if (pressed) player.mode_ticks = @max(player.mode_ticks, windup + whirl.k);
     if (pressed and whirl.k >= blades.whirl_of(whirl.level).spin_for * Bloodslash.tick_frames) {
-        return vanish(run, scene);
+        vanish(run, scene);
+        // the lower levels' shorter spin leaves him no longer standing after it
+        player.mode_ticks = @max(player.mode_ticks, player.spec().total() - settle_ticks);
+        return;
     }
     turn(run, scene);
     if (!holding) return;
@@ -120,7 +125,7 @@ pub fn whirling(run: *Bloodslash, context: Context, motion: ?combat.Motion) void
         scene.juice.shake = @max(scene.juice.shake, Bloodslash.full_shake);
     }
     if (whirl.level == 3) run.darken(scene, whirl.charge(), whirl_clear, 0);
-    const spent = whirl.k >= fight_form_vampire_bloodslash.whirl_most;
+    const spent = whirl.k >= fight_form_vampire_bloodslash.whirl_most[whirl.level - 1];
     const due = whirl.k > 0 and whirl.k % fight_form_vampire_bloodslash.whirl_paid_every == 0;
     if (!spent and (!due or run.pay(scene, fight_form_vampire_bloodslash.whirl_stacks))) return;
     if (!spent) scene.cue(.tired, scene.kit().tired, 0);

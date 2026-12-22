@@ -699,6 +699,9 @@ pub fn spec(self: *const Player) combat.Spec {
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
     if (self.niche.clings) move_spec.niche.lance = 0;
     if (self.gain > 0) move_spec.niche.lance += move_spec.niche.lance_gains[self.gain - 1];
+    if (self.gain > 0) if (move_spec.niche.from_second) |next| {
+        move_spec.chain = next;
+    };
     const sprung = self.niche.after_hop and move_spec.niche.spring > 0;
     if (sprung) move_spec.step = move_spec.niche.spring;
     if (move_spec.niche.whirls > 0) move_spec = combat.whirled(

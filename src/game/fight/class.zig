@@ -260,7 +260,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .bats = 2,
         .vein = 2,
         .shadow = 2,
-        .bloodslash = 2,
+        .bloodslash = 3,
         .beam_blue = 2,
         .beam_red = 2,
         .beam_green = 2,

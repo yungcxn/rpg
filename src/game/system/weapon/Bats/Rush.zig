@@ -42,8 +42,8 @@ pub const whole_after = 14;
 /// ticks after the landing the scar and ribbon are gone
 const trace_ticks = 60;
 const throw_speed = fixed.sub(3.2);
-// half the colony's breadth, its length behind its tip, px
-const half_broad = 11;
+// half the colony's breadth by level, its length behind its tip, px
+const half_broad = [3]i32{ 11, 14, 18 };
 const tip = 8;
 const tail = 16;
 // the wounds' drops leave once he stands again
@@ -159,9 +159,10 @@ fn swept(self: *const Rush, was: f32) [4]i32 {
     const front = Bats.beside(self.from, self.way, self.dashed + tip, 0);
     const a = fixed.px(fixed.from_floats(.{ @min(back[0], front[0]), @min(back[1], front[1]) }));
     const b = fixed.px(fixed.from_floats(.{ @max(back[0], front[0]), @max(back[1], front[1]) }));
+    const broad = half_broad[self.level - 1];
     const across: @Vector(2, i32) = switch (self.way) {
-        .left, .right => .{ 0, half_broad },
-        .up, .down => .{ half_broad, 0 },
+        .left, .right => .{ 0, broad },
+        .up, .down => .{ broad, 0 },
     };
     const corner = a - across;
     const size = b - a + across + across;

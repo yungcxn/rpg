@@ -18,7 +18,6 @@ const blood = @import("vampire_sets/blood.zig");
 const vampire_sets_shadow = @import("vampire_sets/shadow.zig");
 const magic = @import("vampire_sets/magic.zig");
 const drain3 = @import("vampire_sets/drain3.zig");
-const slashes = @import("vampire_sets/slashes.zig");
 
 pub const frames = 56;
 pub const side_w = 208;
@@ -128,7 +127,7 @@ pub fn shield(c: Canvas, cx: f64, gy: f64, stacks: f64, t: usize, half: Half) vo
 
 /// a bat in flight, its wing beat by phase (0 up, 1 level, 2 down)
 pub fn bat(c: Canvas, x: f64, y: f64, phase: usize) void {
-    swarm.bat(c, x, y, phase);
+    swarm.bat(c, x, y, phase, .broad);
 }
 
 pub const bat_beat = swarm.beat;
@@ -375,8 +374,7 @@ pub fn focus(c: Canvas, center: [2]f64, clear: f64, strength: f64, look: Focus, 
 }
 
 pub const strips = vampire_sets_talons.strips ++ vampire_sets_bats.strips ++ blood.strips ++
-    vampire_sets_shadow.strips ++ magic.strips ++ drain3.strips ++
-    slashes.strips;
+    vampire_sets_shadow.strips ++ magic.strips ++ drain3.strips;
 
 /// how far round the face mark (2 px in front of the eyes) the rig's eye pixels are looked for
 const eye_reach_back: f64 = 5;
@@ -402,8 +400,8 @@ pub fn eyes_flare(c: Canvas, rig: Rig, frame: usize, cx: f64, gy: f64) void {
 }
 
 /// a bat with its flight fx (src/game/art/form/vampire/swarm.zig)
-pub fn flyer(c: Canvas, x: f64, y: f64, dx: f64, dy: f64, t: usize, seed: usize, ground: f64) void {
-    swarm.flyer(c, x, y, dx, dy, t, seed, ground);
+pub fn flyer(c: Canvas, x: f64, y: f64, t: usize, seed: usize, ground: f64) void {
+    swarm.flyer(c, x, y, t, seed, ground, .broad);
 }
 
 pub fn puff(c: Canvas, x: f64, y: f64, size: usize) void {

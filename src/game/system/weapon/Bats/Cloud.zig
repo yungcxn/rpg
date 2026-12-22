@@ -57,11 +57,9 @@ pub fn arrival(b: usize, level: usize) u32 {
     if (b < level) return hold_from;
     if (b < first_bats) return hold_from + @as(u32, @intCast(b)) * 4;
     if (b < late) return hold_from + 12 + @as(u32, @intCast(b - first_bats)) * 2;
-    const more: u32 = @intCast(path.count(level) - late);
     const at: u32 = @intCast(b - late);
-    return fight_form_vampire_bats.cloud_from - 8 + if (more > bat_gap) at else at * 2;
+    return fight_form_vampire_bats.cloud_from - 8 + at * 2;
 }
-const bat_gap = 8;
 /// the tick of the press the light turns into the hold
 const hold_from: u32 = class.spec(.bats, .light1).windup;
 
@@ -182,7 +180,7 @@ fn pass(self: *Cloud, bats: *Bats, context: Context, point: Bats.Point, b: usize
     const scene = context.scene;
     const spec = class.spec(.bats, .channeled);
     const damage = combat.leveled(spec.damage, @intCast(self.level - 1));
-    const box = point.box();
+    const box = point.box(self.stage);
     if (!self.dummy_struck and fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
         self.dummy_struck = true;
         fight_hit.hit_dummy(scene, if (self.way == .left) -1 else 1, damage, .flown);

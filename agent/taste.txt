@@ -1172,3 +1172,16 @@ level upgrades "too boring": more detail (the handle), the scythe a bit shorter 
   22, 23 (the whirl): "id like more effects across the swords". 24 (the price): "not own blood".
   25: "singing blood. the dam. thin blades". 1 to 6, 8, 12, 14, 17, 18, 21 not named (taken as
   accepted). The next page "can be reduced - with only what i wanted from you now"
+2026-12-22 page 2026-12-22-vampire-form-2 (the vampire, round 2, 9 steps): 1 (the bats): "broad
+  wings, but you have many smaller bats between them i hope these are not individual bats. could we
+  maybe level? level 1 is the smaller bat and the max is the red eyed black bat. and id like to see
+  individual bats and not bats as particles it makes it harder to see which one is where. e.g. when
+  you call one, only one should come from the screen edge". 2 (the bats' light) "hunting". 3 (the
+  constant slashes): "the duel idea is good, align the sword better in front of the player, then use
+  the first slash, add 2 more and after that the storm should play as long as i spam the key in some
+  interval. but also adjust the storm redo it so it all fits. and id like to scale the sword attack
+  range visually on the sword with the swing and its hitbox across levels and enable the sword storm
+  in level 2". 6 (the jaws' shadow): "its not autotarget i hope and hits when it reaches the first
+  enemy in range. therefore make it bigger to hit easier". 7 (the whirl): "better, keep range
+  smaller and duration for lower levels". 8 (the dry blade): "idk what you show there lol". 9 (the
+  rip) "is right". 4, 5 not named (taken as accepted)

@@ -28,7 +28,7 @@ const tick_frames = Bats.tick_frames;
 
 // the most sprites a frame: the rush's thirty bats, its ribbon, scar and the bodies it tore; the
 // bites on a crowd stop at it
-pub const max_sprites = 1200;
+pub const max_sprites = 1350;
 const bite_most = 60;
 
 // a fx on him sorts just before or behind his body, one on a mob over the mob it is on
@@ -103,6 +103,8 @@ const Seen = struct {
     frame: usize,
     // the mockups' clock, a half a tick
     t: f64,
+    // one size for all his bats: the set's level
+    size: swarm.Size,
 
     fn of(
         sorted: *Sorted,
@@ -124,6 +126,7 @@ const Seen = struct {
             .feet = .{ feet[0] + body.x - still.x, feet[1] + body.y - still.y + sole },
             .frame = game.tick / tick_frames,
             .t = Bats.frames_of(game.tick),
+            .size = .of(@as(usize, game.skilltree.blade_gain(.bats)) + 1),
         };
     }
 
@@ -164,10 +167,8 @@ const Seen = struct {
         swarm.edge_tear(seen.pen(), x, y, age, seed);
     }
 
-    fn fly(seen: Seen, ink: anytype, at: [2]f64, before: [2]f64, seed: usize, ground: f64) void {
-        const dx = at[0] - before[0];
-        const dy = at[1] - before[1];
-        swarm.flyer(ink, at[0], at[1], dx, dy, seen.frame, seed, ground);
+    fn fly(seen: Seen, ink: anytype, at: [2]f64, seed: usize, ground: f64) void {
+        swarm.flyer(ink, at[0], at[1], seen.frame, seed, ground, seen.size);
     }
 
     // the ground's own blades: lit and dark
@@ -215,8 +216,7 @@ const Seen = struct {
             if (bat.phase != .ring) continue;
             const tick = seen.game.tick;
             const middle = seen.feet[1] - ward.ring(b / swarm.ward.a_ring).up;
-            const slot = ward.slot(b, feet, tick, 0);
-            const was = ward.slot(b, feet, tick, tick_frames);
+            const slot = ward.slot(b, feet, tick);
             const into = Bats.frames_of(seen.since(bat.since));
             const from = seen.stream(b, salt);
             const at = entering(from, slot, into);
@@ -224,7 +224,7 @@ const Seen = struct {
             if (into < swarm.tear_frames) seen.tear(from, @intFromFloat(into), b + 60);
             // its shadow goes round under it, no ruled line at his feet
             const ground = seen.feet[1] + slot[1] - middle;
-            seen.fly(seen.pen(), at, entering(from, was, into - 1), b, ground);
+            seen.fly(seen.pen(), at, b, ground);
         }
     }
 
@@ -242,9 +242,9 @@ const Seen = struct {
         if (ward.charging) {
             const filled = ward.filled(held);
             eyes.flare(ink, seen.body);
-            swarm.charge.wind(ink, x, y, seen.frame, filled);
+            swarm.charge.wind(ink, x, y, seen.frame, filled, seen.size);
             if (ward.full_at == null) swarm.charge.motes(ink, x, y, seen.frame, filled);
-        } else if (ward.ringed() > 0) swarm.ward.wind(ink, x, y, seen.frame);
+        } else if (ward.ringed() > 0) swarm.ward.wind(ink, x, y, seen.frame, seen.size);
         seen.ring(ward, .near);
         if (ward.full_at) |full| {
             swarm.charge.flash(ink, x, y, seen.since(full) / tick_frames);
@@ -290,7 +290,7 @@ const Seen = struct {
             const from = seen.stream(b, 1);
             if (into < swarm.tear_frames) seen.tear(from, @intFromFloat(into), b);
             const at = landing(from, coat, b, into);
-            seen.fly(ink, at, landing(from, coat, b, into - 1), b, seen.feet[1]);
+            seen.fly(ink, at, b, seen.feet[1]);
         }
     }
 
@@ -329,11 +329,11 @@ const Seen = struct {
         for (0..off.count) |b| {
             const perch = swarm.cloud.perch(b);
             const from: [2]f64 = if (off.ringed)
-                ward.slot(b, feet, off.tick, 0)
+                ward.slot(b, feet, off.tick)
             else
                 .{ feet[0] + perch[0], feet[1] + perch[1] };
             const at = swarm.leaving(from, b, into);
-            seen.fly(thin, at, swarm.leaving(from, b, @max(0, into - 1)), b, feet[1]);
+            seen.fly(thin, at, b, feet[1]);
         }
     }
 
@@ -358,14 +358,11 @@ const Seen = struct {
         for (0..swarm.cloud.count(level)) |b| {
             if (level == 1 and gone >= 1) break;
             const now = swarm.cloud.at(level, b, out, seen.t, clouded.home) orelse continue;
-            const then = swarm.cloud.at(level, b, @max(0, out - 1), seen.t - 1, clouded.home) orelse
-                continue;
             const at = stage.beside(now.ahead, now.aside, now.up);
-            const before = stage.beside(then.ahead, then.aside, then.up);
             const ground = stage.beside(now.ahead, now.aside, 0)[1];
-            if (!lost) seen.fly(ink, at, before, b, ground) else {
+            if (!lost) seen.fly(ink, at, b, ground) else {
                 const thin: Thin = .{ .pen = ink, .share = 1.3 - gone };
-                seen.fly(thin, at, before, b, ground);
+                seen.fly(thin, at, b, ground);
             }
         }
         if (level == 3 and age < swarm.cloud.sweep + 4) {
@@ -420,10 +417,9 @@ const Seen = struct {
             .up, .down => 1,
         };
         for (0..swarm.rush.bats) |b| {
-            const place = swarm.rush.at(b, front, seen.t, loose);
+            const place = swarm.rush.at(b, front, seen.t, loose, seen.size);
             const at = stage.beside(place.ahead, place.aside, place.up);
-            const before = stage.beside(place.ahead - 7, place.aside, place.up);
-            seen.fly(seen.pen(), at, before, b, stage.beside(place.ahead, 0, 0)[1]);
+            seen.fly(seen.pen(), at, b, stage.beside(place.ahead, 0, 0)[1]);
         }
     }
 
@@ -433,18 +429,16 @@ const Seen = struct {
         seen.ghost(seen.feet, .navy, drawn / 2);
         eyes.flare(seen.pen(), seen.body);
         for (0..swarm.rush.bats) |b| {
-            const at = seen.tight(ward, b, drawn, 0);
-            const before = seen.tight(ward, b, @max(0, drawn - 1.0 / 3.0), tick_frames);
-            seen.fly(seen.pen(), at, before, b, seen.feet[1]);
+            seen.fly(seen.pen(), seen.tight(ward, b, drawn), b, seen.feet[1]);
         }
     }
 
-    fn tight(seen: Seen, ward: *const Ward, b: usize, drawn: f64, back: u32) [2]f64 {
-        const ring_shape = swarm.ward.held_ring(b / swarm.ward.a_ring);
+    fn tight(seen: Seen, ward: *const Ward, b: usize, drawn: f64) [2]f64 {
+        const ring_shape = swarm.ward.held_ring(b / swarm.ward.a_ring, seen.size);
         const out = 1 - vampire_ink.ease_in(drawn);
         const bob = trig.sin(seen.t * 0.5 + float(b)) * 1.2;
         const x, const y = seen.feet;
-        return swarm.ward.slot(ring_shape, x, y, ward.angle(b, back), bob, out);
+        return swarm.ward.slot(ring_shape, x, y, ward.angle(b), bob, out);
     }
 
     // the spiral the body grows back out of, then he stands: light off him, dust, eyes lit
@@ -464,8 +458,7 @@ const Seen = struct {
         }
         for (0..swarm.rush.bats) |b| {
             const at = swarm.rush.reforming(b, x, y, into, seen.t) orelse continue;
-            const before = swarm.rush.reforming(b, x, y, into - 1, seen.t - 1) orelse at;
-            seen.fly(ink, at, before, b, y);
+            seen.fly(ink, at, b, y);
         }
     }
 
@@ -498,7 +491,7 @@ const Seen = struct {
             seen.tear(from, @intFromFloat(into), bat.seed);
             const palm = Bats.hand(&seen.game.player).shown();
             const at = coming(from, palm, into);
-            seen.fly(ink, at, coming(from, palm, into - 1), bat.seed, seen.feet[1]);
+            seen.fly(ink, at, bat.seed, seen.feet[1]);
             return seen.put(seen.key + over_mob);
         }
         if (bat.phase == .flung) {
@@ -506,15 +499,14 @@ const Seen = struct {
             const frames = age / tick_frames;
             if (frames < 5) swarm.coat_burst(ink, at[0], at[1], frames, @as(usize, bat.seed) + 1);
         }
-        const now = bat.trail[0];
+        const now = bat.at;
         const at = now.shown();
-        const before = bat.trail[2].shown();
         const ground = now.ground + sole;
         // one thrown at nobody thins out on its way off, a fed one only at the end
         const most: f64 = if (bat.lost) 0.75 else 1.5;
         const share = if (bat.phase == .away) most * (1 - float(age) / Flick.away_ticks) else 1;
         const thin: Thin = .{ .pen = ink, .share = share };
-        seen.fly(thin, at, before, bat.seed, ground);
+        seen.fly(thin, at, bat.seed, ground);
         seen.put(seen.key_at(now.ground, bat.way));
     }
 
@@ -526,9 +518,7 @@ const Seen = struct {
     fn darting(seen: Seen, bat: *const Ward.Bat) void {
         const tick = seen.game.tick;
         const at = Ward.striking(bat, tick);
-        const early = @max(bat.since, tick -| tick_frames);
-        const before = Ward.striking(bat, early);
-        seen.fly(seen.pen(), at.shown(), before.shown(), bat.mob, at.ground + sole);
+        seen.fly(seen.pen(), at.shown(), bat.mob, at.ground + sole);
         seen.put(@max(seen.key + near, at.ground + sole + over_mob));
     }
 
@@ -544,7 +534,7 @@ const Seen = struct {
             },
             .dart, .contact => if (age < 2) {
                 const x = at[0] + trig.cos(float(age) * 2) * 2;
-                seen.fly(ink, .{ x, at[1] + 1 }, .{ x, at[1] + 1 }, end.seed, ground);
+                seen.fly(ink, .{ x, at[1] + 1 }, end.seed, ground);
             } else swarm.ward.spent(ink, at, ground, age - 2, end.seed),
         }
         seen.put(@floatCast(ground + over_mob));

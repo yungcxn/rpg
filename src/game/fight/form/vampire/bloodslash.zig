@@ -1,5 +1,6 @@
 //! the vampire's Bloodslash: its moves in ticks, what each costs and deals (kb/design/forms.txt)
 
+const fixed = @import("engine:fixed.zig");
 const combat = @import("../../combat.zig");
 const weapon_set = @import("weapon_set.zig");
 const BranchRow = @import("../../BranchRow.zig");
@@ -11,7 +12,7 @@ pub const class: combat.Class = .{
     .kind = .form,
     .own_hit_look = true,
     .stop = weapon_set.stop,
-    .lights = 2,
+    .lights = 3,
     .walks_from = null,
     .charge = .{ .min = 0, .full = full, .max = hold_most },
 };
@@ -34,14 +35,20 @@ pub const dry_share = 2;
 pub const swing_stacks = 1;
 pub const forge_stacks = 2;
 pub const whirl_stacks = 1;
-/// the held whirl's next stack, and the ticks it spins at most
+/// the held whirl's next stack, and the ticks it spins at most by level
 pub const whirl_paid_every = 60;
-pub const whirl_most = 4 * whirl_paid_every;
+pub const whirl_most = [3]u16{
+    2 * whirl_paid_every, 3 * whirl_paid_every, 4 * whirl_paid_every,
+};
 
-/// px past his feet the flying sword cuts, by level; level 3's backhand runs on into a thrust
-pub const swing_reach = [3]i32{ 46, 52, 56 };
-pub const thrust_reach = 74;
-pub const thrust_damage = 10;
+/// the storm (from level 2 on, after the third slash, while he keeps tapping): ticks it goes on
+/// after a tap, a stroke's damage, strokes a stamina point lasts, cuts to one that takes poise,
+/// ticks a stack lasts
+pub const storm_window = 24;
+const storm_cut = 5;
+pub const storm_strokes_a_point = 3;
+pub const storm_cuts_a_jar = 3;
+pub const storm_paid_every = 60;
 
 /// a held whirl's cut (a pressed one deals its move's damage) and a blade shot out of it
 pub const hold_cut = 8;
@@ -65,8 +72,39 @@ pub const holds = [3]Hold{
 };
 
 pub const moves = .{
-    .light1 = over,
-    .light2 = back,
+    .light1 = first,
+    .light2 = second,
+    .light3 = third,
+    .flurry = .{
+        .windup = 0,
+        .active = 1,
+        .recover = storm_most,
+        .motion = .blood_storm,
+        .damage = storm_cut,
+        .poise = 1,
+        .step = 0,
+        .cast = .own,
+        .stamina = 1,
+        .charges = false,
+        .chain_from = 2,
+        .cancel_from = 2,
+        .niche = .{ .walk = fixed.sub(0.5) },
+    },
+    // the storm's last cut
+    .finisher = .{
+        .windup = 6,
+        .active = 6,
+        .recover = 18,
+        .motion = .blood_last,
+        .damage = 24,
+        .poise = 3,
+        .step = 0,
+        .cast = .own,
+        .stamina = 0,
+        .charges = false,
+        .chain_from = 18,
+        .cancel_from = 16,
+    },
     .heavy = heavy,
     .heavy2 = heavy,
     .channel = .{ .windup = hold_most, .active = 0, .recover = 0, .motion = .forge },
@@ -97,26 +135,31 @@ pub const moves = .{
         .chain_from = 20,
         .cancel_from = 16,
     },
-    .roll_attack = over,
-    .sprint_attack = over,
+    .roll_attack = first,
+    .sprint_attack = first,
+    // it takes the third slash's place: the storm breaks after it too
     .riposte = .{
         .windup = light_windup,
         .active = 6,
-        .recover = 18,
-        .motion = .blood_sword,
+        .recover = 20,
+        .motion = .blood_thrust,
         .reach = 34,
         .sweep = 30,
+        .chain = .light1,
+        .chain_from = 19,
+        .niche = .{ .from_second = .flurry },
     },
 };
 
-const over = .{
+const storm_most = 60 * 60;
+
+const first = .{
     .windup = light_windup,
     .active = 6,
     .recover = 14,
     .motion = .blood_sword,
     .damage = 14,
     .poise = 1,
-    .sweep = 34,
     .step = 0,
     .cast = .own,
     .stamina = 3,
@@ -125,21 +168,35 @@ const over = .{
     .cancel_from = 18,
     .niche = .{ .stance = .channel },
 };
-const back = .{
+const second = .{
     .windup = 7,
     .active = 6,
-    .recover = 19,
+    .recover = 16,
     .motion = .blood_sword_back,
     .damage = 14,
     .poise = 1,
-    .sweep = 34,
     .step = 0,
     .cast = .own,
     .stamina = 3,
     .charges = true,
-    .chain_from = 18,
-    .cancel_from = 20,
+    .chain_from = 16,
+    .cancel_from = 18,
     .niche = .{ .stance = .channel },
+};
+const third = .{
+    .windup = 8,
+    .active = 6,
+    .recover = 20,
+    .motion = .blood_thrust,
+    .damage = 20,
+    .poise = 2,
+    .step = 0,
+    .cast = .own,
+    .stamina = 3,
+    .charges = true,
+    .chain_from = 19,
+    .cancel_from = 20,
+    .niche = .{ .stance = .channel, .from_second = .flurry },
 };
 // its blades spin as long as their level's (art/form/vampire/blades.zig) through the recover; a
 // roll or parry may cut them off once they are up to speed

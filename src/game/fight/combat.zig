@@ -232,6 +232,9 @@ pub const Motion = enum(u8) {
     abyss,
     blood_sword,
     blood_sword_back,
+    blood_thrust,
+    blood_storm,
+    blood_last,
     forge,
     forge_throw,
     whirl_blades,
@@ -349,6 +352,8 @@ pub const Niche = struct {
     more_rounds: u8 = 0,
     // the move the chain goes on into at the top level instead (Kittygun's heavy round)
     extends: ?Move = null,
+    // the move the chain goes on into from the second level on instead (Bloodslash's storm)
+    from_second: ?Move = null,
 };
 
 pub const Spec = struct {

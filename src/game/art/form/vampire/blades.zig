@@ -1,7 +1,7 @@
 //! the vampire's Bloodslash as drawn, through a pen as ink.zig's fx (frames of two ticks)
 
-// the flying sword, the great sword and its circle, the whirl of blades; a flight's time runs in
-// frames too, halves between them. `way`: the unit way a move runs along on the screen
+// a sword of blood, the great sword and its circle, the whirl of blades (the two that duel:
+// duel.zig). `way`: the unit way a move runs along on the screen
 
 const std = @import("std");
 const palette = @import("palette");
@@ -141,176 +141,6 @@ fn blade_px(pen: anytype, at: [2]f64, dir: [2]f64, b: Blade, t: usize, keep: f64
         if (b.teeth and d - @floor(d / 3) * 3 < 0.5 and u < 0.85) {
             put_keep(pen, along(at, dir, d + 0.5, -half - 1 - bend), .wine, keep);
         }
-    }
-}
-
-/// a key of a flight path: the frame, the hilt's spot
-pub const Key = struct { t: f64, x: f64, y: f64 };
-
-/// the living sword's swings, facing right, off his feet: from the shoulder a slash down across
-/// the front, a curl up, a backhand, drawn back level, a thrust out to the reach's end, home
-pub const swings_right = [_]Key{
-    .{ .t = 0, .x = -10, .y = -22 },  .{ .t = 5, .x = -4, .y = -27 },
-    .{ .t = 9, .x = 12, .y = -31 },   .{ .t = 12, .x = 30, .y = -18 },
-    .{ .t = 15, .x = 44, .y = -8 },   .{ .t = 18, .x = 42, .y = -27 },
-    .{ .t = 21, .x = 28, .y = -13 },  .{ .t = 24, .x = 10, .y = -19 },
-    .{ .t = 27, .x = 46, .y = -16 },  .{ .t = 29, .x = 50, .y = -16 },
-    .{ .t = 34, .x = 22, .y = -27 },  .{ .t = 39, .x = -10, .y = -22 },
-    .{ .t = 56, .x = -10, .y = -22 },
-};
-
-// facing the viewer the same swings cross in front of him: over from his right down to his left,
-// back again, the thrust straight at the viewer
-const swings_down = [_]Key{
-    .{ .t = 5, .x = -8, .y = -28 },   .{ .t = 9, .x = -26, .y = -10 },
-    .{ .t = 12, .x = -12, .y = 20 },  .{ .t = 15, .x = 16, .y = 24 },
-    .{ .t = 18, .x = 28, .y = 6 },    .{ .t = 21, .x = 6, .y = 26 },
-    .{ .t = 24, .x = -14, .y = 8 },   .{ .t = 27, .x = 0, .y = 36 },
-    .{ .t = 29, .x = 0, .y = 42 },    .{ .t = 34, .x = -14, .y = -6 },
-    .{ .t = 39, .x = -10, .y = -24 },
-};
-const swings_up = [_]Key{
-    .{ .t = 5, .x = 8, .y = -27 },    .{ .t = 9, .x = 26, .y = -18 },
-    .{ .t = 12, .x = 12, .y = -44 },  .{ .t = 15, .x = -16, .y = -50 },
-    .{ .t = 18, .x = -28, .y = -34 }, .{ .t = 21, .x = -6, .y = -52 },
-    .{ .t = 24, .x = 14, .y = -36 },  .{ .t = 27, .x = 0, .y = -64 },
-    .{ .t = 29, .x = 0, .y = -70 },   .{ .t = 34, .x = 14, .y = -34 },
-    .{ .t = 39, .x = 10, .y = -24 },
-};
-
-/// the swings a tap flies out of those: over, then home; back, and with the thrust, then home
-pub const Tap = enum { over, back, back_thrust };
-pub const Side = enum { side, down, up };
-
-fn tap_keys(comptime all: []const Key, comptime tap: Tap) []const Key {
-    const from = if (all[0].t == 0) 1 else 0;
-    const home = all[from + 9 ..][0..2].*;
-    return switch (tap) {
-        .over => all[from..][0..4] ++ &later(home, -13),
-        .back => all[from + 3 ..][0..4] ++ &drawn_in(all[from + 6], home[1]),
-        .back_thrust => all[from + 3 ..][0..8],
-    };
-}
-
-// from the backhand's end straight on home, a little lifted on the way
-fn drawn_in(comptime last: Key, comptime home: Key) [2]Key {
-    const middle = [2]f64{ (last.x + home.x) / 2, (last.y + home.y) / 2 - 4 };
-    return .{
-        .{ .t = last.t + 5, .x = middle[0], .y = middle[1] },
-        .{ .t = last.t + 10, .x = home.x, .y = home.y },
-    };
-}
-
-fn later(comptime keys: [2]Key, comptime by: f64) [2]Key {
-    var out = keys;
-    for (&out) |*key| key.t += by;
-    return out;
-}
-
-const flown = blk: {
-    var out: std.EnumArray(Side, std.EnumArray(Tap, []const Key)) = .initUndefined();
-    for (.{ &swings_right, &swings_down, &swings_up }, std.enums.values(Side)) |all, side| {
-        for (std.enums.values(Tap)) |tap| out.getPtr(side).set(tap, tap_keys(all, tap));
-    }
-    break :blk out;
-};
-
-pub fn keys_of(side: Side, tap: Tap) []const Key {
-    return flown.getPtrConst(side).get(tap);
-}
-
-/// a flight: its keys off `origin`; `off`: how far off them the sword was at frame `since` (it
-/// came from its last swing), made good over the next frames
-pub const Flight = struct {
-    keys: []const Key,
-    origin: [2]f64,
-    off: [2]f64 = .{ 0, 0 },
-    since: f64 = 0,
-
-    const settle = 6;
-
-    /// the hilt at frame `t`, on a smooth path through the keys (catmull-rom)
-    pub fn at(self: Flight, t: f64) [2]f64 {
-        const keys = self.keys;
-        const p = if (t <= keys[0].t) self.spot(0) else p: {
-            var i: usize = 0;
-            while (i + 2 < keys.len and t > keys[i + 1].t) i += 1;
-            break :p self.between(i, t);
-        };
-        const left = 1 - vampire_ink.ease_in_out((t - self.since) / settle);
-        if (left <= 0) return p;
-        return .{ p[0] + self.off[0] * left, p[1] + self.off[1] * left };
-    }
-
-    fn spot(self: Flight, i: usize) [2]f64 {
-        return .{ self.origin[0] + self.keys[i].x, self.origin[1] + self.keys[i].y };
-    }
-
-    fn between(self: Flight, i: usize, t: f64) [2]f64 {
-        const keys = self.keys;
-        const from = self.spot(i);
-        const to = self.spot(i + 1);
-        const before = if (i > 0) self.spot(i - 1) else from;
-        const after = if (i + 2 < keys.len) self.spot(i + 2) else to;
-        const span = @max(0.001, keys[i + 1].t - keys[i].t);
-        const u = std.math.clamp((t - keys[i].t) / span, 0, 1);
-        const uu = u * u;
-        const uuu = uu * u;
-        var p: [2]f64 = undefined;
-        for (&p, before, from, to, after) |*axis, p0, p1, p2, p3| {
-            axis.* = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * uu +
-                (-p0 + 3 * p1 - 3 * p2 + p3) * uuu);
-        }
-        return p;
-    }
-
-    pub const Seen = struct { at: [2]f64, angle: f64, speed: f64 };
-
-    /// where the living sword is and where its tip points: tip first along its flight, upright
-    /// and swaying while it rests
-    pub fn seen(self: Flight, t: f64) Seen {
-        const here = self.at(t);
-        const ahead = self.at(t + 0.6);
-        const behind = self.at(t - 0.6);
-        const vx = ahead[0] - behind[0];
-        const vy = ahead[1] - behind[1];
-        const speed = trig.hypot(vx, vy) / 1.2;
-        const idle = -1.57 + trig.sin(t * 0.35) * 0.15;
-        const heading = trig.atan2(vy, vx);
-        const blend = std.math.clamp((speed - 0.6) / 2, 0, 1);
-        var diff = heading - idle;
-        while (diff > std.math.pi) diff -= tau;
-        while (diff < -std.math.pi) diff += tau;
-        return .{ .at = here, .angle = idle + diff * blend, .speed = speed };
-    }
-};
-
-/// the smear of a fast blade: ribbons between where its tip and its middle were over the
-/// last frames, snow at the lead, pink, red, wine at the tail
-pub fn flight_smear(pen: anytype, flight: Flight, t: f64, b: Blade) void {
-    var k: f64 = 0;
-    while (k < 3) : (k += 0.25) {
-        const f = flight.seen(t - k);
-        if (f.speed < 3) continue;
-        const dir = [2]f64{ trig.cos(f.angle), trig.sin(f.angle) };
-        var d: f64 = b.length * 0.35;
-        while (d <= b.length) : (d += 1) {
-            const p = along(f.at, dir, d, 0);
-            const tail: palette.Color = if (k < 2) .red else .wine;
-            const lead: palette.Color = if (k < 1.2) .pink else tail;
-            const color: palette.Color = if (k < 0.5) .snow else lead;
-            if (k < 2 or pen.kept(p[0], p[1], 0.5)) pen.put(p[0], p[1], color);
-        }
-    }
-}
-
-/// drops shed along the flight (level 2 on), falling to the `ground` under it
-pub fn flight_drips(pen: anytype, flight: Flight, now: f64, t: usize, ground: f64) void {
-    for (0..4) |k| {
-        const age = (t + k * 3) % 10;
-        const was = flight.at(now - float(age));
-        const y = was[1] + float(age * age) * 0.12 + 2;
-        if (y < ground) pen.put(was[0], y, if (age < 4) .red else .wine);
     }
 }
 
@@ -674,17 +504,17 @@ pub fn whirl_of(level: u2) Whirl {
         0, 1 => .{
             .level = 1,
             .blades = 3,
-            .radius = 28,
+            .radius = 17,
             .top_spin = 0.5,
-            .spin_for = 22,
+            .spin_for = 14,
             .ghosts = 0,
         },
         2 => .{
             .level = 2,
             .blades = 4,
-            .radius = 36,
+            .radius = 29,
             .top_spin = 0.6,
-            .spin_for = 24,
+            .spin_for = 19,
             .ghosts = 0,
         },
         3 => .{
@@ -1000,19 +830,6 @@ pub fn flung_streak(pen: anytype, at: [2]f64, angle: f64, r: f64, age: f64) void
             put_keep(pen, along(at, back, d, -wound), .red, keep * 1.2);
         }
     }
-}
-
-test "blades: a sword flies tip first through its keys, from where it was to where they lead" {
-    const t = std.testing;
-    const from = [2]f64{ 100, 50 };
-    const flight: Flight = .{ .keys = &swings_right, .origin = from, .off = .{ 9, 3 } };
-    try t.expectEqual([2]f64{ 99, 31 }, flight.at(0));
-    try t.expectEqual([2]f64{ 144, 42 }, flight.at(15));
-    try t.expect(@abs(flight.seen(26).angle) < 0.3);
-    for (std.enums.values(Side)) |side| for (std.enums.values(Tap)) |tap| {
-        const keys = keys_of(side, tap);
-        for (keys[0 .. keys.len - 1], keys[1..]) |a, b| try t.expect(a.t < b.t);
-    };
 }
 
 test "blades: the whirl opens to its radius and the thrown sword ends at its reach" {

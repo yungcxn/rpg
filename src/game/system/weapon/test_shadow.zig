@@ -56,13 +56,13 @@ fn mana(game: *const Game) u32 {
     return game.vitals.mana / health.part;
 }
 
-test "shadow: a tap sends his shadow to the nearest mob ahead: bitten once, wounded, held a while" {
+test "shadow: a tap runs his shadow on to the first mob: bitten once, wounded, held a while" {
     var game = shadowed(1, &.{ .{ 70, 0 }, .{ 90, 0 } });
     const before = stamina(&game);
     const full = mana(&game);
     const at = game.mobs.pos[0];
     game.step(test_util.press(.attack));
-    run(&game, .empty, 40);
+    run(&game, .empty, 32);
     try t.expectEqual(@as(u16, hp - 9), game.mobs.hp[0]);
     try t.expectEqual(@as(u16, hp), game.mobs.hp[1]);
     try t.expectEqual(@as(u3, 1), wounds(&game, 0));
@@ -70,6 +70,34 @@ test "shadow: a tap sends his shadow to the nearest mob ahead: bitten once, woun
     try t.expect(stamina(&game) < before);
     try t.expectEqual(full, mana(&game));
     try t.expectEqual(@as(u3, 0), game.player.blood.stacks);
+}
+
+test "shadow: the jaws run straight, never steered: only what stands in their lane is bitten" {
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        const wide: i32 = @intFromFloat(Shadow.jaw_halves[level - 1][1]);
+        for ([_]i32{ wide - 2, -(wide - 2), wide + 3, -(wide + 3) }) |off| {
+            var game = shadowed(level, &.{ .{ 60, 0 }, .{ 30, 40 } });
+            const ground = Shadow.ground_of(&game.mobs, 0)[1];
+            const feet = Shadow.feet_of(&game.player)[1];
+            game.mobs.pos[0][1] += fixed.from_float(feet - ground) + fixed.from_px(.{ 0, off })[1];
+            game.step(test_util.press(.attack));
+            run(&game, .empty, 40);
+            try t.expectEqual(@abs(off) < wide, game.mobs.hp[0] < hp);
+            try t.expectEqual(@as(u16, hp), game.mobs.hp[1]);
+        }
+    }
+}
+
+test "shadow: the jaws reach further by level and end there" {
+    for ([_]u2{ 1, 2, 3 }, [_]i32{ 88, 102, 116 }) |level, reach| {
+        for ([_]i32{ reach, reach + 30 }) |dx| {
+            var game = shadowed(level, &.{.{ dx, 0 }});
+            @memset(&game.solid, false);
+            game.step(test_util.press(.attack));
+            run(&game, .empty, 40);
+            try t.expectEqual(dx == reach, game.mobs.hp[0] < hp);
+        }
+    }
 }
 
 test "shadow: its chain bites again and again, a tucked crab too: from below no shell turns it" {
