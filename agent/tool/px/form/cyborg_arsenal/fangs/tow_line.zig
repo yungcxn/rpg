@@ -4,6 +4,7 @@ const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
 const twin_grip = @import("twin_grip.zig");
 const duel = @import("duel.zig");
+const torn_earth = @import("cyborg_drawn").torn_earth;
 const lines = @import("cyborg_drawn").lines;
 
 const Key = duel.Key;
@@ -140,32 +141,7 @@ fn ploughed(v: View, tow: Tow) void {
         if (s.lift > 2 or @abs(went) < 1.5) continue;
         const way: f64 = if (went > 0) 1 else -1;
         const fast = @min(1.6, @abs(went) / 4);
-        twin_grip.bits(v.c, age, .{
-            .at = .{ s.x + 8 * way, s.y },
-            .n = 3,
-            .seed = at,
-            .life = 12,
-            .dir = -90 + 20 * way,
-            .spread = 35,
-            .far = 9 + 5 * fast,
-            .fall = 0.3,
-            .floor = s.y + 1,
-            .ramp = &.{ .lime, .lime, .navy },
-            .shape = .blade,
-        });
-        twin_grip.bits(v.c, age, .{
-            .at = .{ s.x - 7 * way, s.y },
-            .n = 3,
-            .seed = at * 5,
-            .life = 13,
-            .dir = -90 - 35 * way,
-            .spread = 30,
-            .far = 10 + 6 * fast,
-            .fall = 0.34,
-            .floor = s.y + 1,
-            .ramp = &.{ .orange, .rust, .wine },
-            .shape = .clod,
-        });
+        torn_earth.ploughed(v.c, .{ s.x, s.y }, way, fast, age, at);
     }
 }
 
@@ -216,37 +192,13 @@ const Scene = struct { tows: []const Tow, clashes: []const Clash, clap: ?Clash =
 /// a slung one meets the next: earth out to both sides, the level's own pieces, its own shape
 fn clash(v: View, hit: Clash) void {
     const age = since(v.t, hit.at) orelse return;
-    const look = v.look();
-    const at: [2]f64 = .{ hit.x, hit.y - 8 };
-    for ([2]f64{ -9, 9 }) |go| twin_grip.dust(v.c, at[0] + go, hit.y, age, 3.4, go, hit.at);
-    twin_grip.bits(v.c, age, .{
-        .at = at,
-        .n = 4 + 4 * v.act.level,
+    torn_earth.clash(v.c, .{ hit.x, hit.y }, age, .{
+        .level = v.act.level - 1,
+        .way = hit.way,
+        .size = hit.size,
         .seed = hit.at,
-        .life = 14 + 3 * float(v.act.level),
-        .dir = -90 + 28 * hit.way,
-        .spread = 62,
-        .far = 18 + 5 * float(v.act.level),
-        .fall = 0.26,
-        .ramp = look.embers,
-        .shape = look.shape,
+        .floor = ground,
     });
-    switch (v.act.level) {
-        1 => twin_grip.rays(v.c, at, age, 9, hit.size, look.embers),
-        // a sickle of ice laid open through both, from the grass up
-        2 => if (age < duel.eaten.len) twin_grip.sweep(v.c, .{
-            .at = .{ at[0] - 6 * hit.way, at[1] - 3 },
-            .rx = hit.size * 3.4,
-            .ry = hit.size * 2.2,
-            .tilt = -14 * hit.way,
-            .a0 = if (hit.way > 0) 118 else 62,
-            .a1 = if (hit.way > 0) -48 else 228,
-            .thick = hit.size * (1.1 - 0.12 * float(age)),
-            .eat = duel.eaten[age],
-            .bands = if (age < 3) look.bands else look.dying,
-        }),
-        else => {},
-    }
 }
 
 fn drawn(comptime scene: Scene, comptime side: twin_grip.Side) fn (View) void {

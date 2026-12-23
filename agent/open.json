@@ -26,7 +26,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 13:25",
       "after": [],
       "notes": [
@@ -125,10 +125,9 @@
         {
           "id": "cyborg-saber-smear",
           "title": "saber: the blade itself smears into the moon, no stutter at hits, clipped at the ground",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "light built 12-23 (edge/swept_blade.zig, sb_a_light_*), body still at bites; not reviewed",
-            "left: star clipped at the grass, a slot there, level 2 looked at, the heavies (strike)"
+            "drawn 12-23, light and heavies: strips sb_a_light_*, sh_*; shown on page 4"
           ]
         },
         {
@@ -169,7 +168,7 @@
         {
           "id": "cyborg-staff-game",
           "title": "staff in game: the vaulter, leaps summed by presses, one slam ahead",
-          "state": "running",
+          "state": "done",
           "notes": [
             "reviewed and played 12-23, good; not in drawn until the wheel throws shots back",
             "left: shots back (2) and carried (3), bolt seeks a second foe: arms/staff/report.txt",
@@ -179,7 +178,7 @@
         {
           "id": "cyborg-fangs-game",
           "title": "fangs in game: bite into spinner, held throw, the drag",
-          "state": "running",
+          "state": "done",
           "notes": [
             "reviewed and played 12-23, good; not in drawn until it is whole: arms/fangs/report.txt",
             "left: ice sickle and lit scar (2), clap of jaws, ring picks foes up (3), dust, ghosts",
@@ -497,7 +496,7 @@
       "id": "vampire-levels",
       "title": "vampire: three levels in every strip, attack, passive and tree node",
       "topic": "forms",
-      "state": "review",
+      "state": "idea",
       "at": "2026-12-22 20:15",
       "after": [],
       "notes": [
@@ -532,20 +531,19 @@
           "title": "every strip at level 1, 2, 3: walk, hurt, change, all five sets, day and night coat",
           "state": "done",
           "notes": [
-            "art/vampire: look.sh (rig), strips.py (402 strips, marks.txt), page.py (the page)",
+            "art/vampire: look.sh (rig), strips.py (402 strips, marks.txt), check.py (6 s)",
             "level 3 walk, hurt, rake3 need 48 px cells (check.py)"
           ]
         },
         {
           "id": "vampire-levels-page",
           "title": "review page: every strip and attack at the three levels, his back and left",
-          "state": "review",
+          "state": "done",
           "notes": [
-            "round 2, 6 steps: the walk calmed, hands whole beside the collar; the change is picked",
+            "answered 12-23: the walk's cape is the wave, every set and the change as drawn",
             "night coat not named in the answer: taken as accepted",
             "not on it: the coat wings, drawn by the game's code"
-          ],
-          "page": "2026-12-23-vampire-levels"
+          ]
         },
         {
           "id": "vampire-levels-game",
@@ -560,22 +558,29 @@
         {
           "id": "vampire-levels-passives-page",
           "title": "review page: new passives for body level 2 and 3, a b c, on his sprite",
-          "state": "idea",
+          "state": "done",
           "notes": [
-            "playbooks/ideas.txt; no mechanic twice in one form; what opens a level is asked with it"
+            "1 level 2: a the coat bites (my pick), b spilled blood, c the wrong shadow",
+            "2 level 3: a one last blow (my pick), b not dead yet, c the stare",
+            "scenes: art/vampire/passives.py; ideas and cuts: scratch/research/vampire-passives.txt"
           ]
         },
         {
           "id": "vampire-levels-passives",
-          "title": "the picked passives in game, with effects, sounds and tests",
+          "title": "a level raises shield max, healing and time as vampire, with tests",
           "state": "idea",
-          "notes": []
+          "notes": [
+            "shield max 3, 4, 5 by level; every feed cap and test of 5 reads it (player/Blood.zig)",
+            "healing and the bar's drain about a tenth a level; not damage, not speed; no passive"
+          ]
         },
         {
           "id": "vampire-levels-tree",
-          "title": "tree nodes for the body levels and their passives: art, words, prices",
+          "title": "tree nodes for the body levels: art, words, prices",
           "state": "idea",
           "notes": [
+            "decided 12-23: two nodes, cost 1 and 3: coat, shield max and stats together",
+            "shield_2 does nothing in code: its place can hold a body node; ask before it goes",
             "55 menu spots are all taken"
           ]
         },
@@ -650,22 +655,40 @@
         },
         {
           "id": "mob-kills",
-          "title": "picked mobs: a kill of its own each, its sign over the head, richer fights",
-          "state": "running",
+          "title": "picked mobs: a kill of its own each, shown by the shield, richer fights",
+          "state": "done",
           "notes": [
-            "mecha and hellhound fights redone: particles, eased motion, sign, kill scene",
-            "the other 18: the sign's steps and the kill as a short clip; sources art/mobs/fights/",
-            "taken: the sign shows what kills him and how far you are, a wrong move sets it back"
+            "the special defeat is the game's shield: a right move cracks it, the last blow splits it",
+            "no sign, no pile per mob; stacks are shared by many mobs and apart from the defeat",
+            "2 whole fights, 18 short clips; sources art/mobs/fights/ (kills.py, show.py Sign)"
           ]
         },
         {
           "id": "picked-mobs-fights",
-          "title": "picked mobs: the other 20 fights moving, hard, a way to beat each, frames all sides",
-          "state": "ready",
+          "title": "whole fights, frames of three sides: berserker, skeleton, wolves",
+          "state": "done",
           "notes": [
-            "after mob-fights-page-1 is answered; 24 body frames a mob; kit: art/mobs/fights/moves.py",
-            "stacks thought ahead per mob in plans/mobs.txt, built later"
+            "24 body frames a mob; kit: fights/show.py moves.py, kills.py holds each way and end",
+            "hitting alone never cracks the shield (the user 12-23); stacks later, plans/mobs.txt"
           ]
+        },
+        {
+          "id": "picked-fights-2",
+          "title": "whole fights, three sides: beekeeper, headless, hag, demon, vultures",
+          "state": "running",
+          "notes": []
+        },
+        {
+          "id": "picked-fights-3",
+          "title": "whole fights, three sides: ogre, cobra, sackman, butcher, angler in the suit",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "picked-fights-4",
+          "title": "whole fights, three sides: gunslinger, lumberjack, cursed (3 levels), cowboy, imps",
+          "state": "ready",
+          "notes": []
         },
         {
           "id": "flesh-mob-builds",
@@ -752,9 +775,31 @@
         {
           "id": "world-old-things-page",
           "title": "world: review page: old things, cliffs of the steps, water's edge, from few tiles",
+          "state": "done",
+          "notes": [
+            "4 rocks | 3 ways up | 3 water edges | 4 cable carriers | mast, coast, bridge, cable car",
+            "319 new tiles if all is taken; drawn by scratch/world/tiles/page_old.py (notes.txt)",
+            "his answer before: by region, where it makes sense; so the picks name a region each"
+          ]
+        },
+        {
+          "id": "world-old-things-2",
+          "title": "world: review page: way up, water's edge, mast's top, coast, bridges, one camera",
+          "state": "done",
+          "notes": [
+            "his rock | road up in true view | the line breathes inside one tile | wood, rare red iron",
+            "a top that ends the mast | coast in true view, stones outlined | felled giant redone",
+            "3 japanese bridges | the cable car stays; drawn by scratch/world/tiles/page_two.py"
+          ]
+        },
+        {
+          "id": "world-old-things-3",
+          "title": "world: review page: road up in any length and sideways, wider and calmer bridges",
           "state": "running",
           "notes": [
-            "same way as scratch/world/tiles: pieces that pair, swaps, counted"
+            "a into the step | lengths from one repeating set, few tiles, a sideways one too",
+            "all three with the mirror | every bridge reflects; a, c wider | 5 tiles, calm colours",
+            "calm line, rings on the mast, coast, giant: taken; water's edge not named, on the page"
           ]
         },
         {
@@ -1084,6 +1129,35 @@
             "Shots.strike_player: machine_hit returns void; Perks.soaks hides it",
             "no machine shoots yet"
           ]
+        }
+      ]
+    },
+    {
+      "id": "shield-specialty",
+      "title": "a mob's shield cracks by its specialty, not by left and right",
+      "topic": "mobs",
+      "state": "ready",
+      "at": "2026-12-23 17:30",
+      "after": [],
+      "notes": [
+        "the user 12-23: shield for their specialty, remove this left right hit",
+        "needs the code seat; the seven mobs' cracks in plans/mobs.txt"
+      ],
+      "est": 300,
+      "subs": [
+        {
+          "id": "shield-rule",
+          "title": "Fatigue: alternating blows out, cracks from the seven specialties, tests, walk",
+          "state": "ready",
+          "notes": [
+            "Fatigue.zig, Mobs.hit_by, special.zig, Reel, decoy, hit.zig plate_off, test/walk/mob.zig"
+          ]
+        },
+        {
+          "id": "shield-weapons",
+          "title": "weapons and texts built on crossing blows: Shears, Boulderhead, Vein, blow_of",
+          "state": "ready",
+          "notes": []
         }
       ]
     },

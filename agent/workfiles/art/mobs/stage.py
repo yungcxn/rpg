@@ -133,6 +133,7 @@ class Scene:
         for x in range(im.width):
             for y in range(im.height): p[x, y] = RGB[NIGHT[BACK.get(p[x, y], 'k')]]
         return im
+    sky = 0                                     # px all is drawn lower: room over a tall one
     def frame(s): s._close(); s.now = {'flat': [], 'fig': [], 'over': []}
     def put(s, cell, x, y, lift=0, flip=False, shadow=True, z=0):
         s.now['fig'].append((y + z, len(s.now['fig']), cell.flip() if flip else cell, round(x), round(y), round(lift), shadow))
@@ -144,7 +145,7 @@ class Scene:
         s.now['fig'].append((y, len(s.now['fig']), Cell(px, glow), 0, round(y), 0, False))
     def _draw(s, p, cell, x, y, lit=False):
         for (dx, dy), c in cell.px.items():
-            q = (x + dx, y + dy)
+            q = (x + dx, y + dy + s.sky)
             if 0 <= q[0] < s.w and 0 <= q[1] < s.h: p[q] = RGB[NIGHT[c] if s.night and not (cell.glow or lit) else c]
     def _close(s):
         if s.now is None: return
@@ -155,7 +156,7 @@ class Scene:
             low = [dx for (dx, dy) in c.px if dy > -6] or [0]; lo, hi = min(low), max(low)
             for dy, inset in ((-1, 1), (0, 0), (1, 1), (2, 3)):
                 for dx in range(lo + inset, hi + 1 - inset):
-                    if 0 <= x + dx < s.w and 0 <= y + dy < s.h: p[x + dx, y + dy] = dark
+                    if 0 <= x + dx < s.w and 0 <= y + dy + s.sky < s.h: p[x + dx, y + dy + s.sky] = dark
         for _, _, c, x, y, lift, _ in sorted(s.now['fig'], key=lambda t: t[:2]): s._draw(p, c, x, y - lift)
         for c, x, y in s.now['over']: s._draw(p, c, x, y, True)
         s.frames.append(im); s.now = None

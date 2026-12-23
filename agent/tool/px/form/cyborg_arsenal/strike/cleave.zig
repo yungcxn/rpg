@@ -145,7 +145,7 @@ fn scene(cast: kit.Cast, out: []Canvas, comptime case: usize) !void {
         }
 
         const smear = for (swings) |s| {
-            if (t + 1 >= s.at and t < s.ground_at + 6) break s;
+            if (t + 1 >= s.at and t < s.ground_at + 7) break s;
         } else null;
         if (smear) |s| trail(layer, look, act, great_blade.hand(cast, act.pose, .{}), t, s, level);
         kit.lay(c, layer, look.edge, ground);
@@ -365,7 +365,8 @@ fn row(
     }
 }
 
-// the whole sweep at once, short while the blade is stuck, whole again on the last bite
+// one smear a chop: it comes with the blade, hangs on it while it bites, each bite feeds it, and
+// it falls whole into the ground
 fn trail(
     layer: Canvas,
     look: great_blade.Look,
@@ -377,37 +378,35 @@ fn trail(
 ) void {
     const tip = great_blade.point(level, hand, act.deg, act.grown);
     const long = std.math.hypot(tip[0] - hand[0], tip[1] - hand[1]);
-    const loose = since(t, s.ground_at);
-    const entered = since(t, s.at) orelse 0;
-    if (loose) |age| {
-        // only what the blade still falls: from where it lay in the shell down to the soil
-        great_blade.crescent(layer, look, .{
-            .at = hand,
-            .rx = long * 0.95,
-            .ry = long * 0.95,
-            .from = angle(s.teeth.len - 2, s.teeth.len - 1) - 40,
-            .to = act.deg,
-            .thick = s.big * (1.5 - float(age) * 0.15),
-            .age = age,
-            .eat = ([6]f64{ 0, 0.1, 0.34, 0.56, 0.72, 0.86 })[age],
-            .torn = ([6]f64{ 0, 0, 0.25, 0.4, 0.55, 0.7 })[age],
-            .seed = 3,
-        });
-        return;
-    }
-    if (entered > 3) return;
-    const whole = t < s.at + 2;
+    const from = -190;
+    if (since(t, s.ground_at)) |age| return great_blade.crescent(layer, look, .{
+        .at = hand,
+        .rx = long + 3,
+        .ry = long + 3,
+        .from = from,
+        .to = act.deg,
+        .thick = s.big + 3,
+        .age = age,
+        .eat = ([7]f64{ 0.2, 0.2, 0.26, 0.38, 0.54, 0.72, 0.88 })[age],
+        .seed = 3,
+    });
+    var fed: f64 = 0;
+    var newest = s.at;
+    for (s.teeth) |bite| if (bite.at <= t) {
+        fed += 1;
+        newest = bite.at;
+    };
+    const comes = t <= s.at;
     great_blade.crescent(layer, look, .{
         .at = hand,
-        .rx = long * 0.84,
-        .ry = long * 0.84,
-        .from = if (t + 1 == s.at) -206 else -190,
-        .to = act.deg - 3,
-        .thick = if (whole) s.big * 0.85 else s.big * 0.6,
-        .age = if (whole) 0 else 1 + entered % 3 / 2,
-        .eat = if (whole) 0 else 0.5 + float(entered - 2) * 0.22,
-        .torn = if (whole) 0 else 0.35,
-        .seed = 5 + entered / 3,
+        .rx = long + 1,
+        .ry = long + 1,
+        .from = from,
+        .to = act.deg,
+        .thick = s.big * 0.55 + fed,
+        .age = if (comes) 0 else std.math.clamp(t - newest, 1, 3),
+        .eat = if (comes) 0 else @min(0.3, 0.03 * float(t - s.at)),
+        .seed = 5,
     });
 }
 

@@ -57,6 +57,14 @@ every set:
 2026-12-23 mixed his moves at three levels: "its too much wiggle it looks on level 3 like arm
   wiggle. 3) is good. the rest clips a bit at the collar, be cautious and always check clipping
   on the edges. besides that good work" (3 is the change; the wide coat's side points swung)
+2026-12-23 no the calmed walk: "it still clips on the right from facing down. from his view left
+  collar. and the wiggle is just goofy. the cape should move more not just left right left right"
+  (the head cut a px column too narrow from the pick; the coat slid sideways as one still drawing)
+2026-12-23 yes the walk's cape, of three (wave, air, glide), and with it every set at three levels:
+  "wave is perfect, all done now"
+2026-12-23 no six passives for his body levels (coat bites, spilled blood, wrong shadow, one last
+  blow, not dead yet, the stare): "id say blood shield max and stat leveling. nothing more" (picked
+  with q and a: shield 3, 4, 5; healing and the time as vampire; not damage, not speed)
 
 Slash&Drink (rake, bite, drain; once the talons):
 2026-12-04 yes the drain: "drain should be with hand. no latch drain anymore didnt like"; "the

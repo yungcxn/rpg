@@ -21,6 +21,8 @@ spots: [spot_most]Spot = @splat(.{}),
 next_spot: u8 = 0,
 // the last blow landed: where, when, how great
 mark: Mark = .{},
+ring: Grind = .{},
+clash: Clash = .{},
 
 const Fangs = @This();
 
@@ -35,6 +37,8 @@ const fight_hit = @import("../fight/hit.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Context = @import("Context.zig");
 const foe = @import("foe.zig");
+const Grind = @import("Fangs/Grind.zig");
+const Clash = @import("Fangs/Clash.zig");
 
 const Stuck = struct { live: bool = false, mob: u8 = 0, left: u16 = 0 };
 const Flight = struct { live: bool = false, tick: u32 = 0, at: @Vector(2, i32) = .{ 0, 0 } };
@@ -71,6 +75,8 @@ pub fn reset(self: *Fangs, _: Context) void {
     self.spins = false;
     self.flight.live = false;
     self.mark.live = false;
+    self.ring.clear();
+    self.clash = .{};
     for (&self.spots) |*spot| spot.live = false;
 }
 
@@ -85,8 +91,16 @@ pub fn step(self: *Fangs, context: Context, _: ?[4]i32) void {
         return;
     }
     self.age_fangs(context);
+    if (self.awake) if (self.clash.step(context)) |at| {
+        // the jaws shut on the two and on who stands there
+        say(context, .cyborg_fangs_clap, 0.5, 0);
+        self.struck = .empty;
+        for (self.clash.flung) |one| self.struck.set(one.mob);
+        _ = self.strike(context, around(at, 16), leg_harm, 3);
+    };
     if (self.spins and !in_spinner(player.move, player.mode == .attack)) {
         self.spins = false;
+        self.ring.clear();
         if (player.mode != .roll) player.dir = self.faces;
     }
     if (player.mode != .attack) return;
@@ -246,13 +260,11 @@ fn spinning(self: *Fangs, context: Context, ticks: u32) void {
     const spec = player.spec();
     const now = spin_of(self.turn, player.gain, spec, ticks);
     player.dir = quarters[(quarter_of(self.faces) + now.quarter) % quarters.len];
-    if (ticks >= spec.active) {
-        const marks_burst = player.gain == 1 and ticks == spec.active;
-        if (!marks_burst) return;
-        self.struck = .empty;
-        _ = self.strike(context, ring_box(player), through_harm, 3);
-        return;
-    }
+    // the first slow turn still holds what the ring has: a late tap goes on with it
+    const slow = fight_form_cyborg_fangs.spin_out[player.gain][0];
+    if (ticks == spec.active + slow) self.stops(context);
+    if (ticks < spec.active + slow) self.ring.turn(context.scene);
+    if (ticks >= spec.active) return;
     if (ticks == 0) {
         const high = turn_steps[@min(self.turn, turn_steps.len - 1)];
         say(context, .cyborg_fangs_air, 0.36, high);
@@ -263,6 +275,22 @@ fn spinning(self: *Fangs, context: Context, ticks: u32) void {
     player.move_by(fixed.scale(way_of(self.faces), pace), context.scene.solid);
     if (ticks == 0 or ticks == spec.active / 2) self.struck = .empty;
     _ = self.strike(context, ring_box(player), grind_harm, 1);
+    self.ring.touch(context.scene, self.struck);
+}
+
+// the turns end: every mark bursts, who was carried round flies off
+fn stops(self: *Fangs, context: Context) void {
+    const scene = context.scene;
+    var marked = self.ring.scarred.iterator(.{});
+    while (marked.next()) |i| if (scene.mobs.alive(i)) self.hit(context, i, through_harm, 3);
+    for (self.ring.carried) |one| {
+        if (!one.live or !scene.mobs.alive(one.mob)) continue;
+        const off = scene.mobs.middle(one.mob) - scene.player.feet_middle();
+        const way = fixed.unit_or(off, way_of(self.faces));
+        const harm = through_harm.hp[scene.player.gain];
+        context.knocks.hurl(scene, one.mob, way, fixed.sub(4), harm);
+    }
+    self.ring.clear();
 }
 
 pub const Now = struct { age: usize, pace: usize, quarter: usize, slow: u8 };
@@ -328,14 +356,10 @@ fn towing(self: *Fangs, context: Context, ticks: u32, tap: ?u32) void {
         self.feet = player.feet_middle();
         const room: i32 = if (self.anchored(scene.mobs)) 0 else 4;
         player.move_by(ahead(player.dir, room), scene.solid);
-        const both = player.gain == 2;
-        for (0..if (both) 2 else 1) |k| {
-            if (self.stuck[k].live) continue;
-            const box = around(before(player, 8), 15);
-            const mob = self.strike(context, box, hook_harm, 2) orelse continue;
-            say(context, .cyborg_fangs_hooked, 0.5, 0);
-            self.stick(k, mob);
-        }
+        const before_blow = self.struck;
+        _ = self.strike(context, around(before(player, 8), 15), hook_harm, 2);
+        var met = self.struck.differenceWith(before_blow).iterator(.{});
+        while (met.next()) |mob| if (scene.mobs.alive(mob)) self.hook(context, mob);
         return;
     }
     if (self.anchored(scene.mobs)) {
@@ -352,6 +376,16 @@ fn towing(self: *Fangs, context: Context, ticks: u32, tap: ?u32) void {
     if (tap == null) player.dir = facing(player.feet_middle() - self.feet, player.dir);
     self.feet = player.feet_middle();
     self.tow(context, ticks);
+}
+
+// a free fang into mob i: the first, at the top level the other one too
+fn hook(self: *Fangs, context: Context, i: usize) void {
+    const fangs: usize = if (context.scene.player.gain == 2) 2 else 1;
+    for (self.stuck[0..fangs], 0..) |fang, k| {
+        if (fang.live) continue;
+        say(context, .cyborg_fangs_hooked, 0.5, 0);
+        return self.stick(k, i);
+    }
 }
 
 fn anchored(self: *const Fangs, mobs: *const Mobs) bool {
@@ -404,7 +438,7 @@ fn sling(self: *Fangs, context: Context) void {
     const scene = context.scene;
     const player = scene.player;
     const target = before(player, 60);
-    for (&self.stuck) |*fang| {
+    for (&self.stuck, 0..) |*fang, k| {
         if (!fang.live) continue;
         self.struck.unset(fang.mob);
         const way = fixed.unit_or(target - scene.mobs.middle(fang.mob), way_of(player.dir));
@@ -412,6 +446,7 @@ fn sling(self: *Fangs, context: Context) void {
         say(context, .cyborg_fangs_flung, 0.24, 0);
         const harm = sling_harm.hp[@min(player.gain, 2)];
         context.knocks.hurl(scene, fang.mob, way, fixed.sub(7.0), harm);
+        self.clash.sling(context, k, fang.mob);
         fang.live = false;
     }
 }

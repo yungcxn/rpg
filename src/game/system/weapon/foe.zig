@@ -17,7 +17,9 @@ pub fn light(mobs: *const Mobs, i: usize) bool {
 /// again each tick it is held, let go it stands free by itself
 pub fn hold(scene: Scene, i: usize, to: @Vector(2, i32), step: i32) void {
     scene.mobs.grab(i, scene.player.feet_middle(), held_ticks);
-    if (scene.mobs.state[i] != .stagger) return;
+    // one on its back slides as it lies
+    const state = scene.mobs.state[i];
+    if (state != .stagger and state != .flipped and state != .open) return;
     const way = to - scene.mobs.middle(i);
     const length = @min(fixed.len(way), step);
     scene.mobs.aim[i] = fixed.scale(fixed.unit_or(way, .{ 0, 0 }), length);

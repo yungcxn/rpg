@@ -4,6 +4,7 @@ const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
 const twin_grip = @import("twin_grip.zig");
 const duel = @import("duel.zig");
+const torn_earth = @import("cyborg_drawn").torn_earth;
 const lines = @import("cyborg_drawn").lines;
 
 const Key = duel.Key;
@@ -175,25 +176,18 @@ pub fn dragged(v: View, s: Turning, side: twin_grip.Side) void {
 
 /// what a turn throws off: grass, and the level's own pieces off the ring's edge
 pub fn shed(v: View, s: Turning) void {
-    const look = v.look();
     var start = s.at;
     for (s.turns, 0..) |turn, k| {
         if (k + s.slows < s.turns.len) for (0..2) |half| {
             const at = start + turn * half / 2;
             const x = s.x(at - s.at);
             duel.mown(v, at + 1, x + @as(f64, if (half == 0) 12 else -12));
-            if (since(v.t, at)) |age| twin_grip.bits(v.c, age, .{
-                .at = .{ x + @as(f64, if (half == 0) s.r else -s.r), ground - 9 },
-                .n = 1 + v.act.level,
-                .seed = at * 3,
-                .life = 11 + 3 * float(v.act.level),
-                .dir = if (half == 0) -55 else -125,
-                .spread = 40,
-                .far = 14 + 4 * float(v.act.level),
-                .fall = if (v.act.level == 3) 0.34 else 0.14,
-                .ramp = look.embers,
-                .shape = look.shape,
-            });
+            const off: f64 = if (half == 0) s.r else -s.r;
+            const dir: f64 = if (half == 0) -55 else -125;
+            const from = [2]f64{ x + off, ground - 9 };
+            const level = v.act.level - 1;
+            const age = since(v.t, at) orelse continue;
+            torn_earth.flung_off(v.c, from, age, level, dir, at * 3, ground);
         };
         start += turn;
     }

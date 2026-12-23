@@ -66,6 +66,23 @@ pub fn close(pen: anytype, body: layout.Sprite, hand: [2]f64) void {
     }
 }
 
+/// a flat, dithered copy of the body shown, `off` px from it: where he just was
+pub fn ghost(pen: anytype, body: layout.Sprite, off: [2]f64, color: palette.Color, keep: f64) void {
+    const shown: layout.Cell = @bitCast(body.cell);
+    const left = @round(body.x) + @round(off[0]);
+    const top = @round(body.y) + @round(off[1]);
+    for (0..cell_px) |row| for (0..cell_px) |column| {
+        const across = if (shown.flip) cell_px - 1 - column else column;
+        const index = base_sheet.pixel(
+            @as(usize, shown.tx) * layout.tile_px + across,
+            @as(usize, shown.ty) * layout.tile_px + row,
+        );
+        const x = left + @as(f64, @floatFromInt(column));
+        const y = top + @as(f64, @floatFromInt(row));
+        if (index != 0 and pen.kept(x, y, keep)) pen.put(x, y, color);
+    };
+}
+
 test "grip: the hand stands where the body's cell has it, left mirrored; no arm's body no hand" {
     const t = @import("std").testing;
     const cell = @import("engine:sheet/cell.zig");

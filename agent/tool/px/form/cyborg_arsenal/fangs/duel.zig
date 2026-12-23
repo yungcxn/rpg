@@ -385,12 +385,7 @@ fn draw_foe(v: View, foe: Foe) void {
     };
     const lit = since(t, foe.scar) orelse return;
     const at: [2]f64 = .{ s.x, s.y - s.lift - 8 };
-    const long = 11 + float(lit % 6) * 0.4;
-    twin_grip.blade(c, twin_grip.tip(at, foe.split + 180, long), foe.split, .{
-        .len = 2 * long,
-        .half = &.{ 0.5, 1.1, 0.5 },
-        .ramp = if (lit % 6 < 3) &.{ .pink, .snow } else &.{.pink},
-    });
+    torn_earth.scar(c, at, foe.split, lit);
 }
 
 const Flight = struct { go: [2]f64, down: f64, rest: f64 };
@@ -658,16 +653,7 @@ pub fn dust(v: View, x: f64, at: usize, go: f64) void {
 
 /// grass blades torn up under a spin
 pub fn mown(v: View, at: usize, x: f64) void {
-    if (since(v.t, at)) |age| twin_grip.bits(v.c, age, .{
-        .at = .{ x, ground - 1 },
-        .n = 5,
-        .seed = at,
-        .life = 13,
-        .spread = 85,
-        .far = 15,
-        .ramp = &.{ .lime, .lime, .navy },
-        .shape = .blade,
-    });
+    if (since(v.t, at)) |age| torn_earth.mown(v.c, .{ x, ground - 1 }, age, at, ground);
 }
 
 /// a fang left in a foe: it hums, its hilt points back at him
@@ -685,6 +671,7 @@ pub fn lodged(v: View, foe: usize, from: usize, to: usize, deg: f64) void {
 
 // drawn by the game: src/game/art/form/cyborg/fangs/
 const teeth = @import("cyborg_drawn").teeth;
+const torn_earth = @import("cyborg_drawn").torn_earth;
 pub const Look = teeth.Look;
 pub const looks = teeth.looks;
 pub const fang = teeth.fang;

@@ -57,10 +57,11 @@ def glowing(c, foe):                            # the hotter, the more rises off
         yield
 def kill(c, foe, me):                           # one stab through the open back; he comes apart, his blades fall back to earth
     x, y = foe.x, foe.y; way = 0 if me.dir == 'right' else 180; f = 1 if way == 0 else -1; foe.sign.smash(); beam = {}
-    for i in range(60):
+    for i in range(54):
+        w = 2.6 * min(1, i / 16) * (1 - max(0, i - 16) / 38) ** .8
         for j in range(-3, 4):
-            if abs(j) <= 3 * (1 - i / 60) ** .5: beam[(i * f, j)] = 'W' if abs(j) < 2 else 's'
-    fx(c, [Cell(ink(beam), True), Cell({q: v for q, v in beam.items() if abs(q[1]) < 2}, True), Cell({q: 'o' for q in beam if not q[1]}, True)], x - 10 * f, y, 21, 3, 8); c.stop = 7; c.flash = 3; c.jolt = 7; yield
+            if abs(j) <= w: beam[(i * f, j)] = 'W' if abs(j) < max(1, w * .6) else 's'
+    fx(c, [Cell(beam, True), Cell({q: 's' for q in beam if abs(q[1]) < 2 and abs(q[0]) > 12}, True), Cell({q: 'o' for q in beam if not q[1] and abs(q[0]) > 26}, True)], x - 14 * f, y, 21, 2, 8); c.stop = 7; c.flash = 3; c.jolt = 7; yield
     c.burst('spark', x + 12 * f, y, 21, 30, 4.4, way, 70, lift=1.4, life=26); yield; yield; c.stop = 2
     for i in range(12): foe.shake = 1; foe.tint = {**HEAT[3], 'n': 'r', 'b': 'o'} if i % 4 < 2 else HEAT[3]; c.burst('ember', x, y, 20, 3, 2.4, lift=1.7, life=26); yield
     foe.shake = 0; shell = foe.cell(); shell = Cell({q: v for q, v in shell.px.items() if v not in 'yW' or q[1] > -30}); foe.hidden = True; c.flash = 1; c.jolt = 8; c.stop = 3
@@ -84,7 +85,7 @@ def kill(c, foe, me):                           # one stab through the open back
 def whole():
     c = Show(208, 112); c.prop('bush', 14, 40); c.prop('tall', 190, 104); c.prop('rock', 196, 44); me = c.hero(44, 84); foe = Body(c, F, 146, 84, 'left'); steel(c, foe); foe.heat = 0; foe.high = 16; foe.due = None; me.guard = False; done = []
     def mob():
-        yield from until(lambda: me.x > 60); Sign(c, foe, 'mecha', 56); yield from raise_(c, foe, 1, 8); yield from strike(c, foe, me, 1, 8); yield from foe.pose_for('cut1', 6)
+        yield from until(lambda: me.x > 60); Sign(c, foe); yield from raise_(c, foe, 1, 8); yield from strike(c, foe, me, 1, 8); yield from foe.pose_for('cut1', 6)
         yield from foe.walk(141, 84, 1, turn=False); yield from raise_(c, foe, 2); yield from strike(c, foe, me, 2, 7); yield from strike(c, foe, me, 1, 17); yield from foe.pose_for('cut1', 9)
         yield from foe.walk(140, 84, 1.2, turn=False); yield from foe.stand(4); yield from dash(c, foe, 46, 84); yield from foe.pose_for('dash', 5); foe.dir = 'right'
         yield from foe.stand(8); yield from foe.walk(foe.x + 6, 84, 1); yield from raise_(c, foe, 4, 5)
@@ -104,7 +105,7 @@ def wrong():                                    # his blades crossed, the lens w
     def cross():
         foe.pose = 'white'; fx(c, [F['fx_glint']], foe.x - 14, foe.y, 30, 8, 6); c.burst('spark', foe.x - 14, foe.y, 30, 10, 1.6, lift=.8, life=14)
     def mob():
-        Sign(c, foe, 'mecha', 56, k=1); yield from foe.stand(10); cross(); yield from until(lambda: me.act == 'swing' and me.i >= 2); clang(c, foe.x - 20, foe.y + 1, 16, 180, 4); me.push = (-1, 0, 4); yield; yield
+        Sign(c, foe, k=1); yield from foe.stand(10); cross(); yield from until(lambda: me.act == 'swing' and me.i >= 2); clang(c, foe.x - 20, foe.y + 1, 16, 180, 4); me.push = (-1, 0, 4); yield; yield
         yield from strike(c, foe, me, 2, 1, 6); yield from foe.pose_for('cut2', 12); yield from foe.walk(124, 84, 1.2, turn=False); yield from foe.stand(8); cross(); yield from foe.pose_for('white', 34); yield from foe.stand(16)
     def hero(): yield from me.stand(6); yield from me.walk(94, 84, 1.9); yield from me.swing(); yield from until(lambda: c.hearts < 3); me.act = 'idle'; yield from me.stand(14); yield from me.walk(60, 84, 1.4); me.dir = 'right'; yield from me.stand(20)
     c.run(hero(), mob(), glowing(c, foe), n=104); c.save(__file__, 'wrong')

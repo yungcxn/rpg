@@ -30,6 +30,7 @@ const print_life = 26;
 
 // where the last blow fell the press leaves its mark in the grass
 fn under(c: Canvas, reel: *const HitReel, t: usize) void {
+    slots(c, reel, t);
     if (reel.level == 0) return;
     for (reel.bites[0..reel.bite_count]) |bite| {
         const age = cutout.age_of(bite, t) orelse continue;
@@ -55,6 +56,33 @@ fn under(c: Canvas, reel: *const HitReel, t: usize) void {
         }, .navy);
         kit.tear(layer, @max(0, float(age) / print_life * 1.3 - 0.35), bite.at);
         bite_scene.lay_plain(c, layer);
+    }
+}
+
+const slot_life = 40;
+
+// where the blade went into the earth: a torn slot, clods along its lips, light in it that cools
+fn slots(c: Canvas, reel: *const HitReel, t: usize) void {
+    const ramp = cutout.ramps[reel.level];
+    for (reel.bites[0..reel.bite_count]) |bite| {
+        const age = cutout.age_of(bite, t) orelse continue;
+        if (!bite.last or age >= slot_life or (bite.cut != .chop and bite.cut != .saw)) continue;
+        const tip = kit.polar(reel.steps[bite.at].hand, bite.angle, reel.reach())[0] + 4;
+        const long = 12 + 3 * float(reel.level);
+        const shut = @max(0, float(age) / slot_life - 0.5) * long;
+        for (0..@intFromFloat(long)) |cell| {
+            const along = float(cell);
+            if (along < shut or along > long - shut) continue;
+            const x = tip - long + along;
+            const y = kit.ground + 1 + @as(f64, if (along > long * 0.45) 1 else 0);
+            const inner = along > shut + 2 and along < long - shut - 2;
+            const glows = inner and age < 9;
+            c.put(x, y, if (glows) ramp[if (age < 4) 1 else 2] else .ink);
+            if (inner and age >= 4) c.put(x, y + 1, .wine);
+            const lump = kit.noise(cell + bite.at, 7);
+            if (lump > 0.62) c.put(x, y - 1, .rust);
+            if (lump < 0.3) c.put(x, y + @as(f64, if (inner) 2 else 1), .rust);
+        }
     }
 }
 
@@ -170,7 +198,15 @@ fn front(c: Canvas, reel: *const HitReel, t: usize) void {
 fn burst(c: Canvas, reel: *const HitReel, age: usize) void {
     const at = [2]f64{ reel.spot(.crab, HitReel.frames - 1), kit.ground - 5 };
     const ramp = cutout.ramps[reel.level];
-    var s: cutout.Spikes = .{ .n = 9, .long = 13, .aim = 0, .wide = 3.4, .seed = 5, .flat = 0.7 };
+    var s: cutout.Spikes = .{
+        .n = 9,
+        .long = 13,
+        .aim = 0,
+        .wide = 3.4,
+        .seed = 5,
+        .flat = 0.7,
+        .sinks = 2,
+    };
     switch (age) {
         0 => cutout.stamp(c, at, s, .snow, .ink),
         1 => cutout.stamp(c, at, s, .ink, ramp[1]),

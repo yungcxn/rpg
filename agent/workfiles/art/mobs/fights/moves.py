@@ -23,6 +23,17 @@ class Body(Act):                                # a mob with whole frames that a
         q = super().cell(); q = breathe(q, s.c.t, s.calm) if s.pose in ('walk1', 'white') and not s.push[2] > 0 else q; k = s.lean * (-1 if s.dir == 'left' else 1) if s.dir in ('left', 'right') else 0
         return bend(q, k) if abs(k) > .02 else q
     def tick(s): super().tick(); s.lean += (s.aim - s.lean) * .4
+class Rig(Body):                                # a Body whose cell comes from a rig (held(way, pose)); it can fall over
+    def __init__(s, c, F, x, y, dir, held): s.held, s.turn = held, 0; super().__init__(c, F, x, y, dir); s.base = held('r', 'walk1')
+    def way(s): return {'left': 'r', 'right': 'r', 'down': 'd', 'up': 'u'}[s.dir]
+    def side(s): return -1 if s.dir == 'left' else 1
+    def cell(s):
+        q = s.held(s.way(), s.pose); q = breathe(q, s.c.t, s.calm) if s.pose == 'walk1' and not s.turn else q; k = s.lean if s.dir in ('left', 'right') else 0
+        q = bend(q, k) if abs(k) > .02 else q; q = q.flip() if s.dir == 'left' else q; return ground_(rot(q, s.turn)) if s.turn else q
+    def topple(s, way=1, n=13):
+        for i in range(n): s.turn = way * 90 * heavy((i + 1) / n); yield
+        s.c.thud(s.x + way * 14, s.y, .9)
+        for i in range(5): s.lift = (2, 3, 2, 1, 0)[i]; yield
 def parry(me, foe, early=3):                    # waits for the blow's due time, blade up just before it
     yield from until(lambda: getattr(foe, 'due', None) is not None and foe.due - me.c.t <= early); due = foe.due; me.act, me.i, me.guard = 'chop', 0, True
     while me.c.t < due: yield

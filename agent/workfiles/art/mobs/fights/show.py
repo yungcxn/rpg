@@ -19,7 +19,7 @@ def breathe(c, t, slow=9):                      # the upper half sinks a px
     top = min(y for _, y in c.px); mid = top // 2; return Cell({**{(x, y): v for (x, y), v in c.px.items() if y >= mid}, **{(x, y + 1): v for (x, y), v in c.px.items() if y < mid}}, c.glow)
 def ease(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
 def heavy(t): return max(0, min(1, t)) ** 3
-RAMP = dict(spark='WWsso', ember='Wssoorr', ash='yybbn', dirt='uuuw', turf='lggg', stone='Wyybb', blood='rrrrw', goo='ssoo', poison='iipp', smoke='WWyyb', steel='WWyb', feather='nnnk', bone='WWWy', leaf='lggg', bee='s', soul='Wyyb', splinter='ssou', meat='iirr')
+RAMP = dict(spark='WWsso', ember='Wssooor', ash='yybbn', dirt='uuuw', turf='lggg', stone='Wyybb', blood='rrrrw', goo='ssoo', poison='iipp', smoke='WWyyb', steel='WWyb', feather='nnnk', bone='WWWy', leaf='lggg', bee='s', soul='Wyyb', splinter='ssou', meat='iirr')
 SHAPE = dict(flake=((0, 0), (1, 0), (0, 1)), chip=((0, 0), (1, 0), (0, 1), (1, 1)), shard=((0, 0), (1, 0), (2, 0), (1, 1)), quill=((0, 0), (1, 0), (2, -1), (3, -1), (1, 1)), leaf=((0, 0), (1, 0), (1, 1), (2, 1)), dot=((0, 0), (1, 0)))
 class Bit:
     def __init__(s, x, y, up, vx, vy, vu, g, life, ramp, streak=0, shape='flake', drag=1, sway=0, rest=0, bounce=.35, glow=True, at=None):
@@ -77,9 +77,10 @@ class Show(Clip):
             if 0 < k < n: sc.put(Cell({q: tone for q in c.px if (q[0] + q[1]) % 2 == 0 and (k < n * .6 or q[1] % 2)}), x, y, lift=l, shadow=False, z=-2)
         s.each.append(d)
     def run(s, *scripts, n=130):
-        scripts = list(scripts)
+        s.scripts = scripts = list(scripts)
         for _ in range(n):
-            if s.stop > 0: s.stop -= 1; s.sc.frame(); s.sc._close(); s.sc.frames[-1] = s.sc.frames[-2].copy(); continue
+            if s.stop > 0:
+                s.stop -= 1; s.sc.frame(); s.sc._close(); s.sc.frames[-1] = impact(s.plain) if s.flash > 0 else s.plain.copy(); s.flash -= 1; continue
             for g in list(scripts):
                 try: next(g)
                 except StopIteration: scripts.remove(g)
@@ -101,11 +102,21 @@ class Show(Clip):
             if s.hearts < s.full:
                 for i in range(s.full): sc.over(heart('full' if i < s.hearts else 'cracked' if s.t - s.lost < 8 and i == s.hearts else 'empty'), 12 + 15 * i, 18)
             sc._close(); im = sc.frames[-1]
-            if s.flash > 0: sc.frames[-1] = impact(im); s.flash -= 1
             if s.jolt > 0:
                 k = (1, -1, 1, 0)[s.jolt % 4] * (2 if s.jolt > 4 else 1); o = sc.ground.copy(); o.paste(im, (0, k)); sc.frames[-1] = o; s.jolt -= 1
+            s.plain = sc.frames[-1]
+            if s.flash > 0: sc.frames[-1] = impact(s.plain); s.flash -= 1
             s.t += 1
         if scripts: print(f'warning: {len(scripts)} script(s) still running at the last frame')
+    def go(s, g): s.scripts.append(g)
+def rot(c, deg):                                # turned round its feet, nearest px; clockwise
+    a = math.radians(deg); u, v = math.cos(a), math.sin(a); pts = [(x * u - y * v, x * v + y * u) for x, y in c.px]; xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; out = {}
+    for x in range(math.floor(min(xs)), math.ceil(max(xs)) + 1):
+        for y in range(math.floor(min(ys)), math.ceil(max(ys)) + 1):
+            q = c.px.get((round(x * u + y * v), round(-x * v + y * u)))
+            if q: out[x, y] = q
+    return Cell(out, c.glow)
+def ground_(c): low = max(y for _, y in c.px); return Cell({(x, y - low): v for (x, y), v in c.px.items()}, c.glow)
 def impact(im):                                 # ink and snow: the ground snow, all that stands on it ink
     p = im.load(); out = Image.new('RGB', im.size); q = out.load(); land = {RGB['l'], RGB['g'], RGB[NIGHT['l']], RGB[NIGHT['g']]}; pale = {RGB[c] for c in 'WsyoiE' if c in RGB}
     for x in range(im.width):
@@ -126,7 +137,7 @@ class Piece:                                    # a part of a body on its own wa
             else: s.down = True
     def draw(s, sc):
         if s.lie > s.rest or (s.lie > s.rest - 14 and s.lie % 4 < 2): return
-        k = int(max(0, s.t - s.wait) * s.spin) % 4; px = {((x, y), (-y, x), (-x, -y), (y, -x))[k]: c for (x, y), c in s.px.items()}
+        k = int(max(0, s.t - s.lie - s.wait) * s.spin) % 4; px = {((x, y), (-y, x), (-x, -y), (y, -x))[k]: c for (x, y), c in s.px.items()}
         if s.down: low = max(y for _, y in px); px = {(x, y - low): c for (x, y), c in px.items()}
         sc.put(Cell(px, s.glow), s.x, s.y, lift=s.up, shadow=not s.down and s.up < 40, z=s.z)
 def parts(cell, n, seed=3):                     # a body broken along random lines into n lumps: [(px round its middle, mx, my)]
@@ -176,13 +187,14 @@ def heap(c, act, n=16, rest=80, table=None):    # falls in on itself, from the f
     for px, mx, my in parts(q, n, 8): c.pieces.append(Piece(px, act.x + mx * .8, act.y + random.uniform(-3, 3), -my, mx * .02, 0, 0, .34, 0, rest, .25, wait=round(-my * .22)))
 class Fig(Act):                                 # one picked sprite, moved by bending and squashing it
     def __init__(s, c, cell, x, y, dir='left', name=None, tall=None):
-        super().__init__(c, {'walk1': cell, 'walk2': cell}, x, y, dir); s.base = cell; s.lean = 0; s.sx = s.sy = 1; s.calm = True; c.acts.append(s); s.w = 14; s.high = 14; s.sign = None
+        super().__init__(c, {'walk1': cell, 'walk2': cell}, x, y, dir); s.base = cell; s.lean = 0; s.sx = s.sy = 1; s.calm = True; s.turn = 0; c.acts.append(s); s.w = 14; s.high = 14; s.sign = None
     def cell(s):
         q = s.base
         if s.calm: q = breathe(q, s.c.t)
         if s.sx != 1 or s.sy != 1: q = squash(q, s.sx, s.sy)
         if s.lean: q = bend(q, s.lean)
-        return q.flip() if s.dir == 'left' else q
+        q = q.flip() if s.dir == 'left' else q
+        return ground_(rot(q, s.turn)) if s.turn else q
     def tick(s): super().tick(); s.lean *= .82 if s.calm else 1; s.lean = 0 if abs(s.lean) < .015 else s.lean
     def wind(s, n, k=-.22, sink=.94):           # draws back slowly, holds
         s.calm = False
@@ -192,31 +204,53 @@ class Fig(Act):                                 # one picked sprite, moved by be
         x, y = s.x, s.y; s.calm = False
         for i in range(n): u = out((i + 1) / n); s.x, s.y = x + dx * u, y + dy * u; s.lean = k * (1 - ease(i / n) * .8); s.sy = 1 + .06 * (1 - u); s.sx = 1; yield
         s.sy = 1; s.calm = True
+    def topple(s, way=1, n=13, hop=0):          # falls over, slow then fast, one small bounce
+        s.calm = False; s.lean = 0; s.shadow = True
+        for i in range(n): s.turn = way * 90 * heavy((i + 1) / n); yield
+        s.c.thud(s.x + way * 14, s.y, .9)
+        for i in range(5): s.lift = (2, 3, 2, 1, 0)[i]; yield
     def walk(s, x, y, speed=1.0, turn=True):
         if turn: s.toward(x, y)
         while math.hypot(x - s.x, y - s.y) > speed: d = math.hypot(x - s.x, y - s.y); s.x += (x - s.x) / d * speed; s.y += (y - s.y) / d * speed; s.steps += 1; s.lift = (0, 1, 1, 0)[s.steps // 4 % 4]; yield
         s.x, s.y, s.lift = x, y, 0
-class Sign:
-    def __init__(s, c, act, name, tall, dx=0, k=0):
-        import signs; s.g = signs; s.c, s.act, s.name, s.tall, s.dx, s.k = c, act, name, tall, dx, k; s.born = s.at = c.t; s.back = s.gone = None; s.last = signs.STEPS[name]; c.signs.append(s); act.sign = s
-    def step(s, k=None): s.k = min(s.last, s.k + 1 if k is None else k); s.at = s.c.t; s.back = None; x, y = s.spot(); s.c.burst('spark', x, s.act.y + 1, s.act.y - y + 4, 7, 1.6, lift=.7, life=12)
-    def drop(s, k=0): s.k = k; s.back = s.c.t; s.at = -99
-    def spot(s): return s.act.x + (-s.dx if s.act.dir == 'left' else s.dx), s.act.y - s.act.lift - s.tall
-    def smash(s):
-        x, y = s.spot(); px = s.g.grid(s.name, s.k, s.c.t); s.gone = True
-        for q, mx, my in parts(Cell(px), 6, 2): s.c.pieces.append(Piece(q, x + mx, s.act.y + 1, s.act.y - y - my, mx * .28 + random.uniform(-.2, .2), 0, random.uniform(1.2, 2.4), .24, .2, 12, .3, True, z=6))
+_hud = None
+def hud(tx):                                    # a tile of the game's own shield (src/game/view/fight/fatigue.zig), round its middle
+    global _hud
+    if _hud is None: _hud = Image.open(os.path.join(HERE, *['..'] * 5, 'assets', 'sheet.png')).convert('RGBA')
+    back = {v: c for c, v in RGB.items() if c in 'kwnruglosipbyeW'}; p = _hud.load()
+    return {(x - 4, y - 4): back[p[tx * 16 + x, 48 * 16 + y][:3]] for x in range(16) for y in range(16) if p[tx * 16 + x, 48 * 16 + y][3]}
+class Sign:                                     # the game's shield over a mob: a right move cracks it, three and it blinks hot, the kill splits it
+    HOT, GLINT, SPLIT = 16, 17, (18, 19)
+    def __init__(s, c, act, k=0, last=3, over=0):       # last: right moves till it is crazed; over: px more room, for fire above him
+        s.c, s.act, s.k, s.last, s.over = c, act, k, last, over; s.at = s.struck = -99; s.gone = s.due = s.split = None; s.hits = 0; s.hard = False; s.shown = k > 0; s.tops = {}; c.signs.append(s); act.sign = s
+    def cracks(s): return s.k * 3 // s.last
+    def step(s, k=None):
+        was = s.cracks(); s.k = min(s.last, s.k + 1 if k is None else k); s.shown = True; s.hard = False
+        if s.cracks() > was: s.at = s.c.t; x, y = s.spot(); s.c.burst('spark', x, s.act.y + 1, s.act.y - y + 8, 6, 1.5, lift=.6, life=11)
+    def drop(s, k=0): s.k = min(s.k, k); s.shown = s.hard = True                # the wrong move: the glint of the hardened plate
+    def hit(s, wrong=False): s.hits += 1; s.struck = s.c.t; s.shown = True; s.hard = s.hard or wrong
+    def smash(s): s.due = s.c.t                                                  # the last blow is on its way: it splits when it lands
+    def spot(s):                                                                 # the row of his walking body's highest px
+        a = s.act
+        if id(a) not in s.tops: q = getattr(a, 'base', None) or a.F.get('walk1_r') or a.cell(); s.tops[id(a)] = -min(y for x, y in q.px if abs(x) <= 16)
+        return a.x, a.y - a.lift - s.tops[id(a)] + getattr(a, 'deep', 0) - s.over
     def draw(s, sc, t):
-        if s.gone or s.act.hidden and not s.act.dead: return
-        x, y = s.spot(); age = t - s.born; dy = 0; px = s.g.grid(s.name, s.k, t); a = t - s.at; open_ = s.k == s.last
-        if age < 6: k = (.3, .7, 1.25, 1.15, .95, 1)[age]; px = squash(Cell(px), k, k).px
-        elif 0 <= a < 6: dy = (-2, -4, -4, -3, -1, 0)[a]; px = {q: 'W' if c != 'k' else c for q, c in px.items()} if a < 2 else px
-        elif s.back is not None and t - s.back < 10: dy = 1; x += (1, -1)[t % 2]; px = {q: {'W': 'y', 's': 'b', 'o': 'b', 'r': 'n'}.get(c, c) for q, c in px.items()} if t - s.back < 6 else px
-        elif t // 14 % 2: dy = -1
-        sc.over(Cell(px, True), x, y + dy)
-        if open_ and a > 5:                     # open: four short beams beat round it
-            x0, y0, x1, y1 = s.g.box(px); k = (t // 3) % 4
-            if k < 3:
-                b = {}
-                for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-                    for i in range(2, 4): b[(x0 if sx < 0 else x1) + sx * (i + k - 1), (y0 if sy < 0 else y1) + sy * (i + k - 1)] = 'W' if k < 2 else 's'
-                sc.over(Cell(ink(b), True), x, y + dy)
+        if s.split:
+            x, y, t0 = s.split; k = t - t0
+            if k < 30 and (k < 24 or k % 3): far = 1 + min(3, k // 3) * .5; [sc.over(Cell(hud(h), True), x + d * far, y) for h, d in zip(s.SPLIT, (-1, 1))]
+            return
+        if s.gone: return
+        x, y = map(round, s.spot())
+        if s.due is not None and (s.c.stop > 0 or s.c.flash > 0 or t - s.due > 45):
+            s.split = (x, y - 8, t)
+            for i in range(6): s.c.bit(x, s.act.y + 1, s.act.y + 9 - y, (i - 2.5) * .3, 0, 1 + i % 3 * .2, .16, 12, 'W', shape='dot')
+            return s.draw(sc, t)
+        if s.act.hidden and not s.act.dead: return
+        if t - s.struck < 45:
+            left = max(2, 10 - 2 * s.hits); tone = 's' if t - s.struck < 37 else 'o' if t - s.struck < 41 else 'u'
+            sc.over(Cell({(i - 5, 0): tone if i < left else 'k' for i in range(10)}, True), x, y - 2)
+        if not s.shown: return
+        n = s.cracks(); px = hud(s.HOT if n == 3 and t // 6 % 2 else 12 + n)
+        if t - s.at < 3: px = {q: 'W' if v != 'k' else v for q, v in px.items()}
+        sc.over(Cell(px, True), x, y - 8)
+        if s.hard: sc.over(Cell(hud(s.GLINT), True), x, y - 8)

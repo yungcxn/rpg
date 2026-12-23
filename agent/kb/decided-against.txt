@@ -144,3 +144,10 @@ looks of the picked mobs (page picked-mobs, the user 2026-12-23; drawn in
   heap on hooks; boar, bear; sack that is all of him, bones in a coat; wax in a coat, wasp; plain
   cowboy, grown into the saddle; hellhound with budding heads, with fire in the stumps. Second page:
   vulture with an open breast and a wing of bones; suit pitcher plant, nobody in the suit.
+- vampire walk (page 2026-12-23-vampire-levels): air fills the cape and it falls shut; a glide
+  off the ground, the cape afloat (picked: a wave from the shoulders to the points).
+- vampire passives for body level 2 and 3 (page 2026-12-23-vampire-passives, the user: "blood shield
+  max and stat leveling. nothing more"): the coat bites (shots at his back swallowed, handed back),
+  spilled blood (a lost stack lies 4 s), the wrong shadow (who stands in it is blind), one last blow
+  (drunk dry it strikes its own), not dead yet (runs as blood into a wounded foe), the stare. Drawn:
+  workfiles/art/vampire/passives.py.

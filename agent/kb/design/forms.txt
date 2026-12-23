@@ -112,6 +112,9 @@ design forms: the user's decisions on the forms (morphs)
   - saber: the full moon. The blade itself smears along the swing, and the moon is that smear, one
     thing: at and on the blade, never out at a foe. Impact frames stay, his body stands still in
     them. Where the blade goes into the ground it ends at the ground line.
+    Drawn so (the session, 12-23): one smear a cut, it hangs on the blade while it bites, each bite
+    lights and feeds it, the last lets it go; light and heavies share it (edge/swept_blade.zig). He
+    never steps back at a bite; after the held saw he slides back once.
   - buster: no ring drawn; each small body on an orbit of its own, tilted its own way, crossing. The
     heavy alike: a press in time adds a body, the closing claws stay, nothing hops at a press.
   - hot iron: the breech's gun with the tongs' heavy (the fuse); his front stays on the foe till he
@@ -379,6 +382,11 @@ design forms: the user's decisions on the forms (morphs)
   rags, dark with lit cracks; saw back: broad teeth that grow by level, over the whole shell, none
   on the head; his face The Elder: a giant tortoise, small and dark, calm eyes, the folded neck
   lifts it higher each level (picks/turtle-body-*, workfiles/art/turtle/bodies/elder.py).
+- the vampire's body levels (the user 2026-12-23, q and a): opened in the tree like the werewolf's,
+  two nodes on his branch, cost 1 and 3. A level gives the coat, a higher shield maximum (3, 4, 5
+  stacks at level 1, 2, 3, still 10 % a stack) and two stats: healing (every drop he drinks) and
+  the time as vampire (the form bar drains slower), about a tenth a level, the session's numbers.
+  No new passive, no more damage, no more speed ("nothing more").
 - the turtle's heavy (the user 2026-12-23): the same for all his weapons, a toggle into shell mode:
   a press and he is in the shell, a press and he is out. What he does in there is open.
   None of the four idea trees was taken ("none, will do it later"): the rest waits for his turn.

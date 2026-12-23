@@ -55,6 +55,13 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   a fresh crack flashes it, the snap splits it. Stacks (round 2): a pile per status above the
   plate, each stack 3 px over the last, the newest whole on top, landing with a 2 px drop; the
   piles centred side by side, 1 px apart.
+- a mob's own way to be beaten is shown by the shield alone (the user 2026-12-23: "we have that
+  shield that breaks as a visual to display the mechanic of special defeat per mob"): no sign, no
+  pile of its own, "not with bufs and debuffs to be confused". The built
+  mobs too (q and a, same day: "change the mobs such that the shield is for their specialty, remove
+  this left right hit"): job shield-specialty, until then blows from alternating sides crack it.
+  Just hitting is never the way (the user 2026-12-23): a crack is earned by luring, dodging,
+  parrying, waiting, or what the mob does to itself; a blow may only end it once it blinks hot.
 - status icons as one family (the user 2026-12-17, page status-icons): each a sign, ink outlined,
   never a plain blob or a hue the grass shares; poison a purple teardrop, pink light, a lime
   bubble rising and popping; slow a blue capped hourglass, its snow sand running down.

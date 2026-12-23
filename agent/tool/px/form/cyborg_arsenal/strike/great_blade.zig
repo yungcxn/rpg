@@ -9,6 +9,8 @@ const form_saber = @import("../../saber.zig");
 const ease = @import("engine:ease.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const wall_foe = @import("wall_foe.zig");
+const swept_blade = @import("../edge/swept_blade.zig");
+const zero_saber = @import("../edge/zero_saber.zig");
 
 pub const Color = kit.Color;
 pub const Cast = kit.Cast;
@@ -18,11 +20,11 @@ pub const ground = kit.ground;
 pub const since = kit.since;
 pub const frames = cyborg_ideas.frames;
 
-pub const Look = struct { ramp: [3]Color, edge: Color, mark: Color };
+pub const Look = struct { level: usize, ramp: [3]Color, edge: Color, mark: Color };
 pub const looks = [3]Look{
-    .{ .ramp = .{ .snow, .sky, .blue }, .edge = .navy, .mark = .sky },
-    .{ .ramp = .{ .snow, .pink, .red }, .edge = .wine, .mark = .pink },
-    .{ .ramp = .{ .snow, .lime, .lime }, .edge = .navy, .mark = .snow },
+    .{ .level = 0, .ramp = .{ .snow, .sky, .blue }, .edge = .navy, .mark = .sky },
+    .{ .level = 1, .ramp = .{ .snow, .pink, .red }, .edge = .wine, .mark = .pink },
+    .{ .level = 2, .ramp = .{ .snow, .lime, .lime }, .edge = .navy, .mark = .snow },
 };
 pub const shell = [_]Color{ .orange, .navy, .rust };
 
@@ -119,22 +121,14 @@ pub fn hand(cast: Cast, pose: kit.Pose, how: Hold) [2]f64 {
 }
 
 pub fn beam(c: Canvas, cast: Cast, level: usize, at: [2]f64, deg: f64, grown: f64) !void {
-    const kind = form_saber.levels[level];
-    const len: usize = @intFromFloat(@round(@max(2, float(kind.len) * grown)));
-    if (len <= longest) return form_saber.beam(cast.env, c, kind, at, deg, len);
-    // the game's blade holds 128 px at most: the charged one goes on past it in the same tones
-    const end = form_saber.tip_of(at, deg, form_saber.reach(kind, len));
-    const look = looks[level];
-    const root = kit.polar(at, deg, 3);
-    const neck = kit.mix(at, end, 0.82);
-    const layer = try kit.fresh(cast);
-    kit.bar(layer, root, neck, 3, 4, &.{ look.ramp[1], look.ramp[0], look.ramp[1] });
-    kit.bar(layer, neck, end, 4, 1, &.{ look.ramp[1], look.ramp[0], look.ramp[1] });
-    kit.bar(layer, root, neck, 2, 2, &.{ look.ramp[0], look.ramp[0] });
-    kit.lay(c, layer, look.edge, ground);
+    zero_saber.draw(c, try kit.fresh(cast), .{
+        .level = level,
+        .hand = at,
+        .angle = deg,
+        .long = reach(level) * grown - 2,
+        .grown = @max(1, grown),
+    });
 }
-
-const longest = 24;
 
 pub fn reach(level: usize) f64 {
     const kind = form_saber.levels[level];
@@ -159,49 +153,35 @@ pub const Arc = struct {
     from: f64,
     to: f64,
     thick: f64,
-    // 0 the white frame, then a step darker each
+    // 0 the blade itself, smeared from fist to tip; then what hangs there, darker each step
     age: usize = 0,
     eat: f64 = 0,
-    torn: f64 = 0,
     seed: usize = 1,
-    side: enum { all, front, back } = .all,
+    // px from its middle the smear begins
+    root: f64 = 4,
+    side: swept_blade.Side = .all,
     // a level sweep lies on the grass and may come nearer than his feet
-    floor: f64 = ground,
+    floor: f64 = swept_blade.floor,
 };
 
-/// a crescent: a thin start, fat before its head, the blade's hard point at the end
+/// the blade's smear, the same the light blows have
 pub fn crescent(layer: Canvas, look: Look, arc: Arc) void {
-    const span = arc.to - arc.from;
-    const steps: usize = @intFromFloat(@abs(span) / 180 * std.math.pi * @max(arc.rx, arc.ry) * 3);
-    for (0..steps + 1) |i| {
-        const t = float(i) / float(@max(1, steps));
-        if (t < arc.eat) continue;
-        const u = (t - arc.eat) / @max(0.01, 1 - arc.eat);
-        const a = std.math.degreesToRadians(arc.from + span * t);
-        const sin = @sin(a);
-        if (arc.side == .front and sin < 0) continue;
-        if (arc.side == .back and sin >= 0) continue;
-        const body = std.math.pow(f64, @min(1, u / 0.8), 1.2);
-        const head = if (u > 0.86) 1 - (u - 0.86) / 0.14 * 0.75 else 1;
-        const wide = @max(0.8, arc.thick * body * head);
-        var d: f64 = 0;
-        while (d < wide) : (d += 0.4) {
-            const in = 1 - d / arc.rx;
-            const x = arc.at[0] + @cos(a) * arc.rx * in;
-            const y = arc.at[1] + sin * arc.ry * in;
-            if (y > arc.floor) continue;
-            if (arc.torn > 0) {
-                const run: usize = @intFromFloat(t * float(steps) / 11);
-                const lane: usize = @intFromFloat(d / 2);
-                if (noise(run * 7 + arc.seed, lane * 5 + arc.seed) < arc.torn * (1.3 - u)) continue;
-            }
-            const deep = d / wide;
-            const white = ([4]f64{ 0.72, 0.4, 0.18, 0 })[@min(3, arc.age)];
-            const strand = arc.age > 0 and wide > 5 and @mod(d + t * 3, 4) < 0.8 and deep > 0.3;
-            const tone = if (strand) 0 else band(deep, white, white + 0.4);
-            layer.put(x, y, look.ramp[tone]);
-        }
-    }
+    swept_blade.paint(layer, look.level, .{
+        .hand = arc.at,
+        .from = arc.from,
+        .to = arc.to,
+        .reach = arc.rx,
+        .thick = arc.thick,
+        .flat = arc.ry / arc.rx,
+        .rise = arc.ry / arc.rx,
+        .root = arc.root,
+        .side = arc.side,
+        .age = 0,
+        .life = 1,
+        .tail = arc.eat,
+        .held = if (arc.age == 0) null else arc.age,
+        .seed = arc.seed,
+    }, arc.floor);
 }
 
 /// a splinter of light: a leaf with a white spine, its point at `far` along `deg`
@@ -373,7 +353,7 @@ fn lines(c: Canvas, look: Look, core: [2]f64, now: Struck, bites: []const Bite) 
         // only the newest seam, or the shell is all paint; the last bite lights them all
         if (!now.last and k != now.index) continue;
         const own = bite.last;
-        const long: f64 = if (own) 17 else 4.5 + float(k) * 1.2;
+        const long: f64 = if (own) 11 else 4.5 + float(k) * 1.2;
         const mid: [2]f64 = .{
             core[0] + (if (own) 0 else float(k % 3) * 2 - 2),
             core[1] + (if (own) 0 else float(k % 2) * 3 - 1),
@@ -405,6 +385,7 @@ pub fn rays(c: Canvas, look: Look, at: [2]f64, aim: f64, age: usize, n: usize, s
             (1 - now / float(life + 1));
         const from = 4 + now * 3.4 + 2 * noise(k + seed, 5);
         const a = kit.polar(at, deg, from);
+        if (a[1] >= ground) continue;
         const b = kit.polar(at, deg, from + long);
         const tone = look.ramp[@min(2, age / 2 + @as(usize, if (k % 2 == 0) 0 else 1))];
         kit.bar(c, a, .{ b[0], @min(b[1], ground) }, if (twice and age < 2) 2 else 1, 1, &.{tone});

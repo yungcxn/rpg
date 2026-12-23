@@ -17,6 +17,8 @@ const layout = @import("engine:shader/layout.zig");
 const Scratch = @import("../../../art/form/cyborg/Scratch.zig");
 const shaft = @import("../../../art/form/cyborg/staff/shaft.zig");
 const hand_grip = @import("hand_grip.zig");
+const shots = @import("staff/shots.zig");
+const rim = @import("../../../art/form/cyborg/staff/rim.zig");
 const hands_staff = @import("../../../art/form/cyborg/hands/staff.zig");
 
 /// the most sprites a frame: five leaves of light standing at once, a row of one is seven
@@ -118,6 +120,7 @@ pub fn add(
             if (player.dir != .up) hand_grip.close(layer.pen(), body, fist);
         }
     }
+    shots.loose(layer.pen(), &state.caught, game.tick);
     layer.put(sorted, if (player.dir == .up) feet_key - over_body else feet_key + over_body);
 }
 
@@ -169,7 +172,7 @@ fn held(view: View, state: *const Staff, move: combat.Move, ticks: u32, fist: [2
         bent.draw(pen, view.scratch, bow, look);
     } else if (Staff.stab_of(move)) |which| {
         stabs(view, state, which, ticks, fist, look);
-    } else if (move == .light4) wheels(view, ticks, fist, look);
+    } else if (move == .light4) wheels(view, state, ticks, fist, look);
 }
 
 // the strips' angle and hold at a tick of the heavy
@@ -229,14 +232,17 @@ fn stabs(
     const roots = shaft.locked(pen, view.scratch, fist, lies, pose[1], look);
     if (state.fire > 0) staff_fire.burning(pen, roots, view.tick / 2, .{ .level = view.level });
     const since = age orelse return;
-    if (state.flared) |tick| if (view.tick - tick < 60) flare(view, fist, (view.tick - tick) / 2);
+    if (state.flared) |tick| {
+        const burnt = (view.tick - tick) / 2;
+        if (burnt < 30) flare(view, state, fist, burnt);
+    }
     const far = float(Staff.reach[view.level][which]);
     const from: [2]f64 = .{ fist[0] + along[0] * 4, fist[1] + along[1] * 4 };
     shaft.lance(pen, from, along, far - 8, since / 2, 3, view.level);
 }
 
 // the fire leaves the leaf: a needle through the foe, a leaf that flies on, a bolt to the next
-fn flare(view: View, fist: [2]f64, age: usize) void {
+fn flare(view: View, state: *const Staff, fist: [2]f64, age: usize) void {
     const pen = view.layer.pen();
     const along = view.along();
     const from: [2]f64 = .{ fist[0] + 18 * along[0], fist[1] + 18 * along[1] };
@@ -249,6 +255,11 @@ fn flare(view: View, fist: [2]f64, age: usize) void {
         else => {
             shaft.lance(pen, from, along, 26, age, 3, 2);
             if (age < 2 or age > 7) return;
+            if (state.bolt) |ends| {
+                const a: [2]f64 = .{ ends[0][0], ends[0][1] };
+                const b: [2]f64 = .{ ends[1][0], ends[1][1] };
+                return staff_fire.arc(pen, a, b, age / 2, age > 5);
+            }
             const near: [2]f64 = .{ from[0] + 24 * along[0], from[1] + 24 * along[1] };
             const to: [2]f64 = .{ from[0] + 70 * along[0], from[1] + 70 * along[1] - 3 };
             staff_fire.arc(pen, near, to, age / 2, age > 5);
@@ -271,7 +282,13 @@ fn shot(view: View, age: usize, fist: [2]f64, look: shaft.Look, big: f64) void {
     _ = bent.open(pen, view.scratch, &path, .{ .gap = gap }, lit);
 }
 
-fn wheels(view: View, ticks: u32, fist: [2]f64, look: shaft.Look) void {
+fn wheels(
+    view: View,
+    state: *const Staff,
+    ticks: u32,
+    fist: [2]f64,
+    look: shaft.Look,
+) void {
     const turns = fight_form_cyborg_staff.wheel_turns[view.level];
     const along = view.along();
     if (ticks < turns) {
@@ -286,14 +303,33 @@ fn wheels(view: View, ticks: u32, fist: [2]f64, look: shaft.Look) void {
         view.scratch.lay(view.layer.pen(), .ink, look.floor);
         cut(view, at, deg, 1, look.floor);
         _ = shaft.locked(view.layer.pen(), view.scratch, at, deg, 0, look);
+        mowed(view, view.spot(feet, 11, 0), ticks / 2);
+        rim.sheds(view.layer.pen(), at, ticks / 2, view.level, look.floor);
+        shots.turning(view.layer.pen(), &state.caught, at, view.dir);
         return;
     }
     const age = cyborg_ink.since(ticks, turns + fight_form_cyborg_staff.flung);
+    shots.turning(view.layer.pen(), &state.caught, fist, view.dir);
     if (view.level == 2 and age != null) return shot(view, age.? / 2, fist, look, 1.5);
     const deg = hand_grip.turned(view.dir, 0);
     const slide: f64 = if (age == null) 9 else -9;
     _ = shaft.locked(view.layer.pen(), view.scratch, fist, deg, slide, look);
     if (age) |since| shaft.lance(view.layer.pen(), fist, along, 40, since / 2, 5, view.level);
+}
+
+// each half turn a leaf goes through the grass before his feet
+fn mowed(view: View, at: [2]f64, age: usize) void {
+    for (0..3) |back| {
+        if (back > 0 and age / 6 < back) break;
+        const turn = age / 6 - back;
+        cyborg_ink.clods(view.layer.pen(), at, age - turn * 6, turn * 5, .{
+            .ground = at[1] + 2,
+            .n = 3,
+            .up = 2,
+            .lean = if (view.dir == .left) 0.8 else -0.8,
+            .grass = true,
+        });
+    }
 }
 
 /// the slam's cut, its blow, the earth it splits and a leaf of light for every leap

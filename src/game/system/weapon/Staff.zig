@@ -18,6 +18,9 @@ front: f32 = open,
 fire: u16 = 0,
 // the tick the fire left the staff
 flared: ?u32 = null,
+// from the foe the third level's fire struck to the next, px
+bolt: ?[2][2]f32 = null,
+caught: Caught = .{},
 // the last slam, it outlives its move
 slam: Slam = .{},
 // the last hits, a new one takes the oldest's place
@@ -39,12 +42,14 @@ const combat = @import("../../fight/combat.zig");
 const Player = @import("../../Player.zig");
 const Shots = @import("../../entity/Shots.zig");
 const Dummy = @import("../../entity/Dummy.zig");
+const Mobs = @import("../../entity/Mobs.zig");
 const game_overworld = @import("../../overworld.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const world_grid = @import("../../world/grid.zig");
 const fight_form_cyborg_staff = @import("../../fight/form/cyborg/staff.zig");
 const fight_hit = @import("../fight/hit.zig");
 const foe = @import("foe.zig");
+const Caught = @import("Staff/Caught.zig");
 const Scene = @import("../Scene.zig");
 const Context = @import("Context.zig");
 const Beat = fight_form_cyborg_staff.Beat;
@@ -65,10 +70,16 @@ const marks_most = 8;
 const leap_px = 54;
 const first_px = 30;
 const slam_px = 28;
+/// how far the burning stab reaches by level, and the third's bolt on from the foe it struck
+const fire_reach = [3]i32{ 58, 76, 58 };
+const bolt_reach = 90;
+const bolt_leap = 80;
+/// what a shot of the wheel does to whom it meets, by level: knocked down, thrown back, flung
+const thrown_damage = [3]u16{ 0, 14, 10 };
 /// over this nothing reaches him
 const safe_lift = 10;
-const caught = -128.0;
-const let_go = -52.0;
+const leans_back = -128.0;
+const leans_over = -52.0;
 const upright = -100.0;
 const grip = 20.0;
 
@@ -113,7 +124,23 @@ const fires_again = [3]recipe.Id{
 
 /// a respawn or a change back: nothing of a move left over
 pub fn reset(self: *Staff, _: Context) void {
-    if (self.awake) self.* = .{};
+    if (!self.awake) return;
+    self.awake = false;
+    self.asked = 0;
+    self.sum = 0;
+    self.flies = false;
+    self.now = .{ 0, 0 };
+    self.from = .{ 0, 0 };
+    self.foot = 0;
+    self.front = open;
+    self.fire = 0;
+    self.flared = null;
+    self.bolt = null;
+    self.planted = null;
+    self.seen = null;
+    self.slam.live = false;
+    for (&self.marks) |*one| one.live = false;
+    for (&self.caught.shots) |*shot| shot.phase = .none;
 }
 
 /// heavy once more while he leaps: one leap more, up to his level's most
@@ -132,6 +159,7 @@ pub fn step(self: *Staff, context: Context, _: ?[4]i32) void {
     self.awake = true;
     self.fire -|= 1;
     self.leaves(context);
+    self.thrown(context);
     if (!fights) {
         self.seen = null;
         return;
@@ -153,7 +181,6 @@ pub fn step(self: *Staff, context: Context, _: ?[4]i32) void {
     self.seen = .{ .move = player.move, .ticks = player.mode_ticks };
     const lifted = player.arms.lift >= safe_lift * fixed.one;
     if (lifted) player.arms.guard.answer = .catches;
-    if (lifted) player.arms.guard.front = false;
 }
 
 fn begin(self: *Staff, scene: Scene) void {
@@ -234,8 +261,8 @@ fn flown(a: [2]f32, b: [2]f32, u: f32, bow: f32) [2]f32 {
 
 /// thrown up at first, slow over its top; before a wall he stays upright on it
 fn on_pole(self: *const Staff, u: f32) [2]f32 {
-    const end: f64 = if (self.front < open) upright else let_go;
-    const deg = caught + (end - caught) * (0.55 * u + 0.45 * u * (2 - u));
+    const end: f64 = if (self.front < open) upright else leans_over;
+    const deg = leans_back + (end - leans_back) * (0.55 * u + 0.45 * u * (2 - u));
     const turn = deg * std.math.rad_per_deg;
     const ahead: f32 = @floatCast(trig.cos(turn) * grip);
     const up: f32 = @floatCast(-trig.sin(turn) * grip);
@@ -439,8 +466,46 @@ fn stab(self: *Staff, context: Context, ticks: u32, which: usize) void {
     self.flared = context.scene.tick;
     context.scene.sounds.insert(fires_again[player.gain]);
     self.struck = .empty;
-    const on: i32 = ([3]i32{ 58, 76, 90 })[player.gain];
-    self.strike(&self.struck, context, ahead_of(player, 4, on, 7), spec.damage + 2, 2, .none);
+    self.bolt = null;
+    const on = fire_reach[player.gain];
+    const harm = spec.damage + 2;
+    self.strike(&self.struck, context, ahead_of(player, 4, on, 7), harm, 2, .none);
+    if (player.gain == 2) self.leap_on(context, harm);
+}
+
+// the bolt goes on to the nearest foe beside the one the fire struck; none there: straight on
+fn leap_on(self: *Staff, context: Context, harm: u16) void {
+    const mobs = context.scene.mobs;
+    const player = context.scene.player;
+    const from = nearest(mobs, player.feet_middle(), bolt_reach, self.struck, true);
+    const first = if (from) |i| mobs.middle(i) else null;
+    const to = if (first) |at| nearest(mobs, at, bolt_leap, self.struck, false) else null;
+    const next = to orelse {
+        const past = ahead_of(player, fire_reach[2], bolt_reach, 7);
+        return self.strike(&self.struck, context, past, harm, 2, .none);
+    };
+    self.bolt = .{ fixed.to_float(first.?), fixed.to_float(mobs.middle(next)) };
+    self.strike(&self.struck, context, mobs.body_of(next), harm, 2, .none);
+}
+
+// the nearest living foe to `at` within `most` px that is struck, or is not
+fn nearest(
+    mobs: *const Mobs,
+    at: @Vector(2, i32),
+    most: i32,
+    struck: Shots.Struck,
+    is: bool,
+) ?usize {
+    var near: i32 = most * fixed.one;
+    var out: ?usize = null;
+    for (0..mobs.n) |i| {
+        if (struck.isSet(i) != is or (!is and !mobs.alive(i))) continue;
+        const far = fixed.distance(mobs.middle(i), at);
+        if (far > near) continue;
+        near = far;
+        out = i;
+    }
+    return out;
 }
 
 fn turning(self: *Staff, context: Context, ticks: u32) void {
@@ -448,8 +513,13 @@ fn turning(self: *Staff, context: Context, ticks: u32) void {
     const player = scene.player;
     const spec = player.spec();
     const turns = fight_form_cyborg_staff.wheel_turns[player.gain];
+    if (player.arms.guard.taken() != null) {
+        scene.sounds.insert(.cyborg_staff_catch);
+        if (player.gain > 0) self.fire = burn_ticks;
+        self.caught.take(scene);
+    }
     if (ticks < turns) {
-        // a leaf comes round twice a turn, each body is met once a turn; nothing passes it
+        // a leaf comes round twice a turn, each body is met once a turn; no shot passes it
         if (ticks % 24 == 0) self.struck = .empty;
         const slow = ([3]f32{ 0.13, 0.17, 0.2 })[player.gain];
         const pace: i32 = @intFromFloat(slow * fixed.one);
@@ -458,15 +528,46 @@ fn turning(self: *Staff, context: Context, ticks: u32) void {
         self.strike(&self.struck, context, box, 4 + @as(u16, player.gain), 1, .none);
         player.arms.guard.answer = .catches;
         player.arms.guard.front = true;
-        const caught_one = player.arms.guard.taken() orelse return;
-        scene.sounds.insert(.cyborg_staff_catch);
-        if (caught_one.kind == .shot and player.gain > 0) self.fire = burn_ticks;
+        player.arms.guard.shots_only = true;
         return;
     }
-    if (ticks == turns) self.struck = .empty;
+    if (ticks == turns) {
+        self.struck = .empty;
+        self.caught.let_go(scene);
+    }
     const far: i32 = if (player.gain == 2) 98 else 42;
     if (!spec.out(ticks)) return;
     self.strike(&self.struck, context, ahead_of(player, 4, far, 8), spec.damage, 3, .hurls);
+}
+
+// what flies off the wheel: thrown back it ends in the first it meets, flung on it goes through
+fn thrown(self: *Staff, context: Context) void {
+    const scene = context.scene;
+    const player = scene.player;
+    const turns = player.mode == .attack and player.move == .light4 and
+        player.mode_ticks <= fight_form_cyborg_staff.wheel_turns[player.gain];
+    self.caught.step(scene, turns);
+    for (&self.caught.shots) |*shot| {
+        if (shot.phase != .flies) continue;
+        const before = shot.struck.count();
+        const box = shot.box();
+        self.strike(&shot.struck, context, box, thrown_damage[shot.level], 2, .none);
+        const met = shot.struck.count() > before;
+        const walled = world_grid.Tiles.first_solid_in(scene.solid, box) != null;
+        if (walled) self.mark(scene, shot.at, shot.level);
+        if (walled or (met and shot.level == 1)) shot.phase = .none;
+    }
+}
+
+fn mark(self: *Staff, scene: Scene, at: [2]f32, level: u2) void {
+    self.marks[self.next_mark] = .{
+        .live = true,
+        .tick = scene.tick,
+        .x = at[0],
+        .y = at[1],
+        .level = level,
+    };
+    self.next_mark = (self.next_mark + 1) % marks_most;
 }
 
 const After = enum { none, hurls };
@@ -496,14 +597,7 @@ fn strike(
         const at = fixed.to_float(scene.mobs.middle(i));
         const taken = fight_hit.hit_mob(scene, i, .light, harm, poise, from, .clank_heavy);
         if (taken == 0) continue;
-        self.marks[self.next_mark] = .{
-            .live = true,
-            .tick = scene.tick,
-            .x = at[0],
-            .y = at[1],
-            .level = scene.player.gain,
-        };
-        self.next_mark = (self.next_mark + 1) % marks_most;
+        self.mark(scene, at, scene.player.gain);
         if (after != .hurls or !scene.mobs.alive(i) or !foe.light(scene.mobs, i)) continue;
         const way = scene.player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));
         context.knocks.hurl(scene, i, way, fixed.sub(3), 2);

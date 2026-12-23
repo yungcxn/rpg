@@ -4,6 +4,7 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const tile_grid = @import("engine:tile/grid.zig");
 const entity_mob = @import("../../entity/mob.zig");
+const Shots = @import("../../entity/Shots.zig");
 const Status = @import("../../entity/Status.zig");
 
 const Control = @import("../Control.zig");
@@ -27,6 +28,23 @@ pub fn cmd_mob(call: Control.Call) ?[]const u8 {
     mobs.hp[mob] = if (state == .down) 0 else @max(mobs.hp[mob], 1);
     return "ok";
 }
+
+/// a mob's shot at the player from `dx` `dy` px off his feet
+pub fn cmd_shoot(call: Control.Call) ?[]const u8 {
+    const game = call.game;
+    const kind = std.meta.stringToEnum(Shots.Kind, call.args.next() orelse "") orelse
+        return "err bad kind";
+    const dx = std.fmt.parseInt(i16, call.args.next() orelse "", 10) catch return "err bad dx";
+    const dy = std.fmt.parseInt(i16, call.args.next() orelse "", 10) catch return "err bad dy";
+    if (dx == 0 and dy == 0) return "err no way to fly";
+    const off = fixed.from_px(.{ dx, dy });
+    const up = fixed.from_px(.{ 0, Shots.specs.getPtrConst(kind).up });
+    const at = game.player.feet_middle() + off - up;
+    game.shots.spawn(kind, .mob, at, fixed.unit(-off), shot_damage);
+    return "ok";
+}
+
+const shot_damage = 10;
 
 pub fn cmd_kind(call: Control.Call) ?[]const u8 {
     const mobs = &call.game.mobs;

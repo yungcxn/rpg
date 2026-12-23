@@ -62,7 +62,10 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
    while the body stays upright.
    A drawn part wider than the rig's cuts the rig's hands: every frame through a check like
    art/vampire/check.py before a page (2026-12-23: 50 hands cut by the collar, no check saw it):
-   a hand whole or gone, no loose px, no bare lining, a wide coat's outline still against the head.
+   a hand whole or gone, no loose px, no bare lining, and the parts at rest equal the pick px for px
+   (a head cut 1 px too narrow lost its collar in every moving frame, unseen for two rounds).
+   Cloth is never a still drawing slid sideways ("goofy"): art/vampire/cape.py warps it, held at the
+   shoulders, the hem moving; wide side points stand still from ahead, else they read as arms.
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 5), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the wolf levels): zig build px --

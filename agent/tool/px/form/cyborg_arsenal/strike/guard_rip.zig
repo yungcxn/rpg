@@ -350,12 +350,12 @@ fn struck_foe(
         .bites = bites,
         .heavy = true,
         .core = 13,
-        .near = 8,
+        .near = 1,
         .peak = peak,
         .aim = toward,
         .stance = stance,
     });
-    if (!pins) great_blade.impacts(c, look, t, .{ x + 7, ground - 14 }, toward, bites);
+    if (!pins) great_blade.impacts(c, look, t, .{ x + 1, ground - 14 }, toward, bites);
 }
 
 // what is left in its foot: a splinter of the blade, that breaks as the foot comes free
@@ -422,7 +422,15 @@ fn under(c: Canvas, look: Look, press: Press, from: f64, t: usize) void {
     if (age < 8) kit.glow(c, x, 22 - float(age) * 2, look.ramp[1]);
 }
 
-const Way = struct { at: usize, from: f64, to: f64, wide: f64, life: usize };
+const Way = struct {
+    at: usize,
+    from: f64,
+    to: f64,
+    wide: f64,
+    life: usize,
+    // it hangs on the blade that goes on, no new one a bite
+    stays: bool = false,
+};
 
 // the light behind the blade: thin for the chain, broad for the rip
 fn cuts(
@@ -434,11 +442,18 @@ fn cuts(
     deg: f64,
     t: usize,
 ) void {
-    const far = great_blade.reach(level) * act.grown * 0.95;
+    const far = great_blade.reach(level) * act.grown;
     const ways = [_]Way{
         .{ .at = 5, .from = -130, .to = 8, .wide = 6, .life = 3 },
         .{ .at = 17, .from = 26, .to = -58, .wide = 6, .life = 4 },
-        .{ .at = press.touch(), .from = deg + 130, .to = deg, .wide = press.big, .life = 8 },
+        .{
+            .at = press.touch(),
+            .from = 100,
+            .to = deg,
+            .wide = press.big * 0.7,
+            .life = press.leap() - press.touch(),
+            .stays = true,
+        },
         .{ .at = press.leap(), .from = 30, .to = deg, .wide = press.big, .life = 2 },
         .{ .at = press.leap() + 2, .from = deg - 55, .to = deg, .wide = 4, .life = 2 },
     };
@@ -453,9 +468,8 @@ fn cuts(
             .from = way.from,
             .to = way.to,
             .thick = way.wide,
-            .age = age,
-            .eat = 0.95 * gone,
-            .torn = if (age < 2) 0 else 0.6 * gone,
+            .age = if (way.stays) @min(age, 2) else age,
+            .eat = (if (way.stays) @as(f64, 0.4) else 0.95) * gone,
             .seed = way.at,
         });
     }
@@ -472,7 +486,6 @@ fn cuts(
         .thick = press.big * (1.2 - gone * 0.5),
         .age = age,
         .eat = 0.12 + 0.8 * ease.out(.cubic, gone),
-        .torn = 0.55 * gone,
         .seed = press.leap(),
     });
 }

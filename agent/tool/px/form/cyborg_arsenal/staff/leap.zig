@@ -150,19 +150,10 @@ pub fn earth(c: Canvas, x: f64, age: usize, seed: usize, big: f64) void {
 
 /// what a crab spits at him: a drop with a tail
 pub fn spit(c: Canvas, at: [2]f64, way: f64, t: usize, ours: bool) void {
-    const rim: Color = if (ours) .sky else .orange;
-    const tail: Color = if (ours) .purple else .rust;
-    c.disc(at[0], at[1], 2.5, .ink, 1);
-    c.disc(at[0], at[1], 1.6, rim, 1);
-    c.put(at[0] + way, at[1], .snow);
-    c.put(at[0], at[1] - 1, .snow);
-    for (0..3) |k| {
-        const back = 4 + float(k) * 2;
-        const wave: f64 = if ((t / 2 + k) % 2 == 0) 0 else 1;
-        c.put(at[0] - way * back, at[1] + wave - 0.5, tail);
-        c.put(at[0] - way * (back - 1), at[1] + wave - 0.5, if (k == 0) rim else tail);
-    }
+    cyborg_drawn.rim.spit(c, at, .{ way, 0 }, t, ours);
 }
+
+pub const rim = cyborg_drawn.rim;
 
 /// flat copies of him where he just was
 pub fn ghosts(

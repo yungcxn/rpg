@@ -587,6 +587,22 @@ test "spawn puts a fresh mob on a tile in the next slot or slot i, never past th
     for (0..30) |_| game.step(.empty);
 }
 
+test "shoot sends a mob's shot at the player, it hurts him" {
+    const t = std.testing;
+    var game = Game.init();
+    game.mobs.n = 0;
+    var control: Control = .{};
+    var buf: [64]u8 = undefined;
+    const view: View = .{ .cam = .{ 0, 0 }, .size = .{ 320, 180 } };
+    const whole = game.vitals.health;
+    for ([_][]const u8{ "shoot bullet 0 0", "shoot egg 9 0", "shoot bullet 9" }) |bad| {
+        try t.expect(refused(control.command(bad, &game, view, &buf)));
+    }
+    try t.expectEqualStrings("ok", control.command("shoot bullet 30 0", &game, view, &buf).?);
+    for (0..12) |_| game.step(.empty);
+    try t.expect(game.vitals.health < whole and game.shots.n == 0);
+}
+
 test "ambience off silences the land's beds; the state line names beds, sounds and the window" {
     const t = std.testing;
     var game = Game.init();
@@ -902,6 +918,13 @@ pub const commands = [_]Command{
             "slot i (the mob there goes) or the next free one (perf scenes up to every slot)",
         .sim = true,
         .run = control_mob.cmd_spawn,
+    },
+    .{
+        .name = "shoot",
+        .usage = "shoot <kind> <dx> <dy> a mob's shot (Shots.Kind) at the player from dx dy px " ++
+            "off his feet (what meets shots: guards, wheels)",
+        .sim = true,
+        .run = control_mob.cmd_shoot,
     },
     .{
         .name = "ambience",

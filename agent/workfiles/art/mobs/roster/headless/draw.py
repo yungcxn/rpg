@@ -8,14 +8,14 @@ def turn(c, q):                                          # a quarter turn, the l
     for _ in range(q): c = Cell({(-y, x): l for (x, y), l in c.px.items()})
     return c
 FEET = [((-8, 0), (2, -3)), ((-8, -3), (2, 0))]
-def upright(back=False, step=0, fist=(18, -27), head='down', wide=0, elbow=(13, -19), sway=0):
+def upright(back=False, step=0, fist=(18, -27), head='down', wide=0, elbow=(13, -19), sway=0, grip=(-13, -13), ang=106, bend=(-12, -18), hold=(8, 9)):   # grip, ang, bend, hold: the axe hand, its axe, its elbow
     m = -1 if back else 1; f = lambda *q: poly(*[(x * m, y) for x, y in q]); L = lambda w, *q: limb(w, *[(x * m, y) for x, y in q]); px = {}; w = wide
     def arm():
         lay(px, L(4.4, (8, -23), elbow, fist), 'ouw')
         if head:
             for (x, y), c in HEADS[head].px.items(): px[fist[0] * m + x, fist[1] + y] = c
         lay(px, fisted(fist[0] * m, fist[1]), HAND)
-    if back: axe(px, (13, -13), 74, 8, 9, -1); arm()
+    if back: axe(px, (-grip[0], grip[1]), 180 - ang, *hold, -1); arm()
     if not back and head: arm()
     for k, tone in ((0, BOOT), (1, 'nnk')):
         y = FEET[step][k][1]; s = -1 if k == 0 else 1; lay(px, poly((s * 7 + s * w, -8), (s * 2, -8), (s * 2 + s * w, y), (s * 8 + s * w, y), (s * 8 + s * w, y - 2)), tone)
@@ -28,15 +28,15 @@ def upright(back=False, step=0, fist=(18, -27), head='down', wide=0, elbow=(13, 
     for q in limb(1.6, (-7, -14), (7, -14)) & trunk: px[q] = 'k'
     if not back:
         for q in poly((-1, -15), (1, -15), (1, -13), (-1, -13)): px[q] = 's'
-        axe(px, (-13, -13), 106, 8, 9, 1)
+        axe(px, grip, ang, *hold, 1)
         if not head: arm()
-    lay(px, L(5, (-8, -23), (-12, -18)) | L(4, (-12, -18), (-13, -13)), 'ouw'); lay(px, fisted(-13 * m, -12), HAND)
+    lay(px, L(5, (-8, -23), bend) | L(4, bend, grip), 'ouw'); lay(px, fisted(grip[0] * m, grip[1] + 1), HAND)
     return Cell(ink(px))
 W1 = side(pose(near=(-3, 0), far=(4, 0))); W2 = side(pose(near=(-8, 0), far=(8, 0), hip=(0, -13), chest=(2, -24), fist=(17, -25), hand=(-7, -13), coat=2))
 WIND = side(pose(hip=(-1, -12), chest=(-5, -23), near=(-8, 0), far=(6, 0), fist=(-17, -34), fbend=-1, hand=(7, -15), ang=60, hold=(8, 10), side=-1, coat=1))
 BLIND = side(pose(hip=(-1, -12), chest=(3, -22), near=(-7, 0), far=(6, 0), fist=(18, -25), head=None, hand=(-8, -13), ang=150, coat=2))
 flying = Cell({(x, y - 8): c for (x, y), c in HEADS['right'].px.items()})
 def fly(q): c = turn(flying, q); return Cell({(x, y - 6): l for (x, y), l in c.px.items()})
-dump('headless', {'walk1_d': upright(sway=-1), 'walk2_d': upright(step=1, fist=(17, -24), sway=2), 'wind_d': upright(fist=(14, -45), elbow=(15, -31), wide=2), 'blind_d': upright(fist=(17, -13), elbow=(15, -21), head=None, wide=2),
+if __name__ == '__main__': dump('headless', {'walk1_d': upright(sway=-1), 'walk2_d': upright(step=1, fist=(17, -24), sway=2), 'wind_d': upright(fist=(14, -45), elbow=(15, -31), wide=2), 'blind_d': upright(fist=(17, -13), elbow=(15, -21), head=None, wide=2),
       'walk1_r': W1, 'walk2_r': W2, 'wind_r': WIND, 'blind_r': BLIND, 'walk1_u': upright(True, head='back', sway=-1), 'walk2_u': upright(True, 1, (17, -24), 'back', sway=2),
       'wind_u': upright(True, 0, (14, -45), 'back', 2, (15, -31)), 'blind_u': upright(True, 0, (15, -25), None, 2, (17, -18)), 'dead': lying(), 'fx_head1': fly(0), 'fx_head2': fly(1), 'fx_head3': fly(2), 'fx_head4': fly(3)})

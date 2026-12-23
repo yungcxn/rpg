@@ -101,11 +101,18 @@ Silhouettes first: each key pose as one flat colour, film at 1x on grass, fixed 
 shading. Centers of mass and weapon tips travel on smooth curves.
 
 5. check, in the critic role (all before the user sees it)
+- anything the hud has a form for (a mark over a mob, a count, a bar) uses the game's own, laid
+  beside it at native px (kb/design/ui.txt); a new one only where nothing says it yet: twenty
+  signs, then twenty piles were drawn for what the shield shows (2026-12-23).
 - is it boring? Name its one special thing in a sentence, and point at the frame that shows it.
   None, or it only does what was asked: redo it, never ship it as fine.
 - structure, at 6x, word for word: where do two parts meet with a seam, which part floats? Joins
   grow together, every part hangs on its parent, no island but free effects. px raster's structure
   check and px structure on the final png; grade and goldens never measure this.
+- the land has one camera: ground from above at full size, height straight up the screen. Ask of
+  every thing: does its top show, do faces to the east, west or north stay hidden, has it a back
+  foot, does what rises move up the screen? A big thing is built as a solid and seen through that
+  camera, never drawn from the side (2026-12-23, "horrible perspective", three steps of one page).
 - plants grow by rule: branches taper and never rejoin, foliage wraps the branch ends into one
   crown, tips end inside foliage or taper out; judged whole beside reference trees.
 - fit: measure the game's accepted sprites (tones per material, ink share, outline, light, cluster

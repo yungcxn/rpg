@@ -512,8 +512,8 @@ fn saw(
         .from = w.deg - @min(tail, 60 + float(w.age) * 60),
         .to = w.deg,
         .thick = 7,
+        .root = size - 7,
         .age = if (w.age < 2) 0 else 1 + w.age % 2,
-        .torn = 0.12,
         .seed = w.age / 2,
     });
     kit.lay(c, layer, look.edge, ground);
@@ -541,9 +541,9 @@ fn unroll(
         .from = -170,
         .to = 26,
         .thick = big * 0.42,
+        .root = big * 0.5,
         .age = age,
         .eat = ([5]f64{ 0, 0.15, 0.45, 0.66, 0.84 })[age],
-        .torn = ([5]f64{ 0, 0, 0.3, 0.45, 0.6 })[age],
     });
 }
 

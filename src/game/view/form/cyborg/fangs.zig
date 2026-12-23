@@ -6,6 +6,7 @@ const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
+const palette = @import("palette");
 const combat = @import("../../../fight/combat.zig");
 const Fangs = @import("../../../system/weapon/Fangs.zig");
 const fight_form_cyborg_fangs = @import("../../../fight/form/cyborg/fangs.zig");
@@ -14,6 +15,7 @@ const fang_blade = @import("../../../art/form/cyborg/fangs/fang_blade.zig");
 const teeth = @import("../../../art/form/cyborg/fangs/teeth.zig");
 const lines = @import("../../../art/form/cyborg/fangs/lines.zig");
 const hand_grip = @import("hand_grip.zig");
+const thrown = @import("fangs/thrown.zig");
 
 /// the most sprites a frame, the test below finds the worst
 pub const max_sprites = 800;
@@ -40,6 +42,7 @@ pub fn add(
     layer.begin(cam);
     const now = spinner(game);
     if (now) |ring| lines.ring(pen, ring, .back);
+    ghosts(pen, game, body);
     layer.put(sorted, feet_key - over_body);
     layer.begin(cam);
     if (now) |ring| lines.ring(pen, ring, .front);
@@ -47,7 +50,11 @@ pub fn add(
     stuck(pen, game, body, level);
     moved(pen, game, level);
     struck(pen, run, game.tick, level, feet_key);
+    if (now) |ring| thrown.mown(pen, ring);
+    thrown.ploughed(pen, run, game.tick);
+    thrown.clashes(pen, run, game.tick);
     layer.put(sorted, feet_key + over_body);
+    thrown.scars(sorted, layer, game, cam);
 }
 
 fn spinner(game: *const Game) ?lines.Ring {
@@ -149,11 +156,36 @@ fn moved(pen: anytype, game: *const Game, level: usize) void {
         const from = fixed.to_float(run.from);
         const age = (ticks - @as(u32, if (pulls) 8 else 18)) / 2;
         teeth.streak(pen, .{ from[0], from[1] - 8 }, heart, age, 5, look);
+        thrown.started(pen, .{ from[0], from[1] }, way, age);
     }
     if (!run.flight.live) return;
     const at = fixed.to_float(run.flight.at);
     const age = (game.tick - run.flight.tick) / 2;
     teeth.flying(pen, heart, .{ at[0], at[1] - 9 }, age, 5, at[1] + 8, look);
+}
+
+// two copies behind him while the pull or the leap carries him, a straight even way
+fn ghosts(pen: anytype, game: *const Game, body: layout.Sprite) void {
+    const player = &game.player;
+    if (player.mode != .attack) return;
+    const pulls = player.move == fight_form_cyborg_fangs.pulls;
+    if (!pulls and player.move != .heavy) return;
+    const starts: u32 = if (pulls) 6 else fight_form_cyborg_fangs.leap_windup;
+    const flies: u32 = if (pulls) 8 else 10;
+    const age = player.mode_ticks -| starts;
+    if (player.mode_ticks < starts or age >= flies + 6) return;
+    const from = fixed.to_float(game.runs.fangs.from);
+    const feet = fixed.to_float(player.feet_middle());
+    const gone: f64 = @floatFromInt(@min(age + 1, flies));
+    for ([_]palette.Color{ .purple, .navy }, 1..) |color, back| {
+        const late: f64 = @floatFromInt(4 * back);
+        const then = @max(0, @as(f64, @floatFromInt(age + 1)) - late);
+        const short = 1 - @min(1, then / gone);
+        const off: [2]f64 = .{ (from[0] - feet[0]) * short, (from[1] - feet[1]) * short };
+        const far = @max(@abs(off[0]), @abs(off[1]));
+        if (far < 5 * @as(f64, @floatFromInt(back))) continue;
+        hand_grip.ghost(pen, body, off, color, 0.6 - 0.15 * @as(f64, @floatFromInt(back)));
+    }
 }
 
 fn struck(pen: anytype, run: *const Fangs, tick: u32, level: usize, ground: f64) void {

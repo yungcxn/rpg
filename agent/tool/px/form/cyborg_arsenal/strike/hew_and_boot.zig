@@ -353,23 +353,25 @@ fn swing(press: Press, act: great_blade.Act, hand: [2]f64, level: usize, t: usiz
     };
 }
 
+// px a level swing comes nearer than his fist: it stays on this side of the grass line
+const low = 9;
+
 // the hew itself: flat over the grass from behind him round to the foe, the blade its head
 fn sweep(layer: Canvas, look: Look, act: great_blade.Act, press: Press, t: usize) void {
     const age = since(t + 1, press.hew()) orelse return;
     if (age > 4) return;
     const wide = press.big;
     great_blade.crescent(layer, look, .{
-        .at = .{ act.x() + 3, ground - 8 },
+        .at = .{ act.x() + 3, ground - 10 },
         .rx = wide,
-        .ry = wide * 0.4,
+        .ry = low,
         .from = 196,
         .to = if (age == 0) 70 else -4,
         .thick = wide * 0.46,
+        .root = wide * 0.5,
         .age = age,
         .eat = ([5]f64{ 0, 0.1, 0.42, 0.66, 0.84 })[age],
-        .torn = ([5]f64{ 0, 0, 0.25, 0.4, 0.55 })[age],
         .side = .front,
-        .floor = 62,
     });
 }
 
@@ -389,17 +391,16 @@ fn whirl(
     const loose = age -| turn_lead;
     const head = round(age);
     great_blade.crescent(layer, look, .{
-        .at = .{ act.x() + 1, ground - 9 },
+        .at = .{ act.x() + 1, ground - 10 },
         .rx = wide,
-        .ry = wide * 0.38,
+        .ry = low,
         .from = head + ([4]f64{ 70, 130, 160, 170 })[@min(3, age)],
         .to = head,
         .thick = wide * 0.34,
+        .root = wide * 0.6,
         .age = loose,
         .eat = ([5]f64{ 0, 0.25, 0.5, 0.7, 0.86 })[loose],
-        .torn = ([5]f64{ 0, 0.1, 0.3, 0.45, 0.6 })[loose],
         .side = side,
-        .floor = 62,
     });
     kit.lay(c, layer, look.edge, 63);
 }

@@ -201,7 +201,7 @@ const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
     self.niche.gone = false;
-    self.arms.guard.answer = .open;
+    self.arms.guard.lower();
     self.arms.lift = 0;
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;

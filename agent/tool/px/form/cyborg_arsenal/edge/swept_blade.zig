@@ -21,11 +21,24 @@ pub const Swing = struct {
     thick: f64,
     // before him on the grass a round swing is seen this flat
     flat: f64 = 0.3,
+    // and this tall over him
+    rise: f64 = 1,
+    // px from its middle the light begins: a swing round his body leaves him free
+    root: f64 = 4,
+    side: Side = .all,
     // 0: the blade still moves, one body from the fist to the tip
     age: usize,
     life: usize,
+    // the share of the swing already gone at its tail
+    tail: f64 = 0,
+    // the blade is stuck and the light hangs on it: frames since the last bite
+    held: ?usize = null,
+    // only its first horn: too short a piece for more
+    single: bool = false,
     seed: usize = 1,
 };
+
+pub const Side = enum { all, front, back };
 
 // one horn of it: how far out it runs (a share of the reach) at its tail and at the blade, where
 // it starts along the swing, how wide it is
@@ -45,8 +58,6 @@ const horns = [3][]const Horn{
     },
 };
 
-// px from the fist the light begins
-const root = 4;
 const belly = 0.66;
 
 fn width(share: f64) f64 {
@@ -56,14 +67,25 @@ fn width(share: f64) f64 {
 
 pub fn draw(c: Canvas, layer: Canvas, level: usize, swing: Swing) void {
     if (swing.age >= swing.life) return;
+    paint(layer, level, swing, floor);
+    kit.lay(c, layer, cutout.ramps[level][3], floor);
+}
+
+/// on a layer others draw on too: its edge comes when that one is laid
+pub fn paint(layer: Canvas, level: usize, swing: Swing, lowest: f64) void {
     const span = swing.to - swing.from;
     const way: f64 = if (span < 0) -1 else 1;
     for (0..layer.h) |y| {
-        if (float(y) > floor) break;
+        if (float(y) > lowest) break;
+        const dy = float(y) - swing.hand[1];
+        switch (swing.side) {
+            .all => {},
+            .front => if (dy < 0) continue,
+            .back => if (dy >= 0) continue,
+        }
         for (0..layer.w) |x| {
             const dx = float(x) - swing.hand[0];
-            const dy = float(y) - swing.hand[1];
-            const high = if (dy > 0) dy / swing.flat else dy;
+            const high = dy / if (dy > 0) swing.flat else swing.rise;
             const far = std.math.hypot(dx, high);
             const angle = std.math.radiansToDegrees(std.math.atan2(high, dx));
             const along = @mod((angle - swing.from) * way + 20, 360) - 20;
@@ -73,16 +95,17 @@ pub fn draw(c: Canvas, layer: Canvas, level: usize, swing: Swing) void {
             layer.put(float(x), float(y), tone);
         }
     }
-    kit.lay(c, layer, cutout.ramps[level][3], floor);
 }
 
 fn tone_at(level: usize, swing: Swing, share: f64, far: f64) ?kit.Color {
     const ramp = cutout.ramps[level];
     const old = float(swing.age) / float(@max(1, swing.life - 1));
     // it is eaten from the tail, slow at first
-    const eaten = if (swing.age < 2) 0 else 0.92 * old * old;
+    const eaten = swing.tail + if (swing.age < 2) 0 else (1 - swing.tail) * old * old;
+    // each bite lights it again
+    const dimmed = if (swing.held) |held| 0.2 * float(@min(held, 3)) else old;
     var found: ?kit.Color = null;
-    for (horns[level]) |horn| {
+    for (horns[level][0..if (swing.single) 1 else horns[level].len]) |horn| {
         const starts = @max(horn.starts, eaten);
         if (share < starts) continue;
         const own = (share - horn.starts) / (1 - horn.starts);
@@ -90,11 +113,11 @@ fn tone_at(level: usize, swing: Swing, share: f64, far: f64) ?kit.Color {
         var wide = swing.thick * horn.wide * width(own);
         // the eaten end is a point again
         if (eaten > 0) wide = @min(wide, (share - eaten) * swing.reach * 1.1);
-        const moves = swing.age == 0;
-        if (moves) wide = @max(wide, (rim - root) * std.math.pow(f64, own, 1.8));
+        const moves = swing.age == 0 and swing.held == null;
+        if (moves) wide = @max(wide, (rim - swing.root) * std.math.pow(f64, own, 1.8));
         const deep = rim - far;
         if (wide < 0.8 or deep < 0 or deep > wide) continue;
-        const tone = if (moves) moving(ramp, swing, own, deep) else hung(ramp, old, deep, wide);
+        const tone = if (moves) moving(ramp, swing, own, deep) else hung(ramp, dimmed, deep, wide);
         if (tone == ramp[0]) return tone;
         found = found orelse tone;
     }

@@ -1,6 +1,6 @@
 # check.py: every frame of every level measured: ink outside its sheet cell, the levels' distance, then what is cut at an edge (exit 1):
 # a hand the drawn collar hides part of, a px loose on a corner, light cloth open to the ground, ink at the 48 px cell's border, a walk
-# whose outline moves against the head
+# whose side points move, a rest pose that is not the pick
 import re, sys; sys.path.insert(0, 'agent/workfiles/art/vampire'); import puppet as p
 from PIL import Image
 cell = {}
@@ -36,8 +36,13 @@ for s, fs in frames.items():
                 if seen and hid: bad.append(f'{name}: {k} cut by the head, {len(hid)} of {len(rig)} px')
             bad += [f'{name}: loose px {q}' for q in p.loose([list(r) for r in g]) if q not in head]
             bad += [f'{name}: open {g[y][x]} at {x},{y}' for x, y in sorted(body - head) if g[y][x] in 'rW' and any(q not in body for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))]
-    if '_walk_' in s:
+    if '_walk_' in s and f != 'right':  # seen from ahead the wide coat's side points stand still against the head: moving they are arms
         for l in (2, 3):
-            side = [{(x - p.neck(s, f, i, fr, rest)[0], y - p.RIDE[i]) for x, y in ink(R[l][s][i]) if y < 45 + p.RIDE[i]} for i, fr in enumerate(fs)]
-            bad += [f'{s[5:]} {i} L{l}: outline moves {len(side[i] ^ side[i - 1])} px' for i in range(6) if len(side[i] ^ side[i - 1]) > 4]
+            tips = [[e(x for x, y in ink(R[l][s][i]) if 34 <= y - p.RIDE[i] <= 39) for e in (min, max)] for i in range(len(fs))]
+            bad += [f'{s[5:]} L{l}: a side point moves {max(t) - min(t)} px' for t in zip(*tips) if max(t) - min(t) > 1]
+for f in ('down', 'right'):  # what the moving frames are made of, put together at rest, is the pick
+    s = f'vamp_idle_{f}'; fr = frames[s][0]
+    for l in (1, 2, 3):
+        g = p.worn(p.pose(l, f, fr, fr, {k: p.got[k, s] for k in p.LAYERS}, 0, s), False); q = p.pick(l, f, 0); lost = [(x, y) for y in range(48) for x in range(64) if q[y][x] != g[y][x]]
+        if lost: bad.append(f'rest {f} L{l}: not the pick at {lost}')
 print(len(bad), 'cut at an edge'); print('\n'.join(bad[:60])); sys.exit(bool(bad))

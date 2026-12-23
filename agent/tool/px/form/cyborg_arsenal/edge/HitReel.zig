@@ -125,13 +125,13 @@ fn shoot(cast: kit.Cast, level: usize, rhythm: Rhythm, spare: usize) Reel {
     var reel: Reel = .{ .cast = cast, .level = level, .rhythm = rhythm, .spare = spare };
     reel.beat("idle", 0, 2 + reel.more(1), .{});
     reel.beat("sb_chop", 0, 2 + reel.more(1), .{ .turn = -120 });
-    reel.beat("sb_chop", 1, 3, .{ .turn = -140, .go = -1 });
+    reel.beat("sb_chop", 1, 3, .{ .turn = -140 });
     reel.strike(.chop, .crab);
     reel.beat("sb_back", 0, 2 + reel.more(1), .{ .turn = 100, .go = 2, .round = true });
     reel.beat("sb_back", 1, 3, .{ .turn = 166, .curve = .cubic, .round = true });
     reel.strike(.back, .crab);
     reel.beat("sb_lance", 0, 2 + reel.more(1), .{ .turn = -34 });
-    reel.beat("sb_lance", 1, 3, .{ .turn = 0, .go = -4, .curve = .cubic, .skids = true });
+    reel.beat("sb_lance", 1, 3, .{ .turn = 0 });
     reel.strike(.lance, .crab);
     reel.beat("sb_lance", 6, 5, .{ .turn = -120, .go = skid, .curve = .cubic, .skids = true });
     if (reel.more(1) > 0) reel.beat("sb_lance", 7, 2 + reel.more(1), .{ .turn = -136 });
@@ -140,9 +140,9 @@ fn shoot(cast: kit.Cast, level: usize, rhythm: Rhythm, spare: usize) Reel {
         reel.beat("walk", foot, 2 + reel.more(1), .{ .go = stride, .turn = -136 });
     }
     if (reel.more(1) > 0) reel.beat("sb_chop", 0, 1 + reel.more(1), .{ .turn = -130 });
-    reel.beat("sb_chop", 1, 3, .{ .turn = -144, .go = -1 });
+    reel.beat("sb_chop", 1, 3, .{ .turn = -144 });
     reel.strike(.saw, .heavy);
-    reel.beat("sb_chop", 6, 3 + reel.more(1), .{ .turn = -90, .go = -1 });
+    reel.beat("sb_chop", 6, 3 + reel.more(1), .{ .turn = -90 });
     // he backs off, his eyes on the big one
     if (reel.more(1) > 0) for ([2]u8{ 3, 1 }) |foot| {
         reel.beat("walk", foot, 2 + reel.more(1), .{ .go = -5, .turn = form_saber.idle_angle[0] });
@@ -322,10 +322,10 @@ fn strike(reel: *Reel, cut: Cut, foe: Foe) void {
                 .go = switch (cut) {
                     .chop, .back => 3,
                     .lance => 4,
-                    .saw => -5,
+                    // the blow stands, then he slides back in one go
+                    .saw => 0,
                 },
                 .curve = .quart,
-                .skids = cut == .saw,
             });
         } else if (cut == .lance) {
             const first = nth == 0;
@@ -362,8 +362,8 @@ fn strike(reel: *Reel, cut: Cut, foe: Foe) void {
             .from = came,
             .point = undefined,
         });
-        // the frame before a whole swing shows the blade half way
-        if (whole and cut != .lance and at > 0 and at < frames) {
+        // the frame before the first bite shows the blade half way; the last goes on from the body
+        if (nth == 0 and cut != .lance and at > 0 and at < frames) {
             const hand = reel.steps[at - 1].hand;
             reel.steps[at - 1].angle = reel.floored(hand, came + (angle - came) * half_way);
         }
@@ -405,7 +405,7 @@ fn let_go(reel: *Reel, cut: Cut, foe: Foe, at: usize, from: f64) void {
         .go = switch (cut) {
             // he runs through and stops short of the heavy one, the blade's tip free of it
             .lance => heavy_start - heavy_half - skid - (tip - struck.pose.x) - reel.x,
-            .saw => -6,
+            .saw => -11,
             .chop, .back => 1,
         },
         .curve = .cubic,

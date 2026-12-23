@@ -89,3 +89,19 @@ design world: the user's decisions on mobs, creatures and the world
 - the flood (2026-12-23, by question; both answers were the recommended ones: confirm before it is
   built): wet feet and slower steps warn, then the water carries him to the beach for a little life;
   never a dead end, never a sudden death.
+- the old things (the user 2026-12-23): rock is his own everywhere, higher, roots and ledges, no
+  layers, columns or old wall. The way up a step is the main road, no stairs, no leaning giant. The
+  water's edge is one line that breathes and never leaves the tile the edge runs through, on sea,
+  river and lake alike. The humming line hangs on wooden poles with few effects, now and then a red
+  iron pylon. The cable car stays as shown. Over rivers: sometimes a felled giant, rarely a japanese
+  bridge.
+- the old things, round 2 (the user 2026-12-23): the main road cuts into the step, its walls get
+  lower as it climbs; any length from one small repeating set, and a sideways one. The mast ends in
+  rings that hum. The coast and the felled giant stay as shown. Japanese bridges: the red bow, the
+  crooked planks and the stone moon bridge, each with its reflection in the water; bow and moon
+  bridge wider, and in calm colours too, for places where red or blue would shout.
+- one camera for the land (2026-12-23, after "perspective is off" on three steps of a page): the
+  ground is seen from above at full size, height goes straight up the screen. So a face to the south
+  shows, a face to the north, east or west never does; every solid thing shows its top; what stands
+  has a front and a back foot. Big things are built as solids and seen through that camera
+  (scratch/world/tiles/solid.py), never drawn from the side.

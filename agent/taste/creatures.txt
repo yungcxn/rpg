@@ -68,3 +68,18 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   is good. i also need this visually enhanced with more particles, better animations, and ofc
   distinct kill mechanism with the visual icon on the head and for each mob it should be a creative
   and intuitive concept"
+2026-12-23 no the big signs over the heads (page mob-kills): "the sword emblem at the head is not
+  fitting into the stack hud and how we usually display that. i fear the other mobs also were done
+  without this throught. i wont look at it. reconcile all then tell me"
+2026-12-23 no a pile per mob (page mob-kills, second try): "you did it wrong again. we have no stack
+  per mobs. we have that shield that breaks as a visual to display the mechanic of special defeat
+  per mob"; "you may use buffs existing or use them for the weakness (but not often!) or introduce
+  new buffs induced by many mobs. as buff and debuff stacks dont make sense if only one mob or
+  weapon uses it";
+  "but usually the special defeat mechanic is not with bufs and debuffs to be confused"
+2026-12-23 rule the shield on the built mobs (q and a): "id say change the mobs such that the
+  shield is for their specialty, remove this left right hit"
+2026-12-23 yes the twenty mobs and their ways to be beaten (page mob-kills), one rule on top: "just
+  hitting should never be the special defeat mechanic like in 18. redo those without showing me and
+  resume. we have our mobs now" (redone: berserker, skeleton, wolves; the built tripod, kite, grazer
+  in plans/mobs.txt)

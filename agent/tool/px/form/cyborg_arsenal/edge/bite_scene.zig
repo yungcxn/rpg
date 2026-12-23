@@ -11,7 +11,6 @@ const ribbon_blade = @import("ribbon_blade.zig");
 const foe_stance = @import("foe_stance.zig");
 const crescent_light = @import("crescent_light.zig");
 const zero_saber = @import("zero_saber.zig");
-const moon_hits = @import("moon_hits.zig");
 const swept_blade = @import("swept_blade.zig");
 const cutout = @import("cutout.zig");
 
@@ -45,22 +44,21 @@ pub const Take = struct {
     edge: ?*const fn (Canvas, *const HitReel, usize) void = null,
 };
 
-/// `look` null: the ribbon and the blade of the rounds before
+/// `smeared` false: the ribbon and the blade of the rounds before
 pub fn play(
     cast: kit.Cast,
     out: []Canvas,
     level: usize,
     take: Take,
-    look: ?crescent_light.Look,
+    smeared: bool,
 ) !void {
     const reel = HitReel.film(cast, level, take.rhythm);
     if (print) log(&reel);
     for (out, 0..) |c, t| {
         const step = reel.steps[t];
         take.under(c, &reel, t);
-        const ribbon = if (look == null) step.ribbon else null;
+        const ribbon = if (smeared) null else step.ribbon;
         const free = ribbon != null and since_last(&reel, t) != null;
-        if (look) |moon| if (moon != .full) try moon_hits.draw(c, &reel, t, moon);
         // whole behind the burst, then over it
         if (ribbon) |r| if (free == (r.age == 0)) ribbon_blade.ribbon(c, &reel, r);
         try dust(c, &reel, t);
@@ -69,10 +67,10 @@ pub fn play(
         if (ribbon) |r| if (free and r.age > 0) ribbon_blade.ribbon(c, &reel, r);
         for ([_]HitReel.Foe{ .heavy, .crab }) |foe| try stand(c, &reel, t, foe, take);
         if (ribbon) |r| if (!free and r.age == 0) ribbon_blade.ribbon(c, &reel, r);
-        if (look == .full) try smears(c, &reel, t);
+        if (smeared) try smears(c, &reel, t);
         ghosts(c, &reel, t);
         cyborg_ideas.body(c, cast, step.pose, null);
-        if (look) |moon| try blade(c, &reel, t, moon) else {
+        if (smeared) try blade(c, &reel, t) else {
             ribbon_blade.lance(c, &reel, step, true);
             if (take.edge) |edge| edge(c, &reel, t);
             try ribbon_blade.draw(c, &reel, step, fresh_bite(&reel, t));
@@ -83,55 +81,79 @@ pub fn play(
 
 // over the foe, under him: the light is where the blade is
 fn smears(c: Canvas, reel: *const HitReel, t: usize) !void {
-    const grown = float(reel.level);
-    for (reel.bites[0..reel.bite_count]) |bite| {
+    const bites = reel.bites[0..reel.bite_count];
+    for (bites, 0..) |bite, i| {
         if (bite.flown or t + 1 < bite.at) continue;
-        const whole = bite.strokes() != .between;
-        const comes = t < bite.at;
-        if (comes and (!whole or bite.cut == .lance)) continue;
-        const age = if (comes) 0 else t - bite.at;
-        const step = reel.steps[if (comes) t else bite.at];
         if (bite.cut == .lance) {
-            try bow_wave(c, reel, bite, age);
-            continue;
-        }
-        const size: struct { thick: f64, life: usize } = switch (bite.strokes()) {
-            .last => .{ .thick = 9 + 1.5 * grown, .life = 8 },
-            .first => .{ .thick = 5 + grown, .life = 4 },
-            .between => .{ .thick = 3 + grown, .life = 3 },
-        };
-        swept_blade.draw(c, try kit.fresh(reel.cast), reel.level, .{
-            .hand = step.hand,
-            .from = bite.from,
-            .to = step.angle,
-            .reach = reel.reach() + if (bite.last) 5 + grown else 2,
-            .thick = size.thick,
-            .age = age,
-            .life = size.life,
-            .seed = bite.at,
-        });
+            if (t >= bite.at) try bow_wave(c, reel, bite, t - bite.at);
+        } else if (bite.nth == 0) try smear(c, reel, bites[i..], t);
     }
 }
 
-// a thrust smears along itself: its moon sits on the point like a wave on a bow
+// degrees under level where the back chop's light begins while it bites
+const under_blade = 22;
+
+// one smear a cut: it comes with the blade, hangs on it while it bites, each bite feeds it, and
+// the last one lets it go
+fn smear(c: Canvas, reel: *const HitReel, bites: []const HitReel.Bite, t: usize) !void {
+    const grown = float(reel.level);
+    const first = bites[0];
+    var newest = first;
+    for (bites) |bite| {
+        if (bite.cut != first.cut or bite.at > t) break;
+        newest = bite;
+        if (bite.last) break;
+    }
+    const step = reel.steps[if (newest.last) newest.at else t];
+    const since_bite = t -| newest.at;
+    const span = @abs(step.angle - first.from);
+    // none behind his back, or he seems to hold a second blade there
+    const behind_him = @max(0, first.from - 90) / span;
+    const worn = if (newest.last) 0 else 0.03 * float(@min(10, t -| first.at));
+    var swing: swept_blade.Swing = .{
+        .hand = step.hand,
+        .from = first.from,
+        .to = step.angle,
+        .reach = reel.reach() + 2,
+        .thick = 5 + grown + 1.2 * float(newest.nth),
+        .tail = behind_him + worn,
+        .age = 0,
+        .life = 8,
+        .seed = first.at,
+    };
+    if (newest.last) {
+        swing.reach += 3 + grown;
+        swing.thick = 9 + 1.5 * grown;
+        swing.age = since_bite;
+    } else if (t > first.at) {
+        swing.held = since_bite;
+        // stuck in a body the back chop keeps only what is on the blade, none stands on the grass
+        if (first.cut == .back) {
+            swing.tail = @max(0, first.from - under_blade) / span;
+            swing.single = true;
+        }
+    }
+    swept_blade.draw(c, try kit.fresh(reel.cast), reel.level, swing);
+}
+
+// a thrust smears along itself: its moon lies round the point, the horns run back along him
 fn bow_wave(c: Canvas, reel: *const HitReel, bite: HitReel.Bite, age: usize) !void {
     const grown = float(reel.level);
     const life: usize = if (bite.last) 7 else 3;
     if (age >= life) return;
     const step = reel.steps[bite.at + age];
-    const ahead = 8 + grown;
-    const tall = if (bite.last) 14 + 2 * grown else 9 + grown;
+    const ahead = if (bite.last) 24 + 3 * grown else 15 + 2 * grown;
+    const tall = if (bite.last) 12 + 2 * grown else 7 + grown;
     const layer = try kit.fresh(reel.cast);
-    crescent_light.draw(layer, .full, 0, .{
+    crescent_light.draw(layer, reel.level, .{
         .at = .{ step.hand[0] + reel.reach() + 3 - ahead, step.hand[1] },
         .ahead = ahead,
         .up = tall,
         .down = tall * 0.8,
-        .from = -118,
-        .to = 118,
+        .from = -96,
+        .to = 96,
         .thick = if (bite.last) 6 + grown else 3 + grown * 0.5,
         .belly = 0.5,
-        .fat = bite.last,
         .age = age,
         .life = life,
         .seed = bite.at,
@@ -139,12 +161,11 @@ fn bow_wave(c: Canvas, reel: *const HitReel, bite: HitReel.Bite, age: usize) !vo
     kit.lay(c, layer, cutout.ramps[reel.level][3], swept_blade.floor);
 }
 
-fn blade(c: Canvas, reel: *const HitReel, t: usize, look: crescent_light.Look) !void {
+fn blade(c: Canvas, reel: *const HitReel, t: usize) !void {
     const step = reel.steps[t];
     const runs = if (step.ribbon) |r| r.cut == .lance else false;
     const ahead = ([4]f64{ 1, 0.7, 0.4, 0.2 })[if (runs) @min(3, step.ribbon.?.age) else 0];
     zero_saber.draw(c, try kit.fresh(reel.cast), .{
-        .look = look,
         .level = reel.level,
         .hand = step.hand,
         .angle = step.angle,

@@ -315,6 +315,16 @@ fn scene(cast: kit.Cast, out: []Canvas, comptime level: usize) !void {
     }
 }
 
+// each bite lights the smear again
+fn bitten(bites: []const Bite, t: usize) usize {
+    if (t <= bites[0].at) return 0;
+    var age: usize = 3;
+    for (bites) |bite| if (since(t, bite.at)) |now| {
+        age = std.math.clamp(now, 1, 3);
+    };
+    return age;
+}
+
 // the ground he leaves and comes back to
 fn under(c: Canvas, look: Look, press: Press, from: f64, back: f64, t: usize) void {
     if (since(t, press.touch)) |age| {
@@ -586,9 +596,17 @@ fn ribbon(
 ) void {
     const far = std.math.hypot(tip[0] - hand[0], tip[1] - hand[1]);
     // up through the foe, over his head and round, up with the foe on it, down with it
-    const Way = struct { at: usize, back: f64, thick: f64, life: usize = 4, old: usize = 0 };
+    const Way = struct {
+        at: usize,
+        back: f64 = 0,
+        // where it came from, while the blade goes on: the light stays in the air behind it
+        from: ?f64 = null,
+        thick: f64,
+        life: usize = 4,
+        old: usize = 0,
+    };
     const ways = [_]Way{
-        .{ .at = press.touch, .back = 130, .thick = press.big + 4, .life = 9 },
+        .{ .at = press.touch, .from = 100, .thick = press.big, .life = press.top - press.touch },
         .{
             .at = if (press.dive == null) press.top else 200,
             .back = 80,
@@ -604,14 +622,13 @@ fn ribbon(
         if (age >= way.life) continue;
         great_blade.crescent(layer, look, .{
             .at = hand,
-            .rx = far * 0.96,
-            .ry = far * 0.96,
-            .from = act.deg + way.back,
+            .rx = far,
+            .ry = far,
+            .from = way.from orelse act.deg + way.back,
             .to = act.deg,
             .thick = way.thick,
-            .age = age + way.old,
-            .eat = 0.95 * float(age) / float(way.life),
-            .torn = if (age < 2) 0 else 0.6 * float(age) / float(way.life),
+            .age = if (way.from == null) age + way.old else bitten(press.bites, t),
+            .eat = (if (way.from == null) @as(f64, 0.95) else 0.4) * float(age) / float(way.life),
             .seed = way.at,
         });
     }

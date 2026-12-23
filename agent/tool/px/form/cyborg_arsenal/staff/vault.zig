@@ -161,7 +161,7 @@ pub fn light(comptime level: usize) Draw {
                         .fat = 2 + (if (level == 1) @as(f64, 1.5) else 6) * open,
                     }, look);
                     mowed(c, hub[0], age);
-                    off_the_rim(c, at, age, tone);
+                    leap.rim.sheds(c, at, age, tone, ground);
                     if (since(age, 1)) |done| {
                         hit(c, .{ hub[0] + 23, ground - 13 }, done, .{ 52, 1.2, -30 });
                     }
@@ -281,15 +281,7 @@ pub fn light(comptime level: usize) Draw {
             if (level == 1) return;
             const caught = since(age + early, spat_at + meet) orelse return;
             if (level == 2 and caught >= ridden) return;
-            const deg = 30 * float(caught) - 6;
-            for (0..5) |k| {
-                const back = shaft_fit.tip(hub, deg - 11 * float(5 - k), 23);
-                c.disc(back[0], back[1], 0.6 + 0.35 * float(k), if (k < 3) .orange else .snow, 1);
-            }
-            const at = shaft_fit.tip(hub, deg, 23);
-            c.disc(at[0], at[1], 4, .ink, 1);
-            c.disc(at[0], at[1], 3, .orange, 1);
-            c.disc(at[0], at[1], 1.6, .snow, 1);
+            leap.rim.carried(c, hub, 30 * float(caught) - 6, 1);
         }
 
         fn strikes(
@@ -339,9 +331,7 @@ pub fn light(comptime level: usize) Draw {
                     .{ near[0] + 15 * float(age - 3), near[1] };
                 if (at[0] > field) continue;
                 if (age >= 4) leap.lance(c, at[0] - 14, at[0], at[1], 1, 2, tone);
-                c.disc(at[0], at[1], 4, .ink, 1);
-                c.disc(at[0], at[1], 3, .orange, 1);
-                c.disc(at[0], at[1], 1.6, .snow, 1);
+                leap.rim.ball(c, at);
             }
         }
 
@@ -374,18 +364,7 @@ pub fn light(comptime level: usize) Draw {
             });
             if (level == 1) {
                 // the leaf comes down on it: into the grass before the crab, where it burns out
-                const falls = 7;
-                const from_x = wall + float(@min(gone, falls)) * 0.4;
-                const at_y = y - 1.2 * float(gone) + 0.55 * float(gone * gone);
-                if (gone < falls) return leap.spit(c, .{ from_x, @min(at_y, ground) }, 1, t, true);
-                const lain = gone - falls;
-                leap.earth(c, from_x, lain, 9, 0.7);
-                if (lain < 26) {
-                    const burnt = 5 - float(lain) * 0.12;
-                    c.line(from_x - burnt, ground + 1, from_x + burnt, ground + 1, &.{.navy});
-                    if (lain < 16) c.disc(from_x, ground, 2.4 - float(lain) * 0.1, .sky, 1);
-                    if (lain < 8) c.put(from_x, ground - 1, .snow);
-                }
+                leap.rim.knocked(c, .{ wall, ground }, ground - y, 1, gone, t);
                 return;
             }
             const back = since(gone, ridden) orelse return;
@@ -416,32 +395,6 @@ fn mowed(c: Canvas, x: f64, age: usize) void {
             .ramp = &.{ .lime, .lime, .navy },
             .shape = .blade,
             .floor = ground + 6,
-        });
-    }
-}
-
-/// what the turning light loses: leaves flung off its top, or bolts that leap from leaf to leaf
-fn off_the_rim(c: Canvas, hub: [2]f64, age: usize, tone: usize) void {
-    if (tone == 0) return;
-    if (tone == 2) {
-        const beat = age / 5;
-        if (age % 5 > 2) return;
-        const from = 200 + 70 * float(beat % 3);
-        const a = shaft_fit.tip(hub, from, 25);
-        const b = shaft_fit.tip(hub, from + 48, 27);
-        return leap.arc(c, a, b, beat * 3 + age % 5, age % 5 == 2);
-    }
-    for (0..5) |back| {
-        const every = 9;
-        if (age / every < back) break;
-        const thrown = age / every - back;
-        const from: f64 = if (thrown % 2 == 0) -60 else -120;
-        leap.shed(c, shaft_fit.tip(hub, from, 22), age - thrown * every, .{
-            .n = 1,
-            .seed = thrown * 11 + 3,
-            .dir = from,
-            .far = 13,
-            .level = tone,
         });
     }
 }

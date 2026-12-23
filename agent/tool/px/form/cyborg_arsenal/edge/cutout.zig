@@ -27,8 +27,8 @@ pub const Spikes = struct {
     // on the grass: 0.5
     flat: f64 = 1,
     short: f64 = 0.42,
-    // px below the foot line it may reach
-    sinks: f64 = 2,
+    // px below the foot line it may reach: what stands up ends on the grass, edge and all
+    sinks: f64 = -1,
 };
 
 pub fn spikes(c: Canvas, at: [2]f64, s: Spikes, color: kit.Color) void {

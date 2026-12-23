@@ -5,6 +5,7 @@ const t = std.testing;
 const Game = @import("../../Game.zig");
 const fixed = @import("engine:fixed.zig");
 const entity_mob = @import("../../entity/mob.zig");
+const hurt = @import("../fight/hurt.zig");
 const test_util = @import("../test_util.zig");
 
 fn armed(level: u2) Game {
@@ -101,4 +102,90 @@ test "staff: in the air nothing reaches him, planted on the ground it does" {
         met[@intFromBool(high)] = true;
     }
     try t.expect(met[0] and met[1]);
+}
+
+/// tapped on into the wheel
+fn wheel(game: *Game) void {
+    for (0..200) |tick| {
+        if (game.player.mode == .attack and game.player.move == .light4) return;
+        game.step(if (tick % 6 < 3) test_util.press(.attack) else .empty);
+    }
+    unreachable;
+}
+
+fn shoot_at_him(game: *Game, from: i32) void {
+    const at = game.player.feet_middle() + fixed.from_px(.{ from, -6 });
+    game.shots.spawn(.bullet, .mob, at, .{ if (from > 0) -fixed.one else fixed.one, 0 }, 20);
+}
+
+test "staff: the wheel knocks a shot down, throws it back at who shot, or keeps all to the end" {
+    var taken: [3]u16 = undefined;
+    for (&taken, [_]u2{ 1, 2, 3 }) |*one, level| {
+        var game = facing(level, .banger, 130);
+        game.mobs.hp[0] = 500;
+        const health = game.vitals.health;
+        wheel(&game);
+        const shots = &game.runs.staff.caught.shots;
+        var most: usize = 0;
+        for (0..130) |tick| {
+            if (tick == 2 or tick == 20 or tick == 36) shoot_at_him(&game, 60);
+            game.step(.empty);
+            var ride: usize = 0;
+            for (shots) |*shot| ride += @intFromBool(shot.phase == .rides);
+            most = @max(most, ride);
+        }
+        try t.expectEqual(health, game.vitals.health);
+        try t.expectEqual(([3]usize{ 0, 2, 3 })[level - 1], most);
+        for (shots) |*shot| try t.expect(shot.phase == .none);
+        one.* = 500 - game.mobs.hp[0];
+    }
+    // at level three the last stab reaches him too
+    try t.expectEqual([3]u16{ 0, 3 * 14, 3 * 10 + 16 }, taken);
+}
+
+test "staff: a shot from behind and a claw pass the wheel, and one left early drops its shots" {
+    for ([_]bool{ true, false }) |behind| {
+        var game = armed(2);
+        const health = game.vitals.health;
+        wheel(&game);
+        if (behind) {
+            shoot_at_him(&game, -40);
+        } else {
+            const from = game.player.feet_middle() + fixed.from_px(.{ 20, 0 });
+            game.step(.empty);
+            hurt.by_mob(game.make_scene(), 20, from, .claw);
+        }
+        for (0..20) |_| game.step(.empty);
+        try t.expect(game.vitals.health < health);
+    }
+    var game = armed(3);
+    wheel(&game);
+    shoot_at_him(&game, 60);
+    for (0..14) |_| game.step(.empty);
+    const shot = &game.runs.staff.caught.shots[0];
+    try t.expect(shot.phase == .rides);
+    game.player.set_mode(.idle);
+    game.step(.empty);
+    game.step(.empty);
+    try t.expect(shot.phase == .lies);
+}
+
+test "staff: at level three the fire leaps from the foe it strikes to one beside the line" {
+    var game = armed(3);
+    const at = test_util.ground_run(&game, .{ .surface = .grass }, 12);
+    test_util.feet_at(&game, at);
+    const px = fixed.px(at) - @Vector(2, i32){ 8, 12 };
+    const homes = [_][2]i32{
+        .{ px[0] + 40, px[1] }, .{ px[0] + 70, px[1] + 34 }, .{ px[0] + 70, px[1] - 120 },
+    };
+    test_util.arena(&game, &homes, &@as([3]entity_mob.Kind, @splat(.crab)));
+    for (0..3) |i| test_util.still(&game, i);
+    const beside = 1;
+    const far = 2;
+    const full = game.mobs.hp[beside];
+    game.runs.staff.awake = true;
+    game.runs.staff.fire = 60;
+    for (0..40) |tick| game.step(if (tick < 3) test_util.press(.attack) else .empty);
+    try t.expect(game.runs.staff.bolt != null);
+    try t.expect(game.mobs.hp[beside] < full and game.mobs.hp[far] == full);
 }

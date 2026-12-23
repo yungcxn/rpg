@@ -41,9 +41,10 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   photosensitive players; robots bleed oil and burst into blue scrap.
 - bodies knocked into each other both take damage, an enemy knocked into the player deals
   extra (2026-12-05). Ballast stays a subtle base idea: weight sets knockback and wind push.
-- affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; cracks build
-  per face, a snapped plate leaves the body taking more), shown as a plate over the mob
-  showing the most cracked face (ui.txt enemy hud); hit feedback numbers (not hit words);
+- affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; a snapped plate
+  leaves the body taking more), shown as a plate over the mob (ui.txt enemy hud); its cracks come
+  from the mob's specialty, the cracks by blows from alternating sides go (the user
+  2026-12-23); hit feedback numbers (not hit words);
   Glut, Quench, Kin Hum, Hitchers out; Drift only as a natural world effect (plans/mobs.txt).
 - cards (2026-12-05, plans/ui.txt): the player wears 3 cards, each a perk; first card Slow
   Soul; a gold card put on a free slot while another gold is worn opens the slot pick to
@@ -74,6 +75,9 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
 - no split into story and side paths: every gate (rocks included) may block the way
   on; players stay locked out until they find out themselves (2026-12-04).
 statuses (the user 2026-12-07, q and a; none built yet):
+- a stack is shared (the user 2026-12-23): "buff and debuff stacks dont make sense if only one mob
+  or weapon uses it"; mobs take the existing ones or a new one many mobs give; a status as a mob's
+  weakness is fine, "but not often".
 - one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
   per stack, a look (sprite ramp shift, own particles, a pile of stacks (ui.txt enemy hud); a
   pip may turn, its frames side by side on the sheet: animated stacks, the user 2026-12-17,

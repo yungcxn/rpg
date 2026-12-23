@@ -107,3 +107,65 @@ test "fangs: a tapped heavy slings by itself, another arm in hand drops every fa
     game.step(.empty);
     try t.expect(!game.runs.fangs.stuck[0].live);
 }
+
+// two small foes, each so many px before him and beside his way
+fn against(level: u2, spots: [2][2]i32) Game {
+    var game = armed(level, small, 26);
+    const at = fixed.px(game.player.feet_middle()) - @Vector(2, i32){ 8, 12 };
+    var homes: [2][2]i32 = undefined;
+    for (&homes, spots) |*home, spot| home.* = .{ at[0] + spot[0], at[1] + spot[1] };
+    test_util.arena(&game, &homes, &.{ small, small });
+    for (0..2) |i| {
+        game.mobs.hp[i] = 900;
+        test_util.still(&game, i);
+    }
+    return game;
+}
+
+test "fangs: at level two what the towed foe is swung into is strung on behind it" {
+    var game = against(2, .{ .{ 26, 0 }, .{ 96, 0 } });
+    var acts = test_util.press(.heavy);
+    run(&game, acts, 30);
+    try t.expect(game.runs.fangs.stuck[0].live and !game.runs.fangs.stuck[1].live);
+    acts.insert(.right);
+    run(&game, acts, 60);
+    try t.expect(game.runs.fangs.stuck[1].live);
+}
+
+test "fangs: at level three each fang takes a foe, let go the two are clapped together" {
+    var game = against(3, .{ .{ 26, -6 }, .{ 28, 8 } });
+    run(&game, test_util.press(.heavy), 40);
+    try t.expect(game.runs.fangs.stuck[0].live and game.runs.fangs.stuck[1].live);
+    run(&game, .empty, 60);
+    var clapped = false;
+    for (game.runs.fangs.clash.hits) |hit| clapped = clapped or hit.live and hit.kind == .claps;
+    try t.expect(clapped);
+    for (0..2) |i| try t.expect(game.mobs.hp[i] < 900 - 26);
+}
+
+test "fangs: the ring marks at level two and all marks burst, at three it carries small foes" {
+    for ([_]u2{ 2, 3 }) |level| {
+        var game = against(level, .{ .{ 24, -4 }, .{ -20, 4 } });
+        const ring = &game.runs.fangs.ring;
+        const stood = game.mobs.middle(0);
+        var marked: usize = 0;
+        var carried: usize = 0;
+        var burst: u16 = 0;
+        for (0..150) |tick| {
+            const were = ring.scarred.count();
+            const hp = game.mobs.hp[0];
+            const taps = tick % 6 < 2 and tick < 90;
+            game.step(if (taps) test_util.press(.attack) else .empty);
+            if (were > 0 and ring.scarred.count() == 0) burst = hp - game.mobs.hp[0];
+            marked = @max(marked, ring.scarred.count());
+            var n: usize = 0;
+            for (ring.carried) |one| n += @intFromBool(one.live);
+            carried = @max(carried, n);
+        }
+        try t.expect(ring.scarred.count() == 0 and !ring.carried[0].live);
+        try t.expect((marked > 0) == (level == 2));
+        try t.expectEqual(@as(u16, if (level == 2) 9 else 0), burst);
+        try t.expect((carried > 0) == (level == 3));
+        if (level == 3) try t.expect(fixed.distance(game.mobs.middle(0), stood) > 12 * fixed.one);
+    }
+}

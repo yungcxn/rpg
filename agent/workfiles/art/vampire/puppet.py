@@ -5,7 +5,7 @@
 # stays wine at night (the lining's shade, the lips, the boots), every other w turns purple
 import functools, glob, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, 'agent/workfiles/art/bodies-tools'); import glyph
+sys.path[:0] = ['agent/workfiles/art/bodies-tools', 'agent/workfiles/art/vampire']; import cape, glyph
 S, A = 'agent/scratch/vampire-levels', 'agent/workfiles/art/vampire'
 W, H = 64, 48
 AT = {'down': 1, 'right': 1, 'up': 1}  # the picks' cell to the game's, px
@@ -45,9 +45,8 @@ def raster(px, l, layer, shot):
     n = len(rows[0]) // W
     return [[r[i * W:i * W + W] for r in rows][-H:] for i in range(n)]
 def rnd(v): return int(v + 0.5) if v >= 0 else -int(-v + 0.5)
-def hang(coat, neck, back, front, sink, lift, roll=0):
-    """the coat's rows: neck and lift move its top and its hem (px down), back and front its hem's two edges sideways, roll the cloth
-    between the two edges in its lower rows"""
+def hang(coat, neck, back, front, sink, lift):
+    """the coat's rows: neck and lift move its top and its hem (px down), back and front its hem's two edges sideways"""
     top, hem = TOP + sink, HEM + lift
     n, have = hem - top + 1, HEM - TOP + 1
     pick = list(range(have)); mid = [k for k in range(2, have - 3)]
@@ -75,22 +74,24 @@ def hang(coat, neck, back, front, sink, lift, roll=0):
             elif x >= w2 - 3: q = w - (w2 - x)
             else:  # a px wider or narrower shows at the back edge alone, the folds stay straight
                 q = w - (w2 - x) if abs(w2 - w) < 2 else 3 + int((x - 3 + 0.5) * (w - 6) / max(1, w2 - 6))
-                q = min(w - 4, max(3, q - (roll if t > 0.6 and i < n - 1 else 0)))
+                q = min(w - 4, max(3, q))
             row[a2 + x] = coat[k][a + min(w - 1, max(0, q))]
         out.append((top + i, row))
     return out
 # the feet as the picks draw them, cell px: facing down and up the soles' left px at level 1 and above, facing right one shape
 SOLES = {1: (17, 20), 2: (16, 20)}
-# the walk's own keys, a frame each: he rides up a px as he passes, coat, collar and head as one; the hem lags behind the step (px
-# sideways). a wide coat (levels 2 and 3) keeps its outline still, only the cloth inside rolls: its side points swinging read as arms
-SWAY, RIDE = (1, 1, 0, -1, -1, 0), (0, 0, -1, 0, 0, -1)
-# facing right a wide coat streams behind by this much, px, and stays there
-STREAM = -1
+# the walk's own keys, a frame each: he rides up a px as he passes, coat, collar and head as one; the cloth is cape.py's
+RIDE = (0, 0, -1, 0, 0, -1)
 def feet(out, f, l, at, near, far, hem):
     """near and far: (sideways, up) of the two feet off their rest; a lifted one is under the coat unless the coat is up too"""
     def put(x, y, c):
         if 0 <= y < H and 0 <= x < W: out[y][x] = c
     if f == 'right':
+        if l > 1 and near == far == (0, 0):  # at rest both boots side by side, as picked
+            for j, g in enumerate(('mmmmuuk', 'kkkkkk.')):
+                for i, c in enumerate(g):
+                    if c != '.': put(29 + at + i, 46 + j, c)
+            return
         for (dx, dy), glyphs in ((d, g) for d, g in ((far, ('kmmk', '.kk.')), (near, ('mmuuk', 'kkkk.'))) if abs(d[0]) < (3 if d is far else 4) and d[1] > -2 and (d is near or hem >= HEM)):
             for j, g in enumerate(glyphs):
                 for i, c in enumerate(g):
@@ -206,16 +207,18 @@ def pose(l, f, fr, rest, layers, i, shot):
         if f == 'right' and 'arm_l' in shown: lay(out, L('arm_l'), *moved['arm_l'])
         coat = grid('count_coat_down_open') if spread and f == 'down' else ('arm_r' in up and grid(f'count_coat_{f}_{l}_bare')) or grid(f'count_coat_{f}_{l if not spread else 1}')
         back, front = (d('hem', 0), d('hips', 0)) if f == 'right' else (d('hem', 0),) * 2
-        lean, roll = LEAN.get((shot[5:].rsplit('_', 1)[0], i)) if f == 'right' else None, 0
+        lean = LEAN.get((shot[5:].rsplit('_', 1)[0], i)) if f == 'right' else None
         ahead, back, front = d('neck', 0), max(-6, min(3, back)), max(-3, min(3, front))
         if lean: ahead += lean[0]; back = front = lean[1]; lift += lean[2]
         step = lambda k: (rnd(d(k, 0) * 1.4), min(0, rnd(d(k, 1) + 0.2)))
         near, far = step('foot'), step('foot_l')
         if '_walk_' in shot:
-            lift = RIDE[i]; back = SWAY[i] if l == 1 else STREAM if f == 'right' else 0; roll = 0 if l == 1 else SWAY[i]
-            front = back if f != 'right' else 0
+            lift = RIDE[i]
             if f != 'right': near, far = (0, -(i in (1, 2))), (0, -(i in (4, 5)))
-        hung = hang(coat, ahead, back, front, sink, lift, roll)
+            for (x, y), c in cape.flow(coat, f, l, i).items():
+                if 0 <= TOP + y + lift < H and 0 <= x + 12 + at + nx < W: out[TOP + y + lift][x + 12 + at + nx] = c
+            hung = []
+        else: hung = hang(coat, ahead, back, front, sink, lift)
         for y, row in hung:
             for x, c in row.items():
                 if y == FEET + lift and c in 'wmu': c = 'k'
@@ -228,11 +231,12 @@ def pose(l, f, fr, rest, layers, i, shot):
             if k in shown: lay(out, L(k), *moved[k])
     while '_change_' not in shot and (hanging := loose(out)):  # the change is picked as it is
         for x, y in hanging: out[y][x] = '.'
-    for x, y in [(x, y) for y in range(1, H - 1) for x in range(1, W - 1) if out[y][x] == 'r' and '.' in (out[y][x - 1], out[y][x + 1], out[y - 1][x], out[y + 1][x])]: out[y][x] = 'k'
     head = grid(f'count_head_{f}_{h}')
     if bows(shot, i):
         for j, row in enumerate(head): lay(out, [row], 20 + at + nx + bow(j), 22 + ny + j)
     else: lay(out, head, 20 + at + nx, 21 + ny)
+    worn_head = head_px(f, nx, ny, bows(shot, i))
+    for x, y in [(x, y) for y in range(1, H - 1) for x in range(1, W - 1) if out[y][x] == 'r' and (x, y) not in worn_head and '.' in (out[y][x - 1], out[y][x + 1], out[y - 1][x], out[y + 1][x])]: out[y][x] = 'k'
     clean(out)
     return [''.join(q) for q in out]
 def worn(g, night): return [r.replace('w', 'p').replace('m', 'w') if night else r.replace('m', 'w') for r in g]
