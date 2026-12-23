@@ -1,0 +1,36 @@
+like j3_down
+drop legs trunk hole b1 b2 b4 arml armr cuffl cuffr shl shr
+like j2_right
+part b1 at 23 18 move late z 8
+.....kkkkkk.......
+...kkWWyyyykkk....
+..kWWWyyyyyyybkk..
+.kWWWyyyyyyybbbbk.
+.kkkkkkkyyyyyybbbk
+kWWWyyyykkkkyybbbk
+kWWyyyyyyyyykkkbnk
+.kkkkyyyyyyyybbnnk
+.....kkkkyyybbbnnk
+........kkkkkbbnnk
+.............kkkk.
+part b2 at 18 24 move br z 7
+....kkkkkkk.....
+..kkWWyyyyykk...
+.kWWWyyyyyyybk..
+kWWyyyyyybbbbbk.
+kWyyyyybbbbbbbnk
+kyyyybbbbbbbbkk.
+.kyybbbbbbbkk...
+..kkkkkkkkk.....
+part shn at 21 26 move late z 10
+....kkkkk....
+..kkWWWyykk..
+.kWWWWyyyybk.
+kWWWWyyyyybbk
+kWWWyyyyybbk.
+.kkkkkkkkkk..
+..kWWyyyybbk.
+..kWyyyybbbk.
+..kyyyybbbk..
+...kyybbbk...
+....kkkkk....

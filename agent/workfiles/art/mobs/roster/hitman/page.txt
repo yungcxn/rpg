@@ -1,0 +1,3 @@
+name | Hitman
+rule | By night he sees only your lamp: put it down and he shoots at that.
+fight | He hits the player in the lamplight; then the lamp stands alone, he shoots it out, and the player cuts him from behind.

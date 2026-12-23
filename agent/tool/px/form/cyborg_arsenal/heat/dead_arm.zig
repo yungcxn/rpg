@@ -1,5 +1,6 @@
 //! the price of every heavy: the arm hangs dark, a press clicks dry, a foe comes, a cold shot
 
+const iron_fire = @import("iron_fire.zig");
 const hot_iron = @import("hot_iron.zig");
 const kicked = @import("kicked.zig");
 const kit = @import("../kit.zig");
@@ -64,19 +65,39 @@ pub fn runs(s: *Scene, gap: Gap) void {
     s.pose("ht_hop", 1, 2, 54);
     for ([_]f64{ 76, 64, 78, 66 }) |deg| s.pose("ht_hop", 2, 1, deg);
 
-    const t = from + forged;
+    wakes(s);
+    // too near the strip's end for a core to come back
+    if (s.now > 95) return s.stand();
+    var then = gap.then;
+    if (gap.foe) |index| then.foe = index;
+    s.fires(then);
+}
+
+/// the new core drops home: the arm snaps up over his head and down into the aim
+pub fn wakes(s: *Scene) void {
+    const t = s.now;
+    s.forged = t;
     s.add(.{ .t = t, .at = .{ s.x + 2, 46 }, .life = 4, .draw = whipped });
     s.add(.{ .t = t, .at = .{ 0, 0 }, .life = 12, .draw = jolt });
     s.pose("ht_snap", 0, 1, -58);
     s.pose("ht_snap", 0, 2, -46);
     s.pose("ht_snap", 1, 2, -20);
-    var then = gap.then;
-    if (then.foe == null) then.foe = gap.foe;
-    s.fires(then);
+}
+
+/// it only hangs, dark, for `n` frames: he draws breath and watches
+pub fn hangs(s: *Scene, n: usize) void {
+    const until = s.now + n;
+    falls(s, "ht_dud", 3, &.{ 14, 34, 54, 58, hang });
+    drags(s, 8, 14);
+    while (s.now + 14 <= until) {
+        s.pose("ht_dud", 3, 7, hang);
+        s.pose("ht_dud", 0, 7, hang + 3);
+    }
+    s.now = until;
 }
 
 /// it sinks a step faster each frame, hits the grass and rocks there
-fn falls(s: *Scene, move: []const u8, frame: u8, by: []const f64) void {
+pub fn falls(s: *Scene, move: []const u8, frame: u8, by: []const f64) void {
     for (by, 0..) |deg, i| {
         s.pose(move, frame, 1, deg);
         if (i == 2) s.add(.{ .t = s.now, .at = s.lips(s.now - 1), .under = true, .draw = drops });
@@ -168,8 +189,6 @@ fn whipped(pen: Pen, fx: Fx) void {
 
 /// the lock falls shut on the new core: sparks and chips off the plates
 fn jolt(pen: Pen, fx: Fx) void {
-    hot_iron.spikes(pen, pen.lip, fx.age, &.{
-        .{ -60, 8, 2 }, .{ 20, 7, 1.8 }, .{ -150, 6, 1.6 },
-    }, .{ .orange, .sand, .snow }, .wine);
+    iron_fire.star(pen.c, pen.lip, fx.age, 8, 22, .orange);
     kit.sparks(pen.c, pen.lip, fx.age, fx.seed, .{ .n = 5, .aim = -80, .fan = 70, .speed = 3 });
 }

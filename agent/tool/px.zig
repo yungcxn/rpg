@@ -30,6 +30,7 @@ const tree_bake = @import("px/tree_bake.zig");
 const px_spot = @import("px/spot.zig");
 const kink = @import("px/kink.zig");
 const kitframe = @import("px/kitframe.zig");
+const arm_body = @import("px/arm_body.zig");
 const px_flora = @import("px/flora.zig");
 
 const Group = struct { title: []const u8, commands: []const PxCommand };
@@ -58,7 +59,8 @@ const groups = [_]Group{
     },
     .{
         .title = "3d raster: blender kits to px frames and review strips",
-        .commands = &(px_shot.commands ++ kitframe.commands ++ px_page.commands),
+        .commands = &(px_shot.commands ++ kitframe.commands ++ arm_body.commands ++
+            px_page.commands),
     },
     .{
         .title = "menu: the skill tree atlas",

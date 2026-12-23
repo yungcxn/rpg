@@ -1,0 +1,265 @@
+== down 1
+part neck at 27 17 on trunk z 7
+...kkkk...
+..koouwk..
+.koouuuwk.
+koouuuuwwk
+.kkkkkkkk.
+.koouuuwk.
+.koouuwwk.
+koouuuwwwk
+.kkkkkkkk.
+.koouuuwk.
+koouuuwwwk
+kkkkkkkkkk
+flame fire at 30 21 on trunk z 8 seq 0 0 1 1 2 2 1 0
+eWWe
+-
+eeWe
+-
+eWee
+part shl at 20 28 on trunk z 10
+..kkkkk
+.koouuk
+koouuuk
+kkkkkkk
+koouuwk
+kkkkkkk
+flip shr of shl at 37 28 on trunk z 5 dim ou
+== down 2
+part neck at 26 14 on trunk z 7
+....kkkk....
+...krwwnk...
+..krwwwwnk..
+.krrwwwwnnk.
+..kkkkkkkk..
+..krwwwwnk..
+.krrwwwwnnk.
+.kkkkkkkkkk.
+..krwwwwnk..
+.krrwwwwnnk.
+.kkkkkkkkkk.
+.krwwwwwnnk.
+krrwwwwwnnnk
+kkkkkkkkkkkk
+.kkkkkkkkkk.
+flame fireb at 30 24 on trunk z 8 seq 1 0 0 0 1 2 2 1
+eWWe
+-
+WWWW
+-
+eeee
+part shl at 18 26 on trunk z 10
+...kkkkkk
+.kkrwwwwk
+.krwwwwnk
+krrwwwnnk
+kkkkkkkkk
+.krwwwwnk
+krwwwwnnk
+kkkkkkkkk
+flip shr of shl at 37 26 on trunk z 5 dim rw
+part skirt at 24 36 on trunk z 8
+.kkkkkkkkkkkkkk.
+krwwwwwwwwwwnnnk
+krwwwwwwwwwnnnnk
+kkkkkkkkkkkkkkkk
+== down 3
+part neck at 26 13 on trunk z 7
+....kkkk....
+...krwwnk...
+..krrwwnnk..
+..kkkkkkkk..
+..krwwwwnk..
+..krwwwwnk..
+.krrwwwwnnk.
+.kkkkkkkkkk.
+.kkrwwwwnkk.
+.krrwwwwnnk.
+krrwwwwwnnnk
+.kkkkkkkkkk.
+.krrwwwwnnk.
+krrwwwwwnnnk
+kkkkkkkkkkkk
+kkkkkkkkkkkk
+kkkkkkkkkkkk
+flame fireb at 29 24 on trunk z 8 seq 1 0 0 0 1 2 2 1
+eeWWee
+-
+eWWWWe
+-
+eeWWee
+part shl at 15 25 on trunk z 10
+......kkkkkk
+....kkrwwwwk
+...krrwwwwnk
+..krwwwwwnnk
+..kkkkeeWWWk
+.krrwwwwwwnk
+.krwwwwwwnnk
+kkkkkkeeWWWk
+krrwwwwwwnnk
+krwwwwwwnnnk
+kkkkkkkkkkkk
+flip shr of shl at 37 25 on trunk z 5 dim rw
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+krwwwwwwwwnnnk
+krwwwwwwwnnnnk
+krwweWWWWennnk
+kkkkrwwwwnkkkk
+krwwwwwwwnnnnk
+.krweWWWWennk.
+.kkkkkkkkkkkk.
+.kkkkkkkkkkkk.
+.kouuukkuuwwk.
+.kouuwkkuuwwk.
+.kkkkkkkkkkkk.
+part skirt at 23 36 on trunk z 8
+.kkkkkkkkkkkkkkkk.
+.krwwwwwwwwwwnnnk.
+.krwwwwwwwwwnnnnk.
+kkkkkkeeWWeekkkkkk
+krwwwwwwwwwwwwnnnk
+krwwwwwwwwwwwnnnnk
+kkkkkkkkkkkkkkkkkk
+flame firea at 30 16 on trunk z 8 seq 0 0 0 1 2 2 1 0
+eWWe
+-
+WWWW
+-
+eeee
+flame firec at 28 27 on trunk z 8 seq 2 1 0 0 0 1 2 2
+eeWWWWee
+-
+eWWWWWWe
+-
+eeeWWeee
+== right 1
+part neck at 26 17 on trunk z 7
+...kkk....
+..kookkk..
+..koouuuk.
+.kooouuuwk
+.kkkkkkkkk
+..koouuuwk
+.kooouuuwk
+.koouuuwwk
+.kkkkkkkkk
+..koouuuwk
+.koouuuwwk
+.kkkkkkkkk
+flame fire at 31 21 on trunk z 8 seq 0 0 1 1 2 2 1 0
+eWWe
+-
+eeWe
+-
+eWee
+part sh at 26 28 on trunk z 10
+..kkkk..
+.kooouk.
+kooouuuk
+kkkkkkkk
+kooouuwk
+kkkkkkkk
+== right 2
+part neck at 24 14 on trunk z 7
+.....kkkkk..
+....krrwwwk.
+...krrwwwwnk
+..krrwwwwnnk
+..kkkkkkkkkk
+...krrwwwwnk
+..krrwwwwnnk
+..kkkkkkkkkk
+..krrwwwwwnk
+.krrwwwwwnnk
+.kkkkkkkkkkk
+..krrwwwwwnk
+.krrwwwwwnnk
+.kkkkkkkkkkk
+..kkkkkkkkkk
+flame fireb at 31 24 on trunk z 8 seq 1 0 0 0 1 2 2 1
+eWWe
+-
+WWWW
+-
+eeee
+part sh at 24 26 on trunk z 10
+...kkkkkk..
+.kkrrwwwwk.
+krrrwwwwwnk
+krrwwwwwnnk
+kkkkkkkkkkk
+krrwwwwwnnk
+krwwwwwnnnk
+kkkkkkkkkkk
+part skirt at 25 36 on trunk z 8
+.kkkkkkkkkkkkk.
+krrwwwwwwwwnnnk
+krwwwwwwwwnnnnk
+kkkkkkkkkkkkkkk
+== right 3
+part neck at 24 13 on trunk z 7
+.....kkkkk..
+....krrwwnk.
+...krrwwwnnk
+..kkkkkkkkkk
+....krwwwwnk
+...krrwwwwnk
+..krrwwwwnnk
+..kkkkkkkkkk
+...krrwwwwnk
+..krrwwwwnnk
+.krrwwwwnnnk
+.kkkkkkkkkkk
+..krrwwwwwnk
+.krrwwwwwnnk
+.kkkkkkkkkkk
+.kkkkkkkkkkk
+.kkkkkkkkkkk
+flame firec at 31 27 on trunk z 8 seq 2 1 0 0 0 1 2 2
+eWWe
+-
+WWWW
+-
+eeee
+part sh at 22 25 on trunk z 10
+....kkkkkkk..
+..kkrrwwwwnk.
+.krrrwwwwwnnk
+.krrwwwwwnnnk
+.kkkkkkkeWWek
+krrrwwwwwwnnk
+krrwwwwwwnnnk
+kkkkkkkeeWWWk
+krrrwwwwwwnnk
+krrwwwwwwnnnk
+kkkkkkkkkkkkk
+part trunk at 26 29 move breath z 3 cover 1
+..kkkkkkkk...
+.knnnnwwwrkk.
+.knnnnnwwwwnk
+.kkkkkkkeWWek
+.knnnnnwwwwnk
+.knnnnnwwwnnk
+..kkkkkkkkkk.
+..kkkkkkkkkk.
+..kkkkkkkkkk.
+..kkkkkkkkkk.
+..kwwwuuuuwwk
+..kkkkkkkkkkk
+part skirt at 25 36 on trunk z 8
+.kkkkkkkkkkk..
+.krrwwwwwnnk..
+.krwwwwwnnnk..
+kkkkkkkkeWWek.
+krrwwwwwwwnnk.
+krwwwwwwwnnnk.
+kkkkkkkkkkkkk.
+flame firea at 31 16 on trunk z 8 seq 0 0 0 1 2 2 1 0
+eWWe
+-
+WWWW
+-
+eeee

@@ -115,29 +115,6 @@ pub const Stamp = struct {
     }
 };
 
-/// spikes: each {aim, long, wide}; whole for two frames, then torn off its root, thinner
-pub fn spikes(
-    pen: Pen,
-    at: [2]f64,
-    age: usize,
-    rays: []const [3]f64,
-    ramp: [3]Color,
-    edge: Color,
-) void {
-    if (age > 6) return;
-    const now = float(age);
-    for (rays) |ray| {
-        const near = if (age < 2) 0 else ray[1] * (0.12 + 0.14 * now);
-        const far = ray[1] * ([_]f64{ 0.8, 1, 1.04, 1.08, 1.1, 1.12, 1.14 })[age];
-        const wide = ray[2] * (1 - now / 7.5);
-        const a = kit.polar(at, ray[0], near);
-        const b = kit.polar(at, ray[0], @max(near + 1, far));
-        kit.bar(pen.layer, a, b, wide, 0.8, &.{if (age < 3) ramp[1] else ramp[0]});
-        if (age < 4) kit.bar(pen.layer, a, kit.mix(a, b, 0.6), wide * 0.5, 0.6, &.{ramp[2]});
-    }
-    kit.lay(pen.c, pen.layer, edge, ground + 2);
-}
-
 pub const dust = [3]Color{ .peach, .sand, .rust };
 pub const steam = [3]Color{ .snow, .snow, .sky };
 

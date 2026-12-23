@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const palette = @import("palette");
+const cyborg_drawn = @import("cyborg_drawn");
 const art = @import("art");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
@@ -17,7 +18,7 @@ pub const noise = form_fx.noise;
 pub const ground = form_fx.ground;
 pub const Color = palette.Color;
 const frames = cyborg_ideas.frames;
-pub const rad = std.math.pi / 180.0;
+pub const rad = cyborg_drawn.shaft.rad;
 
 /// a pose held for `hold` frames; x, y, lift and deg are where it ends
 pub const Key = struct {
@@ -224,51 +225,9 @@ pub fn lit(t: usize, on: usize, off: usize) Lit {
     return .{ .grown = grown, .hot = age < 3 };
 }
 
-pub const Blade = struct {
-    len: f64,
-    // half its width from hilt to tip
-    half: []const f64,
-    // from the rim in, a px each
-    ramp: []const Color,
-    // bends the middle off the line
-    bow: f64 = 0,
-    flat_end: bool = false,
-};
-
-pub fn blade(c: Canvas, from: [2]f64, deg: f64, b: Blade) void {
-    if (b.len < 1) return;
-    const cos = @cos(deg * rad);
-    const sin = @sin(deg * rad);
-    const reach = b.len + 9;
-    var y = @floor(from[1] - reach);
-    while (y <= from[1] + reach) : (y += 1) {
-        var x = @floor(from[0] - reach);
-        while (x <= from[0] + reach) : (x += 1) {
-            const u = (x - from[0]) * cos + (y - from[1]) * sin;
-            if (u < -0.4 or u > b.len) continue;
-            const part = std.math.clamp(u / b.len, 0, 1);
-            const v = (y - from[1]) * cos - (x - from[0]) * sin - 4 * b.bow * part * (1 - part);
-            const half = @max(0.5, profile(b.half, part));
-            if (@abs(v) > half) continue;
-            const side = half - @abs(v);
-            const depth = if (b.flat_end) @min(side, @min(u + 0.4, b.len - u)) else side;
-            const index: usize = @intFromFloat(@max(0, @trunc(depth)));
-            c.put(x, y, b.ramp[@min(index, b.ramp.len - 1)]);
-        }
-    }
-}
-
-fn profile(points: []const f64, part: f64) f64 {
-    const at = part * float(points.len - 1);
-    const low: usize = @intFromFloat(@min(@trunc(at), float(points.len - 1)));
-    const high = @min(low + 1, points.len - 1);
-    return points[low] + (points[high] - points[low]) * (at - float(low));
-}
-
-pub fn tip(from: [2]f64, deg: f64, len: f64) [2]f64 {
-    return .{ from[0] + @cos(deg * rad) * len, from[1] + @sin(deg * rad) * len };
-}
-
+pub const Blade = cyborg_drawn.shaft.Blade;
+pub const blade = cyborg_drawn.shaft.blade;
+pub const tip = cyborg_drawn.shaft.tip;
 pub const Side = enum { all, front, back };
 pub const Sweep = struct {
     at: [2]f64,

@@ -1,0 +1,3 @@
+name | Knight of the board
+rule | He leaps like the knight in chess, two ahead and one aside: stand straight before him.
+fight | The first leap lands on the player; the second goes past him to a corner, and there he cuts him down.

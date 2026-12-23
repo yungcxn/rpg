@@ -1,7 +1,10 @@
 design world: the user's decisions on mobs, creatures and the world
 
 - enemies are not all machines (the user 2026-12-08): say enemy or mob, never machine for all;
-  non machine mobs get planned after the current jobs (open.json non-machine-mobs).
+  the next new ones mostly flesh and blood, few machines, from any genre and any time side by
+  side, each with a special mechanic (the user 2026-12-23; open.json non-machine-mobs).
+- simpler mobs, and many (the user 2026-12-23): one rule each, few frames, nothing that needs a
+  drawing of the player or a case per morph; classics are welcome (plans/mobs.txt what a mob costs).
 - creatures (2026-12-03, plans/mobs.txt): wreck crab, mower bull with its grazer herd,
   pond pike; as data, one struct of arrays with a kind tag, kinds a comptime EnumArray built
   by creature(archetype, deltas) (pick A); a 1 px poise bar over a chipped creature fading

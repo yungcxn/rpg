@@ -1,0 +1,81 @@
+# clot: a lump of old blood with a jawbone and a rib in it. three frames for the big one, two for the small, one dead
+cell walk1 at 10 15
+..............ss....
+..............sWs...
+.......rrrr....Wu...
+.....rrrirrww..su...
+....rriirrrwwwwsu...
+...rrrirrrwwwwwwww..
+..rrsrwwwwwwwwkskw..
+..rrssknknknkkssuww.
+..rrsskWkWkWkWssuww.
+.rrrkssWsWsWsWsuwwww
+.rrrwkssssssssuuwwnn
+rrrrwwkuuuuuukkwwwnn
+rrrwwwwkkkkkkwwwwnnn
+rwwwwwwwwwwwwwwnnnnn
+rwwwwwwwnnnnnnnnnnnn
+.nwwnnn.nnnnnnnnnnn.
+cell walk2 at 12 10
+....................ss..
+....................sWs.
+.......rrrrrrwww....uWs.
+...rrrrriiirrrwwwww.su..
+..rrsrriirrrwwwwwkskww..
+.rrrssknknknknknkssuwww.
+.rrrkssWkWkWkWkWssuwwwnn
+rrrrwkssWsWsWsWssukwwnnn
+rrwwwwkuuuuuuuuukkwwnnnn
+rwwwwwwwkkkkkkkkwwnnnnnn
+.nwwwwnnnnnnn.nnnnnnnnn.
+cell leap at 8 21
+...........ss...
+...........sWs..
+....rrrrw...Wu..
+...rrrirrw..su..
+..rrriirrwwwsu..
+..rrrirrwwwwwww.
+.rrsrwwwwwwkskw.
+.rrssknknkkssuww
+.rrsskkkkkkssuwn
+.rrkskWkWkWksuwn
+.rrkssWsWsWssuwn
+..rwkssssssuuwnn
+..rrwkuuuuukwwnn
+..rrwwkkkkkwwnn.
+...rrwwwwwwwnn..
+...rrwwwwwwnnn..
+....rwwwwwnnn...
+....rrwwwwnnn...
+.....rwwwnn.....
+.....rrwnnn.....
+......rwn.......
+.......n........
+cell small1 at 6 9
+....rrrw.....
+..rriirwww...
+.rrrirwwwwws.
+.rrkkwwwkssw.
+rrsWkWkWksuw.
+rrssWsWsWsuwn
+rrkssssssukwn
+rwwkkkkkkkwnn
+rwwwwwwnnnnnn
+.nwnnn.nnnnn.
+cell small2 at 7 6
+.....rrrww.....
+..rrriirrwwww..
+.rrswkwkwkwssn.
+rrrssWkWkWssunn
+rwwksssssssuknn
+rwwwkkkkkkkknnn
+.nwwnnn.nnnnnn.
+cell dead at 13 7 noink
+.......rrr................
+....rrrrrrrrr...rrrr......
+..rrrrrirrrrrrrrrrrrrr.ss.
+.rrrssrknknkrkssrrrrrwsWs.
+rrrrkssWkWkWkssurrwwwwwsw.
+rrwwwksssssssuukwwwwwwwww.
+..wwwwkkkkkkkkkwwwwwww....
+.....wwwwwwwwwwww...www...

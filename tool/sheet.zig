@@ -8,7 +8,7 @@
 // each file: the texel type's blob stamp (u64), u32 width in texels, u32 height in pixels,
 // the u64 engine draw.content_hash, then the little endian u32 texels row by row
 // usage: sheet <sheet.png> <normals.png> <elevation.png> <colors.bin> <material.bin>
-// the sheet comes from tool/derive.zig with the blade pack's rows under the drawn ones;
+// the sheet comes from tool/derive.zig, the rows of bodies and the blade pack under the drawn ones;
 // normals.png and elevation.png cover the drawn rows alone, the pack's rows are unpainted
 const std = @import("std");
 const palette = @import("palette");
@@ -185,7 +185,7 @@ test "decode the game sheet, the blade pack under its drawn rows" {
     defer gpa.free(img.px);
     const colors = try pack_colors(gpa, img);
     defer gpa.free(colors.texels);
-    try std.testing.expectEqual(@as(u32, 3328 / 8), colors.w_texels);
+    try std.testing.expectEqual(@as(u32, 256 * 16 / 8), colors.w_texels);
     try std.testing.expect(colors.h > 2560);
     // tile (0,0) is solid ink, tile (1,0) is lime grass at its first pixel
     try std.testing.expectEqual(@as(u32, 0x11111111), colors.texels[0]);

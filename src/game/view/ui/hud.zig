@@ -31,6 +31,7 @@ const game_item = @import("../../item.zig");
 const Form = @import("../../player/Form.zig");
 const fight_form = @import("../../fight/form.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
+const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
 const Inventory = @import("../../player/Inventory.zig");
 
 const max_hearts = Skilltree.heart_cap / hp.heart;
@@ -211,8 +212,8 @@ pub fn sprites(
         out[n] = cell.hud(sign_x, row_y + shadow_dy, art_hud.ground_shadow[0]);
         out[n + 1] = cell.hud(sign_x, row_y, sign_now);
         n += 2;
-        n += set_name(out[n..], game, sign_x);
     }
+    n += set_name(out[n..], game, @floatFromInt(sign_x_for(hearts, vessel)));
 
     const minis_x: f32 = @floatFromInt(minis_x_for(hearts, vessel));
     if (game.cards.worn_count() > 0) {
@@ -223,11 +224,15 @@ pub fn sprites(
     return n;
 }
 
-// a vampire set just swapped to by its name under its sign, for a while
+// a vampire set or an arm just swapped to by its name under its sign, for a while
 fn set_name(out: []layout.Sprite, game: *const Game, x: f32) usize {
-    const set = weapon_set.id_of(game.player.wielded()) orelse return 0;
+    const held = game.player.wielded();
+    const name = name: {
+        if (weapon_set.id_of(held)) |set| break :name ui_text.lang.sets.get(set);
+        if (fight_form_cyborg.arm_of(held)) |arm| break :name ui_text.lang.arms.get(arm);
+        return 0;
+    };
     if (game.ui.hud.flip_t >= set_name_ticks) return 0;
-    const name = ui_text.lang.sets.get(set);
     return lettering.text_at(out, name, x, row_y + set_name_dy, .{ .plain = .gild });
 }
 

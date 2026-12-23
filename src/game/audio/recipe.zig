@@ -60,9 +60,10 @@ pub const crab_spin_windup = recipe_mob_crab.crab_spin_windup;
 pub const crab_spin_active = recipe_mob_crab.crab_spin_active;
 pub const crab_cap_lands = recipe_mob_crab.crab_cap_lands;
 
+// an arm's file names its ids itself: they follow these, in roster order (`Id`)
 // its recipe is a decl of that name in one family file (segments checks both ways); kept by
 // hand: the ambience's jitter seeds by an Id's index (kb sound)
-pub const Id = enum {
+const Kept = enum {
     step,
     step_b,
     step_path,
@@ -611,6 +612,34 @@ pub const Id = enum {
     vamp_shadow_rise,
 };
 
+const arm_families = .{
+    @import("recipe/form/cyborg/saber.zig"),
+    @import("recipe/form/cyborg/buster.zig"),
+    @import("recipe/form/cyborg/punch.zig"),
+    @import("recipe/form/cyborg/staff.zig"),
+    @import("recipe/form/cyborg/fangs.zig"),
+    @import("recipe/form/cyborg/iron.zig"),
+    @import("recipe/form/cyborg/wheel.zig"),
+    @import("recipe/form/cyborg/umbrella.zig"),
+    @import("recipe/form/cyborg/thrower.zig"),
+    @import("recipe/form/cyborg/pipe.zig"),
+    @import("recipe/form/cyborg/drill.zig"),
+    @import("recipe/form/cyborg/fork.zig"),
+};
+
+/// every sound: the kept ones, then each arm's own
+pub const Id = blk: {
+    @setEvalBranchQuota(100_000);
+    var names: []const []const u8 = std.meta.fieldNames(Kept);
+    for (arm_families) |family| for (std.meta.declarations(family)) |name| {
+        if (@TypeOf(@field(family, name)) == []const Seg) names = names ++ .{name};
+    };
+    var values: [names.len]u16 = undefined;
+    for (&values, 0..) |*value, i| value.* = i;
+    const kept = values;
+    break :blk @Enum(u16, .exhaustive, names, &kept);
+};
+
 const families = .{
     recipe_combo,
     recipe_player,
@@ -656,7 +685,7 @@ const families = .{
     recipe_mob_banger,
     recipe_mob_special,
     recipe_mob_pigeonhole,
-};
+} ++ arm_families;
 
 pub const segments = blk: {
     @setEvalBranchQuota(100_000);

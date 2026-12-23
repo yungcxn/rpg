@@ -315,6 +315,7 @@ pub fn braced(
         .hiss => if (done) {
             mobs.state[i] = .bang;
             mobs.timer[i] = blast.active;
+            mobs.blasters.spent[mobs.blasters.slot[i]] = false;
             return .bang;
         },
         .bang => if (done) {

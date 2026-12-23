@@ -9,7 +9,7 @@ const open = @import("../cannon/open.zig");
 const cannon_shot = @import("../cannon/shot.zig");
 const cannon_hit = @import("../cannon/hit.zig");
 const ease = @import("engine:ease.zig");
-const wheel = @import("wheel.zig");
+const cyborg_ideas_wheel = @import("wheel.zig");
 const cyborg_ideas = @import("../cyborg_ideas.zig");
 
 const float = form_fx.float;
@@ -265,7 +265,7 @@ pub fn today(cast: Cast, out: []Canvas) !void {
     const at = cast.mark("fist", poses[fire]);
     const from = [2]f64{ at[0] + 4, at[1] - 1 };
     const mob = 112;
-    const hit = fire + 4 + wheel.frames_to(3, mob - 10 - from[0]);
+    const hit = fire + 4 + cyborg_ideas_wheel.frames_to(3, mob - 10 - from[0]);
     for (out, 0..) |c, t| {
         const pose = poses[t];
         _ = try cyborg_ideas.crab(c, cast, t, mob, &.{.{ .at = hit, .push = 12 }});
@@ -279,8 +279,8 @@ pub fn today(cast: Cast, out: []Canvas) !void {
         } else if (since(t, hit)) |gone| {
             cannon_shot.end(c, 3, gone * 2 / 3, mob - 6, from[1]);
         } else {
-            const far = wheel.flown(3, age - 4);
-            const v = if (age > 4) far - wheel.flown(3, age - 5) else 0;
+            const far = cyborg_ideas_wheel.flown(3, age - 4);
+            const v = if (age > 4) far - cyborg_ideas_wheel.flown(3, age - 5) else 0;
             cannon_shot.fly(c, 3, age, from[0] + far, from[1], v * 1.5);
         }
     }

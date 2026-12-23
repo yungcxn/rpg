@@ -1,0 +1,10 @@
+a | Crossbar | A scarecrow in a purple hat with the pole still through both sleeves, a blue button for one eye and a stitched cross for the other. 
+b | Swift | A scarecrow with sleeves cut like the wings of a swift and one red eye in a long tear of the sack. 
+c | Tatters | A heap of torn rags without arms, the widest on top, over it a burnt sack face with an open mouth. 
+d | Strawclaw | A scarecrow in a red and purple coat whose one arm has burst into a huge claw of straw, red slit eyes, mouth sewn shut. 
+e | Dangler | A limp puppet with its heavy sack head hung low, one deep eye hole and a red patch over the other. 
+f | Bull Skull | A bull's skull with wide horns rocks on a floating stake, wrapped in a torn red mantle. 
+g | Straw Hat | A very wide torn straw hat with a sewn sack face in its shadow, purple rags flying under it. 
+h | Kite Coat | An open blue coat full of wind, and in it only a pole with ribs of straw. 
+i | Maw | A corn sack come alive: its mouth is a black hole with two lit eyes and teeth of straw. 
+j | Comet | A grim sack head with a long drawn out tip, a red scarf, then only one long twisted tail of cloth. 

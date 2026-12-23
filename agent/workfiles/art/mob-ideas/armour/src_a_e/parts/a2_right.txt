@@ -1,0 +1,70 @@
+beat breath 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+beat lag 0,0 0,0 0,0 0,1 0,0 0,0 0,-1 0,0
+light 0 ykkkkyyy
+light 1 yykkyyyy
+light 2 WyyyyWWW
+light 3 WWyyWWWW
+part legf at 32 39 z 1
+knnnk..
+knnnk..
+knnnk..
+kkkkk..
+knnnk..
+knnnk..
+knnnnk.
+knnnnnk
+part legn at 26 39 z 2
+.kbnnnk..
+.kbnnnk..
+kkkkkkkk.
+kyyybbbk.
+kyybbbnk.
+kkkkkkkk.
+.kyybbkk.
+.kyybbbbk
+part trunk at 26 30 move breath z 3 cover 1
+..kkkkkkkkkk..
+.knnnnnnnnbbk.
+.knnnnnnbbbbbk
+.knnnnnnbbbbbk
+.knnnnnnbbbbnk
+..knnnnnbbbnk.
+..kkkkkkkkkk..
+..kuuuuuuuwk..
+..kkkkkkkkkk..
+part arm at 23 31 on trunk move lag z 9
+...kkkkkk.
+.kkyyybbbk
+.kyyyybbbk
+.kkkkkkkkk
+.kyyybbbnk
+.kyyybbbnk
+.kyybbbnnk
+..kkkkkkk.
+....kWWkk.
+....kkkkkk
+....kyyybk
+....kyybbk
+....kybbnk
+.....kkkk.
+part head at 25 20 on trunk z 7
+....kkkkkk....
+..kkyyybbbkk..
+.kyyybbbbbbnk.
+.kyybbbbbbbbnk
+kyybbbbbbbbbnk
+kyybbbbbbbbbnk
+kyybbbnkkkkkk.
+kyybbbnkkkkkk.
+kyybbbnkkkkkk.
+kybbbbnkkkkkk.
+kybbbbnkkkkkk.
+.kbbbbbbbbbbnk
+.kkbbbbbbbbnk.
+...kkkkkkkkk..
+part face at 33 26 on trunk z 8
+k0kk
+k10k
+02yk
+yW30
+yWWy

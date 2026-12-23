@@ -570,6 +570,8 @@ test "spawn puts a fresh mob on a tile in the next slot or slot i, never past th
     _ = control.command("status 0 poison 2", &game, view, &buf);
     try t.expectEqualStrings("ok", control.command("spawn banger 5 6 0", &game, view, &buf).?);
     try t.expectEqual(@as(u3, 0), game.statuses.stacks(.mob(0), .poison));
+    _ = control.command("status 0 breathless 2", &game, view, &buf);
+    try t.expect(game.statuses.breath.gone(.mob(0)));
     try t.expect(game.mobs.kind[0] == .banger and game.mobs.blasters.has(0));
     try t.expectEqual(game.mobs.row(0).hp, game.mobs.hp[0]);
     try t.expectEqual(world_mobs + 1, game.mobs.n);
@@ -848,7 +850,7 @@ pub const commands = [_]Command{
     .{
         .name = "status",
         .usage = "status <i> <kind> [count] put count stacks (1 by default) of a status on " ++
-            "mob i, its rule's ticks and max (review captures, tests)",
+            "mob i, its rule's ticks and max; breathless: count seconds (review captures, tests)",
         .sim = true,
         .run = control_player.cmd_status,
     },

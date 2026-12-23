@@ -20,5 +20,6 @@ pub const strips: []const FormStrip = &.{
     strip("bu_heavy_1", hung_sphere.shown(0)),
     strip("bu_heavy_2", hung_sphere.shown(1)),
     strip("bu_heavy_3", hung_sphere.shown(2)),
+    strip("bu_miss_3", hung_sphere.shown(4)),
     strip("bu_big", hung_sphere.shown(3)),
 };

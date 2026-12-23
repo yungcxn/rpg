@@ -1,0 +1,3 @@
+name | Sabertooth
+rule | Two eyes light up in the tall grass, then it leaps; if it misses, it slides past you.
+fight | The player sees the eyes, rolls out of the leap and cuts the cat down while it slides.

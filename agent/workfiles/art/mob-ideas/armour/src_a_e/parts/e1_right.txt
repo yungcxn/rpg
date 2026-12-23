@@ -1,0 +1,58 @@
+beat hat 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,0
+beat coat 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+light 0 kkyykkkk
+light 1 yykkkkyy
+light 2 kkkkyykk
+light 3 yyyyWWyy
+light 4 yyWWyyyy
+part hat at 23 20 move hat z 8
+.....kkkkkk..........
+....kyyybbnkk........
+...kyybbbbbbnkk......
+.kkkybbbbbbbbbnkkk...
+kyyybbbbbbbbbbbbnnkk.
+kkkkkkbbbbbbbbbbbnnnk
+.....kkkkkkkkkkkkkkk.
+part face at 26 25 z 7
+kkkkkkkkkkk
+kkkk012kkkk
+kwkk0yykkkk
+kwkk23W40kk
+kwkkyWWWykk
+kwkkyWWWWyk
+kkkkkkkkkkk
+part legf at 32 44 z 1
+kwwwk..
+kwwwwk.
+kwwwwwk
+part legn at 27 44 z 2
+kuuwwk..
+kuuwwkk.
+kuuuwwwk
+part coat at 25 31 move coat z 4
+..kkkkkkkkkk..
+..kwwwwwwuuwk.
+..kwwwwwwuuuwk
+..kwwwwwwuuuwk
+..kwwwwwwuuwk.
+..kwwwwwwwwwk.
+..kkkkkkkkkkk.
+.kuuwwwwuuuwk.
+.kuuwwwwuuuwk.
+.kuuwwwwuuuwwk
+.kuuuwwuuuuwwk
+kuuuuuuuuuuwwk
+kuuuuuuuuuuwwk
+kkkkkkkkkkkkkk
+part arm at 28 32 on coat z 6
+.kkkk..
+kssuuk.
+ksssuuk
+kssuuuk
+kssuuuk
+kssuuuk
+kssuuwk
+kkkkkkk
+.kwwwwk
+.kwwwwk
+..kkkk.

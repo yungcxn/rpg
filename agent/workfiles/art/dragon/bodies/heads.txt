@@ -1,0 +1,113 @@
+face down 1 4 3
+..kkkk..
+.kMMDDk.
+kMLLMDDk
+kkkLMkkk
+kMEMDEDk
+kDkMDkDk
+.kMLMDk.
+.kMLMDk.
+.kMLMDk.
+.kMMDDk.
+.kTkkTk.
+..k..k..
+face down 2 5 4
+...kkkk...
+.kkMMMDkk.
+.kMLLMDDk.
+kMMLLMMDDk
+kkkMLMDkkk
+kMEkMDkEDk
+kDMMMDDDDk
+.kDMLMDDk.
+..kMLMDk..
+..kMLMDk..
+..kMLMDk..
+..kkMDkk..
+..kMMDDk..
+..kTkkTk..
+...k..k...
+face down 3 6 4
+....kkkk....
+..kkMMMDkk..
+.kMMLMMMDDk.
+.kMLLMMMMDk.
+kMMLLMMMDDDk
+kkkMLMMDDkkk
+kMMkkMMDkkDk
+kDMEkMMDkEDk
+.kDMMMMDDDk.
+.kDDMLMDDDk.
+..kDMLMDDk..
+..kMMLMMDk..
+..kMMLMMDk..
+..kMLLMMDk..
+..kMkMMkDk..
+..kMMMMDDk..
+..kTkDDkTk..
+..kTkkkkTk..
+...k....k...
+face right 1 2 3
+...kkkk......
+.MMLLLLkk....
+.MMMkkkMLk...
+.MMMMEkMMLk..
+.kMMMMMMMMLk.
+.kDMMMMMMMkMk
+.kDDkkkMMMMMk
+..kDDDDkkkkTk
+...kkDDDDkkk.
+.....kkkk....
+face right 2 3 4
+.....kkkk.......
+...kkLLLLkk.....
+..MMLLMMMLLk....
+.MMMMkkkkMLLk...
+.MMMMMkEkkMLLk..
+.kMMMMMMMMMMLLk.
+.kDMMMMMMMMMkMk.
+.kDDMMkkMMMMMMMk
+..kDDDDDkkkMMMDk
+..kkDDDDDDkkkkTk
+....kkDDDDDkkkk.
+......kkkDDk....
+.........kk.....
+face right 3 3 4
+......kkkk.........
+....kkLLLLkkk......
+...MMLLMMMLLLkk....
+..MMMMMkkkkkMLLk...
+.MMMMMMkkEkkkMLLk..
+.MMMMMMMkMMMMMMLLk.
+.kMMMMMMMMMMMMMMLk.
+.kDMMMMMMMMMMMMkMLk
+.kDDMMMkkMMMMMMMMMk
+..kDDDMDDkkkMMMMMDk
+..kDDDDDDDDTkkkkkTk
+...kkDDDDDDDDDkkkTk
+.....kkDDDDDDDDk.k.
+.......kkkDDDDk....
+..........kkkk.....
+paw down 1 3 2
+kMMDDk
+kHHhhk
+kHkkhk
+.k..k.
+paw down 2 4 2
+.kMMDDk.
+kMMMDDDk
+kHkHHkhk
+.k.kk.k.
+paw down 3 5 3
+.kMMMMDDk.
+kMMMMMDDDk
+kHHkHHkhhk
+kHHkHHkhhk
+.kk.kk.kk.
+paw scar 3 2 3
+...S
+.SSw
+Sww.
+...S
+.SSw
+Sww.

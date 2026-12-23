@@ -1,0 +1,3 @@
+name | Counting demon
+rule | Every cut lights a flame on his horns, at three he throws them all.
+fight | Three cuts, three flames; he hops back, throws them in a fan, the player rolls through under them and fells him.

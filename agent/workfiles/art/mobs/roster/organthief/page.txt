@@ -1,0 +1,3 @@
+name | Organ thief
+rule | He takes one heart and runs: one blow, and you have it back.
+fight | He tears a heart from the bar and carries it off in his jar; the player catches him, the heart flies home, he dies.

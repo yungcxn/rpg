@@ -218,46 +218,18 @@ pub fn draw(c: Canvas, cast: kit.Cast, t: usize, foe: Foe, now: Mob) !void {
     };
     const frame = if (now.act == .stands) t / 6 else now.frame;
     if (now.act == .tumbles) {
-        tumbled(c, rig, .{ now.x, at - now.lift }, now.turn, now.flash);
-        return;
+        // thrown it shows its two sides by turns, no picture the game has not got
+        const turned = @mod(@floor(now.turn / 90), 2) == 1;
+        return rig.put(cast.env.arena, c, 1, now.x, at - now.lift, .{
+            .flip = !turned,
+            .recolor = if (now.flash) .snow else null,
+        });
     }
     try rig.put(cast.env.arena, c, frame % rig.frames.len, now.x, at - now.lift, .{
         .flip = true,
         .recolor = if (now.flash) .snow else null,
     });
 }
-
-const middle_x = 33;
-const middle_y = 19;
-
-// thrown: his body turned over in steps of a sixteenth
-fn tumbled(c: Canvas, rig: Rig, at: [2]f64, turn: f64, flash: bool) void {
-    const rows = rig.frames[1];
-    const step = 22.5;
-    const a = std.math.degreesToRadians(@round(turn / step) * step);
-    const over = (1 - @cos(a)) / 2;
-    const cy = @round(at[1] - (rig.spec.ground - middle_y) + shell_low * over);
-    const far = 26;
-    var y: f64 = -far;
-    while (y <= far) : (y += 1) {
-        var x: f64 = -far;
-        while (x <= far) : (x += 1) {
-            const i = middle_x - @round(x * @cos(a) + y * @sin(a));
-            const j = middle_y + @round(y * @cos(a) - x * @sin(a));
-            if (i < 0 or j < 0 or j >= float(rows.len)) continue;
-            const row = rows[@intFromFloat(j)];
-            if (i >= float(row.len)) continue;
-            const index = row[@intFromFloat(i)];
-            if (index == 0 or index == art_hole) continue;
-            const spot = [2]f64{ @round(at[0]) + x, cy + y };
-            if (flash) c.put(spot[0], spot[1], .snow) else c.put_raw(spot[0], spot[1], index);
-        }
-    }
-}
-
-// on his back the body lies this much lower than on his legs
-const shell_low = 2;
-const art_hole = @import("art").Grid.hole;
 
 /// the big one's horn: air drawn in, then a cone of it, torn at the cloth
 pub fn blast(c: Canvas, layer: Canvas, mouth: [2]f64, goal: [2]f64, age: usize) void {

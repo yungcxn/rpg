@@ -1,0 +1,3 @@
+name | Hands in the grass
+rule | The grass that does not move in the wind holds you by the foot.
+fight | A hand holds you and costs a heart; you lop it, and cut the next still tuft before it can.

@@ -1,0 +1,266 @@
+== down 1
+part neck at 28 22 on trunk z 7
+.kkkkkk.
+kwwwwwwk
+kwkkkkwk
+kokkkkwk
+.kkkkkk.
+part lip at 28 26 on trunk z 9
+kookkuwk
+koouuuwk
+.kouuwk.
+flame fire at 30 17 on trunk move duck z 8 seq 0 0 1 1 2 2 1 0
+..e.
+..e.
+.ee.
+.We.
+.WW.
+eWWe
+eWWe
+eWWe
+.WW.
+.ee.
+-
+....
+..e.
+..e.
+.eW.
+.WW.
+eWWe
+eWWe
+eWWe
+.WW.
+.ee.
+-
+....
+.e..
+.ee.
+.We.
+eWW.
+eWWe
+eWWe
+eWWe
+.WW.
+.ee.
+== down 2
+part neck at 28 20 on trunk z 7
+.kkkkkk.
+knnnnnnk
+knkkkknk
+kykkkknk
+.kkkkkk.
+.kkkkkk.
+part lip at 28 24 on trunk z 9
+kyykkbnk
+kyybbbnk
+.kybbnk.
+.kybbnk.
+.kybbnk.
+part shl at 18 24 on trunk z 10
+.kk......
+kyk......
+kyyk.....
+kybk.....
+kybbkkkkk
+kyybbbbbk
+kybbbbbnk
+kbbbbbnnk
+.kkkkkkkk
+flip shr of shl at 37 25 on trunk z 5 dim yb
+part seam at 30 31 on trunk z 9
+kkk
+kek
+kek
+kkk
+dye trunk : oy ub wn
+== down 3
+part neck at 28 17 on trunk z 7
+.kkkkkk.
+knnnnnnk
+knkkkknk
+kykkkknk
+.kkkkkk.
+.kkkkkk.
+part lip at 28 21 on trunk z 9
+kyykkbnk
+kyybbbnk
+.kkkkkk.
+.kybbnk.
+.kybbnk.
+.kkkkkk.
+kyybbbnk
+kyybbnnk
+part fire2 at 30 13 on trunk move duck z 8
+..e.
+.ee.
+.eWe
+eeWe
+eWWe
+eWWe
+eWWe
+part shl at 17 20 on trunk z 10
+.kk.......
+kyyk......
+kyyk......
+kyybk.....
+kyybk.....
+.kyybk....
+.kyybkkkkk
+.kyybkybbk
+.kybbkbbbk
+.kbbbbbnnk
+.kkkkkkkkk
+..kyybbnk.
+..kkkkkkk.
+flip shr of shl at 37 20 on trunk z 5 dim yb
+part skirt at 24 36 on trunk z 8
+kkkkkkkkkkkkkkkk
+kyybbbbkkbbbbnnk
+kybbbbbkkbbbbnnk
+kkkkkkkkkkkkkkkk
+kyybbbk..kbbbnnk
+kybbbnk..kbbnnnk
+kkkkkkk..kkkkkkk
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kyybbbkkbbbnnk
+kybbbbkkbbbnnk
+kybbbbkkbbnnnk
+kbbbbbkkbbnnnk
+.kbbbbkkbbnnk.
+.kkkkkkkkkkkk.
+part seam at 31 30 on trunk z 9
+e.
+We
+WW
+eW
+.e
+dye arml armr : oy ub wn
+== right 1
+part neck at 28 21 on trunk z 7
+.kk.....
+kowk....
+koowk...
+koowkkk.
+koookkwk
+part lip at 28 26 on trunk z 9
+koouuuwk
+.koouuwk
+.koouwk.
+flame fire at 30 16 on trunk move duck z 8 seq 0 0 1 1 2 2 1 0
+.e...
+.e...
+.ee..
+.eWe.
+.eWW.
+.eWWe
+.eWWe
+.eWWe
+..WW.
+..ee.
+-
+.....
+.e...
+.e...
+.eWe.
+.eWW.
+.eWWe
+.eWWe
+.eWWe
+..WW.
+..ee.
+-
+.....
+e....
+.ee..
+.eWe.
+.eWW.
+.eWWe
+.eWWe
+.eWWe
+..WW.
+..ee.
+== right 2
+part neck at 28 19 on trunk z 7
+.kk.....
+kynk....
+kyynk...
+kyynkkk.
+kyyykknk
+part lip at 28 24 on trunk z 9
+kyybbbnk
+.kyybbnk
+.kybbnk.
+.kybbnk.
+.kybbnk.
+part sh at 25 21 on trunk z 10
+.k........
+kyk.......
+kyyk......
+kyybk.....
+kyybbk....
+kyybbbkkk.
+kyyybbbbbk
+kyybbbbbnk
+kybbbbbnnk
+kbbbbbnnnk
+kkkkkkkkkk
+part seam at 36 30 on trunk z 9
+e
+W
+e
+dye trunk : oy ub wn
+== right 3
+part neck at 28 15 on trunk z 7
+.kk.....
+kynk....
+kyynk...
+kyynk...
+kyynkkk.
+kyyykknk
+part lip at 28 21 on trunk z 9
+kyybbbnk
+.kyybbnk
+.kkkkkkk
+..kybbnk
+..kybbnk
+..kkkkkk
+.kyybbnk
+part sh at 24 19 on trunk z 10
+kk.........
+kyk........
+kyyk.......
+kyybk......
+kyybk......
+.kybbk.....
+.kybbkkkk..
+.kyybkybbk.
+.kyybkbbbnk
+.kybbbbbbnk
+.kbbbbbbnnk
+.kkkkkkkkkk
+..kyybbnnk.
+..kkkkkkkk.
+part skirt at 26 36 on trunk z 8
+.kkkkkkkkkkkk.
+.knnbbbbbbbnk.
+.knnbbbbbbbnk.
+.kkkkkkkkkkkk.
+.knnbbbbkbbnnk
+.knbbbbnkbbnnk
+.kkkkkkkkkkkkk
+part seam at 35 30 on trunk z 9
+e.
+We
+We
+.W
+.e
+dye arm : oy ub wn
+part fire2 at 30 12 on trunk move duck z 8
+e....
+ee...
+.ee..
+.eWe.
+.eWWe
+.eWWe
+.eWWe

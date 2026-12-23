@@ -3,9 +3,9 @@ design forms: the user's decisions on the forms (morphs)
 - forms: an original martial artist (a fireball, a rising flame uppercut), an original half
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
-- seven more forms wanted (the user 2026-12-23): an empty armour, a scarecrow in colours that flies
-  and never stands still, a zombie, a skeleton horse, a gargoyle, a pirate, a diver. Ideas:
-  plans/form-<name>.txt, nothing decided yet.
+- five more forms wanted (the user 2026-12-23): a zombie, a skeleton horse, a gargoyle, a pirate, a
+  diver. Ideas: plans/form-<name>.txt, their play is not decided yet. The scarecrow and the empty
+  armour became mob ideas (plans/mobs.txt parked bodies).
 - werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
   slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
   the player's inverted in weight. One shared bar for every form; empty changes back
@@ -84,6 +84,30 @@ design forms: the user's decisions on the forms (morphs)
   - open, on the next page: kickback and bank shot as one weapon of heat; the umbrella's hybrids of
     open and shut with the wind; the drill's look and lights (its heavy: held below ground, a leap
     on release; a spin stack handed from foe to foe); other throwers; the hit sounds. Out: marble.
+  Page cyborg-weapons-2 (the user 2026-12-23, with q and a; words: taste/cyborg-weapons.txt).
+  Where a line above differs, this one holds; the pictures he took go into the game as they are.
+  - load: buster and fist share one table, 5 s to stage 5 (0.6, 1.4, 2.4, 3.6, 5.0 s); he walks,
+    runs and dashes freely meanwhile, as in mega man x.
+  - saber: its look is new again: a zero blade, its smear a crescent moon, at the hits too; one hit
+    sound a cut (no other after it, the end may differ, fitting), levels far apart. Open, round 4.
+  - buster light: the small bodies circle the shot as clean rings round it, as saturn's. Heavy:
+    pressed in a beat. The sphere hangs, a ring closes in, a press as it touches snaps it on: a
+    level up. At the weapon's top level it is struck by itself; a wrong press ends the build up.
+    Not pressed or ended, the sphere leaves at the level reached, creeping, then ever faster.
+  - punch heavy: "mechanically the most fun and rewarding", no new mob frames: the counter. Any hit
+    takes 1 s of breath; into the lifted weapon it cancels the blow and takes 1, 2, 3 s by level.
+    Breathless is shown on the frames a mob has: paler, a wisp a second (the session's reading).
+  - fangs heavy: the drag. Hot iron: new looks again, the pot's light rule; the core springs back
+    over him and lands a step behind where the kick leaves him; a new heavy. To pick, round 4.
+  - wheel heavy: held, the wheel is out in front, he moves freely, his facing locked; foes hang on
+    its spikes and are dragged; it drains stamina; hot, letting go launches it as in the drive.
+  - umbrella: c. Light stabs, the held heavy is the open cloth: a blow caught is a drop, letting go
+    shoots them; no leap. The price is tight timing: only a cloth opened shortly before the blow
+    makes a drop, too early it only blocks and he is pushed back.
+  - thrower: a without the iron foot, its heavy open, round 4. Pipe and fork as drawn. Drill:
+    the lance, its textures by level new; foes spin by their facings, no new mob frames.
+  - every weapon is in the hand while morphed, the swap key cycles them; they are no items, and the
+    bag does not show the right hand slot while morphed.
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
@@ -330,6 +354,25 @@ design forms: the user's decisions on the forms (morphs)
 - bodies by level (the user 2026-12-23): a face stays the same face through all three levels; every
   dragon has wings (wyverns too); a picked level look reaches the whole form: every strip, attacks,
   passives (new ones for the levels) and tree branches.
+- bodies picked (the user 2026-12-23; pictures workfiles/art/picks/<morph>-body-*, sources
+  workfiles/art/<morph>/bodies/): leopard the snow coat (gold, pale, snow and sky); skeleton horse
+  the flayed; alien all four: the skirt, the shell, the pale grey, the deep with fins; fighter the
+  red cloth; gargoyle flint; dragon the violet elder's form in red, grows by level; spider the low
+  hunter with many eyes (thorn and cave out, best strips in workfiles/art/spider/bodies/unpicked);
+  vampire the count in the black and red coat with the duelist's hair, the night coat with it too;
+  werewolf on the prowl: on all fours, half risen, night blue climbing by level; zombie stabbed in
+  the back, dragging one chain at level 2, two at level 3, real physics as entities of their own.
+  Diver: sunlit copper with the young coral, the bronze man under the first round's red reef and its
+  light, the iron man under antlers whose slow colours light him. The coral is on his right side in
+  every facing, so his left is drawn, no mirror. Turtle: he sheds his skin, brown, purple under
+  rags, dark with lit cracks; saw back: broad teeth that grow by level, over the whole shell, none
+  on the head; open: his face (page 7).
+- the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
+  and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
+  scarf, each with its three levels. Five hats, so up to five weapons, more than the 2 or 3 below;
+  which hat goes with which weapon is decided with the weapons (pirate-trees).
+- the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
+  skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the
   swap key cycles them (the cyborg's arm cycle as the rule for all); a weapon fills light,
   light hold, heavy, heavy hold where each fits (a slot may stay empty: a sword hit that does

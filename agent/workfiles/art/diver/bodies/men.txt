@@ -1,0 +1,133 @@
+# his suit in roles, a facing each: A B C D metal lit to dark, T U V cloth, P Q belt, G H glove, M N boot, 1 2 window
+face right
+part body at 26 36 z 10 move breath cover 1
+.TUUUUUUUV.
+TUUUUUUUUVV
+TUUUUUUUUVV
+TUUUUUUUUVV
+PPPPPPPPQQQ
+TUUUUUUUVV.
+part arm at 28 37 z 30 move breath
+kTUVk..
+kTUVk..
+kTUVk..
+kTUVk..
+kkkkkk.
+kGGHHk.
+kGHHHk.
+.kHHk..
+..kk...
+part legs at 26 42 z 0
+.TUUVkUUV....
+.TUUVkUUV....
+.TUUVkUUVk...
+MMNNNNkMNNN..
+MNNNNNkNNNNN.
+part helm at 25 25 z 50 move head
+....AAABBB...
+..AAAAABBBCC.
+.AAAAABBBBCCC
+.AAAABBkkkkkC
+AAAABBBk112kC
+AAAABBCk112kC
+AAABBBCk122kC
+AAABBBCkkkkkC
+.AABBBCCCCCD.
+..kkkkkkkkkk.
+part neck at 28 33 z 35 move breath
+kkkkkkkk
+kkkkkkkk
+kkkkkkkk
+part plate at 26 35 z 40 move breath
+.AAAABBBBBC.
+AAAABBBBBCCC
+kBBBBBCCCCCk
+.kkkkkkkkkk.
+face left
+part body at 27 36 z 10 move breath cover 1
+.TTUUUUUUV.
+TTUUUUUUUVV
+TTUUUUUUUVV
+TTUUUUUUUVV
+PPPPPPPQQQQ
+.TUUUUUUVVV
+part arm at 29 37 z 30 move breath
+..kTUVk
+..kTUVk
+..kTUVk
+..kTUVk
+.kkkkkk
+.kGGHHk
+.kGHHHk
+..kHHk.
+...kk..
+part legs at 25 42 z 0
+....TUUkUUVV.
+....TUUkUUVV.
+...kTUUkUUVV.
+..MNNkMMNNNNN
+.MNNNkMNNNNNN
+part helm at 26 25 z 50 move head
+...AAABBB....
+.AAAAABBBCC..
+AAAAABBBBBCC.
+AkkkkkBBBBCC.
+Ak112kABBBCCC
+Ak112kABBBCCD
+Ak122kBBBCCCD
+BkkkkkBBBCCDD
+.BBBBBBBCCDD.
+.kkkkkkkkkk..
+part neck at 28 33 z 35 move breath
+kkkkkkkk
+kkkkkkkk
+kkkkkkkk
+part plate at 26 35 z 40 move breath
+.AAABBBBBCC.
+AAAABBBBCCCC
+kBBBBCCCCCCk
+.kkkkkkkkkk.
+face up
+part body at 22 36 z 10 move breath cover 1
+...TUUUUUUUUUUVV...
+..TUUUkTUUUUUkUUVV.
+..TUUUkTUUUUVkUUVV.
+..TUUUkTUUUUVkUUVV.
+..TUUkkPPPPQQkkUVV.
+..kkkkkTUUUUVkkkkk.
+part hands at 22 41 z 30 move breath
+..kkkk........kkkk.
+..GGHk........kGHH.
+..GHHk........kHHH.
+...HHk........kHH..
+part legs at 22 42 z 0
+......TUUkkUUV.....
+......TUUkkUUV.....
+......kkkkkkkk.....
+.....MNNNkkNNNN....
+.....MNNNkkNNNN....
+part helm at 26 25 z 50 move head
+...AACABB...
+..AAACABBBC.
+.AAAACABBCC.
+.AAABCABBCC.
+AAAABCABBCCC
+AAABBCABBCCC
+AAABBCABCCCD
+AABBBCACCCDD
+.ABBBCACCDD.
+..kkkkkkkk..
+part neck at 28 33 z 35 move breath
+kkkkkkkk
+kkkkkkkk
+kkkkkkkk
+part plate at 25 35 z 40 move breath
+.AAAABBBBBBCC.
+AAAABBBBBBCCCC
+kBBBBBBCCCCCCk
+.kkkkkkkkkkkk.
+part weight at 29 37 z 32 move breath
+kkkkkk
+kMNNNk
+kMNNNk
+kkkkkk

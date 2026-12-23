@@ -1,5 +1,7 @@
 //! how the player's body is drawn: strip, frame, facing, pose, blade art, the sprite between ticks
 
+const fight_form_cyborg = @import("../fight/form/cyborg.zig");
+const Body = @import("../art/form/cyborg/Body.zig");
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../fight/combat.zig");
@@ -31,7 +33,10 @@ pub fn strip(player: *const Player) SheetStrip {
         .walk => (if (holds_cat(player)) art_player.kitty.move_body else look.move).get(player.dir),
         .run => (if (holds_cat(player)) art_player.kitty.run_body else look.run).get(player.dir),
         .roll => look.roll.get(player.dir),
-        .attack => attack_strip(player, player.spec()),
+        .attack => if (player.shape().arms)
+            arm_strip(player)
+        else
+            attack_strip(player, player.spec()),
         .morph => unreachable,
     };
 }
@@ -62,6 +67,18 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
     const passed = player.mode_ticks - move_spec.windup;
     const quarters = (passed * 4 * rounds + move_spec.active / 2) / move_spec.active;
     return clockwise[(from + quarters) % 4];
+}
+
+// an arm's own body for the move; none drawn yet: he stands
+fn arm_strip(player: *const Player) SheetStrip {
+    const shown = arm_body(player) orelse return player.shape().look.idle.get(player.dir);
+    return shown.strips.get(player.dir);
+}
+
+fn arm_body(player: *const Player) ?*const Body {
+    const arm = player.in_hand() orelse return null;
+    const shown = fight_form_cyborg.shown(arm, player.move, player.gain) orelse return null;
+    return shown.body;
 }
 
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
@@ -154,9 +171,15 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
         .run => Player.run_frame_ticks,
         .roll => return player.mode_ticks * body.frames / player.rolling.ticks,
         .attack => {
+            if (player.shape().arms) {
+                const shown = arm_body(player) orelse return 0;
+                return timed(shown.beats, shown.loops, player.mode_ticks);
+            }
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);
-            if (move_pose.beats.len > 0) return timed(move_pose, player.mode_ticks);
+            if (move_pose.beats.len > 0) {
+                return timed(move_pose.beats, move_pose.loops, player.mode_ticks);
+            }
             if (move_pose.pulses) return pulsed(player, move_pose);
             if (!move_pose.strides) {
                 const at = combat.phase(move_spec, player.mode_ticks);
@@ -189,9 +212,8 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
 }
 
 // the frame of a pose's beats at a tick of its move, the last `loops` of them going round
-fn timed(move_pose: *const Pose, ticks: u32) u32 {
-    const beats = move_pose.beats;
-    const once = SheetStrip.ticks_of(beats[0 .. beats.len - move_pose.loops]);
+fn timed(beats: []const SheetStrip.Beat, loops: u8, ticks: u32) u32 {
+    const once = SheetStrip.ticks_of(beats[0 .. beats.len - loops]);
     const round = SheetStrip.ticks_of(beats) - once;
     var at = ticks;
     // a hold goes round a few dozen times at most: cheaper than a divide
@@ -204,12 +226,11 @@ test "timed: a pose's beats run once, then its last ones go round" {
     const beats = [_]SheetStrip.Beat{
         .{ .frame = 4, .ticks = 3 }, .{ .frame = 1, .ticks = 2 }, .{ .frame = 2, .ticks = 2 },
     };
-    var move_pose: Pose = .{ .body = undefined, .beats = &beats, .loops = 2 };
     for ([_]u32{ 4, 4, 4, 1, 1, 2, 2, 1, 1, 2 }, 0..) |frame_now, ticks| {
-        try t.expectEqual(frame_now, timed(&move_pose, @intCast(ticks)));
+        const at: u32 = @intCast(ticks);
+        try t.expectEqual(frame_now, timed(&beats, 2, at));
     }
-    move_pose.loops = 0;
-    try t.expectEqual(@as(u32, 2), timed(&move_pose, 90));
+    try t.expectEqual(@as(u32, 2), timed(&beats, 0, 90));
 }
 
 // a held channel: the rise for its first ticks, then the pulse in turn; the settle once let go

@@ -1,0 +1,3 @@
+name | Eel
+rule | When it glows, get out of the water; after the shock it lies there spent.
+fight | The eel lights up, the player rolls to the bank, then wades back and cuts it while it is limp.

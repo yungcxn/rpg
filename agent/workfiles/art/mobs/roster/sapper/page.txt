@@ -1,0 +1,3 @@
+name | Sapper
+rule | His charge blows in a cross: stand on the slant.
+fight | The first blast passes the player on the slant; at the second he cuts off the sapper and it takes him.

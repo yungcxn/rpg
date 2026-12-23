@@ -1,0 +1,3 @@
+name | Troll
+rule | Leave him alone and his wounds close, so stay on him.
+fight | Two cuts heal while the player keeps away, then three in a row bring him down.

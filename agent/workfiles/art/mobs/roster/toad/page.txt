@@ -1,0 +1,3 @@
+name | Toad
+rule | Leave its shadow before it lands
+fight | First it lands on him; then he leaves the shadow in time and cuts the wide belly

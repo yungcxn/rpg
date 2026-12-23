@@ -1,0 +1,21 @@
+like h1_down
+part r3 at 23 38 move up1 z 2
+soooooouuuuuuuuuuw
+ouuuuuuuwwwwwwwwww
+part r4 at 22 41 z 2
+ssooooouuuuuuuuuuuuw
+ouuuuuuuuwwwwwwwwwww
+part r1 at 20 26 move up3 z 5
+soou................uuww
+sooou..............uuuww
+soooou............uuuuww
+.soouuu..........uuuuww.
+.sooouuu........uuuuuww.
+..kkkkkkkkkkkkkkkkkkkk..
+.ssooouuuuuuuuuuuuuuuww.
+.ouuuuuwwwwwwwwwwwwwwww.
+part bowl at 21 25 on r1 z 1
+.uuuwwwwwwwwwwwwwwuuu.
+.wwwkkkkkkkkkkkkkkwww.
+.wwwkkkkkkkkkkkkkkwww.
+.wwwkkkkkkkkkkkkkkwww.

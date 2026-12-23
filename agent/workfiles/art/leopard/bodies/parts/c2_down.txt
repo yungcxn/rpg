@@ -1,0 +1,106 @@
+# leopard c2_down: written by src/sets.py; change it there
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat hem2 0,0 0,1 0,0 0,0 0,0 0,-1 0,0 0,0
+beat hem 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light A w....www
+light C .wwww...
+light D w...wwww
+light E WwwwWWWW
+light F s....sss
+part legs at 25 41 z 1
+..uuu....uuu..
+..uuu....uuu..
+..uuu....uuu..
+..uuu....uuu..
+.uuuu....uuuu.
+.uuuu....uuuu.
+part head at 27 16 on chest z 6
+.kkk..kkk.
+kWWWkkWWsk
+kWWWWWWWsk
+.klkWWklk.
+kWlkWWklsk
+kWWWkkWWsk
+kWWWuuWssk
+.kWWWWssk.
+part arml at 22 23 on chest move hem z 4
+.......
+....WWW
+..WWWWW
+.WWWWWW
+.WWWWWk
+.WWWWsk
+.wwWWsk
+..wWsk.
+..WWsk.
+.WWWsk.
+.WWWsk.
+.ssssk.
+.WWWsk.
+..WWk..
+.wuWsk.
+.wwWsk.
+part chest at 26 23 move breath z 3
+..WWWWWWWs..
+WWWWWWWWWsss
+WWWWWWWWWsss
+WWWWWWWWWsss
+WWWWWWWWWsss
+kWWWWsWWWssk
+kWsssWsssssk
+.WWWWWWWWss.
+.WWwwWWWWss.
+.WWwuWWWWss.
+.WWWWWWwuss.
+.WWWWWWwwss.
+part pelvis at 26 34 z 2
+..WWWWWWWs..
+.WWWWWWWWss.
+.WwwWWWWwws.
+.WwuWkkWuws.
+.WWWWkkWWss.
+.WWWkkkkWss.
+.WWWW..WWss.
+part armr at 35 23 on chest move hem z 4
+.......
+WWs....
+WWWWs..
+WWWWWs.
+kWWWWs.
+kWWWWs.
+kWWwws.
+.kWwu..
+.kWWs..
+.kWWWs.
+.kWsss.
+.kssss.
+.kWWWs.
+..kWs..
+.kWwus.
+.kWwws.
+part furl at 21 32 on arml z 5
+..WWWk.
+.WwwWk.
+WWwuWk.
+.kWWWk.
+..kWk..
+part furr at 36 32 on armr z 5
+.ksWW..
+.kswwW.
+.ksuwWW
+.ksWsk.
+..ksk..
+part collar at 23 23 on chest z 5
+..W............W..
+.WWW..........WWW.
+WWkkWWWWwwWWWWkkWW
+.WkWWWWWwuWWWWkWs.
+..kkWkWWWWWkskkk..
+.....kkWWWkk......
+.......kk.........
+part tail at 17 28 z -5
+AwC...
+DwE...
+.WWW..
+..wwWW
+...wsF

@@ -1,0 +1,3 @@
+name | Grave worm
+rule | Watch the mound: it comes up where you stand still
+fight | It comes up under him; then he stands as bait, rolls off in time and cuts it while it lies bent over

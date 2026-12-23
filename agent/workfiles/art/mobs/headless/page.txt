@@ -1,0 +1,3 @@
+idle | He has no head on his neck: he holds it out by the hair, and it is the head that looks about, at you, left and right.
+special | He throws his head past the player and strikes where it looks; the player rolls behind it, holds it up to him, and while he feels for what is missing he is cut down.
+turned | The player lifts the head and points it at a wolf: the blind body walks over and cuts the wolf down, then follows the head back.

@@ -8,7 +8,7 @@ const std = @import("std");
 const palette = @import("palette");
 const vampire_ink = @import("../ink.zig");
 const swarm = @import("../swarm.zig");
-const trig = @import("../trig.zig");
+const trig = @import("engine:trig.zig");
 const art_form_vampire_shadow = @import("../shadow.zig");
 
 const View = art_form_vampire_shadow.View;

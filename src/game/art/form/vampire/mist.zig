@@ -5,7 +5,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const vampire_ink = @import("ink.zig");
-const trig = @import("trig.zig");
+const trig = @import("engine:trig.zig");
 
 const float = vampire_ink.float;
 

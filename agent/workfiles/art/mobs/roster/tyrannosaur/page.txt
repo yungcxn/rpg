@@ -1,0 +1,3 @@
+name | Tyrannosaur
+rule | Roll from the bite and its snout sticks in the ground: now you may strike.
+fight | It bites the turf and tears loose in a shower of earth; at the next bite the player is beside its neck, two cuts.

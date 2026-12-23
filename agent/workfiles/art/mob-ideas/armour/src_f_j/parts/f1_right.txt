@@ -1,0 +1,74 @@
+like f1_down
+drop legs trunk void helm shard arml gl armr gr
+part legs at 26 39 z 1
+bbnnnkknn...
+bbnnnkknn...
+.bbnnkknn...
+.kkkkkkkk...
+.bbnnkknn...
+.bbnnkknn...
+.bbnnnkknn..
+.bbbnnnkknnn
+part trunk at 26 29 move br z 3 cover 1
+bbnnnnnnn..
+bbnnnnnnnn.
+bbnnnnnnnnn
+bbnnnnnnnnn
+bbnnnnnnnn.
+.bnnnnnnnn.
+.bbnnnnnn..
+..kkkkkkk..
+.sssooouu..
+.bbnnnnnn..
+bbnnnnnnnn.
+part void at 30 21 on trunk z 5
+..kkkkk
+..k1kkk
+.k11kkk
+.k11kk.
+.kk11kk
+.kk11kk
+.k22kk.
+.k22kk.
+.kk22kk
+part helm at 23 19 on trunk z 6
+....kkk...
+...kbbnk..
+..kbbbnsk.
+.kbbbnnsk.
+kbbbnnsk..
+kbbbnnnsk.
+kbbbnnnsk.
+kbbnnnsk..
+.kbbnnnsk.
+..kbnnsk..
+...kkkk...
+part shard at 34 21 on trunk move tip z 6
+..kk....
+.kbnk...
+.kbnnk..
+kbbnnnk.
+.kkkkkk.
+.kbnnnnk
+kbnnnnnk
+.kbnnnk.
+..kkkk..
+part arml at 26 28 on trunk z 7
+...kkk..
+..kbbbk.
+.kbbbnnk
+kbbbnnnk
+kbbnnnnk
+.ksoook.
+..kkkk..
+.kbbnnk.
+.kbbnnk.
+..kkkk..
+part gl at 27 36 on trunk move hang z 8
+..kkkk..
+.kbbnnk.
+kbbbnnnk
+kbbnnnnk
+kbbnnnnk
+.kbnnnk.
+..kkkk..

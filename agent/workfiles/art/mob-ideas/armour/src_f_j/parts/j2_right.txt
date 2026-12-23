@@ -1,0 +1,23 @@
+like j2_down
+drop legs trunk hole b1 b2 arml armr cuffl cuffr shl shr
+like j1_right
+part shn at 23 27 move late z 10
+....kkk...
+..kkWWyk..
+.kWWWyybk.
+kWWWyyybbk
+kWWyyyybbk
+kWyyyyybbk
+.kyyyybbk.
+..kybbbk..
+...kkkk...
+part cuffn at 25 36 on armn z 10
+.kkkkkkkkk.
+kWWyyyybbbk
+.kkkkkkkkk.
+...........
+part b3 at 25 31 move br z 3
+bbn
+bbn
+bbn
+bnn

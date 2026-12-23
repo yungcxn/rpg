@@ -7,6 +7,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const sim = @import("sim");
+const load = sim.load;
 const walk_options = @import("walk_options");
 const walk = @import("../walk.zig");
 
@@ -58,7 +59,7 @@ const Key = struct {
     form: sim.fight_form.Id,
     morph_to: sim.fight_form.Id,
     weapon: sim.combat.Weapon,
-    arm: sim.fight_form_cyborg.Arm,
+    arm: sim.arm_band.Arm,
     set: sim.weapon_set.Id,
     released: u3,
     momentum: u2,
@@ -106,7 +107,7 @@ fn key(player: *const sim.Player) Key {
         .set = if (player.form == .vampire) player.sets.set else .slash_drink,
         // read only by the pick of a waiting light press of a class that releases
         .released = if (player.buffered == .light and player.releases())
-            player.arms.release_level
+            player.arms.release_stage orelse 0
         else
             0,
         // a momentum class's lights in a row hasten its lights (spec); a new move outside an
@@ -120,6 +121,8 @@ fn key(player: *const sim.Player) Key {
 // a hold's ticks are read only against its full charge and its most (`Player.charging`): past the
 // full one they are all one state up to the last, which the walk steps too (`ages_at`)
 fn ticks_told(player: *const sim.Player) u32 {
+    // an arm's held move runs until its key is let go: past its cancel tick no tick differs
+    if (arm_holds(player)) return @min(player.mode_ticks, player.spec().cancel_from);
     if (player.mode != .attack or !holding(player.move)) return player.mode_ticks;
     const charge = sim.class.by_weapon.getPtrConst(player.fighter()).charge;
     const last = charge.max - 1;
@@ -233,12 +236,12 @@ fn step_held(player: sim.Player, input: sim.Player.Input, held: u16) sim.Player 
 fn releases_at(
     p: sim.Player,
     in: sim.Player.Input,
-    out: *[sim.fight_form_cyborg.charge_levels + 1]u16,
+    out: *[load.stages + 1]u16,
 ) []const u16 {
     out[0] = 0;
     if (!p.releases() or in.attack_held) return out[0..1];
-    const cap = p.arms.levels.get(p.arms.held);
-    for (sim.fight_form_cyborg.charge_at[0..cap], 1..) |at, k| out[k] = at;
+    const cap = load.cap(p.arms.levels.get(p.arms.held));
+    for (load.at[0..cap], 1..) |at, k| out[k] = at;
     return out[0 .. @as(usize, cap) + 1];
 }
 
@@ -277,7 +280,8 @@ fn check_step(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fa
         const spec = now.spec();
         const charge = sim.class.by_weapon.getPtrConst(now.fighter()).charge;
         const limit = if (holding(now.move)) charge.max else spec.total();
-        if (now.mode_ticks >= limit) return fail("a move past its end", was, input, now);
+        if (now.mode_ticks >= limit and !arm_holds(&now))
+            return fail("a move past its end", was, input, now);
         if (now.move == .parry and !now.shape().can_parry)
             return fail("a form parries that cannot", was, input, now);
     }
@@ -349,19 +353,29 @@ fn check_forms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.F
     );
 }
 
+fn combat_heavy(move: sim.combat.Move) bool {
+    return move == .heavy or move == .heavy2;
+}
+
+fn arm_holds(player: *const sim.Player) bool {
+    const keys = player.keys() orelse return false;
+    if (player.mode != .attack) return false;
+    return player.move == keys.heavy.hold or player.move == keys.light.hold;
+}
+
 // the cyborg's arms: a class that releases starts only its levels' moves, none past the
 // arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
 // counts past its arm's top
 fn check_arms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fail!void {
     if (now.events.started) |move| {
-        const level = sim.fight_form_cyborg.level_of_move(move);
+        const level = load.stage_of_move(move);
         if (now.releases()) {
-            if (level == null) {
+            if (level == 0 and move != .light1 and !combat_heavy(move)) {
                 return fail("a class that releases started a plain move", was, input, now);
             }
-            if (level.? > now.arms.levels.get(now.arms.held))
+            if (level > load.cap(now.arms.levels.get(now.arms.held)))
                 return fail("a release past its arm's level", was, input, now);
-        } else if (level != null) {
+        } else if (level != 0) {
             return fail("a release from a class that holds none", was, input, now);
         }
     }
@@ -482,12 +496,12 @@ fn check_free_press(player: sim.Player) walk.Fail!void {
             return fail("a press from a free stance dropped", player, input, now);
     }
     if (!player.releases()) return;
-    for (1..@as(usize, player.arms.levels.get(player.arms.held)) + 1) |level| {
+    for (1..@as(usize, load.cap(player.arms.levels.get(player.arms.held))) + 1) |level| {
         var held = player;
-        held.arms.charge = sim.fight_form_cyborg.charge_at[level - 1];
+        held.arms.charge = load.at[level - 1];
         const input: sim.Player.Input = .{ .mana = sim.Skilltree.start_vessel };
         const now = step(held, input);
-        if (now.events.started != sim.fight_form_cyborg.release(@intCast(level)))
+        if (now.events.started != load.release(@intCast(level)))
             return fail("a release from a free stance not its level's move", held, input, now);
     }
 }
@@ -520,7 +534,7 @@ const Worker = struct {
                 const unusable = (input.cycle_right and !self.hands.swaps) or
                     (input.morph and !self.hands.morphs);
                 if (unusable) continue;
-                var holds: [sim.fight_form_cyborg.charge_levels + 1]u16 = undefined;
+                var holds: [load.stages + 1]u16 = undefined;
                 var ages: [2]u32 = undefined;
                 const aged = ages_at(&queued, &ages);
                 for (aged) |age| for (releases_at(player, input, &holds)) |held| {
@@ -580,7 +594,7 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
         unarmed.states, unarmed.steps,
     });
     // the saber's lower levels: the first walk holds every arm at its top
-    for (1..sim.fight_form_cyborg.saber_levels) |level| {
+    for (1..sim.fight_form_cyborg.levels_most) |level| {
         var p = start;
         p.form = .cyborg;
         p.arms.levels.set(.saber, @intCast(level));
@@ -610,12 +624,12 @@ test "player logic: every reachable state keeps the invariants, settles, takes p
 test "the cyborg's hold: every charge of cannon and punch at every arm level, walked whole" {
     const t = std.testing;
     var states: usize = 0;
-    for ([_]sim.fight_form_cyborg.Arm{
-        .cannon,
+    for ([_]sim.arm_band.Arm{
+        .buster,
         .punch,
-    }) |arm| for (1..sim.fight_form_cyborg.charge_levels + 1) |cap_n| {
-        const cap: u3 = @intCast(cap_n);
-        const top = sim.fight_form_cyborg.charge_top(cap);
+    }) |arm| for (1..sim.fight_form_cyborg.levels_most + 1) |cap_n| {
+        const cap: u2 = @intCast(cap_n);
+        const top = load.top(cap);
         for ([_]sim.Player.Mode{ .idle, .roll, .attack, .morph }) |mode| for (0..top + 1) |c| {
             var p = sim.Player.init(center);
             p.form = .cyborg;
@@ -623,13 +637,13 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
             p.arms.levels = sim.fight_form_cyborg.full;
             p.arms.levels.set(arm, cap);
             p.mode = mode;
-            p.move = sim.fight_form_cyborg.release(1);
+            p.move = load.release(1);
             p.morph_to = .human;
             p.arms.charge = @intCast(c);
-            const level = sim.fight_form_cyborg.level_of(p.arms.charge, cap);
-            if (c > 0) try t.expect(level >= 1 and level <= cap);
+            const level = load.stage_of(p.arms.charge, cap);
+            try t.expect(level <= load.cap(cap));
             if (c + 1 <= top) try t.expect(
-                sim.fight_form_cyborg.level_of(@intCast(c + 1), cap) >= level,
+                load.stage_of(@intCast(c + 1), cap) >= level,
             );
             var held = p;
             held.update(.{ .attack_held = true }, &walk.empty);
@@ -647,11 +661,11 @@ test "the cyborg's hold: every charge of cannon and punch at every arm level, wa
                 try t.expect(let_go.buffered == .none and let_go.events.started == null);
             } else if (mode == .idle) {
                 try t.expectEqual(
-                    @as(?sim.combat.Move, sim.fight_form_cyborg.release(level)),
+                    @as(?sim.combat.Move, load.release(level)),
                     let_go.events.started,
                 );
             } else {
-                try t.expect(let_go.buffered == .light and let_go.arms.release_level == level);
+                try t.expect(let_go.buffered == .light and let_go.arms.release_stage.? == level);
             }
         };
         // a class that holds nothing drops the count

@@ -1,0 +1,3 @@
+name | Hellhound
+rule | Where it ran the ground burns, so get out before the ring is shut.
+fight | He burns himself on the ring, dives through the last gap and cuts the dog as it lands.

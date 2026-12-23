@@ -1,0 +1,46 @@
+like g1_down
+part gapl at 17 36 on block z 2
+kwkkyk
+kwkyWk
+kwkyyk
+part pl at 11 20 on block move late z 6
+..kkkk.........
+.kiippkkk......
+kiippppppkk....
+kiippppppppkk..
+kipppppppppppk.
+.kppppppppppnnk
+.kpppppppppnnnk
+.kppppppppnnnnk
+.kkkkkkkkkkkkk.
+kpppppppppnnnk.
+kppppppppnnnnk.
+kpppppppnnnnnk.
+.kpppppnnnnnnk.
+.kppppnnnnnnk..
+..kppnnnnnkk...
+...kkkkkkk.....
+part disc at 36 22 on block move late z 6
+......kkkk.
+....kkiippk
+...kiipppnk
+.kkipppppnk
+kipppppnnk.
+kppppppnnk.
+kpppppnnnk.
+kppppnnnnk.
+.kppnnnnk..
+..knnnnk...
+...kkkk....
+part hip at 23 37 z 2
+..pppppnkkppnnnn..
+.ppppppnkkpppnnnn.
+pppppnkk..kkppnnnn
+.nnnk........knnn.
+part handl at 15 37 on gapl move hang z 7
+.kkkkkk.
+kyybbbnk
+kybbbnnk
+kbbbnnnk
+.kbbnnk.
+..kkkk..

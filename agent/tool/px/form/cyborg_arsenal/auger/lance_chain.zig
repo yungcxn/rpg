@@ -8,6 +8,7 @@ const kit = @import("../kit.zig");
 const bit = @import("bit.zig");
 const digger = @import("digger.zig");
 const earth = @import("earth.zig");
+const lance_skins = @import("lance_skins.zig");
 const twist = @import("twist.zig");
 const whirl = @import("whirl.zig");
 
@@ -68,14 +69,20 @@ const rows = [3][3][2]f64{
     .{ .{ 62, 0 }, .{ 114, -2 }, .{ 137, 1 } },
 };
 
-pub fn light(comptime level: usize) fn (kit.Cast, []Canvas) anyerror!void {
+pub fn light(
+    comptime level: usize,
+    comptime skin: lance_skins.Skin,
+) fn (kit.Cast, []Canvas) anyerror!void {
     return struct {
         fn draw(cast: kit.Cast, out: []Canvas) !void {
             const keys = comptime keys_of(level);
             const poses = cyborg_ideas.plan(if (level == 1) 26 else 24, &keys);
             const layer = try kit.fresh(cast);
             var hows: [frames]digger.How = undefined;
-            for (&hows, 0..) |*how, t| how.* = how_at(t, level);
+            for (&hows, 0..) |*how, t| {
+                how.* = how_at(t, level);
+                how.drill.skin = skin;
+            }
             var tips: [frames]f64 = undefined;
             for (&tips, 0..) |*x, t| x.* = digger.arm_at(cast, &poses, &hows, t).tip[0];
             const reel = story(&poses, &tips, level);
@@ -96,7 +103,6 @@ fn how_at(t: usize, level: usize) digger.How {
     const hop: f64 = if (leaping) 2 else 0;
     return .{
         .drill = .{
-            .look = .lance,
             .level = level,
             .turn = float(t) * (if (work) @as(f64, 0.95) else 0.4),
             .out = out * piston(t),

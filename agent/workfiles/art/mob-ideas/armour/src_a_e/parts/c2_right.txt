@@ -1,0 +1,71 @@
+beat sway 0,0 0,0 1,0 1,0 1,-1 0,-1 0,-1 0,0
+beat follow 0,0 0,0 0,0 0,0 0,1 0,0 0,0 0,-1
+light 0 iikkkkkk
+light 1 kkkkiikk
+light 2 WWiiWWii
+light 3 iiiikkii
+part gap at 28 32 z 2
+kkkkkkkkkk
+nkkkk01kkn
+nkkkki2kkn
+nkkk3WWikn
+nkkkiWWikn
+nkkkkiikkn
+kkkkkkkkkk
+part legf at 32 41 z 1
+kpppk..
+kpppk..
+kpppk..
+kpppk..
+kppppk.
+kpppppk
+part legn at 27 41 z 2
+kWyypkk..
+kWWyyypk.
+kkkkkkkk.
+kWyypk...
+kWyypkk..
+kWyyyppk.
+part hip at 26 38 z 3
+..kkkkkkkk..
+.kWyyyyyppk.
+kWyyyyyyyppk
+kkkkkkkkkkkk
+part breast at 26 28 move sway z 4
+..kkkkkkkkk...
+.kpppppyyyyk..
+.kpppppyyyyyk.
+.kpppppyyyyyyk
+..kppppyyyppk.
+...kkppyppkk..
+.....kkkkk....
+part arm at 21 29 on breast move follow z 9
+.......kkkk.
+kk....kWyyyk
+kWk...kWyypk
+kWykk.kWyypk
+.kWyykkkkkkk
+.kWWyyyyyypk
+..kkWyyyyypk
+....kkkyyppk
+......kkkkkk
+.......kWypk
+.......kWypk
+.......kWppk
+........kkk.
+part head at 26 18 on breast z 10
+....kk......
+...kyyk.....
+...kWyk.....
+..kWyyyk....
+..kWyyypk...
+..kWyyyypk..
+.kWyyyyypk..
+.kWyykkkkkk.
+.kWykkiWWWik
+.kWyykkkkkk.
+.kWyyyyyppk.
+.kWWyyyppk..
+kWWypkkkk...
+kWypk.......
+.kkk........

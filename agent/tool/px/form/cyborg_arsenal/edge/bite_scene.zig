@@ -9,6 +9,9 @@ const kit = @import("../kit.zig");
 const HitReel = @import("HitReel.zig");
 const ribbon_blade = @import("ribbon_blade.zig");
 const foe_stance = @import("foe_stance.zig");
+const crescent_light = @import("crescent_light.zig");
+const zero_saber = @import("zero_saber.zig");
+const moon_hits = @import("moon_hits.zig");
 
 const float = kit.float;
 
@@ -40,28 +43,55 @@ pub const Take = struct {
     edge: ?*const fn (Canvas, *const HitReel, usize) void = null,
 };
 
-pub fn play(cast: kit.Cast, out: []Canvas, level: usize, take: Take) !void {
+/// `look` null: the ribbon and the blade of the rounds before
+pub fn play(
+    cast: kit.Cast,
+    out: []Canvas,
+    level: usize,
+    take: Take,
+    look: ?crescent_light.Look,
+) !void {
     const reel = HitReel.film(cast, level, take.rhythm);
     if (print) log(&reel);
     for (out, 0..) |c, t| {
         const step = reel.steps[t];
         take.under(c, &reel, t);
-        const free = step.ribbon != null and since_last(&reel, t) != null;
+        const ribbon = if (look == null) step.ribbon else null;
+        const free = ribbon != null and since_last(&reel, t) != null;
+        if (look) |moon| try moon_hits.draw(c, &reel, t, moon);
         // whole behind the burst, then over it
-        if (step.ribbon) |r| if (free == (r.age == 0)) ribbon_blade.ribbon(c, &reel, r);
+        if (ribbon) |r| if (free == (r.age == 0)) ribbon_blade.ribbon(c, &reel, r);
         try dust(c, &reel, t);
         ribbon_blade.lance(c, &reel, step, false);
         take.behind(c, &reel, t);
-        if (step.ribbon) |r| if (free and r.age > 0) ribbon_blade.ribbon(c, &reel, r);
+        if (ribbon) |r| if (free and r.age > 0) ribbon_blade.ribbon(c, &reel, r);
         for ([_]HitReel.Foe{ .heavy, .crab }) |foe| try stand(c, &reel, t, foe, take);
-        if (step.ribbon) |r| if (!free and r.age == 0) ribbon_blade.ribbon(c, &reel, r);
+        if (ribbon) |r| if (!free and r.age == 0) ribbon_blade.ribbon(c, &reel, r);
         ghosts(c, &reel, t);
         cyborg_ideas.body(c, cast, step.pose, null);
-        ribbon_blade.lance(c, &reel, step, true);
-        if (take.edge) |edge| edge(c, &reel, t);
-        try ribbon_blade.draw(c, &reel, step, fresh_bite(&reel, t));
+        if (look) |moon| try blade(c, &reel, t, moon) else {
+            ribbon_blade.lance(c, &reel, step, true);
+            if (take.edge) |edge| edge(c, &reel, t);
+            try ribbon_blade.draw(c, &reel, step, fresh_bite(&reel, t));
+        }
         take.front(c, &reel, t);
     }
+}
+
+fn blade(c: Canvas, reel: *const HitReel, t: usize, look: crescent_light.Look) !void {
+    const step = reel.steps[t];
+    const runs = if (step.ribbon) |r| r.cut == .lance else false;
+    const ahead = ([4]f64{ 1, 0.7, 0.4, 0.2 })[if (runs) @min(3, step.ribbon.?.age) else 0];
+    zero_saber.draw(c, try kit.fresh(reel.cast), .{
+        .look = look,
+        .level = reel.level,
+        .hand = step.hand,
+        .angle = step.angle,
+        .long = (reel.reach() - 1.5) * step.seen,
+        .struck = fresh_bite(reel, t) == 0,
+        .ahead = if (runs) ahead * (4 + 4 * float(reel.level)) else 0,
+    });
+    if (step.load) |load| ribbon_blade.glint(c, reel, step, load);
 }
 
 const print = false;

@@ -1,0 +1,3 @@
+name | Beekeeper
+rule | His bees are after you until he falls: run past them and cut him down.
+fight | He points his crook and the swarm stings the player; he runs round it to the keeper, one cut, and every bee drops.

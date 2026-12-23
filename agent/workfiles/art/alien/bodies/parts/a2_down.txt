@@ -1,0 +1,50 @@
+like a1_down
+part feelers at 20 25 on body z 0 move lag
+.......ppp....ppp.......
+.....pppppw..wppppp.....
+...ppppppw....wpppppp...
+..pppppww......wwppppp..
+.ppppww..........wwpppp.
+.pppww............wwppp.
+pppww..............wwppp
+pppw................wppp
+pppw................wppp
+ppw..................wpp
+ppw..................wpp
+.pw..................wp.
+.pp..................pp.
+..p..................p..
+part spurs at 21 26 on feelers z 4
+s....................s
+ss..................ss
+sss................sss
+.sssu............usss.
+..ssssu........ussssu.
+...sssuu......uusssu..
+....uuu........uuuu...
+part hide at 24 35 on body z 4
+.yn..........nn.
+ynnn........nnnn
+ynnk........knnn
+ynn..........nnn
+nnn..........nnn
+ynn..........nnn
+W.y..........n.W
+part shins at 28 41 z 1
+ynn..nny
+ynn..nny
+nnn..nnn
+ynn..nny
+ynn..nny
+ynn..nny
+part gap at 23 33 on body z -1
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk
+part gapn at 28 29 on body z -1
+k......k
+k......k
+part chin at 28 27 on head z 1
+k......k
+k......k

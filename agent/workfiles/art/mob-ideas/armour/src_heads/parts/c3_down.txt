@@ -1,0 +1,138 @@
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat trail 0,0 0,0 0,0 0,0 0,0 0,1 0,1 0,0
+light 0 eekkkkke
+light 1 WWWWeeWW
+light 2 eeeeWWee
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kbbbnnnnnnnkkk
+kbbnnnnnnnnkkk
+kbnnnnnnnnkkkk
+kbnnnnnnnnkkkk
+.knnnnnnnkkkk.
+.kkkkkkkkkkkk.
+.knnnnnnnnnnk.
+.kkkkkkkkkkkk.
+.kbnnnkknnkkk.
+.kbnnkkknnkkk.
+.kkkkkkkkkkkk.
+part arml at 21 33 on trunk z 9
+kkkkkk
+knnnkk
+knnnkk
+kkkkkk
+kbbnkk
+kbnnkk
+kkkkkk
+part armr at 37 33 on trunk z 4
+kkkkkk
+kknnnk
+kknnnk
+kkkkkk
+knnnkk
+knnnkk
+kkkkkk
+part shl at 19 26 on trunk z 10
+...kkkkk
+.kkybbbk
+kyybbbnk
+kybbbnnk
+kbbnnnnk
+kkkkkkkk
+.kbbnnnk
+.kkkkkkk
+part shr at 37 26 on trunk z 5
+kkkkk...
+kbbbbkk.
+kbbbbbnk
+kbbbbnnk
+kbbnnnnk
+kkkkkkkk
+kbbnnnk.
+kkkkkkk.
+part glovel at 19 39 on arml move hand z 11
+.kkkkkk
+kooouuk
+koouuwk
+kouuuwk
+kokukwk
+.k.k.k.
+part glover at 38 39 on armr move hand z 6
+kkkkkk.
+kuuuuuk
+kuuuuwk
+kuuuuwk
+kwkukuk
+.k.k.k.
+part legl at 25 39 z 1
+.kouwkk
+.kouwkk
+.kouwkk
+.kouwkk
+koouuwk
+kouuuwk
+kouuwwk
+kouuwwk
+part legr at 32 39 z 1
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kouuwwk
+kuuuwwk
+kuuwwwk
+kuuwwwk
+part ring at 27 27 on trunk z 6
+.kkkkkkkk.
+kbbnnnnkkk
+kkkkkkkkkk
+part neck at 27 12 on trunk z 8
+....kk....
+...kyyk...
+...kyyk...
+..kkybkk..
+.kbbybnnk.
+kybbybnnnk
+kybbybnnnk
+kybbybnnnk
+kkkkkkkkkk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+.kbnkknnk.
+..kkkkkk..
+part fire at 32 22 on trunk z 9
+0
+1
+W
+W
+2
+part gap at 30 28 on trunk z 12
+eWWe
+part cape at 14 27 on trunk move trail z -1
+............kkkkkkkkkkkk............
+.........kkkkkkkkkkkkkkkkkk.........
+......krrrrrrrrrrrrrrrrrrrwwwk......
+.....krrrrrrrrrrrrrrrrrrrrwwwwk.....
+....krrrrrrrrrrrrrrrrrrrrrwwwwwk....
+....krrrrrrrrrrrrrrrrrrrrrwwwwwk....
+...krrrrrrrrrrrrrrrrrrrrrrwwwwwwk...
+...krrrrrrrrrrrrrrrrrrrrrrwwwwwwk...
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+.krrrrrrrrrrrrrrrrrrrrrrrrwwwwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrrrrwwwwwwwwk.
+.krrkrrrrrrrrrrrrrrrrrrrrrwwwwwkwwk.
+.krk.krrrkkkkkkkkkkkkkkkkkkwwwk.kwk.
+..k...krk.................kwk...k...
+.......k...................k........
+part elbl at 22 33 on trunk z 12
+eWWe
+eWWe
+part elbr at 38 33 on trunk z 12
+eWWe
+eWWe

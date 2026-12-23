@@ -1,0 +1,91 @@
+beat breath 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,0
+beat swingl 0,0 0,0 0,0 -1,0 -1,0 -1,1 0,0 0,0
+beat swingr 0,0 0,0 0,0 1,0 1,0 1,1 0,0 0,0
+beat skirt 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+light 0 skkkksss
+light 1 sskkssss
+light 2 WkkkkWWW
+light 3 WWssWWWW
+part legf at 33 39 z 1
+knnnk..
+knnnk..
+knnnk..
+knnnk..
+kkkkk..
+kwwwk..
+kwwwwk.
+kooook.
+part legn at 27 39 z 2
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kkkkkk.
+krrrwk.
+krrrwwk
+ksssook
+part skirt at 23 36 move skirt z 3
+..kkkkkkkkkkkkk..
+..krrrwkrrwkrwwk.
+..krrrwkrrwkrwwk.
+.kkkkkkkkkkkkkkk.
+.krrrrwkrrrwkrwwk
+krrrrrwkrrrwkrwwk
+ksssssokssookssok
+.kkkkkkkkkkkkkkk.
+part trunk at 26 29 move breath z 4 cover 1
+..kkkkkkkkkk..
+.kwwwwwwwwrwk.
+.kwwwwwwwwrrwk
+.kwwwwwwwwrrwk
+.kwwwwwwwwrrwk
+.kwwwwwwwwrwk.
+..kkkkkkkkkk..
+..kkkkkkkkk...
+part arm at 29 37 on trunk z 5
+.kkkkk.
+.kbnnk.
+.kkkkkk
+.kybbnk
+.kybbnk
+.kbbnnk
+..kkkk.
+part board at 21 30 on trunk move swingl z 6
+....kkkkkkkkkk..
+...krrrrrrrrrwk.
+..krrrrrrrrrrwk.
+..kwwwwwwwwwwwk.
+.krrrrrrrrrrrwk.
+.krrrrrrrrrrrwwk
+.kwwwwwwwwwwwwwk
+krrrrrrrrrrrrwwk
+kssssssssssssook
+.kkkkkkkkkkkkkk.
+part head at 24 20 on trunk z 8
+......kkkkkk....
+....kkybbbnnkk..
+...kybbbbbbnnnk.
+...kybbbbbbnnnk.
+...kssssssssssok
+...krrrrrwkkkkk.
+...krrrrrwkkkkk.
+..krrrrrwwkkkkk.
+.krrrrrrrwkkkkk.
+krrrrrrrrwkkkk..
+ksssssssskkkkk..
+.kkkkkkkkkkkk...
+part face at 34 25 on trunk z 9
+kkkk
+k0kk
+k12k
+13W0
+sWWs
+part guard at 22 25 on trunk z 8
+.....krrrrrw.
+....krrrrrrw.
+...krrrrrrww.
+..krrrrrrrrw.
+.krrrrrrrrrw.
+krrrrrrrrrww.
+ksssssssssssk
+.kkkkkkkkkkk.

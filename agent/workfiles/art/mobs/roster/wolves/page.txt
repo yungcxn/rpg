@@ -1,0 +1,3 @@
+name | Wolves
+rule | Only the wolf behind your back bites; the one you look at backs off
+fight | The one behind him bites; then he turns round in time, twice, and cuts down both

@@ -100,6 +100,8 @@ const tint_ticks = 30;
 pub fn tint(statuses: *const Status, tick: u32, i: usize) palette.Tint {
     const carrier = Status.Carrier.mob(i);
     if (statuses.is_stunned(carrier)) return .dark;
+    // paler while its breath is gone
+    if (statuses.breath.gone(carrier)) return .cold;
     var shown: [std.enums.values(game_fight_status.Kind).len]palette.Tint = undefined;
     var tints: usize = 0;
     for (std.enums.values(game_fight_status.Kind)) |kind| {

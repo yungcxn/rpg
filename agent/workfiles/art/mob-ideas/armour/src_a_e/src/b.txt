@@ -1,0 +1,318 @@
+== down 1
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kooouuuuuuuwwk
+koouuuuuuuuwwk
+kouuuuuuuuwwwk
+kouuuuuuuuwwwk
+.kuuuuuuuwwwk.
+.kkkkkkkkkkkk.
+.knnnnnnnnnnk.
+.kkkkkkkkkkkk.
+.kouuukkuuwwk.
+.kouuwkkuuwwk.
+.kkkkkkkkkkkk.
+part arml at 20 29 on trunk z 10
+kkkkkkk
+kooouuk
+koouuuk
+kouuuwk
+kkkkkkk
+.knnnkk
+.knnnkk
+.kkkkkk
+.koouwk
+.kouuwk
+.kkkkkk
+part glovel at 19 39 on arml move hand z 6
+.kkkkkk
+kooouuk
+koouuwk
+kouuuwk
+kokukwk
+.k.k.k.
+flip armr of arml at 37 29 on trunk z 5 dim ou
+flip glover of glovel at 38 39 on armr move hand z 6 dim ou
+part legl at 25 39 z 1
+.kouwkk
+.kouwkk
+.kouwkk
+.kouwkk
+koouuwk
+kouuuwk
+kouuwwk
+kouuwwk
+part legr at 32 39 z 1
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kouuwwk
+kuuuwwk
+kuuwwwk
+kuuwwwk
+== down 2
+part arml at 18 27 on trunk z 10
+.kk......
+kook.....
+kookkkkkk
+kooouuuuk
+koouuuuwk
+kouuuuwwk
+kkkkkkkkk
+..knnnkkk
+..knnnkkk
+..kkkkkkk
+..koouwkk
+..kouuwkk
+..kkkkkkk
+flip armr of arml at 37 27 on trunk z 5 dim ou
+== down 3
+flame split at 30 31 on trunk z 9 seq 0 0 1 1 1 1 0 0
+kkkk
+kkek
+kkWk
+kWkk
+kWkk
+kekk
+kkkk
+-
+kkkk
+kkkk
+kkek
+kWWk
+kWkk
+kekk
+kkkk
+== right 1
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+part trunk at 25 29 move breath z 3 cover 1
+..kkkkkkkkkkk..
+.kwwwwwwuuuuuk.
+.kwwwwwwuuuuuuk
+.kwwwwwwuuuuuuk
+.kwwwwwwuuuuuwk
+..kwwwwwuuuuwk.
+..kkkkkkkkkkk..
+..kknnnnnnnnk..
+..kkkkkkkkkkk..
+..kkwwwwwuuwk..
+..kkwwwwwuuwk..
+..kkkkkkkkkkk..
+part arm at 28 29 on trunk z 10
+kkkkkkk
+kooouuk
+koouuuk
+kouuuwk
+kkkkkkk
+.knnnk.
+.knnnk.
+.kkkkk.
+.koouk.
+.kouuk.
+.kkkkk.
+part glove at 29 39 on arm move hand z 11
+kkkkkkk
+kooouuk
+koouuuk
+kouuuwk
+kokukwk
+.k.k.k.
+part legf at 33 39 z 1
+kwwwk.
+kwwwk.
+kwwwk.
+kwwwk.
+kwwwk.
+kwwwwk
+kwwwwwk
+kwwwwwk
+part legn at 26 39 z 2
+.kwwwwk.
+.kwwwwk.
+.kwwwwk.
+.kwwwwk.
+.kuuuwk.
+koouuuwk
+koouuuwk
+kouuuwwk
+flame face at 30 21 on trunk move duck z 8 seq 0 1 1 2 2 1 0 0
+.e....
+.ee...
+.eWe..
+.eWWe.
+eWWWWe
+eWWWWe
+.eWWe.
+-
+......
+e.....
+.ee...
+.eWWe.
+eWWWWe
+eWWWWe
+.eWWe.
+-
+......
+..e...
+.eWe..
+eWWWe.
+eWWWWe
+eWWWWe
+.eWWe.
+part back at 26 23 on trunk z 7
+..kk.........
+.kwwkkkkk....
+.kowkkkkkkkk.
+.kookkkkkkkwk
+..kookkkkkuwk
+part ring at 26 26 on trunk z 9
+.koo.......wk
+..koou....uwk
+..kooouuuuwk.
+...kkkkkkkk..
+== right 2
+part back at 24 21 on trunk z 7
+..kkk..........
+.kwwwkkkk......
+.kowwkkkkkkk...
+.kookkkkkkkkkk.
+.koookkkkkkkwwk
+.koooukkkkkuuwk
+part ring at 24 25 on trunk z 9
+.kooo.......wwk
+.koooou...uuuwk
+..kooouuuuuuwk.
+...kkouuuuwkk..
+.....kkkkkk....
+part arm at 27 27 on trunk z 10
+.kk.....
+kook....
+kookkkkk
+koooouuk
+kooouuuk
+koouuuwk
+kkkkkkkk
+..knnnk.
+..knnnk.
+..kkkkk.
+..koouk.
+..kouuk.
+..kkkkk.
+== right 3
+part trunk at 25 29 move breath z 3 cover 1
+..kkkkkkkkkkkk..
+.kwwwwwwuuuuuuk.
+.kwwwwwwuuuuuuuk
+.kwwwwwwuuuuuuuk
+.kwwwwwwuuuuuuwk
+..kwwwwwuuuuuwk.
+..kkkkkkkkkkkk..
+..kknnnnnnnnk...
+..kkkkkkkkkkk...
+..kkwwwwwuuwk...
+..kkwwwwwuuwk...
+..kkkkkkkkkkk...
+flame split at 35 28 on trunk z 9 seq 0 0 1 1 1 1 0 0
+kkk
+kkk
+kke
+kkW
+kWk
+kek
+kkk
+-
+kkk
+kkk
+kkk
+kke
+kkW
+kWk
+kkk
+part back at 22 19 on trunk z 7
+..kkkk...........
+.kwwwwkkk........
+.kowwwkkkkkkkk...
+.koowkkkkkkkkwk..
+.koookkkkkkkkwwk.
+.koookkkkkkkkwwwk
+.kooookkkkkkuwwwk
+part ring at 22 25 on trunk z 9
+.koooo.......wwwk
+.kooooou....uuuwk
+..koooouuuuuuuwk.
+..kkkooouuuuuwk..
+.....kkkkkkkkk...
+== both 1
+flame face at 29 21 on trunk move duck z 8 seq 0 1 1 2 2 1 0 0
+...e..
+..eW..
+..eWe.
+e.eWWe
+eeWWWe
+eWWWWe
+.eWWe.
+-
+...k..
+..ke..
+..eWe.
+k.eWWe
+eeWWWe
+eWWWWe
+.eWWe.
+-
+...k..
+..ee..
+..eWe.
+e.eWWe
+eeWWWe
+eWWWWe
+.eWWe.
+part back at 26 24 on trunk z 7
+...kkkkkk...
+.kkwwwwwwkk.
+kwkkkkkkkkwk
+kokkkkkkkkwk
+kkkkkkkkkkkk
+part ring at 26 27 on trunk z 9
+ko........wk
+koo......uwk
+.kooouuuwwk.
+..kkkkkkkk..
+== both 2
+part back at 24 23 on trunk z 7
+....kkkkkkkk....
+..kkwwwwwwwwkk..
+.kwkkkkkkkkkkwk.
+kokkkkkkkkkkkkwk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+part ring at 24 26 on trunk z 9
+ko............wk
+koo..........uwk
+koou.kkkkkk.uuwk
+.kooouuuuuuuwwk.
+..kkouuuuuuwkk..
+....kkkkkkkk....
+== both 3
+part back at 22 21 on trunk z 7
+.....kkkkkkkkkk.....
+...kkwwkwwwwkwwkk...
+..kwwkkkkkkkkkkwwk..
+.kowkkkkkkkkkkkkwwk.
+.kokkkkkkkkkkkkkkwk.
+.kkkkkkkkkkkkkkkkkk.
+..kkkkkkkkkkkkkkkk..
+part ring at 22 25 on trunk z 9
+.koo............uwk.
+.koou..........uuwk.
+.kooou.kkkkkk.uuwwk.
+..kookouuuuuukuwwk..
+..koookuuuuuukuwwk..
+...kkkouuuuuukwkk...
+.....kkkkkkkkkk.....

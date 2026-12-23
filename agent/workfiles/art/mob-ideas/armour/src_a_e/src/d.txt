@@ -1,0 +1,331 @@
+== both 1
+beat breath 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,0
+beat swingl 0,0 0,0 0,0 -1,0 -1,0 -1,1 0,0 0,0
+beat swingr 0,0 0,0 0,0 1,0 1,0 1,1 0,0 0,0
+beat skirt 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+== down 1
+part legl at 25 39 z 1
+.kbnnkk
+.kbnnkk
+.kbnnkk
+.kbnnkk
+.kkkkkk
+.kbbnkk
+kbbnnnk
+kbbnnnk
+part legr at 32 39 z 1
+kkbnnk.
+kkbnnk.
+kkbnnk.
+kkbnnk.
+kkkkkk.
+kkbbnk.
+kbbnnnk
+kbbnnnk
+part skirt at 24 36 move skirt z 2
+kkkkkkkkkkkkkkkk
+krrrwkrrrwkrrwwk
+krrrwkrrrwkrrwwk
+kwwwwkwwwwkwwwwk
+krrrwkrrrwkrrwwk
+kssskkssskkssook
+.kkkkkkkkkkkkkk.
+part trunk at 26 29 move breath z 3 cover 1
+kkkkkkkkkkkk
+krrrrrrrwwwk
+krrrrrrrwwwk
+kwwwwwwwwwwk
+krrrrrrrwwwk
+krrrrrrwwwwk
+kkkkkkkkkkkk
+knnnnnnnnnnk
+part arml at 21 31 on trunk z 4
+kkkkkk
+kbnnkk
+kbnnkk
+kbnnkk
+kbnnkk
+kbnnkk
+kkkkkk
+kbbnk.
+kbnnk.
+kbnnk.
+.knk..
+flip armr of arml at 37 31 on trunk z 4
+part boardl at 19 30 on trunk move swingl z 6
+.kkkkkk
+krrrrwk
+krrrrwk
+kwwwwwk
+krrrrwk
+krrrwwk
+ksssook
+.kkkkk.
+flip boardr of boardl at 38 30 on trunk move swingr z 6
+part head at 24 20 on trunk z 8
+.....kkkkkk.....
+...kkbbnbnnkk...
+..kybbbnbbnnnk..
+..kybbbnbbnnnk..
+..kssssssssook..
+..krkkkkkkkkwk..
+.krrkkkkkkkkwwk.
+.krrkkkkkkkkwwk.
+krrrkkkkkkkkwwwk
+kssskkkkkkkksook
+.kkkkkkkkkkkkkk.
+flame face at 28 25 on trunk z 9 seq 0 1 2 2 1 0 0 0
+kkkkkkkk
+kkkkskkk
+kkksWskk
+kksWWskk
+kksWWWsk
+-
+kkkkkkkk
+kkkkkkkk
+kkkkskkk
+kksWWskk
+kksWWWsk
+-
+kkkkkkkk
+kkkkkkkk
+kkkkkkkk
+kksWskkk
+kksWWWsk
+== down 2
+part guardl at 21 24 on trunk z 7
+....kkk
+...krrk
+..krrrk
+.krrrrk
+krrrrrk
+krrrrrk
+ksssssk
+.kkkkk.
+flip guardr of guardl at 36 24 on trunk z 7 dim rw
+part boardl at 17 30 on trunk move swingl z 6
+.kkkkkk.
+krrrrrwk
+krrrrrwk
+kwwwwwwk
+krrrrrwk
+krrrrrwk
+kwwwwwwk
+krrrrwwk
+krrrrwwk
+kssssook
+.kkkkkk.
+flip boardr of boardl at 39 30 on trunk move swingr z 6
+== down 3
+part guardl at 20 24 on trunk z 7
+....kkk
+...krrk
+..krrrk
+.krrrrk
+krrrrrk
+krrrrrk
+ksssssk
+.kkkkk.
+flip guardr of guardl at 37 24 on trunk z 7 dim rw
+part boardl at 15 30 on trunk move swingl z 6
+....kkkk
+...krrwk
+..krrrwk
+..kwwwwk
+.krrrrwk
+.krrrrwk
+.kwwwwwk
+krrrrrwk
+krrrrwwk
+kssssook
+.kkkkkk.
+flip boardr of boardl at 41 30 on trunk move swingr z 6
+part skirt at 24 36 move skirt z 2
+kkkkkkkkkkkkkkkk
+krrwkrrrrwkrrwwk
+krrwkrrrrwkrrwwk
+kkkkkkkkkkkkkkkk
+krrrwkrrrwkrrwwk
+krrrwkrrrwkrrwwk
+kssskkssskkssook
+.kkkkkkkkkkkkkk.
+part legl at 25 39 z 1
+.kbnnkk
+.kbnnkk
+.kbnnkk
+.kbnnkk
+.kkkkkk
+krrrwkk
+krrrwwk
+ksssook
+flip legr of legl at 32 39 z 1
+== right 1
+part legf at 33 39 z 1
+knnnk..
+knnnk..
+knnnk..
+knnnk..
+kkkkk..
+knnnk..
+knnnnk.
+knnnnnk
+part legn at 27 39 z 2
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kkkkkk.
+kbbnkk.
+kbbnnnk
+kbbbnnk
+part skirt at 26 36 move skirt z 3
+.kkkkkkkkkkk.
+krrrwkrrwkrwk
+krrrwkrrwkrwk
+kwwwwkwwwkwwk
+krrrwkrrwkrwk
+kssskksskkssk
+.kkkkkkkkkkk.
+part trunk at 26 29 move breath z 4 cover 1
+..kkkkkkkkk..
+.kwwwwwwwrwk.
+.kwwwwwwwrrwk
+.kwwwwwwwrrwk
+.kwwwwwwwrrwk
+.kwwwwwwwrwk.
+..kkkkkkkkk..
+..kkkkkkkkk..
+part arm at 29 36 on trunk z 5
+.kkkkk.
+.kbnnk.
+.kbnnk.
+.kkkkkk
+.kybbnk
+.kybbnk
+.kbbnnk
+..kkkk.
+part board at 27 30 on trunk move swingl z 6
+.kkkkkk.
+krrrrrwk
+krrrrrwk
+kwwwwwwk
+krrrrrwk
+krrrrwwk
+kssssssk
+.kkkkkk.
+part head at 24 20 on trunk z 8
+......kkkkkk....
+....kkybbbnnkk..
+...kybbbbbbnnnk.
+...kybbbbbbnnnk.
+...kssssssssssok
+...krrrrrwkkkkk.
+...krrrrrwkkkkk.
+..krrrrrwwkkkkk.
+.krrrrrrrwkkkkk.
+krrrrrrrrwkkkk..
+ksssssssskkkkk..
+.kkkkkkkkkkkk...
+flame face at 34 25 on trunk z 9 seq 0 1 2 2 1 0 0 0
+kkkk
+kskk
+ksWk
+sWWs
+sWWs
+-
+kkkk
+kkkk
+kskk
+sWWk
+sWWs
+-
+kkkk
+kkkk
+kkkk
+ksWk
+sWWs
+== right 2
+part arm at 29 37 on trunk z 5
+.kkkkk.
+.kbnnk.
+.kkkkkk
+.kybbnk
+.kybbnk
+.kbbnnk
+..kkkk.
+part guard at 23 25 on trunk z 8
+....krrrrrw.
+...krrrrrrw.
+..krrrrrrww.
+.krrrrrrrrw.
+krrrrrrrrrw.
+kssssssssssk
+.kkkkkkkkkk.
+part board at 23 30 on trunk move swingl z 6
+...kkkkkkkkk.
+..krrrrrrrrwk
+..krrrrrrrrwk
+.kwwwwwwwwwwk
+.krrrrrrrrrwk
+.krrrrrrrrrwk
+kwwwwwwwwwwwk
+krrrrrrrrrwwk
+kssssssssssok
+.kkkkkkkkkkk.
+== right 3
+part guard at 22 25 on trunk z 8
+.....krrrrrw.
+....krrrrrrw.
+...krrrrrrww.
+..krrrrrrrrw.
+.krrrrrrrrrw.
+krrrrrrrrrww.
+ksssssssssssk
+.kkkkkkkkkkk.
+part board at 21 30 on trunk move swingl z 6
+....kkkkkkkkkk..
+...krrrrrrrrrwk.
+..krrrrrrrrrrwk.
+..kwwwwwwwwwwwk.
+.krrrrrrrrrrrwk.
+.krrrrrrrrrrrwwk
+.kwwwwwwwwwwwwwk
+krrrrrrrrrrrrwwk
+kssssssssssssook
+.kkkkkkkkkkkkkk.
+part skirt at 23 36 move skirt z 3
+..kkkkkkkkkkkkk..
+..krrrwkrrwkrwwk.
+..krrrwkrrwkrwwk.
+.kkkkkkkkkkkkkkk.
+.krrrrwkrrrwkrwwk
+krrrrrwkrrrwkrwwk
+ksssssokssookssok
+.kkkkkkkkkkkkkkk.
+part legn at 27 39 z 2
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kbnnkkk
+kkkkkk.
+krrrwk.
+krrrwwk
+ksssook
+part legf at 33 39 z 1
+knnnk..
+knnnk..
+knnnk..
+knnnk..
+kkkkk..
+kwwwk..
+kwwwwk.
+kooook.
+part trunk at 26 29 move breath z 4 cover 1
+..kkkkkkkkkk..
+.kwwwwwwwwrwk.
+.kwwwwwwwwrrwk
+.kwwwwwwwwrrwk
+.kwwwwwwwwrrwk
+.kwwwwwwwwrwk.
+..kkkkkkkkkk..
+..kkkkkkkkk...

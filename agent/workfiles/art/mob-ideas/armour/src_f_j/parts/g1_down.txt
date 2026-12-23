@@ -1,0 +1,84 @@
+beat tip 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat late 0,0 0,0 0,0 0,1 0,1 0,1 0,1 0,0
+beat hang 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat wisp 0,0 0,0 1,0 1,0 1,0 0,0 0,0 0,0
+light 1 WWybbbbb
+light 2 yWWybbbb
+light 3 bbyWWybb
+light 4 bbbbyWWy
+light 5 bbbbbyWW
+part legs at 25 40 z 1
+ippnnk.kpppnnn
+.bbnnk.kbbnnn.
+bbbnnk.kbbnnnn
+bbbnnk.kbbnnnn
+.bnnnk.kbnnnn.
+bbbnnk.kbbnnnn
+bbbbnk.kbbbnnn
+part hip at 25 37 z 2
+pppppnkkpppnnn
+ppppnkkkkppnnn
+.pnnkk.kkpnnn.
+part waist at 26 31 z 0
+kwkkkkkkkkwk
+kwkkkkkkkkwk
+kwkkkkWkkkwk
+kwkkkWWkkkwk
+kwkkyWWykkwk
+kwkkyyyykkwk
+part gapl at 17 33 on block z 2
+kwkkyk
+kwkyWk
+kwkyyk
+part handl at 16 36 on gapl move hang z 5
+yybbbn
+.bbbnk
+ybbbnn
+byybnn
+bbbnnk
+.bnnk.
+part gapr at 40 32 on block z 2
+kkkkwk
+kykkwk
+kWykwk
+kyykwk
+part handr at 41 36 on gapr move hang z 5
+kbbbnn
+kbbnn.
+kbbbnn
+kbyynn
+kbbnnn
+.knnn.
+part block at 25 22 move tip z 4
+..iippppppnn..
+.iippppppppnn.
+.kkkkkkkkkkkk.
+.k1122334455k.
+ppppppppppnnnn
+ppppppppppppnn
+ppppppppppnnnn
+knnnnnnnnnnnnk
+pppppppppppnnn
+.pppppppnnnnn.
+part pl at 13 24 on block move late z 6
+....kkkkkk...
+..kkiippppkk.
+.kiippppppppk
+kiipppppppppk
+kiipppppppnnk
+kpppppppppnnk
+kppppppppnnnk
+kpppppppnnnnk
+.kppppppnpnk.
+..kknnnnkkk..
+....kkkk.....
+part disc at 37 25 on block move late z 6
+..kkkk...
+.kiippkk.
+kiippppnk
+kiippppnk
+kipppppnk
+kpppppnnk
+.kppnnnk.
+..knnnk..
+...kkk...

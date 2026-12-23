@@ -1,0 +1,16 @@
+like h1_right
+part r3 at 24 38 move up1 z 2
+souuuuuuuuuuuuw
+ouuuuwwwwwwwwww
+part r4 at 23 41 z 2
+soouuuuuuuuuuuuuw
+ouuuuuwwwwwwwwwww
+part r1 at 22 26 move up3 z 5
+so...............
+soo..............
+soou.............
+soouu............
+.soouuuuuuuuuuuw.
+.kkkkkkkkkkkkkkk.
+..soouuuuuuuuuuw.
+..ouuuwwwwwwwwww.

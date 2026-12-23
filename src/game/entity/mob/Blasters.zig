@@ -18,6 +18,8 @@ const faces = [4]@Vector(2, i32){
 n: u8 = 0,
 quarter: [entity_mob.max]u2 = @splat(0),
 spun: [entity_mob.max]bool = @splat(false),
+// the bang standing was met by the player's guard: it reaches him no more
+spent: [entity_mob.max]bool = @splat(false),
 slot: [entity_mob.max]u8 = @splat(no_slot),
 
 pub fn add(self: *Blasters, i: usize) void {
@@ -39,6 +41,14 @@ pub fn turn(self: *Blasters, i: usize) void {
 
 pub fn set_quarter(self: *Blasters, i: usize, quarter: u2) void {
     self.quarter[self.slot[i]] = quarter;
+}
+
+pub fn is_spent(self: *const Blasters, i: usize) bool {
+    return self.spent[self.slot[i]];
+}
+
+pub fn spend(self: *Blasters, i: usize) void {
+    self.spent[self.slot[i]] = true;
 }
 
 pub fn face_toward(self: *Blasters, i: usize, direction: @Vector(2, i32)) void {

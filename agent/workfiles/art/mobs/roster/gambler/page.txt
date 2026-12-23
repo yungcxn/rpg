@@ -1,0 +1,3 @@
+name | Gambler
+rule | The die says how many knives are coming.
+fight | A three, three knives: he dodges each. Then a one, and he strikes after the one knife.

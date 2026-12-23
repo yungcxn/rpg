@@ -1,0 +1,3 @@
+name | Ninja
+rule | Smoke in front of you means a blade behind you.
+fight | He vanishes in smoke and stabs from behind; the next time the player turns round first and cuts him down.

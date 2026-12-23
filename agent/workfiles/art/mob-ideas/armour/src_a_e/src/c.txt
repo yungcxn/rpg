@@ -1,0 +1,323 @@
+== down 1
+flame gap at 27 32 z 2 seq 0 0 1 1 2 2 1 1
+kkkkkkkkkk
+nkkkkikkkn
+nkkkiWikkn
+nkiiWWikkn
+nkiWWWWikn
+nkkiWWikkn
+kkkkkkkkkk
+-
+kkkkkkkkkk
+nkkkkkkkkn
+nkkkkiikkn
+nkkiWWikkn
+nkiWWWWikn
+nkkiWWikkn
+kkkkkkkkkk
+-
+kkkkkkkkkk
+nkkkikkkkn
+nkkiWikkkn
+nkkiWWiikn
+nkiWWWWikn
+nkkiWWikkn
+kkkkkkkkkk
+beat sway 0,0 0,0 1,0 1,0 1,-1 0,-1 0,-1 0,0
+beat follow 0,0 0,0 0,0 0,0 0,1 0,0 0,0 0,-1
+part legl at 26 40 z 1
+kWypk
+kWypk
+.kkkk
+kWypk
+kWypk
+kWppk
+Wyypp
+part legr at 33 40 z 1
+kWypk
+kWypk
+kkkk.
+kyypk
+kyypk
+kyppk
+kyyyp
+part hip at 25 38 z 3
+...kkkkkkkk...
+..kWyyyyyppk..
+.kyypkkkkyppk.
+..kkk....kkk..
+part breast at 26 27 move sway z 4
+.kkkkkkkkkk.
+kWWyykyyyppk
+kWyyykyyyppk
+kWyyykyyyppk
+.kWyykyyppk.
+..kkykyppk..
+....kkkk....
+part arml at 20 27 on breast move follow z 6
+...kkkk
+..kyyyk
+..kWypk
+..kWypk
+.kkkkkk
+kkyyypk
+kWWyypk
+.kkyppk
+..kkkkk
+..kyypk
+..kWypk
+..kWppk
+..kypk.
+flip armr of arml at 37 27 on breast move follow z 6 dim Wy
+part head at 27 18 on breast z 8
+....kk....
+...kyyk...
+...kWyk...
+..kWyypk..
+..kWyypk..
+.kWyyyypk.
+.kWyyyypk.
+.kkkkkkkk.
+.kiWWWWik.
+.kkkkkkkk.
+..kWyypk..
+...kypk...
+....kk....
+== down 2
+part legl at 25 40 z 1
+.kWypk
+WWyypk
+.kkkkk
+.kWypk
+.kWypk
+.kWppk
+.Wyypk
+part legr at 33 40 z 1
+kWypk.
+kWyypp
+kkkkk.
+kyypk.
+kyypk.
+kyppk.
+kyyyp.
+part arml at 18 27 on breast move follow z 6
+.....kkkk
+....kyyyk
+....kWypk
+...kkWypk
+.kkkkkkkk
+kWWyyyypk
+.kWWyyypk
+..kkkyppk
+...kkkkkk
+....kyypk
+....kWypk
+....kWppk
+....kypk.
+flip armr of arml at 37 27 on breast move follow z 6 dim Wy
+== down 3
+part breast at 24 26 move sway z 4
+kk............kk
+kWk..........kpk
+kWWkkkkkkkkkkppk
+kWWyypkkkWyyyppk
+.kkWyypkyyyppkk.
+..kkWypkyyppkk..
+....kkkkyppk....
+......kkkk......
+part hip at 24 38 z 3
+....kkkkkkkk....
+..kkWyyyyyppkk..
+.kWyyypkkyyyppk.
+.kWyypk..kyyppk.
+.kWyypk..kyyppk.
+.kWypk....kyppk.
+..kkk......kkk..
+part arml at 17 26 on breast move follow z 6
+kk....kkkk
+kWk..kyyyk
+kWyk.kWypk
+kWyykkWypk
+.kWyykkkkk
+.kWWyyyypk
+..kWWyyypk
+...kWyyypk
+....kyyppk
+....kkkkkk
+.....kyypk
+.....kWypk
+.....kWppk
+.....kypk.
+flip armr of arml at 37 26 on breast move follow z 6 dim Wy
+== right 1
+flame gap at 28 32 z 2 seq 0 0 1 1 2 2 1 1
+kkkkkkkkkk
+nkkkkikkkn
+nkkkkiWkkn
+nkkkiWWikn
+nkkkiWWikn
+nkkkkiikkn
+kkkkkkkkkk
+-
+kkkkkkkkkk
+nkkkkkkkkn
+nkkkkiikkn
+nkkkiWWikn
+nkkkiWWikn
+nkkkkiikkn
+kkkkkkkkkk
+-
+kkkkkkkkkk
+nkkkkkikkn
+nkkkkiWkkn
+nkkkkWWikn
+nkkkiWWikn
+nkkkkiikkn
+kkkkkkkkkk
+beat sway 0,0 0,0 1,0 1,0 1,-1 0,-1 0,-1 0,0
+beat follow 0,0 0,0 0,0 0,0 0,1 0,0 0,0 0,-1
+part legf at 32 41 z 1
+kpppk..
+kpppk..
+kpppk..
+kpppk..
+kppppk.
+kpppppk
+part legn at 27 41 z 2
+kWyypk..
+kWyypk..
+kWyypk..
+kWyypk..
+kWyypkk.
+kWyyyppk
+part hip at 26 38 z 3
+..kkkkkkkk..
+.kWyyyyyppk.
+kWyyyyyyyppk
+kkkkkkkkkkkk
+part breast at 26 28 move sway z 4
+..kkkkkkkkk...
+.kpppppyyyyk..
+.kpppppyyyyyk.
+.kpppppyyyyyyk
+..kppppyyyppk.
+...kkppyppkk..
+.....kkkkk....
+part arm at 24 29 on breast move follow z 9
+....kkkk.
+...kWyyyk
+...kWyypk
+...kWyypk
+.kkkkkkkk
+kWWWyyypk
+.kkWyyypk
+...kyyppk
+...kkkkkk
+....kWypk
+....kWypk
+....kWppk
+.....kkk.
+part head at 27 18 on breast z 10
+...kk......
+..kyyk.....
+..kWyk.....
+.kWyyyk....
+.kWyyypk...
+.kWyyyypk..
+kWyyyyypk..
+kWyykkkkkk.
+kWykkiWWWik
+kWyykkkkkk.
+kWyyyyyppk.
+kWWyyyppk..
+kWypkkkk...
+.kkk.......
+== right 2
+part legn at 27 41 z 2
+kWyypkk..
+kWWyyypk.
+kkkkkkkk.
+kWyypk...
+kWyypkk..
+kWyyyppk.
+part arm at 21 29 on breast move follow z 9
+.......kkkk.
+kk....kWyyyk
+kWk...kWyypk
+kWykk.kWyypk
+.kWyykkkkkkk
+.kWWyyyyyypk
+..kkWyyyyypk
+....kkkyyppk
+......kkkkkk
+.......kWypk
+.......kWypk
+.......kWppk
+........kkk.
+part head at 26 18 on breast z 10
+....kk......
+...kyyk.....
+...kWyk.....
+..kWyyyk....
+..kWyyypk...
+..kWyyyypk..
+.kWyyyyypk..
+.kWyykkkkkk.
+.kWykkiWWWik
+.kWyykkkkkk.
+.kWyyyyyppk.
+.kWWyyyppk..
+kWWypkkkk...
+kWypk.......
+.kkk........
+== right 3
+part hip at 26 38 z 3
+..kkkkkkkk..
+.kWyyyyyppk.
+kWyyyyyyyppk
+kWyyyykppppk
+kWyyyykkppk.
+kWyyypk.kk..
+.kkkkk......
+part breast at 26 27 move sway z 4
+...........kk.
+..kkkkkkkkkyk.
+.kpppppyyyyyk.
+.kpppppyyyyyyk
+.kpppppkkkyypk
+..kppppyyykkk.
+...kkppyyppk..
+.....kkkkkk...
+part arm at 20 27 on breast move follow z 9
+kk...........
+kWk..........
+kWyk....kkkk.
+kWyyk..kWyyyk
+.kWyyk.kWyypk
+.kWWyykkWyypk
+..kWWyykkkkkk
+..kkWWyyyyypk
+....kWWyyyypk
+.....kkyyyppk
+.......kkkkkk
+........kWypk
+........kWypk
+........kWppk
+.........kkk.
+part head at 25 18 on breast z 10
+.....kk......
+....kyyk.....
+....kWyk.....
+...kWyyyk....
+...kWyyypk...
+...kWyyyypk..
+..kWyyyyypk..
+..kWyykkkkkk.
+..kWykkiWWWik
+..kWyykkkkkk.
+..kWyyyyyppk.
+.kWWyyyyppk..
+kWWyypkkkk...
+kWyypk.......
+kWypk........
+.kkk.........

@@ -216,7 +216,7 @@ fn strike_player(scene: Scene, i: usize, spec: *const Shots.Spec) bool {
     if (!fixed.overlaps(ground, scene.player.feet())) return false;
     if (!hurt.allowed(scene)) return false;
 
-    hurt.by_mob(scene, shots.damage[i], shots.back(i));
+    hurt.by_mob(scene, shots.damage[i], shots.back(i), .shot);
     if (spec.status) |status| scene.statuses.add(.player, status.kind, status.ticks, status.max);
     return true;
 }

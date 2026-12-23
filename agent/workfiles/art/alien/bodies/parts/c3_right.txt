@@ -1,0 +1,56 @@
+like c2_right
+light 1 ossssooo
+part head at 26 17 on body z 3
+...ii......
+...iii.....
+..iiiip....
+.iiiiippp..
+iiiiiipppp.
+iiiiiippppp
+iiiiipppppw
+iiiippppppw
+iiiippppkkw
+.ipppppkksw
+.wpppppkkkw
+...wppppppw
+....wwpppww
+......wppw.
+part body at 28 29 move breath z 2 cover 2
+..pppw..
+.pppwwk.
+ppppwwo1
+ppppwwo1
+.pppww11
+.pppwwo.
+..ppww..
+part collar at 19 22 on body z 1 move lag
+.....r.....
+.....rr....
+.....rrr...
+.....rrrw..
+.r..kkrrrw.
+.rr.kkrrrww
+.rrwkkkrrww
+.rrrwkkrrww
+..rrrwkkrww
+..krrrwwwww
+....rrrwwww
+part lapel at 25 28 on body z 5
+..rrrww..
+.rrrrwww.
+rrrrrwwwk
+.rrkrwwk.
+..k.kkk..
+part skirt at 20 35 z 1
+........rrwwwww......
+.......krrwkrwwk.....
+......krrwkkrwwkw....
+.....krrwkkrrwwkkw...
+....krrwkkkrwwwkrww..
+...krrwwkkrrwwwkkrww.
+..krrwwkkkrwwwwkkwwwk
+..rrwwkk.krwwwk.kkwww
+.krwwk...kwwwwk..kwww
+.wwwwk...kwwww...kwww
+wwwnk....kwwwn....kww
+wwnn.....kwwnn.....wn

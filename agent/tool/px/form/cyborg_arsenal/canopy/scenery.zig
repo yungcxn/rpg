@@ -39,6 +39,7 @@ pub const Beat = struct {
     // turns of the cloth in a frame
     spin: ?f64 = null,
     full: ?f64 = null,
+    mood: cane.Mood = .easy,
     idle: bool = false,
     // the point is in what he stands on: a shell, the earth
     sunk: bool = false,
@@ -117,6 +118,10 @@ pub const Play = struct {
 
     pub fn when(play: Play, at: When) usize {
         return play.field.when(at);
+    }
+
+    fn taut_at(play: Play, at: When) bool {
+        return play.states[play.when(at)].look.mood == .taut;
     }
 
     pub fn age(play: Play, t: usize, at: When) ?usize {
@@ -235,7 +240,7 @@ fn states_of(cast: kit.Cast, set: Set) ![]State {
             const part = float(now + 1) / float(hold);
             const go = beat.go * if (beat.out) |curve| ease.out(curve, part) else part;
             const quick = ease.out(.cubic, @min(1, float(now + 1) / float(@min(hold, 5))));
-            const jerk = @min(1, float(now + 1) / 3);
+            const jerk = @min(1, float(now + 1) / if (beat.mood == .taut) @as(f64, 2) else 3);
             const over: f64 = if (open > was.open + 0.3 and now == 3) 0.14 else 0;
             const rise = rise: {
                 if (beat.falls) break :rise part * part;
@@ -267,6 +272,7 @@ fn states_of(cast: kit.Cast, set: Set) ![]State {
                     .open = @max(0, was.open + (open - was.open) * jerk + over),
                     .full = was.full + (full - was.full) * part,
                     .turn = turn,
+                    .mood = beat.mood,
                     .level = set.level,
                     .grown = @min(leaving, @min(1, float(shown_for) / 5)),
                     .saw = spin > 0.3 and open > 0.5,
@@ -336,7 +342,9 @@ fn acted(cast: kit.Cast, set: Set) !Play {
     };
     for (states, 0..) |*state, t| {
         const taken = blows_on_cloth(play, t);
-        state.look.drops = @intCast(@max(0, taken.count + sum(play, set.drops, t)));
+        const most = ([4]i32{ 0, 1, 3, 5 })[set.level];
+        const kept = @min(taken.count, most) + sum(play, set.drops, t);
+        state.look.drops = @intCast(@max(0, kept));
         if (taken.last) |now| if (now < jolt_for) {
             state.look.dent = 1 - float(now) / jolt_for;
         };
@@ -358,11 +366,11 @@ fn blows_on_cloth(play: Play, t: usize) struct { count: i32, last: ?usize } {
     var last: ?usize = null;
     if (play.set.keeps) for (play.set.foes) |foe| {
         for (foe.jabs) |jab| if (jab.blocked) if (play.age(t, jab.at)) |now| {
-            count += 1;
+            if (play.taut_at(jab.at)) count += 1;
             last = @min(last orelse now, now);
         };
         for (foe.blasts) |at| if (play.age(t, at)) |now| {
-            count += 2;
+            if (play.taut_at(at)) count += 2;
             last = @min(last orelse now, now);
         };
     };
@@ -382,6 +390,8 @@ fn splash(play: Play, c: Canvas, t: usize, at: When, size: f64) void {
     const now = since(t, born) orelse return;
     const look = play.states[born].look;
     const spot = [2]f64{ kit.polar(look.at, look.aim, 16)[0], ground - 10 };
+    if (look.mood != .taut) return thud(play, c, now, born, spot, size);
+    if (now < 9) ring(c, play.layer, spot, now, size);
     if (now < 4) cane.pop(c, play.layer, spot, now, born, size, &cane.dew, play.set.level);
     for ([2]f64{ -100, 112 }) |aim| kit.sparks(c, spot, now, born, .{
         .n = 4,
@@ -390,6 +400,54 @@ fn splash(play: Play, c: Canvas, t: usize, at: When, size: f64) void {
         .speed = 5,
         .colors = &cane.dew,
     });
+}
+
+// caught: the blow is swallowed, a crescent of light runs out over the cloth's front
+fn ring(c: Canvas, layer: Canvas, at: [2]f64, now: usize, size: f64) void {
+    const u = ease.out(.cubic, float(now + 1) / 9);
+    const r = size + 13 * u;
+    var a: f64 = -74;
+    while (a <= 74) : (a += 2) {
+        const horn = 1 - @abs(a) / 76;
+        const thick = 3.6 * horn * (1 - u) + 0.6;
+        if (now > 4 and kit.noise(@intFromFloat(a + 80), now / 2) < float(now - 4) * 0.2) continue;
+        const outer = kit.polar(.{ at[0] - 7, at[1] }, a, r);
+        const inner = kit.polar(.{ at[0] - 7, at[1] }, a, r - thick);
+        kit.bar(layer, inner, outer, 1, 1, &.{ .snow, .sky });
+    }
+    kit.lay(c, layer, .blue, 63);
+}
+
+// only stopped: no light, his heels plough and earth flies back from them
+fn thud(play: Play, c: Canvas, now: usize, born: usize, spot: [2]f64, size: f64) void {
+    const heel = play.states[born].pose.x - 3;
+    kit.clods(c, .{ heel, ground }, now, born, .{
+        .n = 6,
+        .up = 2,
+        .out = 1,
+        .lean = -1.3,
+        .grass = true,
+        .rest = 8,
+    });
+    for (0..3) |k| {
+        kit.puff(c, heel - float(k) * 4 - float(now) * 0.5, ground - 2, 3, now + k, 16, born + k);
+    }
+    if (now < 5) for ([_]f64{ -62, -20, 24, 60 }) |aim| {
+        const a = kit.polar(spot, aim, 3 + float(now) * 2);
+        const b = kit.polar(spot, aim, 3 + size * 0.5 + float(now) * 2);
+        kit.bar(play.layer, a, b, 1.6, 0.6, &.{ .peach, .rust });
+    };
+    kit.lay(c, play.layer, .wine, 63);
+    // what it costs him
+    const brow = [2]f64{ play.states[born].pose.x - 6, ground - 17 };
+    if (now < 12) for (0..2) |k| {
+        const age = float(now);
+        const x = @round(brow[0] - age * (0.7 + 0.5 * float(k)));
+        const y = @round(brow[1] - (1.7 - 0.6 * float(k)) * age + 0.16 * age * age);
+        c.disc(x, y, 1.6, .navy, 1);
+        c.put(x, y, .snow);
+        c.put(x, y + 1, .sky);
+    };
 }
 
 fn frame(play: Play, c: Canvas, state: State, t: usize) !void {
@@ -427,8 +485,20 @@ fn frame(play: Play, c: Canvas, state: State, t: usize) !void {
 
 fn umbrella(play: Play, c: Canvas, state: State) void {
     if (!state.shown) return;
-    cane.draw(play.layer, state.look);
-    kit.lay(c, play.layer, .ink, state.look.sunk orelse ground + 2);
+    const look = state.look;
+    const floor = look.sunk orelse ground + 2;
+    cane.draw(play.layer, look);
+    if (look.mood != .taut) return kit.lay(c, play.layer, .ink, floor);
+    // taut: a rim of light round the whole cloth, a spark on the upper end of its hem
+    kit.lay(c, play.layer, .snow, floor);
+    const lit = 5 - @min(4, float(state.pose.age));
+    const end = cane.rib_end(look, -1);
+    for ([_][2]f64{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } }) |way| {
+        var d: f64 = 0;
+        while (d <= lit) : (d += 1) {
+            c.put(end[0] + way[0] * d, end[1] + way[1] * d, if (d < 3) .snow else .sky);
+        }
+    }
 }
 
 fn foe_frame(play: Play, c: Canvas, index: usize, t: usize) !void {

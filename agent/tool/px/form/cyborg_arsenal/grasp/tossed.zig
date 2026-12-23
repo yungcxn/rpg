@@ -78,10 +78,9 @@ pub const Foe = struct {
     hurt: usize = 0,
     held: bool = false,
     gone: bool = false,
-    thin: f64 = 1,
-    scale: f64 = 1,
-    ramp: ?[]const Color = null,
-    flip: bool = true,
+    rim: ?Color = null,
+    jab: ?usize = null,
+    walks: bool = false,
 
     pub fn hit(foe: *Foe, vx: f64, vy: f64) void {
         if (foe.gone) return;
@@ -147,11 +146,10 @@ pub const Foe = struct {
         palm_parts.mob(c, cast, t, .{
             .x = @round(foe.x),
             .lift = @round(foe.lift),
-            .angle = @round(foe.angle / 0.2) * 0.2,
-            .thin = foe.thin,
-            .scale = foe.scale,
-            .ramp = foe.ramp,
-            .flip = foe.flip,
+            .angle = foe.angle,
+            .rim = foe.rim,
+            .jab = foe.jab,
+            .walk = if (foe.walks and foe.lift == 0) t / 3 else null,
             .solid = if (foe.flash > 0) .snow else null,
             .hurt = if (foe.hurt > 0) (18 - @min(18, foe.hurt)) / 6 else null,
         });

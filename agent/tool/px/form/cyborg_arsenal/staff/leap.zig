@@ -5,6 +5,7 @@ const shaft_fit = @import("shaft_fit.zig");
 const ease = @import("engine:ease.zig");
 const kit = @import("../kit.zig");
 const pole = @import("pole.zig");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const Color = shaft_fit.Color;
 const float = shaft_fit.float;
@@ -66,24 +67,8 @@ pub fn lance(
     thick: f64,
     level: usize,
 ) void {
-    if (age > 5) return;
-    const bands = pole.accents[level].bands;
     const way: f64 = if (to > from) 1 else -1;
-    const long = @abs(to - from);
-    const eaten = ([_]f64{ 0, 0, 0.3, 0.52, 0.72, 0.86 })[age];
-    var row: f64 = -thick;
-    while (row <= thick) : (row += 1) {
-        const lane = @abs(row) / (thick + 0.5);
-        const seed: usize = @intFromFloat(row + thick);
-        const frayed = 0.22 * shaft_fit.noise(seed, age / 2 + 3);
-        const tail = long * @min(0.97, eaten + 0.3 * lane + frayed);
-        var d = tail;
-        while (d <= long - lane * lane * thick * 2.4) : (d += 1) {
-            const cool = lane * 3 + float(age) * 0.7 + (1 - d / long) * 1.6;
-            const tone = bands[@min(bands.len - 1, @as(usize, @intFromFloat(cool)))];
-            c.put(from + way * d, y + row, tone);
-        }
-    }
+    cyborg_drawn.shaft.lance(c, .{ from, y }, .{ way, 0 }, @abs(to - from), age, thick, level);
 }
 
 pub const Blow = struct { seed: usize, big: f64 = 1, dir: f64 = -90, level: usize };

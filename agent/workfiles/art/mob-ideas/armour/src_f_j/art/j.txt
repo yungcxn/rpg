@@ -1,0 +1,204 @@
+== 1_down
+beat br 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0 0,0
+beat late 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0
+beat hang 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+light 1 yWWyyyyy
+light 2 WWWWWyyW
+light 3 yyyWWyyy
+part legs at 26 39 z 1
+yyybkkyybn
+yybbkkybbn
+.ybbkkybn.
+.kkkkkkkk.
+yyybkkyybn
+yybbkkybbn
+yyybkkyybbn
+Wyyybkyyybbn
+part trunk at 26 34 move br z 2 cover 1
+WWyyyyybbn
+yyyyyybbnn
+.kkkkkkkk.
+.yyyybbbn.
+yyybkkybbn
+part hole at 24 27 move br z 6
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkk12kkkkkkk
+kkkkkk1122kkkkkk
+.kkkk112233kkkk.
+.kk1112222333kk.
+.ybkkkkkkkkkkbn.
+..yyyyybbbbbnn..
+part arml! at 18 29 move hang z 5
+..Wyy.
+.WWyyb
+Wyyybb
+.kkkkk
+.yybb.
+.yybb.
+.kkkkk
+WWyybb
+Wyyybb
+yyybbn
+yyybbn
+.ybbn.
+part armr! at 40 29 move hang z 5
+.yyb..
+yyybb.
+yybbbn
+kkkkk.
+.ybbn.
+.ybbn.
+kkkkk.
+yyybbn
+yybbbn
+yybbnn
+yybbnn
+.bbnn.
+part b2! at 20 23 move br z 8
+.......yyyyyyybbbb......
+....WWWyyyyyyyybbbbb....
+..WWWyyyyyyyyyybbbbbbn..
+.WWWyyyyyyyyyyyybbbbbnn.
+WWWyyykkkkkkkkkkkbbbbnnn
+WWyyykk..........kkbbbnn
+yyyyk..............kbbnn
+part b1! at 23 20 move late z 9
+......WWyyyb......
+...WWWyyyyyybbb...
+..WWWyyyyyyyybbb..
+.WWWyyyyyyyyybbbn.
+WWyyyyyyyyyyybbbnn
+== 1_right
+like j1_down
+drop legs trunk hole b1 b2 arml armr
+part legs at 25 39 z 1
+yybbkbnn..
+yybbkbnn..
+.ybbkbnn..
+.kkkkkkkk.
+.yybkbbn..
+.yybkbbn..
+.yybbkbbn.
+.yyybbkbbnn
+part trunk at 25 29 move br z 2 cover 1
+bbbbbbbbbb...
+bbbbbbbbbbb..
+bbbbbbbbbbbn.
+bbbbbbbbbnnn.
+bbbbbbbbbbbnn
+bbbbbbbbbbnn.
+.bbbbbbbnnn..
+.kkkkkkkkk...
+.ybbbbbnn....
+yyybbbbbnn...
+part hole at 31 25 move br z 4
+.kkkkkkkk.
+.kkkkkkkk.
+kkkkkkkkkk
+kkkkkkk1kk
+kkkkkk112k
+kkkkkk1122
+kkkkkk1122
+kkkkkkkkkk
+part b3! at 20 30 move br z 6
+.yyyb..
+yyyybb.
+yyybbbn
+yybbbbn
+.bbbnn.
+..bnn..
+part b2! at 20 25 move br z 7
+...WWyyyy....
+.WWWyyyyyyb..
+WWWyyyyyyybb.
+Wyyyyyyyybbbn
+yyyyyybbbb...
+.yybbbb......
+part b1! at 25 21 move late z 8
+...WWyyyy.....
+.WWWyyyyyyyb..
+WWWyyyyyyyyybbb
+.yyyyyyyyyyybbbn
+....kkyyyyyybbnn
+.......kkkbbbnnn
+part armn! at 27 30 move hang z 9
+..WWy.
+.WWyyb
+WWyyybb
+Wyyyybb
+.kkkkk.
+..yyyb.
+..yyybb
+..kkkkk
+.WWyybb
+.Wyyybb
+.yyyybn
+.yyybbn
+..ybbn.
+== 2_down
+like j1_down
+part shl! at 14 27 move late z 10
+....WWyy
+..WWWyyyb
+WWWyyyyyb
+WWyyyyybb
+yyyyyybb.
+.yyyybb..
+part shr! at 41 27 move late z 10
+yyyb.....
+yyyybbb..
+yyyybbbbn
+yyybbbbnn
+.yybbbnnn
+..bbbnnn.
+part cuffl! at 16 36 on arml z 6
+WWyyyybb
+.kkkkkk.
+part cuffr! at 40 36 on armr z 6
+yyyybbnn
+.kkkkkk.
+== 3_down
+like j2_down
+part b4! at 25 18 on b1 z 7
+....WWyybb....
+..WWWyyyybbb..
+.WWWyyyyyybbb.
+part shl! at 13 25 move late z 10
+....WWyyyb
+.WWWWyyyyb
+WWWyyyyybb
+WWyyyyyyb.
+kkkkkkkk..
+.WWyyyyb..
+.Wyyyybb..
+..yyybb...
+part shr! at 41 25 move late z 10
+yyyybbb...
+yyyyybbbb.
+yyyyybbbnn
+.yyyybbbnn
+..kkkkkkkk
+..yyybbbn.
+..yyybbnn.
+...bbbnn..
+== 2_right
+like j2_down
+drop legs trunk hole b1 b2 arml armr cuffl cuffr shl shr
+like j1_right
+part shn! at 24 28 move late z 10
+...WWy..
+.WWWyyb.
+WWWyyybb
+WWyyyybb
+Wyyyyybb
+.yyyybb.
+..ybbb..
+part cuffn! at 26 37 on armn z 10
+WWyyyybbb
+.kkkkkkk.
+part b3 at 25 31 move br z 3
+bbn
+bbn
+bbn
+bnn

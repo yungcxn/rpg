@@ -10,7 +10,7 @@ const FormStrip = @import("form/Strip.zig");
 const px_form_cyborg = @import("form/cyborg.zig");
 const px_form_vampire = @import("form/vampire.zig");
 const cannon = @import("form/cannon.zig");
-const punch = @import("form/punch.zig");
+const form_punch = @import("form/punch.zig");
 const form_saber = @import("form/saber.zig");
 const px_form_wolf = @import("form/wolf.zig");
 const vampire_night = @import("form/vampire_night.zig");
@@ -19,7 +19,7 @@ const cyborg_ideas = @import("form/cyborg_ideas.zig");
 const cyborg_arsenal = @import("form/cyborg_arsenal.zig");
 
 const strips =
-    px_form_cyborg.strips ++ px_form_vampire.strips ++ cannon.strips ++ punch.strips ++
+    px_form_cyborg.strips ++ px_form_vampire.strips ++ cannon.strips ++ form_punch.strips ++
     form_saber.strips ++ px_form_wolf.strips ++ vampire_night.strips ++ vampire_sets.strips ++
     cyborg_ideas.strips ++ cyborg_arsenal.strips;
 

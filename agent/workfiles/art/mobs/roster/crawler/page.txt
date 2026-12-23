@@ -1,0 +1,3 @@
+name | Crawler
+rule | She crawls faster than you walk, and jumps when you turn to run.
+fight | Facing her he is safe, his back brings the jump; the second jump he meets with the blade.

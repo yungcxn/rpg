@@ -12,7 +12,7 @@ const cull = @import("engine:cull.zig");
 const Sorted = @import("engine:Sorted.zig");
 const layout = @import("engine:shader/layout.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
-const trig = @import("../../../art/form/vampire/trig.zig");
+const trig = @import("engine:trig.zig");
 const DotPen = @import("../../fight/DotPen.zig");
 const view_mob = @import("../../mob.zig");
 

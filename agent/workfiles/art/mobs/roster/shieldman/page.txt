@@ -1,0 +1,3 @@
+name | Shield bearer
+rule | no blow gets through from the front, so roll round him
+fight | Two cuts ring off the shield and he bashes back; one roll past him and his back is open.

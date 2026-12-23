@@ -4,6 +4,8 @@ const std = @import("std");
 const node = @import("skilltree/node.zig");
 const fight_form = @import("fight/form.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
+const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const arm_band = @import("art/form/cyborg/arm_band.zig");
 const Spot = @import("skilltree/Spot.zig");
 
 const Skilltree = @This();
@@ -24,6 +26,9 @@ pub const vessel_step = 10;
 pub const Buy = enum { bought, owned, locked, too_dear };
 
 owned: Owned = .empty,
+// the cyborg's arms without a node (`arm_level`); arms_undrawn: a dev holds the unfinished too
+arms: fight_form_cyborg.Levels = fight_form_cyborg.base,
+arms_undrawn: bool = false,
 tools: std.EnumSet(node.Tool) = .empty,
 // the forms whose ring is owned: their branches open, the rest stay blacked out
 owned_forms: std.EnumSet(fight_form.Id) = .empty,
@@ -166,6 +171,7 @@ pub const twigs = blk: {
 fn blade_level(self: *const Skilltree, class: combat.Weapon) u2 {
     // a set's level is its track's (kb/design/forms.txt levels: a level opens the hold)
     if (weapon_set.id_of(class)) |set| return @max(1, self.set_level(set));
+    if (fight_form_cyborg.arm_of(class)) |arm| return @max(1, self.arm_level(arm));
     return 1 + @as(u2, @intFromBool(self.has_class_rule(class))) +
         @intFromBool(self.has_class_art(class));
 }
@@ -216,6 +222,51 @@ test "the vampire's sets: level 0 without their tool, then their track's, put as
     }
 }
 
+// today's tree has five cannon and punch steps: 1, 2 | 3, 4 | 5 are the weapon levels
+const arm_level_steps = [_]u2{ 0, 1, 1, 2, 2, 3 };
+const arm_level_top = [_]u3{ 0, 2, 4, 5 };
+
+/// an arm's weapon level, 0: its tool not found; one with no node of its own is as the dev set it
+pub fn arm_level(self: *const Skilltree, arm: arm_band.Arm) u2 {
+    return switch (arm) {
+        .saber => if (self.tools.contains(.beam_saber)) @intCast(self.level(.saber)) else 0,
+        .buster => arm_level_steps[self.level(.cannon)],
+        .punch => punch: {
+            if (!self.tools.contains(.overdrive_punch)) break :punch 0;
+            break :punch arm_level_steps[self.level(.punch)];
+        },
+        .staff, .fangs, .iron, .wheel, .umbrella, .thrower => self.arms.get(arm),
+        .pipe, .drill, .fork => self.arms.get(arm),
+    };
+}
+
+fn put_arm_level(self: *Skilltree, arm: arm_band.Arm, to: u2) void {
+    self.arms.set(arm, to);
+    const track: node.Track, const top: u3 = switch (arm) {
+        .saber => .{ .saber, to },
+        .buster => .{ .cannon, arm_level_top[to] },
+        .punch => .{ .punch, arm_level_top[to] },
+        .staff, .fangs, .iron, .wheel, .umbrella, .thrower, .pipe, .drill, .fork => return,
+    };
+    if (arm == .saber) self.tools.setPresent(.beam_saber, to > 0);
+    if (arm == .punch) self.tools.setPresent(.overdrive_punch, to > 0);
+    for (std.enums.values(node.Id)) |node_id| switch (node.info(node_id).unlocks) {
+        .level => |unlock| if (unlock.track == track) {
+            self.owned.setPresent(node_id, unlock.at <= top);
+        },
+        .rule, .class_rule, .class_art => {},
+    };
+}
+
+test "an arm's level is put as a dev asks and read back, with a node of its own or without" {
+    var skilltree: Skilltree = .{};
+    for (std.enums.values(arm_band.Arm)) |arm| for ([_]u2{ 2, 3, 1 }) |want| {
+        skilltree.set_blade_level(fight_form_cyborg.weapon(arm), want);
+        try std.testing.expectEqual(want, skilltree.arm_level(arm));
+        try std.testing.expectEqual(want - 1, skilltree.blade_gain(fight_form_cyborg.weapon(arm)));
+    };
+}
+
 /// the levels over the first: each a tenth more damage (fight_combat.leveled) and a look
 pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
     return self.blade_level(weapon) - 1;
@@ -223,6 +274,7 @@ pub fn blade_gain(self: *const Skilltree, weapon: combat.Weapon) u2 {
 
 pub fn set_blade_level(self: *Skilltree, class: combat.Weapon, blade: u2) void {
     if (weapon_set.id_of(class)) |set| return self.put_set_level(set, blade);
+    if (fight_form_cyborg.arm_of(class)) |arm| return self.put_arm_level(arm, blade);
     const twig = twigs.get(class) orelse return;
     self.owned.setPresent(twig[0], blade >= 2);
     self.owned.setPresent(twig[1], blade >= 3);

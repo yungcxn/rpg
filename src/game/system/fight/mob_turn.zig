@@ -83,8 +83,17 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
         );
         if (winding and scene.mobs.state[i] != .windup)
             _ = scene.statuses.spend(Status.Carrier.mob(i), .hamstrung);
+        const breathless = scene.statuses.breath.gone(.mob(i));
+        if (breathless and scene.mobs.state[i] == .windup) {
+            scene.mobs.stall(i);
+            continue;
+        }
         const attacks = if (event) |fired| attack_events.contains(fired) else false;
         if (attacks and misfire(scene, i, event.?)) continue;
+        if (attacks and breathless) {
+            scene.mobs.stall(i);
+            continue;
+        }
         voice(scene, i, event, player_at);
         steam(scene, i);
         huff(scene, i);
@@ -121,14 +130,21 @@ fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, i32)) bool {
     if (scene.mobs.state[i] == .roll) {
         if (!fixed.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
         if (!hurt.allowed(scene)) return true;
-        hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i));
+        hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i), .claw);
         const recover = scene.mobs.row(i).guard.?.then.recover;
         entity_mob_special.rolled_into(scene.mobs, i, recover);
         return true;
     }
     if (scene.mobs.state[i] == .bang and scene.mobs.in_blast(i, player_at)) {
-        if (!hurt.allowed(scene)) return true;
-        hurt.by_mob(scene, scene.mobs.row(i).blast.?.harm, scene.mobs.middle(i));
+        if (scene.mobs.blasters.is_spent(i) or !hurt.allowed(scene)) return true;
+        const harm = scene.mobs.row(i).blast.?.harm;
+        const middle = scene.mobs.middle(i);
+        // the bang stands for ticks: met once by a guard it is one blow
+        if (hurt.stopped(scene, harm, middle, .blast)) {
+            scene.mobs.blasters.spend(i);
+            return true;
+        }
+        hurt.by_mob(scene, harm, middle, .blast);
         return true;
     }
     return false;
@@ -171,11 +187,13 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         return;
     }
     if (!hurt.allowed(scene)) return;
-    if (scene.mobs.row(i).decoy != null) {
+    const harm = scene.mobs.strike(i).harm;
+    const middle = scene.mobs.middle(i);
+    if (scene.mobs.row(i).decoy != null and !hurt.stopped(scene, harm, middle, .claw)) {
         grip.grab(scene, i);
         return;
     }
-    hurt.by_mob(scene, scene.mobs.strike(i).harm, scene.mobs.middle(i));
+    if (scene.mobs.row(i).decoy == null) hurt.by_mob(scene, harm, middle, .claw);
     scene.mobs.landed(i);
 }
 
@@ -347,7 +365,7 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
         scene.parts.burst(.dust, ground, 1, 18, banger_dust_speed / 2, 0.3);
         scene.parts.burst(.zap, ground, banger_mouth_z / 2, 10, 1.6, 1.4);
         const in_ring = mobs.in_ring(i, scene.player.feet_middle());
-        if (in_ring and hurt.allowed(scene)) hurt.by_mob(scene, harm, middle_at);
+        if (in_ring and hurt.allowed(scene)) hurt.by_mob(scene, harm, middle_at, .blast);
         return;
     }
     const cone = fixed.to_float(mobs.blasters.cone(i));
@@ -458,7 +476,7 @@ fn tripod_hit(scene: Scene, i: usize) void {
     const player_at = scene.player.feet_middle();
     scene.parts.burst(.spark, player_at, tripod_chest, 8, 1.4, 1);
     const way = fixed.unit_or(@as(@Vector(2, i32), line[1]) - line[0], .{ 0, 0 });
-    hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way);
+    hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way, .shot);
 }
 
 const beam_sparks = 8;

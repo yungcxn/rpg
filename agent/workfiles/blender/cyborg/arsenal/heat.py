@@ -40,47 +40,39 @@ STRIDE = [
     pose(8, 10, -78, -8, 0.0, 34, off=(-10, -40), legs=(14, -18), shin=(50, 8)),
     pose(8, 16, -76, -8, 0.2, 34, off=(16, -40), legs=(-14, 4), shin=(60, 0)),
 ]
-# the dead arm hangs and pulls him down to its side
-DEAD = [
-    pose(16, -14, -22, -6, -1.2, 16, off=(-30, -70), legs=(-30, 26), shin=(4, 20)),
-    pose(12, -10, -18, -8, 0.0, 20, off=(-20, -80), legs=(-12, 10), shin=(8, 50)),
-    pose(12, -6, -20, -8, 0.2, 16, off=(0, -80), legs=(8, -14), shin=(0, 60)),
-    pose(18, -10, -26, -6, -1.4, 10, off=(10, -70), legs=(28, -30), shin=(20, 4)),
-    pose(12, -12, -20, -8, 0.0, 18, off=(-6, -80), legs=(12, -14), shin=(50, 8)),
-    pose(12, -14, -18, -8, 0.2, 18, off=(-20, -80), legs=(-14, 6), shin=(60, 0)),
+# back a step at a time, his front and the arm stay on the foe: the stride run the other way
+BACK = [dict(f, pivot=(f["pivot"][0] - 12, 0, 0)) for f in reversed(STRIDE)]
+# the kick turned round: down in the blocks with the arm thrust out behind him, wound tighter;
+# shot off shoulder first, flat over the grass; the next kick takes him; both heels planted
+RAM = [
+    pose(20, 34, 92, -4, -2.4, -10, off=(-60, -100), legs=(-60, 40)),
+    pose(30, 38, 104, -2, -3.8, 10, off=(-70, -116), legs=(-84, 50), shin=(90, 20)),
+    pose(58, 44, 76, -2, 1.2, 96, off=(-60, -120), legs=(-30, 70), shin=(50, 10)),
+    pose(50, 60, 84, -2, 0.6, 100, off=(-74, -110), legs=(-76, 60), shin=(80, 14)),
+    pose(-16, 20, 40, -10, -3.0, 40, off=(-100, -30), legs=(-80, 24), shin=(20, 60)),
+    pose(6, 10, 10, -10, -1.8, 20, off=(-50, -40), legs=(-46, 34)),
 ]
-# nothing in it: the cough that jerks him, the mouth shaken out over the ground, the new core
-# jolts home and he looks at it
-COUGH = [
-    pose(30, 26, -104, -8, -1.4, 40, off=(60, -80), legs=(-30, 30)),
-    pose(26, 8, -62, -16, -1.0, -16, off=(-90, -50), legs=(-24, 26)),
-    pose(-10, 26, -106, -30, 0.0, 26, off=(-90, -70), legs=(-28, 14)),
+# the fuse: the arm set low at their feet; blown back folded in the air, then on one knee with a
+# hand in the grass while his heels plough; up, he looks along it
+FUSE = [
+    pose(34, 20, -62, -4, -3.0, -10, off=(50, -90), legs=(-62, 40)),
+    pose(52, 26, -128, -2, 4.0, 96, off=(-126, -6), legs=(-94, -70), shin=(6, 14)),
+    pose(40, 34, -84, -10, -3.4, 90, off=(-40, -4), legs=(-84, 46), shin=(6, 70)),
+    pose(30, 30, -40, -10, -4.2, 40, off=(-36, -4), legs=(-88, 30), shin=(70, 90)),
+    pose(18, 26, -34, -10, -4.2, 14, off=(-30, -40), legs=(-88, 24), shin=(84, 96)),
+    pose(36, 34, -42, -10, -4.6, 26, off=(-44, -2), legs=(-94, 28), shin=(78, 94)),
+    pose(8, 18, -30, -12, -3.8, 28, off=(-10, -60), legs=(-82, 26), shin=(80, 92)),
 ]
-# the pour: the full pot far behind and low, swung through under him, out over the front knee,
-# held out while it runs, the last drops thrown off
-POUR = [
-    pose(16, -40, 52, -16, -1.8, -10, off=(-70, -50), legs=(-36, 30)),
-    pose(32, -64, 76, -6, -3.0, 14, off=(-96, -20), legs=(-54, 36)),
-    pose(34, 20, -40, -2, -3.4, 70, off=(50, -40), legs=(-66, 46)),
-    pose(24, 42, -88, -2, -2.6, 90, off=(90, -20), legs=(-70, 56)),
-    pose(-14, 30, -112, -10, -0.6, 60, off=(60, -50), legs=(-40, 34)),
-]
-# the bar: the arm drawn back along the hip, the whole body behind the lunge, the heels dug in
-# while it still pushes
-LANCE = [
-    pose(4, -46, 30, -84, -2.2, -8, off=(-90, -10), legs=(-34, 40)),
-    pose(-6, -58, 44, -96, -3.0, 10, off=(-104, -4), legs=(-50, 46)),
-    pose(46, 48, -122, -2, -2.6, 90, off=(100, -10), legs=(-76, 62)),
-    pose(28, 40, -106, -4, -3.0, 70, off=(80, -20), legs=(-80, 50)),
-]
-# the quench: the arm pulled in, thrown up over the head on his toes, rammed into the ground with
-# the whole back, rocked by what comes out round it, pulled out again
-QUENCH = [
-    pose(10, -10, -60, -90, -1.6, -6, off=(-60, -90), legs=(-30, 30)),
-    pose(-20, 10, -150, -20, 1.0, -30, off=(-110, -20), out=14, legs=(-20, 40)),
-    pose(44, 26, -92, -2, -3.6, 90, off=(80, -10), legs=(-70, 56)),
-    pose(30, 34, -78, -6, -3.0, 60, off=(100, -20), legs=(-76, 50)),
-    pose(18, 10, -70, -20, -2.4, 30, off=(-40, -20), legs=(-60, 40)),
+# the sky: the arm swung up from low, straight over him; hammered down into the earth by it; on
+# one knee, his face after it
+SKY = [
+    pose(20, 10, -30, -10, -2.4, -8, off=(-40, -70), legs=(-44, 34)),
+    pose(-12, 14, -172, -2, 0.8, -20, off=(30, -30), legs=(-24, 22)),
+    pose(20, 14, -168, -6, -6.4, 100, off=(60, -20), legs=(-104, 60), shin=(110, 80)),
+    pose(4, 14, -150, -20, -5.0, 40, off=(-20, -50), legs=(-90, 30), shin=(88, 100)),
+    pose(8, 16, -56, -10, -3.8, 14, off=(-20, -60), legs=(-74, 28), shin=(70, 80)),
+    pose(2, 0, -44, -10, -3.4, 24, off=(-112, -8), legs=(-70, 30), shin=(66, 82)),
+    pose(30, -6, -40, -10, -4.4, 60, off=(-62, -2), legs=(-84, 36), shin=(74, 90)),
 ]
 
 # the dead arm lies with its mouth in the grass before him: he hangs back from it on straight arms
@@ -114,8 +106,8 @@ SNAP = [
 ]
 
 POSES = {
-    "ht_aim": AIM, "ht_kick": KICK, "ht_stride": STRIDE, "ht_dead": DEAD,
-    "ht_cough": COUGH, "ht_pour": POUR, "ht_lance": LANCE, "ht_quench": QUENCH,
+    "ht_aim": AIM, "ht_kick": KICK, "ht_stride": STRIDE, "ht_back": BACK,
+    "ht_ram": RAM, "ht_fuse": FUSE, "ht_sky": SKY,
     "ht_drag": DRAG, "ht_dud": DUD, "ht_hop": HOP, "ht_snap": SNAP,
 }
 

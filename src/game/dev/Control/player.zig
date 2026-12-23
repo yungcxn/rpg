@@ -4,6 +4,8 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const node = @import("../../skilltree/node.zig");
 const Game = @import("../../Game.zig");
+const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
+const system_form_cyborg = @import("../../system/form/cyborg.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
@@ -62,11 +64,16 @@ pub fn cmd_hit(call: Control.Call) ?[]const u8 {
 pub fn cmd_status(call: Control.Call) ?[]const u8 {
     const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
     if (mob >= call.game.mobs.n) return "err no such mob";
-    const kind = std.meta.stringToEnum(game_fight_status.Kind, call.args.next() orelse "") orelse
-        return "err no such status";
+    const name = call.args.next() orelse "";
     const count = std.fmt.parseInt(u8, call.args.next() orelse "1", 10) catch
         return "err bad count";
     const carrier = Status.Carrier.mob(mob);
+    if (std.mem.eql(u8, name, "breathless")) {
+        call.game.statuses.breath.take(carrier, count * @as(u16, 60));
+        return "ok";
+    }
+    const kind = std.meta.stringToEnum(game_fight_status.Kind, name) orelse
+        return "err no such status";
     const max = Status.max_for(call.game.mobs.kind[mob], kind);
     const ticks = Status.rules.get(kind).ticks;
     for (0..count) |_| call.game.statuses.add(carrier, kind, ticks, max);
@@ -85,7 +92,7 @@ pub fn cmd_level(call: Control.Call) ?[]const u8 {
     const named_weapon = std.meta.stringToEnum(combat.Weapon, call.args.next() orelse "") orelse
         return "err no such class";
     const levels = Skilltree.twigs.get(named_weapon) != null or
-        weapon_set.id_of(named_weapon) != null;
+        weapon_set.id_of(named_weapon) != null or fight_form_cyborg.arm_of(named_weapon) != null;
     if (!levels) return "err no levels";
     const level = std.fmt.parseInt(u2, call.args.next() orelse "", 10) catch return "err bad level";
     if (level == 0) return "err levels 1 to 3";
@@ -110,6 +117,13 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
         const skilltree = &call.game.skilltree;
         if (skilltree.vampire_sets().get(set) == 0) skilltree.set_blade_level(weapon, 1);
         call.game.player.sets = .{ .set = set, .levels = skilltree.vampire_sets() };
+        return "ok";
+    }
+    if (fight_form_cyborg.arm_of(weapon)) |arm| {
+        const skilltree = &call.game.skilltree;
+        skilltree.arms_undrawn = true;
+        if (skilltree.arm_level(arm) == 0) skilltree.set_blade_level(weapon, 1);
+        call.game.player.arms = .{ .held = arm, .levels = system_form_cyborg.levels(skilltree) };
         return "ok";
     }
     // a class the bag holds comes into the right hand, in the slot of the one in hand

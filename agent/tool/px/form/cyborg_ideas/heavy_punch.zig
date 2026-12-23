@@ -5,7 +5,7 @@ const palette = @import("palette");
 const Canvas = @import("../Canvas.zig");
 const form_fx = @import("../fx.zig");
 const form_saber = @import("../saber.zig");
-const punch = @import("../punch.zig");
+const form_punch = @import("../punch.zig");
 const ease = @import("engine:ease.zig");
 const cyborg_ideas = @import("../cyborg_ideas.zig");
 
@@ -170,7 +170,7 @@ pub fn today(cast: Cast, out: []Canvas) !void {
         _ = try cyborg_ideas.crab(c, cast, t, mob, &.{.{ .at = hit, .push = 22 }});
         const fist = [2]f64{ pose.x + 13, ground - 13 };
         const out_now = since(t, go);
-        if (out_now) |age| if (age < 11) punch.drive_trail(c, 3, age, fist[0], fist[1]);
+        if (out_now) |age| if (age < 11) form_punch.drive_trail(c, 3, age, fist[0], fist[1]);
         const knuckles = cast.mark("fist", pose);
         if (out_now == null and t > 6) {
             for (0..3) |k| {
@@ -184,9 +184,9 @@ pub fn today(cast: Cast, out: []Canvas) !void {
             .y = knuckles[1],
             .radius = 5,
         } else null);
-        if (out_now) |age| if (age < 11) punch.drive_flash(c, 3, age, fist[0], fist[1]);
+        if (out_now) |age| if (age < 11) form_punch.drive_flash(c, 3, age, fist[0], fist[1]);
         if (since(t, hit)) |age| if (age < 18) {
-            punch.impact(c, 3, age * 2 / 3, fist[0] + 6, fist[1]);
+            form_punch.impact(c, 3, age * 2 / 3, fist[0] + 6, fist[1]);
         };
     }
 }

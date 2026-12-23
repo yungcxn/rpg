@@ -1,0 +1,3 @@
+name | Hive egg
+rule | Leave it and there are more every few seconds.
+fight | Two larvae come out of the egg and are cut down; he strikes the egg before the third.

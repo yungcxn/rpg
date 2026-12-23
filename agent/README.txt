@@ -28,8 +28,8 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   hash.zig and dither.zig the u32 hashes and the 4x4 bayer cpu and gpu share), perf.zig and
   frame_stats.zig (the clock and frame numbers it ships), draw.zig and input.zig (what the game
   hands it, what the platform reports), cull.zig and Sorted.zig (the frame's y sorted sprites),
-  pace.zig (real seconds into fixed ticks, the frame time), daylight.zig, vecmath.zig, ease.zig,
-  Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
+  pace.zig (real seconds into fixed ticks, the frame time), daylight.zig, vecmath.zig, trig.zig,
+  ease.zig, Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
   (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, bank.zig
@@ -237,6 +237,6 @@ lessons, chip references, reference recordings), references (picks per asset fro
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
 plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-leopard form-fighter
-form-turtle form-dragon form-alien form-spider form-zombie form-armour
-form-scarecrow form-horse form-gargoyle form-pirate form-diver (the ideas per morph), combat,
+form-turtle form-dragon form-alien form-spider form-zombie form-horse
+form-gargoyle form-pirate form-diver (the ideas per morph), combat,
 world, ui, sound, ideas.

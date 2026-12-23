@@ -1,0 +1,3 @@
+name | Bear
+rule | When he stands up he hits hardest, and only then his belly is open
+fight | On four legs the cut does nothing, his fall costs two hearts; the next time he stands, he is cut in the belly

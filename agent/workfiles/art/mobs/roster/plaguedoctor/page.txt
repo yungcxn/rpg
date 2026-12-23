@@ -1,0 +1,3 @@
+name | Plague doctor
+rule | His cloud stays where the flask broke, so do not fight there.
+fight | One flask breaks on you and costs a heart; you leave the cloud, get past the next and cut him down.

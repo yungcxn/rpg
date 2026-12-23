@@ -1,0 +1,39 @@
+# marchers: a skull on crab legs. W s u bone, r w raw flesh. one drawing for every side: they always look at you
+cell walk1 at 9 12
+......sWWss.......
+.....sWWWsssu.....
+....sWWWssssuu....
+....sWWsssssuu....
+....skkksskkku....
+.rrrskrkssrkkuwww.
+rrrrsskksskksuwwww
+rr..rsssksssuw..ww
+rr.rruukkkuuwww.ww
+.r.rr.WkWkWk.ww.w.
+..rr..sksksk..ww..
+..rr..........ww..
+..r............w..
+cell walk2 at 9 13
+rr.rr........rr.ww
+rr.rr........rr.ww
+rrrrr.sWWss..rrwww
+.rrr.sWWWsssu.www.
+..rrsWWWssssuuww..
+..rrsWWsssssuuww..
+...rskkksskkkuw...
+....skrkssrkku....
+.rrrsskksskksuwww.
+rr..rsssksssuw..ww
+r...kkkkkkkkkk...w
+....krrrrrrrrk....
+....kWkWkWkWkk....
+.....skskskskk....
+cell dead at 9 6 noink
+....kkkkk...kkkk..
+..kksWWskk.kssukk.
+.krsWsssk.kssssukr
+krksskkkuk.krkksuk
+kwksskrruukkrrkukw
+.kkuuskkkwrrkksukk
+..kkkrrwwrrrwwkkk.
+....wwrrrrrwww....

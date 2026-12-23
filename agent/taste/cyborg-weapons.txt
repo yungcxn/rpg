@@ -67,3 +67,53 @@ taste cyborg-weapons: the user's verdicts on the cyborg's weapons from page cybo
   already. if needed split each weapon light and heavy for this. so all weapons, all levels, all
   sounds, and if choosing, make accordingly so i have all in one place with a certain logic. use
   agents"
+
+page cyborg-weapons-2, its chapters by number; the pictures not named are "nice" ("what i not spoke
+about is nice") and "try to have what i liked visually as exact as possible in the game"
+2026-12-23 no the load time (1): "enlarge the load time please drastically to make loading
+  rewarding for the buster. i dont like the heat sound. same for the load time of the fist, they
+  should be equal"; q and a: "5s, dont forget that charging the cyborg usually allows full movement
+  like in megaman x"
+2026-12-23 no the rockets' sound (2): "the rocket sounds do not make sense its not fitting"
+2026-12-23 no the saber's sound and shape (3, 4): "the saber sound aswell does not fit. i dont need
+  a different sound after the hits, it should be the same sounds for the hits only, but your sound
+  is horrible at this place. and they should differ more across levels. its not sounding like a
+  saber. and i see that the saber is not formed like a saber from zero from mmx series, its should
+  smear so much at hits aswell that it looks like its moon shaped a bit. suggest new ones in a
+  round 4). you may have different sounds ofc at hit s and hit end or effect appliance but they
+  should fit somehow. the rest of the saber is extremely well done"
+2026-12-23 mixed the buster (6): "heavy: how about we change the mechanic and the charging is not
+  held but you press the key in some intervals and the player hits it and it charges a level up,
+  and if you hit e.g. the max level count, it will automatically should , but else you need to wait
+  as its then really slowly easing-out-acceleratedly shooting? find perfect mechanics and a good
+  press experience here. and the sounds for the buster are also off for heavy and light somehow.
+  and id like in the buster shots to have circling subprojectiles around the main projectile to
+  cleanly go around like saturn rings and not outside of it"
+2026-12-23 unclear the punch's heavy (8): "i dont get what you mean by timing here. and heavy
+  aswell"; q and a: "that which is mechanically the most fun and rewarding without introducing
+  extra mob sprite frames for all"
+2026-12-23 no the staff's sound (9): "sounds are horrible, but the levels in sound for hitting and
+  jumping are brilliant. it just sounds too sad"
+2026-12-23 no the fangs' sound (10): "also too sad sounds. and sounds a bit like farting"
+2026-12-23 yes the fangs' heavy (11): "lets do the drag"
+2026-12-23 no the hot iron (12): "do the hot iron again i dont like those 3. more orientation on
+  what i said last round please. the pot is the nearest light mechanic wise, but its heavy is
+  boring and the weapon graphics are boring and the projectile must fly a bit behind the player or
+  in front of him not so much in front of him tho. sound again sad"
+2026-12-23 mixed the wheel (13): "i wanted to have the heavy to get the wheel out and have me move
+  freely, rest of the mechanics is nice, but it should drag the enemies and cost constant stamina a
+  bit, and releasing it if the wheel is in a hot state pushes it out like you showed in the drive.
+  and sounds again bad"; q and a: "in front, foes hooked, and direction change is impossible"
+2026-12-23 yes the umbrella (14): "C, sounds are okayish, could be finetuned. and i want a good
+  plan on the mechanical side how the drop and hit and direction change etc can be made satisfying
+  and clean and controllable. heavy: hold on or let go. the jump is not part of its mechanic. it
+  should not be too op so there should be a penalty on its use somehow. or the mechanic should be
+  made hard"
+2026-12-23 mixed the thrower (15): "the thrower, but cut the foot part from it and think abut the
+  heavy better i really need better mechanics here"
+2026-12-23 yes the glass pipe (16) and the drill (17): "think about the sounds for 17, but both are
+  fully brilliant. i like the way of the spin this reduced extra mob sprites by just using the
+  directions. i dont like the drill textures across levels tho they are boring a bit, i chose the
+  lance"
+2026-12-23 yes the tuning fork (18): "sounds are nice the change across levels is brilliant"
+2026-12-23 rule every weapon: "if mechanics seem unclear, q&a me. i want clear mechanics!"

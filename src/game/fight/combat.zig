@@ -31,11 +31,19 @@ pub const Weapon = enum(u8) {
     vein,
     shadow,
     bloodslash,
-    beam_blue,
-    beam_red,
-    beam_green,
-    cannon,
+    // the cyborg's arms, their levels by Class.raised (fight/form/cyborg.zig)
+    saber,
+    buster,
     punch,
+    staff,
+    fangs,
+    iron,
+    wheel,
+    umbrella,
+    thrower,
+    pipe,
+    drill,
+    fork,
 };
 pub const Arms = std.EnumSet(Weapon);
 
@@ -108,12 +116,21 @@ pub const Move = enum(u8) {
     // Glowy's: the thrown blade caught plain, or caught into a cut (system/weapon/Glowy.zig)
     caught,
     catch_cut,
-    // the cyborg's cannon and punch let go at each charge level (fight/form/cyborg.zig)
-    level1,
-    level2,
-    level3,
-    level4,
-    level5,
+    // a load let go at each stage (fight/form/cyborg/load.zig)
+    stage1,
+    stage2,
+    stage3,
+    stage4,
+    stage5,
+    // free for each of the cyborg's arms to name in its own file: they land as a light, as a heavy
+    arm_light1,
+    arm_light2,
+    arm_light3,
+    arm_light4,
+    arm_heavy1,
+    arm_heavy2,
+    arm_heavy3,
+    arm_heavy4,
 };
 
 // a class uses its first Class.lights
@@ -151,11 +168,13 @@ pub fn weight(move: Move) Weight {
     return switch (move) {
         .flurry => .graze,
         .light1, .light2, .light3, .light4, .late_light, .roll_attack, .sprint_attack => .light,
-        .back_cut, .side_cut, .whirl, .reel, .reach_level, .level1, .level2 => .light,
+        .back_cut, .side_cut, .whirl, .reel, .reach_level, .stage1, .stage2 => .light,
         .parry, .charge, .channel, .howl, .run_hop, .caught => .light,
-        .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .reach_run, .level3, .level4 => .heavy,
+        .arm_light1, .arm_light2, .arm_light3, .arm_light4 => .light,
+        .heavy, .heavy2, .late_heavy, .lunge, .rip, .leap, .reach_run => .heavy,
+        .stage3, .stage4, .arm_heavy1, .arm_heavy2, .arm_heavy3, .arm_heavy4 => .heavy,
         .catch_cut, .channeled => .heavy,
-        .charged, .riposte, .finisher, .level5 => .big,
+        .charged, .riposte, .finisher, .stage5 => .big,
     };
 }
 
@@ -165,7 +184,6 @@ pub const Cast = enum(u8) {
     fork,
     fork_big,
     howl,
-    shot,
     // the class's own system does it (system/weapon/), off the move's ticks
     own,
     twin_balls,
@@ -354,7 +372,35 @@ pub const Niche = struct {
     extends: ?Move = null,
     // the move the chain goes on into from the second level on instead (Bloodslash's storm)
     from_second: ?Move = null,
+    // stamina the move costs each tick it runs, in health.part; empty, a held move lets go
+    drain: u16 = 0,
 };
+
+/// what one attack key of an arm does, as data; an empty one does nothing
+pub const Key = struct {
+    // the press starts it
+    tap: ?Move = null,
+    // in its place: the stick pushed, out of a dash, out of a run
+    pushed: ?Move = null,
+    rolled: ?Move = null,
+    ran: ?Move = null,
+    // in place of all of them: a foe laid open in reach
+    opened: ?Move = null,
+    // the key still held as the pressed move's wind up ends goes on into it (no tap: the press
+    // starts it); it runs, `Niche.walk` free and the facing kept, until the key is let go
+    hold: ?Move = null,
+    // what the held move let go turns into, null: he stands free
+    let_go: ?Move = null,
+    // held it loads in any mode and goes off as it is let go: the tap, or its stage's move
+    loads: bool = false,
+
+    pub fn starts(self: Key) ?Move {
+        return self.tap orelse self.hold;
+    }
+};
+
+/// swap_cancels: the swap key cuts a move from its cancel tick on
+pub const Keys = struct { light: Key = .{}, heavy: Key = .{}, swap_cancels: bool = false };
 
 pub const Spec = struct {
     windup: u16,
@@ -467,9 +513,10 @@ pub const Class = struct {
     // (`Edge`); heavies open a tucked or braced mob in one blow
     hone: u16 = 0,
     guard_break: bool = false,
-    // the attack key charges while held in any mode, its release goes off at the level the
-    // hold reached (`Move.level1` on; the cyborg's cannon and punch)
-    released: bool = false,
+    // an arm says its presses itself; null: the keys every blade has
+    keys: ?Keys = null,
+    // the moves at the second and third weapon level, null: the first's at every level
+    raised: ?*const [2]Table = null,
     // each light in a row comes sooner and reaches further, up to `momentum_steps`; any other
     // move or a pause drops it (Well Chain)
     momentum: bool = false,

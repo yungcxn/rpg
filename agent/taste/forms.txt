@@ -83,3 +83,80 @@ werewolf:
 2026-12-23 no the wolf's bodies, all five sets: "the werewolf should also be fulle redone with
   levels 2 and 3, you may also suggest with level 1 for the new half of the batch"; "i did not
   like that level 3 face changed so much" (one face through all levels)
+
+bodies by morph (cyborg, vampire, leopard: own files; a picked morph's rounds are cut, its picture
+is in workfiles/art/picks):
+2026-12-23 rule, rounds: "what i really choose now does not need a second round. what i want
+  merged or new needs a new round with at least 3 suggestions"
+2026-12-23 mixed diver: "im in love with H, the reef head, but please play more with the levels and
+  the corals. corals are often also colored. i want more differences between levels there. suggest
+  different level paths"
+2026-12-23 no zombie: "should be done again, i liked the graphics of C and E, but the heads are not
+  based on the players, which is what i wanted. a player head variant. and i miss differences
+  between levels. suggest different bodies, not only 2, with levels ofc" (c Long Arm, e Pincushion)
+2026-12-23 mixed werewolf: "i love the dark haunches, but allow multiple different level sets wrt
+  colors and little enhancements, i think levels are still a bit boring. but form and base idea of
+  dark haunch is really nice. multiple suggestions here" (d)
+2026-12-23 mixed turtle: "snapper is nice. but maybe suggest different colors, distinct from those
+  paths you chose for those in the review. and on the side he is quite fat" (b)
+
+second pages (2026-12-23, bodies-2; the answers with the next round asked for in the same breath):
+2026-12-23 no wolf heads: "you just patched the same head on all changes, think about head
+  adjustments aswell. for all" (the brown head was the same px on all five coats: eyes and muzzle
+  stay the face, crown, ears, cheeks, nape and colour belong to the coat)
+2026-12-23 mixed turtle: "black gold, but i still dont relly love it idk" (a)
+2026-12-23 no zombie: "new rounds, i dont get why you make the player so fat, A and B are okay but
+  too fat and misaligned" (trunks 20 to 24 px wide on a player of 13)
+2026-12-23 mixed diver: "lets do D, but level 2 is too wide and both level 2 and 3 could use
+  different coral types without overloading the character like in A. i like the glow in level 3, id
+  like more colors there tho. the theme down in the depths is brilliant" (e of the strips)
+2026-12-23 no pirate, the same ask twice: "wanted the red coat as is and to build your ideas arount
+  that. can you do that? the form and details should be the same. but the hat must be different, and
+  you can suggest different hats with different full color revamp sets" (the coat had been redrawn
+  in every set: what he loves stays to the px)
+
+third pages (2026-12-23, bodies-3; "what i chose and liked record them no new rounds there"):
+2026-12-23 no wolf, the third time: "again, the products are not really good" (new heads on the old
+  body; new concepts next, no tweak of these)
+2026-12-23 mixed turtle: "warrior but new round he is too big in size and his turtle shell should
+  enhance aswell better. and lets do a recoloring here aswell" (d)
+2026-12-23 mixed zombie: "lets mix chained and blade. the blade is looking a bit uncanny in the body
+  tho, size it a bit smaller and adjust its physics, then also put 1-2 chains behind the player but
+  real physics should be applied here to have them dragged around as an entity thats nice. 1 chain
+  level 2 2 level 3" (d and e)
+2026-12-23 mixed diver: "can you use whips level 3 on diver fan and antler level 2? id like to have
+  A this way. and the tips of level 3 are weird try "colors" a different way with many different
+  level 3 ideas" (read wrong once: he meant the
+  Whips' level 3 as A's level 2, and A's antlers at level 3 with other colours on their tips)
+2026-12-23 mixed pirate: "i like the way you worked, but the hats are too high up creating a huge
+  forehead and the heads do not make it clear that he is a pirate, they are too extreme to be read
+  as a pirate head. try different hats" (the coat as is stands)
+
+fourth pages (2026-12-23, bodies-4):
+2026-12-23 yes werewolf: "on the prowl" (c: on all fours, half risen; his first yes in four rounds
+  came with a new build and stance, never with a new coat)
+2026-12-23 yes zombie: "in the back" (b)
+2026-12-23 yes vampire: "vampire right, done" (the duelist's hair; the night look with it)
+2026-12-23 yes pirate: "a c d f g are perfect. i want the same base and its hats per different
+  weapon ... choose the best body across those and put the hats on them interchangeable. d or g
+  body. you choose" (d chosen: his bare chest shows the pistols, g's beard hides them)
+2026-12-23 mixed turtle: "purple thorn shell, but the base turtle and its levels are boring and have
+  no changes sadly. look at the other morphs" (his body was the same px at all three levels)
+2026-12-23 no diver: "read again my message last round, i did not want level 3 whips behind, i
+  wanted the corals from the first rounds. but the light on him is extremely nice there. and level 2
+  is also not what i wanted read again. do diver rounds again" (h's light on helmet and collar)
+
+fifth pages (2026-12-23, bodies-5):
+2026-12-23 mixed turtle: "sheds his skin but a bit enhance the thorns more across levels. so one
+  round there with multiple horn enhancement recommendations" (d: brown skin, purple under rags,
+  dark with light in the cracks)
+2026-12-23 yes diver: "diver is done: light on him, but the level 2 is the corals and effect of the
+  first reef on level 2 sprite. show me pls the diver once before finishing and polish the side
+  sprites, show all directions" (a; e's red reef with its pale ends on the bronze man)
+
+sixth pages (2026-12-23, bodies-6):
+2026-12-23 yes diver: "diver done, perfect" (all four facings as shown)
+2026-12-23 mixed turtle: "id like sawback. redo the face tho i dont like it its a bit primitive and
+  the horns on the shell should be everywhere not only one line which looks funny on the sideways
+  sprite" (e; the head was one flat 12 px mask split down the middle in two tones, the teeth stood
+  only on the shell's outline)

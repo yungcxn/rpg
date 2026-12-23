@@ -1,0 +1,29 @@
+like j1_down
+part shl at 13 26 move late z 10
+.....kkkk..
+...kkWWyyk.
+.kkWWWyyybk
+kWWWyyyyybk
+kWWyyyyybbk
+kyyyyyybbk.
+.kyyyybbk..
+..kkkkkk...
+part shr at 40 26 move late z 10
+.kkkk......
+kyyybkkk...
+kyyyybbbkk.
+kyyyybbbbnk
+kyyybbbbnnk
+.kyybbbnnnk
+..kbbbnnnk.
+...kkkkkk..
+part cuffl at 15 35 on arml z 6
+.kkkkkkkk.
+kWWyyyybbk
+.kkkkkkkk.
+..........
+part cuffr at 39 35 on armr z 6
+.kkkkkkkk.
+kyyyybbnnk
+.kkkkkkkk.
+..........

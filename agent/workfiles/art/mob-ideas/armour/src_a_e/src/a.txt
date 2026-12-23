@@ -1,0 +1,301 @@
+== down 1
+beat breath 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+beat lag 0,0 0,0 0,0 0,1 0,0 0,0 0,-1 0,0
+part legl at 25 39 z 1
+.kybbkkk
+.kybbkk.
+.kybnk..
+kkkkkk..
+kyybbk..
+kyybbk..
+kyybnk..
+kybbnk..
+part legr at 33 39 z 1
+kybnk.
+kybnk.
+kbbnk.
+kkkkkk
+kybbnk
+kybbnk
+kybbnk
+kybbnk
+part trunk at 25 30 move breath z 3 cover 1
+..kkkkkkkkkk..
+.kybbbbbbbbnk.
+.kyybbbbbbnnk.
+.kybbbbbbbnnk.
+.kbbbbbbbnnnk.
+..kbbbbbnnnk..
+..kkkkkkkkkk..
+..kkuussuukk..
+...kkkkkkkk...
+part arml at 21 31 on trunk move lag z 5
+..kkkk
+.kyybk
+kyybbk
+kybbnk
+kbbnnk
+.kkkkk
+.kWWkk
+.kkkkk
+kkkkk.
+kyybk.
+kybnk.
+kbbnk.
+.knk..
+flip armr of arml at 37 31 on trunk move lag z 5 dim yb
+part head at 26 20 on trunk z 7
+.....kk.....
+...kkybkk...
+..kbbybnbk..
+.kybbybnbnk.
+.kybbybnbnk.
+kbybbybnbbnk
+kyybbbbbbnnk
+kykkkkkkkknk
+kbkkkkkkkknk
+kbkkkkkkkknk
+kbkkkkkkkknk
+kbbkkkkkkbnk
+.kbbnnnnnnk.
+..kkkkkkkk..
+flame face at 28 27 on trunk z 8 seq 0 1 2 2 1 0 0 0
+knnnynnk
+kkkyykkk
+kkkWWykk
+kkyWWykk
+kkyWWykk
+-
+knnnnnnk
+kkkkykkk
+kkkWWykk
+kkyWWykk
+kkyWWykk
+-
+knnnnnnk
+kkkkkkkk
+kkkkykkk
+kkyyWykk
+kkyWWykk
+== down 2
+part legl at 24 39 z 1
+..kybbk
+..kybnk
+kkkkkkk
+kyyybbk
+kyybbnk
+kkkkkkk
+.kyybnk
+.kybbnk
+part legr at 33 39 z 1
+kybnk..
+kbbnk..
+kkkkkkk
+kybbbnk
+kybbnnk
+kkkkkkk
+kybbnk.
+kybbnk.
+part arml at 19 30 on trunk move lag z 5
+...kkkkk
+.kkyyybk
+kyyybbbk
+kyybbbnk
+kybbbnnk
+.kkkkkkk
+.kyybbnk
+.kbbnnnk
+..kkkkkk
+..kWWkkk
+.kkkkkk.
+.kyybbk.
+.kybbnk.
+.kbbnnk.
+..knnk..
+flip armr of arml at 37 30 on trunk move lag z 5 dim yb
+== down 3
+part arml at 18 29 on trunk move lag z 5
+....kkkkk
+..kkyyybk
+.kyyybbnk
+.kyybbnnk
+.kkkkkkkk
+kyyybbnnk
+kyybbnnnk
+kkkkkkkkk
+.kyybnnkk
+.kbbnnnkk
+..kWWkkkk
+..kkkkkk.
+..kyybbk.
+..kybbnk.
+..kbbnnk.
+...knnk..
+flip armr of arml at 37 29 on trunk move lag z 5 dim yb
+part head at 26 18 on trunk z 7
+.....kk.....
+....kybk....
+....kybk....
+..kkbybnkk..
+.kbbbybnbnk.
+.kybbybnbnk.
+.kybbybnbnk.
+kbybbybnbbnk
+kyybbbbbbnnk
+kykkkkkkkknk
+kbkkkkkkkknk
+kbkkkkkkkknk
+kbkkkkkkkknk
+kbbkkkkkkbnk
+.kbbnnnnnnk.
+..kkkkkkkk..
+part rim at 25 30 on trunk z 9
+kk..........kk
+kykk......kkbk
+kyybkkkkkkbbnk
+.kyybbbbbbnnk.
+..kkkkkkkkkk..
+== right 1
+beat breath 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+beat lag 0,0 0,0 0,0 0,1 0,0 0,0 0,-1 0,0
+part legf at 32 39 z 1
+knnnk..
+knnnk..
+knnnk..
+kkkkk..
+knnnk..
+knnnk..
+knnnnk.
+knnnnnk
+part legn at 27 39 z 2
+kbnnnk..
+kbnnnk..
+kbnnnk..
+kkkkkk..
+kyybbk..
+kyybnk..
+kyybbkk.
+kyybbbbk
+part trunk at 26 30 move breath z 3 cover 1
+..kkkkkkkkkk..
+.knnnnnnnnbbk.
+.knnnnnnbbbbbk
+.knnnnnnbbbbbk
+.knnnnnnbbbbnk
+..knnnnnbbbnk.
+..kkkkkkkkkk..
+..kuuuuuuuwk..
+..kkkkkkkkkk..
+part arm at 27 32 on trunk move lag z 9
+..kkkk.
+.kyyybk
+kyyybbk
+kyybbnk
+kybbnnk
+.kkkkk.
+.kWWkk.
+.kkkkkk
+.kyyybk
+.kyybbk
+.kybbnk
+..kkkk.
+part head at 25 20 on trunk z 7
+....kkkkkk....
+..kkyyybbbkk..
+.kyyybbbbbbnk.
+.kyybbbbbbbbnk
+kyybbbbbbbbbnk
+kyybbbbbbbbbnk
+kyybbbnkkkkkk.
+kyybbbnkkkkkk.
+kyybbbnkkkkkk.
+kybbbbnkkkkkk.
+kybbbbnkkkkkk.
+.kbbbbbbbbbbnk
+.kkbbbbbbbbnk.
+...kkkkkkkkk..
+flame face at 33 26 on trunk z 8 seq 0 1 2 2 1 0 0 0
+kykk
+kyyk
+yWyk
+yWWy
+yWWy
+-
+kkkk
+kykk
+kyyk
+yWWk
+yWWy
+-
+kkkk
+kkkk
+kyyk
+yWyk
+yWWy
+== right 2
+part legn at 26 39 z 2
+.kbnnnk..
+.kbnnnk..
+kkkkkkkk.
+kyyybbbk.
+kyybbbnk.
+kkkkkkkk.
+.kyybbkk.
+.kyybbbbk
+part arm at 23 31 on trunk move lag z 9
+...kkkkkk.
+.kkyyybbbk
+.kyyyybbbk
+.kkkkkkkkk
+.kyyybbbnk
+.kyyybbbnk
+.kyybbbnnk
+..kkkkkkk.
+....kWWkk.
+....kkkkkk
+....kyyybk
+....kyybbk
+....kybbnk
+.....kkkk.
+== right 3
+part arm at 22 30 on trunk move lag z 9
+....kkkkkk..
+..kkyyybbbk.
+.kyyyybbbbk.
+.kkkkkkkkkk.
+kyyyybbbbnnk
+kyyybbbbbnnk
+.kkkkkkkkkk.
+.kyyybbbbnk.
+.kyybbbbnnk.
+..kkkkkkkk..
+.....kWWkk..
+.....kkkkkk.
+.....kyyybk.
+.....kyybbk.
+.....kybbnk.
+......kkkk..
+part head at 24 18 on trunk z 7
+....kkkkkkk....
+..kkyyyyybbk...
+.kyyybkkkkkkkk.
+.kybkkyyybbbkk.
+kyykyyybbbbbnk.
+kybkyybbbbbbbnk
+kykyybbbbbbbbnk
+kbkyybbbbbbbbnk
+.kkyybbnkkkkkk.
+..kyybbnkkkkkk.
+..kyybbnkkkkkk.
+..kybbbnkkkkkk.
+..kybbbnkkkkkk.
+...kbbbbbbbbbnk
+...kkbbbbbbbnk.
+.....kkkkkkkk..
+part rim at 25 29 on trunk z 8
+kk.............
+kyk.........kkk
+kyykk......kbbk
+.kyybkkkkkkbbnk
+.kybbbbbbbbbnk.
+..kkkkkkkkkkk..

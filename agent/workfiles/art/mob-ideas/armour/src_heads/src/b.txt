@@ -1,0 +1,267 @@
+== down 1
+beat lift 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+part neck at 28 24 on trunk z 7
+kkkkkkkk
+kkkkkkkk
+part lip at 28 25 on trunk z 9
+kwkkkkwk
+koouuuwk
+koouuwwk
+koouuwwk
+flame fire at 29 21 on trunk z 8 seq 0 0 1 1 2 2 1 0
+eWWWWe
+eWWWWe
+eWWWWe
+.eWWe.
+..ee..
+-
+eeWWWe
+eWWWWe
+eWWWWe
+.eWWe.
+..ee..
+-
+eWWWee
+eWWWWe
+eWWWWe
+.eWWe.
+..ee..
+part lid at 28 18 on trunk move lift z 10
+.kkkkkk.
+kooouuwk
+koouuwwk
+kkkkkkkk
+== down 2
+part lid at 27 16 on trunk move lift z 10
+.kkkkkkkk.
+koooouuuwk
+koouuuuwwk
+kssssssook
+kkkkkkkkkk
+part shl at 17 26 on trunk z 10
+.kkkkkkkkk
+koooouuuuk
+koooouuuwk
+koouuuuwwk
+kssssssook
+kkkkkkkkkk
+flip shr of shl at 37 26 on trunk z 5
+part arml at 20 33 on trunk z 9
+kkkkkkk
+.knnnkk
+.knnnkk
+.kkkkkk
+.koouwk
+.kouuwk
+.kkkkkk
+flip armr of arml at 37 33 on trunk z 4 dim ou
+part trim at 25 34 on trunk z 8
+kssssssssooook
+.kkkkkkkkkkkk.
+part lip at 27 25 on trunk z 9
+kkkkkkkkkk
+kssssssook
+koouuuuwwk
+kouuuuwwwk
+== down 3
+part lid at 27 16 on trunk move lift z 10
+.kkkkkkkk.
+kuuuuwwwwk
+kuuwwwwwwk
+kssssssook
+kkkkkkkkkk
+part lip at 27 24 on trunk z 9
+kkkkkkkkkk
+kssssssook
+kuuwwwwwwk
+kuuwwwwwwk
+kkkkkkkkkk
+part shl at 17 25 on trunk move hover z 10
+.kkkkkkkk
+kuuuuuuwk
+kuuuuwwwk
+kuuuwwwwk
+ksssssook
+kkkkkkkkk
+flip shr of shl at 38 25 on trunk move hover z 5
+part arml at 18 30 on trunk z 9
+..kkkkkk
+.eWWWWWe
+eeWWWWWe
+.kkkkkkk
+.kuuwwkk
+.kuwwwkk
+.ksssokk
+.kkkkkkk
+.kuwwwkk
+.kkkkkkk
+flip armr of arml at 38 30 on trunk z 4
+part glovel at 18 39 on arml move hand z 11
+.kkkkkk
+kuuuwwk
+kuuwwwk
+kuwwwwk
+kukuwwk
+.k.k.k.
+flip glover of glovel at 39 39 on armr move hand z 6
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kuuuwwwwwwwwwk
+kuuwwwwwwwwwwk
+kuuwwwwwwwwwwk
+kssssssssooook
+.kkkkkkkkkkkk.
+.keeWWWWWWeek.
+.kkkkkkkkkkkk.
+.kuuwwkkwwwwk.
+.kssssskkoook.
+.kkkkkkkkkkkk.
+drop trim
+part neck at 27 23 on trunk z 7
+kkkkkkkkkk
+kkkkkkkkkk
+flame fire2 at 27 21 on trunk z 8 seq 0 0 1 1 2 2 1 0
+.eWWWWWWe.
+eeWWWWWWee
+.eWWWWWWe.
+..kkkkkk..
+-
+eeWWWWWWe.
+.eWWWWWWee
+.eeWWWWee.
+..kkkkkk..
+-
+.eWWWWWWee
+eeWWWWWWe.
+.eWWWWWWe.
+..kkkkkk..
+beat hover 0,0 0,0 0,0 0,0 0,-1 0,-1 0,0 0,0
+== right 1
+beat lift 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+part neck at 28 24 on trunk z 7
+kkkkkkk
+kkkkkkk
+part lip at 28 25 on trunk z 9
+kwkkkkwk
+koouuuwk
+koouuwwk
+koouuwwk
+flame fire at 29 21 on trunk z 8 seq 0 0 1 1 2 2 1 0
+eWWWWe
+eWWWWe
+eWWWWe
+.eWWWe
+..eee.
+-
+eeWWWe
+eWWWWe
+eWWWWe
+.eWWWe
+..eee.
+-
+eWWWee
+eWWWWe
+eWWWWe
+.eWWWe
+..eee.
+part lid at 28 18 on trunk move lift z 10
+.kkkkkk.
+kooouuwk
+koouuwwk
+kkkkkkkk
+== right 2
+part lid at 27 16 on trunk move lift z 10
+.kkkkkkkk.
+koooouuuwk
+koouuuuwwk
+kssssssook
+kkkkkkkkkk
+part sh at 25 26 on trunk z 10
+.kkkkkkk..
+koooouuuk.
+koooouuuwk
+koouuuuwwk
+kssssssook
+kkkkkkkkkk
+part trim at 26 34 on trunk z 8
+.kooooosssssk
+..kkkkkkkkkk.
+part lip at 27 25 on trunk z 9
+kkkkkkkkk
+ksssssook
+koouuuuwk
+kouuuuwwk
+== right 3
+part lid at 27 16 on trunk move lift z 10
+.kkkkkkkk.
+kuuuuwwwwk
+kuuwwwwwwk
+kssssssook
+kkkkkkkkkk
+part lip at 26 24 on trunk z 9
+kkkkkkkkkkk
+ksssssssook
+kuuuwwwwwwk
+kkkkkkkkkkk
+kuuuwwwwwwk
+part sh at 24 25 on trunk move hover z 10
+..kkkkkk..
+.kuuuuuwk.
+kuuuuuwwwk
+kuuuuwwwwk
+kssssssook
+kkkkkkkkkk
+part arm at 25 30 on trunk z 9
+..kkkkkk
+.eWWWWWe
+eeWWWWWe
+.kkkkkkk
+.kuuwwk.
+.kuwwwk.
+.ksssok.
+.kkkkkkk
+..kuwwwk
+..kkkkkk
+part glove at 28 39 on arm move hand z 11
+kkkkkkk
+kuuuwwk
+kuuwwwk
+kuwwwwk
+kukuwwk
+.k.k.k.
+part trunk at 25 29 move breath z 3 cover 1
+..kkkkkkkkkk...
+.kwwwwwwwuuukk.
+.kwwwwwwwwwuuuk
+.kwwwwwwwwwwuuk
+.kwwwwwwwwwwwwk
+.kooooossssssk.
+..kkkkkkkkkkkk.
+..kkkeWWWWWWek.
+..kkkkkkkkkkkk.
+..kwwwwwwwwuwk.
+..kwwwwwwwwwwk.
+..kkkkkkkkkkkk.
+drop trim
+part neck at 27 23 on trunk z 7
+kkkkkkkkk
+kkkkkkkkk
+flame fire2 at 26 20 on trunk z 8 seq 0 0 1 1 2 2 1 0
+.eWWWWWWWe.
+.eWWWWWWWe.
+eeWWWWWWWee
+.eWWWWWWWe.
+..kkkkkkk..
+-
+eeWWWWWWWe.
+eeWWWWWWWe.
+.eWWWWWWWee
+.eeWWWWWee.
+..kkkkkkk..
+-
+.eWWWWWWWee
+.eWWWWWWWee
+eeWWWWWWWe.
+.eWWWWWWWe.
+..kkkkkkk..
+beat hover 0,0 0,0 0,0 0,0 0,-1 0,-1 0,0 0,0

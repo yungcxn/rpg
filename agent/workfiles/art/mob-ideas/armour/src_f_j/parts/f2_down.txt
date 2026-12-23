@@ -1,0 +1,45 @@
+like f1_down
+part arml at 13 25 on trunk z 7
+.....kkk...
+...kkbbbk..
+..kbbbbnnk.
+.kbbbbnnnnk
+kbbbbnnnnnk
+kbbbnnnnnnk
+kbbnnnnnnnk
+kssssoooook
+.kkkkkkkkk.
+..kbbnnnk..
+..kbbnnnk..
+...kkkkk...
+part gl at 13 35 on trunk move hang z 8
+.kkkkkkk.
+ksssooook
+.kbbnnnk.
+kbbbnnnnk
+kbbbnnnnk
+kbbnnnnnk
+.kbnnnnk.
+..kkkkk..
+part armr at 40 25 on trunk z 7
+...kkk.....
+..kbnnkk...
+.kbbbnnnk..
+kbbbnnnnnk.
+kbbbnnnnnnk
+kbbnnnnnnnk
+kbnnnnnnnnk
+koooouuuuuk
+.kkkkkkkkk.
+..kbbnnnk..
+..kbnnnnk..
+...kkkkk...
+part gr at 42 35 on trunk move hang z 8
+.kkkkkkk.
+kssooouuk
+.kbbnnnk.
+kbbnnnnnk
+kbbnnnnnk
+kbnnnnnnk
+.knnnnnk.
+..kkkkk..

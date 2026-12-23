@@ -1,0 +1,3 @@
+name | Pikeman
+rule | Past the point of his pike he has nothing left.
+fight | The first thrust reaches far; the player rolls along the shaft, he backs away and is cut down.

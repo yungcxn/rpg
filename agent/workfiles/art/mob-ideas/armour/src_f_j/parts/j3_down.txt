@@ -1,0 +1,29 @@
+like j2_down
+part b4 at 24 17 on b1 z 7
+.....kkkkkk.....
+...kkWWyybbkk...
+..kWWWyyyybbbk..
+.kWWWyyyyyybbbk.
+..kkkkkkkkkkkk..
+part shl at 12 24 move late z 10
+.....kkkkkk.
+..kkkWWyyybk
+.kWWWWyyyybk
+kWWWyyyyybbk
+kWWyyyyyybk.
+.kkkkkkkkk..
+.kWWyyyybk..
+.kWyyyybbk..
+..kyyybbk...
+...kkkkk....
+part shr at 40 24 move late z 10
+.kkkkkkk....
+kyyyybbbkk..
+kyyyyybbbbk.
+kyyyyybbbnnk
+.kyyyybbbnnk
+..kkkkkkkkk.
+..kyyybbbnk.
+..kyyybbnnk.
+...kbbbnnk..
+....kkkkk...

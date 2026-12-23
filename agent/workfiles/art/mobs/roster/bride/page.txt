@@ -1,0 +1,3 @@
+name | Bride
+rule | She comes only while you look away.
+fight | Twice he walks off and she stands closer; the third time he turns with her knife over him, she freezes, and he cuts her down.

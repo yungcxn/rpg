@@ -238,8 +238,8 @@ pub fn ring(layer: Canvas, of: ?kit.Color, tone: kit.Color) void {
     };
 }
 
-// while he draws the last bite a light runs from the guard to the tip
-fn glint(c: Canvas, reel: *const HitReel, step: HitReel.Step, load: f64) void {
+/// while he draws the last bite a light runs from the guard to the tip
+pub fn glint(c: Canvas, reel: *const HitReel, step: HitReel.Step, load: f64) void {
     const at = kit.polar(step.hand, step.angle, 5 + (reel.reach() - 5) * load);
     const long = 1 + 2 * load + 0.5 * float(reel.level);
     const tone = form_saber.levels[reel.level].bands[1];

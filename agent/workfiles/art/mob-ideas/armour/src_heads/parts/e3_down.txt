@@ -1,0 +1,141 @@
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+light 0 ....ee.e
+light 1 ..ee....
+light 2 eeeeWWeW
+light 3 ee..eeee
+light 4 WWeeWWWW
+light 5 ee.....e
+light 6 eeee..ee
+light 7 ....ee..
+light 8 ee..ee.e
+light 9 WWWWeeWW
+light A ..ee..e.
+light B eeWWeeWe
+light C WWeeWWeW
+light D ...ee...
+light E e....ee.
+light F e..eeee.
+light G eee..eee
+light H WeeeeWWe
+light I ooo..ooo
+light J oeeooooe
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kuuwoeWWoowwwk
+kuuwwoeWeowwwk
+kuwwwoeWWeowwk
+kuwwoeWWeowwwk
+.kwwwoeWoowwk.
+.kkkkoeWWokkk.
+.kwwwkkoWowwk.
+.kkkkkkkeokkk.
+.kuuwwkkowwwk.
+.kuwwwkkwwwwk.
+.kkkkkkkkkkkk.
+part arml at 20 33 on trunk z 9
+.kkkkkk
+.kkkkkk
+.kkkkkk
+kuwwwkk
+kuwwwkk
+kkkkkkk
+part armr at 37 33 on trunk z 4
+kkkkkk.
+kkkkkk.
+kkkkkk.
+kkuwwwk
+kkuwwwk
+kkkkkkk
+part shr at 37 26 on trunk z 5
+...01
+..0e1
+..e23
+.eW4e
+.eWWe
+eWWWe
+eWWeo
+eWeo.
+oee..
+.oo..
+part glovel at 18 37 on arml move hand z 11
+.kkkkkkk
+kuuuwwwk
+kuuwwwwk
+kkkkkkkk
+.kuuwwk.
+.kuwwwk.
+.kukwkk.
+..k.k...
+part glover at 38 37 on armr move hand z 11
+kkkkkkk.
+kuuuwwwk
+kuuwwwwk
+kkkkkkkk
+.kuuwwk.
+.kuwwwk.
+.kkwkuk.
+...k.k..
+part legl at 25 39 z 1
+.kouwkk
+.kouwkk
+.kouwkk
+.kouwkk
+koouuwk
+kouuuwk
+kouuwwk
+kouuwwk
+part legr at 32 39 z 1
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kouuwwk
+kuuuwwk
+kuuwwwk
+kuuwwwk
+part ring at 27 27 on trunk z 6
+.kkkkkkkk.
+kuuwwwwkkk
+kkkkkkkkkk
+part neck at 26 15 on trunk z 8
+...k........
+.kkwk.....k.
+.kuwk....kwk
+.kuuwk...kwk
+kuuuwk..kwwk
+kuuuwk..kwwk
+kuuwo..owwk.
+.kuuwo.owwk.
+.kuuwwowwwk.
+.kuwwwuwwwk.
+.kuwwwuwwk..
+..kwwwuwwk..
+...kkkkkk...
+part fire at 29 11 on trunk z 7
+...5...
+..657..
+..ee8..
+..eWe..
+.e9WeA.
+.eWWBe.
+eCWWWe.
+eWWWWe.
+eWWWWe.
+.eWWWe.
+.eWWWe.
+..WWWe.
+..eWe..
+...e...
+part firel at 21 26 on trunk z 10
+.DE..
+.Fe..
+.GHe.
+IeWe.
+JeWWe
+eWWWe
+oeWWe
+.oeWe
+..eeo
+..oo.

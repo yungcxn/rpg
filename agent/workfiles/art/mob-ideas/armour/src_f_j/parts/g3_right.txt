@@ -1,0 +1,35 @@
+like g3_down
+drop legs hip waist gapl handl gapr handr block pl disc
+like g1_right
+part hip at 26 37 z 2
+ppppppnnnnn
+ppppppnnnnn
+ppppnkknnnn
+.nnnk..knn.
+part pl at 20 22 on block move late z 6
+....kkkk......
+..kkiippkk....
+.kiiipppppk...
+kiippppppppk..
+kiippppppppnk.
+.kpppppppppnnk
+.kppppppppnnnk
+.kkkkkkkkkkkk.
+kpppppppppnnnk
+kppppppppnnnk.
+kpppppppnnnnk.
+.kpppppnnnnnk.
+..kpppnnnnkk..
+...knnnnkk....
+....kkkk......
+part gapl at 27 36 on block z 5
+kwkkk
+kwyyk
+kwykk
+part handl at 26 36 on gapl move hang z 7
+.kkkkkk.
+kyyybbnk
+kybbbnnk
+kbbbbnnk
+.kbbnnk.
+..kkkk..

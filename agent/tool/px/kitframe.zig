@@ -13,7 +13,7 @@ pub const out_dir = "agent/reference/kitframes";
 const vampire_face = "agent/workfiles/art/vampire/face_right.txt 5.9 0.4";
 const wolf_jaw = "0.5 9";
 
-const Shot = struct {
+pub const Shot = struct {
     shot: []const u8,
     file: []const u8,
     options: []const u8,
@@ -53,7 +53,7 @@ const own_jobs = [_]Job{
 };
 
 // the strips' cells (Env.cyborg_spec) and the head as the sheet has it (cyborg/sheet.txt)
-const cyborg_wide = "wide 3";
+pub const cyborg_wide = "wide 3";
 const cyborg_head = cyborg_wide ++ " paste neck agent/workfiles/art/cyborg/head_right.txt 8 11";
 
 // arsenal_<group>: the poses of cyborg/arsenal/<group>.py
@@ -179,29 +179,43 @@ pub fn command(ctx: *Ctx, out: *std.Io.Writer, names: []const []const u8) !void 
         var env = try ctx.environ.clone(arena);
         if (job.env_key.len > 0) try env.put(job.env_key, job.env_value);
         const tri = try std.fmt.allocPrint(arena, "{s}/{s}.tri", .{ out_dir, job.name });
-        const script = try std.fmt.allocPrint(arena, "agent/workfiles/blender/{s}", .{job.script});
         defer cwd.deleteFile(io, tri) catch {};
-        const export_py = "agent/workfiles/blender/export.py";
-        try blender(ctx, &env, &.{
-            "blender", "-b", "--factory-startup", "-P", export_py, "--", script, tri,
-        });
-        for (job.shots) |s| {
-            var words: std.ArrayList([]const u8) = .empty;
-            try words.appendSlice(arena, &.{ tri, s.shot });
-            var tokens = std.mem.tokenizeScalar(u8, s.options, ' ');
-            while (tokens.next()) |w| try words.append(arena, w);
-            var grid: std.Io.Writer.Allocating = .init(arena);
-            // the raster prints the whole grid, then fails on seam lint: the grid is kept, loudly
-            px_shot.raster_command(ctx, &grid.writer, words.items) catch |err| {
-                if (err != error.Structure) return err;
-                try out.print("WARNING px raster structure lint: {s} {s}\n", .{ job.name, s.shot });
-            };
-            const file = try std.fmt.allocPrint(arena, "{s}/r_{s}.txt", .{ out_dir, s.file });
-            try cwd.writeFile(io, .{ .sub_path = file, .data = grid.written() });
-            try out.print("wrote {s}\n", .{file});
-            try out.flush();
-        }
+        try export_shots(ctx, &env, job.script, tri);
+        for (job.shots) |s| try raster(ctx, out, tri, s);
     }
+}
+
+/// a blender script's shots, exported to `tri`
+pub fn export_shots(
+    ctx: *Ctx,
+    env: *const std.process.Environ.Map,
+    script: []const u8,
+    tri: []const u8,
+) !void {
+    const path = try std.fmt.allocPrint(ctx.arena, "agent/workfiles/blender/{s}", .{script});
+    const export_py = "agent/workfiles/blender/export.py";
+    try blender(ctx, env, &.{
+        "blender", "-b", "--factory-startup", "-P", export_py, "--", path, tri,
+    });
+}
+
+/// a shot of an export as its kit frame file
+pub fn raster(ctx: *Ctx, out: *std.Io.Writer, tri: []const u8, s: Shot) !void {
+    const arena = ctx.arena;
+    var words: std.ArrayList([]const u8) = .empty;
+    try words.appendSlice(arena, &.{ tri, s.shot });
+    var tokens = std.mem.tokenizeScalar(u8, s.options, ' ');
+    while (tokens.next()) |w| try words.append(arena, w);
+    var grid: std.Io.Writer.Allocating = .init(arena);
+    // the raster prints the whole grid, then fails on seam lint: the grid is kept, loudly
+    px_shot.raster_command(ctx, &grid.writer, words.items) catch |err| {
+        if (err != error.Structure) return err;
+        try out.print("WARNING px raster structure lint: {s} {s}\n", .{ tri, s.shot });
+    };
+    const file = try std.fmt.allocPrint(arena, "{s}/r_{s}.txt", .{ out_dir, s.file });
+    try std.Io.Dir.cwd().writeFile(ctx.io, .{ .sub_path = file, .data = grid.written() });
+    try out.print("wrote {s}\n", .{file});
+    try out.flush();
 }
 
 pub const commands = [_]PxCommand{

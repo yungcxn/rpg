@@ -1,0 +1,67 @@
+like h1_down
+drop arml armr r1 r2 r3 legs gap fl capp core
+part core at 27 31 z 0
+kkkkkkkkkk
+kkkkkkkkkk
+kkkkkkkk33
+kkkkkkkk33
+kkkkkkkkkk
+kkkkkkkkkk
+kkkkkkk2kk
+kkkkkkkkkk
+kkkkkkkkkk
+kkkkkkkkkk
+part legs at 27 41 z 1
+oouukkuww..
+souukkuww..
+oouukkuww..
+ouuwkkuww..
+oouukkuwww.
+ooouukkuwww
+part r3 at 25 38 move up1 z 2
+souuuuuuuuuuw
+ouuuwwwwwwwww
+part r2 at 26 35 move up2 z 3
+souuuuuuuuuw
+ouuuwwwwwwww
+part gap at 27 25 on r1 z 3
+uwkkkkkkkk
+uwkkkkkkkk
+uwkkkkkkkk
+uwkkkkkkkk
+uwkkkkkkkk
+kkkkkkkkkk
+kkkkkkkkkk
+part fl at 32 26 on r1 z 4
+..4..
+.WW..
+.WWi.
+iWWi.
+iiii.
+part r1 at 24 29 move up3 z 5
+ou............
+souu..........
+soouuuuuuuuuuw
+ouuuuwwwwwwwww
+.uuwwwwwwwwww.
+part arml at 26 31 on r1 z 7
+...kkk...
+..ksook..
+.kssoouk.
+ksssoouuk
+kssoouuuk
+.kkkkkkk.
+.kssoouk.
+.ksoouuk.
+.kkkkkk..
+ksssoouk.
+kssoouuk.
+.ksoouuk.
+..kkkkk..
+part capp at 24 21 on r1 move cap z 9
+.....ooou....
+...ssooouuu..
+..ssoouuuuuw.
+.soouuuuuwwww
+soouuww......
+souww........

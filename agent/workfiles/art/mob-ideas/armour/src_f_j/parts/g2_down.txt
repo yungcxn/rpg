@@ -1,0 +1,33 @@
+like g1_down
+part pl at 11 21 on block move late z 6
+..kkkkk........
+.kiipppkk......
+kiippppppkk....
+kiippppppppkk..
+kiippppppppppk.
+.kppppppppppppk
+.kpppppppppnnnk
+.kppppppppppnnk
+.kpppppppppnnnk
+.kpppppppppnnnk
+.kpppppppnnnnnk
+..kpppnppnnnnk.
+...kknnnnnkkk..
+.....kkkkk.....
+part disc at 37 23 on block move late z 6
+....kkkkk.
+...kiipppk
+..kiipppnk
+.kiippppnk
+kiipppppnk
+kpppppppnk
+kpppppppnk
+kppppppnnk
+.kpppnnnk.
+..knnnnk..
+...kkkk...
+part hip at 24 37 z 2
+.pppppnkkpppnnn.
+pppppnkkkkpppnnn
+ppppnkk..kkppnnn
+.pnnk......knnn.

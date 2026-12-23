@@ -103,7 +103,7 @@ pub fn him(
 fn sickle(c: Canvas, layer: Canvas, arm: Arm, before: f64, held: bit.Drill) void {
     const turned = arm.aim - before;
     if (@abs(turned) < 18) return;
-    const long = bit.length(held.look) * held.out;
+    const long = bit.length * held.out;
     const ramp = twist.threads[held.level];
     var u: f64 = 0;
     while (u <= 1) : (u += 0.015) {

@@ -23,8 +23,7 @@ weapons (swap key); the hooves are the horse's, the rider's weapon changes
 dash: the leap, over fences, small foes and shots, longer by gallop; never on to a big one. Gate: a
 wide gap or a closed level crossing, only at full gallop.
 keeps apart: the wolf runs after one that flees, the horse draws lines through the field and turns
-wide; the scarecrow can not stop, the horse can and is then only bones. The rider is nobody: no
-name, no horseman of a tale.
+wide, and once it stops it is only bones. The rider is nobody: no name, no horseman of a tale.
 first tests: a bone horse at sprite size on grass (32 px long at most; ribs and legs of 1 px with an
 ink edge, from below and from the side), beside the dragon's body; gallop in four facings; turning.
 the look's risk: bones on lime grass flicker: big shapes first, skull, rib cage, spine, no lone px.

@@ -42,6 +42,9 @@ pub const of_white_light = swap: {
     break :swap map;
 };
 
+/// taut it keeps the light of a blow, slack it only stops it
+pub const Mood = enum { easy, taut, slack };
+
 pub const Look = struct {
     at: [2]f64,
     aim: f64,
@@ -59,6 +62,7 @@ pub const Look = struct {
     gone: f64 = 0,
     // a blow on the cloth: 1 as it lands
     dent: f64 = 0,
+    mood: Mood = .easy,
     // the point is hidden below this row
     sunk: ?f64 = null,
 };
@@ -106,8 +110,9 @@ pub fn rib_end(how: Look, side: f64) [2]f64 {
 
 pub fn draw(c: Canvas, how: Look) void {
     const frame = frame_of(how);
-    const wide = (1.8 + 11.4 * how.open + 1.5 * how.dent) * how.size;
-    const deep = (13 - 6 * how.open + 3 * how.full - 3.5 * how.dent) * how.size;
+    const limp: f64 = if (how.mood == .slack) how.open else 0;
+    const wide = (1.8 + 11.4 * how.open + 1.5 * how.dent - 1.6 * limp) * how.size;
+    const deep = (13 - 6 * how.open + 3 * how.full - 3.5 * how.dent + 2.6 * limp) * how.size;
     const long = length(how) - 2 * how.dent;
     var u: f64 = -4;
     while (u < long + 5 * how.grown) : (u += 0.5) {
@@ -157,13 +162,23 @@ fn cloth(c: Canvas, how: Look, frame: Frame, size: Size) void {
                 if (lit) break :pick .pink;
                 break :pick .purple;
             };
-            frame.put(c, u, v, tone);
+            frame.put(c, u, v, if (how.mood == .slack) dull(tone) else tone);
         }
         if (panel < 0.17 and how.open > 0.5) {
             if (slack > 0.6) continue;
-            for (1..1 + how.level) |k| frame.put(c, low - float(k), v * 1.04, hem[0]);
+            const drip = if (how.mood == .slack) .wine else hem[0];
+            for (1..1 + how.level) |k| frame.put(c, low - float(k), v * 1.04, drip);
         }
     }
+}
+
+fn dull(tone: Color) Color {
+    return switch (tone) {
+        .snow, .peach, .sand, .sky => .purple,
+        .pink, .red, .orange => .wine,
+        .purple => .navy,
+        .clear, .ink, .wine, .navy, .rust, .green, .lime, .blue => tone,
+    };
 }
 
 // a bead a drop, spread over the open cloth; shut they are run together at the tip

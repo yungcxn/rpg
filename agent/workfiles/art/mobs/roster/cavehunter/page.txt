@@ -1,0 +1,3 @@
+name | Cave hunter
+rule | He has one spear, and after each throw he has to fetch it.
+fight | The player rolls from the throw, stands beside the spear and cuts him down when he runs for it.

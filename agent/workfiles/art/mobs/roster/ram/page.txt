@@ -1,0 +1,3 @@
+name | Ram
+rule | Roll aside with a tree behind you.
+fight | It scrapes the turf, charges, he rolls away, the horns hit the trunk, leaves fall, and he strikes while it stands dazed.

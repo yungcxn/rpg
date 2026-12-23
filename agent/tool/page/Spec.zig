@@ -66,6 +66,8 @@ pub const Settings = struct {
     ms: ?u32 = null,
     hold: ?u32 = null,
     zoom: ?u32 = null,
+    // a native drawing past the screen's size (a map), no capture
+    drawn: ?u32 = null,
     sound: ?[]const u8 = null,
 
     const names = std.meta.fieldNames(Settings);

@@ -1,0 +1,256 @@
+== down 1
+part ring at 27 27 on trunk z 6
+.kkkkkkkk.
+koouuuuwwk
+kkkkkkkkkk
+part neck at 28 16 on trunk z 8
+...kk...
+..kook..
+..kouk..
+.kouuwk.
+koouuwwk
+kkkkkkkk
+koukkkwk
+koukkkwk
+koukkkwk
+koukkkwk
+.kukkkk.
+.kkkkkk.
+flame fire at 32 22 on trunk z 9 seq 0 0 1 1 2 2 1 0
+e
+W
+W
+W
+e
+-
+k
+W
+W
+W
+e
+-
+k
+e
+W
+W
+W
+part gap at 31 28 on trunk z 12
+ee
+== down 2
+part neck at 27 14 on trunk z 8
+....kk....
+...kyyk...
+..kkybkk..
+.kbbybnnk.
+kybbybnnnk
+kybbbbnnnk
+kkkkkkkkkk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+.kbnkknnk.
+..kkkkkk..
+part shl at 19 27 on trunk z 10
+..kkkkkk
+.kybbbbk
+kybbbbnk
+kbbbbnnk
+kbbnnnnk
+kkkkkkkk
+flip shr of shl at 37 27 on trunk z 5 dim yb
+part cape at 17 27 on trunk move trail z -1
+.........kkkkkkkkkkkk.........
+......kkkkkkkkkkkkkkkkkk......
+....krrrrrrrrrrrrrrrrrrwwk....
+...krrrrrrrrrrrrrrrrrrrwwwk...
+..krrrrrrrrrrrrrrrrrrrrwwwwk..
+..krrrrrrrrrrrrrrrrrrrrwwwwk..
+.krrrrrrrrrrrrrrrrrrrrrwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrwwwwwk.
+.kkkkkkkkkkkkkkkkkkkkkkkkkkkk.
+beat trail 0,0 0,0 0,0 0,0 0,0 0,1 0,1 0,0
+part gap at 30 28 on trunk z 12
+eWWe
+dye arml armr ring : ob un wk
+== down 3
+part neck at 27 12 on trunk z 8
+....kk....
+...kyyk...
+...kyyk...
+..kkybkk..
+.kbbybnnk.
+kybbybnnnk
+kybbybnnnk
+kybbybnnnk
+kkkkkkkkkk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+kybnkknnnk
+.kbnkknnk.
+..kkkkkk..
+part shl at 19 26 on trunk z 10
+...kkkkk
+.kkybbbk
+kyybbbnk
+kybbbnnk
+kbbnnnnk
+kkkkkkkk
+.kbbnnnk
+.kkkkkkk
+flip shr of shl at 37 26 on trunk z 5 dim yb
+part cape at 14 27 on trunk move trail z -1
+............kkkkkkkkkkkk............
+.........kkkkkkkkkkkkkkkkkk.........
+......krrrrrrrrrrrrrrrrrrrwwwk......
+.....krrrrrrrrrrrrrrrrrrrrwwwwk.....
+....krrrrrrrrrrrrrrrrrrrrrwwwwwk....
+....krrrrrrrrrrrrrrrrrrrrrwwwwwk....
+...krrrrrrrrrrrrrrrrrrrrrrwwwwwwk...
+...krrrrrrrrrrrrrrrrrrrrrrwwwwwwk...
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+..krrrrrrrrrrrrrrrrrrrrrrrwwwwwwwk..
+.krrrrrrrrrrrrrrrrrrrrrrrrwwwwwwwwk.
+.krrrrrrrrrrrrrrrrrrrrrrrrwwwwwwwwk.
+.krrkrrrrrrrrrrrrrrrrrrrrrwwwwwkwwk.
+.krk.krrrkkkkkkkkkkkkkkkkkkwwwk.kwk.
+..k...krk.................kwk...k...
+.......k...................k........
+dye trunk : ob un wk
+part elbl at 22 33 on trunk z 12
+eWWe
+eWWe
+part elbr at 38 33 on trunk z 12
+eWWe
+eWWe
+== right 1
+part ring at 27 27 on trunk z 6
+.kkkkkkk.
+kooouuuwk
+kkkkkkkkk
+part neck at 27 16 on trunk z 8
+..kkk....
+..koukk..
+.koouuuk.
+.kooouuwk
+kooouuuwk
+kkkkkkkkk
+kooouuukk
+kooouuukk
+.koouuukk
+.koouuukk
+..kouuukk
+..kkkkkkk
+flame fire at 34 22 on trunk z 9 seq 0 0 1 1 2 2 1 0
+e
+W
+W
+W
+e
+-
+k
+W
+W
+W
+e
+-
+k
+e
+W
+W
+W
+part gap at 31 28 on trunk z 9
+eee
+== right 2
+part neck at 24 14 on trunk z 8
+......kkkk..
+....kkyyyyk.
+...kyyybbbnk
+..kyybbbbbnk
+..kyybbbbnnk
+..kybbbbnnnk
+..kkkkkkkkkk
+...kybbbnnkk
+...kybbbnnkk
+...kybbbnnkk
+...kkbbbnnkk
+....kkbbnnkk
+.....kkkkkkk
+part sh at 26 27 on trunk z 10
+..kkkkkk.
+.kybbbbbk
+kybbbbbnk
+kbbbbbnnk
+kbbbnnnnk
+kkkkkkkkk
+part cape at 22 27 on trunk move trail z 8
+.....kkkkkk
+....krrrrrk
+...krrrrrrk
+...krrrrrwk
+..krrrrrrwk
+..krrrrrwwk
+..krrrrrwwk
+.krrrrrwwk.
+.krrrrrwwk.
+.krrrrwwwk.
+krrrrrwwk..
+krrrrwwwk..
+kkkkkkkkk..
+beat trail 0,0 0,0 0,0 0,0 0,0 -1,0 -1,0 0,0
+part gap at 30 28 on trunk z 9
+eWWWe
+dye arm ring : ob un wk
+== right 3
+part neck at 24 12 on trunk z 8
+.....kkkkk..
+...kkyyyyyk.
+..kyyyyybbk.
+.kyyykkkkkk.
+.kyykyybbbnk
+.kykkyybbnnk
+.kykyybbbnnk
+.kykybbbnnnk
+.kkkkkkkkkkk
+..kkybbbnnkk
+...kybbbnnkk
+...kybbbnnkk
+...kkbbbnnkk
+....kkbbnnkk
+.....kkkkkkk
+part sh at 25 25 on trunk z 10
+...kkkkkk.
+.kkyybbbbk
+kyyybbbbnk
+kyybbbbnnk
+kybbbbnnnk
+kbbnnnnnnk
+kkkkkkkkkk
+.kbbnnnnk.
+.kkkkkkkk.
+part cape at 19 28 on trunk move trail z 8
+........kkkkkk
+......kkrrrrrk
+.....krrrrrrwk
+....krrrrrrwwk
+....krrrrrrwwk
+...krrrrrrwwk.
+...krrrrrrwwk.
+..krrrrrrwwk..
+..krrrrrrwwk..
+.krrrrrrwwk...
+.krrrrrrwwk...
+.krrrrrwwk....
+krrrkrrwwk....
+krrk.krrwk....
+krk..krrk.....
+.k....kk......
+dye trunk : ob un wk
+part elb at 27 34 on trunk z 12
+eWWe
+eWWe

@@ -3,6 +3,7 @@
 const std = @import("std");
 const art = @import("art");
 const palette = @import("palette");
+const cyborg_drawn = @import("cyborg_drawn");
 const dither = @import("engine:shader/dither.zig");
 
 const Canvas = @This();
@@ -124,20 +125,7 @@ pub fn sprite(
 }
 
 pub fn disc(canvas: Canvas, cx: f64, cy: f64, radius: f64, color: palette.Color, keep: f64) void {
-    const y0: i64 = @intFromFloat(@trunc(cy - radius - 1));
-    const y1: i64 = @intFromFloat(@trunc(cy + radius + 2));
-    const x0: i64 = @intFromFloat(@trunc(cx - radius - 1));
-    const x1: i64 = @intFromFloat(@trunc(cx + radius + 2));
-    var y = y0;
-    while (y < y1) : (y += 1) {
-        var x = x0;
-        while (x < x1) : (x += 1) {
-            const xf: f64 = @floatFromInt(x);
-            const yf: f64 = @floatFromInt(y);
-            const inside = (xf - cx) * (xf - cx) + (yf - cy) * (yf - cy) <= radius * radius;
-            if (inside and (keep >= 1.0 or keep_at(xf, yf, keep))) canvas.put(xf, yf, color);
-        }
-    }
+    cyborg_drawn.ink.disc(canvas, cx, cy, radius, color, keep);
 }
 
 /// a line as wide as `colors`, one color per lane across it
@@ -149,21 +137,7 @@ pub fn line(
     y1: f64,
     colors: []const palette.Color,
 ) void {
-    const longest = @max(@abs(x1 - x0), @abs(y1 - y0));
-    const steps: usize = @max(1, @as(usize, @intFromFloat(@trunc(longest * 2))));
-    const angle = std.math.atan2(y1 - y0, x1 - x0);
-    const normal_x = -@sin(angle);
-    const normal_y = @cos(angle);
-    const count: f64 = @floatFromInt(colors.len);
-    for (0..steps + 1) |step| {
-        const t = @as(f64, @floatFromInt(step)) / @as(f64, @floatFromInt(steps));
-        const x = x0 + (x1 - x0) * t;
-        const y = y0 + (y1 - y0) * t;
-        for (colors, 0..) |color, j| {
-            const offset = @as(f64, @floatFromInt(j)) - (count - 1) / 2;
-            canvas.put(x + normal_x * offset, y + normal_y * offset, color);
-        }
-    }
+    cyborg_drawn.ink.line(canvas, x0, y0, x1, y1, colors);
 }
 
 pub fn jet(canvas: Canvas, x: f64, y: f64, dx: f64, dy: f64, length: f64, thick: f64) void {
@@ -182,13 +156,7 @@ pub fn jet(canvas: Canvas, x: f64, y: f64, dx: f64, dy: f64, length: f64, thick:
 }
 
 pub fn ring(canvas: Canvas, cx: f64, cy: f64, radius: f64, color: palette.Color, keep: f64) void {
-    var degrees: usize = 0;
-    while (degrees < 360) : (degrees += 4) {
-        const angle = std.math.degreesToRadians(@as(f64, @floatFromInt(degrees)));
-        const x = cx + @cos(angle) * radius;
-        const y = cy + @sin(angle) * radius * 0.62;
-        if (keep >= 1.0 or keep_at(@trunc(x), @trunc(y), keep)) canvas.put(x, y, color);
-    }
+    cyborg_drawn.ink.ring(canvas, cx, cy, radius, color, keep);
 }
 
 pub fn mist(canvas: Canvas, cx: f64, cy: f64, w: f64, h: f64, keep: f64, seed: f64) void {

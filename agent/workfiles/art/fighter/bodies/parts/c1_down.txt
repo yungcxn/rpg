@@ -1,0 +1,10 @@
+like z1_down
+part cap at 24 22 on head z 6
+......yyb.......
+....yybbbbb.....
+...yybbbbbbbn...
+..yybbbbbbbbnn..
+..ybbbbbbbbbnn..
+.kkkkkkkkkkkkkk.
+yyybbbbbbbnnnnnn
+bbbbbbnnbnnnnnnn

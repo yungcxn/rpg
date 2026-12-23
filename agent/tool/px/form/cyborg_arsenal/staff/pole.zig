@@ -4,149 +4,25 @@ const std = @import("std");
 const shaft_fit = @import("shaft_fit.zig");
 const kit = @import("../kit.zig");
 const art = @import("art");
+const cyborg_drawn = @import("cyborg_drawn");
 const Canvas = @import("../../Canvas.zig");
 const Color = shaft_fit.Color;
 const float = shaft_fit.float;
 
-pub const piece = 9;
-pub const half = piece * 1.5;
-pub const leaf_long = 10;
-pub const reach = half + leaf_long;
+pub const piece = cyborg_drawn.shaft.piece;
+pub const half = cyborg_drawn.shaft.half;
+pub const leaf_long = cyborg_drawn.shaft.leaf_long;
+pub const reach = cyborg_drawn.shaft.reach;
+pub const Accent = cyborg_drawn.shaft.Accent;
+pub const accents = cyborg_drawn.shaft.accents;
+pub const Look = cyborg_drawn.shaft.Look;
+pub const leaves = cyborg_drawn.shaft.leaves;
 
-/// what a level adds to the steel: its light, the light's rim, what it sheds
-pub const Accent = struct {
-    // a smear from its edge in, the same once it dies, a blow's rays
-    bands: []const Color,
-    dying: []const Color,
-    rays: []const Color,
-    // from the leaf's rim in
-    leaf: []const Color,
-    collar: [2]Color,
-    // a piece full of light and the edge it wears then
-    lit: [2]Color,
-    lit_edge: Color,
-    // a leaf of light out of the ground
-    rim: Color,
-    // round a blow's rays
-    halo: Color,
-    ghosts: [2]Color,
-    // from its first frame to its last
-    shed: []const Color,
-};
-
-pub const accents = [3]Accent{
-    .{
-        .bands = &.{ .snow, .snow, .sky, .sky, .blue, .navy },
-        .dying = &.{ .sky, .blue, .navy },
-        .rays = &.{ .snow, .sky, .sky, .blue },
-        .leaf = &.{ .sky, .snow },
-        .collar = .{ .snow, .purple },
-        .lit = .{ .snow, .snow },
-        .lit_edge = .snow,
-        .rim = .sky,
-        .halo = .blue,
-        .ghosts = .{ .blue, .navy },
-        .shed = &.{ .snow, .sky, .sky, .blue },
-    },
-    .{
-        .bands = &.{ .snow, .sand, .sand, .orange, .blue, .navy },
-        .dying = &.{ .sand, .orange, .rust },
-        .rays = &.{ .snow, .sand, .orange, .rust },
-        .leaf = &.{ .sand, .snow },
-        .collar = .{ .sand, .rust },
-        .lit = .{ .snow, .sand },
-        .lit_edge = .orange,
-        .rim = .orange,
-        .halo = .rust,
-        .ghosts = .{ .orange, .rust },
-        .shed = &.{ .snow, .sand, .sand, .orange, .rust },
-    },
-    .{
-        .bands = &.{ .snow, .pink, .red, .red, .purple, .navy },
-        .dying = &.{ .red, .purple, .navy },
-        .rays = &.{ .snow, .pink, .red, .purple },
-        .leaf = &.{ .red, .pink, .snow },
-        .collar = .{ .pink, .red },
-        .lit = .{ .snow, .pink },
-        .lit_edge = .red,
-        .rim = .red,
-        .halo = .red,
-        .ghosts = .{ .red, .purple },
-        .shed = &.{ .snow, .pink, .red, .purple },
-    },
-};
-
-pub const Look = struct {
-    level: usize = 0,
-    // leaps summed in it: a piece a leap from the foot up, then the leaf at its top, then the other
-    sum: usize = 0,
-    hot: bool = false,
-    floor: f64 = 63,
-    // nothing of the trailing leaf: it is in the ground
-    stuck: bool = false,
-};
-
-pub const leaves = [3][]const f64{
-    &.{ 0.8, 2.4, 2.2, 1.4, 0.5 },
-    &.{ 0.6, 3.4, 1.2, 2.5, 1.6, 0.5 },
-    &.{ 4.4, 2.6, 1, 3.3, 2.3, 1.4, 0.5 },
-};
-const white = [_]Color{.snow};
-
-const slopes = [_]f64{ 0, 14.036, 26.565, 45, 63.435, 75.964, 90 };
-
-/// the nearest of the 24 angles whose px steps are even
-pub fn snap(deg: f64) f64 {
-    const turn = @floor(deg / 90);
-    const rest = deg - turn * 90;
-    var best: f64 = 0;
-    for (slopes) |slope| if (@abs(slope - rest) < @abs(best - rest)) {
-        best = slope;
-    };
-    return turn * 90 + best;
-}
-
-fn round(p: [2]f64) [2]f64 {
-    return .{ @round(p[0]), @round(p[1]) };
-}
-
-fn steel(layer: Canvas, at: [2]f64, along: [2]f64, lanes: [2]Color) void {
-    const p = round(at);
-    const flat = @abs(along[0]) >= @abs(along[1]);
-    layer.put(p[0], p[1], lanes[0]);
-    layer.put(p[0] + @as(f64, if (flat) 0 else 1), p[1] + @as(f64, if (flat) 1 else 0), lanes[1]);
-}
-
-fn collar(layer: Canvas, at: [2]f64, deg: f64, look: Look) void {
-    const light, const dark = accents[look.level].collar;
-    const cos = @cos(deg * shaft_fit.rad);
-    const sin = @sin(deg * shaft_fit.rad);
-    const p = round(at);
-    for (0..2) |k| {
-        const u = float(k) - 0.5;
-        for ([_]f64{ -1, 0, 1, 2 }, 0..) |v, lane| {
-            const cool = ([4]Color{ light, light, dark, dark })[lane];
-            const tone: Color = if (look.hot) .snow else cool;
-            const flat = @abs(cos) >= @abs(sin);
-            if (flat) {
-                const x = p[0] + @round(u);
-                layer.put(x, p[1] + @round((x - p[0]) * sin / cos) + v, tone);
-            } else {
-                const y = p[1] + @round(u);
-                layer.put(p[0] + @round((y - p[1]) * cos / sin) + v, y, tone);
-            }
-        }
-    }
-}
-
-fn leaf(layer: Canvas, at: [2]f64, deg: f64, look: Look, full: bool) void {
-    shaft_fit.blade(layer, round(at), deg, .{
-        .len = if (full) leaf_long + 5 else leaf_long,
-        .half = leaves[look.level],
-        .ramp = if (look.hot) &white else accents[look.level].leaf,
-    });
-}
-
+pub const snap = cyborg_drawn.shaft.snap;
+const round = cyborg_drawn.shaft.round;
+const steel = cyborg_drawn.shaft.steel;
+const collar = cyborg_drawn.shaft.collar;
+const leaf = cyborg_drawn.shaft.leaf;
 /// the pieces that hold a leap's light, their edge light too; from the foot up
 fn filled(
     c: Canvas,
@@ -181,17 +57,7 @@ fn filled(
     kit.lay(c, layer, accent.lit_edge, look.floor);
 }
 
-/// straight between two points, their angle kept as it is
-fn rod(layer: Canvas, a: [2]f64, b: [2]f64) void {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const steps = @max(1, @round(@max(@abs(dx), @abs(dy))));
-    var i: f64 = 0;
-    while (i <= steps) : (i += 1) {
-        steel(layer, kit.mix(a, b, i / steps), .{ dx, dy }, .{ .sky, .blue });
-    }
-}
-
+const rod = cyborg_drawn.shaft.rod;
 /// locked: his hand on it `slide` px from its middle; its two leaf roots, the leading one last
 pub fn locked(
     c: Canvas,
@@ -201,20 +67,12 @@ pub fn locked(
     slide: f64,
     look: Look,
 ) ![2][2]f64 {
-    const layer = try kit.fresh(cast);
-    const at = snap(deg);
-    const hand = round(grip);
-    const a = shaft_fit.tip(hand, at, -half - slide);
-    const b = shaft_fit.tip(hand, at, half - slide);
-    if (!look.stuck) leaf(layer, a, at + 180, look, look.sum > 4);
-    leaf(layer, b, at, look, look.sum > 3);
-    rod(layer, a, b);
-    for ([_]f64{ -half, -piece * 0.5, piece * 0.5, half }) |u| {
-        collar(layer, shaft_fit.tip(hand, at, u - slide), at, look);
-    }
-    kit.lay(c, layer, .ink, look.floor);
-    try filled(c, cast, undefined, .{ a, b }, look);
-    return .{ a, b };
+    const scratch = try cast.env.arena.create(cyborg_drawn.Scratch);
+    // the field is wider than a view
+    const wide = cyborg_drawn.Scratch.columns;
+    const left = @max(0, @round(grip[0]) - wide / 2);
+    scratch.begin(.{ left, 0 }, .{ @min(wide, c.w - @as(usize, @intFromFloat(left))), c.h });
+    return cyborg_drawn.shaft.locked(c, scratch, grip, deg, slide, look);
 }
 
 /// planted upright, its top drawn over to one side: one even curve as long as the straight shaft

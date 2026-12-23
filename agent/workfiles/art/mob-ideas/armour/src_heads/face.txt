@@ -1,0 +1,14 @@
+the fire is the face: its middle, where nothing of the armour lies over it (a: over the throat, b: in the gap, c: the slit,
+d: behind the bars, e: in the crack, f: under the top plate)
+face a down 30 20 33 20
+face a right 31 19 34 19
+face b down 30 22 33 22
+face b right 30 22 33 22
+face c down 32 22 32 26
+face c right 34 22 34 26
+face d down 29 21 34 26
+face d right 29 21 34 26
+face e down 32 21 32 21
+face e right 32 20 32 20
+face f down 30 21 33 21
+face f right 31 21 34 21

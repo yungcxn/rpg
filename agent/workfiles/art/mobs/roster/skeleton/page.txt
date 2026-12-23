@@ -1,0 +1,3 @@
+name | Skeleton
+rule | it falls to a heap and gets up again unless you strike the heap
+fight | He turns his back on the heap and pays for it; the second time he strikes the heap and it stays down.

@@ -7,18 +7,37 @@ const fixed = @import("engine:fixed.zig");
 const hp = @import("../../fight/hp.zig");
 const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
+const Guard = @import("../../fight/Guard.zig");
 const card_worn = @import("../card/worn.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 
 const knock_speed = fixed.sub(3);
+const blocked_speed = fixed.sub(1.5);
 
 /// no hurt cool down running and no move that cannot be hit
 pub fn allowed(scene: Scene) bool {
     return scene.vitals.hurt_cool == 0 and !scene.player.invulnerable();
 }
 
-/// a mob's hit aimed at the player: a worn perk may take it instead
-pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
+/// true: an arm's guard met the blow, its weapon hears of it
+pub fn stopped(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind) bool {
+    const player = scene.player;
+    const middle = player.feet_middle();
+    const blow: Guard.Blow = .{ .kind = kind, .how = .open, .harm = harm, .from = from };
+    switch (player.arms.guard.meet(blow, middle, player.dir.way())) {
+        .open => return false,
+        .catches => {},
+        .blocks => {
+            const away = fixed.unit_or(middle - from, .{ 0, 0 });
+            player.knock = fixed.scale(away, blocked_speed);
+        },
+    }
+    return true;
+}
+
+/// a mob's hit aimed at the player: a guard or a worn perk may take it instead
+pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind) void {
+    if (stopped(scene, harm, from, kind)) return;
     if (card_worn.soaks(scene, from)) return;
     take(scene, harm, from);
 }
@@ -32,6 +51,7 @@ pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     vitals.health = health.hit(vitals.health, taken).left;
     vitals.hurt_cool = health.hurt_ticks;
     scene.edge.hurt();
+    player.arms.charge = 0;
     const kit = scene.kit();
     scene.cue(.hurt, kit.hurt, 0);
     const last = vitals.health > 0 and vitals.health <= hp.heart;

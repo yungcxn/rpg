@@ -4,6 +4,7 @@ const std = @import("std");
 const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
+const breath = @import("cyborg_drawn").breath;
 const kit = @import("../kit.zig");
 
 const Color = kit.Color;
@@ -21,95 +22,7 @@ pub fn accent(level: usize) []const Color {
     };
 }
 
-// breath in cold air: torn, bent, open to one side, never a ball
-const first_wisp = [_][]const u8{
-    ".nnn.",
-    "nWWWn",
-    ".nnWn",
-    "..nyn",
-    ".nyn.",
-    ".nn..",
-};
-const wisps = [_][]const []const u8{ &.{
-    "...nnnn.",
-    "..nWWWWn",
-    ".nWynnWn",
-    ".nWn.nn.",
-    ".nWyn...",
-    "..nyWn..",
-    "...nyn..",
-    "..nyn...",
-    "..nn....",
-}, &.{
-    ".nnn....",
-    "nWWWn...",
-    ".nnWWn..",
-    "...nWWn.",
-    "..nnWyn.",
-    ".nWWyn..",
-    ".nyyn...",
-    "..nnyn..",
-    "....n...",
-}, &.{
-    "....nn..",
-    "..nnWWn.",
-    ".nWWynn.",
-    "nWynn...",
-    "nWWyn...",
-    ".nnWWnn.",
-    "...nyyWn",
-    "....nnn.",
-} };
-const torn_wisps = [_][]const []const u8{ &.{
-    "...WW..",
-    "..W..y.",
-    ".......",
-    ".y.....",
-    "..yb...",
-    ".......",
-    "..b....",
-}, &.{
-    ".WW....",
-    "...W...",
-    ".......",
-    "....y..",
-    "..by...",
-    ".b.....",
-}, &.{
-    "...WW..",
-    ".y.....",
-    "y......",
-    "...by..",
-    ".....b.",
-} };
-
-fn stamp(c: Canvas, rows: []const []const u8, at: [2]f64, flip: bool) void {
-    const wide = float(rows[0].len);
-    for (rows, 0..) |row, j| for (row, 0..) |letter, i| {
-        const color: Color = switch (letter) {
-            'W' => .snow,
-            'y' => .sky,
-            'b' => .blue,
-            'n' => .navy,
-            else => continue,
-        };
-        const x = if (flip) wide - 1 - float(i) else float(i);
-        const y = @round(at[1] - float(rows.len) / 2) + float(j);
-        if (y <= ground + 2) c.put(@round(at[0] - wide / 2) + x, y, color);
-    };
-}
-
-/// one breath out of a mouth: a hook that climbs, bends over and tears
-pub fn wisp(c: Canvas, from: [2]f64, age: usize, side: f64, seed: usize) void {
-    if (age > 12) return;
-    const u = float(age) / 12;
-    const up = 13 * ease.out(.cubic, u);
-    const at = [2]f64{ from[0] + side * (0.4 + 0.6 * u) + 1.5 * @sin(u * 5), from[1] - 2 - up };
-    const shape = seed % wisps.len;
-    const late = if (age < 9) wisps[shape] else torn_wisps[shape];
-    const rows = if (age < 3) &first_wisp else late;
-    stamp(c, rows, at, false);
-}
+pub const wisp = breath.wisp;
 
 const lobes_x = [_]f64{ -0.6, 0.65, 0 };
 const lobes_y = [_]f64{ 0.25, 0.3, -0.35 };
@@ -217,9 +130,9 @@ pub fn motes(c: Canvas, at: [2]f64, age: usize, level: usize, how: Motes) void {
         const turned = float(age) * 24 + float(k) * 70;
         switch (level) {
             1 => {
-                const shape = k % wisps.len;
-                const late = if (u < 0.75) wisps[shape] else torn_wisps[shape];
-                stamp(c, if (u < 0.35) &first_wisp else late, .{ p[0], y }, k % 2 == 1);
+                const late: breath.Age = if (u < 0.75) .whole else .torn;
+                const age_now: breath.Age = if (u < 0.35) .first else late;
+                breath.hook(c, age_now, k, .{ p[0], y }, k % 2 == 1, ground + 2);
             },
             2 => {
                 const long = 5 * (1 - u) + 1;

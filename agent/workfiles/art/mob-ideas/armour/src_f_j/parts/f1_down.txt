@@ -1,0 +1,104 @@
+beat br 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0 0,0
+beat tip 0,0 0,0 1,0 1,0 1,0 1,0 0,0 0,0
+beat hang 0,0 0,0 0,0 0,0 0,1 0,1 0,0 0,0
+light 1 yWWWyyyy
+light 2 WWWyyyyW
+light 3 WyyyyWWW
+light 4 yyyWWWyy
+part legs at 25 39 z 1
+bbnnkkkbnnn.
+bnnnkkkbnnn.
+.bnnkkkbnn..
+.kkkkkkkkkkk
+.bbnkkkbnnn.
+bbnnkkkbnnn.
+bbnnkkkbbnnn
+bbbnnkkbbnnn
+part trunk at 24 29 move br z 3 cover 1
+bbbnnnnnnnnnnnnn
+bbbnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+.bbnnnnnnnnnnnn.
+.bbbnnnnnnnnnnn.
+.kkkkkkkkkkkkkk.
+.sssssoooooouuu.
+..bbnnkkkkbnnn..
+.bbnnnkkkkbbnnn.
+part void at 28 22 on trunk z 5
+....kkkkk
+..kkkk1kk
+..kkk11kk
+..kk11kkk
+..kk11kkk
+..kkk22kk
+..kkk22kk
+.skk22kk.
+sokk22kk.
+skk33kkk.
+sokk33kk.
+.skk33k..
+.sokk4k..
+..sk4k...
+part helm at 22 19 on trunk z 6
+....kkk...
+...kbbbk..
+..kbbbnsk.
+.kbbbnnnsk
+.kbbnnnnsk
+kbbbnnnsk.
+kbkkkkksk.
+kbbbnnnnsk
+kbbbnnnnsk
+.kbbnnnsk.
+..kkkkkk..
+part shard at 35 20 on trunk move tip z 6
+....kk..
+...kbnk.
+..kbnnnk
+.kbbnnnk
+.kbnnnnk
+kbnnnnnk
+.kbnnnnk
+.kbnnnk.
+kbnnnnk.
+.kkkkk..
+part arml at 16 28 on trunk z 5
+...kkk..
+..kbbbk.
+.kbbbnnk
+kbbbnnnk
+kbbnnnnk
+.ksoook.
+..kkkk..
+.kbbnnk.
+.kbnnk..
+..kkk...
+part gl at 15 36 on trunk move hang z 6
+..kkkk..
+.kbbnnk.
+kbbbnnnk
+kbbnnnnk
+kbbnnnnk
+.kbnnnk.
+..kkkk..
+part armr at 40 28 on trunk z 5
+..kkk...
+.kbnnk..
+kbbnnnk.
+kbnnnnnk
+kbnnnnnk
+.koouuk.
+..kkkk..
+.kbnnnk.
+.knnnk..
+..kkk...
+part gr at 41 36 on trunk move hang z 6
+..kkkk..
+.kbnnnk.
+kbbnnnnk
+kbnnnnnk
+kbnnnnnk
+.knnnnk.
+..kkkk..

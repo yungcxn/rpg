@@ -1,0 +1,3 @@
+name | Flytrap
+rule | It snaps shut on whatever steps in, not only on you, and then it chews a good while.
+fight | The player backs off so that the crab runs into the trap, then cuts the plant while it chews.

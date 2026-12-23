@@ -1,0 +1,57 @@
+like f2_down
+part void2 at 28 34 on trunk z 5
+.kk4k...
+kk4k....
+kk4kk...
+.kk4kk..
+.kkk4k..
+part arml at 12 22 on trunk z 7
+.kk.........
+kbbkk.......
+kbbbbkkkk...
+.kbbbbbnnkk.
+..kbbbbnnnnk
+..kssssooook
+..kkkkkkkkk.
+.kbbbbbnnnnk
+kbbbbnnnnnnk
+kbbbnnnnnnk.
+ksssssooook.
+.kkkkkkkkk..
+...kbbnnk...
+....kkkk....
+part armr at 40 22 on trunk z 7
+.........kk.
+.......kknnk
+...kkkkbbnnk
+.kkbbnnnnnk.
+kbbbnnnnnk..
+kssoooouuk..
+.kkkkkkkkk..
+kbbbbnnnnnk.
+kbbbnnnnnnnk
+.kbnnnnnnnnk
+.ksoooouuuuk
+..kkkkkkkkk.
+...kbbnnk...
+....kkkk....
+part gl at 13 34 on trunk move hang z 8
+..kkkkkk.
+.ksssoook
+.kkkkkkk.
+.kbbbnnnk
+kbbbnnnnk
+kbbbnnnnk
+kbbnnnnnk
+.kbnnnnk.
+..kkkkk..
+part gr at 42 34 on trunk move hang z 8
+.kkkkkk..
+ksssoouk.
+.kkkkkkk.
+kbbbnnnk.
+kbbbnnnnk
+kbbbnnnnk
+kbbnnnnnk
+.knnnnnk.
+..kkkkk..

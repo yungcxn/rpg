@@ -1,0 +1,3 @@
+name | Porcupine
+rule | Rolled up, every blow sends its quills back at you
+fight | He strikes the ball and gets a quill; then he waits until the nose comes out and strikes that

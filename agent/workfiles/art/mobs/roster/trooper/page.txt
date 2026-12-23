@@ -1,0 +1,3 @@
+name | Trooper
+rule | Three slow balls of fire, and room between them.
+fight | He walks between the three balls and strikes twice while the gun smokes.

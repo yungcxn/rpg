@@ -1,0 +1,199 @@
+layer hd 23 22 head
+.....WW..yy...
+...WWWWWWyy...
+.W.WWWWWWyyyy.
+.WWWWWWWWyyyyn
+..WWWWWWyyyyn.
+WWWWWWWyyyyyyn
+.WWWyWWWyyyyn.
+...yykkyykkyn.
+...yWriyWirWk.
+....yyWWWWyk..
+....yWWwwWWk..
+......WWWW....
+layer col1d 22 28 head
+b..............n
+br............rn
+bbr..........rnn
+.bbrr......rrnn.
+..bbrrk..krrnn..
+...bbbkrrknnn...
+layer jac1d 23 34 sq 37
+..bbnnknnnn....
+.bbnnnynnnnn...
+.bbknnynnkknn..
+.bnknnknnk..nn.
+.bnknnynnk..nn.
+.bnkbnynnk.nn..
+.wukbnknnWWnn..
+.wukbnynnWWkk..
+.wwkbnynnnn....
+..kbbnknnnn....
+...bbnknnnnn...
+...bbnkknnnn...
+....wwkkww.....
+layer jac2d 23 34 sq 37
+..bbnnknnnn....
+.bbnnnnnnnnn...
+.bbknnknnkknn..
+.bnknnynnk..nn.
+.bnknnknnk..nn.
+.bnkbnnnnk.nn..
+.wukbnkrnWWnn..
+.wukbnrrnWykk..
+.wwkbnrrnnnn...
+..bbnnrwrnnnn..
+.bbbnnrwrnnnnn.
+.bbnnrwkwrnnnn.
+....wwwkwww....
+layer col2d 21 28 head
+b..................n
+bb................bn
+bWr..............rbn
+yWWr............rrbn
+.yWbr..........rnbn.
+.yybWrrk....krrbbbn.
+..yWWybrrrrrrnybbn..
+...byWWbyyyynybbn...
+.....bbbbyybbnn.....
+layer cape3d 32 33 sq 39 0 0 0 0 0 1 1 1 sway 41 43 0 0 0 1 1 0 0 0
+bn.......
+bnnn.....
+wbnnn....
+wwbnn....
+.wwbnn...
+.wwwbnn..
+.wwwbnn..
+.wwwwbnn.
+..wwwbnn.
+..wwwwbnn
+...wwwbnn
+layer arm3d 19 33 head
+..yyyy.
+.yWWybb
+yWWWybk
+yWWyybk
+.bbbbnk
+..kkkkk
+..WWybk
+..yybbk
+..kkkkk
+..WWyk.
+..yybk.
+layer hr 24 22 head
+...W.WWW.W...
+...WWWWWWWy..
+.WWWWWWWWyyy.
+..WWWWWWWyyyn
+.WWWWWWWyyyy.
+WWWWyWWWyyyyn
+.WWyyWWyyyyn.
+..yyybbyykkr.
+...ynyyyyrik.
+....nyyyyyW..
+.....nyyyWw..
+......kyWW...
+layer col1r 24 28 head
+b........
+bb.......
+bbnr.....
+.bnnrr...
+..bbnnrrr
+...bbnnnn
+layer jac1r 24 34 sq 38
+...bbnnnn...
+..bbbnnnnn..
+..bbbnknyn..
+..bbbnknyn..
+..bbnnknnn..
+..bbnnknyn..
+..kwwukkyn..
+...wwuknnn..
+...kwwknnn..
+..bbkknnnn..
+..bbnnnnnn..
+..bbnnnnnn..
+......wwkwww
+layer jac2r 24 34 sq 38
+...bbnnnn...
+..bbbnnnnn..
+..bbbnknyn..
+..bbbnknyn..
+..bbnnknnn..
+..bbnnknnn..
+..kwwukknr..
+..bwwuknrr..
+.bbkwwknrr..
+.bbbkknnrr..
+bbbnnnnrrw..
+bbnnnnnrrwnn
+......wwkwww
+layer col2r 21 28 head
+b............
+yb...........
+yWr..........
+yWWrr........
+.yWWbrrr.....
+..yWbWWrrrr..
+...yybWWyyrr.
+.....bbbyybn.
+layer cape3r 15 34 sq 41 0 0 0 0 0 1 1 1 sway 41 44 0 0 0 1 1 0 0 0
+..........bb.
+........bbnnn
+.......bbnnnn
+......bbnnnnn
+......bnnnnnn
+.....bbnnnnnn
+....bbnnnnnrr
+....bnnnnnrrr
+...bbnnnnnrrw
+..bbnnnnnrrww
+.bbnnnnkrrww.
+bbnnk..kkww..
+layer arm3r 25 33 head
+..yyyy..
+.yWWWyb.
+yWWWyybk
+yWWyybbk
+bbyybbnk
+.kkkkkk.
+..WWyybk
+..yybbbk
+..kkkkkk
+..WWWyyk
+..yyybbk
+...kkkkk
+layer jac3d 23 34 sq 38
+..nnkkkkknn....
+.nnkkkkkkknn...
+.nnkWWyykkkkn..
+.nkkWWyykk..nn.
+.nkkWyybkk..nn.
+.nkkyyybkk.nn..
+.nkkbybbkWWnn..
+.nkkkbrrkWykk..
+.bnnkkrrkknn...
+..bnkkrwrkkn...
+.bnnkkrwrkknn..
+.bnnkrwkwrkkn..
+....wwwkwww....
+layer jac3r 24 34 sq 38
+...nnkkkk...
+..nnnkkkkk..
+..nnnkkyWy..
+..nnnkkyyb..
+..nnkkkyyb..
+..nnkkkybb..
+..kwwukkbr..
+..bwwukkrr..
+.bnkwwkkrr..
+.bnnkkkrrr..
+bnnkkkkrrwk.
+bnnkkkkrrwkk
+......wwkwww
+strip h1_down col1d jac1d hd
+strip h2_down jac2d col2d hd
+strip h3_down cape3d jac3d col2d arm3d hd
+strip h1_right hr col1r jac1r
+strip h2_right hr jac2r col2r
+strip h3_right hr cape3r jac3r col2r arm3r

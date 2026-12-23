@@ -1,0 +1,3 @@
+name | Mammoth
+rule | It walks straight on and through everything in its way: trees, beasts and you.
+fight | It breaks a tree and flings a beast; the player steps aside, cuts a leg and rolls from the stamp.

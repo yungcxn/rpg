@@ -1,4 +1,4 @@
-//! the jointed machine arm, a foe turned about its middle, earth, dust, light on the grass
+//! the jointed machine arm, a foe by its facings, earth, dust, light on the grass
 
 const std = @import("std");
 const palette = @import("palette");
@@ -6,6 +6,8 @@ const Canvas = @import("../../Canvas.zig");
 const form_fx = @import("../../fx.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const art = @import("art");
+const Rig = @import("../../Rig.zig");
+const foe_views = @import("../auger/foe_views.zig");
 const ease = @import("engine:ease.zig");
 
 pub const float = form_fx.float;
@@ -195,55 +197,65 @@ pub fn man(c: Canvas, cast: Cast, pose: Pose, how: Stand) [2]f64 {
 pub const Mob = struct {
     x: f64,
     lift: f64 = 0,
+    // 0 looks at him, a quarter turn is the next facing: from the front, away, from behind
     angle: f64 = 0,
     solid: ?Color = null,
+    // the light round it that says: now
+    rim: ?Color = null,
     hurt: ?usize = null,
-    ramp: ?[]const Color = null,
+    jab: ?usize = null,
+    walk: ?usize = null,
     shadow: bool = true,
-    scale: f64 = 1,
-    thin: f64 = 1,
-    flip: bool = true,
 };
-
-pub const Flight = struct { from: f64, to: f64, high: f64, long: f64, turns: f64 = 1 };
-
-/// a mob knocked through the air: up, down on its back or feet, a last hop
-pub fn hurl(how: *Mob, age: usize, path: Flight) void {
-    const a = float(age);
-    if (a <= path.long) {
-        const u = a / path.long;
-        how.x = mix(path.from, path.to, 1 - (1 - u) * (1 - u));
-        how.lift = path.high * 4 * u * (1 - u);
-        how.angle = u * path.turns * std.math.tau;
-    } else {
-        const b = @min(1, (a - path.long) / 7);
-        how.x = path.to + 5 * ease.out(.cubic, b) * std.math.sign(path.to - path.from + 0.1);
-        how.lift = path.high * 0.16 * @sin(b * std.math.pi);
-        how.angle = path.turns * std.math.tau;
-    }
-    if (a < path.long + 16) how.hurt = 1;
-}
 
 pub const mob_middle = 8;
 
+/// a foe is only ever one of its own pictures, turned by its facings, never by its pixels
 pub fn mob(c: Canvas, cast: Cast, t: usize, how: Mob) void {
     if (how.shadow) form_fx.shade(c, how.x, ground + 1, @max(3, 7 - how.lift * 0.12));
-    const rig = if (how.hurt != null) cast.crab_hurt else cast.crab_idle;
-    const frame = if (how.hurt) |step| @min(step, rig.frames.len - 1) else (t / 6) % 2;
-    turned_about(
-        c,
-        rig.frames[frame],
-        .{ how.x, ground - mob_middle - how.lift },
-        .{ rig.spec.center, rig.spec.ground - mob_middle },
-        .{
-            .angle = how.angle,
-            .scale = how.scale,
-            .thin = how.thin,
-            .flip = how.flip,
-            .solid = how.solid,
-            .ramp = how.ramp,
-        },
-    );
+    const quarter: u2 = @intFromFloat(@mod(@round(how.angle / (std.math.pi / 2.0)), 4));
+    const y = ground - how.lift;
+    if (quarter % 2 == 1) {
+        const rows = foe_views.crab[quarter / 2];
+        const foot = float(rows.len - 1);
+        return glyphs(c, rows, how.x, y, .{ .middle = 16, .foot = foot, .how = how });
+    }
+    const jab = if (how.jab != null) cast.env.rig("crab_jab", cast.crab_idle.spec) catch
+        @panic("no crab_jab") else cast.crab_idle;
+    const rig, const frame = pick: {
+        if (how.jab) |step| break :pick .{ jab, step };
+        if (how.hurt) |step| break :pick .{ cast.crab_hurt, step };
+        if (how.walk) |step| break :pick .{ cast.crab_walk, step % cast.crab_walk.frames.len };
+        break :pick .{ cast.crab_idle, (t / 6) % 2 };
+    };
+    const put: Rig.Put = .{ .flip = quarter == 0, .recolor = how.solid };
+    const rows = @min(frame, rig.frames.len - 1);
+    if (how.rim) |rim| for (rig.frames[rows], 0..) |row, j| for (row, 0..) |index, i| {
+        if (index == 0 or index == art.Grid.hole) continue;
+        const from = float(i) - rig.spec.center;
+        const at = [2]f64{ how.x + if (put.flip) -from else from, y + float(j) - rig.spec.ground };
+        for (sides) |side| c.put(at[0] + side[0], at[1] + side[1], rim);
+    };
+    rig.put(cast.env.arena, c, rows, how.x, y, put) catch @panic("oom");
+}
+
+const sides = [_][2]f64{ .{ -1, 0 }, .{ 1, 0 }, .{ 0, -1 }, .{ 0, 1 } };
+const Seen = struct { middle: f64, foot: f64, how: Mob, flip: bool = false };
+
+/// a picture written in letters, `foot` its row on the ground
+pub fn glyphs(c: Canvas, rows: foe_views.View, x: f64, y: f64, seen: Seen) void {
+    for (0..2) |over| for (rows, 0..) |row, j| for (row, 0..) |glyph, i| {
+        const index = art.Grid.glyph_index(glyph) orelse 0;
+        if (index == 0 or index == art.Grid.hole) continue;
+        const across = float(i) - seen.middle;
+        const at = [2]f64{ x + if (seen.flip) -across else across, y + float(j) - seen.foot };
+        if (over == 0) {
+            const rim = seen.how.rim orelse continue;
+            for (sides) |side| c.put(at[0] + side[0], at[1] + side[1], rim);
+        } else if (seen.how.solid != null and index != @backingInt(Color.ink)) {
+            c.put(at[0], at[1], seen.how.solid.?);
+        } else c.put_raw(at[0], at[1], index);
+    };
 }
 
 /// a lozenge from its root along `angle`, thickest a third of the way

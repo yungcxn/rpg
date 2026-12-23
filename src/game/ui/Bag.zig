@@ -36,6 +36,8 @@ pub const Row = enum { left, right, grid };
 pub const Event = enum { none, moved, lifted, dropped, put_back, refused, use, close };
 
 at: u8 = first_grid,
+// how many places of the hands row the cursor reaches: a form's right hand has no slots
+hands: u8 = first_grid,
 // the carried thing stays at this place in the inventory until the drop
 lift: ?u8 = null,
 
@@ -114,31 +116,33 @@ pub fn lay_out(inventory: *const Inventory) [places]Laid {
 }
 
 // the cursor on opening: the first grid place holding something, else the first one
-pub fn opened(inventory: *const Inventory) Bag {
+pub fn opened(inventory: *const Inventory, right_shown: bool) Bag {
+    const hands: u8 = if (right_shown) first_grid else Inventory.quickslots;
     for (first_grid..places) |place| {
-        if (thing_at(inventory, @intCast(place)) != null) return .{ .at = @intCast(place) };
+        const kept = thing_at(inventory, @intCast(place)) != null;
+        if (kept) return .{ .at = @intCast(place), .hands = hands };
     }
-    return .{};
+    return .{ .hands = hands };
 }
 
 pub fn nav(self: *Bag, dir: [2]i8) Event {
-    const to = step_y(step_x(self.at, dir[0]), dir[1]);
+    const to = step_y(step_x(self.at, dir[0], self.hands), dir[1], self.hands);
     if (to == self.at) return .none;
     self.at = to;
     return .moved;
 }
 
 // the hands row is one line, the left slots then the right ones; each grid row clamps
-fn step_x(place: u8, dx: i8) u8 {
+fn step_x(place: u8, dx: i8, hands: u8) u8 {
     if (dx == 0) return place;
     const first: i16, const len: i16 = switch (row_of(place)) {
-        .left, .right => .{ 0, first_grid },
+        .left, .right => .{ 0, hands },
         .grid => .{ place - (place - first_grid) % cols, cols },
     };
     return @intCast(std.math.clamp(@as(i16, place) + dx, first, first + len - 1));
 }
 
-fn step_y(place: u8, dy: i8) u8 {
+fn step_y(place: u8, dy: i8, hands: u8) u8 {
     if (dy == 0) return place;
     const x = px_of(place)[0];
     switch (row_of(place)) {
@@ -146,7 +150,7 @@ fn step_y(place: u8, dy: i8) u8 {
         .grid => {
             const grid_index = place - first_grid;
             const row: i16 = grid_index / cols;
-            if (dy < 0 and row == 0) return nearest(0, first_grid, x);
+            if (dy < 0 and row == 0) return nearest(0, hands, x);
             const next: u8 = @intCast(std.math.clamp(row + dy, 0, grid_rows - 1));
             return first_grid + next * cols + grid_index % cols;
         },
@@ -386,7 +390,7 @@ const Walk = struct {
         defer eaten.deinit(gpa);
         var todo: std.ArrayList(State) = .empty;
         defer todo.deinit(gpa);
-        const first: State = .{ .inventory = start, .bag = opened(&start) };
+        const first: State = .{ .inventory = start, .bag = opened(&start, true) };
         try seen.put(gpa, key(first, part), {});
         try todo.append(gpa, first);
         while (todo.pop()) |state| {
@@ -513,7 +517,7 @@ test "exhaustive: the bag, left hand consumables: lifted into any slot, never ea
 test "the bag: lift a kept ring onto a filled slot, its ring goes back; Esc puts back" {
     const t = std.testing;
     var inventory = Walk.owning(&.{ .lantern, .moon_ring, .plated_ring, .blood_ring }, 1);
-    var bag = opened(&inventory);
+    var bag = opened(&inventory, true);
     try t.expectEqual(@as(u8, first_grid), bag.at);
     try t.expectEqual(Event.lifted, bag.press(&inventory));
     try t.expectEqual(Event.moved, bag.nav(.{ 0, -1 }));
@@ -640,6 +644,19 @@ test "the bag: a class from the grid onto a filled right slot, the old one takes
     try t.expectEqual(Event.dropped, bag.press(&inventory));
     try t.expectEqual([3]?W{ .hedgecutter, .bridgebreaker, null }, inventory.right_hand.slots);
     try t.expectEqual(Inventory.Thing{ .weapon = .moon }, inventory.kept_at(0).?);
+}
+
+test "a form's bag: the cursor never comes onto the right hand's slots" {
+    const t = std.testing;
+    const inventory = Walk.owning(&.{}, 1);
+    for (first_grid..places) |from| {
+        var bag = opened(&inventory, false);
+        bag.at = @intCast(from);
+        for (0..grid_rows) |_| _ = bag.nav(.{ 0, -1 });
+        try t.expectEqual(Row.left, row_of(bag.at));
+        for (0..first_grid) |_| _ = bag.nav(.{ 1, 0 });
+        try t.expectEqual(@as(u8, Inventory.quickslots - 1), bag.at);
+    }
 }
 
 test "the arrows: the hands row as one line, up and down to the nearest slot by x" {

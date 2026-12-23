@@ -1,0 +1,24 @@
+like c1_down
+part collar at 24 23 on body z 1 move lag
+r..............w
+rr............ww
+rrw..........rww
+.rrw........rww.
+.rrww......rrww.
+..rrwwkkkkrrww..
+..rrwwwwwwrrww..
+...rrwwwwwwww...
+part skirt at 22 34 z 0
+.......rwwwww.......
+......rrwwwwww......
+....rrrwkrwwkwww....
+...rrrwwkrwwkrwww...
+..rrrwwkrwwwkrwwww..
+..rrwwkkrwwwkkrwww..
+.rrwwkkrrwwwwkkrwww.
+.rrwkkrrwwkrwwkkrww.
+rrwwkkrwwkkrwwkkrwww
+rrwkkrrwwkkrwwwkkrww
+rwwkrrwwkkkkrwwwkrww
+rwwkrrwk....krwwkrww
+rrw.rrw......rrw.rrw

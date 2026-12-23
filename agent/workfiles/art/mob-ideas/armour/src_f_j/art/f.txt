@@ -1,0 +1,291 @@
+== 1_down
+beat br 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0 0,0
+beat tip 0,0 0,0 1,0 1,0 1,0 1,0 0,0 0,0
+beat hang 0,0 0,0 0,0 0,0 0,1 0,1 0,0 0,0
+light 1 yWWWyyyy
+light 2 WWWyyyyW
+light 3 WyyyyWWW
+light 4 yyyWWWyy
+part legs at 25 39 z 1
+bbnnkkkbnnn.
+bnnnkkkbnnn.
+.bnnkkkbnn..
+.kkkkkkkkkkk
+.bbnkkkbnnn.
+bbnnkkkbnnn.
+bbnnkkkbbnnn
+bbbnnkkbbnnn
+part trunk at 24 29 move br z 3 cover 1
+bbbnnnnnnnnnnnnn
+bbbnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+bbnnnnnnnnnnnnnn
+.bbnnnnnnnnnnnn.
+.bbbnnnnnnnnnnn.
+.kkkkkkkkkkkkkk.
+.sssssoooooouuu.
+..bbnnkkkkbnnn..
+.bbnnnkkkkbbnnn.
+part void at 28 22 on trunk z 5
+....kkkkk
+..kkkk1kk
+..kkk11kk
+..kk11kkk
+..kk11kkk
+..kkk22kk
+..kkk22kk
+.skk22kk.
+sokk22kk.
+skk33kkk.
+sokk33kk.
+.skk33k..
+.sokk4k..
+..sk4k...
+part helm! at 23 20 on trunk z 6
+...bbb..
+..bbbns.
+.bbbnnns
+.bbnnnns
+bbbnnns.
+bkkkkks.
+bbbnnnns
+bbbnnnns
+.bbnnns.
+part shard! at 36 21 on trunk move tip z 6
+...bn.
+..bnnn
+.bbnnn
+.bnnnn
+bnnnnn
+.bnnnn
+.bnnn.
+bnnnn.
+part arml! at 17 29 on trunk z 5
+..bbb.
+.bbbnn
+bbbnnn
+bbnnnn
+.sooo.
+.kkkk.
+.bbnn.
+.bnnk.
+part gl! at 16 37 on trunk move hang z 6
+.bbnn.
+bbbnnn
+bbnnnn
+bbnnnn
+.bnnn.
+part armr! at 41 29 on trunk z 5
+.bnn..
+bbnnn.
+bnnnnn
+bnnnnn
+.oouu.
+.kkkk.
+.bnnn.
+.nnnk.
+part gr! at 42 37 on trunk move hang z 6
+.bnnn.
+bbnnnn
+bnnnnn
+bnnnnn
+.nnnn.
+== 1_right
+like f1_down
+drop legs trunk void helm shard arml gl armr gr
+part legs at 26 39 z 1
+bbnnnkknn..
+bbnnnkknn..
+.bbnnkknn..
+.kkkkkkkk..
+.bbnnkknn..
+.bbnnkknn..
+.bbnnnkknn.
+.bbbnnnkknnn
+part trunk at 26 29 move br z 3 cover 1
+bbnnnnnnn..
+bbnnnnnnnn.
+bbnnnnnnnnn
+bbnnnnnnnnn
+bbnnnnnnnn.
+.bnnnnnnnn.
+.bbnnnnnn..
+..kkkkkkk..
+.sssooouu..
+.bbnnnnnn..
+bbnnnnnnnn.
+part void at 30 21 on trunk z 5
+..kkkkk
+..k1kkk
+.k11kkk
+.k11kk.
+.kk11kk
+.kk11kk
+.k22kk.
+.k22kk.
+.kk22kk
+part helm! at 24 20 on trunk z 6
+...bbn..
+..bbbns.
+.bbbnns.
+bbbnns..
+bbbnnns.
+bbbnnns.
+bbnnns..
+.bbnnns.
+..bnns..
+part shard! at 35 22 on trunk move tip z 6
+.bn...
+.bnn..
+bbnnn.
+.kkkkk
+.bnnnn
+bnnnnn
+.bnnn.
+part arml! at 27 29 on trunk z 7
+..bbb.
+.bbbnn
+bbbnnn
+bbnnnn
+.sooo.
+.kkkk.
+.bbnn.
+.bbnn.
+part gl! at 28 37 on trunk move hang z 8
+.bbnn.
+bbbnnn
+bbnnnn
+bbnnnn
+.bnnn.
+== 2_down
+like f1_down
+part arml! at 14 26 on trunk z 7
+....bbb..
+..bbbbnn.
+.bbbbnnnn
+bbbbnnnnn
+bbbnnnnnn
+bbnnnnnnn
+ssssooooo
+.kkkkkkk.
+..bbnnn..
+..bbnnn..
+part gl! at 14 36 on trunk move hang z 8
+sssoooo
+.bbnnn.
+bbbnnnn
+bbbnnnn
+bbnnnnn
+.bnnnn.
+part armr! at 41 26 on trunk z 7
+..bnn....
+.bbbnnn..
+bbbnnnnn.
+bbbnnnnnn
+bbnnnnnnn
+bnnnnnnnn
+oooouuuuu
+.kkkkkkk.
+..bbnnn..
+..bnnnn..
+part gr! at 43 36 on trunk move hang z 8
+ssooouu
+.bbnnn.
+bbnnnnn
+bbnnnnn
+bnnnnnn
+.nnnnn.
+== 3_down
+like f2_down
+part void2 at 28 34 on trunk z 5
+.kk4k...
+kk4k....
+kk4kk...
+.kk4kk..
+.kkk4k..
+part arml! at 13 23 on trunk z 7
+bb........
+bbbb......
+.bbbbbnn..
+..bbbbnnnn
+..ssssoooo
+..kkkkkkkk
+.bbbbbnnnn
+bbbbnnnnnn
+bbbnnnnnn.
+sssssoooo.
+.kkkkkkk..
+...bbnn...
+part armr! at 41 23 on trunk z 7
+........nn
+......bbnn
+..bbnnnnn.
+bbbnnnnn..
+ssoooouu..
+kkkkkkkk..
+bbbbnnnnn.
+bbbnnnnnnn
+.bnnnnnnnn
+.soooouuuu
+..kkkkkkk.
+...bbnn...
+part gl! at 14 35 on trunk move hang z 8
+.sssooo
+kkkkkkk
+.bbbnnn
+bbbnnnn
+bbbnnnn
+bbnnnnn
+.bnnnn.
+part gr! at 43 35 on trunk move hang z 8
+sssoou.
+kkkkkkk
+bbbnnn.
+bbbnnnn
+bbbnnnn
+bbnnnnn
+.nnnnn.
+== 2_right
+like f2_down
+drop legs trunk void helm shard arml gl armr gr
+like f1_right
+part arml! at 22 28 on trunk z 7
+...bbbbb...
+.bbbbbbnnn.
+bbbbbnnnnnn
+bbbbnnnnnnn
+bbbnnnnnnnn
+sssssssoooo
+.kkkkkkkkk.
+...bbbnn...
+part gl! at 26 36 on trunk move hang z 8
+.ssssoo
+..bbnn.
+.bbbnnn
+.bbbnnn
+.bbnnnn
+..bnnn.
+== 3_right
+like f3_down
+drop legs trunk void void2 helm shard arml gl armr gr
+like f2_right
+part arml! at 22 26 on trunk z 7
+bb.........
+bbbb.......
+.bbbbbnnn..
+..sssssoooo
+..kkkkkkkkk
+.bbbbbnnnnn
+bbbbbnnnnnn
+bbbbnnnnnn.
+.sssssoooo.
+..kkkkkkk..
+...bbbnn...
+part gl! at 25 37 on trunk move hang z 8
+.ssssoo.
+kkkkkkkk
+.bbbnnn.
+bbbbnnnn
+bbbnnnnn
+.bbnnnn.

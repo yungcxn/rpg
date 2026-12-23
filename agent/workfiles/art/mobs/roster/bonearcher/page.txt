@@ -1,0 +1,3 @@
+name | Bone archer
+rule | His arrow hits whatever stands in its way, so stand behind his friends.
+fight | The imp steps into the line and takes the arrow, then the archer is run down.

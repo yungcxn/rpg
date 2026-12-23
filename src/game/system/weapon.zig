@@ -3,6 +3,7 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Scene = @import("Scene.zig");
+const Player = @import("../Player.zig");
 const combat = @import("../fight/combat.zig");
 const fight_hit = @import("fight/hit.zig");
 const Knocks = @import("weapon/Knocks.zig");
@@ -24,7 +25,7 @@ const layout = @import("engine:shader/layout.zig");
 const half_tile = layout.tile_px / 2;
 
 // the system file of each class: its fields are its run state; its hooks blade, bite, cut,
-// landed, step, after_mobs and reset take a Context, each one optional (q and a 2026-12-15: a
+// landed, press, step, after_mobs and reset take a Context, each optional (q and a 2026-12-15: a
 // misspelled hook is a pub fn nothing names, the dead gate fails it)
 pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .hedgecutter = @import("weapon/Hedgecutter.zig"),
@@ -49,11 +50,18 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .vein = @import("weapon/Vein.zig"),
     .shadow = @import("weapon/Shadow.zig"),
     .bloodslash = @import("weapon/Bloodslash.zig"),
-    .beam_blue = none,
-    .beam_red = none,
-    .beam_green = none,
-    .cannon = none,
-    .punch = none,
+    .saber = @import("weapon/Saber.zig"),
+    .buster = @import("weapon/Buster.zig"),
+    .punch = @import("weapon/Punch.zig"),
+    .staff = @import("weapon/Staff.zig"),
+    .fangs = @import("weapon/Fangs.zig"),
+    .iron = @import("weapon/Iron.zig"),
+    .wheel = @import("weapon/Wheel.zig"),
+    .umbrella = @import("weapon/Umbrella.zig"),
+    .thrower = @import("weapon/Thrower.zig"),
+    .pipe = @import("weapon/Pipe.zig"),
+    .drill = @import("weapon/Drill.zig"),
+    .fork = @import("weapon/Fork.zig"),
 });
 
 const weapons = std.enums.values(combat.Weapon);
@@ -105,6 +113,8 @@ pub const Runs = runs: {
 /// before the systems step
 pub fn step(scene: Scene, runs: *Runs) ?[4]i32 {
     const hooks: Context = .of(scene, &runs.knocks);
+    if (scene.player.events.pressed) |pressed| pass_press(runs, hooks, pressed);
+    drain(scene);
     var blade = scene.player.sword_box();
     inline for (weapons) |weapon| {
         if (comptime !has(weapon, "blade")) continue;
@@ -117,15 +127,33 @@ pub fn step(scene: Scene, runs: *Runs) ?[4]i32 {
     return blade;
 }
 
+// an attack key pressed while a move runs, the held class's first: taken (true), it starts nothing
+fn pass_press(runs: *Runs, hooks: Context, pressed: Player.Pressed) void {
+    const taken = switch (hooks.held) {
+        inline else => |held| if (comptime has(held, "press"))
+            @field(runs, @tagName(held)).press(hooks, pressed)
+        else
+            false,
+    };
+    if (taken) hooks.scene.player.buffered = .none;
+}
+
+// what the running move costs a tick (combat.Niche.drain)
+fn drain(scene: Scene) void {
+    if (scene.player.mode != .attack) return;
+    const cost = scene.player.spec().niche.drain;
+    if (cost > 0) scene.vitals.stamina -|= cost;
+}
+
 fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
     const scene = hooks.scene;
     const spec = scene.player.spec();
     const weapon = hooks.held;
     const had = scene.swing.landed or scene.swing.mobs.count() != 0;
-    const honed = combat.leveled(
-        spec.damage,
-        scene.skilltree.blade_gain(weapon),
-    ) + scene.edge.bonus(weapon);
+    // an arm's own table holds its levels' damage
+    const by_table = class.by_weapon.getPtrConst(weapon).keys != null;
+    const gain = if (by_table) 0 else scene.skilltree.blade_gain(weapon);
+    const honed = combat.leveled(spec.damage, gain) + scene.edge.bonus(weapon);
     if (!scene.swing.kicked) {
         scene.swing.kicked = true;
         system_fx_particle.graze(scene, box);
@@ -227,8 +255,7 @@ pub fn after_mobs(scene: Scene, runs: *Runs) void {
 
 pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
     switch (spell) {
-        // the cannon's shot flies with its art (form/cyborg.zig drawn); until then no arm casts it
-        .none, .shot, .own => {},
+        .none, .own => {},
         .fork => Thunder.fork(scene, &runs.thunder.zaps, 1),
         .fork_big => Thunder.fork(scene, &runs.thunder.zaps, 2),
         .strike, .strike_big => runs.thunder.call(scene, spell == .strike_big),
@@ -241,4 +268,8 @@ pub fn cast(scene: Scene, runs: *Runs, spell: combat.Cast) void {
         .stomp => runs.glove.send(scene, .stomp, false),
         .stomp_full => runs.glove.send(scene, .stomp, true),
     }
+}
+
+test {
+    _ = @import("weapon/foe.zig");
 }

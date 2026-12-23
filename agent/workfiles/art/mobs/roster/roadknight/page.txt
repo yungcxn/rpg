@@ -1,0 +1,3 @@
+name | Road knight
+rule | One pass with the lance, a wide turn, the next pass.
+fight | The first pass takes a heart; at the second the player rolls aside and cuts him off the bike.

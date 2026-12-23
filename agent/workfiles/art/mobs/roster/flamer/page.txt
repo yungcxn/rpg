@@ -1,0 +1,3 @@
+name | Flamethrower
+rule | In front is the fire, on his back is the tank: get behind him.
+fight | The player leaves the fire, runs round behind him, and one cut in the tank blows him up.

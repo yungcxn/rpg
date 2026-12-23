@@ -146,6 +146,8 @@ fn shoot(cast: kit.Cast, level: usize, rhythm: Rhythm, spare: usize) Reel {
 const skid = 4;
 /// how flat a circle in front of his legs is seen
 pub const ribbon_flat = 0.2;
+/// degrees of light behind the blade while it is only drawn back
+pub const wind_up = 60;
 
 fn more(reel: Reel, share: usize) usize {
     return reel.spare * share / 14;
@@ -199,7 +201,7 @@ fn beat(reel: *Reel, move: []const u8, frame: u8, hold: usize, how: Beat) void {
             .skid = if (how.skids) age else null,
             .load = if (how.loads) part else null,
         };
-        if (how.round) reel.swish(reel.count, .back, 2, angle - 60, angle, null);
+        if (how.round) reel.swish(reel.count, .back, 2, angle - wind_up, angle, null);
         reel.count += 1;
     }
     reel.x += how.go;

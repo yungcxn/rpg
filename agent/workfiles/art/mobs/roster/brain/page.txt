@@ -1,0 +1,3 @@
+name | Brain
+rule | Everything that lies about is its hand.
+fight | A pot rises and flies at the player, who rolls; he cuts the brain down while it lifts a rock.

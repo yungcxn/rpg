@@ -1,0 +1,3 @@
+name | Swordsman
+rule | He stands still until you are three steps away, then he draws once.
+fight | One step too near costs a heart; the next time the player rolls under the cut and strikes his back.

@@ -1,0 +1,3 @@
+name | Harvester
+rule | The scythe cuts all round him; only close to him you are safe.
+fight | Standing off costs a heart, then a roll inside the cut and two blows end it.

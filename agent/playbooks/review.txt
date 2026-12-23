@@ -53,6 +53,9 @@ the answer (the user 2026-12-22: "i did not want 2 swords, i never said that")
 - before anything is built, read it back point by point, in the entry's notes and in chat: the
   user's words | what gets built. Where the words and the page's text differ, or one point can mean
   two things, one Q&A first, never the likelier reading.
+- "use x on y" is read against what that page showed (the diver lost a round on it, 2026-12-23):
+  each noun is looked up there as a pane and a level, and every other sentence of the answer has to
+  fit the reading ("the tips are weird" meant the antlers' tips, not the whips').
 - a step not named in the answer is open, not accepted: the next page lists it as "taken as
   accepted"; unanswered again, it is. A bare side ("right") answers every step.
 - a page holds only what is still open; what was accepted goes into the game now (playbooks/art.txt

@@ -38,6 +38,7 @@ const usage =
     \\  innermost wins: crop x,y,w,h | cell w,h (a .png strip's frame, else the crop's) |
     \\  frames n | from n | every n (all captures from 0 by 1) | src <path with {}> ({} is the
     \\  pane's source) | ms n (33) | hold n (500) | zoom n | cols n (frames a strip row) |
+    \\  drawn 1 (a drawing past the screen's 320x180, a map; still one image px an art px) |
     \\  sound <a .wav> (plays with the strip from its first frame once its pane is clicked)
     \\
 ;

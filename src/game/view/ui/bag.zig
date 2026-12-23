@@ -40,7 +40,9 @@ pub fn draw(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
         ui_text.lang.bag.right_hand,
         .bold,
     ));
-    n += lettering.text_at(
+    // a form's weapons are no items: its right hand has no slots
+    const right_shown = game.player.form == .human;
+    if (right_shown) n += lettering.text_at(
         out[n..],
         ui_text.lang.bag.right_hand,
         inner_x + Bag.inner_w - right_w,
@@ -63,6 +65,7 @@ pub fn draw(out: []layout.Sprite, game: *const Game, view: [2]f32) usize {
     for (0..Bag.places) |i| {
         const place: u8 = @intCast(i);
         const row = Bag.row_of(place);
+        if (row == .right and !right_shown) continue;
         const column = Bag.index_in_row(place);
         const slot_px = Bag.px_of(place);
         const slot_x = inner_x + @as(f32, @floatFromInt(slot_px[0]));

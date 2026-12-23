@@ -4,7 +4,7 @@
 // kept(x, y, share): the 4x4 dither keeping that share there; the strips' frames are two ticks
 
 const std = @import("std");
-const trig = @import("trig.zig");
+const trig = @import("engine:trig.zig");
 
 pub fn float(n: usize) f64 {
     return @floatFromInt(n);

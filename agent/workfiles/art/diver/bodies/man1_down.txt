@@ -1,0 +1,50 @@
+beat breath 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0
+beat coil 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,-1
+beat lag 0,0 0,0 0,0 0,1 0,0 0,0 0,0 0,-1
+light 1 eeeooooe
+light 2 ooouuuuo
+beat sway 0,0 0,0 1,0 1,0 1,0 0,0 0,0 0,0
+beat sway2 0,0 -1,0 -1,0 -1,0 0,0 0,0 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat head 0,0 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1
+beat breath 0,0 0,-1 0,-1 0,-1 0,-1 0,-1 0,0 0,0
+beat head 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,-1 0,0
+light 3 iiirrrri
+part body at 22 36 z 10 move breath cover 1
+...uwwwwwwwwwwwww...
+..uwwwkuwwwwwkwwww..
+..uwwwkuwwwwwkwwww..
+..uwwwkuwwwwwkwwww..
+..uwwkkbbbbnnkkwww..
+..kkkkkuwwwwwkkkkk..
+part hands at 22 41 z 30 move breath
+..kkkk........kkkk..
+..oouk........koow..
+..ouuk........kuuw..
+...uwk........kuw...
+part legs at 22 42 z 0
+......uwwkkwww......
+......uwwkkwww......
+......uwwkkwww......
+.....bnnnkkbnnn.....
+....bnnnnkkbnnnn....
+part helm at 26 25 z 50 move head
+...sssooo...
+..sssssoooo.
+.ssssssoooo.
+.sssoooooou.
+ssokkkkkkoou
+ssok1112koou
+ssok1122kouu
+ssokkkkkkouu
+.ssoooooouu.
+..kkkkkkkk..
+part neck at 28 33 z 35 move breath
+kkkkkkkk
+kkkkkkkk
+kkkkkkkk
+part plate at 25 35 z 40 move breath
+.sssssoooooou.
+sssssooooooouu
+koooooouuuuuuk
+.kkkkkkkkkkkk.

@@ -1,0 +1,3 @@
+name | Gorilla
+rule | He throws a rock, then beats his chest: strike while he does.
+fight | He tears a rock out and throws it; the player rolls away and cuts him down while he drums.

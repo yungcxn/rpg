@@ -1,0 +1,30 @@
+a1 down paste head agent/scratch/bodies/r5_dragon/grids/a1_down.txt 6 5 paste paw0 agent/scratch/bodies/r5_dragon/grids/a1_paw.txt 3 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/a1_paw.txt 3 2
+a1 right paste head agent/scratch/bodies/r5_dragon/grids/a1_right.txt 3 5
+a2 down paste head agent/scratch/bodies/r5_dragon/grids/a2_down.txt 10 12 paste paw0 agent/scratch/bodies/r5_dragon/grids/a2_paw.txt 4 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/a2_paw.txt 4 2
+a2 right paste head agent/scratch/bodies/r5_dragon/grids/a2_right.txt 8 14
+a3 down paste head agent/scratch/bodies/r5_dragon/grids/a3_down.txt 13 15 paste paw0 agent/scratch/bodies/r5_dragon/grids/a3_paw.txt 5 3 paste paw1 agent/scratch/bodies/r5_dragon/grids/a3_paw.txt 5 3
+a3 right paste head agent/scratch/bodies/r5_dragon/grids/a3_right.txt 8 15
+b1 down paste head agent/scratch/bodies/r5_dragon/grids/b1_down.txt 5 9 paste paw0 agent/scratch/bodies/r5_dragon/grids/b1_paw.txt 3 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/b1_paw.txt 3 2
+b1 right paste head agent/scratch/bodies/r5_dragon/grids/b1_right.txt 6 8
+b2 down paste head agent/scratch/bodies/r5_dragon/grids/b2_down.txt 8 13 paste paw0 agent/scratch/bodies/r5_dragon/grids/b2_paw.txt 4 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/b2_paw.txt 4 2
+b2 right paste head agent/scratch/bodies/r5_dragon/grids/b2_right.txt 9 11
+b3 down paste head agent/scratch/bodies/r5_dragon/grids/b3_down.txt 10 18 paste paw0 agent/scratch/bodies/r5_dragon/grids/b3_paw.txt 5 3 paste paw1 agent/scratch/bodies/r5_dragon/grids/b3_paw.txt 5 3
+b3 right paste head agent/scratch/bodies/r5_dragon/grids/b3_right.txt 10 15
+c1 down paste head agent/scratch/bodies/r5_dragon/grids/c1_down.txt 8 5 paste paw0 agent/scratch/bodies/r5_dragon/grids/c1_paw.txt 3 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/c1_paw.txt 3 2
+c1 right paste head agent/scratch/bodies/r5_dragon/grids/c1_right.txt 5 4
+c2 down paste head agent/scratch/bodies/r5_dragon/grids/c2_down.txt 10 6 paste paw0 agent/scratch/bodies/r5_dragon/grids/c2_paw.txt 4 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/c2_paw.txt 4 2
+c2 right paste head agent/scratch/bodies/r5_dragon/grids/c2_right.txt 8 6
+c3 down paste head agent/scratch/bodies/r5_dragon/grids/c3_down.txt 13 7 paste paw0 agent/scratch/bodies/r5_dragon/grids/c3_paw.txt 5 3 paste paw1 agent/scratch/bodies/r5_dragon/grids/c3_paw.txt 5 3
+c3 right paste head agent/scratch/bodies/r5_dragon/grids/c3_right.txt 8 5
+d1 down paste head agent/scratch/bodies/r5_dragon/grids/d1_down.txt 9 6 paste paw0 agent/scratch/bodies/r5_dragon/grids/d1_paw.txt 3 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/d1_paw.txt 3 2
+d1 right paste head agent/scratch/bodies/r5_dragon/grids/d1_right.txt 6 4
+d2 down paste head agent/scratch/bodies/r5_dragon/grids/d2_down.txt 12 7 paste paw0 agent/scratch/bodies/r5_dragon/grids/d2_paw.txt 4 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/d2_paw.txt 4 2
+d2 right paste head agent/scratch/bodies/r5_dragon/grids/d2_right.txt 10 7
+d3 down paste head agent/scratch/bodies/r5_dragon/grids/d3_down.txt 17 10 paste paw0 agent/scratch/bodies/r5_dragon/grids/d3_paw.txt 5 3 paste paw1 agent/scratch/bodies/r5_dragon/grids/d3_paw.txt 5 3
+d3 right paste head agent/scratch/bodies/r5_dragon/grids/d3_right.txt 16 12
+e1 down paste head agent/scratch/bodies/r5_dragon/grids/e1_down.txt 8 4 paste paw0 agent/scratch/bodies/r5_dragon/grids/e1_paw.txt 3 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/e1_paw.txt 3 2
+e1 right paste head agent/scratch/bodies/r5_dragon/grids/e1_right.txt 3 8
+e2 down paste head agent/scratch/bodies/r5_dragon/grids/e2_down.txt 11 6 paste paw0 agent/scratch/bodies/r5_dragon/grids/e2_paw.txt 4 2 paste paw1 agent/scratch/bodies/r5_dragon/grids/e2_paw.txt 4 2 paste club agent/scratch/bodies/r5_dragon/grids/e2_club_down.txt 3 6
+e2 right paste head agent/scratch/bodies/r5_dragon/grids/e2_right.txt 4 11 paste club agent/scratch/bodies/r5_dragon/grids/e2_club_right.txt 6 6
+e3 down paste head agent/scratch/bodies/r5_dragon/grids/e3_down.txt 15 11 paste paw0 agent/scratch/bodies/r5_dragon/grids/e3_paw.txt 5 3 paste paw1 agent/scratch/bodies/r5_dragon/grids/e3_paw.txt 5 3 paste club agent/scratch/bodies/r5_dragon/grids/e3_club_down.txt 4 8 paste scar agent/scratch/bodies/r5_dragon/grids/e3_scar.txt 2 3
+e3 right paste head agent/scratch/bodies/r5_dragon/grids/e3_right.txt 5 16 paste club agent/scratch/bodies/r5_dragon/grids/e3_club_right.txt 7 8 paste scar agent/scratch/bodies/r5_dragon/grids/e3_scar.txt 2 3

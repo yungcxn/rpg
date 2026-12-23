@@ -1,0 +1,3 @@
+name | Gunslinger
+rule | Six shots, then he has to reload: count them.
+fight | The first shot lands, the player runs across the other five, and cuts him down over his empty shells.

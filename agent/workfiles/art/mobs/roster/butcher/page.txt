@@ -1,0 +1,3 @@
+name | Butcher
+rule | His hook flies straight and drags you to his knife.
+fight | The hook pulls you in for a cut; the next one you roll from, it sticks in the tree, and he is open.

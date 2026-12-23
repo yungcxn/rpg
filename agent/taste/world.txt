@@ -21,3 +21,6 @@ kb/design/world.txt.
   all five renders, the willow should be overworked tho its unrealistic"
 2026-12-07 yes "trees are nice"; forest floor and shade rule c accepted
 2026-12-09 yes "hedge wall is nice, review done"
+2026-12-23 wish the world wider, in his own style: "try to lean into my style more and add to the
+  nature what i might miss, especially also ground, trees, ambience"; "not a full game world, just a
+  wider extension"; "as we are genre-less not only nature elements are required"; no houses to enter

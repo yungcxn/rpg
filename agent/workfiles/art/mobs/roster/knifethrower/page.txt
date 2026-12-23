@@ -1,0 +1,3 @@
+name | Knife thrower
+rule | Five knives in a fan: stand in a gap and do not move.
+fight | He walks into the first throw and is hit, stands still in the gap for the second, and runs in while the hands are empty.

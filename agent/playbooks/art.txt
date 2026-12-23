@@ -68,6 +68,22 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   hip). Five small things on a 12 px chest are camouflage: one flat trunk, three at most. A cold
   critic a morph, then one fix round; a dropped idea gets a new one instead of polish. Most first
   strips were under 4.
+- levels that differ (2026-12-23, his complaint on 9 of 15 morphs): workfiles/art/bodies-tools/
+  levels.py measures a step. What he called too alike shared 0.90 to 0.99 of the outline and changed
+  0.10 to 0.30 of the px; the goal: 0.88 or less, 0.35 or more, level 1 to 3 0.78 and 0.55.
+  Measured on the body without its gear too: the turtle's shell grew while his body was the same px
+  three times ("boring", 2026-12-23). The loved ones change size, stance, colour and horns or limbs.
+- a round on a picked base (2026-12-23, 5 of 12 morphs back): "as is" is px for px, compared by a
+  script, and only the named part is new (the pirate's coat was redrawn twice); a human's trunk is
+  measured against the player's 13 px (zombies had 24); a new coat reaches the head too; what sets
+  share to the px is listed before the page. Colours are judged on the game's grass: the palette's
+  green is the ground, a green body needs lime on a dark one.
+
+- a beast's head (2026-12-23, the turtle's was "a bit primitive": a flat 12 px mask, two tones split
+  down the middle): soft masses first (sdf.py, the werewolf's), its px from four sides as the base,
+  then drawn by hand: black sockets, light by plane, 15 to 16 px. A yellow beak reads as a parrot,
+  red in an open mouth as lipstick. What grows on a round thing is placed on all of it, then seen
+  from all four sides: a row on the outline looks like one line from the side.
 
 4. route
 - character or creature: playbooks/3d-pixel.txt (blender model, raster), drawn heads.

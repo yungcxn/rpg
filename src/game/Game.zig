@@ -748,7 +748,7 @@ fn ledge_hop(self: *Game) void {
 
 /// a mob's hit from outside the tick (dev, tests): a death respawns at once
 pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, i32)) void {
-    hurt.by_mob(self.make_scene(), hp, from);
+    hurt.by_mob(self.make_scene(), hp, from, .claw);
     self.respawn_if_dead();
 }
 

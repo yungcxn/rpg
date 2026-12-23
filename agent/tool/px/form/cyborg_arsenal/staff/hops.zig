@@ -7,7 +7,7 @@ const kit = @import("../kit.zig");
 const form_fx = @import("../../fx.zig");
 const leap = @import("leap.zig");
 const pole = @import("pole.zig");
-const torn_guard = @import("../spool/torn_guard.zig");
+const bent_guard = @import("bent_guard.zig");
 const Canvas = @import("../../Canvas.zig");
 const float = shaft_fit.float;
 const since = shaft_fit.since;
@@ -709,7 +709,7 @@ fn wall(c: Canvas, cast: shaft_fit.Cast, t: usize, slams: []const Slam) !void {
         .flash = flash,
         .hurt = if (struck < 9) @min(2, struck / 3) else stoops,
     });
-    if (torn) |age| torn_guard.bend(layer, .{ desk, ground }, age);
+    if (torn) |age| bent_guard.bend(layer, .{ desk, ground }, age);
     const ink = @backingInt(shaft_fit.Color.ink);
     if (flash) for (layer.px) |*index| if (index.* != 0 and index.* != ink) {
         index.* = @backingInt(shaft_fit.Color.snow);
@@ -727,7 +727,7 @@ fn wall(c: Canvas, cast: shaft_fit.Cast, t: usize, slams: []const Slam) !void {
         c.put_raw(@round(x) + float(i) - desk + lean, down, index);
     };
     @memset(layer.px, 0);
-    if (torn) |age| torn_guard.plate(c, x, age);
+    if (torn) |age| bent_guard.plate(c, x, age);
 }
 
 fn pressed(since_plant: ?usize) f64 {

@@ -1,0 +1,3 @@
+name | Clot
+rule | cut the big one and it is two small ones
+fight | The clot leaps, is cut and falls into two small ones; they hop back one after the other and die.

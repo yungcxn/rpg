@@ -151,7 +151,6 @@ pub fn show(
         .walks = walks or kicks,
     });
     const torn_for = if (foe.broken) |struck| kit.since(t, struck) else null;
-    if (torn_for) |age| torn_guard.bend(layer, .{ desk, ground }, age);
     const printed = if (stamped) |blow| press_bite.print(layer, blow) else false;
     if (!printed) for (foe.scars) |scar| if (kit.since(t, scar.at)) |age| {
         // the big one is thick, it cools slower

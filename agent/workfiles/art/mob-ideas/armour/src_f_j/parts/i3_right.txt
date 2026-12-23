@@ -1,0 +1,37 @@
+like i3_down
+drop skirt chest neck arml gapl gl armr gapr gr under
+like i2_right
+part under at 18 41 z 1
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkk
+.kk111222222333334444kk.
+.k11112222222333334444k.
+part skirt at 17 34 z 2
+..........uuwwwuww........
+.........ouuwwwuwww.......
+.......oouuuwwwuuwwwu.....
+......ooooooouuuuuuuuuu...
+....kkkkkkkkkkkkkkkkkkkkk.
+...ouuuwwwwuuwwwuuwwwwww..
+.oouuuwwwuuuwwwwuuwwwwwww.
+ouuuuuuwwwwuwwwwwuwwwwwwww
+ouuuukkuuwwwkkwwwwwkkwwwww
+sssssk1sssssk2ooooo3kuuuuu
+sssssk1sssssk2ooooo3kuuuuu
+.kkkkk1kkkkkk2kkkkk3kkkkk.
+part arml at 22 24 on hold z 8
+.....kkkk.....
+...kkuuuukk...
+..kuoouuuwwk..
+..kkkkkkkkkk..
+.kuoouuuwwwwk.
+kuoouuuuwwwwwk
+kuouuuuwwwwwwk
+ksssssssoooook
+.kkkkkkkkkkkk.
+part gapl at 28 33 on hold z 7
+kkkkk
+kkykk
+kkykk

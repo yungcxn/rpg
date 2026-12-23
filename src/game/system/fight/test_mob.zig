@@ -18,6 +18,7 @@ const fight_hit = @import("hit.zig");
 const start_parts = health.in_parts(Skilltree.start_vessel);
 const test_util = @import("../test_util.zig");
 const entity_mob = @import("../../entity/mob.zig");
+const mob_turn = @import("mob_turn.zig");
 const mob_kind = @import("../../entity/mob/kind.zig");
 const Skilltree = @import("../../Skilltree.zig");
 const health = @import("../../player/health.zig");
@@ -297,6 +298,27 @@ test "a banger's bang hurts the player in its cone once; beside it or rolling, n
     lone_banger(&rolled, .{ 0, 40 });
     bang(&rolled, true);
     try t.expectEqual(@as(u16, Skilltree.start_health), rolled.vitals.health);
+}
+
+test "a guard meets a standing bang as one blow, and takes no harm of its later ticks" {
+    const t = std.testing;
+    var game = Game.init_plain();
+    lone_banger(&game, .{ 0, 40 });
+    const guard = &game.player.arms.guard;
+    var met: usize = 0;
+    for (0..200) |_| {
+        if (game.mobs.state[0] == .vent) break;
+        // an arm's step sets it each tick, before the mobs; here only the first tick of the bang
+        guard.answer = if (met == 0) .catches else .open;
+        const scene = game.make_scene();
+        mob_turn.step(scene, scene.solid);
+        if (guard.taken()) |blow| {
+            try t.expectEqual(banger_harm, blow.harm);
+            met += 1;
+        }
+    }
+    try t.expectEqual(@as(usize, 1), met);
+    try t.expectEqual(@as(u16, Skilltree.start_health), game.vitals.health);
 }
 
 test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep quiet" {

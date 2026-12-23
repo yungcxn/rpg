@@ -6,7 +6,7 @@ const Focus = @import("../../fx/Focus.zig");
 const DotPen = @import("DotPen.zig");
 const Sorted = @import("engine:Sorted.zig");
 const vampire_ink = @import("../../art/form/vampire/ink.zig");
-const trig = @import("../../art/form/vampire/trig.zig");
+const trig = @import("engine:trig.zig");
 
 pub const max_sprites = 10;
 

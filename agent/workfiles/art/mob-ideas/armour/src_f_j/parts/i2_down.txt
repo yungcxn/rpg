@@ -1,0 +1,30 @@
+like i1_down
+part skirt at 16 34 z 2
+..........uuuwuwwwuww...........
+.........ouuuwuwwwuwww..........
+........ouuuwwuwwwuwwww.........
+.......oouuuwuuwwwuuwwwu........
+......oooooooouuuuuuuuuuu.......
+.....kkkkkkkkkkkkkkkkkkkkkk.....
+...oouuuwwwuuuwwwwwuuwwwwwwww...
+.oouuuuwwwwuuwwwwwwuuuwwwwwwwww.
+ssssssssssooooooooooouuuuuuuuuuu
+ssssssssssooooooooooouuuuuuuuuuu
+part arml at 14 24 on hold z 5
+....kkkk....
+..kkuuuukk..
+.kuoouuuwwk.
+kuoouuuwwwwk
+kuouuuwwwwwk
+kuuuuwwwwwwk
+ksssssoooook
+.kkkkkkkkkk.
+part armr at 38 24 on hold z 5
+....kkkk....
+..kkuuuukk..
+.kuuuuwwwwk.
+kuuuuwwwwwwk
+kuuuwwwwwwwk
+kuuwwwwwwwwk
+kooooouuuuuk
+.kkkkkkkkkk.

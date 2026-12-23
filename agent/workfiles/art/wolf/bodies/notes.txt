@@ -1,0 +1,22 @@
+r7_wolf notes
+1 the critic's page (2026-12-23), game strips, wolf_ae d, r5_wolf, r6_wolf side by side (t/game.png, t/sets.png), before any drawing
+box and px with ink: game facing down 24x33, 492 px; right 24x36, 397; the leap facing right 32x25, 439.
+what he loves, seen in the px: in lope, claw and leap the back runs as one line from the ear to the tail (leap: widest rows 26 to 32 px, 25 tall), the
+  legs are bent, one arm leads, the muzzle breaks the outline by 4 to 6 px. In the leap the ears lie 9 px in front of the hips. "NOW it looks really nice" was
+  said of these moves. The idle has none of it.
+what the idle and every set since lost, worst first:
+1 no waist: facing down the widths from the shoulder down are 20 22 22 22 22 24 22: an egg. shoulder to hip 1 : 1.
+2 no bent leg: below row 38 two posts, 5 px wide, straight. facing right one post, 9 9 6 6.
+3 the head stands on top of the trunk (rows 15 to 30 of 33), 12 px wide on shoulders that start under it: a man in a suit. the muzzle is a flat 6x4 patch
+  under the eyes; nothing says it comes at you.
+4 facing right the back is upright, the trunk 13 px deep all the way: a man with a wolf's head. the ear is the highest point, the nape has a step.
+5 arms 4 px wide from top to bottom, hands at the hip, claws 3 px: no weight in them.
+6 the sets r5 and r6 keep all of 1 to 5 (level 1 is 492 px in each) and hang hair on it: level 3 grew to 613, 664, 723 px by hair and tail alone.
+7 idle: the body sinks one px. nothing threatens.
+from references (Sabrewulf, the werewolf of Zombies ate my neighbors: studied, not copied): the shoulders are the highest point or level with the skull, the
+  head hangs IN FRONT of the chest; the forearm is the thickest part of the arm; thigh forward, hock back, foot forward: a Z.
+2 the route: sdf.py, a small raster of its own (soft joined masses, no blender: a joint is never a gap, a try takes a second), model.py a skeleton a set, coat.py brown above and
+  dusk rising from the haunches, face.py the drawn heads and claws. go.py bcde all writes the strips (a to d on the page: NAME in go.py).
+3 left out: the knuckle walker (concept a of the morph file), left_out/: three tries. facing down a gorilla with ears, facing right a boar or a bear; 3 of 5 at best.
+4 proven: facebox.py 0 face px differ between levels 1 2 3 in all 8 frames (the jaw opens one px in frames 5 and 6 in a, c, d). apart.py counts fur, ears and claws inside the box.
+5 size with ink, today's wolf 24x33 down, 24x36 right: height down 33 to 37, right 34 to 38; level 1 23 to 33 wide, level 3 28 to 35.

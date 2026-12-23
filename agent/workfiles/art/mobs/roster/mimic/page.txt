@@ -1,0 +1,3 @@
+name | Mimic
+rule | a chest with wet teeth: hit it first and it never opens on you
+fight | He walks up to the chest and is bitten; next time he strikes while it is shut, and it lies open.

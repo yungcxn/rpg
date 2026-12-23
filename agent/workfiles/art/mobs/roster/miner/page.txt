@@ -1,0 +1,3 @@
+name | Miner
+rule | Hit his dynamite and it flies back.
+fight | The player rolls away from the first bundle, and cuts the second one back to the miner's feet.

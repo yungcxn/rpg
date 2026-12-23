@@ -1,0 +1,3 @@
+name | Crocodile
+rule | A log in the water, until you stand at the bank.
+fight | The log drifts over to where he stops, lunges out, he rolls aside, the jaws shut on nothing, and he cuts it from behind.

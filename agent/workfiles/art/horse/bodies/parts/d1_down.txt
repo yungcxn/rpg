@@ -1,0 +1,138 @@
+beat neck 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+beat mane 0,0 0,0 0,0 0,0 1,0 1,0 1,0 0,0
+beat ribs 0,0 0,1 0,1 0,1 0,0 0,0 0,0 0,0
+beat hide 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat flap 0,0 0,0 0,0 0,0 -1,0 -1,0 -1,0 0,0
+beat head 0,0 0,0 0,0 0,0 0,1 0,1 0,0 0,0
+beat tail 0,0 -1,0 -1,0 -1,0 0,0 0,0 0,0 0,0
+light 1 ooosssoo
+part hindlegs at 27 34 move still z 10
+.nn....nn.
+.nn....nn.
+.nn....nn.
+.nn....nn.
+.nn....nn.
+.nn....nn.
+.nn....nn.
+nnn....nnn
+nnn....nnn
+nnn....nnn
+part legs at 20 29 move still z 20
+.kkkkkk..........kkkkkk.
+kppppppk........kppppppk
+kpnnnnnk........kpnnnnnk
+kpnnnnnk........kpnnnnnk
+kpnnnnnk........kpnnnnnk
+kpnnnnk..........kpnnnnk
+kpnnnnk..........kpnnnnk
+kWWWWnk..........kpnnnnk
+kWssunk..........kpnnnnk
+kWssuk...........kpnnnnk
+.kWsuk...........kpnnnnk
+.kWsuk...........kpnnnnk
+.kWsuk............kpnnk.
+.kWsuk............kpnnk.
+.kWsuk............kpnnk.
+.kWuuk............kpnnk.
+ksssuuk..........knnnnnk
+kuuuuuk..........knnnnnk
+.kkkkk............kkkkk.
+part inside at 23 23 move still z 30
+.kkkkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkkkk.
+kkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkk
+.kkkkkkkkkkkkkkkk.
+..kkkkkkkkkkkkkk..
+..kkkkkkkkkkkkkk..
+...kkkkkkkkkkkk...
+part ribs at 27 32 move ribs z 40
+..ss..uu..
+.sss..uuu.
+sss....uuu
+ss......uu
+part neck at 24 15 move neck z 50
+...kkkkkkkkkk...
+..knnnnnnnnnnk..
+..knnnnnnnnkk...
+..knnnnnnnnkkk..
+.knnnnnnnnnnknk.
+.knnnnnnnnnnkk..
+.knnnnnnnnnnkk..
+.knnnnnnnnnnkkk.
+knnnnnnnnnnnnknk
+knkkkkkkkkkkkkk.
+knkkkkkkkkkkkkk.
+.k..............
+part body at 18 20 move hide z 60
+.......kkkkkk..kkkkkk.......
+......kppppppkkppppppk......
+....kkpnnnnnnkkpppppppkk....
+...kppnnnnnnk..knnnnnpppk...
+..kpnnnnnnnnk..knnnnnnpppk..
+..kpnnnnnnnk....knnnnnnnpk..
+.kpnnnnnnnrk....krnnnnnnnpk.
+.kpnnnnnnrk......krnnnnnnnk.
+.kpnnnnnnrk......krnnnnnnnk.
+kpnnnnnnnrk......krnnnnnnnnk
+kpnnnnnnrk........krnnnnnnnk
+kpnnnnnnrk........krnnnnnnnk
+kpnnnnnnrk........krnnnnnnnk
+.kpnnnnnrk........krnnnnnnk.
+.kpnnnnrk..........krnnnnnk.
+.kpnnnnrk..........krnnnnnk.
+.kpnnnnrk..........krnnnnnk.
+..kkpnrk............krnnkk..
+....krk..............krk....
+.....k................k.....
+part mane at 19 11 on neck move mane z 70
+............kkkk..
+........kkkkppppk.
+.......kppppppppk.
+......kppppkkkkkpk
+......kppkk.....k.
+.....kppkk........
+....kppkkk........
+...kppkkk.........
+..kppkkkk.........
+..kppkkk..........
+.kppkkkk..........
+kppkkkk...........
+kppkkkk...........
+kppkkkk...........
+kppkkk............
+kppkppk...........
+kpkkpk............
+.k.kpk............
+....k.............
+part head at 25 10 on neck move head z 80
+...k......k...
+..kpk....kpk..
+..kppk..kpnk..
+..kpnkkkkpnk..
+...knpppnnk...
+..knpWWpnnnk..
+.kpnWWWWsnnnk.
+kpkkkWWWWkkknk
+kWkkkkWWkkkksk
+kWkk1kWWk1kksk
+ksWkkWWWWkksuk
+.ksWkWWWWksuk.
+..kWskWWksuk..
+..kWskWWksuk..
+...kskWWksk...
+...kskWWksk...
+...kWWWWsuk...
+..kWkWWWWkuk..
+..kWkkWWkkuk..
+...kWWWWsuk...
+...kusssuk....
+....kkkkk.....

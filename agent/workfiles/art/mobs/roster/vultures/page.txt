@@ -1,0 +1,3 @@
+name | Vultures
+rule | They circle until somebody is below half his hearts, then they come down.
+fight | A crab bites him down to one heart, the shadows close in, and three vultures dive one by one; he steps off each spot and cuts them.

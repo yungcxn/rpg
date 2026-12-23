@@ -10,7 +10,7 @@ const form_fx = @import("fx.zig");
 const form_saber = @import("saber.zig");
 const ease = @import("engine:ease.zig");
 const art = @import("art");
-const wheel = @import("cyborg_ideas/wheel.zig");
+const cyborg_ideas_wheel = @import("cyborg_ideas/wheel.zig");
 const heavy_saber = @import("cyborg_ideas/heavy_saber.zig");
 const heavy_cannon = @import("cyborg_ideas/heavy_cannon.zig");
 const heavy_punch = @import("cyborg_ideas/heavy_punch.zig");
@@ -290,9 +290,9 @@ pub fn crab_coming(c: Canvas, cast: Cast, t: usize, x: f64) !void {
 }
 
 pub const strips = [_]FormStrip{
-    strip("cy_wheel", wheel.turning),
-    strip("cy_heat", wheel.heat),
-    strip("cy_scrap", wheel.scrap),
+    strip("cy_wheel", cyborg_ideas_wheel.turning),
+    strip("cy_heat", cyborg_ideas_wheel.heat),
+    strip("cy_scrap", cyborg_ideas_wheel.scrap),
     strip("cy_ghosts", heavy_saber.ghosts),
     strip("cy_lance", heavy_saber.lance),
     strip("cy_drag", heavy_saber.dragged),

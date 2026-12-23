@@ -1,0 +1,3 @@
+name | Net fighter
+rule | In the net you are slow, and then comes the trident.
+fight | The first net costs a heart; the second falls on bare grass, and he is cut down fetching it.

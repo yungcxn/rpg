@@ -1,0 +1,3 @@
+name | Marchers
+rule | They step in line and drop a row at each turn: cut a gap and stand in it.
+fight | He cuts two out of each row, lets the rest pass on both sides, then stops the last, fastest one.

@@ -1,4 +1,4 @@
-//! the light's shot: a small burning world, a crust that turns, moons that land after it
+//! the light's shot: a small burning world, a crust that turns, rings of small bodies round it
 
 const std = @import("std");
 const palette = @import("palette");
@@ -16,6 +16,7 @@ const ground = form_fx.ground;
 const tau = std.math.tau;
 
 const radius = [round.stages]f64{ 1.7, 3.2, 3.6, 4.8, 6.4, 8.4 };
+/// blows of the bodies after the shot's own
 const moons = [round.stages]usize{ 0, 0, 1, 1, 2, 3 };
 /// it stands pressed on the shell so long before it goes off
 const pressed = 2;
@@ -209,64 +210,123 @@ fn cracked(n: [3]f64, turn: f64, lit: f64, stage: usize, skin: [4]Color) Color {
     return if (lit > 0.25) skin[1] else skin[0];
 }
 
-/// a moon: a lump of the same rock, lit on one side
-fn moon(c: Canvas, at: [2]f64, r: f64, stage: usize) void {
-    const skin = skins[stage];
-    const ramp = round.ramps[stage];
-    c.disc(at[0], at[1], r + 1, .ink, 1);
-    c.disc(at[0], at[1], r, if (stage == 5) .red else skin[1], 1);
-    c.disc(at[0] + 0.6, at[1] - 0.6, r * 0.5, ramp[2], 1);
-}
+/// the ring a shot wears as saturn does; the clock is one from the load to the hit
+const Girdle = struct {
+    at: [2]f64,
+    stage: usize,
+    t: usize,
+    /// frames since the stage before
+    grown: usize = 9,
+};
 
-const Orbit = struct { at: [2]f64, wide: f64, turn: f64, count: usize, stage: usize };
+const Body = struct { at: [2]f64, near: bool };
 
-fn moon_at(o: Orbit, k: usize, turn: f64) struct { at: [2]f64, near: bool } {
-    const a = turn + float(k) * tau / float(o.count);
-    // the split world's moons run round its rim, never before it or behind it
-    if (o.stage == 5) return .{ .at = .{
-        o.at[0] + @cos(a) * (o.wide + 1),
-        @min(ground - 1, o.at[1] + @sin(a) * o.wide),
-    }, .near = true };
-    if (o.stage == 3) return .{ .at = .{
-        o.at[0] + @cos(a) * o.wide,
-        o.at[1] + @sin(a) * 1.6,
-    }, .near = true };
-    const tilt = 0.35;
-    const x = @cos(a) * o.wide;
+/// from the middle to the ring's end; the grass is seen between it and the ball
+const wide_of = [round.stages]f64{ 0, 8, 10, 13, 14, 16.5 };
+/// how far it opens to the eye: before the ball its line runs well inside the outline
+const flat_of = [round.stages]f64{ 0, 0.29, 0.26, 0.27, 0.2, 0.25 };
+const tilt = -0.24;
+
+fn on_girdle(g: Girdle, a: f64) Body {
+    const opened = ease.out(.cubic, @min(1, float(g.grown + 1) / 6));
+    const before = if (g.stage < 2) 2 else wide_of[g.stage - 1];
+    const wide = before + (wide_of[g.stage] - before) * opened;
+    const x = @cos(a) * wide;
+    const y = @sin(a) * wide * flat_of[g.stage];
+    // the splinter's middle lies behind its point
+    const middle: f64 = if (g.stage == 3) -1 else 0;
     return .{ .at = .{
-        o.at[0] + x,
-        o.at[1] + @sin(a) * o.wide * 0.42 - x * tilt,
+        @round(g.at[0]) + middle + x * @cos(tilt) - y * @sin(tilt),
+        @min(ground, @round(g.at[1]) + x * @sin(tilt) + y * @cos(tilt)),
     }, .near = @sin(a) > 0 };
 }
 
-/// the shard's moon rides above it, to and fro over its back, never in its flame
-fn rider(at: [2]f64, t: usize) Orbit {
-    return .{
-        .at = .{ at[0] - 1, at[1] - 9 },
-        .wide = 7,
-        .turn = float(t) * 0.42,
-        .count = 1,
-        .stage = 3,
+/// the newest body parts from the first, then all stand evenly
+fn spacing(g: Girdle) f64 {
+    const count = float(g.stage);
+    if (g.stage < 2) return tau;
+    const spread = ease.out(.cubic, @min(1, float(g.grown + 1) / 6));
+    return tau / (count - 1) + (tau / count - tau / (count - 1)) * spread;
+}
+
+fn angle_of(g: Girdle, k: usize) f64 {
+    return float(g.t) * 0.45 + float(k) * spacing(g);
+}
+
+/// a ring's light, before the ball, at its near ends and behind; and its bodies'
+const lights = [round.stages][3]Color{
+    .{ .snow, .sand, .orange },
+    .{ .snow, .sand, .orange },
+    .{ .snow, .sky, .blue },
+    .{ .snow, .sand, .orange },
+    .{ .snow, .sky, .blue },
+    .{ .snow, .peach, .pink },
+};
+
+const bead_rows = [_][]const []const u8{
+    &.{ ".kk.", "kwbk", "kbdk", ".kk." },
+    &.{ ".kkk.", "kwwbk", "kwbbk", "kbbdk", ".kkk." },
+    &.{ "..kk..", ".kwwk.", "kwwbbk", "kwbbdk", ".kbdk.", "..kk.." },
+};
+const bead_of = [round.stages]usize{ 0, 0, 0, 1, 1, 2 };
+
+fn bead(c: Canvas, at: [2]f64, stage: usize) void {
+    const light = lights[stage];
+    for (bead_rows[bead_of[stage]], 0..) |row, j| for (row, 0..) |cell, i| {
+        const tone: Color = switch (cell) {
+            'k' => .ink,
+            'w' => light[0],
+            'b' => light[1],
+            'd' => light[2],
+            else => continue,
+        };
+        c.put(at[0] + float(i) - 2, at[1] + float(j) - 2, tone);
     };
 }
 
-fn moon_size(stage: usize) f64 {
-    return if (stage >= 3) 2 else 1.5;
+fn on_ball(g: Girdle, px: [2]f64) bool {
+    const r = radius[g.stage] + 0.3;
+    return std.math.hypot(px[0] - @round(g.at[0]), px[1] - @round(g.at[1])) < r;
 }
 
-fn orbit(c: Canvas, o: Orbit, near: bool, lag: f64) void {
-    const ramp = round.ramps[o.stage];
-    for (0..o.count) |k| {
-        for (1..9) |j| {
-            const back = 9 - j;
-            const old = moon_at(o, k, o.turn - float(back) * 0.17);
-            if (old.near != near) continue;
-            const tone = ramp[2 - (back - 1) / 3];
-            c.put(old.at[0] - lag * float(back), old.at[1], tone);
-            if (back < 4) c.put(old.at[0] - lag * float(back), old.at[1] + 1, tone);
+/// one half of the ring: a thin flat ellipse, white where it runs before the ball, with its shadow
+/// on it
+fn girdle(c: Canvas, g: Girdle, near: bool) void {
+    const light = lights[g.stage];
+    const dark = skins[g.stage][0];
+    const steps = 160;
+    var line: [steps][2]f64 = undefined;
+    var angles: [steps]f64 = undefined;
+    var n: usize = 0;
+    for (0..steps) |j| {
+        const a = float(j) / steps * tau;
+        const on = on_girdle(g, a).at;
+        const px = [2]f64{ @round(on[0]), @round(on[1]) };
+        if (n > 0 and px[0] == line[n - 1][0] and px[1] == line[n - 1][1]) continue;
+        // no corners: a px that only turns the line is left out
+        if (n > 1 and @abs(px[0] - line[n - 2][0]) == 1 and
+            @abs(px[1] - line[n - 2][1]) == 1) n -= 1;
+        line[n] = px;
+        angles[n] = a;
+        n += 1;
+    }
+    for (line[0..n], angles[0..n]) |px, a| {
+        if ((@sin(a) > 0) != near) continue;
+        const before = near and on_ball(g, px);
+        // small balls have no room for a shadow; the crusts of the last two hold white of their
+        // own, so theirs is broader
+        if (before and g.stage > 2) {
+            c.put(px[0], px[1] + 1, .ink);
+            if (g.stage > 3) for ([2]f64{ -1, 2 }) |off| {
+                if (on_ball(g, .{ px[0], px[1] + off })) c.put(px[0], px[1] + off, dark);
+            };
         }
-        const now = moon_at(o, k, o.turn);
-        if (now.near == near) moon(c, now.at, moon_size(o.stage), o.stage);
+        c.put(px[0], px[1], light[2 - @as(usize, @intFromBool(near)) - @intFromBool(before)]);
+    }
+    for (0..g.stage) |k| {
+        const body = on_girdle(g, angle_of(g, k));
+        if (body.near != near) continue;
+        bead(c, .{ @round(body.at[0]), @round(body.at[1]) }, g.stage);
     }
 }
 
@@ -282,18 +342,12 @@ fn held(c: Canvas, h: round.Held) void {
         const at = [2]f64{ h.at[0] + @cos(a) * d, h.at[1] + @sin(a) * d * 0.8 };
         if (at[1] < ground) pieces.sliver(c, at, a + 1.4, 2 + float(k % 2), &.{ ramp[0], ramp[1] });
     }
-    const o: Orbit = if (h.stage == 3) rider(h.at, h.t) else .{
-        .at = h.at,
-        .wide = r + 4,
-        .turn = float(h.t) * 0.34,
-        .count = moons[h.stage],
-        .stage = h.stage,
-    };
-    orbit(c, o, false, 0);
+    const g: Girdle = .{ .at = h.at, .stage = h.stage, .t = h.t, .grown = h.age };
+    girdle(c, g, false);
     if (h.stage == 3) {
         shard(c, h.at, h.t, grown);
     } else globe(c, h.at, h.stage, float(h.t) * 0.22, grown);
-    orbit(c, o, true, 0);
+    girdle(c, g, true);
 }
 
 fn birth(c: Canvas, f: round.Fly) void {
@@ -354,37 +408,24 @@ fn fly(c: Canvas, f: round.Fly) void {
     const r = radius[f.stage];
     const long = @min(f.at[0] - f.from[0] + r + 3, 5 + float(f.stage) * 7);
     if (f.stage >= 3) kit.glow(c, f.at[0] - 3, 6 + float(f.stage) * 3, ramp[1]);
-    const o: Orbit = if (f.stage == 3) rider(f.at, f.t) else .{
-        .at = f.at,
-        .wide = r + 4.5,
-        .turn = float(f.t) * 0.42,
-        .count = moons[f.stage],
-        .stage = f.stage,
-    };
-    const lag = @min(1.2, f.speed * 0.14);
-    orbit(c, o, false, lag);
+    const g: Girdle = .{ .at = f.at, .stage = f.stage, .t = f.t };
     // the shard's outline stays free of its flame
     const root: f64 = if (f.stage == 3) 6 else 0;
     wisps(c, .{ f.at[0] - root, f.at[1] }, r, @max(2, long - root), f);
     shed(c, f);
+    girdle(c, g, false);
     if (f.stage == 3) {
         shard(c, f.at, f.t, 1);
     } else globe(c, f.at, f.stage, float(f.t) * 0.4, 1);
-    // the air pressed white before it: round a ball, cut open by a point
-    if (f.stage == 3) {
-        const cut = @min(5, f.speed * 0.8);
-        for ([2]f64{ -1, 1 }) |side| {
-            const tip = [2]f64{ f.at[0] + shard_front, f.at[1] + side * 2 };
-            c.line(tip[0], tip[1], tip[0] - cut, tip[1] + side * cut * 0.6, &.{.snow});
-        }
-    } else {
+    // the air pressed white before it; where a ring runs its ends stand free on the grass
+    if (f.stage == 0) {
         const press = @min(1.2, f.speed / 7);
         var a: f64 = -press;
         while (a <= press) : (a += 0.12) {
             c.put(f.at[0] + @cos(a) * (r + 2), f.at[1] + @sin(a) * (r + 2), .snow);
         }
     }
-    orbit(c, o, true, lag);
+    girdle(c, g, true);
 }
 
 /// what a stage loses on its way, its own matter each: grit, ice, sparks, vapour, plates
@@ -452,12 +493,14 @@ fn hit(c: Canvas, h: round.Hit) void {
     const stands: usize = if (h.stage == 0) 0 else pressed;
     const touch = [2]f64{ h.at[0] + radius[h.stage], h.at[1] };
     const colors = [_]Color{ .snow, ramp[2], ramp[1], ramp[0] };
+    const g: Girdle = .{ .at = .{ h.at[0] + 1, h.at[1] }, .stage = h.stage, .t = h.t };
     if (h.age < stands) {
+        girdle(c, g, false);
         // stopped by the shell, squeezed against it, the grit flies back off the touch
         if (h.stage == 3) {
             shard(c, .{ h.at[0] + 1, h.at[1] }, h.t, 1);
-            orbit(c, rider(.{ h.at[0] + float(h.age) * 2, h.at[1] }, h.t), true, 0.6);
         } else globe(c, .{ h.at[0] + 1, h.at[1] }, h.stage, float(h.t) * 0.4, 1);
+        girdle(c, g, true);
         form_fx.star(c, touch[0] + 1, touch[1], 3, 5 + size, &.{ .snow, ramp[2] });
     }
     kit.sparks(c, touch, h.age, h.stage + 2, .{
@@ -475,31 +518,40 @@ fn hit(c: Canvas, h: round.Hit) void {
     if (h.stage >= 3 and age >= 2) smoke(c, at, age, h.stage);
     crust(c, at, age, h.stage);
     if (h.stage == 1) grit(c, h, at);
-    // the moons did not stop with it: they swing in round the foe and land one by one
-    for (0..moons[h.stage]) |k| {
-        const lands = beat_at(h.stage, k + 1, h.heavy);
-        const mid = [2]f64{ h.mob, ground - 8 };
-        if (h.age < lands) {
-            const left = float(lands - h.age) / float(lands - stands);
-            for (0..5) |j| {
-                const back = 4 - j;
-                const late = left + float(back) * 0.05;
-                const spot = if (h.stage == 3)
-                    vaults(h, mid, 1 - left - float(back) * 0.07)
-                else
-                    moon_in(mid, k, late, size);
-                if (back == 0) moon(c, spot, moon_size(h.stage), h.stage) else {
-                    c.disc(spot[0], spot[1], 1.8 - float(back) * 0.3, ramp[2 - back / 2], 1);
-                }
+    // its bodies did not stop with it: they leave the ring, swing in round the foe and land,
+    // two at a time off the last rings
+    const mid = [2]f64{ h.mob, ground - 8 };
+    for (0..moons[h.stage]) |beat| {
+        const lands = beat_at(h.stage, beat + 1, h.heavy);
+        const over = since_landed(h.age, lands) orelse continue;
+        if (over >= 6) continue;
+        const long = 8 + size * 0.8 + float(beat) * 2;
+        kit.burst(c, moon_in(mid, float(beat), 0, size), over, beat + 40, long, &colors);
+    }
+    if (moons[h.stage] == 0) return;
+    for (0..h.stage) |k| {
+        const beat = k % moons[h.stage];
+        const lands = beat_at(h.stage, beat + 1, h.heavy);
+        if (h.age >= lands) continue;
+        const mate = float(k / moons[h.stage]) * @as(f64, if (h.stage < 4) 0.9 else 1.36);
+        for (0..5) |j| {
+            const late = float(4 - j) * 0.6;
+            const u = 1 - (float(lands - h.age) + late) / float(lands - stands + 1);
+            const off = on_girdle(g, angle_of(g, k)).at;
+            const to = moon_in(mid, float(beat) + mate, 1 - u, size);
+            const spot = kit.mix(off, to, @floatCast(ease.smoothstep(@floatCast(u * 1.7))));
+            if (j == 4) bead(c, .{ @round(spot[0]), @round(spot[1]) }, h.stage) else {
+                c.disc(spot[0], spot[1], 1.8 - late * 0.5, ramp[2 - (3 - j) / 2], 1);
             }
-        } else if (h.age < lands + 6) {
-            const long = 8 + size * 0.8 + float(k) * 2;
-            kit.burst(c, moon_in(mid, k, 0, size), h.age - lands, k + 40, long, &colors);
         }
     }
 }
 
-/// the first stage has no moon: its crust breaks in glowing crumbs that rain on the foe
+fn since_landed(age: usize, lands: usize) ?usize {
+    return if (age < lands) null else age - lands;
+}
+
+/// the first stage lands no body: its crust breaks in glowing crumbs that rain on the foe
 fn grit(c: Canvas, h: round.Hit, at: [2]f64) void {
     const lands = beat_at(1, 1, h.heavy) + 4;
     const age = h.age - pressed;
@@ -555,14 +607,8 @@ fn crust(c: Canvas, at: [2]f64, age: usize, stage: usize) void {
     }
 }
 
-/// the shard's moon goes on over its back, up and down into the foe
-fn vaults(h: round.Hit, mid: [2]f64, u: f64) [2]f64 {
-    const start = [2]f64{ h.at[0] + 4, h.at[1] - 9 };
-    return kit.bend(start, .{ mid[0] - 4, mid[1] - 24 }, moon_in(mid, 0, 0, 3), @max(0, u));
-}
-
-fn moon_in(mid: [2]f64, k: usize, left: f64, size: f64) [2]f64 {
-    const a = -1.9 + float(k) * 2.3 + left * 4.6;
+fn moon_in(mid: [2]f64, k: f64, left: f64, size: f64) [2]f64 {
+    const a = -1.9 + k * 2.3 + left * 4.6;
     const d = 4 + left * (13 + size * 1.6);
     return .{ mid[0] + @cos(a) * d, @min(ground - 2, mid[1] + @sin(a) * d * 0.8) };
 }

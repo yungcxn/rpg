@@ -5,23 +5,12 @@ const Canvas = @import("Canvas.zig");
 const Rig = @import("Rig.zig");
 const art = @import("art");
 const palette = @import("palette");
+const cyborg_drawn = @import("cyborg_drawn");
 
 pub const ground: f64 = Canvas.ground_y;
 
-pub fn float(v: anytype) f64 {
-    return @floatFromInt(v);
-}
-
-// not art.hash: another hash would move every rolled px of the strips the user judged (page
-// outputs stay byte equal)
-pub fn noise(a: usize, b: usize) f64 {
-    var h: u32 = @truncate(a *% 2654435761 +% b *% 40503 +% 12345);
-    h ^= h >> 13;
-    h *%= 0x5bd1e995;
-    h ^= h >> 15;
-    return float(h & 0xffff) / 65536.0;
-}
-
+pub const float = cyborg_drawn.ink.float;
+pub const noise = cyborg_drawn.ink.noise;
 // the grass at night: the ground darkens, the rest stays
 pub fn dim(c: Canvas) void {
     const green = @backingInt(palette.Color.green);
@@ -98,102 +87,14 @@ pub fn ghost(
     };
 }
 
-pub fn oval(c: Canvas, cx: f64, cy: f64, rx: f64, ry: f64, color: palette.Color, keep: f64) void {
-    if (rx <= 0 or ry <= 0) return;
-    var y = @floor(cy - ry - 1);
-    while (y <= cy + ry + 1) : (y += 1) {
-        var x = @floor(cx - rx - 1);
-        while (x <= cx + rx + 1) : (x += 1) {
-            const dx = (x - cx) / rx;
-            const dy = (y - cy) / ry;
-            if (dx * dx + dy * dy <= 1 and (keep >= 1 or Canvas.keep_at(
-                x,
-                y,
-                keep,
-            ))) c.put(x, y, color);
-        }
-    }
-}
-
-pub fn loop(
-    c: Canvas,
-    cx: f64,
-    cy: f64,
-    rx: f64,
-    ry: f64,
-    color: palette.Color,
-    gaps: usize,
-    turn: f64,
-) void {
-    const steps: usize = @max(16, @as(usize, @intFromFloat(@trunc((rx + ry) * 4))));
-    for (0..steps) |s| {
-        if (gaps > 0 and (s * gaps * 2 / steps) % 2 == 1) continue;
-        const a = float(s) / float(steps) * std.math.tau + turn;
-        c.put(cx + @cos(a) * rx, cy + @sin(a) * ry, color);
-    }
-}
-
-pub fn orb(c: Canvas, x: f64, y: f64, r: f64, ramp: []const palette.Color, lead: f64) void {
-    const n = float(ramp.len);
-    for (ramp, 0..) |color, i| {
-        const t = float(i) / n;
-        c.disc(x + lead * t, y, r * (1 - t), color, 1.0);
-    }
-}
-
-pub fn ragged(
-    c: Canvas,
-    cx: f64,
-    cy: f64,
-    r: f64,
-    amp: f64,
-    color: palette.Color,
-    seed: usize,
-    keep: f64,
-) void {
-    var y = @floor(cy - r - amp - 1);
-    while (y <= cy + r + amp + 1) : (y += 1) {
-        var x = @floor(cx - r - amp - 1);
-        while (x <= cx + r + amp + 1) : (x += 1) {
-            const a = std.math.atan2(y - cy, x - cx);
-            const bucket: usize = @intFromFloat(@trunc((a + std.math.pi) / std.math.tau * 12));
-            const wob = (noise(bucket, seed) - 0.5) * 2 * amp;
-            if (std.math.hypot(x - cx, y - cy) <= r + wob and
-                (keep >= 1 or Canvas.keep_at(x, y, keep))) c.put(x, y, color);
-        }
-    }
-}
-
-pub fn ray(c: Canvas, x: f64, y: f64, a: f64, len: f64, colors: []const palette.Color) void {
-    var d: f64 = 0;
-    while (d <= len) : (d += 0.5) {
-        const i: usize = @min(
-            colors.len - 1,
-            @as(usize, @intFromFloat(@trunc(d / (len + 0.01) * float(colors.len)))),
-        );
-        c.put(x + @cos(a) * d, y + @sin(a) * d, colors[i]);
-    }
-}
-
-pub fn star(c: Canvas, x: f64, y: f64, w: f64, h: f64, colors: []const palette.Color) void {
-    ray(c, x, y, 0, w, colors);
-    ray(c, x, y, std.math.pi, w, colors);
-    ray(c, x, y, std.math.pi / 2.0, h, colors);
-    ray(c, x, y, -std.math.pi / 2.0, h, colors);
-}
-
-pub fn hoop(c: Canvas, x: f64, y: f64, color: palette.Color) void {
-    c.put(x - 1, y, color);
-    c.put(x + 1, y, color);
-    c.put(x, y - 1, color);
-    c.put(x, y + 1, color);
-}
-
-pub fn twinkle(c: Canvas, x: f64, y: f64, color: palette.Color) void {
-    hoop(c, x, y, color);
-    c.put(x, y, .snow);
-}
-
+pub const oval = cyborg_drawn.ink.oval;
+pub const loop = cyborg_drawn.ink.loop;
+pub const orb = cyborg_drawn.ink.orb;
+pub const ragged = cyborg_drawn.ink.ragged;
+pub const ray = cyborg_drawn.ink.ray;
+pub const star = cyborg_drawn.ink.star;
+pub const hoop = cyborg_drawn.ink.hoop;
+pub const twinkle = cyborg_drawn.ink.twinkle;
 pub fn stamp(c: Canvas, rows: []const []const u8, x: f64, y: f64, keep: f64) void {
     const h = float(rows.len);
     const w = float(rows[0].len);
@@ -206,40 +107,7 @@ pub fn stamp(c: Canvas, rows: []const []const u8, x: f64, y: f64, keep: f64) voi
     };
 }
 
-pub fn converge(
-    c: Canvas,
-    t: usize,
-    n: usize,
-    life: usize,
-    r0: f64,
-    x: f64,
-    y: f64,
-    shape: u8,
-    colors: []const palette.Color,
-    seed: usize,
-) void {
-    for (0..n) |p| {
-        const shifted = t + p * life / n;
-        const age = shifted % life;
-        const round = shifted / life;
-        const a = noise(p + seed * 31, round) * std.math.tau;
-        const r = r0 * (1 - float(age) / float(life)) + 1;
-        const px = x + @cos(a) * r;
-        const py = y + @sin(a) * r * 0.8;
-        const color = colors[(p + round) % colors.len];
-        switch (shape) {
-            0 => c.put(px, py, color),
-            1 => if (age + 2 >= life) c.put(px, py, color) else hoop(c, px, py, color),
-            3 => {
-                c.put(px, py, color);
-                c.put(px + @cos(a) * 1.3, py + @sin(a) * 1.0, .blue);
-                if (age < life / 2) c.put(px + @cos(a) * 2.6, py + @sin(a) * 2.0, .blue);
-            },
-            else => twinkle(c, px, py, color),
-        }
-    }
-}
-
+pub const converge = cyborg_drawn.ink.converge;
 pub fn shade(c: Canvas, cx: f64, gy: f64, half: f64) void {
     var x = -half;
     while (x <= half) : (x += 1) {
@@ -250,19 +118,7 @@ pub fn shade(c: Canvas, cx: f64, gy: f64, half: f64) void {
     }
 }
 
-pub fn stamp_solid(c: Canvas, rows: []const []const u8, x: f64, y: f64, color: palette.Color) void {
-    const h = float(rows.len);
-    const w = float(rows[0].len);
-    for (rows, 0..) |row, j| for (row, 0..) |src, i| {
-        if (src == @backingInt(palette.Color.clear)) continue;
-        c.put(
-            @round(x - w / 2) + float(i),
-            @round(y - h / 2) + float(j),
-            if (src == @backingInt(palette.Color.ink)) .ink else color,
-        );
-    };
-}
-
+pub const stamp_solid = cyborg_drawn.ink.stamp_solid;
 pub fn aura(
     c: Canvas,
     rig: Rig,

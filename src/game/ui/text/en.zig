@@ -540,6 +540,20 @@ pub const strings: Strings = .{
         .shadow = "Shadow",
         .bloodslash = "Bloodslash",
     }),
+    .arms = .init(.{
+        .saber = "Saber",
+        .buster = "Buster",
+        .punch = "Fist",
+        .staff = "Staff",
+        .fangs = "Fangs",
+        .iron = "Hot Iron",
+        .wheel = "Wheel",
+        .umbrella = "Umbrella",
+        .thrower = "Thrower",
+        .pipe = "Glass Pipe",
+        .drill = "Drill",
+        .fork = "Tuning Fork",
+    }),
     .signs = .init(.{
         .east_road = .{
             .who = "Sign",

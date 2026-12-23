@@ -1,0 +1,72 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 27 39 z 1
+.ybbbbbnn.
+.ybbkkbnn.
+.ybn..bnn.
+.ybn..bnn.
+.ybn..bnn.
+.ybn..bnn.
+.ybn..bnn.
+yybn..bbnn
+part body at 26 30 move breath z 2 cover 1
+bbbbbbbbnnnn
+.bbbbbbbbnn.
+..bbbbbbbn..
+..ybbbbbbn..
+..ybbbbbnn..
+...ybbbnn...
+...ybbbnn...
+...ybbbnn...
+...ybbbnn...
+part armL at 22 30 on body z 3
+...yyb
+..yybb
+..yybn
+..yybn
+.yybn.
+.yybn.
+.ybn..
+.ybn..
+.ybn..
+.ybn..
+.ybb..
+.yybn.
+.ybbn.
+.y.bn.
+part armR at 36 30 on body z 3
+bbn...
+bbnn..
+kbnn..
+kbnn..
+.kbnn.
+.kbnn.
+..bnn.
+..bnn.
+..bnn.
+..bnn.
+..bnn.
+.bbnn.
+.bbnn.
+.bn.n.
+part feelers at 27 28 on body z 4 move lag
+.ybbbbbbn.
+ybbybbybbn
+ybkybkybkn
+ybkybkybkn
+ybkybkpbkp
+pbkybkkpkp
+ppkkbp.pp.
+....pp....
+part head at 26 18 on body z 5
+....yybb....
+...yybbbb...
+..yyybbbbn..
+.yyybbbbbbn.
+.yyybbbbbbn.
+yyybbbbbbbnn
+yyybbbbbbbnn
+.ykkbbbbkkn.
+..bkkbbkkn..
+..bkWbbWkn..
+...bbbbbb...

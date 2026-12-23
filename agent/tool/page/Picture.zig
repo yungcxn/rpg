@@ -140,7 +140,11 @@ pub const Reader = struct {
         img: image.Rgba,
         frame: [2]u32,
     ) !bool {
-        const fault = try tool_shot.oversize(self.gpa, frame) orelse
+        const oversize = if (pane.set.drawn == null)
+            try tool_shot.oversize(self.gpa, frame)
+        else
+            null;
+        const fault = oversize orelse
             try tool_shot.upscaled(self.gpa, img) orelse return false;
         try self.report.fail(pane.line, "{s}: {s}", .{ file, fault });
         return true;
@@ -363,6 +367,8 @@ test "a png is a strip by its cell, or one picture" {
     const rows = (try dir.read("strip.png", .{ .cell = .{ 40, 10 }, .frames = 15 })).?;
     try testing.expectEqual(.{ 15, 10 }, .{ rows.frames, rows.cols });
     try dir.refuses("strip.png", .{}, "past the native");
+    const drawing = (try dir.read("strip.png", .{ .drawn = 1 })).?;
+    try testing.expectEqual([2]u32{ 400, 20 }, drawing.cell);
     try dir.refuses("strip.png", .{ .cell = .{ 60, 20 } }, "holds no 6 columns");
     try dir.refuses("strip.png", .{ .cell = .{ 40, 20 }, .frames = 11 }, "10 frames of 40x20");
     try dir.refuses("gone.png", .{}, "FileNotFound");

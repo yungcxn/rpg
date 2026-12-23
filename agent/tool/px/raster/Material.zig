@@ -73,6 +73,7 @@ const body_set = blk: {
     if (is_artist("turtle")) break :blk @import("Material/turtle.zig");
     if (is_artist("alien")) break :blk @import("Material/alien.zig");
     if (is_artist("dragon_ae")) break :blk @import("Material/dragon_ae.zig");
+    if (is_artist("r5_dragon")) break :blk @import("Material/r5_dragon.zig");
     if (is_artist("dragon_fj")) break :blk @import("Material/dragon_fj.zig");
     if (is_artist("dragon_ce")) break :blk @import("Material/dragon_ce.zig");
     break :blk struct {

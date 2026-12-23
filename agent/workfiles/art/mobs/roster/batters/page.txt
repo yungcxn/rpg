@@ -1,0 +1,3 @@
+name | The brothers
+rule | Two men drive an iron ball between them: do not stand in line, or cut it back.
+fight | The ball knocks the player down once, then he cuts it into one brother and takes the other.

@@ -35,6 +35,15 @@ pub fn spec(weapon: combat.Weapon, move: combat.Move) combat.Spec {
     return by_weapon.getPtrConst(weapon).moves.getPtrConst(move).*;
 }
 
+/// the move at the class's level `gain` steps over the first
+pub fn spec_at(weapon: combat.Weapon, move: combat.Move, gain: u2) combat.Spec {
+    const about = by_weapon.getPtrConst(weapon);
+    if (gain > 0) if (about.raised) |raised| {
+        return raised[@min(gain, raised.len) - 1].getPtrConst(move).*;
+    };
+    return about.moves.getPtrConst(move).*;
+}
+
 // the finisher; the chain starts over after it
 pub fn last_light(weapon: combat.Weapon) combat.Move {
     return combat.lights[by_weapon.getPtrConst(weapon).lights - 1];
@@ -66,18 +75,33 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .vein = @import("form/vampire/vein.zig"),
     .shadow = @import("form/vampire/shadow.zig"),
     .bloodslash = @import("form/vampire/bloodslash.zig"),
-    .beam_blue = fight_form_cyborg.beam_blue,
-    .beam_red = fight_form_cyborg.beam_red,
-    .beam_green = fight_form_cyborg.beam_green,
-    .cannon = fight_form_cyborg.cannon,
-    .punch = fight_form_cyborg.punch,
+    .saber = fight_form_cyborg.files.get(.saber),
+    .buster = fight_form_cyborg.files.get(.buster),
+    .punch = fight_form_cyborg.files.get(.punch),
+    .staff = fight_form_cyborg.files.get(.staff),
+    .fangs = fight_form_cyborg.files.get(.fangs),
+    .iron = fight_form_cyborg.files.get(.iron),
+    .wheel = fight_form_cyborg.files.get(.wheel),
+    .umbrella = fight_form_cyborg.files.get(.umbrella),
+    .thrower = fight_form_cyborg.files.get(.thrower),
+    .pipe = fight_form_cyborg.files.get(.pipe),
+    .drill = fight_form_cyborg.files.get(.drill),
+    .fork = fight_form_cyborg.files.get(.fork),
 });
 
 pub const by_weapon = by_weapon: {
+    @setEvalBranchQuota(400_000);
     var out: std.enums.EnumArray(combat.Weapon, combat.Class) = .initUndefined();
     for (std.enums.values(combat.Weapon)) |weapon| {
         const file = files.get(weapon);
-        out.set(weapon, file.finish(class(file.class, file.moves)));
+        var built = file.finish(class(file.class, file.moves));
+        if (file.class.kind == .cyborg_arm) if (@TypeOf(file.raised) != @TypeOf(null)) {
+            var raised: [2]combat.Table = undefined;
+            for (&raised, 0..) |*table, i| table.* = class(file.class, file.raised[i]).moves;
+            const kept = raised;
+            built.raised = &kept;
+        };
+        out.set(weapon, built);
     }
     break :by_weapon out;
 };
@@ -112,8 +136,9 @@ comptime {
 
 // `deltas`: per move, the fields that differ from the hedgecutter's
 fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
-    @setEvalBranchQuota(60_000);
-    const chain_fits = base.lights >= 2 and base.lights <= combat.lights.len;
+    @setEvalBranchQuota(400_000);
+    const fewest = if (base.keys != null) 1 else 2;
+    const chain_fits = base.lights >= fewest and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");
     var out = base;
     out.moves = fight_weapon_hedgecutter.base_moves;
@@ -186,16 +211,25 @@ fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
         if (move_spec.cast != .none and move_spec.cast != .own and move_spec.stamina != 0)
             @compileError(name ++ ": a cast for stamina");
         const spell = switch (move_spec.cast) {
-            .none, .howl, .shot, .own => false,
+            .none, .howl, .own => false,
             .fork, .fork_big, .twin_balls, .fire_circle, .inferno => true,
             .strike, .strike_big, .slap, .flick, .stomp, .stomp_full => true,
         };
         if (spell and move_spec.mana == 0) @compileError(name ++ ": a spell for free");
     }
 
+    if (base.keys) |keys| for ([_]combat.Key{ keys.light, keys.heavy }) |key| {
+        const tap = key.tap orelse continue;
+        if (key.hold != null and out.moves.get(tap).windup == 0)
+            @compileError(@tagName(tap) ++ ": no wind up to hold through");
+    };
+
     const opener = out.moves.get(.light1);
     const finisher_spec = out.moves.get(last);
-    if (finisher_spec.total() <= opener.total() or finisher_spec.damage < opener.damage)
+    const chains = own.len > 1;
+    const smaller = finisher_spec.total() <= opener.total() or
+        finisher_spec.damage < opener.damage;
+    if (chains and smaller)
         @compileError(@tagName(last) ++ ": a finisher no bigger than the opener");
     return out;
 }
@@ -225,7 +259,7 @@ test "a riposte never needs a cancel, a whiffed parry is punished in full" {
 
 test "heavier moves wind up and recover longer, hit harder and chip more poise" {
     for (std.enums.values(combat.Weapon)) |weapon| {
-        if (is_scroll(weapon) or by_weapon.get(weapon).released) continue;
+        if (is_scroll(weapon) or by_weapon.get(weapon).keys != null) continue;
         const light = spec(weapon, .light1);
         const heavy = spec(weapon, .heavy);
         const charged = spec(weapon, .charged);
@@ -244,7 +278,8 @@ test "heavier moves wind up and recover longer, hit harder and chip more poise" 
 
 test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one starts over" {
     const t = std.testing;
-    const want = std.enums.EnumArray(combat.Weapon, u8).init(.{
+    // 0: a cyborg arm, its chain is its own file's
+    const want = std.enums.EnumArray(combat.Weapon, u8).initDefault(0, .{
         .hedgecutter = 3,
         .bridgebreaker = 2,
         .glowy = 4,
@@ -261,11 +296,6 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
         .vein = 2,
         .shadow = 2,
         .bloodslash = 3,
-        .beam_blue = 2,
-        .beam_red = 2,
-        .beam_green = 2,
-        .cannon = 3,
-        .punch = 3,
         .reach = 3,
         .shears = 4,
         .boulderhead = 2,
@@ -275,6 +305,8 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
     });
     for (std.enums.values(combat.Weapon)) |weapon| {
         const count = want.get(weapon);
+        try t.expectEqual(count == 0, by_weapon.get(weapon).keys != null);
+        if (count == 0) continue;
         try t.expectEqual(combat.lights[count - 1], last_light(weapon));
         for (combat.lights[0..count], 0..) |m, k| {
             const next = if (k + 1 == count) combat.Move.light1 else combat.lights[k + 1];
@@ -291,7 +323,7 @@ test "light chains per class: Glowy 4, sword 3, Bridgebreaker 2, the last one st
 
 test "a heavy chains into the second heavy and back; the light key goes to the opener" {
     for (std.enums.values(combat.Weapon)) |w| {
-        if (is_scroll(w)) continue;
+        if (is_scroll(w) or by_weapon.get(w).keys != null) continue;
         try std.testing.expectEqual(combat.Move.heavy2, spec(w, .heavy).chain_heavy);
         try std.testing.expectEqual(combat.Move.heavy, spec(w, .heavy2).chain_heavy);
         try std.testing.expectEqual(@as(?combat.Move, .light1), spec(w, .heavy2).chain);

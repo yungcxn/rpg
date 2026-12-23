@@ -1,0 +1,3 @@
+name | Screamer
+rule | Her scream throws you back and wakes what sleeps; strike while she draws breath.
+fight | The scream wakes a hound; he cuts it down, then runs in on her next breath.

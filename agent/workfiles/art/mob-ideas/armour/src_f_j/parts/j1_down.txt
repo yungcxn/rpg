@@ -1,0 +1,78 @@
+beat br 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0 0,0
+beat late 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,-1 0,0
+beat hang 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+light 1 yWWyyyyy
+light 2 WWWWWyyW
+light 3 yyyWWyyy
+part legs at 26 39 z 1
+yyybkkyybn..
+yybbkkybbn..
+.ybbkkybn...
+.kkkkkkkk...
+yyybkkyybn..
+yybbkkybbn..
+yyybkkyybbn.
+Wyyybkyyybbn
+part trunk at 26 34 move br z 2 cover 1
+WWyyyyybbn
+yyyyyybbnn
+.kkkkkkkk.
+.yyyybbbn.
+yyybkkybbn
+part hole at 24 27 move br z 6
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkk12kkkkkkk
+kkkkkk1122kkkkkk
+.kkkk112233kkkk.
+.kk1112222333kk.
+.ybkkkkkkkkkkbn.
+..yyyyybbbbbnn..
+part arml at 17 28 move hang z 5
+...kkk..
+..kWyyk.
+.kWWyybk
+kWyyybbk
+.kkkkkk.
+.kyybbk.
+.kyybbk.
+.kkkkkk.
+kWWyybbk
+kWyyybbk
+kyyybbnk
+kyyybbnk
+.kybbnk.
+..kkkk..
+part armr at 39 28 move hang z 5
+..kkk...
+.kyybk..
+kyyybbk.
+kyybbbnk
+.kkkkkk.
+.kybbnk.
+.kybbnk.
+.kkkkkk.
+kyyybbnk
+kyybbbnk
+kyybbnnk
+kyybbnnk
+.kbbnnk.
+..kkkk..
+part b2 at 19 22 move br z 8
+........kkkkkkkkkkk.......
+.....kkkyyyyyyybbbbkk.....
+...kkWWWyyyyyyyybbbbbkk...
+..kWWWyyyyyyyyyybbbbbbnk..
+.kWWWyyyyyyyyyyyybbbbbnnk.
+kWWWyyykkkkkkkkkkkbbbbnnnk
+kWWyyykk..........kkbbbnnk
+kyyyyk..............kbbnnk
+.kkkk................kkkk.
+part b1 at 22 19 move late z 9
+.......kkkkkk.......
+....kkkWWyyybkkk....
+...kWWWyyyyyybbbk...
+..kWWWyyyyyyyybbbk..
+.kWWWyyyyyyyyybbbnk.
+kWWyyyyyyyyyyybbbnnk
+.kkkkkkkkkkkkkkkkkk.

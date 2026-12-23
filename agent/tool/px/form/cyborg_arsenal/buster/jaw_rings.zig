@@ -60,6 +60,55 @@ pub fn hoop(c: Canvas, at: [2]f64, how: Hoop) void {
     }
 }
 
+pub const Jaw = struct {
+    r: f64,
+    turn: f64,
+    /// 0 to 1 as it opens, and as it comes home; over 1 it is late
+    birth: f64,
+    ripe: f64,
+    ramp: [4]Color,
+};
+
+/// four bows of light, each with a claw that points in: lit more the nearer the moment, ashen
+/// once it has slipped
+pub fn jaw(c: Canvas, at: [2]f64, how: Jaw) void {
+    const late = how.ripe > 1;
+    const phase = @as(usize, @intFromBool(how.ripe > 0.7)) + @intFromBool(late);
+    const line = ([3]Color{ how.ramp[2], .snow, .wine })[phase];
+    const under = ([3]Color{ how.ramp[0], how.ramp[1], .ink })[phase];
+    const quarter = tau / 4.0;
+    for (0..4) |k| {
+        const middle = how.turn + float(k) * quarter;
+        const half = quarter * 0.4 * how.birth;
+        for ([2]f64{ 1, 0 }, [2]Color{ under, line }) |out, tone| {
+            var a = -half;
+            while (a <= half) : (a += 0.4 / how.r) c.put(
+                at[0] + @cos(middle + a) * (how.r + out),
+                at[1] + @sin(middle + a) * (how.r + out),
+                tone,
+            );
+        }
+        const root = [2]f64{ at[0] + @cos(middle) * how.r, at[1] + @sin(middle) * how.r };
+        const long = (3 + 2 * @min(1, how.ripe)) * how.birth;
+        const tip = [2]f64{ root[0] - @cos(middle) * long, root[1] - @sin(middle) * long };
+        kit.bar(c, root, tip, 5, 1.6, &.{if (late) .ink else how.ramp[0]});
+        kit.bar(c, root, tip, 3, 0.8, &.{line});
+    }
+}
+
+/// a jaw pressed too late: its four claws let go and drop, ashen, no light in them
+pub fn slipped(c: Canvas, at: [2]f64, age: usize) void {
+    if (age > 16) return;
+    for (0..4) |k| {
+        const way = tau / 8.0 + float(k) * tau / 4.0;
+        const from = [2]f64{ at[0] + @cos(way) * 13, at[1] + @sin(way) * 11 };
+        const go = pieces.flung(from, way, 1.1, 0.3, float(age));
+        if (go.lies and age > 12) continue;
+        const turn = if (go.lies) 0 else way + tau / 4.0 + float(age) * 0.16;
+        pieces.shell(c, go.at, turn, 5, .{ .rust, .wine, .ink });
+    }
+}
+
 fn rim(at: [2]f64, how: Hoop, a: f64, out: f64) [2]f64 {
     const x = @cos(a) * (how.r + out);
     const y = @sin(a) * (how.r * how.flat + out);

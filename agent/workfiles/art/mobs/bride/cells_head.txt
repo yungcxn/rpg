@@ -1,0 +1,62 @@
+# the head under the veil: 0,0 is the chin; dark hair shows through the cloth; no face, a blank cloth sunk into two hollows
+cell down at 6 11
+....WWWWW....
+..WWWWWWWWW..
+.WWWnnnnnWyW.
+.WWnbnnbnnyW.
+WWnbbWWWbbnyW
+WWnnWWWWWnnyW
+WWbyyyWyyybyW
+WWnynnWnnynyW
+WWbynkWknybyW
+WWnyyyWyyynyW
+WWbnWWWWynbyW
+.WnbbWWybbnW.
+.WWnnbyynnyW.
+.WnnW...yynW.
+..nn.....nn..
+cell right at 6 11
+...WWWWWW....
+..WWWWWWWWW..
+.WWWnnnnnWyW.
+.WWnbnnbnnyy.
+WWWnnbbbWWWWy
+WWnbnnbyWWWWy
+WWnnbnyyyWyyy
+WWnbnnynnWnny
+WWnnbnynkWkny
+WWWnbnyyyWyyy
+.WWnnbbyWWWy.
+.WWWnbbyyWy..
+..WWWnbbyy...
+....nnnb.....
+.....nn......
+cell suck at 6 11              # the breath in: the veil lies on the skull
+...WWWWWW....
+..WWWWWWWWW..
+.WWWnnnnnWyW.
+.WWnbnnbnnyy.
+WWWnnbbbWWWWy
+WWnbnnbyyWyyy
+WWnnbnynnWnny
+WWnbnnnkkWkkn
+WWnnbnnkkWkkn
+WWWnbnynnWnny
+.WWnnbbyWWWy.
+.WWWnbbyyyy..
+..WWWnbbyy...
+....nnnb.....
+.....nn......
+cell back at 6 11              # thrown back: the hollows look at the sky
+....WWWWWW...
+..WWnWWWyyWy.
+.WWnnnyynnWnn
+.WnbnnyynkWkn
+WWnnbnyyyyWyy
+WWnbnnbyWWWWy
+WWnnbnbyWWWy.
+WWWnbnbyyWWy.
+WWWnnbbbyyy..
+.WWWnbnbbb...
+..WWWbnnn....
+...bbbn......

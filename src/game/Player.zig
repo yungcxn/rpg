@@ -15,6 +15,9 @@ const art_player = @import("art/player.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const fixed = @import("engine:fixed.zig");
 const fight_form_cyborg = @import("fight/form/cyborg.zig");
+const arm_band = @import("art/form/cyborg/arm_band.zig");
+const load = @import("fight/form/cyborg/load.zig");
+const Guard = @import("fight/Guard.zig");
 const fight_form_vampire = @import("fight/form/vampire.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
@@ -86,13 +89,20 @@ const back_hop_height = 7.0;
 
 const Hop = struct { ticks: u8, from: i32, to: i32 };
 
-/// levels: the skill tree's, set by the game, 0: not owned; charge: ticks the attack key charged
+/// levels: the skill tree's, set by the game, 0: not owned; charge: ticks the attack key charged;
+/// release_stage: a load let go, waiting to go off
 pub const Arms = struct {
-    held: fight_form_cyborg.Arm = .saber,
+    held: arm_band.Arm = .saber,
     levels: fight_form_cyborg.Levels = fight_form_cyborg.base,
     charge: u16 = 0,
-    release_level: u3 = 0,
+    release_stage: ?u3 = null,
+    // set each tick by the arm's system: what a blow on him meets, the subpixels it lifts him
+    guard: Guard = .{},
+    lift: i32 = 0,
 };
+
+/// an attack key pressed while a move ran, and the move's tick then
+pub const Pressed = struct { press: combat.Press, tick: u32 };
 
 /// stuck: Dreck (Spec.stick); momentum: Well Chain; run_ticks: the run, the steered run or the
 /// charge walk so far; hops_back: Reach, only off a heavy body; after_hop: the move before
@@ -120,6 +130,7 @@ pub const Niche = struct {
 
 pub const Events = struct {
     started: ?combat.Move = null,
+    pressed: ?Pressed = null,
     spend: u16 = 0,
     denied: bool = false,
     // a cast or a charge refused for want of mana: the mana bar flashes, no tired sound
@@ -190,6 +201,8 @@ const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
     self.niche.gone = false;
+    self.arms.guard.answer = .open;
+    self.arms.lift = 0;
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
@@ -213,8 +226,14 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     }
 
     const let_go = self.charge_step(raw_input);
+    // a push (a blow blocked) takes the steps of an arm's running move, never its keys
+    const has_keys = self.keys() != null;
+    const struck = raw_input.press == .light or raw_input.press == .heavy;
+    if (struck and self.mode == .attack and has_keys) {
+        self.events.pressed = .{ .press = raw_input.press, .tick = self.mode_ticks };
+    }
     self.remember(if (let_go) .light else self.own_press(input.press));
-    if (!held_key(self, input)) self.hold = false;
+    if (!held_key(self, if (has_keys) raw_input else input)) self.hold = false;
     if (input.landed) self.landed = true;
     self.since_roll +|= 1;
     self.since_run +|= 1;
@@ -268,7 +287,11 @@ pub fn afterimages(
 // heavy outside a run casts the class's spell when it has one (the wolf howls, pounces in a run);
 // a class that goes off on release takes no attack press (the hold charges it)
 fn own_press(self: *const Player, press: combat.Press) combat.Press {
-    if (self.releases() and (press == .light or press == .heavy)) return .none;
+    const attack = press == .light or press == .heavy;
+    if (attack) if (self.keys()) |own| {
+        const key = if (press == .light) own.light else own.heavy;
+        return if (key.loads or key.starts() == null) .none else press;
+    };
     const spell = class.by_weapon.getPtrConst(self.fighter()).spell != null;
     return if (press == .heavy and spell and self.mode != .run) .spell else press;
 }
@@ -276,7 +299,13 @@ fn own_press(self: *const Player, press: combat.Press) combat.Press {
 // only the cyborg's arms go off on release: every other form answers without a lookup
 pub fn releases(self: *const Player) bool {
     if (!self.shape().arms) return false;
-    return class.by_weapon.getPtrConst(self.fighter()).released;
+    return self.keys().?.light.loads;
+}
+
+/// what the attack keys of the arm in hand do, null for any other class
+pub fn keys(self: *const Player) ?*const combat.Keys {
+    if (!self.shape().arms) return null;
+    return if (class.by_weapon.getPtrConst(self.fighter()).keys) |*own| own else null;
 }
 
 // the hold charges in any mode but a change; letting go makes the press of the level reached
@@ -287,19 +316,19 @@ fn charge_step(self: *Player, input: Input) bool {
     }
     const cap = self.arms.levels.get(self.in_hand().?);
     if (input.attack_held) {
-        self.arms.charge = @min(self.arms.charge + 1, fight_form_cyborg.charge_top(cap));
+        self.arms.charge = @min(self.arms.charge + 1, load.top(cap));
         return false;
     }
     if (self.arms.charge == 0) return false;
-    self.arms.release_level = fight_form_cyborg.level_of(self.arms.charge, cap);
+    self.arms.release_stage = load.stage_of(self.arms.charge, cap);
     self.arms.charge = 0;
     return true;
 }
 
-// 0: not charging
-pub fn charge_level(self: *const Player) u3 {
+// 0: not loading, or no stage reached yet
+pub fn charge_stage(self: *const Player) u3 {
     const arm = self.in_hand() orelse return 0;
-    return fight_form_cyborg.level_of(self.arms.charge, self.arms.levels.get(arm));
+    return load.stage_of(self.arms.charge, self.arms.levels.get(arm));
 }
 
 fn remember(self: *Player, press: combat.Press) void {
@@ -334,6 +363,8 @@ fn next_move(
     }
     if (link) |b| return b.to;
     const light = self.buffered == .light;
+    // a load let go waits the move out, then goes off at its stage
+    if (light and self.releases()) return null;
     if (let_go != null and light) return let_go;
     if (!chained) return null;
     if (!light) return if (self.stuck_in(move_spec)) .rip else move_spec.chain_heavy;
@@ -344,6 +375,7 @@ fn next_move(
 fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) bool {
     if (self.move == .charge or self.move == .channel) return self.charging(input, solid);
     if (self.move == .reach_level) return self.leveling(input);
+    if (self.key_held_on()) |key| return self.holding(input, key, solid);
     const move_spec = self.spec();
 
     if (carries(self.move) and self.mode_ticks < move_spec.windup) {
@@ -378,6 +410,7 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (fed) self.buffered = .light;
 
     const cancel = move_spec.cancel_at(self.landed);
+    if (self.swaps_out(input, cancel)) return true;
     const link = if (fed) null else self.branch_row(input);
     const next = self.next_move(input, move_spec, link, let_go, cancel);
     const rolls_out = self.buffered == .roll and ticks >= cancel;
@@ -395,6 +428,15 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         return true;
     }
     self.mode_ticks += 1;
+    if (self.keys()) |own| if (self.hold and self.mode_ticks == move_spec.windup) {
+        const key = if (self.hold_heavy) own.heavy else own.light;
+        if (key.hold) |held| {
+            self.follow(held);
+            self.hold = true;
+            self.events.started = held;
+            return true;
+        }
+    };
     // held through the wind up it charges from the tick the blade would come out
     if (move_spec.charges and self.hold and self.mode_ticks == move_spec.windup) {
         if (input.mana < self.charged_price(input)) {
@@ -409,6 +451,58 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
     if (self.mode_ticks < move_spec.total()) return true;
     self.set_mode(.idle);
     return false;
+}
+
+// the swap key cutting an arm's move from `cancel` on (Keys.swap_cancels)
+fn swaps_out(self: *Player, input: Input, cancel: u32) bool {
+    if (!input.cycle_right or self.mode_ticks < cancel) return false;
+    const own = self.keys() orelse return false;
+    if (!own.swap_cancels) return false;
+    self.swap_arm(self.in_hand().?);
+    self.set_mode(.idle);
+    return true;
+}
+
+// the key whose held move runs, null: none does
+fn key_held_on(self: *const Player) ?*const combat.Key {
+    const own = self.keys() orelse return null;
+    const key = if (self.hold_heavy) &own.heavy else &own.light;
+    return if (key.hold == self.move) key else null;
+}
+
+// an arm's held move: he walks at its pace, the facing kept, until the key is let go, his
+// stamina is drained or a dash cuts it
+fn holding(
+    self: *Player,
+    input: Input,
+    key: *const combat.Key,
+    solid: *const world_grid.Tiles.Solid,
+) bool {
+    const move_spec = self.spec();
+    self.mode_ticks += 1;
+    const walking = (input.x != 0 or input.y != 0) and move_spec.niche.walk > 0;
+    self.niche.run_ticks = if (walking) self.niche.run_ticks +| 1 else 0;
+    if (walking) {
+        const pace = waded(move_spec.niche.walk, input.wade);
+        self.move_by(stride(input.x, input.y, self.dir, pace), solid);
+    }
+    if (self.swaps_out(input, move_spec.cancel_from)) return true;
+    if (self.buffered == .roll and self.mode_ticks >= move_spec.cancel_from) {
+        if (self.begin(input, null, solid)) return true;
+    }
+    const drained = input.tired and move_spec.niche.drain > 0;
+    if (self.hold and !drained) return true;
+
+    const held = self.mode_ticks;
+    const after = key.let_go orelse {
+        self.set_mode(.idle);
+        return true;
+    };
+    self.follow(after);
+    self.niche.held_ticks = @intCast(@min(held, std.math.maxInt(u16)));
+    self.events.started = after;
+    self.events.spend = self.spec().stamina;
+    return true;
 }
 
 /// a landed sticking blade (Dreck's twist) waits at its end in the mob for the rip's press
@@ -522,11 +616,7 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     const swaps_weapon = self.shape().weapon == null and self.shape().armed;
     if (input.cycle_right and self.shape().arms) {
         if (self.in_hand()) |at| {
-            self.arms.held = fight_form_cyborg.next(at, self.arms.levels).?;
-            self.arms.charge = 0;
-            self.arms.release_level = 0;
-            self.buffered = .none;
-            self.events.swapped = true;
+            self.swap_arm(at);
         }
     } else if (input.cycle_right and self.shape().sets) {
         const was = self.sets.set;
@@ -556,13 +646,34 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     }
 }
 
+fn swap_arm(self: *Player, from: arm_band.Arm) void {
+    self.arms.held = fight_form_cyborg.next(from, self.arms.levels).?;
+    self.gain = self.arms.levels.get(self.arms.held) - 1;
+    self.arms.charge = 0;
+    self.arms.release_stage = null;
+    self.buffered = .none;
+    self.events.swapped = true;
+}
+
+// the move a press of an arm's key starts from where he stands
+fn keyed(self: *const Player, key: *const combat.Key, input: Input) ?combat.Move {
+    if (key.loads) return load.release(self.arms.release_stage orelse return null);
+    if (key.opened != null and input.riposte_ok) return key.opened;
+    if (key.rolled != null and self.since_roll <= combat.roll_attack_grace) return key.rolled;
+    const ran = self.mode == .run and self.niche.run_ticks >= combat.sprint_min;
+    if (key.ran != null and ran) return key.ran;
+    if (key.pushed != null and (input.x != 0 or input.y != 0)) return key.pushed;
+    return key.starts();
+}
+
 fn pick(self: *const Player, input: Input) ?combat.Move {
+    if (self.keys()) |own| switch (self.buffered) {
+        .light => return self.keyed(&own.light, input),
+        .heavy => return self.keyed(&own.heavy, input),
+        .roll, .parry, .spell, .none => {},
+    };
     return switch (self.buffered) {
         .light => light: {
-            if (self.releases()) {
-                if (self.arms.release_level == 0) break :light null;
-                break :light fight_form_cyborg.release(self.arms.release_level);
-            }
             if (self.casts()) break :light .light1;
             if (input.riposte_ok) break :light .riposte;
             if (self.since_roll <= combat.roll_attack_grace) break :light .roll_attack;
@@ -608,10 +719,14 @@ fn begin(
     const running = self.spec();
     const held_on = forced_move != null and
         (forced_move == running.niche.held or forced_move == running.niche.let_go);
-    const riposte = light and input.riposte_ok and !self.casts() and !held_on and
-        !self.releases();
-    const chosen_move = if (riposte) combat.Move.riposte else forced_move;
-    const chosen_spec = if (chosen_move) |move| class.spec(self.fighter(), move) else null;
+    const plain: ?combat.Move = if (self.casts()) null else .riposte;
+    const opened = if (self.keys()) |own| own.light.opened else plain;
+    const ripostes = light and input.riposte_ok and !held_on;
+    const chosen_move = if (ripostes) opened orelse forced_move else forced_move;
+    const chosen_spec = if (chosen_move) |move|
+        class.spec_at(self.fighter(), move, self.gain)
+    else
+        null;
     const roll_costs = 1;
     const cost = if (chosen_spec) |chosen| chosen.stamina else roll_costs;
     const mana = if (chosen_spec) |chosen| combat.mana_price(chosen, input.circle_lit) else 0;
@@ -651,6 +766,10 @@ fn begin(
     const light_charge = !self.casts() or class.light_charges(self.fighter());
     self.hold = (light and input.attack_held and light_charge) or heavy_charge;
     self.hold_heavy = heavy_charge;
+    if (self.keys() != null and press == .heavy) {
+        self.hold = input.heavy_held;
+        self.hold_heavy = true;
+    }
     self.landed = false;
     self.niche.stuck = 0;
     self.niche.after_hop = self.niche.hops_back;
@@ -695,7 +814,7 @@ fn carry_on(
 }
 
 pub fn spec(self: *const Player) combat.Spec {
-    var move_spec = class.spec(self.fighter(), self.move);
+    var move_spec = class.spec_at(self.fighter(), self.move, self.gain);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
     if (self.niche.clings) move_spec.niche.lance = 0;
     if (self.gain > 0) move_spec.niche.lance += move_spec.niche.lance_gains[self.gain - 1];
@@ -740,17 +859,15 @@ pub fn follow(self: *Player, move: combat.Move) void {
 
 pub fn fighter(self: *const Player) combat.Weapon {
     const own_form = self.shape();
-    if (own_form.arms) return fight_form_cyborg.weapon(
-        self.in_hand() orelse .saber,
-        self.arms.levels,
-    );
+    if (own_form.arms) return fight_form_cyborg.weapon(self.in_hand() orelse .saber);
     if (own_form.sets) return self.sets.weapon();
     return own_form.weapon orelse self.weapon;
 }
 
-/// the class the hud shows as in hand: a set of the vampire's, else the right hand's
+/// the class the hud shows as in hand: a set of the vampire's, an arm of the cyborg's,
+/// else the right hand's
 pub fn wielded(self: *const Player) combat.Weapon {
-    return if (self.shape().sets) self.sets.weapon() else self.weapon;
+    return if (self.shape().sets or self.in_hand() != null) self.fighter() else self.weapon;
 }
 
 // the form's own roll or a heavy class's; the human's goes further out of a run
@@ -770,7 +887,7 @@ fn next_roll(self: *const Player) combat.Roll {
 }
 
 // null: none owned, or another form
-pub fn in_hand(self: *const Player) ?fight_form_cyborg.Arm {
+pub fn in_hand(self: *const Player) ?arm_band.Arm {
     if (!self.shape().arms) return null;
     return fight_form_cyborg.owned(self.arms.held, self.arms.levels);
 }
@@ -984,6 +1101,7 @@ pub fn start_hop(self: *Player, to_y: i32) void {
 
 pub fn hop_lift(self: *const Player) f32 {
     if (self.grip) |z| return fixed.float_of(z);
+    if (self.arms.lift != 0) return fixed.float_of(self.arms.lift);
     if (self.mode == .attack and self.spec().motion == .bite) {
         return fight_form_vampire.bite_lift(self.spec(), self.mode_ticks, self.niche.clings);
     }

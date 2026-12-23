@@ -1,0 +1,3 @@
+name | Headless man
+rule | He throws his head and it comes back: until then he is blind, so strike.
+fight | The head misses, turns, and hits the player on its way home; next time he rolls under it and strikes the blind body.

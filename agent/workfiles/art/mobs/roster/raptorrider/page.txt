@@ -1,0 +1,3 @@
+name | Raptor rider
+rule | Cut the rider down and the raptor goes for everybody.
+fight | The player rolls from the rifle shot and cuts the rider down; the raptor hunts the grazer.

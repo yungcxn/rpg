@@ -1,0 +1,16 @@
+a | Open Helm | a bare knight's armour on two long legs, with only a small pale flame where the face should be
+b | Neck Fire | a square rusty armour without any head, a flame stands in its open collar
+c | Needle | a thin, pointed steel armour with a hole for a belly, a flame burns in the hole
+d | Lacquer | an empty armour of red boards that hang round a dark hole, a flame low in the helmet
+e | Iron Hat | a foot soldier's wide iron hat and long coat with nobody between them, the hat rests on a flame
+f | Cloven Helm | A black iron armour split open from the top of the helm down to the belt; there is nobody in it, only a pale light in the crack.
+g | Frog Mouth | A purple jousting armour with one huge shoulder and no belly: straps hold it and a light burns in the gap.
+h | Bronze Rings | An old bronze armour of loose rings, with a flame in the dark gap under its cap.
+i | Steel Skirt | A dark red armour without a head on a wide steel skirt; there are no feet, only light along the whole hem.
+j | Bowed Iron | A pale steel armour bent far forward; under its round back one looks into a wide dark hollow with a low light.
+head_* : the neck fire (b) with a slimmer head
+head_a | Slim Throat | the open one: the wide collar has become a narrow, high throat, a tall thin flame stands in it
+head_c | Closed Helm | a slim helm closed all round, one upright slit with the fire in it, nothing burns on top; a thin light shows between helm and collar where a neck should be
+head_d | Lantern | the head is a cage: thin bars from the collar up to a pointed cap, the fire stands inside
+head_e | Cracked Crown | a slim closed helm with a split crown, the fire comes out of the split; each level he loses iron and the fire takes its place
+head_f | Shutter | head and armour are one stack of bent plates that closes over the top, the light shows only between the plates

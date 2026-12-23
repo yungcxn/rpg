@@ -36,7 +36,7 @@ const Mixer = @import("engine:audio/Mixer.zig");
 const health = @import("../../../player/health.zig");
 const swarm = @import("../../../art/form/vampire/swarm.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
-const trig = @import("../../../art/form/vampire/trig.zig");
+const trig = @import("engine:trig.zig");
 const path = swarm.ward;
 
 pub const most = swarm.rush.bats;

@@ -1,0 +1,82 @@
+like z3_down
+beat lag1 0,0 0,0 0,1 0,0 0,0 0,0 0,-1 0,0
+beat lag2 0,0 0,0 0,1 0,1 0,0 0,0 0,-1 0,-1
+part cap at 24 19 on head z 6
+.......yb......
+......ybbn.....
+.....orrrrw....
+....orrrwwrw...
+...orrwwrrrw...
+..orwwrrrrrww..
+..wwrrrrrwwrw..
+.orrrrrwwrrrww.
+orrrrwwrrrrwwkw
+rrwwwrrrrwwrkww
+.krrrrwwwrrwww.
+part knot at 21 25 on head z 7
+.rr.
+orrk
+rrwk
+.rww
+drop collar
+beat upb0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0
+part up0 at 19 25 on head move upb0 z 0
+rrr
+rrr
+www
+beat upb1 0,0 0,0 0,0 0,1 0,0 0,0 0,0 0,-1
+part up1 at 16 24 on head move upb1 z 0
+orr
+rrr
+www
+beat upb2 0,-1 0,-1 0,0 0,1 0,1 0,1 0,0 0,-1
+part up2 at 13 24 on head move upb2 z 0
+orr
+rrr
+.ww
+beat upb3 0,-1 0,-1 0,-1 0,0 0,1 0,1 0,1 0,0
+part up3 at 10 24 on head move upb3 z 0
+rrr
+rww
+beat upb4 0,0 0,-1 0,-1 0,-1 0,0 0,1 0,1 0,1
+part up4 at 7 24 on head move upb4 z 0
+.rr
+..w
+beat lob0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0
+part lo0 at 19 28 on head move lob0 z 0
+rrr
+www
+beat lob1 0,-1 0,0 0,0 0,1 0,1 0,0 0,0 0,-1
+part lo1 at 16 29 on head move lob1 z 0
+orr
+rrw
+beat lob2 0,-1 0,-1 0,0 0,0 0,1 0,1 0,0 0,0
+part lo2 at 13 30 on head move lob2 z 0
+orr
+rww
+beat lob3 0,0 0,-1 0,-1 0,-1 0,0 0,1 0,1 0,1
+part lo3 at 10 30 on head move lob3 z 0
+.rr
+..w
+part armL at 16 33 on trunk move armd z 3
+.........yWWb.
+........yWyybb
+.....yWWkybbbb
+....yWybkybbbn
+..ookyybkbbbbn
+.rrrkybbkbbbnn
+.wwwkbbnkbbnn.
+soookbnnkbnn..
+ooook.nkknn...
+oouu...kkk....
+part armR at 33 33 on trunk move armd z 3
+.yWyb.........
+yyybbb........
+ybbbbkyWb.....
+bbbbnkybbb....
+bbbbnkbbbkoo..
+nbbbnkbbnkrrr.
+.nbbnkbbnkwww.
+..nbnkbnnkoouu
+...nnkkn.koouu
+....kkk...ouuu

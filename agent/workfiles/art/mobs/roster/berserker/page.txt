@@ -1,0 +1,3 @@
+name | Berserker
+rule | Hurt him and he gets faster.
+fight | Two cuts turn him red and twice as quick; after three wild chops he is spent, and the last cut fells him.

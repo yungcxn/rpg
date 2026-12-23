@@ -1,0 +1,116 @@
+== down 1
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kooouuuuuuuwwk
+koouuuuuuuuwwk
+kouuuuuuuuwwwk
+kouuuuuuuuwwwk
+.kuuuuuuuwwwk.
+.kkkkkkkkkkkk.
+.knnnnnnnnnnk.
+.kkkkkkkkkkkk.
+.kouuukkuuwwk.
+.kouuwkkuuwwk.
+.kkkkkkkkkkkk.
+part arml at 21 33 on trunk z 9
+kkkkkk
+knnnkk
+knnnkk
+kkkkkk
+koouwk
+kouuwk
+kkkkkk
+flip armr of arml at 37 33 on trunk z 4 dim ou
+part shl at 21 29 on trunk z 10
+.kkkkk
+kooouk
+koouuk
+kouuwk
+kkkkkk
+flip shr of shl at 37 29 on trunk z 5 dim ou
+part glovel at 19 39 on arml move hand z 11
+.kkkkkk
+kooouuk
+koouuwk
+kouuuwk
+kokukwk
+.k.k.k.
+flip glover of glovel at 38 39 on armr move hand z 6 dim ou
+part legl at 25 39 z 1
+.kouwkk
+.kouwkk
+.kouwkk
+.kouwkk
+koouuwk
+kouuuwk
+kouuwwk
+kouuwwk
+part legr at 32 39 z 1
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kouuwwk
+kuuuwwk
+kuuwwwk
+kuuwwwk
+== right 1
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+part trunk at 26 29 move breath z 3 cover 1
+..kkkkkkkk...
+.kwwwuuuoukk.
+.kwwwuuuuouuk
+.kwwwuuuuuuuk
+.kwwwuuuuuuwk
+.kwwwuuuuuwwk
+..kwwwuuuuwk.
+..kkkkkkkkkk.
+..knnnnnnnk..
+..kkkkkkkkkk.
+..kwwwuuuuwwk
+..kkkkkkkkkkk
+part arm at 27 33 on trunk z 9
+kkkkkk..
+knnnk...
+knnnkk..
+kkkkkkk.
+.kooouk.
+.kkouuwk
+..kkkkkk
+part sh at 27 28 on trunk z 10
+.kkkk..
+kooouk.
+koouuuk
+koouuwk
+kouuwwk
+kkkkkkk
+part glove at 29 39 on arm move hand z 11
+kkkkkkk
+kooouuk
+koouuuk
+kouuuwk
+kokukwk
+.k.k.k.
+part legf at 33 39 z 1
+kwwwk..
+kwwwk..
+kwwwk..
+kwwwk..
+kwwwk..
+kwwwwk.
+kwwwwwk
+kwwwwwk
+part legn at 27 39 z 2
+kouuwk..
+kouuwk..
+kouuwk..
+kouuwk..
+kouuwk..
+koouuwk.
+koouuuwk
+koouuuwk

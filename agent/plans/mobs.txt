@@ -8,6 +8,17 @@ which the aim stops following (Attack.lock); harm in half hearts; hp and poise i
 dark open or stunned. A machine's old function is only the designer's reason for its behaviour,
 the game never tells it; every device is a tool gone feral or still at its old job.
 
+rules for how much a mob may cost (the user 2026-12-23: "think easier: its a retro game"; the crab
+holds 60 body frames, the collie 48)
+- one rule, said in one sentence, seen in one action. A second trick only where it is the point.
+- whole frames, moved, mirrored, lifted, flashed by the engine: 14 at most (two steps, wind up and
+  blow, each down right up, one dead), about 6 for a small or rooted one; right mirrored is left. No
+  in betweens: a held wind up, then the blow.
+- never a drawing of the player: it may hurt, knock, slow, pull him or take a heart, nothing that
+  holds, lifts or dresses him. So every morph works against every mob.
+- no special case for rain, night, props or other mobs unless that is its one rule.
+- the kit that holds a mob to it: agent/workfiles/art/mobs/roster/kit.py (counts, refuses).
+
 rules every mob follows (dark souls 3 attack anatomy, rain world ecosystem, retro bad guy
 workshops; the user's picks)
 - five phases, the recover is the reward: pose, signal, attack (2-4 frames), end pose, return.
@@ -188,3 +199,23 @@ harvestman, ferret, swan boat, fog catcher.
   drives the herd and burns the baler's hay; the owls eat the scuttle, the scuttle eats carcasses;
   the pike takes the swan's young; the condenser dims the road's lamps, which lets the scuttle out
   and makes the lamp heron's own light plainer.
+
+parked bodies (drawn as morphs, wanted as mobs; job parked-mob-bodies picks after the forms)
+- scarecrow (the user 2026-12-23: "i guess its a good mob model"): ten bodies, three levels each,
+  idle down and right, 64x48 cells: workfiles/art/mob-ideas/scarecrow/ (sets.txt names them, raw
+  strips, the drawing sources). It flies over its shadow and never stands still: speed 0 to 5 shown
+  by how many coloured rags stream behind it, up by a dive or a hit, down by a tight turn or a miss;
+  harm by speed. Cuts in passing, circles tighter, climbs and stoops (its shadow, a cross with rags,
+  shows where). A heavy blow sticks it in the ground on its post, arms out and still, 1 to 2 s: the
+  opening. Fire takes it fast, rain slows its turns. Its three levels may be three ranks of one mob.
+  The human's tool Scarecrow (plans/world.txt) shares the word: rename one. Dark: no grin, no hat
+  trick.
+- empty armour (the user 2026-12-23: "lets save that for mobs"; he loved the neck fire, "but i think
+  its head is too thick and may be closed from above"): ten bodies and four slimmer or closed heads
+  for the neck fire plus one stack of plates, three levels each: workfiles/art/mob-ideas/armour/
+  (sets.txt). It starts as the slowest and safest foe and gets quicker with every piece knocked off:
+  shield, helm, breastplate, greaves lie where they fell, each gone a step quicker and a lighter
+  blow; bare it is a pale flame with a sword, fast, dead in one blow. Then it stamps and the pieces
+  fly home through whoever stands between. Fair: what it still wears is what it still takes. Kin: a
+  door set into the ground as its wall; a ring of iron thrown off outward. Each piece rings its own
+  note as it falls and as it seats; bare a breath, no steps.

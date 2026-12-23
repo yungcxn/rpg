@@ -1,0 +1,3 @@
+name | Man with the sack
+rule | He never runs, and the first time you kill him he gets up again.
+fight | He walks on through a cut, falls, sits up behind your back, and stays down the second time.

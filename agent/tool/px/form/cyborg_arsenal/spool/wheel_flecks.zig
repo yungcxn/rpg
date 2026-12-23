@@ -8,7 +8,15 @@ const wheel_parts = @import("wheel_parts.zig");
 const float = kit.float;
 const noise = kit.noise;
 
-pub const Throw = struct { level: usize, n: usize, aim: f64, fan: f64, speed: f64 };
+pub const Throw = struct {
+    level: usize,
+    n: usize,
+    aim: f64,
+    fan: f64,
+    speed: f64,
+    // the grass it falls on
+    floor: f64 = kit.ground,
+};
 
 pub fn throw(c: Canvas, at: [2]f64, age: usize, seed: usize, how: Throw) void {
     switch (how.level) {
@@ -31,14 +39,14 @@ fn slag(c: Canvas, at: [2]f64, age: usize, seed: usize, how: Throw) void {
         const aim = how.aim + (noise(k + seed * 3, 7) - 0.5) * 2 * how.fan;
         const push = kit.polar(.{ 0, 0 }, aim, how.speed * (0.4 + 0.5 * noise(k * 7 + seed, 11)));
         const up = 1.3 - push[1];
-        const land = (up + @sqrt(@max(0, up * up + 2 * fall * (kit.ground - at[1])))) / fall;
+        const land = (up + @sqrt(@max(0, up * up + 2 * fall * (how.floor - at[1])))) / fall;
         const now = float(age);
         const lain = now - land;
         const rest = 7 + 9 * noise(k + seed, 4);
         if (lain > rest) continue;
         const live = @min(now, land);
         const x = @round(at[0] + push[0] * live * 0.8);
-        const y = @round(@min(kit.ground, at[1] - up * live + fall * live * live / 2));
+        const y = @round(@min(how.floor, at[1] - up * live + fall * live * live / 2));
         if (lain > 0) {
             const tone = accent[if (lain < rest * 0.4) 1 else 2];
             const half: f64 = if (lain < 2 or lain > rest * 0.6) 1 else 2;

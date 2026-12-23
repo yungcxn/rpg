@@ -1,0 +1,8 @@
+base: pirate_fj j, 8 frames; the head is a list of px pieces (set_a.py .. set_h.py) laid on j's own frames by build.py
+j, px facts: down hair cols 25-37 (13), crown ink row 24, brow row 33, eyes row 34, face 8 wide; right hair cols 23-36 (14), brow row 32, eye row 33; head +1 in frames 3,4,5
+complaint, measured on r6: hats end 3 to 5 rows over the eyes, 6 to 9 px over the hair, hair and bare brow below: a man under a hat, not a pirate
+now: brim or cloth 0 or 1 row of skin over the brow (21 and 27 strips), crown 0 to 4 px over the hair, 4 to 6 px wider than it, knots and tails counted
+the head alone, cut out on grass, 6x and 1x below: heads_cut_out.png (view.py heads 6 abcdefgh 0 head); rows a to h, down 1 2 3, right 1 2 3
+beards, plaits and cloth ends hang over chest, coat and the upper pistol's grip (0 to 52 px): they are the head's px; under them nothing of j moved
+eye patch (b, f): covers one eye by design, seen in both facings; no hat covers an eye
+refused by me on the way: white fringes (snow cap), gold corners (horns), spotted red cloth (toadstool), brown round crown (cowboy), blue brim (musketeer)

@@ -132,10 +132,10 @@ pub fn block_drawn(tx: usize, ty: usize, w: usize, h: usize) bool {
 }
 
 test "sheet header and emptiness" {
-    try std.testing.expectEqual(@as(u32, 416), colors.w);
+    try std.testing.expectEqual(@as(u32, 256 * 16 / 8), colors.w);
     // the drawn 2560 rows, then the blade pack's (kb/blade-atlas.txt), in the u8 tile range
     try std.testing.expect(colors.h > 2560 and colors.h <= 256 * layout.tile_px);
-    try std.testing.expectEqual(@as(u32, 3328 / 2), material.w);
+    try std.testing.expectEqual(@as(u32, 256 * 16 / 2), material.w);
     try std.testing.expectEqual(colors.h, material.h);
     try std.testing.expectEqual(draw.content_hash(menu.w, menu.h, menu.texels), menu.hash);
     comptime {

@@ -1,0 +1,3 @@
+name | Club tail
+rule | Its face does nothing, the club is behind: run round to its head.
+fight | The club knocks the player away; he runs round to the head and cuts there while it hits air.

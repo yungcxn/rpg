@@ -61,7 +61,7 @@ pub fn arrows(windows: *const Windows, raw: input_control.Actions) input_control
 pub fn bag(context: Context, key: bool, esc: bool, nav: [2]i8, use: bool) void {
     if (!context.windows.open(.bag)) {
         context.windows.top = .bag;
-        context.windows.bag = .opened(context.inventory);
+        context.windows.bag = .opened(context.inventory, context.player.form == .human);
         context.ui.cursor = .{};
         context.sounds.insert(.bag_open);
         return;

@@ -1,0 +1,108 @@
+//! the cyborg's arms as drawn: each file through one layer, their sprite budgets their own
+
+const std = @import("std");
+const Game = @import("../../../Game.zig");
+const GameView = @import("../../../View.zig");
+const Layer = @import("../../fight/Layer.zig");
+const Sorted = @import("engine:Sorted.zig");
+const cull = @import("engine:cull.zig");
+const layout = @import("engine:shader/layout.zig");
+const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
+const Hands = @import("../../../art/form/cyborg/Hands.zig");
+const player_look = @import("../../../player/look.zig");
+
+const files = std.EnumArray(arm_band.Arm, type).init(.{
+    .saber = @import("saber.zig"),
+    .buster = @import("buster.zig"),
+    .punch = @import("punch.zig"),
+    .staff = @import("staff.zig"),
+    .fangs = @import("fangs.zig"),
+    .iron = @import("iron.zig"),
+    .wheel = @import("wheel.zig"),
+    .umbrella = @import("umbrella.zig"),
+    .thrower = @import("thrower.zig"),
+    .pipe = @import("pipe.zig"),
+    .drill = @import("drill.zig"),
+    .fork = @import("fork.zig"),
+});
+const arms = std.enums.values(arm_band.Arm);
+
+// a swap keeps the last arm's effects flying beside the next one's
+pub const max_sprites = blk: {
+    var sum: usize = 0;
+    for (arms) |arm| sum += files.get(arm).max_sprites;
+    break :blk sum;
+};
+
+pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void {
+    const player = &game.player;
+    if (player.form != .cyborg or player.mode == .morph) return;
+    const on_ground = player_look.drawn(player, player_look.sprite_at(player, look.draw_t));
+    var body = on_ground;
+    body.y -= player.hop_lift();
+    // begin sets what it reads: a default would copy its whole 100 KB
+    var layer: Layer = undefined;
+    inline for (arms) |arm| {
+        const file = files.get(arm);
+        if (file.max_sprites == 0) continue;
+        layer.begin(cam);
+        file.add(sorted, &layer, game, body, cull.bottom(on_ground));
+    }
+}
+
+/// mob i's sprite raised while an arm holds or throws it; an arm that lifts none has no `lift`
+pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
+    inline for (arms) |arm| {
+        const file = files.get(arm);
+        if (comptime @hasDecl(file, "lift")) file.lift(game, i, sprite);
+    }
+}
+
+test {
+    inline for (arms) |arm| {
+        _ = files.get(arm);
+        _ = &files.get(arm).add;
+    }
+}
+
+test "every arm: a hand and a drawn cell for each of its bodies, as its list stands now" {
+    const t = std.testing;
+    const drawn = @import("../../../art/form/cyborg/drawn.zig").arms;
+    const base_sheet = @import("../../../art/base/sheet.zig");
+    const hands = std.EnumArray(arm_band.Arm, *const Hands).init(.{
+        .saber = &@import("../../../art/form/cyborg/hands/saber.zig").hands,
+        .buster = &@import("../../../art/form/cyborg/hands/buster.zig").hands,
+        .punch = &@import("../../../art/form/cyborg/hands/punch.zig").hands,
+        .staff = &@import("../../../art/form/cyborg/hands/staff.zig").hands,
+        .fangs = &@import("../../../art/form/cyborg/hands/fangs.zig").hands,
+        .iron = &@import("../../../art/form/cyborg/hands/iron.zig").hands,
+        .wheel = &@import("../../../art/form/cyborg/hands/wheel.zig").hands,
+        .umbrella = &@import("../../../art/form/cyborg/hands/umbrella.zig").hands,
+        .thrower = &@import("../../../art/form/cyborg/hands/thrower.zig").hands,
+        .pipe = &@import("../../../art/form/cyborg/hands/pipe.zig").hands,
+        .drill = &@import("../../../art/form/cyborg/hands/drill.zig").hands,
+        .fork = &@import("../../../art/form/cyborg/hands/fork.zig").hands,
+    });
+    inline for (arms) |arm| {
+        const poses = @field(drawn, @tagName(arm)).poses;
+        const band = arm_band.bands.get(arm);
+        var filled: std.StaticBitSet(arm_band.columns * 3) = .empty;
+        var end: usize = 0;
+        for (poses, 0..) |pose, index| {
+            const first = arm_band.spot_of(poses, index);
+            end = first + pose.frames.len;
+            filled.setRangeValue(.{ .start = first, .end = end }, true);
+        }
+        const table = hands.get(arm);
+        for ([_]@TypeOf(table.fist){ table.fist, table.wrist, table.other }) |rows| {
+            for (rows) |row| try t.expectEqual(end, row.len);
+        }
+        for (std.enums.values(arm_band.Facing)) |facing| for (0..band.room()) |spot| {
+            const at = band.at(facing, spot);
+            const tx = band.tx + at[0] * arm_band.cell;
+            const ty = band.ty + at[1] * arm_band.cell;
+            const cell_drawn = base_sheet.block_drawn(tx, ty, arm_band.cell, arm_band.cell);
+            try t.expectEqual(filled.isSet(spot), cell_drawn);
+        };
+    }
+}

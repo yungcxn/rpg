@@ -18,6 +18,8 @@ pub const Bite = struct {
     // the way the wheel runs
     lean: f64 = 1,
     high: f64 = 0,
+    // the grass under it
+    floor: f64 = kit.ground,
 };
 
 /// a bite as its foe shows it now
@@ -151,13 +153,15 @@ pub fn print(layer: Canvas, blow: Stamped) bool {
 /// what the teeth throw out of it, up and back over the wheel
 pub fn front(c: Canvas, bite: Bite, at: [2]f64, age: usize, level: usize) void {
     if (age == 0) return;
-    const n: usize = if (bite.last) 5 + level else 3;
+    const plain: usize = if (bite.floor == kit.ground) 3 else 2;
+    const n = if (bite.last) 5 + level else plain;
     wheel_flecks.throw(c, at, age - 1, bite.at * 7, .{
         .level = level,
         .n = n,
         .aim = if (bite.lean > 0) -115 else -65,
         .fan = 42,
         .speed = if (bite.last) 6 else 4.4,
+        .floor = bite.floor,
     });
     if (level > 0) return;
     const curls: usize = if (bite.last) 5 else 2;

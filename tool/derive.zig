@@ -4,16 +4,19 @@
 // runs (derive/run.zig), the cyborg's afterimages (derive/afterimage.zig), flat normals under the
 // rects of assets/derived.txt (derive/flat_normals.zig), the plateau stamps' elevation
 // (src/game/art/base/Stamp.zig, derive/elevate.zig), the card binder (derive/card.zig) under the
-// menu's drawn rows and the blade pack (derive/blade_pack.zig, assets/blades) under the sheet's;
+// menu's drawn rows, the cyborg arms' bodies (derive/arm_bodies.zig, assets/cyborg) right of the
+// sheet's drawn columns and under its rows, the blade pack (derive/blade_pack.zig, assets/blades)
+// under those;
 // each region is build output: the drawn pngs keep it empty, a drawn px there fails the build
 // usage: derive --<path>=<file> for every field of Paths, --blade=<spec> per blade spec in
-// blade_pack order
+// blade_pack order, --bodies=<png> per arm of the cyborg that has one
 const std = @import("std");
 const png = @import("png");
 const art = @import("art");
 const Stamp = @import("Stamp");
 const cyborg_band = @import("cyborg_band");
 const afterimage = @import("derive/afterimage.zig");
+const arm_bodies = @import("derive/arm_bodies.zig");
 const beam = @import("derive/beam.zig");
 const derive_blade_pack = @import("derive/blade_pack.zig");
 const derive_card = @import("derive/card.zig");
@@ -34,6 +37,7 @@ const Paths = struct {
     out_menu: []const u8,
     out_blade_pack: []const u8,
     blades: []const []const u8,
+    bodies: []const []const u8,
 };
 
 const afterimage_rect = art.Rect.tiles(
@@ -91,14 +95,30 @@ pub fn main(init: std.process.Init) !void {
     for (flats) |rect| flat_normals.flatten(sheet, normals, rect);
     for (plateaus) |plateau| try elevate.bake(arena, sheet, elevation, plateau.rect);
     const cards = try derive_card.draw(arena, menu);
-    const blades = try derive_blade_pack.pack_blades(arena, io, sheet.w, sheet.h, paths.blades);
-    const full = try derive_blade_pack.under(arena, sheet, blades.img);
+    const above = try derive_blade_pack.under(
+        arena,
+        try arm_bodies.widened(arena, sheet),
+        try arm_bodies.rows_under(arena),
+    );
+    for (paths.bodies) |path| {
+        const bodies = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited));
+        const arm = arm_bodies.arm_of(path) orelse {
+            std.log.err("derive: {s}: no arm of that name (arm_band.zig)", .{path});
+            return error.UnknownArm;
+        };
+        arm_bodies.lay(above, arm, bodies) catch |err| {
+            std.log.err("derive: {s}: {t} ({d}x{d} px)", .{ path, err, bodies.w, bodies.h });
+            return err;
+        };
+    }
+    const blades = try derive_blade_pack.pack_blades(arena, io, above.w, above.h, paths.blades);
+    const full = try derive_blade_pack.under(arena, above, blades.img);
 
     try cwd.writeFile(io, .{ .sub_path = paths.out_blade_pack, .data = blades.bin });
     const outs = [_]struct { png.Rgba, []const u8 }{
         .{ full, paths.out_sheet },
-        .{ normals, paths.out_normals },
-        .{ elevation, paths.out_elevation },
+        .{ try arm_bodies.widened(arena, normals), paths.out_normals },
+        .{ try arm_bodies.widened(arena, elevation), paths.out_elevation },
         .{ cards, paths.out_menu },
     };
     for (outs) |out| {
@@ -111,11 +131,16 @@ pub fn main(init: std.process.Init) !void {
 // unknown argument or the missing path
 fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !Paths {
     const names = @typeInfo(Paths).@"struct".field_names;
-    var found: [names.len - 1]?[]const u8 = @splat(null);
+    var found: [names.len - 2]?[]const u8 = @splat(null);
     var blades: std.ArrayList([]const u8) = .empty;
+    var bodies: std.ArrayList([]const u8) = .empty;
     next: for (args) |arg| {
         if (std.mem.startsWith(u8, arg, "--blade=")) {
             try blades.append(arena, arg["--blade=".len..]);
+            continue;
+        }
+        if (std.mem.startsWith(u8, arg, "--bodies=")) {
+            try bodies.append(arena, arg["--bodies=".len..]);
             continue;
         }
         inline for (names[0..found.len], &found) |name, *path| {
@@ -136,6 +161,7 @@ fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !
         };
     }
     paths.blades = blades.items;
+    paths.bodies = bodies.items;
     return paths;
 }
 
@@ -170,17 +196,19 @@ test "a drawn px in a derived region is refused; paths by name, blades in order"
     inline for (@typeInfo(Paths).@"struct".field_names[0..10]) |name| {
         try args.append(arena.allocator(), "--" ++ name ++ "=" ++ name ++ ".x");
     }
-    try args.appendSlice(arena.allocator(), &.{ "--blade=a", "--blade=b" });
+    try args.appendSlice(arena.allocator(), &.{ "--blade=a", "--bodies=c", "--blade=b" });
     var bad: []const u8 = "";
     const paths = try parse(arena.allocator(), args.items, &bad);
     try std.testing.expectEqualStrings("out_menu.x", paths.out_menu);
     try std.testing.expectEqualStrings("b", paths.blades[1]);
+    try std.testing.expectEqualStrings("c", paths.bodies[0]);
     try std.testing.expectError(error.MissingPath, parse(arena.allocator(), args.items[1..], &bad));
     try std.testing.expectEqualStrings("sheet", bad);
 }
 
 test {
     _ = afterimage;
+    _ = arm_bodies;
     _ = beam;
     _ = derive_blade_pack;
     _ = derive_run;

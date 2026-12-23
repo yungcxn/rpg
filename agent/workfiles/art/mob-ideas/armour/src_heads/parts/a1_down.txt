@@ -1,0 +1,103 @@
+beat duck 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+beat breath 0,0 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0
+beat hand 0,0 0,0 0,1 0,1 0,1 0,1 0,0 0,0
+light 0 ee.....e
+light 1 ....ee..
+light 2 eeee..ee
+light 3 ee..ee.e
+light 4 WWeeWWeW
+light 5 eeWWeeWe
+part trunk at 25 29 move breath z 3 cover 1
+kkkkkkkkkkkkkk
+kooouuuuuuuwwk
+koouuuuuuuuwwk
+kouuuuuuuuwwwk
+kouuuuuuuuwwwk
+.kuuuuuuuwwwk.
+.kkkkkkkkkkkk.
+.knnnnnnnnnnk.
+.kkkkkkkkkkkk.
+.kouuukkuuwwk.
+.kouuwkkuuwwk.
+.kkkkkkkkkkkk.
+part arml at 21 33 on trunk z 9
+kkkkkk
+knnnkk
+knnnkk
+kkkkkk
+koouwk
+kouuwk
+kkkkkk
+part armr at 37 33 on trunk z 4
+kkkkkk
+kknnnk
+kknnnk
+kkkkkk
+kuuuwk
+kuuuwk
+kkkkkk
+part shl at 21 29 on trunk z 10
+.kkkkk
+kooouk
+koouuk
+kouuwk
+kkkkkk
+part shr at 37 29 on trunk z 5
+kkkkk.
+kuuuuk
+kuuuuk
+kuuuwk
+kkkkkk
+part glovel at 19 39 on arml move hand z 11
+.kkkkkk
+kooouuk
+koouuwk
+kouuuwk
+kokukwk
+.k.k.k.
+part glover at 38 39 on armr move hand z 6
+kkkkkk.
+kuuuuuk
+kuuuuwk
+kuuuuwk
+kwkukuk
+.k.k.k.
+part legl at 25 39 z 1
+.kouwkk
+.kouwkk
+.kouwkk
+.kouwkk
+koouuwk
+kouuuwk
+kouuwwk
+kouuwwk
+part legr at 32 39 z 1
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kkuuwk.
+kouuwwk
+kuuuwwk
+kuuwwwk
+kuuwwwk
+part neck at 28 22 on trunk z 7
+.kkkkkk.
+kwwwwwwk
+kwkkkkwk
+kokkkkwk
+.kkkkkk.
+part lip at 28 26 on trunk z 9
+kookkuwk
+koouuuwk
+.kouuwk.
+part fire at 30 17 on trunk move duck z 8
+..0.
+.12.
+.3e.
+.45.
+1WW.
+eWWe
+eWWe
+eWWe
+.WW.
+.ee.

@@ -1,0 +1,3 @@
+name | Ghost
+rule | Nothing touches her until she opens her mouth to touch you.
+fight | Two cuts pass through her and she takes a heart; the next time you strike as the mouth opens.

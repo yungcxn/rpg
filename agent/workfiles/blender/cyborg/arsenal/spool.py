@@ -25,6 +25,20 @@ def push(front, back, z=-2.2, lean=38):
     return P(lean, -62, -6, -6, front=front, back=back, off=(-62 - lean, -8), z=z, cape=46, low=18)
 
 
+# drawing it after him: he leans away from it, the arm long, the feet go backwards
+def draw_back(front, back, z=-1.2, lean=-30):
+    return P(lean, -84, -4, -26, front=front, back=back, off=(-70, -8), z=z, cape=30, low=14)
+
+
+# along the field, the wheel kept ahead: the legs part sideways, then a knee comes up
+def sidle(left, right, apart, z, sway=0):
+    pose = P(18, -72, -6, -8, front=left, back=right, off=(-70, -20), z=z, cape=26, low=10)
+    pose["pivot"] = (18, 0, sway)
+    pose["thigh_L"] = (left[0], 0, apart)
+    pose["thigh_R"] = (right[0], 0, -apart)
+    return pose
+
+
 def walk(front, back, z=-0.8):
     return P(6, -90, -6, -16, front=front, back=back, off=(back[0], -30), z=z, cape=22, low=8)
 
@@ -64,6 +78,20 @@ POSES = {
         P(14, -92, -4, -26, front=(-54, 44), back=(40, 10), off=(50, -30), z=-1.8, cape=40, low=16),
         P(-22, -150, -30, 26, front=(-58, 18), back=(4, 46), off=(-100, -10), z=-2.4, cape=-20),
         P(40, -34, -16, -12, off=(-60, -40), cape=6, front=(-64, 80), back=(36, 60), z=-3.6),
+    ],
+    "wh_back": [
+        draw_back((-64, 14), (50, 34)),
+        draw_back((-34, 8), (10, 84), z=0.2),
+        draw_back((2, 10), (-46, 70), z=0.6, lean=-34),
+        draw_back((50, 34), (-64, 14)),
+        draw_back((10, 84), (-34, 8), z=0.2),
+        draw_back((-46, 70), (2, 10), z=0.6, lean=-34),
+    ],
+    "wh_side": [
+        sidle((-30, 38), (34, 10), 40, z=-1.8),
+        sidle((-6, 12), (-20, 86), 10, z=0, sway=6),
+        sidle((34, 10), (-30, 38), -40, z=-1.8),
+        sidle((-20, 86), (-6, 12), -10, z=0, sway=-6),
     ],
     # free, the arm with the cable level before him
     "wh_walk": [

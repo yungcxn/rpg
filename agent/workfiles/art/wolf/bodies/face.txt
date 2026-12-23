@@ -1,0 +1,8 @@
+face a down 25 22 39 32
+face a right 36 20 50 31
+face b down 26 20 38 31
+face b right 36 19 51 28
+face c down 25 24 39 34
+face c right 35 23 50 33
+face d down 27 23 41 33
+face d right 31 21 45 31

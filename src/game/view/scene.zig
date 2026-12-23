@@ -29,6 +29,8 @@ const bite = @import("form/vampire/bite.zig");
 const drain = @import("form/vampire/drain.zig");
 const focus = @import("fight/focus.zig");
 const sets = @import("form/vampire/sets.zig");
+const arms = @import("form/cyborg/arms.zig");
+const wisps = @import("form/cyborg/wisps.zig");
 const fight_wellchain = @import("fight/wellchain.zig");
 const rewind = @import("fight/rewind.zig");
 const entity_mob = @import("../entity/mob.zig");
@@ -68,8 +70,8 @@ const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most
     entity_mob.max * (2 * view_mob.bar_w + 2) +
     entity_mob.max * fight_fatigue.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
-    bite.max_sprites + drain.max_sprites + sets.max_sprites + focus.max_sprites +
-    zap.max_sprites +
+    bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites + wisps.max_sprites +
+    focus.max_sprites + zap.max_sprites +
     fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
     fight_ebur.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
@@ -128,6 +130,8 @@ pub fn sprites(
     );
     // last: hundreds at about one key, whatever came after them would be sorted past them all
     sets.add(&sorted, game, look, cam);
+    arms.add(&sorted, game, look, cam);
+    wisps.add(&sorted, game, cam, view);
     focus.add(&sorted, &game.juice.focus, game.tick);
     sorted.sort();
 
@@ -206,6 +210,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         sprite.y += sag;
         const standing = sprite.y;
         sets.lift(game, i, &sprite);
+        arms.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         sorted.add_keyed(sprite, key);
         const marks_from = sorted.n;

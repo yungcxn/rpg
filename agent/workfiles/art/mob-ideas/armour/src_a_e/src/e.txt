@@ -1,0 +1,294 @@
+== down 1
+beat hat 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,0
+beat coat 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+part hat at 21 20 move hat z 8
+........kkkkkk........
+......kkyybbnnkk......
+......kyybbbbnnk......
+..kkkkkbbbbbbbbkkkkk..
+.kyyyybbbbbbbbbnnnnnk.
+kyybbbbbbbbbbbbbnnnnnk
+.kkkkkkkkkkkkkkkkkkkk.
+flame face at 26 25 z 7 seq 0 0 1 1 2 2 0 0
+kkkkkkkkkkkk
+kkkkkkykkkkk
+kukkkyWkkkwk
+kukkyWWykkwk
+kukkyWWWykwk
+kukyWWWWykwk
+kkkkkkkkkkkk
+-
+kkkkkkkkkkkk
+kkkkkkkykkkk
+kukkkkyWykwk
+kukkkyWWykwk
+kukkyWWWykwk
+kukyWWWWykwk
+kkkkkkkkkkkk
+-
+kkkkkkkkkkkk
+kkkkkykkkkkk
+kukkyWykkkwk
+kukkyWWykkwk
+kukyWWWykkwk
+kukyWWWWykwk
+kkkkkkkkkkkk
+part legl at 26 44 z 1
+kwwwwk
+kuwwwk
+uuwwwk
+part legr at 32 44 z 1
+kwwwwk
+kuwwwk
+kuwwww
+part coat at 22 31 move coat z 4
+....kkkkkkkkkkkk....
+....ksssuuuuuwwk....
+....kssuuuuuuwwk....
+....kssuuuuuuwwk....
+....kssuuuuuuwwk....
+....kwwwwsswwwwk....
+....kkkkkkkkkkkk....
+...ksssuuuuuuuwwk...
+...ksssuuuuuuuwwk...
+..kssssuuuwuuuwwwk..
+..ksssuuuuwuuuuwwk..
+.kssssuuuuwuuuuwwwk.
+kssssuuuuuwuuuuuwwwk
+kkkkkkkkkkkkkkkkkkkk
+part arml at 21 32 on coat z 6
+..kkkk
+.kssuk
+kssuuk
+kssuuk
+kssuuk
+kssuwk
+kssuwk
+kkkkkk
+kwwwk.
+kwwwk.
+.kkk..
+flip armr of arml at 37 32 on coat z 6 dim su uw
+== down 2
+part hat at 20 20 move hat z 8
+.........kkkkkk.........
+.......kkyybbnnkk.......
+.......kyybbbbnnk.......
+...kkkkkbbbbbbbbkkkkk...
+.kkyyyybbbbbbbbbnnnnnkk.
+kyyybbbbbbbbbbbbbnnnnnnk
+kkkkkkkkkkkkkkkkkkkkkkkk
+part coat at 22 31 move coat z 4
+....kkkkkkkkkkkk....
+....kyybbbbbbnnk....
+....kybbbbbbbnnk....
+....kybbbbbbbnnk....
+....kbbbbbbbnnnk....
+....kkkkkkkkkkkk....
+....kwwwwsswwwwk....
+...ksssuuuuuuuwwk...
+...ksssuuuuuuuwwk...
+..kssssuuuwuuuwwwk..
+..ksssuuuuwuuuuwwk..
+.kssssuuuuwuuuuwwwk.
+kssssuuuuuwuuuuuwwwk
+kkkkkkkkkkkkkkkkkkkk
+part arml at 19 31 on coat z 6
+..kkkkk.
+.kyyybbk
+kyyybbbk
+kyybbbnk
+kkkkkkkk
+..kssuuk
+..kssuwk
+.kkkkkkk
+.kyybbk.
+.kybbnk.
+.kbbnnk.
+..kkkk..
+flip armr of arml at 37 31 on coat z 6 dim yb su uw
+== down 3
+part hat at 19 20 move hat z 8
+..........kkkkkk..........
+........kkyybbnnkk........
+........kyybbbbnnk........
+...kkkkkkbbbbbbbbkkkkkk...
+.kkyyyyybbbbbbbbbnnnnnnkk.
+kyyybbbbbbbbbbbbbbbnnnnnnk
+kyybkkkkkkkkkkkkkkkkkknnnk
+kybk..................knnk
+.kk....................kk.
+part coat at 20 31 move coat z 4
+.....kkkkkkkkkkkkkk.....
+.....kyyybbbbbbnnnk.....
+.....kkkkkkkkkkkkkk.....
+......kyybbbbbbnnk......
+......kybbbbbbnnnk......
+......kkkkkkkkkkkk......
+......kwwwwsswwwwk......
+.....kyybbkbbbkbnnk.....
+....kyyybbkbbbkbbnnk....
+...kyyybbkbbbbbkbbnnk...
+..kyyybbbkbbbbbkbbbnnk..
+.kyyybbbkbbbbbbbkbbbnnk.
+kyyybbbbkbbbbbbbkbbbnnnk
+kkkkkkkkkkkkkkkkkkkkkkkk
+part arml at 18 31 on coat z 6
+..kkkkkk.
+.kyyyybbk
+kyyyybbbk
+kyyybbbnk
+kkkkkkkkk
+...kssuuk
+...kssuwk
+..kkkkkkk
+..kyybbk.
+..kybbnk.
+..kbbnnk.
+...kkkk..
+flip armr of arml at 37 31 on coat z 6 dim yb su uw
+== right 1
+beat hat 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0 0,0
+beat coat 0,0 0,0 0,0 0,-1 0,-1 0,-1 0,0 0,0
+part hat at 23 20 move hat z 8
+.....kkkkkk..........
+....kyyybbnkk........
+...kyybbbbbbnkk......
+.kkkybbbbbbbbbnkkk...
+kyyybbbbbbbbbbbbnnkk.
+kkkkkkbbbbbbbbbbbnnnk
+.....kkkkkkkkkkkkkkk.
+flame face at 26 25 z 7 seq 0 0 1 1 2 2 0 0
+kkkkkkkkkkk
+kkkkkykkkkk
+kwkkkyykkkk
+kwkkkyWykkk
+kwkkyWWWykk
+kwkkyWWWWyk
+kkkkkkkkkkk
+-
+kkkkkkkkkkk
+kkkkykkkkkk
+kwkkyyykkkk
+kwkkkyWWykk
+kwkkyWWWykk
+kwkkyWWWWyk
+kkkkkkkkkkk
+-
+kkkkkkkkkkk
+kkkkkkykkkk
+kwkkkyykkkk
+kwkkyWWykkk
+kwkkyWWWykk
+kwkkyWWWWyk
+kkkkkkkkkkk
+part legf at 32 44 z 1
+kwwwk.
+kwwwwk
+kwwwwwk
+part legn at 27 44 z 2
+kuuwwk.
+kuuwwkk
+kuuuwwwk
+part coat at 25 31 move coat z 4
+..kkkkkkkkkk..
+..kwwwwwwuuwk.
+..kwwwwwwuuuwk
+..kwwwwwwuuuwk
+..kwwwwwwuuwk.
+..kwwwwwwwwwk.
+..kkkkkkkkkkk.
+.kuuwwwwuuuwk.
+.kuuwwwwuuuwk.
+.kuuwwwwuuuwwk
+.kuuuwwuuuuwwk
+kuuuuuuuuuuwwk
+kuuuuuuuuuuwwk
+kkkkkkkkkkkkkk
+part arm at 28 32 on coat z 6
+.kkkk..
+kssuuk.
+ksssuuk
+kssuuuk
+kssuuuk
+kssuuuk
+kssuuwk
+kkkkkkk
+.kwwwwk
+.kwwwwk
+..kkkk.
+== right 2
+part hat at 21 20 move hat z 8
+.......kkkkkk............
+......kyyybbnkk..........
+.....kyybbbbbbnkk........
+..kkkkybbbbbbbbbnkkkkk...
+.kyyyybbbbbbbbbbbbnnnnkk.
+kyyybbbbbbbbbbbbbbbbnnnnk
+.kkkkkkkkkkkkkkkkkkkkkkk.
+part coat at 25 31 move coat z 4
+..kkkkkkkkkkk..
+..knnnnnnbbbbk.
+..knnnnnnbbbbbk
+..knnnnnnbbbbnk
+..knnnnnnbbbnk.
+..kkkkkkkkkkk..
+..kwwwwwwwwwk..
+.kuuwwwwuuuwk..
+.kuuwwwwuuuwk..
+.kuuwwwwuuuwwk.
+.kuuuwwuuuuwwk.
+kuuuuuuuuuuwwk.
+kuuuuuuuuuuwwk.
+kkkkkkkkkkkkkk.
+part arm at 24 31 on coat z 6
+....kkkkkk
+..kkyyybbk
+.kyyyybbbk
+kyyybbbbnk
+.kkkkkkkkk
+....ksssuuk
+...kkkkkkkk
+.....kyyybk
+.....kyybbk
+.....kybbnk
+......kkkk.
+== right 3
+part hat at 21 20 move hat z 8
+.......kkkkkk............
+......kyyybbnkk..........
+.....kyybbbbbbnkk........
+..kkkkybbbbbbbbbnkkkk....
+.kyyyybbbbbbbbbbbbnnnkkk.
+kyybkkkkbbbbbbbbbbbbnnnnk
+kybk....kkkkkkkkkkkkkknnk
+.kk..................kknk
+......................kk.
+part coat at 23 31 move coat z 4
+...kkkkkkkkkkkkk..
+...kybbbbbbbbbnnk.
+...kkkkkkkkkkkkkk.
+....knnnnnnbbbbnk.
+....knnnnnnbbbnk..
+....kkkkkkkkkkkk..
+....kwwwwwwwwwk...
+...kyybkbbbbkbnk..
+..kyybbkbbbbkbnnk.
+..kyybkbbbbbkbnnk.
+.kyyybkbbbbbkbbnnk
+kyyybbkbbbbbkbbnnk
+kyybbbkbbbbbkbbnnk
+kkkkkkkkkkkkkkkkkk
+part arm at 25 31 on coat z 6
+....kkkkk.
+..kkyyybbk
+.kyyyybbbk
+kyyybbbbnk
+kyybbbbnnk
+kkkkkkkkkk
+...ksssuk.
+...kkkkkkk
+....kyyybk
+....kyybbk
+....kybbnk
+.....kkkk.

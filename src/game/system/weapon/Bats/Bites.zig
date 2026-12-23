@@ -23,7 +23,7 @@ const Blood = @import("../../../player/Blood.zig");
 const health = @import("../../../player/health.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const entity_mob = @import("../../../entity/mob.zig");
-const trig = @import("../../../art/form/vampire/trig.zig");
+const trig = @import("engine:trig.zig");
 const particle_kind = @import("../../../fx/particle/kind.zig");
 
 /// a nip on a body (px): two fangs' mark and the drops thrown off it

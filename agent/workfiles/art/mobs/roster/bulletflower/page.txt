@@ -1,0 +1,3 @@
+name | Bullet flower
+rule | It spits its teeth in rings, and the gap wanders: follow the gap in.
+fight | He walks from gap to gap through three rings, and up close it can do nothing against him.

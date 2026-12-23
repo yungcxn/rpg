@@ -15,7 +15,7 @@ const Focus = @This();
 const std = @import("std");
 const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
-const trig = @import("../art/form/vampire/trig.zig");
+const trig = @import("engine:trig.zig");
 
 /// black, a reddish and a purplish dark
 pub const Look = enum { night, blood, dusk };

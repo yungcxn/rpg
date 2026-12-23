@@ -35,7 +35,7 @@ pub fn build(b: *std.Build) void {
     test_options.addOption(bool, "bless", bless);
     test_options.addOptionPathUntracked("golden_dir", b.path("test/golden"));
     test_options.addOptionPathUntracked("grades_dir", b.path("test/grade"));
-    test_options.addOption([]const []const u8, "scenarios", scenario_names(b));
+    test_options.addOption([]const []const u8, "scenarios", names_in(b, "test/sim", ".txt"));
     const test_options_mod = test_options.createModule();
     // the headless scenario runner (test/runner.zig): the scenario tests and zig build listen
     const runner = b.createModule(.{
@@ -195,6 +195,10 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "Stamp", .module = file_module(b, "src/game/art/base/Stamp.zig") },
         engine.get("shader/dither.zig"),
         .{ .name = "cyborg_band", .module = file_module(b, "src/game/art/form/cyborg_band.zig") },
+        .{
+            .name = "arm_band",
+            .module = file_module(b, "src/game/art/form/cyborg/arm_band.zig"),
+        },
         .{ .name = "card_row", .module = file_module(b, "src/game/art/menu/card_row.zig") },
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "card", .module = file_module(b, "src/game/card.zig") },
@@ -209,6 +213,10 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         const path = b.fmt("assets/blades/{s}_{s}.txt", .{ spec.file, facing });
         run.addPrefixedFileArg("--blade=", b.path(path));
     };
+    // an arm of the cyborg without its png yet: its band stays empty
+    for (names_in(b, "assets/cyborg", ".png")) |arm| {
+        run.addPrefixedFileArg("--bodies=", b.path(b.fmt("assets/cyborg/{s}.png", .{arm})));
+    }
     return .{
         .sheet = run.addPrefixedOutputFileArg("--out_sheet=", "sheet.png"),
         .normals = run.addPrefixedOutputFileArg("--out_normals=", "normals.png"),
@@ -483,6 +491,14 @@ fn tools(
     // the pixel art tool: zig build px -- <cmd> (agent/tool/px.zig)
     const vampire_drawn = file_module(b, "src/game/art/form/vampire/drawn.zig");
     vampire_drawn.addImport("palette", libs.palette);
+    const trig = engine.host.get("trig.zig");
+    vampire_drawn.addImport(trig.name, trig.module);
+    const cyborg_drawn = file_module(b, "src/game/art/form/cyborg/drawn.zig");
+    cyborg_drawn.addImport("palette", libs.palette);
+    for ([_][]const u8{ "sheet/Strip.zig", "shader/dither.zig", "ease.zig", "trig.zig" }) |path| {
+        const import = engine.host.get(path);
+        cyborg_drawn.addImport(import.name, import.module);
+    }
     // one group of the cyborg's arsenal page alone (agent/tool/px/form/cyborg_arsenal.zig)
     const arsenal = b.option([]const u8, "arsenal", "px: one idea group of the cyborg's " ++
         "arsenal page alone, a debug build") orelse "";
@@ -499,6 +515,7 @@ fn tools(
         .{ .name = "menu_atlas", .module = file_module(b, "src/game/art/menu/atlas.zig") },
         .{ .name = "font_face", .module = file_module(b, "src/game/art/base/font_face.zig") },
         .{ .name = "vampire_drawn", .module = vampire_drawn },
+        .{ .name = "cyborg_drawn", .module = cyborg_drawn },
     });
     const arsenal_options = b.addOptions();
     arsenal_options.addOption([]const u8, "arsenal", arsenal);
@@ -605,17 +622,16 @@ fn tool_step(b: *std.Build, tool: []const u8, root: *std.Build.Module, help: []c
     b.step(tool, help).dependOn(&run.step);
 }
 
-// one name per test/sim/*.txt: a new scenario file is tested without a line of code
-fn scenario_names(b: *std.Build) []const []const u8 {
+// a folder's files by their stems, sorted: a new file is taken without a line of code
+fn names_in(b: *std.Build, path: []const u8, ending: []const u8) []const []const u8 {
     const io = b.graph.io;
-    const path = "test/sim";
     var dir = b.root.openDir(io, path, .{ .iterate = true }) catch |err|
         std.debug.panic("{s}: {t}", .{ path, err });
     defer dir.close(io);
     var names: std.ArrayList([]const u8) = .empty;
     var it = dir.iterate();
     while (it.next(io) catch |err| std.debug.panic("{s}: {t}", .{ path, err })) |entry| {
-        const stem = std.mem.cutSuffix(u8, entry.name, ".txt") orelse continue;
+        const stem = std.mem.cutSuffix(u8, entry.name, ending) orelse continue;
         names.append(b.allocator, b.dupe(stem)) catch @panic("OOM");
     }
     std.mem.sort([]const u8, names.items, {}, struct {

@@ -1,0 +1,40 @@
+like i2_down
+part under at 16 41 z 1
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+.kk111112222223333334444455555k.
+.k11111222222333333444445556666.
+part skirt at 14 34 z 2
+............uuuwuwwwuww.............
+...........ouuuwuwwwuwww............
+.........oouuuwwuwwwuwwwwu..........
+........oooooooouuuuuuuuuuuu........
+......kkkkkkkkkkkkkkkkkkkkkkkk......
+....oouuuwwwuuwwwwwwuuwwwwwwwwww....
+..oouuuuwwwuuuwwwwwwuuuwwwwwwwwwww..
+.ouuuukkwwwwuukkuwwwkkwwwuukkwwwwww.
+ssssssk1sssssok2ooook3oooouk4uuuuuuu
+ssssssk1sssssok2ooook3oooouk4uuuuuuu
+.kkkkkk1kkkkkkk2kkkkk3kkkkkk4kkkkkk.
+part arml at 12 23 on hold z 5
+....kkkk.....
+..kkuuuukkk..
+.kuoouuuwwwk.
+..kkkkkkkkkk.
+.kuoouuuwwwwk
+kuoouuuwwwwwk
+kuouuuwwwwwwk
+kssssssoooook
+.kkkkkkkkkkk.
+part armr at 39 23 on hold z 5
+....kkkk.....
+.kkkuuuukk...
+kuuuuuwwwwk..
+.kkkkkkkkkk..
+kuuuuwwwwwwk.
+kuuuuwwwwwwwk
+kuuuwwwwwwwwk
+koooouuuuuuuk
+.kkkkkkkkkkk.

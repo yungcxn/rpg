@@ -76,11 +76,11 @@ test "the plated-ring in the active left slot: a tap changes into the cyborg, ga
 
 test "the skill tree's arm levels reach the cyborg only for arms already drawn" {
     const t = std.testing;
-    const fight_form_cyborg = @import("../../fight/form/cyborg.zig");
+    const arm_band = @import("../../art/form/cyborg/arm_band.zig");
     var game = Game.init();
     game.player.form = .cyborg;
     game.step(.empty);
-    for (std.enums.values(fight_form_cyborg.Arm)) |arm| {
+    for (std.enums.values(arm_band.Arm)) |arm| {
         const level = game.player.arms.levels.get(arm);
         try t.expect(system_form_cyborg.drawn.contains(arm) == (level > 0));
     }

@@ -18,3 +18,12 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
 2026-12-09 yes people reacting to the form: "review done is nice. will do some stuff building upon
   those reaction stuff in the future"
 2026-12-12 yes the princess startles (the voiced "oh!", swish and steps)
+2026-12-23 wish new mobs: "think about their special mechanics. i want a game that mixes as much
+  genres and times as possible so youre limitless. for now dont focus on machine-like mobs so much,
+  you may add some but the most should be "bleeding red" if you get what i mean"
+2026-12-23 no the twelve flesh mobs' mechanics, too much for a retro game: "think easier: its a
+  retro game and such complex fighting mechanics for certain ones where you'd need many many bonus
+  sprites and thoughts across morphs and circumstances, thats too hard to do. and you use sometimes
+  a lot of frames. i want realistic directly usable fitting approaches. so sometimes (not always!)
+  simpler is better" (their looks not named); wish "much more from different genres and games and
+  mixups etc... i want as many as possible"

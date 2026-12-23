@@ -1,0 +1,26 @@
+like f3_down
+drop legs trunk void void2 helm shard arml gl armr gr
+like f2_right
+part arml at 21 25 on trunk z 7
+.kk..........
+kbbkk........
+kbbbbkkkkk...
+.kbbbbbnnnkk.
+..ksssssooook
+..kkkkkkkkkk.
+.kbbbbbnnnnnk
+kbbbbbnnnnnnk
+kbbbbnnnnnnk.
+.ksssssooook.
+..kkkkkkkkk..
+...kbbbnnk...
+....kkkkk....
+part gl at 24 36 on trunk move hang z 8
+..kkkkkk..
+.kssssook.
+.kkkkkkkk.
+.kbbbnnnk.
+kbbbbnnnnk
+kbbbnnnnnk
+.kbbnnnnk.
+..kkkkkk..
