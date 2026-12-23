@@ -31,6 +31,7 @@ pub const rules = std.EnumArray(game_fight_status.Kind, Rule).init(.{
     .stun = .{ .max = 3, .ticks = 4 * 60 },
     .hamstrung = .{ .max = 2, .ticks = 1 },
     .wound = .{ .max = 3, .ticks = 5 * 60 },
+    .agility = .{ .max = 3, .ticks = 4 * 60 },
 });
 /// the share of its own attack's harm a gunked mob's misfire deals itself, by the stacks it
 /// held: 1 50%, 2 75%, 3 100% (the user 2026-12-08)
@@ -57,6 +58,11 @@ pub const Carrier = enum(u8) {
 
     pub fn mob(i: usize) Carrier {
         return @fromBackingInt(@intCast(i + 1));
+    }
+
+    /// its place in the row of mobs, so their looks run out of step (the player as the first)
+    pub fn place(self: Carrier) u32 {
+        return @backingInt(self) -| 1;
     }
 };
 
@@ -103,10 +109,11 @@ pub fn max_of(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind, max: u
     };
 }
 
-/// slowed it skips a share of ticks, so it moves and attacks slower alike
-pub fn acts(self: *Status, holder: Carrier) bool {
-    if (self.stuns.left[@backingInt(holder)] > 0) return false;
-    return self.slow.acts(@backingInt(holder), self.pace(holder));
+/// the turns the carrier takes this tick: slowed it skips a share of ticks, agile it takes two on
+/// some, so it moves and attacks slower or quicker alike; stunned none
+pub fn turns(self: *Status, holder: Carrier) u8 {
+    if (self.stuns.left[@backingInt(holder)] > 0) return 0;
+    return self.slow.turns(@backingInt(holder), self.pace(holder));
 }
 
 fn find(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) ?usize {
@@ -138,14 +145,18 @@ pub fn inflict(self: *Status, i: usize, kind: game_fight_status.Kind, most: u3, 
 }
 
 /// a stack of `ticks`, up to `max` (the rule's, one more on a weak mob): past it the stack
-/// nearest its end starts over
+/// nearest its end starts over; slow and agility take a stack off each other instead
 pub fn add(self: *Status, holder: Carrier, kind: game_fight_status.Kind, ticks: u16, max: u3) void {
     if (max == 0 or ticks == 0) return;
+    if (game_fight_status.reverse(kind)) |reverse| if (self.find(holder, reverse)) |index| {
+        self.take_one(index);
+        return;
+    };
     const index = self.find(holder, kind) orelse for (&self.entries, 0..) |*entry, free| {
         if (entry.stacks == 0) {
             entry.* = .{ .carrier = holder, .kind = kind };
             self.held[@backingInt(holder)].insert(kind);
-            if (kind == .poison) self.poison.unplaced.set(@backingInt(holder));
+            if (kind == .poison) self.carried(holder);
             break free;
         }
     } else unreachable;
@@ -205,9 +216,19 @@ pub fn spend(self: *Status, holder: Carrier, kind: game_fight_status.Kind) u3 {
     std.debug.assert(game_fight_status.clockless(kind));
     const index = self.find(holder, kind) orelse return 0;
     const held = self.entries[index].stacks;
-    self.entries[index].stacks -= 1;
-    if (held == 1) self.held[@backingInt(holder)].remove(kind);
+    self.take_one(index);
     return held;
+}
+
+fn take_one(self: *Status, index: usize) void {
+    const entry = &self.entries[index];
+    entry.stacks -= 1;
+    if (entry.stacks == 0) self.held[@backingInt(entry.carrier)].remove(entry.kind);
+}
+
+/// put elsewhere, not walked there: its poison counts from where it stands next
+pub fn carried(self: *Status, holder: Carrier) void {
+    self.poison.unplaced.set(@backingInt(holder));
 }
 
 /// every stack of `kind` on the carrier ends in `ticks`, together (a full clap stack's wait)
@@ -262,9 +283,9 @@ pub fn is_stunned(self: *const Status, holder: Carrier) bool {
     return self.stuns.left[@backingInt(holder)] > 0;
 }
 
-/// the quarters of speed left: 4 with no slow, one less a stack
+/// the quarters of speed: 4 plain, one less a stack of slow, one more a stack of agility
 pub fn pace(self: *const Status, holder: Carrier) u8 {
-    return Slow.pace(self.stacks(holder, .slow));
+    return Slow.pace(self.stacks(holder, .slow), self.stacks(holder, .agility));
 }
 
 const t = std.testing;
@@ -328,14 +349,22 @@ test "the held sets match the entries through adds, ticks, spends and clears" {
     }
 }
 
-test "the table holds every kind on every carrier at once" {
+// agility and slow take each other off, so it never stands beside the rest
+test "the table holds every other kind on every carrier at once" {
+    const together = std.EnumSet(game_fight_status.Kind).initOne(.agility).complement();
     var statuses: Status = .{};
-    for (0..entity_mob.max + 1) |slot| for (std.enums.values(game_fight_status.Kind)) |kind| {
-        statuses.add(@fromBackingInt(@intCast(slot)), kind, 9, rules.get(kind).max);
-    };
-    for (0..entity_mob.max + 1) |slot| for (std.enums.values(game_fight_status.Kind)) |kind| {
-        try t.expectEqual(1, statuses.stacks(@fromBackingInt(@intCast(slot)), kind));
-    };
+    for (0..entity_mob.max + 1) |slot| {
+        var kinds = together.iterator();
+        while (kinds.next()) |kind| {
+            statuses.add(@fromBackingInt(@intCast(slot)), kind, 9, rules.get(kind).max);
+        }
+    }
+    for (0..entity_mob.max + 1) |slot| {
+        var kinds = together.iterator();
+        while (kinds.next()) |kind| {
+            try t.expectEqual(1, statuses.stacks(@fromBackingInt(@intCast(slot)), kind));
+        }
+    }
 }
 
 // every state one entry reaches under adds and ticks, small clocks walked whole: stacks in

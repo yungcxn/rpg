@@ -65,74 +65,78 @@ him shows how far his own way has come: a right move cracks it, three and it bli
 blow splits it; a wrong one glints and may heal cracks. Hitting alone never cracks it. Gunslinger a
 crack every second shot; the imps' three shields crack together. Each dies his own way, his px
 moved, bent and broken by the engine, no new frames.
-Stacks are apart from that and shared, never one mob's own (kb/design/combat.txt statuses). They
-put on you: bleed (new, seven mobs), dread (new, three), poison, burn and slow as they are.
+Stacks are apart from that and shared, never one mob's own (kb/design/combat.txt statuses, the
+user 2026-12-23): burn, poison, slow as they are, agility new; no bleed, no dread. The last column
+is the stack: on you / on itself. Agility, burn, poison for cuts and slow for fear are the user's;
+the rest (cobra's and the suit's own, gunk, stun, slow on the rope) are the session's picks.
 - beekeeper: a dead man, his back is the hive | the swarm hunts you or sits on him; on him it
   swallows blows and stings back | lure the swarm far out, be back at him before it is; each crack
-  in the hive makes the next swarm quicker | poison
+  in the hive makes the next swarm quicker | poison / agility a hole in the hive
 - headless: a dead man, grey hands | throws his head, it bites on the way out and back; the body
-  swings its axe at what it hears: running, rolling, cutting; walk and it is deaf | cut the head
-  as it comes back, it knocks him down, only then he is open | dread
-- hag (the bride): an old hag in a rotten wedding dress | comes only while you look away; looked
-  at she is hard as stone; she gains a step at each flicker of her candle | turn your back on
-  purpose, hear three steps, turn into the lunge: she falls open | dread
-- demon: a horned skull, squats in burnt wings | every cut lights a flame on him, he throws as
-  many as burn, at five all in a ring | light three, stop, let him spend them; when the last goes
-  out he is cold and open | burn
+  swings its axe at what it hears: running, rolling, cutting; walk and it is deaf | cut the head as
+  it comes back, it knocks him down, only then he is open | slow / stun as his head fells him
+- hag (the bride): an old hag in a rotten wedding dress | comes only while you look away; looked at
+  she is hard as stone; she gains a step at each flicker of her candle | turn your back on purpose,
+  hear three steps, turn into the lunge: she falls open | slow / none
+- demon: a horned skull, squats in burnt wings | every cut lights a flame on him, he throws as many
+  as burn, at five all in a ring | light three, stop, let him spend them; when the last goes out he
+  is cold and open | burn / burn, his own fire
 - vultures: rotten mourners, small shadows first | circle until somebody is below half his hearts,
   then dive one after the other; eat the dead and grow | stand still and they take you for dead:
-  they come down early, cut each as it lands | bleed
+  they come down early, cut each as it lands | poison / none
 - skeleton: hunched, a falchion and the knight's split shield | falls to a heap, gets up once,
   quicker, then stays dead | beaten down his bones fly wide and creep back: tread on one and it is
-  dust, he stands up without it, a crack each; blows only knock the heap about | none, bones do not
-  bleed
-- ogre: a green swamp brute | the club cracks the ground and the crack runs at you; throws stumps
-  | make him strike the same spot twice: the ground gives and he sinks to the belt | slow
-- wolves: blackish brown, a pack | only the one behind you bites; a scarred leader stands apart
-  and calls the turns | stand so that he is behind the leap: step aside and the wolf that jumps at
-  your back flies into its own leader, a crack each; then he comes himself, meet his leap; without
-  him the rest run; the werewolf is one of them, they never attack him | bleed
-- cobra: swollen, her skin comes off in rags | reared up she spits, pools stay; flat she strikes
-  at the heels | her own poison eats her: get her across a pool, the rags fall and the spine lies
-  bare | poison
-- man with the sack: sewn from many, a sack for a face | walks, then sprints with the cleaver in
-  the turf; a spin of three turns that travels; gets up once behind your back | the spin bites
-  into a tree, a stone, another mob and stops dead; free of it he reels after the third turn |
-  bleed
-- butcher: raw meat under an ox skull, apron, cleaver and hook | the hook drags you onto the horns
-  | let it: strike in the moment you arrive, the belly lies open beside the apron; too early
-  clinks on the skull, too late and he gores | bleed
-- suit (the plague doctor): an angler from the deep in a business suit | poison from the
-  briefcase, clouds that drift | he breathes only in his own cloud: keep him out of it and he
-  chokes; the open case is the other opening | poison
-- gunslinger: a robot, a long coat over a frame of pipes, a gun in each hand | six shots, bounce
-  off stone and iron; six pipes glow in the open coat, one goes dark with each shot | count; dark
-  he throws the coat open to load and is open; a shot sent back jams a gun, a round has three less
-  | none
+  dust, he stands up without it, a crack each; blows only knock the heap about | none / agility once
+  he stands again
+- ogre: a green swamp brute | the club cracks the ground and the crack runs at you; throws stumps |
+  make him strike the same spot twice: the ground gives and he sinks to the belt | slow / none
+- wolves: blackish brown, a pack | only the one behind you bites; a scarred leader stands apart and
+  calls the turns | stand so that he is behind the leap: step aside and the wolf that jumps at your
+  back flies into its own leader, a crack each; then he comes himself, meet his leap; without him
+  the rest run; the werewolf is one of them, they never attack him | poison / agility at the
+  leader's call
+- cobra: swollen, her skin comes off in rags | reared up she spits, pools stay; flat she strikes at
+  the heels | her own poison eats her: get her across a pool, the rags fall and the spine lies bare
+  | poison / poison from her own pools
+- man with the sack: sewn from many, a sack for a face | walks, then sprints with the cleaver in the
+  turf; a spin of three turns that travels; gets up once behind your back | the spin bites into a
+  tree, a stone, another mob and stops dead; free of it he reels after the third turn | poison /
+  stun as the spin bites
+- butcher: raw meat under an ox skull, apron, cleaver and hook | the hook drags you onto the horns |
+  let it: strike in the moment you arrive, the belly lies open beside the apron; too early clinks on
+  the skull, too late and he gores | poison / none
+- suit (the plague doctor): an angler from the deep in a business suit | poison from the briefcase,
+  clouds that drift | he breathes only in his own cloud: keep him out of it and he chokes; the open
+  case is the other opening | poison / mend in his own cloud
+- gunslinger: a robot, a long coat over a frame of pipes, a gun in each hand | six shots, bounce off
+  stone and iron; six pipes glow in the open coat, one goes dark with each shot | count; dark he
+  throws the coat open to load and is open; a shot sent back jams a gun, a round has three less |
+  none / gunk in a jammed gun
 - lumberjack: a forest machine on two legs | runs with the saw and can not stop; fells the tree it
-  hits, the tree falls your way | stand before a tree: stuck, open; each tree works once | bleed
-- swordsman: a japanese mecha, the hardest | raises as many blades as cuts will come (1 to 4),
-  each with a click and a glint, the last raised strikes first, some late; two blades crossed and
-  a white lens: a cut into him is answered; a dash through you; from half life all four | parry:
-  every parried cut heats him (tail and knees red, orange, white: a palette swap, no frames), at
-  three his string still ends, then the back plates open; strike the back | bleed
+  hits, the tree falls your way | stand before a tree: stuck, open; each tree works once | poison /
+  stun while the saw is stuck
+- swordsman: a japanese mecha, the hardest | raises as many blades as cuts will come (1 to 4), each
+  with a click and a glint, the last raised strikes first, some late; two blades crossed and a white
+  lens: a cut into him is answered; a dash through you; from half life all four | parry: every
+  parried cut heats him (tail and knees red, orange, white: a palette swap, no frames), at three his
+  string still ends, then the back plates open; strike the back | poison / none
 - cursed swordsman: the wanderer's hat, the blade drawn low behind; three levels, random: killed
-  often, the eaten arm, paper seals | once drawn the blade must
-  have blood: long quick cuts, each reaches further than the last | let him miss: three cuts into
-  the air and it takes his own, he falls to his knees; parry or be hit and the count starts again
-  | dread
-- berserker: flayed, four arms, two axes | every hit on him makes him quicker and longer mad, mad
-  he can not be hurt | roll through under the axe: he hacks after you and takes off his own arm, a
+  often, the eaten arm, paper seals | once drawn the blade must have blood: long quick cuts, each
+  reaches further than the last | let him miss: three cuts into the air and it takes his own, he
+  falls to his knees; parry or be hit and the count starts again | poison / agility a miss
+- berserker: flayed, four arms, two axes | every hit on him makes him quicker and longer mad, mad he
+  can not be hurt | roll through under the axe: he hacks after you and takes off his own arm, a
   crack and an arm each; with one arm left the axe is too heavy and pulls him over on his back |
-  bleed
+  poison / agility a hit
 - zombie cowboy on a motorbike | passes with a lasso, wide turns; the lasso drags | cut the rope
-  while it is taut: he is off; then reach the bike before he crawls back to it | none
+  while it is taut: he is off; then reach the bike before he crawls back to it | slow on the rope /
+  stun off the bike
 - imp: three share one fire and throw it from hand to hand, then at you | strike the one who holds
-  it, or cut it back | burn
+  it, or cut it back | burn / burn, one stack for three
 - hellhound: three heads | shoots its heads, they hop and bite on their own; the stump glows and
   grows a new one while the body charges on | a cut on a glowing stump burns it shut: that head
-  never comes back and the one outside drops; killing only the head changes nothing; all three
-  shut and it falls | burn
+  never comes back and the one outside drops; killing only the head changes nothing; all three shut
+  and it falls | burn / burn on a glowing stump
 - convoy: 8-10 line following carts (8x6 each), wire bristles, a lamp on the leader; warm evenings
   along the hedges from a fibre bag nest. Kill the leader and the rest close into a ring that
   follows itself (harmless, picked apart); cut the middle and the back half gets a head. A bristle

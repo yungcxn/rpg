@@ -21,7 +21,7 @@ const blades = @import("../../../art/form/vampire/blades.zig");
 const flying_sword = @import("../../../art/form/vampire/flying_sword.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const trig = @import("engine:trig.zig");
-const strips = @import("../../../art/form/vampire/strips.zig");
+const art_form_vampire = @import("../../../art/form/vampire.zig");
 const player_look = @import("../../../player/look.zig");
 const view_mob = @import("../../mob.zig");
 const eyes = @import("eyes.zig");
@@ -70,10 +70,10 @@ const Stance = struct {
 
     // a mark of the drawn frame (px in its cell), as if he faced right
     fn mark(self: Stance, px: [2]u8) [2]f64 {
-        const middle = strips.cell_px / 2;
+        const middle = art_form_vampire.cell_px / 2;
         return .{
             self.feet[0] + float(px[0]) - middle,
-            @floor(self.body.y) + float(px[1]),
+            @floor(cull.bottom(self.body)) - art_form_vampire.cell_px + float(px[1]),
         };
     }
 };
@@ -135,24 +135,17 @@ fn charging(player: *const Player) bool {
     return player.move == .channel or player.move == .charge;
 }
 
-// the motions drawn from each of the set's two strips
-const sword_motions = [_]combat.Motion{
-    .blood_sword, .blood_sword_back, .blood_cleave, .blood_storm, .blood_last, .forge, .forge_throw,
+const casting = [_]combat.Motion{
+    .blood_sword, .blood_sword_back, .blood_cleave, .blood_storm, .blood_last,
+    .forge,       .forge_throw,      .whirl_blades, .whirl_hold,  .whirl_shot,
 };
-const whirl_motions = [_]combat.Motion{ .whirl_blades, .whirl_hold, .whirl_shot };
 
 // the casting hand of the drawn frame
 fn hand_of(game: *const Game, here: Stance) ?[2]f64 {
     const player = &game.player;
     if (player.mode != .attack) return null;
-    const frame = player_look.frame(player);
-    const set = strips.bloodslash;
-    const motion = player.spec().motion;
-    if (std.mem.indexOfScalar(combat.Motion, &sword_motions, motion) != null) {
-        return here.mark(set.sword_hands[here.facing][frame][0]);
-    }
-    if (std.mem.indexOfScalar(combat.Motion, &whirl_motions, motion) == null) return null;
-    return here.mark(set.whirl_hands[here.facing][frame][0]);
+    if (std.mem.indexOfScalar(combat.Motion, &casting, player.spec().motion) == null) return null;
+    return here.mark(player_look.marks(player).hand);
 }
 
 // a stack paid flies into his hand out of the shield's rim; asked in vain the empty shield's rim
@@ -485,6 +478,9 @@ test "bloodslash: every tick of every move fits its sprites, among mobs all roun
     var most: usize = 0;
     for (cases) |case| {
         var game = Game.init_plain();
+        // the widest coat
+        game.skilltree.owned.insert(.coat_2);
+        game.skilltree.owned.insert(.coat_3);
         game.player.form = .vampire;
         game.skilltree.set_blade_level(.bloodslash, 3);
         game.player.sets.set = .bloodslash;

@@ -19,7 +19,6 @@ const recipe = @import("recipe");
 const Scene = @import("../../Scene.zig");
 const Bats = @import("../Bats.zig");
 const Status = @import("../../../entity/Status.zig");
-const Blood = @import("../../../player/Blood.zig");
 const health = @import("../../../player/health.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const entity_mob = @import("../../../entity/mob.zig");
@@ -189,12 +188,12 @@ pub fn step(self: *Bites, scene: Scene) void {
 
 fn swallow(self: *Bites, scene: Scene, hp: u8) void {
     const full = scene.skilltree.max_health;
-    scene.vitals.health = health.heal(scene.vitals.health, hp, full);
+    scene.vitals.health = health.heal(scene.vitals.health, scene.player.drunk(hp), full);
     scene.play_at(.vamp_sip, scene.player.feet_middle()[0]);
     self.drunk += 1;
     if (self.drunk < drops_a_stack) return;
     self.drunk = 0;
-    _ = scene.player.blood.feed(Blood.max);
+    _ = scene.player.feed_blood();
 }
 
 pub fn clear(self: *Bites) void {

@@ -1,0 +1,14 @@
+like j1_right
+part collar at 22 31 z 10
+rrk......
+rrrk.....
+rrrrk....
+rrrrrkk..
+krrrrrrrk
+.krrrrrwk
+part cuff at 22 40 move right z 8
+.ssssssk
+srrrrrwk
+rrrrrwwk
+kkkkkkk.
+

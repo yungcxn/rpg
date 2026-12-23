@@ -13,8 +13,9 @@ const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const game_fx_particle = @import("../../fx/particle.zig");
 
-// the most dots a frame: the sphere's kept share at five stacks, the ground ring, a gain's pop
-pub const max_sprites = 260;
+// the most dots a frame: the sphere's kept share at five stacks round the third coat, the ground
+// ring, a gain's pop
+pub const max_sprites = 330;
 
 // the ring's dots, about seven a px of radius at five stacks (the dither keeps its share)
 const ring_steps = 119;
@@ -54,8 +55,12 @@ const pop_ways = blk: {
 };
 const pop_frames = 6;
 
-fn radius(stacks: u3) f32 {
-    return 9 + 1.5 * @as(f32, @floatFromInt(stacks));
+// each body level's coat stands wider: the sphere keeps round it
+const wider_a_level = 1.5;
+
+fn radius(stacks: u3, level: usize) f32 {
+    const wider = wider_a_level * @as(f32, @floatFromInt(level));
+    return 9 + wider + 1.5 * @as(f32, @floatFromInt(stacks));
 }
 
 // a share of the 4x4 dither kept at a px
@@ -97,7 +102,7 @@ pub fn add(
     const cx = body.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2;
     const gy = body.y + @as(f32, @floatFromInt(size.h)) * layout.tile_px - feet_up;
     const stacks: f32 = @floatFromInt(blood.stacks);
-    const r = radius(blood.stacks);
+    const r = radius(blood.stacks, player.coat_index());
     const vr = r * tall;
     const mid_y = gy - middle_up - rise_a_stack * stacks;
     const shimmer: f32 = @floatFromInt(tick / shimmer_x_ticks % 4);
@@ -149,13 +154,15 @@ pub fn add(
 }
 
 test "the shield's dots stay within its budget at five stacks, on every beat" {
-    var buffers: Sorted.Buffers(max_sprites + 16, 0) = .{};
+    var buffers: Sorted.Buffers(2 * max_sprites, 0) = .{};
     for (0..60) |tick| {
         var sorted = buffers.sorted();
         var player: Player = .{ .pos = .{ 0, 0 }, .prev_pos = .{ 0, 0 } };
         player.blood = .{ .stacks = Blood.max, .gained_ago = 0 };
+        player.coat = 3;
         const body = cell.sprite(100, 100, cell.at(0, 136), 2, 3);
         add(&sorted, &player, @intCast(tick), body, 0);
+        errdefer std.debug.print("shield: {d} dots\n", .{sorted.n});
         try std.testing.expect(sorted.n <= max_sprites);
         try std.testing.expect(sorted.n > 40);
     }

@@ -225,6 +225,6 @@ fn come_home(self: *Cloud, scene: Scene) void {
     self.healed = true;
     const full = scene.skilltree.max_health;
     const hp = @as(u16, self.fed) * bat_heal;
-    scene.vitals.health = health.heal(scene.vitals.health, hp, full);
+    scene.vitals.health = health.heal(scene.vitals.health, scene.player.drunk(hp), full);
     scene.play_at(.vamp_cloud_home, scene.player.feet_middle()[0]);
 }

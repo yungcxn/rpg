@@ -13,9 +13,11 @@ def wait(n):
     for _ in range(n): yield
 def delay(n, g): yield from wait(n); yield from g
 WINGS = [Cell({(0, 0): 's', (1, 0): 'k', (2, 0): 's', (0 + i, -1): 'W', (1 + i, -1): 'W'}, True) for i in (0, 1)]
+def tail(dx, dy, n):                            # the quicker they fly the longer the streak behind each: yellow, orange, red
+    d = math.hypot(dx, dy) or 1; n = round(n * min(1, d / 3)); return Cell({(round(dx / d * i), round(dy / d * i)): 's' if i < 4 else 'o' if i < 7 else 'r' for i in range(1, n + 1)}, True)
 class Swarm:                                    # a middle that flies at its own speed, forty bees that trail round it
     def __init__(w):
-        w.x, w.y, w.up, w.mode, w.speed, w.far, w.fast = f.x, f.y, 26, 'seat', 0, 0, 0; w.bees = [[f.x, f.y, 26, i * 2.4] for i in range(40)]; c.each.append(w.draw)
+        w.x, w.y, w.up, w.mode, w.speed, w.far, w.fast = f.x, f.y, 26, 'seat', 0, 0, 0; w.bees = [[f.x, f.y, 26, i * 2.4, None] for i in range(40)]; c.each.append(w.draw)
     def step(w):
         if w.mode == 'leave': w.x += .5; w.y -= .25; w.up += 1.7; return
         t = {'seat': f, 'home': f, 'hunt': me}.get(w.mode)
@@ -30,7 +32,9 @@ class Swarm:                                    # a middle that flies at its own
         if w.mode in ('hunt', 'home'): sc.flat(Cell({(x, y): 'g' for x in range(-13, 14) for y in range(-5, 6) if (x / 13) ** 2 + (y / 5) ** 2 < 1 and (x + y + t // 2) % 2}), w.x, w.y)
         for i, b in enumerate(w.bees):
             r = 9 + i % 6 * 2.5; a = t * (.17 + i % 3 * .05) * (1 if i % 4 else -1) + b[3]; k = .16 + i % 5 * .04; b[0] += (w.x - b[0]) * k; b[1] += (w.y + 1 - b[1]) * k; b[2] += (w.up - b[2]) * k
-            sc.put(WINGS[(t + i) % 2], b[0] + math.cos(a) * r * tight * 1.2, b[1] + (math.sin(a) * 4 if w.mode != 'seat' else (1 if math.sin(a) > 0 else -9)), lift=max(2, b[2] + math.sin(a * 1.3 + i) * (13 if w.mode == 'seat' else 8)), shadow=False, z=8)
+            x, y, up = b[0] + math.cos(a) * r * tight * 1.2, b[1] + (math.sin(a) * 4 if w.mode != 'seat' else (1 if math.sin(a) > 0 else -9)), max(2, b[2] + math.sin(a * 1.3 + i) * (13 if w.mode == 'seat' else 8))
+            if w.mode == 'hunt' and b[4] and s.k: sc.put(tail(b[4][0] - x, b[4][1] - b[4][2] - y + up, 3 * s.k + 1), x, y, lift=up, shadow=False, z=7)
+            b[4] = x, y, up; sc.put(WINGS[(t + i) % 2], x, y, lift=up, shadow=False, z=8)
 w = Swarm()
 def leak():                                     # each crack leaves a hole the honey runs out of
     while not f.turn:

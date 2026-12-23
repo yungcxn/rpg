@@ -81,7 +81,7 @@ pub fn add(
     layer.put(sorted, feet_key + over);
 }
 
-// the drawn body with only `share` of its px kept, in its dusk look once it is night
+// the drawn body with only `share` of its px kept, in its night coat once it is night
 fn thinned(pen: Layer.Pen, body: layout.Sprite, share: f64, dusky: bool) void {
     const cell: layout.Cell = @bitCast(body.cell);
     const size: layout.Size = @bitCast(body.size);
@@ -90,7 +90,7 @@ fn thinned(pen: Layer.Pen, body: layout.Sprite, share: f64, dusky: bool) void {
     const top = @as(usize, cell.ty) * layout.tile_px;
     for (0..@as(usize, size.h) * layout.tile_px) |y| for (0..w) |x| {
         const drawn = base_sheet.pixel(left + x, top + y);
-        const shown: u4 = if (dusky) base_sheet.dusk[drawn] else @intCast(drawn);
+        const shown: u4 = if (dusky) @intCast(drawn) else base_sheet.day_coat[drawn];
         const color: palette.Color = @fromBackingInt(shown);
         if (color == .clear) continue;
         const column: f64 = @floatFromInt(if (cell.flip) w - 1 - x else x);
@@ -108,6 +108,9 @@ test "mist step: the body is whole at its ends, gone between, its sprites fit" {
     var layer: Layer = .{};
     for ([_][]const u8{ "right", "left", "up", "down" }) |way| {
         var game = Game.init_plain();
+        // the widest coat
+        game.skilltree.owned.insert(.coat_2);
+        game.skilltree.owned.insert(.coat_3);
         game.player.form = .vampire;
         game.player.dir = std.meta.stringToEnum(@TypeOf(game.player.dir), way).?;
         game.step(test_util.press(.roll));

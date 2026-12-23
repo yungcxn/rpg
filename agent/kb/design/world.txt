@@ -86,9 +86,14 @@ design world: the user's decisions on mobs, creatures and the world
   changes with it reads the table. Today's day_tick, day (Game.zig) and wetness (health.Vitals) are
   such counters and move in; from the start also tide, moon (a full moon's flood climbs higher) and
   river (rises after days of rain, falls slowly).
-- the flood (2026-12-23, by question; both answers were the recommended ones: confirm before it is
-  built): wet feet and slower steps warn, then the water carries him to the beach for a little life;
-  never a dead end, never a sudden death.
+- the flood (the user 2026-12-23, asked twice, confirmed): wet feet and slower steps warn, then the
+  water carries him to the beach for a little life; never a dead end, never a sudden death.
+- wood he never sees is not in the map (the user 2026-12-23): only the edge his screen reaches is
+  there, measured 30 % of the drawn wood (132k of 432k tiles). Of the trees only wood or no wood a
+  tile is kept, kind and place come from a hash (the session's pick, he had no preference); trees
+  that matter are placed by hand. No map shown in the game is planned.
+- the land's source is a painted picture (the user 2026-12-23): a png with a pixel a tile, a colour
+  a ground, a second one for the heights; mobs, signs and objects stay lines in map.zig.
 - the old things (the user 2026-12-23): rock is his own everywhere, higher, roots and ledges, no
   layers, columns or old wall. The way up a step is the main road, no stairs, no leaning giant. The
   water's edge is one line that breathes and never leaves the tile the edge runs through, on sea,
@@ -111,6 +116,12 @@ design world: the user's decisions on mobs, creatures and the world
   Accepted (the user 2026-12-23): the ground changes with the environment, never with a step.
 - today's houses go (the user 2026-12-23), out of the map, the code and the sheet; the spawn and
   every placed object get a new place in the wider land.
+- the start (the user 2026-12-23): under the great tree, where the three roads meet; what stood
+  round the start stands round it, a few foes of certain types near (the session: grazers,
+  collie, pigeonhole on one lawn 30 tiles off). Not picked: the lighthouse, the wreck.
+- foes by region (the user 2026-12-23): a type of mob lives in one bigger region, never both north
+  and south; up to three types may share a place, each as a set. Every new mob keeps its planned
+  ground (workfiles/art/picks/world-start-places.png, scratch/world/places/places.txt).
 - one camera for the land (2026-12-23, after "perspective is off" on three steps of a page): the
   ground is seen from above at full size, height goes straight up the screen. So a face to the south
   shows, a face to the north, east or west never does; every solid thing shows its top; what stands

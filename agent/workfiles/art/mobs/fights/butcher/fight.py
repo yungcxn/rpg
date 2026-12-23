@@ -58,14 +58,14 @@ def held():                                     # the hook sits in you
 def haul(x, y, pulls=3, fast=8, rest=4):        # hand over hand, each pull a jerk
     x0, y0 = me.x, me.y; me.act, me.i = 'hurt', 0; me.solid = False; a, b = x - x0, y - y0; back = math.degrees(math.atan2(b, a))
     for j in range(pulls):
-        f.pose = ('pull1', 'pull2')[j % 2]; f.lean = .03; f.aim = -.1; slack[0] = 0; c.jolt = max(c.jolt, 1)
+        f.pose = 'pull2' if f.dir == 'up' else ('pull1', 'pull2')[j % 2]; f.lean = .03; f.aim = -.1; slack[0] = 0; c.jolt = max(c.jolt, 1)
         for i in range(fast):
             k = (j + out((i + 1) / fast)) / pulls; me.x, me.y = x0 + a * k, y0 + b * k; tip[0] = held(); me.lift = (0, 1, 2, 2, 1, 1, 0, 0)[min(7, i)]
             c.burst('dirt', me.x, me.y, 1, 2, 1.3, back, 80, lift=1.2, shape='chip', rest=26, glow=False); c.burst('turf', me.x, me.y, 1, 1, 1.2, back, 80, lift=1.2, shape='leaf', rest=18, glow=False) if i % 2 else None
             if i == 1: c.dust(me.x, me.y, 5, 1 if a > 0 else -1)
             yield
         if j < pulls - 1:
-            slack[0] = .6; f.aim = .02
+            slack[0] = .6; f.aim = .02; f.pose = 'throw' if f.dir == 'up' else f.pose              # his back to you: one fist only, the other's chain ran through the shield
             for _ in range(rest): tip[0] = held(); yield
 def rear(): f.pose = 'rear'; f.lean = 0; f.aim = -.04; slack[0] = .8; c.burst('smoke', f.x + 5 * side(), f.y + 1, 30, 4, .8, lift=.6, g=-.01, life=14, shape='flake', glow=False)
 def loose(n=9):                                 # the hook comes free and flies home

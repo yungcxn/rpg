@@ -500,7 +500,12 @@ const Seen = struct {
     fn grown(seen: Seen, share: f64) void {
         var body_px: BodyPx = .of(seen.body);
         const ink = seen.pen();
-        while (body_px.next()) |px| if (ink.kept(px.x, px.y, share)) ink.put(px.x, px.y, px.color);
+        const by_day = lighting.night_share(seen.game.hour()) < 0.5;
+        while (body_px.next()) |px| {
+            if (!ink.kept(px.x, px.y, share)) continue;
+            const worn = if (by_day) palette.day_coat[@backingInt(px.color)] else px.color;
+            ink.put(px.x, px.y, worn);
+        }
     }
 
     fn flicked(seen: Seen, bat: *const Flick.Bat) void {
@@ -639,6 +644,9 @@ test "bats: every move at level 3 draws every facing within its share of sprites
     for (std.enums.values(Way)) |way| for ([_]usize{ 1, 60, 96 }) |ticks| {
         for ([_]input_control.Action{ .attack, .heavy }) |key| {
             var game = Game.init_plain();
+            // the widest coat
+            game.skilltree.owned.insert(.coat_2);
+            game.skilltree.owned.insert(.coat_3);
             game.player.form = .vampire;
             game.skilltree.set_blade_level(.bats, 3);
             game.player.sets.levels = game.skilltree.vampire_sets();

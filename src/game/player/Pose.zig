@@ -6,7 +6,6 @@ const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const art_player = @import("../art/player.zig");
 const art_form_wolf = @import("../art/form/wolf.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
-const strips = @import("../art/form/vampire/strips.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const swing_frame = @import("../art/base/swing_frame.zig");
 
@@ -92,101 +91,101 @@ const others = struct {
         .held = true,
     };
     // the vampire's rakes: wind, the cut held through the contact, the follow, the ready stance
-    pub const talon_right: Pose = .{ .body = art_form_vampire.rakes[0] };
-    pub const talon_left: Pose = .{ .body = art_form_vampire.rakes[1] };
-    pub const talon_both: Pose = .{ .body = art_form_vampire.rakes[2] };
+    pub const talon_right: Pose = .{ .body = art_form_vampire.body(.rake1) };
+    pub const talon_left: Pose = .{ .body = art_form_vampire.body(.rake2) };
+    pub const talon_both: Pose = .{ .body = art_form_vampire.body(.rake3) };
     // the bite: coil, leap, the bites chewed in turn, the kick off the shell, the crouch
     pub const bite: Pose = .{
-        .body = art_form_vampire.bite,
+        .body = art_form_vampire.body(.bite),
         .frames = .{ 0, 1, 2, 4, 5 },
         .chews = true,
     };
     // the drain: the rise, the palm pulsing while held, the settle; level 2 lifted, both arms
     pub const drain: Pose = .{
-        .body = art_form_vampire.drains[0],
+        .body = art_form_vampire.body(.drain),
         .frames = .{ 0, 1, 2, 3, 3 },
         .pulses = true,
-        .levels = &art_form_vampire.drains,
-        .taut = &art_form_vampire.grip,
+        .levels = &.{ art_form_vampire.body(.drain), art_form_vampire.body(.drain2) },
+        .taut = &art_form_vampire.body(.grip),
     };
     // the grip: fists shut, wrung, the settle (frame 0, the arms wide, is the taut drain's)
-    pub const grip: Pose = .{ .body = art_form_vampire.grip, .frames = .{ 0, 1, 2, 3, 3 } };
+    pub const grip: Pose = .{ .body = art_form_vampire.body(.grip), .frames = .{ 0, 1, 2, 3, 3 } };
     // the vampire's other sets
-    pub const flick: Pose = .{ .body = strips.bats.flick, .beats = &.{
+    pub const flick: Pose = .{ .body = art_form_vampire.body(.flick), .beats = &.{
         .{ .frame = 0, .ticks = 10 },
         .{ .frame = 1, .ticks = 4 },
         .{ .frame = 2, .ticks = 6 },
         .{ .frame = 3, .ticks = 1 },
     } };
-    pub const gather: Pose = .{ .body = strips.bats.cloud, .beats = &.{
+    pub const gather: Pose = .{ .body = art_form_vampire.body(.cloud), .beats = &.{
         .{ .frame = 0, .ticks = 26 },
         .{ .frame = 1, .ticks = 1 },
     } };
-    pub const cloud: Pose = .{ .body = strips.bats.cloud, .beats = &.{
+    pub const cloud: Pose = .{ .body = art_form_vampire.body(.cloud), .beats = &.{
         .{ .frame = 2, .ticks = 4 },
         .{ .frame = 3, .ticks = 16 },
         .{ .frame = 4, .ticks = 8 },
         .{ .frame = 5, .ticks = 1 },
     } };
-    pub const ward: Pose = .{ .body = strips.bats.ward, .beats = &.{
+    pub const ward: Pose = .{ .body = art_form_vampire.body(.ward), .beats = &.{
         .{ .frame = 0, .ticks = 12 },
         .{ .frame = 1, .ticks = 8 },
         .{ .frame = 2, .ticks = 8 },
         .{ .frame = 6, .ticks = 1 },
     } };
-    pub const ward_hold: Pose = .{ .body = strips.bats.ward, .beats = &.{
+    pub const ward_hold: Pose = .{ .body = art_form_vampire.body(.ward), .beats = &.{
         .{ .frame = 0, .ticks = 12 },
         .{ .frame = 1, .ticks = 8 },
         .{ .frame = 2, .ticks = 8 },
     }, .loops = 2 };
-    pub const rush: Pose = .{ .body = strips.bats.ward, .beats = &.{
+    pub const rush: Pose = .{ .body = art_form_vampire.body(.ward), .beats = &.{
         .{ .frame = 3, .ticks = 6 },
         .{ .frame = 4, .ticks = 20 },
         .{ .frame = 5, .ticks = 10 },
         .{ .frame = 6, .ticks = 1 },
     } };
-    pub const lash: Pose = .{ .body = strips.vein.lash, .beats = &.{
+    pub const lash: Pose = .{ .body = art_form_vampire.body(.lash), .beats = &.{
         .{ .frame = 0, .ticks = 8 }, .{ .frame = 1, .ticks = 8 },
         .{ .frame = 2, .ticks = 8 }, .{ .frame = 3, .ticks = 1 },
     } };
-    pub const lash_across: Pose = .{ .body = strips.vein.lash, .beats = &.{
+    pub const lash_across: Pose = .{ .body = art_form_vampire.body(.lash), .beats = &.{
         .{ .frame = 2, .ticks = 8 }, .{ .frame = 1, .ticks = 10 },
         .{ .frame = 0, .ticks = 6 }, .{ .frame = 3, .ticks = 1 },
     } };
-    pub const haul: Pose = .{ .body = strips.vein.haul, .beats = &.{
+    pub const haul: Pose = .{ .body = art_form_vampire.body(.haul), .beats = &.{
         .{ .frame = 1, .ticks = 8 },  .{ .frame = 2, .ticks = 12 }, .{ .frame = 3, .ticks = 8 },
         .{ .frame = 4, .ticks = 14 }, .{ .frame = 5, .ticks = 8 },  .{ .frame = 0, .ticks = 1 },
     } };
-    pub const tear: Pose = .{ .body = strips.vein.tear, .beats = &.{
+    pub const tear: Pose = .{ .body = art_form_vampire.body(.tear), .beats = &.{
         .{ .frame = 0, .ticks = 6 },  .{ .frame = 1, .ticks = 6 },  .{ .frame = 2, .ticks = 8 },
         .{ .frame = 3, .ticks = 6 },  .{ .frame = 4, .ticks = 14 }, .{ .frame = 5, .ticks = 8 },
         .{ .frame = 6, .ticks = 12 }, .{ .frame = 7, .ticks = 1 },
     } };
     // held past the press the loop turns; let go too early it stands ready
     pub const reel_hold: Pose = .{
-        .body = strips.vein.reel,
+        .body = art_form_vampire.body(.reel),
         .beats = &.{
             .{ .frame = 0, .ticks = 14 }, .{ .frame = 1, .ticks = 6 }, .{ .frame = 2, .ticks = 6 },
         },
         .loops = 2,
     };
-    pub const reel: Pose = .{ .body = strips.vein.reel, .beats = &.{
+    pub const reel: Pose = .{ .body = art_form_vampire.body(.reel), .beats = &.{
         .{ .frame = 0, .ticks = 4 }, .{ .frame = 1, .ticks = 5 },  .{ .frame = 2, .ticks = 5 },
         .{ .frame = 3, .ticks = 6 }, .{ .frame = 4, .ticks = 22 }, .{ .frame = 0, .ticks = 1 },
     } };
     // Shadow (its strips' frames): the beckon, the point, ready; the hold hunched, then knelt
     pub const jaws: Pose = .{
-        .body = strips.shadow.jaws,
+        .body = art_form_vampire.body(.jaws),
         .frames = still,
         .beats = &.{ held_for(0, 8), held_for(1, 20), held_for(2, 1) },
     };
     pub const jaws_hold: Pose = .{
-        .body = strips.shadow.jaws_hold,
+        .body = art_form_vampire.body(.jaws_hold),
         .frames = still,
         .beats = &.{ held_for(0, 14), held_for(1, 1) },
     };
     pub const jaws_end: Pose = .{
-        .body = strips.shadow.jaws_hold,
+        .body = art_form_vampire.body(.jaws_hold),
         .frames = still,
         .beats = &.{ held_for(1, 4), held_for(2, 1) },
     };
@@ -196,11 +195,11 @@ const others = struct {
         held_for(0, 4), held_for(1, 2), held_for(2, 4), held_for(3, 2), held_for(4, 8),
     };
     pub const wings: Pose = .{
-        .body = strips.shadow.wings,
+        .body = art_form_vampire.body(.wings),
         .beats = &(unfurl ++ .{ held_for(5, 2), held_for(6, 6), held_for(7, 1) }),
     };
     pub const stroke: Pose = .{
-        .body = strips.shadow.wings,
+        .body = art_form_vampire.body(.wings),
         .beats = &(unfurl ++ .{
             held_for(8, 2),  held_for(9, 4),  held_for(10, 4), held_for(1, 6),
             held_for(11, 6), held_for(12, 4), held_for(13, 4), held_for(14, 6),
@@ -209,53 +208,53 @@ const others = struct {
     };
     // the stroke that springs him off, gone (view/form/vampire/shadow.zig), risen out of the hole
     pub const abyss: Pose = .{
-        .body = strips.shadow.wings,
+        .body = art_form_vampire.body(.wings),
         .beats = &.{ held_for(8, 2), held_for(9, 4), held_for(17, 52), held_for(18, 1) },
     };
     // Bloodslash (its strips' frames): the hand raised and cut down, drawn back, cut and hurled
     pub const blood_sword: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(0, 8), held_for(1, 10), held_for(4, 1) },
     };
     pub const blood_sword_back: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(2, 7), held_for(1, 6), held_for(3, 9), held_for(4, 1) },
     };
     pub const blood_cleave: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(2, 3), held_for(0, 8), held_for(3, 16), held_for(4, 1) },
     };
     // his hands never rest while the storm goes on
     pub const blood_storm: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{
             held_for(1, 5), held_for(2, 4), held_for(3, 5), held_for(0, 4),
         },
         .loops = 4,
     };
     pub const blood_last: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(0, 6), held_for(1, 14), held_for(4, 1) },
     };
     pub const forge: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(0, 12), held_for(4, 1) },
     };
     pub const forge_throw: Pose = .{
-        .body = strips.bloodslash.sword,
+        .body = art_form_vampire.body(.sword),
         .beats = &.{ held_for(3, 20), held_for(4, 1) },
     };
     pub const whirl_blades: Pose = .{
-        .body = strips.bloodslash.whirl,
+        .body = art_form_vampire.body(.whirl),
         .beats = &.{ held_for(0, 20), held_for(1, 32), held_for(4, 1) },
     };
     pub const whirl_hold: Pose = .{
-        .body = strips.bloodslash.whirl,
+        .body = art_form_vampire.body(.whirl),
         .beats = &.{ held_for(0, 16), held_for(2, 16) },
         .loops = 2,
     };
     pub const whirl_shot: Pose = .{
-        .body = strips.bloodslash.whirl,
+        .body = art_form_vampire.body(.whirl),
         .beats = &.{ held_for(3, 14), held_for(4, 1) },
     };
     pub const turn: Pose = .{ .body = art_player.arcs.get(.turn), .frames = five, .arc = .turn };

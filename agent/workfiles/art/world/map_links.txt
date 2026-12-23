@@ -1,0 +1,7 @@
+the giant woods: a step from one tile to the other, both ways (tiles x y)
+276 561  276 524
+180 432  180 467
+513 453  513 417
+516 348  516 380
+750 561  750 526
+864 432  864 462

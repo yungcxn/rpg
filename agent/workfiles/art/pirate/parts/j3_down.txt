@@ -1,0 +1,31 @@
+like j2_down
+part collarl at 18 30 z 5
+..sss...
+..srrsss
+..srrrrk
+.srrrrrk
+.rrrrrwk
+.rrrrwwk
+rrrrrwwk
+rrrrwwwk
+part collarr at 38 30 z 5
+...sss..
+sssrrs..
+krrrrs..
+krrrrrs.
+krrrrww.
+krrrwww.
+krrrwwww
+krrwwwww
+part hem at 23 42 z 5
+krrwk........krrwk
+krrwk........krrwk
+krwwk........krwwk
+.kwk..........kwk.
+part gun3 at 31 41 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+

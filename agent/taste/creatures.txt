@@ -83,3 +83,12 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   hitting should never be the special defeat mechanic like in 18. redo those without showing me and
   resume. we have our mobs now" (redone: berserker, skeleton, wolves; the built tripod, kite, grazer
   in plans/mobs.txt)
+2026-12-23 yes the eighteen whole fights (page mob-whole-fights), all of them: "your mob review is
+  nice and done"
+2026-12-23 wish effects as stacks: "try to bring effects into the buff / debuff stack system and
+  either try to use existing stacks or ask me in q&a with proposals. e.g. the fire for that one
+  demon should be fire stacks induced somehow on himself" (answers: kb/design/combat.txt statuses)
+2026-12-23 wish in game: "place one of everytype in the game already for testing on your end"
+2026-12-23 yes agility's sign, your own stacks (page agility-sign): "agile rabbit, stacks above
+  player head, poison could be like left or you add a green splashing hurt effect to have it not so
+  much work across all mobs sprites and player sprites" (left: the body green, as on a mob)

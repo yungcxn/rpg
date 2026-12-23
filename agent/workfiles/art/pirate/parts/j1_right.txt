@@ -1,0 +1,66 @@
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+beat right 0,0 0,0 -1,0 -1,0 0,0 0,0 0,0 0,0
+beat head 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+part legs at 27 43 z 0
+nnnnnnnnk.
+nnnkknnnk.
+wwwkkwwwk.
+wwwwkkwwww
+part trunk at 30 35 move breath z 1
+wwwwwwk
+wwwwwkk
+uoooooo
+ooooooo
+ooooooo
+oooooou
+uooooou
+uooouuu
+part coat at 22 36 z 3
+...rrrrrrk
+..rrwwwwwk
+..rwwwwwwk
+..rwwwwwwk
+.rrwwwwwwk
+.rwwwwwwwk
+.rwwwwwwwk
+rrwwwwwwwk
+rwwwwwwwk.
+part sleeve at 25 36 move right z 7
+.rrr.
+krrrk
+krrrk
+krrrk
+krrrk
+krrrk
+krrwk
+krkkk
+part face at 27 32 move head z 8
+kwoouuowwok.
+.kwouuoWkok.
+.kkowwwooook
+..kkwwwwwk..
+part hair at 24 25 on face z 9
+.....nnnnnn..
+....nbbnnnnn.
+...nbbnnnnnnk
+...nbnnnknnkk
+..nnnnkknnkoo
+.knnkknnkkooo
+nnkkknnkooooo
+nnk.kkk......
+nk...........
+k............
+part belt at 30 43 z 4
+uuuwww
+kkkkkk
+part nape at 23 33 z 2
+kkkkkkk
+kkkkkkk
+kkkkkkk
+part gun1 at 31 36 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+

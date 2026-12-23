@@ -58,6 +58,10 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   made from them or from code (afterimages, beam chunks, plateau elevation, flat normals of
   derived.txt, the card rows; those regions stay empty in the pngs, a drawn px fails the
   build), then tool/sheet.zig and tool/menu.zig bake them.
+  vampire/: a png a body level (drawn as at night, his moves point into it) and the marks of every
+  frame; packed first into the same free tiles (src/game/art/form/vampire/pack.zig).
+  mobs/: the picked mobs, a png each, trimmed and packed into the sheet's free tiles at build
+  (src/game/art/mob/pack.zig, tool/derive/mob_pack.zig).
   blades/: the blade, claw and smear specs; tool/derive.zig renders and packs them under
   the sheet at build (kb/blade-atlas.txt). tool/ top: one file per build step, plus
   shader.zig (the build's spirv helper) and blob.zig; derive/ the derive step's parts.

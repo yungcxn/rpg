@@ -5,6 +5,10 @@ const std = @import("std");
 const Blood = @This();
 
 pub const max = 5;
+// the most he holds at his first body level, one more a level (the user 2026-12-23)
+const first_most = 3;
+// each body level past the first heals this much more
+const richer_percent = 10;
 // each stack cuts this many percent off a hit's harm
 const cut_percent = 10;
 // his blood leaks: a stack every this many ticks, fed or not (the user 2026-12-21)
@@ -15,6 +19,20 @@ stacks: u3 = 0,
 leaking: u16 = 0,
 // ticks since the last stack was gained (its pop of sparks), held at its top
 gained_ago: u8 = std.math.maxInt(u8),
+// hundredths of an hp drunk past the whole ones healed
+rest: u8 = 0,
+
+/// the most stacks a body level holds (0 the first)
+pub fn most(level: usize) u3 {
+    return @intCast(@min(first_most + level, max));
+}
+
+/// the hp a drink of `hp` heals at a body level, what is no whole hp kept for the next
+pub fn healed(self: *Blood, hp: u16, level: usize) u16 {
+    const hundredths = @as(u32, hp) * @as(u32, @intCast(level)) * richer_percent + self.rest;
+    self.rest = @intCast(hundredths % 100);
+    return hp + @as(u16, @intCast(hundredths / 100));
+}
 
 /// a stack more, up to `cap` (a move fills no further than its own share); true when one came
 pub fn feed(self: *Blood, cap: u3) bool {
@@ -65,4 +83,15 @@ test "blood: it leaks a stack every few seconds even while fed" {
     try t.expectEqual(@as(u3, 5), blood.stacks);
     blood.step();
     try t.expectEqual(@as(u3, 4), blood.stacks);
+}
+
+test "blood: a body level holds a stack more and heals a tenth more, no part of an hp lost" {
+    const t = std.testing;
+    for ([_]u3{ 3, 4, 5 }, 0..) |held, level| {
+        try t.expectEqual(held, most(level));
+        var blood: Blood = .{};
+        var hp: u16 = 0;
+        for (0..100) |_| hp += blood.healed(1, level);
+        try t.expectEqual(100 + 10 * level, hp);
+    }
 }

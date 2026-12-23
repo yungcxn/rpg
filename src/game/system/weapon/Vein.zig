@@ -32,7 +32,6 @@ const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
 const Player = @import("../../Player.zig");
-const Blood = @import("../../player/Blood.zig");
 const health = @import("../../player/health.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 const fight_form_vampire_vein = @import("../../fight/form/vampire/vein.zig");
@@ -306,10 +305,10 @@ fn pump(self: *Vein, scene: Scene, root: *Root) void {
     root.wait = every;
     const mark = Mark.of(scene, i);
     const full = scene.skilltree.max_health;
-    scene.vitals.health = health.heal(scene.vitals.health, pulse_hp, full);
+    scene.vitals.health = health.heal(scene.vitals.health, scene.player.drunk(pulse_hp), full);
     scene.play_pitched(.vamp_vein_pump, scene.player.feet_middle()[0], pump_gain, 0);
     self.pumped = (self.pumped + 1) % pulses_a_stack;
-    if (self.pumped == 0) _ = scene.player.blood.feed(Blood.max);
+    if (self.pumped == 0) _ = scene.player.feed_blood();
     if (!fight_hit.drain(scene, i, pulse_hp, .blow)) return;
     root.live = false;
     self.breaks.add(.{ .at = mark, .how = .fell });
@@ -628,7 +627,7 @@ fn bring_home(self: *Vein, scene: Scene) void {
         const age: i32 = @bitCast(scene.tick -% home.tick);
         if (!home.live or age < home_ticks) continue;
         home.live = false;
-        _ = scene.player.blood.feed(Blood.max);
+        _ = scene.player.feed_blood();
     }
 }
 
@@ -810,7 +809,7 @@ fn tear(self: *Vein, scene: Scene) void {
         self.break_off(scene, root, .torn);
         const hp = combat.leveled(spec.damage + torn_hp * @as(u16, wounds), scene.player.gain);
         _ = self.strike(scene, i, .heavy, hp, spec.poise);
-        for (0..@min(wounds, Blood.max -| sent)) |_| {
+        for (0..@min(wounds, scene.player.most_blood() -| sent)) |_| {
             self.send_home(mark, sent);
             sent += 1;
         }

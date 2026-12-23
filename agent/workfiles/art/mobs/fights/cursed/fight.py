@@ -8,10 +8,11 @@ FS = {k: draw.load(1, k) for k in (-1, 0, 1, 2, 3)}; F = FS[0]
 if F['_count'][0] > 24: sys.exit('over 24 body frames')
 RAMP.update(hunger='orrw', black='kkkw', drink='rrrr')
 c = Show(208, 112, False, 9); me = c.hero(40, 92); f = Body(c, F, 160, 84, 'left'); s = Sign(c, f); f.w = 14; f.per = 6; f.calm = 14
+WARN = 4                                        # frames more of every wind up: at 6 to 9 none could be read
 fed = [0]; bare = [False]; marks = []
 def wait(n):
     for _ in range(n): yield
-def delay(n, g): yield from wait(n); yield from g
+def delay(n, g): yield from wait(n + WARN); yield from g         # the player's answer to a wind up
 def dress(): f.F = FS[-1 if bare[0] else fed[0]]
 def on(u):                                      # a point of his blade, u px from the hand: x, y, height
     d = {'left': 'r', 'right': 'r'}.get(f.dir, f.dir[0]); n = f'{f.pose}_{d}'; x, y, t, _ = F['_steel'][n if n in F else f.pose]; a = math.radians(t); X, Y = x + math.cos(a) * u, y + math.sin(a) * u
@@ -56,7 +57,7 @@ def scar(k, r, l):                              # a cut in the turf where the ti
         px.setdefault((q[0], q[1] + 2), 'g')
     marks.append((px, round(f.x), round(f.y), c.t)); return px
 def cut_(k, n, step=6):               # the k-th of a count: drawn back n frames, then through; far: it pulls him off his feet
-    far = k == 3; d = f.dir[0] if f.dir in ('down', 'up') else 'r'; m = -1 if f.dir == 'left' else 1; f.aim = -.07; yield from f.pose_for('wind', n, shake=4); x, y, up = on(27); c.go(gleam(x, y, up)); yield
+    far = k == 3; d = f.dir[0] if f.dir in ('down', 'up') else 'r'; m = -1 if f.dir == 'left' else 1; f.aim = -.07; yield from f.pose_for('wind', n + WARN, shake=4); x, y, up = on(27); c.go(gleam(x, y, up)); yield
     f.aim = 0; f.lean = .12; r = REACH[d][k - 1]; pose = 'far' if far else 'cut'; T = TONES[k]
     arc = {'r': (165, -8, r, 8 + 3 * k, .42, 0, 0), 'd': (200, 66, r + 7, 8 + 2 * k, .72, 0, 0), 'u': (34, -86, r - 14, 8 + 2 * k, 1, 0, -8)}[d]
     fx(c, [smear(*arc, T), smear(*arc, T), smear(*arc, T, True), smear(*arc, T, True)], 0, 0, 12 if d == 'r' else 6, 1, 4, m < 0, f); a, b = WAY[f.dir]; g = 16 if far else step
@@ -92,9 +93,9 @@ def go(x, y, v=1.3, turn=False): yield from f.walk(x, y, v, turn)
 def back(x, y, v=1.6): d = me.dir; yield from me.walk(x, y, v, turn=False); me.dir = d
 def wrong():                                    # meet his blade, or hit him: the count is gone, the shield glints and the next one bites
     c.go(me.walk(97, 88, 2.6)); yield from f.stand(12); yield from go(155, 84, 1.3); c.go(delay(6, back(80, 88, 2.4))); yield from cut_(1, 8); yield from missed(1, 5); f.pose = 'walk1'; me.dir = 'right'; c.go(me.walk(96, 88, 1.8)); yield from go(141, 84, 1.8)
-    f.due = c.t + 11; c.go(parry(me, f)); yield from f.pose_for('wind', 9, shake=4); f.lean = .12; q = smear(165, -8, 50, 11, .42, 0, 0, TONES[1]); fx(c, [q, q], 0, 0, 12, 1, 4, True, f); yield from f.lunge('cut', 2, -4)
+    f.due = c.t + 11 + WARN; c.go(parry(me, f)); yield from f.pose_for('wind', 9 + WARN, shake=4); f.lean = .12; q = smear(165, -8, 50, 11, .42, 0, 0, TONES[1]); fx(c, [q, q], 0, 0, 12, 1, 4, True, f); yield from f.lunge('cut', 2, -4)
     clang(c, me.x + 9, me.y + 1, 13, 0, 4); s.hit(True); s.drop(s.k); me.push = (-1.6, 0, 6); f.push = (1.6, 0, 6); c.go(sated()); yield from wait(8); f.due = None; f.pose = 'walk1'                             # met: fed
-    me.dir = 'right'; yield from me.run(f.x - 25, 86, 3.2); yield from strike(); c.go(back(f.x - 38, 87, 2)); f.aim = -.08; yield from f.pose_for('wind', 8, shake=4); f.aim = 0; f.lean = .12; fx(c, [q, q, smear(165, -8, 50, 11, .42, 0, 0, TONES[1], True)], 0, 0, 12, 1, 4, True, f)
+    me.dir = 'right'; yield from me.run(f.x - 25, 86, 3.2); yield from strike(); c.go(back(f.x - 38, 87, 2)); f.aim = -.08; yield from f.pose_for('wind', 8 + WARN, shake=4); f.aim = 0; f.lean = .12; fx(c, [q, q, smear(165, -8, 50, 11, .42, 0, 0, TONES[1], True)], 0, 0, 12, 1, 4, True, f)
     yield from f.lunge('cut', 3, -6); me.hurt(f, 15); c.stop = 4; c.jolt = 6; c.burst('blood', me.x, me.y, 10, 14, 2.6, 180, 140, lift=1.7); yield from sated(me.x, me.y, 10, 16); yield from wait(6); f.pose = 'walk1'      # hit: it bites, and drinks
 def aside():                                    # from the side: back, back again, then under it and through to his other hand
     me.dir = 'right'; c.go(back(f.x - 58, 88, 1.8)); yield from go(f.x - 2, 82, 1.2); yield from until(lambda: me.act == 'idle'); me.dir = 'right'; c.go(delay(5, me.roll('left', 20))); yield from cut_(1, 8); yield from missed(1, 3); me.dir = 'right'; f.pose = 'walk1'
@@ -154,4 +155,4 @@ def end():
     blade['dx'] = 0; yield from me.stand(23)
 def play():
     for g in (wrong, aside, below, above, end): yield from g(); print(g.__name__, 'till', len(c.sc.frames), end='; ')
-N = int(os.environ.get('N', 530)); c.run(play(), n=N); c.save(__file__); sheet(__file__, F); draw.levels()
+N = int(os.environ.get('N', 582)); c.run(play(), n=N); c.save(__file__); sheet(__file__, F); draw.levels()

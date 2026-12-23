@@ -1,0 +1,141 @@
+iron: mast, humming line, cable car, lighthouse, quay, crane, wreck, groyne, stakes, buoy.
+made by iron.py, never by hand. read a line as in land.txt: name tx ty w h, then words two spaces
+apart; a line that starts blank goes on. words here:
+  stands r       r = the row of the piece its feet are on, under the piece when more of the thing
+                 comes below it. iron_height.png: px over the ground there, by the one camera
+  repeat_x / _y  laid again and again that way; heights of a repeat_y count from its own lowest row
+  cell x y mirror [piece] X Y   that tile is empty in iron.png: it is tile X Y of the same piece, or
+                 of the named one, mirrored (same = as it is). its height is in iron_height.png
+  box x y w h    the art's own px inside its tiles.  old = already on assets/sheet.png, not here
+  swap a=b ..    another paint of that iron, all swaps at once; the build makes it
+  lay <thing>    piece x y in tiles from the thing's corner (y down); up 2 = again 2 tiles higher
+Not tiles but code: wires, ropes, light, shades, foam. their numbers stand with each thing, in px,
+rows counted down. wire a to b: row = a + (b - a) t + sag 4 t (1 - t), one px of ink.
+
+mast: n lengths high, any n from 6; drawn first to last. corner: the ground line, its middle.
+  seg n times, from the foot two red, two white and so on. mast_top is laid 2 n tiles over the
+  ground line. the tree: climb k times, k = (2 n - 6) / 4 rounded down, ends inside the crown.
+  its lamp ends 32 n + 95 px over the ground line. picture: n 9
+lay mast  base -3 -1  climb_back -2 -3 up 4  seg -1 -2 up 2  climb_front -2 -4 up 4
+lay mast_top  mast_crown -3 5  rings -3 -6  lamp -1 -6
+  order: base, climb_back, seg, climb_front, far guys, mast_crown, near guys, rings, lamp
+  guys   4 rocks (land rock), feet 92 px left and right on row -19, 88 px on row 33. from each two
+         wires, sag 0, from 7 px over the rock's feet to the mast's middle 24 and 150 rows under
+         mast_top's line; no wire within 13 px of the middle
+  hum    a light runs round each ring: 12 px of its line, 2 rows high: 4 snow, 4 sky, 4 blue; once
+         in 32 frames, each ring a third later. rings: middle rows -12 -42 -66 from mast_top's line,
+         radii 40 x 15, 28 x 10, 17 x 6
+  lamp   on 14 of 32 frames: the swap, and a ring of sand px, every second one, 8 to 13 px round it
+base 12 12 6 3  once  stands 40  box 15 0 66 41  cell 5 0 mirror 0 0  cell 5 1 mirror 0 1
+     cell 5 2 mirror 0 2
+seg 30 11 2 2  repeat_y  stands 31  swap orange=snow red=sky wine=blue  box 1 0 30 32
+climb_front 8 7 4 4  repeat_y  stands 63  box 13 0 39 64
+climb_back 0 14 4 2  repeat_y  stands 47  box 13 0 39 29
+mast_crown 20 6 6 5  once  stands 79  box 4 11 90 69
+rings 6 0 6 7  once  stands 103  box 8 6 81 98
+lamp 18 14 2 1  once  stands 8  swap red=orange  box 12 1 8 8
+
+the line: a pole every 4 to 5 tiles, its feet up to a tile higher or lower than the last one's,
+  every second one mirrored. rarely (one in ten or fewer) the red pylon takes a pole's place: then
+  6 to 11 tiles to the next pole on both sides. any length.
+  wires  two, 5 px left and right of a pole's middle, 58 rows over its feet. at the pylon they end
+         under the bells: 45 px left and right of its middle, 86 rows over its front feet, and go
+         on from there. sag 1 px per 9 px of way between poles, per 11 px to and from a pylon
+  hum    picture line-poles: a knot of 26 px every 320 px, 10 px a frame: 10 blue, 10 sky, 6 snow,
+         sky over the snow. decided later (few effects) and in line-red-pylon: a spark of 5 px,
+         3 sky, 2 snow, on one wire, once in 64 frames, 16 px a frame, then dark for two thirds
+pole 2 51 1 4 old  stands 63  mirror
+pylon 0 0 6 10  once  stands 150  swap orange=snow red=sky wine=blue
+     swap orange=sky red=blue wine=navy  swap red=rust  box 1 7 94 144
+
+the cable car: a pillar is the foot, the neck k times (any k from 1), the arms; the arms reach 4 px
+  down over the last neck. corner: the ground line, its middle; pillar_top is 4 + 2 k tiles over
+  it. picture: k 2. in the sea the foot goes 2 px under and reefs lie round it, cut there too
+lay pillar  foot -2 -4  neck -1 -6 up 2
+lay pillar_top  arms -3 -3
+  cables two, 9 px apart, the upper one runs over pillar_top's line; sag 1 px per 17 px of way,
+         half a sine. no light on them
+  cabin  hangs at any px: its rollers' top 3 px over the upper cable, its box 30 px left of it. it
+         sways: row i leans by 3 sin(t) (i - 6) / 70 px. on the water its shade, 56 x 12, one step
+         down the ramp
+  missing: the station houses and how the cable ends. never drawn for this look (a first sketch
+         is in scratch/world/b/views.py wheelhouse, never picked)
+foot 8 11 4 4  once  stands 63  swap rust=red  swap orange=snow rust=sky wine=blue
+     swap orange=sky rust=blue wine=navy  box 0 0 63 64
+neck 18 12 2 2  repeat_y  stands 31  swap rust=red  swap orange=snow rust=sky wine=blue
+     swap orange=sky rust=blue wine=navy  box 5 0 23 32
+arms 20 11 6 4  once  stands 51  swap rust=red  swap orange=snow rust=sky wine=blue
+     swap orange=sky rust=blue wine=navy  box 3 5 90 47
+cabin 12 6 4 6  once  stands 84  box 2 8 60 77  cell 2 0 mirror 1 0  cell 2 5 same 1 5
+     cell 3 5 mirror 0 5
+reef0 8 15 2 1  mirror  stands 13  box 0 0 21 14
+reef1 7 9 1 1  mirror  stands 8  box 0 0 13 9
+reef2 10 15 2 1  mirror  stands 11  box 0 0 17 12
+
+the lighthouse: final, 224 px, one thing in three parts under each other. nothing in it repeats:
+  the shaft gets 3 px wider with every bay, so no two bays share a tile
+lay tower  tower_top 1 0  tower_shaft 1 4  tower_foot -1 10
+tower_top 26 11 4 4  once  stands 215  box 15 0 49 64
+tower_shaft 16 6 4 6  once  stands 151  box 15 0 49 96
+tower_foot 0 10 8 4  once  stands 63  box 11 0 114 64
+
+the quay: a wall 28 px high, its top paved, w tiles wide, d deep (any). corner: the lip's line at
+  the right end, over the flat. the left end is wall_end, kerb_corner, kerb_side_drop mirrored, a
+  tile left of the last slab
+lay quay  pave -1 -3 left 1 up 3  pave_worn -1 -2  pave_worn2 -1 -1  rails -1 -3 left 1
+     kerb_side 0 -2 up 1  kerb_side_drop 0 -2 up 1  kerb_front -1 -1 left 1  kerb_corner 0 -1
+     wall -3 0 left 3  wall_end 0 0
+  pave to the left and up over all; pave_worn on 1 in 5 of its places (x any, y -2 -5 -8 ..),
+  pave_worn2 on 1 in 5 (y -1 -4 ..), never two beside each other; then rails, then the edges.
+  rails and kerb_front w times, wall as often as it takes, its first piece at the right end.
+  kerb_side where the land beside it is as high, kerb_side_drop where it falls to the flat.
+  the top's tiles are flat: the land under them is 28 px high
+pave 31 6 1 3  flat  repeat_x  repeat_y  box 0 0 16 48
+pave_worn 16 15 1 1  flat  once  box 0 0 16 16
+pave_worn2 7 7 1 2  flat  once  box 0 0 16 32
+rails 6 7 1 3  flat  repeat_x  box 0 12 16 29
+kerb_side 18 15 1 1  flat  repeat_y  box 0 0 9 16
+kerb_side_drop 19 15 1 1  flat  repeat_y  box 0 0 9 16
+kerb_front 17 15 1 1  flat  repeat_x  box 0 13 16 3
+kerb_corner 20 15 1 1  flat  once  box 0 0 9 16
+wall 29 9 3 2  repeat_x  stands 31  box 0 0 48 32
+wall_end 30 13 1 2  once  stands 31  box 0 0 9 32
+
+the sea wall: set stone under a grass lip, 28 px high, any length to the right. the steps lie over
+  it where a way comes down, anywhere. corner: the foot of the wall. its ends other than at a quay
+  were never drawn
+lay sea_wall  bank 0 -2 right 3  steps 5 -2
+bank 4 14 3 2  repeat_x  stands 31  box 0 4 48 28
+steps 26 6 3 5  once  stands 74  box 2 4 45 71
+
+the crane: anywhere along the rails, whole px. its box begins 7 tiles over the quay's lip line
+  rope   ink, 1 px, from the jib's tip (140 px from the box's left, row 50) 42 rows down, the hook's
+         box on row 92, 3 px left of it; both swing by 1 px, once in 64 frames
+  shade  on the paving, one step down the ramp: columns 23 to 83 of the box, rows 70 to 96
+crane 23 0 9 6  once  stands 95  box 15 13 126 83  cell 5 1 mirror 0 1  cell 0 2 same base 0 1
+     cell 0 3 same base 0 1  cell 5 3 mirror base 0 1  cell 3 4 mirror 2 4  cell 5 4 mirror 0 4
+     cell 5 5 mirror 0 5
+hook 21 15 1 1  once  stands 6  box 1 0 5 7
+
+the wreck: once, any place on the flat. its keel is its stands row.
+  shade  where it lies dry: every second px of an ellipse 160 x 48 goes to orange
+wreck 12 0 11 6  once  stands 67  box 0 8 174 73
+
+groyne, stakes, buoy: stand at any px, cut where the water is.
+  groyne a row of stones every 5 px down, in turn 3 (17 and 1 px left, 15 right of the line) and 2
+         (12 left, 8 right), each off by up to 2 px, any stone; the line goes 2.6 px left a row and
+         sways 4 px. sorted by feet
+  stakes one every 13 px, low and high in turn, the row sways 4 px
+  shade  on the dry flat, peach goes to orange, sky to blue: an ellipse, half as wide as the piece's
+         tiles, a sixth as high, 2 px right of it
+  water  cut at the water's row, there a line of snow, 2 to 4 px wider than the thing on both sides,
+         one more under it 1 px shorter; it breathes 1 px. the pillar's reefs have the same
+stone0 12 15 2 1  mirror  stands 14  box 0 1 21 14
+stone1 22 15 1 1  mirror  stands 13  box 0 1 16 13
+stone2 23 15 1 1  mirror  stands 10  box 1 1 12 10
+stone3 14 15 2 1  mirror  stands 15  box 1 1 21 15
+stone4 24 15 1 1  mirror  stands 13  box 0 1 16 13
+stone5 25 15 1 1  mirror  stands 10  box 1 1 12 10
+stake_low 31 13 1 2  mirror  stands 19  box 0 0 8 20
+stake 7 14 1 2  mirror  stands 24  box 0 0 8 25  cell 0 0 same stake_low 0 0
+buoy 29 6 2 3  once  stands 47  box 2 15 22 33

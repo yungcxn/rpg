@@ -29,7 +29,19 @@ pub const Kind = enum(u4) {
     // the vampire's rake: look only (kb/design/forms.txt), each stack a cut that drips its
     // blood or oil and darkens the carrier
     wound,
+    // slow's reverse, a mob's own: 25% quicker in moving and attacking a stack
+    agility,
 };
+
+/// the kind whose landing stack takes one off instead of adding: slow and agility never stand
+/// together
+pub fn reverse(kind: Kind) ?Kind {
+    return switch (kind) {
+        .slow => .agility,
+        .agility => .slow,
+        .mend, .annoying, .poison, .gunk, .burn, .charge, .clap, .stun, .hamstrung, .wound => null,
+    };
+}
 
 /// the kinds with no clock: the carrier's own attacks spend them (`Status.spend`)
 pub fn clockless(kind: Kind) bool {

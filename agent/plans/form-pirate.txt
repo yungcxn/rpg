@@ -1,38 +1,119 @@
-plan form-pirate: ideas for the pirate (job pirate-form), 2026-12-23. The user: "a pirate". All
-proposals, every mechanic a question to the user; numbers are the session's.
+plan form-pirate: the pirate's weapons (job pirate-form), 2026-12-23. The user: "for each hat
+distinct fitting weapons and for those 5 weapon slots different full sets of weapons with updates,
+particles, mechanics, maybe stacks", full rounds as the cyborg's; no sound yet, graphics finished.
+Decided: one body, five hats, a hat a weapon, three levels (kb/design/forms.txt). All below is the
+session's proposal, every rule the user's to pick; numbers are first guesses. The older idea (five
+pistols, loaded only by robbing parts) needs a part a mob kind: out, its broadside lives in 2a.
 
-in play: five loaded pistols on his chest, one shot each, and no powder to load them again: he robs
-a foe and shoots it with what he took. Told to a friend: "I shot the crab with its own claw."
+rules of all fifteen
+- a hat is a trade, three weapons a hat to choose from; a set is one rule with four presses (light,
+  light held, heavy, heavy held; one may stay empty), never four tricks.
+- its count is seen on the thing itself (fuse, barrel, foe, ground), never a bar, sign or text.
+- small foe (crab): thrown, tied, held. Big foe (banger): never lifted, tied up or thrown; each set
+  has its own answer for it. Nothing seeks; what is drawn hits; a miss costs something.
+- a level opens a deed: 1 the rule, 2 a second stage or consequence, 3 the finisher as a scene.
+  Shape, motion and particles differ by level, the body by its coat only.
+- the weapon is in his hand while he stands, walks and runs. Powder smoke is thick, drawn, sand to
+  sky; fire from it warm; sea things navy, blue, sky. No level colour of the saber.
+- dark, never goofy: no parrot, no arrr, no peg leg. A dead captain far from any sea.
+- taken: hook and drag (Well Chain), ground wave (Boulderhead), boomerang (Glowy), guard and parry,
+  foe as weapon, pick up core, yo-yo wheel, tuning, drill (cyborg), wounds 0 to 3, veins, jaws from
+  below, orbiting blades (vampire), afterimage cuts (card Hitpast), strung lines that wait (spider),
+  water round him (diver), eating foes and breathing them out (dragon).
 
-idea trees (a with c's ending recommended)
-- a the robber: state the pistols. Below.
-- b the boarder: a hook on a rope pulls him to foes. Near the Wellchain and the human's no grapple.
-- c the captain: his ship lies in the fog past the view's edge and fires when he points. Strong
-  picture, one move: a's finish.
-- d the one legged: each step uneven, blows only on the wooden beat. Funny, turns goofy: out.
+1 skull tricorn, the captain: blade and command
+- a) Slow Match (my pick). Fuses glow in his plaits, as the real one wore them: each cut that lands
+  lights one (1, 2, 3 by level), smoke round his face. Light: two cuts, the third a pistol at the
+  foe's breast; it takes a lit fuse, without one it only clicks and he strikes with the butt. Held:
+  a pistol levelled while he walks on, shot on release. Heavy: all lit fuses at once, a shot each,
+  fanned, thrown back a step a shot. They burn down in 6 s from the end, so he fights hurriedly.
+  Level 1 one pistol; 2 two, crossed; 3 three, the last the blunderbuss: a wall of smoke he steps
+  out of. Big foe: the shot at its breast breaks poise.
+- b) Boarding Party. A cut calls a drowned sailor out of the fog behind him, he stands and waits,
+  grey and see through (1, 2, 3). Heavy: he points the blade and they run past him, each through the
+  first foe met, and burst to fog. Held: he raises the blade, they close up in a row and storm as
+  one. A blow he takes costs him a sailor. Level 1 a boy with a knife; 2 a pikeman too; 3 the big
+  bosun with the axe leads. Big foe: they hang on it and hold it still a second.
+- c) The Colours. The black flag on its pole: light sweeps, the cloth wraps a small foe's head (it
+  walks blind), light held he runs with the flag flying, longer reach the faster. Heavy plants it:
+  in its wind foes back off and his cuts by hand are quick; heavy again tears it out through all
+  round it. Count: the skull on the cloth fills with each hit. Level 2 a second cloth, torn and
+  longer; 3 planted at full skull the flag's shadow falls over the field and the foes in it kneel.
+2 skull bicorn, the gunner: powder and guns
+- a) Broadside (my pick). His ship lies in fog past the view's edge. Light: he points, a ball comes
+  down 3 tiles ahead, the next press a tile on, the next again: he walks the fire (its shadow grows
+  on the ground first). Held: the spyglass, he picks the spot with the stick. Heavy: the bow stands
+  dim in the fog at the edge and a row of balls rakes his line (3, 5, 7), the lane drawn before they
+  come. Count: gun ports lit along the hull. Level 2 chain shot, two balls that mow; 3 the whole
+  hull glides by behind the trees. Big foe: a ball stops in it and it is pushed off its lane.
+- b) Load and Ram. A bronze deck gun under the arm. Heavy rams: ball, then chain shot, then grape,
+  each seen going down the barrel (1, 2, 3 deep by level); light fires all that is in it at once:
+  ball pierces, chain takes legs, grape is a cone, together a storm. The deeper loaded, the farther
+  it throws him back. Held light: aimed, he braces, no throw back. Empty: a swing with the barrel.
+  Heavy held: rammed too full, it bursts round him. Big foe: knocked over only by a triple load.
+- c) Powder Trail. Light sets a keg with a kick (1, 2, 3), light held he walks and black powder runs
+  out behind him, any line he likes. Heavy: a spark off the flint, the fire runs his line, over the
+  foes on it, to the kegs. Level 2 kegs light each other; 3 the last is the big one, it goes up like
+  a tower. A blow on a keg sets it off too early. Big foe: the keg under it lifts its guard.
+3 navy tricorn, the deserter: what the sea holds
+- a) Dropped Anchor (my pick). An anchor on a chain, heavy as it looks. Light: two slow drags, a
+  hook from below. Heavy: he drops it, it bites the ground; now he runs out on the chain (drawn,
+  taut at its end) and is snapped back through all between; light on the chain swings him round it
+  with both boots. Heavy again breaks it out with the turf. Count: links glow as the chain is drawn
+  taut. Level 2 snaps twice; 3 the anchor rips a furrow to him. Big foe: the chain's end turns round
+  it.
+- b) Two on One Line. Harpoons. A throw sticks in a foe with a line on it, the next throw ties the
+  second foe to the same line (2, 3, 4). Heavy: he hauls, they crash into each other. One foe alone
+  is made fast to the ground. Held: the line round his fist, he leans, they stumble. Level 2 barbs,
+  a hauled foe hurts what it passes; 3 all four fly in one knot. Big foe: the small ones fly into
+  it.
+- c) Message in a Bottle. A black bottle thrown breaks where it lands, an arm of the kraken grows
+  out of the spot and stays 4 s, striking what comes near it (1, 2, 3 arms). He drives foes into
+  them with a boat hook (light). Heavy: all arms slam at once toward him; held, they join, and at
+  level 3 an eye opens in the ground between them. Big foe: an arm coils round one leg, it cannot
+  turn.
+4 the feather, the gentleman thief: the point and the prize
+- a) X Marks the Spot (my pick). A rapier. Light one cuts \, light two cuts /, a red X stands on the
+  foe; the thrust through its middle opens it. A missed second cut leaves half an X, seen. Heavy:
+  the long lunge, it passes and takes every X in line. Held: he bows out, hat in hand, and all X
+  open in the order they were cut. Level 2 the X falls off onto the ground and holds the next foe; 3
+  it is dug: the ground breaks in the X, gold and bones fly up. Big foe: the X on its armour is a
+  gap.
+- b) Doubloon. Hits shake coins out of a foe, they lie glinting; walked over, they are his (3, 5, 7,
+  stacked on his knuckles). Heavy flips one up; the pistol (light) into it splits the ball to every
+  foe near. Two up, it jumps coin to coin. Held: aimed at a coin that lies. Level 2 the coin flies
+  on as shot; 3 a handful thrown, one shot, a net of gold. Big foe: bleeds more coins, takes all.
+- c) Dead Man's Chest. A small cursed chest on its strap. Light: it bites, swung; what it bites off
+  it keeps, the lid stands higher (0 to 3), gold light in the crack. Held: set down with the lid
+  open, it snaps at what comes near. Heavy: he kicks it, it throws up all of it: coins, teeth,
+  bones, a cone. Level 2 it hops after him; 3 full, a small foe goes in whole. Big foe: it hangs on
+  by its teeth.
+5 skull scarf, the cutthroat: close and dirty
+- a) Wedge (my pick). Two boarding axes. Light: the first stays in the foe, the second is hammered
+  on its back, deeper each blow (1, 2, 3), the crack in the foe seen. Heavy tears it out: deeper,
+  more. Held: he climbs a big foe's side by both axes for a beat and drops off with the cut. Level 2
+  what is split hits its neighbour; 3 it falls in two. Bare handed while the axe sticks: he goes for
+  it.
+- b) Rum and Fire. Light held he drinks (1, 2, 3): the flask empties, he sways, his blows get wide
+  and low, he leans out of a blow that comes while he sways. Heavy: a mouthful over the match, a
+  cone of fire, all he drank. Light: flask and fist. Level 2 what he spilled burns too; 3 the flask
+  thrown, the ground alight round the foe. Dark: he never laughs, never falls. Big foe: burns, not
+  pushed.
+- c) The Wreckers' Lamp. They hung lamps to call ships onto the rocks. Light: the lamp on its chain,
+  swung, its light a trail. Held: he lifts it, foes in its ring turn and come, slow and unarmed, as
+  ships did. Heavy: he hangs it in the air and leaves, they gather; struck, it bursts and the oil
+  burns. Count: the flame, higher each hit (1, 2, 3). Level 2 two lamps, they go to and fro; 3 rocks
+  break out of the ground where they stand. Big foe: comes too, but strikes the lamp down.
 
-state, pistols 0 to 5, seen on the belt across his chest: a shot one is thrown away. Loaded by
-robbing only: a cut into a foe whose poise is broken, or from behind, takes a part and loads it. The
-part is the shot: a plate flies heavy and shoves, screws scatter, a lamp blinds, oil burns. Flesh
-foes to come: teeth, horn, bone. Fair: the next barrel's mouth shows its colour.
+base animations (built 2026-12-23): art/pirate/man.py the puppet, base.py the strips. Open: the hat
+changed at a swap, three ways: flipped off the brim and the next caught; fog takes one, gives one;
+thrown out, the next falls on. The dash is the low lunge past a foe.
+order: base page part, then a hat at a time, its three sets at level 2 first (light, heavy), then 1,
+then 3, then the big foe; the critic after each hat; one page, a chapter a hat, a b c.
 
-weapons (swap key), names the user's
-- Cutlass and pistols, light: cutlass cuts, the third robs if it can. Light hold: draws and fires
-  one pistol, walking on. Heavy: the empty pistol's butt, breaks poise, so it opens the next
-  robbery. Heavy hold: the broadside: he points, a bow stands dim in the fog at the view's edge, one
-  ball a loaded pistol crosses the field in a row; all are spent. The balls' lane is drawn before
-  they come.
-- Hook (found): light rips plates off big foes, light hold drags a small one along by the collar.
-- levels 3: 1 three pistols; 2 four, one robbery loads two; 3 five, the broadside twice, once from
-  each side. Look: a torn coat; hat and hook; drowned, weed in the beard, pale lit eyes.
-
-dash: a low lunge past a foe, ending behind it (where robbing works). Gate: chests and doors with
-old locks, which he shoots or picks; ground marked with a cross.
-keeps apart: the cyborg charges his own shots, he has only stolen ones; the dragon eats the broken
-and breathes one fire, here each part is another shot.
-Dark, never goofy: no parrot, no arrr, no peg leg gag; a dead captain far from any sea.
-first test: five pistols on a chest at 24 px, counted at 1x; then the ship's bow in fog.
-sound: a dry lock click before each shot, a short bark, far timber creaking; the broadside is heard
-before it is seen.
-change in: fog runs in along the ground, the cape is a coat, a ship's bell far off. Back: the fog
-takes hat and coat.
+later: the change in: fog runs in along the ground, the cape is a coat, a ship's bell far off; back:
+the fog takes hat and coat. Gate: old locks he shoots; ground marked with a cross. Sound: a dry
+click before each shot, a short bark, far timber creaking.
+sources (from knowledge unless named): Blackbeard's slow matches; naval bracketing and loads (ball,
+chain, grape); wreckers' lights; ultrakill's coin (research/cyborg-rounds.txt); path of exile and
+diablo (scratch/cyborg2/brief.txt).

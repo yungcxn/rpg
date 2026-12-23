@@ -564,3 +564,22 @@ test "ebur: the wind up draws nock, half, full; off a held draw the release star
     player.mode_ticks = 0;
     try testing.expectEqual(@as(u32, 2), player_look.frame(&player));
 }
+
+test "every move of every set of the vampire draws a frame of his own at every body level" {
+    for (std.enums.values(@FieldType(@FieldType(Player, "sets"), "set"))) |set| {
+        var player = Player.init(fixed.from_px(overworld.spawn));
+        player.form = .vampire;
+        player.sets.set = set;
+        player.mode = .attack;
+        for (1..4) |coat| for (std.enums.values(combat.Move)) |move| {
+            player.coat = @intCast(coat);
+            player.move = move;
+            // a move the set does not have is the hedgecutter's, never pressed
+            const motion = player.spec().motion;
+            if (motion == class.spec(.hedgecutter, move).motion) continue;
+            const body = player_look.drawn(&player, player_look.sprite(&player));
+            const size: layout.Size = @bitCast(body.size);
+            try std.testing.expect(size.h == 2 and size.w >= 1 and size.w <= 3);
+        };
+    }
+}

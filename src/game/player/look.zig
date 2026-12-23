@@ -10,6 +10,7 @@ const class = @import("../fight/class.zig");
 const fight_form_vampire = @import("../fight/form/vampire.zig");
 const Player = @import("../Player.zig");
 const Pose = @import("Pose.zig");
+const art_form_vampire = @import("../art/form/vampire.zig");
 const art_player = @import("../art/player.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -20,7 +21,7 @@ const flash_knock = fixed.sub(2.0);
 
 pub fn strip(player: *const Player) SheetStrip {
     if (player.mode == .morph) {
-        const cells = player.drawn_form().cells(player.scariness);
+        const cells = player.cells();
         return cells.morph orelse cells.look.idle.get(.down);
     }
     const look = held_look(player);
@@ -46,7 +47,7 @@ pub fn strip(player: *const Player) SheetStrip {
 // Ebur's bow carried in hand: its bodies per level stand in for the look's
 fn held_look(player: *const Player) *const SheetStrip.Look {
     if (player.fighter() == .ebur) return &art_player.ebur.in_hand[player.gain];
-    return &player.shape().cells(player.scariness).look;
+    return &player.cells().look;
 }
 
 // Kittygun's cat in the arms: its bodies stand in for the look's
@@ -95,7 +96,7 @@ fn arm_body(player: *const Player) ?*const Body {
 
 fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
-    const own = player.shape().cells(player.scariness).bodies.getPtrConst(move_spec.motion).*;
+    const own = player.cells().bodies.getPtrConst(move_spec.motion).*;
     if (is_taut(player)) if (move_pose.taut) |wide| return wide.get(player.dir);
     const levels = move_pose.levels;
     const by_level = if (levels.len > 0) levels[@min(player.gain, levels.len - 1)] else null;
@@ -290,15 +291,24 @@ pub fn sprite(player: *const Player) layout.Sprite {
 pub fn sprite_at(player: *const Player, alpha: f32) layout.Sprite {
     const at = player.drawn_at(alpha);
 
-    const body = strip(player);
-    const sheet_cell = body.cell(frame_of(player, body));
     return cell.sprite(
         at[0] - overhang(player),
         at[1],
-        sheet_cell,
+        body_cell(player).cell,
         player.drawn_form().tiles_wide,
         2,
     );
+}
+
+const BodyCell = struct { cell: u32, w: u8, h: u8 };
+
+// the body's cell on the sheet: a strip's own, the vampire's where his level's png was laid
+fn body_cell(player: *const Player) BodyCell {
+    const body = strip(player);
+    const source = body.cell(frame_of(player, body));
+    if (player.drawn_id() != .vampire) return .{ .cell = source, .w = body.w, .h = body.h };
+    const placed = art_form_vampire.on_sheet(player.coat_index(), source);
+    return .{ .cell = placed.cell, .w = placed.w, .h = art_form_vampire.Placed.h };
 }
 
 pub fn overhang(player: *const Player) f32 {
@@ -312,10 +322,27 @@ pub fn drawn(
     player: *const Player,
     placed: layout.Sprite,
 ) layout.Sprite {
-    const body = strip(player);
+    const body = body_cell(player);
     const size: layout.Size = @bitCast(placed.size);
     const dx =
         @as(f32, @floatFromInt(@as(i32, body.w) - size.w)) * layout.tile_px / 2;
     const dy = @as(f32, @floatFromInt(@as(i32, body.h) - size.h)) * layout.tile_px;
     return cell.sprite(placed.x - dx, placed.y - dy, placed.cell, body.w, body.h);
+}
+
+/// the marks of the vampire's body as drawn now
+pub fn marks(player: *const Player) *const art_form_vampire.Marks {
+    const body = strip(player);
+    return art_form_vampire.marks(body, frame_of(player, body));
+}
+
+/// where a mark (px in his cell, as facing right) stands on the world, `body` his drawn sprite
+pub fn marked(player: *const Player, body: layout.Sprite, px: [2]u8) [2]f32 {
+    const size: layout.Size = @bitCast(body.size);
+    const cell_px = art_form_vampire.cell_px;
+    const half = @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2;
+    const bottom = body.y + @as(f32, @floatFromInt(size.h)) * layout.tile_px;
+    const across: f32 = @floatFromInt(if (player.dir == .left) cell_px - 1 - px[0] else px[0]);
+    const down: f32 = @floatFromInt(px[1]);
+    return .{ body.x + half - cell_px / 2 + across, bottom - cell_px + down };
 }

@@ -190,11 +190,17 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             if (!cull.casts_in(drawn.legs, cam, view)) continue;
             const key = cull.feet(drawn.legs);
             sorted.add_keyed(
-                view_fight_status.tinted(&game.statuses, game.tick, i, flashed, drawn.legs),
+                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, drawn.legs),
                 key,
             );
             if (drawn.head) |head| {
-                var sagged = view_fight_status.tinted(&game.statuses, game.tick, i, flashed, head);
+                var sagged = view_fight_status.tinted(
+                    &game.statuses,
+                    game.tick,
+                    .mob(i),
+                    flashed,
+                    head,
+                );
                 sagged.y += sag;
                 sorted.add_keyed(sagged, key + key_bias.tripod_head);
             }
@@ -209,7 +215,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             continue;
         }
         const plain = view_mob.sprite(game, i);
-        var sprite = view_fight_status.tinted(&game.statuses, game.tick, i, flashed, plain);
+        var sprite = view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, plain);
         if (!cull.casts_in(sprite, cam, view)) continue;
         const key = cull.feet(sprite);
         sprite.y += sag;

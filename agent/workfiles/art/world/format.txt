@@ -1,0 +1,18 @@
+world tiles: the picked land cut into pieces for the sheet (job wider-world, sub world-tiles)
+
+A set is four files here, made by one script, so a change is a rerun:
+- <set>.py     makes the rest from the drawing code in agent/scratch/world/tiles (copied in what it
+               needs: the script runs without the scratch folder), then checks itself.
+- <set>.png    indexed, the game's 16 colours, index 0 empty (as assets/sheet.png), 32 tiles of 16 px
+               wide; pieces lie on whole tiles, no piece touches another's tiles.
+- <set>_height.png  the same layout: red = art px a pixel stands over the ground (0 to 255), only for
+               what is solid (rock, bridges, trunks, iron); flat ground stays 0. As assets/elevation.png.
+- <set>.txt    a line a piece: name tx ty w h, then its words: repeat_x, repeat_y or once; flat or
+               stands (feet row in px from the top); mirror (the build makes the other side); swap
+               <from>=<to> (a colour swap the build makes, listed, never drawn).
+Rules: a tile is drawn once: equal, mirrored or recoloured tiles are not in the png but named in the
+text. Variety from combining (the user). A piece is at most 12 x 10 tiles; bigger is cut and named in
+parts. The check: every accepted picture of the set (agent/workfiles/art/picks/world-*.png) is laid
+again from the cut pieces alone and compared px by px; the script prints the px that differ and, for
+each reason, why; the relaid picture goes to agent/scratch/world/cut/<set>/. What a repeat must
+change is small, listed, and looks the same at 1x and 8x.

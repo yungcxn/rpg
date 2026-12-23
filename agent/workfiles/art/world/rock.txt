@@ -1,0 +1,177 @@
+cut_way_left 31 0 1 2 repeat_y flat
+cut_way_right 31 2 1 2 repeat_y flat
+cut_way 29 0 2 2 repeat_x repeat_y flat
+cut_grass 12 6 1 2 repeat_x repeat_y flat
+cut_shade 13 6 1 2 repeat_y flat
+cut_left_foot_high 20 3 1 1 once flat
+cut_right_foot_high 23 6 1 1 once flat
+cut_left_foot_low 24 6 1 1 once flat
+cut_dark 25 6 1 1 repeat_x repeat_y flat
+cut_right_foot_low 26 6 1 1 once flat
+cut_lit 27 6 1 1 repeat_x repeat_y flat
+cut_left_under 28 6 1 1 once flat
+cut_right_under 29 6 1 1 once flat
+cut_left_foot_high_lip 30 6 1 1 once flat
+cut_left_lip 31 6 1 1 once flat
+cut_right_foot_high_lip 17 7 1 1 once flat
+cut_right_lip 18 7 1 1 once flat
+cut_left_end_foot 19 7 1 1 once flat
+cut_right_end_foot 20 7 1 1 once flat
+cut_left_end 21 7 1 1 once flat
+cut_right_end 22 7 1 1 once flat
+lip 21 0 4 2 by map place flat same 2,0=lip:1,0 same 2,1=lip:1,1
+face 25 0 4 2 by map place flat same 2,0=face:1,0 same 2,1=face:1,1
+foot 21 2 4 2 by map place flat same 2,0=foot:1,0 same 2,1=foot:1,1
+shade 23 7 1 1 repeat_x flat
+along_way 29 2 2 2 repeat_x repeat_y flat mirror
+along_north 28 4 2 2 repeat_x flat mirror
+along_south 30 4 2 2 repeat_x flat mirror
+along_shade 24 7 1 1 once flat mirror
+far_foot_a 25 7 1 1 once flat mirror
+own_lip_a_end 26 7 1 1 once flat mirror
+shade_end 27 7 1 1 once flat mirror
+along_way_top 14 6 1 2 once flat mirror
+along_grass 28 7 1 1 once flat mirror
+far_foot_b 29 7 1 1 once flat mirror
+far_over 30 7 1 1 once flat mirror
+own_lip_b_end 31 7 1 1 once flat mirror
+own_lip_a 12 8 1 1 once flat mirror
+own_under_foot 13 8 1 1 once flat mirror
+own_lip_b 14 8 1 1 once flat mirror
+own_under 15 8 1 1 once flat mirror
+far_over_lip 16 8 1 1 once flat mirror
+far_foot_a_end 17 8 1 1 once flat mirror
+far_foot_b_end 18 8 1 1 once flat mirror
+turn_tip 15 6 1 2 once flat mirror
+bend_lip 19 8 1 1 once flat mirror
+bend_line_one 20 8 1 1 once flat mirror
+bend_foot 21 8 1 1 once flat mirror
+bend_shade 22 8 1 1 once flat mirror
+bend_lip_top 23 8 1 1 once flat mirror
+bend_lip_end 24 8 1 1 once flat mirror
+bend_foot_top_lip 25 8 1 1 once flat mirror
+bend_foot_low 26 8 1 1 once flat mirror
+bend_lip_foot 27 8 1 1 once flat mirror
+bend_side_one 28 8 1 1 once flat mirror
+bend_foot_lip 29 8 1 1 once flat mirror
+bend_side_top 30 8 1 1 once flat mirror
+bend_side_low 31 8 1 1 once flat mirror
+bend_side 0 9 1 1 repeat_y flat mirror
+lip_wave 25 2 4 2 by map place flat same 2,0=lip_wave:0,0 same 3,0=lip_wave:1,0
+   same 0,1=lip_wave:1,0 same 1,1=lip_wave:0,0 same 2,1=lip_wave:1,0 same 3,1=lip_wave:0,0
+foot_wave 20 4 4 2 by map place flat same 2,0=foot_wave:0,0 same 3,0=foot_wave:1,0
+   same 0,1=foot_wave:1,0 same 1,1=foot_wave:0,0 same 2,1=foot_wave:1,0 same 3,1=foot_wave:0,0
+shade_wave 17 6 2 1 repeat_x flat
+bend_line_top 1 9 1 1 once flat mirror
+bend_line_low 2 9 1 1 once flat mirror
+bend_lip_low 3 9 1 1 once flat mirror
+bend_foot_top 4 9 1 1 once flat mirror
+bend_lip_mid 5 9 1 1 repeat_y flat mirror
+bend_foot_mid 6 9 1 1 repeat_y flat mirror
+bend_line 7 9 1 1 repeat_y flat mirror
+dark_wall 24 4 4 2 repeat_y flat
+night 8 9 1 1 repeat_x repeat_y flat
+mouth 12 0 8 6 once stands 88 same 4,3=mouth:3,3 same 4,4=mouth:3,4 same 3,5=mouth:2,5
+   same 4,5=mouth:2,5 same 5,5=mouth:2,5
+hill 0 0 12 9 once stands 136 same 4,3=hill:3,3 same 5,3=hill:3,3 same 6,3=hill:3,3
+   same 7,3=hill:3,3 same 10,6=hill:1,6 same 10,7=hill:1,7 same 10,8=hill:1,8
+root_long 20 0 1 3 once hangs mirror
+root_short 16 6 1 2 once hangs mirror
+ledge 19 6 2 1 once hangs mirror
+scree 21 6 2 1 once stands 12 mirror
+
+# how to read it. tx ty = the piece's place in rock.png in tiles, w h its size. A piece is laid
+#   cell by cell, an empty cell lays nothing, clear px show the ground: the ground is always the
+#   land set's, one colour at every height. land:lime is its plain fill, land:road the road with
+#   its edges, land:tuftg the small blades (tuftg in tiles.py).
+# by map place = the cell is (map tx mod 4, map ty mod h) of the piece, so the 64 px rock runs on
+#   over every joint.
+# same i,j=piece:a,b = cell i,j looks like that one and is not in the png, :m mirrored. same piece
+#   alone: the whole piece.
+# mirror = also laid mirrored (never the pieces by map place). stands n = things: n px from the
+#   box's top to the foot line.
+# hangs = over a lip or on a face; its box's top lies on the lip's row (roots) or anywhere on the
+#   face (ledge).
+# height: red + 16 x lift, lift is in the rules; green set: the near half of a bend, + 16 x step
+#   more. alpha 0: the px is flat ground, the high one above a lip (it stands at the step's
+#   height), the low one under a foot.
+# rows count down the map, columns to the right. Bigger rows are nearer. Every rule is a lay_
+#   function in rock.py.
+
+# cliff, h tiles high (2 or more), lip on row a, foot under row a+h-1 (lay_wall, lay_cliff)
+#   row a lip, rows between face, row a+h-1 foot, row a+h shade. lift = rows down to the foot's
+#     row.
+#   wavy the same: lip_wave, face, foot_wave, under it shade_wave cx = (tx + a+h-1) mod 2.
+#     Straight and wavy meet anywhere: beside roads up straight, everywhere else wavy.
+#   bend: the lip goes from row a (left) to a+n (right) inside one column; up instead of down is
+#     the same column mirrored, a = the higher lip. Rows from a, k = 0 ..: lift = h-1-k, step = n.
+#     All names start with bend_:
+#     n = 1 lip | line_one (h = 2) or line_top, line .., line_low | foot | shade
+#     1 < n < h lip_top, lip_mid .., lip_low (k = n-1) | line as above for k = n .. h-1, line_one
+#       if only one | foot_top, foot_mid .., foot_low (k = h+n-1) | shade
+#     n = h lip_top, lip_mid .., lip_end | foot_top_lip, foot_mid .., foot_low | shade
+#     n > h lip_top, lip_mid .., lip_foot (k = h-1) | side_top, side .., side_low (k = n-1;
+#       side_one if only one) | foot_lip, foot_mid .., foot_low | shade
+#   bends may stand side by side. dress it: root_long, root_short from the lip, ledge on the face,
+#     scree at the foot.
+
+# road into a step: h = 2 .. 4 high, wd = 3, 5, 7 .. wide (lay_cut). x = the tile the road's left
+#   edge runs through, foot row y (the first row under the cliff). It takes columns x-1-h ..
+#   x+wd+1+h and rows y-2h .. y-1; the cliffs join left and right.
+#   rows r = 1 .. 2h up from the foot, b = (r-1) div 2, cy = 1 for odd r, 0 for even; lift b.
+#   way: cut_way_left at x, cut_way cx = (c-1) mod 2 at x+c, cut_way_right at x+wd.
+#   grass: cut_grass at the column beside the way and on until the wall; left the last grass
+#     column before the wall is cut_shade.
+#   walls: column j = 0 .. h-1 in from the cliff, left dark, right lit, each with its own pieces
+#     cut_left_, cut_right_:
+#     r = 2j+1 foot_low, 2j+2 foot_high (foot_high_lip at j = h-2), then cut_dark or cut_lit, r =
+#       h+j under, r = h+j+1 lip.
+#     the last column j = h-1 is only end_foot and end. lift: foot and end j, else r-2-j, lip h-1.
+#   under a slope lies land:lime; land:tuftg on it where (7tx + 11ty + 3tx.ty) mod 9 < 3 and the
+#     whole tuft falls on grass.
+#   land:road joins below at row y and above at row y-2h-1, with its left edge in column x.
+
+# way along a face that looks at you: h tiles up over 2h tiles (lay_along). x = first column, y =
+#   the row under the far wall's foot, s = y+wd+3 the row under its own wall's foot. The step
+#   stands left of it with its foot at y, right of it at s.
+#   columns c = 2j+p, p = 0 or 1, lift j:
+#     p = 0 y-1-j far_foot_a, y-j along_shade, y+1-j along_north 0, s-2-j along_south 0, s-1-j
+#       own_lip_a, s-j own_under
+#     p = 1 y-2-j far_over (lift j+1), y-1-j far_foot_b, y-j along_north 1, s-3-j along_south 1,
+#       s-2-j along_grass, s-1-j own_lip_b
+#     along_way (p, ty mod 2) between the edges; p = 1: along_way_top (0, ty mod 2) right under
+#       along_north. along_* cy = ty mod 2
+#     over the far foot: lip on row y-h, face; under the own lip: face, foot on row s-1, shade on
+#       row s (shade_end at c = 0)
+#     ends: far_foot_a_end, far_foot_b_end at j = h-1, far_over_lip at j = h-2; own_lip_a_end,
+#       own_lip_b_end at j = 0, own_under_foot at j = 1; no far_over at j = h-1, no own_under at j
+#       = 0
+#   climbing to the left: every cell mirrored, columns from the right.
+#   land:road joins left with its edges in rows y+1 and y+1+wd, right h rows higher.
+
+# turn: along, a flat landing, back (lay_turn). x = first column, y = the row under the face left
+#   of it; h each way
+#   lower: the way along at y, without its far wall. upper: the same mirrored at y-h-wd-3 without
+#     its own wall, all lifts + h.
+#   between them the diamond: the far foot of the lower one under the mirrored own lip of the
+#     upper one (its lip ends at row y-2h at the left, y-h at the right), face between; where both
+#     meet, in column x+2h-1, turn_tip 0,0 over 0,1 on row y-h.
+#   left the face is 2h high, foot y. right two cliffs h high: foot y+wd+3, and foot y-h-wd-3
+#     (lift + h). Between those the landing, flat land h high: land:road, one tile of grass left
+#     of it at the diamond, corners as every road.
+#   the other way round: every cell changes side (turned in rock.py).
+
+# tunnel. mouth: 8 wide, the road under it is 5 wide and its left edge runs through the mouth's
+#   second column; it stands 8 px before the face's foot: its box's last row is the row under the
+#   foot. The face is 5 high or more.
+#   hill: 12 wide, on the high land; the mouth's box lies at column 2, row 3 of the hill's box, in
+#     front of it.
+#   the way inside: (lay_inside) columns dark_wall 0, 1, then cut_way x 4 (cx 0 1 0 1), dark_wall
+#     2, 3; cy as in lay_cut, all else night. He walks in the tile dark by dark; the light (his
+#     lantern, lamps) is code, as in high4.py dark_view.
+
+# open: the back edge of high land (where it falls away to the north) has no look in any picture,
+#   so there is no piece for it.
+#   the ends of the way inside are in no picture either. The green of lips, hatch and blades fits
+#     grass; on another region's ground the build would swap green for that region's blade colour:
+#     not decided.

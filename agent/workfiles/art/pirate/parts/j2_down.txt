@@ -1,0 +1,35 @@
+like j1_down
+part collarl at 21 33 z 5
+.rrrk.
+rrrrwk
+krrrwk
+.krrrk
+part collarr at 37 33 z 5
+.krrw.
+krrrww
+krrrwk
+krrwk.
+part cuffl at 18 41 move left z 5
+.ssssk
+srrrwk
+rrrwwk
+kwwwwk
+part cuffr at 40 41 move right z 5
+kssss.
+krrrww
+krrwww
+kwwwwk
+drop gun1
+part gun1 at 31 35 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+part gun2 at 25 39 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+

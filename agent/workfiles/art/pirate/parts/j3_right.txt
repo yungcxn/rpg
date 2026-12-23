@@ -1,0 +1,23 @@
+like j2_right
+part collar at 21 29 z 10
+.sss.....
+ssrrs....
+srrrrss..
+srrrrrrsk
+srrrrrrrk
+rrrrrrrrk
+krwwwwwwk
+drop gun1
+part gun1 at 31 35 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+part gun2 at 31 39 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+

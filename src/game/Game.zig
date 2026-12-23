@@ -475,6 +475,8 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     if (forced) input.morph = true;
     input.wade = game_overworld.built.shallow[self.tile_under_feet()];
     input.carry = system_world_cloud.mist_carry(scene);
+    input.pace = self.statuses.pace(.player);
+    input.acts = self.statuses.turns(.player) > 0;
     const may_hop = input.y > 0 and self.player.ledge_hop == null and self.player.mode != .roll;
     if (may_hop) self.ledge_hop();
     const frame = player_look.frame(&self.player);
@@ -491,6 +493,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     else
         null;
     self.player.scariness = self.skilltree.level(.scariness);
+    self.player.coat = self.skilltree.level(.coat);
     self.player.gain = self.skilltree.blade_gain(self.player.fighter());
     self.player.arms.levels = system_form_cyborg.levels(&self.skilltree);
     self.player.sets.levels = self.skilltree.vampire_sets();
@@ -545,7 +548,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         );
     }
     if (self.player.mode != .morph) {
-        const left = @as(i64, self.vitals.form_time) - self.player.shape().drain;
+        const left = @as(i64, self.vitals.form_time) - self.player.form_drain();
         self.vitals.form_time = @intCast(std.math.clamp(left, 0, health.form_max));
     }
     if (self.player.events.denied) scene.cue(.tired, kit.tired, 0);
@@ -578,6 +581,19 @@ fn step_player(self: *Game, given: Player.Input) Stride {
 }
 
 fn step_weapons(self: *Game) void {
+    if (!self.player.lags) self.step_blade();
+    const scene = self.make_scene();
+    fight_shot.step(scene);
+    var drops: [Status.capacity]Status.Drop = undefined;
+    for (self.statuses.tick(&drops)) |drop| {
+        use.dropped(scene, drop);
+        self.runs.glove.dropped(scene, drop);
+    }
+    use.step(scene);
+    lap.end(.world);
+}
+
+fn step_blade(self: *Game) void {
     const scene = self.make_scene();
     const kit = scene.kit();
     const blade = system_weapon.step(scene, &self.runs);
@@ -622,14 +638,6 @@ fn step_weapons(self: *Game) void {
         self.vitals.mana -|= health.in_parts(price);
     }
     system_weapon.cast(scene, &self.runs, cast);
-    fight_shot.step(scene);
-    var drops: [Status.capacity]Status.Drop = undefined;
-    for (self.statuses.tick(&drops)) |drop| {
-        use.dropped(scene, drop);
-        self.runs.glove.dropped(scene, drop);
-    }
-    use.step(scene);
-    lap.end(.world);
 }
 
 fn step_mobs(self: *Game) void {
@@ -657,7 +665,13 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     const wet = @max(scene.sky.rain(), weather.wet_share(self.vitals.wetness));
     system_fx_particle.spawn_drips(&self.parts, feet, wet);
     system_fx_particle.spawn_embers(scene);
-    system_fx_particle.spawn_status_parts(&self.parts, &self.mobs, &self.statuses, self.tick);
+    system_fx_particle.spawn_status_parts(
+        &self.parts,
+        &self.mobs,
+        self.player.body_box(),
+        &self.statuses,
+        self.tick,
+    );
     const crowns = air.spawn(&self.parts, game_overworld.built.air_land(), .{
         .tick = self.tick,
         .at = feet,
@@ -666,6 +680,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     });
     lap.end(.particles);
     hurt.hazards(scene);
+    hurt.ail(scene);
     return crowns;
 }
 
@@ -748,7 +763,7 @@ fn ledge_hop(self: *Game) void {
 
 /// a mob's hit from outside the tick (dev, tests): a death respawns at once
 pub fn mob_hit(self: *Game, hp: u16, from: @Vector(2, i32)) void {
-    hurt.by_mob(self.make_scene(), hp, from, .claw);
+    _ = hurt.by_mob(self.make_scene(), hp, from, .claw);
     self.respawn_if_dead();
 }
 
@@ -831,6 +846,7 @@ test {
     _ = @import("system/weapon/test_fire.zig");
     _ = @import("system/weapon/test_glove.zig");
     _ = @import("system/fight/test_shot.zig");
+    _ = @import("system/fight/test_ail.zig");
     _ = @import("system/weapon/test_boulderhead.zig");
     _ = @import("system/weapon/test_glowy.zig");
     _ = @import("system/weapon/test_hedgecutter.zig");

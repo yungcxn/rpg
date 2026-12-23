@@ -16,7 +16,7 @@ const Context = @import("Context.zig");
 const Blow = @import("Blow.zig");
 const Player = @import("../../Player.zig");
 const Mobs = @import("../../entity/Mobs.zig");
-const strips = @import("../../art/form/vampire/strips.zig");
+const art_form_vampire = @import("../../art/form/vampire.zig");
 const swarm = @import("../../art/form/vampire/swarm.zig");
 const trig = @import("engine:trig.zig");
 const player_look = @import("../../player/look.zig");
@@ -157,19 +157,15 @@ const hand_out = 2;
 
 /// his right hand's palm in the flick
 pub fn hand(player: *const Player) Point {
-    const facing: usize = switch (player.dir) {
-        .down => 0,
-        .up => 1,
-        .right, .left => 2,
-    };
-    const px = strips.bats.flick_hands[facing][flung_frame][0];
-    const x = if (player.dir == .left) strips.cell_px - 1 - px[0] else px[0];
+    const strip = art_form_vampire.body(.flick).get(player.dir);
+    const marks = art_form_vampire.marks(strip, flung_frame);
     const ground = fixed.float_of(player.feet_middle()[1]);
     const body = player_look.drawn(player, player_look.sprite(player));
+    const palm = player_look.marked(player, body, marks.hand);
     return .{
-        .x = body.x + @as(f32, @floatFromInt(x)) + player.dir.ahead()[0] * hand_out,
+        .x = palm[0] + player.dir.ahead()[0] * hand_out,
         .ground = ground,
-        .up = @max(0, ground - body.y - @as(f32, @floatFromInt(px[1]))),
+        .up = @max(0, ground - palm[1]),
     };
 }
 

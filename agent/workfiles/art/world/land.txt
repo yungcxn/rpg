@@ -1,0 +1,185 @@
+land: the grounds, trees and giants of the new world. made by land.py, never by hand.
+how to read a line: name tx ty w h, then words two spaces apart; a line that starts blank goes on.
+  old           tx ty is the cell on assets/sheet.png, nothing drawn in land.png
+  box x y w h   the art's own px inside its tiles (left, top, width, height), when not all of them
+  cell x y old X Y   this tile of the piece (empty in land.png) is that cell of assets/sheet.png
+  cell x y mirror X Y   this tile (empty in land.png) is tile X Y of the same piece, mirrored
+  land_height.png holds the height of such tiles too, at their empty place
+  stands n      n = the feet row, px from the piece's top; flat = ground, nothing stands
+  mirror        laid both ways round
+  of <piece> swap a=b ..   the build makes it from that piece, all swaps at once
+  outline       ink next to an empty px stays ink, the swap takes only the ink inside
+
+fills
+lime 1 0 1 1 old  flat
+mid0 76 33 1 1 old  flat
+mid2 78 33 1 1 old  flat
+green  of lime  swap lime=green  flat
+beach  of lime  swap lime=sand  flat
+wet  of lime  swap lime=peach  flat
+navy  of lime  swap lime=navy  flat
+green_a 27 5 1 1  flat  mirror
+green_b 28 5 1 1  flat  mirror
+heath 4 6 1 1  flat  mirror
+heath_a 5 6 1 1  flat  mirror
+wet_a 16 6 1 1  flat  mirror
+wet_b 17 6 1 1  flat  mirror
+beach_a 20 4 1 1  flat  mirror
+heap 29 5 1 1  flat  mirror
+heap_a 0 6 1 1  flat  mirror
+heap_b 1 6 1 1  flat  mirror
+heap_c 2 6 1 1  flat  mirror
+heap_d 3 6 1 1  flat  mirror
+navy_a 7 6 1 1  flat  mirror
+water 12 6 1 1  flat  mirror
+water_b 13 6 1 1  flat  mirror
+
+edges: a ground's border, drawn once for all grounds. a tile is picked by which of its four corners
+  the ground holds: nw 1, ne 2, sw 4, se 8, the sum is the number; all four = a fill tile.
+  edge3 and edge12 have a second drawing (b), laid where x + y is odd. the colours are parts:
+  orange fill, sand the second px from the border, rust the border px, green the px just outside,
+  navy the same where a blade starts, blue the blade beyond it.
+  ten shapes; the six right sides (2 8 9 10 7 14) are the left ones mirrored, only their blades
+  keep the step: 1 to 6 px a tile. they are drawn too, so every picture comes back px for px
+edge1 21 4 1 1  flat
+edge2 13 5 1 1  flat
+edge3 16 5 1 1  flat
+edge3b 17 5 1 1  flat
+edge4 20 5 1 1  flat
+edge5 21 5 1 1  flat
+edge6 22 5 1 1  flat
+edge7 23 5 1 1  flat
+edge8 24 5 1 1  flat
+edge9 25 5 1 1  flat
+edge10 22 4 1 1  flat
+edge11 23 4 1 1  flat
+edge12 24 4 1 1  flat
+edge12b 25 4 1 1  flat
+edge13 11 5 1 1  flat
+edge14 12 5 1 1  flat
+
+grounds: "fills" one of these a tile, by hash, either way round; "rare" that share of the tiles
+  instead; "edges" what the build puts for each part: a colour, clear, or fill = the px of the
+  fill tile at the same place. edge tile n of a ground takes fill (n + b) modulo their count.
+  a wide road, a side road and an island in a road are the same tiles: the island is its hole
+ground grass  fills green  rare 25% green_b
+     edges orange=fill sand=fill rust=fill green=clear navy=green blue=green
+ground moss  fills green  rare 50% green_a
+     edges orange=fill sand=fill rust=fill green=clear navy=green blue=green
+ground lawn  fills lime  edges orange=fill sand=fill rust=fill green=clear navy=lime blue=lime
+ground shade  fills navy  rare 40% navy_a
+     edges orange=fill sand=fill rust=fill green=clear navy=navy blue=navy
+ground heather  fills heath  rare 50% heath_a
+     edges orange=fill sand=fill rust=fill green=clear navy=purple blue=purple
+ground road  fills beach beach_a beach  rare 10% mid0 mid2
+     edges orange=fill sand=fill rust=rust green=green navy=green blue=green
+ground beach  fills beach  rare 50% beach_a
+     edges orange=fill sand=fill rust=orange green=clear navy=clear blue=clear
+ground flat  fills wet  rare 45% wet_a wet_b
+     edges orange=fill sand=fill rust=orange green=clear navy=clear blue=clear
+ground pool  fills water  rare 50% water_b
+     edges orange=fill sand=fill rust=snow green=orange navy=orange blue=clear
+ground heaps  fills heap  rare 70% heap_b heap_c
+     edges orange=fill sand=fill rust=fill green=purple navy=purple blue=clear
+ground heaps_deep  fills heap_a  rare 50% heap_d
+     edges orange=fill sand=fill rust=fill green=clear navy=clear blue=clear
+
+trees: a crown and a trunk, any crown on any trunk; the build joins them. "over" = how many px the
+  crown reaches down over the trunk, both in the middle; under the crown moved down by 2 px the
+  trunk is navy, its ink stays ink. crowns alone, row over row, are the roof of a wood
+c_his 16 3 2 2  mirror  box 0 0 32 29  cell 0 0 old 4 11  cell 1 0 old 5 11
+c_linden 19 0 3 4  mirror  box 1 6 38 44
+c_oak 22 0 4 3  mirror  box 2 8 54 40
+c_rowan 3 3 3 3  mirror  box 3 12 38 36
+c_poplar 30 2 2 4  mirror  box 10 2 22 62
+c_chestnut 0 3 3 3  mirror  box 0 6 48 42
+c_shorepine 14 0 5 3  mirror  box 13 5 60 28
+t_his 9 3 2 3  mirror  stands 47  box 0 11 32 37  cell 0 1 old 4 13  cell 1 1 old 5 13
+     cell 0 2 old 4 14  cell 1 2 old 5 14
+t_stout 26 2 4 3  mirror  stands 47  box 11 12 39 36
+t_thin 11 3 3 2  mirror  stands 31  box 13 0 20 32
+t_red 6 3 3 3  mirror  stands 47  box 10 4 25 44
+t_birch 19 4 1 2  mirror  stands 31  box 0 2 16 30
+tree his  c_his on t_his  over 2
+tree linden  c_linden on t_his  over 8
+tree oak  c_oak on t_stout  over 8
+tree rowan  c_rowan on t_thin  over 8
+tree poplar  c_poplar on t_thin  over 14
+tree chestnut  c_chestnut on t_stout  over 8
+tree shorepine  c_shorepine on t_red  over 8
+
+other looks of the crowns and trunks, by swap
+c_his_gold  of c_his  swap sand=orange lime=sand green=lime navy=green
+c_linden_silver  of c_linden  swap sand=snow lime=sky
+c_oak_copper  of c_oak  swap lime=orange green=rust navy=wine
+c_rowan_maple  of c_rowan  swap lime=orange green=red navy=wine
+c_poplar_autumn  of c_poplar  swap lime=orange green=rust navy=wine
+c_chestnut_cool  of c_chestnut  swap sand=lime lime=green green=navy navy=ink
+c_shorepine_own  of c_shorepine  swap lime=sand green=lime navy=green ink=navy  outline
+any other of these ramps fits any crown (lit, body, comb, gap): swap by the crown's own.
+  own: sand lime green navy
+  night: lime green navy ink
+  gold: orange sand lime green
+  silver: snow sky green navy
+  maple: sand orange red wine
+  copper: orange rust wine ink
+  cool: lime green navy ink
+  autumn: sand orange rust wine
+  crowns drawn in own: his linden rowan poplar chestnut; in night: oak shorepine
+
+giants: a root, over it the middle again and again, 48 px a time, to the top of the view.
+  heights in a middle count from its lowest row: add 48 for each one under it.
+  a giant stump is a root with the disc on it, the disc's lowest row 26 px over the root's feet.
+  cherry bark: bands laid over it every 17 px, in turn, a third of them mirrored.
+  far = the row behind: the same pieces one step darker, no bands
+root_red 0 0 8 3  stands 47
+mid_red 8 0 6 3  repeat_y
+disc 26 0 6 2  cell 4 0 mirror 1 0  cell 5 0 mirror 0 0  cell 5 1 mirror 0 1
+band_a 22 3 2 1  mirror  over cherry
+band_b 24 3 2 1  mirror  over cherry
+root_red_far  of root_red  swap orange=rust rust=wine wine=navy navy=ink
+mid_red_far  of mid_red  swap orange=rust rust=wine wine=navy navy=ink  repeat_y
+root_cherry  of root_red  swap orange=rust rust=wine wine=navy navy=wine
+root_cherry_far  of root_red  swap orange=wine rust=navy wine=ink
+mid_cherry  of mid_red  swap orange=rust rust=wine wine=navy navy=wine  repeat_y
+mid_cherry_far  of mid_red  swap orange=wine rust=navy wine=ink  repeat_y
+root_drowned  of root_red  swap orange=blue rust=navy wine=navy navy=ink
+root_drowned_far  of root_red  swap orange=navy rust=ink wine=ink navy=ink
+mid_drowned  of mid_red  swap orange=blue rust=navy wine=navy navy=ink  repeat_y
+mid_drowned_far  of mid_red  swap orange=navy rust=ink wine=ink navy=ink  repeat_y
+great tree  root_red at -52 0  root_red at 52 0  root_red at 0 14
+     each with its middles; x y in px, the last one in front
+
+strands: hang from the top, the lowest row moves most (sways top = the top row stays). hung higher
+  = shorter. in front every 6 to 8 px, behind them the far ones every 15 px
+strand0 14 3 1 5  sways top
+strand0_far  of strand0  swap wine=navy orange=rust purple=navy pink=purple peach=purple snow=pink
+     sways top
+strand1 15 3 1 5  sways top
+strand1_far  of strand1  swap wine=navy orange=rust purple=navy pink=purple peach=purple snow=pink
+     sways top
+strand2 18 3 1 4  sways top
+strand2_far  of strand2  swap wine=navy orange=rust purple=navy pink=purple peach=purple snow=pink
+     sways top
+
+loose things
+hatch 2 0 1 1 old  flat
+sprout 1 46 1 1 old  flat
+fl0 2 46 1 1 old  flat
+fl1 3 46 1 1 old  flat
+fl2 4 46 1 1 old  flat
+sun 0 11 1 2 old  stands 31
+rock 1 55 1 1 old  stands 15
+bush 2 55 1 1 old  stands 15
+reeds 53 48 1 2 old  stands 31
+pine 92 16 2 4 old  stands 63
+birch 94 16 2 4 old  stands 63
+willow 96 16 3 4 old  stands 63
+stump 99 16 1 1 old  stands 15
+log 100 16 2 1 old  stands 15
+litter 6 6 1 1  flat
+stones 9 6 1 1  flat
+petal 8 6 1 1  flat
+tufts 11 6 1 1  flat
+tuftg 10 6 1 1  flat
+falling 26 5 1 1  sixteen single petals in the air, 4 x 4 px each

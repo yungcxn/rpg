@@ -13,6 +13,7 @@ const key_bias = @import("key_bias.zig");
 const fight = @import("fight.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_blade = @import("fight/blade.zig");
+const view_fight_status = @import("fight/status.zig");
 const lantern = @import("../system/world/lantern.zig");
 const player_carry = @import("player/carry.zig");
 const rewind = @import("fight/rewind.zig");
@@ -67,9 +68,11 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             &game.player,
             &game.carry,
             figure,
-        ) orelse dusked(&game.player, player_look.drawn(&game.player, figure), game.hour());
+        ) orelse coated(&game.player, player_look.drawn(&game.player, figure), game.hour());
         const bodied = !game.player.niche.gone and mist_step.whole(&game.player);
-        if (bodied) sorted.add_keyed(body, feet_key);
+        const tinted = view_fight_status.tinted(&game.statuses, game.tick, .player, false, body);
+        if (bodied) sorted.add_keyed(tinted, feet_key);
+        view_fight_status.add_player(sorted, &game.statuses, game.tick, body, feet_key);
         const bow_light = player_look.glow(&game.player, body);
         if (bow_light) |light| sorted.add_keyed(light, feet_key + key_bias.lit);
         view_form.add(sorted, game, look.draw_t, body, feet_key);
@@ -114,15 +117,16 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
     return wade;
 }
 
-// the vampire's violet dusk dithered in as the night comes, in its own colours whatever the light
-// (lit, the night turned it all ink); his white flashes left alone
-fn dusked(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
-    if (player.form != .vampire or player.mode == .morph or player.flinching()) return body;
-    var night_cell: layout.Cell = @bitCast(body.cell);
-    night_cell.ticks = @intFromFloat(@round(lighting.night_share(hour) * layout.mix_whole));
-    if (night_cell.ticks == 0) return body;
-    var out = cell.unlit(body);
-    out.cell = @bitCast(night_cell);
+// the vampire's violet night coat dithered in as the night comes, in its own colours whatever the
+// light (lit, the night turned it all ink); the change and a blow's flash stay in the light
+fn coated(player: *const Player, body: layout.Sprite, hour: f32) layout.Sprite {
+    if (player.drawn_id() != .vampire) return body;
+    const day = 1 - lighting.night_share(hour);
+    var coat: layout.Cell = @bitCast(body.cell);
+    coat.ticks = @intFromFloat(@round(day * layout.mix_whole));
+    const in_light = coat.ticks == layout.mix_whole or player.mode == .morph or player.flinching();
+    var out = if (in_light) body else cell.unlit(body);
+    out.cell = @bitCast(coat);
     return out;
 }
 

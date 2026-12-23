@@ -266,13 +266,15 @@ fn skeleton(place: Place, pose: Pose, which: Which) [6][2]f64 {
             const s = trig.sin(lift);
             q = .{ q[0] * c - q[1] * s, q[0] * s + q[1] * c };
         }
-        p.* = .{ place.shoulder[0] + q[0], @min(lowest, place.shoulder[1] + q[1]) };
+        const wide = place.wide;
+        p.* = .{ place.shoulder[0] + q[0] * wide, @min(lowest, place.shoulder[1] + q[1] * wide) };
     }
     return points;
 }
 
-/// where a wing hangs: the shoulder and the grass under his feet
-pub const Place = struct { view: View, shoulder: [2]f64, ground: f64 };
+/// where a wing hangs: the shoulder and the grass under his feet; `wide` as many times the first
+/// body level's wing
+pub const Place = struct { view: View, shoulder: [2]f64, ground: f64, wide: f64 = 1 };
 
 const Membrane = struct {
     shoulder: [2]f64,

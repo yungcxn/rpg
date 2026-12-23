@@ -1,0 +1,47 @@
+# the back, drawn new: one plain coat, half belt, the vent off the middle and only in the tail; letters of glyph.py, px of the 64x48 cell
+part back at 24 35
+.krrrrrrrrrrrrk.
+krrrrrrrrrrrrrwk
+krrrrrrrrrrrrrwk
+krrrrrrrrrrrrwwk
+krrrrrrrrrrrrwwk
+krrrrwwwwwwrrwwk
+krrrrrrrrrrrrwwk
+krrwrrrrrrrrrwwk
+krrwrrrrrrkrrwwk
+kwwwwwwwwwkwwwwk
+part legs at 27 43
+nnnnkknnnn
+nnnkkkknnn
+wwwwkkwwww
+wwwwkkwwww
+part hair at 26 28
+...nnnnnn...
+..nbbnnnnnk.
+.nbbnnnnnnnk
+.nbnnnnnnnnk
+.nbnnnnnnnnk
+nbbnnnnnnnnk
+nnnnnnnnnnnk
+knnnnnnnnnkk
+.kknnknnkk..
+part plaitl at 24 33
+.kuk
+kuwk
+kwuk
+kuuk
+kuwk
+kwuk
+kssk
+kwk.
+.k..
+part plaitr at 36 33
+kuk.
+kwuk
+kuwk
+kuuk
+kwuk
+kuwk
+kssk
+.kwk
+..k.

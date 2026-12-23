@@ -89,7 +89,7 @@ test "talons: the wounds darken the mob and close one by one" {
     try t.expectEqual(@as(u3, 2), wounds(&game));
     try t.expectEqual(
         .dark,
-        view_fight_status.tint(&game.statuses, game.tick, 0),
+        view_fight_status.tint(&game.statuses, game.tick, .mob(0)),
     );
     var fell = false;
     var last = wounds(&game);

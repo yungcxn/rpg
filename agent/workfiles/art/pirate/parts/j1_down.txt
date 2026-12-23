@@ -1,0 +1,101 @@
+# he breathes with the bare chest, the coat stays; then the sleeves swing, each at its own time
+beat breath 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+beat left 0,0 0,0 -1,0 -1,0 0,0 0,0 0,0 0,0
+beat right 0,0 0,0 0,0 0,0 1,0 1,0 0,0 0,0
+beat head 0,0 0,0 0,0 0,1 0,1 0,1 0,0 0,0
+part back at 25 40 z -1
+wwwwwwwwwwwwww
+wwwwwwwwwwwwww
+wwwwwwwwwwwwww
+wwwwwwwwwwwwww
+kwwwwwwwwwwwwk
+part legs at 27 43 z 0
+nnnnkknnnn
+bnnkkkknnk
+wwwwkkwwww
+wwwwkkwwww
+part trunk at 27 35 move breath z 1
+kkkwwwwkkk
+kkwwwwwwkk
+uoooooooou
+oooooooooo
+oooouuoooo
+oooooooooo
+oooooooouu
+uoooooouuu
+part belt at 27 43 z 4
+uuuuuwwwww
+kkkkkkkkkk
+part coatl at 20 36 z 3
+.rrrrrrk
+rrrrrrwk
+rrrkrrwk
+.kkkrrwk
+...krrwk
+...krrwk
+...krrwk
+...krrwk
+...krwwk
+part coatr at 36 36 z 3
+krrrrrw.
+krrrrrww
+krrwkrww
+krrwkkk.
+krrwk...
+krrwk...
+krrwk...
+krrwk...
+krwwk...
+part sleevel at 18 38 move left z 4
+.krrw
+.rrrw
+.rrwk
+.rrwk
+.rrwk
+.rrwk
+.rwwk
+part sleever at 41 38 move right z 4
+rrwk.
+rrww.
+krrw.
+krrw.
+krrw.
+krrw.
+krww.
+part face at 26 32 move head z 8
+kkwoooooookk
+kkowwoowwokk
+.kkWkookWkk.
+.kkwoooowkk.
+part hair at 26 25 on face z 9
+...nnnnnn...
+..nbbnnnnnk.
+.nbbnnnnnnkk
+.nbnnknnnknk
+nnnnknnnknnk
+nnkkooookknk
+nkoooooooonk
+part tail at 38 32 on face z 9
+nk
+nk
+nk
+nk
+kk
+part fill at 22 31 z -1
+...kk..........kk...
+...kk..........kk...
+...kk..........kk...
+...kk..........kk...
+...kk..........kk...
+....................
+....................
+....................
+k..................k
+k..................k
+part gun1 at 28 39 on trunk z 6
+.kk.....
+koukkk..
+kuuyyyk.
+.kkbbbbk
+...kkkk.
+

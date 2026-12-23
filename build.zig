@@ -115,6 +115,8 @@ const Libs = struct {
     blade_room: *std.Build.Module,
     // the blade pack's names and layout (its blob is embedded lazily, so the bakes import it)
     blade_pack: *std.Build.Module,
+    mob_pack: *std.Build.Module,
+    vampire_pack: *std.Build.Module,
     // the art libs (tool/art.zig) the build's bakes and the agent's tools share
     art: *std.Build.Module,
     // -Ddev (kb/design/code.txt dev mode): the exe plus the game library it reloads, F1/F2/F3,
@@ -154,6 +156,18 @@ const Libs = struct {
                     .{ .name = "blade_room", .module = blade_room },
                 },
             }),
+            .mob_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/mob/pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
+            .vampire_pack = b.createModule(.{
+                .root_source_file = b.path("src/game/art/form/vampire/pack.zig"),
+                .imports = &.{
+                    .{ .name = "blob", .module = blob },
+                },
+            }),
             .art = b.createModule(.{
                 .root_source_file = b.path("tool/art.zig"),
                 .imports = &.{
@@ -176,6 +190,8 @@ const Pngs = struct {
     elevation: std.Build.LazyPath,
     menu: std.Build.LazyPath,
     blade_pack: std.Build.LazyPath,
+    mob_pack: std.Build.LazyPath,
+    vampire_pack: std.Build.LazyPath,
     tool: *std.Build.Module,
 };
 
@@ -185,6 +201,8 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "blade_room", .module = libs.blade_room },
         .{ .name = "blade_pack", .module = libs.blade_pack },
+        .{ .name = "mob_pack", .module = libs.mob_pack },
+        .{ .name = "vampire_pack", .module = libs.vampire_pack },
         .{ .name = "png", .module = libs.png },
         .{ .name = "image", .module = libs.image },
         .{ .name = "palette", .module = libs.palette },
@@ -217,12 +235,21 @@ fn derive(b: *std.Build, libs: Libs, engine: tools_engine.Table) Pngs {
     for (names_in(b, "assets/cyborg", ".png")) |arm| {
         run.addPrefixedFileArg("--bodies=", b.path(b.fmt("assets/cyborg/{s}.png", .{arm})));
     }
+    for (names_in(b, "assets/mobs", ".png")) |mob| {
+        run.addPrefixedFileArg("--mob=", b.path(b.fmt("assets/mobs/{s}.png", .{mob})));
+    }
+    for (names_in(b, "assets/vampire", ".png")) |level| {
+        run.addPrefixedFileArg("--vampire=", b.path(b.fmt("assets/vampire/{s}.png", .{level})));
+    }
+    run.addPrefixedFileArg("--vampire_marks=", b.path("assets/vampire/marks.txt"));
     return .{
         .sheet = run.addPrefixedOutputFileArg("--out_sheet=", "sheet.png"),
         .normals = run.addPrefixedOutputFileArg("--out_normals=", "normals.png"),
         .elevation = run.addPrefixedOutputFileArg("--out_elevation=", "elevation.png"),
         .menu = run.addPrefixedOutputFileArg("--out_menu=", "menu.png"),
         .blade_pack = run.addPrefixedOutputFileArg("--out_blade_pack=", "blade_pack.bin"),
+        .mob_pack = run.addPrefixedOutputFileArg("--out_mob_pack=", "mob_pack.bin"),
+        .vampire_pack = run.addPrefixedOutputFileArg("--out_vampire_pack=", "vampire_pack.bin"),
         .tool = tool,
     };
 }
@@ -237,6 +264,8 @@ const Blobs = struct {
     sfx_adpcm: std.Build.LazyPath,
     overworld: std.Build.LazyPath,
     blade_pack: std.Build.LazyPath,
+    mob_pack: std.Build.LazyPath,
+    vampire_pack: std.Build.LazyPath,
 
     fn embed(blobs: Blobs, m: *std.Build.Module) void {
         inline for (@typeInfo(Blobs).@"struct".field_names) |field| {
@@ -314,6 +343,8 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .sfx_adpcm = run_sfx.addOutputFileArg("sfx.adpcm"),
             .overworld = overworld(b, libs, engine, recipes, sheet_bin),
             .blade_pack = pngs.blade_pack,
+            .mob_pack = pngs.mob_pack,
+            .vampire_pack = pngs.vampire_pack,
         },
         .derive = pngs.tool,
         .sheet = sheet_tool,

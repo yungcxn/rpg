@@ -47,7 +47,9 @@ facts of this sheet:
   the build packs assets/blades specs under it, kb/blade-atlas.txt); 144-159 the leopard
   (src/game/art/form/leopard.zig; 104-169 rows 144-155 used). Tile coordinates are u8 (255 max per
   axis); rows 160 on are the build's blade pack.
-- Sheet rows: 6-9 particle shapes (cols 0-31: 8 shapes, 2 per row, one cell per palette
+  The packed mobs (assets/mobs/<mob>.png) fill the blocks listed as free in
+  src/game/art/mob/pack.zig: a drawn px there fails the build; a lane that needs one takes it out
+  of the list, the pack moves.
   color, the pixel at 2,13 is the origin; the seed shape two-tone: its color plus
   palette.warm above; particles.shape_cell, flat normals at height 0 by the build:
   assets/derived.txt), 42-43 dummy, straw, stamina pieces (copied from the

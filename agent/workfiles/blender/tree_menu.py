@@ -1229,7 +1229,10 @@ def vampire():
              (("swarm_2", "swarm_3"), 143, (-19, -69), 2),
              (("vein_2", "vein_3"), 177, (-18, -80), 3),
              (("shadow_2", "shadow_3"), 214, (-20, -71), 2),
-             (("forge_2", "forge_3"), 249, (-19, -75), 3), (("shield_2",), 286, (-13, -34), 1)]
+             (("forge_2", "forge_3"), 249, (-19, -75), 3),
+             (("coat_2", "coat_3"), 286, (-13, -34), 1)]
+    # the last cane grew on past its old tip: its level 2 stands where the tip was
+    onward = {"coat_2": ((-20, -50), (-30, -65))}
     L0 = length(pts)
     for ids, s, (ox, oy), bow in canes:
         q, t = at_s(pts, s)
@@ -1237,13 +1240,16 @@ def vampire():
         r0 = min(8.0, 0.6 * (24 + (7 - 24) * (s / L0) ** 0.6))
         way = [q, add(q, (ox * 0.1 + bow, -3, -oy * 0.38)),
                add(q, (ox * 0.45 + bow * 0.7, -5, -oy * 0.74)), end]
+        old = spline(way)
+        way += [add(q, (x, -6, -y)) for x, y in onward.get(ids[0], ())]
+        light = (26, 50) if ids[0] in onward else (18, 40)
         shape = {"seed": 160 + s, "flare": 0.8, "power": 0.6, "taper": (12, 0.8)}
         pair = len(ids) == 2
         # red_eyes stands where the bough is still trunk bark, the rest grow out of its dark
         dark = ids[0] != "red_eyes"
         sp = tube(f"vamp_{ids[0]}", way, r0, 2.2, "bark_dark" if dark else "bark", **shape)
         if dark:
-            tube(f"vamp_{ids[0]}_light", way, r0, 2.2, "bark", collar=0.0, grow=(18, 40), **shape)
+            tube(f"vamp_{ids[0]}_light", way, r0, 2.2, "bark", collar=0.0, grow=light, **shape)
         Ls = length(sp)
         thorns = 7 if pair else 3
         for k in range(thorns):
@@ -1255,7 +1261,10 @@ def vampire():
             cone(f"vamp_{ids[0]}_thorn{k}", add(c, mul(n, side * rr * 0.5)),
                  add(add(c, mul(n, side * (rr + 7))), add(mul(tt, 5), (0, -3, 0))), 2.2, "thorn")
         if pair:
-            node(ids[0], "vampire", sp, Ls * 0.5)
+            if ids[0] in onward:
+                node(ids[0], "vampire", old, length(old) - 1)
+            else:
+                node(ids[0], "vampire", sp, Ls * 0.5)
         node(ids[-1], "vampire", sp, Ls - 1, prev=ids[0] if pair else None)
     for k in range(int((L0 - out - 34) / 14) + 1):
         s = out + 30 + k * 14

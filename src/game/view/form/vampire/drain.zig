@@ -3,7 +3,6 @@
 const Game = @import("../../../Game.zig");
 const Player = @import("../../../Player.zig");
 const Talons = @import("../../../system/weapon/Talons.zig");
-const art_form_vampire = @import("../../../art/form/vampire.zig");
 const player_look = @import("../../../player/look.zig");
 const fixed = @import("engine:fixed.zig");
 const cull = @import("engine:cull.zig");
@@ -29,7 +28,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
     if (player.mode != .attack or player.spec().motion != .drain) return;
     const talons = &game.runs.talons;
     const level = Talons.drain_level(player);
-    const level_index = @min(player.gain, art_form_vampire.drain_hands.len - 1);
+    const level_index = @min(player.gain, 1);
     const frame = game.tick / tick_frames;
     // facing up the hands reach away behind the body
     const key = if (player.dir == .up) feet_key - over else feet_key + over;
@@ -42,7 +41,7 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
     const toward: [2]f64 = if (flowing) mob_point(game, target) else .{ 0, 0 };
 
     var palms: [2][2]f64 = undefined;
-    for (0..level.hands) |hand| palms[hand] = palm(player, body, level_index, hand);
+    for (0..level.hands) |hand| palms[hand] = palm(player, body, hand);
 
     for (talons.drops) |drop| {
         if (!drop.live or !mobs.alive(drop.mob)) continue;
@@ -86,27 +85,15 @@ pub fn add(sorted: *Sorted, game: *const Game, body: layout.Sprite, feet_key: f3
 }
 
 // the hand's palm this frame in world px (the export's marks), mirrored facing left
-fn palm(player: *const Player, body: layout.Sprite, level: usize, hand: usize) [2]f64 {
-    const facing: usize = switch (player.dir) {
-        .down => 0,
-        .up => 1,
-        .right, .left => 2,
-    };
-    const frame = player_look.frame(player);
-    const taut = player.niche.taut and player.move == .charge;
-    const hands = if (taut)
-        &art_form_vampire.grip_hands[facing]
-    else
-        &art_form_vampire.drain_hands[level][facing];
-    const px = hands[frame][hand];
-    const cell_w = art_form_vampire.drain_cell_px;
-    const x: f64 = @floatFromInt(if (player.dir == .left) cell_w - 1 - px[0] else px[0]);
+fn palm(player: *const Player, body: layout.Sprite, hand: usize) [2]f64 {
+    const marks = player_look.marks(player);
+    const at = player_look.marked(player, body, if (hand == 0) marks.hand else marks.hand_l);
     const lead: f64 = switch (player.dir) {
         .right => 2,
         .left => -2,
         .up, .down => 0,
     };
-    return .{ body.x + x + lead, body.y + @as(f64, @floatFromInt(px[1])) };
+    return .{ at[0] + lead, at[1] };
 }
 
 // level 2's talons grow out of the palm: from the side the left hand's a little lower, facing up

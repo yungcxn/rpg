@@ -29,9 +29,10 @@ pub const row: Form = .{
     .kit = &kit,
 };
 
+// one set of strips: the level worn picks the png they are drawn from (player/look.zig)
 const levels = [1]Form.Cells{.{
     .look = art_form_vampire.look,
-    .morph = art_form_vampire.morph,
+    .morph = art_form_vampire.morph(),
     .change_in = &art_form_vampire.change_in,
     .change_out = &art_form_vampire.change_out,
 }};

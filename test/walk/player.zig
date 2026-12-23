@@ -33,10 +33,12 @@ comptime {
         .ledge_hop = "the walk's open ground has no ledge",
         .grip = "the walk has no mob to grip the player",
         .scariness = "the wolf's cells: drawing only",
+        .coat = "the vampire's body level: drawing, and the blood fed by systems outside update",
         .gain = "the held weapon's body row (drawing) and the rush's length (position only)",
         .trail = "the dash trail: drawing only (check_forms bounds its length)",
         .trail_len = "the dash trail: drawing only (check_forms bounds it)",
         .events = "this tick's outputs, cleared by every update",
+        .lags = "the walk never slows him: false throughout (system/fight/test_ail.zig slows him)",
         .blood = "the vampire's stacks, fed and spent by systems outside Player.update",
     });
 }

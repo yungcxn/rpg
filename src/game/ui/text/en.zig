@@ -472,9 +472,13 @@ pub const strings: Strings = .{
             .name = "Bloodslash 3 of 3",
             .about = "The longest sword, a whirl that shoots blades.",
         },
-        .shield_2 = .{
-            .name = "Blood shield 2 of 2",
-            .about = "A bigger sphere that fades slower and pushes.",
+        .coat_2 = .{
+            .name = "Vampire coat 2 of 3",
+            .about = "A wide coat: holds 4 blood, heals and lasts more.",
+        },
+        .coat_3 = .{
+            .name = "Vampire coat 3 of 3",
+            .about = "The great cape: holds 5 blood, heals and lasts more.",
         },
         .scariness_2 = .{
             .name = "Scariness 2 of 3",
@@ -519,7 +523,6 @@ pub const strings: Strings = .{
             .vein_leash = "Veinleash",
             .abyss_shadow = "Shadow",
             .blood_forge = "Bloodslash",
-            .blood_shield = "Blood shield",
             .howl = "Howl",
         }),
         .unknown = "Unknown",

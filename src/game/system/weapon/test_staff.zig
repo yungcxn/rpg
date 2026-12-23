@@ -153,7 +153,7 @@ test "staff: a shot from behind and a claw pass the wheel, and one left early dr
         } else {
             const from = game.player.feet_middle() + fixed.from_px(.{ 20, 0 });
             game.step(.empty);
-            hurt.by_mob(game.make_scene(), 20, from, .claw);
+            _ = hurt.by_mob(game.make_scene(), 20, from, .claw);
         }
         for (0..20) |_| game.step(.empty);
         try t.expect(game.vitals.health < health);

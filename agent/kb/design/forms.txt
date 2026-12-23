@@ -270,7 +270,7 @@ design forms: the user's decisions on the forms (morphs)
   As built (2026-12-21, the session's numbers): held a second on its mob at level 3 the threads
   pull taut (it drinks on); let go the grip: 12 hp a wound and a tenth a level, 6 ticks apart,
   the mob thrown back, then a stack and 4 hp home a wound. Level 3 reaches 88 px. Tree node
-  drain_3, cost 3 (the world's enhancers 129). A mob he fells sheds no scrap, oil or sparks
+  drain_3, cost 3. A mob he fells sheds no scrap, oil or sparks
   (they read as balls): its wounds burst in his own look.
   Grip verdict (the user 2026-12-21, page vampire-grip): the drain pulls thick blood up a narrow
   throat, gurgling, a swallow at the top; the grip is the crush, a fist cracking shut and a wet
@@ -389,6 +389,13 @@ design forms: the user's decisions on the forms (morphs)
   stacks at level 1, 2, 3, still 10 % a stack) and two stats: healing (every drop he drinks) and
   the time as vampire (the form bar drains slower), about a tenth a level, the session's numbers.
   No new passive, no more damage, no more speed ("nothing more").
+  The nodes (the user 2026-12-23): body 2 takes the place of blood shield 2, which goes (no code
+  read it, the shield maximum comes with the body), and a new twig grows off it for body 3.
+  As built (2026-12-23, the session's numbers): nodes coat_2 and coat_3, the tree costs 131 now.
+  Healing and the time as vampire a tenth a level, parts of an hp are kept, not lost. The wings are
+  12 % wider a level, the shield stands 1.5 px further out. The coat is violet at night, plum by
+  day, dithered over at dusk as before; the old cold body is gone. The red eyes' glows moved out
+  round the wider head: the ring 4 px, the day glow a px past each cheek, none from behind by day.
 - the turtle's heavy (the user 2026-12-23): the same for all his weapons, a toggle into shell mode:
   a press and he is in the shell, a press and he is out. What he does in there is open.
   None of the four idea trees was taken ("none, will do it later"): the rest waits for his turn.
@@ -400,7 +407,8 @@ design forms: the user's decisions on the forms (morphs)
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
   scarf, each with its three levels. Five hats, so up to five weapons, more than the 2 or 3 below;
-  which hat goes with which weapon is decided with the weapons (pirate-trees).
+  which hat goes with which weapon is decided with the weapons (pirate-weapons-page). His weapon
+  round goes ahead of the werewolf (the user 2026-12-23), graphics first, sound later.
 - the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
   skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the

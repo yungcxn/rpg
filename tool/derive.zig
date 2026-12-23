@@ -6,10 +6,12 @@
 // (src/game/art/base/Stamp.zig, derive/elevate.zig), the card binder (derive/card.zig) under the
 // menu's drawn rows, the cyborg arms' bodies (derive/arm_bodies.zig, assets/cyborg) right of the
 // sheet's drawn columns and under its rows, the blade pack (derive/blade_pack.zig, assets/blades)
-// under those;
+// under those, the vampire's levels (derive/vampire_pack.zig, assets/vampire), then the mobs
+// (derive/mob_pack.zig, assets/mobs) in the sheet's free tiles (derive/Free.zig);
 // each region is build output: the drawn pngs keep it empty, a drawn px there fails the build
 // usage: derive --<path>=<file> for every field of Paths, --blade=<spec> per blade spec in
-// blade_pack order, --bodies=<png> per arm of the cyborg that has one
+// blade_pack order, --bodies=<png> per arm of the cyborg that has one, --mob=<png> per packed mob,
+// --vampire=<png> per body level in order
 const std = @import("std");
 const png = @import("png");
 const art = @import("art");
@@ -23,6 +25,10 @@ const derive_card = @import("derive/card.zig");
 const derive_digits = @import("derive/digits.zig");
 const elevate = @import("derive/elevate.zig");
 const flat_normals = @import("derive/flat_normals.zig");
+const mobs_free = @import("mob_pack").free;
+const mob_pack = @import("derive/mob_pack.zig");
+const Free = @import("derive/Free.zig");
+const vampire_pack = @import("derive/vampire_pack.zig");
 const derive_run = @import("derive/run.zig");
 
 const Paths = struct {
@@ -36,8 +42,13 @@ const Paths = struct {
     out_elevation: []const u8,
     out_menu: []const u8,
     out_blade_pack: []const u8,
+    out_mob_pack: []const u8,
+    vampire_marks: []const u8,
+    out_vampire_pack: []const u8,
     blades: []const []const u8,
     bodies: []const []const u8,
+    mobs: []const []const u8,
+    vampire: []const []const u8,
 };
 
 const afterimage_rect = art.Rect.tiles(
@@ -94,6 +105,25 @@ pub fn main(init: std.process.Init) !void {
     try afterimage.bake(arena, .{ sheet, normals, elevation });
     for (flats) |rect| flat_normals.flatten(sheet, normals, rect);
     for (plateaus) |plateau| try elevate.bake(arena, sheet, elevation, plateau.rect);
+    const mobs = try arena.alloc(mob_pack.Source, paths.mobs.len);
+    for (mobs, paths.mobs) |*mob, path| mob.* = .{
+        .mob = mob_pack.mob_of(path) orelse {
+            std.log.err("derive: {s}: no packed mob of that name (art/mob/pack.zig)", .{path});
+            return error.UnknownMob;
+        },
+        .img = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited)),
+    };
+    const tile = art.Grid.tile_px;
+    var free: Free = try .of(arena, sheet.w / tile, sheet.h / tile, &mobs_free);
+    var vampire: [vampire_pack.levels]png.Rgba = undefined;
+    if (paths.vampire.len != vampire.len) return error.VampireLevels;
+    for (&vampire, paths.vampire) |*img, path| {
+        img.* = try png.decode(arena, try cwd.readFileAlloc(io, path, arena, .unlimited));
+    }
+    const marks = try cwd.readFileAlloc(io, paths.vampire_marks, arena, .unlimited);
+    const vampire_table =
+        try vampire_pack.lay(arena, sheet, &free, &vampire, try vampire_pack.parse_marks(marks));
+    const mob_table = try mob_pack.lay(arena, sheet, &free, mobs);
     const cards = try derive_card.draw(arena, menu);
     const above = try derive_blade_pack.under(
         arena,
@@ -115,6 +145,8 @@ pub fn main(init: std.process.Init) !void {
     const full = try derive_blade_pack.under(arena, above, blades.img);
 
     try cwd.writeFile(io, .{ .sub_path = paths.out_blade_pack, .data = blades.bin });
+    try cwd.writeFile(io, .{ .sub_path = paths.out_mob_pack, .data = mob_table });
+    try cwd.writeFile(io, .{ .sub_path = paths.out_vampire_pack, .data = vampire_table });
     const outs = [_]struct { png.Rgba, []const u8 }{
         .{ full, paths.out_sheet },
         .{ try arm_bodies.widened(arena, normals), paths.out_normals },
@@ -131,9 +163,11 @@ pub fn main(init: std.process.Init) !void {
 // unknown argument or the missing path
 fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !Paths {
     const names = @typeInfo(Paths).@"struct".field_names;
-    var found: [names.len - 2]?[]const u8 = @splat(null);
+    var found: [names.len - 4]?[]const u8 = @splat(null);
     var blades: std.ArrayList([]const u8) = .empty;
     var bodies: std.ArrayList([]const u8) = .empty;
+    var mobs: std.ArrayList([]const u8) = .empty;
+    var vampire: std.ArrayList([]const u8) = .empty;
     next: for (args) |arg| {
         if (std.mem.startsWith(u8, arg, "--blade=")) {
             try blades.append(arena, arg["--blade=".len..]);
@@ -141,6 +175,14 @@ fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !
         }
         if (std.mem.startsWith(u8, arg, "--bodies=")) {
             try bodies.append(arena, arg["--bodies=".len..]);
+            continue;
+        }
+        if (std.mem.startsWith(u8, arg, "--mob=")) {
+            try mobs.append(arena, arg["--mob=".len..]);
+            continue;
+        }
+        if (std.mem.startsWith(u8, arg, "--vampire=")) {
+            try vampire.append(arena, arg["--vampire=".len..]);
             continue;
         }
         inline for (names[0..found.len], &found) |name, *path| {
@@ -162,6 +204,8 @@ fn parse(arena: std.mem.Allocator, args: []const []const u8, bad: *[]const u8) !
     }
     paths.blades = blades.items;
     paths.bodies = bodies.items;
+    paths.mobs = mobs.items;
+    paths.vampire = vampire.items;
     return paths;
 }
 
@@ -193,15 +237,20 @@ test "a drawn px in a derived region is refused; paths by name, blades in order"
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     var args: std.ArrayList([]const u8) = .empty;
-    inline for (@typeInfo(Paths).@"struct".field_names[0..10]) |name| {
+    inline for (@typeInfo(Paths).@"struct".field_names[0..13]) |name| {
         try args.append(arena.allocator(), "--" ++ name ++ "=" ++ name ++ ".x");
     }
-    try args.appendSlice(arena.allocator(), &.{ "--blade=a", "--bodies=c", "--blade=b" });
+    try args.appendSlice(
+        arena.allocator(),
+        &.{ "--blade=a", "--bodies=c", "--blade=b", "--mob=d", "--vampire=e" },
+    );
     var bad: []const u8 = "";
     const paths = try parse(arena.allocator(), args.items, &bad);
     try std.testing.expectEqualStrings("out_menu.x", paths.out_menu);
     try std.testing.expectEqualStrings("b", paths.blades[1]);
     try std.testing.expectEqualStrings("c", paths.bodies[0]);
+    try std.testing.expectEqualStrings("d", paths.mobs[0]);
+    try std.testing.expectEqualStrings("e", paths.vampire[0]);
     try std.testing.expectError(error.MissingPath, parse(arena.allocator(), args.items[1..], &bad));
     try std.testing.expectEqualStrings("sheet", bad);
 }
@@ -214,4 +263,7 @@ test {
     _ = derive_run;
     _ = elevate;
     _ = flat_normals;
+    _ = mob_pack;
+    _ = Free;
+    _ = vampire_pack;
 }

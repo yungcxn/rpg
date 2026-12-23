@@ -22,6 +22,7 @@ const fight_form_vampire = @import("fight/form/vampire.zig");
 const weapon_set = @import("fight/form/vampire/weapon_set.zig");
 const fight_form_vampire_bloodslash = @import("fight/form/vampire/bloodslash.zig");
 const world_grid = @import("world/grid.zig");
+const Slow = @import("entity/Status/Slow.zig");
 const branch = @import("fight/branch.zig");
 const player_pace = @import("player/pace.zig");
 const CameraLag = @import("player/CameraLag.zig");
@@ -81,8 +82,14 @@ pub const Input = struct {
     carry: i32 = 0,
     // a held charge may walk (the vampire's drain only from its level 2)
     charge_walks: bool = true,
+    // the quarters of speed a slowed walk or run keeps, and whether this tick is a turn: off it
+    // an attack stands still, a roll never slows
+    pace: u8 = Slow.quarters,
+    acts: bool = true,
 };
 
+// the body on the 16 x 32 sprite
+const body = [4]i32{ 3, 12, 10, 18 };
 const ledge_hop_ticks = 20;
 const hop_height = 10.0;
 const back_hop_height = 7.0;
@@ -160,6 +167,8 @@ ledge_hop: ?Hop = null,
 grip: ?i32 = null,
 form: fight_form.Id = .human,
 scariness: u3 = 0,
+// the vampire's body level, 1 the first (0: no tree told yet, drawn as the first)
+coat: u3 = 0,
 // the held weapon's levels over its first, set by the game: its body's look (player/look.zig)
 gain: u2 = 0,
 morph_to: fight_form.Id = .human,
@@ -189,6 +198,8 @@ rolling: combat.Roll = .{
     .stamina = 0,
 },
 niche: Niche = .{},
+// slowed, its attack stands still this tick: nothing of the weapon steps
+lags: bool = false,
 events: Events = .{},
 
 pub fn init(pos: @Vector(2, i32)) Player {
@@ -201,12 +212,15 @@ const flinch_knock = fixed.sub(0.2);
 
 pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.Solid) void {
     self.niche.gone = false;
+    // a press the weapon stood still for is still to come
+    const unheard = if (self.lags) self.events.pressed else null;
+    self.lags = false;
     self.arms.guard.lower();
     self.arms.lift = 0;
     self.last_step = fixed.len(self.pos - self.prev_pos);
     self.prev_pos = self.pos;
 
-    self.events = .{};
+    self.events = .{ .pressed = unheard };
     if (self.grip != null) return;
 
     if (self.ledge_hop) |*hop| {
@@ -248,7 +262,10 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
             self.set_mode(.idle);
             self.since_roll = 0;
         },
-        .attack => if (self.attack_tick(input, solid)) return,
+        .attack => {
+            self.lags = !input.acts;
+            if (self.lags or self.attack_tick(input, solid)) return;
+        },
         .morph => {
             self.mode_ticks += 1;
             if (self.mode_ticks < self.morph_len()) return;
@@ -638,10 +655,11 @@ fn free(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) void 
     self.niche.run_ticks = if (next == .run) self.niche.run_ticks +| 1 else 0;
     if (next == .run) self.since_run = 0;
     self.set_mode(next);
-    self.mode_ticks += 1;
+    self.mode_ticks += @intFromBool(input.acts);
 
     if (moving) {
-        const pace = if (next == .run) self.shape().run else self.shape().walk;
+        const full = if (next == .run) self.shape().run else self.shape().walk;
+        const pace = @divTrunc(full * input.pace, Slow.quarters);
         self.move_by(stride(input.x, input.y, self.dir, waded(pace, input.wade)), solid);
     }
 }
@@ -906,8 +924,43 @@ pub fn shape(self: *const Player) *const Form {
 }
 
 pub fn drawn_form(self: *const Player) *const Form {
-    if (self.mode != .morph) return self.shape();
-    return Form.forms.getPtrConst(if (self.morph_to == .human) self.form else self.morph_to);
+    return Form.forms.getPtrConst(self.drawn_id());
+}
+
+pub fn drawn_id(self: *const Player) fight_form.Id {
+    if (self.mode != .morph or self.morph_to == .human) return self.form;
+    return self.morph_to;
+}
+
+/// what the drawn form shows at its own level
+pub fn cells(self: *const Player) *const Form.Cells {
+    return self.drawn_form().cells(self.scariness);
+}
+
+/// the vampire's body level counted from 0
+pub fn coat_index(self: *const Player) usize {
+    return self.coat -| 1;
+}
+
+pub fn most_blood(self: *const Player) u3 {
+    return Blood.most(self.coat_index());
+}
+
+/// a blood stack more, up to what his body level holds; true when one came
+pub fn feed_blood(self: *Player) bool {
+    return self.blood.feed(self.most_blood());
+}
+
+/// the hp a drink of `hp` gives him at his body level
+pub fn drunk(self: *Player, hp: u16) u16 {
+    return self.blood.healed(hp, self.coat_index());
+}
+
+/// form time parts a tick: his own body levels stretch the vampire's (the user 2026-12-23)
+pub fn form_drain(self: *const Player) i32 {
+    const drain = self.shape().drain;
+    if (self.form != .vampire) return drain;
+    return @divExact(drain * (10 - @as(i32, @intCast(self.coat_index()))), 10);
 }
 
 pub fn morph_len(self: *const Player) u32 {
@@ -916,8 +969,8 @@ pub fn morph_len(self: *const Player) u32 {
 }
 
 pub fn change_beats(self: *const Player) ?[]const SheetStrip.Beat {
-    const cells = self.drawn_form().cells(self.scariness);
-    return if (self.morph_to == .human) cells.change_out else cells.change_in;
+    const shown = self.cells();
+    return if (self.morph_to == .human) shown.change_out else shown.change_in;
 }
 
 /// the spell the move lets go this tick; a charging cast still held at its wind up's end waits:
@@ -1007,6 +1060,12 @@ fn between(from: @Vector(2, i32), to: @Vector(2, i32), alpha: f32) @Vector(2, f3
     const was = fixed.px_float(from);
     const now = fixed.px_float(to);
     return was + (now - was) * @as(@Vector(2, f32), @splat(alpha));
+}
+
+/// the body's box in whole px, as what his statuses shed starts on it
+pub fn body_box(self: *const Player) [4]i32 {
+    const at = fixed.px(self.pos);
+    return .{ at[0] + body[0], at[1] + body[1], body[2], body[3] };
 }
 
 /// the feet's box in whole px, the box the slide moves

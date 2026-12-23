@@ -61,14 +61,12 @@ pub const ramps = [16]Ramp{
     .{ .down = .sky, .up = .snow },
 };
 
-// the vampire's cold noble at dusk (kb/design/forms.txt, the blend picked 2026-12-05): his lights
-// and his navy turn violet, sky to navy, all else stays. indexed by `Color`
-pub const dusk = blk: {
+// the vampire's coat by day (kb/design/forms.txt, his body levels): drawn violet, as it is at
+// night, it is plum in the light, all else stays: no other px of his is purple. indexed by `Color`
+pub const day_coat = blk: {
     var out: [16]Color = undefined;
     for (&out, 0..) |*to, i| to.* = @fromBackingInt(@intCast(i));
-    out[@backingInt(Color.snow)] = .purple;
-    out[@backingInt(Color.navy)] = .purple;
-    out[@backingInt(Color.sky)] = .navy;
+    out[@backingInt(Color.purple)] = .wine;
     break :blk out;
 };
 

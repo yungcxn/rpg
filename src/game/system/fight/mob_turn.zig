@@ -62,7 +62,6 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
         view,
         entity_mob.band_padding_px,
     );
-    const cover = &game_overworld.built.cover;
     const annoy = Annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
@@ -70,40 +69,52 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
             scene.statuses.clear(Status.Carrier.mob(i));
             continue;
         }
-        if (!scene.statuses.acts(Status.Carrier.mob(i))) continue;
-        if (limps(scene, i)) continue;
-        const winding = scene.mobs.state[i] == .windup;
-        const aim = annoy.aim(scene, i, player_at);
-        const event = scene.mobs.update(
-            i,
-            Annoy.point(scene, aim, player_at),
-            scene.tick,
-            solid,
-            cover,
-        );
-        if (winding and scene.mobs.state[i] != .windup)
-            _ = scene.statuses.spend(Status.Carrier.mob(i), .hamstrung);
-        const breathless = scene.statuses.breath.gone(.mob(i));
-        if (breathless and scene.mobs.state[i] == .windup) {
-            scene.mobs.stall(i);
-            continue;
+        for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
+            turn(scene, i, annoy, player_at, solid);
         }
-        const attacks = if (event) |fired| attack_events.contains(fired) else false;
-        if (attacks and misfire(scene, i, event.?)) continue;
-        if (attacks and breathless) {
-            scene.mobs.stall(i);
-            continue;
-        }
-        voice(scene, i, event, player_at);
-        steam(scene, i);
-        huff(scene, i);
-        special_effects(scene, i, event);
-        if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
-        if (body_blows(scene, i, player_at)) continue;
-        if (scene.mobs.lunging(i)) lunge(scene, i, aim);
     }
     poison(scene);
     burn(scene);
+}
+
+// one turn of mob i: an agile one takes two on some ticks
+fn turn(
+    scene: Scene,
+    i: usize,
+    annoy: Annoy,
+    player_at: @Vector(2, i32),
+    solid: *const world_grid.Tiles.Solid,
+) void {
+    if (limps(scene, i)) return;
+    const winding = scene.mobs.state[i] == .windup;
+    const aim = annoy.aim(scene, i, player_at);
+    const event = scene.mobs.update(
+        i,
+        Annoy.point(scene, aim, player_at),
+        scene.tick,
+        solid,
+        &game_overworld.built.cover,
+    );
+    if (winding and scene.mobs.state[i] != .windup)
+        _ = scene.statuses.spend(Status.Carrier.mob(i), .hamstrung);
+    const breathless = scene.statuses.breath.gone(.mob(i));
+    if (breathless and scene.mobs.state[i] == .windup) {
+        scene.mobs.stall(i);
+        return;
+    }
+    const attacks = if (event) |fired| attack_events.contains(fired) else false;
+    if (attacks and misfire(scene, i, event.?)) return;
+    if (attacks and breathless) {
+        scene.mobs.stall(i);
+        return;
+    }
+    voice(scene, i, event, player_at);
+    steam(scene, i);
+    huff(scene, i);
+    special_effects(scene, i, event);
+    if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
+    if (body_blows(scene, i, player_at)) return;
+    if (scene.mobs.lunging(i)) lunge(scene, i, aim);
 }
 
 // fading with distance unless its kind rings at full; a bang's blast
@@ -130,7 +141,7 @@ fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, i32)) bool {
     if (scene.mobs.state[i] == .roll) {
         if (!fixed.overlaps(scene.mobs.body_of(i), scene.player.feet())) return true;
         if (!hurt.allowed(scene)) return true;
-        hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i), .claw);
+        _ = hurt.by_mob(scene, crab_roll.hit_harm, scene.mobs.middle(i), .claw);
         const recover = scene.mobs.row(i).guard.?.then.recover;
         entity_mob_special.rolled_into(scene.mobs, i, recover);
         return true;
@@ -144,7 +155,7 @@ fn body_blows(scene: Scene, i: usize, player_at: @Vector(2, i32)) bool {
             scene.mobs.blasters.spend(i);
             return true;
         }
-        hurt.by_mob(scene, harm, middle, .blast);
+        _ = hurt.by_mob(scene, harm, middle, .blast);
         return true;
     }
     return false;
@@ -193,7 +204,7 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         grip.grab(scene, i);
         return;
     }
-    if (scene.mobs.row(i).decoy == null) hurt.by_mob(scene, harm, middle, .claw);
+    if (scene.mobs.row(i).decoy == null) _ = hurt.by_mob(scene, harm, middle, .claw);
     scene.mobs.landed(i);
 }
 
@@ -365,7 +376,7 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
         scene.parts.burst(.dust, ground, 1, 18, banger_dust_speed / 2, 0.3);
         scene.parts.burst(.zap, ground, banger_mouth_z / 2, 10, 1.6, 1.4);
         const in_ring = mobs.in_ring(i, scene.player.feet_middle());
-        if (in_ring and hurt.allowed(scene)) hurt.by_mob(scene, harm, middle_at, .blast);
+        if (in_ring and hurt.allowed(scene)) _ = hurt.by_mob(scene, harm, middle_at, .blast);
         return;
     }
     const cone = fixed.to_float(mobs.blasters.cone(i));
@@ -476,7 +487,7 @@ fn tripod_hit(scene: Scene, i: usize) void {
     const player_at = scene.player.feet_middle();
     scene.parts.burst(.spark, player_at, tripod_chest, 8, 1.4, 1);
     const way = fixed.unit_or(@as(@Vector(2, i32), line[1]) - line[0], .{ 0, 0 });
-    hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way, .shot);
+    _ = hurt.by_mob(scene, entity_mob_tripod.beam.harm, player_at - way, .shot);
 }
 
 const beam_sparks = 8;

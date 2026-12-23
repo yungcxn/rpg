@@ -15,7 +15,7 @@ const fight_form_vampire_vein = @import("../../../fight/form/vampire/vein.zig");
 const player_look = @import("../../../player/look.zig");
 const vampire_ink = @import("../../../art/form/vampire/ink.zig");
 const art_form_vampire_vein = @import("../../../art/form/vampire/vein.zig");
-const strips = @import("../../../art/form/vampire/strips.zig");
+const art_form_vampire = @import("../../../art/form/vampire.zig");
 const Layer = @import("../../fight/Layer.zig");
 const DotPen = @import("../../fight/DotPen.zig");
 const Stage = @import("Stage.zig");
@@ -123,35 +123,17 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
     sprite.* = cell.feet_up(sprite.*, @intFromFloat(std.math.clamp(stands, -32, 31)));
 }
 
-// the strips' marks by facing: down, up, from the side
-fn facing_of(player: *const Player) usize {
-    return switch (player.dir) {
-        .down => 0,
-        .up => 1,
-        .right, .left => 2,
-    };
-}
-
 // the whip hand in world px: the strip's mark in a move of the set, else the ready hand's
 fn hand_at(player: *const Player, body: layout.Sprite) [2]f64 {
-    const facing = facing_of(player);
-    const frame = player_look.frame(player);
-    const ready = strips.vein.lash_hands[facing][3];
     const moves = player.mode == .attack and player.fighter() == .vein and !player.flinching();
-    const hands = if (!moves) ready else hands: {
-        const motion = player.spec().motion;
-        if (motion == .haul) break :hands strips.vein.haul_hands[facing][frame];
-        if (motion == .tear) break :hands strips.vein.tear_hands[facing][frame];
-        const reels = motion == .reel or motion == .reel_hold;
-        if (reels) break :hands strips.vein.reel_hands[facing][frame];
-        break :hands strips.vein.lash_hands[facing][frame];
-    };
+    const ready = art_form_vampire.marks(art_form_vampire.body(.lash).get(player.dir), 3);
+    const marks = if (moves) player_look.marks(player) else ready;
     const lead: f64 = switch (player.dir) {
         .right => 1,
         .left => -1,
         .up, .down => 0,
     };
-    const at = spot(player, body, hands[0]);
+    const at = player_look.marked(player, body, marks.hand);
     // out of a move the coat hangs closed over the ready hand
     return .{ at[0] + if (moves) lead else -lead * coat_px, at[1] };
 }
@@ -164,18 +146,6 @@ fn holding_hand(seen: Seen, at: [2]f64) [2]f64 {
     const moves = seen.game.player.mode == .attack;
     if (moves or !across or at_side(seen, at[0]) == seen.side) return seen.hand;
     return .{ 2 * seen.stage.feet[0] - seen.hand[0], seen.hand[1] };
-}
-
-// a strip cell's px on the world, the cell's bottom on the body's
-fn spot(player: *const Player, body: layout.Sprite, px: [2]u8) [2]f64 {
-    const size: layout.Size = @bitCast(body.size);
-    const half = @as(f64, @floatFromInt(size.w)) * layout.tile_px / 2;
-    const cell_px = strips.cell_px;
-    const x = float(if (player.dir == .left) cell_px - 1 - px[0] else px[0]);
-    return .{
-        body.x + half - cell_px / 2 + x,
-        cull.bottom(body) - cell_px + float(px[1]),
-    };
 }
 
 // the vein's end in mob i: its heart, the middle of its body, off the ground with it
@@ -465,8 +435,8 @@ fn strains(seen: Seen, pen: Layer.Pen, body: layout.Sprite) void {
     const x = seen.stage.feet[0];
     if (slipped < 12) vampire_ink.dust(pen, x, seen.ground, slipped / tick_frames, 7);
     if (ticks >= fight_form_vampire_vein.tear_rip) return;
-    const faces = strips.vein.tear_faces[facing_of(player)];
-    const face = spot(player, body, faces[player_look.frame(player)]);
+    const at = player_look.marked(player, body, player_look.marks(player).eyes);
+    const face = [2]f64{ at[0], at[1] };
     art_form_vampire_vein.strain(pen, face, .{ x, seen.ground }, seen.side, seen.t);
 }
 

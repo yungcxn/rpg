@@ -811,6 +811,12 @@ pub const commands = [_]Command{
         .run = control_player.cmd_scariness,
     },
     .{
+        .name = "coat",
+        .usage = "coat <1..3> own the vampire's body levels up to that one",
+        .sim = true,
+        .run = control_player.cmd_coat,
+    },
+    .{
         .name = "node",
         .usage = "node <name> [off] own a skill tree node (red_eyes ..: nodes.Id tags), off " ++
             "drops it",
@@ -865,8 +871,9 @@ pub const commands = [_]Command{
     },
     .{
         .name = "status",
-        .usage = "status <i> <kind> [count] put count stacks (1 by default) of a status on " ++
-            "mob i, its rule's ticks and max; breathless: count seconds (review captures, tests)",
+        .usage = "status <i|player> <kind> [count] put count stacks (1 by default) of a " ++
+            "status on mob i or the player, its rule's ticks and max; breathless: count " ++
+            "seconds (review captures, tests)",
         .sim = true,
         .run = control_player.cmd_status,
     },

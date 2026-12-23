@@ -48,12 +48,17 @@ parallel sessions (the user 2026-12-23; the why: kb/design/dev.txt): sessions sh
 each says what it holds, the hook refuses the rest.
 - before the first edit of a job: zig run agent/tool/session.zig -- take <job> <path>.. with every
   place the planner role found (code is one seat: any path of src, assets, test, tool, proofs).
-  Refused: the two jobs are horrible side by side: tell the user at once who holds what, and offer
-  the next job of the board apart from it; never start it anyway, never wait in silence.
+  Refused: the two jobs are horrible side by side: never start it anyway, never wait in silence.
+- the code seat passes between the sessions by message, never over the user (the user 2026-12-23:
+  "so nobody waits on my go"): who wants it messages the others at work (ListAgents, SendMessage)
+  with the job, what it touches and how long; they agree on the order (what others wait on first,
+  then the short job, then the topic order). Who is done with a green gate drops the claim and
+  messages the next in line, and the rest who has it. Until then the waiting session does its
+  work apart from code. The user gets a question (Q&A tool, one session asks) only when the
+  sessions cannot settle it.
 - runs well together: one session on code, the others on pages, bodies, models, sounds to judge,
   plans, research. Two on code never.
-- a denied edit is not worked around (no sed, no python). Needed after all: ask the holder
-  (SendMessage, ListAgents) or the user.
+- a denied edit is not worked around (no sed, no python). Needed after all: ask the holder.
 - shared files (open.json, taste, kb, playbooks, plans, this file): read right before, one small
   exact edit, never the whole file written back.
 - agent/tool is held by the file, yet px, page and the hooks compile from it for everyone: every

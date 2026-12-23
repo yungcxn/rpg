@@ -66,7 +66,7 @@ reply_buf: [@max(1024, sim.lap.max_line)]u8 = undefined,
 pub const Error = error{ BadGive, RecordFailed };
 
 pub fn renderer_config() draw.Config {
-    return .{ .atlases = atlases(), .tints = sim.base_sheet.tints, .mix = sim.base_sheet.dusk };
+    return .{ .atlases = atlases(), .tints = sim.base_sheet.tints, .mix = sim.base_sheet.day_coat };
 }
 
 fn atlases() draw.Atlases {

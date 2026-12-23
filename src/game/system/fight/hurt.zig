@@ -5,6 +5,9 @@
 const health = @import("../../player/health.zig");
 const fixed = @import("engine:fixed.zig");
 const hp = @import("../../fight/hp.zig");
+const game_fight_status = @import("../../fight/status.zig");
+const recipe = @import("recipe");
+const Rng = @import("engine:Rng.zig");
 const game_overworld = @import("../../overworld.zig");
 const Scene = @import("../Scene.zig");
 const Guard = @import("../../fight/Guard.zig");
@@ -35,12 +38,45 @@ pub fn stopped(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind)
     return true;
 }
 
-/// a mob's hit aimed at the player: a guard or a worn perk may take it instead
-pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind) void {
-    if (stopped(scene, harm, from, kind)) return;
-    if (card_worn.soaks(scene, from)) return;
+/// a mob's hit aimed at the player: a guard or a worn perk may take it instead (false)
+pub fn by_mob(scene: Scene, harm: u16, from: @Vector(2, i32), kind: Guard.Kind) bool {
+    if (stopped(scene, harm, from, kind)) return false;
+    if (card_worn.soaks(scene, from)) return false;
     take(scene, harm, from);
+    return true;
 }
+
+/// a landed blow leaves a stack of `kind` on the player, heard as it catches
+pub fn afflict(scene: Scene, kind: game_fight_status.Kind, ticks: u16, max: u3) void {
+    scene.statuses.add(.player, kind, ticks, max);
+    const caught: recipe.Id = switch (kind) {
+        .burn => .ignite,
+        .poison => .sap_drip,
+        .slow => .mist_hiss,
+        .mend, .annoying, .gunk, .charge, .clap, .stun, .hamstrung, .wound, .agility => return,
+    };
+    scene.sounds.insert(caught);
+}
+
+/// what burn and poison take from the player this tick: no blow, no push, no cool down
+pub fn ail(scene: Scene) void {
+    const vitals = scene.vitals;
+    const burnt = scene.statuses.burn(.player);
+    const drained = scene.statuses.drain(.player, scene.player.feet_middle());
+    const before = vitals.health;
+    vitals.health -|= burnt + drained;
+    if (scene.statuses.stacks(.player, .burn) > 0) {
+        const roll = Rng.hash(scene.tick, crackle_salt);
+        if (roll % crackle_every == 0) scene.sounds.insert(.burn_crackle);
+    }
+    const drips = drained > 0 and before / drip_hp != vitals.health / drip_hp;
+    if (drips) scene.sounds.insert(.sap_drip);
+}
+
+const crackle_salt = 0x1c0;
+const crackle_every = 12;
+// a poisoned step is heard once every so many hp
+const drip_hp = 5;
 
 pub fn take(scene: Scene, harm: u16, from: @Vector(2, i32)) void {
     const vitals = scene.vitals;

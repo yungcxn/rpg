@@ -38,7 +38,7 @@ const Herd = @import("../entity/mob/Herd.zig");
 const test_util = @import("../system/test_util.zig");
 const Status = @import("../entity/Status.zig");
 const eye_radius = 18;
-pub const eye_color = 0xff7040;
+const eye_color = 0xff7040;
 
 const snow_color = 0xd8ecff;
 

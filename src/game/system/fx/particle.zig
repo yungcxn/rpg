@@ -300,7 +300,7 @@ pub fn spawn_embers(scene: Scene) void {
     parts.emit(.ember, at, flame.foot - flame.at[1], velocity);
 }
 
-// every `every` ticks over its stacks, offset by the mob's index times `phase`; a spray drifts
+// every `every` ticks over its stacks, offset by the carrier's place times `phase`; a spray drifts
 // `drift`, rises (or sinks) in `rise`, starts at a share of the body's height in `z`; charge
 // bursts instead; burning's flames and the wounds are drawn (view/fight/status.zig)
 const StatusParts = struct {
@@ -378,20 +378,23 @@ const status_parts = [_]StatusParts{
 pub fn spawn_status_parts(
     parts: *game_fx_particle.Pool,
     mobs: *const Mobs,
+    player_body: [4]i32,
     statuses: *const Status,
     tick: u32,
 ) void {
-    for (0..mobs.n) |i| {
-        if (!mobs.alive(i)) continue;
-        const carrier = Status.Carrier.mob(i);
+    for (0..mobs.n + 1) |slot| {
+        const carrier: Status.Carrier = @fromBackingInt(@intCast(slot));
+        const on_player = carrier == .player;
+        if (!on_player and !mobs.alive(slot - 1)) continue;
+        const body = if (on_player) player_body else mobs.body_of(slot - 1);
+        const wide: f32 = @floatFromInt(body[2]);
+        const tall: f32 = @floatFromInt(body[3]);
+        const base = fixed.from_px(.{ body[0], body[1] + body[3] });
         for (status_parts) |rule| {
             const stacks: u32 = statuses.stacks(carrier, rule.status);
-            if (stacks == 0 or (tick + i * rule.phase) % (rule.every / stacks) != 0) continue;
-            const body = mobs.body_of(i);
-            const wide: f32 = @floatFromInt(body[2]);
-            const tall: f32 = @floatFromInt(body[3]);
+            const at_tick = tick + carrier.place() * rule.phase;
+            if (stacks == 0 or at_tick % (rule.every / stacks) != 0) continue;
             const across = parts.range(rule.inset, wide - rule.inset);
-            const base = fixed.from_px(.{ body[0], body[1] + body[3] });
             const at = base + fixed.from_floats(.{ across, 0 });
             if (rule.burst) {
                 const height = parts.range(tall * rule.z[0], tall * rule.z[1]);

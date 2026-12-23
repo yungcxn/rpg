@@ -18,18 +18,23 @@ def par(*gs):
             try: next(g)
             except StopIteration: gs.remove(g)
         yield
+def clear(own, x, y, deep=1.0):                 # a shadow and the shield on it keep off him, the birds that stand and each other: a point pushed out of their rings
+    for o in [b for b in birds if b is not own and not b.hidden] + [me]:
+        cy, rx, ry = (o.y, 38, 28) if o is me else (o.y, 32, 20) if o.air else (o.y - 12, 40, 38); a, b = (x - o.x) / rx, (y - cy) / ry; d = math.hypot(a, b) or .01
+        if d < 1: k = 1 + (1 / d - 1) * deep; x, y = o.x + a * rx * k, cy + b * ry * k
+    return x, y
 class Vulture(Body):                            # up high only its shadow is there, and the shield rides on that
     def __init__(v, i): super().__init__(c, F, -40, 40, 'right'); v.a = i * 2.1; v.air = v.free = True; v.w = 14; v.shadow = False; v.sg = Sign(c, v); v.stand_ = v.sg.spot; v.sg.spot = v.spot; v.sg.shown = True; v.n = i
     def spot(v): x, y = v.stand_(); return (v.x, v.y - 7) if v.lift > 16 or v.air else (x, y - (dict(down=10, up=0).get(v.dir, 6) if v.pose == 'wind' else 0))      # the neck goes up, the shield with it
     def tick(v):
         super().tick()
         if v.air and v.free and not v.dead:
-            a = mid['a'] + v.a; x, y = mid['x'] + math.cos(a) * mid['r'], mid['y'] + math.sin(a) * mid['r'] * .55; v.x += (x - v.x) * .14; v.y += (y - v.y) * .14
+            a = mid['a'] + v.a; x, y = mid['x'] + math.cos(a) * mid['r'], mid['y'] + math.sin(a) * mid['r'] * .55; x, y = clear(v, x, y); v.x += (x - v.x) * .14; v.y += (y - v.y) * .14; v.x, v.y = clear(v, v.x, v.y, .5)
     def draw(v, sc):
         if v.hidden: return
         if v.air or v.lift > 5: sc.flat(SHADE[(c.t + v.n * 5) // 7 % 2], v.x, v.y + 2)
         if not v.air: v.shadow = v.lift <= 5; super().draw(sc)
-birds = [Vulture(i) for i in range(3)]; A, B, C = birds; SHAPE['plume'] = ((0, 0), (1, 0), (2, 0), (3, 0), (1, -1), (2, -1), (3, -1), (4, -1), (5, -2))
+birds = []; birds += [Vulture(i) for i in range(3)]; A, B, C = birds; SHAPE['plume'] = ((0, 0), (1, 0), (2, 0), (3, 0), (1, -1), (2, -1), (3, -1), (4, -1), (5, -2))
 def clock(sc, t): mid['a'] += mid['v']              # one clock for the round, so the three keep apart
 c.each.append(clock)
 def feathers(x, y, up, n, power=1.0):
@@ -37,13 +42,13 @@ def feathers(x, y, up, n, power=1.0):
 def beat(v): c.dust(v.x - 9, v.y + 1, 6, -1); c.dust(v.x + 9, v.y + 1, 6, 1); c.burst('turf', v.x, v.y, 1, 5, 1.8, lift=1.1, shape='leaf', rest=16, glow=False)
 def down(v, x, y, dir, n=12):                   # out of the round, straight down, two beats, stands
     v.free = False; x0, y0 = v.x, v.y
-    for i in range(12): k = ease((i + 1) / 12); v.x, v.y = x0 + (x - x0) * k, y0 + (y - y0) * k; yield
+    for i in range(12): k = ease((i + 1) / 12); v.x, v.y = clear(v, x0 + (x - x0) * k, y0 + (y - y0) * k, 1 - k ** 4); yield
     v.dir = dir; v.air = False
     for i in range(n): k = (i + 1) / n; v.lift = 96 * (1 - k) ** 1.6 + 3; v.pose = 'dive' if k < .35 and dir != 'down' else 'land' if i // 3 % 2 == 0 else 'flap'; feathers(v.x, v.y, v.lift + 20, 1, .5) if i % 3 == 0 else None; beat(v) if k > .6 and i % 3 == 2 else None; yield
     v.lift = 0; v.pose = 'land'; c.thud(v.x, v.y, .7); yield; yield; v.pose = 'flap'; yield; yield; v.pose = 'walk1'
 def off(v, n=16):                               # up and away
     v.pose = 'wind'; yield; yield; beat(v)
-    for i in range(n): k = (i + 1) / n; v.lift = 100 * k ** 1.7; v.pose = 'flap' if i // 3 % 2 == 0 else 'land'; v.x += (mid['x'] - v.x) * .02; beat(v) if i < 5 and i % 3 == 2 else None; feathers(v.x, v.y, v.lift + 16, 1, .4) if i % 4 == 0 else None; yield
+    for i in range(n): k = (i + 1) / n; v.lift = 100 * k ** 1.7; v.pose = 'flap' if i // 3 % 2 == 0 else 'land'; v.x += (mid['x'] - v.x) * .02; v.x, v.y = clear(v, v.x, v.y, .25 * k); beat(v) if i < 5 and i % 3 == 2 else None; feathers(v.x, v.y, v.lift + 16, 1, .4) if i % 4 == 0 else None; yield
     v.lift = 0; v.air = v.free = True; v.pose = 'walk1'
 def stoop(v, lands=True, n=8):                  # the shadow tears loose, runs to you, the bird comes down it head first
     v.free = False; x0, y0 = v.x, v.y; w = 1 if me.x > x0 else -1

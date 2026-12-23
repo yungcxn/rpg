@@ -103,3 +103,10 @@ kb/design/world.txt.
   environment and not due to stairs you know"
 2026-12-23 wish the build: "start implementation and finding spawn, repositioning current ingame
   objects and pls get rid of current houses"
+2026-12-23 yes the start, of lighthouse, great tree, wreck: "under the great tree, and put stuff
+  currently round the start"
+2026-12-23 rule foes by place: "place mobs near the spawn certain types"; "you could spawn 3
+  different mob type sets in one shared place"; "keep a mob type at sets bound to a bigger region,
+  such that e.g. mob type i does not spawn north and south across the map"
+2026-12-23 yes a planned ground for each new mob: "having your planned spawn areas is nice. so
+  things dont get mixed for now"

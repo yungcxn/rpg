@@ -67,7 +67,7 @@ test "the blood-ring changes into the vampire over the slow flash flare and sink
     try t.expect(into.mist > 0);
     try t.expect(into.blood > 0);
     try t.expect(into.shook);
-    try t.expectEqual(@as(usize, art_form_vampire.morph.frames), into.frames.count());
+    try t.expectEqual(@as(usize, art_form_vampire.morph().frames), into.frames.count());
 
     game.step(test_util.press(.morph));
     try t.expectEqual(fight_form.Id.human, game.player.morph_to);

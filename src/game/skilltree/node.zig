@@ -11,7 +11,6 @@ pub const Tool = enum(u3) {
     vein_leash,
     abyss_shadow,
     blood_forge,
-    blood_shield,
     howl,
 };
 
@@ -26,7 +25,7 @@ pub const Track = enum(u4) {
     vein,
     shadow,
     forge,
-    shield,
+    coat,
     eyes,
     drain,
 };
@@ -107,7 +106,8 @@ pub const Id = enum(u8) {
     shadow_3,
     forge_2,
     forge_3,
-    shield_2,
+    coat_2,
+    coat_3,
     scariness_2,
     scariness_3,
     howl_2,
@@ -136,7 +136,7 @@ pub const base_level = std.enums.EnumArray(Track, u3).init(.{
     .vein = 1,
     .shadow = 1,
     .forge = 1,
-    .shield = 1,
+    .coat = 1,
     .eyes = 0,
     .drain = 1,
 });
@@ -210,7 +210,8 @@ pub const table = blk: {
     by_node.set(.saber_3, level(.saber, 3, .cyborg, .saber_2, 3, saber));
 
     by_node.set(.red_eyes, level(.eyes, 1, .vampire, null, 1, .none));
-    by_node.set(.shield_2, level(.shield, 2, .vampire, null, 2, .{ .tool = .blood_shield }));
+    by_node.set(.coat_2, level(.coat, 2, .vampire, null, 1, .none));
+    by_node.set(.coat_3, level(.coat, 3, .vampire, .coat_2, 3, .none));
     const sets = [_]struct { Track, [2]Id, Needs }{
         .{ .drain, .{ .vampire_drain, .drain_3 }, .none },
         .{ .swarm, .{ .swarm_2, .swarm_3 }, .{ .tool = .bat_swarm } },

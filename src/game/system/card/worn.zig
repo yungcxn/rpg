@@ -38,6 +38,7 @@ pub fn after_update(scene: Scene) void {
         const left_from = player.feet_middle();
         system_fx_particle.burst_off(scene.parts, .dust, left_from, left_from[1], snap_dust, 0.6);
         player.place(player.pos);
+        scene.statuses.carried(.player);
         const feet = player.feet_middle();
         worn.rewind.begin(&worn.home, feet - player.pos);
         scene.juice.shake = 0;

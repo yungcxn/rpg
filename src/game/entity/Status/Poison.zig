@@ -1,4 +1,4 @@
-//! poison: each stack drains `drained_hp` per `per_drain` moved (steps, knocks, pulls)
+//! poison: each stack drains `drained_hp` per `per_drain` moved, on the player eased, hp by hp
 const std = @import("std");
 const carrier = @import("carrier.zig");
 const hp = @import("../../fight/hp.zig");
@@ -8,6 +8,7 @@ const Poison = @This();
 
 const per_drain = fixed.sub(48);
 const drained_hp = hp.half_heart;
+const per_player_hp = @divTrunc(per_drain * carrier.player_eased, drained_hp);
 
 // where each carrier stood last tick, and the poisoned subpixels times stacks not yet drained;
 // a carrier freshly poisoned is unplaced until its next drain notes where it stands
@@ -26,9 +27,12 @@ pub fn drain(self: *Poison, slot: usize, stacks: u3, at: @Vector(2, i32)) u16 {
         return 0;
     }
     self.walked[slot] += fixed.distance(at, from) * @as(i32, stacks);
-    const steps = @divTrunc(self.walked[slot], per_drain);
-    self.walked[slot] -= steps * per_drain;
-    return @intCast(@min(steps * drained_hp, std.math.maxInt(u16)));
+    const mine = slot == carrier.player;
+    const per = if (mine) per_player_hp else per_drain;
+    const lost = if (mine) 1 else drained_hp;
+    const steps = @divTrunc(self.walked[slot], per);
+    self.walked[slot] -= steps * per;
+    return @intCast(@min(steps * lost, std.math.maxInt(u16)));
 }
 
 const t = std.testing;
@@ -85,4 +89,20 @@ test "poison fuzz: the drain never loses or invents a subpixel" {
         try t.expect(held >= 0 and held < per_drain);
         try t.expectEqual(weighted, drained * per_drain + held);
     }
+}
+
+test "the player poisoned loses a hp at a time, a third of a mob's; put elsewhere it costs none" {
+    const Status = @import("../Status.zig");
+    var statuses: Status = .{};
+    statuses.add(.player, .poison, 600, 3);
+    try t.expectEqual(0, statuses.drain(.player, .{ 0, 0 }));
+    var lost: u32 = 0;
+    for (1..145) |px| {
+        const hp_now = statuses.drain(.player, fixed.from_px(.{ @intCast(px), 0 }));
+        try t.expect(hp_now <= 1);
+        lost += hp_now;
+    }
+    try t.expectEqual(drained_hp, lost);
+    statuses.carried(.player);
+    try t.expectEqual(0, statuses.drain(.player, fixed.from_px(.{ 2000, 900 })));
 }

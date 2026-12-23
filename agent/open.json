@@ -117,8 +117,9 @@
           "title": "cyborg: two or three new voices for each of the twelve arms, today's beside them",
           "state": "running",
           "notes": [
-            "workshop and agents' brief ready: scratch/cyborg4/sound/r5/brief.txt",
-            "saber, rockets, buster first; layered synth (engine/audio/layered.zig)"
+            "36 voices made: scratch/cyborg4/sound/r5/report_v1.txt, report_v2.txt, report_v3.txt",
+            "critic 12-23: echo ticks in all nine; saber z, rockets y not fit: r5/critic.txt",
+            "next: its faults fixed in its order, then page 4"
           ]
         },
         {
@@ -126,9 +127,9 @@
           "title": "cyborg: page 4: every arm's sound now beside several new ones; saber smear, buster orbits",
           "state": "ready",
           "notes": [
-            "after cyborg-voices, cyborg-arms-idle; pictures ready: saber smear, buster orbits",
-            "wheel and drill as they sound today are liked; saber, rockets, buster are horrible",
-            "scratch/cyborg4/round5.txt"
+            "after cyborg-voices; pictures, texts and spec ready: scratch/cyborg4/page4/make.py",
+            "16 chapters looked at 12-23; the page dir is built again once the voices are fixed",
+            "wheel and drill as they sound today are liked; saber, rockets, buster are horrible"
           ]
         },
         {
@@ -154,7 +155,26 @@
           "notes": [
             "all twelve in game: view/form/cyborg/at_rest.zig, art/form/cyborg/rest.zig",
             "three ways (const way): a in hand (on), b on his back, c drawn in: page 4",
-            "left: perf ab, dash and night looked at, the two ways not picked deleted"
+            "dash looked at, good; left after page 4: the two ways not picked deleted (src)"
+          ]
+        },
+        {
+          "id": "cyborg-arms-night",
+          "title": "cyborg: the arm at rest is lit like his body, only what burns on it glows at night",
+          "state": "ready",
+          "notes": [
+            "at midnight steel shines at noon colours: Layer.zig runs are unlit; needs the code seat",
+            "seen in scratch/cyborg4/page4/look/night.png; saber blade, embers, core may glow"
+          ]
+        },
+        {
+          "id": "cyborg-arms-cost",
+          "title": "cyborg: the arm at rest drawn cheaper: it doubles to triples the scene's cpu time",
+          "state": "ready",
+          "notes": [
+            "ab 12-23: dash +4.9 us, walk with staff 3 +11.2 us a frame (cpu 17 to 29 us), gpu +1 us",
+            "cheaper.patch (scratch/cyborg4/rest): staff walk 15.5 to 8.8 us, 2397 frames equal",
+            "scene: scratch/cyborg4/ab/rest/test/perf/cyborg_arm.txt, move it into test/perf"
           ]
         },
         {
@@ -503,103 +523,258 @@
       ]
     },
     {
-      "id": "vampire-levels",
-      "title": "vampire: three levels in every strip, attack, passive and tree node",
+      "id": "pirate-form",
+      "title": "pirate form: five hats, a weapon each, three sets a hat to pick from",
       "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-22 20:15",
+      "state": "running",
+      "at": "2026-12-23 01:55",
       "after": [],
       "notes": [
-        "the user 2026-12-23: all sprites and attacks looked at, then tree passives, then a check",
-        "the count, black and red, the duelist's hair, a night coat: picks/vampire-body-*"
+        "the user 12-23: a creative round now, as the cyborg had; graphics finished, no sound",
+        "plans/form-pirate.txt: rules, the fifteen sets, order; all is the session's proposal"
       ],
-      "est": 270,
-      "begun": "2026-12-22 20:15",
+      "begun": "2026-12-23 01:55",
       "subs": [
         {
-          "id": "vampire-bodies-page",
-          "title": "vampire: review page 4: body sets, three levels each, idle, down and right",
+          "id": "pirate-body-sides",
+          "title": "pirate: the five hats on the one body, his left and back drawn",
           "state": "done",
           "notes": [
-            "answered 12-23: the count's black and red is perfect; beside it the duelist's hair on him",
+            "the hats on this body were not seen by the user yet: first step of his next page"
+          ]
+        },
+        {
+          "id": "pirate-bodies-page",
+          "title": "pirate: review page 4: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: hats too high and too extreme, no pirate's head; the coat stands",
             "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_vampire*/; my pick: b"
+            "r7_pirate/: strip f left out (a muffin), page f g = strips g h; my pick: page a, g"
           ]
         },
         {
-          "id": "vampire-levels-rig",
-          "title": "the count on the rig: head, collar, coat at level 1, 2, 3, all facings, back new",
-          "state": "done",
+          "id": "pirate-base-page",
+          "title": "pirate: the hat changed at a swap, three ways; base animations checked cold",
+          "state": "running",
           "notes": [
-            "works: art/vampire/look.sh renders levels 1 2 3 (rig.py VLEVEL, look count, head stamps)",
-            "open: head from behind, level 1 too open, red edge facing right, 1 px too high",
-            "the bite's tilted head; then idle and walk beside the picks to the px"
+            "built: art/pirate/base.py; critic answered, his 11 points fixed, back drawn new",
+            "his page opens with them, the five hats on the one body beside"
           ]
         },
         {
-          "id": "vampire-levels-strips",
-          "title": "every strip at level 1, 2, 3: walk, hurt, change, all five sets, day and night coat",
-          "state": "done",
+          "id": "pirate-tricorn",
+          "title": "pirate: skull tricorn: slow match, boarding party, the colours, each at three levels",
+          "state": "running",
           "notes": [
-            "art/vampire: look.sh (rig), strips.py (402 strips, marks.txt), check.py (6 s)",
-            "level 3 walk, hurt, rake3 need 48 px cells (check.py)"
+            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "plans/form-pirate.txt 1; level 2 first, then 1, 3, the big foe; critic after",
+            "stage: fights/show.py; foes: kitframes crab and banger"
           ]
         },
         {
-          "id": "vampire-levels-page",
-          "title": "review page: every strip and attack at the three levels, his back and left",
-          "state": "done",
+          "id": "pirate-bicorn",
+          "title": "pirate: skull bicorn: broadside, load and ram, powder trail, each at three levels",
+          "state": "running",
           "notes": [
-            "answered 12-23: the walk's cape is the wave, every set and the change as drawn",
-            "night coat not named in the answer: taken as accepted",
-            "not on it: the coat wings, drawn by the game's code"
+            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "plans/form-pirate.txt 2"
           ]
         },
         {
-          "id": "vampire-levels-game",
-          "title": "the levels in game: cells, marks, night coat, effects fit the body worn",
+          "id": "pirate-navy",
+          "title": "pirate: navy tricorn: dropped anchor, two on one line, message in a bottle",
+          "state": "running",
+          "notes": [
+            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "plans/form-pirate.txt 3"
+          ]
+        },
+        {
+          "id": "pirate-feather",
+          "title": "pirate: the feather: x marks the spot, doubloon, dead man's chest",
+          "state": "running",
+          "notes": [
+            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "plans/form-pirate.txt 4"
+          ]
+        },
+        {
+          "id": "pirate-scarf",
+          "title": "pirate: skull scarf: wedge, rum and fire, the wreckers' lamp",
+          "state": "running",
+          "notes": [
+            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "plans/form-pirate.txt 5"
+          ]
+        },
+        {
+          "id": "pirate-weapons-page",
+          "title": "pirate: review page: base animations and all fifteen sets, a chapter a hat, a b c",
+          "state": "ready",
+          "notes": [
+            "after the five hats; light and heavy a step each, tabs by level"
+          ]
+        },
+        {
+          "id": "pirate-weapons-game",
+          "title": "pirate: the picked weapons in game, body, moves, effects, tests",
           "state": "idea",
           "notes": [
-            "player/form/vampire.zig levels: one entry, the wolf has three; the code seat is needed",
-            "scratch/vampire-levels/strips (strips.py): 48 px cells, hands and mouth in marks.txt",
-            "the coat wings, the mist step, the shield's ellipse and the bats start at the new coat"
+            "after pirate-weapons-page; needs the code seat"
           ]
         },
         {
-          "id": "vampire-levels-passives-page",
-          "title": "review page: new passives for body level 2 and 3, a b c, on his sprite",
+          "id": "pirate-morph",
+          "title": "pirate: the change in and back, steps, dash, gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "pirate-levels-fit",
+          "title": "pirate: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolf-form",
+      "title": "werewolf form detail: morph, tree previews, armor degrade, grades",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
+      "after": [],
+      "notes": [
+        "plans/form-wolf.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
+        "idea builds open once the ideas page is answered; the walk stays"
+      ],
+      "est": 270,
+      "begun": "2026-12-06 18:10",
+      "subs": [
+        {
+          "id": "wolf-bodies-page",
+          "title": "werewolf: review page 4: body sets, three levels each, idle, down and right",
           "state": "done",
           "notes": [
-            "1 level 2: a the coat bites (my pick), b spilled blood, c the wrong shadow",
-            "2 level 3: a one last blow (my pick), b not dead yet, c the stare",
-            "scenes: art/vampire/passives.py; ideas and cuts: scratch/research/vampire-passives.txt"
+            "answered 12-23: no, a third time; new concepts, no tweak of the old body",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r7_wolf*/; my pick: c,b"
           ]
         },
         {
-          "id": "vampire-levels-passives",
-          "title": "a level raises shield max, healing and time as vampire, with tests",
-          "state": "idea",
+          "id": "wolf-prowl-moves",
+          "title": "werewolf: every move drawn anew on the prowl body, three levels, all facings",
+          "state": "ready",
           "notes": [
-            "shield max 3, 4, 5 by level; every feed cap and test of 5 reads it (player/Blood.zig)",
-            "healing and the bar's drain about a tenth a level; not damage, not speed; no passive"
+            "on all fours, half risen; sources workfiles/art/wolf/bodies/ (model.py), picks/wolf-body-*",
+            "level 3 is up to 35 px wide (today 24): hits, doors; key poses as a page first",
+            "first his left and back; the user has seen front and right only"
           ]
         },
         {
-          "id": "vampire-levels-tree",
-          "title": "tree nodes for the body levels: art, words, prices",
-          "state": "idea",
+          "id": "wolf-ideas-page",
+          "title": "review page: full weapon overhaul (he has 1), state, scars, the mane",
+          "state": "ready",
           "notes": [
-            "decided 12-23: two nodes, cost 1 and 3: coat, shield max and stats together",
-            "shield_2 does nothing in code: its place can hold a body node; ask before it goes",
-            "55 menu spots are all taken"
+            "the user 2026-12-22: several full weapon sets, as the cyborg's page; plans/form-wolf.txt",
+            "mane 0 to 4 on the prowl body (picks/wolf-body-*), all facings; before any build"
           ]
         },
         {
-          "id": "vampire-levels-check",
-          "title": "a last check: every set played at every level, goldens, kb, plans cut",
+          "id": "wolf-nerve",
+          "title": "mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn",
           "state": "idea",
           "notes": [
-            "the session plays it in rounds, no playtest for the user"
+            "new states in mob.zig, act.zig; grazer, crab, collie first",
+            "the session plays the chase first"
+          ]
+        },
+        {
+          "id": "wolf-hackles",
+          "title": "the mane rises 0 to 4 on the body, and the summer goes quiet with it",
+          "state": "idea",
+          "notes": [
+            "a layer behind and over the body, no accepted px changed; ties to the scariness nodes"
+          ]
+        },
+        {
+          "id": "wolf-claws-deeper",
+          "title": "claws: furrows, the ground ripped up, the howl's test, the pin and the ride",
+          "state": "idea",
+          "notes": [
+            "the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds"
+          ]
+        },
+        {
+          "id": "wolf-frenzy",
+          "title": "at full mane harm waits as scars that a maul closes, the rest lands at the fall",
+          "state": "idea",
+          "notes": [
+            "hollow hearts in the hud; tests: no hit lost, none counted twice"
+          ]
+        },
+        {
+          "id": "wolf-jaws",
+          "title": "weapon two: carries a mob in his teeth, shakes, drags, flings and tears it",
+          "state": "idea",
+          "notes": [
+            "must not read as the vampire's bite: no drinking, no healing"
+          ]
+        },
+        {
+          "id": "wolf-pack",
+          "title": "weapon three: the unseen pack, eyes and prints in the grass that cut off the flight",
+          "state": "idea",
+          "notes": [
+            "or the trap or uproot, as picked; needs wolf-nerve"
+          ]
+        },
+        {
+          "id": "wolf-wind-water-fire",
+          "title": "his smell on the west wind, wet fur, the burning mane, time by hunting",
+          "state": "idea",
+          "notes": [
+            "extends form-gates and drift-sources-now"
+          ]
+        },
+        {
+          "id": "morph-wolf",
+          "title": "wolf morph in detail, in and back, effects and sounds",
+          "state": "ready",
+          "notes": [
+            "plans/forms.txt morph decisions: the vampire round sets the bar"
+          ]
+        },
+        {
+          "id": "wolf-tree-nodes",
+          "title": "nodes for jaws and pack, levels 2 and 3, and the words that change",
+          "state": "idea",
+          "notes": [
+            "extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes"
+          ]
+        },
+        {
+          "id": "wolf-polish-rest",
+          "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
+          "state": "idea",
+          "notes": [
+            "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
+            "a leap and a morph change volume by design: the grade rule may misfire there"
+          ]
+        },
+        {
+          "id": "wolf-levels-fit",
+          "title": "werewolf: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
@@ -608,7 +783,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -707,20 +882,108 @@
         {
           "id": "mob-whole-fights-page",
           "title": "review page: eighteen whole fights, three sides, frames of each beside it",
-          "state": "review",
+          "state": "done",
           "notes": [
-            "asked: which fights stand, what to change; mecha and hellhound were on mob-kills",
+            "asked: which fights stand, what to change; 4 8 11 15 redone 12-23: known faults fixed",
             "films and spec: scratch/mobs/page_fights.py; places a mob: scratch/mobs/places.txt",
             "code order proposed by world 12-23: cyborg, world, mobs; the user decides"
-          ],
-          "page": "2026-12-23-mob-whole-fights"
+          ]
         },
         {
-          "id": "flesh-mob-builds",
-          "title": "flesh mobs: the picked ones split into build jobs, one a mob",
-          "state": "idea",
+          "id": "mob-stacks",
+          "title": "mobs: their effects as shared stacks on them and on you, existing ones first",
+          "state": "done",
           "notes": [
-            "needs the code seat; the frames go to the sheet as they are; statuses for flesh first"
+            "the user 12-23: demon's fire = fire stacks on himself; use existing, else q and a",
+            "the shield alone stays the sign of a mob's own way (kb/design/combat.txt statuses)"
+          ]
+        },
+        {
+          "id": "mobs-sheet",
+          "title": "mobs in game: their frames on the sheet, sources in the px kit, about 430 bodies",
+          "state": "done",
+          "notes": [
+            "needs the code seat (user 12-23: cyborg, then mobs, then world); asked cyborg 12-23",
+            "sources art/mobs/fights/<name>/ draw.py; tell world before the block is taken"
+          ]
+        },
+        {
+          "id": "mobs-stacks-game",
+          "title": "mobs in game: agility, burn that arms its carrier, burn and poison and slow on you",
+          "state": "done",
+          "notes": [
+            "kb/design/combat.txt statuses 12-23; the column in plans/mobs.txt",
+            "agility needs an icon of the family (kb/design/ui.txt status icons): a page"
+          ]
+        },
+        {
+          "id": "mobs-agility-sign",
+          "title": "mobs: agility's sign, where your own stacks show, your colours under them",
+          "state": "done",
+          "notes": [
+            "1 hare swallow red hourglass 2 over head | hearts 3 green | own; picks a left right",
+            "then its frames on the sheet (one ink box), view/fight/status.zig cell_of; needs the seat"
+          ]
+        },
+        {
+          "id": "mobs-agility-pip",
+          "title": "mobs: the hare on the sheet, a pip per agility stack over its carrier",
+          "state": "ready",
+          "notes": [
+            "frames: scratch/mobs/stacks/agility_hare.png, cells (33,49) (34,49), 8 ticks each",
+            "cells and cell_of in view/fight/status.zig; needs the code seat, asked of vampire"
+          ]
+        },
+        {
+          "id": "mobs-base",
+          "title": "mobs in game: one base for them all: poses, wind ups, the shield cracked by his own way",
+          "state": "ready",
+          "notes": [
+            "the shield with shield-specialty (plans/mobs.txt): one shield, no sides"
+          ]
+        },
+        {
+          "id": "mobs-ground",
+          "title": "ogre, cobra, suit, demon in game, one of each placed",
+          "state": "ready",
+          "notes": [
+            "burn arms its carrier (demon first): stacks without a clock, spent by his throws",
+            "the user 12-23: place one of every type already, for the session to test",
+            "places: scratch/mobs/places.txt; on the map as it is, placed anew with world"
+          ]
+        },
+        {
+          "id": "mobs-stuck",
+          "title": "lumberjack, sack man, butcher, berserker in game, one of each placed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "mobs-heads",
+          "title": "headless, imps, hellhound, gunslinger in game, one of each placed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "mobs-packs",
+          "title": "wolves, vultures, beekeeper, skeleton in game, one of each placed",
+          "state": "ready",
+          "notes": [
+            "wolves never attack the werewolf"
+          ]
+        },
+        {
+          "id": "mobs-duels",
+          "title": "hag, cowboy, cursed swordsman (3 levels), mecha in game, one of each placed",
+          "state": "ready",
+          "notes": []
+        },
+        {
+          "id": "mobs-sounds",
+          "title": "sounds of the twenty mobs: ideas on a page, then in game",
+          "state": "ready",
+          "notes": [
+            "can start without the code seat, playbooks/ideas.txt"
           ]
         }
       ]
@@ -852,8 +1115,18 @@
           "title": "world: today's houses out: map, locked door, lit windows, sheet cells, their tests",
           "state": "ready",
           "notes": [
-            "needs the code seat, first step of the build; map.zig 110-113, prop.zig houses",
+            "seat order mobs, cyborg short, vampire, world (12-23); map.zig 110-113, prop.zig houses",
             "Builder, bake, baked max_houses; view/world/night.zig, light.zig; test_overworld.zig"
+          ]
+        },
+        {
+          "id": "world-missing-pieces",
+          "title": "world: ideas for what no picture shows: high land's back edge, cable car stations",
+          "state": "ready",
+          "notes": [
+            "back edge: the hill's rings fall away to the north, no face shows there (one camera)",
+            "also the dark way's two ends, the sea wall's end; sets: workfiles/art/world",
+            "no code seat needed; three ideas or more each (playbooks/ideas.txt), a page"
           ]
         },
         {
@@ -868,21 +1141,32 @@
         {
           "id": "world-map-size",
           "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "985k tiles: the grids of baked.zig about 18 MB; read in place off the embedded blob",
+            "source: workfiles/art/world/map.png, map_height.png; the steps: plans/world.txt build",
+            "bake.zig puts N sized arrays on the stack; near: 4 distance fields over all tiles"
+          ]
         },
         {
           "id": "world-places",
           "title": "world: a place in the new land for the spawn, every object, mob and pickup of today",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "no code: a table and a picture on picks/world-cape-map.png; old list: map.zig 60-157",
-            "each mob where it belongs; asked the mobs session for agent/scratch/mobs/places.txt"
+            "1 the start: lighthouse (my pick), great tree, wreck; 2 today's things; 3 the new mobs",
+            "table: scratch/world/places/places.txt, made and checked by places.py",
+            "seat order and what the others need: scratch/handoff/world.txt"
           ]
         },
         {
           "id": "world-land",
           "title": "world: the picked land placed on the map; scenarios and goldens moved",
-          "state": "ready"
+          "state": "ready",
+          "notes": [
+            "start under the great tree; places, regions of the mobs: scratch/world/places/places.txt",
+            "places.py checks free ground and that a type has one region; at most 3 types a place",
+            "bushes, rocks, lamps still one spot a group; the east road sign needs new words"
+          ]
         },
         {
           "id": "world-air",
@@ -998,6 +1282,20 @@
         "audit agent/drafts/lost-work.txt",
         "a gate a form, ideas in plans/form-*.txt: crank socket, crowns, pond floor, iron door, gap"
       ]
+    },
+    {
+      "id": "sheet-room",
+      "title": "sheet room: 250 of 256 rows built, more morphs and mobs to come",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-23 18:05",
+      "after": [],
+      "notes": [
+        "Cell.tx, ty are u8 and Cell and Size full at 32 bits (engine/shader/layout.zig)",
+        "seen 12-23 at the vampire's levels; pirate, wolf and the rest need hundreds of cells",
+        "options for the user first: a wider sprite, a second body atlas, trimmed packing for all"
+      ],
+      "est": 120
     },
     {
       "id": "item-sprites",
@@ -1854,321 +2152,6 @@
       ]
     },
     {
-      "id": "wolf-form",
-      "title": "werewolf form detail: morph, tree previews, armor degrade, grades",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [
-        "vampire-levels"
-      ],
-      "notes": [
-        "plans/form-wolf.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
-        "idea builds open once the ideas page is answered; the walk stays"
-      ],
-      "est": 270,
-      "begun": "2026-12-06 18:10",
-      "subs": [
-        {
-          "id": "wolf-bodies-page",
-          "title": "werewolf: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: no, a third time; new concepts, no tweak of the old body",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_wolf*/; my pick: c,b"
-          ]
-        },
-        {
-          "id": "wolf-prowl-moves",
-          "title": "werewolf: every move drawn anew on the prowl body, three levels, all facings",
-          "state": "ready",
-          "notes": [
-            "on all fours, half risen; sources workfiles/art/wolf/bodies/ (model.py), picks/wolf-body-*",
-            "level 3 is up to 35 px wide (today 24): hits, doors; key poses as a page first",
-            "first his left and back; the user has seen front and right only"
-          ]
-        },
-        {
-          "id": "wolf-ideas-page",
-          "title": "review page: full weapon overhaul (he has 1), state, scars, the mane",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-22: several full weapon sets, as the cyborg's page; plans/form-wolf.txt",
-            "mane 0 to 4 on the prowl body (picks/wolf-body-*), all facings; before any build"
-          ]
-        },
-        {
-          "id": "wolf-nerve",
-          "title": "mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn",
-          "state": "idea",
-          "notes": [
-            "new states in mob.zig, act.zig; grazer, crab, collie first",
-            "the session plays the chase first"
-          ]
-        },
-        {
-          "id": "wolf-hackles",
-          "title": "the mane rises 0 to 4 on the body, and the summer goes quiet with it",
-          "state": "idea",
-          "notes": [
-            "a layer behind and over the body, no accepted px changed; ties to the scariness nodes"
-          ]
-        },
-        {
-          "id": "wolf-claws-deeper",
-          "title": "claws: furrows, the ground ripped up, the howl's test, the pin and the ride",
-          "state": "idea",
-          "notes": [
-            "the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds"
-          ]
-        },
-        {
-          "id": "wolf-frenzy",
-          "title": "at full mane harm waits as scars that a maul closes, the rest lands at the fall",
-          "state": "idea",
-          "notes": [
-            "hollow hearts in the hud; tests: no hit lost, none counted twice"
-          ]
-        },
-        {
-          "id": "wolf-jaws",
-          "title": "weapon two: carries a mob in his teeth, shakes, drags, flings and tears it",
-          "state": "idea",
-          "notes": [
-            "must not read as the vampire's bite: no drinking, no healing"
-          ]
-        },
-        {
-          "id": "wolf-pack",
-          "title": "weapon three: the unseen pack, eyes and prints in the grass that cut off the flight",
-          "state": "idea",
-          "notes": [
-            "or the trap or uproot, as picked; needs wolf-nerve"
-          ]
-        },
-        {
-          "id": "wolf-wind-water-fire",
-          "title": "his smell on the west wind, wet fur, the burning mane, time by hunting",
-          "state": "idea",
-          "notes": [
-            "extends form-gates and drift-sources-now"
-          ]
-        },
-        {
-          "id": "morph-wolf",
-          "title": "wolf morph in detail, in and back, effects and sounds",
-          "state": "ready",
-          "notes": [
-            "plans/forms.txt morph decisions: the vampire round sets the bar"
-          ]
-        },
-        {
-          "id": "wolf-tree-nodes",
-          "title": "nodes for jaws and pack, levels 2 and 3, and the words that change",
-          "state": "idea",
-          "notes": [
-            "extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes"
-          ]
-        },
-        {
-          "id": "wolf-polish-rest",
-          "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
-          "state": "idea",
-          "notes": [
-            "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
-            "a leap and a morph change volume by design: the grade rule may misfire there"
-          ]
-        },
-        {
-          "id": "wolf-levels-fit",
-          "title": "werewolf: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "agent-setup-check",
-      "title": "agent setup: did it help, measured on the first job after it",
-      "topic": "setup",
-      "state": "ready",
-      "at": "2026-12-22 14:05",
-      "after": [
-        "cyborg-form"
-      ],
-      "notes": [
-        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
-        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
-        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
-      ],
-      "est": 60
-    },
-    {
-      "id": "love-in-detail",
-      "title": "love in detail: what lacks its own animation and sound, then add it",
-      "topic": "detail",
-      "state": "idea",
-      "at": "2026-12-13 01:10",
-      "after": [
-        "tree-node-effects",
-        "skill-tree-redo"
-      ],
-      "notes": [
-        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
-        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
-      ],
-      "subs": [
-        {
-          "id": "detail-audit",
-          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
-          "state": "idea",
-          "notes": [
-            "sweep the code (events without a cue or particle) and play each system via ctl",
-            "compare against references (kb/references.txt); each gap becomes a subjob here"
-          ]
-        },
-        {
-          "id": "detail-quality",
-          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
-          "state": "idea",
-          "notes": [
-            "review pages for what the user's eye and ear decide"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "difficulty",
-      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
-      "topic": "difficulty",
-      "state": "ready",
-      "at": "2026-12-07 02:40",
-      "after": [
-        "skill-tree-redo"
-      ],
-      "notes": [],
-      "est": 420,
-      "subs": [
-        {
-          "id": "health-quarters",
-          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
-          "state": "idea",
-          "notes": [
-            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
-            "plans/ui.txt hearts as numbers inside; then both gold perks"
-          ]
-        },
-        {
-          "id": "weapon-balance",
-          "title": "weapon balance: retune the classes into the band (model balance.zig)",
-          "state": "ready",
-          "notes": [
-            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet balance.zig: off_band glowy dreck shears, off_reach bridgebreaker glowy moon",
-            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
-          ]
-        },
-        {
-          "id": "mob-hp-up",
-          "title": "mobs much tougher: raise every mob's hp by a lot",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pirate-form",
-      "title": "pirate form: five pistols, loaded only with what he robs",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:55",
-      "after": [
-        "wolf-form"
-      ],
-      "notes": [
-        "the user 2026-12-23: \"and a pirate\"; the rule is the session's idea",
-        "plans/form-pirate.txt: state, moves, what keeps it apart"
-      ],
-      "begun": "2026-12-23 01:55",
-      "subs": [
-        {
-          "id": "pirate-body-sides",
-          "title": "pirate: the five hats on the one body, his left and back drawn",
-          "state": "idea",
-          "notes": [
-            "the hats on this body were not seen by the user yet: first step of his next page"
-          ]
-        },
-        {
-          "id": "pirate-belt-test",
-          "title": "pirate: test first: five pistols on his chest at 24 px, counted at 1x",
-          "state": "ready",
-          "notes": [
-            "then the ship's bow in the fog"
-          ]
-        },
-        {
-          "id": "pirate-bodies-page",
-          "title": "pirate: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: hats too high and too extreme, no pirate's head; the coat stands",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "r7_pirate/: strip f left out (a muffin), page f g = strips g h; my pick: page a, g"
-          ]
-        },
-        {
-          "id": "pirate-trees",
-          "title": "pirate: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": [
-            "a hat per weapon, on at the swap: tricorn, bicorn, navy, feather, scarf; one body (12-23)",
-            "which hat with which weapon: ideas for up to five weapons; picks/pirate-body-<hat>-*"
-          ]
-        },
-        {
-          "id": "pirate-robbing",
-          "title": "pirate: robbing, a shot a part, the pistol's butt, the hook",
-          "state": "idea",
-          "notes": [
-            "needs a part a mob kind: plate, screws, lamp, oil"
-          ]
-        },
-        {
-          "id": "pirate-broadside",
-          "title": "pirate: the broadside out of the fog at the edge of the view",
-          "state": "idea",
-          "notes": [
-            "the lane drawn before the balls come"
-          ]
-        },
-        {
-          "id": "pirate-morph",
-          "title": "pirate: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "pirate-levels-fit",
-          "title": "pirate: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
       "id": "leopard-form",
       "title": "leopard form detail: morph, side checks, tree nodes, coat on sand",
       "topic": "forms",
@@ -2305,6 +2288,98 @@
           "notes": [
             "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
             "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-setup-check",
+      "title": "agent setup: did it help, measured on the first job after it",
+      "topic": "setup",
+      "state": "ready",
+      "at": "2026-12-22 14:05",
+      "after": [
+        "cyborg-form"
+      ],
+      "notes": [
+        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
+        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
+        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
+      ],
+      "est": 60
+    },
+    {
+      "id": "love-in-detail",
+      "title": "love in detail: what lacks its own animation and sound, then add it",
+      "topic": "detail",
+      "state": "idea",
+      "at": "2026-12-13 01:10",
+      "after": [
+        "tree-node-effects",
+        "skill-tree-redo"
+      ],
+      "notes": [
+        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
+        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+      ],
+      "subs": [
+        {
+          "id": "detail-audit",
+          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
+          "state": "idea",
+          "notes": [
+            "sweep the code (events without a cue or particle) and play each system via ctl",
+            "compare against references (kb/references.txt); each gap becomes a subjob here"
+          ]
+        },
+        {
+          "id": "detail-quality",
+          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
+          "state": "idea",
+          "notes": [
+            "review pages for what the user's eye and ear decide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "difficulty",
+      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
+      "topic": "difficulty",
+      "state": "ready",
+      "at": "2026-12-07 02:40",
+      "after": [
+        "skill-tree-redo"
+      ],
+      "notes": [],
+      "est": 420,
+      "subs": [
+        {
+          "id": "health-quarters",
+          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
+          "state": "idea",
+          "notes": [
+            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
+            "plans/ui.txt hearts as numbers inside; then both gold perks"
+          ]
+        },
+        {
+          "id": "weapon-balance",
+          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "state": "ready",
+          "notes": [
+            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "ratchet balance.zig: off_band glowy dreck shears, off_reach bridgebreaker glowy moon",
+            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
+          ]
+        },
+        {
+          "id": "mob-hp-up",
+          "title": "mobs much tougher: raise every mob's hp by a lot",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
+            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
           ]
         }
       ]
@@ -3258,7 +3333,6 @@
         "fighter-form",
         "spider-form",
         "turtle-form",
-        "vampire-levels",
         "wolf-form",
         "horse-form",
         "zombie-form",

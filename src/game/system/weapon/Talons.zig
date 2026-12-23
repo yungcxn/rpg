@@ -48,7 +48,6 @@ const art_form_vampire = @import("../../art/form/vampire.zig");
 const particle_kind = @import("../../fx/particle/kind.zig");
 const Blow = @import("Blow.zig");
 const health = @import("../../player/health.zig");
-const Blood = @import("../../player/Blood.zig");
 const fight_hit = @import("../fight/hit.zig");
 const Context = @import("Context.zig");
 const Bite = @import("Bite.zig");
@@ -88,25 +87,20 @@ pub fn rake_of(player: *const Player) ?usize {
     return std.mem.indexOfScalar(combat.Motion, &rake_motions, player.spec().motion);
 }
 
+const rakes = [rake_motions.len]art_form_vampire.Move{ .rake1, .rake2, .rake3 };
+
 /// a hand of rake `rake` at body frame `frame` in world px, its ground the feet's
 pub const Spot = struct { at: @Vector(2, i32), z: f32 };
 
 pub fn hand_spot(player: *const Player, rake: usize, frame: usize, hand: usize) Spot {
-    const facing: usize = switch (player.dir) {
-        .down => 0,
-        .up => 1,
-        .right, .left => 2,
-    };
-    const px = art_form_vampire.rake_hands[rake][facing][frame][hand];
-    const cell_w = art_form_vampire.cell_px[0];
-    const x: f32 = @floatFromInt(if (player.dir == .left) cell_w - 1 - px[0] else px[0]);
+    const strip = art_form_vampire.body(rakes[rake]).get(player.dir);
+    const marks = art_form_vampire.marks(strip, @intCast(frame));
     const body = player_look.drawn(player, player_look.sprite(player));
+    const palm = player_look.marked(player, body, if (hand == 0) marks.hand else marks.hand_l);
     const feet = player.feet_middle();
-    const ground = fixed.float_of(feet[1]);
-    const y = body.y + @as(f32, @floatFromInt(px[1]));
     return .{
-        .at = .{ fixed.from_float(body.x + x), feet[1] },
-        .z = @max(0, ground - y),
+        .at = .{ fixed.from_float(palm[0]), feet[1] },
+        .z = @max(0, fixed.float_of(feet[1]) - palm[1]),
     };
 }
 
@@ -323,7 +317,7 @@ fn biting(self: *Talons, context: Context) void {
     const kick_off = move_spec.windup + move_spec.active + combat.hop_wait;
     const sips = ticks < kick_off and age > crunch_at;
     if (sips and age % feed_every == 0 and self.bite_share > 0) {
-        if (player.blood.feed(Blood.max)) self.bite_share -= 1;
+        if (player.feed_blood()) self.bite_share -= 1;
     }
     const sunk = fight_form_vampire.sunk(ticks);
     if (sips and sunk != fight_form_vampire.sunk(ticks - 1)) {
@@ -444,9 +438,10 @@ fn bursting(self: *Talons, context: Context) void {
             if (wound == 0) context.knocks.hurl(scene, i, facing_way(player), shove_speed, 0);
         }
         if (age == home_after + wound * home_every) {
-            _ = player.blood.feed(Blood.max);
+            _ = player.feed_blood();
             const full = scene.skilltree.max_health;
-            scene.vitals.health = health.heal(scene.vitals.health, burst_heal, full);
+            const hp = player.drunk(burst_heal);
+            scene.vitals.health = health.heal(scene.vitals.health, hp, full);
         }
     }
     if (!mobs.alive(i)) return;
@@ -467,9 +462,9 @@ fn land_drops(self: *Talons, context: Context) void {
         if (scene.mobs.hp[drop.mob] <= drop_hp) self.open(context, drop.mob, false);
         _ = fight_hit.drain(scene, drop.mob, drop_hp, .blow);
         const full = scene.skilltree.max_health;
-        scene.vitals.health = health.heal(scene.vitals.health, drop_hp, full);
+        scene.vitals.health = health.heal(scene.vitals.health, scene.player.drunk(drop_hp), full);
         self.caught +%= 1;
-        if (self.caught % drops_a_stack == 0) _ = scene.player.blood.feed(Blood.max);
+        if (self.caught % drops_a_stack == 0) _ = scene.player.feed_blood();
     }
 }
 
@@ -542,25 +537,17 @@ fn facing_way(player: *const Player) @Vector(2, i32) {
     };
 }
 
+const cling_frame = 3;
+
 // the mouth of the bite's cling in world px over the feet's ground, the body's lift in it
 pub fn mouth_spot(player: *const Player) Spot {
-    const facing: usize = switch (player.dir) {
-        .down => 0,
-        .up => 1,
-        .right, .left => 2,
-    };
-    const px = art_form_vampire.bite_mouth[facing];
-    const cell_w = art_form_vampire.bite_cell_px;
-    const x: f32 = @floatFromInt(if (player.dir == .left) cell_w - 1 - px[0] else px[0]);
+    const strip = art_form_vampire.body(.bite).get(player.dir);
+    const lips = art_form_vampire.marks(strip, cling_frame).mouth;
     const body = player_look.drawn(player, player_look.sprite(player));
+    const mouth = player_look.marked(player, body, lips);
     const feet = player.feet_middle();
-    const y = body.y + @as(f32, @floatFromInt(px[1])) - player.hop_lift();
     return .{
-        .at = .{ fixed.from_float(body.x + x), feet[1] },
-        .z = @max(0, fixed.float_of(feet[1]) - y),
+        .at = .{ fixed.from_float(mouth[0]), feet[1] },
+        .z = @max(0, fixed.float_of(feet[1]) - mouth[1] + player.hop_lift()),
     };
-}
-
-comptime {
-    std.debug.assert(art_form_vampire.rakes.len == rake_motions.len);
 }

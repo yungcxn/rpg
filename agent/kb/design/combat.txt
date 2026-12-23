@@ -78,6 +78,23 @@ statuses (the user 2026-12-07, q and a; none built yet):
 - a stack is shared (the user 2026-12-23): "buff and debuff stacks dont make sense if only one mob
   or weapon uses it"; mobs take the existing ones or a new one many mobs give; a status as a mob's
   weakness is fine, "but not often".
+- the picked mobs' effects are stacks (the user 2026-12-23, q and a), on them and on you: burn on
+  their own body arms them, it does not hurt them: demon (each cut lights one, each throw takes one
+  off him and puts it on you, at none he is cold and open), hellhound (a glowing stump), imps (one
+  stack from hand to hand); the fire scroll arms them too. New shared buff agility, the reverse of
+  slow (25% quicker in moving and attacking a stack, up to 3; a slow stack takes one off):
+  berserker, cursed swordsman, bees, skeleton, wolves; never named rage, "thats misleading due to us
+  having annoying in game". No bleed: who cuts you open gives poison, "blood is a vamp mechanic". No
+  dread: fear is slow (headless, hag).
+- on you, as built (the session's numbers 2026-12-23, open to the user's word): burn and poison take
+  a third of what they take from a mob, so a burn stack left alone costs a half heart and poison
+  spares who stands still; slow takes a quarter of walk, run and attacks a stack, never of the roll
+  (the way out stays); a blow a guard or a card takes leaves no stack. Agility a stack 4 s; it and
+  slow take each other off, one for one. Nothing in the game gives agility or puts these on you
+  yet: the twenty mobs will. Burn that arms its carrier comes with the demon (mobs-ground).
+- agility's sign is a leaping hare; your stacks pile over your head; poisoned, your body turns
+  green as a mob's does (the user 2026-12-23). The green is the live tint, no work per sprite, so
+  the green hurt splash the user offered instead of it is not built.
 - one status table for debuffs and buffs: max stacks (its level), a timer per stack, an effect
   per stack, a look (sprite ramp shift, own particles, a pile of stacks (ui.txt enemy hud); a
   pip may turn, its frames side by side on the sheet: animated stacks, the user 2026-12-17,

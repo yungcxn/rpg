@@ -7,7 +7,7 @@ const Shadow = @import("../../../system/weapon/Shadow.zig");
 const fight_form_vampire_shadow = @import("../../../fight/form/vampire/shadow.zig");
 const combat = @import("../../../fight/combat.zig");
 const player_look = @import("../../../player/look.zig");
-const strips = @import("../../../art/form/vampire/strips.zig");
+const art_form_vampire = @import("../../../art/form/vampire.zig");
 const art_form_vampire_shadow = @import("../../../art/form/vampire/shadow.zig");
 const wings = @import("../../../art/form/vampire/shadow/wings.zig");
 const abyss = @import("../../../art/form/vampire/shadow/abyss.zig");
@@ -29,7 +29,7 @@ const tick_frames = 2;
 const over: f32 = 0.5;
 // the soles over a body cell's bottom row
 const sole = 2;
-const cell_px = strips.cell_px;
+const cell_px = art_form_vampire.cell_px;
 
 // the most sprites a frame: 730 the worst a walk of every move found (the clap on four mobs), more
 // mobs and a jaw or a crescent still out on top
@@ -555,6 +555,9 @@ const Flat = struct {
     }
 };
 
+// a body level's coat makes wings this much wider
+const wider_a_level = 0.12;
+
 /// where the wings hang on the drawn body this frame, as facing right
 const WingStage = struct {
     place: wings.Place,
@@ -563,12 +566,13 @@ const WingStage = struct {
     mirror: ?f64,
 
     fn of(player: *const Player, body: layout.Sprite, up: f64) WingStage {
-        const frame = player_look.frame(player);
-        const facing = facing_of(player.dir);
-        const neck = strips.shadow.wings_necks[facing][frame];
-        const hand = strips.shadow.wings_hands[facing][frame][0];
-        const left = @floor(@as(f64, body.x));
-        const top = @floor(@as(f64, body.y)) - up;
+        const marks = player_look.marks(player);
+        const neck = marks.neck;
+        const hand = marks.hand;
+        const size: layout.Size = @bitCast(body.size);
+        const half = float(size.w) * layout.tile_px / 2;
+        const left = @floor(@as(f64, body.x)) + half - cell_px / 2;
+        const top = @floor(@as(f64, cull.bottom(body))) - cell_px - up;
         const cx = left + cell_px / 2;
         const side = player.dir == .left or player.dir == .right;
         // from the front and behind a wing hangs off each shoulder
@@ -578,6 +582,7 @@ const WingStage = struct {
                 .view = view_of(player.dir),
                 .shoulder = .{ left + float(neck[0]) - in, top + float(neck[1]) + 3 },
                 .ground = top + up + cell_px - sole,
+                .wide = 1 + wider_a_level * float(player.coat_index()),
             },
             .cx = cx,
             .hand = .{ left + float(hand[0]), top + float(hand[1]) },
@@ -588,10 +593,8 @@ const WingStage = struct {
 
 // the palm on the ground (as drawn, turned over facing left)
 fn hand_of(player: *const Player, body: layout.Sprite) [2]f64 {
-    const hands = &strips.shadow.jaws_hold_hands[facing_of(player.dir)];
-    const hand = hands[player_look.frame(player)][0];
-    const x = if (player.dir == .left) cell_px - 1 - hand[0] else hand[0];
-    return .{ @floor(@as(f64, body.x)) + float(x), @floor(@as(f64, body.y)) + float(hand[1]) };
+    const palm = player_look.marked(player, body, player_look.marks(player).hand);
+    return .{ @floor(palm[0]), @floor(palm[1]) };
 }
 
 // ticks since the press while the wings are out, or since they were let go
@@ -664,8 +667,8 @@ fn drain_share(player: *const Player, mana: u32) f64 {
     return std.math.clamp(float(player.mode_ticks -| from) / span, 0, 1);
 }
 
-/// the drawn body `down` px lower, cut at `cut` (the ground): its px through the pen, the dusk of
-/// his night look dithered in as view/player.zig mixes it
+/// the drawn body `down` px lower, cut at `cut` (the ground): its px through the pen, his night
+/// coat dithered in as view/player.zig mixes it
 fn stamp(pen: Layer.Pen, game: *const Game, body: layout.Sprite, down: f64, cut: f64) void {
     const night: f64 = lighting.night_share(game.hour());
     const cell: layout.Cell = @bitCast(body.cell);
@@ -682,8 +685,8 @@ fn stamp(pen: Layer.Pen, game: *const Game, body: layout.Sprite, down: f64, cut:
             if (index == 0) continue;
             const shown = if (cell.flip) w - 1 - column else column;
             const x = @floor(@as(f64, body.x)) + float(shown);
-            const dusky = pen.kept(x, y, night);
-            const color: u4 = if (dusky) base_sheet.dusk[index] else @intCast(index);
+            const by_night = pen.kept(x, y, night);
+            const color: u4 = if (by_night) @intCast(index) else base_sheet.day_coat[index];
             pen.put(x, y, @fromBackingInt(color));
         }
     }
@@ -703,6 +706,9 @@ test "shadow: every move draws its frames within the most, on every facing, and 
             held: usize,
         ) !usize {
             var game = Game.init_plain();
+            // the widest coat
+            game.skilltree.owned.insert(.coat_2);
+            game.skilltree.owned.insert(.coat_3);
             game.player.form = .vampire;
             game.skilltree.set_blade_level(.shadow, level);
             game.player.sets = .{ .set = .shadow, .levels = game.skilltree.vampire_sets() };

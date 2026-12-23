@@ -1,0 +1,87 @@
+the bridge set, written by bridge.py. NOT FINISHED (2026-12-23): no relay check has run, the laying
+rules are a draft, the giant's earth ramps and the giant from south to north are missing.
+a piece: name tx ty w h, its words; at = where it lies. everything is laid by its px, not only by
+whole tiles. where two pieces meet the higher px (height png) wins, at a tie the later one.
+fill P c:a-b = in column c the empty tiles of rows a to b repeat the tile P rows above; t = turned
+over (top to bottom) each time.
+swap: colours of the png to the look's; left and right are the two halves, right is mirrored first.
+216 tiles drawn.
+
+bow_we_deck 0 0 6 15 flat
+  at left half; top -84 px from the middle line of the way
+  fill 1t 0:4-7 1:4-6 2:3-5 3:3-5 4:2-5 5:2-5
+bow_we_near 12 0 6 11 stands 64
+  at left half; top -20 px; again 86 px north as the far rail
+  red_left swap pink=orange navy=wine
+  red_right swap pink=wine navy=orange
+bow_ns_deck 26 0 1 9 flat
+  at x -41 px from the middle line, its top row 48-122 px; level row 5
+bow_ns_deck_more 24 15 1 1 flat repeat_y
+  at below the level row, then the level row again: 32 px longer
+bow_ns_rail_a 24 0 1 10 stands by height
+  at x -48 px from the middle line, its top row 16-122 px; level row 5
+  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
+  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
+bow_ns_rail_b 25 15 1 1 stands by height
+  at x -48 px from the middle line, its top row 176-122 px; level row 5
+  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
+  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
+bow_ns_rail_more 26 15 1 1 stands by height repeat_y
+  at below the level row, then the level row again: 32 px longer
+  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
+  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
+moon_we_deck 6 0 6 15 flat
+  at left half; top -84 px from the middle line of the way
+  fill 3 0:6-7 1:6-7 2:5-7 3:4-6 4:4-5 5:4-4
+  stone swap peach=snow pink=sky
+  sandstone swap sky=sand blue=orange snow=sand pink=orange
+moon_we_near 18 0 6 11 stands 64
+  at left half; top -20 px; again 84 px north as the far rail
+  stone_left swap pink=sky wine=navy
+  stone_right swap pink=navy wine=sky
+  sandstone_left swap blue=rust snow=sand navy=wine sky=orange pink=orange
+  sandstone_right swap blue=rust snow=sand navy=wine sky=orange pink=wine wine=orange
+moon_ns_deck 27 0 2 9 flat
+  at x -40 px from the middle line, its top row 48-122 px; level row 5
+  stone swap peach=snow
+  sandstone swap sky=sand blue=orange snow=sand navy=wine
+moon_ns_deck_more 27 15 2 1 flat repeat_y
+  at below the level row, then the level row again: 32 px longer
+  stone swap peach=snow
+  sandstone swap sky=sand blue=orange snow=sand navy=wine
+moon_ns_rail 25 0 1 10 stands by height
+  at x -48 px from the middle line, its top row 32-122 px; level row 5
+  stone_left swap pink=sky
+  stone_right swap navy=sky sky=navy pink=sky
+  sandstone_left swap snow=sand navy=wine sky=orange blue=rust pink=orange
+  sandstone_right swap snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_rail_more 29 15 1 1 stands by height repeat_y
+  at below the level row, then the level row again: 32 px longer
+  stone_left swap pink=sky
+  stone_right swap navy=sky sky=navy pink=sky
+  sandstone_left swap snow=sand navy=wine sky=orange blue=rust pink=orange
+  sandstone_right swap snow=sand navy=orange sky=wine blue=rust pink=orange
+planks_end 8 15 1 3 flat
+  at 1 px west of the run, 9 px above its north edge; the east end is its mirror
+planks_mid 9 15 3 3 flat repeat_x
+  at 15 px east of the run; as many columns as fit
+planks_far 30 15 2 1 flat
+  at 4 px west of the run, 9 px above its north edge
+planks_over 22 15 2 2 flat repeat_y
+  at 7 px below the run's north edge; as many rows as fit
+planks_fore 0 21 2 1 flat
+  at 4 px west of the run, 12 px above its south edge
+giant_we_top_left 12 15 2 3 flat
+  at x -7 px from the broken end, y -100+48 px
+giant_we_side_left 14 15 2 3 stands by height
+  at x -7 px from the broken end, y -4+0 px
+giant_we_top_mid 16 15 3 3 flat repeat_x
+  at x 25 px from the broken end, y -100+48 px
+giant_we_side_mid 19 15 3 3 stands by height repeat_x
+  at x 25 px from the broken end, y -4+0 px
+giant_we_top_right 0 15 4 6 flat
+  at x 137 px from the broken end, y -100+0 px
+giant_we_side_right 4 15 4 5 stands by height
+  at x 137 px from the broken end, y -4+0 px
+giant_knot 2 21 1 1 flat
+  at anywhere on the hewn top

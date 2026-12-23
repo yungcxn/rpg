@@ -36,6 +36,14 @@ pub fn cmd_scariness(call: Control.Call) ?[]const u8 {
     return "ok";
 }
 
+pub fn cmd_coat(call: Control.Call) ?[]const u8 {
+    const level = std.fmt.parseInt(u8, call.args.next() orelse "", 10) catch return "err bad level";
+    if (level < 1 or level > 3) return "err level 1 to 3";
+    call.game.skilltree.owned.setPresent(.coat_2, level >= 2);
+    call.game.skilltree.owned.setPresent(.coat_3, level >= 3);
+    return "ok";
+}
+
 pub fn cmd_node(call: Control.Call) ?[]const u8 {
     const node_id = std.meta.stringToEnum(node.Id, call.args.next() orelse "") orelse
         return "err no such node";
@@ -62,20 +70,23 @@ pub fn cmd_hit(call: Control.Call) ?[]const u8 {
 }
 
 pub fn cmd_status(call: Control.Call) ?[]const u8 {
-    const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
-    if (mob >= call.game.mobs.n) return "err no such mob";
+    const who = call.args.next() orelse "";
+    const on_player = std.mem.eql(u8, who, "player");
+    const mob = if (on_player) 0 else std.fmt.parseInt(usize, who, 10) catch return "err bad mob";
+    if (!on_player and mob >= call.game.mobs.n) return "err no such mob";
     const name = call.args.next() orelse "";
     const count = std.fmt.parseInt(u8, call.args.next() orelse "1", 10) catch
         return "err bad count";
-    const carrier = Status.Carrier.mob(mob);
+    const carrier: Status.Carrier = if (on_player) .player else .mob(mob);
     if (std.mem.eql(u8, name, "breathless")) {
         call.game.statuses.breath.take(carrier, count * @as(u16, 60));
         return "ok";
     }
     const kind = std.meta.stringToEnum(game_fight_status.Kind, name) orelse
         return "err no such status";
-    const max = Status.max_for(call.game.mobs.kind[mob], kind);
-    const ticks = Status.rules.get(kind).ticks;
+    const rule = Status.rules.get(kind);
+    const max = if (on_player) rule.max else Status.max_for(call.game.mobs.kind[mob], kind);
+    const ticks = rule.ticks;
     for (0..count) |_| call.game.statuses.add(carrier, kind, ticks, max);
     return "ok";
 }

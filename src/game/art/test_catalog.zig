@@ -5,6 +5,7 @@ const SheetStrip = @import("engine:sheet/Strip.zig");
 const layout = @import("engine:shader/layout.zig");
 const art = @import("art");
 const base_sheet = @import("base/sheet.zig");
+const mob_pack = @import("mob/pack.zig");
 const art_catalog = @import("catalog.zig");
 const art_onlooker = @import("onlooker.zig");
 const dummy = @import("dummy.zig");
@@ -25,6 +26,11 @@ fn check_strip(_: void, path: []const u8, strip: SheetStrip) !void {
     }
 }
 
+// an array's length, 0 for what is none
+fn value_len(comptime value: anytype) usize {
+    return if (@typeInfo(@TypeOf(value)) == .array) value.len else 0;
+}
+
 fn check_catalog(
     comptime T: type,
     comptime path: []const u8,
@@ -39,6 +45,10 @@ fn check_catalog(
             try check(context, decl_path, value);
         } else if (Value == SheetStrip.Strips) {
             for (std.enums.values(SheetStrip.Dir)) |d| try check(context, decl_path, value.get(d));
+        } else if (Value == [value_len(value)]SheetStrip.Strips) {
+            for (value) |strips| for (std.enums.values(SheetStrip.Dir)) |d| {
+                try check(context, decl_path, strips.get(d));
+            };
         } else if (Value == std.enums.EnumArray(SheetStrip.Arc, SheetStrip.Strips)) {
             for (std.enums.values(
                 SheetStrip.Arc,
@@ -88,6 +98,23 @@ test "no two strips the art files name draw into the same tiles, unless they are
         if (y >= sheet_rows or !base_sheet.block_drawn(x, y, w, h)) continue;
         const message = "{s} and {s} draw into tiles {d},{d} {d}x{d}\n";
         std.debug.print(message, .{ a.path, b.path, x, y, w, h });
+        clashes += 1;
+    };
+    try std.testing.expectEqual(0, clashes);
+}
+
+test "the packed mobs fill no tile a strip's cells cover" {
+    var claims: std.ArrayList(Claim) = .empty;
+    defer claims.deinit(std.testing.allocator);
+    inline for (files) |file| try check_catalog(file[1], "art." ++ file[0], &claims, claim);
+    var clashes: usize = 0;
+    for (claims.items) |of| for (mob_pack.free) |free| {
+        const x, const y, const w, const h = free;
+        const apart_x = of.tx + of.w <= x or @as(u16, x) + w <= of.tx;
+        const apart_y = of.ty + of.h <= y or @as(u16, y) + h <= of.ty;
+        if (apart_x or apart_y) continue;
+        const message = "{s}: {d},{d} {d}x{d} lies in the mobs' free {d},{d} {d}x{d}\n";
+        std.debug.print(message, .{ of.path, of.tx, of.ty, of.w, of.h, x, y, w, h });
         clashes += 1;
     };
     try std.testing.expectEqual(0, clashes);
