@@ -1,0 +1,48 @@
+like z2_down
+light 1 sseeeess
+part collar at 22 33 on trunk z 1
+yy................bb
+ynn..............bnn
+.ynnnnnnnnnnnnnnnnn.
+part trunk at 27 36 move chest z 2
+.oooooooo.
+rrrrrrrrrw
+oooooooouu
+ybbk11kbbn
+bnnkssknnn
+rrrrrrrrrw
+.rrr..rrw.
+part armL at 16 33 on trunk move armd z 3
+.........yWWb.
+........yWyybb
+.....yWWkybbbb
+....yWybkybbbn
+..ookyybkbbbbn
+.ssskybbkbbbnn
+.uuukbbnkbbnn.
+soookbnnkbnn..
+ooook.nkknn...
+oouu...kkk....
+part armR at 33 33 on trunk move armd z 3
+.yWyb.........
+yyybbb........
+ybbbbkyWb.....
+bbbbnkybbb....
+bbbbnkbbbkoo..
+nbbbnkbbnksss.
+.nbbnkbbnkuuu.
+..nbnkbnnkoouu
+...nnkkn.koouu
+....kkk...ouuu
+part hipL at 22 40 z 3
+..kyWbk
+.kyybbk
+kyybbnk
+kybbnnk
+.sssuk.
+part hipR at 35 40 z 3
+kbbbk..
+kbbbnk.
+kbbbnnk
+kbbnnnk
+.kssuu.

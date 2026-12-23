@@ -56,6 +56,13 @@ agent/workfiles/blender/export.py, zig build px -- raster | rasterize | free | v
 6a. Blade on body without the game: px blade <spec> 3 prints 80 px cells (the 48 overlay padded
    by blade_room: 10 left, 12 up), so per phase a px compose frame of sheet <tx> <ty> 3 2 10
    20 (the wide 3 body frame of that phase) then the blade cell as grid <cell> 0 0.
+6b. A picked body that is drawn (2026-12-23, the vampire's levels): cones never look like it. The
+   rig gives only the motion (marks, arms, legs), the picked px are worn on it, coat row by row from
+   neck to hem, head on the neck mark, one export for all levels: art/vampire/puppet.py. Holds
+   while the body stays upright.
+   A drawn part wider than the rig's cuts the rig's hands: every frame through a check like
+   art/vampire/check.py before a page (2026-12-23: 50 hands cut by the collar, no check saw it):
+   a hand whole or gone, no loose px, no bare lining, a wide coat's outline still against the head.
 7. Check: px film and px grade on the strips, the gates, the live tests, the critic role
    on the films (playbooks/art.txt step 5), then the user.
 8. Kit frames for px page (the vampire kits, both looks, the wolf levels): zig build px --

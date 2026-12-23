@@ -2,7 +2,7 @@
 # level 1 the copper man under the young coral; level 2 the bronze man under the first round's reef and its light; level 3 the iron
 # man under the antlers, "Light on Him". facing down the men are the picked px (man<level>_down.txt), the others men.txt in roles.
 import math, os, re, sys
-D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D, os.path.dirname(D)]
+D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D, f'{D}/../../bodies-tools']
 import glyph, drawparts as P
 TAU = 2 * math.pi
 METAL = {1: dict(zip('ABCDTUVPQGHMN', 'soowuwwbnoubn')), 2: dict(zip('ABCDTUVPQGHMN', 'ouwnuwnpnuwnn')), 3: dict(zip('ABCDTUVPQGHMN', 'ybnnbnnnnybbn'))}
@@ -51,7 +51,7 @@ def man(level, face):
     if face == 'down': return open(f'{D}/man{level}_down.txt').read()
     m = METAL[level]; body = '\n'.join(l if l.startswith('part') else ''.join(m.get(c, c) for c in l) for l in FACE[face].strip().split('\n'))
     return BEATS + f'light 1 {WINDOW[level][0]}\nlight 2 {WINDOW[level][1]}\nlight 3 {"iiirrrri" if level == 1 else "yyyWWyyb"}\n' + body + '\n'
-def draw(name, t): p = f'{D}/parts/{name}.txt'; open(p, 'w').write(t); return [[list(r) for r in c] for c in P.draw(p)]
+def draw(name, t): q = f'{glyph.ROOT}/agent/scratch/bodies/diver_out/parts'; os.makedirs(q, exist_ok=True); p = f'{q}/{name}.txt'; open(p, 'w').write(t); return [[list(r) for r in c] for c in P.draw(p)]
 def closed(c):
     for y in range(1, 46):
         for x in range(1, 63):
@@ -89,4 +89,4 @@ def strip(level, face):
     return [[''.join(r) for r in c] for c in out]
 if __name__ == '__main__':
     for face in sys.argv[1:] or ('down', 'right', 'up', 'left'):
-        for level in (1, 2, 3): glyph.save(strip(level, face), 'r9_diver', f'a_{face}_{level}')
+        for level in (1, 2, 3): glyph.save(strip(level, face), f'{glyph.ROOT}/agent/scratch/bodies/diver_out', f'diver-body-{face}-{level}')

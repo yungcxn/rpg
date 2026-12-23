@@ -7,9 +7,10 @@ const Scene = @import("../Scene.zig");
 /// ticks a hold lasts past the tick that renewed it
 const held_ticks = 3;
 
-/// a body he can grab, lift or drag; a big one stops the move, each move has its own case there
+/// a body he can grab, lift or drag: every small one and the crab, broad but all legs; a big one
+/// stops the move, each move has its own case there
 pub fn light(mobs: *const Mobs, i: usize) bool {
-    return mobs.row(i).heft == .small;
+    return mobs.row(i).heft == .small or mobs.kind[i] == .crab;
 }
 
 /// mob i reeling and drawn to `to` (subpixels) by `step` at most this tick, walls stop it; asked
@@ -28,7 +29,7 @@ pub fn wind(scene: Scene, i: usize, ticks: u16) void {
 }
 
 // whether mob i lifts its weapon right now: a counter's moment
-fn lifts_weapon(mobs: *const Mobs, i: usize) bool {
+pub fn lifts_weapon(mobs: *const Mobs, i: usize) bool {
     return mobs.state[i] == .windup;
 }
 

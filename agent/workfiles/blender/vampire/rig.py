@@ -233,6 +233,14 @@ else:
     bat_wing()
     HIDDEN = ARMS
 
+# the count (VLEVEL 1 2 3, the user's pick of 2026-12-23, picks/vampire-body-count-*): head, collar
+# and coat are drawn, art/vampire/puppet.py hangs them on this rig's marks and takes its arms and
+# legs; here the cloak only tells the frames that wear one
+LEVEL = int(os.environ.get("VLEVEL", "0"))
+if LEVEL:
+    PARTS[:] = [p for p in PARTS if p[1] != "head" and not p[0].startswith(("collar", "cravat"))]
+    PARTS[:] = [p[:6] + ("vampire_ink",) + p[7:] if p[0].startswith("boot") else p for p in PARTS]
+
 # h: A brought down beside the player (23 px; A stood 36): the body under the neck at KZ
 # of its height and KW of its width, the head and all over the neck (hair, collar) kept and
 # lowered onto it, the boots kept, the arms (shown only in the flare) at KW about the
@@ -279,6 +287,11 @@ if CONCEPT == "h":
         f, k = fit(n, b, at[2])
         PARTS[i] = (n, b, shape, tuple(v * c for v, c in zip(size, k)), f(at), rot, mat,
                     None if shade is None else f(shade))
+
+# where the drawn coat ends: a stand-in at the cape's tip, its mark (art/vampire/puppet.py)
+if LEVEL:
+    tip = next(t for n, _, _, t in BONES if n == "cape_low")
+    BONES.append(("hem", "cape_low", tip, (tip[0], tip[1], tip[2] - 1)))
 
 NAMES = {b for b, *_ in BONES}
 REST = {b: (0, 0, 0) for b in NAMES}

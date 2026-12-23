@@ -147,10 +147,12 @@ test "every sound survives the codec: snr against its render above the floor" {
     const gpa = std.testing.allocator;
     var worst: f64 = std.math.inf(f64);
     for (std.enums.values(recipe.Id)) |sound| {
-        const segs = recipe.segments.get(sound);
-        const pcm = try gpa.alloc(i16, audio_synth.samples_of(segs));
+        const made = recipe.sounds.get(sound);
+        const pcm = try gpa.alloc(i16, made.samples());
         defer gpa.free(pcm);
-        audio_synth.render(segs, pcm);
+        const mix = try gpa.alloc(f32, pcm.len);
+        defer gpa.free(mix);
+        made.render(mix, pcm);
         var signal: f64 = 0;
         var noise: f64 = 0;
         for (pcm, bank.decoded(sound)) |rendered, coded| {

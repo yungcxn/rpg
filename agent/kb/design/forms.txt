@@ -108,6 +108,17 @@ design forms: the user's decisions on the forms (morphs)
     the lance, its textures by level new; foes spin by their facings, no new mob frames.
   - every weapon is in the hand while morphed, the swap key cycles them; they are no items, and the
     bag does not show the right hand slot while morphed.
+  Page cyborg-weapons-3 (the user 2026-12-23; replaces the lines above where they differ):
+  - saber: the full moon. The blade itself smears along the swing, and the moon is that smear, one
+    thing: at and on the blade, never out at a foe. Impact frames stay, his body stands still in
+    them. Where the blade goes into the ground it ends at the ground line.
+  - buster: no ring drawn; each small body on an orbit of its own, tilted its own way, crossing. The
+    heavy alike: a press in time adds a body, the closing claws stay, nothing hops at a press.
+  - hot iron: the breech's gun with the tongs' heavy (the fuse); his front stays on the foe till he
+    has the core. Thrower: the tower. Drill: the shell that opens.
+  - every weapon is seen while he stands idle (the session's reading: walking and running too).
+  - sound: the synth is extended first (synthesis in code stays), then every weapon gets several
+    distinct new voices beside today's; the wheel's and the drill's of today are liked.
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
@@ -366,7 +377,16 @@ design forms: the user's decisions on the forms (morphs)
   light, the iron man under antlers whose slow colours light him. The coral is on his right side in
   every facing, so his left is drawn, no mirror. Turtle: he sheds his skin, brown, purple under
   rags, dark with lit cracks; saw back: broad teeth that grow by level, over the whole shell, none
-  on the head; open: his face (page 7).
+  on the head; his face The Elder: a giant tortoise, small and dark, calm eyes, the folded neck
+  lifts it higher each level (picks/turtle-body-*, workfiles/art/turtle/bodies/elder.py).
+- the turtle's heavy (the user 2026-12-23): the same for all his weapons, a toggle into shell mode:
+  a press and he is in the shell, a press and he is out. What he does in there is open.
+  None of the four idea trees was taken ("none, will do it later"): the rest waits for his turn.
+- the order of the morphs (the user 2026-12-23): one morph after the other, each whole, the way the
+  vampire was done and the cyborg is: body, weapon pages, then in game. First the vampire is
+  finished (his levels in every strip and attack, then new passives and tree nodes for them, then a
+  check), then the werewolf, the pirate, the other humanoid morphs, the dragon, the alien, the rest.
+  The back and left of a picked body are drawn as the first step of its morph's turn.
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
   scarf, each with its three levels. Five hats, so up to five weapons, more than the 2 or 3 below;

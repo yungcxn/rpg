@@ -26,7 +26,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 13:25",
       "after": [],
       "notes": [
@@ -95,11 +95,57 @@
         {
           "id": "cyborg-weapons-page-3",
           "title": "cyborg: review page 3: only the open ones, short: saber, hot iron, thrower, drill",
+          "state": "done",
+          "notes": [
+            "to pick: 1, 2 saber look, sound, 3 rockets, 4 iron, 5 thrower, 6 drill; 7: changed",
+            "my picks: a, a, a, gun a with heavy b, b, a; spec scratch/cyborg4/page/make.py",
+            "told in chat: no white air press on the buster's shot; breathless tint is blue"
+          ]
+        },
+        {
+          "id": "cyborg-synth",
+          "title": "sound: the synth extended for the cyborg: new voices past pulse, triangle and noise",
+          "state": "done",
+          "notes": [
+            "the user 12-23: \"break out of the sound system by extending it within the design bounds\"",
+            "synthesis in code stays, no recordings; scratch/cyborg4/round5.txt",
+            "built 12-23: engine/audio/layered.zig, the old bank byte equal; left: full gate"
+          ]
+        },
+        {
+          "id": "cyborg-weapons-page-4",
+          "title": "cyborg: page 4: every arm's sound now beside several new ones; saber smear, buster orbits",
           "state": "ready",
           "notes": [
-            "drawn, seen and good: buster ring, nine saber moons, thrower heavies; go to the page",
-            "all sounds made, none heard; questions: sound/report_s1, s2, s3 ends",
-            "tell him: no white air press on the buster's shot; breathless tint is blue, not pale"
+            "after cyborg-synth, cyborg-saber-smear, cyborg-buster-orbits",
+            "wheel and drill as they sound today are liked; saber, rockets, buster are horrible",
+            "scratch/cyborg4/round5.txt"
+          ]
+        },
+        {
+          "id": "cyborg-saber-smear",
+          "title": "saber: the blade itself smears into the moon, no stutter at hits, clipped at the ground",
+          "state": "running",
+          "notes": [
+            "light built 12-23 (edge/swept_blade.zig, sb_a_light_*), body still at bites; not reviewed",
+            "left: star clipped at the grass, a slot there, level 2 looked at, the heavies (strike)"
+          ]
+        },
+        {
+          "id": "cyborg-buster-orbits",
+          "title": "buster: each small body on an orbit of its own, no ring; the heavy the same, nothing hops",
+          "state": "ready",
+          "notes": [
+            "light and heavy; the closing claws stay; range.zig girdle, hung_sphere.zig jabs"
+          ]
+        },
+        {
+          "id": "cyborg-arms-idle",
+          "title": "every arm seen while he stands, walks and runs, all twelve",
+          "state": "ready",
+          "notes": [
+            "today an arm shows only in its moves (player/look.zig arm_body), else the plain idle",
+            "down, up, right; staff and fork are drawn through the pen at any hand point"
           ]
         },
         {
@@ -109,24 +155,34 @@
           "notes": [
             "reviewed whole 12-23, full gate green 52 of 52; wisps seen in game",
             "perf ab 12-23, 6 rounds: at most 0.5 us a frame more (cyborg_dash cpu +3 %), gpu same",
-            "left: vampire_sets faults up to 19 pages a frame, HEAD none: find it; walk time, 12 arms"
+            "page faults gone 12-23 (stack touched 2 MB, asserted); left: walk time, 12 arms"
+          ]
+        },
+        {
+          "id": "cyborg-crab-size",
+          "title": "cyborg: crabs count as big foes in game, the strips throw them: one rule for all arms",
+          "state": "done",
+          "notes": [
+            "entity/mob/crab.zig says heft big; Punch, Staff, Fork, Fangs each have a rule"
           ]
         },
         {
           "id": "cyborg-staff-game",
           "title": "staff in game: the vaulter, leaps summed by presses, one slam ahead",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/staff",
+            "reviewed and played 12-23, good; not in drawn until the wheel throws shots back",
+            "left: shots back (2) and carried (3), bolt seeks a second foe: arms/staff/report.txt",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
           ]
         },
         {
           "id": "cyborg-fangs-game",
           "title": "fangs in game: bite into spinner, held throw, the drag",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/fangs",
+            "reviewed and played 12-23, good; not in drawn until it is whole: arms/fangs/report.txt",
+            "left: ice sickle and lit scar (2), clap of jaws, ring picks foes up (3), dust, ghosts",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
           ]
         },
@@ -135,8 +191,9 @@
           "title": "hot iron in game: core back over him, hotter each time, one great heavy",
           "state": "ready",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/heat",
-            "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
+            "the breech (a) with the tongs' fuse heavy (b); front on the foe till he has the core",
+            "pictures: px/form/cyborg_arsenal/heat ht_a_light, ht_b_heavy (its arm redrawn as a's)",
+            "rules: scratch/cyborg4/design.txt, heat/report.txt"
           ]
         },
         {
@@ -162,16 +219,17 @@
           "title": "thrower in game: the foe as weapon, a new heavy",
           "state": "ready",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/grasp",
-            "session pick b, the tower, seen in motion 12-23 (artist: a); rules: cyborg4/design.txt"
+            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/grasp hn_light, hn_b_heavy",
+            "the user picked b, the tower; rules: cyborg4/design.txt, grasp/report.txt"
           ]
         },
         {
           "id": "cyborg-pipe-game",
           "title": "glass pipe in game: hot and cold, bubble near or batted far",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/blower",
+            "first playable version 12-23, left: arms/pipe/report.txt lines 4 to 7, 11",
+            "needs a fresh edit agent: foes, beside.py, ribbon down, budget test",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
           ]
         },
@@ -187,9 +245,9 @@
         {
           "id": "cyborg-fork-game",
           "title": "tuning fork in game: the pitch climbs, is carried and spent",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "after cyborg-game-base; pictures: px/form/cyborg_arsenal/pitch",
+            "built by its agent 12-23, not reviewed: scratch/cyborg4/arms/fork/report.txt",
             "rules: scratch/cyborg3/design.txt, newer: cyborg4/design.txt"
           ]
         },
@@ -266,11 +324,18 @@
         {
           "id": "cyborg-punch-game",
           "title": "punch in game: the ram in 5 stages, the counter that takes the breath, rock gates",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "ram: cyborg_arsenal/fist; counter: breath set a, no bent foe frames",
-            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier",
+            "reviewed and played 12-23, in drawn; its load voice comes with page 4",
             "breathless: a timer on Status, stops a wind up; after cyborg-game-base"
+          ]
+        },
+        {
+          "id": "cyborg-rock-gates",
+          "title": "punch: rocks that only a full enough ram breaks, three tiers (stage 1, 3, 5)",
+          "state": "idea",
+          "notes": [
+            "rock tiers in world types, Hits breaks tier when cyborg.rock_tier(level) >= tier"
           ]
         },
         {
@@ -429,269 +494,97 @@
       ]
     },
     {
-      "id": "leopard-form",
-      "title": "leopard form detail: morph, side checks, tree nodes, coat on sand",
+      "id": "vampire-levels",
+      "title": "vampire: three levels in every strip, attack, passive and tree node",
       "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 17:10",
+      "state": "review",
+      "at": "2026-12-22 20:15",
       "after": [],
       "notes": [
-        "plans/form-leopard.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
-        "idea builds open once the ideas page is answered; the accepted body and walk stay"
-      ],
-      "begun": "2026-12-06 17:10",
-      "subs": [
-        {
-          "id": "leopard-bodies-page",
-          "title": "leopard: review page: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "steps: 1 all sets facing down, 2 facing right, 3 how each grows; levels may be mixed",
-            "sources and strips: scratch/bodies/leopard/; my pick: set g"
-          ]
-        },
-        {
-          "id": "leopard-ideas-page",
-          "title": "review page: state, third weapon, the tail by state, comic words, his levels",
-          "state": "ready",
-          "notes": [
-            "tail 0 to 4 on the accepted strips, all facings; plans/form-leopard.txt; before any build"
-          ]
-        },
-        {
-          "id": "leopard-cheek",
-          "title": "near misses raise the tail 0 to 4, foes that miss get wilder, a hit takes all",
-          "state": "idea",
-          "notes": [
-            "one test of the blow's box against his, grown 6 px; replaces the focus gauge idea"
-          ]
-        },
-        {
-          "id": "leopard-padwork",
-          "title": "the paws: the chain on the beat to eight, batting off ledges, the turning kick",
-          "state": "idea",
-          "notes": [
-            "extends the built jab, jab, kick; new strikes need bodies: leopard.py"
-          ]
-        },
-        {
-          "id": "leopard-bow",
-          "title": "the white tail finisher: through them all, his back turned, a bow, then they fall",
-          "state": "idea",
-          "notes": [
-            "after leopard-cheek; late blows that a hit on him cancels"
-          ]
-        },
-        {
-          "id": "leopard-red-rag",
-          "title": "weapon two: the player's cape as a matador's cloth: snap, lure, blindfold, turn",
-          "state": "idea",
-          "notes": [
-            "a lure moves one blow's aim, no new status; the red apart from the vampire's"
-          ]
-        },
-        {
-          "id": "leopard-stool",
-          "title": "weapon three: the tamer's stool (or hoop, tail): holds off, sits, springs, skids",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "leopard-up-a-tree",
-          "title": "he bounds into a crown, only the tail hangs out, and he drops on who looks",
-          "state": "idea",
-          "notes": [
-            "also his gate: crown to crown; joins form-gates"
-          ]
-        },
-        {
-          "id": "leopard-small-ways",
-          "title": "lands on his feet, naps in the sun, unseen in tall grass",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "leopard-drum-sounds",
-          "title": "the strikes as hand drums, each cheek a part more, a hit cuts it dead",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "morph-leopard",
-          "title": "leopard morph in detail, in and back, effects and sounds",
-          "state": "ready",
-          "notes": [
-            "plans/forms.txt morph decisions"
-          ]
-        },
-        {
-          "id": "idea-leo-side-checks",
-          "title": "leopard checks for side and back views",
-          "state": "idea",
-          "notes": [
-            "checks14/15 assume facing down: 6 rosettes, a mark on every region",
-            "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
-          ]
-        },
-        {
-          "id": "leopard-tree-nodes",
-          "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
-          "state": "idea",
-          "notes": [
-            "node.zig Form has leopard but Branch has none; needs menu spots and art first"
-          ]
-        },
-        {
-          "id": "leopard-coat-on-sand",
-          "title": "the leopard's sand coat melts into sand paths",
-          "state": "idea",
-          "notes": [
-            "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
-            "share a tone; only the ink outline and the wine legs carry it there"
-          ]
-        },
-        {
-          "id": "leopard-levels-fit",
-          "title": "leopard: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "wolf-form",
-      "title": "werewolf form detail: morph, tree previews, armor degrade, grades",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-06 18:10",
-      "after": [],
-      "notes": [
-        "plans/form-wolf.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
-        "idea builds open once the ideas page is answered; the walk stays"
+        "the user 2026-12-23: all sprites and attacks looked at, then tree passives, then a check",
+        "the count, black and red, the duelist's hair, a night coat: picks/vampire-body-*"
       ],
       "est": 270,
-      "begun": "2026-12-06 18:10",
+      "begun": "2026-12-22 20:15",
       "subs": [
         {
-          "id": "wolf-bodies-page",
-          "title": "werewolf: review page 4: body sets, three levels each, idle, down and right",
+          "id": "vampire-bodies-page",
+          "title": "vampire: review page 4: body sets, three levels each, idle, down and right",
           "state": "done",
           "notes": [
-            "answered 12-23: no, a third time; new concepts, no tweak of the old body",
+            "answered 12-23: the count's black and red is perfect; beside it the duelist's hair on him",
             "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_wolf*/; my pick: c,b"
+            "strips: scratch/bodies/r7_vampire*/; my pick: b"
           ]
         },
         {
-          "id": "wolf-prowl-moves",
-          "title": "werewolf: every move drawn anew on the prowl body, three levels, all facings",
-          "state": "ready",
+          "id": "vampire-levels-rig",
+          "title": "the count on the rig: head, collar, coat at level 1, 2, 3, all facings, back new",
+          "state": "done",
           "notes": [
-            "on all fours, half risen; sources workfiles/art/wolf/bodies/ (model.py), picks/wolf-body-*",
-            "level 3 is up to 35 px wide (today 24): hits, doors; key poses as a page first"
+            "works: art/vampire/look.sh renders levels 1 2 3 (rig.py VLEVEL, look count, head stamps)",
+            "open: head from behind, level 1 too open, red edge facing right, 1 px too high",
+            "the bite's tilted head; then idle and walk beside the picks to the px"
           ]
         },
         {
-          "id": "wolf-ideas-page",
-          "title": "review page: full weapon overhaul (he has 1), state, scars, the mane",
-          "state": "ready",
+          "id": "vampire-levels-strips",
+          "title": "every strip at level 1, 2, 3: walk, hurt, change, all five sets, day and night coat",
+          "state": "done",
           "notes": [
-            "the user 2026-12-22: several full weapon sets, as the cyborg's page; plans/form-wolf.txt",
-            "mane 0 to 4 on the prowl body (picks/wolf-body-*), all facings; before any build"
+            "art/vampire: look.sh (rig), strips.py (402 strips, marks.txt), page.py (the page)",
+            "level 3 walk, hurt, rake3 need 48 px cells (check.py)"
           ]
         },
         {
-          "id": "wolf-nerve",
-          "title": "mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn",
+          "id": "vampire-levels-page",
+          "title": "review page: every strip and attack at the three levels, his back and left",
+          "state": "review",
+          "notes": [
+            "round 2, 6 steps: the walk calmed, hands whole beside the collar; the change is picked",
+            "night coat not named in the answer: taken as accepted",
+            "not on it: the coat wings, drawn by the game's code"
+          ],
+          "page": "2026-12-23-vampire-levels"
+        },
+        {
+          "id": "vampire-levels-game",
+          "title": "the levels in game: cells, marks, night coat, effects fit the body worn",
           "state": "idea",
           "notes": [
-            "new states in mob.zig, act.zig; grazer, crab, collie first",
-            "the session plays the chase first"
+            "player/form/vampire.zig levels: one entry, the wolf has three; the code seat is needed",
+            "scratch/vampire-levels/strips (strips.py): 48 px cells, hands and mouth in marks.txt",
+            "the coat wings, the mist step, the shield's ellipse and the bats start at the new coat"
           ]
         },
         {
-          "id": "wolf-hackles",
-          "title": "the mane rises 0 to 4 on the body, and the summer goes quiet with it",
+          "id": "vampire-levels-passives-page",
+          "title": "review page: new passives for body level 2 and 3, a b c, on his sprite",
           "state": "idea",
           "notes": [
-            "a layer behind and over the body, no accepted px changed; ties to the scariness nodes"
+            "playbooks/ideas.txt; no mechanic twice in one form; what opens a level is asked with it"
           ]
         },
         {
-          "id": "wolf-claws-deeper",
-          "title": "claws: furrows, the ground ripped up, the howl's test, the pin and the ride",
+          "id": "vampire-levels-passives",
+          "title": "the picked passives in game, with effects, sounds and tests",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "vampire-levels-tree",
+          "title": "tree nodes for the body levels and their passives: art, words, prices",
           "state": "idea",
           "notes": [
-            "the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds"
+            "55 menu spots are all taken"
           ]
         },
         {
-          "id": "wolf-frenzy",
-          "title": "at full mane harm waits as scars that a maul closes, the rest lands at the fall",
+          "id": "vampire-levels-check",
+          "title": "a last check: every set played at every level, goldens, kb, plans cut",
           "state": "idea",
           "notes": [
-            "hollow hearts in the hud; tests: no hit lost, none counted twice"
-          ]
-        },
-        {
-          "id": "wolf-jaws",
-          "title": "weapon two: carries a mob in his teeth, shakes, drags, flings and tears it",
-          "state": "idea",
-          "notes": [
-            "must not read as the vampire's bite: no drinking, no healing"
-          ]
-        },
-        {
-          "id": "wolf-pack",
-          "title": "weapon three: the unseen pack, eyes and prints in the grass that cut off the flight",
-          "state": "idea",
-          "notes": [
-            "or the trap or uproot, as picked; needs wolf-nerve"
-          ]
-        },
-        {
-          "id": "wolf-wind-water-fire",
-          "title": "his smell on the west wind, wet fur, the burning mane, time by hunting",
-          "state": "idea",
-          "notes": [
-            "extends form-gates and drift-sources-now"
-          ]
-        },
-        {
-          "id": "morph-wolf",
-          "title": "wolf morph in detail, in and back, effects and sounds",
-          "state": "ready",
-          "notes": [
-            "plans/forms.txt morph decisions: the vampire round sets the bar"
-          ]
-        },
-        {
-          "id": "wolf-tree-nodes",
-          "title": "nodes for jaws and pack, levels 2 and 3, and the words that change",
-          "state": "idea",
-          "notes": [
-            "extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes"
-          ]
-        },
-        {
-          "id": "wolf-polish-rest",
-          "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
-          "state": "idea",
-          "notes": [
-            "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
-            "a leap and a morph change volume by design: the grade rule may misfire there"
-          ]
-        },
-        {
-          "id": "wolf-levels-fit",
-          "title": "werewolf: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "the session plays it in rounds, no playtest for the user"
           ]
         }
       ]
@@ -700,7 +593,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -721,905 +614,65 @@
         {
           "id": "flesh-mob-page",
           "title": "flesh mobs: review page: each drawn and moving, its mechanic shown on grass",
-          "state": "review",
+          "state": "done",
           "notes": [
-            "twelve mobs, three clips each; ram, hitman, bees, crocodile redone 12-23: handoff/mobs.txt",
-            "the user 12-23: simpler, fewer frames, many more; eleven agents draw 66: mobs/roster/"
-          ],
-          "page": "2026-12-23-flesh-mobs"
+            "66 mobs, one rule and about 10 frames each: art/mobs/roster/<id>/ (page.txt the rule)",
+            "asked: which stay, which go; the first twelve are chapter 2, made simple"
+          ]
+        },
+        {
+          "id": "picked-mobs-page",
+          "title": "picked mobs: page with new looks, a b c each, monsters and machines, no humans",
+          "state": "done",
+          "notes": [
+            "the answer: taste/creatures.txt 12-23; gun thrower = gunslinger (q and a)",
+            "20 steps, sources art/mobs/picked/ (page.py builds all); plays: plans/mobs.txt picked mobs"
+          ]
+        },
+        {
+          "id": "picked-mobs-page-2",
+          "title": "picked mobs: second page, the six looks still open",
+          "state": "done",
+          "notes": [
+            "1 vulture rotten 2 shadow small 3 skeleton shield 4 suit 5 cursed swordsman 6 ogre arms",
+            "sources art/mobs/picked/again.py, page2.py builds all; the picks: picks/mob-*.png"
+          ]
+        },
+        {
+          "id": "mob-fights-page-1",
+          "title": "picked mobs: the first two fights moving, mecha and hellhound, all sides",
+          "state": "done",
+          "notes": [
+            "1 mecha fight 2 his crossed blades 3 his moves 4 hellhound fight 5 its moves",
+            "sources art/mobs/fights/<id>/ draw.py fight.py; 40 of 48 and 22 of 24 body frames",
+            "the answer: what you did is good; wants more particles, better motion, a kill of its own"
+          ]
+        },
+        {
+          "id": "mob-kills",
+          "title": "picked mobs: a kill of its own each, its sign over the head, richer fights",
+          "state": "running",
+          "notes": [
+            "mecha and hellhound fights redone: particles, eased motion, sign, kill scene",
+            "the other 18: the sign's steps and the kill as a short clip; sources art/mobs/fights/",
+            "taken: the sign shows what kills him and how far you are, a wrong move sets it back"
+          ]
+        },
+        {
+          "id": "picked-mobs-fights",
+          "title": "picked mobs: the other 20 fights moving, hard, a way to beat each, frames all sides",
+          "state": "ready",
+          "notes": [
+            "after mob-fights-page-1 is answered; 24 body frames a mob; kit: art/mobs/fights/moves.py",
+            "stacks thought ahead per mob in plans/mobs.txt, built later"
+          ]
         },
         {
           "id": "flesh-mob-builds",
           "title": "flesh mobs: the picked ones split into build jobs, one a mob",
           "state": "idea",
           "notes": [
-            "needs the code seat; blood is there (kind.zig bleeds); statuses for flesh first"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "turtle-form",
-      "title": "half turtle form: horns, shell to move in, breath, tree levels",
-      "topic": "forms",
-      "state": "review",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "original twist (not Bowser's spiked shell and fire); get creative; ideas first",
-        "plans/form-turtle.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 300,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "turtle-bodies-page",
-          "title": "turtle: review page 7: four new faces, teeth over the whole shell, all four sides",
-          "state": "review",
-          "notes": [
-            "answered 12-23: Saw Back (e of page 6); redo the face; teeth all over the shell",
-            "steps: 1 2 3 the face down, right, left; 4 the shell; my pick: a, b when he bites",
-            "sources: scratch/bodies/r10_turtle/ (saw.py, faces.txt, heads.py), bodies9/page10.py"
-          ],
-          "page": "2026-12-23-turtle-bodies-7"
-        },
-        {
-          "id": "turtle-trees",
-          "title": "turtle: the four idea trees as a page: silhouettes, state, one key move each",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "turtle-breath-ideas",
-          "title": "turtle: the breath as three ideas, moving: low note, pond cold, steam",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "turtle-body",
-          "title": "turtle: the picked body modelled: idle, walk, tuck, turned back, three facings",
-          "state": "idea",
-          "notes": [
-            "not goofy: heavy natural weight; horns read from the front and the side"
-          ]
-        },
-        {
-          "id": "turtle-rings",
-          "title": "turtle: rings in the shell, the turned back stance, the breath let out",
-          "state": "idea",
-          "notes": [
-            "the seams light on the shell, no bar; each ring keeps the blow's pitch"
-          ]
-        },
-        {
-          "id": "turtle-slide",
-          "title": "turtle: the tucked slide, leaning, bounces that ring the shell",
-          "state": "idea",
-          "notes": [
-            "felt in the game first; walls, big foes, small foes"
-          ]
-        },
-        {
-          "id": "turtle-horns-tail",
-          "title": "turtle: neck strike, hook and throw; the tail as found weapon",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "turtle-pond-walk",
-          "title": "turtle: walks along the pond's floor, his gate, only the wake shows",
-          "state": "idea",
-          "notes": [
-            "beside job swim (its strips for the human)"
-          ]
-        },
-        {
-          "id": "turtle-morph",
-          "title": "turtle: the change in and back, his sounds and step kit, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "turtle-levels-fit",
-          "title": "turtle: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "alien-form",
-      "title": "grey alien form: tentacle leap as its roll, brainstormed by previews",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
-        "plans/form-alien.txt: idea trees, questions, sources, cut ideas (2026-12-22)",
-        "the user 12-23: four weapons; the weapon in hand sets his body: grey, skirt, shell, deep"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "alien-bodies-page",
-          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_alien*/; my pick: e"
-          ]
-        },
-        {
-          "id": "alien-height-test",
-          "title": "alien: test first: does floating read, body and shadow apart, at 1x",
-          "state": "ready",
-          "notes": [
-            "before alien-trees is drawn out; small and big mob, day, night, on grass hatch"
-          ]
-        },
-        {
-          "id": "alien-skin",
-          "title": "alien: grey out of 16 colours, three skins on one body, day and night",
-          "state": "ready",
-          "notes": [
-            "part of alien-trees; beside the vampire: must never read as his pale face",
-            "the greys of bodies page 2 come first"
-          ]
-        },
-        {
-          "id": "alien-trees",
-          "title": "alien: 4+ fully distinct idea trees as preview pages (look, leap, moves)",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "alien-body",
-          "title": "alien: the picked body: hover, crawl any way, feelers as parts of their own",
-          "state": "idea",
-          "notes": [
-            "four walking feelers dark, the striking one apart"
-          ]
-        },
-        {
-          "id": "alien-leap",
-          "title": "alien: the tentacle leap as roll, empty and loaded, and the great leap",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "alien-weight",
-          "title": "alien: takes weight, foes drift, the push, the drop, wind and rain round them",
-          "state": "idea",
-          "notes": [
-            "mobs need an afloat state that stops acting; heft from kind.zig"
-          ]
-        },
-        {
-          "id": "alien-second",
-          "title": "alien: second weapon, the tilt: a patch of ground where things fall sideways",
-          "state": "idea",
-          "notes": [
-            "or from the trees not picked (cord, figure)"
-          ]
-        },
-        {
-          "id": "alien-four-weapons",
-          "title": "alien: two more weapons, and his body changes with the weapon in hand",
-          "state": "idea",
-          "notes": [
-            "bodies: grey, skirt, shell, deep; which weapon goes with which is a Q&A"
-          ]
-        },
-        {
-          "id": "alien-morph",
-          "title": "alien: the change in and back, its hum, wreck gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "alien-levels-fit",
-          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "spider-form",
-      "title": "real spider form: many legs, brainstormed by previews",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
-        "a real spider, not a human with spider parts; eight legs at sprite size: first test",
-        "plans/form-spider.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "spider-bodies-page",
-          "title": "spider: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: Hunter: Low, with many gimmicks; Thorn and Cave not named, still open",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_spider*/; my pick: c,h,r5b,r5g"
-          ]
-        },
-        {
-          "id": "spider-leg-test",
-          "title": "spider: test first: eight legs at 28 px, still and walking, beside the crab",
-          "state": "ready",
-          "notes": [
-            "before spider-trees; three leg drawings, at 1x on grass"
-          ]
-        },
-        {
-          "id": "spider-thread-test",
-          "title": "spider: test first: a one px thread on grass, day, night, fog, slack, taut",
-          "state": "ready",
-          "notes": [
-            "before spider-trees; with ink shadow, with dew"
-          ]
-        },
-        {
-          "id": "spider-trees",
-          "title": "spider: 4+ fully distinct idea trees as preview pages (body, legs, moves)",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "spider-body",
-          "title": "spider: the picked body: eight way walk, stab, belly in its six girths",
-          "state": "idea",
-          "notes": [
-            "no turn for a side step"
-          ]
-        },
-        {
-          "id": "spider-lines",
-          "title": "spider: lines laid by walking, ends on things and foes, the filled web",
-          "state": "idea",
-          "notes": [
-            "fixed cap, a stated rule at the sixth line; mobs caught by the drawn line only",
-            "the cyborg's circuit (cyborg-circuit) closes a triangle too: keep one"
-          ]
-        },
-        {
-          "id": "spider-pluck",
-          "title": "spider: pluck, lure, gather, wrap and drink; every line its own note",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "spider-net",
-          "title": "spider: the net as found weapon; the dash along a line and past its end",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "spider-morph",
-          "title": "spider: the change in and back, steps, gap gate, fire on silk, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "spider-levels-fit",
-          "title": "spider: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "dragon-form",
-      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
-        "original design: Spyro only as the genre idea, no look, colors or shape of it",
-        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "dragon-bodies-page",
-          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
-          ]
-        },
-        {
-          "id": "dragon-trees",
-          "title": "dragon: the four idea trees as a page: silhouettes, state, one key move each",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "dragon-ages",
-          "title": "dragon: the picked body at its three ages, still, side and front",
-          "state": "idea",
-          "notes": [
-            "far scarier, not cute; each age told by outline, not colour"
-          ]
-        },
-        {
-          "id": "dragon-body",
-          "title": "dragon: model, idle, walk, slow turn; head and neck as a part of their own",
-          "state": "idea",
-          "notes": [
-            "the neck must show the swallowed lump and sweep alone"
-          ]
-        },
-        {
-          "id": "dragon-eat",
-          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-breath",
-          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
-          "state": "idea",
-          "notes": [
-            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
-          ]
-        },
-        {
-          "id": "dragon-parts",
-          "title": "dragon: claws, wings and tail as the three weapons, the lunge",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "dragon-morph",
-          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "dragon-levels-fit",
-          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "fighter-form",
-      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "original look, no street fighter character; levels by the tree, 2 to 5 as fits",
-        "plans/form-fighter.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
-      ],
-      "est": 300,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "fighter-bodies-page",
-          "title": "fighter: review page 2: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: b Spread Arms; his hat changes over the levels",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r5_fighter*/; my pick: d"
-          ]
-        },
-        {
-          "id": "fighter-trees",
-          "title": "fighter: the four idea trees as a page: silhouettes, state, one key move each",
-          "state": "idea",
-          "notes": [
-            "after the body is picked: state and key moves of the pick"
-          ]
-        },
-        {
-          "id": "fighter-body",
-          "title": "fighter: the picked body modelled: idle, walk, slip in three facings",
-          "state": "idea",
-          "notes": [
-            "braid and the five places that burn as parts of their own; no small face"
-          ]
-        },
-        {
-          "id": "fighter-strikes",
-          "title": "fighter: five different strikes by stick and heavy, their smears",
-          "state": "idea",
-          "notes": [
-            "whole body poses first as flat shapes; a landed one lights its limb"
-          ]
-        },
-        {
-          "id": "fighter-ball",
-          "title": "fighter: the fireball that strikes again with the lit limbs, in his order",
-          "state": "idea",
-          "notes": [
-            "first a mockup of the five burning limbs at 1x, then in the game"
-          ]
-        },
-        {
-          "id": "fighter-uppercut",
-          "title": "fighter: the rising flame uppercut, a turn and a tongue a lit limb",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "fighter-second",
-          "title": "fighter: second weapon, the falling man: the lean, the falls",
-          "state": "idea",
-          "notes": [
-            "dark and dangerous, not a drunk clown; dropped if it stays goofy"
-          ]
-        },
-        {
-          "id": "fighter-morph",
-          "title": "fighter: the change in and back, his sounds and step kit",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "fighter-tree-nodes",
-          "title": "fighter: levels in the skill tree and the strike post gate",
-          "state": "idea",
-          "notes": [
-            "the tree menu has no free spots (leopard-tree-nodes): solved for all five at once"
-          ]
-        },
-        {
-          "id": "fighter-levels-fit",
-          "title": "fighter: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "vampire-levels",
-      "title": "vampire levels: his base look at level 2 and 3",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-22 20:15",
-      "after": [],
-      "notes": [
-        "the user 2026-12-22: only the werewolf's levels change his base look; now his too"
-      ],
-      "est": 270,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "vampire-bodies-page",
-          "title": "vampire: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: the count's black and red is perfect; beside it the duelist's hair on him",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_vampire*/; my pick: b"
-          ]
-        },
-        {
-          "id": "vampire-levels-game",
-          "title": "the picked level looks in every vampire strip of the game",
-          "state": "idea",
-          "notes": [
-            "every strip that shows his body, kits and sets too"
-          ]
-        },
-        {
-          "id": "vampire-levels-fit",
-          "title": "vampire: the picked levels fit his five sets, passives and tree branches",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "horse-form",
-      "title": "skeleton horse form: the faster it gallops, the more rider it has",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:40",
-      "after": [],
-      "notes": [
-        "the user 2026-12-23: a skeleton horse",
-        "plans/form-horse.txt: state, moves, what keeps it apart"
-      ],
-      "begun": "2026-12-23 01:40",
-      "subs": [
-        {
-          "id": "horse-bones-test",
-          "title": "horse: test first: a bone horse at 32 px on grass, still and in gallop",
-          "state": "ready",
-          "notes": [
-            "four facings; big shapes, no flicker; beside the dragon's body"
-          ]
-        },
-        {
-          "id": "horse-bodies-page",
-          "title": "skeleton horse: review page: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "steps: 1 all sets facing down, 2 facing right, 3 how each grows; levels may be mixed",
-            "sources and strips: scratch/bodies/horse/; my pick: set e"
-          ]
-        },
-        {
-          "id": "horse-trees",
-          "title": "skeleton horse: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "horse-gallop",
-          "title": "horse: gallop in five steps, turns, skid, the leap",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "horse-rider",
-          "title": "horse: the rider by gallop: cloak, blade, lance, the rope as found weapon",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "horse-morph",
-          "title": "skeleton horse: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "horse-levels-fit",
-          "title": "horse: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "zombie-form",
-      "title": "zombie form: no dodge, walks through blows, his dead rise with him",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:40",
-      "after": [],
-      "notes": [
-        "the user 2026-12-23: a zombie, \"think about the zombie\"",
-        "plans/form-zombie.txt: idea trees, my pick a the walk with c the risen"
-      ],
-      "begun": "2026-12-23 01:40",
-      "subs": [
-        {
-          "id": "zombie-walk-test",
-          "title": "zombie: test first: no dodge, blows cost form time, against five mobs",
-          "state": "ready",
-          "notes": [
-            "today's art, in the game; is walking through it fun"
-          ]
-        },
-        {
-          "id": "zombie-risen-test",
-          "title": "zombie: test first: a fallen mob gets up and fights on his side for 12 s",
-          "state": "ready",
-          "notes": [
-            "the mob code we have, turned to our side; fixed cap of 3"
-          ]
-        },
-        {
-          "id": "zombie-bodies-page",
-          "title": "zombie: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: chained and blade mixed; smaller blade, 1 and 2 chains with real physics",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r7_zombie*/; my pick: a"
-          ]
-        },
-        {
-          "id": "zombie-chain",
-          "title": "zombie: the dragged chains as entities with real rope physics, 1 at level 2, 2 at 3",
-          "state": "idea",
-          "notes": [
-            "the user 12-23: \"real physics ... dragged around as an entity\"",
-            "rope model: workfiles/art/zombie/bodies/chain.py, to fixed units; may it trip foes: a Q&A"
-          ]
-        },
-        {
-          "id": "zombie-trees",
-          "title": "zombie: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "zombie-hands",
-          "title": "zombie: swings, grab and bite, the fall forward, the groan; big foes held by a leg",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "zombie-grave",
-          "title": "zombie: the found weapon: hands out of the ground",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "zombie-morph",
-          "title": "zombie: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "zombie-levels-fit",
-          "title": "zombie: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "diver-form",
-      "title": "drowned diver form: brings the sea floor along, water rises round him",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:55",
-      "after": [],
-      "notes": [
-        "the user 2026-12-23: \"and a diver\"",
-        "plans/form-diver.txt: state, moves, what keeps it apart"
-      ],
-      "begun": "2026-12-23 01:55",
-      "subs": [
-        {
-          "id": "diver-water-test",
-          "title": "diver: test first: water on dry grass that moves with him, look and cost",
-          "state": "ready",
-          "notes": [
-            "a torn edge, no bare ring; frame time at 5 tiles"
-          ]
-        },
-        {
-          "id": "diver-bodies-page",
-          "title": "diver: last look: the pick from all four sides, the side redrawn",
-          "state": "done",
-          "notes": [
-            "answered 12-23: done, Light on Him; level 2: The First Reef's coral and light on bronze",
-            "steps: 1 all four directions, 2 a tab a level, 3 the side before | after",
-            "sources: scratch/bodies/r9_diver/ (diver.py); a yes: picks/, workfiles/art/diver/bodies/"
-          ]
-        },
-        {
-          "id": "diver-trees",
-          "title": "diver: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "diver-water",
-          "title": "diver: the pool, foes slow and afloat in it, thunder, rain, fire",
-          "state": "idea",
-          "notes": [
-            "the turtle's gate is the pond floor: share or change"
-          ]
-        },
-        {
-          "id": "diver-anchor",
-          "title": "diver: anchor on its chain, the wave, the harpoon as found weapon",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "diver-morph",
-          "title": "diver: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "diver-levels-fit",
-          "title": "diver: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "gargoyle-form",
-      "title": "gargoyle form: stone while he stands, flesh only while he moves",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:55",
-      "after": [],
-      "notes": [
-        "the user 2026-12-23: \"gargoyle yes\"",
-        "plans/form-gargoyle.txt: state, moves, what keeps it apart"
-      ],
-      "begun": "2026-12-23 01:55",
-      "subs": [
-        {
-          "id": "gargoyle-stone-test",
-          "title": "gargoyle: test first: stone and flesh told apart at 1x, day and night",
-          "state": "ready",
-          "notes": [
-            "one body, a change of 3 frames"
-          ]
-        },
-        {
-          "id": "gargoyle-bodies-page",
-          "title": "gargoyle: review page 2: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: a Hunker; five colour ideas, taken from the other nine sets",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r5_gargoyle*/; my pick: e"
-          ]
-        },
-        {
-          "id": "gargoyle-trees",
-          "title": "gargoyle: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "gargoyle-cracks",
-          "title": "gargoyle: cracks, the burst, the fall as a block beside big foes",
-          "state": "idea",
-          "notes": []
-        },
-        {
-          "id": "gargoyle-morph",
-          "title": "gargoyle: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "gargoyle-levels-fit",
-          "title": "gargoyle: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pirate-form",
-      "title": "pirate form: five pistols, loaded only with what he robs",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-23 01:55",
-      "after": [],
-      "notes": [
-        "the user 2026-12-23: \"and a pirate\"; the rule is the session's idea",
-        "plans/form-pirate.txt: state, moves, what keeps it apart"
-      ],
-      "begun": "2026-12-23 01:55",
-      "subs": [
-        {
-          "id": "pirate-belt-test",
-          "title": "pirate: test first: five pistols on his chest at 24 px, counted at 1x",
-          "state": "ready",
-          "notes": [
-            "then the ship's bow in the fog"
-          ]
-        },
-        {
-          "id": "pirate-bodies-page",
-          "title": "pirate: review page 4: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: hats too high and too extreme, no pirate's head; the coat stands",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "r7_pirate/: strip f left out (a muffin), page f g = strips g h; my pick: page a, g"
-          ]
-        },
-        {
-          "id": "pirate-trees",
-          "title": "pirate: state and key moves of the picked body as preview pages",
-          "state": "idea",
-          "notes": [
-            "a hat per weapon, on at the swap: tricorn, bicorn, navy, feather, scarf; one body (12-23)",
-            "which hat with which weapon: ideas for up to five weapons; picks/pirate-body-<hat>-*"
-          ]
-        },
-        {
-          "id": "pirate-robbing",
-          "title": "pirate: robbing, a shot a part, the pistol's butt, the hook",
-          "state": "idea",
-          "notes": [
-            "needs a part a mob kind: plate, screws, lamp, oil"
-          ]
-        },
-        {
-          "id": "pirate-broadside",
-          "title": "pirate: the broadside out of the fog at the edge of the view",
-          "state": "idea",
-          "notes": [
-            "the lane drawn before the balls come"
-          ]
-        },
-        {
-          "id": "pirate-morph",
-          "title": "pirate: the change in and back, steps, dash, gate, tree nodes",
-          "state": "idea",
-          "notes": [
-            "extends plans/forms.txt morphs; ring item, hud sign"
-          ]
-        },
-        {
-          "id": "pirate-levels-fit",
-          "title": "pirate: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game"
+            "needs the code seat; the frames go to the sheet as they are; statuses for flesh first"
           ]
         }
       ]
@@ -1628,7 +681,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -1642,24 +695,75 @@
         {
           "id": "world-sketches-page",
           "title": "world: review page: the land from a bit above, distinct ideas, abstract",
-          "state": "review",
+          "state": "done",
           "notes": [
             "scratch/world/: brief.txt, kit.py, a folder an idea (notes.txt: places, tiles, cost)",
             "a river, b great steps, c old line, d fall, e stuck year, f forest rooms, g tide"
-          ],
-          "page": "2026-12-23-world-sketches"
+          ]
+        },
+        {
+          "id": "world-one-land-page",
+          "title": "world: review page: tide, river, rooms, giant woods, steps as one land",
+          "state": "done",
+          "notes": [
+            "answered: the cape, lighthouse perfect, tide changes as a counter in a world table",
+            "round 2: ideas on the cape, tide with its table, red wood less red, whole tree effects",
+            "drawn by scratch/world/big, coast, woods; tiles and engine needs: their notes.txt"
+          ]
+        },
+        {
+          "id": "world-huge-page",
+          "title": "world: review page: distances times three, trees of his kind, the sakura wood",
+          "state": "done",
+          "notes": [
+            "his words: huge world, bigger scale | lighthouse and trees keep their size, distances grow",
+            "bubble trees out | his crown as recipe; pink giants | sakura, leaves and effect to pick",
+            "drawn by scratch/world/style, big/huge.py; unanswered: seven ideas, middle wood's colour"
+          ]
+        },
+        {
+          "id": "world-giant-shade",
+          "title": "world: giants turn into their own shadow while he is behind; no other tree does",
+          "state": "ready",
+          "notes": [
+            "needs the code seat; picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
+          ]
+        },
+        {
+          "id": "world-counters",
+          "title": "world: one table of counters (hour, day, tide, moon, river, wetness), tide first",
+          "state": "ready",
+          "notes": [
+            "needs the code seat; day_tick, day (Game.zig), wetness (health.Vitals) move in",
+            "tide 11178 ticks (12.42 h); a height a tile corner, one level; solid follows it",
+            "F3 shows the table; mock: scratch/world/style/big_coast.py"
+          ]
         },
         {
           "id": "world-tilesets-page",
           "title": "world: review page: tilesets for the picked land: ground, trees, old things, air",
-          "state": "ready"
+          "state": "done",
+          "notes": [
+            "wider main roads | few tiles: 173 new for six places, the rest swaps and pairings",
+            "leaf kinds side by side, one crown a tree | strands, petals, a rare small gust",
+            "drawn by scratch/world/tiles (notes.txt); old things and cliffs are not on it"
+          ]
+        },
+        {
+          "id": "world-old-things-page",
+          "title": "world: review page: old things, cliffs of the steps, water's edge, from few tiles",
+          "state": "running",
+          "notes": [
+            "same way as scratch/world/tiles: pieces that pair, swaps, counted"
+          ]
         },
         {
           "id": "world-tiles",
           "title": "world: the picked tiles on the sheet, normals, elevation, catalog",
           "state": "ready",
           "notes": [
-            "needs the code seat (assets)"
+            "needs the code seat (assets); drawn by scratch/world/tiles, picks/world-*.png",
+            "roads 5 and 7 with islands; kinds of trees by region (kb/design/world.txt)"
           ]
         },
         {
@@ -1785,122 +889,6 @@
         "design/forms.txt form gates 2026-12-04; rock-tiers is the cyborg gate",
         "audit agent/drafts/lost-work.txt",
         "a gate a form, ideas in plans/form-*.txt: crank socket, crowns, pond floor, iron door, gap"
-      ]
-    },
-    {
-      "id": "morph-inspirations",
-      "title": "morph inspirations: collect creative sources for every new morph first",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-19 02:30",
-      "after": [],
-      "notes": [
-        "the user 2026-12-19: for all new morphs collect the most creative inspirations first",
-        "the lists land in agent/scratch/morph-inspirations/ (git ignored), with the images",
-        "each form's job opens with its list; fighter, turtle, dragon, alien, spider"
-      ],
-      "est": 120,
-      "subs": [
-        {
-          "id": "insp-fighter",
-          "title": "inspirations for the fighter morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-turtle",
-          "title": "inspirations for the turtle morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-dragon",
-          "title": "inspirations for the dragon morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-alien",
-          "title": "inspirations for the alien morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-spider",
-          "title": "inspirations for the spider morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-zombie",
-          "title": "inspirations for the zombie morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-horse",
-          "title": "inspirations for the skeleton horse morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-gargoyle",
-          "title": "inspirations for the gargoyle morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-pirate",
-          "title": "inspirations for the pirate morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        },
-        {
-          "id": "insp-diver",
-          "title": "inspirations for the diver morph from games and tv",
-          "state": "ready",
-          "notes": [
-            "as many and as wild as fit: games, anime, tv, film; each with what to take",
-            "an inspiration image per source in agent/scratch/morph-inspirations/<form>/",
-            "study only, never copy; no previews before the list and images exist"
-          ]
-        }
       ]
     },
     {
@@ -2466,6 +1454,15 @@
           "notes": [
             "12-23: a handoff naming the forbidden git commands in its text was refused"
           ]
+        },
+        {
+          "id": "session-claims-race",
+          "title": "session tool: files one session writes are booked to another whose call ran meanwhile",
+          "state": "ready",
+          "notes": [
+            "seen 12-23: 12 copies by bodies claimed for cyborg; the hook claims by tree change",
+            "again 12-23: edge/HitReel.zig and bite_scene.zig, written by cyborg, booked to bodies"
+          ]
         }
       ]
     },
@@ -2720,34 +1717,142 @@
       ]
     },
     {
-      "id": "parked-mob-bodies",
-      "title": "parked mob bodies: pick which to use in game, and as what mob",
-      "topic": "mobs",
-      "state": "idea",
-      "at": "2026-12-23 11:15",
+      "id": "wolf-form",
+      "title": "werewolf form detail: morph, tree previews, armor degrade, grades",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-06 18:10",
       "after": [
-        "cyborg-form",
-        "leopard-form",
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "spider-form",
-        "turtle-form",
-        "vampire-levels",
-        "wolf-form",
-        "horse-form",
-        "zombie-form",
-        "diver-form",
-        "gargoyle-form",
-        "pirate-form"
+        "vampire-levels"
       ],
       "notes": [
-        "the user 12-23: scarecrow and empty armour are mobs, not morphs; pick once morphs are done",
-        "plans/mobs.txt parked bodies; strips in workfiles/art/mob-ideas/, ten bodies each",
-        "part of the mob overhaul, with creatures-later and non-machine-mobs"
+        "plans/form-wolf.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
+        "idea builds open once the ideas page is answered; the walk stays"
       ],
-      "est": 60,
-      "begun": "2026-12-23 01:40"
+      "est": 270,
+      "begun": "2026-12-06 18:10",
+      "subs": [
+        {
+          "id": "wolf-bodies-page",
+          "title": "werewolf: review page 4: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: no, a third time; new concepts, no tweak of the old body",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r7_wolf*/; my pick: c,b"
+          ]
+        },
+        {
+          "id": "wolf-prowl-moves",
+          "title": "werewolf: every move drawn anew on the prowl body, three levels, all facings",
+          "state": "ready",
+          "notes": [
+            "on all fours, half risen; sources workfiles/art/wolf/bodies/ (model.py), picks/wolf-body-*",
+            "level 3 is up to 35 px wide (today 24): hits, doors; key poses as a page first",
+            "first his left and back; the user has seen front and right only"
+          ]
+        },
+        {
+          "id": "wolf-ideas-page",
+          "title": "review page: full weapon overhaul (he has 1), state, scars, the mane",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-22: several full weapon sets, as the cyborg's page; plans/form-wolf.txt",
+            "mane 0 to 4 on the prowl body (picks/wolf-body-*), all facings; before any build"
+          ]
+        },
+        {
+          "id": "wolf-nerve",
+          "title": "mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn",
+          "state": "idea",
+          "notes": [
+            "new states in mob.zig, act.zig; grazer, crab, collie first",
+            "the session plays the chase first"
+          ]
+        },
+        {
+          "id": "wolf-hackles",
+          "title": "the mane rises 0 to 4 on the body, and the summer goes quiet with it",
+          "state": "idea",
+          "notes": [
+            "a layer behind and over the body, no accepted px changed; ties to the scariness nodes"
+          ]
+        },
+        {
+          "id": "wolf-claws-deeper",
+          "title": "claws: furrows, the ground ripped up, the howl's test, the pin and the ride",
+          "state": "idea",
+          "notes": [
+            "the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds"
+          ]
+        },
+        {
+          "id": "wolf-frenzy",
+          "title": "at full mane harm waits as scars that a maul closes, the rest lands at the fall",
+          "state": "idea",
+          "notes": [
+            "hollow hearts in the hud; tests: no hit lost, none counted twice"
+          ]
+        },
+        {
+          "id": "wolf-jaws",
+          "title": "weapon two: carries a mob in his teeth, shakes, drags, flings and tears it",
+          "state": "idea",
+          "notes": [
+            "must not read as the vampire's bite: no drinking, no healing"
+          ]
+        },
+        {
+          "id": "wolf-pack",
+          "title": "weapon three: the unseen pack, eyes and prints in the grass that cut off the flight",
+          "state": "idea",
+          "notes": [
+            "or the trap or uproot, as picked; needs wolf-nerve"
+          ]
+        },
+        {
+          "id": "wolf-wind-water-fire",
+          "title": "his smell on the west wind, wet fur, the burning mane, time by hunting",
+          "state": "idea",
+          "notes": [
+            "extends form-gates and drift-sources-now"
+          ]
+        },
+        {
+          "id": "morph-wolf",
+          "title": "wolf morph in detail, in and back, effects and sounds",
+          "state": "ready",
+          "notes": [
+            "plans/forms.txt morph decisions: the vampire round sets the bar"
+          ]
+        },
+        {
+          "id": "wolf-tree-nodes",
+          "title": "nodes for jaws and pack, levels 2 and 3, and the words that change",
+          "state": "idea",
+          "notes": [
+            "extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes"
+          ]
+        },
+        {
+          "id": "wolf-polish-rest",
+          "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
+          "state": "idea",
+          "notes": [
+            "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
+            "a leap and a morph change volume by design: the grade rule may misfire there"
+          ]
+        },
+        {
+          "id": "wolf-levels-fit",
+          "title": "werewolf: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
     },
     {
       "id": "agent-setup-check",
@@ -2766,6 +1871,578 @@
       "est": 60
     },
     {
+      "id": "love-in-detail",
+      "title": "love in detail: what lacks its own animation and sound, then add it",
+      "topic": "detail",
+      "state": "idea",
+      "at": "2026-12-13 01:10",
+      "after": [
+        "tree-node-effects",
+        "skill-tree-redo"
+      ],
+      "notes": [
+        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
+        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+      ],
+      "subs": [
+        {
+          "id": "detail-audit",
+          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
+          "state": "idea",
+          "notes": [
+            "sweep the code (events without a cue or particle) and play each system via ctl",
+            "compare against references (kb/references.txt); each gap becomes a subjob here"
+          ]
+        },
+        {
+          "id": "detail-quality",
+          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
+          "state": "idea",
+          "notes": [
+            "review pages for what the user's eye and ear decide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "difficulty",
+      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
+      "topic": "difficulty",
+      "state": "ready",
+      "at": "2026-12-07 02:40",
+      "after": [
+        "skill-tree-redo"
+      ],
+      "notes": [],
+      "est": 420,
+      "subs": [
+        {
+          "id": "health-quarters",
+          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
+          "state": "idea",
+          "notes": [
+            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
+            "plans/ui.txt hearts as numbers inside; then both gold perks"
+          ]
+        },
+        {
+          "id": "weapon-balance",
+          "title": "weapon balance: retune the classes into the band (model balance.zig)",
+          "state": "ready",
+          "notes": [
+            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
+            "ratchet balance.zig: off_band glowy dreck shears, off_reach bridgebreaker glowy moon",
+            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
+          ]
+        },
+        {
+          "id": "mob-hp-up",
+          "title": "mobs much tougher: raise every mob's hp by a lot",
+          "state": "ready",
+          "notes": [
+            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
+            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pirate-form",
+      "title": "pirate form: five pistols, loaded only with what he robs",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-23 01:55",
+      "after": [
+        "wolf-form"
+      ],
+      "notes": [
+        "the user 2026-12-23: \"and a pirate\"; the rule is the session's idea",
+        "plans/form-pirate.txt: state, moves, what keeps it apart"
+      ],
+      "begun": "2026-12-23 01:55",
+      "subs": [
+        {
+          "id": "pirate-body-sides",
+          "title": "pirate: the five hats on the one body, his left and back drawn",
+          "state": "idea",
+          "notes": [
+            "the hats on this body were not seen by the user yet: first step of his next page"
+          ]
+        },
+        {
+          "id": "pirate-belt-test",
+          "title": "pirate: test first: five pistols on his chest at 24 px, counted at 1x",
+          "state": "ready",
+          "notes": [
+            "then the ship's bow in the fog"
+          ]
+        },
+        {
+          "id": "pirate-bodies-page",
+          "title": "pirate: review page 4: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: hats too high and too extreme, no pirate's head; the coat stands",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "r7_pirate/: strip f left out (a muffin), page f g = strips g h; my pick: page a, g"
+          ]
+        },
+        {
+          "id": "pirate-trees",
+          "title": "pirate: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": [
+            "a hat per weapon, on at the swap: tricorn, bicorn, navy, feather, scarf; one body (12-23)",
+            "which hat with which weapon: ideas for up to five weapons; picks/pirate-body-<hat>-*"
+          ]
+        },
+        {
+          "id": "pirate-robbing",
+          "title": "pirate: robbing, a shot a part, the pistol's butt, the hook",
+          "state": "idea",
+          "notes": [
+            "needs a part a mob kind: plate, screws, lamp, oil"
+          ]
+        },
+        {
+          "id": "pirate-broadside",
+          "title": "pirate: the broadside out of the fog at the edge of the view",
+          "state": "idea",
+          "notes": [
+            "the lane drawn before the balls come"
+          ]
+        },
+        {
+          "id": "pirate-morph",
+          "title": "pirate: the change in and back, steps, dash, gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "pirate-levels-fit",
+          "title": "pirate: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leopard-form",
+      "title": "leopard form detail: morph, side checks, tree nodes, coat on sand",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-06 17:10",
+      "after": [
+        "pirate-form"
+      ],
+      "notes": [
+        "plans/form-leopard.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
+        "idea builds open once the ideas page is answered; the accepted body and walk stay"
+      ],
+      "begun": "2026-12-06 17:10",
+      "subs": [
+        {
+          "id": "leopard-body-sides",
+          "title": "leopard: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "leopard-bodies-page",
+          "title": "leopard: review page: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "steps: 1 all sets facing down, 2 facing right, 3 how each grows; levels may be mixed",
+            "sources and strips: scratch/bodies/leopard/; my pick: set g"
+          ]
+        },
+        {
+          "id": "leopard-ideas-page",
+          "title": "review page: state, third weapon, the tail by state, comic words, his levels",
+          "state": "ready",
+          "notes": [
+            "tail 0 to 4 on the accepted strips, all facings; plans/form-leopard.txt; before any build"
+          ]
+        },
+        {
+          "id": "leopard-cheek",
+          "title": "near misses raise the tail 0 to 4, foes that miss get wilder, a hit takes all",
+          "state": "idea",
+          "notes": [
+            "one test of the blow's box against his, grown 6 px; replaces the focus gauge idea"
+          ]
+        },
+        {
+          "id": "leopard-padwork",
+          "title": "the paws: the chain on the beat to eight, batting off ledges, the turning kick",
+          "state": "idea",
+          "notes": [
+            "extends the built jab, jab, kick; new strikes need bodies: leopard.py"
+          ]
+        },
+        {
+          "id": "leopard-bow",
+          "title": "the white tail finisher: through them all, his back turned, a bow, then they fall",
+          "state": "idea",
+          "notes": [
+            "after leopard-cheek; late blows that a hit on him cancels"
+          ]
+        },
+        {
+          "id": "leopard-red-rag",
+          "title": "weapon two: the player's cape as a matador's cloth: snap, lure, blindfold, turn",
+          "state": "idea",
+          "notes": [
+            "a lure moves one blow's aim, no new status; the red apart from the vampire's"
+          ]
+        },
+        {
+          "id": "leopard-stool",
+          "title": "weapon three: the tamer's stool (or hoop, tail): holds off, sits, springs, skids",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "leopard-up-a-tree",
+          "title": "he bounds into a crown, only the tail hangs out, and he drops on who looks",
+          "state": "idea",
+          "notes": [
+            "also his gate: crown to crown; joins form-gates"
+          ]
+        },
+        {
+          "id": "leopard-small-ways",
+          "title": "lands on his feet, naps in the sun, unseen in tall grass",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "leopard-drum-sounds",
+          "title": "the strikes as hand drums, each cheek a part more, a hit cuts it dead",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "morph-leopard",
+          "title": "leopard morph in detail, in and back, effects and sounds",
+          "state": "ready",
+          "notes": [
+            "plans/forms.txt morph decisions"
+          ]
+        },
+        {
+          "id": "idea-leo-side-checks",
+          "title": "leopard checks for side and back views",
+          "state": "idea",
+          "notes": [
+            "checks14/15 assume facing down: 6 rosettes, a mark on every region",
+            "side view hides armL, legL; its body is 6 px wide, 3 px rings never fit: bars per facing"
+          ]
+        },
+        {
+          "id": "leopard-tree-nodes",
+          "title": "the leopard has no tree branch or nodes (55 menu spots all taken)",
+          "state": "idea",
+          "notes": [
+            "node.zig Form has leopard but Branch has none; needs menu spots and art first"
+          ]
+        },
+        {
+          "id": "leopard-coat-on-sand",
+          "title": "the leopard's sand coat melts into sand paths",
+          "state": "idea",
+          "notes": [
+            "seen in game shots (leopard-game-2): on the path the sand coat and the path's sand",
+            "share a tone; only the ink outline and the wine legs carry it there"
+          ]
+        },
+        {
+          "id": "leopard-levels-fit",
+          "title": "leopard: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diver-form",
+      "title": "drowned diver form: brings the sea floor along, water rises round him",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-23 01:55",
+      "after": [
+        "leopard-form"
+      ],
+      "notes": [
+        "the user 2026-12-23: \"and a diver\"",
+        "plans/form-diver.txt: state, moves, what keeps it apart"
+      ],
+      "begun": "2026-12-23 01:55",
+      "subs": [
+        {
+          "id": "diver-water-test",
+          "title": "diver: test first: water on dry grass that moves with him, look and cost",
+          "state": "ready",
+          "notes": [
+            "a torn edge, no bare ring; frame time at 5 tiles"
+          ]
+        },
+        {
+          "id": "diver-bodies-page",
+          "title": "diver: last look: the pick from all four sides, the side redrawn",
+          "state": "done",
+          "notes": [
+            "answered 12-23: done, Light on Him; level 2: The First Reef's coral and light on bronze",
+            "steps: 1 all four directions, 2 a tab a level, 3 the side before | after",
+            "sources: scratch/bodies/r9_diver/ (diver.py); a yes: picks/, workfiles/art/diver/bodies/"
+          ]
+        },
+        {
+          "id": "diver-trees",
+          "title": "diver: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "diver-water",
+          "title": "diver: the pool, foes slow and afloat in it, thunder, rain, fire",
+          "state": "idea",
+          "notes": [
+            "the turtle's gate is the pond floor: share or change"
+          ]
+        },
+        {
+          "id": "diver-anchor",
+          "title": "diver: anchor on its chain, the wave, the harpoon as found weapon",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "diver-morph",
+          "title": "diver: the change in and back, steps, dash, gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "diver-levels-fit",
+          "title": "diver: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fighter-form",
+      "title": "martial artist form: fireball and rising flame uppercut, tree levels",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-22 20:15",
+      "after": [
+        "diver-form"
+      ],
+      "notes": [
+        "original look, no street fighter character; levels by the tree, 2 to 5 as fits",
+        "plans/form-fighter.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 300,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "fighter-body-sides",
+          "title": "fighter: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "fighter-bodies-page",
+          "title": "fighter: review page 2: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: b Spread Arms; his hat changes over the levels",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r5_fighter*/; my pick: d"
+          ]
+        },
+        {
+          "id": "fighter-trees",
+          "title": "fighter: the four idea trees as a page: silhouettes, state, one key move each",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "fighter-body",
+          "title": "fighter: the picked body modelled: idle, walk, slip in three facings",
+          "state": "idea",
+          "notes": [
+            "braid and the five places that burn as parts of their own; no small face"
+          ]
+        },
+        {
+          "id": "fighter-strikes",
+          "title": "fighter: five different strikes by stick and heavy, their smears",
+          "state": "idea",
+          "notes": [
+            "whole body poses first as flat shapes; a landed one lights its limb"
+          ]
+        },
+        {
+          "id": "fighter-ball",
+          "title": "fighter: the fireball that strikes again with the lit limbs, in his order",
+          "state": "idea",
+          "notes": [
+            "first a mockup of the five burning limbs at 1x, then in the game"
+          ]
+        },
+        {
+          "id": "fighter-uppercut",
+          "title": "fighter: the rising flame uppercut, a turn and a tongue a lit limb",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "fighter-second",
+          "title": "fighter: second weapon, the falling man: the lean, the falls",
+          "state": "idea",
+          "notes": [
+            "dark and dangerous, not a drunk clown; dropped if it stays goofy"
+          ]
+        },
+        {
+          "id": "fighter-morph",
+          "title": "fighter: the change in and back, his sounds and step kit",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "fighter-tree-nodes",
+          "title": "fighter: levels in the skill tree and the strike post gate",
+          "state": "idea",
+          "notes": [
+            "the tree menu has no free spots (leopard-tree-nodes): solved for all five at once"
+          ]
+        },
+        {
+          "id": "fighter-levels-fit",
+          "title": "fighter: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zombie-form",
+      "title": "zombie form: no dodge, walks through blows, his dead rise with him",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-23 01:40",
+      "after": [
+        "fighter-form"
+      ],
+      "notes": [
+        "the user 2026-12-23: a zombie, \"think about the zombie\"",
+        "plans/form-zombie.txt: idea trees, my pick a the walk with c the risen"
+      ],
+      "begun": "2026-12-23 01:40",
+      "subs": [
+        {
+          "id": "zombie-body-sides",
+          "title": "zombie: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "zombie-walk-test",
+          "title": "zombie: test first: no dodge, blows cost form time, against five mobs",
+          "state": "ready",
+          "notes": [
+            "today's art, in the game; is walking through it fun"
+          ]
+        },
+        {
+          "id": "zombie-risen-test",
+          "title": "zombie: test first: a fallen mob gets up and fights on his side for 12 s",
+          "state": "ready",
+          "notes": [
+            "the mob code we have, turned to our side; fixed cap of 3"
+          ]
+        },
+        {
+          "id": "zombie-bodies-page",
+          "title": "zombie: review page 4: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: chained and blade mixed; smaller blade, 1 and 2 chains with real physics",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r7_zombie*/; my pick: a"
+          ]
+        },
+        {
+          "id": "zombie-chain",
+          "title": "zombie: the dragged chains as entities with real rope physics, 1 at level 2, 2 at 3",
+          "state": "idea",
+          "notes": [
+            "the user 12-23: \"real physics ... dragged around as an entity\"",
+            "rope model: workfiles/art/zombie/bodies/chain.py, to fixed units; may it trip foes: a Q&A"
+          ]
+        },
+        {
+          "id": "zombie-trees",
+          "title": "zombie: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "zombie-hands",
+          "title": "zombie: swings, grab and bite, the fall forward, the groan; big foes held by a leg",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "zombie-grave",
+          "title": "zombie: the found weapon: hands out of the ground",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "zombie-morph",
+          "title": "zombie: the change in and back, steps, dash, gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "zombie-levels-fit",
+          "title": "zombie: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
       "id": "scroll-levels",
       "title": "scroll levels: Thunder and Fire get 3 levels like the blades",
       "topic": "weapons",
@@ -2776,6 +2453,406 @@
       ],
       "notes": [
         "the user 2026-12-13: scrolls done as keyed; their levels planned after the forms"
+      ]
+    },
+    {
+      "id": "dragon-form",
+      "title": "dragon form: a fearsome four legged dragon that ages with its levels",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-22 20:15",
+      "after": [
+        "zombie-form"
+      ],
+      "notes": [
+        "the user 2026-12-12: on all fours, far scarier; levels grow it old and fearsome",
+        "original design: Spyro only as the genre idea, no look, colors or shape of it",
+        "plans/form-dragon.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "dragon-body-sides",
+          "title": "dragon: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-bodies-page",
+          "title": "dragon: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Violet Elder as is, but many colours to choose from, violet with them",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_dragon*/; my pick: d,f"
+          ]
+        },
+        {
+          "id": "dragon-trees",
+          "title": "dragon: the four idea trees as a page: silhouettes, state, one key move each",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "dragon-ages",
+          "title": "dragon: the picked body at its three ages, still, side and front",
+          "state": "idea",
+          "notes": [
+            "far scarier, not cute; each age told by outline, not colour"
+          ]
+        },
+        {
+          "id": "dragon-body",
+          "title": "dragon: model, idle, walk, slow turn; head and neck as a part of their own",
+          "state": "idea",
+          "notes": [
+            "the neck must show the swallowed lump and sweep alone"
+          ]
+        },
+        {
+          "id": "dragon-eat",
+          "title": "dragon: eats what it broke, the lump, the belly fire on the body",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-breath",
+          "title": "dragon: molten iron, its sweep, the cooling crust that blocks and bursts",
+          "state": "idea",
+          "notes": [
+            "a ground thing with a life: glows, sets, breaks; cap and overflow rule"
+          ]
+        },
+        {
+          "id": "dragon-parts",
+          "title": "dragon: claws, wings and tail as the three weapons, the lunge",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "dragon-morph",
+          "title": "dragon: the change in and back, voice, steps, iron door, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "dragon-levels-fit",
+          "title": "dragon: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien-form",
+      "title": "grey alien form: tentacle leap as its roll, brainstormed by previews",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-22 20:15",
+      "after": [
+        "dragon-form"
+      ],
+      "notes": [
+        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
+        "plans/form-alien.txt: idea trees, questions, sources, cut ideas (2026-12-22)",
+        "the user 12-23: four weapons; the weapon in hand sets his body: grey, skirt, shell, deep"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "alien-body-sides",
+          "title": "alien: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "alien-bodies-page",
+          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_alien*/; my pick: e"
+          ]
+        },
+        {
+          "id": "alien-height-test",
+          "title": "alien: test first: does floating read, body and shadow apart, at 1x",
+          "state": "ready",
+          "notes": [
+            "before alien-trees is drawn out; small and big mob, day, night, on grass hatch"
+          ]
+        },
+        {
+          "id": "alien-skin",
+          "title": "alien: grey out of 16 colours, three skins on one body, day and night",
+          "state": "ready",
+          "notes": [
+            "part of alien-trees; beside the vampire: must never read as his pale face",
+            "the greys of bodies page 2 come first"
+          ]
+        },
+        {
+          "id": "alien-trees",
+          "title": "alien: 4+ fully distinct idea trees as preview pages (look, leap, moves)",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "alien-body",
+          "title": "alien: the picked body: hover, crawl any way, feelers as parts of their own",
+          "state": "idea",
+          "notes": [
+            "four walking feelers dark, the striking one apart"
+          ]
+        },
+        {
+          "id": "alien-leap",
+          "title": "alien: the tentacle leap as roll, empty and loaded, and the great leap",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "alien-weight",
+          "title": "alien: takes weight, foes drift, the push, the drop, wind and rain round them",
+          "state": "idea",
+          "notes": [
+            "mobs need an afloat state that stops acting; heft from kind.zig"
+          ]
+        },
+        {
+          "id": "alien-second",
+          "title": "alien: second weapon, the tilt: a patch of ground where things fall sideways",
+          "state": "idea",
+          "notes": [
+            "or from the trees not picked (cord, figure)"
+          ]
+        },
+        {
+          "id": "alien-four-weapons",
+          "title": "alien: two more weapons, and his body changes with the weapon in hand",
+          "state": "idea",
+          "notes": [
+            "bodies: grey, skirt, shell, deep; which weapon goes with which is a Q&A"
+          ]
+        },
+        {
+          "id": "alien-morph",
+          "title": "alien: the change in and back, its hum, wreck gate, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "alien-levels-fit",
+          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turtle-form",
+      "title": "half turtle form: horns, shell to move in, breath, tree levels",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-23 15:30",
+      "after": [
+        "alien-form"
+      ],
+      "notes": [
+        "his heavy: a toggle into shell mode for every weapon (the user 2026-12-23)",
+        "plans/form-turtle.txt: ideas, sources, cut ideas; his turn comes late: kb/design/forms.txt"
+      ],
+      "est": 300,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "turtle-bodies-page",
+          "title": "turtle: review page 9: five old animals' faces, dark, likeable by eyes and brow only",
+          "state": "done",
+          "notes": [
+            "answered 12-23: page 8 missed the theme, too much funny and cute; shell taken as accepted",
+            "steps: 1 down, 2 right; my pick: b The Weary",
+            "sources: scratch/bodies/r12_turtle/old.py, bodies9/page12.py; left and up after the pick"
+          ]
+        },
+        {
+          "id": "turtle-trees",
+          "title": "turtle: new ideas for his weapons, all around shell mode as the heavy",
+          "state": "idea",
+          "notes": [
+            "answered 12-23: none of bell, hill, house, teeth: \"none, will do it later\"",
+            "sources workfiles/art/turtle/trees/*.py; left and back views taken as accepted"
+          ]
+        },
+        {
+          "id": "turtle-body",
+          "title": "turtle: the picked body modelled: idle, walk, tuck, turned back, three facings",
+          "state": "idea",
+          "notes": [
+            "not goofy: heavy natural weight; horns read from the front and the side"
+          ]
+        },
+        {
+          "id": "turtle-slide",
+          "title": "turtle: the tucked slide, leaning, bounces that ring the shell",
+          "state": "idea",
+          "notes": [
+            "felt in the game first; walls, big foes, small foes"
+          ]
+        },
+        {
+          "id": "turtle-horns-tail",
+          "title": "turtle: neck strike, hook and throw; the tail as found weapon",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "turtle-pond-walk",
+          "title": "turtle: walks along the pond's floor, his gate, only the wake shows",
+          "state": "idea",
+          "notes": [
+            "beside job swim (its strips for the human)"
+          ]
+        },
+        {
+          "id": "turtle-morph",
+          "title": "turtle: the change in and back, his sounds and step kit, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "turtle-levels-fit",
+          "title": "turtle: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spider-form",
+      "title": "real spider form: many legs, brainstormed by previews",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-22 20:15",
+      "after": [
+        "turtle-form"
+      ],
+      "notes": [
+        "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
+        "a real spider, not a human with spider parts; eight legs at sprite size: first test",
+        "plans/form-spider.txt: idea trees, questions, sources, cut ideas (2026-12-22)"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "spider-body-sides",
+          "title": "spider: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-bodies-page",
+          "title": "spider: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: Hunter: Low, with many gimmicks; Thorn and Cave not named, still open",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_spider*/; my pick: c,h,r5b,r5g"
+          ]
+        },
+        {
+          "id": "spider-leg-test",
+          "title": "spider: test first: eight legs at 28 px, still and walking, beside the crab",
+          "state": "ready",
+          "notes": [
+            "before spider-trees; three leg drawings, at 1x on grass"
+          ]
+        },
+        {
+          "id": "spider-thread-test",
+          "title": "spider: test first: a one px thread on grass, day, night, fog, slack, taut",
+          "state": "ready",
+          "notes": [
+            "before spider-trees; with ink shadow, with dew"
+          ]
+        },
+        {
+          "id": "spider-trees",
+          "title": "spider: 4+ fully distinct idea trees as preview pages (body, legs, moves)",
+          "state": "idea",
+          "notes": [
+            "after the body is picked: state and key moves of the pick"
+          ]
+        },
+        {
+          "id": "spider-body",
+          "title": "spider: the picked body: eight way walk, stab, belly in its six girths",
+          "state": "idea",
+          "notes": [
+            "no turn for a side step"
+          ]
+        },
+        {
+          "id": "spider-lines",
+          "title": "spider: lines laid by walking, ends on things and foes, the filled web",
+          "state": "idea",
+          "notes": [
+            "fixed cap, a stated rule at the sixth line; mobs caught by the drawn line only",
+            "the cyborg's circuit (cyborg-circuit) closes a triangle too: keep one"
+          ]
+        },
+        {
+          "id": "spider-pluck",
+          "title": "spider: pluck, lure, gather, wrap and drink; every line its own note",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-net",
+          "title": "spider: the net as found weapon; the dash along a line and past its end",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "spider-morph",
+          "title": "spider: the change in and back, steps, gap gate, fire on silk, tree nodes",
+          "state": "idea",
+          "notes": [
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "spider-levels-fit",
+          "title": "spider: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
+          ]
+        }
       ]
     },
     {
@@ -2886,80 +2963,179 @@
       ]
     },
     {
-      "id": "love-in-detail",
-      "title": "love in detail: what lacks its own animation and sound, then add it",
-      "topic": "detail",
-      "state": "idea",
-      "at": "2026-12-13 01:10",
+      "id": "horse-form",
+      "title": "skeleton horse form: the faster it gallops, the more rider it has",
+      "topic": "forms",
+      "state": "ready",
+      "at": "2026-12-23 01:40",
       "after": [
-        "tree-node-effects",
-        "skill-tree-redo"
+        "spider-form"
       ],
       "notes": [
-        "the user 2026-12-13: many things lack the animation and sound aaa titles give them",
-        "analysis in code and in game, each finding a subjob, worked, then a quality pass"
+        "the user 2026-12-23: a skeleton horse",
+        "plans/form-horse.txt: state, moves, what keeps it apart"
       ],
+      "begun": "2026-12-23 01:40",
       "subs": [
         {
-          "id": "detail-audit",
-          "title": "audit every action, pickup, menu, world thing: what has no own effect or sound",
+          "id": "horse-body-sides",
+          "title": "horse: the picked body from the left and from behind, three levels",
           "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "horse-bones-test",
+          "title": "horse: test first: a bone horse at 32 px on grass, still and in gallop",
+          "state": "ready",
           "notes": [
-            "sweep the code (events without a cue or particle) and play each system via ctl",
-            "compare against references (kb/references.txt); each gap becomes a subjob here"
+            "four facings; big shapes, no flicker; beside the dragon's body"
           ]
         },
         {
-          "id": "detail-quality",
-          "title": "quality pass over the added details: critic role at 1x and 8x, sound checks",
+          "id": "horse-bodies-page",
+          "title": "skeleton horse: review page: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "steps: 1 all sets facing down, 2 facing right, 3 how each grows; levels may be mixed",
+            "sources and strips: scratch/bodies/horse/; my pick: set e"
+          ]
+        },
+        {
+          "id": "horse-trees",
+          "title": "skeleton horse: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "horse-gallop",
+          "title": "horse: gallop in five steps, turns, skid, the leap",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "horse-rider",
+          "title": "horse: the rider by gallop: cloak, blade, lance, the rope as found weapon",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "horse-morph",
+          "title": "skeleton horse: the change in and back, steps, dash, gate, tree nodes",
           "state": "idea",
           "notes": [
-            "review pages for what the user's eye and ear decide"
+            "extends plans/forms.txt morphs; ring item, hud sign"
+          ]
+        },
+        {
+          "id": "horse-levels-fit",
+          "title": "horse: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
     },
     {
-      "id": "difficulty",
-      "title": "harder game: weapon band, much tougher mobs, the gold hp perks",
-      "topic": "difficulty",
+      "id": "gargoyle-form",
+      "title": "gargoyle form: stone while he stands, flesh only while he moves",
+      "topic": "forms",
       "state": "ready",
-      "at": "2026-12-07 02:40",
+      "at": "2026-12-23 01:55",
       "after": [
-        "skill-tree-redo"
+        "horse-form"
       ],
-      "notes": [],
-      "est": 420,
+      "notes": [
+        "the user 2026-12-23: \"gargoyle yes\"",
+        "plans/form-gargoyle.txt: state, moves, what keeps it apart"
+      ],
+      "begun": "2026-12-23 01:55",
       "subs": [
         {
-          "id": "health-quarters",
-          "title": "Don't Stop and Short Fuse cost 5 and 15 hp (quarter hearts, free with hp)",
+          "id": "gargoyle-body-sides",
+          "title": "gargoyle: the picked body from the left and from behind, three levels",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "gargoyle-stone-test",
+          "title": "gargoyle: test first: stone and flesh told apart at 1x, day and night",
+          "state": "ready",
+          "notes": [
+            "one body, a change of 3 frames"
+          ]
+        },
+        {
+          "id": "gargoyle-bodies-page",
+          "title": "gargoyle: review page 2: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: a Hunker; five colour ideas, taken from the other nine sets",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r5_gargoyle*/; my pick: e"
+          ]
+        },
+        {
+          "id": "gargoyle-trees",
+          "title": "gargoyle: state and key moves of the picked body as preview pages",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "gargoyle-cracks",
+          "title": "gargoyle: cracks, the burst, the fall as a block beside big foes",
+          "state": "idea",
+          "notes": []
+        },
+        {
+          "id": "gargoyle-morph",
+          "title": "gargoyle: the change in and back, steps, dash, gate, tree nodes",
           "state": "idea",
           "notes": [
-            "vitals-scale makes hp ints (a half heart 10): quarters need no new unit",
-            "plans/ui.txt hearts as numbers inside; then both gold perks"
+            "extends plans/forms.txt morphs; ring item, hud sign"
           ]
         },
         {
-          "id": "weapon-balance",
-          "title": "weapon balance: retune the classes into the band (model balance.zig)",
-          "state": "ready",
+          "id": "gargoyle-levels-fit",
+          "title": "gargoyle: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
           "notes": [
-            "rules kb/design/weapons.txt 2026-12-09: chain dps within 15% of the sword, st/hp by area",
-            "ratchet balance.zig: off_band glowy dreck shears, off_reach bridgebreaker glowy moon",
-            "Glowy: no machine bonus since 2026-12-13 (the throw); placeholders get targets"
-          ]
-        },
-        {
-          "id": "mob-hp-up",
-          "title": "mobs much tougher: raise every mob's hp by a lot",
-          "state": "ready",
-          "notes": [
-            "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game"
           ]
         }
       ]
+    },
+    {
+      "id": "parked-mob-bodies",
+      "title": "parked mob bodies: pick which to use in game, and as what mob",
+      "topic": "mobs",
+      "state": "idea",
+      "at": "2026-12-23 11:15",
+      "after": [
+        "cyborg-form",
+        "leopard-form",
+        "alien-form",
+        "dragon-form",
+        "fighter-form",
+        "spider-form",
+        "turtle-form",
+        "vampire-levels",
+        "wolf-form",
+        "horse-form",
+        "zombie-form",
+        "diver-form",
+        "gargoyle-form",
+        "pirate-form"
+      ],
+      "notes": [
+        "the user 12-23: scarecrow and empty armour are mobs, not morphs; pick once morphs are done",
+        "plans/mobs.txt parked bodies; strips in workfiles/art/mob-ideas/, ten bodies each",
+        "part of the mob overhaul, with creatures-later and non-machine-mobs"
+      ],
+      "est": 60,
+      "begun": "2026-12-23 01:40"
     },
     {
       "id": "pad-poll-cost",

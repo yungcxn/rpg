@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 8)
-c = Clip(208, 104, night=True); c.prop('pine', 196, 40)
+c = Clip(208, 104, night=True); c.prop('bush', 194, 30)
 me = c.hero(104, 82, 'left'); it = c.mob(F, 148, 80, 'left'); it.per = 7; it.size = None
 SIZE = {'big': ('big1', 'big2'), 'mid': ('mid1', 'mid2'), 'small': ('small', 'small')}
 def size(name):                                          # the change of size as the old games did it: the two shapes flicker, then it stays

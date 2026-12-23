@@ -1,0 +1,14 @@
+# the count's head and collar facing down, body level 2 and 3, px for px from picks/vampire-body-count-down-2.png
+........kk..kk......
+......kkWWkkyyk.....
+....kkWWWWWWyykk....
+..kkWkWWWWWWyyyyk..k
+.kwkWWWWWWWWyyyyk.kk
+.kwkkWWWWWWyyyynkkkk
+.kkWWWWWWWyyyyyykrrk
+.kwkWWWyWWWyyyynkrkk
+..kwryyykkyykkynwrkk
+..kwwryWriyWirWkrkkk
+...kwwryyWWWWynrkkk.
+...kwwwyWWmmWWkkkkk.
+....kkkkkWWWWkkkkk..

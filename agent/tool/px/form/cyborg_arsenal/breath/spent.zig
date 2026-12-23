@@ -7,7 +7,7 @@ const Canvas = @import("../../Canvas.zig");
 const Rig = @import("../../Rig.zig");
 const form_fx = @import("../../fx.zig");
 const kit = @import("../kit.zig");
-const gale = @import("gale.zig");
+const breath_gale = @import("gale.zig");
 
 const Color = kit.Color;
 const float = kit.float;
@@ -427,7 +427,8 @@ pub fn pants(foe: Foe, c: Canvas, t: usize) void {
         const flat = if (foe.fails) |fails| t >= fails and t < fails + 14 else false;
         if (foe.where(born)[1] == 0 and !flat) for (0..left) |k| {
             const age = kit.since(t, born + k * 2) orelse continue;
-            gale.wisp(c, foe.mouth(born), age, float(k) * 7 - 3.5 * float(left - 1), k + born);
+            const aside = float(k) * 7 - 3.5 * float(left - 1);
+            breath_gale.wisp(c, foe.mouth(born), age, aside, k + born);
         };
     };
     if (foe.strokes.len > 1 and foe.is_full(t)) {

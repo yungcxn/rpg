@@ -32,10 +32,11 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   ease.zig, Bresenham.zig and Rng.zig, fixed.zig (the sim's subpixel units),
   particle.zig (the pool's motion over a game's kinds), text.zig (pen, fit and wrap over a game's
   font), sheet/ (cells, strips, three slice runs), tile/ (grid, band, sight), data/, audio/
-  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, bank.zig
-  a game's encoded sounds), dump.zig (the state dump by reflection), Host.zig (what an exe
-  hands a game library, its Api and layout stamp), dev/ (captures, meter, golden, exhaustive, test
-  reach: what only checks; Reload.zig the library swap).
+  (maker/: the live sound makers; the per tick sound set, segment.zig the recipe shapes, layered.zig
+  sounds of several layers, bank.zig a game's encoded sounds), dump.zig (the state dump by
+  reflection), Host.zig (what an exe hands a game library, its Api and layout
+  stamp), dev/ (captures, meter, golden, exhaustive, test reach: what only checks; Reload.zig the
+  library swap).
   Never imports game code (zig rejects a path outside a module); the shaders' spirv builds
   import engine files as engine:<path> too.
 - src/game/: content and rules via @import("engine:<path>"); src/game/sim.zig is the headless

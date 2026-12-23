@@ -1,0 +1,2 @@
+face * down 25 22 38 33
+face * right 33 21 44 33

@@ -27,3 +27,44 @@ What was built: kb/design/world.txt, kb/design/combat.txt; the patterns: agent/t
   a lot of frames. i want realistic directly usable fitting approaches. so sometimes (not always!)
   simpler is better" (their looks not named); wish "much more from different genres and games and
   mixups etc... i want as many as possible"
+2026-12-23 mixed the 66 mobs, the ones liked: "beekeeper, headless man, bride but as a old hag, i
+  dont like the spriting, a demon but he looks goofy suggest mulitple ones. vultures mechanically
+  yes but suggest graphical alternatives especially their shadows"; "skeleton is good, should stand
+  up once but then die. but sprite is bad. ogre isa good idea but should be made like shrek. wolves
+  are good, but color should be blackish brown and they dont attack when im the wolf. cobra is good
+  but i want a more rotten sprite. man with sack is good but should have crazy mechanics like spin
+  attacks or running to the enemy. butcher should be a monster"; "gun thrower and lumberjack should
+  be robots, swordsman is good but should be also as a japanese mecha and crazy complex and hard to
+  defeat. berserker should be a monster. a cowboy on a motorbike is nice, but a zombie cowboy. imp
+  is nice"; the plague doctor as a business man ... (his face not drawn as asked: see
+  kb/design/world.txt picked mobs)
+2026-12-23 rule no human foes: "real human enemies are to avoid, so whatever i approve now of humans
+  turn them into some type of altenraitve machine or monster or whatever"
+2026-12-23 wish hard mobs: "i want a high difficulty for these"; "dont forget for each mob a special
+  mechanic to defeat them. and prethink stacks aswell but they will be added later a big amount
+  aswell"
+2026-12-23 wish the hellhound: "a hellhound that shots dog heads, loses and generates them while
+  also being able to attack"
+2026-12-23 yes the looks of fifteen picked mobs (page picked-mobs): "1) a, 2) c" (hag bent double,
+  demon in burnt wings), "6) C" (swollen cobra), "9) C, 10) A, 11) B, 12) B, 13) A, 14) B, 15) B,
+  16) A" (gunslinger in the coat, forest machine, ox skull butcher, flayed berserker, sewn sack
+  man, dead man as the hive, cowboy on the dead bike, three full heads), "18) is good, 19) is
+  good, 20) also" (wolves, headless, imp)
+2026-12-23 mixed vulture, its shadow, skeleton: "3) a but make it more rotten, 4 make the shadows
+  not so huge tho, A. 5) A but with shield of B"
+2026-12-23 mixed the swordsman: "8) B and C, B should be cursed swordsman" (c, four arms, is the
+  mecha; b becomes a mob of its own)
+2026-12-23 no the ogre's arms: "right but sprite has issues, no detailing on arm and bat hold of
+  the bat"
+2026-12-23 no the three monsters in the suit (marabou, smog machine, fly): asked again for the
+  face that is not drawn (kb/design/world.txt picked mobs); suit and case stay
+2026-12-23 yes the six open looks (page picked-mobs-2): "1 B, 2 good, 3 good, 4 C" (vulture with the
+  torn coat and bare neck, its shadow at half the span, skeleton with the knight's shield, angler in
+  the suit), "6) ogre is fixed"
+2026-12-23 mixed the cursed swordsman, all three: "use all three as leveled alternatives, right is
+  level 1, left is level 2 and mid is level 3, ofc randomly distributed" (killed often, the eaten
+  arm, the paper seals)
+2026-12-23 mixed the mecha's and the hellhound's fights (page mob-fights, all steps): "what you did
+  is good. i also need this visually enhanced with more particles, better animations, and ofc
+  distinct kill mechanism with the visual icon on the head and for each mob it should be a creative
+  and intuitive concept"

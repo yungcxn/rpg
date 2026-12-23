@@ -6,7 +6,7 @@ F = frames(__file__, 14, {**{f'walk{i}_{s}': on(f'walk{i}_{s}', s, 0, -13 - (i =
     'wind_u': stack((P['part_gun_u'], 6, -13), (P['part_wind_u'], 0, 0), (P['part_head_u'], -1, -13)),
     'hit_u': stack((P['part_gun_u'], 7, -17), (P['part_hit_u'], 0, 0), (P['part_head_u'], -1, -13)), 'reload': on('reload', 'r', 1, -11)})
 if 'sheet' in sys.argv: sheet(__file__, F); sys.exit()
-c = Clip(176, 96); c.prop('tree', 104, 24); c.prop("rock", 158, 90); c.prop('bush', 14, 90)
+c = Clip(176, 96); c.prop('stump', 104, 24); c.prop("rock", 158, 90); c.prop('bush', 14, 90)
 me = c.hero(26, 58, 'right'); foe = c.mob(F, 134, 58); say = {'open': False, 'shots': [], 'way': 1}
 def shell(x, y, k):
     c.shot(P['fx_shells'], x, y, (-1.1, .9, -.5, 1.4, .2, -1.6)[k], (.3, .5, .8, .1, .9, .6)[k], lift=9, n=11 + k % 3, high=7, on=lambda _: c.floor(P['fx_shells'], x + (-1.1, .9, -.5, 1.4, .2, -1.6)[k] * 12, y + (.3, .5, .8, .1, .9, .6)[k] * 12))

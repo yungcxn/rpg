@@ -5,14 +5,16 @@ const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const glass = @import("glass.zig");
+const blower_glass = @import("glass.zig");
 const glass_foe = @import("glass_foe.zig");
-const gilding = @import("gilding.zig");
+const blower_gilding = @import("gilding.zig");
+
+const cyborg_drawn = @import("cyborg_drawn");
 
 const float = kit.float;
 const since = kit.since;
 const ground = kit.ground;
-const Scene = glass.Scene;
+const Scene = blower_glass.Scene;
 
 const move = "gl_blow";
 
@@ -218,7 +220,7 @@ pub fn shell_burst(s: Scene, at: usize, shell: f64) void {
         const room = @max(2, (shell - s.tip[0]) / 2);
         const flat: f64 = if (age + 2 >= meets_after) 1.28 else 1;
         const r = if (flat > 1) room else @min(room, 2 + room * float(age + 1) / 5);
-        glass.ball(s, &.{.{
+        blower_glass.ball(s, &.{.{
             .at = .{ if (flat > 1) shell - r else s.tip[0] + r, s.tip[1] - 1 },
             .rx = r,
             .ry = @min(12, r * flat),
@@ -230,7 +232,7 @@ pub fn shell_burst(s: Scene, at: usize, shell: f64) void {
 /// hot glass bursts on a shell: petals and splinters thrown back at us
 pub fn on_shell(s: Scene, spot: [2]f64, age: usize) void {
     hot_burst(s, spot, age, 6, 14);
-    glass.shards(s, age, .{
+    blower_glass.shards(s, age, .{
         .at = spot,
         .wall = 7,
         .n = 11,
@@ -250,7 +252,7 @@ fn puff(s: Scene, from: usize, x: f64, next: ?f64) void {
     if (age < 5) {
         const r = 3 + 1.5 * float(age);
         const at = [2]f64{ s.tip[0] + 2 + r, s.tip[1] };
-        glass.ball(s, &.{.{ .at = at, .rx = r * 1.15, .ry = r }}, 1, s.tip);
+        blower_glass.ball(s, &.{.{ .at = at, .rx = r * 1.15, .ry = r }}, 1, s.tip);
         return;
     }
     const spot = [2]f64{ x, ground - 11 };
@@ -261,22 +263,19 @@ fn puff(s: Scene, from: usize, x: f64, next: ?f64) void {
         const u = float(on + 1) / flies_on;
         const p = kit.mix(spot, goal, u);
         const high = 20 * @sin(u * std.math.pi);
-        glass.ball(s, &.{.{ .at = .{ p[0], p[1] - high }, .rx = 6.5, .ry = 6 }}, 1, null);
+        blower_glass.ball(s, &.{.{ .at = .{ p[0], p[1] - high }, .rx = 6.5, .ry = 6 }}, 1, null);
         return;
     }
     hot_burst(s, goal, on - flies_on, 8, 12);
 }
 
-/// soft glass in the face: petals, and what the level throws
 pub fn hot_burst(s: Scene, at: [2]f64, age: usize, seed: usize, size: f64) void {
-    const leaves = gilding.leaves(s.level, 1);
-    kit.burst(s.layer, at, age, seed, size, leaves.colors);
-    kit.lay(s.c, s.layer, leaves.edge, ground + 1);
-    gilding.spray(s, at, age, seed + 11, .{ .n = 7, .aim = -60, .fan = 80, .speed = 6 });
+    var scratch: cyborg_drawn.Scratch = undefined;
+    cyborg_drawn.whip.hot_burst(s.pane(&scratch), at, age, seed, size);
 }
 
 fn bubble(s: Scene, show: Plan, first: usize, free: usize) !void {
-    var lobes: [3]glass.Lobe = undefined;
+    var lobes: [3]blower_glass.Lobe = undefined;
     var n: usize = 0;
     for (show.lobes, show.swells) |goal, key| {
         const from = cyborg_ideas.start_of(show.keys, key);
@@ -296,27 +295,27 @@ fn bubble(s: Scene, show: Plan, first: usize, free: usize) !void {
         n += 1;
     }
     const heat = 1 - float(s.t - first) / float(free + 7 - first);
-    glass.ball(s, lobes[0..n], @max(0, heat), if (s.t < free + 2) s.tip else null);
+    blower_glass.ball(s, lobes[0..n], @max(0, heat), if (s.t < free + 2) s.tip else null);
     const touched = cyborg_ideas.start_of(show.keys, show.tap) + touches;
     if (since(s.t, touched)) |age| {
         const spot = [2]f64{ lobes[0].at[0] - lobes[0].rx * 0.93, ground - 9 };
-        glass.forked(s.c, spot, float(age + 1) / runs, lobes[0].rx * 1.7);
+        blower_glass.forked(s.c, spot, float(age + 1) / runs, lobes[0].rx * 1.7);
     }
 }
 
 fn shattered(s: Scene, show: Plan, lobe: [3]f64, k: usize, age: usize) void {
     const at = [2]f64{ lobe[0], ground + 1 - lobe[2] };
     if (s.level > 1) if (since(age, show.hang)) |now| {
-        gilding.spray(s, at, now, k * 7, .{ .n = 5, .aim = -90, .fan = 90, .speed = 7 });
+        blower_gilding.spray(s, at, now, k * 7, .{ .n = 5, .aim = -90, .fan = 90, .speed = 7 });
     };
-    if (show.hang == 0) glass.flash(s, at, lobe[2] + 3, age);
+    if (show.hang == 0) blower_glass.flash(s, at, lobe[2] + 3, age);
     if (show.hang > 0 and age < show.hang) {
         // the knock runs from wall to wall
-        if (since(age, k * 2)) |hit| glass.forked(s.c, .{
+        if (since(age, k * 2)) |hit| blower_glass.forked(s.c, .{
             at[0] - lobe[1], ground - 9,
         }, @min(1, float(hit + 1) / 3), lobe[1] * 1.8);
     }
-    glass.shards(s, age, .{
+    blower_glass.shards(s, age, .{
         .at = at,
         .wall = lobe[2] + 1,
         .n = if (show.foes.len == 1) 26 else 18,

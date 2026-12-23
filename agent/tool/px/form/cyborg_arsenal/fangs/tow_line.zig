@@ -4,8 +4,8 @@ const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
 const twin_grip = @import("twin_grip.zig");
 const duel = @import("duel.zig");
+const lines = @import("cyborg_drawn").lines;
 
-const Color = duel.Color;
 const Key = duel.Key;
 const View = duel.View;
 const float = duel.float;
@@ -103,23 +103,7 @@ fn leash(v: View, tow: Tow) void {
     const side: f64 = if (from[0] > s.x) 1 else -1;
     const to: [2]f64 = .{ s.x + side * 5, s.y - s.lift - 6 };
     const slack: f64 = if (v.t < tow.tears) 5 else 0;
-    const long = @max(1, std.math.hypot(to[0] - from[0], to[1] - from[1]));
-    var d: f64 = 0;
-    while (d <= long) : (d += 0.5) {
-        const u = d / long;
-        const x = from[0] + (to[0] - from[0]) * u;
-        const y = from[1] + (to[1] - from[1]) * u + 4 * slack * u * (1 - u);
-        const link = @mod(@trunc(d) + float(v.t * 3), 9);
-        const bright: Color = if (link < 3) .snow else .pink;
-        c_line(v.c, x, y, bright, if (link < 3) look.bands[0] else .purple);
-    }
-    const deg = std.math.atan2(from[1] - to[1], from[0] - to[0]) * 180 / std.math.pi;
-    duel.fang(v.c, to, deg + 180, 0.7, 1, v.t < tow.hook + 3, look);
-}
-
-fn c_line(c: Canvas, x: f64, y: f64, core: Color, under: Color) void {
-    c.put(x, y, core);
-    c.put(x, y + 1, under);
+    lines.leash(v.c, from, to, slack, v.t, v.t < tow.hook + 3, look);
 }
 
 /// the earth its shell opens, older the further back; what lies in it is the level's own
@@ -127,7 +111,6 @@ fn furrow(v: View, tow: Tow) void {
     const from = tow.tears + 4;
     if (v.t < from) return;
     const foe = v.act.foes[tow.foe];
-    const look = v.look();
     var last = duel.state(foe, from);
     for (from + 1..@min(v.t, tow.stops) + 1) |t| {
         const s = duel.state(foe, t);
@@ -140,27 +123,7 @@ fn furrow(v: View, tow: Tow) void {
             const x = last.x + way * (gone - 6);
             const y = @round(last.y + (s.y - last.y) * gone / @abs(s.x - last.x));
             const col: usize = @intFromFloat(@max(0, x));
-            const closes = age / 38 + 0.35 * twin_grip.noise(col / 2, tow.foe);
-            if (closes >= 1) continue;
-            v.c.put(x, y - 1, if (closes < 0.6) .wine else .rust);
-            v.c.put(x, y, if (closes < 0.75) .ink else .wine);
-            if (closes < 0.8) v.c.put(x, y + 1, if (col % 5 < 3) .rust else .wine);
-            if (closes < 0.5 and col % 7 == 3) {
-                v.c.put(x, y - 2, .rust);
-                v.c.put(x + 1, y - 2, .orange);
-            }
-            if (v.act.level == 1) continue;
-            const glows: f64 = if (v.act.level == 2) 11 else 8;
-            if (age < glows * (0.7 + 0.5 * twin_grip.noise(col, 4))) {
-                v.c.put(x, y, if (age < glows * 0.4) .snow else look.bands[0]);
-            }
-            if (v.act.level < 3 or col % 9 != 0 or age > 12) continue;
-            const up = ([_]f64{ 0.4, 0.8, 1, 1, 1, 0.95, 0.9, 0.8, 0.65, 0.5, 0.35, 0.2, 0.1 });
-            twin_grip.blade(v.c, .{ x, y }, -90 + 18 * way, .{
-                .len = 7 * up[@intFromFloat(age)],
-                .half = &.{ 1.7, 1.1, 0.5 },
-                .ramp = if (age < 6) &.{ .sand, .snow } else &.{ .orange, .sand },
-            });
+            lines.furrow(v.c, x, y, age, col, way, v.act.level - 1, tow.foe);
         }
     }
 }

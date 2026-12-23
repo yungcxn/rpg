@@ -21,7 +21,6 @@ const Options = @import("Options.zig");
 // a dev build never compiles the game in: the library holds it
 const in_place = if (build_options.dev) struct {} else @import("lib.zig");
 const session_align: std.mem.Alignment = .@"64";
-const stack_touched = 512 * 1024;
 
 fn crash(err: anyerror) noreturn {
     std.log.err("Crashed: {s}", .{@errorName(err)});
@@ -30,7 +29,7 @@ fn crash(err: anyerror) noreturn {
 
 // a page's first write faults: the frame's stack is written once at load, at the frame's depth
 noinline fn touch_stack() void {
-    var deep: [stack_touched]u8 = undefined;
+    var deep: [Host.stack_touched]u8 = undefined;
     @memset(&deep, 0);
     std.mem.doNotOptimizeAway(&deep);
 }

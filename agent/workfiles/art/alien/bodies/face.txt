@@ -1,0 +1,14 @@
+face a down 28 24 35 28
+face a right 28 25 36 28
+face b down 28 24 35 28
+face b right 30 25 36 28
+face c down 28 24 35 28
+face c right 28 25 36 28
+face d down 28 26 35 27
+face d right 31 26 36 27
+face e down 28 26 35 27
+face e right 31 26 36 27
+face f down 28 26 35 27
+face f right 31 26 36 27
+face g down 28 26 35 27
+face g right 31 26 36 27

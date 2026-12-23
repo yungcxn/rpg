@@ -21,7 +21,7 @@ F = frames(__file__, 13, {**{f'walk{i}_{s}': man(f'walk{i}_{s}', s, 0, 1 if i ==
     'wind_r': man('wind_r', 'r', 1, 1, 0, 1), 'hit_r': man('hit_r', 'r', -2, 0, -3, 1), 'wind_d': man('wind_d', 'd', 0, 1, 0, 1), 'hit_d': man('hit_d', 'd', 0, 2, 0, 2),
     'wind_u': man('wind_u', 'u', 0, 1, 0, 1), 'hit_u': man('hit_u', 'u', 0, 1, 0, 1), **FL})
 if 'sheet' in sys.argv: sheet(__file__, F); sys.exit()
-c = Clip(192, 104); c.prop('tree', 28, 34); c.prop('rock', 176, 98); c.prop('bush', 96, 100)
+c = Clip(192, 104); c.prop('stump', 22, 40); c.prop('rock', 176, 98); c.prop('bush', 96, 100)
 me = c.hero(56, 68, 'right'); foe = c.mob(F, 160, 68); jet = {'on': None, 'burst': False}
 def flame(sc, t):
     if jet['on'] is None or foe.dead: return

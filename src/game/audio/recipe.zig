@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const audio_synth = @import("engine:audio/synth.zig");
+const layered = @import("engine:audio/layered.zig");
 const recipe_mob_special = @import("recipe/mob/special.zig");
 const recipe_mob_banger = @import("recipe/mob/banger.zig");
 const recipe_mob_pigeonhole = @import("recipe/mob/pigeonhole.zig");
@@ -632,7 +633,7 @@ pub const Id = blk: {
     @setEvalBranchQuota(100_000);
     var names: []const []const u8 = std.meta.fieldNames(Kept);
     for (arm_families) |family| for (std.meta.declarations(family)) |name| {
-        if (@TypeOf(@field(family, name)) == []const Seg) names = names ++ .{name};
+        if (is_recipe(@TypeOf(@field(family, name)))) names = names ++ .{name};
     };
     var values: [names.len]u16 = undefined;
     for (&values, 0..) |*value, i| value.* = i;
@@ -687,14 +688,23 @@ const families = .{
     recipe_mob_pigeonhole,
 } ++ arm_families;
 
-pub const segments = blk: {
+// a recipe is a line of segments or a patch of layers
+fn is_recipe(comptime T: type) bool {
+    return T == []const Seg or T == layered.Patch;
+}
+
+pub const sounds = blk: {
     @setEvalBranchQuota(100_000);
-    var table = std.enums.EnumArray(Id, []const Seg).initUndefined();
+    var table = std.enums.EnumArray(Id, layered.Sound).initUndefined();
     for (std.enums.values(Id)) |sfx| {
         var found = 0;
         for (families) |family| {
             if (@hasDecl(family, @tagName(sfx))) {
-                table.set(sfx, @field(family, @tagName(sfx)));
+                const made = @field(family, @tagName(sfx));
+                table.set(sfx, switch (@TypeOf(made)) {
+                    layered.Patch => .{ .patch = made },
+                    else => .{ .line = made },
+                });
                 found += 1;
             }
         }
@@ -707,7 +717,7 @@ pub const segments = blk: {
 comptime {
     @setEvalBranchQuota(100_000);
     for (families) |family| for (std.meta.declarations(family)) |name| {
-        if (@TypeOf(@field(family, name)) != []const Seg) continue;
+        if (!is_recipe(@TypeOf(@field(family, name)))) continue;
         if (!@hasField(Id, name)) @compileError(name ++ ": a recipe no Id names");
     };
 }
@@ -717,7 +727,7 @@ pub const offsets = blk: {
     var o: [std.enums.values(Id).len + 1]usize = undefined;
     o[0] = 0;
     for (std.enums.values(Id), 0..) |s, i| o[i + 1] =
-        o[i] + audio_synth.samples_of(segments.get(s));
+        o[i] + sounds.get(s).samples();
     break :blk o;
 };
 pub const total = offsets[offsets.len - 1];

@@ -104,39 +104,33 @@ def wind_u():
     trunk(p, 0, -17, True); fur(p, (-11, -10), (11, -10), (10, -4), (6, -6), (3, -2), (-1, -5), (-5, -2), (-10, -5)); p.art(BACK, -7, -34)
     club(p, -1, -45, 194); fist(p, -4, -45); return fist(p, 4, -45)
 def hit_u():
-    p = P(); club(p, 0, -35, -90, k=.6); arm(p, (-13, -25, 5.4), (-14, -32, 4.8), (-5, -36, 4.4)); arm(p, (13, -25, 5.4), (14, -32, 4.8), (5, -36, 4.4)); fist(p, -4, -36); fist(p, 4, -36)
+    p = P(); club(p, 0, -41, -90, k=.6); arm(p, (-13, -25, 5.4), (-15, -35, 4.8), (-5, -41, 4.4)); arm(p, (13, -25, 5.4), (15, -35, 4.8), (5, -41, 4.4)); fist(p, -4, -41); fist(p, 4, -41)
     leg(p, (-6, -9, 5), (-10, -5, 4.8), (-13, -3, 4.4)); foot(p, -14, 1, -1); leg(p, (6, -9, 5), (10, -5, 4.8), (13, -3, 4.4)); foot(p, 14, 1, 1)
-    p.art(BACK, -7, -34); trunk(p, 0, -17, True); return fur(p, (-11, -12), (11, -12), (10, -4), (6, -6), (3, -2), (-1, -5), (-5, -2), (-10, -5))
+    p.art(BACK, -7, -37); trunk(p, 0, -17, True); return fur(p, (-11, -12), (11, -12), (10, -4), (6, -6), (3, -2), (-1, -5), (-5, -2), (-10, -5))
 def dead():
     p = P(); club(p, -22, 7, 8, k=.9); leg(p, (-10, -5, 5), (-19, -8, 4.6), (-24, -5, 4.4)); leg(p, (-10, 1, 5), (-19, 2, 4.6), (-25, 2, 4.4))
     p.solid(ell(-26, -6, 3, 5), *SKIN, d=1); p.solid(ell(-27, 2, 3, 5), *SKIN, d=1)
     arm(p, (12, -8, 5), (20, -13, 4.6), (25, -10, 4.2)); p.solid(ell(2, -3, 13, 9.5), *SKIN, d=3); p.mark(tube((0, -8, 1), (5, -2, 1)), 'n'); fur(p, (-13, -11), (-5, -11), (-3, -4), (-6, 0), (-4, 5), (-13, 5))
     p.art(FRONT.replace('s', 'k'), 12, -9); arm(p, (9, 1, 5.4), (13, 7, 4.8), (22, 8, 4.4)); return fist(p, 25, 8)
 CRACK = ('''
-.....k........
-k....kk....kk.
-.kk.kwk...kk..
-..kkkkkkkkkwkk
-...kwwkkwkkkk.
-.kkkk..kkk..kk
-kk..k...kk....
-....kk...k....''', '''
-..k.......k...
-..kk.....kk..k
-k..kkk..kwkkkk
-kkkkwkkkkkkk..
-..kkkkwwkkwk..
-....kk.kkk.kk.
-...kk...k...kk
-...k....kk....''', '''
-...........k..
-.kk...k...kk..
-..kkkkk.kkk...
-k..kwwkkkwkkk.
-kkkkkkkkkkk.kk
-..kkw..kwkk...
-.kk.k...k.kk..
-.k......k.....''')
+....kk.......kk...
+.....kkk...kkk....
+..k..kwwkkkkk.....
+kkkkkwwwwwwkkkk.kk
+.kkwwwkkwwwwwwkkkk
+...kkkkkkwwkkkkk..
+....ukkuukkkuukk..
+...kku....kku..ku.
+..ku.......ku.....''', '''
+..kk..............
+...kkk.....kk...k.
+....kwkkkkkk..kkk.
+kk.kkwwwwwkkkkkk..
+kkkkwwwwkwwwwwkkkk
+..kkkkkwwwwkkkku..
+..uukkkkkkkuuu....
+....uukku.........
+.....kku..........''')
 CLOD = ('''
 ......uu......
 .....suuw.....
@@ -153,9 +147,9 @@ uwwwkwwwwkwwww''', '''
 .suw.uwww.suw.
 uwwwkwwwkkuwww''')
 def fx(rows):
-    p = P(); return p.art(rows, -7, -len(rows.strip().split('\n')) + 1)
+    p = P(); return p.art(rows, -7 if 's' in rows else -9, -len(rows.strip().split('\n')) + 1)
 if __name__ == '__main__':
     write(__file__, 'ogre: p skin, i its light, n its shade, w u fur and club, W y nails and teeth', {
         'walk1_d': front(1), 'walk2_d': front(2, 1), 'wind_d': wind_d(), 'hit_d': hit_d(), 'walk1_r': side(1), 'walk2_r': side(2, 1), 'wind_r': wind_r(), 'hit_r': hit_r(),
         'walk1_u': back(1), 'walk2_u': back(2, 1), 'wind_u': wind_u(), 'hit_u': hit_u(), 'dead': dead(),
-        'fx_crack1': (fx(CRACK[0]), 'noink'), 'fx_crack2': (fx(CRACK[1]), 'noink'), 'fx_crack3': (fx(CRACK[2]), 'noink'), 'fx_clod1': fx(CLOD[0]), 'fx_clod2': fx(CLOD[1])})
+        'fx_crack1': (fx(CRACK[0]), 'noink'), 'fx_crack2': (fx(CRACK[1]), 'noink'), 'fx_clod1': fx(CLOD[0]), 'fx_clod2': fx(CLOD[1])})

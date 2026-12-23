@@ -1,0 +1,3 @@
+name | Yard dog
+rule | The chain is as long as it is: stand just past it.
+fight | Twice the chain jerks him off his feet a step before the player, and the second time he is cut down.

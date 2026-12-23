@@ -5,18 +5,20 @@ const form_fx = @import("../../fx.zig");
 const ease = @import("engine:ease.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const brass = @import("brass.zig");
-const overtone = @import("overtone.zig");
+const pitch_brass = @import("brass.zig");
+const parted = @import("cyborg_drawn").parted;
+const drawn_fork = @import("cyborg_drawn").fork_brass;
+const overtone = @import("cyborg_drawn").overtone;
 const shaken = @import("shaken.zig");
-const sand_figure = @import("sand_figure.zig");
+const sand_figure = @import("cyborg_drawn").sand_figure;
 
 const float = form_fx.float;
 const ground = form_fx.ground;
 const since = cyborg_ideas.since;
 const Cast = cyborg_ideas.Cast;
 const Key = cyborg_ideas.Key;
-const beat = brass.beat;
-const hop = brass.hop;
+const beat = pitch_brass.beat;
+const hop = drawn_fork.hop;
 const part = overtone.part;
 
 const start = 40;
@@ -148,9 +150,9 @@ pub fn light_1(cast: Cast, out: []Canvas) !void {
             .ringing = caught * (1 - part(t, lets, lets + 8)),
         });
         const holding = t >= holds and t < lets + 4;
-        const hero = brass.hero(c, cast, &poses, t, .{
+        const hero = pitch_brass.hero(c, cast, &poses, t, .{
             .level = 1,
-            .grown = brass.opened(t, 6, lets + 14),
+            .grown = drawn_fork.opened(t, 6, lets + 14),
             .lift = hop(t, blows[3] - 9, blows[3], 7),
             .rung = &(blows ++ [_]usize{ holds, third }),
             .pitch = now,
@@ -239,9 +241,9 @@ pub fn light_2(cast: Cast, out: []Canvas) !void {
         });
         const tuning = t >= struck + 2 and t < splits - 5;
         const holding = t >= splits + 5 and t < bat;
-        const hero = brass.hero(c, cast, &poses, t, .{
+        const hero = pitch_brass.hero(c, cast, &poses, t, .{
             .level = 2,
-            .grown = brass.opened(t, 4, ends + 25),
+            .grown = drawn_fork.opened(t, 4, ends + 25),
             .lift = hop(t, splits - 8, splits, 7),
             .rung = &.{ struck, struck + 10, struck + 20, splits, bat, ends },
             .pitch = tone,
@@ -379,7 +381,7 @@ pub fn light_3(cast: Cast, out: []Canvas) !void {
         var tone = overtone.pitch(&pitch, t);
         // they are spent on the row, none falls
         tone.fell = 0;
-        const fork = brass.carried(cast, &poses, t, .{ .level = 3, .pitch = tone });
+        const fork = pitch_brass.carried(cast, &poses, t, .{ .level = 3, .pitch = tone });
         const arm = plucking(poses[t], fork.tip, t -| reaches);
         const draws = t >= reaches + drawing and t < torn;
         const pull: f64 = if (draws) part(t + 1, reaches + drawing, torn - 1) else 0;
@@ -433,9 +435,9 @@ pub fn light_3(cast: Cast, out: []Canvas) !void {
         };
         // on its way out of sight his body hides it
         if (t >= torn + 3 and t < torn + 5) flesh_arm(c, poses[t].x, arm, true);
-        _ = brass.hero(c, cast, &poses, t, .{
+        _ = pitch_brass.hero(c, cast, &poses, t, .{
             .level = 3,
-            .grown = brass.opened(t, 6, passes[2] + 4),
+            .grown = drawn_fork.opened(t, 6, passes[2] + 4),
             .pitch = tone,
             .given = t >= holds,
             .rung = &.{ struck, holds + counted, holds + 2 * counted, torn },
@@ -462,7 +464,7 @@ pub fn light_3(cast: Cast, out: []Canvas) !void {
                 .aim = 0,
                 .spikes = k == 2,
             });
-            if (k == 2) shaken.plate(c, .{ x - 2, ground - 14 }, age, 21);
+            if (k == 2) parted.plate(c, .{ x - 2, ground - 14 }, age, 21, ground);
         };
     }
 }

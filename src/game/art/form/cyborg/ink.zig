@@ -312,7 +312,10 @@ pub fn rope(
 }
 
 pub fn clods(pen: anytype, at: [2]f64, age: usize, seed: usize, how: Clods) void {
+    // k round the colors
+    var turn: usize = 0;
     for (0..how.n) |k| {
+        defer turn = if (turn + 1 == how.colors.len) 0 else turn + 1;
         const r = noise(k * 3 + seed, 5);
         const up = how.up * (0.45 + 0.75 * noise(k * 5 + seed, 9));
         const out = how.lean + how.out * (float(k) / float(@max(1, how.n - 1)) * 2 - 1) +
@@ -326,7 +329,8 @@ pub fn clods(pen: anytype, at: [2]f64, age: usize, seed: usize, how: Clods) void
         const y = @min(how.ground, at[1] - up * live + fall * live * live / 2);
         const big = r > 0.45 and lain < how.rest * 0.5;
         const turned = (age / 3 + k) % 2 == 0;
-        const tone = how.colors[(k + @as(usize, if (lain > 0) 1 else 0)) % how.colors.len];
+        const later = turn + @intFromBool(lain > 0);
+        const tone = how.colors[if (later == how.colors.len) 0 else later];
         if (big) {
             pen.put(x + 1, y + 1, .ink);
             pen.put(if (turned) x else x - 1, y + 1, .ink);

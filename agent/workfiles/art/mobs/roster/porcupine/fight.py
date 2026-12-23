@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 10)
-c = Clip(176, 96); c.prop('log', 138, 32); c.prop('bush', 16, 90); c.floor(prop('tall'), 150, 88); c.floor(prop('tall'), 164, 84)
+c = Clip(176, 96); c.prop('rock', 138, 32); c.prop('bush', 16, 90); c.floor(prop('tall'), 150, 88); c.floor(prop('tall'), 164, 84)
 me = c.hero(44, 64, 'right'); pig = c.mob(F, 148, 64, 'left'); pig.per = 6; pig.high = 8
 def back_at_him(f):                                      # the blow goes into the quills, and they come back
     f.flash = 2; c.spark(f.x - 9, f.y - 12); f.sting = True

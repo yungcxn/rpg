@@ -4,6 +4,7 @@ const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
 const twin_grip = @import("twin_grip.zig");
 const duel = @import("duel.zig");
+const lines = @import("cyborg_drawn").lines;
 
 const Key = duel.Key;
 const View = duel.View;
@@ -158,48 +159,18 @@ pub fn dragged(v: View, s: Turning, side: twin_grip.Side) void {
     if (over > 3) return;
     const now = s.now(@min(age, s.long() - 1));
     const at: [2]f64 = .{ @round(s.x(@min(age, s.long() - 1))), ground - 9 };
-    const look = v.look();
-    const pace = s.turns[@min(now.turn, s.turns.len - 1)];
-    const slowing = now.turn + s.slows >= s.turns.len;
-    // a tap: wider at once, then back
-    const tapped = 5 * std.math.pow(f64, 0.72, float(now.age));
-    const r = s.r + (if (slowing) 0 else tapped) + @min(3, float(now.turn));
-    const span = @min(now.degrees + 50, if (pace < 5) @as(f64, 172) else 150);
-    const eat = 0.3 * float(over) + if (now.turn + 1 >= s.turns.len) 0.05 * float(now.age) else 0;
-    const closed = v.act.level == 3 and pace < 5;
-    // level 2: the two blades go round on two planes, a cross of rings
-    const tilts: []const f64 = if (v.act.level == 2 and now.turn > 0) &.{ 15, -15 } else &.{5};
-    for (0..2) |k| {
-        // the second blade's light opens half a turn after the first
-        if (k == 1 and now.degrees < 200) continue;
-        const head = 90 - now.degrees + 180 * float(k);
-        const tilt = tilts[k % tilts.len];
-        twin_grip.sweep(v.c, .{
-            .at = at,
-            .rx = r,
-            .ry = r * 0.4,
-            .tilt = tilt,
-            .a0 = head + span,
-            .a1 = head,
-            .thick = if (slowing) 6 else 10 - 3 * @min(1, float(now.age) / float(pace)),
-            .eat = eat,
-            .bands = look.bands,
-            .side = side,
-            .seed = k,
-        });
-        if (!closed) continue;
-        for (0..4) |n| {
-            const a = (head + 20 + 42 * float(n)) * std.math.pi / 180.0;
-            if ((@sin(a) >= 0) != (side == .front)) continue;
-            const root: [2]f64 = .{ @cos(a) * r, @sin(a) * r * 0.4 };
-            const lean = std.math.atan2(root[1] * 1.6, root[0]) * 180 / std.math.pi + 40;
-            twin_grip.blade(v.c, .{ at[0] + root[0], at[1] + root[1] }, lean, .{
-                .len = 9 - float(n),
-                .half = &.{ 2.8, 1.7, 0.5 },
-                .ramp = &.{ .sand, .snow },
-            });
-        }
-    }
+    lines.ring(v.c, .{
+        .at = at,
+        .level = v.act.level - 1,
+        .turn = now.turn,
+        .age = now.age,
+        .pace = s.turns[@min(now.turn, s.turns.len - 1)],
+        .degrees = now.degrees,
+        .slowing = now.turn + s.slows >= s.turns.len,
+        .last = now.turn + 1 >= s.turns.len,
+        .over = over,
+        .r = s.r,
+    }, side);
 }
 
 /// what a turn throws off: grass, and the level's own pieces off the ring's edge

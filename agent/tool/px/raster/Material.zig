@@ -44,7 +44,7 @@ fn same_material(listed: []const u8, name: []const u8) bool {
     if (std.mem.eql(u8, listed, name)) return true;
     const stem = "vampire_";
     if (!std.mem.startsWith(u8, listed, stem)) return false;
-    for ([_][]const u8{ "vampire_cold_", "vampire_dusk_" }) |look| {
+    for ([_][]const u8{ "vampire_cold_", "vampire_dusk_", "vampire_count_" }) |look| {
         if (std.mem.startsWith(u8, name, look) and
             std.mem.eql(u8, listed[stem.len..], name[look.len..])) return true;
     }
@@ -490,6 +490,11 @@ const settled = [_]Material{
     .{ .name = "arrow_head", .ramp = tones(&.{ .navy, .sky }), .detail = true },
     .{ .name = "arrow_fletch", .ramp = tones(&.{ .red, .snow }), .detail = true },
     .{ .name = "arrow_light", .ramp = tones(&.{ .sky, .snow }), .detail = true, .free = true },
+    .{ .name = "vampire_count_coat", .ramp = tones(&.{ .ink, .ink, .ink, .wine }), .base = 0.42 },
+    .{ .name = "vampire_count_lining", .ramp = tones(&.{ .wine, .red, .red, .red }), .base = 0.5 },
+    .{ .name = "vampire_count_skin", .ramp = tones(&.{ .sky, .snow, .snow }), .base = 0.55 },
+    .{ .name = "vampire_count_hair", .ramp = tones(&.{ .navy, .sky, .snow }), .base = 0.45 },
+    .{ .name = "vampire_count_ink", .ramp = tones(&.{ .ink, .ink, .wine }), .base = 0.45 },
 };
 
 const by_name = blk: {

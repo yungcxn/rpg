@@ -33,6 +33,19 @@ checking without ears
 - every sound gets a click and loudness test line; the decoded crackle the user wants (morph_in,
   thunder, thunder_near) reads at most its counted clicks.
 
+layered sounds (2026-12-23, engine/audio/layered.zig; a recipe is a line of segments or a Patch)
+- why: a line has one voice at a time, so a blow was a beep or a hiss, never click, weight, body and
+  hiss at once. The refused saber: a slide that drops into a lone 180 hz tone, 6 % of its energy at
+  3-8 khz, 2 % above. No earlier check measured what sounds together.
+- sources: tone (up to 7 detuned copies), bent (2 sines, fm), noise (white, clocked, the nes' short
+  register), struck (modes that die by themselves; a free bar 1 2.765 5.404 8.933, high ones first);
+  each through its own filters, ring, drive and curve; one echo over all. Built once: the frame pays
+  nothing, a debug render is 3 to 10 ms a sound, about 5 kb of bank for 0.3 s.
+- the codec: much hiss above 8 khz falls under the 21 db floor (swings with 21 to 40 % of their
+  energy there read 20.3 and 20.9 db): keep that share under about a tenth to a fifth.
+- the parts by name: click (white, band 3-8 khz, under 20 ms), weight (a sine falling to 60-130 hz,
+  80-300 ms), body (what the thing is), air (noise, its filter sweeps with the move).
+
 the mix
 - 32000 hz stereo (the snes rate); synth.Segment.soft stays defined at 22050 hz so old recipes
   keep their cutoffs. alsa by dlopen of libasound.so.2 (std.DynLib needs libc linked).

@@ -2,7 +2,7 @@
 
 const Canvas = @import("../../Canvas.zig");
 const kit = @import("../kit.zig");
-const gale = @import("gale.zig");
+const breath_gale = @import("gale.zig");
 const moves = @import("moves.zig");
 const puncher = @import("puncher.zig");
 const sparring = @import("sparring.zig");
@@ -37,7 +37,7 @@ fn scene(comptime level: usize) Draw {
         fn draw(cast: kit.Cast, out: []Canvas) !void {
             var steps = comptime plan(level)[0..plan(level).len].*;
             const start: f64 = if (level == 3) 14 else 30;
-            var him: puncher.Him = .init(cast, start, gale.accent(level), &steps);
+            var him: puncher.Him = .init(cast, start, breath_gale.accent(level), &steps);
             const hit = him.when(.sink, 0);
             const loose = him.when(.wrench, 0);
             const big = level == 2;
@@ -101,7 +101,7 @@ pub fn timing(cast: kit.Cast, out: []Canvas) !void {
         moves.ram(2),
         .{ .stance = .idle, .hold = 60 },
     };
-    var him: puncher.Him = .init(cast, 30, gale.accent(2), &steps);
+    var him: puncher.Him = .init(cast, 30, breath_gale.accent(2), &steps);
     const early = him.when(.sink, 0);
     const out_again = him.when(.wrench, 0);
     const slap = him.when(.recoil, 0);

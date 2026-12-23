@@ -75,7 +75,7 @@ octave down.
 change in (~70 ticks): the cape tears into strips that wind round forearms, shins and into the
 braid, one stamp, a print of ash; back: the wraps unwind into the cape, steam off the skin.
 
-sources, strongest first (for insp-fighter)
+sources, strongest first
 - Devil May Cry's style rank: a repeated move earns nothing; turned round: variety is fuel, not
   score.
 - Sifu: whole body poses of close kung fu, focus from good play: study its silhouettes.
@@ -92,7 +92,7 @@ fire); strikes by the stick or a fixed chain; does the slip dodge; the second we
 
 subjobs
 - fighter-trees: fighter: the four idea trees as a page: silhouettes, state, one key move each
-  after insp-fighter; each at 1x and 8x beside the accepted forms; the user picks or mixes
+  each at 1x and 8x beside the accepted forms; the user picks or mixes
 - fighter-body: fighter: the picked body modelled: idle, walk, slip in three facings
   braid and the five places that burn as parts of their own; no small face
 - fighter-strikes: fighter: five different strikes by stick and heavy, their smears

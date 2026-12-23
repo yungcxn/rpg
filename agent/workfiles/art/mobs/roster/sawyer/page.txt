@@ -1,0 +1,3 @@
+name | Lumberjack
+rule | He runs with the saw and can not stop: stand before a tree.
+fight | The player rolls aside, the saw bites into the trunk behind him, and the stuck man takes two cuts.

@@ -1,6 +1,7 @@
 //! how the player's body is drawn: strip, frame, facing, pose, blade art, the sprite between ticks
 
 const fight_form_cyborg = @import("../fight/form/cyborg.zig");
+const load = @import("../fight/form/cyborg/load.zig");
 const Body = @import("../art/form/cyborg/Body.zig");
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -24,6 +25,7 @@ pub fn strip(player: *const Player) SheetStrip {
     }
     const look = held_look(player);
     if (player.grip != null) return look.hurt_flash.get(player.dir);
+    if (loading(player)) |body| return body.strips.get(player.dir);
     if (player.flinching()) {
         const flash = @reduce(.Add, @abs(player.knock)) > flash_knock;
         return (if (flash) look.hurt_flash else look.hurt).get(player.dir);
@@ -73,6 +75,16 @@ fn turned(player: *const Player, move_spec: combat.Spec, rounds: u8) SheetStrip.
 fn arm_strip(player: *const Player) SheetStrip {
     const shown = arm_body(player) orelse return player.shape().look.idle.get(player.dir);
     return shown.strips.get(player.dir);
+}
+
+/// the body under an arm that shows its load over him; null: he shows no load now
+pub fn loading(player: *const Player) ?*const Body {
+    if (player.grip != null or player.flinching()) return null;
+    if (player.arms.charge < load.shown_from) return null;
+    return switch (player.mode) {
+        .idle, .walk, .run => fight_form_cyborg.loads.get(player.in_hand() orelse return null),
+        .roll, .attack, .morph => null,
+    };
 }
 
 fn arm_body(player: *const Player) ?*const Body {
@@ -165,6 +177,15 @@ pub fn frame(player: *const Player) u32 {
 }
 
 fn frame_of(player: *const Player, body: SheetStrip) u32 {
+    if (loading(player)) |shown| {
+        const ticks = shown.beats[0].ticks;
+        return switch (player.mode) {
+            .walk => player.mode_ticks / ticks % body.frames,
+            .run => player.mode_ticks * Player.walk_frame_ticks / (Player.run_frame_ticks * ticks) %
+                body.frames,
+            .idle, .roll, .attack, .morph => 0,
+        };
+    }
     const per: u32 = switch (player.mode) {
         .idle => player.shape().idle_ticks,
         .walk => Player.walk_frame_ticks,

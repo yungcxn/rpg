@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 7)
-c = Clip(208, 96); c.prop('tree', 150, 34); c.prop('bush', 20, 84)
+c = Clip(208, 96); c.prop('rock', 150, 26); c.prop('bush', 20, 84)
 me = c.hero(118, 62, 'right'); foe = c.mob(F, 176, 61, 'left'); foe.feet = ('walk1',); foe.high = 18
 def looks(): return me.dir == 'right'
 def mob():                          # the whole rule: she moves while he looks away, and not at all while he looks

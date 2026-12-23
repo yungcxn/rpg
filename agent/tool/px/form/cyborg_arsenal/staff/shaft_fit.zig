@@ -228,71 +228,10 @@ pub fn lit(t: usize, on: usize, off: usize) Lit {
 pub const Blade = cyborg_drawn.shaft.Blade;
 pub const blade = cyborg_drawn.shaft.blade;
 pub const tip = cyborg_drawn.shaft.tip;
-pub const Side = enum { all, front, back };
-pub const Sweep = struct {
-    at: [2]f64,
-    rx: f64,
-    ry: f64,
-    tilt: f64 = 0,
-    a0: f64,
-    a1: f64,
-    thick: f64,
-    bands: []const Color,
-    eat: f64 = 0,
-    comb: f64 = 0.12,
-    blunt: bool = false,
-    // a dark line along the middle: two blades in one light
-    split: bool = false,
-    strands: bool = false,
-    side: Side = .all,
-    seed: usize = 0,
-    floor: f64 = ground + 1,
-};
+pub const Side = cyborg_drawn.staff_fire.Side;
+pub const Sweep = cyborg_drawn.staff_fire.Sweep;
 
-/// a cut's light on an ellipse: whole and white at its head, combed and dark at its tail
-pub fn sweep(c: Canvas, s: Sweep) void {
-    const cos = @cos(s.tilt * rad);
-    const sin = @sin(s.tilt * rad);
-    const reach = @max(s.rx, s.ry) + 1;
-    const span = @abs(s.a1 - s.a0);
-    const way: f64 = if (s.a1 > s.a0) 1 else -1;
-    var y = @floor(s.at[1] - reach);
-    while (y <= @min(s.floor, s.at[1] + reach)) : (y += 1) {
-        var x = @floor(s.at[0] - reach);
-        while (x <= s.at[0] + reach) : (x += 1) {
-            const dx = x - s.at[0];
-            const dy = y - s.at[1];
-            const nx = (dx * cos + dy * sin) / s.rx;
-            const ny = (dy * cos - dx * sin) / s.ry;
-            if (s.side == .front and ny < 0 or s.side == .back and ny >= 0) continue;
-            const rho = std.math.hypot(nx, ny);
-            if (rho > 1 or rho < 0.05) continue;
-            const t = @mod((std.math.atan2(ny, nx) / rad - s.a0) * way, 360) / span;
-            if (t > 1) continue;
-            const local = std.math.hypot(dx, dy) / rho;
-            const depth = (1 - rho) * local;
-            const lane: usize = @intFromFloat(@trunc(depth));
-            const cut = s.eat + s.comb * noise(lane, s.seed + 7);
-            if (t < cut) continue;
-            const part = (t - s.eat) / (1 - s.eat);
-            const point = (part - 0.9) / 0.1 * 0.5;
-            const head: f64 = if (!s.blunt and part > 0.9) 1 - point else 1;
-            const flat = 0.6 + 0.4 * local / @max(s.rx, s.ry);
-            const grow = std.math.pow(f64, part, if (s.blunt) 1.5 else 0.8);
-            const w = @max(1, s.thick * flat * head * grow);
-            if (depth > w) continue;
-            if (s.split and w > 4 and @abs(depth - w * 0.5) < 0.5) {
-                c.put(x, y, s.bands[s.bands.len - 1]);
-                continue;
-            }
-            var shade = depth / w * 0.72 + (1 - part) * 0.5;
-            if (s.strands and lane % 3 == 2 and part < 0.85) shade += 0.22;
-            if (depth > w - 1) shade = 1;
-            const count = float(s.bands.len);
-            c.put(x, y, s.bands[@intFromFloat(@trunc(@min(count - 1, shade * count)))]);
-        }
-    }
-}
+pub const sweep = cyborg_drawn.staff_fire.sweep;
 
 pub const Bits = struct {
     at: [2]f64,
@@ -354,47 +293,11 @@ pub fn bits(c: Canvas, age: usize, b: Bits) void {
     }
 }
 
-/// dust off the ground: light above, dark below, holed at two thirds, then crumbs
-pub fn dust(c: Canvas, x: f64, y: f64, age: usize, size: f64, go: f64, seed: usize) void {
-    for (0..3) |k| {
-        const life = 9 + float(k) * 3 + noise(seed, k) * 3;
-        const part = float(age) / life;
-        if (part >= 1) continue;
-        const r = size * (1 - float(k) * 0.22) * (0.6 + part) * (1.2 - part * part);
-        const px = x + go * (1 - (1 - part) * (1 - part)) * (1 + float(k) * 0.6);
-        const py = y - r * 0.7 - part * 3 * float(k);
-        if (part > 0.72) {
-            for (0..4) |q| {
-                const a = float(q) * 1.7 + float(k);
-                c.put(px + @cos(a) * r, py + @sin(a) * r * 0.6, .sand);
-            }
-            continue;
-        }
-        form_fx.ragged(c, px, py, r, 0.8, .rust, seed + k + age / 3, 1);
-        form_fx.ragged(c, px, py - 0.8, r - 0.5, 0.7, .sand, seed + k + age / 3, 1);
-        if (part > 0.5) c.disc(px + 0.6, py - 0.2, r * 0.45, .green, 1);
-    }
-}
+pub const dust = cyborg_drawn.staff_fire.dust;
 
-pub const Rays = struct { n: usize, r: f64, ramp: []const Color, fat: f64 = 0 };
+pub const Rays = cyborg_drawn.staff_fire.Rays;
 
-/// rays round an empty middle, unequal, another set each frame
-pub fn rays(c: Canvas, at: [2]f64, age: usize, how: Rays) void {
-    if (age > 4) return;
-    for (0..how.n) |k| {
-        const a = (float(k) + noise(k, age + 5) * 0.8) / float(how.n) * std.math.tau;
-        const long: f64 = if (k % 3 == age % 3) 1.9 else 1;
-        const from = 2.5 + float(age) * how.r * 0.22 - how.fat;
-        const len = how.r * long * (1 - float(age) * 0.2) * (0.6 + 0.4 * noise(age, k));
-        const deg = a / rad;
-        const wide: f64 = if (age < 2) 1.2 else 0.5;
-        blade(c, .{ at[0] + @cos(a) * from, at[1] + @sin(a) * from }, deg, .{
-            .len = len + how.fat,
-            .half = &.{ wide + how.fat, 0.8 * wide + how.fat, 0.5 + how.fat },
-            .ramp = &.{how.ramp[@min(how.ramp.len - 1, age * how.ramp.len / 4)]},
-        });
-    }
-}
+pub const rays = cyborg_drawn.staff_fire.rays;
 
 /// light on the grass alone
 pub fn glow(c: Canvas, x: f64, y: f64, reach: f64) void {

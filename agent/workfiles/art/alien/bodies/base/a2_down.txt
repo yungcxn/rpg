@@ -1,0 +1,31 @@
+like a1_down
+part feelers at 20 26 on body z 0 move lag
+......ppp......ppp......
+.....ppppw....wpppp.....
+....ppppwk....kwpppp....
+...ppppwkk....kkwpppw...
+..ppppwkpw....wpkwpppw..
+..pppwkppw....wppkwppw..
+.pppwkkppw....wppkkwppw.
+.ppwk.ppwk....kwpp.kwpw.
+.ppw..ppk......kpp..wpw.
+pppk..pw........wp..kppw
+ppw...pw........wp...wpw
+pw....p..........p....pw
+p......................p
+part spurs at 22 27 on body z 4
+s..................s
+ss................su
+.ss..............su.
+.sssu..........sssu.
+..sssu........sssu..
+...suu........suu...
+part blades at 23 36 on body z 4
+.s..............u.
+.ss............su.
+..s............u..
+part gap at 23 33 on body z -1
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk

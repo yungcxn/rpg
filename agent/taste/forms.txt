@@ -160,3 +160,29 @@ sixth pages (2026-12-23, bodies-6):
   the horns on the shell should be everywhere not only one line which looks funny on the sideways
   sprite" (e; the head was one flat 12 px mask split down the middle in two tones, the teeth stood
   only on the shell's outline)
+
+seventh page (2026-12-23, bodies-7, the turtle alone):
+2026-12-23 no turtle, the four grim faces: "please make the face cute. suggest many different cute
+  or funny or sympathetic looking turtle versions across levels" (body and toothed shell stand as
+  picked)
+
+eighth page (2026-12-23, bodies-8, twelve heads: egg, crown, mohawk, bird, apple, snot bubble):
+2026-12-23 no turtle: "still work here. you fully missed the theme with this one. thats too much
+  funny and cute" (dark fantasy never bends: likeable as a real old animal is, by eyes and brow,
+  never by props, gags, toy eyes of 5 px or an 18 px baby head; accepted heads are 10 to 13 px)
+
+ninth page (2026-12-23, bodies-9, five old animals' faces):
+2026-12-23 yes turtle: "elder. lets finish this" (a: a giant tortoise, narrow skull, calm eyes, the
+  folded neck lifts his head higher each level; the shell's teeth on every plate, shown twice
+  without a word, taken as accepted)
+
+after the bodies (2026-12-23):
+2026-12-23 rule the turtle's heavy: "the turtle heavy across all weapons will be a toggle into shell
+  mode"
+2026-12-23 rule the order of work: "finish the bodies jobs now, i want them saved and each morph
+  step for step fully done like we did with vamp and currently do with cyborg"; "first we finish the
+  vampire as we added levels so all sprites and attcks need to be looked at. then tree passive
+  upgrades for that, and a check. then werewolf, then pirate - lets sort the worklog such that the
+  humanoid morphs come first, then the dragon, then the alien, then the rest"
+2026-12-23 no the turtle's four idea trees (bell, walking hill, empty house, sown teeth), which one:
+  "none, will do it later"

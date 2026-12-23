@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 9)
-c = Clip(176, 96); c.prop('rock', 160, 88); c.floor(prop('tall'), 24, 28); c.floor(prop('tall'), 38, 32); c.prop('birch', 160, 34)
+c = Clip(176, 96); c.prop('rock', 160, 88); c.floor(prop('tall'), 24, 28); c.floor(prop('tall'), 38, 32); c.prop('bush', 160, 28)
 me = c.hero(56, 68, 'right'); toad = c.mob(F, 132, 66, 'left'); toad.feet = ('walk1',); toad.high = 14
 def leap(follow, wait):                                  # up out of the picture; only the shadow stays, and comes after him
     yield from toad.pose_for('wind', 13, shake=4); at = [toad.x, toad.y]; n = 7 + wait + 6

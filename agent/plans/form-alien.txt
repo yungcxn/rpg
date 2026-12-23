@@ -65,7 +65,7 @@ change in (~70 ticks): the feet leave the ground first; the cape hangs upward, f
 and is the skull; four feelers come down out of it and find the grass. Back: it falls the last 5 px,
 weight returns, knees give.
 
-sources, strongest first (for insp-alien)
+sources, strongest first
 - Gravity Rush 2: a light and a heavy stance; turned round: the weight comes from the foe.
 - octopus crawling: no rhythm, any arm pushes, body and way apart (sciencenews.org, 2015 study).
 - Carrion: a body dragged by its tentacles; its fault noted above. Destroy All Humans and Prey:

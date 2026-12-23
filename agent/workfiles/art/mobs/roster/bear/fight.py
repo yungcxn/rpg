@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 13)
-c = Clip(192, 104); c.prop('pine', 172, 40); c.prop('bush', 118, 26); c.prop('rock', 20, 94)
+c = Clip(192, 104); c.prop('stump', 176, 34); c.prop('bush', 118, 26); c.prop('rock', 20, 94)
 me = c.hero(58, 74, 'right'); bear = c.mob(F, 160, 74, 'left'); bear.per = 7; bear.high = 24
 def shrug(f): f.flash = 2                                # on four legs the blow goes into the fur
 def land():

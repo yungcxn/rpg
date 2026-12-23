@@ -57,7 +57,14 @@ pub const Bite = struct {
     strength: u8,
     // the blade as it stood, and where on it the foe was
     angle: f64,
+    // where it came from: a whole swing for the first and the last, a jerk for those between
+    from: f64,
     point: [2]f64,
+
+    pub fn strokes(bite: Bite) enum { first, between, last } {
+        if (bite.last) return .last;
+        return if (bite.nth == 0) .first else .between;
+    }
 };
 
 pub const Ribbon = struct {
@@ -144,6 +151,8 @@ fn shoot(cast: kit.Cast, level: usize, rhythm: Rhythm, spare: usize) Reel {
 }
 
 const skid = 4;
+/// the share of a whole swing done in the frame before it bites
+pub const half_way = 0.55;
 /// how flat a circle in front of his legs is seen
 pub const ribbon_flat = 0.2;
 /// degrees of light behind the blade while it is only drawn back
@@ -225,9 +234,8 @@ fn floored(reel: Reel, hand: [2]f64, angle: f64) f64 {
 const At = struct { move: []const u8, frame: u8 };
 
 const Way = struct {
-    // in the body: jammed in, shaken back out of it; before the last bite; the last one
-    bites: [2]At,
-    settles: At,
+    // in the body, one picture as long as it bites; before the last bite; the last one
+    bites: At,
     loads: At,
     through: At,
     first: f64,
@@ -238,8 +246,7 @@ const Way = struct {
 fn way(cut: Cut) Way {
     return switch (cut) {
         .chop => .{
-            .bites = .{ .{ .move = "sb_chop", .frame = 2 }, .{ .move = "sb_chop", .frame = 3 } },
-            .settles = .{ .move = "sb_saw", .frame = 2 },
+            .bites = .{ .move = "sb_chop", .frame = 3 },
             .loads = .{ .move = "sb_chop", .frame = 4 },
             .through = .{ .move = "sb_chop", .frame = 5 },
             .first = -27,
@@ -247,8 +254,7 @@ fn way(cut: Cut) Way {
             .out = 12,
         },
         .back => .{
-            .bites = .{ .{ .move = "sb_back", .frame = 2 }, .{ .move = "sb_back", .frame = 3 } },
-            .settles = .{ .move = "sb_back", .frame = 3 },
+            .bites = .{ .move = "sb_back", .frame = 3 },
             .loads = .{ .move = "sb_back", .frame = 2 },
             .through = .{ .move = "sb_back", .frame = 5 },
             .first = 8,
@@ -256,8 +262,7 @@ fn way(cut: Cut) Way {
             .out = -96,
         },
         .lance => .{
-            .bites = .{ .{ .move = "sb_lance", .frame = 3 }, .{ .move = "sb_lance", .frame = 3 } },
-            .settles = .{ .move = "sb_lance", .frame = 3 },
+            .bites = .{ .move = "sb_lance", .frame = 3 },
             .loads = .{ .move = "sb_lance", .frame = 4 },
             .through = .{ .move = "sb_lance", .frame = 5 },
             .first = 0,
@@ -265,8 +270,7 @@ fn way(cut: Cut) Way {
             .out = 0,
         },
         .saw => .{
-            .bites = .{ .{ .move = "sb_saw", .frame = 1 }, .{ .move = "sb_chop", .frame = 4 } },
-            .settles = .{ .move = "sb_saw", .frame = 2 },
+            .bites = .{ .move = "sb_saw", .frame = 1 },
             .loads = .{ .move = "sb_saw", .frame = 1 },
             .through = .{ .move = "sb_saw", .frame = 1 },
             .first = -36,
@@ -299,15 +303,18 @@ fn strike(reel: *Reel, cut: Cut, foe: Foe) void {
     for (0..teeth) |nth| {
         const last = nth + 1 == teeth;
         const loads = nth + 2 == teeth;
+        const whole = nth == 0 or last;
+        const jerk: f64 = if (cut == .back) 34 else -34;
         const deep = if (teeth > 2) float(nth) / float(teeth - 2) else 0;
         const angle = if (last) w.out else w.first + (w.deep - w.first) * @min(1, deep);
+        const came = if (whole) from else angle + jerk;
         const at = reel.count;
         const hold = reel.rhythm.gap(reel.level, cut, nth);
         const drawn = if (loads) @min(4, hold - 2) else 0;
         reel.angle = angle;
         // a small foe is carried on the blade, a heavy one stands
         if (!last and foe == .crab) reel.shove(foe, at, if (cut == .lance) 2 else 1, 1);
-        const pose = if (last) w.through else w.bites[nth % 2];
+        const pose = if (last) w.through else w.bites;
         if (last) {
             // the shell throws him back from the frame after the blow
             reel.beat(pose.move, pose.frame, hold, .{
@@ -324,25 +331,20 @@ fn strike(reel: *Reel, cut: Cut, foe: Foe) void {
             const first = nth == 0;
             reel.beat(pose.move, pose.frame, hold - drawn, .{
                 .turn = angle,
-                .go = if (first) run else 3,
+                .go = if (first) run else 2,
                 .curve = .cubic,
                 .shares = if (first) &.{ 0.54, 0.85, 1 } else null,
             });
         } else {
-            // a shove goes into it, the shell gives it back
-            if (cut == .saw and nth > 0) reel.x += 3;
+            // his body stands as long as the blade is in it, only the blade works
             const jammed = @min(2, hold - drawn);
             reel.beat(pose.move, pose.frame, jammed, .{ .turn = angle });
             const rest = hold - drawn - jammed;
-            if (rest > 0) reel.beat(w.settles.move, w.settles.frame, rest, .{
-                .turn = angle + @as(f64, if (cut == .back) 5 else -5),
-                .go = if (cut == .saw) -3 else -1,
-                .curve = .cubic,
-            });
+            const eases = angle + @as(f64, if (cut == .back) 5 else -5);
+            if (rest > 0) reel.beat(pose.move, pose.frame, rest, .{ .turn = eases });
         }
         if (drawn > 0) reel.beat(w.loads.move, w.loads.frame, drawn, .{
             .turn = angle,
-            .go = -3,
             .loads = true,
         });
         if (nth == 0) for (at..@min(at + 3, frames)) |t| {
@@ -357,8 +359,14 @@ fn strike(reel: *Reel, cut: Cut, foe: Foe) void {
             .last = last,
             .strength = if (last) 3 else 1 + @as(u8, @intFromBool(nth * 2 >= teeth - 1)),
             .angle = reel.steps[@min(at, frames - 1)].angle,
+            .from = came,
             .point = undefined,
         });
+        // the frame before a whole swing shows the blade half way
+        if (whole and cut != .lance and at > 0 and at < frames) {
+            const hand = reel.steps[at - 1].hand;
+            reel.steps[at - 1].angle = reel.floored(hand, came + (angle - came) * half_way);
+        }
         if (last) reel.let_go(cut, foe, at, from);
     }
 }
@@ -441,6 +449,7 @@ fn flown_bite(reel: *Reel, at: usize) void {
             .flown = true,
             .strength = 2,
             .angle = 0,
+            .from = 0,
             .point = undefined,
         });
     }

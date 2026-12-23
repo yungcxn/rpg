@@ -1,0 +1,3 @@
+name | Mobster
+rule | His bullets walk along the ground from one side to the other: roll through them.
+fight | The first line of bullets catches the player, he rolls through the second and strikes at the empty gun.

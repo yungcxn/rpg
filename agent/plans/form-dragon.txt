@@ -65,7 +65,7 @@ change in (~80 ticks): he falls on his hands, the cape splits into two wings, th
 ridge by ridge, the shadow has the tail before the body does; the first breath lights the face from
 below. Back: the fire goes out, the wings hang, fold and are cloth.
 
-sources, strongest first (for insp-dragon)
+sources, strongest first
 - Monster Hunter: a beast read by its parts and facing (tail reach, side swipe); turned round: you
   are the beast, slow turn included. Kirby: swallow, then spit; turned round: it leaves walls.
 - Lair and Dragon Rage: grab and drag, bite, stomp, tail.
@@ -83,7 +83,7 @@ fire); does it fit doors and 3 tile paths (body about 44 x 26 px from the side).
 
 subjobs
 - dragon-trees: dragon: the four idea trees as a page: silhouettes, state, one key move each
-  after insp-dragon; four legs from the front first: the risky view
+  four legs from the front first: the risky view
 - dragon-ages: dragon: the picked body at its three ages, still, side and front
   far scarier, not cute; each age told by outline, not colour
 - dragon-body: dragon: model, idle, walk, slow turn; head and neck as a part of their own

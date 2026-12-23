@@ -17,8 +17,9 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
   parallel offscreen runs still sleep); the ab ratios before it are cold frame numbers.
 - faults in a run (2026-12-18): fast 1 a run (combat_full, cyborg_dash), debug 9-12; a probe
   reading rusage after every lap put it in the scene build of frame 4: the main thread's stack
-  growing into a new page on a rare deep path. main.zig writes 512 KB of stack once at load (and
-  Session.init the sprite and light buffers whole): 0 in all six scenes, fast and debug.
+  growing into a new page on a rare deep path. main.zig writes Host.stack_touched once at load (and
+  Session.init the sprite and light buffers whole): 0 in all six scenes, fast and debug. 2 MB since
+  2026-12-23: the scene's frame had grown past 512 KB (559: 19 faults); Session.zig asserts it.
   combat_full with 16 mobs and a heavy (2026-12-18): debug 1 a run, in the scene lap of frame
   205, not the stack (4 MB touched: still 1) but a code or rodata page first run there (every
   page of the exe and the library read at load: 0). main.zig madvises MADV_POPULATE_READ over

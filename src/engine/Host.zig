@@ -8,6 +8,9 @@ const Ctl = @import("engine:Ctl.zig");
 
 const Host = @This();
 
+/// what the exe writes of its stack at load; a frame that goes deeper faults in its pages
+pub const stack_touched = 2 * 1024 * 1024;
+
 platform: *Platform,
 renderer: *Renderer,
 audio: *Audio,

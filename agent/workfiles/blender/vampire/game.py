@@ -7,6 +7,7 @@
 
 import importlib.util
 import os
+import re
 
 _here = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("kits_vampire",
@@ -17,6 +18,8 @@ V = K.V
 
 CELL, GROUND, TILT, BONES, PARTS = K.CELL, K.GROUND, K.TILT, K.BONES, K.PARTS
 MARKS = {"face": "face", "neck": "neck", "hand": "hand.R", "hand_l": "hand.L"}
+if V.LEVEL:
+    MARKS.update(hips="hips", cape="cape", mid="cape_low", hem="hem", foot="foot.R", foot_l="foot.L")
 ACTIONS = dict(K.ACTIONS)
 
 SHOTS = list(V.SHOTS)
@@ -162,6 +165,9 @@ SET_TWEAKS = {
     ("tear", "down"): {0: arms(-45, 30, -20, -80), 1: arms(10, 70, -90), 2: arms(20, 80, -100),
                        3: arms(-50, 25), 4: arms(20, 85, -100), 5: arms(0, 130),
                        6: arms(0, 60)},
+    ("lash", "right"): {2: arm(-62, 0)},
+    ("haul", "right"): {2: arm(-94, 0, -26), 3: arm(-108, 0, -14), 4: arm(-92, 0)},
+    ("tear", "right"): {5: arms(-48, 6, -30), 6: arms(-55, 6, -30)},
     ("tear", "up"): {0: BOTH_AHEAD["up"], 1: arms(0, 85, 0, 60),
                      2: dict(arms(20, 80, 0, 75), pivot=(-20, 0, 0), spine=(-12, 0, 0)),
                      3: BOTH_AHEAD["up"], 4: arms(10, 80, 0, 80), 5: arms(0, 135),
@@ -172,7 +178,7 @@ SET_TWEAKS = {
     ("jaws", "up"): {0: COCKED, 1: AHEAD["up"]},
     ("jaws_hold", "down"): {1: arm(-40, 40)},
     ("jaws_hold", "up"): {1: dict(LOW["up"], pivot=(14, 0, 0), spine=(6, 0, 0))},
-    ("jaws_hold", "right"): {1: arm(-50, 0)},
+    ("jaws_hold", "right"): {1: arm(-82, 0)},
     ("wings", "down"): {3: arms(55, 35, -30), 4: arms(20, 36, 0, 55), 6: arms(25, 28, -60),
                         9: arms(-35, 40), **COLLAR},
     ("wings", "up"): {3: {"neck": (-2, 0, 0)}, 4: arms(20, 36, 0, 55), 6: arms(25, 28, -60),
@@ -209,3 +215,42 @@ for i, (name, picks) in enumerate(SET_FRAMES.items()):
             hidden = [h if h is S.COATLESS else h + V.BACK + SET_UP_HIDDEN.get(name, [])
                       for h in hidden]
         SHOTS.append((f"vamp_{name}_{f}", f"{name}_{f}", f, ticks, hidden))
+
+# the count's coat is wide: facing down and up Slash&Drink's hands go ahead and out too, as the other
+# sets' do (by strip and facing, the frame's place in it)
+if V.LEVEL:
+    def left(swing, lift, bend=0, turn=0):
+        return {"upperarm.L": (swing, 0, -lift), "forearm.L": (bend, 0, -turn)}
+
+    CLAWS = {
+        "rake1": {0: COCKED, 1: arm(-20, 66), 2: arm(-20, 40)},
+        "rake2": {0: left(0, 85, 0, 70), 1: left(-20, 66), 2: left(-20, 40)},
+        "rake3": {0: arms(0, 88, 0, 65), 1: arms(-20, 66), 2: arms(-20, 45)},
+        "bite": {1: arms(-20, 84), 2: arms(-20, 56, 0, -20), 3: arms(-20, 50, 0, -20),
+                 4: arms(0, 78, 0, 20)},
+        "drain": {0: arm(-10, 45), 1: arm(-20, 74), 2: arm(-20, 80)},
+        "drain2": {0: arms(-10, 50), 1: arms(-20, 84), 2: arms(-20, 90)},
+        "grip": {0: arms(0, 96), 1: arms(-20, 66, 0, -20), 2: arms(-20, 54, 0, -30)},
+    }
+    # facing right the leap lies along its flight: the claws reach past the teeth, not to the ground
+    LEAPT = {"bite": {1: arms(-158, 6, -8), 2: arms(-150, 6, -24), 3: arms(-150, 6, -34),
+                      4: arms(-50, 14, -30)},
+             "rake3": {1: arms(-100, 6), 2: arms(-84, 6, -12)}}
+    for name, down in CLAWS.items():
+        keys = ACTIONS[name]
+        for f, base in (("down", 20000), ("up", 20100), ("right", 22000)):
+            frames = down if f != "right" else LEAPT.get(name, {})
+            at = base + 200 * list(CLAWS).index(name)
+            ticks = [at + STEP * k for k in range(len(keys))]
+            ACTIONS[f"{name}_{f}"] = [(t, dict(key[1], **frames.get(k, {})))
+                                      for k, (t, key) in enumerate(zip(ticks, keys))]
+            SHOTS = [(shot[0], f"{name}_{f}", f, ticks, shot[4])
+                     if shot[0] == f"vamp_{name}_{f}" else shot for shot in SHOTS]
+
+spans = sorted((min(t for t, _ in keys), max(t for t, _ in keys), name) for name, keys in ACTIONS.items())
+for (_, end, one), (start, _, other) in zip(spans, spans[1:]):
+    assert end < start or not V.LEVEL, f"{one} and {other} share ticks"
+
+# VSHOTS=<regex>: only these shots, for a quick look
+if os.environ.get("VSHOTS"):
+    SHOTS = [s for s in SHOTS if re.search(os.environ["VSHOTS"], s[0])]

@@ -5,18 +5,19 @@ const form_fx = @import("../../fx.zig");
 const ease = @import("engine:ease.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const brass = @import("brass.zig");
-const overtone = @import("overtone.zig");
+const pitch_brass = @import("brass.zig");
+const drawn_fork = @import("cyborg_drawn").fork_brass;
+const overtone = @import("cyborg_drawn").overtone;
 const shaken = @import("shaken.zig");
-const sand_figure = @import("sand_figure.zig");
+const sand_figure = @import("cyborg_drawn").sand_figure;
 
 const float = form_fx.float;
 const ground = form_fx.ground;
 const since = cyborg_ideas.since;
 const Cast = cyborg_ideas.Cast;
 const Key = cyborg_ideas.Key;
-const beat = brass.beat;
-const hop = brass.hop;
+const beat = pitch_brass.beat;
+const hop = drawn_fork.hop;
 const part = overtone.part;
 
 // the pattern of one, two and three waves: always finer, always wider
@@ -25,7 +26,7 @@ const reach = [_]f64{ 0.5, 0.76, 1 };
 const runs = 6;
 
 /// the pattern as the waves that have gone in have made it, the last one still running out
-pub fn opened(t: usize, sink: brass.Sink, how: sand_figure.Figure) sand_figure.Figure {
+pub fn opened(t: usize, sink: drawn_fork.Sink, how: sand_figure.Figure) sand_figure.Figure {
     const waves: usize = @intFromFloat(sink.waves);
     const last = @min(waves - 1, (t -| (sink.at + 1)) / sink.each);
     const age = t -| (sink.at + 1 + last * sink.each);
@@ -130,7 +131,7 @@ const Stamp = struct {
     closes: usize,
     pitch: overtone.Pitch,
     given: bool,
-    sinks: ?brass.Sink = null,
+    sinks: ?drawn_fork.Sink = null,
 };
 
 pub fn stamped(
@@ -139,16 +140,16 @@ pub fn stamped(
     poses: []const cyborg_ideas.Pose,
     t: usize,
     how: Stamp,
-) brass.Held {
+) drawn_fork.Held {
     var lift: f64 = 0;
     for (how.blow) |at| lift = @max(lift, hop(t, at - 8, at, 6));
     // spent in the ground, nothing falls off the fork
     var pitch = how.pitch;
     if (how.given) pitch.fell = 0;
-    return brass.hero(c, cast, poses, t, .{
+    return pitch_brass.hero(c, cast, poses, t, .{
         .level = how.level,
         .grown = if (how.opens == 0) 1 - part(t, how.closes, how.closes + 6) else open: {
-            break :open brass.opened(t, how.opens, how.closes);
+            break :open drawn_fork.opened(t, how.opens, how.closes);
         },
         .lift = lift,
         .rung = how.blow,
@@ -172,7 +173,7 @@ pub fn heavy_1(cast: Cast, out: []Canvas) !void {
     const lets = beat(&spent, "fk_stamp", 3, 0);
     const cut = beat(&spent, "fk_cut", 1, 0) + 1;
     const falls = beat(&spent, "fk_listen", 2, 0);
-    const sink: brass.Sink = .{ .at = blow, .waves = 3 };
+    const sink: drawn_fork.Sink = .{ .at = blow, .waves = 3 };
     const pitch = [_]overtone.Step{
         .{ .at = 0, .waves = 3 },
         .{ .at = blow, .waves = 0 },
@@ -199,7 +200,7 @@ pub fn heavy_1(cast: Cast, out: []Canvas) !void {
             .under = if (t < lets) &mobs else &.{},
         }));
         if (since(t, dull)) |age| {
-            sand_figure.thud(c, .{ poses[dull].x + 16, ground - 1 }, age);
+            sand_figure.thud(c, .{ poses[dull].x + 16, ground - 1 }, age, ground);
         }
         const flies = [_]usize{ lets + 1, lets + 3 };
         for ([_]f64{ near.x, far.x }, flies, 0..) |x, off, k| {
@@ -248,7 +249,7 @@ pub fn heavy_2(cast: Cast, out: []Canvas) !void {
     const blow = [_]usize{beat(&shoved, "fk_stamp", 1, 0) + 1};
     const lets = beat(&shoved, "fk_stamp", 3, 0);
     const from = [_]f64{ 86, 120, 154 };
-    const sink: brass.Sink = .{ .at = blow[0], .waves = 3 };
+    const sink: drawn_fork.Sink = .{ .at = blow[0], .waves = 3 };
     const apart = 26;
     const later = 2;
     var ways: [cyborg_ideas.frames][3]f64 = undefined;
@@ -346,7 +347,7 @@ pub fn heavy_3(cast: Cast, out: []Canvas) !void {
         .{ .at = 0, .waves = 3 },
         .{ .at = blow[0], .waves = 0 },
     };
-    const sink: brass.Sink = .{ .at = blow[0], .waves = 3 };
+    const sink: drawn_fork.Sink = .{ .at = blow[0], .waves = 3 };
     for (out, 0..) |c, t| {
         // teeth already stand in the grass while he holds, a step higher each stage
         const teeth: f64 = 0.36 * part(t, stops, stops + 3) +

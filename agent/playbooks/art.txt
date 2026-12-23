@@ -79,11 +79,15 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   share to the px is listed before the page. Colours are judged on the game's grass: the palette's
   green is the ground, a green body needs lime on a dark one.
 
-- a beast's head (2026-12-23, the turtle's was "a bit primitive": a flat 12 px mask, two tones split
-  down the middle): soft masses first (sdf.py, the werewolf's), its px from four sides as the base,
-  then drawn by hand: black sockets, light by plane, 15 to 16 px. A yellow beak reads as a parrot,
-  red in an open mouth as lipstick. What grows on a round thing is placed on all of it, then seen
-  from all four sides: a row on the outline looks like one line from the side.
+- a beast's head (2026-12-23, the turtle's was "a bit primitive": a flat 12 px mask, two tones
+  split down the middle): soft masses first (sdf.py, the werewolf's), its px from four sides as
+  the base, then drawn by hand: black sockets, light by plane, 15 to 16 px. A face asked to be
+  cute or sympathetic stays an old animal's in the body's own dark tones, 10 to 14 px, eyes of 1
+  to 2 px, likeable by lids, brow and folds (2026-12-23: twelve heads with props and toy eyes
+  "fully missed the theme"); a line up beside the accepted forms comes before the page. A yellow
+  beak reads as a parrot, red in an open mouth as lipstick. What grows on a round thing is placed
+  on all of it, then seen from all four sides: a row on the outline looks like one line from the
+  side.
 
 4. route
 - character or creature: playbooks/3d-pixel.txt (blender model, raster), drawn heads.
@@ -113,6 +117,9 @@ shading. Centers of mass and weapon tips travel on smooth curves.
   weapon passes clear of it (2026-12-22, six weapons had one lying on an idle foe). A big headed
   body never reads head down: a dive is a falling stab, upright; no blade starts at the face (a
   beak); a kick shows thigh, shin and sole from the side.
+- a wide coat hides what the pose did (2026-12-23, the vampire): facing right a hand low at the hem
+  reads as a foot, a braced boot as an arm without a hand, a leap as standing. Hands go ahead of the
+  cloth, the boot is drawn with its sole, the body leans as a whole.
 - no stiff straight arm raised forward or up with an empty hand: at this size it reads as a salute;
   the elbow bends or the arm stays under the shoulder.
 - px film (every iteration), px grade at 90 (outline, noise, pillow, lumps, drift; not ideas), px
@@ -170,7 +177,8 @@ tools while drawing
 
 sounds (chip; judged by ear on a listen page, kb/sound.txt techniques; steps 2, 3 and 6 hold too)
 1. a name in recipes.Id (src/game/audio/recipe.zig), its recipe in audio/recipe/<topic>.zig (blocks
-   in recipe/part.zig): synth segments (pulse duty 0.125/0.25/0.5, triangle, noise; pitch and
+   in recipe/part.zig): a Patch of layers for a blow, shot or anything with a body (kb/sound.txt
+   layered sounds), else synth segments (pulse duty 0.125/0.25/0.5, triangle, noise; pitch and
    volume slide linearly). 0 clicks (meter), held notes hit their pitch.
 2. punch: a short first segment louder than the next; arpeggio: a second segment at a factor
    (fourth x1.335, fifth x1.5); swell: rising volume first. Under 0.5 s; repeats in 2 variants a

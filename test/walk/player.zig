@@ -357,20 +357,26 @@ fn combat_heavy(move: sim.combat.Move) bool {
     return move == .heavy or move == .heavy2;
 }
 
+// the arm's own heavy: the punch loads its light and counters with this
+fn arm_heavy(player: sim.Player, move: sim.combat.Move) bool {
+    const keys = player.keys() orelse return false;
+    return move == keys.heavy.tap;
+}
+
 fn arm_holds(player: *const sim.Player) bool {
     const keys = player.keys() orelse return false;
     if (player.mode != .attack) return false;
     return player.move == keys.heavy.hold or player.move == keys.light.hold;
 }
 
-// the cyborg's arms: a class that releases starts only its levels' moves, none past the
-// arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
+// the cyborg's arms: a class that releases starts only its levels' moves and its heavy, none past
+// the arm's level, and no other class starts one; a swap lands on an owned arm; a hold never
 // counts past its arm's top
 fn check_arms(was: sim.Player, input: sim.Player.Input, now: sim.Player) walk.Fail!void {
     if (now.events.started) |move| {
         const level = load.stage_of_move(move);
         if (now.releases()) {
-            if (level == 0 and move != .light1 and !combat_heavy(move)) {
+            if (level == 0 and move != .light1 and !combat_heavy(move) and !arm_heavy(now, move)) {
                 return fail("a class that releases started a plain move", was, input, now);
             }
             if (level > load.cap(now.arms.levels.get(now.arms.held)))

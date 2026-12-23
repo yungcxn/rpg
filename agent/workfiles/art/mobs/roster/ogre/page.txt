@@ -1,0 +1,3 @@
+name | Ogre
+rule | his club cracks the ground and the crack runs on towards you
+fight | The first crack throws him; he rolls out of the second and cuts while the ogre tugs at his club.

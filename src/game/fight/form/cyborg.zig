@@ -3,6 +3,7 @@
 const std = @import("std");
 const combat = @import("../combat.zig");
 const Shown = @import("cyborg/Shown.zig");
+const Body = @import("../../art/form/cyborg/Body.zig");
 const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 
 const arms = std.enums.values(arm_band.Arm);
@@ -68,6 +69,13 @@ pub fn shown(arm: arm_band.Arm, move: combat.Move, gain: u2) ?*const Shown {
 const bodies = blk: {
     var out: std.EnumArray(arm_band.Arm, []const Shown) = undefined;
     for (arms) |arm| out.set(arm, files.get(arm).bodies);
+    break :blk out;
+};
+
+/// the body each arm shows under its load, where he stands, walks or runs; null: his own
+pub const loads = blk: {
+    var out: std.EnumArray(arm_band.Arm, ?*const Body) = .initFill(null);
+    for (arms) |arm| if (@hasDecl(files.get(arm), "loads")) out.set(arm, files.get(arm).loads);
     break :blk out;
 };
 

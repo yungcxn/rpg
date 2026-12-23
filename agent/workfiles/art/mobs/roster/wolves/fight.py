@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 13)
-c = Clip(176, 96); c.prop('dark', 152, 34); c.prop('bush', 14, 84)
+c = Clip(176, 96); c.prop('rock', 156, 26); c.prop('bush', 14, 84)
 me = c.hero(88, 58, 'right'); a = c.mob(F, 0, 0, 'left'); b = c.mob(F, 0, 0, 'right')
 def ring(w, a0, a1, r0, r1, n):                          # round him, always looking at him
     for i in range(n):

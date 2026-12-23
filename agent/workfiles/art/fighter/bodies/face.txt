@@ -1,0 +1,5 @@
+# brows, eyes, nose and jaw in frame 0 (set a: the row over the brows lies in the brim's shadow at level 3, so its box starts under it)
+face a down 28 33 35 34
+face a right 29 33 38 34
+face * down 28 32 35 34
+face * right 29 32 38 34

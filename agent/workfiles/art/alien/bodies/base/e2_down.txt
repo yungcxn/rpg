@@ -1,0 +1,21 @@
+like e1_down
+part finL at 17 30 on body z 1
+bb...
+bbb..
+.bbbb
+..nnn
+part finR at 42 30 on body z 1
+...bn
+..bbn
+bbbn.
+nnn..
+part coilL at 18 35 on body z 6
+.p.....
+.pppp.k
+.......
+..ppp..
+part coilR at 39 35 on body z 6
+.....w.
+k.pppw.
+.......
+..ppp..

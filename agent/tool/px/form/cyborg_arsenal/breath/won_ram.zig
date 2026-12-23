@@ -4,9 +4,9 @@ const std = @import("std");
 const Canvas = @import("../../Canvas.zig");
 const kit = @import("../kit.zig");
 const bout = @import("../fist/bout.zig");
-const grit = @import("../fist/grit.zig");
-const pressed_air = @import("../fist/pressed_air.zig");
-const sky_charge = @import("../fist/sky_charge.zig");
+const fist_grit = @import("../fist/grit.zig");
+const fist_pressed_air = @import("../fist/pressed_air.zig");
+const fist_sky_charge = @import("../fist/sky_charge.zig");
 
 const float = kit.float;
 const ground = kit.ground;
@@ -18,19 +18,19 @@ pub const inside = 11;
 pub fn under(scene: bout.Scene, c: Canvas, t: usize) !void {
     for (scene.blows) |blow| if (kit.since(t, blow.last())) |age| {
         const from = scene.fist(blow.last());
-        pressed_air.furrow(c, blow, from[0] + 8, age);
+        fist_pressed_air.furrow(c, blow, from[0] + 8, age);
         if (blow.stage >= 2) bout.skid(c, from[0] - 24, from[0] - 8, age);
     };
-    sky_charge.behind(scene, c, t);
-    sky_charge.gather(scene, c, t);
+    fist_sky_charge.behind(scene, c, t);
+    fist_sky_charge.gather(scene, c, t);
     for (scene.blows) |blow| for (blow.hits, 0..) |hit, i| if (kit.since(t, hit)) |age| {
-        try pressed_air.hit(scene, c, blow, i, age);
+        try fist_pressed_air.hit(scene, c, blow, i, age);
     };
 }
 
 /// the swing, the strokes and him; `there` false once he has gone on to something else
 pub fn over(scene: bout.Scene, c: Canvas, t: usize, there: bool) !void {
-    if (there) try sky_charge.swing(scene, c, t);
+    if (there) try fist_sky_charge.swing(scene, c, t);
     for (scene.blows) |blow| for (blow.hits, 0..) |hit, i| if (kit.since(t, hit)) |age| {
         try stroke(scene, c, blow, i, age, t);
     };
@@ -40,9 +40,9 @@ pub fn over(scene: bout.Scene, c: Canvas, t: usize, there: bool) !void {
     if (!behind) scene.body(c, t);
     try arm(scene, c, t);
     if (!behind) scene.head(c, t);
-    sky_charge.front(scene, c, t);
+    fist_sky_charge.front(scene, c, t);
     if (behind) scene.body(c, t);
-    sky_charge.spent(scene, c, t);
+    fist_sky_charge.spent(scene, c, t);
 }
 
 pub fn shakes(scene: bout.Scene, c: Canvas, t: usize) void {
@@ -162,9 +162,9 @@ fn stroke(scene: bout.Scene, c: Canvas, blow: bout.Blow, i: usize, age: usize, t
     }
     if (blow.stage == 3 and !is_last) if (kit.since(age, 3)) |out| {
         const joint = scene.joints(when + 3);
-        grit.shell(c, .{ joint.elbow[0] + 4, joint.elbow[1] - 3 }, out, when);
+        fist_grit.shell(c, .{ joint.elbow[0] + 4, joint.elbow[1] - 3 }, out, when);
     };
-    grit.off(c, .{ from[0] + 3, from[1] }, .{
+    fist_grit.off(c, .{ from[0] + 3, from[1] }, .{
         .stage = blow.stage,
         .age = age,
         .seed = when,

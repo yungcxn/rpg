@@ -26,6 +26,12 @@ const golden_dirs: golden.Dirs = .{
     .frames = "test/golden/frame",
 };
 const idle_ms = 1;
+// what a frame's calls take besides the scene's lists and layers
+const calls_most = 256 * 1024;
+
+comptime {
+    std.debug.assert(sim.view_scene.stack_most + calls_most <= Host.stack_touched);
+}
 
 var sprite_buf: [layout.max_sprites]layout.Sprite = undefined;
 var light_buf: [layout.max_lights]layout.Light = undefined;

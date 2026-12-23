@@ -154,6 +154,10 @@ pub fn snap(deg: f64) f64 {
     return turn * 90 + best;
 }
 
+pub fn angle(a: [2]f64, b: [2]f64) f64 {
+    return trig.atan2(b[1] - a[1], b[0] - a[0]) / rad;
+}
+
 pub fn round(p: [2]f64) [2]f64 {
     return .{ @round(p[0]), @round(p[1]) };
 }

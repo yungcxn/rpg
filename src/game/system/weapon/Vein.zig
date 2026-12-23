@@ -44,6 +44,7 @@ const fight_hit = @import("../fight/hit.zig");
 const system_fx_particle = @import("../fx/particle.zig");
 const system_world_cloud = @import("../world/cloud.zig");
 const Context = @import("Context.zig");
+const foe = @import("foe.zig");
 
 // the full reel roots every mob in its ring; the lash and the shorter stages keep a few out
 const root_most = entity_mob.max;
@@ -473,7 +474,7 @@ fn press(self: *Vein, scene: Scene) void {
 /// a vein's heavy lifts mob i off its feet (else tears the vein out of it): every small one and
 /// the crab, broad but all legs, as the mockup hauls it
 pub fn lifts(mobs: *const Mobs, i: usize) bool {
-    return mobs.row(i).heft == .small or mobs.kind[i] == .crab;
+    return foe.light(mobs, i);
 }
 
 // what a heavy with veins out does: a heavy mob among them needs the tear, null: no vein out

@@ -6,8 +6,8 @@ const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const bubbles = @import("bubbles.zig");
-const gilding = @import("gilding.zig");
-const glass = @import("glass.zig");
+const blower_gilding = @import("gilding.zig");
+const blower_glass = @import("glass.zig");
 const glass_foe = @import("glass_foe.zig");
 const hot_cold = @import("hot_cold.zig");
 const pipe_bat = @import("pipe_bat.zig");
@@ -15,7 +15,7 @@ const pipe_bat = @import("pipe_bat.zig");
 const float = kit.float;
 const since = kit.since;
 const ground = kit.ground;
-const Scene = glass.Scene;
+const Scene = blower_glass.Scene;
 
 // further back the more room his ball needs
 const start_x = [3]f64{ 30, 16, 16 };
@@ -79,7 +79,7 @@ const easy = "gl_easy";
 // after the ball with the pipe on his shoulder
 fn follows(comptime count: usize, comptime far: f64) [count + 1]kit.Key {
     var out: [count + 1]kit.Key = undefined;
-    out[0] = .{ .move = easy, .frame = glass.lifts, .hold = 4, .go = -1 };
+    out[0] = .{ .move = easy, .frame = blower_glass.lifts, .hold = 4, .go = -1 };
     for (out[1..], 0..) |*key, i| key.* = .{ .move = easy, .frame = i % 4, .hold = 4, .go = far };
     return out;
 }
@@ -121,7 +121,7 @@ fn scene(
 // where he draws breath the wind goes in and the melt swells at the pipe's mouth
 fn him(at_rest: Scene, poses: []const kit.Pose, load: f64) void {
     var s = at_rest;
-    if (cyborg_ideas.is(s.pose.move, easy) and s.pose.frame == glass.lifts) lift(&s, poses);
+    if (cyborg_ideas.is(s.pose.move, easy) and s.pose.frame == blower_glass.lifts) lift(&s, poses);
     const breathes = cyborg_ideas.is(s.pose.move, blow) and
         (s.pose.frame == 0 or s.pose.frame == 3) or
         cyborg_ideas.is(s.pose.move, bat) and s.pose.frame == 0;
@@ -188,7 +188,7 @@ fn flown(s: Scene, poses: []const kit.Pose, shot: Shot, way: Way) void {
         pipe_bat.ball(s, .{ .at = .{ s.tip[0] + r, y }, .r = r }, 1, s.tip);
         return;
     }
-    const heat = glass.cooling(t, way.free, way.sets);
+    const heat = blower_glass.cooling(t, way.free, way.sets);
     if (t <= way.strike) {
         const age = float(t - way.free);
         const wobble = 0.1 * @cos(age * 0.9) * @max(0, 1 - age / 9);
@@ -267,10 +267,10 @@ fn one(s: Scene, poses: []const kit.Pose) !void {
     }
     if (since(t, breaks)) |age| {
         const at = [2]f64{ one_foes[0] - 14, ground - 12 };
-        glass.flash(s, at, 13, age);
+        blower_glass.flash(s, at, 13, age);
         hot_cold.struck_open(s, at, age, 6);
         // the ball flies on as a fan, the coat goes up
-        glass.shards(s, age, .{
+        blower_glass.shards(s, age, .{
             .at = at,
             .wall = 11,
             .n = 12,
@@ -279,7 +279,14 @@ fn one(s: Scene, poses: []const kit.Pose) !void {
             .force = 2.5,
             .seed = 3,
         });
-        glass.shards(s, age, .{ .at = at, .wall = 13, .n = 9, .aim = -130, .fan = 80, .seed = 8 });
+        blower_glass.shards(s, age, .{
+            .at = at,
+            .wall = 13,
+            .n = 9,
+            .aim = -130,
+            .fan = 80,
+            .seed = 8,
+        });
     }
 }
 
@@ -340,9 +347,16 @@ fn two(s: Scene, poses: []const kit.Pose) !void {
     struck(s, poses, small, 1);
     if (since(t, breaks)) |age| {
         const at = [2]f64{ end + 6, ground - 14 };
-        glass.flash(s, at, 17, age);
+        blower_glass.flash(s, at, 17, age);
         hot_cold.struck_open(s, .{ end + carries, ground - 13 }, age, 6);
-        glass.shards(s, age, .{ .at = at, .wall = 16, .n = 20, .aim = -90, .fan = 170, .seed = 5 });
+        blower_glass.shards(s, age, .{
+            .at = at,
+            .wall = 16,
+            .n = 20,
+            .aim = -90,
+            .fan = 170,
+            .seed = 5,
+        });
     }
     if (since(t, splash)) |age| {
         bubbles.hot_burst(s, .{ two_late - 6, ground - 12 }, age, 5, 14);
@@ -406,7 +420,7 @@ const three_keys = rest ++ [_]kit.Key{
 } ++ follows(1, 2.5) ++ [_]kit.Key{
     .{ .move = easy, .frame = 4, .hold = 6, .go = -5, .out = .cubic },
     .{ .move = easy, .frame = 5, .hold = 5, .go = -2 },
-    .{ .move = easy, .frame = glass.lifts, .hold = 5, .go = 1 },
+    .{ .move = easy, .frame = blower_glass.lifts, .hold = 5, .go = 1 },
     .{ .move = shown, .frame = 0, .hold = 14, .go = -1, .out = .cubic },
     .{ .move = "idle", .hold = 12 },
 };
@@ -525,7 +539,7 @@ fn coming_home(t: usize) f64 {
 // glass against glass: it chips, nothing breaks
 fn clink(s: Scene, at: [2]f64, age: usize, seed: usize) void {
     if (age > 3) return;
-    kit.burst(s.layer, at, age, seed, 9, &glass.cool);
+    kit.burst(s.layer, at, age, seed, 9, &blower_glass.cool);
     kit.lay(s.c, s.layer, .navy, ground + 1);
 }
 
@@ -538,7 +552,7 @@ fn skin_breaks(s: Scene, k: usize, age: usize) void {
     if (age == 0) for (0..3) |line| {
         rim(s, at, grown[k] + float(line), .{ .snow, .snow }, 0, 360);
     };
-    glass.shards(s, age, .{
+    blower_glass.shards(s, age, .{
         .at = at,
         .wall = grown[k],
         .n = 9 + 2 * k,
@@ -549,7 +563,7 @@ fn skin_breaks(s: Scene, k: usize, age: usize) void {
         .ring = true,
     });
     // two rubies, gone over the top with the ruby ring
-    if (k == 2) gilding.spray(s, .{ at[0], at[1] - grown[k] }, age, 8, .{
+    if (k == 2) blower_gilding.spray(s, .{ at[0], at[1] - grown[k] }, age, 8, .{
         .n = 6,
         .aim = -96,
         .fan = 60,
@@ -589,7 +603,7 @@ fn stacked(s: Scene, now: Stack) !void {
     }
     if (since(s.t, cracks_from)) |age| if (s.t < first_burst) {
         const spot = [2]f64{ now.at[0] - now.r * 0.95, now.at[1] };
-        glass.forked(s.c, spot, float(age + 1) / 5, now.r * 1.8);
+        blower_glass.forked(s.c, spot, float(age + 1) / 5, now.r * 1.8);
     };
 }
 
@@ -599,7 +613,7 @@ fn waited(s: Scene, poses: []const kit.Pose, k: usize) void {
     if (t < births[k] or t >= arrives[k]) return;
     const age = float(t - births[k]);
     // the last one blown is the first to go: it has less time to set
-    const heat = glass.cooling(t, births[k] + 4, if (k == 0) 10 else 16);
+    const heat = blower_glass.cooling(t, births[k] + 4, if (k == 0) 10 else 16);
     const r = 2 + (waiting - 2) * ease.out(.cubic, @min(1, (age + 1) / 6));
     if (age < 6) {
         const at = [2]f64{ s.tip[0] + r, s.tip[1] };

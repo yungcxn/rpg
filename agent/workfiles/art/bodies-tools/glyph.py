@@ -1,7 +1,7 @@
 # glyph.py: the 16 colours as one letter each, and the strips' cell. shared by parts.py, cut.py, align.py
 import os, re
 from PIL import Image
-D = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(D)))
+D = os.path.dirname(os.path.abspath(__file__)); ROOT = D.split('/agent/')[0]
 G = '.kwnrugolspbiyeW'  # . clear, k ink, w wine, n navy, r red, u rust, g green, o orange, l lime, s sand,
 #                         p purple, b blue, i pink, y sky, e peach, W snow
 _hx = re.findall(r'0x[0-9a-f]{6}', open(f'{ROOT}/src/game/art/base/palette.zig').read().split('pub const rgb')[1])[:16]
@@ -11,13 +11,13 @@ W, H = 64, 48
 def save(cells, artist, name):
     """cells: a grid (48 rows of 64 letters) a frame -> <artist>/raw/<name>.png (clear) and <artist>/<name>.png
     (on grass with the game's foot shadow, one shadow for all frames)"""
-    os.makedirs(f'{D}/{artist}/raw', exist_ok=True)
+    out = os.path.join(D, artist); os.makedirs(f'{out}/raw', exist_ok=True)
     raw = Image.new('RGBA', (W * len(cells), H))
     for i, g in enumerate(cells):
         for y, r in enumerate(g):
             for x, c in enumerate(r):
                 if c != '.': raw.putpixel((i * W + x, y), RGB[c] + (255,))
-    raw.save(f'{D}/{artist}/raw/{name}.png'); on_grass(raw).save(f'{D}/{artist}/{name}.png')
+    raw.save(f'{out}/raw/{name}.png'); on_grass(raw).save(f'{out}/{name}.png')
 def on_grass(raw):
     n = raw.width // W; a = raw.getchannel('A')
     feet = [x for i in range(n) for x in range(W) for y in range(H - 5, H) if a.getpixel((i * W + x, y))]

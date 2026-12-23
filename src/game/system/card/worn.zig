@@ -9,6 +9,7 @@ const health = @import("../../player/health.zig");
 const combat = @import("../../fight/combat.zig");
 const system_fx_particle = @import("../fx/particle.zig");
 const recipe = @import("recipe");
+const audio_synth = @import("engine:audio/synth.zig");
 const layout = @import("engine:shader/layout.zig");
 const player_look = @import("../../player/look.zig");
 const Heard = @import("../../world/ambience/Heard.zig");
@@ -89,9 +90,7 @@ comptime {
 }
 
 fn seconds(sound: recipe.Id) f32 {
-    var sum: f32 = 0;
-    for (recipe.segments.get(sound)) |seg| sum += seg.dur;
-    return sum;
+    return @as(f32, @floatFromInt(recipe.sounds.get(sound).samples())) / audio_synth.rate;
 }
 
 // after a landed parry opened mob `opened`: Ring True staggers the mobs near

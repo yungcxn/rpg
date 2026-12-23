@@ -24,3 +24,44 @@ kb/design/world.txt.
 2026-12-23 wish the world wider, in his own style: "try to lean into my style more and add to the
   nature what i might miss, especially also ground, trees, ambience"; "not a full game world, just a
   wider extension"; "as we are genre-less not only nature elements are required"; no houses to enter
+2026-12-23 yes the tide, of seven lands from above: "i like the tide. but try to use good tile sets
+  here and dont overcomplicate things"; with it river a on its left, forest rooms, great steps
+2026-12-23 wish the lighthouse "exactly like the one in hamburg at the elbe at wittenbergen", its
+  coast too; "this should be a huge area, much more scaled", "the top right tower being huge"
+2026-12-23 wish giant woods behind the three mouths of the forest rooms, each its own look: trees
+  "whose top is not visibile", "3-5x wide as the base player", which "get see through a bit (not
+  fully transparent) in the boundaries of the colors when the player is behind them"
+2026-12-23 yes the ground plan, of three: "i want cape"; the six added ideas again on it: "redo 2)
+  wrt the cape"
+2026-12-23 yes "lighthouse is perfect" (224 px, blue base, five bays, white lantern)
+2026-12-23 wish the tide for real: "the low and high water should change and be tracked with a
+  table in the world where values are stored as counters to track environmental changes"
+2026-12-23 mixed the middle giant wood: "red wood is a bit too red, suggest alternatives" (orange
+  needles as floor, rust bark, sand shafts of light); the other two woods not named
+2026-12-23 wish see-through trees, of five that open round him (hollow, lines, glass, dots,
+  outline): "suggest more effects that effect the whole tree. with its top"
+2026-12-23 yes giants see-through, of eight effects on the whole tree: "its own shadow but only for
+  those large trees, the other trees dont shimmer through"
+2026-12-23 mixed the tide coast (40 x 27 tiles, lighthouse, crane, wood): "2 is nice but i hope the
+  scale is not on point as i want a huge world, so scaling should be bigger for what you showed";
+  the seven ideas and the wood's colour not named
+2026-12-23 no the round lobed crowns of the coast and map mocks: "i want trees and nature in or near
+  my style. the bubble trees dont look good"
+2026-12-23 wish the pink giant wood as sakura: "make the pink huge woods into sakura tree huge woods
+  so the leaves of the trees look different and we need a nice sakura effect in the woods"
+2026-12-23 yes distances three times as far, of 1, 2, 3, 5: "three times"
+2026-12-23 rule roads: "make roads also wider i dont like 1-2 tile main roads its bad"
+2026-12-23 mixed trees after his own crown: "is good, but bring variety in there, not always one
+  leave set. in my style"; the plane with three crowns on bare boughs: "the three leavesets in one
+  tree is ugly and unnatural"
+2026-12-23 yes sakura, of cloud, strands, loose boughs: "hanging strands"
+2026-12-23 mixed the sakura wood's effect: "petals and sometimes a gust but not so often and not so
+  huge"
+2026-12-23 yes the middle giant wood with green ground, of six
+2026-12-23 rule tiles: "dont forget to not introduce extremely high tilesets. find a way between
+  variety, high quality and creative tile reuse"
+2026-12-23 yes main roads, of 3, 5, 7, 7 with green islands: "mix between 7+green and 5 tiles"
+2026-12-23 rule kinds of trees, of one leads, groves, all mixed: "should be mixed by region. not
+  all thrown in a pot always. where it makes sense"
+2026-12-23 yes "rest nice": the seven kinds of leaves, the beach pine with one flat crown, the
+  sakura wood's strands and small gust, the middle wood, the heath, the set of 173 new tiles

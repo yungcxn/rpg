@@ -28,6 +28,7 @@ const vampire_talons = @import("form/vampire/talons.zig");
 const bite = @import("form/vampire/bite.zig");
 const drain = @import("form/vampire/drain.zig");
 const focus = @import("fight/focus.zig");
+const Layer = @import("fight/Layer.zig");
 const sets = @import("form/vampire/sets.zig");
 const arms = @import("form/cyborg/arms.zig");
 const wisps = @import("form/cyborg/wisps.zig");
@@ -76,6 +77,10 @@ const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most
     fight_ebur.max_sprites;
 const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
 
+const Buffers = Sorted.Buffers(most_sorted, most_ground);
+/// the lists and the layer each of sets, arms and wisps draws through, on the stack at once
+pub const stack_most = @sizeOf(Buffers) + 3 * @sizeOf(Layer);
+
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
 }
@@ -102,7 +107,7 @@ pub fn sprites(
     if (game.windows.open(.cards)) {
         return out[0..binder.sprites(out, &game.windows.cards, &game.cards, view)];
     }
-    var buffers: Sorted.Buffers(most_sorted, most_ground) = .{};
+    var buffers: Buffers = .{};
     var sorted = buffers.sorted();
     const fight_seen = fight.seen(game, cam, view);
     const wade = view_player.add(&sorted, game, look, fight_seen);

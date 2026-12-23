@@ -1,0 +1,51 @@
+beat chest 0,1 0,1 0,0 0,0 0,0 0,0 0,1 0,1
+beat armd 0,0 0,0 0,1 0,0 0,0 0,0 0,-1 0,0
+beat arms 0,0 0,0 0,1 0,1 0,1 0,0 0,0 0,0
+beat tip 0,0 0,0 0,1 0,0 0,0 0,0 0,0 0,1
+part legs at 24 40 z 0
+....rrrrrrrr....
+...rrrrrrrrrw...
+...rrrrrrrrww...
+...rrrw..rrww...
+..ybbn....bbnn..
+.ybbbn....bbbnn.
+.bbbnn....bbnnn.
+part trunk at 27 36 move chest z 2
+.oooooooo.
+ooooouoouu
+rrrrrrrrrw
+.ooookouu.
+.uoookuuu.
+part neck at 30 35 on trunk z 1
+wuuw
+part head at 26 30 on trunk z 5
+kwwwwowowowk
+kuwooooooouk
+kuowwoowwouk
+.kuWkookWuk.
+.kkwoooowkk.
+part cap at 25 22 on head z 6
+......yb......
+....yybbbb....
+...yybbbbbn...
+..yybbbbbbnn..
+..ybbbbbbbnn..
+.kkkkkkkkkkkk.
+uuoouuuuuwwwww
+uuuuuuwwuwwwww
+part armL at 16 35 on trunk move armd z 3
+.........yybb
+.....yyybbbbb
+...ookybbbbbn
+.oooookbbbbn.
+soooou.nnnn..
+ooouu........
+ouuu.........
+part armR at 34 35 on trunk move armd z 3
+bbbb.........
+bbbbbbnn.....
+nbbbbbnkoo...
+.nbbbnkoooou.
+..nnnn.ooooou
+........uoouu
+.........uuuu

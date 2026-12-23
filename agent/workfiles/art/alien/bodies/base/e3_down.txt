@@ -1,0 +1,67 @@
+like e2_down
+light 1 yyyyWWWW
+part head at 26 16 on body z 5
+.....pw.....
+....ppww....
+....npwn....
+...nnpwnn...
+..bnnpwnnn..
+.bbnnpwnnnn.
+.bnnnnpnnnn.
+bbnnnnpnnnnn
+bbnnnnnnnnnn
+.bkknnnnkkn.
+..nkknnkkn..
+..nkWnnWkn..
+...nnnnnn...
+part armL at 20 29 on body z 3
+...bbnn
+.11nnnn
+b11nnnn
+bbnnnnk
+b1nnnk.
+b1nnk..
+bnnnk..
+bnnk...
+b1nkk..
+bnnkk..
+bnnnk..
+bnnnnk.
+WnWnWk.
+W.W.Wk.
+.....k.
+part armR at 37 29 on body z 3
+bbnn...
+nnnn11.
+nnnn11n
+knnnnnn
+.knnn1n
+..knn1n
+..knnnn
+...knnn
+..kkn1n
+..kknnn
+..knnnn
+.knnnnn
+.kWnWnW
+.kW.W.W
+.k.....
+part finL at 17 30 on body z 1
+bb...
+bnn..
+.nnnn
+..nnn
+part finR at 42 30 on body z 1
+...nn
+..nnn
+nnnn.
+nnn..
+part legs at 26 39 z 1
+.nnnnnnnnnn.
+bbnnn..nnnnn
+bbnnn..nnnnn
+bbnnn..nnnnn
+kbnn....nnnk
+kbnn....nnnk
+bbnnn..nnnnn
+bbbnn..nnnnn

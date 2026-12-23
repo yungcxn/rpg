@@ -25,4 +25,4 @@ def two(): yield from hold(b, lambda: c.state == 1 and c.t > 78, (40, 74), (32, 
 def three():
     yield from hold(z, lambda: c.state == 2, (102, 28), (122, 30)); z.face(me); z.pose = 'walk1'; yield from z.pose_for('walk1', 14, shake=8)
     z.per = 3; yield from z.walk(214, 34, 3.1); z.hidden = True
-c.run(hero(), one(), two(), three(), n=176); c.save(__file__); sheet(__file__, F)
+c.run(hero(), one(), two(), three(), n=180); c.save(__file__); sheet(__file__, F)

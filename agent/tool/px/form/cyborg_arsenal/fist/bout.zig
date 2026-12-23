@@ -9,7 +9,8 @@ const form_fx = @import("../../fx.zig");
 const cannon = @import("../../cannon.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const fist_of_light = @import("fist_of_light.zig");
+const flame = @import("cyborg_drawn").punch_drawn.flame;
+const fist_fist_of_light = @import("fist_of_light.zig");
 
 pub const Color = kit.Color;
 pub const float = kit.float;
@@ -47,8 +48,7 @@ pub const Beat = enum(u8) {
     }
 };
 
-/// a tap has no light of its own: the pale air of his metal
-pub const pale = [_]Color{ .purple, .pink, .peach, .snow };
+pub const pale = flame.pale;
 
 // px a hit drives a small foe on
 pub const dig = 3;
@@ -80,7 +80,7 @@ pub const Blow = struct {
     }
 
     pub fn ramp(blow: Blow) []const Color {
-        return if (blow.stage == 0) &pale else fist_of_light.ramps[blow.stage - 1];
+        return if (blow.stage == 0) &pale else fist_fist_of_light.ramps[blow.stage - 1];
     }
 
     // the way done while he loads
@@ -103,10 +103,7 @@ pub const Moment = struct {
     hit: usize = 0,
 };
 
-/// the air a stage moves, dark to light: brass keeps its white for the rim
-pub fn air(stage: usize) []const Color {
-    return if (stage == 1) &.{ .rust, .rust, .sand, .snow } else fist_of_light.ramps[stage - 1];
-}
+pub const air = flame.air;
 
 pub const Joints = struct { elbow: [2]f64, fist: [2]f64 };
 
@@ -314,7 +311,7 @@ pub const Scene = struct {
                 calm,
                 shine.stage - 1,
             );
-            const ramp = fist_of_light.ramps[shine.stage - 1];
+            const ramp = fist_fist_of_light.ramps[shine.stage - 1];
             form_fx.body(c, rig, pose_now.frame, pose_now.x, ground, .{
                 .ramp = ramp,
                 .shift = 1,
@@ -592,84 +589,18 @@ fn tumble(c: Canvas, cast: kit.Cast, at: [2]f64, turns: usize) void {
     };
 }
 
-pub const Tongue = struct {
-    long: f64,
-    wide: f64,
-    ramp: []const Color,
-    white: f64 = 0.45,
-    // the part of it, from its root on, that is gone
-    eaten: f64 = 0,
-    // degrees it curls by its tip
-    curl: f64 = 0,
-    // 0.35 blunt at its root, 1 a shard as pointed there as at its tip
-    root: f64 = 0.35,
-    // a piece of a crescent: hollow on one side, white along the other
-    torn: bool = false,
-};
+pub const Tongue = flame.Tongue;
 
-/// a ramp's colour at a depth from the edge that shines
-pub fn tone_at(ramp: []const Color, deep: f64, white: f64, light: f64) Color {
-    // violet only reads as a broad band: it takes its room from the white
-    const violet = ramp[1] == .purple;
-    if (deep < (if (violet) white * 0.55 else white)) return ramp[3];
-    return ramp[if (deep < (if (violet) light * 0.72 else light)) 2 else 1];
-}
+pub const tone_at = flame.tone_at;
 
-/// a flame or a shard: fat near its root, a point at both ends
-pub fn tongue(c: Canvas, at: [2]f64, aim: f64, how: Tongue) void {
-    const fattest = std.math.pow(f64, how.root / (how.root + 1), how.root) / (how.root + 1);
-    var p = at;
-    var d: f64 = 0;
-    while (d <= how.long) : (d += 0.5) {
-        const u = d / how.long;
-        const angle = aim + how.curl * u;
-        p = kit.polar(p, angle, 0.5);
-        if (u < how.eaten) continue;
-        const v = (u - how.eaten) / @max(0.05, 1 - how.eaten);
-        const half = how.wide * 0.44 * std.math.pow(f64, v, how.root) * (1 - v) / fattest;
-        if (half < 0.3) continue;
-        var e = if (how.torn) -half * 0.7 else -half;
-        while (e <= half) : (e += 0.5) {
-            const lane = if (how.torn) (half - e) / (1.7 * half) else @abs(e) / half;
-            const q = kit.polar(p, angle + 90, e);
-            c.put(q[0], q[1], tone_at(how.ramp, lane, how.white, 0.74));
-        }
-    }
-}
+pub const tongue = flame.tongue;
 
-/// flat lumps of dust kicked back off a heel, low over the grass
 pub fn heel_dust(c: Canvas, x: f64, age: usize, seed: usize) void {
-    for (0..4) |k| {
-        const roll = kit.noise(k + seed, 6);
-        const life = 9 + 6 * roll;
-        const u = float(age) / life;
-        if (u >= 1) continue;
-        const run = ease.out(.cubic, u);
-        const px = x - (3 + 4 * float(k)) * run;
-        const py = ground - (1 + 5 * roll) * run;
-        const half = @round((1.4 + 1.8 * roll) * (1 - u * u));
-        var d = -half;
-        while (d <= half) : (d += 1) {
-            c.put(px + d, py, if (d < 0) .peach else .sand);
-            if (@abs(d) < half) c.put(px + d, py - 1, .peach);
-            if (d > -half) c.put(px + d, py + 1, .rust);
-        }
-    }
+    flame.heel_dust(c, x, ground, age, seed);
 }
 
-/// skid marks and dust behind the feet that brake
 pub fn skid(c: Canvas, x0: f64, x1: f64, age: usize) void {
-    if (age > 26) return;
-    var x = x0;
-    while (x < x1) : (x += 1) {
-        const worn = float(age) / 26 + (x1 - x) / (x1 - x0 + 1) * 0.3;
-        if (kit.noise(@intFromFloat(x), 3) < worn * 0.9) continue;
-        const color: Color = if (age < 10) .wine else .rust;
-        c.put(x, ground + 1, color);
-        if (@mod(x, 5) < 3) c.put(x, ground + 3, color);
-    }
-    heel_dust(c, x0 + 3, age, 3);
-    heel_dust(c, (x0 + x1) / 2, age, 8);
+    flame.skid(c, x0, x1, ground, age);
 }
 
 /// the whole picture a px up or down

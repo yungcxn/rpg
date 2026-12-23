@@ -5,14 +5,18 @@ const ease = @import("engine:ease.zig");
 const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const glass = @import("glass.zig");
+const blower_glass = @import("glass.zig");
 const glass_foe = @import("glass_foe.zig");
-const gilding = @import("gilding.zig");
+const blower_gilding = @import("gilding.zig");
+
+const cyborg_drawn = @import("cyborg_drawn");
+const whip = cyborg_drawn.whip;
+const Scratch = cyborg_drawn.Scratch;
 
 const float = kit.float;
 const since = kit.since;
 const ground = kit.ground;
-const Scene = glass.Scene;
+const Scene = blower_glass.Scene;
 
 const move = "gl_lash";
 pub const chain = [_]kit.Key{
@@ -198,7 +202,7 @@ pub fn glazed(s: Scene, foe: glass_foe.Foe, glaze: Glaze) !void {
         const run = float(s.t -| (glaze.broke -| 5)) / 5;
         try glass_foe.coated(s, now, .{
             .layers = glaze.layers,
-            .heat = glass.cooling(s.t, glaze.hot, glaze.set),
+            .heat = blower_glass.cooling(s.t, glaze.hot, glaze.set),
             .cracked = if (glaze.cracks) run else 0,
         });
         return;
@@ -218,8 +222,8 @@ fn bridge(s: Scene, level: usize, count: usize) !void {
         const a = [2]f64{ spots[level - 1][k] + 10, ground - 17 };
         const b = [2]f64{ spots[level - 1][k + 1] - 5, ground - 18 };
         const sag = [2]f64{ (a[0] + b[0]) / 2, ground - 9 };
-        const heat = glass.cooling(t, back_at + 2, 15);
-        glass.strand(s.layer, .{
+        const heat = blower_glass.cooling(t, back_at + 2, 15);
+        blower_glass.strand(s.layer, .{
             .a = a,
             .via = sag,
             .b = b,
@@ -241,21 +245,17 @@ fn bridge(s: Scene, level: usize, count: usize) !void {
             s.layer.disc(head[0], head[1], 2.6, .snow, 1);
             kit.lay(s.c, s.layer, .navy, 63);
             kit.sparks(s.c, head, 1, t, .{ .n = 5, .aim = -90, .fan = 80, .speed = 4 });
-        } else kit.lay(s.c, s.layer, glass.ramp_of(heat)[3], 63);
+        } else kit.lay(s.c, s.layer, blower_glass.ramp_of(heat)[3], 63);
     }
 }
 
-// a lash runs out hot, sets blue in the air, breaks link by link
-fn lash_heat(age: usize) f64 {
-    if (age < 4) return 1;
-    return if (age < 7) 0.4 else 0;
-}
+const lash_heat = whip.lash_heat;
 
-fn lash(s: Scene, run: glass.Run) void {
+fn lash(s: Scene, run: blower_glass.Run) void {
     var threaded = run;
     threaded.level = s.level;
-    glass.strand(s.layer, threaded);
-    kit.lay(s.c, s.layer, glass.ramp_of(run.heat)[3], ground + 1);
+    blower_glass.strand(s.layer, threaded);
+    kit.lay(s.c, s.layer, blower_glass.ramp_of(run.heat)[3], ground + 1);
 }
 
 pub fn first_lash(s: Scene, take: Take, age: usize, x: f64) void {
@@ -296,27 +296,14 @@ pub fn second_lash(s: Scene, take: Take, age: usize, row: []const f64) void {
     };
 }
 
-// glass where it lands: petals of it round the foe, drops thrown on
 fn landed(s: Scene, at: [2]f64, age: usize, seed: usize) void {
-    const hit = since(age, 2) orelse return;
-    const leaves = gilding.leaves(s.level, 1);
-    kit.burst(s.layer, at, hit, seed, 12, leaves.colors);
-    kit.lay(s.c, s.layer, leaves.edge, ground + 1);
-    // a stone only flies where glass bursts
-    if (s.level < 3) gilding.spray(s, at, hit, seed + 5, .{ .n = 5 });
+    var scratch: Scratch = undefined;
+    whip.landed(s.pane(&scratch), at, age, seed);
 }
 
 pub fn spike(s: Scene, age: usize) void {
-    if (age < 4) {
-        const end = [2]f64{ s.tip[0] + 25, s.tip[1] + 1 };
-        kit.bar(s.layer, s.tip, end, 6, 0.8, &.{ .snow, .sky, .blue });
-        kit.bar(s.layer, .{ s.tip[0] - 34, s.tip[1] }, s.tip, 0.8, 5, &.{ .snow, .sky });
-        if (age > 1) kit.tear(s.layer, 0.16, age);
-    } else {
-        const stub = [2]f64{ s.tip[0] + 8 - float(age), s.tip[1] };
-        kit.bar(s.layer, s.tip, stub, 5, 2, &.{ .snow, .sky });
-    }
-    kit.lay(s.c, s.layer, .navy, 63);
+    var scratch: Scratch = undefined;
+    whip.spike(s.pane(&scratch), age);
 }
 
 fn broken(s: Scene, level: usize, k: usize, age: usize) void {
@@ -326,7 +313,7 @@ fn broken(s: Scene, level: usize, k: usize, age: usize) void {
     const home: ?[2]f64 = if (level == 3) .{ s.tip[0] + 2, s.tip[1] } else null;
     // one foe: all of it flies on, past him into the next
     const alone = level == 1;
-    glass.shards(s, age, .{
+    blower_glass.shards(s, age, .{
         .at = heart,
         .wall = if (alone) 5 else 11,
         .n = switch (level) {
@@ -343,18 +330,9 @@ fn broken(s: Scene, level: usize, k: usize, age: usize) void {
     });
 }
 
-/// the leaves of the break stand before the foe, its coat springs off behind them
 pub fn struck_open(s: Scene, at: [2]f64, age: usize, seed: usize) void {
-    if (s.level > 1) gilding.spray(s, at, age, seed, .{
-        .n = 5,
-        .aim = if (s.level == 3) -58 else -80,
-        .fan = 80,
-        .speed = 6,
-    });
-    if (age > 4) return;
-    const leaves = gilding.leaves(s.level, 0);
-    kit.burst(s.layer, at, age, seed, 11, leaves.colors);
-    kit.lay(s.c, s.layer, leaves.edge, ground + 1);
+    var scratch: Scratch = undefined;
+    whip.struck_open(s.pane(&scratch), at, age, seed);
 }
 
 const turn_frames = 14;
@@ -363,57 +341,20 @@ fn turned(take: Take, t: usize) f64 {
     return float(t - take.whirl_at) / turn_frames * kit.tau;
 }
 
-// the pipe draws an upright ring before him: up, ahead, down, back
-fn whirl_aim(phase: f64) f64 {
-    return -12 - 27 * @cos(phase);
-}
+const whirl_aim = whip.whirl_aim;
 
 fn ribbon_at(take: Take, tip: [2]f64, phase: f64, u: f64) [2]f64 {
-    const alone = take.level == 1;
-    const turn = phase - u * @as(f64, if (alone) 5.6 else 11);
-    const reach: f64 = if (alone) 28 else 34;
-    const open = @as(f64, if (alone) 11 else 10) * @min(1, u * 2.2);
-    return .{
-        tip[0] + u * reach + @sin(turn) * open * 0.45,
-        @min(ground - 1, tip[1] - @cos(turn) * open - (7 - 7 * @cos(phase)) * u),
-    };
+    const s = .{ .tip = tip, .ground = ground, .ahead = [2]f64{ 1, 0 } };
+    return whip.ribbon_at(s, phase, u, take.level == 1);
 }
 
-// the whirled ribbon hangs on the pipe's mouth, every bit of it follows a little later
 fn ribbon(s: Scene, take: Take) void {
-    const age = float(s.t - take.whirl_at);
-    const phase = turned(take, s.t);
-    const long = ease.out(.cubic, @min(1, (age + 2) / 7));
-    const winds: f64 = if (take.level == 1) 5.6 else 11;
-    var end: [2]f64 = s.tip;
-    for ([2]bool{ false, true }) |front| {
-        var u: f64 = 0;
-        while (u < long) : (u += 0.004) {
-            const turn = phase - u * winds;
-            const near = @sin(turn) > 0;
-            const wide = 0.5 + 0.5 * u + 1.5 * u * u;
-            const p = ribbon_at(take, s.tip, phase, u);
-            end = p;
-            if (near != front) continue;
-            s.layer.disc(p[0], p[1], wide, if (near) .sand else .orange, 1);
-            if (near) s.layer.put(p[0], p[1] - wide * 0.4, .snow);
-        }
-        // it gathers in a heavy drop
-        if (front) {
-            s.layer.disc(end[0], end[1] + 1, 2.9, .orange, 1);
-            s.layer.disc(end[0] - 0.5, end[1] + 0.4, 1.8, .sand, 1);
-            s.layer.put(end[0] - 1, end[1] - 1, .snow);
-        }
-        kit.lay(s.c, s.layer, .red, 63);
-    }
-    const falls = float(s.t % 6);
-    const y = end[1] + 5 + 0.5 * falls * falls;
-    if (age > 5 and y < ground) {
-        s.layer.put(end[0] - 1, y - 1, .orange);
-        s.layer.put(end[0] - 1, y, .sand);
-        s.layer.put(end[0], y, .orange);
-        kit.lay(s.c, s.layer, .red, 63);
-    }
+    var scratch: Scratch = undefined;
+    whip.ribbon(s.pane(&scratch), .{
+        .age = s.t - take.whirl_at,
+        .phase = turned(take, s.t),
+        .alone = take.level == 1,
+    });
 }
 
 // how it hangs behind the pipe at `u` 0 to 1 of the draw: its mouth's side, its bend, its end
@@ -532,7 +473,7 @@ fn long_glass(s: Scene, take: Take, age: usize) void {
         const high = if (level == 3) hoisted(take, take.last_at) else 0;
         struck_open(s, .{ x - 4, ground - 10 - high }, now, 7 + k);
         const alone = level == 1 and k == 0;
-        glass.shards(s, now, .{
+        blower_glass.shards(s, now, .{
             .at = .{ x + 6, ground - 11 - high },
             .wall = 8,
             .n = if (level == 3) 4 else 8,
@@ -549,7 +490,7 @@ fn long_glass(s: Scene, take: Take, age: usize) void {
     const now = broke orelse return;
     for ([3]f64{ 14, 48, 84 }, 0..) |far, k| if (since(now, k * 3)) |gone| {
         const at = [2]f64{ root[0] + far, ground - 14 };
-        glass.shards(s, gone, .{
+        blower_glass.shards(s, gone, .{
             .at = at,
             .wall = 8,
             .n = 4,
@@ -561,47 +502,10 @@ fn long_glass(s: Scene, take: Take, age: usize) void {
     };
 }
 
-// on its way from over his head to where it lands
-const Thrown = struct { from: [3][2]f64, part: f64 };
-const Coil = struct { age: usize, heat: f64, gone: f64, lift: f64, thrown: Thrown };
+const Thrown = whip.Thrown;
+const Coil = whip.Coil;
 
 fn coil(s: Scene, root: [2]f64, end: [2]f64, how: Coil) void {
-    const ramp = glass.ramp_of(how.heat);
-    const turn = float(@min(how.age, 9)) * 0.9;
-    for ([2]bool{ false, true }) |front| {
-        var u: f64 = how.gone;
-        while (u < 1) : (u += 0.0016) {
-            const a = u * 27 - turn;
-            const near = @cos(a) > 0;
-            if (near != front) continue;
-            const p = coil_at_part(root, end, how, u, a);
-            const x = p[0];
-            const y = p[1];
-            s.layer.disc(x, y, if (near) 1.7 else 1.2, ramp[if (near) 1 else 2], 1);
-            if (near) s.layer.put(x, y - 0.7, ramp[0]);
-        }
-        if (!front) kit.lay(s.c, s.layer, ramp[3], ground + 2);
-    }
-    // the threads wind along its near side
-    for (gilding.threads(s.level, how.heat), 0..) |tone, k| {
-        var u = how.gone;
-        while (u < 1) : (u += 0.0016) {
-            const a = u * 27 - turn;
-            const wind = u * 150 + float(k) * std.math.pi;
-            if (@cos(a) <= 0.1 or @cos(wind) < -0.2) continue;
-            const p = coil_at_part(root, end, how, u, a);
-            s.layer.put(p[0] + @sin(wind) * 0.9, p[1] + @sin(wind) * 0.5, tone);
-        }
-    }
-    kit.lay(s.c, s.layer, ramp[3], ground + 2);
-}
-
-fn coil_at_part(root: [2]f64, end: [2]f64, how: Coil, u: f64, a: f64) [2]f64 {
-    const r = @min(12, 2 + 40 * u) * how.thrown.part;
-    const from = how.thrown.from;
-    const slope = how.lift * @min(1, u * 2.2);
-    return kit.mix(kit.bend(root, from[1], from[2], u), .{
-        root[0] + (end[0] - root[0]) * u + @cos(a) * 4,
-        ground - 11 - slope + @sin(a) * r,
-    }, how.thrown.part);
+    var scratch: Scratch = undefined;
+    whip.coil(s.pane(&scratch), root, end, how);
 }

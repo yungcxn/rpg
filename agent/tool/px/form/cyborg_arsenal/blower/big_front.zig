@@ -5,7 +5,7 @@ const Canvas = @import("../../Canvas.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
 const bubbles = @import("bubbles.zig");
-const glass = @import("glass.zig");
+const blower_glass = @import("glass.zig");
 const glass_foe = @import("glass_foe.zig");
 const hot_cold = @import("hot_cold.zig");
 const pipe_bat = @import("pipe_bat.zig");
@@ -13,7 +13,7 @@ const pipe_bat = @import("pipe_bat.zig");
 const float = kit.float;
 const since = kit.since;
 const ground = kit.ground;
-const Scene = glass.Scene;
+const Scene = blower_glass.Scene;
 
 const keys = hot_cold.chain ++ [_]kit.Key{
     .{ .move = "gl_blow", .frame = 0, .hold = 8, .go = -9, .out = .cubic },
@@ -92,7 +92,7 @@ fn frame(s: Scene, take: hot_cold.Take) !void {
     const again = t >= thicker;
     const plate: ?glass_foe.Coat = if (t < plated or t >= hot_cold.stab_at) null else .{
         .layers = if (again) 2 else 1,
-        .heat = glass.cooling(t, if (again) thicker else plated, 14),
+        .heat = blower_glass.cooling(t, if (again) thicker else plated, 14),
         .cracked = float(t -| (hot_cold.stab_at - 3)) / 3,
     };
     if (since(t, lands + 8)) |age| {
@@ -123,7 +123,7 @@ fn frame(s: Scene, take: hot_cold.Take) !void {
     if (since(t, hot_cold.stab_at)) |age| {
         const at = [2]f64{ stands(hot_cold.stab_at).x - 9, ground - 13 };
         hot_cold.struck_open(s, at, age, 4);
-        glass.shards(s, age, .{
+        blower_glass.shards(s, age, .{
             .at = at,
             .wall = 6,
             .n = 11,
@@ -144,7 +144,7 @@ fn frame(s: Scene, take: hot_cold.Take) !void {
 // low, against its shin: the glass goes along the grass and it loses its footing
 fn on_shin(s: Scene, spot: [2]f64, age: usize) void {
     bubbles.hot_burst(s, spot, age, 9, 12);
-    glass.shards(s, age, .{
+    blower_glass.shards(s, age, .{
         .at = spot,
         .wall = 5,
         .n = 9,
@@ -171,7 +171,7 @@ fn small_one(s: Scene, poses: []const kit.Pose) void {
     }
     const tip = Scene.at(s.cast, s.c, s.layer, free - 1, poses[free - 1]).tip;
     const spot = [2]f64{ tip[0] + r, @min(tip[1] + 1, ground - r) };
-    const heat = glass.cooling(s.t, free, 40);
+    const heat = blower_glass.cooling(s.t, free, 40);
     if (s.t <= strike) {
         const flat: f64 = if (s.t == strike) 0.78 else 1;
         return pipe_bat.ball(s, .{ .at = spot, .r = r, .flat = flat }, heat, null);

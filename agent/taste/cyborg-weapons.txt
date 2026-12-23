@@ -117,3 +117,25 @@ about is nice") and "try to have what i liked visually as exact as possible in t
   lance"
 2026-12-23 yes the tuning fork (18): "sounds are nice the change across levels is brilliant"
 2026-12-23 rule every weapon: "if mechanics seem unclear, q&a me. i want clear mechanics!"
+
+page cyborg-weapons-3, its chapters by number; what he did not name: "rest is good"
+2026-12-23 yes the saber's moon (1a), mixed its motion: "saber: moon. but think about the clipping
+  in ground for the sword dront forget that. and i dont like the stutter for the saber hits, it
+  should play impact frames but not let the player stutter and go back and forth in small movements.
+  and i like moon as efects but i wanted the sword to smear on moves itself, not those effects just.
+  reconcile your effects. and id like the effects not on the mob far from the sword but near or on
+  the sword"
+2026-12-23 no the sounds of saber and rockets (2, 3): "saber sounds are still horrible, try another
+  round, try to break out of the sound system we have by extending it within the design bounds.
+  same for rocket"
+2026-12-23 yes the hot iron (4): "breech but with B's heavy"; the thrower's heavy (5): "B"; the
+  drill (6): "A bits"
+2026-12-23 rule every weapon: "think about the weapon being visible in idle"
+2026-12-23 no the buster's ring (7.1): "the buster should not have a saturn ring i meant the
+  subprojectiles should orbit in different laufbahnen. not all on one laufbahn"; the heavy (7.2), q
+  and a, bodies on orbits instead of its rings: "yes and the heavy hops too goofyliy across charge
+  hits"
+2026-12-23 no the buster's sound: "and buster sound is horrible. i liked some and some not. after
+  you rethought the sound process, suggest sounds in the next rounds aswell. multiple ones"; q and
+  a: he liked the wheel's and the drill's; "suggest for all with the current state alongside. if
+  possible multiple distinct ones"

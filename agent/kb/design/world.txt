@@ -5,6 +5,25 @@ design world: the user's decisions on mobs, creatures and the world
   side, each with a special mechanic (the user 2026-12-23; open.json non-machine-mobs).
 - simpler mobs, and many (the user 2026-12-23): one rule each, few frames, nothing that needs a
   drawing of the player or a case per morph; classics are welcome (plans/mobs.txt what a mob costs).
+- no real human foes (the user 2026-12-23): a human idea he likes becomes a monster, a machine, a
+  dead thing. People stay people only as npcs.
+- picked mobs (the user 2026-12-23, of 66; plans/mobs.txt picked mobs has each one's play):
+  beekeeper, headless, bride as an old hag, a demon, vultures, skeleton (gets up once, then stays
+  dead), ogre (green swamp brute, a design of our own), wolves (blackish brown, never attack the
+  werewolf), cobra (rotten), man with the sack, butcher, plague doctor in a business suit, the
+  gunslinger and the lumberjack as robots, swordsman as a japanese mecha (the hardest), berserker,
+  zombie cowboy on a motorbike, imp, hellhound that shoots and regrows its heads. Hard to fight,
+  each with its own way to be beaten; so these may cost more frames than plans/mobs.txt allows.
+  The rest is not picked.
+- the plague doctor is never a man with a long nose and curls: on a poisoner in a suit that is an
+  antisemitic caricature (the session 2026-12-23, asked twice). Nor does a monster with that nose
+  and side locks change it. A creature in the suit carries the idea, no beak or hooked jaw on it.
+- picked looks (the user 2026-12-23): workfiles/art/picks/mob-<name>.png, sources
+  workfiles/art/mobs/picked/. The mecha has four arms; the cursed swordsman (wanderer's hat and
+  low blade) is a mob of his own.
+- the cursed swordsman has three levels, each its own look, which one stands there is random (the
+  user 2026-12-23): 1 killed often and never allowed to fall, 2 the blade has eaten his arm, 3
+  nobody left, paper seals hold the clothes (picks/mob-cursed-1 to 3).
 - creatures (2026-12-03, plans/mobs.txt): wreck crab, mower bull with its grazer herd,
   pond pike; as data, one struct of arrays with a kind tag, kinds a comptime EnumArray built
   by creature(archetype, deltas) (pick A); a 1 px poise bar over a chipped creature fading
@@ -34,3 +53,39 @@ design world: the user's decisions on mobs, creatures and the world
   hidden.
 - crabs stay in the grass east of the pond; next sprites after the creatures: run strip,
   vampire form, ruins props (2026-12-03).
+- the wider land (the user 2026-12-23): one huge land, from the south up: the tide with the
+  Wittenbergen lighthouse and its coast; river a on its left, joined to it; a stretch between; the
+  forest rooms. Their three mouths lead (a tp) into three giant woods, one look each, and out of
+  those into the pond, the stump hill, the huge mast. From the stump hill a small path to the great
+  steps, spread wide and plain. Natural borders round all. Ground plan: the cape (2026-12-23):
+  water all round is the border, the great tree the hub, a giant wood in each direction, the steps a
+  mountain with a lake on top, the mast by the open sea. The lighthouse is final.
+- behind trees (the user 2026-12-23): only the giants (trunks 3-5 players wide, top out of view)
+  show him: the whole trunk turns into its own shadow, its lines stay. Every other tree hides him.
+- scale (the user 2026-12-23, "i want a huge world"): the distances grow, the things keep their size
+  (the lighthouse stays 224 px): three times the first cape map, about 1020 x 966 tiles.
+- roads (the user 2026-12-23): a main road is never 1 or 2 tiles wide.
+  Picked: 5 tiles is the rule, 7 with green islands mixed in (the session: where roads meet, at the
+  hub, before a mouth); the width changes over a few tiles, never in a step. A side way is 3.
+- the wood's kinds go by region (the user 2026-12-23), never one pot everywhere. Seven kinds (his
+  tree, linden, oak, rowan, poplar, chestnut, shore pine). The session's table, moved as the map
+  needs it: coast and heath shore pine leads, birch; river poplar leads, willow; the big forest
+  groves side by side; round the hub all mixed, the one place; great steps low rowan, high pine.
+- few tiles, much variety (the user 2026-12-23): variety comes from putting a small set together in
+  new ways, not from a tile for every case; each place has a tile budget.
+- trees and nature in or near his style (the user 2026-12-23): new trees start from his own on the
+  sheet (4,11 and the dense forest 6,11), never crowns of round balls. Several kinds of leaves side
+  by side, one closed crown a tree: never several crowns on bare boughs.
+- the pink giant wood is a sakura wood (the user 2026-12-23): giant cherry trees, their leaves drawn
+  unlike the other trees', and a sakura effect of its own in the wood. Picked (2026-12-23): hanging
+  strands; petals fall all the time, now and then a small gust. The middle giant wood: green ground.
+- the seven ideas on the cape (ring of water, lit strip, felled giants, humming line, up into the
+  hub, cable car, ebb way) are taken: shown on two pages, no word against them (2026-12-23).
+- environment counters (the user 2026-12-23): low and high water really change; one table in the
+  world holds what the environment remembers, a counter each (tide first), and everything that
+  changes with it reads the table. Today's day_tick, day (Game.zig) and wetness (health.Vitals) are
+  such counters and move in; from the start also tide, moon (a full moon's flood climbs higher) and
+  river (rises after days of rain, falls slowly).
+- the flood (2026-12-23, by question; both answers were the recommended ones: confirm before it is
+  built): wet feet and slower steps warn, then the water carries him to the beach for a little life;
+  never a dead end, never a sudden death.

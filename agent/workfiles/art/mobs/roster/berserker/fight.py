@@ -1,7 +1,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import *
 F = frames(__file__, 13)
-c = Clip(208, 104); c.prop('log', 28, 96); c.prop('bush', 192, 40)
+c = Clip(208, 104); c.prop('rock', 28, 96); c.prop('bush', 192, 40)
 me = c.hero(62, 66, 'right'); foe = c.mob(F, 123, 64, 'left'); foe.high = 13; foe.per = 7
 RED = {'e': 'i', 'o': 'r'}
 smear = [-9]

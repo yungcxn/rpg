@@ -5,10 +5,12 @@ const form_fx = @import("../../fx.zig");
 const ease = @import("engine:ease.zig");
 const cyborg_ideas = @import("../../cyborg_ideas.zig");
 const kit = @import("../kit.zig");
-const brass = @import("brass.zig");
-const overtone = @import("overtone.zig");
+const pitch_brass = @import("brass.zig");
+const parted = @import("cyborg_drawn").parted;
+const drawn_fork = @import("cyborg_drawn").fork_brass;
+const overtone = @import("cyborg_drawn").overtone;
 const shaken = @import("shaken.zig");
-const sand_figure = @import("sand_figure.zig");
+const sand_figure = @import("cyborg_drawn").sand_figure;
 const sunk = @import("sunk.zig");
 
 const float = form_fx.float;
@@ -16,7 +18,7 @@ const ground = form_fx.ground;
 const since = cyborg_ideas.since;
 const Cast = cyborg_ideas.Cast;
 const Key = cyborg_ideas.Key;
-const beat = brass.beat;
+const beat = pitch_brass.beat;
 const part = overtone.part;
 
 const aims = [_]f64{ 30, -50, 0, 60 };
@@ -88,7 +90,7 @@ pub fn pitched(cast: Cast, out: []Canvas) !void {
         .{ .at = again, .waves = 3 },
         .{ .at = sinks, .waves = 0 },
     };
-    const sink: brass.Sink = .{ .at = sinks, .waves = 3 };
+    const sink: drawn_fork.Sink = .{ .at = sinks, .waves = 3 };
     for (out, 0..) |c, t| {
         const tone = overtone.pitch(&pitch, t);
         const first = shaken.moved(t, mobs[0], &hits);
@@ -120,7 +122,7 @@ pub fn pitched(cast: Cast, out: []Canvas) !void {
             try shaken.foe(c, cast, t, @round(x + 6 * flown), .{
                 .ringing = if (tuned or stood_on) 1 else 0,
                 .flash = t == flies or (k == 0 and second.flash),
-                .lift = brass.hop(t, flies, flies + 14, 22),
+                .lift = drawn_fork.hop(t, flies, flies + 14, 22),
                 .turn = if (flown < 1) 540 * flown * (1 - 0.33 * flown) else 0,
                 .hurt = (k == 0 and second.hurt and t < flies) or (t >= flies and t < flies + 24),
             });
@@ -190,7 +192,7 @@ pub fn big(cast: Cast, out: []Canvas) !void {
         .{ .at = blows[3] + 9, .waves = 1 },
         .{ .at = sinks, .waves = 0 },
     };
-    const sink: brass.Sink = .{ .at = sinks, .waves = 1 };
+    const sink: drawn_fork.Sink = .{ .at = sinks, .waves = 1 };
     const wide = 40;
     for (out, 0..) |c, t| {
         const tone = overtone.pitch(&pitch, t);
@@ -215,7 +217,7 @@ pub fn big(cast: Cast, out: []Canvas) !void {
         const flung = since(t, blows[3]);
         const shell = [2]f64{ mob + 4, ground - 16 };
         const settles = 32;
-        if (flung) |age| if (age >= settles) shaken.plate(c, shell, age, 56);
+        if (flung) |age| if (age >= settles) parted.plate(c, shell, age, 56, ground);
         const shakes = t >= blows[0] and t < blows[3];
         const gripped = t >= sinks + 6 and t < lets;
         const grip: f64 = if (gripped) 1 else 0;
@@ -245,7 +247,7 @@ pub fn big(cast: Cast, out: []Canvas) !void {
                 .aim = aim,
             });
         };
-        if (flung) |age| if (age < settles) shaken.plate(c, shell, age, 56);
+        if (flung) |age| if (age < settles) parted.plate(c, shell, age, 56, ground);
         if (since(t, lets + 1)) |age| {
             const spot = [2]f64{ at[0] + wide, ground - 1 };
             overtone.clang(c, spot, age, 7, .{ .level = 2, .size = 14, .aim = -60 });

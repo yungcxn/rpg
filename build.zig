@@ -290,7 +290,6 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
 
     const recipes = recipes_module(b, engine);
     const run_sfx = run_tool(b, "sfx", host_module(b, "tool/sfx.zig", .debug, &.{
-        engine.get("audio/synth.zig"),
         .{ .name = "recipe", .module = recipes },
         engine.get("audio/adpcm.zig"),
     }));
@@ -391,7 +390,11 @@ fn engine_tables(
 fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
     return b.createModule(.{
         .root_source_file = b.path("src/game/audio/recipe.zig"),
-        .imports = &.{ engine.get("audio/synth.zig"), engine.get("audio/segment.zig") },
+        .imports = &.{
+            engine.get("audio/synth.zig"),
+            engine.get("audio/segment.zig"),
+            engine.get("audio/layered.zig"),
+        },
     });
 }
 
@@ -624,6 +627,8 @@ fn tool_step(b: *std.Build, tool: []const u8, root: *std.Build.Module, help: []c
 
 // a folder's files by their stems, sorted: a new file is taken without a line of code
 fn names_in(b: *std.Build, path: []const u8, ending: []const u8) []const []const u8 {
+    // else the cached configuration never sees a new file
+    b.dependOnDirectoryContents(b.path(path));
     const io = b.graph.io;
     var dir = b.root.openDir(io, path, .{ .iterate = true }) catch |err|
         std.debug.panic("{s}: {t}", .{ path, err });

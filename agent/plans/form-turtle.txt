@@ -1,6 +1,8 @@
 plan form-turtle: ideas for the half turtle (job turtle-form), 2026-12-22. All proposals, every
 mechanic a question to the user; numbers are the session's. Notes:
 scratch/research/turtle-rounds.txt. The nine forms side by side: form-fighter.txt.
+Decided 2026-12-23: the heavy of every weapon is a toggle into shell mode (kb/design/forms.txt).
+None of the four trees below was taken; new ideas start from shell mode when his turn comes.
 
 in play: he turns his shell to the foe and wants to be hit; every blow stays in the shell as a ring
 that hums, and when he turns round he breathes them all out as one low note that flattens the grass.
@@ -20,12 +22,18 @@ idea trees: silhouette, movement, state, moves, the moment (a recommended)
   in on the far side. State: in or out, nothing else. Breath: only from inside, out of all five
   holes. "I kicked my own house through five machines and got back in on the other side." The best
   toy and the most unreal (a shell is the ribs): only if the user takes that liberty.
-- d the kettle: a round dark shell with a lifting rim. State pressure 0 to 5 while tucked: the rim
-  rattles, whistles, steam at the holes. The breath throws him backwards; tucked it jets out of the
-  leg holes. "He steams across the field like a kettle." Near a known monster film and our banger (a
-  boiler).
+- d the sown teeth (new 2026-12-23, out of the picked saw back; recommended): the five teeth on his
+  shell are what he has. He swings his back and throws them, they stick in foes and in the ground;
+  bare he is light and quick, but soft. Called, each tears loose and flies home through whoever
+  stands between. "I walked past them and my teeth came home through their backs." Fair: the state
+  is the shell itself. The bell (a) fits beside it as the heavy: teeth that are home keep blows. It
+  replaces the kettle (steam: a known monster film, and the banger is a boiler).
+on the page 2026-12-23-turtle-trees (sources workfiles/art/turtle/trees/: pose.py his rig with lit
+or missing teeth, long neck, bare back, shell alone; a file a scene). The Elder has no horns:
+below, the horns' moves are the beak's and the neck's, the rings light his teeth instead of the
+seams.
 
-state, a rings (recommended): 0 to 5. A blow on the shell does a quarter of its harm and stays as a
+state, a rings: 0 to 5. A blow on the shell does a quarter of its harm and stays as a
 ring: one more of the shell's plates lights at its seams from the rim up, the whole shell shivers 1
 px, the grass at his feet trembles outward. Each keeps the pitch of the blow that made it: full it
 is a chord. A ring fades every 4 s, never in rain (it drums on him). The front is soft: a blow there
@@ -62,7 +70,7 @@ change in (~70 ticks): he drops to his knuckles, the cape swells and hardens pla
 shell, each plate a knock up a scale; horns push through the hood last. Back: the plates fold into
 cloth from the rim up, the last ring dies away.
 
-sources, strongest first (for insp-turtle)
+sources, strongest first
 - Meiolania, an extinct horned land turtle: horns curved back, plated forelegs, a ringed spiked tail
   ending in a club. Body and both weapons come from it (wikipedia Meiolania, Meiolaniidae).
 - snapping turtle: strike 78 ms (Lauder and Prendergast 1992); the only quick part of a slow body.
@@ -80,7 +88,7 @@ rust); deep water as his gate.
 
 subjobs
 - turtle-trees: turtle: the four idea trees as a page: silhouettes, state, one key move each
-  after insp-turtle; 1x and 8x beside the accepted forms; the user picks or mixes
+  1x and 8x beside the accepted forms; the user picks or mixes
 - turtle-breath-ideas: turtle: the breath as three ideas, moving: low note, pond cold, steam
 - turtle-body: turtle: the picked body modelled: idle, walk, tuck, turned back, three facings
   not goofy: heavy natural weight; horns read from the front and the side

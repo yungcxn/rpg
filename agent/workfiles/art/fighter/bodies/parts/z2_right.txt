@@ -1,0 +1,38 @@
+like z1_right
+part legs at 21 40 z 0
+.....rrrrrrrrw...
+....rrrrrrrwwww..
+...rrrrrkkwwwwww.
+..yyyyb....bbbbb.
+..yybbn....nbbnn.
+.ybbbn.....bbnn..
+.bbbbn.....bnnnn.
+part trunk at 27 36 move chest z 2 cover 1
+.bboooo..
+bbbooooo.
+bbbrrrrr.
+ssssssssu
+rrrrrrrrw
+wwwwwwwww
+part armN at 14 31 on trunk move armd z 6
+..........kkkkk.....
+........kkyyybbk....
+.......kyyybbbbbk...
+.......kyybbbbbbbk..
+.......kybbbbbbbbbk.
+........kbbbbbbbbnk.
+..kkk.kkknbbbbbbnnk.
+.koookkoybknbbbnnnk.
+koooookoobbkknnnkk..
+koosooouubnnkkkk....
+koouuuukkkkk........
+.kuuukk.............
+..kkk...............
+part armF at 34 34 on trunk move armd z 1
+.bbbb.......
+bbbbbnk.uuu.
+bbbbbnkoouuu
+nbbbnnkouuuu
+.nnnnk.uuuuu
+.nbbnnk.uuu.
+..nnn.......

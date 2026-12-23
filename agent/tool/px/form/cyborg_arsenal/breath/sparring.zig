@@ -6,7 +6,7 @@ const form_fx = @import("../../fx.zig");
 const kit = @import("../kit.zig");
 const puncher = @import("puncher.zig");
 const spent = @import("spent.zig");
-const gale = @import("gale.zig");
+const breath_gale = @import("gale.zig");
 const won_ram = @import("won_ram.zig");
 
 const float = kit.float;
@@ -37,14 +37,15 @@ pub const Scene = struct {
 
     pub fn frame(scene: Scene, c: Canvas, t: usize) !void {
         const cast = scene.him.cast;
-        const ramp = gale.accent(scene.level);
+        const ramp = breath_gale.accent(scene.level);
         for (scene.events) |event| switch (event) {
             .blow => |blow| if (kit.since(t, blow.at)) |age| {
                 // the dark ground is the well timed blow of level 3 and nothing else
                 if (blow.timed and scene.level == 3 and age < 2) form_fx.dim(c);
             },
             .gust => |gust| if (kit.since(t, gust.at)) |age| {
-                gale.furrow(c, scene.him.hand(gust.at)[0] + 18, age, gust.far, gust.tall * 0.12);
+                const from = scene.him.hand(gust.at)[0] + 18;
+                breath_gale.furrow(c, from, age, gust.far, gust.tall * 0.12);
             },
             .gasp, .stream, .slap => {},
         };
@@ -55,7 +56,7 @@ pub const Scene = struct {
         for (scene.events) |event| switch (event) {
             .gust => |gust| if (kit.since(t, gust.at)) |age| {
                 const from = scene.him.hand(gust.at);
-                try gale.gust(c, cast, .{ from[0] + 22, from[1] - 3 }, age, .{
+                try breath_gale.gust(c, cast, .{ from[0] + 22, from[1] - 3 }, age, .{
                     .far = gust.far,
                     .tall = gust.tall,
                     .level = scene.level,
@@ -79,9 +80,9 @@ pub const Scene = struct {
         for (scene.events) |event| switch (event) {
             .blow => |blow| if (kit.since(t, blow.at)) |age| {
                 const at = scene.him.hand(blow.at);
-                try gale.splash(c, cast, scene.him.hand(t), age, blow.size, ramp);
+                try breath_gale.splash(c, cast, scene.him.hand(t), age, blow.size, ramp);
                 scene.him.head(c, t);
-                if (blow.timed) gale.motes(c, .{ at[0] + 6, at[1] - 9 }, age, scene.level, .{
+                if (blow.timed) breath_gale.motes(c, .{ at[0] + 6, at[1] - 9 }, age, scene.level, .{
                     .aim = -90,
                     .fan = 62,
                     .n = ([_]usize{ 4, 9, 11 })[scene.level - 1],
@@ -89,15 +90,15 @@ pub const Scene = struct {
             },
             .gasp => |gasp| if (kit.since(t, gasp.at)) |age| {
                 const mouth = scene.foes[scene.gasper].mouth(gasp.at);
-                if (gasp.count == 0) gale.wisp(c, mouth, age, 0, 1);
-                try gale.gasp(c, cast, .{ mouth[0] + 1, mouth[1] + 2 }, age, gasp.count);
+                if (gasp.count == 0) breath_gale.wisp(c, mouth, age, 0, 1);
+                try breath_gale.gasp(c, cast, .{ mouth[0] + 1, mouth[1] + 2 }, age, gasp.count);
             },
             .stream => |stream| if (t >= stream.at and t < stream.until) {
                 const mouth = scene.foes[stream.foe].mouth(t);
                 const palm = scene.him.hand(t);
                 const u = float(t - stream.at) / float(stream.until - stream.at);
                 const lips = [2]f64{ mouth[0] - 2, mouth[1] + 3 };
-                try gale.stream(c, cast, lips, .{ palm[0] + 4, palm[1] }, .{
+                try breath_gale.stream(c, cast, lips, .{ palm[0] + 4, palm[1] }, .{
                     .t = t,
                     .u = u,
                     .n = stream.n,
