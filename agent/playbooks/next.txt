@@ -2,7 +2,7 @@ next: the self-planning loop (the user drops wishes, answers q and taste tests, 
 
 session start (the hook prints work tree --short, debt, the last done lines):
 0. zig run agent/tool/work.zig -- show: the job to work on, its open subs and notes; show <id> any
-   other. Never read open.json raw.
+   other. Never read open.json raw. A job another session has (session.zig -- list) is skipped.
 1. review subjobs are what the user looks at: offer them when the user can judge; a stale
    one (its subject changed) is reshot or dropped.
 2. a decision is asked at once in chat (each self contained with options and a
@@ -51,7 +51,8 @@ session; a begun job is finished whole before another starts (begun sorts it fir
    anything unclear is one question, never a stop.
 After every step the subjob's state and notes are updated (running while the session works
 on it); a finished one is ticked by work done (its usage: zig run agent/tool/work.zig -- --help).
-1. plan in the planner role, a few lines; matching playbook (ideas, art, sound, verify, 3d-pixel).
+1. plan in the planner role, a few lines, then session.zig -- take (rules.txt parallel sessions);
+   matching playbook (ideas, art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
 4. zig run agent/tool/gate.zig (--gpu after render changes); red: fix, never hand back.

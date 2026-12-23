@@ -56,7 +56,8 @@ fn limits_below(tokens: u64) usize {
     return count;
 }
 
-fn tail_of(io: std.Io, gpa: std.mem.Allocator, path: []const u8) ![]const u8 {
+/// a transcript's last part, enough to hold its last answer
+pub fn tail_of(io: std.Io, gpa: std.mem.Allocator, path: []const u8) ![]const u8 {
     const file = try std.Io.Dir.cwd().openFile(io, path, .{});
     defer file.close(io);
     const length = try file.length(io);

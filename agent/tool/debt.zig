@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const store = @import("store.zig");
+const hold = @import("session/hold.zig");
 const shell = @import("shell.zig");
 
 const usage =
@@ -144,6 +145,8 @@ pub fn check(
     secs: f64,
 ) !void {
     if (looped(cmd)) return;
+    // another session shares the cpu and the gate's turn: the time is not the command's own
+    if ((try hold.others(io, gpa, root, try hold.current(io, gpa))).len > 0) return;
     const budgets = store.load(Budgets, io, gpa, root, budgets_path) catch
         Budgets{};
     const budget = budget_for_compound(budgets.budgets, cmd);
@@ -159,6 +162,8 @@ pub fn note(
     secs: f64,
     budget: f64,
 ) !void {
+    const turn = try store.lock(io, root, "debt");
+    defer turn.close(io);
     const debt = store.load(Entries, io, gpa, root, path) catch Entries{};
     const at = try store.now(io, gpa);
     var entries: std.ArrayList(Entry) = .empty;

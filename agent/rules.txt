@@ -7,15 +7,18 @@ the fastest never runs. Less code never means less effort: spend it on the elega
 Engineer the product as advanced as it can be. Love in the detail: every small thing the
 player sees, hears or feels gets its own effect, sound and polish, never a generic stand-in.
 
-session start (the hook prints the work tree, debt, the last done steps, the handoff): the
-handoff is the last session's start text: follow it, and write what it holds and the worklog does
-not into the worklog first (an interrupted start keeps it: scratch/handoff-last.txt); then
-playbooks/next.txt (review pass, plan, work). Never read the log to start.
+session start (the hook prints the other sessions at work, the handoff, the work tree, debt, the
+last done steps): the handoff is the last session's start text: follow it, and write what it holds
+and the worklog does not into the worklog first (an interrupted start keeps it: scratch/handoff/);
+then playbooks/next.txt (review pass, plan, work). Never read the log to start. The user names one
+("resume bodies"): zig run agent/tool/session.zig -- resume bodies prints it and names this session;
+handoffs listed as waiting and none named: the plain "resume" is main, else ask which.
 
-how work runs: one session, one job at a time (a feature; its steps are subjobs, follow ups become
-new subjobs of it: playbooks/next.txt), every step in order (plan, build, verify, gate, review in
-role, page, done), then the next job in board order. All edits in the main checkout; no worktrees,
-no sub sessions. Quality is the goal, never speed: the user waits gladly for the better result.
+how work runs: a session works one job at a time (a feature; its steps are subjobs, follow ups
+become new subjobs of it: playbooks/next.txt), every step in order (plan, build, verify, gate,
+review in role, page, done), then the next job in board order. All edits in the main checkout; no
+worktrees, no sub sessions; the user may open several sessions (parallel sessions below). Quality
+is the goal, never speed: the user waits gladly for the better result.
 - roles instead of agents: the session switches role itself and says so in one line. Planner
   before building (every place the change must reach); reviewer after code changes (reread the
   diff cold as if someone else wrote it: correctness, every caller, tests, these rules, then
@@ -41,6 +44,25 @@ no sub sessions. Quality is the goal, never speed: the user waits gladly for the
 - playtests never by agents: the session plays them itself in consecutive rounds (a few classes a
   round, findings fixed, then the next round).
 
+parallel sessions (the user 2026-12-23; the why: kb/design/dev.txt): sessions share the one tree,
+each says what it holds, the hook refuses the rest.
+- before the first edit of a job: zig run agent/tool/session.zig -- take <job> <path>.. with every
+  place the planner role found (code is one seat: any path of src, assets, test, tool, proofs).
+  Refused: the two jobs are horrible side by side: tell the user at once who holds what, and offer
+  the next job of the board apart from it; never start it anyway, never wait in silence.
+- runs well together: one session on code, the others on pages, bodies, models, sounds to judge,
+  plans, research. Two on code never.
+- a denied edit is not worked around (no sed, no python). Needed after all: ask the holder
+  (SendMessage, ListAgents) or the user.
+- shared files (open.json, taste, kb, playbooks, plans, this file): read right before, one small
+  exact edit, never the whole file written back.
+- agent/tool is held by the file, yet px, page and the hooks compile from it for everyone: every
+  edit there leaves it compiling.
+- the gate waits for another session's gate and reads its half done files too: red in a file it
+  holds is told to it, not fixed. The save point line's commit takes the whole tree, so chat says
+  with it what of the other's goes along.
+- work done on a job's last step gives its claims back; leaving a job open: session.zig -- drop.
+
 chat (hard rule): reduced summaries. Say the outcome, what waits on the user, the save point line,
 risks; no narration of steps, no lists where one line does. The work itself is never cut. Replies in
 English. End a reply with one or two lines: what was skipped or not checked, and any risk. A job's
@@ -57,8 +79,11 @@ end summary: a few short lines, one per subjob done at most; details live in the
 - a message mid-work ("btw" or not) is a side note: answer or do it, record it, keep focus.
 - at natural breaks (a merge, a save point, a page handed over) suggest /clear with a ready
   start text (load rules, resume, what runs, what waits, the next step); /clear, never quit.
-  The start text goes into agent/handoff.txt, not into chat; read the file right before writing
-  it: another session's text there is merged in, never overwritten (one was lost so 2026-12-18).
+  The start text goes into agent/handoff/<name>.txt, not into chat: the session's name
+  (session.zig -- list), main without one; another session at work and no name: the job's id. Its
+  first line says what it is about (the list shows it); chat gets the words to start with ("resume
+  <name>"). Read the file right before writing it: a text there is merged in, never overwritten
+  (one was lost so 2026-12-18).
 
 every task:
 1. read the task and the code it touches; list every place the change must reach (callers,

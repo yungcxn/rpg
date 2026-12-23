@@ -162,16 +162,19 @@ gates (all green before done): zig run agent/tool/gate.zig
 - never run test/ctl/stress.txt or big stress loads unless the user asks (a heavy run
   crashed the user's system once).
 
-hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints the handoff (moved to
-scratch/handoff-last.txt), work tree --short, the debt count with the last 3 days' entries and the
-last done steps, and brings up the board; PostToolUse tells zig fmt and textlint hits in the files a
-call changed and the context size past 250k and 400k, and notes slow Bash calls as debt;
+hooks (.claude/settings.json, agent/tool/hook.zig): SessionStart prints the other sessions at work,
+the handoff (moved to scratch/handoff/), work tree --short, the debt count with the last 3 days'
+entries and the last done steps, and brings up the board; PreToolUse claims an edit's file for the
+session and refuses it where another works (rules.txt parallel sessions); PostToolUse tells zig fmt
+and textlint hits in the files a call changed and the context size past 250k and 400k, and notes
+slow Bash calls as debt;
 Stop sends the agent back while a review page in agent/pages has no open.json entry (pages were
 forgotten); no gate check there (the session runs the gate itself, rules.txt every task 7).
 
 tools (kb/design/code.txt tools): zig run agent/tool/<tool>.zig -- --help prints each one's
 usage, the one place it lives (px: zig build px -- help); test: zig test agent/tool/<tool>.zig;
 a tool's folder by its tool, shell.zig and store.zig the libs they share.
+- session: sessions side by side, their claims, handoffs by name (rules.txt parallel sessions).
 - gate: the gates above. debt: notes a slow run by hand. work: the worklog (status below).
 - ctl: drives the game (playbooks/ctl.txt); same_frame: offscreen equals window, pixel for pixel.
 - layer, style, dead, textlint: the lints (kb/design/code.txt), ratcheted by <tool>/allow.txt;
@@ -220,7 +223,7 @@ status (agent/):
 - json files are pretty printed, one field a line, so diffs stay small.
 - drafts/: raw outputs of old jobs that open entries point at (textlint skips them).
 - agent/workfiles/art/picks/: the picked looks as the user saw them, native px (playbooks/art.txt).
-- scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
+- scratch/ (temporary files), pages/ (review pages) and handoff/ (rules.txt) are git ignored.
 
 playbooks: next (the self-planning loop), ideas (finding a new look, mechanic or sound), art (every
 visual and sound, the critic role, guards), 3d-pixel, pixel-art (sheet facts, normals, elevation),

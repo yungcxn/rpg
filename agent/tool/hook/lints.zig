@@ -16,13 +16,6 @@ const max_lines = 20;
 // a file's change time against the call's start: the hook's own start and clock grain
 const slack_ms = 500;
 
-/// the path below the checkout when a lint reads such a file, else null
-pub fn covered(checkout: []const u8, path: []const u8) ?[]const u8 {
-    const below = std.mem.cutPrefix(u8, path, checkout) orelse return null;
-    const sub = std.mem.cutPrefix(u8, below, "/") orelse return null;
-    return if (is_covered(sub)) sub else null;
-}
-
 fn is_covered(sub: []const u8) bool {
     const read = for (exts) |ext| {
         if (std.mem.endsWith(u8, sub, ext)) break true;
@@ -32,7 +25,14 @@ fn is_covered(sub: []const u8) bool {
     return false;
 }
 
-/// the covered files a shell command changed: dirty or new in git, changed since it started
+/// the files a lint reads among these
+pub fn covered_of(gpa: std.mem.Allocator, paths: []const []const u8) ![]const []const u8 {
+    var kept: std.ArrayList([]const u8) = .empty;
+    for (paths) |path| if (is_covered(path)) try kept.append(gpa, path);
+    return kept.items;
+}
+
+/// the files changed while a shell command ran: dirty or new in git, changed since it started
 pub fn changed_by_command(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -61,8 +61,8 @@ fn changed_since(
     var changed: std.ArrayList([]const u8) = .empty;
     var entries = std.mem.tokenizeScalar(u8, status, 0);
     while (entries.next()) |entry| {
-        if (entry.len <= mark or !is_covered(entry[mark..])) continue;
-        // a deleted file has nothing to lint
+        if (entry.len <= mark) continue;
+        // a deleted file has no time left to tell
         const stat = root.statFile(io, entry[mark..], .{}) catch continue;
         // ctime: a moved file keeps its mtime
         if (stat.ctime.nanoseconds >= start) try changed.append(gpa, entry[mark..]);
@@ -111,15 +111,12 @@ fn after_path(line: []const u8, touched: []const []const u8) ?[]const u8 {
     return null;
 }
 
-test "covered: only files below the checkout a lint reads" {
-    const checkout = "/home/x/rpg";
-    try std.testing.expectEqualStrings("src/a.zig", covered(checkout, "/home/x/rpg/src/a.zig").?);
-    try std.testing.expect(covered(checkout, "/home/x/rpg/build.zig") != null);
-    try std.testing.expect(covered(checkout, "/home/x/rpg/agent/kb/perf.txt") != null);
-    try std.testing.expect(covered(checkout, "/home/x/rpg/agent/open.json") == null);
-    try std.testing.expect(covered(checkout, "/home/x/rpg/README.txt") == null);
-    try std.testing.expect(covered(checkout, "/home/x/rpg2/src/a.zig") == null);
-    try std.testing.expect(covered(checkout, "/tmp/src/a.zig") == null);
+test "is_covered: only files a lint reads" {
+    try std.testing.expect(is_covered("src/a.zig"));
+    try std.testing.expect(is_covered("build.zig"));
+    try std.testing.expect(is_covered("agent/kb/perf.txt"));
+    try std.testing.expect(!is_covered("agent/open.json"));
+    try std.testing.expect(!is_covered("README.txt"));
 }
 
 test "hits: the touched files' lines alone, an unformatted file says so, long lists cut" {
@@ -139,7 +136,7 @@ test "hits: the touched files' lines alone, an unformatted file says so, long li
     try std.testing.expect(std.mem.endsWith(u8, cut, "101 cols\nand 3 more\n"));
 }
 
-test "changed_since: files of the call's time, not older, deleted or uncovered ones" {
+test "changed_since: files of the call's time, not older or deleted; lints cover a part" {
     const io = std.testing.io;
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();
@@ -151,8 +148,10 @@ test "changed_since: files of the call's time, not older, deleted or uncovered o
     try tmp.dir.writeFile(io, .{ .sub_path = "src/a.png", .data = "" });
     const status = " M src/a b.zig\x00 D src/gone.zig\x00?? src/a.png\x00";
     const changed = try changed_since(io, gpa, tmp.dir, status, 0);
-    try std.testing.expectEqual(1, changed.len);
-    try std.testing.expectEqualStrings("src/a b.zig", changed[0]);
+    try std.testing.expectEqual(2, changed.len);
+    const linted = try covered_of(gpa, changed);
+    try std.testing.expectEqual(1, linted.len);
+    try std.testing.expectEqualStrings("src/a b.zig", linted[0]);
     const later = std.Io.Clock.real.now(io).nanoseconds + std.time.ns_per_hour;
     try std.testing.expectEqual(0, (try changed_since(io, gpa, tmp.dir, status, later)).len);
 }

@@ -6,6 +6,7 @@ const std = @import("std");
 const debt = @import("debt.zig");
 const store = @import("store.zig");
 const shell = @import("shell.zig");
+const hold = @import("session/hold.zig");
 const lint = @import("work/lint.zig");
 const history = @import("work/history.zig");
 
@@ -109,6 +110,8 @@ fn run(init: std.process.Init) !void {
     defer out.flush() catch {};
     const root = std.Io.Dir.cwd();
     const cmd = if (args.len > 1) args[1] else "";
+    const turn = if (writes(cmd)) try store.lock(io, root, "worklog") else null;
+    defer if (turn) |file| file.close(io);
     if (std.mem.eql(u8, cmd, "now")) {
         try out.print("{s}\n", .{try store.now(io, arena)});
     } else if (std.mem.eql(u8, cmd, "tree")) {
@@ -144,6 +147,13 @@ fn run(init: std.process.Init) !void {
         const pages = root.openDir(io, pages_path, .{}) catch null;
         if (try lint.all(arena, io, root, pages, out) != 0) return error.Failed;
     } else return error.Usage;
+}
+
+/// the commands that read, change and write the worklog or the pending steps
+fn writes(cmd: []const u8) bool {
+    for ([_][]const u8{ "fmt", "done", "body", "committed" }) |name|
+        if (std.mem.eql(u8, cmd, name)) return true;
+    return false;
 }
 
 /// an after edge: the job, the job it waits on; unknown ids are skipped (lint names them)
@@ -407,6 +417,8 @@ fn can_start(state: State) bool {
 fn format(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir) !void {
     const open = try sorted(gpa, try store.load(Open, io, gpa, root, open_path));
     try root.writeFile(io, .{ .sub_path = open_path, .data = try store.render(gpa, open) });
+    const turn = try store.lock(io, root, "debt");
+    defer turn.close(io);
     const slow = try store.load(debt.Entries, io, gpa, root, debt.path);
     try root.writeFile(io, .{ .sub_path = debt.path, .data = try store.render(gpa, slow) });
     const budgets = try store.load(debt.Budgets, io, gpa, root, debt.budgets_path);
@@ -530,7 +542,8 @@ fn check_shots(
     }
 }
 
-/// the step joins agent/pending.jsonl with the files changed since the step before (or HEAD)
+/// the step joins agent/pending.jsonl with the files this session changed since its step before
+/// (or HEAD); a closed job's claims go
 fn record(
     io: std.Io,
     gpa: std.mem.Allocator,
@@ -539,18 +552,23 @@ fn record(
     step: history.Pending,
 ) !void {
     const lines = try history.load_pending(io, gpa, root);
-    const last_tree = if (lines.len == 0) "" else lines[lines.len - 1].tree;
-    const before = if (last_tree.len == 0) null else last_tree;
+    const me = try hold.current(io, gpa);
     var line = step;
+    if (me) |id| line.by = try std.fmt.allocPrint(gpa, "{d}-{d}", .{ id.pid, id.born });
+    const before = history.last_tree(lines, line.by);
     // open.json is ticked already: a failed snapshot keeps the step, without its files
     if (history.snapshot(io, gpa, root, env, before)) |snap| {
         line.tree = snap.tree;
-        line.files = snap.files;
+        const others = try hold.others(io, gpa, root, me);
+        line.files = try history.own_files(gpa, snap.files, lines, line.by, others);
     } else |err| {
         std.debug.print("work done {s}: no file list ({s})\n", .{ step.id, @errorName(err) });
     }
     const all = try std.mem.concat(gpa, history.Pending, &.{ lines, &.{line} });
     try history.save_pending(io, gpa, root, all);
+    const id = me orelse return;
+    const state = try hold.state_of(io, gpa, root, id);
+    if (step.closes and std.mem.eql(u8, state.job, step.job)) try hold.drop(io, gpa, root, id);
 }
 
 /// the ids a close names after "next: "

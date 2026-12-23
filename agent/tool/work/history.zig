@@ -4,6 +4,7 @@
 // ignored), prepare-commit-msg writes the pending steps into the body, post-commit drops those
 // HEAD's message holds; every reader parses bodies here, the old done.jsonl form too
 const std = @import("std");
+const hold = @import("../session/hold.zig");
 
 pub const pending_path = "agent/pending.jsonl";
 pub const max_plain = 120;
@@ -12,7 +13,7 @@ pub const max_files = 40;
 const side_index = "agent/scratch/history/index";
 
 /// a finished step until it is committed; tree is the work tree's git tree at the close, the
-/// next step's files are what changed since
+/// next step's files are what changed since; by is the session that closed it
 pub const Pending = struct {
     at: []const u8,
     id: []const u8,
@@ -21,6 +22,7 @@ pub const Pending = struct {
     plain: []const u8,
     note: []const u8,
     tree: []const u8 = "",
+    by: []const u8 = "",
     files: []const []const u8 = &.{},
     no_shot: ?[]const u8 = null,
     // the job's last step: the job closes with it
@@ -75,6 +77,42 @@ pub fn save_pending(
         try text.append(gpa, '\n');
     }
     try root.writeFile(io, .{ .sub_path = pending_path, .data = text.items });
+}
+
+/// the tree of the session's last pending step, null when it has none: since then its files count
+pub fn last_tree(lines: []const Pending, by: []const u8) ?[]const u8 {
+    var i = lines.len;
+    while (i > 0) : (i -= 1) {
+        const line = lines[i - 1];
+        if (line.tree.len > 0 and std.mem.eql(u8, line.by, by)) return line.tree;
+    }
+    return null;
+}
+
+/// the changed files without another session's: what it holds, or named in a pending step of its
+pub fn own_files(
+    gpa: std.mem.Allocator,
+    files: []const []const u8,
+    lines: []const Pending,
+    by: []const u8,
+    others: []const hold.Session,
+) ![]const []const u8 {
+    var own: std.ArrayList([]const u8) = .empty;
+    for (files) |path| {
+        if (hold.holder_of(others, path) != null or in_step_of_another(lines, by, path)) continue;
+        try own.append(gpa, path);
+    }
+    return own.items;
+}
+
+// a shared file (open.json, the kb) is in everyone's steps
+fn in_step_of_another(lines: []const Pending, by: []const u8, path: []const u8) bool {
+    if (hold.area_of(path) == null) return false;
+    for (lines) |line| {
+        if (std.mem.eql(u8, line.by, by)) continue;
+        for (line.files) |file| if (std.mem.eql(u8, file, path)) return true;
+    }
+    return false;
 }
 
 /// the work tree as a git tree, through a copy of the index (the real one is never touched),
@@ -548,4 +586,34 @@ test "snapshot: the files since the last tree, the real index untouched" {
     try t.expectEqualStrings("new.txt", second.files[0]);
     const real_index = try git(io, gpa, tmp.dir, &env, &.{ "diff", "--cached", "--name-only" });
     try t.expectEqualStrings("", real_index);
+}
+
+test "two sessions' steps: each since its own last tree, without the other's files" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    var line: Pending = .{
+        .at = "x",
+        .id = "a",
+        .job = "a",
+        .job_title = "t",
+        .plain = "p",
+        .note = "",
+        .tree = "tree-a",
+        .by = "1-1",
+        .files = &.{ "src/a.zig", "agent/open.json" },
+    };
+    const first = line;
+    line.tree = "tree-b";
+    line.by = "2-2";
+    line.files = &.{"agent/web/b.js"};
+    const lines = [_]Pending{ first, line };
+    try std.testing.expectEqualStrings("tree-a", last_tree(&lines, "1-1").?);
+    try std.testing.expectEqual(null, last_tree(&lines, "3-3"));
+
+    const files = [_][]const u8{
+        "agent/open.json", "agent/web/c.js", "agent/web/b.js", "src/a.zig",
+    };
+    const other: hold.Session = .{ .pid = 1, .born = 1, .holds = &.{hold.code} };
+    const own = try own_files(arena.allocator(), &files, &lines, "3-3", &.{other});
+    try std.testing.expectEqualDeep(@as([]const []const u8, files[0..2]), own);
 }

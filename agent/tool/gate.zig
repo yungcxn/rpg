@@ -4,6 +4,7 @@ const std = @import("std");
 const debt = @import("debt.zig");
 const lints = @import("hook/lints.zig");
 const shell = @import("shell.zig");
+const store = @import("store.zig");
 
 // the tree's fingerprint after a green gate --full --gpu: a full run on it again is skipped
 const full_stamp_path = ".zig-cache/agent-gate-full";
@@ -20,7 +21,7 @@ const usage =
     \\  every other step in parallel, the timed ones alone, the gpu tests last
     \\  prints only the failing steps (fail lines, output tail) and the verdict; every step's line
     \\  is in agent/scratch/gate.log, a failing step's whole output in agent/scratch/gate-fail/;
-    \\  slow steps are noted as debt (debt.zig)
+    \\  slow steps are noted as debt (debt.zig); waits while another session's gate runs
     \\  a step runs only when its inputs changed: the build when compiled files did, the golden
     \\  run when src, assets or tests did, a changed agent tool its tests
     \\  --gpu: the gpu live tests offscreen on the real gpu (after render changes)
@@ -104,6 +105,9 @@ fn run(init: std.process.Init) !void {
             options.perf = true;
         } else return error.Usage;
     }
+    // one gate at a time over all sessions: they share the log, ./rpg and the timed steps' cpu
+    const turn = try store.lock(io, root, "gate");
+    defer turn.close(io);
     const stamps = options.full and options.gpu;
     const start_print = if (stamps) try fingerprint(io, arena, root) else undefined;
     if (stamps and !options.perf) {

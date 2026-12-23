@@ -40,6 +40,17 @@ pub fn run(io: std.Io, gpa: std.mem.Allocator, line: []const u8) !Ran {
     return .{ .ok = ok, .out = try std.mem.concat(gpa, u8, &.{ result.stdout, result.stderr }) };
 }
 
+/// a process's file in /proc ("stat", "comm"), null when the process is gone; streamed, since
+/// their size reads as 0 and readFileAlloc takes them for empty
+pub fn proc_file(io: std.Io, gpa: std.mem.Allocator, pid: i32, comptime name: []const u8) !?[]u8 {
+    const path = try std.fmt.allocPrint(gpa, "/proc/{d}/" ++ name, .{pid});
+    const file = std.Io.Dir.openFileAbsolute(io, path, .{}) catch return null;
+    defer file.close(io);
+    var buffer: [1024]u8 = undefined;
+    var reader = file.readerStreaming(io, &buffer);
+    return reader.interface.allocRemaining(gpa, .unlimited) catch null;
+}
+
 /// the last n lines of a text, without its final newline
 pub fn tail(text: []const u8, count: usize) []const u8 {
     const t = std.mem.trimEnd(u8, text, "\n");
@@ -90,6 +101,16 @@ test "png_size reads the header" {
     try std.testing.expectEqual([2]u32{ 1280, 720 }, try png_size(head));
     const not_png = "P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d";
     try std.testing.expectError(error.NotPng, png_size(not_png));
+}
+
+test "proc_file reads a live process, null once it is gone" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const stat = (try proc_file(std.testing.io, gpa, std.os.linux.getpid(), "stat")).?;
+    try std.testing.expect(std.mem.indexOfScalar(u8, stat, ')') != null);
+    const no_pid = std.math.maxInt(i32);
+    try std.testing.expectEqual(null, try proc_file(std.testing.io, gpa, no_pid, "stat"));
 }
 
 test "argv splits on runs of spaces" {

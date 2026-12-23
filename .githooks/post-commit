@@ -13,6 +13,8 @@ zig run agent/tool/screenshot.zig -- --due >/dev/null 2>&1 ||
 	echo "post-commit: the README screenshot failed (zig run agent/tool/screenshot.zig)" >&2
 cap_kb=$((10 * 1024 * 1024))
 [ -d .zig-cache ] || exit 0
+# another session may build in it right now: the clear waits for a commit without one
+zig run agent/tool/session.zig -- alone >/dev/null 2>&1 || exit 0
 [ "$(du -sk .zig-cache | cut -f1)" -gt "$cap_kb" ] || exit 0
 trash=".zig-cache-trash-$$"
 mkdir "$trash" || exit 0

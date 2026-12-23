@@ -4,6 +4,8 @@ const std = @import("std");
 const board = @import("board.zig");
 const context = @import("hook/context.zig");
 const debt = @import("debt.zig");
+const handoff = @import("session/handoff.zig");
+const hold = @import("session/hold.zig");
 const lints = @import("hook/lints.zig");
 const shell = @import("shell.zig");
 const store = @import("store.zig");
@@ -13,8 +15,6 @@ const history = @import("work/history.zig");
 const done_tail = 5;
 const note_shown = 96;
 const debt_days = 3;
-const handoff_path = "agent/handoff.txt";
-const handoff_last_path = "agent/scratch/handoff-last.txt";
 const board_url = std.fmt.comptimePrint(
     "http://127.0.0.1:{d}/web/board.html",
     .{board.port},
@@ -26,7 +26,7 @@ const board_poll_ms = 100;
 const Input = struct {
     session_id: []const u8 = "",
     transcript_path: []const u8 = "",
-    // how a session starts: startup, clear, resume, compact
+    // how a session starts: startup, clear, resume, compact, fork
     source: []const u8 = "",
     tool_name: []const u8 = "",
     tool_input: struct {
@@ -41,13 +41,17 @@ const Input = struct {
 };
 
 const usage =
-    \\usage: zig run agent/tool/hook.zig -- start|post|stop < hook json
-    \\  start: the status as short context (the handoff, work tree --short, debt as a count and
-    \\         the entries of the last 3 days, the last done steps: pending, then git log);
-    \\         a new or cleared session's start moves agent/handoff.txt to
-    \\         agent/scratch/handoff-last.txt; brings up board.zig serving agent/ on its port
-    \\         (the board and the review pages under agent/pages), opens the board once when it
-    \\         was down
+    \\usage: zig run agent/tool/hook.zig -- start|pre|post|stop < hook json
+    \\  start: the status as short context (the other sessions at work, the handoff, work tree
+    \\         --short, debt as a count and the entries of the last 3 days, the last done steps:
+    \\         pending, then git log); a cleared session gets the handoff of its name, a new one
+    \\         main when it alone waits and no other session works; else a list; brings up board.zig
+    \\         serving agent/ on its port (the board and the review pages under agent/pages),
+    \\         opens the board once when it was down; a session sent to the background takes its
+    \\         name and claims along
+    \\  pre:   claims the file an edit is about to change for this session (session.zig), refuses
+    \\         it where another session works, and a git command that would throw away or move
+    \\         the other's uncommitted work
     \\  post:  tells the agent what zig fmt --check and textlint find in the files the call
     \\         changed (an edit's file; after Bash the dirty files changed while it ran), and
     \\         the session once past 250k and 400k tokens of context; a Bash call over its
@@ -85,11 +89,77 @@ fn run(init: std.process.Init) !void {
     });
     if (std.mem.eql(u8, args[1], "start")) {
         serve_board(io) catch |err| try out.print("board: {s}\n", .{@errorName(err)});
-        return start(io, arena, root, input.source, out);
+        return start(io, arena, root, input, out);
     }
+    if (std.mem.eql(u8, args[1], "pre")) return pre(io, arena, root, input, out);
     if (std.mem.eql(u8, args[1], "post")) return post(io, arena, root, input, out);
     if (std.mem.eql(u8, args[1], "stop")) return stop(io, arena, root, input);
     return error.Usage;
+}
+
+// these rewrite the work tree under every session at once
+const tree_commands = [_][]const u8{
+    "git stash", "git checkout", "git switch", "git restore", "git reset", "git clean",
+};
+
+fn pre(
+    io: std.Io,
+    gpa: std.mem.Allocator,
+    root: std.Io.Dir,
+    input: Input,
+    out: *std.Io.Writer,
+) !void {
+    const me = try hold.current(io, gpa) orelse return;
+    const command = input.tool_input.command;
+    if (command.len > 0) {
+        const asked = tree_command_in(command) orelse return;
+        const others = try hold.others(io, gpa, root, me);
+        if (others.len == 0) return;
+        return deny(gpa, out, others[0], try std.fmt.allocPrint(
+            gpa,
+            "{s} changes the work tree under another session's uncommitted work",
+            .{asked},
+        ));
+    }
+    const checkout = try std.process.currentPathAlloc(io, gpa);
+    const path = below(checkout, input.tool_input.file_path) orelse return;
+    const refusal = try hold.claim(io, gpa, root, me, .{ .paths = &.{path} }) orelse return;
+    const why = if (std.mem.eql(u8, refusal.what, hold.code))
+        "compiled code has one session at a time, it is taken"
+    else
+        "another session works on it";
+    const reason = try std.fmt.allocPrint(gpa, "{s}: {s}", .{ path, why });
+    return deny(gpa, out, refusal.holder, reason);
+}
+
+fn tree_command_in(command: []const u8) ?[]const u8 {
+    for (tree_commands) |tree_command|
+        if (std.mem.indexOf(u8, command, tree_command) != null) return tree_command;
+    return null;
+}
+
+/// the path below the checkout, null for a file elsewhere
+fn below(checkout: []const u8, path: []const u8) ?[]const u8 {
+    return std.mem.cutPrefix(u8, std.mem.cutPrefix(u8, path, checkout) orelse return null, "/");
+}
+
+fn deny(
+    gpa: std.mem.Allocator,
+    out: *std.Io.Writer,
+    holder: hold.Session,
+    reason: []const u8,
+) !void {
+    var text: std.Io.Writer.Allocating = .init(gpa);
+    try text.writer.print("{s}. held by ", .{reason});
+    try hold.print(holder, &text.writer);
+    try text.writer.writeAll("no way around it (no shell edit): agent/rules.txt parallel sessions");
+    try std.json.Stringify.value(.{
+        .hookSpecificOutput = .{
+            .hookEventName = "PreToolUse",
+            .permissionDecision = "deny",
+            .permissionDecisionReason = text.written(),
+        },
+    }, .{}, out);
 }
 
 fn post(
@@ -102,7 +172,13 @@ fn post(
     try note_slow(io, gpa, root, input);
 
     var told: std.Io.Writer.Allocating = .init(gpa);
-    const found = try lints.hits(io, gpa, try touched(io, gpa, root, input));
+    const files = try touched(io, gpa, root, input);
+    if (files.foreign.len > 0) try told.writer.print(
+        "changed while this call ran, held by another session: {s}\n" ++
+            "if this call wrote it: stop and tell the user; else the tree moved under it\n",
+        .{try std.mem.join(gpa, " ", files.foreign)},
+    );
+    const found = try lints.hits(io, gpa, try lints.covered_of(gpa, files.own));
     if (found.len > 0) {
         const head = "lints, files changed while this call ran (a parallel agent's too):\n";
         try told.writer.print("{s}{s}", .{ head, found });
@@ -123,19 +199,37 @@ fn note_slow(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input)
     try debt.check(io, gpa, root, input.tool_input.command, ms / 1000);
 }
 
-/// the files the call changed that a lint reads: an edit names its file, a command is asked of git
-fn touched(
-    io: std.Io,
-    gpa: std.mem.Allocator,
-    root: std.Io.Dir,
-    input: Input,
-) ![]const []const u8 {
-    if (input.tool_input.command.len > 0) {
-        return lints.changed_by_command(io, gpa, root, input.duration_ms orelse return &.{});
+/// what the call changed: an edit names its file, a command is asked of git; another session's
+/// files are told apart, the rest is this one's from now on
+const Touched = struct { own: []const []const u8 = &.{}, foreign: []const []const u8 = &.{} };
+
+fn touched(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !Touched {
+    if (input.tool_input.command.len == 0) {
+        const checkout = try std.process.currentPathAlloc(io, gpa);
+        const path = below(checkout, input.tool_input.file_path) orelse return .{};
+        return .{ .own = try gpa.dupe([]const u8, &.{path}) };
     }
-    const checkout = try std.process.currentPathAlloc(io, gpa);
-    const path = lints.covered(checkout, input.tool_input.file_path) orelse return &.{};
-    return gpa.dupe([]const u8, &.{path});
+    const ran_ms = input.duration_ms orelse return .{};
+    const changed = try lints.changed_by_command(io, gpa, root, ran_ms);
+    const me = try hold.current(io, gpa) orelse return .{ .own = changed };
+    const split = try apart(gpa, changed, try hold.others(io, gpa, root, me));
+    // lost only to a session that claimed one in this very moment: its next edit is refused
+    _ = try hold.claim(io, gpa, root, me, .{ .paths = split.own });
+    return split;
+}
+
+fn apart(
+    gpa: std.mem.Allocator,
+    paths: []const []const u8,
+    others: []const hold.Session,
+) !Touched {
+    var own: std.ArrayList([]const u8) = .empty;
+    var foreign: std.ArrayList([]const u8) = .empty;
+    for (paths) |path| {
+        const list = if (hold.holder_of(others, path) == null) &own else &foreign;
+        try list.append(gpa, path);
+    }
+    return .{ .own = own.items, .foreign = foreign.items };
 }
 
 /// the hook protocol's way to put text before the model without calling the tool call failed
@@ -147,6 +241,8 @@ fn tell(out: *std.Io.Writer, text: []const u8) !void {
 
 fn stop(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !void {
     if (input.stop_hook_active) return;
+    // a page without its entry may be another session's, half made
+    if ((try hold.others(io, gpa, root, try hold.current(io, gpa))).len > 0) return;
     const unlisted = try unlisted_pages(io, gpa, root);
     if (unlisted.len > 0) {
         std.debug.print(
@@ -170,8 +266,7 @@ fn shared_cpu(io: std.Io, gpa: std.mem.Allocator) !bool {
     while (try entries.next(io)) |entry| {
         const pid = std.fmt.parseInt(i32, entry.name, 10) catch continue;
         if (pid == parent) continue;
-        const path = try std.fmt.allocPrint(gpa, "{s}/comm", .{entry.name});
-        const comm = proc.readFileAlloc(io, path, gpa, .limited(64)) catch continue;
+        const comm = try shell.proc_file(io, gpa, pid, "comm") orelse continue;
         if (is_heavy(std.mem.trimEnd(u8, comm, "\n"))) return true;
     }
     return false;
@@ -219,10 +314,15 @@ fn start(
     io: std.Io,
     gpa: std.mem.Allocator,
     root: std.Io.Dir,
-    source: []const u8,
+    input: Input,
     out: *std.Io.Writer,
 ) !void {
-    try hand_over(io, gpa, root, source, out);
+    const id = try hold.current(io, gpa);
+    if (id) |me| {
+        const before = try continued(io, gpa, root, input);
+        try hold.begin(io, gpa, root, me, input.transcript_path, before);
+    }
+    try hand_over(io, gpa, root, id, input.source, out);
     if (store.load(work.Open, io, gpa, root, work.open_path)) |open| {
         try out.print("== {s} (work tree --short; the board shows the whole list)\n", .{
             work.open_path,
@@ -252,26 +352,51 @@ fn start(
     }
 }
 
-/// a new session gets the last one's start text, moved so none reads it twice and an interrupted
-/// start still finds it; a resumed or compacted session wrote it itself: it stays for the next
+/// the session whose conversation goes on in this one (sent to the background, its window's process
+/// stays): its transcript names the new session; a fork beside a running session is named nowhere
+fn continued(io: std.Io, gpa: std.mem.Allocator, root: std.Io.Dir, input: Input) !?hold.Session {
+    if (!std.mem.eql(u8, input.source, "fork") or input.session_id.len == 0) return null;
+    const mark = try std.fmt.allocPrint(gpa, "\"continuedInSessionId\":\"{s}\"", .{
+        input.session_id,
+    });
+    for (try hold.live(io, gpa, root)) |session| {
+        if (session.transcript.len == 0) continue;
+        const tail = context.tail_of(io, gpa, session.transcript) catch continue;
+        if (std.mem.indexOf(u8, tail, mark) != null) return session;
+    }
+    return null;
+}
+
+/// a cleared session gets the handoff of its own name or job; a new one the unnamed text, only
+/// when it alone waits and no other session is at work (else the user's first words say which
+/// text this window is for); the rest are listed. a resumed or compacted session wrote its own:
+/// it stays for the next
 fn hand_over(
     io: std.Io,
     gpa: std.mem.Allocator,
     root: std.Io.Dir,
+    id: ?hold.Id,
     source: []const u8,
     out: *std.Io.Writer,
 ) !void {
+    const others = try hold.others(io, gpa, root, id);
+    for (others) |other| {
+        try out.writeAll("== another session at work: ");
+        try hold.print(other, out);
+    }
     if (!std.mem.eql(u8, source, "startup") and !std.mem.eql(u8, source, "clear")) return;
-    const text = root.readFileAlloc(io, handoff_path, gpa, .unlimited) catch |err| switch (err) {
-        error.FileNotFound => return,
-        else => return err,
-    };
-    try out.print("== handoff, the last session's start text (now {s})\n{s}\n", .{
-        handoff_last_path, std.mem.trimEnd(u8, text, "\n"),
-    });
-    try out.flush();
-    try root.createDirPath(io, std.fs.path.dirname(handoff_last_path).?);
-    try root.rename(handoff_path, root, handoff_last_path, io);
+    if (id) |me| {
+        const state = try hold.state_of(io, gpa, root, me);
+        const own = if (state.name.len > 0) state.name else state.job;
+        if (own.len > 0 and try handoff.give(io, gpa, root, own, out)) {
+            return handoff.list(io, gpa, root, out);
+        }
+    }
+    const names = try handoff.names(io, gpa, root);
+    const only_unnamed = names.len == 1 and std.mem.eql(u8, names[0], handoff.unnamed);
+    if (only_unnamed and others.len == 0) {
+        _ = try handoff.give(io, gpa, root, handoff.unnamed, out);
+    } else try handoff.list(io, gpa, root, out);
 }
 
 /// the count, then a line for each entry since that day; the rest is read in the file
@@ -384,27 +509,66 @@ test "date_of: a unix time's day" {
     try std.testing.expectEqualStrings("2024-02-29", &date_of(1_709_164_800));
 }
 
-test "the handoff is told once to a new session and kept, a compacted one leaves it" {
+test "the unnamed handoff goes to a new session when it alone waits, a compacted one leaves it" {
     const io = std.testing.io;
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
     const gpa = arena.allocator();
-    try tmp.dir.createDirPath(io, "agent/scratch");
-    try tmp.dir.writeFile(io, .{ .sub_path = handoff_last_path, .data = "older\n" });
-    try tmp.dir.writeFile(io, .{ .sub_path = handoff_path, .data = "resume the bats\n" });
-    var buf: [256]u8 = undefined;
+    try tmp.dir.createDirPath(io, "agent/handoff");
+    try tmp.dir.writeFile(io, .{ .sub_path = "agent/handoff/main.txt", .data = "the bats\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "agent/handoff/pages.txt", .data = "pages\n" });
+    var buf: [512]u8 = undefined;
     var w: std.Io.Writer = .fixed(&buf);
-    try hand_over(io, gpa, tmp.dir, "compact", &w);
+    try hand_over(io, gpa, tmp.dir, null, "compact", &w);
     try std.testing.expectEqualStrings("", w.buffered());
-    try hand_over(io, gpa, tmp.dir, "clear", &w);
-    try std.testing.expect(std.mem.endsWith(u8, w.buffered(), ")\nresume the bats\n"));
-    const told = w.end;
-    try hand_over(io, gpa, tmp.dir, "startup", &w);
-    try std.testing.expectEqual(told, w.end);
-    const kept = try tmp.dir.readFileAlloc(io, handoff_last_path, gpa, .unlimited);
-    try std.testing.expectEqualStrings("resume the bats\n", kept);
+    try hand_over(io, gpa, tmp.dir, null, "startup", &w);
+    try std.testing.expect(std.mem.indexOf(u8, w.buffered(), "waiting: main: the bats\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, w.buffered(), "waiting: pages: pages\n") != null);
+
+    try tmp.dir.deleteFile(io, "agent/handoff/pages.txt");
+    try hand_over(io, gpa, tmp.dir, null, "startup", &w);
+    try std.testing.expect(std.mem.endsWith(u8, w.buffered(), ")\nthe bats\n"));
+}
+
+test "continued: only the session whose transcript names this one" {
+    const io = std.testing.io;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    const line = "{\"type\":\"continued-in\",\"continuedInSessionId\":\"new\"}\n{\"type\":\"x\"}\n";
+    try tmp.dir.writeFile(io, .{ .sub_path = "old.jsonl", .data = line });
+    const folder = try tmp.dir.realPathFileAlloc(io, ".", gpa);
+    const transcript = try std.fs.path.join(gpa, &.{ folder, "old.jsonl" });
+    const old = try hold.of_pid(io, gpa, std.os.linux.getpid());
+    try hold.begin(io, gpa, tmp.dir, old.?, transcript, null);
+
+    const fork: Input = .{ .session_id = "new", .source = "fork" };
+    const found = (try continued(io, gpa, tmp.dir, fork)).?;
+    try std.testing.expectEqual(old.?.pid, found.pid);
+    const other: Input = .{ .session_id = "beside", .source = "fork" };
+    try std.testing.expectEqual(null, try continued(io, gpa, tmp.dir, other));
+}
+
+test "apart: the other session's files, whatever part of the code it holds" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const other: hold.Session = .{ .pid = 1, .born = 1, .holds = &.{ hold.code, "agent/web/" } };
+    const paths = [_][]const u8{ "src/a.zig", "agent/web/b.js", "agent/kb/x.txt", "agent/y.zig" };
+    const split = try apart(arena.allocator(), &paths, &.{other});
+    try std.testing.expectEqualDeep(@as([]const []const u8, paths[0..2]), split.foreign);
+    try std.testing.expectEqualDeep(@as([]const []const u8, paths[2..]), split.own);
+}
+
+test "below, tree_command_in: files of the checkout, commands over the whole tree" {
+    try std.testing.expectEqualStrings("src/a.zig", below("/x/rpg", "/x/rpg/src/a.zig").?);
+    try std.testing.expectEqual(null, below("/x/rpg", "/x/rpg2/src/a.zig"));
+    try std.testing.expectEqual(null, below("/x/rpg", "/tmp/a.zig"));
+    try std.testing.expect(tree_command_in("cd x && git stash -u") != null);
+    try std.testing.expectEqual(null, tree_command_in("git status && git diff"));
 }
 
 test "tell: the text as the hook protocol's json" {
