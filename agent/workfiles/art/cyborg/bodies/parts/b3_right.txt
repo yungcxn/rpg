@@ -1,0 +1,68 @@
+like b2_right
+part pipe at 25 27 z 21 on trunk
+.kkk.
+kn1nk
+knnnk
+kkpnk
+.kpnk
+.kpnk
+.kpnk
+part pipe2 at 23 30 z 21 on trunk
+kkkk
+k11k
+knnk
+kpnk
+kpnk
+part head at 25 25 z 20
+......k.kkk...
+...kkkwkkwwk..
+..kkwwkkwkkkk.
+.kwwkwkkwkwwkk
+.kwkkkwkkkwkk.
+.kkwkkkkkowkk.
+kkkkoowwooook.
+.kkkkkkkkkkksk
+..kwwouuoWkosk
+..kkwowwwooook
+...kippppnnnk.
+part trunk at 26 36 z 3 move breath
+.kkkkkknnnnk
+kwwwkkkkk11k
+kwwwwwwkk22k
+kwwwwwwkkkkk
+.kwwwwwwwwkk
+.kwwwwwwwwk.
+.kkkkkkkkkk.
+part legs at 28 42 z 1
+knnkk
+knnkk
+knnkk
+kippk
+kippk
+part far at 33 42 z 0
+nkk.
+nkk.
+nkk.
+pnk.
+pnnk
+part shoulder at 24 33 z 21 on trunk
+.kkkkkk....
+kpniiipkkk.
+.kniipppnnk
+..knnnnnnnk
+..kiippnnnk
+...knnnnnkk
+part arm at 27 39 z 5 on trunk
+kip1p1kiiiik.
+kpp1p1ipnpnpk
+.knnnnppnpnpk
+..kkkkkpnpnpk
+.......kkkkk.
+part stub at 26 31 z 21 on trunk
+kipk
+kssk
+kpnk
+kpnk
+drop stub
+light 1 orrroooo
+light 2 sooossss

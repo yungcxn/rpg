@@ -1,6 +1,6 @@
-forms: the user's verdicts on the werewolf, the cyborg and what every form shares, newest last in
-each part. The vampire and the leopard have their own files; the patterns: agent/taste.txt; what was
-built: kb/design/forms.txt.
+forms: the user's verdicts on what every form shares, the new morphs and the werewolf, newest
+last in each part. Own files: cyborg, cyborg-weapons, vampire, vampire-sets, leopard; the
+patterns: agent/taste.txt; what was built: kb/design/forms.txt.
 
 every form (levels, change):
 2026-12-04 rule, levels: "more difference in there between levels so a level up feels rewarding"
@@ -26,6 +26,27 @@ every form (levels, change):
   level 1; wheels, coffins, held skulls, handstands: a story a level, not the hero better armed)
 2026-12-22 rule, size by level (softens 12-05 "no growth"): "size mustnt be really the same, if
   growing makes sense even by a pixel its okay, but needs to be took in account wrt mechanics"
+2026-12-23 mixed 17 ideas for new morphs, text only: "empty armor, the swift but as a colored
+  scarecrow, then a zombie. think about the zombie. and a skeleton horse. your ideas go in the wrong
+  direction" (wanted: dark figures known at one glance, the new thing in how they play; not wanted:
+  small animals and folk tales with a clever rule)
+2026-12-23 yes the second ten morph ideas, dark figures: "gargoyle yes, and a pirate, and a diver.
+  perfect. add them"
+2026-12-23 no the bodies of dragon and fighter: "redo all dragons and fighters their horrible"
+2026-12-23 mixed the other seven body pages: "add double of suggestions for each idea, but keep
+  those you have ofc" (ten sets where there were five; the picks come after)
+2026-12-23 rule bodies of human morphs: "those morphes with a real human should somehow use the base
+  skin like in cyborg" (drawn on the player's own px)
+2026-12-23 rule more suggestions: "a new suggestion should be different from all of those before and
+  distinct - through this we get the variety of suggestions high"; "original high quality non bugged
+  sprites! with creative research prestemming them"
+2026-12-23 rule dragon: "think about different dragon forms. there is no dragon without wings. also
+  think about wyverns"
+2026-12-23 no the vampire's bodies: "redo if possible vampire page, find 2s and 3s and new vamps
+  for the new half of batch"
+2026-12-23 rule a picked level look reaches everything: "make the levels compatible with all of the
+  rest like animations, fitting attacks and passives, new passives for the updates and tree
+  branches... etc. never forget follow up jobs and worklog adjustments"
 
 werewolf:
 2026-12-02 yes the umber wolf: "i want your umber wolf its really nice"; the one before it: way too
@@ -59,131 +80,6 @@ werewolf:
   the future aswell. its wrong and additionally too boring" (levels 2 and 3 only recolour one shape)
 2026-12-22 wish: "in wolf ideas page include a full weapons overhaul as we only have 1, and do wolf
   levels again aswell in parallel with the other morph jobs"
-
-cyborg:
-2026-12-03 rule the concept: "the lens can be better and go over the whole eye; the arm is nice but
-  the colors are not really special; a cyborg like zero, not like megaman, only as inspo, no direct
-  copy"
-2026-12-03 no cyborg2 (an arm and beam stamps drawn over the 3d body): "looks extremely fucked. left
-  is better"; "when i tell you something like this you should extremely worry about your graphical
-  generation setup and make it way better"
-2026-12-03 yes dawn: "the dawn cyborg is the best but change lens to the other eye"; the other side
-  "only a tiny bit for the cyborg" (a shoulder cap)
-2026-12-04 no the weapon levels: "not nice sadly. its not as creative. the detailing is okay. but
-  its not really creative and inspired from mmx across the board"; "even the loading anim can be
-  more detailed. especially the projectile should also grow in size and be animated with higher
-  levels having different styles"; the end hits need "more and better detailing"; the punch's load
-  "is shaking at the end thats too much movement"
-2026-12-04 mixed the dash "is nice, should be faster and more after images. the line on the ground
-  is ugly and the circle should be there when landing not from start"; later its levels are speed,
-  not length
-2026-12-04 mixed the cannon: "levels need to be way longer. then no laser thats ugly. just a way
-  more exaggerated projectile. and it can be also nonlinearly animated and nonlinearly moving
-  forward (slow to fast to emphasize heavyness). and levels 4 and 5 can be chargedwise more
-  exaggerated"; the punch: "loading anims for it are really nice"
-2026-12-05 no the saber: "i want much more visual change than you did. especially the sword from x
-  to z saber should be more curved. z saber should be fully curved with a extreme visual
-  schmiereffekt"; "the sword is extremely screwed at end. look more at mmx!! not directly a copy but
-  inspired"; "sword still extremely odd. why? is something odd with your setup?" (it was: a free 2d
-  overlay, not the game's blade pipeline)
-2026-12-05 mixed "the cyborg loading should not need a bar at top thats ugly"; the charge colours:
-  "blue should not be top level ... purple x red should be 5 purple x blue should be 4"
-2026-12-05 mixed "cyborg weapons are nice now. id like the projectile to be more complex for level 5
-  and the saber levels to be blue, red, green. its still not really clean more like a banana. its
-  the smear thats looking the bend not the sword per se"
-2026-12-05 mixed the cannon settled ("a stylistic merge of comet and orbit"); "the sabers are still
-  extremly boring. no difference besides color somehow and the smear is just a circle... make it
-  better. the thrust should also be a moving dash hit thats a dash that starts off fast and goes
-  slower like a ease out speeded non linear fuunc"
-2026-12-05 yes the saber's levels: "ribbon and lance. but lance should not be so weird at the edge
-  so much. effects are enough. maybe one pixel distanz arrow like rounding, and for level 3 2
-  pixels. thats perfect"
-2026-12-06 no, then yes the dash's afterimages: "looks laggy and just copies the player sprite.
-  thats not what we agreed upon"; "should have maybe 2 afterimages or 3 not soo much. and dithered,
-  not just blue. and i hope ofc really satisfying sound - also when landing a small sfx"; "dash
-  afterimages of cyborg is nice"
-2026-12-07 no the sounds: "the weapon sounds and the load sound can be WAY nicer! more fitting into
-  the direction mega man x x3 and mega man zero goes"; "cyborg dash should be pitched down"; "dash
-  is still quiking thats bad and charge is still too quiking. the arm cannon can even be more
-  exaggerated really research mega man sounds! same for punch and saber"
-2026-12-07 yes the sounds: "really nice sounds: id say charge with octave up and rest is nice. could
-  we maybe differ the different saber sounds aswell make the others more mighty and i hope you also
-  have planned differing overdrive punch sounds"
-2026-12-08 yes the side arm (B): "i want the one shown in B" (the free arm swings 0.6 with the
-  stride)
-2026-12-20 wish the blast's charge: "pls keep the wind drawn in idea for the cyborg ... for the
-  cyborg blast"
-2026-12-22 mixed the wheel in the arm: "the wheel is what i want, but not a fire ball should be shot
-  but rockets, not shot at the same time but in small time diffs. it levels with levels, we could
-  say 1 3 and 5, you need to make the graphics accordingly. yours would be the capability in level
-  2. and i want particles there and animations so multiple ideas for these again"
-2026-12-22 mixed the saber's ghosts: "ghost is a nice card idea" (Hitpast: taste/mechanics.txt), not
-  the heavy; "i want many different saber heavy and saber alternatives and move sets ideas. look
-  deeply into zero from the megaman x games across all games ... also the megaman zx and zero and
-  advent titles and get extremely creative there. as much different visual suggestions and ideas
-  with that are visually polished to look at as possible"
-2026-12-22 mixed the cannon's heavy: "keep the hung ball and back blast in the head, also show them
-  in the new page with way more and different and distinct ideas. but adjust the hung ball, it
-  should be a different projectile what usually will be shot at the charge levels, that projectile
-  should also be leveled (not chargeable) and the shoot animation should not a bodyslam, it should
-  be cooler, maybe a fist hit with a ionized fist"
-2026-12-22 mixed the punch's heavy, the arm let go: "same for the arm" (kept, beside way more ideas)
-2026-12-22 wish more cyborg weapons: "i want more weapon ideas that would fit. gen big inspirations
-  of said games and others aswell. get creative, original and even if needed esoteric"
-2026-12-22 yes the fins are the rockets, page cyborg-arsenal: "lets say fins are the rocket, and
-  they fly like that from above, not like D, but the smoke is braided at level 2 and triple braided
-  at level 3. i want those rockets be leveled as well with special particles. i want it a passive
-  ... a passive for all [weapons]"; "one hit gives 1 rocket, but they shoot when full"; "round robin
-  across those in range, sorted by hp count - lowest first"; the smokes "not so thick that would be
-  too much. but coloring and base effects are brlliant"
-2026-12-22 no the saber's eight heavies: "i still dont like those heavies they dont really fit as
-  is. look more into the mmx games and spinoffs at zero"; wish the saber's hits: "it does not slice
-  at once, it plays heavy impact frames and hits logically multiple times, as long as the hitbox
-  goes through the enemy, with a really satisfying heavy mechanic sound which is played per hit"
-2026-12-22 mixed the staff ("i like the staff, which is visually bugged and needs a overhaul") and
-  yes the fangs; wish sets of both to choose, combine and tune in next rounds
-2026-12-22 yes the hung ball: "really nice, maybe those 3 you now did could fit in level 1 wrt how
-  long you charge, and you get level 2 at level 2 and level 3 at three but you need to charge ofc
-  like the busters light aswell"; no the light shots: "adjust the light attacks graphics again i
-  fear they are a bit boring from what we did last weeks"
-2026-12-22 wish weapons like the buster: "leveling, specialties, mechanics, particles, animations,
-  stacks/effects etc. in multiple original and creative varieties. your current ideas there lack,
-  but keep marble i like that. build around that one for the first idea, the others ofc you do"
-2026-12-22 mixed the arm let go is the punch's heavy: "but please enhance the visuals thats a bit
-  boring, and allow weapon changeability in this frame like you show, and levels enhance its visuals
-  and length"; the punch's light visuals overhauled too; yes the hand of light and the hammer throw,
-  as "a weapon that is similar to the fist we currently have as a full alternative set"
-2026-12-22 yes the glass pipe: "glass pipe is crazily good. for heavy enemies i fear we should just
-  crash and not additionally trap the enemy in the glass sphere"
-2026-12-22 mixed the loose wheel: "i dont like the attacks and the visuals can be fine tuned"; the
-  umbrella: "i like the visuals extremely but the attacks seem not polished or thought through as
-  mechanics ingame"; the drill: "the base drill texture seems off but effects are nice"
-2026-12-22 no the bodies of level 2 and 3 (eaten, wheel, trophies, arm wakes, mane, hood): "horrible
-  and dont fit at all the style. cyborg should not really grow so much nd be so esoteric ... goofy"
-2026-12-22 mixed the bodies, round 2 (steel, furnace, mask, fists, captain, claw): "good ideas, will
-  look at them, but sprites are often misaligned and have visual bugs and inconsistencies" (drawn
-  rows sat 1 px right of the kept head, the arm sank a frame after the body)
-2026-12-22 yes the tuning fork: "really nice, visually nice aswell. again for that: all that needs
-  to be planned ahead"
-2026-12-22 rule ideas of weapons: "a well organized complete review page for each weapon and its
-  levels and specialties and what to choose for them etc...i want extreme high quality"
-2026-12-22 wish references for all weapons: "for weapons and attacks and mechanics are diablo and
-  poe also really excellent references. only a tip"
-2026-12-22 mixed the bodies, round 2 picked: "id like furnace and two fists. two fists is really
-  good as it fits better but i dont like the idea of two fists at the end. the base colors and
-  visuals is good on that. but nevertheless still misalignment is there!" (one heavy arm to the
-  end, the violet metal of Two Fists)
-2026-12-23 mixed 17 ideas for new morphs, text only: "empty armor, the swift but as a colored
-  scarecrow, then a zombie. think about the zombie. and a skeleton horse. your ideas go in the wrong
-  direction" (wanted: dark figures known at one glance, the new thing in how they play; not wanted:
-  small animals and folk tales with a clever rule)
-2026-12-23 yes the second ten morph ideas, dark figures: "gargoyle yes, and a pirate, and a diver.
-  perfect. add them"
-2026-12-23 no the bodies of dragon and fighter: "redo all dragons and fighters their horrible"
-2026-12-23 mixed the other seven body pages: "add double of suggestions for each idea, but keep
-  those you have ofc" (ten sets where there were five; the picks come after)
-2026-12-23 rule bodies of human morphs: "those morphes with a real human should somehow use the base
-  skin like in cyborg" (drawn on the player's own px)
-2026-12-23 rule more suggestions: "a new suggestion should be different from all of those before and
-  distinct - through this we get the variety of suggestions high"; "original high quality non bugged
-  sprites! with creative research prestemming them"
+2026-12-23 no the wolf's bodies, all five sets: "the werewolf should also be fulle redone with
+  levels 2 and 3, you may also suggest with level 1 for the new half of the batch"; "i did not
+  like that level 3 face changed so much" (one face through all levels)

@@ -1,0 +1,40 @@
+like d2_right
+like headrj
+part stacks at 25 27 z 21 on trunk
+.kkk.
+kw1wk
+kwwwk
+kkuwk
+.kuwk
+.kuwk
+.kuwk
+drop apron
+part stacks2 at 23 30 z 21 on trunk
+kkkk
+k11k
+kwwk
+kuwk
+kuwk
+part trunk at 26 36 z 3 move breath
+.kkkkkkkkkuk
+kwkkkkkkk33k
+kwkkkkkkk22k
+kwkkkkkkkkkk
+.kkkkkkkkkkk
+.kkkkkkkkkk.
+.kkkkkkkkkk.
+part skirt at 26 41 z 2 on trunk move lag
+kkkkkkkk
+.kwwkkkk
+.kwwkkk.
+.kkkkk..
+part shoulder at 24 33 z 21 on trunk
+.kkkkkk....
+kuwuuuukkk.
+.kwuuuuwwwk
+..ku1k1k1wk
+..kw1k1k1kk
+...kwwwwkk.
+light 1 oooossss
+light 2 sooossss
+light 3 ouuuoooo

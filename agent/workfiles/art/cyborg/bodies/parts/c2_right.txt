@@ -1,0 +1,51 @@
+like headr
+part neck at 29 35 z 1
+kkkkk
+kwwwk
+kwwwk
+part far at 33 42 z 0
+wkk.
+wkk.
+wkk.
+nnk.
+nnnk
+part legs at 28 42 z 1
+kwwkk
+kwwkk
+kwwkk
+knnnk
+knnnk
+part trunk at 26 36 z 3 move breath
+.kkkkkrrrrk.
+kwwwkkkkssrk
+kwwwwwwkpppk
+kwwwwwwppnnk
+.kwwwwwwwwkk
+.kwwwwwwwwk.
+.kkkkkkkkkk.
+part shoulder at 27 33 z 21 on trunk
+.kkkk...
+kiiipkk.
+kiipppnk
+kippnnnk
+kssssssk
+.knnnnk.
+part arm at 27 39 z 5 on trunk
+.kippnkkkkkkk
+.kiippnkiiiik
+.kkpppnipnpnk
+..kknnnppnpnk
+....kkkkpnpnk
+........kkkk.
+part cape at 23 35 z 4 on trunk
+..pnn
+..pnn
+..pnn
+part tail at 22 38 z 4 on cape move lag
+..pnnnk
+..pnnnk
+.pnnnnk
+.pnnpnk
+.kk.kk.
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+beat lag 0,0 0,0 0,0 0,0 0,-1 0,0 0,0 0,1

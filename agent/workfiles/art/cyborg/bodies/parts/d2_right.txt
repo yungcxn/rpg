@@ -1,0 +1,50 @@
+like headr
+part stacks at 23 29 z 21 on trunk
+.kkkk.
+kw11wk
+kuwwwk
+.kuwk.
+.kuwk.
+.kuwk.
+part neck at 29 35 z 1
+kkkkk
+kwwwk
+kwwwk
+part far at 33 42 z 0
+wkk.
+wkk.
+wkk.
+wwk.
+wwwk
+part legs at 28 42 z 1
+kwwkk
+kwwkk
+kwwkk
+kuwwk
+kuwwk
+part trunk at 26 36 z 3 move breath
+.kkkkkrrrrk.
+kwkkkkkkrrkk
+kwkkkkkkkuuk
+kwkkkkkkuuuk
+.kkkkkkkuukk
+.kkkkkkkkkk.
+.kkkkkkkkkk.
+part apron at 31 42 z 2 on trunk move lag
+kuuuwk
+kuuwwk
+.kkkk.
+part shoulder at 24 34 z 21 on trunk
+.kkkkkkkkk.
+kuwuuuuwwwk
+.kku1k1k1wk
+..kw1k1k1kk
+...kwwwwkk.
+part arm at 27 39 z 5 on trunk
+.kuwwkkkkkkk.
+.kuooossuuuwk
+.kkwwwssuwuwk
+..kkwwwwuwuwk
+....kkkkuwuwk
+........kkkk.
+light 1 soooosss

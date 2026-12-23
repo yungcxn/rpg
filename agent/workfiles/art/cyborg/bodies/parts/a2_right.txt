@@ -1,0 +1,39 @@
+like headr
+part neck at 29 35 z 1
+kkkkk
+kwwwk
+kwwwk
+part far at 33 42 z 0
+nkk.
+nkk.
+nkk.
+wwk.
+wwwk
+part legs at 28 42 z 1
+knnkk
+knnkk
+knnkk
+kuwwk
+kuwwk
+part trunk at 26 36 z 3 move breath
+.kkkkkrrrrk.
+knnnkkkkrrkk
+knnnnnnkknnk
+knnnnnnnnnnk
+.knnnnnnnnkk
+.kwwwwwwwwk.
+.kkkkkkkkkk.
+part shoulder at 26 34 z 21 on trunk
+..kkkkk..
+.kiiippk.
+kiiippppk
+kiippppnk
+kipppnnnk
+.knnnnnk.
+part arm at 27 39 z 5 on trunk
+.kppnkkkkkkkk.
+.kiippssiiiik.
+.kkppppsipnpnk
+..kknnnuppnpnk
+....kkkkppnpnk
+........kkkkk.

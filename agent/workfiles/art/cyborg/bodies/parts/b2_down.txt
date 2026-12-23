@@ -1,0 +1,56 @@
+like headd
+part pipe at 20 29 z 5 on trunk
+.kkkkk
+kn11nk
+kpnnnk
+.kpnk.
+.kpnk.
+.kpnk.
+light 1 orrrosss
+part neck at 28 35 z 1
+kkkkkkkkk
+kkwwwwkkk
+kkwwwwkk.
+part legs at 28 42 z 0
+nnnkknnn
+nnkkkknn
+nnkkkknn
+wwwkkwww
+uuwkkuuw
+part trunk at 26 36 z 3 move breath
+kkkrrrrrkwww
+kuuwkrrkwwww
+kuuwwkkwwwwk
+kuuwwkkwwwwk
+kkwwwkkwwwkk
+.kkkksskkkk.
+part skirt at 26 41 z 2 on trunk move lag
+kuwwkkkkwwwk
+kuuwkkkkwwrk
+kuuwk..kwwrk
+.kkkk..kkkk.
+part shoulder at 19 34 z 6 on trunk
+kkkkkkkkk
+kiiippppk
+kiippppnk
+kipppnnnk
+kknnnnnkk
+part arm at 19 39 z 5 on trunk
+kpp1p1nk.
+kpp1p1nk.
+kiiippnkk
+kpnpnpnk.
+kpnpnpnk.
+.kkkkkk..
+part free at 35 34 z 5 on trunk
+.kkkk.
+kiippk
+wiippk
+kppnk.
+kknnk.
+part hand at 36 38 z 4 on free move lag
+kwwk
+kwwk
+kpnk
+kpnk
+.kk.

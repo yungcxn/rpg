@@ -1,0 +1,14 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part head at 25 25 z 20
+.....k.kk......
+....kukwukkk...
+.k.kwuuuwwuwk..
+kukuuuwuwuwuk..
+kwuuwuwwwuwwwk.
+.kwwwwwwwwwwk..
+.kwwwwowowowk..
+.kuwooookkouk..
+.kuowwokWrkkk..
+..kuWkokrrkkk..
+...kwoookkkkk..

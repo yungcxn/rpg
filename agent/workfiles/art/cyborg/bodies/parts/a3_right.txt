@@ -1,0 +1,49 @@
+like a2_right
+part head at 25 25 z 20
+......k.kkk...
+...kkkwkkwwk..
+..kkwwkkwkkkk.
+.kwwkwkkwkwwkk
+.kwkkkwkkkwkk.
+.kkwkkkkkowkk.
+kkkkoowwooook.
+.kkkkkkkkkkkrk
+..kwwouuoWkork
+..kkwowwwooook
+....kkkwwwwwk.
+light 1 rrrrriii
+part trunk at 26 36 z 3 move breath
+.kkkkkknnnnk
+kpppkkkkk11k
+kpppnnnkp11k
+kpppnnnnppnk
+.kppnnnnnnkk
+.knnnnnnnnk.
+.kkkkkkkkkk.
+part shoulder at 25 33 z 21 on trunk
+..kkkkk...
+.kiiiippk.
+.kiiippppk
+.kiipppppk
+.knnnnnnnk
+kiiippppnk
+kiippppnnk
+.knnnnnnk.
+part arm at 26 40 z 5 on trunk
+.kiippkssiiiik.
+.kkppppssipnpnk
+..kknnnuuppnpnk
+....kkkkkppnpnk
+.........kkkkk.
+part far at 33 42 z 0
+kkk.
+pnk.
+pnk.
+pnk.
+pnnk
+part legs at 28 42 z 1
+kkkkk
+kippk
+kppnk
+kppnk
+kpnnk

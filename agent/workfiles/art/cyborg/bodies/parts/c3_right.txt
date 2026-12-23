@@ -1,0 +1,56 @@
+like c2_right
+like headrn
+light 1 rrrrriii
+part collar at 26 32 z 22 on trunk
+kik
+kik
+kpk
+part trunk at 26 36 z 3 move breath
+.kkkkkkkkkkk
+kpppkkkkp11k
+kpppnnnkp11k
+kpppnnnnppnk
+.kwwwwwwwwkk
+.kkkkkssskk.
+.kkkkkkkkkk.
+part legs at 28 42 z 1
+knnkk
+kiiik
+kpppk
+knnnk
+knnnk
+part far at 33 42 z 0
+nkk.
+ppk.
+ppk.
+nnk.
+nnnk
+part shoulder at 26 33 z 21 on trunk
+.kkkkk...
+kiiiipkk.
+kiiipppnk
+ksssssssk
+kiipppnnk
+ksssssssk
+.knnnnnk.
+part cape at 23 34 z 4 on trunk
+..knk
+..pnk
+..pnk
+..pnk
+part tail at 22 38 z 4 on cape move lag
+..pnnk...
+..pnnnk..
+..pnnnk..
+..kpnnk..
+...kpnnk.
+....kkk..
+part arm at 27 39 z 5 on trunk
+.kkkkkkkkkkkk
+.kiippnkiiiik
+.kkpppnipnpnk
+..kknnnppnpnk
+....kkkkpnpnk
+........kkkk.
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,0
+beat lag 0,0 0,0 0,0 0,0 0,-1 0,0 0,0 0,1

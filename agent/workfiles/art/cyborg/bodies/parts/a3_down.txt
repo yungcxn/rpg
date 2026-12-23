@@ -1,0 +1,60 @@
+like a2_down
+part head at 25 25 z 20
+.....k.kk......
+....kwkkwkkk...
+.k.kkwwwkkwkk..
+kwkwwwkwkwkwk..
+kkwwkwkkkwkkkk.
+.kkkkkkkkkkkk..
+.kkkwwowowowk..
+.kwwooookkouk..
+.kwowwokWrkkk..
+..kuWkokrrkkk..
+...kwoookkkkk..
+light 1 rrrrriii
+part trunk at 26 36 z 3 move breath
+kknnkkkknnnn
+kiipk11kpnnn
+kiipp11ppnnk
+kpppnkkppnnk
+kkppnkkpnnkk
+.knnnkknnnk.
+.kkkkkkkkkk.
+part shoulder at 17 32 z 6 on trunk
+....kkkkkk.
+...kiiiippk
+..kiiippppk
+.kiiipppppk
+.knnnnnnnnk
+kiiipppppnk
+kiipppppnnk
+.knnnnnnnkk
+part arm at 18 40 z 5 on trunk
+.kssssskk
+.kiiippnk
+.kpnpnpnk
+.kpnpnpnk
+..kkkkkk.
+part free at 36 34 z 5 on trunk
+.kkkk.
+kiippk
+niippk
+kppnk.
+kknnk.
+part legs at 28 42 z 0
+kkkkkkkk
+ppnkkppn
+ppnkkppn
+ppnkkppn
+ppnkkppn
+part neck at 28 35 z 1
+kkkkkkkkk
+kkkkkkkkk
+kkkkkkkk.
+part hand at 37 38 z 4 on free move lag
+knnk
+knnk
+knnk
+kipk
+kipk
+.kk.

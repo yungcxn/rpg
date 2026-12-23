@@ -1,0 +1,12 @@
+part head at 25 25 z 20
+.....k.kk......
+....kwkkwkkk...
+.k.kkwwwkkwkk..
+kwkwwwkwkwkwk..
+kkwwkwkkkwkkkk.
+.kkkkkkkkkkkk..
+.kkkwwowowowk..
+.kwwooookkouk..
+.kwowwokWskkk..
+..kuWkoksskkk..
+...kuuuwwkkkk..

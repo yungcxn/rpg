@@ -59,6 +59,16 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   arm hangs from the middle of the trunk, both shoulders level, no limb level at the hips, a tail or
   pipe that reads as something else. An artist, the session's look, a fix round with named strips.
 
+- body sets that are really different (2026-12-23, 130 sets for 15 morphs): each set is one big
+  idea in the outline, written out before drawing (outline, head, levels, idle, risk) and laid
+  beside all others; flat black silhouettes first. scratch/bodies/apart.py measures what no check
+  did: two sets with one outline (over 0.86), a level that hardly changes it (over 0.95), a face
+  that is not the same px through the levels. Facing right fails first: round4/right.txt (true
+  profile, the near arm an own shape over the middle of the trunk, nothing at the front of the
+  hip). Five small things on a 12 px chest are camouflage: one flat trunk, three at most. A cold
+  critic a morph, then one fix round; a dropped idea gets a new one instead of polish. Most first
+  strips were under 4.
+
 4. route
 - character or creature: playbooks/3d-pixel.txt (blender model, raster), drawn heads.
 - prop or building: px shape specs (agent/workfiles/art/<name>.txt, kb/art.txt), kitbash from the

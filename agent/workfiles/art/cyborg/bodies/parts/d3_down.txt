@@ -1,0 +1,65 @@
+like d2_down
+like headdj
+part stacks at 20 27 z 4 on trunk
+.kkk.
+kw1wk
+kwwwk
+kuwk.
+kuwk.
+kuwk.
+kuwk.
+drop apron
+part stacks2 at 23 29 z 5 on trunk
+..k.
+kkkk
+k11k
+kwwk
+kuwk
+kuwk
+part trunk at 26 36 z 3 move breath
+kkkkkkkkkwww
+kwuuuuwwwwww
+kwk3333kwkkk
+kwk2222kwkkk
+kkk2222kwkkk
+.kkkkkkkkkk.
+part skirt at 28 41 z 2 on trunk move lag
+kkkkkkkk
+rrkkkkrr
+rrk..krr
+kkk..kkk
+part legs at 27 42 z 0
+kwwkkkkwwk
+kwwkkkkwwk
+kwwkkkkwwk
+.uuukkuuu.
+.uuukkuuu.
+part shoulder at 19 33 z 6 on trunk
+.kkkkkkkk
+kuuuuuwwk
+ku1k1k1kk
+kw1k1k1kk
+kwwwwwwkk
+.kkkkkkkk
+part free at 35 34 z 5 on trunk
+.kkkk.
+kuuuwk
+wuuwwk
+kuwwk.
+kkwwk.
+part hand at 36 38 z 4 on free move lag
+kwwk
+kwwk
+kuuk
+kuuk
+.kk.
+light 1 oooossss
+light 2 sooossss
+light 3 ouuuoooo
+part arm at 19 39 z 5 on trunk
+.kwwwwkk.
+.ksssskk.
+kuuuuwwkk
+kuwuwuwk.
+.kwuwuwk.
+.kkkkkk..

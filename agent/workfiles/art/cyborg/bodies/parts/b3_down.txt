@@ -1,0 +1,74 @@
+like b2_down
+part pipe at 20 27 z 4 on trunk
+.kkk.
+kn1nk
+knnnk
+kpnk.
+kpnk.
+kpnk.
+kpnk.
+part pipe2 at 23 29 z 5 on trunk
+..k.
+kkkk
+k11k
+knnk
+kpnk
+kpnk
+part head at 25 25 z 20
+.....k.kk......
+....kwkkwkkk...
+.k.kkwwwkkwkk..
+kwkwwwkwkwkwk..
+kkwwkwkkkwkkkk.
+.kkkkkkkkkkkk..
+.kkkwwowowowk..
+.kwwooookkouk..
+.kwowwokWskkk..
+..kpWkoksskkk..
+...kpppnnkkkk..
+part trunk at 26 36 z 3 move breath
+kkknnnnnnnnn
+kpk1k11k1nnn
+kpk2k22k2knk
+kpk2k22k2knk
+kkppppnnnnkk
+.kkkkkkkkkk.
+part skirt at 28 41 z 2 on trunk move lag
+kkkkkkkk
+rrkkkkrr
+rrk..krr
+kkk..kkk
+part legs at 27 42 z 0
+knnnkknnnk
+knnkkkknnk
+knnkkkknnk
+.pppkkppp.
+.pppkkppp.
+part shoulder at 19 33 z 6 on trunk
+.kkkkkkkk
+kiiippppk
+kiipppnnk
+knnnnnnnk
+kiippnnnk
+.knnnnnkk
+part arm at 19 39 z 5 on trunk
+kpp1p1nk.
+kpp1p1nk.
+kiiippnkk
+kinpnpnk.
+.knpnpnk.
+.kkkkkk..
+part free at 35 34 z 5 on trunk
+.kkkk.
+kiippk
+niippk
+kppnk.
+kknnk.
+part hand at 36 38 z 4 on free move lag
+kwwk
+kwwk
+kppk
+kppk
+.kk.
+light 1 orrroooo
+light 2 sooossss
