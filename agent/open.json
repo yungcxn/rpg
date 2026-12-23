@@ -1084,7 +1084,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -1257,7 +1257,7 @@
         {
           "id": "world-solid-bits",
           "title": "world: the wall grids as one bit a tile, ready for a map of a million tiles",
-          "state": "running",
+          "state": "done",
           "notes": [
             "engine data/bits.zig; a test 3 ns at 985k tiles, the std's set 2835 ns (copies itself)"
           ]
@@ -1265,7 +1265,7 @@
         {
           "id": "world-map-size",
           "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
-          "state": "running",
+          "state": "ready",
           "notes": [
             "985k tiles: the grids of baked.zig about 18 MB; read in place off the embedded blob",
             "source: workfiles/art/world/map.png, map_height.png; the steps: plans/world.txt build",
