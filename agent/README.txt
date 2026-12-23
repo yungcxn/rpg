@@ -222,9 +222,10 @@ status (agent/):
 - agent/workfiles/art/picks/: the picked looks as the user saw them, native px (playbooks/art.txt).
 - scratch/ (temporary files), pages/ (review pages) and handoff.txt (rules.txt) are git ignored.
 
-playbooks: next (the self-planning loop), art (every visual and sound, the critic role,
-guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify (walks, lean, fuzz),
-ctl (driving the live game), review (pages), agent-brief (what an agent gets).
+playbooks: next (the self-planning loop), ideas (finding a new look, mechanic or sound), art (every
+visual and sound, the critic role, guards), 3d-pixel, pixel-art (sheet facts, normals, elevation),
+verify (walks, lean, fuzz), ctl (driving the live game), review (pages), agent-brief (what an agent
+gets).
 
 kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: code (the general
 code rules) dev game sound combat weapons forms world ui): art (the user's rules, craft, grading,
@@ -233,5 +234,6 @@ lessons, chip references, reference recordings), references (picks per asset fro
 its catalog.txt per sheet), decided-against (ideas not picked), blade-atlas, comptime, debug-view,
 lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17, zig-spirv.
 plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-leopard form-fighter
-form-turtle form-dragon form-alien form-spider (the ideas per morph), combat, world, ui, sound,
-ideas.
+form-turtle form-dragon form-alien form-spider form-zombie form-armour
+form-scarecrow form-horse form-gargoyle form-pirate form-diver (the ideas per morph), combat,
+world, ui, sound, ideas.

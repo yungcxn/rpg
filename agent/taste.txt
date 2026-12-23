@@ -5,7 +5,8 @@ agent's own rubric. The critic walks both.
 
 files:
 - vampire (look, every set, Slash&Drink), vampire-sets (Batcall, Veinleash, Shadow, Bloodslash),
-  forms (werewolf, cyborg, levels, the change), leopard, player (body, roll, lift, casting)
+  forms (werewolf, cyborg, levels, the change), cyborg-weapons, leopard,
+  player (body, roll, lift, casting)
 - weapons (melee), ranged (Ebur, Kittygun), magic (scrolls, the glove), effects (particles, status
   signs, numbers), mechanics (fights, cards, tools)
 - creatures, world (ground, plants, houses, air), skill-tree, ui, sound (ambience, mix, parry,

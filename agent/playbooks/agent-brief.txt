@@ -7,7 +7,8 @@ every brief, in this order:
 1. who and where: an edit agent (or read only) on this repo; the model only when it is not the
    session's own.
 2. read first: agent/rules.txt, the few files that matter, the spec (a kept picture, a mockup strip,
-   a kb page) named as the spec.
+   a kb page) named as the spec. Open creative work: playbooks/ideas.txt too, the research
+   notes (it has no network) and what the other options are, so that its own lie apart from them.
 3. it owns exactly: the files. Everything else belongs to others working at the same time.
 4. the goal and why, the user's own words where they decide, what is already ruled out or decided.
 5. how good: the check it must pass itself, and what must bite (a test, a frame by frame compare).

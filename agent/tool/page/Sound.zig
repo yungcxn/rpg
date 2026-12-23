@@ -46,6 +46,13 @@ pub fn read(
     };
 }
 
+/// as its header counts it; 0 without a rate
+pub fn length_ms(self: Sound) u64 {
+    const bytes_a_second = std.mem.readInt(u32, self.wav[28..32], .little);
+    if (bytes_a_second == 0) return 0;
+    return (self.wav.len - header_len) * std.time.ms_per_s / bytes_a_second;
+}
+
 // "<name>.wav lufs=-18.4 .." a line
 fn lufs_of(measured: []const u8, name: []const u8) ?f32 {
     var lines = std.mem.tokenizeScalar(u8, measured, '\n');

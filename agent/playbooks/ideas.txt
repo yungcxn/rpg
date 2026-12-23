@@ -1,0 +1,57 @@
+ideas: how a new look, mechanic, sound, weapon, form or name is found (rules.txt creative work)
+
+When the look, play or sound is open. Not for tuning a picked idea, a named fix, or a form's levels
+(playbooks/art.txt step 3): there what was picked stands, and variety would be a fault.
+
+The open field (rules.txt original) holds for every step: "often ideas from other games can be
+really good. i just dont want to be in certain boundaries often" (the user 2026-12-23). No step here
+is a fence either.
+
+1. know the subject
+- the own first thoughts go down before any search, a line each: what is read first steers all that
+  comes after. They are often everybody's first thoughts too: that shows once the norm is known.
+- new to us (no kb page, no notes in agent/scratch/research/): research before the ideas are worked
+  out. The real thing (how it is built, moves, sounds, what is odd about it) and how three or more
+  games do it, modern and retro: what they do, why it works, what everybody repeats. Web search and
+  agent/reference; each note names its source, or says "from knowledge". Known already: read that.
+- what we have used ourselves (kb/design, the other forms and weapons) is a common way too;
+  kb/decided-against.txt holds what was not picked.
+
+2. find: more than needed, rough and cheap, a line each. Ways in, picked freely, mixed, none a duty;
+   when the ideas start to look alike, change the way in, not the details:
+- a game's idea carried over and made ours; the common ways set aside for a round; the norm turned
+  round for a reason; a hybrid of two or three known ideas; the subject itself (what only this one
+  could do); another field (nature, machines, film, a craft); a hard limit (one colour, one button,
+  no projectile); from the other end (the sound first, the mechanic first, the foe's side first).
+
+3. spread: several options are asked to choose from, so they lie far apart
+- a sentence each: what the player does, sees or hears here that no other option gives. Two
+  sentences that match: one of the two is replaced. Another colour, number or skin is no other idea.
+- a long list stays as wide at its end: each new idea, above all past the first 4 or 5, differs from
+  all before it, not only from the last.
+- far apart in idea, at home in the game: palette, style, dark fantasy and the hard rules hold for
+  all. Odd is not original: a figure (form, mob) is known at one glance, the new thing is how it
+  looks up close, moves, plays and sounds (2026-12-23: 17 clever folk tale morphs "go in the wrong
+  direction", gargoyle, pirate and diver "perfect"). Weapons and effects may go further out.
+- never a filler to reach a count: a dry well means another way in, more research, or saying so.
+- where it costs nothing, parts that can be mixed: the pick is often a part of a with a part of b.
+
+4. what differs, to look at, not to tick off
+- looks: outline, build, stance, how it moves, material, where the light sits, birth and end.
+- mechanics: what is pressed, when, and what is risked, spent and gained; where he stands and what
+  the foe does then; how it answers a small and a heavy foe; what a level changes in play, not in
+  numbers; how it feeds the stack, the other button, the group. The rules already set win
+  (kb/design/, taste/mechanics.txt); a new mechanic is the user's to decide.
+- sounds: what makes the sound (which thing, which material), its attack, how the pitch moves, its
+  rhythm, its layers and tail, what a level or a charge does to it. Louder or higher is no option.
+
+5. cut, then sketch, then finish
+- cut hard: boring? generic (it fits any other weapon or form as well)? against a verdict or a hard
+  rule? unreadable at 1x? unclear without a text? unfair? Each left has a sentence a player would
+  tell a friend. A plain idea that plays best may win: original is a means, good is the goal.
+- sketch before detail: a flat silhouette and the key pose, the move as blocks, a bare sound; all
+  side by side. What looks or sounds alike goes back to 2 now, before levels, facings and polish.
+- finish only what is left (three or more to choose from), each to the end; the critic walks the
+  whole set (playbooks/art.txt 5).
+- notes to agent/scratch/research/<topic>.txt: sources, common ways, ideas, why cut; lasting
+  findings to the kb, unpicked ideas to kb/decided-against.txt.

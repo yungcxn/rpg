@@ -15,21 +15,30 @@ const usage =
     \\  line); nothing is written while the spec has an error. --check then shoots each step's
     \\  first tab at its middle frame (or what is named) headless into agent/scratch/page/ and
     \\  prints the pngs to look at.
+    \\  A page with chapters is shot whole, its overview first; a step there is
+    \\  <chapter>.<step>, as in 4.2.1.60, and overview names the overview.
     \\  The spec, a word a line, no quotes, an indented line goes on with the one above, # a note:
     \\    title <the page's>
+    \\    include <path>        another spec file, read in place; its faults name its own lines
+    \\    chapter <name> | <what it is, a sentence>   groups all up to the next one, optional
+    \\    note <text>           under the chapter's head, several allowed
+    \\    set <letter> <name> | <its rule>            an option of the chapter, a table's column
+    \\    row <slot> | <text>   a row of the last set; the open step's and tab's own are marked
     \\    step <title>          a new step; under it:
     \\    look <what to look at, in plain words>, why <the grey text, optional>
     \\    tab <name> [| <setting>]..   optional; a step without one is a single tab
     \\    pane <label> | <source> [<setting>].. [| <text>]
     \\  panes before the step's first tab show in every tab that has none of its own.
-    \\  A source is a path from the spec's folder (agent/.. from the repo): a capture prefix
+    \\  (my pick) after a set's or pane's name marks it.
+    \\  A source is a path from the folder of its file (agent/.. from the repo): a capture prefix
     \\  (cap/f_d reads cap/f_d_000.png and up), a .png (a strip by its cell, or one picture), a
     \\  .wav (its .typing.json and lufs.txt line beside it are taken along), or kept/<name>
     \\  for a picture or wav only this page dir still holds.
-    \\  Settings, a line of their own (under the page, a step or a tab) or as above, the
+    \\  Settings, a line of their own (under the page, a chapter, step or tab) or as above, the
     \\  innermost wins: crop x,y,w,h | cell w,h (a .png strip's frame, else the crop's) |
     \\  frames n | from n | every n (all captures from 0 by 1) | src <path with {}> ({} is the
-    \\  pane's source) | ms n (33) | hold n (500) | zoom n | cols n (frames a strip row)
+    \\  pane's source) | ms n (33) | hold n (500) | zoom n | cols n (frames a strip row) |
+    \\  sound <a .wav> (plays with the strip from its first frame once its pane is clicked)
     \\
 ;
 
@@ -38,12 +47,16 @@ const kept_prefix = "kept/";
 const check_dir = "agent/scratch/page";
 const firefox_profile = "agent/scratch/ff-profile";
 const web_files = [_][]const u8{ "review.css", "review.js" };
+// the page's hash of the screen that lists the chapters
+const overview = "overview";
 const default_ms = 33;
 const default_hold = 500;
 
+/// still: the overview's picture of the strip; audio beside a src plays with it
 const PaneJson = struct {
     label: []const u8,
     src: ?[]const u8 = null,
+    still: ?[]const u8 = null,
     audio: ?[]const u8 = null,
     typing: ?[]const u8 = null,
     text: ?[]const u8 = null,
@@ -61,7 +74,8 @@ const TabJson = struct {
 };
 
 const StepJson = struct {
-    id: usize,
+    id: []const u8,
+    chapter: ?usize,
     title: []const u8,
     look: []const u8,
     why: ?[]const u8,
@@ -82,29 +96,33 @@ const Page = struct {
     gpa: std.mem.Allocator,
     root: std.Io.Dir,
     report: *Report,
-    spec_folder: []const u8,
     dir: []const u8,
     // every file of strips/ and clips/ by its path in the page dir; null: kept as it is there
     files: std.StringArrayHashMapUnmanaged(?[]const u8) = .empty,
 
     fn build(self: *Page, spec: Spec) ![]const StepJson {
         for (spec.steps) |step| for (step.tabs) |tab| for (tab.panes) |pane| {
-            const name = kept_name(pane.source) orelse continue;
-            const path = try self.page_path(Folder.of(name), name);
-            try self.files.put(self.gpa, path, null);
+            for ([_]?[]const u8{ pane.source, pane.set.sound }) |source| {
+                const name = kept_name(source orelse continue) orelse continue;
+                const path = try self.page_path(Folder.of(name), name);
+                try self.files.put(self.gpa, path, null);
+            }
         };
         const steps = try self.gpa.alloc(StepJson, spec.steps.len);
-        for (spec.steps, steps, 1..) |step, *json, id| {
+        for (spec.steps, steps, 0..) |step, *json, i| {
             const tabs = try self.gpa.alloc(TabJson, step.tabs.len);
             const folder = Folder.of(step.tabs[0].panes[0].source);
-            for (step.tabs, tabs) |tab, *tab_json| {
+            const opens_chapter = step.chapter != null and
+                (i == 0 or spec.steps[i - 1].chapter != step.chapter);
+            for (step.tabs, tabs, 0..) |tab, *tab_json, at| {
                 tab_json.* = switch (folder) {
-                    .strips => try self.picture_tab(tab),
+                    .strips => try self.picture_tab(tab, opens_chapter and at == 0),
                     .clips => try self.sound_tab(tab),
                 };
             }
             json.* = .{
-                .id = id,
+                .id = step.id,
+                .chapter = step.chapter,
                 .title = step.title,
                 .look = step.look,
                 .why = given(step.why),
@@ -114,7 +132,7 @@ const Page = struct {
         return steps;
     }
 
-    fn picture_tab(self: *Page, tab: Spec.Tab) !TabJson {
+    fn picture_tab(self: *Page, tab: Spec.Tab, stills: bool) !TabJson {
         const report = self.report;
         const one_row = for (tab.panes) |pane| {
             if (std.mem.endsWith(u8, pane.source, Picture.png_end)) break true;
@@ -128,13 +146,15 @@ const Page = struct {
         };
         const panes = try self.gpa.alloc(PaneJson, tab.panes.len);
         const strips = try self.gpa.alloc(Picture, tab.panes.len);
+        var sounds: std.ArrayList(Sound) = .empty;
         var read: usize = 0;
         for (tab.panes) |pane| {
             if (Folder.of(pane.source) != .strips) {
                 try report.fail(pane.line, "a step shows pictures or sounds, not both", .{});
                 continue;
             }
-            const strip = try reader.read(pane, try self.path_of(pane.source)) orelse continue;
+            const path = try self.path_of(pane.line, pane.source);
+            const strip = try reader.read(pane, path) orelse continue;
             const src = if (kept_name(pane.source)) |name|
                 try self.page_path(.strips, name)
             else blk: {
@@ -142,6 +162,17 @@ const Page = struct {
                 break :blk try self.add(.strips, base_name(pane.source), Picture.png_end, png);
             };
             panes[read] = .{ .label = pane.label, .src = src, .text = given(pane.text) };
+            if (stills) {
+                const png = try tool_shot.encode(self.gpa, try strip.fullest_frame(self.gpa));
+                const name = std.fs.path.stem(src);
+                const base = try std.mem.concat(self.gpa, u8, &.{ name, "-still" });
+                panes[read].still = try self.add(.strips, base, Picture.png_end, png);
+            }
+            if (pane.set.sound) |wav| {
+                const sound = try self.strip_sound(pane, wav, strip.frames) orelse continue;
+                panes[read].audio = sound.path;
+                try sounds.append(self.gpa, sound.clip);
+            }
             strips[read] = strip;
             read += 1;
         }
@@ -169,6 +200,7 @@ const Page = struct {
                 try report.warn(tab.line, say, .{ tab.name, pane.label, other_pane.label, text });
             }
         }
+        try self.warn_loud_gap(tab, sounds.items);
         return .{
             .name = tab.name,
             .cell = first.cell,
@@ -191,7 +223,7 @@ const Page = struct {
                 try self.report.fail(pane.line, "a step shows pictures or sounds, not both", .{});
                 continue;
             }
-            const path = try self.path_of(pane.source);
+            const path = try self.path_of(pane.line, pane.source);
             const found = try Sound.read(self.io, self.gpa, self.root, self.report, pane, path);
             const sound = found orelse continue;
             try sounds.append(self.gpa, sound);
@@ -209,26 +241,50 @@ const Page = struct {
             json.typing = try self.page_path(.clips, typing_file);
             try self.files.put(self.gpa, json.typing.?, typing);
         }
-        if (!texts) if (Sound.loud_gap(sounds.items)) |gap| {
-            const say = "tab {s}: {d:.1} lu between its clips: match them or say it in the text";
-            try self.report.warn(tab.line, say, .{ tab.name, gap });
-        };
+        if (!texts) try self.warn_loud_gap(tab, sounds.items);
         return .{ .name = tab.name, .panes = panes };
+    }
+
+    // null when its fault is reported
+    fn strip_sound(
+        self: *Page,
+        pane: Spec.Pane,
+        wav: []const u8,
+        frames: u32,
+    ) !?struct { path: []const u8, clip: Sound } {
+        const path = try self.path_of(pane.line, wav);
+        const clip = try Sound.read(self.io, self.gpa, self.root, self.report, pane, path) orelse
+            return null;
+        const hold = pane.set.hold orelse default_hold;
+        const loop_ms = frames * (pane.set.ms orelse default_ms) + hold;
+        const clip_ms = clip.length_ms();
+        if (clip_ms > loop_ms) {
+            const say = "pane {s}: its clip is {d} ms, the strip's loop {d}: the end is cut";
+            try self.report.warn(pane.line, say, .{ pane.label, clip_ms, loop_ms });
+        }
+        const there = if (kept_name(wav)) |name|
+            try self.page_path(.clips, name)
+        else
+            try self.add(.clips, base_name(wav), Sound.wav_end, clip.wav);
+        return .{ .path = there, .clip = clip };
+    }
+
+    fn warn_loud_gap(self: *Page, tab: Spec.Tab, sounds: []const Sound) !void {
+        const gap = Sound.loud_gap(sounds) orelse return;
+        const say = "tab {s}: {d:.1} lu between its clips: match them or say it in the text";
+        try self.report.warn(tab.line, say, .{ tab.name, gap });
     }
 
     fn page_path(self: Page, folder: Folder, name: []const u8) ![]const u8 {
         return std.fmt.allocPrint(self.gpa, "{t}/{s}", .{ folder, name });
     }
 
-    fn path_of(self: Page, source: []const u8) ![]const u8 {
+    fn path_of(self: Page, line: u32, source: []const u8) ![]const u8 {
         if (kept_name(source)) |name| {
             const path = try self.page_path(Folder.of(name), name);
             return std.fs.path.join(self.gpa, &.{ self.dir, path });
         }
-        if (std.mem.startsWith(u8, source, "agent/") or std.fs.path.isAbsolute(source))
-            return source;
-        // join keeps a folder's last slash: a prefix of nothing but numbers
-        return std.fs.path.join(self.gpa, &.{ self.spec_folder, source });
+        return self.report.path_of(line, source);
     }
 
     // the same bytes under one name once, other bytes under the next free name
@@ -255,7 +311,7 @@ const Page = struct {
         }
     }
 
-    fn write(self: *Page, title: []const u8, steps: []const StepJson) !void {
+    fn write(self: *Page, spec: Spec, steps: []const StepJson) !void {
         for (std.enums.values(Folder)) |folder| {
             const path = try std.fs.path.join(self.gpa, &.{ self.dir, @tagName(folder) });
             try self.root.createDirPath(self.io, path);
@@ -269,7 +325,7 @@ const Page = struct {
             const source = try std.fs.path.join(self.gpa, &.{ "agent/web", file });
             try self.root.copyFile(source, dir, file, self.io, .{});
         }
-        const html = try html_of(self.gpa, title, steps);
+        const html = try html_of(self.gpa, spec, steps);
         try dir.writeFile(self.io, .{ .sub_path = "index.html", .data = html });
         try self.trash_stale(dir);
     }
@@ -318,19 +374,19 @@ fn run(init: std.process.Init) !void {
     };
 
     var report: Report = .{ .gpa = gpa, .spec_path = spec_path };
-    const spec = try Spec.parse(gpa, &report, std.fs.path.stem(spec_path), text);
+    const name = std.fs.path.stem(spec_path);
+    const spec = try Spec.parse(gpa, .{ .io = io, .root = root }, &report, name, text);
     if (report.errors > 0) return end_red(report);
     var page: Page = .{
         .io = io,
         .gpa = gpa,
         .root = root,
         .report = &report,
-        .spec_folder = std.fs.path.dirname(spec_path) orelse ".",
         .dir = try std.fs.path.join(gpa, &.{ pages_dir, spec.name }),
     };
     const steps = try page.build(spec);
     if (report.errors > 0) return end_red(report);
-    try page.write(spec.title, steps);
+    try page.write(spec, steps);
 
     var buf: [1024]u8 = undefined;
     var stdout = std.Io.File.stdout().writerStreaming(io, &buf);
@@ -338,15 +394,19 @@ fn run(init: std.process.Init) !void {
     try out.writeAll(report.text.items);
     var bytes: usize = 0;
     for (page.files.values()) |data| bytes += if (data) |d| d.len else 0;
-    try out.print("{s}/index.html: {d} steps, {d} files, {d} KB\n", .{
-        page.dir, steps.len, page.files.count(), (bytes + 1023) / 1024,
+    try out.print("{s}/index.html: ", .{page.dir});
+    if (spec.chapters.len > 0) try out.print("{d} chapters, ", .{spec.chapters.len});
+    try out.print("{d} steps, {d} files, {d} KB\n", .{
+        steps.len, page.files.count(), (bytes + 1023) / 1024,
     });
     try out.flush();
     if (!checks) return;
     const shots = if (args.len > 3) args[3..] else try middle_frames(gpa, steps);
     try root.createDirPath(io, check_dir);
-    for (shots) |name| {
-        const png = try shoot(init, page.dir, spec.name, name);
+    // a chapter's table goes on under the first screen: the whole page is shot
+    const window = if (spec.chapters.len > 0) "1920" else "1920,1080";
+    for (shots) |shot| {
+        const png = try shoot(init, page.dir, spec.name, shot, window);
         try out.print("{s}\n", .{png});
         try out.flush();
     }
@@ -359,12 +419,14 @@ fn end_red(report: Report) error{Failed} {
 
 // at the first frame the panes look alike
 fn middle_frames(gpa: std.mem.Allocator, steps: []const StepJson) ![]const []const u8 {
-    const names = try gpa.alloc([]const u8, steps.len);
-    for (names, steps) |*name, step| {
+    var names: std.ArrayList([]const u8) = .empty;
+    if (steps[0].chapter != null) try names.append(gpa, overview);
+    for (steps) |step| {
         const frames = step.tabs[0].frames orelse 1;
-        name.* = try std.fmt.allocPrint(gpa, "{d}.1.{d}", .{ step.id, frames / 2 + 1 });
+        const name = try std.fmt.allocPrint(gpa, "{s}.1.{d}", .{ step.id, frames / 2 + 1 });
+        try names.append(gpa, name);
     }
-    return names;
+    return names.items;
 }
 
 // a step as firefox draws it: its crash reporter and core dumps stay off, one profile is kept:
@@ -374,6 +436,7 @@ fn shoot(
     page_dir: []const u8,
     page_name: []const u8,
     step: []const u8,
+    window: []const u8,
 ) ![]const u8 {
     const gpa = init.arena.allocator();
     const repo = try std.Io.Dir.cwd().realPathFileAlloc(init.io, ".", gpa);
@@ -394,7 +457,7 @@ fn shoot(
         .argv = &.{
             "timeout",    "-k",           "5",         "45",    "/usr/bin/firefox.real",
             "--headless", "--no-remote",  "--profile", profile, "--window-size",
-            "1920,1080",  "--screenshot", png,         url,
+            window,       "--screenshot", png,         url,
         },
         .environ_map = &environ,
     });
@@ -442,10 +505,12 @@ fn sound_text(gpa: std.mem.Allocator, lufs: ?f32, text: []const u8) !?[]const u8
     return try std.fmt.allocPrint(gpa, "{s} · {d:.1} lufs", .{ text, loudness });
 }
 
-fn html_of(gpa: std.mem.Allocator, title: []const u8, steps: []const StepJson) ![]const u8 {
+fn html_of(gpa: std.mem.Allocator, spec: Spec, steps: []const StepJson) ![]const u8 {
     const options: std.json.Stringify.Options = .{ .emit_null_optional_fields = false };
-    const script = try std.fmt.allocPrint(gpa, "const title = {s};\nconst questions = {s};\n", .{
-        try std.json.Stringify.valueAlloc(gpa, title, options),
+    const says = "const title = {s};\nconst chapters = {s};\nconst questions = {s};\n";
+    const script = try std.fmt.allocPrint(gpa, says, .{
+        try std.json.Stringify.valueAlloc(gpa, spec.title, options),
+        try std.json.Stringify.valueAlloc(gpa, spec.chapters, options),
         try std.json.Stringify.valueAlloc(gpa, steps, options),
     });
     return std.mem.concat(gpa, u8, &.{
@@ -490,14 +555,15 @@ const TestPage = struct {
         const gpa = self.arena.allocator();
         self.report.errors = 0;
         self.report.text.clearRetainingCapacity();
-        const spec = try Spec.parse(gpa, &self.report, "2026-12-22-test", text);
+        self.report.runs.clearRetainingCapacity();
+        const files: Spec.Files = .{ .io = testing.io, .root = self.tmp.dir };
+        const spec = try Spec.parse(gpa, files, &self.report, "2026-12-22-test", text);
         try testing.expectEqualStrings("", self.report.text.items);
         var page: Page = .{
             .io = testing.io,
             .gpa = gpa,
             .root = self.tmp.dir,
             .report = &self.report,
-            .spec_folder = "",
             .dir = "page",
         };
         const steps = try page.build(spec);
@@ -547,6 +613,47 @@ test "a page from its spec: series, a kept picture, sounds, one file for the sam
     try testing.expectEqual(5, page.files.count());
 }
 
+test "a chapter's first strips get a still, a strip its clip, the check starts at the overview" {
+    var dir: TestPage = undefined;
+    try dir.init();
+    defer dir.deinit();
+    const gpa = dir.arena.allocator();
+    const captures = [_][]const u8{ "cap/a_0.png", "cap/a_1.png", "cap/b_0.png", "cap/b_1.png" };
+    for (captures, 1..) |path, blue| try dir.write_frame(path, @intCast(blue * 50));
+    // 1000 bytes a second, 600 ms
+    var wav = ("RIFF....WAVE" ++ @as([632]u8, @splat('.'))).*;
+    std.mem.writeInt(u32, wav[28..32], 1000, .little);
+    try dir.tmp.dir.writeFile(testing.io, .{ .sub_path = "cap/hit.wav", .data = &wav });
+    const page, const steps = try dir.build(
+        \\title t
+        \\chapter one | what
+        \\step light
+        \\look here
+        \\pane one | cap/a
+        \\pane two | cap/b sound cap/hit.wav | loud
+        \\step heavy
+        \\look here
+        \\hold 0
+        \\pane first | cap/a sound cap/hit.wav
+        \\pane two | cap/b
+        \\
+    );
+    try testing.expectEqual(0, dir.report.errors);
+    const light = steps[0].tabs[0].panes;
+    try testing.expectEqualStrings("strips/a-still.png", light[0].still.?);
+    try testing.expectEqual(null, light[0].audio);
+    try testing.expectEqualStrings("clips/hit.wav", light[1].audio.?);
+    try testing.expectEqualStrings("strips/b.png", light[1].src.?);
+    const heavy = steps[1].tabs[0].panes;
+    try testing.expectEqual(null, heavy[0].still);
+    try testing.expect(dir.report.has("its clip is 600 ms, the strip's loop 566"));
+    try testing.expect(dir.report.has("spec:10: warning: pane first: its clip is 600 ms"));
+    try testing.expectEqual(5, page.files.count());
+    const names = try middle_frames(gpa, steps);
+    for ([_][]const u8{ "overview", "1.1.1.2", "1.2.1.2" }, names) |want, name|
+        try testing.expectEqualStrings(want, name);
+}
+
 test "a tab's panes share their frames, a faint change is a warning" {
     var dir: TestPage = undefined;
     try dir.init();
@@ -566,7 +673,13 @@ test "a tab's panes share their frames, a faint change is a warning" {
 test "a text cannot end the page's script" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const html = try html_of(arena.allocator(), "a \"b\" </script>", &.{});
+    const spec: Spec = .{
+        .name = "",
+        .title = "a \"b\" </script>",
+        .chapters = &.{},
+        .steps = &.{},
+    };
+    const html = try html_of(arena.allocator(), spec, &.{});
     try testing.expect(std.mem.indexOf(u8, html, "\"a \\\"b\\\" <\\/script>\"") != null);
 }
 

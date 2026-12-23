@@ -47,15 +47,17 @@ Read first: taste.txt (the standing patterns, one page), taste/<system>.txt whol
   leopard is the comic form) is iterated, never shown with a caveat.
 
 3. ideas (when the look is open: rules.txt creative work; art matters most to the user)
-- the norm first: how do three or more popular games do this very thing, modern and retro (web
-  search, agent/reference)? One line each: what they do, why it works, what everybody repeats.
-- then away from it, three or more ideas, each another concept, each naming its source:
-  a game's idea carried over to our world (modern or retro); the norm turned round (what everybody
-  does, done the other way for a reason); a hybrid (two or three known ideas that make something
-  new together); the subject itself (its anatomy, material, story: what only this one could do).
-- each idea in one sentence a player would tell a friend. No such sentence: not an idea yet. An
-  idea that fits any other weapon or form as well is generic: drop it.
-- the notes go to agent/scratch/research/<topic>.txt, lasting findings to the kb.
+- the method is playbooks/ideas.txt, read whole: know the subject, find, spread, cut, sketch.
+  Sketches (flat silhouettes, the key pose) are compared before any level, facing or detail.
+- a form's levels are no such ideas (2026-12-22, 14 sets refused as goofy and esoteric): the same
+  character better armed, drawn over his accepted px, new gear seen in the shape each level (a
+  recolour alone is "too boring"), body px within 1.25 of level 1, nothing held up or beside him.
+  What drew nine morphs well (2026-12-22): drawn px parts that hang on each other (scratch/bodies/
+  parts.py: head, trunk, arms, cloth, gear on the part that wears it), never rows drawn over a
+  finished sprite; no model under 32 px. align.py measures every frame (outline, holes, feet, head
+  and feet on level 1's middle, size); what it can not see is looked at 8x: facing right the near
+  arm hangs from the middle of the trunk, both shoulders level, no limb level at the hips, a tail or
+  pipe that reads as something else. An artist, the session's look, a fix round with named strips.
 
 4. route
 - character or creature: playbooks/3d-pixel.txt (blender model, raster), drawn heads.
@@ -81,8 +83,18 @@ shading. Centers of mass and weapon tips travel on smooth curves.
 - motion frame by frame on the strip, never from the code: a body in flight leads with its head
   along its path and lands on the part that leads; frames per cycle as the references, still parts
   still, px churn <strip> --cell WxH under agent/tool/px/churn-refs.txt.
+- what is drawn hits: a foe a weapon touches flinches, flashes or moves on that very frame, or the
+  weapon passes clear of it (2026-12-22, six weapons had one lying on an idle foe). A big headed
+  body never reads head down: a dive is a falling stab, upright; no blade starts at the face (a
+  beak); a kick shows thigh, shin and sole from the side.
+- no stiff straight arm raised forward or up with an empty hand: at this size it reads as a salute;
+  the elbow bends or the arm stays under the shoulder.
 - px film (every iteration), px grade at 90 (outline, noise, pillow, lumps, drift; not ideas), px
   kinks (0 specks); zig build test holds the floors (test/grade/floors.txt, -Dbless after a look).
+- several options: the whole set side by side, as flat silhouettes too. Name the closest pair and
+  what a player would say sets them apart; nothing to say: one goes back to ideas.txt. A body
+  that is given (the user's own, a picked base) is alike by right: there the gear, the motion and
+  the play differ.
 - a score 1 to 5 each, under 4 is fixed: reads at 1x on grass; poses distinct; arcs and spacing;
   weight and volume; clean pixels; match beside the user's art.
 - approved art changed: px view <area> agent/scratch/base.png 1 before, cand.png after, px diff

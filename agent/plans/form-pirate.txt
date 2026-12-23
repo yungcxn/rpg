@@ -1,0 +1,38 @@
+plan form-pirate: ideas for the pirate (job pirate-form), 2026-12-23. The user: "a pirate". All
+proposals, every mechanic a question to the user; numbers are the session's.
+
+in play: five loaded pistols on his chest, one shot each, and no powder to load them again: he robs
+a foe and shoots it with what he took. Told to a friend: "I shot the crab with its own claw."
+
+idea trees (a with c's ending recommended)
+- a the robber: state the pistols. Below.
+- b the boarder: a hook on a rope pulls him to foes. Near the Wellchain and the human's no grapple.
+- c the captain: his ship lies in the fog past the view's edge and fires when he points. Strong
+  picture, one move: a's finish.
+- d the one legged: each step uneven, blows only on the wooden beat. Funny, turns goofy: out.
+
+state, pistols 0 to 5, seen on the belt across his chest: a shot one is thrown away. Loaded by
+robbing only: a cut into a foe whose poise is broken, or from behind, takes a part and loads it. The
+part is the shot: a plate flies heavy and shoves, screws scatter, a lamp blinds, oil burns. Flesh
+foes to come: teeth, horn, bone. Fair: the next barrel's mouth shows its colour.
+
+weapons (swap key), names the user's
+- Cutlass and pistols, light: cutlass cuts, the third robs if it can. Light hold: draws and fires
+  one pistol, walking on. Heavy: the empty pistol's butt, breaks poise, so it opens the next
+  robbery. Heavy hold: the broadside: he points, a bow stands dim in the fog at the view's edge, one
+  ball a loaded pistol crosses the field in a row; all are spent. The balls' lane is drawn before
+  they come.
+- Hook (found): light rips plates off big foes, light hold drags a small one along by the collar.
+- levels 3: 1 three pistols; 2 four, one robbery loads two; 3 five, the broadside twice, once from
+  each side. Look: a torn coat; hat and hook; drowned, weed in the beard, pale lit eyes.
+
+dash: a low lunge past a foe, ending behind it (where robbing works). Gate: chests and doors with
+old locks, which he shoots or picks; ground marked with a cross.
+keeps apart: the cyborg charges his own shots, he has only stolen ones; the dragon eats the broken
+and breathes one fire, here each part is another shot.
+Dark, never goofy: no parrot, no arrr, no peg leg gag; a dead captain far from any sea.
+first test: five pistols on a chest at 24 px, counted at 1x; then the ship's bow in fog.
+sound: a dry lock click before each shot, a short bark, far timber creaking; the broadside is heard
+before it is seen.
+change in: fog runs in along the ground, the cape is a coat, a ship's bell far off. Back: the fog
+takes hat and coat.

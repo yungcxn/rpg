@@ -14,6 +14,18 @@ every form (levels, change):
 2026-12-06 wish every change: "i hope you have planned that the whole morph is way more detailed and
   with effects etc to make it really nice! also with really nice extravagant morph sounds that fit
   for each morph case. both the morph-into and morph-back"
+2026-12-22 wish bodies by level: "do the non existing sweeps for the other morphs that have no
+  body yet. i want only their body sprites in down and right position, with their animated idle,
+  for all three levels. different sets for each so i can choose which level set for certain morph
+  i want"; "cyborg and vampire currently have no base levels changing their base appearancee, only
+  werewolf has. think about fitting level 2's and 3's in different sets for those 2 aswell"; "the
+  variety to choose from should be big"
+2026-12-22 no the first body sets, all morphs: "they are horrible and dont fit at all the style ...
+  should not really grow so much nd be so esoteric. what you did here is goofy ... if you did such
+  on the others then them again. its really not fitting" (level 3 had 2 to 3 times the px of
+  level 1; wheels, coffins, held skulls, handstands: a story a level, not the hero better armed)
+2026-12-22 rule, size by level (softens 12-05 "no growth"): "size mustnt be really the same, if
+  growing makes sense even by a pixel its okay, but needs to be took in account wrt mechanics"
 
 werewolf:
 2026-12-02 yes the umber wolf: "i want your umber wolf its really nice"; the one before it: way too
@@ -43,6 +55,10 @@ werewolf:
   but change the color of the eye. i dont like the red sclera. only the sclera then were done with
   it" (yellow)
 2026-12-05 yes in game: "wolf review is done - it looks really nice now"
+2026-12-22 no the levels, replaces the yes above: "wolf is not a good example, i want it fixed in
+  the future aswell. its wrong and additionally too boring" (levels 2 and 3 only recolour one shape)
+2026-12-22 wish: "in wolf ideas page include a full weapons overhaul as we only have 1, and do wolf
+  levels again aswell in parallel with the other morph jobs"
 
 cyborg:
 2026-12-03 rule the concept: "the lens can be better and go over the whole eye; the arm is nice but
@@ -114,3 +130,60 @@ cyborg:
 2026-12-22 mixed the punch's heavy, the arm let go: "same for the arm" (kept, beside way more ideas)
 2026-12-22 wish more cyborg weapons: "i want more weapon ideas that would fit. gen big inspirations
   of said games and others aswell. get creative, original and even if needed esoteric"
+2026-12-22 yes the fins are the rockets, page cyborg-arsenal: "lets say fins are the rocket, and
+  they fly like that from above, not like D, but the smoke is braided at level 2 and triple braided
+  at level 3. i want those rockets be leveled as well with special particles. i want it a passive
+  ... a passive for all [weapons]"; "one hit gives 1 rocket, but they shoot when full"; "round robin
+  across those in range, sorted by hp count - lowest first"; the smokes "not so thick that would be
+  too much. but coloring and base effects are brlliant"
+2026-12-22 no the saber's eight heavies: "i still dont like those heavies they dont really fit as
+  is. look more into the mmx games and spinoffs at zero"; wish the saber's hits: "it does not slice
+  at once, it plays heavy impact frames and hits logically multiple times, as long as the hitbox
+  goes through the enemy, with a really satisfying heavy mechanic sound which is played per hit"
+2026-12-22 mixed the staff ("i like the staff, which is visually bugged and needs a overhaul") and
+  yes the fangs; wish sets of both to choose, combine and tune in next rounds
+2026-12-22 yes the hung ball: "really nice, maybe those 3 you now did could fit in level 1 wrt how
+  long you charge, and you get level 2 at level 2 and level 3 at three but you need to charge ofc
+  like the busters light aswell"; no the light shots: "adjust the light attacks graphics again i
+  fear they are a bit boring from what we did last weeks"
+2026-12-22 wish weapons like the buster: "leveling, specialties, mechanics, particles, animations,
+  stacks/effects etc. in multiple original and creative varieties. your current ideas there lack,
+  but keep marble i like that. build around that one for the first idea, the others ofc you do"
+2026-12-22 mixed the arm let go is the punch's heavy: "but please enhance the visuals thats a bit
+  boring, and allow weapon changeability in this frame like you show, and levels enhance its visuals
+  and length"; the punch's light visuals overhauled too; yes the hand of light and the hammer throw,
+  as "a weapon that is similar to the fist we currently have as a full alternative set"
+2026-12-22 yes the glass pipe: "glass pipe is crazily good. for heavy enemies i fear we should just
+  crash and not additionally trap the enemy in the glass sphere"
+2026-12-22 mixed the loose wheel: "i dont like the attacks and the visuals can be fine tuned"; the
+  umbrella: "i like the visuals extremely but the attacks seem not polished or thought through as
+  mechanics ingame"; the drill: "the base drill texture seems off but effects are nice"
+2026-12-22 no the bodies of level 2 and 3 (eaten, wheel, trophies, arm wakes, mane, hood): "horrible
+  and dont fit at all the style. cyborg should not really grow so much nd be so esoteric ... goofy"
+2026-12-22 mixed the bodies, round 2 (steel, furnace, mask, fists, captain, claw): "good ideas, will
+  look at them, but sprites are often misaligned and have visual bugs and inconsistencies" (drawn
+  rows sat 1 px right of the kept head, the arm sank a frame after the body)
+2026-12-22 yes the tuning fork: "really nice, visually nice aswell. again for that: all that needs
+  to be planned ahead"
+2026-12-22 rule ideas of weapons: "a well organized complete review page for each weapon and its
+  levels and specialties and what to choose for them etc...i want extreme high quality"
+2026-12-22 wish references for all weapons: "for weapons and attacks and mechanics are diablo and
+  poe also really excellent references. only a tip"
+2026-12-22 mixed the bodies, round 2 picked: "id like furnace and two fists. two fists is really
+  good as it fits better but i dont like the idea of two fists at the end. the base colors and
+  visuals is good on that. but nevertheless still misalignment is there!" (one heavy arm to the
+  end, the violet metal of Two Fists)
+2026-12-23 mixed 17 ideas for new morphs, text only: "empty armor, the swift but as a colored
+  scarecrow, then a zombie. think about the zombie. and a skeleton horse. your ideas go in the wrong
+  direction" (wanted: dark figures known at one glance, the new thing in how they play; not wanted:
+  small animals and folk tales with a clever rule)
+2026-12-23 yes the second ten morph ideas, dark figures: "gargoyle yes, and a pirate, and a diver.
+  perfect. add them"
+2026-12-23 no the bodies of dragon and fighter: "redo all dragons and fighters their horrible"
+2026-12-23 mixed the other seven body pages: "add double of suggestions for each idea, but keep
+  those you have ofc" (ten sets where there were five; the picks come after)
+2026-12-23 rule bodies of human morphs: "those morphes with a real human should somehow use the base
+  skin like in cyborg" (drawn on the player's own px)
+2026-12-23 rule more suggestions: "a new suggestion should be different from all of those before and
+  distinct - through this we get the variety of suggestions high"; "original high quality non bugged
+  sprites! with creative research prestemming them"

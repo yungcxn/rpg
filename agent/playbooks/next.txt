@@ -51,7 +51,7 @@ session; a begun job is finished whole before another starts (begun sorts it fir
    anything unclear is one question, never a stop.
 After every step the subjob's state and notes are updated (running while the session works
 on it); a finished one is ticked by work done (its usage: zig run agent/tool/work.zig -- --help).
-1. plan in the planner role, a few lines; matching playbook (art, sound, verify, 3d-pixel).
+1. plan in the planner role, a few lines; matching playbook (ideas, art, sound, verify, 3d-pixel).
 2. build; verify per playbooks/verify.txt when logic changed.
 3. reviewer role on the diff (rules.txt roles), critic role on anything seen or heard.
 4. zig run agent/tool/gate.zig (--gpu after render changes); red: fix, never hand back.

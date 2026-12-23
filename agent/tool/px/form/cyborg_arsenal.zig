@@ -20,13 +20,21 @@ const none = struct {
 };
 
 pub const groups = [_]Group{
-    group("rockets", if (on("rockets")) @import("cyborg_arsenal/rockets.zig") else none),
-    group("heavies", if (on("heavies")) @import("cyborg_arsenal/heavies.zig") else none),
-    group("sets", if (on("sets")) @import("cyborg_arsenal/sabers.zig") else none),
-    group("cannon", if (on("cannon")) @import("cyborg_arsenal/blasts.zig") else none),
-    group("punch", if (on("punch")) @import("cyborg_arsenal/blows.zig") else none),
-    group("tools", if (on("tools")) @import("cyborg_arsenal/tools.zig") else none),
-    group("odd", if (on("odd")) @import("cyborg_arsenal/odd.zig") else none),
+    group("fins", if (on("fins")) @import("cyborg_arsenal/fins.zig") else none),
+    group("edge", if (on("edge")) @import("cyborg_arsenal/edge.zig") else none),
+    group("strike", if (on("strike")) @import("cyborg_arsenal/strike.zig") else none),
+    group("staff", if (on("staff")) @import("cyborg_arsenal/staff.zig") else none),
+    group("fangs", if (on("fangs")) @import("cyborg_arsenal/fangs.zig") else none),
+    group("buster", if (on("buster")) @import("cyborg_arsenal/buster.zig") else none),
+    group("fist", if (on("fist")) @import("cyborg_arsenal/fist.zig") else none),
+    group("heat", if (on("heat")) @import("cyborg_arsenal/heat.zig") else none),
+    group("breath", if (on("breath")) @import("cyborg_arsenal/breath.zig") else none),
+    group("grasp", if (on("grasp")) @import("cyborg_arsenal/grasp.zig") else none),
+    group("blower", if (on("blower")) @import("cyborg_arsenal/blower.zig") else none),
+    group("spool", if (on("spool")) @import("cyborg_arsenal/spool.zig") else none),
+    group("canopy", if (on("canopy")) @import("cyborg_arsenal/canopy.zig") else none),
+    group("auger", if (on("auger")) @import("cyborg_arsenal/auger.zig") else none),
+    group("pitch", if (on("pitch")) @import("cyborg_arsenal/pitch.zig") else none),
 };
 
 pub const strips = blk: {

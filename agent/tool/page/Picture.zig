@@ -202,18 +202,43 @@ fn hole(series: []const Capture) ?usize {
     return null;
 }
 
+/// the frame least like the first, alone: a move at its fullest, as the strip rests at its start
+pub fn fullest_frame(self: Picture, gpa: std.mem.Allocator) !image.Rgba {
+    var fullest: usize = 0;
+    var most_px: u32 = 0;
+    for (1..self.frames) |frame| {
+        const changed_px = differing_px(self, frame, self, 0);
+        if (changed_px <= most_px) continue;
+        fullest = frame;
+        most_px = changed_px;
+    }
+    const left, const top = self.corner(fullest);
+    const rect = [4]u32{ left, top, self.cell[0], self.cell[1] };
+    return (try tool_shot.cut(gpa, self.img, rect)).?;
+}
+
+fn corner(self: Picture, frame: usize) [2]u32 {
+    const at: u32 = @intCast(frame);
+    return .{ at % self.cols * self.cell[0], at / self.cols * self.cell[1] };
+}
+
+fn differing_px(a: Picture, a_frame: usize, b: Picture, b_frame: usize) u32 {
+    const a_left, const a_top = a.corner(a_frame);
+    const b_left, const b_top = b.corner(b_frame);
+    var count: u32 = 0;
+    for (0..a.cell[1]) |y| for (0..a.cell[0]) |x| {
+        const a_px = a.img.at(a_left + x, a_top + y);
+        count += @intFromBool(!std.mem.eql(u8, a_px, b.img.at(b_left + x, b_top + y)));
+    };
+    return count;
+}
+
 /// how two panes of one tab differ, in words, null when the user can see it
 pub fn faint_change(gpa: std.mem.Allocator, a: Picture, b: Picture) !?[]const u8 {
     var changed_frames: u32 = 0;
     var most_px: u32 = 0;
-    const w, const h = a.cell;
     for (0..a.frames) |frame| {
-        const left = frame % a.cols * w;
-        const top = frame / a.cols * h;
-        var changed_px: u32 = 0;
-        for (top..top + h) |y| for (left..left + w) |x| {
-            changed_px += @intFromBool(!std.mem.eql(u8, a.img.at(x, y), b.img.at(x, y)));
-        };
+        const changed_px = differing_px(a, frame, b, frame);
         changed_frames += @intFromBool(changed_px > 0);
         most_px = @max(most_px, changed_px);
     }
@@ -372,4 +397,19 @@ test "a change nobody sees is named" {
     try testing.expect(std.mem.startsWith(u8, short, "differ in 1 of 5 frames"));
     for (0..100) |i| after.img.at(i % 10, i / 10)[2] = 1;
     try testing.expectEqual(null, try faint_change(gpa, before, after));
+}
+
+test "the overview shows the frame least like the first" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    // 4 frames of 8x8 in two rows, the third with two px changed, the fourth with one
+    const img = try test_frame(gpa, 16, 16, 0);
+    @memset(img.px, 0);
+    for ([_][2]u32{ .{ 1, 9 }, .{ 2, 9 }, .{ 9, 9 } }) |at| img.at(at[0], at[1])[0] = 7;
+    const strip: Picture = .{ .img = img, .cell = .{ 8, 8 }, .frames = 4, .cols = 2 };
+    const fullest = try strip.fullest_frame(gpa);
+    try testing.expectEqual(.{ 8, 8, 7, 7 }, .{
+        fullest.w, fullest.h, fullest.at(1, 1)[0], fullest.at(2, 1)[0],
+    });
 }

@@ -1,0 +1,69 @@
+taste cyborg-weapons: the user's verdicts on the cyborg's weapons from page cyborg-weapons on
+(earlier ones: forms.txt); the numbers are that page's chapters
+
+2026-12-22 yes the rockets (1): "A" (forge)
+2026-12-22 yes the saber's light (2): "A" (press)
+2026-12-22 yes the saber's heavies (3): "i want all 4! they are perfect. only light mobs should be
+  grapable so think about what happens for heavies. q&a me about how we get all 4 in game"
+2026-12-22 mixed the staff (4): "vaulter but more color changes its not really with changes also
+  not particle wise. and id like the heavy of vaulter to be chainable, when i keep pressing heavy
+  in a certain interval they get summed up and so long im jumping forth, and the hit shot not turn
+  the player, it should just slam on the last jump and keep direction"
+2026-12-22 mixed the fangs (5): "somehow mix the bite without the bite at the end, with when
+  pressing it a lot into the light spinner while pressing light. the heavy should be the bite heavy
+  but adjust it idk its nice but the on the head spin on the mobs is not nice, replace that with
+  some fitting mechanic. also the levels should differm ore maybe color wise? not full color
+  changes tho"
+2026-12-22 mixed the buster (6): "but i hope player is walkalble and we have 5 full charging
+  stages, 3 at level 2 and 5 at level 3. and id like the heavy to be like the light rings graphics
+  and hit wise, it should not be chargeable tho and have 3 levels, if you get what i mean. and that
+  particle of C: the rings is then hit. it should have a long animation to be rewarding. as i
+  really like the rings and how the projectiles hit keep it"
+2026-12-22 no the marble (7): "i dont like it maybe lets cut it if you have no better idea than
+  this"
+2026-12-22 mixed the barrels (8): "combine kickback with the mechanic of bankshot somehow that you
+  need to pick something heated and reuse it as charge and the heat builds up and adds additional
+  damage. and also add color wise differences then for it. heavy should be able to do something
+  with the current charge held and destroys it which sets a attack cooldown on the player until a
+  new charge is created, but through this the heavy in the right moment is rewarding.i dont like
+  the bankshot weapon look and this catching animation tho. and i like the knockback from the
+  kickback. the kickback per se does not look really original aswell"
+2026-12-22 yes the punch's light (9): "the ram but i want 5 charge levels"
+2026-12-22 no the arm let go (10): "i dont like the look of the grappler it does not fit the punch.
+  idk maybe do something with stacks or a new better generelizable stack here? breathless stack?
+  not being able to attack for a time? and the heavy gives it with some special mechanic hit idk
+  how to make this rewardable"
+2026-12-22 mixed the sounds (11): "new sounds, more cyborg / mechanic like, A is the best but still
+  not good. try different approaches. but the review style is good. and B was also okay. for
+  punches B is okay but i see i guess the loading animation of fist in the sky is exactly the
+  correct one but a circle as charge is too ambiguous with bullet. maybe change the form of the
+  charge to a growing fist-like sphere of light? but not too big of a grow"
+2026-12-22 mixed the thrower (12): "lets add B but think about it on a heavy, and add a mechanical
+  foot to enlarge the spinning foot attacks so he also attacks with a growing big foot. suggest
+  different thrower mechanical and visual alternatives to choose from with different ideas on the
+  heavy key and the mechanic on the heavy mobs"
+2026-12-22 mixed the glass pipe (13): "A, but if near the sphere no enemy is, shoot it like light
+  C, show me"
+2026-12-22 mixed the wheel (14): "A the sleeper but id like to move freely during the running phase
+  of the lights, and enhance the wheel please color wise. the spikes are a good direction. also add
+  particles across levels. heavy should not spin it around he should drive the wheel permanently in
+  front of him with the saber hit effect of hitting in a frequence. and the wheel ofc turning light
+  and hot and think about what more to have it interesting"
+2026-12-22 mixed the umbrella (15): "i like a and b combine them and extend combinations provide
+  many different hybrids to let me choose one. you always need to think that on top of heavy mobs
+  you cant jump and perform stuff so think in cases"
+2026-12-22 mixed the drill (16): "the visuals are boring and do not fit the buster and saber. i
+  like the underground mechanic and move, id like while heavy is pressed to be underground and
+  movable and on release that he dramatically leaps up the ground. and certain hids like combo end
+  of light should give new spinning stack where light enemies spin around and if hitting others get
+  -1 stack and give he new stack amount also to others (simulating physics a bit). and ofc a heavy
+  alternatie. and the lights i dont like, new ones"
+2026-12-22 yes the tuning fork (17): "A is really nice, more changes across levels for all visuals
+  tho with particles. think deely about mechanics here how and when pitch is transformed"
+2026-12-22 rule all weapons: "think about mechanics for all weapons that may auto target or not or
+  use stack or not"; "on top of heavy mobs you cant jump and perform stuff so think in cases"
+2026-12-22 wish the next page: "create for the next review a page with all weapons we have and for
+  those i need choosing they land on that page. and ofc for ALL weapons or what not all sounds
+  already. if needed split each weapon light and heavy for this. so all weapons, all levels, all
+  sounds, and if choosing, make accordingly so i have all in one place with a certain logic. use
+  agents"

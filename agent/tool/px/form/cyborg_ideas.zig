@@ -303,12 +303,31 @@ pub const strips = [_]FormStrip{
     strip("cy_punch", heavy_punch.today),
 };
 
-pub fn strip(name: []const u8, comptime draw: fn (Cast, []Canvas) anyerror!void) FormStrip {
+const return_frames = 7;
+
+// he and the foes end elsewhere than they began: the loop dissolves to its first frame
+fn back_to_start(out: []const Canvas) void {
+    const first = out[0];
+    for (out[out.len - return_frames ..], 1..) |c, step| {
+        const part = float(step) / float(return_frames);
+        for (c.px, first.px, 0..) |*index, start, i| {
+            const x = float(i % c.w);
+            const y = float(i / c.w);
+            if (Canvas.keep_at(x, y, part)) index.* = start;
+        }
+    }
+}
+
+pub fn strip(
+    comptime name: []const u8,
+    comptime draw: fn (Cast, []Canvas) anyerror!void,
+) FormStrip {
     const make = struct {
         fn make(env: Env) anyerror![]Canvas {
             const cast = try Cast.load(env);
             const out = try cast.stage();
             try draw(cast, out);
+            if (!std.mem.startsWith(u8, name, "cy_")) back_to_start(out);
             return out;
         }
     }.make;

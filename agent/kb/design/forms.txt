@@ -3,6 +3,9 @@ design forms: the user's decisions on the forms (morphs)
 - forms: an original martial artist (a fireball, a rising flame uppercut), an original half
   turtle human (horns, a shell to move in, breath; not Bowser's look); form moves and scrolls
   level by tree levels, as many as fit (2 to 5). Later all morph rings become own items.
+- seven more forms wanted (the user 2026-12-23): an empty armour, a scarecrow in colours that flies
+  and never stands still, a zombie, a skeleton horse, a gargoyle, a pirate, a diver. Ideas:
+  plans/form-<name>.txt, nothing decided yet.
 - werewolf (2026-11-29): a key morphs into it, a timer runs down, a forced change back at 0,
   slow recharge; its own move set and 32x32 sprites; colors red/purple mainly, brown some,
   the player's inverted in weight. One shared bar for every form; empty changes back
@@ -49,6 +52,38 @@ design forms: the user's decisions on the forms (morphs)
   never one of the charge levels', 3 permanent levels, no charge; struck by an ionized fist, no body
   slam), the backblast, the arm let go. More weapons than the three are wanted; the 2 or 3 weapon
   rule below waits on those picks.
+  Page cyborg-arsenal (the user 2026-12-22; replaces the wheel's tap and the heavies above):
+  - rockets are a passive of every weapon, no key and no heavy: a hit adds one fin on his back; full
+    (1, 3, 5 by level) they stand a moment, then rise and dive from above by themselves, one after
+    another, dealt round robin over the foes in range, the lowest hp first. Smoke by level: one
+    strand, two braided, three braided, each rocket its own braid, thin; own particles a level.
+  - the saber hits several times while its blade passes through a body: a heavy impact frame and a
+    mechanical sound each hit. Its heavies are open again (sources: mega man x, zero, zx).
+  - the buster's heavy is the hung ball: its three looks are three stages of charge, a weapon level
+    opens each. Its light shots get new graphics. The punch's heavy is the arm let go; the other
+    weapons can be swapped to meanwhile, levels make it longer and richer. Its light is redrawn.
+  Page cyborg-weapons (the user 2026-12-22; words: taste/cyborg-weapons.txt; it replaces the hung
+  ball's charge and the arm let go above). Rules of all his weapons, the session's until the next
+  page: scratch/cyborg3/design.txt.
+  - rockets forge, the saber's light press: accepted. The saber's four heavies all stay, called by
+    what he is doing (q and a): standing cleave, stick forward hew and boot, out of a dash saw,
+    after the light chain up and down. Only light mobs are ever grabbed, lifted or leapt over;
+    nobody stands or performs on top of a heavy one: every move has its own case there.
+  - buster and punch open 1, 3, 5 charge stages at level 1, 2, 3, he walks while charging (q and
+    a). The buster's light is the small world; its heavy one uncharged press, 3 levels, long: the
+    big sphere is hung and struck by the fist, 1, 2, 3 rings fly with it and hit as the rings'
+    light shot did.
+  - the punch's light is the ram, loaded with the fist up in the sky, its charge a fist of light,
+    never a ball. Its heavy is open: a blow that takes the breath (a stack: no attack for a time).
+  - staff: the vaulter, its heavy summed by quick presses into a row of leaps, one slam ahead at
+    the end, his facing kept. Fangs: the bite, tapped fast it becomes the spinner; the heavy never
+    on a head.
+  - glass pipe: hot and cold; with no foe near the bubble is batted off. Wheel: the sleeper, he
+    moves freely meanwhile; its heavy drives the wheel before him, biting in a beat, hotter and
+    hotter. Tuning fork: perfect pitch. Thrower: the foe as weapon, with a growing mechanical foot.
+  - open, on the next page: kickback and bank shot as one weapon of heat; the umbrella's hybrids of
+    open and shut with the wind; the drill's look and lights (its heavy: held below ground, a leap
+    on release; a spin stack handed from foe to foe); other throwers; the hit sounds. Out: marble.
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at

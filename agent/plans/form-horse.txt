@@ -1,0 +1,34 @@
+plan form-horse: ideas for the skeleton horse (job horse-form), 2026-12-23. The user: "a skeleton
+horse". All proposals, every mechanic a question to the user; numbers are the session's.
+
+in play: a horse of bones that gallops; the faster it runs, the more there is somebody on its back,
+until a rider with a lance sits there and fights to both sides. When it stops, the saddle is empty.
+Told to a friend: "at full gallop I had a rider, and I never saw his face."
+
+state, the gallop 0 to 5: 0 stands, bare bones; 1, 2 trot and canter, cold fire runs down the mane;
+3 the rider's cloak hangs in the air; 4 an arm and a blade; 5 the whole rider, lance down. Up:
+running on, a jump cleared, a foe ridden down. Down: turns, walls, stopping. Fair: the rider seen is
+the reach it has.
+
+weapons (swap key); the hooves are the horse's, the rider's weapon changes
+- Blade, light: standing the front hooves, a foe behind gets the hind kick (far throw); from 3 on
+  the rider cuts to the side the stick points without slowing. Light hold: rears and comes down, the
+  ground shakes, small ones fall. Heavy: a skidding turn, dust, all bones sweep. Heavy hold: the
+  charge, a straight line, lance down: a row of small ones is run through; at a big one the lance
+  breaks, it is thrown back and the rider is gone.
+- Rope (found): the rider throws a noose, what is caught is dragged behind the gallop into others.
+- levels 3: 1 gallop 3, the cloak; 2 gallop 4, the blade; 3 gallop 5, the lance. Look: bare bones;
+  old tack and a torn cloth; bones cracked with cold fire in them.
+
+dash: the leap, over fences, small foes and shots, longer by gallop; never on to a big one. Gate: a
+wide gap or a closed level crossing, only at full gallop.
+keeps apart: the wolf runs after one that flees, the horse draws lines through the field and turns
+wide; the scarecrow can not stop, the horse can and is then only bones. The rider is nobody: no
+name, no horseman of a tale.
+first tests: a bone horse at sprite size on grass (32 px long at most; ribs and legs of 1 px with an
+ink edge, from below and from the side), beside the dragon's body; gallop in four facings; turning.
+the look's risk: bones on lime grass flicker: big shapes first, skull, rib cage, spine, no lone px.
+sound: hooves by ground (built steps), bones clack in the canter's three beat, breath like bellows;
+the rider brings a second sound, cloth and iron; no whinny but one at the change.
+change in: he runs, falls to his hands, the cape is thrown back as a mane, flesh stays behind as
+smoke. Back: the rider steps off, and is him.

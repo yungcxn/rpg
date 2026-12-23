@@ -14,9 +14,10 @@ building it
 2. a spec agent/scratch/<topic>/<yyyy-mm-dd>-<topic>.txt (the format: zig build page -- --help),
    then zig build page -- <spec> --check: it builds or updates agent/pages/<date>-<topic>/ (git
    ignored), names every fault by its spec line and prints a screenshot a step: look at each
-   (--check 2.3.14: step 2, tab 3, frame 14). A warning (identical, faint or short change) is fixed
-   or the step dropped. Never beside a gate; "could not load" on clips there is normal. No page
-   script by hand: what the spec can not say goes into the tool.
+   (--check 2.3.14: step 2, tab 3, frame 14; with chapters 4.2.1.60 and overview, shot whole: what
+   lies below 1080 px is a scroll away for the user). A warning (identical, faint or short change)
+   is fixed or the step dropped. Never beside a gate; "could not load" on clips there is normal.
+   No page script by hand: what the spec can not say goes into the tool.
 3. the critic role walks the finished page (playbooks/art.txt step 5).
 4. a review entry in open.json with the page's dir name in its page field: the board links it
    (/pages/<dir>/index.html). Never open a browser. Chat gets one line starting "🟠 waits on you:"
@@ -26,6 +27,14 @@ what makes a page judgeable
 - two panes are LEFT | RIGHT (before | after), more are all options of one slot side by side; the
   page letters them a b c and numbers frames from 1, the text names those letters. Tabs per facing
   or level. An asset with a kept picture (workfiles/art/picks) shows it beside the new work.
+- several subjects (a weapon each): one page, a chapter each, in a file of its own that the page
+  includes (chapter, note, set, row, include: zig build page -- --help). The overview lists every
+  chapter with its sets; under a chapter's strips stands the table, sets across, slots down. The
+  sets are the panes' a b c in every step (a pane under another letter warns). A row named as a
+  step, that step and held, or as a tab is marked while it is on screen: name them alike (light,
+  light held, level 2).
+  A chapter's first step gives the overview its pictures (each strip's fullest frame): put the step
+  that shows the sets best first. The user answers "4.2 b".
 - four panes and more wrap into rows at 3x or bigger (agent/web/review.js fit); --check a step with
   many panes: small ones were 1x and unreadable (2026-12-22).
 - per step one look line, what to look at in plain words (the user: "the previews are bad, idk what
@@ -59,6 +68,9 @@ sound
   text the lufs; the typing json of a voice clip comes along. Clips start together and loop at the
   shortest's length (two paces: render the faster one on in ambience to the slower's length), one
   heard at a time, f or a click on a side swaps, space stops.
+- a strip with its sound: sound <a.wav> behind the pane's source. Silent until a click on the pane,
+  then heard from the first frame of each loop at game speed; the strip's loop (frames by ms, plus
+  hold) cuts a longer clip, a warning says so.
 - a louder clip wins an a/b by itself: match a pair within 1 lu or say the gap. The look line says
   what to listen for. Tabs swap a step's clips (fight | swing alone | hit alone): judge alone first.
 - checked without a speaker: a scratch copy of the page whose AudioContext is an

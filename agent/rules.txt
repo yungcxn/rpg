@@ -126,13 +126,14 @@ art (the game is a commercial release; art quality is the top priority):
   shown as below (the Q&A tool only where nothing is seen or heard). Distinct is another
   concept, not one idea in other colours or numbers; a "style" option is another drawing
   technique. How an idea is made (overlay or baked, the tool path) stays the session's call:
-  build the best, the user rates (2026-12-16). Ideas that need knowledge first get a research
-  prerun: references, the real subject, how other games solve it, notes in
-  agent/scratch/research/<topic>.txt; the ideas come from it, lasting findings go to the kb.
+  build the best, the user rates (2026-12-16). The method for looks, mechanics and sound alike:
+  playbooks/ideas.txt, read before the first idea; what is new to us is researched first.
 - original (the user 2026-12-22: "as advanced and creative as possible, with both inspirations from
-  modern and retro games, but also distinct"): the ideas draw on both. Sometimes, not always, look
-  up how popular games do it and go fully against it for an idea of our own, or combine several
-  known ideas into a hybrid that is original as a whole.
+  modern and retro games, but also distinct"): the ideas draw on both. How others do it is a start,
+  never a fence (2026-12-23). Often worth a round: write down the common ways, set them aside, and
+  see what is found without them. Then let them back in and judge everything side by side. A great
+  idea from another game is welcome once it is made ours; what loses is the idea taken only because
+  it came first.
 - before a page goes up: the pick and the game frame at 8x side by side, every element.
 - visual and sound choices: a local page (127.0.0.1), one numbered step at a time, LEFT |
   RIGHT for before | after, all options of a slot side by side (a, b, c), the answer in chat.

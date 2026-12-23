@@ -1,0 +1,47 @@
+plan form-zombie: ideas for the zombie (job zombie-form), 2026-12-23. The user: "a zombie. think
+about the zombie". All proposals, every mechanic a question to the user; numbers are the session's.
+
+what everybody knows of zombies: slow, many, can not be stopped, grab, bite, whoever is bitten
+rises. Games make them the crowd you mow down. Here the player is the one who comes, slowly, and the
+fight turns because they can not get rid of him. What no other form does: he has no dodge at all.
+
+in play: he walks through every blow, gets his hands on one, bites it down, and it stands up again
+on his side. Told to a friend: "I just kept walking. At the end there were four of us."
+
+idea trees (a and c together recommended)
+- a the walk: no roll, no stagger, no knock back. Blows take form time, never hearts: his time is
+  his flesh. Eating gives time back. At 0 he falls apart and the human crawls out from under.
+- b never down: struck to 0 he falls and gets up without an arm, then without legs, crawling, each a
+  move set of its own. Strong, but the armour loses pieces already: here only a look (below).
+- c the risen: what he bites to death gets up, 1, 2, 3 of them by level, and stumbles with him for
+  12 s. A machine rises with moss and roots in the plates, one lamp dead.
+- d the grave: sinks into the ground, hands come out of the grass and hold. Near the vampire's
+  nightfall; kept as his second weapon's idea.
+
+state, the flesh = the shared form gauge, seen on the body in three steps: whole, ribs open, one arm
+gone and the jaw hanging. The lower, the hungrier: bites give more, steps get quicker. So he is most
+dangerous just before the end. No second bar.
+
+weapons (swap key), names the user's
+- Hands, light: two dragging swings, out of step, the second late (weight). Light hold: grabs; what
+  he holds can not leave and is a shield to that side; light again bites. A small one is dragged
+  along, a big one is held by the leg: it drags him, slower with every step. Heavy: falls forward
+  full length: small ones under him are pinned; before a big one he falls against its legs, breaks
+  poise. Heavy hold: the groan, all risen throw themselves at what he faces and hang on it.
+- Grave (found): the hands of tree d: light: one hand holds a foot; heavy hold: a whole row of them.
+- levels 3: 1 one risen, small foes; 2 two, the drag; 3 three, one may be a big one, which rises
+  only as its front half and crawls. Look: fresh and pale in a torn cape; ribs, moss; old, bone and
+  mushrooms, eyes lit.
+
+dash slot: the lurch, 1 tile ahead only, nothing stops it, he takes the blow. Risk: a form with no
+dodge must win by its walk: a blow costs about 1 s of 60 s, five foes at once must cost a third.
+Gate: poison air (he does not breathe). Sun: nothing; rain: washes him, slower rot; fire: burns
+twice.
+keeps apart: wolf pays for his frenzy later, he pays at once in time; the alien's driver steers one
+foe, the risen walk by themselves; cyborg grabs small ones only, here a big one is held, never
+climbed.
+first tests: the walk without dodge against five mobs in the game with today's art; a risen mob with
+the mob code we have, turned to our side; then bodies.
+dark, never goofy: no arms stretched ahead, no brain, no green; ink, wine, pale sand. Restraint with
+blood. sound: a dragged foot, a wet breath, bites dull; the groan low, once, then all of them.
+change in: he goes stiff, falls on his face, a beat of nothing, then a hand. Back: as above.

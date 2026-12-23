@@ -18,8 +18,8 @@ wood: bool = false,
 pub const ink = @backingInt(palette.Color.ink);
 pub const snow = @backingInt(palette.Color.snow);
 
-// a ramp as the palette indices the rasterizer writes, darkest first
-fn tones(comptime colors: []const palette.Color) []const u8 {
+/// a ramp as the palette indices the rasterizer writes, darkest first
+pub fn tones(comptime colors: []const palette.Color) []const u8 {
     comptime {
         var out: [colors.len]u8 = undefined;
         for (&out, colors) |*o, c| o.* = @backingInt(c);
@@ -54,7 +54,7 @@ fn same_material(listed: []const u8, name: []const u8) bool {
 pub fn is_inked(first: u8, second: u8) bool {
     const name_a = table[first].name;
     const name_b = table[second].name;
-    for (inked ++ inked_vampire) |pair| {
+    for (inked ++ inked_vampire ++ body_set.inked) |pair| {
         const fwd = same_material(pair[0], name_a) and same_material(pair[1], name_b);
         const back = same_material(pair[0], name_b) and same_material(pair[1], name_a);
         if (fwd or back) return true;
@@ -62,7 +62,28 @@ pub fn is_inked(first: u8, second: u8) bool {
     return false;
 }
 
-pub const table = [_]Material{
+pub const table = settled ++ body_set.materials;
+
+// the morphs' body sets on review: a file an artist, gone once the user has picked; zig build px
+// -Darsenal=<artist> compiles that one alone, all of them together pass the u8 index
+const body_set = blk: {
+    if (is_artist("wolf")) break :blk @import("Material/wolf.zig");
+    if (is_artist("dragon")) break :blk @import("Material/dragon.zig");
+    if (is_artist("spider")) break :blk @import("Material/spider.zig");
+    if (is_artist("turtle")) break :blk @import("Material/turtle.zig");
+    if (is_artist("alien")) break :blk @import("Material/alien.zig");
+    if (is_artist("fighter")) break :blk @import("Material/fighter.zig");
+    break :blk struct {
+        pub const materials = [_]Material{};
+        pub const inked = [_][2][]const u8{};
+    };
+};
+
+fn is_artist(name: []const u8) bool {
+    return std.mem.eql(u8, @import("arsenal_options").arsenal, name);
+}
+
+const settled = [_]Material{
     .{ .name = "skin", .ramp = tones(&.{ .wine, .rust, .orange, .orange }), .base = 0.5 },
     .{ .name = "hair", .ramp = tones(&.{ .ink, .wine, .rust, .orange }), .base = 0.4 },
     .{ .name = "cape", .ramp = tones(&.{ .wine, .red, .red, .red, .pink }), .base = 0.38 },
