@@ -78,7 +78,7 @@ pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
             ),
         },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .blind, .roll, .file => unreachable,
+        .plant, .count, .burst, .cool, .fold, .blind, .roll, .file, .own => unreachable,
     };
 
     const x =

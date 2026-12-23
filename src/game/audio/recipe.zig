@@ -29,7 +29,7 @@ const recipe_weapon_wellchain = @import("recipe/weapon/wellchain.zig");
 const recipe_weapon_kittygun = @import("recipe/weapon/kittygun.zig");
 const recipe_weapon_ebur = @import("recipe/weapon/ebur.zig");
 const recipe_mob = @import("recipe/mob.zig");
-const mob_fatigue = @import("recipe/mob/fatigue.zig");
+const mob_shield = @import("recipe/mob/shield.zig");
 const recipe_weapon_hedgecutter = @import("recipe/weapon/hedgecutter.zig");
 const recipe_weapon_bridgebreaker = @import("recipe/weapon/bridgebreaker.zig");
 const scroll_status = @import("recipe/scroll/status.zig");
@@ -653,7 +653,7 @@ const families = .{
     world_touch,
     recipe_weapon,
     recipe_mob,
-    mob_fatigue,
+    mob_shield,
     recipe_weapon_hedgecutter,
     recipe_weapon_bridgebreaker,
     scroll_status,

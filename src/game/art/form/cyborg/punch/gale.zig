@@ -189,7 +189,7 @@ pub fn splash(
 /// holes eaten into what is drawn apart, more of them the more it is torn
 fn tear(scratch: *Scratch, torn: f64, seed: usize) void {
     for (0..scratch.size[1]) |y| {
-        if (!scratch.drawn[y]) continue;
+        if (!scratch.drawn(y)) continue;
         const world_y = y + @as(usize, @intFromFloat(@max(0, scratch.corner[1])));
         for (0..scratch.size[0]) |x| {
             const world_x = x + @as(usize, @intFromFloat(@max(0, scratch.corner[0])));

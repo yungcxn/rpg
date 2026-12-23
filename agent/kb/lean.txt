@@ -19,7 +19,7 @@ models (2026-12-05; proofs/Proofs/*.lean and the vectors replay hold the theorem
 - SkilltreeBuy is generic over any table; the real table rides in the first line of test/vector/
   skilltree.txt and vector.zig compares it with info(), so a changed table fails the replay until
   Vectors.lean's tableSpec is updated. linter.unusedSimpArgs is off in SkilltreeBuy.lean.
-- the cards' rules are walked, not proven (test/walk/card.zig): the deck is 21 cards,
+- the cards' rules are walked, not proven (test/walk/card.zig): the deck is 20 cards,
   three slots, a finite small state space.
 - Slide (2026-12-18): the leading edge test exact for a free box, so any walk of unit px steps
   keeps a free box free (slide_free); out of the model: that the line reaches its end px and

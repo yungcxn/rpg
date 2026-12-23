@@ -370,12 +370,12 @@ fn strike(self: *Ward, bats: *Bats, context: Context, bat: *Bat, b: usize) void 
     const damage = whole / fight_form_vampire_bats.ward_share;
     const i = bat.mob;
     const wounds = Bites.wounds(scene, i);
-    const taken = bats.bites.land(scene, i, bat.to, from, .{
+    const bit = bats.bites.land(scene, i, bat.to, from, .{
         .damage = damage,
         .poise = spec.poise,
         .seed = b * 7 + 2,
     });
-    if (taken == 0) return;
+    if (!bit) return;
     if (wounds > 0) bats.bites.drink(scene, i, bat.to, 1, 1, 0);
     if (bat.kind != .contact) return;
     const way = fixed.unit(mobs.middle(i) - from);

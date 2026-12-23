@@ -246,12 +246,12 @@ test "reach: annoying mobs heaped together go for each other, a lone one for the
     game.statuses.add(.mob(0), .annoying, 600, 1);
     const feet = fixed.to_float(game.player.feet_middle());
     const feet_at = fixed.from_floats(feet);
-    try t.expectEqual(
-        Annoy.Aim.player,
-        Annoy.gather(game.make_scene()).aim(game.make_scene(), 0, feet_at),
-    );
+    var annoy: Annoy = undefined;
+    annoy.gather(game.make_scene());
+    try t.expectEqual(Annoy.Aim.player, annoy.aim(game.make_scene(), 0, feet_at));
     game.statuses.add(.mob(3), .annoying, 600, 1);
-    const got = Annoy.gather(game.make_scene()).aim(game.make_scene(), 0, feet_at);
+    annoy.gather(game.make_scene());
+    const got = annoy.aim(game.make_scene(), 0, feet_at);
     try t.expectEqual(Annoy.Aim{ .mob = 3 }, got);
 }
 

@@ -140,7 +140,7 @@ pub fn add(
     amount: u4,
 ) void {
     const tile = tile_at(spot) orelse return;
-    if (cover[tile]) return;
+    if (cover.isSet(tile)) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
     self.cells[tile] = pack(add_lanes(unpack(self.cells[tile]), unpack(more)));
 }
@@ -323,13 +323,13 @@ fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
         north += round;
         south += parts.west - round;
     } else if (tx > 0) {
-        if (now.cover[tile - 1]) stay += parts.west else put(next, tile - 1, parts.west);
+        if (now.cover.isSet(tile - 1)) stay += parts.west else put(next, tile - 1, parts.west);
     }
-    const east_blocked = tx == world_grid.w - 1 or now.cover[tile + 1];
+    const east_blocked = tx == world_grid.w - 1 or now.cover.isSet(tile + 1);
     if (east_blocked) stay += parts.east else put(next, tile + 1, parts.east);
-    const north_blocked = ty == 0 or now.cover[tile - world_grid.w];
+    const north_blocked = ty == 0 or now.cover.isSet(tile - world_grid.w);
     if (north_blocked) stay += north else put(next, tile - world_grid.w, north);
-    const south_blocked = ty == world_grid.h - 1 or now.cover[tile + world_grid.w];
+    const south_blocked = ty == world_grid.h - 1 or now.cover.isSet(tile + world_grid.w);
     if (south_blocked) stay += south else put(next, tile + world_grid.w, south);
     put(next, tile, stay);
 }

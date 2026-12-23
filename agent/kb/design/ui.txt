@@ -47,19 +47,19 @@ design ui: the user's decisions on the hud, menus, bag, controls and text
   card_snap).
 - bag class signs (2026-12-13, q and a): a sign turns once (the hud's flip: full, half, edge)
   when the bag cursor lands on its slot and when it is picked up; never a loop.
-- a mob's bars and pips (poise bar, fatigue and status pips, the burn bar) draw over every
+- a mob's bars and pips (poise bar, shield, status piles, the burn bar) draw over every
   world sprite, never under a tree, a wall or the player (the user 2026-12-17: the stun whirl
   under a trunk read as another colour; view/key_bias.zig overhead).
-- enemy hud fatigue (the user 2026-12-17, page enemy-hud): one 7 px steel plate over the poise
-  bar replaces the three pips; the shown face's cracks are drawn on it, the third blinks it hot,
-  a fresh crack flashes it, the snap splits it. Stacks (round 2): a pile per status above the
-  plate, each stack 3 px over the last, the newest whole on top, landing with a 2 px drop; the
-  piles centred side by side, 1 px apart.
+- enemy hud shield (the user 2026-12-17, page enemy-hud): one 7 px steel plate over the poise
+  bar replaces the three pips; its cracks are drawn on it, the third blinks it hot, a fresh crack
+  flashes it, the last blow splits it, a blow stopped at the sliver glints. Stacks (round 2): a
+  pile per status above the plate, each stack 3 px over the last, the newest whole on top, landing
+  with a 2 px drop; the piles centred side by side, 1 px apart.
 - a mob's own way to be beaten is shown by the shield alone (the user 2026-12-23: "we have that
   shield that breaks as a visual to display the mechanic of special defeat per mob"): no sign, no
   pile of its own, "not with bufs and debuffs to be confused". The built
   mobs too (q and a, same day: "change the mobs such that the shield is for their specialty, remove
-  this left right hit"): job shield-specialty, until then blows from alternating sides crack it.
+  this left right hit").
   Just hitting is never the way (the user 2026-12-23): a crack is earned by luring, dodging,
   parrying, waiting, or what the mob does to itself; a blow may only end it once it blinks hot.
 - status icons as one family (the user 2026-12-17, page status-icons): each a sign, ink outlined,

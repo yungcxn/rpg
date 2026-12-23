@@ -99,7 +99,7 @@ pub fn add_interactables(
                 break :chest cell.sprite(pos[0], pos[1], sheet_cell, 1, 1);
             },
             .vending => cell.sprite(pos[0], pos[1], prop.things.vending, 1, 2),
-            .well, .dish, .door => continue,
+            .well, .dish => continue,
         };
         if (!cull.casts_in(s, cam, view)) continue;
         sorted.add(s);

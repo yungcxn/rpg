@@ -19,7 +19,7 @@ const t = std.testing;
 // an open field, the player holding Glowy facing right four tiles under the dummy, no mobs
 fn field() Game {
     var game = Game.init_plain();
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.progress.gone = .full;
     game.mobs.n = 0;
     const below_dummy = @Vector(2, i32){ 0, 4 * layout.tile_px };
@@ -250,7 +250,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     const tile = layout.tile_px;
     try throw(&game);
     const at = fixed.px(game.shots.ground(Glowy.thrown(&game.shots).?));
-    game.solid[game_overworld.tile_index(at + @Vector(2, i32){ 2 * tile, 0 })] = true;
+    game.solid.set(game_overworld.tile_index(at + @Vector(2, i32){ 2 * tile, 0 }));
     const spec = Shots.specs.get(.glowy);
     var clang = false;
     while (game.shots.age[Glowy.thrown(&game.shots).?] < spec.speeds.len) {
@@ -260,7 +260,7 @@ test "glowy: a wall stops it going out, home it passes walls" {
     const stopped = fixed.px(game.shots.pos[Glowy.thrown(&game.shots).?]);
     try t.expect(stopped[0] < at[0] + 2 * tile and clang);
     const ahead = fixed.px(Glowy.hand(&game.player)) + @Vector(2, i32){ tile, 0 };
-    game.solid[game_overworld.tile_index(ahead)] = true;
+    game.solid.set(game_overworld.tile_index(ahead));
     for (0..60) |_| game.step(.empty);
     try t.expect(Glowy.thrown(&game.shots) == null);
 }

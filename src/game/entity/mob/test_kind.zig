@@ -10,7 +10,7 @@ const entity_mob = @import("../mob.zig");
 const Herd = @import("Herd.zig");
 const grazer = mob_kind.table.get(.grazer);
 
-const open_field: world_grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = .empty;
 const lawn = mob_kind.table.get(.grazer).attacks[0];
 
 test "a mob spots the player, beeps, chases, winds up, lunges, then stands open" {
@@ -53,7 +53,7 @@ test "a lunge that lands stops, rebounds a little and stands open" {
     try t.expect(back > fixed.one and back < fixed.sub(8));
 }
 
-test "a chip keeps a wind up going, a broken bar staggers it open; four hits put it down" {
+test "a chip keeps a wind up going, a broken bar staggers it open; hot, the next hit downs it" {
     const t = std.testing;
     var mobs = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
     mobs.state[0] = .windup;
@@ -68,6 +68,7 @@ test "a chip keeps a wind up going, a broken bar staggers it open; four hits put
     try t.expect(mobs.poise[0] == grazer.poise and mobs.poise_rest[0] == 0);
     try t.expectEqual(entity_mob.Hit.chip, mobs.hit(0, fixed.from_px(.{ 180, 208 }), 10, 1));
     try t.expectEqual(entity_mob.State.stagger, mobs.state[0]);
+    mobs.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, mobs.hit(0, fixed.from_px(.{ 180, 208 }), 10, 1));
     try t.expect(!mobs.alive(0));
     try t.expectEqual(entity_mob.Hit.none, mobs.hit(0, fixed.from_px(.{ 180, 208 }), 10, 1));
@@ -87,7 +88,7 @@ test "a chipped bar is whole again after a quiet while; a hit wakes a patrolling
     try t.expect(mobs.open(0));
 }
 
-test "a parried mob stands open, then chases again; a riposte can take all its hp" {
+test "a parried mob stands open, then chases again; hot, a riposte ends it" {
     const t = std.testing;
     var mobs = Mobs.init(&.{.{ 200, 200 }}, &.{.grazer});
     mobs.state[0] = .lunge;
@@ -105,6 +106,7 @@ test "a parried mob stands open, then chases again; a riposte can take all its h
     _ = mobs.update(0, after, Mobs.open_ticks, &open_field, &open_field);
     try t.expectEqual(entity_mob.State.chase, mobs.state[0]);
     mobs.parried(0, fixed.from_px(.{ 180, 208 }));
+    mobs.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, mobs.hit(0, fixed.from_px(.{ 180, 208 }), grazer.hp, 0));
 }
 
@@ -293,6 +295,7 @@ test "a crab's bar: whole from the front, cut by its back from behind; broken it
 test "a crab goes down with its death's ticks to play; back at home it is whole" {
     const t = std.testing;
     var mobs = lone_crab();
+    mobs.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, mobs.hit(0, crab_front, crab.hp, 0));
     try t.expect(!mobs.alive(0) and mobs.timer[0] == crab.death);
     mobs.awake_band = .{ .lo = .{ 800, 800 }, .hi = .{ 1000, 1000 } };
@@ -406,6 +409,7 @@ test "a member hit wakes its collie; a downed collie's herd scatters, then each 
     try t.expectEqual(entity_mob.Hit.chip, mobs.hit(1, beside_one, 10, 1));
     try t.expectEqual(entity_mob.State.alert, mobs.state[0]);
     try t.expectEqual(@as(u8, Herd.call_ticks + 1), mobs.herd.call_of(1));
+    mobs.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, mobs.hit(0, fixed.from_px(.{ 180, 210 }), collie.hp, 0));
     const before = fixed.distance(mobs.middle(2), mobs.middle(0));
     for (1..4) |j| try t.expect(
@@ -579,6 +583,7 @@ test "a banger's bar: braced a light chips one, venting it takes more; broken it
 test "a banger's death hisses its death's ticks, then rings once; far away it is whole again" {
     const t = std.testing;
     var mobs = lone_banger();
+    mobs.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, mobs.hit(0, banger_away, banger.hp, 0));
     var rings: u32 = 0;
     var ticks: u32 = 0;
@@ -685,6 +690,7 @@ test "a broken bar or a death drops a tripod's count; one beam counts at a time"
     try t.expectEqual(entity_mob.Hit.broke, mobs.hit(0, beside(&mobs, 60), 0, tripod.poise));
     try t.expect(mobs.state[0] != .count and mobs.tripods.of(0).count == 0);
     var second = counting(100, 60);
+    second.shield[0].heat();
     try t.expectEqual(entity_mob.Hit.down, second.hit(0, beside(&second, 60), tripod.hp, 0));
     try t.expectEqual(@as(u8, 0), second.tripods.of(0).count);
     var two = Mobs.init(&.{ .{ 200, 200 }, .{ 200, 260 } }, &.{ .tripod, .tripod });

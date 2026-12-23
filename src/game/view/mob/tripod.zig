@@ -110,7 +110,7 @@ pub fn drawn(mobs: *const Mobs, tick: u32, i: usize) Drawn {
             break :blk .{ art_mob_tripod.fold, 0 };
         },
         .gap, .again, .guard, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .blind, .roll, .fetch, .file => unreachable,
+        .blind, .roll, .fetch, .file, .own => unreachable,
     };
     const pos = mobs.drawn_at(i);
     const legs_sprite = cell_at(pos, legs.cell(legs_frame));

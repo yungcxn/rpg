@@ -26,7 +26,7 @@ pub fn context(game: *Game) Context {
 /// as a cut hook gets it
 /// a blow from `from` (subpixels)
 pub fn blow(mob: u8, from: @Vector(2, i32)) Blow {
-    return .{ .mob = mob, .from = from, .back = false, .taken = 1, .breaks = false };
+    return .{ .mob = mob, .from = from, .back = false, .went_in = true, .breaks = false };
 }
 
 pub fn press(action: input_control.Action) input_control.Actions {
@@ -113,10 +113,10 @@ pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, i32)
     for (0..world_grid.h) |y| for (0..world_grid.w - len) |x| {
         const row = y * world_grid.w + x;
         const fits = for (row..row + len) |i| {
-            if (game.solid[i]) break false;
+            if (game.solid.isSet(i)) break false;
             const ok = switch (ground) {
-                .shallow => baked.shallow[i],
-                .surface => |surface| !baked.shallow[i] and baked.surface[i] == surface,
+                .shallow => baked.shallow.isSet(i),
+                .surface => |surface| !baked.shallow.isSet(i) and baked.surface[i] == surface,
             };
             if (!ok) break false;
         } else true;
@@ -154,7 +154,7 @@ pub fn heard_over(game: *Game, actions: input_control.Actions, ticks: usize) Hea
 // a wall tile `tiles` tiles from mob 0's middle along `way`
 pub fn wall_by(game: *Game, way: @Vector(2, i32), tiles: i32) void {
     const by = way * @as(@Vector(2, i32), @splat(tiles * layout.tile_px));
-    game.solid[game_overworld.tile_index(fixed.px(game.mobs.middle(0)) + by)] = true;
+    game.solid.set(game_overworld.tile_index(fixed.px(game.mobs.middle(0)) + by));
 }
 
 pub const night_walk_ticks = 300;

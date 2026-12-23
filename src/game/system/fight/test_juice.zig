@@ -71,7 +71,7 @@ test "juice: a felling or breaking blow holds longer, capped; a mob going down b
     var oil: usize = 0;
     oil += game.parts.count(.oil);
     try t.expect(oil > 0);
-    game.mobs.hp[0] = 1;
+    game.mobs.shield[0].heat();
     game.juice.hit_stop = 0;
     _ = fight_hit.hit_mob(game.make_scene(), 0, .big, 1, 0, .{ 0, 0 }, .clank);
     try t.expect(!game.mobs.alive(0));

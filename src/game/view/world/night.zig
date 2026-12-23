@@ -1,9 +1,6 @@
-//! the night: fireflies, the lit window glass and the colours of lamps and windows
+//! the night: fireflies and the colour of the lamps
 const GameView = @import("../../View.zig");
-const lighting = @import("../../world/lighting.zig");
-const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
-const cell = @import("engine:sheet/cell.zig");
 const game_overworld = @import("../../overworld.zig");
 
 pub const max_fireflies = 8;
@@ -28,8 +25,6 @@ pub const firefly_height = 12;
 
 pub const lamp_light_radius = 60;
 pub const lamp_color = 0xffb060;
-pub const window_color = 0xffd070;
-const glass_from = 0x80;
 
 pub fn fireflies(hour: f32, tick: u32, look: GameView, out: *[max_fireflies][2]f32) [][2]f32 {
     if (hour < night_from and hour >= night_to) return out[0..0];
@@ -48,28 +43,4 @@ pub fn fireflies(hour: f32, tick: u32, look: GameView, out: *[max_fireflies][2]f
     }
 
     return out[0..n];
-}
-
-pub fn window_glass(
-    out: []layout.Sprite,
-    hour: f32,
-    cam: [2]f32,
-    view: [2]f32,
-) usize {
-    if (lighting.by_night(0xff, hour) < glass_from) return 0;
-    var n: usize = 0;
-    for (game_overworld.built.houses) |house| for (house.windows) |window| {
-        if (window.tiles == 0) continue;
-        const x = house.at[0] + @as(f32, @floatFromInt(window.x));
-        const y = house.at[1] + @as(f32, @floatFromInt(window.y));
-        const sheet_cell = cell.glowing(cell.at(window.tx, window.ty));
-        const sprite =
-            cell.flat(cell.sprite(x, y, sheet_cell, 1, window.tiles));
-        if (!cull.visible(sprite, cam, view)) continue;
-        if (n == out.len) return n;
-        out[n] = sprite;
-        n += 1;
-    };
-
-    return n;
 }

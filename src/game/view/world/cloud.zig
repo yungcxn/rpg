@@ -108,7 +108,7 @@ test "each cloud kind draws flat patches in its own tint; scent never, musk only
     var game = Game.init_plain();
     game.clouds = .{};
     const feet = fixed.to_float(fixed.middle(game.player.feet()));
-    const open: world_grid.Tiles.Solid = @splat(false);
+    const open: world_grid.Tiles.Solid = .empty;
     var buf: [1024]layout.Sprite = undefined;
     for (std.enums.values(Clouds.Kind)) |kind| {
         game.clouds = .{};
@@ -161,7 +161,7 @@ fn footprint(clouds: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
 // the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
 // cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
 test "a single source's cloud covers little ground, calm or windy, and still shows" {
-    const open: world_grid.Tiles.Solid = @splat(false);
+    const open: world_grid.Tiles.Solid = .empty;
     const bodies: Clouds.Bodies = .empty;
     const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
     const sources = [_]Source{
@@ -209,7 +209,7 @@ fn every_patch(clouds: *const Clouds, wolf: bool, cam: [2]f32, view: [2]f32) usi
 }
 
 test "skipping the tiles without a seen cloud draws every patch a full sweep draws" {
-    const open: world_grid.Tiles.Solid = @splat(false);
+    const open: world_grid.Tiles.Solid = .empty;
     const bodies: Clouds.Bodies = .empty;
     var clouds: Clouds = .{};
     const sources = [_]struct { Clouds.Kind, [2]f32 }{

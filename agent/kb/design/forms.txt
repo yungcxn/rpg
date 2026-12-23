@@ -124,6 +124,11 @@ design forms: the user's decisions on the forms (morphs)
   - every weapon is seen while he stands idle (the session's reading: walking and running too).
   - sound: the synth is extended first (synthesis in code stays), then every weapon gets several
     distinct new voices beside today's; the wheel's and the drill's of today are liked.
+  Page cyborg-weapons-4 (the user 2026-12-23; replaces the lines above where they differ):
+  - buster heavy: the brass rings again, worn, thrown and slammed shut on the foe one by one; feet
+    and sphere stand still through every press. Only the light has bodies on orbits.
+  - at rest the saber is in the hand; the other eleven are open, a proposal for each. Smear: done.
+  - every sound new and serious (kb/design/sound.txt), several directions side by side, code only.
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
   brown coat lined red; 3 two exhausts, a fire behind bars in the chest, a jaw guard, the lens lit
@@ -133,7 +138,7 @@ design forms: the user's decisions on the forms (morphs)
 - vampire (2026-12-04/05): mist step take c (wide dark river, thin red ribbon, eyes); drain
   by hand, the latch drains nothing, costs mana; bat swarm; blood shield an ellipse around
   the body, green heart to red rim, airy and transparent; red eyes always, the far glow at
-  night; look unlit, a dither blend cold noble to violet dusk by lighting.by_night.
+  night; the body by day and night: his body levels below (the cold noble is gone).
   2026-12-20 (q and a): blood stacks 0 to 5, shown on the vampire, fed by attacks (each set
   says what feeds and what spends them); the blood shield is passive: each stack cuts damage
   taken 10 %, a hit taken pops one, they fade over time; the ellipse keeps the agreed look
@@ -354,10 +359,10 @@ design forms: the user's decisions on the forms (morphs)
   2026-12-22: "ash", but "more shadowy"; not the outline, the mist or the lone eyes).
   The rest as built (2026-12-22, the session's calls, the user: "answer on your own"): the roll is
   the mist step (take c, the river along his way in all four facings), nothing touches it from its
-  first tick to its last, a breath of a sound, no footfall. The dusk look is a colour map dithered
-  into his body by how far the day has gone (snow and navy violet, sky navy), one map for every
-  strip; from dusk on he and his sets' fx keep their own colours whatever the light (lit, the night
-  turned him all ink). The change's red eye light dies down with it. The swap key cycles the sets
+  first tick to its last, a breath of a sound, no footfall. The night coat is dithered into his
+  body by how far the day has gone (his body levels below); from dusk on he and his sets' fx keep
+  their own colours whatever the light (lit, the night turned him all ink). The change's red eye
+  light dies down with it. The swap key cycles the sets
   found; the hud shows the set's sign where the human's weapon sign stands and its name for 100
   ticks after a swap. A set comes with its tool (Batcall the bat swarm, Veinleash the vein leash,
   Shadow the abyss shadow, Bloodslash the blood forge), its levels 2 and 3 are tree nodes. The dark
@@ -400,15 +405,22 @@ design forms: the user's decisions on the forms (morphs)
   a press and he is in the shell, a press and he is out. What he does in there is open.
   None of the four idea trees was taken ("none, will do it later"): the rest waits for his turn.
 - the order of the morphs (the user 2026-12-23): one morph after the other, each whole, the way the
-  vampire was done and the cyborg is: body, weapon pages, then in game. First the vampire is
-  finished (his levels in every strip and attack, then new passives and tree nodes for them, then a
-  check), then the werewolf, the pirate, the other humanoid morphs, the dragon, the alien, the rest.
+  vampire was done and the cyborg is: body, weapon pages, then in game. The vampire is finished
+  (2026-12-23); the pirate runs now, the werewolf waits for a full revamp, then the other humanoid
+  morphs, the dragon, the alien, the rest.
   The back and left of a picked body are drawn as the first step of its morph's turn.
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
   scarf, each with its three levels. Five hats, so up to five weapons, more than the 2 or 3 below;
   which hat goes with which weapon is decided with the weapons (pirate-weapons-page). His weapon
   round goes ahead of the werewolf (the user 2026-12-23), graphics first, sound later.
+  Answered 2026-12-23 (fifteen sets): his body and moves stand; the hat sits right over his eyes,
+  no forehead; the hat changes by the bow through black water. Each weapon has a hat of its own:
+  skull tricorn the black flag (The Colours), skull bicorn the gun under his arm (Load and Ram),
+  navy tricorn the anchor, feather a cutlass and a pistol at once (the doubloon's coins and the X
+  in one), skull scarf the captain of the seas (balls from the sky, his ship and the kraken's arms,
+  all led with the burning pole). Each gets a second round: three full mechanics to choose from and
+  levels that change much more (plans/form-pirate.txt).
 - the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
   skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the

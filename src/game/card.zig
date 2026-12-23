@@ -1,4 +1,4 @@
-//! the 21 cards of the deck: name, kind, gold or not, text and when it is live
+//! the cards of the deck: name, kind, gold or not, text and when it is live
 
 const std = @import("std");
 
@@ -13,7 +13,6 @@ pub const Id = enum(u8) {
     featherweight,
     lights_out,
     pitcher,
-    grain_against,
     hand_me_down,
     ring_true,
     hackles,
@@ -103,10 +102,6 @@ const rows = [_]struct { Id, Info }{
         .kind = .constant,
         .rule = .always,
     } },
-    .{ .grain_against, .{
-        .kind = .constant,
-        .rule = .always,
-    } },
     .{ .hand_me_down, .{
         .kind = .bound,
         .rule = .{ .bound = .blades },
@@ -163,7 +158,7 @@ pub const table = blk: {
     break :blk t;
 };
 
-test "the deck: 21 cards, 3 gold, kinds and bounds as the kb says" {
+test "the deck: 20 cards, 3 gold, kinds and bounds as the kb says" {
     var gold: usize = 0;
     var per_kind: [kinds]usize = @splat(0);
     for (std.enums.values(Id)) |card| {
@@ -177,6 +172,6 @@ test "the deck: 21 cards, 3 gold, kinds and bounds as the kb says" {
             .always => try std.testing.expectEqual(Kind.constant, i.kind),
         }
     }
-    try std.testing.expectEqual(@as(usize, 21), count);
+    try std.testing.expectEqual(@as(usize, 20), count);
     try std.testing.expectEqual(@as(usize, 3), gold);
 }

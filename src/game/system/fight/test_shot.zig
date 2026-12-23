@@ -117,7 +117,7 @@ test "shots: fuzz, a live shot's bodies hit and its pierce left always sum to it
 
 test "shots: a wall beside the crescent's line lets it pass, a wall on the line stops it" {
     var game = Game.init_plain();
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.progress.gone = .full;
     game.mobs.n = 0;
     const tile = layout.tile_px;
@@ -126,12 +126,12 @@ test "shots: a wall beside the crescent's line lets it pass, a wall on the line 
     const up = Shots.specs.get(.moon).up;
     const above = game_overworld.tile_index(.{ 10 * tile, (row - 1) * tile });
     const start = fixed.from_px(.{ 7 * tile, ground_y - up });
-    game.solid[above] = true;
+    game.solid.set(above);
     game.shots.spawn(.moon, .player, start, rightward, 10);
     for (0..40) |_| fight_shot.step(game.make_scene());
     try t.expectEqual(@as(usize, 1), game.shots.n);
 
-    game.solid[game_overworld.tile_index(.{ 10 * tile, row * tile })] = true;
+    game.solid.set(game_overworld.tile_index(.{ 10 * tile, row * tile }));
     game.shots.n = 0;
     game.shots.spawn(.moon, .player, start, rightward, 10);
     for (0..40) |_| fight_shot.step(game.make_scene());

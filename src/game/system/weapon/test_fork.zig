@@ -57,7 +57,7 @@ fn swing(game: *Game) void {
     run(game, null, 50);
 }
 
-test "every blow is a wave more, at three the next takes a crab apart and one wave, any level" {
+test "every blow is a wave more, at three the next takes a hot crab apart and one wave, any level" {
     for ([_]u2{ 1, 2, 3 }) |level| {
         var game = start(level, &.{.{ .ahead = 24 }});
         const whole = game.mobs.hp[0];
@@ -68,6 +68,7 @@ test "every blow is a wave more, at three the next takes a crab apart and one wa
         }
         try t.expectEqual(@as(f32, 1), game.runs.fork.ringing(0));
         game.mobs.hp[0] = whole;
+        game.mobs.shield[0].heat();
         swing(&game);
         try t.expect(!game.mobs.alive(0));
         try t.expect(game.runs.fork.torn[0].live);
@@ -106,6 +107,7 @@ test "level 3: the string let go runs through the row, a wave a foe; level 1 onl
         var game = start(level, &row);
         run(&game, .attack, 200);
         try t.expectEqual(@as(u2, 3), waves(&game));
+        for (0..3) |i| game.mobs.shield[i].heat();
         run(&game, null, 70);
         for (0..3) |i| try t.expectEqual(level == 1, game.mobs.alive(i));
         try t.expectEqual(@as(u2, if (level == 1) 3 else 0), waves(&game));
@@ -116,6 +118,7 @@ test "level 2: the next blow bats the hanging parts into the foe behind" {
     var game = start(2, &.{ .{ .ahead = 24 }, .{ .ahead = 70 } });
     game.runs.fork.awake = true;
     game.runs.fork.tone.waves = 3;
+    game.mobs.shield[0].heat();
     run(&game, .attack, 1);
     run(&game, null, 20);
     try t.expect(!game.mobs.alive(0));

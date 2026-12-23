@@ -11,7 +11,7 @@ const mob_kind = @import("kind.zig");
 const entity_mob = @import("../mob.zig");
 const t = std.testing;
 
-const open_field: world_grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = .empty;
 const far = fixed.from_px(.{ 400, 400 });
 const grazer = mob_kind.table.get(.grazer);
 const crab = mob_kind.table.get(.crab);
@@ -47,6 +47,7 @@ test "a grazer never leaves its lawn by itself: a lunge at the line brakes and s
         try t.expect(mobs.open(0));
     }
     try t.expect(brakes >= 2);
+    try t.expectEqual(@min(brakes, 3), mobs.shield[0].cracks);
     try t.expect(reach <= lawn.lone);
 }
 
@@ -124,11 +125,12 @@ test "a bowled crab rolls 2 px a tick along the hit line and runs out after 120 
     try t.expectEqual(@as(u32, roll.ticks), ticks);
     try t.expectEqual(fixed.sub(roll.speed * roll.ticks), mobs.pos[0][1] - from);
     try t.expectEqual(entity_mob.State.recover, mobs.state[0]);
+    try t.expectEqual(0, mobs.shield[0].cracks);
 }
 
 test "a bowled crab into a wall stops flush, both take the slam and it stands open" {
-    var solid: world_grid.Tiles.Solid = @splat(false);
-    for (10..16) |column| solid[15 * world_grid.w + column] = true;
+    var solid: world_grid.Tiles.Solid = .empty;
+    for (10..16) |column| solid.set(15 * world_grid.w + column);
     var mobs = tucked_crab(null);
     _ = mobs.hit(0, at_y(&mobs, -30), 10, 1);
     const end, _ = rolled(&mobs, &solid);
@@ -138,6 +140,7 @@ test "a bowled crab into a wall stops flush, both take the slam and it stands op
     try t.expectEqual(crab.hp - roll.slam_harm, mobs.hp[0]);
     try t.expectEqual(entity_mob.State.open, mobs.state[0]);
     try t.expectEqual(roll.stun, mobs.timer[0]);
+    try t.expectEqual(1, mobs.shield[0].cracks);
 }
 
 test "a bowled crab into a mob: both take the slam, the mob breaks open, the crab stops" {
@@ -150,6 +153,7 @@ test "a bowled crab into a mob: both take the slam, the mob breaks open, the cra
     try t.expectEqual(entity_mob.State.open, mobs.state[1]);
     try t.expectEqual(crab.hp - roll.slam_harm, mobs.hp[0]);
     try t.expectEqual(entity_mob.State.open, mobs.state[0]);
+    try t.expectEqual(1, mobs.shield[0].cracks);
 }
 
 const herd_homes = [_][2]i32{ .{ 200, 200 }, .{ 260, 200 }, .{ 170, 260 } };
@@ -181,6 +185,7 @@ test "a collie fetches a stray: out at a gallop, a drive into it, both take dama
     try t.expect(mobs.herd.scatter_of(1) > 0);
     try t.expectEqual(entity_mob.State.recover, mobs.state[0]);
     try t.expect(mobs.aim[1][0] < 0);
+    try t.expectEqual(1, mobs.shield[0].cracks);
 }
 
 test "with two strays the collie fetches the nearer, the other goes off as a lone grazer" {
@@ -294,4 +299,5 @@ test "a knocked grazer flying into the V jams the tongs: open for the jam's time
     );
     try t.expectEqual(entity_mob.State.open, mobs.state[0]);
     try t.expectEqual(pigeonhole.jam, mobs.timer[0]);
+    try t.expectEqual(1, mobs.shield[0].cracks);
 }

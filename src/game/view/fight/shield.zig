@@ -1,9 +1,9 @@
-//! the fatigue plate over a mob: its most cracked face's cracks drawn on it, the snap's split
+//! the shield over a mob: its cracks drawn on it, the glint of a blow it stops, its split
 
 const std = @import("std");
 const game_fx_particle = @import("../../fx/particle.zig");
 const Mobs = @import("../../entity/Mobs.zig");
-const Fatigue = @import("../../entity/mob/Fatigue.zig");
+const Shield = @import("../../entity/mob/Shield.zig");
 const Sorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
 const view_mob = @import("../mob.zig");
@@ -11,23 +11,24 @@ const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 
-pub const cells = struct {
-    // by the shown face's cracks, none to crazed
-    pub const plate = [Fatigue.crazed_at + 1]u32{
+const cells = struct {
+    // by its cracks, none to hot
+    const plate = [Shield.hot_at + 1]u32{
         cell.at(12, 48), cell.at(13, 48),
         cell.at(14, 48), cell.at(15, 48),
     };
-    pub const hot = cell.at(16, 48);
-    pub const glint = cell.at(17, 48);
-    pub const split = [2]u32{ cell.at(18, 48), cell.at(19, 48) };
+    const hot = cell.at(16, 48);
+    const glint = cell.at(17, 48);
+    const split = [2]u32{ cell.at(18, 48), cell.at(19, 48) };
 };
 
-// the plate's middle pixel inside its tile, both axes, and its half size
+// the shield's middle pixel inside its tile, both axes, and its half size
 const mid_px = 4;
 pub const half_px = 3;
-// the plate's middle over the mob bar's row (mob.bar_dy)
+// the shield's middle over the mob bar's row (mob.bar_dy)
 pub const lift_px = 6;
 const pop_ticks = 6;
+const glint_ticks = 8;
 const blink_ticks = 12;
 const split_ticks = 60;
 const split_fade_ticks = 12;
@@ -37,7 +38,7 @@ const chip_ticks = 24;
 const chip_gravity = 0.04;
 pub const sprites_most = cells.split.len + chips;
 
-/// the plate's middle over mob i
+/// the shield's middle over mob i
 pub fn middle(mob_table: *const Mobs, i: usize) [2]f32 {
     return .{
         mob_table.drawn_at(i)[0] + mob_table.size_px(i) / 2,
@@ -45,45 +46,32 @@ pub fn middle(mob_table: *const Mobs, i: usize) [2]f32 {
     };
 }
 
-fn splitting(fatigue: Fatigue) bool {
-    return fatigue.news == .snapped and fatigue.ago < split_ticks;
+/// it stands over the mob from the first blow or crack, its halves a while over the fallen one
+pub fn shown(shield: Shield) bool {
+    return switch (shield.news) {
+        .none => false,
+        .struck, .glint, .cracked => true,
+        .split => shield.ago < split_ticks,
+    };
 }
 
-/// the plate or its split halves stand over the mob
-pub fn shown(fatigue: Fatigue) bool {
-    return splitting(fatigue) or (fatigue.marked() and fatigue.shown() != null);
-}
-
-pub fn add(
-    sorted: *Sorted,
-    mob_table: *const Mobs,
-    i: usize,
-    key: f32,
-    tick: u32,
-) void {
-    if (!mob_table.alive(i)) return;
-    const fatigue = mob_table.fatigue[i];
+pub fn add(sorted: *Sorted, mob_table: *const Mobs, i: usize, key: f32, tick: u32) void {
+    const shield = mob_table.shield[i];
+    if (!shown(shield)) return;
     const mid = middle(mob_table, i);
-    const plate_key = key + key_bias.overhead;
-    if (splitting(fatigue)) return split(sorted, fatigue.ago, mid, plate_key);
-    if (!fatigue.marked()) return;
-    const face = fatigue.shown() orelse return;
-    var plate = sprite(cell_of(fatigue.plates.get(face), tick), mid);
-    if (fresh(fatigue, face)) plate.cell = flashed(plate.cell);
-    sorted.add_keyed(plate, plate_key);
-    if (fatigue.plates.get(face).hard) sorted.add_keyed(sprite(cells.glint, mid), plate_key);
+    const shield_key = key + key_bias.overhead;
+    if (shield.news == .split) return split(sorted, shield.ago, mid, shield_key);
+    const plate = cell_of(shield, tick);
+    const popped = shield.news == .cracked and shield.ago < pop_ticks;
+    sorted.add_keyed(sprite(if (popped) flashed(plate) else plate, mid), shield_key);
+    const glints = shield.news == .glint and shield.ago < glint_ticks;
+    if (glints) sorted.add_keyed(sprite(cells.glint, mid), shield_key);
 }
 
-/// the plate by its cracks, blinking hot once crazed
-pub fn cell_of(plate: Fatigue.Plate, tick: u32) u32 {
-    const blink_hot = plate.crazed() and tick / blink_ticks % 2 == 1;
-    return if (blink_hot) cells.hot else cells.plate[plate.cracks];
-}
-
-// a crack just landed on the shown face: the plate flashes snow, its cracks stay ink
-fn fresh(fatigue: Fatigue, face: Fatigue.Face) bool {
-    const cracked = fatigue.news == .cracked or fatigue.news == .crazed;
-    return cracked and face == fatigue.last_face and fatigue.ago < pop_ticks;
+/// the shield by its cracks, blinking hot once any blow ends the mob
+fn cell_of(shield: Shield, tick: u32) u32 {
+    const blink_hot = shield.hot() and tick / blink_ticks % 2 == 1;
+    return if (blink_hot) cells.hot else cells.plate[shield.cracks];
 }
 
 fn flashed(cell_bits: u32) u32 {
@@ -122,68 +110,53 @@ fn sprite(sheet_cell: u32, at: [2]f32) layout.Sprite {
     return view_mob.hud(cell.sprite(x, y, sheet_cell, 1, 1));
 }
 
-test "the plate shows the cracks, blinks hot crazed, flashes on a fresh crack, glints hard" {
+test "the shield shows its cracks, flashes on a fresh one, glints at the sliver, blinks hot" {
     const t = std.testing;
     var mob_table = Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var buffers: Sorted.Buffers(4 * sprites_most, 0) = .{};
     var sorted = buffers.sorted();
-    const fatigue = &mob_table.fatigue[0];
+    const shield = &mob_table.shield[0];
     const tint_of = struct {
         fn tint(cell_bits: u32) u3 {
             const sheet_cell: layout.Cell = @bitCast(cell_bits);
             return sheet_cell.tint;
         }
     }.tint;
-    _ = fatigue.land(.front, Fatigue.Blow.push, 1);
-    _ = fatigue.land(.front, Fatigue.Blow.push, 1);
+    _ = shield.struck(1, 5);
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(2, sorted.n);
     try t.expectEqual(cells.plate[0], sorted.items[0].s.cell);
     try t.expectEqual(cells.glint, sorted.items[1].s.cell);
-    _ = fatigue.land(.front, .{ .way = .left }, 1);
-    _ = fatigue.land(.front, .{ .way = .right }, 1);
-    _ = fatigue.land(.front, .{ .way = .left }, 1);
-    _ = fatigue.land(.front, .{ .way = .right }, 1);
+    shield.crack();
     sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(1, sorted.n);
     try t.expectEqual(@backingInt(palette.Tint.flash), tint_of(sorted.items[0].s.cell));
-    try t.expectEqual(1, fatigue.plates.get(.front).cracks);
-    for (0..pop_ticks) |_| fatigue.tick();
+    for (0..pop_ticks) |_| shield.tick();
     sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
-    try t.expectEqual(0, tint_of(sorted.items[0].s.cell));
     try t.expectEqual(cells.plate[1], sorted.items[0].s.cell);
-    for (0..Fatigue.crazed_at - 1) |_| {
-        _ = fatigue.land(.front, .{ .way = .left }, 1);
-        _ = fatigue.land(.front, .{ .way = .right }, 1);
-    }
-    const plate = fatigue.plates.get(.front);
-    try t.expectEqual(cells.plate[3], cell_of(plate, 0));
-    try t.expectEqual(cells.hot, cell_of(plate, blink_ticks));
+    for (1..Shield.hot_at) |_| shield.crack();
+    try t.expectEqual(cells.plate[Shield.hot_at], cell_of(shield.*, 0));
+    try t.expectEqual(cells.hot, cell_of(shield.*, blink_ticks));
 }
 
-test "the plate stands over a hit mob only, the split halves and chips after a snap" {
+test "no shield over an untouched mob, its halves and chips a while over the fallen one" {
     const t = std.testing;
     var mob_table = Mobs.init(&.{.{ 64, 64 }}, &.{.banger});
     var buffers: Sorted.Buffers(4 * sprites_most, 0) = .{};
     var sorted = buffers.sorted();
+    const shield = &mob_table.shield[0];
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(0, sorted.n);
-    try t.expect(!shown(mob_table.fatigue[0]));
-    _ = mob_table.fatigue[0].land(.front, Fatigue.Blow.push, 1);
-    add(&sorted, &mob_table, 0, 0, 0);
-    try t.expectEqual(1, sorted.n);
-    try t.expect(shown(mob_table.fatigue[0]));
-    mob_table.fatigue[0].plates.set(.front, .{ .cracks = Fatigue.crazed_at });
-    _ = mob_table.fatigue[0].land(.front, .{ .way = .in, .heavy = true }, 1);
-    sorted = buffers.sorted();
+    for (0..Shield.hot_at) |_| shield.crack();
+    _ = mob_table.hit(0, .{ 0, 0 }, 1, 0);
+    try t.expect(!mob_table.alive(0));
     add(&sorted, &mob_table, 0, 0, 0);
     try t.expectEqual(sprites_most, sorted.n);
     try t.expectEqual(cells.split[0], sorted.items[0].s.cell);
-    for (0..split_ticks) |_| mob_table.fatigue[0].tick();
+    for (0..split_ticks) |_| shield.tick();
     sorted = buffers.sorted();
     add(&sorted, &mob_table, 0, 0, 0);
-    try t.expectEqual(1, sorted.n);
-    try t.expectEqual(cells.plate[0], sorted.items[0].s.cell);
+    try t.expectEqual(0, sorted.n);
 }

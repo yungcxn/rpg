@@ -41,6 +41,8 @@ pub fn brake(mobs: *Mobs, i: usize, lawn_rules: mob_kind.Lawn) entity_mob.Event 
     mobs.state[i] = .open;
     mobs.timer[i] = lawn_rules.brake;
     mobs.aim[i] = .{ 0, 0 };
+    // the grazer's own way: its charge led over the lawn's edge
+    mobs.shield[i].crack();
     return .brake;
 }
 
@@ -117,6 +119,8 @@ pub fn fetching(
         mobs.state[i] = .recover;
         mobs.timer[i] = shed.recover;
         mobs.aim[i] = .{ 0, 0 };
+        // the collie's own way: a stray it had to run into; after the harm, else the third ends it
+        mobs.shield[i].crack();
     }
     return .bump;
 }
@@ -198,6 +202,8 @@ fn stop(
         mobs.state[i] = .open;
         mobs.timer[i] = ticks;
         mobs.aim[i] = .{ 0, 0 };
+        // the crab's own way: its roll slammed; after the harm, else the third crack ends it
+        mobs.shield[i].crack();
     }
     return event;
 }

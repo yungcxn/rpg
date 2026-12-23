@@ -5,7 +5,6 @@ const fixed = @import("engine:fixed.zig");
 const Juice = @import("../../fx/Juice.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const combat = @import("../../fight/combat.zig");
-const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const world_grid = @import("../../world/grid.zig");
 const Scene = @import("../Scene.zig");
 const fight_hit = @import("../fight/hit.zig");
@@ -186,8 +185,6 @@ fn crush(scene: Scene, knocks: *Knocks, at: @Vector(2, i32), spec: combat.Spec) 
     }
 }
 
-const toppling: Fatigue.Blow = .{ .way = .in, .heavy = true };
-
 // the crack ends once its last spikes are up (`rise_ticks`)
 pub fn run_crack(self: *Boulderhead, scene: Scene) void {
     if (self.crack == null) return;
@@ -251,7 +248,7 @@ fn spike_strike(scene: Scene, crack: *Crack, spike: Spike) void {
     while (met.next()) |i| {
         const holds = if (mobs.row(i).guard) |guard| guard.holds else 0;
         const topple = @max(crack.poise, mobs.poise[i], holds);
-        _ = fight_hit.hit_mob_plain(scene, i, toppling, .heavy, honed, topple, spike.at, sound);
+        _ = fight_hit.hit_mob(scene, i, .heavy, honed, topple, spike.at, sound);
     }
     if (!crack.dummy and fixed.overlaps(box, Dummy.body(game_overworld.built.dummy))) {
         crack.dummy = true;
@@ -380,10 +377,9 @@ fn roll_on(self: *Boulderhead, scene: Scene, knocks: *Knocks) void {
     while (met.next()) |i| {
         const side: i32 = if (fixed.dot(mobs.middle(i) - at, across) < 0) -1 else 1;
         const poise = mobs.row(i).poise;
-        _ = fight_hit.hit_mob_plain(
+        _ = fight_hit.hit_mob(
             scene,
             i,
-            .push,
             .heavy,
             roll.harm,
             poise,

@@ -82,7 +82,7 @@ pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
             ),
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => unreachable,
-        .blind, .fetch, .file => unreachable,
+        .blind, .fetch, .file, .own => unreachable,
     };
 
     const pos = mobs.drawn_at(i);

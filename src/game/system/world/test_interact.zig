@@ -135,7 +135,7 @@ test "interactables: a sign talks, a chest gives apples once, the vending machin
                 try t.expectEqual(apples, game.inventory.count[0]);
             },
             .vending => try t.expect(game.progress.used.isSet(i) and game.inventory.has(.soda)),
-            .well, .dish, .door => unreachable,
+            .well, .dish => unreachable,
         }
     }
 }

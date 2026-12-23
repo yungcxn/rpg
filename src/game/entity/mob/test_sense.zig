@@ -10,7 +10,7 @@ const mob_kind = @import("kind.zig");
 const fixed = @import("engine:fixed.zig");
 
 const home = [2]i32{ 400, 400 };
-const open_ground: world_grid.Tiles.Solid = @splat(false);
+const open_ground: world_grid.Tiles.Solid = .empty;
 
 fn lone(kind_of_mob: entity_mob.Kind) Mobs {
     return Mobs.init(&.{home}, &.{kind_of_mob});
@@ -123,9 +123,9 @@ test "chaff scatters a counting tripod's lock round the target; clear air holds 
 }
 
 test "a tripod's plan picks the same tile with the casts bounded by the best as with every score" {
-    var cover: world_grid.Tiles.Solid = @splat(false);
+    var cover: world_grid.Tiles.Solid = .empty;
     for (0..world_grid.w) |x| if (x % 5 != 0) {
-        cover[27 * world_grid.w + x] = true;
+        cover.set(27 * world_grid.w + x);
     };
     var mobs = lone(.tripod);
     var scores: world_grid.Sight.Scores = undefined;

@@ -28,8 +28,16 @@ def back():
         else: cur[2].append(w[0])
     return {k: rows(x, y, '\n'.join(r)) for k, (x, y, r) in out.items()}
 def piece(p): return rows(p['x'], p['y'], '\n'.join(p['rows'] + [p['rows'][-1]] * p['cover']))
+BROW = dict(right=-14, down=-13, up=-13)             # the hat's last row, right over his eyes: no forehead (the user 2026-12-23)
 @functools.lru_cache(maxsize=None)
 def hat(name, level, f):
+    top, tails = hat_picked(name, level, f); cloth = [y for (x, y), c in top.items() if c == 'r' and y > -18]
+    if name in ('tricorn', 'navy') and cloth: low = max(y for y in cloth if sum(q == y for q in cloth) > 5); top = {q: c for q, c in top.items() if q[1] <= low}
+    d = BROW[f] - max(y for _, y in top); top = move(top, 0, d)
+    for y in range(BROW[f] - 3, BROW[f] + 1): xs = [x for x, v in top if v == y]; [top.setdefault((x, y), 'k') for x in range(min(xs), max(xs) + 1)]
+    return top, [move(q, 0, 1) for q in tails]
+@functools.lru_cache(maxsize=None)
+def hat_picked(name, level, f):
     s = HATS[name]; face = 'd' if f in ('down', 'up') else 'r'; p = heads.H[f'{s}{level}{face}']
     top = rows(*p[0][:3]); tails = [rows(*q[:3]) for q in p[1:] if len(q) > 3] if s in 'ah' else []
     if f != 'up': return top, tails
@@ -49,7 +57,8 @@ def line(px, a, b, w, tones):                       # a limb: w px wide, tones a
         o = (j + .5) * w / len(tones) - w / 2
         for i in range(n + 1): k = i / n; px[math.floor(a[0] + (b[0] - a[0]) * k + ux * o + .5), math.floor(a[1] + (b[1] - a[1]) * k + uy * o + .5)] = c
 def joint(a, b, u, l, bend):                        # the elbow or knee between a and b
-    dx, dy = b[0] - a[0], b[1] - a[1]; d = min(math.hypot(dx, dy) or .1, u + l - .1); k = (u * u - l * l + d * d) / (2 * d); h = math.sqrt(max(0, u * u - k * k)); L = math.hypot(dx, dy) or .1
+    dx, dy = b[0] - a[0], b[1] - a[1]; dy += 3 * max(0, 1 - math.hypot(dx, dy) / 3)                # a hand passing the shoulder never throws the elbow over
+    d = max(abs(u - l) + .1, min(math.hypot(dx, dy) or .1, u + l - .1)); k = (u * u - l * l + d * d) / (2 * d); h = math.sqrt(max(0, u * u - k * k)); L = math.hypot(dx, dy) or .1
     return a[0] + dx / L * k - dy / L * h * bend, a[1] + dy / L * k + dx / L * h * bend
 def reach(a, b, far):                               # b no farther from a than the arm is long
     d = math.hypot(b[0] - a[0], b[1] - a[1]); return b if d <= far else (a[0] + (b[0] - a[0]) * far / d, a[1] + (b[1] - a[1]) * far / d)
@@ -129,6 +138,8 @@ def put_head(out, f, level, hatname, p):
     top, tails = hat(hatname, level, f) if hatname else ({}, [])
     pl = [move(swing(q, p.plait), dx, dy + late) for q in plaits(level, f)]; tl = [move(swing(q, p.plait * 1.5), dx, dy + late) for q in tails]
     top = move(top, dx + round(p.hat[0]), dy + breath + round(p.hat[1]))
+    low = max((y for _, y in top), default=-99); pl = [{q: c for q, c in v.items() if q[1] > low} for v in pl]
+    for q in [(x, y) for (x, y), c in out.items() if low - 4 < y < low and c in 'ou' and abs(x - dx) < 8]: out[q] = 'k'   # no brow over the brim
     order = pl + tl + [top] if f == 'down' else tl + pl + [top] if f == 'right' else pl + [top] + tl; own = set()
     for q in order: lay(out, q); own |= set(q)
     for x, y in list(own):

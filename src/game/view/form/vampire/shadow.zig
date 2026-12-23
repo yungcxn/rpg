@@ -713,7 +713,7 @@ test "shadow: every move draws its frames within the most, on every facing, and 
             game.skilltree.set_blade_level(.shadow, level);
             game.player.sets = .{ .set = .shadow, .levels = game.skilltree.vampire_sets() };
             _ = test_util.mob_target(&game, 60);
-            @memset(&game.solid, false);
+            game.solid = .empty;
             game.player.dir = dir;
             game.mobs.n = 4;
             const feet = game.player.feet_middle();

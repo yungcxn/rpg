@@ -103,7 +103,7 @@ fn count(game: *const Game, kind: Shots.Kind) usize {
 test "moon: the crescent heavy leaves no swing mist; its wake slows only what it missed" {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, 100);
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.progress.gone = .full;
     game.mobs.hp[0] = 1000;
     game.player.weapon = .moon;
@@ -141,7 +141,7 @@ test "moon: a mob stepping into a crescent's wake is slowed" {
 test "moon: the crescent leaves from the middle of the swing, past the body, every facing" {
     for ([_]SheetStrip.Dir{ .right, .left, .down, .up }) |facing| {
         var game = Game.init_plain();
-        game.solid = @splat(false);
+        game.solid = .empty;
         game.progress.gone = .full;
         game.mobs.n = 0;
         game.player.weapon = .moon;

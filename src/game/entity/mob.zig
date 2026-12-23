@@ -6,7 +6,7 @@ const layout = @import("engine:shader/layout.zig");
 // the band around the view mobs run in: the view plus 14 tiles all round
 pub const band_padding_px = 14 * layout.tile_px;
 
-pub const max = 16;
+pub const max = 48;
 pub const State = enum(u8) {
     patrol,
     alert,
@@ -35,6 +35,8 @@ pub const State = enum(u8) {
     roll,
     fetch,
     file,
+    // a move only its kind has (its file's step), the kind's own phase (mob/Own.zig) says which
+    own,
 };
 // the mob kinds, one file each with its row and sounds (kind.zig, cue.zig); their order is
 // the Kind's
@@ -46,6 +48,7 @@ const kind_files = struct {
     pub const tripod = @import("mob/tripod.zig");
     pub const kite = @import("mob/kite.zig");
     pub const pigeonhole = @import("mob/pigeonhole.zig");
+    pub const ogre = @import("mob/ogre.zig");
 };
 pub const Kind = std.meta.DeclEnum(kind_files);
 

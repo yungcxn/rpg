@@ -21,7 +21,7 @@ fn bow_game(dx: i32, level: u2) Game {
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, dx);
     game.mobs.hp[0] = 1000;
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.player.weapon = .ebur;
     game.skilltree.set_blade_level(.ebur, level);
     return game;
@@ -254,7 +254,7 @@ const Input = @TypeOf(test_util.press(.heavy));
 fn into_wall(level: u2) Game {
     var game = bow_game(-4 * tile, level);
     const feet = fixed.px(game.player.feet_middle());
-    game.solid[game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 })] = true;
+    game.solid.set(game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 }));
     game.step(test_util.press(.attack));
     return game;
 }
@@ -335,7 +335,7 @@ test "ebur sounds: the held draw breathes, rings once at full; let go there the 
 test "ebur sounds: an arrow into a wall makes its wall sound, not its hit" {
     var game = bow_game(-4 * tile, 1);
     const feet = fixed.px(game.player.feet_middle());
-    game.solid[game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 })] = true;
+    game.solid.set(game_overworld.tile_index(feet + @Vector(2, i32){ 3 * tile, 0 }));
     game.step(test_util.press(.attack));
     try t.expect(heard(&game, Shots.specs.get(.arrow).wall.?, 40, .empty));
     try t.expect(!heard(&game, Shots.specs.get(.arrow).hit.?, 20, .empty));

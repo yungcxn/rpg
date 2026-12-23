@@ -349,11 +349,11 @@ const Source = struct {
     cell: layout.Cell,
     w: i32,
     h: i32,
-    feet_up: i32,
+    feet: [2]i32,
 
     pub fn at(source: Source, x: i32, y: i32) u8 {
-        const across = x + @divTrunc(source.w, 2);
-        const down = y + source.h - source.feet_up;
+        const across = x + @divTrunc(source.w, 2) + source.feet[0];
+        const down = y + source.h - source.feet[1];
         if (across < 0 or across >= source.w or down < 0 or down >= source.h) return 0;
         const column = if (source.cell.flip) source.w - 1 - across else across;
         return base_sheet.pixel(
@@ -362,7 +362,8 @@ const Source = struct {
         );
     }
 
-    fn of(sprite: layout.Sprite, feet_up: i32) Source {
+    // `feet` px right of its middle and over its lower edge
+    fn of(sprite: layout.Sprite, feet: [2]i32) Source {
         const size: layout.Size = @bitCast(sprite.size);
         const w: i32 = size.w;
         const h: i32 = size.h;
@@ -370,7 +371,7 @@ const Source = struct {
             .cell = @bitCast(sprite.cell),
             .w = w * sheet_px,
             .h = h * sheet_px,
-            .feet_up = feet_up,
+            .feet = feet,
         };
     }
 };
@@ -387,7 +388,9 @@ fn taken_apart(layer: *Layer, game: *const Game, torn: *const Fork.Torn) void {
         cell.flip = strip.flip;
         sprite.cell = @bitCast(cell);
     }
-    parted.apart(layer.pen(), Source.of(sprite, art_mob_crab.feet_up), px_of(torn.foot), age, .{
+    const size: layout.Size = @bitCast(sprite.size);
+    const feet = [2]i32{ size.feet_x, size.feet_up };
+    parted.apart(layer.pen(), Source.of(sprite, feet), px_of(torn.foot), age, .{
         .level = torn.level,
         .hang = torn.hang,
         .at = if (torn.to) |to| px_of(to) else null,
@@ -396,7 +399,7 @@ fn taken_apart(layer: *Layer, game: *const Game, torn: *const Fork.Torn) void {
 
 // the foe stands between two outlines of itself, the level's light in turn on either side
 fn outline(layer: *Layer, sprite: layout.Sprite, level: usize, tick: u32) void {
-    const source = Source.of(sprite, 0);
+    const source = Source.of(sprite, .{ 0, 0 });
     const voice = overtone.voices[level - 1];
     const pen = layer.pen();
     const way: usize = tick / Fork.tick_frames % 2;

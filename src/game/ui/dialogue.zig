@@ -33,7 +33,6 @@ const sign_speakers = std.EnumArray(interactable.Text, *const speaker.Row).init(
     .live_cable = &speaker.sign,
     .thorns = &speaker.sign,
     .dish = &speaker.dish,
-    .locked_door = &speaker.sign,
     .well = &speaker.sign,
 });
 

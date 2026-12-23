@@ -66,7 +66,7 @@ pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
             if (timer > 0) tick / flicker_ticks % 2 else art_mob_banger.death.frames - 1,
         },
         .gap, .again, .guard, .plant, .count, .burst, .cool, .fold => unreachable,
-        .blind, .roll, .fetch, .file => unreachable,
+        .blind, .roll, .fetch, .file, .own => unreachable,
     };
 
     const pos = mobs.drawn_at(i);

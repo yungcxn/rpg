@@ -130,10 +130,11 @@ test "a mob pushed into a wall is caught" {
     var game = sim.Game.init();
     try std.testing.expect(game.mobs.n > 0);
     var wall: usize = 0;
-    for (game.solid, 0..) |solid, i| {
+    var next = game.solid.next_set(0);
+    while (next) |i| : (next = game.solid.next_set(i + 1)) {
         const x = i % sim.world_grid.w;
         const y = i / sim.world_grid.w;
-        if (solid and x > 2 and y > 2 and x + 3 < sim.world_grid.w and y + 3 < sim.world_grid.h) {
+        if (x > 2 and y > 2 and x + 3 < sim.world_grid.w and y + 3 < sim.world_grid.h) {
             wall = i;
             break;
         }

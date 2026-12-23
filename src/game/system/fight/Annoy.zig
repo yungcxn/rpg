@@ -23,17 +23,16 @@ who: [max_sources]u8 = undefined,
 n: u8 = 0,
 
 /// once a tick before the mobs move: every annoying mob standing and the bait
-pub fn gather(scene: Scene) Annoy {
-    var sources: Annoy = .{};
+pub fn gather(self: *Annoy, scene: Scene) void {
+    self.n = 0;
     const mobs = scene.mobs;
     for (0..mobs.n) |i| {
         if (!mobs.alive(i)) continue;
         const stacks = scene.statuses.stacks(Status.Carrier.mob(i), .annoying);
-        if (stacks > 0) sources.put(mobs.middle(i), stacks, @intCast(i));
+        if (stacks > 0) self.put(mobs.middle(i), stacks, @intCast(i));
     }
     const bait = Uses.bait_stacks(scene.uses);
-    if (bait > 0) sources.put(scene.uses.bait.at, bait, bait_source);
-    return sources;
+    if (bait > 0) self.put(scene.uses.bait.at, bait, bait_source);
 }
 
 fn put(self: *Annoy, at: @Vector(2, i32), stacks: u3, who: u8) void {

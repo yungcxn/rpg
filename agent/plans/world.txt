@@ -3,21 +3,14 @@ it (jobs human-tools, puzzle-tools, later-world, night-readability, wind-drift).
 kb/design/world.txt and kb/design/forms.txt (human); the code says the engine facts.
 
 build of the wide land (2026-12-23, read from the code; needs the code seat):
-- no houses, every place: prop.zig House, Window, houses; Builder.zig houses, n_houses, house();
-  baked.zig PlacedHouse, max_houses, houses, coarse(); bake.zig houses; terrain.zig coarse and
-  coarse_profile (only houses are coarse); map.zig 110-113; view/world/night.zig window_glass and
-  its caller; light.zig the windows' loop; interactable.zig Text.locked_door, Kind.door (then
-  interact.zig 87, thing.zig 102, test_interact.zig 138, en.zig 576, dialogue.zig 36);
-  test_overworld.zig (houses test, the cover test's spot); test/ctl/day_fx.txt 41-49 (a plateau
-  throws the shadow instead); sheet.png, normals.png, elevation.png at tx 62-96 ty 54-64, the glass
-  at 76-79 3. The well, fences and pots stay.
 - map size: the grids are read at comptime today (blob.read, 130 KB); 18 MB that way is no build.
   The grids become raw parts of the blob, pointed at in place (aligned), only the lists stay read.
   The source is a png: map.png, map_height.png go to assets/, tool/overworld.zig reads them
   (tool/image), the kinds a comptime enum by palette index, an unknown colour fails the build.
-- Game.solid is a value in the state, about 1 MB then, and Hedgecutter's fenced copies it every tick
-  it runs (Game.zig 646): one bit a tile (std.StaticBitSet, 123 KB), every scene.solid[i] through
-  it. Measure both before and after.
+- done 12-23: solid, cover, ledge, shallow are one bit a tile (engine data/bits.zig, 123 KB each at
+  full size; why not the std's set: its first lines). Hedgecutter's tiles are u16.
+- still std's by value set and one entry a tile: Clouds.Bodies and Clouds.cells (Clouds.zig 14, 25),
+  in the state, stepped whole: they need a window round the view before the map grows.
 - near (4 bytes a tile, only for sounds): one value per 4 x 4 tiles. Lists with a place (trees for
   the air, lamps, water, hazards, props) are walked whole by some callers today (air.zig 355,
   fx/particle.zig 272, light.zig 277): each is cut to the band by rows, or asks the tile.
@@ -31,12 +24,22 @@ build of the wide land (2026-12-23, read from the code; needs the code seat):
   cherry he picked (world-sakura-tree) is not cut yet: about 51 tiles, for the mouth of its wood.
 - tiles, iron set (iron.*, 382 tiles, 0 px off but the quay's paving, 16 px slabs for 18): wires,
   hum (the 5 px spark, few effects), foam and cast shades are code, their numbers in iron.txt. Never
-  drawn: the cable car's stations and its cable's end, the sea wall's end away from a quay; both
-  need ideas for the user before world-land sets the cable car. Not looked at: high water.
+  drawn: the sea wall's end away from a quay (needs ideas). Not looked at: high water.
+- back edge: compose.py (scratch/world/land) paints the wood behind each north rim into map.png and
+  checks that a height is only crossed on a road. The build: along such a rim trees also stand with
+  their feet up to the step's height below the rim line (2 tiles high: 2 rows, so no trunk shows),
+  drawn before the land, the lip tiles over them (lip and east shade: missing/edge/notes.txt).
 - tiles, rock set (rock.*, 221 tiles): laid by the lay_ functions of rock.py, rock.txt says the
   same rules; the lip lies on a tile line, so the first rock picture sits 8 px off (compared at 3x:
   same rock). Lip grass, hatch and foot take the ground they stand on by swap (one ground a
   region); no road under a cliff's foot.
+- tiles, bridge set (bridge.*, 362 tiles, looked at beside the picks 2026-12-23: same bridges): bow,
+  moon, planks, giant, each in both directions and any length; lantern, iris, pad, koi. The
+  reflections are no tiles: the build makes them from the pieces and their heights (bridge.txt the
+  rules, class Land in bridge.py the code). The moon bridge at most one step longer than its
+  picture: its round hole gets a flat crown. All four sets together 1136 tiles.
+- tiles, weight set (weight.*, 90 tiles): both ends of the cable car, laid by the rules in it; its
+  parts stand at any px. Looked at beside the picks: the wheel turns in 4 drawings, else 7 px off.
 - links (map_links.txt): the three giant woods are entered by a step to another tile: camera cut,
   mobs asleep outside the band, his companions and shots come along or end; a dark blend hides it.
 

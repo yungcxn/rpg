@@ -110,3 +110,6 @@ kb/design/world.txt.
   such that e.g. mob type i does not spawn north and south across the map"
 2026-12-23 yes a planned ground for each new mob: "having your planned spawn areas is nice. so
   things dont get mixed for now"
+2026-12-23 yes the cable car's ends, of flat wheel, weight, anchor, engine: "use weight" (both ends)
+2026-12-23 mixed high land's back edge, of treetops, mist, lines, terraces: "i dont get the 2)
+  choose yourself what you'd pick. id say its just impossible to go further, treetops is good"

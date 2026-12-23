@@ -101,7 +101,7 @@ test "bats: a flick finds a foe anywhere on the screen, behind him too, none pas
 
 test "bats: a mob felled midway lets its bats go on, never a ball thrown" {
     var game = hunting(3, &three);
-    for (0..3) |i| game.mobs.hp[i] = 6;
+    for (0..3) |i| game.mobs.shield[i].heat();
     game.step(test_util.press(.attack));
     for (0..140) |_| {
         game.step(.empty);
@@ -255,7 +255,7 @@ test "bats: nothing touches him in the rush, a wall stops it short" {
     var walled = hunting(3, &.{.{ 100, 0 }});
     for ([_]i32{ -1, 0, 1, 2 }) |row| {
         const by = fixed.px(walled.player.feet_middle()) + @Vector(2, i32){ 48, row * 16 };
-        walled.solid[game_overworld.tile_index(by)] = true;
+        walled.solid.set(game_overworld.tile_index(by));
     }
     const went = rush(&walled);
     try t.expect(went > 16 and went < 48);

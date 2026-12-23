@@ -913,6 +913,12 @@ pub const commands = [_]Command{
         .run = world.cmd_cloud,
     },
     .{
+        .name = "crack",
+        .usage = "crack <i> cracks mob i's shield once, as its own way to be beaten would",
+        .sim = true,
+        .run = control_mob.cmd_crack,
+    },
+    .{
         .name = "kind",
         .usage = "kind <i> <kind> [hp] mob i becomes that kind where it stands (review captures " ++
             "of a kind no world places yet), with its row's hp or the given",

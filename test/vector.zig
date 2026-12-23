@@ -456,8 +456,8 @@ test "Grid.slide matches the proven lean model of the stepped mover" {
         const x, const y, const step_x, const step_y, const box_x, const box_y = args[0..6].*;
         const box_w, const box_h, const end_x, const end_y = args[6..10].*;
         const stop_x, const stop_y = args[10..].*;
-        var solid: Small.Solid = undefined;
-        for (&solid, 0..) |*tile, i| tile.* = mask >> @intCast(i) & 1 == 1;
+        var solid: Small.Solid = .empty;
+        for (0..Small.w * Small.h) |i| solid.setValue(i, mask >> @intCast(i) & 1 == 1);
         const box = [4]i32{ box_x, box_y, box_w, box_h };
         const slid = Small.slide(&solid, .{ x, y }, .{ step_x, step_y }, box);
         try std.testing.expectEqual(@Vector(2, i32){ end_x, end_y }, slid.pos);

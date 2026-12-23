@@ -1,4 +1,4 @@
-//! tests: the overworld's map, sight cover, places, terrain blocks, houses and puddles
+//! tests: the overworld's map, sight cover, places, terrain blocks and puddles
 
 const std = @import("std");
 const game_overworld = @import("../overworld.zig");
@@ -13,10 +13,7 @@ const layout = @import("engine:shader/layout.zig");
 
 const cell = @import("engine:sheet/cell.zig");
 
-const tile_grid = @import("engine:tile/grid.zig");
 const art_ground = @import("../art/ground.zig");
-const prop = @import("../art/prop.zig");
-const base_sheet = @import("../art/base/sheet.zig");
 const world_ground = @import("../world/ground.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
@@ -42,25 +39,25 @@ test "map invariants" {
     try t.expectEqual(draw.content_hash(map.w, map.h, map.texels), map.hash);
 }
 
-test "cover: trunks, houses, cliffs and the forest block sight; low solid tiles do not" {
+test "cover: trunks, cliffs and the forest block sight; low solid tiles do not" {
     const t = std.testing;
     const world = &game_overworld.built;
-    for (world.cover, world.solid) |covered, solid| try t.expect(!covered or solid);
-    for ([_][2]usize{ .{ 34, 11 }, .{ 25, 17 }, .{ 0, 30 } }) |spot| {
-        try t.expect(world.cover[spot[1] * world_grid.w + spot[0]]);
+    for (world.cover.words, world.solid.words) |cover, solid| try t.expectEqual(0, cover & ~solid);
+    for ([_][2]usize{ .{ 44, 25 }, .{ 0, 30 } }) |spot| {
+        try t.expect(world.cover.isSet(spot[1] * world_grid.w + spot[0]));
     }
     var plateau: usize = 0;
     for (world.stamps) |placed| if (std.meta.eql(placed.stamp, Stamp.plateau_1)) {
         for (0..placed.stamp.h) |j| for (0..placed.stamp.w) |i| {
             const row = @as(usize, @intCast(placed.y)) + j;
             const tile = row * world_grid.w + @as(usize, @intCast(placed.x)) + i;
-            plateau += @intFromBool(world.cover[tile]);
+            plateau += @intFromBool(world.cover.isSet(tile));
         };
     };
     try t.expect(plateau > 0);
     for ([_][2]usize{ .{ 43, 34 }, .{ 21, 18 }, .{ 62, 36 }, .{ 51, 13 } }) |spot| {
-        try t.expect(world.solid[spot[1] * world_grid.w + spot[0]]);
-        try t.expect(!world.cover[spot[1] * world_grid.w + spot[0]]);
+        try t.expect(world.solid.isSet(spot[1] * world_grid.w + spot[0]));
+        try t.expect(!world.cover.isSet(spot[1] * world_grid.w + spot[0]));
     }
 }
 
@@ -117,7 +114,6 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
         try std.testing.expect(block.x >= 0 and block.x + @as(f32, @floatFromInt(lift.w)) <= map_w);
         const row = block.y + @as(f32, @floatFromInt(lift.h));
         try std.testing.expect(row <= map_h);
-        if (in_coarse(block)) continue;
         if (lift.top < lowest_face) {
             ramp_rows += 1;
             continue;
@@ -132,86 +128,6 @@ test "terrain blocks: the plateaus stand on the map, each face on one feet row" 
     try std.testing.expect(distinct <= 4 * game_overworld.built.stamps.len);
 }
 
-fn in_coarse(sprite: layout.Sprite) bool {
-    for (game_overworld.built.stamps, 0..) |placed, index| {
-        if (!game_overworld.built.coarse(index)) continue;
-        const x0 = tile_grid.tile_pos(placed.x);
-        const y0 = tile_grid.tile_pos(placed.y);
-        const inside_x =
-            sprite.x >= x0 and sprite.x < x0 + tile_grid.tile_pos(placed.stamp.w);
-        const inside_y =
-            sprite.y >= y0 and sprite.y < y0 + tile_grid.tile_pos(placed.stamp.h);
-        if (inside_x and inside_y) return true;
-    }
-    return false;
-}
-
-fn stamp_top(pattern: Stamp) u32 {
-    var top: u32 = 0;
-    const x0 = @as(u32, pattern.tx) * layout.tile_px;
-    const y0 = @as(u32, pattern.ty) * layout.tile_px;
-    const y1 = y0 + @as(u32, pattern.h) * layout.tile_px;
-    const x1 = x0 + @as(u32, pattern.w) * layout.tile_px;
-    for (y0..y1) |y| for (x0..x1) |x| {
-        top = @max(top, base_sheet.elevation(@intCast(x), @intCast(y)));
-    };
-    return top;
-}
-
-test "houses: the door is used from the tile below, no prop inside, blocks under the top" {
-    const t = std.testing;
-    const world = &game_overworld.built;
-    var buf: [terrain.max_blocks]layout.Sprite = undefined;
-    const blocks = terrain.terrain_blocks(world, &buf);
-    var houses_placed: usize = 0;
-    inline for (comptime std.meta.declarations(prop.houses)) |name| {
-        const house: prop.House = @field(prop.houses, name);
-        const pattern = house.stamp;
-        for (world.stamps) |stamp_at| if (std.meta.eql(stamp_at.stamp, pattern)) {
-            houses_placed += 1;
-            const door = [2]i32{ stamp_at.x + house.door, stamp_at.y + pattern.h - 1 };
-            try t.expect(world.is_solid(door[0], door[1]));
-            try t.expect(!world.is_solid(door[0], door[1] + 1));
-            var used = false;
-            for (world.interactable_pos, world.interactable_kind) |pos, kind| {
-                const at_door = std.meta.eql(pos, tile_grid.corner_of(door));
-                used = used or (kind == .door and at_door);
-            }
-            try t.expect(used);
-            const x0 = tile_grid.tile_pos(stamp_at.x);
-            const x1 = tile_grid.tile_pos(stamp_at.x + pattern.w);
-            const y0 = tile_grid.tile_pos(stamp_at.y);
-            const y1 = tile_grid.tile_pos(door[1] + 1);
-            for (world.standing) |placed_prop| {
-                const in_x = placed_prop.x >= x0 and placed_prop.x < x1;
-                const bottom = cull.bottom(placed_prop);
-                try t.expect(!(in_x and bottom > y0 and bottom <= y1));
-            }
-            const top = stamp_top(pattern);
-            var highest: u32 = 0;
-            for (blocks) |block| {
-                const lift: layout.Block = @bitCast(block.cell);
-                const inside_x = block.x >= x0 and block.x < x1;
-                const inside = inside_x and block.y >= y0 and block.y < y1;
-                if (inside) highest = @max(highest, lift.top);
-            }
-            try t.expect(top > 3 * layout.tile_px and top <=
-                layout.max_lift);
-            try t.expect(highest > top / 2 and highest <= top);
-        };
-    }
-    try t.expect(houses_placed > 0);
-}
-
-test "house blocks: rise at most a px a row northward, empty rows stay empty, floored" {
-    var col = [_]u8{ 0, 90, 90, 60, 40, 40, 0 };
-    terrain.coarse_profile(&col);
-    try std.testing.expectEqualSlices(u8, &.{ 0, 40, 40, 40, 40, 40, 0 }, &col);
-    var low = [_]u8{ 0, 9, 21, 22, 0 };
-    terrain.coarse_profile(&low);
-    try std.testing.expectEqualSlices(u8, &.{ 0, 8, 20, 20, 0 }, &low);
-}
-
 test "puddle spots lie on free road tiles and fill at different wetness" {
     const t = std.testing;
     const world = &game_overworld.built;
@@ -222,7 +138,7 @@ test "puddle spots lie on free road tiles and fill at different wetness" {
         const tx: usize = @intFromFloat(pos[0] / layout.tile_px);
         const tile =
             @as(usize, @intFromFloat(pos[1] / layout.tile_px)) * world_grid.w + tx;
-        try t.expect(world.surface[tile] == .path and !world.solid[tile]);
+        try t.expect(world.surface[tile] == .path and !world.solid.isSet(tile));
         driest = @min(driest, fill);
         wettest = @max(wettest, fill);
     }

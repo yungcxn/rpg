@@ -46,6 +46,15 @@ pub fn cmd_shoot(call: Control.Call) ?[]const u8 {
 
 const shot_damage = 10;
 
+/// mob i's shield cracked once more, as its own way would
+pub fn cmd_crack(call: Control.Call) ?[]const u8 {
+    const mobs = &call.game.mobs;
+    const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";
+    if (mob >= mobs.n) return "err no such mob";
+    mobs.shield[mob].crack();
+    return "ok";
+}
+
 pub fn cmd_kind(call: Control.Call) ?[]const u8 {
     const mobs = &call.game.mobs;
     const mob = std.fmt.parseInt(usize, call.args.next() orelse "", 10) catch return "err bad mob";

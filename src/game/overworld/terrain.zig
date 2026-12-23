@@ -5,29 +5,14 @@ const baked = @import("baked.zig");
 
 pub const max_blocks = 1024;
 
-const coarse_px = 4;
-
-const coarse_step = 4;
-
-pub fn coarse_profile(col: []u8) void {
-    var i = col.len;
-    while (i > 1) {
-        i -= 1;
-        if (col[i] > 0 and col[i - 1] > col[i] + 1) col[i - 1] = col[i] + 1;
-    }
-    for (col) |*c| c.* = c.* / coarse_step * coarse_step;
-}
-
 pub fn terrain_blocks(
     world: *const baked.Overworld,
     out: *[max_blocks]layout.Sprite,
 ) []layout.Sprite {
     var count: usize = 0;
-    for (world.stamps, 0..) |placed, index| {
-        const coarse = world.coarse(index);
+    for (world.stamps) |placed| {
         const stamp = placed.stamp;
-        const group: u32 = if (coarse) coarse_px else 1;
-        const cols = @as(u32, stamp.w) * layout.tile_px / group;
+        const cols = @as(u32, stamp.w) * layout.tile_px;
         const rows = @as(u32, stamp.h) * layout.tile_px;
         std.debug.assert(rows <= max_stamp_rows);
         const stamp_x = @as(u32, stamp.tx) * layout.tile_px;
@@ -37,17 +22,11 @@ pub fn terrain_blocks(
         var run_w: u32 = 0;
         for (0..cols + 1) |i| {
             var col: [max_stamp_rows]u8 = @splat(0);
-            if (i < cols) for (0..group) |k| {
-                var one: [max_stamp_rows]u8 = @splat(0);
-                const sheet_x = stamp_x + @as(u32, @intCast(i)) * group + k;
-                column_heights(one[0..rows], @intCast(sheet_x), stamp_y);
-                for (col[0..rows], one[0..rows]) |*c, o| c.* = @max(c.*, o);
-            };
-            if (coarse) coarse_profile(col[0..rows]);
+            if (i < cols) column_heights(col[0..rows], stamp_x + @as(u32, @intCast(i)), stamp_y);
             const raised = std.mem.indexOfNone(u8, col[0..rows], &.{0}) != null;
             const same_run = run_w > 0 and raised and std.mem.eql(u8, run[0..rows], col[0..rows]);
             if (same_run) {
-                run_w += group;
+                run_w += 1;
                 continue;
             }
             if (run_w > 0) {
@@ -59,8 +38,8 @@ pub fn terrain_blocks(
             run_w = 0;
             if (!raised) continue;
             run = col;
-            run_x0 = @as(u32, @intCast(i)) * group;
-            run_w = group;
+            run_x0 = @intCast(i);
+            run_w = 1;
         }
     }
     return out[0..count];

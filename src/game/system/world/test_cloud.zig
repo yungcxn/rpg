@@ -14,7 +14,7 @@ const wind = @import("engine:shader/wind.zig");
 // a tile of tall plants with open ground round it
 fn tall_tile() @Vector(2, f32) {
     const world = &game_overworld.built;
-    for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover[i]) {
+    for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover.isSet(i)) {
         const tx: f32 = @floatFromInt(i % world_grid.w);
         const ty: f32 = @floatFromInt(i / world_grid.w);
         return .{ tx * 16 + 8, ty * 16 + 8 };
@@ -81,7 +81,7 @@ fn open_spot() @Vector(2, f32) {
     for (8..world_grid.h - 8) |tile_y| {
         var run: usize = 0;
         for (8..world_grid.w - 8) |tile_x| {
-            run = if (world.solid[tile_y * world_grid.w + tile_x]) 0 else run + 1;
+            run = if (world.solid.isSet(tile_y * world_grid.w + tile_x)) 0 else run + 1;
             if (run == 16) return .{ @floatFromInt((tile_x - 8) * 16), @floatFromInt(tile_y * 16) };
         }
     }

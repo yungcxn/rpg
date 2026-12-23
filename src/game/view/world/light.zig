@@ -147,21 +147,6 @@ pub fn lights(
         });
     }
 
-    for (game_overworld.built.houses) |house| for (house.windows) |window| {
-        const radius: f32 = @floatFromInt(window.radius);
-        const x = house.at[0] + @as(f32, @floatFromInt(window.light[0]));
-        const y = house.at[1] + @as(f32, @floatFromInt(window.light[1]));
-        const light_height: f32 = @floatFromInt(window.light[2]);
-        if (!cull.near_below(x, y, radius, light_height, cam, view)) continue;
-        lit.add(.{
-            .x = x,
-            .y = y,
-            .radius = radius,
-            .color = daylight.by_night(night.window_color, sun),
-            .height = @floatFromInt(window.light[2]),
-        });
-    };
-
     if (game.ring.kind == .fire and game.ring.age < fire_flash_ticks) {
         const ring_at = fixed.px_float(game.ring.at);
         lit.add(.{

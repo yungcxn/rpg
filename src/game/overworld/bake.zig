@@ -42,12 +42,11 @@ pub fn finish(
     field.decorate(builder);
     var out: baked.Overworld = .{
         .cells = undefined,
-        .solid = undefined,
-        .cover = undefined,
+        .solid = .empty,
+        .cover = .empty,
         .flats = undefined,
         .standing = undefined,
         .stamps = undefined,
-        .houses = undefined,
         .spawn = @as(@Vector(2, i32), spawn) * tile_px,
         .princess = @as(@Vector(2, i32), princess) * tile_px,
         .pickup_pos = undefined,
@@ -71,8 +70,8 @@ pub fn finish(
         .tall = undefined,
         .obj_pos = undefined,
         .obj_kind = undefined,
-        .ledge = undefined,
-        .shallow = undefined,
+        .ledge = .empty,
+        .shallow = .empty,
         .surface = undefined,
         .near = undefined,
     };
@@ -108,8 +107,8 @@ pub fn finish(
     out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Id, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        out.ledge[y * world_grid.w + x] = builder.ledge[y][x];
-        out.shallow[y * world_grid.w + x] = builder.shallow[y][x];
+        out.ledge.setValue(y * world_grid.w + x, builder.ledge[y][x]);
+        out.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x]);
         out.tall[y * world_grid.w + x] = builder.tall[y][x];
     };
     out.hazards = try gpa.dupe([4]i32, builder.hazard[0..builder.n_hazards]);
@@ -143,9 +142,10 @@ pub fn finish(
             road.ground_cell(builder, @intCast(x), @intCast(y)),
             builder.over[y][x],
         };
-        out.solid[y * world_grid.w + x] = builder.solid[y][x];
+        out.solid.setValue(y * world_grid.w + x, builder.solid[y][x]);
         const pond = builder.over[y][x] == art_ground.water;
-        out.cover[y * world_grid.w + x] = builder.solid[y][x] and !builder.low[y][x] and !pond;
+        const covers = builder.solid[y][x] and !builder.low[y][x] and !pond;
+        out.cover.setValue(y * world_grid.w + x, covers);
     };
     const map_texels = baked.Overworld.map_texels(&out.cells);
     out.map_hash = draw.content_hash(world_grid.w, world_grid.h, map_texels);
@@ -177,7 +177,6 @@ pub fn finish(
     };
     out.trees = trees.items;
     out.stamps = try gpa.dupe(baked.Placed, builder.placed[0..builder.n_placed]);
-    out.houses = try gpa.dupe(baked.PlacedHouse, builder.houses[0..builder.n_houses]);
     var seeds: [world_ground.places][world_grid.h][world_grid.w]bool = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         const edge = @min(@min(x, y), @min(world_grid.w - 1 - x, world_grid.h - 1 - y));

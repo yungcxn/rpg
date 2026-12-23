@@ -84,7 +84,7 @@ pub const Bite = struct {
     seed: usize = 0,
 };
 
-/// bats bite mob i at `at`, pushing it away from `from`: the hp taken; its mark, its fall
+/// bats bite mob i at `at`, pushing it away from `from`: true when they bit; its mark, its fall
 pub fn land(
     self: *Bites,
     scene: Scene,
@@ -92,14 +92,14 @@ pub fn land(
     at: Bats.Point,
     from: @Vector(2, i32),
     bite: Bite,
-) u16 {
+) bool {
     const middle = fixed.float_of(scene.mobs.middle(i)[0]);
     const ground = fixed.float_of(scene.mobs.foot_y(i));
-    const taken =
+    const went_in =
         fight_hit.hit_mob(scene, i, .flown, bite.damage, bite.poise, from, bite.sound);
-    if (taken == 0) return 0;
+    if (!went_in) return false;
     self.mark(scene, i, at, bite.seed);
-    if (scene.mobs.alive(i)) return taken;
+    if (scene.mobs.alive(i)) return true;
     self.fells[self.next_fell] = .{
         .live = true,
         .tick = scene.tick,
@@ -108,7 +108,7 @@ pub fn land(
         .bleeds = scene.mobs.row(i).bleeds,
     };
     self.next_fell = (self.next_fell + 1) % fell_most;
-    return taken;
+    return true;
 }
 
 /// a nip's look on mob i

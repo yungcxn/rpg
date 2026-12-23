@@ -117,7 +117,7 @@ test "shears: the run through takes the dummy like a mob: past it, turned round,
     try t.expectEqual(.left, game.player.dir);
     try t.expect(game.dummy.hits >= 1);
     const dummy_foot = game_overworld.built.dummy + Dummy.foot_tile;
-    try t.expect(game.solid[game_overworld.tile_index(dummy_foot)]);
+    try t.expect(game.solid.isSet(game_overworld.tile_index(dummy_foot)));
 }
 
 test "shears: with no mob in reach the run through is a plain dash, no turn" {

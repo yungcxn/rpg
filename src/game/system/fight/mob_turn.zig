@@ -62,7 +62,8 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
         view,
         entity_mob.band_padding_px,
     );
-    const annoy = Annoy.gather(scene);
+    var annoy: Annoy = undefined;
+    annoy.gather(scene);
     for (0..scene.mobs.n) |i| {
         if (scene.mobs.asleep(i)) {
             scene.mobs.rest(i);
@@ -70,18 +71,19 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
             continue;
         }
         for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
-            turn(scene, i, annoy, player_at, solid);
+            turn(scene, i, &annoy, player_at, solid);
         }
     }
     poison(scene);
     burn(scene);
+    fight_hit.shields(scene);
 }
 
 // one turn of mob i: an agile one takes two on some ticks
 fn turn(
     scene: Scene,
     i: usize,
-    annoy: Annoy,
+    annoy: *const Annoy,
     player_at: @Vector(2, i32),
     solid: *const world_grid.Tiles.Solid,
 ) void {
@@ -363,13 +365,18 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
     const rule = mobs.row(i).blast.?;
     const middle_at = mobs.middle(i);
     const harm = if (ring) rule.ring_harm else rule.harm;
+    var caught_any = false;
     for (0..mobs.n) |j| {
         if (j == i or !mobs.alive(j)) continue;
         const at = mobs.middle(j);
         const caught = if (ring) mobs.in_ring(i, at) else mobs.in_blast(i, at);
         if (!caught) continue;
+        caught_any = true;
         fight_hit.mob_blow(scene, j, harm, middle_at, mob_blow_sparks);
     }
+    // the banger's own way: its bang into a wall or a mob, never into him
+    const wasted = !ring and !mobs.in_blast(i, scene.player.feet_middle());
+    if (wasted and (caught_any or walled(scene, i, rule.depth))) mobs.shield[i].crack();
     const ground = @Vector(2, i32){ middle_at[0], mobs.foot_y(i) };
     scene.juice.shake = fight_hit.shake_ticks;
     if (ring) {
@@ -397,6 +404,13 @@ pub fn blast(scene: Scene, i: usize, ring: bool) void {
     scene.parts.burst(.arc, mouth, banger_mouth_z, 2, 0.2, 0);
     scene.hush.start(middle_at);
     system_world_cloud.bang(scene, i);
+}
+
+// a wall stands before mob i's cone within its depth
+fn walled(scene: Scene, i: usize, depth: i32) bool {
+    const from = scene.mobs.feet(i);
+    const to = from + fixed.scale(scene.mobs.blasters.cone(i), depth);
+    return !world_grid.Sight.clear(scene.solid, fixed.px(from), fixed.px(to));
 }
 
 pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {

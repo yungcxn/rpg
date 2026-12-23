@@ -120,7 +120,7 @@ pub fn step(self: *Bloodslash, context: Context, _: ?[4]i32) void {
 
 /// a riposte is the one blade of the set the game strikes itself
 pub fn cut(self: *Bloodslash, context: Context, blow: Blow) void {
-    if (blow.taken > 0) self.wound(context.scene, blow.mob, .thrust, blow.from[0]);
+    if (blow.went_in) self.wound(context.scene, blow.mob, .thrust, blow.from[0]);
 }
 
 // what the moves cost
@@ -201,7 +201,7 @@ pub fn hit_dummy(scene: Scene, hurt: Hurt) void {
 }
 
 pub fn hit(self: *Bloodslash, scene: Scene, i: usize, hurt: Hurt) void {
-    const taken = fight_hit.hit_mob(
+    const went_in = fight_hit.hit_mob(
         scene,
         i,
         .flown,
@@ -210,7 +210,7 @@ pub fn hit(self: *Bloodslash, scene: Scene, i: usize, hurt: Hurt) void {
         hurt.from,
         hurt.sound,
     );
-    if (taken > 0) self.wound(scene, i, hurt.kind, hurt.from[0]);
+    if (went_in) self.wound(scene, i, hurt.kind, hurt.from[0]);
 }
 
 // a landed blow opens a wound and leaves its mark

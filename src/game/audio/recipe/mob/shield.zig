@@ -1,4 +1,4 @@
-//! chip recipes of metal fatigue: a plate's crack and its snap, a broken frame's collapse
+//! chip recipes of a mob's shield: its crack and its split, a broken frame's collapse
 
 const audio_synth = @import("engine:audio/synth.zig");
 

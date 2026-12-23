@@ -1,8 +1,9 @@
 //! an fx drawn px by px: each px kept once, the last color wins, put out as flat runs of sprites
 
 // a wing or a swarm drawn dot by dot is thousands of sprites (view/fight/DotPen.zig); a layer is a
-// run a color a row, filled one at a time: begin, draw through a Pen, put
-px: [rows][columns]u4 = undefined,
+// run a color a row, filled one at a time: begin, draw through a Pen, put;
+// a px: its palette index, 0 nothing, and lit_bit where the light of the hour falls on it
+px: [rows][columns]u5 = undefined,
 // the columns drawn in each row, empty: untouched (its px are stale)
 spans: [rows]Span = @splat(.{}),
 corner: [2]i32 = .{ 0, 0 },
@@ -21,6 +22,7 @@ const DotPen = @import("DotPen.zig");
 
 const columns = layout.max_art[0];
 const rows = layout.max_art[1];
+const lit_bit: u5 = 16;
 const Span = struct { from: u16 = columns, to: u16 = 0 };
 
 /// a clean layer over the view whose top left world px is `cam`
@@ -35,11 +37,13 @@ pub const Pen = struct {
     remap: ?*const [16]palette.Color = null,
     // drawn as if he faced right, turned over about this x (he faces left)
     mirror: ?f64 = null,
+    // what does not burn: steel, wood, a shell
+    lit: bool = false,
 
     pub fn put(self: Pen, x: f64, y: f64, color: palette.Color) void {
         const shown = if (self.remap) |map| map[@backingInt(color)] else color;
         const across = if (self.mirror) |middle| 2 * middle - x else x;
-        self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown);
+        self.layer.set(DotPen.half_even(across), DotPen.half_even(y), shown, self.lit);
     }
 
     /// the 4x4 dither keeps `share` at a px
@@ -54,12 +58,17 @@ pub fn pen(self: *Layer) Pen {
     return .{ .layer = self };
 }
 
+/// a pen of what the light of the hour falls on
+pub fn lit_pen(self: *Layer) Pen {
+    return .{ .layer = self, .lit = true };
+}
+
 /// a pen whose blood is what the mob bleeds
 pub fn bleeding(self: *Layer, bleeds: particle_kind.Bleed) Pen {
     return .{ .layer = self, .remap = DotPen.remap_of(bleeds) };
 }
 
-fn set(self: *Layer, x: f32, y: f32, color: palette.Color) void {
+fn set(self: *Layer, x: f32, y: f32, color: palette.Color, lit: bool) void {
     if (color == .clear) return;
     const column = @as(i32, @intFromFloat(x)) - self.corner[0];
     const row = @as(i32, @intFromFloat(y)) - self.corner[1];
@@ -70,7 +79,7 @@ fn set(self: *Layer, x: f32, y: f32, color: palette.Color) void {
     if (span.from > span.to) line.* = @splat(0);
     span.from = @min(span.from, @as(u16, @intCast(at)));
     span.to = @max(span.to, @as(u16, @intCast(at)));
-    line[at] = @backingInt(color);
+    line[at] = @backingInt(color) | if (lit) lit_bit else 0;
 }
 
 /// the layer's runs on the sorted list at `key`
@@ -79,23 +88,25 @@ pub fn put(self: *const Layer, sorted: *Sorted, key: f32) void {
         if (span.from > span.to) continue;
         var x: usize = span.from;
         while (x <= span.to) {
-            const color = line[x];
+            const own = line[x];
             const most = @min(base_run.lengths, span.to + 1 - x);
             var len: usize = 1;
-            while (len < most and line[x + len] == color) len += 1;
-            if (color != 0) sorted.add_keyed(self.sprite(x, row, len, color), key);
+            while (len < most and line[x + len] == own) len += 1;
+            if (own != 0) sorted.add_keyed(self.sprite(x, row, len, own), key);
             x += len;
         }
     }
 }
 
-fn sprite(self: *const Layer, x: usize, row: usize, len: usize, color: u4) layout.Sprite {
+fn sprite(self: *const Layer, x: usize, row: usize, len: usize, own: u5) layout.Sprite {
     const left: f32 = @floatFromInt(self.corner[0] + @as(i32, @intCast(x)));
     const top: f32 = @floatFromInt(self.corner[1] + @as(i32, @intCast(row)) - base_run.row);
     const flat_run = cell.at(@intCast(base_run.tx + len - 1), base_run.ty);
+    const run = cell.tinted(cell.sprite(left, top, flat_run, 1, 1), @truncate(own));
+    if (own & lit_bit != 0) return run;
     // in its own color whatever the light, as his dusk body (view/player.zig): a river of night or
     // blood lit by the night is all ink, and the dark focus leaves it be
-    return cell.unlit(cell.tinted(cell.sprite(left, top, flat_run, 1, 1), color));
+    return cell.unlit(run);
 }
 
 test "layer: a px once in its last color, a flat row one sprite, off the view nothing" {
@@ -120,4 +131,21 @@ test "layer: a px once in its last color, a flat row one sprite, off the view no
     sorted.n = 0;
     layer.put(&sorted, 7);
     try t.expectEqual(@as(usize, 0), sorted.n);
+}
+
+test "layer: lit and burning px of one color are two runs, only the burning one unlit" {
+    const t = std.testing;
+    var layer: Layer = .{};
+    var buffers: Sorted.Buffers(64, 0) = .{};
+    var sorted = buffers.sorted();
+    layer.begin(.{ 0, 0 });
+    for (10..14) |x| layer.lit_pen().put(@floatFromInt(x), 20, .sand);
+    for (12..14) |x| layer.pen().put(@floatFromInt(x), 20, .sand);
+    layer.put(&sorted, 1);
+    try t.expectEqual(@as(usize, 2), sorted.n);
+    for (sorted.items[0..2], [2]bool{ false, true }) |item, burns| {
+        const size: layout.Size = @bitCast(item.s.size);
+        try t.expectEqual(burns, size.unlit);
+        try t.expectEqual(@backingInt(palette.Color.sand), size.tint);
+    }
 }

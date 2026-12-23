@@ -138,13 +138,13 @@ fn tear(self: *Rush, bats: *Bats, context: Context) void {
     while (met.next()) |i| {
         const wounds = Bites.wounds(scene, i);
         const at = Bats.target(scene.mobs, i, from, 0);
-        const taken = bats.bites.land(scene, i, at, from, .{
+        const bit = bats.bites.land(scene, i, at, from, .{
             .damage = damage,
             .poise = spec.poise,
             .sound = .vamp_rush_tear,
             .seed = i * 9 + 5,
         });
-        if (taken == 0) continue;
+        if (!bit) continue;
         if (self.struck.count() == 1) fight_hit.jar(scene, .heavy);
         bats.bites.drink(scene, i, at, wounds, drop_hp, drink_after);
         Bites.wound(scene, i);

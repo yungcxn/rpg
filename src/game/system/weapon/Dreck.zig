@@ -50,7 +50,7 @@ const plunge_stun = 3;
 /// the level (one more on a weak mob, none on an immune one); the smear rolls twice, the rip
 /// fills it
 pub fn cut(self: *Dreck, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const i = blow.mob;
     const move = scene.player.move;

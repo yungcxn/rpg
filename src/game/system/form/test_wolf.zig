@@ -276,10 +276,7 @@ test "claws that glance off a guard scrape, they do not ring like the sword" {
     _ = fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake);
     try t.expectEqual(entity_mob.State.guard, game.mobs.state[0]);
     game.sounds = .empty;
-    try t.expectEqual(
-        @as(u8, 0),
-        fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake),
-    );
+    try t.expect(!fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 1, from, .rake));
     try t.expect(game.sounds.contains(.wolf_scrape));
     try t.expect(!game.sounds.contains(.crab_clink) and !game.sounds.contains(.clink));
 }

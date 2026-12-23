@@ -67,8 +67,8 @@ finds (placed as regions land; the tree costs 102, the world holds 105 enhancers
   card the first time it is beaten through its own specialty), from people (some only to the
   human form) and in secrets.
 
-tree, open: the vampire draft's Mist walk and Wide drain nodes are not in the tree (not asked yet);
-not drafted: ranks on a node, a two digit count past 9, the leopard's twig, the respec screen's
+tree, open, not drafted:
+ranks on a node, a two digit count past 9, the leopard's twig, the respec screen's
 motion beyond the closing buds. Node names: the user picks (ids in skilltree/node.zig are
 placeholders).
 

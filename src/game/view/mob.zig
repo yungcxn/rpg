@@ -19,6 +19,7 @@ const view_mob_crab = @import("mob/crab.zig");
 const view_mob_collie = @import("mob/collie.zig");
 const view_mob_banger = @import("mob/banger.zig");
 const lamp = @import("mob/lamp.zig");
+const posed = @import("mob/posed.zig");
 const Sorted = @import("engine:Sorted.zig");
 const key_bias = @import("key_bias.zig");
 const MobSeen = @import("mob/Seen.zig");
@@ -42,8 +43,9 @@ const eye_color = 0xff7040;
 
 const snow_color = 0xd8ecff;
 
-// the kinds' sprite files: each names its lamp's eye (x, y, height), its size in tiles, the
-// cells it stands on (its top ink row) and its sprite from Seen
+// the kinds' sprite files: each names its lamp's eye or its mouth (x, y, height), its size in
+// tiles, the cells it stands on (its top ink row) and its sprite from Seen; a packed one the poses
+// it stands in and its stance
 const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .grazer = @import("mob/grazer.zig"),
     .crab = @import("mob/crab.zig"),
@@ -52,6 +54,7 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .tripod = @import("mob/tripod.zig"),
     .kite = @import("mob/kite.zig"),
     .pigeonhole = @import("mob/pigeonhole.zig"),
+    .ogre = @import("mob/ogre.zig"),
 });
 
 pub const eye = eye: {
@@ -64,10 +67,17 @@ pub const tops = tops: {
     var out: std.enums.EnumArray(entity_mob.Kind, f32) = .initUndefined();
     for (std.enums.values(entity_mob.Kind)) |kind| {
         const file = kind_files.get(kind);
-        out.set(kind, top_of(kind, &file.on_feet, file.tiles[0], file.tiles[1]));
+        out.set(kind, if (is_packed(kind))
+            posed.top_of(kind, &file.on_feet)
+        else
+            top_of(kind, &file.on_feet, file.tiles[0], file.tiles[1]));
     }
     break :tops out;
 };
+
+fn is_packed(comptime kind: entity_mob.Kind) bool {
+    return @hasDecl(kind_files.get(kind), "stance");
+}
 
 fn top_of(
     comptime kind: entity_mob.Kind,
@@ -101,7 +111,10 @@ pub fn sprite(game: *const Game, i: usize) layout.Sprite {
         .grip = game.grip,
     };
     return switch (game.mobs.kind[i]) {
-        inline else => |kind| kind_files.get(kind).sprite(seen, i),
+        inline else => |kind| if (comptime is_packed(kind))
+            posed.sprite(kind, &game.mobs, i, kind_files.get(kind).stance(seen, i))
+        else
+            kind_files.get(kind).sprite(seen, i),
     };
 }
 
@@ -379,7 +392,8 @@ pub fn eye_light(
     sun: [3]f32,
     i: usize,
 ) ?layout.Light {
-    if (statuses.is_stunned(.mob(i))) return null;
+    // flesh has no lamp to tell by
+    if (mobs.row(i).bleeds == .blood or statuses.is_stunned(.mob(i))) return null;
     const winding = mobs.state[i] == .windup;
     const snow = mobs.state[i] == .hiss and mobs.timer[i] <= view_mob_banger.snow_ticks;
     const flash = mobs.state[i] == .bang;
@@ -410,6 +424,7 @@ pub fn eye_light(
 test "the mob tops from the ink blob match a scan of every frame's pixels" {
     const tile_px = layout.tile_px;
     inline for (comptime std.enums.values(entity_mob.Kind)) |kind| {
+        if (comptime is_packed(kind)) continue;
         const file = kind_files.get(kind);
         const w, const h = file.tiles;
         const size: usize = @intCast(mob_kind.table.get(kind).size);

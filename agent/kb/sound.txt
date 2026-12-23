@@ -45,6 +45,24 @@ layered sounds (2026-12-23, engine/audio/layered.zig; a recipe is a line of segm
   energy there read 20.3 and 20.9 db): keep that share under about a tenth to a fifth.
 - the parts by name: click (white, band 3-8 khz, under 20 ms), weight (a sine falling to 60-130 hz,
   80-300 ms), body (what the thing is), air (noise, its filter sweeps with the move).
+- a blow must outlast the room (2026-12-23): the open room gives it back after 80 ms, 10 db down; a
+  body that is gone by then is heard twice, "tk..tk". Loudness runs on a cube root, so l.fall(v, d)
+  is 18 db down at d / 2. Body and air get a knee, {0 v} {0.05 0.55v} {0.115 0}, or a 0.19 s fall;
+  ticks and weight stay short. Rise from the dip into the echo: liked arms 3 to 10 db, new ones had
+  10 to 39 (measure: scratch/cyborg4/sound/r5/echo.py, a hit alone for 5 frames).
+- playful, measured (2026-12-23, four rounds; scratch/cyborg4/sound/r6/toy.py): the voices sent
+  back are 20 db down after 60 to 180 ms with 0.10 to 0.24 of their energy under 200 hz, their hits
+  climb a chord; the arms he likes take 380 to 550 ms, 0.22 to 0.39. Serious is mass, a dark room
+  and force that is never even; no glide over 200 hz, no notes from blow to blow. The other ditch:
+  0.8 under 200 hz is mud, the blow drowns in its swing (it stands 8 db or more over it).
+- a set of blows, measured (2026-12-23, a cold critic; scratch/cyborg4/sound/r6 weight.py, land.py,
+  far.py; today is the yardstick): one tuned tone under every hit is a toy bar, however
+  dark. Hits whose strongest line lies on one note: today 0.34, the refused 0.9. So a blow is broken
+  matter (contact, a piece that grinds on, a low push), another take each time, and an arm is known
+  by when it strikes within a blow, not by its note. The great blow alone gets weight (a quarter of
+  it under 120 hz), room and debris, and stands 7 to 10 db over the hits; hits stay dry and fall 9
+  db or more before the next. A hard clip on the sum, layers held level and wet rooms smear it.
+- a swing peaks about 25 ms before its hit and stands 6 db or more under it, else it buries the hit.
 
 the mix
 - 32000 hz stereo (the snes rate); synth.Segment.soft stays defined at 22050 hz so old recipes

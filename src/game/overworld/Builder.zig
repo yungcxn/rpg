@@ -40,8 +40,6 @@ props: [max_props]layout.Sprite = undefined,
 n_props: usize = 0,
 placed: [max_placed]baked.Placed = undefined,
 n_placed: usize = 0,
-houses: [baked.max_houses]baked.PlacedHouse = undefined,
-n_houses: usize = 0,
 dummy_at: [2]i32 = .{ 0, 0 },
 // whole px
 mob_at: [max_mobs][2]i32 = undefined,
@@ -365,31 +363,6 @@ pub fn used_2x2(
     self.set_solid(x + 1, y + 1);
     if (placed == .dish) self.mark_relic(x, y + 1);
     self.interactable_at(x, y, placed);
-}
-
-pub fn house(
-    self: *Builder,
-    comptime design: prop.House,
-    x: i32,
-    y: i32,
-    text: interactable.Text,
-) void {
-    const x0 = x - design.door;
-    const y0 = y - (design.stamp.h - 1);
-    self.stamp(design.stamp, x0, y0);
-    if (self.n_houses == baked.max_houses) fail("too many houses", .{});
-    self.houses[self.n_houses] = .{
-        .at = .{ tile_grid.tile_pos(x0), tile_grid.tile_pos(y0) },
-        .windows = design.windows,
-        .stamp = @intCast(self.n_placed - 1),
-    };
-    self.n_houses += 1;
-    for (0..design.stamp.h) |j| for (0..design.stamp.w) |i| {
-        const column: usize = @intCast(x0 + @as(i32, @intCast(i)));
-        const row: usize = @intCast(y0 + @as(i32, @intCast(j)));
-        self.cliff[row][column] = false;
-    };
-    self.interactable_at(x, y, .{ .door = text });
 }
 
 pub fn fence(self: *Builder, x0: i32, x1: i32, y: i32) void {

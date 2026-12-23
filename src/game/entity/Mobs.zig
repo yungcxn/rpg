@@ -9,7 +9,8 @@ const world_grid = @import("../world/grid.zig");
 const Herd = @import("mob/Herd.zig");
 const Blasters = @import("mob/Blasters.zig");
 const Reel = @import("mob/Reel.zig");
-const Fatigue = @import("mob/Fatigue.zig");
+const Shield = @import("mob/Shield.zig");
+const Own = @import("mob/Own.zig");
 const entity_mob_special = @import("mob/special.zig");
 const entity_mob = @import("mob.zig");
 const act = @import("mob/act.zig");
@@ -103,7 +104,8 @@ herd: Herd = .{},
 blasters: Blasters = .{},
 tripods: entity_mob_tripod.Tripods = .{},
 reels: [entity_mob.max]Reel = @splat(.{}),
-fatigue: [entity_mob.max]Fatigue = @splat(.{}),
+own: Own.Table = .{},
+shield: [entity_mob.max]Shield = @splat(.{}),
 walked: [entity_mob.max]bool = @splat(false),
 // the tick each was last struck by a blow that flew (combat.Weight.flown), 0 never: the view's
 jolted: [entity_mob.max]u32 = @splat(0),
@@ -121,7 +123,8 @@ target_air: Clouds.Air = .{},
 
 /// homes in whole px
 pub fn init(homes: []const [2]i32, kind_list: []const entity_mob.Kind) Mobs {
-    var out: Mobs = .{ .n = @min(homes.len, entity_mob.max) };
+    var out: Mobs = comptime .{};
+    out.n = @min(homes.len, entity_mob.max);
     for (homes[0..out.n], kind_list[0..out.n], 0..) |home, kind, i| {
         out.home[i] = fixed.from_px(home);
         out.pos[i] = out.home[i];
@@ -136,7 +139,7 @@ pub fn init(homes: []const [2]i32, kind_list: []const entity_mob.Kind) Mobs {
         for (0..out.n) |other| {
             const squared = fixed.squared(out.home[other] - out.home[i]);
             const leads = mob_kind.table.get(out.kind[other]).herd == .leader;
-            if (!leads or squared >= near_squared) continue;
+            if (!leads or squared >= near_squared or out.herd.full(other)) continue;
             near_squared = squared;
             lead = other;
         }
@@ -146,12 +149,13 @@ pub fn init(homes: []const [2]i32, kind_list: []const entity_mob.Kind) Mobs {
     return out;
 }
 
-/// mob i takes its row in its kind's side tables (a blast face, a beam); a kind changed
-/// in place (ctl kind) takes it then
+/// mob i takes its row in its kind's side tables (a blast face, a beam, its own moves); a kind
+/// changed in place (ctl kind) takes it then
 pub fn join_tables(self: *Mobs, i: usize) void {
     const kind = mob_kind.table.get(self.kind[i]);
     if (kind.blast != null and !self.blasters.has(i)) self.blasters.add(i);
     if (kind.beam != null and !self.tripods.has(i)) self.tripods.add(i);
+    if (kind.own and !self.own.has(i)) self.own.add(i);
 }
 
 // how near the target must come to be seen: half as near when smoke hangs round either
@@ -237,9 +241,27 @@ fn box_at(self: *const Mobs, i: usize, box: [4]i32) [4]i32 {
 }
 
 pub fn strike_box(self: *const Mobs, i: usize) [4]i32 {
-    const claw = fixed.scale(self.aim[i], self.strike(i).claw);
-    return fixed.stretched(self.body_of(i), fixed.nearest_px(claw));
+    return fixed.stretched(self.body_of(i), fixed.nearest_px(self.claw_of(i)));
 }
+
+/// how far its blow reaches along its aim, up and down as short as it is drawn (KindRow.steep)
+pub fn claw_of(self: *const Mobs, i: usize) @Vector(2, i32) {
+    const claw = self.strike(i).claw;
+    const steep = self.row(i).steep;
+    if (steep == 1) return fixed.scale(self.aim[i], claw);
+    const reached = fixed.scale(fixed.unit(self.aim[i] * @Vector(2, i32){ 1, steep }), claw);
+    const low = fixed.scale(reached, one_over_steep.get(self.kind[i]));
+    return .{ reached[0], low[1] };
+}
+
+// one over each kind's steep, times `one`
+const one_over_steep = blk: {
+    var out: std.EnumArray(entity_mob.Kind, i32) = undefined;
+    for (std.enums.values(entity_mob.Kind)) |kind| {
+        out.set(kind, @divTrunc(fixed.one, mob_kind.table.get(kind).steep));
+    }
+    break :blk out;
+};
 
 pub fn middle(self: *const Mobs, i: usize) @Vector(2, i32) {
     return self.pos[i] + fixed.middle(self.row(i).body);
@@ -407,15 +429,12 @@ pub fn update(
         return null;
     }
     switch (self.kind[i]) {
-        inline else => |k| return act.by_state(
-            self,
-            mob_kind.table.get(k),
-            i,
-            target,
-            tick,
-            solid,
-            cover,
-        ),
+        inline else => |k| {
+            const event = act.by_state(self, k, i, target, tick, solid, cover);
+            const file = entity_mob.kind_file(k);
+            if (@hasDecl(file, "acted")) file.acted(self, i, event);
+            return event;
+        },
     }
 }
 
@@ -440,7 +459,8 @@ pub fn rest(self: *Mobs, i: usize) void {
     self.poise_rest[i] = 0;
     self.walked[i] = false;
     self.bump[i] = no_bump;
-    self.fatigue[i] = .{};
+    self.shield[i] = .{};
+    if (self.own.has(i)) self.own.at(i).* = .{};
     if (kind.herd == .member) self.herd.reset(i);
     if (kind.footing != null) {
         self.tripods.at(i).legs = 0;
@@ -544,10 +564,6 @@ pub fn parried(self: *Mobs, i: usize, from: @Vector(2, i32)) void {
     self.aim[i] = fixed.scale(fixed.unit(mid - from), parry_push);
 }
 
-pub fn hit(self: *Mobs, i: usize, from: @Vector(2, i32), damage: u16, poise: u8) entity_mob.Hit {
-    return self.hit_by(i, from, damage, poise, .none);
-}
-
 /// a struck mob already moving (staggered, opened, flipped) dragged `length` subpixels toward
 /// `to` over the ticks it still moves (Fallow's hook); one standing its ground is not
 pub fn pull(self: *Mobs, i: usize, to: @Vector(2, i32), length: i32) void {
@@ -648,10 +664,11 @@ pub fn reel(
     self.move(i, fixed.scale(fixed.unit(to - mid), length), solid);
 }
 
-/// hp a status drains (poison): no blow, no poise or stagger; true when it falls
+/// hp a status drains (poison): no blow, no poise or stagger; true when it falls, which only one
+/// whose shield is hot does
 pub fn drain(self: *Mobs, i: usize, hp: u16) bool {
     if (!self.alive(i) or hp == 0) return false;
-    self.hp[i] -|= hp;
+    self.hp[i] = self.shield[i].drained(self.hp[i], hp);
     if (self.hp[i] > 0) return false;
     self.fall(i);
     return true;
@@ -663,15 +680,17 @@ pub fn fall(self: *Mobs, i: usize) void {
     self.drop_count(i);
     if (kind.death > 0) self.timer[i] = kind.death;
     if (kind.herd == .leader) self.herd.scatter_from(self, i);
+    // a collie's own way: its herd thinned
+    if (self.herd.leader(self, i)) |leader| self.shield[leader].crack();
 }
 
-pub fn hit_by(
+/// a blow on mob i from `from`: its hp stops at a sliver until its shield is hot (mob/Shield.zig)
+pub fn hit(
     self: *Mobs,
     i: usize,
     from: @Vector(2, i32),
     damage: u16,
     poise: u8,
-    blow: Fatigue.Blow,
 ) entity_mob.Hit {
     if (!self.alive(i)) return .none;
     const kind = self.row(i);
@@ -690,7 +709,7 @@ pub fn hit_by(
     if (self.state[i] == .roll) return .clink;
     const guard_holds = self.state[i] == .guard and !behind and poise < kind.guard.?.holds;
     if (guard_holds) return .clink;
-    self.hp[i] -|= self.fatigue[i].land(Fatigue.face_of(away, self.face[i]), blow, damage);
+    self.hp[i] = self.shield[i].struck(self.hp[i], damage);
     if (self.hp[i] == 0) {
         self.fall(i);
         return .down;
@@ -713,6 +732,8 @@ pub fn hit_by(
         self.poise[i] = kind.poise;
         self.poise_rest[i] = 0;
     } else if (taken > 0) self.poise_rest[i] = kind.rest;
+    // no blow short of its end tears a mob out of a move of its own
+    if (self.state[i] == .own) return if (broke) .broke else .chip;
     if (!broke and !was_open) {
         const tucks = switch (self.state[i]) {
             .patrol, .alert, .chase, .recover => true,
@@ -834,6 +855,8 @@ test {
     _ = @import("mob/test_special_rule.zig");
     _ = @import("mob/test_sense.zig");
     _ = @import("mob/Reel.zig");
-    _ = Fatigue;
+    _ = Shield;
+    _ = @import("mob/kite.zig");
+    _ = @import("mob/ogre.zig");
     _ = @import("mob/test_collie.zig");
 }

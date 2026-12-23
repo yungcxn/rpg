@@ -92,17 +92,17 @@ test "a toss lands toss_px ahead on open ground, short of a wall on the way" {
     try holding(&game, .ragebait, 2);
     for (0..use.toss_px + 1) |down| {
         const below = game_overworld.tile_index(feet_px + @Vector(2, i32){ 0, @intCast(down) });
-        game.solid[below] = false;
+        game.solid.unset(below);
     }
     press_interact(&game);
     try t.expectEqual(use.toss_px * fixed.one, fixed.distance(game.uses.bait.at, feet));
     // a tile apart from the reach point (toss_px - 12 = 16 px past it)
-    game.solid[game_overworld.tile_index(feet_px + @Vector(2, i32){ 0, use.toss_px })] = true;
+    game.solid.set(game_overworld.tile_index(feet_px + @Vector(2, i32){ 0, use.toss_px }));
     press_interact(&game);
     const tossed = fixed.distance(game.uses.bait.at, feet);
     try t.expect(tossed >= interact.talk_reach_px * fixed.one and tossed < use.toss_px * fixed.one);
     const bait_px = fixed.px(game.uses.bait.at);
-    try t.expect(!game.solid[game_overworld.tile_index(bait_px)]);
+    try t.expect(!game.solid.isSet(game_overworld.tile_index(bait_px)));
 }
 
 test "flares: lit ahead, burn four hours; a fifth takes the one nearest burning out" {
@@ -241,5 +241,7 @@ test "mobs near an annoying one swing at it, full hits; it takes them and keeps 
 }
 
 fn aim_of(game: *Game, i: usize, player_at: @Vector(2, i32)) Annoy.Aim {
-    return Annoy.gather(game.make_scene()).aim(game.make_scene(), i, player_at);
+    var annoy: Annoy = undefined;
+    annoy.gather(game.make_scene());
+    return annoy.aim(game.make_scene(), i, player_at);
 }

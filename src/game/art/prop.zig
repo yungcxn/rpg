@@ -1,7 +1,6 @@
 //! sheet cells of the world: weather, items and objects
 
 const cell = @import("engine:sheet/cell.zig");
-const Stamp = @import("base/Stamp.zig");
 
 pub const weather = struct {
     pub const drop = cell.at(3, 43);
@@ -67,53 +66,6 @@ pub const objects = struct {
     };
     pub const well = cell.at(4, 57);
     pub const dish = cell.glowing(cell.at(6, 57));
-};
-
-pub const House = struct { stamp: Stamp, door: u8, windows: []const Window };
-pub const Window = struct {
-    tx: u8 = 0,
-    ty: u8 = 0,
-    // 0: a light without glass (the barn's door lamp)
-    tiles: u8 = 1,
-    x: u8,
-    y: u8,
-    light: [3]u8,
-    radius: u8 = 18,
-};
-pub const houses = struct {
-    pub const a: House = .{
-        .stamp = .{ .tx = 80, .ty = 55, .w = 8, .h = 8 },
-        .door = 4,
-        .windows = &.{
-            .{ .tx = 79, .ty = 3, .x = 27, .y = 100, .light = .{ 35, 127, 19 }, .radius = 14 },
-            .{ .tx = 79, .ty = 3, .x = 87, .y = 100, .light = .{ 95, 127, 19 }, .radius = 14 },
-        },
-    };
-    pub const b: House = .{
-        .stamp = .{ .tx = 62, .ty = 54, .w = 7, .h = 8 },
-        .door = 3,
-        .windows = &.{
-            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 18, .y = 94, .light = .{ 26, 127, 16 } },
-            .{ .tx = 76, .ty = 3, .tiles = 2, .x = 78, .y = 94, .light = .{ 86, 127, 16 } },
-            .{ .tx = 77, .ty = 3, .x = 20, .y = 54, .light = .{ 28, 115, 53 } },
-            .{ .tx = 77, .ty = 3, .x = 76, .y = 54, .light = .{ 84, 115, 53 } },
-        },
-    };
-    pub const c: House = .{
-        .stamp = .{ .tx = 69, .ty = 55, .w = 10, .h = 7 },
-        .door = 3,
-        .windows = &.{
-            .{ .tx = 78, .ty = 3, .x = 18, .y = 85, .light = .{ 26, 111, 18 } },
-            .{ .tx = 78, .ty = 3, .x = 78, .y = 85, .light = .{ 86, 111, 18 } },
-        },
-    };
-    pub const barn: House = .{
-        .stamp = .{ .tx = 89, .ty = 55, .w = 8, .h = 10 },
-        .door = 4,
-        .windows = &.{
-            .{ .tiles = 0, .x = 0, .y = 0, .light = .{ 64, 152, 30 }, .radius = 44 },
-        },
-    };
 };
 
 pub const things = struct {

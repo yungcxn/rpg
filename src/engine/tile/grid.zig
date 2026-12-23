@@ -1,6 +1,7 @@
 //! a tile grid of any size: its collision grid, the box tests and the stepped mover over it
 const std = @import("std");
 const Bresenham = @import("engine:Bresenham.zig");
+const bits = @import("engine:data/bits.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 
@@ -8,7 +9,8 @@ pub fn Of(comptime width: u32, comptime height: u32) type {
     return struct {
         pub const w = width;
         pub const h = height;
-        pub const Solid = [w * h]bool;
+        /// one bit a tile, row by row
+        pub const Solid = bits.Of(w * h);
 
         /// the first solid tile under a box of whole px, row by row
         pub fn first_solid_in(solid: *const Solid, box: [4]i32) ?[2]i32 {
@@ -29,7 +31,7 @@ pub fn Of(comptime width: u32, comptime height: u32) type {
         pub fn is_solid_in(solid: *const Solid, tile_x: i32, tile_y: i32) bool {
             const outside = tile_x < 0 or tile_y < 0 or tile_x >= w or tile_y >= h;
             if (outside) return true;
-            return solid[@as(usize, @intCast(tile_y)) * w + @as(usize, @intCast(tile_x))];
+            return solid.isSet(@as(usize, @intCast(tile_y)) * w + @as(usize, @intCast(tile_x)));
         }
 
         /// where a slide ends, in subpixels, and the axes a wall stopped
@@ -116,8 +118,8 @@ pub fn tile_pos(t: i32) f32 {
 
 test "a slide stops snug at a wall, keeps the free axis and tunnels through nothing" {
     const Small = Of(4, 4);
-    var solid: Small.Solid = @splat(false);
-    solid[1 * 4 + 2] = true;
+    var solid: Small.Solid = .empty;
+    solid.set(1 * 4 + 2);
     const box = [4]i32{ 0, 0, 8, 8 };
     const tile = layout.tile_px;
     const start = fixed.from_px(.{ tile, tile });

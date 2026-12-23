@@ -41,18 +41,13 @@ workshops; the user's picks)
   its own verb. Never: feed it till it bursts, water on hot, herd buffs, small riders, fill bands.
 - sizes: fodder 16-24 px, bruisers 32, a rare big one a fifth of the screen.
 
-the shield on the seven built mobs (job shield-specialty; the rule is decided, the user 2026-12-23;
-what counts as a crack is a proposal from what each already does). Three cracks and it blinks hot,
-the next heavy or its own finish splits it; blows never crack it, whatever the side or the moment.
-- crab Freewheel: a roll of its own that slams into a wall or a mob
-- tripod Footing: a burst that finds nobody, the recoil slips a leg; three and it topples
-- kite Winding: a whole turn walked round its reel winds the line up; three, it is taut and snaps
-- pigeonhole Decoy Parcel: a thing thrown into its open mouth
-- banger Turnabout: a blast of its own that goes off into a wall or a mob instead of at you
-- grazer Boundary: led over the edge of its lawn by its own charge
-- collie Shed: a stray it has to fetch
-Open: one shield instead of four faces (front, back, left, right each crack alone today), what the
-split gives (today 10 more damage a blow on that face), Shears and moves built on crossing blows.
+the shield on the seven built mobs: in game (mobs-base; the rule: kb/design/combat.txt). The ways
+are the session's picks from what each already did; whys the code can not say:
+- each way must be open to every weapon and form, at every hour, where the mob stands: the banger
+  hisses at night too once hurt, a collie with no grazer left is hot at once, a test looks for a
+  wall by every banger and a thing to throw by every pigeonhole the map places.
+- the mob's own harm lands before its crack, else the third crack would end it with no last blow.
+- still to watch in play: a crab with no wall near, a pigeonhole whose things are all thrown.
 
 picked mobs (the user 2026-12-23: 19 of 66, "a high difficulty for these", "for each mob a special
 mechanic to defeat them"; every play here is a proposal until its fight is seen on a page)

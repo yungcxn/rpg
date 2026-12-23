@@ -49,7 +49,7 @@ pub fn object_in_reach(scene: Scene) ?usize {
 pub fn remove_object(scene: Scene, i: usize) void {
     scene.progress.gone.set(i);
     const tile = game_overworld.tile_index(game_overworld.built.obj_pos[i]);
-    scene.solid[tile] = game_overworld.built.solid[tile];
+    scene.solid.setValue(tile, game_overworld.built.solid.isSet(tile));
 }
 
 pub fn throw(scene: Scene) void {
@@ -97,7 +97,7 @@ fn step_shot(scene: Scene) void {
         scene.carrying.shot = null;
         return;
     };
-    if (shot.z > 0 and !scene.solid[game_overworld.tile_index(fixed.px(shot.pos))]) return;
+    if (shot.z > 0 and !scene.solid.isSet(game_overworld.tile_index(fixed.px(shot.pos)))) return;
     const kind = game_overworld.built.obj_kind[shot.obj];
     scene.parts.burst(.shard, at, 1, 6, 1, 1.2);
     scene.parts.burst(.dust, at, 1, 3, 0.4, 0.2);

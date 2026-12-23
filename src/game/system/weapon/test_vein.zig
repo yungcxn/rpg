@@ -177,6 +177,7 @@ test "vein: it holds as he walks and snaps past its length, and when its mob die
     var dying = leashed(1, &.{small});
     tap(&dying, .attack, 22);
     dying.mobs.hp[0] = 1;
+    dying.mobs.shield[0].heat();
     _ = dying.statuses.inflict(0, .wound, 3, 3);
     run(&dying, .empty, 90);
     try t.expect(!dying.mobs.alive(0));
@@ -352,7 +353,7 @@ test "vein: a haul against a wall slams where the wall stops the mob, none in it
     tap(&game, .attack, 40);
     const feet = fixed.px(game.player.feet_middle());
     const game_overworld = @import("../../overworld.zig");
-    game.solid[game_overworld.tile_index(feet + @Vector(2, i32){ 32, 0 })] = true;
+    game.solid.set(game_overworld.tile_index(feet + @Vector(2, i32){ 32, 0 }));
     tap(&game, .heavy, 70);
     const world_grid = @import("../../world/grid.zig");
     try t.expect(world_grid.Tiles.first_solid_in(&game.solid, game.mobs.base_of(0)) == null);

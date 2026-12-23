@@ -10,7 +10,7 @@ const mob_kind = @import("kind.zig");
 const fixed = @import("engine:fixed.zig");
 
 const t = std.testing;
-const open_field: world_grid.Tiles.Solid = @splat(false);
+const open_field: world_grid.Tiles.Solid = .empty;
 const far = fixed.from_px(.{ 2000, 2000 });
 const drive = mob_kind.table.get(.collie).attacks[1];
 const home = [2]i32{ 300, 300 };
@@ -94,7 +94,7 @@ fn herd_of(size: usize) Mobs {
 }
 
 test "every herd size gets its own beds on a ring behind the collie, clear of its body" {
-    for (1..entity_mob.max) |size| {
+    for (1..Herd.most + 1) |size| {
         var mobs = herd_of(size);
         mobs.quiet = true;
         try t.expectEqual(fixed.from_px(home), mobs.herd.bed(&mobs, 0).?);
@@ -113,6 +113,12 @@ test "every herd size gets its own beds on a ring behind the collie, clear of it
             }
         }
     }
+}
+
+test "a full herd takes no grazer more: it stays alone" {
+    const mobs = herd_of(Herd.most + 1);
+    for (1..Herd.most + 1) |i| try t.expectEqual(0, mobs.herd.leader(&mobs, i));
+    try t.expectEqual(null, mobs.herd.leader(&mobs, Herd.most + 1));
 }
 
 test "at night the herd beds down, the collie lies at home watching; day wakes them" {

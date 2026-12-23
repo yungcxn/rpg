@@ -9,19 +9,34 @@ pub const rows = 192;
 
 // a row's px are stale until it is drawn in
 px: [rows][columns]u8 = undefined,
-drawn: [rows]bool,
+// the columns drawn in each row
+spans: [rows]Span,
 // its px 0, 0 on the world, and how much of it the view shows
 corner: [2]f64,
 size: [2]usize,
 
 const Scratch = @This();
 
+const Span = struct {
+    from: u16 = columns,
+    to: u16 = 0,
+
+    fn empty(span: Span) bool {
+        return span.from > span.to;
+    }
+};
+
 /// set in place: a value of it is 86 KB to copy
 pub fn begin(scratch: *Scratch, corner: [2]f64, size: [2]usize) void {
     std.debug.assert(size[0] <= columns and size[1] <= rows);
     scratch.corner = .{ @floor(corner[0]), @floor(corner[1]) };
     scratch.size = size;
-    scratch.drawn = @splat(false);
+    scratch.empty_rows();
+}
+
+// the rows of its size, no others are read
+fn empty_rows(scratch: *Scratch) void {
+    for (scratch.spans[0..scratch.size[1]]) |*span| span.* = .{};
 }
 
 pub fn put(scratch: *Scratch, x: f64, y: f64, color: palette.Color) void {
@@ -30,9 +45,17 @@ pub fn put(scratch: *Scratch, x: f64, y: f64, color: palette.Color) void {
     if (color == .clear or column < 0 or row < 0) return;
     if (column >= to_float(scratch.size[0]) or row >= to_float(scratch.size[1])) return;
     const at: usize = @intFromFloat(row);
-    if (!scratch.drawn[at]) scratch.px[at] = @splat(0);
-    scratch.drawn[at] = true;
-    scratch.px[at][@intFromFloat(column)] = @backingInt(color);
+    const across: u16 = @intFromFloat(column);
+    const span = &scratch.spans[at];
+    if (span.empty()) scratch.px[at] = @splat(0);
+    span.from = @min(span.from, across);
+    span.to = @max(span.to, across);
+    scratch.px[at][across] = @backingInt(color);
+}
+
+/// whether row `y` holds anything
+pub fn drawn(scratch: *const Scratch, y: usize) bool {
+    return !scratch.spans[y].empty();
 }
 
 pub fn kept(_: *const Scratch, x: f64, y: f64, share: f64) bool {
@@ -47,16 +70,18 @@ pub fn lay(scratch: *Scratch, pen: anytype, edge: palette.Color, floor: f64) voi
     const w, const h = scratch.size;
     for (0..h) |y| {
         const world_y = scratch.corner[1] + to_float(y);
-        const above = y > 0 and scratch.drawn[y - 1];
-        const below = y + 1 < h and scratch.drawn[y + 1];
         if (world_y > floor) break;
-        if (!scratch.drawn[y] and !above and !below) continue;
-        for (0..w) |x| {
-            const own = if (scratch.drawn[y]) scratch.px[y][x] else 0;
+        const own_row = scratch.spans[y];
+        const over: Span = if (y > 0) scratch.spans[y - 1] else .{};
+        const under: Span = if (y + 1 < h) scratch.spans[y + 1] else .{};
+        const from = @min(own_row.from -| 1, over.from, under.from);
+        const to = @min(w, @max(own_row.to + 2, over.to + 1, under.to + 1));
+        for (from..@max(from, to)) |x| {
+            const own = if (own_row.empty()) 0 else scratch.px[y][x];
             const near = own == 0 and
-                ((above and scratch.px[y - 1][x] != 0) or
-                    (below and scratch.px[y + 1][x] != 0) or
-                    (scratch.drawn[y] and
+                ((!over.empty() and scratch.px[y - 1][x] != 0) or
+                    (!under.empty() and scratch.px[y + 1][x] != 0) or
+                    (!own_row.empty() and
                         ((x > 0 and scratch.px[y][x - 1] != 0) or
                             (x + 1 < w and scratch.px[y][x + 1] != 0))));
             if (own == 0 and !near) continue;
@@ -64,7 +89,7 @@ pub fn lay(scratch: *Scratch, pen: anytype, edge: palette.Color, floor: f64) voi
             pen.put(scratch.corner[0] + to_float(x), world_y, color);
         }
     }
-    scratch.drawn = @splat(false);
+    scratch.empty_rows();
 }
 
 fn to_float(n: usize) f64 {

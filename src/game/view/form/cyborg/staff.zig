@@ -437,6 +437,5 @@ test "staff: every tick of every move, facing and level within its sprites" {
             most = @max(most, sorted.n);
         }
     };
-    std.debug.print("staff: most sprites {d}\n", .{most});
     try t.expect(most <= max_sprites and most * 2 > max_sprites);
 }

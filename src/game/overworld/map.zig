@@ -1,4 +1,4 @@
-//! the overworld's map: every stamp, road, field, house and interactable placed, then baked
+//! the overworld's map: every stamp, road, field and interactable placed, then baked
 
 const std = @import("std");
 const baked = @import("baked.zig");
@@ -107,10 +107,6 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     builder.mushrooms(60, 23);
     builder.mushrooms(55, 19);
 
-    builder.house(prop.houses.b, 25, 17, .locked_door);
-    builder.house(prop.houses.c, 85, 24, .locked_door);
-    builder.house(prop.houses.a, 33, 16, .locked_door);
-    builder.house(prop.houses.barn, 66, 19, .locked_door);
     builder.fence(20, 22, 18);
     builder.fence(28, 30, 18);
     builder.object(21, 16, .pot);

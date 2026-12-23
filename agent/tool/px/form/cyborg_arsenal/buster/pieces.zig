@@ -60,6 +60,39 @@ pub fn bolt(c: Canvas, a: [2]f64, b: [2]f64, seed: usize, jag: f64, colors: []co
     }
 }
 
+pub const Ring = struct {
+    r: f64,
+    turn: f64,
+    tilt: f64,
+    thick: usize = 1,
+    flat: f64 = 1,
+    lit: [2]Color = .{ .snow, .sand },
+    dark: [2]Color = .{ .rust, .wine },
+};
+
+pub const Side = enum { back, front };
+
+/// a steel ring turning in space, one half of it at a time so the core stays between them
+pub fn ring(c: Canvas, x: f64, y: f64, how: Ring, side: Side) void {
+    const steps: usize = @intFromFloat(how.r * 14);
+    for (0..steps) |s| {
+        const a = float(s) / float(steps) * tau;
+        const px = @cos(a) * @cos(how.turn) - @sin(a) * @sin(how.turn) * @sin(how.tilt);
+        const py = @sin(a) * @cos(how.tilt);
+        const depth = @cos(a) * @sin(how.turn) + @sin(a) * @cos(how.turn) * @sin(how.tilt);
+        if ((depth >= 0) != (side == .front)) continue;
+        for (0..how.thick) |k| {
+            const r = how.r - float(k);
+            const lit = if (py - px * 0.5 < -0.1 and k == 0) how.lit[0] else how.lit[1];
+            const dark = if (k == 0) how.dark[1] else how.dark[0];
+            c.put(x + px * r * how.flat, y + (py * 0.94 + depth * 0.34) * r, switch (side) {
+                .front => lit,
+                .back => dark,
+            });
+        }
+    }
+}
+
 pub const Fall = struct { at: [2]f64, lies: bool };
 
 /// thrown and falling, slowed by the air, still once it lies

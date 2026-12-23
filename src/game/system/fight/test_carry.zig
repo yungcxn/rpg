@@ -13,11 +13,12 @@ test "lift a pot: its tile opens; throw it: it flies, shatters, the sound plays"
     var game = Game.init_plain();
     const i = test_util.first_object(.pot);
     const spot = game_overworld.built.obj_pos[i];
-    try t.expect(game.solid[game_overworld.tile_index(spot)]);
+    try t.expect(game.solid.isSet(game_overworld.tile_index(spot)));
     test_util.face_from_below(&game, spot);
     game.step(test_util.press(.interact));
     try t.expectEqual(@as(?u16, i), game.carry.held);
-    try t.expect(!game.solid[game_overworld.tile_index(spot)] and game.sounds.contains(.lift));
+    try t.expect(!game.solid.isSet(game_overworld.tile_index(spot)));
+    try t.expect(game.sounds.contains(.lift));
     game.step(.empty);
     game.step(test_util.press(.roll));
     try t.expect(game.player.mode != .roll);

@@ -290,7 +290,7 @@ const unplayed: Game = .{
 fn init_with(skilltree: Skilltree) Game {
     const world = &game_overworld.built;
     var game = unplayed;
-    for (world.obj_pos) |pos| game.solid[game_overworld.tile_index(pos)] = true;
+    for (world.obj_pos) |pos| game.solid.set(game_overworld.tile_index(pos));
     game.mobs = .init(world.mob_homes, world.mob_kinds);
     game.skilltree = skilltree;
     game.vitals = .{
@@ -473,7 +473,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     }
     const forced = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
-    input.wade = game_overworld.built.shallow[self.tile_under_feet()];
+    input.wade = game_overworld.built.shallow.isSet(self.tile_under_feet());
     input.carry = system_world_cloud.mist_carry(scene);
     input.pace = self.statuses.pace(.player);
     input.acts = self.statuses.turns(.player) > 0;
@@ -754,7 +754,7 @@ fn below_feet(player: *const Player) @Vector(2, i32) {
 fn ledge_hop(self: *Game) void {
     const scene = self.make_scene();
     const index = game_overworld.tile_index(below_feet(&self.player));
-    if (!game_overworld.built.ledge[index]) return;
+    if (!game_overworld.built.ledge.isSet(index)) return;
     const row: i32 = @intCast(index / world_grid.w);
     const land_feet_top = (row + 1) * layout.tile_px + 1;
     self.player.start_hop((land_feet_top - hop_height) * fixed.one);
@@ -834,7 +834,7 @@ test {
     _ = @import("system/fight/test_mob.zig");
     _ = @import("system/fight/test_pigeonhole.zig");
     _ = @import("system/fight/test_special.zig");
-    _ = @import("system/fight/test_fatigue.zig");
+    _ = @import("system/fight/test_shield.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

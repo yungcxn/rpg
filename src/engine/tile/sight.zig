@@ -199,11 +199,11 @@ const test_grid = @import("engine:tile/grid.zig").Of(96, 64);
 const tested = Of(test_grid);
 
 fn open_grid() tested.Grid {
-    return @splat(false);
+    return .empty;
 }
 
 fn block(grid: *tested.Grid, x: usize, y: usize) void {
-    grid[y * test_grid.w + x] = true;
+    grid.set(y * test_grid.w + x);
 }
 
 fn mid(tile_x: i32, tile_y: i32) [2]i32 {

@@ -35,6 +35,8 @@ pub fn file(mobs: *Mobs, i: usize, decoy: mob_kind.Decoy, from: @Vector(2, i32))
     mobs.timer[i] = decoy.file;
     mobs.aim[i] = .{ 0, 0 };
     if (away[0] != 0 or away[1] != 0) mobs.face[i] = away;
+    // the pigeonhole's own way: its mouth filled
+    mobs.shield[i].crack();
     return .caught;
 }
 
@@ -62,5 +64,6 @@ pub fn jam(mobs: *Mobs, i: usize, decoy: mob_kind.Decoy) entity_mob.Event {
     mobs.state[i] = .open;
     mobs.timer[i] = decoy.jam;
     mobs.aim[i] = .{ 0, 0 };
+    mobs.shield[i].crack();
     return .jammed;
 }

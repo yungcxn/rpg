@@ -236,7 +236,7 @@ tap skilltree
 step 4
 tap menu
 step 12
-# the card binder: every page of the six settled, then the slot pick with three cards worn
+# the card binder: every page of the five settled, then the slot pick with three cards worn
 tp 20 21
 step 2
 tap menu
@@ -264,15 +264,6 @@ step 2
 tap down
 step 14
 golden binder_page_5
-tap down
-step 2
-tap down
-step 14
-golden binder_page_6
-tap up
-step 2
-tap up
-step 2
 tap up
 step 2
 tap up
@@ -310,8 +301,7 @@ tap down
 step 2
 tap down
 step 2
-tap right
-step 12
+step 10
 tap interact
 step 6
 golden binder_pick_slot

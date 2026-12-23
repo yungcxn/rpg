@@ -115,7 +115,7 @@ test "kittygun: the pounce leaps on the mob ahead, rakes it, springs home; the a
 // of it, facing up, no mobs
 fn dummy_field(below: i32, across: i32) Game {
     var game = Game.init_plain();
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.progress.gone = .full;
     game.mobs.n = 0;
     const dummy: @Vector(2, i32) = game_overworld.built.dummy;

@@ -9,7 +9,7 @@ const Sorted = @import("engine:Sorted.zig");
 const base_digits = @import("../../art/base/digits.zig");
 const key_bias = @import("../key_bias.zig");
 const view_mob = @import("../mob.zig");
-const fight_fatigue = @import("fatigue.zig");
+const fight_shield = @import("shield.zig");
 const palette = @import("palette");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -167,7 +167,7 @@ fn number(
 // where a chain's number stands over its mob: a blow chain's middle bottom, a status chain's
 // left bottom
 fn spot(mob_table: *const Mobs, chain: Numbers.Chain, row: u8) [2]f32 {
-    const plate = fight_fatigue.middle(mob_table, chain.mob);
+    const plate = fight_shield.middle(mob_table, chain.mob);
     const still: @Vector(2, f32) = .{ 0, 0 };
     const now = mob_table.drawn_middle(chain.mob);
     const shift = if (chain.ended()) fixed.to_float(chain.at - now) else still;

@@ -81,7 +81,7 @@ test "the atlas holds every card piece where the layout says, and is as tall as 
     try t.expectEqual(@as(u32, (card_row.first_ty + card_row.rows) * 16), img.h);
     try t.expect(card_row.first_ty >= skilltree.base_ty + 12);
     try t.expect(area_filled(card_row.folio));
-    for (0..21) |i| {
+    for (0..20) |i| {
         for ([_]card_row.Place{ card_row.face(i), card_row.half(i), card_row.thumb(i) }) |p| {
             try t.expect(area_any(p));
         }

@@ -48,7 +48,7 @@ fn grazer_by_wall(game: *Game) void {
     test_util.arena(game, game_overworld.built.mob_homes[0..1], &.{.grazer});
     game.mobs.hp[0] = 1000;
     const base = game.mobs.base_of(0);
-    const at = [2]u8{
+    const at = [2]u16{
         @intCast(tile_grid.tile_of(base[0] + base[2]) + 1),
         @intCast(tile_grid.tile_of(base[1] + @divFloor(base[3], 2))),
     };

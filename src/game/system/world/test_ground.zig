@@ -13,7 +13,7 @@ const world_grid = @import("../../world/grid.zig");
 test "a ledge: walking south hops down it, from below it is a wall" {
     const t = std.testing;
     var game = Game.init_plain();
-    const ledge_index = std.mem.indexOfScalar(bool, &game_overworld.built.ledge, true).?;
+    const ledge_index = game_overworld.built.ledge.next_set(0).?;
     const lx: f32 = @floatFromInt(ledge_index % world_grid.w * layout.tile_px);
     const ly: f32 = @floatFromInt(ledge_index / world_grid.w * layout.tile_px);
     game.player.place(fixed.from_floats(.{ lx + 16, ly - 32 }));
@@ -31,7 +31,7 @@ test "a ledge: walking south hops down it, from below it is a wall" {
 test "shallow water slows the player down" {
     const t = std.testing;
     var game = Game.init_plain();
-    const shallow_index = std.mem.indexOfScalar(bool, &game_overworld.built.shallow, true).?;
+    const shallow_index = game_overworld.built.shallow.next_set(0).?;
     const sx: f32 = @floatFromInt(shallow_index % world_grid.w * layout.tile_px);
     const sy: f32 = @floatFromInt(shallow_index / world_grid.w * layout.tile_px);
     game.player.place(fixed.from_floats(.{ sx + 16, sy + 16 - 28 }));

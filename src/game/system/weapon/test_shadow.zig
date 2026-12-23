@@ -92,7 +92,7 @@ test "shadow: the jaws reach further by level and end there" {
     for ([_]u2{ 1, 2, 3 }, [_]i32{ 88, 102, 116 }) |level, reach| {
         for ([_]i32{ reach, reach + 30 }) |dx| {
             var game = shadowed(level, &.{.{ dx, 0 }});
-            @memset(&game.solid, false);
+            game.solid = .empty;
             game.step(test_util.press(.attack));
             run(&game, .empty, 40);
             try t.expectEqual(dx == reach, game.mobs.hp[0] < hp);
@@ -161,7 +161,7 @@ test "shadow: held the pool sinks a mob a level, holds them still, bites for man
 test "shadow: the held pool runs his mana dry and ends by itself; a mob felled in it lets it on" {
     var game = shadowed(1, &.{ .{ 50, 0 }, .{ 70, 0 } });
     game.vitals.mana = health.in_parts(2);
-    game.mobs.hp[0] = 5;
+    game.mobs.shield[0].heat();
     hold(&game, .attack, 60);
     try t.expect(!game.mobs.alive(0));
     var second = false;
@@ -257,7 +257,7 @@ test "shadow: the abyss: gone, unhurt, down on its spot, all in the splash struc
             game.mobs.pos[i] += to - game.mobs.feet(i);
         }
         game.player.dir = dir;
-        @memset(&game.solid, false);
+        game.solid = .empty;
         const full = mana(&game);
         const seen = dive(&game);
         try t.expect(!seen.hurt);
@@ -289,7 +289,7 @@ test "shadow: before a wall or the map's edge the leap comes down short of it, o
         for (0..5) |k| {
             const y = from[1] + (@as(i32, @intCast(k)) - 2) * layout.tile_px;
             const tile = @import("../../overworld.zig").tile_index(.{ wall, y });
-            game.solid[tile] = true;
+            game.solid.set(tile);
         }
         _ = dive(&game);
         const box = game.player.feet();
@@ -297,7 +297,7 @@ test "shadow: before a wall or the map's edge the leap comes down short of it, o
         try t.expect(wall - box[0] - box[2] <= 1);
     }
     var edge = shadowed(3, &.{});
-    @memset(&edge.solid, false);
+    edge.solid = .empty;
     edge.player.place(fixed.from_px(.{ 6, 400 }));
     edge.player.dir = .left;
     _ = dive(&edge);
@@ -361,11 +361,11 @@ test "shadow: the crescent breaks on what blocks sight" {
     var game = shadowed(2, &.{});
     // the first open tile with cover five tiles to its right
     const w = @import("../../world/grid.zig").w;
-    const spot = for (0..built.cover.len - 6) |i| {
+    const spot = for (0..built.surface.len - 6) |i| {
         if (i % w > w - 7 or i / w < 3) continue;
         var open = true;
-        for (i..i + 5) |k| open = open and !built.cover[k] and !game.solid[k];
-        if (open and built.cover[i + 5]) break i;
+        for (i..i + 5) |k| open = open and !built.cover.isSet(k) and !game.solid.isSet(k);
+        if (open and built.cover.isSet(i + 5)) break i;
     } else return error.NoCover;
     const at = @Vector(2, i32){ @intCast(spot % w), @intCast(spot / w) };
     test_util.feet_at(&game, fixed.from_px(at * @as(@Vector(2, i32), @splat(16)) +
@@ -385,7 +385,7 @@ test "shadow: the crescent breaks on what blocks sight" {
 test "shadow: what it fells throws no balls, and is burst by it" {
     for ([_]input_control.Action{ .attack, .heavy }) |action| {
         var game = shadowed(1, &.{.{ 50, 0 }});
-        game.mobs.hp[0] = 4;
+        game.mobs.shield[0].heat();
         game.step(test_util.press(action));
         var burst = false;
         for (0..90) |_| {

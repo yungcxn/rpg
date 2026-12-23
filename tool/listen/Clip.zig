@@ -243,7 +243,7 @@ fn place(game: *sim.Game, at: Place) void {
             if (thing_kind != kind) continue;
             const tx: usize = @intCast(@divExact(pos[0], layout.tile_px));
             const ty: usize = @intCast(@divExact(pos[1], layout.tile_px));
-            if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
+            if (tx == 0 or game.solid.isSet(ty * sim.world_grid.w + tx - 1)) continue;
             return stand(game, tx - 1, ty);
         },
         .dummy => {
@@ -277,7 +277,7 @@ fn place(game: *sim.Game, at: Place) void {
             );
             const tx: usize = @intCast(middle[0]);
             const ty: usize = @intCast(middle[1]);
-            if (tx == 0 or game.solid[ty * sim.world_grid.w + tx - 1]) continue;
+            if (tx == 0 or game.solid.isSet(ty * sim.world_grid.w + tx - 1)) continue;
             return stand(game, tx - 1, ty);
         },
     }
@@ -290,8 +290,8 @@ fn stretch(game: *const sim.Game, ground: Ground) [2]usize {
         var run: usize = 0;
         for (0..sim.world_grid.w) |tx| {
             const i = ty * sim.world_grid.w + tx;
-            const shallow = world.shallow[i];
-            const ok = !game.solid[i] and switch (ground) {
+            const shallow = world.shallow.isSet(i);
+            const ok = !game.solid.isSet(i) and switch (ground) {
                 .shallow => shallow,
                 .wet => !shallow and world.surface[i] == .grass,
                 inline .grass, .path, .sand, .wood => |tag| !shallow and

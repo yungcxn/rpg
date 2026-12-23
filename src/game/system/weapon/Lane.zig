@@ -102,7 +102,7 @@ pub fn passed(lane: Lane, body: [4]i32) bool {
 pub fn carry(scene: Scene, target: ?fight_hit.Target, by: @Vector(2, i32)) void {
     const through = if (target) |aim| aim == .dummy else false;
     const foot = game_overworld.tile_index(game_overworld.built.dummy + Dummy.foot_tile);
-    if (through) scene.solid[foot] = false;
+    if (through) scene.solid.unset(foot);
     scene.player.move_by(by, scene.solid);
-    if (through) scene.solid[foot] = true;
+    if (through) scene.solid.set(foot);
 }

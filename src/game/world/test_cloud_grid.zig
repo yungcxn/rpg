@@ -7,7 +7,7 @@ const Clouds = @import("Clouds.zig");
 const world_grid = @import("grid.zig");
 const wind = @import("engine:shader/wind.zig");
 
-const no_cover: world_grid.Tiles.Solid = @splat(false);
+const no_cover: world_grid.Tiles.Solid = .empty;
 const no_bodies: Clouds.Bodies = .empty;
 
 test "a share never takes more than there is: every density, share and draw (walked whole)" {
@@ -58,9 +58,9 @@ fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill 
     const rand = prng.random();
     var f: Fill = .{ .cover = no_cover, .bodies = .empty, .clouds = .{} };
     for (0..Clouds.cells_n) |i| {
-        f.cover[i] = rand.int(u8) < cover_share;
+        f.cover.setValue(i, rand.int(u8) < cover_share);
         if (rand.int(u8) < body_share) f.bodies.set(i);
-        if (f.cover[i] or rand.int(u8) >= busy_share) continue;
+        if (f.cover.isSet(i) or rand.int(u8) >= busy_share) continue;
         var lanes: @Vector(Clouds.slots, u16) = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = rand.uintAtMost(u16, Clouds.most);
         f.clouds.cells[i] = Clouds.pack(lanes);
@@ -82,7 +82,9 @@ fn expect_step_holds(fill: *Fill, tick: u32, strength: f32) !void {
         try t.expect(a <= b);
         if (k >= Clouds.kinds) try t.expectEqual(@as(u32, 0), a);
     }
-    for (fill.clouds.cells, fill.cover) |c, covered| if (covered) try t.expectEqual(@as(u32, 0), c);
+    for (fill.clouds.cells, 0..) |cell, i| {
+        if (fill.cover.isSet(i)) try t.expectEqual(@as(u32, 0), cell);
+    }
     try t.expect(fill.clouds.slide >= 0 and fill.clouds.slide < Clouds.slide_period * fixed.one);
 }
 
@@ -204,7 +206,7 @@ fn fed(
 test "lee: a wall or a body upwind shelters the tile behind it" {
     const open = fed(&no_cover, &no_bodies, .{ 52, 30 }, .{ 48, 30 });
     var wall = no_cover;
-    for (24..37) |y| wall[Clouds.index_of(50, y)] = true;
+    for (24..37) |y| wall.set(Clouds.index_of(50, y));
     const walled = fed(&wall, &no_bodies, .{ 52, 30 }, .{ 48, 30 });
     try t.expect(open > 100);
     try t.expect(walled * 10 < open);
@@ -231,7 +233,7 @@ test "statuses: smoke, dust or mist smoke a body, scent tracks it, chaff counts"
     clouds.add(&no_cover, .musk, mid_of(12, 10), Clouds.most);
     try t.expectEqual(Clouds.Air{}, clouds.air(mid_of(12, 10)));
     var wall = no_cover;
-    wall[Clouds.index_of(3, 3)] = true;
+    wall.set(Clouds.index_of(3, 3));
     clouds.add(&wall, .smoke, mid_of(3, 3), Clouds.most);
     try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, mid_of(3, 3)));
     try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, .{ -5, 3 }));

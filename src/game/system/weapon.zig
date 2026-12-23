@@ -18,7 +18,6 @@ const system_fx_particle = @import("fx/particle.zig");
 const system_world_cloud = @import("world/cloud.zig");
 const class = @import("../fight/class.zig");
 const Dummy = @import("../entity/Dummy.zig");
-const Fatigue = @import("../entity/mob/Fatigue.zig");
 const game_overworld = @import("../overworld.zig");
 const layout = @import("engine:shader/layout.zig");
 
@@ -182,13 +181,11 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
         const breaks = fight_hit.breaks_guard(weapon, scene.player.move, scene.mobs.state[i]);
         const poise = fight_hit.guard_break(scene, i, breaks, spec.poise);
         const sound = bitten.sound orelse fight_hit.sounds_of(weapon).hit;
-        const blow = Fatigue.blow_of(spec.motion, scene.player.move);
         const middle = scene.mobs.middle(i);
         system_fx_particle.blade_hit(scene, middle, scene.mobs.foot_y(i), from);
         const later = had and class.by_weapon.getPtrConst(weapon).stop.once;
         const weight = if (later) .flown else combat.weight(scene.player.move);
-        const taken =
-            fight_hit.hit_mob_plain(scene, i, blow, weight, bitten.damage, poise, from, sound);
+        const went_in = fight_hit.hit_mob(scene, i, weight, bitten.damage, poise, from, sound);
         if (scene.player.move == .riposte) {
             const left: u16 = @intCast(spec.total() - scene.player.mode_ticks);
             scene.mobs.keep_down(i, left + combat.riposte_lead);
@@ -198,14 +195,14 @@ fn strike(runs: *Runs, hooks: Context, box: [4]i32) void {
             .mob = @intCast(i),
             .from = from,
             .back = bitten.back,
-            .taken = taken,
+            .went_in = went_in,
             .breaks = breaks,
         };
         switch (weapon) {
             inline else => |held| if (comptime has(held, "cut"))
                 @field(runs, @tagName(held)).cut(hooks, landed_blow),
         }
-        if (taken > 0) {
+        if (went_in) {
             runs.knocks.struck(scene, i, spec, from);
             const layer = fight_hit.layer_of(scene, weapon).hit;
             if (layer) |level_hit| scene.play_at(level_hit, middle[0]);

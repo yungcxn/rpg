@@ -234,7 +234,7 @@ pub fn flash(s: anytype, at: [2]f64, size: f64, age: usize) void {
         cyborg_ink.bar(s.layer, knee, end, 1, 1, &.{.blue});
     }
     if (age == 1) for (0..s.layer.size[1]) |row| {
-        if (!s.layer.drawn[row]) continue;
+        if (!s.layer.drawn(row)) continue;
         for (s.layer.px[row][0..s.layer.size[0]], 0..) |*own, column| {
             if (own.* == 0) continue;
             const x, const y = world_px(s.layer, column, row);
@@ -418,7 +418,7 @@ fn world_px(scratch: *const Scratch, column: usize, row: usize) [2]usize {
 /// px out of the scratch in torn flecks
 pub fn tear(scratch: *Scratch, torn: f64, seed: usize) void {
     for (0..scratch.size[1]) |row| {
-        if (!scratch.drawn[row]) continue;
+        if (!scratch.drawn(row)) continue;
         for (scratch.px[row][0..scratch.size[0]], 0..) |*own, column| {
             if (own.* == 0) continue;
             const x, const y = world_px(scratch, column, row);

@@ -1,10 +1,10 @@
-//! status piles over a mob: a pile per status, its stacks piled upward, over the fatigue plate
+//! status piles over a mob: a pile per status, its stacks piled upward, over the shield
 
 const fixed = @import("engine:fixed.zig");
 const std = @import("std");
 const Sorted = @import("engine:Sorted.zig");
 const key_bias = @import("../key_bias.zig");
-const fight_fatigue = @import("fatigue.zig");
+const fight_shield = @import("shield.zig");
 const view_mob = @import("../mob.zig");
 const palette = @import("palette");
 const game_fx_particle = @import("../../fx/particle.zig");
@@ -315,14 +315,14 @@ fn piles(
     i: usize,
     key: f32,
 ) void {
-    const plate = fight_fatigue.middle(mob_table, i);
-    const plate_shown = fight_fatigue.shown(mob_table.fatigue[i]);
-    const under = if (plate_shown)
-        plate[1] - fight_fatigue.half_px
+    const shield = fight_shield.middle(mob_table, i);
+    const shield_shown = fight_shield.shown(mob_table.shield[i]);
+    const under = if (shield_shown)
+        shield[1] - fight_shield.half_px
     else
-        plate[1] + fight_fatigue.lift_px;
+        shield[1] + fight_shield.lift_px;
     const blinked = clap_blinked(statuses, mob_table.kind[i], .mob(i));
-    const over = [2]f32{ plate[0], under - over_px - 1 };
+    const over = [2]f32{ shield[0], under - over_px - 1 };
     pile_row(sorted, statuses, tick, .mob(i), over, blinked, key);
 }
 
@@ -553,7 +553,7 @@ test "piles: a stack 3 px over the last, the newest drops onto it, side by side,
     const slow_w: f32 = @floatFromInt(slow_ink.x1 - slow_ink.x0);
     const poison_w: f32 = @floatFromInt(poison_ink.x1 - poison_ink.x0);
     try t.expectEqual(slow_left + slow_w + pile_gap_px, poison_left);
-    const middle = fight_fatigue.middle(&game.mobs, 0)[0];
+    const middle = fight_shield.middle(&game.mobs, 0)[0];
     try t.expect(@abs((slow_left + poison_left + poison_w) / 2 - middle) <= 1);
     const slow_bottom = slow[0].y + @as(f32, @floatFromInt(slow_ink.y1));
     const poison_bottom = poison[0].y + @as(f32, @floatFromInt(poison_ink.y1));
@@ -566,8 +566,8 @@ test "piles: a stack 3 px over the last, the newest drops onto it, side by side,
     _ = pile_of(&game, poison_cell, &poison);
     try t.expectEqual(poison[0].y - rise_px, poison[1].y);
 
-    _ = game.mobs.fatigue[0].land(.front, .push, 1);
+    game.mobs.shield[0].crack();
     _ = pile_of(&game, slow_cell, &slow);
-    const plate_top = fight_fatigue.middle(&game.mobs, 0)[1] - fight_fatigue.half_px;
-    try t.expectEqual(plate_top - over_px, slow[0].y + @as(f32, @floatFromInt(slow_ink.y1)));
+    const shield_top = fight_shield.middle(&game.mobs, 0)[1] - fight_shield.half_px;
+    try t.expectEqual(shield_top - over_px, slow[0].y + @as(f32, @floatFromInt(slow_ink.y1)));
 }

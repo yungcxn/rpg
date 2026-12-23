@@ -57,7 +57,7 @@ test "a mob's lunge costs a full heart; a roll through it costs nothing" {
     try t.expectEqual(@as(u16, Skilltree.start_health), roll_game.vitals.health);
 }
 
-test "four sword hits put a mob down with a clank each and a power down" {
+test "sword hits clank each, the one on a hot shield puts the mob down with a power down" {
     const t = std.testing;
     var game = Game.init_plain();
     game.mobs.n = 1;
@@ -66,7 +66,8 @@ test "four sword hits put a mob down with a clank each and a power down" {
     var clanks: u32 = 0;
     var downs: u32 = 0;
     const blows = test_util.grazer.hp / test_util.light1.damage;
-    for (0..blows) |_| {
+    for (0..blows) |k| {
+        if (k + 1 == blows) game.mobs.shield[0].heat();
         game.mobs.pos[0] = game.mobs.home[0];
         if (game.mobs.alive(0)) {
             test_util.still(&game, 0);
@@ -107,6 +108,7 @@ test "two light hits break a grazer's bar: a longer hold, no flash, the riposte 
     try t.expect(!flashed);
     try t.expect(game.mobs.open(0));
     try t.expectEqual(test_util.grazer.hp - 2 * test_util.light1.damage, game.mobs.hp[0]);
+    game.mobs.shield[0].heat();
     game.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, game.player.move);
     var downs: u32 = 0;
@@ -141,7 +143,7 @@ test "a mob the riposte leaves alive stays staggered past the riposte's end, Kit
     }
 }
 
-test "a parried lunge costs nothing and leaves the mob open; the riposte puts it down" {
+test "a parried lunge costs nothing and leaves the mob open; hot, the riposte ends it" {
     const t = std.testing;
     var game = Game.init_plain();
     test_util.until_lunge(&game);
@@ -155,6 +157,7 @@ test "a parried lunge costs nothing and leaves the mob open; the riposte puts it
     try t.expect(game.player.mode != .attack);
     for (0..fight_hit.hit_stop_ticks + 3) |_| game.step(.empty);
     const before = game.vitals.stamina;
+    game.mobs.shield[0].heat();
     game.step(test_util.press(.attack));
     try t.expectEqual(combat.Move.riposte, game.player.move);
     var downs: u32 = 0;
@@ -244,24 +247,15 @@ test "a crab's chain: the second hit tucks it, a light clinks off its shell, its
     test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.crab});
     _ = test_util.mob_target(&game, 22);
     const from = game.player.feet_middle();
-    try t.expectEqual(
-        @as(u16, 10),
-        fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
-    );
-    try t.expectEqual(
-        @as(u16, 10),
-        fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
-    );
+    try t.expect(fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank));
+    try t.expect(fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank));
     try t.expectEqual(entity_mob.State.guard, game.mobs.state[0]);
     game.sounds = .empty;
-    try t.expectEqual(
-        @as(u16, 0),
-        fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank),
-    );
+    try t.expect(!fight_hit.hit_mob(game.make_scene(), 0, .light, 10, 1, from, .clank));
     try t.expect(game.sounds.contains(.crab_clink) and !game.sounds.contains(.clank));
     try t.expectEqual(crab.hp - 20, game.mobs.hp[0]);
-    const taken = fight_hit.hit_mob(game.make_scene(), 0, .light, crab.hp, 9, from, .clank);
-    try t.expectEqual(crab.hp - 20, taken);
+    game.mobs.shield[0].heat();
+    try t.expect(fight_hit.hit_mob(game.make_scene(), 0, .light, 1, 9, from, .clank));
     try t.expect(game.sounds.contains(.mob_down) and game.sounds.contains(.crab_ring));
     try t.expect(!game.sounds.contains(.scrap));
 }
@@ -440,11 +434,12 @@ test "every kite the overworld places reaches its gust flight and its wire sweep
     try t.expect(placed >= 1);
 }
 
-test "poison in the game: a mob moved poisoned falls at 0, mob_down heard" {
+test "poison in the game: a hot mob moved poisoned falls at 0, mob_down heard" {
     const t = std.testing;
     var game = Game.init_plain();
     _ = test_util.mob_target(&game, 60);
     for (0..3) |_| game.statuses.add(Status.Carrier.mob(0), .poison, 60_000, 3);
+    game.mobs.shield[0].heat();
     var fell = false;
     while (game.mobs.alive(0)) {
         game.mobs.pos[0][0] += fixed.sub(2);

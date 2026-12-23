@@ -17,7 +17,7 @@ const t = std.testing;
 
 // Boulderhead in hand on open ground, mob 0 `dx` px right of the player, facing left at it
 fn boulderhead_at(game: *Game, dx: i32) void {
-    game.solid = @splat(false);
+    game.solid = .empty;
     _ = test_util.mob_target(game, dx);
     game.player.weapon = .boulderhead;
     game.mobs.hp[0] = 2000;
@@ -34,7 +34,7 @@ fn wall_above(game: *Game) void {
     const base = game.mobs.base_of(0);
     const row = @divFloor(base[1], tile) - 1;
     for ([_]i32{ -1, 0, 1, 2 }) |k| {
-        game.solid[game_overworld.tile_index(.{ base[0] + k * tile, row * tile })] = true;
+        game.solid.set(game_overworld.tile_index(.{ base[0] + k * tile, row * tile }));
     }
 }
 
@@ -137,11 +137,11 @@ test "boulderhead: the crack stops at a wall: a mob past it stands" {
 
 test "boulderhead: the crack runs up to a wall's foot a step short of it, heaves, is heard" {
     var game = Game.init_plain();
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.mobs.n = 0;
     const tile = layout.tile_px;
     const at = fixed.from_px(.{ 21 * tile - 3, 20 * tile + 8 });
-    game.solid[game_overworld.tile_index(.{ 21 * tile, 20 * tile + 8 })] = true;
+    game.solid.set(game_overworld.tile_index(.{ 21 * tile, 20 * tile + 8 }));
     game.runs.boulderhead.crack = .{
         .at = at,
         .way = .{ fixed.one, 0 },

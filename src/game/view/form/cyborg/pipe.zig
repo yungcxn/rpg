@@ -3,6 +3,7 @@
 const std = @import("std");
 const palette = @import("palette");
 const base_sheet = @import("../../../art/base/sheet.zig");
+const mob_pack = @import("../../../art/mob/pack.zig");
 const Game = @import("../../../Game.zig");
 const Layer = @import("../../fight/Layer.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -105,7 +106,7 @@ const Pane = struct {
     }
 };
 
-const foe_px = 64;
+const foe_px: usize = @max(64, mob_pack.widest * layout.tile_px);
 /// a foe's own px as its sprite shows them now, turned over with the pane that draws it
 const Foe = struct {
     px: [foe_px * foe_px]u8,
@@ -113,7 +114,7 @@ const Foe = struct {
     h: usize,
     corner: [2]f64,
 
-    // in place: a value of it is 4 KB to copy
+    // in place: a value of it is KBs to copy
     fn read(out: *Foe, sprite: layout.Sprite, mirror: ?f64) void {
         const size: layout.Size = @bitCast(sprite.size);
         const shown: layout.Cell = @bitCast(sprite.cell);

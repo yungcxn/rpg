@@ -44,7 +44,7 @@ pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
         .stagger, .open => art_mob.stagger,
         .down => art_mob.wreck,
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .roll, .fetch, .file => unreachable,
+        .plant, .count, .burst, .cool, .fold, .roll, .fetch, .file, .own => unreachable,
     });
 
     sheet_cell.flip = left;

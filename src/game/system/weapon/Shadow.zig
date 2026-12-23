@@ -214,7 +214,7 @@ pub fn step(self: *Shadow, context: Context, _: ?[4]i32) void {
 
 /// the riposte bites the opened mob with his own hand on it: the jaw at once, no run
 pub fn cut(self: *Shadow, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const at = ground_of(scene.mobs, blow.mob);
     self.open_jaw(.{
@@ -575,7 +575,7 @@ fn walled(at: [2]f32) bool {
     const px = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
     const size = [2]i32{ world_grid.w * tile, world_grid.h * tile };
     if (px[0] < 0 or px[1] < 0 or px[0] >= size[0] or px[1] >= size[1]) return true;
-    return game_overworld.built.cover[game_overworld.tile_index(px)];
+    return game_overworld.built.cover.isSet(game_overworld.tile_index(px));
 }
 
 const tile = @import("engine:shader/layout.zig").tile_px;
@@ -603,9 +603,9 @@ fn cleave(
     while (met.next()) |i| {
         const sound: recipe.Id = .vamp_shadow_cut;
         const hp = crescent.damage;
-        const taken = fight_hit.hit_mob(scene, i, .flown, hp, crescent_poise, from, sound);
+        const went_in = fight_hit.hit_mob(scene, i, .flown, hp, crescent_poise, from, sound);
         self.mark(scene, @intCast(i), .cut);
-        if (taken == 0) continue;
+        if (!went_in) continue;
         scene.player.landed = true;
         if (crescent.struck.count() == 1) fight_hit.jar(scene, stage.jars);
         wound(scene, i);

@@ -1,87 +1,376 @@
-the bridge set, written by bridge.py. NOT FINISHED (2026-12-23): no relay check has run, the laying
-rules are a draft, the giant's earth ramps and the giant from south to north are missing.
-a piece: name tx ty w h, its words; at = where it lies. everything is laid by its px, not only by
-whole tiles. where two pieces meet the higher px (height png) wins, at a tie the later one.
-fill P c:a-b = in column c the empty tiles of rows a to b repeat the tile P rows above; t = turned
-over (top to bottom) each time.
-swap: colours of the png to the look's; left and right are the two halves, right is mirrored first.
-216 tiles drawn.
+the bridge set: bow, moon bridge, crooked planks, felled giant, lantern, iris, pad and koi. written
+by bridge.py, which reads it back, lays every accepted picture from it and compares; never by hand.
 
-bow_we_deck 0 0 6 15 flat
-  at left half; top -84 px from the middle line of the way
-  fill 1t 0:4-7 1:4-6 2:3-5 3:3-5 4:2-5 5:2-5
-bow_we_near 12 0 6 11 stands 64
-  at left half; top -20 px; again 86 px north as the far rail
-  red_left swap pink=orange navy=wine
-  red_right swap pink=wine navy=orange
-bow_ns_deck 26 0 1 9 flat
-  at x -41 px from the middle line, its top row 48-122 px; level row 5
-bow_ns_deck_more 24 15 1 1 flat repeat_y
-  at below the level row, then the level row again: 32 px longer
-bow_ns_rail_a 24 0 1 10 stands by height
-  at x -48 px from the middle line, its top row 16-122 px; level row 5
-  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
-  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
-bow_ns_rail_b 25 15 1 1 stands by height
-  at x -48 px from the middle line, its top row 176-122 px; level row 5
-  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
-  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
-bow_ns_rail_more 26 15 1 1 stands by height repeat_y
-  at below the level row, then the level row again: 32 px longer
-  red_left swap navy=wine sand=orange pink=sand snow=peach rust=orange lime=sand purple=wine
-  red_right swap navy=orange sand=wine pink=ink snow=ink rust=sand lime=orange purple=ink
-moon_we_deck 6 0 6 15 flat
-  at left half; top -84 px from the middle line of the way
-  fill 3 0:6-7 1:6-7 2:5-7 3:4-6 4:4-5 5:4-4
-  stone swap peach=snow pink=sky
-  sandstone swap sky=sand blue=orange snow=sand pink=orange
-moon_we_near 18 0 6 11 stands 64
-  at left half; top -20 px; again 84 px north as the far rail
-  stone_left swap pink=sky wine=navy
-  stone_right swap pink=navy wine=sky
-  sandstone_left swap blue=rust snow=sand navy=wine sky=orange pink=orange
-  sandstone_right swap blue=rust snow=sand navy=wine sky=orange pink=wine wine=orange
-moon_ns_deck 27 0 2 9 flat
-  at x -40 px from the middle line, its top row 48-122 px; level row 5
-  stone swap peach=snow
-  sandstone swap sky=sand blue=orange snow=sand navy=wine
-moon_ns_deck_more 27 15 2 1 flat repeat_y
-  at below the level row, then the level row again: 32 px longer
-  stone swap peach=snow
-  sandstone swap sky=sand blue=orange snow=sand navy=wine
-moon_ns_rail 25 0 1 10 stands by height
-  at x -48 px from the middle line, its top row 32-122 px; level row 5
-  stone_left swap pink=sky
-  stone_right swap navy=sky sky=navy pink=sky
-  sandstone_left swap snow=sand navy=wine sky=orange blue=rust pink=orange
-  sandstone_right swap snow=sand navy=orange sky=wine blue=rust pink=orange
-moon_ns_rail_more 29 15 1 1 stands by height repeat_y
-  at below the level row, then the level row again: 32 px longer
-  stone_left swap pink=sky
-  stone_right swap navy=sky sky=navy pink=sky
-  sandstone_left swap snow=sand navy=wine sky=orange blue=rust pink=orange
-  sandstone_right swap snow=sand navy=orange sky=wine blue=rust pink=orange
-planks_end 8 15 1 3 flat
-  at 1 px west of the run, 9 px above its north edge; the east end is its mirror
-planks_mid 9 15 3 3 flat repeat_x
-  at 15 px east of the run; as many columns as fit
-planks_far 30 15 2 1 flat
-  at 4 px west of the run, 9 px above its north edge
-planks_over 22 15 2 2 flat repeat_y
-  at 7 px below the run's north edge; as many rows as fit
-planks_fore 0 21 2 1 flat
-  at 4 px west of the run, 12 px above its south edge
-giant_we_top_left 12 15 2 3 flat
-  at x -7 px from the broken end, y -100+48 px
-giant_we_side_left 14 15 2 3 stands by height
-  at x -7 px from the broken end, y -4+0 px
-giant_we_top_mid 16 15 3 3 flat repeat_x
-  at x 25 px from the broken end, y -100+48 px
-giant_we_side_mid 19 15 3 3 stands by height repeat_x
-  at x 25 px from the broken end, y -4+0 px
-giant_we_top_right 0 15 4 6 flat
-  at x 137 px from the broken end, y -100+0 px
-giant_we_side_right 4 15 4 5 stands by height
-  at x 137 px from the broken end, y -4+0 px
-giant_knot 2 21 1 1 flat
-  at anywhere on the hewn top
+a piece: name tx ty w h, then its words. below it, where needed:
+  lift a b ..   px each column of tiles lies lower than the piece's top
+  like c,r=u,v  tile c,r of the piece is empty in the png: it is the png's tile u,v; m mirrored,
+                t turned over (top to bottom). its heights are in the height png at c,r all the same
+  look <kind>_<side> a=b  colours of the png that the build changes, all at once; right = the half
+                that is mirrored, so its posts are lit from the west again; <kind>_far = on top of
+                it for the far wall, which does not show the lit edge
+  dry a ..      colours of the png (before the look) that have no image in the water: the caps
+a build: name dx dy (what one step more adds), then numbers for the water and the shadow. below it
+the pieces in the order they are laid: part piece x y words. x y = px from the build's point:
+  bow and moon  the middle line of the way, 88 px wide, and the middle of the shortest bridge: its
+                ends lie half (below) px off
+  giant         west to east its broken west end and middle line; south to north its south end
+  part          start: once. end: once, n steps on. more: n times, a step apart. n = 0 is the
+                picture's length. bow up to 3 steps, moon 1 or 2 (its hole gets a flat crown)
+everything lies by its px. where two pieces meet the higher px (height png) wins, at a tie the
+later one.
+
+planks: straight runs 24 px wide, north west corner x0 Y0, end x1 Y1, any length, laid in order.
+  along   planks_mid from x0 to x1 at Y0-8, begun at any of its 96 px and cut at x1; planks_end at
+          x0-1 Y0-9 and its mirror at x1-15 Y0-9
+  across  planks_over at x0-4 from Y0-6 to Y1-5, begun at any of its 48 px and cut there;
+          planks_far at x0-4 Y0-9, planks_fore at x0-4 Y1-12
+  let each run begin at another px: that is the variety
+
+water, all made by the build, nothing drawn (class Land in bridge.py does it, f = the frame):
+  shadow  under a bridge blue turns navy and sky blue: west to east within half-6 px of the middle,
+          from 44 px north of the middle line to 44 px south of it and .22 of the way's height more;
+          south to north 46 px to both sides, moved 7 px east. planks: their shape moved 1 east 5
+          south. the way's height at u px from the crest: 4 + rise * (1 - (u/half)^2)
+  image   a px at height z is seen 2 z (+ down) px further south, of two the lower one; ink has
+          none, the way itself shows navy; colours go through DIM. then rows shift by a wave and
+          some px stay water, more so further from the bridge. through a moon bridge's hole (its
+          radius: hole) the water is navy
+  iris    seen upside down from the px under its feet, through DIM, every seventh row left out
+shadow 1 (giant): its shape moved 5 east 7 south on flat ground: lime turns green, the rest a step
+down the shade ramp.
+362 tiles drawn.
+
+pieces
+bow_we_deck_right 0 0 6 8 flat
+  lift 2 5 13 3 0 0
+  like 0,3=0,1t 0,4=0,2t 1,3=1,1t 1,4=1,2t 2,3=2,1t 2,4=2,2t 3,5=3,3t 4,5=4,3
+  like 4,6=4,4t 5,3=5,4 5,5=5,4 5,6=5,4
+bow_we_deck_left 6 0 6 8 flat
+  lift 0 0 15 13 5 2
+  like 0,5=6,4 0,6=6,4 1,3=0,1 1,4=0,2 1,5=0,1t 1,6=0,2t 2,2=1,1t 2,3=1,2t
+  like 2,4=1,1 2,5=8,1t 3,1=2,2t 3,2=2,1 3,3=2,2 3,4=2,1t 4,1=3,3t 4,2=3,4
+  like 4,3=3,3 4,4=3,2t 5,1=4,3 5,2=4,4 5,3=4,3 5,4=4,4t
+bow_we_deck_more 25 0 2 6 flat repeat_x
+  like 0,2=26,1 0,3=25,1t 0,4=26,1t 1,2=25,1t 1,3=26,1t 1,4=25,1 1,5=25,5
+bow_we_near 0 14 6 4 stands
+  dry sand pink lime sky
+  look red_left pink=orange rust=orange navy=wine purple=wine blue=red lime=sand
+  look red_left sky=orange
+  look red_right pink=orange rust=wine navy=orange purple=red blue=wine lime=orange
+  look red_right sky=sand
+bow_we_near_more 19 18 2 2 stands repeat_x
+  dry sand pink lime sky
+  look red_left pink=orange rust=orange navy=wine purple=wine blue=red lime=sand
+  look red_left sky=orange
+  look red_right pink=orange rust=wine navy=orange purple=red blue=wine lime=orange
+  look red_right sky=sand
+bow_ns_deck_side_far 13 18 1 3 flat
+bow_ns_deck_side_more 12 22 1 1 flat repeat_y
+bow_ns_deck_side 27 0 1 6 flat
+bow_ns_deck_mid_far 14 18 1 3 flat
+bow_ns_deck_mid_more 13 22 1 1 flat repeat_y
+bow_ns_deck_mid 28 0 1 6 flat
+bow_ns_deck_one_far 15 18 1 3 flat
+bow_ns_deck_one_more 14 22 1 1 flat repeat_y
+bow_ns_deck_one 29 0 1 6 flat
+bow_ns_bar_far 21 18 1 2 stands
+  like 0,1=21,18
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_bar_more 22 18 1 2 stands repeat_y
+  like 0,0=21,18 0,1=21,18
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_bar 30 0 1 6 stands
+  like 0,0=21,18 0,1=21,18 0,2=21,18 0,3=21,18 0,4=21,18 0,5=21,18
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_end_far 15 22 1 1 stands
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_post_a 16 22 1 1 stands
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_post_b 17 22 1 1 stands
+  like 0,0=16,22
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_cap_more 18 22 1 1 stands repeat_y
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_cap 19 22 1 1 stands
+  like 0,0=18,22
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_post_c 20 22 1 1 stands
+  like 0,0=16,22
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_post_d 21 22 1 1 stands
+  like 0,0=16,22
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+bow_ns_end 23 18 1 2 stands
+  look red_left navy=wine pink=orange rust=orange lime=sand
+  look red_right navy=orange pink=wine rust=sand lime=orange
+moon_we_deck_right 12 0 6 8 flat
+  lift 0 2 13 4 0 4
+  like 0,0=12,4 0,5=12,1 1,0=13,4 1,5=13,1 2,0=14,4 3,1=15,5 3,6=15,2 4,2=16,6
+  like 4,7=16,3 5,2=17,3 5,6=17,4t
+  look stone peach=snow pink=sky
+  look sandstone sky=sand blue=orange snow=sand pink=peach
+moon_we_deck_left 18 0 6 8 flat
+  lift 4 0 4 13 2 0
+  like 0,2=18,4 0,6=18,4t 1,2=16,4m 1,3=16,5m 1,4=16,6m 1,5=16,3m 1,6=16,4m 1,7=13,3
+  like 2,1=15,3m 2,2=15,4m 2,3=15,5m 2,4=15,2m 2,5=15,3m 2,6=14,2t 3,0=14,2m 3,1=14,3m
+  like 3,2=14,4m 3,3=14,1m 3,4=14,2m 4,0=13,2m 4,1=13,3m 4,2=13,4m 4,3=13,1m 4,4=13,2m
+  like 5,0=12,2m 5,1=12,3m 5,2=12,4m 5,3=12,1m 5,4=12,2m 5,5=12,1
+  look stone peach=snow pink=sky
+  look sandstone sky=sand blue=orange snow=sand pink=peach
+moon_we_deck_more 20 8 2 5 flat repeat_x
+  like 0,0=21,10 0,3=21,9 0,4=21,10 1,0=20,10 1,3=20,9 1,4=20,10
+  look stone peach=snow pink=sky
+  look sandstone sky=sand blue=orange snow=sand pink=peach
+moon_we_near 6 14 6 4 stands
+  look stone_left peach=snow pink=sky purple=blue wine=navy green=sky rust=blue
+  look stone_left red=navy
+  look stone_right peach=snow pink=navy purple=sky wine=sky green=blue rust=navy
+  look stone_right red=blue
+  look sandstone_left blue=rust snow=sand navy=wine sky=orange peach=sand pink=orange
+  look sandstone_left purple=rust green=orange red=wine
+  look sandstone_right blue=rust snow=sand navy=wine sky=orange peach=sand pink=wine
+  look sandstone_right purple=orange wine=orange green=rust rust=wine red=rust
+  look stone_far peach=navy
+  look sandstone_far peach=wine
+moon_we_near_more 24 18 2 2 stands repeat_x
+  look stone_left peach=snow pink=sky purple=blue wine=navy green=sky rust=blue
+  look stone_left red=navy
+  look stone_right peach=snow pink=navy purple=sky wine=sky green=blue rust=navy
+  look stone_right red=blue
+  look sandstone_left blue=rust snow=sand navy=wine sky=orange peach=sand pink=orange
+  look sandstone_left purple=rust green=orange red=wine
+  look sandstone_right blue=rust snow=sand navy=wine sky=orange peach=sand pink=wine
+  look sandstone_right purple=orange wine=orange green=rust rust=wine red=rust
+  look stone_far peach=navy
+  look sandstone_far peach=wine
+moon_ns_deck_far 12 14 5 4 flat
+  like 0,0=13,14 0,1=15,15 0,2=15,16 0,3=15,17 2,0=13,14 3,0=13,14 4,0=13,14 4,1=13,15
+  like 4,2=13,16 4,3=13,17
+  look stone peach=snow
+  look sandstone sky=sand blue=orange snow=sand navy=wine
+moon_ns_deck_more 22 22 5 1 flat repeat_y
+  like 3,0=22,22 4,0=23,22
+  look stone peach=snow
+  look sandstone sky=sand blue=orange snow=sand navy=wine
+moon_ns_deck 0 8 5 6 flat
+  like 0,0=3,8 0,1=3,9 0,2=3,10 0,3=3,11 0,4=3,12 0,5=3,13 4,0=1,8 4,1=1,9
+  like 4,2=1,10 4,3=1,11 4,4=3,11mt 4,5=1,13
+  look stone peach=snow
+  look sandstone sky=sand blue=orange snow=sand navy=wine
+moon_ns_bar_far 27 22 1 1 stands
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_bar_more 26 18 1 2 stands repeat_y
+  like 0,0=27,22 0,1=27,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_bar 24 0 1 7 stands
+  like 0,0=27,22 0,1=27,22 0,2=27,22 0,4=24,3 0,5=24,3 0,6=24,3
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_end_far 28 22 1 1 stands
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_post_a 29 22 1 1 stands
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_post_b 30 22 1 1 stands
+  like 0,0=29,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_cap_more 31 22 1 1 stands repeat_y
+  like 0,0=29,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_cap 0 24 1 1 stands
+  like 0,0=29,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_post_c 1 24 1 1 stands
+  like 0,0=29,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_post_d 2 24 1 1 stands
+  like 0,0=29,22
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+moon_ns_end 27 18 1 2 stands
+  look stone_left pink=sky wine=navy
+  look stone_right navy=sky sky=navy pink=sky wine=navy
+  look sandstone_left snow=sand navy=wine sky=orange blue=rust pink=orange
+  look sandstone_right snow=sand navy=orange sky=wine blue=rust pink=orange
+planks_mid 0 22 6 2 flat repeat_x
+planks_end 16 18 1 3 stands
+planks_over 17 18 2 3 flat repeat_y
+planks_far 3 24 2 1 stands
+planks_fore 5 24 2 1 stands
+lantern 6 22 1 2 stands
+  look sandstone sky=sand blue=orange navy=wine
+iris 7 24 1 1 stands
+pad 8 24 1 1 flat
+koi_a 9 24 1 1 flat
+koi_b 10 24 1 1 flat
+giant_we_west 5 8 5 6 stands
+  like 3,5=7,13 4,5=7,13
+giant_we_more 10 8 3 6 stands repeat_x
+  like 0,5=7,13 1,5=7,13 2,5=7,13
+giant_we_mid 13 8 3 6 stands
+  like 0,0=10,8 0,1=10,9 0,2=10,10 0,3=10,11 0,4=10,12 0,5=7,13 1,0=11,8 1,3=11,11
+  like 1,4=11,12 1,5=7,13 2,0=12,8 2,1=12,9 2,2=12,10 2,3=12,11 2,4=12,12 2,5=7,13
+giant_we_east 22 8 6 5 stands
+giant_we_root 17 14 6 4 stands
+giant_we_foot 23 14 6 4 stands
+giant_ns_far 0 18 5 4 stands
+  like 3,2=1,20m 3,3=1,21m
+giant_ns_more 7 22 5 2 stands repeat_y
+  like 0,0=0,20 0,1=0,21 1,0=1,20 1,1=1,21 2,0=2,20 3,0=1,20m 3,1=1,21m 4,0=4,20
+  like 4,1=4,21
+giant_ns_near 5 18 5 4 stands
+  like 0,0=0,20 0,1=0,21 3,0=6,18m 3,1=6,19m 3,2=6,20m 3,3=6,21m 4,0=4,20 4,1=4,21
+giant_we_ramp 16 8 4 6 flat
+  lift 0 0 14 14
+giant_ns_ramp_far 10 18 3 4 flat
+giant_ns_ramp 28 8 2 5 flat
+
+builds
+build bow_we 32 0 rise 34 half 82 hole 0 down -1
+  start bow_we_deck_left -96 -92
+  more bow_we_deck_more 0 -90
+  end bow_we_deck_right 0 -92
+  start bow_we_near -96 -100 left
+  more bow_we_near_more 0 -100 left
+  end bow_we_near 0 -100 mirror right
+  start bow_we_near -96 -14 left
+  more bow_we_near_more 0 -14 left
+  end bow_we_near 0 -14 mirror right
+build bow_ns 0 -32 rise 30 half 69
+  end bow_ns_deck_side_far -41 -77
+  end bow_ns_deck_side_far 25 -77 mirror
+  more bow_ns_deck_side_more -41 -45
+  more bow_ns_deck_side_more -41 -61
+  more bow_ns_deck_side_more 25 -45 mirror
+  more bow_ns_deck_side_more 25 -61 mirror
+  start bow_ns_deck_side -41 -29
+  start bow_ns_deck_side 25 -29 mirror
+  end bow_ns_deck_mid_far -25 -77
+  end bow_ns_deck_mid_far 9 -77
+  more bow_ns_deck_mid_more -25 -45
+  more bow_ns_deck_mid_more -25 -61
+  more bow_ns_deck_mid_more 9 -45
+  more bow_ns_deck_mid_more 9 -61
+  start bow_ns_deck_mid -25 -29
+  start bow_ns_deck_mid 9 -29
+  end bow_ns_deck_one_far -9 -77
+  end bow_ns_deck_one_far -7 -77
+  more bow_ns_deck_one_more -9 -45
+  more bow_ns_deck_one_more -9 -61
+  more bow_ns_deck_one_more -7 -45
+  more bow_ns_deck_one_more -7 -61
+  start bow_ns_deck_one -9 -29
+  start bow_ns_deck_one -7 -29
+  end bow_ns_bar_far -48 -89 left
+  end bow_ns_bar_far 32 -89 mirror right
+  more bow_ns_bar_more -48 -89 left
+  more bow_ns_bar_more 32 -89 mirror right
+  start bow_ns_bar -48 -57 left
+  start bow_ns_bar 32 -57 mirror right
+  end bow_ns_end_far -48 -91 left
+  end bow_ns_end_far 32 -91 mirror right
+  end bow_ns_post_a -48 -83 left
+  end bow_ns_post_a 32 -83 mirror right
+  end bow_ns_post_b -48 -70 left
+  end bow_ns_post_b 32 -70 mirror right
+  more bow_ns_cap_more -48 -83 left
+  more bow_ns_cap_more 32 -83 mirror right
+  start bow_ns_cap -48 -51 left
+  start bow_ns_cap 32 -51 mirror right
+  start bow_ns_post_c -48 -26 left
+  start bow_ns_post_c 32 -26 mirror right
+  start bow_ns_post_d -48 5 left
+  start bow_ns_post_d 32 5 mirror right
+  start bow_ns_end -48 39 left
+  start bow_ns_end 32 39 mirror right
+build moon_we 32 0 rise 40 half 82 hole 36 down 0
+  start moon_we_deck_left -95 -92
+  more moon_we_deck_more 0 -92
+  end moon_we_deck_right 0 -92
+  start moon_we_near -96 -103 left far
+  more moon_we_near_more 0 -103 left far
+  end moon_we_near 0 -103 mirror right far
+  start moon_we_near -96 -19 left
+  more moon_we_near_more 0 -19 left
+  end moon_we_near 0 -19 mirror right
+build moon_ns 0 -32 rise 32 half 69
+  end moon_ns_deck_far -40 -89
+  more moon_ns_deck_more -40 -41
+  more moon_ns_deck_more -40 -57 mirror
+  start moon_ns_deck -40 -25
+  end moon_ns_bar_far -48 -69 left
+  end moon_ns_bar_far 32 -69 mirror right
+  more moon_ns_bar_more -48 -85 left
+  more moon_ns_bar_more 32 -85 mirror right
+  start moon_ns_bar -48 -68 left
+  start moon_ns_bar 32 -68 mirror right
+  end moon_ns_end_far -48 -85 left
+  end moon_ns_end_far 32 -85 mirror right
+  end moon_ns_post_a -48 -78 left
+  end moon_ns_post_a 32 -78 mirror right
+  end moon_ns_post_b -48 -66 left
+  end moon_ns_post_b 32 -66 mirror right
+  more moon_ns_cap_more -48 -79 left
+  more moon_ns_cap_more 32 -79 mirror right
+  start moon_ns_cap -48 -47 left
+  start moon_ns_cap 32 -47 mirror right
+  start moon_ns_post_c -48 -22 left
+  start moon_ns_post_c 32 -22 mirror right
+  start moon_ns_post_d -48 10 left
+  start moon_ns_post_d 32 10 mirror right
+  start moon_ns_end -48 44 left
+  start moon_ns_end 32 44 mirror right
+build giant_we 48 0 shadow 1
+  start giant_we_ramp -54 -64
+  end giant_we_ramp 160 -64 mirror
+  start giant_we_west -11 -50
+  more giant_we_more 69 -50
+  end giant_we_mid 69 -50
+  end giant_we_east 117 -50
+  end giant_we_root 141 -91
+  end giant_we_foot 117 -3
+build giant_ns 0 -32 shadow 1
+  start giant_ns_ramp -32 -34
+  start giant_ns_ramp 0 -34 mirror
+  end giant_ns_ramp_far -48 -146
+  end giant_ns_ramp_far 0 -146 mirror
+  end giant_ns_far -40 -127
+  more giant_ns_more -40 -95
+  start giant_ns_near -40 -63

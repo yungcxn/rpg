@@ -296,6 +296,7 @@ test "talons: at level 3 a long drain let go grips: a blow a wound, all closed, 
 test "talons: a grip that fells its mob still sends the blood of every wound home" {
     var game = taut(.drain_3);
     game.mobs.hp[0] = 2;
+    game.mobs.shield[0].heat();
     game.player.blood = .{};
     game.vitals.health = 10;
     for (0..Talons.burst_ticks + frozen) |_| game.step(.empty);
@@ -321,6 +322,7 @@ test "talons: what he claws, bites or drains down throws no balls, its wounds bu
         const drains = k == 2;
         var game = drainable(if (action == .attack) 20 else 40, 3);
         game.mobs.hp[0] = 5;
+        game.mobs.shield[0].heat();
         if (action == .heavy and !drains) game.mobs.pos[0][0] -= fixed.from_px(.{ 10, 0 })[0];
         var burst = false;
         for (0..150) |tick| {

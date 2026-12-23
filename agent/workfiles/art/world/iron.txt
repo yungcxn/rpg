@@ -58,8 +58,7 @@ lay pillar_top  arms -3 -3
   cabin  hangs at any px: its rollers' top 3 px over the upper cable, its box 30 px left of it. it
          sways: row i leans by 3 sin(t) (i - 6) / 70 px. on the water its shade, 56 x 12, one step
          down the ramp
-  missing: the station houses and how the cable ends. never drawn for this look (a first sketch
-         is in scratch/world/b/views.py wheelhouse, never picked)
+  ends   the weight at both, weight.txt
 foot 8 11 4 4  once  stands 63  swap rust=red  swap orange=snow rust=sky wine=blue
      swap orange=sky rust=blue wine=navy  box 0 0 63 64
 neck 18 12 2 2  repeat_y  stands 31  swap rust=red  swap orange=snow rust=sky wine=blue

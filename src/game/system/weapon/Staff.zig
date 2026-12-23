@@ -595,8 +595,8 @@ fn strike(
         if (!fixed.overlaps(box, scene.mobs.body_of(i))) continue;
         struck.set(i);
         const at = fixed.to_float(scene.mobs.middle(i));
-        const taken = fight_hit.hit_mob(scene, i, .light, harm, poise, from, .clank_heavy);
-        if (taken == 0) continue;
+        const went_in = fight_hit.hit_mob(scene, i, .light, harm, poise, from, .clank_heavy);
+        if (!went_in) continue;
         self.mark(scene, at, scene.player.gain);
         if (after != .hurls or !scene.mobs.alive(i) or !foe.light(scene.mobs, i)) continue;
         const way = scene.player.dir.way() * @as(@Vector(2, i32), @splat(fixed.one));

@@ -124,11 +124,12 @@ pub fn blade(pen: anytype, from: [2]f64, deg: f64, b: Blade) void {
     if (b.len < 1) return;
     const cos = trig.cos(deg * rad);
     const sin = trig.sin(deg * rad);
-    const far = b.len + 9;
-    var y = @floor(from[1] - far);
-    while (y <= from[1] + far) : (y += 1) {
-        var x = @floor(from[0] - far);
-        while (x <= from[0] + far) : (x += 1) {
+    const point = tip(from, deg, b.len);
+    const about = @max(0.5, std.mem.max(f64, b.half)) + @abs(b.bow) + 1;
+    var y = @floor(@min(from[1], point[1]) - about);
+    while (y <= @max(from[1], point[1]) + about) : (y += 1) {
+        var x = @floor(@min(from[0], point[0]) - about);
+        while (x <= @max(from[0], point[0]) + about) : (x += 1) {
             const u = (x - from[0]) * cos + (y - from[1]) * sin;
             if (u < -0.4 or u > b.len) continue;
             const part = std.math.clamp(u / b.len, 0, 1);

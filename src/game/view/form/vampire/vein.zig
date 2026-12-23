@@ -154,7 +154,9 @@ fn chest(seen: Seen, i: usize) [2]f64 {
     const drawn = view_mob.sprite(game, i);
     const ground = cull.feet(drawn);
     const size: layout.Size = @bitCast(drawn.size);
-    const middle = drawn.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2;
+    // over its feet: a packed mob's frame reaches further to one side
+    const feet_x: f32 = @floatFromInt(size.feet_x);
+    const middle = drawn.x + @as(f32, @floatFromInt(size.w)) * layout.tile_px / 2 + feet_x;
     const up = if (game.runs.vein.hauled(i)) |haul| haul.lift else 0;
     return .{ middle, ground - up - heart_up.get(game.mobs.kind[i]) };
 }
@@ -168,6 +170,7 @@ const heart_up = std.EnumArray(entity_mob.Kind, f64).init(.{
     .tripod = 32,
     .kite = 7,
     .pigeonhole = 10,
+    .ogre = 20,
 });
 
 // the chest of the mob a mark is on, where it stood once it is gone
@@ -475,7 +478,7 @@ fn cracked(seen: Seen, layer: *Layer) void {
     const lay = lay_of(seen.stage.dir, crack.across);
     const reach = reach_of(&seen.game.player);
     const pen = layer.pen();
-    for (vein.roots) |root| if (root.live and root.born == crack.tick) return;
+    for (&vein.roots) |*root| if (root.live and root.born == crack.tick) return;
     art_form_vampire_vein.recoil(pen, lay, seen.hand, reach, age, seen.t);
     if (crack.hit) return;
     const tip = lay.at(seen.hand, reach * 0.99, -2);

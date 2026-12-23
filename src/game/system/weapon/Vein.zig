@@ -28,7 +28,6 @@ const Status = @import("../../entity/Status.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const Dummy = @import("../../entity/Dummy.zig");
-const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
 const Player = @import("../../Player.zig");
@@ -336,7 +335,7 @@ fn let_go(self: *Vein, scene: Scene) void {
 
 /// the vein in mob i, null: none
 pub fn rooted(self: *const Vein, i: usize) ?usize {
-    for (self.roots, 0..) |root, k| if (root.live and root.mob == i) return k;
+    for (&self.roots, 0..) |*root, k| if (root.live and root.mob == i) return k;
     return null;
 }
 
@@ -354,7 +353,7 @@ fn root_in(self: *Vein, scene: Scene, i: usize, most: usize) void {
     }
     var slot: usize = 0;
     var free: ?usize = null;
-    for (self.roots, 0..) |root, k| {
+    for (&self.roots, 0..) |*root, k| {
         if (!root.live and free == null) free = k;
         const ends = root.live and (!self.roots[slot].live or root.left < self.roots[slot].left);
         if (ends) slot = k;
@@ -387,11 +386,10 @@ fn strike(
     const mark = Mark.of(scene, i);
     const player = scene.player;
     const from = player.feet_middle();
-    const blow = Fatigue.blow_of(player.spec().motion, player.move);
     const sound = fight_hit.sounds_of(.vein).hit;
-    const taken = fight_hit.hit_mob_plain(scene, i, blow, weight, hp, poise, from, sound);
+    const went_in = fight_hit.hit_mob(scene, i, weight, hp, poise, from, sound);
     player.landed = true;
-    if (scene.mobs.alive(i)) return taken > 0;
+    if (scene.mobs.alive(i)) return went_in;
     self.breaks.add(.{ .at = mark, .how = .felled });
     return false;
 }
@@ -479,7 +477,7 @@ pub fn lifts(mobs: *const Mobs, i: usize) bool {
 // what a heavy with veins out does: a heavy mob among them needs the tear, null: no vein out
 fn answer_of(self: *const Vein, mobs: *const Mobs) ?combat.Move {
     var into: ?combat.Move = null;
-    for (self.roots) |root| if (root.live and mobs.alive(root.mob)) {
+    for (&self.roots) |*root| if (root.live and mobs.alive(root.mob)) {
         if (!lifts(mobs, root.mob)) return .leap;
         into = .reel;
     };
@@ -610,7 +608,7 @@ fn catch_in_ring(self: *Vein, scene: Scene, i: usize) void {
 // the veins out now
 fn veins_out(self: *const Vein) usize {
     var n: usize = 0;
-    for (self.roots) |root| n += @intFromBool(root.live);
+    for (&self.roots) |*root| n += @intFromBool(root.live);
     return n;
 }
 
@@ -641,7 +639,7 @@ fn answer(self: *Vein, scene: Scene) void {
     if (player.move != .leap) return;
     const x = player.feet_middle()[0];
     const held_for = fight_form_vampire_vein.tear_rip + 1;
-    if (ticks == 0) for (self.roots) |root| {
+    if (ticks == 0) for (&self.roots) |*root| {
         const heavy = root.live and !lifts(scene.mobs, root.mob);
         if (heavy) scene.mobs.grab(root.mob, player.feet_middle(), held_for);
     };
@@ -670,7 +668,7 @@ fn haul_up(self: *Vein, scene: Scene) void {
     const player = scene.player;
     var light: [root_most]u8 = undefined;
     var n: usize = 0;
-    for (self.roots) |root| {
+    for (&self.roots) |*root| {
         if (!root.live or !mobs.alive(root.mob) or !lifts(mobs, root.mob)) continue;
         light[n] = root.mob;
         n += 1;

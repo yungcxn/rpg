@@ -9,6 +9,7 @@ from scipy.ndimage import binary_fill_holes
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))+'/'
 AGENT = os.path.abspath(HERE+'../../..')+'/'
+SET = 'iron'                                          # weight.py packs, reads and checks its own set through this file
 OUT, TILES, PICKS = AGENT+'scratch/world/cut/iron/', AGENT+'scratch/world/tiles', AGENT+'workfiles/art/picks/world-%s.png'
 NAMES = 'clear ink wine navy red rust green orange lime sand purple blue pink sky peach snow'.split()
 RGB = [0x000000, 0x0a080d, 0x4d2536, 0x373461, 0xd41c3d, 0x9e5252, 0x3f9e59, 0xf2825c, 0x88c44d, 0xffc76e,
@@ -611,8 +612,8 @@ def build():
     H = (np.flatnonzero(used.any(1))[-1]+1)*16; im, hz = blank(512, H), np.zeros((H, 512, 4), np.uint8)
     for p in piece.values():
         at = np.s_[p['ty']*16:(p['ty']+p['h'])*16, p['tx']*16:(p['tx']+p['w'])*16]; im[at] = p['a']; hz[at][..., 0] = np.clip(np.round(p['z']), 0, 255)
-    hz[..., 3] = np.where((hz[..., 0] > 0), 255, 0); out = Image.fromarray(im, 'P'); out.putpalette(PAL.tobytes()); out.save(HERE+'iron.png', transparency=0)
-    Image.fromarray(hz, 'RGBA').save(HERE+'iron_height.png'); lines = []
+    hz[..., 3] = np.where((hz[..., 0] > 0), 255, 0); out = Image.fromarray(im, 'P'); out.putpalette(PAL.tobytes()); out.save(HERE+SET+'.png', transparency=0)
+    Image.fromarray(hz, 'RGBA').save(HERE+SET+'_height.png'); lines = []
     def wrap(head, words):
         for w in words:
             if len(head)+2+len(w) > 100: lines.append(head); head = '     '+w
@@ -627,7 +628,7 @@ def build():
             for n in part.split()[1:]: p = piece[n]; order.remove(n); wrap(f'{n} {p["tx"]} {p["ty"]} {p["w"]} {p["h"]}', p['words'])
         elif part.startswith('@lay '): [wrap(f'lay {g}', groups[g]) for g in part.split()[1:]]
         else: lines.append(part)
-    assert not order, order; text = '\n'.join(lines)+'\n'; assert max(map(len, lines)) <= 100, max(lines, key=len); open(HERE+'iron.txt', 'w').write(text)
+    assert not order, order; text = '\n'.join(lines)+'\n'; assert max(map(len, lines)) <= 100, max(lines, key=len); open(HERE+SET+'.txt', 'w').write(text)
     n = sum(im[y:y+16, x:x+16].any() for y in range(0, H, 16) for x in range(0, 512, 16)); assert n <= 400, n; return n, im
 
 # the text ---------------------------------------------------------------------------------------------------------
@@ -681,8 +682,7 @@ the cable car: a pillar is the foot, the neck k times (any k from 1), the arms; 
   cabin  hangs at any px: its rollers' top 3 px over the upper cable, its box 30 px left of it. it
          sways: row i leans by 3 sin(t) (i - 6) / 70 px. on the water its shade, 56 x 12, one step
          down the ramp
-  missing: the station houses and how the cable ends. never drawn for this look (a first sketch
-         is in scratch/world/b/views.py wheelhouse, never picked)
+  ends   the weight at both, weight.txt
 @piece foot neck arms cabin reef0 reef1 reef2
 
 the lighthouse: final, 224 px, one thing in three parts under each other. nothing in it repeats:
@@ -733,9 +733,9 @@ groyne, stakes, buoy: stand at any px, cut where the water is.
 class Kit:
     """what the build will do: reads the three files, fills the empty cells, swaps paints"""
     def __init__(s):
-        im = np.array(Image.open(HERE+'iron.png')); hz = np.array(Image.open(HERE+'iron_height.png'))[..., 0].astype(int); s.a, s.z, s.foot, s.lays, s.nudged = {}, {}, {}, {}, ''
+        im = np.array(Image.open(HERE+SET+'.png')); hz = np.array(Image.open(HERE+SET+'_height.png'))[..., 0].astype(int); s.a, s.z, s.foot, s.lays, s.nudged = {}, {}, {}, {}, ''
         rows = []; sheet = np.array(Image.open(AGENT+'../assets/sheet.png').convert('RGBA'))
-        for l in open(HERE+'iron.txt').read().split('\n')[14:]:
+        for l in open(HERE+SET+'.txt').read().split('\n')[14:]:
             if l.startswith('     ') and rows and rows[-1] is not None: rows[-1] += '  '+l.strip()
             else: q = l.split(); rows.append(l if q[:1] == ['lay'] or len(q) > 4 and all(c.isdigit() for c in q[1:5]) and l[0] != ' ' else None)
         rows = [[w for w in l.split('  ') if w] for l in rows if l]
@@ -1018,7 +1018,7 @@ def bite(kit):
     print('in no picture:', *sorted(set(whole)-laid))
 def sound(kit):
     """needs no scratch folder: the files give back every px that was drawn, no tile is there twice"""
-    im = np.array(Image.open(HERE+'iron.png')); T = [im[y:y+16, x:x+16] for y in range(0, im.shape[0], 16) for x in range(0, im.shape[1], 16)]; T = [t for t in T if t.any()]
+    im = np.array(Image.open(HERE+SET+'.png')); T = [im[y:y+16, x:x+16] for y in range(0, im.shape[0], 16) for x in range(0, im.shape[1], 16)]; T = [t for t in T if t.any()]
     assert len({min(t.tobytes(), t[:, ::-1].tobytes()) for t in T}) == len(T) <= 400 and im.max() < 16
     def plain(t): u = [c for c in dict.fromkeys(t.ravel().tolist()) if c > 1]; return bytes([0, 1, *range(2, 2+len(u))][([0, 1]+u).index(c)] for c in t.ravel().tolist())
     seen = {}; [seen.setdefault(min(plain(t), plain(t[:, ::-1])), []).append(t) for t in T]; twin = [v for v in seen.values() if len(v) > 1]

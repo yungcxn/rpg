@@ -1,5 +1,5 @@
-# metal fatigue on a banger by the north bridge at noon: three rusty swing and backhand pairs
-# crack its front (a tick each), the crazed plate snaps under a heavy; the other mobs held
+# a shield on a banger by the north bridge at noon: three cracks (its own way would earn them), then
+# a light blow ends the hot one, split and collapse; the other mobs held
 clock 12
 weather clear
 tp 58 13
@@ -12,6 +12,24 @@ mob 5 recover 60000
 mob 6 recover 60000
 mob 4 recover 60000
 step 20
+crack 5
+step 1
+mob 5 recover 60000
+mob 6 recover 60000
+mob 4 recover 60000
+step 70
+crack 5
+step 1
+mob 5 recover 60000
+mob 6 recover 60000
+mob 4 recover 60000
+step 70
+crack 5
+step 1
+mob 5 recover 60000
+mob 6 recover 60000
+mob 4 recover 60000
+step 70
 tp 58 13
 tap left
 step 1
@@ -19,36 +37,4 @@ mob 5 recover 60000
 mob 6 recover 60000
 mob 4 recover 60000
 tap attack
-step 12
-tap attack
-step 150
-tp 58 13
-tap left
-step 1
-mob 5 recover 60000
-mob 6 recover 60000
-mob 4 recover 60000
-tap attack
-step 12
-tap attack
-step 150
-tp 58 13
-tap left
-step 1
-mob 5 recover 60000
-mob 6 recover 60000
-mob 4 recover 60000
-tap attack
-step 12
-tap attack
-step 150
-tp 58 13
-tap left
-step 1
-mob 5 recover 60000
-mob 6 recover 60000
-mob 4 recover 60000
-tap heavy
-step 40
-mob 5 recover 60000
-step 80
+step 120

@@ -80,19 +80,8 @@ pub fn feet(sprite: layout.Sprite) f32 {
 }
 
 pub inline fn near(x: f32, y: f32, margin: f32, cam: [2]f32, view: [2]f32) bool {
-    return near_below(x, y, margin, 0, cam, view);
-}
-
-pub inline fn near_below(
-    x: f32,
-    y: f32,
-    margin: f32,
-    below: f32,
-    cam: [2]f32,
-    view: [2]f32,
-) bool {
     return x > cam[0] - margin and x < cam[0] + view[0] + margin and
-        y > cam[1] - margin and y < cam[1] + view[1] + margin + below;
+        y > cam[1] - margin and y < cam[1] + view[1] + margin;
 }
 
 pub fn bottom(sprite: layout.Sprite) f32 {

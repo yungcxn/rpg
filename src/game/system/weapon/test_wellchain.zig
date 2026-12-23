@@ -162,7 +162,7 @@ test "wellchain: a hooked pot flies off its tile and breaks at the feet" {
     }
     try t.expect(flew);
     try t.expect(broke);
-    try t.expect(!game.solid[game_overworld.tile_index(spot)]);
+    try t.expect(!game.solid.isSet(game_overworld.tile_index(spot)));
 }
 
 test "wellchain: a hooked rock draws the player to it" {

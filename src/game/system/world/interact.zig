@@ -84,7 +84,7 @@ pub fn use_interactable(scene: Scene, talk: *?Talk, i: usize) void {
             talk.* = .{ .said = .{ .sign = text } };
             scene.sounds.insert(.bucket);
         },
-        .dish, .door => |text| {
+        .dish => |text| {
             talk.* = .{ .said = .{ .sign = text } };
             scene.sounds.insert(.page);
         },

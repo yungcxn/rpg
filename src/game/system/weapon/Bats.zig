@@ -128,7 +128,7 @@ pub fn busy(self: *const Bats) bool {
 
 /// the riposte's own hand: three bites where it lands
 pub fn cut(self: *Bats, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const at = target(scene.mobs, blow.mob, scene.player.feet_middle(), 0);
     for (0..3) |k| self.bites.mark(scene, blow.mob, at, k);

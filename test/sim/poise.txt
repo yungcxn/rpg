@@ -1,5 +1,5 @@
 # poise (src/game/mobs/mobs.zig): a light hit chips a grazer's bar, the second breaks it, the
-# broken mob stands open like a parried one and the riposte takes it down; no parry here
+# broken mob stands open like a parried one and the riposte leaves its last sliver; no parry here
 pause
 clock 12
 weather clear

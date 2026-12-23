@@ -13,6 +13,8 @@ pub const placed = fixed.sub(10);
 pub const call_ticks = 24;
 pub const circle_ticks = 90;
 pub const scatter_ticks = 180;
+// the beds round the ring keep apart up to so many; a grazer more stays out
+pub const most = 15;
 pub const bed_ring = fixed.sub(20);
 pub const bed_behind = fixed.sub(34);
 pub const watch = @Vector(2, i32){ 0, fixed.one };
@@ -31,6 +33,12 @@ slots: @import("engine:data/slots.zig").Of(Row, entity_mob.max) = .{},
 pub fn join(self: *Herd, i: usize, lead: usize) void {
     self.slots.add(i);
     self.slots.at(i).* = .{ .mob = @intCast(i), .lead = @intCast(lead) };
+}
+
+pub fn full(self: *const Herd, lead: usize) bool {
+    var count: usize = 0;
+    for (self.slots.used()) |row| count += @intFromBool(row.lead == lead);
+    return count == most;
 }
 
 pub fn call_of(self: *const Herd, i: usize) u8 {
@@ -102,6 +110,14 @@ pub fn leader(self: *const Herd, mobs: anytype, i: usize) ?usize {
     if (!self.slots.has(i) or self.slots.of(i).lone) return null;
     const lead = self.slots.of(i).lead;
     return if (mobs.alive(lead)) lead else null;
+}
+
+/// a live grazer still follows `lead`
+pub fn any(self: *const Herd, mobs: anytype, lead: usize) bool {
+    for (self.slots.used()) |row| {
+        if (row.lead == lead and !row.lone and mobs.alive(row.mob)) return true;
+    }
+    return false;
 }
 
 fn member(mobs: anytype, row: *const Row, lead: usize) bool {
@@ -190,9 +206,9 @@ pub fn bed(self: *const Herd, mobs: anytype, i: usize) ?@Vector(2, i32) {
 
 // a herd of `count` beds evenly round the ring, place k at (k + 1/2) / count of the turn
 const bed_spots = blk: {
-    @setEvalBranchQuota(10 * entity_mob.max * entity_mob.max);
-    var out: [entity_mob.max + 1][entity_mob.max]@Vector(2, i32) = @splat(@splat(.{ 0, 0 }));
-    for (1..entity_mob.max + 1) |count| for (0..count) |place| {
+    @setEvalBranchQuota(10 * most * most);
+    var out: [most + 1][most]@Vector(2, i32) = @splat(@splat(.{ 0, 0 }));
+    for (1..most + 1) |count| for (0..count) |place| {
         const share = (@as(f64, @floatFromInt(place)) + 0.5) / @as(f64, @floatFromInt(count));
         const angle = 2 * std.math.pi * share;
         const ring: f64 = @floatFromInt(bed_ring);

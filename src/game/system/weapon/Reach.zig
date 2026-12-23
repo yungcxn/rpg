@@ -68,7 +68,7 @@ fn rake_way(way: @Vector(2, i32), passed: u32) @Vector(2, i32) {
 /// it aside, the bell makes it annoying, the rake catches it; a heavy one is only struck, and
 /// a heavy or the rake landed on it hops back out after
 pub fn cut(self: *Reach, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const knocks = context.knocks;
     const i = blow.mob;

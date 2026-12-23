@@ -41,10 +41,13 @@ design combat: the user's decisions on combat systems, statuses, magic and shots
   photosensitive players; robots bleed oil and burst into blue scrap.
 - bodies knocked into each other both take damage, an enemy knocked into the player deals
   extra (2026-12-05). Ballast stays a subtle base idea: weight sets knockback and wind push.
-- affinity (2026-12-04/05): Fatigue in on top of the health math (hp unchanged; a snapped plate
-  leaves the body taking more), shown as a plate over the mob (ui.txt enemy hud); its cracks come
-  from the mob's specialty, the cracks by blows from alternating sides go (the user
-  2026-12-23); hit feedback numbers (not hit words);
+- every mob dies by its own way alone (the user 2026-12-23, q and a; the twenty new and the seven
+  built, one rule): an ordinary blow hurts, numbers and blood as ever, but its health stops at a
+  last sliver until three cracks have its shield hot; then any blow ends it. One shield a mob, no
+  sides, cracked by its specialty, never by blows. Not picked: blows glancing off, health still to
+  be cut down once hot, plain hitting still killing the built seven. (ui.txt enemy hud.) At the
+  sliver a blow still goes in: it knocks, wounds and feeds as ever, only the hp stays.
+- hit feedback numbers, not hit words (2026-12-04/05);
   Glut, Quench, Kin Hum, Hitchers out; Drift only as a natural world effect (plans/mobs.txt).
 - cards (2026-12-05, plans/ui.txt): the player wears 3 cards, each a perk; first card Slow
   Soul; a gold card put on a free slot while another gold is worn opens the slot pick to

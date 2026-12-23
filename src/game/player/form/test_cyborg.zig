@@ -15,7 +15,7 @@ const arm_band = @import("../../art/form/cyborg/arm_band.zig");
 const player_look = @import("../look.zig");
 const world_grid = @import("../../world/grid.zig");
 const overworld = &@import("../../overworld.zig").built;
-const empty: world_grid.Tiles.Solid = @splat(false);
+const empty: world_grid.Tiles.Solid = .empty;
 
 fn run(player: *Player, input: Player.Input, n: usize) void {
     for (0..n) |_| player.update(input, &overworld.solid);

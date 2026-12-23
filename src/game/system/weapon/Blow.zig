@@ -3,6 +3,6 @@
 mob: u8,
 from: @Vector(2, i32),
 back: bool,
-/// 0: clinked, rolled or turned off
-taken: u16,
+/// not clinked, rolled or turned off
+went_in: bool,
 breaks: bool,

@@ -295,8 +295,8 @@ fn ram(self: *Punch, context: Context, stage: u3, nth: usize) void {
         const light = foe.light(scene.mobs, i);
         // a small one hangs on the fist through the row, its claws do not shut between two hits
         if (light and (stage > 0 or nth > 0)) scene.mobs.grab(i, from, grip_ticks);
-        const taken = fight_hit.hit_mob(scene, i, weight, damage, poise, from, sound);
-        if (taken == 0) continue;
+        const went_in = fight_hit.hit_mob(scene, i, weight, damage, poise, from, sound);
+        if (!went_in) continue;
         big = big or !light;
         const last_far = if (light) last_push[stage] else big_slide;
         const far = if (is_last) last_far else inner_push;

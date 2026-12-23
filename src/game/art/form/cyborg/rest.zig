@@ -31,18 +31,19 @@ pub const Held = struct {
     floor: f64,
 };
 
-pub fn draw(pen: anytype, scratch: *Scratch, arm: arm_band.Arm, held: Held) void {
+/// `glow`: a pen for what burns on it, whatever the hour
+pub fn draw(pen: anytype, glow: anytype, scratch: *Scratch, arm: arm_band.Arm, held: Held) void {
     switch (arm) {
-        .saber => saber(pen, scratch, held),
-        .buster => buster(pen, scratch, held),
+        .saber => saber(pen, glow, scratch, held),
+        .buster => buster(pen, glow, scratch, held),
         .punch => punch(pen, scratch, held),
         .staff => staff(pen, scratch, held),
         .fangs => fang(pen, scratch, held),
-        .iron => iron(pen, scratch, held),
+        .iron => iron(pen, glow, scratch, held),
         .wheel => wheel(pen, scratch, held),
         .umbrella => umbrella(pen, scratch, held),
-        .thrower => palm(pen, scratch, held),
-        .pipe => pipe(pen, scratch, held),
+        .thrower => palm(pen, glow, scratch, held),
+        .pipe => pipe(pen, glow, scratch, held),
         .drill => drill(pen, scratch, held),
         .fork => fork_brass.fork(pen, held.at, held.deg, .{
             .grown = held.grown,
@@ -58,7 +59,7 @@ const lights = [3][4]Color{
     .{ .snow, .lime, .navy, .ink },
 };
 
-fn saber(pen: anytype, scratch: *Scratch, held: Held) void {
+fn saber(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const ramp = lights[held.level];
     const long = 17 * held.grown;
     const root = polar(held.at, held.deg, 3);
@@ -67,7 +68,7 @@ fn saber(pen: anytype, scratch: *Scratch, held: Held) void {
         .half = &.{ 1.5 + 0.4 * float(held.level), 2 + 0.4 * float(held.level), 1.6, 0.5 },
         .ramp = &.{ ramp[1], ramp[0] },
     });
-    scratch.lay(pen, ramp[3], held.floor);
+    scratch.lay(glow, ramp[3], held.floor);
     const back = polar(held.at, held.deg, -2);
     bar(pen, back, polar(held.at, held.deg, 2), 2, 2, &.{ .navy, .ink });
     const rim = polar(held.at, held.deg, 3);
@@ -76,9 +77,9 @@ fn saber(pen: anytype, scratch: *Scratch, held: Held) void {
 
 const shell = [3]Color{ .peach, .pink, .purple };
 const brass = [3]Color{ .sand, .orange, .rust };
-const glow = [3]Color{ .sky, .sand, .lime };
+const sparks = [3]Color{ .sky, .sand, .lime };
 
-fn buster(pen: anytype, scratch: *Scratch, held: Held) void {
+fn buster(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const long = 4 + 4 * held.grown;
     const mouth = polar(held.at, held.deg, long);
     bar(scratch, polar(held.at, held.deg, -3), polar(held.at, held.deg, long - 2), 5, 6, &shell);
@@ -87,9 +88,9 @@ fn buster(pen: anytype, scratch: *Scratch, held: Held) void {
     // the bore, a spark asleep in it
     const bore = polar(held.at, held.deg, long - 0.5);
     cyborg_ink.disc(pen, bore[0], bore[1], 1.6, .ink, 1);
-    if (held.t % 48 < 24) pen.put(bore[0], bore[1], glow[held.level]);
+    if (held.t % 48 < 24) glow.put(bore[0], bore[1], sparks[held.level]);
     const seam = polar(held.at, held.deg, 1);
-    bar(pen, seam, polar(held.at, held.deg, 3), 1, 1, &.{glow[held.level]});
+    bar(glow, seam, polar(held.at, held.deg, 3), 1, 1, &.{sparks[held.level]});
 }
 
 fn punch(pen: anytype, scratch: *Scratch, held: Held) void {
@@ -138,7 +139,7 @@ const heats = [3][3]Color{
     .{ .orange, .sand, .snow },
 };
 
-fn iron(pen: anytype, scratch: *Scratch, held: Held) void {
+fn iron(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const heat = heats[held.level];
     const long = 5 + 8 * held.grown;
     const lip = polar(held.at, held.deg, long);
@@ -150,8 +151,8 @@ fn iron(pen: anytype, scratch: *Scratch, held: Held) void {
     const lit: usize = if (held.t % 60 < 34) 1 else 2;
     const window = [2][2]f64{ polar(held.at, held.deg, -2), polar(held.at, held.deg, 3) };
     bar(pen, window[0], window[1], 3, 3, &.{.ink});
-    bar(pen, window[0], polar(held.at, held.deg, 1 + float(held.level)), 1, 1, &.{heat[lit]});
-    bar(pen, lip, lip, 2, 2, &.{heat[0]});
+    bar(glow, window[0], polar(held.at, held.deg, 1 + float(held.level)), 1, 1, &.{heat[lit]});
+    bar(glow, lip, lip, 2, 2, &.{heat[0]});
 }
 
 const teeth_tones = [3][2]Color{ .{ .sand, .orange }, .{ .pink, .red }, .{ .sky, .blue } };
@@ -221,8 +222,10 @@ const open_palm = [_][]const u8{
     "...i..i...",
 };
 
-fn palm(pen: anytype, scratch: *Scratch, held: Held) void {
+fn palm(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const closed = held.t % 96 > 80;
+    var light: [32][2]f64 = undefined;
+    var light_count: usize = 0;
     const rows = if (held.grown < 1) open_palm[0..7] else open_palm[0..];
     const turned = std.math.degreesToRadians(held.deg - 90);
     const cos = trig.cos(turned);
@@ -235,21 +238,30 @@ fn palm(pen: anytype, scratch: *Scratch, held: Held) void {
             const v = @round(dy * cos - dx * sin + 4);
             if (u < 0 or v < 0 or u >= 10 or v >= float(rows.len)) continue;
             if (closed and v == float(rows.len - 1)) continue;
-            const tone: Color = switch (rows[@intFromFloat(v)][@intFromFloat(u)]) {
+            const drawn = rows[@intFromFloat(v)][@intFromFloat(u)];
+            const tone: Color = switch (drawn) {
                 's' => .sand,
                 'i' => .pink,
                 'p' => .purple,
                 'k' => .navy,
-                'o' => glow[held.level],
+                'o' => sparks[held.level],
                 else => continue,
             };
-            scratch.put(@round(held.at[0]) + dx, @round(held.at[1]) + dy, tone);
+            const x = @round(held.at[0]) + dx;
+            const y = @round(held.at[1]) + dy;
+            scratch.put(x, y, tone);
+            if (drawn != 'o' or light_count == light.len) continue;
+            light[light_count] = .{ x, y };
+            light_count += 1;
         }
     }
     scratch.lay(pen, .ink, held.floor);
+    for (light[0..light_count]) |at| {
+        if (at[1] <= held.floor) glow.put(at[0], at[1], sparks[held.level]);
+    }
 }
 
-fn pipe(pen: anytype, scratch: *Scratch, held: Held) void {
+fn pipe(pen: anytype, glow: anytype, scratch: *Scratch, held: Held) void {
     const long = 8 + 11 * held.grown;
     const mouth = polar(held.at, held.deg, long);
     for (0..3) |k| {
@@ -264,8 +276,9 @@ fn pipe(pen: anytype, scratch: *Scratch, held: Held) void {
     const heat = heats[@min(2, held.level + 1)];
     const r = 2 + 0.4 * float(held.level);
     cyborg_ink.disc(scratch, mouth[0], mouth[1], r, heat[0], 1);
-    cyborg_ink.disc(scratch, mouth[0], mouth[1], r - 1, if (warm) heat[1] else heat[2], 1);
     scratch.lay(pen, .ink, held.floor);
+    cyborg_ink.disc(glow, mouth[0], mouth[1], r, heat[0], 1);
+    cyborg_ink.disc(glow, mouth[0], mouth[1], r - 1, if (warm) heat[1] else heat[2], 1);
 }
 
 const threads = [3][3]Color{
@@ -338,7 +351,7 @@ test "at rest: every arm draws at every level, whole and drawn in, nothing under
                 .grown = grown,
                 .floor = 54,
             };
-            draw(&tally, &scratch, arm, held);
+            draw(&tally, &tally, &scratch, arm, held);
             try t.expect(tally.count > 0 or arm == .fangs or arm == .fork);
             if (deg < 0) try t.expect(tally.low <= 56);
         };

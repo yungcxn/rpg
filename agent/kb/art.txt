@@ -164,12 +164,12 @@ tools
 - a player frame holds at most 9 colours; a darker leather ramp dropped the roll grades 88 -> 78.
 - houses as terrain: px rasterize ... relief makes a stamp (height per px from the nearest sample,
   the normal in the view's frame: a roof facing the camera is flat, walls tilt down by half); its
-  CELL is the stamp, its last row the front wall's ground line; Placed.coarse groups 4 columns; a
-  roof shaded itself at noon until world.coarse_profile let heights rise at most 1 px a row
-  northward. A darker thatch needs a base near 0.1-0.2 and then loses its flutes: the user's tall
-  grass strokes as a tex give the straw back; slopes facing sideways need a lighter base (slate_side
-  0.45). A window's night pool is only brightness (a light counts by luma): a true warm pool needs
-  the shader (warm_max or a per light warm share).
+  CELL is the stamp, its last row the front wall's ground line. A roof shaded itself at noon until
+  its heights rose at most 1 px a row northward (cut with the houses 2026-12-23, git has
+  coarse_profile). A darker thatch needs a base near 0.1-0.2 and then loses its flutes: the user's
+  tall grass strokes as a tex give the straw back; slopes facing sideways need a lighter base
+  (slate_side 0.45). A window's night pool is only brightness (a light counts by luma): a true warm
+  pool needs the shader (warm_max or a per light warm share).
 - a weapon drawn from grips (the Well Chain's links) needs the hand where the body shows it in
   every facing: the left body is the right pose mirrored (player/rig.py mirrored(): L and R swap, y
   and z turns flip), not the right pose turned round; measure by exporting with an arm hidden, the

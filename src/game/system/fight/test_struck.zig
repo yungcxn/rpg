@@ -102,5 +102,5 @@ test "rolling into a bush cuts it, leaves fly, the way opens" {
     }
     try t.expect(cut);
     try t.expect(game.progress.gone.isSet(i));
-    try t.expect(!game.solid[game_overworld.tile_index(spot)]);
+    try t.expect(!game.solid.isSet(game_overworld.tile_index(spot)));
 }

@@ -4,7 +4,7 @@ const std = @import("std");
 const sim = @import("sim");
 
 pub const center = [2]f32{ 48 * 16, 32 * 16 };
-pub const empty: sim.world_grid.Tiles.Solid = @splat(false);
+pub const empty: sim.world_grid.Tiles.Solid = .empty;
 pub const Fail = error{Invariant};
 
 /// every field of `T` is `keyed` (the walk's key reads it) or `left_out` (a struct of field name

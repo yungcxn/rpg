@@ -130,7 +130,7 @@ const Result = struct {
 };
 
 // a mob heard alone sees through everything: no map cover
-const no_cover: sim.world_grid.Tiles.Solid = @splat(false);
+const no_cover: sim.world_grid.Tiles.Solid = .empty;
 
 fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
     const world = &sim.overworld.built;

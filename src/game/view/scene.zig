@@ -39,7 +39,7 @@ const rain = @import("world/rain.zig");
 const leaf = @import("world/leaf.zig");
 const view_mob_kite = @import("mob/kite.zig");
 const view_mob = @import("mob.zig");
-const fight_fatigue = @import("fight/fatigue.zig");
+const fight_shield = @import("fight/shield.zig");
 const fight_numbers = @import("fight/numbers.zig");
 const view_fight_status = @import("fight/status.zig");
 const ui_hud = @import("ui/hud.zig");
@@ -69,7 +69,7 @@ pub const max_ui = 980;
 // over a kite's wire
 const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most +
     entity_mob.max * (2 * view_mob.bar_w + 2) +
-    entity_mob.max * fight_fatigue.sprites_most + view_mob_tripod.max_sprites +
+    entity_mob.max * fight_shield.sprites_most + view_mob_tripod.max_sprites +
     view_form_vampire.max_sprites + blood_shield.max_sprites + vampire_talons.max_sprites +
     bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites + wisps.max_sprites +
     focus.max_sprites + zap.max_sprites +
@@ -145,7 +145,6 @@ pub fn sprites(
     var n = merge_world(
         out[0..room],
         &sorted,
-        game.hour(),
         game.tick,
         weather.wet_share(game.vitals.wetness),
         wade,
@@ -210,7 +209,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
                 sorted.add_keyed(sagged, key + key_bias.tripod_lens);
             }
             view_mob.poise_bar(sorted, &game.mobs, i, key);
-            fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
+            fight_shield.add(sorted, &game.mobs, i, key, game.tick);
             view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
             continue;
         }
@@ -226,7 +225,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         sorted.add_keyed(sprite, key);
         const marks_from = sorted.n;
         view_mob.poise_bar(sorted, &game.mobs, i, key);
-        fight_fatigue.add(sorted, &game.mobs, i, key, game.tick);
+        fight_shield.add(sorted, &game.mobs, i, key, game.tick);
         view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
         // its bar, signs and wounds go up with it
         const lifted = standing - sprite.y;
@@ -255,7 +254,6 @@ fn tallest(comptime props: []const layout.Sprite) f32 {
 fn merge_world(
     out: []layout.Sprite,
     sorted: *const Sorted,
-    hour: f32,
     tick: u32,
     wetness: f32,
     wade: world_flora.Wade,
@@ -278,7 +276,6 @@ fn merge_world(
         n += 1;
     }
 
-    n += night.window_glass(out[n..], hour, cam, view);
     n += rain.splashes(out[n..], rain_amount, tick, cam, view);
     n += rain.puddles(out[n..], wetness, cam, view);
 
@@ -460,7 +457,7 @@ test {
     _ = skilltree_menu;
     _ = binder;
     _ = view_mob;
-    _ = fight_fatigue;
+    _ = fight_shield;
     _ = @import("form.zig");
     _ = fight;
     _ = light;

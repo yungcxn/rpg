@@ -1,4 +1,4 @@
-//! the heavy: a sphere set in the air, a body more on its orbits with every press in time, struck
+//! the heavy: a sphere set in the air, a ring closed on it with every press in time, struck, burst
 
 const std = @import("std");
 const palette = @import("palette");
@@ -9,7 +9,6 @@ const charge = @import("../../cannon/charge.zig");
 const ease = @import("engine:ease.zig");
 const kit = @import("../kit.zig");
 const pieces = @import("pieces.zig");
-const orbits = @import("orbits.zig");
 const jaw_rings = @import("jaw_rings.zig");
 const thrown_crab = @import("thrown_crab.zig");
 const struck_blow = @import("struck_blow.zig");
@@ -55,7 +54,7 @@ const sets_it = [_]Key{
     .{ .move = "bu_push", .frame = 2, .hold = 3 },
 };
 
-/// frames the claws take to close, each quicker than the one before, and the breath between two
+/// frames a ring takes to close, each quicker than the one before, and the breath between two
 const closes = [3]usize{ 16, 13, 10 };
 const breath_after = 3;
 /// from the start of the wait to the press, as the poses before it leave room
@@ -73,7 +72,7 @@ fn jabs(comptime k: usize, comptime late: u8) [4]Key {
     };
 }
 
-/// the last claws: he leans back out of the way of the great fist and drives it in, once. `gives`
+/// the last ring: he leans back out of the way of the great fist and drives it in, once. `gives`
 /// is what he ends behind where he stood, so that a sphere that never moved is hit
 fn strikes(
     comptime k: usize,
@@ -92,7 +91,7 @@ fn strikes(
     };
 }
 
-/// the hand held open, then wrenched shut: a body slams on the first frame of the second pose
+/// the hand held open, then wrenched shut: the ring slams on the first frame of the second pose
 fn clench(comptime opens: u8) [2]Key {
     return .{
         .{ .move = "bu_clench", .frame = 0, .hold = opens },
@@ -131,7 +130,7 @@ const Scene = struct {
     /// frames from the blow to the target, and to the foe it goes through
     flight: usize,
     passes: ?usize = null,
-    /// the third claws are pressed too late: they break, the sphere creeps off with its two bodies
+    /// a third ring is pressed too late: it breaks, the sphere creeps off with the two it has
     late: bool = false,
 };
 
@@ -210,7 +209,7 @@ const stopped = 2;
 /// every frame the scene turns on, read off the keys
 const Beats = struct {
     born: usize,
-    /// the claws start wide, the press falls as they touch
+    /// a ring starts wide, and is pressed on as it touches
     opens: [3]usize = undefined,
     snaps: [3]usize = undefined,
     winds: usize,
@@ -255,12 +254,12 @@ const Beats = struct {
     }
 };
 
-/// claws that come: the ones pressed too late are one more than its bodies
+/// rings that come: the one pressed too late is one more than it wears
 fn closers(s: Scene) usize {
     return s.level + @intFromBool(s.late);
 }
 
-/// bodies round it now
+/// rings on it now
 fn worn(s: Shot) usize {
     var n: usize = 0;
     for (s.beats.snaps[0..s.scene.level]) |at| n += @intFromBool(s.t >= at);
@@ -421,21 +420,49 @@ fn ball(c: Canvas, on: [2]f64, r: f64, wide: f64, heat: usize, s: Shot) void {
     c.disc(at[0] + 0.5, at[1] - 0.5, r * 0.3 + beat + float(heat) * 0.6, .snow, 1);
 }
 
-/// brass, so that they stand off the blue
-fn bodies_of(s: Shot, at: [2]f64, r: f64) orbits.Swarm {
-    return .{
-        .at = at,
-        .count = s.scene.level,
-        .t = float(s.t),
-        .wide = r + 9,
-        .light = .{ .snow, .sand, .orange },
-        .dim = .rust,
-        .size = 3,
-    };
+const Look = struct { rings: usize, fresh: usize = 9, r: f64 = radius };
+
+/// the rings round it while it hangs, each turning its own way
+fn girdle(c: Canvas, at: [2]f64, s: Shot, look: Look, side: pieces.Side) void {
+    const accent = accents[s.scene.level - 1];
+    for (0..look.rings) |k| {
+        const newest = k + 1 == look.rings and look.fresh < 4;
+        const how: pieces.Ring = .{
+            .r = look.r + 4.4 + float(k) * 3.4,
+            .turn = float(s.t) * ([3]f64{ 0.17, -0.13, 0.1 })[k],
+            .tilt = ([3]f64{ 0.5, -0.7, 0.9 })[k],
+            .thick = 2,
+            .lit = if (newest) .{ .snow, .snow } else .{ .sand, .orange },
+            .dark = .{ .rust, .wine },
+        };
+        if (side == .front) for ([2]f64{ 1, -2 }) |off| {
+            var edge = how;
+            edge.r = how.r + off;
+            edge.thick = 1;
+            const light = if (s.scene.level > 1 and off < 0) accent[1] else Color.ink;
+            edge.lit = .{ light, light };
+            pieces.ring(c, at[0], at[1], edge, side);
+        };
+        pieces.ring(c, at[0], at[1], how, side);
+        // from the second level on a ring has teeth
+        if (k > 0) for (0..6) |j| {
+            const a = how.turn * 1.6 + float(j) * tau / 6;
+            if ((@sin(a + how.turn) > 0) != (side == .front)) continue;
+            const root = [2]f64{
+                at[0] + @cos(a) * how.r * 0.86,
+                at[1] + @sin(a) * how.r * @cos(how.tilt),
+            };
+            const out = [2]f64{ @cos(a) * 3.6, @sin(a) * 3.6 };
+            const point = [2]f64{ root[0] + out[0], root[1] + out[1] };
+            if (point[1] > ground + 1) continue;
+            kit.bar(c, root, point, 3.6, 1.4, &.{.ink});
+            kit.bar(c, root, point, 1.8, 0.6, &.{if (newest) .snow else .sand});
+        };
+    }
 }
 
 /// where it hangs: out of the muzzle fast, slowing, then no press moves it; for the hook out of the
-/// ground it climbs once, slowly, while the last claws close
+/// ground it climbs once, slowly, while the last ring closes
 fn hangs(s: Shot) [2]f64 {
     const u = ease.out(.cubic, @min(1, float(s.t - s.beats.born + 1) / 10));
     const rest = if (s.scene.late or s.scene.level == 1) s.hang else s.jabbed;
@@ -448,44 +475,42 @@ fn hangs(s: Shot) [2]f64 {
     return .{ @round(at[0]), @round(at[1]) };
 }
 
-/// how big it is with so many bodies: each press swells it, the last to its full size
-fn size_of(s: Shot, count: usize) f64 {
-    return if (count == s.scene.level) radius else 4.6 + 0.9 * float(count);
+/// how big it is with so many rings on: each press swells it, the last to its full size
+fn size_of(s: Shot, rings: usize) f64 {
+    return if (rings == s.scene.level) radius else 4.6 + 0.9 * float(rings);
 }
 
 fn hanging(c: Canvas, s: Shot, front: bool) void {
     const at = hangs(s);
-    const count = worn(s);
-    const accent = accents[@max(1, count) - 1];
+    const rings = worn(s);
+    const accent = accents[@max(1, rings) - 1];
     const age = s.t - s.beats.born;
-    const fresh: usize = if (count == 0) 99 else s.t - s.beats.snaps[count - 1];
-    const full = size_of(s, count);
-    const was = if (count == 0) 1.4 else size_of(s, count - 1);
+    const fresh: usize = if (rings == 0) 99 else s.t - s.beats.snaps[rings - 1];
+    const full = size_of(s, rings);
+    const was = if (rings == 0) 1.4 else size_of(s, rings - 1);
     // hammered flat while the blow is held, then it bulges past its new size and settles
     const since_press = float(fresh);
     const bulge = if (fresh < 9) @sin(since_press * 0.9) * 1.4 * @exp(-since_press / 4) else 0;
-    const grown = @min(1, if (count == 0) float(age + 1) / 9 else since_press / 3);
+    const grown = @min(1, if (rings == 0) float(age + 1) / 9 else since_press / 3);
     const r = was + (full - was) * ease.out(.cubic, grown) + bulge;
-    var bodies = bodies_of(s, at, r);
-    bodies.count = count;
-    bodies.newest = fresh;
+    const look: Look = .{ .rings = rings, .fresh = fresh, .r = r };
     if (!front) {
-        if (count == 3) pieces.gloom(c, at[0], 30) else pieces.shine(c, at[0], 14, accent[2]);
+        if (rings == 3) pieces.gloom(c, at[0], 30) else pieces.shine(c, at[0], 14, accent[2]);
         closing(c, s, at, r, false);
-        orbits.draw(c, bodies, false);
-        if (count == 3) lifted(c, at, s.t, false);
+        girdle(c, at, s, look, .back);
+        if (rings == 3) lifted(c, at, s.t, false);
         return;
     }
-    if (count == 2) flames(c, at, r, s.t, 270, 0.5);
+    if (rings == 2) flames(c, at, r, s.t, 270, 0.5);
     const heat = @as(usize, @intFromBool(fresh < 5)) + @intFromBool(fresh < stopped);
     ball(c, at, r, if (fresh < stopped) 0.74 else 1, heat, s);
-    orbits.draw(c, bodies, true);
-    if (count == 3) {
+    girdle(c, at, s, look, .front);
+    if (rings == 3) {
         lifted(c, at, s.t, true);
         crawling(c, at, r + 2, s.t);
     }
     closing(c, s, at, r, true);
-    if (fresh < 9) pressed_on(c, at, r, fresh, accent, count);
+    if (fresh < 9) pressed_on(c, at, r, fresh, accent, rings);
 }
 
 /// the sign of the press: a jaw of light that closes evenly and turns; as it touches, its four
@@ -498,7 +523,8 @@ fn closing(c: Canvas, s: Shot, at: [2]f64, r: f64, front: bool) void {
         const gone = if (k == s.scene.level) snaps + too_late else snaps;
         if (s.t < opens or s.t >= gone) continue;
         const u = float(s.t - opens) / float(snaps - opens);
-        const home = r + 3;
+        // over the rings it wears already
+        const home = r + 3 + 3.4 * float(k);
         const wide = home + (widest - home) * (1 - u);
         if ((wide < 19) != front) continue;
         jaw_rings.jaw(c, at, .{
@@ -512,9 +538,9 @@ fn closing(c: Canvas, s: Shot, at: [2]f64, r: f64, front: bool) void {
 }
 
 /// a press in time: white, claws home, the blow runs out through air and grass
-fn pressed_on(c: Canvas, at: [2]f64, r: f64, age: usize, ramp: [4]Color, count: usize) void {
+fn pressed_on(c: Canvas, at: [2]f64, r: f64, age: usize, ramp: [4]Color, rings: usize) void {
     if (age < stopped) {
-        const long = 9 + float(count) * 2 + float(age) * 2;
+        const long = 9 + float(rings) * 2 + float(age) * 2;
         for (0..4) |k| {
             const aim = 45 + float(k) * 90;
             const root = kit.polar(at, aim, r + 1);
@@ -527,9 +553,9 @@ fn pressed_on(c: Canvas, at: [2]f64, r: f64, age: usize, ramp: [4]Color, count: 
     } else {
         // the shock: three torn bows, thin at their ends, going out and breaking up
         const go = float(age - stopped);
-        const far = r + 6 + ease.out(.cubic, @min(1, (go + 1) / 6)) * (12 + float(count) * 2);
+        const far = r + 6 + ease.out(.cubic, @min(1, (go + 1) / 6)) * (12 + float(rings) * 2);
         for (0..3) |k| {
-            const middle = float(k) * tau / 3 - 0.5 + float(count);
+            const middle = float(k) * tau / 3 - 0.5 + float(rings);
             var a: f64 = -0.62;
             while (a <= 0.62) : (a += 0.03) {
                 const fat = (1 - @abs(a) / 0.62) * (3.4 - go * 0.5);
@@ -542,24 +568,24 @@ fn pressed_on(c: Canvas, at: [2]f64, r: f64, age: usize, ramp: [4]Color, count: 
             }
         }
     }
-    kit.sparks(c, .{ at[0] + 3, at[1] }, age, count * 7, .{
-        .n = 5 + count * 2,
+    kit.sparks(c, .{ at[0] + 3, at[1] }, age, rings * 7, .{
+        .n = 5 + rings * 2,
         .aim = 340,
         .fan = 70,
         .speed = 3.4,
         .life = 8,
         .colors = &.{ .snow, ramp[2], ramp[1], ramp[0] },
     });
-    // the grass under it lies flat and spcount up again
+    // the grass under it lies flat and springs up again
     const flat = 8 + ease.out(.cubic, @min(1, float(age + 1) / 5)) * 12;
     for (0..9) |k| {
         const side = float(k) - 4;
-        if (noise(k, count) * 9 < float(age) - 2) continue;
+        if (noise(k, rings) * 9 < float(age) - 2) continue;
         const x = at[0] + side / 4 * flat;
         const lean: f64 = if (side < 0) -3 else 3;
         c.line(x, ground + 1, x + lean, ground, &.{if (age < 3) ramp[2] else .rust});
     }
-    pieces.clods(c, .{ at[0], ground - 1 }, age, count + 3, 1.8, 3);
+    pieces.clods(c, .{ at[0], ground - 1 }, age, rings + 3, 1.8, 3);
 }
 
 /// level 2's own: tongues of fire torn off it, against `away` degrees
@@ -644,7 +670,24 @@ fn flown(s: Shot, t: usize) [2]f64 {
     return kit.mix(s.hang, to, u);
 }
 
-/// the bubble let go: it wobbles off with its bodies round it, its tail grows with its speed
+const lanes = [3][2]f64{ .{ -3, -17 }, .{ -25, -9 }, .{ -46, -17 } };
+/// the sphere stops and they fly on: over the foe, the next one lowest
+const waits = [3][2]f64{ .{ -11, -21 }, .{ 9, -25 }, .{ -4, -33 } };
+
+fn hoop_of(s: Shot, k: usize) jaw_rings.Hoop {
+    const accent = accents[s.scene.level - 1];
+    return .{
+        .r = 9,
+        .flat = 0.45,
+        .lean = ([3]f64{ -0.5, 0.3, -0.15 })[k] + @sin(float(s.t) * 0.5 + float(k) * 2) * 0.12,
+        .spin = float(s.t) * 0.42 + float(k),
+        .toothed = k > 0,
+        .bites = 3.4,
+        .edge = if (s.scene.level == 1) .rust else accent[1],
+    };
+}
+
+/// the bubble let go: it wobbles off with its rings on, its tail grows with its speed
 fn leaves(c: Canvas, s: Shot) void {
     const age = s.t - s.beats.struck;
     const at = flown(s, s.t);
@@ -660,11 +703,10 @@ fn leaves(c: Canvas, s: Shot) void {
             kit.bar(c, at, tail, wide, 0.8, &.{([3]Color{ accent[0], accent[1], water[2] })[k]});
         }
     }
-    var bodies = bodies_of(s, at, radius);
-    bodies.speed = speed;
-    orbits.draw(c, bodies, false);
+    const look: Look = .{ .rings = s.scene.level };
+    girdle(c, at, s, look, .back);
     ball(c, at, radius, wobble, 0, s);
-    orbits.draw(c, bodies, true);
+    girdle(c, at, s, look, .front);
 }
 
 fn flying(c: Canvas, s: Shot) void {
@@ -673,15 +715,15 @@ fn flying(c: Canvas, s: Shot) void {
     const accent = accents[level - 1];
     if (s.scene.late) return leaves(c, s);
     if (age < stopped) {
-        // flat on the fist, the bodies still round it
-        const bodies = bodies_of(s, s.hang, radius);
-        orbits.draw(c, bodies, false);
+        // flat on the fist, the rings still round it
+        girdle(c, s.hang, s, .{ .rings = level }, .back);
         ball(c, s.hang, radius, struck_blow.dents(s.scene.blow), 1, s);
-        orbits.draw(c, bodies, true);
+        girdle(c, s.hang, s, .{ .rings = level }, .front);
         return;
     }
     const at = flown(s, s.t);
     const speed = at[0] - flown(s, s.t - 1)[0];
+    const opened = ease.out(.cubic, @min(1, float(age - stopped + 1) / 4));
     kit.glow(c, at[0], 22, accent[2]);
     // the tail: a dark skin, blue light, the level's own matter torn off it
     const long = @min(at[0] - s.hang[0] + 8, 14 + speed * 2.4);
@@ -698,46 +740,39 @@ fn flying(c: Canvas, s: Shot) void {
         const y = at[1] + pieces.jitter(k, 5) * 8;
         c.line(at[0] - back - 5, y, at[0] - back, y, &.{if (k % 2 == 0) .snow else .sky});
     };
-    var bodies = bodies_of(s, at, radius);
-    bodies.speed = speed;
-    orbits.draw(c, bodies, false);
+    for (0..level) |j| {
+        const k = level - 1 - j;
+        const x = at[0] + lanes[k][0] * opened;
+        const on = [2]f64{ @max(x, s.hang[0] + 4), at[1] + lanes[k][1] * opened };
+        const drag = @min(9, speed);
+        for ([2]f64{ -4, 4 }) |y| c.line(
+            on[0] - 5 - drag,
+            on[1] + y,
+            on[0] - 4,
+            on[1] + y,
+            &.{accent[1]},
+        );
+        jaw_rings.hoop(c, on, hoop_of(s, k));
+        if (level == 3 and (s.t / 2 + k) % 2 == 0) pieces.bolt(
+            c,
+            at,
+            on,
+            s.t / 2 + k * 7,
+            3,
+            &.{ .snow, .pink },
+        );
+    }
     ball(c, at, radius, 1, 0, s);
     const press = @min(1.1, speed / 7);
     var a: f64 = -press;
     while (a <= press) : (a += 0.1) c.put(at[0] + @cos(a) * 9.5, at[1] + @sin(a) * 9.5, .snow);
-    orbits.draw(c, bodies, true);
-    if (level != 3) return;
-    crawling(c, at, radius + 2, s.t);
-    for (0..level) |k| {
-        if ((s.t / 2 + k) % 2 != 0) continue;
-        const on = orbits.place(bodies, k, 0).at;
-        pieces.bolt(c, at, on, s.t / 2 + k * 7, 3, &.{ .snow, .pink });
-    }
+    if (level == 3) crawling(c, at, radius + 2, s.t);
 }
 
+const upright = -1.35;
 const whole = 2;
-/// frames a body needs from its orbit down onto the sphere
-const dive = 4;
 
-/// out of its orbit, up and back, then straight down on the sphere
-fn dives(from: [2]f64, onto: [2]f64, u: f64) [2]f64 {
-    const via = [2]f64{ onto[0] - 22, onto[1] - 30 };
-    return kit.bend(from, via, onto, std.math.pow(f64, u, 1.15));
-}
-
-/// the streak behind it, from `u` back
-fn trails(c: Canvas, from: [2]f64, onto: [2]f64, u: f64, accent: [4]Color) void {
-    for (0..16) |j| {
-        const late = 1 - float(j) / 16;
-        const was = dives(from, onto, @max(0, u - late * 0.4));
-        const cool = accent[if (late > 0.6) 1 else 2];
-        const tone: Color = if (late > 0.3) cool else .snow;
-        c.disc(was[0], was[1], 2.8 - late * 2.2, tone, 1);
-    }
-}
-
-/// in the foe: a body at a time comes down on it, presses it smaller, deeper, hotter; the others
-/// still run round sphere and foe
+/// in the foe: a ring at a time comes down on it like jaws, presses it smaller, deeper, hotter
 fn hammered(c: Canvas, s: Shot, front: bool) void {
     const level = s.scene.level;
     const accent = accents[level - 1];
@@ -750,18 +785,21 @@ fn hammered(c: Canvas, s: Shot, front: bool) void {
     const at = stuck_at(s, step);
     const swell: f64 = if (step == level) @max(0, 5 - float(left)) * 1.2 else 0;
     const shut = step > 0 and age < whole;
-    const r = radius - float(step) * 0.9 + swell;
-    var bodies = bodies_of(s, at, radius);
-    const falls = step < level and left <= dive;
-    bodies.first = step + @intFromBool(falls);
+    var closed = hoop_of(s, step -| 1);
+    closed.lean = upright;
+    closed.toothed = true;
+    closed.bites = 3;
+    closed.hot = age == 0;
+    closed.r = if (age == 0) 10 else 9;
     if (!front) {
         kit.glow(c, at[0], 14 + float(step) * 4, accent[2]);
         furrow(c, s, at[0]);
-        orbits.draw(c, bodies, false);
+        if (shut) jaw_rings.hoop(c, at, closed);
         return;
     }
     const glows: usize = if (step == level) 2 else 1;
     const heat: usize = if (step == 0) 0 else glows;
+    const r = radius - float(step) * 0.9 + swell;
     const squeezed: f64 = if (age < 2) 0.78 else 1;
     if (level == 2 and step > 0) flames(c, at, r, s.t, 235, 0.5 + float(step) * 0.3);
     if (swell > 0) for (0..7) |k| {
@@ -772,11 +810,8 @@ fn hammered(c: Canvas, s: Shot, front: bool) void {
     ball(c, at, r, squeezed, heat, s);
     if (level == 3 and step > 0) crawling(c, at, r + 2, s.t);
     if (shut) {
-        // the body stands in the sphere, white, before it breaks
-        const on = [2]f64{ at[0] - r - 1, at[1] - 2 };
-        if (age == 0) trails(c, orbits.place(bodies, step - 1, dive).at, on, 1, accent);
-        orbits.bead(c, on, .{ .snow, .snow, .sand }, bodies.size);
-        form_fx.star(c, on[0] + 3, on[1] + 1, 7, 12, &.{ .snow, accent[2], accent[1] });
+        closed.near = true;
+        jaw_rings.hoop(c, at, closed);
     }
     if (step == 0 and age < 2) form_fx.star(
         c,
@@ -809,28 +844,25 @@ fn hammered(c: Canvas, s: Shot, front: bool) void {
             );
         };
     }
-    orbits.draw(c, bodies, true);
-    if (!falls) return;
-    const from = orbits.place(bodies, step, float(dive - left)).at;
-    const onto = [2]f64{ at[0] - r - 1, at[1] - 2 };
-    const now = float(dive + 1 - left) / (dive + 1);
-    trails(c, from, onto, now, accent);
-    orbits.bead(c, dives(from, onto, now), bodies.light, bodies.size);
-}
-
-/// a body that has done its blow: its brass flies back in splinters and drops
-fn broken(c: Canvas, at: [2]f64, age: usize) void {
-    if (age > 14) return;
-    for (0..5) |k| {
-        const aim = -1.7 - float(k) * 0.42;
-        const speed = 1.6 + 1.5 * noise(k, 33);
-        const go = pieces.flung(.{ at[0] - 6, at[1] - 2 }, aim, speed, 0.36, float(age));
-        if (go.lies and age > 9 + k) continue;
-        const turn = if (go.lies) 0 else float(age) * 0.6 + float(k);
-        const y = if (go.lies) ground - 1 else go.at[1];
-        const long: f64 = if (k % 2 == 0) 4 else 2.6;
-        pieces.sliver(c, .{ go.at[0], y + 1 }, turn, long, &.{.ink});
-        pieces.sliver(c, .{ go.at[0], y }, turn, long, &.{ .orange, .rust });
+    // the ones that wait, high and low behind it, and the one that comes down
+    for (step..level) |k| {
+        var how = hoop_of(s, k);
+        const was = if (step == 0) lanes[k] else waits[k + 1 - step];
+        const now = kit.mix(was, waits[k - step], @min(1, float(age + 1) / 5));
+        const hold = [2]f64{ at[0] + now[0], at[1] + now[1] };
+        if (k > step or left > 3) {
+            jaw_rings.hoop(c, hold, how);
+            continue;
+        }
+        const u = 1 - float(left - 1) / 3;
+        how.lean = upright;
+        how.r = 11;
+        const pull = [2]f64{ at[0] - 26, at[1] - 9 };
+        const on = kit.bend(hold, pull, .{ at[0] - 5, at[1] }, u * u);
+        for ([3]f64{ -7, 0, 7 }) |y| {
+            c.line(on[0] - 13, on[1] + y - 2, on[0] - 4, on[1] + y, &.{accent[2]});
+        }
+        jaw_rings.hoop(c, on, how);
     }
 }
 
@@ -1009,12 +1041,12 @@ pub fn shown(comptime which: usize) fn (Cast, []Canvas) anyerror!void {
             const muzzle = cast.mark("fist", poses[beats.born]);
             const fist = cast.mark("fist", poses[beats.struck + 3]);
             const off = struck_blow.hangs_off(scene.blow);
-            // the fist's place is that of a jab from where he stands as the first claws close
-            const waits = poses[beats.opens[0]].x;
+            // the fist's place is that of a jab from where he stands as the first ring closes
+            const stood = poses[beats.opens[0]].x;
             const knuckles = cast.mark("fist", .{
                 .move = "bu_jab",
                 .frame = 2,
-                .x = waits,
+                .x = stood,
                 .key = 0,
                 .age = 0,
             });
@@ -1096,7 +1128,7 @@ fn frame(c: Canvas, s: Shot, pose: cyborg_ideas.Pose) !void {
     for (b.slams[0..s.scene.level], 0..) |slam, k| if (since(t, slam + whole)) |age| {
         var then = s;
         then.t = slam + whole;
-        broken(c, stuck_at(then, k + 1), age);
+        jaw_rings.snapped(c, stuck_at(then, k + 1), age);
     };
     if (t >= b.burst) bursting(c, s, at, false);
     if (!s.scene.late) if (after) |age| {
@@ -1105,7 +1137,7 @@ fn frame(c: Canvas, s: Shot, pose: cyborg_ideas.Pose) !void {
     pieces.ion_front(c, s.cast, pose, t, load);
 }
 
-/// the light in his fist: drawn up for the blow, lit again with every body it calls down
+/// the light in his fist: drawn up for the blow, lit again with every ring it calls down
 fn power(s: Shot) f64 {
     const b = s.beats;
     for (b.snaps[0..s.scene.level]) |at| {

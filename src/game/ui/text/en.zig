@@ -133,10 +133,6 @@ pub const strings: Strings = .{
             .name = "Pitcher",
             .about = "Thrown pots, rocks and scrap break a poise bar in one hit and fly on.",
         },
-        .grain_against = .{
-            .name = "Grain Against",
-            .about = "A heavy on a hardened face cracks it and removes the hardening.",
-        },
         .hand_me_down = .{
             .name = "Hand-me-down",
             .about = "After a weapon swap the first hit carries the old class's specialty.",
@@ -576,10 +572,6 @@ pub const strings: Strings = .{
                 "waited for an answer. Nobody wrote down what came back, and the last of them " ++
                 "left the lights on and never returned.",
         } },
-        .locked_door = .{
-            .who = "Door",
-            .said = &.{"Locked. A note: _Gone to the city. Feed the crows._"},
-        },
         .well = .{ .who = "Well", .said = &.{"Cool water. You feel better."} },
     }),
     .replies = .init(.{

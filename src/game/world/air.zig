@@ -248,7 +248,7 @@ fn open(land: Land, at: [2]f32) bool {
     const tile_x: usize = @intFromFloat(at[0] / layout.tile_px);
     const tile_y: usize = @intFromFloat(at[1] / layout.tile_px);
     const index = tile_y * world_grid.w + tile_x;
-    return !land.solid[index] and
+    return !land.solid.isSet(index) and
         land.near[index][@backingInt(world_ground.Place.forest)] >= open_tiles;
 }
 

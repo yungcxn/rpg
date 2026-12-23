@@ -22,7 +22,6 @@ const half_tile = layout.tile_px / 2;
 const game_overworld = @import("../../overworld.zig");
 const recipe = @import("recipe");
 const Mobs = @import("../../entity/Mobs.zig");
-const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
 const Sounds = @import("../../fight/Sounds.zig");
@@ -40,6 +39,9 @@ const cue = @import("../../entity/mob/cue.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const test_util = @import("../test_util.zig");
 const hp = @import("../../fight/hp.zig");
+const audio_sfx = @import("../../audio/sfx.zig");
+const vecmath = @import("engine:vecmath.zig");
+const particle_kind = @import("../../fx/particle/kind.zig");
 const down_stop = 3;
 const Feel = struct { stop: u8, shake: u8, flash: bool };
 const feels = std.EnumArray(combat.Weight, Feel).init(.{
@@ -56,7 +58,7 @@ const object_inset = 2;
 const object_size = 12;
 const soda_every_mob = 2;
 pub const crack_sparks = 3;
-const snap_scrap = 6;
+const split_scrap = 6;
 
 // the sounds of each weapon class (its fight file's `sounds`)
 const weapon_sounds = blk: {
@@ -114,6 +116,7 @@ pub fn hit_dummy(scene: Scene, side: i8, damage: u16, weight: combat.Weight) voi
     fx_combo.landed(scene, at[0]);
 }
 
+/// a player's blow on mob i; true when it went in, also into the sliver a shield holds
 pub fn hit_mob(
     scene: Scene,
     i: usize,
@@ -122,23 +125,10 @@ pub fn hit_mob(
     poise: u8,
     from: @Vector(2, i32),
     sound: recipe.Id,
-) u16 {
-    return hit_mob_plain(scene, i, .push, weight, damage, poise, from, sound);
-}
-
-pub fn hit_mob_plain(
-    scene: Scene,
-    i: usize,
-    blow: Fatigue.Blow,
-    weight: combat.Weight,
-    damage: u16,
-    poise: u8,
-    from: @Vector(2, i32),
-    sound: recipe.Id,
-) u16 {
+) bool {
     const middle = scene.mobs.middle(i);
     const before = scene.mobs.hp[i];
-    const hit = scene.mobs.hit_by(i, from, damage, poise, blow);
+    const hit = scene.mobs.hit(i, from, damage, poise);
     const taken = before - scene.mobs.hp[i];
     fx_numbers.lost(scene, i, .blow, taken, fixed.unit_or(middle - from, .{ 0, 0 }));
     const foot = scene.mobs.foot_y(i);
@@ -148,7 +138,7 @@ pub fn hit_mob_plain(
         system_fx_particle.spark_off(scene.parts, middle, foot, from, 8);
         scene.play_at(clink, middle[0]);
         if (weight != .flown) scene.juice.hit_stop = clink_stop_ticks;
-        return 0;
+        return false;
     }
     const heard: ?recipe.Id = switch (hit) {
         .rolled => .wheel_roll,
@@ -160,25 +150,23 @@ pub fn hit_mob_plain(
     if (hit == .rolled) {
         scene.parts.burst(.dust, .{ middle[0], foot + fixed.one }, 1, 6, 1.0, 0.2);
         if (weight != .flown) scene.juice.hit_stop = clink_stop_ticks;
-        return 0;
+        return false;
     }
     fx_combo.landed(scene, middle[0]);
     const down = hit == .down;
-    const plates = scene.mobs.fatigue[i];
-    if (plates.ago == 0) plate_off(scene, plates.news, middle, foot, from);
     impact_by(scene, weight, down or hit == .broke);
     if (weight == .flown) scene.mobs.jolted[i] = scene.tick;
-    const halves = taken / hp.half_heart;
+    // a hot shield's end takes all its hp at once: it sheds no more than the blow was worth
+    const halves = @min(taken, damage) / hp.half_heart;
     if (!draws_own_hits(scene)) {
         system_fx_particle.spark_off(scene.parts, middle, foot, from, 5 + @as(usize, halves));
-        system_fx_particle.spray_off(scene.parts, .oil, middle, foot, from, 2 + @as(usize, halves));
+        const drops = 2 + @as(usize, halves);
+        system_fx_particle.spray_off(scene.parts, bled(scene, i), middle, foot, from, drops);
     }
     if (!down) {
         scene.hit_cue(sound, scene.kit().hit.get(.mob), scene.pan_at(middle[0]));
-        return taken;
-    }
-    wreck(scene, i);
-    return taken;
+    } else wreck(scene, i);
+    return damage > 0;
 }
 
 /// mob j struck by another's blow, blast or beam from `from`: a full hit through its poise;
@@ -216,8 +204,10 @@ pub fn wreck(scene: Scene, i: usize) void {
     scene.put(.mob_down, Mixer.full, scene.pan_at(middle[0]), 0);
     // a class drawing its own hits bursts what it felled itself (kb/design/forms.txt)
     if (!draws_own_hits(scene)) {
-        system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
-        system_fx_particle.burst_off(scene.parts, .oil, middle, foot, 4, 1.1);
+        const machine = scene.mobs.row(i).bleeds == .oil;
+        if (machine) system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, 8, 1.4);
+        const drops: usize = if (machine) 4 else 10;
+        system_fx_particle.burst_off(scene.parts, bled(scene, i), middle, foot, drops, 1.1);
         const height = fixed.float_of(foot - middle[1]);
         scene.parts.burst(.spark, .{ middle[0], foot + fixed.one }, height, 10, 1.4, 1.6);
     }
@@ -232,27 +222,30 @@ pub fn wreck(scene: Scene, i: usize) void {
     if (i % soda_every_mob == 0) fight_carry.spawn_drop(scene, drop, .soda);
 }
 
-// a crack ticks and sheds a few sparks, a snap cracks loud and throws the plate's scrap
-fn plate_off(
-    scene: Scene,
-    news: Fatigue.Mark,
-    middle: @Vector(2, i32),
-    foot: i32,
-    from: @Vector(2, i32),
-) void {
-    switch (news) {
-        .cracked, .crazed => {
-            scene.play_at(.plate_crack, middle[0]);
-            system_fx_particle.spark_off(scene.parts, middle, foot, from, crack_sparks);
-        },
-        .snapped => {
-            scene.play_at(.plate_snap, middle[0]);
-            if (draws_own_hits(scene)) {
-                return system_fx_particle.spark_off(scene.parts, middle, foot, from, crack_sparks);
-            }
-            system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, snap_scrap, 1.3);
-        },
-        .none, .loaded, .hardened, .softened, .bare => {},
+/// the drops mob i's body throws when it is cut
+fn bled(scene: Scene, i: usize) particle_kind.Id {
+    return switch (scene.mobs.row(i).bleeds) {
+        .oil => .oil,
+        .blood => .blood,
+    };
+}
+
+/// the shields' news since the last tick, once each wherever it came from: a crack ticks and sheds
+/// a few sparks, the split cracks loud and throws scrap; heard as far as the mob is
+pub fn shields(scene: Scene) void {
+    for (scene.mobs.shield[0..scene.mobs.n], 0..) |*shield, i| {
+        defer shield.tick();
+        const split = shield.fresh(.split);
+        if (!split and !shield.fresh(.cracked)) continue;
+        const middle = scene.mobs.middle(i);
+        const foot = scene.mobs.foot_y(i);
+        const away = fixed.to_float(middle - scene.player.feet_middle());
+        const gain = audio_sfx.gain_of(vecmath.len(away));
+        const sound: recipe.Id = if (split) .plate_snap else .plate_crack;
+        if (gain > 0) scene.play_pitched(sound, middle[0], gain, 0);
+        if (split and !draws_own_hits(scene)) {
+            system_fx_particle.burst_off(scene.parts, .scrap, middle, foot, split_scrap, 1.3);
+        } else system_fx_particle.spark_off(scene.parts, middle, foot, middle, crack_sparks);
     }
 }
 

@@ -127,3 +127,10 @@ design world: the user's decisions on mobs, creatures and the world
   shows, a face to the north, east or west never does; every solid thing shows its top; what stands
   has a front and a back foot. Big things are built as solids and seen through that camera
   (scratch/world/tiles/solid.py), never drawn from the side.
+- the cable car's ends (the user 2026-12-23): the weight at both, a stone block that sinks in a
+  shaft and pulls the cabin home. Picks: world-weight-high, world-weight-beach.
+- high land that ends to the north (the user 2026-12-23): "its just impossible to go further,
+  treetops is good". A closed wood stands below every such edge, its crowns cut by the rim, 3 rows
+  deep or more and round the corners; nobody gets behind high land, so nothing is ever hidden there.
+  Picks: world-edge-treetops, world-edge-heights. The session: no gaps for roads or streams, no
+  shelves; every hill he sees has a way up, 3 tiles wide.

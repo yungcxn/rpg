@@ -139,3 +139,17 @@ page cyborg-weapons-3, its chapters by number; what he did not name: "rest is go
   you rethought the sound process, suggest sounds in the next rounds aswell. multiple ones"; q and
   a: he liked the wheel's and the drill's; "suggest for all with the current state alongside. if
   possible multiple distinct ones"
+
+page cyborg-weapons-4, its chapters by number (1 arms at rest, 2 smear, 3 orbits, 4 to 16 sounds)
+2026-12-23 yes the arms at rest (1): "A for saber", in the hand; q and a: "A only for the saber",
+  the other eleven open, a proposal for each; the smear (2): "2 new is nice, thats done"
+2026-12-23 mixed the buster's heavy (3): "the projectile visuals were changed but i liked them. i
+  had other things to change, you did those correctly but also changed the ring mechanics. why?
+  revert the projectile rings" (the thrown brass rings come back, his still stance stays)
+2026-12-23 no the sounds, all of them: "saber sounds at 4 are still fully in the wrong direction.
+  black powder for 5 is okay but still not really good tho. buster at 6 the same its not really
+  serious. yes thats what i tried to frame: your cyborg sounds need to be serious. not so playful.
+  same for the rest of the sounds, redo all sound rounds please ... try different directions and
+  suggest more"
+2026-12-23 rule recordings, q and a: "you can listen to sounds but game sounds in my game are only
+  code" (cc0 recordings are measured and studied, never shipped, never on a page)

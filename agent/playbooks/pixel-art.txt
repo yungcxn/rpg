@@ -59,8 +59,8 @@ facts of this sheet:
   ledge (the user's ring cliff with capped ends) and bridge pieces, 57-58 puddle stamp,
   well, dish, 65-73 and 76-93 cols 0-44, 76-83 cols 45-89 clear (the old 48 px sword
   overlays, moved 2026-12-07, also rows 35-43 cols 36-80, rows 46-54 cols 20-34 and 74-88,
-  the old three band's rows 0-8), 65-75 from col 46 plateaus; houses
-  (art.houses): 54-61 cols 62-68 b, 55-61 cols 69-78 c.
+  the old three band's rows 0-8), 65-75 from col 46 plateaus; 54-64
+  cols 62-96 clear for the world's tiles but for 70-75 62-64 (the houses went 2026-12-23).
 - UI (kb/ui.txt): font b, one face a row in art.font.chars order, cols 0-70: plain 81, bold 19,
   cursive 20, dark 94, gild 95 (px font bakes them from agent/workfiles/art/ui); row 44 cols
   70-91 stamina pieces; row 45: talk bubble and arrow 9-10, plate, tabs, keycaps, cursor,

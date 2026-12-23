@@ -25,7 +25,7 @@ pub fn runs(layer: *const Layer) usize {
     var n: usize = 0;
     for (&layer.px, &layer.spans) |*line, span| {
         if (span.from > span.to) continue;
-        var last: u4 = 0;
+        var last: u5 = 0;
         var long: usize = 0;
         for (line[span.from .. span.to + 1]) |color| {
             long = if (color == last and long < base_run.lengths) long + 1 else 1;
@@ -39,7 +39,7 @@ pub fn runs(layer: *const Layer) usize {
 fn blocks(layer: *Layer, wide: usize) void {
     for (&layer.px, &layer.spans) |*line, span| {
         if (span.from > span.to) continue;
-        var last: u4 = 0;
+        var last: u5 = 0;
         for (line[span.from .. span.to + 1], span.from..) |*own, x| {
             if (x % wide == 0 or own.* == 0 or last == 0) last = own.*;
             own.* = last;

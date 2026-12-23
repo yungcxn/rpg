@@ -7,7 +7,6 @@ else src/game/dev/debug.zig 3
 else src/game/entity/mob/act.zig 6
 else src/game/entity/mob/banger.zig 1
 else src/game/entity/mob/decoy.zig 1
-else src/game/entity/mob/Fatigue.zig 1
 else src/game/entity/mob/Herd.zig 1
 else src/game/entity/mob/Reel.zig 1
 else src/game/entity/Mobs.zig 8

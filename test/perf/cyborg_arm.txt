@@ -1,0 +1,17 @@
+# perf scene: the cyborg walking with the staff in hand, level 3, drawn px by px
+pause
+tree bare
+fx impact off
+weather clear
+clock 12
+tp 34 22
+step 1
+form cyborg
+weapon staff
+level staff 3
+step 60
+hold right
+step 10
+expect form=cyborg
+perf 300
+quit

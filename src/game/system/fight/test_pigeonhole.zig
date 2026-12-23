@@ -47,6 +47,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
     }
     try t.expectEqual(entity_mob.State.file, game.mobs.state[0]);
     try t.expect(game.carry.shot == null);
+    try t.expectEqual(1, game.mobs.shield[0].cracks);
     try t.expect(game.mobs.face[0][1] < 0);
     const full = mob_kind.table.get(.pigeonhole).poise;
     try t.expectEqual(full, 1 * 2 * pigeonhole_decoy.weak);
@@ -60,7 +61,7 @@ test "a pot thrown into the open V is caught and filed, back turned, the slot gr
 
 fn posting(game: *Game) void {
     winding(game);
-    game.solid = @splat(false);
+    game.solid = .empty;
     game.mobs.state[0] = .lunge;
     game.mobs.timer[0] = post.active;
     test_util.feet_at(game, decoy.mouth(&game.mobs, 0, pigeonhole_decoy));
@@ -119,7 +120,7 @@ test "a player standing just inside the post's reach, any side, is gripped by it
     for (sides) |side| {
         var game = Game.init_plain();
         test_util.arena(&game, game_overworld.built.mob_homes[0..1], &.{.pigeonhole});
-        game.solid = @splat(false);
+        game.solid = .empty;
         const reach: @Vector(2, f32) = @splat(fixed.float_of(post.reach) - 0.5);
         test_util.feet_at(&game, game.mobs.middle(0) + fixed.from_floats(side * reach));
         game.mobs.state[0] = .chase;
@@ -143,7 +144,7 @@ test "fuzz: thrown at walls from beside them, the gripped feet never stand in so
     while (cases < 200) {
         var game = Game.init_plain();
         const wall = rand.uintLessThan(usize, world_grid.w * world_grid.h);
-        if (!game.solid[wall]) continue;
+        if (!game.solid.isSet(wall)) continue;
         const wall_at = @Vector(2, f32){
             @as(f32, @floatFromInt(wall % world_grid.w)) * tile + tile / 2,
             @as(f32, @floatFromInt(wall / world_grid.w)) * tile + tile / 2,

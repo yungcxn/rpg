@@ -78,6 +78,9 @@ laps (it goes negative when the thread is preempted inside a lap: laps are wall 
   the bag, 0.98 in the dash, the rest same. gpu_scene at field noon mean 1.5 -> 1.6 us (three
   runs each, deterministic; p50 sits on a 1.02 us stamp step, so 2x there), not traced: under
   the shadow pass's 0.6 us gain. record 1.03-1.05 slower in three scenes (renderer untouched).
+- perf ab (2026-12-23, mob slots 16 -> 48, 10 rounds fast, field_noon and combat_full): cpu 1.009
+  [0.991, 1.027] and 1.006 [0.994, 1.019] same; world 0.4 -> 0.6 us (the status table is sized by
+  the slots), mobs 1.12 in combat_full (+0.1 us): kept, nothing to win back there.
 - A/A floor (2026-12-19, perf ab of two trees whose cpu code is the same, the B tree's gbuf and
   lit targets on load op DONT_CARE; 15 rounds fast, 7 scenes): 3 of 107 intervals left 1
   (audio_block 1.13 and 0.95, gpu_shadow 0.87 in the menu), as 95 % intervals should; cpu B/A

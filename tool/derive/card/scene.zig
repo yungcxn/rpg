@@ -22,7 +22,6 @@ pub const scenes = std.enums.EnumArray(card.Id, Scene).init(.{
     .featherweight = featherweight,
     .lights_out = lights_out,
     .pitcher = pitcher,
-    .grain_against = grain_against,
     .hand_me_down = hand_me_down,
     .ring_true = ring_true,
     .hackles = hackles,
@@ -183,21 +182,6 @@ fn pitcher(_: std.mem.Allocator, canvas: art.Grid) !void {
     canvas.line(.{ 17, 2 }, .{ 23, 4 }, .orange, 1);
     canvas.line(.{ 16, 6 }, .{ 22, 7 }, .sand, 1);
     canvas.line(.{ 18, 9 }, .{ 23, 9 }, .orange, 1);
-}
-
-fn grain_against(_: std.mem.Allocator, canvas: art.Grid) !void {
-    const pose = figure.lunge(10);
-    figure.draw(canvas, pose, .ink);
-    blade(canvas, pose.hand_a, .{ pose.hand_a[0] + 7, pose.hand_a[1] + 5 });
-    canvas.rect(24, 12, 10, 11, .ink);
-    canvas.rect(25, 13, 8, 9, .rust);
-    canvas.checker(25, 18, 8, 4, .wine, 0);
-    canvas.line(.{ 28, 13 }, .{ 27, 16 }, .snow, 1);
-    canvas.line(.{ 27, 16 }, .{ 30, 18 }, .snow, 1);
-    canvas.line(.{ 30, 18 }, .{ 29, 21 }, .snow, 1);
-    canvas.put(22, 10, .sand);
-    canvas.put(32, 9, .sand);
-    canvas.put(34, 11, .sand);
 }
 
 fn hand_me_down(_: std.mem.Allocator, canvas: art.Grid) !void {

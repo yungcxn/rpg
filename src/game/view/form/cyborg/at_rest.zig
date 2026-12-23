@@ -132,7 +132,7 @@ pub fn add(
             if (arm != .fangs or k > 0) break :pick angle;
             break :pick if (facing == .right) angle + 42 else -180 - angle;
         };
-        cyborg_rest.draw(layer.pen(), &scratch, arm, .{
+        cyborg_rest.draw(layer.lit_pen(), layer.pen(), &scratch, arm, .{
             .at = .{ feet[0] + hand[0] + ahead * off[0], feet[1] + hand[1] + off[1] },
             .deg = if (player.dir == .left) 180 - own else own,
             .level = player.gain,

@@ -4,6 +4,7 @@ const world_grid = @import("../../world/grid.zig");
 const Mobs = @import("../Mobs.zig");
 const entity_mob_special = @import("special.zig");
 const decoy = @import("decoy.zig");
+const entity_mob_kite = @import("kite.zig");
 const entity_mob = @import("../mob.zig");
 const mob_kind = @import("kind.zig");
 const collie_drive = @import("collie_drive.zig");
@@ -21,7 +22,7 @@ const circle_loose = @divTrunc(Herd.circle * 3, 2);
 const wander_ticks = 150;
 
 /// what a mob's turn sees: its attack, where it is, the target, the tick and the walls
-const Turn = struct {
+pub const Turn = struct {
     mobs: *Mobs,
     i: usize,
     attack: *const mob_kind.Attack,
@@ -36,15 +37,16 @@ const Turn = struct {
 // the mob acts by its state; the big states have a fn each over the turn's view
 pub fn by_state(
     mobs: *Mobs,
-    comptime row: mob_kind.KindRow,
+    comptime kind: entity_mob.Kind,
     i: usize,
     target: @Vector(2, i32),
     tick: u32,
     solid: *const world_grid.Tiles.Solid,
     cover: *const world_grid.Tiles.Solid,
 ) ?entity_mob.Event {
+    const row = comptime mob_kind.table.get(kind);
     const attack = row.attack(mobs.pick[i]);
-    const mid = mobs.middle(i);
+    const mid = if (row.steep > 1) mobs.feet(i) else mobs.middle(i);
     const to = target - mid;
     const dist = fixed.len(to);
 
@@ -54,8 +56,12 @@ pub fn by_state(
     mobs.timer[i] -|= 1;
     if (row.footing != null) entity_mob_special.tick_legs(mobs, i);
     if (row.lawn != null) entity_mob_special.homecoming(mobs, i);
-    if (row.winding) _ = mobs.reels[i].tick();
-    mobs.fatigue[i].tick();
+    if (row.winding) {
+        _ = mobs.reels[i].tick();
+        entity_mob_kite.wound_round(mobs, i, to);
+    }
+    // a collie left without a herd has nothing to be led astray with
+    if (row.shed != null and !mobs.herd.any(mobs, i)) mobs.shield[i].heat();
     if (row.herd == .member) mobs.herd.tick_call(i);
     if (mobs.poise_rest[i] > 0) {
         mobs.poise_rest[i] -= 1;
@@ -136,6 +142,10 @@ pub fn by_state(
         },
         .brace, .hiss, .bang, .vent, .turn, .plant, .count, .burst, .cool, .fold => {},
         .fetch, .file => {},
+        .own => {
+            const file = entity_mob.kind_file(kind);
+            if (@hasDecl(file, "step")) return file.step(turn);
+        },
     }
     return null;
 }
@@ -256,6 +266,8 @@ fn stalk(
             mobs.state[i] = .cool;
             mobs.timer[i] = beam.cool;
             mobs.tripods.at(i).count = 0;
+            // the tripod's own way: a burst that found nobody
+            if (!mobs.tripods.of(i).spent) mobs.shield[i].crack();
             return .cool;
         },
         .cool => if (done) {
@@ -307,7 +319,7 @@ pub fn braced(
     switch (mobs.state[i]) {
         .brace => if (mob_kind.pick_for(row, dist)) |pick| {
             return mobs.wind_up(row, i, pick, to);
-        } else if (done and !mobs.quiet) {
+        } else if (done and (!mobs.quiet or mobs.hp[i] < row.hp)) {
             mobs.state[i] = .hiss;
             mobs.timer[i] = blast.hiss;
             return .hiss;
@@ -446,7 +458,9 @@ fn chase(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
         mobs.state[i] = .patrol;
         if (row.herd == .member) mobs.herd.set_call(i, 0);
     } else if (row.herd != .leader) {
-        if (mob_kind.pick_for(row, dist)) |pick| return mobs.wind_up(row, i, pick, to);
+        const steep_to = to * @Vector(2, i32){ 1, row.steep };
+        const reached = if (row.steep > 1) fixed.len(steep_to) else dist;
+        if (mob_kind.pick_for(row, reached)) |pick| return mobs.wind_up(row, i, pick, to);
         stride(mobs, row, i, fixed.scale(fixed.unit(to), row.run), solid);
     } else if (mobs.herd.spot(mobs, i, target)) |spot| {
         const busy = mobs.herd.busy(mobs, i);

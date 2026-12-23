@@ -26,7 +26,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-23 13:25",
       "after": [],
       "notes": [
@@ -115,7 +115,7 @@
         {
           "id": "cyborg-voices",
           "title": "cyborg: two or three new voices for each of the twelve arms, today's beside them",
-          "state": "running",
+          "state": "done",
           "notes": [
             "36 voices made: scratch/cyborg4/sound/r5/report_v1.txt, report_v2.txt, report_v3.txt",
             "critic 12-23: echo ticks in all nine; saber z, rockets y not fit: r5/critic.txt",
@@ -123,12 +123,33 @@
           ]
         },
         {
+          "id": "cyborg-voices-serious",
+          "title": "cyborg: every arm's sounds anew and serious, five directions beside today's, code only",
+          "state": "done",
+          "notes": [
+            "machine, voltage, deep, wound, hull: scratch/cyborg4/sound/r6 (kit, directions, arms)",
+            "cause 12-23: ticks of 60-180 ms on a major chord; liked arms ring 380-550 ms: r6/toy.py",
+            "all 65 built 12-23 (all.sh, table.py, far.py, land.py), as sharp as liked; critic next"
+          ]
+        },
+        {
+          "id": "cyborg-weapons-page-5",
+          "title": "cyborg: page 5: thirteen sound chapters, six directions each; eleven arms at rest",
+          "state": "review",
+          "notes": [
+            "1 to 13 a sound chapter an arm: a today, b to g one direction each, my pick g (answer)",
+            "14 at rest: a hand, b back, c drawn in; mine a buster umbrella thrower drill fork, else b",
+            "spec: scratch/cyborg4/page5/make.py; answered: next the voices into the game, arm by arm"
+          ],
+          "page": "2026-12-23-cyborg-weapons-5"
+        },
+        {
           "id": "cyborg-weapons-page-4",
           "title": "cyborg: page 4: every arm's sound now beside several new ones; saber smear, buster orbits",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "after cyborg-voices; pictures, texts and spec ready: scratch/cyborg4/page4/make.py",
-            "16 chapters looked at 12-23; the page dir is built again once the voices are fixed",
+            "pick a sound per arm (4 to 16) and a carrying way (1); 2 and 3 are right or not",
+            "answer read against scratch/cyborg4/page4/texts.txt; voices: sound/r5/all_again.sh",
             "wheel and drill as they sound today are liked; saber, rockets, buster are horrible"
           ]
         },
@@ -154,17 +175,26 @@
           "state": "running",
           "notes": [
             "all twelve in game: view/form/cyborg/at_rest.zig, art/form/cyborg/rest.zig",
-            "three ways (const way): a in hand (on), b on his back, c drawn in: page 4",
-            "dash looked at, good; left after page 4: the two ways not picked deleted (src)"
+            "saber: a, in the hand (12-23); the other eleven open, shown again on page 5",
+            "left after page 5: ways nobody picked deleted (src, const way)"
           ]
         },
         {
           "id": "cyborg-arms-night",
           "title": "cyborg: the arm at rest is lit like his body, only what burns on it glows at night",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "at midnight steel shines at noon colours: Layer.zig runs are unlit; needs the code seat",
             "seen in scratch/cyborg4/page4/look/night.png; saber blade, embers, core may glow"
+          ]
+        },
+        {
+          "id": "cyborg-strikes-night",
+          "title": "cyborg: an arm that strikes at night stays as dark as he is, only its light glows",
+          "state": "ready",
+          "notes": [
+            "steel jumps to noon colours in a strike: scratch/cyborg4/night/hit.png",
+            "fight/Layer.zig lit_pen is there (at rest uses it); goes with each arm's rework"
           ]
         },
         {
@@ -526,7 +556,7 @@
       "id": "pirate-form",
       "title": "pirate form: five hats, a weapon each, three sets a hat to pick from",
       "topic": "forms",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-23 01:55",
       "after": [],
       "notes": [
@@ -556,7 +586,7 @@
         {
           "id": "pirate-base-page",
           "title": "pirate: the hat changed at a swap, three ways; base animations checked cold",
-          "state": "running",
+          "state": "done",
           "notes": [
             "built: art/pirate/base.py; critic answered, his 11 points fixed, back drawn new",
             "his page opens with them, the five hats on the one body beside"
@@ -565,9 +595,9 @@
         {
           "id": "pirate-tricorn",
           "title": "pirate: skull tricorn: slow match, boarding party, the colours, each at three levels",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "fixed twice 12-23, all critic points; the session still looks at every strip",
             "plans/form-pirate.txt 1; level 2 first, then 1, 3, the big foe; critic after",
             "stage: fights/show.py; foes: kitframes crab and banger"
           ]
@@ -575,7 +605,7 @@
         {
           "id": "pirate-bicorn",
           "title": "pirate: skull bicorn: broadside, load and ram, powder trail, each at three levels",
-          "state": "running",
+          "state": "done",
           "notes": [
             "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
             "plans/form-pirate.txt 2"
@@ -584,44 +614,105 @@
         {
           "id": "pirate-navy",
           "title": "pirate: navy tricorn: dropped anchor, two on one line, message in a bottle",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "fixed twice 12-23, all critic points; the session still looks at every strip",
             "plans/form-pirate.txt 3"
           ]
         },
         {
           "id": "pirate-feather",
           "title": "pirate: the feather: x marks the spot, doubloon, dead man's chest",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "fixed twice 12-23, all critic points; the session still looks at every strip",
             "plans/form-pirate.txt 4"
           ]
         },
         {
           "id": "pirate-scarf",
           "title": "pirate: skull scarf: wedge, rum and fire, the wreckers' lamp",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "fixed once 12-23; last narrow round: scratch/pirate/fix2.txt, <hat>/critic2.txt",
+            "fixed twice 12-23, all critic points; the session still looks at every strip",
             "plans/form-pirate.txt 5"
           ]
         },
         {
           "id": "pirate-weapons-page",
           "title": "pirate: review page: base animations and all fifteen sets, a chapter a hat, a b c",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "after the five hats; light and heavy a step each, tabs by level"
+            "up 12-23: 1.1 the hat change, 1.2 1.3 the body, 2 to 6 a hat each: pick a, b or c",
+            "my picks: 1.1 c, tricorn a, bicorn c, navy b, feather a, scarf c",
+            "after changes: scratch/pirate/pad.py, then zig build page on the spec there"
           ]
+        },
+        {
+          "id": "pirate-low-hat",
+          "title": "pirate: every hat low on his brow, no forehead, all sides, levels and moves",
+          "state": "done",
+          "notes": [
+            "man.py BROW; the cloth lost its shadow row; joint() flip fixed for all hats"
+          ]
+        },
+        {
+          "id": "pirate-flag-2",
+          "title": "pirate: the flag: the colours grown, no quarter, full sail, each at three levels",
+          "state": "done",
+          "notes": [
+            "plans/form-pirate.txt 2; round 1 in scratch/pirate/r1 and picks/pirate-*"
+          ]
+        },
+        {
+          "id": "pirate-gun-2",
+          "title": "pirate: the gun: load and ram grown, ride the recoil, gun crew of one",
+          "state": "done",
+          "notes": [
+            "plans/form-pirate.txt 3"
+          ]
+        },
+        {
+          "id": "pirate-anchor-2",
+          "title": "pirate: the anchor: grown, dredge, the noose",
+          "state": "done",
+          "notes": [
+            "plans/form-pirate.txt 4"
+          ]
+        },
+        {
+          "id": "pirate-blood-money",
+          "title": "pirate: cutlass and pistol at once: paid in gold, crossed, dig here",
+          "state": "done",
+          "notes": [
+            "plans/form-pirate.txt 5"
+          ]
+        },
+        {
+          "id": "pirate-captain",
+          "title": "pirate: captain of the seas: sky, ship and kraken, three ways to lead them",
+          "state": "done",
+          "notes": [
+            "plans/form-pirate.txt 6"
+          ]
+        },
+        {
+          "id": "pirate-weapons-page-2",
+          "title": "pirate: page 2: the low hat, five weapons with three mechanics each, a b c",
+          "state": "review",
+          "notes": [
+            "up 12-23: 1.1 the low hat, 2 to 6 a hat each: pick a, b or c, parts can be mixed",
+            "my picks: flag a, gun c, anchor b, cutlass a, captain a",
+            "after changes: scratch/pirate/pad.py, then zig build page on the spec there"
+          ],
+          "page": "2026-12-23-pirate-weapons-2"
         },
         {
           "id": "pirate-weapons-game",
           "title": "pirate: the picked weapons in game, body, moves, effects, tests",
           "state": "idea",
           "notes": [
-            "after pirate-weapons-page; needs the code seat"
+            "after pirate-weapons-page-2 is answered; needs the code seat"
           ]
         },
         {
@@ -928,18 +1019,19 @@
         {
           "id": "mobs-agility-pip",
           "title": "mobs: the hare on the sheet, a pip per agility stack over its carrier",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "frames: scratch/mobs/stacks/agility_hare.png, cells (33,49) (34,49), 8 ticks each",
-            "cells and cell_of in view/fight/status.zig; needs the code seat, asked of vampire"
+            "cells and cell_of in view/fight/status.zig"
           ]
         },
         {
           "id": "mobs-base",
-          "title": "mobs in game: one base for them all: poses, wind ups, the shield cracked by his own way",
-          "state": "ready",
+          "title": "mobs in game: one base for the twenty: state own, the packed sprites, 48 slots, the ogre",
+          "state": "done",
           "notes": [
-            "the shield with shield-specialty (plans/mobs.txt): one shield, no sides"
+            "shield-rule is its first half, built; the rest of the plan: scratch/mobs/game/base.txt",
+            "a side row exists: mob/Own.zig (the kite uses it), KindRow.own() says who has one"
           ]
         },
         {
@@ -992,7 +1084,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -1113,20 +1205,44 @@
         {
           "id": "world-no-houses",
           "title": "world: today's houses out: map, locked door, lit windows, sheet cells, their tests",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "seat order mobs, cyborg short, vampire, world (12-23); map.zig 110-113, prop.zig houses",
+            "seat order mobs, cyborg short, world (12-23); map.zig 110-113, prop.zig houses",
             "Builder, bake, baked max_houses; view/world/night.zig, light.zig; test_overworld.zig"
           ]
         },
         {
           "id": "world-missing-pieces",
           "title": "world: ideas for what no picture shows: high land's back edge, cable car stations",
+          "state": "done",
+          "notes": [
+            "concepts: scratch/world/missing/ideas.txt; drawn in missing/edge and missing/station",
+            "round 3; my picks: flat wheel at both ends, treetops with lines, shelves",
+            "open: the dark way's two ends, the sea wall's end; the cable's last stretch at the beach"
+          ]
+        },
+        {
+          "id": "world-back-edge",
+          "title": "world: closed woods behind every high land on the map, a way up every hill",
+          "state": "done",
+          "notes": [
+            "answered 12-23: impossible to go further, treetops; built in scratch/world/land/compose.py"
+          ]
+        },
+        {
+          "id": "world-weight-tiles",
+          "title": "world: the cable car's weight cut into tiles, for the high rock and the beach",
+          "state": "done",
+          "notes": [
+            "cut 12-23: workfiles/art/world/weight.*, 90 tiles; both picks laid again, 7 px off"
+          ]
+        },
+        {
+          "id": "world-last-ends",
+          "title": "world: ideas for the dark way's two ends and the sea wall's end, shown in place",
           "state": "ready",
           "notes": [
-            "back edge: the hill's rings fall away to the north, no face shows there (one camera)",
-            "also the dark way's two ends, the sea wall's end; sets: workfiles/art/world",
-            "no code seat needed; three ideas or more each (playbooks/ideas.txt), a page"
+            "taken as accepted there: the cable bends in from the sea at the beach"
           ]
         },
         {
@@ -1139,9 +1255,17 @@
           ]
         },
         {
+          "id": "world-solid-bits",
+          "title": "world: the wall grids as one bit a tile, ready for a map of a million tiles",
+          "state": "running",
+          "notes": [
+            "engine data/bits.zig; a test 3 ns at 985k tiles, the std's set 2835 ns (copies itself)"
+          ]
+        },
+        {
           "id": "world-map-size",
           "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "985k tiles: the grids of baked.zig about 18 MB; read in place off the embedded blob",
             "source: workfiles/art/world/map.png, map_height.png; the steps: plans/world.txt build",
@@ -1163,9 +1287,9 @@
           "title": "world: the picked land placed on the map; scenarios and goldens moved",
           "state": "ready",
           "notes": [
-            "start under the great tree; places, regions of the mobs: scratch/world/places/places.txt",
-            "places.py checks free ground and that a type has one region; at most 3 types a place",
-            "bushes, rocks, lamps still one spot a group; the east road sign needs new words"
+            "start under the great tree; places: scratch/world/places/places.txt, checked by places.py",
+            "lamps, bushes, rocks: still one spot a group; the east road sign needs new words",
+            "test_shield.zig: a banger needs a wall in reach, a pigeonhole a throwable in 12 tiles"
           ]
         },
         {
@@ -1208,7 +1332,8 @@
           "title": "perf: the vampire sets' fx, worst scene frame 0.27 ms in release",
           "state": "idea",
           "notes": [
-            "test/perf/vampire_sets.txt; sort fixed (0.43 before), left: the px maths (f64, dither)"
+            "test/perf/vampire_sets.txt; sort fixed (0.43 before), left: the px maths (f64, dither)",
+            "since his body levels (12-23): wings 12 % wider a level, shield wider: ab at coat 3 first"
           ]
         }
       ]
@@ -1292,8 +1417,8 @@
       "after": [],
       "notes": [
         "Cell.tx, ty are u8 and Cell and Size full at 32 bits (engine/shader/layout.zig)",
-        "seen 12-23 at the vampire's levels; pirate, wolf and the rest need hundreds of cells",
-        "options for the user first: a wider sprite, a second body atlas, trimmed packing for all"
+        "12-23: 1690 tiles left, vampire and mobs in; world wants them, each morph hundreds",
+        "options for the user: a wider sprite, a second atlas, the vampire's packing for all morphs"
       ],
       "est": 120
     },
@@ -1494,35 +1619,6 @@
       ]
     },
     {
-      "id": "shield-specialty",
-      "title": "a mob's shield cracks by its specialty, not by left and right",
-      "topic": "mobs",
-      "state": "ready",
-      "at": "2026-12-23 17:30",
-      "after": [],
-      "notes": [
-        "the user 12-23: shield for their specialty, remove this left right hit",
-        "needs the code seat; the seven mobs' cracks in plans/mobs.txt"
-      ],
-      "est": 300,
-      "subs": [
-        {
-          "id": "shield-rule",
-          "title": "Fatigue: alternating blows out, cracks from the seven specialties, tests, walk",
-          "state": "ready",
-          "notes": [
-            "Fatigue.zig, Mobs.hit_by, special.zig, Reel, decoy, hit.zig plate_off, test/walk/mob.zig"
-          ]
-        },
-        {
-          "id": "shield-weapons",
-          "title": "weapons and texts built on crossing blows: Shears, Boulderhead, Vein, blow_of",
-          "state": "ready",
-          "notes": []
-        }
-      ]
-    },
-    {
       "id": "creatures-later",
       "title": "creatures: buzzard, stag, baler, condenser, shrike, more",
       "topic": "mobs",
@@ -1542,7 +1638,7 @@
       "at": "2026-12-12 16:07",
       "after": [],
       "notes": [
-        "test/walk/mob.zig covers(): aim face bend herd fatigue walked bump drift was quiet",
+        "test/walk/mob.zig covers(): aim face bend herd own walked bump drift was quiet",
         "each: key it (states grow) or show the logic never tells it apart; kb verify note"
       ],
       "est": 240
@@ -1769,6 +1865,15 @@
       "notes": [],
       "est": 75,
       "subs": [
+        {
+          "id": "meadow-slap",
+          "title": "meadow: a sharp sound comes back at 80, 160, 240 ms, like a ball in a pipe",
+          "state": "idea",
+          "notes": [
+            "bed.zig meadow_room is the mixer's default (80 ms, fb 0.35, wet 0.3), one even tap",
+            "found by the cyborg critic 12-23; an idea: uneven taps, darker each time; his ear decides"
+          ]
+        },
         {
           "id": "synth-two-voices",
           "title": "synth: a recipe as two voices at once, clocked breath noise",
@@ -2379,7 +2484,8 @@
           "state": "ready",
           "notes": [
             "the user 2026-12-09: \"increase them by a lot as i want my game much harder\"",
-            "ask how much at start (on top of x10); balance.zig ratchet and explorer states"
+            "ask how much at start (on top of x10); balance.zig ratchet and explorer states",
+            "since 12-23 health no longer decides a kill (shield): ask whether still wanted"
           ]
         }
       ]

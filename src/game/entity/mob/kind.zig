@@ -161,6 +161,11 @@ pub const KindRow = struct {
     turnabout: ?Turnabout = null,
     winding: bool = false,
     decoy: ?Decoy = null,
+    // it keeps a row of its own between ticks (mob/Own.zig)
+    own: bool = false,
+    // a px up or down counts as so many across to its reach, and its claw goes so much shorter
+    // there: a tall body's blow as it is drawn; past 1 it all counts from its feet
+    steep: i32 = 1,
 
     pub fn attack(self: *const KindRow, pick: u8) *const Attack {
         if (pick < self.attacks.len) return &self.attacks[pick];
@@ -228,6 +233,9 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
             @compileError("a box empty or outside the sprite");
     }
 
+    if (kind.steep < 1) @compileError("a reach up and down longer than across");
+    const own_reach = kind.blast != null or kind.beam != null or kind.herd != .none;
+    if (kind.steep > 1 and own_reach) @compileError("only the plain chase reads steep");
     if (kind.blast) |blast| check_blast(kind, blast);
     if (kind.beam) |beam| check_beam(kind, beam);
     if (kind.lawn) |lawn| {

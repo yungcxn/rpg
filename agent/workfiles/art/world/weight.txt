@@ -1,0 +1,47 @@
+weight: what stands at both ends of the cable car.
+made by weight.py, never by hand. read a line as in land.txt: name tx ty w h, then words two spaces
+apart; a line that starts blank goes on. words here, as in iron.txt:
+  stands r       the row of the piece its feet are on. weight_height.png: px over the ground there
+  once           no part of it repeats
+  cell x y mirror [piece] X Y   that tile is empty in weight.png: it is tile X Y of the same
+                 piece, or of the named one, mirrored (same = as it is)
+  box x y w h    the art's own px inside its tiles
+  swap a=b ..    another paint, all swaps at once; the build makes it
+  lay <thing>    piece x y in px, not in tiles as in iron.txt: a part is cut where it needs the
+                 fewest tiles, so parts lie off each other's grid
+Not tiles but code: ropes, cables, shades. their numbers stand below, in px, rows counted down.
+
+
+the weight: one at each end of the cable, at any px. corner: the shaft's middle on its front edge.
+  lay px, a piece's tiles begin there: x right, y down from the corner
+lay weight  shaft -33 -40  shaft_wet -33 -40  frame -45 -83  beams -44 -127  bearing 10 -95
+     block -22 -63  block_wet -22 -63  wheel0 -1 -127  wheel1 -1 -127  wheel2 -1 -127
+     wheel3 -1 -127
+  order  shade, shaft, frame (its back pair: 44 px higher, swap orange=rust rust=wine
+         wine=navy), block, back beam (the beam across alone, of beams, 22 px higher), rope, wheel,
+         frame, beams, bearing, stones, cables, cabin
+  high   shaft and block. beach: shaft_wet and block_wet, the water begins at row -20
+  block  drawn with its underside on the ground. u = px the cabin is away from this end: the block
+         hangs 23 - u px lower. cut at row -5, the shaft's front edge, never beside the shaft
+  wheel  wheel0 to wheel3 are a third of a turn, then it looks the same: turned by u / 15 the
+         way the cable runs, a drawing every 7.9 px of u
+  rope   ink, 2 px wide, from the block's eye straight up to the wheel, column 0 and 1
+  cables two, ink, 1 px, from the wheel's top: column 15, rows -122 and -114, down round its
+         left side in the drum's grooves, and right to the next pillar's arms, sag as in iron.txt
+  cabin  stops 134 px right of the corner, under the upper cable. u moves cabin, block, wheel
+  shade  every post, beam and strut throws a bar 30 px right and 12 down: grass by hatch, sand to
+         orange
+shaft 21 0 4 3  once  stands 47  box 2 0 62 48
+shaft_wet 25 0 4 3  once  stands 47  box 2 0 62 48
+frame 0 0 9 6  once  stands 95  swap orange=rust rust=wine wine=navy  box 5 7 134 88
+     cell 0 2 same 0 1  cell 0 3 same 0 1  cell 5 3 same 5 2  cell 0 4 same 0 1  cell 5 4 same 5 2
+beams 9 0 6 4  once  stands 139  box 6 1 84 57
+bearing 31 0 1 1  once  stands 93  box 1 2 7 6
+block 15 0 3 4  once  stands 58  box 3 4 38 55
+block_wet 18 0 3 4  once  stands 58  box 3 4 38 55  cell 0 0 same block 0 0  cell 1 0 same block 1 0
+     cell 2 0 same block 2 0  cell 0 1 same block 0 1  cell 1 1 same block 1 1
+     cell 2 1 same block 2 1
+wheel0 29 0 2 3  once  stands 121  box 0 1 32 45
+wheel1 21 3 2 3  once  stands 121  box 0 1 32 45  cell 0 0 same wheel0 0 0  cell 1 0 same wheel0 1 0
+wheel2 23 3 2 3  once  stands 121  box 0 1 32 45  cell 0 0 same wheel0 0 0  cell 1 0 same wheel0 1 0
+wheel3 25 3 2 3  once  stands 121  box 0 1 32 45  cell 0 0 same wheel0 0 0  cell 1 0 same wheel0 1 0

@@ -57,6 +57,7 @@ test "zaps: three stacks zap three times a second; a zap can fell its target" {
     for (0..60) |_| game.runs.thunder.zaps.step(game.make_scene());
     try t.expectEqual(@as(u16, 1000 - 3 * Zaps.charge_hp), game.mobs.hp[1]);
     game.mobs.hp[1] = Zaps.charge_hp;
+    game.mobs.shield[1].heat();
     game.sounds = .empty;
     for (0..20) |_| game.runs.thunder.zaps.step(game.make_scene());
     try t.expect(!game.mobs.alive(1) and game.sounds.contains(.mob_down));

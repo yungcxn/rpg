@@ -195,13 +195,13 @@ fn pass(self: *Cloud, bats: *Bats, context: Context, point: Bats.Point, b: usize
         const from = fixed.from_floats(self.from);
         const wounds = Bites.wounds(scene, i);
         const at = Bats.target(scene.mobs, i, from, 0);
-        const taken = bats.bites.land(scene, i, at, from, .{
+        const bit = bats.bites.land(scene, i, at, from, .{
             .damage = damage,
             .poise = spec.poise,
             .sound = .vamp_cloud_bite,
             .seed = b,
         });
-        if (taken == 0) continue;
+        if (!bit) continue;
         const few = self.struck.count() <= few_struck;
         if (few) for (1..bat_nips) |k| {
             const side: f32 = if (k % 2 == 0) -4 else 5;

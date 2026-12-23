@@ -13,6 +13,7 @@ const camera = @import("../view/camera.zig");
 const ui_text = @import("../ui/text.zig");
 const lap = @import("../system/lap.zig");
 const entity_mob_special = @import("../entity/mob/special.zig");
+const entity_mob_ogre = @import("../entity/mob/ogre.zig");
 const decoy = @import("../entity/mob/decoy.zig");
 const Reel = @import("../entity/mob/Reel.zig");
 const Clouds = @import("../world/Clouds.zig");
@@ -98,8 +99,8 @@ pub fn overlay(
 fn the_world(canvas: *Canvas, game: *const Game) void {
     const world = &game_overworld.built;
     canvas.edges(&game.solid, wall);
-    var under: world_grid.Tiles.Solid = undefined;
-    for (&under, game.solid, world.cover) |*low_tile, solid, cover| low_tile.* = solid and !cover;
+    var under = game.solid;
+    for (&under.words, world.cover.words) |*word, cover| word.* &= ~cover;
     canvas.edges(&under, low);
     canvas.edges(&world.shallow, water);
     canvas.edges(&world.ledge, ledge);
@@ -295,8 +296,17 @@ fn kind_view(
         .tripod => tripod_view(canvas, mobs, solid, heard_at, mob, more),
         .kite => kite_view(mobs, mob, more),
         .pigeonhole => pigeonhole_view(canvas, mobs, mob, more),
+        .ogre => ogre_view(canvas, mobs, mob, more),
         .banger => {},
     }
+}
+
+fn ogre_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const own = mobs.own.of(mob);
+    more.add("{t} blows {d}", .{ entity_mob_ogre.phase_of(mobs, mob), own.count });
+    if (own.count == 0) return;
+    const ground = fixed.float_of(entity_mob_ogre.same_ground);
+    canvas.circle(fixed.to_float(own.place), ground, lawn_ring);
 }
 
 fn grazer_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
@@ -678,33 +688,33 @@ const Canvas = struct {
 
     fn edges(
         self: *Canvas,
-        mask: *const [world_grid.w * world_grid.h]bool,
+        mask: *const world_grid.Tiles.Solid,
         color: palette.Color,
     ) void {
         const columns = world_grid.w;
         const first = tile_of(self.cam);
         const last = tile_of(.{ self.cam[0] + self.view[0] - 1, self.cam[1] + self.view[1] - 1 });
         for (first[1]..last[1] + 1) |ty| for (first[0]..last[0] + 1) |tx| {
-            if (!mask[ty * columns + tx]) continue;
+            if (!mask.isSet(ty * columns + tx)) continue;
             const x: f32 = @floatFromInt(tx * layout.tile_px);
             const y: f32 = @floatFromInt(ty * layout.tile_px);
             const edge = layout.tile_px - 1;
-            if (ty > 0 and !mask[(ty - 1) * columns + tx]) self.run(
+            if (ty > 0 and !mask.isSet((ty - 1) * columns + tx)) self.run(
                 .{ x, y },
                 layout.tile_px,
                 false,
                 color,
             );
-            if (ty + 1 < world_grid.h and !mask[(ty + 1) * columns + tx]) {
+            if (ty + 1 < world_grid.h and !mask.isSet((ty + 1) * columns + tx)) {
                 self.run(.{ x, y + edge }, layout.tile_px, false, color);
             }
-            if (tx > 0 and !mask[ty * columns + tx - 1]) self.run(
+            if (tx > 0 and !mask.isSet(ty * columns + tx - 1)) self.run(
                 .{ x, y },
                 layout.tile_px,
                 true,
                 color,
             );
-            if (tx + 1 < columns and !mask[ty * columns + tx + 1]) self.run(
+            if (tx + 1 < columns and !mask.isSet(ty * columns + tx + 1)) self.run(
                 .{ x + edge, y },
                 layout.tile_px,
                 true,

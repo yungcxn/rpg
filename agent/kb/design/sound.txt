@@ -7,6 +7,11 @@ design sound: the user's decisions on sound
 - enemy sounds (2026-12-04, direction a): grounded machinery: relay clacks, gear ratchets,
   servo hiss, steel with a plate partial, hums moving a few semitones at most; no pitch
   sweeps, no melodic beeps, no fire crackle; every robot kind gets its pass.
+- game sounds are only code (2026-11-28, again 2026-12-23): recordings are studied, never shipped.
+- the cyborg's sounds are serious, never playful (the user 2026-12-23, all voices of four rounds
+  refused): the enemies' direction above holds for him too: no melodic beeps, no pitch sweeps, no
+  chip jingles, no jokes of material (war drums, arcade, cork, viper). A level is more mass,
+  damage and room, never a higher note.
 - ambience (2026-11-30, the agent's four taken): live noise beds in the mixer (never loop),
   pitch and gain wander on every one shot, bird songs strung from syllables, places from a
   comptime zone field with a room echo per place, 32 khz and 16 voices.

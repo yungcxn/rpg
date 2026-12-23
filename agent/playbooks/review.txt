@@ -39,6 +39,8 @@ what makes a page judgeable
   many panes: small ones were 1x and unreadable (2026-12-22).
 - per step one look line, what to look at in plain words (the user: "the previews are bad, idk what
   to look at"); motion animated, no image walls, no onion skins, no mixed zoom.
+- a step only the builder understands (what the camera hides, how pieces join) is not a question:
+  decide it, show the finished place and ask if it looks right ("i dont get the 2)", 2026-12-23).
 - a change must be visible at 1x: measured per frame too. A change in a few frames of a loop gets a
   step of only those frames, held, or is closed without a page. Show nothing the user can't see.
 - real timing: ms a frame at game speed (33: a shot every 2 ticks), hold for the last frame, 0 for

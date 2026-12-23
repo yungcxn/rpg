@@ -269,7 +269,7 @@ test "bloodslash: further by level: the great sword reaches past what the first 
     for ([_]u2{ 1, 2, 3 }, [_]i32{ 84, 124, 160 }) |level, reach| {
         for ([_]i32{ reach - 4, reach + 24 }) |dx| {
             var game = armed(level, 60);
-            @memset(&game.solid, false);
+            game.solid = .empty;
             game.mobs.pos[0][0] += fixed.from_px(.{ dx - 60, 0 })[0];
             hold_to(&game, .attack, full);
             for (0..60) |_| game.step(.empty);
@@ -349,7 +349,7 @@ test "bloodslash: let go full every blade flies out and sticks; level 1's only v
 
 test "bloodslash: a shot blade hits what stands past the orbit" {
     var game = armed(3, 96);
-    @memset(&game.solid, false);
+    game.solid = .empty;
     hold_to(&game, .heavy, full + 2);
     try t.expectEqual(@as(u16, hp), game.mobs.hp[0]);
     for (0..60) |_| game.step(.empty);

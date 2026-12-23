@@ -206,13 +206,15 @@ fn hole(series: []const Capture) ?usize {
     return null;
 }
 
-/// the frame least like the first, alone: a move at its fullest, as the strip rests at its start
+/// the frame least like the first, alone: a move at its fullest, as the strip rests at its start;
+/// a frame changed nearly whole is a flash and shows nothing
 pub fn fullest_frame(self: Picture, gpa: std.mem.Allocator) !image.Rgba {
     var fullest: usize = 0;
     var most_px: u32 = 0;
+    const flash_px = self.cell[0] * self.cell[1] * 3 / 4;
     for (1..self.frames) |frame| {
         const changed_px = differing_px(self, frame, self, 0);
-        if (changed_px <= most_px) continue;
+        if (changed_px <= most_px or changed_px > flash_px) continue;
         fullest = frame;
         most_px = changed_px;
     }
@@ -418,4 +420,17 @@ test "the overview shows the frame least like the first" {
     try testing.expectEqual(.{ 8, 8, 7, 7 }, .{
         fullest.w, fullest.h, fullest.at(1, 1)[0], fullest.at(2, 1)[0],
     });
+}
+
+test "the overview passes over a flash" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const gpa = arena.allocator();
+    // 3 frames of 8x8, the second white whole, the third with one px changed
+    const img = try test_frame(gpa, 24, 8, 0);
+    @memset(img.px, 0);
+    for (0..64) |i| img.at(8 + i % 8, i / 8)[0] = 9;
+    img.at(17, 1)[0] = 7;
+    const strip: Picture = .{ .img = img, .cell = .{ 8, 8 }, .frames = 3, .cols = 3 };
+    try testing.expectEqual(7, (try strip.fullest_frame(gpa)).at(1, 1)[0]);
 }

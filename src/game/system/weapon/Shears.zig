@@ -3,7 +3,6 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
-const Fatigue = @import("../../entity/mob/Fatigue.zig");
 const Status = @import("../../entity/Status.zig");
 const fight_hit = @import("../fight/hit.zig");
 const fight_weapon_shears = @import("../../fight/weapon/shears.zig");
@@ -90,14 +89,16 @@ pub fn bite(_: *Shears, context: Context, base: u16, mob: ?usize, from: @Vector(
 fn behind(scene: Scene, i: usize, from: @Vector(2, i32)) bool {
     const off = scene.mobs.middle(i) - from;
     const away = fixed.unit_or(off, .{ 0, 0 });
-    return Fatigue.face_of(away, scene.mobs.face[i]) == .back;
+    const face = scene.mobs.face[i];
+    const along = fixed.dot(away, face);
+    return along > 0 and along >= @abs(fixed.cross(face, away));
 }
 
 /// a cut landed on mob i: a back cut bites with its own sound, and with Snap shut (the
 /// level 3 node) puts its lamp out, a stun stack; the scissor snap grips what it caught, it
 /// stands where it is
 pub fn cut(_: *Shears, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const i = blow.mob;
     const from = blow.from;

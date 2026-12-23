@@ -262,13 +262,13 @@ fn nip(self: *Flick, bats: *Bats, scene: Scene, bat: *Bat) void {
     bat.met.set(i);
     bat.to = Bats.target(scene.mobs, i, from, fan(bat));
     const spec = class.spec(.bats, .light1);
-    const taken = bats.bites.land(scene, i, bat.to, from, .{
+    const bit = bats.bites.land(scene, i, bat.to, from, .{
         .damage = combat.leveled(spec.damage, @intCast(bat.level - 1)),
         .poise = spec.poise,
         .seed = @as(usize, bat.seed) * 5 + bat.hops,
     });
     // off a shell it bounces: no wound, no blood
-    if (taken == 0) return leave(scene, bat);
+    if (!bit) return leave(scene, bat);
     if (bleeding) bats.bites.drink(scene, i, bat.to, 1, 1, 0);
     if (first) Bites.wound(scene, i);
     enter(bat, scene.tick, .nip);

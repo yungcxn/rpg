@@ -53,7 +53,7 @@ pub fn sprite(seen: MobSeen, i: usize) layout.Sprite {
         .open, .stagger => .{ art_mob_pigeonhole.jam.get(dir), 0 },
         .down => .{ art_mob_pigeonhole.shut, 0 },
         .gap, .again, .guard, .flipped, .brace, .hiss, .bang, .vent, .turn => unreachable,
-        .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch => unreachable,
+        .plant, .count, .burst, .cool, .fold, .blind, .roll, .fetch, .own => unreachable,
     };
     const shaking = mobs.state[i] == .open and tick / shake_ticks % 2 == 1;
     const nudge: f32 = if (shaking) 1 else 0;

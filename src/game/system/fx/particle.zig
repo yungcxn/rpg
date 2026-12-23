@@ -182,7 +182,7 @@ pub fn kick_up_ground(
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
     const heel = at + fixed.from_floats(.{ @cos(dir) * lead, @sin(dir) * lead / 2 });
-    if (game_overworld.built.shallow[tile]) {
+    if (game_overworld.built.shallow.isSet(tile)) {
         return parts.spray(.drop, heel, 1, count + 4, dir, spread + 0.9, 0.7, 1.8);
     }
     const under = game_overworld.built.surface[tile];
@@ -211,7 +211,7 @@ pub fn dust_wave(
     speed: f32,
 ) void {
     const tile = game_overworld.tile_index(fixed.px(at));
-    if (game_overworld.built.shallow[tile] or wetness > weather.wet_ground) return;
+    if (game_overworld.built.shallow.isSet(tile) or wetness > weather.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine_particle.view_squash };
@@ -228,7 +228,7 @@ pub fn behind_roll(player: *const Player) f32 {
 pub fn graze(scene: Scene, box: [4]i32) void {
     const at = fixed.middle(box);
     const tile = game_overworld.tile_index(fixed.px(at));
-    if (scene.solid[tile] or game_overworld.built.shallow[tile]) return;
+    if (scene.solid.isSet(tile) or game_overworld.built.shallow.isSet(tile)) return;
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
         scene.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);

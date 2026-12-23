@@ -9,16 +9,11 @@ const world_grid = @import("../world/grid.zig");
 const world_ground = @import("../world/ground.zig");
 const air = @import("../world/air.zig");
 const art_ground = @import("../art/ground.zig");
-const prop = @import("../art/prop.zig");
 const interactable = @import("../entity/interactable.zig");
 const entity_object = @import("../entity/object.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
 pub const Placed = struct { stamp: Stamp, x: i32, y: i32 };
-
-pub const PlacedHouse = struct { at: [2]f32, windows: []const prop.Window, stamp: u8 };
-
-pub const max_houses = 8;
 
 pub const lamp_height = 41;
 
@@ -30,7 +25,6 @@ pub const Overworld = struct {
     flats: []const layout.Sprite,
     standing: []const layout.Sprite,
     stamps: []const Placed,
-    houses: []const PlacedHouse,
     // whole px, the tile corners below as well: where the player starts
     spawn: [2]i32,
     princess: [2]i32,
@@ -39,8 +33,8 @@ pub const Overworld = struct {
     interactable_arg: []const u8,
     obj_pos: []const [2]i32,
     obj_kind: []const entity_object.Id,
-    ledge: [world_grid.w * world_grid.h]bool,
-    shallow: [world_grid.w * world_grid.h]bool,
+    ledge: world_grid.Tiles.Solid,
+    shallow: world_grid.Tiles.Solid,
     surface: [world_grid.w * world_grid.h]world_ground.Surface,
     near: [world_grid.w * world_grid.h]world_ground.Near,
     lamps: []const [2]f32,
@@ -70,11 +64,6 @@ pub const Overworld = struct {
     pub fn map_texels(cells: *const [world_grid.w * world_grid.h][2]u32) []const u32 {
         const flat: [*]const u32 = @ptrCast(cells);
         return flat[0 .. world_grid.w * world_grid.h * 2];
-    }
-
-    pub fn coarse(self: *const Overworld, stamp: usize) bool {
-        for (self.houses) |house| if (house.stamp == stamp) return true;
-        return false;
     }
 
     pub fn is_solid(self: *const Overworld, tx: i32, ty: i32) bool {

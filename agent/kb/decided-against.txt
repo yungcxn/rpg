@@ -153,3 +153,14 @@ looks of the picked mobs (page picked-mobs, the user 2026-12-23; drawn in
   workfiles/art/vampire/passives.py.
 - steps of 8 tiles (page 2026-12-23-high-road; picked: turn, tunnel): two pieces in one line with a
   terrace between; a lift the lake's water drives (a tub fills, sinks, pulls him up).
+- the cable car's ends (page 2026-12-23-missing-pieces; picked: weight): a flat wheel on a tower, a
+  ship's anchor, a dead engine on its track. The back edge (picked: treetops): mist, roads and
+  streams that run in under the rim, terraces.
+
+cards (the user 2026-12-23)
+- Grain Against (a heavy on a hardened face): dropped with the faces; not picked in its place: the
+  next heavy after a crack breaks the whole poise bar, stamina back at the sliver, a crack heals.
+- pirate weapons (2026-12-23, first page): not picked: slow match (fuses under the hat, pistols),
+  the boarding party (drowned men; its cutlass goes on to the feather), powder trail (kegs, burning
+  lines), two on one line (harpoons), dead man's chest, the wedge (two axes), rum and fire, the
+  wreckers' lamp; hat changes by a flip or by fog. Code and strips: git log on art/pirate/.

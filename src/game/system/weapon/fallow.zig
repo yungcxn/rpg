@@ -17,7 +17,7 @@ const turn_gain = Mixer.full * 4 / 5;
 /// a cut landed on mob i: its poison spurts out, the killing cut's too, and a poison stack up
 /// to the level (one more on a weak mob, none on an immune one); the hook also drags it in
 pub fn cut(_: *@This(), context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     const i = blow.mob;
     const from = blow.from;

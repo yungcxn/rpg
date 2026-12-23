@@ -378,6 +378,16 @@ const table: Table = blk: {
         @compileError("mob_pack.bin: " ++ @errorName(err) ++ " (written for another layout?)");
 };
 
+/// tiles of the longest side a frame has
+pub const widest: usize = blk: {
+    @setEvalBranchQuota(100_000);
+    var most: u8 = 0;
+    for (table) |facings| for (facings) |poses| for (poses) |of| {
+        most = @max(most, of.w, of.h);
+    };
+    break :blk most;
+};
+
 /// the frame of a pose the mob has in that facing
 pub fn frame(comptime mob: Mob, facing: Facing, pose: sheet(mob).Pose) Frame {
     return table[@backingInt(mob)][@backingInt(facing)][@backingInt(pose)];

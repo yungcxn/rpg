@@ -231,7 +231,7 @@ pub fn step(self: *Talons, context: Context, _: ?[4]i32) void {
 /// a rake landed on mob i: its mark (the talons' cuts torn across the body, blood or oil out of
 /// them toward the vampire, as the mockup drew it) and a wound (kb/design/forms.txt: look only)
 pub fn cut(self: *Talons, context: Context, blow: Blow) void {
-    if (blow.taken == 0) return;
+    if (!blow.went_in) return;
     const scene = context.scene;
     // felled by his claws or his bite, its wounds burst as it falls
     if (!scene.mobs.alive(blow.mob)) self.open(context, blow.mob, false);

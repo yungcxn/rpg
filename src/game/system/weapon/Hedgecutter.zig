@@ -32,7 +32,7 @@ const snag_bits = 6;
 const wither_bits = 3;
 
 pub const Wall = struct {
-    at: [tiles][2]u8 = @splat(.{ 0, 0 }),
+    at: [tiles][2]u16 = @splat(.{ 0, 0 }),
     // the brambles risen, and those whose tile still has a mob on it
     up: std.StaticBitSet(tiles) = .empty,
     waiting: std.StaticBitSet(tiles) = .empty,
@@ -69,7 +69,7 @@ pub fn fence(self: *const Hedgecutter, solid: *world_grid.Tiles.Solid) void {
     for (self.walls.items) |wall| {
         if (!wall.holds()) continue;
         var up_tiles = wall.up.iterator(.{});
-        while (up_tiles.next()) |k| solid[tile_index(wall.at[k])] = true;
+        while (up_tiles.next()) |k| solid.set(tile_index(wall.at[k]));
     }
 }
 
@@ -101,10 +101,10 @@ pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
         const inside = tile[0] >= 0 and tile[1] >= 0 and tile[0] < world_grid.w and
             tile[1] < world_grid.h;
         if (!inside) continue;
-        const at = [2]u8{ @intCast(tile[0]), @intCast(tile[1]) };
+        const at = [2]u16{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!scene.solid[i] and !game_overworld.built.shallow[i]) wall.waiting.set(k);
+        if (!scene.solid.isSet(i) and !game_overworld.built.shallow.isSet(i)) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
     rise_clear(scene, &wall);
@@ -187,7 +187,7 @@ pub fn cell(wall: Wall, k: usize) u32 {
     return @bitCast(out);
 }
 
-pub fn tile_box(at: [2]u8) [4]i32 {
+pub fn tile_box(at: [2]u16) [4]i32 {
     const tile = layout.tile_px;
     return .{ @as(i32, at[0]) * tile, @as(i32, at[1]) * tile, tile, tile };
 }
@@ -201,6 +201,6 @@ fn grown(box: [4]i32) [4]i32 {
     return .{ box[0] - 1, box[1] - 1, box[2] + 2, box[3] + 2 };
 }
 
-fn tile_index(at: [2]u8) usize {
+fn tile_index(at: [2]u16) usize {
     return @as(usize, at[1]) * world_grid.w + at[0];
 }
