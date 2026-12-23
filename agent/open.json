@@ -113,11 +113,20 @@
           ]
         },
         {
+          "id": "cyborg-voices",
+          "title": "cyborg: two or three new voices for each of the twelve arms, today's beside them",
+          "state": "ready",
+          "notes": [
+            "workshop and agents' brief ready: scratch/cyborg4/sound/r5/brief.txt",
+            "saber, rockets, buster first; layered synth (engine/audio/layered.zig)"
+          ]
+        },
+        {
           "id": "cyborg-weapons-page-4",
           "title": "cyborg: page 4: every arm's sound now beside several new ones; saber smear, buster orbits",
           "state": "ready",
           "notes": [
-            "after cyborg-synth, cyborg-saber-smear, cyborg-buster-orbits",
+            "after cyborg-voices, cyborg-arms-idle; pictures ready: saber smear, buster orbits",
             "wheel and drill as they sound today are liked; saber, rockets, buster are horrible",
             "scratch/cyborg4/round5.txt"
           ]
@@ -133,7 +142,7 @@
         {
           "id": "cyborg-buster-orbits",
           "title": "buster: each small body on an orbit of its own, no ring; the heavy the same, nothing hops",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "light and heavy; the closing claws stay; range.zig girdle, hung_sphere.zig jabs"
           ]
@@ -143,8 +152,8 @@
           "title": "every arm seen while he stands, walks and runs, all twelve",
           "state": "ready",
           "notes": [
-            "today an arm shows only in its moves (player/look.zig arm_body), else the plain idle",
-            "down, up, right; staff and fork are drawn through the pen at any hand point"
+            "at rest he has 8 cells a facing (idle 2, move 6, run the same): 24 hand points in all",
+            "plan: no new bodies, each arm drawn small through the pen at those points; a look a b c?"
           ]
         },
         {
@@ -598,7 +607,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "running",
+      "state": "ready",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -675,14 +684,18 @@
         {
           "id": "picked-fights-2",
           "title": "whole fights, three sides: beekeeper, headless, hag, demon, vultures",
-          "state": "running",
-          "notes": []
+          "state": "done",
+          "notes": [
+            "headless done 12-23: fights/headless, 19 frames; the other four one agent each, to review"
+          ]
         },
         {
           "id": "picked-fights-3",
           "title": "whole fights, three sides: ogre, cobra, sackman, butcher, angler in the suit",
           "state": "ready",
-          "notes": []
+          "notes": [
+            "ogre done 12-23: fights/ogre, 15 body frames; next cobra, sackman, butcher, suit"
+          ]
         },
         {
           "id": "picked-fights-4",
@@ -704,7 +717,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -795,12 +808,13 @@
         {
           "id": "world-old-things-3",
           "title": "world: review page: road up in any length and sideways, wider and calmer bridges",
-          "state": "running",
+          "state": "review",
           "notes": [
             "a into the step | lengths from one repeating set, few tiles, a sideways one too",
             "all three with the mirror | every bridge reflects; a, c wider | 5 tiles, calm colours",
-            "calm line, rings on the mast, coast, giant: taken; water's edge not named, on the page"
-          ]
+            "water's edge not named, on the page; drawn by scratch/world/tiles/page_three.py"
+          ],
+          "page": "2026-12-23-old-things-3"
         },
         {
           "id": "world-tiles",

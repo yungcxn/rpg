@@ -1,4 +1,4 @@
-//! the light's shot: a small burning world, a crust that turns, rings of small bodies round it
+//! the light's shot: a small burning world, a crust that turns, small bodies on orbits round it
 
 const std = @import("std");
 const palette = @import("palette");
@@ -7,6 +7,7 @@ const form_fx = @import("../../fx.zig");
 const ease = @import("engine:ease.zig");
 const kit = @import("../kit.zig");
 const pieces = @import("pieces.zig");
+const orbits = @import("orbits.zig");
 const round = @import("round.zig");
 
 const Color = palette.Color;
@@ -210,50 +211,10 @@ fn cracked(n: [3]f64, turn: f64, lit: f64, stage: usize, skin: [4]Color) Color {
     return if (lit > 0.25) skin[1] else skin[0];
 }
 
-/// the ring a shot wears as saturn does; the clock is one from the load to the hit
-const Girdle = struct {
-    at: [2]f64,
-    stage: usize,
-    t: usize,
-    /// frames since the stage before
-    grown: usize = 9,
-};
-
-const Body = struct { at: [2]f64, near: bool };
-
-/// from the middle to the ring's end; the grass is seen between it and the ball
+/// how far the widest orbit runs from the middle; the grass is seen between a body and the ball
 const wide_of = [round.stages]f64{ 0, 8, 10, 13, 14, 16.5 };
-/// how far it opens to the eye: before the ball its line runs well inside the outline
-const flat_of = [round.stages]f64{ 0, 0.29, 0.26, 0.27, 0.2, 0.25 };
-const tilt = -0.24;
+const size_of = [round.stages]usize{ 0, 0, 0, 1, 1, 2 };
 
-fn on_girdle(g: Girdle, a: f64) Body {
-    const opened = ease.out(.cubic, @min(1, float(g.grown + 1) / 6));
-    const before = if (g.stage < 2) 2 else wide_of[g.stage - 1];
-    const wide = before + (wide_of[g.stage] - before) * opened;
-    const x = @cos(a) * wide;
-    const y = @sin(a) * wide * flat_of[g.stage];
-    // the splinter's middle lies behind its point
-    const middle: f64 = if (g.stage == 3) -1 else 0;
-    return .{ .at = .{
-        @round(g.at[0]) + middle + x * @cos(tilt) - y * @sin(tilt),
-        @min(ground, @round(g.at[1]) + x * @sin(tilt) + y * @cos(tilt)),
-    }, .near = @sin(a) > 0 };
-}
-
-/// the newest body parts from the first, then all stand evenly
-fn spacing(g: Girdle) f64 {
-    const count = float(g.stage);
-    if (g.stage < 2) return tau;
-    const spread = ease.out(.cubic, @min(1, float(g.grown + 1) / 6));
-    return tau / (count - 1) + (tau / count - tau / (count - 1)) * spread;
-}
-
-fn angle_of(g: Girdle, k: usize) f64 {
-    return float(g.t) * 0.45 + float(k) * spacing(g);
-}
-
-/// a ring's light, before the ball, at its near ends and behind; and its bodies'
 const lights = [round.stages][3]Color{
     .{ .snow, .sand, .orange },
     .{ .snow, .sand, .orange },
@@ -263,72 +224,25 @@ const lights = [round.stages][3]Color{
     .{ .snow, .peach, .pink },
 };
 
-const bead_rows = [_][]const []const u8{
-    &.{ ".kk.", "kwbk", "kbdk", ".kk." },
-    &.{ ".kkk.", "kwwbk", "kwbbk", "kbbdk", ".kkk." },
-    &.{ "..kk..", ".kwwk.", "kwwbbk", "kwbbdk", ".kbdk.", "..kk.." },
-};
-const bead_of = [round.stages]usize{ 0, 0, 0, 1, 1, 2 };
-
-fn bead(c: Canvas, at: [2]f64, stage: usize) void {
-    const light = lights[stage];
-    for (bead_rows[bead_of[stage]], 0..) |row, j| for (row, 0..) |cell, i| {
-        const tone: Color = switch (cell) {
-            'k' => .ink,
-            'w' => light[0],
-            'b' => light[1],
-            'd' => light[2],
-            else => continue,
-        };
-        c.put(at[0] + float(i) - 2, at[1] + float(j) - 2, tone);
+/// a body a stage; the clock is one from the load to the hit, `grown` counts from the stage before
+fn swarm(at: [2]f64, stage: usize, t: usize, grown: usize) orbits.Swarm {
+    const opened = ease.out(.cubic, @min(1, float(grown + 1) / 6));
+    const before = if (stage < 2) wide_of[stage] else wide_of[stage - 1];
+    // the splinter's middle lies behind its point
+    const middle: f64 = if (stage == 3) -1 else 0;
+    return .{
+        .at = .{ @round(at[0]) + middle, @round(at[1]) },
+        .count = stage,
+        .t = float(t),
+        .wide = before + (wide_of[stage] - before) * opened,
+        .newest = grown,
+        .light = lights[stage],
+        .dim = skins[stage][0],
+        .size = size_of[stage],
     };
 }
 
-fn on_ball(g: Girdle, px: [2]f64) bool {
-    const r = radius[g.stage] + 0.3;
-    return std.math.hypot(px[0] - @round(g.at[0]), px[1] - @round(g.at[1])) < r;
-}
-
-/// one half of the ring: a thin flat ellipse, white where it runs before the ball, with its shadow
-/// on it
-fn girdle(c: Canvas, g: Girdle, near: bool) void {
-    const light = lights[g.stage];
-    const dark = skins[g.stage][0];
-    const steps = 160;
-    var line: [steps][2]f64 = undefined;
-    var angles: [steps]f64 = undefined;
-    var n: usize = 0;
-    for (0..steps) |j| {
-        const a = float(j) / steps * tau;
-        const on = on_girdle(g, a).at;
-        const px = [2]f64{ @round(on[0]), @round(on[1]) };
-        if (n > 0 and px[0] == line[n - 1][0] and px[1] == line[n - 1][1]) continue;
-        // no corners: a px that only turns the line is left out
-        if (n > 1 and @abs(px[0] - line[n - 2][0]) == 1 and
-            @abs(px[1] - line[n - 2][1]) == 1) n -= 1;
-        line[n] = px;
-        angles[n] = a;
-        n += 1;
-    }
-    for (line[0..n], angles[0..n]) |px, a| {
-        if ((@sin(a) > 0) != near) continue;
-        const before = near and on_ball(g, px);
-        // small balls have no room for a shadow; the crusts of the last two hold white of their
-        // own, so theirs is broader
-        if (before and g.stage > 2) {
-            c.put(px[0], px[1] + 1, .ink);
-            if (g.stage > 3) for ([2]f64{ -1, 2 }) |off| {
-                if (on_ball(g, .{ px[0], px[1] + off })) c.put(px[0], px[1] + off, dark);
-            };
-        }
-        c.put(px[0], px[1], light[2 - @as(usize, @intFromBool(near)) - @intFromBool(before)]);
-    }
-    for (0..g.stage) |k| {
-        const body = on_girdle(g, angle_of(g, k));
-        if (body.near != near) continue;
-        bead(c, .{ @round(body.at[0]), @round(body.at[1]) }, g.stage);
-    }
-}
+const settled = 9;
 
 fn held(c: Canvas, h: round.Held) void {
     const ramp = round.ramps[h.stage];
@@ -342,12 +256,12 @@ fn held(c: Canvas, h: round.Held) void {
         const at = [2]f64{ h.at[0] + @cos(a) * d, h.at[1] + @sin(a) * d * 0.8 };
         if (at[1] < ground) pieces.sliver(c, at, a + 1.4, 2 + float(k % 2), &.{ ramp[0], ramp[1] });
     }
-    const g: Girdle = .{ .at = h.at, .stage = h.stage, .t = h.t, .grown = h.age };
-    girdle(c, g, false);
+    const bodies = swarm(h.at, h.stage, h.t, h.age);
+    orbits.draw(c, bodies, false);
     if (h.stage == 3) {
         shard(c, h.at, h.t, grown);
     } else globe(c, h.at, h.stage, float(h.t) * 0.22, grown);
-    girdle(c, g, true);
+    orbits.draw(c, bodies, true);
 }
 
 fn birth(c: Canvas, f: round.Fly) void {
@@ -408,16 +322,17 @@ fn fly(c: Canvas, f: round.Fly) void {
     const r = radius[f.stage];
     const long = @min(f.at[0] - f.from[0] + r + 3, 5 + float(f.stage) * 7);
     if (f.stage >= 3) kit.glow(c, f.at[0] - 3, 6 + float(f.stage) * 3, ramp[1]);
-    const g: Girdle = .{ .at = f.at, .stage = f.stage, .t = f.t };
+    var bodies = swarm(f.at, f.stage, f.t, settled);
+    bodies.speed = f.speed;
     // the shard's outline stays free of its flame
     const root: f64 = if (f.stage == 3) 6 else 0;
     wisps(c, .{ f.at[0] - root, f.at[1] }, r, @max(2, long - root), f);
     shed(c, f);
-    girdle(c, g, false);
+    orbits.draw(c, bodies, false);
     if (f.stage == 3) {
         shard(c, f.at, f.t, 1);
     } else globe(c, f.at, f.stage, float(f.t) * 0.4, 1);
-    // the air pressed white before it; where a ring runs its ends stand free on the grass
+    // the air pressed white before it; where bodies run they stand free on the grass
     if (f.stage == 0) {
         const press = @min(1.2, f.speed / 7);
         var a: f64 = -press;
@@ -425,7 +340,7 @@ fn fly(c: Canvas, f: round.Fly) void {
             c.put(f.at[0] + @cos(a) * (r + 2), f.at[1] + @sin(a) * (r + 2), .snow);
         }
     }
-    girdle(c, g, true);
+    orbits.draw(c, bodies, true);
 }
 
 /// what a stage loses on its way, its own matter each: grit, ice, sparks, vapour, plates
@@ -493,14 +408,14 @@ fn hit(c: Canvas, h: round.Hit) void {
     const stands: usize = if (h.stage == 0) 0 else pressed;
     const touch = [2]f64{ h.at[0] + radius[h.stage], h.at[1] };
     const colors = [_]Color{ .snow, ramp[2], ramp[1], ramp[0] };
-    const g: Girdle = .{ .at = .{ h.at[0] + 1, h.at[1] }, .stage = h.stage, .t = h.t };
+    const bodies = swarm(.{ h.at[0] + 1, h.at[1] }, h.stage, h.t, settled);
     if (h.age < stands) {
-        girdle(c, g, false);
+        orbits.draw(c, bodies, false);
         // stopped by the shell, squeezed against it, the grit flies back off the touch
         if (h.stage == 3) {
             shard(c, .{ h.at[0] + 1, h.at[1] }, h.t, 1);
         } else globe(c, .{ h.at[0] + 1, h.at[1] }, h.stage, float(h.t) * 0.4, 1);
-        girdle(c, g, true);
+        orbits.draw(c, bodies, true);
         form_fx.star(c, touch[0] + 1, touch[1], 3, 5 + size, &.{ .snow, ramp[2] });
     }
     kit.sparks(c, touch, h.age, h.stage + 2, .{
@@ -518,8 +433,8 @@ fn hit(c: Canvas, h: round.Hit) void {
     if (h.stage >= 3 and age >= 2) smoke(c, at, age, h.stage);
     crust(c, at, age, h.stage);
     if (h.stage == 1) grit(c, h, at);
-    // its bodies did not stop with it: they leave the ring, swing in round the foe and land,
-    // two at a time off the last rings
+    // its bodies did not stop with it: they leave their orbits, swing in round the foe
+    // and land, two at a time off the last stages
     const mid = [2]f64{ h.mob, ground - 8 };
     for (0..moons[h.stage]) |beat| {
         const lands = beat_at(h.stage, beat + 1, h.heavy);
@@ -537,10 +452,10 @@ fn hit(c: Canvas, h: round.Hit) void {
         for (0..5) |j| {
             const late = float(4 - j) * 0.6;
             const u = 1 - (float(lands - h.age) + late) / float(lands - stands + 1);
-            const off = on_girdle(g, angle_of(g, k)).at;
+            const off = orbits.place(bodies, k, 0).at;
             const to = moon_in(mid, float(beat) + mate, 1 - u, size);
             const spot = kit.mix(off, to, @floatCast(ease.smoothstep(@floatCast(u * 1.7))));
-            if (j == 4) bead(c, .{ @round(spot[0]), @round(spot[1]) }, h.stage) else {
+            if (j == 4) orbits.bead(c, spot, lights[h.stage], size_of[h.stage]) else {
                 c.disc(spot[0], spot[1], 1.8 - late * 0.5, ramp[2 - (3 - j) / 2], 1);
             }
         }

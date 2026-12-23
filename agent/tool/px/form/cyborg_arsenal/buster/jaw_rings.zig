@@ -1,4 +1,4 @@
-//! the rings of the hung sphere: thrown hoops, the breaking of one, the blades they end as
+//! the claws that close on the hung sphere, let slip, and the blades of its burst
 
 const std = @import("std");
 const palette = @import("palette");
@@ -13,52 +13,6 @@ const float = form_fx.float;
 const noise = form_fx.noise;
 const ground = form_fx.ground;
 const tau = std.math.tau;
-
-pub const Hoop = struct {
-    r: f64,
-    flat: f64,
-    lean: f64,
-    spin: f64,
-    toothed: bool = false,
-    hot: bool = false,
-    /// how far its teeth stand out
-    bites: f64 = 4.4,
-    /// only the half in front of what it lies round
-    near: bool = false,
-    /// the level's light on its lower edge
-    edge: Color = .rust,
-};
-
-/// a ring thrown like a quoit: brass, edged dark, the grass seen through it, a glint running round
-pub fn hoop(c: Canvas, at: [2]f64, how: Hoop) void {
-    const steps: usize = @intFromFloat(how.r * 9);
-    if (how.toothed) for (0..6) |k| {
-        const a = how.spin + float(k) * tau / 6;
-        if (how.near and @sin(a) < 0) continue;
-        const root = rim(at, how, a, 0);
-        kit.bar(c, root, rim(at, how, a + 0.3, how.bites), 5, 1.6, &.{.ink});
-        kit.bar(c, root, rim(at, how, a + 0.26, how.bites - 1.2), 2.6, 0.8, &.{.sand});
-    };
-    for (0..steps) |s| {
-        const a = float(s) / float(steps) * tau;
-        const on = rim(at, how, a, 0);
-        if (on[1] > ground + 2 or (how.near and @sin(a) < 0)) continue;
-        for (0..3) |j| for (0..3) |i| {
-            if (i != 1 and j != 1) continue;
-            c.put(on[0] + float(i) - 1, on[1] + float(j) - 1, .ink);
-        };
-    }
-    for (0..steps) |s| {
-        const a = float(s) / float(steps) * tau;
-        const on = rim(at, how, a, 0);
-        if (on[1] > ground + 2 or (how.near and @sin(a) < 0)) continue;
-        const glint = @cos(a - how.spin) > 0.8;
-        const under: Color = if (@sin(a) > 0.35) .orange else .sand;
-        c.put(on[0], on[1], if (glint or how.hot) .snow else under);
-        // its near side is broader
-        if (@sin(a) > 0.2) c.put(on[0], on[1] + 1, if (how.hot) .sand else how.edge);
-    }
-}
 
 pub const Jaw = struct {
     r: f64,
@@ -106,28 +60,6 @@ pub fn slipped(c: Canvas, at: [2]f64, age: usize) void {
         if (go.lies and age > 12) continue;
         const turn = if (go.lies) 0 else way + tau / 4.0 + float(age) * 0.16;
         pieces.shell(c, go.at, turn, 5, .{ .rust, .wine, .ink });
-    }
-}
-
-fn rim(at: [2]f64, how: Hoop, a: f64, out: f64) [2]f64 {
-    const x = @cos(a) * (how.r + out);
-    const y = @sin(a) * (how.r * how.flat + out);
-    return .{
-        at[0] + x * @cos(how.lean) - y * @sin(how.lean),
-        at[1] + x * @sin(how.lean) + y * @cos(how.lean),
-    };
-}
-
-/// a ring that has done its blow: two dark halves, one hops off, one drops
-pub fn snapped(c: Canvas, at: [2]f64, age: usize) void {
-    if (age > 13) return;
-    for (0..2) |half| {
-        const side: f64 = if (half == 0) -1 else 1;
-        const from = [2]f64{ at[0] - 4, at[1] + side * 8 };
-        const go = pieces.flung(from, if (half == 0) -2.3 else 2.8, 2.2, 0.4, float(age));
-        const turn = if (go.lies) 0 else side * (0.3 + float(age) * 0.35);
-        if (go.lies and age > 10) continue;
-        pieces.shell(c, go.at, turn, 6, .{ .orange, .rust, .ink });
     }
 }
 

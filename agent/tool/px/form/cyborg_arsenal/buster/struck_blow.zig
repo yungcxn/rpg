@@ -26,8 +26,8 @@ fn reach(kind: Kind) [2]f64 {
 /// from the fist's mark to the sphere's middle while the knuckles sink into it
 pub fn hangs_off(kind: Kind) [2]f64 {
     return switch (kind) {
-        .straight => .{ 17, 1 },
-        .back_fist => .{ 17, 2 },
+        .straight => .{ 17, -4 },
+        .back_fist => .{ 17, -2 },
         .hook => .{ 16, -5 },
     };
 }
