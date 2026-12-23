@@ -86,3 +86,20 @@ kb/design/world.txt.
 2026-12-23 yes the coast at low and high water, the felled giant both ways: "good", "good"
 2026-12-23 yes japanese bridges, of red bow, crooked planks, moon bridge: "all three with the mirror
   in water its really nice! and safe colored variants of A and C. bridge A and C can be wider tho"
+2026-12-23 mixed the road up, of 2, 4, 6 tiles high and 4 with a flat rest: "lets allow 2 tiles high
+  and 4, and if higher we need other structures or them appended. not the bigger thats buggy and i
+  dont like"
+2026-12-23 yes the road up sideways, of a step looking to the side and one looking at you: "2 right
+  is well done" (along a step that looks at you)
+2026-12-23 yes the wide bow, of red, brown, dark: "the bow is nice, red is what i wanted it fit
+  nicer"; the wide moon bridge, of blue, sandstone, mossy: "bluestone and sandstone is what you
+  should keep"
+2026-12-23 yes "water edge and 5) are well done aswell" (the line inside one tile on sea, river and
+  lake; the crooked planks with their mirror)
+2026-12-23 mixed steps of 8 tiles, of terraces, turn, tunnel, water lift: "tunnel and turn is
+  nice. add them, but i dont get the ground color change it bugs on edges look at that pls" (low
+  land lime, high land green, cut hard where a way starts; now one ground)
+2026-12-23 yes one ground at every height: "better. id like to have ground changes due to
+  environment and not due to stairs you know"
+2026-12-23 wish the build: "start implementation and finding spawn, repositioning current ingame
+  objects and pls get rid of current houses"

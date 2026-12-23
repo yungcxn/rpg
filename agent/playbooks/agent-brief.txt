@@ -22,6 +22,8 @@ rules an edit agent gets word for word:
   never fix or revert it.
 - one build of your own at a time; no gate, no golden bless, no perf run, no --stay game (one
   socket). ctl --launch --offscreen or --headless with --no-build after your own install.
+- no command that waits for input: no bare cat > file, no read, a heredoc or </dev/null instead (one
+  such cat hung a shell for hours 2026-12-23). Before the report: no shell of yours still runs.
 - no git writes, no network, no agents of your own. Delete only what you made; scratch only under
   agent/scratch/<part>/.
 - zig fmt, textlint, style, layer, dead clean for your files; new logic ships with its tests.

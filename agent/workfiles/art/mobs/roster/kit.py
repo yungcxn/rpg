@@ -241,6 +241,10 @@ def sheet(script, F, cols=0):                                 # every frame the 
         else: rows.setdefault(8, []).append(n)
     box = lambda n: (min(x for x, _ in F[n].px), min(y for _, y in F[n].px), max(x for x, _ in F[n].px), max(y for _, y in F[n].px))
     lines = [rows[k] for k in sorted(rows, key=lambda k: 9 if k == '~fx' else k)]; W = H = 4; spots = []
+    if '~fx' in rows:                                          # the small ones wrap at the width of the bodies' rows
+        wide = lambda l: sum(box(n)[2] - box(n)[0] + 6 for n in l); most = max([300, *map(wide, lines[:-1])]); small = [[]]
+        for n in lines.pop(): small.append([n]) if small[-1] and wide(small[-1] + [n]) > most else small[-1].append(n)
+        lines += small
     for l in lines:
         up = max(-box(n)[1] for n in l); down = max(box(n)[3] for n in l); x = 5
         for n in l: b = box(n); spots.append((n, x - b[0], H + up)); x += b[2] - b[0] + 6

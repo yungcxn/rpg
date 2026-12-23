@@ -151,3 +151,5 @@ looks of the picked mobs (page picked-mobs, the user 2026-12-23; drawn in
   spilled blood (a lost stack lies 4 s), the wrong shadow (who stands in it is blind), one last blow
   (drunk dry it strikes its own), not dead yet (runs as blood into a wounded foe), the stare. Drawn:
   workfiles/art/vampire/passives.py.
+- steps of 8 tiles (page 2026-12-23-high-road; picked: turn, tunnel): two pieces in one line with a
+  terrace between; a lift the lake's water drives (a tub fills, sinks, pulls him up).

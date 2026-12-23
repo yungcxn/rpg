@@ -99,7 +99,18 @@ design world: the user's decisions on mobs, creatures and the world
   lower as it climbs; any length from one small repeating set, and a sideways one. The mast ends in
   rings that hum. The coast and the felled giant stay as shown. Japanese bridges: the red bow, the
   crooked planks and the stone moon bridge, each with its reflection in the water; bow and moon
-  bridge wider, and in calm colours too, for places where red or blue would shout.
+  bridge wider. Colours (round 3): the bow red only, the moon bridge blue stone or sandstone.
+- the road up, round 3 (the user 2026-12-23): one piece climbs 2 or 4 tiles, never more. Higher is
+  pieces one after another or another structure. Sideways only along a step that looks at you; one
+  that looks left or right gets no road up. Picks: world-road-up-2, -4, -along.
+- steps higher than 4 (the user 2026-12-23): a turn on the face (along, a flat landing, back) or a
+  tunnel, dark inside, that comes out of a green mound on top. Picks: world-turn, world-tunnel.
+- one ground colour at every height (2026-12-23, after "i dont get the ground color change"): only
+  the rock tells the height, shade is his hatch, never a solid band. The ground changes colour only
+  from one region to the next, over the soft painted edge. Road edges meet where a way starts.
+  Accepted (the user 2026-12-23): the ground changes with the environment, never with a step.
+- today's houses go (the user 2026-12-23), out of the map, the code and the sheet; the spawn and
+  every placed object get a new place in the wider land.
 - one camera for the land (2026-12-23, after "perspective is off" on three steps of a page): the
   ground is seen from above at full size, height goes straight up the screen. So a face to the south
   shows, a face to the north, east or west never does; every solid thing shows its top; what stands

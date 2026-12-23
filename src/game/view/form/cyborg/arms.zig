@@ -9,6 +9,7 @@ const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const arm_band = @import("../../../art/form/cyborg/arm_band.zig");
 const Hands = @import("../../../art/form/cyborg/Hands.zig");
+const at_rest = @import("at_rest.zig");
 const player_look = @import("../../../player/look.zig");
 
 const files = std.EnumArray(arm_band.Arm, type).init(.{
@@ -29,7 +30,7 @@ const arms = std.enums.values(arm_band.Arm);
 
 // a swap keeps the last arm's effects flying beside the next one's
 pub const max_sprites = blk: {
-    var sum: usize = 0;
+    var sum: usize = at_rest.max_sprites;
     for (arms) |arm| sum += files.get(arm).max_sprites;
     break :blk sum;
 };
@@ -48,6 +49,8 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
         layer.begin(cam);
         file.add(sorted, &layer, game, body, cull.bottom(on_ground));
     }
+    layer.begin(cam);
+    at_rest.add(sorted, &layer, game, body, cull.bottom(on_ground));
 }
 
 /// mob i's sprite raised while an arm holds or throws it; an arm that lifts none has no `lift`

@@ -26,7 +26,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 13:25",
       "after": [],
       "notes": [
@@ -115,7 +115,7 @@
         {
           "id": "cyborg-voices",
           "title": "cyborg: two or three new voices for each of the twelve arms, today's beside them",
-          "state": "ready",
+          "state": "running",
           "notes": [
             "workshop and agents' brief ready: scratch/cyborg4/sound/r5/brief.txt",
             "saber, rockets, buster first; layered synth (engine/audio/layered.zig)"
@@ -150,10 +150,11 @@
         {
           "id": "cyborg-arms-idle",
           "title": "every arm seen while he stands, walks and runs, all twelve",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "at rest he has 8 cells a facing (idle 2, move 6, run the same): 24 hand points in all",
-            "plan: no new bodies, each arm drawn small through the pen at those points; a look a b c?"
+            "all twelve in game: view/form/cyborg/at_rest.zig, art/form/cyborg/rest.zig",
+            "three ways (const way): a in hand (on), b on his back, c drawn in: page 4",
+            "left: perf ab, dash and night looked at, the two ways not picked deleted"
           ]
         },
         {
@@ -607,7 +608,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "ready",
+      "state": "review",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -692,7 +693,7 @@
         {
           "id": "picked-fights-3",
           "title": "whole fights, three sides: ogre, cobra, sackman, butcher, angler in the suit",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "ogre done 12-23: fights/ogre, 15 body frames; next cobra, sackman, butcher, suit"
           ]
@@ -700,8 +701,19 @@
         {
           "id": "picked-fights-4",
           "title": "whole fights, three sides: gunslinger, lumberjack, cursed (3 levels), cowboy, imps",
-          "state": "ready",
+          "state": "done",
           "notes": []
+        },
+        {
+          "id": "mob-whole-fights-page",
+          "title": "review page: eighteen whole fights, three sides, frames of each beside it",
+          "state": "review",
+          "notes": [
+            "asked: which fights stand, what to change; mecha and hellhound were on mob-kills",
+            "films and spec: scratch/mobs/page_fights.py; places a mob: scratch/mobs/places.txt",
+            "code order proposed by world 12-23: cyborg, world, mobs; the user decides"
+          ],
+          "page": "2026-12-23-mob-whole-fights"
         },
         {
           "id": "flesh-mob-builds",
@@ -717,7 +729,7 @@
       "id": "wider-world",
       "title": "wider world: more land, ground, trees, old things and air",
       "topic": "world",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-23 14:30",
       "after": [],
       "notes": [
@@ -808,13 +820,41 @@
         {
           "id": "world-old-things-3",
           "title": "world: review page: road up in any length and sideways, wider and calmer bridges",
-          "state": "review",
+          "state": "done",
           "notes": [
             "a into the step | lengths from one repeating set, few tiles, a sideways one too",
             "all three with the mirror | every bridge reflects; a, c wider | 5 tiles, calm colours",
             "water's edge not named, on the page; drawn by scratch/world/tiles/page_three.py"
-          ],
-          "page": "2026-12-23-old-things-3"
+          ]
+        },
+        {
+          "id": "world-high-road",
+          "title": "world: review page: steps higher than 4 tiles: pieces one after another, structures",
+          "state": "done",
+          "notes": [
+            "his words: higher needs other structures or them appended; the 6 high one is out",
+            "a two pieces and a terrace, b a turn, c a tunnel, d a water lift; my picks a, d",
+            "no stairs, leaning giant, heap (refused); drawn by scratch/world/tiles/high4.py"
+          ]
+        },
+        {
+          "id": "world-one-ground",
+          "title": "world: review page: one ground colour at every height, clean edges of the ways up",
+          "state": "done",
+          "notes": [
+            "tunnel and turn nice, add them | picks/world-tunnel, world-turn, built with world-tiles",
+            "ground colour change bugs on edges | one ground, hatch shade, road edges meet",
+            "drawn by scratch/world/tiles/high4.py, ways3.py"
+          ]
+        },
+        {
+          "id": "world-no-houses",
+          "title": "world: today's houses out: map, locked door, lit windows, sheet cells, their tests",
+          "state": "ready",
+          "notes": [
+            "needs the code seat, first step of the build; map.zig 110-113, prop.zig houses",
+            "Builder, bake, baked max_houses; view/world/night.zig, light.zig; test_overworld.zig"
+          ]
         },
         {
           "id": "world-tiles",
@@ -829,6 +869,15 @@
           "id": "world-map-size",
           "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
           "state": "ready"
+        },
+        {
+          "id": "world-places",
+          "title": "world: a place in the new land for the spawn, every object, mob and pickup of today",
+          "state": "ready",
+          "notes": [
+            "no code: a table and a picture on picks/world-cape-map.png; old list: map.zig 60-157",
+            "each mob where it belongs; asked the mobs session for agent/scratch/mobs/places.txt"
+          ]
         },
         {
           "id": "world-land",
