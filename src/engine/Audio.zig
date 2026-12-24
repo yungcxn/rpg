@@ -7,6 +7,7 @@ const maker_call = @import("engine:audio/maker/call.zig");
 const engine_perf = @import("engine:perf.zig");
 const audio_synth = @import("engine:audio/synth.zig");
 const maker_bed = @import("engine:audio/maker/bed.zig");
+const Held = @import("engine:audio/Held.zig");
 
 const Audio = @This();
 
@@ -57,6 +58,7 @@ const Heard = struct {
     bed_level: [maker_bed.max]std.atomic.Value(u32) align(std.atomic.cache_line) =
         @splat(.init(0)),
     room: std.atomic.Value(u32) = .init(pack_room(.{})),
+    held: [Held.max]std.atomic.Value(u64) = @splat(.init(@bitCast(Held.Want{}))),
     // only the game thread counts and takes it
     ring_drops: u32 = 0,
 };
@@ -225,10 +227,16 @@ pub fn play_call(self: *Audio, e: maker_call.Event) void {
 
 // each store only on a change: an unchanged line stays in the mix thread's cache
 pub fn set_levels(self: *Audio, levels: *const [maker_bed.max]Mixer.Level) void {
-    for (levels, &self.heard.bed_level) |level, *shared| store_changed(shared, pack_level(level));
+    for (levels, &self.heard.bed_level) |level, *shared| {
+        store_changed(u32, shared, pack_level(level));
+    }
 }
 
-fn store_changed(shared: *std.atomic.Value(u32), word: u32) void {
+pub fn set_held(self: *Audio, wants: *const [Held.max]Held.Want) void {
+    for (wants, &self.heard.held) |want, *shared| store_changed(u64, shared, @bitCast(want));
+}
+
+fn store_changed(comptime Word: type, shared: *std.atomic.Value(Word), word: Word) void {
     if (shared.load(.monotonic) != word) shared.store(word, .monotonic);
 }
 
@@ -237,7 +245,7 @@ fn pack_level(l: Mixer.Level) u32 {
 }
 
 pub fn set_room(self: *Audio, r: Mixer.Room) void {
-    store_changed(&self.heard.room, pack_room(r));
+    store_changed(u32, &self.heard.room, pack_room(r));
 }
 
 fn byte(share: f32) u32 {
@@ -352,6 +360,9 @@ fn feed_mixer(self: *Audio) void {
             .pan = @bitCast(@as(u8, @truncate(word >> 8))),
             .drive = @truncate(word >> 16),
         };
+    }
+    for (&self.mixer.held, &self.heard.held) |*held, *word| {
+        held.want = @bitCast(word.load(.monotonic));
     }
     self.mixer.room = unpack_room(self.heard.room.load(.monotonic));
     if (self.mixer.stolen_voices > 0) {

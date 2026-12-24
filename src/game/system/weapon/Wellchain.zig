@@ -386,7 +386,7 @@ fn slam(scene: Scene, box: [4]i32) void {
     const at = fixed.middle(box) + fixed.from_px(bite);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         at,
         0,
         std.math.pi * 2,
@@ -394,7 +394,7 @@ fn slam(scene: Scene, box: [4]i32) void {
     );
     system_fx_particle.dust_wave(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         at,
         slam_motes,
         slam_wave_speed,

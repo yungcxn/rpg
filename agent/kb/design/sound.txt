@@ -15,6 +15,9 @@ design sound: the user's decisions on sound
 - the cyborg's arms (the user 2026-12-23, page 6 refused whole): every charge stage and every
   projectile has a sound of its own. All arms are made again, in this order: retro games
   researched, the game's own sound base read, then the sounds (cyborg-sound-research on).
+- a held voice (the user 2026-12-24, q and a, against a charge made live or no change): the mixer
+  loops a finished sound while it is held, bends it, and cuts it the moment the shot fires; for
+  every form. The next page: all twelve arms and the rockets, "all done at once".
 - ambience (2026-11-30, the agent's four taken): live noise beds in the mixer (never loop),
   pitch and gain wander on every one shot, bird songs strung from syllables, places from a
   comptime zone field with a room echo per place, 32 khz and 16 voices.

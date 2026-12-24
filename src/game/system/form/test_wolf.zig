@@ -196,7 +196,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     var howls: u32 = 0;
     for (0..12) |i| {
         var game = Game.init_plain();
-        game.set_hour(23);
+        game.counters.set_hour(23);
         game.weather_forced = .{};
         game.player.form = .wolf;
         game.mobs.n = 0;
@@ -218,7 +218,7 @@ test "the howl comes back off the trees; at night a far fox answers one in three
     }
     try t.expect(answered >= 2 and answered <= 7);
     var noon = Game.init_plain();
-    noon.set_hour(12);
+    noon.counters.set_hour(12);
     noon.weather_forced = .{};
     noon.player.form = .wolf;
     noon.mobs.n = 0;

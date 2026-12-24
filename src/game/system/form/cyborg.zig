@@ -46,13 +46,21 @@ pub fn release_sound(weapon: combat.Weapon, move: combat.Move) ?recipe.Id {
 // a stage's loading over the one before: a whole step, in Mixer.pitch_unit
 const level_step = 31;
 
-// the hold: the arm loading as it reaches each stage, a whole step higher each
+// the held voice his load sounds on
+const load_voice = 0;
+
+// the hold: the arm loading as it reaches each stage, a whole step higher each; the shot cuts it
 pub fn hold(scene: Scene) void {
     const player = scene.player;
     const stage = player.charge_stage();
-    if (stage == 0 or player.arms.charge != load.at[stage - 1]) return;
+    if (stage == 0) return;
     const pitch: i8 = @intCast(@as(i16, stage - 1) * level_step);
-    scene.put(.cyborg_charge, Mixer.full, 0, pitch);
+    scene.sounds.held[load_voice] = .{
+        .head = @backingInt(recipe.Id.cyborg_charge),
+        .gain = Mixer.full,
+        .pitch = pitch,
+        .take = stage,
+    };
 }
 
 test "every release has its stage's own sound, cannon and punch apart" {

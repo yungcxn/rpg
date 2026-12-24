@@ -49,11 +49,11 @@ test "the ground soaks up in rain and dries slowly after" {
     var game = Game.init_plain();
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
     for (0..700) |_| game.step(.empty);
-    try t.expect(game.vitals.wetness > weather.wet_full * 95 / 100);
+    try t.expect(game.counters.wetness > weather.wet_full * 95 / 100);
     game.weather_forced = .{};
     for (0..lighting.ticks_per_hour) |_| game.step(.empty);
-    const wetness = game.vitals.wetness;
+    const wetness = game.counters.wetness;
     try t.expect(wetness > weather.wet_full * 3 / 10 and wetness < weather.wet_full * 7 / 10);
     for (0..2 * lighting.ticks_per_hour) |_| game.step(.empty);
-    try t.expectEqual(0, game.vitals.wetness);
+    try t.expectEqual(0, game.counters.wetness);
 }

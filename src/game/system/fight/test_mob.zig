@@ -336,7 +336,7 @@ test "a bang breaks the bar of a mob in its cone and hurts it; the birds keep qu
 test "at night a banger holds its fire" {
     const t = std.testing;
     var game = Game.init_plain();
-    game.day_tick = 23 * lighting.ticks_per_hour;
+    game.counters.day_tick = 23 * lighting.ticks_per_hour;
     lone_banger(&game, .{ 0, 40 });
     for (0..400) |_| game.step(.empty);
     try t.expect(game.mobs.state[0] == .brace and game.vitals.health == Skilltree.start_health);

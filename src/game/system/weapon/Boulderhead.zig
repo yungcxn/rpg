@@ -232,7 +232,7 @@ fn open_to(scene: Scene, crack: Crack, to: i32) i32 {
 fn meets_wall(scene: Scene, crack: Crack, along: i32) void {
     const front = front_of(crack, along);
     const back = fixed.angle_of(-crack.way);
-    system_fx_particle.kick_up_ground(scene.parts, scene.vitals.wetness, front, back, 1.2, 4);
+    system_fx_particle.kick_up_ground(scene.parts, scene.wetness, front, back, 1.2, 4);
     scene.parts.spray(.clod, front, 1, wall_clods, back, 1.0, 1.2, 1.4);
     scene.parts.burst(.dust, front, 1, wall_clods, 0.8, 0.3);
     scene.play_at(.boulderhead_crack_wall, front[0]);
@@ -408,7 +408,7 @@ const crack_step = 2;
 fn ground_blow(scene: Scene, at: @Vector(2, i32), clods: usize, jolt: u8) void {
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         at,
         0,
         std.math.pi * 2,
@@ -435,7 +435,7 @@ fn lay_crack(scene: Scene, crack: Crack, to: i32) void {
     const front = front_of(crack, to);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         front,
         fixed.angle_of(crack.way),
         0.9,

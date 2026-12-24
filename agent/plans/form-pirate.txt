@@ -1,18 +1,13 @@
-plan form-pirate: the pirate's weapons (job pirate-form), round 2, 2026-12-23. Round 1 (fifteen
-sets) is answered: taste/forms.txt "the pirate's weapons", decisions kb/design/forms.txt. Decided:
-one body, the cloth under his hat low to his eyes, the hat change is the bow through black water,
-each weapon a hat of its own: tricorn the flag, bicorn the gun, navy the anchor, feather cutlass
-and pistol, scarf the captain of the seas. Open: which of three mechanics each gets.
-What stands below is the session's proposal; numbers are first guesses. Round 1's strips and code:
-scratch/pirate/r1/, picks/pirate-*.
+plan form-pirate: the pirate's weapons (job pirate-form), cut to the picks 2026-12-24. Decisions:
+kb/design/forms.txt "the pirate"; his words: taste/forms.txt. The strips are the spec of the game,
+frame for frame: art/pirate/<file>.py builds them, picks/pirate-* shows them. Unpicked:
+kb/decided-against.txt.
 
 rules of all
-- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks.
-  The three sets of a hat share the weapon, not the play: another reason to press, another place to
-  stand.
-- its count is seen on the thing itself, never a bar, sign or text.
-- small foe (crab): thrown, tied, held. Big foe (banger): never lifted, tied up or thrown; each set
-  has its own answer for it. Nothing seeks; what is drawn hits; a miss costs something.
+- its count is seen on the thing itself, never a bar or text; only the feather's X parts also stand
+  over the foe as the game's own stack (the user 2026-12-24).
+- small foe (crab): thrown, tied, held. Big foe (banger): never lifted, tied up or thrown; each
+  weapon has its own answer for it. Nothing seeks; what is drawn hits; a miss costs something.
 - levels are what he asked for most: "let it grow", "more changes", "particles", "color and
   gimmick", "proper leveling to really exaggerate the looks". Level by level the weapon changes
   size, outline, material and one accent colour, gets a gimmick of its own (a part that moves or
@@ -26,109 +21,20 @@ rules of all
   jaws from below, orbiting blades (vampire), afterimage cuts (Hitpast), strung lines that wait
   (spider), water round him (diver), eating foes and breathing them out (dragon).
 
-2 skull tricorn: The Colours, the black flag on its pole
-the flag by level: 1 a ragged pennant on a boarding pike, black, a small plain skull, threads that
-come off it. 2 a wide torn banner, crossed blades under the skull, red hem, a spiked pole head,
-cinders eat its edge and fly off. 3 a ship's war flag, longer than he is tall, two torn tongues, a
-gold pole head, chain on the pole, cold fire along the hem, the skull's jaw moves and its eyes
-burn; cinders, ash and rags fly at every sweep.
-- a) The Colours, grown. The picked rule: hits fill the skull; heavy plants it, its wind holds foes
-  off and his cutlass is quick; heavy again tears it out through them; held, the turn. Better
-  levels.
-- b) No Quarter. Black offered mercy, red meant none, and his flag has both sides. Black out: wide
-  sweeps, who is hit cowers, low and shaking. Heavy turns the flag, black to red, in one great
-  blow: red out he fights with short hard thrusts, and who cowers breaks. The red burns down with
-  each kill's worth of blows, then it is black again. Held: he hoists it red over all who cower in
-  sight, they fall one after the other. Big foe: never cowers, it loses its next blow.
-- c) Full Sail. The cloth is a sail. Light: sweeps that fill it with wind, fuller each time (1, 2,
-  3). Held light: it pulls him along over the grass as fast as it is full, he steers, who is in the
-  way is thrown. Heavy: he turns it and lets it all out, a gust as a cone of torn grass that throws
-  them, harder the fuller. Held: he braces, the storm goes round him, then breaks out one way. Big
-  foe: slides back step by step, his run ends with both boots in it.
-3 skull bicorn: Load and Ram, the gun under his arm
-the gun by level: 1 a short iron swivel gun, rope round it. 2 long bronze, two dolphin handles,
-wide bands, a mouth with a rim, glow in the touch hole. 3 a beast's head cast as the mouth, jaws
-that open at a shot, hot seams along the barrel, a chain sling, steam out of its nostrils.
-- a) Load and Ram, grown. The picked rule: heavy rams ball, then chain, then grape; light fires all
-  at once; the fuller, the farther it throws him back; held light braced; held heavy the burst
-  below.
-- b) Ride the Recoil. The kick is how he moves. Light: a blow with the barrel, a shot down at the
-  grass that lifts him over them, a shot in the air that slams him down: the gun as his legs.
-  Heavy: he swings the gun behind him and fires, it hurls him forward butt first through a row;
-  loads are jumps (1, 2, 3), each in the way he holds. Held: he winds up three loads and spins on
-  the shots. The shot itself hits what stands behind. Big foe: butt first into its breast, it
-  reels.
-- c) Gun Crew of One. He sets the gun down and fights with its rammer. Heavy: planted, its fuse
-  burns, it fires down its line by itself, a shot a load (1, 2, 3); light: the rammer, long blows
-  that push foes into that line; a blow by the gun loads it again. Held light: he shoulders the
-  gun's tail and pushes it on its wheels before him, over them. Held heavy: he turns it by hand
-  while it fires, a row mown. Level 1 a stake, 2 wheels, 3 it walks after him by its own recoil.
-  Big foe: stands in the line, each ball a step back.
-4 navy tricorn: the anchor on its chain
-the anchor by level: 1 rusty iron, one fluke bent, a short rope ending in chain. 2 a wide admiralty
-anchor bound in iron, green with the sea, weed and shells on it, drips. 3 taller than he is, black,
-its flukes like blades, a drowned skull bound to its shank, pale sea light in the links, water runs
-off it all the time.
-- a) Dropped Anchor, grown. The picked rule: out of the ground it swings round him, in the ground
-  he swings round it; links glow by hits; the run on the chain spends them.
-- b) Dredge. The anchor swims under the ground. Light: it falls and is gone, only the chain runs
-  down into a hole; as he walks a furrow follows him at the chain's length and rips up who stands
-  on it. Heavy: he hauls, it breaks out where it is now and throws up all above it; held, it goes
-  deep and the haul brings the sea with it (1 earth, 2 water, 3 a wreck's ribs and mast break out).
-  Links under tension count. Big foe: the furrow stops under it and lifts its guard.
-- c) The Noose. The chain lies where he walked. Light: anchor thrown past them, it bites; then his
-  way round them lays the chain on the grass, seen; light again a kick along it. Heavy: he throws
-  himself back, the chain jumps tight, all inside crash together round the anchor; held, he walks
-  on with the bundle and swings it. Level 2 a second turn round them, 3 the chain bites and drags
-  them down into black water. Big foe: the chain catches its legs, it stands, small ones are pulled
-  into it.
-5 the feather: Blood Money, cutlass in one hand, pistol in the other
-the user: doubloon mixed with x marks the spot; the blade is boarding party's cutlass, made more;
-both hands at once: every light is a cut and a shot in the same moment.
-the arms by level: 1 a broad cutlass with a brass basket, a plain pistol. 2 the blade wider,
-notched, red silk, a long pistol with two barrels, coins on the silk. 3 a huge bent scimitar with a
-gold fuller, far broader at its end, its smear a moon as high as he is; a gold pistol with a
-beast's hammer; coins and red silk fly at every blow.
-- a) Paid in Gold. A cut and a shot down one way, a cut and a shot back: a red X stands on the foe,
-  the third opens it and coins fall out. A ball that meets a coin goes on to every X in reach:
-  marks say where the gold sends the lead. Heavy: a coin flipped up, cut and shot in one: on to
-  every X. Held: a handful thrown, he crosses his arms, then fires through it all.
-- b) Crossed. No X on the foe: the cut writes one stroke, the ball burns the other, and the cross
-  hangs in the air where they met, red, a few seconds (1, 2, 3 by level). Who walks or is thrown
-  into it is opened, coins fall. Heavy: the lunge through the row with the blade, thrown foes fly
-  into the crosses, then a shot back over his shoulder sets off those that still hang. Coins are
-  his shot: rammed in, the next is a gold blast. Held: hat off, a bow, and all crosses close on
-  what stands between them; both arms out at the end. So a marks foes, b the air, c the ground.
-- c) Dig Here. His cuts go on into the ground: an X stays in the grass where a foe was opened,
-  coins round it. Heavy: blade into the X, the pistol into the same hole: the ground gives up its
-  hoard, a fountain of gold and bones. Held: he whirls, blade and shots together, and carves one
-  great X under all of them, then fires into its middle. Big foe: the X on its armour is the gap,
-  both go in.
-6 skull scarf: Captain of the Seas, the burning pole
-the user: "he both controls canon shots from the sky, the ship shooting and the message in the
-bottle kraken attacks all at once", with the burning pole of round 1's broadside, "ofc enhanced
-visually".
-the pole by level: 1 a boarding spike with one burning match, a bottle at his belt. 2 a trident, a
-match on two tines, wet rope, the ship two masts. 3 a sea king's trident, three tines three fires
-(gold for the sky, red for the ship, pale blue for the deep), kraken suckers grown round the shaft;
-three masts, three arms. A tine that burns says: that one is ready.
-the ship is no part of the view while he does not call her: she comes out of a bank of fog at the
-far side, fires, and goes back into it. Her line is always across the view, whichever way he looks.
-- a) All Hands. Each blow of the pole calls another: the stab points a ball down out of the sky,
-  the fling a shot from the ship, the butt in the turf an arm out of the deep. Each that struck
-  keeps its tine burning. Heavy: all that burn come at once on one spot, the arms hold, the ball
-  falls, the ship rakes. Held light the spyglass, held heavy he stands with the pole raised, all
-  three go on.
-- b) Deep, Sky, Ship. One feeds the next: the arm grabs and lifts (light 1), the ball knocks what
-  is held out of its grip (2), the ship shoots what flies (3). An arm that holds nothing catches
-  the ball and throws it on. Heavy: a black bottle: more arms, a wall of them that passes foes
-  along. Held: he sinks the pole, they pull all down, the balls fall into the hole, it spits them
-  out.
-- c) She Comes Ashore. The kraken lies round the ship's own hull. Light: the pole draws a burning
-  line in the grass, her shots fall along it. Heavy: she sails through the field before him, arms
-  out of her gun ports pick foes up as she goes, guns between them fire. Held: he leaps on her bow,
-  rides, points; at level 3 the kraken pulls her under and all round her goes down with her. Big
-  foe: her bow rams it, it stands, an arm round each leg.
+the picks (level 1 | 2 | 3 of each weapon as it looks)
+- the flag (tricorn.py, skull tricorn): a ragged pennant on a boarding pike | a wide torn banner,
+  red hem, cinders | a ship's war flag, two tongues, gold head, cold fire. Light picked. Heavy, on
+  page 4: the small skull flies first, where it bites the crew goes, one man a stage, three at
+  most.
+- the gun (bicorn.py, skull bicorn): iron swivel gun, rope | long bronze, dolphins | a beast's head,
+  jaws, hot seams. All picked: a_light, a_tap (one leap), a_hold (ball, chain, grape below him).
+- the anchor (navy.py, navy tricorn): rust, a bent fluke | green admiralty anchor, weed | black,
+  taller than he is, a drowned skull. All picked: a_light, a_heavy (steered under the grass).
+- cutlass and pistol (feather.py, feather): brass basket, plain pistol | notched, two barrels, red
+  silk | a huge scimitar with gold, a gold pistol. Lights picked, they load x-mark-parts (two are
+  the X). Heavy, on page 4: a flipped coin, then all X shot at once, three stagings.
+- captain of the seas (captain.py, skull scarf): spike, one match | trident, two | sea king's
+  trident, three fires. All picked: a_light, a_heavy (the ship while he holds).
 
 in game: pack as the vampire's levels (assets/vampire, tool/derive/vampire_pack.zig, body_cell in
 player/look.zig: equal frames laid once, one lookup at draw); sheet room is tight: sheet-room

@@ -17,7 +17,7 @@ pub fn cmd_tp(call: Control.Call) ?[]const u8 {
 
 pub fn cmd_clock(call: Control.Call) ?[]const u8 {
     const hour = std.fmt.parseFloat(f32, call.args.next() orelse "") catch return "err bad hour";
-    call.game.set_hour(hour);
+    call.game.counters.set_hour(hour);
     return "ok";
 }
 

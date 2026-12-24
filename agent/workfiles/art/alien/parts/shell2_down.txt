@@ -1,0 +1,31 @@
+like d1_down
+part blades at 21 29 on body z 4
+s....................u
+ss..................su
+ss..................su
+.ssu..............ssu.
+.ssu..............ssu.
+.ssk..............ksu.
+.ssu..............ssu.
+..ssk............ksu..
+..ssk............ksu..
+...ss............su...
+....s............u....
+part head at 27 20 on body z 5
+...yppn...
+.yypppnnn.
+yyppppnnnn
+yoppppnnon
+yookppkoon
+.poopnoon.
+.soppnnos.
+.ssppnnss.
+.sskkkkss.
+..ss..ss..
+...s..s...
+part hips at 27 38 on body z 1
+.yppnnnn..
+yppnkkpnnn
+ypn....pnn
+pn......nn
+n........n

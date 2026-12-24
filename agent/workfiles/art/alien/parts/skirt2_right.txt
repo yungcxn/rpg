@@ -1,0 +1,29 @@
+like c1_right
+part skirt at 20 35 z 1
+........rrwwwww......
+.......krrwkrwwk.....
+......krrwkkrwwkw....
+.....krrwkkrrwwkkw...
+....krrwkkkrwwwkrww..
+...krrwwkkrrwwwkkrww.
+..krrwwkkkrwwwwkkrwwk
+..rrwwkk.krrwwk.kkrww
+.krrwk...krrwwk..krww
+.rrwwk...krrww...krrw
+rrrwk....krrww....krr
+rrww.....krrww.....rr
+part collar at 20 24 on body z 1 move lag
+....r.....
+....rr....
+....rrw...
+....rrrw..
+.r.kkrrrww
+.rrkkrrrww
+.rrwkkrrww
+..rrwkkrww
+..krrrwwww
+....rrrw..
+part lapel at 26 29 on body z 5
+rrrwww..
+.rrrwww.
+..kkkk..

@@ -1,0 +1,27 @@
+like d1_right
+drop spur
+part blade at 21 29 on body z 3
+s.........
+ss........
+sss.......
+.sss......
+.ssss.....
+..sssu....
+..ssssu...
+...ssssu..
+....ssssu.
+.....sssuu
+......ssuu
+part head at 26 20 on body z 6
+...yyppp...
+.yyppppppn.
+yypppppppnn
+yppppppppnn
+yppppppkoon
+.ypppppooon
+..npppppoon
+...npppsssn
+....knpnkss
+......k.kss
+.......ksss
+.......kss.

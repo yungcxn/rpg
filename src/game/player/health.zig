@@ -39,7 +39,6 @@ pub const Vitals = struct {
     stamina_rest: u8 = 0,
     mana: u32 = in_parts(Skilltree.start_vessel),
     form_time: u32 = form_max,
-    wetness: u16 = 0,
     winded: u8 = 0,
 
     pub fn spend(self: *Vitals, points: u16) void {

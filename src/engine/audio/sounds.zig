@@ -1,7 +1,8 @@
-//! the sounds a sim fires in one tick, each once with gain, pan and pitch, over a sound enum
+//! the sounds a sim fires (each once: gain, pan, pitch) and holds in one tick, over a sound enum
 
 const std = @import("std");
 const Mixer = @import("engine:audio/Mixer.zig");
+const Held = @import("engine:audio/Held.zig");
 
 pub fn Of(comptime Sound: type) type {
     return struct {
@@ -20,6 +21,8 @@ pub fn Of(comptime Sound: type) type {
 
         entries: [max]Entry = undefined,
         len: u8 = 0,
+        // silent as a tick starts: who holds a sound states it every tick
+        held: [Held.max]Held.Want = Held.silent,
 
         /// the entries in sound enum order, so a tick plays the same whatever order fired them
         const Iterator = struct {
@@ -95,6 +98,13 @@ pub fn Of(comptime Sound: type) type {
         pub fn without(self: *const Self, set: Set) Self {
             var out: Self = undefined;
             out.len = 0;
+            for (&out.held, self.held) |*kept, want| {
+                const silenced = for ([_]u16{ want.head, want.loop }) |clip| {
+                    const sound = std.enums.fromInt(Sound, clip) orelse continue;
+                    if (set.contains(sound)) break true;
+                } else false;
+                kept.* = if (silenced) .{} else want;
+            }
             for (self.entries[0..self.len]) |e| if (!set.contains(e.sound)) {
                 out.entries[out.len] = e;
                 out.len += 1;

@@ -8,6 +8,8 @@ const hint = @import("../../ui/hint.zig");
 const test_util = @import("../test_util.zig");
 const game_item = @import("../../item.zig");
 const fight_form = @import("../../fight/form.zig");
+const load = @import("../../fight/form/cyborg/load.zig");
+const Held = @import("engine:audio/Held.zig");
 
 // no line on the ground, the circle only on landing (the user 2026-12-04)
 test "the cyborg dash leaves no line while it runs and rings the ground where it lands" {
@@ -89,4 +91,34 @@ test "the skill tree's arm levels reach the cyborg only for arms already drawn" 
         game.step(test_util.press(.attack));
         try t.expect(game.player.mode != .attack and game.player.arms.charge == 0);
     }
+}
+
+test "his load sounds while it is held, a stage at a time, and the shot or a menu cuts it" {
+    const t = std.testing;
+    var game = Game.init();
+    game.player.form = .cyborg;
+    game.step(.empty);
+    while (game.player.fighter() != .punch) {
+        game.step(test_util.press(.swap));
+        game.step(.empty);
+    }
+    const cap = game.player.arms.levels.get(.punch);
+    var takes: usize = 0;
+    var last: u8 = 0;
+    for (0..load.top(cap) + 2) |_| {
+        game.step(test_util.press(.attack));
+        const take = game.sounds.held[0].take;
+        if (take == last) continue;
+        try t.expectEqual(last + 1, take);
+        last = take;
+        takes += 1;
+    }
+    try t.expectEqual(@as(usize, load.cap(cap)), takes);
+    game.step(.empty);
+    try t.expectEqual(Held.silent, game.sounds.held);
+
+    while (game.player.charge_stage() == 0) game.step(test_util.press(.attack));
+    try t.expect(game.sounds.held[0].take == 1);
+    game.step(test_util.press(.menu));
+    try t.expectEqual(Held.silent, game.sounds.held);
 }

@@ -76,7 +76,7 @@ fn play(
     for (said) |speech| all_pages += speech.pages.len;
     std.debug.assert(all_pages <= max_pages);
     var game = sim.Game.init();
-    game.set_hour(12);
+    game.counters.set_hour(12);
     game.weather_forced = .{ .kind = .clear, .strength = 1 };
     const pr = sim.overworld.built.princess;
     game.player.pos = fixed.from_px(.{ pr[0] - 13, pr[1] });

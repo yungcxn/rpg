@@ -83,9 +83,11 @@ design world: the user's decisions on mobs, creatures and the world
   hub, cable car, ebb way) are taken: shown on two pages, no word against them (2026-12-23).
 - environment counters (the user 2026-12-23): low and high water really change; one table in the
   world holds what the environment remembers, a counter each (tide first), and everything that
-  changes with it reads the table. Today's day_tick, day (Game.zig) and wetness (health.Vitals) are
-  such counters and move in; from the start also tide, moon (a full moon's flood climbs higher) and
-  river (rises after days of rain, falls slowly).
+  changes with it reads the table (src/game/world/Counters.zig): hour, day, tide, moon (a full
+  moon's flood climbs higher), river (rises after days of rain, falls slowly), wet ground. The
+  session's picks: the moon's length follows from tide and day, so a full moon's flood always comes
+  round noon and midnight; the new moon's is a common one (nature has two high ones a month, one is
+  easier to learn); a start on a falling tide, eight days before the full moon.
 - the flood (the user 2026-12-23, asked twice, confirmed): wet feet and slower steps warn, then the
   water carries him to the beach for a little life; never a dead end, never a sudden death.
 - wood he never sees is not in the map (the user 2026-12-23): only the edge his screen reaches is

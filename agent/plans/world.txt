@@ -5,6 +5,10 @@ kb/design/world.txt and kb/design/forms.txt (human); the code says the engine fa
 build of the wide land (2026-12-23, read from the code; needs the code seat):
 - a grid of 1020 x 966 builds and runs at today's frame time (world-map-size, kb/perf.txt); the map
   stays 96 x 64 until world-land. Left for the land:
+- room on the sheet (measured 2026-12-24): 1102 tiles are free after the vampire and mob packs, the
+  six sets need 1406; the built sheet is 250 of its 256 tile rows (u8 tx, ty). Today's houses leave
+  and give some back, but five more mobs and the forms want room too: decide first whether the land
+  gets an atlas of its own (as menu.png has, but with normals and elevation).
 - the source: map.png, map_height.png to assets/, read by tool/overworld.zig (tool/image has no
   reader for palette indices yet), the kinds a comptime enum by palette index, an unknown colour
   fails the build. terrain.max_blocks and merge_world drop what is too much in silence: they fail.

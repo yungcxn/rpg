@@ -216,7 +216,7 @@ fn land(scene: Scene) void {
     scene.sounds.insert(.reach_land);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         scene.player.feet_middle(),
         0,
         std.math.pi,
@@ -250,7 +250,7 @@ fn rake(self: *Reach, scene: Scene, active: u16, passed: u32) void {
     const tip = feet + fixed.scale(out, wide);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         tip,
         fixed.angle_of(out) - std.math.pi / 2.0,
         0.6,

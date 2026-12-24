@@ -12,7 +12,7 @@ pub fn step(scene: Scene, _: bool) void {
         scene.sounds.insert(.leo_thump);
         system_fx_particle.kick_up_ground(
             scene.parts,
-            scene.vitals.wetness,
+            scene.wetness,
             at,
             system_fx_particle.behind_roll(scene.player),
             0.9,
@@ -22,7 +22,7 @@ pub fn step(scene: Scene, _: bool) void {
         scene.sounds.insert(.leo_bound);
         system_fx_particle.kick_up_ground(
             scene.parts,
-            scene.vitals.wetness,
+            scene.wetness,
             at,
             system_fx_particle.behind_roll(scene.player),
             0.7,

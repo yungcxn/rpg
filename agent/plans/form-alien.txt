@@ -1,96 +1,224 @@
-plan form-alien: ideas for the grey alien (job alien-form), 2026-12-22. All proposals, every
-mechanic a question to the user; numbers are the session's. Notes:
-scratch/research/alien-rounds.txt. The nine forms side by side: form-fighter.txt.
+plan form-alien: the grey alien's weapons (job alien-form), 2026-12-24. The user: "full creative
+rounds with full reviews of weapons and mechanics", "as high quality and as thought through and
+detailed and visually enhanced and complete and big-in-variety and original ... previews as
+possible". Decided (2026-12-23): four weapons, the one in hand sets his body: grey, skirt, shell,
+deep. All else here is the session's proposal; numbers are first guesses. Two rival weapons a body,
+three full mechanics each, 24 sets; he picks one weapon a body. The plan of 12-22 (five trees) is in
+git show 106a5530:agent/plans/form-alien.txt; its trees a, b, c, d live on below. The kit:
+workfiles/art/alien (alien.py the four bodies, scene.py the stage, build.py). The round:
+scratch/alien/brief.txt. Research: scratch/research/alien-rounds.txt.
 
-in play: its touch hurts nobody, it takes their weight: they lift off the ground and drift, and it
-sinks under what it took; then the tentacle leap, and all that weight lands with it while they fall.
-Told to a friend: "I stole the weight of five machines and jumped."
+rules of all
+- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks. The
+  three sets of a weapon share the weapon, not the play: another reason to press, another place to
+  stand. A sentence a player would tell a friend.
+- its count is seen on the thing itself, on his body or on the foe, never a bar, sign or text.
+- he is not a man: no fists, no sword arm, no boxing step. Limbs reach, coil, plant and pull; the
+  head stays calm while the limbs do cruel things; he glides, stops dead, tilts his head. Fear comes
+  from calm. The four bodies move unlike each other: grey floats, a hand's breadth off the ground;
+  skirt pours along on its arms, any arm any time, no step; shell jerks, stands dead still, jerks;
+  deep sways as if water held it.
+- the weapon is seen on him while he stands, walks and glides, and its body is worn with it.
+- small foe (crab): lifted, thrown, worn, driven. Big foe (banger): never lifted, driven or worn
+  whole, nobody stands on it; each set has its own answer for it. Nothing seeks; what is drawn hits;
+  a miss costs.
+- levels: size, outline, material, one accent colour, a gimmick that lives, its own smear, particles
+  and mark on the ground. 1 honest and strange, 2 feared, 3 not of this world. The body is the
+  picked one of that level and never grows.
+- dark, never goofy: no ray gun, saucer, green skin, theremin, abduction beam joke, no bubbles for
+  fun. No worship, no halo, no altar. No red eyes, veins or drinking (the vampire's).
+- taken: the wolf's rips one falls through, his night, trap, tree, steel in the back, bone, howl,
+  pack; the pirate's flag, gun, anchor, X marks and coin, ship; the cyborg's saber, hung ball, ram,
+  leaps, bite and drag, hot core, spike wheel, caught drops, foe as weapon, drill, tuning fork; the
+  vampire's wounds, bats, vein to his hand, jaws from below, flying sword, orbiting blades; the
+  spider's strung lines, the turtle's shell mode, the diver's water, the dragon's eating, the
+  zombie's risen, the gargoyle's stone, the leopard's cloth and late cuts; Well Chain's hook,
+  Shears' snips, Boulderhead's wave, Glowy's boomerang.
 
-idea trees: silhouette, movement, leap, state, moves, the moment (a recommended)
-- a the weight thief: a thin child's body hanging under a great pale skull, big ink eyes, four long
-  tentacles from the back that do the walking; the feet never touch. Leap: thrown up by all four.
-  State the load 0 to 5, seen as height. Below.
-- b the driver: no body: a skull like a jellyfish with a skirt of short feelers and one long cord.
-  Leap: the cord strikes the ground ahead and reels the skull after. It plugs the cord into a
-  machine and drives it, its lamp turning pale: walk, its own attack, crash it into another; state
-  the cord's grip 0 to 5, frayed by blows. "I fought the whole fight as the crab." Needs controls
-  for every mob; the cord is near the vampire's vein.
-- c the walker of figures: a small head high on three thin stilts, 30 px tall, hardly any body.
-  Leap: one huge stride. Each landing presses a print into the grass, a flattened line joins it to
-  the last; state the open prints 0 to 5; a stride that closes the shape brings light down on all
-  inside. "I drew a figure round them with my own jumps and the light came down." Only grass seen
-  from above can do this; near the spider's web and the cyborg's circuit.
-- d the borrowed skin: a low wet mass on many short arms, two eyes afloat in it. Leap: parts in two,
-  flows, closes ahead. It folds over a broken foe and wears it: outline, walk and its one attack;
-  state the skin 5 to 0, it slides off in patches with every blow. "I wore the grazer's skin and its
-  herd followed me." The most fun a mob, by far the dearest (an attack a kind).
-- e the watcher: tall, armless, a head that turns alone; what it looks at cannot move. Thin to play.
+GREY: the calm one. Skirt of two cape feelers, thin hands.
+1 plumb: the Plumb, a stone on a thread that holds weight itself
+look: 1 a dull lead plumb, big as his fist, hangs a little askew, as if down were elsewhere. 2 a
+split dark stone, a cold line of light in the crack, dust and grass blades drift up to it. 3 a black
+mass in broken shells turning against each other, grass lies flat toward it, pebbles hang round it.
+- a) Stolen Weight. Its touch hurts hardly at all, it takes weight: a foe's steps get light, its
+  feet leave the ground, it hangs adrift and paddles; the stone sinks lower on its thread and is
+  slower, the grass under it dented: that is the count, 1 to 5. Heavy: all of it at once on what is
+  in front. Light held: pushes what floats, it glides till it meets something. Heavy held: he goes
+  up on his feelers, comes down with it, and all that floats falls that same moment. Big foe: three
+  takings lift its front, it stands on its hind legs and shows its belly. "I stole the weight of
+  five machines and jumped."
+- b) Scales. Two lights tie two foes to one beam that nobody sees: as one sinks the other rises.
+  Strike the low one and the high one shoots up; let it fall and the first is thrown. Heavy: tips
+  the beam: up is down. Light held: leans on one end and keeps it pressed. Heavy held: all pairs
+  swing, faster, then the beams break. Big foe: one end is always it: whatever hangs on the other
+  flies high and comes down on its back. "I hit the one in front of me and the one behind it hit the
+  sky."
+- c) That Way Down. The stone points where down is. Light plants a blow and a patch of the land
+  takes a new down along the stick: grass combs over, foes on it slide, lean, claw at the turf.
+  Heavy: the patch tips for good, all on it falls sideways till something stops it. Light held: he
+  walks along that way as if downhill, foes tumble before him. Heavy held: every patch turns to one
+  point, all fall into each other. Big foe: does not fall, but leans, cannot turn, slides into its
+  own dust.
 
-state, a load (recommended): 0 to 5, height over the shadow. Empty it hovers 5 px; each share takes
-1 px, at 5 it lies on the ground, tentacles splayed, the grass pressed flat, slow as the turtle. The
-foe pays the same: a small one floats after one share, a big one after three (heft, we have it):
-first light steps, then feet off, then adrift 8 px up with a small shadow below, helpless, carried
-by the wind. After 5 s unspent the weight goes home and they drop. Fair: one number, seen as height
-on both; a foe adrift cannot act.
+2 shard: the Shard, a leaf of his ship's skin, a metal that has no fixed shape
+look: 1 a bent dull leaf that ripples when he moves. 2 a long tongue of mercury with a sky edge that
+never lies still, drops crawl back into it. 3 a slow storm of plates that are now one blade, now a
+fan, now a crown of splinters; the land is mirrored in them upside down.
+- a) Folded. One sheet, wide and soft: each light folds it once more: a sail that shoves, a blade
+  that cuts, a needle that goes through: narrower, longer, harder. Heavy: it unfolds all at once,
+  with all it was folded under, the more folds the bigger. Light held: the needle stays out and he
+  walks a row through. Heavy held: it unfolds round him as a flower of blades and shuts again. Big
+  foe: the needle goes in, the sheet unfolds inside its plates.
+- b) It Learns. The metal takes the shape of what it touched: pressed on a crab it is a claw that
+  pinches, on a banger the great hammer, on a tree a branch, on nothing a plain blade. Light strikes
+  with the learnt shape. Light held: presses it on, and learns. Heavy: the shape grows huge for one
+  blow. Heavy held: all it learnt in this fight comes out one after another, claw, hammer, branch.
+  Big foe: beaten with its own hammer. "It hit me once. Then I had a hammer too."
+- c) The Other Side. Heavy: the sheet is set upright in the grass, a mirror; behind it stands he
+  himself and does what he does, turned round. Foes between are struck from both sides at once.
+  Light: cuts, and the cuts of the other come out of the glass. Light held: he pushes the mirror
+  before him, the room between grows narrow. Heavy held: the two reach through and clap the glass
+  between them, it bursts. Big foe: strikes the mirror, and its own blow comes back at it out of the
+  glass.
 
-weapons (swap key)
-- Touch, light: left feeler, right feeler, both: a tap along the facing, 28 px, a share each, next
-  to no harm. Light hold: pushes what floats before it, it glides till it meets something and both
-  are hurt (bodies hurt bodies). Heavy: puts the whole load on what it touches: pressed into the
-  ground.
-- heavy hold: winds the tentacles down like springs, the leap goes high, a shadow marks the spot;
-  the landing's reach and harm by the load, a dent in the ground, everything afloat falls the same
-  tick.
-- Tilt (found), a patch of ground where down is another way: light: the feelers press it into the
-  grass ahead, 2 tiles, 4 s; who steps in it stands askew. Light hold: tips it: all in it, shots and
-  pots too, falls sideways the way the stick points until something stops it. Heavy and heavy hold
-  shared. Instead: b's cord for one kind of machine only, a cheaper taste of driving; or c's figure.
-- levels 3: 1 load 3; 2 load 4, a push goes on from foe to foe; 3 load 5, the full leap: a beat of
-  silence, all loose things rise first, then the fall. Look: longer feelers, veins of light in the
-  skull; the body never grows.
+SKIRT: the limb thing. Red arms, a yellow eye.
+3 arms: the Red Arms, the skirt itself, six of them
+look: 1 six plain arms, two curl upward and taste the air. 2 rows of hooks, the ends split, one arm
+always holds a stone, a bone, a leaf, turns it, drops it. 3 long, wine black, tips that glow orange
+from inside, they move each for itself, the grass bends away from them.
+- a) Shed. (a deep sea squid's arms break off in the foe and go on) Each light leaves an arm tip in
+  the foe: it thrashes, lashes who stands beside, glows, 1 to 5 of them: the skirt is thinner by
+  each, he is quicker and stands lower. Heavy: the torn tips all clench: foes are dragged off their
+  feet. Light held: a storm of short lashes with what is left. Heavy held: he calls them: they crawl
+  home through the grass and join, the skirt whips once with all of them. Big foe: two in a leg, the
+  leg does what they want.
+- b) Handed Round. An arm takes a small foe and hands it to the next: round him it goes, one arm
+  further a light, faster each time, and what it meets is swept. Heavy: let go, along the stick, as
+  fast as it went. Light held: keeps it as a shield to that side. Heavy held: two or three go round
+  at once, then all fly. Big foe: he hands himself round it, arm by arm, always where it does not
+  look.
+- c) The Bell. He rises on his arms, the skirt opens like a bell and closes over them: who is under
+  it is gone from the field, seen as dark shapes that push against the cloth from within, 1 to 3.
+  The arms strike out between, on his walk they stay in. Light: the arms stab down round the rim.
+  Heavy: the bell opens and throws them out broken. Light held: walks on high, over them. Heavy
+  held: it closes, wrings, and is flung open. Big foe: only its leg fits in, and is wrung.
 
-mechanics: the leap is the roll (the user): empty 5 tiles, slow and floating, untouched from lift
-off to touch down; loaded 2 tiles and a thud that shoves. So it dodges worst when it is strongest.
-No front: it crawls any way while the head keeps looking, as an octopus does. World: takes the
-weight off a wrecked car or a fallen pole and pushes it aside (its gate, nothing breaks). Wind moves
-what floats: a gust is a weapon.
+4 cord: the Nerve, one long living cord with a plug of hooks
+look: 1 a thin purple cord coiled round his arm, its end feels about. 2 thick, knotted, sparks of
+sand light run down it in beats. 3 a bundle of cords that part and find each other, light in its
+heart, it writes slow curves in the air behind him.
+- a) The Driver. The plug goes into a foe's neck: its lamp turns pale, it is his. Light: it strikes
+  with its own blow. Light held: he leads it by the stick, beside him. Heavy: throws the cord on
+  into the next. Heavy held: it runs into the others, all it has at once, and burns out. Each blow
+  it takes frays the cord, strand by strand: the count. He stands still and soft himself: that is
+  the price. Big foe: he cannot drive it, but he plugs its hammer arm: its next blow goes where he
+  wants.
+- b) One Nerve. Each light threads the next foe on the same cord, 2, 3, 4: what one feels all feel:
+  strike one and all jerk. Heavy: a jolt sent down it, bigger at each body. Light held: he keeps it
+  taut, who pulls away pulls the rest. Heavy held: he plays it, press by press, the row dances,
+  then it is torn out of all at once. Big foe: on the same cord it feels each crab's pain.
+- c) The Figure. The cord pays out behind him and presses a line in the grass: walked round, a
+  figure is drawn, and when it closes, the land inside it answers: the grass goes flat in a slow
+  turn and a cold weight of light comes down on all in it. Light: a quick stab that fixes a corner.
+  Light held: runs, the line longer. Heavy: closes it by the shortest way. Heavy held: a second line
+  inside the first, a star, thrice as heavy. Big foe: it takes a whole figure and stands in its
+  middle. Only this game, grass seen from above, can do it.
 
-effects: round a weightless foe dust, leaves and rain go up instead of down; its feet still pedal.
-At the taking a pull of short bent lines from foe to feeler, not beads. The landing: the ground
-sinks in steps, grass lies outward in a star, clods. Tentacles: walking ones dark, the striking one
-bright tipped, so they never mix (Carrion's fault). Light: cold, from the eyes only. Sound: a hum
-that sinks with the load, the foe's own sounds growing thin and high, stillness, then a blow with no
-treble; no theremin, no ray gun.
-change in (~70 ticks): the feet leave the ground first; the cape hangs upward, folds round the head
-and is the skull; four feelers come down out of it and find the grass. Back: it falls the last 5 px,
-weight returns, knees give.
+SHELL: the armoured one. Yellow blades, jaws, horns.
+5 mantis: the Mantis Arms, two folded blades from his shoulders
+look: 1 short honey coloured sickles, folded tight, they twitch. 2 long, saw toothed, a dark hook,
+air shivers at the joint. 3 two double jointed scythes over his head, translucent, light runs under
+the skin, they fold with a clack that lifts dust.
+- a) Twice. (a mantis shrimp's blow is so fast that the air behind it collapses and strikes again) A
+  strike leaves a hole in the air, a torn dark lens, three at most; a beat later it slams shut and
+  strikes once more. Light: fast short strikes, one hole each. Heavy: a huge one that drags foes in
+  first. Light held: holes stay open as long as he holds, he lays them out. Heavy held: all shut
+  together, one runs into the next. Big foe: the strike cracks the plate, the second goes in.
+  "I throw them back into where I had already hit."
+- b) Grass Coloured. He stands dead still and plate by plate the shell takes the colour of what is
+  behind him; 1, 2, 3, then only two eyes and a shiver are left; foes walk by, lose him, turn their
+  backs. Light: out of it one strike, as terrible as the plates were many; then he is seen. Light
+  held: creeps, a step at a time, plates flicker. Heavy: from grass to grass, a strike through one
+  and still again behind it. Heavy held: takes one down into the grass with him, without a sound.
+  Big foe: from behind, into the joint of its leg.
+- c) Borrowed Plates. The hooks pry a plate off a foe and it sits on his own blade: longer, heavier,
+  1 to 4, made of them; the foe is bare there. Light: strikes with what he wears. Heavy: pries, both
+  hooks, the plate comes off with a crack. Light held: crossed blades, the plates a wall. Heavy
+  held: swings till all plates fly off, each into somebody. Big foe: the richest: its whole breast
+  plate is a shield as big as he is. "At the end I was made of them."
 
-sources, strongest first
-- Gravity Rush 2: a light and a heavy stance; turned round: the weight comes from the foe.
-- octopus crawling: no rhythm, any arm pushes, body and way apart (sciencenews.org, 2015 study).
-- Carrion: a body dragged by its tentacles; its fault noted above. Destroy All Humans and Prey:
-  throwing things and mimicry, the norm to leave. PsychShift (tree b).
-- sheets: earthbound Starman Jr's Teleport.png, zombies-ate-my-neighbors Tentacle.png and
-  Martians.png (what to avoid), super-metroid Metroid (Larva, Clone).png, chrono-trigger Octopod &
-  Octoblush.png.
-cut: ray gun, saucer, green skin; grab and throw by mind (the norm); lost seconds (reads as lag); a
-ring of things orbiting it (ward and whirl).
+6 husk: the Husk, his own cast skin
+look: 1 a brittle amber back piece hung over his shoulder, light falls through it. 2 a whole empty
+arm and breast, it creaks and moves its fingers in the wind. 3 the whole empty one, taller than he,
+it hangs on his back with open arms, a last glow in its head, crumbs of light fall from it.
+- a) Left Standing. Heavy: he steps out of his skin backward: it stands there, they strike it,
+  their claws stick in it. He is soft, pale and quick. Light: outside, quick stabs from behind them.
+  When he strikes the husk from behind it bursts: splinters ahead. Light held: he slips back in.
+  Heavy held: two, three skins in a row as he backs off, burst one after another. Count: the cracks
+  in it. Big foe: its hammer is stuck in the husk to the shaft.
+- b) Worn by Them. He throws the skin over a foe: it closes. In it stands a crab that looks like
+  him, and all others fall upon it. Light: strikes, turns the wearer toward them. Light held: he
+  hides behind it. Heavy: throws it on, claps it shut. Heavy held: the skin shrinks, cracks, bursts
+  with what is in it. Big foe: it fits only its head: it is blind, and the small ones beat on it.
+  "They tore their own friend to pieces because he wore my skin."
+- c) Hatch. Each light leaves an egg under a plate, seen as a swelling that glows amber and moves,
+  1 to 3. Heavy: he clicks, they hatch: pale young ones burst out, run in a fan ahead and bite, then
+  are dust. Light held: he feeds them, the swelling grows. Heavy held: the husk opens and a big one
+  comes out, blind, runs one straight line through all. Big foe: three under its plates lift them
+  off from within. Dark and quick, no gore for its own sake.
 
-asks: tree, or a with which second weapon; ring (hollow-ring?); levels 3; the 16 colours have no
-grey: a snow skin with navy shade and ink eyes (recommended), b navy and blue, c peach and rust; may
-a floating foe drift over water and be lost there; does the wind carry them.
+DEEP: the drowned one. Arms at the mouth, fins, a white eye.
+7 lure: the Lure, a light on a long stalk
+look: 1 a small cold drop on a thin stalk before his brow, it swings after. 2 a lobed lamp with a
+skin, it beats like a heart, small things of light circle and die in it. 3 three lights on branching
+stalks, at their heart a dark that has a shape; the grass leans to them, his own face stands in
+their glow.
+- a) It Goes Ahead. The light leaves the stalk and hangs where he sends it; they turn to it and walk
+  to it, all of them, their lamps lit by it. Light: sends it a step on, it stings who touches it.
+  Light held: draws them behind it slowly. Heavy: the dark round it has teeth: a mouth far too big
+  shuts once, more teeth for each who came, and the light goes on again in the empty place. Heavy
+  held: he puts the light into one of them: now they come to that one. Big foe: turns its back to
+  him for it.
+- b) Sea Sparkle. His strokes leave a dust of cold light hanging that is dark until something moves
+  in it: then it flares there and burns, the flare runs on. Each stroke one bank more, five at most.
+  Light: sweeps, banks. Light held: a long bank along his way. Heavy: slaps the air: all of it
+  flares, running from bank to bank like a wave on a night beach. Heavy held: draws it in round
+  himself, a coat that flares at who comes near. Big foe: every step it takes lights its own feet.
+- c) Between Two Lights. The lamp goes out for a blink, and as it comes on he stands elsewhere,
+  along the stick, and what lay on the way is struck. The blink is only round him, never the whole
+  view, and the way is seen as a line of dying glow. Light: a blink. Light held: dark for longer: he
+  glides, only the eye is seen. Heavy: three blinks, struck thrice from three sides. Heavy held: the
+  lamp grows far too bright, then black, and all he passed are struck in the one flash. Count: the
+  glow left where he stood, 1 to 3. Big foe: strikes where he last shone.
 
-subjobs (alien-trees stays; the others replace alien-build)
-- alien-height-test: alien: test first: does floating read, body and shadow apart, at 1x
-  before alien-trees is drawn out; small and big mob, day, night, on grass hatch
-- alien-skin: alien: grey out of 16 colours, three skins on one body, day and night
-  part of alien-trees; beside the vampire: must never read as his pale face
-- alien-body: alien: the picked body: hover, crawl any way, feelers as parts of their own
-  four walking feelers dark, the striking one apart
-- alien-leap: alien: the tentacle leap as roll, empty and loaded, and the great leap
-- alien-weight: alien: takes weight, foes drift, the push, the drop, wind and rain round them
-  mobs need an afloat state that stops acting; heft from kind.zig
-- alien-second: alien: second weapon, the tilt: a patch of ground where things fall sideways
-  or from the trees not picked (cord, figure)
-- alien-morph: alien: the change in and back, its hum, wreck gate, tree nodes
-  extends plans/forms.txt morphs; ring item, hud sign
+8 colony: the Colony, a string of small bodies, each with one trade
+look: 1 three beads on a string: a stinger, a jaw, a float. 2 five: a lamp and a hook more, each of
+its own shape and colour, the string swims after him in a wave. 3 seven and a mother at its head, it
+winds round him, all its lamps beat in turn from head to end.
+- a) Next in Line. Each light the first in line does its trade and goes to the back: stinger a stab,
+  jaw a bite that holds, float lifts, lamp blinds, hook pulls. So the row is his combo, he sees what
+  comes next. Heavy: the first one does its trade with all the others behind it, huge. Light held:
+  lets the first one work on. Heavy held: the whole line, one after another, on one foe. Big foe:
+  hold, blind, lift the plate, stab: the row in the right order opens it.
+- b) Each for Itself. Heavy cuts the string: they drop where the string lay and live there, each at
+  its trade, whoever comes near. Light: casts off the last one. Light held: tugs, all shift a step.
+  Heavy held: the string pulls itself together again through all that stands between, bead by bead.
+  Big foe: walks through his line of stingers and jaws. Count: beads on the string.
+- c) The Longer the Fight. The string trails behind him where he went, and what it sweeps is stung:
+  his walk is the weapon. Whatever falls joins at its end, crab shell and all, 3, 5, 9 long. Light:
+  a jerk of the neck runs down it as a wave, the crack at the end. Light held: it stiffens, a long
+  spear sweeping. Heavy: he turns, it closes round them and draws tight. Heavy held: all it gathered
+  is let go, outward. Big foe: wound round twice, it pulls it down. A blow he takes tears the end
+  off.
+
+the body chapter (session and one artist): his four bodies in all four facings, the picked px at
+rest; stand, glide or walk, the tentacle leap as roll (the user 2026-12-19), a blow taken; the swap:
+the weapon taken up and the body turning into its own, all in one move.
+the leap: he is thrown by his limbs, 4 tiles, low and long, untouched; each body its own: grey
+thrown up by the cape feelers and drifts, skirt flung by six arms and pours down, shell snaps like a
+flea, deep one stroke of all arms as a squid, back first.
+
+in game later: sheet-room first (four bodies, three levels); mobs need an afloat, a driven and a
+lured state; world gate: takes the weight off a wrecked car. The change in and back (alien-morph):
+the feet leave the ground first, the cape hangs upward, folds round the head and is the skull; back:
+the last px fall, weight returns, knees give. Sounds after the picks.

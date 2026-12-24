@@ -164,7 +164,7 @@ pub const night_walk_ticks = 300;
 pub fn night_walk() Game {
     var game = Game.init();
     game.teleport(26, 30);
-    game.day_tick = 22 * lighting.ticks_per_hour;
+    game.counters.day_tick = 22 * lighting.ticks_per_hour;
     hold(&game, .lantern);
     game.weather_forced = .{ .kind = .rain, .strength = 1 };
     return game;

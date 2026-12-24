@@ -208,9 +208,11 @@ our base against this (2026-12-24, measured: scratch/cyborg4/sound strikes.py, s
 - not the cause: too few strikes. Refused voices strike anew 4 to 12 times in 0.4 s, the liked fork,
   wheel and drill 3.5 to 5; the liked ones sound on (5 to 12 % of the time quiet), the refused ones
   stop and start (mostly 10 to 50 %).
-- the mixer plays one shots only: no loop, no cut, no bend of a sound that runs (beds glide, but are
-  noise at a place). So a load of 5 s has no body of its own, and no shot can cut it off. Page 6
-  was rendered to a strip, its held loads could not have played in the game.
+- the mixer played one shots only, so a load of 5 s had no body and no shot could cut it off. Since
+  12-24 a held voice (engine/audio/Held.zig, sounds.held): stated every tick, a head once,
+  then a loop; gain, side and speed glide, a new take is the next stage, no longer stated is cut in
+  3 ms. A fade is the game lowering the gain. A loop's end must run into its start (a whole number
+  of its waves, no fade at either end); two loops whose lengths never meet stay alive.
 - sources are enough: tone, fm with feedback, clocked and metal noise, struck modes, filters, drive.
 - so a stage or a projectile is written first as a list: what it is, its strikes and gaps, what it
   cuts off, what it hands on to the next; the source after that. No function takes a stage's number.

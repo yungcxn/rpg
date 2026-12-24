@@ -143,7 +143,7 @@ class Jaw(Wolf):
         if s.back is None and s.open < .4:           # the dark behind shut teeth
             P_, _, _ = geo(root, s.aim(), s.level, s.open, s.big * s.peak, s.roll()); U, D_ = [[p for p in P_[o:o + 12]] for o in (0, len(P_) // 2 - (1, 2, 2)[s.level - 1])]; D_ = [p for p in P_ if p[4] == L['bow'] and p[5] == 'bow' and p[2] == P_[0][2] == p[3]][12:24]
             for p, q in zip(U, D_):
-                (x0, y0, z0), (x1, y1, z1) = s.S(p[0]), s.S(q[0])
+                (x0, y0, z0), (x1, y1, z1) = (s.S(V(v[0], v[1], max(v[2], .9))) for v in (p[0], q[0]))
                 for i in range(25):
                     X, Y = lerp(x0, x1, i / 24), lerp(y0, y1, i / 24)
                     for u in (0, 1): lay.setdefault((round(X) + u, round(Y)), ('k', min(z0, z1) - .5))
@@ -531,7 +531,7 @@ class Set:
 PW = P(tilt=-14, twist=-30, rh=(9, -3, 21), lh=(7, 9, 3), chest=(0, -2, 0), rf=(5, -8, 0), lf=(5, -2, 0), jaw=.3); PS = P(tilt=7, twist=32, rh=(0, 17, 8), lh=(9, 3, 4), chest=(0, 4, -2), rf=(5, -10, 0), lf=(5, 2, 0), jaw=1)
 LWn = P(tilt=2, squat=3, twist=30, lh=(9, -2, 6), rh=(7, 10, 2), chest=(0, -1, -3), jaw=.4); LS = P(tilt=-16, twist=-32, lh=(1, 16, 22), rh=(9, 0, 8), chest=(0, 3, 0), rf=(5, -3, 0), lf=(5, -9, 0), jaw=1, pitch=-12)
 SH = P(tilt=20, twist=26, squat=3, rh=(5, 5, 4), lh=(8, 1, 3), chest=(0, 6, -4), head=(0, -2, -3), pitch=16, rf=(5, -12, 0), lf=(5, 1, 0), tail=(4, 0))
-HOWLED = P(tilt=-20, pitch=-18, jaw=1, rh=(10, 5, 9), lh=(10, 6, 11), mane=1.6, chest=(0, 1, 0)); FREE = P(rh=(6.6, 6, 2.4), lh=(6, 12, 10.4))
+HOWLED = P(tilt=-20, pitch=-18, jaw=1, rh=(10, 5, 9), lh=(10, 6, 11), mane=1.6, chest=(0, 1, 0))
 def set_down(c, me, at=20):                          # heavy, b: shaken off his arm into the grass
     keys.tap('heavy'); yield from me.blow(Key(Pose(W1, rh=(8, 2, 16)), 6, -2)); yield from me.blow(Key(M1, 2, 3, 'line', 'r')); x, y, u = me.tip(.5); me.on = False; T = Set(c, me, me.x + at * me.f, me.y + 1); T.lift = u; yield from me.blow(Key(S1, 3, 1)); yield from me.blow(Key(HOWLED, 5)); yield from me.blow(Key(me.rest, 4, how='both')); return T
 SLAM = P(tilt=15, squat=4, rh=(2, 17, 14), rd=(0, 1, -.02), chest=(0, 5, -4), lh=(8, 9, 2), pitch=4, jaw=1, rf=(5, -11, 0), lf=(5, -4, 0))

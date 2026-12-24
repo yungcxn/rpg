@@ -10,6 +10,7 @@ const Limiter = @import("engine:audio/Limiter.zig");
 const panning = @import("engine:audio/panning.zig");
 const maker_call = @import("engine:audio/maker/call.zig");
 const adpcm = @import("engine:audio/adpcm.zig");
+const Held = @import("engine:audio/Held.zig");
 
 const Mixer = @This();
 
@@ -76,6 +77,7 @@ pos: [voices]u32 = @splat(0),
 speed: [voices]u32 = @splat(pitch_unit),
 // per voice and side volume in q16 (as rendered: q16_one), so the voice loop shifts
 gain_q16: [voices][channels]i32 = @splat(.{ q16_one, q16_one }),
+held: [Held.max]Held = @splat(.{}),
 lowpass_state: [channels]f32 = @splat(0),
 echo: [echo_cap]f32 = @splat(0),
 echo_write_at: u32 = 0,
@@ -112,6 +114,11 @@ pub fn init(tables: Tables) Mixer {
 
 pub fn set_levels(self: *Mixer, levels: *const [maker_bed.max]Level) void {
     self.bed_level = levels.*;
+}
+
+/// what each held voice shall do from the next block on
+pub fn set_held(self: *Mixer, wants: *const [Held.max]Held.Want) void {
+    for (&self.held, wants) |*held, want| held.want = want;
 }
 
 // a live call takes a free call voice; with none free it is not heard
@@ -192,6 +199,8 @@ fn mix_block(self: *Mixer, out: []i16) void {
             at += speed;
         }
     }
+
+    for (&self.held) |*held| held.add(self.tables.clips, dry[0..out.len]);
 
     var send: [audio_synth.block_frames]i32 = @splat(0);
     var wild: [audio_synth.block_frames * channels]i32 = @splat(0);

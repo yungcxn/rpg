@@ -171,14 +171,14 @@ test "Homesick's rewind: the world holds still, the player rides the bent trail 
     try t.expect(game.worn.rewind.holding());
     const stood = game.player.pos;
     const tick = game.tick;
-    const day_tick = game.day_tick;
+    const day_tick = game.counters.day_tick;
     const parts = game.parts;
     const mobs = game.mobs;
     try t.expect(parts.n > 0);
     for (0..Rewind.held_ticks) |k| {
         game.step(.empty);
         try t.expectEqual(tick, game.tick);
-        try t.expectEqual(day_tick, game.day_tick);
+        try t.expectEqual(day_tick, game.counters.day_tick);
         try t.expectEqual(@as(u8, 0), game.juice.shake);
         for (game.beds.values) |bed| try t.expectEqual(@as(u8, 0), bed.gain);
         for (0..parts.n) |i| try t.expectEqual(parts.ground(i), game.parts.ground(i));
@@ -373,11 +373,11 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     const t = std.testing;
     var game = Game.init_plain();
 
-    game.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
+    game.counters.day_tick = @intFromFloat(20.6 * lighting.ticks_per_hour);
     try t.expect(game.card_context().night);
-    game.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
+    game.counters.day_tick = @intFromFloat(5.5 * lighting.ticks_per_hour);
     try t.expect(!game.card_context().night);
-    game.day_tick = 12 * lighting.ticks_per_hour;
+    game.counters.day_tick = 12 * lighting.ticks_per_hour;
     try t.expect(!game.card_context().night);
 
     var spot: ?usize = null;

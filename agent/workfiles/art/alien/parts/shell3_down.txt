@@ -1,0 +1,65 @@
+like d2_down
+light 1 osssoooo
+part head at 25 17 on body z 5
+s............u
+ss..........su
+.ss........su.
+.sssypppnssuu.
+..sspppnnnsu..
+..ppppnnnnnn..
+..posppnnson..
+..pooknnkoon..
+...poonnoon...
+...sonnnnos...
+...ssnnnnss...
+...sskkkkss...
+....ss..ss....
+.....s..s.....
+part body at 24 30 move breath z 2
+......knnnnk....
+..ppnnknnnknnnn.
+.ppnnnkn1nknnnnn
+.pnnnnkn1nknnnnn
+.nnnnkpn1nnknnnn
+.kkkkkpnnnnkkkkk
+.pnnkkko1okk.nnn
+.pnnkkknnnkk.nnn
+ppnnkkkkkkkk.pnn
+ppnn.........pnn
+.pnn.........nn.
+.ss..........ss.
+part hips at 27 38 on body z 1
+.ppnnnnn..
+ppnnkknnnn
+pnn....nnn
+part legs at 25 38
+......nn......
+....ppnnnn....
+...ppnkknnn...
+...pnk..knn...
+...pnn..nnn...
+...ooo..ooo...
+...pnn..nnn...
+...pnn..nnn...
+..ppnn..nnnn..
+part shoulders at 24 27 on body z 3
+...pp......nn...
+..ppnn....nnnn..
+.pppnnk..knnnnn.
+pppnnnk..knnnnnn
+ppnnnnk..knnnnnn
+pnnnnnk..knnnnnn
+kookkk....kkkook
+part blades at 21 27 on body z 4
+......................
+.s..................s.
+ss..................su
+sss................ssu
+.ssu..............ssu.
+.ssu..............ssu.
+.ssk..............ksu.
+.ssk..............ksu.
+..ssu............ssu..
+..ssk............ksu..
+...sk............ks...
+...ss............su...

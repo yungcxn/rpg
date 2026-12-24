@@ -11,6 +11,8 @@ const Mobs = @import("../entity/Mobs.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const camera = @import("../view/camera.zig");
 const ui_text = @import("../ui/text.zig");
+const lighting = @import("../world/lighting.zig");
+const weather = @import("../world/weather.zig");
 const lap = @import("../system/lap.zig");
 const entity_mob_special = @import("../entity/mob/special.zig");
 const entity_mob_ogre = @import("../entity/mob/ogre.zig");
@@ -557,11 +559,29 @@ fn corner(
         game.parts.n,
         gust,
     }) catch "";
+    var clock_buf: [48]u8 = undefined;
+    var land_buf: [48]u8 = undefined;
+    const counters = &game.counters;
+    const minutes = counters.day_tick * 60 / lighting.ticks_per_hour;
+    const clock = std.fmt.bufPrint(&clock_buf, "day {d} {d:0>2}:{d:0>2}, moon {d}", .{
+        counters.day,
+        minutes / 60,
+        minutes % 60,
+        counters.moon / lighting.ticks_per_day,
+    }) catch "";
+    const land = std.fmt.bufPrint(&land_buf, "sea {d:.2} {s}, river {d:.2}, wet {d:.2}", .{
+        counters.sea_level(),
+        if (counters.sea_rises()) "rising" else "falling",
+        counters.river_share(),
+        weather.wet_share(counters.wetness),
+    }) catch "";
     var cost_bufs: [lap.row_count][lap.row_len]u8 = undefined;
-    var lines: [2 + lap.row_count][]const u8 = undefined;
+    var lines: [4 + lap.row_count][]const u8 = undefined;
     lines[0] = first;
     lines[1] = second;
-    lines[2..].* = lap.rows(&cost_bufs);
+    lines[2] = clock;
+    lines[3] = land;
+    lines[4..].* = lap.rows(&cost_bufs);
     for (lines, 0..) |row, line_index| {
         const width: f32 = @floatFromInt(ui_text.layout.line_px(row));
         const y: f32 = @floatFromInt(margin + line_index * art_font.line);
@@ -917,6 +937,8 @@ test "the corner lines fit the narrowest view at their longest" {
     const longest = [_][]const u8{
         "actors, tick 4294967295, fps 1000 999.9 ms",
         "bots 8 of 8, parts 160, wind -2.00",
+        "day 999999 23:59, moon 29",
+        "sea 1.36 falling, river 1.00, wet 1.00",
     };
     for (longest) |line| {
         try std.testing.expect(ui_text.layout.line_px(line) + 2 * margin <= camera.min_view_w);

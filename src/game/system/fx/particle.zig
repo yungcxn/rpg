@@ -232,7 +232,7 @@ pub fn graze(scene: Scene, box: [4]i32) void {
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
         scene.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
-        kick_up_ground(scene.parts, scene.vitals.wetness, at, out, 0.8, 2);
+        kick_up_ground(scene.parts, scene.wetness, at, out, 0.8, 2);
         return;
     }
     if (game_overworld.grids.surface[tile] != .grass) return;

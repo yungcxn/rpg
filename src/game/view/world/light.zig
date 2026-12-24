@@ -279,7 +279,7 @@ pub fn lights(
 
 test "lights: a burning flare lights its spot by night, none once burnt out" {
     var game = Game.init_plain();
-    game.day_tick = 0;
+    game.counters.day_tick = 0;
     var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
@@ -319,7 +319,7 @@ test "lights: a fire ring flashes where it burst (it lit 256x off, at the map co
 
 test "lights: the lantern only while held, first; only visible sunflowers" {
     var game = Game.init();
-    game.day_tick = 21 * lighting.ticks_per_hour;
+    game.counters.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);
@@ -346,7 +346,7 @@ test "lights: the fire circle glows by night, not at noon (it dithered dots on t
     var colors: [2]u32 = @splat(0);
     for ([_]f32{ 0, 12 }, &colors) |hour, *color| {
         var game = Game.init_plain();
-        game.set_hour(hour);
+        game.counters.set_hour(hour);
         game.runs.fire.on = true;
         const cam = camera.corner(&game.player, .{}, view);
         const at = fixed.to_float(fixed.middle(game.player.feet()));
@@ -370,7 +370,7 @@ test "lights: the cable's crackle flashes its end, shrinking, then goes out" {
 
 test "lights: Glowy's lamp glows from the player at night, every shot in flight" {
     var game = Game.init();
-    game.day_tick = 21 * lighting.ticks_per_hour;
+    game.counters.day_tick = 21 * lighting.ticks_per_hour;
     var buf: [layout.max_lights]layout.Light = undefined;
     const view = [2]f32{ 427, 180 };
     const cam = camera.corner(&game.player, .{}, view);

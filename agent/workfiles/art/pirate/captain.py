@@ -3,7 +3,7 @@
 import contextlib, io
 from moves import *
 sleeve_ = arm                                        # the man's own: arm() below is the kraken's
-LEVELS = {'a_ship': (3,), **{f'{s}_big': (2,) for s in 'ab'}, **{f'{s}_fight': (3,) for s in 'ab'}}
+LEVELS = {'a_ship': (3,), 'a_big': (2,), 'a_fight': (3,)}
 class Scrap(Piece):                                  # a lump of shell: it falls clear of him, passes behind him, lies flat, and shrinks away
     last = 9999                                      # the stage's time at which the clip loops: all is gone by then
     def __init__(s, c, p): s.__dict__.update(p.__dict__); s.c = c; s.end = 0; s.room = random.uniform(22, 36); s.side = 1 if s.x >= c.me.x else -1
@@ -846,23 +846,6 @@ def held_a(c, me, s, aim, level, stages, ways, words=(), x=None, bye='', on='', 
         w and keys.say(w); keys.stage(n); c.go(after(4, salvo(c, me, s, aim, level, n))); yield from order(me, n); yield from sway(me, aim, full if n == stages else 2 * n)
     keys.let('heavy'); bye and keys.say(bye); aim.on = False; me.lit[SHIP] = 0; c.go(s.leave()); yield from me.play(Key(P(sink=3, lean=.14, near=(8, -11), far=(-6, -9), feet=((8, 0), (-7, 0))), 5, -50, 1, 'out')); yield from me.settle(5)
 BREW = P(sink=4, lean=.05, near=(4, -12), far=(8, -15), feet=((8, 0), (-8, 0)), tail=2)
-def charge_b(c, me, s, aim, level, stages, say='', full=8):     # b: he calls her together out of cloud, the red fire climbs with every stage. a stage is 14 frames, the last is held full
-    say and keys.say(say); keys.press('heavy', level); me.fire[SHIP] = .9
-    for k in range(1, stages + 1):
-        c.go(s.brew(k, level)); me.lit[SHIP] = .5 + .45 * k
-        for i in range(14 + full * (k == stages)):
-            if i == 14: keys.stage(k); me.fire[SHIP] = me.lit[SHIP] + .7; spit(me, SHIP, .5 + .1 * k)
-            if i == 0 and k > 1: keys.stage(k - 1); me.fire[SHIP] = me.lit[SHIP] + .4; spit(me, SHIP, .4 + .1 * k)
-            q = k + (i >= 14) * .6; me.calm = False; me.p = me.p.mix(P(sink=4 + .7 * q, lean=-.05 * q, near=(3, -12), far=(7, -15), feet=((8 + k, 0), (-8 - k, 0)), tail=2 + 2 * k + math.sin(c.t * .9), plait=math.sin(c.t * .7) * k), .3); me.ang += (-106 - 4 * k + math.sin(c.t * 1.3) * q * .8 - me.ang) * .3
-            if i % 3 == 0: c.bit(me.x + random.uniform(-14, 14), me.y + random.uniform(-2, 4), 1, 0, 0, .9 + .3 * k, 0, 18, 'sorr', sway=.3, drag=1)
-            yield
-def loose(c, me, s, aim, level, stages, every=15, bye=''):         # let go: she breaks out and fires as long as he charged, always on the ground before him; he is free
-    keys.let('heavy'); bye and keys.say(bye); yield from me.play(Key(P(sink=0, lean=-.32, near=(-5, -20), far=(7, -14), feet=((6, -3), (-6, 0)), tail=1, hat=(-1, 0)), 3, -128, -1)); c.go(s.break_out()); aim.light(me.x + 66); aim.follow = me; yield from me.play(Key(P(sink=4, lean=.42, near=(11, -9), far=(-9, -9), feet=((13, 0), (-10, 0)), tail=9, plait=-4), 3, 2, 8, 'line', True)); spit(me, SHIP, 1.2); hits(me, vx=3.4, up=1.5)
-    def by_herself():
-        yield from wait(3)
-        for n in range(1, stages + 1): aim.want = (14, 20, 27)[n - 1]; s.run_out(1 + 2 * n); n == stages and tie(c, me, aim, level); yield from wait(6 if n == 1 else every - 10); me.fire[SHIP] = 1.7; yield from salvo(c, me, s, aim, level, n)
-        yield from wait(1); aim.on = False; me.lit[SHIP] = 0; yield from s.leave(12 if stages > 1 else 9)
-    c.go(by_herself()); yield from me.play(Key(P(sink=3, lean=.3, near=(10, -9), far=(-7, -8), feet=((11, 0), (-9, 0)), tail=4), 5, 6), Key(P(sink=1, lean=.06, near=(6, -10), feet=((7, 0), (-5, 0))), 4, -40, 0, 'both'))
 def tapped(c, me, s, level, dx=70):                  # the same in both: her bow, one shot, gone
     keys.tap('heavy'); me.fire[SHIP] = 1.3; x = me.x + dx; aim = me.aim
     yield from me.play(Key(P(sink=4, lean=-.2, near=(-4, -14), far=(6, -13), feet=((6, 0), (-7, 0)), tail=2), 5, -122, -2, 'both')); aim.light(x); aim.want = 13
@@ -914,18 +897,6 @@ def a_heavy(level):
             yield from held_a(c, me, s, aim, level, level, [((0, 1, 5), (0, 0, 2)), ((1, -1, 7 + 5 * (level < 3)), (0, 0, 3)), ((0, 1, 8), (0, 0, 3))], ('', '', 'stage 3: all her guns at once'), bye=('', 'let go: she leaves', '')[level - 1], on=('', 'held longer: stage 2, five guns, wider fire', 'held longer: more guns, a wider fire')[level - 1])
         yield from home(me, 32, 4); yield from me.stand(2 * (level < 3))
     return film(c, run())
-def b_heavy(level):
-    c, me, (A,), s, aim = stage_of(level, ((104, 80),)); A.life = 2
-    def run():
-        if level < 3: keys.say('heavy tapped: her bow, one shot'); yield from me.stand(7 - 2 * level); yield from tapped(c, me, s, level); A.to(116, 80, 1.2); crowd(c, me, ((96, 86),), 3.4, 2); yield from me.stand(16 - 16 * (level > 1)); yield from shut(s)
-        else: A.come(me, 72, .6); yield from me.stand(6)
-        yield from charge_b(c, me, s, aim, level, 1, ('heavy held: cloud gathers, her bow in it', *['held, let go: she comes and fires by herself'] * 2)[level - 1], 21 if level < 2 else 8); yield from loose(c, me, s, aim, level, 1, bye='let go: she fires by herself, he is free' if level < 2 else '')
-        if level < 2: crowd(c, me, ((96, 80),), 3.4, 1); yield from me.settle(4); yield from me.stand(8); yield from stab(me, lambda: fall(c, me, 1), go=3); yield from me.settle(4)
-        if level > 1:
-            F = crowd(c, me, ((94, 84), (122, 74), (158, 86))[:level], 3, 2); yield from shut(s)
-            yield from charge_b(c, me, s, aim, level, level, ('', 'held longer: her bow, then all her hull', 'held longer: her bow, her hull, all her sails')[level - 1]); yield from loose(c, me, s, aim, level, level, 13, ('', 'let go: two salvos while he fights on', 'let go: three salvos while he fights on')[level - 1]); yield from me.settle(2); yield from stab(me, lambda: fall(c, me, 1, 34), go=3); [f.to(136, f.y0, 1.6) for f in F[2:]]; yield from me.settle(3); keys.say('gold lit by his ball: now her shot burns'); sunk(c); yield from me.go(32 - me.x, 2.4, turn=False); yield from me.settle(3)
-        yield from home(me, 32, 4)
-    return film(c, run())
 def a_ship(level):                                   # her alone, whole, lower in the view than in play
     c, me, _, s, aim = ship_stage(level)
     def shots(ids, gap):
@@ -946,13 +917,6 @@ def a_big(level):                                    # tied by the shins it can 
         G.shake = 1; yield from held_a(c, me, s, aim, level, 2, [((1, 0, 8), (0, 0, 4)), ((0, 0, 9),)], (), 78, 'let go: it reels, and he goes in', 'heavy held: it is tied, it stays in her fire'); G.shake = 0; free_(a[0], G)
         G.way = None; G.hit(6, stun=60, hurt=0); G.lean = .24; c.go(after(14, ease_(G, 24, 'both', lean=0))); yield from me.go(G.x - 44 - me.x, 2.4, True); G.last = True; yield from stab(me, None); yield from me.settle(5); yield from me.stand(3); yield from home(me, 32, 6, True)
     return film(c, run())
-def b_big(level):                                    # her fire goes before him: he keeps it on the thing by where he stands
-    c, me, (G,), s, aim = stage_of(level, ((140, 80, True),), 40); G.come(me, 62, .5)
-    def run():
-        yield from me.stand(6); yield from charge_b(c, me, s, aim, level, 2, 'heavy held: two stages, two salvos'); yield from loose(c, me, s, aim, level, 2, 48, 'let go: her fire goes ahead of him'); a = []
-        yield from me.settle(4); yield from me.stand(18); keys.say('the butt: an arm ties it in the fire'); yield from butt(me, lambda: (me.strike(DEEP), a.append(arm(c, G.x - 20, G.y + 2, level, 1, 999)), c.go(leg(a[0], G, 4)))); me.lit[DEEP] = 0; yield from me.settle(5); G.shake = 1; yield from me.stand(20); G.shake = 0; free_(a[0], G); keys.say('it reels, and he goes in')
-        G.way = None; G.hit(6, stun=60, hurt=0); G.lean = .24; c.go(after(14, ease_(G, 24, 'both', lean=0))); yield from me.go(G.x - 44 - me.x, 2.4, True); G.last = True; yield from stab(me, None); yield from me.settle(5); yield from me.stand(8); yield from home(me, 40, 6, True)
-    return film(c, run())
 def burnt(c, me):                                    # who came through her salvos alive, sooted and still on fire: the tap is his end
     f = next((f for f in c.foes if not (f.hidden or f.big or f.dying)), None) or crowd(c, me, ((112, 82),), 3)[0]; f.powder = 2; f.burns = 60; f.life = f.hurt + 1; f.to(110, 82, 2)
 def a_fight(level):
@@ -963,12 +927,4 @@ def a_fight(level):
         yield from held_a(c, me, s, aim, level, 3, [((0, 1, 6), (0, 0, 2)), ((1, -1, 7), (0, 0, 4)), ((1, 1, 5), (0, 0, 2))], ('', '', 'blue is lit, so arms hold them for the last'), on='heavy held: gold is lit, so her shot burns'); G.last = True; G.hit(5); sunk(c); me.lit = [0, 0, 0]
         burnt(c, me); yield from me.stand(8); yield from shut(s); keys.say('a burnt one is left: a tap ends it'); yield from tapped(c, me, s, level); yield from home(me, 32, 5)
     return film(c, run())
-def b_fight(level):
-    c, me, (A, B), s, aim = stage_of(level, ((118, 80), (150, 74))); A.come(me, 40, .5); B.come(me, 74, .5); A.life = B.life = 3
-    def run():
-        keys.say('lights first: gold lit, pale blue lit'); yield from me.stand(3); yield from stab(me, lambda: fall(c, me, level)); yield from me.settle(3); yield from wave(me, lambda: lash(c, me, level), go=1); me.lit = [1, 0, 1]
-        crowd(c, me, ((106, 84), (138, 74)), 2.6, 3); (G,) = crowd(c, me, ((132, 82),), 1.5, 9, 226, True); yield from charge_b(c, me, s, aim, level, 3, 'heavy held: bow, hull, then all her sails'); yield from loose(c, me, s, aim, level, 3, 16, 'let go: three burning salvos, he is free')
-        yield from stab(me, None, go=4); yield from me.settle(5); keys.say('he steps, her fire steps with him'); yield from me.dash(-24, 8); me.dir = 'right'; yield from me.go(14, 2.4, True); yield from me.settle(3); yield from until(lambda: not aim.on); G.last = True; G.hit(5); me.lit = [0, 0, 0]; sunk(c); yield from me.go(32 - me.x, 1.8, turn=False)
-        burnt(c, me); yield from shut(s); keys.say('a burnt one is left: a tap ends it'); yield from tapped(c, me, s, level); yield from home(me, 32, 5)
-    return film(c, run())
-SCENES = {'arms': arms_, **{k: looped(v) for k, v in dict(globals()).items() if re.fullmatch('a_ship|[ab]_(light|heavy|big|fight)', k)}}
+SCENES = {'arms': arms_, **{k: looped(v) for k, v in dict(globals()).items() if re.fullmatch('a_(ship|light|heavy|big|fight)', k)}}

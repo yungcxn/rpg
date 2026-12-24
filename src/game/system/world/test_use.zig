@@ -20,7 +20,7 @@ const noon = 12 * lighting.ticks_per_hour;
 fn quiet_game() Game {
     var game = Game.init_plain();
     game.mobs.n = 0;
-    game.day_tick = noon;
+    game.counters.day_tick = noon;
     return game;
 }
 
@@ -130,7 +130,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
     const t = std.testing;
     for ([_]bool{ true, false }) |night| {
         var game = Game.init_plain();
-        game.day_tick = if (night) 0 else noon;
+        game.counters.day_tick = if (night) 0 else noon;
         lone(&game, .crab);
         game.player.place(game.mobs.middle(0) + fixed.from_px(.{ 40, -26 }));
         for (0..120) |_| {
@@ -156,7 +156,7 @@ test "by night a crab chasing you breaks off in a flare's light; by day it keeps
 test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, you again" {
     const t = std.testing;
     var game = Game.init_plain();
-    game.day_tick = noon;
+    game.counters.day_tick = noon;
     lone(&game, .grazer);
     const middle = game.mobs.middle(0);
     game.player.place(middle + fixed.from_px(.{ 60, 30 }));
@@ -181,7 +181,7 @@ test "the bait: a grazer swings at it, not you, and the blows do nothing; gone, 
 test "the bait's stacks drop on the status clock, its reach with them" {
     const t = std.testing;
     var game = Game.init_plain();
-    game.day_tick = noon;
+    game.counters.day_tick = noon;
     lone(&game, .grazer);
     const player_at = @Vector(2, i32){ 0, 0 };
     const bait_at = game.mobs.middle(0) + fixed.from_px(.{ -56, 0 });
@@ -213,7 +213,7 @@ test "the bait reaching the collie draws its whole herd, a member far from it to
 test "mobs near an annoying one swing at it, full hits; it takes them and keeps on you" {
     const t = std.testing;
     var game = Game.init_plain();
-    game.day_tick = noon;
+    game.counters.day_tick = noon;
     const home = game_overworld.built.mob_homes[0];
     test_util.arena(&game, &.{ home, .{ home[0] + 30, home[1] } }, &.{ .grazer, .grazer });
     game.player.place(game.mobs.middle(0) + fixed.from_px(.{ -50, 20 }));

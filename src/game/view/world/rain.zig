@@ -184,9 +184,9 @@ test "puddles fill with the wet" {
     }.puddles_in;
     const dry = view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{});
     try t.expectEqual(@as(usize, 0), count(dry));
-    game.vitals.wetness = weather.wet_full / 2;
+    game.counters.wetness = weather.wet_full / 2;
     const some = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
-    game.vitals.wetness = weather.wet_full;
+    game.counters.wetness = weather.wet_full;
     const all = count(view_scene.sprites(&buf, &game, .{}, cam, view, &.{}, &.{}));
     try t.expect(some > 0 and some < all and all == game_overworld.built.puddle_pos.len);
 }

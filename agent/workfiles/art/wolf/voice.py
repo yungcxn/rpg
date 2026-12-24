@@ -326,7 +326,7 @@ def maw(c, me, n):                                   # his breath between jaws a
             if q < w - .35: continue
             for j in range(-6, 7):
                 h = 1 + 4.6 * q ** .8
-                if abs(j) <= h and soft((i - k * 6) * .55 + sd, j * 1.7, sd) > .42 + .3 * q + .22 * w: px[round(A * i), round(B * i + q ** 1.6 * (U - 4) + j)] = T[0] if j < 0 else T[1] if q < .6 else T[2]
+                if abs(j) <= h and soft((i - k * 6) * .8 + sd, j * 1.1, sd) > .44 + .3 * q + .22 * w: px[round(A * i), round(B * i + q ** 1.6 * (U - 4) + j)] = T[0] if j < 0 else T[1] if q < .6 else T[2]
         sc.put(Cell(px, True), X, Y + 2 + B * 4, lift=U, shadow=False, z=5)
     c.each.append(d)
 def pipes(c, me, n):                                 # his hollow ribs blow with him, up and back
@@ -346,9 +346,12 @@ def await_(c, me, gap=37, most=40):                  # lets them come
 def home(c, me, x=44, y=66):
     if abs(me.x - x) > 6 or abs(me.y - y) > 3: yield from me.go(x - me.x, y - me.y, 1.9, abs(me.x - x) > 34)
     me.x, me.y = x, y; me.want = 0; me.dir = 'right'; yield from me.settle(6); yield from me.stand(16)
+    for _ in range(16):                              # the loop closes on an empty meadow
+        if not any(not f.hidden and -9 < f.x < 185 for f in c.foes): break
+        yield
 def leave(c):                                        # what still stands walks off
     [setattr(f, 'stunned', 0) for f in c.foes]
-    for f in c.foes: f.held_ = False; f.way = (190 if f.x > min(70, c.me.x) else -20, f.y); f.speed = 2.4
+    for f in c.foes: f.held_ = False; f.way = (206 if f.x > min(70, c.me.x) else -30, f.y); f.speed = 2.4
 def stage_(l, seed=5): c = Stage(176, 100, seed=seed); c.cracks = []; c.ans = []; me = Beast(c, 44, 66, l); return c, me
 def ahead_(me): return 0 if me.f > 0 else 180
 def aim(c, me, d): me.dir = d; yield from me.play(Key(P(GROWL, squat=3), 3, 0, 'both'))
@@ -427,11 +430,11 @@ def a_heavy(l):
         if l > 1: D and (D.nears(me, 30, 1.1)); yield from snap(c, me, vx=.7, slow=4); take(c, me)
         n = round(me.want); keys.tap('heavy'); keys.say(f'heavy: all {n} breaths out at once' if l < 3 else 'heavy: his ribs howl too, behind him'); yield from rear(c, me, 8); yield from blast(c, me, n, blown(c, me, n), stay=12, behind=blown(c, me, 3) if l == 3 else None); yield from me.settle(8)
         for i, f in enumerate(c.foes): f.way = (92 + 20 * i, 62 + 6 * (i % 2))
-        for i in range((0, 2, 3)[l - 1]): E = Mob(c, 186 + 19 * i, (66, 63, 69)[i]); E.way = (94 + 19 * i, (66, 63, 69)[i]); E.speed = 1.9
+        for i in range((0, 2, 3)[l - 1]): E = Mob(c, 212 + 19 * i, (66, 63, 69)[i]); E.way = (96 + 19 * i, (66, 63, 69)[i]); E.speed = 2.5
         yield from me.go(38 - me.x, 0, 2.2, turn=False); me.dir = 'right'; keys.say('heavy held: fill up, one long howl'); yield from press_(me, l, (10, 8, 6)[l - 1]); keys.let('heavy'); keys.say(('it shoves them as long as he has breath', 'he turns it: they are pressed together', 'he walks on with it, the last bark breaks')[l - 1]); keys.stick(l > 2, l > 1) if l > 1 else None
         yield from long_howl(c, me, (32, 42, 40)[l - 1], (0, 26, 16)[l - 1], .5 if l == 3 else 0); keys.stick()
         if l == 3: yield from me.play(Key(FILL, 4, 0, 'both')); yield from blast(c, me, 3, lambda f, a: (f.wreck(2.2, 9, 1.2), setattr(c, 'jolt', 6)), stay=5)
-        leave(c); yield from me.settle(8); yield from home(c, me)
+        leave(c); yield from me.settle(8); yield from wait(8 * (l == 3)); yield from home(c, me)
     return film(c, s())
 def a_big(l):
     c, me = stage_(l); G = Mob(c, 118, 66, True).nears(me, 32, .3)
@@ -509,7 +512,7 @@ def b_light(l):
         if l > 1: yield from me.play(Key(GROWL, 4, 0, 'both')); keys.say('the third: a flat leap through them all'); yield from plunge(c, me, 58, 1., 2); owe(c, me); keys.say('three heaps: three answers wait'); keys.stick(-1); yield from aim(c, me, 'left'); keys.stick()
         me.calm = True; yield from me.play(Key(me.rest, 5, how='both')); yield from wait(4)
         if l == 1: A.way = (me.x + 42, 66); B.way = (me.x + 61, 70); yield from wait(8)
-        elif l == 2: A.way = (me.x - 40, 63); B.way = (me.x - 60, 70); yield from wait(10)
+        elif l == 2: A.way = (me.x - 38, 65); B.way = (me.x - 58, 69); A.speed = B.speed = 1.7; yield from wait(10)
         if l < 3: keys.press('light'); keys.say('light held: short barks, short answers'); yield from barks(c, me, 3, l == 2); keys.let('light')
         else:
             A.way = (74, 49); B.way = (92, 83); E = Mob(c, -8, 82, dir='right'); E.way = (62, 82); E.speed = 1.4; yield from wait(8); keys.press('light'); keys.say('light held: the answers run at his sides'); me.solid = False; yield from flank(c, me, 30); yield from me.play(Key(LANDED, 3, -4)); yield from flank(c, me, 100); keys.let('light'); me.solid = True; yield from me.play(Key(LANDED, 3, 3), Key(me.rest, 4, how='both')); me.dir = 'left'
@@ -525,7 +528,7 @@ def b_heavy(l):
         if l == 3: c.ans.clear(); answer(c, me, me.f, me.y, None, 3); yield from me.play(Key(P(GROWL, squat=5), 9)); keys.say('the last one he rides: turn and leap'); keys.stick(-1); me.dir = 'left'; D.x = min(D.x, me.x - 46); yield from ride(c, me, 46, 3); keys.stick(); c.go(late(D, 8, -1)); yield from me.play(Key(me.rest, 5, how='both')); me.dir = 'right'
         for i, f in enumerate(c.foes): f.way = (150 + 20 * i, 60 + 9 * (i % 2)); f.speed = 1.4
         for i in range(l): E = Mob(c, 196 + 19 * i, (66, 70, 63)[i]); E.way = (76 + 19 * i, (66, 70, 63)[i]); E.speed = 2.1
-        yield from me.go(40 - me.x, 0, 2.6, turn=False); keys.say('heavy held: a charge calls one more side'); yield from both(c, me, l, (10, 8, 6)[l - 1]); keys.say(('from two sides: they meet before him', 'from three sides: they meet before him', 'from all four sides at once')[l - 1]); yield from me.play(Key(P(GROWL, squat=5, jaw=.4), 10)); leave(c); yield from me.settle(6); yield from home(c, me, *((44, 66)))
+        yield from me.go(40 - me.x, 0, 2.6, turn=False); keys.say('heavy held: a charge calls one more side'); yield from both(c, me, l, (10, 8, 6)[l - 1]); keys.say(('from two sides: they meet before him', 'from three sides: they meet before him', 'from all four sides at once')[l - 1]); yield from me.play(Key(P(GROWL, squat=5, jaw=.4), 10)); leave(c); yield from me.settle(6); yield from wait(8 * (l == 2)); yield from home(c, me)
     return film(c, s())
 def b_big(l):
     c, me = stage_(l); G = Mob(c, 116, 66, True).nears(me, 32, .35)
@@ -644,16 +647,17 @@ def stalk(c, me, dx, dy=0, r=46):                    # light held: he goes low; 
     for i in range(n): k = (i + 1) / n; w = i * .19; me.p = P(GROWL, jaw=.05, mane=.4).mix(P(GROWL2, jaw=.05, mane=.4), .5 - .5 * math.cos(w * math.pi)); me.calm = False; me.x, me.y = x + dx * k, y + dy * math.sin(min(1, k) * math.pi / 2); q.x, q.y = me.x, me.y; yield
     me.breathe_ = True
 def swallow(c, me, n, behind=None):                               # heavy held: he draws the quiet and who stands in it nearer; at 3 all cracks run into one
-    q = getattr(c, 'quiet', None) or Quiet(c, me); q.want = max(q.want, 44); keys.press('heavy', n); r = q.want; R_ = sorted((f for f in c.foes if not f.hidden and (f.hush or getattr(f, 'rift_', None) in c.cracks)), key=lambda f: abs(f.x - me.x))
+    q = getattr(c, 'quiet', None) or Quiet(c, me); q.want = max(q.want, 44); keys.press('heavy', n); r = q.want; row = lambda: sorted((f for f in c.foes if not f.hidden and (f.hush or getattr(f, 'rift_', None) in c.cracks)), key=lambda f: abs(f.x - me.x))
     for i in range(n):
         me.want = i + 1; q.want = r * (1 - (i + 1) / (n + .3)); drink(c, me, me.x + me.f * r * .8, me.y + (5, -5, 0)[i], 3, me.level); h = (10, 8, 7)[me.level - 1]; g = me.play(Key(P(FILL, tilt=-20 - 6 * i, pitch=-6), h, -1, 'both'))
         for _ in g:
-            for j, f in enumerate(R_ if n > 1 else ()):
+            for j, f in enumerate(row() if n > 1 else ()):
                 m = 0 if f.big else (me.x + me.f * (36 + 19 * j) - f.x) * .07; f.x += m
                 if getattr(f, 'rift_', None): f.rift_['x'] += m
                 if getattr(f, 'spot_', None): f.spot_.x += m
             yield
         keys.stage(i + 1)
+    R_ = row()
     if n == 3 and len(R_) > 1:
         for f in R_: c.cracks.remove(f.rift_) if getattr(f, 'rift_', None) in c.cracks else None
         a, b = min(f.x for f in R_) - 16, max(f.x for f in R_) + 16; y = max(f.y for f in R_); L = b - a; keys.say('at 3 all cracks run into one'); hang(c, dict(x=(a + b) / 2, y=y, up=40, S=split(L, -.12 * me.f, 3, 3, 11), sd=11, a=-.42 * me.f, L=L, lv=3, n=3, foes=R_, old=False)); c.jolt = 3; me.tremble = 1; yield from me.play(Key(P(FILL, tilt=-34), 9)); me.tremble = 0
@@ -679,8 +683,8 @@ def c_heavy(l):
         yield from me.stand(5); yield from go_near(c, me); keys.say('light: cracks in the air'); yield from low_cut(c, me); yield from low_cut(c, me, True); keys.say('they stand still in the hush')
         yield from me.go(-8, 0, 2, turn=False); keys.tap('heavy'); keys.say('heavy: a howl. every crack bursts'); yield from loud(c, me, 2); yield from me.settle(4); c.jumped = 1
         for i, f in enumerate(c.foes): f.way = (190, 60)
-        for i in range(l): D = Mob(c, 186 + 21 * i, (66, 70, 63)[i]); D.way = (79 + 21 * i, (66, 70, 63)[i]); D.speed = 2.6
-        yield from me.go(44 - me.x, 0, 2.4, turn=False); yield from await_(c, me); yield from low_cut(c, me); keys.say(('heavy held: he drinks the quiet', 'heavy held: he draws quiet and foes in', 'heavy held: he draws it all in')[l - 1]); yield from swallow(c, me, l); keys.say('and lets it all go'); leave(c); yield from me.settle(6); yield from home(c, me)
+        for i in range(l): D = Mob(c, 186 + 21 * i, (66, 70, 63)[i]); D.way = (79 + 28 * i, (66, 70, 63)[i]); D.speed = 2.6
+        yield from me.go(44 - me.x, 0, 2.4, turn=False); yield from await_(c, me); yield from low_cut(c, me); keys.say(('heavy held: he drinks the quiet', 'heavy held: he draws quiet and foes in', 'heavy held: he draws it all in')[l - 1]); yield from swallow(c, me, l); keys.say('and lets it all go'); leave(c); yield from me.settle(6); yield from wait(5 * (l == 3)); yield from home(c, me)
     return film(c, s())
 def c_big(l):
     c, me = stage_(l); G = Mob(c, 100, 64, True).nears(me, 34, .3)

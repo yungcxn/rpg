@@ -70,7 +70,7 @@ pub fn step(scene: Scene) void {
     scene.sounds.insert(.thud);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         scene.player.feet_middle(),
         fixed.angle_of(grip.throw),
         1.2,

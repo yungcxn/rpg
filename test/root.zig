@@ -78,7 +78,7 @@ test "a recorded session replays headless to the same tick and place" {
             if (tick_index % 45 == 0) held = .{ .bits = .{ .mask = rand.int(u6) } };
             if (tick_index == 1000) {
                 try rec.command("clock 21");
-                game.set_hour(21);
+                game.counters.set_hour(21);
             }
             try rec.tick(held);
             game.step(held);

@@ -257,5 +257,12 @@ the pirate's third page (2026-12-24, 2 flag heavies, 3 gun, 4 anchor, 5 cutlass 
   leaving the full cross for a follow up still. this needs nice animation ideas. and the lights
   should still make use of the gun ofc. the heavy is just that high-noon like shoot-all mechanic. no
   charge for that heavy"; "i want left as its base and not right:crossed"
+- the same, q and a: "its always 2 or 3 stacks i dont remmeber when that x was full. no leveling.
+  two stacks is a visual x. so the stack should be named x-mark-parts"; lights load "until the X is
+  fully loaded" (two parts, as page 3 had it)
 2026-12-24 yes the captain (6): "also perfect: as long as he holds. so left"
 2026-12-24 wish: "next round should suggest many different detailed and leveled sounds"
+
+the alien's weapons (2026-12-24):
+2026-12-24 rule his weapon round: "i want as high quality and as thought through and detailed and
+  visually enhanced and complete and big-in-variety and original (and so on) previews as possible"

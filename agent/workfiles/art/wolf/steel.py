@@ -624,7 +624,7 @@ def shake(me):                                       # heavy tapped: four feet i
 def hedge(me, stages=None, line='let go: he rolls, and what he meets flies', far=None, again=0):       # heavy held: hunched over his own paws, the steel climbs out of his back a hand more each stage; let go, he rolls
     c, l = me.c, me.level; stages = stages or l; keys.press('heavy', l); yield from me.play(K(HUNCH, 6, -2, 'both'))
     for st in range(stages):
-        n = (15, 12, 12)[st]
+        n = (15 if stages > 1 else 34, 12, 12)[st]
         for j in range(n):
             if j == 4: keys.stage(st + 1); c.dust(me.x, me.y, 8, 1); c.dust(me.x, me.y, 8, -1); c.jolt = 2 + st; c.burst('blood' if l > 1 else 'splinter', me.x, me.y, 22, 4 + 2 * st, 1.8, -90, 200, lift=1.6, life=16, rest=14); [bite(c, me.x + q * (14 + 2 * st), me.y + 1, l, .5) for q in (-1, 1)] if st else None
             me.bristle = st + max(0, min(1.25, (j - 2) / 3)) - (.25 if j > 6 else 0); me.p = W(HUNCH, squat=3 + 1.6 * math.exp(-((j - 3) / 1.6) ** 2), roll=5 * math.sin(j * 2.2) * (3 < j < 9)); me.calm = False; me.tremble = 0
@@ -790,7 +790,7 @@ def b_heavy(l):
     def s():
         keys.say('the light hung one on his back' if l == 1 else 'the lights hung them on his back'); yield from me.stand(6); yield from backslam(me)
         if l > 1: yield from tumble(me, 25, take_=l - 1)
-        keys.say('heavy: he shakes, and they fly into the rest'); yield from me.settle(3); yield from shake(me); come(c, (184, 0, 14), (204, 5, 14), *(((-10, 4, 14), (-30, -2, 14)) if l > 2 else ((224, -3, 14),) if l > 1 else ())); rush(c, 13, 2.7); yield from me.settle(3); keys.say('heavy held: they run into his steel'); yield from hedge(me, None, 'let go: he rolls through them, and back' if l == 3 else 'let go: he rolls, and what he meets flies', 54 if l == 3 else None, 90 if l == 3 else 0)
+        keys.say('heavy: he shakes, and they fly into the rest'); yield from me.settle(3); yield from shake(me); come(c, (172 if l == 1 else 184, 0, 14), (192 if l == 1 else 204, 5, 14), *(((-10, 4, 14), (-30, -2, 14)) if l > 2 else ((224, -3, 14),) if l > 1 else ())); rush(c, 13, 2.7); yield from me.settle(3); keys.say('heavy held: they run into his steel'); yield from hedge(me, None, 'let go: he rolls through them, and back' if l == 3 else 'let go: he rolls, and what he meets flies', 54 if l == 3 else None, 90 if l == 3 else 0)
         yield from back(me, 56, 12)
     return film(c, s())
 def b_big(l):

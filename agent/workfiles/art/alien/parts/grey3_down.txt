@@ -1,0 +1,70 @@
+like a2_down
+light 1 iieeeeii
+part feelers at 18 24 on body z 0 move lag
+...........p....p...........
+........pppp....pppp........
+......ppppww....wwpppp......
+.....pppwwkk....kkwwppp.....
+....pppwwkk......kkwwppp....
+...pppwwk..........kwwppp...
+..pppwk..............kwppp..
+..ppwk................kwpp..
+..ppwk................kwpp..
+.pppw..................wppp.
+.ppw....................wpp.
+.ppw....................wpp.
+.ppw....................wpp.
+.ppw....................wpp.
+..iw....................wi..
+..ii....................ii..
+...i....................i...
+part body at 25 30 move breath z 2
+......yn......
+..yynnkknnnn..
+.yynnnnnnnnnn.
+.y11nnnnnn11n.
+.nk11nnnn11kn.
+yykn11nn11nknn
+yynkn1111nknnn
+ynnkkn11nkknnn
+ynnkkknnkkknnn
+yyk........knn
+yyn........nnn
+yyn........nnn
+y.y........n.n
+part legs at 25 38
+....ynnnny....
+...ynnnnnny...
+...ynnkknny...
+...ynn..nny...
+...nnn..nnn...
+...ynn..nny...
+...ynn..nny...
+...ynn..nny...
+..yynn..nnyy..
+drop shins
+part head at 27 17 on body z 3
+....yn....
+...yykn...
+..ynnknn..
+.yynnknnn.
+.ynnnknnn.
+.nynnnnnn.
+.yyynnnnn.
+.Wkyyynkn.
+.ykkyykkn.
+.nkkyykkn.
+..kkynkk..
+..nyynn...
+...ynnn...
+....nn....
+part gap at 23 32 on body z -1
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk
+kk..............kk
+part gapb at 28 28 on body z -1
+k......k
+k......k
+k......k

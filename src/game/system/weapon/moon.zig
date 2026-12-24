@@ -77,7 +77,7 @@ pub fn slam(scene: Scene, reach: [4]i32) void {
     const at = fixed.middle(reach);
     system_fx_particle.kick_up_ground(
         scene.parts,
-        scene.vitals.wetness,
+        scene.wetness,
         at,
         scene.player.dir.angle(),
         std.math.pi,

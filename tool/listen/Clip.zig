@@ -150,6 +150,9 @@ const Dry = struct {
     pub fn play(self: Dry, sound: u16, gain: u8, pan: i8, pitch: i8) void {
         self.mixer.play(sound, gain, pan, pitch);
     }
+    pub fn set_held(self: Dry, wants: anytype) void {
+        self.mixer.set_held(wants);
+    }
     pub fn set_levels(_: Dry, _: anytype) void {}
     pub fn set_room(_: Dry, _: anytype) void {}
     pub fn play_call(self: Dry, call: anytype) void {
@@ -160,7 +163,7 @@ const Dry = struct {
 
 pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result {
     var game = sim.Game.init();
-    game.set_hour(clip.hour);
+    game.counters.set_hour(clip.hour);
     if (!clip.human) game.player.form = clip.form;
     if (clip.answered) while (sim.ambience.fox_answer(game.tick + howl_in) == null) {
         game.tick += 1;
@@ -169,7 +172,7 @@ pub fn play(clip: Clip, pcm_out: *std.Io.Writer, events: *std.Io.Writer) !Result
     game.vitals.form_time = clip.gauge;
     if (clip.stamina) |stamina| game.vitals.stamina = stamina;
     if (clip.health) |health| game.vitals.health = health;
-    if (clip.at == .ground and clip.at.ground == .wet) game.vitals.wetness = sim.weather.wet_full;
+    if (clip.at == .ground and clip.at.ground == .wet) game.counters.wetness = sim.weather.wet_full;
     place(&game, clip.at);
     var ctl: sim.Control = .{};
     var buf: [512]u8 = undefined;

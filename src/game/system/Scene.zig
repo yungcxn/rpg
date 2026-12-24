@@ -75,6 +75,8 @@ sounds: *Sounds,
 tick: u32,
 hour: f32,
 sky: weather.State,
+// how wet the ground is (Counters)
+wetness: u16,
 // the directions held this tick (the glowy's throw aims by them)
 held: input_control.Actions,
 blade_was_out: bool,

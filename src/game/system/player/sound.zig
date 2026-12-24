@@ -52,7 +52,7 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     scene.steps.at = scene.tick;
     scene.steps.next = ~foot;
     const tile = game_overworld.tile_index(fixed.px(scene.player.feet_middle()));
-    const wet = scene.vitals.wetness > weather.wet_ground;
+    const wet = scene.wetness > weather.wet_ground;
     const ground = ground_of(
         game_overworld.grids.surface[tile],
         wet,
@@ -143,7 +143,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
         const at = system_fx_particle.dust_at(player.feet(), feet, player.dir, foot == 1);
         system_fx_particle.kick_up_ground(
             scene.parts,
-            scene.vitals.wetness,
+            scene.wetness,
             at,
             fixed.angle_of(player.prev_pos - player.pos),
             0.4,
@@ -160,7 +160,7 @@ pub fn footfalls(scene: Scene, frame: u32, strode: bool, was_facing: SheetStrip.
         const motes: usize = if (scene.player.mode == .walk) 1 else 2;
         system_fx_particle.kick_up_ground(
             scene.parts,
-            scene.vitals.wetness,
+            scene.wetness,
             foot,
             back,
             0.6,

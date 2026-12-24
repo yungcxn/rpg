@@ -652,7 +652,7 @@ test "bats: every move at level 3 draws every facing within its share of sprites
             game.player.sets.levels = game.skilltree.vampire_sets();
             game.player.sets.set = .batcall;
             // the ring under both coats, the rest by day
-            if (ticks == 1) game.day_tick = 0;
+            if (ticks == 1) game.counters.day_tick = 0;
             for (0..game.mobs.n) |i| {
                 game.mobs.pos[i] = game.player.pos;
                 game.mobs.pos[i] += way.way() * @as(@Vector(2, i32), @splat(fixed.sub(48)));

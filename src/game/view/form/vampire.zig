@@ -293,7 +293,7 @@ test "every form, node and hour: glows on the vampire alone, with red_eyes alone
             for ([_]f32{ 12, 23 }, &counts) |hour, *count| {
                 game.player.form = form;
                 game.skilltree.owned.setPresent(.red_eyes, owned);
-                game.set_hour(hour);
+                game.counters.set_hour(hour);
                 var buffers: Sorted.Buffers(max_sprites, 0) = .{};
                 var sorted = buffers.sorted();
                 const figure = player_look.sprite_at(&game.player, 0);

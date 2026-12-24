@@ -149,7 +149,7 @@ pub fn sprites(
         out[0..room],
         &sorted,
         game.tick,
-        weather.wet_share(game.vitals.wetness),
+        weather.wet_share(game.counters.wetness),
         wade,
         sky.rain(),
         cam,

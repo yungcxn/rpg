@@ -70,7 +70,7 @@ const Part = struct {
             if (is_ambient(entry.sound) != self.ambient) continue;
             self.mixer.play(@backingInt(entry.sound), entry.gain, entry.pan, entry.pitch);
         }
-        if (!self.ambient) return;
+        if (!self.ambient) return self.mixer.set_held(&game.sounds.held);
         self.mixer.set_levels(&game.beds.values);
         for (game.calls.slice()) |call| self.mixer.play_call(call);
     }

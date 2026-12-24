@@ -9,11 +9,11 @@ const Player = @import("Player.zig");
 const player_pace = @import("player/pace.zig");
 const input_control = @import("input/control.zig");
 const pad = @import("input/pad.zig");
-const lighting = @import("world/lighting.zig");
 const item_catalog = @import("item/catalog.zig");
 const Inventory = @import("player/Inventory.zig");
 const ambience = @import("world/ambience.zig");
 const weather = @import("world/weather.zig");
+const Counters = @import("world/Counters.zig");
 const Mobs = @import("entity/Mobs.zig");
 const combat = @import("fight/combat.zig");
 const class = @import("fight/class.zig");
@@ -79,6 +79,7 @@ const Dummy = @import("entity/Dummy.zig");
 const Onlooker = @import("entity/Onlooker.zig");
 const art_player = @import("art/player.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
+const Held = @import("engine:audio/Held.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -106,8 +107,7 @@ const roll_kick_ticks = 4;
 
 solid: world_grid.Tiles.Solid,
 tick: u32 = 0,
-day_tick: u32 = lighting.start_hour * lighting.ticks_per_hour,
-day: u32 = 0,
+counters: Counters = .{},
 weather_forced: ?weather.State = null,
 // off: the land is silent (ctl ambience; a perf scene's tail)
 ambience_on: bool = true,
@@ -214,6 +214,7 @@ pub fn make_scene(self: *Game) Scene {
         .tick = self.tick,
         .hour = self.hour(),
         .sky = self.weather_now(),
+        .wetness = self.counters.wetness,
         .held = self.prev,
         .blade_was_out = self.blade_was_out,
     };
@@ -342,6 +343,7 @@ pub fn hear(self: *const Game, sink: anytype) void {
     while (queued.next()) |entry| {
         sink.play(@backingInt(entry.sound), entry.gain, entry.pan, entry.pitch);
     }
+    sink.set_held(&self.sounds.held);
     sink.set_levels(&self.beds.values);
     sink.set_room(self.room);
     for (self.calls.slice()) |call| sink.play_call(call);
@@ -354,7 +356,10 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     // a len store, not .empty: that would zero every entry each tick
     self.sounds.len = 0;
     self.calls.len = 0;
-    if (menus.step(self.menu_context(), actions)) return;
+    const paused = menus.step(self.menu_context(), actions);
+    // a hit stop leaves them sounding, a menu and a rewind cut them
+    if (paused or self.juice.hit_stop == 0) self.sounds.held = Held.silent;
+    if (paused) return;
     self.juice.impact -|= 1;
     if (self.juice.hit_stop > 0) {
         self.juice.hit_stop -= 1;
@@ -541,11 +546,11 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         self.vitals.spend(self.player.rolling.stamina);
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
-        system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.7, 3);
+        system_fx_particle.kick_up_ground(&self.parts, self.counters.wetness, feet, behind, 0.7, 3);
     } else if (self.player.mode == .roll and self.player.mode_ticks % roll_kick_ticks == 0) {
         const feet = self.player.feet_middle();
         const behind = system_fx_particle.behind_roll(&self.player);
-        system_fx_particle.kick_up_ground(&self.parts, self.vitals.wetness, feet, behind, 0.5, 1);
+        system_fx_particle.kick_up_ground(&self.parts, self.counters.wetness, feet, behind, 0.5, 1);
     }
     if (self.player.events.morphing and !system_form.own_change(&self.player)) {
         const change: recipe.Id = if (self.player.morph_to == .human) .morph_out else .morph_in;
@@ -629,7 +634,7 @@ fn step_blade(self: *Game) void {
         const paws = fixed.from_px(below_feet(&self.player));
         system_fx_particle.kick_up_ground(
             &self.parts,
-            self.vitals.wetness,
+            self.counters.wetness,
             paws,
             0,
             std.math.pi,
@@ -677,7 +682,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
     sound.footfalls(scene, stride.frame, stride.strode, stride.was_facing);
     const feet = fixed.to_float(self.player.feet_middle());
     system_fx_particle.spawn_cable_sparks(&self.parts, &self.clouds, feet, self.tick);
-    const wet = @max(scene.sky.rain(), weather.wet_share(self.vitals.wetness));
+    const wet = @max(scene.sky.rain(), weather.wet_share(self.counters.wetness));
     system_fx_particle.spawn_drips(&self.parts, feet, wet);
     system_fx_particle.spawn_embers(scene);
     system_fx_particle.spawn_status_parts(
@@ -738,15 +743,8 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
 
 fn step_clock(self: *Game) void {
     self.tick += 1;
-    self.day_tick = (self.day_tick + 1) % lighting.ticks_per_day;
-    if (self.day_tick == 0) self.day += 1;
-    const rain = self.weather_now().rain();
-    const soaked: u16 = @intFromFloat(@round(rain * weather.wet_full));
-    const wetness = &self.vitals.wetness;
-    wetness.* = if (soaked > wetness.*)
-        @min(soaked, wetness.* + weather.soak_per_tick)
-    else
-        wetness.* -| weather.dry_per_tick;
+    self.counters.step();
+    self.counters.soak(self.weather_now().rain());
 }
 
 pub fn card_context(self: *const Game) Binder.Context {
@@ -811,16 +809,11 @@ fn pressed(self: *const Game, actions: input_control.Actions) combat.Press {
 }
 
 pub fn hour(self: *const Game) f32 {
-    return lighting.hour_of(self.day_tick);
+    return self.counters.hour();
 }
 
 pub fn weather_now(self: *const Game) weather.State {
-    return self.weather_forced orelse weather.at(self.day, self.hour());
-}
-
-pub fn set_hour(self: *Game, hours: f32) void {
-    const ticks = @mod(hours, 24) * lighting.ticks_per_hour;
-    self.day_tick = @intFromFloat(ticks);
+    return self.weather_forced orelse weather.at(self.counters.day, self.hour());
 }
 
 pub fn teleport(self: *Game, tile_x: i32, tile_y: i32) void {

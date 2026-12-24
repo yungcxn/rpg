@@ -1,0 +1,42 @@
+like c2_down
+light 1 ossssooo
+part skirt at 22 34 z 0
+.......rwwwww.......
+......rrwwwwww......
+....rrrwkrwwkwww....
+...rrrwwkrwwkrwww...
+..rrrwwkrwwwkrwwww..
+..rrwwkkrwwwkkrwww..
+.rrwwkkrrwwwwkkrwww.
+.rwwkkrrwwkrwwkkrww.
+rwwwkkrwwkkrwwkkrwwk
+wwkkkwwwkkkwwkkkkwwk
+wwkkwwkkkkkkwwkkkwwk
+wwkkwwkk....kwwkkwwk
+wwk.wwk......wwk.wwk
+part head at 28 17 on body z 5
+...ip...
+...ip...
+ii.ip.ww
+iipippww
+iippppww
+iiippppw
+iipppppw
+iippppww
+ikkppkkw
+pkskkskw
+.pwppww.
+.ipppww.
+..ippw..
+...ww...
+part heart at 30 30 on body z 3
+k11k
+k11k
+k11k
+koo.
+part mantle at 24 28 on body z 4
+..rrw......rww..
+.rrrww....rrwww.
+rrrwwk....krrwww
+rrwkwk....krwkww
+rwwkk......kkwww

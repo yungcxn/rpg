@@ -104,8 +104,8 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
         drips += game.parts.count(.drip);
     }
     try t.expect(drips > 0);
-    game.vitals.wetness = 0;
-    game.day_tick = 23 * lighting.ticks_per_hour;
+    game.counters.wetness = 0;
+    game.counters.day_tick = 23 * lighting.ticks_per_hour;
     for (0..60) |_| game.step(.empty);
     try t.expectEqual(@as(usize, 0), game.parts.count(.ember));
     _ = game.inventory.add(.lantern, 1);
@@ -119,7 +119,7 @@ test "particles: wet crowns drip after rain, the lantern spits embers after dark
     var morning = Game.init();
     morning.weather_forced = .{};
     test_util.feet_at(&morning, fixed.from_floats(game_overworld.built.fireflies[0]));
-    morning.day_tick = 9 * lighting.ticks_per_hour;
+    morning.counters.day_tick = 9 * lighting.ticks_per_hour;
     for (0..400) |_| morning.step(.empty);
     try t.expect(morning.parts.count(.fluff) >= 3);
     morning.weather_forced = .{ .kind = .rain, .strength = 1 };
