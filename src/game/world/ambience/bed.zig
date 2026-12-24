@@ -115,7 +115,7 @@ pub const beds = std.enums.EnumArray(Id, Mixer.Bed).init(.{
     .cricket_d = cricket(4950, 4, 19, 35, -8, 15),
     .cricket_e = cricket(5100, 3, 20, 33, 22, 16),
 });
-const water_bed_heard = 7;
+pub const water_bed_heard = 7;
 const cliff_heard = 6;
 const hum_heard = 5;
 

@@ -121,7 +121,7 @@ design world: the user's decisions on mobs, creatures and the world
   collie, pigeonhole on one lawn 30 tiles off). Not picked: the lighthouse, the wreck.
 - foes by region (the user 2026-12-23): a type of mob lives in one bigger region, never both north
   and south; up to three types may share a place, each as a set. Every new mob keeps its planned
-  ground (workfiles/art/picks/world-start-places.png, scratch/world/places/places.txt).
+  ground (workfiles/art/picks/world-start-places.png, workfiles/art/world/places.txt).
 - one camera for the land (2026-12-23, after "perspective is off" on three steps of a page): the
   ground is seen from above at full size, height goes straight up the screen. So a face to the south
   shows, a face to the north, east or west never does; every solid thing shows its top; what stands
@@ -134,3 +134,12 @@ design world: the user's decisions on mobs, creatures and the world
   deep or more and round the corners; nobody gets behind high land, so nothing is ever hidden there.
   Picks: world-edge-treetops, world-edge-heights. The session: no gaps for roads or streams, no
   shelves; every hill he sees has a way up, 3 tiles wide.
+- the way into a giant wood (the user 2026-12-23): he walks into a fallen, hollow giant and comes
+  out in the other wood, at all six ends. Pick, going up: world-hollow-up. Going
+  down he wants both ways: the lying trunk seen from above (world-hollow-lying) and the road that
+  turns below the trunk, so he walks up into the ring (world-hollow-turn). The session: the lying
+  trunk inside the giant woods, where the road runs straight; the turn on the open side. There the
+  whole trunk lies in the open, 10 tiles, torn at both ends.
+- the sea wall's ends (the user 2026-12-23): buried, by the dune in the east, by the grass bank at
+  the river; he walks up beside it. Picks: world-wall-dunes, world-wall-river. The session: the wall
+  is 2 tiles deep at the lawn's edge, so the beach below it is wider; three stairs lead down.

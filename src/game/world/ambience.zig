@@ -28,7 +28,7 @@ const chorus_percent = 45;
 pub const call_gap_ticks = 160;
 pub const chorus_calls_most = 5;
 
-const water_heard = 96.0;
+pub const water_heard = 96.0;
 const buzz_heard = 96.0;
 const woodpecker_heard = 9;
 pub const relic_heard = 6;

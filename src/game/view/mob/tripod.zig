@@ -169,7 +169,7 @@ pub fn beam_sprites(
     const phase = entity_mob_tripod.phase(mobs, i) orelse return .{ 0, 0 };
     const flickered_off = mobs.tripods.of(i).lost > 0 and tick % 2 == 1;
     if (phase == .blink or flickered_off) return .{ 0, 0 };
-    const line = mobs.beam_line(i, &game_overworld.built.cover);
+    const line = mobs.beam_line(i, &game_overworld.grids.cover);
     const feet: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[0]));
     const end: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]));
     const lens = entity_mob_tripod.lens_at(mobs, i) + @Vector(2, f32){ 0, sag };
@@ -339,7 +339,7 @@ pub fn lights(
     };
     if (phase != .burst or out.len < 2) return 1;
     const end: @Vector(2, f32) =
-        @floatFromInt(@as(@Vector(2, i32), mobs.beam_line(i, &game_overworld.built.cover)[1]));
+        @floatFromInt(@as(@Vector(2, i32), mobs.beam_line(i, &game_overworld.grids.cover)[1]));
     out[1] = .{ .x = end[0], .y = end[1], .radius = flash_radius, .color = color, .height = chest };
     return 2;
 }

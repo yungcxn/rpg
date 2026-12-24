@@ -101,8 +101,8 @@ wall 29 9 3 2  repeat_x  stands 31  box 0 0 48 32
 wall_end 30 13 1 2  once  stands 31  box 0 0 9 32
 
 the sea wall: set stone under a grass lip, 28 px high, any length to the right. the steps lie over
-  it where a way comes down, anywhere. corner: the foot of the wall. its ends other than at a quay
-  were never drawn
+  it where a way comes down, anywhere. corner: the foot of the wall. its ends other than at a quay:
+  ends.txt, buried
 lay sea_wall  bank 0 -2 right 3  steps 5 -2
 bank 4 14 3 2  repeat_x  stands 31  box 0 4 48 28
 steps 26 6 3 5  once  stands 74  box 2 4 45 71

@@ -702,8 +702,8 @@ the quay: a wall 28 px high, its top paved, w tiles wide, d deep (any). corner: 
 @piece pave pave_worn pave_worn2 rails kerb_side kerb_side_drop kerb_front kerb_corner wall wall_end
 
 the sea wall: set stone under a grass lip, 28 px high, any length to the right. the steps lie over
-  it where a way comes down, anywhere. corner: the foot of the wall. its ends other than at a quay
-  were never drawn
+  it where a way comes down, anywhere. corner: the foot of the wall. its ends other than at a quay:
+  ends.txt, buried
 @lay sea_wall
 @piece bank steps
 

@@ -59,6 +59,16 @@ pub fn feet_x(s: layout.Sprite, px: i5) layout.Sprite {
     return out;
 }
 
+/// a still `s` standing in the ground: no row under its feet is drawn
+pub fn buried(s: layout.Sprite) layout.Sprite {
+    var out = s;
+    var sheet_cell: layout.Cell = @bitCast(s.cell);
+    std.debug.assert(sheet_cell.frames_minus1 == 0);
+    sheet_cell.axis_y = true;
+    out.cell = @bitCast(sheet_cell);
+    return out;
+}
+
 pub fn flat(s: layout.Sprite) layout.Sprite {
     var out = s;
     var size: layout.Size = @bitCast(s.size);

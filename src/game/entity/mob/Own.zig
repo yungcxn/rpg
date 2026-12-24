@@ -2,13 +2,18 @@
 
 const entity_mob = @import("../mob.zig");
 
-/// the kind's own word: a kite's the eighth of the turn round it he stands in, 0 none; an ogre's
-/// Phase
+/// the kind's own word: a kite's the eighth of the turn round it he stands in, 0 none; the
+/// Phase of an ogre, a cobra, a suit, a demon
 phase: u8 = 0,
 /// a kite's: the eighths he walked round it, one way up, the other down; an ogre's: his blows on
-/// `place`
+/// `place`; a demon's: the flames on him; a suit's: 1 since the case was struck shut on him
 count: i8 = 0,
 /// a spot on the ground in subpixels: where an ogre's club broke it
 place: @Vector(2, i32) = .{ 0, 0 },
+
+/// ticks before the attack that rests comes again (kind.zig Attack.rest)
+rest: u16 = 0,
+/// ticks of its own: a suit's breath left out of his cloud
+clock: u16 = 0,
 
 pub const Table = @import("engine:data/slots.zig").Of(@This(), entity_mob.max);

@@ -23,7 +23,7 @@ const system_world_cloud = @import("../world/cloud.zig");
 const Status = @import("../../entity/Status.zig");
 const player_look = @import("../../player/look.zig");
 const game_fight_status = @import("../../fight/status.zig");
-const air = @import("../../world/air.zig");
+const cull = @import("engine:cull.zig");
 const drip_reach = @Vector(2, f32){ 240, 140 };
 const drip_rate = 0.08;
 const crown_bottom = 31;
@@ -182,10 +182,10 @@ pub fn kick_up_ground(
     const round = spread >= std.math.pi;
     const lead: f32 = if (round) 0 else heel_px;
     const heel = at + fixed.from_floats(.{ @cos(dir) * lead, @sin(dir) * lead / 2 });
-    if (game_overworld.built.shallow.isSet(tile)) {
+    if (game_overworld.grids.shallow.isSet(tile)) {
         return parts.spray(.drop, heel, 1, count + 4, dir, spread + 0.9, 0.7, 1.8);
     }
-    const under = game_overworld.built.surface[tile];
+    const under = game_overworld.grids.surface[tile];
     if (under == .wood) return;
     if (wetness > weather.wet_ground) {
         return parts.spray(.drop, heel, 0, count, dir, spread, 0.5, 0.9);
@@ -211,7 +211,7 @@ pub fn dust_wave(
     speed: f32,
 ) void {
     const tile = game_overworld.tile_index(fixed.px(at));
-    if (game_overworld.built.shallow.isSet(tile) or wetness > weather.wet_ground) return;
+    if (game_overworld.grids.shallow.isSet(tile) or wetness > weather.wet_ground) return;
     for (0..motes) |i| {
         const turn = @as(f32, @floatFromInt(i)) * std.math.tau / @as(f32, @floatFromInt(motes));
         const out = [2]f32{ @cos(turn) * speed, @sin(turn) * speed * engine_particle.view_squash };
@@ -228,14 +228,14 @@ pub fn behind_roll(player: *const Player) f32 {
 pub fn graze(scene: Scene, box: [4]i32) void {
     const at = fixed.middle(box);
     const tile = game_overworld.tile_index(fixed.px(at));
-    if (scene.solid.isSet(tile) or game_overworld.built.shallow.isSet(tile)) return;
+    if (scene.solid.isSet(tile) or game_overworld.grids.shallow.isSet(tile)) return;
     const out = scene.player.dir.angle();
     if (scene.player.shape().digs) {
         scene.parts.spray(.clod, at, 1, 3, out, 0.8, 0.7, 1.1);
         kick_up_ground(scene.parts, scene.vitals.wetness, at, out, 0.8, 2);
         return;
     }
-    if (game_overworld.built.surface[tile] != .grass) return;
+    if (game_overworld.grids.surface[tile] != .grass) return;
     scene.parts.spray(.blade, at, 2, 3, out, 1.2, 0.5, 1.1);
 }
 
@@ -268,12 +268,9 @@ pub fn spawn_cable_sparks(
 pub fn spawn_drips(parts: *game_fx_particle.Pool, player_at: @Vector(2, f32), wet: f32) void {
     if (wet <= 0) return;
     const crown_y = player_at[1] - 3 * layout.tile_px;
-    const trees = air.trees_between(
-        game_overworld.built.trees,
-        crown_y - drip_reach[1],
-        crown_y + drip_reach[1],
-    );
-    for (trees) |tree| {
+    const trees = game_overworld.built.trees;
+    const from, const to = cull.rows(trees, crown_y - drip_reach[1], crown_y + drip_reach[1]);
+    for (trees[from..to]) |tree| {
         const crown = @Vector(2, f32){
             tree[0] + layout.tile_px,
             tree[1] + 3 * layout.tile_px,

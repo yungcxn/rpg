@@ -1,4 +1,4 @@
-# perf scene: a fight in the rain at the wrecks with every mob slot awake around the player: the
+# perf scene: a fight in the rain at the wrecks with seventeen mobs awake around the player: the
 # first mob a poisoned, slowed banger of 3000 hp, the far mobs and three more brought in; inside
 # the window the sword swings, rolls and hits heavy among them, splashes all along
 pause
@@ -24,7 +24,7 @@ spawn collie 25 27
 tp 24 23
 tap left
 step 30
-expect rhp>0 mobs_awake=16 particles>5
+expect rhp>0 mobs_awake=17 particles>5
 perf open
 tap attack
 step 50
@@ -39,5 +39,5 @@ step 50
 tap attack
 step 50
 perf close
-expect hp>0 mobs_awake=16 particles>10
+expect hp>0 mobs_awake=17 particles>10
 quit

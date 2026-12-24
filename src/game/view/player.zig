@@ -137,7 +137,7 @@ pub fn add_ripple(sorted: *Sorted, player: *const Player, look: GameView) void {
     const last_tile = @Vector(2, i32){ world_grid.w - 1, world_grid.h - 1 };
     const clamped = @min(@max(tile, @as(@Vector(2, i32), @splat(0))), last_tile);
     const on_map: @Vector(2, usize) = @intCast(clamped);
-    const wading = game_overworld.built.shallow.isSet(on_map[1] * world_grid.w + on_map[0]);
+    const wading = game_overworld.grids.shallow.isSet(on_map[1] * world_grid.w + on_map[0]);
 
     if (wading and player.ledge_hop == null) {
         const ripple = cell.sprite(

@@ -10,19 +10,20 @@ const art_ground = @import("../art/ground.zig");
 const prop = @import("../art/prop.zig");
 const Stamp = @import("../art/base/Stamp.zig");
 
-pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
-    var builder: Builder = .{};
+pub fn build(gpa: std.mem.Allocator) !baked.Built {
+    const builder = try gpa.create(Builder);
+    builder.* = .{};
 
-    field.forest(&builder);
+    field.forest(builder);
 
-    road.way(&builder, 0, 30, 9, 32);
-    road.way(&builder, 10, 30, 24, 33);
-    road.way(&builder, 25, 31, 47, 33);
-    road.way(&builder, 48, 30, 72, 33);
-    road.way(&builder, 69, 20, 72, 29);
-    road.way(&builder, 70, 0, 72, 19);
-    road.way(&builder, 30, 34, 31, 53);
-    road.way(&builder, 32, 52, 50, 53);
+    road.way(builder, 0, 30, 9, 32);
+    road.way(builder, 10, 30, 24, 33);
+    road.way(builder, 25, 31, 47, 33);
+    road.way(builder, 48, 30, 72, 33);
+    road.way(builder, 69, 20, 72, 29);
+    road.way(builder, 70, 0, 72, 19);
+    road.way(builder, 30, 34, 31, 53);
+    road.way(builder, 32, 52, 50, 53);
     builder.area(12, 8, 20, 14, .sand);
 
     builder.stamp(Stamp.pond, 50, 12);
@@ -39,36 +40,36 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
         .{ 31, 5 }, .{ 44, 22 }, .{ 36, 46 }, .{ 86, 34 }, .{ 66, 22 }, .{ 26, 36 },
     }) |t| builder.tree(t[0], t[1]);
 
-    field.ramp_tree(&builder, 22, 20, .blossom);
-    field.ramp_tree(&builder, 62, 6, .dark);
-    field.ramp_tree(&builder, 89, 28, .gold);
-    field.ramp_tree(&builder, 74, 54, .autumn);
-    field.rooted(&builder, 58, 23, art_ground.flora.tall, 2, 5);
-    field.rooted(&builder, 14, 25, art_ground.flora.short, 2, 3);
-    field.rooted(&builder, 19, 53, art_ground.flora.broad, 3, 5);
-    field.rooted(&builder, 6, 16, art_ground.flora.broad, 3, 5);
-    field.rooted(&builder, 46, 11, art_ground.flora.willow, 3, 4);
+    field.ramp_tree(builder, 22, 20, .blossom);
+    field.ramp_tree(builder, 62, 6, .dark);
+    field.ramp_tree(builder, 89, 28, .gold);
+    field.ramp_tree(builder, 74, 54, .autumn);
+    field.rooted(builder, 58, 23, art_ground.flora.tall, 2, 5);
+    field.rooted(builder, 14, 25, art_ground.flora.short, 2, 3);
+    field.rooted(builder, 19, 53, art_ground.flora.broad, 3, 5);
+    field.rooted(builder, 6, 16, art_ground.flora.broad, 3, 5);
+    field.rooted(builder, 46, 11, art_ground.flora.willow, 3, 4);
     builder.tree(9, 19);
-    field.ramp_tree(&builder, 4, 22, .dark);
-    field.rooted(&builder, 10, 24, art_ground.flora.short_gold, 2, 3);
-    field.ramp_tree(&builder, 88, 13, .dark);
+    field.ramp_tree(builder, 4, 22, .dark);
+    field.rooted(builder, 10, 24, art_ground.flora.short_gold, 2, 3);
+    field.ramp_tree(builder, 88, 13, .dark);
     builder.tree(80, 15);
-    field.rooted(&builder, 86, 30, art_ground.flora.short_gold, 2, 3);
-    field.flower_field(&builder, 32, 34, 39, 37, .meadow);
-    field.flower_field(&builder, 54, 7, 60, 10, .meadow);
-    field.flower_field(&builder, 38, 54, 47, 57, .meadow);
-    field.flower_field(&builder, 72, 38, 79, 41, .poppy);
-    field.flower_field(&builder, 37, 14, 42, 19, .buttercup);
-    field.flower_field(&builder, 24, 20, 28, 21, .lavender);
-    field.tall_field(&builder, 73, 24, 80, 29, .wheat);
+    field.rooted(builder, 86, 30, art_ground.flora.short_gold, 2, 3);
+    field.flower_field(builder, 32, 34, 39, 37, .meadow);
+    field.flower_field(builder, 54, 7, 60, 10, .meadow);
+    field.flower_field(builder, 38, 54, 47, 57, .meadow);
+    field.flower_field(builder, 72, 38, 79, 41, .poppy);
+    field.flower_field(builder, 37, 14, 42, 19, .buttercup);
+    field.flower_field(builder, 24, 20, 28, 21, .lavender);
+    field.tall_field(builder, 73, 24, 80, 29, .wheat);
     for ([_][2]i32{
         .{ 49, 12 }, .{ 49, 13 }, .{ 49, 14 }, .{ 49, 16 }, .{ 49, 17 }, .{ 50, 18 },
         .{ 51, 18 }, .{ 52, 18 }, .{ 53, 13 }, .{ 53, 14 },
-    }) |t| field.tall_plant(&builder, t[0], t[1], .reeds);
+    }) |t| field.tall_plant(builder, t[0], t[1], .reeds);
     for ([_][2]i32{
         .{ 44, 4 },  .{ 45, 5 },  .{ 47, 4 },  .{ 4, 28 }, .{ 5, 29 }, .{ 4, 33 },
         .{ 90, 26 }, .{ 91, 27 }, .{ 90, 29 },
-    }) |t| field.tall_plant(&builder, t[0], t[1], .foxglove);
+    }) |t| field.tall_plant(builder, t[0], t[1], .foxglove);
 
     for ([_][2]i32{
         .{ 36, 26 }, .{ 37, 27 }, .{ 38, 26 }, .{ 56, 34 }, .{ 57, 35 }, .{ 63, 20 },
@@ -134,6 +135,11 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     builder.mob(.tripod, 51, 52);
     builder.mob(.pigeonhole, 25, 19);
     for ([_][2]i32{ .{ 79, 27 }, .{ 26, 8 } }) |r| builder.mob(.kite, r[0], r[1]);
+    // each alone on open ground, the room its fight takes round it (13 by 8 and more)
+    builder.mob(.ogre, 9, 52);
+    builder.mob(.demon, 24, 43);
+    builder.mob(.cobra, 64, 13);
+    builder.mob(.suit, 71, 48);
 
     builder.pickup(37, 30, .lantern);
     builder.heart_piece(43, 29);
@@ -148,9 +154,9 @@ pub fn build(gpa: std.mem.Allocator) !baked.Overworld {
     builder.pickup(47, 47, .scare_em);
     builder.pickup(76, 23, .scare_em);
 
-    field.undergrowth(&builder);
+    field.undergrowth(builder);
 
     const spawn = [2]i32{ 40, 29 };
     builder.require_free(spawn[0], spawn[1] + 1);
-    return bake.finish(&builder, gpa, spawn, princess);
+    return bake.finish(builder, gpa, spawn, princess);
 }

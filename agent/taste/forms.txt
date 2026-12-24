@@ -83,6 +83,10 @@ werewolf:
 2026-12-23 no the wolf's bodies, all five sets: "the werewolf should also be fulle redone with
   levels 2 and 3, you may also suggest with level 1 for the new half of the batch"; "i did not
   like that level 3 face changed so much" (one face through all levels)
+2026-12-23 rule his revamp: "we do the revamp just as if its a new morph. we screw the current
+  mechanics ... use agents, and give me full fletched fully detailed fully thought through previews,
+  as many as possible and as high quality as possible. the lasst rounds of the other new morphs were
+  pretty creative and high quality"
 
 bodies by morph (cyborg, vampire, leopard: own files; a picked morph's rounds are cut, its picture
 is in workfiles/art/picks):
@@ -208,3 +212,50 @@ the pirate's weapons (2026-12-23):
   different versions for this with different versions heavies for this idea"
 - asked back: 3b "several versions too with visuals enhanced"; 6 on the "skull scarf. i want each
   weapon of distinct hat!"
+- the second page, 1.1 no: "i liked the hat you put it too low. i meant the under bandana thats too
+  high! revert that one. the rest i will review with that adjusted again" (taken for the
+  cloth: wrong again, see the next page)
+
+the pirate's second page (2026-12-23, five weapons with three mechanics each):
+2026-12-23 yes the round: "besides that the way you did your creative work for the morph is really
+  excellent. try to keep your strategy in the rules or guidelines such that your creative process
+  is as good and has as many fully done suggestions each as possible" (playbooks/form-round.txt)
+2026-12-23 no the cloth: "why did you insert bandanas? i liked the look before from first page, i
+  just wanted the hatless skin to have not such a big forehead that was it" (his navy hair reads as
+  a cap: "the pirates cap under the hat" was the hair of the man without a hat; hats back px for
+  px)
+2026-12-23 rule into the game: "try to bring your reviews AS IS in the game. no backdraws at all.
+  maybe color requirements but try to bring the rest in and discuss with me the drawbacks or where
+  to change things"
+2026-12-23 mixed flag: "A, but suggest 3 new heavies for what we have. your ideas are lame here for
+  the heavy. keep graphics and levels and particles its brilliant" (dropped: planted flag and
+  cutlass)
+2026-12-23 yes gun: "A, but the heavy should be when small tap a B heavy, and a hold should be the
+  full end attack of heavy A. the light tap heavy should just do that leap in one direction and hit
+  with it, no auto turns"
+2026-12-23 yes anchor: "is A, but heavy is B. as long as you keep heavy pressed your able to move
+  the anchor with directional, and when you release it should leap up the enemies. should be
+  chargeable 3 levels with each level being unlocked for the corresponding level.. just like the
+  other weapons really nice levels and graphics"
+2026-12-23 mixed cutlass and pistol: "i cant decide between A and B. can you make their reviews
+  clearer. i dont get what the X is for, and what the heavy does in both. i wanna see it better in
+  text and visually as well"
+2026-12-23 mixed captain: "A, but light is without ship. the heavy should be the ship and its
+  duration is the charge. needs animation ofc. and let the ship come in clouds but the same height.
+  just no water"
+
+the pirate's third page (2026-12-24, 2 flag heavies, 3 gun, 4 anchor, 5 cutlass and pistol, 6 ship):
+2026-12-24 no the man (1): "the lock is not connected at level three right sprite to the head"
+  (the collar lay over the lock's first row, levels 2 and 3, under every hat; fixed in man.py)
+2026-12-24 mixed the flag's heavy (2): "lets mix crew and skull, but ofc not so op then so make the
+  skull smaller and send it first while your allies spawn. and they should be intelligent and not
+  just charging forward. and ofc they should vanish after some small time" (the shroud is out)
+2026-12-24 yes the gun and the anchor (3, 4): "3 and 4 are perfect!"
+2026-12-24 mixed cutlass and pistol (5): "id say the full x marks them and the heavy shoots them ...
+  x is visual effect as a stamp on the enemy but also stacked at top. or lets say the heavy does not
+  charge but it flips a coin and a head shoots even crazier with more effects, with after a shot
+  leaving the full cross for a follow up still. this needs nice animation ideas. and the lights
+  should still make use of the gun ofc. the heavy is just that high-noon like shoot-all mechanic. no
+  charge for that heavy"; "i want left as its base and not right:crossed"
+2026-12-24 yes the captain (6): "also perfect: as long as he holds. so left"
+2026-12-24 wish: "next round should suggest many different detailed and leveled sounds"

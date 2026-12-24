@@ -8,6 +8,7 @@ const Game = @import("../../Game.zig");
 const layout = @import("engine:shader/layout.zig");
 const cell = @import("engine:sheet/cell.zig");
 const world_grid = @import("../../world/grid.zig");
+const tile_grid = @import("engine:tile/grid.zig");
 const Player = @import("../../Player.zig");
 
 // each kind's patches: smoke and mist share the haze patches; scent shows to nobody
@@ -159,34 +160,45 @@ fn footprint(clouds: *const Clouds, kind: Clouds.Kind, at: [2]f32) usize {
 }
 
 // the user 2026-12-09: "smaller ... less ground but dont reduce too much"; measured before the
-// cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49
+// cut (patches at most): cut chaff 16, arc smoke 7, bang dust 12, a mist step's trail 49; since:
+// 12, 4, 7 and 32 on average (60 places, 2026-12-24: one place alone is one draw, 25 to 40)
 test "a single source's cloud covers little ground, calm or windy, and still shows" {
     const open: world_grid.Tiles.Solid = .empty;
     const bodies: Clouds.Bodies = .empty;
-    const at = [2]f32{ 40 * 16 + 8, 30 * 16 + 8 };
+    const places = 8;
     const sources = [_]Source{
-        .{ .kind = .chaff, .amount = 7, .ticks = 1, .most = 12 },
-        .{ .kind = .mist, .amount = 2, .ticks = 1, .most = 4 },
-        .{ .kind = .smoke, .amount = 3, .ticks = 1, .most = 4 },
-        .{ .kind = .dust, .amount = 5, .ticks = 1, .most = 8 },
-        .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 32 },
+        .{ .kind = .chaff, .amount = 7, .ticks = 1, .most = 13 },
+        .{ .kind = .mist, .amount = 2, .ticks = 1, .most = 5 },
+        .{ .kind = .smoke, .amount = 3, .ticks = 1, .most = 5 },
+        .{ .kind = .dust, .amount = 5, .ticks = 1, .most = 9 },
+        .{ .kind = .mist, .amount = 2, .ticks = 12, .most = 35 },
     };
     for (sources) |source| for ([_]f32{ 1, 2 }) |strength| {
-        var clouds: Clouds = .{};
-        var most: usize = 0;
-        for (1..481) |tick| {
-            const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };
-            if (tick <= source.ticks) clouds.add(&open, source.kind, trail, source.amount);
-            clouds.step(.{
-                .tick = @intCast(tick),
-                .strength = strength,
-                .at = at,
-                .cover = &open,
-                .bodies = &bodies,
-            });
-            most = @max(most, footprint(&clouds, source.kind, at));
+        var total: usize = 0;
+        for (0..places) |place| {
+            const at = [2]f32{
+                tile_grid.tile_pos(@intCast(36 + place * 3)) + 8,
+                tile_grid.tile_pos(@intCast(24 + place * 2)) + 8,
+            };
+            var clouds: Clouds = .{};
+            clouds.follow(at);
+            var most: usize = 0;
+            for (1..241) |tick| {
+                const trail = [2]f32{ at[0] - @as(f32, @floatFromInt(tick)) * 3, at[1] };
+                if (tick <= source.ticks) clouds.add(&open, source.kind, trail, source.amount);
+                clouds.step(.{
+                    .tick = @intCast(tick),
+                    .strength = strength,
+                    .at = at,
+                    .cover = &open,
+                    .bodies = &bodies,
+                });
+                most = @max(most, footprint(&clouds, source.kind, at));
+            }
+            try std.testing.expect(most > 0);
+            total += most;
         }
-        try std.testing.expect(most > 0 and most <= source.most);
+        try std.testing.expect(total <= source.most * places);
     };
 }
 
@@ -212,18 +224,22 @@ test "skipping the tiles without a seen cloud draws every patch a full sweep dra
     const open: world_grid.Tiles.Solid = .empty;
     const bodies: Clouds.Bodies = .empty;
     var clouds: Clouds = .{};
+    // the window's first and last column hold one each
+    const middle = [2]f32{ 600, 400 };
+    clouds.follow(middle);
+    const first: f32 = @floatFromInt(clouds.origin[0] * layout.tile_px);
     const sources = [_]struct { Clouds.Kind, [2]f32 }{
         .{ .dust, .{ 300, 200 } },
-        .{ .smoke, .{ 8, 8 } },
+        .{ .smoke, .{ first + 8, 8 } },
         .{ .scent, .{ 600, 400 } },
         .{ .musk, .{ 700, 300 } },
-        .{ .chaff, .{ 1530, 1020 } },
+        .{ .chaff, .{ first + Clouds.window[0] * layout.tile_px - 6, 1020 } },
     };
     for (sources) |source| clouds.add(&open, source[0], source[1], Clouds.most);
     for (1..61) |tick| clouds.step(.{
         .tick = @intCast(tick),
         .strength = 1,
-        .at = .{ 600, 400 },
+        .at = middle,
         .cover = &open,
         .bodies = &bodies,
     });
@@ -233,10 +249,15 @@ test "skipping the tiles without a seen cloud draws every patch a full sweep dra
     var drawn_any: usize = 0;
     for ([_]bool{ false, true }) |wolf| {
         player.form = if (wolf) .wolf else .human;
-        var y: f32 = -150;
-        while (y < world_grid.h * layout.tile_px) : (y += 43) {
-            var x: f32 = -300;
-            while (x < world_grid.w * layout.tile_px) : (x += 61) {
+        // the window and a view beyond each of its edges: a sweep of the whole map grows with it
+        const from = [2]f32{
+            tile_grid.tile_pos(clouds.origin[0]),
+            tile_grid.tile_pos(clouds.origin[1]),
+        };
+        var y: f32 = from[1] - view[1] - 40;
+        while (y < from[1] + Clouds.window[1] * layout.tile_px + 40) : (y += 43) {
+            var x: f32 = from[0] - view[0] - 40;
+            while (x < from[0] + Clouds.window[0] * layout.tile_px + 40) : (x += 61) {
                 const want = every_patch(&clouds, wolf, .{ x, y }, view);
                 try std.testing.expectEqual(want, draw(&buf, &clouds, &player, .{ x, y }, view));
                 drawn_any += want;

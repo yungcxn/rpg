@@ -69,6 +69,7 @@ const arc_color = 0xd0f0ff;
 const arc_height = 3;
 
 const sunflower_head_height = 23;
+const sunflower_px = 2 * layout.tile_px;
 
 // a burning flare's light breathes a little, each flare out of step with the others
 const flare_flicker = 0.06;
@@ -259,7 +260,9 @@ pub fn lights(
     }
 
     const sunflower_color = daylight.by_night(lighting.sunflower_glow.color, sun);
-    if (sunflower_color != 0) for (game_overworld.built.standing) |prop| {
+    const standing = game_overworld.built.standing;
+    const rows = cull.band(standing, cam, view, @splat(1), sunflower_px);
+    if (sunflower_color != 0) for (rows) |prop| {
         const sunflower = prop.cell == art_ground.props.sunflower;
         if (!sunflower or !cull.visible(prop, cam, view)) continue;
         lit.add(.{

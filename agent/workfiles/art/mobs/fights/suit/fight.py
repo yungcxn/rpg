@@ -3,27 +3,24 @@
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), HERE]
 from moves import *
-import draw
+import draw, ground
+from ground import LIGHT
 F = draw.load()
 if F['_count'][0] > 24: sys.exit('over 24 body frames')
 c = Show(208, 112, False, 11); c.sc.sky = 16; me = c.hero(28, 84); rnd = random.Random(4)
 def wait(n):
     for _ in range(n): yield
 def delay(n, g): yield from wait(n); yield from g
-LIGHT = ({}, {'W': 's', 's': 'o', 'o': 'u'}, {'W': 'o', 's': 'u', 'o': 'w'}, {'W': 'u', 's': 'w', 'o': 'n'}, {'W': 'b', 's': 'n', 'o': 'n'})
-AIR = ({}, {'b': 'p'}, {'b': 'i', 'n': 'p'}, {'b': 'n'})
 class Angler(Body):
     def __init__(s, *a): s.dim = s.air = s.arch = s.turn = 0; s.sy = 1; s.calm = 12; super().__init__(*a); s.w = 14; s.per = 6
     def cell(s):
-        n = s.pose if s.pose in F else f"{s.pose}_{ {'left': 'r', 'right': 'r'}.get(s.dir, s.dir[0]) }"; a, b = F['_lamp'][n]; skin = F['_skin'][n]; light, air = LIGHT[s.dim], AIR[s.air]
-        px = {q: light.get(v, v) if abs(q[0] - a) + abs(q[1] - b) < 5 and v in 'Wso' else air.get(v, v) if q in skin else v for q, v in F[n].px.items()}
-        px[a, b] = '*'; q = Cell(px)                                                       # the lamp's middle goes through every bend
+        n = s.pose if s.pose in F else f"{s.pose}_{ {'left': 'r', 'right': 'r'}.get(s.dir, s.dir[0]) }"; light = LIGHT[s.dim]; q = ground.aired(F, n, s.dim, s.air)                  # the lamp's middle goes through every bend
         if s.pose == 'walk1' and not s.push[2] > 0: q = breathe(q, s.c.t, s.calm)
         if s.sy != 1: q = squash(q, 1, s.sy)
-        if s.arch: q = ground_(Cell({(x, y - round(s.arch * ((x / 30) ** 2 if s.arch > 0 else (x / 30) ** 2 - 1))): v for (x, y), v in q.px.items()}))
+        if s.arch: q = ground.arched(q, s.arch)
         k = s.lean * (-1 if s.dir == 'left' else 1); q = bend(q, k) if abs(k) > .02 else q
         if s.turn: q = ground_(rot(q, s.turn))
-        px = {(x, y + 7): v for (x, y), v in q.px.items()} if n[:3] == 'lie' and not s.turn else dict(q.px); at = next((p for p, v in px.items() if v == '*'), None)
+        px = {(x, y + ground.LIES): v for (x, y), v in q.px.items()} if n[:3] == 'lie' and not s.turn else dict(q.px); at = next((p for p, v in px.items() if v == '*'), None)
         px = {q: light.get('W', 'W') if v == '*' else v for q, v in px.items()}
         if at:
             r = 4 + s.c.t // 5 % 2
@@ -33,25 +30,11 @@ f = Angler(c, F, 132, 72, 'left'); s = Sign(c, f)
 class Fog:                                      # his air: billows behind who stands in it, a low roll before his knees; the wind has it
     def __init__(g, x, y, r=32, wind=-.1): g.x, g.y, g.r, g.wind, g.k, g.aim, g.born = x, y, r, wind, 0, 1, c.t; c.each.append(g.draw)
     def has(g, a): return g.k > .3 and abs(a.x - g.x) < g.r and abs(a.y - g.y) < g.r * .42
-    def lump(g, sc, some, y, z, t):              # one body of gas: its upper rim lit, its underside dark, a curl of light in each billow
-        body, curl = set(), set()
-        for u, up, r, i in some:
-            r *= g.k * (1 + .12 * math.sin(t * .11 + i * 1.9)); a = round(u * g.r * (.4 + .6 * g.k) + 3 * math.sin(t * .05 + i * 1.3)); b = round(-up * (.3 + .7 * g.k) + 2 * math.sin(t * .07 + i * 2.3))
-            if r < 1.4: continue
-            for X in range(-13, 14):
-                for Y in range(-11, 12):
-                    d = X * X + Y * Y * 1.4
-                    if d <= r * r: body.add((a + X, b + Y))
-                    if i % 2 and (r - 4) ** 2 < d <= (r - 3) ** 2 and X < 1 and Y < 1: curl.add((a + X, b + Y))
-        body |= {(x + d, y) for x, y in body for d in (1, 2) if g.r > 20 and (x + 3, y) in body or g.r > 20 and (x + 4, y) in body}; body = {q for q in body if q[1] <= 2}; px = {}
-        for x, y_ in body: px[x, y_] = 'i' if (x - 1, y_ - 1) not in body or (x, y_ - 2) not in body else 'n' if (x + 1, y_ + 2) not in body or (x + 2, y_ + 1) not in body else 'i' if (x, y_) in curl else 'p'
-        if px: sc.put(Cell(ink(px)), g.x, y, shadow=False, z=z)
     def draw(g, sc, t):
         g.k += (g.aim - g.k) * .09; g.x += g.wind
         if g.k < .12 and not g.aim: return
-        far = [(-.92, 4, 6, 1), (-.62, 9, 9, 2), (-.3, 17, 11, 3), (.05, 24, 11, 4), (.4, 18, 11, 5), (.7, 10, 9, 6), (.98, 5, 6, 7), (-.15, 8, 11, 8), (.3, 6, 10, 9), (-.45, 27, 5, 10), (.55, 30, 4, 11)]
-        near = [(-.98, 3, 4.5, 2), (-.74, 5, 7, 3), (-.46, 6, 8, 4), (-.16, 5, 8.5, 5), (.16, 6, 8.5, 6), (.46, 6, 8, 7), (.74, 5, 7, 8), (1, 2, 4.5, 9)]
-        n = g.r / 32; g.lump(sc, [(u, up * n, r * n, i) for u, up, r, i in far], g.y - 3, 0, t); g.lump(sc, [(u, up * n, r * n, i) for u, up, r, i in near], g.y + 9, 0, t)
+        for some, dy in (ground.FAR, -3), (ground.NEAR, 9):
+            if q := ground.lump(some, g.r, g.k, t): sc.put(q, g.x, g.y + dy, shadow=False, z=0)
         if t % 5 == 0 and g.aim: c.rise_('poison', g.x + rnd.uniform(-g.r, g.r) * .8, g.y + rnd.uniform(-8, 8), 14, 1, 6, .7, 22, shape='dot')
     def gone(g): g.aim = 0
 fogs = []

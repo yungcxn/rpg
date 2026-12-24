@@ -171,6 +171,9 @@ const heart_up = std.EnumArray(entity_mob.Kind, f64).init(.{
     .kite = 7,
     .pigeonhole = 10,
     .ogre = 20,
+    .cobra = 14,
+    .suit = 18,
+    .demon = 16,
 });
 
 // the chest of the mob a mark is on, where it stood once it is gone

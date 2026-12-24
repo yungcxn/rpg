@@ -107,8 +107,9 @@ def side(pose):                                 # the gut goes before him, the h
     else: clubarm(p, s, e, h, t)
     return p
 def fig(way, pose): return again.ogre2() if (way, pose) == ('d', 'walk1') else side(pose) if way == 'r' else even(pose, way == 'u')
+def load_stump(): return Cell(ink(stump(P(), 0, -7).px))
 def load():
     F = {f'{n}_{w}': Cell(ink(fig(w, n).px)) for w in 'dru' for n in ('walk1', 'walk2', 'wind', 'hit', 'toss')}
-    F['fx_stump'] = Cell(ink(stump(P(), 0, -7).px)); F['_count'] = (15, 1); return F
+    F['fx_stump'] = load_stump(); F['_count'] = (15, 1); return F
 if __name__ == '__main__':
     F = load(); print(F['_count']); contact([(k, c) for k, c in F.items() if k != '_count'], '/home/can/Documents/rpg/agent/scratch/mobs/check/ogre.png', 4, 330)

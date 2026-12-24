@@ -263,7 +263,7 @@ test "leaves rustle only near crowns, never in still air, swelling the tick a cr
                 .hour = 12,
                 .weather = where.weather,
             };
-            where.crowns = air.spawn(&p, game_overworld.built.air_land(), now);
+            where.crowns = air.spawn(&p, game_overworld.air_land(), now);
             if (crown_leaves(p.kind[kept..p.n]) == 0) continue;
             shed += 1;
             var wind_alone = where;

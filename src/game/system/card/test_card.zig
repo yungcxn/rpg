@@ -381,7 +381,7 @@ test "card context: night is the lighting's night, tall plants are the tile unde
     try t.expect(!game.card_context().night);
 
     var spot: ?usize = null;
-    for (game_overworld.built.tall, 0..) |plant, i| {
+    for (game_overworld.grids.tall, 0..) |plant, i| {
         if (plant != .none) {
             spot = i;
             break;

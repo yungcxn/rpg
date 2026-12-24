@@ -1,10 +1,10 @@
 plan form-pirate: the pirate's weapons (job pirate-form), round 2, 2026-12-23. Round 1 (fifteen
 sets) is answered: taste/forms.txt "the pirate's weapons", decisions kb/design/forms.txt. Decided:
-one body, the hat low on his brow, the hat change is the bow through black water, each weapon a hat
-of its own: tricorn the flag, bicorn the gun, navy the anchor, feather cutlass and pistol, scarf
-the captain of the seas. Open: which of three mechanics each gets. What stands below is the
-session's proposal; numbers are first guesses. Round 1's strips and code: scratch/pirate/r1/,
-picks/pirate-*.
+one body, the cloth under his hat low to his eyes, the hat change is the bow through black water,
+each weapon a hat of its own: tricorn the flag, bicorn the gun, navy the anchor, feather cutlass
+and pistol, scarf the captain of the seas. Open: which of three mechanics each gets.
+What stands below is the session's proposal; numbers are first guesses. Round 1's strips and code:
+scratch/pirate/r1/, picks/pirate-*.
 
 rules of all
 - a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks.

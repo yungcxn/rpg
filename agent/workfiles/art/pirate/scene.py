@@ -1,6 +1,7 @@
 # scene.py: the pirate's stage: him as an actor on man.py, the game's crab and banger as foes, blades that smear along their own
 # path, powder smoke, fog, fire. a set is a file (tricorn.py ..) of functions name(level) -> Stage; build.py runs them.
 # he faces right (left mirrors). keys: Key(pose, n frames, ang the blade's angle: 0 ahead, -90 up, 90 down, go px ahead, how eased)
+import keys
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from man import *
@@ -179,7 +180,7 @@ class Puff:                                         # one ball of smoke: lit fro
                 l = (x * .5 + y * .85) / r + d * .35 + k * .8 - .1; px[x, y] = s.ramp[max(0, min(n - 1, int(max(0, (l + .8) / 1.9) ** 1.45 * n)))]
         return px
 class Stage(Show):
-    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; s.each.append(s._smoke); s.wind = -.1
+    def __init__(s, w=176, h=100, night=False, seed=5): super().__init__(w, h, night, seed=seed); s.foes, s.puffs, s.me = [], [], None; s.each.append(s._smoke); s.wind = -.1; keys.LOG.clear(); keys.NOW[0] = lambda: len(s.sc.frames)
     def puff(s, x, y, up, r, ramp='WWyyb', life=26, **k): s.puffs.append(Puff(x, y, up, r, ramp, life, **k))
     def _smoke(s, sc, t):
         for p in s.puffs:

@@ -164,7 +164,7 @@ fn play(move: Move, side: Side, pcm_out: *std.Io.Writer) !Result {
                     .turned, .rolled, .slipped, .toppled, .wound, .cracked, .hauled, .none => {},
                 }
             };
-            const event = mobs.update(0, at, tick, &world.solid, &no_cover);
+            const event = mobs.update(0, at, tick, &sim.overworld.grids.solid, &no_cover);
             const sound = switch (side) {
                 .new => if (sim.cue.mob_sound(&mobs, 0, event, tick + 1)) |cue|
                     cue.sound

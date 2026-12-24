@@ -194,7 +194,7 @@ const Seen = struct {
     // the ground's own blades: lit and dark
     fn turf(seen: Seen) [2]palette.Color {
         const tile = game_overworld.tile_index(fixed.px(seen.game.player.feet_middle()));
-        return switch (game_overworld.built.surface[tile]) {
+        return switch (game_overworld.grids.surface[tile]) {
             .grass => .{ .lime, .green },
             .path, .sand => .{ .peach, .sand },
             .wood => .{ .sand, .rust },

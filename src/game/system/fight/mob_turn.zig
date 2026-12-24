@@ -19,6 +19,11 @@ const Uses = @import("../../item/Uses.zig");
 const use = @import("../world/use.zig");
 const Mixer = @import("engine:audio/Mixer.zig");
 const Rng = @import("engine:Rng.zig");
+const fight_mob_loose = @import("mob/loose.zig");
+const fight_mob_ogre = @import("mob/ogre.zig");
+const fight_mob_cobra = @import("mob/cobra.zig");
+const fight_mob_suit = @import("mob/suit.zig");
+const fight_mob_demon = @import("mob/demon.zig");
 const Bresenham = @import("engine:Bresenham.zig");
 const layout = @import("engine:shader/layout.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -49,9 +54,9 @@ const lamp_z: f32 = 10;
 const stray_dots = 12;
 const crab_roll = mob_kind.table.get(.crab).freewheel.?;
 
-/// each awake mob acts, then its blows land; `solid` the walls as the mobs meet them
-/// (weapon/Hedgecutter.zig fenced)
-pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
+/// each awake mob acts, then its blows land; `closed` free tiles no mob may enter
+/// (weapon/Hedgecutter.zig brambles)
+pub fn step(scene: Scene, closed: []const u32) void {
     const player_at = scene.player.feet_middle();
     const hour = scene.hour;
     scene.mobs.quiet = hour < banger_from or hour >= banger_until;
@@ -71,9 +76,10 @@ pub fn step(scene: Scene, solid: *const world_grid.Tiles.Solid) void {
             continue;
         }
         for (0..scene.statuses.turns(Status.Carrier.mob(i))) |_| {
-            turn(scene, i, &annoy, player_at, solid);
+            turn(scene, i, &annoy, player_at, closed);
         }
     }
+    fight_mob_loose.step(scene);
     poison(scene);
     burn(scene);
     fight_hit.shields(scene);
@@ -85,18 +91,21 @@ fn turn(
     i: usize,
     annoy: *const Annoy,
     player_at: @Vector(2, i32),
-    solid: *const world_grid.Tiles.Solid,
+    closed: []const u32,
 ) void {
     if (limps(scene, i)) return;
     const winding = scene.mobs.state[i] == .windup;
     const aim = annoy.aim(scene, i, player_at);
+    // set in place and taken back: a copy of the walls would grow with the map
+    for (closed) |tile| scene.solid.set(tile);
     const event = scene.mobs.update(
         i,
         Annoy.point(scene, aim, player_at),
         scene.tick,
-        solid,
-        &game_overworld.built.cover,
+        scene.solid,
+        &game_overworld.grids.cover,
     );
+    for (closed) |tile| scene.solid.unset(tile);
     if (winding and scene.mobs.state[i] != .windup)
         _ = scene.statuses.spend(Status.Carrier.mob(i), .hamstrung);
     const breathless = scene.statuses.breath.gone(.mob(i));
@@ -114,9 +123,21 @@ fn turn(
     steam(scene, i);
     huff(scene, i);
     special_effects(scene, i, event);
+    of_kind(scene, i, event);
     if (scene.mobs.row(i).beam != null) tripod_tick(scene, i, event);
     if (body_blows(scene, i, player_at)) return;
-    if (scene.mobs.lunging(i)) lunge(scene, i, aim);
+    if (scene.mobs.lunging(i) and !scene.mobs.strike(i).thrown) lunge(scene, i, aim);
+}
+
+// what only its kind does after its turn
+fn of_kind(scene: Scene, i: usize, event: ?entity_mob.Event) void {
+    switch (scene.mobs.kind[i]) {
+        .ogre => fight_mob_ogre.turned(scene, i, event),
+        .cobra => fight_mob_cobra.turned(scene, i, event),
+        .suit => fight_mob_suit.turned(scene, i, event),
+        .demon => fight_mob_demon.turned(scene, i, event),
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => {},
+    }
 }
 
 // fading with distance unless its kind rings at full; a bang's blast
@@ -206,7 +227,11 @@ fn lunge(scene: Scene, i: usize, aim: Annoy.Aim) void {
         grip.grab(scene, i);
         return;
     }
-    if (scene.mobs.row(i).decoy == null) _ = hurt.by_mob(scene, harm, middle, .claw);
+    const hurts = scene.mobs.row(i).decoy == null and hurt.by_mob(scene, harm, middle, .claw);
+    if (hurts) if (scene.mobs.strike(i).leaves) |kind| {
+        const rule = Status.rules.get(kind);
+        hurt.afflict(scene, kind, rule.ticks, rule.max);
+    };
     scene.mobs.landed(i);
 }
 
@@ -444,7 +469,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
     if (mobs.state[i] != .burst) return;
     if (!mobs.tripods.of(i).spent) tripod_hit(scene, i);
     if (event != .burst) return;
-    const line = mobs.beam_line(i, &game_overworld.built.cover);
+    const line = mobs.beam_line(i, &game_overworld.grids.cover);
     const from = fixed.from_px(line[0]);
     const to = fixed.from_px(line[1]);
     const delta: @Vector(2, f32) = @floatFromInt(@as(@Vector(2, i32), line[1]) - line[0]);
@@ -463,7 +488,7 @@ pub fn tripod_tick(scene: Scene, i: usize, event: ?entity_mob.Event) void {
 // it meets takes the blow, a mob before the player on the same px; the beam then ends there
 fn tripod_hit(scene: Scene, i: usize) void {
     const mobs = scene.mobs;
-    const line = mobs.beam_line(i, &game_overworld.built.cover);
+    const line = mobs.beam_line(i, &game_overworld.grids.cover);
     const ends = [2]@Vector(2, i32){ line[0], line[1] };
     const lo = @min(ends[0], ends[1]);
     const hi = @max(ends[0], ends[1]);

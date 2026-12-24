@@ -49,7 +49,7 @@ pub fn object_in_reach(scene: Scene) ?usize {
 pub fn remove_object(scene: Scene, i: usize) void {
     scene.progress.gone.set(i);
     const tile = game_overworld.tile_index(game_overworld.built.obj_pos[i]);
-    scene.solid.setValue(tile, game_overworld.built.solid.isSet(tile));
+    scene.solid.setValue(tile, game_overworld.grids.solid.isSet(tile));
 }
 
 pub fn throw(scene: Scene) void {

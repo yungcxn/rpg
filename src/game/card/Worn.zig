@@ -116,7 +116,7 @@ pub fn wade(player: *const Player) world_flora.Wade {
     if (player.ledge_hop != null) return .none;
 
     const feet = fixed.px(player.feet_middle());
-    return world_flora.wade_at(&game_overworld.built.tall, world_grid.w, feet);
+    return world_flora.wade_at(&game_overworld.grids.tall, world_grid.w, feet);
 }
 
 test {

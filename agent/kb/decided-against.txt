@@ -164,3 +164,16 @@ cards (the user 2026-12-23)
   the boarding party (drowned men; its cutlass goes on to the feather), powder trail (kegs, burning
   lines), two on one line (harpoons), dead man's chest, the wedge (two axes), rum and fire, the
   wreckers' lamp; hat changes by a flip or by fog. Code and strips: git log on art/pirate/.
+- pirate weapons (2026-12-23, second page): not picked: the flag planted while he fights with a
+  cutlass, No Quarter (black side cowers, red side breaks), Full Sail (the cloth as a sail); Ride
+  the Recoil but for its leap, Gun Crew of One (the gun stands, he throws foes before it); the run
+  on the anchor's chain, The Noose (the chain laid round them); Dig Here (an X in the ground); Deep,
+  Sky, Ship (one feeds the next), She Comes Ashore (the ship through the field). A cloth under every
+  hat. Code and strips: git log on art/pirate/.
+- pirate weapons (2026-12-24, third page): not picked: The Shroud (the flag thrown as a net), the
+  skull as big as two men, rows of dead men that charge in line; Crossed (crosses that hang in the
+  air as traps), the feather's heavy as a charge; the ship charged first, then firing by herself.
+  Code and strips: git log on art/pirate/.
+- the way into a giant wood (2026-12-23): not picked: a straw rope with paper strips between two
+  giants, mushrooms that light up along the road. The sea wall's ends: not picked: a boat ramp with
+  rails, the wall broken with two pieces left standing. Drawn by scratch/world/ends.

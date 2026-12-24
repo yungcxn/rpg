@@ -93,8 +93,8 @@ statuses (the user 2026-12-07, q and a; none built yet):
   a third of what they take from a mob, so a burn stack left alone costs a half heart and poison
   spares who stands still; slow takes a quarter of walk, run and attacks a stack, never of the roll
   (the way out stays); a blow a guard or a card takes leaves no stack. Agility a stack 4 s; it and
-  slow take each other off, one for one. Nothing in the game gives agility or puts these on you
-  yet: the twenty mobs will. Burn that arms its carrier comes with the demon (mobs-ground).
+  slow take each other off, one for one. The cobra's bite, glob and pools and the suit's cloud
+  poison you, the demon's fire burns you; nothing gives agility or slows you yet.
 - agility's sign is a leaping hare; your stacks pile over your head; poisoned, your body turns
   green as a mob's does (the user 2026-12-23). The green is the live tint, no work per sprite, so
   the green hurt splash the user offered instead of it is not built.

@@ -109,6 +109,8 @@ pub fn tint(statuses: *const Status, tick: u32, carrier: Status.Carrier) palette
     var tints: usize = 0;
     for (std.enums.values(game_fight_status.Kind)) |kind| {
         if (tint_of(kind) == .none or statuses.stacks(carrier, kind) == 0) continue;
+        // it lives by them, its own file draws them on it
+        if (statuses.armed(carrier, kind)) continue;
         shown[tints] = tint_of(kind);
         tints += 1;
     }
@@ -162,7 +164,7 @@ fn hp_bar(
     key: f32,
 ) void {
     const carrier = Status.Carrier.mob(i);
-    if (statuses.stacks(carrier, .burn) == 0) return;
+    if (statuses.stacks(carrier, .burn) == 0 or statuses.armed(carrier, .burn)) return;
     const hp = @as(f32, @floatFromInt(mob_table.hp[i])) - statuses.burning(carrier);
     const most: f32 = @floatFromInt(mob_table.row(i).hp);
     const fill = @min(view_mob.bar_w * hp / most, view_mob.bar_w);
@@ -194,7 +196,8 @@ fn flames(
     key: f32,
 ) void {
     const stacks = statuses.stacks(carrier, .burn);
-    if (stacks == 0) return;
+    // an armed one's flames are its own (view/mob/demon.zig)
+    if (stacks == 0 or statuses.armed(carrier, .burn)) return;
     for (0..stacks) |flame| {
         const share = (@as(f32, @floatFromInt(flame)) + 0.5) / @as(f32, @floatFromInt(stacks));
         const x = body[0] + body[2] * share - 8;
@@ -436,6 +439,16 @@ fn sagged(game: *const Game) u32 {
         ticks += @intFromFloat(limp_dy(&game.mobs, &game.statuses, @intCast(tick), 0));
     }
     return ticks;
+}
+
+test "a mob armed by its burn keeps its own colours, another burning one is red" {
+    const t = std.testing;
+    var statuses: Status = .{};
+    const rule = Status.rules.get(.burn);
+    statuses.add(.mob(0), .burn, Status.lasts(.demon, .burn, rule.ticks), rule.max);
+    statuses.add(.mob(1), .burn, Status.lasts(.ogre, .burn, rule.ticks), rule.max);
+    try t.expectEqual(palette.Tint.none, tint(&statuses, 0, .mob(0)));
+    try t.expectEqual(palette.Tint.burn, tint(&statuses, 0, .mob(1)));
 }
 
 test "a hamstrung mob limps as it walks or winds up, a beat's share of it, standing never" {

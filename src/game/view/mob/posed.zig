@@ -19,9 +19,15 @@ pub fn PoseOf(comptime kind: entity_mob.Kind) type {
     return mob_pack.sheet(mob_of(kind)).Pose;
 }
 
-/// how a kind stands this tick: its pose, `cut` tiles of it under the ground, `dx` px aside
+/// what flies or lies alone in a kind's png
+pub fn LooseOf(comptime kind: entity_mob.Kind) type {
+    return mob_pack.sheet(mob_of(kind)).Loose;
+}
+
+/// how a kind stands this tick: its pose (a loose frame in its stead), `deep` px of it under the
+/// ground, `dx` px aside
 pub fn Stance(comptime kind: entity_mob.Kind) type {
-    return struct { pose: PoseOf(kind), cut: u8 = 0, dx: f32 = 0 };
+    return struct { pose: PoseOf(kind), loose: ?LooseOf(kind) = null, deep: u8 = 0, dx: f32 = 0 };
 }
 
 pub fn sprite(
@@ -31,15 +37,19 @@ pub fn sprite(
     stance: Stance(kind),
 ) layout.Sprite {
     const dir = SheetStrip.facing(mobs.face[i]);
-    const frame = mob_pack.frame(mob_of(kind), facing_of(dir), stance.pose);
+    const frame = if (stance.loose) |what|
+        mob_pack.loose(mob_of(kind), what)
+    else
+        mob_pack.frame(mob_of(kind), facing_of(dir), stance.pose);
     const feet = feet_in(mob_kind.table.getPtrConst(kind));
     const at = mobs.drawn_at(i);
     const flip = dir == .left;
     const feet_x = if (flip) -frame.feet_x else frame.feet_x;
     const left = -@as(i32, feet_x) - @divExact(@as(i32, frame.w) * tile_px, 2);
-    // what is under the ground is its lowest tiles: the rest comes down by as much
-    const h = @max(1, frame.h -| stance.cut);
-    const top = @as(i32, frame.feet_up) - @as(i32, h) * tile_px;
+    // whole tiles under the ground are left out, the px over them end at its feet (cell.buried)
+    const h = @max(1, frame.h -| stance.deep / tile_px);
+    const feet_up = @as(i32, frame.feet_up) + stance.deep % tile_px;
+    const top = feet_up - @as(i32, h) * tile_px;
     var sheet_cell: layout.Cell = @bitCast(cell.at(frame.tx, frame.ty));
     sheet_cell.flip = flip;
     const drawn = cell.sprite(
@@ -49,7 +59,56 @@ pub fn sprite(
         frame.w,
         h,
     );
-    return cell.feet_x(cell.feet_up(drawn, held(i6, frame.feet_up)), held(i5, feet_x));
+    const standing = cell.feet_x(cell.feet_up(drawn, held(i6, feet_up)), held(i5, feet_x));
+    return if (stance.deep > 0) cell.buried(standing) else standing;
+}
+
+/// the way a kind is drawn facing
+pub fn drawn_way(mobs: *const Mobs, i: usize) SheetStrip.Dir {
+    return SheetStrip.facing(mobs.face[i]);
+}
+
+/// the px of ground its frames stand on
+pub fn feet_at(mobs: *const Mobs, i: usize) [2]f32 {
+    const feet = feet_in(mobs.row(i));
+    const at = mobs.drawn_at(i);
+    return .{
+        at[0] + @as(f32, @floatFromInt(feet[0])),
+        at[1] + @as(f32, @floatFromInt(feet[1])),
+    };
+}
+
+/// a loose frame of a kind `high` px over the spot of ground `at`
+pub fn loose(
+    comptime kind: entity_mob.Kind,
+    what: LooseOf(kind),
+    at: [2]f32,
+    high: f32,
+) layout.Sprite {
+    const frame = mob_pack.loose(mob_of(kind), what);
+    const lifted = @as(i32, frame.feet_up) - @as(i32, @intFromFloat(@round(high)));
+    const left = -@as(i32, frame.feet_x) - @divExact(@as(i32, frame.w) * tile_px, 2);
+    const top = lifted - @as(i32, frame.h) * tile_px;
+    const drawn = cell.sprite(
+        @floor(at[0]) + @as(f32, @floatFromInt(left)),
+        @floor(at[1]) + @as(f32, @floatFromInt(top)),
+        cell.at(frame.tx, frame.ty),
+        frame.w,
+        frame.h,
+    );
+    return cell.feet_x(cell.feet_up(drawn, held(i6, lifted)), held(i5, frame.feet_x));
+}
+
+/// a loose frame's sprite turned the other way about the ground at `x`
+pub fn mirrored(s: layout.Sprite, x: f32) layout.Sprite {
+    var out = s;
+    var sheet_cell: layout.Cell = @bitCast(s.cell);
+    sheet_cell.flip = !sheet_cell.flip;
+    out.cell = @bitCast(sheet_cell);
+    const size: layout.Size = @bitCast(s.size);
+    const wide = @as(f32, @floatFromInt(@as(u32, size.w) * tile_px));
+    out.x = 2 * @floor(x) - s.x - wide;
+    return cell.feet_x(out, 0 -| size.feet_x);
 }
 
 /// px from the sprite's corner down to the ink over its body in `poses`, over it when negative
@@ -101,18 +160,18 @@ fn held(comptime Field: type, px: i32) Field {
     return std.math.lossyCast(Field, px);
 }
 
-test "a packed mob stands on its feet in every pose and facing, left mirroring right, cut or not" {
+test "a packed mob stands on its feet in every pose and way, left mirroring right, buried or not" {
     const t = std.testing;
     var mobs = Mobs.init(&.{.{ 640, 480 }}, &.{.ogre});
     const row = mobs.row(0);
     const ground = mobs.drawn_at(0)[1] + @as(f32, @floatFromInt(row.base[1] + row.base[3]));
     const middle = mobs.drawn_at(0)[0] + mobs.size_px(0) / 2;
     const ways = [_][2]i32{ .{ 1, 0 }, .{ -1, 0 }, .{ 0, 1 }, .{ 0, -1 } };
-    for (std.enums.values(PoseOf(.ogre))) |pose| for (0..2) |cut| {
+    for (std.enums.values(PoseOf(.ogre))) |pose| for ([_]u8{ 0, 1, 9, 15, 16, 30 }) |deep| {
         var drawn: [ways.len]layout.Sprite = undefined;
         for (ways, &drawn) |way, *slot| {
             mobs.face[0] = fixed.from_px(way);
-            slot.* = sprite(.ogre, &mobs, 0, .{ .pose = pose, .cut = @intCast(cut) });
+            slot.* = sprite(.ogre, &mobs, 0, .{ .pose = pose, .deep = deep });
             const size: layout.Size = @bitCast(slot.size);
             try t.expectEqual(ground, cull.feet(slot.*));
             const wide = @as(f32, @floatFromInt(size.w)) * tile_px;

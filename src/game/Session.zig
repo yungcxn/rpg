@@ -73,7 +73,7 @@ fn atlases() draw.Atlases {
     return .init(.{
         .sheet = sim.base_sheet.colors,
         .material = sim.base_sheet.material,
-        .map = sim.overworld.built.map_image(),
+        .map = sim.overworld.map_image(),
         .menu = sim.base_sheet.menu,
     });
 }

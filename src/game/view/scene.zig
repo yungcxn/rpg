@@ -39,6 +39,7 @@ const rain = @import("world/rain.zig");
 const leaf = @import("world/leaf.zig");
 const view_mob_kite = @import("mob/kite.zig");
 const view_mob = @import("mob.zig");
+const view_mob_loose = @import("mob/loose.zig");
 const fight_shield = @import("fight/shield.zig");
 const fight_numbers = @import("fight/numbers.zig");
 const view_fight_status = @import("fight/status.zig");
@@ -74,8 +75,9 @@ const most_sorted = 192 + game_fx_particle.max + game_fx_particle.line_dots_most
     bite.max_sprites + drain.max_sprites + sets.max_sprites + arms.max_sprites + wisps.max_sprites +
     focus.max_sprites + zap.max_sprites +
     fight_wellchain.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites;
-const most_ground = 192 + fight_thunder.max_sprites + fight_glove.max_ground;
+    fight_ebur.max_sprites + view_mob_loose.max_sprites + entity_mob.max;
+const most_ground = 192 + view_mob_loose.max_sprites + entity_mob.max +
+    fight_thunder.max_sprites + fight_glove.max_ground;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
 /// the lists and the layer each of sets, arms and wisps draws through, on the stack at once
@@ -118,6 +120,7 @@ pub fn sprites(
     fight.add(&sorted, fight_seen);
     thing.add_dummy(&sorted, &game.dummy, cam, view);
     add_mobs(&sorted, game, cam, view);
+    view_mob_loose.add(&sorted, &game.loose, cam, view);
     fight_numbers.add(&sorted, &game.mobs, &game.numbers, game.tick);
     thing.add_loose(&sorted, &game.parts, &game.carry, cam, view);
     thing.add_interactables(&sorted, &game.progress, cam, view);
@@ -217,18 +220,26 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
         var sprite = view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, plain);
         if (!cull.casts_in(sprite, cam, view)) continue;
         const key = cull.feet(sprite);
+        view_mob.add_beside(sorted, game, i);
         sprite.y += sag;
         const standing = sprite.y;
         sets.lift(game, i, &sprite);
         arms.lift(game, i, &sprite);
         sprite.x += view_mob.jolt(&game.mobs, i, game.tick);
         sorted.add_keyed(sprite, key);
+        if (view_mob.skin(game, i)) |skin| {
+            var worn =
+                view_fight_status.tinted(&game.statuses, game.tick, .mob(i), flashed, skin);
+            worn.x += sprite.x - plain.x;
+            worn.y += sprite.y - plain.y;
+            sorted.add_keyed(worn, key + key_bias.lit);
+        }
         const marks_from = sorted.n;
         view_mob.poise_bar(sorted, &game.mobs, i, key);
         fight_shield.add(sorted, &game.mobs, i, key, game.tick);
         view_fight_status.add(sorted, &game.mobs, &game.statuses, game.tick, i, key);
-        // its bar, signs and wounds go up with it
-        const lifted = standing - sprite.y;
+        // its bar, signs and wounds go up and down with it
+        const lifted = standing - sprite.y - view_mob.deep(game, i);
         if (lifted != 0) for (sorted.items[marks_from..sorted.n]) |*mark| {
             mark.s.y -= lifted;
         };
@@ -368,8 +379,8 @@ test "camera clamps and centers" {
     const view = [2]i32{ 320, 180 };
     try t.expectEqual([2]i32{ 500 - 160, 400 - 90 }, game_overworld.camera(.{ 500, 400 }, view));
     try t.expectEqual(
-        @divFloor(map_w - 4001, 2),
-        game_overworld.camera(.{ 0, 0 }, .{ 4001, 180 })[0],
+        -500,
+        game_overworld.camera(.{ 0, 0 }, .{ map_w + 1000, 180 })[0],
     );
 }
 

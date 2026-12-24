@@ -14,6 +14,7 @@ const Mobs = @import("../entity/Mobs.zig");
 const Progress = @import("../entity/Progress.zig");
 const Status = @import("../entity/Status.zig");
 const Shots = @import("../entity/Shots.zig");
+const Loose = @import("../entity/Loose.zig");
 const Dummy = @import("../entity/Dummy.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const Juice = @import("../fx/Juice.zig");
@@ -53,6 +54,7 @@ mobs: *Mobs,
 dummy: *Dummy,
 statuses: *Status,
 shots: *Shots,
+loose: *Loose,
 progress: *Progress,
 solid: *world_grid.Tiles.Solid,
 clouds: *Clouds,

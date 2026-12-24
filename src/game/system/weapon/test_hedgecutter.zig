@@ -8,6 +8,7 @@ const tile_grid = @import("engine:tile/grid.zig");
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const test_util = @import("../test_util.zig");
+const mob_turn = @import("../fight/mob_turn.zig");
 const game_overworld = @import("../../overworld.zig");
 
 const t = std.testing;
@@ -61,10 +62,10 @@ fn grazer_by_wall(game: *Game) void {
 test "hedge wall: a mob cannot walk through, it snags once a wall for thorn damage" {
     var game = Game.init_plain();
     grazer_by_wall(&game);
-    var fenced = game.solid;
-    game.runs.hedgecutter.fence(&fenced);
+    var held: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
+    for (game.runs.hedgecutter.brambles(&game.solid, &held)) |tile| game.solid.set(tile);
     const wall_x = Hedgecutter.tile_box(game.runs.hedgecutter.walls.items[0].at[1])[0];
-    for (0..40) |_| game.mobs.move(0, .{ fixed.one, 0 }, &fenced);
+    for (0..40) |_| game.mobs.move(0, .{ fixed.one, 0 }, &game.solid);
     const base = game.mobs.base_of(0);
     try t.expect(base[0] + base[2] <= wall_x and base[0] + base[2] > wall_x - 1);
     game.sounds = .empty;
@@ -73,6 +74,34 @@ test "hedge wall: a mob cannot walk through, it snags once a wall for thorn dama
     try t.expect(game.sounds.contains(.thorn_snag));
     for (0..20) |_| game.runs.hedgecutter.after_mobs(test_util.context(&game));
     try t.expectEqual(@as(u16, 1000 - Hedgecutter.thorn_hp), game.mobs.hp[0]);
+}
+
+// whether a grazer after the player right of the wall's bramble ever stood on its tile
+fn grazer_crosses(game: *Game, closed: []const u32) bool {
+    const bramble = Hedgecutter.tile_box(game.runs.hedgecutter.walls.items[0].at[1]);
+    const to = fixed.middle(bramble) + fixed.from_px(.{ 2 * layout.tile_px, 0 });
+    test_util.feet_at(game, to);
+    for (0..240) |_| {
+        mob_turn.step(game.make_scene(), closed);
+        game.tick += 1;
+        if (fixed.overlaps(bramble, game.mobs.base_of(0))) return true;
+    }
+    return false;
+}
+
+test "hedge wall: closed to a hunting mob, the walls themselves as they were after its turn" {
+    var open = Game.init_plain();
+    grazer_by_wall(&open);
+    open.solid = .empty;
+    var shut = open;
+    var held: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
+    const closed = shut.runs.hedgecutter.brambles(&shut.solid, &held);
+    try t.expectEqual(@as(usize, 1), closed.len);
+    try t.expect(grazer_crosses(&open, &.{}));
+    try t.expect(!grazer_crosses(&shut, closed));
+    try t.expectEqual(open.solid, shut.solid);
+    shut.solid.set(closed[0]);
+    try t.expectEqual(@as(usize, 0), shut.runs.hedgecutter.brambles(&shut.solid, &held).len);
 }
 
 test "hedge wall: a bramble on a mob waits, snagging it, and rises once the tile is clear" {

@@ -86,7 +86,10 @@ pub fn cmd_status(call: Control.Call) ?[]const u8 {
         return "err no such status";
     const rule = Status.rules.get(kind);
     const max = if (on_player) rule.max else Status.max_for(call.game.mobs.kind[mob], kind);
-    const ticks = rule.ticks;
+    const ticks = if (on_player)
+        rule.ticks
+    else
+        Status.lasts(call.game.mobs.kind[mob], kind, rule.ticks);
     for (0..count) |_| call.game.statuses.add(carrier, kind, ticks, max);
     return "ok";
 }

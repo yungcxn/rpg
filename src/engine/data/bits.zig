@@ -55,6 +55,18 @@ pub fn Of(comptime n: usize) type {
             return k * word_bits + @ctz(word);
         }
 
+        /// bits `from` up to `count` (at most 64) on, the first lowest
+        pub fn run(self: *const Self, from: usize, count: u7) u64 {
+            std.debug.assert(count > 0 and count <= word_bits and from + count <= n);
+            const k = from / word_bits;
+            const shift: u7 = @intCast(from % word_bits);
+            var found = self.words[k] >> @intCast(shift);
+            // the last word has no next
+            const spills = shift + count > word_bits;
+            if (spills) found |= self.words[k + 1] << @intCast(word_bits - shift);
+            return found & (~@as(u64, 0) >> @intCast(word_bits - count));
+        }
+
         fn bit(i: usize) u64 {
             return @as(u64, 1) << @intCast(i % word_bits);
         }
@@ -78,6 +90,11 @@ test "bits against an array of bools: every write, read and walk, over a word's 
                 if (twin[k]) break k;
             } else null;
             try std.testing.expectEqual(next, bits.next_set(from));
+            const count = random.intRangeAtMost(u7, 1, @intCast(@min(n, word_bits)));
+            const start = random.uintAtMost(usize, @as(usize, n) - count);
+            var want: u64 = 0;
+            for (0..count) |k| want |= @as(u64, @intFromBool(twin[start + k])) << @intCast(k);
+            try std.testing.expectEqual(want, bits.run(start, count));
         }
         for (twin, 0..) |value, i| try std.testing.expectEqual(value, bits.isSet(i));
         var all: Bits = .empty;

@@ -43,7 +43,7 @@ pub fn cmd_cloud(call: Control.Call) ?[]const u8 {
     const amount = std.fmt.parseInt(u4, call.args.next() orelse "15", 10) catch
         return "err bad amount";
     const mid = [2]f32{ @floatFromInt(tile_x * 16 + 8), @floatFromInt(tile_y * 16 + 8) };
-    call.game.clouds.add(&game_overworld.built.cover, kind, mid, amount);
+    call.game.clouds.add(&game_overworld.grids.cover, kind, mid, amount);
     return "ok";
 }
 

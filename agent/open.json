@@ -26,8 +26,8 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "review",
-      "at": "2026-12-23 13:25",
+      "state": "waits",
+      "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
         "plans/form-cyborg.txt: the ideas, sources, cut ideas (12-22)",
@@ -133,15 +133,62 @@
           ]
         },
         {
+          "id": "cyborg-weapons-page-6",
+          "title": "cyborg: page 6: six ideas of sound a weapon, eleven arms at rest, twelve hud signs",
+          "state": "done",
+          "notes": [
+            "page 5 answered 12-23: all sounds no, one set of ideas over all arms; words in taste",
+            "1 to 13 a sound chapter an arm: a to f its own ideas, g today; made in cyborg4/sound/r7",
+            "14 at rest: mine a buster umbrella thrower drill fork, else b; 15 signs: mine a"
+          ]
+        },
+        {
+          "id": "cyborg-sound-research",
+          "title": "sound: how retro games make theirs, studied deeply: charge stages, shots, hits, levels",
+          "state": "done",
+          "notes": [
+            "begun 12-24 on \"resume cyborg\"; notes: scratch/research/retro-sound.txt",
+            "consoles, chips, arcades: how a stage, a shot in flight and a hit each get a sound",
+            "before any sound is made; findings to kb/sound.txt, beside its chip references"
+          ]
+        },
+        {
+          "id": "cyborg-sound-base",
+          "title": "sound: the game's own sound code and liked sounds read whole against that research",
+          "state": "waits",
+          "notes": [
+            "read and measured 12-24: kb/sound.txt our base against this",
+            "question: a held voice in the mixer (loop, bend, cut)? and one arm first, or all twelve?",
+            "asked 12-24; my picks: held voice, buster whole first"
+          ]
+        },
+        {
+          "id": "cyborg-sounds-anew",
+          "title": "cyborg: every sound of all twelve arms and the rockets made again from nothing",
+          "state": "ready",
+          "notes": [
+            "after cyborg-sound-base; no voice of page 6 comes back, his 1 a and 2 c neither",
+            "a list per arm first: each charge stage, each projectile, flight, hit, end by level",
+            "each line of the list its own sound with a thought behind it, none shared or only scaled"
+          ]
+        },
+        {
+          "id": "cyborg-weapons-page-7",
+          "title": "cyborg: page 7: the new sounds of every arm, sounds only",
+          "state": "ready",
+          "notes": [
+            "after cyborg-sounds-anew; at rest and signs are settled (12-23), not shown again"
+          ]
+        },
+        {
           "id": "cyborg-weapons-page-5",
           "title": "cyborg: page 5: thirteen sound chapters, six directions each; eleven arms at rest",
-          "state": "review",
+          "state": "done",
           "notes": [
             "1 to 13 a sound chapter an arm: a today, b to g one direction each, my pick g (answer)",
             "14 at rest: a hand, b back, c drawn in; mine a buster umbrella thrower drill fork, else b",
             "spec: scratch/cyborg4/page5/make.py; answered: next the voices into the game, arm by arm"
-          ],
-          "page": "2026-12-23-cyborg-weapons-5"
+          ]
         },
         {
           "id": "cyborg-weapons-page-4",
@@ -171,12 +218,12 @@
         },
         {
           "id": "cyborg-arms-idle",
-          "title": "every arm seen while he stands, walks and runs, all twelve",
-          "state": "running",
+          "title": "cyborg: the picked way at rest for each arm in game, no long weapon cut off at the ground",
+          "state": "ready",
           "notes": [
-            "all twelve in game: view/form/cyborg/at_rest.zig, art/form/cyborg/rest.zig",
-            "saber: a, in the hand (12-23); the other eleven open, shown again on page 5",
-            "left after page 5: ways nobody picked deleted (src, const way)"
+            "picked 12-23, no new round: hand saber buster umbrella thrower drill fork, else back",
+            "at_rest.zig place_of: one way an arm, const way and folded go; needs the code seat",
+            "cut flat at .floor: drill umbrella staff iron: tilt or lift; test all poses, levels"
           ]
         },
         {
@@ -315,8 +362,8 @@
           "title": "cyborg: a sign for each of the twelve arms in the hud, full, half and edge",
           "state": "ready",
           "notes": [
-            "only the name shows at a swap; after the looks of page 3; art/hud.zig set_sign",
-            "16 px icons from the arms as drawn; their look goes on a page"
+            "full pose drawn, three sets: scratch/cyborg4/signs (strips.py); picked 12-23: a, whole arm",
+            "next: half and edge, workfiles/art/ui/signs, sheet row 45, art/hud.zig set_sign"
           ]
         },
         {
@@ -411,7 +458,7 @@
           "state": "ready",
           "notes": [
             "light: cyborg_arsenal/edge; heavies: strike (cleave, hew, saw, up and down)",
-            "blade, moon smear and sounds: the pick of cyborg-weapons-page-3, mine first",
+            "blade and moon smear: the pick of cyborg-weapons-page-3; sounds: page 7",
             "after cyborg-game-base"
           ]
         },
@@ -556,7 +603,7 @@
       "id": "pirate-form",
       "title": "pirate form: five hats, a weapon each, three sets a hat to pick from",
       "topic": "forms",
-      "state": "review",
+      "state": "running",
       "at": "2026-12-23 01:55",
       "after": [],
       "notes": [
@@ -650,10 +697,10 @@
         },
         {
           "id": "pirate-low-hat",
-          "title": "pirate: every hat low on his brow, no forehead, all sides, levels and moves",
+          "title": "pirate: the cloth under every hat down to his eyes, the hat as picked",
           "state": "done",
           "notes": [
-            "man.py BROW; the cloth lost its shadow row; joint() flip fixed for all hats"
+            "man.py CLOTH: tied on his head, stays when a hat leaves; joint() flip fixed for all hats"
           ]
         },
         {
@@ -698,21 +745,83 @@
         },
         {
           "id": "pirate-weapons-page-2",
-          "title": "pirate: page 2: the low hat, five weapons with three mechanics each, a b c",
-          "state": "review",
+          "title": "pirate: page 2: the low cloth, five weapons with three mechanics each, a b c",
+          "state": "done",
           "notes": [
-            "up 12-23: 1.1 the low hat, 2 to 6 a hat each: pick a, b or c, parts can be mixed",
-            "my picks: flag a, gun c, anchor b, cutlass a, captain a",
-            "after changes: scratch/pirate/pad.py, then zig build page on the spec there"
-          ],
-          "page": "2026-12-23-pirate-weapons-2"
+            "answered 12-23: 2 a, new heavies; 3 a, b's leap, a's burst; 4 a, b's heavy; 5 open; 6 a",
+            "his words: taste/forms.txt; decisions: kb/design/forms.txt the pirate"
+          ]
+        },
+        {
+          "id": "pirate-hats-back",
+          "title": "pirate: hats of the first page back px for px, only the bare head less forehead",
+          "state": "done",
+          "notes": [
+            "man.py HAIR; 0 px off the picks; base strips and the hat change to be built again"
+          ]
+        },
+        {
+          "id": "pirate-round-3",
+          "title": "pirate: third round: 3 flag heavies, gun and anchor joined, cutlass clear, ship in clouds",
+          "state": "done",
+          "notes": [
+            "critics done, five fix artists at work 12-23 (<file>/critic3.txt); then page 3",
+            "key strip under every clip: art/pirate/keys.py",
+            "read back: gun tap = one leap, held = burst; anchor held = steered, 3 stages by level"
+          ]
+        },
+        {
+          "id": "pirate-weapons-page-3",
+          "title": "pirate: page 3: what is still open and what was joined, with the pressed keys",
+          "state": "done",
+          "notes": [
+            "answered 12-24: 1 the lock (fixed), 2 b and c joined, 3 4 perfect, 5 a, 6 a (his left)",
+            "his words: taste/forms.txt third page; decisions: kb/design/forms.txt the pirate"
+          ]
+        },
+        {
+          "id": "pirate-flag-4",
+          "title": "pirate: flag heavy: a small skull flies first, a few clever dead sailors rise meanwhile",
+          "state": "running",
+          "notes": [
+            "read back: skull small and first; crew fights with sense, few, gone after a short time",
+            "file art/pirate/tricorn.py; brief: scratch/pirate/brief4.txt"
+          ]
+        },
+        {
+          "id": "pirate-coin-4",
+          "title": "pirate: feather heavy: coin flip, high noon on every full X, heads far wilder, three ways",
+          "state": "running",
+          "notes": [
+            "read back: no charge; heads: wilder, the X stays for a follow up; tails: plain, X spent",
+            "X as a stamp on the foe and as the count over its head, as the hud does",
+            "file art/pirate/feather.py; brief: scratch/pirate/brief4.txt"
+          ]
+        },
+        {
+          "id": "pirate-sounds-4",
+          "title": "pirate: many sounds for all five weapons, every press, stage and level its own",
+          "state": "ready",
+          "notes": [
+            "his wish 12-24; base: kb/sound.txt, retro findings, the refused cyborg rounds",
+            "an idea belongs to one weapon; serious, never playful; scratch/pirate/sound"
+          ]
+        },
+        {
+          "id": "pirate-weapons-page-4",
+          "title": "pirate: page 4: the lock, the joined flag heavy, the coin heavy, sounds of all weapons",
+          "state": "ready",
+          "notes": [
+            "after pirate-flag-4, pirate-coin-4, pirate-sounds-4"
+          ]
         },
         {
           "id": "pirate-weapons-game",
           "title": "pirate: the picked weapons in game, body, moves, effects, tests",
           "state": "idea",
           "notes": [
-            "after pirate-weapons-page-2 is answered; needs the code seat"
+            "gun, anchor and ship are picked: they can go first; needs the code seat",
+            "as is: the strips are the spec, frame for frame; a drawback is asked before (art.txt 7)"
           ]
         },
         {
@@ -736,14 +845,15 @@
     },
     {
       "id": "wolf-form",
-      "title": "werewolf form detail: morph, tree previews, armor degrade, grades",
+      "title": "werewolf made anew: eight weapons, three mechanics each, then in game",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
-        "plans/form-wolf.txt: the ideas, questions, sources, cut ideas (2026-12-22)",
-        "idea builds open once the ideas page is answered; the walk stays"
+        "the user 12-23: \"just as if its a new morph. we screw the current mechanics\"",
+        "plans/form-wolf.txt: rules, the 24 sets; all is the session's proposal",
+        "old moves in game go when the picks are built"
       ],
       "est": 270,
       "begun": "2026-12-06 18:10",
@@ -760,78 +870,22 @@
         },
         {
           "id": "wolf-prowl-moves",
-          "title": "werewolf: every move drawn anew on the prowl body, three levels, all facings",
+          "title": "werewolf: the picked body in game: every move, three levels, all four sides",
           "state": "ready",
           "notes": [
-            "on all fours, half risen; sources workfiles/art/wolf/bodies/ (model.py), picks/wolf-body-*",
-            "level 3 is up to 35 px wide (today 24): hits, doors; key poses as a page first",
-            "first his left and back; the user has seen front and right only"
+            "left and back come from beast.py, 1 to 2 % of the px off the pick at rest",
+            "level 3 is up to 35 px wide (today 24): hits, doors",
+            "after the weapon picks; sheet-room first"
           ]
         },
         {
           "id": "wolf-ideas-page",
-          "title": "review page: full weapon overhaul (he has 1), state, scars, the mane",
-          "state": "ready",
+          "title": "werewolf: page: eight weapons with three full mechanics each, all levels, moving",
+          "state": "running",
           "notes": [
-            "the user 2026-12-22: several full weapon sets, as the cyborg's page; plans/form-wolf.txt",
-            "mane 0 to 4 on the prowl body (picks/wolf-body-*), all facings; before any build"
-          ]
-        },
-        {
-          "id": "wolf-nerve",
-          "title": "mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn",
-          "state": "idea",
-          "notes": [
-            "new states in mob.zig, act.zig; grazer, crab, collie first",
-            "the session plays the chase first"
-          ]
-        },
-        {
-          "id": "wolf-hackles",
-          "title": "the mane rises 0 to 4 on the body, and the summer goes quiet with it",
-          "state": "idea",
-          "notes": [
-            "a layer behind and over the body, no accepted px changed; ties to the scariness nodes"
-          ]
-        },
-        {
-          "id": "wolf-claws-deeper",
-          "title": "claws: furrows, the ground ripped up, the howl's test, the pin and the ride",
-          "state": "idea",
-          "notes": [
-            "the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds"
-          ]
-        },
-        {
-          "id": "wolf-frenzy",
-          "title": "at full mane harm waits as scars that a maul closes, the rest lands at the fall",
-          "state": "idea",
-          "notes": [
-            "hollow hearts in the hud; tests: no hit lost, none counted twice"
-          ]
-        },
-        {
-          "id": "wolf-jaws",
-          "title": "weapon two: carries a mob in his teeth, shakes, drags, flings and tears it",
-          "state": "idea",
-          "notes": [
-            "must not read as the vampire's bite: no drinking, no healing"
-          ]
-        },
-        {
-          "id": "wolf-pack",
-          "title": "weapon three: the unseen pack, eyes and prints in the grass that cut off the flight",
-          "state": "idea",
-          "notes": [
-            "or the trap or uproot, as picked; needs wolf-nerve"
-          ]
-        },
-        {
-          "id": "wolf-wind-water-fire",
-          "title": "his smell on the west wind, wet fur, the burning mane, time by hunting",
-          "state": "idea",
-          "notes": [
-            "extends form-gates and drift-sources-now"
+            "kit done: workfiles/art/wolf (beast.py, scene.py, build.py); a clip in 5 s",
+            "all judged; fix round runs on seven chapters (agents), the tree had its own",
+            "weapon change a b c done (swap.py), my pick c; next: build all, pad, page, look"
           ]
         },
         {
@@ -844,19 +898,10 @@
         },
         {
           "id": "wolf-tree-nodes",
-          "title": "nodes for jaws and pack, levels 2 and 3, and the words that change",
+          "title": "werewolf: tree nodes and words for the picked weapons and levels 2 and 3",
           "state": "idea",
           "notes": [
             "extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes"
-          ]
-        },
-        {
-          "id": "wolf-polish-rest",
-          "title": "werewolf: tree menu previews, claw armor degrade, pounce/morph grades",
-          "state": "idea",
-          "notes": [
-            "werewolf-polish lane left these (budget); grades 82-86 are volume drift and pops",
-            "a leap and a morph change volume by design: the grade rule may misfire there"
           ]
         },
         {
@@ -874,7 +919,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -1035,13 +1080,18 @@
           ]
         },
         {
+          "id": "mobs-ogre",
+          "title": "the ogre whole: stump, running tear, hole, grave; the pool for the mobs' things",
+          "state": "done"
+        },
+        {
           "id": "mobs-ground",
-          "title": "ogre, cobra, suit, demon in game, one of each placed",
-          "state": "ready",
+          "title": "cobra, suit, demon in game, one of each and the ogre placed",
+          "state": "done",
           "notes": [
             "burn arms its carrier (demon first): stacks without a clock, spent by his throws",
             "the user 12-23: place one of every type already, for the session to test",
-            "places: scratch/mobs/places.txt; on the map as it is, placed anew with world"
+            "ready to build 12-23: shared files done, briefs scratch/mobs/game/brief-<mob>.txt"
           ]
         },
         {
@@ -1071,11 +1121,23 @@
           "notes": []
         },
         {
-          "id": "mobs-sounds",
-          "title": "sounds of the twenty mobs: ideas on a page, then in game",
+          "id": "mobs-ground-check",
+          "title": "ogre, cobra, suit, demon: played in rounds, seen by night, small faults",
           "state": "ready",
           "notes": [
-            "can start without the code seat, playbooks/ideas.txt"
+            "suit: choke, bite dodged, open case struck, choke again: a loop, maybe too easy",
+            "demon: bar floats as he squats; cobra: poison climbing her is faint, stops at a bush",
+            "ogre and demon throw at the player even when another mob annoys them"
+          ]
+        },
+        {
+          "id": "mobs-sounds",
+          "title": "sounds of the twenty mobs: ideas on a page, then in game",
+          "state": "running",
+          "notes": [
+            "ogre: a, b, c built over his film, no one heard them; critic, then page chapter 1",
+            "then cobra, suit, demon: own ideas each, written in research/creature-sounds.txt",
+            "go.sh, hear.py, events.py in scratch/mobs/sound; the sixteen others later"
           ]
         }
       ]
@@ -1122,14 +1184,6 @@
             "his words: huge world, bigger scale | lighthouse and trees keep their size, distances grow",
             "bubble trees out | his crown as recipe; pink giants | sakura, leaves and effect to pick",
             "drawn by scratch/world/style, big/huge.py; unanswered: seven ideas, middle wood's colour"
-          ]
-        },
-        {
-          "id": "world-giant-shade",
-          "title": "world: giants turn into their own shadow while he is behind; no other tree does",
-          "state": "ready",
-          "notes": [
-            "needs the code seat; picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
           ]
         },
         {
@@ -1226,7 +1280,7 @@
           "title": "world: closed woods behind every high land on the map, a way up every hill",
           "state": "done",
           "notes": [
-            "answered 12-23: impossible to go further, treetops; built in scratch/world/land/compose.py"
+            "answered 12-23: no way further, treetops; built in workfiles/art/world/compose.py"
           ]
         },
         {
@@ -1240,9 +1294,21 @@
         {
           "id": "world-last-ends",
           "title": "world: ideas for the dark way's two ends and the sea wall's end, shown in place",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "taken as accepted there: the cable bends in from the sea at the beach"
+            "his 1 | hollow giant, the end going down drawn anew (wrong angle): on the page now",
+            "his 2 a, 3 a | wall buried in the dunes and at the river: accepted, picks kept",
+            "answered 12-23, round 3 (lying.py): use both, lying trunk and the turn into the ring"
+          ]
+        },
+        {
+          "id": "world-ends-tiles",
+          "title": "world: the hollow giant and the wall's two buried ends cut into tiles",
+          "state": "done",
+          "notes": [
+            "picks world-hollow-up, -lying, -turn, world-wall-dunes, -river; scratch/world/ends",
+            "map: lying inside the giant woods, the turn on the open side (compose.py roads)",
+            "map: wall band 2 tiles deep, not 10; river beach wider; woods' south rim open"
           ]
         },
         {
@@ -1250,7 +1316,7 @@
           "title": "world: the picked tiles on the sheet, normals, elevation, catalog",
           "state": "ready",
           "notes": [
-            "needs the code seat (assets); drawn by scratch/world/tiles, picks/world-*.png",
+            "needs the code seat (assets); six sets, 1406 tiles: workfiles/art/world/*.txt",
             "roads 5 and 7 with islands; kinds of trees by region (kb/design/world.txt)"
           ]
         },
@@ -1263,13 +1329,25 @@
           ]
         },
         {
+          "id": "world-map-grids",
+          "title": "world: the map's tile grids linked as an object of their own, step 1 of 7",
+          "state": "done",
+          "notes": []
+        },
+        {
+          "id": "world-map-clouds",
+          "title": "world: clouds kept only round the player, step 2 of 7",
+          "state": "done",
+          "notes": []
+        },
+        {
           "id": "world-map-size",
           "title": "world: a map past 96x64: grid, forest edge, caps of props and blocks, frame time",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "985k tiles: the grids of baked.zig about 18 MB; read in place off the embedded blob",
+            "steps 3 to 6 built 2026-12-24, all tests green on 1020 x 966 too; gate, then done",
             "source: workfiles/art/world/map.png, map_height.png; the steps: plans/world.txt build",
-            "bake.zig puts N sized arrays on the stack; near: 4 distance fields over all tiles"
+            "seat: world, a green step each with cyborg as soon as it needs code"
           ]
         },
         {
@@ -1278,7 +1356,7 @@
           "state": "done",
           "notes": [
             "1 the start: lighthouse (my pick), great tree, wreck; 2 today's things; 3 the new mobs",
-            "table: scratch/world/places/places.txt, made and checked by places.py",
+            "table: workfiles/art/world/places.txt, made and checked by places.py",
             "seat order and what the others need: scratch/handoff/world.txt"
           ]
         },
@@ -1287,9 +1365,18 @@
           "title": "world: the picked land placed on the map; scenarios and goldens moved",
           "state": "ready",
           "notes": [
-            "start under the great tree; places: scratch/world/places/places.txt, checked by places.py",
-            "lamps, bushes, rocks: still one spot a group; the east road sign needs new words",
+            "start under the great tree; places: workfiles/art/world/places.txt, checked by places.py",
+            "map.png and map_height.png become its source: plans/world.txt, build of the wide land",
             "test_shield.zig: a banger needs a wall in reach, a pigeonhole a throwable in 12 tiles"
+          ]
+        },
+        {
+          "id": "world-giant-shade",
+          "title": "world: giants turn into their own shadow while he is behind; no other tree does",
+          "state": "ready",
+          "notes": [
+            "no giant is in the game before world-tiles and world-land",
+            "picks/world-giant-shade.png, scratch/world/woods/whole.py shade"
           ]
         },
         {
@@ -1934,6 +2021,14 @@
           ]
         },
         {
+          "id": "gate-stamp-art",
+          "title": "gate: art scripts another session writes keep a green full run unstamped",
+          "state": "ready",
+          "notes": [
+            "gate.zig counts: agent/workfiles/art is no step's input; seen 2026-12-23"
+          ]
+        },
+        {
           "id": "ctl-shot-dir",
           "title": "ctl shot into a missing folder writes nothing and answers no err",
           "state": "ready",
@@ -2000,8 +2095,9 @@
           "title": "session tool: files one session writes are booked to another whose call ran meanwhile",
           "state": "ready",
           "notes": [
-            "seen 12-23: 12 copies by bodies claimed for cyborg; the hook claims by tree change",
-            "again 12-23: edge/HitReel.zig and bite_scene.zig, written by cyborg, booked to bodies"
+            "hook.zig touched() claims all changed by ctime; 4 times on 12-23, bodies cyborg wolf mobs",
+            "claim only unheld files the command names? and session.zig: drop <path>, one claim",
+            "take silently drops the job's older claims, the code seat too: say it or add to them"
           ]
         }
       ]

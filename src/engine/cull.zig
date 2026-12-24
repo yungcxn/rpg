@@ -46,6 +46,17 @@ pub fn band(
     return after[0..std.sort.partitionPoint(Sprite, after, lowest, above)];
 }
 
+/// where in `points` (by y) those with a y from `top` to `last` start and end: a px more each
+/// side, so a caller's own test decides the edges
+pub fn rows(points: []const [2]f32, top: f32, last: f32) [2]usize {
+    const from = std.sort.partitionPoint([2]f32, points, top - 1, point_above);
+    return .{ from, from + std.sort.partitionPoint([2]f32, points[from..], last + 1, point_above) };
+}
+
+fn point_above(y: f32, point: [2]f32) bool {
+    return point[1] < y;
+}
+
 fn at_or_above(y: f32, sprite: layout.Sprite) bool {
     return bottom(sprite) <= y;
 }
@@ -90,14 +101,11 @@ pub fn bottom(sprite: layout.Sprite) f32 {
 }
 
 pub fn sort_by_bottom(sprites: []layout.Sprite) void {
-    for (1..sprites.len) |i| {
-        const held = sprites[i];
-        var j = i;
-        while (j > 0 and bottom(sprites[j - 1]) > bottom(held)) : (j -= 1) {
-            sprites[j] = sprites[j - 1];
-        }
-        sprites[j] = held;
-    }
+    std.sort.block(layout.Sprite, sprites, {}, stands_higher);
+}
+
+fn stands_higher(_: void, a: layout.Sprite, b: layout.Sprite) bool {
+    return bottom(a) < bottom(b);
 }
 
 test "visible: a sprite in the art image's margin column counts, one past it does not" {

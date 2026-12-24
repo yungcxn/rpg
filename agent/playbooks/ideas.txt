@@ -1,6 +1,7 @@
 ideas: how a new look, mechanic, sound, weapon, form or name is found (rules.txt creative work)
 
-When the look, play or sound is open. Not for tuning a picked idea, a named fix, or a form's levels
+When the look, play or sound is open. A form's weapons: form-round.txt on top of this. Not for
+tuning a picked idea, a named fix, or a form's levels
 (playbooks/art.txt step 3): there what was picked stands, and variety would be a fault.
 
 The open field (rules.txt original) holds for every step: "often ideas from other games can be

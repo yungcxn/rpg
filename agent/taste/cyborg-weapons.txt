@@ -153,3 +153,21 @@ page cyborg-weapons-4, its chapters by number (1 arms at rest, 2 smear, 3 orbits
   suggest more"
 2026-12-23 rule recordings, q and a: "you can listen to sounds but game sounds in my game are only
   code" (cc0 recordings are measured and studied, never shipped, never on a page)
+
+page cyborg-weapons-5 (thirteen sound chapters, one set of six directions over all arms)
+2026-12-23 no the sounds, all of them: "i dont like the sounds still. you just tried to use the same
+  ideas for all?  why??? try again, those you did are horrible. try to be as creative as possible
+  within the bit requirements of the audio. try better sounds, suggest many different ideas PER
+  WEAPON. use agents" (chapter 14, the arms at rest, not named: open)
+
+page cyborg-weapons-6: 1 saber, 2 rockets, 3 buster, 4 hot iron, to 13 sounds, 14 rest, 15 signs
+2026-12-23 no the sounds, all of them: "1) A, 2) C, but 4) sounds are extremely disappointing no
+  love no thought for different sounds per charge stage and projectile.... that one FULLY! again.
+  nah lets screw that i wont look at the rest. please write down that you do all sounds for all
+  weapons again i also dont want 1 and 2" (so 1 a and 2 c are taken back)
+2026-12-23 yes the arms at rest (14) and the signs (15): "arms at rest and sign huds use your picks
+  thats nice. just fix clipping to the ground for long weapons please. no need for new rounds for
+  these" (rest: in the hand buster umbrella thrower drill fork, else on his back; signs: whole arm)
+2026-12-23 rule the order of the next round: "you first deeply research how sounds work across retro
+  games, then you look at the sound implementation and base in game, and after that you do all
+  again"

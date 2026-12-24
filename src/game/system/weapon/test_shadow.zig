@@ -357,15 +357,15 @@ test "shadow: a respawn or the change back leaves nothing of it" {
 }
 
 test "shadow: the crescent breaks on what blocks sight" {
-    const built = &@import("../../overworld.zig").built;
+    const grids = @import("../../overworld.zig").grids;
     var game = shadowed(2, &.{});
     // the first open tile with cover five tiles to its right
     const w = @import("../../world/grid.zig").w;
-    const spot = for (0..built.surface.len - 6) |i| {
+    const spot = for (0..grids.surface.len - 6) |i| {
         if (i % w > w - 7 or i / w < 3) continue;
         var open = true;
-        for (i..i + 5) |k| open = open and !built.cover.isSet(k) and !game.solid.isSet(k);
-        if (open and built.cover.isSet(i + 5)) break i;
+        for (i..i + 5) |k| open = open and !grids.cover.isSet(k) and !game.solid.isSet(k);
+        if (open and grids.cover.isSet(i + 5)) break i;
     } else return error.NoCover;
     const at = @Vector(2, i32){ @intCast(spot % w), @intCast(spot / w) };
     test_util.feet_at(&game, fixed.from_px(at * @as(@Vector(2, i32), @splat(16)) +

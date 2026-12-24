@@ -20,7 +20,10 @@ const mob_states = std.EnumArray(sim.entity_mob.Kind, usize).init(.{
     .tripod = 168787,
     .kite = 6240,
     .pigeonhole = 2113,
-    .ogre = 12841,
+    .ogre = 23671,
+    .cobra = 8813,
+    .suit = 30036,
+    .demon = 39100,
 });
 const grazer_exact_states = 131551;
 const hitter = fixed.sub(30);
@@ -35,7 +38,10 @@ const Scene = struct {
     walled: bool = false,
     touching: bool = false,
     stray: enum { none, far, near } = .none,
+    // its shield is one crack short of hot, and this is the crack
     low: bool = false,
+    // what it stands in: a pool that has not had her, his own cloud
+    stands_in: enum { turf, pool, cloud } = .turf,
 };
 const Side = enum { front, back, flank };
 const walled_ground: sim.world_grid.Tiles.Solid = .full;
@@ -47,6 +53,9 @@ const no_scenes = [_]Scene{.{}};
 const grazer_scenes = [_]Scene{ .{}, .{ .place = .edge }, .{ .place = .out } };
 // on the ground his club broke, or off it
 const ogre_scenes = [_]Scene{ .{}, .{ .place = .broken } };
+const cobra_scenes = [_]Scene{ .{}, .{ .stands_in = .pool }, .{ .low = true } };
+const suit_scenes = [_]Scene{ .{}, .{ .stands_in = .cloud } };
+const demon_scenes = [_]Scene{ .{}, .{ .low = true } };
 const crab_scenes = blk: {
     var out: [8]Scene = undefined;
     for (&out, 0..) |*e, i| {
@@ -68,7 +77,14 @@ fn scenes_of(k: sim.entity_mob.Kind) []const Scene {
         .crab => comptime aired(&crab_scenes, .crab),
         .collie => comptime aired(&collie_scenes, .collie),
         .ogre => comptime aired(&ogre_scenes, .ogre),
-        inline .banger, .tripod, .kite, .pigeonhole => |kind| comptime aired(&no_scenes, kind),
+        .cobra => comptime aired(&cobra_scenes, .cobra),
+        .suit => comptime aired(&suit_scenes, .suit),
+        .demon => comptime aired(&demon_scenes, .demon),
+        inline .banger,
+        .tripod,
+        .kite,
+        .pigeonhole,
+        => |kind| comptime aired(&no_scenes, kind),
     };
 }
 
@@ -109,7 +125,8 @@ fn start_of(k: sim.entity_mob.Kind) sim.Mobs {
     return switch (k) {
         .crab => sim.Mobs.init(&.{ mob_home, partner }, &.{ .crab, .grazer }),
         .collie => sim.Mobs.init(&.{ mob_home, herded }, &.{ .collie, .grazer }),
-        .grazer, .banger, .tripod, .kite, .pigeonhole, .ogre => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .grazer, .banger, .tripod, .kite, .pigeonhole => sim.Mobs.init(&.{mob_home}, &.{k}),
+        .ogre, .cobra, .suit, .demon => sim.Mobs.init(&.{mob_home}, &.{k}),
     };
 }
 
@@ -196,6 +213,8 @@ const MobKey = struct {
     reel: std.meta.Child(@FieldType(sim.Mobs, "reels")),
     phase: u8,
     own_count: i8,
+    resting: bool,
+    clock: u16,
 };
 
 fn mob_key(mobs: *const sim.Mobs) MobKey {
@@ -218,6 +237,8 @@ fn mob_key(mobs: *const sim.Mobs) MobKey {
         .reel = mobs.reels[0],
         .phase = mobs.own.of(0).phase,
         .own_count = mobs.own.of(0).count,
+        .resting = mobs.own.of(0).rest > 0,
+        .clock = mobs.own.of(0).clock,
     };
 }
 
@@ -243,7 +264,13 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
             next.pos[0] += next.own.of(0).place - next.feet(0);
         },
     }
-    if (scene.low and (next.state[0] == .roll or next.state[0] == .fetch)) next.shield[0].heat();
+    const travels = next.state[0] == .roll or next.state[0] == .fetch;
+    const cracks = switch (next.kind[0]) {
+        .cobra => cobra.sheds(&next, 0),
+        .demon => true,
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre, .suit => travels,
+    };
+    if (scene.low and cracks) next.shield[0].heat();
     next.air = @splat(air_of(scene.air));
     next.target_air = .{};
     if (next.n == 2) {
@@ -265,8 +292,19 @@ fn mob_tick(mobs: sim.Mobs, at: @Vector(2, i32), scene: Scene) sim.Mobs {
     }
     const ground = if (scene.walled) &walled_ground else &walk.empty;
     _ = next.update(0, at, 0, ground, &walk.empty);
+    if (!next.asleep(0)) switch (scene.stands_in) {
+        .turf => {},
+        .pool => _ = cobra.eat(&next, 0),
+        .cloud => if (suit.phase_of(&next, 0) == .breathes) {
+            next.own.at(0).clock = suit.breath;
+        },
+    };
     return next;
 }
+
+const cobra = sim.entity_mob.kind_file(.cobra);
+const suit = sim.entity_mob.kind_file(.suit);
+const demon = sim.entity_mob.kind_file(.demon);
 
 fn mob_sees(mobs: sim.Mobs, at: @Vector(2, i32)) bool {
     var next = mobs;
@@ -332,11 +370,16 @@ fn pinned(
     if (next.hp[0] > 0) next.hp[0] = kind_row.hp;
     next.shield[0] = shield_class(next.shield[0]);
     if (kind_row.winding) next.own.at(0).* = .{};
+    // a rest once begun stays: what it holds back and what it lets go are both met
+    if (next.own.has(0) and next.own.of(0).rest > 0) next.own.at(0).rest = walked_rest;
+    if (next.own.has(0) and next.own.of(0).clock > 0) next.own.at(0).clock = suit.breath;
     if (kind_row.footing) |footing| if (next.tripods.of(0).leg_clock > 0) {
         next.tripods.at(0).leg_clock = footing.window;
     };
     return next;
 }
+
+const walked_rest = 1000;
 
 fn shield_class(shield: Shield) Shield {
     return if (shield.hot()) .{ .cracks = Shield.hot_at } else .{};
@@ -424,6 +467,8 @@ fn check_mob_step(
     const opening = switch (b.state) {
         .recover, .open, .flipped, .stagger, .down, .patrol => true,
         .guard => ev == .hit,
+        // a pool holds her in the middle of it, the fifth flame ends it, he chokes after it
+        .own => b.kind == .cobra or b.kind == .demon or b.kind == .suit,
         else => false,
     };
     const slept = band >= sleep;
@@ -467,6 +512,62 @@ fn check_ogre_step(a: MobKey, band: i32, ev: MobEvent, b: MobKey) walk.Fail!void
     const held = a.state == .own and a.timer > 1;
     if (held and b.state != .own and b.state != .chase and b.state != .down)
         return mob_fail("an ogre torn out of the ground", a, band, ev, b);
+}
+
+// the rules of the mobs with moves of their own, awake
+fn check_own_step(st: Step, b: MobKey) walk.Fail!void {
+    if (st.band >= sleep) return;
+    const a = st.a;
+    const held = a.state == .own and a.timer > 1 and b.state != .own and b.state != .down;
+    const enters = b.state == .own and a.state != .own;
+    switch (b.kind) {
+        .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole, .ogre => {},
+        .cobra => {
+            const now: cobra.Phase = @fromBackingInt(b.phase);
+            if (held) return own_fail("a cobra torn out of a pool", st, b);
+            if (enters and !(st.ex.stands_in == .pool and now == .eaten and !a.hot))
+                return own_fail("a cobra held by no pool, or bare by one more", st, b);
+            if (now == .bare and !b.hot) return own_fail("a bare cobra whose skin holds", st, b);
+        },
+        .suit => {
+            const was: suit.Phase = @fromBackingInt(a.phase);
+            const now: suit.Phase = @fromBackingInt(b.phase);
+            if (held and was != .breathes) return own_fail("a suit out of his move", st, b);
+            if (b.clock > suit.breath or (now == .chokes and b.clock > 0))
+                return own_fail("a breath too deep, or one as he chokes", st, b);
+            // the case may come open in this very step, before the blow
+            const open = was == .opens or was == .wants;
+            const shut = open and st.ev == .hit and st.blow.damage > 0;
+            if (now == .chokes and was != .chokes and !shut and was != .breathes)
+                return own_fail("a choke without cause", st, b);
+            if (now == .breathes and was != .breathes and was != .opens)
+                return own_fail("a breath without his case", st, b);
+        },
+        .demon => {
+            const was: demon.Phase = @fromBackingInt(a.phase);
+            const now: demon.Phase = @fromBackingInt(b.phase);
+            if (held) return own_fail("a demon torn out of his move", st, b);
+            if (b.own_count < 0 or b.own_count > demon.flames_most)
+                return own_fail("flames past five", st, b);
+            const cut = st.ev == .hit and st.blow.damage > 0;
+            if (b.own_count > a.own_count + @intFromBool(cut))
+                return own_fail("a flame no cut lit", st, b);
+            if (enters and now == .bursts and a.own_count != demon.flames_most)
+                return own_fail("a ring of fewer than five", st, b);
+            const throws = b.state == .lunge and a.state == .windup and a.pick == 1;
+            if (throws and !(a.own_count > 0 and (cut or b.own_count == a.own_count - 1)))
+                return own_fail("a throw that costs no flame", st, b);
+            if (b.hot and b.state != .down and b.own_count > 0)
+                return own_fail("a cold demon that burns", st, b);
+            if ((was == .spent or was == .cold) and now != .spent and now != .cold)
+                return own_fail("a cold demon warm again", st, b);
+        },
+    }
+}
+
+fn own_fail(comptime what: []const u8, st: Step, b: MobKey) walk.Fail {
+    std.debug.print("in {any}\n", .{st.ex});
+    return mob_fail(what, st.a, st.band, st.ev, b);
 }
 
 fn turnable(kind_row: *const sim.mob_kind.KindRow, was: MobKey, band: i32) bool {
@@ -781,7 +882,7 @@ fn explore_mob(
     while (head < queue.items.len) : (head += 1) {
         const mobs = queue.items[head];
         if (depth == .main) try check_mob_calms(kind_row, mobs);
-        var refills: [3]Refill = .{ .none, .none, .none };
+        var refills: [std.enums.values(Refill).len]Refill = @splat(.none);
         var n_refills: usize = 1;
         if (depth == .main and mobs.poise_rest[0] > 0) {
             refills[n_refills] = .rest;
@@ -789,6 +890,14 @@ fn explore_mob(
         }
         if (depth == .main and mobs.tripods.of(0).leg_clock > 0) {
             refills[n_refills] = .legs;
+            n_refills += 1;
+        }
+        if (depth == .main and mobs.own.of(0).clock > 0) {
+            refills[n_refills] = .breath;
+            n_refills += 1;
+        }
+        if (depth == .main and k == .demon and mobs.own.of(0).rest > 0) {
+            refills[n_refills] = .rested;
             n_refills += 1;
         }
         const variants = refills[0..n_refills];
@@ -799,6 +908,8 @@ fn explore_mob(
                     .none => {},
                     .rest => from.poise_rest[0] = 1,
                     .legs => from.tripods.at(0).leg_clock = 1,
+                    .breath => from.own.at(0).clock = 1,
+                    .rested => from.own.at(0).rest = 1,
                 }
                 from.quiet = night == 1;
                 const at = mob_target(&mobs, band);
@@ -833,7 +944,8 @@ fn explore_mob(
                             .blow = blow,
                             .band = band,
                         };
-                        try check_special_step(kind_row, stepped, hit, mob_key(&next));
+                        try check_special_step(kind_row, stepped, hit, now);
+                        try check_own_step(stepped, now);
                         var kept = if (depth == .main) pinned(kind_row, next) else next;
                         kept.quiet = false;
                         kept.shield[0] = shield_class(kept.shield[0]);
@@ -863,7 +975,9 @@ fn explore_mob(
     return seen.count();
 }
 
-const Refill = enum { none, rest, legs };
+// a clock pinned to its whole, on its last tick: the bar's rest, the tripod's legs, the suit's
+// breath, the rest of the demon's throw
+const Refill = enum { none, rest, legs, breath, rested };
 
 fn bar_rule(kind_row: *const sim.mob_kind.KindRow, poise: u8, rest: u8, hits: u8) [2]u8 {
     const start_poise = if (rest == 1) kind_row.poise else poise;
@@ -923,7 +1037,12 @@ test "mob logic: every reachable state keeps the telegraph, the opening, and cal
     if (walk_options.skip_heavy) return error.SkipZigTest;
     var wrong = false;
     for (std.enums.values(sim.entity_mob.Kind)) |k| {
-        const reached = try explore_mob(std.testing.allocator, k, .main);
+        // one kind's fault hides no other's
+        const reached = explore_mob(std.testing.allocator, k, .main) catch |err| {
+            std.debug.print("{t}: {t}\n", .{ k, err });
+            wrong = true;
+            continue;
+        };
         if (reached == mob_states.get(k)) continue;
         std.debug.print("{t}: {d} states\n", .{ k, reached });
         wrong = true;

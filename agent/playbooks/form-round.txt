@@ -1,0 +1,54 @@
+form-round: a creative round on a form's weapons, how it is run (the user 2026-12-23 on the
+pirate's second page: "the way you did your creative work for the morph is really excellent. try to
+keep your strategy ... such that your creative process is as good and has as many fully done
+suggestions each as possible")
+
+For any subject with several weapons or sets (a morph, a class, a boss). Ideas themselves:
+ideas.txt. Levels, looks, critic: art.txt. The page: review.txt.
+
+what he gets: every weapon a chapter, in each three full mechanics a b c, each at three levels,
+each press drawn to the end (light, light held, heavy, heavy held, what builds up, the big foe, a
+whole fight). About 27 clips a weapon. Never a list, a sketch or one level standing for three. Only
+what he has decided is shown once; what is open gets three.
+
+1. round 1, wide: many weapons, a few sets each, to find what he loves. He picks parts of several:
+   the plan writes down his words, what each noun points at in the picture, what is out.
+2. the plan (agent/plans/form-<name>.txt) before any drawing, by the session:
+   - rules of all: a set is ONE rule with four presses, never four tricks; the count is seen on the
+     thing itself; small foe and big foe each get an answer; a miss costs something; nothing seeks.
+   - the weapon at 1 2 3 in a sentence each: size, outline, material, accent colour, a gimmick that
+     lives, own smear, own particles, own mark on the ground.
+   - a sentence a set that a player would tell a friend; the three of a weapon share the thing, not
+     the play: another reason to press, another place to stand.
+   - the taken list: every mechanic other forms and weapons own, so that nothing comes twice.
+   - the subject's own world first (what only a pirate has), researched, then other games.
+3. shared code by the session before the artists start: the puppet in his picked px, the stage,
+   foes, shared poses, the key strip (art/pirate/keys.py: buttons, stick and a caption line under a
+   clip). Checked: at rest he is the pick, 0 px off.
+4. an artist a weapon (edit agents, side by side when the user allows agents), each with one file
+   and one scratch folder of its own. The brief: playbooks/form-round-brief.txt, the plan its spec.
+   The weapon at 1 2 3 first, as black shapes at 1x, then level 2 of every set, then 1 and 3.
+5. a cold critic a chapter who never sees the artist's report before the own list, then one fix
+   round by a fresh artist with that list, worst first. Both briefs: same file.
+6. the session walks every chapter as the player: each clip once, asks what was pressed, what it
+   did, why press it. Its pick is marked on one set a chapter, never two.
+7. the answer: read back point by point; what is picked is frozen px for px (a script compares),
+   only the named part is drawn again; what is out is cut from the files, kept in scratch until the
+   end.
+
+what the second pirate round got wrong
+- a rule nobody understood ("i dont get what the X is for, and what the heavy does in both"): four
+  things happened at once, one mark looked like the hits. Hence the key strip in every clip, and
+  for each set a first step that shows its one rule alone, slowly, with one foe, then with two, and
+  what the press does without it.
+- "lame" heavies on a loved light (flag): the heavy was a second weapon (a cutlass beside the
+  planted flag), not more of the thing itself. The heavy is the weapon's own biggest deed.
+- a noun of his looked up in the text, not in the picture ("the cap under the hat" was the hair).
+
+what the critics found in every chapter of the third pirate round (check before the critic does)
+- a held heavy hits harder than the tap, seen on the same foe; the last stage stands full 8 frames
+  or more before the key goes up; the strip's stage boxes go out when the deed is over.
+- no clip breaks the rule it teaches (a foe standing unhurt in a hung cross).
+- a caption changes on the frame of the key; the stick is lit on every walked frame.
+- foes 17 px apart, the peak and he himself inside the view, the last scrap gone before new ones.
+- a Piece (mobs/fights/show.py) with rest under 14 is not drawn while it flies: 26 or more.

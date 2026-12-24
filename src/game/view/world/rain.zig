@@ -111,7 +111,8 @@ pub fn splashes(
 pub fn puddles(out: []layout.Sprite, wetness: f32, cam: [2]f32, view: [2]f32) usize {
     var n: usize = 0;
     const baked = &game_overworld.built;
-    for (baked.puddle_pos, baked.puddle_fill, 0..) |pos, fill, i| {
+    const from, const to = cull.rows(baked.puddle_pos, cam[1] - layout.tile_px, cam[1] + view[1]);
+    for (baked.puddle_pos[from..to], baked.puddle_fill[from..to], from..) |pos, fill, i| {
         if (n == out.len) break;
         if (wetness < fill) continue;
         const sheet_cell = prop.weather.puddle[i % prop.weather.puddle.len];

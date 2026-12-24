@@ -127,7 +127,9 @@ design forms: the user's decisions on the forms (morphs)
   Page cyborg-weapons-4 (the user 2026-12-23; replaces the lines above where they differ):
   - buster heavy: the brass rings again, worn, thrown and slammed shut on the foe one by one; feet
     and sphere stand still through every press. Only the light has bodies on orbits.
-  - at rest the saber is in the hand; the other eleven are open, a proposal for each. Smear: done.
+  - at rest (page 6, 12-23): in the hand saber, buster, umbrella, thrower, drill, fork; on his back
+    punch, staff, fangs, iron, wheel, pipe; never cut off at the ground. Hud signs: the whole arm.
+    Smear: done.
   - every sound new and serious (kb/design/sound.txt), several directions side by side, code only.
   His body by level (the user 2026-12-23): the violet furnace, one heavy arm at every level. Level 1
   today's body; 2 a square shoulder with one short exhaust, two glowing slots in the forearm, a
@@ -408,19 +410,38 @@ design forms: the user's decisions on the forms (morphs)
   vampire was done and the cyborg is: body, weapon pages, then in game. The vampire is finished
   (2026-12-23); the pirate runs now, the werewolf waits for a full revamp, then the other humanoid
   morphs, the dragon, the alien, the rest.
+  The werewolf runs beside the pirate since 2026-12-23, made as a new morph: his mechanics in game
+  (rakes, maul, pounce, howl) are out, only the picked body stands (plans/form-wolf.txt).
   The back and left of a picked body are drawn as the first step of its morph's turn.
 - the pirate (the user 2026-12-23): one body, the red coat with the bare face and the long plaits,
   and a hat per weapon, on at the swap: skull tricorn, skull bicorn, navy tricorn, feather, skull
   scarf, each with its three levels. Five hats, so up to five weapons, more than the 2 or 3 below;
   which hat goes with which weapon is decided with the weapons (pirate-weapons-page). His weapon
   round goes ahead of the werewolf (the user 2026-12-23), graphics first, sound later.
-  Answered 2026-12-23 (fifteen sets): his body and moves stand; the hat sits right over his eyes,
-  no forehead; the hat changes by the bow through black water. Each weapon has a hat of its own:
-  skull tricorn the black flag (The Colours), skull bicorn the gun under his arm (Load and Ram),
-  navy tricorn the anchor, feather a cutlass and a pistol at once (the doubloon's coins and the X
-  in one), skull scarf the captain of the seas (balls from the sky, his ship and the kraken's arms,
-  all led with the burning pole). Each gets a second round: three full mechanics to choose from and
-  levels that change much more (plans/form-pirate.txt).
+  His body, moves and hats are the first page's, px for px; without a hat his hairline sits lower,
+  no big forehead; no cloth is added under any hat (the user 2026-12-23). The hat changes by the bow
+  through black water. Weapons, each with its hat, decided over two pages (2026-12-23, words:
+  taste/forms.txt; drawn: workfiles/art/pirate/, pictures workfiles/art/picks/pirate-*):
+  - skull tricorn, the black flag: The Colours' light, its levels and particles stand. Heavy (the
+    user 2026-12-24): the skull, small, flies out of the cloth first; meanwhile a few dead sailors
+    rise, fight with their own head (never a charge in line) and are gone after a short time.
+  - skull bicorn, the gun: Load and Ram's light (shove, turn, stamp that loads, all fired at once).
+    Heavy tapped: one leap by the gun's recoil, straight where he holds, the butt hits; no second
+    leap, no turn. Heavy held: he stands on the gun, it bursts into the ground below him.
+  - navy tricorn, the anchor: Dropped Anchor's light. Heavy: the anchor sinks and as long as the key
+    is held the stick drives it under the grass; let go it leaps up and throws them up. A blow he
+    takes makes him let go; from level 2 the next heavy can be pressed while it hangs in the air; a
+    wall stops it ("perfect", 2026-12-24, with the gun).
+  - feather, cutlass and pistol at once: Paid in Gold; Crossed is out. Lights cut and shoot in one,
+    a stroke, then the full X: a stamp on the foe and the count over its head. Heavy (the user
+    2026-12-24): no charge; a coin is flipped, then every full X in view is shot at once, high noon.
+    Heads: far wilder, and each foe that still stands keeps its full X for a follow up. Tails: the
+    plain volley, the X are spent.
+  - skull scarf, captain of the seas, All Hands: the light calls ball and arm, never the ship. The
+    heavy is the ship alone, her stay is the charge; she comes in clouds at the height she had, no
+    water. She stays as long as the key is held (2026-12-24), a salvo a stage, the stick aims.
+  - held heavies charge in three stages, stage n opens with weapon level n (his words on the anchor,
+    "just like the other weapons"; for the others the session's reading), but for the feather's.
 - the alien (the user 2026-12-23): four weapons, and the weapon in hand sets his body: the grey, the
   skirt, the shell, the deep; more than the 2 or 3 weapons below, on purpose.
 - form weapons (the user 2026-12-20, q and a): every form has 2 or 3 weapons of its own, the

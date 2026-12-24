@@ -223,11 +223,11 @@ test "a crab's first snap parried costs nothing, opens it and the second never c
 test "the clamp's gap outlasts a roll's untouchable ticks; unparried, a snap hurts" {
     const t = std.testing;
     var player = Player.init(fixed.from_px(game_overworld.built.spawn));
-    player.update(.{ .press = .roll }, &game_overworld.built.solid);
+    player.update(.{ .press = .roll }, &game_overworld.grids.solid);
     var safe: u32 = 0;
     for (0..Player.roll_ticks) |_| {
         safe += @intFromBool(player.invulnerable());
-        player.update(.{}, &game_overworld.built.solid);
+        player.update(.{}, &game_overworld.grids.solid);
     }
     try t.expect(safe > 0 and safe < crab.attacks[0].gap);
     var game = Game.init_plain();
@@ -305,7 +305,7 @@ test "a guard meets a standing bang as one blow, and takes no harm of its later 
         // an arm's step sets it each tick, before the mobs; here only the first tick of the bang
         guard.answer = if (met == 0) .catches else .open;
         const scene = game.make_scene();
-        mob_turn.step(scene, scene.solid);
+        mob_turn.step(scene, &.{});
         if (guard.taken()) |blow| {
             try t.expectEqual(banger_harm, blow.harm);
             met += 1;

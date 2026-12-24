@@ -1,0 +1,102 @@
+every place in the wider land, tiles of the cape map (1020 x 966). was: the tile on today's 96 x 64 map.
+at: the middle of a free box of that size; new: no free ground there yet, it is cut into the wood or lies inside a giant wood.
+
+
+1 the great tree, the start
+  1 spawn                      was 40 29                        at  510  594   9 x 5      before the trunk, where the three roads meet
+  2 princess                   was 46 28                        at  520  592   2 x 2      beside the east root
+  3 dummy                      was 44 28                        at  496  604   5 x 3      on the grass between the west and the south road
+  4 lantern                    was 37 30                        at  499  591   1 x 1      at the hollow in the west root
+  5 heart piece                was 43 29                        at  540  580   1 x 1      behind the east root
+  6 sign east road             was 43 34                        at  515  602   1 x 1      where the roads meet; its words change
+  7 lamps (4)                  was 16 29 52 64, 34              at  517  612   1 x 1      along the three roads, one each and one more to the south
+  8 vending machine            was 58 34                        at  528  602   3 x 3      by the east road
+  9 puddle                     was 33 18                        at  508  618   2 x 1      on the south road
+ 10 live cable, its sign       was 61 27                        at  556  612   4 x 3      an old pole at the edge of the meadow
+ 11 car                        was 24 26                        at  536  616   4 x 3      in the grass beside the east road
+ 12 slow heal 1                was 57 15                        at  498  622   1 x 1      before the first lawn
+ 13 scare em 1                 was 47 47                        at  548  588   1 x 1      on the way east
+
+2 the farm land
+ 14 ledge row                  was 60-66 36                     at  575  668   7 x 2      on the round hill, a step down to its south side
+ 15 grazers (4)                was 20 24, 26 35, 18 28, 29 24   at  474  626  24 x 14     the first lawn, 30 tiles from the start
+ 16 collie                     was 22 25                        at  478  626  13 x 8      with its herd
+ 17 rage bait (2)              was 32 30, 31 22                 at  490  630   1 x 1      at the lawn, the second at its west side
+ 18 well                       was 19 19                        at  494  640   2 x 2      by the road, where the houses stood in the sketch
+ 19 pots (3)                   was 21 16, 29 17, 30 17          at  490  637   3 x 1      round the well
+ 20 fences (2)                 was 20-22 18, 28-30 18           at  440  674   8 x 1      along the field, with a gap
+ 21 chest in thorns, its sign  was 15 22                        at  492  690   5 x 5      behind the field: what the farmer hid
+ 22 wheat                      was 73-80 24-29                  at  444  690   1 x 1  new the big field
+ 23 apples (2)                 was 36 47, 39 49                 at  548  640   6 x 4      under the fruit trees east of the road
+ 24 meadow flowers             was 32 34, 54 7, 38 54           at  600  636  10 x 5      three beds in the farm land
+ 25 poppies                    was 72 38                        at  420  716  10 x 5      at the edge of the field
+ 26 buttercups                 was 37 14                        at  440  612  10 x 5      the grazers' side
+ 27 lavender                   was 24 20                        at  640  690  10 x 5      beside the heath, violet to violet
+ 28 bushes (6), rocks (4)      was ten places                   at  550  660   3 x 3      loose along the main road, never in it
+ 29 kites (2)                  was 79 27, 26 8                  at  618  706  24 x 9      on the open heath, wind
+ 30 pigeonhole                 was 25 19                        at  482  606   9 x 6      beside the west road, on the lawn's north edge
+ 31 slow heal 2                was 41 34                        at  526  700   1 x 1      on the way through the heath
+ 32 mushrooms (4)              was 37 13, 21 24, 60 23, 55 19   at  420  560   2 x 2      at the edges of the wood round the great tree
+ 33 banger                     was 86 30                        at  790  690  14 x 8      the old playground: walls for his blast
+
+3 the black pond
+ 34 crabs (3)                  was 24 28, 56 13, 56 17          at  254  352  12 x 9      in the grass east of the pond, as he wants it
+ 35 plank bridge               was 50 15                        at  137  372   1 x 1  new over the brook, on the way in
+ 36 reeds, iris                was 49-53 12-18                  at  250  370   3 x 2      round the pond
+
+4 the stump hill
+ 37 tripod                     was 51 52                        at  582  300  16 x 9      stumps to break its sight
+ 38 scare em 2                 was 76 23                        at  583  318   1 x 1      on the way up to it
+
+5 the mast
+ 39 dish                       was 74 20                        at  918  382   2 x 2      the big ear: the engineers were here
+
+6 his cliffs
+ 40 ring and gorge             was 58 42                        at  700  208  18 x 12     at the foot of the great steps
+ 41 plateau 1                  was 6 40, with ramps             at  500  660  12 x 10     farm land, looks over the heath
+ 42 plateau 2                  was 38 38                        at  380  738  12 x 10     the west meadow
+ 43 plateau 3                  was 54 50                        at  250  721  12 x 10     the west meadow, by the river
+ 44 plateau 4                  was 78 6                         at  610  596  12 x 10     under the great tree, east
+ 45 plateau 5                  was 37 4, 80 44                  at  407  222  12 x 10     two at the foot of the steps
+
+M mobs to come
+ 46 beekeeper                  was -                            at  560  712  16 x 9      heath, among flowers
+ 47 vultures                   was -                            at  860  716  16 x 10     heath, open
+ 48 cowboy                     was -                            at  700  716  20 x 10     heath, along the road
+ 49 skeleton                   was -                            at  470  212  12 x 7      foot of the great steps
+ 50 berserker                  was -                            at  640  153  13 x 8      a landing of the great steps
+ 51 ogre                       was -                            at  110  379  13 x 8      soft bank west of the pond
+ 52 cobra                      was -                            at  210  385  13 x 8      reeds and wet ground at the pond
+ 53 suit                       was -                            at  440  817  14 x 8      coast, before the harbour
+ 54 gunslinger                 was -                            at  925  345  14 x 8      mast, iron about
+ 55 hellhound                  was -                            at  860  385  14 x 9      mast, scorched ground
+ 56 hag                        was -                            at  250  505  13 x 7  new inside the drowned wood
+ 57 demon                      was -                            at  880  600  13 x 9  new new clearing, burnt
+ 58 butcher                    was -                            at  300  232  12 x 7  new new clearing, a dead end
+ 59 imps (3)                   was -                            at  700  330  13 x 8  new new clearing, by a fire
+ 60 headless                   was -                            at  470  415  13 x 7  new inside the middle wood
+ 61 wolves                     was -                            at  520  400  14 x 9  new inside the middle wood
+ 62 lumberjack                 was -                            at  570  425  16 x 10 new inside the middle wood, a cut edge
+ 63 sackman                    was -                            at  430  385  14 x 9  new inside the middle wood, its edge
+ 64 mecha                      was -                            at  810  480  13 x 8  new inside the sakura wood
+ 65 cursed                     was -                            at  755  530  14 x 7  new inside the sakura wood, the way in
+
+a type of mob lives in one region only:
+  the great tree and its farm land (the start): grazers, collie, pigeonhole
+  the heath: kites, banger, beekeeper, vultures, cowboy
+  the coast: suit
+  the pond, west: crabs, ogre, cobra
+  the stump hill and the great steps, north: tripod, skeleton, berserker
+  the mast, east: gunslinger, hellhound
+  the north forest: butcher, imps
+  the south east forest: demon
+  the drowned wood: hag
+  the middle wood: headless, wolves, lumberjack, sackman
+  the sakura wood: mecha, cursed
+up to three types share a place, first ideas:
+  the first lawn: grazers, collie, pigeonhole
+  the grass by the pond: crabs, ogre, cobra
+  the open heath: kites, beekeeper, vultures
+  a clearing in the middle wood: headless, wolves, sackman
+
+gone: cottages at 25 17, 85 24, 33 16 and the barn at 66 19, their door; the four houses of the cape sketch

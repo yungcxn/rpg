@@ -21,7 +21,7 @@ export fn main() callconv(.spirv_vertex) void {
     const shape = sprite.shape(s);
     const w_px = shape.px[0];
     const h_px = shape.px[1];
-    const uv = at_corner * shape.px;
+    const uv = at_corner * shape.drawn;
     const origin = sprite.at(s);
 
     const up = layout.get_float(layout.Size, "feet_up", s.size);

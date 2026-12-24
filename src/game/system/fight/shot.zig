@@ -227,7 +227,8 @@ fn inflict(scene: Scene, mob: usize, spec: *const Shots.Spec) bool {
     const status = spec.status orelse return false;
     if (!scene.mobs.alive(mob)) return false;
     const most = Status.max_of(scene.mobs.kind[mob], status.kind, status.max);
-    scene.statuses.add(.mob(mob), status.kind, status.ticks, most);
+    const ticks = Status.lasts(scene.mobs.kind[mob], status.kind, status.ticks);
+    scene.statuses.add(.mob(mob), status.kind, ticks, most);
     return most > 0;
 }
 

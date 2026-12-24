@@ -284,18 +284,18 @@ fn place(game: *sim.Game, at: Place) void {
 }
 
 fn stretch(game: *const sim.Game, ground: Ground) [2]usize {
-    const world = &sim.overworld.built;
+    const grids = sim.overworld.grids;
     var best = [3]usize{ 0, 0, 0 };
     for (0..sim.world_grid.h) |ty| {
         var run: usize = 0;
         for (0..sim.world_grid.w) |tx| {
             const i = ty * sim.world_grid.w + tx;
-            const shallow = world.shallow.isSet(i);
+            const shallow = grids.shallow.isSet(i);
             const ok = !game.solid.isSet(i) and switch (ground) {
                 .shallow => shallow,
-                .wet => !shallow and world.surface[i] == .grass,
+                .wet => !shallow and grids.surface[i] == .grass,
                 inline .grass, .path, .sand, .wood => |tag| !shallow and
-                    world.surface[i] == @field(sim.world_ground.Surface, @tagName(tag)),
+                    grids.surface[i] == @field(sim.world_ground.Surface, @tagName(tag)),
             };
             run = if (ok) run + 1 else 0;
             if (run > best[2]) best = .{ tx + 1 - run, ty, run };

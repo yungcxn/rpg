@@ -32,7 +32,7 @@ export fn main() callconv(.spirv_vertex) void {
         const shape = sprite.shape(s);
         org = anim.origin(s.cell, shape.w, shape.h, push.pc.time, shape.phase);
         origin = sprite.at(s);
-        uv = at_corner * shape.px;
+        uv = at_corner * shape.drawn;
         pos = origin - layout.art_origin(push.pc.cam) + uv;
         quad = sprite.quad_of(s, shape.w, shape.h) |
             layout.put(layout.Quad, "unlit", layout.get(layout.Size, "unlit", s.size)) |

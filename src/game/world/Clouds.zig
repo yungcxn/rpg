@@ -1,6 +1,7 @@
 //! clouds the one wind carries west: smoke, dust, mist, chaff and scents, 4 bits a kind a tile
 
 const std = @import("std");
+const bits = @import("engine:data/bits.zig");
 const fixed = @import("engine:fixed.zig");
 const world_grid = @import("grid.zig");
 const engine_particle = @import("engine:particle.zig");
@@ -11,24 +12,29 @@ const wind = @import("engine:shader/wind.zig");
 
 const Clouds = @This();
 
-pub const cells_n = world_grid.w * world_grid.h;
+// the tiles kept round the player, powers of two: a tile lies in the slot of its x and y masked, so
+// nothing is copied as he walks. the widest view (27 x 16 tiles) and the band of mobs awake fit
+pub const window = [2]i32{ 64, 64 };
+const map = [2]i32{ world_grid.w, world_grid.h };
+const row_slots: usize = window[0];
+pub const cells_n = row_slots * window[1];
 
 // smoke, dust and mist hide (Smoked); chaff scatters a lock (Chaffed); scent is the player's,
 // the mobs downwind smell it (Tracked); musk is the mobs', only the wolf smells it
 pub const Kind = enum(u3) { smoke, dust, mist, chaff, scent, musk };
 pub const kinds = std.enums.values(Kind).len;
-// a tile holds every kind's density in a nibble of one u32; the free slots stay 0
-pub const slots = 8;
-const nibble_shift: @Vector(slots, u5) = .{ 0, 4, 8, 12, 16, 20, 24, 28 };
+// a tile holds every kind's density in a nibble of one u32; the free lanes stay 0
+pub const lanes_n = 8;
+const nibble_shift: @Vector(lanes_n, u5) = .{ 0, 4, 8, 12, 16, 20, 24, 28 };
 pub const most = 15;
 pub const Cells = [cells_n]u32;
-pub const Bodies = std.StaticBitSet(cells_n);
+pub const Bodies = bits.Of(cells_n);
 
 // the clouds move once a wind step (engine_shader_wind.wind_ticks), the wind's own beat
 // what a kind loses a step, in 256ths (half lives about 6 s smoke, 3 s dust, 4 s mist, 3.5 s
 // chaff, 9 s scent and musk), and the share that spreads to the rows above and below
-const thin_256: @Vector(slots, u16) = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
-const spread_256: @Vector(slots, u16) = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
+const thin_256: @Vector(lanes_n, u16) = .{ 3, 6, 4, 5, 2, 2, 0, 0 };
+const spread_256: @Vector(lanes_n, u16) = .{ 18, 12, 18, 9, 32, 32, 0, 0 };
 // a cloud holds still under this much wind (px a tick, engine_particle.wind_speed_at): the calm
 // day's breeze barely stirs it, a gust or a windy spell carries it
 const hold_px = 0.1;
@@ -40,6 +46,8 @@ pub const chaffed_at = 3;
 pub const tracked_at = 3;
 
 cells: Cells = @splat(0),
+// the window's first tile; it ends with the map
+origin: [2]i32 = .{ 0, 0 },
 // subpixels the wind slid the clouds' dither west at the listener, kept under a dither period
 slide: i32 = 0,
 pub const slide_period = 8;
@@ -56,13 +64,13 @@ pub const Air = packed struct(u8) {
     }
 };
 
-pub fn unpack(cell: u32) @Vector(slots, u16) {
-    const all: @Vector(slots, u32) = @splat(cell);
-    return @intCast(all >> nibble_shift & @as(@Vector(slots, u32), @splat(most)));
+pub fn unpack(cell: u32) @Vector(lanes_n, u16) {
+    const all: @Vector(lanes_n, u32) = @splat(cell);
+    return @intCast(all >> nibble_shift & @as(@Vector(lanes_n, u32), @splat(most)));
 }
 
-pub fn pack(lanes: @Vector(slots, u16)) u32 {
-    const wide: @Vector(slots, u32) = lanes;
+pub fn pack(lanes: @Vector(lanes_n, u16)) u32 {
+    const wide: @Vector(lanes_n, u32) = lanes;
     return @reduce(.Or, wide << nibble_shift);
 }
 
@@ -74,39 +82,89 @@ pub fn nibble(kind: Kind) u32 {
     return @as(u32, most) << @as(u5, @backingInt(kind)) * 4;
 }
 
-/// the first and last tile (x, y) of `window` (first and last tile, clamped to the map) whose
-/// cell holds any kind of `shown` (nibble masks); null when none does
-pub fn holding(self: *const Clouds, shown: u32, window: [2][2]i32) ?[2][2]i32 {
-    const first_x = @max(window[0][0], 0);
-    const first_y = @max(window[0][1], 0);
-    const last_x = @min(window[1][0], world_grid.w - 1);
-    const last_y = @min(window[1][1], world_grid.h - 1);
-    if (first_x > last_x or first_y > last_y) return null;
+/// the window moved so `at` (world px) lies in its middle, the tiles that come in empty
+pub fn follow(self: *Clouds, at: [2]f32) void {
+    inline for (0..2) |axis| {
+        const tile: i32 = @intFromFloat(@floor(at[axis] / layout.tile_px));
+        const room = @max(0, map[axis] - window[axis]);
+        const first = std.math.clamp(tile - window[axis] / 2, 0, room);
+        const was = self.origin[axis];
+        self.origin[axis] = first;
+        // what comes in on one side takes the slots of what leaves on the other
+        const moved = @min(@abs(first - was), window[axis]);
+        const entering = if (first > was) was else first;
+        for (0..moved) |line| self.clear_line(axis, entering + @as(i32, @intCast(line)));
+    }
+}
+
+fn clear_line(self: *Clouds, comptime axis: usize, line: i32) void {
+    for (0..window[1 - axis]) |k| {
+        const across: i32 = @intCast(k);
+        self.cells[if (axis == 0) slot_of(line, across) else slot_of(across, line)] = 0;
+    }
+}
+
+fn slot_of(tx: i32, ty: i32) usize {
+    return @intCast((ty & (window[1] - 1)) * window[0] + (tx & (window[0] - 1)));
+}
+
+/// the tile (x, y) a slot holds
+pub fn tile_in(self: *const Clouds, slot: usize) [2]i32 {
+    const x: i32 = @intCast(slot % row_slots);
+    const y: i32 = @intCast(slot / row_slots);
+    return .{
+        self.origin[0] + ((x - self.origin[0]) & (window[0] - 1)),
+        self.origin[1] + ((y - self.origin[1]) & (window[1] - 1)),
+    };
+}
+
+// the window's last tile on the map
+fn last(self: *const Clouds) [2]i32 {
+    return .{
+        @min(self.origin[0] + window[0], map[0]) - 1,
+        @min(self.origin[1] + window[1], map[1]) - 1,
+    };
+}
+
+fn slot_in(self: *const Clouds, tx: i32, ty: i32) ?usize {
+    const end = self.last();
+    if (tx < self.origin[0] or ty < self.origin[1] or tx > end[0] or ty > end[1]) return null;
+    return slot_of(tx, ty);
+}
+
+/// the slot of the tile under a world px, null outside the window
+pub fn slot_at(self: *const Clouds, spot: [2]f32) ?usize {
+    const tile = tile_at(spot) orelse return null;
+    return self.slot_in(@intCast(tile % world_grid.w), @intCast(tile / world_grid.w));
+}
+
+/// the first and last tile (x, y) of `seen` (first and last tile) whose cell holds any kind of
+/// `shown` (nibble masks); null when none does
+pub fn holding(self: *const Clouds, shown: u32, seen: [2][2]i32) ?[2][2]i32 {
+    const end = self.last();
+    const first_x = @max(seen[0][0], self.origin[0]);
+    const last_x = @min(seen[1][0], end[0]);
     var held: ?[2][2]i32 = null;
-    var ty = first_y;
-    while (ty <= last_y) : (ty += 1) {
-        const row_start = index_of(0, @intCast(ty));
-        const row = self.cells[row_start + @as(usize, @intCast(first_x)) ..][0..@intCast(
-            last_x - first_x + 1,
-        )];
+    var ty = @max(seen[0][1], self.origin[1]);
+    while (ty <= @min(seen[1][1], end[1])) : (ty += 1) {
+        // the whole row of slots at once: most hold nothing
         var any: u32 = 0;
-        for (row) |cell| any |= cell & shown;
-        if (any == 0) continue;
-        var row_first: i32 = 0;
-        while (row[@intCast(row_first)] & shown == 0) row_first += 1;
-        var row_last: i32 = @intCast(row.len - 1);
-        while (row[@intCast(row_last)] & shown == 0) row_last -= 1;
-        const found = [2][2]i32{ .{ first_x + row_first, ty }, .{ first_x + row_last, ty } };
-        held = if (held) |was| .{
-            .{ @min(was[0][0], found[0][0]), was[0][1] },
-            .{ @max(was[1][0], found[1][0]), ty },
-        } else found;
+        for (self.cells[slot_of(0, ty)..][0..window[0]]) |cell| any |= cell;
+        if (any & shown == 0) continue;
+        var tx = first_x;
+        while (tx <= last_x) : (tx += 1) {
+            if (self.cells[slot_of(tx, ty)] & shown == 0) continue;
+            held = if (held) |was| .{
+                .{ @min(was[0][0], tx), was[0][1] },
+                .{ @max(was[1][0], tx), ty },
+            } else .{ .{ tx, ty }, .{ tx, ty } };
+        }
     }
     return held;
 }
 
-fn add_lanes(a: @Vector(slots, u16), b: @Vector(slots, u16)) @Vector(slots, u16) {
-    return @min(a + b, @as(@Vector(slots, u16), @splat(most)));
+fn add_lanes(a: @Vector(lanes_n, u16), b: @Vector(lanes_n, u16)) @Vector(lanes_n, u16) {
+    return @min(a + b, @as(@Vector(lanes_n, u16), @splat(most)));
 }
 
 pub fn index_of(tx: usize, ty: usize) usize {
@@ -127,11 +185,11 @@ pub fn tile_at(at: [2]f32) ?usize {
 }
 
 pub fn density_at(self: *const Clouds, kind: Kind, spot: [2]f32) u4 {
-    const tile = tile_at(spot) orelse return 0;
-    return density(self.cells[tile], kind);
+    const slot = self.slot_at(spot) orelse return 0;
+    return density(self.cells[slot], kind);
 }
 
-// a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the map)
+// a source: `amount` more of `kind` at the tile under `spot` (none into cover or off the window)
 pub fn add(
     self: *Clouds,
     cover: *const world_grid.Tiles.Solid,
@@ -140,12 +198,13 @@ pub fn add(
     amount: u4,
 ) void {
     const tile = tile_at(spot) orelse return;
+    const slot = self.slot_at(spot) orelse return;
     if (cover.isSet(tile)) return;
     const more = @as(u32, amount) << @as(u5, @backingInt(kind)) * 4;
-    self.cells[tile] = pack(add_lanes(unpack(self.cells[tile]), unpack(more)));
+    put(&self.cells, slot, unpack(more));
 }
 
-// a kind's density at a world px, bilinear between the tile middles (none off the map): what
+// a kind's density at a world px, bilinear between the tile middles (none off the window): what
 // the clouds' patches are drawn by
 pub fn sample(self: *const Clouds, kind: Kind, spot: [2]f32) f32 {
     return self.patch(spot).sample(kind);
@@ -196,18 +255,16 @@ const Patch = struct {
 };
 
 fn cell_at(self: *const Clouds, tx: i32, ty: i32) u32 {
-    const off_map = tx < 0 or ty < 0 or tx >= world_grid.w or ty >= world_grid.h;
-    if (off_map) return 0;
-    return self.cells[index_of(@intCast(tx), @intCast(ty))];
+    return self.cells[self.slot_in(tx, ty) orelse return 0];
 }
 
-pub fn clear_tile(self: *Clouds, tile: usize) void {
-    self.cells[tile] = 0;
+pub fn clear_at(self: *Clouds, spot: [2]f32) void {
+    self.cells[self.slot_at(spot) orelse return] = 0;
 }
 
 pub fn air(self: *const Clouds, spot: [2]f32) Air {
-    const tile = tile_at(spot) orelse return .{};
-    const lanes = unpack(self.cells[tile]);
+    const slot = self.slot_at(spot) orelse return .{};
+    const lanes = unpack(self.cells[slot]);
     const haze = @max(
         lanes[@backingInt(Kind.smoke)],
         lanes[@backingInt(Kind.dust)],
@@ -224,22 +281,22 @@ pub fn air(self: *const Clouds, spot: [2]f32) Air {
 // the four sides, what stays. every share rounds by a draw from `r`, so on average a share is
 // exact and small densities still move
 pub const Split = struct {
-    stay: @Vector(slots, u16),
-    west: @Vector(slots, u16),
-    east: @Vector(slots, u16),
-    north: @Vector(slots, u16),
-    south: @Vector(slots, u16),
+    stay: @Vector(lanes_n, u16),
+    west: @Vector(lanes_n, u16),
+    east: @Vector(lanes_n, u16),
+    north: @Vector(lanes_n, u16),
+    south: @Vector(lanes_n, u16),
 };
 
-pub fn split(lanes: @Vector(slots, u16), carry_256: u16, bits: u32) Split {
-    const kept = lanes - share(lanes, thin_256, bits);
-    const carried = share(kept, @splat(carry_256), bits >> 8);
+pub fn split(lanes: @Vector(lanes_n, u16), carry_256: u16, random: u32) Split {
+    const kept = lanes - share(lanes, thin_256, random);
+    const carried = share(kept, @splat(carry_256), random >> 8);
     const left = kept - carried;
-    const side = share(left, spread_256, bits >> 16);
-    const upright = half(side, bits >> 24);
+    const side = share(left, spread_256, random >> 16);
+    const upright = half(side, random >> 24);
     const across = side - upright;
-    const north = half(upright, bits >> 25);
-    const east = half(across, bits >> 26);
+    const north = half(upright, random >> 25);
+    const east = half(across, random >> 26);
     return .{
         .stay = left - side,
         .west = carried + across - east,
@@ -250,13 +307,17 @@ pub fn split(lanes: @Vector(slots, u16), carry_256: u16, bits: u32) Split {
 }
 
 // `x` times `k` / 256, rounded up when the draw's low byte says so
-pub fn share(x: @Vector(slots, u16), k: @Vector(slots, u16), bits: u32) @Vector(slots, u16) {
-    const draw: @Vector(slots, u16) = @splat(@intCast(bits & 255));
+pub fn share(
+    x: @Vector(lanes_n, u16),
+    k: @Vector(lanes_n, u16),
+    random: u32,
+) @Vector(lanes_n, u16) {
+    const draw: @Vector(lanes_n, u16) = @splat(@intCast(random & 255));
     return (x * k + draw) >> @splat(8);
 }
 
-pub fn half(x: @Vector(slots, u16), bits: u32) @Vector(slots, u16) {
-    const odd: @Vector(slots, u16) = @splat(@intCast(bits & 1));
+pub fn half(x: @Vector(lanes_n, u16), random: u32) @Vector(lanes_n, u16) {
+    const odd: @Vector(lanes_n, u16) = @splat(@intCast(random & 1));
     return (x + odd) >> @splat(1);
 }
 
@@ -274,7 +335,7 @@ pub const Now = struct {
     // the listener, where the dither's slide is read
     at: [2]f32,
     cover: *const world_grid.Tiles.Solid,
-    // tiles a body stands on: the wind parts around them, so the tile behind is in their lee
+    // the slots a body stands in: the wind parts around it, so the tile behind is in its lee
     bodies: *const Bodies,
 };
 
@@ -286,56 +347,61 @@ pub fn step(self: *Clouds, now: Now) void {
     var next: Cells = @splat(0);
     const beat = now.tick / wind.wind_ticks;
     var wind_memo: wind.Memo = .init(now.tick);
-    for (&self.cells, 0..) |*held, tile| {
+    const end = self.last();
+    for (&self.cells, 0..) |*held, slot| {
         const cell = held.*;
         if (cell == 0) continue;
-        const tx = tile % world_grid.w;
-        const ty = tile / world_grid.w;
-        const mid = [2]f32{
-            @as(
-                f32,
-                @floatFromInt(tx),
-            ) * layout.tile_px + layout.tile_px / 2,
-            @as(
-                f32,
-                @floatFromInt(ty),
-            ) * layout.tile_px + layout.tile_px / 2,
-        };
+        const tile = self.tile_in(slot);
+        const middle = @as(@Vector(2, i32), tile) * tile_size + tile_size / two;
+        const mid: [2]f32 = @as(@Vector(2, f32), @floatFromInt(middle));
         const carry = carry_of(engine_particle.wind_speed_in(&wind_memo, mid, now.strength));
-        const parts = split(unpack(cell), carry, hash(beat, @intCast(tile)));
-        spill(&next, now, tile, parts);
+        const index = index_of(@intCast(tile[0]), @intCast(tile[1]));
+        const parts = split(unpack(cell), carry, hash(beat, @intCast(index)));
+        const at: Place = .{ .tile = tile, .index = index, .slot = slot };
+        spill(&next, now, at, parts, .{
+            .north = tile[1] == self.origin[1],
+            .west = tile[0] == self.origin[0],
+            .south = tile[1] == end[1],
+            .east = tile[0] == end[0],
+        });
     }
     self.cells = next;
 }
 
-// a split into the next grid: cover and the map's north, south and east edges send a share
-// back, the west edge lets it go, a body sends the westward share round itself
-fn spill(next: *Cells, now: Now, tile: usize, parts: Split) void {
-    const tx = tile % world_grid.w;
-    const ty = tile / world_grid.w;
+const tile_size: @Vector(2, i32) = @splat(layout.tile_px);
+const two: @Vector(2, i32) = @splat(2);
+
+// a tile of the window: its x and y, its index on the map and its slot
+const Place = struct { tile: [2]i32, index: usize, slot: usize };
+// the window's sides a tile lies on
+const Sides = struct { north: bool, west: bool, south: bool, east: bool };
+
+// a split into the next grid: cover and the window's north, south and east sides send a share
+// back, the west side lets it go, a body sends the westward share round itself
+fn spill(next: *Cells, now: Now, at: Place, parts: Split, side: Sides) void {
+    const tx, const ty = at.tile;
     var stay = parts.stay;
     var north = parts.north;
     var south = parts.south;
-    // the mask word, not isSet: that takes the 768 B set by value, a copy a cell
-    const lee = now.bodies.masks[tile / @bitSizeOf(usize)] >> @as(u6, @truncate(tile)) & 1 != 0;
-    if (lee) {
-        const round = half(parts.west, @intCast(tile));
+    if (now.bodies.isSet(at.slot)) {
+        const round = half(parts.west, @intCast(at.index));
         north += round;
         south += parts.west - round;
-    } else if (tx > 0) {
-        if (now.cover.isSet(tile - 1)) stay += parts.west else put(next, tile - 1, parts.west);
+    } else if (!side.west) {
+        const blocked = now.cover.isSet(at.index - 1);
+        if (blocked) stay += parts.west else put(next, slot_of(tx - 1, ty), parts.west);
     }
-    const east_blocked = tx == world_grid.w - 1 or now.cover.isSet(tile + 1);
-    if (east_blocked) stay += parts.east else put(next, tile + 1, parts.east);
-    const north_blocked = ty == 0 or now.cover.isSet(tile - world_grid.w);
-    if (north_blocked) stay += north else put(next, tile - world_grid.w, north);
-    const south_blocked = ty == world_grid.h - 1 or now.cover.isSet(tile + world_grid.w);
-    if (south_blocked) stay += south else put(next, tile + world_grid.w, south);
-    put(next, tile, stay);
+    const east_blocked = side.east or now.cover.isSet(at.index + 1);
+    if (east_blocked) stay += parts.east else put(next, slot_of(tx + 1, ty), parts.east);
+    const north_blocked = side.north or now.cover.isSet(at.index - world_grid.w);
+    if (north_blocked) stay += north else put(next, slot_of(tx, ty - 1), north);
+    const south_blocked = side.south or now.cover.isSet(at.index + world_grid.w);
+    if (south_blocked) stay += south else put(next, slot_of(tx, ty + 1), south);
+    put(next, at.slot, stay);
 }
 
-fn put(next: *Cells, tile: usize, more: @Vector(slots, u16)) void {
-    next[tile] = pack(add_lanes(unpack(next[tile]), more));
+fn put(cells: *Cells, slot: usize, more: @Vector(lanes_n, u16)) void {
+    cells[slot] = pack(add_lanes(unpack(cells[slot]), more));
 }
 
 // lowbias32 (Wellons) of the step and the tile: the rounding draws
@@ -344,11 +410,11 @@ fn hash(beat: u32, tile: u32) u32 {
         (tile *% 0x85EBCA77));
 }
 
-pub fn total(cells: *const Cells) [slots]u32 {
-    var sum: [slots]u32 = @splat(0);
+pub fn total(cells: *const Cells) [lanes_n]u32 {
+    var sum: [lanes_n]u32 = @splat(0);
     for (cells) |cell| {
         const lanes = unpack(cell);
-        inline for (0..slots) |k| sum[k] += lanes[k];
+        inline for (0..lanes_n) |k| sum[k] += lanes[k];
     }
     return sum;
 }

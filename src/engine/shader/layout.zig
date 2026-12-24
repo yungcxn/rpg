@@ -53,7 +53,8 @@ pub fn shadow_origin(cam: [2]f32) @Vector(2, f32) {
 
 // one sheet tile reference. animation runs on the gpu: frame f shows the tile f steps along
 // `axis_y` (step = sprite size in tiles), each frame lasts `ticks` ticks; a still cell (one frame)
-// has no use for its ticks: there they are its mix, the 16ths of its px drawn in `Remaps.mix`
+// has no use for its ticks: there they are its mix, the 16ths of its px drawn in `Remaps.mix`;
+// nor for its axis: there it says buried, no row under its feet (`Size.feet_up`) is drawn
 pub const Cell = packed struct(u32) {
     tx: u8,
     ty: u8,

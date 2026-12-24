@@ -1,9 +1,11 @@
-//! the overworld (baked by tool/overworld.zig): gpu map cells, collision grid and y sorted props
+//! the overworld (baked by tool/overworld.zig): its tile grids and the lists of what stands on it
 
 const std = @import("std");
 const world_grid = @import("world/grid.zig");
+const air = @import("world/air.zig");
 const baked = @import("overworld/baked.zig");
 const blob = @import("blob");
+const draw = @import("engine:draw.zig");
 const layout = @import("engine:shader/layout.zig");
 const tile_grid = @import("engine:tile/grid.zig");
 
@@ -29,6 +31,30 @@ pub const built: baked.Overworld = blk: {
     break :blk blob.read(baked.Overworld, @embedFile("overworld"), null) catch |e|
         @compileError("overworld.bin: " ++ @errorName(e) ++ ", rebuild tool/overworld.zig");
 };
+
+/// linked, never embedded: known at run time only
+pub const grids: *const baked.Grids = @extern(*const baked.Grids, .{
+    .name = baked.Grids.symbol,
+    .visibility = .hidden,
+});
+
+pub fn map_image() draw.Image {
+    return .{
+        .w = world_grid.w,
+        .h = world_grid.h,
+        .texels = grids.texels(),
+        .hash = built.map_hash,
+    };
+}
+
+pub fn air_land() air.Land {
+    return .{
+        .trees = built.trees,
+        .solid = &grids.solid,
+        .near = &grids.near,
+        .meadows = built.fireflies,
+    };
+}
 
 test "the overworld read at comptime equals the blob read at run time, every field" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);

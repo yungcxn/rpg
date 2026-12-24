@@ -3,7 +3,9 @@
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const world_grid = @import("../../world/grid.zig");
+const world_ground = @import("../../world/ground.zig");
 const game_overworld = @import("../../overworld.zig");
+const Mobs = @import("../../entity/Mobs.zig");
 const Shield = @import("../../entity/mob/Shield.zig");
 const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
@@ -132,9 +134,48 @@ test "a banger hurt at night still hisses: it can be led to waste its bang" {
 // how far he carries a thing to a pigeonhole, tiles
 const carry_most = 12;
 
-test "where the map places them a banger has a wall to waste its bang on, a pigeonhole a throw" {
+// tiles to each side and up and down that a fight took on its film
+const fight_reach = [2]i32{ 6, 3 };
+
+// whether the ground about mob i is free of walls and of others who would join in, all of it
+// `surface` where one is asked for
+fn fight_room(mobs: *const Mobs, i: usize, surface: ?world_ground.Surface) bool {
+    if (!fights_alone(mobs, i)) return false;
+    const feet = fixed.px(mobs.feet(i));
+    const grids = game_overworld.grids;
+    const middle = [2]i32{ @divFloor(feet[0], 16), @divFloor(feet[1], 16) };
+    var y = middle[1] - fight_reach[1];
+    while (y <= middle[1] + fight_reach[1]) : (y += 1) {
+        var x = middle[0] - fight_reach[0];
+        while (x <= middle[0] + fight_reach[0]) : (x += 1) {
+            if (grids.is_solid(x, y)) return false;
+            const tile: usize = @intCast(y * world_grid.w + x);
+            if (surface) |wanted| if (grids.surface[tile] != wanted) return false;
+        }
+    }
+    return true;
+}
+
+// whether no other mob with a fight of its own spots a player on this one's ground
+fn fights_alone(mobs: *const Mobs, i: usize) bool {
+    for (0..mobs.n) |other| {
+        if (other == i) continue;
+        const spot = switch (mobs.kind[other]) {
+            .ogre, .cobra, .suit, .demon => mobs.row(other).senses.spot,
+            .grazer, .crab, .collie, .banger, .tripod, .kite, .pigeonhole => continue,
+        };
+        const apart = @abs(mobs.feet(other) - mobs.feet(i));
+        const seen_x = apart[0] < spot + fixed.sub(16 * fight_reach[0]);
+        const seen_y = apart[1] < spot + fixed.sub(16 * fight_reach[1]);
+        if (seen_x and seen_y) return false;
+    }
+    return true;
+}
+
+test "where the map places them each has what its way needs: a wall, a throw, open ground" {
     const game = Game.init_plain();
     const built = &game_overworld.built;
+    var wrong = false;
     for (built.mob_kinds, 0..) |kind, i| {
         if (i >= game.mobs.n) break;
         const middle = game.mobs.middle(i);
@@ -149,9 +190,14 @@ test "where the map places them a banger has a wall to waste its bang on, a pige
                 const reach = fixed.sub(16 * carry_most);
                 if (fixed.within(fixed.from_px(spot), middle, reach)) break true;
             } else false,
-            .grazer, .crab, .collie, .tripod, .kite, .ogre => true,
+            // the club breaks turf, no road
+            .ogre => fight_room(&game.mobs, i, .grass),
+            .cobra, .suit, .demon => fight_room(&game.mobs, i, null),
+            .grazer, .crab, .collie, .tripod, .kite => true,
         };
-        if (!has_way) std.debug.print("{t} {d} at {any}\n", .{ kind, i, built.mob_homes[i] });
-        try t.expect(has_way);
+        if (has_way) continue;
+        std.debug.print("{t} {d} at {any}\n", .{ kind, i, built.mob_homes[i] });
+        wrong = true;
     }
+    try t.expect(!wrong);
 }

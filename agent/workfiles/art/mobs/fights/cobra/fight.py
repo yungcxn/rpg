@@ -3,7 +3,7 @@
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..'), HERE]
 from moves import *
-import draw
+import draw, ground
 F = draw.load(); G = draw.stages(F)
 if F['_count'][0] > 24: sys.exit('over 24 body frames')
 class Cobra(Body):                              # reared she sways from the coil up; the stage of her skin picks the frames
@@ -20,16 +20,10 @@ def delay(n, g): yield from wait(n); yield from g
 class Pool:                                     # it creeps out over the turf, turns slowly in itself, blisters
     def __init__(s, x, y, size=1.0): s.x, s.y, s.t0, s.size, s.now = x, y, c.t, size, 0; s.a = rnd.random() * 6; c.each.append(s.draw)
     def draw(s, sc, t):
-        s.now += (s.size - s.now) * .16; a, b = 17 * s.now, 7 * s.now; px = {}
+        s.now += (s.size - s.now) * .16; a, b = ground.A * s.now, ground.B * s.now
         if s.now < .1: return
-        for x in range(-34, 35):
-            for y in range(-14, 15):
-                u = math.atan2(y * 2.4, x); r = math.hypot(x / a, y / b) / (1 + (.13 if s.size < 1.1 else .06) * math.sin(3 * u + s.a) + .08 * math.sin(5 * u + s.a * 2))
-                if r < 1.16: px[x, y] = 'k' if r > 1.02 else 'n' if r > .8 else 'p'
-        for i in range(3):                                          # the gloss drifts
-            u = s.a + i * 2.1 + t * .02; x, y = round(math.cos(u) * a * .45), round(math.sin(u) * b * .45); [px.__setitem__((x + j, y), 'i') for j in range(4) if px.get((x + j, y)) == 'p']
-        k = (t + int(s.a * 9)) % 34; x, y = round(math.cos(s.a + t // 34 * 2.4) * a * .5), round(math.sin(s.a + t // 34 * 2.4) * b * .4)
-        if k < 12: r = 1 + k // 5; [px.__setitem__((x + i, y - j), 'i' if j + i < r else 'p') for i in range(-r, r + 1) for j in range(r + 1) if i * i + j * j <= r * r + 1]; [px.__setitem__((x + i, y - j), 'k') for i in range(-r - 1, r + 2) for j in range(r + 2) if r * r + 1 < i * i + j * j <= (r + 1) ** 2 + 1]; px[x - 1, y - r + 1] = 'W'
+        px = ground.pool(s.now, s.size, s.a, t); k = (t + int(s.a * 9)) % 34; x, y = round(math.cos(s.a + t // 34 * 2.4) * a * .5), round(math.sin(s.a + t // 34 * 2.4) * b * .4)
+        if k < 12: px.update({(x + i, y + j): v for (i, j), v in ground.blister(1 + k // 5).items()})
         elif k == 12: c.burst('poison', s.x + x, s.y + y, 2, 5, 1.1, lift=1.3, life=12, streak=0)
         sc.flat(Cell(px), s.x, s.y)
 pools = []
@@ -77,13 +71,10 @@ class Rag(Piece):
         (sc.flat(Cell({(x, y - low): v for (x, y), v in px.items()}), s.x, s.y) if s.down else sc.put(Cell(px), s.x + math.sin(s.t * .22 + s.y) * 2, s.y, lift=s.up, shadow=False))
 def rags(n, pale):                              # skin comes off in strips, sails down, stays lying limp
     for i in range(n):
-        w = rnd.randint(7, 10); t = ('u', 's', 'W') if i < pale else ('n', 'p', 'i') if i % 2 else ('n', 'g', 'y'); px = {}; bow = rnd.choice((-1, 1))
-        for x in range(w):
-            y0 = round(bow * math.sin(x / (w - 1) * math.pi) * 1.6); h = 1 if x in (0, w - 1) else 2 + (x * 3 + i) % 3 // 2
-            for y in range(h): px[x - w // 2, y0 + y] = t[2] if y == 0 and x < w - 3 else t[0] if y == h - 1 and h > 2 else t[1]
+        w = rnd.randint(7, 10); t = ground.PALE if i < pale else ground.ROT if i % 2 else ground.SKIN; px = ground.rag(w, t, rnd.choice((-1, 1)), i)
         c.pieces.append(Rag(ink(px), f.x + rnd.uniform(-8, 8), f.y + rnd.uniform(1, 5), rnd.uniform(12, 32), (-1 if i % 2 else 1) * rnd.uniform(.5, 1.7), rnd.uniform(-.1, .3), rnd.uniform(.8, 2), .1, rnd.choice((-.08, .08, .11)), 40, 0))
 def eat(p, then=None):                                     # she is on it: it climbs her, the skin goes, the shield cracks
-    f.pose = 'wind'; f.shake = 1; f.sway = 0; f.shadow = False; p.size *= .72; s.hard = False
+    f.pose = 'wind'; f.shake = 1; f.sway = 0; f.shadow = False; p.size *= ground.SHRUNK; s.hard = False
     for i in range(9): a = i * 2.4; c.rise_('poison', f.x, f.y + 2, i * 2, 3, 13, 1.2, 14, shape='flake'); c.burst('poison', f.x + math.cos(a) * 13, f.y + 1, 2, 2, 1.1, lift=2.2, life=16); yield
     f.stage += 1; f.shake = 0; c.go(then) if then else None; f.flash = 2; s.step(); c.stop = 4; c.jolt = 5; rags(6 if f.stage < 3 else 9, 3 if f.stage < 3 else 0); c.burst('poison', f.x, f.y, 18, 26, 2.8, lift=1.8, life=26); c.burst('meat', f.x, f.y, 16, 8, 1.8, lift=1.8, shape='chip', rest=30); f.sway = 2
     for i in range(11): f.pose = 'wind' if i // 4 % 2 == 0 else 'spit'; f.lean = .1 * math.sin(i * 1.3) * (1 - i / 11); c.rise_('smoke', f.x, f.y + 1, 14, 1, 10, .8, 20, glow=False) if i % 3 == 0 else None; yield
@@ -96,7 +87,7 @@ def end():                                      # the spine snaps, the skull fli
     edge = max(a for a, b in q.px if b < low + 11) - 13; head = {p: v for p, v in q.px.items() if p[1] < low + 11 and p[0] >= edge}; body = {p: v for p, v in q.px.items() if p not in head and p[1] < -11}; base = Cell({p: v for p, v in q.px.items() if p[1] >= -11})
     hx = sum(p[0] for p in head) // len(head); hy = low + 6; c.pieces.append(Piece({(a - hx, b - hy): v for (a, b), v in head.items()}, x + hx, y + 2, -hy, (-19 - hx) / 30, 0, 3.4, .3, .13, 14, 0))
     for px, mx, my in parts(Cell(body), 9, 5): c.pieces.append(Piece(px, x + mx, y + 1, -my, rnd.uniform(-.7, .4), rnd.uniform(-.1, .2), rnd.uniform(1.2, 2.6), .2, rnd.choice((-.14, .14, .18)), 15, 0))
-    big = pools[2]; big.x, big.y = x - 3, y; big.size = 1.65
+    big = pools[2]; big.x, big.y = x - 3, y; big.size = ground.BIG
     def melt(sc, t):
         k = (t - t0) / 30
         if k < 1: q = squash(base, 1 + .5 * k, max(.12, 1 - k)); sc.put(Cell(ink({p: {'n': 'n', 'k': 'n'}.get(v, v) for p, v in q.px.items()})), x, y + 1, shadow=False, z=-1)

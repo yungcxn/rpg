@@ -3,17 +3,20 @@ it (jobs human-tools, puzzle-tools, later-world, night-readability, wind-drift).
 kb/design/world.txt and kb/design/forms.txt (human); the code says the engine facts.
 
 build of the wide land (2026-12-23, read from the code; needs the code seat):
-- map size: the grids are read at comptime today (blob.read, 130 KB); 18 MB that way is no build.
-  The grids become raw parts of the blob, pointed at in place (aligned), only the lists stay read.
-  The source is a png: map.png, map_height.png go to assets/, tool/overworld.zig reads them
-  (tool/image), the kinds a comptime enum by palette index, an unknown colour fails the build.
-- done 12-23: solid, cover, ledge, shallow are one bit a tile (engine data/bits.zig, 123 KB each at
-  full size; why not the std's set: its first lines). Hedgecutter's tiles are u16.
-- still std's by value set and one entry a tile: Clouds.Bodies and Clouds.cells (Clouds.zig 14, 25),
-  in the state, stepped whole: they need a window round the view before the map grows.
-- near (4 bytes a tile, only for sounds): one value per 4 x 4 tiles. Lists with a place (trees for
-  the air, lamps, water, hazards, props) are walked whole by some callers today (air.zig 355,
-  fx/particle.zig 272, light.zig 277): each is cut to the band by rows, or asks the tile.
+- a grid of 1020 x 966 builds and runs at today's frame time (world-map-size, kb/perf.txt); the map
+  stays 96 x 64 until world-land. Left for the land:
+- the source: map.png, map_height.png to assets/, read by tool/overworld.zig (tool/image has no
+  reader for palette indices yet), the kinds a comptime enum by palette index, an unknown colour
+  fails the build. terrain.max_blocks and merge_world drop what is too much in silence: they fail.
+- places.txt has lamps, bushes and rocks at one spot a group; the east road sign needs new words.
+- terrain blocks (view/scene.zig add_blocks, terrain.zig) are walked whole, cap 1024: with cliffs by
+  height tiles they are made over the view like the trees, not listed.
+- field.decorate and field.forest cover the whole grid (about 88k props, cap 2048): ground flora by
+  hash like the trees, never a list.
+- objects, lamps, buzz, hazards, pickups are walked whole in many places: fine while they are the 45
+  places of places.txt (cap 64); hundreds of them would need rows (engine/cull.zig rows).
+- after a jump over more than 32 tiles what builds up in the clouds (the mobs' musk) is missing for
+  some seconds: the links of the giant woods; on foot a tile is in the window 18 tiles ahead.
 - trees by hash: made row by row over the view plus a crown, so they come out sorted by foot and
   merge with the standing props; a wood tile is solid and cover as a whole. max_props (2048) then
   holds only what stands by hand.
@@ -23,9 +26,9 @@ build of the wide land (2026-12-23, read from the code; needs the code seat):
   side show the same grooves: start each one's middle at another row, by hash. The lone weeping
   cherry he picked (world-sakura-tree) is not cut yet: about 51 tiles, for the mouth of its wood.
 - tiles, iron set (iron.*, 382 tiles, 0 px off but the quay's paving, 16 px slabs for 18): wires,
-  hum (the 5 px spark, few effects), foam and cast shades are code, their numbers in iron.txt. Never
-  drawn: the sea wall's end away from a quay (needs ideas). Not looked at: high water.
-- back edge: compose.py (scratch/world/land) paints the wood behind each north rim into map.png and
+  hum (the 5 px spark, few effects), foam and cast shades are code, their numbers in iron.txt. Not
+  looked at: high water.
+- back edge: compose.py (workfiles/art/world) paints the wood behind each north rim into map.png and
   checks that a height is only crossed on a road. The build: along such a rim trees also stand with
   their feet up to the step's height below the rim line (2 tiles high: 2 rows, so no trunk shows),
   drawn before the land, the lip tiles over them (lip and east shade: missing/edge/notes.txt).
@@ -40,7 +43,17 @@ build of the wide land (2026-12-23, read from the code; needs the code seat):
   picture: its round hole gets a flat crown. All four sets together 1136 tiles.
 - tiles, weight set (weight.*, 90 tiles): both ends of the cable car, laid by the rules in it; its
   parts stand at any px. Looked at beside the picks: the wheel turns in 4 drawings, else 7 px off.
-- links (map_links.txt): the three giant woods are entered by a step to another tile: camera cut,
+- tiles, ends set (ends.*, 182 tiles): the hollow giant from both sides and the sea wall's two
+  buried ends, one drawing for all three woods by swap (no wood shows it unpainted). Its far end
+  (log_end) is in no picture he picked: at the turn the trunk lies in the open, so it has to stop
+  somewhere. map_links.txt says which end stands where. All six sets together 1406 tiles.
+- giants and the view: one hides all land north of its foot to the top of the view, so north of a
+  giant wood dark crowns stand first, 9 rows (map wood_night, compose.py makes it).
+- a long thing that lies up and down the screen (a trunk, a pipe): its end away from the viewer is a
+  hump, never a hole. It lies only if light falls from its top to both sides and what goes round it
+  (cracks, moss) bends over it; the light of a standing trunk makes it stand (3 rounds, 2026-12-23).
+- links (map_links.txt): the three giant woods are entered by a step to another tile, inside the
+  hollow giant: camera cut,
   mobs asleep outside the band, his companions and shots come along or end; a dark blend hides it.
 
 the user's words (2026-12-03): "way more immersion on worldbuilding especially the houses need to

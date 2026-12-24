@@ -37,13 +37,12 @@ pub fn finish(
     gpa: std.mem.Allocator,
     spawn: [2]i32,
     princess: [2]i32,
-) !baked.Overworld {
+) !baked.Built {
     const tile_px: @Vector(2, i32) = @splat(layout.tile_px);
     field.decorate(builder);
+    const grids = try gpa.create(baked.Grids);
+    @memset(std.mem.asBytes(grids), 0);
     var out: baked.Overworld = .{
-        .cells = undefined,
-        .solid = .empty,
-        .cover = .empty,
         .flats = undefined,
         .standing = undefined,
         .stamps = undefined,
@@ -53,7 +52,6 @@ pub fn finish(
         .pickup_item = undefined,
         .heart_piece_pos = undefined,
         .map_hash = undefined,
-        .water = undefined,
         .dummy = tile_grid.corner_of(builder.dummy_at),
         .mob_homes = undefined,
         .mob_kinds = undefined,
@@ -67,49 +65,42 @@ pub fn finish(
         .buzz = undefined,
         .fireflies = &firefly_spots,
         .trees = undefined,
-        .tall = undefined,
         .obj_pos = undefined,
         .obj_kind = undefined,
-        .ledge = .empty,
-        .shallow = .empty,
-        .surface = undefined,
-        .near = undefined,
     };
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        out.surface[y * world_grid.w + x] = switch (builder.kind[y][x]) {
+        grids.surface[y * world_grid.w + x] = switch (builder.kind[y][x]) {
             .grass => .grass,
             .path => .path,
             .sand => .sand,
         };
-        if (builder.wood[y][x]) out.surface[y * world_grid.w + x] = .wood;
+        if (builder.wood[y][x]) grids.surface[y * world_grid.w + x] = .wood;
     };
-    var n_puddles: usize = 0;
-    var puddle_pos: [world_grid.w * world_grid.h][2]f32 = undefined;
-    var puddle_fill: [world_grid.w * world_grid.h]f32 = undefined;
+    var puddle_pos: std.ArrayList([2]f32) = .empty;
+    var puddle_fill: std.ArrayList(f32) = .empty;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         const bare_path =
             builder.kind[y][x] == .path and builder.over[y][x] == cell.empty;
         const free = bare_path and !builder.solid[y][x] and !builder.wood[y][x];
         const roll = hash(@intCast(x), @as(u32, @intCast(y)) +% 991);
         if (!free or roll % puddle_every != 0) continue;
-        puddle_pos[n_puddles] = .{
+        try puddle_pos.append(gpa, .{
             tile_grid.tile_pos(@intCast(x)),
             tile_grid.tile_pos(@intCast(y)),
-        };
+        });
         const share = @as(f32, @floatFromInt(roll / puddle_every % 100)) / 100;
-        puddle_fill[n_puddles] = first_fill + share * (1 - first_fill - 0.1);
-        n_puddles += 1;
+        try puddle_fill.append(gpa, first_fill + share * (1 - first_fill - 0.1));
     };
-    out.puddle_pos = try gpa.dupe([2]f32, puddle_pos[0..n_puddles]);
-    out.puddle_fill = try gpa.dupe(f32, puddle_fill[0..n_puddles]);
+    out.puddle_pos = puddle_pos.items;
+    out.puddle_fill = puddle_fill.items;
     out.mob_homes = try gpa.dupe([2]i32, builder.mob_at[0..builder.n_mobs]);
     out.mob_kinds = try gpa.dupe(entity_mob.Kind, builder.mob_kinds[0..builder.n_mobs]);
     out.obj_pos = try gpa.dupe([2]i32, builder.obj_pos[0..builder.n_objs]);
     out.obj_kind = try gpa.dupe(entity_object.Id, builder.obj_kind[0..builder.n_objs]);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        out.ledge.setValue(y * world_grid.w + x, builder.ledge[y][x]);
-        out.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x]);
-        out.tall[y * world_grid.w + x] = builder.tall[y][x];
+        grids.ledge.setValue(y * world_grid.w + x, builder.ledge[y][x]);
+        grids.shallow.setValue(y * world_grid.w + x, builder.shallow[y][x]);
+        grids.tall[y * world_grid.w + x] = builder.tall[y][x];
     };
     out.hazards = try gpa.dupe([4]i32, builder.hazard[0..builder.n_hazards]);
     const placed_n = builder.n_interactables;
@@ -121,34 +112,22 @@ pub fn finish(
     out.interactable_arg = try gpa.dupe(u8, builder.interactable_arg[0..placed_n]);
     out.lamps = try gpa.dupe([2]f32, builder.lamp[0..builder.n_lamps]);
     out.buzz = try gpa.dupe([2]f32, builder.buzz[0..builder.n_buzz]);
-    var n_water: usize = 0;
-    var water: [world_grid.w * world_grid.h][2]f32 = undefined;
-    for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        if (builder.over[y][x] != art_ground.water) continue;
-        const half = layout.tile_px / 2;
-        water[n_water] = .{
-            tile_grid.tile_pos(@intCast(x)) + half,
-            tile_grid.tile_pos(@intCast(y)) + half,
-        };
-        n_water += 1;
-    };
-    out.water = try gpa.dupe([2]f32, water[0..n_water]);
     out.pickup_pos = try tile_positions(gpa, builder.pickup_tile[0..builder.n_pickups]);
     out.pickup_item = try gpa.dupe(game_item.Id, builder.pickup_item[0..builder.n_pickups]);
     const heart_tiles = builder.heart_piece_tile[0..builder.n_heart_pieces];
     out.heart_piece_pos = try tile_positions(gpa, heart_tiles);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
-        out.cells[y * world_grid.w + x] = .{
+        grids.cells[y * world_grid.w + x] = .{
             road.ground_cell(builder, @intCast(x), @intCast(y)),
             builder.over[y][x],
         };
-        out.solid.setValue(y * world_grid.w + x, builder.solid[y][x]);
+        grids.solid.setValue(y * world_grid.w + x, builder.solid[y][x]);
         const pond = builder.over[y][x] == art_ground.water;
+        grids.water.setValue(y * world_grid.w + x, pond);
         const covers = builder.solid[y][x] and !builder.low[y][x] and !pond;
-        out.cover.setValue(y * world_grid.w + x, covers);
+        grids.cover.setValue(y * world_grid.w + x, covers);
     };
-    const map_texels = baked.Overworld.map_texels(&out.cells);
-    out.map_hash = draw.content_hash(world_grid.w, world_grid.h, map_texels);
+    out.map_hash = draw.content_hash(world_grid.w, world_grid.h, grids.texels());
     const sorted = try gpa.dupe(layout.Sprite, builder.props[0..builder.n_props]);
     cull.sort_by_bottom(sorted);
     const flats = try gpa.alloc(layout.Sprite, sorted.len);
@@ -177,7 +156,7 @@ pub fn finish(
     };
     out.trees = trees.items;
     out.stamps = try gpa.dupe(baked.Placed, builder.placed[0..builder.n_placed]);
-    var seeds: [world_ground.places][world_grid.h][world_grid.w]bool = undefined;
+    const seeds = try gpa.create([world_ground.places][world_grid.h][world_grid.w]bool);
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         const edge = @min(@min(x, y), @min(world_grid.w - 1 - x, world_grid.h - 1 - y));
         seeds[@backingInt(world_ground.Place.forest)][y][x] = edge < world_grid.forest_band;
@@ -190,11 +169,15 @@ pub fn finish(
     };
     seeds[@backingInt(world_ground.Place.cliff)] = builder.cliff;
     seeds[@backingInt(world_ground.Place.relic)] = builder.relic;
-    for (&seeds, 0..) |*seed, place| {
-        const distances = nearest_seed_tiles(seed);
-        for (0..world_grid.w * world_grid.h) |i| out.near[i][place] = distances[i];
+    const distance = try gpa.create([world_grid.h][world_grid.w]u32);
+    for (seeds, 0..) |*seed, place| {
+        nearest_seed_tiles(seed, distance);
+        for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
+            const tiles = @min(world_ground.far, (distance[y][x] + 1) / 2);
+            grids.near[y * world_grid.w + x][place] = @intCast(tiles);
+        };
     }
-    return out;
+    return .{ .lists = out, .grids = grids };
 }
 
 fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]i32 {
@@ -204,11 +187,12 @@ fn tile_positions(gpa: std.mem.Allocator, tiles: []const [2]i32) ![]const [2]i32
     return pos;
 }
 
+// in half tiles, a diagonal step three
 fn nearest_seed_tiles(
     seed: *const [world_grid.h][world_grid.w]bool,
-) [world_grid.w * world_grid.h]u8 {
+    distance: *[world_grid.h][world_grid.w]u32,
+) void {
     const inf = 2 * world_ground.far;
-    var distance: [world_grid.h][world_grid.w]u32 = undefined;
     for (0..world_grid.h) |y| for (0..world_grid.w) |x| {
         distance[y][x] = if (seed[y][x]) 0 else inf;
     };
@@ -238,11 +222,6 @@ fn nearest_seed_tiles(
             distance[y][x] = best;
         }
     }
-    var out: [world_grid.w * world_grid.h]u8 = undefined;
-    for (0..world_grid.h) |row| for (0..world_grid.w) |x| {
-        out[row * world_grid.w + x] = @intCast(@min(world_ground.far, (distance[row][x] + 1) / 2));
-    };
-    return out;
 }
 
 pub fn hash(x: u32, y: u32) u32 {

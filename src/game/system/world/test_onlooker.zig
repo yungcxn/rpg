@@ -65,7 +65,7 @@ test "sounds: a gasp on her startle, the swish and a foot on her step back, a fo
     const princess = game_overworld.built.princess;
     const feet_tile = game_overworld.tile_index(.{ princess[0] + 8, princess[1] + 24 });
     // her step is a grass step (recipe/world/people.zig): other ground needs its own
-    try t.expectEqual(.grass, game_overworld.built.surface[feet_tile]);
+    try t.expectEqual(.grass, game_overworld.grids.surface[feet_tile]);
     for (std.enums.values(fight_form.Id)) |form| {
         game.player.form = form;
         const stance = reaction.stance(.princess, form);

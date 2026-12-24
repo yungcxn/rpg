@@ -80,7 +80,8 @@ layout (the code says the rest; each .zig opens with one //! line, textlint chec
   tool/ink.zig writes the sheet's ink per tile and pixel column (mob tops, glyph boxes and
   widths, key widths read it, src/game/art/base/ink.zig); tool/overworld.zig runs
   src/game/overworld/map.zig at run time (map checks fail its run, so the build) and
-  writes the overworld the game reads at comptime (overworld.zig). A map edit costs about 1 s
+  writes the lists the game reads at comptime (overworld.zig) and the tile grids, linked as an
+  object of their own (baked.zig Grids: embedded they slow each compile). A map edit costs 1 s
   of tool compile.
 - test/: only tests, each file's header says it; a scene folder per runner: sim/ (runner.zig,
   headless, goldens in golden/; the build lists the folder, a new file is tested), ctl/ (the live
@@ -230,10 +231,10 @@ status (agent/):
 - agent/workfiles/art/picks/: the picked looks as the user saw them, native px (playbooks/art.txt).
 - scratch/ (temporary files), pages/ (review pages) and handoff/ (rules.txt) are git ignored.
 
-playbooks: next (the self-planning loop), ideas (finding a new look, mechanic or sound), art (every
-visual and sound, the critic role, guards), 3d-pixel, pixel-art (sheet facts, normals, elevation),
-verify (walks, lean, fuzz), ctl (driving the live game), review (pages), agent-brief (what an agent
-gets).
+playbooks: next (the self-planning loop), ideas (finding a new look, mechanic or sound), form-round
+(a form's weapons: three full mechanics each; form-round-brief its briefs), art (every visual and
+sound, the critic role, guards), 3d-pixel, pixel-art (sheet facts, normals, elevation), verify
+(walks, lean, fuzz), ctl (driving the live game), review (pages), agent-brief (what an agent gets).
 
 kb (knowledge; the decisions in kb/hard-rules.txt, read first, and kb/design/: code (the general
 code rules) dev game sound combat weapons forms world ui): art (the user's rules, craft, grading,

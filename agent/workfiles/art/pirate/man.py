@@ -28,14 +28,13 @@ def back():
         else: cur[2].append(w[0])
     return {k: rows(x, y, '\n'.join(r)) for k, (x, y, r) in out.items()}
 def piece(p): return rows(p['x'], p['y'], '\n'.join(p['rows'] + [p['rows'][-1]] * p['cover']))
-BROW = dict(right=-14, down=-13, up=-13)             # the hat's last row, right over his eyes: no forehead (the user 2026-12-23)
+# his hair without a hat: its line two rows lower than under one, no big forehead (the user 2026-12-23); a hat on his head is the picked one
+HAIR = dict(down={(x - 5, -16 + y): c for y, r in enumerate(('nnnkknnkkn', 'knkoooookk')) for x, c in enumerate(r)},
+    right={(3, -17): 'n', (4, -17): 'n', (2, -16): 'n', (3, -16): 'n', (4, -16): 'k', (0, -15): 'n', (1, -15): 'k'}, up={})
 @functools.lru_cache(maxsize=None)
 def hat(name, level, f):
-    top, tails = hat_picked(name, level, f); cloth = [y for (x, y), c in top.items() if c == 'r' and y > -18]
-    if name in ('tricorn', 'navy') and cloth: low = max(y for y in cloth if sum(q == y for q in cloth) > 5); top = {q: c for q, c in top.items() if q[1] <= low}
-    d = BROW[f] - max(y for _, y in top); top = move(top, 0, d)
-    for y in range(BROW[f] - 3, BROW[f] + 1): xs = [x for x, v in top if v == y]; [top.setdefault((x, y), 'k') for x in range(min(xs), max(xs) + 1)]
-    return top, [move(q, 0, 1) for q in tails]
+    """the hat as picked, what flies behind his head; without one his hair"""
+    return (*hat_picked(name, level, f), {}) if name else ({}, [], HAIR[f])
 @functools.lru_cache(maxsize=None)
 def hat_picked(name, level, f):
     s = HATS[name]; face = 'd' if f in ('down', 'up') else 'r'; p = heads.H[f'{s}{level}{face}']
@@ -49,7 +48,11 @@ def hat_picked(name, level, f):
 @functools.lru_cache(maxsize=None)
 def plaits(level, f):
     if f == 'up': return [back()['plaitl'], back()['plaitr']]
-    return [rows(*q[:3]) for q in heads.H[f'd{level}{f[0]}'][1:]]
+    out = [rows(*q[:3]) for q in heads.H[f'd{level}{f[0]}'][1:]]
+    if f == 'right' and level > 1: out[0].update(ROOT_OF_LOCK)
+    return out
+# facing right the high collar of level 2 and 3 lay over the lock's first row: it hung loose from his head (the user 2026-12-24)
+ROOT_OF_LOCK = {(-7, -16): 'k', (-6, -16): 'n', (-5, -16): 'n', (-4, -16): 'k', (-7, -15): 'k', (-6, -15): 'w', (-5, -15): 'n', (-4, -15): 'k'}
 def line(px, a, b, w, tones):                       # a limb: w px wide, tones across it from the lit side to the dark one
     n = max(1, round(math.hypot(b[0] - a[0], b[1] - a[1]) * 2)); d = math.hypot(b[0] - a[0], b[1] - a[1]) or 1; ux, uy = -(b[1] - a[1]) / d, (b[0] - a[0]) / d
     if uy + ux * .6 < 0: ux, uy = -ux, -uy           # the first tone lies upper left
@@ -135,12 +138,10 @@ def swing(px, d):                                   # a hanging thing: its top s
 def put_head(out, f, level, hatname, p):
     """plaits and hat on his head; None as hat: bare headed"""
     k = p.lean if f == 'right' else 0; dx, dy = round(p.head[0] + 12 * k), round(p.head[1]) + round(p.sink); breath, late = BREATH[p.i % 8], LATE[p.i % 8]
-    top, tails = hat(hatname, level, f) if hatname else ({}, [])
+    top, tails, hair = hat(hatname, level, f); hair = move(hair, dx, dy + breath)
     pl = [move(swing(q, p.plait), dx, dy + late) for q in plaits(level, f)]; tl = [move(swing(q, p.plait * 1.5), dx, dy + late) for q in tails]
     top = move(top, dx + round(p.hat[0]), dy + breath + round(p.hat[1]))
-    low = max((y for _, y in top), default=-99); pl = [{q: c for q, c in v.items() if q[1] > low} for v in pl]
-    for q in [(x, y) for (x, y), c in out.items() if low - 4 < y < low and c in 'ou' and abs(x - dx) < 8]: out[q] = 'k'   # no brow over the brim
-    order = pl + tl + [top] if f == 'down' else tl + pl + [top] if f == 'right' else pl + [top] + tl; own = set()
+    order = pl + tl + [hair, top] if f == 'down' else tl + pl + [hair, top] if f == 'right' else pl + [hair, top] + tl; own = set()
     for q in order: lay(out, q); own |= set(q)
     for x, y in list(own):
         if out.get((x, y), 'k') != 'k':

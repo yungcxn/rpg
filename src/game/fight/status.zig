@@ -49,7 +49,14 @@ pub fn clockless(kind: Kind) bool {
 }
 
 /// a mob's standing against a status, from what it is
-pub const Affinity = enum { immune, normal, weak };
+pub const Affinity = enum {
+    immune,
+    normal,
+    weak,
+    // it lives by it (a demon by burn): its stacks keep no clock and take no hp, its own attacks
+    // spend them (entity/Status.zig armed)
+    armed,
+};
 
 pub const Resist = std.EnumArray(Kind, Affinity);
 

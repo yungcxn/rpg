@@ -12,12 +12,12 @@ const no_bodies: Clouds.Bodies = .empty;
 
 test "a share never takes more than there is: every density, share and draw (walked whole)" {
     for (0..Clouds.most + 1) |x| for (0..257) |k| for (0..256) |r| {
-        const lanes: @Vector(Clouds.slots, u16) = @splat(@intCast(x));
+        const lanes: @Vector(Clouds.lanes_n, u16) = @splat(@intCast(x));
         const got = Clouds.share(lanes, @splat(@intCast(k)), @intCast(r));
         try t.expect(@reduce(.And, got <= lanes));
     };
     for (0..Clouds.most + 1) |x| for (0..2) |odd| {
-        const lanes: @Vector(Clouds.slots, u16) = @splat(@intCast(x));
+        const lanes: @Vector(Clouds.lanes_n, u16) = @splat(@intCast(x));
         try t.expect(@reduce(.And, Clouds.half(lanes, @intCast(odd)) <= lanes));
     };
 }
@@ -25,7 +25,7 @@ test "a share never takes more than there is: every density, share and draw (wal
 test "a split keeps every kind's mass: its five parts add up to at most what came in" {
     for (0..Clouds.most + 1) |density| for (0..256) |carry| for (0..64) |draw| {
         const r: u32 = @truncate(draw *% 0x4F1BBCDD);
-        var lanes: @Vector(Clouds.slots, u16) = @splat(0);
+        var lanes: @Vector(Clouds.lanes_n, u16) = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = @intCast(density);
         const parts = Clouds.split(lanes, @intCast(carry), r);
         const out = parts.stay + parts.west + parts.east + parts.north + parts.south;
@@ -34,7 +34,7 @@ test "a split keeps every kind's mass: its five parts add up to at most what cam
             if (k >= Clouds.kinds) try t.expectEqual(@as(u16, 0), out[k]);
         }
         if (carry == 0) try t.expect(
-            @reduce(.And, parts.west <= parts.east + @as(@Vector(Clouds.slots, u16), @splat(1))),
+            @reduce(.And, parts.west <= parts.east + @as(@Vector(Clouds.lanes_n, u16), @splat(1))),
         );
     };
 }
@@ -51,19 +51,28 @@ fn mid_of(tx: usize, ty: usize) [2]f32 {
     return .{ @as(f32, @floatFromInt(tx)) * 16 + 8, @as(f32, @floatFromInt(ty)) * 16 + 8 };
 }
 
+// the map index of the tile a slot holds, null past the map's end
+fn map_index(clouds: *const Clouds, slot: usize) ?usize {
+    const tile = clouds.tile_in(slot);
+    if (tile[0] >= world_grid.w or tile[1] >= world_grid.h) return null;
+    return Clouds.index_of(@intCast(tile[0]), @intCast(tile[1]));
+}
+
 const Fill = struct { cover: world_grid.Tiles.Solid, bodies: Clouds.Bodies, clouds: Clouds };
 
 fn random_fill(seed: u64, cover_share: u8, body_share: u8, busy_share: u8) Fill {
     var prng = std.Random.DefaultPrng.init(seed);
     const rand = prng.random();
     var f: Fill = .{ .cover = no_cover, .bodies = .empty, .clouds = .{} };
-    for (0..Clouds.cells_n) |i| {
+    f.clouds.follow(mid_of(world_grid.w / 2, world_grid.h / 2));
+    for (0..Clouds.cells_n) |slot| {
+        if (rand.int(u8) < body_share) f.bodies.set(slot);
+        const i = map_index(&f.clouds, slot) orelse continue;
         f.cover.setValue(i, rand.int(u8) < cover_share);
-        if (rand.int(u8) < body_share) f.bodies.set(i);
         if (f.cover.isSet(i) or rand.int(u8) >= busy_share) continue;
-        var lanes: @Vector(Clouds.slots, u16) = @splat(0);
+        var lanes: @Vector(Clouds.lanes_n, u16) = @splat(0);
         inline for (0..Clouds.kinds) |k| lanes[k] = rand.uintAtMost(u16, Clouds.most);
-        f.clouds.cells[i] = Clouds.pack(lanes);
+        f.clouds.cells[slot] = Clouds.pack(lanes);
     }
     return f;
 }
@@ -82,8 +91,9 @@ fn expect_step_holds(fill: *Fill, tick: u32, strength: f32) !void {
         try t.expect(a <= b);
         if (k >= Clouds.kinds) try t.expectEqual(@as(u32, 0), a);
     }
-    for (fill.clouds.cells, 0..) |cell, i| {
-        if (fill.cover.isSet(i)) try t.expectEqual(@as(u32, 0), cell);
+    for (fill.clouds.cells, 0..) |cell, slot| {
+        const covered = if (map_index(&fill.clouds, slot)) |i| fill.cover.isSet(i) else true;
+        if (covered) try t.expectEqual(@as(u32, 0), cell);
     }
     try t.expect(fill.clouds.slide >= 0 and fill.clouds.slide < Clouds.slide_period * fixed.one);
 }
@@ -108,10 +118,11 @@ const Spot = struct { mass: u32, x: f32 };
 fn weigh(clouds: *const Clouds, kind: Clouds.Kind) Spot {
     var mass: u32 = 0;
     var x_sum: f32 = 0;
-    for (clouds.cells, 0..) |cell, i| {
+    for (clouds.cells, 0..) |cell, slot| {
         const density = Clouds.density(cell, kind);
         mass += density;
-        x_sum += @as(f32, @floatFromInt(density)) * @as(f32, @floatFromInt(i % world_grid.w));
+        const column: f32 = @floatFromInt(clouds.tile_in(slot)[0]);
+        x_sum += @as(f32, @floatFromInt(density)) * column;
     }
     return .{ .mass = mass, .x = if (mass > 0) x_sum / @as(f32, @floatFromInt(mass)) else 0 };
 }
@@ -198,7 +209,7 @@ fn fed(
             .cover = cover,
             .bodies = bodies,
         });
-        reached += Clouds.density(clouds.cells[Clouds.index_of(probe[0], probe[1])], .smoke);
+        reached += clouds.density_at(.smoke, mid_of(probe[0], probe[1]));
     }
     return reached;
 }
@@ -212,7 +223,7 @@ test "lee: a wall or a body upwind shelters the tile behind it" {
     try t.expect(walled * 10 < open);
     const beside = fed(&no_cover, &no_bodies, .{ 52, 30 }, .{ 51, 30 });
     var body: Clouds.Bodies = .empty;
-    body.set(Clouds.index_of(52, 30));
+    body.set((Clouds{}).slot_at(mid_of(52, 30)).?);
     const behind_body = fed(&no_cover, &body, .{ 52, 30 }, .{ 51, 30 });
     try t.expect(behind_body * 2 < beside);
 }
@@ -237,4 +248,28 @@ test "statuses: smoke, dust or mist smoke a body, scent tracks it, chaff counts"
     clouds.add(&wall, .smoke, mid_of(3, 3), Clouds.most);
     try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, mid_of(3, 3)));
     try t.expectEqual(@as(u4, 0), clouds.density_at(.smoke, .{ -5, 3 }));
+}
+
+test "the window follows: a cloud stays on its tile, what leaves is gone when he is back" {
+    var clouds: Clouds = .{};
+    const far = mid_of(world_grid.w - 1, world_grid.h - 1);
+    const here = mid_of(world_grid.w / 2, world_grid.h / 2);
+    clouds.follow(here);
+    clouds.add(&no_cover, .smoke, here, 9);
+    clouds.follow(.{ here[0] + 5 * 16, here[1] + 3 * 16 });
+    try t.expectEqual(@as(u4, 9), clouds.density_at(.smoke, here));
+    try t.expectEqual(@as(u32, 9), Clouds.total(&clouds.cells)[0]);
+
+    clouds.follow(.{ 0, 0 });
+    const first = mid_of(0, 0);
+    clouds.add(&no_cover, .dust, first, 7);
+    clouds.follow(far);
+    clouds.add(&no_cover, .chaff, far, 5);
+    try t.expectEqual(@as(u4, 5), clouds.density_at(.chaff, far));
+    clouds.follow(first);
+    const left = world_grid.w > Clouds.window[0] or world_grid.h > Clouds.window[1];
+    try t.expectEqual(@as(u4, if (left) 0 else 7), clouds.density_at(.dust, first));
+    for (clouds.cells, 0..) |cell, slot| {
+        if (map_index(&clouds, slot) == null) try t.expectEqual(@as(u32, 0), cell);
+    }
 }

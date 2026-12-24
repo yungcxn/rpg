@@ -124,29 +124,35 @@ target_air: Clouds.Air = .{},
 /// homes in whole px
 pub fn init(homes: []const [2]i32, kind_list: []const entity_mob.Kind) Mobs {
     var out: Mobs = comptime .{};
-    out.n = @min(homes.len, entity_mob.max);
-    for (homes[0..out.n], kind_list[0..out.n], 0..) |home, kind, i| {
-        out.home[i] = fixed.from_px(home);
-        out.pos[i] = out.home[i];
-        out.kind[i] = kind;
-        out.hp[i] = mob_kind.table.get(kind).hp;
-        out.poise[i] = mob_kind.table.get(kind).poise;
+    out.place(homes, kind_list);
+    return out;
+}
+
+/// each at its home, in a table that holds nobody yet: filled where it is, never copied
+pub fn place(self: *Mobs, homes: []const [2]i32, kind_list: []const entity_mob.Kind) void {
+    std.debug.assert(self.n == 0);
+    self.n = @min(homes.len, entity_mob.max);
+    for (homes[0..self.n], kind_list[0..self.n], 0..) |home, kind, i| {
+        self.home[i] = fixed.from_px(home);
+        self.pos[i] = self.home[i];
+        self.kind[i] = kind;
+        self.hp[i] = mob_kind.table.get(kind).hp;
+        self.poise[i] = mob_kind.table.get(kind).poise;
     }
-    for (0..out.n) |i| {
-        if (mob_kind.table.get(out.kind[i]).herd != .member) continue;
+    for (0..self.n) |i| {
+        if (mob_kind.table.get(self.kind[i]).herd != .member) continue;
         var near_squared = @as(i64, Herd.join_reach) * Herd.join_reach;
         var lead: ?usize = null;
-        for (0..out.n) |other| {
-            const squared = fixed.squared(out.home[other] - out.home[i]);
-            const leads = mob_kind.table.get(out.kind[other]).herd == .leader;
-            if (!leads or squared >= near_squared or out.herd.full(other)) continue;
+        for (0..self.n) |other| {
+            const squared = fixed.squared(self.home[other] - self.home[i]);
+            const leads = mob_kind.table.get(self.kind[other]).herd == .leader;
+            if (!leads or squared >= near_squared or self.herd.full(other)) continue;
             near_squared = squared;
             lead = other;
         }
-        if (lead) |leader| out.herd.join(i, leader);
+        if (lead) |leader| self.herd.join(i, leader);
     }
-    for (0..out.n) |i| out.join_tables(i);
-    return out;
+    for (0..self.n) |i| self.join_tables(i);
 }
 
 /// mob i takes its row in its kind's side tables (a blast face, a beam, its own moves); a kind
@@ -212,6 +218,10 @@ pub fn wind_up(
     self.pick[i] = attack;
     self.state[i] = .windup;
     self.timer[i] = kind.attacks[attack].windup;
+    if (comptime kind.rests()) self.own.at(i).rest = @max(
+        self.own.of(i).rest,
+        kind.attacks[attack].rest,
+    );
     self.aim[i] = fixed.unit(to);
     self.face[i] = self.aim[i];
     return .windup;
@@ -714,6 +724,12 @@ pub fn hit(
         self.fall(i);
         return .down;
     }
+    if (damage > 0) switch (self.kind[i]) {
+        inline else => |each| {
+            const file = entity_mob.kind_file(each);
+            if (@hasDecl(file, "struck")) file.struck(self, i, from);
+        },
+    };
     if (self.herd.leader(self, i)) |leader| if (self.state[leader] == .patrol) {
         _ = self.spots(leader, from);
     };
@@ -826,12 +842,12 @@ fn in_view(beam: mob_kind.Beam, at: @Vector(2, i32), target: @Vector(2, i32)) bo
 }
 
 pub const tile_px = 16;
-pub fn tile_index(tile: [2]i32) u16 {
+pub fn tile_index(tile: [2]i32) u32 {
     return @intCast(tile[1] * world_grid.w + tile[0]);
 }
 
-pub fn tile_xy(index: u16) [2]i32 {
-    return .{ index % world_grid.w, index / world_grid.w };
+pub fn tile_xy(index: u32) [2]i32 {
+    return .{ @intCast(index % world_grid.w), @intCast(index / world_grid.w) };
 }
 
 pub fn tile_mid(tile: [2]i32) @Vector(2, i32) {
@@ -858,5 +874,8 @@ test {
     _ = Shield;
     _ = @import("mob/kite.zig");
     _ = @import("mob/ogre.zig");
+    _ = @import("mob/cobra.zig");
+    _ = @import("mob/suit.zig");
+    _ = @import("mob/demon.zig");
     _ = @import("mob/test_collie.zig");
 }

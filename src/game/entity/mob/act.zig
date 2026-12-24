@@ -62,6 +62,7 @@ pub fn by_state(
     }
     // a collie left without a herd has nothing to be led astray with
     if (row.shed != null and !mobs.herd.any(mobs, i)) mobs.shield[i].heat();
+    if (comptime row.rests()) mobs.own.at(i).rest -|= 1;
     if (row.herd == .member) mobs.herd.tick_call(i);
     if (mobs.poise_rest[i] > 0) {
         mobs.poise_rest[i] -= 1;
@@ -460,7 +461,9 @@ fn chase(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
     } else if (row.herd != .leader) {
         const steep_to = to * @Vector(2, i32){ 1, row.steep };
         const reached = if (row.steep > 1) fixed.len(steep_to) else dist;
-        if (mob_kind.pick_for(row, reached)) |pick| return mobs.wind_up(row, i, pick, to);
+        if (mob_kind.pick_for(row, reached)) |pick| if (ready(mobs, row, i, pick, reached)) {
+            return mobs.wind_up(row, i, pick, to);
+        };
         stride(mobs, row, i, fixed.scale(fixed.unit(to), row.run), solid);
     } else if (mobs.herd.spot(mobs, i, target)) |spot| {
         const busy = mobs.herd.busy(mobs, i);
@@ -480,6 +483,20 @@ fn chase(turn: Turn, comptime row: mob_kind.KindRow) ?entity_mob.Event {
         mobs.move(i, fixed.scale(fixed.unit(to), row.run), solid);
     }
     return null;
+}
+
+// its attack `pick` neither rests nor is meant for farther off, and has what it spends
+fn ready(
+    mobs: *const Mobs,
+    comptime row: mob_kind.KindRow,
+    i: usize,
+    pick: u8,
+    dist: i32,
+) bool {
+    const attack = &row.attacks[pick];
+    const own = mobs.own.of(i);
+    if (attack.spends and own.count == 0) return false;
+    return dist >= attack.from and (attack.rest == 0 or own.rest == 0);
 }
 
 fn windup(turn: Turn) ?entity_mob.Event {

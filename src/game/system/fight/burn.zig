@@ -43,7 +43,9 @@ fn ignite_all(scene: Scene, standing: Mobs.Set, stacks: u3) void {
 pub fn ignite(scene: Scene, i: usize, stacks: u3) void {
     if (!scene.mobs.alive(i)) return;
     const most = Status.max_for(scene.mobs.kind[i], .burn);
-    if (!scene.statuses.inflict(i, .burn, most, stacks)) return;
+    if (most == 0) return;
+    const ticks = Status.lasts(scene.mobs.kind[i], .burn, Status.rules.get(.burn).ticks);
+    for (0..stacks) |_| scene.statuses.add(.mob(i), .burn, ticks, most);
     const middle = scene.mobs.middle(i);
     scene.parts.burst(.flame, middle, 4, 6, 0.8, 1.2);
     scene.play_at(.ignite, middle[0]);

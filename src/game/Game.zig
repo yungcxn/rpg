@@ -44,6 +44,7 @@ const sound = @import("system/player/sound.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const system_weapon = @import("system/weapon.zig");
+const Hedgecutter = @import("system/weapon/Hedgecutter.zig");
 const system_form = @import("system/form.zig");
 const system_form_cyborg = @import("system/form/cyborg.zig");
 const fight_hit = @import("system/fight/hit.zig");
@@ -61,6 +62,7 @@ const Uses = @import("item/Uses.zig");
 const use = @import("system/world/use.zig");
 const Status = @import("entity/Status.zig");
 const Shots = @import("entity/Shots.zig");
+const Loose = @import("entity/Loose.zig");
 const system_world_cloud = @import("system/world/cloud.zig");
 const Glowy = @import("system/weapon/Glowy.zig");
 const Kittygun = @import("system/weapon/Kittygun.zig");
@@ -134,6 +136,7 @@ statuses: Status = .{},
 uses: Uses = .{},
 
 shots: Shots = .{},
+loose: Loose = .{},
 runs: system_weapon.Runs = .{},
 ring: Ring = .{},
 numbers: Numbers = .{},
@@ -190,6 +193,7 @@ pub fn make_scene(self: *Game) Scene {
         .dummy = &self.dummy,
         .statuses = &self.statuses,
         .shots = &self.shots,
+        .loose = &self.loose,
         .progress = &self.progress,
         .solid = &self.solid,
         .clouds = &self.clouds,
@@ -270,6 +274,7 @@ pub fn respawn(self: *Game) void {
     self.vitals.mana = health.in_parts(self.skilltree.vessel);
     self.vitals.form_time = health.form_max;
     self.statuses.clear(.player);
+    self.loose.n = 0;
     system_weapon.reset(self.make_scene(), &self.runs);
     self.sounds.insert(.respawn);
 }
@@ -281,17 +286,27 @@ pub fn init_plain() Game {
 // a run before its first tick, copied whole: field by field the release filled it in pieces
 const unplayed: Game = .{
     .player = .init(fixed.from_px(game_overworld.built.spawn)),
-    .solid = game_overworld.built.solid,
-    .mobs = undefined,
+    .solid = .empty,
+    .mobs = .{},
     .skilltree = .{},
     .vitals = .{ .health = 0, .stamina = 0, .mana = 0 },
+};
+
+// the tiles the map's objects stand on, solid until one is carried off
+const under_objects: world_grid.Tiles.Solid = blk: {
+    var solid: world_grid.Tiles.Solid = .empty;
+    for (game_overworld.built.obj_pos) |pos| solid.set(game_overworld.tile_index(pos));
+    break :blk solid;
 };
 
 fn init_with(skilltree: Skilltree) Game {
     const world = &game_overworld.built;
     var game = unplayed;
-    for (world.obj_pos) |pos| game.solid.set(game_overworld.tile_index(pos));
-    game.mobs = .init(world.mob_homes, world.mob_kinds);
+    const walls = &game_overworld.grids.solid;
+    for (&game.solid.words, walls.words, under_objects.words) |*word, wall, object| {
+        word.* = wall | object;
+    }
+    game.mobs.place(world.mob_homes, world.mob_kinds);
     game.skilltree = skilltree;
     game.vitals = .{
         .health = skilltree.max_health,
@@ -473,7 +488,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
     }
     const forced = changed and self.vitals.form_time == 0 and self.player.mode != .morph;
     if (forced) input.morph = true;
-    input.wade = game_overworld.built.shallow.isSet(self.tile_under_feet());
+    input.wade = game_overworld.grids.shallow.isSet(self.tile_under_feet());
     input.carry = system_world_cloud.mist_carry(scene);
     input.pace = self.statuses.pace(.player);
     input.acts = self.statuses.turns(.player) > 0;
@@ -644,8 +659,8 @@ fn step_mobs(self: *Game) void {
     const scene = self.make_scene();
     const runs = &self.runs;
     runs.knocks.step(scene);
-    var fenced: world_grid.Tiles.Solid = undefined;
-    mob_turn.step(scene, runs.hedgecutter.fenced(scene.solid, &fenced));
+    var brambles: [Hedgecutter.max * Hedgecutter.tiles]u32 = undefined;
+    mob_turn.step(scene, runs.hedgecutter.brambles(scene.solid, &brambles));
     system_weapon.after_mobs(scene, runs);
     lap.end(.mobs);
     system_world_cloud.step(self.make_scene());
@@ -672,7 +687,7 @@ fn step_body(self: *Game, stride: Stride) air.Crowns {
         &self.statuses,
         self.tick,
     );
-    const crowns = air.spawn(&self.parts, game_overworld.built.air_land(), .{
+    const crowns = air.spawn(&self.parts, game_overworld.air_land(), .{
         .tick = self.tick,
         .at = feet,
         .hour = self.hour(),
@@ -701,9 +716,9 @@ fn step_ambience(self: *Game, crowns: air.Crowns) void {
     const heard = ambience.sounds(.{
         .tick = self.tick,
         .hour = self.hour(),
-        .water = vecmath.nearest_offset(game_overworld.built.water, ear),
+        .water = listener.nearest_water(ear),
         .buzz = vecmath.nearest_offset(game_overworld.built.buzz, ear),
-        .near = game_overworld.built.near[tile_y * world_grid.w + tile_x],
+        .near = game_overworld.grids.near[tile_y * world_grid.w + tile_x],
         .forest_pan = listener.forest_side(tile_x, tile_y),
         .weather = self.weather_now(),
         .at = .{ @floatFromInt(feet[0]), @floatFromInt(feet[1]) },
@@ -754,7 +769,7 @@ fn below_feet(player: *const Player) @Vector(2, i32) {
 fn ledge_hop(self: *Game) void {
     const scene = self.make_scene();
     const index = game_overworld.tile_index(below_feet(&self.player));
-    if (!game_overworld.built.ledge.isSet(index)) return;
+    if (!game_overworld.grids.ledge.isSet(index)) return;
     const row: i32 = @intCast(index / world_grid.w);
     const land_feet_top = (row + 1) * layout.tile_px + 1;
     self.player.start_hop((land_feet_top - hop_height) * fixed.one);
@@ -835,6 +850,10 @@ test {
     _ = @import("system/fight/test_pigeonhole.zig");
     _ = @import("system/fight/test_special.zig");
     _ = @import("system/fight/test_shield.zig");
+    _ = @import("system/fight/mob/test_ogre.zig");
+    _ = @import("system/fight/mob/test_cobra.zig");
+    _ = @import("system/fight/mob/test_suit.zig");
+    _ = @import("system/fight/mob/test_demon.zig");
     _ = @import("system/form/test_wolf.zig");
     _ = @import("system/form/test_cyborg.zig");
     _ = @import("system/fx/test_particle.zig");

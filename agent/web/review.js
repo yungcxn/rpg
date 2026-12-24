@@ -31,13 +31,14 @@ const around_main = 64, around_stage = 114, words_w = 1120, around_pane = 460;
 const slot_w = 104, words_min_w = 240, about_w = 380, sets_a_line = 3, max_overview_zoom = 3;
 
 // panes a row and their zoom in device px an art px: the biggest whole zoom at which all stand
-// side by side; two or three wrap only when even 1x is too wide, more once they are under
-// clear_zoom. width, height: css px free for them
-const clear_zoom = 3;
+// side by side; two wrap only when even 1x is too wide, three once they are under
+// three_clear_zoom, more under clear_zoom. width, height: css px free for them
+const clear_zoom = 3, three_clear_zoom = 2;
 function fit({ count, cell, width, height, dpr, zoom }) {
   const wanted = zoom ? Math.max(1, Math.round(zoom * dpr)) :
     Math.max(1, Math.min(Math.floor(max_zoom * dpr), Math.floor(height * dpr / cell[1])));
-  const clear = count > 3 ? Math.min(wanted, Math.ceil(clear_zoom * dpr)) : 1;
+  const clear = count < 3 ? 1 :
+    Math.min(wanted, Math.ceil((count > 3 ? clear_zoom : three_clear_zoom) * dpr));
   for (let row = count; ; row--) {
     // three or more and one below reads as a leftover
     if (row > 2 && count === row + 1) continue;

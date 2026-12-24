@@ -100,10 +100,10 @@ fn the_world(canvas: *Canvas, game: *const Game) void {
     const world = &game_overworld.built;
     canvas.edges(&game.solid, wall);
     var under = game.solid;
-    for (&under.words, world.cover.words) |*word, cover| word.* &= ~cover;
+    for (&under.words, game_overworld.grids.cover.words) |*word, cover| word.* &= ~cover;
     canvas.edges(&under, low);
-    canvas.edges(&world.shallow, water);
-    canvas.edges(&world.ledge, ledge);
+    canvas.edges(&game_overworld.grids.shallow, water);
+    canvas.edges(&game_overworld.grids.ledge, ledge);
     for (world.hazards) |box| canvas.rect(fixed.box_to_float(box), hazard);
     clouds(canvas, &game.clouds);
     hedges(canvas, &game.runs.hedgecutter);
@@ -149,7 +149,7 @@ fn hedges(canvas: *Canvas, hedge: *const Hedgecutter) void {
 // where the air does something to a body, a dot where it is thinner (the overlay shares the
 // sprite budget: a plus on every tile pushed the corner's lines out)
 fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
-    for (cloud_field.cells, 0..) |sheet_cell, tile_index| {
+    for (cloud_field.cells, 0..) |sheet_cell, slot| {
         if (sheet_cell == 0) continue;
         var thickest: Clouds.Kind = .smoke;
         for (std.enums.values(Clouds.Kind)) |kind| {
@@ -158,11 +158,10 @@ fn clouds(canvas: *Canvas, cloud_field: *const Clouds) void {
                 kind,
             ) > Clouds.density(sheet_cell, thickest)) thickest = kind;
         }
+        const clouded = cloud_field.tile_in(slot);
         const mid = [2]f32{
-            @as(f32, @floatFromInt(tile_index % world_grid.w)) * layout.tile_px +
-                layout.tile_px / 2,
-            @as(f32, @floatFromInt(tile_index / world_grid.w)) * layout.tile_px +
-                layout.tile_px / 2,
+            tile_grid.tile_pos(clouded[0]) + layout.tile_px / 2,
+            tile_grid.tile_pos(clouded[1]) + layout.tile_px / 2,
         };
         const color = cloud_colors.get(thickest);
         const felt = Clouds.density(sheet_cell, thickest) >= felt_at.get(thickest);
@@ -297,13 +296,23 @@ fn kind_view(
         .kite => kite_view(mobs, mob, more),
         .pigeonhole => pigeonhole_view(canvas, mobs, mob, more),
         .ogre => ogre_view(canvas, mobs, mob, more),
+        .cobra, .suit, .demon => own_view(canvas, mobs, mob, more),
         .banger => {},
     }
 }
 
+fn own_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
+    const own = mobs.own.of(mob);
+    const line = "phase {d} count {d} rest {d} clock {d}";
+    more.add(line, .{ own.phase, own.count, own.rest, own.clock });
+    if (@reduce(.Or, own.place != @Vector(2, i32){ 0, 0 }))
+        canvas.circle(fixed.to_float(own.place), 8, lawn_ring);
+}
+
 fn ogre_view(canvas: *Canvas, mobs: *const Mobs, mob: usize, more: *Extra) void {
     const own = mobs.own.of(mob);
-    more.add("{t} blows {d}", .{ entity_mob_ogre.phase_of(mobs, mob), own.count });
+    const phase = entity_mob_ogre.phase_of(mobs, mob);
+    more.add("{t} blows {d} rest {d}", .{ phase, own.count, own.rest });
     if (own.count == 0) return;
     const ground = fixed.float_of(entity_mob_ogre.same_ground);
     canvas.circle(fixed.to_float(own.place), ground, lawn_ring);
@@ -448,7 +457,7 @@ fn beam_kind(
     if (@reduce(.Add, delta * delta) <= range * range) {
         const from_px = fixed.px(mobs.feet(mob));
         const target_px = fixed.px(heard_at);
-        const cover = &game_overworld.built.cover;
+        const cover = &game_overworld.grids.cover;
         if (world_grid.Sight.clear(cover, from_px, target_px)) {
             canvas.line(feet, target, sees);
         } else {
@@ -465,14 +474,14 @@ fn beam_kind(
         .chase => {
             var rated: world_grid.Sight.Scores = .{};
             const target_at = heard_at;
-            _ = mobs.plan(mob, target_at, solid, &game_overworld.built.cover, &rated);
+            _ = mobs.plan(mob, target_at, solid, &game_overworld.grids.cover, &rated);
             for (rated.tile[0..rated.n], rated.score[0..rated.n]) |rated_tile, score| {
                 if (score <= Mobs.Lookout.closing / 2) continue;
                 const middle = fixed.to_float(Mobs.tile_mid(rated_tile));
                 canvas.dot(
                     middle,
                     if (world_grid.Sight.clear(
-                        &game_overworld.built.cover,
+                        &game_overworld.grids.cover,
                         fixed.px(Mobs.tile_mid(rated_tile)),
                         fixed.px(target_at),
                     )) sees else spots,
@@ -480,7 +489,7 @@ fn beam_kind(
             }
             const goal_tile = Mobs.tile_xy(mobs.tripods.of(mob).goal);
             canvas.rect(tile_around(fixed.to_float(Mobs.tile_mid(goal_tile))), goal);
-            const lookout = mobs.lookout(mob, target_at, &game_overworld.built.cover);
+            const lookout = mobs.lookout(mob, target_at, &game_overworld.grids.cover);
             canvas.plus(fixed.to_float(lookout.ahead), ahead);
         },
         else => {},
@@ -762,6 +771,7 @@ const cell = @import("engine:sheet/cell.zig");
 const vecmath = @import("engine:vecmath.zig");
 const mob_kind = @import("../entity/mob/kind.zig");
 const world_grid = @import("../world/grid.zig");
+const tile_grid = @import("engine:tile/grid.zig");
 const GameView = @import("../View.zig");
 const Dummy = @import("../entity/Dummy.zig");
 const interactable = @import("../entity/interactable.zig");

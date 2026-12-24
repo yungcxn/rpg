@@ -5,6 +5,7 @@ const fixed = @import("engine:fixed.zig");
 const game_fx_particle = @import("../fx/particle.zig");
 const weather = @import("weather.zig");
 const engine_particle = @import("engine:particle.zig");
+const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const wind = @import("engine:shader/wind.zig");
 const vecmath = @import("engine:vecmath.zig");
@@ -128,17 +129,6 @@ fn picks_up(tick: u32, at: [2]f32, strength: f32) bool {
     return before < stream_speed and after >= stream_speed;
 }
 
-/// the trees (by y, the bake's bottom order) whose y may lie between `top` and `bottom`: a px
-/// more each side, so a caller's own test decides the edges
-pub fn trees_between(trees: []const [2]f32, top: f32, bottom: f32) []const [2]f32 {
-    const after = trees[std.sort.partitionPoint([2]f32, trees, top - 1, above)..];
-    return after[0..std.sort.partitionPoint([2]f32, after, bottom + 1, above)];
-}
-
-fn above(y: f32, spot: [2]f32) bool {
-    return spot[1] < y;
-}
-
 fn close_by(a: [2]f32, b: [2]f32, box: [2]f32) bool {
     return @abs(a[0] - b[0]) < box[0] and @abs(a[1] - b[1]) < box[1];
 }
@@ -177,8 +167,8 @@ fn crowns(
     };
     const middle_y = now.at[1] - crown_middle[1];
     const reach_y = crown_reach[1];
-    const near_trees = trees_between(land.trees, middle_y - reach_y, middle_y + reach_y);
-    for (near_trees) |top_left| crown(pool, &heard, &walk, top_left, lone);
+    const from, const to = cull.rows(land.trees, middle_y - reach_y, middle_y + reach_y);
+    for (land.trees[from..to]) |top_left| crown(pool, &heard, &walk, top_left, lone);
 
     const listener = now.at;
     const band: f32 = world_grid.forest_band * layout.tile_px;
@@ -350,16 +340,15 @@ fn seen(land: Land, tile: [2]f32, hour: f32, conditions: weather.State, ticks: u
     return out;
 }
 
-test "trees_between keeps every baked tree a full walk keeps (the bake's y order: test_overworld)" {
+test "rows keeps every baked tree a full walk keeps (the bake's y order: test_overworld)" {
     const t = std.testing;
     const trees = @import("../overworld.zig").built.trees;
     var top: f32 = -layout.tile_px;
     while (top < map[1]) : (top += 7) {
         const bottom = top + 3 * layout.tile_px;
-        const band = trees_between(trees, top, bottom);
-        const first = (@intFromPtr(band.ptr) - @intFromPtr(trees.ptr)) / @sizeOf([2]f32);
+        const from, const to = cull.rows(trees, top, bottom);
         for (trees, 0..) |tree, i| {
-            const inside = i >= first and i < first + band.len;
+            const inside = i >= from and i < to;
             if (tree[1] >= top and tree[1] <= bottom) try t.expect(inside);
             if (inside) try t.expect(tree[1] >= top - 1 and tree[1] <= bottom + 1);
         }
@@ -367,7 +356,7 @@ test "trees_between keeps every baked tree a full walk keeps (the bake's y order
 }
 
 test "crowns shed leaves as gusts tip them, more in a windy spell, none far from trees" {
-    const land = @import("../overworld.zig").built.air_land();
+    const land = @import("../overworld.zig").air_land();
     const t = std.testing;
     // a minute by the lone tree at tile 44, 22 (south east of its trunk); by the west forest;
     // out in the middle
@@ -381,7 +370,7 @@ test "crowns shed leaves as gusts tip them, more in a windy spell, none far from
 }
 
 test "motes hang in the sun by day, the gusts blow streams of them; none at night or in rain" {
-    const land = @import("../overworld.zig").built.air_land();
+    const land = @import("../overworld.zig").air_land();
     const t = std.testing;
     const day = seen(land, .{ 46, 30 }, 11, .{}, 1200);
     try t.expect(day.specks >= 20);

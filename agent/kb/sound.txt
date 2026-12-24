@@ -62,6 +62,11 @@ layered sounds (2026-12-23, engine/audio/layered.zig; a recipe is a line of segm
   by when it strikes within a blow, not by its note. The great blow alone gets weight (a quarter of
   it under 120 hz), room and debris, and stands 7 to 10 db over the hits; hits stay dry and fall 9
   db or more before the next. A hard clip on the sum, layers held level and wet rooms smear it.
+- one kit over many weapons (2026-12-23, thirteen arms by six settings, all refused: "you just tried
+  to use the same ideas for all?"): the nearest neighbour of a voice was the same setting on another
+  arm, 2.6 to 3.7 db away, and its blows peaked 40 to 70 ms after the contact (liked: 12). An idea
+  belongs to one weapon, its own synthesis; measured before a page: hear.py apart and parts
+  (scratch/cyborg4/sound/r7), at least 6 db between two options, 5 to any other weapon.
 - a swing peaks about 25 ms before its hit and stands 6 db or more under it, else it buries the hit.
 
 the mix
@@ -160,6 +165,56 @@ character sounds (lessons from the crab, wolf and cyborg passes)
 - cyborg weapons and charge in the direction of mega man x, x3 and zero (a punchy snes era
   buster), own sounds, never copies.
 
+how retro games build a weapon's sound (2026-12-24, read from game data; sources and raw lists:
+scratch/research/retro-sound.txt; "ours" is the session's reading, not a source)
+- a sound is a short list of hard new strikes, not one strike that dies smoothly. Super Metroid
+  (tics of 16 ms): the plain shot is 2 notes (3 + 14 tics, a step of a fourth down), its bomb 5
+  strikes of one sample 3 tics apart, C3 A2 D3 C2 C2, the last held 32: the shake is written, no
+  noise curve. Pitch jumps between strikes; a slide is one gesture kept for one thing.
+- parts follow in time on one voice, each another sample: a missile is ignition (8 tics) then motor
+  (48); an ice shot is the crack, then another instrument climbing as it fades (B0 60 30 20).
+- a charge is two voices that do two jobs. The body: silent for 0.34 s, one rise of 0.6 s, then a
+  held note. The crackle: one short sample at one pitch, struck at uneven gaps (7 3 5 8 4 6 4 3 7
+  10 ..), 10 to 60 hex loud over 2.2 s. Held, both loop at lengths that do not meet (31 and 48
+  tics, 24 s until they do): it lives and never repeats. Growth is density and loudness of strikes
+  at one pitch, no rising scale.
+- the shot cuts the charge off in the same tic (a new sound resets all its voices), and the charged
+  shot ends on three fading strikes of the charge's own crackle (80 60 50): the load leaves with the
+  shot. It is lower and longer than the plain one (416 against 272 ms), its first note where the
+  plain one ended.
+- each beam of the 12 has its own list; what comes in is another first strike (another instrument)
+  and another tail. Metroid Zero Mission: the plain shot 1 track, the charged 2, the second a voice
+  that falls away; the charge a start (0.7 s bend, once) and a loop apart from it. Mega Man 4 has
+  four files: start, loop, charged fire, full shot (names seen, not heard).
+- force is a direction, not a level (Pokemon's three hits, noise clocks): hard 8.2 khz for a moment,
+  then 1.0 khz, long: it goes down into the dark; plain 4 then 33 then 16 khz; weak swells in with
+  no front, 1.6 4 33 66 khz: it thins out upward.
+- a charge by rhythm: Sonic 3's runs its notes 18 17 16 .. 8 ticks long: it hurries. The spin dash's
+  release shares nothing with its rev: one is a held whine, the other a plunge and a hiss.
+- one contour played again, each time weaker by a sixteenth and shifted a step (Williams' GWAVE,
+  Defender): the wave itself is worn down, so the colour changes too; up to 15 passes.
+- metal is fm with odd multiples and feedback, noise is feedback at its most (YM2612: 7).
+- light and room: Street Fighter 2's hits are 4 bit adpcm at 7575 hz, so nothing over 3.8 khz; the
+  first punch is 0.55 s. Dull and grainy is part of their weight. All its effects: 65 s.
+- flight: nothing found that gives a plain shot a sound in the air; the missile's motor is it.
+- one loud thing at a time: few voices, a priority per sound, the higher takes the channel.
+- not found: Mega Man X's own data, Zelda's sword lists, hit sounds of Neo Geo and cps games by
+  strength, anyone who made them on how.
+our base against this (2026-12-24, measured: scratch/cyborg4/sound strikes.py, stages.py)
+- the game's five charge stages are one sound a whole step higher each (cyborg.zig hold), its five
+  releases a sound each. In the refused buster a (page 6) lock, hold, shot and hit are each
+  one function fed stage / 5: a stage was a number, not a thing. Next stages lay 5 to 8 db apart in
+  most of that round's loads, the fork's three steps he calls brilliant 11 (one shape measure).
+- not the cause: too few strikes. Refused voices strike anew 4 to 12 times in 0.4 s, the liked fork,
+  wheel and drill 3.5 to 5; the liked ones sound on (5 to 12 % of the time quiet), the refused ones
+  stop and start (mostly 10 to 50 %).
+- the mixer plays one shots only: no loop, no cut, no bend of a sound that runs (beds glide, but are
+  noise at a place). So a load of 5 s has no body of its own, and no shot can cut it off. Page 6
+  was rendered to a strip, its held loads could not have played in the game.
+- sources are enough: tone, fm with feedback, clocked and metal noise, struck modes, filters, drive.
+- so a stage or a projectile is written first as a list: what it is, its strikes and gaps, what it
+  cuts off, what it hands on to the next; the source after that. No function takes a stage's number.
+
 chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniques only)
 - sfxr units: frequency hz = 3528 * (p^2 + 0.001); an envelope stage ms = p^2 * 2268; punch starts
   the volume at 1 + 2 * punch; slide ~636 * r^3 octaves a second; arpeggio one jump by 1 / (1 -
@@ -171,7 +226,7 @@ chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniq
   close a fifth up and down, 30 + 60 ms.
 - snes: 8 voices, 32 khz, gaussian interpolation (soft highs), echo in 16 ms steps up to 240 ms
   with an 8 tap fir; gba psg: 2 squares (12.5/25/50/75 % duty), a 32 x 4 bit wave channel, noise
-  with a 15 or 7 bit lfsr (7 bit metallic). Not done here: a wavetable voice, 7 bit noise.
+  with a 15 or 7 bit lfsr (7 bit metallic). Not done here: a wavetable voice.
 - free to reuse: sfxr, jsfxr, bfxr, bfxr2, jfxr, kenney (cc0); lpc assets per page (cc-by-sa /
   gpl). Study only: slynyrd, derek yu, saint11, chiptone, every retail game. Tools seen: jsfxr (a
   cli for parameter search), furnace tracker (gpl).

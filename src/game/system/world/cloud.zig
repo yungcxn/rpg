@@ -27,19 +27,20 @@ const bang_rays = 5;
 
 pub fn step(scene: Scene) void {
     const clouds = scene.clouds;
-    const cover = &game_overworld.built.cover;
+    const cover = &game_overworld.grids.cover;
     const player_at = fixed.to_float(scene.player.feet_middle());
+    clouds.follow(player_at);
     const beat = scene.tick % wind.wind_ticks == 0;
-    // Clouds.step reads the bodies on the beat only: no 768 B fill the other 5 ticks
+    // Clouds.step reads the bodies on the beat only: not filled the other 5 ticks
     var bodies: Clouds.Bodies = undefined;
     if (beat) {
         bodies = .empty;
-        if (Clouds.tile_at(player_at)) |tile| bodies.set(tile);
+        if (clouds.slot_at(player_at)) |slot| bodies.set(slot);
         const mobs = scene.mobs;
         for (0..mobs.n) |i| {
             if (!mobs.alive(i)) continue;
             const feet = fixed.to_float(mobs.feet(i));
-            if (Clouds.tile_at(feet)) |tile| bodies.set(tile);
+            if (clouds.slot_at(feet)) |slot| bodies.set(slot);
             if (mobs.row(i).senses.nose) clouds.add(cover, .musk, feet, breath);
         }
         clouds.add(cover, .scent, player_at, breath);
@@ -93,9 +94,9 @@ pub fn cut(scene: Scene, box: [4]i32) void {
         while (x < box[0] + box[2]) : (x += tile) {
             const middle = @Vector(2, i32){ x + tile / 2, y + tile / 2 };
             const t = Clouds.tile_of(middle) orelse continue;
-            if (game_overworld.built.tall[t] == .none) continue;
+            if (game_overworld.grids.tall[t] == .none) continue;
             const spot: @Vector(2, f32) = @floatFromInt(middle);
-            scene.clouds.add(&game_overworld.built.cover, .chaff, spot, chaff_cut);
+            scene.clouds.add(&game_overworld.grids.cover, .chaff, spot, chaff_cut);
             cut_any = true;
         }
     }
@@ -115,7 +116,7 @@ pub fn bang(scene: Scene, i: usize) void {
         while (x <= center[0] + depth) : (x += tile) {
             const mid = @Vector(2, i32){ x + tile / 2, y + tile / 2 };
             if (!mobs.in_blast(i, fixed.from_px(mid))) continue;
-            if (Clouds.tile_of(mid)) |cell| scene.clouds.clear_tile(cell);
+            scene.clouds.clear_at(@as(@Vector(2, f32), @floatFromInt(mid)));
         }
     }
     const middle = fixed.to_float(mobs.middle(i));
@@ -129,7 +130,7 @@ pub fn bang(scene: Scene, i: usize) void {
             middle[0] + @cos(angle) * reach,
             middle[1] + @sin(angle) * reach,
         };
-        scene.clouds.add(&game_overworld.built.cover, .dust, at, bang_dust);
+        scene.clouds.add(&game_overworld.grids.cover, .dust, at, bang_dust);
     }
 }
 
@@ -139,5 +140,5 @@ pub fn puff(
     at: @Vector(2, f32),
     amount: u4,
 ) void {
-    cloud_cover.add(&game_overworld.built.cover, kind, at, amount);
+    cloud_cover.add(&game_overworld.grids.cover, kind, at, amount);
 }

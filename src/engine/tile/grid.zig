@@ -34,6 +34,38 @@ pub fn Of(comptime width: u32, comptime height: u32) type {
             return solid.isSet(@as(usize, @intCast(tile_y)) * w + @as(usize, @intCast(tile_x)));
         }
 
+        /// from `at` (px) to the middle of the nearest set tile, of those at most `reach` columns
+        /// and rows off
+        pub fn nearest_in(
+            set: *const Solid,
+            at: @Vector(2, f32),
+            comptime reach: i32,
+        ) ?@Vector(2, f32) {
+            const middle = [2]i32{ tile_of(@floor(at[0])), tile_of(@floor(at[1])) };
+            const left = @max(0, middle[0] - reach);
+            const right = @min(w - 1, middle[0] + reach);
+            if (left > right) return null;
+            var best: ?@Vector(2, f32) = null;
+            var best_squared: f32 = std.math.floatMax(f32);
+            var tile_y = @max(0, middle[1] - reach);
+            while (tile_y <= @min(h - 1, middle[1] + reach)) : (tile_y += 1) {
+                const first: usize = @intCast(tile_y * w + left);
+                var tiles = set.run(first, @intCast(right - left + 1));
+                while (tiles != 0) : (tiles &= tiles - 1) {
+                    const tile = @Vector(2, f32){
+                        tile_pos(left + @ctz(tiles)),
+                        tile_pos(tile_y),
+                    };
+                    const offset = tile + @as(@Vector(2, f32), @splat(layout.tile_px / 2)) - at;
+                    const squared = @reduce(.Add, offset * offset);
+                    if (squared >= best_squared) continue;
+                    best_squared = squared;
+                    best = offset;
+                }
+            }
+            return best;
+        }
+
         /// where a slide ends, in subpixels, and the axes a wall stopped
         const Slid = struct { pos: @Vector(2, i32), blocked: [2]bool };
 
@@ -141,4 +173,36 @@ test "a slide stops snug at a wall, keeps the free axis and tunnels through noth
     const edge = Small.slide(&solid, fixed.from_px(.{ 0, 0 }), .{ -fixed.one, 0 }, box);
     try std.testing.expectEqual([2]bool{ true, false }, edge.blocked);
     try std.testing.expectEqual(@as(i32, 0), edge.pos[0]);
+}
+
+test "the nearest set tile, as a walk over all of them finds it, none past the reach" {
+    const Field = Of(70, 40);
+    const reach = 8;
+    var prng = std.Random.DefaultPrng.init(7);
+    const random = prng.random();
+    for (0..200) |round| {
+        var set: Field.Solid = .empty;
+        for (0..round / 8) |_| set.set(random.uintLessThan(usize, Field.w * Field.h));
+        const at = @Vector(2, f32){
+            random.float(f32) * (Field.w + 40) * layout.tile_px - 20 * layout.tile_px,
+            random.float(f32) * (Field.h + 40) * layout.tile_px - 20 * layout.tile_px,
+        };
+        var want: f32 = std.math.floatMax(f32);
+        for (0..Field.w * Field.h) |i| {
+            if (!set.isSet(i)) continue;
+            const tile = [2]i32{ @intCast(i % Field.w), @intCast(i / Field.w) };
+            const away = @abs(@Vector(2, i32){
+                tile[0] - tile_of(@floor(at[0])),
+                tile[1] - tile_of(@floor(at[1])),
+            });
+            if (@reduce(.Max, away) > reach) continue;
+            const offset = @Vector(2, f32){ tile_pos(tile[0]) + 8, tile_pos(tile[1]) + 8 } - at;
+            want = @min(want, @reduce(.Add, offset * offset));
+        }
+        const got = if (Field.nearest_in(&set, at, reach)) |offset|
+            @reduce(.Add, offset * offset)
+        else
+            std.math.floatMax(f32);
+        try std.testing.expectEqual(want, got);
+    }
 }

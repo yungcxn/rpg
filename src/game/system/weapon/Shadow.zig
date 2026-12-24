@@ -575,7 +575,7 @@ fn walled(at: [2]f32) bool {
     const px = [2]i32{ @intFromFloat(@floor(at[0])), @intFromFloat(@floor(at[1])) };
     const size = [2]i32{ world_grid.w * tile, world_grid.h * tile };
     if (px[0] < 0 or px[1] < 0 or px[0] >= size[0] or px[1] >= size[1]) return true;
-    return game_overworld.built.cover.isSet(game_overworld.tile_index(px));
+    return game_overworld.grids.cover.isSet(game_overworld.tile_index(px));
 }
 
 const tile = @import("engine:shader/layout.zig").tile_px;
@@ -781,7 +781,7 @@ fn nearest_ahead(_: *const Shadow, scene: Scene, taken: u32) ?u8 {
         if (forward < 0 or across > @min(forward + 12, pool_lane)) continue;
         const far = @sqrt(off[0] * off[0] + off[1] * off[1]);
         if (far >= best_far) continue;
-        const cover = &game_overworld.built.cover;
+        const cover = &game_overworld.grids.cover;
         if (!world_grid.Sight.clear(cover, fixed.px(from), fixed.px(to))) continue;
         best = @intCast(i);
         best_far = far;

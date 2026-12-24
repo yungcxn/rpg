@@ -109,14 +109,14 @@ pub const Ground = union(enum) { surface: world_ground.Surface, shallow };
 // the feet middle of the first tile starting `len` open tiles of `ground` to its right: tests
 // find their ground, so a map edit moves them and never breaks them
 pub fn ground_run(game: *const Game, ground: Ground, len: usize) @Vector(2, i32) {
-    const baked = &game_overworld.built;
+    const grids = game_overworld.grids;
     for (0..world_grid.h) |y| for (0..world_grid.w - len) |x| {
         const row = y * world_grid.w + x;
         const fits = for (row..row + len) |i| {
             if (game.solid.isSet(i)) break false;
             const ok = switch (ground) {
-                .shallow => baked.shallow.isSet(i),
-                .surface => |surface| !baked.shallow.isSet(i) and baked.surface[i] == surface,
+                .shallow => grids.shallow.isSet(i),
+                .surface => |surface| !grids.shallow.isSet(i) and grids.surface[i] == surface,
             };
             if (!ok) break false;
         } else true;

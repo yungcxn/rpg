@@ -54,9 +54,9 @@ pub fn step_sound(scene: Scene, foot: u1, scale: u8) void {
     const tile = game_overworld.tile_index(fixed.px(scene.player.feet_middle()));
     const wet = scene.vitals.wetness > weather.wet_ground;
     const ground = ground_of(
-        game_overworld.built.surface[tile],
+        game_overworld.grids.surface[tile],
         wet,
-        game_overworld.built.shallow.isSet(tile),
+        game_overworld.grids.shallow.isSet(tile),
     );
     const cue = scene.kit().step.get(ground);
     const off: i16 = scene.wander(step_wander);

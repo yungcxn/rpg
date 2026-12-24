@@ -24,6 +24,16 @@ pub const Attack = struct {
     claw: i32 = 0,
     parry: bool = true,
     curve: f32 = 0,
+    // not picked nearer than this
+    from: i32 = 0,
+    // ticks before it is picked again (Own.rest)
+    rest: u16 = 0,
+    // it throws (system/fight/mob/): what flies strikes, the body does not
+    thrown: bool = false,
+    // not picked with none left on its row's count (Own.count): it takes one off
+    spends: bool = false,
+    // what a body's blow leaves on the player it hurt, a stack of it
+    leaves: ?game_fight_status.Kind = null,
 };
 
 // a nose smells the player's scent downwind (Clouds.zig: Tracked)
@@ -167,6 +177,12 @@ pub const KindRow = struct {
     // there: a tall body's blow as it is drawn; past 1 it all counts from its feet
     steep: i32 = 1,
 
+    /// one of its attacks rests between two of it
+    pub fn rests(self: *const KindRow) bool {
+        for (self.attacks) |of| if (of.rest > 0) return true;
+        return false;
+    }
+
     pub fn attack(self: *const KindRow, pick: u8) *const Attack {
         if (pick < self.attacks.len) return &self.attacks[pick];
         return &self.guard.?.then;
@@ -214,6 +230,8 @@ pub fn kind_row(comptime deltas: anytype) KindRow {
         if (!(near < attack.reach)) @compileError("reaches out of order: 0 < reach < the next");
         near = attack.reach;
         check(attack);
+        if (attack.from >= attack.reach) @compileError("an attack nothing is far enough for");
+        if (attack.rest > 0 and !kind.own) @compileError("a rest needs the mob's own row");
         const told_short = !attack.parry and attack.windup < roll_only_told;
         if (told_short) @compileError("a roll only attack told short");
     }
@@ -360,7 +378,7 @@ fn check_units(comptime kind: KindRow) void {
 }
 
 fn check_attack_units(comptime attack: Attack) void {
-    inline for (.{ attack.reach, attack.claw }) |length| fixed.check_length(length);
+    inline for (.{ attack.reach, attack.claw, attack.from }) |length| fixed.check_length(length);
     fixed.check_speed(attack.speed);
 }
 

@@ -46,6 +46,11 @@ pub fn struck(self: *Shield, hp: u16, damage: u16) u16 {
     return @max(sliver, hp -| damage);
 }
 
+/// a blow that does not go in, whatever hp is left
+pub fn glint(self: *Shield) void {
+    self.tell(.glint);
+}
+
 /// the hp left of `hp` once `amount` drained away (poison, a burn): no blow, so no news but its end
 pub fn drained(self: *Shield, hp: u16, amount: u16) u16 {
     if (!self.hot()) return @max(@min(hp, sliver), hp -| amount);

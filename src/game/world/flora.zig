@@ -4,6 +4,7 @@ const std = @import("std");
 const art_ground = @import("../art/ground.zig");
 const base_sheet = @import("../art/base/sheet.zig");
 const layout = @import("engine:shader/layout.zig");
+const world_grid = @import("grid.zig");
 const cell = @import("engine:sheet/cell.zig");
 
 // a plant stands 1x2 on its tile (its top tile over the row behind), whole px aside so a
@@ -136,8 +137,8 @@ test "the plant you stand in parts, its row neighbors lean away, the rest stands
 
 test "every placed plant maps back to its tile, nudged at most 2 px" {
     for (0..40) |index| {
-        const tile_x: i32 = @intCast(index * 7 % 96);
-        const tile_y: i32 = @intCast(1 + index * 5 % 62);
+        const tile_x: i32 = @intCast(index * 7 % world_grid.w);
+        const tile_y: i32 = @intCast(1 + index * 5 % (world_grid.h - 2));
         for ([_]art_ground.flora.Plant{ .wheat, .reeds, .foxglove }) |kind| {
             const sprite = stand(kind, tile_x, tile_y);
             const tile_left: f32 = @floatFromInt(tile_x * layout.tile_px);

@@ -50,6 +50,10 @@ comptime {
     std.debug.assert(annoy_reach.len == rules.get(.annoying).max + 1);
 }
 const max_stacks = 6;
+/// the most stacks an armed mob carries
+const armed_most = 5;
+/// a stack of so many ticks never runs out
+pub const kept = std.math.maxInt(u16);
 
 /// who carries it: the player, or mob i as mob(i)
 pub const Carrier = enum(u8) {
@@ -106,7 +110,19 @@ pub fn max_of(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind, max: u
         .immune => 0,
         .normal => max,
         .weak => @min(max + 1, max_stacks),
+        .armed => armed_most,
     };
+}
+
+/// the ticks a stack of `ticks` lasts on such a mob: one armed by it keeps it
+pub fn lasts(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind, ticks: u16) u16 {
+    return if (affinity(kind_of_mob, kind) == .armed) kept else ticks;
+}
+
+/// whether the carrier lives by its stacks of `kind`: they burn it no hp and stay
+pub fn armed(self: *const Status, holder: Carrier, kind: game_fight_status.Kind) bool {
+    const index = self.find(holder, kind) orelse return false;
+    return self.entries[index].timers[0] == kept;
 }
 
 /// the turns the carrier takes this tick: slowed it skips a share of ticks, agile it takes two on
@@ -196,7 +212,8 @@ pub fn drain(self: *Status, holder: Carrier, at: @Vector(2, i32)) u16 {
 /// the whole hp a burning carrier loses this tick: every tick a share by its stacks, the rest
 /// kept for the next (an unburnt carrier keeps none)
 pub fn burn(self: *Status, holder: Carrier) u16 {
-    return self.burns.tick(@backingInt(holder), self.stacks(holder, .burn));
+    const burning_it = if (self.armed(holder, .burn)) 0 else self.stacks(holder, .burn);
+    return self.burns.tick(@backingInt(holder), burning_it);
 }
 
 /// the share of a hp burning off a carrier now, 0 to below 1 (the hp bar's smooth end)
@@ -211,10 +228,10 @@ pub fn zap(self: *Status, holder: Carrier) ?i32 {
 }
 
 /// a clockless kind's stack spent by the carrier's attack (a gunked one misfires, a hamstrung one
-/// winds up long); the stacks it held before (0: none spent)
+/// winds up long) or an armed one's; the stacks it held before (0: none spent)
 pub fn spend(self: *Status, holder: Carrier, kind: game_fight_status.Kind) u3 {
-    std.debug.assert(game_fight_status.clockless(kind));
     const index = self.find(holder, kind) orelse return 0;
+    std.debug.assert(game_fight_status.clockless(kind) or self.armed(holder, kind));
     const held = self.entries[index].stacks;
     self.take_one(index);
     return held;
@@ -254,14 +271,14 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
         if (entry.stacks == 0) continue;
         entry.landed_ago +|= 1;
         if (game_fight_status.clockless(entry.kind)) continue;
-        var kept: u3 = 0;
+        var stay: u3 = 0;
         for (entry.timers[0..entry.stacks]) |left| if (left > 1) {
-            entry.timers[kept] = left - 1;
-            kept += 1;
+            entry.timers[stay] = if (left == kept) kept else left - 1;
+            stay += 1;
         };
-        const dropped = entry.stacks - kept;
-        entry.stacks = kept;
-        if (kept == 0) self.held[@backingInt(entry.carrier)].remove(entry.kind);
+        const dropped = entry.stacks - stay;
+        entry.stacks = stay;
+        if (stay == 0) self.held[@backingInt(entry.carrier)].remove(entry.kind);
         if (dropped == 0) continue;
         out[count] = .{ .carrier = entry.carrier, .kind = entry.kind, .n = dropped };
         count += 1;
@@ -436,6 +453,24 @@ test "gunk: the tripod stacks one more, the kite none" {
     try t.expectEqual(4, max_of(.tripod, .gunk, 3));
     try t.expectEqual(0, max_of(.kite, .gunk, 3));
     try t.expectEqual(2, max_of(.crab, .gunk, 2));
+}
+
+test "an armed carrier's burn keeps no clock and takes no hp, its attacks spend it" {
+    var statuses: Status = .{};
+    var out: [capacity]Drop = undefined;
+    const holder = Carrier.mob(1);
+    const most = max_for(.demon, .burn);
+    const ticks = lasts(.demon, .burn, rules.get(.burn).ticks);
+    for (0..most + 2) |_| statuses.add(holder, .burn, ticks, most);
+    for (0..600) |_| {
+        try t.expectEqual(0, statuses.tick(&out).len);
+        try t.expectEqual(0, statuses.burn(holder));
+    }
+    try t.expect(statuses.armed(holder, .burn));
+    try t.expectEqual(armed_most, statuses.spend(holder, .burn));
+    try t.expectEqual(armed_most - 1, statuses.stacks(holder, .burn));
+    const crab_ticks = lasts(.crab, .burn, rules.get(.burn).ticks);
+    try t.expectEqual(rules.get(.burn).ticks, crab_ticks);
 }
 
 test "a landing counts from 0 on every add, a full stack's start over too, a clockless one alike" {

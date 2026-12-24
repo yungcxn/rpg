@@ -1,0 +1,73 @@
+ends: the hollow giant, the way into a giant wood, and where the sea wall is buried.
+made by ends.py, never by hand. read a line as in land.txt: name tx ty w h, then words two spaces
+apart; a line that starts blank goes on. words here, as in iron.txt:
+  stands r       the row of the piece its feet are on. ends_height.png: px over the ground there
+  once, repeat_y whether it is laid again and again upward
+  mirror         laid both ways round
+  cell x y mirror [piece] X Y   that tile is empty in ends.png: it is tile X Y of the same
+                 piece, or of the named one, mirrored (same = as it is)
+  box x y w h    the art's own px inside its tiles
+  red, dark, pink a=b ..   the wood's paint, all swaps at once; no wood shows it unpainted: red,
+                 purple and blue stand for bare wood lit, bare wood dark and the moss's edge
+  lay <thing>    piece x y in px, x right, y down from the corner; parts lie off each other's grid
+
+
+up into the hollow giant: the road runs north into the ring. corner: the ring's middle, its foot row
+lay up  log -48 -66  log_moss -22 -171  log_end -44 -226
+     ring -46 -63  inside -39 -63
+  order  road, shade, inside, him while he is in it, log, log_moss, ring, him before the foot row
+  log    again every 48 px to the top of the view. log_moss once; again from 160 px higher. at the
+         turn it lies in the open: log three times, then log_end, its ground 162 px long
+  road   sand under the ring, 80 px wide, its middle in the corner's column
+  inside no ground: the ring's sides stop him, 31 px left and right of the middle. behind him the
+         picture darkens with his way: a step at 6, 16 and 26 px, then the link
+  shade  beside the log, on its right, from 40 px to 51 + 0 .. 6: a step and a half of land dark
+  round it  as in the picture hollow-up: the row of far giants behind, their feet 4 tiles or more
+         over the foot row, one near giant on each side, 9 tiles off. nothing of the inside shows
+ring 9 0 6 4  once  stands 63  red red=orange purple=rust
+     dark orange=blue rust=navy wine=navy red=orange purple=rust
+     pink orange=rust rust=wine wine=navy red=orange purple=rust  box 1 0 91 64
+log 9 4 6 3  repeat_y  stands 65  dark orange=blue rust=navy wine=navy navy=ink
+     pink orange=rust rust=wine wine=navy navy=wine  box 4 0 89 48
+log_moss 6 0 3 7  once  stands 170  red blue=navy  dark blue=ink
+     pink green=pink lime=peach blue=purple  box 0 12 36 100
+log_end 15 0 6 4  once  stands 63  red red=orange purple=rust
+     dark orange=blue rust=navy wine=navy navy=ink red=orange purple=rust
+     pink orange=rust rust=wine wine=navy navy=wine red=orange purple=rust  box 0 0 89 64
+inside 21 0 5 4  flat  once  box 2 8 75 56
+
+down into it: he comes from the north, goes in under the edge. corner: the trunk's middle, the row
+  its end stands on
+lay down  dusk -40 -98  trunk -46 -66
+  order  road, dusk, him, trunk (it covers him from its edge on: its heights say where)
+  dusk   on the road only, 80 px wide; grass beside it stays
+  trunk  ten tiles are drawn, 94 px south of the corner. he is hidden whole once his feet are 31 px
+         north of it; the widest view ends 120 px south of him, so its cut end never shows
+dusk 26 0 5 4  flat  once  box 0 9 80 55
+trunk 0 0 6 10  once  stands 184  red red=orange purple=rust blue=navy
+     dark orange=blue rust=navy wine=navy navy=ink red=orange purple=rust blue=ink
+     pink orange=rust rust=wine wine=navy red=orange purple=rust green=pink lime=peach blue=purple
+     box 1 2 90 158
+
+where which: the ring wherever the road enters to the north. inside a giant wood, where it leaves to
+  the south, the lying trunk. outside, on a giant wood's north rim, the turn (hollow-turn): the road
+  passes the ring on its open side, bends below it and enters to the north, 128 px from middle to
+  middle. a giant hides all land north of its foot, to the top of the view: so where he can walk
+  north of a giant wood own trees with cool crowns stand first, 9 rows deep (map wood_night: land
+  c_his, cool), the ground dark, by hatch, from 54 px under the ring's foot row on
+in map.png: hollow = the floor he walks on, log = solid; which end stands where: map_links.txt
+
+the sea wall's end: iron's bank runs in under the drift, any column. corner: the wall's foot
+  row, the drift's right end. bank stops 14 px left of it; from there on the dune is the ground
+lay buried  drift -103 -32
+  dune   sand all round, flat before the toe; its lines lie loose, 30 to 45 px apart, steep ones
+         near the wall, flat ones away from it, never across a tuft
+  grass  the river's end: drift mirrored and swapped, lawn all round, no lines
+  jog    where the wall steps a tile south: ink, 1 px, all 28 rows of the nearer wall's right end
+drift 15 4 7 2  once  stands 31  mirror  swap sand=lime orange=green  box 2 0 101 32
+     cell 5 1 same 4 1  cell 6 1 same 6 0
+tuft 31 0 1 1  flat  mirror  box 0 0 9 7
+dune_steep 22 4 2 1  flat  mirror  box 0 0 26 12
+dune_slope 24 4 2 1  flat  mirror  box 0 0 26 9
+dune_bend 26 4 2 1  flat  mirror  box 0 0 26 6
+dune_flat 28 4 2 1  flat  mirror  box 0 0 26 3

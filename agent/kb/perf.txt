@@ -368,6 +368,15 @@ compile loop (zig 0.17.1, 20 cpus; numbers under load, +-10 %):
   (bytesAsSlice) took analysis 94 s -> 597 s, card plates alone 59 s; a byte per pixel index
   was ~5x slower than readInt of 4 bytes. Element-wise readInt of the Overworld blob 4.8 s, one
   @bitCast of a copied byte array per plain array 0.37 s (bool arrays: compare each byte).
+- the map's tile grids are a linked object (2026-12-23, overworld/baked.zig Grids). At 10.6 MB:
+  the object 0.2 s once a map change, an exe 0.03 s more; @embedFile read in place 1.4 s each
+  compile and the bytes 4 times in a debug file.
+- clouds in a 64 x 64 window round the player (2026-12-24, ab 8 rounds fast combat_full): cpu the
+  same (0.995), the particles lap +0.1 us, the scene lap -0.1 us; no longer grows with the map.
+- a grid of 1020 x 966, today's map in its corner (2026-12-24, ab 4 rounds fast combat_full): cpu
+  0.995 [0.987, 1.003], gpu the same; the library 109 MB for 95; the tree built cold in 47 s.
+  All of world-map-size after the clouds (ab 8 rounds): cpu 1.008 [0.993, 1.020]; mobs +0.1 us,
+  scene +0.1 us, world -0.05 us.
 - after the host tool blobs (2026-12-06): whole sema 2.4 s; a one line edit: debug 3 s, release
   fast ~21 s (the llvm floor; llvm re-emits the whole module); a map edit ~1 s more (the world
   tool's debug compile, map.build runs natively in 16 ms). Measure decls: agent/tool/decl.zig.

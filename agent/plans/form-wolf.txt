@@ -1,89 +1,176 @@
-plan form-wolf: ideas for the werewolf (job wolf-form), 2026-12-22, nothing built or decided: every
-new mechanic is a question, (rec) the session's pick; numbers are proposals. The rounds:
-scratch/research/wolf-rounds.txt. The opposite form: plans/form-leopard.txt.
-In play: elsewhere the machines come at the player; from the werewolf they run. He scares them, runs
-them down, takes them from behind; each one raises his mane, and the higher it stands the bigger
-the things that run. At the top nothing stops him and nothing hurts: the harm waits on him as open
-scars, and what he has not torn shut when the mane falls lands at once. To a friend: "at the end
-even the tripod ran from me, and a minute later I fell over from its hits."
-state, one of them
-- a (rec) hackles 0 to 4: the mane behind head and shoulders: 0 flat, 1 a ridge, 2 spikes 2 px past
-  the outline, 3 breath steams, 4 the whole back up, the yellow eyes leave a streak. Up: the maul
-  1, the howl 1, a runner taken from behind 2; down one each 5 s without a landed blow. Each kind
-  has a nerve in its row (grazer 1; crab, pigeonhole, kite 2; collie, banger 3; tripod 4): at that
-  many hackles, seeing or smelling him within 72 px, it runs, 1.6 px a tick (he 2.4), 5 s at most.
-  Fair: its lamp flutters warm (hot and snow mean a blow), its plates rattle; with no way left it
-  turns, lamp hot, for one faster, harder blow. No status, no second stack.
-  At 4 the frenzy: hits neither stop nor hurt him, each opens a scar (pink, its hearts hollow in
-  the hud; a fifth hit hurts), a maul or bite closes one; mane down, the rest lands, may kill (rec).
-- b the moon in the fur: a lit edge creeps over him under open night sky, spent in one full strike.
-  Weaker: he waits instead of hunting, and Moon owns the look.
-- c the grudge: every hit taken stays as a scar and deepens the next maul, which closes it. Simple,
-  but he stands still to be hit.
-weapons, three (rec), names the user's
-1 claws, from the start, today's moves kept. Light: rakes, the third the maul; furrows stay in the
-  ground, longer by level. Light hold: he rips the ground up at them in a cone: sand blinds, stones
-  hit, water soaks, burning ground throws fire. Heavy standing: the howl tests every nerve in 56 to
-  72 px (5 s of form time as today) instead of only staggering. Heavy in a run: the pounce; into a
-  back it pins, he rides the body on through the grass, each light press a rake. Heavy hold: the
-  coil, three stages by level (48, 72, 100 px); the third bowls over what it passes, pins the last.
-2 jaws, found: the body in his teeth is the weapon. Light: a snap that keeps a small one; again: he
-  shakes it left and right into the others. Light hold: he runs on dragging it, it ploughs through
-  them. Heavy: flung, body into body hurts both (built). Heavy hold: paws on it, torn in two; who
-  sees it has one nerve less. Too big to lift: he hangs on and tears a plate off. Levels: carry;
-  drag, and a crab's weight; the tearing.
-3 found, play and look open
-  a (rec) the pack, never seen: parting grass, prints that land, breath, pairs of yellow eyes.
-  Light: a nip at the heel turns a runner a quarter: he steers. Light hold: a low stalk, they back
-  off a step for each of his. Heavy: a far call, 3, 5, 7 pairs of eyes in an arc 96 px out for 6 s,
-  no runner passes them. Heavy hold: the pack comes through, that many rows of prints from the
-  eyes to him, the prints the hit boxes, once a body.
-  b the trap: the iron jaws he once tore loose, on a chain at his wrist: swung slow and heavy, laid
-  in the grass where the runners will run. The hunted has the hunter's tool.
-  c uproot: he rips out what stands there, post, young tree, stone: each its reach and count of
-  blows, then it breaks. The most art.
-only this form (all rec)
-- his smell on the wind (built: Clouds scent; it always blows west): noses (grazer, collie) west of
-  him break one hackle earlier; from the west he comes unnoticed. The musk he sees is their trail.
-- a collie stands between him and the herd; once it breaks all run.
-- wet fur will not stand: wading keeps the mane at 1, and runners make for the water.
-- through fire (decided gate) he comes out with the mane burning 4 s: rakes burn, one nerve less.
-- a runner brought down gives 5 s of form time: he stays wolf as long as he hunts.
-- the card Hackles ("each hit adds 1"): one rake more in that maul; answers hackles-adds.
-- levels: the mane to 2, to 3, to 4 with the frenzy; scariness opens it; the body never grows.
-effects, light, sound
-- rake: three torn ribbons with gaps, earth in them; maul: they cross; pounce: grass pressed flat,
-  a long gouge where he rode. Jaws: sparks off the teeth, the held lamp swings its light about.
-- howl: no ring: grass and crowns bend away in one wave, leaves drop, it carries further west.
-- the summer goes quiet: each hackle takes a layer off the ambience (the hush is built), at 4 only
-  his breath and their rattle are left. His voice is a throat, never noise (it read as fire).
-- scars open with a dull tear, no cry; landing each has its beat and a yelp. At night only his eyes.
-the change (for morph-wolf, no score yet), ~64 ticks: t0 cicadas stop, the shadow on the ground is
-already the wolf's (an own sprite; at night two eyes in the hood); t8, 16, 24 three cracks, a limb
-each jumps to size; t30 the cape splits, rags go west; t38 on fours, claws in the ground; t50 steam,
-the eyes open; t58 head up, a short roar. Back, ~50: he shakes, fur leaves in tufts west, a man
-kneels, hands in the furrows, waiting scars land, a breath, one cicada.
-sources: Yellowstone studies (wolves chase what flees); Carrion (you are the monster); Bloodborne's
-beasthood, Earthblood's rage turned round (harm waits, the foes change); Talbain's howl of copies.
-cut: rage bar (all have it); prey marks (Glove, wounds, veins); fear as a stack (a second one);
-ghost wolves (the norm); shackles (Well Chain); quills (no wolf); red eyes, healing bites (the
-vampire's); losing control (no trust); marking ground (goofy); digging under fences (one use).
-subjobs, in build order (id; title; notes)
-- wolf-ideas-page; review page: state, third weapon, may the scars kill, the mane on the look
-  mane 0 to 4 on the accepted strips, all facings; plans/form-wolf.txt; before any build
-- wolf-nerve; mobs run from the werewolf: a nerve number a kind, the flight, the cornered turn
-  new states in mob.zig, act.zig; grazer, crab, collie first; the session plays the chase first
-- wolf-hackles; the mane rises 0 to 4 on the body, and the summer goes quiet with it
-  a layer behind and over the body, no accepted px changed; ties to the scariness nodes
-- wolf-claws-deeper; claws: furrows, the ground ripped up, the howl's test, the pin and the ride
-  the built claws; the armour strip stays in wolf-polish-rest; answers hackles-adds
-- wolf-frenzy; at full mane harm waits as scars that a maul closes, the rest lands at the fall
-  hollow hearts in the hud; tests: no hit lost, none counted twice
-- wolf-jaws; weapon two: carries a mob in his teeth, shakes, drags, flings and tears it
-  must not read as the vampire's bite: no drinking, no healing
-- wolf-pack; weapon three: the unseen pack, eyes and prints in the grass that cut off the flight
-  or the trap or uproot, as picked; needs wolf-nerve
-- wolf-wind-water-fire; his smell on the west wind, wet fur, the burning mane, time by hunting
-  extends form-gates and drift-sources-now
-- wolf-tree-nodes; nodes for jaws and pack, levels 2 and 3, and the words that change
-  extends the wolf branch; 55 menu spots all taken: with leopard-tree-nodes
+plan form-wolf: the werewolf made anew (job wolf-form), 2026-12-23. The user: "we do the revamp just
+as if its a new morph. we screw the current mechanics." So claws, maul, pounce and howl as built are
+out, and the plan of 12-22 (mane, fleeing mobs, jaws that carry) with them: git show 0a299a16:
+agent/plans/form-wolf.txt. Kept: the picked body, On the Prowl, on all fours, half risen, three
+levels. All below is the session's proposal; numbers are first guesses. Eight weapons, three full
+mechanics each. The kit: workfiles/art/wolf (beast.py the body in 3d, scene.py the stage, build.py).
+The round: scratch/wolf/brief.txt.
+
+rules of all
+- a set is one rule with four presses (light, light held, heavy, heavy held), never four tricks. The
+  three sets of a weapon share the weapon, not the play: another reason to press, another place to
+  stand. A sentence a player would tell a friend.
+- its count is seen on the thing itself or on his body, never a bar, sign or text.
+- he is a beast: he fights with back, neck, teeth and weight, low and from all fours, rears up only
+  when it pays. No upright man with a wolf's head, no sword arm. A long flat leap somewhere in each
+  weapon: that is what the user loved in the old wolf.
+- the weapon is seen on him while he stands, walks and runs.
+- small foe (crab): thrown, torn, held. Big foe (banger): never lifted, tied or thrown, nobody
+  stands on it; each set has its own answer for it. Nothing seeks; what is drawn hits; a miss costs.
+- levels: size, outline, material, one accent colour, a gimmick that lives, its own smear, particles
+  and mark on the ground. 1 honest and worn, 2 feared, 3 a legend. The body never grows.
+- dark, never goofy: no puppy, no wagging tail, no fetch. No worship, no altar, no moon as a power
+  (the Moon sword owns it), no healing bite and no red eyes (the vampire's). Eyes yellow.
+- taken: hook and drag (Well Chain), ground wave (Boulderhead), boomerang (Glowy), guard and parry,
+  foe as weapon, hot core, yo-yo wheel, tuning, digging himself, bite and drag (cyborg), wounds 0 to
+  3, veins, jaws from below, orbiting blades (vampire), afterimage cuts (Hitpast), strung lines
+  (spider), water round him (diver), eating foes and breathing them out (dragon), dragged chains,
+  the dead who rise (zombie), stone while he stands (gargoyle), gallop in steps (horse), late cuts,
+  cloth, taunts (leopard), flag, gun, anchor, X marks, ship and kraken, a storming crew (pirate).
+
+1 claws: Bare Claws
+look: 1 short chipped horn, one broken off. 2 long black sickles, wine at the root, they click on
+stone and strike sparks. 3 as long as his forearm, each of its own shape, pale edges that catch
+light; at rest they cut the grass they stand in.
+- a) Left in the Wound. Every rake leaves a claw in the foe, and his paw is one barer. A bare paw
+  only shoves. Heavy: he hooks into what sticks and rips it all out the other way, the claws are
+  back. Light held: a quick flurry that empties the paw. Heavy held: he rears and tears both arms
+  back: every claw that sticks anywhere flies home in a straight line, through who stands between.
+  Big foe: plates come off with the claws.
+- b) The Beast Rises. Each landed rake lifts him: on all fours he cuts legs, half risen he cuts
+  bellies, upright he strikes from above. Heavy: he falls on them from as high as he has risen, the
+  crash as big, and is low again. Light held: low, he runs in a circle round them, claws out. Heavy
+  held: he stays up, huge, walks and swats, until he lets go. Big foe: only upright does he reach
+  its head. A blow taken knocks him down one step.
+- c) Torn Sod. The rakes go on into the ground: furrows stay. Where they lie the sod is loose.
+  Heavy: he takes its edge and tears the turf up like a carpet, all on it tumble. Light held: he
+  ploughs, both paws in, running. Heavy held: the strip is pulled in to him, foes and all, and he
+  meets them with both paws. Big foe: sinks a leg into the hole and stands.
+
+2 night: Night on his Claws, the dark of his own fur
+look: 1 dusk drips off the claws like ink. 2 night up to the elbows, two or three stars in it. 3
+both arms are holes in the day, stars drift in them, the rim frays, black flakes rise.
+- a) Rents. He tears the day itself: each rake leaves a rip hanging, night behind it, three at most.
+  Who is struck into a rip falls out of another. Heavy: he takes a rip by its rims and tears it
+  wide, it swallows a group and lets it drop from high. Light held: he leaps in and out of the next
+  one, claws first. Heavy held: all rips run together into one great one, and close. Big foe: gets
+  one leg in and hangs there.
+- b) Nightfall. The rakes smear night over the grass. In it nothing is seen of him but two eyes and
+  the white of claws, and foes in it strike at nothing. Heavy: claws come out of the dark from every
+  side of it, once. Light held: he drags the dark along behind him, a wider patch. Heavy held: it
+  rolls up into his arms again and pulls in who stands there. Big foe: its lamp goes out.
+- c) Longer than Day. Every hit the night runs further down the claws: once, twice, three times as
+  long. Heavy: one sweep with all their length, then they are short. Light held: he stabs them
+  through a whole row. Heavy held: driven into the ground round a group, they break off and stand as
+  black bars; he goes in. Big foe: pinned by its own shadow.
+
+3 trap: the Iron Jaw he once tore out of the ground, shut on his right forearm
+look: 1 a rusty leg trap, a torn chain end. 2 a bear trap, two rows of teeth, its spring creaks. 3 a
+black jaw as big as his chest, teeth like ribs, its plate glows, it opens and shuts by itself when
+he breathes.
+- a) Wound Up. Blows with it wind the spring, the jaw stands a notch wider each. Heavy: it shuts:
+  1 pinches, 3 bites through a whole group. Too long open it snaps shut on air. Light held: he
+  hammers with it shut. Heavy held: he runs, jaw open before him, and it takes all in its way
+  together. Big foe: bitten in the leg, it limps for good.
+- b) Set in the Grass. Heavy: he shakes it off and leaves it open in the grass; now both paws are
+  free and quick, and each blow throws foes the way he strikes: into it. It shuts on them, whoever
+  comes near them is thrown harder. Light held: he drives them, shoulder first. Heavy held: he tears
+  it out with all it holds. Big foe: caught, it can only turn.
+- c) It Bites Him. The harder he hits, the deeper it shuts on his own arm; he grows faster and
+  wilder with it (seen: the arm darker, thicker, the spasms). Heavy: he tears it open with a howl
+  and all the pent up force goes ahead through his arm. Light held: he beats arm and trap on the
+  ground. Heavy held: he holds the pain in, shaking, one more step each, then lets it out. Big foe:
+  thrown back on its heels. A form that hurts itself, paid in form time, never in hearts.
+
+4 tree: Uprooted
+look: 1 a young dead tree, bare twigs. 2 a gnarled trunk with a full root ball, bark hangs off. 3 a
+hanging oak longer than he is, roots like hands, crows on it that fly up at each blow, a rope's end.
+- a) Down to the Stump. The tree is used up: whole, its crown sweeps wide; the crown gone, the trunk
+  strikes hard and narrow; then the stump, both paws, short and terrible. Heavy breaks it a stage on
+  the foes: splinters. Light held: dragged at a run, it mows. Heavy held: he rips the next one out
+  of the ground under them. Big foe: a tree broken on its head.
+- b) Root Ball. Every blow on the ground leaves earth and stone in the roots: the ball grows, once,
+  twice, three times, and he swings slower and wider. Heavy: a jerk, the whole load flies off as
+  clods and boulders. Light held: he rolls the ball before him. Heavy held: he spins with it, the
+  load goes off in all ways bit by bit. Big foe: buried to the knees.
+- c) Timber. Heavy: he rams it upright into the ground. It stands, he claws up its trunk, leaps off
+  it, kicks it: it falls in the way he strikes it, on all that stand in its line. Lights at its foot
+  cut the notch: more cuts, sooner and harder it falls. Light held: he shakes it, wood and crows
+  come down. Heavy held: it falls and he rides it down. Big foe: lies under it for a while.
+
+5 steel: What They Left in Him, the weapons of the hunters who failed, stuck in his back
+look: 1 three arrows, a knife, a broken spear. 2 a boar spear, a wood axe, a sword; dried blood. 3 a
+whole ridge of steel, a halberd, a great sword, a harpoon with its rope, silver that smokes.
+- a) Out of his Own Back. Each light tears out the next: spear stabs, axe hews, sword sweeps, and it
+  stays in the foe. His back tells what is left. Heavy: he leaps on the foe and takes back what
+  sticks in it, all at once. Light held: throws them one by one. Heavy held: rears, shakes, tears
+  two out and fights with both paws full. Big foe: becomes the new back, bristling, slower by each.
+- b) Hedge. The steel stays in, his back is the weapon: he turns, rolls, throws himself back first
+  into them. Who is run through hangs there and he is heavier and harder with each. Heavy: he shakes
+  like a wet dog, dark, not funny: bodies and blades fly all ways. Light held: he runs backward
+  through a row. Heavy held: curls up, the ridge stands, then uncoils. Big foe: the ridge is rammed
+  under its plates.
+- c) Nailed. Light drives a piece into a foe, the next strike drives it deeper, out at the back and
+  into the one behind: two, three on one shaft. Heavy: both paws, the shaft goes into the ground,
+  they stand pinned. Light held: a row of short blows on the head of the spear. Heavy held: he takes
+  hold of the full shaft and tears it out sideways through them. Big foe: one foot nailed down.
+
+6 bone: the Giant's Bone, carried across his teeth, both paws free
+look: 1 a thigh bone, gnawed. 2 a jawbone with teeth, longer than he is wide. 3 a whole spine with a
+skull at its end, it hangs, rattles and trails behind him, cold light between the vertebrae.
+- a) Gnawed Sharp. Dull at first, it knocks them away; with each hit it splinters and gets sharper
+  (club, broken edge, spike). Heavy: at its sharpest he goes through a row with it and it breaks.
+  Light held: he gnaws, sparks of bone fly, sharper without a hit, but he stands. Heavy held: he
+  whirls head and bone round, all fours dug in. Big foe: the spike finds the gap in its plates.
+- b) Head and Paws. Bone and paws take turns: the bone throws a foe to the left paw, the paw back to
+  the bone, the rhythm faster each time, 1, 2, 3. Heavy: thrown up, caught on the bone's end, driven
+  into the ground. Light held: he bounds left and right through them, head swinging. Heavy held: the
+  bone thrown up, both paws at work, he catches it on the last blow. Big foe: only it stays, he
+  circles it.
+- c) Buried. Heavy: he buries it, a few quick strokes. What it belonged to answers: ribs come up
+  round the place and close. Hits near it feed it: a hand, the ribs, the skull. Light held: he digs
+  deeper. Heavy held: he pulls the bone out again and the whole giant's upper half comes with it
+  once, falls over them and is dust. Big foe: held by a bone hand, ribs round it.
+
+7 voice: the Howl, seen as torn arcs in grass, dust and leaves, never as rings
+look: his breath: 1 steam between the teeth. 2 the throat glows dull, frost or dust stirs before
+him. 3 the ribs glow through the fur, grass lies flat before him while he breathes out.
+- a) A Full Chest. Snaps and rakes draw breath in: chest wider, 1, 2, 3, steam. Heavy: he lets it
+  out, a torn cone that lifts foes off their legs, rattles scrap off them. Light held: a growl held
+  low, foes in front lose ground step by step. Heavy held: reared up, one long howl he can turn;
+  they are pressed into one another. Big foe: its plates shake loose.
+- b) The Hills Answer. Heavy: he howls ahead; three breaths later the answer comes back from the far
+  side of the view, along the same line. Between the two they are crushed. He fights on meanwhile
+  and puts them there. Each landed light makes one more answer. Light held: short barks, short
+  answers. Heavy held: from both sides. Big foe: hit from behind, where it has no plates.
+- c) Hush. He growls and all sound goes: grass, leaves, foes stand still in fear for a moment, a
+  ring of quiet with torn edges, his own steps kick up no dust. In it each blow sets a crack in the
+  air. Heavy: the howl breaks the quiet, every crack bursts at once. Light held: he stalks in it.
+  Heavy held: the quiet drawn in to his jaws, then all of it. Big foe: does not fear, but hears
+  nothing behind it.
+
+8 pack: the Pack, never whole: eyes in the grass, prints that land, teeth for one blink
+look: 1 one pair of eyes near his heels. 2 three, the grass parts where they go, breath. 3 seven, a
+dark that moves at the edge, now and then a flank or a jaw, old scars, bone white teeth.
+- a) The Ring. They circle. Whoever steps back into the ring is torn and thrown in again. His blows
+  push foes out to it. Heavy: the ring closes a step, 1, 2, 3, until all is teeth. Light held: he
+  shoves, shoulder first. Heavy held: he joins them, one of the eyes, the ring runs, he breaks out
+  where he wants. Big foe: hamstrung, turns to each bite and shows him its back.
+- b) Heel. They run where he points: each light sends one straight through, low, a line of parting
+  grass; it comes back on the other side: next light from there, so blows cross. Heavy: all in one
+  row at once. Light held: they hold what they bit, it cannot step. Heavy held: a hunt from edge to
+  edge, he runs in front. Big foe: one at each leg.
+- c) The Oldest. Only one other, and it is huge: a head as big as he is, seen as far as the grass
+  hides it. Lights call it nearer: eyes, breath, jaw. Heavy: it bites once where he stood when he
+  leapt aside: he is the bait. Light held: he backs off, they follow him. Heavy held: it rises under
+  the dark, takes the whole field in one bite and is gone. Big foe: finally something bigger.
+  (never from under the ground: the vampire has that; it comes from the side, through the grass)
+
+in game later: sheet-room first; the body packs as the vampire's levels (assets/vampire,
+tool/derive/vampire_pack.zig). His old moves, tree words and sounds are named for removal then.
+the change (morph-wolf), ~64 ticks: t0 the cicadas stop, the shadow on the ground is already the
+wolf's; t8, 16, 24 three cracks, a limb each jumps to size; t30 the cape splits, rags go west; t38
+on fours, claws in the ground; t50 steam, the eyes open; t58 head up. Back, ~50: he shakes, fur
+leaves in tufts west, a man kneels, hands in the furrows, a breath, one cicada.
+sources (from knowledge unless named): bear and leg traps; steel left in old bison and boars; wolves
+bury bones, hunt by relays; Yellowstone studies (scratch/research/wolf-rounds.txt).

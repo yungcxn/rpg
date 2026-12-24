@@ -39,6 +39,12 @@ test('two wrap only when even 1x is too wide, four and more to stay clear', () =
   assert.deepStrictEqual(fit({ ...eight, count: 5, width: 2430 }), { row: 3, zoom: 4 });
 });
 
+test('three whole game views wrap before they fall to 1x', () => {
+  const views = { count: 3, cell: [320, 180], width: 1806, height: 620, dpr: 1 };
+  assert.deepStrictEqual(fit(views), { row: 2, zoom: 2 });
+  assert.deepStrictEqual(fit({ ...views, width: 2000 }), { row: 3, zoom: 2 });
+});
+
 test('a frame by the clock: the last one held, then the loop starts over', () => {
   const loop = { frames: 3, frame_ms: 33, hold: 500 };
   const seen = [-40, 0, 32, 33, 66, 98, 598, 599, 632].map(ms => frame_at(ms, loop));

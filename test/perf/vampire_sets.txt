@@ -1,4 +1,4 @@
-# perf scene: the vampire's sets at level 3 in a crowd of sixteen, the frames with the most drawn fx:
+# perf scene: the vampire's sets at level 3 in a crowd of seventeen, the frames with the most drawn fx:
 # thirty bats held then the rush, the whirl held then its blades shot, the swords' storm, the abyss
 pause
 tree bare
@@ -24,7 +24,7 @@ spawn collie 25 27
 tp 24 23
 tap left
 step 30
-expect mobs_awake=16
+expect mobs_awake=17
 perf open
 hold heavy
 step 110

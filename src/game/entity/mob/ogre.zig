@@ -18,14 +18,14 @@ pub const row = mob_kind.kind_row(.{
     .wreck_sound = .slam,
     .hp = 120,
     .poise = 6,
-    .senses = .{ .spot = fixed.sub(96), .give_up = fixed.sub(180) },
+    .senses = .{ .spot = fixed.sub(128), .give_up = fixed.sub(180) },
     .size = 32,
     .body = .{ 6, 4, 20, 26 },
     .base = .{ 6, 22, 20, 8 },
     .feet_dy = 13,
     .steep = 3,
-    .attacks = &[_]mob_kind.Attack{smash},
-    .death = 56,
+    .attacks = &[_]mob_kind.Attack{ smash, toss },
+    .death = 34,
     .run = fixed.sub(0.6),
     .own = true,
 });
@@ -42,6 +42,24 @@ const smash: mob_kind.Attack = .{
     .parry = false,
 };
 
+/// from afar the stump off his back flies to where the player stands, then he comes on foot
+pub const toss: mob_kind.Attack = .{
+    .reach = fixed.sub(120),
+    .from = fixed.sub(64),
+    .rest = 240,
+    .windup = 34,
+    .lock = 10,
+    .active = 4,
+    .recover = 30,
+    .speed = fixed.sub(0.2),
+    .harm = 20,
+    .parry = false,
+    .thrown = true,
+};
+
+/// ticks a foot of his takes
+pub const step_ticks = 14;
+
 /// what his row's phase says: he strikes, he walks onto the ground he broke, it holds him, he is
 /// out again and it gives no more
 pub const Phase = enum(u8) { strikes, goes, sunk, freed };
@@ -53,7 +71,9 @@ const breaks_most = Shield.hot_at + 1;
 const go_speed = fixed.sub(0.65);
 const go_ticks = 90;
 const over_it = fixed.sub(4);
-const sunk_ticks = 240;
+pub const sunk_ticks = 240;
+/// he goes down over the first of them
+pub const sinking_ticks = 10;
 /// the longest he waits in a move of his own
 pub const longest = sunk_ticks;
 
@@ -68,7 +88,7 @@ pub fn sunk(mobs: *const Mobs, i: usize) bool {
 /// after his turn: a club come down breaks the ground there; once the third blow on one spot has
 /// his shield hot he walks onto it
 pub fn acted(mobs: *Mobs, i: usize, event: ?entity_mob.Event) void {
-    if (event == .lunge) return strike_ground(mobs, i);
+    if (event == .lunge and !mobs.strike(i).thrown) return strike_ground(mobs, i);
     if (mobs.state[i] != .chase or phase_of(mobs, i) != .goes) return;
     mobs.state[i] = .own;
     mobs.timer[i] = go_ticks;
@@ -120,7 +140,8 @@ fn free(mobs: *Mobs, i: usize) void {
 /// the club and his fall into the ground; the rest of him waits for its sounds (mobs-sounds)
 pub fn sound(mobs: *const Mobs, i: usize, event: ?entity_mob.Event, _: u32) ?cue.Heard {
     const falls_in = sunk(mobs, i) and mobs.timer[i] == sunk_ticks;
-    return if (event == .lunge or falls_in) .{ .sound = .slam } else null;
+    const club = event == .lunge and !mobs.strike(i).thrown;
+    return if (club or falls_in) .{ .sound = .slam } else null;
 }
 
 const home = [2]i32{ 640, 480 };
@@ -158,6 +179,25 @@ fn out_again(mobs: *const Mobs) bool {
 fn at_side(mobs: *Mobs, spot: @Vector(2, i32), side: [2]i32) void {
     mobs.pos[0] = spot + fixed.from_px(side) - (mobs.feet(0) - mobs.pos[0]);
     mobs.state[0] = .chase;
+    mobs.own.at(0).rest = toss.rest;
+}
+
+test "from afar he throws once, comes on foot while that rests, near he never throws" {
+    const t = std.testing;
+    var mobs = Mobs.init(&.{home}, &.{.ogre});
+    const far = mobs.feet(0) + fixed.from_px(.{ 100, 0 });
+    mobs.state[0] = .chase;
+    try fight(&mobs, far, recovers);
+    try t.expect(mobs.strike(0).thrown);
+    try t.expectEqual(0, mobs.own.of(0).count);
+    try fight(&mobs, far, recovered);
+    try fight(&mobs, far, recovers);
+    try t.expect(!mobs.strike(0).thrown);
+    try t.expectEqual(1, mobs.own.of(0).count);
+    mobs = Mobs.init(&.{home}, &.{.ogre});
+    mobs.state[0] = .chase;
+    try fight(&mobs, mobs.feet(0) + fixed.from_px(.{ 56, 0 }), recovers);
+    try t.expect(!mobs.strike(0).thrown);
 }
 
 test "four blows on one spot, a side each, crack him hot; he walks onto it, sinks, climbs out" {

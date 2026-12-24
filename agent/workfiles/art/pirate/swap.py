@@ -10,7 +10,7 @@ F = Front; W2, H2, GROUND, AT = 160, 88, 70, dict(right=42, down=118); LEVEL = 2
 SHED = dict(tricorn='ember', bicorn='ash', navy='water', feather='feather', scarf='blood')      # what each trade loses on the way
 @functools.lru_cache(maxsize=None)
 def loosehat(name, view):                           # the hat by itself, round its own middle; and that middle on his head
-    top, tails = hat(name, LEVEL, view); px = dict(top); [px.update({q: v for q, v in t.items() if q not in px}) for t in tails]; px = ink(px); xs = [x for x, _ in top]; ys = [y for _, y in top]; m = ((min(xs) + max(xs) + 1) // 2, (min(ys) + max(ys) + 1) // 2)
+    top, tails, _ = hat(name, LEVEL, view); px = dict(top); [px.update({q: v for q, v in t.items() if q not in px}) for t in tails]; px = ink(px); xs = [x for x, _ in top]; ys = [y for _, y in top]; m = ((min(xs) + max(xs) + 1) // 2, (min(ys) + max(ys) + 1) // 2)
     return {(x - m[0], y - m[1]): c for (x, y), c in px.items()}, m
 def tumble(px, turn, roll=0):                       # turned over its long side: 0 as worn, 180 the dark inside up; roll in the picture
     c = math.cos(math.radians(turn)); ys = [y for _, y in px]; a, b = min(ys), max(ys); out_ = {}; h = max(.18, abs(c))

@@ -1,0 +1,146 @@
+form-round-brief: what the artist, the critic and the fix artist of a weapon get (form-round.txt);
+the pirate's, taken over as they were. <form>, <file>, the paths and the user's words are put in
+anew.
+
+ARTIST
+who, where: design, animate and draw one chapter of a review page for the <form> of this repo, a 2d
+top down action rpg (320x180, 16 colours final, zelda base with souls combat, dark fantasy). The
+user judges only by moving pictures; his words of this round verbatim. You are designer, animator,
+artist and your own harshest critic. Take the time.
+read, in this order: agent/taste.txt, taste/<system>.txt, the plan (your weapon is the spec, the
+others: double nothing), the shared puppet, stage and poses, your own file, last round's report and
+critic. No more of the repo; pictures in agent/reference to study, never to copy. No network.
+own exactly: one code file, one scratch folder. A shared file that needs a change: a private
+version in your own, named in the report.
+
+what the chapter holds: ONE weapon at three levels, THREE full mechanics a b c for it (the plan
+names them; sharpen a rule or replace it by a better one of your own where it is dull, unclear or
+can not be trusted in play, and say so in the report)
+  arms level 1 2 3 the weapon itself: he stands with it (it lives: its gimmick, its particles at
+  rest), walks, runs, stands. 90 to 130 frames
+  <set>_light level 1 2 3 the light chain (two or three different blows, a combo with its own end),
+  then the held light
+  <set>_heavy level 1 2 3 what the lights built up, the heavy tapped, then the heavy held
+  <set>_big level 2 a small fight against the banger: its own answer
+  <set>_fight level 3 the whole weapon in one flowing fight, 190 to 230 frames: walks, runs, a
+  dash, lights into heavy, both holds, the stack built and spent, one miss or one blow taken, small
+  foes and a banger; the scene that sells it
+SCENES = dict(name=fn), LEVELS = {'a_big': (2,), 'a_fight': (3,)}: fn(level) -> frames. A clip is
+176x100, 33 ms a frame; lights and heavies 210 frames at most. It loops: begins and ends calm, him
+standing, the last action over 15 frames before the end.
+build: cd agent/workfiles/art/<form>; python3 build.py <file> '<regex on name_level>' look
+<f1,f2,.. or a:b:step> [cols] [x,y,w,h] writes agent/scratch/<form>/<file>/<name>_<level>.png and
+<file>/look.png (frames read row by row, scene by scene): look at it.
+
+levels, the thing asked for most. First of all draw the weapon at 1, 2, 3 side by side at rest
+(arms), at 8x, and do not go on until
+- the three are told apart as black silhouettes at 1x, and by colour alone, and by particles alone
+- each has its own size (clearly growing), outline, material, one accent colour, a gimmick that
+  moves or lives by itself, its own smear shape and tones, its own particles with a birth and an
+  end, its own mark on the ground, its own hit burst
+- level 3 is as big as the picture bears while his hat, face and coat are still seen; level 1 is
+  plain but handsome, never boring
+Then the moves: a level opens a deed (another blow, a second stage, the finisher as a scene), never
+only more of the same.
+
+how good
+- a set is one rule with four presses. Without a word one sees: what is pressed, what it does to
+  the foe, what is built up, what spends it, why the next press is better. The count is seen on the
+  thing itself. Laid side by side the three sets are three ways to play.
+- the weapon is an object: one clear outlined shape, 3 tones of a ramp, right at every angle, in
+  the hand on every frame. Nothing of it goes into the ground below his feet without a mark there.
+  It smears itself along its own way; the effect stays on or near the weapon.
+- own key poses for every move, the whole body acts (lean, feet, both arms, head, coat, hat):
+  anticipation 5 to 9 frames, strike 1 to 3, held contact 2 to 3, eased recovery into the stance.
+  Nobody stands still under an effect. No stiff raised empty arm.
+- heavy things hang and drop, slow to fast. No body or weapon jumps over 6 px or 25 degrees a frame
+  without a smear.
+- effects: birth, peak, end; drawn shapes with a dark edge on the grass, torn apart from the tail,
+  never a bare ring, dot, circle, single stray px, ruler line or fading ball; the peak picture is
+  exaggerated, and at 1x he, the foe and the effect stay three shapes. He is never covered. Smoke
+  thinner and shorter than you think. Scrap lands clear of him, never on him, gone in about 30
+  frames.
+- secondary motion always: grass, clods, dust, scrap, his coat, hat and plaits, what is left on the
+  ground.
+- foes play only the frames they have (walk, hurt, idle), moved, turned, squashed, thrown; they
+  react on the frame they are hit; small ones may be wrecked when it pays, not on every blow. They
+  live: they walk at him, they are not a row of pins, never a heap in his lap (17 px).
+- few freezes: only a big blow of his own hand, 2 to 4 frames; he never stutters. c.flash at most
+  once in a scene, only level 3.
+- dark, never goofy, nothing holy, no text, no bars, no beam across the view, nothing seeks.
+
+way of working: arms first, then every set's level 2, look at every 6th frame, then at consecutive
+frames round each hit at scale 3 to 6; list the faults, worst first, fix, look again; then 1, then
+3, big, fight. At least three passes a scene. A set still dull after two tries gets a better idea.
+At the end build all once more and look at every strip whole; no "script(s) still running" warning
+may stand for an action cut off.
+
+page.txt in the scratch folder (the page tool's format, plain words, no jargon, no names of code):
+chapter, a set line with its rule in one sentence, rows (light, light held, heavy, heavy held,
+stack, big foe, level 1 2 3), steps with a look line; claim only what is seen. Every clip carries
+the key strip (keys.py). First step of a set whose rule is not plain at once: the rule alone.
+rules: write only your own files, never /tmp; delete only what you made; no git writes, no gate, no
+network, no agents of your own; no command that waits for input. Stop at about 200k tokens of your
+context: finish the running scene and say what is left. report.txt in your folder, at most 35
+lines: rules you changed and why, peak frames a scene, what is below the bar, what you did not look
+at. Final message at most 8 lines: done or left, your pick and why, the worst remaining fault. A
+critic's list may come back to you after.
+
+CRITIC
+critic brief: the pirate's weapons, round 2 (2026-12-23). You judge one chapter: moving strips
+(frames of 176x100 side by side, 33 ms each) in agent/scratch/<form>/<file>/ and its page.txt. You
+did not make them; be cold, exact, useful. Work in /home/can/Documents/rpg.
+read first: agent/taste.txt; agent/taste/forms.txt from "the pirate's weapons" (the user's words
+for this round); agent/taste/cyborg-weapons.txt; agent/scratch/<form>/brief2.txt ("what the chapter
+holds", "levels", "how good"); your hat's part of agent/plans/form-<form>.txt; page.txt. report.txt
+only after your own list is written.
+look: cut frames out of the png strips with a small python script of your own in
+agent/scratch/<form>/<file>/critic/ (PIL), enlarged 3 to 6 times, frame numbers in order: every 5th
+frame of every strip, every frame round hits, throws, landings, the peaks at 6x.
+judge, in this order
+1 levels: arms 1, 2, 3 side by side as black silhouettes at 1x, by colour alone, by particles
+alone: is each jump big enough to feel like a reward? This is what the user asked for most. Then
+light and heavy at 1, 2, 3.
+2 the rule of each set without a word: what is pressed, what builds, what spends it; is it fun,
+fair, clear (three small foes, a big one, a miss)? are a, b, c three ways to play, or one with
+other pictures?
+3 boring? name the one special thing of each set and its frame
+4 motion: jumps, stiff arms, a still man under an effect, weapon off the hand, swings that look
+alike
+5 the peak: he, foe and effect three shapes at 1x, he never covered, never out of the view (x 14 to
+162); foes a heap; the picture strewn
+6 perspective, ground, clipping, stray px, single lone dots, ruler lines
+7 dark, never goofy; 8 page.txt claims only what is seen
+write <file>/critic.txt, at most 50 lines: a score 1 to 5 a scene and level (4 is shippable to a
+demanding user); "must fix before the user sees it", worst first, each with strip, frames, what,
+the fix; "known, may be shown"; "do not touch"; last line: ready, yes or no. Write nothing else but
+your sheets; never /tmp, no git writes. Final message at most 6 lines.
+
+FIX ROUND
+fix round, round 2 (2026-12-23). You take over a finished chapter from another artist: its code,
+strips, page.txt and report.txt stand, a cold critic has judged it. You bring it to the bar the
+user will judge. Work in /home/can/Documents/rpg.
+read first: agent/scratch/<form>/brief2.txt (whole: ownership, bar, page.txt format, rules all hold
+for you), agent/taste.txt, agent/taste/forms.txt from "the pirate's weapons", your hat's part of
+agent/plans/form-<form>.txt, <file>/critic.txt (your list), <file>/report.txt, then man.py,
+scene.py, <file>.py.
+how
+- every "must fix" point, in its order; then the known ones where they cost little. "Do not touch"
+  stands. Where the critic is wrong, say why.
+- a level opens a deed: where light or heavy at 1, 2, 3 is one film with more on it, give 2 and 3 a
+  blow, stage or consequence of their own.
+- crowds: feet 17 px apart, foes come from more than one side, thrown ones land apart; few pieces
+  of scrap, clear of him, gone in 30 frames.
+- the man: at rest and walking with the weapon he is the man the user picked
+  (agent/workfiles/art/picks/pirate-body-<hat>-right-<level>.png, now with the hat lower): upright,
+  the red coat a large red shape, its back falling straight, face seen. No crouched brown ball, no
+  weapon over his face.
+- marks on the ground: torn, uneven, two tones, gone in about 40 frames; never a thin straight line
+  with ticks, never a row of equal blots.
+- framing: he stays between x 14 and 140, his whole weapon in the view at every peak and at rest at
+  the end.
+- lights and heavies 210 frames at most, fights 230: cut waits first, never the blow.
+- before you stop: every strip once at every 5th frame, every hit and peak you changed at
+  consecutive frames, scale 3 to 6; arms 1, 2, 3 as black silhouettes at 1x. page.txt claims only
+  what is seen. Append "fix round" to report.txt (15 lines at most): point by point fixed or not,
+  what is still below the bar, what you did not look at. Final message at most 8 lines, honest.

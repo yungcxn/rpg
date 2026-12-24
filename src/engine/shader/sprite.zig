@@ -70,16 +70,29 @@ pub fn at(s: layout.Sprite) @Vector(2, f32) {
     return .{ @floor(s.x), @floor(s.y) };
 }
 
-/// a sprite's size in tiles and px and its animation phase (by where it stands)
-pub const Shape = struct { w: u32, h: u32, px: @Vector(2, f32), phase: u32 };
+/// a sprite's size in tiles and px, the px drawn of it from its top left on (a buried one's end at
+/// its feet) and its animation phase (by where it stands)
+pub const Shape = struct {
+    w: u32,
+    h: u32,
+    px: @Vector(2, f32),
+    drawn: @Vector(2, f32),
+    phase: u32,
+};
 
 pub fn shape(s: layout.Sprite) Shape {
     const w = layout.get(layout.Size, "w", s.size);
     const h = layout.get(layout.Size, "h", s.size);
+    const still = layout.get(layout.Cell, "frames_minus1", s.cell) == 0;
+    const buried = still and layout.get(layout.Cell, "axis_y", s.cell) != 0;
+    const w_px: f32 = @floatFromInt(w * layout.tile_px);
+    const h_px: f32 = @floatFromInt(h * layout.tile_px);
+    const under: f32 = if (buried) layout.get_float(layout.Size, "feet_up", s.size) else 0;
     return .{
         .w = w,
         .h = h,
-        .px = .{ @floatFromInt(w * layout.tile_px), @floatFromInt(h * layout.tile_px) },
+        .px = .{ w_px, h_px },
+        .drawn = .{ w_px, h_px - under },
         .phase = @intFromFloat(@abs(s.x + s.y) / layout.tile_px),
     };
 }

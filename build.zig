@@ -23,7 +23,21 @@ pub fn build(b: *std.Build) void {
     const pngs = derive(b, libs, engine.host);
     const bakers = bake(b, libs, engine.host, pngs);
     const recipes = recipes_module(b, engine.game);
-    const game_roots = GameRoots{ .libs = libs, .blobs = bakers.blobs, .engine = engine.game };
+    const grids = b.addObject(.{
+        .name = "overworld_grids",
+        .root_module = b.createModule(.{
+            .root_source_file = bakers.grids,
+            .target = target,
+            .optimize = .fast,
+            .pic = true,
+        }),
+    });
+    const game_roots = GameRoots{
+        .libs = libs,
+        .blobs = bakers.blobs,
+        .grids = grids,
+        .engine = engine.game,
+    };
     const game = game_roots.module(b, recipes, "src/game/main.zig", target, optimize);
     const sim = game_roots.module(b, recipes, "src/game/sim.zig", target, optimize);
     const library = game_roots.module(b, recipes, "src/game/lib.zig", target, optimize);
@@ -276,6 +290,8 @@ const Blobs = struct {
 
 const Bakers = struct {
     blobs: Blobs,
+    // the zig root of the overworld's tile grids, linked beside the blobs
+    grids: std.Build.LazyPath,
     derive: *std.Build.Module,
     sheet: *std.Build.Module,
     menu: *std.Build.Module,
@@ -318,6 +334,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     run_ink.addFileArg(pngs.sheet);
 
     const recipes = recipes_module(b, engine);
+    const world = overworld(b, libs, engine, recipes, sheet_bin);
     const run_sfx = run_tool(b, "sfx", host_module(b, "tool/sfx.zig", .debug, &.{
         .{ .name = "recipe", .module = recipes },
         engine.get("audio/adpcm.zig"),
@@ -341,11 +358,12 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .ink = run_ink.addOutputFileArg("ink.bin"),
             .spots = run_spots.addOutputFileArg("spots.bin"),
             .sfx_adpcm = run_sfx.addOutputFileArg("sfx.adpcm"),
-            .overworld = overworld(b, libs, engine, recipes, sheet_bin),
+            .overworld = world.lists,
             .blade_pack = pngs.blade_pack,
             .mob_pack = pngs.mob_pack,
             .vampire_pack = pngs.vampire_pack,
         },
+        .grids = world.grids,
         .derive = pngs.tool,
         .sheet = sheet_tool,
         .menu = menu_tool,
@@ -353,15 +371,18 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     };
 }
 
-// map.zig runs natively in tool/overworld.zig, the game embeds its blob; the tool roots a host
-// sim, but analysis is lazy: the map reaches the sheet blob alone (tile emptiness)
+const OverworldFiles = struct { lists: std.Build.LazyPath, grids: std.Build.LazyPath };
+
+// map.zig runs natively in tool/overworld.zig, the game embeds its lists and links its grids; the
+// tool roots a host sim, but analysis is lazy: the map reaches the sheet blob alone (tile
+// emptiness)
 fn overworld(
     b: *std.Build,
     libs: Libs,
     engine: tools_engine.Table,
     recipes: *std.Build.Module,
     sheet_bin: std.Build.LazyPath,
-) std.Build.LazyPath {
+) OverworldFiles {
     const sim_host = b.createModule(.{
         .root_source_file = b.path("src/game/sim.zig"),
         .imports = &.{
@@ -378,7 +399,10 @@ fn overworld(
         .{ .name = "blob", .module = libs.blob },
         .{ .name = "sim", .module = sim_host },
     }));
-    return run.addOutputFileArg("overworld.bin");
+    return .{
+        .lists = run.addOutputFileArg("overworld.bin"),
+        .grids = run.addOutputDirectoryArg("grids").path(b, "grids.zig"),
+    };
 }
 
 const EngineTables = struct {
@@ -434,6 +458,7 @@ fn recipes_module(b: *std.Build, engine: tools_engine.Table) *std.Build.Module {
 const GameRoots = struct {
     libs: Libs,
     blobs: Blobs,
+    grids: *std.Build.Step.Compile,
     engine: tools_engine.Table,
 
     fn module(
@@ -459,6 +484,7 @@ const GameRoots = struct {
         });
         tools_engine.import_all(roots.engine, m);
         roots.blobs.embed(m);
+        m.addObject(roots.grids);
         return m;
     }
 };
@@ -641,6 +667,7 @@ fn twin(b: *std.Build, m: *std.Build.Module, optimize: std.lang.Optimize) *std.B
     for (m.import_table.keys(), m.import_table.values()) |key, module| {
         copy.addImport(key, module);
     }
+    copy.link_objects = m.link_objects.clone(b.allocator) catch @panic("OOM");
     return copy;
 }
 

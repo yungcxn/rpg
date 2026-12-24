@@ -4,11 +4,12 @@ const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Player = @import("../Player.zig");
 const fight_form = @import("../fight/form.zig");
-const overworld = &@import("../overworld.zig").built;
+const game_overworld = @import("../overworld.zig");
+const solid = &game_overworld.grids.solid;
 
 test "no ring in the left hand: the morph key changes nothing and says so" {
-    var player = Player.init(fixed.from_px(overworld.spawn));
-    player.update(.{ .morph = true }, &overworld.solid);
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    player.update(.{ .morph = true }, solid);
     try std.testing.expect(player.events.no_ring and player.mode == .idle);
     try std.testing.expect(player.form == .human);
     try std.testing.expect(!player.events.morphing);
@@ -16,25 +17,25 @@ test "no ring in the left hand: the morph key changes nothing and says so" {
 
 test "a tap with a ring changes into its form, a tap changes back, ring or not" {
     for ([_]fight_form.Id{ .wolf, .cyborg }) |id| {
-        var player = Player.init(fixed.from_px(overworld.spawn));
-        player.update(.{ .morph = true, .ring = id }, &overworld.solid);
+        var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+        player.update(.{ .morph = true, .ring = id }, solid);
         try std.testing.expectEqual(id, player.morph_to);
         try std.testing.expect(player.invulnerable());
-        while (player.mode == .morph) player.update(.{}, &overworld.solid);
+        while (player.mode == .morph) player.update(.{}, solid);
         try std.testing.expectEqual(id, player.form);
-        player.update(.{ .morph = true }, &overworld.solid);
+        player.update(.{ .morph = true }, solid);
         try std.testing.expect(!player.events.no_ring);
         try std.testing.expectEqual(fight_form.Id.human, player.morph_to);
-        while (player.mode == .morph) player.update(.{}, &overworld.solid);
+        while (player.mode == .morph) player.update(.{}, solid);
         try std.testing.expectEqual(fight_form.Id.human, player.form);
     }
 }
 
 test "a ring changed mid change, or a push, never turns the change" {
-    var player = Player.init(fixed.from_px(overworld.spawn));
-    player.update(.{ .morph = true, .ring = .wolf }, &overworld.solid);
-    for (0..5) |_| player.update(.{ .ring = .cyborg, .x = 1, .morph = true }, &overworld.solid);
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    player.update(.{ .morph = true, .ring = .wolf }, solid);
+    for (0..5) |_| player.update(.{ .ring = .cyborg, .x = 1, .morph = true }, solid);
     try std.testing.expectEqual(fight_form.Id.wolf, player.morph_to);
-    while (player.mode == .morph) player.update(.{ .ring = .cyborg }, &overworld.solid);
+    while (player.mode == .morph) player.update(.{ .ring = .cyborg }, solid);
     try std.testing.expectEqual(fight_form.Id.wolf, player.form);
 }

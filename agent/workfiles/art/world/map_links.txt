@@ -1,7 +1,8 @@
-the giant woods: a step from one tile to the other, both ways (tiles x y)
-276 561  276 524
-180 432  180 467
-513 453  513 417
-516 348  516 380
-750 561  750 526
-864 432  864 462
+the giant woods: a step from one tile to the other, both ways (tiles x y). what stands there (ends.txt):
+ring: he goes in to the north, its foot row is y + 1. trunk: to the south, its corner row is y + 2
+276 559 ring  276 524 trunk
+188 427 ring  188 466 ring
+513 451 ring  513 417 trunk
+508 345 ring  508 379 ring
+750 558 ring  750 526 trunk
+856 427 ring  856 461 ring

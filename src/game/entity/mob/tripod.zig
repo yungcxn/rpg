@@ -155,8 +155,8 @@ pub const Row = struct {
     lost: u8 = 0,
     // where the beam points, in subpixels
     beam: @Vector(2, i32) = .{ 0, 0 },
-    goal: u16 = 0,
-    step: u16 = 0,
+    goal: u32 = 0,
+    step: u32 = 0,
     spent: bool = false,
     legs: u8 = 0,
     leg_clock: u8 = 0,

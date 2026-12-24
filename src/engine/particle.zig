@@ -5,8 +5,8 @@ const Rng = @import("engine:Rng.zig");
 const fixed = @import("engine:fixed.zig");
 const wind = @import("engine:shader/wind.zig");
 
-// fixed point state, packed to what it must hold: ground x, y and the height in 1/32 px
-// (u16 holds a 2048 x 2048 px map), speeds in 1/256 px a tick (i16, up to 128 px)
+// fixed point state, packed to what it must hold: ground x, y in 1/32 px over a map of any size,
+// the height in 1/32 px (u16, up to 2048 px), speeds in 1/256 px a tick (i16, up to 128 px)
 pub const pos_one = 32;
 pub const vel_one = 256;
 const vel_per_pos = vel_one / pos_one;
@@ -78,9 +78,8 @@ fn to_pos(px: f32) u16 {
 }
 
 // subpixels to the pool's ground units, the nearest
-fn pos_of(subpixels: i32) u16 {
-    const pos = @divFloor(subpixels + sub_per_pos / 2, sub_per_pos);
-    return @intCast(std.math.clamp(pos, 0, std.math.maxInt(u16)));
+fn pos_of(subpixels: i32) u32 {
+    return @intCast(@max(0, @divFloor(subpixels + sub_per_pos / 2, sub_per_pos)));
 }
 
 fn to_vel(px_per_tick: f32) i16 {
@@ -88,9 +87,8 @@ fn to_vel(px_per_tick: f32) i16 {
     return @intFromFloat(std.math.clamp(@round(px_per_tick * vel_one), -limit, limit));
 }
 
-fn moved(pos: u16, speed: i32) u16 {
-    const target = @as(i32, pos) + @divTrunc(speed, vel_per_pos);
-    return @intCast(std.math.clamp(target, 0, std.math.maxInt(u16)));
+fn moved(pos: u32, speed: i32) u32 {
+    return @intCast(@max(0, @as(i32, @intCast(pos)) + @divTrunc(speed, vel_per_pos)));
 }
 
 // `specs` is an EnumArray over Id whose specs hold, per kind: life [2]u8 (ticks, both ends
@@ -138,7 +136,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
         const Self = @This();
 
         // a step's touchdowns: falls and bounces reaching the ground, at ground x, y
-        pub const Touch = struct { x: u16, y: u16, kind: Id };
+        pub const Touch = struct { x: u32, y: u32, kind: Id };
         pub const Touches = struct {
             at: [max]Touch = undefined,
             n: u8 = 0,
@@ -148,8 +146,8 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
             }
         };
 
-        x: [max]u16 = undefined,
-        y: [max]u16 = undefined,
+        x: [max]u32 = undefined,
+        y: [max]u32 = undefined,
         z: [max]u16 = undefined,
         vx: [max]i16 = undefined,
         vy: [max]i16 = undefined,
@@ -196,7 +194,7 @@ pub fn Pool(comptime Id: type, comptime specs: anytype, comptime max: u8) type {
             self.put(kind, pos_of(at[0]), pos_of(at[1]), to_pos(z), vel);
         }
 
-        fn put(self: *Self, kind: Id, x: u16, y: u16, z: u16, vel: [3]f32) void {
+        fn put(self: *Self, kind: Id, x: u32, y: u32, z: u16, vel: [3]f32) void {
             if (self.n == max) return;
 
             const spec = specs.getPtrConst(kind);
@@ -470,8 +468,8 @@ test "the pool: no more than max, same seed same particles, the dead leave in or
     try t.expectEqual(@as(usize, 2), pool.n);
     try t.expectEqual(TestId.mote, pool.kind[0]);
     try t.expectEqual(TestId.ember, pool.kind[1]);
-    // the packed pool: 16 bytes a particle beside the count, the rng and the tick
-    try t.expectEqual(16, (@sizeOf(TestPool) - 12) / test_max);
+    // the packed pool: 20 bytes a particle beside the count, the rng and the tick
+    try t.expectEqual(20, (@sizeOf(TestPool) - 12) / test_max);
 }
 
 test "light things ride the one wind: west on the breeze, faster in a gust" {
@@ -517,6 +515,17 @@ test "a fling lines its drops up fastest first, and they come down the slowest f
         slowest_before = slowest_flying;
     }
     try t.expectEqual(@as(usize, 0), pool.count(.drop));
+}
+
+test "a particle far down a big map stays where it was put and moves on" {
+    const t = std.testing;
+    var pool: TestPool = .{};
+    pool.seed(1);
+    pool.emit(.mote, fixed.from_px(.{ 16_000, 15_000 }), 0, .{ 1, -1, 0 });
+    try t.expectEqual([2]f32{ 16_000, 15_000 }, pool.ground(0));
+    _ = pool.stepped(0);
+    const at = pool.ground(0);
+    try t.expect(at[0] > 16_000 and at[0] < 16_002 and at[1] < 15_000 and at[1] > 14_998);
 }
 
 test "a ring spreads at even turns, every other one short, across the screen or the ground" {

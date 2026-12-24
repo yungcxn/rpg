@@ -62,12 +62,10 @@ memcpy src/engine/Renderer/Probe.zig Probe.finish 1
 memcpy src/engine/Renderer/Resources.zig Resources.upload 1
 memcpy src/engine/Renderer/vk_result.zig vk_result.require_success 1
 memcpy src/game/card/Homesick/Rewind.zig card.Homesick.Rewind.upto 1
-memcpy src/game/entity/Mobs.zig entity.Mobs.init 2
 memcpy src/game/Game.zig Game.init_plain 1
 memcpy src/game/Game.zig Game.init_with 1
 memcpy src/game/main.zig main.main 3
 memcpy src/game/Session.zig Session.init 1
-memcpy src/game/system/weapon/Hedgecutter.zig system.weapon.Hedgecutter.fenced 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.band 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.pockets 1
 memcpy src/game/view/ui/binder.zig view.ui.binder.words 1
@@ -90,7 +88,6 @@ memset src/game/main.zig main.touch_stack 1
 memset src/game/overworld/terrain.zig overworld.terrain.column_heights 1
 memset src/game/Session.zig Session.finish 1
 memset src/game/Session.zig Session.init 3
-memset src/game/system/world/cloud.zig system.world.cloud.step 1
 memset src/game/world/Clouds.zig world.Clouds.step 1
 sincosf src/engine/daylight.zig daylight.sun_shadow 1
 sincosf src/engine/fixed.zig fixed.turn_of 1

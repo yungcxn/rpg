@@ -49,6 +49,9 @@ const kind_files = struct {
     pub const kite = @import("mob/kite.zig");
     pub const pigeonhole = @import("mob/pigeonhole.zig");
     pub const ogre = @import("mob/ogre.zig");
+    pub const cobra = @import("mob/cobra.zig");
+    pub const suit = @import("mob/suit.zig");
+    pub const demon = @import("mob/demon.zig");
 };
 pub const Kind = std.meta.DeclEnum(kind_files);
 

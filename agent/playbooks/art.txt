@@ -160,10 +160,15 @@ shading. Centers of mass and weapon tips travel on smooth curves.
   mockup.
 - the page, reading the answer back, what is still open: playbooks/review.txt.
 
-7. ship: art cells and timing, px regions, live tests, a golden image if the look should stay. The
-   picked strip goes to agent/workfiles/art/picks/<asset>-<move>.png as the user saw it (native
-   res, indexed; a new pick replaces the old). The verdict goes to taste/<system>.txt in the user's
-   words, the decision to kb/design/<system>.txt.
+7. ship as is (the user 2026-12-23: "try to bring your reviews AS IS in the game. no backdraws at
+   all. maybe color requirements but try to bring the rest in and discuss with me the drawbacks"):
+   the picked strip is the spec, its frames, timing, smears, particles and marks, compared by a
+   script frame for frame. What can not come over one to one is a question with what it costs and
+   what would take its place, before it is changed, never a line in a report after. Then: art cells
+   and timing, px regions, live tests, a golden image if the look should stay. The picked strip
+   goes to agent/workfiles/art/picks/<asset>-<move>.png as the user saw it (native res, indexed; a
+   new pick replaces the old). The verdict goes to taste/<system>.txt in the user's words, the
+   decision to kb/design/<system>.txt.
 
 8. learn: a miss of the critic goes to the never again list, the check that would have caught it
    into this playbook; a pattern seen across systems into taste.txt.

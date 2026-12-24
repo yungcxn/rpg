@@ -55,6 +55,9 @@ const kind_files = std.EnumArray(entity_mob.Kind, type).init(.{
     .kite = @import("mob/kite.zig"),
     .pigeonhole = @import("mob/pigeonhole.zig"),
     .ogre = @import("mob/ogre.zig"),
+    .cobra = @import("mob/cobra.zig"),
+    .suit = @import("mob/suit.zig"),
+    .demon = @import("mob/demon.zig"),
 });
 
 pub const eye = eye: {
@@ -103,18 +106,53 @@ pub const bar_w = 10;
 pub const bar_dy = 2;
 pub const fade_ticks = 16;
 
-pub fn sprite(game: *const Game, i: usize) layout.Sprite {
-    const seen: MobSeen = .{
+fn seen_of(game: *const Game) MobSeen {
+    return .{
         .mobs = &game.mobs,
+        .statuses = &game.statuses,
         .tick = game.tick,
         .player = &game.player,
         .grip = game.grip,
     };
+}
+
+pub fn sprite(game: *const Game, i: usize) layout.Sprite {
+    const seen = seen_of(game);
     return switch (game.mobs.kind[i]) {
         inline else => |kind| if (comptime is_packed(kind))
             posed.sprite(kind, &game.mobs, i, kind_files.get(kind).stance(seen, i))
         else
             kind_files.get(kind).sprite(seen, i),
+    };
+}
+
+/// px of mob i under the ground: its bar and signs come down by as much
+pub fn deep(game: *const Game, i: usize) f32 {
+    return switch (game.mobs.kind[i]) {
+        inline else => |kind| if (comptime is_packed(kind))
+            @floatFromInt(kind_files.get(kind).stance(seen_of(game), i).deep)
+        else
+            0,
+    };
+}
+
+/// what a mob's file draws beside its body: the ground it broke, its sweep
+pub fn add_beside(sorted: *Sorted, game: *const Game, i: usize) void {
+    switch (game.mobs.kind[i]) {
+        inline else => |kind| {
+            const file = kind_files.get(kind);
+            if (@hasDecl(file, "add")) file.add(sorted, seen_of(game), i);
+        },
+    }
+}
+
+/// a layer of its own body over it: it moves and is tinted with it
+pub fn skin(game: *const Game, i: usize) ?layout.Sprite {
+    return switch (game.mobs.kind[i]) {
+        inline else => |kind| {
+            const file = kind_files.get(kind);
+            return if (@hasDecl(file, "skin")) file.skin(seen_of(game), i) else null;
+        },
     };
 }
 
@@ -327,8 +365,8 @@ fn crab_heard(
             0,
             target,
             tick,
-            &game_overworld.built.solid,
-            &game_overworld.built.cover,
+            &game_overworld.grids.solid,
+            &game_overworld.grids.cover,
         );
         slot.* = if (entity_mob_crab.sound(mobs, 0, event, tick)) |heard| heard.sound else null;
     }

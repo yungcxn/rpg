@@ -18,13 +18,14 @@ const Form = @import("Form.zig");
 const fight_form = @import("../fight/form.zig");
 const branch = @import("../fight/branch.zig");
 const player_look = @import("look.zig");
-const overworld = &@import("../overworld.zig").built;
+const game_overworld = @import("../overworld.zig");
+const solid = &game_overworld.grids.solid;
 
 test "walk animation cycles six frames" {
-    var player = Player.init(fixed.from_px(overworld.spawn));
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     var seen: [6]bool = @splat(false);
     for (0..6 * Player.walk_frame_ticks) |_| {
-        player.update(.{ .x = 1 }, &overworld.solid);
+        player.update(.{ .x = 1 }, solid);
         seen[player_look.frame(&player)] = true;
     }
     for (seen) |s| try std.testing.expect(s);
@@ -32,20 +33,20 @@ test "walk animation cycles six frames" {
 
 test "the run shows its own strip, six frames at five ticks, the walk its own" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_px(overworld.spawn));
-    player.update(.{ .x = 1, .run = true }, &overworld.solid);
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
+    player.update(.{ .x = 1, .run = true }, solid);
     try testing.expectEqual(Player.Mode.run, player.mode);
     try testing.expectEqual(art_player.run.get(.right), player_look.strip(&player));
     var seen: [6]bool = @splat(false);
     for (0..6 * Player.run_frame_ticks) |_| {
-        player.update(.{ .x = 1, .run = true }, &overworld.solid);
+        player.update(.{ .x = 1, .run = true }, solid);
         seen[player_look.frame(&player)] = true;
     }
     for (seen) |s| try testing.expect(s);
-    player.update(.{ .x = 1 }, &overworld.solid);
+    player.update(.{ .x = 1 }, solid);
     try testing.expectEqual(art_player.move.get(.right), player_look.strip(&player));
     player.form = .wolf;
-    player.update(.{ .x = 1, .run = true }, &overworld.solid);
+    player.update(.{ .x = 1, .run = true }, solid);
     try testing.expectEqual(
         art_form_wolf.levels[0].look.run.get(.right),
         player_look.strip(&player),
@@ -53,7 +54,7 @@ test "the run shows its own strip, six frames at five ticks, the walk its own" {
 }
 
 test "the wolf idles slower than the traveler" {
-    var player = Player.init(fixed.from_px(overworld.spawn));
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     player.form = .wolf;
     player.mode = .idle;
     player.mode_ticks = player_pace.idle_frame_ticks;
@@ -67,10 +68,10 @@ test "the wolf idles slower than the traveler" {
 
 test "drawn between ticks: even steps on a 180 hz display, no blend across a jump" {
     const testing = std.testing;
-    var player = Player.init(fixed.from_px(overworld.spawn));
+    var player = Player.init(fixed.from_px(game_overworld.built.spawn));
     var last: ?f32 = null;
     for (0..10) |_| {
-        player.update(.{ .x = 1 }, &overworld.solid);
+        player.update(.{ .x = 1 }, solid);
         for (0..3) |k| {
             const x = player_look.sprite_at(&player, @as(f32, @floatFromInt(k)) / 3).x;
             if (last) |l| try testing.expectApproxEqAbs(
@@ -433,7 +434,7 @@ test "the wolf's overlays: claws for its claws and howl, a two paw rake for the 
 test "the wolf draws the cells of the skill tree's scariness level in every action" {
     inline for (0..8) |scariness| {
         const cells = art_form_wolf.at(scariness);
-        var player = Player.init(fixed.from_px(overworld.spawn));
+        var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = .wolf;
         player.scariness = scariness;
         player.mode = .idle;
@@ -454,12 +455,12 @@ test "the wolf draws the cells of the skill tree's scariness level in every acti
 
 test "every mode of every form shows a frame its strip has, the whole dash through" {
     for (std.enums.values(fight_form.Id)) |id| {
-        var player = Player.init(fixed.from_px(overworld.spawn));
+        var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = id;
-        player.update(.{ .press = .roll, .x = 1 }, &overworld.solid);
+        player.update(.{ .press = .roll, .x = 1 }, solid);
         var seen: [16]bool = @splat(false);
         const frames = player_look.strip(&player).frames;
-        while (player.mode == .roll) : (player.update(.{ .x = 1 }, &overworld.solid)) {
+        while (player.mode == .roll) : (player.update(.{ .x = 1 }, solid)) {
             try std.testing.expect(player_look.frame(&player) < player_look.strip(&player).frames);
             seen[player_look.frame(&player)] = true;
         }
@@ -567,7 +568,7 @@ test "ebur: the wind up draws nock, half, full; off a held draw the release star
 
 test "every move of every set of the vampire draws a frame of his own at every body level" {
     for (std.enums.values(@FieldType(@FieldType(Player, "sets"), "set"))) |set| {
-        var player = Player.init(fixed.from_px(overworld.spawn));
+        var player = Player.init(fixed.from_px(game_overworld.built.spawn));
         player.form = .vampire;
         player.sets.set = set;
         player.mode = .attack;

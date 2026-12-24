@@ -65,24 +65,24 @@ pub fn holding(self: *const Hedgecutter) bool {
     return false;
 }
 
-pub fn fence(self: *const Hedgecutter, solid: *world_grid.Tiles.Solid) void {
+/// the tiles risen brambles hold that are free in `solid`: closed to the mobs alone
+pub fn brambles(
+    self: *const Hedgecutter,
+    solid: *const world_grid.Tiles.Solid,
+    out: *[max * tiles]u32,
+) []const u32 {
+    var n: usize = 0;
     for (self.walls.items) |wall| {
         if (!wall.holds()) continue;
         var up_tiles = wall.up.iterator(.{});
-        while (up_tiles.next()) |k| solid.set(tile_index(wall.at[k]));
+        while (up_tiles.next()) |k| {
+            const tile = tile_index(wall.at[k]);
+            if (solid.isSet(tile)) continue;
+            out[n] = @intCast(tile);
+            n += 1;
+        }
     }
-}
-
-/// `solid` as the mobs meet it: while a wall holds, a copy in `out` with its brambles set
-pub fn fenced(
-    self: *const Hedgecutter,
-    solid: *const world_grid.Tiles.Solid,
-    out: *world_grid.Tiles.Solid,
-) *const world_grid.Tiles.Solid {
-    if (!self.holding()) return solid;
-    out.* = solid.*;
-    self.fence(out);
-    return out;
+    return out[0..n];
 }
 
 /// a honing finisher's blade `box` lays the line across the way the player faces, on the free
@@ -104,7 +104,7 @@ pub fn raise(self: *Hedgecutter, scene: Scene, box: [4]i32) void {
         const at = [2]u16{ @intCast(tile[0]), @intCast(tile[1]) };
         wall.at[k] = at;
         const i = tile_index(at);
-        if (!scene.solid.isSet(i) and !game_overworld.built.shallow.isSet(i)) wall.waiting.set(k);
+        if (!scene.solid.isSet(i) and !game_overworld.grids.shallow.isSet(i)) wall.waiting.set(k);
     }
     if (wall.waiting.count() == 0) return;
     rise_clear(scene, &wall);

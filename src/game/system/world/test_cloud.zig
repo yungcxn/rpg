@@ -13,8 +13,8 @@ const world_grid = @import("../../world/grid.zig");
 const wind = @import("engine:shader/wind.zig");
 // a tile of tall plants with open ground round it
 fn tall_tile() @Vector(2, f32) {
-    const world = &game_overworld.built;
-    for (world.tall, 0..) |plant, i| if (plant != .none and !world.cover.isSet(i)) {
+    const grids = game_overworld.grids;
+    for (grids.tall, 0..) |plant, i| if (plant != .none and !grids.cover.isSet(i)) {
         const tx: f32 = @floatFromInt(i % world_grid.w);
         const ty: f32 = @floatFromInt(i / world_grid.w);
         return .{ tx * 16 + 8, ty * 16 + 8 };
@@ -77,11 +77,11 @@ fn mist_step(dir: input_control.Action, start: u32) Step {
 
 // the middle of a run of 16 open tiles in a row
 fn open_spot() @Vector(2, f32) {
-    const world = &game_overworld.built;
+    const grids = game_overworld.grids;
     for (8..world_grid.h - 8) |tile_y| {
         var run: usize = 0;
         for (8..world_grid.w - 8) |tile_x| {
-            run = if (world.solid.isSet(tile_y * world_grid.w + tile_x)) 0 else run + 1;
+            run = if (grids.solid.isSet(tile_y * world_grid.w + tile_x)) 0 else run + 1;
             if (run == 16) return .{ @floatFromInt((tile_x - 8) * 16), @floatFromInt(tile_y * 16) };
         }
     }
@@ -110,6 +110,7 @@ test "the bang blows its cone clear and leaves a dust front at its far edge" {
     const middle = fixed.to_float(game.mobs.middle(i));
     const cone = fixed.to_float(game.mobs.blasters.cone(i));
     const inside = @Vector(2, f32){ middle[0] + cone[0] * 32, middle[1] + cone[1] * 32 };
+    game.clouds.follow(inside);
     system_world_cloud.puff(&game.clouds, .smoke, inside, Clouds.most);
     try t.expect(game.clouds.density_at(.smoke, inside) > 0);
     system_world_cloud.bang(game.make_scene(), i);
