@@ -504,11 +504,14 @@ class Sod:
             for q in range(-2, round(s.shown) + 60):
                 p = s.over(q) if s.over else None; X, z = s.shift(q), int(max(0, s.up(q)) + .5); X = q + X
                 if (q < 0 or q >= s.shown) and p is None: continue
-                m = max(1, round(s.shown)); a, b = (round(s.edge(m - q % m if q > m * 1.1 else min(q, m * .5), g_)) for g_ in (True, False)) if s.over else (round(s.edge(q % m, g_)) for g_ in (True, False)); tail = max(0, 1 - max(0, q - endq + 12) / 12) * min(1, (q - topq + 4) / 9) if s.over else 1; a, b = round(a * tail), round(b * tail);  d = z - old; old = z; back = p == 'back'
+                m = max(1, round(s.shown)); a, b = (round(s.edge(m - q % m if q > m * 1.1 else min(q, m * .5), g_)) for g_ in (True, False)) if s.over else (round(s.edge(q % m, g_)) for g_ in (True, False)); tail = max(0, 1 - max(0, q - endq + 12) / 12) * min(1, (q - topq + 4) / 9) if s.over else 1; a, b = round((a + (p == 'back') * (soft(q * 1.5, 40, s.seed) - .45) * 7) * tail), round((b + (p == 'back') * (soft(q * 1.4, 60, s.seed) - .45) * 6) * tail);  d = z - old; old = z; back = p == 'back'
                 if z < 1 and not back: continue
                 for v in range(-a, b + 1):
                     n_ = noise2(q, v, s.seed); m_ = soft(q * .8, v * 1.4, s.seed + 3)
+                    if back and abs(d) < .8 and s.up(q) < 9 and soft(q * .45 + 9, v * .8, s.seed + 8) > .7: top[round(X) * f, round(v - z)] = 'g' if n_ > .4 else 'l'; continue      # sods that lie grass up again
                     top[round(X) * f, round(v - z)] = (('o' if m_ > .72 and n_ > .3 else 'u' if m_ > .36 else 'w') if d > .5 else ('w' if m_ > .4 else 'k') if d < -.8 else 'u' if m_ > .5 or n_ > .85 else 'w') if back else ('g' if (n_ > .3 or m_ > .6) and z < crest * .82 or n_ > .85 else 'l')
+                if back and tail > .4 and noise2(q // 3, 4, s.seed) > .35:      # the grass it was looks out from under its rim
+                    for e in range(1, 2 + int(3 * noise2(q, 5, s.seed))): top.setdefault((round(X) * f, round(-a - z - e)), 'l' if e > 1 else 'g')
                 th = 1 + lv + int(noise2(q // 2, 9, s.seed) * 3)
                 for e in range(1, th + 1):          # the torn edge toward us: earth, roots hanging
                     if b - z + e <= b + 1: top[round(X) * f, round(b - z + e)] = 'u' if e < 2 or (e == th and q % 3 == 0) else 'w'
@@ -629,7 +632,7 @@ def pit(c, G):                                      # one leg in the hole: it st
 def c_fight(l):
     c = Stage(176, 100); me = Claws(c, 40, 64, l); a = Mob(c, 112, 65).nears(me, 50, .5); b = Mob(c, 158, 57); d = Mob(c, -14, 68); G = Mob(c, 236, 65, True); e = Mob(c, 200, 70)
     def s():
-        yield from me.stand(3); stick(1); press('light'); d.way = (52, 68); d.speed = 1.9; say('he ploughs in, the sod lies loose behind him'); yield from plough(me, 52, 3.4); a.way = b.way = None; spent(me); stick(-1); say('and back, through the one who came after'); d.way = None; yield from plough(me, -54, 3.6); let('light'); spent(me); stick(); me.dir = 'right'; me.p = me.rest; b.way = (98, 58); a.way = (86, 71); a.speed = b.speed = 2.4; G.nears(me, 84, 2)
+        yield from me.stand(3); stick(1); press('light'); d.way = (52, 68); d.speed = 1.9; say('he ploughs in, the sod lies loose behind him'); yield from plough(me, 52, 3.4); a.way, b.way = (92, 71), (106, 58); a.speed = b.speed = 2.9; spent(me); stick(-1); say('and back, through the one who came after'); d.way = None; yield from plough(me, -54, 3.6); let('light'); spent(me); stick(); me.dir = 'right'; me.p = me.rest; b.way = (106, 58); a.way = (88, 71); G.nears(me, 84, 2)
         tap('light'); say('one long blow, the sod is loose under both'); yield from dig(me, 5, 48)
         a.way = b.way = None; tap('heavy'); say('and all of it goes over'); yield from heave(me); flee(c, *[f for f in (a, b, d) if not f.hidden]); G.f < 0 or setattr(G, 'dir', 'left'); say('he pays for standing still'); yield from rams(G, me, 5); d.off = d.knot = True; yield from me.struck(-1.6, 8); stick(1); G.way = None; say('past it, and the sod under the next two'); e.way = (134, 68); e.speed = 2.2; f = Mob(c, 190, 59); f.way = (118, 60); f.speed = 2.6; G.off = True; G.way = (22, 61); G.speed = 1.1; yield from me.dash(max(44, 84 - me.x)); stick()
         tap('light'); yield from dig(me, 4, 34)

@@ -4,41 +4,6 @@ from scene import *
 import numpy as np
 import scene, stage
 N8 = beast.N8; N4 = beast.N4
-# ---- his gaits, for all chapters: to take over, move WALK, RUN, BOUND, LANDED, HURT, dash, struck to scene.py and tail to beast.py; steps, frames and ways are as before
-def g_(rh, lh, rf, lf, **k): return dict(rh=rh, lh=lh, rf=rf, lf=lf, **{**dict(hip=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tilt=0, roll=0, twist=0, pitch=0, tail=(0, 0)), **k})
-scene.WALK[:] = [g_((6.6, 10, 1.8), (6.6, 2, 1.8), (5, -9, 0), (5, -3, 0), chest=(0, .8, -1.9), hip=(0, 0, .4), tilt=1, roll=-6, twist=7, head=(0, .6, .2), tail=(1, 1)),
-     g_((6.6, 7, 1.8), (6.6, 4, 4.5), (5, -7, 2), (5, -5, 0), chest=(0, .4, -1.5), hip=(0, 0, -1.4), roll=-2, twist=3, head=(0, .4, -1), tail=(-1, 0)),
-     g_((6.6, 4, 1.8), (6.6, 9, 5), (5, -4, 2.5), (5, -7, 0), chest=(0, 0, .5), hip=(0, 0, 0), tilt=-1, roll=5, twist=-5, head=(0, -.4, 0), tail=(0, -1)),
-     g_((6.6, 2, 1.8), (6.6, 10, 1.8), (5, -3, 0), (5, -9, 0), chest=(0, .8, -1.9), hip=(0, 0, .4), tilt=1, roll=6, twist=-7, head=(0, .6, .2), tail=(1, -1)),
-     g_((6.6, 4, 4.5), (6.6, 7, 1.8), (5, -5, 0), (5, -7, 2), chest=(0, .4, -1.5), hip=(0, 0, -1.4), roll=2, twist=-3, head=(0, .4, -1), tail=(-1, 0)),
-     g_((6.6, 9, 5), (6.6, 4, 1.8), (5, -7, 0), (5, -4, 2.5), chest=(0, 0, .5), hip=(0, 0, 0), tilt=-1, roll=-5, twist=5, head=(0, -.4, 0), tail=(0, 1))]
-scene.RUN[:] = [g_((5, 18, 5), (5, 15.5, 6.5), (4, -18, 3), (4, -16, 5.5), hip=(0, -1, -1.5), chest=(0, 3, -5.5), tilt=14, head=(0, 1.5, 0), tail=(1, 0)),
-     g_((5, 14, 1.8), (5, 17, 2), (4, -15.5, 5), (4, -17, 6), hip=(0, 0, .5), chest=(0, 2, -7), tilt=20, head=(0, 1, 1), tail=(1, 1)),
-     g_((5, 6, 1.8), (5, 10, 1.8), (4, -7, 5), (4, -10, 5.5), hip=(0, 1.5, 1.5), chest=(0, 0, -6), tilt=22, head=(0, .5, 1), tail=(2, 0)),
-     g_((5, -1, 2.6), (5, 2, 1.8), (4, 3, 1.5), (4, 0, 3), hip=(0, 3, -.5), chest=(0, -1.5, -6.5), tilt=16, head=(0, .5, -.5), tail=(0, -1)),
-     g_((5, 3, 5), (5, 0, 4), (4, 4, 0), (4, 1.5, 0), hip=(0, 2, -3), chest=(0, -1, -5.5), tilt=8, head=(0, .5, .5), tail=(-1, 0)),
-     g_((5, 12, 6.5), (5, 9, 6), (4, -8, 0), (4, -11, 0), hip=(0, -.5, -1), chest=(0, 1.5, -4), tilt=6, head=(0, 1, .5), tail=(0, 0))]
-def tail(B, a, pts, r, *k, own=beast.model.tail):    # a raised tail streams out behind him, at rest it hangs as it did
-    m, e = pts; u = e[2] - a[2] + 7.6
-    if u > 0: o = min(6, u * 1.5); m, e = (m[0], m[1] - o * .45, m[2] + .3), (e[0], e[1] - o, e[2] + o * .1)
-    return own(B, a, (m, e), r, *k)
-beast.model.tail = tail
-def become(p, **k): p.__dict__.update(P(**k).__dict__)
-COIL = P(squat=5, chest=(0, -3, -6), rh=(6, 4, 1.8), lh=(6, 6, 1.8), rf=(5, -3, 0), lf=(5, -1, 0), tilt=8, hip=(0, -1, 0), tail=(-1, 0), pitch=6)
-PUSH = P(tilt=-10, rh=(5, 12, 9), lh=(5, 14, 11), rf=(4, -12, 0), lf=(4, -14, 0), hip=(0, 0, 1), chest=(0, 3, -1), head=(0, 1, 0), tail=(1, 0), jaw=.3)
-become(scene.BOUND, tilt=12, rh=(5, 18, 7), lh=(5, 19, 9), rf=(4, -17, 5), lf=(4, -19, 7), hip=(0, -1, 0), chest=(0, 3, -4), head=(0, 1.5, 0), tail=(3, 0), jaw=.5)
-REACH = P(tilt=26, rh=(5, 14, 0), lh=(5, 17, 1), rf=(4, -12, 9), lf=(4, -15, 10), hip=(0, 1, 5), chest=(0, 2, -5), head=(0, 1, 1), tail=(5, 0), jaw=.5)
-become(scene.LANDED, tilt=24, rh=(6, 8, 1.8), lh=(6, 11, 1.8), rf=(4, -4, 6), lf=(4, -7, 7), hip=(0, 2, 3), chest=(0, 1, -7.5), head=(0, 1, 0), tail=(4, 0), pitch=6)
-TUCK = P(tilt=6, squat=4, rh=(6, 9, 1.8), lh=(6, 12, 1.8), rf=(5, 1, 0), lf=(5, -1, 0), chest=(0, 0, -4), tail=(-2, 0), pitch=8)
-def dash(s, dx=52, n=9):                             # his roll: coiled, pushed off, stretched, the forepaws reach down and catch him, the hips come after
-    s.solid = False; s.dir = 'right' if dx > 0 else 'left'; w = abs(dx); s.c.dust(s.x, s.y, 8, s.f)
-    yield from s.play(Key(COIL, 3, -2), Key(PUSH, 2, w * .16, 'line', lift=1), Key(scene.BOUND, 2, w * .3, 'line', lift=6), Key(REACH, n - 6, w * .42, 'line', lift=4), Key(scene.LANDED, 2, w * .12, lift=0)); s.solid = True; s.c.dust(s.x + 8 * s.f, s.y, 7, -s.f)
-    yield from s.play(Key(TUCK, 2, 2), Key(s.rest, 3, 0, 'both'))
-become(scene.HURT, tilt=2, squat=3, roll=-16, twist=20, chest=(3, -3, -3), head=(2, -2, 1), rh=(9, 1, 3), lh=(8, 10, 1.8), pitch=-14, jaw=1, rf=(6, -6, 0), lf=(6, -10, 0), tail=(-2, 3), mane=1.5)
-BUCKLE = P(tilt=14, squat=6, roll=-12, twist=10, chest=(3, -2, -7), head=(1, -1, -1), rh=(9, 4, 1.8), lh=(8, 9, 1.8), pitch=16, jaw=.3, rf=(6, -7, 0), lf=(6, -11, 0), tail=(-2, 2), mane=1.4)
-def struck(s, way=-1, n=10):                         # takes a blow: the head is thrown aside, the near foreleg gives, he catches himself
-    s.flash = 2; m = (n - 6) // 2; yield from s.play(Key(scene.HURT, 2, way * s.f * 5, 'snap'), Key(BUCKLE, n - 6 - m, way * s.f * 1.5), Key(P(BUCKLE, jaw=0, tilt=10, squat=5), m, way * s.f * .5, 'both'), Key(s.rest, 4, how='both'))
-Wolf.dash, Wolf.struck = dash, struck
 class Him(Wolf):
     """no weapon: while his hands move, the claws of the far one are a tone darker, so the two paws stay two"""
     def __init__(s, *a, **k): super().__init__(*a, **k); s.key = lambda me: me.cl
@@ -70,7 +35,7 @@ def skid(c, x, y, life=44):                         # two torn furrows of the cl
         sc.flat(Cell(px), x, y)
     c.each.append(d)
 def run(level):                                     # gallop, the halt, the bound back, a blow taken, gallop down and up, and home again
-    c = Stage(176, 100); me = Him(c, 34, 58, level); off = lambda: me.play(Key(COIL, 3, -1, 'both'), Key(P(**scene.RUN[5]), 2, 4, 'line'))
+    c = Stage(176, 100); me = Him(c, 34, 58, level); off = lambda: me.play(Key(COIL, 3, -1, 'both'), Key(P(**RUN[5]), 2, 4, 'line'))
     def s():
         yield from me.stand(8); yield from off(); yield from me.go(88, run=True); yield from halt(me); me.dir = 'left'; yield from me.play(Key(WHIP, 2)); yield from me.dash(-52); yield from me.stand(6)
         me.dir = 'right'; yield from me.stand(6); yield from me.struck(-1, 13); yield from me.stand(8)

@@ -146,6 +146,12 @@ character sounds (lessons from the crab, wolf and cyborg passes)
   low triangle or square with a beating second voice and a rattle in its loudness (tremolo 19-32
   hz); one texture never carries many sounds (grep audio/recipe/ for the same wave and clock range
   first).
+- a weapon's set of options (the pirate, 2026-12-24, two cold critics, five weapons): what every
+  maker did without seeing it: one landing for all (a falling low sine, 32 of 90 great blows), one
+  ringing line through the picks (six of eleven), knocks in order of pitch (a xylophone), gaps that
+  close (a bouncing ball, three times), a salvo as one burst. No picture of a single option shows
+  it: count over the whole weapon before handing in (kick.py, tone.py, near.py, hits.py in
+  scratch/pirate/sound/critic2/): a landing or a line in more than one event of a set is changed.
 - a roar: short (a quarter second), explosive (a bright blast first), a fast pitch drop; a slow
   wobble or long slide reads goofy. A voice needs a mouth: formants (two band passes) and breath
   (noise share) make vowels, else a throat is a buzz; filter the breath (an unfiltered breath mix
@@ -216,6 +222,12 @@ our base against this (2026-12-24, measured: scratch/cyborg4/sound strikes.py, s
 - sources are enough: tone, fm with feedback, clocked and metal noise, struck modes, filters, drive.
 - so a stage or a projectile is written first as a list: what it is, its strikes and gaps, what it
   cuts off, what it hands on to the next; the source after that. No function takes a stage's number.
+- sounds as lists, the tool (scratch/cyborg4/sound/r8 README.txt: instruments, rows of strikes, held
+  voices, one text a voice). Measured on its first nine arms: a falling sine under every instrument
+  makes all blows one kick drum (keep it under half, or leave it out); a struck body rings 1.7 times
+  what one writes from the ear (60 db against 35); holds stand at a third of the blows, or they bury
+  them; under 60 hz nothing (cut). What he likes: a blow of 320 to 430 ms, 0.28 to 0.42 of it under
+  200 hz, its middle at 450 to 900 hz.
 
 chip references (sfxr: jsfxr unlicense, sfxr mit; snes s-dsp and gbatek; techniques only)
 - sfxr units: frequency hz = 3528 * (p^2 + 0.001); an envelope stage ms = p^2 * 2268; punch starts

@@ -26,7 +26,7 @@
       "id": "cyborg-form",
       "title": "cyborg form: all his weapons in game, morph, body levels",
       "topic": "forms",
-      "state": "ready",
+      "state": "running",
       "at": "2026-12-23 23:05",
       "after": [],
       "notes": [
@@ -174,11 +174,11 @@
         {
           "id": "cyborg-sounds-anew",
           "title": "cyborg: every sound of all twelve arms and the rockets made again from nothing",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "a list per arm first: each stage and projectile, strikes, gaps, what it cuts, hands on",
-            "all twelve and the rockets at once (12-24); nothing of page 6 comes back",
-            "holds are real now: Held.zig, body and crackle on two voices; kb/sound.txt retro games"
+            "tool and lists: scratch/cyborg4/sound/r8 (README.txt); three ideas an arm, a text each",
+            "sketched: buster saber rockets iron thrower umbrella staff fangs punch; four arms left",
+            "nothing of page 6 comes back; all twelve and the rockets on page 7 at once (12-24)"
           ]
         },
         {
@@ -612,7 +612,7 @@
       "id": "pirate-form",
       "title": "pirate form: five hats, a weapon each, three sets a hat to pick from",
       "topic": "forms",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-23 01:55",
       "after": [],
       "notes": [
@@ -800,7 +800,7 @@
         {
           "id": "pirate-coin-4",
           "title": "pirate: feather heavy: coin flip, high noon on every full X, heads far wilder, three ways",
-          "state": "running",
+          "state": "done",
           "notes": [
             "read back: no charge; heads: wilder, the X stays for a follow up; tails: plain, X spent",
             "X as a stamp on the foe and as the count over its head, as the hud does",
@@ -810,7 +810,7 @@
         {
           "id": "pirate-sounds-4",
           "title": "pirate: many sounds for all five weapons, every press, stage and level its own",
-          "state": "running",
+          "state": "done",
           "notes": [
             "his wish 12-24; base: kb/sound.txt, retro findings, the refused cyborg rounds",
             "gun, anchor, captain made 12-24, unheard; flag now, feather after its fix; pirate/sound"
@@ -819,10 +819,13 @@
         {
           "id": "pirate-weapons-page-4",
           "title": "pirate: page 4: the lock, the joined flag heavy, the coin heavy, sounds of all weapons",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "after pirate-flag-4, pirate-coin-4, pirate-sounds-4"
-          ]
+            "3.2 which coin scene; 3 and 2 rules of mine yes or no (the notes on the page)",
+            "4 to 8 a sound an event, 162 options, unheard; two cold critics worked in",
+            "spec scratch/pirate/2026-12-24-pirate-weapons-4.txt; reports sound/<weapon>/report.txt"
+          ],
+          "page": "2026-12-24-pirate-weapons-4"
         },
         {
           "id": "pirate-weapons-game",
@@ -856,7 +859,7 @@
       "id": "wolf-form",
       "title": "werewolf made anew: eight weapons, three mechanics each, then in game",
       "topic": "forms",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-06 18:10",
       "after": [],
       "notes": [
@@ -890,12 +893,13 @@
         {
           "id": "wolf-ideas-page",
           "title": "werewolf: page: eight weapons with three full mechanics each, all levels, moving",
-          "state": "running",
+          "state": "review",
           "notes": [
-            "kit done: workfiles/art/wolf (beast.py, scene.py, build.py); a clip in 5 s",
-            "critics and fix rounds done; next: gaits into scene.py, rebuild all, walk.txt, page",
-            "weapon change a b c done (swap.py), my pick c; next: build all, pad, page, look"
-          ]
+            "10 chapters, 45 steps: himself, weapon change, eight weapons; one pick marked a chapter",
+            "kit: workfiles/art/wolf; scratch/wolf stale.sh, pad.py rebuild clips and page",
+            "after the answer: read back, freeze the picks, then wolf-prowl-moves"
+          ],
+          "page": "2026-12-23-wolf-weapons"
         },
         {
           "id": "morph-wolf",
@@ -928,7 +932,7 @@
       "id": "non-machine-mobs",
       "title": "flesh mobs: new foes of any time and genre, each its own mechanic",
       "topic": "mobs",
-      "state": "running",
+      "state": "review",
       "at": "2026-12-08 22:20",
       "after": [],
       "notes": [
@@ -1135,19 +1139,20 @@
           "state": "ready",
           "notes": [
             "suit: choke, bite dodged, open case struck, choke again: a loop, maybe too easy",
-            "demon: bar floats as he squats; cobra: poison climbing her is faint, stops at a bush",
+            "demon: bar floats squatting; cobra: faint poison, stops at a bush; 3rd coil 0.2 s in film",
             "ogre and demon throw at the player even when another mob annoys them"
           ]
         },
         {
           "id": "mobs-sounds",
           "title": "sounds of the twenty mobs: ideas on a page, then in game",
-          "state": "running",
+          "state": "review",
           "notes": [
-            "ogre, cobra, suit, demon: a, b, c each built over their films, no one heard them yet",
-            "the ogre went through a critic and was redone; next a critic for the other three",
-            "then the page, a chapter a mob; tools in scratch/mobs/sound; sixteen others later"
-          ]
+            "ogre, cobra, suit, demon: a, b or c each, or parts of several; no one heard them yet",
+            "after the pick: free code as a new kind of recipe in tool/sfx.zig, then mob by mob",
+            "sixteen other mobs later; tools, critic.txt in scratch/mobs/sound"
+          ],
+          "page": "2026-12-24-mob-sounds"
         }
       ]
     },
@@ -1155,8 +1160,8 @@
       "id": "alien-form",
       "title": "alien form: four bodies, a weapon each, three sets a weapon to pick",
       "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-24 02:00",
+      "state": "running",
+      "at": "2026-12-24 02:10",
       "after": [],
       "notes": [
         "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
@@ -1169,9 +1174,11 @@
         {
           "id": "alien-body-sides",
           "title": "alien: the picked bodies from behind, three levels; the body chapter",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right"
+            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right",
+            "12 backs, body.py 33 strips: critic and fix round done, walked, accepted (12-24)",
+            "body.py has kit fixes for down and up: take into alien.py, scene.py once artists rest"
           ]
         },
         {
@@ -1195,9 +1202,11 @@
         {
           "id": "alien-weapons-art",
           "title": "alien: eight weapons, three full mechanics each: artists, critics, a fix round",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien"
+            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien",
+            "12-24: all eight drawn and judged; mantis fixed, accepted; colony waits for its fix",
+            "fixed, not walked: plumb shard arms cord husk, lure set c; colony fix next; page"
           ]
         },
         {
@@ -1282,7 +1291,7 @@
         {
           "id": "world-counters",
           "title": "world: one table of counters (hour, day, tide, moon, river, wetness), tide first",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "needs the code seat; day_tick, day (Game.zig), wetness (health.Vitals) move in",
             "F3 shows the table; built in scratch/world/try, waits as scratch/world/counters.patch",

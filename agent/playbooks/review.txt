@@ -33,8 +33,8 @@ what makes a page judgeable
   sets are the panes' a b c in every step (a pane under another letter warns). A row named as a
   step, that step and held, or as a tab is marked while it is on screen: name them alike (light,
   light held, level 2).
-  A chapter's first step gives the overview its pictures (each strip's fullest frame): put the step
-  that shows the sets best first. The user answers "4.2 b".
+  The overview's pictures (each strip's fullest frame) come from a chapter's first step with a pane
+  for every set, so a lesson may stand before it. The user answers "4.2 b".
 - four panes and more wrap into rows at 3x or bigger (agent/web/review.js fit); --check a step with
   many panes: small ones were 1x and unreadable (2026-12-22).
 - a clip of a move shows its presses: the key strip under it (art/pirate/keys.py: light, heavy, held

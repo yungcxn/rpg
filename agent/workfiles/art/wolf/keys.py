@@ -24,16 +24,17 @@ def say(text=''): assert width(text) <= 172, f'{text}: {width(text)} px of 172';
 def under(frames, pal):
     if not LOG: return frames
     ink_, dark, mid, lit, red, white = (pal[c] for c in 'knbsrW'); out = []; log = sorted(LOG, key=lambda e: e[0]); i = 0
-    down = {}; tapped = {}; count = {}; got = 0; at = (0, 0); line = ''
+    down = {}; tapped = {}; count = {}; off = 0; got = 0; at = (0, 0); line = ''
     for f, im in enumerate(frames):
         while i < len(log) and log[i][0] <= f:
             _, what, *a = log[i]; i += 1
             if what == 'tap': tapped[a[0]] = f + 6
             elif what == 'press': down[a[0]] = True; count = {a[0]: a[1]}; got = 0
             elif what == 'stage': got = a[0]
-            elif what == 'let': down.pop(a[0], None); tapped.pop(a[0], None)
+            elif what == 'let': down.pop(a[0], None); tapped.pop(a[0], None); off = f + 20
             elif what == 'stick': at = tuple(a)
             else: line = a[0]
+        if count and not down and f >= off: count = {}      # the deed is over
         o = Image.new('RGB', (im.width, im.height + H), ink_); o.paste(im, (0, 0)); y = im.height + 2; x = 2
         for key, tone in (('light', lit), ('heavy', red)):
             on = key in down or tapped.get(key, -1) > f; w = width(key) + 6; o.paste(tone if on else dark, (x, y, x + w, y + 9)); o.paste(ink_, (x + 1, y + 1, x + w - 1, y + 8)) if not on else None

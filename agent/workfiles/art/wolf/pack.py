@@ -229,7 +229,13 @@ PRINT = ((0, 0), (1, 0), (0, -1), (-1, -2), (1, -2), (2, -1))
 class Field(Stage):
     """the stage with the pack in it: what they shed, their breath, the way they leave in the grass"""
     def __init__(s, seed=5): super().__init__(176, 100, seed=seed); s.pack = []; s.ways = []; s.shreds = []; s.each.append(s._way); s.lv = 1
-    def wake_(s, x, y, lv, vx, vy, v): s.ways.append([s.t, x, y, lv, vx / (v or 1), vy / (v or 1), random.randrange(99)])
+    def wake_(s, x, y, lv, vx, vy, v):
+        w = [s.t, x, y, lv, vx / (v or 1), vy / (v or 1), random.randrange(99)]; r = getattr(s, 'ring', None)
+        if r and r.on:                               # no even oval: the track is broken in three places, and runs in and out between them
+            a = math.atan2((y - r.y) / r.r[1], (x - r.x) / r.r[0]) % math.tau
+            if any(abs(a - q) < h for q, h in ((.75, .2), (2.5, .3), (4.45, .24))): return
+            w[2] += round(3 * math.sin(a * 5 + 1)); w[1] += round(2 * math.sin(a * 7))
+        s.ways.append(w)
     def _way(s, sc, t):
         left = []
         for w in s.ways:
@@ -581,7 +587,7 @@ def b_hunt(c, me, stages, way, n, out=None):                    # he runs in fro
     for k, h in enumerate(H):
         x, y = out[k] if out else (me.x + w * (74 + 8 * (k % 3)), me.y + (6, -8, 15, -3, -16, 10, 1)[k])
         if abs(y - me.y) < 15: y = me.y + (15 if k % 2 else -15)
-        c.go(after(1 + 6 * (k // 2), run_(c, h, max(12, min(164, x)), max(38, min(92, y)), 9.5, power=1.5)))
+        c.go(after(1 + (4 * k if len(H) > 3 else 6 * (k // 2)), run_(c, h, max(12, min(164, x)), max(38, min(92, y)), 9.5, power=1.5)))
     yield from me.play(Key(P(tilt=-10, squat=4, chest=(0, -3, -2), rh=(9, 13, 2), lh=(9, 14, 2), rf=(6, 3, 0), lf=(6, 1, 0), pitch=-8, jaw=1, mane=1.8), 4, 7), Key(CALL, 9, 2)); yield from me.settle(7)
 def jab(f, me):                                       # a small one does not wait to be eaten: back on its legs, a step in, a snap at him
     w = 1 if me.x > f.x else -1

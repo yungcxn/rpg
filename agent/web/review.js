@@ -636,7 +636,8 @@ function overview() {
   let widest = 0;
   chapters.forEach((chapter, at) => {
     const first = questions.findIndex(q => q.chapter === at);
-    const tab = questions[first].tabs[0];
+    const pictured = questions.find(q => q.chapter === at && q.tabs[0].panes[0].still);
+    const tab = (pictured ?? questions[first]).tabs[0];
     const { cell, cols } = tab;
     const zoom = cell && Math.max(1, Math.min(Math.round(max_overview_zoom * dpr),
       Math.floor(((room + pane_gap) / sets_a_line - pane_gap) * dpr / cell[0])));

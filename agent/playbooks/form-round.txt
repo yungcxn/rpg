@@ -25,6 +25,10 @@ what he has decided is shown once; what is open gets three.
 3. shared code by the session before the artists start: the puppet in his picked px, the stage,
    foes, shared poses, the key strip (art/pirate/keys.py: buttons, stick and a caption line under a
    clip). Checked: at rest he is the pick, 0 px off.
+   To copy: art/wolf/keys.py (the stage boxes go out by themselves), scratch/wolf/all.sh and
+   stale.sh (every clip side by side, only those older than their code), walk.py (a whole strip at
+   1x), pad.py (rows of 80 frames: the page takes no strip of one long row). The gaits are final
+   before the artists start: changed later, every clip is built and looked at again.
 4. an artist a weapon (edit agents, side by side when the user allows agents), each with one file
    and one scratch folder of its own. The brief: playbooks/form-round-brief.txt, the plan its spec.
    The weapon at 1 2 3 first, as black shapes at 1x, then level 2 of every set, then 1 and 3.
@@ -49,6 +53,7 @@ what the critics found in every chapter of the third pirate round (check before 
 - a held heavy hits harder than the tap, seen on the same foe; the last stage stands full 8 frames
   or more before the key goes up; the strip's stage boxes go out when the deed is over.
 - no clip breaks the rule it teaches (a foe standing unhurt in a hung cross).
+- the caption is true of the foes on that frame ("loose under both", and nobody stood there).
 - a caption changes on the frame of the key; the stick is lit on every walked frame.
 - foes 17 px apart, the peak and he himself inside the view, the last scrap gone before new ones.
 - a Piece (mobs/fights/show.py) with rest under 14 is not drawn while it flies: 26 or more.

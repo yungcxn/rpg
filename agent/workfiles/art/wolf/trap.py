@@ -458,11 +458,11 @@ def a_light(l):
         again(c, spots); yield from home(c, me, X, 72)
     return film(c, s())
 def a_heavy(l):
-    X = (44, 44, 46)[l - 1]; spots = (((84, 72), (128, 66)), ((90, 72), (124, 65)), ((102, 72), (128, 64), (132, 81), (152, 73)))[l - 1]; c, me, F = stage_(l, spots, X)
+    X = (44, 44, 46)[l - 1]; spots = (((84, 72), (128, 66)), ((90, 72), (124, 65)), ((102, 72), (134, 62), (138, 82)))[l - 1]; c, me, F = stage_(l, spots, X)
     def s():
         keys.say('one notch: heavy only nips'); yield from me.stand(5); yield from to_(c, me, F[0]); yield from blow(c, me, 0, push=.6); yield from to_(c, me, F[0], reach(me) + 6); yield from bite(c, me, 5)
         keys.say(('two notches: heavy holds it and throws it', 'three: it holds two, over his head they go', 'three notches: heavy bites through them all')[l - 1])
-        [nears(g, me, reach(me) + (4 if i < 3 else 26), 1.5, (0, -9, 9, 0)[i]) for i, g in enumerate(F) if i and l > 1]; F[0].stunned = 26
+        [nears(g, me, reach(me) + (4 if i < 3 else 26), 1.5, (0, -9, 9, 0)[i] * (1.3 if l == 3 else 1)) for i, g in enumerate(F) if i and l > 1]; F[0].stunned = 26
         for i in range(2):
             if me.notch < (2, 3, 3)[l - 1]: yield from to_(c, me, F[0]); yield from blow(c, me, (2, 0)[i], push=.3, quick=2)
         yield from bite(c, me, 10); keys.say(('hold heavy: he runs it open and takes one', 'hold heavy: he takes two, ploughs with them', 'hold heavy: he runs, three go in, it shuts')[l - 1])

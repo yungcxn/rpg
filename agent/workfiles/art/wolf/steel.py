@@ -712,9 +712,10 @@ def tearout(me, stages=None, line='let go: torn out sideways, they fly'):       
     for st, (p, a, n) in enumerate(((UP, -48, 9), (W(HEW_W, lh=(4, -2, 34)), -118, 8), (W(SWEEP_W, tilt=-10), -190, 7))[:stages]): yield from me.play(K(p, n, -1.5, 'both', ang=a, flat=1 if st == 2 else 0)); keys.stage(st + 1); c.jolt = 2; c.dust(me.x, me.y, 7, -w); me.tremble = 1; yield from me.play(K(W(p, squat=5), 4, 0)); me.tremble = 0
     keys.let('heavy'); line and keys.say(line)
     if stages < 3: yield from me.play(K(SWEEP_W, 5, -3, 'both', ang=-190, flat=1))
+    gone_ = []                                       # each flies its own way: they part, never one heap
     def on():
         for f in lands(me, 8, 15):
-            if f.thrown is None and not f.hidden: f.hit(4 * f.f, 0, 0, 20) if f.big else f.throw(3 * w, 2.4); flare(c, f.x, f.y, f.high, l, 0 if w > 0 else 180, .55)
+            if f.thrown is None and not f.hidden: f.hit(4 * f.f, 0, 0, 20) if f.big else (f.throw((2.8, -2.6, 1.7, -1.6)[len(gone_) % 4] * w if stages == 3 else 3 * w, (2.4, 3.2, 2, 2.8)[len(gone_) % 4]), setattr(f, 'vy', (0, -1.3, 1, -.6)[len(gone_) % 4]), gone_.append(f)); flare(c, f.x, f.y, f.high, l, 0 if w > 0 else 180, .55)
     if stages == 3:
         for j in range(1, 13): yield from me.play(K(W(SWEEP_M, spin=60 * j % 360), 1, 1, 'line', cut=True, ang=-190 - 60 * j)); on(); j % 3 or c.dust(me.x, me.y, 5, w)
         me.ang[0] += 720; me.hist = [q[:4] + (q[4] + 720,) + q[5:] for q in me.hist]
@@ -820,7 +821,7 @@ def c_heavy(l):
         keys.say('heavy: nailed down. he has time for the rest'); yield from nail(me)
         if l < 3: me.dir = 'left'; keys.stick(-1, 0); yield from meet(me, 28, 14); yield from rake(me, power=2, kill=True); keys.stick(); me.dir = 'right'; yield from me.settle(3)
         else: yield from me.settle(4)
-        come(c, (186, 0, 50), (206, 3, 68), speed=2.2); keys.say('heavy held: he lifts them all on it'); yield from tearout(me); yield from back(me, 52, 20 if l < 3 else 14)
+        come(c, *((186, 0, 50), (206, 3, 68))[:2 if l < 3 else 1], speed=2.2); keys.say('heavy held: he lifts them all on it'); yield from tearout(me); yield from back(me, 52, 20 if l < 3 else 14)
     return film(c, s())
 def c_big(l):
     c, me, (G,) = place(l, (104, 0, 34, True), x=52)

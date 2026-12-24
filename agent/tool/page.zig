@@ -113,11 +113,10 @@ const Page = struct {
         for (spec.steps, steps, 0..) |step, *json, i| {
             const tabs = try self.gpa.alloc(TabJson, step.tabs.len);
             const folder = Folder.of(step.tabs[0].panes[0].source);
-            const opens_chapter = step.chapter != null and
-                (i == 0 or spec.steps[i - 1].chapter != step.chapter);
+            const on_overview = if (step.chapter) |at| overview_step(spec, at) == i else false;
             for (step.tabs, tabs, 0..) |tab, *tab_json, at| {
                 tab_json.* = switch (folder) {
-                    .strips => try self.picture_tab(tab, opens_chapter and at == 0),
+                    .strips => try self.picture_tab(tab, on_overview and at == 0),
                     .clips => try self.sound_tab(tab),
                 };
             }
@@ -131,6 +130,18 @@ const Page = struct {
             };
         }
         return steps;
+    }
+
+    // the chapter's first step with a pane for each of its sets, else its first
+    fn overview_step(spec: Spec, chapter: usize) usize {
+        const sets = spec.chapters[chapter].sets.len;
+        var first: ?usize = null;
+        for (spec.steps, 0..) |step, i| {
+            if (step.chapter != chapter) continue;
+            if (step.tabs[0].panes.len >= sets) return i;
+            first = first orelse i;
+        }
+        return first.?;
     }
 
     fn picture_tab(self: *Page, tab: Spec.Tab, stills: bool) !TabJson {
@@ -653,6 +664,31 @@ test "a chapter's first strips get a still, a strip its clip, the check starts a
     const names = try middle_frames(gpa, steps);
     for ([_][]const u8{ "overview", "1.1.1.2", "1.2.1.2" }, names) |want, name|
         try testing.expectEqualStrings(want, name);
+}
+
+test "the overview's pictures come from the first step that shows every set" {
+    var dir: TestPage = undefined;
+    try dir.init();
+    defer dir.deinit();
+    for ([_][]const u8{ "cap/a_0.png", "cap/b_0.png" }, 1..) |path, blue|
+        try dir.write_frame(path, @intCast(blue * 100));
+    _, const steps = try dir.build(
+        \\title t
+        \\chapter one | what
+        \\set a one | rule
+        \\set b two | rule
+        \\step lesson
+        \\look here
+        \\pane one | cap/a
+        \\step both
+        \\look here
+        \\pane one | cap/a
+        \\pane two | cap/b
+        \\
+    );
+    try testing.expectEqual(0, dir.report.errors);
+    try testing.expectEqual(null, steps[0].tabs[0].panes[0].still);
+    for (steps[1].tabs[0].panes) |pane| try testing.expect(pane.still != null);
 }
 
 test "a tab's panes share their frames, a faint change is a warning" {

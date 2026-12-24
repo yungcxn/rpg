@@ -1,0 +1,94 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+light 1 osssoooo
+part legs at 25 38
+......nn......
+....ppnnnn....
+...ppnkknnn...
+...pnk..knn...
+...pnn..nnn...
+...ooo..ooo...
+...pnn..nnn...
+...pnn..nnn...
+...pnn..nnn...
+part hips at 27 38 on body z 1
+.ppnnnnn..
+ppnnkknnnn
+pnn....nnn
+part body at 28 29 move breath z 2 cover 2
+..nnnn..
+.nnnnnn.
+nnnnnnnn
+nnnnnnnn
+nnnnnnnn
+.nnnnnn.
+.nnnnnn.
+.nnnnnn.
+part armR at 24 32 on body z 1
+.pnnnn
+.pnnnn
+.nnnnk
+.kkkk.
+.pnn..
+.pnn..
+ppnn..
+ppnn..
+.pnn..
+.ss...
+part armL at 34 32 on body z 1
+nnnnn.
+nnnnn.
+knnnn.
+.kkkk.
+..nnn.
+..nnn.
+..pnn.
+..pnn.
+..nn..
+...ss.
+part shell at 26 28 on body z 3
+...ppkkpnn..
+..pppkknnnn.
+.pppnnknnnn.
+kppnnnknnnnk
+kppnnnknnnnk
+kpnnnnknnnnk
+kpnnnnknnnnk
+kppnnnknnnnk
+.kpnnnknnnk.
+.kpnnkkknnk.
+..knnk.knk..
+part shoulders at 24 27 on body z 4
+...pp......nn...
+..ppnn....nnnn..
+.pppnk....knnnn.
+pppnnk....knnnnn
+ppnnk......knnnn
+pnnnk......knnnn
+kookk......kkook
+part blades at 21 27 on body z 6
+......................
+.s..................s.
+ss..................su
+sss................ssu
+.ssu..............ssu.
+.ssu..............ssu.
+.ssk..............ksu.
+.ssk..............ksu.
+..ssu............ssu..
+..ssk............ksu..
+...sk............ks...
+...ss............su...
+part head at 25 17 on body z 5
+s............u
+ss..........su
+.ss........su.
+.sssypppnssuu.
+..sspppnnnsu..
+..kpppnnnnnk..
+..ppppnnnnnn..
+..ppppnnnnnn..
+..ppppnnnnnn..
+...pppnnnnn...
+...kpppnnnk...
+....kkpnkk....

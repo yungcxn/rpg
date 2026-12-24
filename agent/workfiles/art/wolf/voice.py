@@ -64,14 +64,14 @@ class Land:
             bands = {1: ((.5, 'g'), (.6, 's' )), 2: ((.24, 'g'), (.42, 'y'), (.5, 'W'), (.62, 'b')), 3: ((.3, 'n'), (.44, 'p'), (.52, 'l'))}[l]; lo = 0
             for hi, c in bands: C[on & st & (h >= lo) & (h < hi) & ((age < LIFE[l] * .55) | (c == 'g'))] = c; lo = hi
             up = np.zeros_like(hole); up[1:] = hole[:-1]; dn = np.zeros_like(hole); dn[:-1] = hole[1:]; a, b, d = {1: ('w', 'u', 'u'), 2: ('n', 'n', 'y'), 3: ('k', 'k', 'p')}[l]
-            C[hole] = b; C[hole & ~up] = a; C[~hole & up & on] = d if l > 1 else 'g'
+            C[hole] = b; C[hole & ~up] = a; C[~hole & up & on] = d if l > 1 else 'g'; C[~hole & up & on & (dice(s.u / 3, row, 2) > .45)] = 'i' if l == 3 else d if l > 1 else 'g'
             ys, xs = np.nonzero(C != '.'); sc.flat(Cell({(int(x), int(y)): str(C[y, x]) for x, y in zip(xs, ys)}, True), 0, 0)
         for x, y, a, lv, z, t0, sd in s.sods:
             k = t - t0
             if 0 <= k < (11, 11, 8)[lv - 1]: sc.put(Cell(sod(lv, z, a, ((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9) if lv < 3 else (0, 1, 2, 3, 5, 6, 8, 9))[k], sd), True), x, y, shadow=False, z=-1)
-def wave(c, x, y, ang, spread, lv, far, power=2, speed=7, on=None, w0=5, deep=1., grass=True):
+def wave(c, x, y, ang, spread, lv, far, power=2, speed=7, on=None, w0=5, deep=1., grass=True, bow=0):
     """the howl runs over the land from x, y on; on(foe, ang) once a foe as it comes by. power 1..3: how high and how many sods"""
-    t0 = c.t; sd = random.randrange(90); met = []; A, B = math.cos(math.radians(ang)), math.sin(math.radians(ang)); L = c.land; dx, dy = GX - x, (GY - y) / SQ; U = dx * A + dy * B; V_ = dy * A - dx * B; g = math.hypot(A, B * SQ); a_, b_ = A / g, B * SQ / g
+    t0 = c.t; sd = random.randrange(90); met = []; A, B = math.cos(math.radians(ang)), math.sin(math.radians(ang)); L = c.land; dx, dy = GX - x, (GY - y) / SQ; U = dx * A + dy * B; V_ = dy * A - dx * B; V_ = V_ + bow * np.sin(U / far * 4.2) + (bow != 0) * (cloud(U / 8, U * 0 + 2, sd) - .5) * 9; g = math.hypot(A, B * SQ); a_, b_ = A / g, B * SQ / g
     u_, v_ = dx * a_ + (GY - y) * b_, (GY - y) * a_ - dx * b_; half = lambda u: w0 + np.maximum(0, u) * math.tan(math.radians(spread / 2)); W_ = half(U) * (.72 + .5 * cloud(U / 9, np.sign(V_) * 3 + 50, sd)); rag = cloud(V_ / 5, V_ * 0 + 3, sd) * 9 + (V_ / np.maximum(W_, 1)) ** 2 * (5 + W_ * .3); body = (np.abs(V_) < W_ * np.clip((U + 5) / 16, .25, 1)) & (U > cloud(V_ / 3, V_ * 0 + 9, sd) * 12 - 3) & (U < far * (.86 + .3 * cloud(V_ / 6, V_ * 0, sd + 3)))
     rip = cloud(U / 9, V_ / 4.5, sd + 1) + .22 * (1 - np.abs(V_) / np.maximum(W_, 1)) - .86 + .07 * power + .3 * (np.abs(V_) > W_ * .82) * (dice(U / 6, np.sign(V_), sd) > .5); was = [-1., -9.]
     def reach(k): return far * 1.12 * (1 - (1 - min(1, k * speed / far / 1.5)) ** 1.5) + 8
@@ -83,7 +83,7 @@ def wave(c, x, y, ang, spread, lv, far, power=2, speed=7, on=None, w0=5, deep=1.
                 was[1] = r
                 n = max(2, round(w * 2 / 12))
                 for i in range(n):
-                    v = (-1 + 2 * (i + random.uniform(.15, .85)) / n) * w; u = mid + random.uniform(-3, 3) - (v / w) ** 2 * (4 + w * .25)
+                    v = (-1 + 2 * (i + random.uniform(.15, .85)) / n) * w; u = mid + random.uniform(-3, 3) - (v / w) ** 2 * (4 + w * .25); v -= bow * math.sin(u / far * 4.2)
                     if u > 0 and random.random() < .74: L.tear(x + u * A - v * B, y + (u * B + v * A) * SQ, ang, lv, (3.4 + power * .9 + .4 * lv) * random.uniform(.7, 1.15) * (1 - .3 * abs(v / w)))
                 for i in range(1 + int(power // 2)): v = random.uniform(-1, 1) * w; loose(c, lv, x + mid * A - v * B, y + (mid * B + v * A) * SQ, A, B, power)
             if lv == 3 and power > 2 and r > far * .93 and was[1] < 999:         # at 3 the lane ends in a row of tall hooks
@@ -418,8 +418,8 @@ def a_light(l):
     def s():
         yield from me.stand(8); keys.say('light: bite and rake'); yield from go_near(c, me)
         yield from snap(c, me); take(c, me); keys.say('each hit is a breath: his chest swells'); yield from rake(c, me, vx=1.4); take(c, me)
-        if l > 1: keys.say('the third: thrown with the neck'); yield from toss(c, me, vx=1.4, up=4.4); take(c, me); c.go(late(A, 12, 1)) if l == 3 else None
-        if l == 3: B.way = (122, 67); yield from me.play(Key(me.rest, 7, how='both')); keys.say('the fourth: he leaps on his own howl'); yield from ride(c, me, 50); me.want = 0; c.go(late(B, 10, 1)); D.nears(me, 40, 2.); keys.stick(-1); yield from aim(c, me, 'left'); keys.stick(); yield from go_near(c, me, 46, 2.6)
+        if l > 1: keys.say('the third: thrown with the neck'); yield from toss(c, me, vx=1.4, up=4.4); take(c, me); c.go(late(A, 8, 1)) if l == 3 else None
+        if l == 3: B.way = (136, 67); yield from me.play(Key(me.rest, 7, how='both')); keys.say('the fourth: he leaps on his own howl'); yield from ride(c, me, 50); me.want = 0; c.go(late(B, 10, 1)); D.nears(me, 40, 2.); keys.stick(-1); yield from aim(c, me, 'left'); keys.stick(); yield from go_near(c, me, 46, 2.6)
         else: yield from me.play(Key(me.rest, 6, how='both')); me.calm = True; yield from wait(10); yield from go_near(c, me, 42)
         keys.press('light'); keys.say('light held: he growls. they lose ground'); yield from growl(c, me, (44, 44, 34)[l - 1], .5 + l * .2); keys.let('light'); leave(c); yield from home(c, me)
     return film(c, s())
@@ -489,8 +489,8 @@ def flank(c, me, to):                                # level 3, light held: he r
     maw(c, me, 5); c.jolt = 2; yield from me.go(to - me.x, 0, 3.6, True); me.lit_ = 0; me.lift = 0; keys.stick()
 def both(c, me, n, hold=7):                          # heavy held: he howls at the sky, the hills answer from two, three, four sides at once and meet before him
     l = me.level; f = me.f; yield from press_(me, n, hold, 3); keys.let('heavy'); me.lit_ = 3; yield from me.play(Key(UPHOWL, 3, 0, 'snap')); me.tremble = 1; pipes(c, me, 12) if l == 3 else None; M = me.x + f * 54; y = me.y
-    maw_up(c, me); c.jolt = 3; yield from me.play(Key(UPHOWL, 9)); T = 13; S_ = [(M, 2, 90), (M, 99, 270)] + ([(M + f * 74, y, 180 if f > 0 else 0)] if l > 1 else []) + ([(me.x + 10 * f, y, ahead_(me))] if l > 2 else [])
-    for x, y0, a in S_: d = math.hypot(x - M, (y - y0) / SQ) - (16 if a in (0, 180) else 24); wave(c, x, y0, a, 0, l, d, 2, d / 10, None, 11)
+    maw_up(c, me); c.jolt = 3; yield from me.play(Key(UPHOWL, 9)); T = 13; S_ = [(M + 30 * f, 2), (M - 26 * f, 99)] + ([(M + f * 74, y + 9)] if l > 1 else []) + ([(me.x + 10 * f, y - 2)] if l > 2 else []); S_ = [(p, q, math.degrees(math.atan2((y - q) / SQ, M - p))) for p, q in S_]
+    for x, y0, a in S_: d = math.hypot(x - M, (y - y0) / SQ) - (16 if abs(math.sin(math.radians(a))) < .4 else 24); wave(c, x, y0, a, 5, l, d, 2, d / 10, None, 8, bow=6 if x > M else -6)
     yield from me.play(Key(UPHOWL, 4)); me.tremble = 0; me.lit_ = 0; me.want = 0; yield from me.play(Key(P(GROWL, squat=5, jaw=.05), T - 5)); clash(c, me, M, y, [a for *_, a in S_])
 def maw_up(c, me):
     X, Y, U = me.world('mouth')

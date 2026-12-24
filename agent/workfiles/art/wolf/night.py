@@ -502,7 +502,7 @@ def dive(R, r, o, way=None, spin=True):               # light held: into one, ou
     yield from me.play(Key(DNS, 3, 18, 'line', 'rl', lift=3)); c.thud(me.x + w * 12, me.y, .9); hits(c, me, push=3.6, up=2.2, size=1.1, spin=12, back=8, wreck=True)
     yield from me.play(Key(DNT, 2, 6, 'out', 'rl', lift=0), Key(DNT, 5, 2)); R.free = False; yield from me.settle(6)
 def great(R, n, on=None, breath=9):                   # heavy held: the rips run together into one, let go: it bites shut
-    c, me = R.c, R.me; l = me.level; L = [r for r in R.R if r.to and not r.gone][:n]; R.free = True; f = me.f; X = me.x + f * (30 + 5 * l); g = None
+    c, me = R.c, R.me; l = me.level; L = [r for r in R.R if r.to and not r.gone][:n]; R.free = True; f = me.f; X = me.x + f * (30 + 5 * l + 9 * (l == 3)); g = None
     yield from me.play(Key(P(tilt=-26, rh=(14, 8, 24), lh=(14, 8, 26), rd=(.8, .6, .5), ld=(.8, .6, .5), jaw=.7, mane=1.8, rf=(6, -7, 0), lf=(6, -1, 0), pitch=-10), 8, -2, 'both')); me.tremble = 1
     X = max(34, min(142, next((q.x for q in c.foes if q.sunk and not q.hidden), X))); g = Rip(c, X, me.y - 1, l, f, up=20, H=14, W=3)
     for i, r in enumerate(L):
@@ -524,7 +524,7 @@ def great(R, n, on=None, breath=9):                   # heavy held: the rips run
         if l == 3: c.flash = 1
         burst_(c, X, g.y + 6, 16, l, f, 1.7, 90 - 24 * f)
         for q in got:
-            q.held_ = False; q.hit(2.6 if q.x > X else -2.6, 0, 1.5, 30, scrap=False)
+            q.held_ = False; q.hit((2.6 if q.x > X else -2.6) + (l == 3) * f * 1.4, (l == 3) * (q.y - g.y) * .12, 1.5, 30, scrap=False)
             if q.big: c.go(fall_(q, l, f))
             else: halves(c, q, random.choice((-.5, .5)), .9, 7, 'W', 5)
         for i in range(5 + 3 * l): a = i / (5 + 3 * l) * math.tau; wisp(c, X, g.y + 2, g.up, l, math.cos(a) * 2.6, math.sin(a) * 1.8, 20, big=1) if i % 2 else None
@@ -557,7 +557,7 @@ def a_heavy(l):
         yield from me.stand(3); keys.tap('heavy'); keys.say('heavy: he pulls it wide, it takes the group'); yield from a_heavy_(R, R.ahead_()); yield from me.stand(26 - 4 * l)
         gs = [walk_in(c, me, x, y, sp=2.0, gap=33 + 14 * j) for j, (x, y) in enumerate(((200, 62), (216, 72), (232, 64))[:max(2, l)])]; keys.say(('light again: one more rip', 'each light, one more rip: two hang', 'each light, one more rip: three hang')[l - 1])
         yield from me.go(30 - me.x, 0, run=True, speed=4.4); me.dir = 'right'
-        for i in range(l): keys.tap('light'); yield from rent(R, ((44,), (38, 66), (36, 64, 92))[l - 1][i], (0, 1, 0)[i], .3, 18, go=(-3, 5, -2), n=(5, 2, 1) if l < 3 else (4, 2, 0))
+        for i in range(l): keys.tap('light'); yield from rent(R, ((44,), (38, 66), (34, 66, 98))[l - 1][i], (0, 1, 0)[i], .3, 18, go=(-3, 5, -2), n=(5, 2, 1) if l < 3 else (4, 2, 0))
         yield from me.settle(3); keys.press('heavy', l); keys.say('held: the rips run into one. let go: it shuts'); yield from great(R, l, breath=(10, 4, 2)[l - 1]); [r.close() for r in R.R]
         yield from home(c, me, 34, 66, 14)
     return c.film(s(), n=210)

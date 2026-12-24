@@ -35,11 +35,19 @@ class Key:
     def __init__(s, pose, n, go=0, how='out', smear='', lift=None, side=0): s.pose, s.n, s.go, s.how, s.smear, s.lift, s.side = pose, n, go, how, smear, lift, side
 P = Pose
 # his gaits on all fours: rest pose shifts and where hands and feet are. a hand (out, fwd, up)
-def gait(rh, lh, rf, lf, z=0, tilt=0, tail=(0, 0), pitch=0, chest=0): return dict(rh=rh, lh=lh, rf=rf, lf=lf, hip=(0, 0, z), chest=(0, 0, z * .6 + chest), tilt=tilt, tail=tail, pitch=pitch)
-WALK = [gait((6.6, 10, 1.8), (6.6, 2, 1.8), (5, -9, 0), (5, -3, 0)), gait((6.6, 7, 1.8), (6.6, 4, 4.5), (5, -7, 2), (5, -5, 0), .6, 2), gait((6.6, 4, 1.8), (6.6, 9, 5), (5, -4, 2.5), (5, -7, 0), .8, 3),
-        gait((6.6, 2, 1.8), (6.6, 10, 1.8), (5, -3, 0), (5, -9, 0)), gait((6.6, 4, 4.5), (6.6, 7, 1.8), (5, -5, 0), (5, -7, 2), .6, 2), gait((6.6, 9, 5), (6.6, 4, 1.8), (5, -7, 0), (5, -4, 2.5), .8, 3)]
-RUN = [gait((5, 17, 6), (5, 15, 8), (4, -17, 4), (4, -18, 6), 2.5, 12, (8, 0), 6), gait((5, 14, 1.8), (5, 16, 2.5), (4, -15, 6), (4, -17, 7), 1.5, 16, (7, 0), 4), gait((5, 7, 1.8), (5, 10, 1.8), (4, -9, 6), (4, -11, 6), .5, 14, (4, 0), 0),
-       gait((5, 0, 3), (5, 3, 2.5), (4, 1, 2), (4, -1, 3), 1, -2, (-2, 0), 0, 1.5), gait((5, 2, 7), (5, 0, 6), (4, 3, 0), (4, 1, 0), 0, -12, (1, 0), 0, 1.5), gait((5, 11, 9), (5, 9, 8), (4, -8, 0), (4, -10, 0), 1.5, -4, (5, 0), 2)]
+def gait(rh, lh, rf, lf, **k): return dict(rh=rh, lh=lh, rf=rf, lf=lf, **{**dict(hip=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tilt=0, roll=0, twist=0, pitch=0, tail=(0, 0)), **k})
+WALK = [gait((6.6, 10, 1.8), (6.6, 2, 1.8), (5, -9, 0), (5, -3, 0), chest=(0, .8, -1.9), hip=(0, 0, .4), tilt=1, roll=-6, twist=7, head=(0, .6, .2), tail=(1, 1)),
+     gait((6.6, 7, 1.8), (6.6, 4, 4.5), (5, -7, 2), (5, -5, 0), chest=(0, .4, -1.5), hip=(0, 0, -1.4), roll=-2, twist=3, head=(0, .4, -1), tail=(-1, 0)),
+     gait((6.6, 4, 1.8), (6.6, 9, 5), (5, -4, 2.5), (5, -7, 0), chest=(0, 0, .5), hip=(0, 0, 0), tilt=-1, roll=5, twist=-5, head=(0, -.4, 0), tail=(0, -1)),
+     gait((6.6, 2, 1.8), (6.6, 10, 1.8), (5, -3, 0), (5, -9, 0), chest=(0, .8, -1.9), hip=(0, 0, .4), tilt=1, roll=6, twist=-7, head=(0, .6, .2), tail=(1, -1)),
+     gait((6.6, 4, 4.5), (6.6, 7, 1.8), (5, -5, 0), (5, -7, 2), chest=(0, .4, -1.5), hip=(0, 0, -1.4), roll=2, twist=-3, head=(0, .4, -1), tail=(-1, 0)),
+     gait((6.6, 9, 5), (6.6, 4, 1.8), (5, -7, 0), (5, -4, 2.5), chest=(0, 0, .5), hip=(0, 0, 0), tilt=-1, roll=-5, twist=5, head=(0, -.4, 0), tail=(0, 1))]
+RUN = [gait((5, 18, 5), (5, 15.5, 6.5), (4, -18, 3), (4, -16, 5.5), hip=(0, -1, -1.5), chest=(0, 3, -5.5), tilt=14, head=(0, 1.5, 0), tail=(1, 0)),
+     gait((5, 14, 1.8), (5, 17, 2), (4, -15.5, 5), (4, -17, 6), hip=(0, 0, .5), chest=(0, 2, -7), tilt=20, head=(0, 1, 1), tail=(1, 1)),
+     gait((5, 6, 1.8), (5, 10, 1.8), (4, -7, 5), (4, -10, 5.5), hip=(0, 1.5, 1.5), chest=(0, 0, -6), tilt=22, head=(0, .5, 1), tail=(2, 0)),
+     gait((5, -1, 2.6), (5, 2, 1.8), (4, 3, 1.5), (4, 0, 3), hip=(0, 3, -.5), chest=(0, -1.5, -6.5), tilt=16, head=(0, .5, -.5), tail=(0, -1)),
+     gait((5, 3, 5), (5, 0, 4), (4, 4, 0), (4, 1.5, 0), hip=(0, 2, -3), chest=(0, -1, -5.5), tilt=8, head=(0, .5, .5), tail=(-1, 0)),
+     gait((5, 12, 6.5), (5, 9, 6), (4, -8, 0), (4, -11, 0), hip=(0, -.5, -1), chest=(0, 1.5, -4), tilt=6, head=(0, 1, .5), tail=(0, 0))]
 class Wolf(Act):
     """me: x, y his feet, lift, p the pose, dir. weapon: props, draw, cl of beast.cell and a function key(me) that names them for the cache"""
     def __init__(s, c, x, y, level, dir='right', rest=None):
@@ -123,15 +131,20 @@ class Wolf(Act):
             if run and n % 5 == 0: s.c.dust(s.x - 9 * s.f * (abs(dx) >= abs(dy)), s.y, 5, s.f); s.c.burst('turf', s.x - 8 * s.f, s.y, 1, 2, 1.4, 180 if s.f > 0 else 0, 60, lift=1.4, shape='leaf', rest=16, glow=False)
             yield
         s.x, s.y, s.lift = x1, y1, 0
-    def dash(s, dx=52, n=9):                        # his roll: one low flat bound
-        s.solid = False; s.dir = 'right' if dx > 0 else 'left'; s.c.dust(s.x, s.y, 8, s.f)
-        yield from s.play(Key(Pose(squat=4, chest=(0, -3, -4), rh=(6, 5, 2), lh=(6, 6, 2), tilt=6), 3, -2), Key(BOUND, 3, abs(dx) * .45, 'line', lift=6), Key(BOUND, n - 5, abs(dx) * .45, 'line', lift=4), Key(LANDED, 2, abs(dx) * .1, lift=0)); s.solid = True; s.c.dust(s.x + 8 * s.f, s.y, 7, -s.f)
-        yield from s.play(Key(s.rest, 5, 2, 'both'))
-    def struck(s, way=-1, n=10):                    # takes a blow
-        s.flash = 2; yield from s.play(Key(HURT, 2, way * s.f * 5, 'snap'), Key(HURT, n - 6, way * s.f * 2), Key(s.rest, 4, how='both'))
-BOUND = P(tilt=14, rh=(5, 16, 5), lh=(5, 17, 8), rf=(4, -17, 5), lf=(4, -19, 7), tail=(9, 0), jaw=.5, hip=(0, 0, 1))
-LANDED = P(tilt=10, squat=3, chest=(0, 1, -5), rh=(6, 11, 1.8), lh=(7, 12, 1.8), rf=(5, -7, 0), lf=(5, -5, 0), pitch=6, tail=(5, 0))
-HURT = P(tilt=-24, rh=(9, 6, 12), lh=(9, 7, 15), pitch=-20, jaw=1, chest=(0, -2, 0), rf=(5, -5, 0), lf=(5, -8, 0), tail=(-2, 0))
+    def dash(s, dx=52, n=9):                             # his roll: coiled, pushed off, stretched, the forepaws reach down and catch him, the hips come after
+        s.solid = False; s.dir = 'right' if dx > 0 else 'left'; w = abs(dx); s.c.dust(s.x, s.y, 8, s.f)
+        yield from s.play(Key(COIL, 3, -2), Key(PUSH, 2, w * .16, 'line', lift=1), Key(BOUND, 2, w * .3, 'line', lift=6), Key(REACH, n - 6, w * .42, 'line', lift=4), Key(LANDED, 2, w * .12, lift=0)); s.solid = True; s.c.dust(s.x + 8 * s.f, s.y, 7, -s.f)
+        yield from s.play(Key(TUCK, 2, 2), Key(s.rest, 3, 0, 'both'))
+    def struck(s, way=-1, n=10):                         # takes a blow: the head is thrown aside, the near foreleg gives, he catches himself
+        s.flash = 2; m = (n - 6) // 2; yield from s.play(Key(HURT, 2, way * s.f * 5, 'snap'), Key(BUCKLE, n - 6 - m, way * s.f * 1.5), Key(P(BUCKLE, jaw=0, tilt=10, squat=5), m, way * s.f * .5, 'both'), Key(s.rest, 4, how='both'))
+COIL = P(squat=5, chest=(0, -3, -6), rh=(6, 4, 1.8), lh=(6, 6, 1.8), rf=(5, -3, 0), lf=(5, -1, 0), tilt=8, hip=(0, -1, 0), tail=(-1, 0), pitch=6)
+PUSH = P(tilt=-10, rh=(5, 12, 9), lh=(5, 14, 11), rf=(4, -12, 0), lf=(4, -14, 0), hip=(0, 0, 1), chest=(0, 3, -1), head=(0, 1, 0), tail=(1, 0), jaw=.3)
+BOUND = P(tilt=12, rh=(5, 18, 7), lh=(5, 19, 9), rf=(4, -17, 5), lf=(4, -19, 7), hip=(0, -1, 0), chest=(0, 3, -4), head=(0, 1.5, 0), tail=(3, 0), jaw=.5)
+REACH = P(tilt=26, rh=(5, 14, 0), lh=(5, 17, 1), rf=(4, -12, 9), lf=(4, -15, 10), hip=(0, 1, 5), chest=(0, 2, -5), head=(0, 1, 1), tail=(5, 0), jaw=.5)
+LANDED = P(tilt=24, rh=(6, 8, 1.8), lh=(6, 11, 1.8), rf=(4, -4, 6), lf=(4, -7, 7), hip=(0, 2, 3), chest=(0, 1, -7.5), head=(0, 1, 0), tail=(4, 0), pitch=6)
+TUCK = P(tilt=6, squat=4, rh=(6, 9, 1.8), lh=(6, 12, 1.8), rf=(5, 1, 0), lf=(5, -1, 0), chest=(0, 0, -4), tail=(-2, 0), pitch=8)
+HURT = P(tilt=2, squat=3, roll=-16, twist=20, chest=(3, -3, -3), head=(2, -2, 1), rh=(9, 1, 3), lh=(8, 10, 1.8), pitch=-14, jaw=1, rf=(6, -6, 0), lf=(6, -10, 0), tail=(-2, 3), mane=1.5)
+BUCKLE = P(tilt=14, squat=6, roll=-12, twist=10, chest=(3, -2, -7), head=(1, -1, -1), rh=(9, 4, 1.8), lh=(8, 9, 1.8), pitch=16, jaw=.3, rf=(6, -7, 0), lf=(6, -11, 0), tail=(-2, 2), mane=1.4)
 class Foe(Act):
     """the game's crab or banger: pushed, thrown up, stunned; it never plays a frame the game has not"""
     def __init__(s, c, x, y, big=False, dir='left', hp=9):

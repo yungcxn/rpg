@@ -1,0 +1,77 @@
+beat breath 0,0 0,0 0,0 0,0 0,1 0,1 0,1 0,1
+beat lag 0,1 0,0 0,0 0,0 0,-1 0,0 0,0 0,0
+part legs at 25 38
+....yynnnn....
+...Wyynknnn...
+...Wyykknnn...
+...ynn..nny...
+...ynn..nny...
+...nnn..nnn...
+...ynn..nny...
+...ynn..nny...
+...ynn..nny...
+part body at 26 30 move breath z 2 cover 1
+.....yn.....
+.WWyyynnnnn.
+WWyyynknnnnn
+.yyyynknnnn.
+..yyynknnn..
+..kyynknnk..
+...yynknn...
+...yynknn...
+...yyynnn...
+part armR at 24 33 on body z 1
+..yy
+.yyn
+.ynk
+ynnk
+ynnk
+ynnk
+ynnk
+ynn.
+ynn.
+W.y.
+part armL at 36 33 on body z 1
+nn..
+nnn.
+knn.
+knnn
+knnn
+knnn
+knnn
+.nnn
+.nnn
+.n.W
+part feelers at 20 25 on body z 3 move lag
+..........pppp..........
+.......ppppppppww.......
+.....ppppppwwppppww.....
+...pppppppwwwwppppppw...
+..pppppppppwwpppppppww..
+.pppppppwppwwppwpppppww.
+.pppppwwpppwwpppwwppppw.
+pppppwkppppkkpppwkwppppw
+pppwwkkpppk..kppwkkwwppw
+pppwk.kppwk..kppwk.kwppw
+pppwk.kppk....kpwk.kwppw
+ppwk..kppk....kpwk..kwpp
+.pwk..kpk......kpk..kwp.
+..pk...k........k...kp..
+part spurs at 21 26 on feelers z 4
+s....................s
+ss..................su
+sss................ssu
+.ssss............ssuu.
+..sssssu......usssuu..
+....ssssu....usssuu...
+......uuu....uuuu.....
+part head at 28 20 on body z 5
+..yyyn..
+.WWyynn.
+WWWyynnn
+WWyyynnn
+Wyyyynnn
+yyyyynnn
+yyyynnnn
+.yyynnn.
+..knnk..

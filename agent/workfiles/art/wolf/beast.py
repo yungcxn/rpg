@@ -49,6 +49,11 @@ def limbfoot(B, hip, foot, s, r, lv):
     if lv > 1:
         for t, o in ((.35, .2), (.8, 0)): B.tuft(hip * (1 - t) + kn * t + V(s * r * .75, -r * .5, -.3), (s * .55, -.75, -1), model.SHAG[lv], 1.5, 'leg', g, 1.2)
         B.tuft(kn * .6 + hk * .4 + V(s * r * .3, 0, 0), (s * .4, -.5, -1), model.SHAG[lv] * .7, 1.2, 'leg', g, 1.0)
+def tail(B, a, pts, r, *k, own=model.tail):    # a raised tail streams out behind him, at rest it hangs as it did
+    m, e = pts; u = e[2] - a[2] + 7.6
+    if u > 0: o = min(6, u * 1.5); m, e = (m[0], m[1] - o * .45, m[2] + .3), (e[0], e[1] - o, e[2] + o * .1)
+    return own(B, a, (m, e), r, *k)
+model.tail = tail
 def skeleton(lv, i, P, f):
     """the body of one pose, bodies/model.py d() with free joints"""
     model.LV[0] = lv; model.FACE[0] = f; B = Body(); F = Frame(); m = MM[lv - 1]; b = BREATH[i % 8]; t = .5 - .5 * math.cos((i - 1.5) / 8 * math.tau); up = b * .9; w = 6.0 + m * 1.2
